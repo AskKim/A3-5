@@ -134,13 +134,13 @@ describe('the startup notice follows the screen that opened', () => {
     expect(setStatusMessage).not.toHaveBeenCalled();
   });
 
-  it('explains a pasted /admin/ path instead of landing silently', async () => {
+  // DEFECT "/admin/ 404": the path used to be refused, and the only answer was this sentence. It
+  // now opens the Admin screen, so the visit is not a refusal and there is nothing to explain.
+  it('opens a pasted /admin/ path instead of explaining a refusal', async () => {
     const { setRoute, setStatusMessage } = mountBootAt('/admin/');
 
-    await waitFor(() => expect(setStatusMessage).toHaveBeenCalled());
-    expect(setStatusMessage.mock.calls[0][0]).toContain('Admin');
-    expect(setStatusMessage.mock.calls[0][0]).toContain('cannot be opened from a link alone');
-    expect(setRoute).toHaveBeenCalledWith('home');
+    await waitFor(() => expect(setRoute).toHaveBeenCalledWith('admin'));
+    expect(setStatusMessage).not.toHaveBeenCalled();
   });
 
   it('stays quiet for a path segment that names no screen', async () => {

@@ -121,22 +121,22 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 655 TypeScript/TSX/CSS files, 231,725 lines.
-- **Tests:** 591 test files, 171,476 lines, run by Vitest.
-- **Module split:** 655 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 581 content-specific modules.
+- **Source files:** 656 TypeScript/TSX/CSS files, 231,977 lines.
+- **Tests:** 597 test files, 172,044 lines, run by Vitest.
+- **Module split:** 656 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 582 content-specific modules.
 - **npm scripts:** 91 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 280 | 97,040 |
-| `src/domain/` | 143 | 68,187 |
+| `src/components/` | 281 | 97,089 |
+| `src/domain/` | 143 | 68,351 |
 | `src/storage/` | 41 | 20,298 |
-| `src/hooks/` | 66 | 18,072 |
+| `src/hooks/` | 66 | 18,102 |
 | `src/engine/` | 40 | 12,245 |
 | `src/app/` | 46 | 5,986 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
-| `src/App.tsx/` | 1 | 1,417 |
+| `src/App.tsx/` | 1 | 1,426 |
 | `src/native/` | 1 | 1,300 |
 | `src/index.css/` | 1 | 648 |
 | `src/sw.ts/` | 1 | 333 |
@@ -156,9 +156,9 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Storage adapters (`src/storage/`) | 41 | 6.3% |
 | Native bridge (`src/native/`) | 1 | 0.2% |
 | State hooks (`src/hooks/`) | 66 | 10.1% |
-| UI screens (`src/components/`) | 280 | 42.7% |
+| UI screens (`src/components/`) | 281 | 42.8% |
 | Root entry & styles (`src/`) | 4 | 0.6% |
-| **Total** | 655 | 100% |
+| **Total** | 656 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1679,7 +1679,7 @@ design, not drift to repair.
 | `AskKim/Pedigree` | Live product | Serves the `release` branch, behind on purpose | Kim, by hand (`workflow_dispatch`) |
 | This copy | Development | A preview at this repository's Pages path | `scripts/merge-train.ts`, one dispatch per drain that moves `main` |
 
-- **The split is a rule, not background.** [`LIVE_HOSTING_AND_TOPOLOGY.md`](../agent/LIVE_HOSTING_AND_TOPOLOGY.md)
+- **The split is a rule, not background.** [`LIVE_HOSTING_AND_TOPOLOGY.md`](docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md)
   is the binding text; this chapter is the explanation. `AGENTS.md` §1 carries the short form every
   agent must read before touching a deploy file.
 - **One automatic publish path here.** `.github/workflows/deploy-pages.yml` has no `push` trigger, and

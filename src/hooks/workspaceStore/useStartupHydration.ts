@@ -27,7 +27,7 @@ import {
 } from '../../domain/models';
 import type { AppDeepLinkTarget } from '../../domain/qrCode';
 import { parseAppDeepLinkParams } from '../../domain/qrCode';
-import { resolveDeepLinkableRouteName } from '../../domain/deepLinkRoutes';
+import { resolveAppOnlyRouteName, resolveDeepLinkableRouteName } from '../../domain/deepLinkRoutes';
 import { explainUnavailableRouteHint, routeHintFromPathname } from './deepLinkRouteNotice';
 import { routeHrefFor, routeNameFromPathname } from '../../domain/routePaths';
 import { readRememberedRoute, shouldRestoreRememberedRoute } from '../useLastRouteMemory';
@@ -469,20 +469,30 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       // A notice explains a link that opened nothing, so only a refused request earns one. Computing
       // it on every boot is what told a keeper that `?route=herd` "cannot be opened" while Herd was
       // already on screen: an accepted address has answered the question.
-      const refusedPathName =
+      const pathHintName =
         pathRouteName === null && typeof window !== 'undefined'
           ? routeHintFromPathname(window.location.pathname, import.meta.env.BASE_URL)
+          : null;
+      // DEFECT "/admin/ 404": a real screen with no published page (`/admin/`) used to be refused
+      // here, so a pasted path landed on Home with nothing to show for it. A screen on the app-only
+      // list opens by path, and by the `?route=` alias the 404 fallback writes, without joining the
+      // published set — no page, no sitemap entry, no indexing.
+      const appOnlyRouteName =
+        pathRouteName === null || aliasRouteName === null
+          ? (resolveAppOnlyRouteName(pathHintName, isAppRouteEnabled) ??
+            resolveAppOnlyRouteName(deepTarget.route, isAppRouteEnabled))
           : null;
       // The path is the canonical address, so it explains itself before the `?route=` alias does. A
       // foreign path segment leaves the alias to answer, and an unknown alias stays quiet.
       const refusedRouteName =
-        pathRouteName === null && aliasRouteName === null
-          ? (refusedPathName ?? deepTarget.route?.trim() ?? null)
+        pathRouteName === null && aliasRouteName === null && appOnlyRouteName === null
+          ? (pathHintName ?? deepTarget.route?.trim() ?? null)
           : null;
       const unavailableRouteNotice = explainUnavailableRouteHint(refusedRouteName);
       const requestedRoute: WorkspaceRoute | null =
         pathRouteName ??
         aliasRouteName ??
+        appOnlyRouteName ??
         // No route hint in the link or the path: resume the screen the user was last on, so a
         // refresh mid-workflow returns there. Only a refresh, a Back/Forward return or an installed
         // cold start counts — a link tapped from another app lands on the landing screen instead of

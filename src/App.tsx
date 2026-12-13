@@ -43,6 +43,7 @@ import { PrimaryNav } from './components/PrimaryNav';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { PwaInstallBanner } from './components/PwaInstallBanner';
 import { RouteHeading } from './components/RouteHeading';
+import { EmptyWorkspaceNotice } from './components/EmptyWorkspaceNotice';
 import { ActiveSpeciesSwitcher } from './components/ActiveSpeciesSwitcher';
 import { formatSystemTaskTitle } from './domain/calendarExport';
 import { routeHrefFor } from './domain/routePaths';
@@ -68,6 +69,7 @@ import { getSafeLocalStorage } from './storage/storageProbes';
 import { RouteErrorBoundary, RouteLoadingFallback } from './utils/lazyRoute';
 import { GettingStartedView } from './components/routes/home';
 import { evaluateSetupState } from './domain/onboarding';
+import { shouldShowFirstRunWizard } from './hooks/workspaceStore/workspaceRoutes';
 import {
 } from './components/ShellModals';
 import { ROUTE_LABELS, ROUTE_VIEWS, ROUTES } from './components/routes';
@@ -533,11 +535,13 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   const route: WorkspaceRoute = isAppRouteEnabled(store.route) ? store.route : ROUTES.home;
   const setRoute = (next: WorkspaceRoute) =>
     setStoredRoute(isAppRouteEnabled(next) ? next : ROUTES.home);
-  // Getting Started owns the first run: nothing else renders until the keeper has chosen how the
-  // workspace starts. The Import / Export hub stays reachable so the "import my records" choice can
-  // hand off without unpicking the setup state.
+  // DEFECT "WIZARD SWALLOWS DEEP LINKS": Getting Started used to own the first run on every route,
+  // so `/herd/` and `/breeding/` opened on the welcome screen and the visitor never saw the page
+  // asked for. The wizard lives at the root now; every other route renders its own screen and
+  // heading, with an empty-workspace notice that links back to the root.
   const setupState = evaluateSetupState(snapshot);
-  const showGettingStarted = setupState.needsGettingStarted && route !== ROUTES.importExport;
+  const showGettingStarted = shouldShowFirstRunWizard(route, setupState.needsGettingStarted);
+  const showEmptyWorkspaceNotice = setupState.needsGettingStarted && !showGettingStarted;
   // Modules with no route of their own are gated at their opener: `undefined` here removes every
   // launcher at once (species hub, animal page, Settings, reminder banner) and keeps the lazy modal
   // unmounted, so a screen never has to re-ask whether the library is available.
@@ -796,6 +800,11 @@ return (
           route={route}
           homeTitle={`${snapshot.settings.workspaceName || 'My workspace'} — All Species`}
         />
+
+        {/* A deep link with no workspace yet: the page keeps its own heading and says why it is empty. */}
+        {showEmptyWorkspaceNotice && (
+          <EmptyWorkspaceNotice onOpenWizard={() => setRoute(ROUTES.home)} />
+        )}
 
         {/* Offline Workspace Mode Banner on Mobile */}
         {!isOnline && (

@@ -297,7 +297,15 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
     const displayGenStart = slice.rootGen + 1;
     const displayColCount = depth - slice.rootGen;
     const tableHeaderH = depth >= 5 || isCompactLedger ? 16 : 20;
-    const availableTableBodyH = Math.max(160, pageHeight - bottomReserved - tableTopY - tableHeaderH);
+    // PRINT-FILL: the ancestor table takes the whole band between the header rule and the space
+    // reserved for the notice and the breeder footer, measured by the same shared rule the
+    // certificate uses, so neither sheet leaves a band of blank paper under its last line.
+    const availableTableBodyH = resolvePrintPageFill({
+      topY: tableTopY + tableHeaderH,
+      bottomY: pageHeight - bottomReserved,
+      contentHeights: [],
+      minGap: 160,
+    }).gap;
     const bodyTopY = renderPedigreeAncestorTable(draw, renderCtx, slice, {
       tableTopY, tableHeaderH, availableTableBodyH, innerLeft, innerWidth, displayGenStart, displayColCount,
     });
@@ -479,6 +487,101 @@ function createPedigreePageOps(
   };
 
   return { ops, drawText, drawRect, drawLine, drawImage };
+}
+
+/**
+ * The goal the two shared print rules below serve.
+ *
+ * DEFECT "PRINT-FILL": the printed certificate drew its blocks downward with fixed heights and
+ * stopped wherever the text ended (`Math.min(cursorY, 690)`), so a certificate with no notes left
+ * the bottom third of a portrait Letter sheet blank. A keeper's first print is the paper itself, so
+ * the fix belongs here, once, and not in each template: the fixed blocks keep their measured
+ * height and the one flexible gap grows until the closing block sits on the page's bottom band.
+ *
+ * DEFECT "PRINT-SHRINK": a name wider than its box was cut with an ellipsis by `wrapPdfLines`.
+ * Kim's ruling is that Helvetica stays and a long name shrinks to fit, so `fitPdfTextToBox` steps
+ * the size down to the smallest legible one before it ever wraps, and only a value that still
+ * cannot fit at that floor is shortened. Where a value is missing, the blank or the plain word the
+ * caller already prints stays: nothing here invents a field.
+ */
+export interface PdfTextFit {
+  /** The Helvetica size the lines are drawn at, between the requested size and the floor. */
+  size: number;
+  lines: string[];
+  /** True only when the text still did not fit at the floor and `wrapPdfLines` clipped it. */
+  truncated: boolean;
+}
+
+/**
+ * Fits a whole string inside a box without cutting it: the largest size from `maxSizePt` down to
+ * `minSizePt` (0.25 pt steps) at which `wrapPdfLines` returns every line inside `maxWidthPt` with
+ * no ellipsis. An empty value returns no lines, so a blank field stays blank.
+ */
+export function fitPdfTextToBox(
+  text: string | null | undefined,
+  maxWidthPt: number,
+  maxSizePt: number,
+  minSizePt = 6,
+  isBold = false,
+  maxLines = 1
+): PdfTextFit {
+  const clean = toWinAnsi((text ?? '').trim());
+  const floor = Math.max(1, Math.min(minSizePt, maxSizePt));
+  if (!clean) return { size: maxSizePt, lines: [], truncated: false };
+  const fitsAt = (size: number): string[] | null => {
+    if (maxWidthPt <= 8 || maxLines <= 0) return null;
+    const lines = wrapPdfLines(clean, maxWidthPt, size, maxLines, isBold);
+    if (lines.length === 0) return null;
+    const whole =
+      !lines.some((line) => line.endsWith('...')) &&
+      lines.every((line) => estimateTextWidthPt(line, size, isBold) <= maxWidthPt);
+    return whole ? lines : null;
+  };
+  for (let size = maxSizePt; size > floor; size = Math.max(floor, Number((size - 0.25).toFixed(2)))) {
+    const lines = fitsAt(size);
+    if (lines) return { size, lines, truncated: false };
+  }
+  const floorLines = wrapPdfLines(clean, maxWidthPt, floor, maxLines, isBold);
+  return {
+    size: floor,
+    lines: floorLines,
+    truncated: floorLines.length === 0 || floorLines.some((line) => line.endsWith('...')),
+  };
+}
+
+export interface PrintPageFill {
+  /** The one flexible gap, grown so the last measured block ends on the bottom band. */
+  gap: number;
+  /** Top edge of each measured block, in the same order they were given. */
+  starts: number[];
+  /** False when the blocks and the minimum gap cannot fit the band: the caller must clamp. */
+  fits: boolean;
+}
+
+/**
+ * Places the tail of a printed sheet: one measured block (or a run of them) is pushed down so its
+ * last pixel lands on `bottomY`, and the leftover room becomes the single flexible gap above it.
+ * The block heights are never stretched: only the gap moves, and a minimum gap keeps the layout
+ * from collapsing when the page is already full.
+ */
+export function resolvePrintPageFill(params: {
+  topY: number;
+  bottomY: number;
+  contentHeights: readonly number[];
+  minGap?: number;
+}): PrintPageFill {
+  const { topY, bottomY, contentHeights } = params;
+  const minGap = Math.max(0, params.minGap ?? 0);
+  const contentHeight = contentHeights.reduce((sum, height) => sum + Math.max(0, height), 0);
+  const available = bottomY - topY - contentHeight;
+  const gap = Math.max(minGap, available);
+  const starts: number[] = [];
+  let cursor = topY + gap;
+  for (const height of contentHeights) {
+    starts.push(cursor);
+    cursor += Math.max(0, height);
+  }
+  return { gap, starts, fits: available >= minGap };
 }
 
 function renderPedigreePageHeader(
@@ -854,7 +957,18 @@ function renderPedigreeAncestorTable(
         }
       }
       const inlineTattoo = cellH < 13 && animal.tattoo ? `${animal.name} (${animal.tattoo})` : animal.name;
-      const nameWrapped = wrapPdfLines(inlineTattoo, innerCellW, nameSize, nameLineLimit, true);
+      // PRINT-SHRINK: a long ancestor name shrinks to fit its cell instead of printing an
+      // ellipsis. The floor stays above the smallest generation's legible size.
+      const nameFit = fitPdfTextToBox(
+        inlineTattoo,
+        innerCellW,
+        nameSize,
+        Math.min(nameSize, 5.2),
+        true,
+        nameLineLimit
+      );
+      const nameDrawSize = nameFit.size;
+      const nameWrapped = nameFit.lines;
 
       const metaParts = [
         animal.tattoo ? `ID: ${animal.tattoo}` : '',
@@ -893,7 +1007,7 @@ function renderPedigreeAncestorTable(
       // genotype, carrier. A cell that cannot hold every fact now drops the lowest-priority tail
       // instead of dropping Reg # and Legs first, which is what the old cell-height gates did.
       const lineGroups: PedigreeCellLine[][] = [
-        nameWrapped.map((text) => ({ text, font: 'F2', size: nameSize, rgb: inkRgb })),
+        nameWrapped.map((text) => ({ text, font: 'F2', size: nameDrawSize, rgb: inkRgb })),
         metaParts.length > 0
           ? wrapPdfLines(metaParts.join(' | '), innerCellW, metaSize, 1).map((text) => ({
               text,
@@ -948,7 +1062,7 @@ function renderPedigreeAncestorTable(
       const { lines: visibleLines, startY } = layoutPedigreeCellBlock(
         lineGroups,
         cellH,
-        nameSize,
+        nameDrawSize,
         lineStep,
         cy
       );
@@ -1250,16 +1364,13 @@ export function buildBreedingCertificatePdfBytes(
     drawRect(x, cardTop, cardW, cardH, { strokeRgb: cellBorderRgb, lineWidth: 0.8 });
     drawRect(x, cardTop, 4, cardH, { fillRgb: accentRgb });
     drawText(x + 12, cardTop + 16, roleTitle.toUpperCase(), 'F2', 7, mutedInkRgb);
-    // A long registered name gets three lines at a smaller size rather than a cut-off ellipsis.
+    // PRINT-SHRINK: a long registered name shrinks to fit the card instead of printing an
+    // ellipsis, and an empty name is never replaced by an invented one.
     const rawName = animal?.name || fallbackName || 'Unknown';
-    let nameSize = 12.5;
-    let nameStep = 14;
-    let nameLines = wrapPdfLines(rawName, cardW - 24, nameSize, 3, true);
-    if (nameLines.length > 2) {
-      nameSize = 10.5;
-      nameStep = 12;
-      nameLines = wrapPdfLines(rawName, cardW - 24, nameSize, 3, true);
-    }
+    const nameFit = fitPdfTextToBox(rawName, cardW - 24, 12.5, 6.5, true, 3);
+    const nameSize = nameFit.size;
+    const nameStep = Math.max(9, nameSize * 1.12);
+    const nameLines = nameFit.lines;
     nameLines.forEach((line, idx) =>
       drawText(x + 12, cardTop + 34 + idx * nameStep, line, 'F2', nameSize, primaryRgb)
     );
@@ -1314,9 +1425,10 @@ export function buildBreedingCertificatePdfBytes(
     if (col > 0) drawLine(fx, fy, fx, fy + factH, cellBorderRgb, 0.5);
     if (row > 0) drawLine(fx, fy, fx + factW, fy, cellBorderRgb, 0.5);
     drawText(fx + 8, fy + 13, label.toUpperCase(), 'F2', 6.6, mutedInkRgb);
-    const valueLines = wrapPdfLines(value, factW - 16, 9, 2, true);
-    valueLines.forEach((line, lineIdx) =>
-      drawText(fx + 8, fy + 25 + lineIdx * 10, line, 'F2', 9, inkRgb)
+    // PRINT-SHRINK: a factual value shrinks to fit its cell rather than losing its tail.
+    const valueFit = fitPdfTextToBox(value, factW - 16, 9, 6, true, 2);
+    valueFit.lines.forEach((line, lineIdx) =>
+      drawText(fx + 8, fy + 25 + lineIdx * 10, line, 'F2', valueFit.size, inkRgb)
     );
   });
 
@@ -1333,14 +1445,25 @@ export function buildBreedingCertificatePdfBytes(
   }
 
   const clause = `I hereby certify that the ${sp.femaleLabel.toLowerCase()} identified above was bred to the ${sp.maleLabel.toLowerCase()} listed above on ${formatReadableDate(breeding.bredDateIso)}, and that the registration, tattoo, and parentage details recorded on this certificate are accurate to the best of my knowledge.`;
-  const clauseLines = wrapPdfLines(clause, width, 8.8, 5);
+  const clauseLines = fitPdfTextToBox(clause, width, 8.8, 7.5, false, 5).lines;
+  // PRINT-FILL: the closing clause and the two signature lines are one measured block, placed on
+  // the sheet's bottom band through the shared rule. The gap above it takes the leftover room, so a
+  // short certificate with no notes fills the page instead of ending a third of the way down.
+  const signatureBandBottom = 714;
+  const tailHeight = 10 + clauseLines.length * 12 + 24 + 14;
+  const tail = resolvePrintPageFill({
+    topY: cursorY,
+    bottomY: signatureBandBottom,
+    contentHeights: [tailHeight],
+    minGap: 14,
+  });
+  const clauseTop = tail.starts[0];
   clauseLines.forEach((line, idx) =>
-    drawText(left, cursorY + 10 + idx * 12, line, 'F1', 8.8, inkRgb)
+    drawText(left, clauseTop + 10 + idx * 12, line, 'F1', 8.8, inkRgb)
   );
-  cursorY += 10 + clauseLines.length * 12 + 24;
 
   // --- Two signature lines, right under the clause as the preview shows them, never past the footer ---
-  const sigY = Math.min(cursorY, 690);
+  const sigY = Math.min(clauseTop + 10 + clauseLines.length * 12 + 24, signatureBandBottom - 14);
   const sigW = (width - 24) / 2;
   drawLine(left, sigY, left + sigW, sigY, inkRgb, 0.7);
   drawLine(left + sigW + 24, sigY, right, sigY, inkRgb, 0.7);
@@ -1574,18 +1697,31 @@ export function buildPetBirthCertificatePdfBytes(
 
   // --- Who keeps it, the keepsake note and the issue line ---
   const companionHome = (options?.companionFamilyName || animal.buyerName || '').trim();
-  if (companionHome) {
-    drawCentered(398, `Welcomed Home By: ${companionHome}`, 'F2', 12, primaryRgb);
-  }
   const keepsake =
     (options?.keepsakeMessage ||
       `Presented as a keepsake companion birth record for ${knownName}. May you share many happy, healthy years together.`).trim();
-  wrapPdfLines(keepsake, width - 96, 9.5, 3).forEach((line, idx) =>
-    drawCentered(422 + idx * 12, line, 'F1', 9.5, mutedInkRgb)
+  const keepsakeLines = wrapPdfLines(keepsake, width - 96, 9.5, 3);
+  // PRINT-FILL: the closing keepsake block is measured and placed on the sheet's bottom band by the
+  // same shared rule as the pedigree and the breeding certificate, so the keepsake fills its paper.
+  const tailHeight = (companionHome ? 24 : 0) + keepsakeLines.length * 12 + 30;
+  const tail = resolvePrintPageFill({
+    topY: parentTop + parentH + 14,
+    bottomY: 540,
+    contentHeights: [tailHeight],
+    minGap: 12,
+  });
+  let tailY = tail.starts[0];
+  if (companionHome) {
+    drawCentered(tailY + 12, `Welcomed Home By: ${companionHome}`, 'F2', 12, primaryRgb);
+    tailY += 24;
+  }
+  keepsakeLines.forEach((line, idx) =>
+    drawCentered(tailY + 12 + idx * 12, line, 'F1', 9.5, mutedInkRgb)
   );
-  drawLine(left + 120, 470, left + width - 120, 470, cellBorderRgb, 0.6);
+  const issueRuleY = tailY + 12 + keepsakeLines.length * 12 + 16;
+  drawLine(left + 120, issueRuleY, left + width - 120, issueRuleY, cellBorderRgb, 0.6);
   drawCentered(
-    486,
+    issueRuleY + 16,
     `Companion Birth Record Issued ${formatReadableDate(nowIsoUtc().slice(0, 10))}`,
     'F1',
     7.5,
