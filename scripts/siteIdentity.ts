@@ -33,11 +33,12 @@ import path from 'node:path';
 import type { Plugin } from 'vite';
 import { HIDDEN_MODULE_IDS, isRouteVisibleWithHidden } from '../src/app/moduleHiderIds';
 import { DEEP_LINKABLE_ROUTE_NAMES } from '../src/domain/deepLinkRoutes';
+import { routeSlugFor } from '../src/domain/routePaths';
 import { LIVE_REPO } from './assert-dev-pages-repo';
 import { pruneSitemapRoutes } from './hidden-omission-plan';
 
 /** `public/` files Vite copies verbatim and `siteIdentityPlugin` rewrites inside `dist/`. */
-const SITE_IDENTITY_PUBLIC_FILES = ['robots.txt', 'sitemap.xml', '404.html', 'llms.txt'] as const;
+const SITE_IDENTITY_PUBLIC_FILES = ['robots.txt', 'sitemap.xml', '404.html', 'llms.txt', 'boot/guard.js'] as const;
 
 /**
  * Search-engine ownership proof. The values are repository secrets, read from the build
@@ -386,6 +387,23 @@ export function siteIdentityPlugin(): Plugin {
           throw error;
         }
         let resolved = applySiteIdentity(source, identity);
+        // The not-found page and the boot guard name the screens this build switched off. The list is
+        // the deep-link allowlist minus the pages the module hider prunes — the same pair
+        // `verify:site-identity` and the prerender pass read — so a module switched on or off cannot
+        // leave it stale. The guard answers a refused `?route=`; the page cannot, because the app's
+        // Content-Security-Policy allows only the two inline scripts it hashes.
+        if (fileName === '404.html' || fileName === 'boot/guard.js') {
+          const offScreens = DEEP_LINKABLE_ROUTE_NAMES.filter(
+            (name) => !isRouteVisibleWithHidden(HIDDEN_MODULE_IDS, name)
+          ).map((name) => routeSlugFor(name));
+          // The guard reads the token inside a string literal that the minifier rewrites with
+          // double quotes, so its value has to arrive escaped; the not-found page uses it bare.
+          const value =
+            fileName === 'boot/guard.js'
+              ? JSON.stringify(JSON.stringify(offScreens)).slice(1, -1)
+              : JSON.stringify(offScreens);
+          resolved = resolved.split('%OFF_SCREEN_NAMES%').join(value);
+        }
         if (fileName === 'robots.txt') resolved = applyRobotsPolicyToRobotsTxt(resolved, policy);
         if (fileName === 'sitemap.xml') resolved = applyRobotsPolicyToSitemap(resolved, policy);
         // A hidden deep-linkable screen must not keep its sitemap entry. This runs after the

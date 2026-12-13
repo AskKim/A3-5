@@ -25,8 +25,9 @@
  *   5. Structured data — every JSON-LD block parses, no `@id` repeats within a page, the landing
  *      page carries exactly one `WebApplication`, and every page carries one `WebPage` (matching
  *      its canonical) and one `BreadcrumbList`.
- *   6. Soft-404 control — `404.html` exists with `noindex`; no emitted file stands in for an
- *      unknown path; the worker knows every screen and answers with the 404 document.
+ *   6. Soft-404 control — `404.html` exists with `noindex`, explains the address it was served
+ *      for instead of redirecting automatically, and links back to the app; no emitted file stands
+ *      in for an unknown path; the worker knows every screen and answers with the 404 document.
  *   7. Crawl budget — the prompt corpus is not in the crawlable static root, and no reachable file
  *      above 100 KB exists outside JS and CSS.
  *   8. Verification plumbing — the ownership meta tags, `BingSiteAuth.xml` and the IndexNow key
@@ -388,8 +389,14 @@ export function verifyIndexability(distDir: string, explicitBase?: string): Inde
     if (!/name="robots"[^>]*content="[^"]*noindex/i.test(notFoundHtml)) {
       problems.push('404.html: no noindex robots meta tag.');
     }
-    if (!notFoundHtml.includes('location.replace')) {
-      problems.push('404.html: no client-side redirect to the app.');
+    // The not-found page answers where the visitor stands: it names what failed and offers the
+    // screens that exist. It must not bounce a reader to the hub without a word — that silence was
+    // the defect this page exists to end — so an automatic redirect is a problem, not a feature.
+    if (/location\.replace|http-equiv="refresh"/i.test(notFoundHtml)) {
+      problems.push('404.html: redirects automatically instead of explaining the address.');
+    }
+    if (!/<a\b[^>]*href="[^"]*\/"[^>]*>\s*click here/i.test(notFoundHtml)) {
+      problems.push('404.html: no "click here" link back to the app.');
     }
   }
   let serviceWorker = '';
