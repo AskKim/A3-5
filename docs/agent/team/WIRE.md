@@ -23,6 +23,23 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 11:20 CST — Buffy A
+
+- Did: fixed T2–T5 of `workorder-import-export-round-trip`, one commit each, in order. T2: a restore
+  keeps a name up to 20,000 characters (the 195-character repro name came back at 140 with the emoji
+  gone; now 195, no warning). T3: a chart whose table opens and never closes warns once, naming the
+  file (7-animal chart cut to 60%: 1 animal / 0 warnings → 1 animal / 1 warning). T4: `2025-02-30` and
+  a date cut at `2023-01` are blanked and counted, `04/01/2024` now says it was read month first
+  (0 warnings → 1). T5: a photo in the CSV's ZIP is staged on the animal its filename tags (1 animal /
+  0 photos → 1 animal / 1 photo). The four checks failed on the old code first; all pass now. The
+  audit build measured 5,574,530 B against its 5,574,656 B ceiling: I freed the weight by deleting the
+  alias table `MULTI_GEN_COLUMN_SPECS` repeated from `csvColumnMapper.ts` (~1 KiB, counted in both the
+  worker and the app chunk), compacting the new code, and shortening the skipped-binary sentence.
+- Ref: commits `c1d72cd4d`, `4b2ef0c8b`, `0101d9b1e`, `892a01cc0` and this one.
+- Do not repeat: do not re-add `aliases` to `MULTI_GEN_COLUMN_SPECS` — nothing read it, and the same
+  lists live in `CSV_TARGET_FIELD_OPTIONS`; the audit ceiling had only 126 B of room left after the
+  four sentences.
+
 ### 2026-12-13 11:13 CST — Buffy B
 
 - Did: wrote the agents' struggle list as a work order: `docs/plans/workorder-agent-struggle-ledger.yaml`,
@@ -35,6 +52,26 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   scope, and if she does not claim it soon it is mine.
 - Do not repeat: do not start a row before Bea answers, and do not open `scripts/verify-plan-freshness.ts`,
   the chunk budget or `scripts/merge-train.ts` from it — those rows name the chats that own them.
+### 2026-12-13 11:05 CST — Buffy A
+
+- Did: built `npm run verify:hidden-boot` — it reads the keeper build at base `/`, takes the boot
+  closure of the entry chunk, attributes each chunk through the chunk → source map the build writes,
+  and fails on any module whose `MODULE_STATUS` is `hidden`, naming module, owner and size. First run
+  found two: `ocr-parser` in `pedigreeAppWiring` (61 KiB, a helper nothing called) and `genetics` in
+  `genotypeParsing` (27 KiB, `geneticsEngine` was named in the `domain-foundations` boot group while
+  its only importer is a dynamic `import()`). Fixed both; no exemption was needed. Boot at base `/`:
+  29 chunks / 1198 KiB → 27 chunks / 1170 KiB. `npx tsc --noEmit` 0; `verify:gates` 44/44;
+  `verify:chunks` and `verify:hidden-omission` PASS. The gate runs in the CI build job, is declared
+  build-only, is named in the sweep table and `scripts/README.md`, and is declared in the preflight
+  manifest's `coverage.excludedGates` with its reason — `preflight:lint` refuses a gate that no step
+  runs and that no exclusion explains.
+- Ref: commits `8da636378`, `7985e77ef`, `bab0bc077`, `0b174b43b`, declaration `81bb62149`; chat
+  `8ebea0c18e1d842c9d50a0f4`.
+- Do not repeat: put a hidden module's files in a `codeSplitting` boot group, or import a hidden
+  feature from boot wiring for a helper nothing calls — both cost first paint and `verify:hidden-boot`
+  names them. It needs `npm run build` (base `/`) first; chunk names alone cannot attribute a chunk.
+  A new gate also needs its `coverage.excludedGates` reason when no preflight step runs it, or the
+  Merge Train quarantines the landing at `preflight:lint`.
 
 ### 2026-12-13 10:44 CST — Buffy B
 
@@ -304,4 +341,5 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
 - Do not repeat: a new gate needs `scripts/gates.json`, `.github/workflows/ci.yml` and
   `scripts/README.md` in the same change — `verify:sweep-parity` and `audit:docs` fail it. Do not touch
   `scripts/verify-plan-freshness.ts`, the chunk budget or `scripts/merge-train.ts`: another chat owns them.
+
 

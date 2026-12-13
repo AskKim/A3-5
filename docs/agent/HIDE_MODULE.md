@@ -37,8 +37,24 @@ Every `AppModuleId` in `src/app/moduleHiderIds.ts` must declare at least one of 
 3. **`MODULE_BUILD_STUBS`** (`src/app/moduleHiderIds.ts`) — exclusive panels/modals stubbed to `() => null` by `omitHiddenScreensPlugin`.
 4. **`MODULE_SHARED_CODE`** (`src/app/moduleSharedCode.ts`) — shared helpers legitimately kept because a staying screen, boot path, or storage/backup path (`keptBy`) imports them.
 
+### A Module That Is Switched Off Must Not Cost The First Paint
+
+Hidden means **not loaded**, not loaded and then not shown. The screen stub removes a hidden route's
+screen, but an import is not a stub: a hidden module that is still imported at start-up — directly by
+the wiring, or through a `manualChunks`/`codeSplitting` group that forces its files into a boot chunk
+— is fetched before the first paint and only then not rendered. `npm run verify:hidden-boot` fails
+that: it reads the keeper build (base `/`), takes the boot closure of the entry chunk, attributes each
+chunk through the chunk → source map the build writes, and names every hidden module in it with its
+owner and the chunk's size.
+
+Three answers, in order: load it at the click (a dynamic `import()` in the handler that opens it),
+stop re-exporting it from a module on the boot path, or take its files out of the boot chunk group.
+When the code genuinely must boot — a shared primitive many staying screens read — name the chunk in
+`scripts/hidden-boot-allowlist.json` with a reason, the boot half of `MODULE_SHARED_CODE`. A stale or
+reasonless entry fails.
+
 ### Verification Gates
 
 - Static: `npm run verify:module-hidability`, `npm run verify:changelog-modules` (both inside `npm run verify:gates`).
-- Post-build: `npm run build && npm run verify:chunks && npm run verify:hidden-omission` (verifies `dist/hidden-omitted.json`, asset/precache omission, and chunk budgets).
+- Post-build: `npm run build && npm run verify:chunks && npm run verify:hidden-boot && npm run verify:hidden-omission` (verifies `dist/hidden-omitted.json`, asset/precache omission, chunk budgets, and that no hidden module costs boot).
 - Stored user records in IndexedDB/OPFS/SQLite are never deleted when a module is hidden.
