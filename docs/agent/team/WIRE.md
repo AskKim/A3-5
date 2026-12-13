@@ -23,6 +23,26 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 14:06 CST — Buffy B
+
+- Did: the startup effect is now one boot pass per mount (empty dependency list). A caller handing
+  over a new callback identity mid-load used to tear the effect down, start a second
+  `adapter.initialize` and throw the first load away, so the workspace never landed and the
+  wiped-storage decision could be made twice or lost. Measured with the new
+  `startupHydrationSingleBoot` test: on `aafe2af8e` it fails (the load never lands), on `189a85f2a`
+  it passes with one `initialize` call and one recovery decision. A boot that takes 3 s or more, or a
+  workspace of 5,000 rows or more, now prints one sentence. Storage Stress also keeps its last
+  counter and time until the keeper presses Dismiss, leads the finished panel with rows in seconds,
+  adds rows per second, and names the disk figure as the browser's estimate for the whole site.
+  Looked at the page in the browser at 390 px and 1,280 px: a Small run printed `361 rows in 2.6
+  seconds` and `138 rows per second`.
+- Ref: commit `189a85f2a`, landed through the merge train.
+- Do not repeat: do not put a dependency list back on the startup effect in
+  `src/hooks/workspaceStore/useStartupHydration.ts`; every dependency there is stable, and a new
+  identity may only ever start a second database initialize. I could not count boot passes on a cold
+  reload of a real 23,501-row workspace: the preview tunnel hung every reload (0 of 6 reload attempts
+  produced a second page load), so the phone's three-pass loop is pinned by the unit test only.
+
 ### 2026-12-13 13:15 CST — Buffy B
 
 - Did: made the all-modules ceiling DERIVED instead of hand-raised. `scripts/verify-audit-budget.ts`
