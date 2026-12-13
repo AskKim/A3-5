@@ -23,15 +23,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plan files in `docs/plans/`. */
   totalPlans: 14,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 3,
+  claimedNow: 4,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 11,
+  freePlans: 10,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
   notBlocked: 7,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 2,
+  finishedToday: 3,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -122,9 +122,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "A keeper who types or taps the wrong thing is stopped or told, and never left with a blank record, a false birth or a discarded form they cannot se…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 2,
-    claimedBy: null,
-    claimState: "free",
+    openSteps: 1,
+    claimedBy: "c5ba940",
+    claimState: "claimed",
   },
   {
     name: "workorder-mvp-transfer-importers-and-photos",

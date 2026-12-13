@@ -167,9 +167,8 @@ No control was dead. The Suggestion backlog shows three disabled buttons — `Co
 real wording break came out of the look and is fixed: all four open under a shared `This workspace is
 empty` band that said "this page fills in once the workspace has records", and none of the four ever
 fills in from records. The band's second sentence now reads "Pages that list your animals fill in once
-the workspace has records; the owner's tools read this repository. Getting Started names the
-workspace, picks the species and offers a sample herd." Seen rendering at 390 and at 1280 on a
-pre-setup deep link, and absent once setup is finished or the workspace has records, so it is not
-wrong in either state. The words cost no boot bytes beyond the old sentence: the release build stays
-at 29 boot chunks / 1,213 KiB with no budget raised, and the first, longer draft was trimmed back for
-exactly that reason.
+the workspace has records; the owner's tools read this repository." Seen rendering at 390 and at
+1280 on a pre-setup deep link, and absent once setup is finished or the workspace has records, so it
+is not wrong in either state. The words cost no boot bytes: the release build measures 29 boot chunks
+and fits the boot closure budget with no raise, and two longer drafts were trimmed back for exactly
+that reason — the first read 1,214 KiB against a 1,213 KiB budget.
