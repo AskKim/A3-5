@@ -106,7 +106,7 @@ interface DeviceTierDefinition {
   cautionNotice: string;
   maxRecommendedRecords: number | null;
   recommendedImagePreset: ImageOptimizationPresetId;
-  recommendedDefaultGenerations: 3 | 4 | 5 | 6;
+  recommendedDefaultGenerations: 5 | 6;
   homeClosable: boolean;
   settingsClosable: boolean;
   canReopenInSettings: boolean;
@@ -147,7 +147,7 @@ export const DEVICE_CAPABILITY_TIERS: Record<DeviceCapabilityTierNumber, DeviceT
       'Below minimum hardware requirements. Tight vault retention (2 monthly · 3 manual · 1 rolling IDB) and thumbnail-light mirrors are enforced; connect a Backup Sync Folder or export backups off-device before heavy imports.',
     maxRecommendedRecords: 1000,
     recommendedImagePreset: 'compact',
-    recommendedDefaultGenerations: 3,
+    recommendedDefaultGenerations: 5,
     homeClosable: false,
     settingsClosable: false,
     canReopenInSettings: false,
@@ -169,7 +169,7 @@ export const DEVICE_CAPABILITY_TIERS: Record<DeviceCapabilityTierNumber, DeviceT
       'Low-memory device detected. Keep local records under ~3,000, use Compact photos, and keep a Backup Sync Folder or off-device export synced (vault trims locally to 3 monthly · 5 manual copies).',
     maxRecommendedRecords: 3000,
     recommendedImagePreset: 'compact',
-    recommendedDefaultGenerations: 3,
+    recommendedDefaultGenerations: 5,
     homeClosable: true,
     settingsClosable: false,
     canReopenInSettings: false,
@@ -191,7 +191,7 @@ export const DEVICE_CAPABILITY_TIERS: Record<DeviceCapabilityTierNumber, DeviceT
       'Mid-tier mobile hardware detected. Multi-generation pedigrees and compressed photos run reliably; large .ZIP imports may pause briefly.',
     maxRecommendedRecords: 10000,
     recommendedImagePreset: 'balanced',
-    recommendedDefaultGenerations: 4,
+    recommendedDefaultGenerations: 5,
     homeClosable: true,
     settingsClosable: true,
     canReopenInSettings: true,
@@ -213,7 +213,7 @@ export const DEVICE_CAPABILITY_TIERS: Record<DeviceCapabilityTierNumber, DeviceT
       'Modern mobile or pro tablet hardware detected. Full herds, COI math, and compressed photo galleries run smoothly.',
     maxRecommendedRecords: 25000,
     recommendedImagePreset: 'balanced',
-    recommendedDefaultGenerations: 4,
+    recommendedDefaultGenerations: 5,
     homeClosable: true,
     settingsClosable: true,
     canReopenInSettings: true,
@@ -296,8 +296,8 @@ export function buildLowMemorySettingsPatch(
   if (settings.imageOptimizationPreset !== 'compact') {
     patch.imageOptimizationPreset = 'compact';
   }
-  if (settings.defaultGenerations > 3) {
-    patch.defaultGenerations = 3;
+  if (settings.defaultGenerations > 5) {
+    patch.defaultGenerations = 5;
   }
   if (settings.includePhotoOnPedigree) {
     patch.includePhotoOnPedigree = false;

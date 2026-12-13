@@ -229,26 +229,31 @@ describe('deviceCapability — 5-tier classification, closability rules & low-me
     const heavySettingsPatch = buildLowMemorySettingsPatch(
       {
         imageOptimizationPreset: 'high_detail',
-        defaultGenerations: 5,
+        defaultGenerations: 6,
         includePhotoOnPedigree: true,
       },
       tier2
     );
     expect(heavySettingsPatch).toEqual({
       imageOptimizationPreset: 'compact',
-      defaultGenerations: 3,
+      defaultGenerations: 5,
       includePhotoOnPedigree: false,
     });
 
     const alreadySafePatch = buildLowMemorySettingsPatch(
       {
         imageOptimizationPreset: 'compact',
-        defaultGenerations: 3,
+        defaultGenerations: 5,
         includePhotoOnPedigree: false,
       },
       tier2
     );
     expect(alreadySafePatch).toBeNull();
+
+    // Five is the floor for every device, so no tier recommends a shallower drawing.
+    expect(DEVICE_CAPABILITY_TIER_LIST.map((tier) => tier.recommendedDefaultGenerations)).toEqual([
+      5, 5, 5, 5, 5,
+    ]);
 
     const tier4 = classifyDeviceCapability(makeSignals({ deviceMemoryGb: 8, hardwareConcurrency: 8 }));
     expect(
