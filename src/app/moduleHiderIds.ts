@@ -98,6 +98,7 @@ export const CONTENT_MODULE_IDS = [
   'tasks',
   'shows',
   'e-legs',
+  'leg-entry',
   'calendar',
   'healthReference',
   'binder',
@@ -175,8 +176,13 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   judge: 'hidden',
   genetics: 'hidden',
   tasks: 'active',
-  shows: 'active',
+  // Kim, 2026-12-13: Shows goes out of sight now and comes back later with legs and judges. Its
+  // hub card carries show content too, so the card goes with it.
+  shows: 'hidden',
   'e-legs': 'active',
+  // The herd screen's inline leg-entry control is a stub module: it owns that one button, is hidden
+  // today, and grows into the real leg entry when shows and legs return.
+  'leg-entry': 'hidden',
   calendar: 'hidden',
   healthReference: 'hidden',
   binder: 'hidden',
@@ -409,6 +415,15 @@ export const MODULE_MOUNTED_PANELS: Readonly<
       modulePath: 'src/components/ColoredGenotypeDisplay',
       exportName: 'ColoredGenotypeDisplay',
       extraExports: ['AlleleProvenanceLegend'],
+    },
+  ],
+  // The herd screen's inline leg-entry button is the whole surface of the `leg-entry` stub module
+  // today (Kim, 2026-12-13). It sits inside a staying screen, so it is a mounted panel: hidden, the
+  // button leaves the build; active again, it returns with the file.
+  'leg-entry': [
+    {
+      modulePath: 'src/components/herd/LegEntryButton',
+      exportName: 'LegEntryButton',
     },
   ],
 });

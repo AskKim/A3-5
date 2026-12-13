@@ -17,7 +17,6 @@
  */
 
 import {
-  Award,
   ClipboardCheck,
   Plus,
   Search,
@@ -48,6 +47,7 @@ import { bindHerdScreenActions } from './herdScreenStoreProps';
 import type { HerdScreenStore } from './herdScreenStoreProps';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { AnimalProfileView } from './herd/AnimalProfileView';
+import { LegEntryButton } from './herd/LegEntryButton';
 import { HerdBulkActionBar } from './herd/HerdBulkActionBar';
 import { isModulePanelOn } from '../app/moduleHiderIds';
 import { ModuleOwned } from './ModuleOwned';
@@ -1301,16 +1301,12 @@ export function HerdScreen({
                 </button>
               )}
 
-              {onOpenELegs && isAppRouteEnabled('e-legs') && (
-                <button
-                  type="button"
-                  onClick={onOpenELegs}
-                  title="Open the E-Leg certificate vault for every animal"
-                  className="min-h-[42px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center justify-center gap-1.5"
-                >
-                  <Award className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-                  <span>E-Legs</span>
-                </button>
+              {/* The button belongs to the `leg-entry` stub module, which is hidden today; it
+                  returns on its own when that module comes back (Kim, 2026-12-13). */}
+              {onOpenELegs && (
+                <ModuleOwned moduleId="leg-entry" label="Leg entry">
+                  <LegEntryButton onOpen={onOpenELegs} />
+                </ModuleOwned>
               )}
 
               <button

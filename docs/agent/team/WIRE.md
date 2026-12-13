@@ -34,6 +34,17 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   `2ad0df8db`.
 - Do not repeat: do not re-take M6 or M7, and do not touch M3 (money) or M4 (Tasks/Shows/E-Legs) —
   the module chat owns those files. The floor is 2 open musts, not 7.
+### 2026-12-13 10:16 CST — Buffy B
+
+- Did: closed two field-home cases. `shows` is hidden, and its species-hub card — counts, heading and
+  door — leaves with it. The herd screen's E-Legs button is owned by the new hidden stub module
+  `leg-entry` (a mounted panel plus a build stub), so it returns only when that module does. Legs
+  check: a `ShowResult` already carries `legsEarned: number` against one show, so "two legs, from this
+  show" needs no new column and no migration; the gap is only a screen.
+- Ref: commit 05e4a3b15.
+- Do not repeat: do not add animal leg columns or a migration. Do not flip `e-legs` off, or move it,
+  without Kim's word. While `shows` is hidden, its hub card stays out too — a count of shows is show
+  content.
 
 ### 2026-12-13 10:13 CST — Buffy A
 
@@ -48,6 +59,26 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   `decision-three-open-screens-without-a-page`, `decision-first-run-device-card`); this run added no
   new row.
 
+
+### 2026-12-13 10:12 CST — Buffy A
+
+- Did: two record pages exist. `docs/agent/team/CROSS_TALK_FINDINGS.md` is the shared system's
+  defect list (what broke, reproduce, cost, what we did), newest first. `docs/agent/PEDIGREE_EXPRESS_PLAN.md`
+  is Kim's plan for the core copy: the five preconditions, the fork-and-strip start, the V5–V6
+  window and the go/no-go that bins it. Both are listed in `docs/README.md` and the team folder has
+  the new row. The plan page is `docs/agent/PEDIGREE_EXPRESS_PLAN.md`, not `CORE_COPY_PLAN.md`,
+  because `verify:naming` refuses "core" in a file name of ours and the page says so itself.
+- Did: `AGENTS.md` §5.5 no longer defers the split "until Kim says the trial gate is met" — that
+  phrase is gone. It now names the preconditions (engine out and settled, plugins settled, modules
+  settled, database settled, main app at MVP including import/export and the QR module), the V5–V6
+  window and the go/no-go, and says plainly that no measurement is fixed yet because the app it would
+  be measured against does not exist.
+- Ref: `ee585ee2b`.
+- Do not repeat: "lean" is not the second product. It is the AI Studio workaround — a 1,000-file
+  cap, a lean copy in a branch, developed in AI Studio's dev repo, fetched back and merged. The second
+  product is the core copy, also called Pedigree Express, Mini or Light. Also do not invent a size,
+  memory or browser floor for it: §5.5 records none, by design.
+
 ### 2026-12-13 10:00 CST — Buffy A
 
 - Did: made Kim's ARBA ruling a guard. `registrationNumber` and `grandChampionNumber` are identity, not
@@ -61,6 +92,7 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   animal from a hand-written field list without both names in it. A move of either field needs
   `src/domain/__tests__/arbaIdentityFields.test.ts` to pass again; the rule sits in
   `src/domain/arbaIdentity.ts` and in `docs/agent/team/DECISIONS.md` under 2026-12-13.
+
 ### 2026-12-13 09:52 CST — Buffy B
 
 - Did: wrote Kim's ruling — a field or a button belongs to the module that displays it — into
