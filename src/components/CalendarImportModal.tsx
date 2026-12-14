@@ -49,6 +49,8 @@ import {
 } from '../domain/calendarImportTasks';
 import type { CalendarImportSettings } from '../domain/calendarImportSettings';
 import { parseIcsEvents } from '@features/ics-calendar/icsReader';
+import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { DialogShell } from './DialogShell';
 import { ModuleBadge } from './ModuleBadgeInspector';
 
 /** A calendar entry from a fetched account, shaped like one VEVENT so both paths match alike. */
@@ -162,11 +164,15 @@ export function CalendarImportModal({
 
   // A caller can reopen the dialog with a different built-in calendar (the Settings sample): seeding it
   // on open is what makes "load the sample" work more than once, since this component stays mounted.
+  // Every open starts a fresh review: with no seed the rows and the file name are cleared, so a second
+  // open never shows the previous file's rows beside an empty file box.
   useEffect(() => {
     if (!open) return;
-    if (!initialIcsText && !initialEvents) return;
-    setRows(initialIcsText ? rowsFor(initialIcsText) : rowsFromEvents(initialEvents ?? []));
-    setFileName(initialIcsText ? 'Sample calendar' : 'Google Calendar');
+    const seeded = Boolean(initialIcsText || initialEvents);
+    setRows(
+      !seeded ? [] : initialIcsText ? rowsFor(initialIcsText) : rowsFromEvents(initialEvents ?? [])
+    );
+    setFileName(seeded ? (initialIcsText ? 'Sample calendar' : 'Google Calendar') : '');
     setPicks({});
     setChoices({});
     setShowAll(false);
@@ -175,6 +181,10 @@ export function CalendarImportModal({
     // wipe manual picks.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initialIcsText, initialEvents]);
+
+  // Focus into the dialog, a real Tab trap, Escape, the inert page behind it, and focus back to the
+  // button that opened it — all from the house dialog hook, so this dialog behaves like the others.
+  const dialogRef = useAccessibleDialog<HTMLDivElement>({ isOpen: open, onClose });
 
   const animalsById = useMemo(() => {
     const map = new Map<string, Animal>();
@@ -350,11 +360,10 @@ export function CalendarImportModal({
   if (!open) return null;
 
   return (
-    <div
+    <DialogShell
+      dialogRef={dialogRef}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="calendar-import-title"
+      ariaLabelledBy="calendar-import-title"
     >
       <div className="relative w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-2xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-5 space-y-4 scrollbar-themed">
         <ModuleBadge moduleId="ics-calendar" />
@@ -390,6 +399,14 @@ export function CalendarImportModal({
           onChange={(event) => void readFile(event.target.files?.[0])}
           className="block w-full text-xs"
         />
+
+        {/* A chosen file that holds no readable entry says so: the count line below only exists
+            when there is something to count, and a blank panel reads as a file that was ignored. */}
+        {fileName && rows.length === 0 && (
+          <p role="status" className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+            {`“${fileName}” has no calendar entries that could be read. Choose another calendar file, or check that this one is a .ics export.`}
+          </p>
+        )}
 
         {rows.length > 0 && (
           <div className="space-y-2">
@@ -602,6 +619,6 @@ export function CalendarImportModal({
           </div>
         )}
       </div>
-    </div>
+    </DialogShell>
   );
 }
