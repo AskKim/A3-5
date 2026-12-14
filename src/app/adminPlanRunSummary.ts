@@ -21,15 +21,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 16,
+  totalPlans: 17,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 0,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 16,
+  freePlans: 17,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 9,
+  notBlocked: 10,
   /** Plan files deleted since local midnight when this file was generated. */
   finishedToday: 0,
   /** Claim files that did not parse, as `file: reason`. */
@@ -96,6 +96,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 4,
+    claimedBy: null,
+    claimState: "free",
+  },
+  {
+    name: "workorder-android-sign-in-return",
+    title: "Make Google sign-in return to the Android app, so a keeper can connect their own Google account from the APK.",
+    targetRelease: null,
+    blockedByMilestone: false,
+    openSteps: 7,
     claimedBy: null,
     claimState: "free",
   },
