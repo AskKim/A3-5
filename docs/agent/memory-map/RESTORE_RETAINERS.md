@@ -181,3 +181,41 @@ The counts of 3 and 8 stand from the earlier capture and are not re-quoted as ne
 What would name the real spare: the same tagged method, one copy at a time — tag `params.incoming`
 before it is written, and tag the snapshot `reloadFromAdapter()` returns — with the unminified build so
 the frames are readable. Then whichever tag is on a copy that no screen reads is the spare.
+
+### The two tagged copies, one run each (no holder; question closed)
+
+Taken 2026-12-14 on a branch, one copy per run, never both at once. Base: the keeper build with
+minification off and source maps on — `npx vite build --minify=false --sourcemap=true`, served by
+`npx --yes serve dist -l 3001`. Same 390 × 844 viewport, same seed (`node docs/agent/memory-map/measure.mjs 390`
+into `/tmp/mm-seed`), same forced collection and the same 900 ms settle. The tag was one enumerable data
+property (`Object.defineProperty(obj, '__probeIncoming' | '__probeFresh', { value, enumerable: true })`),
+set in the code path named below, and removed before anything landed.
+
+| Run | Copy tagged (where) | Tagged object alive after the restore? | Objects with a `sireId` edge | Heap before → after |
+| --- | --- | --- | --- | --- |
+| A | `params.incoming` at the top of `replaceWorkspace`'s `replace` branch | **No** — 0 nodes carry `__probeIncoming` | 1,283 | 11.4 → 14.1 MB |
+| B | the snapshot `reloadFromAdapter` installs (`fresh`, `useSnapshotReload`) | **No** — 0 nodes carry `__probeFresh` | 1,283 | 11.4 → 14.2 MB |
+
+Both runs restore the same herd the earlier pairs did (1,283 objects carrying a `sireId` edge, the same
+three-herd figure), and both show the summary `Restored JSON backup "…"`. The build was confirmed to
+carry the probe (`grep -c __probeFresh dist/assets/index-*.js` → 1), so a dead tag means a collected
+object, not a build that skipped the probe.
+
+**What this says.** Neither the parsed copy nor the copy the reload installs is a spare held by a
+retaining frame at the end: both are gone by the time the snapshot is taken. There is **no spare to
+release**, and nothing in `replaceWorkspace` or in `reloadFromAdapter` is worth a code change. The
+copies that stay are the app's own design — the live snapshot kept by React state and the context
+above it, the conflict list, and what the pedigree picker caches — not a duplicate the import path
+forgot to drop.
+
+**One caveat, stated rather than smoothed.** The reload's snapshot should have been held by React
+state, so its absence means a later load replaced it before the snapshot was taken — the restore flow
+loads again after `reloadFromAdapter` returns. That is a fact about the flow, not about the tag, and it
+is why `fresh` is dead here.
+
+**Closed.** This question is closed: both candidates are disproven, and no further release work on the
+restore payload is wanted. The next person should not re-open "release the parsed restore payload", "let
+`replaceWorkspace` drop `nextSnapshot` before `reloadFromAdapter`", or any variant that expects a spare
+in the import path — the tagged runs above already answered those, on this base, at this seed. A new
+memory question here needs a new reading, taken from a screen that holds the live snapshot, not another
+guess about the import path.
