@@ -13,7 +13,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createEmptyAnimal, PREDEFINED_SPECIES_PRESETS, type SpeciesProfile } from '../models';
-import { matchCalendarEvents, parseCalendarEventTitle } from '../calendarImportMatching';
+import {
+  calendarTitleBreedingStatus,
+  matchCalendarEvents,
+  parseCalendarEventTitle,
+} from '../calendarImportMatching';
 
 function species(name: string): SpeciesProfile {
   return { ...PREDEFINED_SPECIES_PRESETS[0], id: `species-${name}`, name } as SpeciesProfile;
@@ -76,6 +80,18 @@ describe('parseCalendarEventTitle', () => {
     expect(parseCalendarEventTitle('RAB - weigh the kits')).toBeNull();
     expect(parseCalendarEventTitle('Vet visit')).toBeNull();
     expect(parseCalendarEventTitle('')).toBeNull();
+  });
+});
+
+describe('calendarTitleBreedingStatus', () => {
+  it('says Bred when the title says it happened, however it was dictated', () => {
+    expect(calendarTitleBreedingStatus('RAB - bred Buck x Dam')).toBe('Bred');
+    expect(calendarTitleBreedingStatus('rab - bread Buck x Dam')).toBe('Bred');
+    expect(calendarTitleBreedingStatus('RAB - covered Buck x Dam')).toBe('Bred');
+  });
+
+  it('keeps a pairing written without a verb a plan, not a fact', () => {
+    expect(calendarTitleBreedingStatus('RAB: Buck cross Dam')).toBe('Planned');
   });
 });
 

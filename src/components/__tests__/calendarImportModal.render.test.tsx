@@ -150,8 +150,9 @@ describe('CalendarImportModal', () => {
       speciesName: 'Rabbit',
       bredDateIso: '2026-12-03',
     });
-    expect(rows[0].sire.id).toBe('a-buck');
-    expect(rows[0].dam.id).toBe('a-doe');
+    expect(rows[0].sire?.id).toBe('a-buck');
+    expect(rows[0].dam?.id).toBe('a-doe');
+    expect(rows[0].status).toBe('Bred');
     expect(screen.getByRole('status').textContent).toContain('Created 1 breeding record.');
   });
 });
