@@ -175,7 +175,7 @@ describe('useStartupHydration — the crash that recovers from a rolling backup'
 
     await waitFor(() => expect(setters.setRoute).toHaveBeenCalledWith('home'));
     expect(setters.setErrorMessage).toHaveBeenCalledWith(
-      'Local database hit a startup error and automatically recovered using rolling backup (2026-12-01T09:00:00.000Z). Open Import & Settings -> Diagnostics & Support to inspect logs.'
+      'Local database hit a startup error and automatically recovered using rolling backup (2026-12-01T09:00:00.000Z). Open Settings -> Developer -> Diagnostics & Support to inspect logs.'
     );
     expect(setters.setIsLoading).toHaveBeenCalledWith(false);
     expect(setters.setSnapshot).toHaveBeenCalledTimes(1);
