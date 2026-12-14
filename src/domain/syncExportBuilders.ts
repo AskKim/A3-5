@@ -41,7 +41,9 @@ import {
   PedigreeSlot,
 } from './pedigreeCalculator';
 import {
+  PEDIGREE_BLANK_WRITE_IN_GENERATIONS,
   describeDocumentDepth,
+  resolveBlankWriteInPedigreeDepth,
   resolveDocumentPedigreeDepth,
 } from './pedigreeDepthRules';
 import {
@@ -625,10 +627,10 @@ export function buildDefaultBreederContactLine(settings: WorkspaceSettings): str
 
 /** File name for a blank pedigree template. */
 export function buildBlankPedigreeTemplateFileName(
-  generations: PedigreeGenerationDepth = 4,
+  generations: PedigreeGenerationDepth = PEDIGREE_BLANK_WRITE_IN_GENERATIONS,
   speciesName?: string
 ): string {
-  const depth = resolveDocumentPedigreeDepth(generations, 6).depth;
+  const depth = resolveBlankWriteInPedigreeDepth(generations, 6).depth;
   const spSlug = (speciesName || '')
     .trim()
     .toLowerCase()
@@ -648,7 +650,7 @@ export function generateBlankPedigreeHtml(
   options?: BlankPedigreeTemplateOptions,
   speciesProfile?: SpeciesProfile
 ): string {
-  const documentDepth = resolveDocumentPedigreeDepth(options?.generations, 6);
+  const documentDepth = resolveBlankWriteInPedigreeDepth(options?.generations, 6);
   const depth: 3 | 4 | 5 | 6 = documentDepth.depth as 3 | 4 | 5 | 6;
   const includeFarmHeader = options?.includeFarmHeader ?? true;
   const orientation: PedigreePrintOrientation =

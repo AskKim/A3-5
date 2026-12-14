@@ -14,6 +14,8 @@
  *   a printed page costs the phone nothing.
  * - Three is a depth the keeper may choose for a document. It is not a default and not a document
  *   floor: only the keeper's own request reaches it.
+ * - The blank write-in form is the one document below that floor: it draws three, because ARBA
+ *   registration needs three generations, and a fourth is too small to hand-write.
  * - Eight is the current target. Nine is not built and not a rule.
  * - Every document says where the drawing stopped, and how many generations it holds.
  */
@@ -28,6 +30,12 @@ export const PEDIGREE_DOCUMENT_FLOOR_GENERATIONS = 4;
 
 /** The current depth target for a document. Not a promise; nine is not built. */
 export const PEDIGREE_DOCUMENT_TARGET_GENERATIONS = 8;
+
+/**
+ * The blank write-in form draws three generations: ARBA registration needs three, and a fourth is
+ * too small to hand-write. It is the one document allowed below the floor of four.
+ */
+export const PEDIGREE_BLANK_WRITE_IN_GENERATIONS = 3;
 
 /** The depth a document draws, and the sentence to print when a cap or the keeper's choice applied. */
 export interface ResolvedDocumentDepth {
@@ -66,6 +74,27 @@ export function resolveDocumentPedigreeDepth(
       : depth < PEDIGREE_DOCUMENT_FLOOR_GENERATIONS
         ? `Drawing stopped at generation ${depth}: you chose ${depth} generations for this document.`
         : '';
+
+  const stopMark = stopNote ? `Drawing stopped at generation ${depth}.` : '';
+  return { depth, requested: asked, stopNote, stopMark };
+}
+
+/**
+ * Resolves the depth the blank write-in form draws. It is the one document that starts at three,
+ * not four, because ARBA registration needs three generations and a fourth is hard to hand-write.
+ * The keeper may still ask for 4, 5 or 6; the layout ceiling of six prints its stop as usual.
+ */
+export function resolveBlankWriteInPedigreeDepth(
+  requested: unknown,
+  ceiling: PedigreeGenerationDepth = 6
+): ResolvedDocumentDepth {
+  const asked = normalizePedigreeGenerationDepth(requested, PEDIGREE_BLANK_WRITE_IN_GENERATIONS);
+  const max = Math.max(PEDIGREE_BLANK_WRITE_IN_GENERATIONS, ceiling);
+  const depth = Math.min(asked, max) as PedigreeGenerationDepth;
+  const stopNote =
+    depth < asked
+      ? `Drawing stopped at generation ${depth}: this document layout goes no deeper.`
+      : '';
 
   const stopMark = stopNote ? `Drawing stopped at generation ${depth}.` : '';
   return { depth, requested: asked, stopNote, stopMark };
