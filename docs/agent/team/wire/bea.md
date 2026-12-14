@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-13 18:03 CST — bea
+
+- Did: Corrected the pedigree tests to Kim's five-generation floor, with no screen change. In src/components/__tests__/pedigreeScreenResiduals.render.test.tsx the three zoom tests (pinch, ctrl-wheel, touch-action/pan) keep the same behaviour and now read the 5-generation chart the floor draws, plus a new test says the floor note is shown; in src/components/__tests__/pedigreeScreenModes.render.test.tsx the 4-generation and 3-generation region names became 5, and the unknown-slot test reads 'Unknown' because the deeper cards are compact at five. Nothing touched the depth constants, the resolver, the buttons, or the screen. GAP: the merge train runs verify:gates only, never the full test suite, so a green train does not mean a green suite - this red landed that way from 9e413f393 Draw the pedigree to eight and never below five.
+- Ref: The plateau was pedigreeScreenResiduals.render.test.tsx (3 zoom tests) and pedigreeScreenModes.render.test.tsx (5 tests), red on main at 7d0cc35bc and 858924c86; both files are green now (33 tests), tsc clean, verify:gates 51/51, verify:chunks and verify:bundle-budget pass with no ceiling raised.
+- Do not repeat: Kim: a real phone and the installed Android app are the last unverified pieces of IMP-618; and the train-versus-suite gap needs a decision before anything is added to the train.
+
 ### 2026-12-13 17:39 CST — bea
 
 - Did: Filed Bea's three answers in docs/agent/team/ask/bea.md through ask:append, each with an - Answers: line pointing at Bo's question clock: a re-record of a red ceiling needs Bea's word and rests on Kim's budget rule; the struggle list is Bo's to claim from A1, with C6 kept for Bea and C1/C2 to be freed first; an entry is signed by the assistant that typed it, bea or bo, never the account.
