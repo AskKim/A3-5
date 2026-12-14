@@ -84,6 +84,7 @@ function renderTasksScreen() {
   render(
     <TasksScreen
       activeData={activeData}
+      settings={makeSettings()}
       onBackToHub={vi.fn()}
       onOpenAnimal={vi.fn()}
       onSaveTask={vi.fn(async () => true)}

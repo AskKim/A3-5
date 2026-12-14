@@ -25,6 +25,7 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import {
   countAllSpeciesRecords,
+  countSpeciesTestingRecords,
   isSampleTestingId,
   PREDEFINED_SPECIES_PRESETS,
   type WorkspaceSnapshot,
@@ -435,6 +436,32 @@ describe('the global sample-data pair', () => {
       `Loaded sample data for Rabbit (${next.animals.length} sample animals).`,
     ]);
     expect(recorded.reloads).toBe(1);
+  });
+
+  it('writes every sample row Getting Started offers, for every species', async () => {
+    for (const preset of PREDEFINED_SPECIES_PRESETS) {
+      const recorded = recordedState();
+      const deps = makeDeps(makeEmptySnapshot(), recorded);
+
+      await addSampleDataForSpeciesAction(deps, [preset.name]);
+
+      const next = recorded.replaced.at(-1)!;
+      const bundle = buildSampleDataForSpecies(preset.name)!;
+      // The count Getting Started previews: the bundle's animals, photos, pens, breedings, chores,
+      // care logs, shows and fleece (feed follows the module switch, which is off in this test).
+      const offered =
+        bundle.animals.length +
+        bundle.animalPhotos.length +
+        bundle.cages.length +
+        bundle.breedings.length +
+        bundle.tasks.length +
+        bundle.careLogs.length +
+        bundle.shows.length +
+        bundle.woolHarvests.length;
+      expect(countSpeciesTestingRecords(next, preset.name), `${preset.name} seeded rows`).toBe(
+        offered
+      );
+    }
   });
 
   it('asks for a species instead of writing an empty sample choice', async () => {

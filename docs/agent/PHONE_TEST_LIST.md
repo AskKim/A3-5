@@ -64,7 +64,7 @@ Read this before you start:
 | 2. Find the edge | yes, writes a lot and may crash the app | no | `safe` |
 | 3. The four sizes | yes | no | `safe` |
 | 4. Reload and time it | no | **yes**, for the stopwatch | `safe` |
-| 5. Export, then restore it | **yes, it replaces the workspace** | yes, to keep the file safe | `wait` — defects 2 and 3 |
+| 5. A carrier flag out and back, then the bloat export | **yes, it replaces the workspace** | yes, to keep the file safe | `wait` — defects 2 and 3 |
 | 6. Clear the marked rows | yes, deletes the stress rows | no | `safe` |
 | 7. Airplane mode | no | no | `safe` |
 | 8. Two tabs | yes, one of the two saves wins | no | `wait` — defect 4 |
@@ -213,16 +213,59 @@ Seconds to the first screen: ..............  Seconds to the herd list: .........
 
 ---
 
-### Step 5 — Export, then put that export back
+### Step 5 — A carrier flag out and back, then the bloat export
 
-**This step replaces what is on the phone.** The export holds only the stress rabbits, so restoring
-it removes anything else in that workspace. Use a test phone, never a phone with your own records. The
-app makes its own safety copy first and says so on the page.
+**This step replaces what is on the phone.** Both halves restore a file over the workspace, so use a
+test phone, never a phone with your own records. The app makes its own safety copy first and says so
+on the page.
+
+**First, 5A — the real carrier-flag round trip**
+
+The bloat export holds only stress rabbits, so it carries no carrier flag. The app's own whole
+workspace backup does hold every flag, so this half uses that file, out and back.
 
 **What to press**
 
-1. On Storage Stress, tap `Export the bloat workspace`. A file lands in the phone's downloads, named
-   like `storage-stress-2026-12-14T05-00-00.JSON`.
+1. Tap `All Species` at the bottom, then `Open Import / Export Hub (Backups, Restore & Sync)`. Stay
+   near the top, in `01 · System Backup`.
+2. Tap `Timestamped Full Backup (.JSON)`. A file lands in the phone's downloads, named like
+   `pedigree-full-backup-2026-12-14-133127.json`. Write its name and its size.
+3. Tap `Herd`, open any rabbit, tap `Edit`, scroll down and open `More details (optional) — genetics,
+   registry numbers and notes`. In the box `Confirmed Carrier Of`, type one word (`Vienna` was used
+   here), press Enter, then tap `Save Rabbit`.
+4. On that rabbit's page, scroll to the panel `Genetics, Carrier Disclosures & Allele Inference` and
+   read the line `Confirmed Carrier Of`. It names the word you typed. Write it down.
+5. Back in the hub: `02 · Imports` → `Restore / Replace (.JSON / .ZIP)` → choose the
+   `pedigree-full-backup-….json` file you saved. Scroll inside the `Pre-Restore Inspector` and tap
+   `Confirm & Replace Workspace Data`.
+6. Open the same rabbit again, and read `Confirmed Carrier Of` once more.
+
+**What should happen**
+
+- The app says `Restored JSON backup "pedigree-full-backup-….json".`
+- The same word is on the rabbit after the restore.
+
+**What bad looks like** (known defect 2)
+
+The word is on the rabbit before the restore and gone after it. That is defect 2, known, and being
+fixed tonight. The same word still there means that fix is in.
+
+**If there is no `Confirmed Carrier Of` box at all**
+
+The Genetics module is off in the shipped app, so this box and this panel are not on the screen. That
+is not a defect of the restore and not a new find. Write `no flag box anywhere`, and go on to 5B.
+
+**What to write down**
+
+Word before the restore: ..........  After: ..........  Restore message: .................
+
+**Then, 5B — the bloat export, which holds only stress rabbits**
+
+**What to press**
+
+1. Back on `Storage Stress` (`Settings` → `QUICK LAUNCHERS & SYSTEM TOOLS` → `Admin` → `Storage
+   Stress`), tap `Export the bloat workspace`. A file lands in the phone's downloads, named like
+   `storage-stress-2026-12-14T05-00-00.JSON`.
 2. Find the file in the phone's downloads. Write down its name and its size in words ("about 12 MB").
    Copy it to the computer if you have one, so you can look at it later.
 3. Tap `All Species` at the bottom. Tap `Open Import / Export Hub (Backups, Restore & Sync)`.
@@ -235,17 +278,11 @@ app makes its own safety copy first and says so on the page.
 - A message says how many animals and photos it restored.
 - `Storage Stress` still shows the same marked row count it had before, because the file held them.
 
-**What bad looks like** (known defects 2 and 3)
+**What bad looks like** (known defect 3)
 
-A carrier flag is the line `Confirmed Carrier Of` on an animal's page, in the panel
-`Genetics, Carrier Disclosures & Allele Inference`. This export holds only the stress rabbits, and a
-stress rabbit has no flag unless one was put on it, so with no flag on any restored animal this step
-cannot show defect 2: write "no flag to see" and move on. A flag that was there before the restore
-and is gone after it is defect 2. A restore that keeps the flags means that fix is in. A restore that
-says nothing at all, with rows already on the phone, is defect 3.
-
-If you want this step to cover the flags too, put `Confirmed Carrier Of` on one stress rabbit first
-(Herd → tap the rabbit → `Edit`), then export. That is the only way this file can carry a flag.
+A restore that says nothing at all, with rows already on the phone, is defect 3. A restore that names
+how many animals and photos it put back is the normal message. The carrier flag is 5A's job: this
+file holds only stress rabbits and cannot carry one.
 
 **If it does not, write down**
 
@@ -400,16 +437,17 @@ This step waits for tonight's fix (defect 1).
 
 1. Tap `Herd`, tap one of the stress rabbits, then scroll to `Weights, Show Legs & Care Journal` and
    tap `Log Weight / Care`.
-2. Read the label on the weight box. It says `Weight (lb)` or `Weight (kg)`.
-3. If it says `Weight (lb)`, open `Settings` → `Species & Units` and set the Rabbit weight unit to
-   `Kilograms (Metric)`, then come back to the box, which should now say `Weight (kg)`. If the words
-   on that settings screen differ, write down what you see and carry on with the unit the box shows.
-4. Type `2.2` in the box and tap `Save Entry`.
+2. Read the label on the weight box. It says `Weight (kg)` or `Weight (lbs)`.
+3. If it says `Weight (lbs)`, open `Settings` and tap `Species & Units` in the section list near the
+   top. In that section, find `UNITS, CURRENCY & PEDIGREE STANDARDS`, and under `Default Weight
+   Display Unit` tap `Kilograms (Metric)`. Tap `Save Workspace Preferences` at the bottom of the
+   screen. Come back to the box: it now reads `Weight (kg)`.
+4. Type `2.2` in the box and tap `Save Entry`. `Weight Check` is already the chosen type.
 
 **What should happen**
 
-- The journal line and the weight in the page header show the same unit the box showed: `2.2 kg` from
-  a kg box, or `2 lb 3.2 oz` from a lb box.
+- The journal line shows `2.20 kg` from a kg box, or the pounds shape from a lbs box, and the page
+  header shows the same unit.
 
 **What bad looks like** (known defect 1)
 
@@ -465,6 +503,9 @@ Every label above but two came from a build of `main` plus this job's change, dr
 | `Find the edge` | ran twice: `This phone held every batch` with 27,231 rows, 10 of 10 batches, 27.3 s and then 76.3 s, each followed by `Cleared` removing 27,222 rows in 8.7 s. |
 | the two edge titles | both seen: `This phone held every batch` on a desktop; `Where this phone stopped` is pinned by `storageStressPage.edge.test.tsx` and was not reached on this device, because this machine never refused. |
 | `Cleared … 0 B` | Clear removed 27,222 rows and reported `0 B` freed, so the list says that reading is not a failure. |
+| the Settings kilogram path | walked at 390 × 844: `Settings` → `Species & Units` → `UNITS, CURRENCY & PEDIGREE STANDARDS` → `Default Weight Display Unit` → `Kilograms (Metric)` → `Save Workspace Preferences`. A rabbit's `Log Weight / Care` box then read `Weight (kg)`, and typing `2.2` saved `2.20 kg` on the journal line. |
+| the whole-workspace backup, out and back | walked on a 3,440-animal sample herd: `Timestamped Full Backup (.JSON)` wrote `pedigree-full-backup-2026-12-14-174539.json`, 5,075,251 bytes; a rabbit's `Confirmed Carrier Of` read `Vienna`; `Restore / Replace (.JSON / .ZIP)` with that file showed the `Pre-Restore Inspector` (`Copper Creek · Mode: Replace Current Workspace`, `3440 (128 active / 3312 arch)`) and then said `Restored JSON backup "pedigree-full-backup-2026-12-14-174539.json".`; the same rabbit still read `Vienna`. |
+| the carrier box's door | **on the shipped build there is no door.** `genetics` is `hidden` in `MODULE_STATUS` and on the keep-off list, and `AnimalProfileView` and `AnimalEditorModal` both wrap the panel in `ModuleOwned moduleId="genetics"`. With that module off the panel and the box are absent; with it switched on in the browser only, the panel read `Confirmed Carrier Of / None recorded`, the editor box took a typed word on Enter, and the round trip above held. |
 
 The two labels nobody has seen on a phone are `Where this phone stopped` and its refusal sentence.
 They exist in the page and in the test; the first phone that refuses shows them for real.
@@ -477,12 +518,12 @@ They exist in the page and in the test; the first phone that refuses shows them 
 | 2 | Where this device stops, in rows and bytes: the edge a fixed 20,000-row Detonate cannot show. | `handleFindEdge` in `src/components/StorageStressPage.tsx`, the plan in `STORAGE_STRESS_GROWTH`. |
 | 3 | The four named sizes, their rows in seconds, their bytes written, and Clear's freed space. | `STORAGE_STRESS_PRESETS`, `writeStressRun`, the finished panel and the `Cleared` panel. |
 | 4 | The number a keeper feels: cold open and first herd screen with a big database on the phone. | No app figure exists for this; the page cannot time a screen it is not mounted on. The list carries the stopwatch instead. |
-| 5 | The export door and the restore door with a large file, on this phone. | `Export the bloat workspace`, then the Import / Export hub's `Restore / Replace (.JSON / .ZIP)` and `Pre-Restore Inspector`, as `FRIEND_TEST_KIT.md` step 7 words them. |
+| 5 | That a carrier flag survives the app's own whole-workspace backup out and back, and that the bloat export and the restore door take a large file on this phone. | `Timestamped Full Backup (.JSON)`, the rabbit's `Confirmed Carrier Of`, then `Restore / Replace (.JSON / .ZIP)` and `Pre-Restore Inspector`. 5B is `Export the bloat workspace`, as `FRIEND_TEST_KIT.md` step 7 words it. |
 | 6 | Clear removes exactly the marked rows and the space comes back. | The `Cleared` panel and `countClearableRows`. |
 | 7 | The service worker serves the app shell offline, after a reload. | Same check as `PRE_RELEASE_DEVICE_VERIFICATION.md` Phase 4. |
 | 8 | Two tabs on the same animal: the second tab catches up, the later save wins silently. | `docs/agent/TWO_TABS.md`, which pins the mechanism in Node tests and has never been driven in two real windows. |
 | 9 | That an import of rows the phone already has says something, instead of doing nothing quietly. | Defect 3, the import path; the step is the clean case because step 6 leaves the phone empty first. |
-| 10 | That a weight typed in kilograms reads back in kilograms, on the same screen and in the header. | Defect 1, the weight unit path; the box label `Weight (kg)` comes from the species `preferredUnit`, and the read-back is the journal line and the page header. |
+| 10 | That a weight typed in kilograms reads back in kilograms, on the same screen and in the header. | Defect 1, the weight unit path; `Settings` → `Species & Units` → `Default Weight Display Unit` → `Kilograms (Metric)` → `Save Workspace Preferences` sets the workspace unit, the box label `Weight (kg)` follows it, and the read-back is the journal line and the page header. |
 
 ### The `Safe before tonight's fixes?` column
 
@@ -501,12 +542,22 @@ Steps 9 and 10 are new and sit at the end for one reason: numbers 1 to 8 were al
 number. Neither step changes another step's actions, and no safe step was removed. The only edit to an
 existing step is the route word in step 2: Admin is under `Settings`, not a menu button.
 
-This turn changed documentation only. No app code, no test, no budget changed, so there is nothing new
-to look at on screen: the labels the two new steps name (`Confirmed Carrier Of`, `Weight (kg)`,
-`Restore / Replace (.JSON / .ZIP)`, `Confirm & Replace Workspace Data`, `Species & Units`) are the
-screen's own words, read from `AnimalProfileView`, `HerdCareJournal`, the import hub and the species
-standards section. The Settings path to a kilogram rabbit was not walked, which is why step 10 tells
-the keeper to write down different words rather than hunt for a button that is not there.
+This turn changed documentation only. No app code, no test, no budget changed. The words the two
+changed steps name were read on screen in Chromium at 390 × 844, on the dev server: `Species & Units`,
+`UNITS, CURRENCY & PEDIGREE STANDARDS`, `Default Weight Display Unit`, `Kilograms (Metric)`,
+`Save Workspace Preferences`, `Weight (kg)`, `More details (optional) — genetics, registry numbers and
+notes`, `Confirmed Carrier Of`, `Timestamped Full Backup (.JSON)`, `Restore / Replace (.JSON / .ZIP)`,
+`Pre-Restore Inspector`, `Confirm & Replace Workspace Data`. Three things the walk changed on this
+page: the box reads `Weight (lbs)`, not `Weight (lb)`; a saved `2.2` prints `2.20 kg`; and step 5A now
+names the whole-workspace backup, because the bloat export cannot carry a flag at all.
+
+**The one thing this section has to shout about.** The carrier flag has no door on the shipped build:
+`genetics` is `hidden` in `MODULE_STATUS` (`src/app/moduleHiderIds.ts`) and on the keep-off list, and
+both the panel and the editor field are wrapped in `ModuleOwned moduleId="genetics"`. A phone that
+installs a keeper build shows neither. So 5A can only run on a build with that module on, and the
+list says so in plain words instead of sending the keeper hunting. The round trip itself is proven:
+it held on a build where the module was switched on in the browser, and that is the only reason the
+step is written as a keeper step at all.
 
 ### What this list cannot prove
 

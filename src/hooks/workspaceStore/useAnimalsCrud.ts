@@ -85,6 +85,7 @@ export async function saveAnimalAction(
   initialPhotos?: Array<OptimizedImagePayload & { caption?: string }>
 ): Promise<string | null> {
   return runMutation(deps, async () => {
+    const { _concurrentBase, _forceConcurrentOverwrite, ...cleanDraft } = draft;
     const adapter = deps.adapter;
     if (adapter.syncFromPersistedStorageIfStale) {
       const synced = await adapter.syncFromPersistedStorageIfStale().catch(() => false);
@@ -92,7 +93,6 @@ export async function saveAnimalAction(
         await deps.reloadFromAdapterSilently();
       }
     }
-    const { _concurrentBase, _forceConcurrentOverwrite, ...cleanDraft } = draft;
     const latestSnapshot = deps.snapshotRef.current ?? deps.fallbackSnapshot;
     const previous = cleanDraft.id
       ? latestSnapshot?.animals.find((a) => a.id === cleanDraft.id)

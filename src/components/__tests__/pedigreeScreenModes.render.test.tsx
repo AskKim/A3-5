@@ -397,6 +397,33 @@ describe('PedigreeScreen ARBA registration readiness', () => {
     expect(regToggle.getAttribute('aria-pressed')).toBe('false');
     expect(document.querySelectorAll('[data-arba-blocked="true"]').length).toBe(0);
   });
+
+  it('names the two parts of the readiness total so 15 and 14 read as one sum', () => {
+    // The first-time keeper's tree: Pine Row Thistle, variety and date of birth blank, no parents.
+    // 15 = 1 recorded animal with missing ARBA fields + 14 empty Gen 1–3 ancestor slots.
+    const thistle = animalFrom(templates[0], {
+      id: 'mode-thistle',
+      name: 'Pine Row Thistle',
+      sex: 'Female',
+      variety: '',
+      birthDateIso: '',
+    });
+    const thistleData = activeDataFrom(
+      makeEmptySnapshot({ speciesProfiles: [speciesProfile], animals: [thistle] }),
+      speciesProfile.name
+    );
+    renderPedigree({ activeData: thistleData, selectedSubjectId: thistle.id });
+
+    const arbaBanner = screen
+      .getAllByRole('status')
+      .find((node) => (node.textContent ?? '').includes('ARBA registration readiness'));
+    if (!arbaBanner) throw new Error('expected the ARBA readiness banner');
+    const text = arbaBanner.textContent ?? '';
+    expect(text).not.toContain('nodes not filled');
+    expect(text).toContain('15 things to fix');
+    expect(text).toContain('1 recorded animal missing ARBA fields');
+    expect(text).toContain('14 empty Gen 1–3 ancestor slots below');
+  });
 });
 
 describe('PedigreeScreen export preferences and honours', () => {

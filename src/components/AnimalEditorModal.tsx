@@ -22,6 +22,7 @@ import { AnimalEditorGeneticsSection } from './animalEditor/AnimalEditorGenetics
 import { AnimalEditorSpeciesFields } from './animalEditor/AnimalEditorSpeciesFields';
 import { DeleteAnimalDialog } from './animalEditor/DeleteAnimalDialog';
 import { countAnimalUsage, type AnimalUsage } from '../domain/animalUsage';
+import { resolveHerdBreedSpelling } from '../domain/breedSpelling';
 import type { WorkspaceSnapshot } from '../domain/models';
 import { ModuleOwned } from './ModuleOwned';
 import {
@@ -804,7 +805,7 @@ export function AnimalEditorModal({
             tattoo: tattoo.trim(),
             name: name.trim(),
             species: speciesProfile.name, // Strictly locked to active species
-            breed: breed.trim(),
+            breed: resolveHerdBreedSpelling(speciesAnimals, breed, initialAnimal?.breed || ''),
             variety: variety.trim(),
             sex,
             status,
@@ -1582,11 +1583,14 @@ export function AnimalEditorModal({
                 />
                 <div className="space-y-1">
                   <div className="font-semibold text-[var(--workspace-ink)]">
-                    Concurrent Edit Conflict Detected
+                    This animal changed in another tab.
                   </div>
                   <p className="text-[var(--workspace-ink)] leading-relaxed">
-                    {concurrentConflict.message} Your typed entries have been kept intact.
-                    Conflicting field(s):{' '}
+                    Reload to see the newer version, then make your change again. Your typed
+                    entries are kept.
+                  </p>
+                  <p className="text-[var(--workspace-muted)] leading-relaxed">
+                    Changed here too:{' '}
                     <strong>
                       {concurrentConflict.conflictingFields.map((f) => f.label).join(', ')}
                     </strong>
@@ -1601,7 +1605,7 @@ export function AnimalEditorModal({
                   onClick={() => applyLatestRemoteAnimalToForm(concurrentConflict.remoteAnimal)}
                   className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
                 >
-                  Load Latest From Other Tab
+                  Reload This Animal
                 </button>
                 <button
                   type="button"

@@ -533,11 +533,7 @@ export class ConcurrentEditConflictError extends Error {
     remoteAnimal: Animal,
     message?: string
   ) {
-    const labels = conflictingFields.map((f) => f.label).join(', ');
-    super(
-      message ||
-        `Concurrent edit conflict detected on ${labels || 'record fields'} — another tab saved newer changes.`
-    );
+    super(message || 'This animal changed in another tab.');
     this.name = 'ConcurrentEditConflictError';
     this.conflictingFields = conflictingFields;
     this.remoteAnimal = remoteAnimal;

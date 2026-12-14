@@ -360,7 +360,7 @@ describe('ExternalImporterPanel staging guards', () => {
 
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toBe(
-        'Blob binary reader is unavailable in this browser.'
+        'Could not read "blocked.csv" from this device. Pick the file again, or copy it to this device first.'
       )
     );
     expect(screen.queryByText(/Staged Export Archives/)).toBeNull();
@@ -436,7 +436,9 @@ describe('ExternalImporterPanel species and template controls', () => {
     downloadTextFileMock.mockRejectedValueOnce(new Error('Download blocked'));
     fireEvent.click(screen.getByRole('button', { name: /Download Starter CSV Template/i }));
     await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toBe('Download blocked')
+      expect(screen.getByRole('alert').textContent).toBe(
+        'Could not save the starter spreadsheet to this device. Try the download again.'
+      )
     );
 
     fireEvent.click(screen.getByRole('button', { name: /Download Starter CSV Template/i }));
@@ -765,7 +767,13 @@ describe('ExternalImporterPanel commit and diagnostics', () => {
     fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animals/ }));
     // The optimizer is the write that rejected; its recorded call comes before the message.
     await waitFor(() => expect(optimizeBatchMock).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(screen.getByText('Canvas exploded')).toBeTruthy());
+    await waitFor(() =>
+      expect(
+        screen.getByText(
+          'The import of "herd.csv" did not finish. Look at your herd to see what arrived, then try the file again if anything is missing.'
+        )
+      ).toBeTruthy()
+    );
     expect(screen.getByText(/Staged Export Archives \(1\)/)).toBeTruthy();
   });
 
@@ -778,7 +786,13 @@ describe('ExternalImporterPanel commit and diagnostics', () => {
 
     // The merge port rejected, so wait on the rejected call itself, then read the alert.
     await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('SQLite write failed'));
+    await waitFor(() =>
+      expect(
+        screen.getByText(
+          'The import of "herd.csv" did not finish. Look at your herd to see what arrived, then try the file again if anything is missing.'
+        )
+      ).toBeTruthy()
+    );
     expect(screen.getByText(/Staged Export Archives \(1\)/)).toBeTruthy();
     expect(screen.getByRole('button', { name: /Merge 1 Animals/ })).toBeTruthy();
   });

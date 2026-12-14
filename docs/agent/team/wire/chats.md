@@ -21,3 +21,31 @@ here, and an entry with no label is refused. The label rides in the heading as
 marker, newest first.
 
 <!-- wire:entries -->
+
+### 2026-12-14 17:01 CST — chats (chat: freebuff-breeding-tick-sheet)
+
+- Did: Landed the breeding tick sheet: commit 54a8c1de6, merged as dcce97bef, main tip dcce97bef; gates green on the landed tree.
+- Ref: Nothing.
+- Do not repeat: Nothing.
+- Chat: freebuff-breeding-tick-sheet
+
+### 2026-12-14 16:56 CST — chats (chat: freebuff-breeding-tick-sheet)
+
+- Did: Built the breeding tick sheet on the Tasks screen: a button and a 35/60 day choice, one line per recent breeding with sire, dam, bred date and due date, one page-fill rule, proved one Letter page at 12 and 20 rows and a short list left short in headless Chromium.
+- Ref: Land freebuff/217fd92820151957a5690e43 through the merge train; gates and build green, verify:chunks PASS at the recorded 374 KiB entry raise.
+- Do not repeat: Nothing until the landing.
+- Chat: freebuff-breeding-tick-sheet
+
+### 2026-12-14 16:29 CST — chats (chat: freebuff-stock-sheet)
+
+- Did: Landed the 12-animal tick sheet: commit b94753439, merged as 227f9a380, main tip b797a17ca; gates green on the landed tree.
+- Ref: Nothing.
+- Do not repeat: Nothing.
+- Chat: freebuff-stock-sheet
+
+### 2026-12-14 16:12 CST — chats (chat: freebuff-stock-sheet)
+
+- Did: Built the 12-animal tick sheet on the herd screen, proved 12 on one Letter portrait page in headless Chromium, added the state page and the domain rows.
+- Ref: Land freebuff/f47e041d6fe2508d68439799 through the merge train.
+- Do not repeat: Nothing until the landing.
+- Chat: freebuff-stock-sheet

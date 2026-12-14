@@ -12,6 +12,7 @@ import {
   isArbaRegistrationSpecies,
 } from '../pedigreeAnalysis';
 import { buildPedigreeSlots, buildSpeciesHerdMap } from '../pedigreeCalculator';
+import type { Animal } from '../models';
 import { makeAnimal } from './testFixtures';
 
 describe('pedigreeAnalysis — convergence, ARBA registration flags & allele provenance', () => {
@@ -162,6 +163,86 @@ describe('pedigreeAnalysis — convergence, ARBA registration flags & allele pro
     expect(catAnalysis.isArbaSpecies).toBe(false);
     expect(catAnalysis.blockingNodeCount).toBe(0);
     expect(catAnalysis.hasConvergentAncestors).toBe(true);
+  });
+
+  it('splits the 3-gen blocker count into recorded animals and empty ancestor slots', () => {
+    // F10-5, the first-time keeper's tree: Pine Row Thistle, variety and date of birth blank,
+    // no parents recorded. The card said "15 3-gen nodes not filled" beside "14 missing Gen 1–3
+    // ancestor slots". Both numbers are true: 15 = 1 recorded animal (the subject) + 14 empty slots.
+    const thistle = makeAnimal('thistle', {
+      name: 'Pine Row Thistle',
+      sex: 'Female',
+      variety: '',
+      birthDateIso: '',
+    });
+    const thistleSlots = buildPedigreeSlots(
+      thistle,
+      buildSpeciesHerdMap([thistle], 'Rabbit'),
+      4
+    );
+    const thistleAnalysis = analyzePedigreeTree(thistle, thistleSlots, 'Rabbit');
+    expect(thistleAnalysis.isArbaSpecies).toBe(true);
+    expect(thistleAnalysis.subjectKnown3Gen).toBe(0);
+    expect(thistleAnalysis.missingAncestorSlotCount).toBe(14);
+    expect(thistleAnalysis.blockingAnimalNodeCount).toBe(1);
+    expect(thistleAnalysis.blockingNodeCount).toBe(15);
+    expect(thistleAnalysis.blockingNodeCount).toBe(
+      thistleAnalysis.blockingAnimalNodeCount + thistleAnalysis.missingAncestorSlotCount
+    );
+
+    // One complete dam recorded: the subject still blocks, and 14 = 1 + 13.
+    const dam = makeAnimal('thistle-dam', { name: 'Pine Row Clover', sex: 'Female' });
+    const withDam = makeAnimal('thistle-dam-kit', {
+      name: 'Pine Row Thistle',
+      sex: 'Female',
+      variety: '',
+      birthDateIso: '',
+      damId: dam.id,
+    });
+    const withDamSlots = buildPedigreeSlots(
+      withDam,
+      buildSpeciesHerdMap([withDam, dam], 'Rabbit'),
+      4
+    );
+    const withDamAnalysis = analyzePedigreeTree(withDam, withDamSlots, 'Rabbit');
+    expect(withDamAnalysis.subjectKnown3Gen).toBe(1);
+    expect(withDamAnalysis.missingAncestorSlotCount).toBe(13);
+    expect(withDamAnalysis.blockingAnimalNodeCount).toBe(1);
+    expect(withDamAnalysis.blockingNodeCount).toBe(14);
+    expect(withDamAnalysis.blockingNodeCount).toBe(
+      withDamAnalysis.blockingAnimalNodeCount + withDamAnalysis.missingAncestorSlotCount
+    );
+
+    // A full 3-gen tree whose only gap is the subject's date of birth: 1 recorded animal, 0 empty
+    // slots, so the total is 1 node that is filled but missing a field.
+    const members: Animal[] = [];
+    const complete = (id: string, sex: Animal['sex'], sireId = '', damId = ''): Animal => {
+      const a = makeAnimal(id, { sex, sireId, damId });
+      members.push(a);
+      return a;
+    };
+    const fillParents = (parent: Animal, generation: number): void => {
+      if (generation > 3) return;
+      const sire = complete(`${parent.id}-s`, 'Male');
+      const damOfParent = complete(`${parent.id}-d`, 'Female');
+      parent.sireId = sire.id;
+      parent.damId = damOfParent.id;
+      fillParents(sire, generation + 1);
+      fillParents(damOfParent, generation + 1);
+    };
+    const fullSubject = complete('full-subject', 'Female');
+    fillParents(fullSubject, 1);
+    fullSubject.birthDateIso = '';
+    const fullSlots = buildPedigreeSlots(
+      fullSubject,
+      buildSpeciesHerdMap(members, 'Rabbit'),
+      4
+    );
+    const fullAnalysis = analyzePedigreeTree(fullSubject, fullSlots, 'Rabbit');
+    expect(fullAnalysis.subjectKnown3Gen).toBe(14);
+    expect(fullAnalysis.missingAncestorSlotCount).toBe(0);
+    expect(fullAnalysis.blockingAnimalNodeCount).toBe(1);
+    expect(fullAnalysis.blockingNodeCount).toBe(1);
   });
 
   it('infers autosomal allele provenance across sire, dam, offspring, manual, and uncommitted inference', () => {

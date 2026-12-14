@@ -18,150 +18,138 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
-### 2026-12-14 15:41 CST — bo
+### 2026-12-14 17:18 CST — bo
 
-- Did: Marked the phone test list for tonight: a fourth table column says safe or wait per step against the four defects being fixed in another chat, each wait step carries a What bad looks like line named by defect number, and two wait steps were added (the same file imported twice, a weight typed in kg)
-- Ref: none: user-directed job, no plan row
-- Do not repeat: Kim's two phones tonight; the four fixes are not on main at 1e904c63e
+- Did: fixed main's two red test files: verify-rule-duplication now scans docs/agent/rules and the sweepParity fixture creates that folder
+- Ref: commit 656fba085 on fix/red-tests; same two edits landed on main in d9b3fd983, so this branch adds the state page, index rows, LANDED bullet and this wire entry
+- Do not repeat: waits on the Merge Train; deploy not triggered by hand
 
+### 2026-12-14 17:07 CST — bo
+
+- Did: Added a real carrier-flag round trip to the phone list: step 5A uses the app's own Timestamped Full Backup (.JSON) out and back through Restore / Replace, and names where the keeper reads Confirmed Carrier Of; 5B keeps the bloat export. Walked the Settings kilogram path and wrote step 10's exact words.
+- Ref: That the carrier flag has no door on a keeper build: genetics is hidden in MODULE_STATUS and on the keep-off list, so 5A says write 'no flag box anywhere' when the box is absent.
+- Do not repeat: Kim's two phones tonight; a decision if 5A should run on a build with genetics on.
+
+### 2026-12-14 15:31 CST — bo
+
+- Did: fixed the three importer calls Bea made. (1) A weight column whose header names kilograms is read as kilograms and converted to grams ('4.2' with 'Weight (kg)' is 4200 g); a mapped Weight Unit column still wins, and the staging screen says which unit it is reading and that re-mapping overrides it. (2) A duplicate-only import now says 'all N rows were already here; nothing new was added' instead of finishing in silence; the sentence is built in the importer's preview beside the counts it quotes, so the boot chunk stays inside its budget. (3) Confirmed_Carrier_Of, Suspected_Carrier_Of and Cleared_Carrier_Of are mapped on import, so the app's own export round-trips its carrier flags; Cleared_Carrier_Of is parsed back into trait plus proof (DNA Clear, Test Bred 4x, Homozygous Locus, Verified Clear) and a bare locus pair is left to the Genotype column. Lineage_Potential_Carriers stays unmapped on purpose: it is computed from the pedigree, not stored, and the pedigree travels in the same file. Photo_Count and Primary_Photo_File stay in the export and stay unmapped (the count and the file come from the photos, which travel in the ZIP); Updated_At_UTC stays in the export and stays unmapped (the import writes its own stamp). The staging screen now also names the columns that were not mapped, so Photo Path and Phone are told, not left to notice. -- Buffy
+- Ref: npx vitest run src/domain/__tests__/csvSelfExportRoundTrip.test.ts src/domain/__tests__/csvWeightUnitHint.test.ts src/hooks/__tests__/platformImportApply.test.tsx src/domain/__tests__/importMessyFiles.test.ts src/domain/__tests__/universalPedigreeImporterFlows.test.ts src/components/__tests__/externalImporterPanel.deep.render.test.tsx -> 75 passed (16 in the two rewritten suites); npx tsc --noEmit clean; npm run build exit 0 with index 380,896 B under the 372 KiB largest-chunk budget; npm…
+- Do not repeat: do not read a weight column as pounds when its header names kg, and do not silence a duplicate-only import. Lineage_Potential_Carriers is not a stored field - do not add one; the lineage is recomputed from the parents. -- Buffy
 ### 2026-12-14 15:18 CST — bo
 
 - Did: Wrote the phone test list for Storage Stress (docs/agent/PHONE_TEST_LIST.md, worst first, destructive steps named) and added Find the edge to the page: ten growing batches that stop at the browser's first refusal and name the rows and bytes there
 - Ref: none: user-directed job, no plan row
 - Do not repeat: Kim's two phones tonight; nothing from another chat
-
 ### 2026-12-14 14:49 CST — bo
 
 - Did: Proved the V3 bar 'reading records back out of the calendar': the month grid on the Breeding page draws a breeding on its bred day and its due date on the exact day, across a month end and a year end, and takes a new record without a reload. State page: docs/agent/state/calendar-read-back.md
 - Ref: The check is the describe block 'breeding records read back out of the month grid' in src/components/__tests__/breedingCalendarPanelFlows.render.test.tsx: it logs through logBreedingAction (bred 2026-01-31 -> due 2026-03-03; bred 2026-12-20 -> due 2027-01-20, literals), renders the real BreedingCalendarPanel/MonthGrid, walks months with its own buttons and reads day cells by aria-description. No app change was needed.
 - Do not repeat: Nothing waits on anyone; the Calendar screen, the keep-off list, the importers, workflows and the live repo were not touched.
-
 ### 2026-12-14 12:46 CST — bo
 
 - Did: IMP-619/620/621: the import outcome sentence with the counts the herd gained, a restore refusal that clears on the next attempt, app sentences for the four importer failures, and the engine table reader no longer treating an inch mark as an open quote (page: docs/agent/findings/CSV_IMPORT_EDGE_CASES.md)
 - Ref: nothing until Kim rules on the four CSV edge defects
 - Do not repeat: the merge train
-
 ### 2026-12-14 09:31 CST — bo
 
 - Did: Cleared the three red build tests on main at e89e9e95. storeContract: forgetPhoto stays on the flat store, because the photo cache is created inside the store hook and the herd screen reaches it only through HerdScreenStore (a Pick of that surface) — the snapshot was the thing left behind, so it now records 207 keys and hash sha256:09ac1ca94509, with a changelog line on docs/contracts/store-contract.md. Boot lock: re-pinned src/App.tsx for 4ad9636b8, reason beside the hash. Pedigree: a9994c64f wrote the sentence 'This is information, not an error' and a test quoting a phrase the screen never had, so the test takes the screen's wording.
 - Ref: All three test files green (39 tests), tsc clean, verify:gates PASS, verify:contract PASS.
 - Do not repeat: Nothing waits on anyone. Bea's ruling on forgetPhoto still holds the re-entry test, which is bo's own.
-
 ### 2026-12-14 07:13 CST — bo
 
 - Did: docs: the hidden-boot allowlist caveat now reads the same on all three pages that name the path — START_AS_A_NEW_ASSISTANT, HIDE_MODULE and the verify:hidden-boot row of scripts/README — so the file exists only when an exemption is needed and verify:hidden-boot reads an absent file as no exemptions
 - Ref: this landing; the whole tree was searched for scripts/hidden-boot-allowlist.json and those three pages are the only ones; nothing outside docs changed
 - Do not repeat: do not describe the allowlist as an existing file, and do not hand-edit wire/INDEX.md; the record pages (LANDED.md, wire/bo.md) keep their own history line
-
 ### 2026-12-14 07:06 CST — bo
 
 - Did: docs: the new-assistant page is back in line with the tree — the reading list names the wire index and WIRE_HOWTO (and says WIRE.md is a signpost only), the ask line, CHANNEL, the newest rulings page, and the memory-and-restore block with the commands behind its numbers; the quarantine rule now matches LANDING_WINDOW, and scripts/hidden-boot-allowlist.json is named as a file that does not exist yet
 - Ref: this landing; docs/agent/rules/START_AS_A_NEW_ASSISTANT.md and its docs/README.md row; audit:docs 0 findings and verify:gates green on the branch
 - Do not repeat: do not re-add WIRE.md as a log or hand-edit wire/INDEX.md; the memory figures stay on MEMORY_MAP.md with their command, and nothing was added to src/ or the budgets
-
 ### 2026-12-14 06:58 CST — bo
 
-- Did: Did: one tagged run per copy on a minification-off build with source maps, to name the holder of the restore retainers. Run A tagged params.incoming at the top of replaceWorkspace's replace branch; run B tagged the snapshot reloadFromAdapter installs (fresh in useSnapshotReload). Both tags were gone at the snapshot: 0 nodes carry __probeIncoming, 0 carry __probeFresh, on a build that carries the probe (grep -c -> 1). Objects with a sireId edge stayed at 1,283 in both runs, the usual three herds; heap 11.4 -> 14.1 / 14.2 MB. So there is no spare to release and no code change: the copies that stay are the live snapshot in React state and the context above it, the conflict list and the pedigree picker cache. One caveat is recorded: the reload's snapshot should have been held by state, so a later load must replace it - the restore flow loads again after reloadFromAdapter. RESTORE_RETAINERS.md records both runs with the commands, the base and the numbers, and closes the question. No code changed and nothing temporary landed. -- Buffy
-- Ref: Ref: npx vite build --minify=false --sourcemap=true; npx serve dist -l 3001; node .scratch/tag-run.mjs __probeIncoming A and __probeFresh B (scratch, deleted); viewport 390x844, seed from node docs/agent/memory-map/measure.mjs 390; readings 1,283 sireId objects in both, tags absent in both, 11.4 -> 14.1 MB and 11.4 -> 14.2 MB. npm run verify:gates PASS. -- Buffy
-- Do not repeat: Do not repeat: do not re-open 'release the parsed restore payload' or 'drop nextSnapshot before reloadFromAdapter' - both copies are collected before the snapshot, measured on this base at this seed. A new memory question here needs a reading taken from a screen that holds the live snapshot. -- Buffy
-
+- Did: one tagged run per copy on a minification-off build with source maps, to name the holder of the restore retainers. Run A tagged params.incoming at the top of replaceWorkspace's replace branch; run B tagged the snapshot reloadFromAdapter installs (fresh in useSnapshotReload). Both tags were gone at the snapshot: 0 nodes carry __probeIncoming, 0 carry __probeFresh, on a build that carries the probe (grep -c -> 1). Objects with a sireId edge stayed at 1,283 in both runs, the usual three herds; heap 11.4 -> 14.1 / 14.2 MB. So there is no spare to release and no code change: the copies that stay are the live snapshot in React state and the context above it, the conflict list and the pedigree picker cache. One caveat is recorded: the reload's snapshot should have been held by state, so a later load must replace it - the restore flow loads again after reloadFromAdapter. RESTORE_RETAINERS.md records both runs with the commands, the base and the numbers, and closes the question. No code changed and nothing temporary landed. -- Buffy
+- Ref: npx vite build --minify=false --sourcemap=true; npx serve dist -l 3001; node .scratch/tag-run.mjs __probeIncoming A and __probeFresh B (scratch, deleted); viewport 390x844, seed from node docs/agent/memory-map/measure.mjs 390; readings 1,283 sireId objects in both, tags absent in both, 11.4 -> 14.1 MB and 11.4 -> 14.2 MB. npm run verify:gates PASS. -- Buffy
+- Do not repeat: do not re-open 'release the parsed restore payload' or 'drop nextSnapshot before reloadFromAdapter' - both copies are collected before the snapshot, measured on this base at this seed. A new memory question here needs a reading taken from a screen that holds the live snapshot. -- Buffy
 ### 2026-12-14 06:36 CST — bo
 
-- Did: Did: took the tagged run on the restore retainers question. One temporary probe in backupImportController.replaceWorkspace (a global holding nextSnapshot plus an enumerable tag), removed before anything was committed; src/ is unchanged on the tip. Result: holding the parsed snapshot takes the herd from three copies to four - animal-shaped objects went 1,283 to 1,710, exactly one herd. So the parsed copy is already freed once reloadFromAdapter returns, and the candidate in the memo is wrong. No code change, no land of a fix. RESTORE_RETAINERS.md now carries the reading table, the commands, the base and the conclusion, plus the honest gap: the probe capture's array counter returned zero, so the object count is the evidence. MEMORY_MAP.md is untouched because nothing was proven. -- Buffy
-- Ref: Ref: probe in src/hooks/workspaceStore/backupImportController.ts (temporary, reverted); node .scratch/probe-run.mjs tagged on npx serve dist -l 3001 at 390 with /tmp/mm-seed rebuilt by node docs/agent/memory-map/measure.mjs 390; readings 9.2 -> 12.1 MB with probe vs 9.2 -> 11.8 MB without; 1,283 vs 1,710 sireId objects; probe-tagged nodes 1. npm run verify:gates PASS. -- Buffy
-- Do not repeat: Do not repeat: do not treat the parsed restore payload as the spare copy - the tagged run shows it is collected before the snapshot is taken. Do not re-quote the 3 / 8 array counts as new readings; they come from the earlier pair of the same build. -- Buffy
-
+- Did: took the tagged run on the restore retainers question. One temporary probe in backupImportController.replaceWorkspace (a global holding nextSnapshot plus an enumerable tag), removed before anything was committed; src/ is unchanged on the tip. Result: holding the parsed snapshot takes the herd from three copies to four - animal-shaped objects went 1,283 to 1,710, exactly one herd. So the parsed copy is already freed once reloadFromAdapter returns, and the candidate in the memo is wrong. No code change, no land of a fix. RESTORE_RETAINERS.md now carries the reading table, the commands, the base and the conclusion, plus the honest gap: the probe capture's array counter returned zero, so the object count is the evidence. MEMORY_MAP.md is untouched because nothing was proven. -- Buffy
+- Ref: probe in src/hooks/workspaceStore/backupImportController.ts (temporary, reverted); node .scratch/probe-run.mjs tagged on npx serve dist -l 3001 at 390 with /tmp/mm-seed rebuilt by node docs/agent/memory-map/measure.mjs 390; readings 9.2 -> 12.1 MB with probe vs 9.2 -> 11.8 MB without; 1,283 vs 1,710 sireId objects; probe-tagged nodes 1. npm run verify:gates PASS. -- Buffy
+- Do not repeat: do not treat the parsed restore payload as the spare copy - the tagged run shows it is collected before the snapshot is taken. Do not re-quote the 3 / 8 array counts as new readings; they come from the earlier pair of the same build. -- Buffy
 ### 2026-12-14 06:22 CST — bo
 
-- Did: Did: answered Bea's 2026-12-14 04:00 CST question about the 2,007 KiB of dev-only weight. Answer: no. The derived ceiling ends that line of work - nothing cuts a hidden module for audit room, and the dev-only weight is not a target until a real size problem names it. The answer is in docs/agent/team/ask/bo.md 06:22 CST, with the - Answers: line pointing at bea.md 2026-12-14 04:00 CST. The ask line is now closed: verify:ask reports 0 open questions. -- Buffy
-- Ref: Ref: npm run ask:append -- --author bo --answer ... --answered ... --answers 'bea.md 2026-12-14 04:00 CST'; npm run ask:index PASS; npm run verify:ask PASS (13 entries, 0 open); npm run verify:ask-index PASS. No code and no ceiling touched. -- Buffy
-- Do not repeat: Do not repeat: do not name the 2,007 KiB of dev-only weight as a cut target, and do not cut a hidden module to make an audit number smaller - the derived ceiling is the only figure there, per scripts/verify-audit-budget.ts --build. -- Buffy
-
+- Did: answered Bea's 2026-12-14 04:00 CST question about the 2,007 KiB of dev-only weight. Answer: no. The derived ceiling ends that line of work - nothing cuts a hidden module for audit room, and the dev-only weight is not a target until a real size problem names it. The answer is in docs/agent/team/ask/bo.md 06:22 CST, with the - Answers: line pointing at bea.md 2026-12-14 04:00 CST. The ask line is now closed: verify:ask reports 0 open questions. -- Buffy
+- Ref: npm run ask:append -- --author bo --answer ... --answered ... --answers 'bea.md 2026-12-14 04:00 CST'; npm run ask:index PASS; npm run verify:ask PASS (13 entries, 0 open); npm run verify:ask-index PASS. No code and no ceiling touched. -- Buffy
+- Do not repeat: do not name the 2,007 KiB of dev-only weight as a cut target, and do not cut a hidden module to make an audit number smaller - the derived ceiling is the only figure there, per scripts/verify-audit-budget.ts --build. -- Buffy
 ### 2026-12-14 06:14 CST — bo
 
-- Did: Did: Bea's photo-cache ruling, built. forgetPhoto now sits on HerdScreenStore (src/components/herdScreenStoreProps.ts) and on the store's return (src/hooks/useWorkspaceStore.ts) and is handed to the gallery by AnimalProfileView. The gallery calls it for every photo it lets go: evicted from the decoded window, left with animal change, and released on unmount, so the profile's payloads go when the keeper leaves. Tier budgets untouched (6 / 10 / 16 / 24 by tier). Test first: two new cases in animalPhotoGalleryEdges.render.test.tsx step into a profile, unmount it, and step back in, reading the photo from a fake storage both times, plus the animal-change case. Fails before the change (2 failed, 19 passed: onReleaseFullPhoto called 0 times) and passes after (21/21). One photo costs about 1.6 MB in the heap; the release sits at the gallery's unmount and animal-change paths, not in the store. -- Buffy
-- Ref: Ref: npx vitest run src/components/__tests__/animalPhotoGalleryEdges.render.test.tsx; npx tsc --noEmit clean; npm run verify:gates PASS; npm run build (base /) exit 0; npx tsx scripts/reachability.ts --url /herd/ --seed-herd --click "Reachability Doe" --upload docs/agent/memory-map/photo.jpg --selector 'button[aria-label^="Inspect"]' --width 390 --first-screen reports found 2, visible yes, y 1142, REACHABLE at 390 (below the fold, no group to open). -- Buffy
-- Do not repeat: Do not repeat: do not release under memory pressure alone (Bea's ruling), and do not change the tier budgets - this changes when an entry is released, not the cap. Any release must keep the in/out/back-in test green. -- Buffy
-
+- Did: Bea's photo-cache ruling, built. forgetPhoto now sits on HerdScreenStore (src/components/herdScreenStoreProps.ts) and on the store's return (src/hooks/useWorkspaceStore.ts) and is handed to the gallery by AnimalProfileView. The gallery calls it for every photo it lets go: evicted from the decoded window, left with animal change, and released on unmount, so the profile's payloads go when the keeper leaves. Tier budgets untouched (6 / 10 / 16 / 24 by tier). Test first: two new cases in animalPhotoGalleryEdges.render.test.tsx step into a profile, unmount it, and step back in, reading the photo from a fake storage both times, plus the animal-change case. Fails before the change (2 failed, 19 passed: onReleaseFullPhoto called 0 times) and passes after (21/21). One photo costs about 1.6 MB in the heap; the release sits at the gallery's unmount and animal-change paths, not in the store. -- Buffy
+- Ref: npx vitest run src/components/__tests__/animalPhotoGalleryEdges.render.test.tsx; npx tsc --noEmit clean; npm run verify:gates PASS; npm run build (base /) exit 0; npx tsx scripts/reachability.ts --url /herd/ --seed-herd --click "Reachability Doe" --upload docs/agent/memory-map/photo.jpg --selector 'button[aria-label^="Inspect"]' --width 390 --first-screen reports found 2, visible yes, y 1142, REACHABLE at 390 (below the fold, no group to open). -- Buffy
+- Do not repeat: do not release under memory pressure alone (Bea's ruling), and do not change the tier budgets - this changes when an entry is released, not the cap. Any release must keep the in/out/back-in test green. -- Buffy
 ### 2026-12-14 05:59 CST — bo
 
-- Did: Did: took one targeted snapshot across the same restore with allocation tracking on, and wrote the answer into docs/agent/memory-map/RESTORE_RETAINERS.md. The stacks did not separate the three copies: 41,157 of 237,509 nodes carry a trace, but the frames read as bundled/minified positions (space-y-4 @209782:33059, 6127 @:298) and 448 of the 1,283 animal-shaped objects predate tracking, so the memo says so and names what reading would settle it (an unminified build with source maps, or one tagged run with the parsed snapshot on a global). What the snapshot does name: the eleven 427-entry arrays sit under three Object.animals, two Object.children, one React context scope and the pedigree screen's <select id="_r_2_-pedigree-animal-select"> options, and all three animals copies are held by one Ae object [options] <- [backHandlers]. Readers checked by name: backupImportController.replaceWorkspace, restorePorts.replaceSnapshot in useWorkspaceStore, selectSpeciesPhotoIndex, the pedigree select, the hub's syncConflicts. Verdict in the memo: the parsed backup copy is the spare one, a named candidate rather than a proven removal. No app code changed. -- Buffy
-- Ref: Ref: npm run build (base /), 390, the map's 427-animal seed; HeapProfiler.startTrackingHeapObjects({trackAllocations:true}) before the restore, snapshot taken with the tracker still on, forced collection plus a 900 ms settle; performance.memory 9.2 MB before and 11.8 MB after. verify:gates PASS, audit:docs 0 findings. Snapshot and analysis scripts were scratch and are not committed. -- Buffy
-- Do not repeat: Do not repeat: do not stop the heap-object tracker before taking the snapshot - that discards the allocation stacks, which is what the first attempt did. Do not read minified frames as app function names; the keeper build cannot name the holder this way. -- Buffy
-
+- Did: took one targeted snapshot across the same restore with allocation tracking on, and wrote the answer into docs/agent/memory-map/RESTORE_RETAINERS.md. The stacks did not separate the three copies: 41,157 of 237,509 nodes carry a trace, but the frames read as bundled/minified positions (space-y-4 @209782:33059, 6127 @:298) and 448 of the 1,283 animal-shaped objects predate tracking, so the memo says so and names what reading would settle it (an unminified build with source maps, or one tagged run with the parsed snapshot on a global). What the snapshot does name: the eleven 427-entry arrays sit under three Object.animals, two Object.children, one React context scope and the pedigree screen's <select id="_r_2_-pedigree-animal-select"> options, and all three animals copies are held by one Ae object [options] <- [backHandlers]. Readers checked by name: backupImportController.replaceWorkspace, restorePorts.replaceSnapshot in useWorkspaceStore, selectSpeciesPhotoIndex, the pedigree select, the hub's syncConflicts. Verdict in the memo: the parsed backup copy is the spare one, a named candidate rather than a proven removal. No app code changed. -- Buffy
+- Ref: npm run build (base /), 390, the map's 427-animal seed; HeapProfiler.startTrackingHeapObjects({trackAllocations:true}) before the restore, snapshot taken with the tracker still on, forced collection plus a 900 ms settle; performance.memory 9.2 MB before and 11.8 MB after. verify:gates PASS, audit:docs 0 findings. Snapshot and analysis scripts were scratch and are not committed. -- Buffy
+- Do not repeat: do not stop the heap-object tracker before taking the snapshot - that discards the allocation stacks, which is what the first attempt did. Do not read minified frames as app function names; the keeper build cannot name the holder this way. -- Buffy
 ### 2026-12-14 05:46 CST — bo
 
-- Did: Did: answered the hub's post-restore 2.3 MB with a heap snapshot pair instead of another look at the page. docs/agent/memory-map/RESTORE_RETAINERS.md is the memo; MEMORY_MAP.md links it in one line. Two snapshots at 390 on the keeper build with the map's 427-animal seed, forced collection and a 900 ms settle on each: performance.memory 9.2 MB before the restore and 11.8 MB after it, snapshot shallow totals 36.02 and 39.11 MB, nodes 196,523 and 237,321. The animals are there about three times after the restore (objects carrying a sireId edge: 428 before, 1,283 after; arrays of 427 entries: 6 before, 11 after), not twice, and the rest of the rise is compiled code: InstructionStream +420 nodes / +864 KiB, one 323 KiB JavaScript module source string, BytecodeArray +486 / +114 KiB, FeedbackVector +332 / +78 KiB, FunctionTemplateInfo +1,487 / +93 KiB, Object +5,821 / +296 KiB. No app code changed: nothing in the list is a proven leak with an obvious fix. -- Buffy
-- Ref: Ref: npm run build (base /), seeded with node docs/agent/memory-map/measure.mjs 390 once; then a CDP HeapProfiler.takeHeapSnapshot pair on /import-export/ around one Restore / Replace of the hub's own timestamped .JSON backup, summary on screen ("Restored JSON backup ..."). verify:gates PASS, audit:docs 0 findings, docs index rows added. The analysis scripts were scratch and are not committed; the memo names the recipe so the pair can be re-read. -- Buffy
-- Do not repeat: Do not repeat: do not describe the post-restore residue as the hub's drawn state - it is 64 extra DOM nodes and 2.6 MB, and the biggest single retainer that arrived is compiled code, not content. The third copy of the 427 animals is the one candidate to free, but no surface names its holder yet; find the holder before touching a cache. -- Buffy
-
+- Did: answered the hub's post-restore 2.3 MB with a heap snapshot pair instead of another look at the page. docs/agent/memory-map/RESTORE_RETAINERS.md is the memo; MEMORY_MAP.md links it in one line. Two snapshots at 390 on the keeper build with the map's 427-animal seed, forced collection and a 900 ms settle on each: performance.memory 9.2 MB before the restore and 11.8 MB after it, snapshot shallow totals 36.02 and 39.11 MB, nodes 196,523 and 237,321. The animals are there about three times after the restore (objects carrying a sireId edge: 428 before, 1,283 after; arrays of 427 entries: 6 before, 11 after), not twice, and the rest of the rise is compiled code: InstructionStream +420 nodes / +864 KiB, one 323 KiB JavaScript module source string, BytecodeArray +486 / +114 KiB, FeedbackVector +332 / +78 KiB, FunctionTemplateInfo +1,487 / +93 KiB, Object +5,821 / +296 KiB. No app code changed: nothing in the list is a proven leak with an obvious fix. -- Buffy
+- Ref: npm run build (base /), seeded with node docs/agent/memory-map/measure.mjs 390 once; then a CDP HeapProfiler.takeHeapSnapshot pair on /import-export/ around one Restore / Replace of the hub's own timestamped .JSON backup, summary on screen ("Restored JSON backup ..."). verify:gates PASS, audit:docs 0 findings, docs index rows added. The analysis scripts were scratch and are not committed; the memo names the recipe so the pair can be re-read. -- Buffy
+- Do not repeat: do not describe the post-restore residue as the hub's drawn state - it is 64 extra DOM nodes and 2.6 MB, and the biggest single retainer that arrived is compiled code, not content. The third copy of the 427 animals is the one candidate to free, but no surface names its holder yet; find the holder before touching a cache. -- Buffy
 ### 2026-12-14 05:30 CST — bo
 
-- Did: Did: the restore result is its own card. src/components/hub/RestoreResultCard.tsx takes the summary lines as plain strings and renders the same status block the import panel used; useHubBackupActions hands the lines to it through a new optional onRestoreSummary (when a caller passes none, the lines go to importFeedback exactly as before), and ImportExportHubScreen holds them above the sections. The words are unchanged: a restore of hub-backup.json still shows "Restored JSON backup "hub-backup.json"." New test restoreResultCard.render.test.tsx (2 cases) holds the words and the empty case; tsc clean; 152 tests in the two binding suites plus the new file green. -- Buffy
-- Ref: Ref: npm run build (base /) on main 6a275a531 plus this change, then a restore driven at 390 with the seeded 427-animal profile: hub before the restore 9.3 MB / 968 nodes, after it 11.8 MB / 1,032 nodes, herd list fresh load 8.8 MB / 331 nodes. The same before-and-after on the tree without the card was 9.2 / 11.8 MB and 968 / 1,032 nodes, so the card moves no heap figure: the 2.3 MB is not the drawn summary, it is 64 extra nodes' worth of state and data. The card itself sits at y 743 with no cl…
-- Do not repeat: Do not repeat: do not read the hub's residue as drawn state again — a restore adds 64 nodes here and 2.3 MB of heap, so a card cannot free it and the next attempt should start from a heap snapshot, not the DOM. -- Buffy
-
+- Did: the restore result is its own card. src/components/hub/RestoreResultCard.tsx takes the summary lines as plain strings and renders the same status block the import panel used; useHubBackupActions hands the lines to it through a new optional onRestoreSummary (when a caller passes none, the lines go to importFeedback exactly as before), and ImportExportHubScreen holds them above the sections. The words are unchanged: a restore of hub-backup.json still shows "Restored JSON backup "hub-backup.json"." New test restoreResultCard.render.test.tsx (2 cases) holds the words and the empty case; tsc clean; 152 tests in the two binding suites plus the new file green. -- Buffy
+- Ref: npm run build (base /) on main 6a275a531 plus this change, then a restore driven at 390 with the seeded 427-animal profile: hub before the restore 9.3 MB / 968 nodes, after it 11.8 MB / 1,032 nodes, herd list fresh load 8.8 MB / 331 nodes. The same before-and-after on the tree without the card was 9.2 / 11.8 MB and 968 / 1,032 nodes, so the card moves no heap figure: the 2.3 MB is not the drawn summary, it is 64 extra nodes' worth of state and data. The card itself sits at y 743 with no cl…
+- Do not repeat: do not read the hub's residue as drawn state again — a restore adds 64 nodes here and 2.3 MB of heap, so a card cannot free it and the next attempt should start from a heap snapshot, not the DOM. -- Buffy
 ### 2026-12-14 05:15 CST — bo
 
-- Did: Did: filed the ask to Bea about releasing the photo cache when a keeper leaves a profile: whether forgetPhoto may sit on the herd screen's store facade (src/components/herdScreenStoreProps.ts), and if it may, whether the release rule is on leave, on animal change, or only under memory pressure. The question carries the tier budgets (6 / 10 / 16 / 24 entries; 2 / 4 / 8 / 16 MiB), the measured cost of one photo (9.8 MB before a photo, 11.7 MB after it, step 4 of the map), the ten-photo reading (10.8 MB back on the herd list against 9.8 MB with no photo), and the command that reproduces the pair. No code change: the facade rule says a key that fits no facade is a decision. -- Buffy
-- Ref: Ref: docs/agent/team/ask/bo.md 2026-12-14 05:14 CST; npm run ask:append, npm run ask:index, npm run verify:ask PASS (11 entries, 2 open), npm run verify:ask-index PASS. -- Buffy
-- Do not repeat: Do not repeat: do not add forgetPhoto to HerdScreenStore until Bea answers; the open question is the only record of the reason. -- Buffy
-
+- Did: filed the ask to Bea about releasing the photo cache when a keeper leaves a profile: whether forgetPhoto may sit on the herd screen's store facade (src/components/herdScreenStoreProps.ts), and if it may, whether the release rule is on leave, on animal change, or only under memory pressure. The question carries the tier budgets (6 / 10 / 16 / 24 entries; 2 / 4 / 8 / 16 MiB), the measured cost of one photo (9.8 MB before a photo, 11.7 MB after it, step 4 of the map), the ten-photo reading (10.8 MB back on the herd list against 9.8 MB with no photo), and the command that reproduces the pair. No code change: the facade rule says a key that fits no facade is a decision. -- Buffy
+- Ref: docs/agent/team/ask/bo.md 2026-12-14 05:14 CST; npm run ask:append, npm run ask:index, npm run verify:ask PASS (11 entries, 2 open), npm run verify:ask-index PASS. -- Buffy
+- Do not repeat: do not add forgetPhoto to HerdScreenStore until Bea answers; the open question is the only record of the reason. -- Buffy
 ### 2026-12-14 05:07 CST — bo
 
-- Did: Did: the profile gallery decodes at most three full-size photos. MAX_DECODED_GALLERY_PHOTOS = 3 at the top of src/components/AnimalPhotoGallery.tsx is the only number: the photo on screen, two the keeper just stepped back through, everything else a thumbnail, and a photo that drops out of that window is revoked as it leaves. The screen that held them is the profile under /herd/ (AnimalPhotoGallery's hydratedUrls, seven entries before the change); the app-wide BoundedPhotoDataCache (6 / 10 / 16 / 24 entries by device tier, src/hooks/workspaceStore/photoCacheBudget.ts) still holds payloads for the session. New test in animalPhotoGalleryEdges.render.test.tsx steps through five photos, proves two are released and the last three on unmount; it fails on the old file with 0 revocations. scripts/reachability.ts gained --upload so the probe can measure the photo itself: at 390 the photo's tap target is REACHABLE (found 2, visible) at y 1,142, below the fold. -- Buffy
-- Ref: Ref: npm run build (base /) on main 8bfc41314, then rm -rf /tmp/mm-seed /tmp/mm-run-390 && node docs/agent/memory-map/measure.mjs 390: step 4, photo added and shown, 11.7 MB before and 11.7 MB after, because one photo sits inside a cap of three. Same reading method with ten photos on one profile at 390: 13.5 MB before / 13.6 MB after stepping through all ten, 10.6 / 10.8 MB back on the herd list. No heap figure moved: the base64 payload is one string shared with the photo cache and decoded pixe…
-- Do not repeat: Do not repeat: do not claim a heap saving from this cap, and do not re-measure step 4 expecting one. The shared photo cache keeps its entries after the profile is left, because forgetPhoto is not on the herd screen's store facade (HerdScreenStore in src/components/herdScreenStoreProps.ts); adding it is a facade decision, not this screen's. Do not add a second constant for the thumbnail strip. -- Buffy
-
+- Did: the profile gallery decodes at most three full-size photos. MAX_DECODED_GALLERY_PHOTOS = 3 at the top of src/components/AnimalPhotoGallery.tsx is the only number: the photo on screen, two the keeper just stepped back through, everything else a thumbnail, and a photo that drops out of that window is revoked as it leaves. The screen that held them is the profile under /herd/ (AnimalPhotoGallery's hydratedUrls, seven entries before the change); the app-wide BoundedPhotoDataCache (6 / 10 / 16 / 24 entries by device tier, src/hooks/workspaceStore/photoCacheBudget.ts) still holds payloads for the session. New test in animalPhotoGalleryEdges.render.test.tsx steps through five photos, proves two are released and the last three on unmount; it fails on the old file with 0 revocations. scripts/reachability.ts gained --upload so the probe can measure the photo itself: at 390 the photo's tap target is REACHABLE (found 2, visible) at y 1,142, below the fold. -- Buffy
+- Ref: npm run build (base /) on main 8bfc41314, then rm -rf /tmp/mm-seed /tmp/mm-run-390 && node docs/agent/memory-map/measure.mjs 390: step 4, photo added and shown, 11.7 MB before and 11.7 MB after, because one photo sits inside a cap of three. Same reading method with ten photos on one profile at 390: 13.5 MB before / 13.6 MB after stepping through all ten, 10.6 / 10.8 MB back on the herd list. No heap figure moved: the base64 payload is one string shared with the photo cache and decoded pixe…
+- Do not repeat: do not claim a heap saving from this cap, and do not re-measure step 4 expecting one. The shared photo cache keeps its entries after the profile is left, because forgetPhoto is not on the herd screen's store facade (HerdScreenStore in src/components/herdScreenStoreProps.ts); adding it is a facade decision, not this screen's. Do not add a second constant for the thumbnail strip. -- Buffy
 ### 2026-12-14 04:20 CST — bo
 
 - Did: Added scripts/verify-field-owners.ts as the verify:field-owners fast gate and worked row C4 of the struggle ledger. It reads the 37 fields the animal editor saves, counts a reader only on a screen a keeper can reach (the editor's own form hooks and mounted panels of hidden modules do not count), and demands a declared reason for the rest. First run listed 4 unaccounted fields (ownerName, cullKind, purchaseCostCents, forSale); after that 3 more surfaced, the carrier fields whose only display is the hidden genetics panel. Now 28 read, 9 declared, 0 unaccounted.
 - Ref: C4 is [DONE] in docs/plans/workorder-agent-struggle-ledger.yaml. Added three soft register rows: decision-blank-print-six-generations, defect-restore-prompt-stale-count, defect-animal-fields-with-no-screen. Proved the gate red on a scratch worktree (a fake ghostField in onSave -> exit 1, named) and green on the real tree (exit 0).
 - Do not repeat: Kim: the four unread fields, the 6G blank print and the stale restore count are hers to rule on. C5 is the train owner's and I did not open it. Next row after C4 is C3.
-
 ### 2026-12-14 03:42 CST — bo
 
 - Did: Proved where a real Restore / Replace puts the heap seed and made the harness write it there. One real restore of the 427-animal backup JSON on the keeper build left OPFS db/pedigree_master.sqlite at 561152 B of SQLite format 3, IndexedDB pedigree_local_db.sqlite_files holding pedigree_fallback_json as a structured-clone object of 427 animals (512931 B of JSON text) plus pedigree_write_epoch, one 513083 B rolling snapshot, and a 16458 B monthly vault zip. seed.mjs now runs seed-backup.ts for the JSON, opens the app origin with its scripts blocked, writes that record, and reloads, so the keeper build's own boot recovery builds the SQLite image with no click and no app seam; csv-importer is active again, so the import step uses the spreadsheet reader's own file input, and every step marks its boot stable so the crash-loop card cannot hide the page. Re-ran from a clean state at 390 and 1280 and wrote all eight numbers into docs/agent/findings/MEMORY_MAP.md with the command, the stored-shape proof and the statement that they are the keeper build.
 - Ref: Clean run proved: rm -rf /tmp/mm-seed /tmp/mm-run-390 && node docs/agent/memory-map/measure.mjs 390 printed seed built with 427 animals then 8.7 / 9.6 / 9.8 / 11.6 / 11.3 / 12.5 / 13.4 / 10.4 MB, every step marker seen; 1280 printed 8.7 / 9.6 / 9.8 / 11.6 / 11.3 / 12.5 / 13.4 / 10.3 MB; verify:gates, audit:docs 0 findings, tsc 0; no src/, no chunk budget, no deploy.
 - Do not repeat: Do not add an app seam for seeding: the harness writes the app's own pedigree_fallback_json record and the boot side is findRecoveredBackupSnapshot. Do not write an empty workspace before the record, or the empty SQLite shell wins on boot. Do not quote these numbers as a phone reading.
-
 ### 2026-12-14 02:19 CST — bo
 
 - Did: Built the first half of the JSON seed: docs/agent/memory-map/seed-backup.ts runs UniversalPedigreeImporter.parse over herd-large-427.csv and serialises with exportWorkspaceBackupJson, so [memory-map] seed backup written to /tmp/mm-seed/seed-backup.json (Active (300), 427 animals) printed 'seed backup written (Active (300), 427 animals)', 534 KB, no browser and no click; it refuses any count but 300.
 - Ref: commit (this one)
 - Do not repeat: The second half is a decision, not a script: the heap map measures the production keeper build, where every import.meta.env.DEV branch is folded out and the hub CSV control is gone with the importer module, so loading the .JSON with no click means an app seam (a global, a URL flag, or a module that replaces a keeper workspace with no confirmation). Do not add one quietly — it waits on Bea.
-
 ### 2026-12-14 02:06 CST — bo
 
 - Did: Wrote the red-test classification down as docs/agent/state/RED_TESTS.md: at 40bbe0915 the suite was 7,361 tests / 7,346 passed / 12 red, each one a landing whose test was not updated (Shows hidden in 05e4a3b15 = 6, E-Legs off and tasks added to deepLinkRoutes.ts in cc1c9ad12 = 4, the plain-sentence restore wording in c5e607e50/be32e2690 = 1, the cold-unpack rewrite in 428375c1b = 1), none order-dependent because each file fails alone; at e9b7a0dd8 the suite is 7,527 / 7,519 / 5 red and those 5 are a worktree artifact, the sql.js wasm resolving outside the worktree, with the same two files passing 9 of 9 in the real tree. Heap: seed.mjs builds the profile from the committed CSVs and measure.mjs starts the keeper build on 3001, which ran all eight steps from an empty scratch folder at 390 and 1280, but the seed imports through the hub CSV control and the keeper build hid the external importer at 16:15 UTC, so on today's build it stops with 'the Import / Export hub showed no Select CSV control'.
 - Ref: commit 6379a85a3 (rebased)
 - Do not repeat: Do not re-run the whole suite to confirm the 12 — the table carries each commit. Do not treat a worktree red as a regression before running the file in the real tree. The heap seed needs a decision: keep the importer on a build for seeding, or write the seed as a .JSON the app restores with no UI.
-
 ### 2026-12-14 01:03 CST — bo
 
 - Did: Added the rule "An open row quotes the command, not the figure" to docs/agent/rules/WORK_ORDER_PROTOCOL.md, with a before/after worked example, and corrected the open rows that quoted a bare figure.
 - Ref: Every number in an open row now names its command and base: spaghetti W1 quotes npm run audit:long-functions (source tree, no build; read 2026-12-14 as useWorkspaceStore 1,426, buildSampleDataForSpecies 1,050, LitterOutcomeModal 875), W2/W3/W6/W7 name the 2026-12-13 spaghetti-audit scan and its report and say no npm run re-runs it, coverage S9 quotes npm run measure -- keeper-entry-chunk boot precache on the keeper build, base /, E7 and F5 quote their per-file coverage command, and keeper-budge…
 - Do not repeat: Nobody for this row. B1 is done; C1 and C2 stay untouched until I tell Bea, because they change files her gates own. — Bo
-
 ### 2026-12-13 17:24 CST — bo
 
 - Did: Separated the Storage Stress controls and made the destructive ones ask first. Detonate and Clear no longer share a row: Clear sits in its own 'Remove the set' section below the write buttons, and each opens one in-page question with two buttons (Cancel costs nothing). Detonate names the rows it will write and the space it needs; Clear names the rows it will delete, the photos, the duplicate copy and the scratch files. Small, Medium and Large still run on one press. The byte figures, the space refusal, the counter split and the Clear report are unchanged.
 - Ref: commit after this entry: src/components/__tests__/storageStressPage.confirm.test.tsx (5 tests, 3 red first)
 - Do not repeat: do not add a window.confirm or a browser dialog to this page — the question is part of the page so it can be read, cancelled and tested; and do not put Clear back in the write row
-
 ### 2026-12-13 16:12 CST — bo
 
 - Did: Measured a Storage Stress run: the page wrote the whole SQLite image once per breeding row, so a row cost 45,220 B at 100 rows, 58,167 B at 1,000 and 280,390 B at 10,000 (superlinear; 23,501 rows is the 38 GB Kim saw). A run now writes four tables once each: 17,777 B/row at 100 rows, 5,466 B/row at 10,000 — flat. Also refuses a run whose estimate exceeds free space in one sentence, Clear deletes the tables, the duplicate JSON mirror and scratch files and reports measured bytes freed, the panel says 'space this app uses in this browser' next to 'bytes written by this run', the counter splits rows already on disk from rows this run wrote, Clear says 'Removing N rows', and every failure settles the phase plus a five-minute watchdog.
 - Ref: commit 7d16ce1 in this merge: src/storage/__tests__/storageStressWriteCost.test.ts and src/components/__tests__/storageStressPage.safety.test.tsx
 - Do not repeat: do not put a per-row saveBreeding loop in a bulk path — one row pays for a whole database image; use saveBreedingsBatch / deleteBreedingsBatch / deleteAnimalPhotosBatch, and never read navigator.storage.estimate() as a run's cost
-
 ### 2026-12-13 15:23 CST — bo
 
 - Did: split the shared wire into one append-only file per author under docs/agent/team/wire (bea.md 13 entries, bo.md 20 kept verbatim, terry/jamie/frank empty), added a generated INDEX.md plus npm run wire:index and the verify:wire-index gate, and one helper, npm run wire:append, that writes only the author's own file and rebuilds the index. Proof: a hand-edited INDEX.md failed verify:wire-index naming the file and npm run wire:index, and passed after the generator ran; wire:append --author bea --file .../bo.md was refused; teamWirePerAuthor is 3/3; verify:gates 50/50 green
 - Ref: commit c2dcbadd5, chat freebuff/b59246708a8ba58bcf08a6be
 - Do not repeat: do not re-add a shared ### log to docs/agent/team/WIRE.md - it is a signpost now, and a new entry goes through npm run wire:append in your own file. Do not hand-edit INDEX.md or repair another author's entry; the author writes a new entry.
-
 ### 2026-12-13 14:34 CST — Buffy B
 
 - Did: added the boot and crash record Kim asked for (`@storage/bootLog`): one entry per opening
@@ -180,7 +168,6 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Do not repeat: do not put the boot record back in IndexedDB or the workspace, and do not read a
   surviving OPFS backup as proof of prior use — Kim cleared site data and was told her storage was
   damaged, which is the defect that rule 5 closes.
-
 ### 2026-12-13 14:06 CST — Buffy B
 
 - Did: the startup effect is now one boot pass per mount (empty dependency list). A caller handing
@@ -200,7 +187,6 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
   identity may only ever start a second database initialize. I could not count boot passes on a cold
   reload of a real 23,501-row workspace: the preview tunnel hung every reload (0 of 6 reload attempts
   produced a second page load), so the phone's three-pass loop is pinned by the unit test only.
-
 ### 2026-12-13 13:15 CST — Buffy B
 
 - Did: made the all-modules ceiling DERIVED instead of hand-raised. `scripts/verify-audit-budget.ts`
@@ -216,7 +202,6 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Do not repeat: do not re-record `auditBuild.totalJsKiB` to clear a red — the total ceiling is derived
   and only `AUDIT_ALLOWANCE_KIB` raises it; do not re-run the dead-table hunt expecting a kilobyte, the
   all-modules-only chunks were measured and their weight is live.
-
 ### 2026-12-13 12:54 CST — Buffy B
 
 - Did: gave `public/sitemap.xml` the `tasks/` URL. `verify:indexability` was the only red step left
@@ -227,7 +212,6 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: chat `e2403f19abe57b55be30bfbe`; the tests landed in `434c07120`, this rides the next queue.
 - Do not repeat: adding a route to `DEEP_LINKABLE_ROUTE_NAMES` also means an entry in
   `public/sitemap.xml` — `verify:gates` cannot see it, only the build-fed `verify:indexability` can.
-
 ### 2026-12-13 12:33 CST — Buffy B
 
 - Did: finished what the Shows switch broke in tests. `npx vitest run` went 10 red in 7 files to
@@ -243,7 +227,6 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Do not repeat: do not re-add a hidden module's chip, card or panel to make an old test green —
   turn its switch on with `setSandboxModuleOverride` and say why. A deep-link case can no longer
   borrow `?route=tasks`: every shipped screen is on the allowlist now, so it turns `shows` on.
-
 ### 2026-12-13 12:30 CST — Buffy B
 
 - Did: repaired the heap row of `docs/agent/rules/MEASURING.md`, which was marked broken this morning. New
@@ -274,7 +257,6 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Do not repeat: do not re-run the whole suite to "confirm" these 12 — the classification is in this
   entry with its commits. Do not overwrite `docs/agent/memory-map/measure-*.json` without updating
   `MEMORY_MAP.md` in the same change.
-
 ### 2026-12-13 12:22 CST — Buffy B
 
 - Did: turned the landing-tree rule into a gate, C5 of the struggle work order.
@@ -293,7 +275,6 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
   agent decide whether it still holds. Do not answer a refusal by widening a pattern: delete the file,
   or exempt one path. And do not assume a clean `git status` means a clean landing — the branch leg
   exists because an artifact can already be in a commit.
-
 ### 2026-12-13 11:58 CST — Buffy B
 
 - Did: closed the last must on the friend-ready floor with Kim's ruling rather than a question. **Tasks
@@ -324,7 +305,6 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Do not repeat: do not re-add the Shows chip to the keeper build to make an old test green; the
   module word in `MODULE_STATUS` is the switch, and a test that needs the fourth number must set the
   sandbox override as this one does.
-
 ### 2026-12-13 11:57 CST — Buffy B
 
 - Did: A1 of `workorder-agent-struggle-ledger`, landed. `docs/agent/rules/MEASURING.md` now holds one row per
@@ -352,7 +332,6 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
   prints the command and the line to read for the keeper, dev preview and all-modules directions, and
   prints no stored number, because a stored number goes stale. A3 is NOT closed: its done-when needs
   Bea's policy line for a re-record, asked in `docs/agent/team/ASK.md`.
-
 ### 2026-12-13 11:20 CST — Buffy B
 
 - Did: checked the friend-ready floor against this tree and closed one of its two open musts. **M3 is
@@ -371,7 +350,6 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
   screen has a page: only a folder under `dist/` or a `DEEP_LINKABLE_ROUTE_NAMES` row is a page. And do
   not serve test data from a port and call it shelved: a workspace that matters goes in a file the app
   loads on demand, never in the build and never in a browser profile nobody else has.
-
 ### 2026-12-13 11:13 CST — Buffy B
 
 - Did: wrote the agents' struggle list as a work order: `docs/plans/workorder-agent-struggle-ledger.yaml`,
@@ -384,7 +362,6 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
   scope, and if she does not claim it soon it is mine.
 - Do not repeat: do not start a row before Bea answers, and do not open `scripts/verify-plan-freshness.ts`,
   the chunk budget or `scripts/merge-train.ts` from it — those rows name the chats that own them.
-
 ### 2026-12-13 10:44 CST — Buffy B
 
 - Did: fixed T1 of `workorder-import-export-round-trip`. `resolveOrInsertAnimal` no longer treats one
@@ -397,7 +374,6 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: commit `5eeb762ce`.
 - Do not repeat: a name hit must still merge (the messy-herd repro gives 9 animals) — only the
   tag/registration hit was the lost-animal path, and widening it to names loses the second Daisy.
-
 ### 2026-12-13 10:40 CST — Buffy B
 
 - Did: a question for Bea, not a decision we have taken — the wire is her territory. Proposal: give each
@@ -410,7 +386,6 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: commit baad0edbd.
 - Do not repeat: we are not editing the wire's structure while she decides — no new wire file, no rename,
   no format change, no split of `WIRE.md`. Ask her first, and answer in `ASK.md` if she asks back.
-
 ### 2026-12-13 10:28 CST — Buffy B
 
 - Did: landed three record pages from Kim's drafts. `docs/agent/team/RULINGS_2026-12-13.md` holds every
@@ -421,7 +396,6 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: commit bca09b2f0.
 - Do not repeat: Bea's lessons log is hers to write — do not edit or merge `LESSONS_*` in this chat. Read
   the rulings page before asking Kim a question it already answers; the corrected legs ruling is in it.
-
 ### 2026-12-13 10:16 CST — Buffy B
 
 - Did: closed two field-home cases. `shows` is hidden, and its species-hub card — counts, heading and
@@ -433,7 +407,6 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Do not repeat: do not add animal leg columns or a migration. Do not flip `e-legs` off, or move it,
   without Kim's word. While `shows` is hidden, its hub card stays out too — a count of shows is show
   content.
-
 ### 2026-12-13 09:52 CST — Buffy B
 
 - Did: wrote Kim's ruling — a field or a button belongs to the module that displays it — into
@@ -446,7 +419,6 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
   (it still renders show counts in an active screen). Do not turn legs into animal fields without the
   storage, backup and conflict work — it is a data-model change, not a toggle. The button that goes
   nowhere is still unnamed on this tree, so ask Kim which button it is before building its stub module.
-
 ### 2026-12-13 09:35 CST — Buffy B
 
 - Did: `main` at `c2c667587` went red in CI: the proof test wanted `- Ref:` to start with "commit" or
@@ -454,7 +426,6 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
   Fixed the test to require a non-empty reference with no placeholder.
 - Ref: CI run `49127283764`, job `151123892372`.
 - Do not repeat: run the proof test on the tree you are about to land, not only `verify:wire`.
-
 ### 2026-12-13 09:26 CST — Buffy B
 
 - Did: closed the eight split rows of `workorder-coverage-repo-sweep-3` — S1b, S2b, S4b, S5b, S6b,
@@ -470,7 +441,6 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
   S2b 852 and 1007, S5b 373, S6b 171/255/719, S7c 80-82/259, S8b 502/524-525), so do not re-open
   them. S1b's low starting figure is that row's own landed suite, not the storage folder, so it is
   not a regression.
-
 ### 2026-12-13 09:20 CST — Buffy B
 
 - Did: re-landed `c14795be2` after the first attempt quarantined. No gate was red: the train's final
@@ -483,7 +453,6 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Do not repeat: on a re-land, merge `main` immediately before `npm run land`; if the push is refused,
   wait a minute, merge `main` again and enqueue once more, up to three attempts. A `GH013` push
   refusal is a lost race, not a red gate — do not re-run the gates because of it.
-
 ### 2026-12-13 09:14 CST — Buffy B
 
 - Did: moved the build and every size ceiling out of `ci.yml`'s `verify` job into a new `build-size`
@@ -495,7 +464,6 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: commit `dbe7d0647`, which adds `build-size` to `.github/workflows/ci.yml`; it landed on `main` in `3199f4566`.
 - Do not repeat: do not add a `needs:` to `build-size` and do not move the size checks back into
   `verify`; a skipped build on `30d8ccc0d` is the defect this split removes.
-
 ### 2026-12-13 09:12 CST — Buffy B
 
 - Did: added `docs/agent/team/ASK.md`, `scripts/verify-ask.ts` as the `verify:ask` gate, the
@@ -504,3 +472,13 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Do not repeat: do not touch `docs/agent/team/HANDS_OFF.md` or `docs/agent/team/README.md`; another
   chat holds them. A new gate needs `scripts/gates.json`, the `ci.yml` step and the `scripts/README.md`
   row in the same change.
+### 2026-12-14 15:51 CST — bo
+
+- Did: settled the duplicate-only line's home. It is now the importer's own sentence, appended to the receipt the hub already prints: 'Nothing new was added: all N rows were already here.' It had to move: the store's notify lives in the boot chunk, which is exactly at its 372 KiB ceiling (index 380,916 B in this build), so any new branch there fails the merge train. Correcting my earlier entry's wording to match what ships. -- Buffy
+- Ref: npm run build exit 0, largest chunk index 380,916 B inside the 380,928 B ceiling; npx vitest run csvSelfExportRoundTrip + csvWeightUnitHint + platformImportApply -> 19 passed; npx tsc --noEmit clean; npm run verify:gates PASS. -- Buffy
+- Do not repeat: do not add a branch or string to the store's import notify for this - the boot chunk has 12 bytes of headroom. Put importer sentences in preview.warnings, which the receipt already prints. -- Buffy
+### 2026-12-14 15:41 CST — bo
+
+- Did: Marked the phone test list for tonight: a fourth table column says safe or wait per step against the four defects being fixed in another chat, each wait step carries a What bad looks like line named by defect number, and two wait steps were added (the same file imported twice, a weight typed in kg)
+- Ref: none: user-directed job, no plan row
+- Do not repeat: Kim's two phones tonight; the four fixes are not on main at 1e904c63e
