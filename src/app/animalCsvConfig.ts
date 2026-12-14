@@ -193,10 +193,18 @@ export function createAnimalCsvSchemaConfig(
           ? mappedValues.species.trim()
           : fallbackSpecies;
 
+      const rawName = typeof mappedValues.name === 'string' ? mappedValues.name.trim() : '';
+      const rawTattoo = typeof mappedValues.tattoo === 'string' ? mappedValues.tattoo.trim() : '';
+
       const validated = validateAnimalProfile(
         {
-          name: typeof mappedValues.name === 'string' ? mappedValues.name : '',
-          tattoo: typeof mappedValues.tattoo === 'string' ? mappedValues.tattoo : '',
+          // The same fallback the hub reader gives a row (`pedigreeImportEngine.ts`: name, else
+          // tattoo), so a tag-only row reads the same through both import doors (IMP-625). Its
+          // third level, `Imported Animal`, is never reached from a CSV row: a row with neither a
+          // name nor a tag is skipped by both doors, and naming it here would invent an animal the
+          // hub reader leaves behind.
+          name: rawName || rawTattoo,
+          tattoo: rawTattoo,
           species,
           breed: typeof mappedValues.breed === 'string' ? mappedValues.breed : '',
           variety: typeof mappedValues.variety === 'string' ? mappedValues.variety : '',
