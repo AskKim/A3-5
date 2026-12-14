@@ -1336,16 +1336,31 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         throw futureErr;
       }
       applySchemaMigrations(importedDb);
-      if (this.db) {
+      // The import's working copy is the instance until its write holds. A write that fails puts the
+      // keeper's own database back, so no later save can commit the file they were told did not load.
+      const previousDb = this.db;
+      const previousFallback = this.fallbackSnapshot;
+      this.db = importedDb;
+      this.fallbackSnapshot = null;
+      try {
+        await this.persistToDiskLocked(undefined, 'importRawSqliteBytes');
+      } catch (err) {
+        this.db = previousDb;
+        this.fallbackSnapshot = previousFallback;
         try {
-          this.db.close();
+          importedDb.close();
+        } catch {
+          // Ignore close error on the rejected import
+        }
+        throw err;
+      }
+      if (previousDb) {
+        try {
+          previousDb.close();
         } catch {
           // Ignore close error on superseded DB
         }
       }
-      this.db = importedDb;
-      this.fallbackSnapshot = null;
-      await this.persistToDiskLocked(undefined, 'importRawSqliteBytes');
       return this.loadSnapshotUnlocked(options);
     });
   }
