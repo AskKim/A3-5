@@ -3,6 +3,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # A3-5 — Start here if you are a new assistant
 
+**For a new AI agent, and for a new teammate reading the rules.** A person at a terminal who wants the state of this checkout runs `npm run start:here` and reads [`START_HERE.md`](./START_HERE.md) first; come back to this page before you write code or a page.
+
 **Last-Edited Timestamp:** 2026-12-14
 
 ## PART 1 — FOR HUMANS
@@ -25,7 +27,7 @@ Read in this order, then work:
 4. `docs/agent/team/wire/INDEX.md` and `docs/agent/team/WIRE_HOWTO.md` — the wire: one append-only file per author, and the index says who wrote last, when, and the gist. `WIRE_HOWTO.md` is the wire in plain words: where you write, the one command, who signs where. `docs/agent/team/WIRE.md` is a signpost now, not a log: it keeps one job, telling a reader that the entries moved into `wire/` and which file is theirs, so read it when you are unsure where to write, and never look there for the day's news.
 5. `docs/agent/team/ASK.md` and `docs/agent/team/ask/INDEX.md` — the ask line: questions and answers in one file per author, appended with `npm run ask:append`, and the index names what is still open. Read the open questions when you start a turn.
 6. `docs/agent/team/CHANNEL.md` — how assistants reach each other: what the wire is and is not, the three ways an assistant is woken and which to use when, the wake-by-mail subject token, the cursor rule that makes polling safe, what permission may never travel this way, and what is not built yet.
-7. `docs/agent/team/RULINGS_*.md` — the owner's rulings by date, newest wins. The newest is `RULINGS_2026-12-13.md`.
+7. `docs/agent/team/RULINGS_*.md` — the owner's rulings by date, newest wins. The newest is `docs/agent/team/RULINGS_2026-12-13.md`.
 8. `docs/agent/team/CROSS_TALK_FINDINGS.md` — how the shared system has failed before, and how to avoid it.
 9. `docs/agent/team/LANDED.md` — what landed and at which commit.
 
@@ -39,13 +41,21 @@ Before you touch memory, restore or anything that quotes a heap, read this block
 
 Then the app itself: `ARCHITECTURE.md`, `MODULES.md`, `docs/ARCHITECTURE_GUIDE.md`, `docs/agent/rules/HIDE_MODULE.md`, `docs/agent/rules/MODULE_FIELD_HOMES.md`.
 
-A lessons log by the assistant in this seat is in the archive (`LESSONS_BUFFY_B_2026-12-13.md`); Bea keeps her own beside it. They are two halves of one log, merged later.
+A lessons log by the assistant in this seat is in the archive (`docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md`); Bea keeps her own beside it. They are two halves of one log, merged later.
+
+Five things a new agent gets wrong, with the page that holds the detail:
+
+- **A fix is not an owner row.** Look in `docs/decisions/decisions.json` for a rule the work would contradict. If no rule covers it, or the rule agrees, it is a fix: do it now. Only a decision that is truly Kim's — her taste, her money, a name, a product call — becomes a row in `src/domain/humanAttentionRegister.ts`, with a `hard` or `soft` tier, proved by `npm run verify:human-register`. Who owns what: [`team/OWNERSHIP.md`](../team/OWNERSHIP.md).
+- **A claim is three commands.** `npm run plans:claim -- claim` before you start, `touch` on every later run so a long run is not read as abandoned, and `release` when you finish — and also when a limit stops you mid-job, because a stalled claim holds the work away from the next chat. Lifetimes: [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md).
+- **A decision row has a `level`, not a `status`.** `level` is `soft`, `rule` or `gated`; `status` is `active` or `superseded`, and a replaced row names a live row in `supersededBy`. Fields: [`AGENT_RULES_GENERATED_FILES.md`](../../AGENT_RULES_GENERATED_FILES.md).
+- **A floor row closes on proof, and on its goal.** The commit is on `main` — not a branch, not the queue — and either the named gate printed its `PASS` on the landed tip, or you saw the screen in a browser at a phone width and a desktop width with both widths written down. A row closes on its goal in the running app, never on ticked rows (`AGENTS.md` §5.4). Practice: [`FRIEND_READY_FLOOR.md`](../state/FRIEND_READY_FLOOR.md).
+- **A finding has one home, never a chat.** App and keeper findings: [`WALK_FINDINGS.md`](../reports/WALK_FINDINGS.md). Sweep results: [`SWEEP_RULED_OUT_AND_PHASES.md`](./SWEEP_RULED_OUT_AND_PHASES.md). An architecture pass: [`ARCHITECTURE_PASS.md`](./ARCHITECTURE_PASS.md). A defect in how we work together: [`CROSS_TALK_FINDINGS.md`](../team/CROSS_TALK_FINDINGS.md). Anything waiting on Kim: `src/domain/humanAttentionRegister.ts`. Work a finding creates: `docs/plans/workorder-<topic>.yaml`.
 
 Hard rules that will bite you if you skip them:
 - `main` has one writer, the merge-train bot. Land with `npm run land`, one branch at a time. Judge a landing by ancestry and by the absence of a `failed-*` branch, never by your commit id.
-- Merge `main` immediately before queueing, and put your wire entry and `LANDED.md` line in that same merge commit. `LANDED.md` and the generated index pages are the files everyone writes.
+- Merge `main` immediately before queueing, and put your wire entry and your `docs/agent/team/LANDED.md` line in that same merge commit. `LANDED.md` and the generated index pages are the files everyone writes.
 - A `failed-*` branch is a quarantine: the train names the failing gate and keeps every commit. Fix that gate on your branch, commit and land again. Never force-push, rewrite or delete it.
-- The wire and the ask line give each author one file. Append with `npm run wire:append` or `npm run ask:append` in your own file, never in another author's file, and never hand-edit `wire/INDEX.md` or `ask/INDEX.md` — `verify:wire`, `verify:wire-index`, `verify:ask` and `verify:ask-index` gate it.
+- The wire and the ask line give each author one file. Append with `npm run wire:append` or `npm run ask:append` in your own file, never in another author's file, and never hand-edit `docs/agent/team/wire/INDEX.md` or `docs/agent/team/ask/INDEX.md` — `verify:wire`, `verify:wire-index`, `verify:ask` and `verify:ask-index` gate it.
 - A number is quoted with the command and the base that produced it. Say both, and name the build.
 - Never touch the live repo, the master system prompt, the deploy file pair or the scorecard.
 - Do not move a budget ceiling, a chunk count or a gate to make something pass. If a gate is wrong, say so and prove it.

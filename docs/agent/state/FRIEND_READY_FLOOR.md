@@ -41,6 +41,18 @@ and still open: a friend loses seconds there, not trust.
 The evidence column names the walk finding (`W1`…`W26`) or the "Not walked" proof it came from. A row
 marked **can wait** is not a bug someone said was fine; it is a bug whose cost is seconds.
 
+### How a floor row is proved
+
+A row closes on its goal in the running app, never because its rows are ticked (`AGENTS.md` §5.4). Its
+State cell carries the commit and one of two proofs:
+
+- the commit is on `main` — not on a branch, and not in a `queue-*` branch the Merge Train still
+  holds — and the named gate printed its `PASS` on that landed tip; or
+- the screen was seen in a browser at a phone width and a desktop width, with both widths written in
+  the cell (for example "390 and 1280") and what was seen named.
+
+"Proven" with no commit, gate or width beside it is not a proof: leave the row open.
+
 ### Must be true before the tag (10 — 10 closed)
 
 | # | What a friend would hit | Screen or path | How bad | State | Source |
