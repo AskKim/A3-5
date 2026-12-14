@@ -156,6 +156,7 @@ one deletes a rule's explanation.
 
 #### `state/` — read at the start of a run
 
+- [`calendar-import-no-code.md`](./agent/state/calendar-import-no-code.md) — The state page for a keeper's own calendar titles, which carry no species code: the off-by-default setting, the species picker that pre-picks a one-species herd, `Bred`/`bread`/`breed` read as the verb, and `Due` worked back to a bred date by the species' gestation.
 - [`calendar-import-apply.md`](./agent/state/calendar-import-apply.md) — The state page for carrying a keeper's calendar breedings all the way in: the three answers per row, the shared writer that creates the animal a title names and then saves the breeding, the named closing count, and the check that starts from `.ics` text with three entries and asserts two records and one reported row.
 - [`calendar-read-back.md`](./agent/state/calendar-read-back.md) — The state page for the V3 bar *reading records back out of the calendar*: the check that logs a breeding through the real writer and reads it off the real month grid (bred `2026-01-31` → due `2026-03-03`, bred `2026-12-20` → due `2027-01-20`, no reload needed), what it found, and the files it touched.
 - [`BUDGET_DIRECTIONS.md`](./agent/state/BUDGET_DIRECTIONS.md) — Which build a bundle number came from: the train measures the dev preview (118 chunks, base `/A3-5/`, `devPreview.largestChunkKiB` 372) while a local build measures the keeper (112 chunks, base `/`, 371), why the same 372 KiB passes one and fails the other, and the hole that leaves.

@@ -211,8 +211,9 @@ export function CalendarImportModal({
           })
         ),
         animals,
+        speciesProfiles,
       }),
-    [rows, choices, picks, animals]
+    [rows, choices, picks, animals, speciesProfiles]
   );
 
   // What a write would create: each pairing, with a herd animal where the keeper chose one and the
@@ -384,6 +385,12 @@ export function CalendarImportModal({
                       {row.speciesName || 'No species assigned'}
                       {row.note ? ` · ${row.note}` : ''}
                     </p>
+                    {row.dateKind === 'due' && (
+                      <p className="text-[11px] text-[var(--workspace-muted)]">
+                        Due date entry — the bred date is worked back from the species&rsquo;
+                        gestation.
+                      </p>
+                    )}
                     <div
                       className="flex flex-wrap gap-x-3 gap-y-1.5"
                       role="group"

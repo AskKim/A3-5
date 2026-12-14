@@ -24,7 +24,8 @@
  *   never adds a duplicate; a title that names the same animal on both sides is refused.
  * - The status comes from the title: `bred`, however it was dictated, means `Bred`.
  */
-import type { Animal, BreedingStatus } from './models';
+import type { Animal, BreedingStatus, SpeciesProfile } from './models';
+import { addDaysIso, resolveSpeciesProfile } from './models';
 import {
   calendarTitleBreedingStatus,
   normalizeAnimalQueryKey,
@@ -52,6 +53,10 @@ export interface CalendarImportSide {
 export interface CalendarImportPairing {
   eventId: string;
   speciesName: string;
+  /** The date the entry carried, which is the due date when `dateKind` is `due`. */
+  entryDateIso: string;
+  dateKind: 'bred' | 'due';
+  /** The bred date to save: the entry's own date, or the due date worked back by the gestation. */
   bredDateIso: string;
   status: BreedingStatus;
   sire: CalendarImportSide;
@@ -117,6 +122,8 @@ export function resolveCalendarImportPlan(params: {
   rows: CalendarImportRow[];
   answers?: Record<string, CalendarImportRowAnswer> | undefined;
   animals: Animal[];
+  /** The species profiles, so a `Due` entry can be worked back by that species' gestation. */
+  speciesProfiles?: SpeciesProfile[] | undefined;
 }): CalendarImportPlan {
   const plan: CalendarImportPlan = { pairings: [], skipped: [] };
 
@@ -177,10 +184,21 @@ export function resolveCalendarImportPlan(params: {
       continue;
     }
 
+    // A `Due` entry states the due date, so the bred date is the entry's date minus the species'
+    // gestation — the same number the Breeding page uses for that species.
+    const gestationDays = resolveSpeciesProfile(
+      row.speciesName,
+      params.speciesProfiles ?? []
+    ).gestationDays;
+    const bredDateIso =
+      row.dateKind === 'due' ? addDaysIso(row.dateIso, -gestationDays) : row.dateIso;
+
     plan.pairings.push({
       eventId: row.eventId,
       speciesName: row.speciesName,
-      bredDateIso: row.dateIso,
+      entryDateIso: row.dateIso,
+      dateKind: row.dateKind,
+      bredDateIso,
       status: calendarTitleBreedingStatus(row.summary),
       sire: { animalId: sire?.id || '', name: sireName, create: !sire },
       dam: { animalId: dam?.id || '', name: damName, create: !dam },

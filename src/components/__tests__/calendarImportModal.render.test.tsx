@@ -26,6 +26,8 @@ const settings = {
   speciesCodes: { Rabbit: 'RAB' },
   identifierField: 'name' as const,
   pairOrder: 'either' as const,
+  titlesHaveNoSpeciesCode: false,
+  defaultSpeciesName: '',
 };
 
 const ICS = [
