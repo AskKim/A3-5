@@ -58,6 +58,15 @@ interface AnimalPhotoGalleryProps {
   onDeletePhoto: (photoId: string) => Promise<void> | void;
 }
 
+/**
+ * How many full-size photos this gallery keeps decoded at once. One is the photo on screen; the
+ * other two are the ones the keeper just stepped back through. A stored photo costs about 1.6 MB
+ * once its payload is decoded (`docs/agent/MEMORY_MAP.md`, step 4), so this number is a memory
+ * choice, not a layout one: raise it and a big gallery holds more decoded images, lower it to 1 and
+ * every step back re-reads the photo from local storage. Change this line only.
+ */
+export const MAX_DECODED_GALLERY_PHOTOS = 3;
+
 export function AnimalPhotoGallery({
   animal,
   photos,
@@ -179,12 +188,14 @@ export function AnimalPhotoGallery({
             revokeBlobUrlIfNeeded(prev[targetId]);
           }
           const entries = Object.entries(prev).filter(([k]) => k !== targetId);
-          // Keep local component state bounded even on large multi-photo galleries
-          const evicted = entries.slice(0, Math.max(0, entries.length - 7));
+          // The photo that just arrived is the one on screen, so only the cap minus one older decode
+          // may stay beside it; the rest are released here, not kept for the rest of the visit.
+          const keep = Math.max(0, MAX_DECODED_GALLERY_PHOTOS - 1);
+          const evicted = entries.slice(0, Math.max(0, entries.length - keep));
           for (const [, evictedUrl] of evicted) {
             revokeBlobUrlIfNeeded(evictedUrl);
           }
-          const trimmed = entries.slice(-7);
+          const trimmed = entries.slice(-keep);
           const next = Object.fromEntries([...trimmed, [targetId, resolved]]);
           hydratedUrlsRef.current = next;
           return next;

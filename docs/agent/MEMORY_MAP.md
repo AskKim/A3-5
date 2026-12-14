@@ -137,9 +137,11 @@ the visible rows are drawn. That is the part of the app that already holds its w
   backup and the inspector are already dropped on the success path. What stays is the hub's rendered
   state after the write. Clearing it means changing what a keeper sees right after a restore (the
   conflict list and the completion message), so it needs a decision.
-- **`needs a decision` — keep at most a few decoded photos in memory.** One photo costs 1.6 MB; a
-  gallery of eight keeps eight of them. A bound would need a product choice about how many photos
-  the profile may show at once, so it is not a quiet fix.
+- **`done` — the profile gallery decodes at most three photos at once.** Kim ruled one full-size
+  photo on screen, at most three decoded, everything else a thumbnail, released when the profile is
+  left. One constant owns it: `MAX_DECODED_GALLERY_PHOTOS = 3` in `src/components/AnimalPhotoGallery.tsx`.
+  A photo that drops out of the window is revoked as it leaves, not at the end of the visit. Numbers
+  and the reason the heap does not move: "After the first pass".
 - **`needs a decision` — close or unmount the import panel after a merge.** The hub still holds the
   import UI (and its staged rows) at 5,653 nodes after the merge. Dropping the staged copy would be
   safe in isolation, but it changes what a keeper sees after an import, including the conflict list,
@@ -177,6 +179,19 @@ and a sentence that says so, never a silent cut.
 `setPendingRestoreInspection(null)` already runs after the write and the reload, and the parsed file
 is unreachable after it. A change there would have been a no-op, so none was made. The 2.3 MB that
 does stay is the hub's rendered state, and it is now a decision item above.
+
+**Decoded photos (shipped, and the heap does not show it).** The profile gallery now holds three
+full-size photos, not seven, and releases each one as it leaves the window. Measured on the keeper
+build (base `/`) with `rm -rf /tmp/mm-seed /tmp/mm-run-390 && node docs/agent/memory-map/measure.mjs
+390`: step 4, photo added and shown, read **11.7 MB before and 11.7 MB after** — one photo is inside a
+cap of three, so nothing there can move. A second run of the same reading method with ten photos on
+one profile at 390 read **13.5 MB before and 13.6 MB after** stepping through all ten, and 10.6 MB
+before / 10.8 MB after back on the herd list: run-to-run noise, not a saving. The reason is that a
+decoded image is not JavaScript payload — the base64 string is one reference shared with the app's
+bounded photo cache, and the decoded pixels live outside the JavaScript heap, which is all this page
+reads. What the cap changes is the count of full-size payloads a gallery holds: the regression test
+steps through five photos and proves two are released, and that the remaining three are released when
+the profile is left.
 
 ### Where the number stops being a device reading
 

@@ -48,12 +48,14 @@ type Options = {
   firstScreen: boolean;
   json: boolean;
   clicks: string[];
+  upload: string;
   seedHerd: boolean;
   settleMs: number;
 };
 
 const usage = `[reachability] usage: tsx scripts/reachability.ts --url <path> --selector <css> --width <px>
-  [--height <px>] [--first-screen] [--click "<button name>"]... [--seed-herd] [--settle <ms>] [--json]`;
+  [--height <px>] [--first-screen] [--click "<button name>"]... [--upload <file>] [--seed-herd]
+  [--settle <ms>] [--json]`;
 
 const parseArgs = (argv: readonly string[]): Options => {
   const options: Options = {
@@ -64,6 +66,7 @@ const parseArgs = (argv: readonly string[]): Options => {
     firstScreen: false,
     json: false,
     clicks: [],
+    upload: '',
     seedHerd: false,
     settleMs: 8_000,
   };
@@ -84,6 +87,7 @@ const parseArgs = (argv: readonly string[]): Options => {
     else if (flag === '--height') options.height = Number(next());
     else if (flag === '--click') options.clicks.push(next());
     else if (flag === '--first-screen') options.firstScreen = true;
+    else if (flag === '--upload') options.upload = next();
     else if (flag === '--seed-herd') options.seedHerd = true;
     else if (flag === '--settle') options.settleMs = Number(next());
     else if (flag === '--json') options.json = true;
@@ -240,6 +244,19 @@ const main = async (): Promise<void> => {
     for (const name of options.clicks) {
       const pressed = await press(page, name);
       if (!pressed) console.error(`[reachability] could not press "${name}" — measuring anyway`);
+    }
+    // A screen that only shows a photo once one exists: a keeper presses Add Photos, picks a file,
+    // and the probe then measures the photo itself rather than the button that made it.
+    if (options.upload !== '') {
+      const picker = page.locator('input[type=file]').first();
+      if ((await picker.count().catch(() => 0)) === 0) {
+        console.error('[reachability] --upload: no file input on this screen');
+      } else {
+        await picker.setInputFiles(options.upload).catch((error: unknown) => {
+          console.error(`[reachability] --upload failed: ${firstReadableLine(error)}`);
+        });
+        await page.waitForTimeout(6_000);
+      }
     }
     const appeared = await page
       .locator(options.selector)
