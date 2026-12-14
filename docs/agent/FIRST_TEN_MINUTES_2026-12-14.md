@@ -22,7 +22,7 @@ macOS, in the chat's cloud browser. One fresh workspace, named `Pine Row Rabbitr
 
 A first-time keeper with a spreadsheet of five rabbits does six things: bring the herd in, add one
 animal by hand, log a breeding, record a weight, print something, and take a backup out. All six can be
-finished. **Thirty-one places on the way make that keeper stop and guess.** Seven of them are not
+finished. **Forty-two places on the way make that keeper stop and guess.** Seven of them are not
 guessable from the screen at all: a dead button, a silent share, a wrong address, a chart too small to
 read, a stuck spinner, a breed the app invents, and a number that disagrees with the number under it.
 
@@ -419,10 +419,10 @@ Nothing on this walk was fixed.
    (`src/components/pedigree/PedigreeControlsPanel.tsx:145`). The herd row prints the number without the
    label.
 
-### The thirty-one points, by count, so the list can be checked
+### The forty-two points, by count, so the list can be checked
 
 Setup 5 (S1–S5) · import 8 (I1–I8) · add 7 (A1–A7) · breed 5 (B1–B5) · weigh 4 (W1–W4) · print 8
-(P1–P8) · export 5 (E1–E5) · recovery 1 (X1, trigger named). Thirty-one keeper points, plus X1 which is
+(P1–P8) · export 5 (E1–E5) · recovery 1 (X1, trigger named). Forty-two keeper points, plus X1 which is
 this walk's own artifact.
 
 ### What this walk did not do

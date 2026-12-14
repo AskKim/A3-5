@@ -30,7 +30,7 @@ this run touched, and the next exact step. It is short on purpose: the work itse
 - The walk ran on the public dev preview `https://askkim.github.io/A3-5/` at 390 × 844, in a fresh
   workspace named `Pine Row Rabbitry`, one rabbit species, all six steps.
 - The record is written: [`docs/agent/FIRST_TEN_MINUTES_2026-12-14.md`](../FIRST_TEN_MINUTES_2026-12-14.md),
-  `## PART 1 — FOR HUMANS` first, `## PART 2 — FOR AI / DEVELOPERS` second. Thirty-one stopping points,
+  `## PART 1 — FOR HUMANS` first, `## PART 2 — FOR AI / DEVELOPERS` second. Forty-two stopping points,
   each with the screen, the exact words and what the keeper must guess. Seven named findings, F10-1 to
   F10-7, none fixed.
 - The row is added to [`docs/README.md`](../../README.md), in the `## Read this first` table, and this
