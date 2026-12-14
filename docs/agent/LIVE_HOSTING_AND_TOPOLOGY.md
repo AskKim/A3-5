@@ -65,9 +65,12 @@ Treat every live surface as shared production, in any repo, branch or dev copy:
   the workflow.
 - **Pages publication runs on Bun and cannot be removed or damaged.** In the home repo this code is
   what serves the live site: the `deploy-pages.yml` workflow builds and publishes GitHub Pages from
-  the `release` branch. Publishing is **manual only** — `workflow_dispatch` — because AI Studio can
+  the `release` branch. Our copies are **manual only** — `workflow_dispatch` — because AI Studio can
   only code on `main`, so an automatic trigger could publish half-finished work, and `release` is
-  deliberately kept a version and a half behind `main` while testing. Do not add an automatic push
+  deliberately kept a version and a half behind `main` while testing. The live repo's `release` copy
+  is the exception: its file also runs on a push to `main` and `release`, which is one more reason
+  both branches stay Kim-only. The three copies side by side are
+  [what publishes what](../DEPLOY_WHAT_PUBLISHES_WHAT.md). Do not add an automatic push
   trigger (never `main`, not `release` either) without a request that says so. `deploy-pages.yml` is
   deliberately **Bun-only** — `oven-sh/setup-bun@v2`, `bun install`, `bun run test` / `verify:*` /
   `lint` / `build`, `bun scripts/verify-site-identity.ts` — because switching that path to npm/Node

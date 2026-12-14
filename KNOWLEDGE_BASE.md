@@ -1068,7 +1068,8 @@ both wrappers and their contract pages, then running `verify:android`.
 
 `.github/workflows/` has `ci.yml` (tests with coverage floors, then every gate as its own step, then the
 build and the dist-reading gates), `preflight.yml`, `guardrails.yml`, `security-audit.yml`,
-`repo-ops.yml`, `deploy-pages.yml` (Bun-only, manual, deliberately untouched), `release.yml` (manual
+`repo-ops.yml`, `deploy-pages.yml` (Bun-only, deliberately untouched; manual in this repo, while its
+live `release` copy also starts on a push — [what publishes what](docs/DEPLOY_WHAT_PUBLISHES_WHAT.md)), `release.yml` (manual
 dispatch only — never a tag push), `build-android-apk.yml`, `export_repo_to_md.yml`, `unzip.yml`, plus a
 family of `reusable-*.yml` called by those. `verify:sweep-parity` compares the local `verify` chain, CI's
 steps, the full-sweep table in `AGENTS.md` and the shipping workflows, so a new gate cannot exist in one
@@ -1772,7 +1773,9 @@ design, not drift to repair.
 - **The live repository still carries an older automatic publish path.** Its `release` copy of
   `.github/workflows/deploy-pages.yml` runs on `push` to `main` and `release`, so a push there can
   publish without a press. That is **Kim's decision to fix**, it is outside this tree, and **no agent
-  may touch it** — reading it is the only allowed action.
+  may touch it** — reading it is the only allowed action. The three copies, side by side with their
+  triggers and URLs, are [what publishes what](docs/DEPLOY_WHAT_PUBLISHES_WHAT.md); a rule read from
+  one copy does not describe the others.
 - **No transfer path exists.** Neither workflow dispatches another repository, and the train names
   its own repository only (`GITHUB_REPOSITORY`), so nothing added here can start a deploy in the live
   repository.

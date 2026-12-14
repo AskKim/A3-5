@@ -216,6 +216,9 @@ render is stale.
   to the frozen `release` presentation branch.
 - [`WORKFLOW_DEPLOYMENT.md`](./WORKFLOW_DEPLOYMENT.md) — every GitHub Actions workflow, its trigger
   and which local gate it mirrors.
+- [`DEPLOY_WHAT_PUBLISHES_WHAT.md`](./DEPLOY_WHAT_PUBLISHES_WHAT.md) — the three copies of
+  `deploy-pages.yml` side by side: what starts each, what each publishes, its URL, whether search
+  engines may index it, its base path, and the rule that the live `release` and `main` stay Kim-only.
 - [`../.github/WORKFLOWS_GUIDE.md`](../.github/WORKFLOWS_GUIDE.md) — the same workflows as a
   beginner's click-by-click guide.
 - [`FULL_SWEEP_SKILL.md`](./FULL_SWEEP_SKILL.md) — the portable audit routine mirrored by
