@@ -152,9 +152,12 @@ whose row is one cell long is a normal spreadsheet mistake. The kept fixture is 
   `assets/index-CTUCdv1h.js` (sha256 prefix `882ceece2ff6`), 129 precached entries at 4,323 KiB.
   Served as a static copy of `dist/` on port 3021; the app was opened through the chat's cloud browser
   at 390 × 844 (touch), no service-worker reload, one browser tab.
-- **Width:** `page.setViewportSize({ width: 390, height: 844 })` was re-applied after every navigation
-  (the harness resets the viewport on `goto`). Every screen quoted above was read at 390; no screen
-  scrolled sideways (`scrollWidth` 380–390 against `innerWidth` 390).
+- **Width:** `page.setViewportSize({ width: 390, height: 844 })` had to be re-applied after every
+  navigation, because the harness resets the viewport on `goto`. Setup, the import hub, the herd, the
+  weight form, the kindling dialog and the pedigree screen were read at 390, and none of them scrolled
+  sideways (`scrollWidth` 380–390 against `innerWidth` 390). The litter dialog's first save and the two
+  certificate exports were driven at the harness default of 1024 before that reset was noticed; their
+  quoted words are layout-independent, and the certificate is measured by its bytes, not its look.
 - **Fresh start:** all four IndexedDB databases, two caches, four OPFS entries and 11 `localStorage`
   keys were deleted before setup, so the workspace started empty. Setup: name `Pine Row Rabbitry`,
   species `Rabbit`, `Import my records`, `Finish and open Import`.
