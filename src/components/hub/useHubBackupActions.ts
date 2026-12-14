@@ -38,6 +38,7 @@ import { decryptBytesWithPassphrase, decryptTextWithPassphrase, encryptBytesWith
 import { stripPhotoDataUrlsFromSnapshot } from '../../app/ports/photoHydration';
 import { readBlobAsArrayBuffer, readBlobAsText } from '../../utils/es2018Shims';
 import { describeFailedRestore, describeUnreadableBackup } from './backupSentences';
+import { buildCompleteArchiveSavedLine } from './backupSavedSentence';
 import {
   downloadBinaryFile,
   downloadTempOpfsExport,
@@ -298,7 +299,16 @@ export function useHubBackupActions({
           await downloadBinaryFile(filename, finalBytes, 'application/zip');
           void recordBackupExport('zip', filename);
           setBackupFeedback(
-            `Saved encrypted ${filename} (${archive.animalCount} animals · ${archive.photoCount} photo files · ${archive.binderCount} Binder .HTM file${archive.binderCount === 1 ? '' : 's'} · ${formatByteSizePure(finalBytes.byteLength)}${skippedPhotoNote(archive.skippedPhotoCount)}).`
+            buildCompleteArchiveSavedLine({
+              filename,
+              animalCount: archive.animalCount,
+              photoCount: archive.photoCount,
+              binderCount: archive.binderCount,
+              binderExportEnabled: includeBinders,
+              sizeText: formatByteSizePure(finalBytes.byteLength),
+              skippedPhotoNote: skippedPhotoNote(archive.skippedPhotoCount),
+              encrypted: true,
+            })
           );
         } else {
           const archive = await buildCompleteBackupZipToOpfsTmpOffThread(
@@ -309,7 +319,15 @@ export function useHubBackupActions({
           await downloadTempOpfsExport(baseFilename, archive, 'application/zip');
           void recordBackupExport('zip', baseFilename);
           setBackupFeedback(
-            `Saved ${baseFilename} (${archive.animalCount} animals · ${archive.photoCount} photo files · ${archive.binderCount} Binder .HTM file${archive.binderCount === 1 ? '' : 's'} · ${formatByteSizePure(archive.byteSize)}${skippedPhotoNote(archive.skippedPhotoCount)}).`
+            buildCompleteArchiveSavedLine({
+              filename: baseFilename,
+              animalCount: archive.animalCount,
+              photoCount: archive.photoCount,
+              binderCount: archive.binderCount,
+              binderExportEnabled: includeBinders,
+              sizeText: formatByteSizePure(archive.byteSize),
+              skippedPhotoNote: skippedPhotoNote(archive.skippedPhotoCount),
+            })
           );
         }
       } catch (err: unknown) {

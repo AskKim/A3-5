@@ -302,7 +302,7 @@ export function HubBackupPanel({
           title={
             binderExportEnabled
               ? 'Includes database JSON, records CSV, organized animal photos, and printable Binder .HTM per species'
-              : 'Includes database JSON, records CSV, and organized animal photos (Printable Binders are switched off)'
+              : 'Includes database JSON, records CSV, and organized animal photos'
           }
           className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
         >

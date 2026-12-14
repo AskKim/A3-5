@@ -116,7 +116,9 @@ export async function exportTimestampedSpeciesBackupAction(
   await downloadTempOpfsExport(filename, archive, 'application/zip');
   void deps.recordBackupExport('zip', filename);
   deps.notify(
-    `Saved ${speciesName} backup archive: ${filename} (${archive.animalCount} animals, ${archive.photoCount} photos, Printable Binder included)`
+    `Saved ${speciesName} backup archive: ${filename} (${archive.animalCount} animals, ${archive.photoCount} photos${
+      isAppRouteEnabled('binder-export') ? ', Printable Binder included' : ''
+    })`
   );
 }
 
