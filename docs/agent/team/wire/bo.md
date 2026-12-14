@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 17:37 CST — bo
+
+- Did: Re-read the phone list's safe and wait marks against the build the preview serves today, made 2026-12-14 23:27 GMT from tip 1762f1b55: steps 5, 9 and 10 are safe, step 8 stays wait because the two-tab late save is fixed in no build yet.
+- Ref: Which three fixes that build carries, and that no step's actions or the two-state split changed.
+- Do not repeat: Nothing but Kim's run on the two phones.
+
 ### 2026-12-14 17:27 CST — bo
 
 - Did: Split the phone test list into two states per phone, after Kim's correction: 1A is the first open in the phone's own browser with nothing installed, 1B is Add to Home screen and open from the icon with whether the workspace was remembered, and steps 2 to 10 carry a tick box for each state.
