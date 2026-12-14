@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 15:51 CST — bo
+
+- Did: Did: settled the duplicate-only line's home. It is now the importer's own sentence, appended to the receipt the hub already prints: 'Nothing new was added: all N rows were already here.' It had to move: the store's notify lives in the boot chunk, which is exactly at its 372 KiB ceiling (index 380,916 B in this build), so any new branch there fails the merge train. Correcting my earlier entry's wording to match what ships. -- Buffy
+- Ref: Ref: npm run build exit 0, largest chunk index 380,916 B inside the 380,928 B ceiling; npx vitest run csvSelfExportRoundTrip + csvWeightUnitHint + platformImportApply -> 19 passed; npx tsc --noEmit clean; npm run verify:gates PASS. -- Buffy
+- Do not repeat: Do not repeat: do not add a branch or string to the store's import notify for this - the boot chunk has 12 bytes of headroom. Put importer sentences in preview.warnings, which the receipt already prints. -- Buffy
+
 ### 2026-12-14 15:31 CST — bo
 
 - Did: Did: fixed the three importer calls Bea made. (1) A weight column whose header names kilograms is read as kilograms and converted to grams ('4.2' with 'Weight (kg)' is 4200 g); a mapped Weight Unit column still wins, and the staging screen says which unit it is reading and that re-mapping overrides it. (2) A duplicate-only import now says 'all N rows were already here; nothing new was added' instead of finishing in silence; the sentence is built in the importer's preview beside the counts it quotes, so the boot chunk stays inside its budget. (3) Confirmed_Carrier_Of, Suspected_Carrier_Of and Cleared_Carrier_Of are mapped on import, so the app's own export round-trips its carrier flags; Cleared_Carrier_Of is parsed back into trait plus proof (DNA Clear, Test Bred 4x, Homozygous Locus, Verified Clear) and a bare locus pair is left to the Genotype column. Lineage_Potential_Carriers stays unmapped on purpose: it is computed from the pedigree, not stored, and the pedigree travels in the same file. Photo_Count and Primary_Photo_File stay in the export and stay unmapped (the count and the file come from the photos, which travel in the ZIP); Updated_At_UTC stays in the export and stays unmapped (the import writes its own stamp). The staging screen now also names the columns that were not mapped, so Photo Path and Phone are told, not left to notice. -- Buffy

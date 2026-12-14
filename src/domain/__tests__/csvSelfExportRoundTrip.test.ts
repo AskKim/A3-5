@@ -142,7 +142,10 @@ describe('a re-import of the same file', () => {
       []
     );
     const first = importExportedCsv(csv);
-    expect(first.outcomeLine, 'the first import adds the herd').toBeUndefined();
+    expect(
+      first.warnings.some((w) => /Nothing new was added/.test(w)),
+      'the first import adds the herd'
+    ).toBe(false);
 
     // The second pass reads the same file against a barn that already holds those rows.
     const barn = { ...makeEmptySnapshot(), animals: first.animals };
@@ -151,7 +154,7 @@ describe('a re-import of the same file', () => {
       barn,
       { fallbackSpeciesName: 'Rabbit' }
     );
-    expect(second.outcomeLine).toBe('all 2 rows were already here; nothing new was added.');
+    expect(second.warnings).toContain('Nothing new was added: all 2 rows were already here.');
   });
 });
 

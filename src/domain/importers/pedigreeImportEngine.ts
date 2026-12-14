@@ -913,18 +913,20 @@ export function buildPedigreeImportPreview(
       deferredMediaSampleNames: [],
       deferredManifestRowCount: 0,
       animalsWithMultipleImagesCount: 0,
-      warnings,
+      warnings: [
+        ...warnings,
+        // A re-import whose rows were all here adds nothing. Said here, beside the counts, so a
+        // keeper cannot mistake a no-op for a failed import.
+        ...(animalsById.size > 0 && matchedExistingByAnimalId.size >= animalsById.size
+          ? [
+              `Nothing new was added: all ${animalsById.size} rows were already here.`,
+            ]
+          : []),
+      ],
       speciesDetected: Array.from(speciesDetectedSet),
       newSpeciesProfiles,
       animals: Array.from(animalsById.values()),
       matchedExistingAnimalsCount: matchedExistingByAnimalId.size,
-      ...((() => {
-        const incoming = animalsById.size;
-        const matched = matchedExistingByAnimalId.size;
-        return incoming > 0 && matched >= incoming
-          ? { outcomeLine: `all ${incoming} rows were already here; nothing new was added.` }
-          : {};
-      })()),
       conflicts,
       parentLinksResolved,
       placeholderAncestorsCreated,

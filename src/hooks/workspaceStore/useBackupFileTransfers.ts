@@ -364,12 +364,8 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
               : '';
           // The same sentences the native restore prints, so neither door loses a value in silence.
           const warningNote = preview.warnings.join(' ');
-          // A re-import whose rows were all here adds nothing. The importer builds that sentence
-          // beside the counts it quotes; the store only prints it.
           notify(
-            preview.outcomeLine
-              ? `${preview.platformName} import: ${preview.outcomeLine}`
-              : `${preview.platformName} import complete: ${resolvedAnimals.length} animals (${preview.parentLinksResolved} parent links), ${preview.breedings.length} breedings, ${preview.careLogs.length} logs${photoSummary}${newSpSummary}.${removedSampleNote}${
+            `${preview.platformName} import complete: ${resolvedAnimals.length} animals (${preview.parentLinksResolved} parent links), ${preview.breedings.length} breedings, ${preview.careLogs.length} logs${photoSummary}${newSpSummary}.${removedSampleNote}${
                   warningNote && ` ${warningNote}`
                 }${
                   flagRes.alertMessage ? ` ${flagRes.alertMessage}` : ''

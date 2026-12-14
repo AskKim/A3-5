@@ -225,11 +225,6 @@ export interface PlatformImportPreview {
   newSpeciesProfiles: SpeciesProfile[];
   animals: Animal[];
   matchedExistingAnimalsCount: number;
-  /**
-   * One sentence for a re-import whose rows were all here already, so a keeper cannot mistake a
-   * no-op for a failure. Built beside the counts it quotes (this module's preview), not in the store.
-   */
-  outcomeLine?: string;
   conflicts: AnimalImportConflict[];
   parentLinksResolved: number;
   placeholderAncestorsCreated: number;
