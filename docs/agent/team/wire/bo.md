@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 17:28 CST — bo
+
+- Did: Fixed defect-restore-prompt-stale-count: the cleared-storage card no longer prints a prior-record count from the prior-use marker. The count comes only from the latest OPFS vault backup or a non-empty rolling snapshot; with both empty it names the workspace and shows no number. The red-first test (marker 20000 over empty stores) is in tierARecoveryAndEditor.render.test.tsx, the register row is deleted, and the finding page says what changed.
+- Ref: commit 1be8715ff on this branch, queued through the Merge Train. Proved: npx vitest run src/components/__tests__/tierARecoveryAndEditor.render.test.tsx 26/26, npx tsc --noEmit clean, npm run verify:gates PASS.
+- Do not repeat: the prior-use marker must never supply that count again, because it outlives cleared site data. The visual look at the cleared-site card (Detonate, clear site data, reload) is still owed: the cloud browser reseeded sample rows on that path, so the card could not be seen.
+
 ### 2026-12-14 17:07 CST — bo
 
 - Did: Added a real carrier-flag round trip to the phone list: step 5A uses the app's own Timestamped Full Backup (.JSON) out and back through Restore / Replace, and names where the keeper reads Confirmed Carrier Of; 5B keeps the bloat export. Walked the Settings kilogram path and wrote step 10's exact words.
