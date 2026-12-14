@@ -22,6 +22,8 @@ Landing order, one at a time, each proven by the new tip:
 
 - `#26`, `#30` and `#31` land last because they share generated renders.
 
+- `handoff-v4-package-shell-and-gate-split` and `handoff-v4-boot-lock-shims-and-cutover` are unclaimed again as of 2026-12-14.
+
 A red test now blocks a landing. The only way past it is an owner-applied `allow-red-tests` label, which records the red tests by name.
 
 The dev site is `askkim.github.io/A3-5/`. Dev builds are no-index; the live build stays indexable.
