@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 A keeper must trust the app with real animals. The worst failure is a half write: a save that leaves
 some new rows and some old ones, or a record with only some of its fields. This page records the kill
-test that looks for that failure, what the reopened app showed at each kill point, and the three
+test that looks for that failure, what the reopened app showed at each kill point, and the four
 defects it found and fixed on 2026-12-14.
 
 The test writes a small herd. It kills the writer at a chosen moment in a normal save, an import and
@@ -16,7 +16,7 @@ state before the write or the complete state after it.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-Harness: `src/storage/__tests__/durabilityKillPoints.test.ts` (11 checks). Run it with
+Harness: `src/storage/__tests__/durabilityKillPoints.test.ts` (13 checks). Run it with
 `npx vitest run src/storage/__tests__/durabilityKillPoints.test.ts`.
 
 The IndexedDB lane is real: `fake-indexeddb` (already a dev dependency; no dependency was added)
@@ -37,6 +37,7 @@ gets, and that write truncates the target before it writes.
 | Import | After the imported image commits | Exactly the 2 imported rows | same check, second half |
 | Backup export | Any time during the export | The saved database is byte-identical before and after; the complete old herd reopens | `kill point 3 — … leaves the saved database byte-identical` |
 | Import's write fails | After the imported database replaced the keeper's own in memory, before the image commits | The keeper's complete old herd, still, after a later unrelated save | `keeps the keeper’s own herd when a later save follows a refused import` |
+| Import's snapshot read throws after its image write landed | At the import's own read of its herd rows | The keeper's complete old herd: the 3 local rows, 0 incoming rows | `kill point 5 — … keeps the keeper’s complete herd when the read after the import’s write throws` |
 | Save on the in-place OPFS lane | 4096 bytes into an 12288-byte image | The complete previous image (8192 bytes), not the torn 4096-byte file | `kill during a save on the in-place OPFS lane — reopens on the previous complete image` |
 | Reset after that lane | Explicit reset | No database, so the previous copy cannot come back | `does not bring the old image back after an explicit reset` |
 
@@ -50,6 +51,7 @@ Extra cases, same harness:
 | A backup with one byte cut from the middle | Refused, never half imported | Refused at the header check | same check |
 | A real herd file cut short, then a later save | Refused, and the old herd kept | Refused at the header check before any state changed; the later save holds the complete old herd | `refuses a real herd file cut short, and a later save still holds the complete old herd` |
 | A successful import, then a failing one | The first import's animals survive | The first import's 3 animals, no row of the second | `keeps the first import’s animals when a second import fails part way` |
+| An import that fails at that same snapshot read, then an animal added and saved | The keeper's original animals all stay | The 4 rows the keeper owns, no incoming row | `keeps every original animal when the keeper adds one and saves after that failed import` |
 
 The breeding screen also locks its submit button (`breedingSubmitLock`, `useAsyncSubmitLock` with a
 300 ms cooldown), so a second tap during the write does not reach the store. The check above covers
@@ -89,7 +91,6 @@ the store's own retry of the same record.
   count of 0 (an empty database) is not checked; extra trailing bytes are still accepted.
 
 ### DUR-3 — a failed import left the imported database in memory, and the next save wrote it
-
 - **Steps:** give a keeper a 3-animal herd. Import a real herd file of 2 different animals whose
   write dies part way (the primary image `put` throws before it commits, as in kill point 2). The
   keeper sees the import fail. Then save an unrelated edit to one of the keeper's own animals, which
@@ -113,6 +114,37 @@ the store's own retry of the same record.
   closed only after its replacement's write holds. No later save can commit a store the keeper was
   told did not load, because that store is no longer the instance's database.
 
+### DUR-4 — an import whose write landed and whose snapshot read then threw kept the imported herd
+
+- **Steps:** give a keeper a 3-animal herd. Import a real herd file of 2 different animals over it.
+  The import's image write lands, and then its own read of the imported rows throws — modelled in the
+  harness by making the first herd `prepare` of that read throw
+  (`prototype.prepare` is patched, and the herd statement is the one statement only
+  `readSnapshotFromDatabase` prepares; the patch is armed for that import and disarmed after it).
+- **What the reopened app showed, before the fix:** `['incoming-1','incoming-2']` — the imported
+  herd alone. The keeper's 3 rows were gone, and the keeper had been told the import failed. The
+  neighbour case showed `['incoming-1','incoming-2','local-4']`: the imported rows plus the animal
+  the keeper added after the failure, with all 3 original animals gone.
+- **Why the read was after the write:** `importRawSqliteBytes` replaced `this.db` with the imported
+  database, called `persistToDiskLocked` (the image write), closed the previous database, and only
+  then read the snapshot it returns. A read that threw therefore left the imported image, which is a
+  complete image of the *wrong* herd, as the saved store. DUR-3's fix covered only a throwing write;
+  the `catch` around `persistToDiskLocked` did not cover the read.
+- **Failing checks:** `keeps the keeper’s complete herd when the read after the import’s write
+  throws` and `keeps every original animal when the keeper adds one and saves after that failed
+  import`. Both fail with the fix removed and pass with the fix in place; the 11 older checks pass
+  throughout.
+- **Fix, smallest that makes the check pass:** `src/storage/webSqliteAdapter.ts` —
+  `importRawSqliteBytes` reads the imported snapshot **before** it writes the image, and returns that
+  snapshot. Only an image this app can read back may become the saved store. The read is inside the
+  same `try` as the write, so a read that throws restores the previous database and fallback and
+  keeps the imported database closed, exactly as a failed write already did. The previous database is
+  closed only after the write holds. The returned snapshot is unchanged, because export does not
+  alter the database, so no screen sees a different herd.
+- **What the keeper sees:** only on a file whose rows cannot be read. The import is reported as
+  failed, and the keeper's herd stays as it was. Before the fix the same file also reported a
+  failure, then replaced the herd at the next open — that is the defect, not a behaviour choice.
+
 Proof that each check is the one that guards its fix: with the DUR-1/DUR-2 source edits reverted,
 exactly these two checks fail and the six other checks of that run pass; with the edits restored, all
 8 pass. DUR-3 was proved
@@ -121,19 +153,24 @@ checks passed throughout.
 
 ### Numbers and the build stamp
 
-- Harness: 11 checks, all pass. With the DUR-1/DUR-2 fixes removed: 6 pass, 2 fail. With the DUR-3
-  fix removed: 9 pass, 2 fail (reproduced before the fix: `['incoming-1','incoming-2','local-1']`
-  and `['local-1','local-2','local-3','second-1','second-2']`).
+- Harness: 13 checks, all pass. With the DUR-1/DUR-2 fixes removed (the 11 checks of that run):
+  6 pass, 2 fail. With the DUR-3 fix removed (the 11 checks of that run): 9 pass, 2 fail (reproduced
+  before the fix: `['incoming-1','incoming-2','local-1']` and
+  `['local-1','local-2','local-3','second-1','second-2']`). With the DUR-4 fix removed (all 13 run):
+  11 pass, 2 fail (reproduced before the fix: `['incoming-1','incoming-2']` and
+  `['incoming-1','incoming-2','local-4']`).
 - Adjacent suites (same run, all 12 files): `databaseStore`, `opfsStream`, `databaseSingleOwner`,
   `webSqliteAdapterResiduals`, `webSqliteAdapterResiduals2`, `webSqliteAdapterRefusals`,
   `webSqliteAdapterEphemeral`, `webSqliteAdapterCollections`, `webSqliteAdapterDarkPaths`,
-  `storageOperationParity`, `sqliteWasmStorageAdapterBranches`, `backupFileTransfers` — 120 tests
+  `storageOperationParity`, `sqliteWasmStorageAdapterBranches`, `backupFileTransfers` — 159 tests
   pass.
 - `npx tsc --noEmit`: 0 errors. `npm run build`: exit 0.
 - Harness images: 8,192 and 12,288 bytes (2 and 3 pages of 4096); the kill lands at 4,096 bytes.
 - Build stamp at the time of this page (local `npm run build`, branch
-  `freebuff/7d936422bfaf1f188829e77f` on base `2ee1d321`, entry `Bx4GD-9W`):
-  `{"entry":"assets/index-Bx4GD-9W.js","appVersion":"0.1.0-alpha.3","builtAt":"2026-12-14T05:19:45.668Z","commit":"2ee1d321","dev":false}`.
+  `freebuff/3212dabeb8ba0bddd7c4e99e` on base `48a1f2ea`, entry `CpYfleWI`):
+  `{"entry":"assets/index-CpYfleWI.js","appVersion":"0.1.0-alpha.3","builtAt":"2026-12-14T05:43:25.260Z","commit":"48a1f2ea","dev":false}`.
+- The DUR-1 to DUR-3 build stamp on the earlier page (base `2ee1d321`): entry `Bx4GD-9W`, built at
+  `2026-12-14T05:19:45.668Z`.
 - Earlier build stamp on the DUR-1/DUR-2 page (base `73e3177d`): entry `DqtsGuk9`, built at
   `2026-12-14T05:07:00.209Z`.
 - No new dependency, module, field, screen or setting. No passing test was changed.
@@ -147,6 +184,9 @@ checks passed throughout.
 - No UI changed, so nothing was viewed in a browser. The keeper-facing part is the two error paths:
   a short backup file is refused with "is cut short", and a torn primary falls back to the previous
   complete image with a warning in the diagnostics log.
-- DUR-3 is proved for a failed write of the import's own image. It is not proved for a write that
-  lands and a snapshot read that then throws: the imported image is already the saved store at that
-  point, and rolling it back would need a second write the harness cannot kill separately.
+- DUR-4 is proved for an import whose snapshot read throws. The read is now a gate before the
+  write, not a step after it, so a store the reader cannot open is never written. A read that throws
+  is reached in the harness by making one statement throw; how often a real herd file passes
+  `new SQL.Database`, `assertDatabaseNotFromFuture` and `applySchemaMigrations` and still throws in
+  the reader (a row value the mapper rejects, or a damaged page in a table the migrations do not
+  read) is not measured here.
