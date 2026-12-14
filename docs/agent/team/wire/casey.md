@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 15:03 CST — casey
+
+- Did: docs: two corrections. ONE_OWNER_STORE.md names Bo as the one who took the store reading, in the chat's cloud browser, and adds the line a repeat run needs: the browser was a desktop Chromium, its exact version was not recorded, and a repeat run records it. V3_TAG.md loses its third must-work: Kim's own records are Evans files and Evans is not in this tag, so her files load in the next tag with the Evans work (her correction at 14:44 on 2026-12-14); her words that put the line there are kept, the bar is marked moved, nothing waits on her files, and PART 2's acceptance line names two must-works. The live row 2026-12-14-v3-gate-csv-in-and-out-imports-after-v3 already holds the imports after V3, so no decision row was added.
+- Ref: this landing; verify:agent-doc-links, audit:docs --check, verify:rule-duplication, verify:gates green on the branch, and casey's wire entry rebuilt the index; the two index rows now say two must-works
+- Do not repeat: do not say the tag waits on Kim's files, and do not credit the store reading to anyone but Bo; the Evans work belongs after V3, in the next tag
+
 ### 2026-12-14 14:49 CST — casey
 
 - Did: docs: three records that lived only in the chat box are now pages. ONE_OWNER_STORE.md holds Kim's hand reading of the store at 20,000 rows on preview build 0477536f (base /A3-5/, built 23:20, clean profile, desktop browser): Detonate wrote 23,501 rows in 9.0 s at heap 392 MB, the dashboard opened a 26,973-row workspace in 1 second, the species switch took about 1.2 s and the herd list showed 17 of 20000, with the main-thread freeze recorded before the rebuild and the page saying plainly it is desktop-only. STALE_RECORD_COUNT_PROMPT.md records the '(20000 prior records)' card over an empty sqlite_files and OPFS, with the four steps to see it, the count's source and the guard that does not exist. WHAT_AN_ASSISTANT_CAN_DO.md restores the capability page the docs sort retired; OFF_HOURS.md keeps the no-chat case.
