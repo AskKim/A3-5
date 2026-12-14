@@ -309,6 +309,22 @@ label:has(> input[type='checkbox']) {
   }
 
   /*
+   * The short "Not saved." line (`SaveFailureNotice`) sticks to the bottom of its own save area so a
+   * keeper scrolled down a long screen still sees it. It sits above the mobile bottom bar and its
+   * inset, and 0.5rem from the edge where that bar is not shown.
+   */
+  .save-failure-line {
+    position: sticky;
+    bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  @media (min-width: 768px) {
+    .save-failure-line {
+      bottom: 0.5rem;
+    }
+  }
+
+  /*
    * Landscape: the notch, the rounded corners and the home strip move to the sides, so the shell
    * keeps its interactive content clear of `safe-area-inset-left/right` too. The header carries its
    * own gutters on top of the inset so its edge-to-edge background still spans the screen, while the

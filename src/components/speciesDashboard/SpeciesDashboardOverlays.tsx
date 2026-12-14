@@ -148,6 +148,7 @@ import {
   withSpeciesCalendarCode,
 } from '../../domain/calendarImportSettings';
 import { isAppRouteEnabled } from '@app/ModuleHider';
+import { SaveFailureNotice } from '../SaveFailureNotice';
 
 export function SpeciesDashboardSettingsSection({
   deps,
@@ -516,6 +517,7 @@ export function SpeciesDashboardSettingsSection({
           onClose={() => setShowBinderPreview(false)}
         />
       )}
+      <SaveFailureNotice scope="settings" />
     </section>
   );
 }

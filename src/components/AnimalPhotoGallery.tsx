@@ -43,6 +43,7 @@ import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { DialogShell } from './DialogShell';
+import { SaveFailureNotice } from './SaveFailureNotice';
 
 interface AnimalPhotoGalleryProps {
   animal: Animal;
@@ -436,6 +437,9 @@ export function AnimalPhotoGallery({
           {isOptimizing ? optimizeStatus || 'Optimizing...' : '+ Add Photos'}
         </button>
       </div>
+
+      {/* The photo saves (add, cover, caption, delete) report here, under the photo controls. */}
+      <SaveFailureNotice scope="photos" />
 
       {uploadError && (
         <div

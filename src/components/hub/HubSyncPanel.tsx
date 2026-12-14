@@ -22,6 +22,7 @@ import type {
 } from '../../app/ports/cloudAppFolderSync';
 import { StorageProtectionStatus } from '../../app/ports/storageProtection';
 import { CloudAppFolderSyncPanel } from '../CloudAppFolderSyncPanel';
+import { SaveFailureNotice } from '../SaveFailureNotice';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { SyncConflictSide } from '../../hooks/workspaceStore/useSyncConflictResolution';
 
@@ -199,6 +200,8 @@ export function HubSyncPanel({
         {syncFeedback}
       </div>
     )}
+
+    <SaveFailureNotice scope="sync" />
 
     {peerSyncEnabled && cryptoSupported && (
       <div className="p-3.5 sm:p-4 rounded-xl bg-[var(--workspace-surface)]/90 border border-[var(--workspace-border)] space-y-2.5">

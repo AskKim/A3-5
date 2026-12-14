@@ -17,3 +17,9 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 `npm run verify:wire-index` fails when it is stale. Entries go under the marker, newest first.
 
 <!-- wire:entries -->
+
+### 2026-12-14 01:19 CST — frank
+
+- Did: Landed the save-failure short line: one SaveFailureNotice per save area, clearing on success or banner Dismiss
+- Ref: save-failure visibility (option A)
+- Do not repeat: nothing

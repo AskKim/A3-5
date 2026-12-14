@@ -21,6 +21,7 @@ import { BackupSyncStatus } from '../../app/ports/localSyncChannels';
 import type { OpfsPruneSyncWarning } from '../../app/ports/opfsStorage';
 import { RollingBackupMeta } from '../../app/ports/storageProtection';
 import { UnifiedBackupVaultPanel } from '../UnifiedBackupVaultPanel';
+import { SaveFailureNotice } from '../SaveFailureNotice';
 import type { Dispatch, SetStateAction } from 'react';
 import type { DeviceCapabilityTierNumber, HeavyZipExportGate } from '../../engine/primitives/deviceCapabilityProfile';
 
@@ -217,6 +218,8 @@ export function HubBackupPanel({
         {backupFeedback}
       </div>
     )}
+
+    <SaveFailureNotice scope="backup" />
 
     {/* Optional Backup Encryption Toggle & Passphrase */}
     {cryptoSupported && (
