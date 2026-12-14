@@ -9,8 +9,8 @@
  * button pressed twice and a backup file with one byte missing.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Durability harness for the three kill points, defects DUR-1 and DUR-4 and the truncated-backup
- * case.
+ * Durability harness for the three kill points, defects DUR-1, DUR-4 and DUR-5 and the
+ * truncated-backup case.
  *
  * The IndexedDB lane is real: `fake-indexeddb` (already a dev dependency) backs the real
  * `WebSqliteAdapter` and the real `src/storage/databaseStore.ts`. A kill before commit is modelled
@@ -41,6 +41,7 @@ import { resetDatabaseChangeForTests } from '../databaseChange';
 import {
   areDatabaseBytesEqual,
   clearDatabaseBytes,
+  DatabaseSaveError,
   openDatabaseStore,
   readDatabaseBytes,
   resetDatabaseStoreForTests,
@@ -469,11 +470,41 @@ describe('a backup file missing one byte', () => {
   });
 });
 
+/**
+ * Makes the read-back that verifies a primary-image write answer nothing, on the IndexedDB lane.
+ * The kill arms on the `put` of the image, so a read that runs before the write is not killed.
+ * Returns the disarm.
+ */
+function killNextIndexedDbReadBack(): () => void {
+  const prototype = IDBObjectStore.prototype;
+  const putOriginal = prototype.put;
+  const getOriginal = prototype.get;
+  let armed = true;
+  let written = false;
+  prototype.put = function (this: IDBObjectStore, value: unknown, key?: IDBValidKey) {
+    if (armed && key === IDB_PRIMARY_KEY && value instanceof Uint8Array) written = true;
+    return putOriginal.call(this, value, key);
+  };
+  prototype.get = function (this: IDBObjectStore, query: IDBValidKey | IDBKeyRange) {
+    if (armed && written) {
+      armed = false;
+      throw new Error('durability harness: read-back killed');
+    }
+    return getOriginal.call(this, query);
+  };
+  return () => {
+    prototype.put = putOriginal;
+    prototype.get = getOriginal;
+  };
+}
+
 /* ─────────────────────── the lane whose OPFS write truncates in place ─────────────────────── */
 
 interface FakeFile {
   name: string;
   bytes: Uint8Array;
+  /** True once a save wrote to it and no read has run since. */
+  written: boolean;
 }
 
 interface KillSwitch {
@@ -483,6 +514,11 @@ interface KillSwitch {
 }
 
 let killSwitch: KillSwitch | null = null;
+/** The next read of this file, after a write to it, throws: the save's own read-back dies. */
+let readKill: string | null = null;
+/** The next write of this file lands half its bytes, without an error. */
+let shortWrite: string | null = null;
+let shortWriteUsed = false;
 
 function fakeRoot() {
   const directories = new Map<string, Map<string, FakeFile>>();
@@ -498,12 +534,18 @@ function fakeRoot() {
   const fileHandle = (file: FakeFile) => ({
     kind: 'file' as const,
     name: file.name,
-    getFile: async () =>
-      ({
+    getFile: async () => {
+      if (readKill === file.name && file.written) {
+        readKill = null;
+        throw new Error('durability harness: read-back killed');
+      }
+      file.written = false;
+      return {
         size: file.bytes.byteLength,
         arrayBuffer: async () =>
           file.bytes.buffer.slice(file.bytes.byteOffset, file.bytes.byteOffset + file.bytes.byteLength),
-      }) as unknown as File,
+      } as unknown as File;
+    },
     createSyncAccessHandle: async () => {
       let closed = false;
       return {
@@ -517,26 +559,27 @@ function fakeRoot() {
                 : new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
           const at = options?.at ?? 0;
           let take = source.byteLength;
+          let killed = false;
           if (killSwitch && killSwitch.file === file.name) {
             const allowed = killSwitch.afterBytes - killSwitch.written;
             if (allowed <= 0) throw new Error('durability harness: writer killed mid-write');
             take = Math.min(take, allowed);
             killSwitch.written += take;
+            killed = take < source.byteLength;
           }
-          if (take < source.byteLength) {
-            const head = file.bytes.slice(0, at);
-            const next = new Uint8Array(head.byteLength + take);
-            next.set(head, 0);
-            next.set(source.subarray(0, take), head.byteLength);
-            file.bytes = next;
-            throw new Error('durability harness: writer killed mid-write');
+          if (shortWrite === file.name) {
+            shortWrite = null;
+            shortWriteUsed = true;
+            take = Math.min(take, Math.floor(source.byteLength / 2));
           }
           const head = file.bytes.slice(0, at);
-          const next = new Uint8Array(at + source.byteLength);
+          const next = new Uint8Array(head.byteLength + take);
           next.set(head, 0);
-          next.set(source, at);
+          next.set(source.subarray(0, take), head.byteLength);
           file.bytes = next;
-          return source.byteLength;
+          file.written = true;
+          if (killed) throw new Error('durability harness: writer killed mid-write');
+          return take;
         },
         flush() {},
         getSize: () => file.bytes.byteLength,
@@ -559,7 +602,7 @@ function fakeRoot() {
       let file = dir.get(name);
       if (!file) {
         if (!options?.create) throw new Error(`missing file ${name}`);
-        file = { name, bytes: new Uint8Array(0) };
+        file = { name, bytes: new Uint8Array(0), written: false };
         dir.set(name, file);
       }
       return fileHandle(file);
@@ -587,6 +630,82 @@ function sqliteImage(fill: number, pages = 1): Uint8Array {
   bytes.fill(fill, 100);
   return bytes;
 }
+
+describe('kill point 6 — the read-back that verifies a save (DUR-5)', () => {
+  it('keeps the previous image when the IndexedDB read-back cannot be read', async () => {
+    resetDatabaseStoreForTests();
+    await openDatabaseStore();
+    const oldImage = sqliteImage(0x55, 2);
+    const newImage = sqliteImage(0x66, 3);
+    await writeDatabaseBytes(oldImage, 'durability-idb-seed');
+    expect(areDatabaseBytesEqual(await readDatabaseBytes(), oldImage)).toBe(true);
+
+    const disarm = killNextIndexedDbReadBack();
+    await expect(writeDatabaseBytes(newImage, 'durability-idb-readback')).rejects.toThrow(
+      DatabaseSaveError
+    );
+    disarm();
+
+    // The save reported failure, so the store must still hold the image from before it.
+    const afterFailure = await readDatabaseBytes();
+    expect(areDatabaseBytesEqual(afterFailure, newImage)).toBe(false);
+    expect(areDatabaseBytesEqual(afterFailure, oldImage)).toBe(true);
+    resetDatabaseStoreForTests();
+    await openDatabaseStore();
+    expect(areDatabaseBytesEqual(await readDatabaseBytes(), oldImage)).toBe(true);
+  });
+
+  it('keeps the previous complete image when the OPFS read-back cannot be read', async () => {
+    vi.unstubAllGlobals();
+    const root = fakeRoot();
+    setOpfsRootResolverForTest(async () => root);
+    resetDatabaseStoreForTests();
+    killSwitch = null;
+    readKill = null;
+
+    const oldImage = sqliteImage(0x77, 2);
+    const newImage = sqliteImage(0x88, 3);
+    await openDatabaseStore();
+    await writeDatabaseBytes(oldImage, 'durability-opfs-seed');
+
+    readKill = 'pedigree_master.sqlite';
+    await expect(writeDatabaseBytes(newImage, 'durability-opfs-readback')).rejects.toThrow(
+      DatabaseSaveError
+    );
+    readKill = null;
+
+    expect(areDatabaseBytesEqual(await readDatabaseBytes(), oldImage)).toBe(true);
+    resetDatabaseStoreForTests();
+    await openDatabaseStore();
+    expect(areDatabaseBytesEqual(await readDatabaseBytes(), oldImage)).toBe(true);
+  });
+
+  it('still refuses a save whose image lands short, so the comparison is not a blanket', async () => {
+    vi.unstubAllGlobals();
+    const root = fakeRoot();
+    setOpfsRootResolverForTest(async () => root);
+    resetDatabaseStoreForTests();
+    killSwitch = null;
+    shortWriteUsed = false;
+
+    const oldImage = sqliteImage(0x99, 2);
+    const newImage = sqliteImage(0xaa, 3);
+    await openDatabaseStore();
+    await writeDatabaseBytes(oldImage, 'durability-short-seed');
+
+    // The write reports success, but only half the image reached the file.
+    shortWrite = 'pedigree_master.sqlite';
+    await expect(writeDatabaseBytes(newImage, 'durability-short-write')).rejects.toThrow(
+      DatabaseSaveError
+    );
+    expect(shortWriteUsed).toBe(true);
+
+    expect(areDatabaseBytesEqual(await readDatabaseBytes(), oldImage)).toBe(true);
+    resetDatabaseStoreForTests();
+    await openDatabaseStore();
+    expect(areDatabaseBytesEqual(await readDatabaseBytes(), oldImage)).toBe(true);
+  });
+});
 
 describe('kill during a save on the in-place OPFS lane', () => {
   it('reopens on the previous complete image, never on the half write', async () => {
