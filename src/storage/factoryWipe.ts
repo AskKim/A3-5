@@ -178,10 +178,12 @@ async function clearWorkerAndCaches(): Promise<{
         try {
           if (await registration.unregister()) serviceWorkersUnregistered += 1;
         } catch (error) {
+          // Named in the report's failure list: the caller must not say the app was reset.
           failures.push(`A service worker would not unregister (${messageOf(error)}).`);
         }
       }
     } catch (error) {
+      // Named in the report's failure list: an unread worker list is not a clean origin.
       failures.push(`The service worker list could not be read (${messageOf(error)}).`);
     }
   }
@@ -192,10 +194,12 @@ async function clearWorkerAndCaches(): Promise<{
         try {
           if (await caches.delete(name)) cachesDeleted += 1;
         } catch (error) {
+          // Named in the report's failure list: a cache that survives is a store that survives.
           failures.push(`The cache "${name}" would not delete (${messageOf(error)}).`);
         }
       }
     } catch (error) {
+      // Named in the report's failure list: an unread cache list is not a clean origin.
       failures.push(`The browser caches could not be listed (${messageOf(error)}).`);
     }
   }
@@ -258,6 +262,7 @@ async function clearOpfsRoot(): Promise<{
       await removeEntryDeep(root, name);
       opfsEntriesRemoved += 1;
     } catch (error) {
+      // Named in the report's failure list: the post-wipe check below names it again.
       failures.push(`The browser file "${name}" would not delete (${messageOf(error)}).`);
     }
   }

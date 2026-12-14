@@ -239,6 +239,7 @@ async function main(): Promise<number> {
 
     return 0;
   } catch (error) {
+    // The whole proof fails here, so its one line is the report; nothing else is needed.
     process.stdout.write(`FAIL factory reset proof: ${firstReadableLine(error)}\n`);
     return 1;
   } finally {

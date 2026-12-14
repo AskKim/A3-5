@@ -68,6 +68,7 @@ export function FactoryResetPanel({ snapshot, testId = 'factory-reset-panel' }: 
       await downloadTextFile(`pedigree-before-reset-${stamp}.JSON`, json, 'application/json');
       setBackupSaved(true);
     } catch (err) {
+      // Reported above the button: a backup that did not download is why nothing was erased.
       setBackupSaved(false);
       setError(
         `The backup could not be downloaded (${
@@ -98,6 +99,7 @@ export function FactoryResetPanel({ snapshot, testId = 'factory-reset-panel' }: 
       await new Promise<void>((resolve) => setTimeout(resolve, RESET_HOLD_MS));
       reloadToFirstRun();
     } catch (err) {
+      // Reported in the alert above the button; the reset sentence is never shown for this path.
       setError(
         `The app was not reset (${err instanceof Error ? err.message : String(err)}). Nothing else was changed.`
       );
