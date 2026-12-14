@@ -60,8 +60,8 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
     openSteps: 1,
-    claimedBy: "cb1bd82",
-    claimState: "quiet",
+    claimedBy: null,
+    claimState: "free",
   },
   {
     name: "handoff-v4-engine-extraction",
@@ -78,8 +78,8 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
     openSteps: 1,
-    claimedBy: "cb1bd82",
-    claimState: "quiet",
+    claimedBy: null,
+    claimState: "free",
   },
   {
     name: "handoff-v4-post-extraction-launch-readiness",

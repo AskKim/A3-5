@@ -1,5 +1,4 @@
 # Post-Alpha-3, V4 working line. Run order for V4 M5 (`handoff-v4-engine-extraction.yaml`).
-claimed_by: cb1bd82
 target_release: v0.1.0-alpha.4 or later
 goal: Preserve all 5 boot-locked relative import targets in `src/main.tsx` and `src/App.tsx` via verified 1-line shims (`BOOT_ENTRY_LOCK_CHECKSUMS` untouched), extract the standalone `engine` repo, perform an atomic single-commit Pedigree submodule cutover, and scaffold the `starter` template repo.
 status:
