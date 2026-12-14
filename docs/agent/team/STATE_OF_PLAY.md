@@ -2,11 +2,13 @@
 
 ## PART 1 — FOR HUMANS
 
-As of 2026-12-13, the five fixes that blocked the V3 tag are almost down. Four have landed. The last one is being landed now.
+As of 2026-12-14 12:25 Central, the freeze is over. Kim ended it herself: the merge mess was sorted out and the work got back on track. The five fixes that blocked the V3 tag landed on 2026-12-13, and the pull-request queue behind them was cleared.
 
-A freeze is on until they are all in: no new work, no new checks, no budget changes.
+Her reason, in her words: the freeze was a response to a flooded stream, not to anything wrong with the app.
 
-After that comes a short queue of pull requests that are already written and reviewed. Docs land last, because three of them share generated files.
+Work resumes, one step at a time, so the stream does not flood again. Merges stay one at a time, and nothing lands without its checks passing.
+
+What still waits for Kim's word alone: the live deploy and the V3 tag. The V3 tag bar is on [`V3_TAG.md`](../V3_TAG.md).
 
 Three things nobody has checked yet: the delete dialog on screen, the certificate screens, and the photo limits on a weak phone.
 
