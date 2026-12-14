@@ -20,7 +20,8 @@ state before the write or the complete state after it.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-Harness: `src/storage/__tests__/durabilityKillPoints.test.ts` (18 checks). Run it with
+Harness: `src/storage/__tests__/durabilityKillPoints.test.ts` (19 checks; the last one was added by
+the full-disk job, 31). Run it with
 `npx vitest run src/storage/__tests__/durabilityKillPoints.test.ts`.
 
 The IndexedDB lane is real: `fake-indexeddb` (already a dev dependency; no dependency was added)
@@ -60,6 +61,7 @@ Extra cases, same harness:
 | An import that fails at that same snapshot read, then an animal added and saved | The keeper's original animals all stay | The 4 rows the keeper owns, no incoming row | `keeps every original animal when the keeper adds one and saves after that failed import` |
 | A save's image lands short, with no error from the write | Refused, and the old image kept | The read-back comparison still catches it and the previous image is put back | `still refuses a save whose image lands short, so the comparison is not a blanket` |
 | A save's read-back cannot be read (OPFS lane) | The same kill on the other lane | Already safe: the read helper answers "nothing" instead of throwing, and the restore runs | `keeps the previous complete image when the OPFS read-back cannot be read` |
+| An animal added when the device is full (job 31) | Every primary-image write refused with the browser's own full-disk error | The save is refused at the write, the three animals reopen and no fourth; with room again, the same animal saves and all four reopen | `the full disk — refuses the save, keeps the complete old herd, and saves the same animal once there is room` |
 
 The breeding screen also locks its submit button (`breedingSubmitLock`, `useAsyncSubmitLock` with a
 300 ms cooldown), so a second tap during the write does not reach the store. The check above covers
@@ -204,6 +206,29 @@ the store's own retry of the same record.
   holds, so it does not guess, and it does not retry — a retry loop would write to a store that has
   just refused a write.
 
+### Job 31 — the full disk, 2026-12-14
+
+- **Steps:** save three animals. Make every primary-image write fail with the browser's own
+  full-disk error, `QuotaExceededError` — the storage engine's quota recovery purges caches and
+  retries once, and that retry fails too, which is what a real full disk does. Add a fourth animal.
+  Reopen. Then let the writes through and save the same animal again.
+- **What the app does:** the save is refused at the write, the reopened app shows the three animals
+  and no fourth, and the same animal saves once there is room. The keeper's line comes from
+  `src/hooks/useWorkspaceStore.ts`: "Device storage is full while trying to save <the animal>. Open
+  Recovery & Backups to download a backup, switch photos to Compact (960px), or free device space."
+  That names what happened and three ways out, and it never prints the browser's own `quota` text.
+- **What this run found:** no defect. The store already kept the old image and stopped, and the
+  keeper's sentence already existed. What was missing was the proof: this run added the first check
+  that fills the disk in the save path, and the first check of the quota sentence. The keeper's quota
+  branch had no check before — the two branches beside it, a paused write and a full heap, did.
+- **Checks:** the harness one above, and
+  `says the device is full when an animal cannot be saved, and gives a way out` in
+  `src/hooks/__tests__/pauseReportingAndHeapCeiling.test.tsx`, which also asserts the unsaved animal
+  is not in the herd.
+- **What it does not prove:** the OPFS lane is not modelled with a full disk (there is no filesystem
+  in Node), so a phone whose operating system refuses the file write is not exercised. A full disk
+  during an import or a backup export is not this job.
+
 Proof that each check is the one that guards its fix: with the DUR-1/DUR-2 source edits reverted,
 exactly these two checks fail and the six other checks of that run pass; with the edits restored, all
 8 pass. DUR-3 was proved
@@ -221,6 +246,9 @@ checks passed throughout.
   `['local-1','local-2','local-3','second-1','second-2']`). With the DUR-4 fix removed (all 13 run):
   11 pass, 2 fail (reproduced before the fix: `['incoming-1','incoming-2']` and
   `['incoming-1','incoming-2','local-4']`).
+- Job 31 (2026-12-14): harness 19 checks, all pass; `pauseReportingAndHeapCeiling.test.tsx` 6
+  checks, all pass. No app code changed, because the full disk already behaved correctly; the run
+  added the proof only.
 - Adjacent suites (same run, all 14 files): `databaseStore`, `opfsStream`, `databaseSingleOwner`,
   `webSqliteAdapterResiduals`, `webSqliteAdapterResiduals2`, `webSqliteAdapterRefusals`,
   `webSqliteAdapterEphemeral`, `webSqliteAdapterCollections`, `webSqliteAdapterDarkPaths`,

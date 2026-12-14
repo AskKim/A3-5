@@ -100,6 +100,26 @@ function killNextPrimaryWrite(): () => void {
 }
 
 /**
+ * Makes every primary-image write fail with the browser's own full-disk error. A real full disk does
+ * not heal between attempts: the storage engine's own quota recovery purges caches and retries once,
+ * and that retry fails too, which is the case this models. The store's own error path runs and the
+ * store keeps the image it already held.
+ */
+function fillDiskUntilDisarmed(): () => void {
+  const prototype = IDBObjectStore.prototype;
+  const original = prototype.put;
+  prototype.put = function (this: IDBObjectStore, value: unknown, key?: IDBValidKey) {
+    if (key === IDB_PRIMARY_KEY && value instanceof Uint8Array) {
+      throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+    }
+    return original.call(this, value, key);
+  };
+  return () => {
+    prototype.put = original;
+  };
+}
+
+/**
  * Makes the import's own snapshot read throw. The seam is the herd statement, which only
  * `readSnapshotFromDatabase` prepares, so the kill lands on the read whichever side of the write it
  * runs on. Returns the disarm.
@@ -221,6 +241,46 @@ describe('kill point 1 — a normal save (an animal edit)', () => {
 
     const reopened = await reopen();
     expect(reopened.snapshot.breedings.filter((row) => row.id === 'litter-1')).toHaveLength(1);
+  });
+});
+
+describe('the full disk — an animal added when the device has no room (job 31)', () => {
+  it('refuses the save, keeps the complete old herd, and saves the same animal once there is room', async () => {
+    const adapter = new WebSqliteAdapter('durability-full-disk');
+    await adapter.initialize({ initialSeed: 'empty' });
+    await adapter.saveAnimalsBatch(LOCAL_ROWS);
+    const oldRows = rows(await adapter.loadSnapshot());
+
+    const added = makeAnimal('local-4', { name: 'Alder', notes: 'added when the disk is full' });
+    const disarm = fillDiskUntilDisarmed();
+    const failure = await adapter.saveAnimal(added).then(
+      () => null,
+      (error: unknown) => error
+    );
+    disarm();
+
+    // The app says the save did not hold, and it stops at the write rather than pretending.
+    expect(failure).toBeInstanceOf(DatabaseSaveError);
+    expect((failure as DatabaseSaveError).stage).toBe('write');
+    expect((failure as DatabaseSaveError).message).toMatch(/unchanged/);
+
+    // It kept what it had: the three animals, and no trace of the fourth.
+    const afterFullDisk = await reopen();
+    expect(rows(afterFullDisk.snapshot)).toEqual(oldRows);
+    expect(afterFullDisk.snapshot.animals.some((animal) => animal.id === 'local-4')).toBe(false);
+
+    // The way out works: once there is room, the same animal saves and stays.
+    await afterFullDisk.adapter.saveAnimal(added);
+    const afterRoom = await reopen();
+    expect(afterRoom.snapshot.animals.map((animal) => animal.id).sort()).toEqual([
+      'local-1',
+      'local-2',
+      'local-3',
+      'local-4',
+    ]);
+    expect(afterRoom.snapshot.animals.find((animal) => animal.id === 'local-4')?.notes).toBe(
+      'added when the disk is full'
+    );
   });
 });
 

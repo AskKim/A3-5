@@ -134,6 +134,30 @@ describe('a paused write is reported as a pause, not a failure', () => {
   });
 });
 
+describe('a device with no room left (job 31)', () => {
+  it('says the device is full when an animal cannot be saved, and gives a way out', async () => {
+    const view = await bootedStore(
+      new DOMException('The quota has been exceeded.', 'QuotaExceededError')
+    );
+
+    await act(async () => {
+      await view.result.current.saveAnimal(draftFrom(view, 'full-disk-animal'));
+    });
+
+    const message = view.result.current.errorMessage ?? '';
+    // What happened, in the keeper's words, and the three things they can do about it.
+    expect(message).toMatch(/^Device storage is full while trying to save /);
+    expect(message).toContain('download a backup');
+    expect(message).toContain('free device space');
+    // The browser's own error text is not the keeper's sentence.
+    expect(message).not.toMatch(/quota/i);
+    // And it kept what it had: the animal that could not be saved is not in the herd.
+    expect(
+      view.result.current.snapshot?.animals.some((animal) => animal.id === 'full-disk-animal')
+    ).toBe(false);
+  });
+});
+
 describe('the heap monitor', () => {
   it('clears the photo cache once the heap passes 80% of its limit', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
