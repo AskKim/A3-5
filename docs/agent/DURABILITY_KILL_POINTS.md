@@ -7,8 +7,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 A keeper must trust the app with real animals. The worst failure is a half write: a save that leaves
 some new rows and some old ones, or a record with only some of its fields. This page records the kill
-test that looks for that failure, what the reopened app showed at each kill point, and the four
+test that looks for that failure, what the reopened app showed at each kill point, and the five
 defects it found and fixed on 2026-12-14.
+
+One rule holds for this whole family: **when a save or an import reports failure to the keeper, the
+store must hold exactly what it held before. A failure report and a changed store must never both be
+true.**
 
 The test writes a small herd. It kills the writer at a chosen moment in a normal save, an import and
 a backup export. Then it reopens the app and reads what is there. The answer must be the complete
@@ -16,7 +20,7 @@ state before the write or the complete state after it.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-Harness: `src/storage/__tests__/durabilityKillPoints.test.ts` (13 checks). Run it with
+Harness: `src/storage/__tests__/durabilityKillPoints.test.ts` (16 checks). Run it with
 `npx vitest run src/storage/__tests__/durabilityKillPoints.test.ts`.
 
 The IndexedDB lane is real: `fake-indexeddb` (already a dev dependency; no dependency was added)
@@ -38,6 +42,7 @@ gets, and that write truncates the target before it writes.
 | Backup export | Any time during the export | The saved database is byte-identical before and after; the complete old herd reopens | `kill point 3 — … leaves the saved database byte-identical` |
 | Import's write fails | After the imported database replaced the keeper's own in memory, before the image commits | The keeper's complete old herd, still, after a later unrelated save | `keeps the keeper’s own herd when a later save follows a refused import` |
 | Import's snapshot read throws after its image write landed | At the import's own read of its herd rows | The keeper's complete old herd: the 3 local rows, 0 incoming rows | `kill point 5 — … keeps the keeper’s complete herd when the read after the import’s write throws` |
+| A save's read-back cannot be read (IndexedDB lane) | The image is written, then the read that verifies it answers nothing | The complete previous image, in the store and after a reopen | `kill point 6 — … keeps the previous image when the IndexedDB read-back cannot be read` |
 | Save on the in-place OPFS lane | 4096 bytes into an 12288-byte image | The complete previous image (8192 bytes), not the torn 4096-byte file | `kill during a save on the in-place OPFS lane — reopens on the previous complete image` |
 | Reset after that lane | Explicit reset | No database, so the previous copy cannot come back | `does not bring the old image back after an explicit reset` |
 
@@ -52,6 +57,8 @@ Extra cases, same harness:
 | A real herd file cut short, then a later save | Refused, and the old herd kept | Refused at the header check before any state changed; the later save holds the complete old herd | `refuses a real herd file cut short, and a later save still holds the complete old herd` |
 | A successful import, then a failing one | The first import's animals survive | The first import's 3 animals, no row of the second | `keeps the first import’s animals when a second import fails part way` |
 | An import that fails at that same snapshot read, then an animal added and saved | The keeper's original animals all stay | The 4 rows the keeper owns, no incoming row | `keeps every original animal when the keeper adds one and saves after that failed import` |
+| A save's image lands short, with no error from the write | Refused, and the old image kept | The read-back comparison still catches it and the previous image is put back | `still refuses a save whose image lands short, so the comparison is not a blanket` |
+| A save's read-back cannot be read (OPFS lane) | The same kill on the other lane | Already safe: the read helper answers "nothing" instead of throwing, and the restore runs | `keeps the previous complete image when the OPFS read-back cannot be read` |
 
 The breeding screen also locks its submit button (`breedingSubmitLock`, `useAsyncSubmitLock` with a
 300 ms cooldown), so a second tap during the write does not reach the store. The check above covers
@@ -145,6 +152,32 @@ the store's own retry of the same record.
   failed, and the keeper's herd stays as it was. Before the fix the same file also reported a
   failure, then replaced the herd at the next open — that is the defect, not a behaviour choice.
 
+### DUR-5 — a save reported failure, and the store held the new image
+
+- **Steps:** save a herd, then save again. The image write lands, and the read that verifies it (the
+  read-back) answers nothing — modelled in the harness by making the IndexedDB `get` throw once,
+  armed on the `put` of the image so a read before the write is not killed.
+- **What the reopened app showed, before the fix:** the new image. The save reported failure, the
+  keeper was told "Your last saved records are kept", and the store answered the image the save had
+  just written — in the session and after a reopen. A failure report and a changed store were both
+  true, which is the one thing this family forbids.
+- **Why it was open on one lane only:** the read-back cannot throw at this layer. `readOpfsFileBytes`
+  and `readIndexedDbCopy` both catch a failed read and answer "nothing", so `areDatabaseBytesEqual`
+  compares against `null`, which is never equal. That is what makes the OPFS lane already safe: the
+  verify branch put the previous image back before it threw. The IndexedDB branch threw `verify`
+  without putting anything back, because it never kept the old copy.
+- **Failing check:** `keeps the previous image when the IndexedDB read-back cannot be read`. It fails
+  with the fix removed and passes with the fix in place; the 15 other checks pass throughout.
+- **Fix, smallest that makes the store and the report agree:** `src/storage/databaseStore.ts` — the
+  IndexedDB lane reads the old copy before it writes (as the OPFS lane already does), and a failed
+  read-back puts that copy back, or deletes the key when there was none, before it throws
+  `DatabaseSaveError`. `stage` becomes `restore` when that put-back itself fails, as on the OPFS lane.
+- **Cost:** one extra read of the stored image per save on the IndexedDB lane, which is the fallback
+  lane for a browser without OPFS. The OPFS lane already paid the same read.
+- **Not a blanket:** the read-back comparison is untouched. A save whose image lands short, with no
+  error from the write, is still refused at `verify` and the previous image is put back —
+  `still refuses a save whose image lands short, so the comparison is not a blanket`.
+
 Proof that each check is the one that guards its fix: with the DUR-1/DUR-2 source edits reverted,
 exactly these two checks fail and the six other checks of that run pass; with the edits restored, all
 8 pass. DUR-3 was proved
@@ -153,22 +186,27 @@ checks passed throughout.
 
 ### Numbers and the build stamp
 
-- Harness: 13 checks, all pass. With the DUR-1/DUR-2 fixes removed (the 11 checks of that run):
+- Harness: 16 checks, all pass. With the DUR-5 fix removed (all 16 run): 15 pass, 1 fail (the store
+  held the new image after the failed save). With the DUR-1/DUR-2 fixes removed (the 11 checks of that run):
   6 pass, 2 fail. With the DUR-3 fix removed (the 11 checks of that run): 9 pass, 2 fail (reproduced
   before the fix: `['incoming-1','incoming-2','local-1']` and
   `['local-1','local-2','local-3','second-1','second-2']`). With the DUR-4 fix removed (all 13 run):
   11 pass, 2 fail (reproduced before the fix: `['incoming-1','incoming-2']` and
   `['incoming-1','incoming-2','local-4']`).
-- Adjacent suites (same run, all 12 files): `databaseStore`, `opfsStream`, `databaseSingleOwner`,
+- Adjacent suites (same run, all 14 files): `databaseStore`, `opfsStream`, `databaseSingleOwner`,
   `webSqliteAdapterResiduals`, `webSqliteAdapterResiduals2`, `webSqliteAdapterRefusals`,
   `webSqliteAdapterEphemeral`, `webSqliteAdapterCollections`, `webSqliteAdapterDarkPaths`,
-  `storageOperationParity`, `sqliteWasmStorageAdapterBranches`, `backupFileTransfers` — 159 tests
-  pass.
+  `storageOperationParity`, `sqliteWasmStorageAdapterBranches`, `backupFileTransfers`,
+  `writeAccounting`, `staleShellRowsSurviveReload` — 162 tests pass.
 - `npx tsc --noEmit`: 0 errors. `npm run build`: exit 0.
 - Harness images: 8,192 and 12,288 bytes (2 and 3 pages of 4096); the kill lands at 4,096 bytes.
+- The read-back cases use the same 8,192 and 12,288-byte images; the short write lands half of
+  12,288 bytes.
 - Build stamp at the time of this page (local `npm run build`, branch
-  `freebuff/3212dabeb8ba0bddd7c4e99e` on base `48a1f2ea`, entry `CpYfleWI`):
-  `{"entry":"assets/index-CpYfleWI.js","appVersion":"0.1.0-alpha.3","builtAt":"2026-12-14T05:43:25.260Z","commit":"48a1f2ea","dev":false}`.
+  `freebuff/3212dabeb8ba0bddd7c4e99e` on base `4f9794f7`, entry `BLdDFFpN`):
+  `{"entry":"assets/index-BLdDFFpN.js","appVersion":"0.1.0-alpha.3","builtAt":"2026-12-14T05:58:23.431Z","commit":"4f9794f7","dev":false}`.
+- The DUR-4 build stamp from the previous run (base `48a1f2ea`): entry `CpYfleWI`, built at
+  `2026-12-14T05:43:25.260Z`.
 - The DUR-1 to DUR-3 build stamp on the earlier page (base `2ee1d321`): entry `Bx4GD-9W`, built at
   `2026-12-14T05:19:45.668Z`.
 - Earlier build stamp on the DUR-1/DUR-2 page (base `73e3177d`): entry `DqtsGuk9`, built at
@@ -184,6 +222,8 @@ checks passed throughout.
 - No UI changed, so nothing was viewed in a browser. The keeper-facing part is the two error paths:
   a short backup file is refused with "is cut short", and a torn primary falls back to the previous
   complete image with a warning in the diagnostics log.
+- DUR-5's fix is proved on the two lanes this harness can model. A device whose IndexedDB refuses
+  the put-back after a failed verify is not exercised; `stage` names that case as `restore`.
 - DUR-4 is proved for an import whose snapshot read throws. The read is now a gate before the
   write, not a step after it, so a store the reader cannot open is never written. A read that throws
   is reached in the harness by making one statement throw; how often a real herd file passes

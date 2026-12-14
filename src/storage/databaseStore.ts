@@ -275,6 +275,9 @@ export async function writeDatabaseBytes(
   const unverified = `The save did not hold: ${bytes.byteLength} bytes written. Your last saved records are kept.`;
 
   if (onLane === 'indexeddb') {
+    // Kept for the same reason the OPFS lane keeps it: a save that reports failure must leave the
+    // store as it was, and a read-back that answers nothing is a save that did not hold.
+    const previousCopy = await readIndexedDbCopy();
     try {
       await idbSet(IDB_PRIMARY_KEY, bytes);
     } catch (error) {
@@ -287,7 +290,16 @@ export async function writeDatabaseBytes(
       );
     }
     if (!areDatabaseBytesEqual(await readIndexedDbCopy(), bytes)) {
-      throw new DatabaseSaveError('verify', onLane, bytes.byteLength, unverified);
+      // Put the old image back before reporting: the keeper was told nothing was saved.
+      let stage: DatabaseSaveStage = 'verify';
+      try {
+        if (previousCopy) await idbSet(IDB_PRIMARY_KEY, previousCopy);
+        else await idbDelete(IDB_PRIMARY_KEY);
+      } catch {
+        // Deliberately silent: the throw below names this step through `stage`.
+        stage = 'restore';
+      }
+      throw new DatabaseSaveError(stage, onLane, bytes.byteLength, unverified);
     }
     emit('write', bytes.byteLength, reason);
     return { lane: onLane, bytes: bytes.byteLength, reason, epoch };
