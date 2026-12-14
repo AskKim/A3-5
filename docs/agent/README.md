@@ -37,6 +37,7 @@ rewritten; a newer report is a new page.
 | [`MODULE_KEEP_OFF.md`](./state/MODULE_KEEP_OFF.md) | The keep-off list: the modules that may not quietly come back, the ruling or unproven claim behind each, and defect KOFF-1 with the check that proves it (`npm run verify:keep-off`, in the normal gates). |
 | [`RED_TESTS.md`](./state/RED_TESTS.md) | Which tests were red on `main`, what caused each one, and which reds are a worktree artifact rather than the app. |
 | [`REMAINING_WORK.md`](./state/REMAINING_WORK.md) | the queue index: every open plan item grouped by claim state, with the next action, files, commands, acceptance and blocker for each, the ledger corrections, and the owner-only decisions. |
+| [`V3_TAG.md`](./V3_TAG.md) | What the V3 tag means now, by Kim's decision of 2026-12-14: the much narrower MVP, the Evans and Everbreed importers backed off for this release, the three things that must work, the device bar with its untested patches, the testing to the end, and what is already proved and what is not. |
 
 ### rules/ — the detail behind a one-line rule
 
