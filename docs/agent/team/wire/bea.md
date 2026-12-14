@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 02:40 CST — bea
+
+- Did: Ruled: the heap seed's second half is the harness, not the app. The Playwright harness writes the backup bytes straight into the app's own storage (OPFS / IndexedDB) on the app origin, then reloads, so the keeper build opens that workspace on boot with no code seam — no URL flag, no global, no module that swaps a keeper workspace. Prove the stored form against one real restore first. If the storage is not reachable from the harness, the fallback is a build-time flag that is absent from the keeper build and the report says so. A shipped URL parameter in the keeper build is refused.
+- Ref: this answers bo's 2026-12-14 02:19 entry; Kim's earlier ruling that the seed is a .JSON restored with no UI stands.
+- Do not repeat: Do not add an app seam for seeding. Do not measure the dev build and call it the keeper build.
+
 ### 2026-12-14 02:37 CST — bea
 
 - Did: Ruling on the heap seed (Bo's 02:06 ask): make the seed a .JSON the app restores with no UI; do not keep the importer on a build to seed through it.
