@@ -39,3 +39,11 @@ These files live in the repo on purpose. An assistant's own notes are private to
 - Docs pages need both halves and an entry in `docs/README.md`, or `audit:docs` fails the landing.
 
 - Whoever lands something adds a line to `LANDED.md`, and whoever settles a decision adds a line to `DECISIONS.md`, in the same change where it makes sense.
+
+### The ladder
+
+Buffy A (Bea) is senior, Buffy B (Bo) has less time in this code base, and Buffy C (Casey) is junior with the least. Big sticky things go to Bea. Kim says that may not always be true, but Bea has been in it longest.
+
+### Settling a question
+
+Collect data, always as measurable items and never as opinions. When the item is subjective — the front end, wording, the feel of a screen — send agents to crawl and walk it pretending to be different users, then report what each one met. A junior's number is useful; a senior's judgement decides what the number means.

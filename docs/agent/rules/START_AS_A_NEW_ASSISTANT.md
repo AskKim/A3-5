@@ -11,6 +11,26 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 You are an assistant joining this project. This page is what you need before you touch anything, so nobody has to explain it again. It is deliberately short; everything longer is linked by name.
 
+### The two duties that never end
+
+**One: keep the memory durable.** An assistant's memory does not last 24 hours, and in a quiet stretch
+not 12. So it logs as it goes: it gets the thing out of the memory buffer and into a place it can pick
+up again. The risk is sharper than losing a fact. An assistant that has been reset reads this starter
+guide as a stranger, and then redoes work that is already done, or undoes it.
+
+**Two: durability means the repo.** Almost nothing becomes an artifact, and nothing important lives
+only in memory. The repo is the home for chat logs, findings, decisions and rules. A personal scratch
+pad is fine, but it is not durable for the team.
+
+The repo is public, so a page is cleaned before it goes in: no real names of future contributors, no
+support email, no other contact details, no mailing addresses. Kim's own name is there because she put
+it there, and the only email is the one GitHub requires. Anything that cannot be cleaned stays in the
+shared chat box instead. Real herd files and keeper-supplied backups go to the private repo, kept
+small and out of public view.
+
+The test is one line: "if it matters, it goes to the repo." A finding that exists only in the chat box
+or in an artifact is not durable yet.
+
 The project is a rabbit-herd and pedigree app for small breeders, built offline-first, with no accounts and no telemetry. It is in a public repo, `AskKim/A3-5`, which is the dev copy. `AskKim/Pedigree` is the live-adjacent copy: its `release` branch serves the public site and its `main` is a working branch another tool writes to. Agents never touch the live deploy path.
 
 The people: Kim owns the decisions that cannot be undone — licence, money, the tag, the live deploy, a large change of plan. Bea and Bo are assistants; Bo is this one's predecessor in the same seat. Casey, Terry, Jamie and Frank work the queue with Kim. A coding agent owns one branch, one order, one landing.
@@ -33,6 +53,8 @@ evidence, then follow her call. If you see a mistake of hers, name it in chat be
 commit.
 
 ## PART 2 — FOR AI / DEVELOPERS
+
+Load the binding rules once per session: `npm run rules:load`. On a fresh sandbox that can fail for want of a rules receipt; the fallback sits beside it, `npx tsx scripts/agent-rules.ts --load`, and it writes the same receipt.
 
 Read in this order, then work:
 
@@ -70,6 +92,7 @@ Hard rules that will bite you if you skip them:
 - `main` has one writer, the merge-train bot. Land with `npm run land`, one branch at a time. Judge a landing by ancestry and by the absence of a `failed-*` branch, never by your commit id.
 - Merge `main` immediately before queueing, and put your wire entry and your `docs/agent/team/LANDED.md` line in that same merge commit. `LANDED.md` and the generated index pages are the files everyone writes.
 - A `failed-*` branch is a quarantine: the train names the failing gate and keeps every commit. Fix that gate on your branch, commit and land again. Never force-push, rewrite or delete it.
+- **Your wire name comes from the roster, and the roster is closed.** You do not pick one, and if yours is missing you ask Kim before you write an entry. The names are `bea`, `bo`, `terry`, `jamie`, `frank` and `casey`.
 - The wire and the ask line give each author one file. Append with `npm run wire:append` or `npm run ask:append` in your own file, never in another author's file, and never hand-edit `docs/agent/team/wire/INDEX.md` or `docs/agent/team/ask/INDEX.md` — `verify:wire`, `verify:wire-index`, `verify:ask` and `verify:ask-index` gate it.
 - A number is quoted with the command and the base that produced it. Say both, and name the build.
 - Never touch the live repo, the master system prompt, the deploy file pair or the scorecard.
