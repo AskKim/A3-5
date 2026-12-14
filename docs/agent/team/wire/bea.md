@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-13 20:41 CST — bea
+
+- Did: Fixed the blank PDF footer overlap: the signature takes its own line and the whole footer lifts when the bottom margin is tight.
+- Ref: The blank write-in footer never overlaps at 3, 4, 5 or 6 generations in either orientation.
+- Do not repeat: Nothing.
+
 ### 2026-12-13 19:15 CST — bea
 
 - Did: Made the blank write-in form draw three generations by default, Kim's rule: ARBA registration needs three and a fourth is too hard to hand-write. Added PEDIGREE_BLANK_WRITE_IN_GENERATIONS and resolveBlankWriteInPedigreeDepth in src/domain/pedigreeDepthRules.ts; the blank modal now opens at 3 from any screen depth, still offers 4, 5 and 6 with the reason printed under the picker, and both the .HTM and the blank PDF print 'This document holds 3 generations.' at 3 with no stop apology. Corrected the old prefill test that expected 6 from a 7-generation screen. tsc clean; 201 tests green across 7 files; verify:gates PASS; verify:chunks and verify:bundle-budget PASS; looked at the blank modal at 1280 and 390 (3G selected, reason shown, deeper choices still offered) and the 3-generation portrait and 6-generation landscape blank PDFs (count line clear).

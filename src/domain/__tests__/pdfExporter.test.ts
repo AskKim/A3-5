@@ -709,3 +709,81 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
   });
 });
 
+describe('blank write-in footer spacing', () => {
+  const settings = makeSettings({
+    workspaceName: 'Meadowbrook Rabbitry',
+    breederName: 'Kim Breeder',
+    breederAddress: '100 Workspace Ln',
+    breederLocation: 'Boise, ID',
+    breederZip: '83702',
+    breederPhone: '555-0100',
+  });
+  const profile = makeSpeciesProfile('Rabbit');
+  const contact = '100 Workspace Ln, Boise, ID 83702';
+
+  /** Reads every text baseline the builder draws, as a distance from the top of the page. */
+  function textBaselines(pdf: string): { pageHeight: number; rows: Array<{ text: string; yTop: number }> } {
+    const mediaBox = pdf.match(/\/MediaBox \[0 0 (\d+) (\d+)\]/);
+    if (!mediaBox) throw new Error('blank PDF has no MediaBox');
+    const pageHeight = Number(mediaBox[2]);
+    const rows: Array<{ text: string; yTop: number }> = [];
+    const draw = /1 0 0 1 ([\d.]+) ([\d.]+) Tm \(([^)\\]*)\) Tj/g;
+    let match: RegExpExecArray | null;
+    while ((match = draw.exec(pdf)) !== null) {
+      rows.push({ text: match[3], yTop: pageHeight - Number(match[2]) });
+    }
+    return { pageHeight, rows };
+  }
+
+  it('keeps every footer line 10 pt apart and inside the bottom margin at 3, 4, 5 and 6', () => {
+    for (const orientation of ['portrait', 'landscape'] as const) {
+      for (const generations of [3, 4, 5, 6] as const) {
+        const label = `${orientation} ${generations}gen`;
+        const pdf = bytesToLatin1(
+          buildBlankPedigreePdfBytes({
+            settings,
+            speciesProfile: profile,
+            options: {
+              generations,
+              includeFarmHeader: true,
+              orientation,
+              breederContactLine: contact,
+            },
+          })
+        );
+        const { pageHeight, rows } = textBaselines(pdf);
+        const clauseRows = rows.filter((row) => row.text.includes('I hereby certify'));
+        const signatureRows = rows.filter((row) => row.text.includes('Breeder Signature'));
+        const contactRows = rows.filter((row) => row.text === contact);
+
+        expect(clauseRows, `${label} certify sentence`).toHaveLength(1);
+        expect(signatureRows, `${label} signature line`).toHaveLength(1);
+        expect(contactRows.length, `${label} contact line`).toBeGreaterThan(0);
+
+        // The contact line prints in the header too, so the footer copy is the last one drawn.
+        // The signature may share the certify sentence's line, so count distinct lines only.
+        const lines: number[] = [];
+        for (const yTop of [
+          contactRows[contactRows.length - 1].yTop,
+          clauseRows[0].yTop,
+          signatureRows[0].yTop,
+        ].sort((a, b) => a - b)) {
+          if (lines.length === 0 || yTop - lines[lines.length - 1] > 0.5) lines.push(yTop);
+        }
+
+        const baselines = lines;
+        for (let i = 1; i < baselines.length; i++) {
+          expect(baselines[i] - baselines[i - 1], `${label} footer gap`).toBeGreaterThanOrEqual(10);
+        }
+
+        const margin = generations >= 5 ? 24 : orientation === 'portrait' ? 28 : 30;
+        for (const baseline of baselines) {
+          expect(baseline, `${label} footer inside the bottom margin`).toBeLessThanOrEqual(
+            pageHeight - margin
+          );
+        }
+      }
+    }
+  });
+});
+
