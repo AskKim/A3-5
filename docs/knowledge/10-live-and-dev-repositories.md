@@ -42,7 +42,9 @@ design, not drift to repair.
 - **The live repository still carries an older automatic publish path.** Its `release` copy of
   `.github/workflows/deploy-pages.yml` runs on `push` to `main` and `release`, so a push there can
   publish without a press. That is **Kim's decision to fix**, it is outside this tree, and **no agent
-  may touch it** — reading it is the only allowed action.
+  may touch it** — reading it is the only allowed action. The three copies, side by side with their
+  triggers and URLs, are [what publishes what](../DEPLOY_WHAT_PUBLISHES_WHAT.md); a rule read from
+  one copy does not describe the others.
 - **No transfer path exists.** Neither workflow dispatches another repository, and the train names
   its own repository only (`GITHUB_REPOSITORY`), so nothing added here can start a deploy in the live
   repository.

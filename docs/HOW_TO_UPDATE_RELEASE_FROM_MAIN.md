@@ -2,15 +2,17 @@
 
 In this repository:
 - **`main`** is where new features, fixes, and workflows live. A push to it never publishes anything: AI Studio can only write code there, so it is always mid-change.
-- **`release`** is the stable production branch. Pushing to it does not publish either — `deploy-pages.yml` has no `push` trigger at all. Promoting to `release` is step one; step two is pressing **Run workflow**, and that press is the only thing that publishes.
+- **`release`** is the stable production branch. In the copy of `deploy-pages.yml` that sits on this branch, a push publishes nothing — that copy has no `push` trigger at all. The copy on the live repo's `release` branch is a different file, and it starts on a push to `main` or `release`. Promoting to `release` is step one; step two is pressing **Run workflow**, and that press is what publishes. All three copies: [what publishes what](./DEPLOY_WHAT_PUBLISHES_WHAT.md).
 
 > **Do This First If Needed:** If your current `release` branch holds an older milestone you want to preserve (like Alpha.1), follow [How to Create a GitHub Release](./HOW_TO_CREATE_A_RELEASE.md) (**Path 1**) *before* updating `release` from `main`. That saves a permanent snapshot first.
 
 ## PART 1 — FOR HUMANS
 
 This page walks you through copying the finished work on `main` onto the stable `release` branch and
-then publishing it to the live site. Nothing publishes by itself: promoting the branch is step one,
-and pressing **Run workflow** is step two. The steps below need no terminal.
+then publishing it to the live site. With this tree's copy nothing publishes by itself: promoting the
+branch is step one, and pressing **Run workflow** is step two. The live repo's `release` copy does
+start on a push, which is why its `main` and `release` stay Kim-only
+([what publishes what](./DEPLOY_WHAT_PUBLISHES_WHAT.md)). The steps below need no terminal.
 
 ---
 
@@ -68,14 +70,16 @@ Pushing `release` publishes nothing by itself — press **Run workflow** afterwa
 ---
 
 ## Verifying Your Live PWA Updated
-1. Make sure you actually started a run (**Actions → Deploy to GitHub Pages → Run workflow**) and wait until it shows a green checkmark; a push to `release` starts none.
+1. Make sure you actually started a run (**Actions → Deploy to GitHub Pages → Run workflow**) and wait until it shows a green checkmark; a push to `release` starts no run of this tree's copy (the live repo's `release` copy does start one).
 2. Open your GitHub Pages URL.
 3. Because this app is an offline-first PWA, your browser may show the previous cached version for a moment until the Service Worker updates — accept the in-app update prompt or do a hard refresh (`Ctrl+Shift+R` / `Cmd+Shift+R`).
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-- `deploy-pages.yml` is `workflow_dispatch`-only and Bun-only; `npm run verify:pages-publication`
-  fails if a push trigger or another toolchain returns.
+- This tree's `deploy-pages.yml` is `workflow_dispatch`-only (plus the one `workflow_call` from the
+  Merge Train) and Bun-only; `npm run verify:pages-publication` fails if a push trigger or another
+  toolchain returns here. It reads this copy only, and the live repo's `release` copy also runs on a
+  push — [what publishes what](./DEPLOY_WHAT_PUBLISHES_WHAT.md).
 - Pages serves the `release` branch. Promoting `main` changes nothing until **Run workflow** is
   pressed.
 - The subpath build must pass `npm run verify:site-identity -- --base="/<repo-name>/"`; the same gate
