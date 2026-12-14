@@ -125,47 +125,59 @@ export function AdminBuildStamp() {
   const [remoteEntry, setRemoteEntry] = useState<string | null>(null);
   const [builtAt, setBuiltAt] = useState<string | null>(null);
   const [remoteCommit, setRemoteCommit] = useState<string | null>(null);
+  const [checkingNow, setCheckingNow] = useState(false);
+  const [checkedJustNow, setCheckedJustNow] = useState(false);
+
+  /**
+   * Asks `/build.json` what the server serves and settles the stamp on the answer.
+   *
+   * IMP-618 B: the same read runs on mount and on the keeper's own press of "Check for update".
+   * The press exists because the update notice only lived inside this panel's outdated branch: a
+   * keeper who left the screen and came back had no way to ask again. The answer is the existing
+   * notice — this is a second way in, not a replacement for it.
+   */
+  const runCheck = async (options: { manual?: boolean; signal?: AbortSignal } = {}) => {
+    const { manual = false, signal } = options;
+    if (manual) {
+      setCheckingNow(true);
+      setCheckedJustNow(false);
+    }
+    try {
+      const response = await fetch(`${import.meta.env.BASE_URL}build.json`, {
+        cache: 'no-store',
+        signal,
+      });
+      if (!response.ok) throw new Error(`build.json ${response.status}`);
+      const manifest = (await response.json()) as BuildManifest;
+      if (signal?.aborted) return;
+      const entry = typeof manifest.entry === 'string' ? manifest.entry : '';
+      const entryFile = entry.split('/').pop() ?? '';
+      setRemoteEntry(entryFile || null);
+      setBuiltAt(formatBuiltAt(manifest.builtAt));
+      setRemoteCommit(typeof manifest.commit === 'string' ? manifest.commit : null);
+      if (manifest.dev === true) {
+        // The dev server names the commit it serves; there is no deployment to compare against.
+        setState('dev');
+        return;
+      }
+      const running = runningBuildEntry();
+      // A manifest with no entry cannot be compared; "current" without a comparison would be a guess.
+      setState(entryFile ? (entryFile === running ? 'current' : 'outdated') : 'uncomparable');
+      if (manual) setCheckedJustNow(true);
+    } catch {
+      // An aborted unmount is not an answer. A dev server has no `/build.json` by design, so it says
+      // "dev"; a real server that lost its manifest is "unknown" rather than a guessed build.
+      if (!signal?.aborted) setState(import.meta.env.DEV ? 'dev' : 'unknown');
+    } finally {
+      if (manual) setCheckingNow(false);
+    }
+  };
 
   useEffect(() => {
     if (!isAppRouteEnabled('admin')) return;
-    let cancelled = false;
     const controller = new AbortController();
-
-    const check = async () => {
-      try {
-        const response = await fetch(`${import.meta.env.BASE_URL}build.json`, {
-          cache: 'no-store',
-          signal: controller.signal,
-        });
-        if (!response.ok) throw new Error(`build.json ${response.status}`);
-        const manifest = (await response.json()) as BuildManifest;
-        if (cancelled) return;
-        const entry = typeof manifest.entry === 'string' ? manifest.entry : '';
-        const entryFile = entry.split('/').pop() ?? '';
-        setRemoteEntry(entryFile || null);
-        setBuiltAt(formatBuiltAt(manifest.builtAt));
-        setRemoteCommit(typeof manifest.commit === 'string' ? manifest.commit : null);
-        if (manifest.dev === true) {
-          // The dev server names the commit it serves; there is no deployment to compare against.
-          setState('dev');
-          return;
-        }
-        const running = runningBuildEntry();
-        // A manifest with no entry cannot be compared; "current" without a comparison would be a guess.
-        setState(entryFile ? (entryFile === running ? 'current' : 'outdated') : 'uncomparable');
-      } catch {
-        if (cancelled) return;
-        // A dev server has no `/build.json` by design, so it says "dev". A real server that lost
-        // its manifest is "unknown" rather than guessed into a build number it may not have.
-        setState(import.meta.env.DEV ? 'dev' : 'unknown');
-      }
-    };
-
-    void check();
-    return () => {
-      cancelled = true;
-      controller.abort();
-    };
+    void runCheck({ signal: controller.signal });
+    return () => controller.abort();
   }, []);
 
   if (!isAppRouteEnabled('admin')) return null;
@@ -192,14 +204,29 @@ export function AdminBuildStamp() {
             {remoteEntry ? buildReference(remoteEntry) : 'a newer build'}. Reload to update.
           </span>
         </span>
-        <button
-          type="button"
-          onClick={() => void reloadFromNetwork()}
-          className="min-h-[28px] px-2.5 py-0.5 rounded-lg border border-[var(--workspace-terracotta)] bg-[var(--workspace-surface)] text-[11px] font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1"
-        >
-          <RefreshCw className="w-3 h-3 shrink-0" aria-hidden="true" />
-          <span>Reload</span>
-        </button>
+        <span className="inline-flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => void runCheck({ manual: true })}
+            disabled={checkingNow}
+            aria-label="Check for update"
+            className="min-h-[28px] px-2 py-0.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1 disabled:opacity-60"
+          >
+            <RefreshCw
+              className={`w-3 h-3 shrink-0${checkingNow ? ' animate-spin' : ''}`}
+              aria-hidden="true"
+            />
+            <span>{checkingNow ? 'Checking…' : 'Check for update'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void reloadFromNetwork()}
+            className="min-h-[28px] px-2.5 py-0.5 rounded-lg border border-[var(--workspace-terracotta)] bg-[var(--workspace-surface)] text-[11px] font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1"
+          >
+            <RefreshCw className="w-3 h-3 shrink-0" aria-hidden="true" />
+            <span>Reload</span>
+          </button>
+        </span>
       </section>
     );
   }
@@ -228,6 +255,23 @@ export function AdminBuildStamp() {
       {state === 'uncomparable' && <span className="opacity-70">· no build manifest to check against</span>}
       {state === 'unknown' && <span className="opacity-70">· no build manifest to check against</span>}
       {state === 'checking' && <span className="opacity-70">· checking…</span>}
+      {checkedJustNow && state === 'current' && (
+        <span className="opacity-70">· checked just now</span>
+      )}
+      {/* IMP-618 B: always here, in every state, so a keeper can always ask the server. */}
+      <button
+        type="button"
+        onClick={() => void runCheck({ manual: true })}
+        disabled={checkingNow}
+        aria-label="Check for update"
+        className="ml-auto min-h-[28px] px-2 py-0.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1 disabled:opacity-60"
+      >
+        <RefreshCw
+          className={`w-3 h-3 shrink-0${checkingNow ? ' animate-spin' : ''}`}
+          aria-hidden="true"
+        />
+        <span>{checkingNow ? 'Checking…' : 'Check for update'}</span>
+      </button>
     </section>
   );
 }

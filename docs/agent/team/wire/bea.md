@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-13 20:56 CST — bea
+
+- Did: IMP-618 A-D: stale route chunk now marks the shell stale, asks the worker for a fresh precache and reloads once with a ?fresh= marker (deep links included, one reload ever; 23,988 rows proved to survive); the build stamp carries an always-on Check for update button; the stamp drops +dirty; controllerchange reloads only a page that booted under a worker
+- Ref: Route loader, worker message, stamp button and the reload guard are mine; no ceilings raised
+- Do not repeat: Kim to retry Settings on the installed Android app after this lands
+
 ### 2026-12-13 18:03 CST — bea
 
 - Did: Corrected the pedigree tests to Kim's five-generation floor, with no screen change. In src/components/__tests__/pedigreeScreenResiduals.render.test.tsx the three zoom tests (pinch, ctrl-wheel, touch-action/pan) keep the same behaviour and now read the 5-generation chart the floor draws, plus a new test says the floor note is shown; in src/components/__tests__/pedigreeScreenModes.render.test.tsx the 4-generation and 3-generation region names became 5, and the unknown-slot test reads 'Unknown' because the deeper cards are compact at five. Nothing touched the depth constants, the resolver, the buttons, or the screen. GAP: the merge train runs verify:gates only, never the full test suite, so a green train does not mean a green suite - this red landed that way from 9e413f393 Draw the pedigree to eight and never below five.

@@ -12,7 +12,16 @@
 
 import { AlertTriangle, Home, RefreshCw, RotateCcw } from 'lucide-react';
 import React from 'react';
-import { detectStaleShell, getStaleShellStatus, markShellStale } from './staleShell';
+import {
+  clearFreshReloadPending,
+  detectStaleShell,
+  freshReloadPending,
+  freshShellReloadUrl,
+  getStaleShellStatus,
+  markFreshReloadPending,
+  markShellStale,
+  stripFreshReloadMarker,
+} from './staleShell';
 
 type NamedModule = Record<string, unknown>;
 
@@ -49,6 +58,12 @@ export interface ChunkReloadOptions {
    * asks the waiting worker to take over. Absent in a host with no updater, where reload is enough.
    */
   onApplyUpdate?: () => void | Promise<unknown>;
+  /**
+   * Asks the service worker to drop the precache this shell would answer from, and to install the
+   * build the origin serves now (IMP-618 A). Runs before the one recovery reload, capped like the
+   * other pre-reload asks.
+   */
+  onRefreshPrecache?: () => void | Promise<unknown>;
 }
 
 const noopDiagnostic = (_entry: LazyRouteDiagnosticEntry): void => {};
@@ -59,6 +74,61 @@ const noopApplyUpdate = (): void => {};
 /** How long the pre-reload update check may take before the reload goes ahead anyway. */
 const BEFORE_RELOAD_CAP_MS = 1_500;
 
+/** How long the worker may take to drop its precache before the one recovery reload goes ahead. */
+const FRESH_RECOVERY_CAP_MS = 1_500;
+
+/**
+ * The one recovery a failed route chunk is allowed (IMP-618 A).
+ *
+ * Retrying the same file cannot help: this shell's manifest names a chunk the deploy removed. The
+ * page marks itself stale, asks the service worker for a fresh precache, and reloads once to the
+ * same address plus `?fresh=<ms>`, which the worker answers from the network and never from the old
+ * precache. A copy that has already spent that reload keeps the calm notice instead of looping, and
+ * a deep link into the failing screen recovers exactly like the landing page does.
+ */
+function recoverFreshShellOnce(routeLabel: string, options?: ChunkReloadOptions): boolean {
+  if (typeof window === 'undefined' || !window.location) return false;
+  if (freshReloadPending()) return false;
+  markShellStale();
+  markFreshReloadPending();
+
+  const refresh = options?.onRefreshPrecache ?? activeChunkReloadDefaults.onRefreshPrecache;
+  activeChunkReloadDefaults.onDiagnosticEvent({
+    level: 'warn',
+    category: 'runtime',
+    message: `Corrective action: app copy is stale (${routeLabel}); refreshing the service worker precache before one reload.`,
+  });
+
+  const go = (): void => {
+    activeChunkReloadDefaults.onCleanSessionExit();
+    const href = typeof window.location.href === 'string' ? window.location.href : '';
+    const replace = window.location.replace;
+    if (href && typeof replace === 'function') {
+      replace.call(window.location, freshShellReloadUrl(href));
+      return;
+    }
+    if (typeof window.location.reload === 'function') window.location.reload();
+  };
+  const cap = new Promise<void>((resolve) => {
+    setTimeout(resolve, FRESH_RECOVERY_CAP_MS);
+  });
+  void Promise.race([Promise.resolve().then(refresh).catch(() => undefined), cap]).then(go);
+  return true;
+}
+
+/** Clears the spent reload and its address marker once a route finally loads. */
+function finishFreshRecovery(): void {
+  clearFreshReloadPending();
+  if (typeof window === 'undefined' || typeof window.location?.href !== 'string') return;
+  const stripped = stripFreshReloadMarker(window.location.href);
+  if (!stripped || typeof window.history?.replaceState !== 'function') return;
+  try {
+    window.history.replaceState(null, '', stripped);
+  } catch {
+    // Cross-origin stub or a blocked history API: the address keeps its query, which is harmless.
+  }
+}
+
 const INITIAL_CHUNK_RELOAD_DEFAULTS: Required<ChunkReloadOptions> = {
   reloadSessionKey: DEFAULT_CHUNK_RELOAD_SESSION_KEY,
   pendingBootSessionKey: DEFAULT_PENDING_BOOT_SESSION_KEY,
@@ -68,6 +138,7 @@ const INITIAL_CHUNK_RELOAD_DEFAULTS: Required<ChunkReloadOptions> = {
   onReactCrash: noopReactCrash,
   onBeforeReload: undefined as unknown as () => void | Promise<unknown>,
   onApplyUpdate: noopApplyUpdate,
+  onRefreshPrecache: noopApplyUpdate,
 };
 
 let activeChunkReloadDefaults: Required<ChunkReloadOptions> = { ...INITIAL_CHUNK_RELOAD_DEFAULTS };
@@ -87,6 +158,7 @@ export function configureLazyRouteDefaults(overrides: ChunkReloadOptions): void 
     onReactCrash: overrides.onReactCrash ?? activeChunkReloadDefaults.onReactCrash,
     onBeforeReload: overrides.onBeforeReload ?? activeChunkReloadDefaults.onBeforeReload,
     onApplyUpdate: overrides.onApplyUpdate ?? activeChunkReloadDefaults.onApplyUpdate,
+    onRefreshPrecache: overrides.onRefreshPrecache ?? activeChunkReloadDefaults.onRefreshPrecache,
   };
 }
 
@@ -244,6 +316,8 @@ export async function loadWithSingleRetry<T extends NamedModule, TProps = Record
     if (!resolved) {
       throw new Error(`Route module "${routeLabel}" did not export "${exportName}".`);
     }
+    // The route loaded on this copy: the recovery reload (if this page was on one) is finished.
+    finishFreshRecovery();
     return { default: resolved as React.ComponentType<TProps> };
   } catch (firstErr) {
     const fileName = extractChunkFileName(firstErr, routeLabel);
@@ -270,6 +344,7 @@ export async function loadWithSingleRetry<T extends NamedModule, TProps = Record
     if (chunkFailure && getStaleShellStatus() === 'stale') {
       failedRouteChunks.add(routeKey);
       markShellStale();
+      recoverFreshShellOnce(routeLabel);
       throw new RouteChunkError(routeLabel, fileName, true);
     }
 
@@ -299,14 +374,12 @@ export async function loadWithSingleRetry<T extends NamedModule, TProps = Record
       });
       if (isRecoverableChunkError(retryErr)) {
         const missingFile = extractChunkFileName(retryErr, routeLabel);
-        const wasStale = getStaleShellStatus() === 'stale';
         failedRouteChunks.add(routeKey);
         markShellStale();
-        // One automatic reload is still allowed for a shell nobody has proven stale yet; the typed
-        // error below is what the keeper sees, so a second reload is never needed to reach it.
-        if (!wasStale) {
-          attemptOneTimeChunkReload(routeLabel);
-        }
+        // IMP-618 A: the retry proved the file is gone, so retrying again is pointless. Mark the
+        // shell stale, ask the worker for a fresh precache and reload once with a marker; the
+        // typed error below is what the keeper sees if that reload is already spent.
+        recoverFreshShellOnce(routeLabel);
         throw new RouteChunkError(routeLabel, missingFile, true);
       }
       throw retryErr;
