@@ -3,29 +3,26 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: Two tabs of the app, one animal, one save in each. The second tab must not
- * replace what the first tab saved without telling the keeper. Two different animals saved in the two
- * tabs must still both survive.
+ * replace what the first tab saved without telling the keeper. Two different animals saved in the
+ * two tabs must still both survive.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * The two-tab save shape, at the store's write path (`saveAnimalAction`). Each tab is its own
- * snapshot plus its own adapter facade over ONE shared device, so a save in one tab is what the other
- * tab's pre-write sync reads.
+ * The two-tab save shape at the store's write path (`saveAnimalAction`). Each tab is its own
+ * snapshot plus its own adapter facade over ONE shared device, so the pre-write sync in the second
+ * tab reads what the first tab saved.
  *
- * The three cases:
- * 1. A same-animal save in a stale tab is refused, the keeper is told in one sentence, and nothing is
- *    written — the earlier tab's version stays on the device.
- * 2. The editor path (a `_concurrentBase`) still raises its typed conflict and writes nothing.
- * 3. Different animals saved in both tabs both survive, and neither tab's save is refused.
+ * The checks:
+ * 1. The same field typed in both tabs stops the second save and writes nothing — the earlier save
+ *    stays on the device and the keeper's draft is untouched.
+ * 2. Different fields typed in the two tabs both survive.
+ * 3. Two different animals saved in both tabs both survive.
+ * 4. The keeper's informed "Overwrite With My Edits" still writes their copy.
  *
- * The checks fail if the stale-write guard is removed, if it starts blocking a different animal, or
- * if the refusal writes the device anyway.
+ * The checks fail if the base comparison or the conflict is removed, if a refusal writes the device
+ * anyway, or if the guard starts blocking a different animal.
  */
 import { describe, expect, it, vi } from 'vitest';
-import {
-  ConcurrentEditConflictError,
-  STALE_ANIMAL_WRITE_MESSAGE,
-  type AnimalSaveDraft,
-} from '../../domain/animalConflicts';
+import { ConcurrentEditConflictError, type AnimalSaveDraft } from '../../domain/animalConflicts';
 import type { Animal, WorkspaceSnapshot } from '../../domain/models';
 import { saveAnimalAction, type AnimalsCrudDeps } from '../workspaceStore/useAnimalsCrud';
 
@@ -63,7 +60,6 @@ function snapshotOf(animals: Animal[]): WorkspaceSnapshot {
   return { animals, animalPhotos: [], settings: {} } as unknown as WorkspaceSnapshot;
 }
 
-/** The version a row carries: what both tabs and the device compare. */
 function versionOf(row: Animal | undefined): string {
   return row ? `${row._rev ?? 0}|${row.updatedAt ?? ''}` : '';
 }
@@ -93,17 +89,6 @@ function makeTab(device: Device, nowIsoUtc: () => string) {
   const notify = vi.fn();
   const reportPersistenceFailure = vi.fn();
   const loadedVersions = new Map(device.all().map((row) => [row.id, versionOf(row)]));
-  let loadedBeforeWrite: Map<string, string> = new Map(loadedVersions);
-
-  const syncFromPersistedStorageIfStale = async (): Promise<boolean> => {
-    let moved = false;
-    for (const row of device.all()) {
-      if (loadedVersions.get(row.id) !== versionOf(row)) moved = true;
-      loadedVersions.set(row.id, versionOf(row));
-    }
-    if (moved) snapshotRef.current = snapshotOf(device.all());
-    return moved;
-  };
 
   const deps: AnimalsCrudDeps = {
     enqueueStoreMutation: async (task) => task(),
@@ -119,7 +104,15 @@ function makeTab(device: Device, nowIsoUtc: () => string) {
       saveBreeding: async () => undefined,
       deleteAnimalsBatch: async () => undefined,
       // The tab reads the device before it writes, exactly like the real stale-image sync.
-      syncFromPersistedStorageIfStale,
+      syncFromPersistedStorageIfStale: async () => {
+        let moved = false;
+        for (const row of device.all()) {
+          if (loadedVersions.get(row.id) !== versionOf(row)) moved = true;
+          loadedVersions.set(row.id, versionOf(row));
+        }
+        if (moved) snapshotRef.current = snapshotOf(device.all());
+        return moved;
+      },
     },
     deviceId: 'device-1',
     nextEntityRev: (_id, rev) => (rev ?? 0) + 1,
@@ -145,17 +138,7 @@ function makeTab(device: Device, nowIsoUtc: () => string) {
     getOffloadAnimals: () => null,
   };
 
-  return {
-    deps,
-    snapshotRef,
-    notify,
-    reportPersistenceFailure,
-    /** The record this tab had when it last loaded, before any write in this test. */
-    loadedBeforeWrite: () => (loadedBeforeWrite.get('shared-1') ?? ''),
-    rememberLoaded: () => {
-      loadedBeforeWrite = new Map(loadedVersions);
-    },
-  };
+  return { deps, snapshotRef, notify, reportPersistenceFailure };
 }
 
 const draftBase = {
@@ -164,65 +147,79 @@ const draftBase = {
   sex: 'Female',
   status: 'Active',
   archived: false,
-  notes: '',
+  notes: 'notes from original',
 } as unknown as AnimalSaveDraft;
 
 describe('two tabs, one animal', () => {
-  it('refuses a stale same-animal save, keeps the earlier tab’s version, and tells the keeper', async () => {
+  it('stops the second save when the same field was typed in both tabs, and writes nothing', async () => {
     const device = makeDevice([animal()]);
     const tabA = makeTab(device, () => T2);
     const tabB = makeTab(device, () => T3);
-    tabA.rememberLoaded();
-    tabB.rememberLoaded();
+    // Both editors opened on the same record, before either save.
+    const openedInA = device.read('shared-1')!;
+    const openedInB = device.read('shared-1')!;
 
-    // Keeper in tab A edits the name and saves it.
+    // Keeper in tab A renames the animal and saves it. The device now holds version 2.
     await saveAnimalAction(tabA.deps, {
       ...draftBase,
       id: 'shared-1',
       name: 'Edited In A',
-      notes: 'notes from original',
+      _concurrentBase: openedInA,
+    } as AnimalSaveDraft);
+    expect(device.read('shared-1')?.name).toBe('Edited In A');
+
+    // Keeper in tab B types a different name and saves from the older copy.
+    const typedInB = {
+      ...draftBase,
+      id: 'shared-1',
+      name: 'Edited In B',
+      _concurrentBase: openedInB,
+    };
+    const attempt = saveAnimalAction(tabB.deps, typedInB as AnimalSaveDraft);
+
+    // The later save does not win in silence: it is refused, and nothing is written.
+    await expect(attempt).rejects.toBeInstanceOf(ConcurrentEditConflictError);
+    await expect(attempt).rejects.toMatchObject({
+      conflictingFields: [{ field: 'name', label: 'Name' }],
     });
     expect(device.read('shared-1')?.name).toBe('Edited In A');
-
-    // Keeper in tab B, whose tab still holds the record as it loaded it, edits the same animal.
-    const typedInB = { ...draftBase, id: 'shared-1', name: 'Edited In B', notes: 'typed in B' };
-    const result = await saveAnimalAction(tabB.deps, typedInB as AnimalSaveDraft);
-
-    // The later save does not win in silence.
-    expect(result).toBeNull();
-    expect(device.read('shared-1')?.name).toBe('Edited In A');
-    expect(device.read('shared-1')?.notes).toBe('notes from original');
-    // Tab B's typing is kept, and the keeper is told in one sentence.
-    expect(typedInB.notes).toBe('typed in B');
-    expect(tabB.notify).toHaveBeenCalledWith(STALE_ANIMAL_WRITE_MESSAGE);
+    expect(device.read('shared-1')?._rev).toBe(2);
     expect(tabB.reportPersistenceFailure).not.toHaveBeenCalled();
-
-    // Tab A's save is untouched, and tab B can reload the newer record and keep working.
+    // Tab B's typing is still in the keeper's draft, and the newer record is what a reload shows.
+    expect(typedInB.name).toBe('Edited In B');
     await tabB.deps.adapter.syncFromPersistedStorageIfStale?.();
-    await tabB.deps.reloadFromAdapterSilently();
     expect(tabB.snapshotRef.current?.animals.find((a) => a.id === 'shared-1')?.name).toBe(
       'Edited In A'
     );
   });
 
-  it('still raises the editor’s conflict and writes nothing when the same field was typed twice', async () => {
+  it('keeps both edits when the two tabs changed different fields', async () => {
     const device = makeDevice([animal()]);
     const tabA = makeTab(device, () => T2);
     const tabB = makeTab(device, () => T3);
-    const openedBase = device.read('shared-1')!;
+    const opened = device.read('shared-1')!;
 
-    await saveAnimalAction(tabA.deps, { ...draftBase, id: 'shared-1', name: 'Edited In A' });
-
-    const attempt = saveAnimalAction(tabB.deps, {
+    await saveAnimalAction(tabA.deps, {
       ...draftBase,
       id: 'shared-1',
-      name: 'Edited In B',
-      _concurrentBase: openedBase,
+      name: 'Edited In A',
+      _concurrentBase: opened,
     } as AnimalSaveDraft);
 
-    await expect(attempt).rejects.toBeInstanceOf(ConcurrentEditConflictError);
-    expect(device.read('shared-1')?.name).toBe('Edited In A');
-    expect(device.read('shared-1')?._rev).toBe(2);
+    await saveAnimalAction(tabB.deps, {
+      ...draftBase,
+      id: 'shared-1',
+      name: 'Shared Doe',
+      notes: 'typed in B',
+      _concurrentBase: opened,
+    } as AnimalSaveDraft);
+
+    const onDevice = device.read('shared-1');
+    expect(onDevice?.name).toBe('Edited In A');
+    expect(onDevice?.notes).toBe('typed in B');
+    expect(tabB.notify).toHaveBeenCalledWith(
+      expect.stringContaining('Merged concurrent updates (Name)')
+    );
   });
 
   it('saves two different animals in both tabs without refusing either', async () => {
@@ -236,19 +233,29 @@ describe('two tabs, one animal', () => {
     const names = device.all().map((row) => row.name).sort();
     expect(names).toContain('Added In A');
     expect(names).toContain('Added In B');
-    expect(tabA.notify).not.toHaveBeenCalledWith(STALE_ANIMAL_WRITE_MESSAGE);
-    expect(tabB.notify).not.toHaveBeenCalledWith(STALE_ANIMAL_WRITE_MESSAGE);
   });
 
-  it('does not warn on a normal second save in the same tab', async () => {
+  it('writes the keeper’s own copy when they choose to overwrite', async () => {
     const device = makeDevice([animal()]);
-    const tab = makeTab(device, () => T2);
-    tab.rememberLoaded();
+    const tabA = makeTab(device, () => T2);
+    const tabB = makeTab(device, () => T3);
+    const opened = device.read('shared-1')!;
 
-    await saveAnimalAction(tab.deps, { ...draftBase, id: 'shared-1', name: 'First Save' });
-    await saveAnimalAction(tab.deps, { ...draftBase, id: 'shared-1', name: 'Second Save' });
+    await saveAnimalAction(tabA.deps, {
+      ...draftBase,
+      id: 'shared-1',
+      name: 'Edited In A',
+      _concurrentBase: opened,
+    } as AnimalSaveDraft);
 
-    expect(device.read('shared-1')?.name).toBe('Second Save');
-    expect(tab.notify).not.toHaveBeenCalledWith(STALE_ANIMAL_WRITE_MESSAGE);
+    await saveAnimalAction(tabB.deps, {
+      ...draftBase,
+      id: 'shared-1',
+      name: 'Edited In B',
+      _concurrentBase: opened,
+      _forceConcurrentOverwrite: true,
+    } as AnimalSaveDraft);
+
+    expect(device.read('shared-1')?.name).toBe('Edited In B');
   });
 });

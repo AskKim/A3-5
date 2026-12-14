@@ -19,11 +19,7 @@
  */
 import { useCallback } from 'react';
 import type { AnimalSaveDraft } from '../../domain/animalConflicts';
-import {
-  STALE_ANIMAL_WRITE_MESSAGE,
-  ConcurrentEditConflictError,
-  mergeConcurrentAnimalEdit,
-} from '../../domain/animalConflicts';
+import { ConcurrentEditConflictError, mergeConcurrentAnimalEdit } from '../../domain/animalConflicts';
 import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import type {
   Animal,
@@ -90,12 +86,6 @@ export async function saveAnimalAction(
 ): Promise<string | null> {
   return runMutation(deps, async () => {
     const { _concurrentBase, _forceConcurrentOverwrite, ...cleanDraft } = draft;
-    // The record this tab loaded. Read BEFORE the sync below, because that sync replaces the tab's
-    // copy with the device's copy and would hide the fact that the record moved on.
-    const loadedSnapshot = deps.snapshotRef.current ?? deps.fallbackSnapshot;
-    const loadedRecord = cleanDraft.id
-      ? loadedSnapshot?.animals.find((a) => a.id === cleanDraft.id)
-      : undefined;
     const adapter = deps.adapter;
     if (adapter.syncFromPersistedStorageIfStale) {
       const synced = await adapter.syncFromPersistedStorageIfStale().catch(() => false);
@@ -107,20 +97,6 @@ export async function saveAnimalAction(
     const previous = cleanDraft.id
       ? latestSnapshot?.animals.find((a) => a.id === cleanDraft.id)
       : undefined;
-
-    // Stale-write guard. If the device's record moved on since this tab loaded it, a whole-record
-    // save would replace a newer animal in silence. The editor sends `_concurrentBase`, so it keeps
-    // the richer field merge and conflict prompt below; every other animal save stops here, writes
-    // nothing, and tells the keeper. `_forceConcurrentOverwrite` is the keeper's own informed
-    // choice in the editor, so it is never refused.
-    const movedOn =
-      previous &&
-      loadedRecord &&
-      (loadedRecord._rev !== previous._rev || loadedRecord.updatedAt !== previous.updatedAt);
-    if (movedOn && !_concurrentBase && !_forceConcurrentOverwrite) {
-      deps.notify(STALE_ANIMAL_WRITE_MESSAGE);
-      return null;
-    }
     const hasExplicitRaw = typeof cleanDraft.genotypeRaw === 'string';
     const trimmedRaw = (cleanDraft.genotypeRaw || '').trim();
     const needsGeneticsEngine =

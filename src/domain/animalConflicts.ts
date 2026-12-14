@@ -524,14 +524,6 @@ export interface AnimalConcurrentConflictField {
   label: string;
 }
 
-/**
- * The one sentence a keeper reads when a save meets a record another tab changed first. Plain on
- * purpose: what happened, what to press, and what comes next.
- */
-export const STALE_ANIMAL_WRITE_MESSAGE =
-  'This animal changed in another tab. Reload to see the newer version, then make your change again.';
-
-
 export class ConcurrentEditConflictError extends Error {
   readonly conflictingFields: AnimalConcurrentConflictField[];
   readonly remoteAnimal: Animal;
@@ -541,11 +533,7 @@ export class ConcurrentEditConflictError extends Error {
     remoteAnimal: Animal,
     message?: string
   ) {
-    const labels = conflictingFields.map((f) => f.label).join(', ');
-    super(
-      message ||
-        `Concurrent edit conflict detected on ${labels || 'record fields'} — another tab saved newer changes.`
-    );
+    super(message || 'This animal changed in another tab.');
     this.name = 'ConcurrentEditConflictError';
     this.conflictingFields = conflictingFields;
     this.remoteAnimal = remoteAnimal;
