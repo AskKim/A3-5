@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-13 18:38 CST — bea
+
+- Did: Re-append the document-depth entry on the merged tree.
+- Ref: Ref: the previous entry, unchanged; the merge train refused the first copy on the wire files.
+- Do not repeat: Do not repeat: none.
+
 ### 2026-12-13 18:03 CST — bea
 
 - Did: Corrected the pedigree tests to Kim's five-generation floor, with no screen change. In src/components/__tests__/pedigreeScreenResiduals.render.test.tsx the three zoom tests (pinch, ctrl-wheel, touch-action/pan) keep the same behaviour and now read the 5-generation chart the floor draws, plus a new test says the floor note is shown; in src/components/__tests__/pedigreeScreenModes.render.test.tsx the 4-generation and 3-generation region names became 5, and the unknown-slot test reads 'Unknown' because the deeper cards are compact at five. Nothing touched the depth constants, the resolver, the buttons, or the screen. GAP: the merge train runs verify:gates only, never the full test suite, so a green train does not mean a green suite - this red landed that way from 9e413f393 Draw the pedigree to eight and never below five.
