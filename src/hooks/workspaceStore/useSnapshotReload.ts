@@ -42,6 +42,7 @@ import {
 import type { BoundedPhotoDataCache } from '../../storage/photoHydration';
 import type { StorageAdapter } from '../../storage/storageAdapter';
 import { clearPhotoCache } from './usePhotoCache';
+import { subscribeDatabaseChange } from '../../storage/databaseStore';
 
 /** The four pieces of selection a reload has to re-validate against the fresh snapshot. */
 export interface ReloadSelections {
@@ -213,6 +214,16 @@ export function useSnapshotReload(deps: SnapshotReloadDeps): SnapshotReload {
     syncOperationsHydratedRef,
     syncOperationsRef,
   ]);
+
+  // One database owner, one change event: after every committed save or clear, whoever wrote it,
+  // the open workspace re-reads the same copy. This is why Clear, Detonate, the Herd screen and the
+  // stress page cannot show different rows, and why no reload is needed.
+  useEffect(() => {
+    if (isLoading) return;
+    return subscribeDatabaseChange(() => {
+      void enqueueStoreMutation(() => reloadFromAdapterSilently());
+    });
+  }, [isLoading, enqueueStoreMutation, reloadFromAdapterSilently]);
 
   // Silently reload Tab B whenever another tab commits a new IndexedDB epoch
   useEffect(() => {

@@ -18,9 +18,17 @@ import {
   type DeviceHardwareSignals,
 } from '../../domain/deviceCapability';
 import type { DeviceCapabilityController } from '../../storage/deviceCapabilityDetector';
+import {
+  describeDatabaseLane,
+  resetDatabaseStoreForTests,
+  setDatabaseLaneForTests,
+} from '../../storage/databaseStore';
 import { DeviceCapabilityCard } from '../DeviceCapabilityCard';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  resetDatabaseStoreForTests();
+});
 
 const MB = 1024 * 1024;
 
@@ -221,6 +229,21 @@ describe('DeviceCapabilityCard', () => {
     fireEvent.click(details);
     expect(screen.queryByRole('button', { name: 'Details' })).toBeNull();
     expect(screen.getByText(controller.assessment.definition.title)).toBeTruthy();
+  });
+
+  it('says which database lane the app is on, in its own words', () => {
+    setDatabaseLaneForTests('indexeddb');
+
+    render(
+      <DeviceCapabilityCard
+        location="settings"
+        controller={makeController(3)}
+        settings={buildEmptyFallbackSettings()}
+        totalWorkspaceRecords={5}
+      />,
+    );
+
+    expect(screen.getByText(describeDatabaseLane('indexeddb'))).toBeTruthy();
   });
 
   it('closes the full card from Settings on a tier that may be dismissed', () => {

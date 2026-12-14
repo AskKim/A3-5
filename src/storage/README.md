@@ -17,7 +17,8 @@ the native store as `backingStore`. That seam, and the iOS eviction reason behin
 | `webSqliteAdapter.ts` | The adapter: executes `sql.js` WASM against `PEDIGREE_SQLITE_SCHEMA`, persists the raw `.sqlite` bytes, exposes export/import of the file. |
 | `sampleSeedSnapshot.ts` | The one lazy door to the sample-herd builder, used only by an explicit sample reset. |
 | `sqliteSchema.ts` | The canonical DDL, shared 1:1 with native `expo-sqlite`, Apple `WKWebView` and Android SQLite containers. Change the schema here or not at all. |
-| `sqliteIdbPersistence.ts` | IndexedDB persistence of the database image, quota recovery and browser cache cleanup. |
+| `databaseStore.ts` | The one owner of the saved database image: every read and every save goes through it. Picks the lane (`opfs` under `/db`, or `indexeddb` for an older browser), verifies every save by reading it back, migrates the old IndexedDB copy once (verified byte for byte, old copy left unread), clears `/db` only, and sends the one `storage` change event every reader follows. |
+| `sqliteIdbPersistence.ts` | IndexedDB persistence primitives (the fallback lane's file key, the write epoch), quota recovery and browser cache cleanup. |
 | `sqliteRowMappers.ts` | Row → domain mappers and numeric/enum sanitizers. |
 | `sqliteRowWriters.ts` | Domain → row upsert writers. |
 | `sqliteMutationHelpers.ts` | Transaction envelope plus the generic batch-write and multi-row-delete shapes every write path shares. |

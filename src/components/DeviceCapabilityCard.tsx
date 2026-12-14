@@ -37,6 +37,7 @@ import {
 } from '../domain/deviceCapability';
 import { WorkspaceSettings } from '../domain/models';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
+import { describeDatabaseLaneForDevice } from '../app/ports/deviceCapabilityDetector';
 
 interface DeviceCapabilityCardProps {
   location: 'home' | 'settings';
@@ -153,6 +154,8 @@ export function DeviceCapabilityCard({
       : formFactor === 'tablet'
         ? 'A tablet'
         : 'A phone';
+  // Which lane the one database owner is on: the file system lane, or the older-browser fallback.
+  const databaseLaneLine = describeDatabaseLaneForDevice();
 
   return (
     <section
@@ -281,6 +284,7 @@ export function DeviceCapabilityCard({
           <p className="text-[10px] font-mono text-[var(--workspace-muted)]">
             Measured here: {signalSummary}
           </p>
+          <p className="text-[10px] font-mono text-[var(--workspace-muted)]">{databaseLaneLine}</p>
         </div>
       </div>
 

@@ -57,6 +57,12 @@ import { hasStorageOperation } from '@engine/storage/storageAdapter.interface';
 import type { IStorageAdapter } from '@engine/storage';
 import { SnapshotLoadOptions, StorageAdapter } from './storageAdapter';
 import {
+  clearDatabaseBytes,
+  openDatabaseStore,
+  readDatabaseBytes,
+  writeDatabaseBytes,
+} from './databaseStore';
+import {
   DB_WRITE_LOCK_NAME,
   executeIdbWriteWithQuotaRecovery,
   IDB_DB_NAME,
@@ -275,7 +281,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     }
 
     if (this.SQL) {
-      const savedBytes = await idbGet<Uint8Array>(IDB_PRIMARY_KEY).catch(() => undefined);
+      const savedBytes = await readDatabaseBytes().catch(() => null);
       if (savedBytes && savedBytes.byteLength > 0) {
         const headerCheck = validateSqliteFileHeader(savedBytes, IDB_PRIMARY_KEY);
         if (headerCheck.ok) {
@@ -514,11 +520,13 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
           ]);
           return { savedBytes: bytesVal, epochMeta: epochVal };
         }
+        // The one owner decides the lane and runs the one-time migration before the first read.
+        await openDatabaseStore().catch(() => null);
         const [bytesVal, epochVal] = await Promise.all([
-          idbGet<Uint8Array>(IDB_PRIMARY_KEY),
+          readDatabaseBytes(),
           this.readPersistedWriteEpoch(),
         ]);
-        return { savedBytes: bytesVal, epochMeta: epochVal };
+        return { savedBytes: bytesVal ?? undefined, epochMeta: epochVal };
       })();
 
       const [sqlRuntime, { savedBytes, epochMeta }] = await Promise.all([
@@ -775,11 +783,11 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       } else if (this.db) {
         const bytes = this.db.export();
         recordDatabaseBytesWritten(bytes.byteLength);
+        // The one save path: it writes, reads the file back, compares, and only then reports saved.
+        // A save that does not hold throws, and the caller names the failure on screen.
+        await writeDatabaseBytes(bytes, reason ?? 'persistToDisk');
         await idbSetAtomic(
-          [
-            { key: IDB_PRIMARY_KEY, value: bytes },
-            { key: IDB_WRITE_EPOCH_KEY, value: epochMeta },
-          ],
+          [{ key: IDB_WRITE_EPOCH_KEY, value: epochMeta }],
           purgePrimaryQuotaCaches
         );
       } else if (this.fallbackSnapshot) {
@@ -1381,7 +1389,8 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       this.ephemeralMode = false;
       if (getSafeIndexedDb()) {
         try {
-          await idbDelete(IDB_PRIMARY_KEY);
+          // `/db` only, and only because a reset asked: the store never touches another namespace.
+          await clearDatabaseBytes('rebuildCleanDatabase');
           await idbDelete(IDB_FALLBACK_SNAPSHOT_KEY);
         } catch (err) {
           if (!isIndexedDbBlockedError(err)) {
