@@ -30,7 +30,7 @@ skipped the load is the one shortcut nothing else can see.
 ## 2. Your platform loads one of these; the rest are generated
 
 Every carrier except `AGENTS.md` and the master prompt is written by `npm run regen:agent-config` from
-`docs/agent/CORE_DIGEST.md` and `docs/agent/platforms/<name>.md` — edit those, never the carrier. The
+`docs/agent/ENGINE_DIGEST.md` and `docs/agent/platforms/<name>.md` — edit those, never the carrier. The
 table is generated too, so its byte figures cannot drift.
 
 <!-- BEGIN:AGENT_SIZES -->

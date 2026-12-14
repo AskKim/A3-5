@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The friend-ready floor for the V3 tag
 
-**Last-Edited Timestamp:** 2026-12-13
+**Last-Edited Timestamp:** 2026-12-14
 
 ## PART 1 — FOR HUMANS
 
@@ -16,21 +16,25 @@ Every row comes from something already written down: the 26 findings of
 [`KEEPER_WALK_2026-12-13.md`](./KEEPER_WALK_2026-12-13.md), the two proofs that walk did not take, and
 the open register rows. Nothing here is a new requirement, and nothing here is a new feature.
 
-**All seven musts are closed.** The last one, three live screens with no page, closed by Kim's ruling of
+**All ten musts are closed.** The seventh, three live screens with no page, closed by Kim's ruling of
 2026-12-13: Shows went out of sight, Tasks kept its place as a real module with its own page, and E-Legs
-was switched off while the legs an animal earned stayed on the animal. One can-wait row (the first-run
-device card) is also closed.
+was switched off while the legs an animal earned stayed on the animal. The last three (M8, M9, M10) were
+the worst findings of the first-time keeper's walk
+([`WALK_FIRST_TIME_KEEPER.md`](./WALK_FIRST_TIME_KEEPER.md)): the dead end on home, the parent fields
+hidden behind a collapsed group, and a red ARBA card on a herd that never asked for ARBA. Each was seen
+in a browser at 390 and 1280 px through `scripts/reachability.ts`, and each closed in the commit that
+landed it. Two can-wait rows (the first-run device card and the ARBA wording) are also closed.
 
 The must list is short on purpose. Each must either misleads a friend about their own records, is a
-dead end they cannot get out of, or was a promise nobody had exercised. The 21 can-waits are real and
-still open: a friend loses seconds there, not trust.
+dead end they cannot get out of, or was a promise nobody had exercised. Of the 21 can-waits, 19 are real
+and still open: a friend loses seconds there, not trust.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
 The evidence column names the walk finding (`W1`…`W26`) or the "Not walked" proof it came from. A row
 marked **can wait** is not a bug someone said was fine; it is a bug whose cost is seconds.
 
-### Must be true before the tag (7 — all closed)
+### Must be true before the tag (10 — 10 closed)
 
 | # | What a friend would hit | Screen or path | How bad | State | Source |
 | --- | --- | --- | --- | --- | --- |
@@ -41,8 +45,11 @@ marked **can wait** is not a bug someone said was fine; it is a bug whose cost i
 | M5 | Met the 404 page at phone width: it laid out at 980 px and every link pointed at `/Pedigree/…` while this build serves at `/` | The 404 document at any wrong address, 390 px | High | **CLOSED** by `2ad0df8db`: the page carries a viewport meta and follows Vite's resolved base (`%SITE_BASE%`) | W19 |
 | M6 | Restores a backup they made earlier: `Confirm & Replace Workspace Data` was never pressed | Import / Export → `Restore / Replace (.JSON / .ZIP)` → inspector → confirm | Unproven | **CLOSED** — proven in a browser at 390 and 1280 px: the app's own `Complete Archive (.ZIP)` of 293 animals was restored over an emptied workspace, toast `Restored 293 animals & 1 photo from ZIP backup.` and `Restored archive "pedigree-archive-2026-12-13-112107.zip".`, workspace back to `293 animals · 3 breedings`, no sideways scroll | Walk, "Not walked" 1 |
 | M7 | Reloads the app with no network | Any route, network cut, reload | Unproven | **CLOSED** — proven in a browser at 390 and 1280 px: with the worker active and the context offline, `/herd/` reloaded and showed the herd (`Active (11)`, `Archived (282)`), no sideways scroll | Walk, "Not walked" 3; register row `release-offline-reload` |
+| M8 | Lands after setup and cannot act: the screen says "Register your first animal when you are" with no button, the species card is 1,304 px down at 390, and the expanded device card fills the first screen at 1280 | Home, first screen after setup, 390 and 1280 | High | **CLOSED** — fixed by `b0d9ea3dc`, landed in this commit. Reachability probe at 390 px: the button is at y 219, inside the first screen; at 1280 px: y 195, inside the first screen | First-time walk row 1 |
+| M9 | Adds a second animal as the first one's parent and finds no parent field: Sire and Dam sat inside "More details (optional) — pedigree, registry numbers and notes", collapsed and 1,048 px down the dialog, and the summary never said "parent" | Animal editor, 390 and 1280 | High | **CLOSED** — fixed by `c822702f4`, landed in this commit. Reachability probe: the `Parents` heading is at y 1061 px at 390 and y 554 at 1280, with 0 of 2 details groups opened | First-time walk row 5 |
+| M10 | A herd of two meets a red "ARBA Registration Blockers Detected (15 3-gen nodes)" card and "Fill the red boxes to clear it": a rule the keeper never switched on, read as a fault | Pedigree, any young herd | High | **CLOSED** — fixed by `a9994c64f`, landed in this commit. Reachability probe: the readiness note is at y 647 at 390 and y 371 at 1280, no `workspace-danger` class, and the text calls it information | First-time walk row 11 |
 
-### Can wait (21 — 1 closed, 20 open)
+### Can wait (21 — 2 closed, 19 open)
 
 Each of these costs a friend seconds, a tap or a sentence that reads wrong. None of them misleads a
 record or strands a friend.
@@ -60,7 +67,7 @@ record or strands a friend.
 | C9 | The wool panel asks for IAGARB scores on a New Zealand Red | Animal page below the care log | Low | open | W11 |
 | C10 | `Earned Official Show Leg (+1 leg)` sits beside `Save Entry` with no sign whether it also saves | Animal page → Log Weight / Care | Low | open | W12 |
 | C11 | The tree is below the fold; the chart starts at `Fit 31%` | Pedigree, 390 | Medium | open | W14 |
-| C12 | `ARBA Registration Blockers Detected (15 3-gen nodes)` reads as an error on any young herd | Pedigree, no parents | Medium | open | W15 |
+| C12 | `ARBA Registration Blockers Detected (15 3-gen nodes)` reads as an error on any young herd | Pedigree, no parents | Medium | **CLOSED** — tracked as M10, fixed by `a9994c64f`: the card is a neutral readiness note that says it is information about the tree, not an error | W15 |
 | C13 | The banner sends a friend to `Settings → Backups & Import` for the `.ZIP`, which lives in the hub — and prints that line on the hub itself | Backup banner, every screen | Medium | open | W16 |
 | C14 | `Developer` under Quick Launchers does nothing | Settings, 390 | Medium | open | W17 |
 | C15 | `Select Livestock Herd` opens over the setup card, so two headings stack | Setup, step 1 | Medium | open | W20 |
@@ -73,10 +80,11 @@ record or strands a friend.
 
 ### What is left before the tag
 
-Nothing on this list is open. Every must is closed with the commit or the browser run that closed it,
-and the two unproven proofs are now proven at both widths. What is left before the tag is not a defect
-on this page: it is the release steps. The 20 can-waits above stay open on purpose, because a friend
-loses seconds there and no record is wrong afterwards.
+No must is open. M8, M9 and M10 were fixed on a branch, seen in a browser at 390 and 1280 px through
+`scripts/reachability.ts`, and marked closed in the commit that landed them — a local commit is not a
+landing. The other seven musts are closed with the commit or the browser run that closed them, and the
+two unproven proofs are proven at both widths. The 19 open can-waits above stay open on purpose, because
+a friend loses seconds there and no record is wrong afterwards.
 
 ### What this list does not do
 
