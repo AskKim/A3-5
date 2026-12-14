@@ -1343,7 +1343,19 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       this.db = importedDb;
       this.fallbackSnapshot = null;
       try {
+        // The imported workspace is read before its image is written: only an image this app can
+        // read back may become the saved store, so a read that throws cannot leave the keeper's
+        // herd replaced by half an import.
+        const importedSnapshot = this.loadSnapshotUnlocked(options);
         await this.persistToDiskLocked(undefined, 'importRawSqliteBytes');
+        if (previousDb) {
+          try {
+            previousDb.close();
+          } catch {
+            // Ignore close error on superseded DB
+          }
+        }
+        return importedSnapshot;
       } catch (err) {
         this.db = previousDb;
         this.fallbackSnapshot = previousFallback;
@@ -1354,14 +1366,6 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         }
         throw err;
       }
-      if (previousDb) {
-        try {
-          previousDb.close();
-        } catch {
-          // Ignore close error on superseded DB
-        }
-      }
-      return this.loadSnapshotUnlocked(options);
     });
   }
 

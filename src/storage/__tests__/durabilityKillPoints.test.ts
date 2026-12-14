@@ -9,7 +9,8 @@
  * button pressed twice and a backup file with one byte missing.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Durability harness for the three kill points, defect DUR-1 and the truncated-backup case.
+ * Durability harness for the three kill points, defects DUR-1 and DUR-4 and the truncated-backup
+ * case.
  *
  * The IndexedDB lane is real: `fake-indexeddb` (already a dev dependency) backs the real
  * `WebSqliteAdapter` and the real `src/storage/databaseStore.ts`. A kill before commit is modelled
@@ -32,6 +33,7 @@ vi.mock('sql.js/dist/sql-wasm.wasm?url', () => ({
   default: path.resolve(process.cwd(), 'node_modules/sql.js/dist/sql-wasm.wasm'),
 }));
 
+import type { BindParams, Database } from 'sql.js';
 import { IDBFactory, IDBObjectStore } from 'fake-indexeddb';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { makeAnimal } from '../../domain/__tests__/testFixtures';
@@ -47,6 +49,7 @@ import {
 import { IDB_PRIMARY_KEY } from '../sqliteIdbPersistence';
 import { setOpfsRootResolverForTest } from '../../engine/storage/opfsStream';
 import { WebSqliteAdapter } from '../webSqliteAdapter';
+import { createSqlJsStatic } from '../webSqliteRuntime';
 
 /** The three animals the first workspace holds, and the edit the kill interrupts. */
 const LOCAL_ROWS = [
@@ -92,6 +95,27 @@ function killNextPrimaryWrite(): () => void {
   };
   return () => {
     prototype.put = original;
+  };
+}
+
+/**
+ * Makes the import's own snapshot read throw. The seam is the herd statement, which only
+ * `readSnapshotFromDatabase` prepares, so the kill lands on the read whichever side of the write it
+ * runs on. Returns the disarm.
+ */
+async function killNextSnapshotRead(): Promise<() => void> {
+  const SQL = await createSqlJsStatic();
+  const prototype = SQL.Database.prototype;
+  const original = prototype.prepare;
+  prototype.prepare = function (this: Database, sql: string, params?: BindParams) {
+    if (sql.includes('FROM animals ORDER BY name ASC')) {
+      prototype.prepare = original;
+      throw new Error('durability harness: snapshot read killed');
+    }
+    return original.call(this, sql, params);
+  };
+  return () => {
+    prototype.prepare = original;
   };
 }
 
@@ -334,6 +358,66 @@ describe('kill point 4 — an import that fails part way (DUR-3)', () => {
     expect(afterSave.snapshot.animals.some((animal) => animal.id.startsWith('second-'))).toBe(
       false
     );
+  });
+});
+
+describe('kill point 5 — an import whose snapshot read throws (DUR-4)', () => {
+  /** The keeper's three rows in the store, and the 2-animal herd file they import over them. */
+  async function keeperWithImportFile(id: string) {
+    const target = new WebSqliteAdapter(id);
+    await target.initialize({ initialSeed: 'empty' });
+    await target.saveAnimalsBatch([
+      makeAnimal('incoming-1', { name: 'Juniper', notes: 'imported row' }),
+      makeAnimal('incoming-2', { name: 'Rowan', notes: 'imported row' }),
+    ]);
+    const incomingBytes = await target.exportRawSqliteBytes();
+    expect(incomingBytes).not.toBeNull();
+
+    const baseline = await target.loadSnapshot();
+    await target.replaceSnapshot({ ...baseline, animals: LOCAL_ROWS });
+    const oldRows = rows(await target.loadSnapshot());
+    expect(oldRows).toHaveLength(3);
+    return { target, incomingBytes: incomingBytes!, oldRows };
+  }
+
+  it('keeps the keeper\u2019s complete herd when the read after the import\u2019s write throws', async () => {
+    const { target, incomingBytes, oldRows } = await keeperWithImportFile(
+      'durability-import-read-kill'
+    );
+
+    const disarm = await killNextSnapshotRead();
+    await expect(target.importRawSqliteBytes(incomingBytes)).rejects.toThrow(
+      /snapshot read killed/
+    );
+    disarm();
+
+    const afterKill = await reopen();
+    expect(rows(afterKill.snapshot)).toEqual(oldRows);
+    expect(afterKill.snapshot.animals.some((animal) => animal.id.startsWith('incoming-'))).toBe(
+      false
+    );
+  });
+
+  it('keeps every original animal when the keeper adds one and saves after that failed import', async () => {
+    const { target, incomingBytes } = await keeperWithImportFile('durability-import-read-kill-save');
+
+    const disarm = await killNextSnapshotRead();
+    await expect(target.importRawSqliteBytes(incomingBytes)).rejects.toThrow(
+      /snapshot read killed/
+    );
+    disarm();
+
+    await target.saveAnimal(
+      makeAnimal('local-4', { name: 'Sage', notes: 'added after the failed import' })
+    );
+
+    const afterSave = await reopen();
+    expect(afterSave.snapshot.animals.map((animal) => animal.id).sort()).toEqual([
+      'local-1',
+      'local-2',
+      'local-3',
+      'local-4',
+    ]);
   });
 });
 
