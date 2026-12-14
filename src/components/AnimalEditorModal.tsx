@@ -22,6 +22,7 @@ import { AnimalEditorGeneticsSection } from './animalEditor/AnimalEditorGenetics
 import { AnimalEditorSpeciesFields } from './animalEditor/AnimalEditorSpeciesFields';
 import { DeleteAnimalDialog } from './animalEditor/DeleteAnimalDialog';
 import { countAnimalUsage, type AnimalUsage } from '../domain/animalUsage';
+import { resolveHerdBreedSpelling } from '../domain/breedSpelling';
 import type { WorkspaceSnapshot } from '../domain/models';
 import { ModuleOwned } from './ModuleOwned';
 import {
@@ -804,7 +805,7 @@ export function AnimalEditorModal({
             tattoo: tattoo.trim(),
             name: name.trim(),
             species: speciesProfile.name, // Strictly locked to active species
-            breed: breed.trim(),
+            breed: resolveHerdBreedSpelling(speciesAnimals, breed, initialAnimal?.breed || ''),
             variety: variety.trim(),
             sex,
             status,

@@ -23,7 +23,6 @@ import {
   doesAnimalNeedAttention,
   formatWeightInputValue,
   isAnimalArchived,
-  isSameSpecies,
   normalizeCullKind,
   normalizeOwnershipType,
   normalizeRufusLevel,
@@ -117,7 +116,7 @@ export function buildAnimalEditorFormState(init: AnimalEditorFormInit): AnimalEd
   return {
     tattoo: initialAnimal?.tattoo || '',
     name: initialAnimal?.name || (defaultPrefix ? `${defaultPrefix} ` : ''),
-    breed: initialAnimal?.breed || (isSameSpecies(speciesProfile.name, 'Rabbit') ? 'New Zealand' : speciesProfile.exampleBreeds[0] || ''),
+    breed: initialAnimal?.breed || '',
     variety: initialAnimal?.variety || '',
     sex: forcedSex || initialAnimal?.sex || 'Female',
     status: initialAnimal?.status || 'Active',

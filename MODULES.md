@@ -5,13 +5,13 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 709
+- **Total Non-Test Source Modules:** 710
 - **Reusable Framework (non-content-specific):** 78 (11.0%)
   - Engine Foundation (`src/engine/`): 42
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 14
-- **Content-Specific Modules:** 631 (89.0%)
-  - Domain Engines (`src/domain/`): 164
+- **Content-Specific Modules:** 632 (89.0%)
+  - Domain Engines (`src/domain/`): 165
   - App Composition & Configs (`src/app/`): 50
   - Storage Adapters & Workers (`src/storage/`): 47
   - Native Bridge (`src/native/`): 1
@@ -129,9 +129,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (631)
+## 2. Content-Specific Modules (632)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (164)
+### Domain Engines & Compatibility Facades (`src/domain/`) (165)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -153,6 +153,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/bootEntryLocks.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/breederShowcase.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/breedingCalendar.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/breedSpelling.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/calendarExport.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/calendarImportMatching.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/calendarImportSample.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
