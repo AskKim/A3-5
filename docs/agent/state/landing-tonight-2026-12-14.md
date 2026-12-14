@@ -23,8 +23,8 @@ left.
 
 | # | Branch | Tip | State |
 | --- | --- | --- | --- |
-| 1 | `fix/f10-2-share-htm` | `ef77befff` | landing |
-| 2 | `freebuff/f10-7-import-counts` | `6279d84bd` | waiting |
+| 1 | `fix/f10-2-share-htm` | `ef77befff` | landed as `1aa753f32` |
+| 2 | `freebuff/f10-7-import-counts` | `6279d84bd` | landing |
 | 3 | `fix/f10-3-settings-section-name` | `33929b6a9` | waiting |
 | 4 | `measure/sample-row-counts` | `480bec802` | waiting |
 
@@ -45,8 +45,14 @@ left.
 
 ### Landings
 
-Nothing landed yet.
+**1. `fix/f10-2-share-htm`** — landed. Queue branch `queue-1797283790326-f625b5f`, commit
+`f625b5f1a`, merge `1aa753f32` on `main`; the tip after the train's registry commit was `1e904c63e`.
+Gates on that landed tip: `npm run verify:gates` PASS, `npm run audit:docs -- --check` 0 findings
+(2,275 files). One queue branch, no quarantine.
+
+**2. `freebuff/f10-7-import-counts`** — landing. The merge of `origin/main` conflicted only in
+`docs/agent/README.md`; both rows were kept and `main`'s newer `V3_TAG.md` line was taken.
 
 ### What is left
 
-All four branches.
+Branches 2, 3 and 4.
