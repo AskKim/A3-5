@@ -1,0 +1,196 @@
+SPDX-FileCopyrightText: 2024-2026 AskKim
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Audit sweep — every open row, judged on `origin/main` 2026-12-14
+
+**Last-Edited Timestamp:** 2026-12-14
+
+**Tip read:** `1762f1b55` — `git log --oneline -1 origin/main`, on branch
+`audit-sweep-2026-12-14`, in the development copy `AskKim/A3-5`. The live repo
+`AskKim/Pedigree` was not touched.
+
+**This job changed no app code.** It judged rows and wrote them down.
+
+**What could not be done here:** this sandbox has no browser it may run. Playwright's
+Chromium needs `libglib-2.0.so.0`, which is not installed, and `playwright install-deps`
+needs root, which the sandbox refuses. The cloud browser cannot open the local server
+(`ERR_BLOCKED_BY_ADMINISTRATOR` on `127.0.0.1`, and `Sign-in required` on the preview
+host). So **no screenshot was taken at this tip**. A row that only a screen can settle is
+marked *not looked at*, with the code that decides it named. Everything else is read from
+the tip's own source.
+
+## PART 1 — FOR HUMANS
+
+### The one-line answer
+
+Twenty-six rows are open. One is a row that was never fixed, four wait on your word, and
+twenty-one are small things a keeper meets and gets past.
+
+### What is still open, in plain words
+
+**Worse than a wrong word:**
+
+- **F10-6, the pedigree and certificate dialogs.** Four buttons sit on one dialog and two
+  make the same file, two make the same page. A keeper holding the pedigree cannot tell
+  which one to send a buyer and which to print. Cost: one guess at the one moment they
+  want to show an animal off. *This is the only F10 row still open.*
+- **C2, the herd counters.** The sex counters include the kits, and `Kits` counts the same
+  animals again. A doe with three kits shows as four does, and the litter is counted
+  twice. Cost: a keeper cannot tell breeding stock from young stock at a glance.
+- **C5, `Register First Rabbit` on the dashboard.** It goes to the herd screen and stops.
+  The keeper must find and press a second button. Cost: the very first action of a new
+  workspace takes two presses and one guess.
+- **C11, the pedigree tree at phone width.** The screen opens with the tree fitted to the
+  width, so at 390 it is too small to read, and the tree still sits below the banner, the
+  picker, the inbreeding line, six chips and two buttons. Cost: the keeper must zoom
+  before they can read one box, on the screen that exists to show ancestry.
+- **C17, the first screen after setup.** A marketing line, the pre-alpha warning and a
+  stats strip all come before `Your Livestock`. Cost: the thing they came to do is below
+  the fold.
+- **The two-tab save.** The same herd open in two tabs loses one of two edits on the same
+  animal with no warning and no sentence. Cost: a real record, silently, so the keeper
+  learns it from a wrong pedigree later.
+
+**Confusing, not dangerous:**
+
+- **C1, the first herd row starts about 770 px down** at phone width. Cost: the herd they
+  just built is not on the screen at 844 px tall.
+- **C8, the animal's own facts start about 430 px down.** Cost: weight and inbreeding are
+  cut by the bottom bar.
+- **C9, the wool panel asks for fleece weights and IAGARB scores on a New Zealand Red.**
+  Cost: a keeper answers questions about a wool breed they do not keep.
+- **C10, `Earned Official Show Leg (+1 leg)`.** It is a checkbox inside the care entry now,
+  but nothing says whether it also saves the entry. Cost: one guess while logging a weight.
+- **C3, `Juniors (0)` drops to a line of its own.** Cost: the chip row reads as if the last
+  chip belongs to something else.
+- **C4, `Add Rabbit` and `Register First Rabbit` on an empty herd.** Two buttons, one form.
+  Cost: one wasted press.
+- **C13, the backup banner.** It now names a real Settings section, but it still sends a
+  keeper to Settings for a `.ZIP` button that lives in the Import / Export hub one screen
+  away. Cost: one search in the wrong place at the moment they are trying to protect new
+  records.
+- **C14, `Developer` under Quick Launchers.** The button is wired to a real screen and the
+  module is on, but nobody has pressed it since it was wired, and the last walk saw it do
+  nothing. Cost: if it is still dead, one dead button in Settings.
+- **C15, `Select Livestock Herd` over the setup card.** Two headings stack and the step is
+  still underneath. Cost: a new keeper reads two titles for one screen.
+- **C18, the memo.** A paragraph about backups is longer than the note. Cost: reading time.
+- **C19, the Growth & Survival Lab chips.** `Multi-Weighed`, `Active Juniors`, `Largest
+  Litter Cohort` carry no explanation. Cost: three buttons a keeper must try to learn.
+- **C20, Bench body condition.** Nine tap buttons from 1 to 5 and, under them,
+  `Custom (e.g. 1–9)`. Cost: two scales in one control, one wasted tap.
+- **C21, the top bar.** Bench, Growth, Memo and Import / Export are still not in it. Cost:
+  a keeper on a desktop finds them only by remembering a card.
+
+**Waiting on your word, not on code:**
+
+- **Money.** The acquisition cost saves and appears on no screen, because economics is off
+  in this build. You have to say where money shows.
+- **The restore prompt's count.** With site data cleared and an old log left, the card
+  offers `(20000 prior records)` over an empty database. The wording is yours.
+- **Four saved animal fields** (owner name, cull kind, for-sale state, cost) are read back
+  by no screen a keeper can reach. Each needs a yes or a no.
+- **A blank six-generation sheet** prints at 49% portrait and 37% landscape. You have to
+  say whether six generations stays a choice.
+- **`New Zealand` and `New Zealand Red`** are still two breeds. The alias table is a
+  product call, written out as Option A, B and C.
+- **The restore refusal** still names no reason when it refuses a file.
+- **The memory reductions** named in `MEMORY_MAP.md` are recommendations, not orders.
+
+### Two rows the sweep found stale
+
+- **`decision-three-open-screens-without-a-page`** still sits in the owner register, but
+  the work landed: M4 gave Tasks its own page, switched Shows off and switched E-Legs off.
+  The row should be deleted, not worked.
+- **C7** (the kindling date quick buttons) is no longer in the files. It closed without a
+  row saying so.
+
+## PART 2 — FOR AI / DEVELOPERS
+
+**How each row was judged:** read the file at the tip and quote the line, or name the
+screen and say it was not looked at. Nothing here is judged from a branch, a state page or
+a walk of an older build.
+
+### F10 rows — the ids the 2026-12-14 fixes came from
+
+Source list: `docs/agent/FIRST_TEN_MINUTES_2026-12-14.md`, PART 2, *Named findings*.
+
+| Id | The row's own words | State | Proof at `1762f1b55` | Landed by |
+| --- | --- | --- | --- | --- |
+| F10-1 | `Printable Reports` lands on Home; `reports: 'hidden'` with no explanation | **FIXED** (closed earlier today) | `src/app/moduleHiderIds.ts:180` still `reports: 'hidden'`, and the door is its own component, `src/components/hub/PrintableReportsButton.tsx`, mounted out of a keeper build | its own landing, earlier on 2026-12-14 |
+| F10-2 | `Share .HTM` leaves `Sharing...` forever and disables both downloads | **FIXED** | `src/components/PrintPreviewModal.tsx:100` `SHARE_ANSWER_TIMEOUT_MS = 20_000`, `:107` `guardShareAttempt`, `:593` the share wrapped in it | merge `1aa753f32` |
+| F10-3 | `Settings → Backups & Import` does not exist; the section is `Backup, Sync, Install & Shortcuts` | **FIXED** | `src/domain/backupStatus.ts:392` now reads `(Settings → Backup, Sync, Install & Shortcuts)`; the four written README sentences follow at `backupArchive.ts:388,553,819,978`, `encryptedExport.ts:74`, `pedigreeAppWiring.ts:510` | merge `dfc0e6aed` |
+| F10-4 | `Breed` defaults to `New Zealand` in a herd that imports `New Zealand Red`; two spellings, one herd | **FIXED** (the default only) | `src/components/animalEditor/useAnimalEditorForm.ts:120` `breed: initialAnimal?.breed || ''`; save folds the herd's spelling at `AnimalEditorModal.tsx:808` using `src/domain/breedSpelling.ts:28`. The alias question is still open — see `docs/agent/findings/BREED_SPELLING_F10-4.md` | merge `ae455c3b2` |
+| F10-5 | `15 3-gen nodes not filled` and `14 missing Gen 1–3 ancestor slots` on one screen | **FIXED** | `src/components/pedigree/PedigreeControlsPanel.tsx:405-408` heading now `ARBA registration readiness — {N} thing(s) to fix in the 3-gen tree`, with the two parts named under it; the chart badge `ARBA Reg (15)` is unchanged on purpose | merge `ce6dfd4fc` |
+| F10-6 | `Download .PDF` and `Print / Save PDF` are two doors to one document, `Share .HTM` and `Download .HTM` to another | **OPEN** | `src/components/print-preview/PreviewToolbar.tsx` still renders all four on one dialog: `Share .HTM` at `:168`, `Download .HTM` at `:191`, `Download .PDF` at `:211`, `Print / Save PDF` at `:289`. No row on the tip renames or merges a door | — |
+| F10-7 | `0 logs` in the toast while the weights landed on the animals | **FIXED** | `src/hooks/workspaceStore/useBackupFileTransfers.ts:165-174` `describePlatformImportComplete` writes `… new animals (… parent links), … weights saved on the animals, … breedings, … care journal entries`; counts come from the before/after snapshots | merge `e09c6fa82` |
+
+### Open keeper rows in the friend-ready register
+
+Source list: `docs/agent/state/FRIEND_READY_FLOOR.md`. All ten musts are closed and were
+not re-judged. The eighteen can-waits were judged.
+
+| Id | The row's own words | State | Proof at `1762f1b55` |
+| --- | --- | --- | --- |
+| C1 | The first herd row starts ~770 px down; at 844 px tall no animal is on screen | **OPEN — not looked at** | The order that causes it is unchanged: `src/components/HerdScreen.tsx` renders the status select and the chip row at `:1179-1219` above the list. No layout change to the banner, species picker, search or toolbar is in the tree. Not measured at this tip: no browser here |
+| C2 | `Bucks` and `Does` count the litter, and `Kits` counts it again | **OPEN** | `src/components/herd/herdSelectors.ts:124-128`: `if (a.sex === 'Male') male++ … if (a.status === 'Kit') kit++` — one animal increments both. Rendered at `HerdScreen.tsx:1199-1202` |
+| C3 | `Juniors (0)` drops to a second line by itself | **OPEN — not looked at** | The chip is still in a `flex flex-wrap` row after `Kits` (`HerdScreen.tsx:1219`); wrapping depends on width, so it needs the screen. Not measured |
+| C4 | `Add Rabbit` and `Register First Rabbit` sit one above the other and open the same form | **OPEN** | `src/components/herd/HerdListCard.tsx:113` renders `Register First {species}` when `animals.length === 0`, and the herd's own `Add Rabbit` control is rendered in the same screen |
+| C5 | `Register First Rabbit` on the dashboard goes to `/herd/` and stops | **OPEN** | `src/components/SpeciesDashboardScreen.tsx:761-766`: `onClick={() => onNavigate('herd')}` — it navigates and opens no form |
+| C7 | `+21d`, `+42d`, `+56d`, `Custom` sit under the date field with nothing saying they set the kindling date | **FIXED — closed without a row** | `src/components/breeding/LitterOutcomeModal.tsx:224-263` is the whole `Actual … Date` field and its messages; there is no offset row under it. The only `+21d` on the tree is a milestone-days button in the kit section (`src/components/__tests__/breedingScreen.deep.render.test.tsx:588`) |
+| C8 | The record's own facts start ~430 px down; weight and inbreeding are cut by the bottom bar | **OPEN — not looked at** | Same order as C1 (banner, species picker, back button, move buttons, name card before `Weight`). Not measured at this tip |
+| C9 | The wool panel asks for IAGARB scores on a New Zealand Red | **OPEN** | `src/components/herd/AnimalProfileView.tsx:1291` mounts `Wool / Fiber Harvests & IAGARB Scoring` with no breed or species gate; the panel's own words are at `WoolHarvestPanel.tsx:159-162` |
+| C10 | `Earned Official Show Leg (+1 leg)` sits beside `Save Entry` with no sign whether it also saves | **OPEN — shape changed** | It is a checkbox inside the same care form now (`src/components/herd/HerdCareJournal.tsx:265-273`), not a button, so it reads as part of the entry; nothing on the form says the leg is saved with the entry |
+| C11 | The tree is below the fold; the chart starts at `Fit 31%` | **OPEN** | `src/components/pedigree/usePedigreeScreenBindings.tsx:943-958` auto-fits on subject change: `fit = clampTreeZoom(Math.min(1, availableWidth / canvasDimsRef.current.width))`, so the tree still opens fitted to a 390 px width and reads small; `PedigreeCanvas.tsx:196-230` holds the `Fit` button and the zoom hint. The order above the chart is unchanged |
+| C13 | The banner sends a friend to `Settings → Backups & Import` for the `.ZIP`, which lives in the hub — and prints that line on the hub itself | **OPEN — half closed** | The wrong name is gone (F10-3): the sentence is written once at `src/domain/backupStatus.ts:392` and now reads `(Settings → Backup, Sync, Install & Shortcuts)`. Both halves of the row are still live: the banner still sends a keeper to Settings for a button that lives in the hub, and every screen that shows it draws the same one sentence, so the hub still prints it beside the `.ZIP` button (recorded as a finding on `docs/agent/state/fix-f10-3-settings-section-name.md`) |
+| C14 | `Developer` under Quick Launchers does nothing | **OPEN — not re-proved** | The button is bound (`src/components/settings-sync/SettingsOverviewPanel.tsx:231-243`, `onClick={onOpenDevelopment}`), wired at `settingsScreenStoreProps.ts:121`, and `development` is `'active'` with its own route (`src/app/moduleHiderIds.ts:169`, `src/components/routes/development.tsx`). The 2026-12-13 walk saw no navigation. One press in a browser settles it; nobody has done it |
+| C15 | `Select Livestock Herd` opens over the setup card, so two headings stack | **OPEN — not looked at** | The dialog still exists (`src/components/ShellModals.tsx:255`). Whether it can open during onboarding was not measured |
+| C17 | The marketing paragraph, the pre-alpha warning and the stats strip all come before `Your Livestock` | **OPEN** | `src/components/HomeSpeciesScreen.tsx:415-433` is the marketing line, the workspace name and the `Pre-alpha:` note; the stats strip follows; `Your Livestock` is at `:667` |
+| C18 | A six-line `Backups & Portability` paragraph sits above a one-line memo | **OPEN** | `src/components/SpeciesMemoScreen.tsx:552-560` still carries the paragraph, unchanged |
+| C19 | `Multi-Weighed`, `Active Juniors`, `Largest Litter Cohort`, `All Sexes` carry no explanation | **OPEN** | `src/components/GrowthAndSurvivalLab.tsx:648-672`: three buttons with no `title`, no `aria-describedby` and no sentence |
+| C20 | Body condition offers `1`–`5` and `Custom (e.g. 1–9)` under them: two scales in one control | **OPEN** | `src/components/BenchScreen.tsx:986` renders nine presets (`BENCH_BCS_PRESETS = [1 … 5]` in `src/domain/bench.ts:40`) and `:1013-1031` renders `Custom (e.g. 1–9):` under them |
+| C21 | Bench, Growth, Memo and Import / Export are not in the top bar | **OPEN** | `src/components/PrimaryNav.tsx:19-27`: All Species, Dashboard, Herd, Breeding, Pedigree, Reports. `Reports` is filtered out by `isAppRouteEnabled`, and the four named here are still absent |
+
+### Open owner register rows that name a keeper-visible defect
+
+Source list: `src/domain/humanAttentionRegister.ts`. The register's release,
+account, settings and device sections are owner chores and proofs, not app rows, and were
+not judged.
+
+| Id | The row's own words | State | Proof at `1762f1b55` |
+| --- | --- | --- | --- |
+| `decision-keeper-money-visibility` | The only cost field a keeper can reach is the acquisition cost … the figure saves, and then appears on no screen | **OPEN** | `src/app/moduleHiderIds.ts:178` `economics: 'hidden'`; the row's own evidence anchor, `moduleHiderIds.ts/contains "economics: 'hidden'"`, still holds |
+| `defect-restore-prompt-stale-count` | The restore prompt counts records that are not there | **OPEN** | `src/components/WipedStorageRecoveryModal.tsx` still contains `prior records`, the row's own anchor; `docs/agent/findings/STALE_RECORD_COUNT_PROMPT.md:22` says the row that settles the wording is still open |
+| `defect-animal-fields-with-no-screen` | The animal editor saves the owner name, the cull kind, the for-sale state and the acquisition cost … no screen a keeper can reach reads any of them back | **OPEN** | The row's anchors still hold: `scripts/verify-field-owners.ts` contains `ownerName`, `src/components/herd/AnimalProfileView.tsx` contains `cullReason` |
+| `decision-blank-print-six-generations` | A blank write-in pedigree prints … at six it prints at 49% portrait and 37% landscape | **OPEN** | The row's anchors hold: `src/domain/pedigreeDepthRules.ts` contains `PEDIGREE_BLANK_WRITE_IN_GENERATIONS` and `BlankTemplatePrintPreview.tsx` contains `generations` |
+| `decision-three-open-screens-without-a-page` | Three modules are switched on and none has a page of its own | **FIXED — the row is stale** | The fix landed as M4: `docs/agent/state/FRIEND_READY_FLOOR.md` M4 marks it **CLOSED** by `05e4a3b15` and `cc1c9ad12`. The register row was never deleted, so the register shows work that is done |
+
+### Open lines held by the `findings/` pages
+
+Each page is a proof of an area; these are the lines on them that are still open. A page
+whose defects all closed is named as closed.
+
+| Page | The open line | State |
+| --- | --- | --- |
+| `findings/CSV_IMPORT_EDGE_CASES.md` | Nothing. IMP-619, IMP-620, IMP-622, IMP-623, IMP-624 and IMP-625 are all written as **Fixed** with the check that proves each | **CLOSED** |
+| `findings/RESTORE_ONTO_A_WORKSPACE.md:105` | "What the refusal still does not do is name the reason" | **OPEN** |
+| `findings/STALE_RECORD_COUNT_PROMPT.md` | The prompt counts records that are not there; the wording waits on the owner row | **OPEN** — the same row as `defect-restore-prompt-stale-count` |
+| `findings/TWO_TABS.md` | The same workspace in two tabs: a whole-record silent win when the same animal is edited in both | **OPEN** — `docs/agent/V3_TAG.md` records it as open with no fix ordered |
+| `findings/BREED_SPELLING_F10-4.md` | `New Zealand` and `New Zealand Red` are still two breed keys; Option A, B or C is the owner's | **OPEN** — the default itself is fixed (F10-4) |
+| `findings/MEMORY_MAP.md` | The reductions that are safe or need a decision | **OPEN — recommendations, not orders** |
+| `findings/DURABILITY_KILL_POINTS.md` | DUR-1 and DUR-2 are fixed; one thing is "left open on purpose" (the app stops and says so when the image cannot be read) | **OPEN as a stated limit, not a defect** |
+| `findings/SAMPLE_DATA_AUDIT.md` | "Both open items were answered on 2026-12-12 … Still open, outside the set: nothing" | **CLOSED** |
+| `findings/ONE_OWNER_STORE.md` | The 20,000-row reading is desktop-only | **OPEN as a stated limit** |
+| `findings/V4_ENGINE_SHAPE_SURVEY.md` | "Seven barrel gaps, all still open" | **Too big for this sitting** — it is V4 architecture work, not a keeper row |
+| `findings/DEVICE_CLOCK_AND_ZONE.md`, `findings/SITE_FIELD_GUIDE.md`, `findings/EVANS_XPEDX_FORMAT.md`, `findings/SAVE_FAILURE_VISIBILITY.md` | No open defect row of their own; each states rules, a dated snapshot or a recommendation | **No row to judge** |
+
+### What this sweep did not do
+
+- It did not look at a single screen at this tip. No browser can run here. Every row that
+  needs a rendered screen says so.
+- It did not judge the ten musts of `FRIEND_READY_FLOOR.md`; all ten read **CLOSED** with
+  a commit or a browser run, and this job does not re-open a closed row.
+- It did not judge the register's release, account, settings or device sections. Those wait
+  on accounts, secrets and hardware, not on the app.
+- It did not fix anything, add a screen, field, setting or module, and it changed no
+  budget, ceiling, gate or deploy file.
