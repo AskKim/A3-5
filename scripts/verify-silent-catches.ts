@@ -7,7 +7,7 @@
  *
  * Silent-catch reason gate (`scripts/verify-silent-catches.ts`).
  *
- * `docs/agent/SILENT_CATCH_REASONS.md` §4 already says a new catch may stay silent only when its body
+ * `docs/agent/rules/SILENT_CATCH_REASONS.md` §4 already says a new catch may stay silent only when its body
  * carries a one-line comment naming its class (capability probe, cache read/write, best-effort
  * cleanup, absence-is-the-answer). Nothing enforced it: the 2026-12-02 audit measured 436 silent
  * catches, 197 of them with no written reason, and every later run adds to the pile because a missing
@@ -268,7 +268,7 @@ export function evaluateBaseline(
   const failures: string[] = [];
   const shrinkable: string[] = [];
   const remedy =
-    'add a one-line // comment saying why this catch may stay silent (see docs/agent/SILENT_CATCH_REASONS.md §4), or record the error';
+    'add a one-line // comment saying why this catch may stay silent (see docs/agent/rules/SILENT_CATCH_REASONS.md §4), or record the error';
   let total = 0;
 
   [...violationsByFile.entries()]

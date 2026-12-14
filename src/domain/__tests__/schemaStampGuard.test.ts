@@ -176,6 +176,30 @@ describe('vault envelopes — `version` is the container, `_schemaVersion` the s
   });
 });
 
+describe('a backup from a much older build — no upgrade path, so it is refused', () => {
+  it('refuses a v1 JSON backup in one sentence that names the reason', () => {
+    const json = JSON.stringify(makeBackupBody({ _schemaVersion: 1 }));
+
+    expect(() => parseWorkspaceBackupJson(json, makeSettings())).toThrow(
+      /older version of the app \(schema v1; this build reads v3 and up\), and there is no upgrade path/
+    );
+  });
+
+  it('refuses a v2 vault envelope, and still restores a v3 one', () => {
+    const { envelope } = serializeVaultBackupEnvelope(makeEmptySnapshot(), { kind: 'manual' });
+
+    expect(() =>
+      migrateAndValidateBackupEnvelope(JSON.stringify({ ...envelope, _schemaVersion: 2 }))
+    ).toThrow(/older version of the app \(schema v2;/);
+
+    // v3 is the oldest shape these readers can transform, so the floor must not swallow it.
+    expect(
+      migrateAndValidateBackupEnvelope(JSON.stringify({ ...envelope, _schemaVersion: 3 }))
+        .migratedFromVersion
+    ).toBe(3);
+  });
+});
+
 describe('archive ZIP bundles — the stamp survives the synthetic root', () => {
   function buildBundle() {
     const snapshot = buildFullPredefinedSampleSnapshot();

@@ -409,6 +409,42 @@ describe('Cross-Tab Web Locks, Stale WASM Reload & Silent Commit Sync', () => {
     expect(maxConcurrency.get('pedigree_db_write_v1')).toBe(1);
   });
 
+  it('shows a silent last-write win when the same animal is edited in two tabs', async () => {
+    installSharedIdbAndWebLocks();
+
+    const adapterA = new WebSqliteAdapter('tab-a');
+    const adapterB = new WebSqliteAdapter('tab-b');
+    await adapterA.initialize({ lightweightPhotos: true });
+    await adapterB.initialize({ lightweightPhotos: true });
+
+    // One animal, saved by tab A and open in both tabs.
+    await adapterA.saveAnimal(makeTestAnimal('shared-1', 'Shared Original'));
+
+    // Tab A renames it. Tab B still holds its own copy and has not reloaded.
+    await adapterA.saveAnimal(makeTestAnimal('shared-1', 'Renamed In A'));
+    expect(adapterB.getLoadedEpoch()).toBe(1);
+
+    // Tab B renames the same animal from its stale copy. It syncs the saved image first, so tab A's
+    // other rows survive, but the record itself is tab B's, and nobody is asked.
+    await adapterB.saveAnimal(makeTestAnimal('shared-1', 'Renamed In B'));
+
+    // Tab A then adds a different animal. The sync before that write must carry tab B's rename.
+    await adapterA.saveAnimal(makeTestAnimal('other-1', 'Added In A Afterward'));
+
+    const finalA = await adapterA.loadSnapshot({ lightweightPhotos: true });
+    const finalB = await adapterB.loadSnapshot({ lightweightPhotos: true });
+
+    // One row for the animal in both tabs, and it is the later save's version.
+    expect(finalA.animals.filter((animal) => animal.id === 'shared-1')).toHaveLength(1);
+    expect(finalB.animals.filter((animal) => animal.id === 'shared-1')).toHaveLength(1);
+    expect(finalA.animals.find((animal) => animal.id === 'shared-1')?.name).toBe('Renamed In B');
+    expect(finalB.animals.find((animal) => animal.id === 'shared-1')?.name).toBe('Renamed In B');
+
+    // Neither tab's other work was dropped on the way.
+    expect(finalA.animals.some((animal) => animal.id === 'other-1')).toBe(true);
+    expect(finalB.animals.some((animal) => animal.id === 'other-1')).toBe(true);
+  });
+
   it('serializes simultaneous Promise.all writes from two tabs without dropping either animal', async () => {
     const { maxConcurrency } = installSharedIdbAndWebLocks();
 

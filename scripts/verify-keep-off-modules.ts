@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: Some modules are switched off for a reason, and one of them came back on by
- * itself. This check reads the keep-off list on `docs/agent/MODULE_KEEP_OFF.md`, then reads the
+ * itself. This check reads the keep-off list on `docs/agent/state/MODULE_KEEP_OFF.md`, then reads the
  * module switch, and fails when a module that must stay off is on in the keeper build. The failure
  * names the module and its reason, so the next run knows what it is about to undo. It runs with the
  * normal gates, so a landing cannot slip past it.
@@ -24,7 +24,7 @@
 import { readFileSync } from 'node:fs';
 import { MODULE_STATUS, moduleStatusForBuild, type AppModuleId } from '../src/app/moduleHiderIds';
 
-const LIST_PATH = 'docs/agent/MODULE_KEEP_OFF.md';
+const LIST_PATH = 'docs/agent/state/MODULE_KEEP_OFF.md';
 
 /** One `| \`module-id\` | reason |` row from the page's table; every other line is prose. */
 const TABLE_ROW = /^\|\s*`([A-Za-z0-9-]+)`\s*\|\s*(.+?)\s*\|\s*$/;

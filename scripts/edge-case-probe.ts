@@ -10,7 +10,7 @@
  * Offline probe for the edge-case sweep. Drives the built app (`dist/` with base `/`) in Chromium:
  * onboarding, sample herd, an animal page, then the two paths the first sweep could not reach —
  * a weigh-in while offline, and a `.PDF` certificate download while offline. Prints a transcript so
- * the result can be quoted in `docs/agent/EDGE_CASE_SWEEP.md`.
+ * the result can be quoted in `docs/agent/reports/WALK_FINDINGS.md`.
  *
  * Run: npx vite build --base=/ && npx vite preview --port 4173 --host 0.0.0.0 &
  *      npx tsx scripts/edge-case-probe.ts

@@ -16,6 +16,11 @@
  * row per added species that still holds sample records, then "Remove all sample data". A tap outside
  * the menu or the Escape key closes it without removing anything.
  *
+ * Every option is drawn as a raised row, not as loose text: its own edge and surface sit above the
+ * panel, it answers hover and press, it states focus for the keyboard, and it holds a 44px tap
+ * target at phone width. The remove-everything row also carries the bin icon and an outlined edge,
+ * so it reads as the heavier choice without leaning on its colour alone.
+ *
  * Removal is a two-step confirmation that names the computed counts, and it is explicitly not the
  * typed factory-wipe phrase: removing sample data does not destroy the keeper's own records, and the
  * copy says so. Every count is computed from the snapshot at render time.
@@ -223,7 +228,7 @@ export function SampleDataNotice({
                   role="menuitem"
                   disabled={busy}
                   onClick={() => chooseRemoval(row.name)}
-                  className="w-full min-h-[36px] px-2.5 py-1.5 rounded-lg text-left text-xs text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-50 flex items-center justify-between gap-2"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-subtle)] text-left text-xs text-[var(--workspace-ink)] transition-colors hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-sage-tint)] active:translate-y-px active:bg-[var(--workspace-border)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] disabled:opacity-50 flex items-center justify-between gap-2"
                 >
                   <span>Remove {row.name} sample data</span>
                   <span className="text-[11px] text-[var(--workspace-muted)] tabular-nums">
@@ -237,9 +242,12 @@ export function SampleDataNotice({
                 role="menuitem"
                 disabled={busy}
                 onClick={() => chooseRemoval('all')}
-                className="w-full min-h-[36px] px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-terracotta-tint)] disabled:opacity-50 flex items-center justify-between gap-2"
+                className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] text-left text-xs font-semibold text-[var(--workspace-terracotta)] transition-colors hover:bg-[var(--workspace-terracotta)] hover:text-[var(--workspace-on-danger)] active:translate-y-px active:bg-[var(--workspace-terracotta)] active:text-[var(--workspace-on-danger)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-terracotta)] disabled:opacity-50 flex items-center justify-between gap-2"
               >
-                <span>Remove all sample data</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Trash2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  Remove all sample data
+                </span>
                 <span className="text-[11px] tabular-nums">
                   {setup.sampleRecordCount.toLocaleString()}
                 </span>

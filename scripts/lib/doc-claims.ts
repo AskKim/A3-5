@@ -52,6 +52,33 @@ export interface World {
   srcText: string;
 }
 
+/**
+ * The folders a documentation scan does not read as sources. `archive/` is here because archived
+ * prose describes what used to be true, so it is history and never a promise about today.
+ */
+export const DOC_SOURCE_SKIP_DIRS: ReadonlySet<string> = new Set([
+  'node_modules',
+  '.git',
+  'dist',
+  'coverage',
+  'old',
+  'import',
+  'export',
+  'upload',
+  'archive',
+  'sites',
+  '.wrangler',
+]);
+
+/**
+ * The folders a path claim may not see. An archived page is still a file a reader can open, so
+ * `archive/` is dropped from the source list here: sharing that one list made a true claim to
+ * `docs/archive/**` read as a file the tree does not have (2026-12-14).
+ */
+export const CLAIM_FILE_SKIP_DIRS: ReadonlySet<string> = new Set(
+  [...DOC_SOURCE_SKIP_DIRS].filter((directory) => directory !== 'archive')
+);
+
 /** Lowercase, and every run of punctuation or space becomes one space. */
 export function normalise(text: string): string {
   return text

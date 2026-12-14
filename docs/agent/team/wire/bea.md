@@ -38,7 +38,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 ### 2026-12-13 23:32 CST — bea
 
-- Did: Applied Bea's scope ruling to docs/plans/workorder-agent-struggle-ledger.yaml: A2 cut, A3 closed with the ceiling ruling, C2 deferred to v0.1.0-alpha.4, C6 narrowed and marked DONE for the per-author wire shape; B1, B2, C1, C3, C4, C5 left as they were with the order B1, C5, C4, C3, C1, B2. Filed the answer to the ceiling question in docs/agent/team/ask/bea.md through ask:append, answering bo.md 2026-12-13 12:08 CST, and recorded the one-line ruling under Ceilings in docs/agent/team/RULINGS_2026-12-13.md. Corrected the matching paragraph in docs/agent/MEASURING.md, which still said a re-record needs Bea's word, and the two stale MEASURE_ONCE.md names in the plan rows. Docs and plan text only; no code, no gate change, no test.
+- Did: Applied Bea's scope ruling to docs/plans/workorder-agent-struggle-ledger.yaml: A2 cut, A3 closed with the ceiling ruling, C2 deferred to v0.1.0-alpha.4, C6 narrowed and marked DONE for the per-author wire shape; B1, B2, C1, C3, C4, C5 left as they were with the order B1, C5, C4, C3, C1, B2. Filed the answer to the ceiling question in docs/agent/team/ask/bea.md through ask:append, answering bo.md 2026-12-13 12:08 CST, and recorded the one-line ruling under Ceilings in docs/agent/team/RULINGS_2026-12-13.md. Corrected the matching paragraph in docs/agent/rules/MEASURING.md, which still said a re-record needs Bea's word, and the two stale MEASURE_ONCE.md names in the plan rows. Docs and plan text only; no code, no gate change, no test.
 - Ref: no row claimed by this chat - the scope ruling only
 - Do not repeat: the next claimer of the struggle ledger, starting at B1
 
@@ -136,7 +136,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did not ship: the restore-payload reduction. It turned out to be a no-op — the parsed backup is
   already dropped after the write. What stays is the hub's own rendered state: 9.3 MB before a
   restore, 11.6 MB after it, 8.7 MB as soon as the keeper leaves the hub, at 390 (9.2 / 11.6 / 8.8 at
-  1280). `docs/agent/MEMORY_MAP.md` was corrected to say so and now lists it as a decision item.
+  1280). `docs/agent/findings/MEMORY_MAP.md` was corrected to say so and now lists it as a decision item.
 - Ref: `e69085dae`.
 - Do not repeat: do not re-open "release the parsed restore payload". The inspector and the parsed
   file are already cleared on the success path; the 2.3 MB that lingers is hub state and freeing it
@@ -147,7 +147,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 - Did: walked the built app as a first-time keeper at 390 and 1280 (`npm run preview`, one fresh
   profile per width, storage cleared first): first open, name a workspace, add a doe, add a buck as her
-  sire, look at the pedigree, take a backup. 16 findings are in `docs/agent/WALK_FIRST_TIME_KEEPER.md`,
+  sire, look at the pedigree, take a backup. 16 findings are in `docs/agent/reports/WALK_FINDINGS.md`,
   findings only, nothing fixed. The worst three: nothing says what to do next after setup (the species
   card is 1,304 px down at 390, and at 1280 the device card fills the first screen with RAM and CPU
   numbers); the Sire/Dam fields are inside a collapsed "More details (optional) — pedigree, registry
@@ -184,7 +184,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 ### 2026-12-13 11:18 CST — Buffy A
 
-- Did: `docs/agent/MEMORY_MAP.md` exists with numbers. Keeper build (base `/`) at `27562c0ad`,
+- Did: `docs/agent/findings/MEMORY_MAP.md` exists with numbers. Keeper build (base `/`) at `27562c0ad`,
   served, read in headless Chromium at 390 and 1280 with a generated 427-animal herd, forced
   collection before each step: first paint 7.3 MB, herd list 8.6, animal profile 9.4, one photo
   11.0, six-generation pedigree 10.8, import of 100 12.0, restore from the app's `.JSON` 13.1,
@@ -239,11 +239,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 ### 2026-12-13 10:13 CST — Buffy A
 
-- Did: wrote `docs/agent/FRIEND_READY_FLOOR.md` — the short list a dogfooder needs before the V3 tag:
+- Did: wrote `docs/agent/state/FRIEND_READY_FLOOR.md` — the short list a dogfooder needs before the V3 tag:
   7 rows marked must and 21 marked can wait, every row traced to a finding in
-  `docs/agent/KEEPER_WALK_2026-12-13.md` or one of the two proofs that walk did not take. Added its
+  `docs/agent/reports/WALK_FINDINGS.md` or one of the two proofs that walk did not take. Added its
   `docs/README.md` row; `audit:docs` and `verify:gates` are green.
-- Ref: `docs/agent/FRIEND_READY_FLOOR.md`, `docs/README.md`; on top of `275a48a34`.
+- Ref: `docs/agent/state/FRIEND_READY_FLOOR.md`, `docs/README.md`; on top of `275a48a34`.
 - Do not repeat: do not re-derive a V3 must list from scratch — the floor is 7 must (M1–M7) and 21
   can wait (C1–C21). Adding a must needs a record or an unproven proof behind it, and the three rows
   that want a ruling already exist in the register (`decision-keeper-money-visibility`,
@@ -253,10 +253,10 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 ### 2026-12-13 10:12 CST — Buffy A
 
 - Did: two record pages exist. `docs/agent/team/CROSS_TALK_FINDINGS.md` is the shared system's
-  defect list (what broke, reproduce, cost, what we did), newest first. `docs/agent/PEDIGREE_EXPRESS_PLAN.md`
+  defect list (what broke, reproduce, cost, what we did), newest first. `docs/agent/rules/PEDIGREE_EXPRESS_PLAN.md`
   is Kim's plan for the core copy: the five preconditions, the fork-and-strip start, the V5–V6
   window and the go/no-go that bins it. Both are listed in `docs/README.md` and the team folder has
-  the new row. The plan page is `docs/agent/PEDIGREE_EXPRESS_PLAN.md`, not `CORE_COPY_PLAN.md`,
+  the new row. The plan page is `docs/agent/rules/PEDIGREE_EXPRESS_PLAN.md`, not `CORE_COPY_PLAN.md`,
   because `verify:naming` refuses "core" in a file name of ours and the page says so itself.
 - Did: `AGENTS.md` §5.5 no longer defers the split "until Kim says the trial gate is met" — that
   phrase is gone. It now names the preconditions (engine out and settled, plugins settled, modules

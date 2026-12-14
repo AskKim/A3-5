@@ -1164,12 +1164,18 @@ describe('external importer archive and commit arms', () => {
     expect(result.current.hasImportableRecords).toBe(false);
   });
 
-  it('clears the preview and shows the parser message when the parse fails', async () => {
+  it('clears the preview and shows the app’s own sentence when the parse fails', async () => {
+    // IMP-620: the worker's `unpack failed` used to reach the keeper word for word.
     vi.mocked(parseExternalImportOffThread).mockRejectedValueOnce(new Error('unpack failed'));
     const props = makeImporterProps();
     const { result } = renderHook(() => useExternalImporterBindings(props));
     await stageOneFile(result.current);
-    await waitFor(() => expect(result.current.effectiveParseError).toBe('unpack failed'));
+    await waitFor(() =>
+      expect(result.current.effectiveParseError).toBe(
+        'Could not read "herd.csv" as a spreadsheet. Open it in a spreadsheet app to check it saves as CSV, then try again.'
+      )
+    );
+    expect(result.current.effectiveParseError).not.toContain('unpack failed');
     expect(result.current.hasImportableRecords).toBe(false);
   });
 
@@ -2040,5 +2046,19 @@ describe('describeUnreadableBackup', () => {
     expect(text).toBe(
       '"notes.zip" could not be read as a backup. Nothing in your workspace was changed. Try that file again, or pick another backup.'
     );
+  });
+
+  it('names the real reason when a backup was written by an older version of the app', () => {
+    const cause = new Error(
+      'This backup file was written by an older version of the app (schema v1; this build reads v3 and up), and there is no upgrade path from it, so nothing was imported — its fields would have been guessed or dropped.'
+    );
+    const text = describeUnreadableBackup('backup.json', '{"animals":[]}', cause);
+
+    expect(text).toContain('"backup.json" was written by an older version of the app (schema v1)');
+    expect(text).toContain('no upgrade path');
+    expect(text).toContain('Nothing in your workspace was changed.');
+    expect(text).toContain('Pick another backup.');
+    expect(text).not.toContain('could not be read as a backup');
+    expect(text).not.toMatch(/half a backup/);
   });
 });

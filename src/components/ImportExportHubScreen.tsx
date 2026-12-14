@@ -35,7 +35,10 @@ import {
 } from '../domain/models';
 import { BUILTIN_NON_NATIVE_EXPORTERS } from '../domain/exporters/registry';
 import type { ConflictSelectionMap } from '../domain/importers/conflictResolver';
-import type { PlatformImportPreview } from '../domain/importers/importerTypes';
+import type {
+  PlatformImportApplySummary,
+  PlatformImportPreview,
+} from '../domain/importers/importerTypes';
 import {
   AnimalPhoto,
   WorkspaceSnapshot,
@@ -66,7 +69,7 @@ import { isAppRouteEnabled } from '@app/ModuleHider';
 import { HubHeader } from './hub/HubHeader';
 import { HubSyncPanel } from './hub/HubSyncPanel';
 import { HubBackupPanel } from './hub/HubBackupPanel';
-import { HubImportsPanel } from './hub/HubImportsPanel';
+import { describeImportApplied, HubImportsPanel } from './hub/HubImportsPanel';
 import { RestoreResultCard } from './hub/RestoreResultCard';
 import { useHubBackupActions } from './hub/useHubBackupActions';
 import { useHubImportActions } from './hub/useHubImportActions';
@@ -127,7 +130,7 @@ interface ImportExportHubScreenProps {
     preview: PlatformImportPreview,
     optimizedPhotos?: AnimalPhoto[],
     conflictSelections?: ConflictSelectionMap
-  ) => Promise<void>;
+  ) => Promise<PlatformImportApplySummary | void>;
   /** Resolves with the import summary lines, when the import produced them. */
   onImportJson: (jsonText: string, mode: 'merge' | 'replace') => Promise<string[] | undefined>;
   onImportBackupArchive: (
@@ -497,6 +500,17 @@ export function ImportExportHubScreen({
     deviceId,
     snapshot,
   });
+  // The restore door's refusal belongs to its own attempt: a file picked for the external importer
+  // starts a new one, and a finished external import answers with its own sentence and counts.
+  const handleExternalImportAttempted = () => {
+    setImportError(null);
+    setImportFeedback(null);
+  };
+  const handleExternalImportCommitted = (summary: PlatformImportApplySummary | null) => {
+    setImportError(null);
+    setImportFeedback(describeImportApplied(summary));
+  };
+
   const csvImportEnabled = isAppRouteEnabled('csv-importer');
   const platformImporterIds = IMPORTER_MODULE_FLAGS.filter((entry) =>
     isAppRouteEnabled(entry.moduleId)
@@ -709,6 +723,8 @@ export function ImportExportHubScreen({
           activeSpeciesName,
           deviceCapability,
           onApplyPlatformImport,
+          onExternalImportAttempted: handleExternalImportAttempted,
+          onExternalImportCommitted: handleExternalImportCommitted,
           snapshot,
           onOpenCalendarImport: () => setShowCalendarImport(true),
         }}

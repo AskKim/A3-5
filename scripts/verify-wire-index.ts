@@ -11,7 +11,7 @@
  *
  * Generated-index gate (`npm run verify:wire-index`).
  *
- * `docs/agent/team/wire/INDEX.md` is rebuilt from the five author files by `npm run wire:index`. The
+ * `docs/agent/team/wire/INDEX.md` is rebuilt from the six author files by `npm run wire:index`. The
  * page is the one place a reader can see what each author last wrote, so a stale page is a wrong page.
  * It fails on:
  *   1. a path missing from the repository: an author file, the folder, or `INDEX.md` itself;

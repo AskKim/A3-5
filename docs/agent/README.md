@@ -1,52 +1,118 @@
 SPDX-FileCopyrightText: 2024-2026 AskKim
 SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Agent rules reference pages
+# Agent pages
 
 ## PART 1 — FOR HUMANS
 
-The always-loaded rule files stay short on purpose. This folder holds the longer explanations behind
-their one-line rules: reading order, plan claims, live hosting, iPhone storage and the full sweep.
+This folder holds what an assistant reads, and what you can read when you want the reason behind a rule.
+
+`state/` is what is true right now: what is left to do, what is red, what may not come back.
+
+`rules/` is the long explanation behind a one-line rule in `AGENTS.md`. Deleting one of these pages
+deletes a rule's explanation.
+
+`findings/` is one page per area, proved and kept.
+
+`reports/` is dated evidence: the walks, the audits, the crawls. A finding here was true on its date.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
 Binding detail behind the one-line rules in `AGENTS.md`, `GEMINI.md` and
 `prompts/master_system_prompt.md`. The always-loaded files keep the rules that must bite in the first
-few tool calls; these pages hold the tables, edge cases and mechanics those rules point at.
+few tool calls; these pages hold the tables, edge cases and mechanics those rules point at. Read the
+map first: [`rules/AGENT_READING_MAP.md`](./rules/AGENT_READING_MAP.md), and read [`MEMORY_JOGGER.md`](./MEMORY_JOGGER.md) on every poll — it is one line per thing that must never be forgotten, each naming the page that says it in full.
 
-They live in this subfolder so a cleanup pass over `docs/` can remove scratch material without
-touching them. A page here is not scratch: deleting one deletes a rule's explanation, so remove it
-only together with the pointer to it in the always-loaded file.
+A page under `rules/` is not scratch: remove it only together with the pointer to it in the
+always-loaded file. `state/` pages are rewritten as the work moves. `reports/` pages are never
+rewritten; a newer report is a new page.
+
+### state/ — what is true at the start of a run
 
 | Page | What it holds |
 | --- | --- |
-| [`AGENT_READING_MAP.md`](./AGENT_READING_MAP.md) | Read order, per-platform file, ledgers to query instead of open, and where each rule's canonical text lives. |
-| [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md) | Claim lifetimes, parent/child claims, labels, `verify:plans` and why the decision ledger needs no claim pair. |
-| [`WORK_ORDER_PROTOCOL.md`](./WORK_ORDER_PROTOCOL.md) | Startup `PLANS:` check, work-order YAML schema, decision-ledger milestone, resume and clear rules. |
-| [`HIDE_MODULE.md`](./HIDE_MODULE.md) | The 4-part `hide-module` system (runtime filter, Vite screen/panel stubber, payload pruner, changelog sync) vs `hider-helper`. |
-| [`MODULE_FIELD_HOMES.md`](./MODULE_FIELD_HOMES.md) | The rule that a field or a button belongs to the module that displays it, its three homes, and the audit of what is still floating. |
-| [`SHAPES_AND_WORDS.md`](./SHAPES_AND_WORDS.md) | The app's shapes and words, for anyone designing a module or the engine: the ten groupings, the two shapes the engine is missing, item versus event, the two kinds of file, and Kim's cull vocabulary. |
-| [`MODULES_AND_OVERLAPS.md`](./MODULES_AND_OVERLAPS.md) | The module plan and where modules meet, the companion to `SHAPES_AND_WORDS.md`: which module holds each thing, which module owns it, the calendar versus the breeding calendar, the three Admin charts, and the corrections that cross-check made. |
-| [`LIVE_HOSTING_AND_TOPOLOGY.md`](./LIVE_HOSTING_AND_TOPOLOGY.md) | Branch topology, the live-hosting hard stops and the blocked-check remedy format. |
-| [`ENGINE_REPO_SETUP.md`](./ENGINE_REPO_SETUP.md) | Owner steps to create the `engine` repository: name, visibility, the three settings, what lands first, and the one command that proves the switch. |
-| [`ALPHA_3_RELEASE_READINESS.md`](./ALPHA_3_RELEASE_READINESS.md) | What `main` says about alpha.3 today, what the release gate still refuses, the commands to dispatch, and what to check after. |
-| [`IOS_STORAGE_ROUTING.md`](./IOS_STORAGE_ROUTING.md) | WebKit eviction, the mandatory native-SQLite bridge route and desktop-shell parity. |
-| [`PLATFORM_SHELLS.md`](./PLATFORM_SHELLS.md) | The browser / Android WebView / Apple / desktop shells and the `@engine/bridge/*` contract each one implements. |
-| [`FULL_SWEEP_PHASES.md`](./FULL_SWEEP_PHASES.md) | The repo-inventory (Phase 2) and live-agent-environment (Phase 3) tables behind the full sweep. |
-| [`SILENT_CATCH_REASONS.md`](./SILENT_CATCH_REASONS.md) | The durable classification of silent `catch` clauses, so a later sweep starts from written reasons. |
-| [`COVERAGE_DARK_LINES.md`](./COVERAGE_DARK_LINES.md) | The ratchet's closing record: dark lines closed by tests, and the ones unreachable by design with the call-site reason. |
-| [`COVERAGE_POST_SPLIT_BASELINE.md`](./COVERAGE_POST_SPLIT_BASELINE.md) | Measured 2026-12-10 coverage on both sides of the V4 engine split, the per-layer and per-folder tables, the zero-statement non-targets, the suite-health note and the re-measurement scripts. |
-| [`MERGE_INTEGRITY.md`](./MERGE_INTEGRITY.md) | The landing-merge shape that deleted already-landed files, why history simplification hid it, the repair, and the guard's two legs. |
-| [`SWEEP_ALREADY_RULED_OUT.md`](./SWEEP_ALREADY_RULED_OUT.md) | The sweep campaign's handoff: what the project is, the state it was verified in, every landed fix and ruled-out surface with the check behind it, what is retired, the open leads and the next entry points. |
-| [`PLATFORM_RULES_FINDINGS.md`](./PLATFORM_RULES_FINDINGS.md) | What each assistant platform actually loads and the cap it enforces, the repo's ten rule primers with their measured sizes, the Freebuff-specific mechanics, and what is still to fix in the rule set. |
-| [`V4_ENGINE_SHAPE_SURVEY.md`](./V4_ENGINE_SHAPE_SURVEY.md) | Where the code already holds the V4 engine shape and where it drifts, measured 2026-12-12 before the prep sets move a file: layer counts, the 7 relative engine imports, the 7 barrel gaps, the single `import.meta` use, and the V4 counts the docs still quote. |
-| [`SAMPLE_DATA_AUDIT.md`](./SAMPLE_DATA_AUDIT.md) | What the built-in sample herd seeds, the validity checks it passes, the defects fixed on 2026-12-12, and the gaps that wait on an owner decision. |
-| [`REMAINING_WORK.md`](./REMAINING_WORK.md) | The queue index: every open plan item grouped by claim state, each with why it is open, the next action, files, commands, acceptance and blocker, plus the ledger corrections and the owner-only decisions. |
-| [`FULL_SWEEP_RUNBOOK.md`](./FULL_SWEEP_RUNBOOK.md) | The full-sweep routine moved out of `AGENTS.md`: Phase 1 gate table, guardrails, launcher steps, report contract and the live-hosting hard stop. |
-| [`ARCHITECTURE_PASS_TEMPLATE.md`](./ARCHITECTURE_PASS_TEMPLATE.md) | The multi-round architecture pass: layer order, the finding bar, the four-line record, the four-part proof, the round close and what it must not grow into. |
-| [`AI_STUDIO_FAST_BOOT.md`](./AI_STUDIO_FAST_BOOT.md) | The AI Studio import fast-boot facts and the three-line boot reply, moved out of `AGENTS.md` §0. |
-| [`RULE_DETAILS.md`](./RULE_DETAILS.md) | Late-biting rule detail moved out of `AGENTS.md`: coverage timing, baseline builds, budget re-records, skill publishing, landing follow-through. |
-| [`ENGINE_DIGEST.md`](./ENGINE_DIGEST.md) | The 2,500 B digest of non-negotiables that every generated primer for a platform without `AGENTS.md` auto-load embeds. |
+| [`BUDGET_DIRECTIONS.md`](./state/BUDGET_DIRECTIONS.md) | Which build a bundle number came from: the train measures the dev preview (118 chunks, base `/A3-5/`, `devPreview.largestChunkKiB` 372) while a local build measures the keeper (112 chunks, base `/`, 371), why the same 372 KiB passes one and fails the other, and the hole that leaves. |
+| [`FRIEND_READY_FLOOR.md`](./state/FRIEND_READY_FLOOR.md) | The short list of defects that would waste a dogfooder's time: 7 that must be true before the V3 tag and 21 that can wait, each with the screen, how bad, and the walk finding or unproven proof it comes from. |
+| [`IDLE_WORK.md`](./state/IDLE_WORK.md) | What an agent does when it has no standing order: Kim's seventy jobs, each with a done-when, sorted into tiers, with the rules that stop spaghetti and the jobs already proved. Take a Tier B job first, then Tier A, never Tier C without a recorded decision. |
+| [`MODULE_KEEP_OFF.md`](./state/MODULE_KEEP_OFF.md) | The keep-off list: the modules that may not quietly come back, the ruling or unproven claim behind each, and defect KOFF-1 with the check that proves it (`npm run verify:keep-off`, in the normal gates). |
+| [`RED_TESTS.md`](./state/RED_TESTS.md) | Which tests were red on `main`, what caused each one, and which reds are a worktree artifact rather than the app. |
+| [`REMAINING_WORK.md`](./state/REMAINING_WORK.md) | the queue index: every open plan item grouped by claim state, with the next action, files, commands, acceptance and blocker for each, the ledger corrections, and the owner-only decisions. |
+| [`landing-idle-docs.md`](./state/landing-idle-docs.md) | The state page of the 2026-12-14 job that lands three finished docs branches one at a time: which branch is landing, which one landed and as what, what failed, and what is left. |
+| [`fix-offline-count-clean.md`](./state/fix-offline-count-clean.md) | The state page of the 2026-12-14 fix to the offline readiness page's counts: the sentence that said three things leave while its table listed five, now five, with the three other prose counts on that page put in line with the lists under them, and the landing that carried it. |
+| [`V3_TAG.md`](./V3_TAG.md) | What the V3 tag means now, by Kim's decision of 2026-12-14: the much narrower MVP, the Evans and Everbreed importers backed off for this release, the three things that must work, the device bar with its untested patches, the testing to the end, and what is already proved and what is not. |
+
+### rules/ — the detail behind a one-line rule
+
+| Page | What it holds |
+| --- | --- |
+| [`AGENT_READING_MAP.md`](./rules/AGENT_READING_MAP.md) | What an assistant should read on a coding task, in what order, what to skip, and where each rule lives. |
+| [`AI_STUDIO_FAST_BOOT.md`](./rules/AI_STUDIO_FAST_BOOT.md) | the AI Studio import fast-boot facts and the three-line boot reply, moved out of `AGENTS.md` §0. |
+| [`ALPHA_3_RELEASE_READINESS.md`](./rules/ALPHA_3_RELEASE_READINESS.md) | what `main` says about alpha.3, what the release gate still refuses, the dispatch commands and the after-checks. |
+| [`ARCHITECTURE_PASS.md`](./rules/ARCHITECTURE_PASS.md) | the merged architecture-pass page: the routine (layer order, finding bar, record and proof shape) and pass 1 as its first dated record. |
+| [`BROWSER_EVIDENCE.md`](./rules/BROWSER_EVIDENCE.md) | the merged browser page: the rootless browser-library recipe, how to drive a real screen in the chat browser, and the observed click-through run. |
+| [`COVERAGE.md`](./rules/COVERAGE.md) | the merged coverage page: the dark lines closed by tests and the ones unreachable by design, plus the measured 2026-12-10 post-split baseline on both sides of the engine split. |
+| [`DOC_CLAIMS.md`](./rules/DOC_CLAIMS.md) | `npm run check:doc-claims`: reads the docs and the checks' own pass lines and lists every path, `npm run` name, `?route=` value or page they promise that the tree does not have. Not in the gates, and why. |
+| [`ENGINE_DIGEST.md`](./rules/ENGINE_DIGEST.md) | the 2,500 B digest of non-negotiables that every generated primer for a platform without `AGENTS.md` auto-load embeds. |
+| [`ENGINE_REPO_SETUP.md`](./rules/ENGINE_REPO_SETUP.md) | the owner's steps to create the `engine` repository, the settings that matter, what lands first and the command that proves the switch. |
+| [`FRIEND_TEST_KIT.md`](./rules/FRIEND_TEST_KIT.md) | The Alpha 3 keeper test for someone who does not use the repo: one page a friend follows on a phone in about fifteen minutes — two animals, a weight, a breeding, a pedigree, a backup out and that backup back in — what to see at each step, what to write when it fails, five questions in words, no account or telemetry, and the three things it cannot cover. |
+| [`FULL_SWEEP_RUNBOOK.md`](./rules/FULL_SWEEP_RUNBOOK.md) | The full-sweep routine moved out of `AGENTS.md`: Phase 1 gate table, guardrails, launcher steps, report contract and the live-hosting hard stop. |
+| [`HIDE_MODULE.md`](./rules/HIDE_MODULE.md) | The 4-part `hide-module` system (runtime filter, Vite screen/panel stubber, payload pruner, changelog sync) vs `hider-helper`. |
+| [`IOS_STORAGE_ROUTING.md`](./rules/IOS_STORAGE_ROUTING.md) | WebKit eviction, the native-SQLite bridge route and desktop parity. |
+| [`LANDING.md`](./rules/LANDING.md) | the merged landing page: `npm run land`, the `queue-*` branch, the single-writer Merge Train and its four checks, quarantine, the merge-integrity drop defect and the five legs of its guard. |
+| [`LIVE_HOSTING_AND_TOPOLOGY.md`](./rules/LIVE_HOSTING_AND_TOPOLOGY.md) | Branch topology, the live-hosting lock and how to report a blocked check. |
+| [`MEASURING.md`](./rules/MEASURING.md) | One command per quoted number, with the base, the direction and the file it lands in. |
+| [`MEMORY_AND_JUDGEMENT.md`](./rules/MEMORY_AND_JUDGEMENT.md) | The judgement half of a note: four questions in order, what we keep, what we drop, how to write a page, and the one line to judge a page by. |
+| [`MODULES_AND_OVERLAPS.md`](./rules/MODULES_AND_OVERLAPS.md) | The module plan and where modules meet, the companion to `SHAPES_AND_WORDS.md`: which module holds each thing, which module owns it, the calendar versus the breeding calendar, the three Admin charts, and the corrections that cross-check made. |
+| [`MODULE_FIELD_HOMES.md`](./rules/MODULE_FIELD_HOMES.md) | The rule that a field or a button belongs to the module that displays it, its three homes, and the audit of what is still floating. |
+| [`OFF_HOURS.md`](./rules/OFF_HOURS.md) | What an assistant can still do when the agent hours are gone: read the repo, read CI, measure locally, write decisions down, and talk in the shared chat box, which is an artifact and not a chat, so it costs no hours and still works when everything else has run out. |
+| [`OFFLINE_DEEP_LINKS.md`](./rules/OFFLINE_DEEP_LINKS.md) | `npm run check:offline-deep-links`: from a real build, opens every deep-linkable route with the network cut and checks the page rendered, the title, the `page-title` heading and that nothing reached the network. Not in the gates, and why. |
+| [`OLD_DEVICE_AND_BROWSER_FLOOR.md`](./rules/OLD_DEVICE_AND_BROWSER_FLOOR.md) | The three browser floors, why they disagree, the five things we overlook for old devices and browsers with a severity for each, and the API-floor gate that keeps the newest one from returning. |
+| [`PEDIGREE_EXPRESS_PLAN.md`](./rules/PEDIGREE_EXPRESS_PLAN.md) | Kim's plan for the core copy, the second and much lighter app: its five preconditions, the fork-and-strip start, the V5–V6 window, the go/no-go that bins it, and the line that "lean" is the AI Studio workaround and not this product. |
+| [`PEDIGREE_FROM_BACKUP.md`](./rules/PEDIGREE_FROM_BACKUP.md) | The engine-with-no-browser proof: `npm run pedigree:from-backup` prints a four-generation tree from a backup file, and what that does and does not prove. |
+| [`PLAN_LIFECYCLE.md`](./rules/PLAN_LIFECYCLE.md) | Plan-claim lifetimes, parent/child claims, labels and reconcile. |
+| [`PLATFORM_RULES_FINDINGS.md`](./rules/PLATFORM_RULES_FINDINGS.md) | what each assistant platform loads and the cap it enforces, the ten rule primers and their sizes, the Freebuff mechanics, and what is left to fix. |
+| [`PLATFORM_SHELLS.md`](./rules/PLATFORM_SHELLS.md) | the browser, Android WebView, Apple and desktop shells and the `@engine/bridge/*` contract each one implements. |
+| [`REFACTOR_PLAN_WORKSPACE_STORE.md`](./rules/REFACTOR_PLAN_WORKSPACE_STORE.md) | plan only: the store's seams in order, what each cut buys, what could break, and why the 13-file list is stale. |
+| [`RULE_DETAILS.md`](./rules/RULE_DETAILS.md) | late-biting rule detail moved out of `AGENTS.md`: coverage timing, baseline builds, budget re-records, skill publishing, landing follow-through. |
+| [`SHAPES_AND_WORDS.md`](./rules/SHAPES_AND_WORDS.md) | The app's shapes and words, for anyone designing a module or the engine: the ten groupings, the two shapes the engine is missing, item versus event, the two kinds of file, and Kim's cull vocabulary. |
+| [`SILENT_CATCH_REASONS.md`](./rules/SILENT_CATCH_REASONS.md) | the durable classification of silent `catch` clauses. |
+| [`START_AS_A_NEW_ASSISTANT.md`](./rules/START_AS_A_NEW_ASSISTANT.md) | The first page a new assistant reads: the nine pages in reading order — the team folder, the wire index with its plain-words page, the ask line, the channel, the newest rulings, the cross-talk findings, the landed log — then the memory and restore block with the commands that produce its numbers, the hard rules that bite, and where the numbers live. |
+| [`START_HERE.md`](./rules/START_HERE.md) | **Start here.** `npm run start:here` prints this checkout's state — `main`, the tree, the queue, owner rows, gates, coverage and the install ceilings — then the reading order and the one file to read first. |
+| [`SWEEP_RULED_OUT_AND_PHASES.md`](./rules/SWEEP_RULED_OUT_AND_PHASES.md) | the merged sweep page: every landed fix and ruled-out surface with its evidence, plus the Phase 2 repo-inventory and Phase 3 live-environment tables. |
+| [`WHAT_AN_ASSISTANT_CAN_DO.md`](./rules/WHAT_AN_ASSISTANT_CAN_DO.md) | What an assistant can do without spending agent hours: read the whole repo, commit files to a branch through the GitHub app, open the preview in a cloud browser and read or click it — with what none of the three buys (a write to `main`, the live deploy, the owner's answer). |
+| [`WORKER_UPDATE.md`](./rules/WORKER_UPDATE.md) | `npm run check:worker-update`: builds two versions, serves the first, then the second at the same address, and says whether a reload picks the new build up, whether the old one stays in the cache, which build opens the deep links offline, and what a first visit does when the worker cannot install. Not in the gates, and why. |
+| [`WORK_ORDER_PROTOCOL.md`](./rules/WORK_ORDER_PROTOCOL.md) | The startup `PLANS:` check, handoff YAML schema, decision-ledger milestone, resume and clear rules. |
+
+### findings/ — one page per area, proved and kept
+
+| Page | What it holds |
+| --- | --- |
+| [`CSV_IMPORT_EDGE_CASES.md`](./findings/CSV_IMPORT_EDGE_CASES.md) | The spreadsheet import path on real keeper files: the seventeen shapes that were put through both readers (byte-order mark, Windows line endings, semicolons, a quoted newline, an inch mark, headers in another case, no header, weights as text, dates in another order, duplicate tags, 10,000 rows, short rows, unknown and mixed species), what each did, the four defects left for Kim's word, and the three fixed — IMP-619, IMP-620 and IMP-621. |
+| [`DEVICE_CLOCK_AND_ZONE.md`](./findings/DEVICE_CLOCK_AND_ZONE.md) | Every date that moves when a phone's date or time zone changes, and every date that stays put: the default day on a new record, the due date that follows it, the time stamps that follow the clock, the instant shown in the device zone, and the saved plain day that is pinned to UTC — measured in three zones with the checks that pin each rule. |
+| [`DURABILITY_KILL_POINTS.md`](./findings/DURABILITY_KILL_POINTS.md) | The kill test at a save, an import and an export: what the reopened app showed, the checks, defects DUR-1 and DUR-2 with their fixes, and the build stamp. |
+| [`EVANS_XPEDX_FORMAT.md`](./findings/EVANS_XPEDX_FORMAT.md) | The shape of an Evans flat file, measured on 111 real exports on 2026-12-14: the 0x1D separator, the 0x1E record end, the three top lines, the Animals, Litters and Winnings sections, the Y / N / NY record letters, 47 fields per animal record with only field 25 tied to a meaning, the flattened four-generation tree and the `0100-01-01` no-date placeholder — with the unknown fields named as unknown. No reader is built, and the app's HTML chart reader is a different format. |
+| [`MEMORY_MAP.md`](./findings/MEMORY_MAP.md) | What the app holds while it is used: the heap after first paint and after seven more steps, measured on the keeper build (base `/`) at 390 and 1280 with a generated 427-animal herd, the top three consumers, the reductions that are safe or need a decision, and where a browser heap reading stops being a device reading. |
+| [`ONE_OWNER_STORE.md`](./findings/ONE_OWNER_STORE.md) | The one-owner store at 20,000 rows: the four readings taken by hand on the preview build `0477536f` (base `/A3-5/`, a desktop browser) — 23,501 rows written in 9.0 s at heap 392 MB, a 26,973-row workspace opened in 1 second, a species switch in about 1.2 s and the herd list showing `17 of 20000` — with the freeze that came before the rebuild, what each figure is, and the plain statement that it is desktop-only. |
+| [`RESTORE_ONTO_A_WORKSPACE.md`](./findings/RESTORE_ONTO_A_WORKSPACE.md) | What the app says before a restore writes anything when the phone already has a workspace: the merge mode with its new-and-matched counts, the replace mode that names the local animals not in the backup and promises a safety backup first, and the refusal sentence — with the check for each, the false "half a backup" sentence this job fixed, and the open gap that a refusal still names no reason. |
+| [`SAMPLE_DATA_AUDIT.md`](./findings/SAMPLE_DATA_AUDIT.md) | What the built-in sample herd seeds for all 11 species, the validity checks it passes, the two defects fixed on 2026-12-12, and the gaps that wait on an owner decision. |
+| [`SAVE_FAILURE_VISIBILITY.md`](./findings/SAVE_FAILURE_VISIBILITY.md) | Where a keeper can be when a save fails on each screen, the measured distance to the warning at phone width, the two worst screens, and one recommendation with Kim's three options. |
+| [`SITE_FIELD_GUIDE.md`](./findings/SITE_FIELD_GUIDE.md) | A dated snapshot of the shipped app for a team assistant: every route, what each screen reads and writes, the data layer and domain modules, the module switches, the gates, and the oddities seen in a real click-through. Re-check it against `main` before quoting it. |
+| [`STALE_RECORD_COUNT_PROMPT.md`](./findings/STALE_RECORD_COUNT_PROMPT.md) | The restore card that offers "(20000 prior records)" over an empty database: the four steps to see it (Detonate → clear site data → reload), where the count comes from (the prior-use marker in localStorage), the guard the app does have (no marker, no prompt), the guard it does not, and the owner row that settles the wording. |
+| [`TWO_TABS.md`](./findings/TWO_TABS.md) | The same workspace open in two tabs: what each tab shows after a save, why both tabs' new animals survive, the silent whole-record win when the same animal is edited in both, the four checks that pin it, and what it does not prove (real windows, the OPFS lane, an open editor form). |
+| [`V4_ENGINE_SHAPE_SURVEY.md`](./findings/V4_ENGINE_SHAPE_SURVEY.md) | Where the code already holds the V4 engine shape and where it drifts, measured 2026-12-12; the records the survey work order writes and the stale V4 counts it corrects. |
+
+### reports/ — dated, one-off evidence
+
+| Page | What it holds |
+| --- | --- |
+| [`AUDIT_BUILD_SCREENS.md`](./reports/AUDIT_BUILD_SCREENS.md) | the 2026-12-13 look at screens only the audit build can open: the real switch, the Admin room at phone and desktop width, the five cut screens reached or not with the reason, and the Storage Stress page the project describes but never merged. |
+| [`FRONT_END_CRAWL.md`](./reports/FRONT_END_CRAWL.md) | The 2026-12-13 crawl of the built site with Chromium: every page's headings, canonical, title, JSON-LD and no-JS copy, the sitemap, robots and 404 the build really emitted, the offline cold open, and the four breaks it found — three dead allowlisted deep links, a two-heading no-JS document, and a bare redirect stub. |
+| [`WALK_FINDINGS.md`](./reports/WALK_FINDINGS.md) | the merged walk record: six walk pages (first run, first ten minutes, first-time keeper, the keeper walk, heavy use, edge cases) in one page, every finding with its screen, its steps, its severity and its date, the open ones first, and the fixed ones with the check that proved each. |
+
+### Per-platform deltas (`platforms/`)
+
+| Page | What it holds |
+| --- | --- |
 | [`platforms/freebuff.md`](./platforms/freebuff.md) | Freebuff-only delta: one-line verdict, five-minute shell, sandbox reset, single Cloud browser, `cloud_git`. |
 | [`platforms/gemini.md`](./platforms/gemini.md) | Gemini / AI Studio / Antigravity delta: the work-order-protocol pointer, live-hosting pointer, yield-turn and closing-line notes. |
 | [`platforms/claude.md`](./platforms/claude.md) | Claude Code delta, embedded after the engine digest in `CLAUDE.md`. |
@@ -55,5 +121,15 @@ only together with the pointer to it in the always-loaded file.
 | [`platforms/windsurf.md`](./platforms/windsurf.md) | Windsurf delta, embedded after the engine digest in `.windsurfrules`. |
 | [`platforms/cline.md`](./platforms/cline.md) | Cline delta, embedded after the engine digest in `.clinerules`. |
 | [`platforms/roo.md`](./platforms/roo.md) | Roo Code delta, embedded after the engine digest in `.roorules` and its byte-identical twin `.roo/rules/project.md`. |
-| [`PEDIGREE_FROM_BACKUP.md`](./PEDIGREE_FROM_BACKUP.md) | The one plain script that proves the engine runs with no browser: what a novice types, how long it takes, what the printed four-generation tree is made of, and what it does not prove. |
-| [`DURABILITY_KILL_POINTS.md`](./DURABILITY_KILL_POINTS.md) | The kill test at a save, an import and an export: what the reopened app showed, the checks that prove each answer, defects DUR-1 (in-place OPFS write lost the last image) and DUR-2 (a byte-short backup was accepted) with their fixes, and the build stamp. |
+
+The generated primers (`GEMINI.md`, `FREEBUFF.md`, `CLAUDE.md`, Copilot, Cursor, Windsurf, Cline, Roo)
+are rendered from these pages by `npm run regen:agent-config`; edit the page, never the primer.
+
+### The team folder, and the two data files
+
+[`team/`](./team/) holds the wire, the ask line, the ownership and the landed log — the shared system
+between chats. [`team/README.md`](./team/README.md) is its front door.
+
+[`known-red-tests.json`](./known-red-tests.json) is the list `npm run verify:test-baseline` reads, and
+[`FRESH_EYES_EDGE_CASES.yaml`](./FRESH_EYES_EDGE_CASES.yaml) is the edge-case script a fresh reader
+runs. Neither is a rule page; both are read by a gate or a script.

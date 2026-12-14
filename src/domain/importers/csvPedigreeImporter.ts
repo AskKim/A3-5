@@ -288,7 +288,12 @@ function importCsvPedigreeEntryPass1(
     csvTables, diagnostics,
   } = state;
   try {
-    const { headers, rows } = parseDelimitedTable(text);
+    const { headers, rows, warnings: tableWarnings, blankRowCount } = parseDelimitedTable(text);
+    // A refused row is said in the app's own words, naming the file and the line, before anything
+    // else in the file is reported (IMP-624).
+    for (const tableWarning of tableWarnings) {
+      warnings.push(`In "${entry.baseName}", ${tableWarning}.`);
+    }
     if (headers.length === 0 || rows.length === 0) {
       warnings.push(`Spreadsheet "${entry.baseName}" contained no data rows.`);
       return;
@@ -324,6 +329,9 @@ function importCsvPedigreeEntryPass1(
     let guessedDates = 0;
     /** Rows that carried a name or a tag, so the preview can say whether a review list exists. */
     let animalsRead = 0;
+    /** Rows that named nobody and were left behind, so the counts are not short by stealth. A
+     *  comma-only line never reaches the row loop, so the reader's own blank-row count seeds it. */
+    let rowsNamedNobody = blankRowCount;
 
     rows.forEach((row, rIdx) => {
       const spRaw = pickField(row, 'species');
@@ -331,7 +339,10 @@ function importCsvPedigreeEntryPass1(
 
       const name = pickField(row, 'name');
       const tattoo = pickField(row, 'tattoo');
-      if (!name && !tattoo) return;
+      if (!name && !tattoo) {
+        rowsNamedNobody++;
+        return;
+      }
       animalsRead++;
 
       const breed = pickField(row, 'breed');
@@ -445,6 +456,17 @@ function importCsvPedigreeEntryPass1(
       matchedColumns: resolution.matchedColumns,
       unmappedColumns: resolution.unmappedColumns,
     });
+
+    // A table with no name column and no tag column reads no animal at all, and the preview already
+    // says so in one sentence; counting every row on top of it would only repeat that. Every other
+    // table that leaves rows behind gets the count (IMP-623).
+    const hasNameOrTagColumn =
+      resolution.headersByField.has('name') || resolution.headersByField.has('tattoo');
+    if (rowsNamedNobody > 0 && (hasNameOrTagColumn || animalsRead > 0)) {
+      warnings.push(
+        `In "${entry.baseName}", ${rowsNamedNobody} rows named no animal and were skipped.`
+      );
+    }
 
     if (blankedDates > 0 || guessedDates > 0) {
       const was = (n: number) => (n === 1 ? 'was' : 'were');
@@ -662,9 +684,22 @@ function parseTablePedigreeFiles(
   options: ImporterRunOptions
 ): PlatformImportPreview {
   const archiveNames = inputs.map((i) => i.fileName);
-  const entries = extractVirtualEntries(inputs);
+  // One zero-byte file used to throw here and end the whole drop, so a keeper who added a stray
+  // empty export lost the good sheets beside it (IMP-622). The refusal is now a warning naming
+  // that file, and every other file is read as usual.
+  const emptyFileNames: string[] = [];
+  const entries = extractVirtualEntries(inputs, 2, {
+    onEmptyFile: (fileName) => emptyFileNames.push(fileName),
+  });
   const state = createPedigreeImportState(existingSnapshot, options);
   const pendingImages: VirtualArchiveEntry[] = [];
+  for (const emptyFileName of emptyFileNames) {
+    state.warnings.push(
+      entries.length === 0
+        ? `Skipped the empty file "${emptyFileName}", and no other file was in the drop.`
+        : `Skipped the empty file "${emptyFileName}", and ${entries.length} other file${entries.length === 1 ? '' : 's'} did import.`
+    );
+  }
 
   for (const entry of entries) {
     if (entry.isMediaOrBinary) {

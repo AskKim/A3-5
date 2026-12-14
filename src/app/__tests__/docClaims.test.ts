@@ -7,6 +7,8 @@ import {
   renderClaim,
   scriptExists,
   summary,
+  CLAIM_FILE_SKIP_DIRS,
+  DOC_SOURCE_SKIP_DIRS,
   type Claim,
   type World,
 } from '../../../scripts/lib/doc-claims';
@@ -14,7 +16,7 @@ import {
 /** A tiny tree: one page, one component, one route, two scripts. */
 const world: World = {
   files: new Set([
-    'docs/agent/START_HERE.md',
+    'docs/agent/rules/START_HERE.md',
     'scripts/check-doc-claims.ts',
     'src/components/SettingsScreen.tsx',
     'src/app/adminDocs/AGENT_EXPECTATIONS.md',
@@ -30,8 +32,8 @@ const world: World = {
   srcText: normalise('Settings screen header Herd records Import Export Hub admin room'),
 };
 
-const line = (text: string, context = ''): Claim[] =>
-  claimsOnLine(world, 'docs/agent/START_HERE.md', 12, text, context);
+const line = (text: string, context = '', from: World = world): Claim[] =>
+  claimsOnLine(from, 'docs/agent/rules/START_HERE.md', 12, text, context);
 
 describe('doc claims: paths', () => {
   it('flags a file the tree does not have', () => {
@@ -41,7 +43,7 @@ describe('doc claims: paths', () => {
   });
 
   it('passes a real file, however its folder is written', () => {
-    expect(line('Read `docs/agent/START_HERE.md` first.')).toEqual([]);
+    expect(line('Read `docs/agent/rules/START_HERE.md` first.')).toEqual([]);
     expect(line('Read `START_HERE.md` first.')).toEqual([]);
     expect(line('Read `./START_HERE.md` first.')).toEqual([]);
     expect(line('The check is `scripts/check-doc-claims.ts`.')).toEqual([]);
@@ -116,11 +118,35 @@ describe('doc claims: the correction is not the lie', () => {
   });
 });
 
+describe('doc claims: an archived page is a file, its prose is not a source', () => {
+  const archived = 'docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md';
+  const archivedWorld: World = {
+    ...world,
+    files: new Set([...world.files, archived]),
+    baseNames: new Set([...world.baseNames, 'LESSONS_BUFFY_B_2026-12-13.md']),
+  };
+
+  it('keeps archive/ out of the sources and in the files a claim may name', () => {
+    expect(DOC_SOURCE_SKIP_DIRS.has('archive')).toBe(true);
+    expect(CLAIM_FILE_SKIP_DIRS.has('archive')).toBe(false);
+  });
+
+  it('passes a claim to a file under docs/archive/', () => {
+    expect(line(`The log is \`${archived}\`.`, undefined, archivedWorld)).toEqual([]);
+  });
+
+  it('still fails a claim to a path that is not there', () => {
+    const claims = line('The log is `docs/archive/agent/LESSONS_GONE.md`.', undefined, archivedWorld);
+    expect(claims).toHaveLength(1);
+    expect(claims[0].kind).toBe('path');
+  });
+});
+
 describe('doc claims: the report', () => {
   it('renders one actable line per claim', () => {
     const [claim] = line('The runbook is `docs/agent/RUNBOOK.md`.');
     expect(renderClaim(claim)).toBe(
-      'docs/agent/START_HERE.md:12 — path claim "docs/agent/RUNBOOK.md": no file named `docs/agent/RUNBOOK.md` is in the tree'
+      'docs/agent/rules/START_HERE.md:12 — path claim "docs/agent/RUNBOOK.md": no file named `docs/agent/RUNBOOK.md` is in the tree'
     );
   });
 

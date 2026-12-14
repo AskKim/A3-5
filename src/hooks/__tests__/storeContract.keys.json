@@ -82,6 +82,7 @@
   "exportTasksToCalendar",
   "exportTimestampedSpeciesBackup",
   "fallbackPendingCalendarSyncToIcs",
+  "forgetPhoto",
   "goBack",
   "googleAuthConnected",
   "googleCalendars",

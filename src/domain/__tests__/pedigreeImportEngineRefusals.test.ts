@@ -11,7 +11,7 @@
  * Row D1 of `workorder-coverage-repo-sweep-3`. The module is driven through its own exported surface —
  * `createPedigreeImportState`, `buildPedigreeImportPreview` and `mergePedigreeImportPreviews` — with no
  * mock of the module under test. The two arms that stay dark on purpose are recorded in
- * `docs/agent/COVERAGE_DARK_LINES.md`: `parseShowLine`'s empty-name return, and the `if (!inc) continue`
+ * `docs/agent/rules/COVERAGE.md`: `parseShowLine`'s empty-name return, and the `if (!inc) continue`
  * guard that needs a match map pointing at an animal that is not in the import.
  */
 

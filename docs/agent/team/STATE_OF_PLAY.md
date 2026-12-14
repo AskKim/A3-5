@@ -2,13 +2,17 @@
 
 ## PART 1 — FOR HUMANS
 
-As of 2026-12-13, the five fixes that blocked the V3 tag are almost down. Four have landed. The last one is being landed now.
+As of 2026-12-14 12:25 Central, the freeze is over. Kim ended it herself: the merge mess was sorted out and the work got back on track. The five fixes that blocked the V3 tag landed on 2026-12-13, and the pull-request queue behind them was cleared.
 
-A freeze is on until they are all in: no new work, no new checks, no budget changes.
+Her reason, in her words: the freeze was a response to a flooded stream, not to anything wrong with the app.
 
-After that comes a short queue of pull requests that are already written and reviewed. Docs land last, because three of them share generated files.
+Work resumes, one step at a time, so the stream does not flood again. Merges stay one at a time, and nothing lands without its checks passing.
+
+What still waits for Kim's word alone: the live deploy and the V3 tag. The V3 tag bar is on [`V3_TAG.md`](../V3_TAG.md).
 
 Three things nobody has checked yet: the delete dialog on screen, the certificate screens, and the photo limits on a weak phone.
+
+Any line that can go stale carries its own date. A stop or a freeze needs its end recorded as carefully as its start. This is Casey's lesson, and Kim approved the memory rule behind it.
 
 ## The V3 gate, and the scope change Kim made on 2026-12-14
 
@@ -26,13 +30,13 @@ Kim's decision, in her words:
   and V4 is to be kept short.
 - **What this replaces.** The tree promised both imports before V3: row T2 of
   [`docs/plans/workorder-mvp-transfer-importers-and-photos.yaml`](../../plans/workorder-mvp-transfer-importers-and-photos.yaml)
-  waited for `0.1.0-alpha.3`, and `ROADMAP.md` and `docs/ALPHA_TO_BETA_SPEC.md` put the Alpha Preview
+  waited for `0.1.0-alpha.3`, and `ROADMAP.md` and `docs/specs/ALPHA_TO_BETA_SPEC.md` put the Alpha Preview
   Import at V5-V6. Both now read post-V3 and pre-V4.
 - **The keeper build.** `evans-importer` is `hidden` in `src/app/moduleHiderIds.ts`, because at V3 the
   keeper build must not offer an import we cannot prove. It is also on the keep-off list in
-  [`MODULE_KEEP_OFF.md`](../MODULE_KEEP_OFF.md), and `npm run verify:keep-off` fails if it is active
+  [`MODULE_KEEP_OFF.md`](../state/MODULE_KEEP_OFF.md), and `npm run verify:keep-off` fails if it is active
   again, so a later run cannot switch it back on without a decision. Its reader, its tests and its
-  sample stay in the tree. D1 of [`FIRST_TEN_MINUTES_WALK.md`](../FIRST_TEN_MINUTES_WALK.md) (the Evans
+  sample stay in the tree. D1 of [`FIRST_TEN_MINUTES_WALK.md`](../reports/WALK_FINDINGS.md) (the Evans
   chart has no importer in this build) is true again on purpose, and it is not a regression.
 
 No Evans or Everbreed import is claimed to work until a real export file from that service has been
@@ -43,11 +47,14 @@ export, so they cannot carry that claim.
 
 | Export | What it must be | Who can supply it | State |
 | --- | --- | --- | --- |
-| Evans | Evans Software Services' own export: their XML export (File → Data Management → Export Data as XML File, the HerdMaster option), their single-animal pedigree export (HTML), and a printed pedigree as a PDF, plus whether photos are carried. | Evans Software Services, `support@evsoft.us`. Asked 2026-12-14 05:58. | No reply yet. The Evans importer stays marked unproven. |
+| Evans | Evans Software Services' own export: their XML export (File → Data Management → Export Data as XML File, the HerdMaster option), their single-animal pedigree export (HTML), and a printed pedigree as a PDF, plus whether photos are carried. | Kim's own Evans program, 2026-12-14: 132 printed pedigree PDFs and 111 flat `.XPEDX` files. | The flat file's shape is measured and written down: [`EVANS_XPEDX_FORMAT.md`](../findings/EVANS_XPEDX_FORMAT.md). The HTML single-animal export and the XML export are still wanted. The Evans importer stays marked unproven, because no reader has run on a real file. |
 | Everbreed / Hutch | Everbreed's own export, as three separate things: the full backup exactly as the app makes it (whole, not hand-picked), a single-animal export (the flat file a seller sends a buyer), and a printed pedigree as a PDF, plus how animal photos come out. Their own pages say a keeper gets a per-page CSV download, so photos are the open question. | Everbreed, `support@everbreed.com`. Asked 2026-12-14 05:52, followed up twice in the same thread. | No reply yet. The Everbreed importer stays marked unproven. |
 
-Kim holds real Evans data, but her laptop failed and needs repair, so that copy is unavailable until
-it comes back.
+Kim's real Evans export arrived on 2026-12-14, and the Evans sample-data ban is lifted with it. The flat
+`.XPEDX` file's shape is now known from real exports: 111 files, 2,668 animal records, 47 fields each, four
+generations flattened into the records. The reader is still not built. The HTML chart reader in the app is a
+different format, and this file is not that one. The shape is written down in
+[`EVANS_XPEDX_FORMAT.md`](../findings/EVANS_XPEDX_FORMAT.md), so it does not live only in one person's notes.
 
 **What her own file proves.** Kim's own Evans data, exported by her own Evans program, counts as a real
 Evans export. It proves only the shapes it contains: if it holds no single-animal HTML pedigree, that
@@ -58,7 +65,7 @@ rule on 2026-12-14.
 Both vendors are slow by nature, and a slow reply is expected and accepted. Nothing is claimed
 working in the meantime.
 
-The samples under `docs/fixtures/import-samples/` are ours: three files we wrote by hand on 2026-12-14,
+The samples under `docs/fixtures/import-samples/` are ours: four files we wrote by hand on 2026-12-14,
 never exported by Evans Software or Everbreed. Their folder's
 [`README.md`](../../fixtures/import-samples/README.md) lists each one and where it came from. They prove
 the readers parse a shape we wrote. They prove nothing about a keeper's real export. Do not copy one in
@@ -69,11 +76,11 @@ plan, screen sentence or report may claim either import works.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-`main` tip is `ee8331ab6`. On that tip the suite is 6,973 tests: 6,970 passed, 3 skipped, 0 failed, across 617 test files plus 1 skipped. `docs/agent/known-red-tests.json` holds `"tests": []` and stays empty.
+The `main` tip moves with every landing, so read it instead of trusting a hash: run `git fetch origin main`, then `git log --oneline -1 origin/main`. The suite reading below is dated for the same reason: on `ee8331ab6` (2026-12-13), the last tip it was read on, the suite is 6,973 tests: 6,970 passed, 3 skipped, 0 failed, across 617 test files plus 1 skipped. `docs/agent/known-red-tests.json` holds `"tests": []` and stays empty.
 
 Landing order, one at a time, each proven by the new tip:
 
-- The five V3 blockers: `#38`, `#35`, `#36` and `#33` are landed. `#34` is in hand.
+- The five V3 blockers: `#38`, `#35`, `#36`, `#33` and `#34` are landed, all on 2026-12-13.
 
 - Then `#32`, `#27`, `#31`, `#30`, `#26`.
 

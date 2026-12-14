@@ -11,7 +11,7 @@
  *
  * Index generator (`scripts/ask-index.ts`).
  *
- * `npm run ask:index` writes `docs/agent/team/ask/INDEX.md` from the five author files, in roster
+ * `npm run ask:index` writes `docs/agent/team/ask/INDEX.md` from the six author files, in roster
  * order, one row each: the file, its newest entry's date and time, how many of that author's questions
  * are still open, and a one-line gist of the newest entry. `--check` writes nothing and prints the same
  * problems `npm run verify:ask-index` fails on, which is how the gate and the fix stay one
