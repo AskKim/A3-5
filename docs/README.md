@@ -151,6 +151,7 @@ one deletes a rule's explanation.
 
 #### `state/` — read at the start of a run
 
+- [`calendar-read-back.md`](./agent/state/calendar-read-back.md) — The state page for the V3 bar *reading records back out of the calendar*: the check that logs a breeding through the real writer and reads it off the real month grid (bred `2026-01-31` → due `2026-03-03`, bred `2026-12-20` → due `2027-01-20`, no reload needed), what it found, and the files it touched.
 - [`BUDGET_DIRECTIONS.md`](./agent/state/BUDGET_DIRECTIONS.md) — Which build a bundle number came from: the train measures the dev preview (118 chunks, base `/A3-5/`, `devPreview.largestChunkKiB` 372) while a local build measures the keeper (112 chunks, base `/`, 371), why the same 372 KiB passes one and fails the other, and the hole that leaves.
 - [`FRIEND_READY_FLOOR.md`](./agent/state/FRIEND_READY_FLOOR.md) — The short list of defects that would waste a dogfooder's time: 7 that must be true before the V3 tag and 21 that can wait, each with the screen, how bad, and the walk finding or unproven proof it comes from.
 - [`IDLE_WORK.md`](./agent/state/IDLE_WORK.md) — What an agent does when it has no standing order: Kim's seventy jobs, each with a done-when, sorted into tiers, with the rules that stop spaghetti and the jobs already proved. Take a Tier B job first, then Tier A, never Tier C without a recorded decision.
