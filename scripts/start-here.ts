@@ -14,7 +14,7 @@
  * by `src/app/__tests__/startHere.test.ts`; the claim arithmetic is the same `src/domain/planClaims.ts`
  * module `plan-claim.ts` uses.
  *
- * Sources: `docs/agent/AGENT_READING_MAP.md`, git refs, `docs/plans/*.yaml` and
+ * Sources: `docs/agent/rules/AGENT_READING_MAP.md`, git refs, `docs/plans/*.yaml` and
  * `docs/plans/claims/*.json`, `src/domain/humanAttentionRegister.ts`, `scripts/gates.json`,
  * `vitest.config.ts`, `scripts/chunk-budget.json`, and `dist/sw.js` to say whether a build exists.
  * `--no-gates` skips the gate run and prints that it did; nothing else takes a flag.
@@ -75,7 +75,7 @@ function measureGates(count: number): GateState {
 
 function main(): void {
   const now = Date.now();
-  const reading = parseReadingOrder(read('docs/agent/AGENT_READING_MAP.md'));
+  const reading = parseReadingOrder(read('docs/agent/rules/AGENT_READING_MAP.md'));
   const gates = parseGates(JSON.parse(read('scripts/gates.json')) as unknown);
   const install = {
     ...parseInstall(JSON.parse(read('scripts/chunk-budget.json')) as unknown),

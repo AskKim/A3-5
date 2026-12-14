@@ -186,6 +186,19 @@ export interface ImporterRunOptions {
   createPlaceholderAncestorsForUnlinked?: boolean;
 }
 
+/**
+ * What a platform import actually changed, read from the workspace before and after the one write.
+ *
+ * The review screen counts the rows a file offered; this counts the animals and records the herd
+ * gained, so the sentence a keeper reads after the merge is about their herd and not about the
+ * file. A file whose rows are already here answers zero on both counts.
+ */
+export interface PlatformImportApplySummary {
+  readonly platformName: string;
+  readonly animalCount: number;
+  readonly recordCount: number;
+}
+
 export interface PlatformImportPreview {
   platformId: string;
   platformName: string;

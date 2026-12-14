@@ -170,7 +170,7 @@ function fixture(
   if (release !== null) writeFileSync(join(dir, '.github/workflows/release.yml'), release);
   if (android !== null) writeFileSync(join(dir, '.github/workflows/build-android-apk.yml'), android);
   writeFileSync(
-    join(dir, 'docs/agent/FULL_SWEEP_RUNBOOK.md'),
+    join(dir, 'docs/agent/rules/FULL_SWEEP_RUNBOOK.md'),
     `# Rules\n\n## Full sweep\n\n### Phase 1 — The repo's own gates\n\n${table}\n\n### Phase 2 — Environment\n\nReport.\n`
   );
   return dir;

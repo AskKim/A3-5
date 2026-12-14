@@ -4,7 +4,7 @@
 
 Kim decides the things that cannot be undone: the licence, the money, the tag, the live deploy, and any large change of plan.
 
-Terry, Jamie and Frank work the queue with her. Buffy runs the order of work and decides when a piece is finished.
+Casey, Terry, Jamie and Frank work the queue with her. Buffy runs the order of work and decides when a piece is finished.
 
 A coding agent gets one work order in one chat. It writes its order down before it starts, and it cleans up after itself when it ends: branches, scratch files, test data.
 

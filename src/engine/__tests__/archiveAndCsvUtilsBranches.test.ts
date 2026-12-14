@@ -148,7 +148,12 @@ describe('delimited table parsing branches', () => {
   });
 
   it('returns an empty table for whitespace-only input', () => {
-    expect(parseDelimitedTable('   \n\t\n')).toEqual({ headers: [], rows: [] });
+    expect(parseDelimitedTable('   \n\t\n')).toEqual({
+      headers: [],
+      rows: [],
+      warnings: [],
+      blankRowCount: 0,
+    });
   });
 });
 

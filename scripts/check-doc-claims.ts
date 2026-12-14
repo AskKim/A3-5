@@ -22,6 +22,10 @@
  * The four claim shapes, and every skip that keeps a false alarm out, are in
  * `scripts/lib/doc-claims.ts` — that half is pure and its test proves both directions.
  *
+ * A path claim is judged against every file a reader can open, an archived one included: the source
+ * walk skips `archive/` so archive prose is not read, and that same skip used to make a true claim to
+ * an archived page read as a file the tree does not have (`treeFiles` is the wider set).
+ *
  * **Not in `scripts/gates.json`, and it should stay out.** A text check cannot tell a real sentence
  * from a quoted one, or from one describing what used to be true. As a gate it would make every
  * landing depend on phrasing, and teach an agent to write less rather than truer. It is a report a
@@ -37,40 +41,34 @@ import {
   saysAbsent,
   renderClaim,
   summary,
+  CLAIM_FILE_SKIP_DIRS,
+  DOC_SOURCE_SKIP_DIRS,
   type Claim,
   type World,
 } from './lib/doc-claims';
 
 const ROOT = process.cwd();
 const TAG = '[check:doc-claims]';
-const SKIP_DIRS = new Set([
-  'node_modules',
-  '.git',
-  'dist',
-  'coverage',
-  'old',
-  'import',
-  'export',
-  'upload',
-  'archive',
-  'sites',
-  '.wrangler',
-]);
 /**
- * Pages whose names are not claims: a plan and an archived page describe work not done yet, and the
- * V4 concept set says in its own header that it carries "proposals, not decisions" — the check a
- * proposal names is the one the owner has not built.
+ * Pages whose names are not claims: a plan and an archived page describe work not done yet, and a
+ * page under `docs/specs/` is a plan for the product: the V4 concept set says in its own header that
+ * it carries "proposals, not decisions", so the check a proposal names is the one the owner has not
+ * built.
  */
-const SKIP_PAGES = [/^docs\/plans\//, /^docs\/archive\//, /^docs\/V4_CONCEPT_/];
+const SKIP_PAGES = [/^docs\/plans\//, /^docs\/archive\//, /^docs\/specs\//];
 /** The header block of a source file, where a promise is often written. */
 const HEADER_LINES = 40;
 
-function walk(directory: string, out: string[] = []): string[] {
+function walk(
+  directory: string,
+  out: string[] = [],
+  skip: ReadonlySet<string> = DOC_SOURCE_SKIP_DIRS
+): string[] {
   for (const entry of fs.readdirSync(path.join(ROOT, directory), { withFileTypes: true })) {
     const relative = directory ? `${directory}/${entry.name}` : entry.name;
     if (entry.isDirectory()) {
-      if (SKIP_DIRS.has(entry.name)) continue;
-      walk(relative, out);
+      if (skip.has(entry.name)) continue;
+      walk(relative, out, skip);
     } else {
       out.push(relative);
     }
@@ -79,6 +77,12 @@ function walk(directory: string, out: string[] = []): string[] {
 }
 
 const files = walk('');
+/**
+ * Every file a reader can open, an archived page included. The source walk above skips `archive/` so
+ * archive prose is never read as a promise; without this wider set the same skip made a true path
+ * claim to an archived page fail as if the file were gone.
+ */
+const treeFiles = walk('', [], CLAIM_FILE_SKIP_DIRS);
 const packages = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as {
   scripts: Record<string, string>;
 };
@@ -105,8 +109,8 @@ const srcText = files
   .join(' ');
 
 const world: World = {
-  files: new Set(files),
-  baseNames: new Set(files.map((file) => file.slice(file.lastIndexOf('/') + 1))),
+  files: new Set(treeFiles),
+  baseNames: new Set(treeFiles.map((file) => file.slice(file.lastIndexOf('/') + 1))),
   scripts: new Set(Object.keys(packages.scripts)),
   routeNames,
   srcText,

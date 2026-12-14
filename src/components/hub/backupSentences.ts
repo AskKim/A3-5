@@ -17,6 +17,21 @@
 const NOTHING_CHANGED = 'Nothing in your workspace was changed. Try that file again, or pick another backup.';
 
 /**
+/**
+ * The older-schema refusal already holds the reason; keep it in the keeper's words and do not send
+ * them back to the same file, which cannot be upgraded in this build.
+ */
+function describeOlderSchemaRefusal(fileName: string, cause: unknown): string | null {
+  if (!(cause instanceof Error)) return null;
+  const match = /written by an older version of the app(?:\s*\(schema v(\d+))?[^.]*no upgrade path/i.exec(
+    cause.message
+  );
+  if (!match) return null;
+  const schema = match[1] ? ` (schema v${match[1]})` : '';
+  return `"${fileName}" was written by an older version of the app${schema}, and this build cannot open it because there is no upgrade path. Nothing in your workspace was changed. Pick another backup.`;
+}
+
+/**
  * One plain sentence for a file that cannot be read as a backup.
  *
  * "Half a backup" is a claim about the file: it starts like a backup and stops partway. That claim
@@ -24,12 +39,15 @@ const NOTHING_CHANGED = 'Nothing in your workspace was changed. Try that file ag
  * starts with `{`. A whole backup refused for another reason — a schema this build cannot read, a
  * checksum that did not match — is not half a file, and telling a keeper that sent them to download
  * it again. When the caller passes the error, only a `SyntaxError` earns the half-a-backup sentence.
+ * An older-schema refusal keeps its own reason instead of the generic unreadable sentence.
  */
 export function describeUnreadableBackup(
   fileName: string,
   jsonText: string | null,
   cause?: unknown
 ): string {
+  const olderSchema = describeOlderSchemaRefusal(fileName, cause);
+  if (olderSchema) return olderSchema;
   const startsLikeBackup = Boolean(jsonText && jsonText.trimStart().startsWith('{'));
   const stoppedPartway =
     startsLikeBackup && (cause === undefined || cause instanceof SyntaxError);

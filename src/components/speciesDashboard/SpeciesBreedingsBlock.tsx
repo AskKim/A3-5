@@ -27,6 +27,7 @@ export interface SpeciesBreedingsBlockProps {
   index: number;
   speciesProfile: SpeciesProfile;
   activeGestations: BreedingRecord[];
+  hasAnyBreedings: boolean;
   stalePostBirthByBreedingId: Map<string, number>;
   isRecalculating: (breedingId: string) => boolean;
   onRecalculatePostBirth: (breedingId: string) => void;
@@ -41,6 +42,7 @@ export function SpeciesBreedingsBlock({
   index,
   speciesProfile,
   activeGestations,
+  hasAnyBreedings,
   stalePostBirthByBreedingId,
   isRecalculating,
   onRecalculatePostBirth,
@@ -88,7 +90,9 @@ export function SpeciesBreedingsBlock({
 
       {activeGestations.length === 0 ? (
         <p className="text-sm text-[var(--workspace-muted)] py-2">
-          No active {speciesProfile.name.toLowerCase()} pairings right now.
+          {hasAnyBreedings
+            ? `No active ${speciesProfile.name.toLowerCase()} pairings right now — none are open. Open Breeding Lab to log a new pairing.`
+            : `No ${speciesProfile.name.toLowerCase()} pairings logged yet. Open Breeding Lab to log the first pairing.`}
         </p>
       ) : (
         <>

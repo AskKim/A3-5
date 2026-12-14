@@ -83,11 +83,11 @@ export function required<T>(value: T | null | undefined, what: string): T {
 
 /**
  * The three files the reading map puts first, in its own order. It reads §1 of
- * `docs/agent/AGENT_READING_MAP.md`, so a new first file edits the map, not this command.
+ * `docs/agent/rules/AGENT_READING_MAP.md`, so a new first file edits the map, not this command.
  */
 export function parseReadingOrder(markdown: string): string[] {
   const section = /^##\s+1\.[^\n]*\n([\s\S]*?)(?=^##\s)/m.exec(markdown);
-  if (!section) throw new Error('docs/agent/AGENT_READING_MAP.md has no "## 1." reading-order section');
+  if (!section) throw new Error('docs/agent/rules/AGENT_READING_MAP.md has no "## 1." reading-order section');
   const files = [...section[1].matchAll(/^\s*\d+\.\s+`([^`]+)`/gm)].map((match) => match[1]);
   if (files.length === 0) {
     throw new Error('the reading-order section of AGENT_READING_MAP.md names no numbered file');
@@ -189,7 +189,7 @@ export function renderStartHere(state: StartHereState): string {
   const out: string[] = [];
   out.push('[start:here] The Free Pedigree Project — the repo state a new teammate needs');
   out.push('');
-  out.push('Read first (docs/agent/AGENT_READING_MAP.md §1), in this order:');
+  out.push('Read first (docs/agent/rules/AGENT_READING_MAP.md §1), in this order:');
   state.reading.forEach((file, index) => out.push(`  ${index + 1}. ${file}`));
   out.push('  Then run `npm run rules:load` once in this session.');
   out.push('');
@@ -244,6 +244,6 @@ export function renderStartHere(state: StartHereState): string {
   );
   out.push(line('built dist', state.install.build === 'present' ? 'present' : 'missing — run `npm run build` to measure it'));
   out.push('');
-  out.push('Next: `docs/agent/START_HERE.md` says what this report means and where to go after it.');
+  out.push('Next: `docs/agent/rules/START_HERE.md` says what this report means and where to go after it.');
   return out.join('\n');
 }

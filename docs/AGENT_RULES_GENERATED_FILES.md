@@ -61,3 +61,16 @@ there is no render to re-run and no id to protect.
 Prompt guardrails are ordinary `gated` rows in `docs/decisions/decisions.json`, checked by
 `npm run verify:decisions`, and routine prompt edit history lives in git — there is no prompt ledger
 to opt into, render or hand-resolve.
+
+### Decision row fields
+
+The field that says how binding a row is is `level`, not `status`.
+
+| Field | Values | What it means |
+| --- | --- | --- |
+| `level` | `soft`, `rule`, `gated` | `soft`: a decision or preference, no gate. `rule`: binding policy, read from `where`. `gated`: a named `gate`, or `invariants`, fails when the row drifts. |
+| `status` | `active`, `superseded` | `active`: in force. `superseded`: a later row replaced it, and it gates nothing. |
+| `supersededBy` | an existing decision `id` | Required on a `superseded` row and refused on an `active` one. Name a live row, not another replaced row. |
+
+`npm run verify:decisions` reads all three, plus ids, dates, `where` paths, gate names and the
+invariants on an active `gated` row.

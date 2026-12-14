@@ -10,7 +10,7 @@
  *
  * The wire's shape (`docs/agent/team/wire/`).
  *
- * One append-only file per author — `bea.md`, `bo.md`, `terry.md`, `jamie.md`, `frank.md` — plus
+ * One append-only file per author — `bea.md`, `bo.md`, `terry.md`, `jamie.md`, `frank.md`, `casey.md` — plus
  * `INDEX.md`, which this module generates and no hand may edit. Two chats appending to one shared
  * `docs/agent/team/WIRE.md` produced four or five merge collisions a day, so the file is now split.
  *
@@ -36,7 +36,7 @@ export const WIRE_DIR = 'docs/agent/team/wire';
 /** The generated index page, repo-relative and posix. */
 export const WIRE_INDEX_PATH = `${WIRE_DIR}/INDEX.md`;
 /** The roster. Short, lowercase, stable; the file name is the author name. */
-export const WIRE_AUTHORS = ['bea', 'bo', 'terry', 'jamie', 'frank'] as const;
+export const WIRE_AUTHORS = ['bea', 'bo', 'terry', 'jamie', 'frank', 'casey'] as const;
 export type WireAuthor = (typeof WIRE_AUTHORS)[number];
 
 /** Names the wire used before the split. They resolve, and new entries never use them. */

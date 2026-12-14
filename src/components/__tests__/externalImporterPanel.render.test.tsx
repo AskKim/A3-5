@@ -175,8 +175,11 @@ describe('ExternalImporterPanel', () => {
     });
 
     await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toContain('Unreadable spreadsheet table')
+      expect(screen.getByRole('alert').textContent).toContain(
+        'Could not read "broken.csv" as a spreadsheet.'
+      )
     );
+    expect(screen.getByRole('alert').textContent).not.toContain('Unreadable spreadsheet table');
     expect(screen.queryByRole('button', { name: /Merge 1 Animals/i })).toBeNull();
   });
 });

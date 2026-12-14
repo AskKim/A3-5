@@ -18,7 +18,7 @@ PASS — every check that needs no local setup agrees.
 - State: `docs/preflight-state.json` parses, `target_version` is `0.1.0-alpha.3`, and the run scope is
   recorded under `active_branch`.
 - Scope: this turn's changes are reports and two docs — `prompts/preflight/uni/reports/*` and
-  `docs/agent/ALPHA_3_RELEASE_READINESS.md`. No `src/`, no `docs/plans/` edit by the preflight run itself.
+  `docs/agent/rules/ALPHA_3_RELEASE_READINESS.md`. No `src/`, no `docs/plans/` edit by the preflight run itself.
 - Hygiene: no `as any`, `@ts-ignore` or `@ts-expect-error` added; the identity and path rules are
   `engine-hygiene` Track B's, unchanged here.
 - Gates run in this half: `npm run -s preflight:lint` → `PREFLIGHT_LINT_OK`; `npm run -s verify:contract`

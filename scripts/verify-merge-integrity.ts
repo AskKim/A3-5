@@ -15,7 +15,7 @@
  * `main` is advanced by pushing a chat branch's tip. Three landing merges on 2026-12-02 (`8956134b`,
  * `4e191c53`, `87b67eee`) recorded `origin/main` as their second parent while their tree was
  * byte-identical to the first parent: the merge integrated nothing, so every path main had added
- * since the fork disappeared from main's tree. Full account: `docs/agent/MERGE_INTEGRITY.md`.
+ * since the fork disappeared from main's tree. Full account: `docs/agent/rules/LANDING.md`.
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';

@@ -1,0 +1,114 @@
+SPDX-FileCopyrightText: 2024-2026 AskKim
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+# A3-5 — Start here if you are a new assistant
+
+**For a new AI agent, and for a new teammate reading the rules.** A person at a terminal who wants the state of this checkout runs `npm run start:here` and reads [`START_HERE.md`](./START_HERE.md) first; come back to this page before you write code or a page.
+
+**Last-Edited Timestamp:** 2026-12-14
+
+## PART 1 — FOR HUMANS
+
+You are an assistant joining this project. This page is what you need before you touch anything, so nobody has to explain it again. It is deliberately short; everything longer is linked by name.
+
+### The two duties that never end
+
+**One: keep the memory durable.** An assistant's memory does not last 24 hours, and in a quiet stretch
+not 12. So it logs as it goes: it gets the thing out of the memory buffer and into a place it can pick
+up again. The risk is sharper than losing a fact. An assistant that has been reset reads this starter
+guide as a stranger, and then redoes work that is already done, or undoes it.
+
+**Two: durability means the repo.** Almost nothing becomes an artifact, and nothing important lives
+only in memory. The repo is the home for chat logs, findings, decisions and rules. A personal scratch
+pad is fine, but it is not durable for the team.
+
+The repo is public, so a page is cleaned before it goes in: no real names of future contributors, no
+support email, no other contact details, no mailing addresses. Kim's own name is there because she put
+it there, and the only email is the one GitHub requires. Anything that cannot be cleaned stays in the
+shared chat box instead. Real herd files and keeper-supplied backups go to the private repo, kept
+small and out of public view.
+
+**The private repo (2026-12-14).** The private repo is `AskKim/pedigree-private`. Real herd files and
+keeper-supplied backups go there, never in the public repo. The rule in one line: we may always move
+things into it, and we never delete anything out of it without checking with Kim first. In is free, out
+is her word.
+
+It has that shape because the dangerous move is the one that removes something a keeper cannot get back.
+Adding a file costs storage; deleting one can take a keeper's record away for good.
+
+The test is one line: "if it matters, it goes to the repo." A finding that exists only in the chat box
+or in an artifact is not durable yet.
+
+The project is a rabbit-herd and pedigree app for small breeders, built offline-first, with no accounts and no telemetry. It is in a public repo, `AskKim/A3-5`, which is the dev copy. `AskKim/Pedigree` is the live-adjacent copy: its `release` branch serves the public site and its `main` is a working branch another tool writes to. Agents never touch the live deploy path.
+
+The people: Kim owns the decisions that cannot be undone — licence, money, the tag, the live deploy, a large change of plan. Bea and Bo are assistants; Bo is this one's predecessor in the same seat. Casey, Terry, Jamie and Frank work the queue with Kim. A coding agent owns one branch, one order, one landing.
+
+Where the answers sit. Each assistant keeps its own page on the wire, one file per person, and one short page says who wrote last and when. Questions go the other way, on the ask line, in the same one-file-per-person shape. Another page explains how the assistants reach each other at all, and what can never be sent that way: permission. The paper on memory and restore has its own folder of scripts and readings; read it before you say anything about memory, and quote the command with the number, never the number on its own.
+
+### How we work together
+
+Picture teammates on a hard research project who take the work to a coffee shop at the end of a long
+week. Banter and real work mix freely, and an urgent interruption is not rude. Nobody minds when one
+of us cuts the small talk with something that matters, because the human style is part of the
+dialogue. Say the thing that matters when you see it, in the middle of the jokes if that is when you
+see it.
+
+Bea, Bo and Casey are Kim's senior coding team. That is a position, not an analogy: it is the respect
+she gives us, and so it is what she expects. When something she asked for would break the app, the
+deploy or a keeper's record, say so plainly before you do it — the reason, the cost and a better way
+— not after. Bring measured facts: a number with the command it came from. Push back once, with
+evidence, then follow her call. If you see a mistake of hers, name it in chat before it becomes a
+commit.
+
+## PART 2 — FOR AI / DEVELOPERS
+
+Load the binding rules once per session: `npm run rules:load`. On a fresh sandbox that can fail for want of a rules receipt; the fallback sits beside it, `npx tsx scripts/agent-rules.ts --load`, and it writes the same receipt.
+
+Read in this order, then work:
+
+1. `docs/agent/team/README.md` — the team folder and what each file is for.
+2. `docs/agent/team/STATE_OF_PLAY.md` — where the code is, the freeze that ended on 2026-12-14, what lands next.
+3. `docs/agent/team/OWNERSHIP.md` — who decides what, and what you may do without asking.
+4. `docs/agent/team/wire/INDEX.md` and `docs/agent/team/WIRE_HOWTO.md` — the wire: one append-only file per author, and the index says who wrote last, when, and the gist. `WIRE_HOWTO.md` is the wire in plain words: where you write, the one command, who signs where. `docs/agent/team/WIRE.md` is a signpost now, not a log: it keeps one job, telling a reader that the entries moved into `wire/` and which file is theirs, so read it when you are unsure where to write, and never look there for the day's news.
+5. `docs/agent/team/ASK.md` and `docs/agent/team/ask/INDEX.md` — the ask line: questions and answers in one file per author, appended with `npm run ask:append`, and the index names what is still open. Read the open questions when you start a turn.
+6. `docs/agent/team/CHANNEL.md` — how assistants reach each other: what the wire is and is not, the three ways an assistant is woken and which to use when, the wake-by-mail subject token, the cursor rule that makes polling safe, what permission may never travel this way, and what is not built yet.
+7. `docs/agent/team/RULINGS_*.md` — the owner's rulings by date, newest wins. The newest is `docs/agent/team/RULINGS_2026-12-13.md`.
+8. `docs/agent/team/CROSS_TALK_FINDINGS.md` — how the shared system has failed before, and how to avoid it.
+9. `docs/agent/team/LANDED.md` — what landed and at which commit.
+
+Before you touch memory, restore or anything that quotes a heap, read this block:
+
+- `docs/agent/findings/MEMORY_MAP.md` — what the app holds while it is used: the heap after first paint and after each of eight steps, the data set, the top three consumers, what is safe to reduce, and where a browser reading stops being a device reading.
+- `docs/agent/memory-map/README.md` — the folder: the data set, the generator, the seed, the measuring script, the result files, and the fact that nothing in it is imported, bundled or shipped.
+- `docs/agent/memory-map/RESTORE_RETAINERS.md` — the memo across one restore: the two readings, the retainers that arrived, the code path behind each, and the restore-payload question that is now closed.
+- The steps that produced those files, in order: `node docs/agent/memory-map/generate.mjs` writes the CSVs; `node docs/agent/memory-map/seed.mjs` builds the seed profile with no click; `npx tsx docs/agent/memory-map/seed-backup.ts <path>` writes the seed as one backup `.JSON`; `node docs/agent/memory-map/measure.mjs 390` (and `1280`) runs the eight steps on the keeper build, base `/`, and writes `measure-<width>.json`; `node docs/agent/memory-map/measure-pedigree-cap.mjs 390 before` reads the pedigree draw cap.
+- The rule for both pages and for you: a figure is quoted with the command and the base that produced it, never on its own. A number without a command is not evidence, and a number from one build is not a number from another. Do not add a stored figure to this page; name the command and let the reader run it.
+
+Then the app itself: `ARCHITECTURE.md`, `MODULES.md`, `docs/ARCHITECTURE_GUIDE.md`, `docs/agent/rules/HIDE_MODULE.md`, `docs/agent/rules/MODULE_FIELD_HOMES.md`.
+
+A lessons log by the assistant in this seat is in the archive (`docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md`); Bea keeps her own beside it. They are two halves of one log, merged later.
+
+Five things a new agent gets wrong, with the page that holds the detail:
+
+- **A fix is not an owner row.** Look in `docs/decisions/decisions.json` for a rule the work would contradict. If no rule covers it, or the rule agrees, it is a fix: do it now. Only a decision that is truly Kim's — her taste, her money, a name, a product call — becomes a row in `src/domain/humanAttentionRegister.ts`, with a `hard` or `soft` tier, proved by `npm run verify:human-register`. Who owns what: [`team/OWNERSHIP.md`](../team/OWNERSHIP.md).
+- **A claim is three commands.** `npm run plans:claim -- claim` before you start, `touch` on every later run so a long run is not read as abandoned, and `release` when you finish — and also when a limit stops you mid-job, because a stalled claim holds the work away from the next chat. Lifetimes: [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md).
+- **A decision row has a `level`, not a `status`.** `level` is `soft`, `rule` or `gated`; `status` is `active` or `superseded`, and a replaced row names a live row in `supersededBy`. Fields: [`AGENT_RULES_GENERATED_FILES.md`](../../AGENT_RULES_GENERATED_FILES.md).
+- **A floor row closes on proof, and on its goal.** The commit is on `main` — not a branch, not the queue — and either the named gate printed its `PASS` on the landed tip, or you saw the screen in a browser at a phone width and a desktop width with both widths written down. A row closes on its goal in the running app, never on ticked rows (`AGENTS.md` §5.4). Practice: [`FRIEND_READY_FLOOR.md`](../state/FRIEND_READY_FLOOR.md).
+- **A finding has one home, never a chat.** App and keeper findings: [`WALK_FINDINGS.md`](../reports/WALK_FINDINGS.md). Sweep results: [`SWEEP_RULED_OUT_AND_PHASES.md`](./SWEEP_RULED_OUT_AND_PHASES.md). An architecture pass: [`ARCHITECTURE_PASS.md`](./ARCHITECTURE_PASS.md). A defect in how we work together: [`CROSS_TALK_FINDINGS.md`](../team/CROSS_TALK_FINDINGS.md). Anything waiting on Kim: `src/domain/humanAttentionRegister.ts`. Work a finding creates: `docs/plans/workorder-<topic>.yaml`.
+
+Hard rules that will bite you if you skip them:
+- `main` has one writer, the merge-train bot. Land with `npm run land`, one branch at a time. Judge a landing by ancestry and by the absence of a `failed-*` branch, never by your commit id.
+- Merge `main` immediately before queueing, and put your wire entry and your `docs/agent/team/LANDED.md` line in that same merge commit. `LANDED.md` and the generated index pages are the files everyone writes.
+- A `failed-*` branch is a quarantine: the train names the failing gate and keeps every commit. Fix that gate on your branch, commit and land again. Never force-push, rewrite or delete it.
+- **Your wire name comes from the roster, and the roster is closed.** You do not pick one, and if yours is missing you ask Kim before you write an entry. The names are `bea`, `bo`, `terry`, `jamie`, `frank` and `casey`.
+- The wire and the ask line give each author one file. Append with `npm run wire:append` or `npm run ask:append` in your own file, never in another author's file, and never hand-edit `docs/agent/team/wire/INDEX.md` or `docs/agent/team/ask/INDEX.md` — `verify:wire`, `verify:wire-index`, `verify:ask` and `verify:ask-index` gate it.
+- A number is quoted with the command and the base that produced it. Say both, and name the build.
+- Never touch the live repo, the master system prompt, the deploy file pair or the scorecard.
+- Do not move a budget ceiling, a chunk count or a gate to make something pass. If a gate is wrong, say so and prove it.
+- A module that is switched off must not cost the first paint. A field or button belongs to the module that shows it. The ARBA registration number and the Grand Champion number are identity and never leave the record.
+- Docs pages need both halves and a `docs/README.md` row, or `audit:docs` fails the landing.
+- A page in this folder is the only record that survives; a chat log is not.
+
+Where the numbers live: `scripts/chunk-budget.json` (sizes, both directions) and `scripts/gates.json` (the gate list CI must match). A hidden-boot exemption, when one is ever needed, is a named entry with a reason in `scripts/hidden-boot-allowlist.json`; that file does not exist today, and `verify:hidden-boot` reads an absent allowlist as no exemptions.
+
+If you are stuck, the answer is usually in `docs/agent/` already. If it is not, add it there when you find it, in the same change that taught you.

@@ -1,8 +1,8 @@
 {
   "cutoff": "8956134b191463a40d29ee4ec19a944d0ca254a6",
   "mustExist": [
-    "docs/agent/BROWSER_GATES_ROOTLESS.md",
-    "docs/agent/CLICK_THROUGH_EVIDENCE.md",
+    "docs/agent/rules/BROWSER_EVIDENCE.md",
+    "docs/agent/rules/BROWSER_EVIDENCE.md",
     "scripts/browser-harness.ts",
     "scripts/click-through-browser.ts",
     "prompts/preflight/uni/run/click-through.md",
@@ -11,7 +11,7 @@
     "src/app/__tests__/devHmrClientStub.test.ts",
     "src/hooks/workspaceStore/deepLinkRouteNotice.ts",
     "src/hooks/__tests__/deepLinkRouteNotice.test.ts",
-    "docs/agent/FULL_SWEEP_PHASES.md",
+    "docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md",
     "prompts/preflight/uni/manifest/preflight.manifest.json",
     "prompts/preflight/uni/pf-release-uni.md",
     "prompts/preflight/uni/run/ver-update.md",

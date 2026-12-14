@@ -17,7 +17,7 @@
       "why": "The term was renamed to work order, but the write instructions and the plan tools still named handoff files, so a request for a work order produced a handoff-prefixed file.",
       "level": "gated",
       "status": "active",
-      "where": "docs/agent/WORK_ORDER_PROTOCOL.md",
+      "where": "docs/agent/rules/WORK_ORDER_PROTOCOL.md",
       "gate": "verify:decisions",
       "invariants": [
         {
@@ -32,7 +32,7 @@
           ]
         },
         {
-          "filePath": "docs/agent/WORK_ORDER_PROTOCOL.md",
+          "filePath": "docs/agent/rules/WORK_ORDER_PROTOCOL.md",
           "requiredSubstrings": [
             "`verify:plans` fails any new `handoff-*` or `plan-*` file"
           ]
@@ -123,7 +123,7 @@
       "why": "WebKit purges browser storage after seven unvisited days under Intelligent Tracking Prevention, so browser-only persistence loses a breeder's records.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/IOS_STORAGE_ROUTING.md"
+      "where": "docs/agent/rules/IOS_STORAGE_ROUTING.md"
     },
     {
       "id": "2026-12-04-manual-bun-only-pages-deploy-on-release",
@@ -161,7 +161,7 @@
       "why": "The lock only means something if the check runs on the exact commit main is about to receive.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/LANDING_WINDOW.md"
+      "where": "docs/agent/rules/LANDING.md"
     },
     {
       "id": "2026-12-04-import-folder-read-only-isolation",
@@ -179,7 +179,7 @@
       "why": "A rule file past the cap is read by nobody, hand-edited copies drift from the canonical text, and a hand-kept byte figure goes stale on every merge that rebuilds a ledger — three landings in a row were quarantined that way on 2026-12-08. The hook is the only thing that runs those renders after a merge, so losing a call there would matter just as much and had no gate at all.",
       "level": "gated",
       "status": "active",
-      "where": "docs/agent/AGENT_READING_MAP.md",
+      "where": "docs/agent/rules/AGENT_READING_MAP.md",
       "gate": "verify:agent-config"
     },
     {
@@ -226,7 +226,7 @@
       "why": "Several chats work this repository at once, so an unclaimed plan gets re-solved from scratch while a stale hold hides work that is actually free.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/PLAN_LIFECYCLE.md",
+      "where": "docs/agent/rules/PLAN_LIFECYCLE.md",
       "gate": "verify:plans"
     },
     {
@@ -237,7 +237,7 @@
       "level": "rule",
       "status": "superseded",
       "supersededBy": "2026-12-04-improvement-ledger-retired-into-decision-ledger",
-      "where": "docs/agent/PLAN_LIFECYCLE.md"
+      "where": "docs/agent/rules/PLAN_LIFECYCLE.md"
     },
     {
       "id": "2026-12-04-improvement-ledger-retired-into-decision-ledger",
@@ -706,11 +706,11 @@
       "why": "verify:agent-config holds the shared invariants, so the remaining per-file wording had no gate and could be reworded or dropped with every check still green.",
       "level": "gated",
       "status": "active",
-      "where": "docs/agent/WORK_ORDER_PROTOCOL.md",
+      "where": "docs/agent/rules/WORK_ORDER_PROTOCOL.md",
       "gate": "verify:decisions",
       "invariants": [
         {
-          "filePath": "docs/agent/WORK_ORDER_PROTOCOL.md",
+          "filePath": "docs/agent/rules/WORK_ORDER_PROTOCOL.md",
           "requiredSubstrings": [
             "each half names the half it did not run",
             "real current Central USA date and time"
@@ -762,7 +762,7 @@
       "why": "Running all static gates serially in pre-push, handoff:sync, Merge Train, and queue-branch CI duplicated work 5x per commit and caused racy local rejections after Merge Train already serialized landings.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/LANDING_WINDOW.md",
+      "where": "docs/agent/rules/LANDING.md",
       "gate": "verify:gates"
     },
     {
@@ -1032,7 +1032,7 @@
     {
       "id": "2026-12-08-core-digest-reserve",
       "decidedOn": "2026-12-08",
-      "decision": "`docs/agent/ENGINE_DIGEST.md` is held 200 B below its 2,500 B budget: `regen:agent-config` (and through it `verify:agent-config`) fails above `DIGEST_CAP_BYTES - DIGEST_HEADROOM_BYTES` (2,300 B), not only at 2,500 B, and the `verify:agent-config` pass line prints the digest's remaining headroom beside the `AGENTS.md` and `FREEBUFF.md` figures.",
+      "decision": "`docs/agent/rules/ENGINE_DIGEST.md` is held 200 B below its 2,500 B budget: `regen:agent-config` (and through it `verify:agent-config`) fails above `DIGEST_CAP_BYTES - DIGEST_HEADROOM_BYTES` (2,300 B), not only at 2,500 B, and the `verify:agent-config` pass line prints the digest's remaining headroom beside the `AGENTS.md` and `FREEBUFF.md` figures.",
       "why": "The digest was created at 2,474 B and pushed to 2,494 B — 6 B under the cap — then had to be cut 266 B over three commits, so the cap alone has already been reached once. It grows one bullet at a time and its ten bullets run 90-511 B with a median near 200 B, so one median bullet is reserved: at 2,228 B the file keeps 72 B of usable room, and the gate speaks while a bullet can still be trimmed rather than after the digest has run out.",
       "level": "gated",
       "status": "active",
@@ -1054,7 +1054,7 @@
       "id": "2026-12-08-reading-map-skip-table-render",
       "decidedOn": "2026-12-08",
       "decision": "`regen:agent-config` re-measures every reading map skip-table figure it can resolve — `MODULES.md`, `EXTRACTION_INVENTORY.md` and `KNOWLEDGE_BASE.md` today, and any ledger added or page re-pointed later — from the render it holds or the file on disk, in the same pass that rewrites its byte table, so a landing merge that rebuilds those renders cannot leave the map stale; `verify:agent-config` measures the same rows and fails any figure that disagrees with its file, wherever in the table it sits, not only the three ledgers named today.",
-      "why": "Every landing kept failing `verify:agent-config` on stale skip rows: `post-git-merge.sh` rebuilds the three ledgers, while their byte figures in `docs/agent/AGENT_READING_MAP.md` were hand-maintained, so each merge created work the gates then refused — three land attempts in one run died this way. Rendering the figures from the measured files makes the hook's own rebuild keep the map true.",
+      "why": "Every landing kept failing `verify:agent-config` on stale skip rows: `post-git-merge.sh` rebuilds the three ledgers, while their byte figures in `docs/agent/rules/AGENT_READING_MAP.md` were hand-maintained, so each merge created work the gates then refused — three land attempts in one run died this way. Rendering the figures from the measured files makes the hook's own rebuild keep the map true.",
       "level": "gated",
       "status": "active",
       "where": "scripts/regen-agent-config.ts",
@@ -1073,7 +1073,7 @@
     {
       "id": "2026-12-08-findings-page-sizes-rendered",
       "decidedOn": "2026-12-08",
-      "decision": "`regen:agent-config` re-measures every current file size on `docs/agent/PLATFORM_RULES_FINDINGS.md` — both size tables, the ten-primer and path-scoped totals, the master-prompt and route sentences, and the sentences that quote `AGENTS.md`'s size — while the restructure record and the platform measurements stay the dated evidence they are. A sentence whose wording no longer holds its figure makes the render fail instead of leaving a stale number.",
+      "decision": "`regen:agent-config` re-measures every current file size on `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` — both size tables, the ten-primer and path-scoped totals, the master-prompt and route sentences, and the sentences that quote `AGENTS.md`'s size — while the restructure record and the platform measurements stay the dated evidence they are. A sentence whose wording no longer holds its figure makes the render fail instead of leaving a stale number.",
       "why": "The page described every one of its fourteen instruction files with a hand-kept byte count and every one had gone stale: it claimed 50,057 B of primers when the tree held 49,078, and quoted a 39,533 B three-file route that measured 37,370, so an audit reading it for context cost would have budgeted the wrong number. The generated primers themselves carry no measurements, and the platform caps are constants; this was the only live size table left outside the reading map.",
       "level": "gated",
       "status": "active",
@@ -1268,11 +1268,11 @@
     {
       "id": "2026-12-11-architecture-passes-run-from-one-template",
       "decidedOn": "2026-12-11",
-      "decision": "A multi-round architecture pass follows `docs/agent/ARCHITECTURE_PASS_TEMPLATE.md`: one layer per round, the finding bar, the four-line record, the four-part proof and a five-line hand-off. The template adds no gate, schema, score or tool, and points at the existing runbook for everything else.",
+      "decision": "A multi-round architecture pass follows `docs/agent/rules/ARCHITECTURE_PASS.md`: one layer per round, the finding bar, the four-line record, the four-part proof and a five-line hand-off. The template adds no gate, schema, score or tool, and points at the existing runbook for everything else.",
       "why": "The owner is about to audit the core architecture over several rounds and asked for guidance that makes the next pass cheaper without becoming a new system or a race to the top. The repo already has the gates, the sweep runbook and the plan schema, so the template fixes only the order, the bar, the record and the close; a round that needs more says so in its report instead of growing a second system.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/ARCHITECTURE_PASS_TEMPLATE.md"
+      "where": "docs/agent/rules/ARCHITECTURE_PASS.md"
     },
     {
       "id": "2026-12-12-five-hidden-modules-stay-off-as-a-group",
@@ -1280,7 +1280,8 @@
       "decision": "Feed, Client CRM, Judge's Notebook, Genetics Lab and Calendar stay `hidden` in `MODULE_STATUS` for now, and come back as a group when the importers and exporters restore full MVP. They are not turned on one at a time.",
       "why": "The owner's answer on 2026-12-12, asked because the reflow sweep could not measure those five screens: they are part of the MVP cut, not half-built work. Their cards and their F/C/G shortcuts are absent because the module hider removes a hidden module's screen, card, shortcut and build chunk together — one switch doing its job, not separate breaks. Turning one on alone would ship a partial MVP surface and move the bundle numbers for a screen nobody asked for yet. The order that waits on this is `docs/plans/workorder-unreachable-screens.yaml`; a later run that wants a door on one of these screens must read this row first.",
       "level": "soft",
-      "status": "active",
+      "status": "superseded",
+      "supersededBy": "2026-12-14-five-hidden-modules-are-not-a-bundle",
       "where": "src/app/moduleHiderIds.ts"
     },
     {
@@ -1308,7 +1309,7 @@
       "why": "The owner's answer on 2026-12-12, given as a declared guess she can reverse in one edit: seed one past show per animal that holds a leg. The reason to leave it is that ~130 fabricated shows would be fiction in a record a breeder might print, and a pedigree app that invents show results is worse than one that shows a leg with no ceremony behind it. The audit says the legs read as earned before records began and that this is deliberate.",
       "level": "soft",
       "status": "active",
-      "where": "docs/agent/SAMPLE_DATA_AUDIT.md"
+      "where": "docs/agent/findings/SAMPLE_DATA_AUDIT.md"
     },
     {
       "id": "2026-12-12-hidden-modules-stay-empty-with-a-note",
@@ -1393,10 +1394,28 @@
       "id": "2026-12-14-v3-gate-csv-in-and-out-imports-after-v3",
       "decidedOn": "2026-12-14",
       "decision": "The V3 gate is a friend importing their own herd through the CSV path, using the app for a day without a dead end, and getting their data out and in whole. CSV in and CSV out work fully at V3. The Evans and Everbreed (Hutch) imports move to after V3 and before V4, in a gap to be kept short, and no Evans or Everbreed import is claimed to work until a real export file from that service has been run through it.",
-      "why": "Kim's ruling of 2026-12-14, in her words: V3 ships with its csv fully working and gains the Evans and Hutch imports after, the time between V3 and v4 must be kept very short, and an import cannot be promised on bluffed data — the tree holds no real export or download from either service, and the samples under `docs/fixtures/import-samples/` are ours, not a keeper's export. So the keeper build hides `evans-importer` until a real export proves it, and the keep-off list in `docs/agent/MODULE_KEEP_OFF.md` holds that word in place through `npm run verify:keep-off`. A later run that wants either import back reads this row first.",
+      "why": "Kim's ruling of 2026-12-14, in her words: V3 ships with its csv fully working and gains the Evans and Hutch imports after, the time between V3 and v4 must be kept very short, and an import cannot be promised on bluffed data — the tree holds no real export or download from either service, and the samples under `docs/fixtures/import-samples/` are ours, not a keeper's export. So the keeper build hides `evans-importer` until a real export proves it, and the keep-off list in `docs/agent/state/MODULE_KEEP_OFF.md` holds that word in place through `npm run verify:keep-off`. A later run that wants either import back reads this row first.",
       "level": "rule",
       "status": "active",
       "where": "docs/agent/team/STATE_OF_PLAY.md"
+    },
+    {
+      "id": "2026-12-14-five-hidden-modules-are-not-a-bundle",
+      "decidedOn": "2026-12-14",
+      "decision": "Feed, Client CRM, Judge's Notebook, Genetics Lab and Calendar stay `hidden` for now, by Kim's decision. They are not a bundle, and nothing requires them to return together. They are intertwined, so bringing one back alone will be messy and will need its own proof, and returning them one at a time or several at once is a choice, not a rule.",
+      "why": "Kim corrected the record on 2026-12-14: the modules are intertwined, and bringing one back without the others will be messy, but there is no bundling — nothing forces them on and off together. The 2026-12-12 row said they come back as a group and are not turned on one at a time; a new teammate read that sentence and repeated it as a rule, which is exactly the wrong rule a keeper-turned-maintainer would act on. So the old row is superseded, not edited, and every page that lists why the five are off points here instead of restating the rule in its own shape; a later run that wants one of them back brings its own proof and records a new decision naming that module.",
+      "level": "soft",
+      "status": "active",
+      "where": "docs/agent/state/MODULE_KEEP_OFF.md"
+    },
+    {
+      "id": "2026-12-14-module-owns-its-doors-and-their-words",
+      "decidedOn": "2026-12-14",
+      "decision": "A module owns its buttons, its doors and its text. A door that opens a hidden module's screen leaves the build with that module: it is extracted into its own component and named in `MODULE_MOUNTED_PANELS` for that module, so the build replaces it with `() => null`, and the staying screen wraps it in `ModuleOwned moduleId=\"<id>\"` so `npm run dev` and the tests drop it too. A door that is genuinely shared with a screen that stays may remain, but then its words must not name the hidden module, and they must change when that module is switched off. Kim's words, 2026-12-14: 'modules are supposed to own their buttons and they're supposed to own their doors and they're supposed to own their text except when their door is shared and even then there needs to be text that changes if the door says something about the module'. The first case was the Import / Export Hub's `Printable Reports` button while `reports` was `hidden`: it stayed on screen and pressing it opened Home with no report and no sentence. The module was not switched on to fix it.",
+      "why": "Kim gave the rule on 2026-12-14 after the first-ten-minutes walk found the hub's `Printable Reports` button still on screen with `reports: 'hidden'`, and pressing it landed on Home. A keeper reads a button that promises a report and gets none, with nothing on the screen to explain it. The enforcement is a render test, `src/components/__tests__/hiddenModuleDoors.render.test.tsx`, and it sits beside `npm run verify:module-hidability` and not inside it, because that gate reads the registry, the route folder and the stub tables and a static gate cannot see a label on a screen. The test mounts the real Import / Export Hub at the keeper build's own `MODULE_STATUS` and fails while any button on it names a hidden module; it failed on the old tree with `expected [ 'Printable Reports' ] to deeply equal []` and passes after the fix, and `grep -rl \"Printable Reports\" dist` finds nothing after `npm run build`, so the words left the build and not only the page. If a later run moves this rule inside the gate, the row's `where` changes with it; until then no gate is claimed, because none exists.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/components/__tests__/hiddenModuleDoors.render.test.tsx"
     }
   ]
 }

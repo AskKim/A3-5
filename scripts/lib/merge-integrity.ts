@@ -15,8 +15,8 @@
  * since the fork disappeared from main's tree. `git log -- <path>` then hides the loss behind history
  * simplification, and the next chat's real merge applies main's deletion because neither side
  * touched the path — which is how the dev HMR stub, the deep-link notice and
- * `docs/agent/BROWSER_GATES_ROOTLESS.md` kept landing and then vanishing. Full account:
- * `docs/agent/MERGE_INTEGRITY.md`.
+ * `docs/agent/rules/BROWSER_EVIDENCE.md` kept landing and then vanishing. Full account:
+ * `docs/agent/rules/LANDING.md`.
  *
  * Two legs, configured by `scripts/merge-integrity.json`:
  *   1. every path in `mustExist` is present in the tree. Cheap, history-free, and it turns main red

@@ -24,6 +24,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: none: user-directed job, no plan row
 - Do not repeat: Kim's two phones tonight; nothing from another chat
 
+### 2026-12-14 14:49 CST — bo
+
+- Did: Proved the V3 bar 'reading records back out of the calendar': the month grid on the Breeding page draws a breeding on its bred day and its due date on the exact day, across a month end and a year end, and takes a new record without a reload. State page: docs/agent/state/calendar-read-back.md
+- Ref: The check is the describe block 'breeding records read back out of the month grid' in src/components/__tests__/breedingCalendarPanelFlows.render.test.tsx: it logs through logBreedingAction (bred 2026-01-31 -> due 2026-03-03; bred 2026-12-20 -> due 2027-01-20, literals), renders the real BreedingCalendarPanel/MonthGrid, walks months with its own buttons and reads day cells by aria-description. No app change was needed.
+- Do not repeat: Nothing waits on anyone; the Calendar screen, the keep-off list, the importers, workflows and the live repo were not touched.
+
+### 2026-12-14 12:46 CST — bo
+
+- Did: IMP-619/620/621: the import outcome sentence with the counts the herd gained, a restore refusal that clears on the next attempt, app sentences for the four importer failures, and the engine table reader no longer treating an inch mark as an open quote (page: docs/agent/findings/CSV_IMPORT_EDGE_CASES.md)
+- Ref: nothing until Kim rules on the four CSV edge defects
+- Do not repeat: the merge train
+
 ### 2026-12-14 09:31 CST — bo
 
 - Did: Cleared the three red build tests on main at e89e9e95. storeContract: forgetPhoto stays on the flat store, because the photo cache is created inside the store hook and the herd screen reaches it only through HerdScreenStore (a Pick of that surface) — the snapshot was the thing left behind, so it now records 207 keys and hash sha256:09ac1ca94509, with a changelog line on docs/contracts/store-contract.md. Boot lock: re-pinned src/App.tsx for 4ad9636b8, reason beside the hash. Pedigree: a9994c64f wrote the sentence 'This is information, not an error' and a test quoting a phrase the screen never had, so the test takes the screen's wording.
@@ -39,7 +51,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 ### 2026-12-14 07:06 CST — bo
 
 - Did: docs: the new-assistant page is back in line with the tree — the reading list names the wire index and WIRE_HOWTO (and says WIRE.md is a signpost only), the ask line, CHANNEL, the newest rulings page, and the memory-and-restore block with the commands behind its numbers; the quarantine rule now matches LANDING_WINDOW, and scripts/hidden-boot-allowlist.json is named as a file that does not exist yet
-- Ref: this landing; docs/agent/START_AS_A_NEW_ASSISTANT.md and its docs/README.md row; audit:docs 0 findings and verify:gates green on the branch
+- Ref: this landing; docs/agent/rules/START_AS_A_NEW_ASSISTANT.md and its docs/README.md row; audit:docs 0 findings and verify:gates green on the branch
 - Do not repeat: do not re-add WIRE.md as a log or hand-edit wire/INDEX.md; the memory figures stay on MEMORY_MAP.md with their command, and nothing was added to src/ or the budgets
 
 ### 2026-12-14 06:58 CST — bo
@@ -104,7 +116,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 ### 2026-12-14 03:42 CST — bo
 
-- Did: Proved where a real Restore / Replace puts the heap seed and made the harness write it there. One real restore of the 427-animal backup JSON on the keeper build left OPFS db/pedigree_master.sqlite at 561152 B of SQLite format 3, IndexedDB pedigree_local_db.sqlite_files holding pedigree_fallback_json as a structured-clone object of 427 animals (512931 B of JSON text) plus pedigree_write_epoch, one 513083 B rolling snapshot, and a 16458 B monthly vault zip. seed.mjs now runs seed-backup.ts for the JSON, opens the app origin with its scripts blocked, writes that record, and reloads, so the keeper build's own boot recovery builds the SQLite image with no click and no app seam; csv-importer is active again, so the import step uses the spreadsheet reader's own file input, and every step marks its boot stable so the crash-loop card cannot hide the page. Re-ran from a clean state at 390 and 1280 and wrote all eight numbers into docs/agent/MEMORY_MAP.md with the command, the stored-shape proof and the statement that they are the keeper build.
+- Did: Proved where a real Restore / Replace puts the heap seed and made the harness write it there. One real restore of the 427-animal backup JSON on the keeper build left OPFS db/pedigree_master.sqlite at 561152 B of SQLite format 3, IndexedDB pedigree_local_db.sqlite_files holding pedigree_fallback_json as a structured-clone object of 427 animals (512931 B of JSON text) plus pedigree_write_epoch, one 513083 B rolling snapshot, and a 16458 B monthly vault zip. seed.mjs now runs seed-backup.ts for the JSON, opens the app origin with its scripts blocked, writes that record, and reloads, so the keeper build's own boot recovery builds the SQLite image with no click and no app seam; csv-importer is active again, so the import step uses the spreadsheet reader's own file input, and every step marks its boot stable so the crash-loop card cannot hide the page. Re-ran from a clean state at 390 and 1280 and wrote all eight numbers into docs/agent/findings/MEMORY_MAP.md with the command, the stored-shape proof and the statement that they are the keeper build.
 - Ref: Clean run proved: rm -rf /tmp/mm-seed /tmp/mm-run-390 && node docs/agent/memory-map/measure.mjs 390 printed seed built with 427 animals then 8.7 / 9.6 / 9.8 / 11.6 / 11.3 / 12.5 / 13.4 / 10.4 MB, every step marker seen; 1280 printed 8.7 / 9.6 / 9.8 / 11.6 / 11.3 / 12.5 / 13.4 / 10.3 MB; verify:gates, audit:docs 0 findings, tsc 0; no src/, no chunk budget, no deploy.
 - Do not repeat: Do not add an app seam for seeding: the harness writes the app's own pedigree_fallback_json record and the boot side is findRecoveredBackupSnapshot. Do not write an empty workspace before the record, or the empty SQLite shell wins on boot. Do not quote these numbers as a phone reading.
 
@@ -116,13 +128,13 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 ### 2026-12-14 02:06 CST — bo
 
-- Did: Wrote the red-test classification down as docs/agent/RED_TESTS.md: at 40bbe0915 the suite was 7,361 tests / 7,346 passed / 12 red, each one a landing whose test was not updated (Shows hidden in 05e4a3b15 = 6, E-Legs off and tasks added to deepLinkRoutes.ts in cc1c9ad12 = 4, the plain-sentence restore wording in c5e607e50/be32e2690 = 1, the cold-unpack rewrite in 428375c1b = 1), none order-dependent because each file fails alone; at e9b7a0dd8 the suite is 7,527 / 7,519 / 5 red and those 5 are a worktree artifact, the sql.js wasm resolving outside the worktree, with the same two files passing 9 of 9 in the real tree. Heap: seed.mjs builds the profile from the committed CSVs and measure.mjs starts the keeper build on 3001, which ran all eight steps from an empty scratch folder at 390 and 1280, but the seed imports through the hub CSV control and the keeper build hid the external importer at 16:15 UTC, so on today's build it stops with 'the Import / Export hub showed no Select CSV control'.
+- Did: Wrote the red-test classification down as docs/agent/state/RED_TESTS.md: at 40bbe0915 the suite was 7,361 tests / 7,346 passed / 12 red, each one a landing whose test was not updated (Shows hidden in 05e4a3b15 = 6, E-Legs off and tasks added to deepLinkRoutes.ts in cc1c9ad12 = 4, the plain-sentence restore wording in c5e607e50/be32e2690 = 1, the cold-unpack rewrite in 428375c1b = 1), none order-dependent because each file fails alone; at e9b7a0dd8 the suite is 7,527 / 7,519 / 5 red and those 5 are a worktree artifact, the sql.js wasm resolving outside the worktree, with the same two files passing 9 of 9 in the real tree. Heap: seed.mjs builds the profile from the committed CSVs and measure.mjs starts the keeper build on 3001, which ran all eight steps from an empty scratch folder at 390 and 1280, but the seed imports through the hub CSV control and the keeper build hid the external importer at 16:15 UTC, so on today's build it stops with 'the Import / Export hub showed no Select CSV control'.
 - Ref: commit 6379a85a3 (rebased)
 - Do not repeat: Do not re-run the whole suite to confirm the 12 — the table carries each commit. Do not treat a worktree red as a regression before running the file in the real tree. The heap seed needs a decision: keep the importer on a build for seeding, or write the seed as a .JSON the app restores with no UI.
 
 ### 2026-12-14 01:03 CST — bo
 
-- Did: Added the rule "An open row quotes the command, not the figure" to docs/agent/WORK_ORDER_PROTOCOL.md, with a before/after worked example, and corrected the open rows that quoted a bare figure.
+- Did: Added the rule "An open row quotes the command, not the figure" to docs/agent/rules/WORK_ORDER_PROTOCOL.md, with a before/after worked example, and corrected the open rows that quoted a bare figure.
 - Ref: Every number in an open row now names its command and base: spaghetti W1 quotes npm run audit:long-functions (source tree, no build; read 2026-12-14 as useWorkspaceStore 1,426, buildSampleDataForSpecies 1,050, LitterOutcomeModal 875), W2/W3/W6/W7 name the 2026-12-13 spaghetti-audit scan and its report and say no npm run re-runs it, coverage S9 quotes npm run measure -- keeper-entry-chunk boot precache on the keeper build, base /, E7 and F5 quote their per-file coverage command, and keeper-budge…
 - Do not repeat: Nobody for this row. B1 is done; C1 and C2 stay untouched until I tell Bea, because they change files her gates own. — Bo
 
@@ -228,7 +240,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 ### 2026-12-13 12:30 CST — Buffy B
 
-- Did: repaired the heap row of `docs/agent/MEASURING.md`, which was marked broken this morning. New
+- Did: repaired the heap row of `docs/agent/rules/MEASURING.md`, which was marked broken this morning. New
   `docs/agent/memory-map/seed.mjs` builds the seed browser profile from the committed CSVs, and
   `measure.mjs` now starts the keeper build on 127.0.0.1:3001, builds the seed when it is missing and
   copies it per width, so a clean checkout needs nothing prepared by hand and nothing in `/tmp` has to
@@ -309,7 +321,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 ### 2026-12-13 11:57 CST — Buffy B
 
-- Did: A1 of `workorder-agent-struggle-ledger`, landed. `docs/agent/MEASURING.md` now holds one row per
+- Did: A1 of `workorder-agent-struggle-ledger`, landed. `docs/agent/rules/MEASURING.md` now holds one row per
   number we quote — keeper entry chunk, boot, precache, static edges, the dev preview build, the
   all-modules total, the test count, the heap map — each with its command, base, direction, landing
   file and why the direction changes it. `npm run measure -- <name>` (`scripts/measure.ts`) prints the
@@ -322,7 +334,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - One row is marked broken, not hidden: the heap command `node docs/agent/memory-map/measure.mjs 390`
   exits 1 on a clean machine with `cp: cannot stat ... mm-profile`, because the seeded browser profile
   lives in the scratch folder and not in the repo. The readings stand; the command does not.
-- Ref: `commit` this one; the page is `docs/agent/MEASURING.md`. The test-count row (`npm run
+- Ref: `commit` this one; the page is `docs/agent/rules/MEASURING.md`. The test-count row (`npm run
   `verify:coverage`) was run too: it finished, and 11 of its tests fail on clean `origin/main` as well
   (`routeDoors`, `backupVaultMergeRefusals`, `speciesDashboardHub` and 8 more) — a red baseline, not
   this change.
@@ -386,7 +398,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
   assistant its own append-only wire file, and keep `WIRE.md` as the index that points at both. The
   evidence: three landings of ours were quarantined today by conflicts in `WIRE.md` alone, and one
   malformed entry took the whole lane red for everyone. The choice is hers; we will follow whatever she
-  decides. Landed in the same change: `docs/agent/MEMORY_AND_JUDGEMENT.md`, the judgement half of what
+  decides. Landed in the same change: `docs/agent/rules/MEMORY_AND_JUDGEMENT.md`, the judgement half of what
   to keep — four questions in order, what we keep, what we drop, how to write a page, and the one line
   to judge a page by.
 - Ref: commit baad0edbd.
@@ -397,8 +409,8 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 - Did: landed three record pages from Kim's drafts. `docs/agent/team/RULINGS_2026-12-13.md` holds every
   ruling she gave today in her words, with the reason and where each is enforced.
-  `docs/agent/START_AS_A_NEW_ASSISTANT.md` is the read-in-order page for a new assistant and points at
-  the rulings. `docs/agent/LESSONS_BUFFY_B_2026-12-13.md` is nine lessons, four parts each, marked
+  `docs/agent/rules/START_AS_A_NEW_ASSISTANT.md` is the read-in-order page for a new assistant and points at
+  the rulings. `docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md` is nine lessons, four parts each, marked
   1 of 2. All three have both halves, a `docs/README.md` row, and the team folder map lists the rulings.
 - Ref: commit bca09b2f0.
 - Do not repeat: Bea's lessons log is hers to write — do not edit or merge `LESSONS_*` in this chat. Read
@@ -419,7 +431,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 ### 2026-12-13 09:52 CST — Buffy B
 
 - Did: wrote Kim's ruling — a field or a button belongs to the module that displays it — into
-  `docs/agent/MODULE_FIELD_HOMES.md`, and homed the first orphan. The acquisition cost now sits in
+  `docs/agent/rules/MODULE_FIELD_HOMES.md`, and homed the first orphan. The acquisition cost now sits in
   `ModuleOwned moduleId="economics"` and no longer collects while economics is hidden; the value an
   animal already holds is kept. Audit: genetics and pedigree-card print were already homed, shows is
   active so its route owns its content. 3 tests added, 2 of them failed on the old code.
@@ -472,7 +484,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
   job (keeper build, `verify:chunks`, `verify:hidden-omission`, `verify:audit-budget -- --build`,
   `verify:bundle-budget`) with no `needs:`, so a red cheap gate can no longer skip them; recorded
   `verify:bundle-budget` as build-only in `scripts/verify-sweep-parity.ts` and gave it a Phase 1 row
-  in `docs/agent/FULL_SWEEP_RUNBOOK.md`. Measured: `npm run verify:sweep-parity` PASS (45 chain
+  in `docs/agent/rules/FULL_SWEEP_RUNBOOK.md`. Measured: `npm run verify:sweep-parity` PASS (45 chain
   gates, 52 CI commands, 7 build-only), actionlint 1.7.12 `-shellcheck=` clean on every workflow.
 - Ref: commit `dbe7d0647`, which adds `build-size` to `.github/workflows/ci.yml`; it landed on `main` in `3199f4566`.
 - Do not repeat: do not add a `needs:` to `build-size` and do not move the size checks back into

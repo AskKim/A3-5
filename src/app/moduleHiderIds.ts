@@ -131,7 +131,7 @@ export type AppModuleStatus = 'active' | 'hidden';
  * error until it has a status, and a typo is a compile error too.
  *
  * A hidden module that must not quietly come back is on the keep-off list in
- * `docs/agent/MODULE_KEEP_OFF.md`, with its reason. `npm run verify:keep-off` reads that page and this
+ * `docs/agent/state/MODULE_KEEP_OFF.md`, with its reason. `npm run verify:keep-off` reads that page and this
  * record, and fails when one of those modules is `active` in the keeper build — so switching one back
  * on takes a decision and a row removed, not one careless word.
  */
@@ -436,6 +436,16 @@ export const MODULE_MOUNTED_PANELS: Readonly<
     {
       modulePath: 'src/components/herd/LegEntryButton',
       exportName: 'LegEntryButton',
+    },
+  ],
+  // The Import / Export Hub's `Printable Reports` button is the `reports` module's door on a screen
+  // that stays. Kim, 2026-12-14: a module owns its buttons, so the door leaves with the module — the
+  // file is stubbed out of the keeper build, and `ModuleOwned` drops it at runtime in `npm run dev`.
+  // A shared door would instead have to change its words when this module is off.
+  reports: [
+    {
+      modulePath: 'src/components/hub/PrintableReportsButton',
+      exportName: 'PrintableReportsButton',
     },
   ],
 });

@@ -57,7 +57,7 @@ so that data entry is hidden too.
 - The screen, its route, its nav entry, its dashboard card and its deep link are gone.
 - The screen's code is not in the release build, and not in the offline cache.
 - Panels that a *staying* screen mounts are stubbed out too, once they are declared in
-  `MODULE_MOUNTED_PANELS` (the list this line adds; see `docs/agent/HIDE_MODULE.md` for the other
+  `MODULE_MOUNTED_PANELS` (the list this line adds; see `docs/agent/rules/HIDE_MODULE.md` for the other
   four mechanisms).
 - Stored records are never deleted. A hidden carrier field still loads and still saves with a
   backup or a CSV round trip. Only the way to edit or show it is gone.
@@ -106,8 +106,8 @@ in one place where the owner can read it.
 
 | Question | File |
 | --- | --- |
-| How hiding works, all five mechanisms | [`agent/HIDE_MODULE.md`](./agent/HIDE_MODULE.md) |
+| How hiding works, all five mechanisms | [`agent/HIDE_MODULE.md`](agent/rules/HIDE_MODULE.md) |
 | The V3 hide work itself | Completed in `handoff-gemini-v3-essentials-hide` (plan deleted after landing) |
 | Module ids and their status word | `src/app/moduleHiderIds.ts` |
 | Why shared code stays, with the files that keep it | `src/app/moduleSharedCode.ts` |
-| The current release scope | [`ALPHA_TO_BETA_SPEC.md`](./ALPHA_TO_BETA_SPEC.md), [`../ROADMAP.md`](../ROADMAP.md) |
+| The current release scope | [`ALPHA_TO_BETA_SPEC.md`](specs/ALPHA_TO_BETA_SPEC.md), [`../ROADMAP.md`](../ROADMAP.md) |

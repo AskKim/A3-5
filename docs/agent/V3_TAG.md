@@ -1,0 +1,114 @@
+SPDX-FileCopyrightText: 2024-2026 AskKim
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Dev — What the V3 Tag Means Now
+
+**Kim's decision:** 2026-12-14 · **Last-Edited Timestamp:** 2026-12-14
+
+## PART 1 — FOR HUMANS
+
+The V3 tag is a much narrower MVP than V3 was planned to be. The importers and the exporters will not be
+near it, and several other things will not be either. That is Kim's decision of 2026-12-14, and this page
+is the one the team works from.
+
+Each fact below says where it came from: **Kim's word**, a **measurement**, or **team history**. Team
+history means the team's own record — the chat box and the reports of the run. The tree may not hold a
+page for it yet, and this page says so where that is true.
+
+### The Evans and Everbreed importers are out of this release
+
+Kim has backed off the Evans and Everbreed importers for this release, because they cannot be tested far
+enough in time. That is her call and it is settled. *Kim's word.*
+
+The live row is `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3` in
+[`decisions.json`](../decisions/decisions.json): the two imports move to after V3 and before V4, in a gap
+to be kept short, and no such import is claimed until a real export file from that service proves it.
+
+**The tag does not include the Evans or Everbreed importers. Nobody may promise them for this release.**
+
+### What must work for the tag
+
+Two things make the tag. It promises nothing else.
+
+1. **CSV import works.** *Kim's word.*
+2. **Reading records back out of the calendar works.** *Kim's word.* The calendar here is the month grid
+   on the Breeding page, which shows breedings and their due dates from the records. Kim said so on
+   2026-12-14. It is not the Calendar screen, which stays hidden and off (last item below).
+
+**Her own files are not a bar for this tag, and they moved.** A third must-work stood here — her real
+records loading into a very basic subset of the data. Kim corrected it herself at 14:44 on 2026-12-14:
+her own records are Evans files, and Evans is not in this tag, so they load in the next one, with the
+Evans work. Her words that put the line there are kept because they are why it existed: "I have some
+records in my files." The live row is `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3`, which
+already puts the Evans and Everbreed imports after V3. Nothing waits on her files, and no run may say
+that it does.
+
+### The device bar: not perfect on every device
+
+The PWA has run on a Samsung Galaxy A16 and an iPhone 15 since 2026-12-13. *Team history; the tree holds
+no dated page for that run.*
+
+The data loss and the database failures seen then must be gone.
+
+Patches for those failures went out. They have **not been retested on the phones today**. *Kim's word,
+with team history for the patch record.* A desktop run is not that retest.
+
+### The testing to the end
+
+Device testing began on 2026-12-13. It runs through the side-by-side final edit. Then both phones again,
+plus the destructive tests and the database tests. *Kim's word.*
+
+### What is already proved, and what is not
+
+- **Proved, desktop only.** Bo's measurement on the rebuilt one-owner store: 23,501 rows written in
+  9.0 s, heap 392 MB, where the earlier build froze the read after the same payload. *Bo's measurement.
+  It is a desktop measurement, not a phone.* The build, the base and the browser are recorded in
+  [`ONE_OWNER_STORE.md`](./findings/ONE_OWNER_STORE.md); no `npm run` command prints the figures yet, and
+  that row is still owed.
+
+- **Open.** Two tabs editing the same animal silently keep the later save and lose the earlier one, with
+  no warning. *Documented in [`TWO_TABS.md`](./findings/TWO_TABS.md); fix not ordered.* It is a known
+  data-loss shape, so it is open, not closed.
+
+- **Landed.** The full-storage message now says "This app's storage in this browser is full." and then
+  gives the way out: free some space, or export a backup first. *Team history; the sentence is in
+  `src/hooks/useWorkspaceStore.ts`.*
+
+- **Proved, wording settled.** The save-failure warning now shows wherever the keeper is scrolled.
+  *Code and [`SAVE_FAILURE_VISIBILITY.md`](./findings/SAVE_FAILURE_VISIBILITY.md).* The wording "Not
+  saved. Open the warning." is settled by Bea as a team ruling on 2026-12-14; it is not Kim's approval.
+
+- **Proved by a code read.** Nine recorded keeper actions were traced to the write that keeps them on
+  the device, and all nine hold. *Team history.* With Manual App Offline Mode on, five network paths
+  still leave. That is a code read, not a seen screen.
+
+- **Held by a decision.** The ten modules on the keep-off list stay hidden and off. Of those ten, five are
+  the ones the live row `2026-12-14-five-hidden-modules-are-not-a-bundle` speaks for: they are not a
+  bundle, and one may return on its own with its own proof. *Decision row, held by
+  `npm run verify:keep-off`.* The list is in [`MODULE_KEEP_OFF.md`](./state/MODULE_KEEP_OFF.md). Do not
+  reopen it here, and do not list it again.
+
+## PART 2 — FOR AI / DEVELOPERS
+
+A run works from this page and stops where it says unconfirmed.
+
+- **The acceptance line is the two must-works.** CSV import, and reading records back out of the
+  calendar. Anything else is outside the tag, including the importers and the exporters. Her own files
+  are not part of it: they are Evans files, and the Evans work is after V3 (Kim, 2026-12-14 14:44). No
+  run waits on them.
+- **No Evans and no Everbreed import is promised for this release.** The row is
+  `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3`, `level: rule`, `status: active`, in
+  `docs/decisions/decisions.json`. `evans-importer` stays on the keep-off list, and `npm run verify:keep-off`
+  fails if it or any other listed module comes back on.
+- **The calendar line is the month grid on the Breeding page,** per Kim on 2026-12-14, and it is a bar.
+  Test the grid there. The Calendar screen is not this line and stays hidden and off.
+- **A quoted figure carries its command and base** ([`MEASURING.md`](./rules/MEASURING.md)). The 392 MB
+  and 9.0 s figures now carry their build, base and browser in
+  [`ONE_OWNER_STORE.md`](./findings/ONE_OWNER_STORE.md) — the preview build, base `/A3-5/`, one desktop
+  browser — but no `npm run` prints them. Quote them as that desktop measurement, and do not use them as
+  a target or compare them with another run until a command exists.
+- **The wording line is not a pass.** The save-failure notice shows, and that is proved. "Not saved.
+  Open the warning." is unconfirmed wording, so no page may say Kim approved it.
+- **The device test is not done.** Patches are out for the 2026-12-13 data-loss and database failures and
+  have not been retested on the phones. Until both phones are tested again, no run may call the device
+  bar met, and a desktop browser is not a phone.

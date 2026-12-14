@@ -23,8 +23,8 @@ cd "$(git rev-parse --show-toplevel)" || exit 0
 # prompts/master_system_prompt.md leaves every session's rules receipt stale, and `verify:agent-config`
 # then fails on work that did nothing wrong (2026-12-10, a landing merge). Reloading here makes the
 # receipt match the merged tree, so the gate only fails a session that really skipped the load.
-RENDERED="MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md, docs/agent/REMAINING_WORK.md, the generated agent primers, the rules receipt"
-AGENT_PRIMERS="GEMINI.md FREEBUFF.md CLAUDE.md .github/copilot-instructions.md .cursor/rules/project.mdc .windsurfrules .clinerules .roorules .roo/rules/project.md docs/agent/AGENT_READING_MAP.md docs/agent/PLATFORM_RULES_FINDINGS.md"
+RENDERED="MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md, the generated agent primers, the rules receipt"
+AGENT_PRIMERS="GEMINI.md FREEBUFF.md CLAUDE.md .github/copilot-instructions.md .cursor/rules/project.mdc .windsurfrules .clinerules .roorules .roo/rules/project.md docs/agent/rules/AGENT_READING_MAP.md docs/agent/rules/PLATFORM_RULES_FINDINGS.md"
 
 stale() {
   {
@@ -78,7 +78,7 @@ must 'plan run summary' npm run -s plan-run-summary -- --write
 # 2026-12-03 a sibling fix that added it was itself lost in a landing merge — which is the second
 # reason it belongs here rather than in one chat's habits.
 must 'knowledge base' npm run -s knowledge:write
-# `docs/agent/REMAINING_WORK.md` is the same kind of render: its tables are built from `docs/plans/`
+# `docs/agent/state/REMAINING_WORK.md` is the same kind of render: its tables are built from `docs/plans/`
 # and the claim files, so a landing that adds or deletes a plan rewrites it. `.gitattributes` keeps
 # the local copy of that page during a merge, which is only safe because it is rebuilt here from the
 # merged plan files; without this step the merge leaves a page listing plans that already landed
@@ -107,7 +107,7 @@ if [ "${1:-}" = "--stage" ]; then
   # (or this hook's own fixture, which carries no plans and so no `REMAINING_WORK.md`) red for a file
   # the render simply did not write.
   rendered=""
-  for file in MODULES.md EXTRACTION_INVENTORY.md KNOWLEDGE_BASE.md docs/agent/REMAINING_WORK.md src/app/adminPlanRunSummary.ts $AGENT_PRIMERS; do
+  for file in MODULES.md EXTRACTION_INVENTORY.md KNOWLEDGE_BASE.md docs/agent/state/REMAINING_WORK.md src/app/adminPlanRunSummary.ts $AGENT_PRIMERS; do
     if [ -e "$file" ]; then rendered="$rendered $file"; fi
   done
   # shellcheck disable=SC2086 # the list is built as one space-separated argument list above

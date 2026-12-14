@@ -44,7 +44,9 @@ describe('adapter failures become keeper-readable notices', () => {
     });
 
     await waitFor(() => expect(view.result.current.errorMessage).toBeTruthy());
-    expect(view.result.current.errorMessage).toContain('Device storage is full');
+    expect(view.result.current.errorMessage).toContain(
+      "This app's storage in this browser is full."
+    );
   });
 
   it('names low memory when the write fails without memory to spare', async () => {

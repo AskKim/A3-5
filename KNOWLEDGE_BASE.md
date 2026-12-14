@@ -121,19 +121,19 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 708 TypeScript/TSX/CSS files, 241,007 lines.
-- **Tests:** 707 test files, 193,499 lines, run by Vitest.
-- **Module split:** 708 non-test modules — 78 reusable framework modules (engine, features, reusable utils) and 630 content-specific modules.
+- **Source files:** 709 TypeScript/TSX/CSS files, 241,388 lines.
+- **Tests:** 711 test files, 194,490 lines, run by Vitest.
+- **Module split:** 709 non-test modules — 78 reusable framework modules (engine, features, reusable utils) and 631 content-specific modules.
 - **npm scripts:** 125 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 296 | 99,765 |
-| `src/domain/` | 164 | 71,782 |
+| `src/components/` | 297 | 99,959 |
+| `src/domain/` | 164 | 71,843 |
 | `src/storage/` | 47 | 21,569 |
-| `src/hooks/` | 67 | 18,089 |
-| `src/engine/` | 42 | 12,499 |
-| `src/app/` | 50 | 6,619 |
+| `src/hooks/` | 67 | 18,131 |
+| `src/engine/` | 42 | 12,547 |
+| `src/app/` | 50 | 6,655 |
 | `src/utils/` | 14 | 4,014 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,566 |
@@ -152,20 +152,20 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 42 | 5.9% |
 | Non-content features (`src/features/`) | 22 | 3.1% |
 | Reusable utilities (`src/utils/`) | 14 | 2.0% |
-| Domain engines (`src/domain/`) | 164 | 23.2% |
+| Domain engines (`src/domain/`) | 164 | 23.1% |
 | App composition (`src/app/`) | 50 | 7.1% |
 | Storage adapters (`src/storage/`) | 47 | 6.6% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 67 | 9.5% |
-| UI screens (`src/components/`) | 296 | 41.8% |
+| State hooks (`src/hooks/`) | 67 | 9.4% |
+| UI screens (`src/components/`) | 297 | 41.9% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 708 | 100% |
+| **Total** | 709 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
 - **V5–V6 (Open Public Alpha):** Build-time `MODULE_STATUS` hiding keeps unfinished modules/tables out of the release; **Alpha Preview Import** (Everbreed/Hutch, Evans) pulls core fields with an unmissable notice that unmapped fields are left behind until Beta.
 - **Beta (Schema Lock):** Forward-compatible database schema freeze, full lossless import preservation, and post-V4 bolt-on extensibility (`CONTRIBUTING_VISION.md`).
-- **Canonical `/grill-me` specs:** `docs/PRODUCT_CHARTER.md`, `docs/BARN_UX_SPEC.md`, `docs/LOSSLESS_IMPORTS_SPEC.md`, `docs/BACKUP_RECOVERY_SPEC.md`, `docs/ALPHA_TO_BETA_SPEC.md`, `docs/SPECIES_AND_SHARING_SPEC.md`, `docs/CONTRIBUTING_VISION.md`.
+- **Canonical `/grill-me` specs:** `docs/PRODUCT_CHARTER.md`, `docs/specs/BARN_UX_SPEC.md`, `docs/specs/LOSSLESS_IMPORTS_SPEC.md`, `docs/specs/BACKUP_RECOVERY_SPEC.md`, `docs/specs/ALPHA_TO_BETA_SPEC.md`, `docs/specs/SPECIES_AND_SHARING_SPEC.md`, `docs/CONTRIBUTING_VISION.md`.
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -479,7 +479,7 @@ that is IndexedDB; inside a native shell the composition root passes the bridge-
 the database image lands in native SQLite instead of WebKit storage. This is the fix for iOS: WebKit
 purges IndexedDB and `localStorage` after seven unvisited days under ITP, so a registry living only in
 WebKit storage is not durable. The requirement and the full eviction list are in
-`docs/agent/IOS_STORAGE_ROUTING.md`; the routing decision is made once, in `pedigreeAppWiring.ts`, and
+`docs/agent/rules/IOS_STORAGE_ROUTING.md`; the routing decision is made once, in `pedigreeAppWiring.ts`, and
 is described in `docs/WIRING_GUIDE.md` § 2.
 
 **OPFS and workers.** `opfsStorage.ts` owns OPFS detection and the `/tmp`, `/backups` and `/cold`
@@ -1068,7 +1068,8 @@ both wrappers and their contract pages, then running `verify:android`.
 
 `.github/workflows/` has `ci.yml` (tests with coverage floors, then every gate as its own step, then the
 build and the dist-reading gates), `preflight.yml`, `guardrails.yml`, `security-audit.yml`,
-`repo-ops.yml`, `deploy-pages.yml` (Bun-only, manual, deliberately untouched), `release.yml` (manual
+`repo-ops.yml`, `deploy-pages.yml` (Bun-only, deliberately untouched; manual in this repo, while its
+live `release` copy also starts on a push — [what publishes what](docs/DEPLOY_WHAT_PUBLISHES_WHAT.md)), `release.yml` (manual
 dispatch only — never a tag push), `build-android-apk.yml`, `export_repo_to_md.yml`, `unzip.yml`, plus a
 family of `reusable-*.yml` called by those. `verify:sweep-parity` compares the local `verify` chain, CI's
 steps, the full-sweep table in `AGENTS.md` and the shipping workflows, so a new gate cannot exist in one
@@ -1356,7 +1357,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.4` | 13 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.89.0` | 191 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `lucide-react` | `^1.89.0` | 192 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
 | `react` | `^19.3.1` | 261 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 12 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
@@ -1557,10 +1558,12 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 83 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 85 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-14 | A module owns its buttons, its doors and its text. A door that opens a hidden module's screen leaves the build with that module: it is extracted into its own component and named in `MODULE_MOUNTED_PANELS` for that module, so the build replaces it with `() => null`, and the staying screen wraps it in `ModuleOwned moduleId="<id>"` so `npm run dev` and the tests drop it too. A door that is genuinely shared with a screen that stays may remain, but then its words must not name the hidden module, and they must change when that module is switched off. Kim's words, 2026-12-14: 'modules are supposed to own their buttons and they're supposed to own their doors and they're supposed to own their text except when their door is shared and even then there needs to be text that changes if the door says something about the module'. The first case was the Import / Export Hub's `Printable Reports` button while `reports` was `hidden`: it stayed on screen and pressing it opened Home with no report and no sentence. The module was not switched on to fix it. |
+| 2026-12-14 | Feed, Client CRM, Judge's Notebook, Genetics Lab and Calendar stay `hidden` for now, by Kim's decision. They are not a bundle, and nothing requires them to return together. They are intertwined, so bringing one back alone will be messy and will need its own proof, and returning them one at a time or several at once is a choice, not a rule. |
 | 2026-12-14 | The V3 gate is a friend importing their own herd through the CSV path, using the app for a day without a dead end, and getting their data out and in whole. CSV in and CSV out work fully at V3. The Evans and Everbreed (Hutch) imports move to after V3 and before V4, in a gap to be kept short, and no Evans or Everbreed import is claimed to work until a real export file from that service has been run through it. |
 | 2026-12-13 | The saved database has exactly one owner, `src/storage/databaseStore.ts`, and one save path. Every read and every save of the database image goes through it, and no caller keeps its own copy. The image lives in OPFS under `/db/pedigree_master.sqlite`. Where OPFS or `createWritable` is missing, the same interface writes the same image to the IndexedDB key the app already used, and the device card names the lane in use. A save writes, reads the file back and compares it byte for byte before the app reports it saved; a save that does not hold restores the previous bytes and raises a named error. A reset clears `/db` only and never the OPFS root, `/tmp`, `/backups` or `/cold`. One `storage` change event follows every committed write and every clear. An existing IndexedDB copy is copied into `/db` once and compared byte for byte; the old copy is left in place, unread, until a verified migration has run, and a second open sees the marker and changes nothing. The rule is the lane choice and the one owner; the code depends on both. |
 | 2026-12-13 | The dev preview's `precacheKiB` ceiling in `scripts/chunk-budget.json` rises from 4438 to 4439, and the whole of that KiB is `src/storage/coldStoreMigration.ts`. `vite.config.ts` puts that migrator in the `speciesMigration` chunk on purpose: the chunk is lazy, but it is precached because startup reaches it by `await import()` and an offline start must run the one-time migration. Measured on the deploy's own build (Node 22, `--base /A3-5/`, `DEV_PAGES_REPO` naming this repo): the migrator adds 1,741 bytes of minified code to that chunk and one KiB to the precache total, 4439 against the recorded 4438. The rename itself is net negative and moves no ceiling; `precacheEntries` stays 134, `chunkCount` stays 118 and the boot block is untouched. |
@@ -1571,8 +1574,6 @@ usually a scar.
 | 2026-12-12 | Archived foundation animals keep their `legsCount` with no show result behind it; the sample set does not invent past shows to justify legs already earned. |
 | 2026-12-12 | Sample data seeds one feed batch and one feed allocation per species when `feed` is on, and none when it is off; `purgeSpeciesTestingDataPure` clears them either way. |
 | 2026-12-12 | `domain/sampleData`, `domain/sampleDataPurge` and `domain/dataHealthCheck` build in their own `sample-tools` chunk and load only behind the `await import()` doors that already reach them; the boot ceiling stays at 1272 KiB. |
-| 2026-12-12 | Feed, Client CRM, Judge's Notebook, Genetics Lab and Calendar stay `hidden` in `MODULE_STATUS` for now, and come back as a group when the importers and exporters restore full MVP. They are not turned on one at a time. |
-| 2026-12-12 | Keep the sample herd's `Standard Chinchilla` and `Domestic Ferret` breed names as they are and add those names to the species breed presets, instead of renaming the sample animals to match today's shorter preset lists. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 
@@ -1759,7 +1760,7 @@ design, not drift to repair.
 | `AskKim/Pedigree` | Live product | Serves the `release` branch, behind on purpose | Kim, by hand (`workflow_dispatch`) |
 | This copy | Development | A preview at this repository's Pages path | `scripts/merge-train.ts`, one dispatch per drain that moves `main` |
 
-- **The split is a rule, not background.** [`LIVE_HOSTING_AND_TOPOLOGY.md`](docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md)
+- **The split is a rule, not background.** [`LIVE_HOSTING_AND_TOPOLOGY.md`](docs/agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md)
   is the binding text; this chapter is the explanation. `AGENTS.md` §1 carries the short form every
   agent must read before touching a deploy file.
 - **One automatic publish path here.** `.github/workflows/deploy-pages.yml` has no `push` trigger, and
@@ -1772,7 +1773,9 @@ design, not drift to repair.
 - **The live repository still carries an older automatic publish path.** Its `release` copy of
   `.github/workflows/deploy-pages.yml` runs on `push` to `main` and `release`, so a push there can
   publish without a press. That is **Kim's decision to fix**, it is outside this tree, and **no agent
-  may touch it** — reading it is the only allowed action.
+  may touch it** — reading it is the only allowed action. The three copies, side by side with their
+  triggers and URLs, are [what publishes what](docs/DEPLOY_WHAT_PUBLISHES_WHAT.md); a rule read from
+  one copy does not describe the others.
 - **No transfer path exists.** Neither workflow dispatches another repository, and the train names
   its own repository only (`GITHUB_REPOSITORY`), so nothing added here can start a deploy in the live
   repository.

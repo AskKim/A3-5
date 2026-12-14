@@ -11,7 +11,7 @@
  *
  * Index generator (`scripts/wire-index.ts`).
  *
- * `npm run wire:index` writes `docs/agent/team/wire/INDEX.md` from the five author files, in roster
+ * `npm run wire:index` writes `docs/agent/team/wire/INDEX.md` from the six author files, in roster
  * order, one row each: the file, its newest entry's date and time, and a one-line gist of that entry.
  * `--check` writes nothing and prints the same problems `npm run verify:wire-index` fails on, which is
  * how the gate and the fix stay one implementation.

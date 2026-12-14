@@ -29,7 +29,7 @@ design, not drift to repair.
 | `AskKim/Pedigree` | Live product | Serves the `release` branch, behind on purpose | Kim, by hand (`workflow_dispatch`) |
 | This copy | Development | A preview at this repository's Pages path | `scripts/merge-train.ts`, one dispatch per drain that moves `main` |
 
-- **The split is a rule, not background.** [`LIVE_HOSTING_AND_TOPOLOGY.md`](../agent/LIVE_HOSTING_AND_TOPOLOGY.md)
+- **The split is a rule, not background.** [`LIVE_HOSTING_AND_TOPOLOGY.md`](../agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md)
   is the binding text; this chapter is the explanation. `AGENTS.md` §1 carries the short form every
   agent must read before touching a deploy file.
 - **One automatic publish path here.** `.github/workflows/deploy-pages.yml` has no `push` trigger, and
@@ -42,7 +42,9 @@ design, not drift to repair.
 - **The live repository still carries an older automatic publish path.** Its `release` copy of
   `.github/workflows/deploy-pages.yml` runs on `push` to `main` and `release`, so a push there can
   publish without a press. That is **Kim's decision to fix**, it is outside this tree, and **no agent
-  may touch it** — reading it is the only allowed action.
+  may touch it** — reading it is the only allowed action. The three copies, side by side with their
+  triggers and URLs, are [what publishes what](../DEPLOY_WHAT_PUBLISHES_WHAT.md); a rule read from
+  one copy does not describe the others.
 - **No transfer path exists.** Neither workflow dispatches another repository, and the train names
   its own repository only (`GITHUB_REPOSITORY`), so nothing added here can start a deploy in the live
   repository.
