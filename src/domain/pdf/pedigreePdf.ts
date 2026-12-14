@@ -531,7 +531,8 @@ function renderPedigreePageHeader(
   let cursorY = margin + frameInset * 0.5;
 
   // --- Header Band ---
-  const headerHeight = isCompactLedger ? (hasLogo ? 32 : 26) : hasLogo ? 40 : 32;
+  const headerBaseHeight = isCompactLedger ? (hasLogo ? 32 : 26) : hasLogo ? 40 : 32;
+  let headerHeight = headerBaseHeight;
   const workspaceTitle = settings.workspaceName || 'Pedigree';
   const pageSuffix = slice.totalPages > 1 ? ` | Page ${slice.pageNumber}/${slice.totalPages}` : '';
   const subLeft = `${
@@ -561,9 +562,21 @@ function renderPedigreePageHeader(
       const scale = Math.min(maxLogoW / breederLogoJpeg.width, maxLogoH / breederLogoJpeg.height);
       const drawW = Math.max(12, breederLogoJpeg.width * scale);
       const drawH = Math.max(12, breederLogoJpeg.height * scale);
-      drawImage('ImLogo', innerLeft, cursorY + (headerHeight - 6 - drawH) / 2, drawW, drawH);
+      drawImage('ImLogo', innerLeft, cursorY + (headerBaseHeight - 6 - drawH) / 2, drawW, drawH);
       titleOffsetX = innerLeft + drawW + 10;
     }
+
+    const subtitleY = cursorY + (isCompactLedger ? 23 : 27);
+    const subSize = isCompactLedger ? 7.5 : isPortrait ? 8 : 8.5;
+    const rightSize = isCompactLedger ? 7.2 : isPortrait ? 7.5 : 8.5;
+    const rightW = estimateTextWidthPt(toWinAnsi(rightMeta), rightSize, false);
+    const rightX = Math.max(titleOffsetX + 180, innerLeft + innerWidth - rightW);
+    // PRINT-FOOTER-COLLIDE: a depth stop mark makes the left line longer than the room the right
+    // meta leaves, and a fixed offset printed the two into one run of text. Measure them against
+    // each other; when they do not fit side by side the meta takes its own line and the band grows.
+    const metaOnOwnLine =
+      estimateTextWidthPt(toWinAnsi(subLeft), subSize, false) > rightX - titleOffsetX - 10;
+    if (metaOnOwnLine) headerHeight = headerBaseHeight + 9;
 
     drawText(
       titleOffsetX,
@@ -573,19 +586,10 @@ function renderPedigreePageHeader(
       isCompactLedger ? 13 : isPortrait ? 14 : 15,
       primaryRgb
     );
+    drawText(titleOffsetX, subtitleY, subLeft, 'F1', subSize, mutedInkRgb);
     drawText(
-      titleOffsetX,
-      cursorY + (isCompactLedger ? 23 : 27),
-      subLeft,
-      'F1',
-      isCompactLedger ? 7.5 : isPortrait ? 8 : 8.5,
-      mutedInkRgb
-    );
-    const rightSize = isCompactLedger ? 7.2 : isPortrait ? 7.5 : 8.5;
-    const rightW = estimateTextWidthPt(toWinAnsi(rightMeta), rightSize, false);
-    drawText(
-      Math.max(titleOffsetX + 180, innerLeft + innerWidth - rightW),
-      cursorY + (isCompactLedger ? 23 : 27),
+      rightX,
+      metaOnOwnLine ? subtitleY + 9 : subtitleY,
       rightMeta,
       'F1',
       rightSize,
