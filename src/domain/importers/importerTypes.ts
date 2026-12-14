@@ -115,6 +115,9 @@ export type CsvTargetFieldKey =
   | 'ownerName'
   | 'notes'
   | 'weightGrams'
+  | 'confirmedCarrierOf'
+  | 'suspectedCarrierOf'
+  | 'clearedCarrierOf'
   | 'rufusLevel'
   | 'needsAttention'
   | 'ownershipType'
@@ -130,6 +133,9 @@ export type CsvTargetFieldKey =
 
 export type CsvColumnMappingSelection = CsvTargetFieldKey | '__ignore__';
 
+/** The unit a weight column's own header names, e.g. `Weight (kg)`. */
+export type CsvWeightUnitHint = 'kg' | 'lb' | 'g';
+
 export interface CsvColumnPreviewItem {
   header: string;
   normalizedKey: string;
@@ -137,6 +143,8 @@ export interface CsvColumnPreviewItem {
   autoMatchedField: CsvTargetFieldKey | '';
   isUserOverride: boolean;
   sampleValues: string[];
+  /** Set when the header names a unit and the column is read as a weight. */
+  weightUnitHint?: CsvWeightUnitHint;
 }
 
 export interface CsvTableMappingSummary {

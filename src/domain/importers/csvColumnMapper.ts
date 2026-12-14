@@ -17,6 +17,7 @@ import type {
   CsvColumnMappingSelection,
   CsvColumnPreviewItem,
   CsvTargetFieldKey,
+  CsvWeightUnitHint,
 } from './importerTypes';
 
 interface CsvTargetFieldOption {
@@ -260,6 +261,24 @@ export const CSV_TARGET_FIELD_OPTIONS: readonly CsvTargetFieldOption[] = [
     aliases: ['notes', 'comments', 'remarks', 'memo'],
   },
   {
+    key: 'confirmedCarrierOf',
+    label: 'Confirmed Carrier Of',
+    group: 'details',
+    aliases: ['confirmedcarrierof', 'confirmedcarriers', 'confirmedcarrier'],
+  },
+  {
+    key: 'suspectedCarrierOf',
+    label: 'Suspected Carrier Of',
+    group: 'details',
+    aliases: ['suspectedcarrierof', 'suspectedcarriers', 'suspectedcarrier'],
+  },
+  {
+    key: 'clearedCarrierOf',
+    label: 'Cleared Carrier Of',
+    group: 'details',
+    aliases: ['clearedcarrierof', 'clearedcarriers', 'clearedcarrier'],
+  },
+  {
     key: 'weightGrams',
     label: 'Weight (exact grams)',
     group: 'details',
@@ -351,6 +370,20 @@ const ALIAS_TO_FIELD_MAP: Map<string, { field: CsvTargetFieldKey; priority: numb
   return map;
 })();
 
+/**
+ * The unit a weight column names in its own header, e.g. `Weight (kg)` or `Weight_Grams`. A keeper
+ * who writes kg means kg: read as pounds the number would put a wrong weight in a pedigree, so the
+ * header decides unless the hand mapping or a unit column says otherwise.
+ */
+export function detectWeightUnitHint(header: string): CsvWeightUnitHint | undefined {
+  const text = (header || '').toLowerCase();
+  if (!text) return undefined;
+  if (/\(\s*kg\s*\)|\bkg\b|\bkilograms?\b/.test(text)) return 'kg';
+  if (/\(\s*g\s*\)|\bgrams?\b|\bgrammes?\b|_grams?\b|_g\b/.test(text)) return 'g';
+  if (/\(\s*lbs?\s*\)|\blbs?\b|\bpounds?\b/.test(text)) return 'lb';
+  return undefined;
+}
+
 export function makeCsvColumnOverrideKey(entryPath: string, header: string): string {
   return `${entryPath}::${header}`;
 }
@@ -366,6 +399,8 @@ export interface CsvTableColumnResolution {
   headersByField: Map<CsvTargetFieldKey, string[]>;
   matchedColumns: string[];
   unmappedColumns: string[];
+  /** The unit the column read as `weight` names in its header, if any. */
+  weightUnitHint?: CsvWeightUnitHint;
 }
 
 export function resolveCsvColumnAssignments(
@@ -407,6 +442,16 @@ export function resolveCsvColumnAssignments(
       }
     }
 
+    // Only a column read as a weight carries a unit: `Weight_Grams` is grams by its own target, and
+    // a header mapped to anything else says nothing about weight.
+    const weightUnitHint =
+      assignedField === 'weight' || assignedField === 'weightGrams'
+        ? detectWeightUnitHint(header)
+        : undefined;
+    if (assignedField === 'weightGrams' && !weightUnitHint) {
+      // The target itself is grams, so the reader already reads it as grams.
+    }
+
     columns.push({
       header,
       normalizedKey,
@@ -414,6 +459,7 @@ export function resolveCsvColumnAssignments(
       autoMatchedField,
       isUserOverride,
       sampleValues,
+      ...(weightUnitHint ? { weightUnitHint } : {}),
     });
 
     if (assignedField) {
@@ -444,11 +490,18 @@ export function resolveCsvColumnAssignments(
 
   const matchedColumns = columns.filter((c) => c.assignedField !== '').map((c) => c.header);
   const unmappedColumns = columns.filter((c) => c.assignedField === '').map((c) => c.header);
+  // The first header the keeper left on `weight` decides the unit; a unit column still wins when one
+  // is mapped, because the reader asks for it first.
+  const weightHeaders = headersByField.get('weight') || [];
+  const weightUnitHint = weightHeaders
+    .map((h) => columns.find((c) => c.header === h)?.weightUnitHint)
+    .find((hint) => Boolean(hint));
 
   return {
     columns,
     headersByField,
     matchedColumns,
     unmappedColumns,
+    ...(weightUnitHint ? { weightUnitHint } : {}),
   };
 }

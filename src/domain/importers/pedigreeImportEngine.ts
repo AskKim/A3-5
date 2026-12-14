@@ -26,6 +26,7 @@ import {
   SHOW_AWARD_OPTIONS,
   ShowEvent,
   WorkspaceSnapshot,
+  ClearedCarrierRecord,
   isAnimalArchived,
   isSameSpecies,
   nowIsoUtc,
@@ -536,6 +537,10 @@ export function createPedigreeImportState(
         buyerName?: string;
         deceasedDateIso?: string;
         deathCause?: string;
+        /** Record data the export writes and this importer reads back. */
+        confirmedCarrierOf?: string[];
+        suspectedCarrierOf?: string[];
+        clearedCarrierOf?: ClearedCarrierRecord[];
       },
       seedHint: string,
       defaultBreed = '',
@@ -612,6 +617,15 @@ export function createPedigreeImportState(
               existing.genotypeRaw = meta.genotypeRaw;
               existing.genotype = parseGenotypeString(meta.genotypeRaw, species);
             }
+            if (!existing.confirmedCarrierOf?.length && meta.confirmedCarrierOf?.length) {
+              existing.confirmedCarrierOf = meta.confirmedCarrierOf;
+            }
+            if (!existing.suspectedCarrierOf?.length && meta.suspectedCarrierOf?.length) {
+              existing.suspectedCarrierOf = meta.suspectedCarrierOf;
+            }
+            if (!existing.clearedCarrierOf?.length && meta.clearedCarrierOf?.length) {
+              existing.clearedCarrierOf = meta.clearedCarrierOf;
+            }
             if (existing.sex === 'Unknown' && meta.sex !== 'Unknown') existing.sex = meta.sex;
             if (markAsRealSubject) resolvedRealAnimalIds.add(existing.id);
             return existing;
@@ -678,6 +692,9 @@ export function createPedigreeImportState(
         ...(meta.buyerName ? { buyerName: meta.buyerName } : {}),
         ...(meta.deceasedDateIso ? { deceasedDateIso: meta.deceasedDateIso } : {}),
         ...(meta.deathCause ? { deathCause: meta.deathCause } : {}),
+        ...(meta.confirmedCarrierOf?.length ? { confirmedCarrierOf: meta.confirmedCarrierOf } : {}),
+        ...(meta.suspectedCarrierOf?.length ? { suspectedCarrierOf: meta.suspectedCarrierOf } : {}),
+        ...(meta.clearedCarrierOf?.length ? { clearedCarrierOf: meta.clearedCarrierOf } : {}),
         ...(meta.importShowName ? { importShowName: meta.importShowName } : {}),
         ...(meta.importShowAward ? { importShowAward: meta.importShowAward } : {}),
         sireId: '',
@@ -896,7 +913,16 @@ export function buildPedigreeImportPreview(
       deferredMediaSampleNames: [],
       deferredManifestRowCount: 0,
       animalsWithMultipleImagesCount: 0,
-      warnings,
+      warnings: [
+        ...warnings,
+        // A re-import whose rows were all here adds nothing. Said here, beside the counts, so a
+        // keeper cannot mistake a no-op for a failed import.
+        ...(animalsById.size > 0 && matchedExistingByAnimalId.size >= animalsById.size
+          ? [
+              `Nothing new was added: all ${animalsById.size} rows were already here.`,
+            ]
+          : []),
+      ],
       speciesDetected: Array.from(speciesDetectedSet),
       newSpeciesProfiles,
       animals: Array.from(animalsById.values()),
