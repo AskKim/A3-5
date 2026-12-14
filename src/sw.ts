@@ -42,6 +42,11 @@ import {
 import { HIDDEN_MODULE_IDS, isRouteVisibleWithHidden } from './app/moduleHiderIds';
 import { DEEP_LINKABLE_ROUTE_NAMES } from './domain/deepLinkRoutes';
 import { planOfflineNavigation } from './domain/swNavigationPlan';
+import {
+  FRESH_PRECACHE_DONE,
+  FRESH_PRECACHE_REQUEST,
+  isFreshReloadSearch,
+} from './utils/freshShellReload';
 
 interface ServiceWorkerFetchEventLike extends Event {
   request: Request;
@@ -219,12 +224,15 @@ function isAppNavigation({ request, url }: { request: Request; url: URL }): bool
 async function respondToNavigation({ request, url }: { request: Request; url: URL }): Promise<Response> {
   const base = scopeUrl().pathname;
   const { plan, routeName } = planOfflineNavigation(url.pathname, base, SHELL_ROUTES);
+  // IMP-618 A: a recovery reload carries `?fresh=`. It is never answered from the precache this
+  // page just called stale — that copy names the chunk the deploy removed — only from the origin.
+  const freshReload = isFreshReloadSearch(url.search);
 
   if (plan !== 'not-found') {
     const shell = new URL(routeName ? `${routeName}/index.html` : 'index.html', scopeUrl()).toString();
     // `?route=` is the permanent alias: it is served the landing shell and the app rewrites the
     // address to its canonical path after boot, so one screen never has two indexable bodies.
-    const cached = await caches.match(shell, { ignoreSearch: true });
+    const cached = freshReload ? undefined : await caches.match(shell, { ignoreSearch: true });
     // IMP-618: ask the origin FIRST, and keep the precache for a dead network.
     //
     // Precache-first meant an installed copy or an open tab could boot the shell the previous deploy
@@ -244,9 +252,9 @@ async function respondToNavigation({ request, url }: { request: Request; url: UR
     // crawler is online, so they are left out of the install set to save ~229 KiB (vite.config.ts).
     // An offline cold open of a screen therefore answers with the precached landing shell, and the
     // app resolves the route from the path; an unknown path still gets the 404 document below.
-    const landingShell = await caches.match(new URL('index.html', scopeUrl()).toString(), {
-      ignoreSearch: true,
-    });
+    const landingShell = freshReload
+      ? undefined
+      : await caches.match(new URL('index.html', scopeUrl()).toString(), { ignoreSearch: true });
     if (landingShell) return landingShell;
   }
 
@@ -352,7 +360,32 @@ self.addEventListener('message', (event) => {
   const data = (event as ServiceWorkerMessageEventLike).data as { type?: string } | undefined;
   if (data?.type === 'SKIP_WAITING') {
     void workerSelf().skipWaiting();
+    return;
   }
+  // IMP-618 A: the page proved its shell is stale and asks for a fresh precache. Drop the build
+  // caches this worker would answer from, then let it install the build the origin serves now, so
+  // the recovery reload is filled from the new build rather than the old one.
+  if (data?.type !== FRESH_PRECACHE_REQUEST) return;
+  const reply = (
+    event as unknown as { ports?: Array<{ postMessage(message: unknown): void }> }
+  ).ports?.[0];
+  void (async () => {
+    let cleared = 0;
+    try {
+      const keys = await caches.keys();
+      const targets = keys.filter((key) => /workbox|precache/i.test(key));
+      await Promise.all(targets.map((key) => caches.delete(key)));
+      cleared = targets.length;
+    } catch {
+      // Cache Storage unavailable: the page reloads from the network anyway.
+    }
+    try {
+      await workerSelf().registration.update();
+    } catch {
+      // A worker that cannot reach the origin still answers the page below.
+    }
+    reply?.postMessage({ type: FRESH_PRECACHE_DONE, cleared });
+  })();
 });
 
 // `clientsClaim()` from `workbox-core` is this one listener; written out so the worker does not

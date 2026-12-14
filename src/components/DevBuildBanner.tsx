@@ -50,7 +50,8 @@ export function DevBuildBanner() {
 
   if (!state) return null;
 
-  // The build label carries a `+dirty` suffix of its own, so compare the bare commit.
+  // The label is the bare commit (IMP-618 C dropped the old suffix); older dev manifests still
+  // carry it, so strip it before comparing.
   const pageSha = state.commit.replace(/\+dirty$/, '');
   const behind = state.repoHead !== '' && pageSha !== '' && state.repoHead !== pageSha;
   if (!behind && !state.repoDirty) return null;
@@ -69,7 +70,7 @@ export function DevBuildBanner() {
       className="w-full bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-ink)] border-b border-[var(--workspace-terracotta)] px-3 py-1.5 text-[11px] font-medium flex flex-wrap items-center gap-x-2 gap-y-1"
     >
       <span className="font-mono font-semibold">dev build</span>
-      <span className="font-mono">+dirty</span>
+      <span className="font-mono">uncommitted changes</span>
       <span className="text-[var(--workspace-muted)]">{why}</span>
       <span className="font-mono text-[var(--workspace-muted)]">
         repo {sha}
