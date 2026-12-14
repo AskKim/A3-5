@@ -42,7 +42,6 @@ import {
   formatPedigreeWeight,
   formatReadableDate,
   formatSexForSpecies,
-  normalizePedigreeGenerationDepth,
   nowIsoUtc,
   PedigreeGenerationDepth,
   resolveSpeciesProfile,
@@ -55,6 +54,7 @@ import {
   calculateAnimalCoi,
   PedigreeSlot,
 } from '../pedigreeCalculator';
+import { resolveDocumentPedigreeDepth } from '../pedigreeDepthRules';
 import {
   hexToPdfRgb,
   resolvePedigreePrintTheme,
@@ -103,13 +103,14 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
     allAnimals,
     speciesProfiles,
     settings,
-    generations = 3,
+    generations = 4,
     printOptions,
     subjectPhotoJpeg,
     breederLogoJpeg,
   } = params;
 
-  const depth = normalizePedigreeGenerationDepth(generations, 3);
+  const documentDepth = resolveDocumentPedigreeDepth(generations);
+  const depth = documentDepth.depth;
   const theme = resolvePedigreePrintTheme(printOptions, settings.customColors);
   const primaryRgb = hexToPdfRgb(theme.primaryHex);
   const accentRgb = hexToPdfRgb(theme.accentHex);
@@ -272,7 +273,7 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
 
 
   const renderCtx: PedigreeRenderContext = {
-    pageWidth, pageHeight, margin, contentWidth, settings, herdById, depth, isPortrait, isCompactLedger, isShowCert,
+    pageWidth, pageHeight, margin, contentWidth, settings, herdById, depth, depthStopMark: documentDepth.stopMark, isPortrait, isCompactLedger, isShowCert,
     theme, primaryRgb, accentRgb, sireRgb, damRgb, borderRgb, cellBorderRgb,
     inkRgb, mutedInkRgb, hasLogo, breederLogoJpeg, hasPhoto, subjectPhotoJpeg,
     sp, subject, subjectFields, coi, subjShow, slotMap,
@@ -340,6 +341,8 @@ interface PedigreeRenderContext {
   settings: WorkspaceSettings;
   herdById: Map<string, Animal>;
   depth: number;
+  /** Short ruled sentence saying where the drawing stopped; empty when nothing was cut. */
+  depthStopMark: string;
   isPortrait: boolean;
   isCompactLedger: boolean;
   isShowCert: boolean;
@@ -495,7 +498,7 @@ function renderPedigreePageHeader(
 ): { cursorY: number; innerLeft: number; innerWidth: number; frameInset: number } {
   const { drawText, drawRect, drawLine, drawImage } = draw;
   const {
-    pageWidth, pageHeight, margin, contentWidth, settings, depth, isPortrait, isCompactLedger, isShowCert,
+    pageWidth, pageHeight, margin, contentWidth, settings, depth, depthStopMark, isPortrait, isCompactLedger, isShowCert,
     theme, primaryRgb, accentRgb, borderRgb, cellBorderRgb, inkRgb, mutedInkRgb,
     hasLogo, breederLogoJpeg, hasPhoto, subjectPhotoJpeg, sp, subject, subjectFields,
     coi, subjShow, printOptions,
@@ -537,7 +540,9 @@ function renderPedigreePageHeader(
       : theme.layoutPreset === 'family_portrait'
       ? `Family Portrait ${depth}-Generation ${subject.species} Pedigree`
       : `Official ${depth}-Generation ${subject.species} Pedigree Certificate`
-  }${settings.breederName ? ` | Breeder: ${settings.breederName}` : ''}`;
+  }${settings.breederName ? ` | Breeder: ${settings.breederName}` : ''}${
+    depthStopMark ? ` | ${depthStopMark}` : ''
+  }`;
   const rightMeta = `Generated ${formatReadableDate(nowIsoUtc().slice(0, 10))} | Wright COI: ${coi.coiPercent.toFixed(2)}% (${coi.risk.label})${pageSuffix}`;
 
   if (isShowCert && !hasLogo) {

@@ -26,7 +26,6 @@ import type {
 
 import {
   WorkspaceSettings,
-  normalizePedigreeGenerationDepth,
   SpeciesProfile,
 } from '../models';
 import {
@@ -40,6 +39,7 @@ import type {
 import {
   buildDefaultBreederContactLine,
 } from '../syncAndExports';
+import { resolveDocumentPedigreeDepth } from '../pedigreeDepthRules';
 
 export interface BlankPedigreePdfExportParams {
   settings: WorkspaceSettings;
@@ -54,8 +54,8 @@ export interface BlankPedigreePdfExportParams {
  */
 export function buildBlankPedigreePdfBytes(params: BlankPedigreePdfExportParams): Uint8Array {
   const { settings, speciesProfile, options, breederLogoJpeg } = params;
-  const rawDepth = normalizePedigreeGenerationDepth(options?.generations, 3);
-  const depth: 3 | 4 | 5 | 6 = rawDepth >= 6 ? 6 : rawDepth <= 3 ? 3 : (rawDepth as 4 | 5);
+  const documentDepth = resolveDocumentPedigreeDepth(options?.generations, 6);
+  const depth: 3 | 4 | 5 | 6 = documentDepth.depth as 3 | 4 | 5 | 6;
   const includeFarmHeader = options?.includeFarmHeader ?? true;
   const orientation: PedigreePrintOrientation =
     options?.orientation === 'portrait' ? 'portrait' : 'landscape';
@@ -164,9 +164,11 @@ export function buildBlankPedigreePdfBytes(params: BlankPedigreePdfExportParams)
   const headerTitle = includeFarmHeader
     ? settings.workspaceName || 'Blank Pedigree Certificate'
     : `${depth}-Generation Blank Pedigree Form`;
-  const headerSub = includeFarmHeader
-    ? `${depth}-Generation ${speciesLabel ? `${speciesLabel} ` : ''}Blank Pedigree${settings.breederName ? ` | Breeder: ${settings.breederName}` : ''}`
-    : `${speciesLabel ? `${speciesLabel} ` : ''}Registry Template | Farm / Breeder: ____________________________`;
+  const headerSub = `${
+    includeFarmHeader
+      ? `${depth}-Generation ${speciesLabel ? `${speciesLabel} ` : ''}Blank Pedigree${settings.breederName ? ` | Breeder: ${settings.breederName}` : ''}`
+      : `${speciesLabel ? `${speciesLabel} ` : ''}Registry Template | Farm / Breeder: ____________________________`
+  }${documentDepth.stopMark ? ` | ${documentDepth.stopMark}` : ''}`;
 
   drawText(textStartX, cursorY + 14, headerTitle, 'F2', 15, primaryRgb);
   drawText(textStartX, cursorY + 27, headerSub, 'F1', 8.5, mutedInkRgb);

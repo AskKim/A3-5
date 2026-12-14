@@ -37,6 +37,7 @@ import {
   calculateAnimalCoi,
   PedigreeSlot,
 } from './pedigreeCalculator';
+import { describeDocumentDepth, resolveDocumentPedigreeDepth } from './pedigreeDepthRules';
 import { resolvePedigreePrintTheme } from './pedigreePrintStyles';
 import { buildAnimalProfileDeepLink, renderQrSvg } from './qrCode';
 import { computeAnimalShowSummary } from './showResults';
@@ -67,21 +68,23 @@ export function buildShareablePedigreeCardFileName(subject: Animal): string {
 
 /**
  * Generates a lightweight, self-contained, responsive HTML Pedigree Card suitable for
- * mobile sharing, buyer inquiries, or offline viewing. Always displays a crisp 3-generation
- * card layout and includes a compact collapsible `<details>` block when Gen 4–8 ancestors exist.
+ * mobile sharing, buyer inquiries, or offline viewing. Draws the depth it is asked for (four by
+ * default), keeps the Gen 1–3 grid, adds a compact collapsible `<details>` block for Gen 4–8
+ * ancestors, and prints the ruled depth sentence that says where the drawing stopped.
  */
 export function generateShareablePedigreeCardHtml(
   subject: Animal,
   allAnimals: Animal[],
   speciesProfiles: SpeciesProfile[],
   settings: WorkspaceSettings,
-  generations: PedigreeGenerationDepth = 3,
+  generations: PedigreeGenerationDepth = 4,
   primaryPhotoDataUrl?: string,
   options?: ShareablePedigreeCardOptions
 ): string {
   const sp = resolveSpeciesProfile(subject.species, speciesProfiles);
   const herdById = buildSpeciesHerdMap(allAnimals, subject.species);
-  const depth = Math.min(8, Math.max(3, generations));
+  const resolvedDepth = resolveDocumentPedigreeDepth(generations);
+  const depth = resolvedDepth.depth;
   const slots = buildPedigreeSlots(subject, herdById, depth, sp);
   const coi = calculateAnimalCoi(subject, herdById);
   const theme = resolvePedigreePrintTheme(options, settings.customColors);
@@ -256,6 +259,7 @@ export function generateShareablePedigreeCardHtml(
   :root, html, body { color-scheme: light only; background: #ffffff; color: ${theme.inkHex}; margin: 0; padding: 0; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif; padding: 14px; }
   .card { max-width: 680px; margin: 0 auto; background: #ffffff; border: ${cardBorder}; border-radius: ${cardRadius}; padding: 16px; box-sizing: border-box; }
+  .depth-note { margin: 0 0 10px 0; font-size: 10.5px; color: ${theme.mutedInkHex}; }
   .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1.5px solid ${theme.borderHex}; padding-bottom: 10px; margin-bottom: 12px; flex-wrap: wrap; }
   .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .logo { max-height: 36px; max-width: 96px; object-fit: contain; border-radius: 4px; }
@@ -315,6 +319,8 @@ export function generateShareablePedigreeCardHtml(
       </div>
       <div class="card-sub">Generated ${escapeSafeHtml(formatReadableDate(nowIsoUtc().slice(0, 10)))}</div>
     </header>
+
+    <p class="depth-note">${escapeSafeHtml(describeDocumentDepth(resolvedDepth))}</p>
 
     <section class="hero">
       ${safePhoto ? `<img class="portrait" src="${safePhoto}" alt="${escapeSafeHtml(subject.name)}" />` : ''}
