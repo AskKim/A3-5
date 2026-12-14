@@ -23,6 +23,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Fixed defect-restore-prompt-stale-count: the cleared-storage card no longer prints a prior-record count from the prior-use marker. The count comes only from the latest OPFS vault backup or a non-empty rolling snapshot; with both empty it names the workspace and shows no number. The red-first test (marker 20000 over empty stores) is in tierARecoveryAndEditor.render.test.tsx, the register row is deleted, and the finding page says what changed.
 - Ref: commit 1be8715ff on this branch, queued through the Merge Train. Proved: npx vitest run src/components/__tests__/tierARecoveryAndEditor.render.test.tsx 26/26, npx tsc --noEmit clean, npm run verify:gates PASS.
 - Do not repeat: the prior-use marker must never supply that count again, because it outlives cleared site data. The visual look at the cleared-site card (Detonate, clear site data, reload) is still owed: the cloud browser reseeded sample rows on that path, so the card could not be seen.
+### 2026-12-14 17:18 CST — bo
+
+- Did: fixed main's two red test files: verify-rule-duplication now scans docs/agent/rules and the sweepParity fixture creates that folder
+- Ref: commit 656fba085 on fix/red-tests; same two edits landed on main in d9b3fd983, so this branch adds the state page, index rows, LANDED bullet and this wire entry
+- Do not repeat: waits on the Merge Train; deploy not triggered by hand
 
 ### 2026-12-14 17:07 CST — bo
 
