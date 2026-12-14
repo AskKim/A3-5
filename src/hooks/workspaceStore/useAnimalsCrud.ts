@@ -22,7 +22,6 @@ import type { AnimalSaveDraft } from '../../domain/animalConflicts';
 import {
   STALE_ANIMAL_WRITE_MESSAGE,
   ConcurrentEditConflictError,
-  animalRecordMovedOn,
   mergeConcurrentAnimalEdit,
 } from '../../domain/animalConflicts';
 import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
@@ -114,13 +113,11 @@ export async function saveAnimalAction(
     // the richer field merge and conflict prompt below; every other animal save stops here, writes
     // nothing, and tells the keeper. `_forceConcurrentOverwrite` is the keeper's own informed
     // choice in the editor, so it is never refused.
-    if (
+    const movedOn =
       previous &&
       loadedRecord &&
-      !_concurrentBase &&
-      !_forceConcurrentOverwrite &&
-      animalRecordMovedOn(loadedRecord, previous)
-    ) {
+      (loadedRecord._rev !== previous._rev || loadedRecord.updatedAt !== previous.updatedAt);
+    if (movedOn && !_concurrentBase && !_forceConcurrentOverwrite) {
       deps.notify(STALE_ANIMAL_WRITE_MESSAGE);
       return null;
     }

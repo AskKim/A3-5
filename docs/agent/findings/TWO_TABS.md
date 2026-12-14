@@ -73,8 +73,7 @@ change to a copy it no longer owns.
 
 `saveAnimalAction` (`src/hooks/workspaceStore/useAnimalsCrud.ts`) reads the animal this tab loaded
 **before** the pre-write sync replaces it. After the sync, the copy on the device is compared with
-that loaded copy (`animalRecordMovedOn` in `src/domain/animalConflicts.ts`, which compares `_rev`
-then `updatedAt`). If the record moved on and the save does not come from the editor's base or an
+that loaded copy by `_rev`, then by `updatedAt`. If the record moved on and the save does not come from the editor's base or an
 informed overwrite, the action writes nothing, calls `notify` with `STALE_ANIMAL_WRITE_MESSAGE`, and
 returns `null`.
 
