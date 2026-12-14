@@ -69,7 +69,7 @@ Verdict: **PASS** = plain sentence that names what happened and gives a way out.
 
 | # | Exact words | File:line | Screen | Verdict |
 | --- | --- | --- | --- | --- |
-| S1 | `Device storage is full while trying to ${actionLabel}. Open Recovery & Backups to download a backup, switch photos to Compact (960px), or free device space.` | `src/hooks/useWorkspaceStore.ts:364` | Save banner, every screen | PASS |
+| S1 | `This app's storage in this browser is full. Free some space, or export a backup first.` | `src/hooks/useWorkspaceStore.ts:364` | Save banner, every screen | PASS |
 | S2 | `Low device memory while trying to ${actionLabel}. Close other browser tabs or use Compact photos in Import & Settings.` | `src/hooks/useWorkspaceStore.ts:367` | Save banner | PASS |
 | S3 | `Could not ${actionLabel}: ${detail}`, where `detail` is `err.message` | `src/hooks/useWorkspaceStore.ts:371` | Save banner | FAIL — pastes the caught error; no next step |
 | S4 | `Not saved.` + `Open the warning` | `src/components/SaveFailureNotice.tsx:45-51` | Short line inside the save area that failed | PASS |
