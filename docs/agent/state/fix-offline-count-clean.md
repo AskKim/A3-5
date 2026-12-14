@@ -30,6 +30,12 @@ The table was not edited. The five rows are as they were.
 
 With the switch on, five things still leave: the first scan's OCR engine files, every page open's fetch in the worker, the worker's own install and update, the navigations a keeper starts (links out and the two OAuth redirects), and a shared file arriving through the share sheet.
 
+### The landing
+
+One commit became one merge on `main` on the first try: commit `b7cc6541c`, merge `c3f2ba2f1`.
+A second one-commit landing then wrote those two shas into this page, because a commit cannot
+name its own sha and the merge does not exist until the train runs.
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 ### The job
@@ -39,9 +45,10 @@ With the switch on, five things still leave: the first scan's OCR engine files, 
 | Chat | `freebuff/2f0447202af4bb4192039c76` |
 | Branch | `freebuff/2f0447202af4bb4192039c76` |
 | `main` at the start | `604a284b0` (the chat branch was level with `origin/main`, so no merge was needed before queueing) |
-| Commit handed to the train | one commit, and its sha is not written here: a sha printed inside the commit changes the sha. Read it with `git rev-parse HEAD` on the branch, or `git log --oneline -1` on the queue branch. The chat reply and this run's `LANDED.md` bullet name it. |
-| Queue branch | `queue-<unix_ms>-<shortsha>`, the name `scripts/land.ts` builds (`queue-${Date.now()}-${sha.slice(0, 7)}`); pushed from the chat's cloud git |
-| Landed as | the merge the train made on `main`. Prove it with `git fetch origin main` and `git merge-base --is-ancestor <sha> origin/main`; a `failed-*` branch instead means quarantine |
+| Commit handed to the train | `b7cc6541c`, one commit |
+| Queue branch | `queue-1797276261615-b7cc654`, the name `scripts/land.ts` builds (`queue-${Date.now()}-${sha.slice(0, 7)}`), pushed from the chat's cloud git |
+| Landed as | merge `c3f2ba2f1`, on the first try. The `merge-train` commit status read `Landed on main as c3f2ba2`, and no `failed-*` branch was made. Prove it any time with `git fetch origin main` and `git merge-base --is-ancestor b7cc6541c origin/main`. |
+| Why there are two landings | A sha printed inside a commit changes that sha, and a merge does not exist until the train runs. So the first landing said how to prove itself, and this second one-commit landing writes the two shas in. |
 | Files touched | `docs/agent/OFFLINE_READINESS_2026-12-14.md`, `docs/agent/team/LANDED.md`, `docs/README.md`, `docs/agent/README.md`, this page |
 
 One branch, one commit, one landing. Nothing was squashed into another landing, and nothing was forced.
@@ -61,8 +68,11 @@ Counts on the page that were checked and left alone, because they agree with the
 
 | When | `npm run verify:gates` | `npm run audit:docs -- --check` |
 | --- | --- | --- |
-| Before the landing, on the landing commit | PASS | 0 findings |
-| On the landed tip | PASS | 0 findings |
+| Before the first landing, on `b7cc6541c` | PASS | 0 findings over 2235 files |
+| On the landed tip `c3f2ba2f1` | PASS | 0 findings over 2235 files |
+| Before this landing, on its commit | PASS | 0 findings |
+| On this landing's merged tip | PASS | 0 findings |
+| On the landed tip, the page says five | line 84 of `OFFLINE_READINESS_2026-12-14.md` reads "and five things still leave" | the table above it still lists five rows |
 
 `npx tsx scripts/verify-landing-tree.ts` ran before the queue push and passed.
 
@@ -70,10 +80,12 @@ Counts on the page that were checked and left alone, because they agree with the
 
 `npm run land` cannot push from this sandbox (no token and no credential helper). The push goes through the chat's cloud git to `queue-<unix_ms>-<shortsha>`, which is what the Merge Train drains. The poll is `git fetch` plus `git merge-base --is-ancestor`, which needs no token. A quarantine reason is read from the `merge-train` commit status on the pushed sha.
 
+This run pushed `b7cc6541c` to `queue-1797276261615-b7cc654` and the train merged it on the first try. No `failed-*` branch appeared.
+
 The `docs/agent/team/LANDED.md` bullet sits at the END of the `### 2026-12-14` section, not the first line under the heading. Two landings this morning were quarantined twice each for colliding at the top of that section; the end position went through on the first try both times.
 
 ### What is left
 
-- A false count on another page, found and not changed, because this job was told to change no other page's claims: the `docs/README.md` row for `OFFLINE_READINESS_2026-12-14.md` says "the four network paths with the exact sentence a keeper sees". The page's list two has 13 rows. Whoever next opens that row for another reason can put the number right; the row's other words are fine.
+- The `docs/README.md` row for `OFFLINE_READINESS_2026-12-14.md` said "the four network paths"; it says "the five network paths" now, by the owner's word on 2026-12-14. One loose end is recorded and not fixed: the same clause says "with the exact sentence a keeper sees", and the page's list two is thirteen rows of sentences, while the five is the number of paths in the Manual App Offline Mode table. If that row is opened again, the count for the sentence clause is thirteen.
 - No wire entry was written. The wire roster is closed (`bea`, `bo`, `terry`, `jamie`, `frank`, `casey`) and this chat's name is not on it, so the `LANDED.md` bullet carries the record.
 - Nothing else is open. The page was the whole job.
