@@ -53,3 +53,4 @@ only together with the pointer to it in the always-loaded file.
 | [`platforms/windsurf.md`](./platforms/windsurf.md) | Windsurf delta, embedded after the engine digest in `.windsurfrules`. |
 | [`platforms/cline.md`](./platforms/cline.md) | Cline delta, embedded after the engine digest in `.clinerules`. |
 | [`platforms/roo.md`](./platforms/roo.md) | Roo Code delta, embedded after the engine digest in `.roorules` and its byte-identical twin `.roo/rules/project.md`. |
+| [`PEDIGREE_FROM_BACKUP.md`](./PEDIGREE_FROM_BACKUP.md) | The one plain script that proves the engine runs with no browser: what a novice types, how long it takes, what the printed four-generation tree is made of, and what it does not prove. |

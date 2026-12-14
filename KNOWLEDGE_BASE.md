@@ -121,15 +121,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 698 TypeScript/TSX/CSS files, 238,832 lines.
+- **Source files:** 698 TypeScript/TSX/CSS files, 238,830 lines.
 - **Tests:** 691 test files, 190,073 lines, run by Vitest.
 - **Module split:** 698 non-test modules — 78 reusable framework modules (engine, features, reusable utils) and 620 content-specific modules.
-- **npm scripts:** 119 declared in `package.json`.
+- **npm scripts:** 120 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 291 | 98,877 |
-| `src/domain/` | 162 | 71,154 |
+| `src/domain/` | 162 | 71,152 |
 | `src/storage/` | 45 | 21,074 |
 | `src/hooks/` | 67 | 18,058 |
 | `src/engine/` | 42 | 12,466 |
@@ -1185,7 +1185,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-119 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+120 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
@@ -1312,12 +1312,13 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:native` | `COVERAGE_AREA=native vitest run src/native --coverage && node -e "console.log('[coverage:native] the native app shard is green: its tests pass and its coverage — the bridge and the native release checks — is in coverage/` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its own script` |
 
-**Other (21)**
+**Other (22)**
 
 | Script | Command |
 | --- | --- |
 | `npm run build:audit` | `PEDIGREE_HIDDEN_AUDIT=1 vite build` |
 | `npm run preview:restart` | `tsx scripts/preview-restart.ts` |
+| `npm run pedigree:from-backup` | `node --import tsx scripts/pedigree-from-backup.mjs` |
 | `npm run test:changed` | `vitest related --run` |
 | `npm run workflows:write` | `tsx scripts/workflow-catalog.ts --write` |
 | `npm run plan-run-summary` | `tsx scripts/plan-run-summary.ts` |

@@ -128,10 +128,10 @@ describe('PDF exporter byte identity', () => {
     // Captured from the file before it was split; a split that changes any printed byte moves these.
     // The certificate digest moved once on purpose, with PRINT-SHRINK (a long name and a fact value
     // now shrink to fit instead of being cut) and PRINT-FILL (the closing clause and the signature
-    // lines now sit on the sheet's bottom band). The pedigree digest moved once on purpose too: this
-    // fixture prints at three generations, so its header names where the drawing stopped, and that
-    // longer subtitle now wraps beside the generated line instead of printing into it
-    // (IMP-618 / PRINT-FOOTER-COLLIDE). A pedigree with no cap note prints as before.
+    // lines now sit on the sheet's bottom band). The pedigree digest then moved with the document
+    // depth rule: a three-generation document now prints its stop mark in the header line. On a
+    // portrait page that longer line would have run into the generated-date line, so the header
+    // gives the date line its own baseline; this landscape fixture still fits on one line.
     expect(digests).toEqual({
       pedigree: 'f6b9d400cc57bb14a962d3b2955698d263d5111f617074fe9085ed547add5437',
       certificate: '23a3659d3233bed1216709e59c70c2ffe315604e3747e5fad92f1b6bceadc22e',
