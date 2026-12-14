@@ -18,7 +18,10 @@ a hash written here.
 | --- | --- | --- | --- |
 | 1 | `fix/sample-count-gap` | landed as merge `076e52262` | `verify:gates` PASS, `audit:docs -- --check` 0 findings on `b797a17ca` |
 | 2 | `fix/f10-4-breed-default` | landed as merge `ae455c3b2` | `verify:gates` PASS, `audit:docs -- --check` 0 findings on `ae455c3b2` |
-| 3 | `fix/f10-5-pedigree-counts` | in flight | — |
+| 3 | `fix/f10-5-pedigree-counts` | landed as merge `ce6dfd4fc` | `verify:gates` PASS, `audit:docs -- --check` 0 findings on `ce6dfd4fc` |
+
+All three are in. The last main tip this page was read on is `ce6dfd4fc`; the tip moves with every
+landing, so read it with `git fetch origin main` and `git log --oneline -1 origin/main`.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -68,9 +71,20 @@ a hash written here.
 - What it does: the ARBA readiness card says `15 things to fix in the 3-gen tree` with a line naming
   both parts (1 animal missing fields + 14 empty slots), instead of `15 3-gen nodes not filled` beside
   `14 missing ancestor slots`. No drawing or counting rule changed.
-- Landed: not yet.
-- Gates on the landed tip: not yet.
+- Landed: merge `ce6dfd4fc` on `main` (queue branch `queue-1797287805447-332b61779`, landed commit
+  `332b61779`; the train reported `Landed on main as ce6dfd4`).
+- Gates on the landed tip `ce6dfd4fc`: `npm run verify:gates` PASS, `npm run audit:docs -- --check`
+  0 findings over 2,333 files.
+- Conflicts on the merge of `origin/main`: one, `docs/README.md` (two landing rows at the same place).
+  It was resolved by keeping every row, then the renders were rebuilt with the repo's own write
+  commands. No ceiling or gate file was touched.
 
 ### Left to do
 
-- Nothing yet.
+- Nothing. The three branches are on `main`, and the final state of this page landed as one small
+  docs change after the third one.
+- Not taken, on purpose: the breed-alias question in `docs/agent/findings/BREED_SPELLING_F10-4.md` is
+  the owner's call (Option A, B or C); the `ARBA Reg (15)` chart badge is unchanged because the brief
+  said not to touch the pedigree drawing.
+- No budget, ceiling or gate file was changed in any of the three landings. No branch was quarantined
+  on a size or budget check.
