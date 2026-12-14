@@ -22,6 +22,8 @@ This folder holds six short files so a teammate can pick up the work without rea
 
 - `CROSS_TALK_FINDINGS.md` — the shared system's defect list: what broke, how to reproduce it, what it cost, and what was done. No app change lives there.
 
+- `RECAP_TEMPLATE.md` — the shape of a Recap: its title line and its seven sections.
+
 - `RULINGS_<date>.md` — the owner's rulings for one day, in her words, with the reason and where each one is enforced. Today's is `RULINGS_2026-12-13.md`.
 
 These files live in the repo on purpose. An assistant's own notes are private to its account and do not survive a new chat. This folder does.
