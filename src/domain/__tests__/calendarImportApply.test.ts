@@ -169,6 +169,56 @@ describe('calendar import from .ics text to saved pairings', () => {
     expect(plan.skipped[0].reason).toContain('same animal as both parents');
   });
 
+  it('places a keeper calendar with no species codes, and works a Due date back', () => {
+    const noCodeIcs = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'BEGIN:VEVENT',
+      'UID:e-bred',
+      'SUMMARY:Bred - Copper Creek Buck x Daisy',
+      'DTSTART;VALUE=DATE:20261203',
+      'END:VEVENT',
+      'BEGIN:VEVENT',
+      'UID:e-due',
+      'SUMMARY:Due - Maple x Clover',
+      'DTSTART;VALUE=DATE:20270103',
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n');
+    const profiles = [makeSpeciesProfile('Rabbit')];
+    const rows = matchCalendarEvents({
+      events: parseIcsEvents(noCodeIcs).map((event, index) => ({
+        eventId: event.uid || `event-${index}`,
+        summary: event.summary,
+        dateIso: event.startIso,
+        allDay: event.allDay,
+      })),
+      speciesProfiles: profiles,
+      animals,
+      settings: {
+        ...settings,
+        titlesHaveNoSpeciesCode: true,
+        defaultSpeciesName: 'Rabbit',
+      },
+    });
+    expect(rows.map((row) => row.status)).toEqual(['matched', 'animal-unmatched']);
+
+    const plan = resolveCalendarImportPlan({ rows, animals, speciesProfiles: profiles });
+    expect(plan.pairings).toHaveLength(2);
+    expect(plan.pairings[0]).toMatchObject({
+      bredDateIso: '2026-12-03',
+      dateKind: 'bred',
+      status: 'Bred',
+    });
+    // 2027-01-03 is the due date; 31 days of Rabbit gestation puts the bred date at 2026-12-03.
+    expect(plan.pairings[1]).toMatchObject({
+      entryDateIso: '2027-01-03',
+      dateKind: 'due',
+      bredDateIso: '2026-12-03',
+      status: 'Bred',
+    });
+  });
+
   it('reads the status from the title, not from the write site', () => {
     expect(calendarTitleBreedingStatus('RAB - bred Buck x Dam')).toBe('Bred');
     expect(calendarTitleBreedingStatus('RAB - bread Buck x Dam')).toBe('Bred');
