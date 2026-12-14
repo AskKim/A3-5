@@ -28,14 +28,20 @@ to be kept short, and no such import is claimed until a real export file from th
 
 ### What must work for the tag
 
-Three things make the tag. It promises nothing else.
+Two things make the tag. It promises nothing else.
 
 1. **CSV import works.** *Kim's word.*
 2. **Reading records back out of the calendar works.** *Kim's word.* The calendar here is the month grid
    on the Breeding page, which shows breedings and their due dates from the records. Kim said so on
    2026-12-14. It is not the Calendar screen, which stays hidden and off (last item below).
-3. **Kim's own records load into a very basic subset of the data.** *Kim's word.* In her words: "I have
-   some records in my files." So the bar is her real files, not the sample herd.
+
+**Her own files are not a bar for this tag, and they moved.** A third must-work stood here — her real
+records loading into a very basic subset of the data. Kim corrected it herself at 14:44 on 2026-12-14:
+her own records are Evans files, and Evans is not in this tag, so they load in the next one, with the
+Evans work. Her words that put the line there are kept because they are why it existed: "I have some
+records in my files." The live row is `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3`, which
+already puts the Evans and Everbreed imports after V3. Nothing waits on her files, and no run may say
+that it does.
 
 ### The device bar: not perfect on every device
 
@@ -86,9 +92,10 @@ plus the destructive tests and the database tests. *Kim's word.*
 
 A run works from this page and stops where it says unconfirmed.
 
-- **The acceptance line is the three must-works.** CSV import, records read back out of the calendar,
-  and Kim's own files in a basic subset. Anything else is outside the tag, including the importers and
-  the exporters.
+- **The acceptance line is the two must-works.** CSV import, and reading records back out of the
+  calendar. Anything else is outside the tag, including the importers and the exporters. Her own files
+  are not part of it: they are Evans files, and the Evans work is after V3 (Kim, 2026-12-14 14:44). No
+  run waits on them.
 - **No Evans and no Everbreed import is promised for this release.** The row is
   `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3`, `level: rule`, `status: active`, in
   `docs/decisions/decisions.json`. `evans-importer` stays on the keep-off list, and `npm run verify:keep-off`
