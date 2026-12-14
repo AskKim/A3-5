@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Measuring — one command per number
 
-**Last-Edited Timestamp:** 2026-12-13
+**Last-Edited Timestamp:** 2026-12-14
 
 ## PART 1 — FOR HUMANS
 
@@ -119,16 +119,18 @@ Ruling: `docs/agent/team/RULINGS_2026-12-13.md` § Ceilings.
 
 ### Rows that needed a fix before they could run
 
-- **Heap** — this row was broken twice on 2026-12-13 and is half-fixed. First it copied a seed profile
-  out of the scratch folder, so a clean checkout could not run it at all; `docs/agent/memory-map/seed.mjs`
-  now builds that profile from the committed CSVs and `measure.mjs` starts the keeper build on port 3001
-  itself, which was enough to run all eight steps from an empty scratch folder at 390 and at 1280 and
-  write both JSONs. Second, and still open: the seed imports the herd through the Import / Export hub's
-  CSV control, and the keeper build hid the external importer on 2026-12-13, so on today's build that
-  control is not on the page and the seed stops with `the Import / Export hub showed no Select CSV
-  control` instead of writing numbers. Fixing it needs one of two decisions: a build that keeps the
-  importer for seeding, or a seed written as a `.JSON` the app restores without the UI. Neither is a
-  measuring-page change, so it waits.
+- **Heap** — this row was broken twice and is fixed. First it copied a seed profile out of the scratch
+  folder, so a clean checkout could not run it at all. Then the seed imported the herd through the
+  Import / Export hub's CSV control, which the keeper build can take off the page with the importer
+  module, so the run stopped with `the Import / Export hub showed no Select CSV control`. Now
+  `docs/agent/memory-map/seed-backup.ts` writes the herd as one backup `.JSON` in Node and `seed.mjs`
+  writes that JSON into the app's own IndexedDB fallback record on the app origin before the first
+  boot, so the keeper build's boot recovery builds its SQLite image with no click and no app change;
+  `measure.mjs` starts the keeper build on port 3001 itself. Ran from a clean state on 2026-12-14:
+  `rm -rf /tmp/mm-seed /tmp/mm-run-390 && node docs/agent/memory-map/measure.mjs 390` printed all
+  eight steps, and the same for 1280, and both JSONs were rewritten. The stored shape was proved
+  against one real `Restore / Replace` first; the proof and the numbers are in
+  `docs/agent/MEMORY_MAP.md`.
 - Everything else on this page ran on the tree that landed it, on 2026-12-13, and printed a number. What
   each printed is in that day's wire entry, with the base and the direction beside it; the page keeps no
   measured figures on purpose, because a figure on a page goes stale and a command does not.
