@@ -541,7 +541,9 @@ export async function addSampleDataForSpeciesAction(
           settings: refreshedSettings,
           speciesProfiles: bundles.map((bundle) => bundle.speciesProfile),
           animals: bundles.flatMap((bundle) => bundle.animals),
-          animalPhotos: [],
+          // The photo and the fleece belong to this door too: Getting Started counts them in the
+          // sample herd it offers, so dropping them left the count one short (two for Alpaca).
+          animalPhotos: bundles.flatMap((bundle) => bundle.animalPhotos),
           cages: bundles.flatMap((bundle) => bundle.cages),
           breedings: bundles.flatMap((bundle) => bundle.breedings),
           tasks: bundles.flatMap((bundle) => bundle.tasks),
@@ -555,7 +557,7 @@ export async function addSampleDataForSpeciesAction(
           clientContacts: [],
           waitlistEntries: [],
           animalReservations: [],
-          woolHarvests: [],
+          woolHarvests: bundles.flatMap((bundle) => bundle.woolHarvests),
           mileageLogs: [],
           journalEntries: [],
           judgeClubs: [],
