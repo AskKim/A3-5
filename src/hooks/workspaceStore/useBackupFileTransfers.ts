@@ -331,12 +331,19 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
               : '';
           // The same sentences the native restore prints, so neither door loses a value in silence.
           const warningNote = preview.warnings.join(' ');
+          // A re-import of a file whose rows are all here adds nothing. Said plainly, so a keeper
+          // cannot mistake a no-op for a failed import.
+          const allRowsAlreadyHere =
+            resolvedAnimals.length > 0 &&
+            preview.matchedExistingAnimalsCount >= resolvedAnimals.length;
           notify(
-            `${preview.platformName} import complete: ${resolvedAnimals.length} animals (${preview.parentLinksResolved} parent links), ${preview.breedings.length} breedings, ${preview.careLogs.length} logs${photoSummary}${newSpSummary}.${removedSampleNote}${
-              warningNote && ` ${warningNote}`
-            }${
-              flagRes.alertMessage ? ` ${flagRes.alertMessage}` : ''
-            }`
+            allRowsAlreadyHere
+              ? `${preview.platformName} import: all ${resolvedAnimals.length} rows were already here — nothing new was added.${warningNote ? ` ${warningNote}` : ''}`
+              : `${preview.platformName} import complete: ${resolvedAnimals.length} animals (${preview.parentLinksResolved} parent links), ${preview.breedings.length} breedings, ${preview.careLogs.length} logs${photoSummary}${newSpSummary}.${removedSampleNote}${
+                  warningNote && ` ${warningNote}`
+                }${
+                  flagRes.alertMessage ? ` ${flagRes.alertMessage}` : ''
+                }`
           );
         } catch (err) {
           reportPersistenceFailure(`import ${preview.platformName} data`, err);

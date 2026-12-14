@@ -163,6 +163,25 @@ describe('Applying a platform import preview', () => {
     );
   });
 
+  it('says plainly when every row was already here', async () => {
+    const { view } = await bootStore({
+      animals: [makeAnimal('existing-1'), makeAnimal('existing-2')],
+    });
+
+    await act(async () => {
+      await view.result.current.applyPlatformImportPreview(
+        makePreview({
+          animals: [makeAnimal('existing-1'), makeAnimal('existing-2')],
+          matchedExistingAnimalsCount: 2,
+        })
+      );
+    });
+
+    expect(view.result.current.statusMessage).toBe(
+      'HerdBoss import: all 2 rows were already here — nothing new was added.'
+    );
+  });
+
   it('keeps the current barn data alongside the imported records', async () => {
     const { view } = await bootStore({
       animals: [makeAnimal('existing-1')],

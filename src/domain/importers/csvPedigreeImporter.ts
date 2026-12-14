@@ -23,6 +23,7 @@ import {
 import {
   Animal,
   BiologicalSex,
+  ClearedCarrierRecord,
   WorkspaceSnapshot,
   isAnimalArchived,
   normalizeAnimalStatus,
@@ -224,6 +225,58 @@ function importJsonPedigreeEntry(
     }
 }
 
+/** A `;`-joined trait list the export writes, as the record stores it. */
+function splitCarrierTraitList(raw: string): string[] {
+  return raw
+    .split(/[;|]/)
+    .map((t) => sanitizeSingleLineText(t, 120))
+    .filter((t, i, all) => Boolean(t) && all.indexOf(t) === i);
+}
+
+/**
+ * Reads the export's `Cleared_Carrier_Of` cell back into records. The export writes
+ * `Trait (DNA Clear)`, `Trait (Test Bred 4x)` and, for a coat locus, `Trait (cc)`; only the first two
+ * are stored record data. A locus pair is read from the `Genotype` column instead, so it is skipped
+ * here rather than stored a second time as a proven clearance.
+ */
+function parseClearedCarrierCell(raw: string): ClearedCarrierRecord[] {
+  const out: ClearedCarrierRecord[] = [];
+  for (const part of raw.split(/[;|]/)) {
+    const text = part.trim();
+    if (!text) continue;
+    const match = text.match(/^(.*?)\s*\(([^()]*)\)\s*$/);
+    const trait = sanitizeSingleLineText(match ? match[1] : text, 120);
+    if (!trait) continue;
+    const badge = (match ? match[2] : '').trim();
+    const testBred = badge.match(/^test bred(?:\s+(\d+)\s*x)?$/i);
+    if (testBred) {
+      out.push({
+        trait,
+        proofType: 'test_bred',
+        ...(testBred[1] ? { testBreedingCount: Number(testBred[1]) } : {}),
+      });
+      continue;
+    }
+    if (/^dna (?:clear|tested)/i.test(badge)) {
+      out.push({ trait, proofType: 'dna_tested' });
+      continue;
+    }
+    if (/^homozygous locus$/i.test(badge)) {
+      out.push({ trait, proofType: 'homozygous_locus' });
+      continue;
+    }
+    if (/^verified clear$/i.test(badge)) {
+      out.push({ trait, proofType: 'breeder_verified' });
+      continue;
+    }
+    // A short letter pair is a locus (`cc`, `BB`), which the Genotype column already carries.
+    if (/^[A-Za-z]{1,4}$/.test(badge)) continue;
+    // Anything else is a clearance the keeper wrote without a proof label.
+    out.push({ trait, proofType: 'breeder_verified' });
+  }
+  return out;
+}
+
 function importCsvPedigreeEntryPass1(
   state: PedigreeImportState,
   entry: ReturnType<typeof extractVirtualEntries>[number],
@@ -288,7 +341,9 @@ function importCsvPedigreeEntryPass1(
       const birthDateIso = normalizeFlexibleDateIso(dobCell);
       if (dobCell && !birthDateIso) blankedDates++;
       else if (isAmbiguousDayMonthDate(dobCell)) guessedDates++;
-      const wtUnit = pickField(row, 'weightUnit');
+      // A unit column wins when one is mapped; otherwise the weight header's own unit decides, so a
+      // `Weight (kg)` column is converted instead of being read as pounds.
+      const wtUnit = pickField(row, 'weightUnit') || resolution.weightUnitHint;
       // The app's own export writes both the human `Weight` ("10 lb 4 oz") and the exact
       // `Weight_Grams` the record stores; reading the rounded display text back would move the
       // weight by a gram or two on every round trip, so the exact column wins when it is there.
@@ -320,6 +375,11 @@ function importCsvPedigreeEntryPass1(
       const breederName = sanitizeSingleLineText(pickField(row, 'breederName'), 140);
       const ownerName = sanitizeSingleLineText(pickField(row, 'ownerName'), 140);
       const notes = pickField(row, 'notes');
+      // Record data the export writes, read back by this same reader: a herd that leaves and returns
+      // keeps its carrier flags.
+      const confirmedCarrierOf = splitCarrierTraitList(pickField(row, 'confirmedCarrierOf'));
+      const suspectedCarrierOf = splitCarrierTraitList(pickField(row, 'suspectedCarrierOf'));
+      const clearedCarrierOf = parseClearedCarrierCell(pickField(row, 'clearedCarrierOf'));
 
       const subject = resolveOrInsertAnimal(
         sp.name,
@@ -354,6 +414,9 @@ function importCsvPedigreeEntryPass1(
           buyerName,
           deceasedDateIso,
           deathCause,
+          ...(confirmedCarrierOf.length ? { confirmedCarrierOf } : {}),
+          ...(suspectedCarrierOf.length ? { suspectedCarrierOf } : {}),
+          ...(clearedCarrierOf.length ? { clearedCarrierOf } : {}),
           isUnknown: false,
         },
         `${entry.entryPath}-r${rIdx}`,

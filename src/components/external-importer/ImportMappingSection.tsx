@@ -52,6 +52,16 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
               0
             );
             const matchedCols = totalCols - unmappedCols;
+            const unmappedNames = Array.from(
+              new Set(
+                preview.csvTables.flatMap((t) =>
+                  t.columns.filter((c) => !c.assignedField).map((c) => c.header)
+                )
+              )
+            );
+            const weightHint = preview.csvTables
+              .flatMap((t) => t.columns)
+              .find((c) => c.assignedField === 'weight' && c.weightUnitHint);
             const hasUserOverrides = Object.keys(csvColumnMapping).length > 0;
             const identityOptions = CSV_TARGET_FIELD_OPTIONS.filter((o) => o.group === 'identity');
             const pedigreeOptions = CSV_TARGET_FIELD_OPTIONS.filter((o) => o.group === 'pedigree');
@@ -79,6 +89,25 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                         Adjust any column mapping below before merging. Sample cell values are shown
                         for each header.
                       </p>
+                      {weightHint && (
+                        <p className="text-[11px] text-[var(--workspace-sage)]">
+                          Reading “{weightHint.header}” as{' '}
+                          {weightHint.weightUnitHint === 'kg'
+                            ? 'kilograms'
+                            : weightHint.weightUnitHint === 'g'
+                              ? 'grams'
+                              : 'pounds'}
+                          ; the record stores the weight converted to pounds. Change this column’s
+                          mapping to override that.
+                        </p>
+                      )}
+                      {unmappedNames.length > 0 && (
+                        <p className="text-[11px] text-[var(--workspace-muted)]">
+                          Not mapped, so not imported:{' '}
+                          {unmappedNames.slice(0, 8).join(', ')}
+                          {unmappedNames.length > 8 ? ` and ${unmappedNames.length - 8} more` : ''}.
+                        </p>
+                      )}
                     </div>
                   </div>
                   {hasUserOverrides && (

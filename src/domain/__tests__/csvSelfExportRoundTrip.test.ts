@@ -80,6 +80,32 @@ describe('the herd CSV the app writes can be read back', () => {
     expect(importedChild!.notes).toBe('line one\nline two, with comma');
   });
 
+  it('keeps the carrier flags a herd left with when it comes back', () => {
+    const animal = makeAnimal('a-1', {
+      name: 'Ember',
+      tattoo: 'E-1',
+      confirmedCarrierOf: ['Megacolon'],
+      suspectedCarrierOf: ['Dilute Coat Color'],
+      clearedCarrierOf: [
+        { trait: 'Long Coat / Wool', proofType: 'dna_tested' },
+        { trait: 'Red Eye', proofType: 'test_bred', testBreedingCount: 2 },
+      ],
+    });
+
+    const preview = importExportedCsv(
+      exportAnimalsCsv([animal], [], makeSettings(), undefined, [])
+    );
+    const back = preview.animals.find((a) => a.tattoo === 'E-1');
+    expect(back, 'the exported animal is imported').toBeTruthy();
+
+    expect(back!.confirmedCarrierOf).toEqual(['Megacolon']);
+    expect(back!.suspectedCarrierOf).toEqual(['Dilute Coat Color']);
+    expect(back!.clearedCarrierOf).toEqual([
+      { trait: 'Long Coat / Wool', proofType: 'dna_tested' },
+      { trait: 'Red Eye', proofType: 'test_bred', testBreedingCount: 2 },
+    ]);
+  });
+
   it('maps every data column the export writes, leaving only derived bookkeeping unmapped', () => {
     const csv = exportAnimalsCsv(
       [makeAnimal('a-1', { name: 'Daisy', tattoo: 'D-1', registrationNumber: 'REG-1' })],
@@ -97,16 +123,11 @@ describe('the herd CSV the app writes can be read back', () => {
     expect(resolution.columns.find((c) => c.header === 'Weight_Grams')?.assignedField).toBe(
       'weightGrams'
     );
+    // The three carrier columns are record data and are mapped. What stays unmapped is derived or
+    // bookkeeping: the lineage line is recomputed from the pedigree, the photo count and file name
+    // come from the photos, and the update stamp belongs to the import that reads the file.
     expect(resolution.unmappedColumns.sort()).toEqual(
-      [
-        'Confirmed_Carrier_Of',
-        'Cleared_Carrier_Of',
-        'Lineage_Potential_Carriers',
-        'Photo_Count',
-        'Primary_Photo_File',
-        'Suspected_Carrier_Of',
-        'Updated_At_UTC',
-      ].sort()
+      ['Lineage_Potential_Carriers', 'Photo_Count', 'Primary_Photo_File', 'Updated_At_UTC'].sort()
     );
   });
 });
