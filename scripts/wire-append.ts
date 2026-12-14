@@ -18,7 +18,7 @@
  * `America/Chicago` and signed with the short author name.
  *
  * It refuses, with exit 1 and nothing written:
- *   1. an author that is not on the roster (`bea`, `bo`, `terry`, `jamie`, `frank`), naming the short
+ *   1. an author that is not on the roster (`bea`, `bo`, `terry`, `jamie`, `frank`, `casey`), naming the short
  *      name when a legacy `Buffy A` / `Buffy B` was used;
  *   2. a `--file` naming another author's file — that is the by-construction guarantee, not a habit;
  *   3. an empty part, because an entry with no gist or no claim is noise on a shared page;
