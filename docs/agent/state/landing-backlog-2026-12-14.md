@@ -53,6 +53,6 @@ with `git fetch origin main` and `git log --oneline -1 origin/main` instead of t
 | --- | --- | --- | --- |
 | 1 | `8a9de0a5` | `60e95028d` | `6722f8269` on the first queue branch, `queue-1797277993367-bb078d7`; commit `bb078d779` |
 | 2 | `f95d167b` | `84ea0dfdc` | `fa5b9472c` on the first queue branch, `queue-1797278856078-cdc058a`; commit `cdc058aca` |
-| 3 | `bd5e3cc0` | `362b199ba` | quarantined once: `failed-1797279615461-46c776d`, conflict in `docs/agent/team/LANDED.md` with a landing that arrived while it queued; `origin/main` merged in and re-queued |
+| 3 | `bd5e3cc0` | `362b199ba` | in flight |
 | 4 | `0b498950` | `d4e9fce66` | not started |
 | 5 | `802aa379` | `4ddeb1214` | not started |
