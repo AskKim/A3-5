@@ -810,6 +810,7 @@ export function ImportExportHubScreen({
         animals={snapshot.animals}
         settings={normalizeCalendarImportSettings(snapshot.settings.calendarImport)}
         onCreateBreedings={createCalendarBreedings}
+        tasks={snapshot.tasks}
       />
     </div>
   );

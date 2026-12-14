@@ -160,7 +160,7 @@ function fixture(
 ): string {
   const dir = mkdtempSync(join(tmpdir(), 'sweep-parity-'));
   mkdirSync(join(dir, '.github/workflows'), { recursive: true });
-  mkdirSync(join(dir, 'docs/agent'), { recursive: true });
+  mkdirSync(join(dir, 'docs/agent/rules'), { recursive: true });
   writeFileSync(join(dir, 'package.json'), JSON.stringify(pkg, null, 2));
   if (gates !== null) {
     mkdirSync(join(dir, 'scripts'), { recursive: true });

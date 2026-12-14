@@ -25,6 +25,8 @@ export interface HerdBulkActionBarProps {
   speciesProfile: ActiveSpeciesData['speciesProfile'];
   store: HerdScreenStore;
   openBatchPrintPreview: () => void;
+  /** The tick sheet: one portrait page, one line per animal, twelve to a sheet. */
+  openStockSheetPreview: () => void;
   onDeleteAnimalsBatch: (animalIds: string[]) => void;
   setMigrationModalState: React.Dispatch<
     React.SetStateAction<{ mode: 'single' | 'multi-select'; animalIds: string[] } | null>
@@ -39,6 +41,7 @@ export function HerdBulkActionBar({
   speciesProfile,
   store,
   openBatchPrintPreview,
+  openStockSheetPreview,
   onDeleteAnimalsBatch,
   setMigrationModalState,
 }: HerdBulkActionBarProps) {
@@ -61,6 +64,16 @@ export function HerdBulkActionBar({
           >
             <Printer className="w-3.5 h-3.5" aria-hidden="true" />
             Batch Print ({checkedIds.length})
+          </button>
+
+          <button
+            type="button"
+            onClick={openStockSheetPreview}
+            title="Print a tick sheet: one portrait page, a tick box and one line for each of up to 12 selected animals"
+            className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+            Tick Sheet (12)
           </button>
 
           {store.openGrowthCompareForAnimals && (

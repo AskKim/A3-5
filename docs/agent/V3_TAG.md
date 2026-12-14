@@ -66,9 +66,13 @@ plus the destructive tests and the database tests. *Kim's word.*
   [`ONE_OWNER_STORE.md`](./findings/ONE_OWNER_STORE.md); no `npm run` command prints the figures yet, and
   that row is still owed.
 
-- **Open.** Two tabs editing the same animal silently keep the later save and lose the earlier one, with
-  no warning. *Documented in [`TWO_TABS.md`](./findings/TWO_TABS.md); fix not ordered.* It is a known
-  data-loss shape, so it is open, not closed.
+- **Closed in the animal editor, open for a one-click save.** Two tabs editing the same animal in the
+  editor no longer keep the later save in silence: the second save stops on a field typed in both,
+  the keeper is told in one sentence, and a **Reload This Animal** button brings in the newer record
+  with the typed entries still on screen. *Code, checks and [`TWO_TABS.md`](./findings/TWO_TABS.md).*
+  A one-click animal save from a stale tab is still unguarded; the page gives the measured bundle
+  ceiling that blocks it and the next step. The proof is two tabs in a Node test, not two real
+  browser windows.
 
 - **Landed.** The full-storage message now says "This app's storage in this browser is full." and then
   gives the way out: free some space, or export a backup first. *Team history; the sentence is in

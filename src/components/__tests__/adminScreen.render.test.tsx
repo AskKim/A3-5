@@ -52,7 +52,7 @@ describe('AdminScreen', () => {
     ).toBeTruthy();
     // The rules card names the files that hold the full wording rather than restating it.
     expect(screen.getByRole('link', { name: 'WORK_ORDER_PROTOCOL.md' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'LANDING_WINDOW.md' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'LANDING.md' })).toBeTruthy();
     // The owner list comes from the register itself.
     expect(screen.getByText(/Needs the owner \(\d+\)/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'All owner rows' })).toBeTruthy();
