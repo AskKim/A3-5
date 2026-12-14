@@ -11,8 +11,8 @@
  *
  * Rule-duplication gate (`npm run verify:rule-duplication`, `scripts/verify-rule-duplication.ts`).
  *
- * Scope: `AGENTS.md`, `docs/agent/*.md` and `docs/agent/platforms/*.md` — the hand-maintained rule
- * sources. A generated primer is out of scope on purpose: `regen:agent-config` writes it from these
+ * Scope: `AGENTS.md`, `docs/agent/*.md`, `docs/agent/rules/*.md` and `docs/agent/platforms/*.md` — the
+ * hand-maintained rule sources, including the rules pages that moved into `docs/agent/rules/`. A generated primer is out of scope on purpose: `regen:agent-config` writes it from these
  * files, so text repeated there is the generator working, not a rule with two homes.
  *
  * A block is a blank-line-separated paragraph with its wrapped bullet continuations rejoined and
@@ -35,6 +35,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 export const AGENTS_PATH = 'AGENTS.md';
 /** Hand-maintained pages that hold rules, scanned one level deep. */
 export const DOCS_DIR = 'docs/agent';
+/** The rule pages that live one level down, where a plain `docs/agent/*.md` scan never reached them. */
+export const RULES_DIR = 'docs/agent/rules';
 /** Per-platform deltas, the sources the generated primers are built from. */
 export const PLATFORM_DIR = 'docs/agent/platforms';
 /** Below this many normalised characters a block is a fact or a pointer, not a rule. */
@@ -119,6 +121,7 @@ export function discoverSources(root: string): string[] {
       .map((entry) => entry.name)
       .sort();
   for (const name of readDir(DOCS_DIR)) sources.push(`${DOCS_DIR}/${name}`);
+  for (const name of readDir(RULES_DIR)) sources.push(`${RULES_DIR}/${name}`);
   for (const name of readDir(PLATFORM_DIR)) sources.push(`${PLATFORM_DIR}/${name}`);
   return sources;
 }
