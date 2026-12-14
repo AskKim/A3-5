@@ -73,6 +73,29 @@ count or a ceiling, name the build it came from — "keeper build, base `/`" or 
 `/A3-5/`" — and the command that measured it. A number with no build named is not evidence; the next
 chat spends a run proving a difference that was only a different tree.
 
+## An open row quotes the command, not the figure
+
+A size names its build (above). An open row goes one step further: it names the command that produces
+the number and the base that command runs at, and it keeps a figure only beside that command. A number
+is true for the tree it was measured on and stale on the next commit, so `npm run measure -- keeper-entry-chunk`,
+keeper build, base `/`, survives a landing where "372 KiB" does not. The page that holds these commands
+is [`MEASURING.md`](./MEASURING.md), and the command's own output names the base and the direction.
+
+A bare count in an open row is a defect, and the next chat has to disprove it: re-run the command
+before trusting or quoting the figure, and correct the row in the same landing that used it. A row that
+cannot name a command is not a measurement: say which pass produced the figure, where its report is,
+and that no command re-runs it. A figure copied from another chat's report with neither a command nor
+a base is treated the same way.
+
+Worked example — one row, before and after:
+
+- Before: `- [TODO] src/components/… | the entry chunk is 372 KiB, so trim it` — a bare count with no
+  build and no command: the next chat cannot tell the keeper build from the dev preview, or this
+  commit from the last one, so it spends a run proving a difference that was only a different tree.
+- After: `- [TODO] src/components/… | the keeper entry chunk, read by npm run measure -- keeper-entry-chunk
+  (keeper build, base /), is over its recorded ceiling; trim until that command's number fits` — one
+  command, one base, and the row stays true after every landing.
+
 ## Resume & Cleanup Protocols
 - **Resume** ("resume work order", or the older "resume handoff", or "resume <filename>"): Read the matching `docs/plans/workorder-*.yaml` or legacy `handoff-*.yaml` (or the sole existing plan if unspecified; if multiple exist and none is named, ask which topic to resume). Closing one plan is not a wrap-up: re-scan `docs/plans/workorder-*.yaml` and the legacy `handoff-*.yaml` before claiming there is nothing pending, because another open file is still open work. To conserve tokens, read only the files named in `status:` / `next_action:` (skip `ARCHITECTURE.md`, `ROADMAP.md`, and `docs/archive/` unless needed). Run `git status -s` (when git is available) and inspect any `[WIP]` file to catch mid-file token cutoffs, then execute from the first `[WIP]` or `[TODO]` item, checkpoint the plan file after each step, and delete it once all tasks and verification checks pass.
 - **Drop / Clear** ("drop work order <topic>" or "clear work orders"): Delete the specified `docs/plans/workorder-<topic>.yaml`, `handoff-<topic>.yaml` or `plan-<topic>.yaml` (or all `workorder-*`/`handoff-*`/`plan-*` files when clearing all), never deleting `docs/plans/suggestions-backlog.md`, and reply with `Cleared: <deleted files>`. The same single-file deletion happens automatically for any finished file found at startup.
