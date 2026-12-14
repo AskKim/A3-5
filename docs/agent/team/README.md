@@ -4,7 +4,7 @@
 
 This folder holds six short files so a teammate can pick up the work without reading a chat log.
 
-- `STATE_OF_PLAY.md` — where the code is now, what is frozen, and what lands next.
+- `STATE_OF_PLAY.md` — where the code is now, the freeze that ended on 2026-12-14, and what lands next.
 
 - `OWNERSHIP.md` — who decides what, and what an agent may do without asking.
 
