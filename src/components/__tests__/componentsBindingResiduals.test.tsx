@@ -1127,12 +1127,16 @@ describe('useSettingsSyncBindings — preference form, notices and launchers', (
       .fn()
       .mockResolvedValueOnce(true)
       .mockResolvedValueOnce(false);
-    const { result } = mountSettings({ writeCalendarBreeding });
+    const saveCalendarAnimal = vi.fn(async () => 'new-animal-id');
+    const { result } = mountSettings({ writeCalendarBreeding, saveCalendarAnimal });
     const row = {
-      sire: 'sire-1',
-      dam: 'dam-1',
+      sire: null,
+      sireName: 'Buck',
+      dam: null,
+      damName: 'Doe',
       bredDateIso: '2026-01-01',
       speciesName: 'Rabbit',
+      status: 'Bred',
     } as unknown as Parameters<NonNullable<typeof result.current.onCreateCalendarBreedings>>[0][number];
 
     let created = 0;
