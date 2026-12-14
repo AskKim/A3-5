@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-13 23:32 CST — bea
+
+- Did: Applied Bea's scope ruling to docs/plans/workorder-agent-struggle-ledger.yaml: A2 cut, A3 closed with the ceiling ruling, C2 deferred to v0.1.0-alpha.4, C6 narrowed and marked DONE for the per-author wire shape; B1, B2, C1, C3, C4, C5 left as they were with the order B1, C5, C4, C3, C1, B2. Filed the answer to the ceiling question in docs/agent/team/ask/bea.md through ask:append, answering bo.md 2026-12-13 12:08 CST, and recorded the one-line ruling under Ceilings in docs/agent/team/RULINGS_2026-12-13.md. Corrected the matching paragraph in docs/agent/MEASURING.md, which still said a re-record needs Bea's word, and the two stale MEASURE_ONCE.md names in the plan rows. Docs and plan text only; no code, no gate change, no test.
+- Ref: no row claimed by this chat - the scope ruling only
+- Do not repeat: the next claimer of the struggle ledger, starting at B1
+
 ### 2026-12-13 23:20 CST — bea
 
 - Did: DUR-3: proved and fixed a failed import leaving its working copy in memory, so a later save wrote the imported herd over the keeper's own.
