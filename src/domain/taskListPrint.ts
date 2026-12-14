@@ -41,6 +41,8 @@ export const TASK_LIST_PRINT_SHEET_WIDTH_PX = 740;
 const HEADER_HEIGHT_PX = 96;
 const FOOTER_HEIGHT_PX = 34;
 const ROW_HEIGHT_PX = 74;
+/** Past this many pages, the list is too long to carry and the preview says so. */
+export const TASK_LIST_PRINT_MAX_PAGES_BEFORE_NOTE = 3;
 /** A task with no due date sorts after every dated task. */
 const NO_DUE_SORT_KEY = '9999-12-31';
 const PRIORITY_RANK: Record<TaskPriority, number> = { High: 0, Normal: 1, Low: 2 };
@@ -75,6 +77,12 @@ export interface TaskListPrintDocument {
   readonly rows: readonly TaskListPrintRow[];
   readonly printedOnIso: string;
   readonly openCount: number;
+  /** Rows a single sheet holds at today's row size. */
+  readonly rowsPerPage: number;
+  /** Sheets the open rows print on; 1 for a short list. */
+  readonly pageCount: number;
+  /** The long-list sentence the preview shows, or empty when the list is three pages or fewer. */
+  readonly note: string;
   readonly onePageFit: {
     readonly sheetWidthPx: number;
     readonly estimatedHeightPx: number;
@@ -142,6 +150,44 @@ export function estimateTaskListPrintHeightPx(rowCount: number): number {
   return HEADER_HEIGHT_PX + rows * ROW_HEIGHT_PX + FOOTER_HEIGHT_PX;
 }
 
+/**
+ * How many rows fit on one sheet at today's row size. The row, header and footer heights are the
+ * estimates the one-page fit already used, so the rows keep their current size and a sheet holds as
+ * much as it always did. A longer list spills onto the next sheet instead of shrinking.
+ */
+export function computeTaskListRowsPerPage(
+  boxHeightPx: number = computePrintPageBox('portrait', TASK_LIST_PRINT_MARGIN_MM).heightPx
+): number {
+  const available = boxHeightPx - HEADER_HEIGHT_PX - FOOTER_HEIGHT_PX;
+  return Math.max(1, Math.floor(available / ROW_HEIGHT_PX));
+}
+
+/** Sheets a list of this many open chores needs; an empty list is still one sheet. */
+export function countTaskListPrintPages(
+  rowCount: number,
+  rowsPerPage: number = computeTaskListRowsPerPage()
+): number {
+  const rows = Math.max(0, Math.floor(rowCount));
+  if (rows === 0) return 1;
+  return Math.ceil(rows / Math.max(1, rowsPerPage));
+}
+
+/** The sentence above the preview when the list runs past three pages. */
+export function buildTaskListPrintLongListNote(pageCount: number): string {
+  const pages = Math.max(0, Math.floor(pageCount));
+  return `This list runs to ${pages} pages. Tick chores off and print again for a shorter list to carry to the barn.`;
+}
+
+function chunkTaskListRows(
+  rows: readonly TaskListPrintRow[],
+  rowsPerPage: number
+): TaskListPrintRow[][] {
+  const size = Math.max(1, rowsPerPage);
+  const pages: TaskListPrintRow[][] = [];
+  for (let i = 0; i < rows.length; i += size) pages.push(rows.slice(i, i + size));
+  return pages.length > 0 ? pages : [[]];
+}
+
 /** File name for the printed list, e.g. `meadowbrook-rabbitry-rabbit-task-list-2026-12-14.htm`. */
 export function buildTaskListPrintFileName(
   workspaceName: string | undefined,
@@ -174,11 +220,56 @@ function renderTaskListPrintRow(row: TaskListPrintRow): string {
     </tr>`;
 }
 
+function renderTaskListPrintHeader(params: {
+  workspaceName: string;
+  speciesName: string;
+  printedLabel: string;
+  countLabel: string;
+  pageLabel: string;
+}): string {
+  const { workspaceName, speciesName, printedLabel, countLabel, pageLabel } = params;
+  return `<header class="list-header">
+      <div>
+        <h1 class="workspace-name">${escapeSafeHtml(workspaceName)}</h1>
+        <p class="list-subject">${escapeSafeHtml(speciesName)} &mdash; Master Task List</p>
+      </div>
+      <div class="list-stamp">
+        <div>Printed ${escapeSafeHtml(printedLabel)}</div>
+        <div>${escapeSafeHtml(countLabel)}</div>
+        ${pageLabel ? `<div class="page-count">${escapeSafeHtml(pageLabel)}</div>` : ''}
+      </div>
+    </header>`;
+}
+
+function renderTaskListPrintTable(rowsHtml: string): string {
+  return `<table class="task-table">
+      <thead>
+        <tr>
+          <th scope="col" class="tick-cell">Done</th>
+          <th scope="col">Chore</th>
+          <th scope="col" class="due-cell">Due</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rowsHtml}
+      </tbody>
+    </table>`;
+}
+
+function renderTaskListPrintFooter(appName: string, printedLabel: string): string {
+  return `<footer class="list-footer">Printed from ${escapeSafeHtml(appName)} on ${escapeSafeHtml(
+    printedLabel
+  )}.</footer>`;
+}
+
 /**
- * Builds the one-page paper copy of a species task list.
+ * Builds the paper copy of a species task list.
  *
- * The caller prints it through the shared `PrintPreviewModal`, which zooms the `.pedigree-frame` sheet
- * to the printable box named in the meta tags, so the open rows land on one sheet.
+ * A short list is one sheet, woven exactly as before: the shared `PrintPreviewModal` zooms the
+ * `.pedigree-frame` sheet to the printable box named in the meta tags. A longer list keeps today's
+ * row size and breaks onto as many sheets as it needs, each with the keeper header repeated and a
+ * `Page 2 of 3` count; nothing is shrunk to fit, because the writing line is the point of the paper.
+ * Past three pages the document carries its own long-list sentence for the preview.
  */
 export function buildTaskListPrintHtml(input: TaskListPrintInput): TaskListPrintDocument {
   const printedOnIso = input.printedOnIso || todayDateIso();
@@ -190,12 +281,55 @@ export function buildTaskListPrintHtml(input: TaskListPrintInput): TaskListPrint
   const countLabel = `${rows.length} open chore${rows.length === 1 ? '' : 's'}`;
 
   const pageBox = computePrintPageBox('portrait', TASK_LIST_PRINT_MARGIN_MM);
-  const estimatedHeightPx = estimateTaskListPrintHeightPx(rows.length);
+  const rowsPerPage = computeTaskListRowsPerPage(pageBox.heightPx);
+  const pageCount = countTaskListPrintPages(rows.length, rowsPerPage);
+  const onePage = pageCount === 1;
+  const longListNote =
+    pageCount > TASK_LIST_PRINT_MAX_PAGES_BEFORE_NOTE
+      ? buildTaskListPrintLongListNote(pageCount)
+      : '';
+  const estimatedHeightPx = estimateTaskListPrintHeightPx(
+    Math.min(Math.max(rows.length, 1), rowsPerPage)
+  );
 
   const rowsHtml =
     rows.length > 0
       ? rows.map(renderTaskListPrintRow).join('\n')
       : `<tr><td colspan="3" class="empty-note">No open chores. Every task on this list is done.</td></tr>`;
+
+  const singlePageBody = `<div class="pedigree-frame task-list-sheet">
+    ${renderTaskListPrintHeader({ workspaceName, speciesName, printedLabel, countLabel, pageLabel: '' })}
+    ${renderTaskListPrintTable(rowsHtml)}
+    ${renderTaskListPrintFooter(appName, printedLabel)}
+  </div>`;
+
+  const multiPageBody = chunkTaskListRows(rows, rowsPerPage)
+    .map((pageRows, index) => {
+      const pageRowsHtml =
+        pageRows.length > 0
+          ? pageRows.map(renderTaskListPrintRow).join('\n')
+          : `<tr><td colspan="3" class="empty-note">No open chores. Every task on this list is done.</td></tr>`;
+      return `<section class="task-list-page task-list-sheet" data-page="${index + 1}">
+    ${renderTaskListPrintHeader({
+      workspaceName,
+      speciesName,
+      printedLabel,
+      countLabel,
+      pageLabel: `Page ${index + 1} of ${pageCount}`,
+    })}
+    ${renderTaskListPrintTable(pageRowsHtml)}
+    ${renderTaskListPrintFooter(appName, printedLabel)}
+  </section>`;
+    })
+    .join('\n');
+
+  const fitMetaTags = [
+    '<meta name="workspace-print-fit" content="one-page" />',
+    `<meta name="workspace-print-box" content="${Math.floor(pageBox.widthPx)}x${Math.floor(
+      pageBox.heightPx
+    )}" />`,
+    `<meta name="workspace-print-sheet" content="${TASK_LIST_PRINT_SHEET_WIDTH_PX}" />`,
+  ];
 
   const html = renderHtmlDocument({
     title: `${speciesName} Master Task List - ${workspaceName}`,
@@ -222,46 +356,19 @@ export function buildTaskListPrintHtml(input: TaskListPrintInput): TaskListPrint
   .due-note { font-size: 10.5px; font-weight: bold; line-height: 1.3; }
   .empty-note { font-size: 12px; padding: 8px 0; }
   .list-footer { border-top: 1px solid #000000; margin-top: 12px; padding-top: 4px; font-size: 9.5px; }
+  .task-list-page:not(:last-child) { break-after: page; page-break-after: always; }
 `,
     metaTags: [
       '<meta name="color-scheme" content="light only" />',
       '<meta name="workspace-page-orientation" content="portrait" />',
-      '<meta name="workspace-print-fit" content="one-page" />',
-      `<meta name="workspace-print-box" content="${Math.floor(pageBox.widthPx)}x${Math.floor(
-        pageBox.heightPx
-      )}" />`,
-      `<meta name="workspace-print-sheet" content="${TASK_LIST_PRINT_SHEET_WIDTH_PX}" />`,
-      // A long list is zoomed to fit one page; the print preview reads this sentence instead of its
+      ...(onePage ? fitMetaTags : []),
+      // A long list is not shrunk, so the preview reads the keeper's own sentence instead of its
       // blank-pedigree wording, which would tell a keeper to choose fewer generations.
-      '<meta name="workspace-print-fit-note" content="This list is long, so it prints small to fit on one page. Tick chores off and print again for more room to write." />',
+      longListNote
+        ? `<meta name="workspace-print-fit-note" content="${escapeSafeHtml(longListNote)}" />`
+        : '',
     ],
-    body: `<div class="pedigree-frame task-list-sheet">
-    <header class="list-header">
-      <div>
-        <h1 class="workspace-name">${escapeSafeHtml(workspaceName)}</h1>
-        <p class="list-subject">${escapeSafeHtml(speciesName)} &mdash; Master Task List</p>
-      </div>
-      <div class="list-stamp">
-        <div>Printed ${escapeSafeHtml(printedLabel)}</div>
-        <div>${escapeSafeHtml(countLabel)}</div>
-      </div>
-    </header>
-    <table class="task-table">
-      <thead>
-        <tr>
-          <th scope="col" class="tick-cell">Done</th>
-          <th scope="col">Chore</th>
-          <th scope="col" class="due-cell">Due</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${rowsHtml}
-      </tbody>
-    </table>
-    <footer class="list-footer">Printed from ${escapeSafeHtml(appName)} on ${escapeSafeHtml(
-      printedLabel
-    )}.</footer>
-  </div>`,
+    body: onePage ? singlePageBody : multiPageBody,
   });
 
   return {
@@ -271,6 +378,9 @@ export function buildTaskListPrintHtml(input: TaskListPrintInput): TaskListPrint
     rows,
     printedOnIso,
     openCount: rows.length,
+    rowsPerPage,
+    pageCount,
+    note: longListNote,
     onePageFit: {
       sheetWidthPx: TASK_LIST_PRINT_SHEET_WIDTH_PX,
       estimatedHeightPx,

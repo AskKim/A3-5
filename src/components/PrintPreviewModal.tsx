@@ -830,10 +830,10 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
     logoInputRef,
     logoUploading,
     printBlockedMessage,
-    printFitNotice:
-      printFitScale !== null && printFitScale < MIN_READABLE_BLANK_PRINT_SCALE
-        ? printFitNote ||
-          `${
+    printFitNotice: printFitNote
+      ? printFitNote
+      : printFitScale !== null && printFitScale < MIN_READABLE_BLANK_PRINT_SCALE
+        ? `${
             printFitDepth ? `At ${printFitDepth} generations this` : 'This'
           } sheet prints at ${Math.round(printFitScale * 100)}% to fit on one page. The writing lines are ${
             printFitScale < 0.6 ? 'very small' : 'small'
