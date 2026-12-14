@@ -31,10 +31,9 @@ to be kept short, and no such import is claimed until a real export file from th
 Three things make the tag. It promises nothing else.
 
 1. **CSV import works.** *Kim's word.*
-2. **Reading records back out of the calendar works.** *Kim's word.* Kim did not name the screen. The
-   Calendar screen stays hidden and off (last item below), so this page reads the line as the month grid
-   on the Breeding page, which shows breedings and their due dates from the records. **That reading is a
-   declared guess and it is unconfirmed.** Kim's word is needed before a run tests this line.
+2. **Reading records back out of the calendar works.** *Kim's word.* The calendar here is the month grid
+   on the Breeding page, which shows breedings and their due dates from the records. Kim said so on
+   2026-12-14. It is not the Calendar screen, which stays hidden and off (last item below).
 3. **Kim's own records load into a very basic subset of the data.** *Kim's word.* In her words: "I have
    some records in my files." So the bar is her real files, not the sample herd.
 
@@ -57,19 +56,21 @@ plus the destructive tests and the database tests. *Kim's word.*
 
 - **Proved, desktop only.** Bo's measurement on the rebuilt one-owner store: 23,501 rows written in
   9.0 s, heap 392 MB, where the earlier build froze the read after the same payload. *Bo's measurement.
-  It is a desktop measurement, not a phone.* The tree holds no command and base for this figure yet; the
-  page that records both is owed.
+  It is a desktop measurement, not a phone.* The build, the base and the browser are recorded in
+  [`ONE_OWNER_STORE.md`](./findings/ONE_OWNER_STORE.md); no `npm run` command prints the figures yet, and
+  that row is still owed.
 
 - **Open.** Two tabs editing the same animal silently keep the later save and lose the earlier one, with
   no warning. *Documented in [`TWO_TABS.md`](./findings/TWO_TABS.md); fix not ordered.* It is a known
   data-loss shape, so it is open, not closed.
 
-- **Queued, not landed.** The full-storage message still needs to say "this app's storage in this browser
-  is full". *Team history.*
+- **Landed.** The full-storage message now says "This app's storage in this browser is full." and then
+  gives the way out: free some space, or export a backup first. *Team history; the sentence is in
+  `src/hooks/useWorkspaceStore.ts`.*
 
-- **Proved, wording unconfirmed.** The save-failure warning now shows wherever the keeper is scrolled.
-  *Code and [`SAVE_FAILURE_VISIBILITY.md`](./findings/SAVE_FAILURE_VISIBILITY.md).* Kim has not yet said
-  yes to the wording "Not saved. Open the warning.", so the wording is unconfirmed.
+- **Proved, wording settled.** The save-failure warning now shows wherever the keeper is scrolled.
+  *Code and [`SAVE_FAILURE_VISIBILITY.md`](./findings/SAVE_FAILURE_VISIBILITY.md).* The wording "Not
+  saved. Open the warning." is settled by Bea as a team ruling on 2026-12-14; it is not Kim's approval.
 
 - **Proved by a code read.** Nine recorded keeper actions were traced to the write that keeps them on
   the device, and all nine hold. *Team history.* With Manual App Offline Mode on, five network paths
@@ -92,11 +93,13 @@ A run works from this page and stops where it says unconfirmed.
   `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3`, `level: rule`, `status: active`, in
   `docs/decisions/decisions.json`. `evans-importer` stays on the keep-off list, and `npm run verify:keep-off`
   fails if it or any other listed module comes back on.
-- **Do not test the calendar line as if it were settled.** It names a screen Kim did not name. Ask her
-  which calendar before a run treats it as a bar, then correct this page in the same change.
+- **The calendar line is the month grid on the Breeding page,** per Kim on 2026-12-14, and it is a bar.
+  Test the grid there. The Calendar screen is not this line and stays hidden and off.
 - **A quoted figure carries its command and base** ([`MEASURING.md`](./rules/MEASURING.md)). The 392 MB
-  and 9.0 s figures have neither in the tree yet. Quote them as Bo's desktop measurement, and get the
-  command and base from Bo before they are used as a target or compared with another run.
+  and 9.0 s figures now carry their build, base and browser in
+  [`ONE_OWNER_STORE.md`](./findings/ONE_OWNER_STORE.md) — the preview build, base `/A3-5/`, one desktop
+  browser — but no `npm run` prints them. Quote them as that desktop measurement, and do not use them as
+  a target or compare them with another run until a command exists.
 - **The wording line is not a pass.** The save-failure notice shows, and that is proved. "Not saved.
   Open the warning." is unconfirmed wording, so no page may say Kim approved it.
 - **The device test is not done.** Patches are out for the 2026-12-13 data-loss and database failures and

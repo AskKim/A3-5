@@ -451,7 +451,9 @@ export function HerdCareJournal({
       <SaveFailureNotice scope="care" />
 
       {activeAnimalLogs.length === 0 ? (
-        <p className="text-xs text-[var(--workspace-muted)]">No care or weight entries yet.</p>
+        <p className="text-xs text-[var(--workspace-muted)]">
+          No care or weight entries yet. Use Log Weight / Care above to add the first entry.
+        </p>
       ) : (
         <div className="divide-y divide-[var(--workspace-border)]">
           {activeAnimalLogs.slice(0, visibleCareLogCount).map((log) => {

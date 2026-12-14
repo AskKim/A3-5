@@ -18,6 +18,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 14:49 CST — casey
+
+- Did: docs: three records that lived only in the chat box are now pages. ONE_OWNER_STORE.md holds Kim's hand reading of the store at 20,000 rows on preview build 0477536f (base /A3-5/, built 23:20, clean profile, desktop browser): Detonate wrote 23,501 rows in 9.0 s at heap 392 MB, the dashboard opened a 26,973-row workspace in 1 second, the species switch took about 1.2 s and the herd list showed 17 of 20000, with the main-thread freeze recorded before the rebuild and the page saying plainly it is desktop-only. STALE_RECORD_COUNT_PROMPT.md records the '(20000 prior records)' card over an empty sqlite_files and OPFS, with the four steps to see it, the count's source and the guard that does not exist. WHAT_AN_ASSISTANT_CAN_DO.md restores the capability page the docs sort retired; OFF_HOURS.md keeps the no-chat case.
+- Ref: this landing; verify:agent-doc-links, audit:docs --check, verify:rule-duplication, verify:gates green on the branch, and casey's wire entry rebuilt the index; docs/README.md and docs/agent/README.md carry the three rows; no code, gate, prompt or budget touched
+- Do not repeat: do not say the restore card has a guard, because none exists, and do not copy the four readings onto a rules page or a budget; the MEASURING.md row for the store figure is still owed by whoever scripts it
+
+### 2026-12-14 12:57 CST — casey
+
+- Did: Fixed the sample-data removal menu: both rows now look pressable (edge, surface, hover, press, focus ring, 44px tall, bin icon on Remove all); proved at 390px and 1280px against the seeded 327-record sample herd. State page: docs/agent/state/fix-sample-data-affordance.md.
+- Ref: no plan claimed; branch pushed, landing left to the owner
+- Do not repeat: owner to look at the two screenshots and land the branch
+
 ### 2026-12-14 10:59 CST — casey
 
 - Did: docs: the new-agent start page gains five rules a starter trips on (a fix is not an owner row, claim/touch/release, level versus status, how a floor row is proved, where a finding lives) and a culture section in Kim's words (the coffee-shop picture and the senior coding team: say it before you do it, bring a number with its command, push back once then follow her call). Field detail sits on PLAN_LIFECYCLE, AGENT_RULES_GENERATED_FILES and FRIEND_READY_FLOOR; both start pages now say who each is for.

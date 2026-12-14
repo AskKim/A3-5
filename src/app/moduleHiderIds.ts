@@ -438,6 +438,16 @@ export const MODULE_MOUNTED_PANELS: Readonly<
       exportName: 'LegEntryButton',
     },
   ],
+  // The Import / Export Hub's `Printable Reports` button is the `reports` module's door on a screen
+  // that stays. Kim, 2026-12-14: a module owns its buttons, so the door leaves with the module — the
+  // file is stubbed out of the keeper build, and `ModuleOwned` drops it at runtime in `npm run dev`.
+  // A shared door would instead have to change its words when this module is off.
+  reports: [
+    {
+      modulePath: 'src/components/hub/PrintableReportsButton',
+      exportName: 'PrintableReportsButton',
+    },
+  ],
 });
 
 // `MODULE_SHARED_CODE` lives in `./moduleSharedCode.ts` so its prose stays out of the boot graph.
