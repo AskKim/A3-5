@@ -21,3 +21,10 @@ here, and an entry with no label is refused. The label rides in the heading as
 marker, newest first.
 
 <!-- wire:entries -->
+
+### 2026-12-14 16:12 CST — chats (chat: freebuff-stock-sheet)
+
+- Did: Built the 12-animal tick sheet on the herd screen, proved 12 on one Letter portrait page in headless Chromium, added the state page and the domain rows.
+- Ref: Land freebuff/f47e041d6fe2508d68439799 through the merge train.
+- Do not repeat: Nothing until the landing.
+- Chat: freebuff-stock-sheet

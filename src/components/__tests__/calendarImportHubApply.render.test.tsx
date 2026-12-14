@@ -86,6 +86,8 @@ function snapshot(): WorkspaceSnapshot {
         speciesCodes: { Rabbit: 'RAB' },
         identifierField: 'name',
         pairOrder: 'either',
+        titlesHaveNoSpeciesCode: false,
+        defaultSpeciesName: '',
       },
     }),
   });

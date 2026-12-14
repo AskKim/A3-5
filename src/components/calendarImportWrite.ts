@@ -81,6 +81,9 @@ export function buildCalendarImportBreedingWriter(
         serviceFeeDirection: 'none',
         notes: `Imported from the calendar (${row.speciesName})`,
         autoScheduleChores: true,
+        // A chore already on that animal and that day is linked by the review, so the cascade must
+        // not write a second one.
+        dedupeCascadedTasks: true,
       });
       if (ok) created += 1;
     }

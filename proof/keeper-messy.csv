@@ -1,0 +1,7 @@
+Ear Tag,Name,Species,Sex,Date of Birth,Sire,Dam,Breed,Weight (kg),Notes,Photo Path,Owner,Phone
+R-01,Clover,Rabbit,Doe,2024-03-14,Buck-9,Daisy,New Zealand,4.2,"Friendly; ""best"" doe",C:\photos\clover.jpg,Pat O'Neil,+1 207-555-0134
+R-02,Zoë,Rabbit,Buck,2024-04-02,R-01,,New Zealand,4.8,Nickname Zoë — heavy in winter,,,
+R-03,,Rabbit,,,,,,,Name left blank on purpose,,,
+R-04,"José ""Pepe""",Rabbit,Buck,,R-01,,Californian,,Ünïcode ✓ — tested negative,,,
+
+R-05,Bramble,Rabbit,Doe,2025-01-09,R-04,R-01,Californian,3.9,"Two litters, 9 kits total",,,207-555-0134

@@ -409,7 +409,10 @@ describe('Cross-Tab Web Locks, Stale WASM Reload & Silent Commit Sync', () => {
     expect(maxConcurrency.get('pedigree_db_write_v1')).toBe(1);
   });
 
-  it('shows a silent last-write win when the same animal is edited in two tabs', async () => {
+  // The adapter is a writer, not a conflict engine: it stores what it is given, after syncing the
+  // image. That is why the refusal lives in the store's save (`twoTabsSameAnimal.test.ts`), which
+  // compares the version this tab loaded with the version on the device before it writes.
+  it('stores the later write when two tabs edit the same animal directly at the adapter', async () => {
     installSharedIdbAndWebLocks();
 
     const adapterA = new WebSqliteAdapter('tab-a');
@@ -425,7 +428,8 @@ describe('Cross-Tab Web Locks, Stale WASM Reload & Silent Commit Sync', () => {
     expect(adapterB.getLoadedEpoch()).toBe(1);
 
     // Tab B renames the same animal from its stale copy. It syncs the saved image first, so tab A's
-    // other rows survive, but the record itself is tab B's, and nobody is asked.
+    // other rows survive, but the record itself is tab B's. A keeper never reaches this path: the
+    // store refuses the same save when the record moved on since the tab loaded it.
     await adapterB.saveAnimal(makeTestAnimal('shared-1', 'Renamed In B'));
 
     // Tab A then adds a different animal. The sync before that write must carry tab B's rename.

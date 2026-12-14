@@ -1,0 +1,122 @@
+// @vitest-environment node
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The chores a calendar breeding implies, and the rule that a chore already on
+ * that animal and that day is linked instead of added a second time.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Guards for `planCalendarImportTasks` and `findCoveringTask`: the same generator the Breeding page
+ * uses, the split into `create` and `linked`, and the three ways an existing chore covers an implied
+ * one (animal link, animal name in the title, same title).
+ */
+import { describe, expect, it } from 'vitest';
+import type { BreedingRecord, WorkspaceTask } from '../models';
+import { addDaysIso } from '../models';
+import { findCoveringTask } from '../taskMaster';
+import { planCalendarImportTasks } from '../calendarImportTasks';
+import { makeSpeciesProfile } from './testFixtures';
+
+const profile = makeSpeciesProfile('Rabbit');
+
+const breeding: BreedingRecord = {
+  id: 'b1',
+  species: 'Rabbit',
+  sireId: 'a-buck',
+  damId: 'a-doe',
+  sireName: 'Copper Creek Buck',
+  damName: 'Daisy',
+  bredDateIso: '2026-12-03',
+  expectedDueDateIso: addDaysIso('2026-12-03', profile.gestationDays),
+  actualBirthDateIso: '',
+  projectedCoiPercent: 0,
+  liveCount: 0,
+  stillbornCount: 0,
+  fosteredCount: 0,
+  weanedCount: 0,
+  offspringCreated: false,
+  status: 'Bred',
+  notes: '',
+  createdAt: '',
+  updatedAt: '',
+};
+
+function chore(over: Partial<WorkspaceTask> = {}): WorkspaceTask {
+  return {
+    id: 't-existing',
+    species: 'Rabbit',
+    title: 'Wean kits: Daisy (× Copper Creek Buck)',
+    category: 'Weaning',
+    priority: 'Normal',
+    dueDateIso: addDaysIso(breeding.expectedDueDateIso, profile.weanDaysAfterBirth),
+    linkedAnimalId: 'a-doe',
+    linkedAnimalName: 'Daisy',
+    linkedBreedingId: '',
+    completed: false,
+    createdAt: '',
+    updatedAt: '',
+    ...over,
+  };
+}
+
+describe('planCalendarImportTasks', () => {
+  it('offers the chores the breeding implies when the keeper has none', () => {
+    const plan = planCalendarImportTasks({ breeding, speciesProfile: profile, existingTasks: [] });
+    expect(plan.linked).toHaveLength(0);
+    expect(plan.create.length).toBeGreaterThan(0);
+    expect(plan.create.every((task) => task.dueDateIso > breeding.bredDateIso)).toBe(true);
+    expect(plan.create.some((task) => task.category === 'Weaning')).toBe(true);
+  });
+
+  it('links a chore already on that animal and that day instead of adding a second', () => {
+    const existing = chore();
+    const plan = planCalendarImportTasks({
+      breeding,
+      speciesProfile: profile,
+      existingTasks: [existing],
+    });
+    expect(plan.linked).toHaveLength(1);
+    expect(plan.linked[0]).toMatchObject({
+      existingId: 't-existing',
+      dueDateIso: existing.dueDateIso,
+    });
+    expect(plan.create.some((task) => task.category === 'Weaning')).toBe(false);
+  });
+
+  it('does not link a chore on another day', () => {
+    const plan = planCalendarImportTasks({
+      breeding,
+      speciesProfile: profile,
+      existingTasks: [chore({ dueDateIso: '2027-06-01' })],
+    });
+    expect(plan.linked).toHaveLength(0);
+  });
+});
+
+describe('findCoveringTask', () => {
+  const implied = chore({ id: 'implied', linkedBreedingId: 'b1' });
+
+  it('covers by the animal link', () => {
+    expect(findCoveringTask(implied, [chore({ title: 'Something else' })])?.id).toBe('t-existing');
+  });
+
+  it('covers by the animal name in a chore the keeper typed', () => {
+    const typed = chore({ linkedAnimalId: '', linkedAnimalName: '', title: 'Wean Daisy kits' });
+    expect(findCoveringTask(implied, [typed])?.id).toBe('t-existing');
+  });
+
+  it('covers by the same title', () => {
+    const sameTitle = chore({ linkedAnimalId: '', linkedAnimalName: '' });
+    expect(findCoveringTask(implied, [sameTitle])?.id).toBe('t-existing');
+  });
+
+  it('covers nothing when the day or the animal differs', () => {
+    expect(findCoveringTask(implied, [chore({ dueDateIso: '2027-06-01' })])).toBeNull();
+    expect(
+      findCoveringTask(implied, [
+        chore({ linkedAnimalId: 'other', linkedAnimalName: 'Clover', title: 'Wean kits: Clover' }),
+      ])
+    ).toBeNull();
+  });
+});
