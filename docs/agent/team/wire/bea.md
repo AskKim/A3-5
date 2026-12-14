@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-13 21:17 CST — bea
+
+- Did: Made the blank write-in template print on one page at 3, 4 and 5 generations by measuring the @page box and zooming the sheet into it; the modal warns when the lines print small.
+- Ref: Blank templates print as one page with no repeated rows or certify line at 3-5 generations in both orientations; populated sheets, certificates and the QR path are untouched.
+- Do not repeat: Nothing.
+
 ### 2026-12-13 21:07 CST — bea
 
 - Did: IMP-618 A-D: stale route chunk marks the shell stale, asks the worker for a fresh precache and reloads once with a ?fresh= marker (deep links included, one reload ever; 23,988 rows proved to survive); the build stamp carries an always-on Check for update button; the stamp drops +dirty; controllerchange reloads only a page that booted under a worker

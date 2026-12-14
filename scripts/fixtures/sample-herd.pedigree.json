@@ -1,0 +1,1443 @@
+{
+  "format": "pedigree-backup",
+  "package": "Pedigree",
+  "version": 5,
+  "_schemaVersion": 6,
+  "exportedAtIsoUtc": "2026-12-14T03:09:03.944Z",
+  "exportedAtLocal": "12/14/2026, 3:09:03 AM",
+  "workspaceSummary": {
+    "workspaceName": "Copper Creek",
+    "breederName": "",
+    "counts": {
+      "animals": 25,
+      "activeAnimals": 5,
+      "archivedAnimals": 20,
+      "speciesProfiles": 1,
+      "animalPhotos": 0,
+      "breedings": 0,
+      "tasks": 0,
+      "feedBatches": 0,
+      "feedAllocations": 0,
+      "ledgerEntries": 0,
+      "processingLogs": 0,
+      "youthProjectBooks": 0,
+      "clientContacts": 0,
+      "waitlistEntries": 0,
+      "animalReservations": 0,
+      "woolHarvests": 0,
+      "mileageLogs": 0,
+      "journalEntries": 0,
+      "judgeClubs": 0,
+      "judgeAssignments": 0,
+      "judgeExpenses": 0
+    },
+    "bySpecies": [
+      {
+        "species": "Rabbit",
+        "totalAnimals": 25,
+        "activeAnimals": 5,
+        "archivedAnimals": 20
+      }
+    ]
+  },
+  "settings": {
+    "id": "workspace_settings",
+    "workspaceName": "Copper Creek",
+    "breederName": "",
+    "preferredUnit": "lbs_oz",
+    "defaultSpecies": "Rabbit",
+    "pinnedLandingSpecies": "",
+    "defaultGenerations": 3,
+    "themeMode": "dark",
+    "imageOptimizationPreset": "balanced",
+    "showHomeSummaryGrid": true,
+    "workspaceNameOnboarded": false,
+    "ignoredTaskIds": [],
+    "dismissedTaskGroupKeys": {},
+    "dismissedMemoAlertSignatures": {},
+    "includePhotoOnPedigree": false,
+    "feedTagPurgeWindowDays": 60,
+    "enableJudgeNotebook": false,
+    "updatedAt": "2026-12-14T03:09:03.768Z"
+  },
+  "speciesProfiles": [
+    {
+      "id": "species-rabbit",
+      "name": "Rabbit",
+      "gestationDays": 31,
+      "juniorAgeMonths": 6,
+      "rebreedDaysAfterBirth": 28,
+      "weanDaysAfterBirth": 42,
+      "birthEventLabel": "Kindling",
+      "maleLabel": "Buck",
+      "femaleLabel": "Doe",
+      "offspringLabel": "Kit",
+      "exampleBreeds": [
+        "New Zealand Red",
+        "New Zealand White",
+        "Californian",
+        "Rex",
+        "Holland Lop",
+        "Flemish Giant"
+      ],
+      "milestones": [
+        {
+          "label": "Palpation Check",
+          "relativeTo": "AFTER_BRED",
+          "daysOffset": 14,
+          "category": "Palpation",
+          "priority": "High"
+        },
+        {
+          "label": "Place Nestbox",
+          "relativeTo": "BEFORE_BIRTH",
+          "daysOffset": 3,
+          "category": "Nestbox",
+          "priority": "High"
+        },
+        {
+          "label": "Expected Kindling Check & Kit Count",
+          "relativeTo": "BEFORE_BIRTH",
+          "daysOffset": 0,
+          "category": "Birth Check",
+          "priority": "High"
+        },
+        {
+          "label": "Remove & Clean Nestbox",
+          "relativeTo": "AFTER_BIRTH",
+          "daysOffset": 21,
+          "category": "Nestbox",
+          "priority": "Normal"
+        }
+      ],
+      "createdAt": "2026-12-14T03:09:03.769Z",
+      "updatedAt": "2026-12-14T03:09:03.769Z",
+      "memoText": "Sample Rabbit notes.\n- Feed order: check the bin level before the weekend.\n- Breeding: watch the dam on the due list and have the birthing kit ready.\n- Show: confirm entries and tattoo legibility the week before the deadline.",
+      "memoUpdatedAt": "2026-12-14T03:09:03.769Z",
+      "sortOrder": 0
+    }
+  ],
+  "animals": [
+    {
+      "id": "seed-rabbit-sire",
+      "tattoo": "NZR-201",
+      "name": "Copper Creek Firestorm",
+      "species": "Rabbit",
+      "breed": "New Zealand",
+      "variety": "Red",
+      "sex": "Male",
+      "status": "Active",
+      "archived": false,
+      "birthDateIso": "2025-07-22",
+      "weightGrams": 4650,
+      "genotype": [
+        {
+          "locus": "A",
+          "allele1": "A",
+          "allele2": "A"
+        },
+        {
+          "locus": "B",
+          "allele1": "B",
+          "allele2": "b"
+        },
+        {
+          "locus": "C",
+          "allele1": "C",
+          "allele2": "C"
+        },
+        {
+          "locus": "D",
+          "allele1": "D",
+          "allele2": "D"
+        },
+        {
+          "locus": "E",
+          "allele1": "e",
+          "allele2": "e"
+        },
+        {
+          "locus": "W",
+          "allele1": "w",
+          "allele2": "w"
+        }
+      ],
+      "genotypeRaw": "AA Bb CC DD ee ww",
+      "registrationNumber": "REG-NZR-9201",
+      "grandChampionNumber": "GC-NZR-201",
+      "legsCount": 3,
+      "cageLocation": "Hutch R-05",
+      "breederName": "Copper Creek Rabbitry",
+      "ownerName": "My Workspace",
+      "sireId": "seed-rabbit-pgs",
+      "damId": "seed-rabbit-pgd",
+      "notes": "Primary herd buck with rich coat and balanced shoulders.",
+      "createdAt": "2026-12-14T03:09:03.769Z",
+      "updatedAt": "2026-12-14T03:09:03.769Z"
+    },
+    {
+      "id": "seed-rabbit-cross-male",
+      "tattoo": "NZR-406",
+      "name": "Copper Creek Rabbitry Cinder Cross",
+      "species": "Rabbit",
+      "breed": "Californian × (New Zealand × Californian)",
+      "variety": "Red",
+      "sex": "Male",
+      "status": "Junior",
+      "archived": false,
+      "birthDateIso": "2026-09-17",
+      "weightGrams": 3009,
+      "genotype": [
+        {
+          "locus": "A",
+          "allele1": "A",
+          "allele2": "a"
+        },
+        {
+          "locus": "B",
+          "allele1": "B",
+          "allele2": "b"
+        },
+        {
+          "locus": "C",
+          "allele1": "C",
+          "allele2": "C"
+        },
+        {
+          "locus": "D",
+          "allele1": "D",
+          "allele2": "d"
+        },
+        {
+          "locus": "E",
+          "allele1": "e",
+          "allele2": "e"
+        },
+        {
+          "locus": "W",
+          "allele1": "w",
+          "allele2": "w"
+        }
+      ],
+      "genotypeRaw": "Aa Bb CC Dd ee ww",
+      "registrationNumber": "",
+      "grandChampionNumber": "",
+      "legsCount": 0,
+      "cageLocation": "Hutch R-12",
+      "breederName": "Copper Creek Rabbitry",
+      "ownerName": "My Workspace",
+      "sireId": "seed-rabbit-alt-sire",
+      "damId": "seed-rabbit-cross-female",
+      "notes": "Second-generation cross (back to Californian) grown out from the crossbred litter.",
+      "createdAt": "2026-12-14T03:09:03.769Z",
+      "updatedAt": "2026-12-14T03:09:03.769Z"
+    },
+    {
+      "id": "seed-rabbit-cross-female",
+      "tattoo": "NZR-405",
+      "name": "Copper Creek Rabbitry Ember Cross",
+      "species": "Rabbit",
+      "breed": "New Zealand × Californian",
+      "variety": "Red",
+      "sex": "Female",
+      "status": "Active",
+      "archived": false,
+      "birthDateIso": "2026-02-08",
+      "weightGrams": 4557,
+      "genotype": [
+        {
+          "locus": "A",
+          "allele1": "A",
+          "allele2": "a"
+        },
+        {
+          "locus": "B",
+          "allele1": "B",
+          "allele2": "b"
+        },
+        {
+          "locus": "C",
+          "allele1": "C",
+          "allele2": "C"
+        },
+        {
+          "locus": "D",
+          "allele1": "D",
+          "allele2": "d"
+        },
+        {
+          "locus": "E",
+          "allele1": "e",
+          "allele2": "e"
+        },
+        {
+          "locus": "W",
+          "allele1": "w",
+          "allele2": "w"
+        }
+      ],
+      "genotypeRaw": "Aa Bb CC Dd ee ww",
+      "registrationNumber": "REG-NZR-9418",
+      "grandChampionNumber": "",
+      "legsCount": 1,
+      "cageLocation": "Hutch R-11",
+      "breederName": "Copper Creek Rabbitry",
+      "ownerName": "My Workspace",
+      "sireId": "seed-rabbit-sire",
+      "damId": "seed-rabbit-alt-dam",
+      "notes": "First-generation cross of New Zealand and Californian; tests the crossbred breed view and its genotype record.",
+      "createdAt": "2026-12-14T03:09:03.769Z",
+      "updatedAt": "2026-12-14T03:09:03.769Z"
+    },
+    {
+      "id": "seed-rabbit-alt-sire",
+      "tattoo": "NZR-403",
+      "name": "Copper Creek Rabbitry Regent",
+      "species": "Rabbit",
+      "breed": "Californian",
+      "variety": "Red",
+      "sex": "Male",
+      "status": "Active",
+      "archived": false,
+      "birthDateIso": "2025-07-02",
+      "weightGrams": 4650,
+      "genotype": [],
+      "genotypeRaw": "",
+      "registrationNumber": "REG-NZR-9410",
+      "grandChampionNumber": "",
+      "legsCount": 2,
+      "cageLocation": "Hutch R-09",
+      "breederName": "Copper Creek Rabbitry",
+      "ownerName": "My Workspace",
+      "sireId": "seed-rabbit-alt-found-sire",
+      "damId": "seed-rabbit-alt-found-dam",
+      "notes": "Herd sire of the Californian line; throws strong topline and steady growth.",
+      "createdAt": "2026-12-14T03:09:03.769Z",
+      "updatedAt": "2026-12-14T03:09:03.769Z"
+    },
+    {
+      "id": "seed-rabbit-alt-dam",
+      "tattoo": "NZR-404",
+      "name": "Copper Creek Rabbitry Tansy",
+      "species": "Rabbit",
+      "breed": "Californian",
+      "variety": "Red",
+      "sex": "Female",
+      "status": "Active",
+      "archived": false,
+      "birthDateIso": "2025-07-22",
+      "weightGrams": 4790,
+      "genotype": [],
+      "genotypeRaw": "",
+      "registrationNumber": "REG-NZR-9411",
+      "grandChampionNumber": "",
+      "legsCount": 1,
+      "cageLocation": "Hutch R-10",
+      "breederName": "Copper Creek Rabbitry",
+      "ownerName": "My Workspace",
+      "sireId": "seed-rabbit-alt-found-sire",
+      "damId": "seed-rabbit-alt-found-dam",
+      "notes": "Herd dam of the Californian line and full sister to Copper Creek Rabbitry Regent.",
+      "createdAt": "2026-12-14T03:09:03.769Z",
+      "updatedAt": "2026-12-14T03:09:03.769Z"
+    },
+    {
+      "id": "seed-rabbit-pgd",
+      "tattoo": "NZR-102",
+      "name": "Autumn Briar Scarlet",
+      "species": "Rabbit",
+      "breed": "New Zealand",
+      "variety": "Red",
+      "sex": "Female",
+      "status": "Retired",
+      "archived": true,
+      "birthDateIso": "2025-01-02",
+      "weightGrams": 4836,
+      "genotype": [
+        {
+          "locus": "A",
+          "allele1": "A",
+          "allele2": "A"
+        },
+        {
+          "locus": "B",
+          "allele1": "B",
+          "allele2": "b"
+        },
+        {
+          "locus": "C",
+          "allele1": "C",
+          "allele2": "C"
+        },
+        {
+          "locus": "D",
+          "allele1": "D",
+          "allele2": "D"
+        },
+        {
+          "locus": "E",
+          "allele1": "e",
+          "allele2": "e"
+        },
+        {
+          "locus": "W",
+          "allele1": "w",
+          "allele2": "w"
+        }
+      ],
+      "genotypeRaw": "AA Bb CC DD ee ww",
+      "registrationNumber": "REG-NZR-8814",
+      "grandChampionNumber": "GC-NZR-102",
+      "legsCount": 3,
+      "cageLocation": "Hutch R-02",
+      "breederName": "Copper Creek Rabbitry",
+      "ownerName": "My Workspace",
+      "sireId": "seed-rabbit-anc-pgd-l1-0",
+      "damId": "seed-rabbit-anc-pgd-l1-1",
+      "notes": "Consistent maternal line with strong nursing instincts and even litter weights.",
+      "createdAt": "2026-12-14T03:09:03.769Z",
+      "updatedAt": "2026-12-14T03:09:03.769Z"
+    },
+    {
+      "id": "seed-rabbit-anc-alt-sire-l2-1",
+      "tattoo": "NZR-S202",
+      "name": "Briarwood Camellia S2-2",
+      "species": "Rabbit",
+      "breed": "New Zealand",
+      "variety": "Red",
+      "sex": "Female",
+      "status": "Retired",
+      "archived": true,
+      "birthDateIso": "2023-11-22",
+      "weightGrams": 4743,
+      "genotype": [
+        {
+          "locus": "A",
+          "allele1": "A",
+          "allele2": "a"
+        },
+        {
+          "locus": "B",
+          "allele1": "B",
+          "allele2": "b"
+        },
+        {
+          "locus": "C",
+          "allele1": "C",
+          "allele2": "C"
+        },
+        {
+          "locus": "D",
+          "allele1": "D",
+          "allele2": "d"
+        },
+        {
+          "locus": "E",
+          "allele1": "e",
+          "allele2": "e"
+        },
+        {
+          "locus": "W",
+          "allele1": "w",
+          "allele2": "w"
+        }
+      ],
+      "genotypeRaw": "Aa Bb CC Dd ee ww",
+      "registrationNumber": "REG-NZR-S202",
+      "grandChampionNumber": "",
+      "legsCount": 0,
+      "cageLocation": "",
+      "breederName": "Copper Creek Rabbitry",
+      "ownerName": "My Workspace",
+      "sireId": "seed-rabbit-anc-alt-sire-l3-2",
+      "damId": "seed-rabbit-anc-alt-sire-l3-3",
+      "notes": "Archived pedigree ancestor (Gen +2 from Foundation Californian Atlas).",
+      "createdAt": "2026-12-14T03:09:03.769Z",
+      "updatedAt": "2026-12-14T03:09:03.769Z"
+    },
+    {
+      "id": "seed-rabbit-anc-alt-dam-l2-1",
+      "tattoo": "NZR-T202",
+      "name": "Briarwood Camellia T2-2",
+      "species": "Rabbit",
+      "breed": "New Zealand",
+      "variety": "Red",
+      "sex": "Female",
+      "status": "Retired",
+      "archived": true,
+      "birthDateIso": "2023-12-22",
+      "weightGrams": 4743,
+      "genotype": [
+        {
+          "locus": "A",
+          "allele1": "A",
+          "allele2": "a"
+        },
+        {
+          "locus": "B",
+          "allele1": "B",
+          "allele2": "b"
+        },
+        {
+          "locus": "C",
+          "allele1": "C",
+          "allele2": "C"
+        },
+        {
+          "locus": "D",
+          "allele1": "D",
+          "allele2": "d"
+        },
+        {
+          "locus": "E",
+          "allele1": "e",
+          "allele2": "e"
+        },
+        {
+          "locus": "W",
+          "allele1": "w",
+          "allele2": "w"
+        }
+      ],
+      "genotypeRaw": "Aa Bb CC Dd ee ww",
+      "registrationNumber": "REG-NZR-T202",
+      "grandChampionNumber": "",
+      "legsCount": 0,
+      "cageLocation": "",
+      "breederName": "Copper Creek Rabbitry",
+      "ownerName": "My Workspace",
+      "sireId": "seed-rabbit-anc-alt-dam-l3-2",
+      "damId": "seed-rabbit-anc-alt-dam-l3-3",
+      "notes": "Archived pedigree ancestor (Gen +2 from Foundation Californian Willow).",
+      "createdAt": "2026-12-14T03:09:03.769Z",
+      "updatedAt": "2026-12-14T03:09:03.769Z"
+    },
+    {
+      "id": "seed-rabbit-pgs",
+      "tattoo": "NZR-101",
+      "name": "Copper Creek Red Baron",
+      "species": "Rabbit",
+      "breed": "New Zealand",
+      "variety": "Red",
+      "sex": "Male",
+      "status": "Retired",
+      "archived": true,
+      "birthDateIso": "2024-11-23",
+      "weightGrams": 4743,
+      "genotype": [
+        {
+          "locus": "A",
+          "allele1": "A",
+          "allele2": "A"
+        },
+        {
+          "locus": "B",
+          "allele1": "B",
+          "allele2": "B"
+        },
+        {
+          "locus": "C",
+          "allele1": "C",
+          "allele2": "C"
+        },
+        {
+          "locus": "D",
+          "allele1": "D",
+          "allele2": "D"
+        },
+        {
+          "locus": "E",
+          "allele1": "e",
+          "allele2": "e"
+        },
+        {
+          "locus": "W",
+          "allele1": "w",
+          "allele2": "w"
+        }
+      ],
+      "genotypeRaw": "AA BB CC DD ee ww",
+      "registrationNumber": "REG-NZR-8810",
+      "grandChampionNumber": "GC-NZR-101",
+      "legsCount": 4,
+      "cageLocation": "Hutch R-01",
+      "breederName": "Copper Creek Rabbitry",
+      "ownerName": "My Workspace",
+      "sireId": "seed-rabbit-anc-pgs-l1-0",
+      "damId": "seed-rabbit-anc-pgs-l1-1",
+      "notes": "Foundation buck known for deep type, strong bone, and calm temperament.",
+      "createdAt": "2026-12-14T03:09:03.769Z",
+      "updatedAt": "2026-12-14T03:09:03.769Z"
+    },
+    {
+      "id": "seed-rabbit-alt-found-sire",
+      "tattoo": "NZR-401",
+      "name": "Foundation Californian Atlas",
+      "species": "Rabbit",
+      "breed": "Californian",
+      "variety": "Red",
+      "sex": "Male",
+      "status": "Retired",
+      "archived": true,
+      "birthDateIso": "2024-11-03",
+      "weightGrams": 4697,
+      "genotype": [],
+      "genotypeRaw": "",
+      "registrationNumber": "REG-NZR-9401",
+      "grandChampionNumber": "",
+      "legsCount": 2,
+      "cageLocation": "",
+      "breederName": "Copper Creek Rabbitry",
+      "ownerName": "My Workspace",
+      "sireId": "seed-rabbit-anc-alt-sire-l1-0",
+      "damId": "seed-rabbit-anc-alt-sire-l1-1",
+      "notes": "Archived foundation sire of the Californian line.",
+      "createdAt": "2026-12-14T03:09:03.769Z",
+      "updatedAt": "2026-12-14T03:09:03.769Z"
+    },
+    {
+      "id": "seed-rabbit-alt-found-dam",
+      "tattoo": "NZR-402",
+      "name": "Foundation Californian Willow",
+      "species": "Rabbit",
+      "breed": "Californian",
+      "variety": "Red",
+      "sex": "Female",
+      "status": "Retired",
+      "archived": true,
+      "birthDateIso": "2024-12-03",
+      "weightGrams": 4743,
+      "genotype": [],
+      "genotypeRaw": "",
+      "registrationNumber": "REG-NZR-9402",
+      "grandChampionNumber": "",
+      "legsCount": 2,
+      "cageLocation": "",
+      "breederName": "Copper Creek Rabbitry",
+      "ownerName": "My Workspace",
+      "sireId": "seed-rabbit-anc-alt-dam-l1-0",
+      "damId": "seed-rabbit-anc-alt-dam-l1-1",
+      "notes": "Archived foundation dam of the Californian line.",
+      "createdAt": "2026-12-14T03:09:03.769Z",
+      "updatedAt": "2026-12-14T03:09:03.769Z"
+    },
+    {
+      "id": "seed-rabbit-anc-pgs-l1-1",
+      "tattoo": "NZR-P102",
+      "name": "Ironwood Celeste P1-2",
+      "species": "Rabbit",
+      "breed": "New Zealand",
+      "variety": "Red",
+      "sex": "Female",
+      "status": "Retired",
+      "archived": true,
+      "birthDateIso": "2024-06-10",
+      "weightGrams": 4743,
+      "genotype": [
+        {
+          "locus": "A",
+          "allele1": "A",
+          "allele2": "a"
+        },
+        {
+          "locus": "B",
+          "allele1": "B",
+          "allele2": "b"
+        },
+        {
+          "locus": "C",
+          "allele1": "C",
+          "allele2": "C"
+        },
+        {
+          "locus": "D",
+          "allele1": "D",
+          "allele2": "d"
+        },
+        {
+          "locus": "E",
+          "allele1": "e",
+          "allele2": "e"
+        },
+        {
+          "locus": "W",
+          "allele1": "w",
+          "allele2": "w"
+        }
+      ],
+      "genotypeRaw": "Aa Bb CC Dd ee ww",
+      "registrationNumber": "REG-NZR-P102",
+      "grandChampionNumber": "",
+      "legsCount": 1,
+      "cageLocation": "",
+      "breederName": "Copper Creek Rabbitry",
+      "ownerName": "My Workspace",
+      "sireId": "seed-rabbit-anc-pgs-l2-2",
+      "damId": "seed-rabbit-anc-pgs-l2-3",
+      "notes": "Archived pedigree ancestor (Gen +1 from Copper Creek Red Baron).",
+      "createdAt": "2026-12-14T03:09:03.769Z",
+      "updatedAt": "2026-12-14T03:09:03.769Z"
+    },
+    {
+      "id": "seed-rabbit-anc-pgd-l1-1",
+      "tattoo": "NZR-Q102",
+      "name": "Ironwood Celeste Q1-2",
+      "species": "Rabbit",
+      "breed": "New Zealand",
+      "variety": "Red",
+      "sex": "Female",
+      "status": "Retired",
+      "archived": true,
+      "birthDateIso": "2024-07-20",
+      "weightGrams": 4743,
+      "genotype": [
+        {
+          "locus": "A",
+          "allele1": "A",
+          "allele2": "a"
+        },
+        {
+          "locus": "B",
+          "allele1": "B",
+          "allele2": "b"
+        },
+        {
+          "locus": "C",
+          "allele1": "C",
+          "allele2": "C"
+        },
+        {
+          "locus": "D",
+          "allele1": "D",
+          "allele2": "d"
+        },
+        {
+          "locus": "E",
+          "allele1": "e",
+          "allele2": "e"
+        },
+        {
+          "locus": "W",
+          "allele1": "w",
+          "allele2": "w"
+        }
+      ],
+      "genotypeRaw": "Aa Bb CC Dd ee ww",
+      "registrationNumber": "REG-NZR-Q102",
+      "grandChampionNumber": "",
+      "legsCount": 1,
+      "cageLocation": "",
+      "breederName": "Copper Creek Rabbitry",
+      "ownerName": "My Workspace",
+      "sireId": "seed-rabbit-anc-pgd-l2-2",
+      "damId": "seed-rabbit-anc-pgd-l2-3",
+      "notes": "Archived pedigree ancestor (Gen +1 from Autumn Briar Scarlet).",
+      "createdAt": "2026-12-14T03:09:03.769Z",
+      "updatedAt": "2026-12-14T03:09:03.769Z"
+    },
+    {
+      "id": "seed-rabbit-anc-alt-sire-l1-1",
+      "tattoo": "NZR-S102",
+      "name": "Ironwood Celeste S1-2",
+      "species": "Rabbit",
+      "breed": "New Zealand",
+      "variety": "Red",
+      "sex": "Female",
+      "status": "Retired",
+      "archived": true,
+      "birthDateIso": "2024-05-21",
+      "weightGrams": 4743,
+      "genotype": [
+        {
+          "locus": "A",
+          "allele1": "A",
+          "allele2": "a"
+        },
+        {
+          "locus": "B",
+          "allele1": "B",
+          "allele2": "b"
+        },
+        {
+          "locus": "C",
+          "allele1": "C",
+          "allele2": "C"
+        },
+        {
+          "locus": "D",
+          "allele1": "D",
+          "allele2": "d"
+        },
+        {
+          "locus": "E",
+          "allele1": "e",
+          "allele2": "e"
+        },
+        {
+          "locus": "W",
+          "allele1": "w",
+          "allele2": "w"
+        }
+      ],
+      "genotypeRaw": "Aa Bb CC Dd ee ww",
+      "registrationNumber": "REG-NZR-S102",
+      "grandChampionNumber": "",
+      "legsCount": 1,
+      "cageLocation": "",
+      "breederName": "Copper Creek Rabbitry",
+      "ownerName": "My Workspace",
+      "sireId": "seed-rabbit-anc-alt-sire-l2-2",
+      "damId": "seed-rabbit-anc-alt-sire-l2-3",
+      "notes": "Archived pedigree ancestor (Gen +1 from Foundation Californian Atlas).",
+      "createdAt": "2026-12-14T03:09:03.769Z",
+      "updatedAt": "2026-12-14T03:09:03.769Z"
+    },
+    {
+      "id": "seed-rabbit-anc-alt-dam-l1-1",
+      "tattoo": "NZR-T102",
+      "name": "Ironwood Celeste T1-2",
+      "species": "Rabbit",
+      "breed": "New Zealand",
+      "variety": "Red",
+      "sex": "Female",
+      "status": "Retired",
+      "archived": true,
+      "birthDateIso": "2024-06-20",
+      "weightGrams": 4743,
+      "genotype": [
+        {
+          "locus": "A",
+          "allele1": "A",
+          "allele2": "a"
+        },
+        {
+          "locus": "B",
+          "allele1": "B",
+          "allele2": "b"
+        },
+        {
+          "locus": "C",
+          "allele1": "C",
+          "allele2": "C"
+        },
+        {
+          "locus": "D",
+          "allele1": "D",
+          "allele2": "d"
+        },
+        {
+          "locus": "E",
+          "allele1": "e",
+          "allele2": "e"
+        },
+        {
+          "locus": "W",
+          "allele1": "w",
+          "allele2": "w"
+        }
+      ],
+      "genotypeRaw": "Aa Bb CC Dd ee ww",
+      "registrationNumber": "REG-NZR-T102",
+      "grandChampionNumber": "",
+      "legsCount": 1,
+      "cageLocation": "",
+      "breederName": "Copper Creek Rabbitry",
+      "ownerName": "My Workspace",
+      "sireId": "seed-rabbit-anc-alt-dam-l2-2",
+      "damId": "seed-rabbit-anc-alt-dam-l2-3",
+      "notes": "Archived pedigree ancestor (Gen +1 from Foundation Californian Willow).",
+      "createdAt": "2026-12-14T03:09:03.769Z",
+      "updatedAt": "2026-12-14T03:09:03.769Z"
+    },
+    {
+      "id": "seed-rabbit-anc-alt-sire-l2-0",
+      "tattoo": "NZR-S201",
+      "name": "Ironwood Champion S2-1",
+      "species": "Rabbit",
+      "breed": "New Zealand",
+      "variety": "Red",
+      "sex": "Male",
+      "status": "Retired",
+      "archived": true,
+      "birthDateIso": "2023-11-07",
+      "weightGrams": 4650,
+      "genotype": [
+        {
+          "locus": "A",
+          "allele1": "A",
+          "allele2": "a"
+        },
+        {
+          "locus": "B",
+          "allele1": "B",
+          "allele2": "b"
+        },
+        {
+          "locus": "C",
+          "allele1": "C",
+          "allele2": "C"
+        },
+        {
+          "locus": "D",
+          "allele1": "D",
+          "allele2": "d"
+        },
+        {
+          "locus": "E",
+          "allele1": "e",
+          "allele2": "e"
+        },
+        {
+          "locus": "W",
+          "allele1": "w",
+          "allele2": "w"
+        }
+      ],
+      "genotypeRaw": "Aa Bb CC Dd ee ww",
+      "registrationNumber": "REG-NZR-S201",
+      "grandChampionNumber": "",
+      "legsCount": 1,
+      "cageLocation": "",
+      "breederName": "Copper Creek Rabbitry",
+      "ownerName": "My Workspace",
+      "sireId": "seed-rabbit-anc-alt-sire-l3-0",
+      "damId": "seed-rabbit-anc-alt-sire-l3-1",
+      "notes": "Archived pedigree ancestor (Gen +2 from Foundation Californian Atlas).",
+      "createdAt": "2026-12-14T03:09:03.769Z",
+      "updatedAt": "2026-12-14T03:09:03.769Z"
+    },
+    {
+      "id": "seed-rabbit-anc-alt-dam-l2-0",
+      "tattoo": "NZR-T201",
+      "name": "Ironwood Champion T2-1",
+      "species": "Rabbit",
+      "breed": "New Zealand",
+      "variety": "Red",
+      "sex": "Male",
+      "status": "Retired",
+      "archived": true,
+      "birthDateIso": "2023-12-07",
+      "weightGrams": 4650,
+      "genotype": [
+        {
+          "locus": "A",
+          "allele1": "A",
+          "allele2": "a"
+        },
+        {
+          "locus": "B",
+          "allele1": "B",
+          "allele2": "b"
+        },
+        {
+          "locus": "C",
+          "allele1": "C",
+          "allele2": "C"
+        },
+        {
+          "locus": "D",
+          "allele1": "D",
+          "allele2": "d"
+        },
+        {
+          "locus": "E",
+          "allele1": "e",
+          "allele2": "e"
+        },
+        {
+          "locus": "W",
+          "allele1": "w",
+          "allele2": "w"
+        }
+      ],
+      "genotypeRaw": "Aa Bb CC Dd ee ww",
+      "registrationNumber": "REG-NZR-T201",
+      "grandChampionNumber": "",
+      "legsCount": 1,
+      "cageLocation": "",
+      "breederName": "Copper Creek Rabbitry",
+      "ownerName": "My Workspace",
+      "sireId": "seed-rabbit-anc-alt-dam-l3-0",
+      "damId": "seed-rabbit-anc-alt-dam-l3-1",
+      "notes": "Archived pedigree ancestor (Gen +2 from Foundation Californian Willow).",
+      "createdAt": "2026-12-14T03:09:03.769Z",
+      "updatedAt": "2026-12-14T03:09:03.769Z"
+    },
+    {
+      "id": "seed-rabbit-anc-alt-sire-l2-2",
+      "tattoo": "NZR-S203",
+      "name": "Oakridge Commodore S2-3",
+      "species": "Rabbit",
+      "breed": "New Zealand",
+      "variety": "Red",
+      "sex": "Male",
+      "status": "Retired",
+      "archived": true,
+      "birthDateIso": "2023-11-07",
+      "weightGrams": 4650,
+      "genotype": [
+        {
+          "locus": "A",
+          "allele1": "A",
+          "allele2": "a"
+        },
+        {
+          "locus": "B",
+          "allele1": "B",
+          "allele2": "b"
+        },
+        {
+          "locus": "C",
+          "allele1": "C",
+          "allele2": "C"
+        },
+        {
+          "locus": "D",
+          "allele1": "D",
+          "allele2": "d"
+        },
+        {
+          "locus": "E",
+          "allele1": "e",
+          "allele2": "e"
+        },
+        {
+          "locus": "W",
+          "allele1": "w",
+          "allele2": "w"
+        }
+      ],
+      "genotypeRaw": "Aa Bb CC Dd ee ww",
+      "registrationNumber": "REG-NZR-S203",
+      "grandChampionNumber": "",
+      "legsCount": 0,
+      "cageLocation": "",
+      "breederName": "Copper Creek Rabbitry",
+      "ownerName": "My Workspace",
+      "sireId": "seed-rabbit-anc-alt-sire-l3-4",
+      "damId": "seed-rabbit-anc-alt-sire-l3-5",
+      "notes": "Archived pedigree ancestor (Gen +2 from Foundation Californian Atlas).",
+      "createdAt": "2026-12-14T03:09:03.769Z",
+      "updatedAt": "2026-12-14T03:09:03.769Z"
+    },
+    {
+      "id": "seed-rabbit-anc-alt-dam-l2-2",
+      "tattoo": "NZR-T203",
+      "name": "Oakridge Commodore T2-3",
+      "species": "Rabbit",
+      "breed": "New Zealand",
+      "variety": "Red",
+      "sex": "Male",
+      "status": "Retired",
+      "archived": true,
+      "birthDateIso": "2023-12-07",
+      "weightGrams": 4650,
+      "genotype": [
+        {
+          "locus": "A",
+          "allele1": "A",
+          "allele2": "a"
+        },
+        {
+          "locus": "B",
+          "allele1": "B",
+          "allele2": "b"
+        },
+        {
+          "locus": "C",
+          "allele1": "C",
+          "allele2": "C"
+        },
+        {
+          "locus": "D",
+          "allele1": "D",
+          "allele2": "d"
+        },
+        {
+          "locus": "E",
+          "allele1": "e",
+          "allele2": "e"
+        },
+        {
+          "locus": "W",
+          "allele1": "w",
+          "allele2": "w"
+        }
+      ],
+      "genotypeRaw": "Aa Bb CC Dd ee ww",
+      "registrationNumber": "REG-NZR-T203",
+      "grandChampionNumber": "",
+      "legsCount": 0,
+      "cageLocation": "",
+      "breederName": "Copper Creek Rabbitry",
+      "ownerName": "My Workspace",
+      "sireId": "seed-rabbit-anc-alt-dam-l3-4",
+      "damId": "seed-rabbit-anc-alt-dam-l3-5",
+      "notes": "Archived pedigree ancestor (Gen +2 from Foundation Californian Willow).",
+      "createdAt": "2026-12-14T03:09:03.769Z",
+      "updatedAt": "2026-12-14T03:09:03.769Z"
+    },
+    {
+      "id": "seed-rabbit-anc-alt-sire-l2-3",
+      "tattoo": "NZR-S204",
+      "name": "Timberline Rosette S2-4",
+      "species": "Rabbit",
+      "breed": "New Zealand",
+      "variety": "Red",
+      "sex": "Female",
+      "status": "Retired",
+      "archived": true,
+      "birthDateIso": "2023-11-22",
+      "weightGrams": 4743,
+      "genotype": [
+        {
+          "locus": "A",
+          "allele1": "A",
+          "allele2": "a"
+        },
+        {
+          "locus": "B",
+          "allele1": "B",
+          "allele2": "b"
+        },
+        {
+          "locus": "C",
+          "allele1": "C",
+          "allele2": "C"
+        },
+        {
+          "locus": "D",
+          "allele1": "D",
+          "allele2": "d"
+        },
+        {
+          "locus": "E",
+          "allele1": "e",
+          "allele2": "e"
+        },
+        {
+          "locus": "W",
+          "allele1": "w",
+          "allele2": "w"
+        }
+      ],
+      "genotypeRaw": "Aa Bb CC Dd ee ww",
+      "registrationNumber": "REG-NZR-S204",
+      "grandChampionNumber": "",
+      "legsCount": 0,
+      "cageLocation": "",
+      "breederName": "Copper Creek Rabbitry",
+      "ownerName": "My Workspace",
+      "sireId": "seed-rabbit-anc-alt-sire-l3-6",
+      "damId": "seed-rabbit-anc-alt-sire-l3-7",
+      "notes": "Archived pedigree ancestor (Gen +2 from Foundation Californian Atlas).",
+      "createdAt": "2026-12-14T03:09:03.769Z",
+      "updatedAt": "2026-12-14T03:09:03.769Z"
+    },
+    {
+      "id": "seed-rabbit-anc-alt-dam-l2-3",
+      "tattoo": "NZR-T204",
+      "name": "Timberline Rosette T2-4",
+      "species": "Rabbit",
+      "breed": "New Zealand",
+      "variety": "Red",
+      "sex": "Female",
+      "status": "Retired",
+      "archived": true,
+      "birthDateIso": "2023-12-22",
+      "weightGrams": 4743,
+      "genotype": [
+        {
+          "locus": "A",
+          "allele1": "A",
+          "allele2": "a"
+        },
+        {
+          "locus": "B",
+          "allele1": "B",
+          "allele2": "b"
+        },
+        {
+          "locus": "C",
+          "allele1": "C",
+          "allele2": "C"
+        },
+        {
+          "locus": "D",
+          "allele1": "D",
+          "allele2": "d"
+        },
+        {
+          "locus": "E",
+          "allele1": "e",
+          "allele2": "e"
+        },
+        {
+          "locus": "W",
+          "allele1": "w",
+          "allele2": "w"
+        }
+      ],
+      "genotypeRaw": "Aa Bb CC Dd ee ww",
+      "registrationNumber": "REG-NZR-T204",
+      "grandChampionNumber": "",
+      "legsCount": 0,
+      "cageLocation": "",
+      "breederName": "Copper Creek Rabbitry",
+      "ownerName": "My Workspace",
+      "sireId": "seed-rabbit-anc-alt-dam-l3-6",
+      "damId": "seed-rabbit-anc-alt-dam-l3-7",
+      "notes": "Archived pedigree ancestor (Gen +2 from Foundation Californian Willow).",
+      "createdAt": "2026-12-14T03:09:03.769Z",
+      "updatedAt": "2026-12-14T03:09:03.769Z"
+    },
+    {
+      "id": "seed-rabbit-anc-pgs-l1-0",
+      "tattoo": "NZR-P101",
+      "name": "Timberline Sterling P1-1",
+      "species": "Rabbit",
+      "breed": "New Zealand",
+      "variety": "Red",
+      "sex": "Male",
+      "status": "Retired",
+      "archived": true,
+      "birthDateIso": "2024-05-26",
+      "weightGrams": 4650,
+      "genotype": [
+        {
+          "locus": "A",
+          "allele1": "A",
+          "allele2": "a"
+        },
+        {
+          "locus": "B",
+          "allele1": "B",
+          "allele2": "b"
+        },
+        {
+          "locus": "C",
+          "allele1": "C",
+          "allele2": "C"
+        },
+        {
+          "locus": "D",
+          "allele1": "D",
+          "allele2": "d"
+        },
+        {
+          "locus": "E",
+          "allele1": "e",
+          "allele2": "e"
+        },
+        {
+          "locus": "W",
+          "allele1": "w",
+          "allele2": "w"
+        }
+      ],
+      "genotypeRaw": "Aa Bb CC Dd ee ww",
+      "registrationNumber": "REG-NZR-P101",
+      "grandChampionNumber": "",
+      "legsCount": 1,
+      "cageLocation": "",
+      "breederName": "Copper Creek Rabbitry",
+      "ownerName": "My Workspace",
+      "sireId": "seed-rabbit-anc-pgs-l2-0",
+      "damId": "seed-rabbit-anc-pgs-l2-1",
+      "notes": "Archived pedigree ancestor (Gen +1 from Copper Creek Red Baron).",
+      "createdAt": "2026-12-14T03:09:03.769Z",
+      "updatedAt": "2026-12-14T03:09:03.769Z"
+    },
+    {
+      "id": "seed-rabbit-anc-pgd-l1-0",
+      "tattoo": "NZR-Q101",
+      "name": "Timberline Sterling Q1-1",
+      "species": "Rabbit",
+      "breed": "New Zealand",
+      "variety": "Red",
+      "sex": "Male",
+      "status": "Retired",
+      "archived": true,
+      "birthDateIso": "2024-07-05",
+      "weightGrams": 4650,
+      "genotype": [
+        {
+          "locus": "A",
+          "allele1": "A",
+          "allele2": "a"
+        },
+        {
+          "locus": "B",
+          "allele1": "B",
+          "allele2": "b"
+        },
+        {
+          "locus": "C",
+          "allele1": "C",
+          "allele2": "C"
+        },
+        {
+          "locus": "D",
+          "allele1": "D",
+          "allele2": "d"
+        },
+        {
+          "locus": "E",
+          "allele1": "e",
+          "allele2": "e"
+        },
+        {
+          "locus": "W",
+          "allele1": "w",
+          "allele2": "w"
+        }
+      ],
+      "genotypeRaw": "Aa Bb CC Dd ee ww",
+      "registrationNumber": "REG-NZR-Q101",
+      "grandChampionNumber": "",
+      "legsCount": 1,
+      "cageLocation": "",
+      "breederName": "Copper Creek Rabbitry",
+      "ownerName": "My Workspace",
+      "sireId": "seed-rabbit-anc-pgd-l2-0",
+      "damId": "seed-rabbit-anc-pgd-l2-1",
+      "notes": "Archived pedigree ancestor (Gen +1 from Autumn Briar Scarlet).",
+      "createdAt": "2026-12-14T03:09:03.769Z",
+      "updatedAt": "2026-12-14T03:09:03.769Z"
+    },
+    {
+      "id": "seed-rabbit-anc-alt-sire-l1-0",
+      "tattoo": "NZR-S101",
+      "name": "Timberline Sterling S1-1",
+      "species": "Rabbit",
+      "breed": "New Zealand",
+      "variety": "Red",
+      "sex": "Male",
+      "status": "Retired",
+      "archived": true,
+      "birthDateIso": "2024-05-06",
+      "weightGrams": 4650,
+      "genotype": [
+        {
+          "locus": "A",
+          "allele1": "A",
+          "allele2": "a"
+        },
+        {
+          "locus": "B",
+          "allele1": "B",
+          "allele2": "b"
+        },
+        {
+          "locus": "C",
+          "allele1": "C",
+          "allele2": "C"
+        },
+        {
+          "locus": "D",
+          "allele1": "D",
+          "allele2": "d"
+        },
+        {
+          "locus": "E",
+          "allele1": "e",
+          "allele2": "e"
+        },
+        {
+          "locus": "W",
+          "allele1": "w",
+          "allele2": "w"
+        }
+      ],
+      "genotypeRaw": "Aa Bb CC Dd ee ww",
+      "registrationNumber": "REG-NZR-S101",
+      "grandChampionNumber": "",
+      "legsCount": 1,
+      "cageLocation": "",
+      "breederName": "Copper Creek Rabbitry",
+      "ownerName": "My Workspace",
+      "sireId": "seed-rabbit-anc-alt-sire-l2-0",
+      "damId": "seed-rabbit-anc-alt-sire-l2-1",
+      "notes": "Archived pedigree ancestor (Gen +1 from Foundation Californian Atlas).",
+      "createdAt": "2026-12-14T03:09:03.769Z",
+      "updatedAt": "2026-12-14T03:09:03.769Z"
+    },
+    {
+      "id": "seed-rabbit-anc-alt-dam-l1-0",
+      "tattoo": "NZR-T101",
+      "name": "Timberline Sterling T1-1",
+      "species": "Rabbit",
+      "breed": "New Zealand",
+      "variety": "Red",
+      "sex": "Male",
+      "status": "Retired",
+      "archived": true,
+      "birthDateIso": "2024-06-05",
+      "weightGrams": 4650,
+      "genotype": [
+        {
+          "locus": "A",
+          "allele1": "A",
+          "allele2": "a"
+        },
+        {
+          "locus": "B",
+          "allele1": "B",
+          "allele2": "b"
+        },
+        {
+          "locus": "C",
+          "allele1": "C",
+          "allele2": "C"
+        },
+        {
+          "locus": "D",
+          "allele1": "D",
+          "allele2": "d"
+        },
+        {
+          "locus": "E",
+          "allele1": "e",
+          "allele2": "e"
+        },
+        {
+          "locus": "W",
+          "allele1": "w",
+          "allele2": "w"
+        }
+      ],
+      "genotypeRaw": "Aa Bb CC Dd ee ww",
+      "registrationNumber": "REG-NZR-T101",
+      "grandChampionNumber": "",
+      "legsCount": 1,
+      "cageLocation": "",
+      "breederName": "Copper Creek Rabbitry",
+      "ownerName": "My Workspace",
+      "sireId": "seed-rabbit-anc-alt-dam-l2-0",
+      "damId": "seed-rabbit-anc-alt-dam-l2-1",
+      "notes": "Archived pedigree ancestor (Gen +1 from Foundation Californian Willow).",
+      "createdAt": "2026-12-14T03:09:03.769Z",
+      "updatedAt": "2026-12-14T03:09:03.769Z"
+    }
+  ],
+  "animalPhotos": [],
+  "cages": [],
+  "breedings": [],
+  "tasks": [],
+  "careLogs": [],
+  "shows": [],
+  "feedBatches": [],
+  "feedAllocations": [],
+  "ledgerEntries": [],
+  "processingLogs": [],
+  "youthProjectBooks": [],
+  "clientContacts": [],
+  "waitlistEntries": [],
+  "animalReservations": [],
+  "woolHarvests": [],
+  "mileageLogs": [],
+  "journalEntries": [],
+  "judgeClubs": [],
+  "judgeAssignments": [],
+  "judgeExpenses": []
+}
