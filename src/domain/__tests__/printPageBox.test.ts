@@ -47,15 +47,24 @@ describe('print page box in CSS pixels', () => {
     expect(computePrintFitScale(1000, 1000, box)).toBeLessThan(1);
     expect(computePrintFitScale(1000, 1000, box)).toBeGreaterThan(0.95);
   });
+
+  it('leaves a wider gap for a sheet taller than the box, where many rows round up', () => {
+    const box = { widthPx: 800, heightPx: 1000 };
+    const tall = computePrintFitScale(800, 2000, box);
+    expect(tall).toBeLessThan(0.47);
+    expect(tall).toBeGreaterThan(0.44);
+    // A sheet only just over the box still gets the larger row-safe gap.
+    expect(computePrintFitScale(800, 1100, box)).toBeLessThan(0.85);
+  });
 });
 
 describe('blank template print fit markers', () => {
   it('marks the sheet one page and prints the measured box and sheet width in px', () => {
     for (const orientation of ['portrait', 'landscape'] as const) {
-      for (const generations of [3, 4, 5] as const) {
+      for (const generations of [3, 4, 5, 6] as const) {
         const html = generateBlankPedigreeHtml(settings, { generations, orientation }, profile);
         expect(metaContent(html, 'workspace-print-fit'), `${orientation} ${generations}gen`).toBe(
-          'one-page'
+          `one-page:${generations}`
         );
 
         const expectedBox = computePrintPageBox(

@@ -845,7 +845,7 @@ export function generateBlankPedigreeHtml(
       `<meta name="color-scheme" content="light only" />`,
       `<meta name="workspace-page-orientation" content="${orientation}" />`,
       `<meta name="workspace-preserve-accent-ink" content="${preserveColorInk ? 'true' : 'false'}" />`,
-      `<meta name="workspace-print-fit" content="one-page" />`,
+      `<meta name="workspace-print-fit" content="one-page:${depth}" />`,
       `<meta name="workspace-print-box" content="${Math.floor(pageBox.widthPx)}x${Math.floor(pageBox.heightPx)}" />`,
       `<meta name="workspace-print-sheet" content="${isPortrait ? 820 : 1080}" />`,
     ],
