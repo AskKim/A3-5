@@ -70,20 +70,28 @@ export interface HubImportsPanelProps {
 /**
  * The one sentence that says an external import worked, with the counts the herd actually gained.
  *
- * A file whose rows are already here gains nothing, and saying "0 animals added" would read as a
- * fault; that case says the file is already in the herd instead.
+ * Only what the merge added is named, so a weight that arrived on an animal is a number a keeper can
+ * read instead of a zero. A file whose rows are already here gains nothing, and that case says the
+ * file is already in the herd rather than printing a row of zeros.
  */
 export function describeImportApplied(summary: PlatformImportApplySummary | null): string {
   const platform = summary?.platformName?.trim() || 'The spreadsheet';
   if (!summary) {
     return `Import worked. ${platform} is in your herd now.`;
   }
-  if (summary.animalCount === 0 && summary.recordCount === 0) {
+  const gained: string[] = [];
+  const add = (count: number, one: string, many: string) => {
+    if (count > 0) gained.push(`${count.toLocaleString()} ${count === 1 ? one : many}`);
+  };
+  add(summary.animalCount, 'animal', 'animals');
+  add(summary.weightCount, 'weight', 'weights');
+  add(summary.recordCount, 'record', 'records');
+  if (gained.length === 0) {
     return `Import worked, but nothing new was added: every animal in ${platform} is already in your herd.`;
   }
-  const animals = `${summary.animalCount.toLocaleString()} animal${summary.animalCount === 1 ? '' : 's'}`;
-  const records = `${summary.recordCount.toLocaleString()} record${summary.recordCount === 1 ? '' : 's'}`;
-  return `Import worked: ${animals} and ${records} added from ${platform}.`;
+  const listed =
+    gained.length === 1 ? gained[0] : `${gained.slice(0, -1).join(', ')} and ${gained[gained.length - 1]}`;
+  return `Import worked: ${listed} added from ${platform}.`;
 }
 
 export function HubImportsPanel({
