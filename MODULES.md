@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 706
+- **Total Non-Test Source Modules:** 707
 - **Reusable Framework (non-content-specific):** 78 (11.0%)
   - Engine Foundation (`src/engine/`): 42
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 14
-- **Content-Specific Modules:** 628 (89.0%)
+- **Content-Specific Modules:** 629 (89.0%)
   - Domain Engines (`src/domain/`): 164
   - App Composition & Configs (`src/app/`): 50
   - Storage Adapters & Workers (`src/storage/`): 47
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 67
-  - UI Screens & Modals (`src/components/`): 294
+  - UI Screens & Modals (`src/components/`): 295
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -129,7 +129,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (628)
+## 2. Content-Specific Modules (629)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (164)
 
@@ -485,7 +485,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (294)
+### Content-Specific UI Screens & Modals (`src/components/`) (295)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -635,6 +635,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/hub/HubHeader.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/HubImportsPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/HubSyncPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/hub/RestoreResultCard.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/useHubBackupActions.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/useHubImportActions.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/HumanAttentionRegisterPage.tsx` | Content-specific React screen, panel, or modal component. |

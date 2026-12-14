@@ -65,6 +65,11 @@ export interface useHubBackupActionsParams {
   setBackupFeedback: Dispatch<SetStateAction<string | null>>;
   setImportError: Dispatch<SetStateAction<string | null>>;
   setImportFeedback: Dispatch<SetStateAction<string | null>>;
+  /**
+   * The restore's summary lines, handed to the card that outlives this panel. When a caller does not
+   * pass it, the lines go to `importFeedback` as before, so no caller loses the words.
+   */
+  onRestoreSummary?: (lines: string[]) => void;
   setPendingHeavyZipExport: Dispatch<SetStateAction<"complete" | "photos" | null>>;
   setPendingLargeRestore: Dispatch<SetStateAction<{ file: File; kind: "archive" | "sqlite"; mode?: "merge" | "replace" | undefined; } | null>>;
   setPendingRestoreInspection: Dispatch<SetStateAction<{ inspection: PreRestoreArchiveInspection; mode: "merge" | "replace"; jsonText?: string | undefined; archiveBytes?: Uint8Array<ArrayBufferLike> | undefined; sqliteBytes?: Uint8Array<ArrayBufferLike> | undefined; } | null>>;
@@ -116,6 +121,7 @@ export function useHubBackupActions({
   setBackupFeedback,
   setImportError,
   setImportFeedback,
+  onRestoreSummary,
   setPendingHeavyZipExport,
   setPendingLargeRestore,
   setPendingRestoreInspection,
@@ -553,6 +559,19 @@ export function useHubBackupActions({
     }
   };
 
+  /**
+   * Hands the restore's words to the card when there is one, and otherwise to this panel's own line.
+   * The panel's line is cleared in the first case: the card is where the words live now.
+   */
+  const publishRestoreSummary = (lines: string[]) => {
+    if (onRestoreSummary) {
+      onRestoreSummary(lines);
+      setImportFeedback(null);
+      return;
+    }
+    setImportFeedback(lines.join('\n'));
+  };
+
   const handleConfirmPendingRestore = async () => {
     if (!pendingRestoreInspection) return;
     await restoreCommitLock.runLocked(async () => {
@@ -566,13 +585,13 @@ export function useHubBackupActions({
       try {
         if (pending.sqliteBytes) {
           await onImportSqliteBytes(pending.sqliteBytes);
-          setImportFeedback(`Restored SQLite database "${pending.inspection.fileName}".`);
+          publishRestoreSummary([`Restored SQLite database "${pending.inspection.fileName}".`]);
         } else if (pending.jsonText !== undefined) {
           const summaryLines = await onImportJson(pending.jsonText, pending.mode);
-          setImportFeedback(
+          publishRestoreSummary(
             summaryLines && summaryLines.length > 0
-              ? summaryLines.join('\n')
-              : `${pending.mode === 'replace' ? 'Restored' : 'Merged'} JSON backup "${pending.inspection.fileName}".`
+              ? summaryLines
+              : [`${pending.mode === 'replace' ? 'Restored' : 'Merged'} JSON backup "${pending.inspection.fileName}".`]
           );
         } else if (pending.archiveBytes) {
           const summaryLines = await onImportBackupArchive(
@@ -580,10 +599,10 @@ export function useHubBackupActions({
             pending.inspection.fileName,
             pending.mode
           );
-          setImportFeedback(
+          publishRestoreSummary(
             summaryLines && summaryLines.length > 0
-              ? summaryLines.join('\n')
-              : `${pending.mode === 'replace' ? 'Restored' : 'Merged'} archive "${pending.inspection.fileName}".`
+              ? summaryLines
+              : [`${pending.mode === 'replace' ? 'Restored' : 'Merged'} archive "${pending.inspection.fileName}".`]
           );
         }
         setPendingRestoreInspection(null);
