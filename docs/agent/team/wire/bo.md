@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 16:57 CST — bo
+
+- Did: Added a real carrier-flag round trip to the phone list: step 5A uses the app's own Timestamped Full Backup (.JSON) out and back through Restore / Replace, and names where the keeper reads Confirmed Carrier Of; 5B keeps the bloat export. Walked the Settings kilogram path and wrote step 10's exact words.
+- Ref: That the carrier flag has no door on a keeper build: genetics is hidden in MODULE_STATUS and on the keep-off list, so 5A says write 'no flag box anywhere' when the box is absent.
+- Do not repeat: Kim's two phones tonight; a decision if 5A should run on a build with genetics on.
+
 ### 2026-12-14 15:41 CST — bo
 
 - Did: Marked the phone test list for tonight: a fourth table column says safe or wait per step against the four defects being fixed in another chat, each wait step carries a What bad looks like line named by defect number, and two wait steps were added (the same file imported twice, a weight typed in kg)
