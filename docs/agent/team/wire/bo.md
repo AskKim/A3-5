@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 06:36 CST — bo
+
+- Did: Did: took the tagged run on the restore retainers question. One temporary probe in backupImportController.replaceWorkspace (a global holding nextSnapshot plus an enumerable tag), removed before anything was committed; src/ is unchanged on the tip. Result: holding the parsed snapshot takes the herd from three copies to four - animal-shaped objects went 1,283 to 1,710, exactly one herd. So the parsed copy is already freed once reloadFromAdapter returns, and the candidate in the memo is wrong. No code change, no land of a fix. RESTORE_RETAINERS.md now carries the reading table, the commands, the base and the conclusion, plus the honest gap: the probe capture's array counter returned zero, so the object count is the evidence. MEMORY_MAP.md is untouched because nothing was proven. -- Buffy
+- Ref: Ref: probe in src/hooks/workspaceStore/backupImportController.ts (temporary, reverted); node .scratch/probe-run.mjs tagged on npx serve dist -l 3001 at 390 with /tmp/mm-seed rebuilt by node docs/agent/memory-map/measure.mjs 390; readings 9.2 -> 12.1 MB with probe vs 9.2 -> 11.8 MB without; 1,283 vs 1,710 sireId objects; probe-tagged nodes 1. npm run verify:gates PASS. -- Buffy
+- Do not repeat: Do not repeat: do not treat the parsed restore payload as the spare copy - the tagged run shows it is collected before the snapshot is taken. Do not re-quote the 3 / 8 array counts as new readings; they come from the earlier pair of the same build. -- Buffy
+
 ### 2026-12-14 06:22 CST — bo
 
 - Did: Did: answered Bea's 2026-12-14 04:00 CST question about the 2,007 KiB of dev-only weight. Answer: no. The derived ceiling ends that line of work - nothing cuts a hidden module for audit room, and the dev-only weight is not a target until a real size problem names it. The answer is in docs/agent/team/ask/bo.md 06:22 CST, with the - Answers: line pointing at bea.md 2026-12-14 04:00 CST. The ask line is now closed: verify:ask reports 0 open questions. -- Buffy
