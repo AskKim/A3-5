@@ -32,7 +32,7 @@ Kim's decision, in her words:
   keeper build must not offer an import we cannot prove. It is also on the keep-off list in
   [`MODULE_KEEP_OFF.md`](../MODULE_KEEP_OFF.md), and `npm run verify:keep-off` fails if it is active
   again, so a later run cannot switch it back on without a decision. Its reader, its tests and its
-  sample stay in the tree. D1 of [`FIRST_TEN_MINUTES_WALK.md`](../FIRST_TEN_MINUTES_WALK.md) (the Evans
+  sample stay in the tree. D1 of [`FIRST_TEN_MINUTES_WALK.md`](../WALK_FINDINGS.md) (the Evans
   chart has no importer in this build) is true again on purpose, and it is not a regression.
 
 No Evans or Everbreed import is claimed to work until a real export file from that service has been

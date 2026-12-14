@@ -322,10 +322,10 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         summary:
           'Conflict-supersede wording, the CSV locale for a lone dot triplet, weight round-trip exactness, and what a permission-less write 403 means each change visible behaviour for real records.',
         action:
-          'Read the measured evidence and both directions in `docs/agent/SWEEP_ALREADY_RULED_OUT.md` and pick a side for each.',
+          'Read the measured evidence and both directions in `docs/agent/SWEEP_RULED_OUT_AND_PHASES.md` and pick a side for each.',
         doneWhen: 'Each of the four calls is recorded in place of its open question.',
         tier: 'soft',
-        evidence: [{ path: 'docs/agent/SWEEP_ALREADY_RULED_OUT.md', contains: 'Still open' }],
+        evidence: [{ path: 'docs/agent/SWEEP_RULED_OUT_AND_PHASES.md', contains: 'Still open' }],
       },
       {
         id: 'decision-install-budget-room',
@@ -397,10 +397,10 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'Choose the shape: bring the economics screen back, show the acquisition cost and a running total on the animal page, or say cost is stored only for an export and keep it out of the app.',
         doneWhen: 'The chosen shape is written down, and every screen a keeper can reach matches it.',
         tier: 'soft',
-        note: 'Raised by the 2026-12-13 keeper walk, row 13 of docs/agent/KEEPER_WALK_2026-12-13.md.',
+        note: 'Raised by the 2026-12-13 keeper walk, row 13 of docs/agent/WALK_FINDINGS.md.',
         evidence: [
           { path: 'src/app/moduleHiderIds.ts', contains: "economics: 'hidden'" },
-          { path: 'docs/agent/KEEPER_WALK_2026-12-13.md', contains: 'appears nowhere else' },
+          { path: 'docs/agent/WALK_FINDINGS.md', contains: 'appears nowhere else' },
         ],
       },
       {
@@ -412,10 +412,10 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'Either give each one a page and a door, or switch the module off in the one word the registry asks for, so a keeper is never offered a screen that does not answer.',
         doneWhen: 'Every module marked active either answers at its own address or is switched off.',
         tier: 'soft',
-        note: 'Raised by the 2026-12-13 keeper walk, row 18 of docs/agent/KEEPER_WALK_2026-12-13.md.',
+        note: 'Raised by the 2026-12-13 keeper walk, row 18 of docs/agent/WALK_FINDINGS.md.',
         evidence: [
           { path: 'src/app/moduleHiderIds.ts', contains: "tasks: 'active'" },
-          { path: 'docs/agent/KEEPER_WALK_2026-12-13.md', contains: 'no door anywhere' },
+          { path: 'docs/agent/WALK_FINDINGS.md', contains: 'no door anywhere' },
         ],
       },
       {
@@ -428,9 +428,9 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         doneWhen:
           'The first screen a new keeper sees says the same thing at both widths in the words they use.',
         tier: 'soft',
-        note: 'Raised by the 2026-12-13 keeper walk, row 21 of docs/agent/KEEPER_WALK_2026-12-13.md.',
+        note: 'Raised by the 2026-12-13 keeper walk, row 21 of docs/agent/WALK_FINDINGS.md.',
         evidence: [
-          { path: 'docs/agent/KEEPER_WALK_2026-12-13.md', contains: 'JS heap limit' },
+          { path: 'docs/agent/WALK_FINDINGS.md', contains: 'JS heap limit' },
           { path: 'src/engine/primitives/deviceCapabilityTiers.ts', contains: 'JS heap limit' },
         ],
       },

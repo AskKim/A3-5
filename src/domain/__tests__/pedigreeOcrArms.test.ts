@@ -9,7 +9,7 @@
  *
  * Row D2 of `workorder-coverage-repo-sweep-3`. Both behaviours are driven through the module's own
  * exports (`parsePedigreeOcrResult`, `buildPlatformImportPreviewFromOcrDrafts`). The two arms that stay
- * dark are recorded in `docs/agent/COVERAGE_DARK_LINES.md`: line 748 (a slot map naming an animal that
+ * dark are recorded in `docs/agent/COVERAGE.md`: line 748 (a slot map naming an animal that
  * was never created) and line 767 (a match map naming an animal that is not in the batch).
  */
 

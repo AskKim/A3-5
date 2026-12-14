@@ -147,7 +147,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 - Did: walked the built app as a first-time keeper at 390 and 1280 (`npm run preview`, one fresh
   profile per width, storage cleared first): first open, name a workspace, add a doe, add a buck as her
-  sire, look at the pedigree, take a backup. 16 findings are in `docs/agent/WALK_FIRST_TIME_KEEPER.md`,
+  sire, look at the pedigree, take a backup. 16 findings are in `docs/agent/WALK_FINDINGS.md`,
   findings only, nothing fixed. The worst three: nothing says what to do next after setup (the species
   card is 1,304 px down at 390, and at 1280 the device card fills the first screen with RAM and CPU
   numbers); the Sire/Dam fields are inside a collapsed "More details (optional) — pedigree, registry
@@ -241,7 +241,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 - Did: wrote `docs/agent/FRIEND_READY_FLOOR.md` — the short list a dogfooder needs before the V3 tag:
   7 rows marked must and 21 marked can wait, every row traced to a finding in
-  `docs/agent/KEEPER_WALK_2026-12-13.md` or one of the two proofs that walk did not take. Added its
+  `docs/agent/WALK_FINDINGS.md` or one of the two proofs that walk did not take. Added its
   `docs/README.md` row; `audit:docs` and `verify:gates` are green.
 - Ref: `docs/agent/FRIEND_READY_FLOOR.md`, `docs/README.md`; on top of `275a48a34`.
 - Do not repeat: do not re-derive a V3 must list from scratch — the floor is 7 must (M1–M7) and 21

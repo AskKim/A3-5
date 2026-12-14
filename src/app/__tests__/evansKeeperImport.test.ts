@@ -10,7 +10,7 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * `docs/agent/team/STATE_OF_PLAY.md` carries the gate and the needs list. D1 of
- * `docs/agent/FIRST_TEN_MINUTES_WALK.md` (a keeper with an Evans chart finds no importer in the
+ * `docs/agent/WALK_FINDINGS.md` (a keeper with an Evans chart finds no importer in the
  * build) is true again on purpose: the old version of this test required the module to be `active`,
  * which is the scope Kim changed. The gate now runs the other way: if the module is switched on
  * before a real export proves it, the first two assertions fail. The fixture

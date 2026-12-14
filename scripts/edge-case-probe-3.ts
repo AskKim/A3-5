@@ -9,7 +9,7 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Drives the built app (`dist/`, base `/`) in Chromium at 390×844. Every mode prints a plain
- * transcript that can be quoted in `docs/agent/EDGE_CASE_SWEEP.md`.
+ * transcript that can be quoted in `docs/agent/WALK_FINDINGS.md`.
  *
  * Run: npx vite build --base=/ && npx vite preview --port 4173 --host 0.0.0.0 &
  *      npx tsx scripts/edge-case-probe-3.ts --first-day

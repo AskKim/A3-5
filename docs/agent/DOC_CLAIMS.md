@@ -15,8 +15,8 @@ npm run check:doc-claims
 
 It prints one line per claim it cannot back — the file, the line, the thing named and what is wrong —
 and exits non-zero when it finds any. On the tree that added this command it finds two, and both are
-true: `docs/agent/COVERAGE_DARK_LINES.md` still names `src/domain/importers/pedigreeImportCore.ts`,
-which the cold-store rename removed, and `docs/agent/SWEEP_ALREADY_RULED_OUT.md` tells a reader to run
+true: `docs/agent/COVERAGE.md` still names `src/domain/importers/pedigreeImportCore.ts`,
+which the cold-store rename removed, and `docs/agent/SWEEP_RULED_OUT_AND_PHASES.md` tells a reader to run
 `npm run regen:entries`, which `package.json` does not define. They are plan rows, not fixes here.
 
 **It is not in the gates, and it should stay out.** A text check cannot tell a real sentence from a

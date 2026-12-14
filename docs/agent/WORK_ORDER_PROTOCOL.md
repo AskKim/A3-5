@@ -25,7 +25,7 @@ Whenever project rules are loaded for a coding task ([§7](../../AGENTS.md#7-cha
   `--with-children`; `verify:plans` fails a child whose parent is not live under the same label.
   [`docs/agent/PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md).
 - **Sync at each block boundary.** `npm run plans:sync` before a plan's first step and after each top-level block; what each check enforces and how a block ends: [`AGENTS.md` §8](../../AGENTS.md#8-turn-end-handoff-line-required).
-- **Landing Authority, then the next claim.** Policy, guardrails and the `npm run land` recipe are [`AGENTS.md` §8](../../AGENTS.md#8-turn-end-handoff-line-required); the train and its quarantine: [`LANDING_WINDOW.md`](./LANDING_WINDOW.md). Before claiming a new plan, fetch `main` and confirm the previous run's work is in it (a merge commit counts); when it is not — an unpushed branch or a pending queue item — finish that landing first.
+- **Landing Authority, then the next claim.** Policy, guardrails and the `npm run land` recipe are [`AGENTS.md` §8](../../AGENTS.md#8-turn-end-handoff-line-required); the train and its quarantine: [`LANDING_WINDOW.md`](LANDING.md). Before claiming a new plan, fetch `main` and confirm the previous run's work is in it (a merge commit counts); when it is not — an unpushed branch or a pending queue item — finish that landing first.
 - Example, this chat's own plan still open: `PLANS: mine=<topic> claimed=<n> open=<n>` / … / `Landed: <sha> on main` / `Need from you: continue — next slice: <row>.`
 
 ## Auto Work Order for Complex Features & "Write and Build a Work Order"

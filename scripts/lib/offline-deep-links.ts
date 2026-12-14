@@ -123,6 +123,6 @@ export function missingBrowserMessage(reason: string): string {
     `Chromium did not start: ${reason}. ` +
     'Install it with `npx playwright install chromium`, then its OS libraries with ' +
     '`npx playwright install --with-deps chromium`; on a host without root, ' +
-    '`docs/agent/BROWSER_GATES_ROOTLESS.md` has the recipe. A missing browser is a failure, not a skip.'
+    '`docs/agent/BROWSER_EVIDENCE.md` has the recipe. A missing browser is a failure, not a skip.'
   );
 }
