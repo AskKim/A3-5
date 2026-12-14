@@ -28,27 +28,34 @@ vi.mock('sql.js/dist/sql-wasm.wasm?url', () => ({
 }));
 
 const written = vi.hoisted(() => ({ bytes: 0, writes: 0 }));
+/** The faked IndexedDB lane: the one owner reads back what it wrote. */
+const idbState = vi.hoisted(() => new Map<string, unknown>());
 
 vi.mock('../sqliteIdbPersistence', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../sqliteIdbPersistence')>();
+  const record = (key: string, value: unknown) => {
+    idbState.set(key, value);
+    if (key !== actual.IDB_PRIMARY_KEY) return;
+    const size =
+      value instanceof Uint8Array
+        ? value.byteLength
+        : typeof value === 'string'
+          ? value.length
+          : 0;
+    written.bytes += size;
+    written.writes += 1;
+  };
   return {
     ...actual,
-    idbGet: async () => undefined,
-    idbDelete: async () => undefined,
-    idbSet: async () => undefined,
+    idbGet: async <T,>(key: string): Promise<T | undefined> => idbState.get(key) as T | undefined,
+    idbDelete: async (key: string) => {
+      idbState.delete(key);
+    },
+    idbSet: async (key: string, value: unknown) => {
+      record(key, value);
+    },
     idbSetAtomic: async (entries: Array<{ key: string; value: unknown }>) => {
-      for (const entry of entries) {
-        if (entry.key !== actual.IDB_PRIMARY_KEY) continue;
-        const value = entry.value;
-        const size =
-          value instanceof Uint8Array
-            ? value.byteLength
-            : typeof value === 'string'
-              ? value.length
-              : 0;
-        written.bytes += size;
-        written.writes += 1;
-      }
+      for (const entry of entries) record(entry.key, entry.value);
     },
   };
 });
@@ -93,6 +100,8 @@ function datasetOfSize(rows: number): StorageStressDataset & { total: number } {
 }
 
 async function freshAdapter(): Promise<WebSqliteAdapter> {
+  // A fresh device for every size: no database and no counters carried over.
+  idbState.clear();
   const adapter = new WebSqliteAdapter();
   await adapter.initialize({ lightweightPhotos: true });
   await adapter.replaceSnapshot(makeEmptySnapshot());

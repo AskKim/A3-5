@@ -829,8 +829,9 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
           </div>
           <p className="max-w-2xl text-xs leading-relaxed text-[var(--workspace-muted)]">
             Writes fake herd records into their own species so you can see where this device breaks.
-            The app keeps the whole database in memory and writes it out whole whenever fast storage
-            is unavailable, which is every browser and every Apple device.
+            One owner keeps the database under <code className="font-mono">/db</code> in the browser
+            file system, or in IndexedDB on an older browser. Every save waits until it is written
+            and read back the same, and every screen sees the rows the moment they change.
           </p>
         </div>
         <button type="button" onClick={onBackToAdmin} className={BUTTON_CLASS}>
