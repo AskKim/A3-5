@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 03:42 CST — bo
+
+- Did: Proved where a real Restore / Replace puts the heap seed and made the harness write it there. One real restore of the 427-animal backup JSON on the keeper build left OPFS db/pedigree_master.sqlite at 561152 B of SQLite format 3, IndexedDB pedigree_local_db.sqlite_files holding pedigree_fallback_json as a structured-clone object of 427 animals (512931 B of JSON text) plus pedigree_write_epoch, one 513083 B rolling snapshot, and a 16458 B monthly vault zip. seed.mjs now runs seed-backup.ts for the JSON, opens the app origin with its scripts blocked, writes that record, and reloads, so the keeper build's own boot recovery builds the SQLite image with no click and no app seam; csv-importer is active again, so the import step uses the spreadsheet reader's own file input, and every step marks its boot stable so the crash-loop card cannot hide the page. Re-ran from a clean state at 390 and 1280 and wrote all eight numbers into docs/agent/MEMORY_MAP.md with the command, the stored-shape proof and the statement that they are the keeper build.
+- Ref: Clean run proved: rm -rf /tmp/mm-seed /tmp/mm-run-390 && node docs/agent/memory-map/measure.mjs 390 printed seed built with 427 animals then 8.7 / 9.6 / 9.8 / 11.6 / 11.3 / 12.5 / 13.4 / 10.4 MB, every step marker seen; 1280 printed 8.7 / 9.6 / 9.8 / 11.6 / 11.3 / 12.5 / 13.4 / 10.3 MB; verify:gates, audit:docs 0 findings, tsc 0; no src/, no chunk budget, no deploy.
+- Do not repeat: Do not add an app seam for seeding: the harness writes the app's own pedigree_fallback_json record and the boot side is findRecoveredBackupSnapshot. Do not write an empty workspace before the record, or the empty SQLite shell wins on boot. Do not quote these numbers as a phone reading.
+
 ### 2026-12-14 02:19 CST — bo
 
 - Did: Built the first half of the JSON seed: docs/agent/memory-map/seed-backup.ts runs UniversalPedigreeImporter.parse over herd-large-427.csv and serialises with exportWorkspaceBackupJson, so [memory-map] seed backup written to /tmp/mm-seed/seed-backup.json (Active (300), 427 animals) printed 'seed backup written (Active (300), 427 animals)', 534 KB, no browser and no click; it refuses any count but 300.

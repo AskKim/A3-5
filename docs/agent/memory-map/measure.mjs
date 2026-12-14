@@ -6,9 +6,11 @@
  * Keeper build served at http://127.0.0.1:3001 (base `/`); one copied browser profile per width so
  * every run starts from the same 427-animal workspace. Forced collection before each reading.
  */
-// Run: node docs/agent/memory-map/measure.mjs 390
-// The seed holds 427 animals (300 active + 127 deep-tree ancestors) and is built by `seed.mjs` from
-// the CSVs beside this file; each run copies it so the steps start from the same workspace.
+// Run from a clean state: rm -rf /tmp/mm-seed /tmp/mm-run-390 && node docs/agent/memory-map/measure.mjs 390
+// The seed holds 427 animals (300 active + 127 deep-tree ancestors). `seed.mjs` builds it with no
+// click: `seed-backup.ts` writes the herd as one backup JSON, and `seed.mjs` writes that JSON into
+// the app's own IndexedDB fallback record on the app origin, so the keeper build's boot recovery
+// builds its SQLite image itself. Each run copies that profile so every step starts the same way.
 import { chromium } from 'playwright';
 import { writeFileSync, mkdirSync, existsSync, rmSync, cpSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -74,9 +76,37 @@ async function readHeap(label, marker) {
   return row;
 }
 
+// Every reading is a fresh page load, and the app's boot guard counts a load that moves on without
+// its "boot is stable" mark as an interrupted startup; three of those inside 60 seconds trip the
+// crash-loop card and hide the screen behind it. A keeper sees the same card and presses its one
+// button, so the harness does the same: mark the boot stable when the page offers it, and if the
+// card is already up, press "Reload Clean App" and wait for the app.
+const settleBoot = async () => {
+  await page.evaluate(() => {
+    try {
+      window.__PEDIGREE_MARK_BOOT_STABLE__?.();
+    } catch {
+      // A page without the guard has nothing to mark.
+    }
+  });
+  const reload = page.getByRole('button', { name: /Reload Clean App/i });
+  if (await reload.count()) {
+    await reload.first().click({ timeout: 30000 }).catch(() => {});
+    await page.waitForTimeout(7000);
+    await page.evaluate(() => {
+      try {
+        window.__PEDIGREE_MARK_BOOT_STABLE__?.();
+      } catch {
+        // Nothing to mark after a reload that did not finish.
+      }
+    });
+  }
+};
+
 const go = async (path, ms = 6000) => {
   await page.goto(BASE + path, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(ms);
+  await settleBoot();
 };
 
 await go('', 9000);
@@ -135,7 +165,24 @@ const pickCsvFile = async (pattern, file) => {
   throw new Error(`the Import / Export hub showed no ${pattern} control`);
 };
 await go('import-export/', 6000);
-await pickCsvFile(/Select CSV/i, join(here, 'import-100.csv'));
+// The staged-import file input is the spreadsheet reader's: it is the only one whose accept list
+// names `.csv`. Setting the file on that input skips a click that a long hub page under load
+// sometimes swallows.
+try {
+  await page.getByText(/Import \/ Export Hub/i).first().waitFor({ timeout: 60000 });
+  await page
+    .locator('input[type=file][accept*=".csv"]')
+    .last()
+    .setInputFiles(join(here, 'import-100.csv'), { timeout: 60000 });
+} catch (error) {
+  const seen = await page.evaluate(() => ({
+    path: location.pathname,
+    inputs: [...document.querySelectorAll('input[type=file]')].map((i) => i.accept),
+    text: document.body.innerText.slice(0, 600),
+  }));
+  console.log('step 6 could not stage the CSV:', JSON.stringify(seen, null, 1));
+  throw error;
+}
 await page.waitForTimeout(9000);
 await page.getByRole('button', { name: /Merge 100 Animals/i }).click({ timeout: 30000 });
 await page.waitForTimeout(12000);
