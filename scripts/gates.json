@@ -41,6 +41,7 @@
   "verify:wire-index",
   "verify:ask",
   "verify:ask-index",
+  "verify:field-owners",
   "verify:landing-tree",
   "verify:sweep-parity",
   "verify:sweep-hygiene",
