@@ -177,6 +177,9 @@ jobs:
       - name: Verify no keep-off module is active in the keeper build
         run: npm run verify:keep-off
 
+      - name: Verify every import sample is labelled as invented here
+        run: npm run verify:fixtures
+
       - name: Verify the one open adapter handle has exactly its two callers
         run: npm run verify:active-adapter
 

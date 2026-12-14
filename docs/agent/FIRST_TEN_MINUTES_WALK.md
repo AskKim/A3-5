@@ -172,14 +172,15 @@ whose row is one cell long is a normal spreadsheet mistake. The kept fixture is 
 
 ### Fixtures (kept)
 
-`docs/fixtures/import-samples/` — three small files, all of them real import shapes, none in a format
-the app does not read:
+`docs/fixtures/import-samples/` — three small files, all written here by hand for this walk, none of
+them exported by Evans Software or Everbreed, and none in a format the app does not read. Each one is
+labelled in [`README.md`](../fixtures/import-samples/README.md).
 
 | File | Shape | What the app makes of it |
 | --- | --- | --- |
 | `willow-lane-rabbits.csv` | 5 rabbits, 11 columns in the app's own header words (`Name,Tattoo,Sex,Breed,DOB,Sire,Dam,Weight,Weight Unit,Pen,Notes`), three of them with both parents named | 5 animals, 6 parent links, 11/11 columns matched, 0 warnings |
-| `everbreed-rabbits.csv` | Everbreed's own headers (`Rabbit ID,Name,Ear #,Sex,Breed,Date of Birth,Sire,Dam,Color,Date Acquired,Notes`), 4 rabbits, sire and dam by name | 4 animals; 9/11 columns matched; `Rabbit ID` and `Date Acquired` unmapped; sire and dam linked to the existing animals |
-| `evans-copper-cp-1.htm` | An Evans/ARBA chart page, 7 animals, rowspan/colspan table, the same shape the Evans reader's own tests use | Nothing in this build: the Evans module is hidden, so the page answers `Skipped "evans-copper-cp-1.htm": this importer reads spreadsheets and JSON, not Evans .HTM pedigrees.` |
+| `everbreed-rabbits.csv` | The headers Everbreed's pages describe, copied by us into a file we wrote (`Rabbit ID,Name,Ear #,Sex,Breed,Date of Birth,Sire,Dam,Color,Date Acquired,Notes`), 4 invented rabbits, sire and dam by name | 4 animals; 9/11 columns matched; `Rabbit ID` and `Date Acquired` unmapped; sire and dam linked to the existing animals |
+| `evans-copper-cp-1.htm` | An Evans/ARBA style chart page we wrote, 7 invented animals, rowspan/colspan table, the same shape the Evans reader's own tests use | Nothing in this build: the Evans module is hidden, so the page answers `Skipped "evans-copper-cp-1.htm": this importer reads spreadsheets and JSON, not Evans .HTM pedigrees.` |
 
 ### What each import asked for
 

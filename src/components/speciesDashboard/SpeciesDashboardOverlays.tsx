@@ -321,7 +321,7 @@ export function SpeciesDashboardSettingsSection({
             title={
               isAppRouteEnabled('binder-export')
                 ? 'Downloads timestamped .ZIP with species JSON, records CSV, organized photos, and a Printable Binder (.HTM)'
-                : 'Downloads timestamped .ZIP with species JSON, records CSV, and organized photos (Printable Binders are switched off)'
+                : 'Downloads timestamped .ZIP with species JSON, records CSV, and organized photos'
             }
             className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
