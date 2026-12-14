@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 07:13 CST — bo
+
+- Did: docs: the hidden-boot allowlist caveat now reads the same on all three pages that name the path — START_AS_A_NEW_ASSISTANT, HIDE_MODULE and the verify:hidden-boot row of scripts/README — so the file exists only when an exemption is needed and verify:hidden-boot reads an absent file as no exemptions
+- Ref: this landing; the whole tree was searched for scripts/hidden-boot-allowlist.json and those three pages are the only ones; nothing outside docs changed
+- Do not repeat: do not describe the allowlist as an existing file, and do not hand-edit wire/INDEX.md; the record pages (LANDED.md, wire/bo.md) keep their own history line
+
 ### 2026-12-14 07:06 CST — bo
 
 - Did: docs: the new-assistant page is back in line with the tree — the reading list names the wire index and WIRE_HOWTO (and says WIRE.md is a signpost only), the ask line, CHANNEL, the newest rulings page, and the memory-and-restore block with the commands behind its numbers; the quarantine rule now matches LANDING_WINDOW, and scripts/hidden-boot-allowlist.json is named as a file that does not exist yet
