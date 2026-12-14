@@ -91,6 +91,48 @@ export function formatPrintPreviewFileError(
 /** The domain-branded stage element the scoped CSS is rewritten to target. */
 const PRINT_STAGE_SELECTOR = '#workspace-print-stage';
 
+/**
+ * How long the dialog waits on a share that has not answered. A browser can offer a share sheet and
+ * leave `navigator.share()` pending for ever — no sheet, no error, no event — and the dialog then sat
+ * on `Sharing...` with both downloads shut for the rest of the session (F10-2). Twenty seconds is
+ * longer than picking a target takes on a phone and short enough that a keeper is never stuck.
+ */
+export const SHARE_ANSWER_TIMEOUT_MS = 20_000;
+
+/**
+ * Ends an attempt that never settles. The returned promise settles with the attempt, or fails with a
+ * plain sentence once `timeoutMs` passes with no answer; a late answer to an attempt already given up
+ * on is ignored, so the dialog cannot be told twice.
+ */
+export function guardShareAttempt<T>(attempt: Promise<T>, timeoutMs: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      reject(
+        new Error(
+          `The share sheet did not answer within ${Math.round(timeoutMs / 1000)} seconds`
+        )
+      );
+    }, timeoutMs);
+    attempt.then(
+      (value) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error: unknown) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        reject(error);
+      }
+    );
+  });
+}
+
 export async function runPrintPreviewFileAction(params: {
   action: PrintPreviewFileActionKind;
   filename: string;
@@ -548,12 +590,15 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
 
   const handleShareHtm = () =>
     executeFileAction('share', () =>
-      shareTextFileOrDownload({
-        filename,
-        content: htmlContent,
-        mimeType: 'text/html',
-        title,
-      })
+      guardShareAttempt(
+        shareTextFileOrDownload({
+          filename,
+          content: htmlContent,
+          mimeType: 'text/html',
+          title,
+        }),
+        SHARE_ANSWER_TIMEOUT_MS
+      )
     );
 
   const handlePrint = () => {
