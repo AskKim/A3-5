@@ -50,8 +50,8 @@ afterEach(() => {
 });
 
 describe('the wire keeps one file per author', () => {
-  it('signs six short names, casey included', () => {
-    expect(WIRE_AUTHORS).toEqual(['bea', 'bo', 'terry', 'jamie', 'frank', 'casey']);
+  it('signs six short names, casey included, plus the shared chats file', () => {
+    expect(WIRE_AUTHORS).toEqual(['bea', 'bo', 'terry', 'jamie', 'frank', 'casey', 'chats']);
   });
 
   it('keeps two authors’ entries intact and regenerates one index that holds both', () => {
@@ -129,5 +129,29 @@ describe('the wire keeps one file per author', () => {
     expect(() =>
       appendWireEntry({ root, author: 'Buffy A', did: 'x', ref: 'y', waits: 'z' })
     ).toThrow(/signs as bea/);
+  });
+
+  it('signs a chat label, and refuses a missing one or a person’s name', () => {
+    const root = makeWire();
+    appendWireEntry({
+      root,
+      author: 'chats',
+      chat: 'freebuff/e05d8ada',
+      did: 'added the chat door to the wire',
+      ref: 'chat fixture',
+      waits: 'nobody',
+      at: new Date('2026-12-13T16:00:00-06:00'),
+    });
+    const chats = read(root, `${WIRE_DIR}/chats.md`);
+    expect(chats).toContain('— chats (chat: freebuff/e05d8ada)');
+    expect(chats).toContain('- Chat: freebuff/e05d8ada');
+
+    expect(() => appendWireEntry({ root, author: 'chats', did: 'x', ref: 'y', waits: 'z' })).toThrow(
+      /--author chats needs --chat/
+    );
+    expect(() =>
+      appendWireEntry({ root, author: 'chats', chat: 'Frank', did: 'x', ref: 'y', waits: 'z' })
+    ).toThrow(/is a person's name/);
+    expect(read(root, `${WIRE_DIR}/chats.md`)).toBe(chats);
   });
 });
