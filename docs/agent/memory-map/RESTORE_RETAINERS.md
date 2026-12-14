@@ -149,3 +149,35 @@ arrays it is, so this is a named candidate, not a proven removal. What a fix wou
 `backupImportController.replaceWorkspace`, releasing `nextSnapshot` before the reload and making the
 same call with the probe global in place to watch the copies go from three to two. No code was
 changed in this turn.
+
+### The tagged run: the parsed copy is not the spare (disproven)
+
+Taken 2026-12-14 on a branch, keeper build (`npm run build`, base `/`), 390 × 844, the map's
+427-animal seed. One temporary probe only, removed before anything landed:
+`globalThis.__restoreProbe = nextSnapshot` plus an enumerable `__probeTag` on `nextSnapshot`, set in
+`backupImportController.replaceWorkspace` just before `ports.replaceSnapshot`. Then one Restore /
+Replace of the hub's own timestamped `.JSON` backup, forced collection, 900 ms settle, one snapshot.
+
+| Reading | Without the probe (earlier pair) | With the probe |
+| --- | --- | --- |
+| `performance.memory.usedJSHeapSize` before the restore | 9.2 MB | 9.2 MB |
+| `performance.memory.usedJSHeapSize` after the restore | 11.8 MB | 12.1 MB |
+| Objects carrying a `sireId` edge | 1,283 | 1,710 |
+| Nodes carrying the `__probeTag` edge | 0 | 1 |
+
+1,710 − 1,283 = 427, exactly one herd. So holding the parsed snapshot **adds a fourth copy**: the
+parsed copy is already gone once `reloadFromAdapter()` returns, and the three copies are something
+else. **The candidate is wrong** — there is nothing to release in `replaceWorkspace`, and the real fix
+is not there.
+
+One honest gap in this capture: the probe run counted **zero** 427-entry arrays on both the `animals`
+and the other-owner side, where the earlier capture of the same build counted 3 under `animals` and 8
+elsewhere. The array count came back wrong from that run's scratch counter, so the evidence here is the
+animal-object count (1,283 → 1,710), which answers the same question and is the number quoted above.
+The counts of 3 and 8 stand from the earlier capture and are not re-quoted as new readings.
+
+`MEMORY_MAP.md` is unchanged: nothing was proven, so no line moves there.
+
+What would name the real spare: the same tagged method, one copy at a time — tag `params.incoming`
+before it is written, and tag the snapshot `reloadFromAdapter()` returns — with the unminified build so
+the frames are readable. Then whichever tag is on a copy that no screen reads is the spare.
