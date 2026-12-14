@@ -135,6 +135,9 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
     getSandboxModuleOverrides
   );
   const geneticsOn = isModulePanelOn('genetics');
+  // Surface gate only: the direction and amount stay in the bindings hook, so a fee typed before
+  // the module was hidden is still in the submit payload. No copy names the switch, because a
+  // keeper cannot reach it.
   const economicsOn = isAppRouteEnabled('economics');
   const quickSireBlank = quickSireName.trim() === '';
   const quickDamBlank = quickDamName.trim() === '';
@@ -377,8 +380,8 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4">
-            {economicsOn ? (
+          {economicsOn && (
+            <div className="grid grid-cols-1 gap-4">
               <>
                 <div>
                   <label
@@ -423,14 +426,8 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                   </div>
                 )}
               </>
-            ) : (
-              // Surface gate only: the direction and amount stay in the bindings hook, so a fee
-              // typed before the module was hidden is still in the submit payload.
-              <p className="text-[11px] text-[var(--workspace-muted)]">
-                Turn on the Economics module to record a stud / service fee.
-              </p>
-            )}
-          </div>
+            </div>
+          )}
 
           <input
             type="text"

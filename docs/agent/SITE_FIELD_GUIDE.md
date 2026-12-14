@@ -390,9 +390,10 @@ Hidden: `herdboss`, `evans-importer`, `pedigree-cards`, `cage-cards`, `binder-ex
 Follow-the-owner: `prompts`, `suggestions`, `hider-helper`, `workflows` follow `admin`; `growth` follows
 `breeding`. `home`, `settings` and `development` are shell routes with no module status.
 
-Consequence for anyone reading screenshots or copy: a visible sentence can describe a hidden module
-("Turn on the Economics module to record a stud / service fee"; the Reports nav item is absent; the wool
-panel is still mounted in the animal page). That is the switch working, not a bug in the sentence.
+Consequence for anyone reading screenshots or copy: a visible screen can still mention a hidden module
+(the Reports nav item is absent; the wool panel is still mounted in the animal page). That is the switch
+working. Copy that names a hidden module's switch is a bug: the Breeding form no longer says "Turn on the
+Economics module", because no keeper can reach that switch.
 
 ---
 

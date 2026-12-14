@@ -104,6 +104,9 @@ is needed.
 a stud / service fee.` The only module switches live in the Admin screen, which this build does not
 ship, so the sentence names an action a keeper cannot take.
 
+*Fixed after this walk:* the sentence is gone. Economics is hidden in this build, so no copy names its
+switch any more; the fee controls stay behind the hidden module.
+
 **R5 · Import / Export, `Restore / Replace` · the inspector.** The panel shows the archive's own name,
 `Pine Row Rabbitry`, and the impact `Current workspace (0 animals) → Incoming (13 animals, net +13).
 A safety backup of your current workspace is saved first.` It never says the workspace's name will
