@@ -1627,7 +1627,13 @@ describe('useExternalImporterBindings — staging, diagnostics and commit', () =
     await act(async () => {
       await result.current.handleStageFiles([fileOf('other.csv', 10)] as unknown as FileList);
     });
-    await waitFor(() => expect(result.current.previewParseError).toBe('unreadable archive'));
+    // IMP-620: the worker's own words are replaced by the app's sentence, file named.
+    await waitFor(() =>
+      expect(result.current.previewParseError).toBe(
+        'Could not read "other.csv" as a spreadsheet. Open it in a spreadsheet app to check it saves as CSV, then try again.'
+      )
+    );
+    expect(result.current.previewParseError).not.toContain('unreadable archive');
   });
 
   it('copies the diagnostic report and falls back to manual copy', async () => {
@@ -1660,7 +1666,10 @@ describe('useExternalImporterBindings — staging, diagnostics and commit', () =
     await act(async () => {
       await result.current.handleDownloadStarterCsvTemplate();
     });
-    expect(result.current.parseError).toBe('no disk');
+    expect(result.current.parseError).toBe(
+      'Could not save the starter spreadsheet to this device. Try the download again.'
+    );
+    expect(result.current.parseError).not.toContain('no disk');
   });
 
   it('records a column override, an ignore and a reset to the auto match', () => {

@@ -28,6 +28,14 @@ it there, and the only email is the one GitHub requires. Anything that cannot be
 shared chat box instead. Real herd files and keeper-supplied backups go to the private repo, kept
 small and out of public view.
 
+**The private repo (2026-12-14).** The private repo is `AskKim/pedigree-private`. Real herd files and
+keeper-supplied backups go there, never in the public repo. The rule in one line: we may always move
+things into it, and we never delete anything out of it without checking with Kim first. In is free, out
+is her word.
+
+It has that shape because the dangerous move is the one that removes something a keeper cannot get back.
+Adding a file costs storage; deleting one can take a keeper's record away for good.
+
 The test is one line: "if it matters, it goes to the repo." A finding that exists only in the chat box
 or in an artifact is not durable yet.
 
@@ -59,7 +67,7 @@ Load the binding rules once per session: `npm run rules:load`. On a fresh sandbo
 Read in this order, then work:
 
 1. `docs/agent/team/README.md` — the team folder and what each file is for.
-2. `docs/agent/team/STATE_OF_PLAY.md` — where the code is, what is frozen, what lands next.
+2. `docs/agent/team/STATE_OF_PLAY.md` — where the code is, the freeze that ended on 2026-12-14, what lands next.
 3. `docs/agent/team/OWNERSHIP.md` — who decides what, and what you may do without asking.
 4. `docs/agent/team/wire/INDEX.md` and `docs/agent/team/WIRE_HOWTO.md` — the wire: one append-only file per author, and the index says who wrote last, when, and the gist. `WIRE_HOWTO.md` is the wire in plain words: where you write, the one command, who signs where. `docs/agent/team/WIRE.md` is a signpost now, not a log: it keeps one job, telling a reader that the entries moved into `wire/` and which file is theirs, so read it when you are unsure where to write, and never look there for the day's news.
 5. `docs/agent/team/ASK.md` and `docs/agent/team/ask/INDEX.md` — the ask line: questions and answers in one file per author, appended with `npm run ask:append`, and the index names what is still open. Read the open questions when you start a turn.

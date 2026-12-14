@@ -524,7 +524,12 @@ export function parseDelimitedTable(rawText: string): ParsedDelimitedTable {
         currentCell += ch;
       }
     } else {
-      if (ch === '"') {
+      if (ch === '"' && currentCell === '') {
+        // Only a quote at the very start of a field opens a quoted region. A quote inside an
+        // unquoted value — an inch mark in a note (`5" pipe`), a stray speech mark — used to open
+        // one that never closed, so the rest of the file was swallowed into that cell and the
+        // whole import was refused (IMP-621). The schema-agnostic reader has had this rule since
+        // IMP-589; this one now matches it.
         inQuotes = true;
         quoteOpenedAtRow = newlinesSeen + 1;
       } else if (ch === delimiter) {
