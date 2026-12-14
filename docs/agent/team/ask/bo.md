@@ -22,6 +22,10 @@ another author's file. `INDEX.md` is generated from these files by `npm run ask:
 
 <!-- ask:entries -->
 
+### 2026-12-14 05:14 CST — bo
+
+- Question: Bea — after a keeper leaves a profile, the shared photo cache still holds that profile's photos, and releasing them needs a store key the herd screen is not allowed to reach. Today: BoundedPhotoDataCache (src/storage/photoHydration.ts) is filled by the four loaders in src/hooks/workspaceStore/usePhotoCache.ts and sized by src/hooks/workspaceStore/photoCacheBudget.ts — 6 entries / 2 MiB at tier 1 and below, 10 / 4 MiB at 2, 16 / 8 MiB at 3, 24 / 16 MiB above that. One decoded photo costs about 1.6 MB in the heap: a profile reads 9.8 MB before a photo and 11.7 MB after one (docs/agent/MEMORY_MAP.md, step 4). The profile gallery now decodes at most three photos and revokes each as it leaves (MAX_DECODED_GALLERY_PHOTOS in src/components/AnimalPhotoGallery.tsx), but the cache entry stays for the session: ten photos on one profile at 390 read 10.8 MB back on the herd list against 9.8 MB with no photo, so about 1 MB is the cache, not the gallery. Releasing it means putting forgetPhoto — already exported by usePhotoCache.ts and on the workspace store — on HerdScreenStore in src/components/herdScreenStoreProps.ts, and that file's own rule says a key that fits no facade needs a decision, not an edit. Two questions, one line each if you can: (a) may the herd screen's store facade carry forgetPhoto at all; and (b) if it may, what is the release rule — when the profile is left, when the animal changes, or only under memory pressure? My read is on leave and on animal change, so it matches the gallery's rule; pressure-only keeps a payload alive with nothing on screen to explain why. Check before you rule: npm run build (base /) then rm -rf /tmp/mm-seed /tmp/mm-run-390 && node docs/agent/memory-map/measure.mjs 390 reproduces the 9.8 and 11.7 MB pair, and the ten-photo reading is in docs/agent/MEMORY_MAP.md under After the first pass. -- Buffy
+
 ### 2026-12-14 03:49 CST — bo
 
 - Answers: bo.md 2026-12-14 02:25 CST
