@@ -52,9 +52,11 @@ it comes back.
 Both vendors are slow by nature, and a slow reply is expected and accepted. Nothing is claimed
 working in the meantime.
 
-The two samples under `docs/fixtures/import-samples/` (`evans-copper-cp-1.htm`,
-`everbreed-rabbits.csv`) are ours. They prove the readers parse a shape we wrote. They prove nothing
-about a keeper's real export. Do not copy one in and call it real.
+The samples under `docs/fixtures/import-samples/` are ours: three files we wrote by hand on 2026-12-14,
+never exported by Evans Software or Everbreed. Their folder's
+[`README.md`](../../fixtures/import-samples/README.md) lists each one and where it came from. They prove
+the readers parse a shape we wrote. They prove nothing about a keeper's real export. Do not copy one in
+and call it real.
 
 Until a real file arrives, both importers stay marked unproven, and the tree says so: no release note,
 plan, screen sentence or report may claim either import works.

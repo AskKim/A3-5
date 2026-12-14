@@ -14,8 +14,9 @@
  * build) is true again on purpose: the old version of this test required the module to be `active`,
  * which is the scope Kim changed. The gate now runs the other way: if the module is switched on
  * before a real export proves it, the first two assertions fail. The fixture
- * `docs/fixtures/import-samples/evans-copper-cp-1.htm` is ours, not a keeper's real export, so it
- * proves the parser and never the import claim.
+ * `docs/fixtures/import-samples/evans-copper-cp-1.htm` is invented here, by hand, and is not an export
+ * from Evans Software or any other real software (see the folder's `README.md`), so it proves the
+ * parser and never the import claim.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,7 +30,7 @@ const FIXTURE_FILE = 'docs/fixtures/import-samples/evans-copper-cp-1.htm';
 const fixtureText = fs.readFileSync(path.join(process.cwd(), FIXTURE_FILE), 'utf8');
 
 describe('the keeper build offers no Evans import it cannot prove (D1, Kim 2026-12-14)', () => {
-  it('hides the Evans module, keeps the reader registered, and still parses the sample as seven animals', () => {
+  it('hides the Evans module, keeps the reader registered, and still parses the invented sample as seven animals', () => {
     // 1. The keeper build hides the module: no real Evans export has proved the import yet.
     expect(MODULE_STATUS['evans-importer']).toBe('hidden');
     expect(isAppRouteEnabled('evans-importer')).toBe(false);
