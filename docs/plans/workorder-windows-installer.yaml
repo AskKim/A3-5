@@ -1,18 +1,50 @@
-goal: Build a Tauri v2 Windows installer (.exe/.msi/portable) in desktop-wrapper/ with full parity for existing app features and Windows desktop extras.
+goal: Build a Tauri v2 Windows installer (.exe / .msi / portable zip) in desktop-wrapper/ that serves the existing built PWA unchanged, in three phases. Phase 1 is the shell and parity with the app as it ships. Phases 2 and 3 hold the Windows extras Kim asked for, and each phase starts only on her word.
+
 status:
-  - [TODO] desktop-wrapper/src-tauri/ | Scaffold Tauri v2 Windows shell (single-instance, window-state, system tray, optional start-minimized, native theme/Ctrl-zoom, NSIS/MSI/portable targets)
-  - [TODO] desktop-wrapper/src-tauri/src/ | Implement bridge_export_binary (Save As for .ics/backups/PDFs), bridge_print_document (all print previews + saved printer), and bridge_open_external (external/mailto links)
-  - [TODO] src/utils/googleCalendarClient.ts | Add Tauri system-browser OAuth with 127.0.0.1 loopback redirect via bridge_open_external for Google Calendar and Cloud Folder PKCE
-  - [TODO] src/engine/bridge/desktopBridgeAdapter.ts | Keep Option A SQLite+OPFS on Windows (hasStorageBridge false), wire native folder picker for localSyncFolderHandles and vetDocsFolder, and hide PwaInstallBanner/PWAInstallButton/BackupInstallShortcutsSection
-  - [TODO] src/storage/reminderScheduler.ts | Route task alarms to tauri-plugin-notification, add scheduled/on-exit local backup trigger, and add Open Backups/Logs Folder action
-  - [TODO] desktop-wrapper/src-tauri/tauri.conf.json | Verify tesseract.js OCR workers, webcam QR getUserMedia, and Back/Forward history under cspMetaPlugin; add drag-and-drop import, file associations, and taskbar Jump List
-  - [TODO] src/engine/storage/lanWebRtcTransport.ts | Add Windows LAN mDNS discovery helper, USB backup drive detection, multi-window print preview, and NSIS local-sync firewall rule
-  - [TODO] .github/workflows/build-windows-installer.yml | Add manual workflow_dispatch Windows CI (windows-latest) building .exe/.msi/portable + tauri-plugin-updater config + docs/decisions/decisions.json row
+  - [TODO] PHASE 1 — desktop-wrapper/src-tauri/ | Scaffold the Tauri v2 shell: one window, single instance, window-state restore, system tray, and three targets (NSIS .exe, .msi, portable zip). Serve the built dist/ (built with `npm run build -- --base=/`) from the shell itself. No dev server and no network fetch at launch.
+
+  - [TODO] PHASE 1 — src/main.tsx, src/sw.ts | Decide and prove what the service worker does inside the shell. src/main.tsx calls initPwaUpdater(registerSW) and src/sw.ts precaches the build. Under the shell's own protocol the worker cannot own the shell's assets, so the shell build must not register it, initPwaUpdater must accept that, and the update path in the shell is the shell's updater, not the worker's. Prove a reload after an update shows the new build.
+
+  - [TODO] PHASE 1 — desktop-wrapper/src-tauri/src/ | Implement only the five commands desktop-wrapper/BRIDGE_CONTRACT.md already names: bridge_export_binary (Save As), bridge_print_document, bridge_storage_op, bridge_open_external, and the back-press hook. Match the Electron surface already declared in src/engine/bridge/desktopBridgeAdapter.ts. A new method name needs a contract-page change in the same work, never a silent extra.
+
+  - [TODO] PHASE 1 — measure, then decide — printing | WebView2 does not print a hidden document the way a browser tab does. Prove bridge_print_document on one real print preview at A4 (a pedigree, a certificate, the barn task list) before the shell claims "all print previews". If it cannot print silently, the shell opens the system print dialog on a visible window and the limit is written where a keeper reads it.
+
+  - [TODO] PHASE 1 — src/utils/googleCalendarClient.ts, src/storage/cloudAppFolderSync.ts | Both files already build a PKCE authorize request and both default redirect_uri to window.location.origin plus pathname. The agent half is one redirect-URI provider per file, behind the existing bridge, reading the loopback URI from configuration. Never a second OAuth client and never a new secret. The URI itself is Kim's to register: see the [OWNER] row below.
+
+  - [OWNER] [OWNER-ACTION] PHASE 1 — Google Cloud OAuth client | owner: account-windows-oauth-redirect | Kim adds the loopback redirect URI (http://127.0.0.1:<port>) to the existing Google OAuth client, so the Windows shell's sign-in can return to the app. No agent can do this, and the shell's sign-in stays untested until it is done.
+
+  - [TODO] PHASE 1 — src/app/ports/vetDocsFolder.ts, src/storage/localSyncFolderHandles.ts | Keep folder access in the app layer. src/app/ports/vetDocsFolder.ts is the port the UI already uses, and src/storage/localSyncFolderHandles.ts already owns showDirectoryPicker, with deviceCapabilityDetector and src/engine/primitives/deviceCapabilityProfile.ts degrading when it is missing. Do not add a src/storage import to src/engine/bridge/desktopBridgeAdapter.ts: verify:layers fails on it. Measure first whether WebView2 answers showDirectoryPicker; only if it does not, add a shell folder picker behind those two ports.
+
+  - [TODO] PHASE 1 — src/components/PWAInstallBanner.tsx, src/components/PWAInstallButton.tsx, src/components/settings-sync/BackupInstallShortcutsSection.tsx | In the shell these three install prompts are dead ends. Hide them on the desktop-tauri shell the same way the app already hides them where install cannot happen, and leave the browser behaviour untouched.
+
+  - [TODO] PHASE 1 — src/storage/reminderScheduler.ts | Reminders use Notification and ServiceWorkerRegistration.showNotification, and the file already answers `unsupported` when Notification is undefined. The shell answers that path with a shell notification plugin, and the existing `unsupported` branch stays the fallback so a browser or an old WebView2 loses nothing.
+
+  - [TODO] PHASE 1 — prove in the shell, one measure each | The same-origin OCR worker assets from src/storage/ocrEngineAssets.ts load; the camera QR scan gets permission through getUserMedia; Back and Forward work. Each is a measurement with a result written down, not a claim. The OCR assets are already same-origin, so nothing here may reintroduce a CDN path.
+
+  - [TODO] PHASE 1 — .github/workflows/build-windows-installer.yml, .github/structure.txt | Manual workflow_dispatch build on windows-latest producing the three targets as uploaded artifacts, never published. .github/structure.txt must name the new workflow in the same change or verify:structure fails, actionlint must pass, and the Rust target/ folder is gitignored.
+
+  - [TODO] PHASE 1 — docs/decisions/decisions.json | One decision row for the choices this order already makes: Tauri v2 over Electron, Option A storage (SQLite WASM + OPFS in WebView2), and system-browser loopback OAuth. verify:decisions must pass.
+
+  - [TODO] PHASE 2 — desktop-wrapper/src-tauri/tauri.conf.json, src/App.tsx | Windows extras Kim asked for, first group: start-minimised launch as a setting, a taskbar Jump List, file associations for a backup and a transfer file, and drag-and-drop import onto the window. Each is its own small change with its own proof, and the browser build must not change.
+
+  - [TODO] PHASE 2 — src/storage/reminderScheduler.ts, src/app/pedigreeAppWiring.ts | Second group: a scheduled local backup and an on-exit local backup, both off by default, plus an Open Backups Folder and Open Logs Folder action. A backup that runs on exit must never block the close, and a failed one must say so on the next launch.
+
+  - [TODO] PHASE 2 — desktop-wrapper/src-tauri/ | Third group: multi-window print preview, so a keeper can keep the herd list in one window and a preview in another. Prove two windows against one database before it is offered, because the store already assumes one owner.
+
+  - [TODO] PHASE 3 — src/engine/storage/lanWebRtcTransport.ts, desktop-wrapper/src-tauri/ | Network and hardware extras Kim asked for: Windows LAN discovery for local sync, USB backup drive detection, and the NSIS installer's local-sync firewall rule. Discovery is a new capability, not parity, so it needs its own measurement and its own decision row before any of it ships.
+
+  - [TODO] PHASE 3 — desktop-wrapper/src-tauri/tauri.conf.json | The shell's own updater: signed update metadata, a check on launch, and a keeper-visible line when an update is waiting. Prove one real update from an older build before it is promised.
+
 constraints:
-  - Never convert the React + Vite + TypeScript PWA; desktop-wrapper/ is a thin Tauri v2 shell serving root dist/ (base '/').
-  - Preserve @engine/@features/@domain/@app boundaries; desktop bridge detection stays in src/engine/bridge/desktopBridgeAdapter.ts.
-  - Keep desktop-wrapper/ compact (gitignore Rust target/) so AI Studio 1,000-file cap and A3-5/main -> Pedigree/main sync stay safe; never touch release or deploy-pages.yml.
-  - Option A storage on Windows: keep SQLite WASM + OPFS in WebView2; exportPortableStorageBundle preserves two-way migration if switching to NativeBridgeStorageAdapter later.
-decisions: Tauri v2 in desktop-wrapper/ with Option A (SQLite WASM + OPFS in WebView2), system-browser loopback OAuth, and manual windows-latest CI builds.
+  - Never convert the React + Vite + TypeScript PWA. desktop-wrapper/ is a thin Tauri v2 shell serving the built dist/, and every screen, rule and calculation stays in src/.
+  - Preserve the @engine / @features / @domain / @app boundaries. Shell detection stays in src/engine/bridge/desktopBridgeAdapter.ts, and data paths stay behind the app-layer ports.
+  - Keep desktop-wrapper/ compact and gitignore the Rust target/ so the AI Studio copy stays under its 1,000-file cap and A3-5 main to Pedigree main sync stays safe. Never touch release.yml or deploy-pages.yml, and never touch the live repo.
+  - Option A storage on Windows: keep SQLite WASM + OPFS in WebView2. exportPortableStorageBundle in src/engine/storage/resilientStorageAdapter.ts already exists, so it carries two-way migration only if a later order switches to NativeBridgeStorageAdapter.
+  - Every chat that takes a phase writes a state page first, per docs/agent/STATE_PAGES.md: the chat and the plan, what is done, what is in flight, what waits on whom, the files touched and the next exact step. A chat that cannot name its state page has not finished.
+  - Phases are Kim's to start. Phase 1 may run when claimed. Phase 2 and Phase 3 rows are written down so nothing is lost, and no agent starts one until Kim says so. A phase is done when its rows are on main and proved, not when they are written.
+
+decisions: Tauri v2 in desktop-wrapper/ with Option A (SQLite WASM + OPFS in WebView2), a loopback OAuth redirect the owner registers, and manual windows-latest CI builds that publish nothing. Three phases, each started on Kim's word.
+
 verified: tsc=pending | test=pending | build=pending
-next_action: Claim this work order and scaffold desktop-wrapper/src-tauri/ with Tauri v2 config (single-instance, window-state, tray, NSIS/MSI/portable targets).
+
+next_action: Claim Phase 1 and scaffold desktop-wrapper/src-tauri/ with the Tauri v2 config and the three targets. Do the printing measure before any row promises a preview.
