@@ -43,11 +43,14 @@ export, so they cannot carry that claim.
 
 | Export | What it must be | Who can supply it | State |
 | --- | --- | --- | --- |
-| Evans | Evans Software Services' own export: their XML export (File → Data Management → Export Data as XML File, the HerdMaster option), their single-animal pedigree export (HTML), and a printed pedigree as a PDF, plus whether photos are carried. | Evans Software Services, `support@evsoft.us`. Asked 2026-12-14 05:58. | No reply yet. The Evans importer stays marked unproven. |
+| Evans | Evans Software Services' own export: their XML export (File → Data Management → Export Data as XML File, the HerdMaster option), their single-animal pedigree export (HTML), and a printed pedigree as a PDF, plus whether photos are carried. | Kim's own Evans program, 2026-12-14: 132 printed pedigree PDFs and 111 flat `.XPEDX` files. | The flat file's shape is measured and written down: [`EVANS_XPEDX_FORMAT.md`](../EVANS_XPEDX_FORMAT.md). The HTML single-animal export and the XML export are still wanted. The Evans importer stays marked unproven, because no reader has run on a real file. |
 | Everbreed / Hutch | Everbreed's own export, as three separate things: the full backup exactly as the app makes it (whole, not hand-picked), a single-animal export (the flat file a seller sends a buyer), and a printed pedigree as a PDF, plus how animal photos come out. Their own pages say a keeper gets a per-page CSV download, so photos are the open question. | Everbreed, `support@everbreed.com`. Asked 2026-12-14 05:52, followed up twice in the same thread. | No reply yet. The Everbreed importer stays marked unproven. |
 
-Kim holds real Evans data, but her laptop failed and needs repair, so that copy is unavailable until
-it comes back.
+Kim's real Evans export arrived on 2026-12-14, and the Evans sample-data ban is lifted with it. The flat
+`.XPEDX` file's shape is now known from real exports: 111 files, 2,668 animal records, 47 fields each, four
+generations flattened into the records. The reader is still not built. The HTML chart reader in the app is a
+different format, and this file is not that one. The shape is written down in
+[`EVANS_XPEDX_FORMAT.md`](../EVANS_XPEDX_FORMAT.md), so it does not live only in one person's notes.
 
 **What her own file proves.** Kim's own Evans data, exported by her own Evans program, counts as a real
 Evans export. It proves only the shapes it contains: if it holds no single-animal HTML pedigree, that
@@ -58,7 +61,7 @@ rule on 2026-12-14.
 Both vendors are slow by nature, and a slow reply is expected and accepted. Nothing is claimed
 working in the meantime.
 
-The samples under `docs/fixtures/import-samples/` are ours: three files we wrote by hand on 2026-12-14,
+The samples under `docs/fixtures/import-samples/` are ours: four files we wrote by hand on 2026-12-14,
 never exported by Evans Software or Everbreed. Their folder's
 [`README.md`](../../fixtures/import-samples/README.md) lists each one and where it came from. They prove
 the readers parse a shape we wrote. They prove nothing about a keeper's real export. Do not copy one in
