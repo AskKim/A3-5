@@ -5,7 +5,7 @@
  * Residual arms left dark by the whole-suite run of 2026-12-11 (`workorder-coverage-repo-sweep-1`,
  * row C5): economics margins, processing yields, species migration, carrier lineage, pedigree PDF
  * cells, snapshot merge/export and the backup parsers. Every test drives a public entry point; a
- * guard whose call sites already exclude the state is recorded in `docs/agent/COVERAGE.md`
+ * guard whose call sites already exclude the state is recorded in `docs/agent/rules/COVERAGE.md`
  * instead of being forced here.
  */
 import { describe, expect, it } from 'vitest';

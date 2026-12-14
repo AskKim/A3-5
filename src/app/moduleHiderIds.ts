@@ -131,7 +131,7 @@ export type AppModuleStatus = 'active' | 'hidden';
  * error until it has a status, and a typo is a compile error too.
  *
  * A hidden module that must not quietly come back is on the keep-off list in
- * `docs/agent/MODULE_KEEP_OFF.md`, with its reason. `npm run verify:keep-off` reads that page and this
+ * `docs/agent/state/MODULE_KEEP_OFF.md`, with its reason. `npm run verify:keep-off` reads that page and this
  * record, and fails when one of those modules is `active` in the keeper build — so switching one back
  * on takes a decision and a row removed, not one careless word.
  */

@@ -67,7 +67,7 @@ What each file contains, read on 2026-12-14:
 Rules that follow:
 
 - No agent edits any of the three. The live repo is off limits for writes; the two files here are
-  production plumbing — [`LIVE_HOSTING_AND_TOPOLOGY.md`](./agent/LIVE_HOSTING_AND_TOPOLOGY.md).
+  production plumbing — [`LIVE_HOSTING_AND_TOPOLOGY.md`](./agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md).
 - `npm run verify:pages-publication` reads this repo's copy only: it fails on a `push` trigger, a
   second publish path, or a toolchain other than Bun. It cannot see the other two copies, which is
   why this page exists.

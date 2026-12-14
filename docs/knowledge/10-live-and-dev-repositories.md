@@ -29,7 +29,7 @@ design, not drift to repair.
 | `AskKim/Pedigree` | Live product | Serves the `release` branch, behind on purpose | Kim, by hand (`workflow_dispatch`) |
 | This copy | Development | A preview at this repository's Pages path | `scripts/merge-train.ts`, one dispatch per drain that moves `main` |
 
-- **The split is a rule, not background.** [`LIVE_HOSTING_AND_TOPOLOGY.md`](../agent/LIVE_HOSTING_AND_TOPOLOGY.md)
+- **The split is a rule, not background.** [`LIVE_HOSTING_AND_TOPOLOGY.md`](../agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md)
   is the binding text; this chapter is the explanation. `AGENTS.md` §1 carries the short form every
   agent must read before touching a deploy file.
 - **One automatic publish path here.** `.github/workflows/deploy-pages.yml` has no `push` trigger, and

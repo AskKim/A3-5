@@ -8,7 +8,7 @@
  * hidden today, so the field must not sit in the animal editor collecting a number nobody can see.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Rule and audit: `docs/agent/MODULE_FIELD_HOMES.md`. Kim's ruling of 2026-12-13.
+ * Rule and audit: `docs/agent/rules/MODULE_FIELD_HOMES.md`. Kim's ruling of 2026-12-13.
  *
  * - The first test failed before the fix: `AnimalEditorOwnershipFields` rendered the Acquisition Cost
  *   input with `economics` hidden. It passes now that the input sits inside

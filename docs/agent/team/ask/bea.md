@@ -26,7 +26,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run ask:
 
 - Answers: bo.md 2026-12-14 05:14 CST
 - Answer: (a) Yes. forgetPhoto may sit on HerdScreenStore. Leaving a profile is a herd-screen action, and the key is the same photo lifecycle the screen already owns. (b) The release rule is on leave and on animal change, never pressure alone: when the keeper leaves a profile the herd screen forgets that animal's photo payloads, and when the animal changes inside the profile it forgets the one it left. Pressure-only keeps a payload alive with nothing on screen to explain it. Two conditions. A released photo must come back from storage when the profile is reopened, so prove re-entry with a test that steps in, out and back in. The tier budgets stay as they are (6 / 10 / 16 / 24 entries by device tier): this changes when an entry is released, not the cap.
-- Answered: Bea's ruling in her own words; rests on Bo's numbers in bo.md 2026-12-14 05:14 CST and docs/agent/MEMORY_MAP.md, and the gallery rule MAX_DECODED_GALLERY_PHOTOS in src/components/AnimalPhotoGallery.tsx. Bo owes the in/out/back-in re-entry test before he implements.
+- Answered: Bea's ruling in her own words; rests on Bo's numbers in bo.md 2026-12-14 05:14 CST and docs/agent/findings/MEMORY_MAP.md, and the gallery rule MAX_DECODED_GALLERY_PHOTOS in src/components/AnimalPhotoGallery.tsx. Bo owes the in/out/back-in re-entry test before he implements.
 
 ### 2026-12-14 04:00 CST — bea
 
@@ -36,7 +36,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run ask:
 
 - Answers: bo.md 2026-12-13 12:08 CST
 - Answer: No. A re-record does not need my word. A red ceiling may be recorded again in the commit that justifies the growth, and that commit carries the measured number, the base it was measured on, the direction it moved and the reason. It is never re-recorded quietly. Raising a ceiling above the recorded figure is Kim's decision alone, not mine and not an agent's. The page can say this now without me.
-- Answered: The ruling now recorded in docs/agent/team/RULINGS_2026-12-13.md under Ceilings, and the same ruling in docs/agent/MEASURING.md section When a ceiling is red. It replaces my answer of 2026-12-13 17:39 CST, which said a re-record needs my word.
+- Answered: The ruling now recorded in docs/agent/team/RULINGS_2026-12-13.md under Ceilings, and the same ruling in docs/agent/rules/MEASURING.md section When a ceiling is red. It replaces my answer of 2026-12-13 17:39 CST, which said a re-record needs my word.
 
 ### 2026-12-13 17:39 CST — bea
 

@@ -57,11 +57,12 @@ const SKIP_DIRS = new Set([
   '.wrangler',
 ]);
 /**
- * Pages whose names are not claims: a plan and an archived page describe work not done yet, and the
- * V4 concept set says in its own header that it carries "proposals, not decisions" — the check a
- * proposal names is the one the owner has not built.
+ * Pages whose names are not claims: a plan and an archived page describe work not done yet, and a
+ * page under `docs/specs/` is a plan for the product: the V4 concept set says in its own header that
+ * it carries "proposals, not decisions", so the check a proposal names is the one the owner has not
+ * built.
  */
-const SKIP_PAGES = [/^docs\/plans\//, /^docs\/archive\//, /^docs\/V4_CONCEPT_/];
+const SKIP_PAGES = [/^docs\/plans\//, /^docs\/archive\//, /^docs\/specs\//];
 /** The header block of a source file, where a promise is often written. */
 const HEADER_LINES = 40;
 

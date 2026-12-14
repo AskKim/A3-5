@@ -15,16 +15,16 @@
  *   - delta-only (`GEMINI.md`, `FREEBUFF.md`, `.cursor/rules/project.mdc`): the platform already
  *     auto-loads `AGENTS.md`, so the file is a canonical pointer plus the platform delta only;
  *   - digest + delta (`CLAUDE.md`, Copilot, Windsurf, Cline, both Roo files): the platform does not
- *     load `AGENTS.md`, so the file is a pointer, `docs/agent/ENGINE_DIGEST.md` and the delta, and must
+ *     load `AGENTS.md`, so the file is a pointer, `docs/agent/rules/ENGINE_DIGEST.md` and the delta, and must
  *     stay below `DIGEST_PRIMER_CAP_BYTES` (Windsurf's tightest cap) by its reserve.
  * A delta or digest page writes its `.md` links the way GitHub resolves them from its own folder; a
  * primer sits at a different depth (`GEMINI.md` at the root, `.roo/rules/project.md` two down), so
  * `relink` resolves every embedded link against the source folder and re-expresses it against the
  * primer's. Source pages link correctly on GitHub, primers link correctly where they are read.
  * It also rewrites the byte table between `<!-- BEGIN:AGENT_SIZES -->` and `<!-- END:AGENT_SIZES -->`
- * in `docs/agent/AGENT_READING_MAP.md`, re-measures every skip-table figure that page carries, writes
+ * in `docs/agent/rules/AGENT_READING_MAP.md`, re-measures every skip-table figure that page carries, writes
  * the row a listed ledger lacks and drops the stale row a renamed one leaves,
- * re-measures every file size in `docs/agent/PLATFORM_RULES_FINDINGS.md` (its two tables, the totals
+ * re-measures every file size in `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` (its two tables, the totals
  * and the route sentences, writing the row for a scoped rule file the page lacks and dropping the
  * stale row a renamed one leaves), and fails when
  * `AGENTS.md` exceeds 24,000 B, the engine digest enters the
@@ -64,8 +64,8 @@ export const DIGEST_PRIMER_CAP_BYTES = 6_000;
  */
 export const DIGEST_PRIMER_HEADROOM_BYTES = 1_024;
 
-export const DIGEST_PATH = 'docs/agent/ENGINE_DIGEST.md';
-export const READING_MAP_PATH = 'docs/agent/AGENT_READING_MAP.md';
+export const DIGEST_PATH = 'docs/agent/rules/ENGINE_DIGEST.md';
+export const READING_MAP_PATH = 'docs/agent/rules/AGENT_READING_MAP.md';
 export const SIZES_BEGIN = '<!-- BEGIN:AGENT_SIZES -->';
 export const SIZES_END = '<!-- END:AGENT_SIZES -->';
 
@@ -86,7 +86,7 @@ export const SKIP_TABLE_LEDGERS: readonly { path: string; advice: string }[] = [
 ];
 
 /** The survey page whose two size tables, totals and route sentences are measured, not remembered. */
-export const FINDINGS_PATH = 'docs/agent/PLATFORM_RULES_FINDINGS.md';
+export const FINDINGS_PATH = 'docs/agent/rules/PLATFORM_RULES_FINDINGS.md';
 
 /** The ten full-rule primers the findings table budgets; `AGENTS.md` first, then every generated one. */
 export const FINDINGS_PRIMERS = [
@@ -337,7 +337,7 @@ export function rewriteSkipRows(
 }
 
 /**
- * Re-measure `docs/agent/PLATFORM_RULES_FINDINGS.md`. Its prose is hand-written and stays that way,
+ * Re-measure `docs/agent/rules/PLATFORM_RULES_FINDINGS.md`. Its prose is hand-written and stays that way,
  * but every file size it states is a measurement of this tree: the two tables' cells, the totals,
  * the master-prompt and route figures, and the sentences that describe `AGENTS.md`'s current size.
  * Each sentence anchor is required — when an edit moves the wording so a figure can no longer be
@@ -526,9 +526,9 @@ function sizesBlock(root: string, files: Map<string, string>): string {
   const gemini = size('GEMINI.md');
   const master = size('prompts/master_system_prompt.md');
   const rows: [string, string, number][] = [
-    ['[`AGENTS.md`](../../AGENTS.md)', `Canonical rules; auto-loaded (cap ${fmt(AGENTS_CAP_BYTES)} B)`, agents],
-    ['[`prompts/master_system_prompt.md`](../../prompts/master_system_prompt.md)', 'Binding on every platform', master],
-    ['[`GEMINI.md`](../../GEMINI.md)', 'Generated delta: work-order-protocol pointer and Gemini notes', gemini],
+    ['[`AGENTS.md`](../../../AGENTS.md)', `Canonical rules; auto-loaded (cap ${fmt(AGENTS_CAP_BYTES)} B)`, agents],
+    ['[`prompts/master_system_prompt.md`](../../../prompts/master_system_prompt.md)', 'Binding on every platform', master],
+    ['[`GEMINI.md`](../../../GEMINI.md)', 'Generated delta: work-order-protocol pointer and Gemini notes', gemini],
     ...AGENT_PRIMERS.filter((c) => c.path !== 'GEMINI.md').map((c): [string, string, number] => [
       `\`${c.path}\``,
       `${c.loadedBy}; generated ${c.shape === 'delta' ? 'delta only' : 'digest + delta'}`,
@@ -580,7 +580,7 @@ export function renderAll(root: string): Rendered {
     const primerDir = path.posix.dirname(spec.path);
     const out = renderPrimer(
       spec,
-      relink(digest, 'docs/agent', primerDir),
+      relink(digest, path.posix.dirname(DIGEST_PATH), primerDir),
       relink(partTwo(source), 'docs/agent/platforms', primerDir)
     );
     files.set(spec.path, out);

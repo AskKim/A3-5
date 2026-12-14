@@ -108,8 +108,8 @@ function fixture(agentsBytes = 100): string {
   const root = mkdtempSync(join(tmpdir(), 'regen-agent-'));
   put(root, 'AGENTS.md', 'a'.repeat(agentsBytes));
   put(root, 'prompts/master_system_prompt.md', 'master');
-  put(root, 'docs/agent/ENGINE_DIGEST.md', DIGEST);
-  put(root, 'docs/agent/AGENT_READING_MAP.md', MAP);
+  put(root, 'docs/agent/rules/ENGINE_DIGEST.md', DIGEST);
+  put(root, 'docs/agent/rules/AGENT_READING_MAP.md', MAP);
   for (const source of new Set(AGENT_PRIMERS.map((primer) => primer.source))) {
     put(root, `docs/agent/platforms/${source}.md`, platformPage(source));
   }
@@ -226,8 +226,8 @@ describe('regen:agent-config', () => {
     // The digest is measured as written, so padding it to the target is exact.
     const grow = (root: string, target: number): void => {
       const pad = Math.max(0, target - Buffer.byteLength(DIGEST));
-      put(root, 'docs/agent/ENGINE_DIGEST.md', `${DIGEST}${'x'.repeat(pad)}`);
-      expect(Buffer.byteLength(read(root, 'docs/agent/ENGINE_DIGEST.md'))).toBe(target);
+      put(root, 'docs/agent/rules/ENGINE_DIGEST.md', `${DIGEST}${'x'.repeat(pad)}`);
+      expect(Buffer.byteLength(read(root, 'docs/agent/rules/ENGINE_DIGEST.md'))).toBe(target);
     };
     const inside = fixture();
     grow(inside, DIGEST_CAP_BYTES - DIGEST_HEADROOM_BYTES + 1);
@@ -248,12 +248,12 @@ describe('regen:agent-config', () => {
     put(root, 'KNOWLEDGE_BASE.md', 'k'.repeat(124_000));
     put(
       root,
-      'docs/agent/AGENT_READING_MAP.md',
+      'docs/agent/rules/AGENT_READING_MAP.md',
       `${MAP}\n| \`MODULES.md\` | 1 | \`npm run list:modules\` |\n| \`EXTRACTION_INVENTORY.md\` | 2 | grep it |\n| \`KNOWLEDGE_BASE.md\` | 3 | \`rg\` it |\n`
     );
     // The stale figures are what check mode refuses before any render is written.
     expect(run(root, 'check')).toBe(1);
-    const map = renderAll(root).files.get('docs/agent/AGENT_READING_MAP.md') ?? '';
+    const map = renderAll(root).files.get('docs/agent/rules/AGENT_READING_MAP.md') ?? '';
     expect(map).toContain('| `MODULES.md` | 70,000 | `npm run list:modules` |');
     expect(map).toContain('| `EXTRACTION_INVENTORY.md` | 101,000 | grep it |');
     expect(map).toContain('| `KNOWLEDGE_BASE.md` | 124,000 | `rg` it |');
@@ -352,7 +352,7 @@ describe('regen:agent-config', () => {
   it('rewrites the byte table between the markers and nothing around them', () => {
     const root = fixture();
     run(root, 'write');
-    const map = read(root, 'docs/agent/AGENT_READING_MAP.md');
+    const map = read(root, 'docs/agent/rules/AGENT_READING_MAP.md');
     expect(map.startsWith('# Map\n\nBefore.\n\n<!-- BEGIN:AGENT_SIZES -->')).toBe(true);
     expect(map.endsWith('<!-- END:AGENT_SIZES -->\n\nAfter.\n')).toBe(true);
     expect(map).not.toContain('old table');
@@ -363,7 +363,7 @@ describe('regen:agent-config', () => {
 
   it('reports a missing source instead of writing a partial primer', () => {
     const root = fixture();
-    writeFileSync(join(root, 'docs/agent/ENGINE_DIGEST.md'), DIGEST);
+    writeFileSync(join(root, 'docs/agent/rules/ENGINE_DIGEST.md'), DIGEST);
     mkdirSync(join(root, 'empty'));
     const broken = mkdtempSync(join(tmpdir(), 'regen-agent-missing-'));
     put(broken, 'AGENTS.md', 'a');
@@ -484,8 +484,8 @@ describe('regen:agent-config reading-map figures', () => {
     put(root, 'EXTRACTION_INVENTORY.md', 'i'.repeat(101_815));
     put(root, 'KNOWLEDGE_BASE.md', 'k'.repeat(124_958));
     put(root, 'OTHER.md', 'o'.repeat(4));
-    put(root, 'docs/agent/AGENT_READING_MAP.md', SKIP_MAP);
-    const map = renderAll(root).files.get('docs/agent/AGENT_READING_MAP.md') ?? '';
+    put(root, 'docs/agent/rules/AGENT_READING_MAP.md', SKIP_MAP);
+    const map = renderAll(root).files.get('docs/agent/rules/AGENT_READING_MAP.md') ?? '';
     expect(map).toContain('| `MODULES.md` | 70,679 |');
     expect(map).toContain('| `EXTRACTION_INVENTORY.md` | 101,815 |');
     expect(map).toContain('| `KNOWLEDGE_BASE.md` | 124,958 |');
