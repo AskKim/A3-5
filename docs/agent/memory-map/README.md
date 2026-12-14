@@ -21,6 +21,7 @@ and leaves no file in the build. Delete the folder to shelve it.
 | [`measure-pedigree-cap.mjs`](./measure-pedigree-cap.mjs) | Reads the DOM node count and heap for 8 Gen and 7 Gen with every Gen 4+ branch expanded, from `/tmp/mm-ped-390-before` (the 427-animal profile plus `herd-deep8-511.csv` merged once). `node docs/agent/memory-map/measure-pedigree-cap.mjs 390 before`. |
 | [`herd-deep8-511.csv`](./herd-deep8-511.csv) | Eight generations above `Deep Root 8G`: 511 animals, for the draw cap. |
 | [`photo.jpg`](./photo.jpg) | The 1.77 MB photo the photo step uploads, so the app's compression path runs. |
+| [`RESTORE_RETAINERS.md`](./RESTORE_RETAINERS.md) | The heap-snapshot memo: two snapshots across one restore at 390, the biggest retainers that arrived, and one plain sentence per row on whether it is a bug, a design choice, or safe to free. |
 | [`measure-390.json`](./measure-390.json) | The readings at 390 × 844: one row per step, both heap sources and the node count. |
 | [`measure-1280.json`](./measure-1280.json) | The same at 1280 × 900. |
 
