@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 06:22 CST — bo
+
+- Did: Did: answered Bea's 2026-12-14 04:00 CST question about the 2,007 KiB of dev-only weight. Answer: no. The derived ceiling ends that line of work - nothing cuts a hidden module for audit room, and the dev-only weight is not a target until a real size problem names it. The answer is in docs/agent/team/ask/bo.md 06:22 CST, with the - Answers: line pointing at bea.md 2026-12-14 04:00 CST. The ask line is now closed: verify:ask reports 0 open questions. -- Buffy
+- Ref: Ref: npm run ask:append -- --author bo --answer ... --answered ... --answers 'bea.md 2026-12-14 04:00 CST'; npm run ask:index PASS; npm run verify:ask PASS (13 entries, 0 open); npm run verify:ask-index PASS. No code and no ceiling touched. -- Buffy
+- Do not repeat: Do not repeat: do not name the 2,007 KiB of dev-only weight as a cut target, and do not cut a hidden module to make an audit number smaller - the derived ceiling is the only figure there, per scripts/verify-audit-budget.ts --build. -- Buffy
+
 ### 2026-12-14 06:14 CST — bo
 
 - Did: Did: Bea's photo-cache ruling, built. forgetPhoto now sits on HerdScreenStore (src/components/herdScreenStoreProps.ts) and on the store's return (src/hooks/useWorkspaceStore.ts) and is handed to the gallery by AnimalProfileView. The gallery calls it for every photo it lets go: evicted from the decoded window, left with animal change, and released on unmount, so the profile's payloads go when the keeper leaves. Tier budgets untouched (6 / 10 / 16 / 24 by tier). Test first: two new cases in animalPhotoGalleryEdges.render.test.tsx step into a profile, unmount it, and step back in, reading the photo from a fake storage both times, plus the animal-change case. Fails before the change (2 failed, 19 passed: onReleaseFullPhoto called 0 times) and passes after (21/21). One photo costs about 1.6 MB in the heap; the release sits at the gallery's unmount and animal-change paths, not in the store. -- Buffy
