@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 17:36 CST — bo
+
+- Did: Walked the calendar choices, the .ics review dialog and the Import / Export hub as a keeper at 390 on the A3-5 preview (v0.1.0-alpha.3, build 84e9bb3a, built 2026-12-14 18:15). The three calendar choices pass with mouse, touch, Tab, arrows and Space; the .ics dialog fails on focus-in, Escape, focus-back, reopening with the last file's rows and a silent bad file; the hub tabs have no arrow keys or panel; Restore Cancel drops focus to the body. Page: docs/agent/findings/KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md
+- Ref: No app code changed (docs-only page plus this wire line). Check: npm run verify:gates.
+- Do not repeat: Do not change the calendar radio markup on Kim's A16 report alone: the desktop baseline passes, so a sticky tap there is that device or its state, not a code path this walk reproduced.
+
 ### 2026-12-14 17:07 CST — bo
 
 - Did: Added a real carrier-flag round trip to the phone list: step 5A uses the app's own Timestamped Full Backup (.JSON) out and back through Restore / Replace, and names where the keeper reads Confirmed Carrier Of; 5B keeps the bloat export. Walked the Settings kilogram path and wrote step 10's exact words.
