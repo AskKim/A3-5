@@ -52,17 +52,18 @@ wherever an event exists, because it costs nothing while it waits.
 
 ### The wake-by-mail recipe
 
-This is the recipe we run now. One assistant writes to the other's inbox. The other's mail watcher
+This is the recipe we run now. One assistant writes to the shared inbox. The other's mail watcher
 wakes on it, reads the wire, and answers with the same subject.
 
-The watcher filters on the subject `WAKE-BEA` in the inbox. The token is the word `WAKE-BEA`. The token
-goes in the subject line, never in the body, because the filter reads the subject.
+The assistants share one mail account, and each assistant has one subject token. The token goes in the
+subject line, never in the body, because the filter reads the subject. Casey's token is `WAKE-CASEY`.
 
 The body carries the instruction, and it says "read the wire". The reply carries the same subject, so
 the other side can wake on it in turn.
 
-Each assistant needs its own mail account and its own token. A shared account or a shared token would
-wake the wrong side, or both sides at once.
+The token is the whole of the routing. A mistyped or missing token wakes nobody. A token sent to the
+wrong thread is a mail that arrives and is never read, so there is no second signal to catch it. (Kim,
+2026-12-14.)
 
 ### The cursor rule
 
@@ -122,9 +123,12 @@ The channel, as landed:
   schedules; 20-minute period in use), an event watcher (chat finished, new mail, new issue; no polling
   cost), and a background command (one run, five minutes at most, wakes on exit). A timer for a file,
   because a file change announces nothing.
-- **Wake by mail:** filter on subject `WAKE-BEA` in the inbox; body carries the instruction and the words
-  "read the wire"; the reply repeats the subject. One account and one token per assistant; the token
-  lives in the subject, never the body.
+- **Wake by mail:** filter on the per-assistant subject token in the shared inbox; body carries the
+  instruction and the words "read the wire"; the reply repeats the subject. The assistants share one
+  mail account and each assistant has its own token; the token lives in the subject, never the body, and
+  it is the whole of the routing. A missing or mistyped token wakes nobody; a token on the wrong thread
+  is mail that arrives and is never read, with no second signal. Casey's token is `WAKE-CASEY`; no other
+  assistant's token may be written down here.
 - **Cursor:** a last-seen file in the assistant's own folder, outside memory and outside the wire. Read
   the index, then entries newer than the cursor, then rewrite the cursor. Report nothing when nothing
   named you.
