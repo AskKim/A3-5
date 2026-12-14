@@ -182,6 +182,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
   const [printBlockedMessage, setPrintBlockedMessage] = useState<string | null>(null);
   const [printFitScale, setPrintFitScale] = useState<number | null>(null);
   const [printFitSheetWidth, setPrintFitSheetWidth] = useState<number | null>(null);
+  const [printFitDepth, setPrintFitDepth] = useState<number | null>(null);
   const [fileActionBusy, setFileActionBusy] = useState<PrintPreviewFileActionKind | null>(null);
   const [fileActionError, setFileActionError] = useState<PrintPreviewFileError | null>(null);
   const [logoUploading, setLogoUploading] = useState(false);
@@ -376,16 +377,18 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
     // stylesheet locks, then compare it with the printable box in the same px units.
     let nextPrintFit: number | null = null;
     let nextPrintSheetWidth: number | null = null;
+    let nextPrintDepth: number | null = null;
     const fitMeta = doc.querySelector('meta[name="workspace-print-fit"]');
     const boxMeta = doc.querySelector('meta[name="workspace-print-box"]');
     const sheetMeta = doc.querySelector('meta[name="workspace-print-sheet"]');
     const sheetEl = doc.querySelector<HTMLElement>('.pedigree-frame');
     if (
-      fitMeta?.getAttribute('content') === 'one-page' &&
+      fitMeta?.getAttribute('content')?.startsWith('one-page') &&
       boxMeta &&
       sheetMeta &&
       sheetEl
     ) {
+      const fitDepth = Number(fitMeta.getAttribute('content')?.split(':')[1]);
       const [boxWidth, boxHeight] = (boxMeta.getAttribute('content') || '')
         .split('x')
         .map(Number);
@@ -403,10 +406,12 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
           heightPx: boxHeight,
         });
         nextPrintSheetWidth = sheetWidth;
+        nextPrintDepth = Number.isFinite(fitDepth) && fitDepth > 0 ? fitDepth : null;
       }
     }
     setPrintFitScale(nextPrintFit);
     setPrintFitSheetWidth(nextPrintSheetWidth);
+    setPrintFitDepth(nextPrintDepth);
 
     const computedFitZoom = clampPreviewZoom(Math.min(1, availableWidth / measuredWidth));
     setFitZoom(computedFitZoom);
@@ -821,7 +826,11 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
     printBlockedMessage,
     printFitNotice:
       printFitScale !== null && printFitScale < MIN_READABLE_BLANK_PRINT_SCALE
-        ? `This sheet prints at ${Math.round(printFitScale * 100)}% to fit on one page. The writing lines are small; choose 3 generations for more room.`
+        ? `${
+            printFitDepth ? `At ${printFitDepth} generations this` : 'This'
+          } sheet prints at ${Math.round(printFitScale * 100)}% to fit on one page. The writing lines are ${
+            printFitScale < 0.6 ? 'very small' : 'small'
+          }; choose 3 generations for more room.`
         : null,
     setCopiedSummary,
     setFileActionError,
