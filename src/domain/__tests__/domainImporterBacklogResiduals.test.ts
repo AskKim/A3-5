@@ -467,12 +467,15 @@ describe('Evans chart importer', () => {
 });
 
 describe('HerdBoss passes', () => {
+  // Each row is written from its cells so the count matches the header exactly: a row that carries
+  // more cells than the header is now refused by line (IMP-624), and this fixture was two cells over.
+  const animalRow = (cells: string[]) => cells.join(',');
   const animalsCsv = [
     'ID,Species,Name,Tag,Tattoo,Sex,Status,Birth_Date,Birth_Weight,Wean_Weight,Weight,Unit,Sire,Sire_ID,Dam,Dam_ID,Paternal_Grandsire,Paternal_Granddam,Maternal_Grandsire,Maternal_Granddam,Breeder,Owner,Group,EID,Scrapie,Tattoo_Right,Castrated,Ref,Notes,Photo',
-    '1,Rabbit,Copper,OR-1,,Doe,Active,2024-03-01,2.0,4.0,4.5,lbs,,,,,,,,,Ada,Ada,Pen A,900,SC-1,R-1,false,false,First doe,photos/copper.jpg',
-    '2,Rabbit,Oak King,OK-1,,Buck,Active,2023-01-05,,,,lbs,,,,,,,,,Ada,Ada,Pen A,,,,,false,false,Sire,,',
-    '3,Rabbit,Valley Queen,VQ-1,,Doe,Inactive,2022-06-01,,,,lbs,,,,,,,,,Ada,,Pen B,,,,,true,false,Dam,,',
-    '4,Rabbit,Kit,K-1,,Buck,Weanling,2025-01-02,,,,lbs,OK-1,2,VQ-1,3,Oak King Sr,VQs Dam,GS,GD,Ada,Ada,Pen A,,,,,,,Kit,,',
+    animalRow(['1', 'Rabbit', 'Copper', 'OR-1', '', 'Doe', 'Active', '2024-03-01', '2.0', '4.0', '4.5', 'lbs', '', '', '', '', '', '', '', '', 'Ada', 'Ada', 'Pen A', '900', 'SC-1', 'R-1', 'false', 'false', 'First doe', 'photos/copper.jpg']),
+    animalRow(['2', 'Rabbit', 'Oak King', 'OK-1', '', 'Buck', 'Active', '2023-01-05', '', '', '', 'lbs', '', '', '', '', '', '', '', '', 'Ada', 'Ada', 'Pen A', '', '', '', 'false', 'false', 'Sire', '']),
+    animalRow(['3', 'Rabbit', 'Valley Queen', 'VQ-1', '', 'Doe', 'Inactive', '2022-06-01', '', '', '', 'lbs', '', '', '', '', '', '', '', '', 'Ada', '', 'Pen B', '', '', '', 'true', 'false', 'Dam', '']),
+    animalRow(['4', 'Rabbit', 'Kit', 'K-1', '', 'Buck', 'Weanling', '2025-01-02', '', '', '', 'lbs', 'OK-1', '2', 'VQ-1', '3', 'Oak King Sr', 'VQs Dam', 'GS', 'GD', 'Ada', 'Ada', 'Pen A', '', '', '', '', '', 'Kit', '']),
   ].join('\n');
 
   const cagesCsv = [

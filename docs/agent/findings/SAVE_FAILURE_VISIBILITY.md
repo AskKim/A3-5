@@ -101,6 +101,8 @@ Kim's choice, one line each:
 
 Kim chose **A**. The fix landed: `src/app/saveFailureNoticeStore.ts` remembers the failed save and `src/components/SaveFailureNotice.tsx` draws the short "Not saved. Open the warning." line once per save area, sticking to the bottom of that area inside its card, above the phone's bottom bar. "Open the warning" scrolls the banner into view and focuses it. The line clears when a later save succeeds, or when the banner's Dismiss is used. Measured after the fix at 390 wide on the cages card: the line drew at 738 to 780 px in an 844 px screen, with the bottom bar starting at 788 px; before the fix the same failure drew the banner 1,505 px above the screen.
 
+**The wording is settled.** The short line reads "Not saved. Open the warning." Bea settled it as a team ruling on 2026-12-14. It is a team ruling, not Kim's personal approval, and the sentence stays as it is.
+
 ### Numbers and the build stamp
 
 - Live measurements: dashboard 3,990 px tall, scroll 3,146, banner at −1,589 to −1,505 px, message
@@ -115,6 +117,10 @@ Kim chose **A**. The fix landed: `src/app/saveFailureNoticeStore.ts` remembers t
   `BpARB8En`):
   `{"entry":"assets/index-BpARB8En.js","appVersion":"0.1.0-alpha.3","builtAt":"2026-12-14T06:07:08.203Z","commit":"345f00e8","dev":false}`.
 - No app code, test, module switch or dependency was changed. Markdown only.
+
+### The wording, settled
+
+The notice's sentence is settled: "Not saved. Open the warning." Bea made it a team ruling on 2026-12-14. It is not Kim's approval, and it is not waiting on one. The app keeps that sentence (`SaveFailureNotice.tsx`); a change to it now needs a new team ruling.
 
 ### What this does not prove
 

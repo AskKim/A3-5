@@ -70,12 +70,13 @@ plus the destructive tests and the database tests. *Kim's word.*
   no warning. *Documented in [`TWO_TABS.md`](./findings/TWO_TABS.md); fix not ordered.* It is a known
   data-loss shape, so it is open, not closed.
 
-- **Queued, not landed.** The full-storage message still needs to say "this app's storage in this browser
-  is full". *Team history.*
+- **Landed.** The full-storage message now says "This app's storage in this browser is full." and then
+  gives the way out: free some space, or export a backup first. *Team history; the sentence is in
+  `src/hooks/useWorkspaceStore.ts`.*
 
-- **Proved, wording unconfirmed.** The save-failure warning now shows wherever the keeper is scrolled.
-  *Code and [`SAVE_FAILURE_VISIBILITY.md`](./findings/SAVE_FAILURE_VISIBILITY.md).* Kim has not yet said
-  yes to the wording "Not saved. Open the warning.", so the wording is unconfirmed.
+- **Proved, wording settled.** The save-failure warning now shows wherever the keeper is scrolled.
+  *Code and [`SAVE_FAILURE_VISIBILITY.md`](./findings/SAVE_FAILURE_VISIBILITY.md).* The wording "Not
+  saved. Open the warning." is settled by Bea as a team ruling on 2026-12-14; it is not Kim's approval.
 
 - **Proved by a code read.** Nine recorded keeper actions were traced to the write that keeps them on
   the device, and all nine hold. *Team history.* With Manual App Offline Mode on, five network paths

@@ -361,7 +361,8 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     // screen, and the keeper walks away thinking the save worked.
     recordSaveFailure(actionLabel);
     if (quotaHit) {
-      const msg = `Device storage is full while trying to ${actionLabel}. Open Recovery & Backups to download a backup, switch photos to Compact (960px), or free device space.`;
+      // The settled sentence for a full browser store: what happened, then the way out.
+      const msg = `This app's storage in this browser is full. Free some space, or export a backup first.`;
       setErrorMessage(msg);
     } else if (memoryHit) {
       const msg = `Low device memory while trying to ${actionLabel}. Close other browser tabs or use Compact photos in Import & Settings.`;
