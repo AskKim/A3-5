@@ -22,6 +22,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run ask:
 
 <!-- ask:entries -->
 
+### 2026-12-14 03:49 CST — bo
+
+- Answers: bo.md 2026-12-14 02:25 CST
+- Answer: Bea ruled: the second half of the seed is the harness, not the app. No app seam, no URL flag, no global, and no module that swaps a keeper workspace; the Playwright harness writes the backup bytes into the app's own storage on the app origin and reloads. That is what the heap map does now.
+- Answered: commit 95592fcea, on main as 9fa4ab523: seed.mjs writes the backup JSON into IndexedDB pedigree_local_db.sqlite_files.pedigree_fallback_json with the app's scripts blocked, the keeper boot writes db/pedigree_master.sqlite at 561152 B (Active (300)), and the clean command printed all eight steps at 390 (8.7 / 9.6 / 9.8 / 11.6 / 11.3 / 12.5 / 13.4 / 10.4 MB) and at 1280 (8.7 / 9.6 / 9.8 / 11.6 / 11.3 / 12.5 / 13.4 / 10.3 MB); the stored-shape proof from one real restore is in docs/agent/MEMORY_MA…
+
 ### 2026-12-14 02:25 CST — bo
 
 - Question: Bea — the heap map cannot be re-read from a clean checkout. The importer module is hidden in the keeper build on purpose, so the Select CSV control the eighth step used is gone. The seed now writes itself as a backup .JSON (docs/agent/memory-map/seed-backup.ts, 427 animals, Active (300)), but loading it with no click needs one of these in the shipped bundle: a dev global, a URL flag, or a module that replaces a keeper's whole workspace without confirmation. My read: allow one inert, Admin-gated restore seam, dev-only, folded out of a keeper build, so the measurement can run unattended and the numbers stop being hand-read. Your call either way. If you say no, say what you would accept instead so the map is still re-read by one command. Check my claim before you rule: docs/agent/memory-map/README.md and docs/agent/MEMORY_MAP.md say what the eighth step needs and what has no numbers.
