@@ -20,7 +20,7 @@ Each one lands on its own. They are not squashed together and nothing is forced.
 
 | # | Branch | Commit | Page it adds | State |
 | --- | --- | --- | --- | --- |
-| 1 | `job4-empty-states-2026-12-14` | `36166f74b` | `docs/agent/EMPTY_STATES_2026-12-14.md` | in flight |
+| 1 | `job4-empty-states-2026-12-14` | `36166f74b` | `docs/agent/EMPTY_STATES_2026-12-14.md` | in flight — first try quarantined, repaired |
 | 2 | `freebuff/offline-readiness-2026-12-14` | `1366a755c` | `docs/agent/OFFLINE_READINESS_2026-12-14.md` | waiting |
 | 3 | `docs/keeper-error-messages` | `f8da05d4b` | `docs/agent/KEEPER_ERROR_MESSAGES_2026-12-14.md` | waiting |
 
@@ -68,9 +68,12 @@ Each one lands on its own. They are not squashed together and nothing is forced.
 
 | Step | What happened |
 | --- | --- |
-| Landing 1 | Branch merged with `main` on `landing/job4-empty-states` with no conflict; state page, README rows and the `LANDED.md` line added; `verify:gates` PASS, `audit:docs -- --check` 0 findings over 2,228 files, `verify:landing-tree` PASS. Queueing next. |
+| Landing 1, try 1 | Branch merged with `main` on `landing/job4-empty-states` with no conflict; state page, README rows and the `LANDED.md` line added; `verify:gates` PASS, `audit:docs -- --check` 0 findings over 2,228 files, `verify:landing-tree` PASS. Queued as `queue-1797273259663-fe72ef4`. |
+| Landing 1, quarantine | The Merge Train parked it as `failed-1797273259663-fe72ef4`: `conflict in docs/agent/team/LANDED.md`. Cause: another landing (`669417f54`) reached `main` after my merge and added its own `LANDED.md` bullet in the same place. Not a gate failure and not `main`'s fault. |
+| Landing 1, repair | Merged `origin/main` again (now `fd8ee0b22`) into the branch and resolved `LANDED.md` per file: both bullets kept, mine first because a landing reads newest first. Nothing else conflicted. |
 
 ### Next exact step
 
-Land landing 1: run the gates on `landing/job4-empty-states`, push it to a `queue-<unix_ms>-<shortsha>`
-branch, and poll `origin/main`. Then write the result into the table above and start landing 2.
+Land landing 1 again: run `verify:gates` and `audit:docs -- --check` on the repaired
+`landing/job4-empty-states`, push it to a new `queue-<unix_ms>-<shortsha>` branch, and poll `origin/main`.
+Do not reuse the quarantined branch name and never delete `failed-1797273259663-fe72ef4`.
