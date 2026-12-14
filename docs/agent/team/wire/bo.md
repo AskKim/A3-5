@@ -18,11 +18,29 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
-### 2026-12-14 17:36 CST — bo
+### 2026-12-14 17:44 CST — bo
 
 - Did: Walked the calendar choices, the .ics review dialog and the Import / Export hub as a keeper at 390 on the A3-5 preview (v0.1.0-alpha.3, build 84e9bb3a, built 2026-12-14 18:15). The three calendar choices pass with mouse, touch, Tab, arrows and Space; the .ics dialog fails on focus-in, Escape, focus-back, reopening with the last file's rows and a silent bad file; the hub tabs have no arrow keys or panel; Restore Cancel drops focus to the body. Page: docs/agent/findings/KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md
 - Ref: No app code changed (docs-only page plus this wire line). Check: npm run verify:gates.
 - Do not repeat: Do not change the calendar radio markup on Kim's A16 report alone: the desktop baseline passes, so a sticky tap there is that device or its state, not a code path this walk reproduced.
+
+### 2026-12-14 17:37 CST — bo
+
+- Did: Re-read the phone list's safe and wait marks against the build the preview serves today, made 2026-12-14 23:27 GMT from tip 1762f1b55: steps 5, 9 and 10 are safe, step 8 stays wait because the two-tab late save is fixed in no build yet.
+- Ref: Which three fixes that build carries, and that no step's actions or the two-state split changed.
+- Do not repeat: Nothing but Kim's run on the two phones.
+
+### 2026-12-14 17:27 CST — bo
+
+- Did: Split the phone test list into two states per phone, after Kim's correction: 1A is the first open in the phone's own browser with nothing installed, 1B is Add to Home screen and open from the icon with whether the workspace was remembered, and steps 2 to 10 carry a tick box for each state.
+- Ref: That the browser state and the installed state may not share data, so the list asks the keeper to write down what she sees rather than promise a shared workspace; the safe and wait marks did not change.
+- Do not repeat: Kim's read of the four safe/wait marks after the preview publishes a build made today.
+
+### 2026-12-14 17:18 CST — bo
+
+- Did: fixed main's two red test files: verify-rule-duplication now scans docs/agent/rules and the sweepParity fixture creates that folder
+- Ref: commit 656fba085 on fix/red-tests; same two edits landed on main in d9b3fd983, so this branch adds the state page, index rows, LANDED bullet and this wire entry
+- Do not repeat: waits on the Merge Train; deploy not triggered by hand
 
 ### 2026-12-14 17:07 CST — bo
 
