@@ -46,6 +46,7 @@ import {
   resolveBlankWriteInPedigreeDepth,
   resolveDocumentPedigreeDepth,
 } from './pedigreeDepthRules';
+import { computePrintPageBox } from './printPageBox';
 import {
   PedigreeBorderStyleId,
   PedigreeColorPresetId,
@@ -683,6 +684,8 @@ export function generateBlankPedigreeHtml(
   const compactMode = depth >= 5;
   const tightMode = compactMode || (isPortrait && depth >= 4);
   const pageWidthCss = isPortrait ? '820px' : '1080px';
+  const pageMarginMm = compactMode ? 8 : isPortrait ? 10 : 12;
+  const pageBox = computePrintPageBox(orientation, pageMarginMm);
 
   const genLabels = [
     `Parents (Gen 1)`,
@@ -753,10 +756,10 @@ export function generateBlankPedigreeHtml(
   return renderHtmlDocument({
     title: `Blank ${depth}-Gen Pedigree Template${speciesLabel ? ` - ${escapeHtml(speciesLabel)}` : ''}`,
     styles: `
-  @page { size: letter ${orientation}; margin: ${compactMode ? '8mm' : isPortrait ? '10mm' : '12mm'}; }
+  @page { size: letter ${orientation}; margin: ${pageMarginMm}mm; }
   :root, html, body { color-scheme: light only; background: #ffffff; color: ${theme.inkHex}; }
   body { font-family: Georgia, "Times New Roman", serif; margin: ${compactMode ? '8px' : '16px'}; max-width: ${pageWidthCss}; }
-  .pedigree-frame { ${frameCss} }
+  .pedigree-frame { ${frameCss} width: ${pageWidthCss}; max-width: 100%; }
   .header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; border-bottom: ${theme.borderStyle === 'minimal_lines' ? '1px' : '2px'} solid ${theme.borderHex}; padding-bottom: 8px; margin-bottom: 10px; }
   .header-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .workspace-logo { max-height: ${compactMode ? '36px' : '48px'}; max-width: 130px; width: auto; height: auto; object-fit: contain; border-radius: 4px; flex-shrink: 0; }
@@ -780,6 +783,8 @@ export function generateBlankPedigreeHtml(
   .footer-contact { width: 100%; font-size: 10.5px; color: ${theme.primaryHex}; font-weight: bold; }
   @media print {
     body { max-width: none; margin: 0; }
+    /* One sheet: the page box is fixed, and the print path zooms the frame into it. */
+    .pedigree-frame { width: ${pageWidthCss} !important; max-width: none !important; }
     :root, html, body, .pedigree-frame, .header, .subject-wrap, table.pedigree, table.pedigree th, td.cell, td.sire, td.dam, .footer {
       color-scheme: light only !important;
       background: #ffffff !important;
@@ -842,6 +847,9 @@ export function generateBlankPedigreeHtml(
       `<meta name="color-scheme" content="light only" />`,
       `<meta name="workspace-page-orientation" content="${orientation}" />`,
       `<meta name="workspace-preserve-accent-ink" content="${preserveColorInk ? 'true' : 'false'}" />`,
+      `<meta name="workspace-print-fit" content="one-page" />`,
+      `<meta name="workspace-print-box" content="${Math.floor(pageBox.widthPx)}x${Math.floor(pageBox.heightPx)}" />`,
+      `<meta name="workspace-print-sheet" content="${isPortrait ? 820 : 1080}" />`,
     ],
   });
 }

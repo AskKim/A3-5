@@ -99,6 +99,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | File | Owns |
 | --- | --- |
 | `pedigreeDepthRules.ts` | The ruled depth a printed or exported document draws: a floor of four while the app is in development, the keeper's own three, the target of eight, and the sentence that says where the drawing stopped. |
+| `printPageBox.ts` | The printable page box in CSS pixels and the one zoom that fits a blank sheet inside it, so the sheet prints on one page. |
 | `pdfExporter.ts` | A direct PDF writer — searchable pedigrees with no library. |
 | `pdfPrintability.ts` | Which fields of a pedigree or certificate the built-in font cannot print, named in plain words before the file is made. |
 | `grandChampionLabel.ts` | One Grand Champion string — the stored number normalised once, for both the HTML sheet and the PDF. |

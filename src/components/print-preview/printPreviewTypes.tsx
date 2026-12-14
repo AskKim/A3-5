@@ -90,6 +90,7 @@ export interface PrintPreviewController {
   logoInputRef: { current: HTMLInputElement | null };
   logoUploading: boolean;
   printBlockedMessage: string | null;
+  printFitNotice: string | null;
   setCopiedSummary: (copied: boolean) => void;
   setFileActionError: (error: PrintPreviewFileError | null) => void;
   setPrintBlockedMessage: (message: string | null) => void;
