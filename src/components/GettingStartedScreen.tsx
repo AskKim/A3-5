@@ -83,8 +83,11 @@ export function GettingStartedScreen({
     const rabbit = snapshot.speciesProfiles.find((sp) => speciesKey(sp.name) === 'rabbit');
     return [rabbit?.name ?? snapshot.speciesProfiles[0]?.name ?? 'Rabbit'];
   });
-  // A keeper with real animals starts with their own herd: the first card is "Add your first animal".
-  const [mode, setMode] = useState<'sample' | 'empty' | 'import'>('empty');
+  // Kim's ruling of 2026-12-14 (`docs/agent/team/DECISIONS.md`): encourage the starter herd, because a
+  // keeper must test with the sample before their own animals go in. So the sample is the card that
+  // opens selected and the card marked Recommended. A device that cannot hold the sample falls back
+  // to the empty workspace below, and that fallback is the only thing that may move this default.
+  const [mode, setMode] = useState<'sample' | 'empty' | 'import'>('sample');
   const [estimates, setEstimates] = useState<Record<string, SampleEstimate> | null>(null);
   const [estimatesComplete, setEstimatesComplete] = useState(false);
   // The keeper can untick a species while the counts are still being built, so the run reads this
@@ -194,6 +197,14 @@ export function GettingStartedScreen({
     // A sample herd this device cannot hold must never stay the default, so fall back to empty.
     if (sampleOverBudget) setMode((prev) => (prev === 'sample' ? 'empty' : prev));
   }, [sampleOverBudget]);
+  // A count that could not be read at all leaves no sample to offer, so the empty workspace is the
+  // honest choice there too. This is a second reason to fall back, never a change to the over-budget
+  // one above.
+  const sampleUnmeasurable =
+    estimatesComplete && selected.some((name) => !estimates?.[speciesKey(name)]);
+  useEffect(() => {
+    if (sampleUnmeasurable) setMode((prev) => (prev === 'sample' ? 'empty' : prev));
+  }, [sampleUnmeasurable]);
 
   const toggleSpecies = (name: string) => {
     setSelected((prev) => {
@@ -371,35 +382,6 @@ export function GettingStartedScreen({
               <legend className="sr-only">How should this workspace start?</legend>
 
               <label
-                className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer min-h-[44px] ${
-                  mode === 'empty'
-                    ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]'
-                    : 'border-[var(--workspace-border)]'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="getting-started-mode"
-                  value="empty"
-                  checked={mode === 'empty'}
-                  onChange={() => setMode('empty')}
-                  className="mt-0.5 h-4 w-4"
-                />
-                <span className="min-w-0">
-                  <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-                    <Sprout className="w-4 h-4" aria-hidden="true" /> Add your first animal
-                    <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-sage)]">
-                      Recommended
-                    </span>
-                  </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                    Your chosen species and nothing else. Add the animals you keep, one at a time.
-                    Nothing is preloaded.
-                  </span>
-                </span>
-              </label>
-
-              <label
                 className={`flex items-start gap-3 p-3 rounded-xl border min-h-[44px] ${
                   sampleOverBudget
                     ? 'border-[var(--workspace-border)] opacity-60 cursor-not-allowed'
@@ -420,6 +402,9 @@ export function GettingStartedScreen({
                 <span className="min-w-0">
                   <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                     <Database className="w-4 h-4" aria-hidden="true" /> Explore with a sample herd
+                    <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-sage)]">
+                      Recommended
+                    </span>
                   </span>
                   <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
                     {`Explore the app with demo records. You can remove them any time.${snapshot.animals.length > 0 ? ' Your own herd is untouched.' : ''}`}
@@ -445,6 +430,32 @@ export function GettingStartedScreen({
                       </button>
                     </span>
                   )}
+                </span>
+              </label>
+
+              <label
+                className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer min-h-[44px] ${
+                  mode === 'empty'
+                    ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]'
+                    : 'border-[var(--workspace-border)]'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="getting-started-mode"
+                  value="empty"
+                  checked={mode === 'empty'}
+                  onChange={() => setMode('empty')}
+                  className="mt-0.5 h-4 w-4"
+                />
+                <span className="min-w-0">
+                  <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                    <Sprout className="w-4 h-4" aria-hidden="true" /> Add your first animal
+                  </span>
+                  <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                    Your chosen species and nothing else. Add the animals you keep, one at a time.
+                    Nothing is preloaded.
+                  </span>
                 </span>
               </label>
 
@@ -503,7 +514,9 @@ export function GettingStartedScreen({
             <button
               type="button"
               onClick={() => void finish(mode)}
-              disabled={busy || selected.length === 0}
+              // The starter herd needs its measured count before it can be saved: until then the
+              // screen cannot promise this device holds it, and the over-budget fallback has not run.
+              disabled={busy || selected.length === 0 || (mode === 'sample' && estimatesPending)}
               aria-busy={busy}
               className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
             >

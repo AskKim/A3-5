@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Prints the blank pedigree template at 3, 4 and 5 generations in both
+ * PART 1 — FOR HUMANS: Prints the blank pedigree template at 3, 4, 5 and 6 generations in both
  * orientations and fails when any one of them comes out as more than one page.
  * PART 2 — FOR AI / DEVELOPERS:
  *
@@ -48,7 +48,7 @@ const browser = await chromium.launch();
 const page = await browser.newPage();
 
 for (const orientation of ['portrait', 'landscape'] as const) {
-  for (const generations of [3, 4, 5] as const) {
+  for (const generations of [3, 4, 5, 6] as const) {
     const label = `${orientation} ${generations}G`;
     const html = generateBlankPedigreeHtml(
       settings,

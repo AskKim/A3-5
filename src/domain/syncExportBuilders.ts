@@ -783,8 +783,6 @@ export function generateBlankPedigreeHtml(
   .footer-contact { width: 100%; font-size: 10.5px; color: ${theme.primaryHex}; font-weight: bold; }
   @media print {
     body { max-width: none; margin: 0; }
-    /* One sheet: the page box is fixed, and the print path zooms the frame into it. */
-    .pedigree-frame { width: ${pageWidthCss} !important; max-width: none !important; }
     :root, html, body, .pedigree-frame, .header, .subject-wrap, table.pedigree, table.pedigree th, td.cell, td.sire, td.dam, .footer {
       color-scheme: light only !important;
       background: #ffffff !important;
@@ -847,7 +845,7 @@ export function generateBlankPedigreeHtml(
       `<meta name="color-scheme" content="light only" />`,
       `<meta name="workspace-page-orientation" content="${orientation}" />`,
       `<meta name="workspace-preserve-accent-ink" content="${preserveColorInk ? 'true' : 'false'}" />`,
-      `<meta name="workspace-print-fit" content="one-page" />`,
+      `<meta name="workspace-print-fit" content="one-page:${depth}" />`,
       `<meta name="workspace-print-box" content="${Math.floor(pageBox.widthPx)}x${Math.floor(pageBox.heightPx)}" />`,
       `<meta name="workspace-print-sheet" content="${isPortrait ? 820 : 1080}" />`,
     ],
