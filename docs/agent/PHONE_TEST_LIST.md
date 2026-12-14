@@ -15,11 +15,37 @@ Write a few words after each step. A step that fails is the useful find, so do n
 - The phone you are testing. Start with the tightest one you have.
 - A second phone or a computer. Steps 4 and 5 are easier with one, and step 4 needs it.
 - A pen and this page, or a notes app.
-- About an hour for two phones, most of it waiting.
+- About two hours for two phones, most of it waiting: each phone is run twice (see the next section).
+
+### Two states on every phone
+
+Each phone is tested in two states, and both are worth the time:
+
+- **State A — the browser only.** Open the link in the phone's own browser and use the app there.
+  Nothing is installed.
+- **State B — installed.** Add the app to the home screen, then open it from that icon.
+
+Today there are two phones, so there are four passes in all. Tick each pass when it is done:
+
+| Phone | State A: the browser, nothing installed | State B: installed, opened from the icon |
+| --- | --- | --- |
+| iPhone · Safari | ☐ | ☐ |
+| Android · Chrome | ☐ | ☐ |
+
+Every step from 2 to 10 is done once in state A and once in state B. Write the two answers side by
+side, and tick the two boxes each step carries. If a step fails in one state only, write down which
+state it was and carry on in the other: a failure in one state is a useful find, and it does not
+cancel the other pass.
+
+**The two states may not share data.** A workspace made in the browser may not appear in the
+installed app, and the other way round. That depends on the phone and the browser, so do not assume
+either way. Step 1B asks you to write down what you see.
 
 ### Write this down first
 
-Phone make and model: ................................................
+Phone and browser: iPhone · Safari / Android · Chrome: ....................
+
+State for this pass: A (browser, nothing installed) / B (installed): ....................
 
 The build: open Admin, read the date line at the bottom of that page: ..........................
 
@@ -49,41 +75,48 @@ new find. Write it down, say which number it is, and do not spend your evening o
 3. **An import of rows the phone already has says nothing.** Steps 5 and 9.
 4. **Two tabs on the same animal lose the earlier save without a word.** Step 8.
 
-None of the four is on `main` today: the newest `main` this page was checked against, `1e904c63e`, has
-no commit for any of them. A build made from it does not have the fixes, and a build made later
-tonight may. That is why the steps that touch them say `wait`.
+Three of the four fixes are on `main`, but the public preview still serves a build made before them.
+A phone that installs from the link gets the old build, so the steps that touch a defect still say
+`wait`. The marks stay as they are until the preview publishes a build made today.
 
-Six steps are safe on any build and can run tonight: 1, 2, 3, 4, 6 and 7. Four wait for the fixes:
-5, 8, 9 and 10.
+Seven rows are safe on any build and can run tonight: 1A, 1B, 2, 3, 4, 6 and 7. Four rows wait for
+the fixes: 5, 8, 9 and 10. The marks hold in both states, the browser and the installed app.
 
 Read this before you start:
 
-| Step | Changes what is on the phone? | Needs a second device or a desktop? | Safe before tonight's fixes? |
-| --- | --- | --- | --- |
-| 1. Fresh install | no | no | `safe` |
-| 2. Find the edge | yes, writes a lot and may crash the app | no | `safe` |
-| 3. The four sizes | yes | no | `safe` |
-| 4. Reload and time it | no | **yes**, for the stopwatch | `safe` |
-| 5. A carrier flag out and back, then the bloat export | **yes, it replaces the workspace** | yes, to keep the file safe | `wait` — defects 2 and 3 |
-| 6. Clear the marked rows | yes, deletes the stress rows | no | `safe` |
-| 7. Airplane mode | no | no | `safe` |
-| 8. Two tabs | yes, one of the two saves wins | no | `wait` — defect 4 |
-| 9. The same file in twice | **yes, it replaces the workspace** | no | `wait` — defect 3 |
-| 10. A weight in kg | yes, adds a weight | no | `wait` — defect 1 |
+| Step | Run it in | Changes what is on the phone? | Needs a second device or a desktop? | Safe before tonight's fixes? |
+| --- | --- | --- | --- | --- |
+| 1A. First open in the browser | `A` only | no | no | `safe` |
+| 1B. Add to Home screen, open from the icon | `B` only | no | no | `safe` |
+| 2. Find the edge | `A` + `B` | yes, writes a lot and may crash the app | no | `safe` |
+| 3. The four sizes | `A` + `B` | yes | no | `safe` |
+| 4. Reload and time it | `A` + `B` | no | **yes**, for the stopwatch | `safe` |
+| 5. A carrier flag out and back, then the bloat export | `A` + `B` | **yes, it replaces the workspace** | yes, to keep the file safe | `wait` — defects 2 and 3 |
+| 6. Clear the marked rows | `A` + `B` | yes, deletes the stress rows | no | `safe` |
+| 7. Airplane mode | `A` + `B` | no | no | `safe` |
+| 8. Two tabs | `A` + `B` | yes, one of the two saves wins | no | `wait` — defect 4 |
+| 9. The same file in twice | `A` + `B` | **yes, it replaces the workspace** | no | `wait` — defect 3 |
+| 10. A weight in kg | `A` + `B` | yes, adds a weight | no | `wait` — defect 1 |
 
-Do the steps in the order below. Step 1 first, because nothing else works if the app does not open.
-Step 2 next, because it is the step most likely to stop the run, and it saves you the rest. Steps 9
+Do the steps in the order below. Step 1A first, because nothing else works if the app does not open
+in the browser. Step 1B next, because the installed app is the other half of every phone. Step 2
+after that, because it is the step most likely to stop the run, and it saves you the rest. Steps 9
 and 10 are last because they are the two that wait for tonight's fixes.
+
+Steps 2 to 10 are done twice, once per state. Start with state A on a phone, then do state B on the
+same phone, then move to the next phone. If a step fails in one state, write which state and keep
+going in the other.
 
 ---
 
-### Step 1 — A fresh install and the first open
+### Step 1A — The first open, in the browser, with nothing installed
+
+Do this with nothing added to the home screen. This is state A.
 
 **What to press**
 
-1. Open the link Kim gave you in the phone's own browser (Chrome on Android, Safari on iPhone).
-2. Open the browser menu and tap `Add to Home screen` (Android) or `Add to Home Screen` (iPhone).
-3. Close the browser. Open the app from the new icon on the home screen.
+1. Open the link Kim gave you in the phone's own browser: Safari on the iPhone, Chrome on Android.
+2. Stay in the browser. Do not install anything yet.
 
 **What should happen**
 
@@ -92,13 +125,50 @@ and 10 are last because they are the two that wait for tonight's fixes.
 - Type any name, tap `Rabbit`, tap `Add your first animal`, then tap `Finish setup`.
 - You land on your workspace. A bar at the bottom shows `All Species`, `Dashboard`, `Herd`,
   `Breeding`, `Pedigree`.
+- The address bar is still at the top, because this is a tab and not an installed app. That is
+  correct for this step.
+
+**If it does not, write down**
+
+- Whether the link opened at all, and what the screen said if it did not.
+- The exact words on any blank or stuck setup screen.
+- How many seconds the first screen took. Count in your head: "one, two, three".
+
+**What to write down**
+
+Seconds to the first screen: ..............  Bottom bar present: yes / no
+
+Address bar still showing: yes / no
+
+---
+
+### Step 1B — Add to Home screen, and open it from the icon
+
+This is state B. Do it on the same phone, after 1A.
+
+**What to press**
+
+1. Open the browser menu and tap `Add to Home screen` (Android) or `Add to Home Screen` (iPhone).
+2. Close the browser. Open the app from the new icon on the home screen.
+3. Look at what the app shows: your workspace from 1A, or the setup screens again.
+
+**What should happen**
+
+- The app opens with no address bar, so it is the installed app and not a tab.
+- The workspace you made in 1A is there, or you can say plainly that it is not.
 
 **If it does not, write down**
 
 - Whether `Add to Home screen` was there at all, or missing.
-- Whether the app opened with an address bar still showing (that means it is a tab, not an app).
+- Whether the app opened with an address bar still showing.
 - The exact words on any blank or stuck setup screen.
-- How many seconds the first screen took. Count in your head: "one, two, three".
+- How many seconds the first screen took.
+
+**What to write down**
+
+Remembered the workspace from 1A: yes / no
+
+Address bar still showing: yes / no  Seconds to the first screen: ..............
 
 ---
 
@@ -136,6 +206,8 @@ and 10 are last because they are the two that wait for tonight's fixes.
 
 **What to write down**
 
+Pass A (browser): ☐   Pass B (installed): ☐
+
 Row count at the refusal: .........................  Batch: .......................
 
 Bytes this run wrote: .......................  Seconds: .......................
@@ -170,6 +242,8 @@ Do these in order: Small, Medium, Large, Detonate. Clear between them.
 - If the app closes, reopen it and write the `Last run` panel.
 
 **What to write down**
+
+Pass A (browser): ☐   Pass B (installed): ☐
 
 | Size | First line of the report | Rows per second | Cleared: rows and space |
 | --- | --- | --- | --- |
@@ -208,6 +282,8 @@ on the screen while the app opens. So you time it.
 - If it opened, the two times: to the first screen, and to the herd list with names.
 
 **What to write down**
+
+Pass A (browser): ☐   Pass B (installed): ☐
 
 Seconds to the first screen: ..............  Seconds to the herd list: ...............
 
@@ -256,6 +332,8 @@ The Genetics module is off in the shipped app, so this box and this panel are no
 is not a defect of the restore and not a new find. Write `no flag box anywhere`, and go on to 5B.
 
 **What to write down**
+
+Pass A (browser): ☐   Pass B (installed): ☐
 
 Word before the restore: ..........  After: ..........  Restore message: .................
 
@@ -322,6 +400,8 @@ Restore message: ......................................................
 
 **What to write down**
 
+Pass A (browser): ☐   Pass B (installed): ☐
+
 Space before Clear: ....................  After: ....................  Rows left: ..............
 
 ---
@@ -346,6 +426,8 @@ Space before Clear: ....................  After: ....................  Rows left
 - Whether the data was still there after the reload.
 
 **What to write down**
+
+Pass A (browser): ☐   Pass B (installed): ☐
 
 Open, with no network: ..................................................
 
@@ -387,6 +469,8 @@ down which of the two happened: the later save kept silently, or a warning, or b
 
 **What to write down**
 
+Pass A (browser): ☐   Pass B (installed): ☐
+
 Second tab showed the new animal: yes / no.  Name left: ....................
 
 ---
@@ -422,6 +506,8 @@ find. A sentence naming the rows the phone already had means the fix is in.
 - The two messages word for word, or `nothing at all` for either one.
 
 **What to write down**
+
+Pass A (browser): ☐   Pass B (installed): ☐
 
 First import said: ..................  Second import said: ..................
 
@@ -461,6 +547,8 @@ showed means the fix is in.
 
 **What to write down**
 
+Pass A (browser): ☐   Pass B (installed): ☐
+
 Box unit: ..........  Typed: ..........  Journal: ..........  Header: ..........
 
 ---
@@ -482,8 +570,9 @@ Why the page is written this way, what each step proves, and what it cannot prov
 
 ### Why this order
 
-Worst first, so a failure early saves the rest of the run. Step 1 gates everything: a phone that
-cannot install or open the app has nothing to measure. Step 2 is the step most likely to end the run
+Worst first, so a failure early saves the rest of the run. Steps 1A and 1B gate everything: a phone
+that cannot open the app in its browser, or open it from the home-screen icon, has nothing to
+measure. Step 2 is the step most likely to end the run
 (the app may be killed), so it comes before the four fixed sizes rather than after them. The two
 destructive steps, the restore and the Clear, come after the measurements they would otherwise
 disturb: the restore replaces the workspace the export came from, and Clear removes the rows whose
@@ -491,6 +580,28 @@ size steps 2 to 4 were measuring. The two cheap checks that need no data at all,
 two tabs, follow, so an exhausted phone still gives them. Steps 9 and 10 are last for a different
 reason: they are the two that wait for tonight's fixes (defect 3 and defect 1), and their numbers keep
 steps 1 to 8 as they already were.
+
+### The two states, and why every step runs twice
+
+Kim's correction of 2026-12-14, in her words: 'we do test in the browser without an installation or
+without an add to home and we also test with it installed / add to home. so that means there are two
+states per phone minimum. later there will be more than that but at the moment it is just iOS Safari
+and Android Chrome.'
+
+So the page names state A (the phone's own browser, nothing installed) and state B (installed and
+opened from the home-screen icon). Step 1 is split into 1A and 1B, and steps 2 to 10 carry a tick
+box for each state and are run in both. A step that passes in one state and fails in the other is a
+find about that state, not a flaky step: the browser and the installed app can keep separate
+storage, so the same workspace is not promised across them. The list assumes neither answer; 1B and
+the tick boxes ask the keeper to write down what she sees.
+
+The `safe` and `wait` marks apply in both states and did not change with this split. Three of the
+four fixes named on this page are on `main`, but the public preview still serves a build made before
+them, so a phone that installs from the link gets the old build. The marks stay as they are until the
+preview publishes a build made on 2026-12-14.
+
+No installed-state pass has been walked: every walk behind this page drove one browser on one
+device, so the split is a correction to the instructions, not a measured result.
 
 ### Walked, 2026-12-14
 
@@ -514,7 +625,8 @@ They exist in the page and in the test; the first phone that refuses shows them 
 
 | Step | Proves | Where it comes from |
 | --- | --- | --- |
-| 1 | The app installs, boots, and takes a first workspace on this phone and browser. | The three setup screens and the bottom bar are what `docs/agent/FRIEND_TEST_KIT.md` walked at `0eb059da1`. |
+| 1A | The app opens in the phone's own browser and takes a first workspace there, with nothing installed, and the address bar shows it is still a tab. | The three setup screens and the bottom bar are what `docs/agent/FRIEND_TEST_KIT.md` walked at `0eb059da1`, in a browser. |
+| 1B | The app installs to the home screen, opens from that icon, and whether it remembered the 1A workspace or started fresh. | The install door and the workspace it opens are new to this page: no walk has run this pair. |
 | 2 | Where this device stops, in rows and bytes: the edge a fixed 20,000-row Detonate cannot show. | `handleFindEdge` in `src/components/StorageStressPage.tsx`, the plan in `STORAGE_STRESS_GROWTH`. |
 | 3 | The four named sizes, their rows in seconds, their bytes written, and Clear's freed space. | `STORAGE_STRESS_PRESETS`, `writeStressRun`, the finished panel and the `Cleared` panel. |
 | 4 | The number a keeper feels: cold open and first herd screen with a big database on the phone. | No app figure exists for this; the page cannot time a screen it is not mounted on. The list carries the stopwatch instead. |
@@ -549,7 +661,10 @@ changed steps name were read on screen in Chromium at 390 × 844, on the dev ser
 notes`, `Confirmed Carrier Of`, `Timestamped Full Backup (.JSON)`, `Restore / Replace (.JSON / .ZIP)`,
 `Pre-Restore Inspector`, `Confirm & Replace Workspace Data`. Three things the walk changed on this
 page: the box reads `Weight (lbs)`, not `Weight (lb)`; a saved `2.2` prints `2.20 kg`; and step 5A now
-names the whole-workspace backup, because the bloat export cannot carry a flag at all.
+names the whole-workspace backup, because the bloat export cannot carry a flag at all. A later change
+of 2026-12-14, in the same evening, splits step 1 into 1A and 1B and gives every step from 2 to 10 a
+tick box per state, after Kim's correction that each phone is tested both in its browser and
+installed. That split changed no step's actions, no `safe` or `wait` mark, and no app code.
 
 **The one thing this section has to shout about.** The carrier flag has no door on the shipped build:
 `genetics` is `hidden` in `MODULE_STATUS` (`src/app/moduleHiderIds.ts`) and on the keep-off list, and
@@ -571,6 +686,9 @@ step is written as a keeper step at all.
   windows, no OPFS lane, no open editor form.
 - **Apple's native storage route.** On an iPhone inside a wrapper the app must route through the native
   bridge (`docs/agent/IOS_STORAGE_ROUTING.md`). This list drives the browser or the installed PWA.
+- **The two states sharing one workspace.** Step 1B asks what the installed app shows after the
+  browser made a workspace. The list records the answer and promises nothing: the browser and the
+  installed app can keep separate storage, and a wrapper routes storage differently again.
 
 ### Keeping this page honest
 
@@ -578,4 +696,5 @@ The labels above are the page's own: `Find the edge`, `Where this phone stopped`
 every batch`, `Rows Clear will remove now`, `Cleared`, `Finished: <Size>`, `Not started.`, `Last run`.
 If a label changes, change it here in the same change, or the keeper hunts for a button that is not
 there. The stress export's restore has not been walked on a phone; step 5 asks the keeper to write
-down what happened for that reason.
+down what happened for that reason. The two-state split is Kim's correction of 2026-12-14: it changes
+what the page asks for, and no walk has yet driven the installed state.

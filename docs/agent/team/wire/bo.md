@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 17:27 CST — bo
+
+- Did: Split the phone test list into two states per phone, after Kim's correction: 1A is the first open in the phone's own browser with nothing installed, 1B is Add to Home screen and open from the icon with whether the workspace was remembered, and steps 2 to 10 carry a tick box for each state.
+- Ref: That the browser state and the installed state may not share data, so the list asks the keeper to write down what she sees rather than promise a shared workspace; the safe and wait marks did not change.
+- Do not repeat: Kim's read of the four safe/wait marks after the preview publishes a build made today.
+
 ### 2026-12-14 17:18 CST — bo
 
 - Did: fixed main's two red test files: verify-rule-duplication now scans docs/agent/rules and the sweepParity fixture creates that folder
