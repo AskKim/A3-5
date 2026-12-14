@@ -438,7 +438,7 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
           <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]">
             {searchQuery.trim()
               ? `No active prompts match "${searchQuery.trim()}".`
-              : `No active prompt files were found in ${PROMPTS_FOLDER_PATH}/.`}
+              : `No active prompt files were found in ${PROMPTS_FOLDER_PATH}/, so there are no current prompts to show. Use Refresh / Check for New Prompts above to scan the folder again.`}
           </div>
         ) : (
           <div className="space-y-3">{activePrompts.map(renderPromptCard)}</div>
@@ -471,7 +471,7 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
           <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]">
             {searchQuery.trim()
               ? `No archived prompts match "${searchQuery.trim()}".`
-              : `No archived prompts detected in ${PROMPTS_FOLDER_PATH}/.`}
+              : `No archived prompts were detected in ${PROMPTS_FOLDER_PATH}/, so there are no old versions to compare. Use Refresh / Check for New Prompts above to scan the folder again.`}
           </div>
         ) : (
           <div className="space-y-3">{archivedPrompts.map(renderPromptCard)}</div>

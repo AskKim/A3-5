@@ -188,7 +188,9 @@ export function SpeciesShowFieldsGrid({
                 </div>
                 {(showIncludeArchivedEntries ? animals : activeAnimals).length === 0 ? (
                   <p className="text-[var(--workspace-muted)]">
-                    No {speciesProfile.name.toLowerCase()} animals recorded yet.
+                    {animals.length === 0
+                      ? `No ${speciesProfile.name.toLowerCase()} animals recorded yet. Add one in the Herd tab, then pick it here for the show string.`
+                      : `No active ${speciesProfile.name.toLowerCase()} animals to pick. Tick Include Sold / Deceased / Archived stock above to show archived animals.`}
                   </p>
                 ) : (
                   <div className="max-h-36 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 border border-[var(--workspace-border)] rounded-xl p-2.5 bg-[var(--workspace-canvas)] scrollbar-themed">

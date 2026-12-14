@@ -718,6 +718,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                   index={index}
                   speciesProfile={speciesProfile}
                   activeGestations={activeGestations}
+                  hasAnyBreedings={breedings.length > 0}
                   stalePostBirthByBreedingId={stalePostBirthByBreedingId}
                   isRecalculating={(breedingId) => breedingRecalcLock.isKeyLocked(breedingId)}
                   onRecalculatePostBirth={(breedingId) =>

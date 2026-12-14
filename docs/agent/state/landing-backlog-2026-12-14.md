@@ -18,8 +18,8 @@ landing is parked twice, stop that branch, write the reason here, and carry on w
 | # | Branch | What it carries | State |
 | --- | --- | --- | --- |
 | 1 | `freebuff/8a9de0a57801455a709cde40` | F10-1: a door that names a hidden module goes with its module, plus the decision row | landed as `6722f8269` |
-| 2 | `freebuff/f95d167b79fdef589d0128da` | The sample-data menu rows made pressable, with its screenshots | in flight |
-| 3 | `freebuff/bd5e3cc098e2cd80baf888fc` | Empty-state words, and the reason the restore door dropped | pending |
+| 2 | `freebuff/f95d167b79fdef589d0128da` | The sample-data menu rows made pressable, with its screenshots | landed as `fa5b9472c` |
+| 3 | `freebuff/bd5e3cc098e2cd80baf888fc` | Empty-state words, and the reason the restore door dropped | in flight |
 | 4 | `freebuff/0b498950ca2290b2438afa9d` | The delete-and-restore counts page | pending |
 | 5 | `freebuff/802aa3797a2fa136339e78f0` | The add-animal Tab-order page | pending |
 
@@ -52,7 +52,7 @@ with `git fetch origin main` and `git log --oneline -1 origin/main` instead of t
 | # | Branch | Tip | Landing |
 | --- | --- | --- | --- |
 | 1 | `8a9de0a5` | `60e95028d` | `6722f8269` on the first queue branch, `queue-1797277993367-bb078d7`; commit `bb078d779` |
-| 2 | `f95d167b` | `84ea0dfdc` | in flight |
-| 3 | `bd5e3cc0` | `362b199ba` | not started |
+| 2 | `f95d167b` | `84ea0dfdc` | `fa5b9472c` on the first queue branch, `queue-1797278856078-cdc058a`; commit `cdc058aca` |
+| 3 | `bd5e3cc0` | `362b199ba` | in flight |
 | 4 | `0b498950` | `d4e9fce66` | not started |
 | 5 | `802aa379` | `4ddeb1214` | not started |
