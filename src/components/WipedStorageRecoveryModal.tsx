@@ -191,10 +191,10 @@ export function WipedStorageRecoveryModal({
       } else {
         setErrorMsg('Please choose a .JSON, .ZIP, or .SQLITE backup file.');
       }
-    } catch {
+    } catch (err) {
       // Surfaced to user via setErrorMsg. The same plain sentence the hub's restore doors use, so the
       // parser's own words never reach a keeper on this door either.
-      setErrorMsg(describeUnreadableBackup(file.name, jsonText));
+      setErrorMsg(describeUnreadableBackup(file.name, jsonText, err));
     } finally {
       setBusyAction(null);
       setWipedNote(null);

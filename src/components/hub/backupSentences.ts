@@ -16,10 +16,24 @@
 /** The promise every backup refusal makes: nothing was touched, and here is the next try. */
 const NOTHING_CHANGED = 'Nothing in your workspace was changed. Try that file again, or pick another backup.';
 
-/** One plain sentence for a file that cannot be read as a backup. */
-export function describeUnreadableBackup(fileName: string, jsonText: string | null): string {
+/**
+ * One plain sentence for a file that cannot be read as a backup.
+ *
+ * "Half a backup" is a claim about the file: it starts like a backup and stops partway. That claim
+ * is only made when the file really did stop partway, which is a JSON parse failure on text that
+ * starts with `{`. A whole backup refused for another reason — a schema this build cannot read, a
+ * checksum that did not match — is not half a file, and telling a keeper that sent them to download
+ * it again. When the caller passes the error, only a `SyntaxError` earns the half-a-backup sentence.
+ */
+export function describeUnreadableBackup(
+  fileName: string,
+  jsonText: string | null,
+  cause?: unknown
+): string {
   const startsLikeBackup = Boolean(jsonText && jsonText.trimStart().startsWith('{'));
-  return startsLikeBackup
+  const stoppedPartway =
+    startsLikeBackup && (cause === undefined || cause instanceof SyntaxError);
+  return stoppedPartway
     ? `"${fileName}" is only half a backup: it starts like one and stops partway. ${NOTHING_CHANGED}`
     : `"${fileName}" could not be read as a backup. ${NOTHING_CHANGED}`;
 }

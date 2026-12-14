@@ -425,6 +425,79 @@ describe('restore preview and commit', () => {
     expect((await screen.findByRole('status')).textContent).toMatch(/Merged JSON backup/);
   });
 
+  it('names the local animals a replace would drop, and the safety backup, before it acts', async () => {
+    const onImportJson = vi.fn(async () => undefined);
+    inspectionOverride = {
+      ...inspection,
+      fileName: 'old-phone-backup.json',
+      replaceImpact: {
+        currentAnimalCount: 18,
+        currentPhotoCount: 7,
+        netAnimalDelta: -6,
+        currentAnimalsNotInIncoming: 6,
+      },
+    };
+    renderHub({ initialSection: 'imports', onImportJson });
+
+    const file = new File(['{"animals":[],"settings":{}}'], 'old-phone-backup.json', {
+      type: 'application/json',
+    });
+    const inputs = document.querySelectorAll('input[type="file"]');
+    fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
+
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    expect(region.textContent).toMatch(/Replace Current Workspace/);
+    expect(region.textContent).toMatch(/6\s+existing local animal\(s\) are not in this backup/);
+    expect(region.textContent).toMatch(/A safety backup of your current workspace is saved first/);
+    // Nothing is written before the keeper presses the confirm button.
+    expect(onImportJson).not.toHaveBeenCalled();
+
+    fireEvent.click(
+      within(region).getByRole('button', { name: /Confirm & Replace Workspace Data/i })
+    );
+
+    await waitFor(() => expect(onImportJson).toHaveBeenCalledWith(expect.any(String), 'replace'));
+  });
+
+  it('refuses a backup it cannot read, in the app\u2019s own words, before anything is written', async () => {
+    const onImportJson = vi.fn(async () => undefined);
+    vi.mocked(inspectBackupArchiveOffThread).mockRejectedValueOnce(
+      new Error(
+        'This backup file was written by a newer version of the app (schema v99; this build reads up to v6).'
+      )
+    );
+    renderHub({ initialSection: 'imports', onImportJson });
+
+    const file = new File(['{"animals":[]}'], 'future-backup.json', { type: 'application/json' });
+    fireEvent.change(firstFileInput(), { target: { files: [file] } });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toMatch(/"future-backup\.json" could not be read as a backup\./);
+    expect(alert.textContent).toMatch(/Nothing in your workspace was changed\./);
+    // No preview stands, so there is nothing to confirm, and no write was attempted.
+    expect(
+      screen.queryByRole('region', { name: /Pre-Restore Archive Inspector/i })
+    ).toBeNull();
+    expect(onImportJson).not.toHaveBeenCalled();
+  });
+
+  it('still calls a file that starts like a backup and stops partway half a backup', async () => {
+    const onImportJson = vi.fn(async () => undefined);
+    vi.mocked(inspectBackupArchiveOffThread).mockRejectedValueOnce(
+      new SyntaxError('Unexpected end of JSON input')
+    );
+    renderHub({ initialSection: 'imports', onImportJson });
+
+    const file = new File(['{"animals":[{"id":"a1"'], 'cut-short.json', {
+      type: 'application/json',
+    });
+    fireEvent.change(firstFileInput(), { target: { files: [file] } });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toMatch(/"cut-short\.json" is only half a backup/);
+    expect(onImportJson).not.toHaveBeenCalled();
+  });
+
   it('names the restore while the write is in flight', async () => {
     let release: () => void = () => undefined;
     const onImportJson = vi.fn(
