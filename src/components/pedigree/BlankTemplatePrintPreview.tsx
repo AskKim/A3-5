@@ -112,6 +112,10 @@ export function BlankTemplatePrintPreview(props: BlankTemplatePrintPreviewProps)
                 ))}
               </div>
             </div>
+            <p className="w-full text-[var(--workspace-muted)]">
+              Three generations is what ARBA registration needs, and a fourth is hard to
+              hand-write.
+            </p>
             <label className="inline-flex items-center gap-1.5 cursor-pointer text-[var(--workspace-ink)] font-medium">
               <input
                 type="checkbox"

@@ -26,7 +26,6 @@ import type {
 
 import {
   WorkspaceSettings,
-  normalizePedigreeGenerationDepth,
   SpeciesProfile,
 } from '../models';
 import {
@@ -40,6 +39,7 @@ import type {
 import {
   buildDefaultBreederContactLine,
 } from '../syncAndExports';
+import { describeDocumentDepth, resolveBlankWriteInPedigreeDepth } from '../pedigreeDepthRules';
 
 export interface BlankPedigreePdfExportParams {
   settings: WorkspaceSettings;
@@ -54,8 +54,8 @@ export interface BlankPedigreePdfExportParams {
  */
 export function buildBlankPedigreePdfBytes(params: BlankPedigreePdfExportParams): Uint8Array {
   const { settings, speciesProfile, options, breederLogoJpeg } = params;
-  const rawDepth = normalizePedigreeGenerationDepth(options?.generations, 3);
-  const depth: 3 | 4 | 5 | 6 = rawDepth >= 6 ? 6 : rawDepth <= 3 ? 3 : (rawDepth as 4 | 5);
+  const documentDepth = resolveBlankWriteInPedigreeDepth(options?.generations, 6);
+  const depth: 3 | 4 | 5 | 6 = documentDepth.depth as 3 | 4 | 5 | 6;
   const includeFarmHeader = options?.includeFarmHeader ?? true;
   const orientation: PedigreePrintOrientation =
     options?.orientation === 'portrait' ? 'portrait' : 'landscape';
@@ -164,20 +164,23 @@ export function buildBlankPedigreePdfBytes(params: BlankPedigreePdfExportParams)
   const headerTitle = includeFarmHeader
     ? settings.workspaceName || 'Blank Pedigree Certificate'
     : `${depth}-Generation Blank Pedigree Form`;
-  const headerSub = includeFarmHeader
-    ? `${depth}-Generation ${speciesLabel ? `${speciesLabel} ` : ''}Blank Pedigree${settings.breederName ? ` | Breeder: ${settings.breederName}` : ''}`
-    : `${speciesLabel ? `${speciesLabel} ` : ''}Registry Template | Farm / Breeder: ____________________________`;
+  const headerSub = `${
+    includeFarmHeader
+      ? `${depth}-Generation ${speciesLabel ? `${speciesLabel} ` : ''}Blank Pedigree${settings.breederName ? ` | Breeder: ${settings.breederName}` : ''}`
+      : `${speciesLabel ? `${speciesLabel} ` : ''}Registry Template | Farm / Breeder: ____________________________`
+  }${documentDepth.stopMark ? ` | ${documentDepth.stopMark}` : ''}`;
 
   drawText(textStartX, cursorY + 14, headerTitle, 'F2', 15, primaryRgb);
   drawText(textStartX, cursorY + 27, headerSub, 'F1', 8.5, mutedInkRgb);
+  drawText(textStartX, cursorY + 38, describeDocumentDepth(documentDepth), 'F1', 8, mutedInkRgb);
   if (contactLine) {
-    drawText(textStartX, cursorY + 38, contactLine, 'F1', 8, primaryRgb);
+    drawText(textStartX, cursorY + 49, contactLine, 'F1', 8, primaryRgb);
   }
   const dateText = 'Date: ______________   COI: ______%';
   const dateW = estimateTextWidthPt(dateText, 8.5, false);
   drawText(innerLeft + innerWidth - dateW, cursorY + 27, dateText, 'F1', 8.5, mutedInkRgb);
 
-  cursorY += contactLine ? 44 : 36;
+  cursorY += contactLine ? 55 : 47;
   drawLine(innerLeft, cursorY, innerLeft + innerWidth, cursorY, borderRgb, 1.3);
   cursorY += 8;
 
@@ -241,16 +244,8 @@ export function buildBlankPedigreePdfBytes(params: BlankPedigreePdfExportParams)
     }
   }
 
-  let footerY = tableBottom + 8;
-  drawLine(innerLeft, footerY, innerLeft + innerWidth, footerY, cellBorderRgb, 0.6);
-  footerY += 11;
-  if (contactLine) {
-    drawText(innerLeft, footerY, contactLine, 'F2', 8, primaryRgb);
-    footerY += 11;
-  }
   const clauseText =
     'I hereby certify that this pedigree is correct to the best of my knowledge and belief.';
-  drawText(innerLeft, footerY, clauseText, 'F1', 8, inkRgb);
   const sigText = 'Breeder Signature: ________________________   Date: ____________';
   const sigW = estimateTextWidthPt(sigText, 8, false);
   // PRINT-FOOTER-COLLIDE: same rule as the populated sheet — the signature clears the sentence on
@@ -258,9 +253,23 @@ export function buildBlankPedigreePdfBytes(params: BlankPedigreePdfExportParams)
   const sigSideX = Math.max(innerLeft + 260, innerLeft + innerWidth - sigW);
   const sigClearsClause =
     sigSideX >= innerLeft + estimateTextWidthPt(clauseText, 8, false) + 10;
+  const contactOffset = contactLine ? 11 : 0;
+  const clauseOffset = 11 + contactOffset;
+  const signatureOffset = sigClearsClause ? clauseOffset : clauseOffset + 11;
+  // PRINT-FOOTER-LIFT: when the signature needs its own line and the bottom margin leaves no room
+  // for it, raise the whole footer block so every line stays inside the margin and keeps its 11 pt
+  // spacing. Nothing above the rule moves.
+  const ruleY = tableBottom + 8;
+  const lift = Math.max(0, ruleY + signatureOffset - (innerBottom - 4));
+  const footerTop = ruleY - lift;
+  drawLine(innerLeft, footerTop, innerLeft + innerWidth, footerTop, cellBorderRgb, 0.6);
+  if (contactLine) {
+    drawText(innerLeft, footerTop + contactOffset, contactLine, 'F2', 8, primaryRgb);
+  }
+  drawText(innerLeft, footerTop + clauseOffset, clauseText, 'F1', 8, inkRgb);
   drawText(
     sigClearsClause ? sigSideX : innerLeft,
-    sigClearsClause ? footerY : Math.min(footerY + 11, innerBottom - 4),
+    footerTop + signatureOffset,
     sigText,
     'F1',
     8,

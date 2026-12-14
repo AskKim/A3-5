@@ -52,6 +52,7 @@ export function withoutFreshReloadMarker(href: string): string | null {
     url.searchParams.delete(FRESH_RELOAD_PARAM);
     return url.toString();
   } catch {
+    // A relative or malformed address has no marker to strip; the caller keeps its own URL.
     return null;
   }
 }
