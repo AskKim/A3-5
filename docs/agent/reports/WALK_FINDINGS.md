@@ -99,7 +99,6 @@ Every row below is an open finding. A label such as `KEEPER 6` is the source pag
 | `EDGE 2` | The certificate gives a print sheet, not a downloaded `.PDF` file. | [W5](#part-w5) |
 | `EDGE 3` | The export toasts still print `1 animals`; wording only, left out of the sweep's smallest fix. | [W5](#part-w5) |
 | `TEN_MINUTES D1` | The import page points at an Evans `.HTM` importer this build hides; the only file filter is `.csv,.tsv,.txt,.json,.zip`. | [W6](#part-w6) |
-| `TEN_MINUTES C1` | No success sentence after an external import, and a stale red restore error that outlives it. | [W6](#part-w6) |
 | `TEN_MINUTES C2` | `Weight (lbs)` refuses `7 lb 4 oz`, the shape the herd row and the certificate print. | [W6](#part-w6) |
 | `TEN_MINUTES C3` | A kindling date before the breeding date is refused with two dates and no line saying which to change. | [W6](#part-w6) |
 | `TEN_MINUTES C4` | The kit checkbox and its caption can disagree, and no message says whether kit records were made. | [W6](#part-w6) |
@@ -119,6 +118,7 @@ Every row below is an open finding. A label such as `KEEPER 6` is the source pag
 | `WALK_FIRST_TIME 5` | Sire and Dam sit on the open form under a heading that says **Parents**, label `Parents (Rabbit Only)`; commit `c822702f4`. | Seen at both widths: `Parents` visible with no details group opened and Flint selectable as the Sire. |
 | `WALK_FIRST_TIME 11` | The red ARBA card became a neutral note, `ARBA registration readiness — 15 3-gen nodes not filled`; commit `a9994c64f`. | Seen at both widths: no `workspace-danger` class or child, no console error. |
 | `TEN_MINUTES R4` | The `Turn on the Economics module…` sentence is gone; the fee controls stay behind the hidden module. Commit: the page names none. | Not named on the source page. |
+| `TEN_MINUTES C1` | A finished external import now says `Import worked: 5 animals and 6 records added from <platform>.`, with the counts read from the workspace before and after the one write; a file whose rows are already here says so. The restore door's red refusal is cleared when the keeper picks a file for the spreadsheet importer and when the merge finishes, so it never sits beside a herd that did import. Defect IMP-619; the four raw error lines in the import tray became app sentences in IMP-620. | `clears a red restore refusal when the keeper picks a file for the spreadsheet importer` (it failed before the fix with the call removed — 1 failed, 10 skipped), `describeImportApplied` in `src/components/__tests__/importOutcomeMessages.test.tsx`, and the plain-sentence checks in `componentsBindingResiduals` / `externalImporterPanel.render`. |
 | `EDGE` deletes, double taps, offline | Exact counts and plain sentences on every delete, a ref lock on five forms, an offline weigh-in and certificate. | The rendered-DOM tests named in [W5](#part-w5), and `scripts/edge-case-probe.ts` / `scripts/edge-case-probe-3.ts`. |
 
 <a id="part-w1"></a>

@@ -587,7 +587,9 @@ export function HomeSpeciesScreen({
 
               {agenda.items.length === 0 ? (
                 <div className="py-4 text-center text-xs text-[var(--workspace-muted)]">
-                  No chores or expected births scheduled within the next {agendaHorizonDays} days.
+                  {agendaHorizonDays === 7
+                    ? 'No chores or expected births scheduled within the next 7 days. Switch to Next 14 Days above, or add a chore in Tasks.'
+                    : 'No chores or expected births scheduled within the next 14 days. Add a chore in Tasks to see it here.'}
                 </div>
               ) : (
                 <ul className="divide-y divide-[var(--workspace-border)]/70 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] overflow-hidden">

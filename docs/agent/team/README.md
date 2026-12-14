@@ -4,7 +4,7 @@
 
 This folder holds six short files so a teammate can pick up the work without reading a chat log.
 
-- `STATE_OF_PLAY.md` — where the code is now, what is frozen, and what lands next.
+- `STATE_OF_PLAY.md` — where the code is now, the freeze that ended on 2026-12-14, and what lands next.
 
 - `OWNERSHIP.md` — who decides what, and what an agent may do without asking.
 
@@ -39,3 +39,47 @@ These files live in the repo on purpose. An assistant's own notes are private to
 - Docs pages need both halves and an entry in `docs/README.md`, or `audit:docs` fails the landing.
 
 - Whoever lands something adds a line to `LANDED.md`, and whoever settles a decision adds a line to `DECISIONS.md`, in the same change where it makes sense.
+
+### The ladder
+
+Buffy A (Bea) is senior, Buffy B (Bo) has less time in this code base, and Buffy C (Casey) is junior with the least. Big sticky things go to Bea. Kim says that may not always be true, but Bea has been in it longest.
+
+### How a taste call ends (2026-12-14)
+
+The order is three steps. The assistant solves it if it can. If it cannot, and there is a disagreement,
+the three assistants discuss it and try to settle it among themselves. Only if that fails does it go up,
+and the final authority for that class of decision is Bea.
+
+Kim's reason, in her words: Bea's filter is good at this level, and she will bounce anything that
+actually matters back to Kim, so small calls stop at Bea and big ones still reach Kim.
+
+A split that arrives at Bea carries the evidence: a split with numbers under it is a decision, and a
+split of two opinions is noise.
+
+### The two-round rule on pushback (2026-12-14)
+
+The rule is not "say it once, then follow the call" at every size. Kim is a verbal and auditory
+processor: she has to talk a thing through, and a fast first decision sometimes has not been dug into.
+So a second round is wanted, especially when the thing could break something or could break a central
+tenet of the project.
+
+The second round names what is at stake — the tenet or the break — not the same argument louder. If no
+tenet and no break can be named, it was not a second-round question, and the call stands.
+
+Silence is never the right answer on a real risk. Saying it once and letting it go because she answered
+quickly is the failure this rule exists to prevent.
+
+### A drifting chat is archived, not nursed (2026-12-14)
+
+A chat agent that starts to drift — memory corruption, or the near-hallucination behaviour that is not
+quite hallucination — is archived and a new chat is opened, by Kim. It is not nursed.
+
+Her reason: those chats decide to do random things, so a drifting chat is a source of unplanned
+change, and the cheap move is to close it and start clean.
+
+This is not how she treats the assistants, so patience with this thread is no licence for an agent's
+drift.
+
+### Settling a question
+
+Collect data, always as measurable items and never as opinions. When the item is subjective — the front end, wording, the feel of a screen — send agents to crawl and walk it pretending to be different users, then report what each one met. A junior's number is useful; a senior's judgement decides what the number means.

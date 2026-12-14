@@ -288,7 +288,11 @@ export function ExportersSection({
                         className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium"
                       >
                         {scopedExporterAnimals.length === 0 ? (
-                          <option value="">No animals in scope</option>
+                          <option value="">
+                            {snapshot.animals.length === 0
+                              ? 'No animals yet — add one in Herd first'
+                              : 'No animals in scope — change Export Species Scope above'}
+                          </option>
                         ) : (
                           scopedExporterAnimals.map((a) => (
                             <option key={a.id} value={a.id}>

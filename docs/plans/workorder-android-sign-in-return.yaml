@@ -1,0 +1,29 @@
+goal: Make Google sign-in return to the Android app, so a keeper can connect their own Google account from the APK. The wrapper carries the redirect and nothing else. No Firebase, no Google Cloud project beyond the OAuth client the app already uses, no server, no secret.
+
+status:
+  - [TODO] android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/ExternalNavigationBridge.kt | Implement `onOAuthRedirectIntent`, which is a stub today with a comment saying it was deferred in v1. It reads the redirect intent, checks the returned `state` against the value the page started with, and hands the authorization code back to the page through the existing bridge reply envelope. No token exchange in Kotlin: the page already holds the PKCE verifier, so the code goes to the page and the page finishes the exchange.
+
+  - [TODO] android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/MainActivity.kt | The redirect arrives in `onNewIntent`, which already calls the bridge and already has `launchMode=singleTop` for this. Prove the WebView receives the result and the page resumes, and prove a cold start that begins with the redirect also works, because a keeper may sign in from a link rather than from a running app.
+
+  - [TODO] android-wrapper/app/src/main/AndroidManifest.xml, android-wrapper/README.md | Add the redirect intent filter, one scheme only, and write down which one in the wrapper README. Prefer a custom scheme, because an `https` app link needs an asset-links file and the signing fingerprint published on the host, which is extra owner work for no gain here. Keep `usesCleartextTraffic="false"`. If the `https` route is chosen anyway, this row adds the owner register row for the asset-links step in the same change; it does not leave that step unowned.
+
+  - [TODO] src/native/pedigreeBridge.ts | Add the one inbound message the wrapper sends: an OAuth result carrying the code, the state, or a cancel. Dispatch it to the app port the way the other native messages are dispatched. The bridge object is `window.pedigreeNative`; do not invent a second object and do not add a method name that the wrapper contract page does not carry.
+
+  - [TODO] src/utils/googleCalendarClient.ts, src/storage/cloudAppFolderSync.ts | Both files already build a PKCE authorize request and both keep a pending record in session storage. Accept the redirect from the native bridge as well as from `window.location`, keep PKCE exactly as it is, and make a cancelled or mismatched `state` clear the pending record and say so in a sentence a keeper understands. Never a second OAuth client and never a new secret.
+
+  - [TODO] android-wrapper/README.md | Write the OAuth section: the scheme, the redirect URI, the message shape and the one thing Kim must register in the Google Cloud console. Row X3 in `docs/plans/handoff-v4-post-extraction-launch-readiness.yaml` owns the full wrapper contract page; this row writes the OAuth part only and does not duplicate it.
+
+  - [TODO] prove on the A16 | A real sign-in returns to the app and the calendar connects. A cancelled sign-in leaves no half-written state and the next attempt works. A sign-in started with no network fails with a sentence a keeper understands, and nothing is left pending.
+
+constraints:
+  - No Firebase, no Google Cloud project beyond the OAuth client the app already uses, no client secret, no service account, no backend and no analytics. Kim has closed Firebase twice and Google Cloud about three times, and she wants the keeper on their own connection. If a step looks like it needs a new Google Cloud resource, stop and ask her before creating one.
+  - The keeper signs in with their own Google account. The app holds no secret and proxies nothing through a server; the authorization code is exchanged in the page, with PKCE, exactly as the web build already does.
+  - The wrapper carries the redirect and nothing else. No domain logic, no storage and no token handling in Kotlin.
+  - Never touch `release.yml`, `deploy-pages.yml` or the live repo. `npm run verify:android` must stay green and `build-android-apk.yml` must build on a branch.
+  - Every chat that takes this order writes a state page first, per `docs/agent/STATE_PAGES.md`.
+
+decisions: A custom scheme for the redirect unless the first row records a reason for `https`; PKCE stays in the page; no Firebase and no new Google Cloud resource.
+
+verified: tsc=pending | test=pending | build=pending
+
+next_action: Claim this order and implement `onOAuthRedirectIntent` in the wrapper first, then the one bridge message, then the two page-side files. Prove it on the A16 before any row is called done.

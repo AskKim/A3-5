@@ -11,7 +11,10 @@ The saved database has one owner: one module reads the saved image and one modul
 (`src/storage/databaseStore.ts`), so two screens cannot write over each other. This page records how
 that store behaves when the workspace is very large — the question a herd of 20,000 rows asks.
 
-Kim measured it by hand on the preview build `0477536f`, built 23:20, in a clean browser profile:
+The reading below was taken by hand on the preview build `0477536f`, built 23:20, in a clean browser
+profile. The page keeps no name against it: `docs/agent/V3_TAG.md` credits Bo and the note that asked
+for this page called it the owner's own measurement, so the two records disagree and neither is
+repeated here as settled.
 
 | What she did | What the screen said |
 | --- | --- |
