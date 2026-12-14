@@ -84,6 +84,7 @@ bundle.
 | Full-sweep procedure | [`FULL_SWEEP_RUNBOOK.md`](./FULL_SWEEP_RUNBOOK.md), mirror [`FULL_SWEEP_SKILL.md`](../FULL_SWEEP_SKILL.md) |
 | Receipts report (non-blocking) | [`RECEIPTS_SKILL.md`](../RECEIPTS_SKILL.md) (trigger in `AGENTS.md` "Receipts") |
 | Writing a new module: how its code leaves the build when hidden | `src/app/moduleHiderIds.ts` header (route, payload, stub or `MODULE_SHARED_CODE` — `verify:module-hidability` fails an id with none) |
+| No standing order: what an idle agent does | [`IDLE_WORK.md`](./IDLE_WORK.md) — Kim's seventy jobs with a done-when each; Tier B first, then Tier A, never Tier C without a recorded decision |
 | UI work: look at the changed screen before landing | [`AGENTS.md` §5.3](../../AGENTS.md#53-strict-typescript-verification-and-drift-invariants) |
 | Every gate | `npm run verify`; `.github/workflows/ci.yml` |
 
