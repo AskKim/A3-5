@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 01:51 CST — bo
+
+- Did: Wrote the red-test classification down as docs/agent/RED_TESTS.md: at 40bbe0915 the suite was 7,361 tests / 7,346 passed / 12 red, each one a landing whose test was not updated (Shows hidden in 05e4a3b15 = 6, E-Legs off and tasks added to deepLinkRoutes.ts in cc1c9ad12 = 4, the plain-sentence restore wording in c5e607e50/be32e2690 = 1, the cold-unpack rewrite in 428375c1b = 1), none order-dependent because each file fails alone; at e9b7a0dd8 the suite is 7,527 / 7,519 / 5 red and those 5 are a worktree artifact, the sql.js wasm resolving outside the worktree, with the same two files passing 9 of 9 in the real tree. Heap: seed.mjs now builds the profile from the committed CSVs and measure.mjs starts the keeper build on 3001, which ran all eight steps from an empty scratch folder at 390 and 1280 earlier today, but the seed imports through the hub CSV control and the keeper build hid the external importer at 16:15 UTC, so on today's build it stops with 'the Import / Export hub showed no Select CSV control'.
+- Ref: commit b0f3e6460
+- Do not repeat: Do not re-run the whole suite to confirm the 12 — the table carries each commit and proof. Do not treat a worktree red as a regression before running the file in the real tree. The heap seed needs a decision: a build that keeps the importer, or a .JSON seed the app restores with no UI.
+
 ### 2026-12-13 17:24 CST — bo
 
 - Did: Separated the Storage Stress controls and made the destructive ones ask first. Detonate and Clear no longer share a row: Clear sits in its own 'Remove the set' section below the write buttons, and each opens one in-page question with two buttons (Cancel costs nothing). Detonate names the rows it will write and the space it needs; Clear names the rows it will delete, the photos, the duplicate copy and the scratch files. Small, Medium and Large still run on one press. The byte figures, the space refusal, the counter split and the Clear report are unchanged.
