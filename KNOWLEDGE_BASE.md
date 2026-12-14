@@ -121,15 +121,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 697 TypeScript/TSX/CSS files, 238,485 lines.
-- **Tests:** 688 test files, 189,616 lines, run by Vitest.
-- **Module split:** 697 non-test modules — 77 reusable framework modules (engine, features, reusable utils) and 620 content-specific modules.
-- **npm scripts:** 119 declared in `package.json`.
+- **Source files:** 698 TypeScript/TSX/CSS files, 238,617 lines.
+- **Tests:** 689 test files, 189,698 lines, run by Vitest.
+- **Module split:** 698 non-test modules — 77 reusable framework modules (engine, features, reusable utils) and 621 content-specific modules.
+- **npm scripts:** 120 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 291 | 98,832 |
-| `src/domain/` | 162 | 71,148 |
+| `src/components/` | 291 | 98,897 |
+| `src/domain/` | 163 | 71,215 |
 | `src/storage/` | 45 | 21,009 |
 | `src/hooks/` | 67 | 18,058 |
 | `src/engine/` | 42 | 12,466 |
@@ -152,14 +152,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 42 | 6.0% |
 | Non-content features (`src/features/`) | 22 | 3.2% |
 | Reusable utilities (`src/utils/`) | 13 | 1.9% |
-| Domain engines (`src/domain/`) | 162 | 23.2% |
+| Domain engines (`src/domain/`) | 163 | 23.4% |
 | App composition (`src/app/`) | 49 | 7.0% |
-| Storage adapters (`src/storage/`) | 45 | 6.5% |
+| Storage adapters (`src/storage/`) | 45 | 6.4% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 67 | 9.6% |
-| UI screens (`src/components/`) | 291 | 41.8% |
+| UI screens (`src/components/`) | 291 | 41.7% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 697 | 100% |
+| **Total** | 698 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1185,11 +1185,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-119 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+120 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (67)**
+**Verification gates (68)**
 
 | Script | Command |
 | --- | --- |
@@ -1238,6 +1238,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:browser-floor` | `tsx scripts/verify-browser-floor.ts` |
 | `npm run verify:reflow` | `tsx scripts/verify-reflow.ts` |
 | `npm run verify:reflow-browser` | `tsx scripts/verify-reflow-browser.ts` |
+| `npm run verify:blank-print-pages` | `tsx scripts/verify-blank-print-pages.ts` |
 | `npm run verify:click-through` | `tsx scripts/click-through-browser.ts` |
 | `npm run verify:sweep-hygiene` | `tsx scripts/verify-sweep-hygiene.ts` |
 | `npm run verify:pages-publication` | `tsx scripts/verify-pages-publication.ts` |
@@ -1371,7 +1372,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `fake-indexeddb` | `^6.2.8` | 1 | An in-memory IndexedDB implementation so adapter and restore tests run in Node. |
 | `jsdom` | `^31.0.1` | 1 | The DOM environment the component and hook suites run in. |
 | `oxlint` | `^1.97.0` | 0 | Fast JS/TS/React linter (`npm run lint:code`, `.oxlintrc.json`) compatible with TypeScript 7.0.2 without requiring the TS compiler JS parser API. |
-| `playwright` | `^1.65.1` | 9 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
+| `playwright` | `^1.65.1` | 10 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
 | `tsx` | `^4.21.0` | 3 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |

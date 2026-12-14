@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-13 21:17 CST — bea
+
+- Did: Made the blank write-in template print on one page at 3, 4 and 5 generations by measuring the @page box and zooming the sheet into it; the modal warns when the lines print small.
+- Ref: Blank templates print as one page with no repeated rows or certify line at 3-5 generations in both orientations; populated sheets, certificates and the QR path are untouched.
+- Do not repeat: Nothing.
+
 ### 2026-12-13 21:00 CST — bea
 
 - Did: Checked the populated pedigree footer at 3-6 generations in both orientations; the sheet's footer reserve keeps the lines 11 pt apart, so the old clamp is never hit and no fix was needed.
