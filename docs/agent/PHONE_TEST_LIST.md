@@ -37,21 +37,43 @@ The page writes fake rabbits into their own species, called `Storage Stress`. Ev
 an id that starts with `stress-`. Clear removes only those rows. Your own records are never touched
 by Clear.
 
+### Tonight's four known defects
+
+Four defects are being fixed in the app tonight. I cannot tell from here which build you will
+install, so every step that touches one is marked `wait` in the table below. A `wait` step is not
+forbidden: run it if you have time, but if it shows the bad behaviour, it is a known defect, not a
+new find. Write it down, say which number it is, and do not spend your evening on it.
+
+1. **A weight typed in kg reads back as lb.** Step 10.
+2. **An export loses the carrier flags, so they drop on a round trip.** Step 5.
+3. **An import of rows the phone already has says nothing.** Steps 5 and 9.
+4. **Two tabs on the same animal lose the earlier save without a word.** Step 8.
+
+None of the four is on `main` today: the newest `main` this page was checked against, `1e904c63e`, has
+no commit for any of them. A build made from it does not have the fixes, and a build made later
+tonight may. That is why the steps that touch them say `wait`.
+
+Six steps are safe on any build and can run tonight: 1, 2, 3, 4, 6 and 7. Four wait for the fixes:
+5, 8, 9 and 10.
+
 Read this before you start:
 
-| Step | Changes what is on the phone? | Needs a second device or a desktop? |
-| --- | --- | --- |
-| 1. Fresh install | no | no |
-| 2. Find the edge | yes, writes a lot and may crash the app | no |
-| 3. The four sizes | yes | no |
-| 4. Reload and time it | no | **yes**, for the stopwatch |
-| 5. Export, then restore it | **yes, it replaces the workspace** | yes, to keep the file safe |
-| 6. Clear the marked rows | yes, deletes the stress rows | no |
-| 7. Airplane mode | no | no |
-| 8. Two tabs | yes, one of the two saves wins | no |
+| Step | Changes what is on the phone? | Needs a second device or a desktop? | Safe before tonight's fixes? |
+| --- | --- | --- | --- |
+| 1. Fresh install | no | no | `safe` |
+| 2. Find the edge | yes, writes a lot and may crash the app | no | `safe` |
+| 3. The four sizes | yes | no | `safe` |
+| 4. Reload and time it | no | **yes**, for the stopwatch | `safe` |
+| 5. Export, then restore it | **yes, it replaces the workspace** | yes, to keep the file safe | `wait` — defects 2 and 3 |
+| 6. Clear the marked rows | yes, deletes the stress rows | no | `safe` |
+| 7. Airplane mode | no | no | `safe` |
+| 8. Two tabs | yes, one of the two saves wins | no | `wait` — defect 4 |
+| 9. The same file in twice | **yes, it replaces the workspace** | no | `wait` — defect 3 |
+| 10. A weight in kg | yes, adds a weight | no | `wait` — defect 1 |
 
 Do the steps in the order below. Step 1 first, because nothing else works if the app does not open.
-Step 2 next, because it is the step most likely to stop the run, and it saves you the rest.
+Step 2 next, because it is the step most likely to stop the run, and it saves you the rest. Steps 9
+and 10 are last because they are the two that wait for tonight's fixes.
 
 ---
 
@@ -84,8 +106,8 @@ Step 2 next, because it is the step most likely to stop the run, and it saves yo
 
 **What to press**
 
-1. Menu → `Admin` → `Storage Stress`. Above the size buttons there is a line starting with `Tier`.
-   Write that whole line down now.
+1. `Settings` → `Admin` → `Storage Stress`. Above the size buttons there is a line starting with
+   `Tier`. Write that whole line down now.
 2. Tap `Find the edge`. A question appears. Tap `Yes, find the edge`.
 3. Wait. The page writes a batch, then a bigger one, then a bigger one. The line above the bar says
    how many rows it has written and how long it has taken. This can take several minutes on a
@@ -213,6 +235,18 @@ app makes its own safety copy first and says so on the page.
 - A message says how many animals and photos it restored.
 - `Storage Stress` still shows the same marked row count it had before, because the file held them.
 
+**What bad looks like** (known defects 2 and 3)
+
+A carrier flag is the line `Confirmed Carrier Of` on an animal's page, in the panel
+`Genetics, Carrier Disclosures & Allele Inference`. This export holds only the stress rabbits, and a
+stress rabbit has no flag unless one was put on it, so with no flag on any restored animal this step
+cannot show defect 2: write "no flag to see" and move on. A flag that was there before the restore
+and is gone after it is defect 2. A restore that keeps the flags means that fix is in. A restore that
+says nothing at all, with rows already on the phone, is defect 3.
+
+If you want this step to cover the flags too, put `Confirmed Carrier Of` on one stress rabbit first
+(Herd → tap the rabbit → `Edit`), then export. That is the only way this file can carry a flag.
+
 **If it does not, write down**
 
 - Whether the file was found at all by the file picker.
@@ -284,7 +318,8 @@ Reload, with no network: ................................................
 
 ### Step 8 — The same animal, in two tabs
 
-The app has no way to warn you here, so this step records what it does.
+Today the app has no way to warn you here, and that is defect 4. This step records what happens, so
+Kim can compare it with the fixed build later.
 
 **What to press**
 
@@ -298,7 +333,14 @@ The app has no way to warn you here, so this step records what it does.
 **What should happen**
 
 - The second tab shows `Tab One` a moment later, with no reload.
-- After both saves, both tabs show `Second Tab`. The later save wins, and nothing warns you.
+- Then the two saves: today the later one wins and nothing warns you (that is defect 4). After
+tonight's fix the app should warn you, or keep both versions.
+
+**What bad looks like** (known defect 4)
+
+Today the earlier save is lost without a word: both tabs end on the later save, and nothing asks you
+which one you meant. This is known and it is being fixed tonight. Do not try to prove the fix. Write
+down which of the two happened: the later save kept silently, or a warning, or both versions kept.
 
 **If it does not, write down**
 
@@ -312,7 +354,80 @@ Second tab showed the new animal: yes / no.  Name left: ....................
 
 ---
 
-### Step 9 — Send it back
+### Step 9 — The same file in, twice
+
+This step waits for tonight's fix (defect 3). It is the clean test of one question: when the phone
+already has the rows, does the import say so?
+
+**What to press**
+
+1. On `Storage Stress`, `Rows Clear will remove now` should read `0` after step 6. If it does not, tap
+   `Clear the marked rows` first and wait for `Cleared`.
+2. Tap `All Species` → `Open Import / Export Hub (Backups, Restore & Sync)` → section `02 · Imports` →
+   `Restore / Replace (.JSON / .ZIP)`. Choose the same `storage-stress-….JSON` file you saved in step
+   5. Tap `Confirm & Replace Workspace Data`.
+3. Write down what the app says.
+4. Import the very same file a second time, the same way. Write down what it says.
+
+**What should happen**
+
+- The first import brings the stress rabbits back.
+- The second import says something: that the rows were already there, or how many it skipped or
+  replaced. Any sentence with a count is good.
+
+**What bad looks like** (known defect 3)
+
+The second import says nothing at all and nothing appears on screen. Silence is defect 3, not a new
+find. A sentence naming the rows the phone already had means the fix is in.
+
+**If it does not, write down**
+
+- The two messages word for word, or `nothing at all` for either one.
+
+**What to write down**
+
+First import said: ..................  Second import said: ..................
+
+Then tap `Clear the marked rows` once more, so the phone is clean for step 10.
+
+---
+
+### Step 10 — A weight typed in kg, read it back
+
+This step waits for tonight's fix (defect 1).
+
+**What to press**
+
+1. Tap `Herd`, tap one of the stress rabbits, then scroll to `Weights, Show Legs & Care Journal` and
+   tap `Log Weight / Care`.
+2. Read the label on the weight box. It says `Weight (lb)` or `Weight (kg)`.
+3. If it says `Weight (lb)`, open `Settings` → `Species & Units` and set the Rabbit weight unit to
+   `Kilograms (Metric)`, then come back to the box, which should now say `Weight (kg)`. If the words
+   on that settings screen differ, write down what you see and carry on with the unit the box shows.
+4. Type `2.2` in the box and tap `Save Entry`.
+
+**What should happen**
+
+- The journal line and the weight in the page header show the same unit the box showed: `2.2 kg` from
+  a kg box, or `2 lb 3.2 oz` from a lb box.
+
+**What bad looks like** (known defect 1)
+
+A number typed in a box labelled `Weight (kg)` comes back in pounds, or as an amount that is not the
+one you typed. That is defect 1, not a new find. The same number coming back in the unit the box
+showed means the fix is in.
+
+**If it does not, write down**
+
+- The unit on the box, the number you typed, and the words the journal and the header showed.
+
+**What to write down**
+
+Box unit: ..........  Typed: ..........  Journal: ..........  Header: ..........
+
+---
+
+### Step 11 — Send it back
 
 Write a few sentences:
 
@@ -335,7 +450,9 @@ cannot install or open the app has nothing to measure. Step 2 is the step most l
 destructive steps, the restore and the Clear, come after the measurements they would otherwise
 disturb: the restore replaces the workspace the export came from, and Clear removes the rows whose
 size steps 2 to 4 were measuring. The two cheap checks that need no data at all, Airplane mode and
-two tabs, come last, so an exhausted phone still gives them.
+two tabs, follow, so an exhausted phone still gives them. Steps 9 and 10 are last for a different
+reason: they are the two that wait for tonight's fixes (defect 3 and defect 1), and their numbers keep
+steps 1 to 8 as they already were.
 
 ### Walked, 2026-12-14
 
@@ -364,6 +481,32 @@ They exist in the page and in the test; the first phone that refuses shows them 
 | 6 | Clear removes exactly the marked rows and the space comes back. | The `Cleared` panel and `countClearableRows`. |
 | 7 | The service worker serves the app shell offline, after a reload. | Same check as `PRE_RELEASE_DEVICE_VERIFICATION.md` Phase 4. |
 | 8 | Two tabs on the same animal: the second tab catches up, the later save wins silently. | `docs/agent/TWO_TABS.md`, which pins the mechanism in Node tests and has never been driven in two real windows. |
+| 9 | That an import of rows the phone already has says something, instead of doing nothing quietly. | Defect 3, the import path; the step is the clean case because step 6 leaves the phone empty first. |
+| 10 | That a weight typed in kilograms reads back in kilograms, on the same screen and in the header. | Defect 1, the weight unit path; the box label `Weight (kg)` comes from the species `preferredUnit`, and the read-back is the journal line and the page header. |
+
+### The `Safe before tonight's fixes?` column
+
+Four defects are being fixed in another chat tonight and they land at some point after this page:
+a weight typed in kg read back as lb, an export that drops carrier flags, a duplicate-only import that
+says nothing, and two tabs that lose the earlier save. Nothing on this page can tell which build a
+keeper installs, so the column is the honest answer to "can she run this tonight": a step that would
+show one of those four is `wait`, and every `wait` step carries a `What bad looks like` block that
+names the defect and says what the fixed version looks like.
+
+`wait` does not mean "do not run it". It means "if it shows the bad behaviour, it is known": Kim's
+evening must not produce a false find. The six `safe` steps do not touch any of the four paths and run
+on any build.
+
+Steps 9 and 10 are new and sit at the end for one reason: numbers 1 to 8 were already referred to by
+number. Neither step changes another step's actions, and no safe step was removed. The only edit to an
+existing step is the route word in step 2: Admin is under `Settings`, not a menu button.
+
+This turn changed documentation only. No app code, no test, no budget changed, so there is nothing new
+to look at on screen: the labels the two new steps name (`Confirmed Carrier Of`, `Weight (kg)`,
+`Restore / Replace (.JSON / .ZIP)`, `Confirm & Replace Workspace Data`, `Species & Units`) are the
+screen's own words, read from `AnimalProfileView`, `HerdCareJournal`, the import hub and the species
+standards section. The Settings path to a kilogram rabbit was not walked, which is why step 10 tells
+the keeper to write down different words rather than hunt for a button that is not there.
 
 ### What this list cannot prove
 

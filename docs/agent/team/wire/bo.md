@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 15:41 CST — bo
+
+- Did: Marked the phone test list for tonight: a fourth table column says safe or wait per step against the four defects being fixed in another chat, each wait step carries a What bad looks like line named by defect number, and two wait steps were added (the same file imported twice, a weight typed in kg)
+- Ref: none: user-directed job, no plan row
+- Do not repeat: Kim's two phones tonight; the four fixes are not on main at 1e904c63e
+
 ### 2026-12-14 15:18 CST — bo
 
 - Did: Wrote the phone test list for Storage Stress (docs/agent/PHONE_TEST_LIST.md, worst first, destructive steps named) and added Find the edge to the page: ten growing batches that stop at the browser's first refusal and name the rows and bytes there
