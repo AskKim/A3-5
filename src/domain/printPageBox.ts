@@ -30,6 +30,7 @@ const LETTER_LONG_PX = 11 * PX_PER_INCH;
  * still spill. Three percent keeps the whole sheet inside the page box after that rounding.
  */
 const PRINT_FIT_SAFETY = 0.97;
+const PRINT_FIT_SAFETY_TALL = 0.92;
 
 /** The printable box inside a US Letter page, with one margin value on all four sides. */
 export function computePrintPageBox(
@@ -54,5 +55,9 @@ export function computePrintFitScale(
   box: PrintPageBox
 ): number {
   if (contentWidthPx <= 0 || contentHeightPx <= 0) return 1;
-  return Math.min(1, box.widthPx / contentWidthPx, box.heightPx / contentHeightPx) * PRINT_FIT_SAFETY;
+  const fit = Math.min(1, box.widthPx / contentWidthPx, box.heightPx / contentHeightPx);
+  // A sheet taller than the box has more rows, and Chrome rounds each row up to a device pixel;
+  // the taller the sheet, the more rows can push it over. Leave a larger gap for those.
+  const safety = contentHeightPx > box.heightPx ? PRINT_FIT_SAFETY_TALL : PRINT_FIT_SAFETY;
+  return fit * safety;
 }

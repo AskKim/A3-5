@@ -18,6 +18,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-13 23:20 CST — bea
+
+- Did: DUR-3: proved and fixed a failed import leaving its working copy in memory, so a later save wrote the imported herd over the keeper's own.
+- Ref: Import write failure now puts the keeper's db and fallback back before the error leaves the adapter; durability harness 11/11, adjacent storage suites 120 pass, tsc 0, build exit 0.
+- Do not repeat: Nothing. Next case for the idle list: an import whose write lands but whose snapshot read then throws.
+
+### 2026-12-13 21:47 CST — bea
+
+- Did: Covered 6G in the blank print proof: it prints one page at 49% portrait and 37% landscape, the modal now names the depth and warns, and the traversed sheet keeps a wider rounding gap.
+- Ref: Blank templates print one page at 3, 4, 5 and 6 generations in both orientations; 6G is very small and the modal says so.
+- Do not repeat: Kim to look at 6G and say if it should stay a choice.
+
 ### 2026-12-13 21:17 CST — bea
 
 - Did: Made the blank write-in template print on one page at 3, 4 and 5 generations by measuring the @page box and zooming the sheet into it; the modal warns when the lines print small.

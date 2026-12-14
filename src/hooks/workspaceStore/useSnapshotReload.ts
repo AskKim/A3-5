@@ -42,6 +42,7 @@ import {
 import type { BoundedPhotoDataCache } from '../../storage/photoHydration';
 import type { StorageAdapter } from '../../storage/storageAdapter';
 import { clearPhotoCache } from './usePhotoCache';
+import { subscribeDatabaseChange } from '../../storage/databaseChange';
 
 /** The four pieces of selection a reload has to re-validate against the fresh snapshot. */
 export interface ReloadSelections {
@@ -218,6 +219,16 @@ export function useSnapshotReload(deps: SnapshotReloadDeps): SnapshotReload {
   useEffect(() => {
     if (isLoading) return;
     return subscribeCrossTabDbCommits(() => {
+      void enqueueStoreMutation(() => reloadFromAdapterSilently());
+    });
+  }, [isLoading, enqueueStoreMutation, reloadFromAdapterSilently]);
+
+  // One database owner, one change event. After every committed save or clear, whoever wrote it,
+  // the open workspace re-reads the same copy, so Clear, Detonate, the Herd screen and the stress
+  // page cannot show different rows and no reload is needed.
+  useEffect(() => {
+    if (isLoading) return;
+    return subscribeDatabaseChange(() => {
       void enqueueStoreMutation(() => reloadFromAdapterSilently());
     });
   }, [isLoading, enqueueStoreMutation, reloadFromAdapterSilently]);

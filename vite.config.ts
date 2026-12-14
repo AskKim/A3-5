@@ -971,7 +971,13 @@ export default defineConfig(() => {
                 // `writeAccounting` joins for the same reason: `webSqliteAdapter` (grouped here) feeds
                 // its counter on every persist, and on its own the module landed in
                 // `pedigreeAppWiring`, rebuilding the `pedigreeAppWiring <-> storage-sqlite` cycle.
-                test: /[\\/]src[\\/]storage[\\/](writeAccounting|webSqliteAdapter|webSqliteEntityWrites|webSqlitePhotoReads|webSqliteRuntime|webSqliteSchema|opfsStorage|opfsNamespaceAndCanary|opfsTempStream|sqliteIdbPersistence|sqliteMutationHelpers|sqliteRowMappers|sqliteRowWriters|sqliteSchema|sqliteSnapshotReaders)\.ts$|[\\/]src[\\/]engine[\\/]storage[\\/]storageAdapter\.interface\.ts$/,
+                //
+                // `databaseStore` joins for the same reason twice over: the adapter (grouped here)
+                // imports it, and it imports `sqliteIdbPersistence` (grouped here), so left alone it
+                // built a `databaseStore <-> storage-sqlite` cycle and one more chunk. `databaseChange`
+                // is its one-event half; grouping both keeps the event in the chunk the store already
+                // lives in and keeps the boot chunk count unchanged.
+                test: /[\\/]src[\\/]storage[\\/](databaseStore|databaseChange|writeAccounting|webSqliteAdapter|webSqliteEntityWrites|webSqlitePhotoReads|webSqliteRuntime|webSqliteSchema|opfsStorage|opfsNamespaceAndCanary|opfsTempStream|sqliteIdbPersistence|sqliteMutationHelpers|sqliteRowMappers|sqliteRowWriters|sqliteSchema|sqliteSnapshotReaders)\.ts$|[\\/]src[\\/]engine[\\/]storage[\\/]storageAdapter\.interface\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 14,
               },

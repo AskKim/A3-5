@@ -55,3 +55,4 @@ only together with the pointer to it in the always-loaded file.
 | [`platforms/cline.md`](./platforms/cline.md) | Cline delta, embedded after the engine digest in `.clinerules`. |
 | [`platforms/roo.md`](./platforms/roo.md) | Roo Code delta, embedded after the engine digest in `.roorules` and its byte-identical twin `.roo/rules/project.md`. |
 | [`PEDIGREE_FROM_BACKUP.md`](./PEDIGREE_FROM_BACKUP.md) | The one plain script that proves the engine runs with no browser: what a novice types, how long it takes, what the printed four-generation tree is made of, and what it does not prove. |
+| [`DURABILITY_KILL_POINTS.md`](./DURABILITY_KILL_POINTS.md) | The kill test at a save, an import and an export: what the reopened app showed, the checks that prove each answer, defects DUR-1 (in-place OPFS write lost the last image) and DUR-2 (a byte-short backup was accepted) with their fixes, and the build stamp. |

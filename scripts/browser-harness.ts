@@ -190,9 +190,10 @@ export const installPageIdentityHelper = async (page: Page): Promise<void> => {
  * The three presses that leave Getting Started on its documented defaults, in order.
  *
  * Step 1 keeps the name blank (the store stamps `DEFAULT_WORKSPACE_NAME`), step 2 keeps the species the
- * screen preselects so no click can silently drop the only required choice, and step 3 finishes with
- * the empty workspace the screen marks Recommended — the gates measure an empty workspace rather than
- * a sample herd nobody asked for.
+ * screen preselects so no click can silently drop the only required choice, and step 3 picks the empty
+ * workspace on purpose: the screen recommends the starter herd (Kim's ruling of 2026-12-14,
+ * `docs/agent/team/DECISIONS.md`), and the gates measure an empty workspace rather than a sample herd
+ * the gate never asked for. The click is deliberate, never a default the screen happens to carry.
  */
 const SETUP_CONTINUE_STEPS = [1, 2] as const;
 

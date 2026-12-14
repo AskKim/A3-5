@@ -181,6 +181,11 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
   const [fitZoom, setFitZoom] = useState<number>(1);
   const [printBlockedMessage, setPrintBlockedMessage] = useState<string | null>(null);
   const [printFitScale, setPrintFitScale] = useState<number | null>(null);
+  // A document that is not a pedigree brings its own sentence for a small fit (the task list does),
+  // so the blank-template wording naming generations never reaches a keeper printing another sheet.
+  const [printFitNote, setPrintFitNote] = useState('');
+  const [printFitSheetWidth, setPrintFitSheetWidth] = useState<number | null>(null);
+  const [printFitDepth, setPrintFitDepth] = useState<number | null>(null);
   const [fileActionBusy, setFileActionBusy] = useState<PrintPreviewFileActionKind | null>(null);
   const [fileActionError, setFileActionError] = useState<PrintPreviewFileError | null>(null);
   const [logoUploading, setLogoUploading] = useState(false);
@@ -374,16 +379,19 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
     // A blank template marks itself as one page. Measure its sheet at the width the print
     // stylesheet locks, then compare it with the printable box in the same px units.
     let nextPrintFit: number | null = null;
+    let nextPrintSheetWidth: number | null = null;
+    let nextPrintDepth: number | null = null;
     const fitMeta = doc.querySelector('meta[name="workspace-print-fit"]');
     const boxMeta = doc.querySelector('meta[name="workspace-print-box"]');
     const sheetMeta = doc.querySelector('meta[name="workspace-print-sheet"]');
     const sheetEl = doc.querySelector<HTMLElement>('.pedigree-frame');
     if (
-      fitMeta?.getAttribute('content') === 'one-page' &&
+      fitMeta?.getAttribute('content')?.startsWith('one-page') &&
       boxMeta &&
       sheetMeta &&
       sheetEl
     ) {
+      const fitDepth = Number(fitMeta.getAttribute('content')?.split(':')[1]);
       const [boxWidth, boxHeight] = (boxMeta.getAttribute('content') || '')
         .split('x')
         .map(Number);
@@ -400,9 +408,16 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
           widthPx: boxWidth,
           heightPx: boxHeight,
         });
+        nextPrintSheetWidth = sheetWidth;
+        nextPrintDepth = Number.isFinite(fitDepth) && fitDepth > 0 ? fitDepth : null;
       }
     }
     setPrintFitScale(nextPrintFit);
+    setPrintFitNote(
+      doc.querySelector('meta[name="workspace-print-fit-note"]')?.getAttribute('content') ?? ''
+    );
+    setPrintFitSheetWidth(nextPrintSheetWidth);
+    setPrintFitDepth(nextPrintDepth);
 
     const computedFitZoom = clampPreviewZoom(Math.min(1, availableWidth / measuredWidth));
     setFitZoom(computedFitZoom);
@@ -718,9 +733,16 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
     document.body.appendChild(stageEl);
     if (printFitScale !== null && printFitScale < 1) {
       // `zoom` changes layout, not just paint, so the sheet's page box becomes the scaled box:
-      // the browser paginates one page instead of spilling the tree onto a second.
+      // the browser paginates one page instead of spilling the tree onto a second. The width is
+      // inline because only this measured path may lock the sheet to its design width.
       const sheetEl = stageEl.querySelector<HTMLElement>('.pedigree-frame');
-      if (sheetEl) sheetEl.style.zoom = String(printFitScale);
+      if (sheetEl) {
+        if (printFitSheetWidth !== null) {
+          sheetEl.style.width = `${printFitSheetWidth}px`;
+          sheetEl.style.maxWidth = 'none';
+        }
+        sheetEl.style.zoom = String(printFitScale);
+      }
     }
     if (docTitle) {
       document.title = docTitle;
@@ -808,9 +830,14 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
     logoInputRef,
     logoUploading,
     printBlockedMessage,
-    printFitNotice:
-      printFitScale !== null && printFitScale < MIN_READABLE_BLANK_PRINT_SCALE
-        ? `This sheet prints at ${Math.round(printFitScale * 100)}% to fit on one page. The writing lines are small; choose 3 generations for more room.`
+    printFitNotice: printFitNote
+      ? printFitNote
+      : printFitScale !== null && printFitScale < MIN_READABLE_BLANK_PRINT_SCALE
+        ? `${
+            printFitDepth ? `At ${printFitDepth} generations this` : 'This'
+          } sheet prints at ${Math.round(printFitScale * 100)}% to fit on one page. The writing lines are ${
+            printFitScale < 0.6 ? 'very small' : 'small'
+          }; choose 3 generations for more room.`
         : null,
     setCopiedSummary,
     setFileActionError,
