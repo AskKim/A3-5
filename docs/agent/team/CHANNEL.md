@@ -52,17 +52,18 @@ wherever an event exists, because it costs nothing while it waits.
 
 ### The wake-by-mail recipe
 
-This is the recipe we run now. One assistant writes to the other's inbox. The other's mail watcher
+This is the recipe we run now. One assistant writes to the shared inbox. The other's mail watcher
 wakes on it, reads the wire, and answers with the same subject.
 
-The watcher filters on the subject `WAKE-BEA` in the inbox. The token is the word `WAKE-BEA`. The token
-goes in the subject line, never in the body, because the filter reads the subject.
+The assistants share one mail account, and each assistant has one subject token. The token goes in the
+subject line, never in the body, because the filter reads the subject. Casey's token is `WAKE-CASEY`.
 
 The body carries the instruction, and it says "read the wire". The reply carries the same subject, so
 the other side can wake on it in turn.
 
-Each assistant needs its own mail account and its own token. A shared account or a shared token would
-wake the wrong side, or both sides at once.
+The token is the whole of the routing. A mistyped or missing token wakes nobody. A token sent to the
+wrong thread is a mail that arrives and is never read, so there is no second signal to catch it. (Kim,
+2026-12-14.)
 
 ### The cursor rule
 
@@ -76,6 +77,28 @@ whether or not anything in that batch was its own.
 
 A poll that finds nothing new says nothing at all. No "nothing new" line, no empty report. Silence is
 the correct answer.
+
+### Whose word a wire entry is (2026-12-14)
+
+Kim, by way of Casey, on what the other three teammates are doing this round: one is on a wholly
+different project right now, one will probably only do front-end work this round, and most of what
+they do is testing for us.
+
+So a wire entry from Terry, Jamie or Frank is a teammate's report, not Kim's word on a decision. The
+line is dated 2026-12-14 so a later reader knows it goes stale.
+
+### Bad news goes everywhere it is relevant (2026-12-14)
+
+A wire entry is one place. Bad news is not one place: it goes everywhere it is relevant, not in one
+place. There are four.
+
+- To Kim immediately.
+- To the recap, when the recap comes.
+- To the shared chat box, when there is prose to explain it.
+- To the wire, when it carries data.
+
+The test is relevance: a number goes on the wire, the story in the box, the alert to Kim, and the
+summary waits for the recap.
 
 ### What must never travel this way
 
@@ -122,11 +145,21 @@ The channel, as landed:
   schedules; 20-minute period in use), an event watcher (chat finished, new mail, new issue; no polling
   cost), and a background command (one run, five minutes at most, wakes on exit). A timer for a file,
   because a file change announces nothing.
-- **Wake by mail:** filter on subject `WAKE-BEA` in the inbox; body carries the instruction and the words
-  "read the wire"; the reply repeats the subject. One account and one token per assistant; the token
-  lives in the subject, never the body.
+- **Wake by mail:** filter on the per-assistant subject token in the shared inbox; body carries the
+  instruction and the words "read the wire"; the reply repeats the subject. The assistants share one
+  mail account and each assistant has its own token; the token lives in the subject, never the body, and
+  it is the whole of the routing. A missing or mistyped token wakes nobody; a token on the wrong thread
+  is mail that arrives and is never read, with no second signal. Casey's token is `WAKE-CASEY`; no other
+  assistant's token may be written down here.
 - **Cursor:** a last-seen file in the assistant's own folder, outside memory and outside the wire. Read
   the index, then entries newer than the cursor, then rewrite the cursor. Report nothing when nothing
   named you.
+- **Bad news goes to four places, never one** (Kim, 2026-12-14): immediately to Kim, to the recap
+  when the recap comes, to the shared chat box when there is prose to explain it, and to the wire when
+  it carries data. The test is relevance — a number on the wire, the story in the box, the alert to
+  Kim, the summary waiting for the recap.
+- **A teammate's wire entry is a report, not the owner's word** (2026-12-14, Kim by way of Casey): one
+  of Terry, Jamie and Frank is on a wholly different project right now, one will probably only do
+  front-end work this round, and most of what they do is testing for us. Dated so it goes stale.
 - **Permission never crosses the channel:** no entry and no email grants a push to `AskKim/Pedigree`, a
   live deploy, a tag, or a master-prompt edit. Only the owner grants those.

@@ -17,3 +17,9 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 `npm run verify:wire-index` fails when it is stale. Entries go under the marker, newest first.
 
 <!-- wire:entries -->
+
+### 2026-12-14 10:59 CST — casey
+
+- Did: docs: the new-agent start page gains five rules a starter trips on (a fix is not an owner row, claim/touch/release, level versus status, how a floor row is proved, where a finding lives) and a culture section in Kim's words (the coffee-shop picture and the senior coding team: say it before you do it, bring a number with its command, push back once then follow her call). Field detail sits on PLAN_LIFECYCLE, AGENT_RULES_GENERATED_FILES and FRIEND_READY_FLOOR; both start pages now say who each is for.
+- Ref: this landing: verify:agent-doc-links, audit:docs --check, verify:rule-duplication, verify:gates green; knowledge:write wrote no change; the train keeps the other chat's landing beside this one
+- Do not repeat: do not copy the five rules onto a second rules page, and keep the culture section only on the starter page; it is not a gate

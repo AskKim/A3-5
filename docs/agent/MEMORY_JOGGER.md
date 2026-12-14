@@ -1,0 +1,25 @@
+SPDX-FileCopyrightText: 2024-2026 AskKim
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+# A3-5 — Memory jogger
+
+## PART 1 — FOR HUMANS
+
+One screen of the things a fresh assistant must never forget. Each line names the page that says it in full.
+
+## PART 2 — FOR AI / DEVELOPERS
+
+Read this first on every poll, then [`START_AS_A_NEW_ASSISTANT.md`](./rules/START_AS_A_NEW_ASSISTANT.md) once, which is the long version of all of it.
+
+- The chat-box artifact is a channel, not a document: a chat costs hours, an artifact does not. `docs/agent/rules/OFF_HOURS.md`
+- An artifact is scratch paper; it retires once its facts are in the repo. `docs/agent/rules/MEMORY_AND_JUDGEMENT.md`
+- The wire is a mailbox, not a doorbell, so read it on a timer. `docs/agent/team/CHANNEL.md`
+- The repo is the record; a chat can be lost. `docs/agent/rules/MEMORY_AND_JUDGEMENT.md`
+- The landing path is `npm run land`; the Merge button does not work. `docs/agent/rules/LANDING.md`
+- Kim does not do landings; she gets the tip. `docs/agent/team/LANDED.md`
+- A guess is allowed if it is declared. `prompts/master_system_prompt.md`
+- A fix names its defect and its failing check. `docs/agent/team/DECISIONS.md`
+- Never claim a step was verified unless a deterministic check did it. `docs/agent/team/DECISIONS.md`
+- Where the running state lives: `docs/agent/state/`, and `docs/agent/state/REMAINING_WORK.md` is the queue index.
+
+The rules that bind are `AGENTS.md`, `GEMINI.md` and `prompts/master_system_prompt.md`; load them with `npm run rules:load`.

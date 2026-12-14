@@ -88,6 +88,17 @@ so there is no id to reserve before writing and no claim/marker pair for a merge
 
 ## Claiming, touching and releasing
 
+A claim's life is three commands, in this order: `claim`, then `touch`, then `release`.
+
+- `claim` once, before the first edit. It writes the marker and the claim file, and it refuses a tree
+  that is behind `origin/main`.
+- `touch` on every run after that, before a long run, and before you stop or hand the plan on.
+  Without it the heartbeat passes 8 hours, the claim scores **free**, and another chat reads the plan
+  as abandoned.
+- `release` when the plan is finished and its file deleted, and also when a limit stops you mid-job —
+  tokens, time, a five-minute shell, a landing you must wait for. A claim held on work you are no
+  longer doing keeps that plan away from every other chat until its heartbeat goes quiet.
+
 What each verb writes and refuses is the claim bullet in `AGENTS.md` §8. What this page adds:
 `release` is run by the chat that finishes, abandons or hands off the plan, and a finished plan file
 is deleted in that same run (`Cleared: <file>`).

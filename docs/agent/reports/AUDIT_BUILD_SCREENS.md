@@ -158,6 +158,10 @@ no door because the module is off, so the sweep's line now reads `not shipped, b
 that row. The door is built in the same pass that turns the five modules back on — not before, because
 a button for a hidden screen cannot be seen and fights the omission gates.
 
+**Superseded 2026-12-14.** Kim corrected the bundling part of that row: the five stay `hidden` by her
+decision, but they are not a bundle, and nothing requires them to return together. The live row is
+`2026-12-14-five-hidden-modules-are-not-a-bundle`; everything above stays as the record of that day.
+
 | Screen | Its own heading | Sideways at 390 | Sideways at 1280 | Page errors |
 |---|---|---|---|---|
 | Admin | "Admin" · Project state | 0 | 0 | none |

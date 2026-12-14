@@ -24,11 +24,11 @@ module, so it stays readable while the module is off.
 | Module | Why it stays off |
 | --- | --- |
 | `evans-importer` | Kim, 2026-12-14: no real Evans export has been run through the reader, and an import is not promised on bluffed data. It returns after V3, when a real export proves it. |
-| `feed` | Decision `2026-12-12-five-hidden-modules-stay-off-as-a-group`: Feed, Client CRM, Judge's Notebook, Genetics Lab and Calendar return as a group when the importers and exporters restore full MVP. They are not turned on one at a time. |
-| `crm` | Same group decision `2026-12-12-five-hidden-modules-stay-off-as-a-group`: Client CRM returns with that group, never alone. |
-| `judge` | Same group decision `2026-12-12-five-hidden-modules-stay-off-as-a-group`: Judge's Notebook returns with that group, never alone. |
-| `genetics` | Same group decision `2026-12-12-five-hidden-modules-stay-off-as-a-group`: Genetics Lab returns with that group, never alone. |
-| `calendar` | Same group decision `2026-12-12-five-hidden-modules-stay-off-as-a-group`. Calendar also has no door in the app, so switching it on alone opens a screen nobody can reach. |
+| `feed` | Decision `2026-12-14-five-hidden-modules-are-not-a-bundle`: Feed stays off for now, by Kim's decision. The five are not a bundle and nothing requires them to return together; they are intertwined, so Feed returning alone will be messy and needs its own proof. |
+| `crm` | Same decision `2026-12-14-five-hidden-modules-are-not-a-bundle`: Client CRM stays off for now, by Kim's decision. It is not bundled with the other four, and it may return on its own with its own proof. |
+| `judge` | Same decision `2026-12-14-five-hidden-modules-are-not-a-bundle`: Judge's Notebook stays off for now, by Kim's decision. It is not bundled with the other four, and it may return on its own with its own proof. |
+| `genetics` | Same decision `2026-12-14-five-hidden-modules-are-not-a-bundle`: Genetics Lab stays off for now, by Kim's decision. It is not bundled with the other four, and it may return on its own with its own proof. |
+| `calendar` | Same decision `2026-12-14-five-hidden-modules-are-not-a-bundle`: Calendar stays off for now, by Kim's decision, and it may return on its own with its own proof. It also has no door in the app, so switching it on alone opens a screen nobody can reach until that door is built. |
 | `shows` | Kim, 2026-12-13: Shows goes out of sight and returns later with legs and judges. Its hub card left with it, so a lone switch leaves a screen with no way in. |
 | `e-legs` | Kim, 2026-12-13: E-Legs is hidden and the legs an animal earned stay on the animal. The screen returns with legs and judges. |
 | `leg-entry` | Kim, 2026-12-13: the stub module that owns the herd leg button. It returns when the legs screens return. |
