@@ -125,15 +125,19 @@ export function findStorageStressPreset(
   return STORAGE_STRESS_PRESETS.find((preset) => preset.id === presetId) ?? null;
 }
 
-/** One run's rows, ready for the write port. */
-export interface StorageStressDataset {
-  readonly presetId: StorageStressPresetId;
-  readonly seed: number;
-  readonly counts: StorageStressCounts;
+/** One set of marked rows, ready for the write port. A growth batch carries no preset. */
+export interface StorageStressRowSet {
   readonly speciesProfile: SpeciesProfile;
   readonly animals: readonly Animal[];
   readonly breedings: readonly BreedingRecord[];
   readonly photos: readonly AnimalPhoto[];
+}
+
+/** One run's rows, ready for the write port. */
+export interface StorageStressDataset extends StorageStressRowSet {
+  readonly presetId: StorageStressPresetId;
+  readonly seed: number;
+  readonly counts: StorageStressCounts;
 }
 
 /**
@@ -196,16 +200,17 @@ function buildPhotoBody(charLength: number, rowIndex: number): string {
 /** Exactly `charLength` base64 characters; 65,536 characters decode to 48 KiB. */
 const PHOTO_TEXT_LENGTH = Math.ceil(PHOTO_BLOB_BYTES / 3) * 4;
 
-function buildAnimals(count: number, random: () => number): Animal[] {
+function buildAnimals(count: number, random: () => number, offset = 0): Animal[] {
   const rows: Animal[] = [];
   for (let index = 0; index < count; index += 1) {
     const pick = Math.floor(random() * FIRST_NAMES.length);
-    const id = `${STRESS_ID_PREFIX}a-${pad(index + 1, 6)}`;
+    const rowNumber = offset + index + 1;
+    const id = `${STRESS_ID_PREFIX}a-${pad(rowNumber, 6)}`;
     const sex = index % 2 === 0 ? 'Female' : 'Male';
     rows.push({
       id,
-      tattoo: `STRESS-${pad(index + 1, 6)}`,
-      name: `${FIRST_NAMES[pick]} ${pad(index + 1, 5)}`,
+      tattoo: `STRESS-${pad(rowNumber, 6)}`,
+      name: `${FIRST_NAMES[pick]} ${pad(rowNumber, 5)}`,
       species: STRESS_SPECIES,
       breed: BREEDS[index % BREEDS.length],
       variety: VARIETIES[index % VARIETIES.length],
@@ -234,7 +239,8 @@ function buildAnimals(count: number, random: () => number): Animal[] {
 function buildBreedings(
   count: number,
   animals: readonly Animal[],
-  weighInsPerBreeding: number
+  weighInsPerBreeding: number,
+  offset = 0
 ): BreedingRecord[] {
   const rows: BreedingRecord[] = [];
   for (let index = 0; index < count; index += 1) {
@@ -243,7 +249,7 @@ function buildBreedings(
     const milestones = [];
     for (let step = 0; step < weighInsPerBreeding; step += 1) {
       milestones.push({
-        id: `${STRESS_ID_PREFIX}w-${pad(index + 1, 5)}-${step + 1}`,
+        id: `${STRESS_ID_PREFIX}w-${pad(offset + index + 1, 5)}-${step + 1}`,
         ageDays: (step + 1) * 7,
         label: `Day ${(step + 1) * 7} weigh-in`,
         liveCount: 5 + (step % 3),
@@ -253,7 +259,7 @@ function buildBreedings(
       });
     }
     rows.push({
-      id: `${STRESS_ID_PREFIX}b-${pad(index + 1, 5)}`,
+      id: `${STRESS_ID_PREFIX}b-${pad(offset + index + 1, 5)}`,
       species: STRESS_SPECIES,
       sireId: sire?.id ?? '',
       damId: dam?.id ?? '',
@@ -278,26 +284,27 @@ function buildBreedings(
   return rows;
 }
 
-function buildPhotos(count: number, animals: readonly Animal[]): AnimalPhoto[] {
+function buildPhotos(count: number, animals: readonly Animal[], offset = 0): AnimalPhoto[] {
   const rows: AnimalPhoto[] = [];
   const body = buildPhotoBody(PHOTO_TEXT_LENGTH, 0);
   for (let index = 0; index < count; index += 1) {
+    const rowNumber = offset + index + 1;
     const animal = animals[index % animals.length];
-    const uniqueBody = `${body.slice(0, PHOTO_TEXT_LENGTH - 16)}${pad(index + 1, 16)}`;
+    const uniqueBody = `${body.slice(0, PHOTO_TEXT_LENGTH - 16)}${pad(rowNumber, 16)}`;
     rows.push({
-      id: `${STRESS_ID_PREFIX}p-${pad(index + 1, 5)}`,
+      id: `${STRESS_ID_PREFIX}p-${pad(rowNumber, 5)}`,
       species: STRESS_SPECIES,
       animalId: animal?.id ?? '',
       isPrimary: index % 5 === 0,
       sortOrder: index % 5,
-      caption: `${STRESS_TAG} photo ${index + 1}`,
-      originalFileName: `stress-${pad(index + 1, 5)}.jpg`,
+      caption: `${STRESS_TAG} photo ${rowNumber}`,
+      originalFileName: `stress-${pad(rowNumber, 5)}.jpg`,
       mimeType: 'image/jpeg',
       width: 1024,
       height: 768,
       originalBytes: PHOTO_BLOB_BYTES,
       storedBytes: PHOTO_BLOB_BYTES,
-      thumbnailDataUrl: `data:image/jpeg;base64,${buildPhotoBody(2048, index + 1)}`,
+      thumbnailDataUrl: `data:image/jpeg;base64,${buildPhotoBody(2048, rowNumber)}`,
       dataUrl: `data:image/jpeg;base64,${uniqueBody}`,
       createdAt: FIXED_STAMP,
       updatedAt: FIXED_STAMP,
@@ -358,6 +365,81 @@ export function buildStorageStressDataset(
       ...preset.counts,
       weighIns: preset.counts.weighIns,
     },
+    speciesProfile: buildStorageStressSpeciesProfile(),
+    animals,
+    breedings,
+    photos,
+  };
+}
+
+/**
+ * The growing sizes a "find the edge" run writes, smallest first.
+ *
+ * Detonate is one fixed 20,000 rows, so a phone that refuses at 9,000 never shows its edge. This
+ * plan grows by half each batch and the run stops at the first refusal, which is the row count and
+ * the byte count a tight device really answers with.
+ *
+ * Ten batches from 200 animals reach about 26,700 animals and 2,700 photos, near three times the
+ * Detonate set. Photos stay at a tenth of the animals, so the expensive write stays last in every
+ * batch.
+ */
+export const STORAGE_STRESS_GROWTH = Object.freeze({
+  startAnimals: 200,
+  growthPercentPerBatch: 50,
+  maxBatches: 10,
+});
+
+/** One batch of a growth run: how many animals it adds, and where its ids start. */
+export interface StorageStressGrowthBatch {
+  readonly round: number;
+  readonly animals: number;
+  readonly animalsBefore: number;
+  readonly rows: number;
+}
+
+function buildGrowthCounts(animals: number): StorageStressCounts {
+  const breedings = Math.max(1, Math.round(animals / 10));
+  const photos = Math.max(1, Math.round(animals / 10));
+  return { animals, breedings, weighIns: breedings * 3, photos, photoBytes: PHOTO_BLOB_BYTES };
+}
+
+/** The batches a growth run writes, in order. Pure, so a test can pin the sizes and the totals. */
+export function storageStressGrowthBatches(): readonly StorageStressGrowthBatch[] {
+  const batches: StorageStressGrowthBatch[] = [];
+  let animals: number = STORAGE_STRESS_GROWTH.startAnimals;
+  let animalsBefore = 0;
+  for (let round = 1; round <= STORAGE_STRESS_GROWTH.maxBatches; round += 1) {
+    const counts = buildGrowthCounts(animals);
+    batches.push({
+      round,
+      animals,
+      animalsBefore,
+      rows: counts.animals + counts.breedings + counts.photos + 1,
+    });
+    animalsBefore += animals;
+    animals = Math.round(animals * (1 + STORAGE_STRESS_GROWTH.growthPercentPerBatch / 100));
+  }
+  return batches;
+}
+
+/** The rows every growth batch together would write, for the sentence before the press. */
+export function storageStressGrowthTotalRows(): number {
+  return storageStressGrowthBatches().reduce((total, batch) => total + batch.rows, 0);
+}
+
+/**
+ * One growth batch's rows. Ids continue from `animalsBefore`, so a second batch never overwrites the
+ * first and Clear can name every row the run made.
+ */
+export function buildStorageStressGrowthDataset(
+  batch: StorageStressGrowthBatch
+): StorageStressRowSet {
+  const counts = buildGrowthCounts(batch.animals);
+  const random = createRandom(500 + batch.round);
+  const animals = buildAnimals(counts.animals, random, batch.animalsBefore);
+  const breedings = buildBreedings(counts.breedings, animals, 3, batch.animalsBefore);
+  const photos = buildPhotos(counts.photos, animals, batch.animalsBefore);
+  return {
     speciesProfile: buildStorageStressSpeciesProfile(),
     animals,
     breedings,

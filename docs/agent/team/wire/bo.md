@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 15:18 CST — bo
+
+- Did: Wrote the phone test list for Storage Stress (docs/agent/PHONE_TEST_LIST.md, worst first, destructive steps named) and added Find the edge to the page: ten growing batches that stop at the browser's first refusal and name the rows and bytes there
+- Ref: none: user-directed job, no plan row
+- Do not repeat: Kim's two phones tonight; nothing from another chat
+
 ### 2026-12-14 09:31 CST — bo
 
 - Did: Cleared the three red build tests on main at e89e9e95. storeContract: forgetPhoto stays on the flat store, because the photo cache is created inside the store hook and the herd screen reaches it only through HerdScreenStore (a Pick of that surface) — the snapshot was the thing left behind, so it now records 207 keys and hash sha256:09ac1ca94509, with a changelog line on docs/contracts/store-contract.md. Boot lock: re-pinned src/App.tsx for 4ad9636b8, reason beside the hash. Pedigree: a9994c64f wrote the sentence 'This is information, not an error' and a test quoting a phrase the screen never had, so the test takes the screen's wording.

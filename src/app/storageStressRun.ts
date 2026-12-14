@@ -23,7 +23,7 @@
  */
 
 import type { Animal, AnimalPhoto, BreedingRecord, SpeciesProfile } from '../domain/models';
-import type { StorageStressDataset } from '../domain/storageStress';
+import type { StorageStressRowSet } from '../domain/storageStress';
 
 /** The adapter methods a write needs. The batch forms are used when the host adapter has them. */
 export interface StressRunWriteAdapter {
@@ -58,10 +58,13 @@ export interface StressRunRowIds {
 /**
  * Writes one dataset. Four writes at any size, so the cost of a row does not grow with the set.
  * Returns the rows written, which is the same total the page promised before the run.
+ *
+ * Takes a plain row set, not a preset dataset, so a growth batch writes through the same path as a
+ * named size: one code path, one order, one place a failure is named.
  */
 export async function writeStressRun(
   adapter: StressRunWriteAdapter,
-  dataset: StorageStressDataset,
+  dataset: StorageStressRowSet,
   onProgress?: StressRunProgress
 ): Promise<number> {
   let done = 0;
