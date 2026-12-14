@@ -384,7 +384,7 @@ describe('PedigreeScreen ARBA registration readiness', () => {
     // A rule the keeper did not switch on must not read as an error: the banner carries no danger
     // colour, and it says what the number is instead of demanding registry data.
     expect(arbaBanner.className).not.toContain('workspace-danger');
-    expect(arbaBanner.textContent).toContain('information about the tree, not an error');
+    expect(arbaBanner.textContent).toContain('This is information, not an error');
 
     fireEvent.click(within(arbaBanner).getByRole('button', { name: 'Edit Subject Fields' }));
     expect(handlers.onOpenAnimalInHerd).toHaveBeenCalledWith(kit.id);
