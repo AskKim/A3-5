@@ -6,7 +6,7 @@
  * it only shows when that module does. The module is hidden today; it returns with the real leg entry.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Stub module `leg-entry` (`docs/agent/MODULE_FIELD_HOMES.md`, Kim's ruling of 2026-12-13: a field or a
+ * Stub module `leg-entry` (`docs/agent/rules/MODULE_FIELD_HOMES.md`, Kim's ruling of 2026-12-13: a field or a
  * button belongs to the module that displays it). The button was extracted from `HerdScreen` so it is a
  * component the build can stub: `MODULE_MOUNTED_PANELS['leg-entry']` replaces this file's export with
  * `() => null` when the module is hidden. `HerdScreen` also wraps it in `ModuleOwned`, which nulls it

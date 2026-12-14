@@ -42,12 +42,12 @@ Three HIGH gate holes closed since run 11 and each proved by a real defect; the 
 | `.github/instructions/android-wrapper.instructions.md` (scoped) | Y | . | . | Y | . | Y | Y | Y | Y | Y | Y |
 | `.cursor/rules/engine-and-features.mdc` (scoped) | Y | . | Y | Y | Y | Y | Y | Y | Y | Y | Y |
 | `.github/instructions/engine-and-features.instructions.md` (scoped) | Y | . | Y | Y | Y | Y | Y | Y | Y | Y | Y |
-| `docs/agent/ENGINE_DIGEST.md` (source) | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
+| `docs/agent/rules/ENGINE_DIGEST.md` (source) | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
 | `scripts/verify-agent-config.ts` (gate) | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
 
 ## Inventory
 
-Surface, `wc -c` this run: `AGENTS.md` 19,432 · `prompts/master_system_prompt.md` 13,628 · `FREEBUFF.md` 7,347 · `GEMINI.md` 3,851 · `.github/copilot-instructions.md` 3,140 · `CLAUDE.md` 2,905 · `.roorules` and `.roo/rules/project.md` 2,824 each (identical sha `96a1e8e3`) · `.windsurfrules` 2,786 · `.clinerules` 2,699 · `.cursor/rules/engine-and-features.mdc` 1,801 · `.github/instructions/engine-and-features.instructions.md` 1,663 · `.cursor/rules/android-wrapper.mdc` 1,585 · `.github/instructions/android-wrapper.instructions.md` 1,397 · `.cursor/rules/project.mdc` 929 · `.aider.conf.yml` 109. Sources and route pages: `docs/agent/ENGINE_DIGEST.md` 2,228 · `docs/agent/AGENT_READING_MAP.md` 6,834 · `docs/agent/HANDOFF_PROTOCOL.md` 9,751 · `docs/agent/README.md` 5,354 · `docs/agent/PLATFORM_RULES_FINDINGS.md` 27,851 · `docs/FULL_SWEEP_SKILL.md` 10,535 · `.github/structure.txt` 7,942.
+Surface, `wc -c` this run: `AGENTS.md` 19,432 · `prompts/master_system_prompt.md` 13,628 · `FREEBUFF.md` 7,347 · `GEMINI.md` 3,851 · `.github/copilot-instructions.md` 3,140 · `CLAUDE.md` 2,905 · `.roorules` and `.roo/rules/project.md` 2,824 each (identical sha `96a1e8e3`) · `.windsurfrules` 2,786 · `.clinerules` 2,699 · `.cursor/rules/engine-and-features.mdc` 1,801 · `.github/instructions/engine-and-features.instructions.md` 1,663 · `.cursor/rules/android-wrapper.mdc` 1,585 · `.github/instructions/android-wrapper.instructions.md` 1,397 · `.cursor/rules/project.mdc` 929 · `.aider.conf.yml` 109. Sources and route pages: `docs/agent/rules/ENGINE_DIGEST.md` 2,228 · `docs/agent/rules/AGENT_READING_MAP.md` 6,834 · `docs/agent/HANDOFF_PROTOCOL.md` 9,751 · `docs/agent/README.md` 5,354 · `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` 27,851 · `docs/FULL_SWEEP_SKILL.md` 10,535 · `.github/structure.txt` 7,942.
 
 | Surface | Bytes | Per-request load | Platform | Role |
 | --- | --- | --- | --- | --- |
@@ -63,7 +63,7 @@ Surface, `wc -c` this run: `AGENTS.md` 19,432 · `prompts/master_system_prompt.m
 | `.roorules` + `.roo/rules/project.md` | 2,824 each | 2,824 | Roo Code, old and current | generated digest + delta, byte-identical |
 | `.cursor/rules/project.mdc` | 929 | 929 | Cursor | generated delta |
 | four scoped rule files | 1,397–1,801 | 1,397–1,801, only while matching files are open | Cursor / Copilot | generated scoped |
-| `docs/agent/ENGINE_DIGEST.md` | 2,228 | embedded in 10 primers | — | generation source |
+| `docs/agent/rules/ENGINE_DIGEST.md` | 2,228 | embedded in 10 primers | — | generation source |
 | `scripts/verify-agent-config.ts` | — | — | — | the instrument |
 
 Per-request ceilings from `scripts/regen-agent-config.ts` / `scripts/verify-agent-config.ts`: `AGENTS_BUDGET_BYTES` 24,000 (per file, whole-line cut at that cap), aggregate demotion floor 54,925 B, `DIGEST_CAP_BYTES` 2,500 with `DIGEST_HEADROOM_BYTES` 200. `AGENTS.md` is 81.0% of its cap; no platform pair is near the floor.
@@ -72,8 +72,8 @@ Findings, ordered by severity:
 
 HIGH: none — the three run-11 HIGHs are closed and each is now gated (see DELTA).
 
-[WARN] `docs/agent/AGENT_READING_MAP.md` — still says "Every carrier except `AGENTS.md` and the master prompt is written by …" and "never the carrier" (lines 32–33) after v7 renamed those files **primers** everywhere else, so the page every new agent reads first teaches a noun the prompt, gate and platform pages no longer use → replace both with "primer" · gate: none (no gate reads route-page vocabulary)
-[WARN] `docs/agent/ENGINE_DIGEST.md` — 2,228 B is 72 B short of the 2,300 B line (`DIGEST_CAP_BYTES` 2_500 − `DIGEST_HEADROOM_BYTES` 200) where `npm run regen:agent-config -- --check` starts warning, and all 10 non-`AGENTS.md` primers embed it, so the next rule sentence either trips that warning or rewrites 10 files → trim one bullet here · gate: digest headroom (`regen-agent-config -- --check`, in the `verify` chain)
+[WARN] `docs/agent/rules/AGENT_READING_MAP.md` — still says "Every carrier except `AGENTS.md` and the master prompt is written by …" and "never the carrier" (lines 32–33) after v7 renamed those files **primers** everywhere else, so the page every new agent reads first teaches a noun the prompt, gate and platform pages no longer use → replace both with "primer" · gate: none (no gate reads route-page vocabulary)
+[WARN] `docs/agent/rules/ENGINE_DIGEST.md` — 2,228 B is 72 B short of the 2,300 B line (`DIGEST_CAP_BYTES` 2_500 − `DIGEST_HEADROOM_BYTES` 200) where `npm run regen:agent-config -- --check` starts warning, and all 10 non-`AGENTS.md` primers embed it, so the next rule sentence either trips that warning or rewrites 10 files → trim one bullet here · gate: digest headroom (`regen-agent-config -- --check`, in the `verify` chain)
 
 [INFO] `.cursor/rules/project.mdc`, `GEMINI.md`, `FREEBUFF.md` — the "." cells are delta-only by owner decision (2026-12-04) and the gate enforces exactly the canonical pointer plus `rules:load` (`DELTA_ONLY_INVARIANTS`); `GEMINI.md`'s C and S cells are `Y` through its `HANDOFF_PROTOCOL.md` pointer, which names claim, sync and landing
 [INFO] four scoped files — their remaining "." cells are out of glob, not omissions: `globs: android-wrapper/**` and `src/engine/**`, `src/features/**`, `src/utils/**` cannot reach the deploy workflows (L), the boot-locked entries or a live release; the android pair names §5.3 for the verify command instead of restating it
@@ -85,8 +85,8 @@ SCOPE: 24 files read | 17 matrix rows (10 root, 4 scoped, 1 config, 1 digest, 1 
 
 ## Unresolved
 None — both rows this run opened were closed the same day, without dropping a rule:
-- `docs/agent/AGENT_READING_MAP.md` lines 32–33 said "carrier" — now "primer", `grep -c carrier` = 0 across the surface.
-- `docs/agent/ENGINE_DIGEST.md` 2,228 B, 72 B from its 2,300 B headroom line — now 2,173 B, 327 B under the 2,500 B cap (127 B clear of the band), all 23 invariant needles and both word-for-word bullets intact.
+- `docs/agent/rules/AGENT_READING_MAP.md` lines 32–33 said "carrier" — now "primer", `grep -c carrier` = 0 across the surface.
+- `docs/agent/rules/ENGINE_DIGEST.md` 2,228 B, 72 B from its 2,300 B headroom line — now 2,173 B, 327 B under the 2,500 B cap (127 B clear of the band), all 23 invariant needles and both word-for-word bullets intact.
 
 ## Files Changed
 `prompts/preflight/uni/reports/agent-optimization-audit.md`

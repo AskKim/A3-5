@@ -10,7 +10,7 @@
  *
  * A route whose renderer only calls `import()` cannot be entered by a unit test without pulling its
  * screen chunk; the descriptor metadata and the three mounts are the honest gain, and the loaders
- * that stay unreachable are written down in docs/agent/COVERAGE.md.
+ * that stay unreachable are written down in docs/agent/rules/COVERAGE.md.
  */
 
 import 'fake-indexeddb/auto';

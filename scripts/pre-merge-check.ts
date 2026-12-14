@@ -262,7 +262,7 @@ const RENDERED_PATHS = new Set([
   '.clinerules',
   '.roorules',
   '.roo/rules/project.md',
-  'docs/agent/AGENT_READING_MAP.md',
+  'docs/agent/rules/AGENT_READING_MAP.md',
 ]);
 
 /** Rebuild every derived document in `cwd`, so the gates judge a tree a commit could carry. */

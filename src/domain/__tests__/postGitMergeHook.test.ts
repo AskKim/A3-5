@@ -36,8 +36,8 @@ const RENDERED = [
   '.clinerules',
   '.roorules',
   '.roo/rules/project.md',
-  'docs/agent/AGENT_READING_MAP.md',
-  'docs/agent/PLATFORM_RULES_FINDINGS.md',
+  'docs/agent/rules/AGENT_READING_MAP.md',
+  'docs/agent/rules/PLATFORM_RULES_FINDINGS.md',
 ];
 
 /** Write every rendered file, creating the directory a nested one needs. */
@@ -144,7 +144,7 @@ describe('post-merge renderer', () => {
     expect(staged.stdout).toContain('KNOWLEDGE_BASE.md');
     expect(staged.stdout).toContain('CLAUDE.md');
     expect(staged.stdout).toContain('.roo/rules/project.md');
-    expect(staged.stdout).toContain('docs/agent/AGENT_READING_MAP.md');
+    expect(staged.stdout).toContain('docs/agent/rules/AGENT_READING_MAP.md');
   });
 
   it('refuses the commit when --stage cannot render (pre-commit teeth)', () => {

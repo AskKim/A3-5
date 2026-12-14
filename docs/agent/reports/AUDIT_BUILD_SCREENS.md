@@ -1,0 +1,177 @@
+SPDX-FileCopyrightText: 2024-2026 AskKim
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Screens only the audit build can open
+
+## PART 1 — FOR HUMANS
+
+Admin is a developer toolkit. A shipping build has no Admin room at all: its module word is `hidden`,
+so the build leaves the room, its launcher and its code out. Nobody needs it, and a keeper must never
+see it.
+
+That makes some screens impossible to look at in the normal build. There is one honest way to look:
+build the app with the audit switch on, which ships every hidden module, and open the screens in that
+build only. This page records one such look, on 2026-12-13, and what it found.
+
+**The short answer: the Admin room works, and Storage Stress is not there.** The project describes a
+Storage Stress page in three places, but the page was never merged. No build can show it, so nobody
+can look at it, and the description is wrong until one of those two things changes.
+
+| Screen | Could I open it? | Why |
+|---|---|---|
+| Admin | Yes, on a phone width and a desktop width | Settings → Admin. Rendered, nothing ran off the side. |
+| Admin → Storage Stress | **No** | The page does not exist in the tree. |
+| Feed & Lot Ledger | Yes | Rabbit Hub → "Feed & Lot Ledger", with sample data loaded. |
+| Client CRM & Deposits | Yes | Rabbit Hub → "Client CRM & Deposits". |
+| Judge's Notebook | Not by hand; yes in the sweep | Its button appears only when the Notebook is switched on in settings. The seeded fixture sets that switch; default settings show no door. |
+| Genetics Lab | No | Its button lives only in the empty-species panel, so a workspace with animals has no door. |
+| Calendar | No | Nothing in the app opens the Calendar route, even with its module on. |
+
+**What needs a decision or a fix**
+
+1. **Storage Stress is promised and missing — the promises are now gone on 2026-12-13.**
+   `docs/decisions/decisions.json`, `src/app/moduleHiderIds.ts` and
+   `scripts/verify-dev-preview-admin.ts` all used to say the dev preview opens "the build stamp, the
+   queue and the Storage Stress page". All three now name the build stamp and the queue only, and say
+   the page is not in this tree and lives only in an unmerged pull request. The page still has no file
+   and no commit here, so row U4 keeps the work: land it when a keeper has walked it in a browser and
+   there is room under the install ceiling.
+2. **The Judge's Notebook has no door by default.** A keeper who never hunted through settings cannot
+   open it, even when its module is on.
+3. **The audit sweep's reach into the Notebook is not written down.** The plan's U2 row says the audit
+   run measured `judge`. This run could not reach it on default settings, so the sweep must be doing
+   something the row does not name.
+
+## PART 2 — FOR AI / DEVELOPERS
+
+### The switch, and what it really does
+
+- `npm run build:audit` is `PEDIGREE_HIDDEN_AUDIT=1 vite build`. It is an inspection path, not a second
+  release path: `scripts/vite-plugin-omit-hidden-screens.ts` runs with `apply: 'build'` and skips the
+  stubbing when the audit flag is set.
+- Proof from the build itself, this run: `dist/hidden-omitted.json` read
+  `{"auditBuild": true, "hiddenModuleIds": []}`, the log ended `precache 152 entries (6093.80 KiB)`, and
+  `dist/build.json` read `commit=e4a7f1e2`, `dev=false`, `appVersion=0.1.0-alpha.3`.
+- The build ships the code; the **runtime** switch is still `hidden` for `admin`. The audit look turned
+  it on only inside the test browser, through the app's own key
+  `pedigree.dev.moduleStatusOverrides.v1`, set to `{"admin":"active","feed":"active","crm":"active","judge":"active","genetics":"active","calendar":"active"}`
+  before the first script ran. No keeper build changed, and no source line changed.
+- `?route=admin` does not open it: the app answered "A link asked for Admin, which cannot be opened
+  from a link alone, so the app opened its usual first screen". The door is Settings (key `s`) → Admin.
+
+### What the Admin room looked like
+
+- Header: "Admin — The owner's tools in one room. Nothing here changes your records, and nothing here
+  switches a module off."
+- Cards, in order: project state strip (Free 10 / Claimed 3 / Gated 7 / Done today 1), Prompts
+  directory, Suggestion backlog, Workflows, Human attention, Lost & Found, Run page, Hide Module
+  Helper, Pre-release verification, Agent expectations, plus "All owner rows" and "Back to Settings".
+- Phone 390 × 844: `scrollWidth 380 = clientWidth 380`, no sideways scroll, no element past the
+  viewport, no page error. Desktop 1280 × 900: `scrollWidth 1270 = clientWidth 1270`, same.
+- Console: no page errors. Two host errors, not the app's: the preview proxy answered 403 for
+  `/manifest.webmanifest` (the file is in `dist/`), and its CSP blocked
+  `static.cloudflareinsights.com/beacon.min.js`.
+
+### Storage Stress: absent, proven three ways
+
+- `src/components/StorageStressPage.tsx` does not exist, and no file under `src/` mentions it.
+- `grep -rlo "Storage Stress" dist` returns nothing in the audit build, which ships every hidden
+  module. The one mention in `src/` is a comment in `src/app/moduleHiderIds.ts`.
+- `git log --all -- '*StorageStress*'` is empty. The page lives only in the open pull request #27 that
+  `docs/archive/agent/PR_REVIEW_27_AND_31.md` reviews, so the review's findings are still the only record.
+
+### The five cut screens, door by door
+
+Reached means the screen's own heading rendered in the audit build, with the sample herd loaded
+(326 records, 293 animals) where a door needs records.
+
+- `feed` — reached. Rabbit Hub → "Feed & Lot Ledger"; screen reads "Rabbit Feed Inventory & Lot
+  Ledger". 390 and 1280: no sideways scroll.
+- `crm` — reached. Rabbit Hub → "Client CRM & Deposits"; screen reads "Rabbit Buyer CRM — Client CRM,
+  Waitlist & Deposits". 390 and 1280: no sideways scroll.
+- `judge` — reached by the sweep, not by hand. `src/components/SpeciesDashboardScreen.tsx:826` renders
+  the button only when `settings.enableJudgeNotebook` is on, and `SpeciesPulseStrip.tsx:297` does the
+  same, so default settings show no door. The sweep opens it because
+  `scripts/fixtures/reflow-seed.json` sets `enableJudgeNotebook: true`; that one line is the whole
+  difference, and it is why a manual look on a default profile disagrees with the gate.
+- `genetics` — not reached. The door exists only in the empty-species panel, which is the `limit`
+  `scripts/reflow-app-routes.ts` already records; a seeded species has none.
+- `calendar` — not reached. No control sets the route (`scripts/reflow-app-routes.ts` `limit`, plan row
+  U3). A `/Calendar/i` click on the hub hit the "Downloaded 1 calendar event (.ICS)" toast instead,
+  which is why a name match is not proof of a door.
+
+### The sweep, re-run on 2026-12-13
+
+`REFLOW_AUDIT=1 npm run verify:reflow-browser` was blocked on the first try: `BROWSER: BLOCKED — system
+library libglib-2.0.so.0 is missing`. `npx playwright install chromium` plus
+`sh scripts/setup-browser-libs.sh` fixed it with no root, and the re-run printed:
+
+```
+PASS (AUDIT BUILD — hidden modules on, not the shipping build) — 10 link-openable route(s) x 3
+viewport(s) plus 6 in-app route(s) x 4 widths = 54 rendered measurements ...
+AUDIT BUILD ONLY: 3 screen(s) (feed, crm, judge)
+```
+
+So the plan's 47 figure was stale: that run measured **54**, and the run after the Admin switch below
+measures **70**. Six screens were opened through their own door on the first run: `tasks`, `shows`,
+`feed`, `crm`, `judge`, `development`. `calendar` and `genetics` were named as unmeasurable for their
+usual reasons.
+
+**Four screens the sweep could not measure, and the one-word fix.** `admin`, `prompts`, `suggestions`
+and `workflows` each failed at `door step 2 of 2 did not run on "Settings — The Free Pedigree Project"`.
+The door is the Admin button in Settings, and it renders only when `admin` is `active`;
+`REFLOW_AUDIT=1` turned on the five cut modules through `pedigree.dev.moduleStatusOverrides.v1` but not
+`admin`, so the button was not there to click. The fix is one line in `AUDIT_MODULE_OVERRIDES`
+(`scripts/reflow-app-routes.ts`): `admin: 'active'`, written into the test browser only.
+`src/app/moduleHiderIds.ts` is untouched, every keeper build still reads `admin` as `hidden`, and
+`prompts`, `suggestions` and `workflows` were already `active` modules whose routes their owner gates.
+
+**The re-run, 2026-12-13, after that line:**
+
+```
+PASS (AUDIT BUILD — hidden modules on, not the shipping build) — 10 link-openable route(s) x 3
+viewport(s) plus 10 in-app route(s) x 4 widths = 70 rendered measurements ...
+AUDIT BUILD ONLY: 7 screen(s) (feed, crm, judge, admin, prompts, suggestions, workflows)
+```
+
+Zero retries. Doors opened: `tasks`, `shows`, `feed`, `crm`, `judge`, `development`, `admin`,
+`prompts`, `suggestions`, `workflows`. Only `calendar` and `genetics` stay unmeasured, each for its own
+missing door.
+
+**What the four Admin screens look like.** Read in the hosted browser at 390 × 844 and at 1280 × 900,
+in the audit build with `admin` on:
+
+**Genetics Lab, measured.** Its door exists only on a species that holds no animals: the hub's
+empty-species panel carries the `Genetics Lab` button, and a species with animals has none. The sweep
+now seeds that state — it imports `scripts/fixtures/reflow-seed.json` with the animals lifted out
+(`emptySpeciesSeed()`, written to the temp folder, never into the repo) — and the run reaches it. Read
+at 390 and at 1280 with no animals: title `Genetics Lab`, heading `Genetics Lab — Rabbit`, sections
+`Carrier status & genotypes` and `Multi-Candidate Pairing Comparison Matrix`, `sideways 0` at both
+widths, no page error. A keeper reaches the same door by opening a species that has no animals yet.
+
+**Calendar is a cut screen, not a hole.** Unlike Admin, its blocker is not the module word: no control
+in the app sets the calendar route, so there is no button to press in any build. That is deliberate.
+The owner decided on 2026-12-12 that Feed, Client CRM, Judge's Notebook, Genetics Lab and Calendar stay
+`hidden` and come back as a group when the importers and exporters restore full MVP, recorded as
+`2026-12-12-five-hidden-modules-stay-off-as-a-group` in `docs/decisions/decisions.json`. Calendar has
+no door because the module is off, so the sweep's line now reads `not shipped, by decision` and names
+that row. The door is built in the same pass that turns the five modules back on — not before, because
+a button for a hidden screen cannot be seen and fights the omission gates.
+
+| Screen | Its own heading | Sideways at 390 | Sideways at 1280 | Page errors |
+|---|---|---|---|---|
+| Admin | "Admin" · Project state | 0 | 0 | none |
+| Prompts directory | "Repository Prompts Directory" | 0 | 0 | none |
+| Suggestion backlog | "Suggestion Backlog & Idea Capture" | 0 | 0 | none |
+| Workflows | "Workflows" | 0 | 0 | none |
+
+No control was dead. The Suggestion backlog shows three disabled buttons — `Copy / Export Ideas`,
+`Export .MD`, `Export .JSON` — because its backlog is empty, which is the right state, not a bug. One
+real wording break came out of the look and is fixed: all four open under a shared `This workspace is
+empty` band that said "this page fills in once the workspace has records", and none of the four ever
+fills in from records. The band's second sentence now reads "Pages that list your animals fill in once
+the workspace has records; the owner's tools read this repository." Seen rendering at 390 and at
+1280 on a pre-setup deep link, and absent once setup is finished or the workspace has records, so it
+is not wrong in either state. The words cost no boot bytes: the release build measures 29 boot chunks
+and fits the boot closure budget with no raise, and two longer drafts were trimmed back for exactly
+that reason — the first read 1,214 KiB against a 1,213 KiB budget.

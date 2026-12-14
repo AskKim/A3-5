@@ -66,7 +66,7 @@ that is IndexedDB; inside a native shell the composition root passes the bridge-
 the database image lands in native SQLite instead of WebKit storage. This is the fix for iOS: WebKit
 purges IndexedDB and `localStorage` after seven unvisited days under ITP, so a registry living only in
 WebKit storage is not durable. The requirement and the full eviction list are in
-`docs/agent/IOS_STORAGE_ROUTING.md`; the routing decision is made once, in `pedigreeAppWiring.ts`, and
+`docs/agent/rules/IOS_STORAGE_ROUTING.md`; the routing decision is made once, in `pedigreeAppWiring.ts`, and
 is described in `docs/WIRING_GUIDE.md` § 2.
 
 **OPFS and workers.** `opfsStorage.ts` owns OPFS detection and the `/tmp`, `/backups` and `/cold`

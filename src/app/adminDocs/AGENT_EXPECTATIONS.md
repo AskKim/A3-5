@@ -4,7 +4,7 @@ How work is picked up in this repository, and what any agent working here is hel
 
 ## 1. Where the queue is
 
-`docs/agent/REMAINING_WORK.md` is the queue. It counts every open plan file in `docs/plans/`, every open row inside them, how many plans are claimed, how many claims have gone quiet, and it lists each plan with the next action, the files it touches and what done means.
+`docs/agent/state/REMAINING_WORK.md` is the queue. It counts every open plan file in `docs/plans/`, every open row inside them, how many plans are claimed, how many claims have gone quiet, and it lists each plan with the next action, the files it touches and what done means.
 
 It is generated from the plan files by `npm run plans:index -- --write`, and `npm run verify:remaining-work` fails when the page and the folder disagree. Do not hand-edit it. If a row on the page disagrees with its plan file, the plan file wins and the page is the bug.
 
