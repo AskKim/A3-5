@@ -11,7 +11,7 @@ status:
 
   - [TODO] PHASE 1 — src/utils/googleCalendarClient.ts, src/storage/cloudAppFolderSync.ts | Both files already build a PKCE authorize request and both default redirect_uri to window.location.origin plus pathname. The agent half is one redirect-URI provider per file, behind the existing bridge, reading the loopback URI from configuration. Never a second OAuth client and never a new secret. The URI itself is Kim's to register: see the [OWNER] row below.
 
-  - [OWNER] [OWNER-ACTION] PHASE 1 — Google Cloud OAuth client | owner: account-windows-oauth-redirect | Kim adds the loopback redirect URI (http://127.0.0.1:<port>) to the existing Google OAuth client, so the Windows shell's sign-in can return to the app. No agent can do this, and the shell's sign-in stays untested until it is done.
+  - [OWNER] [OWNER-ACTION] PHASE 1 — Google Cloud OAuth client | owner: account-sign-in-redirect-uris | Kim adds the loopback redirect URI (http://127.0.0.1:<port>) to the existing Google OAuth client, so the Windows shell's sign-in can return to the app. No agent can do this, and the shell's sign-in stays untested until it is done.
 
   - [TODO] PHASE 1 — src/app/ports/vetDocsFolder.ts, src/storage/localSyncFolderHandles.ts | Keep folder access in the app layer. src/app/ports/vetDocsFolder.ts is the port the UI already uses, and src/storage/localSyncFolderHandles.ts already owns showDirectoryPicker, with deviceCapabilityDetector and src/engine/primitives/deviceCapabilityProfile.ts degrading when it is missing. Do not add a src/storage import to src/engine/bridge/desktopBridgeAdapter.ts: verify:layers fails on it. Measure first whether WebView2 answers showDirectoryPicker; only if it does not, add a shell folder picker behind those two ports.
 
