@@ -16,8 +16,11 @@ of these text files. The text file is the one a computer can read.
 What a keeper can expect from an import of one of these files:
 
 - the animal itself, by its Evans id, its name and its breed;
+
 - its parents, their parents, and so on, four generations deep, all inside the same one file;
+
 - the other records Evans keeps with it — litters and winnings — because the file carries those sections too;
+
 - nothing here is a photo, and nothing here is a picture of a chart.
 
 What a keeper should not expect yet: the app does not read this file. No reader is built, and this page
@@ -40,17 +43,22 @@ inferred from the app's existing HTML chart reader.
 
 - A `.XPEDX` file sits next to a printed pedigree PDF. Kim's export held 132 PDFs and 111 `.XPEDX` files, so
   the two do not pair one to one.
+
 - The content is plain HTML comments and separated text. It is not HTML markup. Do not route it to the
   chart reader.
+
 - The field separator is the ASCII group separator, `0x1D`.
+
 - The record terminator is `0x1E`. Each line is one record and ends with it.
 
 ### Line order at the top
 
 1. Line 1 is one HTML comment. It carries the animal's own Evans id for that one export, and nothing else
    was measured in it.
+
 2. Line 2 carries `Begin Import Data` and `Compression Version: 5.0`. The compression version is written in
    the file, and the payload is not compressed on disk: the records below are readable text.
+
 3. Line 3 is the breed code, then the breed name: `035` then `New Zealand`.
 
 ### Sections
@@ -58,8 +66,11 @@ inferred from the app's existing HTML chart reader.
 Four labelled sections follow, in this order, each closed by its own end marker:
 
 1. `Animals`
+
 2. `Litters`
+
 3. `Winnings`
+
 4. `End of Data`
 
 The section labels were read from the real files. The exact words of the three per-section end markers were
@@ -79,7 +90,9 @@ An animal record starts with one letter, in field 1:
 ### The 47 fields
 
 - All three record kinds carry exactly 47 fields.
+
 - Measured spread over the 2,668 animal records in the 111 files: 47 fields every time, no exceptions.
+
 - Field 25 holds the breed name.
 
 Every other field number stays **unknown** until someone reads the real files again. The values below are
@@ -105,14 +118,17 @@ this page must not do.
 
 - The family tree is flattened into the one record: the animal, then sire and dam by id and name, then their
   parents, four generations deep.
+
 - The tree repeats in the same 47 slots, so the slot boundaries between the animal block and each ancestor
   block are part of the same measurement that is still open.
+
 - A record is one animal, so a four-generation tree is spread over the `Y`, `N` and `NY` records of one
   file, not held in one record's 47 slots. Confirm this on a real file before a reader trusts it.
 
 ### The no-date placeholder
 
 - `0100-01-01` is written where there is no date.
+
 - A real date must never be read out of it. A reader that shows `0100-01-01` in the app turns a missing date
   into a wrong one.
 
@@ -120,8 +136,10 @@ this page must not do.
 
 - No reader exists. `evans-importer` is still `hidden` in `src/app/moduleHiderIds.ts`, and
   `npm run verify:keep-off` keeps it off.
+
 - The app's today path, `src/domain/importers/evansPedigreeImporter.ts`, reads a printed HTML chart. That is a
   different format and this page does not describe it.
+
 - The invented sample at `docs/fixtures/import-samples/evans-flat-file-sample.XPEDX` reproduces this skeleton:
   the separators, the line order, the sections, the three record letters and 47 fields per record. Its values
   in slots other than field 25 are invented placeholders and claim no meaning, and its section end markers
