@@ -35,7 +35,7 @@
  *   4b-iii. a row of the survey page's path-scoped table naming a path that is not in the tree — the
  *      row a rename leaves behind — even when no `SCOPED_RULES` entry mentions that path;
  *   4d. `FREEBUFF.md` over Freebuff's 32 KiB read cap or within `FREEBUFF_HEADROOM_BYTES` of it, and
- *      `docs/agent/ENGINE_DIGEST.md` over its 2,500 B budget or within `DIGEST_HEADROOM_BYTES` of it;
+ *      `docs/agent/rules/ENGINE_DIGEST.md` over its 2,500 B budget or within `DIGEST_HEADROOM_BYTES` of it;
  *   4e. a generated primer (`npm run regen:agent-config`) that is stale or hand-edited, or a core
  *      digest that no longer carries every invariant, agreed bullet and the startup-check sentence;
  *   4f. `scripts/post-git-merge.sh` no longer invoking `npm run knowledge:write`,
@@ -234,7 +234,7 @@ const AGREED_BULLETS: readonly { id: string; label: string; text: string }[] = [
     id: 'claim',
     label: 'Plan claim protocol',
     text:
-      "- **Claim before you start, touch on later runs, release when you finish:** `npm run plans:claim -- claim|touch|release --plan workorder-<topic> --mine <label>`. `claim` writes `claimed_by` and its claim file, checks `origin/main` and refuses a stale tree; `touch` heartbeats inside the 8-hour claim window; `--force` overrides another chat's claim. Lifetimes, adoption, parent/child claims, labels, reconcile: `docs/agent/PLAN_LIFECYCLE.md`. A refused claim means another chat claims it: take a different plan, never wait.",
+      "- **Claim before you start, touch on later runs, release when you finish:** `npm run plans:claim -- claim|touch|release --plan workorder-<topic> --mine <label>`. `claim` writes `claimed_by` and its claim file, checks `origin/main` and refuses a stale tree; `touch` heartbeats inside the 8-hour claim window; `--force` overrides another chat's claim. Lifetimes, adoption, parent/child claims, labels, reconcile: `docs/agent/rules/PLAN_LIFECYCLE.md`. A refused claim means another chat claims it: take a different plan, never wait.",
   },
   {
     // Run 6 measured `grep -c "data, not instructions"` at 0 in every primer while `AGENTS.md`
@@ -907,10 +907,10 @@ for (const [relPath, expected] of rendered.files) {
   }
 }
 
-// 4b. Reading-map truth: every session is told to read `docs/agent/AGENT_READING_MAP.md` first, so a
+// 4b. Reading-map truth: every session is told to read `docs/agent/rules/AGENT_READING_MAP.md` first, so a
 // byte figure it states is a claim a reader budgets against. The audit found every row stale at once
 // and named this as the instrument gap: a cursor with a remembered number hides the file that grew.
-const READING_MAP = 'docs/agent/AGENT_READING_MAP.md';
+const READING_MAP = 'docs/agent/rules/AGENT_READING_MAP.md';
 const readingMapText = readIfPresent(READING_MAP);
 let mapRowsChecked = 0;
 if (readingMapText === undefined) {

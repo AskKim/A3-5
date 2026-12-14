@@ -206,7 +206,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         summary:
           'The indexability check for the not-found page used to demand a client-side redirect to the app. It now forbids a redirect and demands the page say the address and the switched-off screen in words. The redirect was the defect — it sent a wrong address to the hub with no explanation — but a gate changed direction without your sign-off.',
         action:
-          'Read `scripts/verify-indexability.ts` and the F1 section of `docs/agent/FRONT_END_CRAWL.md`, then keep the new rule or ask for the old one back.',
+          'Read `scripts/verify-indexability.ts` and the F1 section of `docs/agent/reports/FRONT_END_CRAWL.md`, then keep the new rule or ask for the old one back.',
         doneWhen: 'You have accepted the new rule, or the page redirects again and the check demands that.',
         tier: 'soft',
         evidence: [
@@ -214,7 +214,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
             path: 'scripts/verify-indexability.ts',
             contains: 'redirects automatically instead of explaining the address',
           },
-          { path: 'docs/agent/FRONT_END_CRAWL.md', contains: 'One gate line moved' },
+          { path: 'docs/agent/reports/FRONT_END_CRAWL.md', contains: 'One gate line moved' },
         ],
         note: 'The plan row that recorded the change was deleted with its plan when all four rows landed, so the crawl page is the record.',
       },
@@ -269,7 +269,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'If you want it, cut it and exclude the publishing and Android-build workflows so a test copy cannot release anything.',
         doneWhen: 'The branch exists with the publishing workflows excluded, or you have decided against it.',
         tier: 'soft',
-        evidence: [{ path: 'docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md', contains: 'Personal/test branch' }],
+        evidence: [{ path: 'docs/agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md', contains: 'Personal/test branch' }],
       },
       {
         id: 'decision-ios-home',
@@ -283,7 +283,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         tier: 'soft',
         evidence: [
           {
-            path: 'docs/agent/OLD_DEVICE_AND_BROWSER_FLOOR.md',
+            path: 'docs/agent/rules/OLD_DEVICE_AND_BROWSER_FLOOR.md',
             contains: 'Decide what the app says on an iPhone or iPad',
           },
           { path: 'src/components/PwaInstallBanner.tsx', contains: 'Add to Home Screen' },
@@ -322,10 +322,10 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         summary:
           'Conflict-supersede wording, the CSV locale for a lone dot triplet, weight round-trip exactness, and what a permission-less write 403 means each change visible behaviour for real records.',
         action:
-          'Read the measured evidence and both directions in `docs/agent/SWEEP_RULED_OUT_AND_PHASES.md` and pick a side for each.',
+          'Read the measured evidence and both directions in `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` and pick a side for each.',
         doneWhen: 'Each of the four calls is recorded in place of its open question.',
         tier: 'soft',
-        evidence: [{ path: 'docs/agent/SWEEP_RULED_OUT_AND_PHASES.md', contains: 'Still open' }],
+        evidence: [{ path: 'docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md', contains: 'Still open' }],
       },
       {
         id: 'decision-install-budget-room',
@@ -352,8 +352,8 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         doneWhen: 'The trial gate is defined in one place, or §5.5 no longer names one.',
         tier: 'soft',
         evidence: [
-          { path: 'docs/agent/PR_REVIEW_27_AND_31.md', contains: 'trial gate is met' },
-          { path: 'docs/agent/PR_REVIEW_27_AND_31.md', contains: 'The lean build is not in scope' },
+          { path: 'docs/archive/agent/PR_REVIEW_27_AND_31.md', contains: 'trial gate is met' },
+          { path: 'docs/archive/agent/PR_REVIEW_27_AND_31.md', contains: 'The lean build is not in scope' },
         ],
       },
       {
@@ -397,10 +397,10 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'Choose the shape: bring the economics screen back, show the acquisition cost and a running total on the animal page, or say cost is stored only for an export and keep it out of the app.',
         doneWhen: 'The chosen shape is written down, and every screen a keeper can reach matches it.',
         tier: 'soft',
-        note: 'Raised by the 2026-12-13 keeper walk, row 13 of docs/agent/WALK_FINDINGS.md.',
+        note: 'Raised by the 2026-12-13 keeper walk, row 13 of docs/agent/reports/WALK_FINDINGS.md.',
         evidence: [
           { path: 'src/app/moduleHiderIds.ts', contains: "economics: 'hidden'" },
-          { path: 'docs/agent/WALK_FINDINGS.md', contains: 'appears nowhere else' },
+          { path: 'docs/agent/reports/WALK_FINDINGS.md', contains: 'appears nowhere else' },
         ],
       },
       {
@@ -412,10 +412,10 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'Either give each one a page and a door, or switch the module off in the one word the registry asks for, so a keeper is never offered a screen that does not answer.',
         doneWhen: 'Every module marked active either answers at its own address or is switched off.',
         tier: 'soft',
-        note: 'Raised by the 2026-12-13 keeper walk, row 18 of docs/agent/WALK_FINDINGS.md.',
+        note: 'Raised by the 2026-12-13 keeper walk, row 18 of docs/agent/reports/WALK_FINDINGS.md.',
         evidence: [
           { path: 'src/app/moduleHiderIds.ts', contains: "tasks: 'active'" },
-          { path: 'docs/agent/WALK_FINDINGS.md', contains: 'no door anywhere' },
+          { path: 'docs/agent/reports/WALK_FINDINGS.md', contains: 'no door anywhere' },
         ],
       },
       {
@@ -428,9 +428,9 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         doneWhen:
           'The first screen a new keeper sees says the same thing at both widths in the words they use.',
         tier: 'soft',
-        note: 'Raised by the 2026-12-13 keeper walk, row 21 of docs/agent/WALK_FINDINGS.md.',
+        note: 'Raised by the 2026-12-13 keeper walk, row 21 of docs/agent/reports/WALK_FINDINGS.md.',
         evidence: [
-          { path: 'docs/agent/WALK_FINDINGS.md', contains: 'JS heap limit' },
+          { path: 'docs/agent/reports/WALK_FINDINGS.md', contains: 'JS heap limit' },
           { path: 'src/engine/primitives/deviceCapabilityTiers.ts', contains: 'JS heap limit' },
         ],
       },
@@ -678,11 +678,11 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'Asked for on 2026-12-12 20:38, in your words: "add it to my tasks, I\'m not with it in hand tonight".',
         evidence: [
           {
-            path: 'docs/agent/OLD_DEVICE_AND_BROWSER_FLOOR.md',
+            path: 'docs/agent/rules/OLD_DEVICE_AND_BROWSER_FLOOR.md',
             contains: 'added to the Home Screen is exempt',
           },
           {
-            path: 'docs/agent/IOS_STORAGE_ROUTING.md',
+            path: 'docs/agent/rules/IOS_STORAGE_ROUTING.md',
             contains: 'purges all client-side storage for sites unvisited for 7 days',
           },
         ],

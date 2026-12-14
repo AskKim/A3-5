@@ -177,7 +177,7 @@ whose row is one cell long is a normal spreadsheet mistake. The kept fixture is 
 
 `docs/fixtures/import-samples/` — three small files, all written here by hand for this walk, none of
 them exported by Evans Software or Everbreed, and none in a format the app does not read. Each one is
-labelled in [`README.md`](../fixtures/import-samples/README.md).
+labelled in [`README.md`](../../fixtures/import-samples/README.md).
 
 | File | Shape | What the app makes of it |
 | --- | --- | --- |

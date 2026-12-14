@@ -162,7 +162,7 @@ above is closed by a commit on `main`.
 
 The plan store is another chat's ledger and it moves under every landing, so this page no longer keeps
 a copy of it: the live queue — each plan, its holder, its open rows and its acceptance — is
-[`REMAINING_WORK.md`](./REMAINING_WORK.md), and its counts are re-derived with
+[`REMAINING_WORK.md`](../../agent/state/REMAINING_WORK.md), and its counts are re-derived with
 `npm run verify:plans` and `npm run plans:claim -- list`. At `a846c6d2` those two commands read **7 plan
 files, 41 open rows, 0 live claims, 1 quiet claim**, and none of them is this campaign's.
 

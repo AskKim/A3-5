@@ -8,7 +8,7 @@
  * holds the one check the gate runs over every row the page carries.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * The path-scoped table of `docs/agent/PLATFORM_RULES_FINDINGS.md`. `regen:agent-config` measures its
+ * The path-scoped table of `docs/agent/rules/PLATFORM_RULES_FINDINGS.md`. `regen:agent-config` measures its
  * rows from `SCOPED_RULES`, writes one for a scoped file the page lacks, and drops a row whose file is
  * gone; `verify:agent-config` calls `pathScopedRowProblems` so a hand-edited row naming a path not in
  * the tree fails the gate even when no `SCOPED_RULES` entry mentions that path. A row is

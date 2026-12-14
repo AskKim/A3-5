@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: `npm run plans:index` rewrites the counts and the per-plan table near the top
- * of `docs/agent/REMAINING_WORK.md` from the files in `docs/plans/`. Use `-- --check` to ask whether
+ * of `docs/agent/state/REMAINING_WORK.md` from the files in `docs/plans/`. Use `-- --check` to ask whether
  * the page is current without writing it; `verify:remaining-work` runs that check in `verify:gates`,
  * so a plan that is added, finished or claimed cannot leave the page behind.
  * PART 2 — FOR AI / DEVELOPERS:
@@ -34,7 +34,7 @@ import {
 const ROOT = process.cwd();
 const PLANS_DIR = path.join(ROOT, 'docs/plans');
 const CLAIMS_DIR = path.join(PLANS_DIR, 'claims');
-const PAGE = path.join(ROOT, 'docs/agent/REMAINING_WORK.md');
+const PAGE = path.join(ROOT, 'docs/agent/state/REMAINING_WORK.md');
 const PLAN_FILE = /^(?:workorder|handoff|plan)(?:-[^/]*)?\.yaml$/;
 const ROW = /^\s*-\s*\[(TODO|WIP|DONE|OWNER)\]/gm;
 const BLOCKED = /\(blocked: ([^)]+)\)/g;
@@ -304,7 +304,7 @@ const expected = expectedPage(page, entries);
 
 if (expected === null) {
   console.error(
-    '[remaining-work] FAIL — docs/agent/REMAINING_WORK.md is missing one of its generated-region markers; restore them from git before regenerating.'
+    '[remaining-work] FAIL — docs/agent/state/REMAINING_WORK.md is missing one of its generated-region markers; restore them from git before regenerating.'
   );
   process.exit(2);
 }
@@ -313,13 +313,13 @@ const open = entries.filter((entry) => entry.open > 0).length;
 const summary = `${open} open plan file(s) of ${entries.length}, ${PLAN_CLAIM_QUIET_HOURS}h claim window`;
 
 if (expected === page) {
-  console.log(`[remaining-work] PASS — docs/agent/REMAINING_WORK.md matches docs/plans (${summary}).`);
+  console.log(`[remaining-work] PASS — docs/agent/state/REMAINING_WORK.md matches docs/plans (${summary}).`);
   process.exit(0);
 }
 
 if (WRITE) {
   fs.writeFileSync(PAGE, expected);
-  console.log(`[remaining-work] WROTE docs/agent/REMAINING_WORK.md (${summary}).`);
+  console.log(`[remaining-work] WROTE docs/agent/state/REMAINING_WORK.md (${summary}).`);
   process.exit(0);
 }
 
@@ -328,7 +328,7 @@ const expectedLines = expected.split('\n');
 const firstDiff = pageLines.findIndex((line, index) => line !== expectedLines[index]);
 const lineNumber = firstDiff === -1 ? Math.min(pageLines.length, expectedLines.length) : firstDiff + 1;
 console.error(
-  `[remaining-work] FAIL — docs/agent/REMAINING_WORK.md no longer matches docs/plans (${summary}).`
+  `[remaining-work] FAIL — docs/agent/state/REMAINING_WORK.md no longer matches docs/plans (${summary}).`
 );
 console.error(`  - first difference at line ${lineNumber}:`);
 console.error(`    page:     ${JSON.stringify(pageLines[firstDiff] ?? '(missing line)')}`);

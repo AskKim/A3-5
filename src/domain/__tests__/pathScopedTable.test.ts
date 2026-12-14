@@ -8,7 +8,7 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Drives `scripts/lib/path-scoped-table.ts` (`pathScopedRowProblems`), the check `verify:agent-config`
- * runs over every row of `docs/agent/PLATFORM_RULES_FINDINGS.md`'s path-scoped table.
+ * runs over every row of `docs/agent/rules/PLATFORM_RULES_FINDINGS.md`'s path-scoped table.
  */
 
 import { describe, expect, it } from 'vitest';

@@ -10,7 +10,7 @@
  *
  * `npm run screens:walk -- --origin https://pv-<chat>.freebuff.site [--port 3008] [--checks all]`
  *
- * The steps, in the order they must run (see docs/agent/BROWSER_EVIDENCE.md):
+ * The steps, in the order they must run (see docs/agent/rules/BROWSER_EVIDENCE.md):
  * 1. copy `dist/` to a fresh temp folder and serve it with an SPA fallback on `--port`;
  * 2. prove the server answers 200 for the preview hostname before anything is measured;
  * 3. launch Chromium with a persistent profile, so the seeded herd survives between runs;
