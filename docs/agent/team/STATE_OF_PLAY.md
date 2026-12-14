@@ -76,7 +76,7 @@ plan, screen sentence or report may claim either import works.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-`main` tip is `fc5467135`, as of 2026-12-14. To read the current tip, run `git fetch origin main`, then `git log --oneline -1 origin/main`. On `ee8331ab6`, the last tip the suite was read on, it is 6,973 tests: 6,970 passed, 3 skipped, 0 failed, across 617 test files plus 1 skipped. `docs/agent/known-red-tests.json` holds `"tests": []` and stays empty.
+The `main` tip moves with every landing, so read it instead of trusting a hash: run `git fetch origin main`, then `git log --oneline -1 origin/main`. The suite reading below is dated for the same reason: on `ee8331ab6` (2026-12-13), the last tip it was read on, the suite is 6,973 tests: 6,970 passed, 3 skipped, 0 failed, across 617 test files plus 1 skipped. `docs/agent/known-red-tests.json` holds `"tests": []` and stays empty.
 
 Landing order, one at a time, each proven by the new tip:
 
