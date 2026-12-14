@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-13 18:35 CST — bea
+
+- Did: Corrected the print and export depth rule to Kim's ruling: a document has its own floor of four while the app is in development, eight stays the target, and three is a depth the keeper may pick for a document only. Put the numbers in src/domain/pedigreeDepthRules.ts and used one resolver in the shareable card, the formal sheet, the blank template and both PDFs, so each document prints how many generations it holds and says where the drawing stopped. The screen, its buttons, its resolver and MIN_DRAWN_PEDIGREE_GENERATIONS are unchanged.
+- Ref: Ref: tsc clean; pedigreeDepthRules 4 tests plus 132 tests across syncAndExports, crmReports, pdfExporter, domainEngineResiduals, usePedigreeScreenBindings and pedigreeExplorer green; verify:gates 51/51; verify:chunks PASS 109 chunks / 607 edges / 372 KiB largest; verify:bundle-budget PASS; build PASS. Looked at the card at 390 and the formal sheet and blank form at 1280: four draws four, three states the cut, a blank form asked for eight states it stopped at six, no sideways scroll.
+- Do not repeat: Do not repeat: Kim: the blank write-in form still stops at six for legibility and now says so; say if it must draw seven or eight. The QR three-generation drawing is still not built, so three is a named rule with no drawing yet. PDF stop notes are one short line in the header, not the full sentence.
+
 ### 2026-12-13 17:33 CST — bea
 
 - Did: Corrected the pedigree drawing rule to Kim's ruling: eight is the target, five is the floor on every device, three is kept for a QR code only, and nine is a stretch goal that is not built. Raised the screen cap from seven to eight, added the five floor with its sentence, set every tier and default to five, and removed the sub-five depth buttons and the 3-Gen hatch.
