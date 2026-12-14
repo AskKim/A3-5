@@ -30,6 +30,7 @@ import {
 } from '../domain/models';
 
 import { PEDIGREE_APP_CONFIG } from '../app/ModuleHider';
+import { clearSaveFailureNotice, recordSaveFailure } from '../app/saveFailureNoticeStore';
 import { LastBackupMeta } from '../domain/backupStatus';
 import type {
   ColdStoreIndexEntry,
@@ -76,6 +77,7 @@ import {
   createPedigreeDomainStorageAdapter,
   getDefaultPedigreeBridge,
 } from '../app/pedigreeAppWiring';
+import { setActiveWorkspaceAdapter } from '../storage/activeWorkspaceAdapter';
 import type { IPlatformBridge } from '@engine/bridge';
 import type { PendingGoogleCalendarSync } from '../domain/calendarExport';
 import {
@@ -173,6 +175,10 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   const adapterRef = useRef<StorageAdapter | null>(options?.storageAdapter ?? null);
   if (!adapterRef.current) {
     adapterRef.current = createPedigreeDomainStorageAdapter({ bridge: activeBridge });
+    // Publish the handle the Admin Storage Stress port reads (`src/storage/activeWorkspaceAdapter`),
+    // so that page reaches the open adapter without a new key in the store every cold start pays
+    // for. Nothing else may import that module (`npm run verify:active-adapter`).
+    setActiveWorkspaceAdapter(adapterRef.current);
   }
   // Ancestor cache for pedigree lookup (originally removed)
   const pedigreeAncestorCacheRef = useRef<Map<string, Animal>>(new Map());
@@ -313,6 +319,8 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   const notify = useCallback((msg: string) => {
     setErrorMessage(null);
     setStatusMessage(msg);
+    // The save went through: the short line at the control has nothing left to warn about.
+    clearSaveFailureNotice();
   }, []);
 
   // =============================================================================================
@@ -349,6 +357,9 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       error: err,
     });
     setStatusMessage(null);
+    // Also put a short line where the save was made: on a long screen the banner above it is off
+    // screen, and the keeper walks away thinking the save worked.
+    recordSaveFailure(actionLabel);
     if (quotaHit) {
       const msg = `Device storage is full while trying to ${actionLabel}. Open Recovery & Backups to download a backup, switch photos to Compact (960px), or free device space.`;
       setErrorMessage(msg);
@@ -1360,6 +1371,11 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       }),
     [setStatusMessage, setErrorMessage, setImportConflictAlert, errorMessage]
   );
+  // Dismissing the banner also clears the short line at the control that reported the failure.
+  const clearErrorMessage = useCallback(() => {
+    storeNoticeActions.clearErrorMessage();
+    clearSaveFailureNotice();
+  }, [storeNoticeActions]);
   const locateConflictsInHerd = useMemo(
     () =>
       createLocateConflictsInHerd({
@@ -1395,7 +1411,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     statusMessage,
     clearStatusMessage: storeNoticeActions.clearStatusMessage,
     errorMessage: bannerMessage,
-    clearErrorMessage: storeNoticeActions.clearErrorMessage,
+    clearErrorMessage,
     importConflictAlert,
     dismissImportConflictAlert: storeNoticeActions.dismissImportConflictAlert,
     requestedHerdConflictNonce,

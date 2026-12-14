@@ -25,6 +25,8 @@ only together with the pointer to it in the always-loaded file.
 | [`WORK_ORDER_PROTOCOL.md`](./WORK_ORDER_PROTOCOL.md) | Startup `PLANS:` check, work-order YAML schema, decision-ledger milestone, resume and clear rules. |
 | [`HIDE_MODULE.md`](./HIDE_MODULE.md) | The 4-part `hide-module` system (runtime filter, Vite screen/panel stubber, payload pruner, changelog sync) vs `hider-helper`. |
 | [`MODULE_FIELD_HOMES.md`](./MODULE_FIELD_HOMES.md) | The rule that a field or a button belongs to the module that displays it, its three homes, and the audit of what is still floating. |
+| [`SHAPES_AND_WORDS.md`](./SHAPES_AND_WORDS.md) | The app's shapes and words, for anyone designing a module or the engine: the ten groupings, the two shapes the engine is missing, item versus event, the two kinds of file, and Kim's cull vocabulary. |
+| [`MODULES_AND_OVERLAPS.md`](./MODULES_AND_OVERLAPS.md) | The module plan and where modules meet, the companion to `SHAPES_AND_WORDS.md`: which module holds each thing, which module owns it, the calendar versus the breeding calendar, the three Admin charts, and the corrections that cross-check made. |
 | [`LIVE_HOSTING_AND_TOPOLOGY.md`](./LIVE_HOSTING_AND_TOPOLOGY.md) | Branch topology, the live-hosting hard stops and the blocked-check remedy format. |
 | [`ENGINE_REPO_SETUP.md`](./ENGINE_REPO_SETUP.md) | Owner steps to create the `engine` repository: name, visibility, the three settings, what lands first, and the one command that proves the switch. |
 | [`ALPHA_3_RELEASE_READINESS.md`](./ALPHA_3_RELEASE_READINESS.md) | What `main` says about alpha.3 today, what the release gate still refuses, the commands to dispatch, and what to check after. |
@@ -53,3 +55,5 @@ only together with the pointer to it in the always-loaded file.
 | [`platforms/windsurf.md`](./platforms/windsurf.md) | Windsurf delta, embedded after the engine digest in `.windsurfrules`. |
 | [`platforms/cline.md`](./platforms/cline.md) | Cline delta, embedded after the engine digest in `.clinerules`. |
 | [`platforms/roo.md`](./platforms/roo.md) | Roo Code delta, embedded after the engine digest in `.roorules` and its byte-identical twin `.roo/rules/project.md`. |
+| [`PEDIGREE_FROM_BACKUP.md`](./PEDIGREE_FROM_BACKUP.md) | The one plain script that proves the engine runs with no browser: what a novice types, how long it takes, what the printed four-generation tree is made of, and what it does not prove. |
+| [`DURABILITY_KILL_POINTS.md`](./DURABILITY_KILL_POINTS.md) | The kill test at a save, an import and an export: what the reopened app showed, the checks that prove each answer, defects DUR-1 (in-place OPFS write lost the last image) and DUR-2 (a byte-short backup was accepted) with their fixes, and the build stamp. |

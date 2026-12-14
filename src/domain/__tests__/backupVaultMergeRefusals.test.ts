@@ -36,6 +36,9 @@ const PNG_DATA_URL =
 
 const BUNDLE_KEY = 'cold-store-bundle.json';
 
+/** The same PNG as bytes, for an archive that has to hold a picture rather than a data URL. */
+const PNG_BYTES = Uint8Array.from(atob(PNG_DATA_URL.split(',')[1]), (ch) => ch.charCodeAt(0));
+
 function zipOf(files: Record<string, Uint8Array>): Uint8Array {
   return zipSync(files);
 }
@@ -120,18 +123,31 @@ describe('cold unpacker — the archive it cannot read', () => {
               archivePath: 'photos/a-cold/04.txt',
               mimeType: 'text/plain',
             },
+            {
+              id: 'p-real',
+              animalId: 'a-cold',
+              archivePath: 'photos/a-cold/05.webp',
+              mimeType: 'image/webp',
+            },
           ],
         })
       ),
       'photos/a-cold/03.svg': strToU8('<svg xmlns="http://www.w3.org/2000/svg"></svg>'),
       'photos/a-cold/04.txt': strToU8('not a picture'),
+      'photos/a-cold/05.webp': PNG_BYTES,
     });
 
     const bundle = unpackColdStoreBundle(archive);
 
-    // No path, no bytes and an SVG are all dropped. The reader trusts a raster manifest row, so the
-    // text file named there comes back as a webp photo rather than being refused.
-    expect(bundle.animalPhotos.map((photo) => photo.id)).toEqual(['p-text']);
+    // A row with no path is not a photo at all. A missing file, an SVG and a text file named as a
+    // photo are each refused and named, because the manifest row is a claim and the bytes decide.
+    // Only the real raster comes back.
+    expect(bundle.animalPhotos.map((photo) => photo.id)).toEqual(['p-real']);
+    expect(bundle.refusedPhotos?.map((refused) => refused.reason)).toEqual([
+      'missing',
+      'svg',
+      'not-a-raster-image',
+    ]);
     expect(bundle.animals.map((animal) => animal.id)).toEqual(['a-cold']);
   });
 });

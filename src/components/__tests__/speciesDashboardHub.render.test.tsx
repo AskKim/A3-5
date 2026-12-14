@@ -28,14 +28,15 @@ import type {
 import { todayDateIso } from '../../domain/models';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 
-// `feed` and `healthReference` are switched off in the shipped build; these cases exercise the cards
-// they add to the hub, so the module switches are forced on here.
+// `feed`, `shows` and `healthReference` are switched off in the shipped build; these cases exercise
+// the cards they add to the hub, so the module switches are forced on here.
 const { HIDDEN_MODULES } = vi.hoisted(() => ({ HIDDEN_MODULES: new Set<string>() }));
 
 vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
   const forced = new Set([
     'feed',
+    'shows',
     'healthReference',
     'judge',
     'economics',

@@ -121,26 +121,27 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 686 TypeScript/TSX/CSS files, 235,058 lines.
-- **Tests:** 666 test files, 186,393 lines, run by Vitest.
-- **Module split:** 686 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 610 content-specific modules.
-- **npm scripts:** 111 declared in `package.json`.
+- **Source files:** 706 TypeScript/TSX/CSS files, 240,336 lines.
+- **Tests:** 703 test files, 192,685 lines, run by Vitest.
+- **Module split:** 706 non-test modules — 78 reusable framework modules (engine, features, reusable utils) and 628 content-specific modules.
+- **npm scripts:** 122 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 289 | 97,370 |
-| `src/domain/` | 160 | 70,431 |
-| `src/storage/` | 42 | 20,516 |
-| `src/hooks/` | 67 | 17,985 |
-| `src/engine/` | 42 | 12,466 |
-| `src/app/` | 47 | 6,226 |
-| `src/utils/` | 12 | 3,480 |
+| `src/components/` | 294 | 99,281 |
+| `src/domain/` | 164 | 71,616 |
+| `src/storage/` | 47 | 21,569 |
+| `src/hooks/` | 67 | 18,080 |
+| `src/engine/` | 42 | 12,499 |
+| `src/app/` | 50 | 6,607 |
+| `src/utils/` | 14 | 4,014 |
 | `src/features/` | 22 | 2,631 |
-| `src/App.tsx/` | 1 | 1,564 |
+| `src/App.tsx/` | 1 | 1,566 |
 | `src/native/` | 1 | 1,300 |
-| `src/index.css/` | 1 | 648 |
-| `src/sw.ts/` | 1 | 353 |
+| `src/index.css/` | 1 | 664 |
+| `src/sw.ts/` | 1 | 396 |
 | `src/main.tsx/` | 1 | 88 |
+| `src/virtualModules.d.ts/` | 1 | 25 |
 
 **Module split (generated).**
 
@@ -148,17 +149,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`src/engine/`) | 42 | 6.1% |
-| Non-content features (`src/features/`) | 22 | 3.2% |
-| Reusable utilities (`src/utils/`) | 12 | 1.7% |
-| Domain engines (`src/domain/`) | 160 | 23.3% |
-| App composition (`src/app/`) | 47 | 6.9% |
-| Storage adapters (`src/storage/`) | 42 | 6.1% |
+| Engine foundation (`src/engine/`) | 42 | 5.9% |
+| Non-content features (`src/features/`) | 22 | 3.1% |
+| Reusable utilities (`src/utils/`) | 14 | 2.0% |
+| Domain engines (`src/domain/`) | 164 | 23.2% |
+| App composition (`src/app/`) | 50 | 7.1% |
+| Storage adapters (`src/storage/`) | 47 | 6.7% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 67 | 9.8% |
-| UI screens (`src/components/`) | 289 | 42.1% |
-| Root entry & styles (`src/`) | 4 | 0.6% |
-| **Total** | 686 | 100% |
+| State hooks (`src/hooks/`) | 67 | 9.5% |
+| UI screens (`src/components/`) | 294 | 41.6% |
+| Root entry & styles (`src/`) | 5 | 0.7% |
+| **Total** | 706 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -248,7 +249,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `development` | Development | no | active | `src/components/routes/development.tsx` | 31 |
 | `prompts` | Prompts Directory | no | active | `src/components/routes/prompts.tsx` | 33 |
 | `suggestions` | Suggestion Backlog | no | active | `src/components/routes/suggestions.tsx` | 32 |
-| `admin` | Admin | no | hidden | `src/components/routes/admin.tsx` | 40 |
+| `admin` | Admin | no | hidden | `src/components/routes/admin.tsx` | 41 |
 | `workflows` | Workflows | no | active | `src/components/routes/workflows.tsx` | 33 |
 
 Adding a screen is one module in `src/components/routes/` (file name = route id) plus one row in each of
@@ -1126,13 +1127,14 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 47 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 51 commands:
 
 - `npm run lint`
 - `npm run lint:code`
 - `npm run verify:naming`
 - `npm run verify:modules`
 - `npm run verify:module-hidability`
+- `npm run verify:active-adapter`
 - `npm run audit:docs`
 - `npm run verify:inventory`
 - `npm run verify:readmes`
@@ -1166,7 +1168,10 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:merge-integrity`
 - `npm run verify:memory`
 - `npm run verify:wire`
+- `npm run verify:wire-index`
 - `npm run verify:ask`
+- `npm run verify:ask-index`
+- `npm run verify:landing-tree`
 - `npm run verify:sweep-parity`
 - `npm run verify:sweep-hygiene`
 - `npm run verify:pages-publication`
@@ -1180,11 +1185,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-111 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+122 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (63)**
+**Verification gates (69)**
 
 | Script | Command |
 | --- | --- |
@@ -1194,6 +1199,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:knowledge-base` | `tsx scripts/knowledge-base.ts --check` |
 | `npm run verify:modules` | `tsx scripts/list-modules.ts --check` |
 | `npm run verify:module-hidability` | `tsx scripts/verify-module-hidability.ts` |
+| `npm run verify:active-adapter` | `tsx scripts/verify-active-adapter-imports.ts` |
 | `npm run verify:inventory` | `tsx scripts/verify-inventory.ts` |
 | `npm run verify:readmes` | `tsx scripts/verify-readmes.ts` |
 | `npm run verify:structure` | `tsx scripts/verify-structure.ts` |
@@ -1232,6 +1238,8 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:browser-floor` | `tsx scripts/verify-browser-floor.ts` |
 | `npm run verify:reflow` | `tsx scripts/verify-reflow.ts` |
 | `npm run verify:reflow-browser` | `tsx scripts/verify-reflow-browser.ts` |
+| `npm run verify:blank-print-pages` | `tsx scripts/verify-blank-print-pages.ts` |
+| `npm run verify:task-list-print-pages` | `tsx scripts/verify-task-list-print-pages.ts` |
 | `npm run verify:click-through` | `tsx scripts/click-through-browser.ts` |
 | `npm run verify:sweep-hygiene` | `tsx scripts/verify-sweep-hygiene.ts` |
 | `npm run verify:pages-publication` | `tsx scripts/verify-pages-publication.ts` |
@@ -1239,7 +1247,10 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:silent-catches` | `tsx scripts/verify-silent-catches.ts` |
 | `npm run verify:memory` | `tsx scripts/verify-memory-budget.ts` |
 | `npm run verify:wire` | `tsx scripts/verify-wire.ts` |
+| `npm run verify:wire-index` | `tsx scripts/verify-wire-index.ts` |
 | `npm run verify:ask` | `tsx scripts/verify-ask.ts` |
+| `npm run verify:ask-index` | `tsx scripts/verify-ask-index.ts` |
+| `npm run verify:landing-tree` | `tsx scripts/verify-landing-tree.ts` |
 | `npm run verify:coverage` | `vitest run --coverage --coverage.reportOnFailure --reporter=json --outputFile=coverage/vitest-report.json && tsx scripts/verify-zero-coverage.ts && node -e "process.stdout.write('\n[verify:coverage] PASS — the suite and ` |
 | `npm run verify:site-identity` | `tsx scripts/verify-site-identity.ts` |
 | `npm run verify:indexability` | `tsx scripts/verify-indexability.ts` |
@@ -1303,12 +1314,13 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:native` | `COVERAGE_AREA=native vitest run src/native --coverage && node -e "console.log('[coverage:native] the native app shard is green: its tests pass and its coverage — the bridge and the native release checks — is in coverage/` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its own script` |
 
-**Other (17)**
+**Other (22)**
 
 | Script | Command |
 | --- | --- |
 | `npm run build:audit` | `PEDIGREE_HIDDEN_AUDIT=1 vite build` |
 | `npm run preview:restart` | `tsx scripts/preview-restart.ts` |
+| `npm run pedigree:from-backup` | `node --import tsx scripts/pedigree-from-backup.mjs` |
 | `npm run test:changed` | `vitest related --run` |
 | `npm run workflows:write` | `tsx scripts/workflow-catalog.ts --write` |
 | `npm run plan-run-summary` | `tsx scripts/plan-run-summary.ts` |
@@ -1323,6 +1335,10 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run check:offline-deep-links` | `tsx scripts/verify-offline-deep-links.ts` |
 | `npm run check:doc-claims` | `tsx scripts/check-doc-claims.ts` |
 | `npm run check:worker-update` | `tsx scripts/check-worker-update.ts` |
+| `npm run ask:index` | `tsx scripts/ask-index.ts` |
+| `npm run ask:append` | `tsx scripts/ask-append.ts` |
+| `npm run wire:index` | `tsx scripts/wire-index.ts` |
+| `npm run wire:append` | `tsx scripts/wire-append.ts` |
 | `npm run screens:walk` | `node scripts/screens-walk.mjs` |
 
 **Dependencies (generated).**
@@ -1333,9 +1349,9 @@ Every package in `package.json` is listed below with the reason it is there and 
 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
-| `fflate` | `^0.8.4` | 12 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.89.0` | 188 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 256 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `fflate` | `^0.8.4` | 13 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
+| `lucide-react` | `^1.89.0` | 191 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 260 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 12 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -1358,11 +1374,11 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `fake-indexeddb` | `^6.2.8` | 1 | An in-memory IndexedDB implementation so adapter and restore tests run in Node. |
 | `jsdom` | `^31.0.1` | 1 | The DOM environment the component and hook suites run in. |
 | `oxlint` | `^1.97.0` | 0 | Fast JS/TS/React linter (`npm run lint:code`, `.oxlintrc.json`) compatible with TypeScript 7.0.2 without requiring the TS compiler JS parser API. |
-| `playwright` | `^1.65.1` | 10 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
+| `playwright` | `^1.65.1` | 12 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
-| `tsx` | `^4.21.0` | 2 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
+| `tsx` | `^4.21.0` | 3 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
-| `vite` | `^8.4.2` | 10 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
+| `vite` | `^8.4.2` | 11 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
 | `vitest` | `^5.1.0` | 5 | The test runner for the 336 suites under `src/**/__tests__`. |
 
@@ -1522,6 +1538,7 @@ reasoning behind the largest ones lives in `docs/decisions/000N-*.md`.
 | IMP-088 → owner decision | Diagnostics prose was precached for offline-first reasons, then reversed when the cost was measured. | Owner decision 2026-11-29 excludes the registry/prose chunks; `verify:chunks` caps the precache. A decision can be revisited — record why. |
 | IMP-300 | Splitting the improvement-registry facade into two chunks threw "not iterable" at init. | The facade, types, contract and entry modules stay in one chunk; the parts hang off it. |
 | IMP-310 | A browser could run a stale copy while claiming to be current. | `dist/build.json` names the emitted entry chunk; Settings compares and shows "Outdated copy". |
+| IMP-618 | A deploy removed the route chunk an installed copy or an open tab still named, so opening Settings threw `TypeError: Failed to fetch dynamically imported module`, reached the React crash boundary as a `FATAL [react]` render crash, and reloaded back into the same stale shell (seen on Kim's phone, Android 16 Chrome, 23,661 rows, 2026-12-13). | The route loader throws a typed `RouteChunkError` that names the file, and its boundary shows a calm notice with one reload; `src/utils/staleShell.ts` compares the compiled build stamp with the deployed `/build.json` on load and stops the retry; the update card purges the old build before it reloads; and the worker asks the origin for a navigation before the precache, so a reload lands on the deployed shell. Tests: `src/utils/__tests__/staleShell.test.ts`, `src/utils/__tests__/lazyRouteStaleShell.test.tsx`, `src/storage/__tests__/pwaUpdateStaleShell.test.ts`, `src/__tests__/serviceWorker.test.ts`. |
 | IMP-387 | A deep audit found the OCR engine fetching JS and 3 MB of data from `cdn.jsdelivr.net` while the UI said "on device"; the print iframe was unsandboxed; the share-target POST was uncapped; CI lacked `permissions:`; the release APK could be debug-signed but was named `-unsigned`. | Same-origin OCR assets with a CacheFirst route, sandboxed print iframe, 150 MB/300 MB share caps, read-only CI permissions, honest artefact naming, and the security checks written into the prompts. |
 | Silent-catch ratchet | A failed backup or write could be swallowed by a bare `catch {}` with no trace. | `verify:silent-catches` requires every silent catch to report or carry a written reason, with a baseline that may only shrink. |
 | Store contract (IMP-089/101) | The one store surface changed under screens during the slice decomposition. | 206 keys frozen in `storeContract.keys.json`, `verify:contract`, and a required changelog line. |
@@ -1534,10 +1551,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 81 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 82 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-13 | The saved database has exactly one owner, `src/storage/databaseStore.ts`, and one save path. Every read and every save of the database image goes through it, and no caller keeps its own copy. The image lives in OPFS under `/db/pedigree_master.sqlite`. Where OPFS or `createWritable` is missing, the same interface writes the same image to the IndexedDB key the app already used, and the device card names the lane in use. A save writes, reads the file back and compares it byte for byte before the app reports it saved; a save that does not hold restores the previous bytes and raises a named error. A reset clears `/db` only and never the OPFS root, `/tmp`, `/backups` or `/cold`. One `storage` change event follows every committed write and every clear. An existing IndexedDB copy is copied into `/db` once and compared byte for byte; the old copy is left in place, unread, until a verified migration has run, and a second open sees the marker and changes nothing. The rule is the lane choice and the one owner; the code depends on both. |
 | 2026-12-13 | The dev preview's `precacheKiB` ceiling in `scripts/chunk-budget.json` rises from 4438 to 4439, and the whole of that KiB is `src/storage/coldStoreMigration.ts`. `vite.config.ts` puts that migrator in the `speciesMigration` chunk on purpose: the chunk is lazy, but it is precached because startup reaches it by `await import()` and an offline start must run the one-time migration. Measured on the deploy's own build (Node 22, `--base /A3-5/`, `DEV_PAGES_REPO` naming this repo): the migrator adds 1,741 bytes of minified code to that chunk and one KiB to the precache total, 4439 against the recorded 4438. The rename itself is net negative and moves no ceiling; `precacheEntries` stays 134, `chunkCount` stays 118 and the boot block is untouched. |
 | 2026-12-13 | The `admin` cluster compiles ON for the owner's dev preview build and OFF for a keeper build: `MODULE_STATUS.admin` in `src/app/moduleHiderIds.ts` is compiled from one repository proof, `isDevPreviewRepo()`, so the dev preview opens Admin (build stamp, queue) and a keeper build has no Admin page, no launcher and no stamp. The Storage Stress page that older notes attached to this cluster is not in the tree: it lives only in an unmerged pull request, so no build here opens it. The dev preview carries a 4 KiB boot allowance, recorded beside its own measured totals in the `devPreview` block of `scripts/chunk-budget.json`, and it never raises a keeper number or the boot chunk count. |
 | 2026-12-13 | Photos are gated by device tier, never by which browser it is: a weak device keeps fewer or smaller photos and is told why, so the app stays usable on an old barn phone. |
@@ -1549,7 +1567,6 @@ usually a scar.
 | 2026-12-12 | Feed, Client CRM, Judge's Notebook, Genetics Lab and Calendar stay `hidden` in `MODULE_STATUS` for now, and come back as a group when the importers and exporters restore full MVP. They are not turned on one at a time. |
 | 2026-12-12 | Keep the sample herd's `Standard Chinchilla` and `Domestic Ferret` breed names as they are and add those names to the species breed presets, instead of renaming the sample animals to match today's shorter preset lists. |
 | 2026-12-12 | Facts follow one ladder, first step first: the master prompt; then `AGENTS.md` and its core file; then the knowledge base; then general industry best practice; then ARBA, the breed association pages and the species association pages. Every species carries its own traps, learned by discovery. The one known today: the House Rabbit Society is never a source for rabbits. |
-| 2026-12-12 | Memory and bundle budgets are mission critical. No gate, chunk weight, precache count or first-load budget may be raised quietly: a raise must buy a real feature and must carry its reason in the same commit. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

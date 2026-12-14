@@ -141,8 +141,17 @@ jobs:
       - name: Verify the shared wire between assistants is current and plain text
         run: npm run verify:wire
 
+      - name: Verify the generated wire index matches the author files
+        run: npm run verify:wire-index
+
       - name: Verify the ask line carries questions the other assistant can answer
         run: npm run verify:ask
+
+      - name: Verify the generated ask index matches the author files
+        run: npm run verify:ask-index
+
+      - name: Verify no test-made file is sitting in the tree or on this branch
+        run: npm run verify:landing-tree
 
       - name: Verify the changelog does not offer a module this build hides
         run: npm run verify:changelog-modules
@@ -161,6 +170,9 @@ jobs:
 
       - name: Verify every module can leave the build
         run: npm run verify:module-hidability
+
+      - name: Verify the one open adapter handle has exactly its two callers
+        run: npm run verify:active-adapter
 
       - name: Verify the memory budget (photo caches, mirrors, snapshot thumbnails, startup payload)
         run: npm run verify:memory

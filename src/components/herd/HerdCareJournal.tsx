@@ -15,6 +15,7 @@ import { useState } from 'react';
 import { HeartPulse, Loader2, Plus, Trash2, TrendingUp } from 'lucide-react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import type { Animal, CareLog, CareLogType, UltrasoundResult } from '../../domain/models';
+import { SaveFailureNotice } from '../SaveFailureNotice';
 import {
   CARE_LOG_TYPES,
   ULTRASOUND_RESULTS,
@@ -445,6 +446,9 @@ export function HerdCareJournal({
           </div>
         </form>
       )}
+
+      {/* The care-log, weight, wool and photo saves report here, beside the form they came from. */}
+      <SaveFailureNotice scope="care" />
 
       {activeAnimalLogs.length === 0 ? (
         <p className="text-xs text-[var(--workspace-muted)]">No care or weight entries yet.</p>

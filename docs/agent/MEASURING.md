@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Measuring — one command per number
 
-**Last-Edited Timestamp:** 2026-12-13
+**Last-Edited Timestamp:** 2026-12-14
 
 ## PART 1 — FOR HUMANS
 
@@ -44,7 +44,7 @@ table, and a difference between the two means one of them is stale.
 | Precache entries and precache KiB | `npm run build && npm run verify:chunks` | `/` | keeper | `scripts/chunk-budget.json` → `precacheEntries`, `precacheKiB` | The dev preview ships six Admin-only files that the keeper build never writes, and `globIgnores` keeps them out of its precache, so the same tree has two different precache sets. |
 | Static edges (and the chunk count) | `npm run build && npm run verify:chunks` | `/` | keeper | `scripts/chunk-budget.json` → `staticEdges`, `chunkCount` | An edge is an import the browser must start next, so a build with more screens eager has more of them; the dev preview’s Admin routes add theirs. |
 | Every keeper number, measured on the dev preview build | `npm run verify:bundle-budget` | `/<repo>/` | dev preview | `scripts/chunk-budget.json` → `devPreview.*` | This is the direction the Merge Train builds before it pushes, so it is the one that can stop a landing; the keeper numbers are what a keeper actually downloads. |
-| All-modules total JavaScript | `npm run build:audit && npm run verify:audit-budget` | `/` | all modules (audit build) | `scripts/chunk-budget.json` → `auditBuild.totalJsKiB`, `chunkCount`, `largestChunkKiB` | The audit build ships every module the keeper build hides, so its total is always the larger number; it is the build the hidden-build scenarios and the audit reflow read. |
+| All-modules total JavaScript | `npm run verify:audit-budget -- --build` | `/` | all modules (audit build) | `scripts/chunk-budget.json` → `auditBuild.totalJsKiB`, `releaseTotalJsKiB`, `chunkCount`, `largestChunkKiB` | The audit build ships every module the keeper build hides, so its total is always the larger number; it is the build the hidden-build scenarios and the audit reflow read. Its total ceiling is derived from the release total plus the stated allowance, so this command builds both. |
 | Test count | `npm run verify:coverage` | — | no build | `coverage/vitest-report.json` | A test count does not depend on a build, so the base and direction are not part of it; what changes it is the tree, which is why a plan quoting a count goes stale and a plan quoting this command does not. |
 | Heap at each step of use (the memory map) | `node docs/agent/memory-map/measure.mjs 390`<br>`node docs/agent/memory-map/measure.mjs 1280` | `/` | keeper | `docs/agent/memory-map/measure-390.json, measure-1280.json` | Heap is read from a keeper build served as static files, because the dev preview’s Admin screens would be loaded and counted as if a keeper had opened them. |
 
@@ -89,7 +89,8 @@ and one is not.
    first one to look for.
 2. **Re-record the figure, in the commit that justifies the growth.** Growing the app is allowed when
    somebody decided to; the record then has to say what grew and why, and `verify:chunks
-   --write-budget` (or `--write-dev-preview-budget`, or `verify:audit-budget --write-audit-budget`)
+   --write-budget` (or `--write-dev-preview-budget`, or `verify:audit-budget --build
+   --write-audit-budget`)
    writes it. A re-record with no reason in the message is the same defect as a figure with no
    command.
 3. **Ask the owner to raise the ceiling.** That is her call, not an agent's, because a raised ceiling is
@@ -109,26 +110,30 @@ the command and the line to read for each of the three directions:
   before the FAIL line.
 - dev preview — `npm run verify:bundle-budget`; the first `dev preview budget —` line is the ceiling
   block, the second `budget —` line is the build.
-- all modules — `npm run build:audit && npm run verify:audit-budget`.
+- all modules — `npm run verify:audit-budget -- --build`; the `PASS` line prints the release total, the allowance and the derived ceiling, so the spare KiB is on the same line as the measurement.
 
-**Open question for Bea:** who may authorise move 2 when the growth is small and already merged? The
-rule above says move 3 is hers; move 2 is the one that has been done quietly in the past. That line is
-asked in `docs/agent/team/ASK.md`, and until she answers, a re-record needs her word and a reason in the
-commit message.
+**Who may re-record.** A red ceiling may be re-recorded without Bea's word, in the commit that justifies
+the growth, and that commit carries the measured number, the base it was measured on, the direction it
+moved and the reason. It is never re-recorded quietly. Raising a ceiling is Kim's decision alone.
+Ruling: `docs/agent/team/RULINGS_2026-12-13.md` § Ceilings.
 
-### Rows whose command does not run as written
+### Rows that needed a fix before they could run
 
-- **Heap** — `docs/agent/memory-map/measure.mjs` copies a seeded browser profile from
-  `/tmp/mm-profile` before it launches, and that folder is not in the repository and does not survive a
-  sandbox reset. Run on a clean machine on 2026-12-13, the command exits 1 at the copy step with
-  `cp: cannot stat '/tmp/mm-profile': No such file or directory`, so the heap table cannot be
-  reproduced until the seed is rebuilt and its recipe written down. The readings in
-  `docs/agent/MEMORY_MAP.md` remain valid for the commit they name (`27562c0ad`); it is the command, not
-  the reading, that is broken. Rebuilding the seed is a row of its own, not a fix made here.
-
-Every other row on this page was run once on the tree that landed this page, on 2026-12-13, and printed
-a number. What each printed is in that day's wire entry, with the base and the direction beside it; the
-page keeps no measured figures on purpose, because a figure on a page goes stale and a command does not.
+- **Heap** — this row was broken twice and is fixed. First it copied a seed profile out of the scratch
+  folder, so a clean checkout could not run it at all. Then the seed imported the herd through the
+  Import / Export hub's CSV control, which the keeper build can take off the page with the importer
+  module, so the run stopped with `the Import / Export hub showed no Select CSV control`. Now
+  `docs/agent/memory-map/seed-backup.ts` writes the herd as one backup `.JSON` in Node and `seed.mjs`
+  writes that JSON into the app's own IndexedDB fallback record on the app origin before the first
+  boot, so the keeper build's boot recovery builds its SQLite image with no click and no app change;
+  `measure.mjs` starts the keeper build on port 3001 itself. Ran from a clean state on 2026-12-14:
+  `rm -rf /tmp/mm-seed /tmp/mm-run-390 && node docs/agent/memory-map/measure.mjs 390` printed all
+  eight steps, and the same for 1280, and both JSONs were rewritten. The stored shape was proved
+  against one real `Restore / Replace` first; the proof and the numbers are in
+  `docs/agent/MEMORY_MAP.md`.
+- Everything else on this page ran on the tree that landed it, on 2026-12-13, and printed a number. What
+  each printed is in that day's wire entry, with the base and the direction beside it; the page keeps no
+  measured figures on purpose, because a figure on a page goes stale and a command does not.
 
 ### Adding a number
 

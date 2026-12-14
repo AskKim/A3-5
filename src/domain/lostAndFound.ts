@@ -28,7 +28,7 @@
  */
 
 /** A panel the Lost & Found page can draw in place, for an item that has no address of its own. */
-export type LostAndFoundDemo = 'structured-data' | 'offline';
+export type LostAndFoundDemo = 'structured-data' | 'offline' | 'storage-stress';
 
 /** How a row is opened: a route, a real document, or a panel on the page. */
 export type LostAndFoundDoor =
@@ -64,6 +64,14 @@ export const LOST_AND_FOUND_ITEMS: readonly LostAndFoundItem[] = Object.freeze([
     summary: 'The JSON-LD blocks the served page carries, read from the page itself.',
     when: 'Only a crawler reads it.',
     door: { kind: 'demo', demo: 'structured-data' },
+  },
+  {
+    id: 'storage-stress',
+    title: 'Storage stress',
+    summary:
+      'Writes a named amount of generated herd data into its own species, then clears it, so a tight device shows where it breaks.',
+    when: 'Before a release, on the tightest phone.',
+    door: { kind: 'demo', demo: 'storage-stress' },
   },
   {
     id: 'first-run',

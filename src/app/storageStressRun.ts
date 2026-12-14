@@ -1,0 +1,143 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: How a Storage Stress run puts its rows on disk, and how Clear takes them off.
+ * Both write one table at a time, so the cost of a run grows with its rows and not with the square
+ * of them.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * The write half of `StorageStressPage`, kept out of the component so a test can drive the exact
+ * sequence the page runs.
+ *
+ * Why it exists: the browser database is held as one SQLite image in IndexedDB, and every adapter
+ * write exports that whole image and stores it again (`persistToDiskLocked`). A per-row loop
+ * therefore cost the square of the row count: measured on this tree, one row cost 45 KB at 100 rows
+ * and 275 KB at 10,000 through a breeding-per-row loop. A run now issues one write per table — the
+ * species row, the animals, the litters, the photos — so the bytes written for one row are flat as
+ * the set grows.
+ *
+ * Order matters: the photos are the largest write and the one a full phone refuses first, so they
+ * go last, after every cheap row is safely on disk. A failure there leaves a readable partial set
+ * that Clear can remove.
+ */
+
+import type { Animal, AnimalPhoto, BreedingRecord, SpeciesProfile } from '../domain/models';
+import type { StorageStressDataset } from '../domain/storageStress';
+
+/** The adapter methods a write needs. The batch forms are used when the host adapter has them. */
+export interface StressRunWriteAdapter {
+  saveSpeciesProfile(profile: SpeciesProfile): Promise<void>;
+  saveAnimalsBatch(rows: Animal[]): Promise<void>;
+  saveBreeding(row: BreedingRecord): Promise<void>;
+  saveBreedingsBatch?(rows: BreedingRecord[]): Promise<void>;
+  saveAnimalPhotosBatch(rows: AnimalPhoto[]): Promise<void>;
+}
+
+/** The adapter methods a Clear needs. Every batch form is optional, with a per-row fallback. */
+export interface StressRunRemoveAdapter {
+  deleteAnimalPhoto(id: string): Promise<void>;
+  deleteAnimalPhotosBatch?(ids: string[]): Promise<void>;
+  deleteAnimalsBatch(ids: string[]): Promise<void>;
+  deleteBreeding(id: string): Promise<void>;
+  deleteBreedingsBatch?(ids: string[]): Promise<void>;
+  deleteSpeciesProfile(id: string): Promise<void>;
+}
+
+/** Rows done so far, called after each table write. */
+export type StressRunProgress = (rowsDone: number) => void;
+
+/** The rows Clear removes, by table. */
+export interface StressRunRowIds {
+  readonly animalIds: readonly string[];
+  readonly breedingIds: readonly string[];
+  readonly photoIds: readonly string[];
+  readonly profileIds: readonly string[];
+}
+
+/**
+ * Writes one dataset. Four writes at any size, so the cost of a row does not grow with the set.
+ * Returns the rows written, which is the same total the page promised before the run.
+ */
+export async function writeStressRun(
+  adapter: StressRunWriteAdapter,
+  dataset: StorageStressDataset,
+  onProgress?: StressRunProgress
+): Promise<number> {
+  let done = 0;
+  const step = (rows: number) => {
+    done += rows;
+    onProgress?.(done);
+  };
+
+  await adapter.saveSpeciesProfile(dataset.speciesProfile);
+  step(1);
+
+  if (dataset.animals.length > 0) {
+    await adapter.saveAnimalsBatch([...dataset.animals]);
+    step(dataset.animals.length);
+  }
+
+  if (dataset.breedings.length > 0) {
+    if (adapter.saveBreedingsBatch) {
+      await adapter.saveBreedingsBatch([...dataset.breedings]);
+    } else {
+      // Old hosts: correct, only slower. The phone build has the batch form.
+      for (const row of dataset.breedings) await adapter.saveBreeding(row);
+    }
+    step(dataset.breedings.length);
+  }
+
+  if (dataset.photos.length > 0) {
+    await adapter.saveAnimalPhotosBatch([...dataset.photos]);
+    step(dataset.photos.length);
+  }
+
+  return done;
+}
+
+/**
+ * Removes one run's rows, one write per table, and reports the rows removed. Photos go first: they
+ * are the bytes, and a delete refused partway should have already freed the largest rows.
+ */
+export async function removeStressRun(
+  adapter: StressRunRemoveAdapter,
+  ids: StressRunRowIds,
+  onProgress?: StressRunProgress
+): Promise<number> {
+  let done = 0;
+  const step = (rows: number) => {
+    done += rows;
+    onProgress?.(done);
+  };
+
+  if (ids.photoIds.length > 0) {
+    if (adapter.deleteAnimalPhotosBatch) {
+      await adapter.deleteAnimalPhotosBatch([...ids.photoIds]);
+    } else {
+      for (const id of ids.photoIds) await adapter.deleteAnimalPhoto(id);
+    }
+    step(ids.photoIds.length);
+  }
+
+  if (ids.animalIds.length > 0) {
+    await adapter.deleteAnimalsBatch([...ids.animalIds]);
+    step(ids.animalIds.length);
+  }
+
+  if (ids.breedingIds.length > 0) {
+    if (adapter.deleteBreedingsBatch) {
+      await adapter.deleteBreedingsBatch([...ids.breedingIds]);
+    } else {
+      for (const id of ids.breedingIds) await adapter.deleteBreeding(id);
+    }
+    step(ids.breedingIds.length);
+  }
+
+  for (const id of ids.profileIds) {
+    await adapter.deleteSpeciesProfile(id);
+  }
+  step(ids.profileIds.length);
+
+  return done;
+}

@@ -116,14 +116,18 @@ export interface StorageAdapter {
   saveAnimalPhoto(photo: AnimalPhoto): Promise<void>;
   saveAnimalPhotosBatch(photos: AnimalPhoto[]): Promise<void>;
   deleteAnimalPhoto(id: string): Promise<void>;
+  /** Optional: deletes many photo ids in one write instead of one whole-database write per id. */
+  deleteAnimalPhotosBatch?(ids: string[]): Promise<void>;
 
   /** Upserts or deletes a CageLocation record. */
   saveCage(cage: CageLocation): Promise<void>;
   deleteCage(id: string): Promise<void>;
 
-  /** Upserts or deletes a BreedingRecord. */
+  /** Upserts or deletes a BreedingRecord. The batch forms are one write for the whole list. */
   saveBreeding(breeding: BreedingRecord): Promise<void>;
   deleteBreeding(id: string): Promise<void>;
+  saveBreedingsBatch?(breedings: BreedingRecord[]): Promise<void>;
+  deleteBreedingsBatch?(ids: string[]): Promise<void>;
 
   /** Upserts or deletes WorkspaceTask records (single or batch for Master Task List cascading). */
   saveTask(task: WorkspaceTask): Promise<void>;

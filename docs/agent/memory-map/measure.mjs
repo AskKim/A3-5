@@ -6,31 +6,35 @@
  * Keeper build served at http://127.0.0.1:3001 (base `/`); one copied browser profile per width so
  * every run starts from the same 427-animal workspace. Forced collection before each reading.
  */
-// Run: node docs/agent/memory-map/measure.mjs 390
-// The seeded profile `/tmp/mm-profile` holds 427 animals (300 active + 127 deep-tree ancestors);
-// each run copies it so the steps start from the same workspace.
+// Run from a clean state: rm -rf /tmp/mm-seed /tmp/mm-run-390 && node docs/agent/memory-map/measure.mjs 390
+// The seed holds 427 animals (300 active + 127 deep-tree ancestors). `seed.mjs` builds it with no
+// click: `seed-backup.ts` writes the herd as one backup JSON, and `seed.mjs` writes that JSON into
+// the app's own IndexedDB fallback record on the app origin, so the keeper build's boot recovery
+// builds its SQLite image itself. Each run copies that profile so every step starts the same way.
 import { chromium } from 'playwright';
-import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { writeFileSync, mkdirSync, existsSync, rmSync, cpSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { BASE, SEED, SCRATCH, browserEnv, buildSeed, startServer } from './seed.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const width = Number(process.argv[2] ?? 390);
 const height = width < 700 ? 844 : 900;
-const BASE = 'http://127.0.0.1:3001/';
-const PROFILE = `/tmp/mm-run-${width}`;
-const SEED = '/tmp/mm-profile';
+const PROFILE = join(SCRATCH, `mm-run-${width}`);
 
-if (existsSync(PROFILE)) execFileSync('rm', ['-rf', PROFILE]);
-execFileSync('cp', ['-a', SEED, PROFILE]);
+// The seed is built here when it is missing, so a clean checkout runs the map without a hand-made
+// profile: the data set is generated from the committed CSVs and nothing in /tmp has to survive.
+const server = await startServer();
+if (!existsSync(SEED)) await buildSeed();
+if (existsSync(PROFILE)) rmSync(PROFILE, { recursive: true, force: true });
+cpSync(SEED, PROFILE, { recursive: true });
 
 const browser = await chromium.launchPersistentContext(PROFILE, {
   headless: true,
   viewport: { width, height },
   acceptDownloads: true,
-  env: { ...process.env, LD_LIBRARY_PATH: '/tmp/root/usr/lib/x86_64-linux-gnu' },
   args: ['--enable-precise-memory-info'],
+  env: browserEnv(),
 });
 const page = browser.pages()[0] ?? (await browser.newPage());
 const cdp = await browser.newCDPSession(page);
@@ -72,9 +76,37 @@ async function readHeap(label, marker) {
   return row;
 }
 
+// Every reading is a fresh page load, and the app's boot guard counts a load that moves on without
+// its "boot is stable" mark as an interrupted startup; three of those inside 60 seconds trip the
+// crash-loop card and hide the screen behind it. A keeper sees the same card and presses its one
+// button, so the harness does the same: mark the boot stable when the page offers it, and if the
+// card is already up, press "Reload Clean App" and wait for the app.
+const settleBoot = async () => {
+  await page.evaluate(() => {
+    try {
+      window.__PEDIGREE_MARK_BOOT_STABLE__?.();
+    } catch {
+      // A page without the guard has nothing to mark.
+    }
+  });
+  const reload = page.getByRole('button', { name: /Reload Clean App/i });
+  if (await reload.count()) {
+    await reload.first().click({ timeout: 30000 }).catch(() => {});
+    await page.waitForTimeout(7000);
+    await page.evaluate(() => {
+      try {
+        window.__PEDIGREE_MARK_BOOT_STABLE__?.();
+      } catch {
+        // Nothing to mark after a reload that did not finish.
+      }
+    });
+  }
+};
+
 const go = async (path, ms = 6000) => {
   await page.goto(BASE + path, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(ms);
+  await settleBoot();
 };
 
 await go('', 9000);
@@ -107,13 +139,50 @@ await subject.selectOption({ label: /Deep Root 001/ }).catch(async () => {
 await page.waitForTimeout(7000);
 await readHeap('5. pedigree, 6 generations deep', /Deep Root 001/);
 
-// Import: 100 more animals through the hub.
+// Import: 100 more animals through the hub. The hub is a long page and this step runs after five
+// screens have loaded, so the control is waited for with a generous timeout and one retry: a slow
+// paint under a busy machine must not fail a measurement that is about memory, not speed.
+const pickCsvFile = async (pattern, file) => {
+  // With a herd already in the workspace the hub draws the native restore section first and the
+  // staged-import control is further down the same page, sometimes as plain text inside a label, so
+  // the button role is tried first and the visible text second.
+  const byRole = page.getByRole('button', { name: pattern }).first();
+  const byText = page.getByText(pattern).first();
+  let control = byRole;
+  if ((await byRole.count()) === 0 && (await byText.count()) > 0) control = byText;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    await control.waitFor({ state: 'visible', timeout: 60000 }).catch(() => {});
+    const [chooser] = await Promise.all([
+      page.waitForEvent('filechooser', { timeout: 60000 }).catch(() => null),
+      control.click({ timeout: 30000 }).catch(() => {}),
+    ]);
+    if (chooser) {
+      await chooser.setFiles(file);
+      return;
+    }
+    await page.waitForTimeout(2000);
+  }
+  throw new Error(`the Import / Export hub showed no ${pattern} control`);
+};
 await go('import-export/', 6000);
-const [fc] = await Promise.all([
-  page.waitForEvent('filechooser', { timeout: 30000 }),
-  page.getByRole('button', { name: /Select CSV/i }).click(),
-]);
-await fc.setFiles(join(here, 'import-100.csv'));
+// The staged-import file input is the spreadsheet reader's: it is the only one whose accept list
+// names `.csv`. Setting the file on that input skips a click that a long hub page under load
+// sometimes swallows.
+try {
+  await page.getByText(/Import \/ Export Hub/i).first().waitFor({ timeout: 60000 });
+  await page
+    .locator('input[type=file][accept*=".csv"]')
+    .last()
+    .setInputFiles(join(here, 'import-100.csv'), { timeout: 60000 });
+} catch (error) {
+  const seen = await page.evaluate(() => ({
+    path: location.pathname,
+    inputs: [...document.querySelectorAll('input[type=file]')].map((i) => i.accept),
+    text: document.body.innerText.slice(0, 600),
+  }));
+  console.log('step 6 could not stage the CSV:', JSON.stringify(seen, null, 1));
+  throw error;
+}
 await page.waitForTimeout(9000);
 await page.getByRole('button', { name: /Merge 100 Animals/i }).click({ timeout: 30000 });
 await page.waitForTimeout(12000);
@@ -128,11 +197,7 @@ const backup = '/tmp/memory-map-backup.json';
 await download.saveAs(backup);
 console.log('exported', download.suggestedFilename());
 await page.waitForTimeout(2500);
-const [fc2] = await Promise.all([
-  page.waitForEvent('filechooser', { timeout: 30000 }),
-  page.getByRole('button', { name: /Restore \/ Replace/i }).click(),
-]);
-await fc2.setFiles(backup);
+await pickCsvFile(/Restore \/ Replace/i, backup);
 await page.waitForTimeout(9000);
 await page.getByRole('button', { name: /Restore|Replace|Confirm|Apply/i }).last().click({ timeout: 20000 }).catch(() => {});
 await page.waitForTimeout(18000);
@@ -145,3 +210,4 @@ const out = join(here, `measure-${width}.json`);
 writeFileSync(out, JSON.stringify({ width, height, base: BASE, build: 'npm run build, base /', results }, null, 2));
 console.log('wrote', out);
 await browser.close();
+server.stop();

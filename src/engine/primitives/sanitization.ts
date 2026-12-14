@@ -125,6 +125,20 @@ export function validateSqliteFileHeader(
     }
   }
 
+  // A file cut short keeps its header, so the header's own page count is the cheap proof that
+  // every page arrived. A page count of 0 means "not known yet" (an empty database), and extra
+  // trailing bytes are still complete: only a short file is refused.
+  const pageSizeRaw = (bytes[16] << 8) | bytes[17];
+  const pageSize = pageSizeRaw === 1 ? 65536 : pageSizeRaw;
+  const pageCount =
+    ((bytes[28] << 24) >>> 0) + (bytes[29] << 16) + (bytes[30] << 8) + bytes[31];
+  if (pageSize >= 512 && pageCount > 0 && bytes.byteLength < pageSize * pageCount) {
+    return {
+      ok: false,
+      error: `File "${safeName}" is cut short: its header names ${pageSize * pageCount} bytes and the file holds ${bytes.byteLength}. Select the complete backup file.`,
+    };
+  }
+
   return { ok: true };
 }
 

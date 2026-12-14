@@ -16,6 +16,8 @@
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { useEffect } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { BlankTemplatePrintPreview } from '../pedigree/BlankTemplatePrintPreview';
+import type { PedigreePrintOptions } from '../../domain/syncAndExports';
 import {
   usePedigreeScreenBindings,
   type PedigreeScreenBindings,
@@ -23,8 +25,20 @@ import {
 import type { PedigreeScreenProps } from '../pedigree/pedigreeTypes';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { Animal, AnimalPhoto, PedigreeGenerationDepth } from '../../domain/models';
-import { makeAnimal, makeEmptySnapshot, makeSettings } from '../../domain/__tests__/testFixtures';
+import {
+  makeAnimal,
+  makeEmptySnapshot,
+  makeSettings,
+  makeSpeciesProfile,
+} from '../../domain/__tests__/testFixtures';
 import { activeDataFrom } from './activeSpeciesDataFixture';
+
+// The preview frame owns its own suite; this one only needs the toolbar the blank modal injects.
+vi.mock('../PrintPreviewModal', () => ({
+  PrintPreviewModal: (props: { extraToolbarContent?: React.ReactNode }) => (
+    <div>{props.extraToolbarContent}</div>
+  ),
+}));
 
 const kit = makeAnimal('hook-kit', {
   name: 'Kit',
@@ -338,16 +352,58 @@ describe('usePedigreeScreenBindings — zoom and keyboard panning', () => {
 });
 
 describe('usePedigreeScreenBindings — generations, branches and print', () => {
-  it('seeds the blank-template depth from the generation clamp', () => {
-    const seven = mount({ generations: 7 });
-    act(() => seven.result.current.handleOpenBlankTemplateModal());
-    expect(seven.result.current.blankTemplateOptions.generations).toBe(6);
-    expect(seven.result.current.showBlankTemplateModal).toBe(true);
-    seven.unmount();
+  it('opens the blank write-in form at three on a five- or eight-generation screen', () => {
+    const five = mount({ generations: 5 });
+    act(() => five.result.current.handleOpenBlankTemplateModal());
+    expect(five.result.current.blankTemplateOptions.generations).toBe(3);
+    expect(five.result.current.showBlankTemplateModal).toBe(true);
+    five.unmount();
 
-    const three = mount({ generations: 3 });
-    act(() => three.result.current.handleOpenBlankTemplateModal());
-    expect(three.result.current.blankTemplateOptions.generations).toBe(3);
+    const eight = mount({ generations: 8 });
+    act(() => eight.result.current.handleOpenBlankTemplateModal());
+    expect(eight.result.current.blankTemplateOptions.generations).toBe(3);
+    eight.unmount();
+  });
+
+  it('still lets the keeper pick four, five or six generations in the blank modal', () => {
+    type BlankOptions = { generations: 3 | 4 | 5 | 6; includeFarmHeader: boolean };
+    let options: BlankOptions = { generations: 3, includeFarmHeader: true };
+    const setBlankTemplateOptions = (update: BlankOptions | ((prev: BlankOptions) => BlankOptions)) => {
+      options = typeof update === 'function' ? update(options) : update;
+    };
+    const printOptions: PedigreePrintOptions = {
+      orientation: 'landscape',
+      showWeights: true,
+      arbaLbsOzDotNotation: false,
+      showGenotypes: false,
+      showBreederFooter: true,
+      breederContactLine: '',
+      showBreederLogo: true,
+      colorPreset: 'classic_sage',
+      borderStyle: 'classic_rule',
+      layoutPreset: 'classic_standard',
+    };
+
+    render(
+      <BlankTemplatePrintPreview
+        blankTemplateOptions={options}
+        generations={8}
+        onUpdateBreederLogo={() => {}}
+        pedigreePrintOptions={printOptions}
+        setBlankTemplateOptions={setBlankTemplateOptions}
+        setPedigreePrintOptions={() => {}}
+        setShowBlankTemplateModal={() => {}}
+        settings={makeSettings()}
+        showBlankTemplateModal={true}
+        speciesProfile={makeSpeciesProfile('Rabbit')}
+      />
+    );
+
+    expect(screen.getByText(/ARBA registration/)).toBeTruthy();
+    for (const depth of [4, 5, 6] as const) {
+      fireEvent.click(screen.getByRole('button', { name: `${depth}G` }));
+      expect(options.generations).toBe(depth);
+    }
   });
 
   it('opens the print modal in the requested document mode and hydrates five generations', async () => {
@@ -510,14 +566,16 @@ describe('usePedigreeScreenBindings — generations, branches and print', () => 
     expect(result.current.visibleLinkCandidates).toEqual([]);
   });
 
-  it('clamps the layout to each generation depth', () => {
+  it('clamps the layout to each generation depth, five at the floor', () => {
     const shallow = mount({ generations: 3 });
-    expect(shallow.result.current.compact).toBe(false);
-    expect(shallow.result.current.colWidth).toBe(265);
-    expect(shallow.result.current.branchToggleGutter).toBe(0);
+    expect(shallow.result.current.drawnGenerations).toBe(5);
+    expect(shallow.result.current.compact).toBe(true);
+    expect(shallow.result.current.colWidth).toBe(198);
+    expect(shallow.result.current.branchToggleGutter).toBe(78);
     shallow.unmount();
 
     const deep = mount({ generations: 6 });
+    expect(deep.result.current.drawnGenerations).toBe(6);
     expect(deep.result.current.compact).toBe(true);
     expect(deep.result.current.colWidth).toBe(174);
     expect(deep.result.current.branchToggleGutter).toBe(78);

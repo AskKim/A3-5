@@ -38,6 +38,18 @@ vi.mock('../../app/ports/weatherForecast', () => ({
   searchWeatherLocations: (...args: unknown[]) => weatherMocks.searchLocations(...args),
 }));
 
+// The Shows module is hidden in the shipped build, and a hidden module takes its events off this
+// calendar. These cases cover the show pills, so the one switch is forced on here.
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  const forced = new Set(['shows']);
+  return {
+    ...actual,
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
+      forced.has(id) ? true : actual.isModuleEnabled(config, id),
+  };
+});
+
 const TODAY = todayDateIso();
 const [YEAR, MONTH, TODAY_DAY] = TODAY.split('-').map(Number);
 const FORECAST_DAY_A = TODAY_DAY === 5 || TODAY_DAY === 6 ? 18 : 5;

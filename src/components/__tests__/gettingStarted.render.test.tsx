@@ -49,7 +49,7 @@ describe('GettingStartedScreen', () => {
     expect(screen.queryByDisplayValue('Copper Creek')).toBeNull();
   });
 
-  it('walks identity → species → records and finishes with the default empty workspace', async () => {
+  it('walks identity → species → records and finishes with the starter herd', async () => {
     const { onComplete } = renderScreen();
 
     fireEvent.change(screen.getByLabelText(/^Name$/i), {
@@ -65,13 +65,18 @@ describe('GettingStartedScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
     expect(screen.getByText(/^3\. Records$/i)).toBeTruthy();
 
+    await waitFor(() =>
+      expect((screen.getByRole('button', { name: /Finish setup/i }) as HTMLButtonElement).disabled).toBe(
+        false
+      )
+    );
     fireEvent.click(screen.getByRole('button', { name: /Finish setup/i }));
 
     await waitFor(() =>
       expect(onComplete).toHaveBeenCalledWith({
         workspaceName: 'Copper Creek',
         speciesNames: ['Rabbit'],
-        mode: 'empty',
+        mode: 'sample',
       })
     );
   });
@@ -84,23 +89,37 @@ describe('GettingStartedScreen', () => {
     expect(rabbit.checked).toBe(true);
   });
 
-  it('recommends adding your first animal and keeps the sample herd second', () => {
-    renderScreen();
+  // Kim's ruling, recorded in `docs/agent/team/DECISIONS.md` under 2026-12-14: encourage the starter
+  // herd. This test is named after the rule, not the widget, and it fails if the default choice or the
+  // recommended card moves off the sample again.
+  it('encourages the starter herd: it opens selected and is the card marked Recommended', async () => {
+    const { onComplete } = renderScreen();
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
-    expect(
-      (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
-    ).toBe(true);
+
     expect(
       (screen.getByRole('radio', { name: /Explore with a sample herd/i }) as HTMLInputElement).checked
+    ).toBe(true);
+    expect(
+      (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
     ).toBe(false);
+
     const cards = Array.from(document.querySelectorAll('fieldset label')).map((node) =>
       (node.textContent ?? '').replace(/\s+/g, ' ').trim()
     );
-    expect(cards[0]).toContain('Add your first animal');
+    expect(cards[0]).toContain('Explore with a sample herd');
     expect(cards[0]).toContain('Recommended');
-    expect(cards[1]).toContain('Explore the app with demo records. You can remove them any time.');
+    expect(cards[1]).toContain('Add your first animal');
     expect(cards[1]).not.toContain('Recommended');
+
+    // A keeper who changes nothing saves the starter herd, never an empty workspace.
+    await waitFor(() =>
+      expect((screen.getByRole('button', { name: /Finish setup/i }) as HTMLButtonElement).disabled).toBe(
+        false
+      )
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Finish setup/i }));
+    await waitFor(() => expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ mode: 'sample' })));
   });
 
   it('counts every selected species and finishes before the records step offers the sample', async () => {
@@ -137,7 +156,7 @@ describe('GettingStartedScreen', () => {
     await waitFor(() =>
       expect(screen.queryByText(/Calculating sample herd size/i)).toBeNull()
     );
-    // The empty workspace is the default now, so the sample herd is picked on purpose here.
+    // The starter herd opens selected; the press keeps it and shows the save line for it.
     fireEvent.click(screen.getByRole('radio', { name: /Explore with a sample herd/i }));
     fireEvent.click(screen.getByRole('button', { name: /Finish setup/i }));
 

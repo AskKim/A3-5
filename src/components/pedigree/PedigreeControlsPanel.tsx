@@ -2,13 +2,13 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The pedigree explorer: browse three to six generations of ancestry for one species.
+ * PART 1 — FOR HUMANS: The pedigree explorer: browse five to eight generations of ancestry for one species.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Interactive 3-, 4-, 5-, & 6-Generation Pedigree Tree Explorer (`Pedigree`).
+ * Interactive 5- to 8-Generation Pedigree Tree Explorer (`Pedigree`).
  *
  * Strictly scoped to `activeData.speciesProfile.name`. Features:
- * - 3/4/5/6-gen depth selector
+ * - 5/6/7/8-gen depth selector (five is the floor for every device; three is kept for a QR code)
  * - Native two-finger pinch-to-zoom (`touch-action: none`) + pan & +/- zoom controls (20%–200%)
  * - Active-first parent linking with optional "Include Archived" toggle
  * - Optional primary animal photo embedding in exported formal `.HTM` / PDF pedigrees
@@ -49,7 +49,11 @@ const FounderAndHeritabilityPanel = lazyNamedRoute<
   ComponentProps<typeof import('./../FounderAndHeritabilityPanel')['FounderAndHeritabilityPanel']>
 >(() => import('./../FounderAndHeritabilityPanel'), 'FounderAndHeritabilityPanel', 'Founder Analytics');
 import type { PedigreeScreenModel } from './pedigreeTypes';
-import { MAX_DRAWN_PEDIGREE_GENERATIONS } from './usePedigreeScreenBindings';
+import {
+  MAX_DRAWN_PEDIGREE_GENERATIONS,
+  MIN_DRAWN_PEDIGREE_GENERATIONS,
+  resolveDrawnPedigreeGenerations,
+} from './usePedigreeScreenBindings';
 
 /**
  * PART 2 — FOR AI / DEVELOPERS: the subject picker, generation depth, zoom, photo, flag and dimming controls, the population-conflict alert, the retained soft warning and the ARBA readiness banner. Moved verbatim from `PedigreeScreen`; every value it
@@ -86,6 +90,7 @@ export type PedigreeControlsPanelProps = Pick<
 
 export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
   const { animals, coi, compact, conflictsByAnimalId, generations, handleOpenBlankTemplateModal, handleOpenPrintModal, handleSelectRootFromDropdown, hasVisibleGenotypes, herdById, isArbaFlagOverlayActive, onChangeGenerations, onIgnoreConflicts, onOpenAnimalInHerd, onRestoreConflictAlert, onToggleIncludePhotoOnPedigree, printHydrating, settings, slots, speciesProfile, subject, subjectPrimaryPhoto, subjectShowSummary, treeAnalysis, zoom } = props;
+  const drawnGenerations = resolveDrawnPedigreeGenerations(generations);
   // Live animals first; archived ones keep their place in the picker but are announced by the group
   // label, so the same state is not read twice from the option text.
   const activeAnimals = animals.filter((animal) => !isAnimalArchived(animal));
@@ -204,11 +209,11 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
 
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex flex-wrap items-center p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-              {([3, 4, 5, 6, 7, 8] as const).map((g) => (
+              {([5, 6, 7, 8] as const).map((g) => (
                 <button
                   key={g}
                   type="button"
-                  aria-pressed={generations === g}
+                  aria-pressed={drawnGenerations === g}
                   onClick={() => onChangeGenerations(g)}
                   className={`min-h-[34px] px-2.5 sm:px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap ${
                     generations === g
@@ -220,17 +225,6 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                 </button>
               ))}
             </div>
-
-            {generations >= 5 && (
-              <button
-                type="button"
-                onClick={() => onChangeGenerations(3)}
-                title="Switch back to compact 3-generation view to reduce mobile memory load"
-                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium text-[var(--workspace-muted)] whitespace-nowrap"
-              >
-                Use 3-Gen (Lighter)
-              </button>
-            )}
 
             <button
               type="button"
@@ -267,17 +261,25 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
           </div>
         </div>
 
-        {generations >= 6 && (
+        {drawnGenerations >= 6 && (
           <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-3 py-2 text-[11px] text-[var(--workspace-muted)]">
-            <strong className="text-[var(--workspace-ink)]">On-Demand {generations}-Gen Mode:</strong>{' '}
-            Gen 4–{generations} branches expand lazily inside the tree to keep mobile memory light.
-            Download .PDF builds a legible multi-page US Letter chart ({generations <= 7 ? '2 sheets: Sire & Dam lines' : '4 sheets: one per Grandparent quadrant'}).
+            <strong className="text-[var(--workspace-ink)]">On-Demand {drawnGenerations}-Gen Mode:</strong>{' '}
+            Gen 4–{drawnGenerations} branches expand lazily inside the tree to keep mobile memory light.
+            Download .PDF builds a legible multi-page US Letter chart ({drawnGenerations <= 7 ? '2 sheets: Sire & Dam lines' : '4 sheets: one per Grandparent quadrant'}).
             {generations > MAX_DRAWN_PEDIGREE_GENERATIONS && (
               <>
                 {' '}Deeper generations are not drawn: generation {generations} stays off this page (up to{' '}
                 {2 ** generations} ancestors).
               </>
             )}
+          </div>
+        )}
+
+        {generations < MIN_DRAWN_PEDIGREE_GENERATIONS && (
+          <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-3 py-2 text-[11px] text-[var(--workspace-muted)]">
+            <strong className="text-[var(--workspace-ink)]">Five generations is the floor:</strong>{' '}
+            this chart draws five. Shorter drawings are not made for any device, because five is the
+            lowest depth most keepers notice.
           </div>
         )}
 

@@ -98,11 +98,14 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 
 | File | Owns |
 | --- | --- |
+| `pedigreeDepthRules.ts` | The ruled depth a printed or exported document draws: a floor of four while the app is in development, the keeper's own three, the target of eight, and the sentence that says where the drawing stopped. |
+| `printPageBox.ts` | The printable page box in CSS pixels and the one zoom that fits a blank sheet inside it, so the sheet prints on one page. |
 | `pdfExporter.ts` | A direct PDF writer — searchable pedigrees with no library. |
 | `pdfPrintability.ts` | Which fields of a pedigree or certificate the built-in font cannot print, named in plain words before the file is made. |
 | `grandChampionLabel.ts` | One Grand Champion string — the stored number normalised once, for both the HTML sheet and the PDF. |
 | `pedigreePrintStyles.ts` | Print colours, borders and layout presets. |
 | `batchPrint.ts` | Many documents (pedigrees, cage cards) in one pass. |
+| `taskListPrint.ts` | The paper copy of a species task list: open chores only, soonest due first, each with a wide tick box and a blank writing line; overdue chores say "3 days late" in words. Letter portrait at today's row size: a short list is one sheet, a longer one breaks onto more sheets with the header and `Page 2 of 3` repeated, and past three pages the preview tells the keeper to split the job. |
 | `alternativeCertificates.ts` | Printable certificates for cases the standard form does not cover. |
 | `shareablePedigreeCard.ts` | A stand-alone pedigree card as one file. |
 | `qrCode.ts` | Offline QR generation and the record-transfer links inside them. |
@@ -144,6 +147,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `sampleDataNudges.ts` | Pure sample-data nudge evaluation: which species hold real records beside sample animals, the workspace sample-animal count, and a dismissal key that changes when the counts do. |
 | `arbaBreeds.ts` | ARBA breed and variety seed data (53 rabbit, 13 cavy) with the four mutt types, `Broken <base>` offers, and a warn-only Broken-from-solid-parents predicate. |
 | `milestones.ts` | Release milestones and what each must deliver. |
+| `storageStress.ts` | The deterministic Admin storage-stress generator: four named sizes of animal, breeding, weigh-in and photo rows, the `stress-` marker that Clear trusts, the safety count that refuses a species holding keeper rows, and the failure naming used on screen. |
 | `humanAttentionRegister.ts` | The owner's attention register: every row that waits on a person, each anchored to the file that keeps it true, checked by `verify:human-register`. |
 
 ## Subfolders

@@ -41,6 +41,13 @@ import {
   PedigreeSlot,
 } from './pedigreeCalculator';
 import {
+  PEDIGREE_BLANK_WRITE_IN_GENERATIONS,
+  describeDocumentDepth,
+  resolveBlankWriteInPedigreeDepth,
+  resolveDocumentPedigreeDepth,
+} from './pedigreeDepthRules';
+import { computePrintPageBox } from './printPageBox';
+import {
   PedigreeBorderStyleId,
   PedigreeColorPresetId,
   PedigreeLayoutPresetId,
@@ -127,11 +134,12 @@ export function generateFormalPedigreeHtml(
   allAnimals: Animal[],
   speciesProfiles: SpeciesProfile[],
   settings: WorkspaceSettings,
-  generations: PedigreeGenerationDepth = 3,
+  generations: PedigreeGenerationDepth = 4,
   primaryPhotoDataUrl?: string,
   printOptions?: PedigreePrintOptions
 ): string {
-  const depth = normalizePedigreeGenerationDepth(generations, 3);
+  const documentDepth = resolveDocumentPedigreeDepth(generations);
+  const depth = documentDepth.depth;
   const sp = resolveSpeciesProfile(subject.species, speciesProfiles);
   const herdById = buildSpeciesHerdMap(allAnimals, subject.species);
   const slots = buildPedigreeSlots(subject, herdById, depth, sp);
@@ -428,6 +436,9 @@ export function generateFormalPedigreeHtml(
     : isFamilyPortrait
     ? `Family Portrait ${depth}-Generation ${escapeHtml(subject.species)} Pedigree`
     : `Official ${depth}-Generation ${escapeHtml(subject.species)} Pedigree Certificate`;
+  const certSubtitleWithDepth = `${certSubtitle} &middot; ${escapeHtml(
+    describeDocumentDepth(documentDepth)
+  )}`;
 
   return renderHtmlDocument({
     title: `Pedigree - ${escapeHtml(subject.name)} (${escapeHtml(subject.tattoo || subject.id)})`,
@@ -506,7 +517,7 @@ export function generateFormalPedigreeHtml(
         ${safeLogo ? `<img class="workspace-logo" src="${safeLogo}" alt="${escapeHtml(settings.workspaceName || 'Workspace Logo')}" />` : ''}
         <div>
           <div class="workspace-title">${escapeHtml(settings.workspaceName || 'Pedigree')}</div>
-          <div class="sub-title">${certSubtitle}${settings.breederName ? ` &middot; Breeder: ${escapeHtml(settings.breederName)}` : ''}</div>
+          <div class="sub-title">${certSubtitleWithDepth}${settings.breederName ? ` &middot; Breeder: ${escapeHtml(settings.breederName)}` : ''}</div>
         </div>
       </div>
       <div class="sub-title">Generated ${escapeHtml(formatReadableDate(nowIsoUtc().slice(0, 10)))} &middot; Wright COI: ${coi.coiPercent.toFixed(2)}% (${escapeHtml(coi.risk.label)})</div>
@@ -617,10 +628,10 @@ export function buildDefaultBreederContactLine(settings: WorkspaceSettings): str
 
 /** File name for a blank pedigree template. */
 export function buildBlankPedigreeTemplateFileName(
-  generations: PedigreeGenerationDepth = 3,
+  generations: PedigreeGenerationDepth = PEDIGREE_BLANK_WRITE_IN_GENERATIONS,
   speciesName?: string
 ): string {
-  const depth = normalizePedigreeGenerationDepth(generations, 3);
+  const depth = resolveBlankWriteInPedigreeDepth(generations, 6).depth;
   const spSlug = (speciesName || '')
     .trim()
     .toLowerCase()
@@ -640,8 +651,8 @@ export function generateBlankPedigreeHtml(
   options?: BlankPedigreeTemplateOptions,
   speciesProfile?: SpeciesProfile
 ): string {
-  const rawDepth = normalizePedigreeGenerationDepth(options?.generations, 3);
-  const depth: 3 | 4 | 5 | 6 = rawDepth >= 6 ? 6 : rawDepth <= 3 ? 3 : (rawDepth as 4 | 5);
+  const documentDepth = resolveBlankWriteInPedigreeDepth(options?.generations, 6);
+  const depth: 3 | 4 | 5 | 6 = documentDepth.depth as 3 | 4 | 5 | 6;
   const includeFarmHeader = options?.includeFarmHeader ?? true;
   const orientation: PedigreePrintOrientation =
     options?.orientation === 'portrait' ? 'portrait' : 'landscape';
@@ -673,6 +684,8 @@ export function generateBlankPedigreeHtml(
   const compactMode = depth >= 5;
   const tightMode = compactMode || (isPortrait && depth >= 4);
   const pageWidthCss = isPortrait ? '820px' : '1080px';
+  const pageMarginMm = compactMode ? 8 : isPortrait ? 10 : 12;
+  const pageBox = computePrintPageBox(orientation, pageMarginMm);
 
   const genLabels = [
     `Parents (Gen 1)`,
@@ -731,19 +744,22 @@ export function generateBlankPedigreeHtml(
   const headerTitle = includeFarmHeader
     ? escapeHtml(settings.workspaceName || 'Blank Pedigree Certificate')
     : `${depth}-Generation Blank Pedigree Form`;
-  const headerSubtitle = includeFarmHeader
-    ? `${depth}-Generation ${speciesLabel ? `${escapeHtml(speciesLabel)} ` : ''}Blank Pedigree Certificate${
-        settings.breederName ? ` &middot; Breeder: ${escapeHtml(settings.breederName)}` : ''
-      }`
-    : `${speciesLabel ? `${escapeHtml(speciesLabel)} ` : ''}Registry Template &middot; Workspace / Breeder: ____________________________________`;
+  const depthSentence = escapeHtml(describeDocumentDepth(documentDepth));
+  const headerSubtitle = `${
+    includeFarmHeader
+      ? `${depth}-Generation ${speciesLabel ? `${escapeHtml(speciesLabel)} ` : ''}Blank Pedigree Certificate${
+          settings.breederName ? ` &middot; Breeder: ${escapeHtml(settings.breederName)}` : ''
+        }`
+      : `${speciesLabel ? `${escapeHtml(speciesLabel)} ` : ''}Registry Template &middot; Workspace / Breeder: ____________________________________`
+  } &middot; ${depthSentence}`;
 
   return renderHtmlDocument({
     title: `Blank ${depth}-Gen Pedigree Template${speciesLabel ? ` - ${escapeHtml(speciesLabel)}` : ''}`,
     styles: `
-  @page { size: letter ${orientation}; margin: ${compactMode ? '8mm' : isPortrait ? '10mm' : '12mm'}; }
+  @page { size: letter ${orientation}; margin: ${pageMarginMm}mm; }
   :root, html, body { color-scheme: light only; background: #ffffff; color: ${theme.inkHex}; }
   body { font-family: Georgia, "Times New Roman", serif; margin: ${compactMode ? '8px' : '16px'}; max-width: ${pageWidthCss}; }
-  .pedigree-frame { ${frameCss} }
+  .pedigree-frame { ${frameCss} width: ${pageWidthCss}; max-width: 100%; }
   .header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; border-bottom: ${theme.borderStyle === 'minimal_lines' ? '1px' : '2px'} solid ${theme.borderHex}; padding-bottom: 8px; margin-bottom: 10px; }
   .header-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .workspace-logo { max-height: ${compactMode ? '36px' : '48px'}; max-width: 130px; width: auto; height: auto; object-fit: contain; border-radius: 4px; flex-shrink: 0; }
@@ -829,6 +845,9 @@ export function generateBlankPedigreeHtml(
       `<meta name="color-scheme" content="light only" />`,
       `<meta name="workspace-page-orientation" content="${orientation}" />`,
       `<meta name="workspace-preserve-accent-ink" content="${preserveColorInk ? 'true' : 'false'}" />`,
+      `<meta name="workspace-print-fit" content="one-page:${depth}" />`,
+      `<meta name="workspace-print-box" content="${Math.floor(pageBox.widthPx)}x${Math.floor(pageBox.heightPx)}" />`,
+      `<meta name="workspace-print-sheet" content="${isPortrait ? 820 : 1080}" />`,
     ],
   });
 }

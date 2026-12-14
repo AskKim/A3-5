@@ -223,7 +223,11 @@ try {
     console.log('[verify:hidden-builds] building the all-modules bundle for its own size gate');
     const auditBuild = runNpm(['run', 'build:audit'], { NODE_ENV: 'production' });
     if (!auditBuild.ok) console.error(auditBuild.output.split('\n').slice(-20).join('\n'));
-    audit = auditBuild.ok ? gateResult(['run', 'verify:audit-budget'], 'verify:audit-budget') : null;
+    // `--build`: the gate derives its total ceiling from the release build's own size, so it owns
+    // both builds rather than measuring this audit `dist/` alone. It leaves the release build behind.
+    audit = auditBuild.ok
+      ? gateResult(['run', 'verify:audit-budget', '--', '--build'], 'verify:audit-budget')
+      : null;
 
     console.log(`[verify:hidden-builds] restored ${RELATIVE_HIDER}; rebuilding the all-active bundle`);
     const rebuild = runNpm(['run', 'build'], { NODE_ENV: 'production' });

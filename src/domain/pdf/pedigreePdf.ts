@@ -42,7 +42,6 @@ import {
   formatPedigreeWeight,
   formatReadableDate,
   formatSexForSpecies,
-  normalizePedigreeGenerationDepth,
   nowIsoUtc,
   PedigreeGenerationDepth,
   resolveSpeciesProfile,
@@ -55,6 +54,7 @@ import {
   calculateAnimalCoi,
   PedigreeSlot,
 } from '../pedigreeCalculator';
+import { resolveDocumentPedigreeDepth } from '../pedigreeDepthRules';
 import {
   hexToPdfRgb,
   resolvePedigreePrintTheme,
@@ -103,13 +103,14 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
     allAnimals,
     speciesProfiles,
     settings,
-    generations = 3,
+    generations = 4,
     printOptions,
     subjectPhotoJpeg,
     breederLogoJpeg,
   } = params;
 
-  const depth = normalizePedigreeGenerationDepth(generations, 3);
+  const documentDepth = resolveDocumentPedigreeDepth(generations);
+  const depth = documentDepth.depth;
   const theme = resolvePedigreePrintTheme(printOptions, settings.customColors);
   const primaryRgb = hexToPdfRgb(theme.primaryHex);
   const accentRgb = hexToPdfRgb(theme.accentHex);
@@ -272,7 +273,7 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
 
 
   const renderCtx: PedigreeRenderContext = {
-    pageWidth, pageHeight, margin, contentWidth, settings, herdById, depth, isPortrait, isCompactLedger, isShowCert,
+    pageWidth, pageHeight, margin, contentWidth, settings, herdById, depth, depthStopMark: documentDepth.stopMark, isPortrait, isCompactLedger, isShowCert,
     theme, primaryRgb, accentRgb, sireRgb, damRgb, borderRgb, cellBorderRgb,
     inkRgb, mutedInkRgb, hasLogo, breederLogoJpeg, hasPhoto, subjectPhotoJpeg,
     sp, subject, subjectFields, coi, subjShow, slotMap,
@@ -340,6 +341,8 @@ interface PedigreeRenderContext {
   settings: WorkspaceSettings;
   herdById: Map<string, Animal>;
   depth: number;
+  /** Short ruled sentence saying where the drawing stopped; empty when nothing was cut. */
+  depthStopMark: string;
   isPortrait: boolean;
   isCompactLedger: boolean;
   isShowCert: boolean;
@@ -495,7 +498,7 @@ function renderPedigreePageHeader(
 ): { cursorY: number; innerLeft: number; innerWidth: number; frameInset: number } {
   const { drawText, drawRect, drawLine, drawImage } = draw;
   const {
-    pageWidth, pageHeight, margin, contentWidth, settings, depth, isPortrait, isCompactLedger, isShowCert,
+    pageWidth, pageHeight, margin, contentWidth, settings, depth, depthStopMark, isPortrait, isCompactLedger, isShowCert,
     theme, primaryRgb, accentRgb, borderRgb, cellBorderRgb, inkRgb, mutedInkRgb,
     hasLogo, breederLogoJpeg, hasPhoto, subjectPhotoJpeg, sp, subject, subjectFields,
     coi, subjShow, printOptions,
@@ -528,7 +531,8 @@ function renderPedigreePageHeader(
   let cursorY = margin + frameInset * 0.5;
 
   // --- Header Band ---
-  const headerHeight = isCompactLedger ? (hasLogo ? 32 : 26) : hasLogo ? 40 : 32;
+  const headerBaseHeight = isCompactLedger ? (hasLogo ? 32 : 26) : hasLogo ? 40 : 32;
+  let headerHeight = headerBaseHeight;
   const workspaceTitle = settings.workspaceName || 'Pedigree';
   const pageSuffix = slice.totalPages > 1 ? ` | Page ${slice.pageNumber}/${slice.totalPages}` : '';
   const subLeft = `${
@@ -537,7 +541,9 @@ function renderPedigreePageHeader(
       : theme.layoutPreset === 'family_portrait'
       ? `Family Portrait ${depth}-Generation ${subject.species} Pedigree`
       : `Official ${depth}-Generation ${subject.species} Pedigree Certificate`
-  }${settings.breederName ? ` | Breeder: ${settings.breederName}` : ''}`;
+  }${settings.breederName ? ` | Breeder: ${settings.breederName}` : ''}${
+    depthStopMark ? ` | ${depthStopMark}` : ''
+  }`;
   const rightMeta = `Generated ${formatReadableDate(nowIsoUtc().slice(0, 10))} | Wright COI: ${coi.coiPercent.toFixed(2)}% (${coi.risk.label})${pageSuffix}`;
 
   if (isShowCert && !hasLogo) {
@@ -556,9 +562,21 @@ function renderPedigreePageHeader(
       const scale = Math.min(maxLogoW / breederLogoJpeg.width, maxLogoH / breederLogoJpeg.height);
       const drawW = Math.max(12, breederLogoJpeg.width * scale);
       const drawH = Math.max(12, breederLogoJpeg.height * scale);
-      drawImage('ImLogo', innerLeft, cursorY + (headerHeight - 6 - drawH) / 2, drawW, drawH);
+      drawImage('ImLogo', innerLeft, cursorY + (headerBaseHeight - 6 - drawH) / 2, drawW, drawH);
       titleOffsetX = innerLeft + drawW + 10;
     }
+
+    const subtitleY = cursorY + (isCompactLedger ? 23 : 27);
+    const subSize = isCompactLedger ? 7.5 : isPortrait ? 8 : 8.5;
+    const rightSize = isCompactLedger ? 7.2 : isPortrait ? 7.5 : 8.5;
+    const rightW = estimateTextWidthPt(toWinAnsi(rightMeta), rightSize, false);
+    const rightX = Math.max(titleOffsetX + 180, innerLeft + innerWidth - rightW);
+    // PRINT-FOOTER-COLLIDE: a depth stop mark makes the left line longer than the room the right
+    // meta leaves, and a fixed offset printed the two into one run of text. Measure them against
+    // each other; when they do not fit side by side the meta takes its own line and the band grows.
+    const metaOnOwnLine =
+      estimateTextWidthPt(toWinAnsi(subLeft), subSize, false) > rightX - titleOffsetX - 10;
+    if (metaOnOwnLine) headerHeight = headerBaseHeight + 9;
 
     drawText(
       titleOffsetX,
@@ -568,19 +586,10 @@ function renderPedigreePageHeader(
       isCompactLedger ? 13 : isPortrait ? 14 : 15,
       primaryRgb
     );
+    drawText(titleOffsetX, subtitleY, subLeft, 'F1', subSize, mutedInkRgb);
     drawText(
-      titleOffsetX,
-      cursorY + (isCompactLedger ? 23 : 27),
-      subLeft,
-      'F1',
-      isCompactLedger ? 7.5 : isPortrait ? 8 : 8.5,
-      mutedInkRgb
-    );
-    const rightSize = isCompactLedger ? 7.2 : isPortrait ? 7.5 : 8.5;
-    const rightW = estimateTextWidthPt(toWinAnsi(rightMeta), rightSize, false);
-    drawText(
-      Math.max(titleOffsetX + 180, innerLeft + innerWidth - rightW),
-      cursorY + (isCompactLedger ? 23 : 27),
+      rightX,
+      metaOnOwnLine ? subtitleY + 9 : subtitleY,
       rightMeta,
       'F1',
       rightSize,

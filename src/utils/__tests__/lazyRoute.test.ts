@@ -34,11 +34,13 @@ describe('lazyRoute chunk loader', () => {
   it('throws a clear error if the retry also fails or export is missing', async () => {
     const failingLoader = vi
       .fn<() => Promise<Record<string, unknown>>>()
-      .mockRejectedValue(new Error('ChunkLoadError: Loading chunk 42 failed'));
+      .mockRejectedValue(new Error('ChunkLoadError: Loading chunk reports-42 failed'));
 
+    // IMP-618: a chunk that is gone after the retry leaves the loader as a typed error that names
+    // the file, never as the browser's raw `ChunkLoadError` feeding the React crash boundary.
     await expect(
       loadWithSingleRetry(failingLoader, 'Missing', 'Reports', 0)
-    ).rejects.toThrow(/ChunkLoadError/);
+    ).rejects.toMatchObject({ name: 'RouteChunkError', fileName: 'reports-42' });
     expect(failingLoader).toHaveBeenCalledTimes(2);
 
     await expect(

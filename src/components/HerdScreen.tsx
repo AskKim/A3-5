@@ -53,6 +53,7 @@ import { isModulePanelOn } from '../app/moduleHiderIds';
 import { ModuleOwned } from './ModuleOwned';
 import { HerdCarrierFilter } from './herd/HerdCarrierFilter';
 import { HerdListCard } from './herd/HerdListCard';
+import { SaveFailureNotice } from './SaveFailureNotice';
 import { HerdOverlays } from './herd/HerdOverlays';
 
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
@@ -1319,6 +1320,9 @@ export function HerdScreen({
               </button>
             </div>
           </div>
+
+          {/* Sort and herd-view preferences save from the row above. */}
+          <SaveFailureNotice scope="settings" />
 
           {hiddenFromActiveLabel && (
             <p className="text-[11px] text-[var(--workspace-muted)] px-0.5" data-testid="herd-active-hint">

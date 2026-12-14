@@ -21,6 +21,7 @@ import { BreedingLedgerSection } from './breeding/BreedingLedgerSection';
 import { GeneticsBreakdownSection } from './breeding/GeneticsBreakdownSection';
 import { LitterOutcomeModal } from './breeding/LitterOutcomeModal';
 import { PairingLoggerSection } from './breeding/PairingLoggerSection';
+import { SaveFailureNotice } from './SaveFailureNotice';
 import { ModuleOwned } from './ModuleOwned';
 import {
   getSandboxModuleOverrides,
@@ -191,7 +192,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
         preferredUnit: 'lbs_oz',
         defaultSpecies: speciesProfile.name,
         pinnedLandingSpecies: '',
-        defaultGenerations: 3,
+        defaultGenerations: 5,
         themeMode: 'light',
         updatedAt: '',
       },
@@ -263,6 +264,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
         />
       </ModuleOwned>
       </div>
+      <SaveFailureNotice scope="breeding" />
       <div className="flex flex-wrap items-center gap-2.5">
         {props.onOpenGrowthLab && (
           <ModuleOwned moduleId="growth" label="Growth & Survival Lab">
@@ -414,7 +416,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
                 preferredUnit: 'lbs_oz',
                 defaultSpecies: speciesProfile.name,
                 pinnedLandingSpecies: '',
-                defaultGenerations: 3,
+                defaultGenerations: 5,
                 themeMode: 'light',
                 updatedAt: '',
               },

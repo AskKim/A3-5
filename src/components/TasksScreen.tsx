@@ -24,6 +24,7 @@ import { useMemo, useState } from 'react';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { countOpenTasks, formatReadableDate, isTaskOpen, todayDateIso, type TaskCategory, type TaskPriority, type WorkspaceTask } from '../domain/models';
 import { NewTaskForm } from './speciesDashboard/NewTaskForm';
+import { SaveFailureNotice } from './SaveFailureNotice';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 
 type TaskFilter = 'open' | 'done' | 'all';
@@ -182,6 +183,8 @@ export function TasksScreen({
           onCancel={() => setShowForm(false)}
         />
       )}
+
+      <SaveFailureNotice scope="tasks" />
 
       <section
         aria-label="Task list"

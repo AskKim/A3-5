@@ -1,0 +1,6 @@
+Name,Tattoo,Sex,Breed,DOB,Sire,Dam,Weight,Weight Unit,Pen,Notes
+Maple,MAP-1,Doe,New Zealand Red,2023-03-14,,,8 lb 4 oz,lb,Hutch A1,Foundation doe
+Juniper,JUN-2,Buck,New Zealand Red,2023-02-02,,,9 lb 1 oz,lb,Hutch A2,Foundation buck
+Clover,CLO-3,Doe,New Zealand Red,2025-04-10,Juniper,Maple,5 lb 2 oz,lb,Hutch B1,First litter
+Cedar,CED-4,Buck,New Zealand Red,2025-04-10,Juniper,Maple,5 lb 6 oz,lb,Hutch B2,First litter
+Hazel,HAZ-5,Doe,New Zealand Red,2025-04-10,Juniper,Maple,4 lb 15 oz,lb,Hutch B3,First litter

@@ -550,8 +550,95 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
     ).toBe(false);
   });
 
-  it('serves the landing shell from the precache', async () => {
+  it('serves the deployed shell instead of the precached one when the network answers', async () => {
+    // IMP-618: the open copy ran an old shell whose route chunks the deploy had removed. The
+    // precache-first answer handed that shell back on every reload; a navigation asks the origin
+    // first now, so a reload lands on the build whose chunk names exist.
+    const { match } = stubCaches({ match: async () => new Response('old precached shell') });
+    const fetchMock = vi.fn(async () => new Response('deployed shell'));
+    vi.stubGlobal('fetch', fetchMock);
+    const worker = await bootWorker();
+    const [, respondToNavigation] = worker.routes[0];
+
+    const request = navigateRequest('/');
+    const response = await respondToNavigation({ request, url: new URL(SCOPE) });
+
+    await expect(response.text()).resolves.toBe('deployed shell');
+    expect(fetchMock).toHaveBeenCalledWith(request);
+    expect(match).toHaveBeenCalledWith(`${SCOPE}index.html`, { ignoreSearch: true });
+  });
+
+  it('never answers a recovery reload from the precache it called stale', async () => {
+    // IMP-618 A: `?fresh=` marks the one reload after a failed route chunk. The old precache names
+    // the file the deploy removed, so this answer must come from the origin or not at all.
+    const { match } = stubCaches({
+      match: async (key) => {
+        const name = String(key);
+        if (name.endsWith('Settings/index.html') || name.endsWith('/index.html')) {
+          return new Response('old precached shell');
+        }
+        if (name.endsWith('404.html')) return new Response('cached not-found page');
+        return undefined;
+      },
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new TypeError('offline');
+      })
+    );
+    const worker = await bootWorker();
+    const [, respondToNavigation] = worker.routes[0];
+    const url = new URL(`${SCOPE}Settings/?fresh=1700000000000`);
+
+    const response = await respondToNavigation({
+      request: navigateRequest(`${url.pathname}${url.search}`),
+      url,
+    });
+
+    expect(response.status).toBe(404);
+    await expect(response.text()).resolves.toBe('cached not-found page');
+    const shells = match.mock.calls.map((call) => String(call[0]));
+    expect(shells.some((key) => /index\.html$/.test(key))).toBe(false);
+  });
+
+  it('drops the precache when the page asks for a fresh one, and answers how much went', async () => {
+    // IMP-618 A: the stale page asks the worker to drop the caches it would answer from; the worker
+    // deletes build output only and reports how many caches went.
+    const deleted: string[] = [];
+    vi.stubGlobal('caches', {
+      keys: vi.fn(async () => ['workbox-precache-v2', 'workbox-runtime-x', 'pedigree-workspace-rows']),
+      delete: vi.fn(async (key: string) => {
+        deleted.push(key);
+        return true;
+      }),
+      match: vi.fn(async () => undefined),
+      open: vi.fn(),
+    });
+    const port = { postMessage: vi.fn() };
+    const worker = await bootWorker();
+
+    worker.listenerFor('message')(
+      { data: { type: 'PEDIGREE_REFRESH_PRECACHE' }, ports: [port] } as unknown as Event
+    );
+
+    await vi.waitFor(() =>
+      expect(port.postMessage).toHaveBeenCalledWith({
+        type: 'PEDIGREE_REFRESH_PRECACHE_DONE',
+        cleared: 2,
+      })
+    );
+    expect(deleted).toEqual(['workbox-precache-v2', 'workbox-runtime-x']);
+  });
+
+  it('serves the landing shell from the precache when the network is down', async () => {
     const { match } = stubCaches({ match: async () => new Response('landing shell') });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new Error('offline');
+      })
+    );
     const worker = await bootWorker();
     const [, respondToNavigation] = worker.routes[0];
 
@@ -564,8 +651,14 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
     expect(match).toHaveBeenCalledWith(`${SCOPE}index.html`, { ignoreSearch: true });
   });
 
-  it('serves a known screen shell from the precache', async () => {
+  it('serves a known screen shell from the precache when the network is down', async () => {
     const { match } = stubCaches({ match: async () => new Response('herd shell') });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new Error('offline');
+      })
+    );
     const worker = await bootWorker();
     const [, respondToNavigation] = worker.routes[0];
 
@@ -576,6 +669,25 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
 
     await expect(response.text()).resolves.toBe('herd shell');
     expect(match).toHaveBeenCalledWith(`${SCOPE}herd/index.html`, { ignoreSearch: true });
+  });
+
+  it('falls back to the precached shell when the network request itself fails', async () => {
+    stubCaches({ match: async () => new Response('precached shell') });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new TypeError('network request failed');
+      })
+    );
+    const worker = await bootWorker();
+    const [, respondToNavigation] = worker.routes[0];
+
+    const response = await respondToNavigation({
+      request: navigateRequest('/'),
+      url: new URL(SCOPE),
+    });
+
+    await expect(response.text()).resolves.toBe('precached shell');
   });
 
   it('falls through to the network when a known screen is not precached yet', async () => {

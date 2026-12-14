@@ -56,6 +56,14 @@ import {
 import { hasStorageOperation } from '@engine/storage/storageAdapter.interface';
 import type { IStorageAdapter } from '@engine/storage';
 import { SnapshotLoadOptions, StorageAdapter } from './storageAdapter';
+// The one database owner. It is in the boot closure on purpose: the first paint reads the saved
+// database through it, so it is declared in `scripts/chunk-budget.json` rather than lazy-loaded.
+import {
+  clearDatabaseBytes,
+  openDatabaseStore,
+  readDatabaseBytes,
+  writeDatabaseBytes,
+} from './databaseStore';
 import {
   DB_WRITE_LOCK_NAME,
   executeIdbWriteWithQuotaRecovery,
@@ -128,6 +136,7 @@ export {
 };
 
 import { WebSqliteEntityWrites } from './webSqliteEntityWrites';
+import { recordDatabaseBytesWritten } from './writeAccounting';
 import { createSqlJsStatic } from './webSqliteRuntime';
 import {
   loadAnimalPhotoDataUrlFromDb,
@@ -274,7 +283,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     }
 
     if (this.SQL) {
-      const savedBytes = await idbGet<Uint8Array>(IDB_PRIMARY_KEY).catch(() => undefined);
+      const savedBytes = await readDatabaseBytes().catch(() => null);
       if (savedBytes && savedBytes.byteLength > 0) {
         const headerCheck = validateSqliteFileHeader(savedBytes, IDB_PRIMARY_KEY);
         if (headerCheck.ok) {
@@ -513,11 +522,13 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
           ]);
           return { savedBytes: bytesVal, epochMeta: epochVal };
         }
+        // The one owner decides the lane and runs the one-time migration before the first read.
+        await openDatabaseStore().catch(() => null);
         const [bytesVal, epochVal] = await Promise.all([
-          idbGet<Uint8Array>(IDB_PRIMARY_KEY),
+          readDatabaseBytes(),
           this.readPersistedWriteEpoch(),
         ]);
-        return { savedBytes: bytesVal, epochMeta: epochVal };
+        return { savedBytes: bytesVal ?? undefined, epochMeta: epochVal };
       })();
 
       const [sqlRuntime, { savedBytes, epochMeta }] = await Promise.all([
@@ -758,6 +769,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       if (this.backingStore) {
         if (this.db) {
           const bytes = this.db.export();
+          recordDatabaseBytesWritten(bytes.byteLength);
           await this.backingStore.setItem(IDB_PRIMARY_KEY, bytes);
           await this.backingStore.setItem(IDB_WRITE_EPOCH_KEY, JSON.stringify(epochMeta));
         } else if (this.fallbackSnapshot) {
@@ -772,11 +784,12 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         }
       } else if (this.db) {
         const bytes = this.db.export();
+        recordDatabaseBytesWritten(bytes.byteLength);
+        // The one save path: it writes, reads the file back, compares, and only then reports saved.
+        // A save that does not hold throws, and the caller names the failure on screen.
+        await writeDatabaseBytes(bytes, reason ?? 'persistToDisk');
         await idbSetAtomic(
-          [
-            { key: IDB_PRIMARY_KEY, value: bytes },
-            { key: IDB_WRITE_EPOCH_KEY, value: epochMeta },
-          ],
+          [{ key: IDB_WRITE_EPOCH_KEY, value: epochMeta }],
           purgePrimaryQuotaCaches
         );
       } else if (this.fallbackSnapshot) {
@@ -1246,6 +1259,15 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
   }
 
 
+  /**
+   * Deletes the JSON fallback mirror: a second whole-workspace copy, photo text included, that the
+   * next write regenerates. The primary database and the rolling vault are not touched. Used by the
+   * Storage Stress page's Clear, which otherwise freed the rows but not their bytes.
+   */
+  async releaseDuplicateMirror(): Promise<void> {
+    await idbDelete(IDB_FALLBACK_SNAPSHOT_KEY);
+  }
+
   async exportRawSqliteBytes(): Promise<Uint8Array | null> {
     return withCrossTabLock(DB_WRITE_LOCK_NAME, async () => {
       await this.syncFromPersistedStorageIfStaleLocked();
@@ -1314,17 +1336,36 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         throw futureErr;
       }
       applySchemaMigrations(importedDb);
-      if (this.db) {
-        try {
-          this.db.close();
-        } catch {
-          // Ignore close error on superseded DB
-        }
-      }
+      // The import's working copy is the instance until its write holds. A write that fails puts the
+      // keeper's own database back, so no later save can commit the file they were told did not load.
+      const previousDb = this.db;
+      const previousFallback = this.fallbackSnapshot;
       this.db = importedDb;
       this.fallbackSnapshot = null;
-      await this.persistToDiskLocked(undefined, 'importRawSqliteBytes');
-      return this.loadSnapshotUnlocked(options);
+      try {
+        // The imported workspace is read before its image is written: only an image this app can
+        // read back may become the saved store, so a read that throws cannot leave the keeper's
+        // herd replaced by half an import.
+        const importedSnapshot = this.loadSnapshotUnlocked(options);
+        await this.persistToDiskLocked(undefined, 'importRawSqliteBytes');
+        if (previousDb) {
+          try {
+            previousDb.close();
+          } catch {
+            // Ignore close error on superseded DB
+          }
+        }
+        return importedSnapshot;
+      } catch (err) {
+        this.db = previousDb;
+        this.fallbackSnapshot = previousFallback;
+        try {
+          importedDb.close();
+        } catch {
+          // Ignore close error on the rejected import
+        }
+        throw err;
+      }
     });
   }
 
@@ -1369,7 +1410,8 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       this.ephemeralMode = false;
       if (getSafeIndexedDb()) {
         try {
-          await idbDelete(IDB_PRIMARY_KEY);
+          // `/db` only, and only because a reset asked: the store never touches another namespace.
+          await clearDatabaseBytes('rebuildCleanDatabase');
           await idbDelete(IDB_FALLBACK_SNAPSHOT_KEY);
         } catch (err) {
           if (!isIndexedDbBlockedError(err)) {

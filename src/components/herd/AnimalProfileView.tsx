@@ -66,6 +66,7 @@ import { ColorGeneticsNotice } from '../ColorGeneticsNotice';
 import { ColoredGenotypeDisplay } from '../ColoredGenotypeDisplay';
 import { ModuleOwned } from '../ModuleOwned';
 import { HerdCareJournal } from './HerdCareJournal';
+import { SaveFailureNotice } from '../SaveFailureNotice';
 
 type WoolHarvestPanelProps = ComponentProps<typeof import('../WoolHarvestPanel')['WoolHarvestPanel']>;
 
@@ -312,6 +313,10 @@ export function AnimalProfileView({
       </button>
     </div>
   </div>
+
+  {/* The save line for this animal's record, and for the archive/restore control above it. */}
+  <SaveFailureNotice scope="animal" />
+  <SaveFailureNotice scope="herd" />
 
   {activeAnimalWithdrawal?.isActive && (
     <div

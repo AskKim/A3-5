@@ -19,6 +19,8 @@ import { NewTaskForm as NewTaskForm } from './speciesDashboard/NewTaskForm';
 import { SpeciesBreedingsBlock as SpeciesBreedingsBlock } from './speciesDashboard/SpeciesBreedingsBlock';
 import { SpeciesCagesHeader as SpeciesCagesHeader } from './speciesDashboard/SpeciesCagesHeader';
 import { SpeciesCagesList as SpeciesCagesList } from './speciesDashboard/SpeciesCagesList';
+import { SaveFailureNotice as SaveFailureNotice } from './SaveFailureNotice';
+import { SpeciesTaskListPrintButton as SpeciesTaskListPrintButton } from './speciesDashboard/SpeciesTaskListPrintButton';
 import { SpeciesFeedBlock as SpeciesFeedBlock } from './speciesDashboard/SpeciesFeedBlock';
 import { BirthCheckoffTray as BirthCheckoffTray, TaskQuickCheckoff as TaskQuickCheckoff } from './speciesDashboard/TaskCheckoffTray';
 import { TaskRowActions as TaskRowActions, TaskRowHeader as TaskRowHeader } from './speciesDashboard/TaskRowChrome';
@@ -452,6 +454,11 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                           <span>Gantt</span>
                         </button>
                       </div>
+                      <SpeciesTaskListPrintButton
+                        tasks={tasks}
+                        speciesProfile={speciesProfile}
+                        settings={settings}
+                      />
                       {taskViewMode === 'list' && (
                         <div className="flex items-center p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
                           <button
@@ -696,6 +703,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                       })}
                     </div>
                   )}
+                  <SaveFailureNotice scope="tasks" />
                 </section>
               );
             }
@@ -828,6 +836,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                       store={store}
                     />
                   )}
+                  <SaveFailureNotice scope="cages" />
                 </section>
               );
             }

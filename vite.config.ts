@@ -27,6 +27,7 @@ import { omitHiddenScreensPlugin } from './scripts/vite-plugin-omit-hidden-scree
 import { omitHiddenPayloadsPlugin } from './scripts/vite-plugin-omit-hidden-payloads.ts';
 import { minifyBootAssetsPlugin } from './scripts/vite-plugin-minify-boot-assets.ts';
 import { bootMapPlugin } from './scripts/vite-plugin-boot-map.ts';
+import { promptsProsePlugin } from './scripts/vite-plugin-prompts-prose.ts';
 import { VITE_HMR_CLIENT_STUB_SOURCE } from './src/app/devHmrClientStub.ts';
 import { buildPromptsCatalogManifest } from './src/domain/promptsCatalog.ts';
 import { DEEP_LINKABLE_ROUTE_NAMES } from './src/domain/deepLinkRoutes.ts';
@@ -673,6 +674,9 @@ export default defineConfig(() => {
       prerenderPlugin(),
       cspMetaPlugin(),
       minifyBootAssetsPlugin(),
+      // The prompt corpus ships as one gzip payload instead of 712 KiB of inlined markdown: the
+      // Prompts Directory inflates it when it opens. Data, not code — see `dataChunks` below.
+      promptsProsePlugin(),
       VitePWA({
         registerType: 'prompt',
         // A `share_target` with `method: POST` cannot be answered by a generated Workbox worker, so
@@ -964,7 +968,16 @@ export default defineConfig(() => {
                 // the modules justifies. Same bytes, one chunk, no behaviour change: the IMP-274
                 // `htmlDocument` precedent (structural-debt handoff, sqlite grouping row).
                 name: 'storage-sqlite',
-                test: /[\\/]src[\\/]storage[\\/](webSqliteAdapter|webSqliteEntityWrites|webSqlitePhotoReads|webSqliteRuntime|webSqliteSchema|opfsStorage|opfsNamespaceAndCanary|opfsTempStream|sqliteIdbPersistence|sqliteMutationHelpers|sqliteRowMappers|sqliteRowWriters|sqliteSchema|sqliteSnapshotReaders)\.ts$|[\\/]src[\\/]engine[\\/]storage[\\/]storageAdapter\.interface\.ts$/,
+                // `writeAccounting` joins for the same reason: `webSqliteAdapter` (grouped here) feeds
+                // its counter on every persist, and on its own the module landed in
+                // `pedigreeAppWiring`, rebuilding the `pedigreeAppWiring <-> storage-sqlite` cycle.
+                //
+                // `databaseStore` joins for the same reason twice over: the adapter (grouped here)
+                // imports it, and it imports `sqliteIdbPersistence` (grouped here), so left alone it
+                // built a `databaseStore <-> storage-sqlite` cycle and one more chunk. `databaseChange`
+                // is its one-event half; grouping both keeps the event in the chunk the store already
+                // lives in and keeps the boot chunk count unchanged.
+                test: /[\\/]src[\\/]storage[\\/](databaseStore|databaseChange|writeAccounting|webSqliteAdapter|webSqliteEntityWrites|webSqlitePhotoReads|webSqliteRuntime|webSqliteSchema|opfsStorage|opfsNamespaceAndCanary|opfsTempStream|sqliteIdbPersistence|sqliteMutationHelpers|sqliteRowMappers|sqliteRowWriters|sqliteSchema|sqliteSnapshotReaders)\.ts$|[\\/]src[\\/]engine[\\/]storage[\\/]storageAdapter\.interface\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 14,
               },
@@ -1057,15 +1070,16 @@ export default defineConfig(() => {
                 priority: 11,
               },
               {
-                // The prompt corpus is prose data, not code: `PromptsDirectoryScreen` inlines
-                // every `/prompts/**/*.md` raw through one eager `import.meta.glob`. Left in that
-                // screen's chunk it counted as code, so each preflight prompt addition pushed the
-                // largest-chunk budget up (586 KiB after the 2026-12-02 preflight additions).
+                // The prompt corpus is prose data, not code: `PromptsDirectoryScreen` reads one
+                // gzipped payload from `scripts/vite-plugin-prompts-prose.ts` (build-time gzip of
+                // every `/prompts/**/*.md`, inflated in the screen). Left in that screen's chunk it
+                // counted as code, so each preflight prompt addition pushed the largest-chunk budget
+                // up (586 KiB after the 2026-12-02 preflight additions).
                 // Named `prompts-prose` so the `dataChunks` prefix match in
                 // `scripts/verify-chunk-graph.ts` takes it out of `largestChunkKiB` and `precacheKiB`
                 // and caps it by a ceiling derived from the markdown source it renders.
                 name: 'prompts-prose',
-                test: /(?:^|[\\/])prompts[\\/].*\.md(?:\?|$)/,
+                test: /(?:^|[\\/])prompts[\\/].*\.md(?:\?|$)|virtual:prompts-prose$/,
                 includeDependenciesRecursively: false,
                 priority: 14,
               },

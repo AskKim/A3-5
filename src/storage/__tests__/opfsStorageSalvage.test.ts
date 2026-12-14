@@ -265,13 +265,28 @@ describe('opfsStorage vault readers, monthly cadence and archive reads', () => {
 });
 
 describe('opfsStorage wiped-storage evidence and the export canary schedule', () => {
-  it('names the OPFS cold store count as the wiped-storage reason when no vault or sentinel exists', async () => {
+  it('reads a surviving OPFS cold store with no prior-use marker as a fresh install, and names it once a marker exists', async () => {
     installLocalStorageShim();
     const mock = createInMemoryOpfsMock();
     setOpfsRootResolverForTest(async () => mock.rootHandle);
     const rabbit = SAMPLE_SNAPSHOT.animals.find((animal) => animal.species === 'Rabbit')!;
     const built = buildColdStoreBundle(SAMPLE_SNAPSHOT, [rabbit.id]);
     await saveOpfsColdBundle(built.indexEntry, built.zipBytes);
+
+    // Rule 5: no marker means the keeper cleared site data. The app's own bundles are not damage.
+    const fresh = await detectReturningUserWipedStorage();
+    expect(fresh.detected).toBe(false);
+    expect(fresh.reason).toBe('none');
+
+    // A marker that recorded a real animal is the proof; then the cold store is the evidence.
+    const keeper: WorkspaceSnapshot = {
+      ...SAMPLE_SNAPSHOT,
+      animals: [
+        ...SAMPLE_SNAPSHOT.animals,
+        { ...SAMPLE_SNAPSHOT.animals[0], id: 'keeper-animal-cold', name: 'Keeper Doe' },
+      ],
+    };
+    markPriorUseSentinelFromSnapshot(keeper);
 
     const check = await detectReturningUserWipedStorage();
     expect(check.detected).toBe(true);
@@ -326,6 +341,8 @@ describe('opfsStorage wiped-storage evidence and the export canary schedule', ()
         { ...SAMPLE_SNAPSHOT.animals[0], id: 'keeper-animal-rolling', name: 'Keeper Doe' },
       ],
     };
+    // The marker a keeper's own workspace leaves behind; the rolling backup is then the evidence.
+    markPriorUseSentinelFromSnapshot(realSnapshot);
     await saveRollingSnapshotBackup(realSnapshot, { dehydratePhotos: false, maxRollingBackups: 1 });
     const realUse = await detectReturningUserWipedStorage();
     expect(realUse.detected).toBe(true);

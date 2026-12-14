@@ -9,13 +9,16 @@
  *
  * Documentation & Maintenance Note:
  * Prompts are listed from `/prompts/` and every subfolder under it (including
- * `prompts/preflight/uni/`), minus the readme/template companions. If prompt files are
- * ever moved or renamed in the repository, update the recursive `import.meta.glob`
- * call below, the constants in `src/domain/promptsCatalog.ts`, and the recursive
- * `/prompts/` disk scanner in `vite.config.ts` — the catalogue decides which paths
- * count as prompts (`isCataloguedPromptPath`), so the glob must reach them all.
+ * `prompts/preflight/uni/`), minus the readme/template companions. The corpus arrives as one
+ * gzipped payload from `scripts/vite-plugin-prompts-prose.ts` (`virtual:prompts-prose`) and is
+ * inflated once below, because plain inlined text cost 712 KiB of JavaScript. If prompt files are
+ * ever moved or renamed in the repository, update that plugin's reader, the constants in
+ * `src/domain/promptsCatalog.ts`, and the recursive `/prompts/` disk scanner in `vite.config.ts` —
+ * the catalogue decides which paths count as prompts (`isCataloguedPromptPath`), so the reader
+ * must reach them all.
  */
 
+import { gunzipSync, strFromU8 } from 'fflate';
 import {
   Archive,
   ArrowLeft,
@@ -42,11 +45,25 @@ import {
 } from '../domain/promptsCatalog';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 
-const BUNDLED_PROMPT_FILES = import.meta.glob('/prompts/**/*.md', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-}) as Record<string, string>;
+import bundledPromptsGzip from 'virtual:prompts-prose';
+
+/**
+ * Inflates the gzipped prompt corpus the build put in `virtual:prompts-prose`.
+ *
+ * The payload is base64 gzip of `{"/prompts/<path>.md": "<markdown>"}`. It inflates once, when
+ * this screen's chunk loads, and costs about 10 ms for 700 KiB of text.
+ *
+ * @param base64Gzip - The payload, as the plugin wrote it.
+ * @returns Every prompt file, keyed like the retired `import.meta.glob`.
+ */
+function decodePromptCorpus(base64Gzip: string): Record<string, string> {
+  const binary = atob(base64Gzip);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+  return JSON.parse(strFromU8(gunzipSync(bytes))) as Record<string, string>;
+}
+
+const BUNDLED_PROMPT_FILES = decodePromptCorpus(bundledPromptsGzip);
 
 /**
  * The build writes the corpus under `assets/`, not into the crawlable static root: it is a

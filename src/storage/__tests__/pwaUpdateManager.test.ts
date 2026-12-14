@@ -427,7 +427,9 @@ describe('pwaUpdateManager governor', () => {
   describe('service worker handshake', () => {
     it('attaches one controllerchange listener no matter how often the guard is installed', () => {
       const listeners: Array<() => void> = [];
+      // IMP-618 D: the guard reloads only a page that booted under a worker.
       const container = {
+        controller: { state: 'activated' },
         addEventListener: (event: 'controllerchange', fn: () => void) => {
           if (event === 'controllerchange') listeners.push(fn);
         },

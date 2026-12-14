@@ -47,7 +47,6 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 - 4-H project books is not in this build (`youth-4h-books` is switched off for now).
 - FFA project books is not in this build (`youth-ffa-books` is switched off for now).
 - HerdBoss import and transfer bundle is not in this build (`herdboss` is switched off for now).
-- Evans .HTM pedigree import is not in this build (`evans-importer` is switched off for now).
 - Normalized report DTO export is not in this build (`report-dto` is switched off for now).
 - Local network (P2P) sync is not in this build (`p2p-sync` is switched off for now).
 - Cloud folder sync is not in this build (`cloud-sync` is switched off for now).
@@ -62,6 +61,7 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 - Suggestion Backlog is not in this build (`suggestions` is switched off for now).
 - Hide Module Helper is not in this build (`hider-helper` is switched off for now).
 - Admin workflows is not in this build (`workflows` is switched off for now).
+- Storage Stress tool is not in this build (`storage-stress` is switched off for now).
 - Shows, legs & exhibitor entries is not in this build (`shows` is switched off for now).
 - The leg entry button is not in this build (`leg-entry` is switched off for now).
 - E-Legs & the leg ledger is not in this build (`e-legs` is switched off for now).

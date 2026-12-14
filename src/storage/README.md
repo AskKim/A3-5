@@ -17,7 +17,9 @@ the native store as `backingStore`. That seam, and the iOS eviction reason behin
 | `webSqliteAdapter.ts` | The adapter: executes `sql.js` WASM against `PEDIGREE_SQLITE_SCHEMA`, persists the raw `.sqlite` bytes, exposes export/import of the file. |
 | `sampleSeedSnapshot.ts` | The one lazy door to the sample-herd builder, used only by an explicit sample reset. |
 | `sqliteSchema.ts` | The canonical DDL, shared 1:1 with native `expo-sqlite`, Apple `WKWebView` and Android SQLite containers. Change the schema here or not at all. |
-| `sqliteIdbPersistence.ts` | IndexedDB persistence of the database image, quota recovery and browser cache cleanup. |
+| `databaseStore.ts` | The one owner of the saved database image: every read and every save goes through it. Picks the lane (`opfs` under `/db`, or `indexeddb` for an older browser), verifies every save by reading it back, migrates the old IndexedDB copy once (verified byte for byte, old copy left unread), clears `/db` only, and sends the one `storage` change event every reader follows. |
+| `databaseChange.ts` | The one `storage` change event: the listener set the database owner publishes to after a committed save or clear, and the shape every reader follows. Kept apart from `databaseStore.ts` so a listener does not pull the file-system code into its chunk. |
+| `sqliteIdbPersistence.ts` | IndexedDB persistence primitives (the fallback lane's file key, the write epoch), quota recovery and browser cache cleanup. |
 | `sqliteRowMappers.ts` | Row → domain mappers and numeric/enum sanitizers. |
 | `sqliteRowWriters.ts` | Domain → row upsert writers. |
 | `sqliteMutationHelpers.ts` | Transaction envelope plus the generic batch-write and multi-row-delete shapes every write path shares. |
@@ -27,6 +29,7 @@ the native store as `backingStore`. That seam, and the iOS eviction reason behin
 | `webSqliteRuntime.ts` | The lazy, memoized `sql.js` + WASM loader the adapter opens on its first storage call (IMP-552). |
 | `webSqlitePhotoReads.ts` | The six photo data-URL readers (animal gallery, feed-bag tag, ledger receipt), taking the database and fallback snapshot as parameters (IMP-552). |
 | `storageAdapter.ts` | The `StorageAdapter` contract the UI consumes. |
+| `activeWorkspaceAdapter.ts` | The one open adapter handle: a setter the store calls where it builds the adapter and a getter `@app/ports/storageStress` reads for the Admin Storage Stress page. Two importers only, guarded by `npm run verify:active-adapter`. |
 
 `applySchemaMigrations` and `readSqliteUserVersion` live in `webSqliteSchema.ts` and are re-exported
 from `webSqliteAdapter.ts` for diagnostics and upgrade gating. Persistence may be delegated to an injected `IStorageAdapter`
@@ -65,11 +68,13 @@ evictable IndexedDB.
 | `pwaUpdateManager.ts` | Manual service-worker update governor (`auto` / `notify` / `pinned`), uncached upgrade gate, single-reload handshake. |
 | `themeColorSync.ts` | Pins the `theme-color` meta to the app’s own light/dark choice by collapsing the pre-script `prefers-color-scheme` copies into one. |
 | `deviceCapabilityDetector.ts` | Hardware/feature signal collection and per-device dismissal state. |
+| `bootLog.ts` | The boot and crash record: one entry per opening (rows found, seconds, outcome) and one per notice or crash, in a 20-entry localStorage ring written before the database opens. |
 | `crashLogger.ts` | Uncaught-error capture, global handlers, and diagnostic event logging. |
 | `crashLogStore.ts` | Diagnostic ring buffer, IndexedDB log store, retention pruning, memory sampling, and async error toasts. |
 | `reminderScheduler.ts` | Persisted reminder opt-in (`pedigree.reminders.v1`), OS notification permission mapping, snoozes, the delivered-key watermark and delivery of the due batch. |
 | `vetDocsFolder.ts` | Read-only File System Access folder pointer plus external-backup reminder state. |
 | `weatherForecast.ts` | Opt-in, offline-safe, keyless forecast client with a bounded timeout. |
+| `writeAccounting.ts` | The running total of bytes the database wrote since a reset, fed by the adapter's one persistence seam and read by the Storage Stress page for its per-run figure. |
 
 ## Media and capture
 

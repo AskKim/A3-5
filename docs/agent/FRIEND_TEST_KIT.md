@@ -27,7 +27,7 @@ about a minute.
 
 1. `Name your workspace`: type a name, or leave it blank to keep `My Workspace`. Tap `Continue`.
 2. `Choose your species`: tap `Rabbit`. Tap `Continue`.
-3. `Choose how to start`: leave `Add your first animal` chosen. Tap `Finish setup`.
+3. `Choose how to start`: tap `Add your first animal`. The starter herd is chosen for you, but this kit adds its own animal, so pick the empty workspace. Tap `Finish setup`.
 
 - If it worked: you land on `My Workspace — All Species` and a message says
   `Workspace ready. Register your first animal when you are.`

@@ -77,6 +77,8 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `AsyncErrorToastHost.tsx` | The non-blocking notice when a background job fails or pauses. |
 | `ShellModals.tsx` | The four app-level lazy dialogs the shell opens: calendar sync, storage recovery, health library and documentation. |
 | `StorageWarningBanner.tsx` | The strip that says storage refused a save or lost a database, and to export a backup. |
+| `saveFailureScope.ts` | Which save area a failed save belongs to, from the action label the reporter carries ("save location R-04" -> cages, "save Weight entry" -> care); first match wins, and an area the line never claims falls through to `screen`. Lazy, beside the line, so the boot store keeps only the label. |
+| `SaveFailureNotice.tsx` | The short "Not saved. Open the warning." line, mounted once per save area with that area's `SaveFailureScope`. It sticks to the bottom of its own area, so a keeper scrolled down a long screen still sees it, and its button brings the full message in the banner into view. |
 | `DialogShell.tsx` | The one overlay element every dialog renders: `role="dialog"`, `aria-modal`, the accessible name and backdrop dismissal, with focus trapping left to `useAccessibleDialog`. |
 | `PrimaryNav.tsx` | The desktop primary navigation: real anchors, filtered once, and the parent route lit for a nested screen. |
 | `MobileBottomNav.tsx` | The phone bottom bar: one grid track per rendered button, safe-area and 44px targets from the shell CSS, parent lit for a nested screen. |
@@ -193,6 +195,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `ImageCompressionNotice.tsx` | What the chosen image quality costs in storage. |
 | `DevelopmentScreen.tsx` | The developer/troubleshooting console workspaces. |
 | `DevelopmentErrorBoundary.tsx` | Fault containment for those developer screens. |
+| `BootLogPanel.tsx` | The "Boot and crash log" card beside Logs & Support: the last twenty openings and every boot notice in full, newest first, with one button that copies the whole record as plain text. |
 | `DiagnosticsAndSupportPanel.tsx` | Crash and memory collection into one support file; the composition shell over the nine `diagnostics/` cards and the group guards. |
 | `diagnostics/useDiagnosticsBindings.ts` | Every hook, handler, probe, lock and reset-phrase gate behind the diagnostics panel, returning one typed binding bag. |
 | `diagnostics/diagnosticsTypes.ts` | The diagnostics props interface and the live-log filter union. |
@@ -212,6 +215,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `AdminScreen.tsx` | The owner's toolkit: a list of doors to the prompts directory, the suggestion backlog, the module reference and the workflows directory (all four leave Settings). Hiding `admin` takes the page and every screen it owns with it. |
 | `AdminWorkflowsScreen.tsx` | The Admin -> Workflows page: every GitHub workflow grouped by the work it does, each row opening that file's own `PART 1 — FOR HUMANS` summary and saying plainly when a workflow has none. Read-only, owned by `admin` through the `workflows` module. |
 | `ModuleReferenceScreen.tsx` | The module chart: a read-only table of every registered module in four groups — framework, framework modules that travel with Admin, content, and the modules that cannot be hidden — each with what hiding it really does, plus a quick jump to any group. Owned by `admin`. |
+| `StorageStressPage.tsx` | The Admin Storage Stress tool: four named sizes that write generated herd rows into their own species, Clear in its own "Remove the set" section, Export, a progress line and a report that names quota, a refused contiguous block or a crash. Detonate and Clear each ask once, in the page, before they act; a safe size runs on one press. Drawn inside the Admin chunk, so it leaves a build with Admin. |
 | `HumanAttentionRegisterPage.tsx` | The owner's tick-list page, opened in place from Admin: release checks, owner-only decisions, accounts and secrets, repository settings, device proofs, and a read-only note of the agent queue. Ticks are local convenience only. Rendered inside the `admin` chunk; `verify:human-register` keeps its rows current. |
 | `RunPage.tsx` | The Admin run page, opened in place: the four plan counts from the committed `adminPlanRunSummary` snapshot, the queue plan by plan, and two short Markdown blocks that point at `docs/decisions/decisions.json` and state whose permissions the page talks about. Read-only — no store, no writes; the admin module hides it in the live build. |
 | `ModuleBadgeInspector.tsx` | The off-by-default Module Badge inspector: a locally remembered switch plus the pill every route screen and every route-less panel (health reference, calendar modals, OCR, binder, backup vault) renders, printing its exact `AppModuleId` so an unfinished screen can be found before a release; a panel whose header corner already holds a control takes the pill inline instead of over it. Shell routes that are not modules render no badge, and the shared print modal prints one only for the preview that names its module. |
@@ -266,6 +270,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `speciesDashboard/TaskRowChrome.tsx` | One chore row's header (checkoff slot, title, due date, animal link, "opened from calendar" note) and its calendar/copy/delete buttons — presentational, with the flags and handlers kept by the screen. |
 | `speciesDashboard/TaskCheckoffTray.tsx` | A breeding chore row's checkoff — the palpation outcome buttons and the birth tray that records live/stillborn counts — presentational, with the open tray and its fields kept by the screen. |
 | `speciesDashboard/NewTaskForm.tsx` | The Add Chore form under the task board — presentational, with the field state kept by the screen. |
+| `speciesDashboard/SpeciesTaskListPrintButton.tsx` | The "Print list" button beside the List / Gantt toggle — opens the one-page print preview of the open chores; it owns the preview's open state and loads the shared preview modal lazily, so the hub's chunk does not grow. |
 | `speciesDashboard/SpeciesPulseStrip.tsx` | The species dashboard's summary metrics, hide control and route cards. |
 | `speciesDashboard/SpeciesAttentionAlerts.tsx` | The needs-attention and over-capacity notices. |
 | `speciesDashboard/CertificateLightbox.tsx` | The E-Leg certificate dialog, driven by the screen's accessible-dialog ref. |

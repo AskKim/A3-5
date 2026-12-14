@@ -8,7 +8,7 @@
  * outdated with a Reload — and that hiding the `admin` module removes the entry entirely.
  */
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   AdminBuildStamp,
@@ -72,6 +72,59 @@ describe('AdminBuildStamp', () => {
     const stamp = await screen.findByRole('status', { name: 'Build version' });
     expect(stamp.textContent).toContain('up to date');
     expect(screen.queryByRole('button', { name: /Reload/i })).toBeNull();
+  });
+
+  it('always offers a check for update control, even when the copy reads up to date', async () => {
+    adminEnabled.mockReturnValue(true);
+    stubBuildJson({ entry: `assets/${RUNNING_BUILD_ENTRY}`, builtAt: '2026-11-30T15:51:21.348Z' });
+
+    render(<AdminBuildStamp />);
+
+    const stamp = await screen.findByRole('status', { name: 'Build version' });
+    expect(stamp.textContent).toContain('up to date');
+    expect(screen.getByRole('button', { name: /check for update/i })).toBeTruthy();
+  });
+
+  it('asks build.json again on demand and shows the reload when the server moved on', async () => {
+    adminEnabled.mockReturnValue(true);
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ entry: `assets/${RUNNING_BUILD_ENTRY}` }), { status: 200 })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ entry: 'assets/index-NEWBUILD77.js' }), { status: 200 })
+      );
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<AdminBuildStamp />);
+    await screen.findByText(/up to date/);
+
+    fireEvent.click(screen.getByRole('button', { name: /check for update/i }));
+
+    // The press is a real question to the server, and the answer is the existing notice.
+    await waitFor(() => expect(screen.getByText(/Outdated copy/i)).toBeTruthy());
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('button', { name: /Reload/i })).toBeTruthy();
+  });
+
+  it('says so plainly when an on-demand check finds no newer build', async () => {
+    adminEnabled.mockReturnValue(true);
+    const payload = { entry: `assets/${RUNNING_BUILD_ENTRY}`, builtAt: '2026-11-30T15:51:21.348Z' };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify(payload), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(payload), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<AdminBuildStamp />);
+    await screen.findByText(/up to date/);
+
+    fireEvent.click(screen.getByRole('button', { name: /check for update/i }));
+
+    await waitFor(() => expect(screen.getByText(/checked just now/i)).toBeTruthy());
+    expect(screen.getByText(/up to date/)).toBeTruthy();
+    expect(screen.queryByText(/Outdated copy/i)).toBeNull();
   });
 
   it('flags an outdated copy and offers a reload when the entry differs', async () => {

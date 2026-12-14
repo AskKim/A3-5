@@ -15,6 +15,7 @@ import { Archive, ArchiveRestore, ArrowRightLeft, Printer, Trash2, TrendingUp } 
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
+import { SaveFailureNotice } from '../SaveFailureNotice';
 
 export interface HerdBulkActionBarProps {
   checkedIds: string[];
@@ -158,6 +159,9 @@ export function HerdBulkActionBar({
       </div>
     </div>
   )}
+
+    {/* Outside the ticked-row guard: a failed archive clears the selection, and the line must stay. */}
+    <SaveFailureNotice scope="herd" />
     </>
   );
 }

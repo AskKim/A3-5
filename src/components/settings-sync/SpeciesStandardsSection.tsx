@@ -281,7 +281,7 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
                           Default Pedigree Depth
                         </span>
                         <div className="grid grid-cols-4 gap-1.5">
-                          {([3, 4, 5, 6] as const).map((g) => (
+                          {([5, 6] as const).map((g) => (
                             <button
                               key={g}
                               type="button"

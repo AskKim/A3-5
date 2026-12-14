@@ -1,0 +1,1278 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The Admin Storage Stress page. Four buttons write named amounts of fake herd
+ * data into their own species so the owner can find where a tight device breaks, one Detonate button
+ * does it in one go, and Clear removes exactly what this tool made.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Admin Storage Stress page (`StorageStressPage`).
+ *
+ * Mounted by `AdminScreen` as a full-page view inside the admin cluster, like
+ * `LostAndFoundPage` and `HumanAttentionRegisterPage`: it costs no module id and no route, it is
+ * imported only by `AdminScreen`, and it therefore leaves the build when `admin` is hidden (the
+ * admin route screen is stubbed whole). `src/app/__tests__/storageStressHiding.test.ts` holds that
+ * line.
+ *
+ * The page is the only importer of `@domain/storageStress`, so nothing is generated at boot, on a
+ * timer, or in the sample-data path.
+ *
+ * Safety rules this file must keep:
+ * - It writes only into `STRESS_SPECIES`, its own workspace, and only rows carrying the marker.
+ * - Before writing it refuses when that species already holds a keeper row, and shows the count.
+ * - Before writing it takes a local backup through the app's own rolling-vault path, and refuses
+ *   when that path is unavailable. It says on screen when the backup finished.
+ * - It never catches a failure silently: every failure is named and shown with its numbers.
+ *
+ * Writes go through `runStorageStressBatch`, the store's one passthrough to the open adapter, so the
+ * page never opens a second database connection.
+ */
+
+import { AlertTriangle, ArrowLeft, Download, Flame, Gauge, ShieldCheck, Trash2 } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  STORAGE_STRESS_PRESETS,
+  STRESS_SPECIES,
+  buildStorageStressDataset,
+  classifyStorageStressFailure,
+  countClearableRows,
+  countKeeperRowsInStressWorkspace,
+  countStorageStressRows,
+  describeStorageStressSpaceRefusal,
+  estimateStorageStressRunBytes,
+  findStorageStressPreset,
+  formatStorageStressBytes,
+  isStorageStressRowId,
+  selectStorageStressIds,
+  type StorageStressCounts,
+  type StorageStressDataset,
+  type StorageStressFailureKind,
+  type StorageStressPresetId,
+} from '../domain/storageStress';
+import { removeStressRun, writeStressRun } from '../app/storageStressRun';
+import type {
+  Animal,
+  AnimalPhoto,
+  BreedingRecord,
+  SpeciesProfile,
+  WorkspaceSnapshot,
+} from '../domain/models';
+import type { WorkspaceStoreShellFacade } from '../hooks/workspaceStore/storeFacades';
+import { exportWorkspaceBackupJson } from '../domain/syncAndExports';
+import {
+  STORAGE_STRESS_STORAGE_PORT,
+  getStorageStressAdapter,
+  type StorageStressAdapterPort,
+} from '../app/ports/storageStress';
+import { downloadTextFile } from '../utils/webFileActions';
+// Plain content, edited by the owner: the outside storage tools this page only links to.
+import STORAGE_STRESS_SITES_RAW from '../app/adminDocs/storageStressSites.json?raw';
+
+/** The store members this page is allowed to reach, named through the app's store facades. */
+export type StorageStressStorePort = Pick<WorkspaceStoreShellFacade, 'snapshot'>;
+
+interface StorageStressPageProps {
+  /** Closes the page and returns to the Admin room. */
+  onBackToAdmin: () => void;
+  /** Passed from the Admin screen; absent only in a bare render test. */
+  store: StorageStressStorePort;
+}
+
+/** One fixed key: the synchronous record of a run, so a hard crash cannot take it with it. */
+const LAST_RUN_KEY = 'pedigree.storageStress.lastRun.v1';
+
+/** How often the record is refreshed while a run goes. At most a second apart. */
+const HEARTBEAT_MS = 900;
+
+/**
+ * A run that makes no progress for this long is stopped and named. Detonate measured 56 seconds on a
+ * phone; five minutes of silence is a device that has stopped answering, not a slow write. Without
+ * this the page sat with the bar full and Detonate greyed out, with no message and no way back.
+ */
+const RUN_STALL_MS = 5 * 60_000;
+
+const CARD_CLASS =
+  'rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5';
+const BUTTON_CLASS =
+  'min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center justify-center gap-1.5';
+
+type RunPhase =
+  | 'idle'
+  | 'backup'
+  | 'building'
+  | 'writing'
+  | 'removing'
+  | 'estimate'
+  | 'done'
+  | 'failed';
+
+/** The plain word each size prints, on its button and in every report. */
+const PRESET_LABELS: Record<StorageStressPresetId, string> = {
+  small: 'Small',
+  medium: 'Medium',
+  large: 'Large',
+  detonate: 'Detonate',
+};
+
+/** One plain sentence per size, shown on the button before it runs. */
+const PRESET_NOTES: Record<StorageStressPresetId, string> = {
+  small: 'Quick check. Safe on any device, and the right place to start.',
+  medium: 'A mid-range phone will pause while it writes.',
+  large: 'A modern phone may stall. Clear it afterwards.',
+  detonate: 'The largest set, in one go. Expect the app to fail. That is the measurement.',
+};
+
+interface RunReport {
+  readonly presetId: StorageStressPresetId;
+  readonly rows: number;
+  readonly elapsedMs: number;
+  readonly bytesOnDisk: number | null;
+  readonly estimateUnsupported: boolean;
+  /** Bytes the database wrote during this run, counted at the adapter's one persistence seam. */
+  readonly bytesWritten: number;
+  /** Rows of this set that were already on disk when the run started. */
+  readonly rowsAlreadyOnDisk: number;
+}
+
+interface FailureReport {
+  readonly kind: StorageStressFailureKind;
+  readonly message: string;
+  readonly rows: number;
+  readonly presetId: StorageStressPresetId;
+}
+
+/** The record a hard crash must not take with it. */
+interface LastRunRecord {
+  readonly schema: 1;
+  /** The capability-card line, so a report from a borrowed phone carries its tier. */
+  readonly deviceLine: string;
+  readonly presetId: StorageStressPresetId;
+  readonly startedAtIso: string;
+  /** When the record was last refreshed; the close of the last heartbeat. */
+  readonly heartbeatAtIso: string;
+  readonly rowsWritten: number;
+  readonly elapsedMs: number;
+  /** `null` while the run is open: this is what marks a run the page never closed. */
+  readonly endedAtIso: string | null;
+  readonly endedAs: 'finished' | 'failed' | null;
+}
+
+/**
+ * Writes the record synchronously, so nothing is queued behind the database write that is about to
+ * die. Returns false when the browser will not take it: a full or blocked localStorage.
+ */
+function writeLastRunRecord(record: LastRunRecord): boolean {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return false;
+    window.localStorage.setItem(LAST_RUN_KEY, JSON.stringify(record));
+    return true;
+  } catch {
+    // The caller turns false into the "no room for the run record" refusal on screen.
+    return false;
+  }
+}
+
+/** Reads the record, or `null` when there is none or it cannot be trusted. */
+function readLastRunRecord(): LastRunRecord | null {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return null;
+    const raw = window.localStorage.getItem(LAST_RUN_KEY);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return null;
+    const record = parsed as Record<string, unknown>;
+    if (typeof record.deviceLine !== 'string') return null;
+    if (typeof record.presetId !== 'string') return null;
+    if (!findStorageStressPreset(record.presetId)) return null;
+    if (typeof record.startedAtIso !== 'string') return null;
+    if (typeof record.heartbeatAtIso !== 'string') return null;
+    const rowsWritten = Number(record.rowsWritten);
+    const elapsedMs = Number(record.elapsedMs);
+    if (!Number.isFinite(rowsWritten) || !Number.isFinite(elapsedMs)) return null;
+    const endedAtIso = typeof record.endedAtIso === 'string' ? record.endedAtIso : null;
+    const endedAs =
+      record.endedAs === 'finished' || record.endedAs === 'failed' ? record.endedAs : null;
+    return {
+      schema: 1,
+      deviceLine: record.deviceLine,
+      presetId: record.presetId as StorageStressPresetId,
+      startedAtIso: record.startedAtIso,
+      heartbeatAtIso: record.heartbeatAtIso,
+      rowsWritten,
+      elapsedMs,
+      endedAtIso,
+      endedAs,
+    };
+  } catch {
+    // A corrupt record only costs the last-run panel.
+    return null;
+  }
+}
+
+/** One outside storage tool, as the content file lists it. */
+interface OutsideTool {
+  readonly id: string;
+  readonly name: string;
+  readonly url: string;
+  readonly does: string;
+  readonly tidiesUp: string;
+}
+
+/** Parses the plain content file; a broken file shows no rows instead of breaking the page. */
+function readOutsideTools(raw: string): { notice: string; tools: readonly OutsideTool[] } {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return { notice: '', tools: [] };
+    const source = parsed as { notice?: unknown; sites?: unknown };
+    const notice = typeof source.notice === 'string' ? source.notice : '';
+    const list = Array.isArray(source.sites) ? source.sites : [];
+    const tools: OutsideTool[] = [];
+    for (const entry of list) {
+      if (!entry || typeof entry !== 'object') continue;
+      const row = entry as Record<string, unknown>;
+      if (typeof row.id !== 'string' || typeof row.name !== 'string') continue;
+      if (typeof row.url !== 'string' || !/^https:\/\//.test(row.url)) continue;
+      tools.push({
+        id: row.id,
+        name: row.name,
+        url: row.url,
+        does: typeof row.does === 'string' ? row.does : '',
+        tidiesUp: typeof row.tidiesUp === 'string' ? row.tidiesUp : '',
+      });
+    }
+    return { notice, tools };
+  } catch {
+    // A broken content file shows no rows; the section still says nothing here is ours.
+    return { notice: '', tools: [] };
+  }
+}
+
+/**
+ * One question and two buttons, in the page rather than a browser dialog: it can be read by a
+ * screen reader, cancelled, and tested. Nothing destructive runs until the keeper answers.
+ */
+function ConfirmPress({
+  question,
+  detail,
+  confirmLabel,
+  cancelLabel,
+  onConfirm,
+  onCancel,
+}: {
+  readonly question: string;
+  readonly detail: string;
+  readonly confirmLabel: string;
+  readonly cancelLabel: string;
+  readonly onConfirm: () => void;
+  readonly onCancel: () => void;
+}): React.ReactElement {
+  return (
+    <div
+      role="alertdialog"
+      aria-label={question}
+      className="space-y-2 rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] p-3"
+    >
+      <p className="text-xs font-semibold leading-relaxed text-[var(--workspace-ink)]">
+        {question}
+      </p>
+      <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">{detail}</p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={onConfirm} className={`${BUTTON_CLASS} font-bold`}>
+          <span>{confirmLabel}</span>
+        </button>
+        <button type="button" onClick={onCancel} className={BUTTON_CLASS}>
+          <span>{cancelLabel}</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Lets the browser paint between chunks, so a long run never looks like a hang. */
+function yieldToUi(): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
+}
+
+function formatBytes(bytes: number | null): string {
+  if (bytes === null || !Number.isFinite(bytes)) return 'not reported';
+  if (bytes < 1024) return `${bytes} B`;
+  const units = ['KiB', 'MiB', 'GiB', 'TiB'];
+  let value = bytes / 1024;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+  return `${value.toFixed(value >= 10 ? 0 : 1)} ${units[unit]}`;
+}
+
+function formatDuration(ms: number): string {
+  if (ms < 1000) return `${Math.max(0, Math.round(ms))} ms`;
+  const seconds = ms / 1000;
+  if (seconds < 60) return `${seconds.toFixed(1)} s`;
+  const minutes = Math.floor(seconds / 60);
+  return `${minutes} min ${Math.round(seconds - minutes * 60)} s`;
+}
+
+/** The figure the finished panel leads with: one decimal, so two phones compare honestly. */
+function formatSeconds(ms: number): string {
+  return `${(Math.max(0, ms) / 1000).toFixed(1)} seconds`;
+}
+
+/** Rows divided by the run's seconds, rounded. */
+function rowsPerSecond(rows: number, elapsedMs: number): number {
+  if (elapsedMs <= 0) return 0;
+  return Math.round(rows / (elapsedMs / 1000));
+}
+
+/** The image bytes a preset promises, or `null` for an id this build does not carry. */
+function presetPhotoBytes(presetId: StorageStressPresetId): number | null {
+  const preset = findStorageStressPreset(presetId);
+  return preset ? preset.counts.photos * preset.counts.photoBytes : null;
+}
+
+/** What one button writes, as the button prints it. */
+function describeCounts(counts: StorageStressCounts): string {
+  return `${counts.animals.toLocaleString('en-US')} animals · ${counts.breedings.toLocaleString(
+    'en-US'
+  )} litters · ${counts.weighIns.toLocaleString('en-US')} weigh-ins · ${counts.photos.toLocaleString(
+    'en-US'
+  )} photos (${formatBytes(counts.photos * counts.photoBytes)} of image)`;
+}
+
+function presetTotalRows(presetId: StorageStressPresetId): number {
+  const preset = findStorageStressPreset(presetId);
+  if (!preset) return 0;
+  // One row per animal, breeding and photo, plus the species profile. Weigh-ins live inside their
+  // breeding row, so they are not rows of their own (see `countStorageStressRows`).
+  return preset.counts.animals + preset.counts.breedings + preset.counts.photos + 1;
+}
+
+/** The dataset's rows as the tables they belong to, for write and delete alike. */
+interface StressRows {
+  readonly animals: readonly Animal[];
+  readonly breedings: readonly BreedingRecord[];
+  readonly photos: readonly AnimalPhoto[];
+}
+
+function rowsFromDataset(dataset: StorageStressDataset): StressRows {
+  return {
+    animals: dataset.animals,
+    breedings: dataset.breedings,
+    photos: dataset.photos,
+  };
+}
+
+/** Rows the live snapshot already holds for this tool, gathered for Export and Clear. */
+function rowsFromSnapshot(snapshot: WorkspaceSnapshot | null): StressRows {
+  if (!snapshot) return { animals: [], breedings: [], photos: [] };
+  return {
+    animals: snapshot.animals.filter((row) => isStorageStressRowId(row.id)),
+    breedings: snapshot.breedings.filter((row) => isStorageStressRowId(row.id)),
+    photos: (snapshot.animalPhotos ?? []).filter((row) => isStorageStressRowId(row.id)),
+  };
+}
+
+function mergeRows(primary: StressRows, extra: StressRows): StressRows {
+  const seenAnimals = new Set(primary.animals.map((row) => row.id));
+  const seenBreedings = new Set(primary.breedings.map((row) => row.id));
+  const seenPhotos = new Set(primary.photos.map((row) => row.id));
+  return {
+    animals: [
+      ...primary.animals,
+      ...extra.animals.filter((row) => !seenAnimals.has(row.id)),
+    ],
+    breedings: [
+      ...primary.breedings,
+      ...extra.breedings.filter((row) => !seenBreedings.has(row.id)),
+    ],
+    photos: [...primary.photos, ...extra.photos.filter((row) => !seenPhotos.has(row.id))],
+  };
+}
+
+export function StorageStressPage({ onBackToAdmin, store }: StorageStressPageProps) {
+  const snapshot = store?.snapshot ?? null;
+  const mountedRef = useRef(true);
+  const lastDatasetRef = useRef<StorageStressDataset | null>(null);
+  const [phase, setPhase] = useState<RunPhase>('idle');
+  const [activePreset, setActivePreset] = useState<StorageStressPresetId | null>(null);
+  const [rowsWritten, setRowsWritten] = useState(0);
+  const [rowsPlanned, setRowsPlanned] = useState(0);
+  const [elapsedMs, setElapsedMs] = useState(0);
+  const [report, setReport] = useState<RunReport | null>(null);
+  /** Only the keeper's own Dismiss removes the last numbers after a run. */
+  const [numbersDismissed, setNumbersDismissed] = useState(false);
+  const [failure, setFailure] = useState<FailureReport | null>(null);
+  const [refusal, setRefusal] = useState<{ count: number } | null>(null);
+  const [backupAt, setBackupAt] = useState<string | null>(null);
+  const [clearedReport, setClearedReport] = useState<{
+    rows: number;
+    elapsedMs: number;
+    /** Bytes the browser reported freed, or `null` when it will not say. */
+    freedBytes: number | null;
+  } | null>(null);
+  /** Rows Clear is removing and how many are left, so the panel counts down. */
+  const [clearPlanned, setClearPlanned] = useState(0);
+  const [clearDone, setClearDone] = useState(0);
+  const [rowsBeforeRun, setRowsBeforeRun] = useState(0);
+  /** The one sentence a run says when the device cannot hold it. */
+  const [spaceRefusal, setSpaceRefusal] = useState<string | null>(null);
+  /** The destructive press waiting for a yes. `null` means no question is open. */
+  const [pendingPress, setPendingPress] = useState<'detonate' | 'clear' | null>(null);
+  const [lastRun, setLastRun] = useState<LastRunRecord | null>(() => readLastRunRecord());
+  const [recordRefused, setRecordRefused] = useState(false);
+  const rowsWrittenRef = useRef(0);
+  const lastHeartbeatRef = useRef(0);
+  const lastProgressAtRef = useRef(0);
+  const recordBaseRef = useRef<{
+    deviceLine: string;
+    presetId: StorageStressPresetId;
+    startedAtIso: string;
+  } | null>(null);
+
+  const busy = phase !== 'idle' && phase !== 'done' && phase !== 'failed';
+
+  /**
+   * The live counter and its time stay on screen after a run ends, so the keeper can write the
+   * figure down or compare it with another phone. A finished panel may scroll away; these numbers
+   * do not disappear on their own.
+   */
+  const showLastNumbers =
+    !busy && !numbersDismissed && rowsPlanned > 0 && (report !== null || failure !== null);
+  const promisedPhotoBytes = report ? presetPhotoBytes(report.presetId) : null;
+
+  /**
+   * The one open adapter, or a named refusal. Never a silent no-op. The handle comes from the page's
+   * own port, which reads the registry the store publishes: no store key, no second connection.
+   */
+  const requireAdapter = useCallback((): StorageStressAdapterPort => {
+    const adapter = getStorageStressAdapter();
+    if (!adapter) throw new Error('The local database is not open.');
+    return adapter;
+  }, []);
+  const startedAtRef = useRef(0);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (timerRef.current !== null) clearInterval(timerRef.current);
+    };
+  }, []);
+
+  const keeperRows = useMemo(
+    () => countKeeperRowsInStressWorkspace(snapshot),
+    [snapshot]
+  );
+
+  /** What the Detonate question promises, in the same figures the run and its report use. */
+  const detonateRows = presetTotalRows('detonate');
+  const detonateNeedsBytes = estimateStorageStressRunBytes('detonate');
+
+  const snapshotMarkedCount = useMemo(() => {
+    const ids = selectStorageStressIds(snapshot);
+    return ids.animalIds.length + ids.breedingIds.length + ids.photoIds.length + ids.profileIds.length;
+  }, [snapshot]);
+
+  const deviceLine = useMemo(() => STORAGE_STRESS_STORAGE_PORT.describeDevice(), []);
+
+  const outsideTools = useMemo(
+    () => readOutsideTools(STORAGE_STRESS_SITES_RAW),
+    []
+  );
+
+  /**
+   * Writes the run record again: synchronously, so a run that kills the tab leaves its own last
+   * heartbeat behind. `endedAs` closes the record instead of leaving it open.
+   */
+  const persistRun = useCallback((endedAs: 'finished' | 'failed' | null) => {
+    const base = recordBaseRef.current;
+    if (!base) return;
+    const nowIso = new Date().toISOString();
+    writeLastRunRecord({
+      schema: 1,
+      deviceLine: base.deviceLine,
+      presetId: base.presetId,
+      startedAtIso: base.startedAtIso,
+      heartbeatAtIso: nowIso,
+      rowsWritten: rowsWrittenRef.current,
+      elapsedMs: Math.max(0, Date.now() - startedAtRef.current),
+      endedAtIso: endedAs === null ? null : nowIso,
+      endedAs,
+    });
+  }, []);
+
+  const startTimer = useCallback(() => {
+    startedAtRef.current = Date.now();
+    lastHeartbeatRef.current = startedAtRef.current;
+    lastProgressAtRef.current = startedAtRef.current;
+    setElapsedMs(0);
+    if (timerRef.current !== null) clearInterval(timerRef.current);
+    timerRef.current = setInterval(() => {
+      if (!mountedRef.current) return;
+      const now = Date.now();
+      setElapsedMs(now - startedAtRef.current);
+      if (now - lastHeartbeatRef.current >= HEARTBEAT_MS) {
+        lastHeartbeatRef.current = now;
+        persistRun(null);
+      }
+      if (now - lastProgressAtRef.current >= RUN_STALL_MS) {
+        // The device stopped answering. Stop spinning, keep what was written, and say so.
+        if (timerRef.current !== null) {
+          clearInterval(timerRef.current);
+          timerRef.current = null;
+        }
+        persistRun('failed');
+        setFailure({
+          kind: 'write',
+          message: `The device stopped responding for ${Math.round(RUN_STALL_MS / 60_000)} minutes, so this run was stopped. The rows it wrote are kept; Clear removes them.`,
+          rows: rowsWrittenRef.current,
+          presetId: recordBaseRef.current?.presetId ?? 'small',
+        });
+        setPhase('failed');
+      }
+    }, 200);
+  }, [persistRun]);
+
+  const stopTimer = useCallback((finalMs: number) => {
+    if (timerRef.current !== null) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    setElapsedMs(finalMs);
+  }, []);
+
+  const readStorageEstimate = useCallback(
+    () => STORAGE_STRESS_STORAGE_PORT.readUsageBytes(),
+    []
+  );
+
+  const handleRun = useCallback(
+    async (presetId: StorageStressPresetId) => {
+      if (busy) return;
+      setPendingPress(null);
+      const dataset = buildStorageStressDataset(presetId);
+      if (!dataset) return;
+
+      const keeper = countKeeperRowsInStressWorkspace(snapshot);
+      if (keeper > 0) {
+        setRefusal({ count: keeper });
+        setFailure(null);
+        setReport(null);
+        return;
+      }
+      // Fail fast, in words, before the disk is full: one sentence with the free space, the space
+      // needed and the two ways forward. Nothing is written, not even the run record.
+      const neededBytes = estimateStorageStressRunBytes(presetId);
+      const storageEstimate = await STORAGE_STRESS_STORAGE_PORT.readStorageEstimate().catch(
+        () => null
+      );
+      if (storageEstimate) {
+        const freeBytes = Math.max(0, storageEstimate.quotaBytes - storageEstimate.usageBytes);
+        if (freeBytes < neededBytes) {
+          setSpaceRefusal(describeStorageStressSpaceRefusal({ freeBytes, neededBytes }));
+          setFailure(null);
+          setReport(null);
+          setPhase('idle');
+          return;
+        }
+      }
+      setSpaceRefusal(null);
+
+      // The record goes down before anything else, so a run that kills the tab still names itself.
+      const startedAtIso = new Date().toISOString();
+      recordBaseRef.current = { deviceLine, presetId, startedAtIso };
+      rowsWrittenRef.current = 0;
+      const recorded = writeLastRunRecord({
+        schema: 1,
+        deviceLine,
+        presetId,
+        startedAtIso,
+        heartbeatAtIso: startedAtIso,
+        rowsWritten: 0,
+        elapsedMs: 0,
+        endedAtIso: null,
+        endedAs: null,
+      });
+      if (!recorded) {
+        recordBaseRef.current = null;
+        setRecordRefused(true);
+        setPhase('idle');
+        return;
+      }
+
+      setRecordRefused(false);
+      setLastRun(null);
+      setRefusal(null);
+      setFailure(null);
+      setReport(null);
+      setClearedReport(null);
+      setBackupAt(null);
+      setNumbersDismissed(false);
+      setActivePreset(presetId);
+      setRowsWritten(0);
+      setRowsPlanned(presetTotalRows(presetId));
+      // Rows already in the set are not rows this run wrote; the progress line names both.
+      setRowsBeforeRun(snapshotMarkedCount);
+      setClearPlanned(0);
+      setClearDone(0);
+      setPhase('backup');
+      startTimer();
+
+      let written = 0;
+      try {
+        if (!STORAGE_STRESS_STORAGE_PORT.hasLocalBackupStore()) {
+          throw new Error(
+            'This browser has no local backup store, so a pre-run backup cannot be taken.'
+          );
+        }
+        if (snapshot) {
+          await STORAGE_STRESS_STORAGE_PORT.saveRollingBackup(snapshot);
+        }
+        if (!mountedRef.current) return;
+        setBackupAt(new Date().toLocaleTimeString());
+
+        setPhase('building');
+        await yieldToUi();
+        lastDatasetRef.current = dataset;
+
+        setPhase('writing');
+        const adapter = requireAdapter();
+        // Only the rows count from here: the pre-run backup is not part of what this set cost.
+        STORAGE_STRESS_STORAGE_PORT.resetRunBytesWritten();
+        written = await writeStressRun(adapter, dataset, (done) => {
+          rowsWrittenRef.current = done;
+          lastProgressAtRef.current = Date.now();
+          if (mountedRef.current) setRowsWritten(done);
+        });
+
+        setPhase('estimate');
+        const bytesOnDisk = await readStorageEstimate();
+        const bytesWritten = STORAGE_STRESS_STORAGE_PORT.readRunBytesWritten();
+        const elapsed = Date.now() - startedAtRef.current;
+        persistRun('finished');
+        if (!mountedRef.current) return;
+        stopTimer(elapsed);
+        setReport({
+          presetId,
+          rows: written,
+          elapsedMs: elapsed,
+          bytesOnDisk,
+          estimateUnsupported: bytesOnDisk === null,
+          bytesWritten,
+          rowsAlreadyOnDisk: snapshotMarkedCount,
+        });
+        setPhase('done');
+      } catch (error) {
+        // Not silent: the failure is named on screen and closed in the run record.
+        const named = classifyStorageStressFailure(error);
+        const elapsed = Date.now() - startedAtRef.current;
+        persistRun('failed');
+        if (!mountedRef.current) return;
+        // The phase always settles. A failure that returned early left the page busy for ever:
+        // the bar full, the counter frozen and every button greyed with no message.
+        stopTimer(elapsed);
+        setFailure({ kind: named.kind, message: named.message, rows: written, presetId });
+        setPhase('failed');
+      }
+    },
+    [
+      busy,
+      deviceLine,
+      persistRun,
+      readStorageEstimate,
+      requireAdapter,
+      snapshot,
+      snapshotMarkedCount,
+      startTimer,
+      store,
+      stopTimer,
+    ]
+  );
+
+  const handleClear = useCallback(async () => {
+    if (busy) return;
+    setPendingPress(null);
+    setFailure(null);
+    setReport(null);
+    setClearedReport(null);
+    setRefusal(null);
+    setNumbersDismissed(false);
+    const fromSnapshot = rowsFromSnapshot(snapshot);
+    const fromDataset = lastDatasetRef.current
+      ? rowsFromDataset(lastDatasetRef.current)
+      : { animals: [], breedings: [], photos: [] };
+    const merged = mergeRows(fromSnapshot, fromDataset);
+    const profileIds: string[] = (snapshot?.speciesProfiles ?? [])
+      .filter((row) => isStorageStressRowId(row.id))
+      .map((row) => row.id);
+    if (lastDatasetRef.current) {
+      const datasetProfile = lastDatasetRef.current.speciesProfile.id;
+      if (!profileIds.includes(datasetProfile)) profileIds.push(datasetProfile);
+    }
+    if (
+      merged.animals.length === 0 &&
+      merged.breedings.length === 0 &&
+      merged.photos.length === 0 &&
+      profileIds.length === 0
+    ) {
+      return;
+    }
+    const totalRows =
+      merged.animals.length + merged.breedings.length + merged.photos.length + profileIds.length;
+    const usageBefore = await STORAGE_STRESS_STORAGE_PORT.readUsageBytes().catch(() => null);
+    setSpaceRefusal(null);
+    setClearPlanned(totalRows);
+    setClearDone(0);
+    setPhase('removing');
+    startTimer();
+    try {
+      const adapter = requireAdapter();
+      const removed = await removeStressRun(
+        adapter,
+        {
+          animalIds: merged.animals.map((row) => row.id),
+          breedingIds: merged.breedings.map((row) => row.id),
+          photoIds: merged.photos.map((row) => row.id),
+          profileIds,
+        },
+        (done) => {
+          lastProgressAtRef.current = Date.now();
+          if (mountedRef.current) setClearDone(done);
+        }
+      );
+      lastDatasetRef.current = null;
+      // The app keeps a second, whole-workspace copy as the JSON fallback mirror, photo text
+      // included. Deleting the marked rows leaves its bytes on disk, which is why Clear freed so
+      // little; the mirror is regenerated on the next write, so it can go.
+      await STORAGE_STRESS_STORAGE_PORT.releaseStressCopies().catch(() => undefined);
+      const usageAfter = await STORAGE_STRESS_STORAGE_PORT.readUsageBytes().catch(() => null);
+      const freedBytes =
+        usageBefore !== null && usageAfter !== null
+          ? Math.max(0, usageBefore - usageAfter)
+          : null;
+      const elapsed = Date.now() - startedAtRef.current;
+      stopTimer(elapsed);
+      setRowsWritten(0);
+      setClearDone(totalRows);
+      setClearedReport({ rows: removed, elapsedMs: elapsed, freedBytes });
+      setPhase('done');
+    } catch (error) {
+      // Not silent: Clear reports the refused delete on screen like a refused write.
+      const named = classifyStorageStressFailure(error);
+      const elapsed = Date.now() - startedAtRef.current;
+      stopTimer(elapsed);
+      setFailure({ kind: named.kind, message: named.message, rows: 0, presetId: 'small' });
+      setPhase('failed');
+    }
+  }, [busy, requireAdapter, snapshot, startTimer, store, stopTimer]);
+
+  const handleExport = useCallback(async () => {
+    if (busy || !snapshot) return;
+    const fromSnapshot = rowsFromSnapshot(snapshot);
+    const fromDataset = lastDatasetRef.current
+      ? rowsFromDataset(lastDatasetRef.current)
+      : { animals: [], breedings: [], photos: [] };
+    const merged = mergeRows(fromSnapshot, fromDataset);
+    if (
+      merged.animals.length === 0 &&
+      merged.breedings.length === 0 &&
+      merged.photos.length === 0
+    ) {
+      return;
+    }
+    const generatedProfile = lastDatasetRef.current ? lastDatasetRef.current.speciesProfile : null;
+    const profile =
+      generatedProfile ??
+      snapshot.speciesProfiles.find((row) => row.name === STRESS_SPECIES) ??
+      null;
+    const exportSnapshot: WorkspaceSnapshot = {
+      ...snapshot,
+      animals: [...merged.animals],
+      breedings: [...merged.breedings],
+      animalPhotos: [...merged.photos],
+      speciesProfiles: profile ? [profile] : [],
+    };
+    const json = exportWorkspaceBackupJson(exportSnapshot);
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    await downloadTextFile(`storage-stress-${stamp}.JSON`, json, 'application/json');
+  }, [busy, snapshot]);
+
+  const failureTitle = (kind: StorageStressFailureKind): string => {
+    if (kind === 'quota') return 'Quota exceeded';
+    if (kind === 'contiguous') return 'Storage engine refused one contiguous block';
+    return 'The write was refused';
+  };
+
+  const markedCount = countClearableRows({
+    snapshotMarkedCount,
+    rowsWrittenByThisPage: rowsWritten,
+    cleared: clearedReport !== null,
+  });
+
+  return (
+    <section className="space-y-5" aria-labelledby="storage-stress-title">
+      <header className={`${CARD_CLASS} flex flex-wrap items-start justify-between gap-3`}>
+        <div className="min-w-0 space-y-1">
+          <div className="flex items-center gap-2">
+            <Flame className="h-5 w-5 shrink-0 text-[var(--workspace-terracotta)]" aria-hidden="true" />
+            <h1
+              id="storage-stress-title"
+              className="font-display text-xl font-bold text-[var(--workspace-ink)]"
+            >
+              Storage Stress
+            </h1>
+          </div>
+          <p className="max-w-2xl text-xs leading-relaxed text-[var(--workspace-muted)]">
+            Writes fake herd records into their own species so you can see where this device breaks.
+            One owner keeps the database under <code className="font-mono">/db</code> in the browser
+            file system, or in IndexedDB on an older browser. Every save waits until it is written
+            and read back the same, and every screen sees the rows the moment they change.
+          </p>
+        </div>
+        <button type="button" onClick={onBackToAdmin} className={BUTTON_CLASS}>
+          <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>Back to Admin</span>
+        </button>
+      </header>
+
+      {lastRun ? (
+        <section
+          className={`${CARD_CLASS} space-y-1 ${
+            lastRun.endedAtIso === null ? 'border-[var(--workspace-danger)]' : ''
+          }`}
+          aria-labelledby="storage-stress-last-run-title"
+        >
+          <h2
+            id="storage-stress-last-run-title"
+            className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+          >
+            Last run
+          </h2>
+          <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">
+            Device: {lastRun.deviceLine}. Size: {PRESET_LABELS[lastRun.presetId]}. Last heartbeat:{' '}
+            {new Date(lastRun.heartbeatAtIso).toLocaleString()} with{' '}
+            {lastRun.rowsWritten.toLocaleString('en-US')} rows written in{' '}
+            {formatDuration(lastRun.elapsedMs)}.
+          </p>
+          <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+            {lastRun.endedAtIso === null
+              ? 'This run was cut off. The tab died or the device restarted before it finished. Clear the marked rows to recover the space.'
+              : lastRun.endedAs === 'failed'
+                ? `This run ended with a failure at ${new Date(lastRun.endedAtIso).toLocaleString()}.`
+                : `This run ended normally at ${new Date(lastRun.endedAtIso).toLocaleString()}.`}
+          </p>
+        </section>
+      ) : null}
+
+      <section className={`${CARD_CLASS} space-y-2`} aria-labelledby="storage-stress-workspace-title">
+        <h2
+          id="storage-stress-workspace-title"
+          className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+        >
+          Workspace: {STRESS_SPECIES}
+        </h2>
+        <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+          Its own species, created for this purpose. Every row it writes has the id prefix{' '}
+          <code className="font-mono">stress-</code> and the tag{' '}
+          <code className="font-mono">storage-stress-generated</code>, so Clear removes exactly these
+          rows and nothing else. Keeper rows found there:{' '}
+          <strong className="text-[var(--workspace-ink)]">{keeperRows}</strong>. Rows Clear will
+          remove now:{' '}
+          <strong className="text-[var(--workspace-ink)]">{markedCount}</strong>.
+        </p>
+        {keeperRows > 0 ? (
+          <p className="rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] p-3 text-[11px] leading-relaxed text-[var(--workspace-ink)]">
+            <strong>Refused:</strong> the {STRESS_SPECIES} species holds {keeperRows} row
+            {keeperRows === 1 ? '' : 's'} this tool did not make. This tool never writes into a
+            workspace that holds the keeper&apos;s records. Move those rows, then run again.
+          </p>
+        ) : null}
+        {refusal ? (
+          <p className="rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] p-3 text-[11px] leading-relaxed text-[var(--workspace-ink)]">
+            Refused before writing: {refusal.count} keeper row
+            {refusal.count === 1 ? '' : 's'} in {STRESS_SPECIES}. Nothing was written.
+          </p>
+        ) : null}
+        {spaceRefusal ? (
+          <p
+            role="alert"
+            className="rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] p-3 text-[11px] leading-relaxed text-[var(--workspace-ink)]"
+          >
+            <strong>Not started.</strong> {spaceRefusal}
+          </p>
+        ) : null}
+        {recordRefused ? (
+          <p className="rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] p-3 text-[11px] leading-relaxed text-[var(--workspace-ink)]">
+            <strong>No room for the run record.</strong> This browser&apos;s local storage is full, so
+            the page cannot write down what it is about to do. Nothing was written. Clear space,
+            then try again.
+          </p>
+        ) : null}
+      </section>
+
+      <section className={`${CARD_CLASS} space-y-3`} aria-labelledby="storage-stress-run-title">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2
+            id="storage-stress-run-title"
+            className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+          >
+            Write a set
+          </h2>
+          <span className="inline-flex items-center gap-1.5 text-[10px] font-mono text-[var(--workspace-muted)]">
+            <Gauge className="h-3.5 w-3.5" aria-hidden="true" />
+            {deviceLine}
+          </span>
+        </div>
+        <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+          Small is the default and the safest place to start. Each larger size says what it will do
+          before you press it. Nothing runs by itself.
+        </p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {STORAGE_STRESS_PRESETS.map((preset) => {
+            const isDetonate = preset.id === 'detonate';
+            const isSmall = preset.id === 'small';
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                disabled={busy || keeperRows > 0}
+                onClick={() => {
+                  if (isDetonate) {
+                    setPendingPress('detonate');
+                    return;
+                  }
+                  setPendingPress(null);
+                  void handleRun(preset.id);
+                }}
+                className={`${BUTTON_CLASS} flex-col items-start text-left disabled:opacity-50 ${
+                  isDetonate
+                    ? 'border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)]'
+                    : ''
+                }`}
+              >
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--workspace-ink)]">
+                  {isDetonate ? <Flame className="h-4 w-4" aria-hidden="true" /> : null}
+                  {PRESET_LABELS[preset.id]}
+                  {isSmall ? (
+                    <span className="rounded-full border border-[var(--workspace-sage)] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[var(--workspace-sage)]">
+                      Default
+                    </span>
+                  ) : null}
+                </span>
+                <span className="text-[10px] font-normal leading-relaxed text-[var(--workspace-muted)]">
+                  {describeCounts(preset.counts)}
+                </span>
+                <span className="text-[10px] font-normal leading-relaxed text-[var(--workspace-ink)]">
+                  {PRESET_NOTES[preset.id]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        {pendingPress === 'detonate' ? (
+          <ConfirmPress
+            question="Write the Detonate set?"
+            detail={`It writes ${detonateRows.toLocaleString(
+              'en-US'
+            )} rows and needs about ${formatStorageStressBytes(
+              detonateNeedsBytes
+            )}. The app may become slow or fail; that is the measurement. This cannot be undone until you clear it.`}
+            confirmLabel="Yes, write Detonate"
+            cancelLabel="No, keep it clean"
+            onConfirm={() => {
+              setPendingPress(null);
+              void handleRun('detonate');
+            }}
+            onCancel={() => setPendingPress(null)}
+          />
+        ) : null}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void handleExport()}
+            className={`${BUTTON_CLASS} disabled:opacity-50`}
+          >
+            <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Export the bloat workspace</span>
+          </button>
+          <span className="inline-flex items-center gap-1.5 text-[10px] text-[var(--workspace-muted)]">
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            {backupAt
+              ? `Local backup finished at ${backupAt}.`
+              : 'A local backup is taken before the first write.'}
+          </span>
+        </div>
+      </section>
+
+      <section
+        className={`${CARD_CLASS} space-y-3 border-[var(--workspace-terracotta)]`}
+        aria-labelledby="storage-stress-remove-title"
+      >
+        <h2
+          id="storage-stress-remove-title"
+          className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+        >
+          Remove the set
+        </h2>
+        <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+          Clear deletes every row with the <code className="font-mono">stress-</code> prefix, the
+          photos they hold, the app&apos;s duplicate copy and the scratch files. Rows now marked:{' '}
+          <strong className="text-[var(--workspace-ink)]">{markedCount.toLocaleString('en-US')}</strong>.
+          Your own records are never touched.
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={busy || markedCount === 0}
+            onClick={() => setPendingPress('clear')}
+            className={`${BUTTON_CLASS} disabled:opacity-50`}
+          >
+            <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Clear the marked rows</span>
+          </button>
+        </div>
+        {pendingPress === 'clear' ? (
+          <ConfirmPress
+            question={`Remove ${markedCount.toLocaleString('en-US')} marked rows?`}
+            detail="This deletes the stress rows, the photos they hold, this app's duplicate copy and its scratch files. It cannot be undone; your own records are not touched."
+            confirmLabel={`Yes, remove ${markedCount.toLocaleString('en-US')} rows`}
+            cancelLabel="No, keep them"
+            onConfirm={() => {
+              setPendingPress(null);
+              void handleClear();
+            }}
+            onCancel={() => setPendingPress(null)}
+          />
+        ) : null}
+      </section>
+
+      {busy ? (
+        <section className={`${CARD_CLASS} space-y-2`} aria-labelledby="storage-stress-progress-title">
+          <h2
+            id="storage-stress-progress-title"
+            className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+          >
+            {phase === 'removing'
+              ? `Removing ${clearPlanned.toLocaleString('en-US')} rows`
+              : phase === 'backup'
+                ? 'Taking a local backup'
+                : phase === 'building'
+                  ? 'Building the rows'
+                  : phase === 'writing'
+                    ? 'Writing the rows'
+                    : phase === 'estimate'
+                      ? 'Reading the space used'
+                      : 'Working'}
+          </h2>
+          {phase === 'removing' ? (
+            <p className="font-mono text-xs tabular-nums text-[var(--workspace-ink)]">
+              {Math.max(0, clearPlanned - clearDone).toLocaleString('en-US')} left ·{' '}
+              {formatDuration(elapsedMs)}
+            </p>
+          ) : (
+            <p className="font-mono text-xs tabular-nums text-[var(--workspace-ink)]">
+              {rowsWritten.toLocaleString('en-US')} of {rowsPlanned.toLocaleString('en-US')} rows
+              this run · {rowsBeforeRun.toLocaleString('en-US')} already on disk ·{' '}
+              {formatDuration(elapsedMs)}
+            </p>
+          )}
+          <div
+            className="h-2 w-full overflow-hidden rounded-full bg-[var(--workspace-subtle)]"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={Math.max(1, phase === 'removing' ? clearPlanned : rowsPlanned)}
+            aria-valuenow={phase === 'removing' ? clearDone : rowsWritten}
+          >
+            <div
+              className="h-full bg-[var(--workspace-sage)] transition-[width] duration-150"
+              style={{
+                width: `${Math.min(
+                  100,
+                  Math.round(
+                    (phase === 'removing'
+                      ? clearDone / Math.max(1, clearPlanned)
+                      : rowsWritten / Math.max(1, rowsPlanned)) * 100
+                  )
+                )}%`,
+              }}
+            />
+          </div>
+        </section>
+      ) : null}
+
+      {showLastNumbers ? (
+        <section
+          className={`${CARD_CLASS} space-y-2`}
+          aria-labelledby="storage-stress-numbers-title"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2
+              id="storage-stress-numbers-title"
+              className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+            >
+              Last numbers{activePreset ? `: ${PRESET_LABELS[activePreset]}` : ''}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setNumbersDismissed(true)}
+              className={`${BUTTON_CLASS} min-h-[40px]`}
+            >
+              <span>Dismiss</span>
+            </button>
+          </div>
+          <p className="font-mono text-xs tabular-nums text-[var(--workspace-ink)]">
+            {rowsWritten.toLocaleString('en-US')} of {rowsPlanned.toLocaleString('en-US')} rows
+            this run · {rowsBeforeRun.toLocaleString('en-US')} already on disk ·{' '}
+            {formatDuration(elapsedMs)}
+          </p>
+          <p className="text-[10px] leading-relaxed text-[var(--workspace-muted)]">
+            The count and the time describe this run only. Rows that were already in the set are
+            named apart from the rows it wrote. These stay on screen until you press Dismiss.
+          </p>
+        </section>
+      ) : null}
+
+      {clearedReport ? (
+        <section
+          className={`${CARD_CLASS} space-y-1`}
+          aria-labelledby="storage-stress-cleared-title"
+        >
+          <h2
+            id="storage-stress-cleared-title"
+            className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+          >
+            Cleared
+          </h2>
+          <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">
+            Removed {clearedReport.rows.toLocaleString('en-US')} rows and{' '}
+            {clearedReport.freedBytes === null
+              ? 'an amount of space this browser did not report'
+              : formatStorageStressBytes(clearedReport.freedBytes)}{' '}
+            in {formatDuration(clearedReport.elapsedMs)}. Only rows with the{' '}
+            <code className="font-mono">stress-</code> prefix were touched.
+          </p>
+        </section>
+      ) : null}
+
+      {report ? (
+        <section
+          className={`${CARD_CLASS} space-y-1`}
+          aria-labelledby="storage-stress-report-title"
+        >
+          <h2
+            id="storage-stress-report-title"
+            className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+          >
+            Finished: {PRESET_LABELS[report.presetId]}
+          </h2>
+          <p className="text-sm font-semibold leading-relaxed text-[var(--workspace-ink)]">
+            {report.rows.toLocaleString('en-US')} rows in {formatSeconds(report.elapsedMs)}
+          </p>
+          <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">
+            {rowsPerSecond(report.rows, report.elapsedMs).toLocaleString('en-US')} rows per second.
+            Device: {deviceLine}.
+          </p>
+          <ul className="list-disc space-y-1 pl-4 text-[10px] leading-relaxed text-[var(--workspace-muted)]">
+            <li>
+              <strong>Rows:</strong> the animals, litters, photos and the one species row this run
+              wrote. A litter counts once; its weigh-ins travel inside it, so this is not the number
+              of database records.
+            </li>
+            <li>
+              <strong>Seconds:</strong> from the local backup before the first write to the last
+              write, on this device. They say how long the run took, not how fast the storage is.
+            </li>
+            <li>
+              <strong>Rows per second:</strong> the rows above divided by those seconds, rounded.
+              This is the figure to compare across phones.
+            </li>
+            <li>
+              <strong>Space this app uses in this browser:</strong>{' '}
+              {report.estimateUnsupported
+                ? 'not reported by this browser.'
+                : `${formatBytes(report.bytesOnDisk)} from navigator.storage.estimate(). It is the whole site's footprint, not this set's, and it can stay flat or go down between sizes.`}
+            </li>
+            <li>
+              <strong>Bytes written by this run:</strong>{' '}
+              {formatStorageStressBytes(report.bytesWritten)} of database writes.{' '}
+              {promisedPhotoBytes !== null
+                ? `That covers the ${formatBytes(promisedPhotoBytes)} of photo text this set writes as image data.`
+                : ''}{' '}
+              This is the cost of the rows above on this device, and the figure to compare between
+              sizes: it grows with the set, not with the square of it.
+            </li>
+          </ul>
+          <p className="text-[10px] leading-relaxed text-[var(--workspace-muted)]">
+            Reload the app to open the bloated workspace. On Apple devices the memory part of the
+            device line is expected to be blank.
+          </p>
+        </section>
+      ) : null}
+
+      {failure ? (
+        <section
+          className={`${CARD_CLASS} space-y-1 border-[var(--workspace-danger)]`}
+          aria-labelledby="storage-stress-failure-title"
+        >
+          <h2
+            id="storage-stress-failure-title"
+            className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-[var(--workspace-ink)]"
+          >
+            <AlertTriangle className="h-4 w-4 text-[var(--workspace-danger)]" aria-hidden="true" />
+            Failed: {failureTitle(failure.kind)}
+          </h2>
+          <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">
+            {failure.rows.toLocaleString('en-US')} rows written before the failure,{' '}
+            {PRESET_LABELS[failure.presetId]} set, after {formatDuration(elapsedMs)}. Message:{' '}
+            {failure.message}
+          </p>
+          <p className="text-[10px] leading-relaxed text-[var(--workspace-muted)]">
+            Clear the marked rows to remove the partial set, then try a smaller size.
+          </p>
+        </section>
+      ) : null}
+
+      <section className={`${CARD_CLASS} space-y-2`} aria-labelledby="storage-stress-sites-title">
+        <h2
+          id="storage-stress-sites-title"
+          className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+        >
+          Tools on other sites
+        </h2>
+        <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
+          Not ours. Each one opens in a new tab, and this page never runs their code.
+        </p>
+        <p className="rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] p-3 text-[11px] font-semibold leading-relaxed text-[var(--workspace-ink)]">
+          Hand-back warning: {outsideTools.notice ||
+            'Clear any data a tool leaves on this device before the phone goes back to its owner.'}
+        </p>
+        <ul className="space-y-2">
+          {outsideTools.tools.map((tool) => (
+            <li
+              key={tool.id}
+              className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3"
+            >
+              <a
+                href={tool.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-semibold text-[var(--workspace-ink)] underline underline-offset-2"
+              >
+                {tool.name} ↗
+              </a>
+              <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+                {tool.does} {tool.tidiesUp}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </section>
+  );
+}

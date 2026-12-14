@@ -1,0 +1,106 @@
+SPDX-FileCopyrightText: 2024-2026 AskKim
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Dev — Modules and where they overlap
+
+## PART 1 — FOR HUMANS
+
+The second half of the 2026-12-13 design talk. The first page, Shapes and words, says what things are. This page says which module holds them, which module is allowed to own them, and where two modules meet.
+
+## PART 2 — FOR AI / DEVELOPERS
+
+Kim's words for the general pattern: a module exists because something is not finished, not because the subject is neat. So several of these are parked shells, and that is a decision, not an accident.
+
+## The calendar, and the breeding calendar
+
+Two different things, and the confusion is worth killing for good.
+
+The breeding calendar sits on the breeding page. It is a working list: breed this doe, kindling due then. It shows breeding work and nothing else.
+
+The calendar module is the owner's diary. Its job is to gather anything useful with a date: tasks, shows, show dates, breedings, and later whatever else earns a date. It owns none of that; each module writes an entry into it.
+
+That is why both exist, and why the breeding calendar was not thrown into the calendar module when the calendar module was empty. It is a work surface, not a diary.
+
+What the calendar needs: one contract every module can emit. A date, a title, what it points at, and which module it came from. Items and events are different shapes, and the calendar shows both.
+
+## Modules, one by one
+
+Breeding. Records breedings, litters and their born and alive counts. Owns the breeding event. Emits to the calendar module and to its own working list.
+
+Tasks. Items with a state and a due date. Owns items. Emits to the calendar module. Also the source of the printed barn list.
+
+Pedigree and documents. Reads everything, owns nothing. A document has a date, a version and an issue moment. It never becomes the place where history is stored.
+
+Species and settings. Per-species rules and settings, including the early-breeding reminder. Settings are data keyed by scope, not fields sprinkled across screens.
+
+CRM. Contacts, buyers, sellers, vets, reservations, waitlist, sales, deposits and payments. Kim kept it because that is how a breeder actually sells. It is the first consumer of the party shape and must not own it. Parked and not ready; hidden from the menu, code left in place.
+
+Showing. The show is a container event: dates, a place, a judge, exhibitors, and entries inside it. It touches place, party, item and event at once, which is why it looks complicated.
+
+Judging. The judge as a party, and what they judged where. A judge is a person who can attend a show without judging it, so the show module and the judging module must not assume the same thing.
+
+Meat and butchering. The terminal outcome and the meat books: what left, when, where to, alive or not, sold as an animal or as meat. It may only be a framework today. It settles the fuzzy end of the cull vocabulary, so the sales side should not invent its own answer.
+
+Wool. Wool data across breeds, pending a check that a separate wool module is not loaded. Small, and belongs beside species data rather than in the CRM.
+
+Wiki and local vet files. References to files the keeper keeps on their own disk. The app helps the keeper find them and never copies them into a backup. The copyright line runs through this module.
+
+## Where the seams are, and who wins
+
+Party. The CRM, showing, judging and sales all want it. One party shape, owned by the engine, consumed by all four.
+
+Place. The show needs it, the animal uses it as a label, the cage may need a history. One place shape, and the cage keeps being a label until it needs a history.
+
+Container event. The show needs it. A season, a project or an order would too. Owned by the engine.
+
+Document. Flyers, task lists, pedigrees, certificates and itineraries all print. They share one print path and one rule: a document never stores what it displays.
+
+Sale. A link between a party and an animal, with a date, a price and a status. A deposit is a payment against that link, not a field on the buyer. The meat sale is a different link to the same animal, and the two must not be confused.
+
+## Rules for the module system
+
+A module that is switched off leaves the menu and keeps its code. Nothing is commented out and nothing is deleted.
+
+A switched-off module must still tell a keeper that it is off and how to turn it on, in a place that does not live inside the module itself.
+
+One list in the repo says what is off, what it is waiting for and who decided. Without it the next agent will find something switched off, call it a bug, and switch it back on.
+
+Modules may hold things that do not strictly belong together. Kim accepts that on purpose: the alternative is losing work nobody can find again.
+
+## Cross-check against the Admin charts
+
+Kim pointed at the charts in the Hide Module Helper. They are real, they are three tables in the code, and checking my page against them changed three things. Measured on `73e3177db`.
+
+The three tables:
+
+`MODULE_STATUS` is the one switch, one word per module: `active` or `hidden`.
+
+`ADMIN_MODULE_REFERENCE` is the copy chart: for every module, its title, one sentence on what it is for, the suite that drives it, whether the evidence is tested or not, and whether hiding it removes a screen, removes launchers, or does nothing at all.
+
+`MODULE_OWNERS` is the follow chart: which modules leave when another one leaves.
+
+### Correction one: hidden code leaves the release build
+
+I wrote that a hidden module keeps its code in place. That is true of the source, of `npm run dev` and of the audit build, and it is not true of the release build. The build plugin reads the hidden list and stops emitting that screen's chunk and its declared payloads. So the honest sentence is: hiding keeps the source and the tests, and takes the screen out of the keeper's build.
+
+That is better than I described it, and it changes what hiding means for V3: hiding the cull screens also takes them out of the bundle, so nothing half-built ships by accident.
+
+### Correction two: the follow chart exists and it bites
+
+`MODULE_OWNERS` says `growth` follows `breeding`, and `prompts`, `suggestions`, `hider-helper` and `workflows` follow `admin`. Hiding the owner hides the children whatever their own word says. So V3 decisions must be taken against the follow chart, not one module at a time: switching off breeding also takes the growth lab, and switching off admin takes the whole owner toolkit with it.
+
+### Correction three: two of the modules I named do not exist
+
+There is no meat module and no wool module in the registry. Meat language lives inside the cull flags and the economics ledger; wool appears only in storage as a pelt grade.
+
+The cull model that does exist is closer to Kim's words than my page implied. An animal carries `culled` and a `cullKind` of soft or hard. A cull is pending while the animal is still in the working herd, and a cull flag alone never removes an animal: a soft cull is still stock until it is sold, a hard cull is still there until it is finished. That is exactly the standing-in-the-herd behaviour she described.
+
+There is also a third meaning of the word already in the app: a pelt grade called "Cull / Damaged". That is a damaged skin, not a leaving animal. It is the kind of collision worth naming before it confuses a screen.
+
+### What the charts say about the trim
+
+Hidden on `73e3177db`: herdboss, evans-importer, pedigree-cards, cage-cards, binder-export, report-dto, ocr-parser, p2p-sync, cloud-sync, documentation, feed, economics, crm, reports, journal, judge, genetics, shows, e-legs, leg-entry, calendar, healthReference, binder, qr-codes, youth-4h-books, youth-ffa-books. Admin is compiled per build: hidden in the keeper build, active in the owner's preview.
+
+Active: dashboard, herd, bench, breeding, growth, pedigree, memo, tasks, import and export, pedigree print, backup vault, the CSV paths, the ICS calendar, prompts, suggestions, the hider helper, workflows and the development console.
+
+Every module in the chart carries a suite, so "tested" is no evidence of finished: the calendar, the shows and the CRM are tested, and still parked.

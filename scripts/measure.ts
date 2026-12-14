@@ -92,12 +92,12 @@ export const MEASURE_ROWS: readonly MeasureRow[] = [
   {
     name: 'all-modules-total',
     title: 'All-modules total JavaScript',
-    command: 'npm run build:audit && npm run verify:audit-budget',
+    command: 'npm run verify:audit-budget -- --build',
     base: '/',
     direction: 'all modules (audit build)',
-    lands: 'scripts/chunk-budget.json → auditBuild.totalJsKiB, chunkCount, largestChunkKiB',
-    why: 'The audit build ships every module the keeper build hides, so its total is always the larger number; it is the build the hidden-build scenarios and the audit reflow read.',
-    note: '`verify:audit-budget` refuses a release `dist/`, so run `npm run build:audit` first or pass `--build`. After it, `dist/` is an audit build until you run `npm run build` again.',
+    lands: 'scripts/chunk-budget.json → auditBuild.totalJsKiB, releaseTotalJsKiB, chunkCount, largestChunkKiB',
+    why: 'The audit build ships every module the keeper build hides, so its total is always the larger number; it is the build the hidden-build scenarios and the audit reflow read. Its total ceiling is derived from the release total plus the stated allowance, so this command builds both.',
+    note: 'The gate owns both builds because one `dist/` cannot hold them, and it leaves the release build in place. `auditBuild.totalJsKiB` in `scripts/chunk-budget.json` is the record of the last measurement, not the ceiling; the ceiling is the release total plus `AUDIT_ALLOWANCE_KIB` in `scripts/verify-audit-budget.ts`, and the PASS line prints both.',
   },
   {
     name: 'test-count',
@@ -117,7 +117,7 @@ export const MEASURE_ROWS: readonly MeasureRow[] = [
     direction: 'keeper',
     lands: 'docs/agent/memory-map/measure-390.json, measure-1280.json',
     why: 'Heap is read from a keeper build served as static files, because the dev preview’s Admin screens would be loaded and counted as if a keeper had opened them.',
-    note: 'BROKEN as written on a clean machine: the script copies a seeded browser profile named `mm-profile` out of the scratch folder under `/tmp`, and that profile is not in the repository, so it has to be rebuilt by hand before these two commands run. The readings in `docs/agent/MEMORY_MAP.md` are still valid for the commit they name; the command is what is missing.',
+    note: 'Builds its own seed and starts its own server: `seed-backup.ts` writes the 427-animal herd as one backup `.JSON` with no browser, `seed.mjs` writes that JSON into the app\'s own IndexedDB fallback record on the app origin before the first boot, and the keeper build\'s own boot recovery builds its SQLite image from it, so the run needs no click and no app seam. `measure.mjs` serves the keeper build on 127.0.0.1:3001. The numbers in `docs/agent/MEMORY_MAP.md` are keeper-build readings; re-run the command after a change that touches boot or a measured screen, and update that page in the same change.',
   },
 ];
 
@@ -153,8 +153,8 @@ if (args.includes('--headroom')) {
   console.log('              "budget —" line is the build. Compare like with like.');
   console.log('');
   console.log('  all modules (base `/`)');
-  console.log('    ceilings: scripts/chunk-budget.json auditBuild.*');
-  console.log('    command:  npm run build:audit && npm run verify:audit-budget');
+  console.log('    ceilings: scripts/chunk-budget.json auditBuild.* plus the release total + AUDIT_ALLOWANCE_KIB');
+  console.log('    command:  npm run verify:audit-budget -- --build');
   console.log('');
   console.log('[measure] what is allowed when one is red: docs/agent/MEASURING.md, "When a ceiling is red".');
   process.exit(0);

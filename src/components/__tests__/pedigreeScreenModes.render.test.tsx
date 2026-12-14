@@ -488,8 +488,10 @@ describe('PedigreeScreen deep-generation branch controls', () => {
       }),
     });
 
+    // Kim's ruling of 2026-12-13: five is the floor on every device, so a request for four draws five
+    // and the chart still works when the deeper neighborhood cannot be read.
     await waitFor(() =>
-      expect(screen.getByRole('region', { name: new RegExp(`${kit.name} 4-generation`) })).toBeTruthy()
+      expect(screen.getByRole('region', { name: new RegExp(`${kit.name} 5-generation`) })).toBeTruthy()
     );
     expect(screen.getByRole('button', { name: kit.name })).toBeTruthy();
   });
@@ -615,8 +617,9 @@ describe('PedigreeScreen print preview modes', () => {
 
 describe('PedigreeScreen zoom surface', () => {
   it('clamps the ctrl-wheel zoom at the 200% ceiling and back down with the minus key', async () => {
+    // The zoom behaviour is unchanged; the drawing it zooms is now the five-generation floor.
     renderPedigree();
-    const region = screen.getByRole('region', { name: new RegExp(`${kit.name} 3-generation`) });
+    const region = screen.getByRole('region', { name: new RegExp(`${kit.name} 5-generation`) });
 
     for (let step = 0; step < 6; step++) {
       fireEvent.wheel(region, { deltaY: -60, ctrlKey: true });
@@ -629,7 +632,7 @@ describe('PedigreeScreen zoom surface', () => {
 
   it('pans with the arrow keys and ignores keys typed into the subject select', () => {
     renderPedigree();
-    const region = screen.getByRole('region', { name: new RegExp(`${kit.name} 3-generation`) });
+    const region = screen.getByRole('region', { name: new RegExp(`${kit.name} 5-generation`) });
     const viewport = region as HTMLElement;
 
     fireEvent.keyDown(viewport, { key: 'ArrowRight' });
@@ -648,7 +651,7 @@ describe('PedigreeScreen zoom surface', () => {
 describe('PedigreeScreen subject fallback and single-animal tree', () => {
   it('falls back to the first animal when the selected subject is gone', () => {
     renderPedigree({ selectedSubjectId: 'deleted-animal-id' });
-    expect(screen.getByRole('region', { name: new RegExp(`${animals0Name()} 3-generation`) })).toBeTruthy();
+    expect(screen.getByRole('region', { name: new RegExp(`${animals0Name()} 5-generation`) })).toBeTruthy();
   });
 
   it('fills an otherwise empty chart with unknown slots that offer a link', () => {
@@ -660,10 +663,10 @@ describe('PedigreeScreen subject fallback and single-animal tree', () => {
       ),
     });
 
-    expect(
-      screen.getAllByText(new RegExp(`^Unknown ${speciesProfile.maleLabel}$`)).length +
-        screen.getAllByText(new RegExp(`^Unknown ${speciesProfile.femaleLabel}$`)).length
-    ).toBeGreaterThanOrEqual(2);
+    // At the five floor the deeper cards are compact, so the placeholder reads "Unknown" instead of
+    // "Unknown Buck" / "Unknown Doe". The behaviour under test is unchanged: empty ancestors are
+    // named as unknown, and only the subject's two parents offer a link.
+    expect(screen.getAllByText(/^Unknown/).length).toBeGreaterThanOrEqual(2);
     // Only the two parents of the subject carry a child to link from; deeper slots have no such anchor.
     expect(screen.getAllByRole('button', { name: /^Link missing / }).length).toBe(2);
   });
