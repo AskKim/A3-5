@@ -2,7 +2,7 @@
 
 ## PART 1 — FOR HUMANS
 
-Four of the five V3 fixes are in, and the test suite blocks a bad change now instead of letting it through.
+All five V3 fixes are in as of 2026-12-13, and the test suite blocks a bad change now instead of letting it through.
 
 Two things got fixed on the way that mattered more than they look: a restore used to bring deleted animals back to life, and nothing used to be able to stop a merge.
 
@@ -11,6 +11,8 @@ Two things got fixed on the way that mattered more than they look: a restore use
 Newest first. A landing is proven by ancestry and by no `failed-*` branch, never by the commit id matching, because the train adds commits.
 
 ### 2026-12-14
+
+- **this landing** — docs only: the two stale facts left by the freeze fix are true, and the state page carries the dated-line rule. `docs/agent/team/STATE_OF_PLAY.md` PART 2 names `main` tip `fc5467135` as of 2026-12-14 and gives the way to read the current tip instead of trusting a frozen hash; the suite reading stays tied to `ee8331ab6`, the last tip it was read on, so it is not moved onto a newer tip; and the landing-order line now says `#34` landed with the other four blockers on 2026-12-13. PART 1 gains one short block: any line that can go stale carries its own date, and a stop or a freeze needs its end recorded as carefully as its start (Casey's lesson, and Kim approved the memory rule behind it). `docs/agent/team/LANDED.md` PART 1 now says all five V3 fixes are in as of 2026-12-13; the page records a commit for four of the five (`2e94a1b7`, `4a0e5a34`, `7ae47fc7a`, `1c6930794`) and no commit for `#34`, so the fifth is dated and not given a hash. No app code, gate, decision row, CRM file, V3_TAG page content or other claim wording changed. Checked: `verify:gates` PASS, `audit:docs -- --check` 0 findings, `check:doc-claims` PASS.
 
 - **this landing** — docs only: the state page no longer says a freeze is on, in her words. `docs/agent/team/STATE_OF_PLAY.md` replaces the undated freeze passage with one dated 2026-12-14 12:25 Central: Kim ended the freeze herself because the merge mess was sorted out and the work got back on track; the five fixes that blocked the V3 tag landed on 2026-12-13 and the pull-request queue behind them was cleared; her reason, in her words, is that the freeze was a response to a flooded stream, not to anything wrong with the app; work resumes one step at a time so the stream does not flood again, merges stay one at a time, and nothing lands without its checks passing; the live deploy and the V3 tag still wait for her word alone, and the V3 tag bar is on `docs/agent/V3_TAG.md`. Three page descriptions that still told a reader a freeze was live now say it ended on 2026-12-14: `docs/README.md`, `docs/agent/team/README.md` and `docs/agent/rules/START_AS_A_NEW_ASSISTANT.md`. No app code, gate, decision row, CRM file, V3_TAG page content or other claim wording changed. Checked: `verify:gates` PASS, `audit:docs -- --check` 0 findings, `check:doc-claims` PASS.
 
