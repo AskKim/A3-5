@@ -552,6 +552,19 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Absorbs both `handoff-oauth` rows; the plan file is deleted because it held owner-only work.',
         evidence: [{ path: 'src/storage/cloudAppFolderSync.ts', contains: 'AppFolder' }],
       },
+      {
+        id: 'account-windows-oauth-redirect',
+        title: 'Add the Windows loopback redirect URI to the Google OAuth client',
+        summary:
+          'The Windows shell signs in through the system browser and returns to a loopback address. Google only accepts a redirect URI that is registered on the client, so the shell sign-in cannot be tested until this is added.',
+        action:
+          'In the Google Cloud console, open the OAuth client the app already uses and add `http://127.0.0.1` with the port the shell picks as an authorised redirect URI. Do not create a second client and do not paste a client secret anywhere.',
+        doneWhen:
+          'A sign-in started from the Windows shell returns to the app and the calendar or cloud folder connects.',
+        tier: 'hard',
+        note: 'Held by the Phase 1 row in `docs/plans/workorder-windows-installer.yaml`.',
+        evidence: [{ path: 'src/utils/googleCalendarClient.ts', contains: 'redirect_uri' }],
+      },
     ],
   },
   {
