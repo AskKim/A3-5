@@ -18,11 +18,17 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
-### 2026-12-14 17:08 CST — bo
+### 2026-12-14 17:18 CST — bo
 
 - Did: fixed main's two red test files: verify-rule-duplication now scans docs/agent/rules and the sweepParity fixture creates that folder
-- Ref: commit 656fba085 on fix/red-tests, queued with npm run land so the Pages deploy can build
+- Ref: commit 656fba085 on fix/red-tests; same two edits landed on main in d9b3fd983, so this branch adds the state page, index rows, LANDED bullet and this wire entry
 - Do not repeat: waits on the Merge Train; deploy not triggered by hand
+
+### 2026-12-14 17:07 CST — bo
+
+- Did: Added a real carrier-flag round trip to the phone list: step 5A uses the app's own Timestamped Full Backup (.JSON) out and back through Restore / Replace, and names where the keeper reads Confirmed Carrier Of; 5B keeps the bloat export. Walked the Settings kilogram path and wrote step 10's exact words.
+- Ref: That the carrier flag has no door on a keeper build: genetics is hidden in MODULE_STATUS and on the keep-off list, so 5A says write 'no flag box anywhere' when the box is absent.
+- Do not repeat: Kim's two phones tonight; a decision if 5A should run on a build with genetics on.
 
 ### 2026-12-14 15:31 CST — bo
 
