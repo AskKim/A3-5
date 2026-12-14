@@ -231,6 +231,9 @@ export function buildTaskListPrintHtml(input: TaskListPrintInput): TaskListPrint
         pageBox.heightPx
       )}" />`,
       `<meta name="workspace-print-sheet" content="${TASK_LIST_PRINT_SHEET_WIDTH_PX}" />`,
+      // A long list is zoomed to fit one page; the print preview reads this sentence instead of its
+      // blank-pedigree wording, which would tell a keeper to choose fewer generations.
+      '<meta name="workspace-print-fit-note" content="This list is long, so it prints small to fit on one page. Tick chores off and print again for more room to write." />',
     ],
     body: `<div class="pedigree-frame task-list-sheet">
     <header class="list-header">
