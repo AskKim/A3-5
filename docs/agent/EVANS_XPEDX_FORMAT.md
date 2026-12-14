@@ -25,11 +25,13 @@ What a keeper can expect from an import of one of these files:
 
 - nothing here is a photo, and nothing here is a picture of a chart.
 
-Two things an import from this file cannot give you:
+Two things an import from this file does bring across:
 
-- **Colour.** The printed pedigree states it — `Red` for one animal — and the flat file holds that word nowhere in any of the 111 files.
+- **Colour.** Slot 5 holds it. Most records hold an Evans code — `47` is Red in Kim's herd — and some hold the words the keeper typed, such as `Broken Red` or `Steel`.
 
-- **The registered number.** The printed pedigree shows one, such as `A496S`. No slot we can name holds it, so an import must not be assumed to bring it across.
+- **The registered number.** Slot 7 holds it, `A496S` on one animal, and that is the Reg # printed on its pedigree.
+
+A colour saved as typed words is kept exactly as the keeper typed it. Kim, 2026-12-14: "most of us wind up typing broken red Etc the prefix on it because doing it correctly through their app is a real pain in the ass... and if you type it in you don't get the genetics Tree on them." So a typed colour on the Evans side means no genetics tree came across with it. The app must not read `Broken Red` as Red with a modifier, and must not fill a colour from a guess.
 
 What a keeper should not expect yet: the app does not read this file. No reader is built, and this page
 records the shape only. The app's own Evans path today reads a printed HTML chart, which is a different
@@ -50,7 +52,7 @@ inferred from the app's existing HTML chart reader.
 The slot numbers were decoded by matching two real exports against their own printed PDFs: `_B19_.XPEDX`
 against `_B19_.PDF`, and `_2M_.XPEDX` against `_2M_.PDF`. Those PDFs state the ear number, the registered
 number, the weight in pounds and ounces, the birth date, the sex, the colour, who bought the animal and
-when. Every row marked "printed" below was seen on both sides of that match.
+when. Every slot below was seen on both sides of that match, or counted across all 2,668 records.
 
 ### What the file is
 
@@ -102,7 +104,7 @@ Field 1 is the record header. It starts with one letter:
 | `NY` | an ancestor the programme kept as a name only |
 
 The same field then carries the sex letter, `MA` for a male record and `FA` for a female one, then `0` `UF`
-`F`. The meaning of `UF` and `F` is not proven, so nothing may read them as a fact yet.
+`F`.
 
 ### The 47 fields
 
@@ -119,7 +121,8 @@ seen on the animal's printed PDF:
 | 2 | the Evans internal animal id, `192` for B19 and `743` for 2M |
 | 3 | the ear number or tattoo id as printed, `B19`, `2M` |
 | 4 | the animal name as printed, `Brink's B19` |
-| 5 | the constant `47`, the same in every record of every file. Unexplained, and it is not the breed |
+| 5 | colour, as Evans' own code or as text the keeper typed. `47` is the code for Red in this herd; the rest are `73` (38 records), `82` (46), and words: `Broken Red` 17, `Steel` 7, `Red` 2, `Booted Red` 2 |
+| 7 | the registered number, `A496S`, `N522R`, `M63S`, each the Reg # printed on that animal's PDF |
 | 9 | date of birth, `2020-12-16` for B19; empty when the programme held no date |
 | 10 | sire ear number |
 | 11 | sire name |
@@ -140,13 +143,14 @@ These slots carry a value we have seen, but their meaning is **not** proven. The
 
 | Slot | Seen value |
 | --- | --- |
+| 6 | empty or `3`, meaning not proven |
 | 21 | `00` on both animals. Possibly a leg or grand-champion count, not proven |
 | 22, 26, 30, 31, 32 | `0` on both animals, meaning unproven |
 | 34 | `20` on B19, empty on 2M, meaning unknown |
 | 35, 36 | a single `?` each on both animals, meaning unknown |
 
-These slots stay **unknown** with no value recorded here: 6 to 8, 15 to 20, 23, 37 to 43, and 45. Naming one
-of them without a real file in front of you is the one thing this page must not do.
+These slots stay **unknown** with no value recorded here: 8, 15 to 20, 23, 37 to 43, and 45. Naming one of
+them without a real file in front of you is the one thing this page must not do.
 
 ### The flattened tree
 
@@ -168,13 +172,37 @@ of them without a real file in front of you is the one thing this page must not 
 - Slot 9, the birth date, uses an empty value for no date instead. So "no date" has two spellings in one
   file, and a reader has to handle both.
 
-### What an import cannot restore
+### Colour and the registered number
 
-- **Colour.** The printed PDF states it, `Red` for B19, and no record in any of the 111 files holds the word.
-  An import from this file cannot restore colour, and no screen may promise that it does.
+- **Slot 5 is colour.** Across the 2,668 animal records it holds `47` in 2,592 of them, `73` in 38, `82` in
+  46, and plain words in the rest: `Broken Red` 17, `Steel` 7, `Red` 2, `Booted Red` 2. `47` is the code for
+  Red in this herd of New Zealand Reds.
 
-- **The registered number.** The PDF prints `A496S`. It is not in any slot we can name, so an import cannot
-  be assumed to carry it. Whether it hides in an unnamed slot is an open question, not a fact.
+- So the slot is colour, stored either as Evans' own code or as text the keeper typed. A code is a promise of
+  a genetics tree on the Evans side. Typed words are not: Kim says a keeper types the prefix, `Broken Red`, to
+  avoid the programme's own colour picker, and a typed colour carries no genetics tree with it.
+
+- **Slot 7 is the registered number.** `A496S`, `N522R` and `M63S` appear there, and each one is the Reg #
+  printed on that animal's PDF.
+
+- A typed colour is kept exactly as typed. The reader must not turn `Broken Red` into Red, and must not fill
+  a colour it did not read.
+
+### The reading rule
+
+This measurement is one herd: Kim's 111 files are all New Zealand Reds. Another keeper has another breed,
+other colour codes, and possibly other slots filled. So a reader of this file must:
+
+- keep every slot it cannot prove exactly as given, byte for byte, and show it to the keeper as unread;
+
+- match only a slot this page proves, and keep the match tied to that slot number;
+
+- report what it could not read, by slot number and value;
+
+- never guess a colour, and never drop a value.
+
+This is a rule, not a kindness. A reader that hard-codes `47` as Red, or drops a word it does not recognise,
+is wrong on the first keeper who is not Kim.
 
 ### What this page does not claim
 
