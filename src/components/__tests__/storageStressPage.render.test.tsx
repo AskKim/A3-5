@@ -40,6 +40,12 @@ describe('storage stress page on open', () => {
     expect(queryByText('Last run')).toBeNull();
   });
 
+  it('offers the shared factory reset, in the same words as the Settings page', () => {
+    const { getByRole, getByText } = renderPage();
+    expect(getByText(/Start over: erase everything in this browser/)).toBeTruthy();
+    expect(getByRole('button', { name: /Erase everything in this browser/ })).toBeTruthy();
+  });
+
   it('refuses to write while the stress species holds a keeper row', () => {
     const keeper = makeAnimal('keeper-1', { species: 'Storage Stress' });
     const withKeeper = {
