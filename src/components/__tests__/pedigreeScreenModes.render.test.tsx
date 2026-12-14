@@ -485,7 +485,7 @@ describe('PedigreeScreen deep-generation branch controls', () => {
     });
 
     await waitFor(() =>
-      expect(screen.getByRole('region', { name: new RegExp(`${kit.name} 4-generation`) })).toBeTruthy()
+      expect(screen.getByRole('region', { name: new RegExp(`${kit.name} 5-generation`) })).toBeTruthy()
     );
     expect(screen.getByRole('button', { name: kit.name })).toBeTruthy();
   });
@@ -612,7 +612,8 @@ describe('PedigreeScreen print preview modes', () => {
 describe('PedigreeScreen zoom surface', () => {
   it('clamps the ctrl-wheel zoom at the 200% ceiling and back down with the minus key', async () => {
     renderPedigree();
-    const region = screen.getByRole('region', { name: new RegExp(`${kit.name} 3-generation`) });
+    // Five is the floor for every device, so the default request draws five.
+    const region = screen.getByRole('region', { name: new RegExp(`${kit.name} 5-generation`) });
 
     for (let step = 0; step < 6; step++) {
       fireEvent.wheel(region, { deltaY: -60, ctrlKey: true });
@@ -625,7 +626,7 @@ describe('PedigreeScreen zoom surface', () => {
 
   it('pans with the arrow keys and ignores keys typed into the subject select', () => {
     renderPedigree();
-    const region = screen.getByRole('region', { name: new RegExp(`${kit.name} 3-generation`) });
+    const region = screen.getByRole('region', { name: new RegExp(`${kit.name} 5-generation`) });
     const viewport = region as HTMLElement;
 
     fireEvent.keyDown(viewport, { key: 'ArrowRight' });
@@ -644,7 +645,7 @@ describe('PedigreeScreen zoom surface', () => {
 describe('PedigreeScreen subject fallback and single-animal tree', () => {
   it('falls back to the first animal when the selected subject is gone', () => {
     renderPedigree({ selectedSubjectId: 'deleted-animal-id' });
-    expect(screen.getByRole('region', { name: new RegExp(`${animals0Name()} 3-generation`) })).toBeTruthy();
+    expect(screen.getByRole('region', { name: new RegExp(`${animals0Name()} 5-generation`) })).toBeTruthy();
   });
 
   it('fills an otherwise empty chart with unknown slots that offer a link', () => {
@@ -656,10 +657,8 @@ describe('PedigreeScreen subject fallback and single-animal tree', () => {
       ),
     });
 
-    expect(
-      screen.getAllByText(new RegExp(`^Unknown ${speciesProfile.maleLabel}$`)).length +
-        screen.getAllByText(new RegExp(`^Unknown ${speciesProfile.femaleLabel}$`)).length
-    ).toBeGreaterThanOrEqual(2);
+    // Five generations draw the compact cards, which name an empty slot "Unknown" only.
+    expect(screen.getAllByText(/^Unknown$/).length).toBeGreaterThanOrEqual(2);
     // Only the two parents of the subject carry a child to link from; deeper slots have no such anchor.
     expect(screen.getAllByRole('button', { name: /^Link missing / }).length).toBe(2);
   });

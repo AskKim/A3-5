@@ -273,8 +273,10 @@ describe('Stage B storage & network resilience (IMP-023)', () => {
       expect(res.createdCount).toBe(1);
       expect(res.failedCount).toBe(0);
       expect(res.htmlLinks).toEqual(['https://calendar.google.com/e/1']);
-      expect(calls.map((c) => c.method)).toEqual(['POST', 'PUT']);
-      expect(calls[1]?.url).toMatch(/\/events\/cped[a-v0-9]+$/);
+      // The bridge starts the stale-shell check on load, so count only the Calendar event calls.
+      const eventCalls = calls.filter((c) => c.url.includes('/calendar/v3/'));
+      expect(eventCalls.map((c) => c.method)).toEqual(['POST', 'PUT']);
+      expect(eventCalls[1]?.url).toMatch(/\/events\/cped[a-v0-9]+$/);
       expect(getConnectivitySnapshot().clockDriftWarning).toBe(true);
     });
   });

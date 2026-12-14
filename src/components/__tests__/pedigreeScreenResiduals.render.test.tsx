@@ -261,7 +261,8 @@ describe('PedigreeScreen print hydration', () => {
 describe('PedigreeScreen zoom gestures', () => {
   it('zooms with a two-finger pinch and settles the label when a finger lifts', () => {
     renderPedigree();
-    const viewport = screen.getByRole('region', { name: new RegExp(`${kid.name} 3-generation`) });
+    // Five is the floor for every device, so the default request draws five.
+    const viewport = screen.getByRole('region', { name: new RegExp(`${kid.name} 5-generation`) });
 
     viewport.dispatchEvent(
       touchEvent('touchstart', [
@@ -282,7 +283,7 @@ describe('PedigreeScreen zoom gestures', () => {
 
   it('keeps the ctrl-wheel zoom after the deferred commit settles', async () => {
     renderPedigree();
-    const viewport = screen.getByRole('region', { name: new RegExp(`${kid.name} 3-generation`) });
+    const viewport = screen.getByRole('region', { name: new RegExp(`${kid.name} 5-generation`) });
 
     // The React-side commit is the tree's own 120 ms `setTimeout`, so fake that timer alone and
     // advance the commit instead of sleeping 200 ms and hoping it had landed.
@@ -306,7 +307,7 @@ describe('PedigreeScreen zoom gestures', () => {
 
   it('uses touch-action: none, pans on 1-finger drag, and transitions to 2-finger pinch when a second finger lands', async () => {
     renderPedigree();
-    const viewport = screen.getByRole('region', { name: new RegExp(`${kid.name} 3-generation`) });
+    const viewport = screen.getByRole('region', { name: new RegExp(`${kid.name} 5-generation`) });
     expect(viewport.style.touchAction).toBe('none');
 
     // 1-finger drag pans the viewport scroll offsets.

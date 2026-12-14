@@ -14,7 +14,7 @@
  * later route loader can trust `getStaleShellStatus()` instead of inferring staleness from a failure.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   compareShellBuild,
   detectStaleShell,
@@ -36,6 +36,12 @@ function buildFetch(body: unknown, status = 200): typeof fetch {
 function fetchCalls(fetchImpl: typeof fetch): unknown[][] {
   return (fetchImpl as unknown as { mock: { calls: unknown[][] } }).mock.calls;
 }
+
+// The module holds one answer per page load, and this pool shares that instance across test files,
+// so a detection another file started must not answer this file's first question.
+beforeEach(() => {
+  resetStaleShellForTests();
+});
 
 afterEach(() => {
   resetStaleShellForTests();
