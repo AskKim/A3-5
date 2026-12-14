@@ -21,12 +21,14 @@ up from this page alone.
 - **What changed.** The card now takes its count only from a backup it can restore: the latest OPFS
   vault backup, or a non-empty rolling snapshot. With both empty it still names the workspace and
   still offers the upload and reset doors, but it prints no count.
-- **What is in flight.** Nothing in the source. The run is at the commit-and-land step.
+- **What is in flight.** Nothing. The work is landed on `main` in merge `a9380b8df`: commit
+  `1be8715ff` carries the fix, the test and the docs, and `08fc097` is the branch tip the Merge Train
+  merged.
 - **What waits on whom.** Nothing waits on Kim for the code. One thing stays open for a later run: a
   real-device look at the cleared-site card (Detonate → clear site data → reload) with the browser
   console open, at a phone width and a desktop width.
-- **The next exact step.** Merge `origin/main`, run `npm run verify:gates`, then `npm run land`, and
-  confirm the commit is on `origin/main`.
+- **The next exact step.** None for this defect. The one open item is that look; if a run takes it,
+  start from the finding page and add what was seen to this page.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -69,11 +71,17 @@ A cold-store bundle only still shows no prior-record count, because the bundle's
 names its animal count. No `prompts/`, scorecard, deploy, budget or keep-off file was touched, and
 nothing was pushed to `AskKim/Pedigree` or its `release` branch.
 
-**In flight.** Nothing in the source. The run is at the commit-and-land step.
+**Landed.** `main` merge `a9380b8df` carries branch tip `08fc097`, which holds `1be8715ff` (the fix,
+the test, the register row deletion, the finding page, `KNOWLEDGE_BASE.md`) and `d949290d0` (the bo
+wire entry). A first queue attempt (`358c683e4`) quarantined on a wire-file conflict while other
+chats landed; a second (`50dee5d`) did the same; `08fc097` merged `main` immediately before the queue
+and landed. No gate was red at any point — both quarantines named
+`docs/agent/team/wire/INDEX.md` and `docs/agent/team/wire/bo.md` only.
 
 **Waits on whom.** Nothing for the code. Still owed, for a later run with a real browser: the visual
-check of the cleared-site card (the cloud browser could not reproduce Detonate → clear site data →
-reload in this run), at a phone width and a desktop width with the console open.
+check of the cleared-site card. This run tried it on the dev server in the cloud browser: after the
+preview was onboarded and every IndexedDB database was deleted with the sentinel left at
+`animalCount: 20000`, the boot reseeded the sample herd and showed no card, so the wiped card never
+appeared and the change was not looked at. Treat the card's look as unverified.
 
-**Next exact step.** Merge `origin/main`, run `npm run verify:gates`, run `npm run land`, then confirm
-the commit is on `origin/main` and record the merge id on the wire.
+**Next exact step.** None for this defect. The only open item is the look above.
