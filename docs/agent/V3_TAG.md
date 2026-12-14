@@ -59,9 +59,11 @@ plus the destructive tests and the database tests. *Kim's word.*
   It is a desktop measurement, not a phone.* The tree holds no command and base for this figure yet; the
   page that records both is owed.
 
-- **Open.** Two tabs editing the same animal silently keep the later save and lose the earlier one, with
-  no warning. *Documented in [`TWO_TABS.md`](./findings/TWO_TABS.md); fix not ordered.* It is a known
-  data-loss shape, so it is open, not closed.
+- **Closed, with a stated limit.** Two tabs editing the same animal no longer keep the later save in
+  silence: the second save is refused, the keeper is told in one sentence, and a **Reload This
+  Animal** button brings in the newer record with the typed entries still on screen. *Code, checks
+  and [`TWO_TABS.md`](./findings/TWO_TABS.md).* The limit: the proof is two tabs in a Node test, not
+  two real browser windows.
 
 - **Queued, not landed.** The full-storage message still needs to say "this app's storage in this browser
   is full". *Team history.*

@@ -524,6 +524,22 @@ export interface AnimalConcurrentConflictField {
   label: string;
 }
 
+/**
+ * The one sentence a keeper reads when a save meets a record another tab changed first. Plain on
+ * purpose: what happened, what to press, and what comes next.
+ */
+export const STALE_ANIMAL_WRITE_MESSAGE =
+  'This animal changed in another tab. Reload to see the newer version, then make your change again.';
+
+/** True when the device's record moved on from the copy the tab loaded. */
+export function animalRecordMovedOn(loaded: Animal, onDevice: Animal): boolean {
+  if (loaded.id !== onDevice.id) return false;
+  if (typeof loaded._rev === 'number' && typeof onDevice._rev === 'number') {
+    return loaded._rev !== onDevice._rev;
+  }
+  return loaded.updatedAt !== onDevice.updatedAt;
+}
+
 export class ConcurrentEditConflictError extends Error {
   readonly conflictingFields: AnimalConcurrentConflictField[];
   readonly remoteAnimal: Animal;
