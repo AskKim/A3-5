@@ -147,6 +147,9 @@ jobs:
       - name: Verify the ask line carries questions the other assistant can answer
         run: npm run verify:ask
 
+      - name: Verify every field an editor saves is read by a screen or declared
+        run: npm run verify:field-owners
+
       - name: Verify the generated ask index matches the author files
         run: npm run verify:ask-index
 
@@ -170,6 +173,12 @@ jobs:
 
       - name: Verify every module can leave the build
         run: npm run verify:module-hidability
+
+      - name: Verify no keep-off module is active in the keeper build
+        run: npm run verify:keep-off
+
+      - name: Verify every import sample is labelled as invented here
+        run: npm run verify:fixtures
 
       - name: Verify the one open adapter handle has exactly its two callers
         run: npm run verify:active-adapter

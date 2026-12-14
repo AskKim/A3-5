@@ -380,31 +380,38 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
           );
         })()}
 
-        {/* ARBA Registration Readiness Summary Banner */}
+        {/*
+          ARBA registration readiness, as information. It used to be a red "Blockers Detected"
+          card on any young herd: a rule the keeper had not switched on, read as an error about
+          records that were correct, with "Fill the red boxes to clear it" as a demand for registry
+          data nobody had asked to keep. The check still shows when the ARBA flags are on, and it is
+          now a plain note about an empty tree.
+        */}
         {settings.showShowBreederTerms !== false &&
           isArbaFlagOverlayActive &&
           treeAnalysis &&
           treeAnalysis.blockingNodeCount > 0 && (
           <div
             role="status"
-            className="rounded-xl border border-[var(--workspace-danger)]/75 bg-[var(--workspace-danger)]/8 px-3.5 py-2.5 text-xs flex flex-wrap items-start justify-between gap-2.5"
+            className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-3.5 py-2.5 text-xs flex flex-wrap items-start justify-between gap-2.5"
           >
             <div className="flex items-start gap-2 min-w-0 flex-1">
-              <AlertTriangle
-                className="w-4 h-4 text-[var(--workspace-danger)] shrink-0 mt-0.5"
+              <ShieldAlert
+                className="w-4 h-4 text-[var(--workspace-sage)] shrink-0 mt-0.5"
                 aria-hidden="true"
               />
               <div className="space-y-0.5 min-w-0">
                 <div className="font-semibold text-[var(--workspace-ink)]">
-                  ARBA Registration Blockers Detected ({treeAnalysis.blockingNodeCount} 3-gen{' '}
-                  {treeAnalysis.blockingNodeCount === 1 ? 'node' : 'nodes'})
+                  ARBA registration readiness — {treeAnalysis.blockingNodeCount} 3-gen{' '}
+                  {treeAnalysis.blockingNodeCount === 1 ? 'node' : 'nodes'} not filled
                 </div>
-                {/* The heading names ARBA; this sentence says what to do about it. */}
+                {/* The heading names ARBA; this sentence says what the number means, not what to do. */}
                 <div className="text-[11px] text-[var(--workspace-muted)]">
-                  A blank or incomplete ancestor stops an ARBA-registered litter. Fill the red boxes to clear it.
+                  ARBA asks for a full three-generation tree before it registers a litter. This is
+                  information, not an error: it fills as you record parents.
                 </div>
                 {treeAnalysis.subjectRegistration?.isBlocking && (
-                  <div className="text-[11px] text-[var(--workspace-danger)] font-medium">
+                  <div className="text-[11px] text-[var(--workspace-ink)] font-medium">
                     Subject ({subject.name}):{' '}
                     {treeAnalysis.subjectRegistration.deficiencies.map((d) => d.label).join(' · ')}
                   </div>
@@ -431,7 +438,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                   {treeAnalysis.missingAncestorSlotCount > 0
                     ? `${treeAnalysis.missingAncestorSlotCount} missing Gen 1–3 ancestor slot${
                         treeAnalysis.missingAncestorSlotCount === 1 ? '' : 's'
-                      } highlighted in red below`
+                      } still empty below`
                     : ''}
                 </div>
               </div>
@@ -439,7 +446,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
             <button
               type="button"
               onClick={() => onOpenAnimalInHerd(subject.id)}
-              className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-danger)]/60 bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] shrink-0"
+              className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] shrink-0"
             >
               Edit Subject Fields
             </button>

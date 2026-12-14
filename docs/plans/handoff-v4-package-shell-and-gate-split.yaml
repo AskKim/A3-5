@@ -1,5 +1,4 @@
 # Post-Alpha-3, V4 working line. Run order for V4 M4 (`handoff-v4-engine-extraction.yaml`).
-claimed_by: cb1bd82
 target_release: v0.1.0-alpha.4 or later
 goal: Build the V4 framework package shell, exports map, standalone Vitest config, split architecture tests, recalibrated coverage floors, and repointed 13 path-coupled gate scripts so `@engine/*`, `@features/*`, and `@utils/*` are extraction-ready before M5 repo split.
 status:

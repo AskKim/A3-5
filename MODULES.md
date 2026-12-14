@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 703
-- **Reusable Framework (non-content-specific):** 78 (11.1%)
+- **Total Non-Test Source Modules:** 708
+- **Reusable Framework (non-content-specific):** 78 (11.0%)
   - Engine Foundation (`src/engine/`): 42
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 14
-- **Content-Specific Modules:** 625 (88.9%)
+- **Content-Specific Modules:** 630 (89.0%)
   - Domain Engines (`src/domain/`): 164
-  - App Composition & Configs (`src/app/`): 49
+  - App Composition & Configs (`src/app/`): 50
   - Storage Adapters & Workers (`src/storage/`): 47
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 67
-  - UI Screens & Modals (`src/components/`): 292
+  - UI Screens & Modals (`src/components/`): 296
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -129,7 +129,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (625)
+## 2. Content-Specific Modules (630)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (164)
 
@@ -300,7 +300,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/woolFiber.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceBackupParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (49)
+### Application Composition & Configs (`src/app/`, `@app/*`) (50)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -351,6 +351,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/ports/weatherForecast.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/webSqliteMaintenance.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/routeHeadMetadata.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/saveFailureNoticeStore.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/storageStressRun.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/uiItemSwitches.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 
@@ -484,7 +485,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (292)
+### Content-Specific UI Screens & Modals (`src/components/`) (296)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -629,11 +630,13 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/herdScreenStoreProps.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/HideModuleHelperPage.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/HomeSpeciesScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/hub/backupSavedSentence.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/backupSentences.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/HubBackupPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/HubHeader.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/HubImportsPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/HubSyncPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/hub/RestoreResultCard.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/useHubBackupActions.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/useHubImportActions.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/HumanAttentionRegisterPage.tsx` | Content-specific React screen, panel, or modal component. |
@@ -727,6 +730,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/SampleDataModuleNote.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SampleDataNotice.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SampleDataNudges.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/SaveFailureNotice.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/saveFailureScope.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/SchedulerGantt.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SearchableParentPicker.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/settings-sync/AppearanceSection.tsx` | Content-specific React screen, panel, or modal component. |

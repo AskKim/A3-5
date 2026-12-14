@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Measuring — one command per number
 
-**Last-Edited Timestamp:** 2026-12-13
+**Last-Edited Timestamp:** 2026-12-14
 
 ## PART 1 — FOR HUMANS
 
@@ -44,7 +44,7 @@ table, and a difference between the two means one of them is stale.
 | Precache entries and precache KiB | `npm run build && npm run verify:chunks` | `/` | keeper | `scripts/chunk-budget.json` → `precacheEntries`, `precacheKiB` | The dev preview ships six Admin-only files that the keeper build never writes, and `globIgnores` keeps them out of its precache, so the same tree has two different precache sets. |
 | Static edges (and the chunk count) | `npm run build && npm run verify:chunks` | `/` | keeper | `scripts/chunk-budget.json` → `staticEdges`, `chunkCount` | An edge is an import the browser must start next, so a build with more screens eager has more of them; the dev preview’s Admin routes add theirs. |
 | Every keeper number, measured on the dev preview build | `npm run verify:bundle-budget` | `/<repo>/` | dev preview | `scripts/chunk-budget.json` → `devPreview.*` | This is the direction the Merge Train builds before it pushes, so it is the one that can stop a landing; the keeper numbers are what a keeper actually downloads. |
-| All-modules total JavaScript | `npm run verify:audit-budget -- --build` | `/` | all modules (audit build) | `scripts/chunk-budget.json` → `auditBuild.totalJsKiB` (the record), `releaseTotalJsKiB`, `chunkCount`, `largestChunkKiB`; the total ceiling is the release total + `AUDIT_ALLOWANCE_KIB` in the script | The audit build ships every module the keeper build hides, so its total is always the larger number; it is the build the hidden-build scenarios and the audit reflow read. One build cannot hold both directions, so the gate builds both and prints the release total, the allowance and the derived ceiling. |
+| All-modules total JavaScript | `npm run verify:audit-budget -- --build` | `/` | all modules (audit build) | `scripts/chunk-budget.json` → `auditBuild.totalJsKiB`, `releaseTotalJsKiB`, `chunkCount`, `largestChunkKiB` | The audit build ships every module the keeper build hides, so its total is always the larger number; it is the build the hidden-build scenarios and the audit reflow read. Its total ceiling is derived from the release total plus the stated allowance, so this command builds both. |
 | Test count | `npm run verify:coverage` | — | no build | `coverage/vitest-report.json` | A test count does not depend on a build, so the base and direction are not part of it; what changes it is the tree, which is why a plan quoting a count goes stale and a plan quoting this command does not. |
 | Heap at each step of use (the memory map) | `node docs/agent/memory-map/measure.mjs 390`<br>`node docs/agent/memory-map/measure.mjs 1280` | `/` | keeper | `docs/agent/memory-map/measure-390.json, measure-1280.json` | Heap is read from a keeper build served as static files, because the dev preview’s Admin screens would be loaded and counted as if a keeper had opened them. |
 
@@ -119,12 +119,18 @@ Ruling: `docs/agent/team/RULINGS_2026-12-13.md` § Ceilings.
 
 ### Rows that needed a fix before they could run
 
-- **Heap** — this row was marked broken on 2026-12-13 and is fixed the same day. The script copied a
-  seed profile out of the scratch folder, and that folder is not in the repository, so on a clean
-  machine it exited 1 at the copy step. `docs/agent/memory-map/seed.mjs` now builds the seed from the
-  committed CSVs, and `measure.mjs` starts the keeper build on port 3001 itself, builds the seed when it
-  is missing and copies it per width. Seen from a clean state: `Active (300)` at the seed step, then all
-  eight steps printed `seen` and the JSON was written, at both widths.
+- **Heap** — this row was broken twice and is fixed. First it copied a seed profile out of the scratch
+  folder, so a clean checkout could not run it at all. Then the seed imported the herd through the
+  Import / Export hub's CSV control, which the keeper build can take off the page with the importer
+  module, so the run stopped with `the Import / Export hub showed no Select CSV control`. Now
+  `docs/agent/memory-map/seed-backup.ts` writes the herd as one backup `.JSON` in Node and `seed.mjs`
+  writes that JSON into the app's own IndexedDB fallback record on the app origin before the first
+  boot, so the keeper build's boot recovery builds its SQLite image with no click and no app change;
+  `measure.mjs` starts the keeper build on port 3001 itself. Ran from a clean state on 2026-12-14:
+  `rm -rf /tmp/mm-seed /tmp/mm-run-390 && node docs/agent/memory-map/measure.mjs 390` printed all
+  eight steps, and the same for 1280, and both JSONs were rewritten. The stored shape was proved
+  against one real `Restore / Replace` first; the proof and the numbers are in
+  `docs/agent/MEMORY_MAP.md`.
 - Everything else on this page ran on the tree that landed it, on 2026-12-13, and printed a number. What
   each printed is in that day's wire entry, with the base and the direction beside it; the page keeps no
   measured figures on purpose, because a figure on a page goes stale and a command does not.

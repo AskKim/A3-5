@@ -129,10 +129,19 @@ export type AppModuleStatus = 'active' | 'hidden';
  *
  * Hiding is a one-word edit here. The record is `Record<AppModuleId, …>`, so a new id is a compile
  * error until it has a status, and a typo is a compile error too.
+ *
+ * A hidden module that must not quietly come back is on the keep-off list in
+ * `docs/agent/MODULE_KEEP_OFF.md`, with its reason. `npm run verify:keep-off` reads that page and this
+ * record, and fails when one of those modules is `active` in the keeper build — so switching one back
+ * on takes a decision and a row removed, not one careless word.
  */
 export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Object.freeze({
   herdboss: 'hidden',
   'csv-importer': 'active',
+  // Kim, 2026-12-14: at V3 the keeper build must not offer an import we cannot prove, and no real
+  // Evans export has been run through this reader yet. The Evans import returns after V3, when a real
+  // export proves it (`docs/agent/team/STATE_OF_PLAY.md`). The reader, its tests and its sample stay
+  // in the tree; only the word changes.
   'evans-importer': 'hidden',
   'csv-exporter': 'active',
   'pedigree-print': 'active',

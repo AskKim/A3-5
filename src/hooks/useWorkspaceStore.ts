@@ -30,6 +30,7 @@ import {
 } from '../domain/models';
 
 import { PEDIGREE_APP_CONFIG } from '../app/ModuleHider';
+import { clearSaveFailureNotice, recordSaveFailure } from '../app/saveFailureNoticeStore';
 import { LastBackupMeta } from '../domain/backupStatus';
 import type {
   ColdStoreIndexEntry,
@@ -318,6 +319,8 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   const notify = useCallback((msg: string) => {
     setErrorMessage(null);
     setStatusMessage(msg);
+    // The save went through: the short line at the control has nothing left to warn about.
+    clearSaveFailureNotice();
   }, []);
 
   // =============================================================================================
@@ -354,6 +357,9 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       error: err,
     });
     setStatusMessage(null);
+    // Also put a short line where the save was made: on a long screen the banner above it is off
+    // screen, and the keeper walks away thinking the save worked.
+    recordSaveFailure(actionLabel);
     if (quotaHit) {
       const msg = `Device storage is full while trying to ${actionLabel}. Open Recovery & Backups to download a backup, switch photos to Compact (960px), or free device space.`;
       setErrorMessage(msg);
@@ -1365,6 +1371,11 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       }),
     [setStatusMessage, setErrorMessage, setImportConflictAlert, errorMessage]
   );
+  // Dismissing the banner also clears the short line at the control that reported the failure.
+  const clearErrorMessage = useCallback(() => {
+    storeNoticeActions.clearErrorMessage();
+    clearSaveFailureNotice();
+  }, [storeNoticeActions]);
   const locateConflictsInHerd = useMemo(
     () =>
       createLocateConflictsInHerd({
@@ -1400,7 +1411,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     statusMessage,
     clearStatusMessage: storeNoticeActions.clearStatusMessage,
     errorMessage: bannerMessage,
-    clearErrorMessage: storeNoticeActions.clearErrorMessage,
+    clearErrorMessage,
     importConflictAlert,
     dismissImportConflictAlert: storeNoticeActions.dismissImportConflictAlert,
     requestedHerdConflictNonce,
@@ -1484,6 +1495,9 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     addOptimizedAnimalPhotos,
     loadAnimalPhotoDataUrl,
     loadAnimalPhotoDataUrlsBatch,
+    // Drops one photo's payload from the cache. The herd screen calls it when a profile is left, so a
+    // photo is read from storage again on re-entry instead of being held for the session.
+    forgetPhoto: (photoId: string) => forgetPhoto(photoCacheRef, photoId),
     loadFeedBatchTagPhotoDataUrl,
     loadLedgerEntryReceiptPhotoDataUrl,
     hydrateSnapshotForExport,

@@ -117,7 +117,7 @@ export const MEASURE_ROWS: readonly MeasureRow[] = [
     direction: 'keeper',
     lands: 'docs/agent/memory-map/measure-390.json, measure-1280.json',
     why: 'Heap is read from a keeper build served as static files, because the dev preview’s Admin screens would be loaded and counted as if a keeper had opened them.',
-    note: 'Runs from a clean checkout: `measure.mjs` starts the keeper build on 127.0.0.1:3001 itself and builds the seed profile from the committed CSVs (`seed.mjs`) when the seed is missing, then deletes and re-copies it per width. It leaves `dist/` alone and needs `npm run build` once if `dist/` is absent. The readings in `docs/agent/MEMORY_MAP.md` are still valid for the commit they name; the command is what is missing.',
+    note: 'Builds its own seed and starts its own server: `seed-backup.ts` writes the 427-animal herd as one backup `.JSON` with no browser, `seed.mjs` writes that JSON into the app\'s own IndexedDB fallback record on the app origin before the first boot, and the keeper build\'s own boot recovery builds its SQLite image from it, so the run needs no click and no app seam. `measure.mjs` serves the keeper build on 127.0.0.1:3001. The numbers in `docs/agent/MEMORY_MAP.md` are keeper-build readings; re-run the command after a change that touches boot or a measured screen, and update that page in the same change.',
   },
 ];
 

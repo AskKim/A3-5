@@ -77,6 +77,8 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `AsyncErrorToastHost.tsx` | The non-blocking notice when a background job fails or pauses. |
 | `ShellModals.tsx` | The four app-level lazy dialogs the shell opens: calendar sync, storage recovery, health library and documentation. |
 | `StorageWarningBanner.tsx` | The strip that says storage refused a save or lost a database, and to export a backup. |
+| `saveFailureScope.ts` | Which save area a failed save belongs to, from the action label the reporter carries ("save location R-04" -> cages, "save Weight entry" -> care); first match wins, and an area the line never claims falls through to `screen`. Lazy, beside the line, so the boot store keeps only the label. |
+| `SaveFailureNotice.tsx` | The short "Not saved. Open the warning." line, mounted once per save area with that area's `SaveFailureScope`. It sticks to the bottom of its own area, so a keeper scrolled down a long screen still sees it, and its button brings the full message in the banner into view. |
 | `DialogShell.tsx` | The one overlay element every dialog renders: `role="dialog"`, `aria-modal`, the accessible name and backdrop dismissal, with focus trapping left to `useAccessibleDialog`. |
 | `PrimaryNav.tsx` | The desktop primary navigation: real anchors, filtered once, and the parent route lit for a nested screen. |
 | `MobileBottomNav.tsx` | The phone bottom bar: one grid track per rendered button, safe-area and 44px targets from the shell CSS, parent lit for a nested screen. |
@@ -293,7 +295,9 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `hub/HubSyncPanel.tsx` | Hub section: pairing and provider controls, passphrase options, folder sync, the cloud circuit-breaker warning and both bulk-conflict controls. |
 | `hub/HubBackupPanel.tsx` | Hub section: the backup card, optional encryption, redundant full-system ZIP backups and the OPFS vault card. |
 | `hub/HubImportsPanel.tsx` | Hub section: native merge/replace/SQLite entries, the encrypted-archive prompt, dry-run inspector, external importers, the paper OCR scanner and the calendar (`.ICS`) review entry. |
+| `hub/RestoreResultCard.tsx` | The restore result card: the summary lines the restore returned, rendered on their own so the words do not depend on the import panel staying drawn. |
 | `hub/backupSentences.ts` | The two plain sentences a keeper reads when a backup cannot be read, or one that read fine could not be restored; shared by the hub's restore doors and the wiped-storage recovery dialog, so no thrown parser text is ever shown. |
+| `hub/backupSavedSentence.ts` | The one sentence the hub says after a complete archive is saved: animals, photo files and size, plus binder files only when this build can make them. The binder clause is absent when `binder-export` is hidden (defect BIND-1), so the line still reads whole. Pure, so its test is a string test. |
 | `hub/useHubBackupActions.ts` | The hub's backup export handlers: timestamped JSON, records-only JSON, complete and photos-only ZIPs, raw SQLite dump, archive upload and the pending-restore commit. |
 | `hub/useHubImportActions.ts` | The hub's import and sync handlers: delta uploads, resumable directory sync and the exporter runner. |
 | `judge/JudgeHeader.tsx` | The notebook's header: back-to-hub and economics links, year filter, CSVs, annual report, re-enable banner, double-booking warning, KPI strip and tab bar. |

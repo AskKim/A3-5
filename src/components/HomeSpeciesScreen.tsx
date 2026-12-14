@@ -359,6 +359,27 @@ export function HomeSpeciesScreen({
         </section>
       )}
 
+      {/*
+        First-run front door. The message that says "register your first animal when you are" is a
+        sentence, and the species card that opens the herd sat below the sample nudge and the device
+        card: 1,304 px down at 390 and under the whole expanded device card at 1280. A keeper lands
+        after setup and cannot act, so the one action a new workspace has comes first, with a button.
+      */}
+      {snapshot.animals.length === 0 &&
+        snapshot.speciesProfiles.length > 0 &&
+        isAppRouteEnabled('herd') && (
+        <section className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl p-4 sm:p-5 space-y-3">
+          <h2 className="font-display text-lg font-semibold">Register your first animal</h2>
+          <button
+            type="button"
+            onClick={() => onOpenSpecies(snapshot.speciesProfiles[0].name, 'herd')}
+            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
+          >
+            Register your first animal
+          </button>
+        </section>
+      )}
+
       <SampleDataNotice
         snapshot={snapshot}
         onRemoveAllSampleData={onRemoveAllSampleData}

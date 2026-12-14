@@ -43,12 +43,20 @@ import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { DialogShell } from './DialogShell';
+import { SaveFailureNotice } from './SaveFailureNotice';
 
 interface AnimalPhotoGalleryProps {
   animal: Animal;
   photos: AnimalPhoto[];
   optimizationPresetId?: ImageOptimizationPresetId;
   onLoadFullPhoto?: (photoId: string) => Promise<string | null>;
+  /**
+   * Drops this photo's payload from the app's photo cache. The gallery calls it for every photo it
+   * lets go — evicted from the window, left with the animal, or left with the profile — so the cache
+   * holds only photos some screen is showing. A photo let go this way is read from storage again
+   * when the profile is reopened.
+   */
+  onReleaseFullPhoto?: (photoId: string) => void;
   onAddPhotos: (
     payloads: Array<OptimizedImagePayload & { caption?: string }>
   ) => Promise<void> | void;
@@ -57,11 +65,21 @@ interface AnimalPhotoGalleryProps {
   onDeletePhoto: (photoId: string) => Promise<void> | void;
 }
 
+/**
+ * How many full-size photos this gallery keeps decoded at once. One is the photo on screen; the
+ * other two are the ones the keeper just stepped back through. A stored photo costs about 1.6 MB
+ * once its payload is decoded (`docs/agent/MEMORY_MAP.md`, step 4), so this number is a memory
+ * choice, not a layout one: raise it and a big gallery holds more decoded images, lower it to 1 and
+ * every step back re-reads the photo from local storage. Change this line only.
+ */
+export const MAX_DECODED_GALLERY_PHOTOS = 3;
+
 export function AnimalPhotoGallery({
   animal,
   photos,
   optimizationPresetId,
   onLoadFullPhoto,
+  onReleaseFullPhoto,
   onAddPhotos,
   onSetPrimary,
   onUpdateCaption,
@@ -100,6 +118,9 @@ export function AnimalPhotoGallery({
 
   const captionPulseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hydratedUrlsRef = useRef<Record<string, string>>({});
+  // A stable handle, so the unmount effect never re-runs because a caller passed a new closure.
+  const onReleaseFullPhotoRef = useRef(onReleaseFullPhoto);
+  onReleaseFullPhotoRef.current = onReleaseFullPhoto;
   const inFlightPhotoIdsRef = useRef<Set<string>>(new Set());
   const hydrationQueueRef = useRef<Promise<void>>(Promise.resolve());
   const isMountedRef = useRef(true);
@@ -117,8 +138,9 @@ export function AnimalPhotoGallery({
       if (captionPulseTimerRef.current !== null) {
         clearTimeout(captionPulseTimerRef.current);
       }
-      for (const url of Object.values(hydratedUrlsRef.current)) {
+      for (const [photoId, url] of Object.entries(hydratedUrlsRef.current)) {
         revokeBlobUrlIfNeeded(url);
+        onReleaseFullPhotoRef.current?.(photoId);
       }
       hydratedUrlsRef.current = {};
     };
@@ -128,8 +150,9 @@ export function AnimalPhotoGallery({
   useEffect(() => {
     inFlightPhotoIdsRef.current.clear();
     setHydratedUrls((prev) => {
-      for (const url of Object.values(prev)) {
+      for (const [photoId, url] of Object.entries(prev)) {
         revokeBlobUrlIfNeeded(url);
+        onReleaseFullPhotoRef.current?.(photoId);
       }
       hydratedUrlsRef.current = {};
       return {};
@@ -178,12 +201,15 @@ export function AnimalPhotoGallery({
             revokeBlobUrlIfNeeded(prev[targetId]);
           }
           const entries = Object.entries(prev).filter(([k]) => k !== targetId);
-          // Keep local component state bounded even on large multi-photo galleries
-          const evicted = entries.slice(0, Math.max(0, entries.length - 7));
-          for (const [, evictedUrl] of evicted) {
+          // The photo that just arrived is the one on screen, so only the cap minus one older decode
+          // may stay beside it; the rest are released here, not kept for the rest of the visit.
+          const keep = Math.max(0, MAX_DECODED_GALLERY_PHOTOS - 1);
+          const evicted = entries.slice(0, Math.max(0, entries.length - keep));
+          for (const [evictedId, evictedUrl] of evicted) {
             revokeBlobUrlIfNeeded(evictedUrl);
+            onReleaseFullPhotoRef.current?.(evictedId);
           }
-          const trimmed = entries.slice(-7);
+          const trimmed = entries.slice(-keep);
           const next = Object.fromEntries([...trimmed, [targetId, resolved]]);
           hydratedUrlsRef.current = next;
           return next;
@@ -436,6 +462,9 @@ export function AnimalPhotoGallery({
           {isOptimizing ? optimizeStatus || 'Optimizing...' : '+ Add Photos'}
         </button>
       </div>
+
+      {/* The photo saves (add, cover, caption, delete) report here, under the photo controls. */}
+      <SaveFailureNotice scope="photos" />
 
       {uploadError && (
         <div

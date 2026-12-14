@@ -38,6 +38,7 @@ import { decryptBytesWithPassphrase, decryptTextWithPassphrase, encryptBytesWith
 import { stripPhotoDataUrlsFromSnapshot } from '../../app/ports/photoHydration';
 import { readBlobAsArrayBuffer, readBlobAsText } from '../../utils/es2018Shims';
 import { describeFailedRestore, describeUnreadableBackup } from './backupSentences';
+import { buildCompleteArchiveSavedLine } from './backupSavedSentence';
 import {
   downloadBinaryFile,
   downloadTempOpfsExport,
@@ -65,6 +66,11 @@ export interface useHubBackupActionsParams {
   setBackupFeedback: Dispatch<SetStateAction<string | null>>;
   setImportError: Dispatch<SetStateAction<string | null>>;
   setImportFeedback: Dispatch<SetStateAction<string | null>>;
+  /**
+   * The restore's summary lines, handed to the card that outlives this panel. When a caller does not
+   * pass it, the lines go to `importFeedback` as before, so no caller loses the words.
+   */
+  onRestoreSummary?: (lines: string[]) => void;
   setPendingHeavyZipExport: Dispatch<SetStateAction<"complete" | "photos" | null>>;
   setPendingLargeRestore: Dispatch<SetStateAction<{ file: File; kind: "archive" | "sqlite"; mode?: "merge" | "replace" | undefined; } | null>>;
   setPendingRestoreInspection: Dispatch<SetStateAction<{ inspection: PreRestoreArchiveInspection; mode: "merge" | "replace"; jsonText?: string | undefined; archiveBytes?: Uint8Array<ArrayBufferLike> | undefined; sqliteBytes?: Uint8Array<ArrayBufferLike> | undefined; } | null>>;
@@ -116,6 +122,7 @@ export function useHubBackupActions({
   setBackupFeedback,
   setImportError,
   setImportFeedback,
+  onRestoreSummary,
   setPendingHeavyZipExport,
   setPendingLargeRestore,
   setPendingRestoreInspection,
@@ -292,7 +299,16 @@ export function useHubBackupActions({
           await downloadBinaryFile(filename, finalBytes, 'application/zip');
           void recordBackupExport('zip', filename);
           setBackupFeedback(
-            `Saved encrypted ${filename} (${archive.animalCount} animals · ${archive.photoCount} photo files · ${archive.binderCount} Binder .HTM file${archive.binderCount === 1 ? '' : 's'} · ${formatByteSizePure(finalBytes.byteLength)}${skippedPhotoNote(archive.skippedPhotoCount)}).`
+            buildCompleteArchiveSavedLine({
+              filename,
+              animalCount: archive.animalCount,
+              photoCount: archive.photoCount,
+              binderCount: archive.binderCount,
+              binderExportEnabled: includeBinders,
+              sizeText: formatByteSizePure(finalBytes.byteLength),
+              skippedPhotoNote: skippedPhotoNote(archive.skippedPhotoCount),
+              encrypted: true,
+            })
           );
         } else {
           const archive = await buildCompleteBackupZipToOpfsTmpOffThread(
@@ -303,7 +319,15 @@ export function useHubBackupActions({
           await downloadTempOpfsExport(baseFilename, archive, 'application/zip');
           void recordBackupExport('zip', baseFilename);
           setBackupFeedback(
-            `Saved ${baseFilename} (${archive.animalCount} animals · ${archive.photoCount} photo files · ${archive.binderCount} Binder .HTM file${archive.binderCount === 1 ? '' : 's'} · ${formatByteSizePure(archive.byteSize)}${skippedPhotoNote(archive.skippedPhotoCount)}).`
+            buildCompleteArchiveSavedLine({
+              filename: baseFilename,
+              animalCount: archive.animalCount,
+              photoCount: archive.photoCount,
+              binderCount: archive.binderCount,
+              binderExportEnabled: includeBinders,
+              sizeText: formatByteSizePure(archive.byteSize),
+              skippedPhotoNote: skippedPhotoNote(archive.skippedPhotoCount),
+            })
           );
         }
       } catch (err: unknown) {
@@ -553,6 +577,19 @@ export function useHubBackupActions({
     }
   };
 
+  /**
+   * Hands the restore's words to the card when there is one, and otherwise to this panel's own line.
+   * The panel's line is cleared in the first case: the card is where the words live now.
+   */
+  const publishRestoreSummary = (lines: string[]) => {
+    if (onRestoreSummary) {
+      onRestoreSummary(lines);
+      setImportFeedback(null);
+      return;
+    }
+    setImportFeedback(lines.join('\n'));
+  };
+
   const handleConfirmPendingRestore = async () => {
     if (!pendingRestoreInspection) return;
     await restoreCommitLock.runLocked(async () => {
@@ -566,13 +603,13 @@ export function useHubBackupActions({
       try {
         if (pending.sqliteBytes) {
           await onImportSqliteBytes(pending.sqliteBytes);
-          setImportFeedback(`Restored SQLite database "${pending.inspection.fileName}".`);
+          publishRestoreSummary([`Restored SQLite database "${pending.inspection.fileName}".`]);
         } else if (pending.jsonText !== undefined) {
           const summaryLines = await onImportJson(pending.jsonText, pending.mode);
-          setImportFeedback(
+          publishRestoreSummary(
             summaryLines && summaryLines.length > 0
-              ? summaryLines.join('\n')
-              : `${pending.mode === 'replace' ? 'Restored' : 'Merged'} JSON backup "${pending.inspection.fileName}".`
+              ? summaryLines
+              : [`${pending.mode === 'replace' ? 'Restored' : 'Merged'} JSON backup "${pending.inspection.fileName}".`]
           );
         } else if (pending.archiveBytes) {
           const summaryLines = await onImportBackupArchive(
@@ -580,10 +617,10 @@ export function useHubBackupActions({
             pending.inspection.fileName,
             pending.mode
           );
-          setImportFeedback(
+          publishRestoreSummary(
             summaryLines && summaryLines.length > 0
-              ? summaryLines.join('\n')
-              : `${pending.mode === 'replace' ? 'Restored' : 'Merged'} archive "${pending.inspection.fileName}".`
+              ? summaryLines
+              : [`${pending.mode === 'replace' ? 'Restored' : 'Merged'} archive "${pending.inspection.fileName}".`]
           );
         }
         setPendingRestoreInspection(null);

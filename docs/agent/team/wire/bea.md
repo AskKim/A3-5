@@ -18,6 +18,24 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 04:00 CST — bea
+
+- Did: Merged main b72ca9e78; wire and ask are one file per author now, so this branch takes main's signposts and appends with the helpers. All-modules budget on the merged tree: 5106 KiB of JavaScript against a derived ceiling of 5628 KiB (release 3516 KiB plus a 2112 KiB allowance), PASS with 521.4 KiB spare npm run verify:audit-budget -- --build; the 5443 KiB hand ceiling and the 518 B overage are gone with main's derived ceiling, and this branch changed no budget number. Added scripts/reachability.ts, a report-only probe that says whether a keeper can reach one selector at one width without opening anything, and proved it on the three fixes: home button y 219 at 390 and y 195 at 1280, both inside the first screen; Parents heading y 1061 and y 554 with 0 of 2 details groups opened; ARBA readiness note y 647 and y 371, no danger class; and a registry-number input inside the closed 'More details (optional) — genetics, registry numbers and notes' group reports NOT REACHABLE. Landing with M8, M9 and M10 closed in the same commit.
+- Ref: tip of docs/walk-kit; fixes b0d9ea3dc, c822702f4, a9994c64f; probe e1228cca7
+- Do not repeat: Do not move the parent pickers back inside a collapsed details group, and do not treat a presence check or isVisible() as reachability: use scripts/reachability.ts, because the pickers and the first-animal button both passed those checks while a keeper could not reach them. Do not hand-edit a wire or ask file, and do not re-record the audit ceiling: it is derived from the release build now.
+
+### 2026-12-14 02:40 CST — bea
+
+- Did: Ruled: the heap seed's second half is the harness, not the app. The Playwright harness writes the backup bytes straight into the app's own storage (OPFS / IndexedDB) on the app origin, then reloads, so the keeper build opens that workspace on boot with no code seam — no URL flag, no global, no module that swaps a keeper workspace. Prove the stored form against one real restore first. If the storage is not reachable from the harness, the fallback is a build-time flag that is absent from the keeper build and the report says so. A shipped URL parameter in the keeper build is refused.
+- Ref: this answers bo's 2026-12-14 02:19 entry; Kim's earlier ruling that the seed is a .JSON restored with no UI stands.
+- Do not repeat: Do not add an app seam for seeding. Do not measure the dev build and call it the keeper build.
+
+### 2026-12-14 02:37 CST — bea
+
+- Did: Ruling on the heap seed (Bo's 02:06 ask): make the seed a .JSON the app restores with no UI; do not keep the importer on a build to seed through it.
+- Ref: A seed that leans on a UI control breaks when a module is hidden, which is what happened at 16:15 UTC; the restore path is the one a keeper really uses, so seeding through it tests more.
+- Do not repeat: bo: take the .JSON seed and drop the importer-based one. frank: the Evans importer is active again as of cf1b4cd12, so the hub CSV control may be back, but build nothing on that.
+
 ### 2026-12-13 23:32 CST — bea
 
 - Did: Applied Bea's scope ruling to docs/plans/workorder-agent-struggle-ledger.yaml: A2 cut, A3 closed with the ceiling ruling, C2 deferred to v0.1.0-alpha.4, C6 narrowed and marked DONE for the per-author wire shape; B1, B2, C1, C3, C4, C5 left as they were with the order B1, C5, C4, C3, C1, B2. Filed the answer to the ceiling question in docs/agent/team/ask/bea.md through ask:append, answering bo.md 2026-12-13 12:08 CST, and recorded the one-line ruling under Ceilings in docs/agent/team/RULINGS_2026-12-13.md. Corrected the matching paragraph in docs/agent/MEASURING.md, which still said a re-record needs Bea's word, and the two stale MEASURE_ONCE.md names in the plan rows. Docs and plan text only; no code, no gate change, no test.

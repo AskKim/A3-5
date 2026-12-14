@@ -22,6 +22,7 @@
 import { Save } from 'lucide-react';
 
 import { AdminBuildStamp } from './AdminBuildStamp';
+import { SaveFailureNotice } from './SaveFailureNotice';
 import { SampleDataNotice } from './SampleDataNotice';
 import { SpeciesEditorModal } from './SpeciesEditorModal';
 import { AboutModal } from './AboutModal';
@@ -294,6 +295,9 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
             Primary Submit / Save Action Bar
            ========================================================================= */}
         <div className="sticky bottom-4 z-20 p-4 rounded-2xl bg-[var(--workspace-surface)]/95 backdrop-blur-md border border-[var(--workspace-border)] shadow-xl flex flex-wrap items-center justify-between gap-3">
+          <div className="basis-full">
+            <SaveFailureNotice scope="settings" />
+          </div>
           <div className="text-xs text-[var(--workspace-muted)]">
             Changes to identity, species preferences, and units are saved to your local database.
           </div>

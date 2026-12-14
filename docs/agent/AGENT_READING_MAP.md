@@ -30,7 +30,7 @@ skipped the load is the one shortcut nothing else can see.
 ## 2. Your platform loads one of these; the rest are generated
 
 Every carrier except `AGENTS.md` and the master prompt is written by `npm run regen:agent-config` from
-`docs/agent/CORE_DIGEST.md` and `docs/agent/platforms/<name>.md` — edit those, never the carrier. The
+`docs/agent/ENGINE_DIGEST.md` and `docs/agent/platforms/<name>.md` — edit those, never the carrier. The
 table is generated too, so its byte figures cannot drift.
 
 <!-- BEGIN:AGENT_SIZES -->
@@ -62,9 +62,9 @@ than every source file in the project:
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 125,146 | grep the file path you care about |
-| `MODULES.md` | 82,182 | `npm run list:modules` |
-| `KNOWLEDGE_BASE.md` | 148,483 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
+| `EXTRACTION_INVENTORY.md` | 125,405 | grep the file path you care about |
+| `MODULES.md` | 82,722 | `npm run list:modules` |
+| `KNOWLEDGE_BASE.md` | 148,824 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
 `docs/archive/`, `android-wrapper/` on an import-only boot, and `dist/` — read the source, not the
@@ -84,6 +84,7 @@ bundle.
 | Full-sweep procedure | [`FULL_SWEEP_RUNBOOK.md`](./FULL_SWEEP_RUNBOOK.md), mirror [`FULL_SWEEP_SKILL.md`](../FULL_SWEEP_SKILL.md) |
 | Receipts report (non-blocking) | [`RECEIPTS_SKILL.md`](../RECEIPTS_SKILL.md) (trigger in `AGENTS.md` "Receipts") |
 | Writing a new module: how its code leaves the build when hidden | `src/app/moduleHiderIds.ts` header (route, payload, stub or `MODULE_SHARED_CODE` — `verify:module-hidability` fails an id with none) |
+| No standing order: what an idle agent does | [`IDLE_WORK.md`](./IDLE_WORK.md) — Kim's seventy jobs with a done-when each; Tier B first, then Tier A, never Tier C without a recorded decision |
 | UI work: look at the changed screen before landing | [`AGENTS.md` §5.3](../../AGENTS.md#53-strict-typescript-verification-and-drift-invariants) |
 | Every gate | `npm run verify`; `.github/workflows/ci.yml` |
 

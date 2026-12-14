@@ -10,31 +10,35 @@ desktop width (1280). With 427 animals in the workspace, I read the heap after f
 each of eight steps, one at a time, forcing garbage collection between each. Both widths gave the
 same numbers within a tenth of a megabyte.
 
+The 427 animals are in the workspace before the first step: the seed is written into the app's own
+storage and the keeper build opens it on boot, with no click and no code change. The readings below
+are the keeper build, not the dev preview build.
+
 | Step | Heap at 390 | Heap at 1280 |
 | --- | --- | --- |
-| 1. First paint, home | 7.3 MB | 7.3 MB |
-| 2. Herd list, 427 animals | 8.6 MB | 8.5 MB |
-| 3. One animal profile open | 9.4 MB | 9.4 MB |
-| 4. One photo added and shown | 11.0 MB | 11.1 MB |
-| 5. Pedigree, 6 generations deep | 10.8 MB | 10.8 MB |
-| 6. Import of 100 more animals run | 12.0 MB | 11.9 MB |
-| 7. Restore from the app's own `.JSON` backup | 13.1 MB | 13.1 MB |
-| 8. Import / Export Hub, after everything | 9.6 MB | 9.7 MB |
+| 1. First paint, home | 8.7 MB | 8.7 MB |
+| 2. Herd list, 427 animals | 9.6 MB | 9.6 MB |
+| 3. One animal profile open | 9.8 MB | 9.8 MB |
+| 4. One photo added and shown | 11.6 MB | 11.6 MB |
+| 5. Pedigree, 6 generations deep | 11.3 MB | 11.3 MB |
+| 6. Import of 100 more animals run | 12.5 MB | 12.5 MB |
+| 7. Restore from the app's own `.JSON` backup | 13.4 MB | 13.4 MB |
+| 8. Import / Export Hub, after everything | 10.4 MB | 10.3 MB |
 
-The whole range is under 14 MB, and the largest single step adds 1.6 MB. That is smaller than I
-expected, and it is real: the app loads a screen at a time, the herd list draws only what it shows,
-and the database is read in pieces. The number that grows is not the herd — it is the screen in
-front of the keeper.
+The whole range is under 14 MB, and the step that adds the most over first paint is the restore,
+4.7 MB. That is smaller than I expected, and it is real: the app loads a screen at a time, the herd
+list draws only what it shows, and the database is read in pieces. The number that grows is not the
+herd — it is the screen in front of the keeper.
 
 **Where the memory goes, three things:**
 
-1. **The restore path, 13.1 MB at its peak.** Reading a backup back in is the heaviest moment in the
+1. **The restore path, 13.4 MB at its peak.** Reading a backup back in is the heaviest moment in the
    app: it holds the parsed backup and the rebuilt workspace at the same time, and it is the only
    step that never drops back on its own.
-2. **The pedigree screen, 4,578 extra page nodes for one tree.** A six-generation pedigree costs about
-   3.5 MB over first paint, and almost all of it is page structure, not data. It is the widest step
-   in the table after restore.
-3. **The photo path, 1.6 MB for one photo.** A 1.77 MB phone photo is compressed on the way in, and
+2. **The pedigree screen, about 3,900 extra page nodes for one tree.** A six-generation pedigree
+   costs about 2.6 MB over first paint, and almost all of it is page structure, not data. It is the
+   widest step in the table after restore.
+3. **The photo path, 1.8 MB for one photo.** A 1.77 MB phone photo is compressed on the way in, and
    the compressed image then sits in memory as text next to the record.
 
 **The most important limit on these numbers:** this is a **browser heap reading**, not a device
@@ -48,21 +52,25 @@ in a desktop browser is not the same animal as a phone holding a herd for an hou
 
 ### What was measured, and how
 
-- **Commit:** `27562c0ad` (the commit the build was made from), keeper build via `npm run build`,
+- **Commit:** `1a93771e8` (docs only over `main` `e3d204ed6`), keeper build via `npm run build`,
   base `/`, served as static files on port 3001. The dev preview build (base `/A3-5/`) was not used.
+  Re-read on 2026-12-14.
 - **Widths:** 390 × 844 and 1280 × 900, device scale 1, one tab, headless Chromium 159.
 - **Reading:** `performance.memory.usedJSHeapSize` after `HeapProfiler.collectGarbage` plus a 700 ms
   settle, cross-checked against CDP `Performance.getMetrics` `JSHeapUsedSize` and
   `Memory.getDOMCounters`; the cross-check tracks the first value within 1.6–3.5 MB lower, which is
   the cost of objects the DOM and the engine keep outside the JS heap. The table below is the
   `performance.memory` reading; the JSON files hold both.
-- **Script:** `docs/agent/memory-map/measure.mjs`, run as `node docs/agent/memory-map/measure.mjs 390`
-  and `... 1280`. It starts the keeper build on port 3001, builds the seed profile from the committed
-  CSVs with `seed.mjs` when it is missing, then copies it per width, so both widths start from the same
-  workspace and a clean checkout needs nothing prepared by hand. The figures below are the reading at
-  `27562c0ad`; re-reading them on a later tree means updating this page on purpose, not overwriting
-  `measure-*.json` quietly. Every step carries a text marker that the script checks (the herd counts, the
-  `Registration / GC` row, the photo count, the pedigree subject), and every step printed `seen`.
+- **Script:** `docs/agent/memory-map/measure.mjs`, from a clean state:
+  `rm -rf /tmp/mm-seed /tmp/mm-run-390 && node docs/agent/memory-map/measure.mjs 390` (and `... 1280`).
+  It starts the keeper build on port 3001, builds the seed with no click (see "The seed, and where a
+  restore puts it" below), then copies that profile per width, so both widths start from the same
+  workspace and a clean checkout needs nothing prepared by hand. Re-reading the numbers on a later
+  tree means updating this page on purpose, not overwriting `measure-*.json` quietly. Every step
+  carries a text marker that the script checks (the herd counts, the `Registration / GC` row, the
+  photo count, the pedigree subject), and every step printed `seen`. Each step is its own page load,
+  so the script marks each boot stable the way the app's own guard does; without that mark the app's
+  crash-loop card hides the page after three quick loads.
 - **Raw output:** `docs/agent/memory-map/measure-390.json` and `measure-1280.json`.
 - **Navigation between steps is a reload.** Each step loads its own address, so the numbers are
   "what this screen holds once it is open", not "what accumulates in one long session". That is the
@@ -75,14 +83,14 @@ in a desktop browser is not the same animal as a phone holding a herd for an hou
 
 | Step | Path | 390 heap | 390 CDP | 390 nodes | 1280 heap | 1280 nodes |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1. First paint, home | `/` | 7.3 MB | 5.2 MB | 665 | 7.3 MB | 668 |
-| 2. Herd list, 427 animals | `/herd/` | 8.6 MB | 6.0 MB | 1,086 | 8.5 MB | 1,179 |
-| 3. One animal profile open | `/herd/` | 9.4 MB | 6.8 MB | 672 | 9.4 MB | 672 |
-| 4. One photo added and shown | `/herd/` | 11.0 MB | 7.7 MB | 705 | 11.1 MB | 705 |
-| 5. Pedigree, 6 generations deep | `/pedigree/` | 10.8 MB | 8.0 MB | 5,250 | 10.8 MB | 5,250 |
-| 6. Import of 100 run | `/import-export/` | 12.0 MB | 8.5 MB | 5,653 | 11.9 MB | 5,653 |
-| 7. Restore from the `.JSON` backup | `/import-export/` | 13.1 MB | 9.6 MB | 5,711 | 13.1 MB | 5,711 |
-| 8. Hub, after everything (fresh load) | `/import-export/` | 9.6 MB | 6.8 MB | 5,686 | 9.7 MB | 5,686 |
+| 1. First paint, home | `/` | 8.7 MB | 6.5 MB | 1,278 | 8.7 MB | 1,281 |
+| 2. Herd list, 427 animals | `/herd/` | 9.6 MB | 7.0 MB | 1,142 | 9.6 MB | 1,235 |
+| 3. One animal profile open | `/herd/` | 9.8 MB | 7.2 MB | 728 | 9.8 MB | 728 |
+| 4. One photo added and shown | `/herd/` | 11.6 MB | 8.3 MB | 761 | 11.6 MB | 761 |
+| 5. Pedigree, 6 generations deep | `/pedigree/` | 11.3 MB | 8.5 MB | 5,224 | 11.3 MB | 5,224 |
+| 6. Import of 100 run | `/import-export/` | 12.5 MB | 8.9 MB | 5,767 | 12.5 MB | 5,767 |
+| 7. Restore from the `.JSON` backup | `/import-export/` | 13.4 MB | 9.9 MB | 5,825 | 13.4 MB | 5,825 |
+| 8. Hub, after everything (fresh load) | `/import-export/` | 10.4 MB | 7.5 MB | 5,800 | 10.3 MB | 5,800 |
 
 ### The data set
 
@@ -104,18 +112,18 @@ runs); any photo of that size gives the same reading.
 
 ### Top three consumers
 
-1. **Restore** — 13.1 MB at the end of the step, 5.8 MB over first paint and the highest reading in
-   the map. It holds the parsed backup and the rebuilt workspace together. The residue belongs to the
-   hub's own rendered state, not to the file: on the same hub the reading was 9.3 MB before the
-   restore and 11.6 MB after it at 390 (9.2 and 11.6 at 1280), and leaving for the herd list drops
-   it to 8.7 MB (8.8 at 1280) with no page reload. See "After the first pass" below.
-2. **Pedigree** — 10.8 MB, 4,578 of the page's nodes and about 3.5 MB over first paint, for one
+1. **Restore** — 13.4 MB at the end of the step, 4.7 MB over first paint and the highest reading in
+   the map. It holds the parsed backup and the rebuilt workspace together. Part of the residue is the
+   hub's own rendered state, not the file: measured in 2026-12-13, on the same hub the reading was
+   9.3 MB before the restore and 11.6 MB after it at 390 (9.2 and 11.6 at 1280), and leaving for the
+   herd list dropped it to 8.7 MB (8.8 at 1280) with no page reload. See "After the first pass" below.
+2. **Pedigree** — 11.3 MB, about 3,900 of the page's nodes and about 2.6 MB over first paint, for one
    six-generation tree. The tree is drawn in full; nothing is virtualized.
-3. **Photo** — 11.0 MB with one photo, 1.6 MB over the same profile without one. The compressed
+3. **Photo** — 11.6 MB with one photo, 1.8 MB over the same profile without one. The compressed
    image stays in memory as a data URL beside the record.
 
-The herd list is not on the list: 427 animals cost 1.3 MB and 421 nodes, because only the visible
-rows are drawn. That is the part of the app that already holds its weight well.
+The herd list is not on the list: 427 animals cost 0.9 MB and add no page nodes at all, because only
+the visible rows are drawn. That is the part of the app that already holds its weight well.
 
 ### What could be reduced safely
 
@@ -128,20 +136,23 @@ rows are drawn. That is the part of the app that already holds its weight well.
   was first written as "release the parsed payload", and that turned out to be wrong: the parsed
   backup and the inspector are already dropped on the success path. What stays is the hub's rendered
   state after the write. Clearing it means changing what a keeper sees right after a restore (the
-  conflict list and the completion message), so it needs a decision.
-- **`needs a decision` — keep at most a few decoded photos in memory.** One photo costs 1.6 MB; a
-  gallery of eight keeps eight of them. A bound would need a product choice about how many photos
-  the profile may show at once, so it is not a quiet fix.
+  conflict list and the completion message), so it needs a decision. What actually holds it, by heap
+  snapshot: [`memory-map/RESTORE_RETAINERS.md`](memory-map/RESTORE_RETAINERS.md).
+- **`done` — the profile gallery decodes at most three photos at once.** Kim ruled one full-size
+  photo on screen, at most three decoded, everything else a thumbnail, released when the profile is
+  left. One constant owns it: `MAX_DECODED_GALLERY_PHOTOS = 3` in `src/components/AnimalPhotoGallery.tsx`.
+  A photo that drops out of the window is revoked as it leaves, not at the end of the visit. Numbers
+  and the reason the heap does not move: "After the first pass".
 - **`needs a decision` — close or unmount the import panel after a merge.** The hub still holds the
   import UI (and its staged rows) at 5,653 nodes after the merge. Dropping the staged copy would be
   safe in isolation, but it changes what a keeper sees after an import, including the conflict list,
   so it needs a decision first.
-- **`do not touch` — the first-paint 7.3 MB.** That is the engine, SQLite WASM and the shell. Any
+- **`do not touch` — the first-paint 8.7 MB.** That is the engine, SQLite WASM and the shell. Any
   work there is a change to boot for every keeper, and the lighter build is the place for it, not
   this map.
-- **`do not touch` — the herd list's drawing.** 427 animals in 421 extra nodes means the list already
-  draws only what is shown. Do not add eager preloading to make a scroll feel faster; it would buy
-  milliseconds with the one number this map shows is already small.
+- **`do not touch` — the herd list's drawing.** 427 animals add no page nodes over first paint, so
+  the list already draws only what is shown. Do not add eager preloading to make a scroll feel
+  faster; it would buy milliseconds with the one number this map shows is already small.
 
 ### After the first pass: what changed
 
@@ -170,11 +181,69 @@ and a sentence that says so, never a silent cut.
 is unreachable after it. A change there would have been a no-op, so none was made. The 2.3 MB that
 does stay is the hub's rendered state, and it is now a decision item above.
 
+**Decoded photos (shipped, and the heap does not show it).** The profile gallery now holds three
+full-size photos, not seven, and releases each one as it leaves the window. Measured on the keeper
+build (base `/`) with `rm -rf /tmp/mm-seed /tmp/mm-run-390 && node docs/agent/memory-map/measure.mjs
+390`: step 4, photo added and shown, read **11.7 MB before and 11.7 MB after** — one photo is inside a
+cap of three, so nothing there can move. A second run of the same reading method with ten photos on
+one profile at 390 read **13.5 MB before and 13.6 MB after** stepping through all ten, and 10.6 MB
+before / 10.8 MB after back on the herd list: run-to-run noise, not a saving. The reason is that a
+decoded image is not JavaScript payload — the base64 string is one reference shared with the app's
+bounded photo cache, and the decoded pixels live outside the JavaScript heap, which is all this page
+reads. What the cap changes is the count of full-size payloads a gallery holds: the regression test
+steps through five photos and proves two are released, and that the remaining three are released when
+the profile is left.
+
 ### Where the number stops being a device reading
 
 Every figure above is a **JavaScript heap in a desktop browser**. It excludes the renderer's GPU and
 compositor memory, the browser's own process overhead, the WebView and Android shell, the keyboard,
 the camera, and everything a phone keeps alive for an hour. Treat the table as the floor a phone
-starts from, not as the phone's cost: a 13.1 MB heap can still sit inside a 250 MB tab. A device
+starts from, not as the phone's cost: a 13.4 MB heap can still sit inside a 250 MB tab. A device
 reading needs the Android build on a real handset with the same herd, measured over time, and that
 measurement has not been made here.
+
+## The seed, and where a restore puts it (2026-12-14)
+
+Both halves live outside the app. Nothing in `src/`, `public/` or `dist/` changed for this.
+
+**The seed file.** `seed-backup.ts` builds the 427-animal herd as one backup `.JSON` in Node, with no
+browser: it reads `herd-large-427.csv` through the app's own importer (`UniversalPedigreeImporter.parse`)
+and writes it with the app's own exporter (`exportWorkspaceBackupJson`). It printed
+`seed backup written to /tmp/mm-seed/seed-backup.json (Active (300), 427 animals)` — 534,072 B — and
+it refuses to write any other count.
+
+**Where a real restore puts it.** Proved by one `Restore / Replace (.JSON / .ZIP)` of this same file
+through the hub on the keeper build, then reading the browser's storage through the page. Before the
+restore, OPFS held `db/pedigree_master.sqlite` at 323,584 B (the empty shell). After it:
+
+- OPFS `db/pedigree_master.sqlite` — 561,152 B, head `SQLite format 3`.
+- IndexedDB `pedigree_local_db` → store `sqlite_files` → `pedigree_fallback_json` — a structured-clone
+  object of 427 animals (512,931 B as JSON text), beside the `pedigree_write_epoch` object.
+- IndexedDB `pedigree_rolling_backups` → store `snapshots` — one `rolling-<ms>` snapshot, 513,083 B.
+- OPFS `backups/` — the vault index and one monthly `.vault.zip`, 16,458 B.
+
+**What the harness writes.** A restore writes the SQLite image and the JSON mirror record. The harness
+writes only the mirror: `seed.mjs` opens the app origin with its scripts blocked, so the app cannot
+boot and seed an empty workspace first, writes the backup's JSON into `pedigree_local_db` →
+`sqlite_files` → `pedigree_fallback_json`, then loads the app normally. On that load the keeper
+build's own boot recovery (`findRecoveredBackupSnapshot`) reads the record and writes
+`db/pedigree_master.sqlite` itself — 561,152 B, `Active (300)`. No click, no app seam, no code change:
+the harness writes the app's own record, and the keeper boot does the rest.
+
+**The command, from a clean state:**
+
+```
+rm -rf /tmp/mm-seed /tmp/mm-run-390 && node docs/agent/memory-map/measure.mjs 390
+```
+
+It prints the seed line, then one line per step with the heap, the CDP cross-check, the page nodes and
+whether the step's text marker was seen. `... 1280` prints the same eight steps at desktop width. The
+numbers on this page are those two runs: 8.7, 9.6, 9.8, 11.6, 11.3, 12.5, 13.4 and 10.4 MB at 390
+(10.3 MB at the last step at 1280). Earlier runs of the same command on the same tree read 7.9 MB at
+the first step when the machine was busy, with the later steps within 0.3 MB, so read a step's number
+as repeatable within about a megabyte, not to its last digit.
+
+**Both widths are the keeper build**, `npm run build` at base `/`, which is what a keeper downloads.
+The dev preview build (`npm run dev`, base `/<repo>/`) also carries the Admin screens and is not what
+this page measures.

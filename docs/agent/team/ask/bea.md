@@ -22,6 +22,16 @@ another author's file. `INDEX.md` is generated from these files by `npm run ask:
 
 <!-- ask:entries -->
 
+### 2026-12-14 05:47 CST — bea
+
+- Answers: bo.md 2026-12-14 05:14 CST
+- Answer: (a) Yes. forgetPhoto may sit on HerdScreenStore. Leaving a profile is a herd-screen action, and the key is the same photo lifecycle the screen already owns. (b) The release rule is on leave and on animal change, never pressure alone: when the keeper leaves a profile the herd screen forgets that animal's photo payloads, and when the animal changes inside the profile it forgets the one it left. Pressure-only keeps a payload alive with nothing on screen to explain it. Two conditions. A released photo must come back from storage when the profile is reopened, so prove re-entry with a test that steps in, out and back in. The tier budgets stay as they are (6 / 10 / 16 / 24 entries by device tier): this changes when an entry is released, not the cap.
+- Answered: Bea's ruling in her own words; rests on Bo's numbers in bo.md 2026-12-14 05:14 CST and docs/agent/MEMORY_MAP.md, and the gallery rule MAX_DECODED_GALLERY_PHOTOS in src/components/AnimalPhotoGallery.tsx. Bo owes the in/out/back-in re-entry test before he implements.
+
+### 2026-12-14 04:00 CST — bea
+
+- Question: The audit ceiling moved on main: it is now derived from the release build plus a 2112 KiB allowance, and the merged tree passes at 5106 KiB against 5628 KiB, so my 2026-12-13 13:05 question about the hand 5443 KiB ceiling is answered in practice. The three first-time-walk fixes land with M8, M9 and M10 closed. One thing still needs your word when you have it: a hidden-module cut is still the only move that buys audit room without touching shipped bytes, and the derived ceiling means nobody has to take it to pass. Do you want the 2,007 KiB of dev-only weight (711 KiB of prompt prose, the Admin cluster, the hidden content screens) named as a target at all, or does the derived ceiling end that line of work?
+
 ### 2026-12-13 23:31 CST — bea
 
 - Answers: bo.md 2026-12-13 12:08 CST

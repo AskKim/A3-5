@@ -67,6 +67,7 @@ import { HubHeader } from './hub/HubHeader';
 import { HubSyncPanel } from './hub/HubSyncPanel';
 import { HubBackupPanel } from './hub/HubBackupPanel';
 import { HubImportsPanel } from './hub/HubImportsPanel';
+import { RestoreResultCard } from './hub/RestoreResultCard';
 import { useHubBackupActions } from './hub/useHubBackupActions';
 import { useHubImportActions } from './hub/useHubImportActions';
 import { ColdStoreModal } from './ColdStoreModal';
@@ -253,6 +254,9 @@ export function ImportExportHubScreen({
   // Native Imports & Sync state
   const [importError, setImportError] = useState<string | null>(null);
   const [importFeedback, setImportFeedback] = useState<string | null>(null);
+  // The restore's own summary. It lives here, not in the import panel, so the panel can unmount
+  // without taking the keeper's words with it.
+  const [restoreResultLines, setRestoreResultLines] = useState<string[] | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
   // Neutral, non-error status: dismissing a directory picker is a normal choice, not a failure.
@@ -421,6 +425,7 @@ export function ImportExportHubScreen({
     setBackupFeedback,
     setImportError,
     setImportFeedback,
+    onRestoreSummary: setRestoreResultLines,
     setPendingHeavyZipExport,
     setPendingLargeRestore,
     setPendingRestoreInspection,
@@ -552,6 +557,7 @@ export function ImportExportHubScreen({
           snapshot,
         }}
       />
+      <RestoreResultCard lines={restoreResultLines} />
       <SampleDataNudges
         snapshot={snapshot}
         variant="export"

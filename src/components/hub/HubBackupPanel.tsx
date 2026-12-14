@@ -21,6 +21,7 @@ import { BackupSyncStatus } from '../../app/ports/localSyncChannels';
 import type { OpfsPruneSyncWarning } from '../../app/ports/opfsStorage';
 import { RollingBackupMeta } from '../../app/ports/storageProtection';
 import { UnifiedBackupVaultPanel } from '../UnifiedBackupVaultPanel';
+import { SaveFailureNotice } from '../SaveFailureNotice';
 import type { Dispatch, SetStateAction } from 'react';
 import type { DeviceCapabilityTierNumber, HeavyZipExportGate } from '../../engine/primitives/deviceCapabilityProfile';
 
@@ -218,6 +219,8 @@ export function HubBackupPanel({
       </div>
     )}
 
+    <SaveFailureNotice scope="backup" />
+
     {/* Optional Backup Encryption Toggle & Passphrase */}
     {cryptoSupported && (
       <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2 text-xs">
@@ -299,7 +302,7 @@ export function HubBackupPanel({
           title={
             binderExportEnabled
               ? 'Includes database JSON, records CSV, organized animal photos, and printable Binder .HTM per species'
-              : 'Includes database JSON, records CSV, and organized animal photos (Printable Binders are switched off)'
+              : 'Includes database JSON, records CSV, and organized animal photos'
           }
           className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
         >

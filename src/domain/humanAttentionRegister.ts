@@ -434,6 +434,53 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           { path: 'src/engine/primitives/deviceCapabilityTiers.ts', contains: 'JS heap limit' },
         ],
       },
+      {
+        id: 'decision-blank-print-six-generations',
+        title: 'Say whether a blank write-in sheet keeps six generations',
+        summary:
+          'A blank write-in pedigree prints on one page at 3, 4, 5 and 6 generations now. At six it prints at 49% portrait and 37% landscape, so the hand-written lines are very small. The modal names the depth and warns, but nothing stops a keeper choosing it.',
+        action:
+          'Look at a six-generation blank sheet on paper and say whether 6G stays a choice, becomes a choice behind the existing warning, or is dropped.',
+        doneWhen:
+          'The depths the blank modal offers match your answer, and the reason under the picker says the same thing.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-13 blank-print proof; bea’s wire entry of 21:47 that day says the same.',
+        evidence: [
+          { path: 'src/domain/pedigreeDepthRules.ts', contains: 'PEDIGREE_BLANK_WRITE_IN_GENERATIONS' },
+          { path: 'src/components/pedigree/BlankTemplatePrintPreview.tsx', contains: 'generations' },
+        ],
+      },
+      {
+        id: 'defect-restore-prompt-stale-count',
+        title: 'The restore prompt counts records that are not there',
+        summary:
+          'With the site data cleared but the diagnostics log still on the device, the recovery card offers “Restore Your Herd? (20000 prior records)” while sqlite_files is 0 and OPFS holds no backup. The number comes from the old log, so the card reads as data loss that has already happened.',
+        action:
+          'Say whether the prompt reads its count from the storage a restore would actually read, or says nothing about prior records when no backup is present.',
+        doneWhen:
+          'A cleared site with an old diagnostics log either offers no restore, or names only the records a real backup holds.',
+        tier: 'soft',
+        note: 'Seen on 2026-12-13 with cleared browser data and the diagnostics log intact.',
+        evidence: [
+          { path: 'src/components/WipedStorageRecoveryModal.tsx', contains: 'prior records' },
+        ],
+      },
+      {
+        id: 'defect-animal-fields-with-no-screen',
+        title: 'Say whether four saved animal fields are shown anywhere',
+        summary:
+          'The animal editor saves the owner name, the cull kind, the for-sale state and the acquisition cost. No screen a keeper can reach reads any of them back: the cost is read only by the hidden economics and reports screens, and the other three only by storage, import and conflict code. The save succeeds, so nothing tells the keeper the value went nowhere.',
+        action:
+          'For each field, say whether a screen shows it, the editor stops collecting it, or it is kept as an export-only value with that said on the form.',
+        doneWhen:
+          'npm run verify-field-owners passes with every field either read by a screen or declared with a reason.',
+        tier: 'soft',
+        note: 'Found by the C4 check, scripts/verify-field-owners.ts, on 2026-12-14.',
+        evidence: [
+          { path: 'scripts/verify-field-owners.ts', contains: 'ownerName' },
+          { path: 'src/components/herd/AnimalProfileView.tsx', contains: 'cullReason' },
+        ],
+      },
     ],
   },
   {

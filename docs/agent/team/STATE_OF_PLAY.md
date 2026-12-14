@@ -10,6 +10,63 @@ After that comes a short queue of pull requests that are already written and rev
 
 Three things nobody has checked yet: the delete dialog on screen, the certificate screens, and the photo limits on a weak phone.
 
+## The V3 gate, and the scope change Kim made on 2026-12-14
+
+Kim's decision, in her words:
+
+> "V3 will ship with its csv fully working. It will have to gain its Evans and Hutch imports after.
+> We're going to have to keep the time between V3 and v4 very short even though there's a bunch of
+> work needed. The problem is that we have no real data set/download from either. We can't promise an
+> import on bluffed data."
+
+- **The V3 gate.** A friend imports their own herd through the CSV path, uses the app for a day
+  without a dead end, and gets their data out and in whole.
+- **Evans and Everbreed are post-V3 and pre-V4.** Hutch is the same platform as Everbreed, so "Hutch"
+  means the Everbreed importer here. Both imports land after V3 and before V4, and the gap between V3
+  and V4 is to be kept short.
+- **What this replaces.** The tree promised both imports before V3: row T2 of
+  [`docs/plans/workorder-mvp-transfer-importers-and-photos.yaml`](../../plans/workorder-mvp-transfer-importers-and-photos.yaml)
+  waited for `0.1.0-alpha.3`, and `ROADMAP.md` and `docs/ALPHA_TO_BETA_SPEC.md` put the Alpha Preview
+  Import at V5-V6. Both now read post-V3 and pre-V4.
+- **The keeper build.** `evans-importer` is `hidden` in `src/app/moduleHiderIds.ts`, because at V3 the
+  keeper build must not offer an import we cannot prove. It is also on the keep-off list in
+  [`MODULE_KEEP_OFF.md`](../MODULE_KEEP_OFF.md), and `npm run verify:keep-off` fails if it is active
+  again, so a later run cannot switch it back on without a decision. Its reader, its tests and its
+  sample stay in the tree. D1 of [`FIRST_TEN_MINUTES_WALK.md`](../FIRST_TEN_MINUTES_WALK.md) (the Evans
+  chart has no importer in this build) is true again on purpose, and it is not a regression.
+
+No Evans or Everbreed import is claimed to work until a real export file from that service has been
+run through it. The sample files under `docs/fixtures/import-samples/` are ours, not a keeper's real
+export, so they cannot carry that claim.
+
+### What a real export needs
+
+| Export | What it must be | Who can supply it | State |
+| --- | --- | --- | --- |
+| Evans | Evans Software Services' own export: their XML export (File → Data Management → Export Data as XML File, the HerdMaster option), their single-animal pedigree export (HTML), and a printed pedigree as a PDF, plus whether photos are carried. | Evans Software Services, `support@evsoft.us`. Asked 2026-12-14 05:58. | No reply yet. The Evans importer stays marked unproven. |
+| Everbreed / Hutch | Everbreed's own export, as three separate things: the full backup exactly as the app makes it (whole, not hand-picked), a single-animal export (the flat file a seller sends a buyer), and a printed pedigree as a PDF, plus how animal photos come out. Their own pages say a keeper gets a per-page CSV download, so photos are the open question. | Everbreed, `support@everbreed.com`. Asked 2026-12-14 05:52, followed up twice in the same thread. | No reply yet. The Everbreed importer stays marked unproven. |
+
+Kim holds real Evans data, but her laptop failed and needs repair, so that copy is unavailable until
+it comes back.
+
+**What her own file proves.** Kim's own Evans data, exported by her own Evans program, counts as a real
+Evans export. It proves only the shapes it contains: if it holds no single-animal HTML pedigree, that
+path still waits on a vendor sample or a keeper's file. Her personal data never goes in the repo; a copy
+with names and ear numbers replaced does, and the page says which columns were changed. Kim set this
+rule on 2026-12-14.
+
+Both vendors are slow by nature, and a slow reply is expected and accepted. Nothing is claimed
+working in the meantime.
+
+The samples under `docs/fixtures/import-samples/` are ours: three files we wrote by hand on 2026-12-14,
+never exported by Evans Software or Everbreed. Their folder's
+[`README.md`](../../fixtures/import-samples/README.md) lists each one and where it came from. They prove
+the readers parse a shape we wrote. They prove nothing about a keeper's real export. Do not copy one in
+and call it real.
+
+Until a real file arrives, both importers stay marked unproven, and the tree says so: no release note,
+plan, screen sentence or report may claim either import works.
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 `main` tip is `ee8331ab6`. On that tip the suite is 6,973 tests: 6,970 passed, 3 skipped, 0 failed, across 617 test files plus 1 skipped. `docs/agent/known-red-tests.json` holds `"tests": []` and stays empty.
@@ -22,9 +79,13 @@ Landing order, one at a time, each proven by the new tip:
 
 - `#26`, `#30` and `#31` land last because they share generated renders.
 
+- `handoff-v4-package-shell-and-gate-split` and `handoff-v4-boot-lock-shims-and-cutover` are unclaimed again as of 2026-12-14.
+
 A red test now blocks a landing. The only way past it is an owner-applied `allow-red-tests` label, which records the red tests by name.
 
 The dev site is `askkim.github.io/A3-5/`. Dev builds are no-index; the live build stays indexable.
+
+The V3 gate and the Evans/Everbreed scope change are recorded above, in the section titled "The V3 gate, and the scope change Kim made on 2026-12-14". That section is the one place the gate, the plain sentence and the needs list live.
 
 Not verified: the delete-in-use dialog and the certificate screens on a real screen, and the tier limits against a real 25 percent-image workspace. Kim's installed app is behind the repo, so her screen cannot prove a fix.
 

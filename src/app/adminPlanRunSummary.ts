@@ -60,8 +60,8 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
     openSteps: 1,
-    claimedBy: "cb1bd82",
-    claimState: "quiet",
+    claimedBy: null,
+    claimState: "free",
   },
   {
     name: "handoff-v4-engine-extraction",
@@ -78,8 +78,8 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
     openSteps: 1,
-    claimedBy: "cb1bd82",
-    claimState: "quiet",
+    claimedBy: null,
+    claimState: "free",
   },
   {
     name: "handoff-v4-post-extraction-launch-readiness",
@@ -95,9 +95,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Turn the eight failures the shared record already names into rows somebody can pick up — one number measured one way, numbers in plans that a comma…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 6,
-    claimedBy: "c89169d",
-    claimState: "quiet",
+    openSteps: 4,
+    claimedBy: null,
+    claimState: "free",
   },
   {
     name: "workorder-browser-libs-audit-size-and-c4",
@@ -128,7 +128,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   },
   {
     name: "workorder-mvp-transfer-importers-and-photos",
-    title: "A keeper can send a whole workspace, one animal or a QR handoff, can bring in Evans, Everbreed, calendar and CSV records, and runs on a phone whose…",
+    title: "A keeper can send a whole workspace, one animal or a QR handoff, can bring in calendar and CSV records, runs on a phone whose tier decides whether …",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 3,
