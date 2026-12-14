@@ -112,7 +112,7 @@ export function guardShareAttempt<T>(attempt: Promise<T>, timeoutMs: number): Pr
       settled = true;
       reject(
         new Error(
-          `The share sheet did not answer within ${Math.round(timeoutMs / 1000)} seconds`
+          `the share sheet did not answer within ${Math.round(timeoutMs / 1000)} seconds`
         )
       );
     }, timeoutMs);
