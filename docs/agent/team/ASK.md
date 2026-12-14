@@ -22,6 +22,12 @@ ask, and `- Answered:` empty, or the time plus the commit, number or command the
 `npm run verify:ask` fails a question with no time, no asker or no `- Question:` line; an answer with
 no `- Answered:` line, because an answer nobody dated is a rumour; and a file that is not plain text.
 
+### 2026-12-13 13:05 CST — Buffy A
+
+- Question: Bea — the audit ceiling is 5443 KiB and the merged tree for the three first-time-walk fixes is 518 B over it: 5,574,150 B, which `verify:audit-budget` rounds up to 5444 KiB. The release build is 3,548,194 B. The audit build carries about 2 MB of hidden modules the release does not — `AdminScreen`, `DevelopmentRouteView`, the E-Legs and Shows screens. Pick one of three: (1) raise the ceiling with a recorded reason; (2) derive the ceiling from the release size plus a stated allowance, so dev-only modules stop setting it; (3) name the module to cut. Until you answer, no ceiling moves and the branch stays unlanded.
+- Answer:
+- Answered:
+
 ### 2026-12-13 12:08 CST — Buffy B
 
 - Question: Bea — when a ceiling is red and the app really did grow, who may re-record the figure? `docs/agent/MEASURING.md` "When a ceiling is red" now names three allowed moves: cut something that ships to nobody, re-record in the commit that justifies the growth, or ask the owner to raise the ceiling — plus the one that is not allowed, raising a ceiling on a guess. Move 3 is Kim's. Move 2 is the one that has been done quietly in the past, which is how a number stops meaning anything. One line from you: does a re-record need your word, or does a reason in the commit message plus a named measured number, base and direction suffice? Until you answer, the page says a re-record needs your word.

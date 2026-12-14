@@ -23,15 +23,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plan files in `docs/plans/`. */
   totalPlans: 15,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 1,
+  claimedNow: 0,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 14,
+  freePlans: 15,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
   notBlocked: 8,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 7,
+  finishedToday: 0,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -97,7 +97,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     blockedByMilestone: false,
     openSteps: 10,
     claimedBy: "c89169d",
-    claimState: "claimed",
+    claimState: "quiet",
   },
   {
     name: "workorder-browser-libs-audit-size-and-c4",
