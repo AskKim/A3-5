@@ -614,11 +614,26 @@ async function openOpfsHandleSink(fh: OpfsFileHandle): Promise<{
 export async function writeFileToOpfsDir(
   dir: OpfsDirectoryHandle,
   fileName: string,
-  data: string | Uint8Array | Blob
+  data: string | Uint8Array | Blob,
+  options?: { keepPrevious?: boolean }
 ): Promise<void> {
   const releaseLease = acquireForegroundTransferLease();
   const runWrite = async () => {
     const fh = await dir.getFileHandle(fileName, { create: true });
+    if (
+      options?.keepPrevious &&
+      typeof fh.createWritable !== 'function' &&
+      typeof fh.createSyncAccessHandle === 'function'
+    ) {
+      // The sync-handle fallback truncates the target before it writes, so a kill mid-write would
+      // destroy the last good file. Keep that file beside the target first; the callback is not
+      // passed on, so this copy is a plain write. A torn copy is harmless: a reader trusts it only
+      // when it is complete.
+      const previous = await readOpfsFileBytes(dir, fileName).catch(() => null);
+      if (previous) {
+        await writeFileToOpfsDir(dir, `${fileName}.previous`, previous);
+      }
+    }
     const sink = await openOpfsHandleSink(fh);
     let bodySucceeded = false;
     try {
