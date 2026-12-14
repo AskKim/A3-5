@@ -70,15 +70,16 @@ describe('the schema-agnostic reader on a real keeper file', () => {
     expect(result.columns.find((c) => c.header.includes('favourite'))?.assignedField).toBe('');
   });
 
-  it('keeps a tag-only row, and records the empty name this reader gives it (defect 4)', () => {
-    // The hub's spreadsheat reader names such an animal after its tag and says so. This reader
-    // keeps the name empty; `docs/agent/findings/CSV_IMPORT_EDGE_CASES.md` defect 4 records it for
-    // Kim, because naming the animal is a change to what a keeper's data means.
+  it('names a tag-only row after its tag, as the hub reader does (IMP-625)', () => {
     const result = importCsv('Ear ID,Breed\nBR-1,New Zealand Red\n');
     expect(result.validRecords).toHaveLength(1);
     expect(result.validRecords[0].tattoo).toBe('BR-1');
-    expect(result.validRecords[0].name).toBe('');
+    expect(result.validRecords[0].name).toBe('BR-1');
     expect(result.validRecords[0].breed).toBe('New Zealand Red');
+
+    // A row that states a name keeps it: the tag is only the fallback.
+    const named = importCsv('Animal Name,Ear ID\nBramble,BR-1\n');
+    expect(named.validRecords[0].name).toBe('Bramble');
   });
 
   it('reads numbers written as text and refuses only what it cannot read', () => {

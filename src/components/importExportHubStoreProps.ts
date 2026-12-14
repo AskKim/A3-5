@@ -46,9 +46,11 @@ export type ImportExportHubStore = Pick<
   | 'importJsonBackup'
   | 'importSqliteBytes'
   | 'inspectSqliteRestoreBytes'
+  | 'logBreedingWithCascade'
   | 'recordBackupExport'
   | 'removeAllSampleData'
   | 'restoreColdStoreBundle'
+  | 'saveAnimal'
   | 'updateSettings'
 >;
 
@@ -110,5 +112,7 @@ export function buildImportExportHubStoreProps(
     onDownloadColdStoreBundle: store.downloadColdStoreBundle,
     onDeleteColdStoreBundle: store.deleteColdStoreBundle,
     onRemoveAllSampleData: () => store.removeAllSampleData(),
+    saveCalendarAnimal: store.saveAnimal,
+    writeCalendarBreeding: store.logBreedingWithCascade,
   };
 }
