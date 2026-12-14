@@ -5,6 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Last-Edited Timestamp:** 2026-12-14
 
+## PART 1 — FOR HUMANS
+
 **The question the owner must answer before the tag:** after a spreadsheet import, does the keeper
 see a TRUE and COMPLETE account of what landed?
 
@@ -13,89 +15,62 @@ on the same path still count one thing while their words name another. One of th
 the word `Weights` for a file full of weights — the exact fault F10-7 fixed in the toast, still on
 screen before the press and on the animal page after it.
 
-## PART 1 — FOR HUMANS
+### What the keeper reads (walk file: five rabbits, a `Weight` column, no care rows)
 
-### The walk file
-
-Five rabbits in one spreadsheet. The `Weight` column holds `8 lb 4 oz`, `9 lb 1 oz` and so on. The
-file has no care journal rows and no dates for the weights. This is the file F10-7 used.
-
-### What the keeper reads, in the order they read it
-
-| Where | The exact words | What the number counts | What it leaves out |
+| Where | The words | The number counts | Leaves out |
 | --- | --- | --- | --- |
-| Preview card, before the press | `Weights & Care Logs` then a big `0`, under it `0 scheduled chores` | care journal rows in the file | the five weights in the file; chores are named but not added to the big number |
-| Merge button, before the press | `Merge 5 Animals & 0 Records Into Workspace` | animals in the file, and breedings plus care journal rows | weights; chores, groups/locations and shows |
-| Toast, after the write | `Spreadsheet & JSON Pedigree Importer import complete: 5 new animals (6 parent links), 5 weights saved on the animals, 0 breedings, 0 care journal entries.` | what the herd gained, from the workspace before and after | chores, groups/locations and shows the file brought |
-| Hub line, stays on the page | `Import worked: 5 animals and 5 weights added from Spreadsheet & JSON Pedigree Importer.` | the same gained numbers, and only the ones above zero | the kind of each "record"; chores, groups/locations and shows are folded into `records` |
-| Animal page, after the write | `Weights, Show Legs & Care Journal (0)` | care journal rows for that animal | the weight itself, which is shown above it as `Weight 8 lb 4 oz` |
+| Preview card, before the press | `Weights & Care Logs`, then `0`, under it `0 scheduled chores` | care journal rows in the file | the five weights |
+| Merge button, before the press | `Merge 5 Animals & 0 Records Into Workspace` | animals in the file; breedings plus care rows | weights; chores, groups, shows |
+| Toast, after the write | `Spreadsheet & JSON Pedigree Importer import complete: 5 new animals (6 parent links), 5 weights saved on the animals, 0 breedings, 0 care journal entries.` | what the herd gained | chores, groups, shows |
+| Hub line, stays on the page | `Import worked: 5 animals and 5 weights added from Spreadsheet & JSON Pedigree Importer.` | the same gained numbers, above zero only | which kind each `record` is |
+| Animal page, after the write | `Weights, Show Legs & Care Journal (0)` | care journal rows for that animal | the weight shown above it as `Weight 8 lb 4 oz` |
 
-The toast and the hub line are true: a second import of the same file says `0 new animals`, `0
-weights saved on the animals` and `nothing new was added`. That part is fixed and stays fixed.
+The toast and the hub line tell the truth: a second import of the same file says `0 new animals`,
+`0 weights saved on the animals` and `nothing new was added`. That part is fixed.
 
 ### The three counts that still read wrong
 
-1. **`Weights & Care Logs` with `0`.** The heading names weights. The number counts only care
-   journal rows. For the walk file the card says `0` while five weights are about to land. This is
-   the F10-7 shape, one screen earlier, and F10-7 did not touch it.
-2. **`Merge 5 Animals & 0 Records Into Workspace`.** The number counts breedings and care journal
-   rows. The word `Records` reads like everything the file brings. It also counts the file's rows,
-   not the write: the same file imported twice says `Merge 5 Animals` both times.
-3. **`Weights, Show Legs & Care Journal (0)`** on an imported animal that now has a weight. Same
-   shape: the heading names weights, the number counts journal rows.
+1. **`Weights & Care Logs` with `0`.** The heading names weights; the number counts care rows only.
+   Five weights are about to land. This is the F10-7 shape one screen earlier, and F10-7 did not
+   touch it.
+2. **`Merge 5 Animals & 0 Records Into Workspace`.** `Records` counts breedings and care rows, so a
+   file with five weights and five chores reads `0 Records`. It counts the file, not the gain: the
+   second import says `Merge 5 Animals` again.
+3. **`Weights, Show Legs & Care Journal (0)`** on an animal that now has a weight. Same shape.
 
-One more wrinkle: `Records` means two different things on the same path. The button counts
-breedings and care journal rows. The hub line's `records` also counts chores, groups/locations and
-shows. Two screens, one word, two totals.
+`Records` also means two things: the button counts breedings plus care rows; the hub's `records`
+also counts chores, groups and shows.
 
 ### Question 1 — should the merge button name weights?
 
-- **What the keeper sees now:** `Merge 5 Animals & 0 Records Into Workspace` for a file that brings
-  five weights. A keeper can read that the file brings animals and nothing else.
-- **What the alternative would show:** `Merge 5 Animals & 5 Weights Into Workspace`, or with the
-  records clause kept, `Merge 5 Animals & 5 Weights & 0 Records Into Workspace`.
-- **Smallest change:** one line, `src/components/external-importer/ImportCommitSection.tsx:131-133`.
-  Two sizes:
-  - **Cheap and true:** drop the `& N Records` part when it is zero, so the button reads `Merge 5
-    Animals Into Workspace`. No new number, no new data, nothing false left on the button.
-  - **Names weights:** add a weights term. The number must come from the preview, because nothing
-    counts weights before the write. The cheapest source that needs no new field is the animals in
-    the file that carry a weight; that number counts rows, not the gain, so a re-import would still
-    say `5 Weights` while the toast says `0 weights saved`. An exact number needs a new count on
-    `PlatformImportPreview`, set by each importer — more files, more bytes.
-  - Cost: the button lives in the importer's own lazy screen, so the entry chunk that sits at its
-    ceiling should not grow. **Not measured.**
-- **Recommendation:** take the cheap and true change now, so no zero is printed as an account of
-  what arrives. Add weights to the button only when the preview can give a number the write will
-  honour; a `5 Weights` that lands as `0` would put the old fault back on a new line.
+- **Now:** `Merge 5 Animals & 0 Records Into Workspace` reads like the file brings animals and
+  nothing else.
+- **Alternative:** `Merge 5 Animals & 5 Weights Into Workspace`, or keep `& 0 Records` after it.
+- **Smallest change:** `ImportCommitSection.tsx:131-133`. Two sizes: drop the `& N Records` part
+  when it is zero (one expression, no new data, nothing false left); or name weights from the
+  animals in the file that carry one — a file count, so a re-import would say `5 Weights` while the
+  toast says `0`. An exact number needs a new preview count set by each importer. Byte cost not
+  measured; the button sits in a lazy screen, so the entry chunk should not grow.
+- **Recommendation:** take the zero-dropping change now. Add weights only with a number the write
+  will honour; `5 Weights` that land as `0` would put the old fault on a new line.
 
-### Question 2 — should a spreadsheet weight also write a dated care-journal entry?
+### Question 2 — should a spreadsheet weight write a dated care-journal entry?
 
-- **What the keeper sees now:** the weight is stored on the animal. The animal page shows `Weight 8
-  lb 4 oz`, the herd list shows it, and the journal section on that animal says `(0)` with no dated
-  row. A keeper who wants a weight history finds an empty list.
-- **What the alternative would show:** five dated rows, `Weight Check — 8 lb 4 oz`, in the same
-  list a typed weigh-in goes to.
-- **Smallest change:** about twelve lines in the spreadsheet reader, one journal row per animal
-  whose weight parsed, using the same deterministic id the Herd Boss reader already uses for its
-  birth and weaning weights. Two facts make it more than a wording change:
-  1. **The file carries no date for the weight.** No field on the animal or in the column mapping
-     holds one. The row would be dated by the app, either with the animal's birth date or with the
-     day of the import. That is a date the keeper did not write.
-  2. **The receipt would then count one weigh-in twice.** The toast would read `5 weights saved on
-     the animals, 5 care journal entries` for the same five numbers.
-- **Recommendation:** do not do it before the tag. The receipt is true today because the weight is
-  not a journal entry and the sentence does not call it one. If the owner wants the dated list, the
-  date rule comes first (birth date or import day), then the reader change, then the sentence — as
-  one job, not three.
+- **Now:** the weight sits on the animal. The animal page shows `Weight 8 lb 4 oz`; the journal on
+  that animal says `(0)` and lists nothing dated. A keeper who wants a history finds an empty list.
+- **Alternative:** five dated rows, `Weight Check — 8 lb 4 oz`, in the list a typed weigh-in goes to.
+- **Smallest change:** about twelve lines in the spreadsheet reader, one row per animal with a
+  parsed weight, using the deterministic id the Herd Boss reader already uses. Two facts make it
+  more than wording: the file has no date for the weight (no weight-date field, and the column
+  mapping holds none), so the row would be dated by the app — the birth date or the import day; and
+  the receipt would count one weigh-in twice, `5 weights saved on the animals, 5 care journal
+  entries`.
+- **Recommendation:** not before the tag. The receipt is true today because the weight is not
+  called a journal entry. If the owner wants the list, decide the date rule first, then the reader,
+  then the sentence, as one job.
 
-### Not in the files
-
-- Whether a keeper expects a dated weight list after a spreadsheet import. That is the owner's
-  knowledge, not the code's.
-- What a real Everbreed or Evans export puts in its weight column, and whether it carries a date.
-- Whether the button change fits the bundle budget. Not measured; see Question 1.
-- Any other screen that shows an import count: searched, none found.
+**Not in the files:** whether a keeper expects a dated weight list, and what a real Everbreed or
+Evans export carries in its weight column. Part 2 lists every unknown.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
