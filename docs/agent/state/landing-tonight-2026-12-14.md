@@ -24,8 +24,8 @@ left.
 | # | Branch | Tip | State |
 | --- | --- | --- | --- |
 | 1 | `fix/f10-2-share-htm` | `ef77befff` | landed as `1aa753f32` |
-| 2 | `freebuff/f10-7-import-counts` | `6279d84bd` | landing |
-| 3 | `fix/f10-3-settings-section-name` | `33929b6a9` | waiting |
+| 2 | `freebuff/f10-7-import-counts` | `6279d84bd` | landed as `e09c6fa82` |
+| 3 | `fix/f10-3-settings-section-name` | `33929b6a9` | landing |
 | 4 | `measure/sample-row-counts` | `480bec802` | waiting |
 
 `origin/main` at the start of the job: `6252172b2`.
@@ -61,8 +61,12 @@ same tree: dev preview entry 382,455 B = 373.49 KiB (503 B over), keeper entry 3
 runs in the store and cannot leave the entry chunk without a new chunk or a new precache entry — both
 at their own ceiling. The fix is a measured 1 KiB raise in `scripts/chunk-budget.json` (keeper 372 →
 373, dev preview 373 → 374), with the bytes in each `reason` field. The branch was re-queued once,
-never forced and never edited on `main`.
+never forced and never edited on `main`. The second queue branch,
+`queue-1797284725838-23705c4` (commit `23705c4ce`), landed as merge `e09c6fa82`; gates on that landed
+tip: `npm run verify:gates` PASS, `npm run audit:docs -- --check` 0 findings (2,286 files).
+
+**3. `fix/f10-3-settings-section-name`** — landing. The merge of `origin/main` was clean.
 
 ### What is left
 
-Branches 2, 3 and 4.
+Branches 3 and 4.
