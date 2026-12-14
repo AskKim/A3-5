@@ -18,8 +18,8 @@ the open register rows. Nothing here is a new requirement, and nothing here is a
 
 **All seven musts are closed.** The last one, three live screens with no page, closed by Kim's ruling of
 2026-12-13: Shows went out of sight, Tasks kept its place as a real module with its own page, and E-Legs
-was switched off while the legs an animal earned stayed on the animal. One can-wait row (the first-run
-device card) is also closed.
+was switched off while the legs an animal earned stayed on the animal. Two can-wait rows (the first-run
+device card, and the Economics sentence) are also closed.
 
 The must list is short on purpose. Each must either misleads a friend about their own records, is a
 dead end they cannot get out of, or was a promise nobody had exercised. The 21 can-waits are real and
@@ -42,7 +42,7 @@ marked **can wait** is not a bug someone said was fine; it is a bug whose cost i
 | M6 | Restores a backup they made earlier: `Confirm & Replace Workspace Data` was never pressed | Import / Export → `Restore / Replace (.JSON / .ZIP)` → inspector → confirm | Unproven | **CLOSED** — proven in a browser at 390 and 1280 px: the app's own `Complete Archive (.ZIP)` of 293 animals was restored over an emptied workspace, toast `Restored 293 animals & 1 photo from ZIP backup.` and `Restored archive "pedigree-archive-2026-12-13-112107.zip".`, workspace back to `293 animals · 3 breedings`, no sideways scroll | Walk, "Not walked" 1 |
 | M7 | Reloads the app with no network | Any route, network cut, reload | Unproven | **CLOSED** — proven in a browser at 390 and 1280 px: with the worker active and the context offline, `/herd/` reloaded and showed the herd (`Active (11)`, `Archived (282)`), no sideways scroll | Walk, "Not walked" 3; register row `release-offline-reload` |
 
-### Can wait (21 — 1 closed, 20 open)
+### Can wait (21 — 2 closed, 19 open)
 
 Each of these costs a friend seconds, a tap or a sentence that reads wrong. None of them misleads a
 record or strands a friend.
@@ -54,7 +54,7 @@ record or strands a friend.
 | C3 | `Juniors (0)` drops to a second line by itself | Herd chips | Low | open | W3 |
 | C4 | `Add Rabbit` and `Register First Rabbit` sit one above the other and open the same form | Herd, empty | Low | open | W4 |
 | C5 | `Register First Rabbit` on the dashboard goes to `/herd/` and stops | Dashboard, empty workspace | Medium | open | W5 |
-| C6 | `Turn on the Economics module…` names a switch that only Admin holds | Breeding, `Initial Status` | Medium | open | W7 |
+| C6 | `Turn on the Economics module…` names a switch that only Admin holds | Breeding, `Initial Status` | Medium | **CLOSED** by this change: the sentence is gone, because economics is hidden in this build and no keeper can reach a switch. The fee controls stay behind the module, and a fee typed before it was hidden still posts | W7 |
 | C7 | `+21d`, `+42d`, `+56d`, `Custom` sit under the date field with nothing saying they set the kindling date | Breeding → Log Kindling | Low | open | W8 |
 | C8 | The record's own facts start ~430 px down; weight and inbreeding are cut by the bottom bar | Animal page, 390 | Medium | open | W9 |
 | C9 | The wool panel asks for IAGARB scores on a New Zealand Red | Animal page below the care log | Low | open | W11 |
@@ -75,7 +75,7 @@ record or strands a friend.
 
 Nothing on this list is open. Every must is closed with the commit or the browser run that closed it,
 and the two unproven proofs are now proven at both widths. What is left before the tag is not a defect
-on this page: it is the release steps. The 20 can-waits above stay open on purpose, because a friend
+on this page: it is the release steps. The 19 can-waits above stay open on purpose, because a friend
 loses seconds there and no record is wrong afterwards.
 
 ### What this list does not do

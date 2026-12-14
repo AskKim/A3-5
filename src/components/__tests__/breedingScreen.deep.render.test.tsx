@@ -471,9 +471,8 @@ describe('BreedingScreen pairing logger', () => {
     act(() => setSandboxModuleOverride('economics', 'hidden'));
     expect(screen.queryByLabelText('Stud or service fee direction')).toBeNull();
     expect(screen.queryByLabelText('Fee Amount (USD)')).toBeNull();
-    expect(
-      screen.getByText('Turn on the Economics module to record a stud / service fee.')
-    ).toBeTruthy();
+    // The module is hidden, so no sentence may name its switch: a keeper cannot reach it.
+    expect(screen.queryByText(/Economics module/)).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: `Log ${profile.name} Breeding` }));
     await waitFor(() => expect(onLogBreeding).toHaveBeenCalledTimes(1));

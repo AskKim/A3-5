@@ -394,7 +394,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         summary:
           'The only cost field a keeper can reach is the acquisition cost, and it sits two taps away in a collapsed section of the animal editor. The figure saves, and then appears on no screen: economics is switched off in this build and Settings has no switch that turns it on. A keeper who enters what an animal cost cannot read it back.',
         action:
-          'Choose the shape: bring the economics screen back, show the acquisition cost and a running total on the animal page, or say cost is stored only for an export and keep it out of the app. The same answer settles the Breeding sentence that tells a keeper to turn the Economics module on.',
+          'Choose the shape: bring the economics screen back, show the acquisition cost and a running total on the animal page, or say cost is stored only for an export and keep it out of the app.',
         doneWhen: 'The chosen shape is written down, and every screen a keeper can reach matches it.',
         tier: 'soft',
         note: 'Raised by the 2026-12-13 keeper walk, row 13 of docs/agent/KEEPER_WALK_2026-12-13.md.',
