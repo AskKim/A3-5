@@ -279,7 +279,8 @@ type DestructiveDeveloperActionId =
   | 'clear_diagnostic_logs'
   | 'rebuild_local_db'
   | 'wipe_all_animals'
-  | 'factory_restore';
+  | 'factory_restore'
+  | 'erase_everything';
 
 export const DESTRUCTIVE_CONFIRM_PHRASES: Record<DestructiveDeveloperActionId, string> = {
   purge_opfs_tmp: 'PURGE TMP',
@@ -288,6 +289,7 @@ export const DESTRUCTIVE_CONFIRM_PHRASES: Record<DestructiveDeveloperActionId, s
   rebuild_local_db: 'REBUILD DB',
   wipe_all_animals: 'WIPE RECORDS',
   factory_restore: 'FACTORY RESET',
+  erase_everything: 'ERASE EVERYTHING',
 };
 
 /**

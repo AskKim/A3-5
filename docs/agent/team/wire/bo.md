@@ -23,6 +23,13 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Fixed defect-restore-prompt-stale-count: the cleared-storage card no longer prints a prior-record count from the prior-use marker. The count comes only from the latest OPFS vault backup or a non-empty rolling snapshot; with both empty it names the workspace and shows no number. The red-first test (marker 20000 over empty stores) is in tierARecoveryAndEditor.render.test.tsx, the register row is deleted, and the finding page says what changed.
 - Ref: commit 1be8715ff on this branch, queued through the Merge Train. Proved: npx vitest run src/components/__tests__/tierARecoveryAndEditor.render.test.tsx 26/26, npx tsc --noEmit clean, npm run verify:gates PASS.
 - Do not repeat: the prior-use marker must never supply that count again, because it outlives cleared site data. The visual look at the cleared-site card (Detonate, clear site data, reload) is still owed: the cloud browser reseeded sample rows on that path, so the card could not be seen.
+
+### 2026-12-14 17:27 CST — bo
+
+- Did: Split the phone test list into two states per phone, after Kim's correction: 1A is the first open in the phone's own browser with nothing installed, 1B is Add to Home screen and open from the icon with whether the workspace was remembered, and steps 2 to 10 carry a tick box for each state.
+- Ref: That the browser state and the installed state may not share data, so the list asks the keeper to write down what she sees rather than promise a shared workspace; the safe and wait marks did not change.
+- Do not repeat: Kim's read of the four safe/wait marks after the preview publishes a build made today.
+
 ### 2026-12-14 17:18 CST — bo
 
 - Did: fixed main's two red test files: verify-rule-duplication now scans docs/agent/rules and the sweepParity fixture creates that folder
