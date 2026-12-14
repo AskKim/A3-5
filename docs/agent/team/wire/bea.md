@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-13 21:47 CST — bea
+
+- Did: Covered 6G in the blank print proof: it prints one page at 49% portrait and 37% landscape, the modal now names the depth and warns, and the traversed sheet keeps a wider rounding gap.
+- Ref: Blank templates print one page at 3, 4, 5 and 6 generations in both orientations; 6G is very small and the modal says so.
+- Do not repeat: Kim to look at 6G and say if it should stay a choice.
+
 ### 2026-12-13 21:17 CST — bea
 
 - Did: Made the blank write-in template print on one page at 3, 4 and 5 generations by measuring the @page box and zooming the sheet into it; the modal warns when the lines print small.
