@@ -536,12 +536,27 @@ describe('Engine archiveAndCsvUtils table parsing', () => {
   });
 
   it('returns a lone title as headers with no rows', () => {
-    expect(parseDelimitedTable('Only a title')).toEqual({ headers: ['Only a title'], rows: [] });
+    expect(parseDelimitedTable('Only a title')).toEqual({
+      headers: ['Only a title'],
+      rows: [],
+      warnings: [],
+      blankRowCount: 0,
+    });
   });
 
   it('returns nothing for blank text and for a row with no cells', () => {
-    expect(parseDelimitedTable('   ')).toEqual({ headers: [], rows: [] });
-    expect(parseDelimitedTable(',,')).toEqual({ headers: [], rows: [] });
+    expect(parseDelimitedTable('   ')).toEqual({
+      headers: [],
+      rows: [],
+      warnings: [],
+      blankRowCount: 0,
+    });
+    expect(parseDelimitedTable(',,')).toEqual({
+      headers: [],
+      rows: [],
+      warnings: [],
+      blankRowCount: 0,
+    });
   });
 });
 
