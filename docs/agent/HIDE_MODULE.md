@@ -49,9 +49,10 @@ owner and the chunk's size.
 
 Three answers, in order: load it at the click (a dynamic `import()` in the handler that opens it),
 stop re-exporting it from a module on the boot path, or take its files out of the boot chunk group.
-When the code genuinely must boot — a shared primitive many staying screens read — name the chunk in
-`scripts/hidden-boot-allowlist.json` with a reason, the boot half of `MODULE_SHARED_CODE`. A stale or
-reasonless entry fails.
+When the code genuinely must boot — a shared primitive many staying screens read — the answer is an
+exemption, the boot half of `MODULE_SHARED_CODE`. A hidden-boot exemption, when one is ever needed, is
+a named entry with a reason in `scripts/hidden-boot-allowlist.json`; that file does not exist today,
+and `verify:hidden-boot` reads an absent allowlist as no exemptions. A stale or reasonless entry fails.
 
 ### Verification Gates
 
