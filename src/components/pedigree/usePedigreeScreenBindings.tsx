@@ -31,6 +31,7 @@ import {
   selectDefaultPedigreeSubjectId,
 } from '../../domain/models';
 import { analyzePedigreeTree } from '../../domain/pedigreeAnalysis';
+import { PEDIGREE_BLANK_WRITE_IN_GENERATIONS } from '../../domain/pedigreeDepthRules';
 import {
   buildPedigreeBranchViewport,
   buildPedigreeSlots,
@@ -142,7 +143,7 @@ export function usePedigreeScreenBindings({
     generations: 3 | 4 | 5 | 6;
     includeFarmHeader: boolean;
   }>({
-    generations: settings.defaultGenerations,
+    generations: PEDIGREE_BLANK_WRITE_IN_GENERATIONS,
     includeFarmHeader: true,
   });
   const [pedigreeDocMode, setPedigreeDocMode] = useState<'formal_certificate' | 'shareable_card'>('formal_certificate');
@@ -623,9 +624,10 @@ export function usePedigreeScreenBindings({
   );
 
   const handleOpenBlankTemplateModal = useCallback(() => {
-    const clampedGens = Math.min(6, Math.max(3, generations)) as 3 | 4 | 5 | 6;
+    // The write-in form opens at three, the depth ARBA registration needs and the only depth most
+    // hands can fill. A keeper who wants more can still pick 4, 5 or 6 in the modal.
     setBlankTemplateOptions({
-      generations: clampedGens,
+      generations: PEDIGREE_BLANK_WRITE_IN_GENERATIONS,
       includeFarmHeader: true,
     });
     setPedigreePrintOptions((prev) => ({
@@ -633,7 +635,7 @@ export function usePedigreeScreenBindings({
       breederContactLine: prev.breederContactLine || buildDefaultBreederContactLine(settings),
     }));
     setShowBlankTemplateModal(true);
-  }, [generations, settings]);
+  }, [settings]);
 
   const coi = subject ? coiByAnimalId.get(subject.id) : null;
 

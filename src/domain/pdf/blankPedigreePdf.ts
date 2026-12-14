@@ -39,7 +39,7 @@ import type {
 import {
   buildDefaultBreederContactLine,
 } from '../syncAndExports';
-import { resolveDocumentPedigreeDepth } from '../pedigreeDepthRules';
+import { describeDocumentDepth, resolveBlankWriteInPedigreeDepth } from '../pedigreeDepthRules';
 
 export interface BlankPedigreePdfExportParams {
   settings: WorkspaceSettings;
@@ -54,7 +54,7 @@ export interface BlankPedigreePdfExportParams {
  */
 export function buildBlankPedigreePdfBytes(params: BlankPedigreePdfExportParams): Uint8Array {
   const { settings, speciesProfile, options, breederLogoJpeg } = params;
-  const documentDepth = resolveDocumentPedigreeDepth(options?.generations, 6);
+  const documentDepth = resolveBlankWriteInPedigreeDepth(options?.generations, 6);
   const depth: 3 | 4 | 5 | 6 = documentDepth.depth as 3 | 4 | 5 | 6;
   const includeFarmHeader = options?.includeFarmHeader ?? true;
   const orientation: PedigreePrintOrientation =
@@ -172,14 +172,15 @@ export function buildBlankPedigreePdfBytes(params: BlankPedigreePdfExportParams)
 
   drawText(textStartX, cursorY + 14, headerTitle, 'F2', 15, primaryRgb);
   drawText(textStartX, cursorY + 27, headerSub, 'F1', 8.5, mutedInkRgb);
+  drawText(textStartX, cursorY + 38, describeDocumentDepth(documentDepth), 'F1', 8, mutedInkRgb);
   if (contactLine) {
-    drawText(textStartX, cursorY + 38, contactLine, 'F1', 8, primaryRgb);
+    drawText(textStartX, cursorY + 49, contactLine, 'F1', 8, primaryRgb);
   }
   const dateText = 'Date: ______________   COI: ______%';
   const dateW = estimateTextWidthPt(dateText, 8.5, false);
   drawText(innerLeft + innerWidth - dateW, cursorY + 27, dateText, 'F1', 8.5, mutedInkRgb);
 
-  cursorY += contactLine ? 44 : 36;
+  cursorY += contactLine ? 55 : 47;
   drawLine(innerLeft, cursorY, innerLeft + innerWidth, cursorY, borderRgb, 1.3);
   cursorY += 8;
 

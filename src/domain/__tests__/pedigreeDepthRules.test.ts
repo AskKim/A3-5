@@ -1,16 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import {
+  PEDIGREE_BLANK_WRITE_IN_GENERATIONS,
   PEDIGREE_DOCUMENT_FLOOR_GENERATIONS,
   PEDIGREE_DOCUMENT_TARGET_GENERATIONS,
   PEDIGREE_QR_GENERATIONS,
+  resolveBlankWriteInPedigreeDepth,
   resolveDocumentPedigreeDepth,
 } from '../pedigreeDepthRules';
+import { buildBlankPedigreePdfBytes } from '../pdfExporter';
 import { generateBlankPedigreeHtml } from '../syncExportBuilders';
 import { generateShareablePedigreeCardHtml } from '../shareablePedigreeCard';
 import { makeAnimal, makeSettings, makeSpeciesProfile } from './testFixtures';
 
 const settings = makeSettings({ workspaceName: 'Meadowbrook Rabbitry' });
 const profiles = [makeSpeciesProfile('Rabbit')];
+
+function latin1(bytes: Uint8Array): string {
+  return new TextDecoder('latin1').decode(bytes);
+}
 
 function card(generations: number): string {
   const sire = makeAnimal('s1', { name: 'Sire Alpha', sex: 'Male', tattoo: 'S1' });
@@ -71,5 +78,49 @@ describe('ruled drawing depth for documents', () => {
     const resolved = resolveDocumentPedigreeDepth(8);
     expect(resolved.depth).toBe(8);
     expect(resolved.stopNote).toBe('');
+  });
+});
+
+describe('the blank write-in form, the one document at three', () => {
+  it('draws three generations and says so plainly, not as a stop', () => {
+    expect(PEDIGREE_BLANK_WRITE_IN_GENERATIONS).toBe(3);
+
+    const resolved = resolveBlankWriteInPedigreeDepth(3);
+    expect(resolved.depth).toBe(3);
+    expect(resolved.stopNote).toBe('');
+
+    const html = generateBlankPedigreeHtml(settings, { generations: 3 }, profiles[0]);
+    expect(html).toContain('Great-Grandparents (Gen 3)');
+    expect(html).not.toContain('4th Gen (Gen 4)');
+    expect(html).toContain('This document holds 3 generations.');
+    expect(html).not.toContain('Drawing stopped at generation');
+
+    // No depth at all still means three, not the document floor of four.
+    const defaulted = generateBlankPedigreeHtml(settings, undefined, profiles[0]);
+    expect(defaulted).toContain('This document holds 3 generations.');
+  });
+
+  it('answers a request for three in the blank .HTM and the blank PDF', () => {
+    const html = generateBlankPedigreeHtml(settings, { generations: 3 }, profiles[0]);
+    expect(html).toContain('This document holds 3 generations.');
+
+    const pdf = latin1(
+      buildBlankPedigreePdfBytes({
+        settings,
+        speciesProfile: profiles[0],
+        options: { generations: 3 },
+      })
+    );
+    expect(pdf).toContain('Great-Grandparents');
+    expect(pdf).toContain('This document holds 3 generations.');
+    expect(pdf).not.toContain('Drawing stopped at generation');
+  });
+
+  it('still draws four, five and six when the keeper asks for them', () => {
+    for (const depth of [4, 5, 6] as const) {
+      const html = generateBlankPedigreeHtml(settings, { generations: depth }, profiles[0]);
+      expect(html).toContain(`This document holds ${depth} generations.`);
+      expect(html).not.toContain('Drawing stopped at generation');
+    }
   });
 });
