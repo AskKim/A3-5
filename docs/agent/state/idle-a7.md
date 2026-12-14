@@ -36,7 +36,10 @@ this run touched, and the next exact step. It is short on purpose: the work itse
 - The row is added to [`docs/README.md`](../../README.md), in the `## Read this first` table, and this
   page has its own row under `state/`.
 
-### F10-1 is fixed, same chat, 2026-12-14
+### F10-1 is fixed, same chat, 2026-12-14 — commit `35a55fa7e`
+
+Branch `freebuff/8a9de0a57801455a709cde40`, pushed and **not landed**. The walk's own commits are
+`92edfe5d7` and `1f531c4e8`; the fix is `35a55fa7e` on top of them.
 
 - **Check, written first:** `src/components/__tests__/hiddenModuleDoors.render.test.tsx`. It renders the
   real hub at the keeper `MODULE_STATUS` and fails while a button names a hidden module. Old tree:
