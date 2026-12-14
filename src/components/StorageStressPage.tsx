@@ -35,6 +35,7 @@ import {
   STORAGE_STRESS_PRESETS,
   STRESS_SPECIES,
   buildStorageStressDataset,
+  buildStorageStressGrowthDataset,
   classifyStorageStressFailure,
   countClearableRows,
   countKeeperRowsInStressWorkspace,
@@ -45,10 +46,15 @@ import {
   formatStorageStressBytes,
   isStorageStressRowId,
   selectStorageStressIds,
+  storageStressGrowthBatches,
+  storageStressGrowthTotalRows,
   type StorageStressCounts,
   type StorageStressDataset,
+  type StorageStressFailure,
   type StorageStressFailureKind,
+  type StorageStressGrowthBatch,
   type StorageStressPresetId,
+  type StorageStressRowSet,
 } from '../domain/storageStress';
 import { removeStressRun, writeStressRun } from '../app/storageStressRun';
 import type {
@@ -115,6 +121,15 @@ const PRESET_LABELS: Record<StorageStressPresetId, string> = {
   detonate: 'Detonate',
 };
 
+/** A run is one of the four fixed sizes, or the growing run that finds where the device stops. */
+type RunLabel = StorageStressPresetId | 'edge';
+
+/** The plain word each run prints in the Last run panel and its record. */
+const RUN_LABELS: Record<RunLabel, string> = {
+  ...PRESET_LABELS,
+  edge: 'Find the edge',
+};
+
 /** One plain sentence per size, shown on the button before it runs. */
 const PRESET_NOTES: Record<StorageStressPresetId, string> = {
   small: 'Quick check. Safe on any device, and the right place to start.',
@@ -139,7 +154,24 @@ interface FailureReport {
   readonly kind: StorageStressFailureKind;
   readonly message: string;
   readonly rows: number;
-  readonly presetId: StorageStressPresetId;
+  /** The run that failed: a named size, or the growing run that stopped at a stall. */
+  readonly presetId: RunLabel;
+}
+
+/**
+ * What a "find the edge" run found. The two figures that answer the question are the rows on disk
+ * when the write was refused and the bytes the run had written at that moment; `refusalKind` is
+ * `null` when every batch fitted and the plan stopped first.
+ */
+interface EdgeReport {
+  readonly rows: number;
+  readonly bytesWritten: number;
+  readonly bytesOnDisk: number | null;
+  readonly elapsedMs: number;
+  readonly batchesDone: number;
+  readonly refusedBatch: StorageStressGrowthBatch | null;
+  readonly refusalKind: StorageStressFailureKind | null;
+  readonly refusalMessage: string | null;
 }
 
 /** The record a hard crash must not take with it. */
@@ -147,7 +179,7 @@ interface LastRunRecord {
   readonly schema: 1;
   /** The capability-card line, so a report from a borrowed phone carries its tier. */
   readonly deviceLine: string;
-  readonly presetId: StorageStressPresetId;
+  readonly presetId: RunLabel;
   readonly startedAtIso: string;
   /** When the record was last refreshed; the close of the last heartbeat. */
   readonly heartbeatAtIso: string;
@@ -184,7 +216,7 @@ function readLastRunRecord(): LastRunRecord | null {
     const record = parsed as Record<string, unknown>;
     if (typeof record.deviceLine !== 'string') return null;
     if (typeof record.presetId !== 'string') return null;
-    if (!findStorageStressPreset(record.presetId)) return null;
+    if (!findStorageStressPreset(record.presetId) && record.presetId !== 'edge') return null;
     if (typeof record.startedAtIso !== 'string') return null;
     if (typeof record.heartbeatAtIso !== 'string') return null;
     const rowsWritten = Number(record.rowsWritten);
@@ -196,7 +228,7 @@ function readLastRunRecord(): LastRunRecord | null {
     return {
       schema: 1,
       deviceLine: record.deviceLine,
-      presetId: record.presetId as StorageStressPresetId,
+      presetId: record.presetId as RunLabel,
       startedAtIso: record.startedAtIso,
       heartbeatAtIso: record.heartbeatAtIso,
       rowsWritten,
@@ -358,7 +390,7 @@ interface StressRows {
   readonly photos: readonly AnimalPhoto[];
 }
 
-function rowsFromDataset(dataset: StorageStressDataset): StressRows {
+function rowsFromDataset(dataset: StorageStressRowSet): StressRows {
   return {
     animals: dataset.animals,
     breedings: dataset.breedings,
@@ -374,6 +406,39 @@ function rowsFromSnapshot(snapshot: WorkspaceSnapshot | null): StressRows {
     breedings: snapshot.breedings.filter((row) => isStorageStressRowId(row.id)),
     photos: (snapshot.animalPhotos ?? []).filter((row) => isStorageStressRowId(row.id)),
   };
+}
+
+/**
+ * Every marked row this page can name: the snapshot's, the last fixed run's, and every growth
+ * batch's. A growth run writes through the adapter, so the snapshot the page was handed may not hold
+ * its later batches yet; without them Clear would leave rows behind.
+ */
+function gatherStressRows(
+  snapshot: WorkspaceSnapshot | null,
+  lastDataset: StorageStressRowSet | null,
+  edgeDatasets: readonly StorageStressRowSet[]
+): StressRows {
+  let merged = rowsFromSnapshot(snapshot);
+  if (lastDataset) merged = mergeRows(merged, rowsFromDataset(lastDataset));
+  for (const dataset of edgeDatasets) merged = mergeRows(merged, rowsFromDataset(dataset));
+  return merged;
+}
+
+/** The marked species-profile ids Clear removes, from the same three sources. */
+function gatherStressProfileIds(
+  snapshot: WorkspaceSnapshot | null,
+  lastDataset: StorageStressRowSet | null,
+  edgeDatasets: readonly StorageStressRowSet[]
+): string[] {
+  const ids: string[] = (snapshot?.speciesProfiles ?? [])
+    .filter((row) => isStorageStressRowId(row.id))
+    .map((row) => row.id);
+  for (const dataset of [lastDataset, ...edgeDatasets]) {
+    if (!dataset) continue;
+    const id = dataset.speciesProfile.id;
+    if (!ids.includes(id)) ids.push(id);
+  }
+  return ids;
 }
 
 function mergeRows(primary: StressRows, extra: StressRows): StressRows {
@@ -397,6 +462,8 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
   const snapshot = store?.snapshot ?? null;
   const mountedRef = useRef(true);
   const lastDatasetRef = useRef<StorageStressDataset | null>(null);
+  /** Every batch a growth run wrote, so Clear names rows the snapshot never showed. */
+  const edgeDatasetsRef = useRef<StorageStressRowSet[]>([]);
   const [phase, setPhase] = useState<RunPhase>('idle');
   const [activePreset, setActivePreset] = useState<StorageStressPresetId | null>(null);
   const [rowsWritten, setRowsWritten] = useState(0);
@@ -421,7 +488,9 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
   /** The one sentence a run says when the device cannot hold it. */
   const [spaceRefusal, setSpaceRefusal] = useState<string | null>(null);
   /** The destructive press waiting for a yes. `null` means no question is open. */
-  const [pendingPress, setPendingPress] = useState<'detonate' | 'clear' | null>(null);
+  const [pendingPress, setPendingPress] = useState<'detonate' | 'clear' | 'edge' | null>(null);
+  /** What the growing run found: the rows and bytes at the refusal, or at its own stop. */
+  const [edgeReport, setEdgeReport] = useState<EdgeReport | null>(null);
   const [lastRun, setLastRun] = useState<LastRunRecord | null>(() => readLastRunRecord());
   const [recordRefused, setRecordRefused] = useState(false);
   const rowsWrittenRef = useRef(0);
@@ -429,7 +498,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
   const lastProgressAtRef = useRef(0);
   const recordBaseRef = useRef<{
     deviceLine: string;
-    presetId: StorageStressPresetId;
+    presetId: RunLabel;
     startedAtIso: string;
   } | null>(null);
 
@@ -479,6 +548,10 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
   }, [snapshot]);
 
   const deviceLine = useMemo(() => STORAGE_STRESS_STORAGE_PORT.describeDevice(), []);
+
+  /** The growing sizes and their total, so the question before the press carries real figures. */
+  const edgeBatches = useMemo(() => storageStressGrowthBatches(), []);
+  const edgePlannedRows = useMemo(() => storageStressGrowthTotalRows(), []);
 
   const outsideTools = useMemo(
     () => readOutsideTools(STORAGE_STRESS_SITES_RAW),
@@ -611,6 +684,8 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       setFailure(null);
       setReport(null);
       setClearedReport(null);
+      setEdgeReport(null);
+      edgeDatasetsRef.current = [];
       setBackupAt(null);
       setNumbersDismissed(false);
       setActivePreset(presetId);
@@ -694,26 +769,169 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
     ]
   );
 
+  /**
+   * Writes growing batches until this browser refuses, then stops and names what it had written.
+   *
+   * There is no free-space refusal here, on purpose: the refusal is the measurement, so refusing
+   * before it happens would answer the wrong question. The pre-run backup, the keeper-row refusal
+   * and the run record work exactly as they do for a fixed size, so a run that kills the tab still
+   * says what it was doing.
+   */
+  const handleFindEdge = useCallback(async () => {
+    if (busy) return;
+    setPendingPress(null);
+
+    const keeper = countKeeperRowsInStressWorkspace(snapshot);
+    if (keeper > 0) {
+      setRefusal({ count: keeper });
+      setFailure(null);
+      setReport(null);
+      return;
+    }
+
+    const batches = storageStressGrowthBatches();
+    const startedAtIso = new Date().toISOString();
+    recordBaseRef.current = { deviceLine, presetId: 'edge', startedAtIso };
+    rowsWrittenRef.current = 0;
+    const recorded = writeLastRunRecord({
+      schema: 1,
+      deviceLine,
+      presetId: 'edge',
+      startedAtIso,
+      heartbeatAtIso: startedAtIso,
+      rowsWritten: 0,
+      elapsedMs: 0,
+      endedAtIso: null,
+      endedAs: null,
+    });
+    if (!recorded) {
+      recordBaseRef.current = null;
+      setRecordRefused(true);
+      setPhase('idle');
+      return;
+    }
+
+    setRecordRefused(false);
+    setLastRun(null);
+    setRefusal(null);
+    setFailure(null);
+    setReport(null);
+    setClearedReport(null);
+    setEdgeReport(null);
+    setSpaceRefusal(null);
+    setBackupAt(null);
+    setNumbersDismissed(false);
+    setActivePreset(null);
+    lastDatasetRef.current = null;
+    edgeDatasetsRef.current = [];
+    setRowsWritten(0);
+    setRowsPlanned(storageStressGrowthTotalRows());
+    setRowsBeforeRun(snapshotMarkedCount);
+    setClearPlanned(0);
+    setClearDone(0);
+    setPhase('backup');
+    startTimer();
+
+    let written = 0;
+    let batchesDone = 0;
+    let refused: StorageStressFailure | null = null;
+    let refusedBatch: StorageStressGrowthBatch | null = null;
+
+    try {
+      if (!STORAGE_STRESS_STORAGE_PORT.hasLocalBackupStore()) {
+        throw new Error(
+          'This browser has no local backup store, so a pre-run backup cannot be taken.'
+        );
+      }
+      if (snapshot) {
+        await STORAGE_STRESS_STORAGE_PORT.saveRollingBackup(snapshot);
+      }
+      if (!mountedRef.current) return;
+      setBackupAt(new Date().toLocaleTimeString());
+
+      const adapter = requireAdapter();
+      STORAGE_STRESS_STORAGE_PORT.resetRunBytesWritten();
+      setPhase('writing');
+      for (const batch of batches) {
+        if (!mountedRef.current) return;
+        // The browser paints between batches, so a long run never looks like a hang.
+        await yieldToUi();
+        const dataset = buildStorageStressGrowthDataset(batch);
+        edgeDatasetsRef.current = [...edgeDatasetsRef.current, dataset];
+        try {
+          const rowsThisBatch = await writeStressRun(adapter, dataset, (done) => {
+            rowsWrittenRef.current = written + done;
+            lastProgressAtRef.current = Date.now();
+            if (mountedRef.current) setRowsWritten(written + done);
+          });
+          written += rowsThisBatch;
+          batchesDone += 1;
+          lastProgressAtRef.current = Date.now();
+        } catch (error) {
+          // The refusal is the answer: keep every row that is on disk and stop growing.
+          refused = classifyStorageStressFailure(error);
+          refusedBatch = batch;
+          break;
+        }
+      }
+
+      if (!mountedRef.current) return;
+      setPhase('estimate');
+      const bytesOnDisk = await readStorageEstimate();
+      const bytesWritten = STORAGE_STRESS_STORAGE_PORT.readRunBytesWritten();
+      const elapsed = Date.now() - startedAtRef.current;
+      persistRun(refused ? 'failed' : 'finished');
+      if (!mountedRef.current) return;
+      stopTimer(elapsed);
+      setRowsWritten(written);
+      setEdgeReport({
+        rows: written,
+        bytesWritten,
+        bytesOnDisk,
+        elapsedMs: elapsed,
+        batchesDone,
+        refusedBatch,
+        refusalKind: refused ? refused.kind : null,
+        refusalMessage: refused ? refused.message : null,
+      });
+      setPhase(refused ? 'failed' : 'done');
+    } catch (error) {
+      // A refusal before the loop (no backup store, no adapter) is named like any other failure.
+      const named = classifyStorageStressFailure(error);
+      const elapsed = Date.now() - startedAtRef.current;
+      persistRun('failed');
+      if (!mountedRef.current) return;
+      stopTimer(elapsed);
+      setFailure({ kind: named.kind, message: named.message, rows: written, presetId: 'edge' });
+      setPhase('failed');
+    }
+  }, [
+    busy,
+    deviceLine,
+    persistRun,
+    readStorageEstimate,
+    requireAdapter,
+    snapshot,
+    snapshotMarkedCount,
+    startTimer,
+    stopTimer,
+  ]);
+
   const handleClear = useCallback(async () => {
     if (busy) return;
     setPendingPress(null);
     setFailure(null);
     setReport(null);
     setClearedReport(null);
+    setEdgeReport(null);
     setRefusal(null);
     setNumbersDismissed(false);
-    const fromSnapshot = rowsFromSnapshot(snapshot);
-    const fromDataset = lastDatasetRef.current
-      ? rowsFromDataset(lastDatasetRef.current)
-      : { animals: [], breedings: [], photos: [] };
-    const merged = mergeRows(fromSnapshot, fromDataset);
-    const profileIds: string[] = (snapshot?.speciesProfiles ?? [])
-      .filter((row) => isStorageStressRowId(row.id))
-      .map((row) => row.id);
-    if (lastDatasetRef.current) {
-      const datasetProfile = lastDatasetRef.current.speciesProfile.id;
-      if (!profileIds.includes(datasetProfile)) profileIds.push(datasetProfile);
-    }
+    const merged = gatherStressRows(snapshot, lastDatasetRef.current, edgeDatasetsRef.current);
+    const profileIds = gatherStressProfileIds(
+      snapshot,
+      lastDatasetRef.current,
+      edgeDatasetsRef.current
+    );
     if (
       merged.animals.length === 0 &&
       merged.breedings.length === 0 &&
@@ -746,6 +964,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         }
       );
       lastDatasetRef.current = null;
+      edgeDatasetsRef.current = [];
       // The app keeps a second, whole-workspace copy as the JSON fallback mirror, photo text
       // included. Deleting the marked rows leaves its bytes on disk, which is why Clear freed so
       // little; the mirror is regenerated on the next write, so it can go.
@@ -773,11 +992,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
 
   const handleExport = useCallback(async () => {
     if (busy || !snapshot) return;
-    const fromSnapshot = rowsFromSnapshot(snapshot);
-    const fromDataset = lastDatasetRef.current
-      ? rowsFromDataset(lastDatasetRef.current)
-      : { animals: [], breedings: [], photos: [] };
-    const merged = mergeRows(fromSnapshot, fromDataset);
+    const merged = gatherStressRows(snapshot, lastDatasetRef.current, edgeDatasetsRef.current);
     if (
       merged.animals.length === 0 &&
       merged.breedings.length === 0 &&
@@ -785,7 +1000,9 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
     ) {
       return;
     }
-    const generatedProfile = lastDatasetRef.current ? lastDatasetRef.current.speciesProfile : null;
+    const generatedProfile = lastDatasetRef.current
+      ? lastDatasetRef.current.speciesProfile
+      : (edgeDatasetsRef.current[0]?.speciesProfile ?? null);
     const profile =
       generatedProfile ??
       snapshot.speciesProfiles.find((row) => row.name === STRESS_SPECIES) ??
@@ -854,7 +1071,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             Last run
           </h2>
           <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">
-            Device: {lastRun.deviceLine}. Size: {PRESET_LABELS[lastRun.presetId]}. Last heartbeat:{' '}
+            Device: {lastRun.deviceLine}. Size: {RUN_LABELS[lastRun.presetId]}. Last heartbeat:{' '}
             {new Date(lastRun.heartbeatAtIso).toLocaleString()} with{' '}
             {lastRun.rowsWritten.toLocaleString('en-US')} rows written in{' '}
             {formatDuration(lastRun.elapsedMs)}.
@@ -991,6 +1208,39 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             onCancel={() => setPendingPress(null)}
           />
         ) : null}
+        <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+          Find the edge writes growing batches until this browser refuses, then names the row count
+          and the bytes at that point. Detonate is one fixed size; this one shows where a tight phone
+          really stops.
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={busy || keeperRows > 0}
+            onClick={() => setPendingPress('edge')}
+            className={`${BUTTON_CLASS} disabled:opacity-50`}
+          >
+            <Gauge className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Find the edge</span>
+          </button>
+        </div>
+        {pendingPress === 'edge' ? (
+          <ConfirmPress
+            question="Find where this phone stops?"
+            detail={`It writes up to ${edgePlannedRows.toLocaleString(
+              'en-US'
+            )} rows in ${edgeBatches.length.toLocaleString('en-US')} growing batches of 200 to ${(
+              edgeBatches[edgeBatches.length - 1]?.animals ?? 0
+            ).toLocaleString('en-US')} animals, and stops the moment the browser refuses. The app may become slow or fail; that is the measurement. Clear removes everything it wrote.`}
+            confirmLabel="Yes, find the edge"
+            cancelLabel="No, keep it clean"
+            onConfirm={() => {
+              setPendingPress(null);
+              void handleFindEdge();
+            }}
+            onCancel={() => setPendingPress(null)}
+          />
+        ) : null}
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -1103,6 +1353,57 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
               }}
             />
           </div>
+        </section>
+      ) : null}
+
+      {edgeReport ? (
+        <section
+          className={`${CARD_CLASS} space-y-1 ${
+            edgeReport.refusalKind ? 'border-[var(--workspace-danger)]' : ''
+          }`}
+          aria-labelledby="storage-stress-edge-title"
+        >
+          <h2
+            id="storage-stress-edge-title"
+            className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-[var(--workspace-ink)]"
+          >
+            <Gauge className="h-4 w-4 text-[var(--workspace-terracotta)]" aria-hidden="true" />
+            {edgeReport.refusalKind ? 'Where this phone stopped' : 'This phone held every batch'}
+          </h2>
+          <p className="text-sm font-semibold leading-relaxed text-[var(--workspace-ink)]">
+            {edgeReport.refusalKind
+              ? `Refused at ${edgeReport.rows.toLocaleString('en-US')} rows, in the ${(
+                  edgeReport.refusedBatch?.animals ?? 0
+                ).toLocaleString('en-US')}-animal batch.`
+              : `No refusal: every batch fitted, ${edgeReport.rows.toLocaleString(
+                  'en-US'
+                )} rows in all.`}
+          </p>
+          <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">
+            {edgeReport.batchesDone.toLocaleString('en-US')} of{' '}
+            {edgeBatches.length.toLocaleString('en-US')} batches written in{' '}
+            {formatSeconds(edgeReport.elapsedMs)}. Bytes written by this run:{' '}
+            {formatStorageStressBytes(edgeReport.bytesWritten)}. Space this app uses in this
+            browser:{' '}
+            {edgeReport.bytesOnDisk === null
+              ? 'not reported by this browser.'
+              : `${formatBytes(edgeReport.bytesOnDisk)} from navigator.storage.estimate().`}
+          </p>
+          <p className="text-[10px] leading-relaxed text-[var(--workspace-muted)]">
+            Bytes written counts every batch&apos;s write, and each batch rewrites the whole
+            database image, so it is much larger than the space the rows finally take. The space
+            figure is the browser&apos;s estimate for this whole site.
+          </p>
+          {edgeReport.refusalMessage ? (
+            <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+              The refusal: {edgeReport.refusalMessage}
+            </p>
+          ) : null}
+          <p className="text-[10px] leading-relaxed text-[var(--workspace-muted)]">
+            Rows marked for Clear: {markedCount.toLocaleString('en-US')}. Clear removes the stress
+            rows, the photos they hold and this app&apos;s duplicate copy, then reports the space it
+            freed.
+          </p>
         </section>
       ) : null}
 
@@ -1229,7 +1530,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
           </h2>
           <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">
             {failure.rows.toLocaleString('en-US')} rows written before the failure,{' '}
-            {PRESET_LABELS[failure.presetId]} set, after {formatDuration(elapsedMs)}. Message:{' '}
+            {RUN_LABELS[failure.presetId]} run, after {formatDuration(elapsedMs)}. Message:{' '}
             {failure.message}
           </p>
           <p className="text-[10px] leading-relaxed text-[var(--workspace-muted)]">

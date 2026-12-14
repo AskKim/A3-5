@@ -315,6 +315,50 @@ describe('PrintPreviewModal share sheet', () => {
     expect(await screen.findByRole('button', { name: 'Share .HTM' })).toBeTruthy();
   });
 
+  // F10-2, as a keeper walks it: the browser offers a share sheet, `navigator.share()` never settles,
+  // and the dialog used to keep `Sharing...` and both downloads shut for ever. A share attempt must
+  // end within a minute — succeeded, failed or never answered — and hand the buttons back with a
+  // sentence in plain words.
+  it('gives the share button and both downloads back when the share never answers', async () => {
+    // Only the timer that ends the attempt is faked: the pinch tests below need the real animation
+    // frame, and a fake one left the frame queue unflushed for them.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    mocks.canShareHtmlDocument.mockReturnValue(true);
+    const share = deferred<{ ok: boolean }>();
+    mocks.shareTextFileOrDownload.mockReturnValue(share.promise);
+    render(<ModalHarness modalProps={{ onDownloadPdf: vi.fn(async () => undefined) }} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Share .HTM' }));
+    await act(async () => undefined);
+
+    expect(screen.getByRole('button', { name: 'Sharing...' })).toBeTruthy();
+    expect(
+      (screen.getByRole('button', { name: 'Download .HTM' }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    expect(
+      (screen.getByRole('button', { name: 'Download .PDF' }) as HTMLButtonElement).disabled
+    ).toBe(true);
+
+    // The share promise is still pending here: nothing the keeper did made it settle.
+    await act(async () => {
+      vi.advanceTimersByTime(60_000);
+    });
+
+    expect(screen.getByRole('button', { name: 'Share .HTM' })).toBeTruthy();
+    expect(
+      (screen.getByRole('button', { name: 'Download .HTM' }) as HTMLButtonElement).disabled
+    ).toBe(false);
+    expect(
+      (screen.getByRole('button', { name: 'Download .PDF' }) as HTMLButtonElement).disabled
+    ).toBe(false);
+
+    const alert = screen.getByRole('alert');
+    expect(alert.textContent).toContain('Could Not Share .HTM File');
+    expect(alert.textContent).toContain('willow.htm');
+    expect(alert.textContent).toContain('did not answer');
+    expect(alert.textContent).toContain('Download .HTM');
+  });
+
   it('reports a refused share with the file name and a way forward', async () => {
     mocks.canShareHtmlDocument.mockReturnValue(true);
     mocks.shareTextFileOrDownload.mockRejectedValueOnce(new Error('share sheet unavailable'));

@@ -1,0 +1,530 @@
+SPDX-FileCopyrightText: 2024-2026 AskKim
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+# The phone test list: Storage Stress on a real phone
+
+**Last-Edited Timestamp:** 2026-12-14
+
+## PART 1 — FOR HUMANS
+
+This page is for the person holding the phone, not for a developer. One phone, one step at a time.
+Write a few words after each step. A step that fails is the useful find, so do not try to fix it.
+
+### What you need
+
+- The phone you are testing. Start with the tightest one you have.
+- A second phone or a computer. Steps 4 and 5 are easier with one, and step 4 needs it.
+- A pen and this page, or a notes app.
+- About an hour for two phones, most of it waiting.
+
+### Write this down first
+
+Phone make and model: ................................................
+
+The build: open Admin, read the date line at the bottom of that page: ..........................
+
+Date and who tested: ................................................
+
+### Two words you will see
+
+- **Admin** — the room with the tools. Open `Settings` from the bar at the bottom of the app,
+  scroll to `QUICK LAUNCHERS & SYSTEM TOOLS`, and tap `Admin`. An address with `?route=admin` on
+  the end opens the first screen instead and says the link cannot be opened on its own: use the
+  Settings route, not the address.
+- **Storage Stress** — a card on the Admin page. Tap it. Every step below happens on that page.
+
+The page writes fake rabbits into their own species, called `Storage Stress`. Every row it makes has
+an id that starts with `stress-`. Clear removes only those rows. Your own records are never touched
+by Clear.
+
+### Tonight's four known defects
+
+Four defects are being fixed in the app tonight. I cannot tell from here which build you will
+install, so every step that touches one is marked `wait` in the table below. A `wait` step is not
+forbidden: run it if you have time, but if it shows the bad behaviour, it is a known defect, not a
+new find. Write it down, say which number it is, and do not spend your evening on it.
+
+1. **A weight typed in kg reads back as lb.** Step 10.
+2. **An export loses the carrier flags, so they drop on a round trip.** Step 5.
+3. **An import of rows the phone already has says nothing.** Steps 5 and 9.
+4. **Two tabs on the same animal lose the earlier save without a word.** Step 8.
+
+None of the four is on `main` today: the newest `main` this page was checked against, `1e904c63e`, has
+no commit for any of them. A build made from it does not have the fixes, and a build made later
+tonight may. That is why the steps that touch them say `wait`.
+
+Six steps are safe on any build and can run tonight: 1, 2, 3, 4, 6 and 7. Four wait for the fixes:
+5, 8, 9 and 10.
+
+Read this before you start:
+
+| Step | Changes what is on the phone? | Needs a second device or a desktop? | Safe before tonight's fixes? |
+| --- | --- | --- | --- |
+| 1. Fresh install | no | no | `safe` |
+| 2. Find the edge | yes, writes a lot and may crash the app | no | `safe` |
+| 3. The four sizes | yes | no | `safe` |
+| 4. Reload and time it | no | **yes**, for the stopwatch | `safe` |
+| 5. Export, then restore it | **yes, it replaces the workspace** | yes, to keep the file safe | `wait` — defects 2 and 3 |
+| 6. Clear the marked rows | yes, deletes the stress rows | no | `safe` |
+| 7. Airplane mode | no | no | `safe` |
+| 8. Two tabs | yes, one of the two saves wins | no | `wait` — defect 4 |
+| 9. The same file in twice | **yes, it replaces the workspace** | no | `wait` — defect 3 |
+| 10. A weight in kg | yes, adds a weight | no | `wait` — defect 1 |
+
+Do the steps in the order below. Step 1 first, because nothing else works if the app does not open.
+Step 2 next, because it is the step most likely to stop the run, and it saves you the rest. Steps 9
+and 10 are last because they are the two that wait for tonight's fixes.
+
+---
+
+### Step 1 — A fresh install and the first open
+
+**What to press**
+
+1. Open the link Kim gave you in the phone's own browser (Chrome on Android, Safari on iPhone).
+2. Open the browser menu and tap `Add to Home screen` (Android) or `Add to Home Screen` (iPhone).
+3. Close the browser. Open the app from the new icon on the home screen.
+
+**What should happen**
+
+- Three short setup screens, in this order: `Name your workspace`, `Choose your species`, `Choose how
+  to start`.
+- Type any name, tap `Rabbit`, tap `Add your first animal`, then tap `Finish setup`.
+- You land on your workspace. A bar at the bottom shows `All Species`, `Dashboard`, `Herd`,
+  `Breeding`, `Pedigree`.
+
+**If it does not, write down**
+
+- Whether `Add to Home screen` was there at all, or missing.
+- Whether the app opened with an address bar still showing (that means it is a tab, not an app).
+- The exact words on any blank or stuck setup screen.
+- How many seconds the first screen took. Count in your head: "one, two, three".
+
+---
+
+### Step 2 — Find where this phone stops (the main event)
+
+**What to press**
+
+1. `Settings` → `Admin` → `Storage Stress`. Above the size buttons there is a line starting with
+   `Tier`. Write that whole line down now.
+2. Tap `Find the edge`. A question appears. Tap `Yes, find the edge`.
+3. Wait. The page writes a batch, then a bigger one, then a bigger one. The line above the bar says
+   how many rows it has written and how long it has taken. This can take several minutes on a
+   phone, and the phone may get warm. Leave the screen on and let it run.
+
+**What should happen**
+
+- It stops by itself when the phone cannot take more. A panel appears headed
+  `Where this phone stopped`, and its first line reads like
+  `Refused at 9,481 rows, in the 2,280-animal batch.`
+- If the phone is big and holds every batch, the panel instead reads `This phone held every batch`.
+- Either way the panel names: the rows, the batch, the batches done, the seconds, the bytes this run
+  wrote, and the space the app uses in this browser.
+- The bytes this run wrote is much larger than the space the rows take, and it changes from run to
+  run on the same phone: here it read 1.3 GiB on one run and 6.2 GiB on the next. Write it down, but
+  do not compare it between phones. The rows at the refusal and the rows per second are the figures
+  to compare.
+
+**If it does not, write down**
+
+- The row count and the time on the progress line at the moment the screen froze, went white, or the
+  app closed.
+- Reopen the app if it closed. Above the size buttons a panel headed `Last run` says how far it got
+  and whether it was cut off. Write that panel word for word.
+- Then carry on with step 3.
+
+**What to write down**
+
+Row count at the refusal: .........................  Batch: .......................
+
+Bytes this run wrote: .......................  Seconds: .......................
+
+---
+
+### Step 3 — The four sizes, one after another
+
+Do these in order: Small, Medium, Large, Detonate. Clear between them.
+
+**What to press**
+
+1. Tap `Clear the marked rows`, then tap `Yes, remove … rows`. Wait for the `Cleared` panel.
+2. Tap `Small`. Wait for `Finished: Small`. Write its first line (`361 rows in 4.2 seconds` or
+   similar) and its `rows per second` line.
+3. Clear again. Do the same for `Medium`, then `Large`.
+4. Tap `Detonate`, then `Yes, write Detonate`. This one can take a minute and the app may stop
+   answering. That is the measurement, not a fault.
+
+**What should happen**
+
+- Each run ends with `Finished: <Size>` and the first line naming rows in seconds.
+- The panel also names the space this app uses and the bytes this run wrote.
+- Clear says `Cleared`, then the rows it removed and the space it freed.
+
+**If it does not, write down**
+
+- A panel that reads `Not started.` means it refused before writing anything. Copy the whole
+  sentence, then skip the bigger sizes: they need more room than the one that just refused.
+- A panel headed `Failed:` means the write was refused part-way. Copy its heading and its message,
+  then Clear and try the next size down.
+- If the app closes, reopen it and write the `Last run` panel.
+
+**What to write down**
+
+| Size | First line of the report | Rows per second | Cleared: rows and space |
+| --- | --- | --- | --- |
+| Small | | | |
+| Medium | | | |
+| Large | | | |
+| Detonate | | | |
+
+---
+
+### Step 4 — Reload straight after a run, and time the first screen
+
+This is the number a keeper really feels: not how long a write took, but how long the app takes to
+show the herd once a lot of data is on the phone. The page cannot measure it, because the page is not
+on the screen while the app opens. So you time it.
+
+**What you need:** a second phone or a computer, for the stopwatch.
+
+**What to press**
+
+1. Do this straight after `Large` or `Detonate`, before you press Clear.
+2. Start the stopwatch on the second device.
+3. On the test phone, reload the page: pull down on the screen, or tap the browser's reload.
+4. Stop the stopwatch when the herd list shows animal names. If the app opens on another screen, tap
+   `Herd` first and stop when the names appear.
+
+**What should happen**
+
+- The app opens by itself. It does not show the setup screens again.
+- The herd list holds the stress animals, and `Active (…)` counts them.
+
+**If it does not, write down**
+
+- Whether the screen stayed white, showed an error page, showed the setup screens again, or opened
+  with an empty herd. Write the exact heading.
+- If it opened, the two times: to the first screen, and to the herd list with names.
+
+**What to write down**
+
+Seconds to the first screen: ..............  Seconds to the herd list: ...............
+
+---
+
+### Step 5 — Export, then put that export back
+
+**This step replaces what is on the phone.** The export holds only the stress rabbits, so restoring
+it removes anything else in that workspace. Use a test phone, never a phone with your own records. The
+app makes its own safety copy first and says so on the page.
+
+**What to press**
+
+1. On Storage Stress, tap `Export the bloat workspace`. A file lands in the phone's downloads, named
+   like `storage-stress-2026-12-14T05-00-00.JSON`.
+2. Find the file in the phone's downloads. Write down its name and its size in words ("about 12 MB").
+   Copy it to the computer if you have one, so you can look at it later.
+3. Tap `All Species` at the bottom. Tap `Open Import / Export Hub (Backups, Restore & Sync)`.
+4. In section `02 · Imports`, tap `Restore / Replace (.JSON / .ZIP)`. Choose the file you just saved.
+5. A panel headed `Pre-Restore Inspector` appears above the button. Scroll down inside it and tap
+   `Confirm & Replace Workspace Data`.
+
+**What should happen**
+
+- A message says how many animals and photos it restored.
+- `Storage Stress` still shows the same marked row count it had before, because the file held them.
+
+**What bad looks like** (known defects 2 and 3)
+
+A carrier flag is the line `Confirmed Carrier Of` on an animal's page, in the panel
+`Genetics, Carrier Disclosures & Allele Inference`. This export holds only the stress rabbits, and a
+stress rabbit has no flag unless one was put on it, so with no flag on any restored animal this step
+cannot show defect 2: write "no flag to see" and move on. A flag that was there before the restore
+and is gone after it is defect 2. A restore that keeps the flags means that fix is in. A restore that
+says nothing at all, with rows already on the phone, is defect 3.
+
+If you want this step to cover the flags too, put `Confirmed Carrier Of` on one stress rabbit first
+(Herd → tap the rabbit → `Edit`), then export. That is the only way this file can carry a flag.
+
+**If it does not, write down**
+
+- Whether the file was found at all by the file picker.
+- The message the app gave, word for word. Do not try to fix it.
+- What `Herd` showed afterwards.
+
+**What to write down**
+
+File name and size: ..................................................
+
+Restore message: ......................................................
+
+---
+
+### Step 6 — Clear the marked rows, and read the counts afterwards
+
+**What to press**
+
+1. Back on `Storage Stress`, read and write `Rows Clear will remove now: …` and the two numbers
+   above it (keeper rows, and the space this app uses).
+2. Tap `Clear the marked rows`, then tap `Yes, remove … rows`. Wait for `Cleared`.
+3. Reload the app. Open `Storage Stress` again and read the same numbers.
+
+**What should happen**
+
+- `Cleared` names the rows removed, the space freed and the time it took.
+- The space freed can read `0 B` even after a large run: a desktop browser reported exactly that here
+  while the row count fell to nothing. Write it down as it is and do not call it a failure.
+- After the reload, `Rows Clear will remove now: 0`, and the Clear button is greyed.
+- `Herd` shows no rabbits named like stress rows.
+
+**If it does not, write down**
+
+- The two readings, before and after, and whether the space went down, stayed flat or went up.
+- Any row left in the herd with the word `Stress` in its name.
+
+**What to write down**
+
+Space before Clear: ....................  After: ....................  Rows left: ..............
+
+---
+
+### Step 7 — Airplane mode, with the app already open
+
+**What to press**
+
+1. With the app open, turn Airplane mode on.
+2. Tap `Herd`, tap one animal, then the back arrow.
+3. Reload the page, with Airplane mode still on.
+
+**What should happen**
+
+- Tapping around still works, because everything is on the phone.
+- The reload opens the app and the herd, with no network.
+
+**If it does not, write down**
+
+- The exact words of any offline page, error or white screen, and at which of the three taps it
+  appeared.
+- Whether the data was still there after the reload.
+
+**What to write down**
+
+Open, with no network: ..................................................
+
+Reload, with no network: ................................................
+
+---
+
+### Step 8 — The same animal, in two tabs
+
+Today the app has no way to warn you here, and that is defect 4. This step records what happens, so
+Kim can compare it with the fixed build later.
+
+**What to press**
+
+1. Open the app in a second tab: long-press the home-screen icon or the link, tap `Open in new tab`.
+2. In the first tab, add one animal named `Tab One` and save it. Watch the second tab without
+   touching it.
+3. In both tabs, open the same animal (one of the stress rabbits is fine) for editing. Change its
+   name to `First Tab` in one, and to `Second Tab` in the other.
+4. Save in the first tab. Then save in the second tab.
+
+**What should happen**
+
+- The second tab shows `Tab One` a moment later, with no reload.
+- Then the two saves: today the later one wins and nothing warns you (that is defect 4). After
+tonight's fix the app should warn you, or keep both versions.
+
+**What bad looks like** (known defect 4)
+
+Today the earlier save is lost without a word: both tabs end on the later save, and nothing asks you
+which one you meant. This is known and it is being fixed tonight. Do not try to prove the fix. Write
+down which of the two happened: the later save kept silently, or a warning, or both versions kept.
+
+**If it does not, write down**
+
+- Whether the second tab ever showed `Tab One`.
+- Which name is left in each tab.
+- Whether a field you typed in the first tab disappeared.
+
+**What to write down**
+
+Second tab showed the new animal: yes / no.  Name left: ....................
+
+---
+
+### Step 9 — The same file in, twice
+
+This step waits for tonight's fix (defect 3). It is the clean test of one question: when the phone
+already has the rows, does the import say so?
+
+**What to press**
+
+1. On `Storage Stress`, `Rows Clear will remove now` should read `0` after step 6. If it does not, tap
+   `Clear the marked rows` first and wait for `Cleared`.
+2. Tap `All Species` → `Open Import / Export Hub (Backups, Restore & Sync)` → section `02 · Imports` →
+   `Restore / Replace (.JSON / .ZIP)`. Choose the same `storage-stress-….JSON` file you saved in step
+   5. Tap `Confirm & Replace Workspace Data`.
+3. Write down what the app says.
+4. Import the very same file a second time, the same way. Write down what it says.
+
+**What should happen**
+
+- The first import brings the stress rabbits back.
+- The second import says something: that the rows were already there, or how many it skipped or
+  replaced. Any sentence with a count is good.
+
+**What bad looks like** (known defect 3)
+
+The second import says nothing at all and nothing appears on screen. Silence is defect 3, not a new
+find. A sentence naming the rows the phone already had means the fix is in.
+
+**If it does not, write down**
+
+- The two messages word for word, or `nothing at all` for either one.
+
+**What to write down**
+
+First import said: ..................  Second import said: ..................
+
+Then tap `Clear the marked rows` once more, so the phone is clean for step 10.
+
+---
+
+### Step 10 — A weight typed in kg, read it back
+
+This step waits for tonight's fix (defect 1).
+
+**What to press**
+
+1. Tap `Herd`, tap one of the stress rabbits, then scroll to `Weights, Show Legs & Care Journal` and
+   tap `Log Weight / Care`.
+2. Read the label on the weight box. It says `Weight (lb)` or `Weight (kg)`.
+3. If it says `Weight (lb)`, open `Settings` → `Species & Units` and set the Rabbit weight unit to
+   `Kilograms (Metric)`, then come back to the box, which should now say `Weight (kg)`. If the words
+   on that settings screen differ, write down what you see and carry on with the unit the box shows.
+4. Type `2.2` in the box and tap `Save Entry`.
+
+**What should happen**
+
+- The journal line and the weight in the page header show the same unit the box showed: `2.2 kg` from
+  a kg box, or `2 lb 3.2 oz` from a lb box.
+
+**What bad looks like** (known defect 1)
+
+A number typed in a box labelled `Weight (kg)` comes back in pounds, or as an amount that is not the
+one you typed. That is defect 1, not a new find. The same number coming back in the unit the box
+showed means the fix is in.
+
+**If it does not, write down**
+
+- The unit on the box, the number you typed, and the words the journal and the header showed.
+
+**What to write down**
+
+Box unit: ..........  Typed: ..........  Journal: ..........  Header: ..........
+
+---
+
+### Step 11 — Send it back
+
+Write a few sentences:
+
+1. Which step made you stop and think, or made you wait longest?
+2. What is the worst thing you saw?
+3. Would you trust this phone with a year of your own records? Why, or why not?
+4. Which number would you want to see on this list that is not here?
+
+---
+
+## PART 2 — FOR AI / DEVELOPERS
+
+Why the page is written this way, what each step proves, and what it cannot prove.
+
+### Why this order
+
+Worst first, so a failure early saves the rest of the run. Step 1 gates everything: a phone that
+cannot install or open the app has nothing to measure. Step 2 is the step most likely to end the run
+(the app may be killed), so it comes before the four fixed sizes rather than after them. The two
+destructive steps, the restore and the Clear, come after the measurements they would otherwise
+disturb: the restore replaces the workspace the export came from, and Clear removes the rows whose
+size steps 2 to 4 were measuring. The two cheap checks that need no data at all, Airplane mode and
+two tabs, follow, so an exhausted phone still gives them. Steps 9 and 10 are last for a different
+reason: they are the two that wait for tonight's fixes (defect 3 and defect 1), and their numbers keep
+steps 1 to 8 as they already were.
+
+### Walked, 2026-12-14
+
+Every label above but two came from a build of `main` plus this job's change, driven in Chromium at
+390 × 844 and 1280 × 900 on the dev server. What the walk changed on this page:
+
+| Label | What was true on screen |
+| --- | --- |
+| reaching Admin | **no menu button, and `?route=admin` is refused** ("cannot be opened from a link alone"); Admin sits under `Settings` → `QUICK LAUNCHERS & SYSTEM TOOLS` → `Admin`. The step now says so. |
+| `Find the edge` | ran twice: `This phone held every batch` with 27,231 rows, 10 of 10 batches, 27.3 s and then 76.3 s, each followed by `Cleared` removing 27,222 rows in 8.7 s. |
+| the two edge titles | both seen: `This phone held every batch` on a desktop; `Where this phone stopped` is pinned by `storageStressPage.edge.test.tsx` and was not reached on this device, because this machine never refused. |
+| `Cleared … 0 B` | Clear removed 27,222 rows and reported `0 B` freed, so the list says that reading is not a failure. |
+
+The two labels nobody has seen on a phone are `Where this phone stopped` and its refusal sentence.
+They exist in the page and in the test; the first phone that refuses shows them for real.
+
+### What each step proves
+
+| Step | Proves | Where it comes from |
+| --- | --- | --- |
+| 1 | The app installs, boots, and takes a first workspace on this phone and browser. | The three setup screens and the bottom bar are what `docs/agent/FRIEND_TEST_KIT.md` walked at `0eb059da1`. |
+| 2 | Where this device stops, in rows and bytes: the edge a fixed 20,000-row Detonate cannot show. | `handleFindEdge` in `src/components/StorageStressPage.tsx`, the plan in `STORAGE_STRESS_GROWTH`. |
+| 3 | The four named sizes, their rows in seconds, their bytes written, and Clear's freed space. | `STORAGE_STRESS_PRESETS`, `writeStressRun`, the finished panel and the `Cleared` panel. |
+| 4 | The number a keeper feels: cold open and first herd screen with a big database on the phone. | No app figure exists for this; the page cannot time a screen it is not mounted on. The list carries the stopwatch instead. |
+| 5 | The export door and the restore door with a large file, on this phone. | `Export the bloat workspace`, then the Import / Export hub's `Restore / Replace (.JSON / .ZIP)` and `Pre-Restore Inspector`, as `FRIEND_TEST_KIT.md` step 7 words them. |
+| 6 | Clear removes exactly the marked rows and the space comes back. | The `Cleared` panel and `countClearableRows`. |
+| 7 | The service worker serves the app shell offline, after a reload. | Same check as `PRE_RELEASE_DEVICE_VERIFICATION.md` Phase 4. |
+| 8 | Two tabs on the same animal: the second tab catches up, the later save wins silently. | `docs/agent/TWO_TABS.md`, which pins the mechanism in Node tests and has never been driven in two real windows. |
+| 9 | That an import of rows the phone already has says something, instead of doing nothing quietly. | Defect 3, the import path; the step is the clean case because step 6 leaves the phone empty first. |
+| 10 | That a weight typed in kilograms reads back in kilograms, on the same screen and in the header. | Defect 1, the weight unit path; the box label `Weight (kg)` comes from the species `preferredUnit`, and the read-back is the journal line and the page header. |
+
+### The `Safe before tonight's fixes?` column
+
+Four defects are being fixed in another chat tonight and they land at some point after this page:
+a weight typed in kg read back as lb, an export that drops carrier flags, a duplicate-only import that
+says nothing, and two tabs that lose the earlier save. Nothing on this page can tell which build a
+keeper installs, so the column is the honest answer to "can she run this tonight": a step that would
+show one of those four is `wait`, and every `wait` step carries a `What bad looks like` block that
+names the defect and says what the fixed version looks like.
+
+`wait` does not mean "do not run it". It means "if it shows the bad behaviour, it is known": Kim's
+evening must not produce a false find. The six `safe` steps do not touch any of the four paths and run
+on any build.
+
+Steps 9 and 10 are new and sit at the end for one reason: numbers 1 to 8 were already referred to by
+number. Neither step changes another step's actions, and no safe step was removed. The only edit to an
+existing step is the route word in step 2: Admin is under `Settings`, not a menu button.
+
+This turn changed documentation only. No app code, no test, no budget changed, so there is nothing new
+to look at on screen: the labels the two new steps name (`Confirmed Carrier Of`, `Weight (kg)`,
+`Restore / Replace (.JSON / .ZIP)`, `Confirm & Replace Workspace Data`, `Species & Units`) are the
+screen's own words, read from `AnimalProfileView`, `HerdCareJournal`, the import hub and the species
+standards section. The Settings path to a kilogram rabbit was not walked, which is why step 10 tells
+the keeper to write down different words rather than hunt for a button that is not there.
+
+### What this list cannot prove
+
+- **Losing the phone.** Step 5 restores into the same browser profile that wrote the file. It does not
+  show that a wiped or replaced phone recovers, and the list does not claim it.
+- **The cold open, measured.** Step 4 is a person with a stopwatch, not an instrument. Two testers will
+  read two numbers. It is the only honest way to time a screen that exists before the Admin page does.
+- **Printing.** `window.print()` is a no-op in the headless browser the gates use, so a printed page is
+  unproven even to us.
+- **Two real windows.** Step 8 drives two tabs on one phone. `TWO_TABS.md` says the same: no real
+  windows, no OPFS lane, no open editor form.
+- **Apple's native storage route.** On an iPhone inside a wrapper the app must route through the native
+  bridge (`docs/agent/IOS_STORAGE_ROUTING.md`). This list drives the browser or the installed PWA.
+
+### Keeping this page honest
+
+The labels above are the page's own: `Find the edge`, `Where this phone stopped`, `This phone held
+every batch`, `Rows Clear will remove now`, `Cleared`, `Finished: <Size>`, `Not started.`, `Last run`.
+If a label changes, change it here in the same change, or the keeper hunts for a button that is not
+there. The stress export's restore has not been walked on a phone; step 5 asks the keeper to write
+down what happened for that reason.
