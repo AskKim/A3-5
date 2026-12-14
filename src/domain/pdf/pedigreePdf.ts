@@ -531,7 +531,7 @@ function renderPedigreePageHeader(
   let cursorY = margin + frameInset * 0.5;
 
   // --- Header Band ---
-  const headerHeight = isCompactLedger ? (hasLogo ? 32 : 26) : hasLogo ? 40 : 32;
+  let headerHeight = isCompactLedger ? (hasLogo ? 32 : 26) : hasLogo ? 40 : 32;
   const workspaceTitle = settings.workspaceName || 'Pedigree';
   const pageSuffix = slice.totalPages > 1 ? ` | Page ${slice.pageNumber}/${slice.totalPages}` : '';
   const subLeft = `${
@@ -573,24 +573,30 @@ function renderPedigreePageHeader(
       isCompactLedger ? 13 : isPortrait ? 14 : 15,
       primaryRgb
     );
-    drawText(
-      titleOffsetX,
-      cursorY + (isCompactLedger ? 23 : 27),
-      subLeft,
-      'F1',
-      isCompactLedger ? 7.5 : isPortrait ? 8 : 8.5,
-      mutedInkRgb
-    );
+    const subSize = isCompactLedger ? 7.5 : isPortrait ? 8 : 8.5;
     const rightSize = isCompactLedger ? 7.2 : isPortrait ? 7.5 : 8.5;
     const rightW = estimateTextWidthPt(toWinAnsi(rightMeta), rightSize, false);
-    drawText(
-      Math.max(titleOffsetX + 180, innerLeft + innerWidth - rightW),
-      cursorY + (isCompactLedger ? 23 : 27),
-      rightMeta,
-      'F1',
-      rightSize,
-      mutedInkRgb
-    );
+    const rightX = Math.max(titleOffsetX + 180, innerLeft + innerWidth - rightW);
+    const subBaseline = cursorY + (isCompactLedger ? 23 : 27);
+    // A capped drawing names where it stopped in this subtitle, which makes it longer than the
+    // space left of the generated line. Wrap it there instead of letting the two print into one
+    // run of text; the band grows by the extra lines so nothing below moves onto them.
+    const subRoom = Math.max(120, rightX - titleOffsetX - 8);
+    const subW = estimateTextWidthPt(toWinAnsi(subLeft), subSize, false);
+    const subLines = subW <= subRoom ? [subLeft] : wrapPdfLines(subLeft, subRoom, subSize, 2);
+    const subLineHeight = isCompactLedger ? 8.5 : 10;
+    subLines.forEach((line, index) => {
+      drawText(
+        titleOffsetX,
+        subBaseline + index * subLineHeight,
+        line,
+        'F1',
+        subSize,
+        mutedInkRgb
+      );
+    });
+    headerHeight += Math.max(0, subLines.length - 1) * subLineHeight;
+    drawText(rightX, subBaseline, rightMeta, 'F1', rightSize, mutedInkRgb);
   }
 
   cursorY += headerHeight;

@@ -128,11 +128,12 @@ describe('PDF exporter byte identity', () => {
     // Captured from the file before it was split; a split that changes any printed byte moves these.
     // The certificate digest moved once on purpose, with PRINT-SHRINK (a long name and a fact value
     // now shrink to fit instead of being cut) and PRINT-FILL (the closing clause and the signature
-    // lines now sit on the sheet's bottom band). The pedigree digest did not move: for this
-    // fixture the shared fill rule returns the same height the old expression did, and the
-    // signature line already cleared the certification sentence.
+    // lines now sit on the sheet's bottom band). The pedigree digest moved once on purpose too: this
+    // fixture prints at three generations, so its header names where the drawing stopped, and that
+    // longer subtitle now wraps beside the generated line instead of printing into it
+    // (IMP-618 / PRINT-FOOTER-COLLIDE). A pedigree with no cap note prints as before.
     expect(digests).toEqual({
-      pedigree: '4ca5e3c5d274cac8b8c8a223ce0b2ccda95c8072b1f686d14045bc7b2e5fbb29',
+      pedigree: 'f6b9d400cc57bb14a962d3b2955698d263d5111f617074fe9085ed547add5437',
       certificate: '23a3659d3233bed1216709e59c70c2ffe315604e3747e5fad92f1b6bceadc22e',
       roster: 'e3fe88f7844e016933ea5cbdfc4628c607faa7b7f5471876a90ffd7f9db8128b',
     });
