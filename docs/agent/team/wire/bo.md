@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 04:20 CST — bo
+
+- Did: Added scripts/verify-field-owners.ts as the verify:field-owners fast gate and worked row C4 of the struggle ledger. It reads the 37 fields the animal editor saves, counts a reader only on a screen a keeper can reach (the editor's own form hooks and mounted panels of hidden modules do not count), and demands a declared reason for the rest. First run listed 4 unaccounted fields (ownerName, cullKind, purchaseCostCents, forSale); after that 3 more surfaced, the carrier fields whose only display is the hidden genetics panel. Now 28 read, 9 declared, 0 unaccounted.
+- Ref: C4 is [DONE] in docs/plans/workorder-agent-struggle-ledger.yaml. Added three soft register rows: decision-blank-print-six-generations, defect-restore-prompt-stale-count, defect-animal-fields-with-no-screen. Proved the gate red on a scratch worktree (a fake ghostField in onSave -> exit 1, named) and green on the real tree (exit 0).
+- Do not repeat: Kim: the four unread fields, the 6G blank print and the stale restore count are hers to rule on. C5 is the train owner's and I did not open it. Next row after C4 is C3.
+
 ### 2026-12-14 03:42 CST — bo
 
 - Did: Proved where a real Restore / Replace puts the heap seed and made the harness write it there. One real restore of the 427-animal backup JSON on the keeper build left OPFS db/pedigree_master.sqlite at 561152 B of SQLite format 3, IndexedDB pedigree_local_db.sqlite_files holding pedigree_fallback_json as a structured-clone object of 427 animals (512931 B of JSON text) plus pedigree_write_epoch, one 513083 B rolling snapshot, and a 16458 B monthly vault zip. seed.mjs now runs seed-backup.ts for the JSON, opens the app origin with its scripts blocked, writes that record, and reloads, so the keeper build's own boot recovery builds the SQLite image with no click and no app seam; csv-importer is active again, so the import step uses the spreadsheet reader's own file input, and every step marks its boot stable so the crash-loop card cannot hide the page. Re-ran from a clean state at 390 and 1280 and wrote all eight numbers into docs/agent/MEMORY_MAP.md with the command, the stored-shape proof and the statement that they are the keeper build.
