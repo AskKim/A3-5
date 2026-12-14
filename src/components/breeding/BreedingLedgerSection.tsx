@@ -104,7 +104,8 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
 
       {breedings.length === 0 ? (
         <p className="text-sm text-[var(--workspace-muted)]">
-          No {speciesProfile.name.toLowerCase()} pairings recorded yet.
+          No {speciesProfile.name.toLowerCase()} pairings recorded yet. Use the pairing logger above
+          to log the first pairing.
         </p>
       ) : filteredBreedings.length === 0 ? (
         <div className="py-6 text-center space-y-2">
