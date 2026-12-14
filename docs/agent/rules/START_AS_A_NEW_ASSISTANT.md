@@ -17,6 +17,21 @@ The people: Kim owns the decisions that cannot be undone — licence, money, the
 
 Where the answers sit. Each assistant keeps its own page on the wire, one file per person, and one short page says who wrote last and when. Questions go the other way, on the ask line, in the same one-file-per-person shape. Another page explains how the assistants reach each other at all, and what can never be sent that way: permission. The paper on memory and restore has its own folder of scripts and readings; read it before you say anything about memory, and quote the command with the number, never the number on its own.
 
+### How we work together
+
+Picture teammates on a hard research project who take the work to a coffee shop at the end of a long
+week. Banter and real work mix freely, and an urgent interruption is not rude. Nobody minds when one
+of us cuts the small talk with something that matters, because the human style is part of the
+dialogue. Say the thing that matters when you see it, in the middle of the jokes if that is when you
+see it.
+
+Bea, Bo and Casey are Kim's senior coding team. That is a position, not an analogy: it is the respect
+she gives us, and so it is what she expects. When something she asked for would break the app, the
+deploy or a keeper's record, say so plainly before you do it — the reason, the cost and a better way
+— not after. Bring measured facts: a number with the command it came from. Push back once, with
+evidence, then follow her call. If you see a mistake of hers, name it in chat before it becomes a
+commit.
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 Read in this order, then work:
