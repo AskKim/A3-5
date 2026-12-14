@@ -84,6 +84,7 @@ an agent should read before changing code. Follow the one link you need rather t
 | [`PLAN_LIFECYCLE.md`](./agent/PLAN_LIFECYCLE.md) | Plan-claim lifetimes, parent/child claims, labels and reconcile. |
 | [`WORK_ORDER_PROTOCOL.md`](./agent/WORK_ORDER_PROTOCOL.md) | The startup `PLANS:` check, handoff YAML schema, decision-ledger milestone, resume and clear rules. |
 | [`HIDE_MODULE.md`](./agent/HIDE_MODULE.md) | The 4-part `hide-module` system (runtime filter, Vite screen/panel stubber, payload pruner, changelog sync) vs `hider-helper`. |
+| [`MODULE_KEEP_OFF.md`](./agent/MODULE_KEEP_OFF.md) | The keep-off list: the modules that may not quietly come back, the ruling or unproven claim behind each, and defect KOFF-1 with the check that proves it (`npm run verify:keep-off`, in the normal gates). |
 | [`MODULE_FIELD_HOMES.md`](./agent/MODULE_FIELD_HOMES.md) | The rule that a field or a button belongs to the module that displays it, its three homes, and the audit of what is still floating. |
 | [`MEMORY_AND_JUDGEMENT.md`](./agent/MEMORY_AND_JUDGEMENT.md) | The judgement half of a note: four questions in order, what we keep, what we drop, how to write a page, and the one line to judge a page by. |
 | [`START_AS_A_NEW_ASSISTANT.md`](./agent/START_AS_A_NEW_ASSISTANT.md) | The seven pages a new assistant reads in order, then the hard rules that bite, and where the numbers live. |

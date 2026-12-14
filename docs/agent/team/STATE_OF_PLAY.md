@@ -29,9 +29,11 @@ Kim's decision, in her words:
   waited for `0.1.0-alpha.3`, and `ROADMAP.md` and `docs/ALPHA_TO_BETA_SPEC.md` put the Alpha Preview
   Import at V5-V6. Both now read post-V3 and pre-V4.
 - **The keeper build.** `evans-importer` is `hidden` in `src/app/moduleHiderIds.ts`, because at V3 the
-  keeper build must not offer an import we cannot prove. Its reader, its tests and its sample stay in
-  the tree. D1 of [`FIRST_TEN_MINUTES_WALK.md`](../FIRST_TEN_MINUTES_WALK.md) (the Evans chart has no
-  importer in this build) is true again on purpose, and it is not a regression.
+  keeper build must not offer an import we cannot prove. It is also on the keep-off list in
+  [`MODULE_KEEP_OFF.md`](../MODULE_KEEP_OFF.md), and `npm run verify:keep-off` fails if it is active
+  again, so a later run cannot switch it back on without a decision. Its reader, its tests and its
+  sample stay in the tree. D1 of [`FIRST_TEN_MINUTES_WALK.md`](../FIRST_TEN_MINUTES_WALK.md) (the Evans
+  chart has no importer in this build) is true again on purpose, and it is not a regression.
 
 No Evans or Everbreed import is claimed to work until a real export file from that service has been
 run through it. The sample files under `docs/fixtures/import-samples/` are ours, not a keeper's real
@@ -41,8 +43,14 @@ export, so they cannot carry that claim.
 
 | Export | What it must be | Who can supply it | State |
 | --- | --- | --- | --- |
-| Evans | One real export from Evans Software: the `.HTM` pedigree chart bundle for a whole herd, with records and photos where the service gives them. | A keeper who runs Evans Software. Nobody is named yet; Kim or Bea must name them. | Not received. The Evans importer stays marked unproven. |
-| Everbreed / Hutch | One real export from Everbreed (the same platform was called Hutch): the full bundle, with records and photos where the service gives them. | A current Everbreed keeper. Nobody is named yet; the first ask is the two friends waiting to dogfood, if they keep their herd there. Otherwise Kim or Bea must name one. | Not received. The Everbreed importer stays marked unproven. |
+| Evans | Evans Software Services' own export: their XML export (File → Data Management → Export Data as XML File, the HerdMaster option), their single-animal pedigree export (HTML), and a printed pedigree as a PDF, plus whether photos are carried. | Evans Software Services, `support@evsoft.us`. Asked 2026-12-14 05:58. | No reply yet. The Evans importer stays marked unproven. |
+| Everbreed / Hutch | Everbreed's own export, as three separate things: the full backup exactly as the app makes it (whole, not hand-picked), a single-animal export (the flat file a seller sends a buyer), and a printed pedigree as a PDF, plus how animal photos come out. Their own pages say a keeper gets a per-page CSV download, so photos are the open question. | Everbreed, `support@everbreed.com`. Asked 2026-12-14 05:52, followed up twice in the same thread. | No reply yet. The Everbreed importer stays marked unproven. |
+
+Kim holds real Evans data, but her laptop failed and needs repair, so that copy is unavailable until
+it comes back.
+
+Both vendors are slow by nature, and a slow reply is expected and accepted. Nothing is claimed
+working in the meantime.
 
 The two samples under `docs/fixtures/import-samples/` (`evans-copper-cp-1.htm`,
 `everbreed-rabbits.csv`) are ours. They prove the readers parse a shape we wrote. They prove nothing
