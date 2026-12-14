@@ -16,8 +16,8 @@ a hash written here.
 
 | # | Branch | Result | Gates on the landed tip |
 | --- | --- | --- | --- |
-| 1 | `fix/sample-count-gap` | in flight | — |
-| 2 | `fix/f10-4-breed-default` | not started | — |
+| 1 | `fix/sample-count-gap` | landed as merge `076e52262` | `verify:gates` PASS, `audit:docs -- --check` 0 findings on `b797a17ca` |
+| 2 | `fix/f10-4-breed-default` | in flight | — |
 | 3 | `fix/f10-5-pedigree-counts` | not started | — |
 
 ## PART 2 — FOR AI / DEVELOPERS
@@ -40,8 +40,12 @@ a hash written here.
 
 - What it does: the "Explore more" sample door now writes the sample photo and the fleece, so Goat
   arrives at 326 of 326 and Alpaca at 358 of 358. One test covers all 11 species. Walked at 390 px.
-- Landed: not yet.
-- Gates on the landed tip: not yet.
+- Landed: merge `076e52262` on `main` (queue branch `queue-1797286767745-abe14c0a6`, landed commit
+  `abe14c0a6`; the train reported `Landed on main as aee256f`, and the ancestry check
+  `git merge-base --is-ancestor abe14c0a6 origin/main` passes).
+- Gates on the landed tip `b797a17ca`: `npm run verify:gates` PASS, `npm run audit:docs -- --check`
+  0 findings over 2,327 files.
+- Conflicts on the merge of `origin/main`: none.
 
 ### Branch 2 — `fix/f10-4-breed-default` (tip `f557953db`)
 
