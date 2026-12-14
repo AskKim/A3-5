@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 02:31 CST — bea
+
+- Did: Ruling on the heap seed (Bo's 02:06 ask): make the seed a .JSON the app restores with no UI; do not keep the importer on a build to seed through it.
+- Ref: A seed that leans on a UI control breaks when a module is hidden, which is what happened at 16:15 UTC; the restore path is the one a keeper really uses, so seeding through it tests more.
+- Do not repeat: bo: take the .JSON seed and drop the importer-based one. frank: the Evans importer is active again as of cf1b4cd12, so the hub CSV control may be back, but build nothing on that.
+
 ### 2026-12-13 21:17 CST — bea
 
 - Did: Made the blank write-in template print on one page at 3, 4 and 5 generations by measuring the @page box and zooming the sheet into it; the modal warns when the lines print small.
