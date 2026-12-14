@@ -108,6 +108,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `pedigreePrintStyles.ts` | Print colours, borders and layout presets. |
 | `batchPrint.ts` | Many documents (pedigrees, cage cards) in one pass. |
 | `taskListPrint.ts` | The paper copy of a species task list: open chores only, soonest due first, each with a wide tick box and a blank writing line; overdue chores say "3 days late" in words. Letter portrait at today's row size: a short list is one sheet, a longer one breaks onto more sheets with the header and `Page 2 of 3` repeated, and past three pages the preview tells the keeper to split the job. |
+| `stockSheetPrint.ts` | The tick sheet for the animals a keeper ticks in the herd: one portrait Letter page, twelve animals, each line a tick box, the animal as the keeper's naming setting shows it, its number, its birth date, a twelve-character show-class blank and one short note rule. A larger selection prints the first twelve and says so. The field list is one constant, ready for a later "choose which fields show". |
 | `alternativeCertificates.ts` | Printable certificates for cases the standard form does not cover. |
 | `shareablePedigreeCard.ts` | A stand-alone pedigree card as one file. |
 | `qrCode.ts` | Offline QR generation and the record-transfer links inside them. |
