@@ -124,7 +124,7 @@ claim to be current.
 - **Source files:** 697 TypeScript/TSX/CSS files, 238,485 lines.
 - **Tests:** 688 test files, 189,616 lines, run by Vitest.
 - **Module split:** 697 non-test modules — 77 reusable framework modules (engine, features, reusable utils) and 620 content-specific modules.
-- **npm scripts:** 119 declared in `package.json`.
+- **npm scripts:** 120 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -1185,7 +1185,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-119 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+120 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
@@ -1312,12 +1312,13 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:native` | `COVERAGE_AREA=native vitest run src/native --coverage && node -e "console.log('[coverage:native] the native app shard is green: its tests pass and its coverage — the bridge and the native release checks — is in coverage/` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its own script` |
 
-**Other (21)**
+**Other (22)**
 
 | Script | Command |
 | --- | --- |
 | `npm run build:audit` | `PEDIGREE_HIDDEN_AUDIT=1 vite build` |
 | `npm run preview:restart` | `tsx scripts/preview-restart.ts` |
+| `npm run pedigree:from-backup` | `node --import tsx scripts/pedigree-from-backup.mjs` |
 | `npm run test:changed` | `vitest related --run` |
 | `npm run workflows:write` | `tsx scripts/workflow-catalog.ts --write` |
 | `npm run plan-run-summary` | `tsx scripts/plan-run-summary.ts` |
