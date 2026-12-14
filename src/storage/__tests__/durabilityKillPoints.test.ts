@@ -9,7 +9,7 @@
  * button pressed twice and a backup file with one byte missing.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Durability harness for the three kill points, defects DUR-1, DUR-4 and DUR-5 and the
+ * Durability harness for the three kill points, defects DUR-1 and DUR-4 to DUR-6 and the
  * truncated-backup case.
  *
  * The IndexedDB lane is real: `fake-indexeddb` (already a dev dependency) backs the real
@@ -475,19 +475,27 @@ describe('a backup file missing one byte', () => {
  * The kill arms on the `put` of the image, so a read that runs before the write is not killed.
  * Returns the disarm.
  */
-function killNextIndexedDbReadBack(): () => void {
+function killNextIndexedDbReadBack(options?: { refusePutBack?: boolean }): () => void {
   const prototype = IDBObjectStore.prototype;
   const putOriginal = prototype.put;
   const getOriginal = prototype.get;
   let armed = true;
   let written = false;
+  let readKilled = false;
+  let putBackArmed = Boolean(options?.refusePutBack);
   prototype.put = function (this: IDBObjectStore, value: unknown, key?: IDBValidKey) {
+    if (putBackArmed && readKilled && key === IDB_PRIMARY_KEY && value instanceof Uint8Array) {
+      // DUR-6: the old image cannot be put back after the read-back failed.
+      putBackArmed = false;
+      throw new Error('durability harness: put-back refused');
+    }
     if (armed && key === IDB_PRIMARY_KEY && value instanceof Uint8Array) written = true;
     return putOriginal.call(this, value, key);
   };
   prototype.get = function (this: IDBObjectStore, query: IDBValidKey | IDBKeyRange) {
     if (armed && written) {
       armed = false;
+      readKilled = true;
       throw new Error('durability harness: read-back killed');
     }
     return getOriginal.call(this, query);
@@ -519,6 +527,9 @@ let readKill: string | null = null;
 /** The next write of this file lands half its bytes, without an error. */
 let shortWrite: string | null = null;
 let shortWriteUsed = false;
+/** The put-back of the old image, after a killed read-back, cannot even start. */
+let putBackKill: string | null = null;
+let putBackPending = false;
 
 function fakeRoot() {
   const directories = new Map<string, Map<string, FakeFile>>();
@@ -537,6 +548,7 @@ function fakeRoot() {
     getFile: async () => {
       if (readKill === file.name && file.written) {
         readKill = null;
+        putBackPending = true;
         throw new Error('durability harness: read-back killed');
       }
       file.written = false;
@@ -598,6 +610,11 @@ function fakeRoot() {
     name: namespace,
     getDirectoryHandle: async (name: string) => directoryHandle(`${namespace}/${name}`),
     getFileHandle: async (name: string, options?: { create?: boolean }) => {
+      if (putBackKill === name && putBackPending && options?.create) {
+        putBackKill = null;
+        putBackPending = false;
+        throw new Error('durability harness: put-back refused');
+      }
       const dir = dirFor(namespace);
       let file = dir.get(name);
       if (!file) {
@@ -678,6 +695,60 @@ describe('kill point 6 — the read-back that verifies a save (DUR-5)', () => {
     resetDatabaseStoreForTests();
     await openDatabaseStore();
     expect(areDatabaseBytesEqual(await readDatabaseBytes(), oldImage)).toBe(true);
+  });
+
+  it('names the restore stage and the keeper\u2019s next step when the put-back is refused (OPFS)', async () => {
+    vi.unstubAllGlobals();
+    const root = fakeRoot();
+    setOpfsRootResolverForTest(async () => root);
+    resetDatabaseStoreForTests();
+    killSwitch = null;
+    readKill = null;
+    putBackKill = null;
+    putBackPending = false;
+
+    const oldImage = sqliteImage(0xbb, 2);
+    const newImage = sqliteImage(0xcc, 3);
+    await openDatabaseStore();
+    await writeDatabaseBytes(oldImage, 'durability-putback-seed');
+
+    readKill = 'pedigree_master.sqlite';
+    putBackKill = 'pedigree_master.sqlite';
+    const failure = await writeDatabaseBytes(newImage, 'durability-putback-kill').catch(
+      (error: unknown) => error
+    );
+    readKill = null;
+    putBackKill = null;
+    putBackPending = false;
+
+    expect(failure).toBeInstanceOf(DatabaseSaveError);
+    expect((failure as DatabaseSaveError).stage).toBe('restore');
+    // Nothing put the old image back, so the store holds the new one.
+    expect(areDatabaseBytesEqual(await readDatabaseBytes(), newImage)).toBe(true);
+    // The report says that plainly, and says what the keeper can do about it.
+    expect((failure as DatabaseSaveError).message).not.toMatch(/last saved records are kept/i);
+    expect((failure as DatabaseSaveError).message).toMatch(/could not put the previous copy back/i);
+    expect((failure as DatabaseSaveError).message).toMatch(/backup you hold/i);
+  });
+
+  it('names the restore stage and the keeper\u2019s next step when the put-back is refused (IndexedDB)', async () => {
+    resetDatabaseStoreForTests();
+    await openDatabaseStore();
+    const oldImage = sqliteImage(0xdd, 2);
+    const newImage = sqliteImage(0xee, 3);
+    await writeDatabaseBytes(oldImage, 'durability-idb-putback-seed');
+
+    const disarm = killNextIndexedDbReadBack({ refusePutBack: true });
+    const failure = await writeDatabaseBytes(newImage, 'durability-idb-putback-kill').catch(
+      (error: unknown) => error
+    );
+    disarm();
+
+    expect(failure).toBeInstanceOf(DatabaseSaveError);
+    expect((failure as DatabaseSaveError).stage).toBe('restore');
+    expect(areDatabaseBytesEqual(await readDatabaseBytes(), newImage)).toBe(true);
+    expect((failure as DatabaseSaveError).message).not.toMatch(/last saved records are kept/i);
+    expect((failure as DatabaseSaveError).message).toMatch(/backup you hold/i);
   });
 
   it('still refuses a save whose image lands short, so the comparison is not a blanket', async () => {

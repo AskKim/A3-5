@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 A keeper must trust the app with real animals. The worst failure is a half write: a save that leaves
 some new rows and some old ones, or a record with only some of its fields. This page records the kill
-test that looks for that failure, what the reopened app showed at each kill point, and the five
+test that looks for that failure, what the reopened app showed at each kill point, and the six
 defects it found and fixed on 2026-12-14.
 
 One rule holds for this whole family: **when a save or an import reports failure to the keeper, the
@@ -20,7 +20,7 @@ state before the write or the complete state after it.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-Harness: `src/storage/__tests__/durabilityKillPoints.test.ts` (16 checks). Run it with
+Harness: `src/storage/__tests__/durabilityKillPoints.test.ts` (18 checks). Run it with
 `npx vitest run src/storage/__tests__/durabilityKillPoints.test.ts`.
 
 The IndexedDB lane is real: `fake-indexeddb` (already a dev dependency; no dependency was added)
@@ -43,6 +43,7 @@ gets, and that write truncates the target before it writes.
 | Import's write fails | After the imported database replaced the keeper's own in memory, before the image commits | The keeper's complete old herd, still, after a later unrelated save | `keeps the keeper’s own herd when a later save follows a refused import` |
 | Import's snapshot read throws after its image write landed | At the import's own read of its herd rows | The keeper's complete old herd: the 3 local rows, 0 incoming rows | `kill point 5 — … keeps the keeper’s complete herd when the read after the import’s write throws` |
 | A save's read-back cannot be read (IndexedDB lane) | The image is written, then the read that verifies it answers nothing | The complete previous image, in the store and after a reopen | `kill point 6 — … keeps the previous image when the IndexedDB read-back cannot be read` |
+| The put-back itself fails, on either lane | The read-back dies, then the old image cannot be written back | The new image stays, and the keeper is told so in plain words with what to do next | `… names the restore stage and the keeper’s next step when the put-back is refused` (OPFS) and the same check on the IndexedDB lane |
 | Save on the in-place OPFS lane | 4096 bytes into an 12288-byte image | The complete previous image (8192 bytes), not the torn 4096-byte file | `kill during a save on the in-place OPFS lane — reopens on the previous complete image` |
 | Reset after that lane | Explicit reset | No database, so the previous copy cannot come back | `does not bring the old image back after an explicit reset` |
 
@@ -178,6 +179,31 @@ the store's own retry of the same record.
   error from the write, is still refused at `verify` and the previous image is put back —
   `still refuses a save whose image lands short, so the comparison is not a blanket`.
 
+### DUR-6 — the put-back itself failed, and the report said the old records were kept
+
+- **Steps:** save a herd, then save again. The read-back dies (the DUR-5 kill), and then the write
+  that puts the old image back cannot start: on the OPFS lane `getFileHandle(create)` is refused,
+  on the IndexedDB lane the `put` of the old copy is refused.
+- **What was there before the fix:** both lanes throw `DatabaseSaveError` with `stage: 'restore'`,
+  which is honest about where it stopped, but the keeper-facing sentence was the `verify` one:
+  "The save did not hold: 12288 bytes written. **Your last saved records are kept.**" The store held
+  the new image, so that sentence was false at the one moment it mattered most.
+- **Failing checks:** `names the restore stage and the keeper’s next step when the put-back is
+  refused (OPFS)` and the same check on the IndexedDB lane. Both fail with the message change
+  removed (the assertion `not.toMatch(/last saved records are kept/)` is what fails) and pass with
+  it; the 16 other checks pass throughout. The store assertions pass either way, because no code
+  can put the old image back once the store refuses it.
+- **What changed:** `src/storage/databaseStore.ts` — a save that stops at `restore` now carries its
+  own sentence on both lanes, and nothing else changed: no retry, no second copy, no quarantine
+  file, no recovery tool.
+- **What the keeper reads, in their words:** "The save did not hold, and the app could not put the
+  previous copy back. What is saved now may be the new records, or only part of them. Reopen the app
+  and check your herd. If any animal is missing or changed, restore a backup you hold, or import your
+  herd file again."
+- **What is left open on purpose:** the app says so and stops. It cannot prove which image the store
+  holds, so it does not guess, and it does not retry — a retry loop would write to a store that has
+  just refused a write.
+
 Proof that each check is the one that guards its fix: with the DUR-1/DUR-2 source edits reverted,
 exactly these two checks fail and the six other checks of that run pass; with the edits restored, all
 8 pass. DUR-3 was proved
@@ -186,8 +212,10 @@ checks passed throughout.
 
 ### Numbers and the build stamp
 
-- Harness: 16 checks, all pass. With the DUR-5 fix removed (all 16 run): 15 pass, 1 fail (the store
-  held the new image after the failed save). With the DUR-1/DUR-2 fixes removed (the 11 checks of that run):
+- Harness: 18 checks, all pass. With the DUR-6 message change removed (all 18 run): 16 pass, 2 fail
+  (the false sentence "Your last saved records are kept" while the store held the new image). With
+  the DUR-5 fix removed (the 16 checks of that run): 15 pass, 1 fail (the store held the new image
+  after the failed save). With the DUR-1/DUR-2 fixes removed (the 11 checks of that run):
   6 pass, 2 fail. With the DUR-3 fix removed (the 11 checks of that run): 9 pass, 2 fail (reproduced
   before the fix: `['incoming-1','incoming-2','local-1']` and
   `['local-1','local-2','local-3','second-1','second-2']`). With the DUR-4 fix removed (all 13 run):
@@ -203,8 +231,10 @@ checks passed throughout.
 - The read-back cases use the same 8,192 and 12,288-byte images; the short write lands half of
   12,288 bytes.
 - Build stamp at the time of this page (local `npm run build`, branch
-  `freebuff/3212dabeb8ba0bddd7c4e99e` on base `4f9794f7`, entry `BLdDFFpN`):
-  `{"entry":"assets/index-BLdDFFpN.js","appVersion":"0.1.0-alpha.3","builtAt":"2026-12-14T05:58:23.431Z","commit":"4f9794f7","dev":false}`.
+  `freebuff/3212dabeb8ba0bddd7c4e99e` on base `345f00e8`, entry `BpARB8En`):
+  `{"entry":"assets/index-BpARB8En.js","appVersion":"0.1.0-alpha.3","builtAt":"2026-12-14T06:07:08.203Z","commit":"345f00e8","dev":false}`.
+- The DUR-5 build stamp from the previous run (base `4f9794f7`): entry `BLdDFFpN`, built at
+  `2026-12-14T05:58:23.431Z`.
 - The DUR-4 build stamp from the previous run (base `48a1f2ea`): entry `CpYfleWI`, built at
   `2026-12-14T05:43:25.260Z`.
 - The DUR-1 to DUR-3 build stamp on the earlier page (base `2ee1d321`): entry `Bx4GD-9W`, built at
@@ -222,6 +252,10 @@ checks passed throughout.
 - No UI changed, so nothing was viewed in a browser. The keeper-facing part is the two error paths:
   a short backup file is refused with "is cut short", and a torn primary falls back to the previous
   complete image with a warning in the diagnostics log.
+- DUR-6 is a message, not a repair. In that state the store may hold the new image, part of it, or
+  the old one; the app does not claim to know which, and this harness cannot tell either. No
+  mechanism exists by design, so nothing here proves the keeper's next step (a reload, a backup, a
+  re-import) recovers their herd.
 - DUR-5's fix is proved on the two lanes this harness can model. A device whose IndexedDB refuses
   the put-back after a failed verify is not exercised; `stage` names that case as `restore`.
 - DUR-4 is proved for an import whose snapshot read throws. The read is now a gate before the

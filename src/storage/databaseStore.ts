@@ -273,6 +273,10 @@ export async function writeDatabaseBytes(
     throw new DatabaseSaveError('write', onLane, 0, 'Nothing to save: the database image was empty.');
   }
   const unverified = `The save did not hold: ${bytes.byteLength} bytes written. Your last saved records are kept.`;
+  // When the put-back fails, "your last saved records are kept" is not true. The keeper gets the
+  // plain truth and the three things they can do, and no mechanism: nothing is retried or copied.
+  const unrestored =
+    'The save did not hold, and the app could not put the previous copy back. What is saved now may be the new records, or only part of them. Reopen the app and check your herd. If any animal is missing or changed, restore a backup you hold, or import your herd file again.';
 
   if (onLane === 'indexeddb') {
     // Kept for the same reason the OPFS lane keeps it: a save that reports failure must leave the
@@ -299,7 +303,12 @@ export async function writeDatabaseBytes(
         // Deliberately silent: the throw below names this step through `stage`.
         stage = 'restore';
       }
-      throw new DatabaseSaveError(stage, onLane, bytes.byteLength, unverified);
+      throw new DatabaseSaveError(
+        stage,
+        onLane,
+        bytes.byteLength,
+        stage === 'restore' ? unrestored : unverified
+      );
     }
     emit('write', bytes.byteLength, reason);
     return { lane: onLane, bytes: bytes.byteLength, reason, epoch };
@@ -337,7 +346,12 @@ export async function writeDatabaseBytes(
       // one honest message instead of a second, nested one.
       stage = 'restore';
     }
-    throw new DatabaseSaveError(stage, onLane, bytes.byteLength, unverified);
+    throw new DatabaseSaveError(
+      stage,
+      onLane,
+      bytes.byteLength,
+      stage === 'restore' ? unrestored : unverified
+    );
   }
   emit('write', bytes.byteLength, reason);
   return { lane: onLane, bytes: bytes.byteLength, reason, epoch };
