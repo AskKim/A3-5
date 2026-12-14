@@ -255,9 +255,18 @@ function looksMostlyText(bytes: Uint8Array): boolean {
  * alongside standalone `.csv`/`.json`/`.htm` files into a flat list of `VirtualArchiveEntry` items.
  * Binary photos/documents are flagged as `isMediaOrBinary: true` without wasting memory decoding them.
  */
+export interface ExtractEntryOptions {
+  /**
+   * What to do with a zero-byte text entry instead of throwing. A refusal that names one file must
+   * not end a drop of several (IMP-622), so the caller decides when it can absorb one.
+   */
+  onEmptyFile?: (fileName: string) => void;
+}
+
 export function extractVirtualEntries(
   inputs: RawArchiveInput[],
-  maxDepth = 2
+  maxDepth = 2,
+  options: ExtractEntryOptions = {}
 ): VirtualArchiveEntry[] {
   const entries: VirtualArchiveEntry[] = [];
   let cumulativeEntries = 0;
@@ -314,6 +323,10 @@ export function extractVirtualEntries(
     }
 
     if (TEXT_EXTENSIONS.has(ext) || looksMostlyText(bytes)) {
+      if (bytes.byteLength === 0 && options.onEmptyFile) {
+        options.onEmptyFile(entryPath || baseName);
+        return;
+      }
       const textLimitCheck = validateUploadFileSize(
         entryPath || archiveName,
         bytes.byteLength,
@@ -364,6 +377,14 @@ export function extractVirtualEntries(
 export interface ParsedDelimitedTable {
   headers: string[];
   rows: Array<Record<string, string>>;
+  /**
+   * Rows the reader refused, in plain words and by line number. A row with more cells than the
+   * header is not imported: filling it by position would move every later value one column left
+   * and invent a parent from the shifted cells (IMP-624).
+   */
+  warnings: string[];
+  /** Rows in the body that held no value at all (a bare `,,` line), so a caller can count them. */
+  blankRowCount: number;
 }
 
 /**
@@ -424,7 +445,9 @@ export function parseDelimitedTable(rawText: string): ParsedDelimitedTable {
     );
   }
   let text = stripBom(rawText).replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
-  if (!text) return { headers: [], rows: [] };
+  const warnings: string[] = [];
+  let blankRowCount = 0;
+  if (!text) return { headers: [], rows: [], warnings, blankRowCount };
 
   let forcedDelimiter: string | null = null;
   if (/^sep=.\n/i.test(text)) {
@@ -450,11 +473,20 @@ export function parseDelimitedTable(rawText: string): ParsedDelimitedTable {
     });
   };
 
-  const pushRowObject = (hdrs: string[], values: string[]) => {
+  const pushRowObject = (hdrs: string[], values: string[], lineNumber: number) => {
     if (rows.length >= MAX_CSV_ROWS) {
       throw new Error(
         `Spreadsheet table exceeds the ${MAX_CSV_ROWS.toLocaleString('en-US')}-row safety limit.`
       );
+    }
+    // Filling by position used to drop the overflow, so an unquoted comma moved every later value
+    // one column left and invented a parent from the shifted cells (IMP-624). A row with more
+    // cells than the header is refused by its line number, and the rows beside it still import.
+    if (values.length > hdrs.length) {
+      warnings.push(
+        `row ${lineNumber} has ${values.length} cells but the header has ${hdrs.length}, so the row was not imported — check for a comma that is not inside quotes`
+      );
+      return;
     }
     const obj: Record<string, string> = Object.create(null);
     let hasValue = false;
@@ -466,10 +498,17 @@ export function parseDelimitedTable(rawText: string): ParsedDelimitedTable {
       obj[key] = val;
     }
     if (hasValue) rows.push(obj);
+    else blankRowCount++;
   };
 
-  const commitParsedRow = (rowCells: string[]) => {
-    if (!rowCells.some((cell) => cell.length > 0)) return;
+  const commitParsedRow = (rowCells: string[], lineNumber: number) => {
+    if (!rowCells.some((cell) => cell.length > 0)) {
+      // A line of bare commas is a body row that names nobody. It is counted, not pushed, so the
+      // caller can say how many rows were left behind (IMP-623). A blank line before the header is
+      // not a row and is not counted.
+      if (headers) blankRowCount++;
+      return;
+    }
 
     if (!headers) {
       const nonEmptyCount = rowCells.filter((c) => c.length > 0).length;
@@ -493,14 +532,14 @@ export function parseDelimitedTable(rawText: string): ParsedDelimitedTable {
         }
         headers = finalizeHeaders(preambleCandidate);
         preambleCandidate = null;
-        pushRowObject(headers, rowCells);
+        pushRowObject(headers, rowCells, lineNumber);
         return;
       }
       headers = finalizeHeaders(rowCells);
       return;
     }
 
-    pushRowObject(headers, rowCells);
+    pushRowObject(headers, rowCells, lineNumber);
   };
 
   let currentRow: string[] = [];
@@ -508,6 +547,9 @@ export function parseDelimitedTable(rawText: string): ParsedDelimitedTable {
   let inQuotes = false;
   let quoteOpenedAtRow = 0;
   let newlinesSeen = 0;
+  // The line a row starts on, so a refusal can name it the way the keeper sees it in the file. An
+  // Excel `sep=` line is already gone from the text, so it still counts as line 1.
+  let currentRowStartLine = forcedDelimiter ? 2 : 1;
 
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
@@ -538,9 +580,10 @@ export function parseDelimitedTable(rawText: string): ParsedDelimitedTable {
       } else if (ch === '\n') {
         currentRow.push(currentCell.trim());
         currentCell = '';
-        commitParsedRow(currentRow);
+        commitParsedRow(currentRow, currentRowStartLine);
         currentRow = [];
         newlinesSeen++;
+        currentRowStartLine = newlinesSeen + 1;
       } else {
         currentCell += ch;
       }
@@ -554,16 +597,16 @@ export function parseDelimitedTable(rawText: string): ParsedDelimitedTable {
     );
   }
   currentRow.push(currentCell.trim());
-  commitParsedRow(currentRow);
+  commitParsedRow(currentRow, currentRowStartLine);
 
   if (!headers) {
     if (preambleCandidate) {
-      return { headers: finalizeHeaders(preambleCandidate), rows: [] };
+      return { headers: finalizeHeaders(preambleCandidate), rows: [], warnings, blankRowCount };
     }
-    return { headers: [], rows: [] };
+    return { headers: [], rows: [], warnings, blankRowCount };
   }
 
-  return { headers, rows };
+  return { headers, rows, warnings, blankRowCount };
 }
 
 /**
