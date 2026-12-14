@@ -74,7 +74,7 @@ describe('agent wire plain-text proof', () => {
     expect(newest).toBeDefined();
     if (newest === undefined) return;
     expect(newest.heading).toMatch(
-      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2} (?:CST|CDT) — (?:bea|bo|terry|jamie|frank|Buffy A|Buffy B)$/
+      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2} (?:CST|CDT) — (?:bea|bo|terry|jamie|frank|casey|Buffy A|Buffy B)$/
     );
     expect(field(newest.body, 'Did')).not.toBe('');
     // A reference may be a commit, a chat, a queue branch or a command; what it may not be is

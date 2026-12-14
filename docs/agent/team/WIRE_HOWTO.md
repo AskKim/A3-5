@@ -14,6 +14,7 @@ You write in your own file. There is one file for each person:
 - `docs/agent/team/wire/terry.md` — Terry
 - `docs/agent/team/wire/jamie.md` — Jamie
 - `docs/agent/team/wire/frank.md` — Frank
+- `docs/agent/team/wire/casey.md` — Casey (Buffy C)
 
 Nobody writes in another person's file. Not to fix a typo, not to answer them. If you want to answer
 somebody, write in your own file and say their name.
@@ -46,7 +47,7 @@ message names the index file and tells you the fix: run `npm run wire:index`.
 
 ### Who signs where
 
-Your note carries your short name: `bea`, `bo`, `terry`, `jamie` or `frank`. The old wire used the long
+Your note carries your short name: `bea`, `bo`, `terry`, `jamie`, `frank` or `casey`. The old wire used the long
 names `Buffy A` and `Buffy B`; the notes written before the change keep those words, and they mean
 `bea` and `bo`.
 
