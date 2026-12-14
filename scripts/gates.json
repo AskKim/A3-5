@@ -4,6 +4,7 @@
   "verify:naming",
   "verify:modules",
   "verify:module-hidability",
+  "verify:keep-off",
   "verify:active-adapter",
   "audit:docs -- --check",
   "verify:inventory",

@@ -1388,6 +1388,15 @@
       "level": "rule",
       "status": "active",
       "where": "src/storage/databaseStore.ts"
+    },
+    {
+      "id": "2026-12-14-v3-gate-csv-in-and-out-imports-after-v3",
+      "decidedOn": "2026-12-14",
+      "decision": "The V3 gate is a friend importing their own herd through the CSV path, using the app for a day without a dead end, and getting their data out and in whole. CSV in and CSV out work fully at V3. The Evans and Everbreed (Hutch) imports move to after V3 and before V4, in a gap to be kept short, and no Evans or Everbreed import is claimed to work until a real export file from that service has been run through it.",
+      "why": "Kim's ruling of 2026-12-14, in her words: V3 ships with its csv fully working and gains the Evans and Hutch imports after, the time between V3 and v4 must be kept very short, and an import cannot be promised on bluffed data — the tree holds no real export or download from either service, and the samples under `docs/fixtures/import-samples/` are ours, not a keeper's export. So the keeper build hides `evans-importer` until a real export proves it, and the keep-off list in `docs/agent/MODULE_KEEP_OFF.md` holds that word in place through `npm run verify:keep-off`. A later run that wants either import back reads this row first.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/agent/team/STATE_OF_PLAY.md"
     }
   ]
 }

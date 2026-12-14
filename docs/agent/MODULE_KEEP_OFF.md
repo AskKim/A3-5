@@ -1,0 +1,67 @@
+SPDX-FileCopyrightText: 2024-2026 AskKim
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+# The keep-off list — modules that may not quietly come back
+
+**Last-Edited Timestamp:** 2026-12-14
+
+## PART 1 — FOR HUMANS
+
+On 2026-12-14 Kim found the Evans importer switched on again and said: "It was hidden, things keep getting
+unhidden." This page stops that. Each module below is off for a reason a person wrote down. If one of
+them is on in the keeper build, the check `npm run verify:keep-off` fails and names the module and its
+reason. The normal gates run it, so a landing cannot pass it.
+
+A module goes on this list when a ruling or an unproven claim took it off, not just because it is
+hidden. A module cut for size or scope does not belong here.
+
+To take a module off the list: get a new decision from Kim, record it, and delete its row in the same
+change that switches the module on. The list is the notice. It lives on this page, not inside the
+module, so it stays readable while the module is off.
+
+### The list
+
+| Module | Why it stays off |
+| --- | --- |
+| `evans-importer` | Kim, 2026-12-14: no real Evans export has been run through the reader, and an import is not promised on bluffed data. It returns after V3, when a real export proves it. |
+| `feed` | Decision `2026-12-12-five-hidden-modules-stay-off-as-a-group`: Feed, Client CRM, Judge's Notebook, Genetics Lab and Calendar return as a group when the importers and exporters restore full MVP. They are not turned on one at a time. |
+| `crm` | Same group decision `2026-12-12-five-hidden-modules-stay-off-as-a-group`: Client CRM returns with that group, never alone. |
+| `judge` | Same group decision `2026-12-12-five-hidden-modules-stay-off-as-a-group`: Judge's Notebook returns with that group, never alone. |
+| `genetics` | Same group decision `2026-12-12-five-hidden-modules-stay-off-as-a-group`: Genetics Lab returns with that group, never alone. |
+| `calendar` | Same group decision `2026-12-12-five-hidden-modules-stay-off-as-a-group`. Calendar also has no door in the app, so switching it on alone opens a screen nobody can reach. |
+| `shows` | Kim, 2026-12-13: Shows goes out of sight and returns later with legs and judges. Its hub card left with it, so a lone switch leaves a screen with no way in. |
+| `e-legs` | Kim, 2026-12-13: E-Legs is hidden and the legs an animal earned stay on the animal. The screen returns with legs and judges. |
+| `leg-entry` | Kim, 2026-12-13: the stub module that owns the herd leg button. It returns when the legs screens return. |
+| `journal` | Kim, 2026-12-12: off by choice for the lean V3 release. Turning it on needs a real door in the same change, or it is a screen with no way in. |
+
+## PART 2 — FOR AI / DEVELOPERS
+
+### Defect KOFF-1: a hidden module comes back active with no decision
+
+Seen on 2026-12-14: `evans-importer` was `hidden`, then a later landing set it `active` again and shipped
+it, with no ruling behind the change. The tree had no barrier, so care was the only thing holding the
+word in place.
+
+- **The failing check that proves it:** `npm run verify:keep-off`
+  (`scripts/verify-keep-off-modules.ts`), in `scripts/gates.json`, so `verify:gates` and the merge train
+  run it.
+- **What it reads:** the table above, and `MODULE_STATUS` in `src/app/moduleHiderIds.ts` through
+  `moduleStatusForBuild(false)` — the keeper word. It does not keep a second status list.
+- **It fails when:** a listed module is not `hidden` in the keeper build (it names the module and the
+  reason, and says which of the two fixes applies); a listed id is not a registered module (a typo); a
+  listed id appears twice; or the table is empty (the barrier must exist).
+- **It passes when:** every listed module is `hidden`. It reads one Markdown page and one leaf module,
+  so it is cheap.
+- **Proof it is red on the defect and green on the real tree:** on 2026-12-14 the Evans word was
+  flipped to `active` on purpose; `npm run verify:keep-off` failed with
+  `FAIL evans-importer — <the reason>` and exit 1. With the word restored to `hidden`, the same command
+  passed. The gate then ran inside `verify:gates` on the tree that landed.
+
+### For a later run
+
+- A new keep-off row is a decision, never a tidiness edit. Name the ruling or the unproven claim in the
+  reason column, with its date.
+- Removing a row and switching the module on happen in one change, with the decision named in the
+  commit message.
+- This page is the plain-text notice the module system asks for: it lives outside the module that is
+  switched off, so a keeper and the next agent can still read why the module is off.

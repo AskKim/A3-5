@@ -32,6 +32,7 @@
     "verify:knowledge-base": "tsx scripts/knowledge-base.ts --check",
     "verify:modules": "tsx scripts/list-modules.ts --check",
     "verify:module-hidability": "tsx scripts/verify-module-hidability.ts",
+    "verify:keep-off": "tsx scripts/verify-keep-off-modules.ts",
     "verify:active-adapter": "tsx scripts/verify-active-adapter-imports.ts",
     "verify:inventory": "tsx scripts/verify-inventory.ts",
     "verify:readmes": "tsx scripts/verify-readmes.ts",
