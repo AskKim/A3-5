@@ -65,3 +65,6 @@ word in place.
   commit message.
 - This page is the plain-text notice the module system asks for: it lives outside the module that is
   switched off, so a keeper and the next agent can still read why the module is off.
+- `binder-export` is not on this list, because no ruling took it off; it is a scope cut. It still
+  writes nothing to a backup while it is off: every backup path passes `includeBinders` from the
+  module switch, so the archive holds no binder file and the saved line names none (defect BIND-2).

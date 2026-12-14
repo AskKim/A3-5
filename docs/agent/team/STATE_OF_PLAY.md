@@ -49,6 +49,12 @@ export, so they cannot carry that claim.
 Kim holds real Evans data, but her laptop failed and needs repair, so that copy is unavailable until
 it comes back.
 
+**What her own file proves.** Kim's own Evans data, exported by her own Evans program, counts as a real
+Evans export. It proves only the shapes it contains: if it holds no single-animal HTML pedigree, that
+path still waits on a vendor sample or a keeper's file. Her personal data never goes in the repo; a copy
+with names and ear numbers replaced does, and the page says which columns were changed. Kim set this
+rule on 2026-12-14.
+
 Both vendors are slow by nature, and a slow reply is expected and accepted. Nothing is claimed
 working in the meantime.
 
