@@ -45,7 +45,8 @@ describe('useAnimalEditorForm', () => {
     const state = buildAnimalEditorFormState(init(null));
     expect(state.name).toBe('');
     expect(state.status).toBe('Active');
-    expect(state.breed).toBe('New Zealand');
+    // F10-4: no invented breed default; the Breed box starts empty.
+    expect(state.breed).toBe('');
     expect(state.legsCount).toBe('0');
   });
 

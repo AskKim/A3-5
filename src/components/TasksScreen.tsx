@@ -22,7 +22,8 @@
 import { ArrowLeft, CheckCircle2, Circle, ListChecks, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
-import { countOpenTasks, formatReadableDate, isTaskOpen, todayDateIso, type TaskCategory, type TaskPriority, type WorkspaceTask } from '../domain/models';
+import { countOpenTasks, formatReadableDate, isTaskOpen, todayDateIso, type TaskCategory, type TaskPriority, type WorkspaceSettings, type WorkspaceTask } from '../domain/models';
+import { BreedingTickSheetPrintButton } from './breeding/BreedingTickSheetPrintButton';
 import { NewTaskForm } from './speciesDashboard/NewTaskForm';
 import { SaveFailureNotice } from './SaveFailureNotice';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
@@ -31,6 +32,8 @@ type TaskFilter = 'open' | 'done' | 'all';
 
 export interface TasksScreenProps {
   activeData: ActiveSpeciesData;
+  /** The workspace settings: the print sheet header reads the keeper's workspace name. */
+  settings: WorkspaceSettings;
   onBackToHub: () => void;
   onOpenAnimal: (animalId: string) => void;
   onSaveTask: (
@@ -56,13 +59,14 @@ function dueTone(task: WorkspaceTask): string {
 
 export function TasksScreen({
   activeData,
+  settings,
   onBackToHub,
   onOpenAnimal,
   onSaveTask,
   onToggleTaskCompleted,
   onDeleteTask,
 }: TasksScreenProps) {
-  const { speciesProfile, tasks, activeAnimals } = activeData;
+  const { speciesProfile, tasks, activeAnimals, breedings, herdById } = activeData;
   const [filter, setFilter] = useState<TaskFilter>('open');
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -155,6 +159,12 @@ export function TasksScreen({
             {entry.label}
           </button>
         ))}
+        <BreedingTickSheetPrintButton
+          breedings={breedings}
+          speciesName={speciesProfile.name}
+          settings={settings}
+          herdById={herdById}
+        />
         <button
           type="button"
           onClick={() => setShowForm((open) => !open)}

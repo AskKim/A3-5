@@ -121,17 +121,17 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 712 TypeScript/TSX/CSS files, 242,473 lines.
-- **Tests:** 718 test files, 196,033 lines, run by Vitest.
-- **Module split:** 712 non-test modules — 78 reusable framework modules (engine, features, reusable utils) and 634 content-specific modules.
+- **Source files:** 716 TypeScript/TSX/CSS files, 243,251 lines.
+- **Tests:** 723 test files, 196,773 lines, run by Vitest.
+- **Module split:** 716 non-test modules — 78 reusable framework modules (engine, features, reusable utils) and 638 content-specific modules.
 - **npm scripts:** 125 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 298 | 100,407 |
-| `src/domain/` | 166 | 72,399 |
+| `src/components/` | 299 | 100,563 |
+| `src/domain/` | 169 | 73,019 |
 | `src/storage/` | 47 | 21,569 |
-| `src/hooks/` | 67 | 18,212 |
+| `src/hooks/` | 67 | 18,214 |
 | `src/engine/` | 42 | 12,547 |
 | `src/app/` | 50 | 6,655 |
 | `src/utils/` | 14 | 4,014 |
@@ -152,14 +152,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 42 | 5.9% |
 | Non-content features (`src/features/`) | 22 | 3.1% |
 | Reusable utilities (`src/utils/`) | 14 | 2.0% |
-| Domain engines (`src/domain/`) | 166 | 23.3% |
+| Domain engines (`src/domain/`) | 169 | 23.6% |
 | App composition (`src/app/`) | 50 | 7.0% |
 | Storage adapters (`src/storage/`) | 47 | 6.6% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 67 | 9.4% |
-| UI screens (`src/components/`) | 298 | 41.9% |
+| UI screens (`src/components/`) | 299 | 41.8% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 712 | 100% |
+| **Total** | 716 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -233,7 +233,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `breeding` | Breeding Lab | yes | active | `src/components/routes/breeding.tsx` | 45 |
 | `growth` | Growth & Survival Lab | yes | active | `src/components/routes/growth.tsx` | 34 |
 | `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 34 |
-| `tasks` | Tasks | yes | active | `src/components/routes/tasks.tsx` | 40 |
+| `tasks` | Tasks | yes | active | `src/components/routes/tasks.tsx` | 41 |
 | `shows` | Shows & Events | no | hidden | `src/components/routes/shows.tsx` | 48 |
 | `calendar` | Calendar | no | hidden | `src/components/routes/calendar.tsx` | 46 |
 | `pedigree` | Pedigree Explorer | yes | active | `src/components/routes/pedigree.tsx` | 58 |
@@ -1357,8 +1357,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.4` | 13 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.89.0` | 192 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 261 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `^1.89.0` | 193 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 262 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 12 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |

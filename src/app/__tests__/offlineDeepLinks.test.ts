@@ -121,7 +121,7 @@ describe('offline deep links: the report', () => {
   it('tells a reader how to install Chromium and says it is not a skip', () => {
     const message = missingBrowserMessage('libglib-2.0.so.0: cannot open shared object file');
     expect(message).toContain('npx playwright install chromium');
-    expect(message).toContain('BROWSER_GATES_ROOTLESS.md');
+    expect(message).toContain('BROWSER_EVIDENCE.md');
     expect(message).toContain('not a skip');
   });
 });

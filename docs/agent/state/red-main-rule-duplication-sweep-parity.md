@@ -17,7 +17,7 @@ the rule-duplication gate never scanned `docs/agent/rules/`, and the sweep-parit
 the wrong folder. The pages the tests name are all present; the code and the test setup were stale,
 not the expectations.
 
-The fix is commit `656fba085` on branch `fix/red-tests` and is queued through the Merge Train.
+The fix is commit `656fba085` on branch `fix/red-tests`. While that branch waited in the Merge Train, another landing put the same two edits on `main` as `d9b3fd983` (`fix(import): name the file just added in a parse failure, and green main's red tests`), so `main` now carries the fix on those two files and this branch adds only the state page, its index rows, the `LANDED.md` bullet and the wire entry.
 
 ## PART 2 — FOR AI / DEVELOPERS
 

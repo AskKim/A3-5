@@ -402,8 +402,9 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
               />
               <div className="space-y-0.5 min-w-0">
                 <div className="font-semibold text-[var(--workspace-ink)]">
-                  ARBA registration readiness — {treeAnalysis.blockingNodeCount} 3-gen{' '}
-                  {treeAnalysis.blockingNodeCount === 1 ? 'node' : 'nodes'} not filled
+                  ARBA registration readiness — {treeAnalysis.blockingNodeCount}{' '}
+                  {treeAnalysis.blockingNodeCount === 1 ? 'thing' : 'things'} to fix in the 3-gen
+                  tree
                 </div>
                 {/* The heading names ARBA; this sentence says what the number means, not what to do. */}
                 <div className="text-[11px] text-[var(--workspace-muted)]">
@@ -416,29 +417,26 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                     {treeAnalysis.subjectRegistration.deficiencies.map((d) => d.label).join(' · ')}
                   </div>
                 )}
+                                {/*
+                  The total above is the sum of these two parts: a recorded animal with missing ARBA
+                  fields (the subject included when it blocks) plus an empty Gen 1–3 ancestor slot.
+                  A filled node that lacks a field was never "not filled", so the words name both
+                  parts instead of calling all of the total unfilled nodes.
+                */}
                 <div className="text-[11px] text-[var(--workspace-muted)]">
-                  {treeAnalysis.blockingAnimalNodeCount >
-                  (treeAnalysis.subjectRegistration?.isBlocking ? 1 : 0)
-                    ? `${
-                        treeAnalysis.blockingAnimalNodeCount -
-                        (treeAnalysis.subjectRegistration?.isBlocking ? 1 : 0)
-                      } recorded 3-gen ancestor${
-                        treeAnalysis.blockingAnimalNodeCount -
-                          (treeAnalysis.subjectRegistration?.isBlocking ? 1 : 0) ===
-                        1
-                          ? ''
-                          : 's'
-                      } missing required ARBA fields`
+                  {treeAnalysis.blockingAnimalNodeCount > 0
+                    ? `${treeAnalysis.blockingAnimalNodeCount} recorded ${
+                        treeAnalysis.blockingAnimalNodeCount === 1 ? 'animal' : 'animals'
+                      } missing ARBA fields`
                     : ''}
-                  {treeAnalysis.blockingAnimalNodeCount >
-                    (treeAnalysis.subjectRegistration?.isBlocking ? 1 : 0) &&
+                  {treeAnalysis.blockingAnimalNodeCount > 0 &&
                   treeAnalysis.missingAncestorSlotCount > 0
                     ? ' · '
                     : ''}
                   {treeAnalysis.missingAncestorSlotCount > 0
-                    ? `${treeAnalysis.missingAncestorSlotCount} missing Gen 1–3 ancestor slot${
+                    ? `${treeAnalysis.missingAncestorSlotCount} empty Gen 1–3 ancestor slot${
                         treeAnalysis.missingAncestorSlotCount === 1 ? '' : 's'
-                      } still empty below`
+                      } below`
                     : ''}
                 </div>
               </div>

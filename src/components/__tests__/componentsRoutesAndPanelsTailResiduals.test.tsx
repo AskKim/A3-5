@@ -277,6 +277,7 @@ describe('HerdBulkActionBar refusals', () => {
       archiveAnimals: vi.fn(),
       openGrowthCompareForAnimals: vi.fn(),
       openBatchPrintPreview: vi.fn(),
+      openStockSheetPreview: vi.fn(),
       onDeleteAnimalsBatch: vi.fn(),
       setCheckedIds: vi.fn(),
       setConfirmBatchDelete: vi.fn(),
@@ -291,6 +292,7 @@ describe('HerdBulkActionBar refusals', () => {
         speciesProfile={makeSpeciesProfile('Rabbit')}
         store={spy as unknown as HerdScreenStore}
         openBatchPrintPreview={spy.openBatchPrintPreview}
+        openStockSheetPreview={spy.openStockSheetPreview}
         onDeleteAnimalsBatch={spy.onDeleteAnimalsBatch}
         setMigrationModalState={spy.setMigrationModalState}
         {...overrides}
@@ -318,6 +320,7 @@ describe('HerdBulkActionBar refusals', () => {
     const spy = {
       archiveAnimals: vi.fn(),
       openBatchPrintPreview: vi.fn(),
+      openStockSheetPreview: vi.fn(),
     };
     render(
       <HerdBulkActionBar
@@ -328,6 +331,7 @@ describe('HerdBulkActionBar refusals', () => {
         speciesProfile={makeSpeciesProfile('Rabbit')}
         store={spy as unknown as HerdScreenStore}
         openBatchPrintPreview={spy.openBatchPrintPreview}
+        openStockSheetPreview={spy.openStockSheetPreview}
         onDeleteAnimalsBatch={vi.fn()}
         setMigrationModalState={vi.fn()}
       />
