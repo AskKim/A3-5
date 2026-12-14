@@ -85,7 +85,7 @@ No plan file carries a live `claimed_by:` on this tip. 2 quiet claims are scored
 | `workorder-browser-libs-audit-size-and-c4` | 1 (6 `[DONE]`) | Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and… | free |
 | `workorder-coverage-repo-sweep-3` | 46 (17 `[DONE]`) | Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain,… | free |
 | `workorder-keeper-budget-direction` | 2 | A chat quoting a bundle number names the direction it came from, and the keeper ceilings are measured somewhere a landing cannot pass a red… | free |
-| `workorder-mvp-transfer-importers-and-photos` | 3 | A keeper can send a whole workspace, one animal or a QR handoff, can bring in Evans, Everbreed, calendar and CSV records, and runs on a… | free |
+| `workorder-mvp-transfer-importers-and-photos` | 3 | A keeper can send a whole workspace, one animal or a QR handoff, can bring in calendar and CSV records, runs on a phone whose tier decides… | free |
 | `workorder-pedigree-parent-path-and-arba-wording` | 2 | An empty pedigree says where a parent is set, and the ARBA blocker heading says what it blocks instead of reading as an error. | free |
 | `workorder-spaghetti-shape-residuals` | 6 (1 `[DONE]`) | Record which shape findings a gate can prove and which need an owner, so the next run repeats only the safe kind. | quiet claim `c8d7720`, scored free |
 | `workorder-test-signals-and-fixtures` | 27 | Every test that waits on visible text after a write waits on the signal that write produces, and every test data set can be exported and… | free |
