@@ -243,7 +243,11 @@ describe('DeviceCapabilityCard', () => {
       />,
     );
 
-    expect(screen.getByText(describeDatabaseLane('indexeddb'))).toBeTruthy();
+    // The lane shares the measured-facts line, so match the element that holds the whole sentence.
+    const laneLine = describeDatabaseLane('indexeddb');
+    expect(
+      screen.getByText((_, element) => element?.tagName === 'P' && (element.textContent ?? '').includes(laneLine))
+    ).toBeTruthy();
   });
 
   it('closes the full card from Settings on a tier that may be dismissed', () => {

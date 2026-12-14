@@ -121,16 +121,16 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 700 TypeScript/TSX/CSS files, 239,478 lines.
-- **Tests:** 694 test files, 190,726 lines, run by Vitest.
-- **Module split:** 700 non-test modules — 78 reusable framework modules (engine, features, reusable utils) and 622 content-specific modules.
+- **Source files:** 701 TypeScript/TSX/CSS files, 239,403 lines.
+- **Tests:** 694 test files, 190,730 lines, run by Vitest.
+- **Module split:** 701 non-test modules — 78 reusable framework modules (engine, features, reusable utils) and 623 content-specific modules.
 - **npm scripts:** 121 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 291 | 98,947 |
+| `src/components/` | 291 | 98,945 |
 | `src/domain/` | 163 | 71,219 |
-| `src/storage/` | 46 | 21,558 |
+| `src/storage/` | 47 | 21,485 |
 | `src/hooks/` | 67 | 18,069 |
 | `src/engine/` | 42 | 12,470 |
 | `src/app/` | 49 | 6,549 |
@@ -154,12 +154,12 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Reusable utilities (`src/utils/`) | 14 | 2.0% |
 | Domain engines (`src/domain/`) | 163 | 23.3% |
 | App composition (`src/app/`) | 49 | 7.0% |
-| Storage adapters (`src/storage/`) | 46 | 6.6% |
+| Storage adapters (`src/storage/`) | 47 | 6.7% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 67 | 9.6% |
-| UI screens (`src/components/`) | 291 | 41.6% |
+| UI screens (`src/components/`) | 291 | 41.5% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 700 | 100% |
+| **Total** | 701 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).

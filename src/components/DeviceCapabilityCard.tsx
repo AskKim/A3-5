@@ -155,7 +155,6 @@ export function DeviceCapabilityCard({
         ? 'A tablet'
         : 'A phone';
   // Which lane the one database owner is on: the file system lane, or the older-browser fallback.
-  const databaseLaneLine = describeDatabaseLaneForDevice();
 
   return (
     <section
@@ -282,9 +281,8 @@ export function DeviceCapabilityCard({
           {/* The measured facts the plain summary above leaves out, kept in one line for whoever
               needs them and never printed first. */}
           <p className="text-[10px] font-mono text-[var(--workspace-muted)]">
-            Measured here: {signalSummary}
+            Measured here: {signalSummary} · {describeDatabaseLaneForDevice()}
           </p>
-          <p className="text-[10px] font-mono text-[var(--workspace-muted)]">{databaseLaneLine}</p>
         </div>
       </div>
 

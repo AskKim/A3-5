@@ -56,6 +56,8 @@ import {
 import { hasStorageOperation } from '@engine/storage/storageAdapter.interface';
 import type { IStorageAdapter } from '@engine/storage';
 import { SnapshotLoadOptions, StorageAdapter } from './storageAdapter';
+// The one database owner. It is in the boot closure on purpose: the first paint reads the saved
+// database through it, so it is declared in `scripts/chunk-budget.json` rather than lazy-loaded.
 import {
   clearDatabaseBytes,
   openDatabaseStore,
