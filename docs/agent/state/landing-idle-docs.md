@@ -21,8 +21,8 @@ Each one lands on its own. They are not squashed together and nothing is forced.
 | # | Branch | Commit | Page it adds | State |
 | --- | --- | --- | --- | --- |
 | 1 | `job4-empty-states-2026-12-14` | `36166f74b` | `docs/agent/EMPTY_STATES_2026-12-14.md` | **LANDED** as `2cc53df30` (from `2893338bc`), after two quarantines |
-| 2 | `freebuff/offline-readiness-2026-12-14` | `1366a755c` | `docs/agent/OFFLINE_READINESS_2026-12-14.md` | in flight |
-| 3 | `docs/keeper-error-messages` | `f8da05d4b` | `docs/agent/KEEPER_ERROR_MESSAGES_2026-12-14.md` | waiting |
+| 2 | `freebuff/offline-readiness-2026-12-14` | `1366a755c` | `docs/agent/OFFLINE_READINESS_2026-12-14.md` | **LANDED** as `8a3029ca6` (from `f424633ea`), first try |
+| 3 | `docs/keeper-error-messages` | `f8da05d4b` | `docs/agent/KEEPER_ERROR_MESSAGES_2026-12-14.md` | in flight |
 
 ### What each page holds
 
@@ -79,6 +79,9 @@ Each one lands on its own. They are not squashed together and nothing is forced.
 | Landing 1, try 3 | Queued `queue-1797273955170-2893338` (`2893338bc`). `Landed` after 150 s as merge `2cc53df30`; `git merge-base --is-ancestor 2893338bc origin/main` proved it. |
 | Landing 1, landed checks | On the landed tip `2cc53df30`: `verify:gates` PASS (every gate in the half green), `audit:docs -- --check` 0 findings over 2,228 files. |
 | Landing 2, merge | `landing/offline` from `origin/freebuff/offline-readiness-2026-12-14`, merged with `origin/main` with no conflict; the branch adds only the page and its `docs/README.md` row. `LANDED.md` bullet added at the end of the day section, same reason as landing 1. |
+| Landing 2, queue | Queued `queue-1797274389155-f424633` (`f424633ea`); `verify:gates` PASS, `audit:docs -- --check` 0 findings over 2,229 files, `verify:landing-tree` PASS. Landed after 135 s as merge `8a3029ca6`. |
+| Landing 2, landed checks | On the landed tip `8a3029ca6`: `verify:gates` PASS, `audit:docs -- --check` 0 findings over 2,233 files. |
+| Landing 3, merge | `landing/keeper` from `origin/docs_keeper-error-messages`, merged with `origin/main`. One conflict, in `docs/README.md`: landing 2's row and landing 3's row are added at the same place, so both are kept, landing 2's first. Nothing else conflicted. |
 
 ### Quarantine branches, kept on purpose
 
@@ -88,6 +91,6 @@ them and never reuse their names.
 
 ### Next exact step
 
-Land landing 2: run `verify:gates` and `audit:docs -- --check` on `landing/offline`, push it to a new
-`queue-<unix_ms>-<shortsha>` branch, and poll `origin/main`. Then do the same for landing 3,
-`docs/keeper-error-messages` (`f8da05d4b`).
+Land landing 3: run `verify:gates` and `audit:docs -- --check` on `landing/keeper`, push it to a new
+`queue-<unix_ms>-<shortsha>` branch, and poll `origin/main`. Then run both checks on the landed tip,
+finish this page, and stop. No fourth landing is planned.
