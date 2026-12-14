@@ -54,9 +54,10 @@ no second naming setting; the printed task list always uses `animal.name`.
 ### What is done, in flight, and what waits
 
 - **Done:** the builder, the wiring, the unit test, the browser proof of one page at 12 animals, the
-  typecheck and the gates on the landed tree. Results are filled in below.
-- **In flight:** the landing through `npm run land`.
-- **Waits on whom:** nothing waits on the owner unless the landing is refused.
+  typecheck, the gates and the build. Landed through the merge train: commit `b94753439`, merged as
+  `227f9a380`, and `main` reached `b797a17ca` with the train's own render commit on top.
+- **In flight:** nothing.
+- **Waits on whom:** nothing.
 
 ### The next exact step
 

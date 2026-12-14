@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-14 16:29 CST — chats (chat: freebuff-stock-sheet)
+
+- Did: Landed the 12-animal tick sheet: commit b94753439, merged as 227f9a380, main tip b797a17ca; gates green on the landed tree.
+- Ref: Nothing.
+- Do not repeat: Nothing.
+- Chat: freebuff-stock-sheet
+
 ### 2026-12-14 16:12 CST — chats (chat: freebuff-stock-sheet)
 
 - Did: Built the 12-animal tick sheet on the herd screen, proved 12 on one Letter portrait page in headless Chromium, added the state page and the domain rows.
