@@ -24,6 +24,13 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Which three fixes that build carries, and that no step's actions or the two-state split changed.
 - Do not repeat: Nothing but Kim's run on the two phones.
 
+### 2026-12-14 17:28 CST — bo
+
+- Did: Fixed defect-restore-prompt-stale-count: the cleared-storage card no longer prints a prior-record count from the prior-use marker. The count comes only from the latest OPFS vault backup or a non-empty rolling snapshot; with both empty it names the workspace and shows no number. The red-first test (marker 20000 over empty stores) is in tierARecoveryAndEditor.render.test.tsx, the register row is deleted, and the finding page says what changed.
+- Ref: commit 1be8715ff on this branch, queued through the Merge Train. Proved: npx vitest run src/components/__tests__/tierARecoveryAndEditor.render.test.tsx 26/26, npx tsc --noEmit clean, npm run verify:gates PASS.
+- Do not repeat: the prior-use marker must never supply that count again, because it outlives cleared site data. The visual look at the cleared-site card (Detonate, clear site data, reload) is still owed: the cloud browser reseeded sample rows on that path, so the card could not be seen.
+
+
 ### 2026-12-14 17:27 CST — bo
 
 - Did: Split the phone test list into two states per phone, after Kim's correction: 1A is the first open in the phone's own browser with nothing installed, 1B is Add to Home screen and open from the icon with whether the workspace was remembered, and steps 2 to 10 carry a tick box for each state.
