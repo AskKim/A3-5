@@ -16,6 +16,12 @@ Every row comes from something already written down: the 26 findings of
 [`KEEPER_WALK_2026-12-13.md`](./KEEPER_WALK_2026-12-13.md), the two proofs that walk did not take, and
 the open register rows. Nothing here is a new requirement, and nothing here is a new feature.
 
+**The tag gate, Kim's, 2026-12-14:** a friend imports their own herd through the CSV path, uses the app
+for a day without a dead end, and gets their data out and in whole. The Evans and Everbreed imports are
+not part of this floor: they land after V3 and before V4, and the gap between V3 and V4 is to be kept
+short. The whole ruling, with the sentence that no such import is claimed until a real export proves
+it, is in [`team/STATE_OF_PLAY.md`](./team/STATE_OF_PLAY.md).
+
 **All ten musts are closed.** The seventh, three live screens with no page, closed by Kim's ruling of
 2026-12-13: Shows went out of sight, Tasks kept its place as a real module with its own page, and E-Legs
 was switched off while the legs an animal earned stayed on the animal. The last three (M8, M9, M10) were

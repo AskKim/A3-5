@@ -128,7 +128,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   },
   {
     name: "workorder-mvp-transfer-importers-and-photos",
-    title: "A keeper can send a whole workspace, one animal or a QR handoff, can bring in Evans, Everbreed, calendar and CSV records, and runs on a phone whose…",
+    title: "A keeper can send a whole workspace, one animal or a QR handoff, can bring in calendar and CSV records, runs on a phone whose tier decides whether …",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 3,

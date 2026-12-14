@@ -31,6 +31,16 @@ These are the tools a V3 user gets:
 If a screen does more than this list, the extra is either proven and included on purpose, or it is
 meant to be hidden.
 
+### Imports that are not in V3
+
+The Evans `.HTM` import and the Everbreed (Hutch) import are post-V3 and pre-V4: Kim ruled on
+2026-12-14 that V3 ships with its CSV path fully working and gains both imports after V3, with the
+gap between V3 and V4 kept short. No Evans or Everbreed import is claimed to work until a real export
+file from that service has been run through it. The sample files under
+[`fixtures/import-samples/`](./fixtures/import-samples/) are ours, not a keeper's real export, so they
+cannot carry that claim. The needs list, with who can supply each export, is in
+[`agent/team/STATE_OF_PLAY.md`](./agent/team/STATE_OF_PLAY.md).
+
 ### The hidden list, in practice
 
 Most of the genetics feature is not shipping. That sounds odd, because the app has a lot of it:
