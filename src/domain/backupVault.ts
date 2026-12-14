@@ -35,6 +35,7 @@ import {
   buildEmptyShellSnapshot,
   CURRENT_BACKUP_SCHEMA_VERSION,
   nowIsoUtc,
+  assertSchemaNotFromBefore,
   assertSchemaNotFromFuture,
   readDeclaredSchemaVersion,
 } from './models';
@@ -485,6 +486,7 @@ export function migrateAndValidateBackupEnvelope(
     // stamp — so a newer envelope would pass every other check and be parsed as if it were this
     // build's schema, dropping whatever the newer build added. Refuse it by name instead.
     assertSchemaNotFromFuture(declaredSchemaVersion, 'vault backup');
+    assertSchemaNotFromBefore(declaredSchemaVersion, 'vault backup');
 
     const rawSnapshotObj = record.snapshot as Record<string, unknown>;
     if (!Array.isArray(rawSnapshotObj.animals) || !Array.isArray(rawSnapshotObj.speciesProfiles)) {

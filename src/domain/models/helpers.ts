@@ -980,6 +980,29 @@ export function assertSchemaNotFromFuture(
   );
 }
 
+/**
+ * The oldest backup schema these readers can still transform. Below it there is no upgrade path
+ * (Kim's decision of 2026-12-14), so such a file is refused whole instead of read with guessed
+ * fields: a v1 or v2 payload predates the record shapes these readers know.
+ */
+export const OLDEST_READABLE_BACKUP_SCHEMA_VERSION = 3;
+
+/**
+ * Refuses a backup older than `oldest` in one sentence that names the reason. The future guard
+ * above protects a newer build's fields; this one protects a keeper's old ones, which would
+ * otherwise be replaced by defaults and land as real data.
+ */
+export function assertSchemaNotFromBefore(
+  declared: number | null,
+  surface: string,
+  oldest: number = OLDEST_READABLE_BACKUP_SCHEMA_VERSION
+): void {
+  if (declared === null || declared >= oldest) return;
+  throw new Error(
+    `This ${surface} was written by an older version of the app (schema v${declared}; this build reads v${oldest} and up), and there is no upgrade path from it, so nothing was imported — its fields would have been guessed or dropped.`
+  );
+}
+
 /** Minimal settings used when storage cannot be read. */
 export function buildEmptyFallbackSettings(): WorkspaceSettings {
   const ts = nowIsoUtc();

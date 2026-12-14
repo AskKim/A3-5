@@ -27,6 +27,7 @@ import {
   Animal,
   AnimalPhoto,
   AnimalStatus,
+  assertSchemaNotFromBefore,
   assertSchemaNotFromFuture,
   BACKUP_ENVELOPE_FORMAT_VERSION,
   BiologicalSex,
@@ -589,6 +590,7 @@ function validateArchiveBundleRoot(parsed: Record<string, unknown>): {
 } {
   const declaredSchemaVersion = readDeclaredSchemaVersion(parsed);
   assertSchemaNotFromFuture(declaredSchemaVersion, 'cold-store bundle');
+  assertSchemaNotFromBefore(declaredSchemaVersion, 'cold-store bundle');
 
   const declaredChecksum =
     typeof parsed.checksumSha256 === 'string' ? parsed.checksumSha256.trim().toLowerCase() : '';
