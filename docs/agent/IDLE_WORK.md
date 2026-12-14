@@ -149,7 +149,7 @@ No formatting sweep, no rename for taste, no dependency upgrade, no mass edit ac
 
 33. **Done 2026-12-14.** Save twice fast; submit a breeding twice. Done when no duplicate row appears, or the duplicate is a defect with its check. Proved by the checks `keeps one row when Save is pressed twice quickly` and `keeps one breeding row when the same submission is written twice` in `src/storage/__tests__/durabilityKillPoints.test.ts`.
 
-34. Change the phone's date and time zone, then add a breeding and a weight. Done when every date that moved is listed.
+34. **Done 2026-12-14.** Change the phone's date and time zone, then add a breeding and a weight. Done when every date that moved is listed. Proved by `docs/agent/DEVICE_CLOCK_AND_ZONE.md`, measured on the real helpers in three zones: the day a new weigh-in or breeding starts on moves with the phone's own day (`2026-12-14` in UTC, `2026-12-13` in Los Angeles at `02:00Z`), its due date moves only because that day moved, and the time stamps follow the clock but never the zone. A saved plain day is pinned to UTC and never slides.
 
 35. Restore a backup onto a phone that already has a workspace. Done when the app says before it acts whether it merges, overwrites or refuses.
 
