@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 15:18 CST — bo
+
+- Did: Wrote the phone test list for Storage Stress (docs/agent/PHONE_TEST_LIST.md, worst first, destructive steps named) and added Find the edge to the page: ten growing batches that stop at the browser's first refusal and name the rows and bytes there
+- Ref: none: user-directed job, no plan row
+- Do not repeat: Kim's two phones tonight; nothing from another chat
+
 ### 2026-12-14 14:49 CST — bo
 
 - Did: Proved the V3 bar 'reading records back out of the calendar': the month grid on the Breeding page draws a breeding on its bred day and its due date on the exact day, across a month end and a year end, and takes a new record without a reload. State page: docs/agent/state/calendar-read-back.md
