@@ -29,10 +29,11 @@ the worst findings of the first-time keeper's walk
 ([`WALK_FIRST_TIME_KEEPER.md`](./WALK_FIRST_TIME_KEEPER.md)): the dead end on home, the parent fields
 hidden behind a collapsed group, and a red ARBA card on a herd that never asked for ARBA. Each was seen
 in a browser at 390 and 1280 px through `scripts/reachability.ts`, and each closed in the commit that
-landed it. Two can-wait rows (the first-run device card and the ARBA wording) are also closed.
+landed it. Three can-wait rows (the first-run device card, the ARBA wording and the Economics sentence)
+are also closed.
 
 The must list is short on purpose. Each must either misleads a friend about their own records, is a
-dead end they cannot get out of, or was a promise nobody had exercised. Of the 21 can-waits, 19 are real
+dead end they cannot get out of, or was a promise nobody had exercised. Of the 21 can-waits, 18 are real
 and still open: a friend loses seconds there, not trust.
 
 ## PART 2 — FOR AI / DEVELOPERS
@@ -55,7 +56,7 @@ marked **can wait** is not a bug someone said was fine; it is a bug whose cost i
 | M9 | Adds a second animal as the first one's parent and finds no parent field: Sire and Dam sat inside "More details (optional) — pedigree, registry numbers and notes", collapsed and 1,048 px down the dialog, and the summary never said "parent" | Animal editor, 390 and 1280 | High | **CLOSED** — fixed by `c822702f4`, landed in this commit. Reachability probe: the `Parents` heading is at y 1061 px at 390 and y 554 at 1280, with 0 of 2 details groups opened | First-time walk row 5 |
 | M10 | A herd of two meets a red "ARBA Registration Blockers Detected (15 3-gen nodes)" card and "Fill the red boxes to clear it": a rule the keeper never switched on, read as a fault | Pedigree, any young herd | High | **CLOSED** — fixed by `a9994c64f`, landed in this commit. Reachability probe: the readiness note is at y 647 at 390 and y 371 at 1280, no `workspace-danger` class, and the text calls it information | First-time walk row 11 |
 
-### Can wait (21 — 2 closed, 19 open)
+### Can wait (21 — 3 closed, 18 open)
 
 Each of these costs a friend seconds, a tap or a sentence that reads wrong. None of them misleads a
 record or strands a friend.
@@ -67,7 +68,7 @@ record or strands a friend.
 | C3 | `Juniors (0)` drops to a second line by itself | Herd chips | Low | open | W3 |
 | C4 | `Add Rabbit` and `Register First Rabbit` sit one above the other and open the same form | Herd, empty | Low | open | W4 |
 | C5 | `Register First Rabbit` on the dashboard goes to `/herd/` and stops | Dashboard, empty workspace | Medium | open | W5 |
-| C6 | `Turn on the Economics module…` names a switch that only Admin holds | Breeding, `Initial Status` | Medium | open | W7 |
+| C6 | `Turn on the Economics module…` names a switch that only Admin holds | Breeding, `Initial Status` | Medium | **CLOSED** by this change: the sentence is gone, because economics is hidden in this build and no keeper can reach a switch. The fee controls stay behind the module, and a fee typed before it was hidden still posts | W7 |
 | C7 | `+21d`, `+42d`, `+56d`, `Custom` sit under the date field with nothing saying they set the kindling date | Breeding → Log Kindling | Low | open | W8 |
 | C8 | The record's own facts start ~430 px down; weight and inbreeding are cut by the bottom bar | Animal page, 390 | Medium | open | W9 |
 | C9 | The wool panel asks for IAGARB scores on a New Zealand Red | Animal page below the care log | Low | open | W11 |
@@ -89,7 +90,7 @@ record or strands a friend.
 No must is open. M8, M9 and M10 were fixed on a branch, seen in a browser at 390 and 1280 px through
 `scripts/reachability.ts`, and marked closed in the commit that landed them — a local commit is not a
 landing. The other seven musts are closed with the commit or the browser run that closed them, and the
-two unproven proofs are proven at both widths. The 19 open can-waits above stay open on purpose, because
+two unproven proofs are proven at both widths. The 18 open can-waits above stay open on purpose, because
 a friend loses seconds there and no record is wrong afterwards.
 
 ### What this list does not do
