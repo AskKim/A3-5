@@ -21,7 +21,8 @@
  *    workspace that renames a species simply re-assigns its code.
  *
  * Everything is additive and optional: an older workspace has no `calendarImport` block, and the
- * defaults (no codes, animal name, either order) leave the importer with nothing to match.
+ * defaults (no codes, animal name, either order, no-code titles off) leave the importer with nothing
+ * to match until the keeper sets it up.
  */
 
 /** Which animal string the calendar entry is expected to contain. */
@@ -35,12 +36,21 @@ export interface CalendarImportSettings {
   speciesCodes: Record<string, string>;
   identifierField: CalendarImportIdentifierField;
   pairOrder: CalendarImportPairOrder;
+  /**
+   * "My calendar titles have no species code" — off unless the keeper turns it on. When it is on, a
+   * title with no recognised code belongs to `defaultSpeciesName` and its first word is the verb.
+   */
+  titlesHaveNoSpeciesCode: boolean;
+  /** The species a title with no code belongs to, when `titlesHaveNoSpeciesCode` is on. */
+  defaultSpeciesName: string;
 }
 
 export const DEFAULT_CALENDAR_IMPORT_SETTINGS: CalendarImportSettings = {
   speciesCodes: {},
   identifierField: 'name',
   pairOrder: 'either',
+  titlesHaveNoSpeciesCode: false,
+  defaultSpeciesName: '',
 };
 
 /** The pattern every code satisfies after normalisation. */
@@ -127,8 +137,32 @@ export function normalizeCalendarImportSettings(raw?: unknown): CalendarImportSe
     obj.pairOrder === 'sire-first' || obj.pairOrder === 'dam-first'
       ? obj.pairOrder
       : DEFAULT_CALENDAR_IMPORT_SETTINGS.pairOrder;
+  // Off unless the keeper turned it on: an older workspace, and every keeper who never asked for it,
+  // keeps the species-code behaviour they had.
+  const titlesHaveNoSpeciesCode = obj.titlesHaveNoSpeciesCode === true;
+  const defaultSpeciesName = normalizeSpeciesCodeKey(obj.defaultSpeciesName);
 
-  return { speciesCodes: codes, identifierField, pairOrder };
+  return { speciesCodes: codes, identifierField, pairOrder, titlesHaveNoSpeciesCode, defaultSpeciesName };
+}
+
+/**
+ * The species a title with no code belongs to: the one the keeper picked, or the only species in the
+ * herd (which is why a one-species workspace needs no pick), or `''` when the setting is off or the
+ * pick names a species the workspace no longer has.
+ */
+export function calendarImportFallbackSpecies(
+  settings: CalendarImportSettings,
+  speciesNames: string[]
+): string {
+  if (!settings.titlesHaveNoSpeciesCode) return '';
+  const wanted = settings.defaultSpeciesName.toLowerCase();
+  if (wanted) {
+    const picked = speciesNames.find(
+      (name) => normalizeSpeciesCodeKey(name).toLowerCase() === wanted
+    );
+    if (picked) return picked;
+  }
+  return speciesNames.length === 1 ? speciesNames[0] : '';
 }
 
 /** Returns the map with one species' code set (or cleared), re-normalising the whole block. */

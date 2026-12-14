@@ -11,6 +11,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  calendarImportFallbackSpecies,
   DEFAULT_CALENDAR_IMPORT_SETTINGS,
   normalizeCalendarImportSettings,
   normalizeSpeciesCalendarCode,
@@ -55,6 +56,19 @@ describe('normalizeCalendarImportSettings', () => {
     expect(settings.speciesCodes).toEqual({ Poultry: 'P2' });
   });
 
+  it('leaves the no-code setting off unless a workspace turned it on', () => {
+    expect(normalizeCalendarImportSettings(undefined)).toMatchObject({
+      titlesHaveNoSpeciesCode: false,
+      defaultSpeciesName: '',
+    });
+    expect(
+      normalizeCalendarImportSettings({ titlesHaveNoSpeciesCode: 'yes', defaultSpeciesName: '  ' })
+    ).toMatchObject({ titlesHaveNoSpeciesCode: false, defaultSpeciesName: '' });
+    expect(
+      normalizeCalendarImportSettings({ titlesHaveNoSpeciesCode: true, defaultSpeciesName: ' Rabbit ' })
+    ).toMatchObject({ titlesHaveNoSpeciesCode: true, defaultSpeciesName: 'Rabbit' });
+  });
+
   it('keeps the identifier field and pair order it understands and defaults the rest', () => {
     expect(
       normalizeCalendarImportSettings({ identifierField: 'tattoo', pairOrder: 'dam-first' })
@@ -62,6 +76,35 @@ describe('normalizeCalendarImportSettings', () => {
     expect(
       normalizeCalendarImportSettings({ identifierField: 'nickname', pairOrder: 'sideways' })
     ).toMatchObject({ identifierField: 'name', pairOrder: 'either' });
+  });
+});
+
+describe('calendarImportFallbackSpecies', () => {
+  const on = normalizeCalendarImportSettings({ titlesHaveNoSpeciesCode: true });
+
+  it('answers nothing while the setting is off', () => {
+    expect(calendarImportFallbackSpecies(normalizeCalendarImportSettings({}), ['Rabbit'])).toBe('');
+  });
+
+  it('pre-picks the only species in the herd', () => {
+    expect(calendarImportFallbackSpecies(on, ['Rabbit'])).toBe('Rabbit');
+    expect(calendarImportFallbackSpecies(on, ['Rabbit', 'Goat'])).toBe('');
+  });
+
+  it('uses the species the keeper picked, whatever its case', () => {
+    const picked = normalizeCalendarImportSettings({
+      titlesHaveNoSpeciesCode: true,
+      defaultSpeciesName: 'goat',
+    });
+    expect(calendarImportFallbackSpecies(picked, ['Rabbit', 'Goat'])).toBe('Goat');
+  });
+
+  it('answers nothing when the picked species is gone', () => {
+    const picked = normalizeCalendarImportSettings({
+      titlesHaveNoSpeciesCode: true,
+      defaultSpeciesName: 'Goat',
+    });
+    expect(calendarImportFallbackSpecies(picked, ['Rabbit', 'Sheep'])).toBe('');
   });
 });
 
