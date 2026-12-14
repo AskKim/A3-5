@@ -18,6 +18,24 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 15:41 CST — bo
+
+- Did: Marked the phone test list for tonight: a fourth table column says safe or wait per step against the four defects being fixed in another chat, each wait step carries a What bad looks like line named by defect number, and two wait steps were added (the same file imported twice, a weight typed in kg)
+- Ref: none: user-directed job, no plan row
+- Do not repeat: Kim's two phones tonight; the four fixes are not on main at 1e904c63e
+
+### 2026-12-14 15:18 CST — bo
+
+- Did: Wrote the phone test list for Storage Stress (docs/agent/PHONE_TEST_LIST.md, worst first, destructive steps named) and added Find the edge to the page: ten growing batches that stop at the browser's first refusal and name the rows and bytes there
+- Ref: none: user-directed job, no plan row
+- Do not repeat: Kim's two phones tonight; nothing from another chat
+
+### 2026-12-14 14:49 CST — bo
+
+- Did: Proved the V3 bar 'reading records back out of the calendar': the month grid on the Breeding page draws a breeding on its bred day and its due date on the exact day, across a month end and a year end, and takes a new record without a reload. State page: docs/agent/state/calendar-read-back.md
+- Ref: The check is the describe block 'breeding records read back out of the month grid' in src/components/__tests__/breedingCalendarPanelFlows.render.test.tsx: it logs through logBreedingAction (bred 2026-01-31 -> due 2026-03-03; bred 2026-12-20 -> due 2027-01-20, literals), renders the real BreedingCalendarPanel/MonthGrid, walks months with its own buttons and reads day cells by aria-description. No app change was needed.
+- Do not repeat: Nothing waits on anyone; the Calendar screen, the keep-off list, the importers, workflows and the live repo were not touched.
+
 ### 2026-12-14 12:46 CST — bo
 
 - Did: IMP-619/620/621: the import outcome sentence with the counts the herd gained, a restore refusal that clears on the next attempt, app sentences for the four importer failures, and the engine table reader no longer treating an inch mark as an open quote (page: docs/agent/findings/CSV_IMPORT_EDGE_CASES.md)

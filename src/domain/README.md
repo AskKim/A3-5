@@ -41,6 +41,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `breedingCalendar.ts` | Breeding dates, moon phases, holidays and seasonal markers. |
 | `pairingLabel.ts` | One "Dam × Sire" name for every screen that prints a pairing, with "Unknown Sire" when the father was never recorded. |
 | `calendarExport.ts` | RFC 5545 calendar export of tasks and breeding dates. |
+| `calendarImportApply.ts` | The keeper's three answers per calendar row (herd, create, skip) become the pairings to save and a named skip list; a title's verb sets the breeding status. |
 | `calendarImportSettings.ts` | Species calendar codes (2–3 characters, case-insensitive, one species each), the identifier field and the pair order the importer reads. |
 | `calendarImportMatching.ts` | Reads `RAB - bred Buck x Dam` titles against the herd, suggesting the closest animal and never dropping an entry. |
 | `calendarImportSample.ts` | Builds the walk-through sample calendar from the keeper's own herd: one match, one misspelt name, one unknown code, one non-pairing. |
@@ -147,7 +148,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `sampleDataNudges.ts` | Pure sample-data nudge evaluation: which species hold real records beside sample animals, the workspace sample-animal count, and a dismissal key that changes when the counts do. |
 | `arbaBreeds.ts` | ARBA breed and variety seed data (53 rabbit, 13 cavy) with the four mutt types, `Broken <base>` offers, and a warn-only Broken-from-solid-parents predicate. |
 | `milestones.ts` | Release milestones and what each must deliver. |
-| `storageStress.ts` | The deterministic Admin storage-stress generator: four named sizes of animal, breeding, weigh-in and photo rows, the `stress-` marker that Clear trusts, the safety count that refuses a species holding keeper rows, and the failure naming used on screen. |
+| `storageStress.ts` | The deterministic Admin storage-stress generator: four named sizes of animal, breeding, weigh-in and photo rows, the growing batches of `Find the edge` (ten sizes from 200 animals, each batch's ids continuing where the last stopped), the `stress-` marker that Clear trusts, the safety count that refuses a species holding keeper rows, and the failure naming used on screen. |
 | `humanAttentionRegister.ts` | The owner's attention register: every row that waits on a person, each anchored to the file that keeps it true, checked by `verify:human-register`. |
 
 ## Subfolders

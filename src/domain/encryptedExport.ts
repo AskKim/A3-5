@@ -71,8 +71,8 @@ export function wrapEncryptedZipContainer(
     originalFileNameLabel: originalArchiveName,
     restoreHint: [
       'To restore or merge this encrypted backup:',
-      'Open The Free Pedigree Project -> Settings -> Open Data Portability & Backups',
-      '-> Restore (.JSON / .ZIP) or Merge (.JSON / .ZIP), then enter your passphrase.',
+      'Open Settings -> Backup, Sync, Install & Shortcuts -> Open Backup & Export Hub',
+      '-> Restore / Replace (.JSON / .ZIP) or Merge (.JSON / .ZIP), then enter your passphrase.',
     ].join('\n'),
   });
 }

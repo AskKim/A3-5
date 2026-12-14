@@ -78,7 +78,7 @@ describe('reportPersistenceFailure — the real reporter', () => {
     });
 
     expect(view.result.current.errorMessage).toBe(
-      'Device storage is full while trying to save Render Test Ewe. Open Recovery & Backups to download a backup, switch photos to Compact (960px), or free device space.'
+      "This app's storage in this browser is full. Free some space, or export a backup first."
     );
     expect(logDiagnosticEventMock).toHaveBeenCalledWith(
       expect.objectContaining({

@@ -6,7 +6,8 @@
  * PART 1 — FOR HUMANS: Every author on the wire keeps their own file. This check reads those files and
  * fails an entry that has no time, no author, no gist, no claim or no note of what waits on whom; a
  * file where an author's entry sits in somebody else's file; an author file that is not plain text; and
- * a wire that has not been written for a week while `main` moved.
+ * a wire that has not been written for a week while `main` moved. It also fails an entry in `chats.md`
+ * with no chat label, and any entry whose chat label is a person's name.
  *
  * PART 2 — FOR AI / DEVELOPERS:
  *
@@ -16,12 +17,15 @@
  * collide in one file. This gate keeps the channel readable:
  *
  *   1. the folder and every roster file exist, and nothing but the roster files and `INDEX.md` is in it;
+ *      the roster is the six people plus `chats.md`, the one file an agent chat may write to;
  *   2. each file is plain text — a NUL byte, invalid UTF-8, a control character, a JSON or HTML
  *      wrapper fails. The file must work for a tool with no engine, so it is read as raw bytes with
  *      `node:fs` and nothing is imported from the app;
  *   3. each entry carries the wire's own three fields: `Did:`, `Ref:`, `Do not repeat:`;
  *   4. each heading carries a Central time and the author who owns that file — an entry in the wrong
  *      file is a write into somebody else's file, which is the one rule the split exists to enforce;
+ *      every entry in `chats.md` also carries a chat label in its heading and on its own `Chat:` line,
+ *      and no entry anywhere carries a chat label that is a person's name;
  *   5. the newest entry across all files is not older than seven days while `main` took a commit in
  *      that week, and the wire holds at least one entry.
  *

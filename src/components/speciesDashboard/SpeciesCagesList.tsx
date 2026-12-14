@@ -85,7 +85,10 @@ export function SpeciesCagesList({
   return (
     <>
 {cages.length === 0 ? (
-                    <p className="text-sm text-[var(--workspace-muted)]">No locations added yet.</p>
+                    <p className="text-sm text-[var(--workspace-muted)]">
+                      No locations added yet. Use Add Location above to add your first pen, cage, or
+                      pasture and track its occupants.
+                    </p>
                   ) : (
                     <div className="divide-y divide-[var(--workspace-border)] max-h-[28rem] overflow-y-auto scrollbar-themed">
                       {cages.map((c) => {

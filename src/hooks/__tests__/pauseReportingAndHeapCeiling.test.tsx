@@ -145,10 +145,10 @@ describe('a device with no room left (job 31)', () => {
     });
 
     const message = view.result.current.errorMessage ?? '';
-    // What happened, in the keeper's words, and the three things they can do about it.
-    expect(message).toMatch(/^Device storage is full while trying to save /);
-    expect(message).toContain('download a backup');
-    expect(message).toContain('free device space');
+    // The settled sentence: what happened, then the way out.
+    expect(message).toBe(
+      "This app's storage in this browser is full. Free some space, or export a backup first."
+    );
     // The browser's own error text is not the keeper's sentence.
     expect(message).not.toMatch(/quota/i);
     // And it kept what it had: the animal that could not be saved is not in the herd.

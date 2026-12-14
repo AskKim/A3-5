@@ -552,6 +552,19 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Absorbs both `handoff-oauth` rows; the plan file is deleted because it held owner-only work.',
         evidence: [{ path: 'src/storage/cloudAppFolderSync.ts', contains: 'AppFolder' }],
       },
+      {
+        id: 'account-sign-in-redirect-uris',
+        title: 'Register every sign-in redirect URI in the Google OAuth client, in one sitting',
+        summary:
+          'Google only accepts a redirect URI that is registered on the client. Two are needed and neither is registered yet: the Windows shell returns to a loopback address, and the Android wrapper returns through Chrome Custom Tabs. Both are collected here so they can be done together rather than one at a time.',
+        action:
+          'In the Google Cloud console, open the OAuth client the app already uses. Add `http://127.0.0.1` with the port the Windows shell picks. Add the Android redirect URI once the wrapper handler lands, which is the address `android-wrapper/` returns to after Custom Tabs. Do not create a second client and do not paste a client secret anywhere.',
+        doneWhen:
+          'A sign-in started from the Windows shell and a sign-in started from the Android app both return to the app, and the calendar or cloud folder connects on each.',
+        tier: 'hard',
+        note: 'Held by the Phase 1 row in `docs/plans/workorder-windows-installer.yaml`. The Android half also needs the wrapper handler, which is a stub today: `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/ExternalNavigationBridge.kt`, `onOAuthRedirectIntent`.',
+        evidence: [{ path: 'src/utils/googleCalendarClient.ts', contains: 'redirect_uri' }],
+      },
     ],
   },
   {

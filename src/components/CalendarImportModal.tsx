@@ -14,19 +14,28 @@
  * - Matched rows appear by default, because that is the answer to "did it understand my calendar?".
  * - Unmatched, unknown-code and unreadable rows stay hidden behind "Show every calendar entry", which
  *   is the checkbox a keeper ticks when something is missing and they want to find their typo.
- * - A row whose animal did not match offers a picker of that species' animals, preselected with the
- *   suggestion, so the keeper can accept or correct it without retyping the title.
+ * - Every row offers three answers: use an animal already in the herd, create the animal the title
+ *   names, or skip. A skipped row is named in the closing count, never dropped in silence — that
+ *   count is what turns a stranded calendar entry into a decision the keeper can see.
+ * - A herd answer offers a picker of that species' animals, preselected with the suggestion, so the
+ *   keeper can accept or correct it without retyping the title.
  *
  * The dialog never touches storage itself. Writing the pairings is an injected callback prop
  * (`onCreateBreedings`), and only rows the keeper confirmed are handed to it — a suggestion nobody
  * confirmed can never become a record. Without that prop the review stays read-only.
  */
 import { useEffect, useMemo, useState } from 'react';
-import type { Animal, SpeciesProfile } from '../domain/models';
+import type { Animal, BreedingStatus, SpeciesProfile } from '../domain/models';
 import {
   matchCalendarEvents,
   type CalendarImportRow,
 } from '../domain/calendarImportMatching';
+import {
+  defaultCalendarImportChoice,
+  resolveCalendarImportPlan,
+  type CalendarImportRowAnswer,
+  type CalendarImportRowChoice,
+} from '../domain/calendarImportApply';
 import type { CalendarImportSettings } from '../domain/calendarImportSettings';
 import { parseIcsEvents } from '@features/ics-calendar/icsReader';
 import { ModuleBadge } from './ModuleBadgeInspector';
@@ -39,14 +48,21 @@ export interface CalendarImportSourceEvent {
   allDay?: boolean;
 }
 
-/** One confirmed row, ready to become a breeding record. */
+/**
+ * One confirmed row, ready to become a breeding record. A side is either a herd animal or the name
+ * the title carried, which the host saves before it writes the pairing.
+ */
 export interface CalendarImportApplyRow {
   eventId: string;
   speciesName: string;
-  sire: Animal;
-  dam: Animal;
+  sire: Animal | null;
+  sireName: string;
+  dam: Animal | null;
+  damName: string;
   /** The calendar entry's own date, which becomes the bred date. */
   bredDateIso: string;
+  /** `Bred` when the title says bred; `Planned` when it names a pairing without saying it happened. */
+  status: BreedingStatus;
 }
 
 interface CalendarImportModalProps {
@@ -123,6 +139,7 @@ export function CalendarImportModal({
   const [fileName, setFileName] = useState(seedLabel);
   const [showAll, setShowAll] = useState(false);
   const [picks, setPicks] = useState<Record<string, ManualPick>>({});
+  const [choices, setChoices] = useState<Record<string, CalendarImportRowChoice>>({});
   const [applyBusy, setApplyBusy] = useState(false);
   const [applyMessage, setApplyMessage] = useState('');
 
@@ -134,6 +151,7 @@ export function CalendarImportModal({
     setRows(initialIcsText ? rowsFor(initialIcsText) : rowsFromEvents(initialEvents ?? []));
     setFileName(initialIcsText ? 'Sample calendar' : 'Google Calendar');
     setPicks({});
+    setChoices({});
     setShowAll(false);
     setApplyMessage('');
     // rowsFor/rowsFromEvents close over animals/settings; re-seeding on every render of those would
@@ -161,25 +179,56 @@ export function CalendarImportModal({
   const rowMatched = (row: CalendarImportRow): boolean =>
     Boolean(rowConfirmedSire(row) && rowConfirmedDam(row));
 
-  const matchedCount = rows.filter(rowMatched).length;
-  const visibleRows = showAll ? rows : rows.filter(rowMatched);
+  const rowChoice = (row: CalendarImportRow): CalendarImportRowChoice =>
+    choices[row.eventId] ?? defaultCalendarImportChoice(row);
+  const setChoice = (row: CalendarImportRow, choice: CalendarImportRowChoice) =>
+    setChoices((current) => ({ ...current, [row.eventId]: choice }));
 
-  // What a write would create: only confirmed matches that resolve to two real animals and carry the
-  // calendar entry's own date. A near miss with only a suggestion in it is not in this list.
-  const pendingRows: CalendarImportApplyRow[] = [];
-  rows.forEach((row) => {
-    if (!rowMatched(row) || !row.dateIso) return;
-    const sire = animalsById.get(rowConfirmedSire(row));
-    const dam = animalsById.get(rowConfirmedDam(row));
-    if (!sire || !dam) return;
-    pendingRows.push({
-      eventId: row.eventId,
-      speciesName: row.speciesName,
-      sire,
-      dam,
-      bredDateIso: row.dateIso,
-    });
-  });
+  const matchedCount = rows.filter(rowMatched).length;
+  // A matched row is shown by default, and so is a row answered `create`: the stranded entry — the
+  // breeding whose animals are not in the herd yet — is the one this review exists to show.
+  const visibleRows = showAll
+    ? rows
+    : rows.filter((row) => rowMatched(row) || rowChoice(row) === 'create');
+
+  // The keeper's three answers become pairings and a named skip list. A row with no species, no date,
+  // or an answer whose animals do not resolve is reported rather than silently left out.
+  const plan = useMemo(
+    () =>
+      resolveCalendarImportPlan({
+        rows,
+        answers: Object.fromEntries(
+          Object.entries(choices).map(([eventId, choice]): [string, CalendarImportRowAnswer] => {
+            const pick = picks[eventId];
+            return [
+              eventId,
+              {
+                choice,
+                ...(pick?.sireId ? { sireId: pick.sireId } : {}),
+                ...(pick?.damId ? { damId: pick.damId } : {}),
+              },
+            ];
+          })
+        ),
+        animals,
+        speciesProfiles,
+      }),
+    [rows, choices, picks, animals, speciesProfiles]
+  );
+
+  // What a write would create: each pairing, with a herd animal where the keeper chose one and the
+  // title's own name where the animal has to be created first.
+  const pendingRows: CalendarImportApplyRow[] = plan.pairings.map((pairing) => ({
+    eventId: pairing.eventId,
+    speciesName: pairing.speciesName,
+    bredDateIso: pairing.bredDateIso,
+    status: pairing.status,
+    sire: animalsById.get(pairing.sire.animalId) ?? null,
+    sireName: pairing.sire.name,
+    dam: animalsById.get(pairing.dam.animalId) ?? null,
+    damName: pairing.dam.name,
+  }));
+  const skippedRows = plan.skipped;
 
   const applyConfirmed = async () => {
     if (!onCreateBreedings || applyBusy || pendingRows.length === 0) return;
@@ -195,11 +244,24 @@ export function CalendarImportModal({
           applied.forEach((eventId) => delete next[eventId]);
           return next;
         });
+        setChoices((current) => {
+          const next = { ...current };
+          applied.forEach((eventId) => delete next[eventId]);
+          return next;
+        });
       }
+      // The closing count names the rows that stayed behind: a skipped entry is reported here, never
+      // dropped in silence.
+      const skippedNote =
+        skippedRows.length === 0
+          ? ''
+          : ` ${skippedRows.length} entr${skippedRows.length === 1 ? 'y' : 'ies'} skipped.`;
       setApplyMessage(
-        created === 1
+        (created === 1
           ? 'Created 1 breeding record.'
-          : `Created ${created} of ${pendingRows.length} breeding records; the rest are still listed.`
+          : created >= pendingRows.length
+            ? `Created ${created} breeding records.`
+            : `Created ${created} of ${pendingRows.length} breeding records.`) + skippedNote
       );
     } catch {
       // Silent by design: the store already reports a persistence failure to the keeper, and the
@@ -215,6 +277,7 @@ export function CalendarImportModal({
     const text = await file.text();
     setFileName(file.name);
     setPicks({});
+    setChoices({});
     setRows(
       rowsFor(text)
     );
@@ -280,7 +343,8 @@ export function CalendarImportModal({
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--workspace-muted)]">
               <span>
                 {rows.length} entr{rows.length === 1 ? 'y' : 'ies'}
-                {fileName ? ` in ${fileName}` : ''} · {matchedCount} matched
+                {fileName ? ` in ${fileName}` : ''} · {matchedCount} matched · {pendingRows.length} ready ·{' '}
+                {skippedRows.length} skipped
               </span>
               <label className="inline-flex items-center gap-1.5">
                 <input
@@ -299,6 +363,7 @@ export function CalendarImportModal({
                   (animal) => animal.species === row.speciesName && !animal.archived
                 );
                 const matched = rowMatched(row);
+                const choice = rowChoice(row);
                 return (
                   <li
                     key={row.eventId}
@@ -316,17 +381,64 @@ export function CalendarImportModal({
                         {row.dateIso || 'no date'}
                       </span>
                     </div>
-                    {matched ? (
+                    <p className="text-[11px] text-[var(--workspace-muted)]">
+                      {row.speciesName || 'No species assigned'}
+                      {row.note ? ` · ${row.note}` : ''}
+                    </p>
+                    {row.dateKind === 'due' && (
                       <p className="text-[11px] text-[var(--workspace-muted)]">
-                        {row.speciesName}: {animalLabel(animalsById.get(rowConfirmedSire(row)))} ×{' '}
-                        {animalLabel(animalsById.get(rowConfirmedDam(row)))}
+                        Due date entry — the bred date is worked back from the species&rsquo;
+                        gestation.
                       </p>
-                    ) : (
-                      <div className="space-y-1.5">
-                        <p className="text-[11px] text-[var(--workspace-terracotta)]">
-                          {row.note || 'Not matched.'}
+                    )}
+                    <div
+                      className="flex flex-wrap gap-x-3 gap-y-1.5"
+                      role="group"
+                      aria-label={`Decision for ${row.summary}`}
+                    >
+                      {(['herd', 'create', 'skip'] as const).map((option) => (
+                        <label
+                          key={option}
+                          className="inline-flex items-center gap-1.5 text-[11px] text-[var(--workspace-ink)]"
+                        >
+                          <input
+                            type="radio"
+                            name={`calendar-import-choice-${row.eventId}`}
+                            checked={choice === option}
+                            disabled={option === 'create' && !row.speciesName}
+                            onChange={() => setChoice(row, option)}
+                            className="w-4 h-4 accent-[var(--workspace-sage)]"
+                          />
+                          {option === 'herd'
+                            ? 'Use an animal in the herd'
+                            : option === 'create'
+                              ? 'Create the animals the title names'
+                              : 'Skip'}
+                        </label>
+                      ))}
+                    </div>
+                    {choice === 'skip' && (
+                      <p className="text-[11px] text-[var(--workspace-muted)]">
+                        Skipped — counted at the end, never dropped.
+                      </p>
+                    )}
+                    {choice === 'create' && (
+                      <p className="text-[11px] text-[var(--workspace-muted)]">
+                        {row.sireId
+                          ? `${row.sireQuery} is already in the herd.`
+                          : `Adds ${row.sireQuery} as a sire.`}{' '}
+                        {row.damId
+                          ? `${row.damQuery} is already in the herd.`
+                          : `Adds ${row.damQuery} as a dam.`}
+                      </p>
+                    )}
+                    {choice === 'herd' &&
+                      (matched ? (
+                        <p className="text-[11px] text-[var(--workspace-muted)]">
+                          {row.speciesName}: {animalLabel(animalsById.get(rowConfirmedSire(row)))} ×{' '}
+                          {animalLabel(animalsById.get(rowConfirmedDam(row)))}
                         </p>
-                        {row.speciesName && (
+                      ) : row.speciesName ? (
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <label className="text-[11px] text-[var(--workspace-muted)]">
                               Sire
@@ -359,9 +471,7 @@ export function CalendarImportModal({
                               </select>
                             </label>
                           </div>
-                        )}
-                      </div>
-                    )}
+                        ) : null)}
                   </li>
                 );
               })}
@@ -386,9 +496,23 @@ export function CalendarImportModal({
                     : `Create ${pendingRows.length} pairing${pendingRows.length === 1 ? '' : 's'}`}
                 </button>
                 <p className="text-[11px] text-[var(--workspace-muted)]">
-                  Only matched rows become breeding records: the calendar entry&rsquo;s date is the
-                  bred date and the species profile&rsquo;s gestation sets the due date.
+                  Only the rows you confirmed become breeding records: the calendar entry&rsquo;s date
+                  is the bred date, the title&rsquo;s verb sets the status, and the species
+                  profile&rsquo;s gestation sets the due date.
                 </p>
+                {skippedRows.length > 0 && (
+                  <ul aria-label="Skipped calendar entries" className="space-y-1">
+                    {skippedRows.map((skipped) => (
+                      <li
+                        key={skipped.eventId}
+                        className="text-[11px] text-[var(--workspace-muted)]"
+                      >
+                        Skipped <span className="font-semibold">{skipped.summary}</span> —{' '}
+                        {skipped.reason}
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {applyMessage && (
                   <p role="status" className="text-[11px] font-semibold text-[var(--workspace-ink)]">
                     {applyMessage}
