@@ -29,6 +29,7 @@ export function buildHerdStoreStub(
     deleteSpeciesTestingData: vi.fn(async () => undefined),
     deleteWoolHarvest: vi.fn(async () => undefined),
     downloadColdStoreBundle: vi.fn(async () => undefined),
+    forgetPhoto: vi.fn(),
     ignoreAnimalConflicts: vi.fn(),
     loadAnimalPhotoDataUrl: vi.fn(async () => null),
     loadAnimalPhotoDataUrlsBatch: vi.fn(async () => ({})),

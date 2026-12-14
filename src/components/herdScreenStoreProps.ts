@@ -60,6 +60,7 @@ export type HerdScreenStore = Pick<
   | 'deleteSpeciesTestingData'
   | 'deleteWoolHarvest'
   | 'downloadColdStoreBundle'
+  | 'forgetPhoto'
   | 'ignoreAnimalConflicts'
   | 'loadAnimalPhotoDataUrl'
   | 'loadAnimalPhotoDataUrlsBatch'

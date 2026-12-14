@@ -107,6 +107,7 @@ export type WorkspaceStorePhotoFacade = Pick<
   | 'addOptimizedAnimalPhotos'
   | 'loadAnimalPhotoDataUrl'
   | 'loadAnimalPhotoDataUrlsBatch'
+  | 'forgetPhoto'
   | 'loadFeedBatchTagPhotoDataUrl'
   | 'loadLedgerEntryReceiptPhotoDataUrl'
   | 'setPrimaryAnimalPhoto'

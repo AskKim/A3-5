@@ -1495,6 +1495,9 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     addOptimizedAnimalPhotos,
     loadAnimalPhotoDataUrl,
     loadAnimalPhotoDataUrlsBatch,
+    // Drops one photo's payload from the cache. The herd screen calls it when a profile is left, so a
+    // photo is read from storage again on re-entry instead of being held for the session.
+    forgetPhoto: (photoId: string) => forgetPhoto(photoCacheRef, photoId),
     loadFeedBatchTagPhotoDataUrl,
     loadLedgerEntryReceiptPhotoDataUrl,
     hydrateSnapshotForExport,
