@@ -112,6 +112,9 @@ export async function exportTimestampedSpeciesBackupAction(
     backupScope: 'species',
     backupReason: reason,
     targetSpecies: speciesName,
+    // A binder is a copy of the keeper's own records, not keeper data. With the binder module off this
+    // archive writes none, so every backup path answers the module switch the same way (BIND-2).
+    includeBinders: isAppRouteEnabled('binder-export'),
   });
   await downloadTempOpfsExport(filename, archive, 'application/zip');
   void deps.recordBackupExport('zip', filename);
