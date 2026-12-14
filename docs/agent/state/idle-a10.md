@@ -39,7 +39,8 @@ Pick this up cold with nothing but this page.
 
 ## What is in flight
 
-- Nothing. The work is written and gated; the branch is pushed, no landing attempted.
+- Nothing. The work is written and gated; the branch is pushed at `cfa1ce8ac` (plus one wording
+  follow-up), no landing attempted.
 
 ## What waits on whom
 
