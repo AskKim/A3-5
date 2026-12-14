@@ -3,7 +3,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The app now checks, as soon as it opens, whether it is running the build the
+ * PART 1 — FOR HUMANS: The app now checks, as a screen opens, whether it is running the build the
  * server is serving. This suite proves that check answers "stale" when a newer build is deployed, and
  * that it never guesses when there is nothing to compare.
  * PART 2 — FOR AI / DEVELOPERS:
@@ -12,17 +12,18 @@
  * (`import.meta.env.VITE_BUILD_COMMIT`, the stamp IMP-310 already set) with the deployed `/build.json`,
  * and the running entry chunk with the deployed one. These checks drive the comparison directly so a
  * later route loader can trust `getStaleShellStatus()` instead of inferring staleness from a failure.
+ *
+ * Every test gets a fresh module: the answer and its in-flight promise live in module state, and a
+ * shared worker reuses that module across files. A static import read the previous file's cached
+ * answer on CI and answered `unknown` where this file had already asked; `vi.resetModules()` plus a
+ * dynamic import makes each test own its state, whatever order the files run in.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  compareShellBuild,
-  detectStaleShell,
-  getStaleShellStatus,
-  markShellStale,
-  resetStaleShellForTests,
-  runningShellCommit,
-} from '../staleShell';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+type StaleShellModule = typeof import('../staleShell');
+
+let shell: StaleShellModule;
 
 function buildFetch(body: unknown, status = 200): typeof fetch {
   return vi.fn(async () => {
@@ -37,8 +38,13 @@ function fetchCalls(fetchImpl: typeof fetch): unknown[][] {
   return (fetchImpl as unknown as { mock: { calls: unknown[][] } }).mock.calls;
 }
 
+beforeEach(async () => {
+  vi.resetModules();
+  shell = await import('../staleShell');
+});
+
 afterEach(() => {
-  resetStaleShellForTests();
+  shell.resetStaleShellForTests();
   vi.unstubAllGlobals();
 });
 
@@ -47,10 +53,10 @@ describe('stale shell detection (IMP-618)', () => {
     const fetchImpl = buildFetch({ commit: 'cccccccc', entry: 'assets/index-new.js', dev: false });
 
     await expect(
-      detectStaleShell({ fetchImpl, runningCommit: 'bbbbbbbb', runningEntry: 'index-old.js' })
+      shell.detectStaleShell({ fetchImpl, runningCommit: 'bbbbbbbb', runningEntry: 'index-old.js' })
     ).resolves.toBe('stale');
 
-    expect(getStaleShellStatus()).toBe('stale');
+    expect(shell.getStaleShellStatus()).toBe('stale');
     expect(String(fetchCalls(fetchImpl)[0]?.[0])).toContain('build.json');
   });
 
@@ -58,14 +64,14 @@ describe('stale shell detection (IMP-618)', () => {
     const fetchImpl = buildFetch({ commit: 'cccccccc', entry: 'assets/index-new.js', dev: false });
 
     await expect(
-      detectStaleShell({ fetchImpl, runningCommit: 'cccccccc', runningEntry: 'index-new.js' })
+      shell.detectStaleShell({ fetchImpl, runningCommit: 'cccccccc', runningEntry: 'index-new.js' })
     ).resolves.toBe('current');
-    expect(getStaleShellStatus()).toBe('current');
+    expect(shell.getStaleShellStatus()).toBe('current');
   });
 
   it('reports stale when only the entry chunk differs, because the deployed manifest names another shell', () => {
     expect(
-      compareShellBuild(
+      shell.compareShellBuild(
         { commit: 'cccccccc', entry: 'assets/index-new.js', dev: false },
         { commit: 'cccccccc', entry: 'index-old.js' }
       )
@@ -74,18 +80,24 @@ describe('stale shell detection (IMP-618)', () => {
 
   it('does not guess: no manifest, a non-JSON answer and a dev server are all unknown', async () => {
     await expect(
-      detectStaleShell({ fetchImpl: buildFetch({}, 404), runningCommit: 'bbbbbbbb', runningEntry: '' })
+      shell.detectStaleShell({
+        fetchImpl: buildFetch({}, 404),
+        runningCommit: 'bbbbbbbb',
+        runningEntry: '',
+      })
     ).resolves.toBe('unknown');
 
-    resetStaleShellForTests();
-    const captive = vi.fn(async () => new Response('<html>hotel wifi</html>', { status: 200 })) as unknown as typeof fetch;
+    shell.resetStaleShellForTests();
+    const captive = vi.fn(
+      async () => new Response('<html>hotel wifi</html>', { status: 200 })
+    ) as unknown as typeof fetch;
     await expect(
-      detectStaleShell({ fetchImpl: captive, runningCommit: 'bbbbbbbb', runningEntry: '' })
+      shell.detectStaleShell({ fetchImpl: captive, runningCommit: 'bbbbbbbb', runningEntry: '' })
     ).resolves.toBe('unknown');
 
-    resetStaleShellForTests();
+    shell.resetStaleShellForTests();
     await expect(
-      detectStaleShell({
+      shell.detectStaleShell({
         fetchImpl: buildFetch({ commit: 'dddddddd', entry: 'assets/index-dev.js', dev: true }),
         runningCommit: 'bbbbbbbb',
         runningEntry: 'main.tsx',
@@ -96,20 +108,32 @@ describe('stale shell detection (IMP-618)', () => {
   it('asks the origin once per load and reuses that answer', async () => {
     const fetchImpl = buildFetch({ commit: 'cccccccc', entry: 'assets/index-new.js', dev: false });
 
-    await detectStaleShell({ fetchImpl, runningCommit: 'bbbbbbbb', runningEntry: 'index-old.js' });
-    await detectStaleShell({ fetchImpl, runningCommit: 'bbbbbbbb', runningEntry: 'index-old.js' });
-    await detectStaleShell({ fetchImpl, runningCommit: 'cccccccc', runningEntry: 'index-new.js' });
+    await shell.detectStaleShell({
+      fetchImpl,
+      runningCommit: 'bbbbbbbb',
+      runningEntry: 'index-old.js',
+    });
+    await shell.detectStaleShell({
+      fetchImpl,
+      runningCommit: 'bbbbbbbb',
+      runningEntry: 'index-old.js',
+    });
+    await shell.detectStaleShell({
+      fetchImpl,
+      runningCommit: 'cccccccc',
+      runningEntry: 'index-new.js',
+    });
 
     expect(fetchCalls(fetchImpl)).toHaveLength(1);
-    expect(getStaleShellStatus()).toBe('stale');
+    expect(shell.getStaleShellStatus()).toBe('stale');
   });
 
   it('sticks at stale once a missing route chunk has proven it, without a second request', async () => {
-    markShellStale();
+    shell.markShellStale();
     const fetchImpl = buildFetch({ commit: 'cccccccc', entry: 'assets/index-new.js', dev: false });
 
     await expect(
-      detectStaleShell({ fetchImpl, runningCommit: 'cccccccc', runningEntry: 'index-new.js' })
+      shell.detectStaleShell({ fetchImpl, runningCommit: 'cccccccc', runningEntry: 'index-new.js' })
     ).resolves.toBe('stale');
     expect(fetchCalls(fetchImpl)).toHaveLength(0);
   });
@@ -117,7 +141,7 @@ describe('stale shell detection (IMP-618)', () => {
   it('names the compiled build stamp it is comparing, so no second version string is invented', () => {
     // `import.meta.env.VITE_BUILD_COMMIT` is set by `vite.config.ts` from `scripts/buildIdentity.ts`,
     // the same stamp `/build.json` carries. In a test run there is no build, so it is `unknown`.
-    expect(typeof runningShellCommit()).toBe('string');
-    expect(runningShellCommit().length).toBeGreaterThan(0);
+    expect(typeof shell.runningShellCommit()).toBe('string');
+    expect(shell.runningShellCommit().length).toBeGreaterThan(0);
   });
 });
