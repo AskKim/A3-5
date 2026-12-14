@@ -519,10 +519,11 @@ export function useHubBackupActions({
           archiveBytes: rawBytes,
         });
       }
-    } catch {
+    } catch (err) {
       // Surfaced to user via setImportError. The sentence is ours, so no parser text reaches a keeper,
-      // and the merge input says the same words as the restore input.
-      setImportError(describeUnreadableBackup(file.name, jsonText));
+      // and the merge input says the same words as the restore input. The error is passed only so a
+      // whole file refused for its schema is not called half a backup.
+      setImportError(describeUnreadableBackup(file.name, jsonText, err));
     } finally {
       setRestoreInspectBusy(false);
     }
@@ -670,9 +671,9 @@ export function useHubBackupActions({
       } else {
         await onImportSqliteBytes(sqliteBytes);
       }
-    } catch {
+    } catch (err) {
       // Surfaced to user via setImportError. The sentence is ours, so no parser text reaches a keeper.
-      setImportError(describeUnreadableBackup(file.name, null));
+      setImportError(describeUnreadableBackup(file.name, null, err));
     } finally {
       setRestoreInspectBusy(false);
     }

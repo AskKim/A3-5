@@ -151,7 +151,7 @@ No formatting sweep, no rename for taste, no dependency upgrade, no mass edit ac
 
 34. **Done 2026-12-14.** Change the phone's date and time zone, then add a breeding and a weight. Done when every date that moved is listed. Proved by `docs/agent/DEVICE_CLOCK_AND_ZONE.md`, measured on the real helpers in three zones: the day a new weigh-in or breeding starts on moves with the phone's own day (`2026-12-14` in UTC, `2026-12-13` in Los Angeles at `02:00Z`), its due date moves only because that day moved, and the time stamps follow the clock but never the zone. A saved plain day is pinned to UTC and never slides.
 
-35. Restore a backup onto a phone that already has a workspace. Done when the app says before it acts whether it merges, overwrites or refuses.
+35. **Done 2026-12-14.** Restore a backup onto a phone that already has a workspace. Done when the app says before it acts whether it merges, overwrites or refuses. Proved by `docs/agent/RESTORE_ONTO_A_WORKSPACE.md`: the preview names the mode, the replace impact counts the local animals not in the backup and promises the safety backup that the replace path really takes, and a refused file writes nothing. The missing proof was the replace warning — every fixture had 0 local animals at risk — now pinned by `names the local animals a replace would drop, and the safety backup, before it acts`. One defect fixed: a whole backup refused for its schema was called "only half a backup", and the new refusal check failed on it before the fix. Open: a refusal still names no reason, which is a wording decision for Kim.
 
 36. A backup taken in the middle of a stress run. Done when the file is whole and imports back with the same counts.
 
