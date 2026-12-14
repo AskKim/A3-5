@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 05:30 CST — bo
+
+- Did: Did: the restore result is its own card. src/components/hub/RestoreResultCard.tsx takes the summary lines as plain strings and renders the same status block the import panel used; useHubBackupActions hands the lines to it through a new optional onRestoreSummary (when a caller passes none, the lines go to importFeedback exactly as before), and ImportExportHubScreen holds them above the sections. The words are unchanged: a restore of hub-backup.json still shows "Restored JSON backup "hub-backup.json"." New test restoreResultCard.render.test.tsx (2 cases) holds the words and the empty case; tsc clean; 152 tests in the two binding suites plus the new file green. -- Buffy
+- Ref: Ref: npm run build (base /) on main 6a275a531 plus this change, then a restore driven at 390 with the seeded 427-animal profile: hub before the restore 9.3 MB / 968 nodes, after it 11.8 MB / 1,032 nodes, herd list fresh load 8.8 MB / 331 nodes. The same before-and-after on the tree without the card was 9.2 / 11.8 MB and 968 / 1,032 nodes, so the card moves no heap figure: the 2.3 MB is not the drawn summary, it is 64 extra nodes' worth of state and data. The card itself sits at y 743 with no cl…
+- Do not repeat: Do not repeat: do not read the hub's residue as drawn state again — a restore adds 64 nodes here and 2.3 MB of heap, so a card cannot free it and the next attempt should start from a heap snapshot, not the DOM. -- Buffy
+
 ### 2026-12-14 05:15 CST — bo
 
 - Did: Did: filed the ask to Bea about releasing the photo cache when a keeper leaves a profile: whether forgetPhoto may sit on the herd screen's store facade (src/components/herdScreenStoreProps.ts), and if it may, whether the release rule is on leave, on animal change, or only under memory pressure. The question carries the tier budgets (6 / 10 / 16 / 24 entries; 2 / 4 / 8 / 16 MiB), the measured cost of one photo (9.8 MB before a photo, 11.7 MB after it, step 4 of the map), the ten-photo reading (10.8 MB back on the herd list against 9.8 MB with no photo), and the command that reproduces the pair. No code change: the facade rule says a key that fits no facade is a decision. -- Buffy
