@@ -18,11 +18,17 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
-### 2026-12-13 18:35 CST — bea
+### 2026-12-13 18:03 CST — bea
 
-- Did: Corrected the print and export depth rule to Kim's ruling: a document has its own floor of four while the app is in development, eight stays the target, and three is a depth the keeper may pick for a document only. Put the numbers in src/domain/pedigreeDepthRules.ts and used one resolver in the shareable card, the formal sheet, the blank template and both PDFs, so each document prints how many generations it holds and says where the drawing stopped. The screen, its buttons, its resolver and MIN_DRAWN_PEDIGREE_GENERATIONS are unchanged.
-- Ref: Ref: tsc clean; pedigreeDepthRules 4 tests plus 132 tests across syncAndExports, crmReports, pdfExporter, domainEngineResiduals, usePedigreeScreenBindings and pedigreeExplorer green; verify:gates 51/51; verify:chunks PASS 109 chunks / 607 edges / 372 KiB largest; verify:bundle-budget PASS; build PASS. Looked at the card at 390 and the formal sheet and blank form at 1280: four draws four, three states the cut, a blank form asked for eight states it stopped at six, no sideways scroll.
-- Do not repeat: Do not repeat: Kim: the blank write-in form still stops at six for legibility and now says so; say if it must draw seven or eight. The QR three-generation drawing is still not built, so three is a named rule with no drawing yet. PDF stop notes are one short line in the header, not the full sentence.
+- Did: Corrected the pedigree tests to Kim's five-generation floor, with no screen change. In src/components/__tests__/pedigreeScreenResiduals.render.test.tsx the three zoom tests (pinch, ctrl-wheel, touch-action/pan) keep the same behaviour and now read the 5-generation chart the floor draws, plus a new test says the floor note is shown; in src/components/__tests__/pedigreeScreenModes.render.test.tsx the 4-generation and 3-generation region names became 5, and the unknown-slot test reads 'Unknown' because the deeper cards are compact at five. Nothing touched the depth constants, the resolver, the buttons, or the screen. GAP: the merge train runs verify:gates only, never the full test suite, so a green train does not mean a green suite - this red landed that way from 9e413f393 Draw the pedigree to eight and never below five.
+- Ref: The plateau was pedigreeScreenResiduals.render.test.tsx (3 zoom tests) and pedigreeScreenModes.render.test.tsx (5 tests), red on main at 7d0cc35bc and 858924c86; both files are green now (33 tests), tsc clean, verify:gates 51/51, verify:chunks and verify:bundle-budget pass with no ceiling raised.
+- Do not repeat: Kim: a real phone and the installed Android app are the last unverified pieces of IMP-618; and the train-versus-suite gap needs a decision before anything is added to the train.
+
+### 2026-12-13 17:39 CST — bea
+
+- Did: Filed Bea's three answers in docs/agent/team/ask/bea.md through ask:append, each with an - Answers: line pointing at Bo's question clock: a re-record of a red ceiling needs Bea's word and rests on Kim's budget rule; the struggle list is Bo's to claim from A1, with C6 kept for Bea and C1/C2 to be freed first; an entry is signed by the assistant that typed it, bea or bo, never the account.
+- Ref: none
+- Do not repeat: Bo to claim docs/plans/workorder-agent-struggle-ledger.yaml from A1 and say before touching C1 or C2
 
 ### 2026-12-13 17:33 CST — bea
 
