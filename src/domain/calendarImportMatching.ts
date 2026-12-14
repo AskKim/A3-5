@@ -26,8 +26,9 @@
  * Every event yields exactly one row. The UI shows matched rows by default and reveals the rest behind
  * a "show everything" control; nothing here decides what is created.
  */
-import type { Animal, SpeciesProfile } from './models';
+import type { Animal, BreedingStatus, SpeciesProfile } from './models';
 import {
+  calendarImportFallbackSpecies,
   normalizeCalendarImportSettings,
   speciesCodeFor,
   type CalendarImportSettings,
@@ -44,6 +45,8 @@ export interface CalendarImportRow {
   eventId: string;
   summary: string;
   dateIso: string;
+  /** Whether the entry's date is the bred date, or a due date the bred date is worked back from. */
+  dateKind: 'bred' | 'due';
   allDay: boolean;
   speciesCode: string;
   speciesName: string;
@@ -75,6 +78,24 @@ export interface CalendarEventTitleParts {
 const PAIRING_VERBS = /\b(?:bred|breed|bread|mated|covered|served|servicing)\b/i;
 const PAIR_SEPARATOR = /\s+(?:x|×|cross|to|with)\s+/i;
 const CODE_PREFIX = /^\s*([A-Za-z0-9]{2,3})\s*[-–—:.)]*\s+(.*)$/;
+/**
+ * A title that opens with the verb instead of a species code: `Bred - Daisy x Buck`, `bred A x B`,
+ * `Due - Daisy x Buck`. `due` is here because a due entry is the same pairing written from the other
+ * end, and it is also why this pattern is tried before the code pattern — `Due` is three letters, so
+ * the code pattern would otherwise read it as a species code.
+ */
+const LEADING_VERB = /^\s*(?:bred|breed|bread|mated|covered|served|servicing|due)\b[\s\-–—:.]*(.*)$/i;
+
+/**
+ * The breeding status a title implies: a pairing verb — `bred`, `bread`, `mated`, `covered`, `served`
+ * — means the pairing already happened, so `Bred`; a title that reads as a pairing without a verb is
+ * still a plan, so `Planned`. The import writes this status, never a guess made at the write site.
+ */
+export function calendarTitleBreedingStatus(summary: string): BreedingStatus {
+  // A `Due` entry counts from the other end, so the pairing has already happened.
+  if (calendarTitleDateKind(summary) === 'due') return 'Bred';
+  return PAIRING_VERBS.test(summary) ? 'Bred' : 'Planned';
+}
 
 /** Lower-cased, single-spaced key used for every animal comparison. */
 export function normalizeAnimalQueryKey(raw: string): string {
@@ -104,15 +125,8 @@ function editDistance(a: string, b: string, cap = 3): number {
   return prev[b.length];
 }
 
-/** Splits a title into its species code and the two animal queries, or `null` when it is not a pairing. */
-export function parseCalendarEventTitle(summary: string): CalendarEventTitleParts | null {
-  const text = summary.trim();
-  if (!text) return null;
-  const codeMatch = CODE_PREFIX.exec(text);
-  if (!codeMatch) return null;
-  const code = codeMatch[1].toUpperCase();
-  const rest = codeMatch[2];
-
+/** The two animal queries in the part of a title after its code or verb, or `null`. */
+function splitPairing(rest: string): { sireQuery: string; damQuery: string } | null {
   const verb = PAIRING_VERBS.exec(rest);
   const pairing = (verb ? rest.slice(verb.index + verb[0].length) : rest).replace(/^\s*[-–—:]\s*/, '');
   if (!pairing) return null;
@@ -122,7 +136,45 @@ export function parseCalendarEventTitle(summary: string): CalendarEventTitlePart
   const sireQuery = parts[0].trim();
   const damQuery = parts.slice(1).join(' ').trim();
   if (!sireQuery || !damQuery) return null;
-  return { code, sireQuery, damQuery };
+  return { sireQuery, damQuery };
+}
+
+/**
+ * Splits a title into its species code and the two animal queries, or `null` when it is not a pairing.
+ *
+ * With `noCode`, a title that opens with the pairing verb is read without a code (`code: ''`), which
+ * is the shape a keeper's own calendar uses. Without it the code is required, exactly as before.
+ */
+export function parseCalendarEventTitle(
+  summary: string,
+  options?: { noCode?: boolean }
+): CalendarEventTitleParts | null {
+  const text = summary.trim();
+  if (!text) return null;
+
+  if (options?.noCode) {
+    const leading = LEADING_VERB.exec(text);
+    if (leading) {
+      const pair = splitPairing(leading[1]);
+      return pair ? { code: '', ...pair } : null;
+    }
+  }
+
+  const codeMatch = CODE_PREFIX.exec(text);
+  if (!codeMatch) return null;
+  const pair = splitPairing(codeMatch[2]);
+  return pair ? { code: codeMatch[1].toUpperCase(), ...pair } : null;
+}
+
+/**
+ * Whether the entry's date is the bred date or a due date. `Due - Daisy x Buck` says the pairing is
+ * already counted from the other end, so the bred date is worked back by the species' gestation.
+ */
+export function calendarTitleDateKind(summary: string): 'bred' | 'due' {
+  const text = summary.trim();
+  if (/^due\b/i.test(text)) return 'due';
+  const afterCode = CODE_PREFIX.exec(text)?.[2] ?? '';
+  return /^\s*due\b/i.test(afterCode) ? 'due' : 'bred';
 }
 
 interface AnimalKeys {
@@ -252,6 +304,21 @@ export function matchCalendarEvents(params: {
   settings?: unknown;
 }): CalendarImportRow[] {
   const settings = normalizeCalendarImportSettings(params.settings);
+  const speciesNames = params.speciesProfiles.map((profile) => profile.name);
+  // "The herd has exactly one species" means the animals, not the preset list: a workspace keeps
+  // every preset in its profiles, so the profiles alone would never look like one species.
+  const herdSpecies = Array.from(
+    new Set(
+      params.animals
+        .filter((animal) => !animal.archived && animal.species)
+        .map((animal) => animal.species)
+    )
+  );
+  // The species a title with no code belongs to, or '' when the keeper has not turned that on.
+  const fallbackSpecies = calendarImportFallbackSpecies(
+    settings,
+    herdSpecies.length > 0 ? herdSpecies : speciesNames
+  );
   const rows: CalendarImportRow[] = [];
 
   params.events.forEach((event, index) => {
@@ -259,6 +326,7 @@ export function matchCalendarEvents(params: {
       eventId: event.eventId || `event-${index}`,
       summary: event.summary,
       dateIso: event.dateIso,
+      dateKind: calendarTitleDateKind(event.summary),
       allDay: Boolean(event.allDay),
       speciesCode: '',
       speciesName: '',
@@ -273,7 +341,9 @@ export function matchCalendarEvents(params: {
       note: '',
     };
 
-    const parts = parseCalendarEventTitle(event.summary);
+    // The first word may be the verb rather than a code — `Bred - Daisy x Buck` is how a keeper's own
+    // calendar reads. A recognised code, when the title has one, still decides the species.
+    const parts = parseCalendarEventTitle(event.summary, { noCode: true });
     if (!parts) {
       rows.push({
         ...base,
@@ -283,10 +353,12 @@ export function matchCalendarEvents(params: {
     }
 
     // The code belongs to a species name in settings; only a species that still exists can match.
-    const speciesName =
-      params.speciesProfiles
-        .map((profile) => profile.name)
-        .find((name) => speciesCodeFor(settings, name) === parts.code) || '';
+    // A title with no recognised code falls back to the species the keeper picked, when they turned
+    // that setting on; with it off, the row stays species-unknown and is kept.
+    const codedSpecies = parts.code
+      ? speciesNames.find((name) => speciesCodeFor(settings, name) === parts.code) || ''
+      : '';
+    const speciesName = codedSpecies || fallbackSpecies;
 
     if (!speciesName) {
       rows.push({
@@ -295,7 +367,9 @@ export function matchCalendarEvents(params: {
         sireQuery: parts.sireQuery,
         damQuery: parts.damQuery,
         status: 'species-unknown',
-        note: `Code ${parts.code} is not assigned to a species yet.`,
+        note: parts.code
+          ? `Code ${parts.code} is not assigned to a species yet.`
+          : 'This title has no species code, and no species is picked for titles without one.',
       });
       return;
     }

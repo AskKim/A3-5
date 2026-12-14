@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 710
-- **Reusable Framework (non-content-specific):** 78 (11.0%)
+- **Total Non-Test Source Modules:** 714
+- **Reusable Framework (non-content-specific):** 78 (10.9%)
   - Engine Foundation (`src/engine/`): 42
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 14
-- **Content-Specific Modules:** 632 (89.0%)
-  - Domain Engines (`src/domain/`): 165
+- **Content-Specific Modules:** 636 (89.1%)
+  - Domain Engines (`src/domain/`): 168
   - App Composition & Configs (`src/app/`): 50
   - Storage Adapters & Workers (`src/storage/`): 47
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 67
-  - UI Screens & Modals (`src/components/`): 297
+  - UI Screens & Modals (`src/components/`): 298
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -129,9 +129,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (632)
+## 2. Content-Specific Modules (636)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (165)
+### Domain Engines & Compatibility Facades (`src/domain/`) (168)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -155,9 +155,11 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/breedingCalendar.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/breedSpelling.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/calendarExport.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/calendarImportApply.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/calendarImportMatching.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/calendarImportSample.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/calendarImportSettings.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/calendarImportTasks.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/carrierGenetics.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/clientCrm.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/cloudAppFolderSync.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -281,6 +283,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/snapshotChecksum.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/speciesMemo.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/speciesMigration.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/stockSheetPrint.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/storageStress.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/suggestionsBacklog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/supportBundle.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -486,7 +489,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (297)
+### Content-Specific UI Screens & Modals (`src/components/`) (298)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -521,6 +524,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/BreedingScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/calendar/MonthGrid.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/CalendarImportModal.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/calendarImportWrite.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/CalendarIntegrationModals.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/CalendarScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/CarrierTraitCombobox.tsx` | Content-specific React screen, panel, or modal component. |

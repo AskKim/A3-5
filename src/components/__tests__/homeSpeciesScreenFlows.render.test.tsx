@@ -368,7 +368,9 @@ describe('HomeSpeciesScreen — agenda', () => {
     fireEvent.click(screen.getByRole('button', { name: /Workspace Agenda/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Next 14 Days' }));
     expect(
-      screen.getByText('No chores or expected births scheduled within the next 14 days.')
+      screen.getByText(
+        'No chores or expected births scheduled within the next 14 days. Add a chore in Tasks to see it here.'
+      )
     ).toBeTruthy();
     expect(screen.getByText('Clear')).toBeTruthy();
   });

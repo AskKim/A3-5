@@ -414,8 +414,14 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
       .catch((err: unknown) => {
         if (cancelled || parseRequestSeqRef.current !== reqId) return;
         setArchivePreview(null);
+        // The sentence names the file the keeper just added, the one whose parse this is; naming
+        // the first staged file told them a file that had already parsed was the broken one.
         setPreviewParseError(
-          describeExternalImportFailure('parse', stagedArchives[0]?.fileName ?? '', err)
+          describeExternalImportFailure(
+            'parse',
+            stagedArchives[stagedArchives.length - 1]?.fileName ?? '',
+            err
+          )
         );
       })
       .finally(() => {

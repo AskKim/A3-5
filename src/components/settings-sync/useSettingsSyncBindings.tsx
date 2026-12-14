@@ -66,10 +66,8 @@ import {
   setGoogleCalendarAccessToken,
   type GoogleCalendarEventSummary,
 } from '@app/pedigreeCalendarClient';
-import {
-  type CalendarImportApplyRow,
-  type CalendarImportSourceEvent,
-} from '../CalendarImportModal';
+import type { CalendarImportSourceEvent } from '../CalendarImportModal';
+import { buildCalendarImportBreedingWriter } from '../calendarImportWrite';
 import {
   normalizeCalendarImportSettings,
 } from '../../domain/calendarImportSettings';
@@ -101,6 +99,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   onDownloadTimestampedSpeciesBackup,
   onExportTasksToCalendar,
   writeCalendarBreeding,
+  saveCalendarAnimal,
   googleAuthConnected = false,
   googleUserEmail = null,
   googleCalendars = [],
@@ -133,28 +132,14 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   // Calendar output is one module: hiding `ics-calendar` removes the integration & alarms subunit,
   // its jump link, the hand-off button and the cloud-side surfaces that only feed it.
   const calendarModuleEnabled = isAppRouteEnabled('ics-calendar');
-  // The calendar review hands only the keeper's confirmed rows here, and each one goes through the
-  // store's own cascade: the calendar entry's date is the bred date, the species profile's gestation
-  // sets the due date, and a store refusal is not counted as created.
-  const createCalendarBreedings = writeCalendarBreeding
-    ? async (rows: CalendarImportApplyRow[]): Promise<number> => {
-        let created = 0;
-        for (const row of rows) {
-          const ok = await writeCalendarBreeding({
-            sire: row.sire,
-            dam: row.dam,
-            bredDateIso: row.bredDateIso,
-            status: 'Bred',
-            serviceFeeCents: 0,
-            serviceFeeDirection: 'none',
-            notes: `Imported from the calendar (${row.speciesName})`,
-            autoScheduleChores: true,
-          });
-          if (ok) created += 1;
-        }
-        return created;
-      }
-    : undefined;
+  // The calendar review hands only the keeper's confirmed rows here. The shared writer saves the
+  // animal a title names, then goes through the store's own cascade: the calendar entry's date is the
+  // bred date, the title's verb is the status, the species profile's gestation sets the due date, and
+  // a store refusal is not counted as created.
+  const createCalendarBreedings = buildCalendarImportBreedingWriter({
+    saveAnimal: saveCalendarAnimal,
+    logBreedingWithCascade: writeCalendarBreeding,
+  });
   const cloudFoldersEnabled = isAppRouteEnabled('cloud-sync');
   const peerSyncModuleEnabled = isAppRouteEnabled('p2p-sync');
   const selectedAlarmOffsets = normalizeCalendarAlarmList(

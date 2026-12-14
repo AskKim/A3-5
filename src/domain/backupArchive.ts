@@ -385,7 +385,7 @@ export function buildPhotosOnlyZipArchive(
           : []),
         '',
         'Folders inside photos/ hold standard viewable image files (.webp / .jpg / .png).',
-        'Use "Merge Backup (.JSON / .ZIP)" in Workspace Settings -> Open Data Portability & Backups',
+        'Use "Merge (.JSON / .ZIP)" in Settings -> Backup, Sync, Install & Shortcuts -> Open Backup & Export Hub',
         'to merge these photos back onto matching animals on any device.',
       ].join('\n')
     ),
@@ -550,7 +550,7 @@ export function buildCompleteBackupZipFiles(
         '- photos/manifest.json: Index linking every image file to its animal UUID, tattoo, cover flag, and caption.',
         '',
         'To restore or merge everything back into The Free Pedigree Project on any phone or PC:',
-        'Open Settings -> Open Data Portability & Backups -> Restore or Merge (.JSON / .ZIP).',
+        'Open Settings -> Backup, Sync, Install & Shortcuts -> Open Backup & Export Hub -> Restore / Replace (.JSON / .ZIP).',
       ].join('\n')
     ),
     { level: 6 },
@@ -816,7 +816,7 @@ export async function streamPhotosOnlyZipArchive(
         : []),
       '',
       'Folders inside photos/ hold standard viewable image files (.webp / .jpg / .png).',
-      'Use "Merge Backup (.JSON / .ZIP)" in Workspace Settings -> Open Data Portability & Backups',
+      'Use "Merge (.JSON / .ZIP)" in Settings -> Backup, Sync, Install & Shortcuts -> Open Backup & Export Hub',
       'to merge these photos back onto matching animals on any device.',
     ].join('\n');
     await pushTextToZipDeflate(zip, 'README.txt', readme, flushChunks);
@@ -975,7 +975,7 @@ export async function streamCompleteBackupZipArchive(
       '- photos/manifest.json: Index linking every image file to its animal UUID, tattoo, cover flag, and caption.',
       '',
       'To restore or merge everything back into The Free Pedigree Project on any phone or PC:',
-      'Open Settings -> Open Data Portability & Backups -> Restore or Merge (.JSON / .ZIP).',
+      'Open Settings -> Backup, Sync, Install & Shortcuts -> Open Backup & Export Hub -> Restore / Replace (.JSON / .ZIP).',
     ].join('\n');
     await pushTextToZipDeflate(zip, 'README.txt', readme, flushChunks);
 
