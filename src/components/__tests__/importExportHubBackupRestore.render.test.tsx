@@ -481,6 +481,27 @@ describe('restore preview and commit', () => {
     expect(onImportJson).not.toHaveBeenCalled();
   });
 
+  it('names the older-version reason when a backup is too old to open', async () => {
+    const onImportJson = vi.fn(async () => undefined);
+    vi.mocked(inspectBackupArchiveOffThread).mockRejectedValueOnce(
+      new Error(
+        'This backup file was written by an older version of the app (schema v1; this build reads v3 and up), and there is no upgrade path from it, so nothing was imported — its fields would have been guessed or dropped.'
+      )
+    );
+    renderHub({ initialSection: 'imports', onImportJson });
+
+    const file = new File(['{"animals":[]}'], 'old-backup.json', { type: 'application/json' });
+    fireEvent.change(firstFileInput(), { target: { files: [file] } });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toMatch(/"old-backup\.json" was written by an older version of the app/);
+    expect(alert.textContent).toMatch(/no upgrade path/);
+    expect(alert.textContent).toMatch(/Nothing in your workspace was changed\./);
+    expect(alert.textContent).toMatch(/Pick another backup\./);
+    expect(alert.textContent).not.toMatch(/could not be read as a backup/);
+    expect(onImportJson).not.toHaveBeenCalled();
+  });
+
   it('still calls a file that starts like a backup and stops partway half a backup', async () => {
     const onImportJson = vi.fn(async () => undefined);
     vi.mocked(inspectBackupArchiveOffThread).mockRejectedValueOnce(

@@ -153,6 +153,7 @@ one deletes a rule's explanation.
 - [`RED_TESTS.md`](./agent/state/RED_TESTS.md) — Which tests were red on `main`, what caused each one, and which reds are a worktree artifact rather than the app.
 - [`REMAINING_WORK.md`](./agent/state/REMAINING_WORK.md) — the queue index: every open plan item grouped by claim state, with the next action, files, commands, acceptance and blocker for each, the ledger corrections, and the owner-only decisions.
 - [`landing-idle-docs.md`](./agent/state/landing-idle-docs.md) — The state page of the 2026-12-14 job that lands three finished docs branches one at a time: which branch is landing, which one landed and as what, what failed, and what is left.
+- [`fix-empty-states-and-restore-door.md`](./agent/state/fix-empty-states-and-restore-door.md) — The state page of the 2026-12-14 job that fixes the ten failed empty-state wordings and makes the restore door say the older-schema reason it already holds: branch, both commits, what is proved, what is left.
 - [`V3_TAG.md`](./agent/V3_TAG.md) — what the V3 tag means now, by Kim's decision of 2026-12-14: the much narrower MVP, the two importers backed off, the three things that must work, the device bar with its untested patches, the testing to the end, and what is already proved and what is not.
 
 #### `rules/` — the detail behind a one-line rule

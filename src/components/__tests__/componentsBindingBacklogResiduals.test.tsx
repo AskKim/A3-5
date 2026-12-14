@@ -2041,4 +2041,18 @@ describe('describeUnreadableBackup', () => {
       '"notes.zip" could not be read as a backup. Nothing in your workspace was changed. Try that file again, or pick another backup.'
     );
   });
+
+  it('names the real reason when a backup was written by an older version of the app', () => {
+    const cause = new Error(
+      'This backup file was written by an older version of the app (schema v1; this build reads v3 and up), and there is no upgrade path from it, so nothing was imported — its fields would have been guessed or dropped.'
+    );
+    const text = describeUnreadableBackup('backup.json', '{"animals":[]}', cause);
+
+    expect(text).toContain('"backup.json" was written by an older version of the app (schema v1)');
+    expect(text).toContain('no upgrade path');
+    expect(text).toContain('Nothing in your workspace was changed.');
+    expect(text).toContain('Pick another backup.');
+    expect(text).not.toContain('could not be read as a backup');
+    expect(text).not.toMatch(/half a backup/);
+  });
 });
