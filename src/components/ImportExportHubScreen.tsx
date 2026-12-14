@@ -75,6 +75,8 @@ import { useHubBackupActions } from './hub/useHubBackupActions';
 import { useHubImportActions } from './hub/useHubImportActions';
 import { ColdStoreModal } from './ColdStoreModal';
 import { CalendarImportModal } from './CalendarImportModal';
+import { buildCalendarImportBreedingWriter } from './calendarImportWrite';
+import type { WorkspaceStore } from '../hooks/workspaceStore/storeFacades';
 import { normalizeCalendarImportSettings } from '../domain/calendarImportSettings';
 import { SampleDataNudges } from './SampleDataNudges';
 
@@ -161,6 +163,13 @@ interface ImportExportHubScreenProps {
   onDeleteColdStoreBundle?: (coldKey: string) => Promise<void>;
   /** Removes every sample animal; offered by the pre-export nudge, never required to export. */
   onRemoveAllSampleData?: (() => void | Promise<void>) | undefined;
+  /**
+   * Saves an animal the calendar title names. With `writeCalendarBreeding` below, the hub's calendar
+   * review writes what the keeper confirmed; without either, that review stays read-only.
+   */
+  saveCalendarAnimal?: WorkspaceStore['saveAnimal'] | undefined;
+  /** The store's breeding cascade, so a confirmed row lands as a breeding record. */
+  writeCalendarBreeding?: WorkspaceStore['logBreedingWithCascade'] | undefined;
 }
 
 export function ImportExportHubScreen({
@@ -190,6 +199,8 @@ export function ImportExportHubScreen({
   onDownloadColdStoreBundle,
   onDeleteColdStoreBundle,
   onRemoveAllSampleData,
+  saveCalendarAnimal,
+  writeCalendarBreeding,
 }: ImportExportHubScreenProps) {
   const {
     syncConflicts: syncConflictsProp,
@@ -304,6 +315,16 @@ export function ImportExportHubScreen({
   );
   const [binderIncludeArchived, setBinderIncludeArchived] = useState(false);
   const [showCalendarImport, setShowCalendarImport] = useState(false);
+  // The hub's calendar review writes through the same writer as the Settings calendar section: the
+  // animal the title names is saved first, then the breeding goes through the store's cascade.
+  const createCalendarBreedings = useMemo(
+    () =>
+      buildCalendarImportBreedingWriter({
+        saveAnimal: saveCalendarAnimal,
+        logBreedingWithCascade: writeCalendarBreeding,
+      }),
+    [saveCalendarAnimal, writeCalendarBreeding]
+  );
   const [exporterFeedback, setExporterFeedback] = useState<{
     message: string;
     warnings: string[];
@@ -781,13 +802,14 @@ export function ImportExportHubScreen({
         onClose={() => setShowColdStoreModal(false)}
       />
 
-      {/* Calendar review: no `onCreateBreedings`, because this door only inspects a file. */}
+      {/* Calendar review: it writes only the rows the keeper confirmed, through the store's cascade. */}
       <CalendarImportModal
         open={showCalendarImport}
         onClose={() => setShowCalendarImport(false)}
         speciesProfiles={snapshot.speciesProfiles}
         animals={snapshot.animals}
         settings={normalizeCalendarImportSettings(snapshot.settings.calendarImport)}
+        onCreateBreedings={createCalendarBreedings}
       />
     </div>
   );

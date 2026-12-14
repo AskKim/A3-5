@@ -128,7 +128,8 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `BreedingScreen.tsx` | The breeding workspace: pair selection, possible coat colours, logging. |
 | `BreedingCalendarPanel.tsx` | The offline month calendar with moon phases and the opt-in weather strip. |
 | `CalendarIntegrationModals.tsx` | Google Calendar dispatch dialogs and their offline fallback. |
-| `CalendarImportModal.tsx` | Calendar-import review: matched rows from an `.ics` file or from entries a caller already fetched (`initialEvents`, same matcher), every entry behind one checkbox, a picker for what did not match, and an injected `onCreateBreedings` write path that creates breedings only for confirmed rows (read-only when the host supplies none). |
+| `CalendarImportModal.tsx` | Calendar-import review: matched rows from an `.ics` file or from entries a caller already fetched (`initialEvents`, same matcher), every entry behind one checkbox, three answers per row (use a herd animal, create the animal the title names, or skip), a named count of the rows that stay behind, and an injected `onCreateBreedings` write path that creates breedings only for confirmed rows (read-only when the host supplies none). |
+| `calendarImportWrite.ts` | The one writer behind both calendar-review doors: saves the animal a title names (name and species from the row), then writes the breeding through the store's cascade so it reaches the Breeding page's month grid. |
 | `CoatExplorerSandbox.tsx` | What-if pairing playground for coat colours. |
 | `ColoredGenotypeDisplay.tsx` | Colour-coded genotype rendering with its legend. |
 | `ColorGeneticsNotice.tsx` | The inline "this is a prediction, not a certainty" note. |
