@@ -41,8 +41,9 @@ import {
   centralStamp,
   isCentralClock,
   oneLine,
+  PERSON_AUTHORS,
   resolveAuthor,
-  WIRE_AUTHORS,
+  resolvePerson,
   WireRefusal,
 } from './teamWire';
 
@@ -50,8 +51,8 @@ import {
 export const ASK_DIR = 'docs/agent/team/ask';
 /** The generated index page, repo-relative and posix. */
 export const ASK_INDEX_PATH = `${ASK_DIR}/INDEX.md`;
-/** The roster is the wire's roster: the same six people, the same short names. */
-export const ASK_AUTHORS = WIRE_AUTHORS;
+/** The roster is the six people: the wire's shared `chats` file has no ask file of its own. */
+export const ASK_AUTHORS = PERSON_AUTHORS;
 /** The clock and plain-text helpers are the wire's, reused so both channels read a stamp the same way. */
 export { centralStamp, isCentralClock, isWireAuthor, oneLine, resolveAuthor, WireRefusal } from './teamWire';
 export type AskAuthor = (typeof ASK_AUTHORS)[number];
@@ -166,7 +167,7 @@ export function parseAskEntries(text: string, file: string): AskEntry[] {
       line: index + 1,
       heading: heading[1].trim(),
       clock,
-      author: resolveAuthor(writtenAuthor),
+      author: resolvePerson(writtenAuthor),
       writtenAuthor,
       question: '',
       answer: '',
