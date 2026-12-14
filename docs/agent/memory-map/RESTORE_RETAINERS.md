@@ -84,3 +84,68 @@ cleanly), so this table does not claim them.
   pay after running the same work, and a reload drops all of it.
 - Re-read the pair with the same recipe before and after any change here; the numbers above belong to
   the build described under "How the two readings were taken" and to no other.
+
+### Naming the third copy — the allocation-stack attempt
+
+Taken 2026-12-14 on the keeper build (`npm run build`, base `/`), 390 × 844, the same 427-animal seed,
+one restore of the hub's own timestamped `.JSON` backup. One snapshot this time, with
+`HeapProfiler.startTrackingHeapObjects({ trackAllocations: true })` started on the hub before the
+restore and the snapshot taken while the tracker was still on — stopping the tracker first throws the
+stacks away, which the first attempt did. Forced collection and a 900 ms settle before the snapshot.
+
+| Reading | Value |
+| --- | --- |
+| `performance.memory.usedJSHeapSize` before tracking | 9.2 MB |
+| `performance.memory.usedJSHeapSize` after the restore | 11.8 MB |
+| Snapshot nodes | 237,509 |
+| Nodes carrying an allocation trace | 41,157 |
+| Animal-shaped objects | 1,283, of which 448 predate tracking |
+| Arrays of 427 entries | 11 |
+
+**The stacks did not separate the three copies.** The frames that came back name no app function:
+they read like `space-y-4 @209782:33059` and `6127 @:298`, which are bundled positions and minified
+names, and 448 of the 1,283 animal objects were allocated before tracking began (page load, before the
+hub was even open). Reading the trace tree is not a usable attribution in a minified keeper build.
+
+What reading would settle it, in order of cost:
+
+1. A build with no minification and its source maps: `npx vite build --minify false`, then the same
+   snapshot; frames then carry file, function and line.
+2. A tagged run: put the parsed snapshot on a global for one instrumented run
+   (`globalThis.__probe = nextSnapshot`) and check whether the `Object.animals` copies drop from three
+   to two when it is released. This needs a code edit and was not done.
+
+### What the snapshot does name
+
+The eleven arrays of 427 entries, and the object that holds each, read straight from the retainer side
+of the snapshot:
+
+| Array held by | Copies | Held in turn by |
+| --- | --- | --- |
+| `Object.animals` | 3 | one `object:Ae [options]`, which is held by `object:Ae [backHandlers]` |
+| `Object.children` | 2 | the same kind of `Ae` object |
+| a React context scope (`scope @84077`) | 1 | a closure |
+| `<select id="_r_2_-pedigree-animal-select">` option collection | 1 | the pedigree screen's animal picker, still mounted |
+
+So the three copies of the herd are three `animals` properties, and one holder object (the minified
+`Ae`, an option/handler carrier) keeps all three alive.
+
+### Readers checked, and the verdict
+
+Read in this tree, by name:
+
+- `src/hooks/workspaceStore/backupImportController.ts` — `replaceWorkspace` builds `nextSnapshot`,
+  calls `ports.replaceSnapshot(nextSnapshot)` and then `await ports.reloadFromAdapter()`; the parsed
+  copy is a local that no screen receives.
+- `src/hooks/useWorkspaceStore.ts` — `restorePorts.replaceSnapshot` is
+  `adapterRef.current!.replaceSnapshot(snap)`, a write, not a retained state slot.
+- `src/hooks/workspaceStore/speciesSelectors.ts` — `selectSpeciesPhotoIndex` reads the store snapshot.
+- The pedigree screen reads `snapshot.animals` for its `<select>` (the option collection above).
+- The hub's `syncConflicts` is built from the store snapshot, not from a parsed backup.
+
+**Verdict: the parsed backup copy is the spare one.** No screen, save path or export path reads it
+after `reloadFromAdapter()`. The snapshot does not yet prove which of the three `Object.animals`
+arrays it is, so this is a named candidate, not a proven removal. What a fix would touch:
+`backupImportController.replaceWorkspace`, releasing `nextSnapshot` before the reload and making the
+same call with the probe global in place to watch the copies go from three to two. No code was
+changed in this turn.
