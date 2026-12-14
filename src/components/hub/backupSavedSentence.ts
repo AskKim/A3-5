@@ -1,0 +1,63 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The one sentence the hub says after a complete archive is saved. It names the
+ * animals, the photo files and the size. It names binder files only when this build can make them, so a
+ * keeper whose binder module is off is never told about a binder they cannot have.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * `buildCompleteArchiveSavedLine` is the saved line for both the plain and the encrypted complete
+ * archive, in one place so the two cannot drift apart. The binder clause is gated on
+ * `binderExportEnabled` AND a count above zero: with `binder-export` hidden the clause is absent, and
+ * the sentence still reads whole. Defect BIND-1: the line named binder files while the module was off.
+ *
+ * Pure and dependency-free on purpose — the test is a string test, no DOM and no build.
+ */
+
+export interface CompleteArchiveSavedLineInput {
+  /** The file the keeper receives, e.g. `pedigree-archive-2026-12-14-0617.zip`. */
+  readonly filename: string;
+  readonly animalCount: number;
+  readonly photoCount: number;
+  /** Binder files the archive really holds; 0 when the binder exporter is off. */
+  readonly binderCount: number;
+  /** True only when the binder export is available in this build (`isAppRouteEnabled('binder-export')`). */
+  readonly binderExportEnabled: boolean;
+  /** The size words, already formatted, e.g. `412 KiB`. */
+  readonly sizeText: string;
+  /** The skipped-photo note, already formatted with its leading separator, or `''`. */
+  readonly skippedPhotoNote: string;
+  /** True when the download was encrypted, which the line names first. */
+  readonly encrypted?: boolean;
+}
+
+function binderFileWord(count: number): string {
+  return `${count} Binder .HTM file${count === 1 ? '' : 's'}`;
+}
+
+/**
+ * Builds the saved line for a complete archive.
+ *
+ * @param input The counts, the file name and the build's binder availability
+ * @returns The sentence the hub shows, e.g.
+ *   `Saved pedigree-archive-2026-12-14-0617.zip (12 animals · 5 photo files · 412 KiB).`
+ */
+export function buildCompleteArchiveSavedLine(input: CompleteArchiveSavedLineInput): string {
+  const {
+    filename,
+    animalCount,
+    photoCount,
+    binderCount,
+    binderExportEnabled,
+    sizeText,
+    skippedPhotoNote,
+    encrypted = false,
+  } = input;
+
+  const parts = [`${animalCount} animals`, `${photoCount} photo files`];
+  if (binderExportEnabled && binderCount > 0) parts.push(binderFileWord(binderCount));
+  parts.push(sizeText);
+
+  return `Saved ${encrypted ? 'encrypted ' : ''}${filename} (${parts.join(' · ')}${skippedPhotoNote}).`;
+}

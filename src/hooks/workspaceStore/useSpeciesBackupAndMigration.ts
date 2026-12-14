@@ -90,7 +90,7 @@ export async function exportTimestampedSpeciesBackupAction(
   void deps.recordBackupExport('zip', filename);
   deps.notify(
     `Saved ${speciesName} backup archive: ${filename} (${archive.animalCount} animals, ${archive.photoCount} photos, records CSV${
-      archive.binderCount > 0 ? ', Printable Binder included' : ''
+      isAppRouteEnabled('binder-export') && archive.binderCount > 0 ? ', Printable Binder included' : ''
     })`
   );
 }
