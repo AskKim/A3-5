@@ -181,6 +181,9 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
   const [fitZoom, setFitZoom] = useState<number>(1);
   const [printBlockedMessage, setPrintBlockedMessage] = useState<string | null>(null);
   const [printFitScale, setPrintFitScale] = useState<number | null>(null);
+  // A document that is not a pedigree brings its own sentence for a small fit (the task list does),
+  // so the blank-template wording naming generations never reaches a keeper printing another sheet.
+  const [printFitNote, setPrintFitNote] = useState('');
   const [printFitSheetWidth, setPrintFitSheetWidth] = useState<number | null>(null);
   const [printFitDepth, setPrintFitDepth] = useState<number | null>(null);
   const [fileActionBusy, setFileActionBusy] = useState<PrintPreviewFileActionKind | null>(null);
@@ -410,6 +413,9 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
       }
     }
     setPrintFitScale(nextPrintFit);
+    setPrintFitNote(
+      doc.querySelector('meta[name="workspace-print-fit-note"]')?.getAttribute('content') ?? ''
+    );
     setPrintFitSheetWidth(nextPrintSheetWidth);
     setPrintFitDepth(nextPrintDepth);
 
@@ -826,7 +832,8 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
     printBlockedMessage,
     printFitNotice:
       printFitScale !== null && printFitScale < MIN_READABLE_BLANK_PRINT_SCALE
-        ? `${
+        ? printFitNote ||
+          `${
             printFitDepth ? `At ${printFitDepth} generations this` : 'This'
           } sheet prints at ${Math.round(printFitScale * 100)}% to fit on one page. The writing lines are ${
             printFitScale < 0.6 ? 'very small' : 'small'
