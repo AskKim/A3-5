@@ -553,16 +553,16 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         evidence: [{ path: 'src/storage/cloudAppFolderSync.ts', contains: 'AppFolder' }],
       },
       {
-        id: 'account-windows-oauth-redirect',
-        title: 'Add the Windows loopback redirect URI to the Google OAuth client',
+        id: 'account-sign-in-redirect-uris',
+        title: 'Register every sign-in redirect URI in the Google OAuth client, in one sitting',
         summary:
-          'The Windows shell signs in through the system browser and returns to a loopback address. Google only accepts a redirect URI that is registered on the client, so the shell sign-in cannot be tested until this is added.',
+          'Google only accepts a redirect URI that is registered on the client. Two are needed and neither is registered yet: the Windows shell returns to a loopback address, and the Android wrapper returns through Chrome Custom Tabs. Both are collected here so they can be done together rather than one at a time.',
         action:
-          'In the Google Cloud console, open the OAuth client the app already uses and add `http://127.0.0.1` with the port the shell picks as an authorised redirect URI. Do not create a second client and do not paste a client secret anywhere.',
+          'In the Google Cloud console, open the OAuth client the app already uses. Add `http://127.0.0.1` with the port the Windows shell picks. Add the Android redirect URI once the wrapper handler lands, which is the address `android-wrapper/` returns to after Custom Tabs. Do not create a second client and do not paste a client secret anywhere.',
         doneWhen:
-          'A sign-in started from the Windows shell returns to the app and the calendar or cloud folder connects.',
+          'A sign-in started from the Windows shell and a sign-in started from the Android app both return to the app, and the calendar or cloud folder connects on each.',
         tier: 'hard',
-        note: 'Held by the Phase 1 row in `docs/plans/workorder-windows-installer.yaml`.',
+        note: 'Held by the Phase 1 row in `docs/plans/workorder-windows-installer.yaml`. The Android half also needs the wrapper handler, which is a stub today: `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/ExternalNavigationBridge.kt`, `onOAuthRedirectIntent`.',
         evidence: [{ path: 'src/utils/googleCalendarClient.ts', contains: 'redirect_uri' }],
       },
     ],
