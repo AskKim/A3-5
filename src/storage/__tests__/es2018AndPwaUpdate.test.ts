@@ -268,6 +268,9 @@ describe('pwaUpdateManager (manual prompt gate & controllerchange handshake)', (
 
     const listeners: Record<string, Array<() => void>> = {};
     const mockSwContainer = {
+      // IMP-618 D: the reload guard acts only on a page that booted under a worker, so this page
+      // starts with one, as an installed app does.
+      controller: { state: 'activated' },
       addEventListener(event: string, fn: () => void) {
         listeners[event] = listeners[event] || [];
         listeners[event].push(fn);
