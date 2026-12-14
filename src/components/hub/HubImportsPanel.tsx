@@ -19,6 +19,7 @@ import type { PlatformImportPreview } from '../../domain/importers/importerTypes
 import { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
 import { ExternalImporterPanel } from '../ExternalImporterPanel';
+import { SaveFailureNotice } from '../SaveFailureNotice';
 import { PedigreeOcrScannerPanel } from '../PedigreeOcrScannerPanel';
 import type { Dispatch, FormEvent, RefObject, SetStateAction } from 'react';
 import type { DeviceCapabilityTierNumber, TierStoragePolicy } from '../../engine/primitives/deviceCapabilityProfile';
@@ -139,6 +140,8 @@ export function HubImportsPanel({
           {importFeedback}
         </div>
       )}
+
+      <SaveFailureNotice scope="import" />
 
       {/* Part 2A: Native System Imports */}
       <div className="space-y-4">

@@ -18,6 +18,7 @@ import {
   type SpeciesProfile,
 } from '../../domain/models';
 import { formatPairingLabel } from '../../domain/pairingLabel';
+import { SaveFailureNotice } from '../SaveFailureNotice';
 
 export interface SpeciesBreedingsBlockProps {
   blockKey: string;
@@ -141,6 +142,7 @@ export function SpeciesBreedingsBlock({
           </div>
         </>
       )}
+      <SaveFailureNotice scope="breeding" />
     </section>
   );
 }

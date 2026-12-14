@@ -99,7 +99,7 @@ Kim's choice, one line each:
   view, already styled and dismissible, but the long message must be shortened and the full text
   needs a "Details" door.
 
-No choice is made here. This page records; the fix is a separate job.
+Kim chose **A**. The fix landed: `src/app/saveFailureNoticeStore.ts` remembers the failed save and `src/components/SaveFailureNotice.tsx` draws the short "Not saved. Open the warning." line once per save area, sticking to the bottom of that area inside its card, above the phone's bottom bar. "Open the warning" scrolls the banner into view and focuses it. The line clears when a later save succeeds, or when the banner's Dismiss is used. Measured after the fix at 390 wide on the cages card: the line drew at 738 to 780 px in an 844 px screen, with the bottom bar starting at 788 px; before the fix the same failure drew the banner 1,505 px above the screen.
 
 ### Numbers and the build stamp
 

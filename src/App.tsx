@@ -1350,6 +1350,8 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               {store.errorMessage && (
                 <div
                   role="alert"
+                  data-save-failure-banner=""
+                  tabIndex={-1}
                   className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-3 text-xs font-medium flex flex-wrap items-center justify-between gap-3"
                 >
                   <div className="flex items-start gap-2 min-w-0 flex-1">
