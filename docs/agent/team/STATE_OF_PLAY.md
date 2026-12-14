@@ -29,3 +29,5 @@ The dev site is `askkim.github.io/A3-5/`. Dev builds are no-index; the live buil
 Not verified: the delete-in-use dialog and the certificate screens on a real screen, and the tier limits against a real 25 percent-image workspace. Kim's installed app is behind the repo, so her screen cannot prove a fix.
 
 An assistant on another account cannot open another assistant's folder or chats. This folder is the shared record instead.
+
+The branch `freebuff/3bd52159473ec2ed6d199d8f` carries 31 unlanded commits from other chats, and nobody claims them, so do not land that branch whole: a bulk landing would put code on `main` that no one has read. It is left in place as a record, not as a landing.
