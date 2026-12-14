@@ -1669,7 +1669,8 @@ export function GrowthAndSurvivalLab({
           {parentSummaries.length === 0 ? (
             <div className="p-6 text-center rounded-xl border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]">
               No settled {speciesProfile.name.toLowerCase()} litters recorded yet for{' '}
-              {roleLabel.toLowerCase()}s.
+              {roleLabel.toLowerCase()}s. A breeding settles once its status is past Planned in the
+              Breeding Ledger — record an outcome there to see this ranking.
             </div>
           ) : (
             <SurvivalParentPerformancePanel
