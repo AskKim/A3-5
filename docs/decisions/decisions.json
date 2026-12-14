@@ -1379,6 +1379,15 @@
       "level": "rule",
       "status": "active",
       "where": "scripts/chunk-budget.json"
+    },
+    {
+      "id": "2026-12-13-database-one-owner-opfs-db-lane",
+      "decidedOn": "2026-12-13",
+      "decision": "The saved database has exactly one owner, `src/storage/databaseStore.ts`, and one save path. Every read and every save of the database image goes through it, and no caller keeps its own copy. The image lives in OPFS under `/db/pedigree_master.sqlite`. Where OPFS or `createWritable` is missing, the same interface writes the same image to the IndexedDB key the app already used, and the device card names the lane in use. A save writes, reads the file back and compares it byte for byte before the app reports it saved; a save that does not hold restores the previous bytes and raises a named error. A reset clears `/db` only and never the OPFS root, `/tmp`, `/backups` or `/cold`. One `storage` change event follows every committed write and every clear. An existing IndexedDB copy is copied into `/db` once and compared byte for byte; the old copy is left in place, unread, until a verified migration has run, and a second open sees the marker and changes nothing. The rule is the lane choice and the one owner; the code depends on both.",
+      "why": "Kim made this decision before the V3 tag, because two copies of the database made a keeper see rows that were not there: Clear reported nothing to clear while 20,000 stress rows existed, a Small run wrote 361 rows while the Herd screen showed 20,000 from an older run, and an edit could be saved and then be gone or stale. One owner for the database, because two copies caused a keeper to see rows that were not there. The old IndexedDB copy stays readable until the verified migration has run, so an older build on the same device is never locked out of its own herd.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/storage/databaseStore.ts"
     }
   ]
 }

@@ -20,7 +20,11 @@ import {
   resetForegroundTransferLeasesForTests,
 } from './browserProbes';
 
-export type OpfsNamespace = 'tmp' | 'backups' | 'cold';
+/**
+ * The OPFS folders the app owns. `db` holds the one database image; it is the only folder the
+ * database owner writes, and every other folder is out of its reach.
+ */
+export type OpfsNamespace = 'tmp' | 'backups' | 'cold' | 'db';
 
 export interface OpfsWritableStream {
   write(data: string | Uint8Array | ArrayBuffer | Blob): Promise<void>;
