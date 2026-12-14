@@ -35,6 +35,11 @@ No raw browser error reaches the keeper, and no button stays stuck.
 - **Chat:** `71fde116d088e5696e4c8104`, workspace `/workspace/chats/71fde116d088e5696e4c8104`.
 - **Branch:** `fix/f10-2-share-htm`, cut from `origin/main` at `df552592e`. Not `main`, not landed.
   The fix commit is `501a7eb4c`; the wording tweak, this page and its two index rows follow it.
+- **`main` moved while this ran:** `origin/main` reached `e521ead8e` (the CSV import fixes and two
+  other docs branches, both touching `docs/README.md` and `docs/agent/README.md`). It is merged in as
+  `935430b4b`; the only conflict was those two index lists, resolved by keeping this page's row and
+  the rows `main` added, and by taking `main`'s newer `V3_TAG.md` line. Gates were re-run on that
+  merge and are green, so the branch is ready for the owner's landing.
 - **Job:** fix F10-2 in the row table of
   [`docs/agent/FIRST_TEN_MINUTES_2026-12-14.md`](../FIRST_TEN_MINUTES_2026-12-14.md) — `Share .HTM`
   leaves `Sharing...` for ever and disables both downloads. Written first as a failing test, then fixed,
