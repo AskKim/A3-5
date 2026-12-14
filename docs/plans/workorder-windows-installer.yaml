@@ -1,0 +1,18 @@
+goal: Build a Tauri v2 Windows installer (.exe/.msi/portable) in desktop-wrapper/ with full parity for existing app features and Windows desktop extras.
+status:
+  - [TODO] desktop-wrapper/src-tauri/ | Scaffold Tauri v2 Windows shell (single-instance, window-state, system tray, optional start-minimized, native theme/Ctrl-zoom, NSIS/MSI/portable targets)
+  - [TODO] desktop-wrapper/src-tauri/src/ | Implement bridge_export_binary (Save As for .ics/backups/PDFs), bridge_print_document (all print previews + saved printer), and bridge_open_external (external/mailto links)
+  - [TODO] src/utils/googleCalendarClient.ts | Add Tauri system-browser OAuth with 127.0.0.1 loopback redirect via bridge_open_external for Google Calendar and Cloud Folder PKCE
+  - [TODO] src/engine/bridge/desktopBridgeAdapter.ts | Keep Option A SQLite+OPFS on Windows (hasStorageBridge false), wire native folder picker for localSyncFolderHandles and vetDocsFolder, and hide PwaInstallBanner/PWAInstallButton/BackupInstallShortcutsSection
+  - [TODO] src/storage/reminderScheduler.ts | Route task alarms to tauri-plugin-notification, add scheduled/on-exit local backup trigger, and add Open Backups/Logs Folder action
+  - [TODO] desktop-wrapper/src-tauri/tauri.conf.json | Verify tesseract.js OCR workers, webcam QR getUserMedia, and Back/Forward history under cspMetaPlugin; add drag-and-drop import, file associations, and taskbar Jump List
+  - [TODO] src/engine/storage/lanWebRtcTransport.ts | Add Windows LAN mDNS discovery helper, USB backup drive detection, multi-window print preview, and NSIS local-sync firewall rule
+  - [TODO] .github/workflows/build-windows-installer.yml | Add manual workflow_dispatch Windows CI (windows-latest) building .exe/.msi/portable + tauri-plugin-updater config + docs/decisions/decisions.json row
+constraints:
+  - Never convert the React + Vite + TypeScript PWA; desktop-wrapper/ is a thin Tauri v2 shell serving root dist/ (base '/').
+  - Preserve @engine/@features/@domain/@app boundaries; desktop bridge detection stays in src/engine/bridge/desktopBridgeAdapter.ts.
+  - Keep desktop-wrapper/ compact (gitignore Rust target/) so AI Studio 1,000-file cap and A3-5/main -> Pedigree/main sync stay safe; never touch release or deploy-pages.yml.
+  - Option A storage on Windows: keep SQLite WASM + OPFS in WebView2; exportPortableStorageBundle preserves two-way migration if switching to NativeBridgeStorageAdapter later.
+decisions: Tauri v2 in desktop-wrapper/ with Option A (SQLite WASM + OPFS in WebView2), system-browser loopback OAuth, and manual windows-latest CI builds.
+verified: tsc=pending | test=pending | build=pending
+next_action: Claim this work order and scaffold desktop-wrapper/src-tauri/ with Tauri v2 config (single-instance, window-state, tray, NSIS/MSI/portable targets).
