@@ -105,6 +105,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `grandChampionLabel.ts` | One Grand Champion string — the stored number normalised once, for both the HTML sheet and the PDF. |
 | `pedigreePrintStyles.ts` | Print colours, borders and layout presets. |
 | `batchPrint.ts` | Many documents (pedigrees, cage cards) in one pass. |
+| `taskListPrint.ts` | The paper copy of a species task list: one Letter portrait sheet, open chores only, soonest due first, each with a wide tick box and a blank writing line; overdue chores say "3 days late" in words. |
 | `alternativeCertificates.ts` | Printable certificates for cases the standard form does not cover. |
 | `shareablePedigreeCard.ts` | A stand-alone pedigree card as one file. |
 | `qrCode.ts` | Offline QR generation and the record-transfer links inside them. |
