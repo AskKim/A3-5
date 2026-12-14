@@ -112,6 +112,69 @@ function countNewRecords(
   );
 }
 
+/**
+ * Animals whose weight the write filled in or changed. A spreadsheet's `Weight` column becomes
+ * `animal.weightGrams` and adds no care entry, so this is where a keeper's weights are counted: the
+ * animals, not the file's rows, decide the number, and a re-import of the same weight adds none.
+ */
+function countWeightsLanded(before: WorkspaceSnapshot, after: WorkspaceSnapshot): number {
+  const weightBefore = new Map(before.animals.map((animal) => [animal.id, animal.weightGrams]));
+  let landed = 0;
+  for (const animal of after.animals) {
+    if (animal.weightGrams <= 0) continue;
+    const was = weightBefore.get(animal.id);
+    if (was === undefined || was !== animal.weightGrams) landed += 1;
+  }
+  return landed;
+}
+
+/** Sire and dam links among the animals a snapshot holds. */
+function countParentLinks(snapshot: WorkspaceSnapshot): number {
+  const ids = new Set(snapshot.animals.map((animal) => animal.id));
+  let links = 0;
+  for (const animal of snapshot.animals) {
+    if (animal.sireId && ids.has(animal.sireId)) links += 1;
+    if (animal.damId && ids.has(animal.damId)) links += 1;
+  }
+  return links;
+}
+
+/** Parent links the write added: what the herd holds now, less what it held before. */
+function countParentLinksLanded(before: WorkspaceSnapshot, after: WorkspaceSnapshot): number {
+  return Math.max(0, countParentLinks(after) - countParentLinks(before));
+}
+
+/** What one merge added to the herd, in the numbers the import toast is allowed to print. */
+export interface PlatformImportGained {
+  readonly animals: number;
+  readonly parentLinks: number;
+  readonly weights: number;
+  readonly breedings: number;
+  readonly careJournalEntries: number;
+}
+
+function countOf(count: number, one: string, many: string): string {
+  return `${count} ${count === 1 ? one : many}`;
+}
+
+/**
+ * The sentence a keeper reads after a merge. Every number is something the write added, and every
+ * zero names what it is zero of in the words the screens use (`care journal`, not `logs`), so a
+ * keeper is never told zero while the data moved.
+ */
+export function describePlatformImportComplete(
+  platformName: string,
+  gained: PlatformImportGained
+): string {
+  return (
+    `${platformName} import complete: ${countOf(gained.animals, 'new animal', 'new animals')} ` +
+    `(${countOf(gained.parentLinks, 'parent link', 'parent links')}), ` +
+    `${countOf(gained.weights, 'weight', 'weights')} saved on the animals, ` +
+    `${countOf(gained.breedings, 'breeding', 'breedings')}, ` +
+    `${countOf(gained.careJournalEntries, 'care journal entry', 'care journal entries')}`
+  );
+}
+
 interface BackupFileTransfers {
   applyPlatformImportPreview: (
     preview: PlatformImportPreview,
@@ -364,19 +427,27 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
               : '';
           // The same sentences the native restore prints, so neither door loses a value in silence.
           const warningNote = preview.warnings.join(' ');
+          // The counts are read from the two snapshots, so the toast and the hub report what the herd
+          // gained rather than what the file offered: a second import of the same file adds nothing
+          // and says so, and the weights a spreadsheet stores on the animals get their own number.
+          const gained: PlatformImportGained = {
+            animals: countNewRecordIds(currentSnapshot.animals, finalSnapshot.animals),
+            parentLinks: countParentLinksLanded(currentSnapshot, finalSnapshot),
+            weights: countWeightsLanded(currentSnapshot, finalSnapshot),
+            breedings: countNewRecordIds(currentSnapshot.breedings, finalSnapshot.breedings),
+            careJournalEntries: countNewRecordIds(currentSnapshot.careLogs, finalSnapshot.careLogs),
+          };
           notify(
-            `${preview.platformName} import complete: ${resolvedAnimals.length} animals (${preview.parentLinksResolved} parent links), ${preview.breedings.length} breedings, ${preview.careLogs.length} logs${photoSummary}${newSpSummary}.${removedSampleNote}${
-                  warningNote && ` ${warningNote}`
-                }${
-                  flagRes.alertMessage ? ` ${flagRes.alertMessage}` : ''
-                }`
+            `${describePlatformImportComplete(preview.platformName, gained)}${photoSummary}${newSpSummary}.${removedSampleNote}${
+              warningNote && ` ${warningNote}`
+            }${
+              flagRes.alertMessage ? ` ${flagRes.alertMessage}` : ''
+            }`
           );
-          // The counts are read from the two snapshots, so the hub reports what the herd gained
-          // rather than what the file offered: a second import of the same file adds nothing and
-          // says so.
           return {
             platformName: preview.platformName,
-            animalCount: countNewRecordIds(currentSnapshot.animals, finalSnapshot.animals),
+            animalCount: gained.animals,
+            weightCount: gained.weights,
             recordCount: countNewRecords(currentSnapshot, finalSnapshot),
           };
         } catch (err) {

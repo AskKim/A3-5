@@ -94,17 +94,44 @@ describe('the sentence a keeper reads after an external import', () => {
       describeImportApplied({
         platformName: 'Universal Pedigree / Spreadsheet',
         animalCount: 5,
+        weightCount: 0,
         recordCount: 9,
       })
     ).toBe('Import worked: 5 animals and 9 records added from Universal Pedigree / Spreadsheet.');
     expect(
-      describeImportApplied({ platformName: 'Spreadsheet', animalCount: 1, recordCount: 1 })
+      describeImportApplied({
+        platformName: 'Spreadsheet',
+        animalCount: 1,
+        weightCount: 0,
+        recordCount: 1,
+      })
     ).toBe('Import worked: 1 animal and 1 record added from Spreadsheet.');
+  });
+
+  // F10-7. The weights that land on the animals are neither records nor nothing: they are the one
+  // thing the keeper brought, so the sentence names them instead of printing `0 records`.
+  it('names the weights a spreadsheet brought instead of a zero', () => {
+    expect(
+      describeImportApplied({
+        platformName: 'Spreadsheet & JSON Pedigree Importer',
+        animalCount: 5,
+        weightCount: 5,
+        recordCount: 0,
+      })
+    ).toBe('Import worked: 5 animals and 5 weights added from Spreadsheet & JSON Pedigree Importer.');
+    expect(
+      describeImportApplied({ platformName: 'Spreadsheet', animalCount: 0, weightCount: 2, recordCount: 0 })
+    ).toBe('Import worked: 2 weights added from Spreadsheet.');
   });
 
   it('says a file whose rows are already here added nothing, not "0 animals"', () => {
     expect(
-      describeImportApplied({ platformName: 'Spreadsheet', animalCount: 0, recordCount: 0 })
+      describeImportApplied({
+        platformName: 'Spreadsheet',
+        animalCount: 0,
+        weightCount: 0,
+        recordCount: 0,
+      })
     ).toBe(
       'Import worked, but nothing new was added: every animal in Spreadsheet is already in your herd.'
     );
@@ -146,6 +173,7 @@ describe('the sentence a keeper reads after an external import', () => {
     const onCommitImport = vi.fn(async () => ({
       platformName: 'Universal Pedigree / Spreadsheet',
       animalCount: 3,
+      weightCount: 3,
       recordCount: 4,
     }));
 
@@ -172,6 +200,7 @@ describe('the sentence a keeper reads after an external import', () => {
     expect(onImportCommitted).toHaveBeenCalledWith({
       platformName: 'Universal Pedigree / Spreadsheet',
       animalCount: 3,
+      weightCount: 3,
       recordCount: 4,
     });
   });
