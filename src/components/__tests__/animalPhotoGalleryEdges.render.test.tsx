@@ -483,3 +483,62 @@ describe('AnimalPhotoGallery — decoded photo cap', () => {
     expect(revoke).toHaveBeenCalledTimes(photos.length);
   });
 });
+
+describe('AnimalPhotoGallery — the payload is released when the profile is left', () => {
+  const gallery = (props: {
+    animal: typeof animal;
+    photos: AnimalPhoto[];
+    onLoadFullPhoto: (id: string) => Promise<string | null>;
+    onReleaseFullPhoto: (id: string) => void;
+  }) => (
+    <AnimalPhotoGallery
+      animal={props.animal}
+      photos={props.photos}
+      onLoadFullPhoto={props.onLoadFullPhoto}
+      onReleaseFullPhoto={props.onReleaseFullPhoto}
+      onAddPhotos={vi.fn()}
+      onSetPrimary={vi.fn()}
+      onUpdateCaption={vi.fn()}
+      onDeletePhoto={vi.fn()}
+    />
+  );
+
+  it('releases on leave and reads the photo back from storage on re-entry', async () => {
+    const storage = new Map<string, string>([['p1', 'blob:from-storage-p1']]);
+    const onLoadFullPhoto = vi.fn(async (id: string) => storage.get(id) ?? null);
+    const onReleaseFullPhoto = vi.fn();
+    const photos = [makePhoto('p1', { dataUrl: '', caption: 'The one photo' })];
+
+    const first = render(
+      gallery({ animal, photos, onLoadFullPhoto, onReleaseFullPhoto })
+    );
+    await waitFor(() => expect(onLoadFullPhoto).toHaveBeenCalledTimes(1));
+    expect(onReleaseFullPhoto).not.toHaveBeenCalled();
+
+    // Step out of the profile: the payload is let go, and storage still has it.
+    first.unmount();
+    expect(onReleaseFullPhoto).toHaveBeenCalledWith('p1');
+    expect(storage.get('p1')).toBe('blob:from-storage-p1');
+
+    // Back in: the photo has to come from storage again, which is the proof that it was released.
+    render(gallery({ animal, photos, onLoadFullPhoto, onReleaseFullPhoto }));
+    await waitFor(() => expect(onLoadFullPhoto).toHaveBeenCalledTimes(2));
+    const shown = screen.getAllByAltText('The one photo')[0];
+    await waitFor(() => expect(shown.getAttribute('src')).toBe('blob:from-storage-p1'));
+  });
+
+  it('releases the photo it left when the animal changes inside the profile', async () => {
+    const onLoadFullPhoto = vi.fn(async (id: string) => `blob:${id}`);
+    const onReleaseFullPhoto = vi.fn();
+    const photos = [makePhoto('p1', { dataUrl: '', caption: 'Left behind' })];
+    const other = { ...animal, id: 'animal-two', name: 'Another Doe' };
+
+    const { rerender } = render(
+      gallery({ animal, photos, onLoadFullPhoto, onReleaseFullPhoto })
+    );
+    await waitFor(() => expect(onLoadFullPhoto).toHaveBeenCalledWith('p1'));
+
+    rerender(gallery({ animal: other, photos: [], onLoadFullPhoto, onReleaseFullPhoto }));
+    expect(onReleaseFullPhoto).toHaveBeenCalledWith('p1');
+  });
+});

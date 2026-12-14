@@ -50,6 +50,13 @@ interface AnimalPhotoGalleryProps {
   photos: AnimalPhoto[];
   optimizationPresetId?: ImageOptimizationPresetId;
   onLoadFullPhoto?: (photoId: string) => Promise<string | null>;
+  /**
+   * Drops this photo's payload from the app's photo cache. The gallery calls it for every photo it
+   * lets go — evicted from the window, left with the animal, or left with the profile — so the cache
+   * holds only photos some screen is showing. A photo let go this way is read from storage again
+   * when the profile is reopened.
+   */
+  onReleaseFullPhoto?: (photoId: string) => void;
   onAddPhotos: (
     payloads: Array<OptimizedImagePayload & { caption?: string }>
   ) => Promise<void> | void;
@@ -72,6 +79,7 @@ export function AnimalPhotoGallery({
   photos,
   optimizationPresetId,
   onLoadFullPhoto,
+  onReleaseFullPhoto,
   onAddPhotos,
   onSetPrimary,
   onUpdateCaption,
@@ -110,6 +118,9 @@ export function AnimalPhotoGallery({
 
   const captionPulseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hydratedUrlsRef = useRef<Record<string, string>>({});
+  // A stable handle, so the unmount effect never re-runs because a caller passed a new closure.
+  const onReleaseFullPhotoRef = useRef(onReleaseFullPhoto);
+  onReleaseFullPhotoRef.current = onReleaseFullPhoto;
   const inFlightPhotoIdsRef = useRef<Set<string>>(new Set());
   const hydrationQueueRef = useRef<Promise<void>>(Promise.resolve());
   const isMountedRef = useRef(true);
@@ -127,8 +138,9 @@ export function AnimalPhotoGallery({
       if (captionPulseTimerRef.current !== null) {
         clearTimeout(captionPulseTimerRef.current);
       }
-      for (const url of Object.values(hydratedUrlsRef.current)) {
+      for (const [photoId, url] of Object.entries(hydratedUrlsRef.current)) {
         revokeBlobUrlIfNeeded(url);
+        onReleaseFullPhotoRef.current?.(photoId);
       }
       hydratedUrlsRef.current = {};
     };
@@ -138,8 +150,9 @@ export function AnimalPhotoGallery({
   useEffect(() => {
     inFlightPhotoIdsRef.current.clear();
     setHydratedUrls((prev) => {
-      for (const url of Object.values(prev)) {
+      for (const [photoId, url] of Object.entries(prev)) {
         revokeBlobUrlIfNeeded(url);
+        onReleaseFullPhotoRef.current?.(photoId);
       }
       hydratedUrlsRef.current = {};
       return {};
@@ -192,8 +205,9 @@ export function AnimalPhotoGallery({
           // may stay beside it; the rest are released here, not kept for the rest of the visit.
           const keep = Math.max(0, MAX_DECODED_GALLERY_PHOTOS - 1);
           const evicted = entries.slice(0, Math.max(0, entries.length - keep));
-          for (const [, evictedUrl] of evicted) {
+          for (const [evictedId, evictedUrl] of evicted) {
             revokeBlobUrlIfNeeded(evictedUrl);
+            onReleaseFullPhotoRef.current?.(evictedId);
           }
           const trimmed = entries.slice(-keep);
           const next = Object.fromEntries([...trimmed, [targetId, resolved]]);

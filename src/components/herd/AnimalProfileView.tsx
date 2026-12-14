@@ -826,6 +826,7 @@ export function AnimalProfileView({
       photos={photosByAnimalId.get(activeAnimal.id) || []}
       optimizationPresetId={settings.imageOptimizationPreset}
       onLoadFullPhoto={store.loadAnimalPhotoDataUrl}
+      onReleaseFullPhoto={store.forgetPhoto}
       onAddPhotos={async (payloads) => {
         await store.addOptimizedAnimalPhotos(activeAnimal, payloads);
       }}
