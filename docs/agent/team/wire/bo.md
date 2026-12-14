@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 02:19 CST — bo
+
+- Did: Built the first half of the JSON seed: docs/agent/memory-map/seed-backup.ts runs UniversalPedigreeImporter.parse over herd-large-427.csv and serialises with exportWorkspaceBackupJson, so [memory-map] seed backup written to /tmp/mm-seed/seed-backup.json (Active (300), 427 animals) printed 'seed backup written (Active (300), 427 animals)', 534 KB, no browser and no click; it refuses any count but 300.
+- Ref: commit (this one)
+- Do not repeat: The second half is a decision, not a script: the heap map measures the production keeper build, where every import.meta.env.DEV branch is folded out and the hub CSV control is gone with the importer module, so loading the .JSON with no click means an app seam (a global, a URL flag, or a module that replaces a keeper workspace with no confirmation). Do not add one quietly — it waits on Bea.
+
 ### 2026-12-14 02:06 CST — bo
 
 - Did: Wrote the red-test classification down as docs/agent/RED_TESTS.md: at 40bbe0915 the suite was 7,361 tests / 7,346 passed / 12 red, each one a landing whose test was not updated (Shows hidden in 05e4a3b15 = 6, E-Legs off and tasks added to deepLinkRoutes.ts in cc1c9ad12 = 4, the plain-sentence restore wording in c5e607e50/be32e2690 = 1, the cold-unpack rewrite in 428375c1b = 1), none order-dependent because each file fails alone; at e9b7a0dd8 the suite is 7,527 / 7,519 / 5 red and those 5 are a worktree artifact, the sql.js wasm resolving outside the worktree, with the same two files passing 9 of 9 in the real tree. Heap: seed.mjs builds the profile from the committed CSVs and measure.mjs starts the keeper build on 3001, which ran all eight steps from an empty scratch folder at 390 and 1280, but the seed imports through the hub CSV control and the keeper build hid the external importer at 16:15 UTC, so on today's build it stops with 'the Import / Export hub showed no Select CSV control'.

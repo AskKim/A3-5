@@ -178,3 +178,16 @@ the camera, and everything a phone keeps alive for an hour. Treat the table as t
 starts from, not as the phone's cost: a 13.1 MB heap can still sit inside a 250 MB tab. A device
 reading needs the Android build on a real handset with the same herd, measured over time, and that
 measurement has not been made here.
+
+## The seed, as it stands on 2026-12-14
+
+`seed-backup.ts` builds the 427-animal herd as one backup `.JSON` from `herd-large-427.csv`, with no
+browser: `npx tsx docs/agent/memory-map/seed-backup.ts /tmp/mm-seed/seed-backup.json` printed
+`seed backup written to /tmp/mm-seed/seed-backup.json (Active (300), 427 animals)` (534 KB). It refuses
+to write any other count.
+
+Loading that file into the app without a click is not possible on the build this map measures: the
+keeper build folds out every dev-only branch, and the hub's CSV control is gone with the importer
+module. A no-click restore is therefore an app change — a global, a URL flag or a module that replaces
+a keeper's whole workspace without a confirmation — and it waits on the owner's ruling. The eight
+steps below are the readings of the build before the importer was hidden (2026-12-13, 16:15 UTC).
