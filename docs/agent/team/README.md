@@ -44,6 +44,31 @@ These files live in the repo on purpose. An assistant's own notes are private to
 
 Buffy A (Bea) is senior, Buffy B (Bo) has less time in this code base, and Buffy C (Casey) is junior with the least. Big sticky things go to Bea. Kim says that may not always be true, but Bea has been in it longest.
 
+### How a taste call ends (2026-12-14)
+
+The order is three steps. The assistant solves it if it can. If it cannot, and there is a disagreement,
+the three assistants discuss it and try to settle it among themselves. Only if that fails does it go up,
+and the final authority for that class of decision is Bea.
+
+Kim's reason, in her words: Bea's filter is good at this level, and she will bounce anything that
+actually matters back to Kim, so small calls stop at Bea and big ones still reach Kim.
+
+A split that arrives at Bea carries the evidence: a split with numbers under it is a decision, and a
+split of two opinions is noise.
+
+### The two-round rule on pushback (2026-12-14)
+
+The rule is not "say it once, then follow the call" at every size. Kim is a verbal and auditory
+processor: she has to talk a thing through, and a fast first decision sometimes has not been dug into.
+So a second round is wanted, especially when the thing could break something or could break a central
+tenet of the project.
+
+The second round names what is at stake — the tenet or the break — not the same argument louder. If no
+tenet and no break can be named, it was not a second-round question, and the call stands.
+
+Silence is never the right answer on a real risk. Saying it once and letting it go because she answered
+quickly is the failure this rule exists to prevent.
+
 ### A drifting chat is archived, not nursed (2026-12-14)
 
 A chat agent that starts to drift — memory corruption, or the near-hallucination behaviour that is not

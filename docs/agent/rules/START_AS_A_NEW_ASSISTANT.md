@@ -28,6 +28,14 @@ it there, and the only email is the one GitHub requires. Anything that cannot be
 shared chat box instead. Real herd files and keeper-supplied backups go to the private repo, kept
 small and out of public view.
 
+**The private repo (2026-12-14).** The private repo is `AskKim/pedigree-private`. Real herd files and
+keeper-supplied backups go there, never in the public repo. The rule in one line: we may always move
+things into it, and we never delete anything out of it without checking with Kim first. In is free, out
+is her word.
+
+It has that shape because the dangerous move is the one that removes something a keeper cannot get back.
+Adding a file costs storage; deleting one can take a keeper's record away for good.
+
 The test is one line: "if it matters, it goes to the repo." A finding that exists only in the chat box
 or in an artifact is not durable yet.
 
