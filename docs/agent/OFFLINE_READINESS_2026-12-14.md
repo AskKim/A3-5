@@ -81,7 +81,7 @@ What still goes out while the switch is on:
 | Links out, and the OAuth redirects for cloud sync and Google Calendar | They are navigations the keeper starts (`src/storage/cloudAppFolderSync.ts:661`, `src/utils/googleCalendarClient.ts:433`) |
 | A shared file arriving through the share sheet | The share is a page load to the app's own address, handled by the worker |
 
-So the switch is an app-level brake, not a device-level one. A keeper who needs nothing to leave the phone uses airplane mode; the switch keeps the app's own habits quiet, and three things still leave.
+So the switch is an app-level brake, not a device-level one. A keeper who needs nothing to leave the phone uses airplane mode; the switch keeps the app's own habits quiet, and five things still leave.
 
 ### What this page does not claim
 
@@ -120,14 +120,14 @@ Two further same-origin paths, for completeness: the update gate fetches `./vers
 
 ### Manual App Offline Mode: the exact gate map
 
-One boolean, three consumers, and one big gap.
+One boolean, six consumers, and one big gap.
 
 - `setManualOfflineMode` (`src/storage/storageProtection.ts:762`) writes `localStorage['pedigree_manual_offline_v1']` (scoped) and sets `probeDetailState`.
 - `getConnectivitySnapshot` (`:727`) folds it into `reason: 'manual_offline'`; `getEffectiveOnlineStatus` (`:755`) is the only thing most callers read.
 - Answering it: the probe (`:805`), weather (`:130`, `:222`), cloud sync (`src/storage/cloudAppFolderSync.ts:849`), the update check (`src/storage/pwaUpdateManager.ts:361`, `:418`, `:454`, `:556`), the Google push fallback (`src/hooks/workspaceStore/useTaskCalendarActions.ts:88`, `:213`), the install prompt's online dot (`src/app/ports/installPrompt.tsx:33`).
 - Not answering it: the OCR scanners (they read `navigator.onLine` only — `src/storage/pedigreeOcrScanner.ts:639`, `src/storage/feedTagOcr.ts:183`), the service worker's OCR cache-first route (`src/sw.ts:342`), the service worker's navigation fetch (`src/sw.ts:244`), worker install/update (`src/sw.ts:355`), and every navigation the keeper starts.
 
-`navigator.onLine` is not the same question as the switch, and the two disagree by design: airplane mode makes the OCR path offline, the switch does not. So "nothing reaches the network while the switch is on" (idle job 45's done-when) is not true today, and the four things that do are named above. Recording that is this job's finding; job 45 is the one that decides whether it is a defect.
+`navigator.onLine` is not the same question as the switch, and the two disagree by design: airplane mode makes the OCR path offline, the switch does not. So "nothing reaches the network while the switch is on" (idle job 45's done-when) is not true today, and the five things that do are named above. Recording that is this job's finding; job 45 is the one that decides whether it is a defect.
 
 ### Sentence verdicts, for whoever words the fix
 
@@ -147,5 +147,5 @@ One boolean, three consumers, and one big gap.
 ### What is left, and the next job this revealed
 
 - Job 43 and job 47 (the offline day walk and the offline cold boot) are still the only way to see these sentences on a screen. This page says which string exists, not how it reads at 360 px.
-- The next job this revealed: **job 45** is now answerable from this page's gate map rather than from scratch — four paths still leave with the switch on (OCR first scan, worker navigation fetch, worker install/update, keeper-initiated navigations), each with its file cited here.
+- The next job this revealed: **job 45** is now answerable from this page's gate map rather than from scratch — five paths still leave with the switch on (the first scan's OCR engine files, every page open's fetch in the worker, worker install and update, keeper-initiated navigations including the OAuth redirects, and a shared file arriving through the share sheet), each with its file cited here.
 - Nothing in the app was changed by this job, and no gate was added.
