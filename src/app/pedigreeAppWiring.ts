@@ -86,7 +86,6 @@ import { WebSqliteAdapter } from '../storage/webSqliteAdapter';
 import { scopeStorageKey } from '../storage/storageNamespace';
 import { configureGoogleCalendarClient } from '../utils/googleCalendarClient';
 import { configureLazyRouteDefaults } from '../utils/lazyRoute';
-import { detectStaleShell } from '../utils/staleShell';
 import {
   applyPwaUpdateNow,
   checkForPwaUpdateNow,
@@ -121,11 +120,6 @@ export function createPedigreeBridgeAdapter(options: {
 export function initializePedigreeRuntimeDefaults(bridge?: IPlatformBridge): IPlatformBridge {
   const activeBridge = bridge ?? cachedDefaultPedigreeBridge ?? createPedigreeBridgeAdapter();
   cachedDefaultPedigreeBridge = activeBridge;
-
-  // IMP-618: compare this shell's build stamp with the deployed `/build.json` as the app opens, so a
-  // route can be told "this copy is older than the deploy" instead of discovering it as a crash. It is
-  // fire-and-forget: boot never waits on the network, and an unreadable manifest answers `unknown`.
-  void detectStaleShell();
 
   configureLazyRouteDefaults({
     reloadSessionKey: 'pedigree_chunk_reload_ts',
