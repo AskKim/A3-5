@@ -25,7 +25,14 @@
  * confirmed can never become a record. Without that prop the review stays read-only.
  */
 import { useEffect, useMemo, useState } from 'react';
-import type { Animal, BreedingStatus, SpeciesProfile } from '../domain/models';
+import type {
+  Animal,
+  BreedingRecord,
+  BreedingStatus,
+  SpeciesProfile,
+  WorkspaceTask,
+} from '../domain/models';
+import { addDaysIso, resolveSpeciesProfile } from '../domain/models';
 import {
   matchCalendarEvents,
   type CalendarImportRow,
@@ -36,6 +43,10 @@ import {
   type CalendarImportRowAnswer,
   type CalendarImportRowChoice,
 } from '../domain/calendarImportApply';
+import {
+  planCalendarImportTasks,
+  type CalendarImportTaskPlan,
+} from '../domain/calendarImportTasks';
 import type { CalendarImportSettings } from '../domain/calendarImportSettings';
 import { parseIcsEvents } from '@features/ics-calendar/icsReader';
 import { ModuleBadge } from './ModuleBadgeInspector';
@@ -83,6 +94,11 @@ interface CalendarImportModalProps {
    * panel so this dialog owns no storage path; when it is absent the review is read-only.
    */
   onCreateBreedings?: (rows: CalendarImportApplyRow[]) => Promise<number>;
+  /**
+   * The workspace's chores. A chore already on that animal and that day is linked by the row and
+   * skipped by the write, so an import never doubles one the keeper already has.
+   */
+  tasks?: WorkspaceTask[];
 }
 
 interface ManualPick {
@@ -105,6 +121,7 @@ export function CalendarImportModal({
   initialIcsText,
   initialEvents,
   onCreateBreedings,
+  tasks = [],
 }: CalendarImportModalProps) {
   // One matcher for both sources: a VEVENT and a fetched account entry become the same review row,
   // so a spelling the `.ics` path understands is understood here too.
@@ -211,8 +228,9 @@ export function CalendarImportModal({
           })
         ),
         animals,
+        speciesProfiles,
       }),
-    [rows, choices, picks, animals]
+    [rows, choices, picks, animals, speciesProfiles]
   );
 
   // What a write would create: each pairing, with a herd animal where the keeper chose one and the
@@ -228,6 +246,42 @@ export function CalendarImportModal({
     damName: pairing.dam.name,
   }));
   const skippedRows = plan.skipped;
+
+  // The chores each pairing implies, split into the ones it adds and the ones the keeper already has.
+  // The dates come from the same generator the Breeding page uses, so the review cannot promise a
+  // chore the write would not make.
+  const taskPlans = useMemo(() => {
+    const map = new Map<string, CalendarImportTaskPlan>();
+    for (const pairing of plan.pairings) {
+      const profile = resolveSpeciesProfile(pairing.speciesName, speciesProfiles);
+      const breeding: BreedingRecord = {
+        id: '',
+        species: pairing.speciesName,
+        sireId: pairing.sire.animalId,
+        damId: pairing.dam.animalId,
+        sireName: pairing.sire.name,
+        damName: pairing.dam.name,
+        bredDateIso: pairing.bredDateIso,
+        expectedDueDateIso: addDaysIso(pairing.bredDateIso, profile.gestationDays),
+        actualBirthDateIso: '',
+        projectedCoiPercent: 0,
+        liveCount: 0,
+        stillbornCount: 0,
+        fosteredCount: 0,
+        weanedCount: 0,
+        offspringCreated: false,
+        status: pairing.status,
+        notes: '',
+        createdAt: '',
+        updatedAt: '',
+      };
+      map.set(
+        pairing.eventId,
+        planCalendarImportTasks({ breeding, speciesProfile: profile, existingTasks: tasks })
+      );
+    }
+    return map;
+  }, [plan, speciesProfiles, tasks]);
 
   const applyConfirmed = async () => {
     if (!onCreateBreedings || applyBusy || pendingRows.length === 0) return;
@@ -363,6 +417,7 @@ export function CalendarImportModal({
                 );
                 const matched = rowMatched(row);
                 const choice = rowChoice(row);
+                const taskPlan = taskPlans.get(row.eventId);
                 return (
                   <li
                     key={row.eventId}
@@ -384,6 +439,12 @@ export function CalendarImportModal({
                       {row.speciesName || 'No species assigned'}
                       {row.note ? ` · ${row.note}` : ''}
                     </p>
+                    {row.dateKind === 'due' && (
+                      <p className="text-[11px] text-[var(--workspace-muted)]">
+                        Due date entry — the bred date is worked back from the species&rsquo;
+                        gestation.
+                      </p>
+                    )}
                     <div
                       className="flex flex-wrap gap-x-3 gap-y-1.5"
                       role="group"
@@ -424,6 +485,27 @@ export function CalendarImportModal({
                           ? `${row.damQuery} is already in the herd.`
                           : `Adds ${row.damQuery} as a dam.`}
                       </p>
+                    )}
+                    {choice !== 'skip' && taskPlan && (
+                      <div className="space-y-0.5">
+                        {taskPlan.create.length > 0 && (
+                          <p className="text-[11px] text-[var(--workspace-muted)]">
+                            Adds {taskPlan.create.length} chore
+                            {taskPlan.create.length === 1 ? '' : 's'}:{' '}
+                            {taskPlan.create
+                              .map((task) => `${task.title} (${task.dueDateIso})`)
+                              .join(', ')}
+                          </p>
+                        )}
+                        {taskPlan.linked.map((linked) => (
+                          <p
+                            key={`${linked.existingId}-${linked.dueDateIso}`}
+                            className="text-[11px] text-[var(--workspace-muted)]"
+                          >
+                            {linked.title} is already on {linked.dueDateIso} — linked, not added.
+                          </p>
+                        ))}
+                      </div>
                     )}
                     {choice === 'herd' &&
                       (matched ? (

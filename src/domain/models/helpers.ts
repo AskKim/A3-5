@@ -1026,7 +1026,13 @@ export function buildEmptyFallbackSettings(): WorkspaceSettings {
     speciesHubBlockOrder: {},
     includePhotoOnPedigree: false,
     calendarSync: { ...DEFAULT_CALENDAR_SYNC_SETTINGS },
-    calendarImport: { speciesCodes: {}, identifierField: 'name', pairOrder: 'either' },
+    calendarImport: {
+      speciesCodes: {},
+      identifierField: 'name',
+      pairOrder: 'either',
+      titlesHaveNoSpeciesCode: false,
+      defaultSpeciesName: '',
+    },
     autoOffloadRetiredToOpfs: false,
     updatedAt: ts,
   };

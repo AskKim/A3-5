@@ -793,7 +793,7 @@ export const BROWSER_RUNTIME_SURFACES: Record<
     installTitle: 'Try a mainstream browser',
     installSteps: [
       'Open the app in Chrome, Edge, Safari or Firefox.',
-      'Check Settings → Device Capability again to see the detected browser.',
+      'Check Settings → Device Storage, Photos & Memory again to see the detected browser.',
     ],
     nextActions: [
       {
