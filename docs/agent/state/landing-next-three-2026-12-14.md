@@ -17,8 +17,8 @@ a hash written here.
 | # | Branch | Result | Gates on the landed tip |
 | --- | --- | --- | --- |
 | 1 | `fix/sample-count-gap` | landed as merge `076e52262` | `verify:gates` PASS, `audit:docs -- --check` 0 findings on `b797a17ca` |
-| 2 | `fix/f10-4-breed-default` | in flight | — |
-| 3 | `fix/f10-5-pedigree-counts` | not started | — |
+| 2 | `fix/f10-4-breed-default` | landed as merge `ae455c3b2` | `verify:gates` PASS, `audit:docs -- --check` 0 findings on `ae455c3b2` |
+| 3 | `fix/f10-5-pedigree-counts` | in flight | — |
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -51,8 +51,17 @@ a hash written here.
 
 - What it does: the Breed field on Add Animal starts empty instead of `New Zealand`, and a save adopts
   the herd's own spelling of the same breed. The breed-alias decision is left as a written finding.
-- Landed: not yet.
-- Gates on the landed tip: not yet.
+- Landed: merge `ae455c3b2` on `main` (queue branch `queue-1797287433985-575baf6dc`, landed commit
+  `575baf6dc`; the train reported `Landed on main as ae455c3`).
+- Gates on the landed tip `ae455c3b2`: `npm run verify:gates` PASS, `npm run audit:docs -- --check`
+  0 findings over 2,332 files.
+- Conflicts on the merge of `origin/main`: one, `docs/agent/rules/AGENT_READING_MAP.md` (a generated
+  table of file sizes). It was taken from `origin/main` and re-measured with `npm run
+  regen:agent-config`. Three gates were red at the first check (`verify:modules`,
+  `verify:inventory`, `verify:agent-config`) because the branch's renders were built on an older
+  `main`; they were rebuilt with the repo's own write commands (`npx tsx scripts/list-modules.ts
+  --write`, `npx tsx scripts/verify-inventory.ts --write`, `npm run knowledge:write`, `npm run
+  regen:agent-config`) and `verify:gates` went green. No ceiling or gate file was touched.
 
 ### Branch 3 — `fix/f10-5-pedigree-counts` (tip `b019c7c63`)
 
