@@ -245,6 +245,32 @@ export function generateCascadedTasksForBreeding(
 }
 
 /**
+ * The chore that already covers an implied one, or `null`.
+ *
+ * "Covers" means the same day and the same animal: by the animal link, by the animal's name in the
+ * existing title (a keeper's own chore often carries no link), or by the same title. This is the one
+ * rule the calendar review and the store's cascade both use, so a chore is never counted twice.
+ */
+export function findCoveringTask(
+  implied: Pick<WorkspaceTask, 'title' | 'dueDateIso' | 'linkedAnimalId' | 'linkedAnimalName'>,
+  existing: WorkspaceTask[]
+): WorkspaceTask | null {
+  const date = implied.dueDateIso;
+  if (!date) return null;
+  const animalName = (implied.linkedAnimalName || '').trim().toLowerCase();
+  const impliedTitle = (implied.title || '').trim().toLowerCase();
+  for (const task of existing) {
+    if (task.dueDateIso !== date) continue;
+    const sameAnimal =
+      Boolean(implied.linkedAnimalId) && task.linkedAnimalId === implied.linkedAnimalId;
+    const nameInTitle = animalName.length > 0 && (task.title || '').toLowerCase().includes(animalName);
+    const sameTitle = impliedTitle.length > 0 && (task.title || '').trim().toLowerCase() === impliedTitle;
+    if (sameAnimal || nameInTitle || sameTitle) return task;
+  }
+  return null;
+}
+
+/**
  * Returns the `AFTER_BIRTH` days offset if `task` corresponds to an `AFTER_BIRTH` milestone
  * rule, Weaning chore, or Rebreed readiness check on `effectiveProfile`, otherwise `null`.
  */
