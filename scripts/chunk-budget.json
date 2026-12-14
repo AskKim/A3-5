@@ -60,10 +60,10 @@
   "dataPrecacheKiB": 0,
   "auditBuild": {
     "reason": "The all-modules build (`npm run build:audit`) ships every hidden module, and the hidden-build scenarios and `REFLOW_AUDIT=1` read it, so its own size is recorded here and checked by `npm run verify:audit-budget`.",
-    "chunkCount": 137,
-    "largestChunkKiB": 388,
-    "totalJsKiB": 5472,
-    "releaseTotalJsKiB": 3465,
+    "chunkCount": 138,
+    "largestChunkKiB": 385,
+    "totalJsKiB": 5164,
+    "releaseTotalJsKiB": 3547,
     "totalJsKiBReason": "`totalJsKiB` is a RECORD of the last measured all-modules total, not a ceiling. The total ceiling is derived on every run: the release build's own total plus `AUDIT_ALLOWANCE_KIB` (2,112) in `scripts/verify-audit-budget.ts`, which builds both bundles and prints both numbers. Measured 2026-12-13 on this tree: release 3,547,370 B (3,465 KiB) and all modules 5,602,552 B (5,472 KiB), a real difference of 2,007 KiB, so the derived ceiling is 5,577 KiB and the build sits 105 KiB under it. Before this, 5,472 was a hand number: the Storage Stress page raised it from 5,444 by 28.6 KiB, and with only 776 B of slack the next branch that added any JavaScript would have quarantined the same way. The 2,007 KiB is the dev-only weight itself: 711 KiB of prompt prose for the Prompts Directory, the Admin cluster (Admin 126 KiB with Storage Stress inside it, the Hide Module Helper 73 KiB carrying the module reference copy), and the hidden content screens (economics 112 KiB, reports 85 KiB, feed 79 KiB, judge 77 KiB, client CRM 73 KiB, shows 52 KiB). `releaseTotalJsKiB` is recorded beside the total so the arithmetic can be repeated by hand; neither number is read as a cap."
   }
 }
