@@ -15,7 +15,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TasksScreen } from '../TasksScreen';
 import { activeDataFrom } from './activeSpeciesDataFixture';
-import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
+import { makeCompactSampleSnapshot, makeSettings } from '../../domain/__tests__/testFixtures';
 import type { WorkspaceTask } from '../../domain/models';
 
 afterEach(cleanup);
@@ -32,7 +32,7 @@ function renderScreen(overrides: { tasks?: WorkspaceTask[] } = {}) {
     onToggleTaskCompleted: vi.fn(),
     onDeleteTask: vi.fn(),
   };
-  render(<TasksScreen activeData={activeData} {...handlers} />);
+  render(<TasksScreen activeData={activeData} settings={makeSettings()} {...handlers} />);
   return { activeData, ...handlers };
 }
 
