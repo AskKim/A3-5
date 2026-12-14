@@ -26,6 +26,7 @@ only together with the pointer to it in the always-loaded file.
 | [`HIDE_MODULE.md`](./HIDE_MODULE.md) | The 4-part `hide-module` system (runtime filter, Vite screen/panel stubber, payload pruner, changelog sync) vs `hider-helper`. |
 | [`MODULE_FIELD_HOMES.md`](./MODULE_FIELD_HOMES.md) | The rule that a field or a button belongs to the module that displays it, its three homes, and the audit of what is still floating. |
 | [`SHAPES_AND_WORDS.md`](./SHAPES_AND_WORDS.md) | The app's shapes and words, for anyone designing a module or the engine: the ten groupings, the two shapes the engine is missing, item versus event, the two kinds of file, and Kim's cull vocabulary. |
+| [`MODULES_AND_OVERLAPS.md`](./MODULES_AND_OVERLAPS.md) | The module plan and where modules meet, the companion to `SHAPES_AND_WORDS.md`: which module holds each thing, which module owns it, the calendar versus the breeding calendar, the three Admin charts, and the corrections that cross-check made. |
 | [`LIVE_HOSTING_AND_TOPOLOGY.md`](./LIVE_HOSTING_AND_TOPOLOGY.md) | Branch topology, the live-hosting hard stops and the blocked-check remedy format. |
 | [`ENGINE_REPO_SETUP.md`](./ENGINE_REPO_SETUP.md) | Owner steps to create the `engine` repository: name, visibility, the three settings, what lands first, and the one command that proves the switch. |
 | [`ALPHA_3_RELEASE_READINESS.md`](./ALPHA_3_RELEASE_READINESS.md) | What `main` says about alpha.3 today, what the release gate still refuses, the commands to dispatch, and what to check after. |

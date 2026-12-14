@@ -78,3 +78,5 @@ Modules are how unfinished things are kept without being deleted. Some of them h
 Before V3, the cull-related screens may be hidden. Hidden means out of the menu, with the code still in place behind the existing module switch, never commented out and never deleted. A list in the repo must say what is off and why, because the next agent will find it switched off and call it a bug.
 
 The one exception to that rule is the pre-flight launcher prompts: those are kept as comments on purpose, because they are durable artefacts meant for another environment and a comment is what reminds Kim that they exist. They belong in real files later.
+
+Its companion page, [`MODULES_AND_OVERLAPS.md`](./MODULES_AND_OVERLAPS.md), takes the same talk one step further: which module holds each of these things, which module owns it, and where two modules meet.

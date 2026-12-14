@@ -29,6 +29,7 @@ an agent should read before changing code. Follow the one link you need rather t
 | [`V3_SHIPPABLE_SURFACE.md`](./V3_SHIPPABLE_SURFACE.md) | What the V3 build shows and what must stay hidden, in plain terms, for agents working near the release. |
 | [`GLOSSARY.md`](./GLOSSARY.md) | The words that must stay apart: Archived (a state of a record), the cold store (where offloaded data sits), and why "core" is not our word. |
 | [`agent/SHAPES_AND_WORDS.md`](./agent/SHAPES_AND_WORDS.md) | The app's shapes and words, for anyone designing a module or the engine: the ten groupings, the two shapes the engine is missing, item versus event, the two kinds of file, and Kim's cull vocabulary. |
+| [`agent/MODULES_AND_OVERLAPS.md`](./agent/MODULES_AND_OVERLAPS.md) | The module plan and where modules meet, the companion to `SHAPES_AND_WORDS.md`: which module holds each thing, which module owns it, the calendar versus the breeding calendar, the three Admin charts, and the corrections that cross-check made. |
 | [`BARN_UX_SPEC.md`](./BARN_UX_SPEC.md) | Day-one vs. opt-in modules, Barn Quick-Entry, fostering, non-blocking pedigrees, and cull/archive lifecycle. |
 | [`LOSSLESS_IMPORTS_SPEC.md`](./LOSSLESS_IMPORTS_SPEC.md) | Lossless unmapped field preservation, conflict resolution, dual pre-import backups, and cross-platform export vision. |
 | [`BACKUP_RECOVERY_SPEC.md`](./BACKUP_RECOVERY_SPEC.md) | Off-device "two is one, one is none" backups, multi-format safety nets, device transfer, and self-rescue recovery. |
