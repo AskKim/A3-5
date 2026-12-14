@@ -25,6 +25,7 @@ export type PreviewNoticesProps = Pick<
   | 'headerNotice'
   | 'pedigreePrintOptions'
   | 'printBlockedMessage'
+  | 'printFitNotice'
   | 'setPrintBlockedMessage'
 >;
 
@@ -42,6 +43,7 @@ export function PreviewNotices(props: PreviewNoticesProps) {
     headerNotice,
     pedigreePrintOptions,
     printBlockedMessage,
+    printFitNotice,
     setPrintBlockedMessage,
   } = props;
 
@@ -67,6 +69,20 @@ export function PreviewNotices(props: PreviewNoticesProps) {
                 <ColorGeneticsNotice compact />
               </ModuleOwned>
             )}
+          </div>
+        )}
+
+        {printFitNotice && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="px-3 sm:px-5 py-2 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/60 flex items-start gap-2 text-xs text-[var(--workspace-muted)]"
+          >
+            <AlertCircle
+              className="w-4 h-4 shrink-0 mt-0.5 text-[var(--workspace-primary)]"
+              aria-hidden="true"
+            />
+            <span>{printFitNotice}</span>
           </div>
         )}
 

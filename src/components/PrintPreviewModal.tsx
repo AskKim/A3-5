@@ -20,6 +20,10 @@ import {
   subscribePdfPrintWarning,
 } from '../app/pdfPrintWarningStore';
 import { sanitizeSafeRasterImageDataUrl } from '../domain/inputSanitization';
+import {
+  computePrintFitScale,
+  MIN_READABLE_BLANK_PRINT_SCALE,
+} from '../domain/printPageBox';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import {
   clampPreviewZoom,
@@ -176,6 +180,8 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
   const [zoom, setZoom] = useState<number>(1);
   const [fitZoom, setFitZoom] = useState<number>(1);
   const [printBlockedMessage, setPrintBlockedMessage] = useState<string | null>(null);
+  const [printFitScale, setPrintFitScale] = useState<number | null>(null);
+  const [printFitSheetWidth, setPrintFitSheetWidth] = useState<number | null>(null);
   const [fileActionBusy, setFileActionBusy] = useState<PrintPreviewFileActionKind | null>(null);
   const [fileActionError, setFileActionError] = useState<PrintPreviewFileError | null>(null);
   const [logoUploading, setLogoUploading] = useState(false);
@@ -365,6 +371,42 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
       (doc.documentElement?.scrollHeight || doc.body?.scrollHeight || 720) + 24
     );
     setDocSize({ width: measuredWidth, height: measuredHeight });
+
+    // A blank template marks itself as one page. Measure its sheet at the width the print
+    // stylesheet locks, then compare it with the printable box in the same px units.
+    let nextPrintFit: number | null = null;
+    let nextPrintSheetWidth: number | null = null;
+    const fitMeta = doc.querySelector('meta[name="workspace-print-fit"]');
+    const boxMeta = doc.querySelector('meta[name="workspace-print-box"]');
+    const sheetMeta = doc.querySelector('meta[name="workspace-print-sheet"]');
+    const sheetEl = doc.querySelector<HTMLElement>('.pedigree-frame');
+    if (
+      fitMeta?.getAttribute('content') === 'one-page' &&
+      boxMeta &&
+      sheetMeta &&
+      sheetEl
+    ) {
+      const [boxWidth, boxHeight] = (boxMeta.getAttribute('content') || '')
+        .split('x')
+        .map(Number);
+      const sheetWidth = Number(sheetMeta.getAttribute('content')) || sheetEl.scrollWidth;
+      const previousWidth = sheetEl.style.width;
+      const previousMaxWidth = sheetEl.style.maxWidth;
+      sheetEl.style.width = `${sheetWidth}px`;
+      sheetEl.style.maxWidth = 'none';
+      const sheetHeight = Math.ceil(sheetEl.getBoundingClientRect().height);
+      sheetEl.style.width = previousWidth;
+      sheetEl.style.maxWidth = previousMaxWidth;
+      if (boxWidth > 0 && boxHeight > 0 && sheetWidth > 0 && sheetHeight > 0) {
+        nextPrintFit = computePrintFitScale(sheetWidth, sheetHeight, {
+          widthPx: boxWidth,
+          heightPx: boxHeight,
+        });
+        nextPrintSheetWidth = sheetWidth;
+      }
+    }
+    setPrintFitScale(nextPrintFit);
+    setPrintFitSheetWidth(nextPrintSheetWidth);
 
     const computedFitZoom = clampPreviewZoom(Math.min(1, availableWidth / measuredWidth));
     setFitZoom(computedFitZoom);
@@ -678,6 +720,19 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
 
     document.head.appendChild(styleEl);
     document.body.appendChild(stageEl);
+    if (printFitScale !== null && printFitScale < 1) {
+      // `zoom` changes layout, not just paint, so the sheet's page box becomes the scaled box:
+      // the browser paginates one page instead of spilling the tree onto a second. The width is
+      // inline because only this measured path may lock the sheet to its design width.
+      const sheetEl = stageEl.querySelector<HTMLElement>('.pedigree-frame');
+      if (sheetEl) {
+        if (printFitSheetWidth !== null) {
+          sheetEl.style.width = `${printFitSheetWidth}px`;
+          sheetEl.style.maxWidth = 'none';
+        }
+        sheetEl.style.zoom = String(printFitScale);
+      }
+    }
     if (docTitle) {
       document.title = docTitle;
     }
@@ -764,6 +819,10 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
     logoInputRef,
     logoUploading,
     printBlockedMessage,
+    printFitNotice:
+      printFitScale !== null && printFitScale < MIN_READABLE_BLANK_PRINT_SCALE
+        ? `This sheet prints at ${Math.round(printFitScale * 100)}% to fit on one page. The writing lines are small; choose 3 generations for more room.`
+        : null,
     setCopiedSummary,
     setFileActionError,
     setPrintBlockedMessage,
