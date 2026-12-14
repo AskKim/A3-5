@@ -1,0 +1,104 @@
+SPDX-FileCopyrightText: 2024-2026 AskKim
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Dev — What the V3 Tag Means Now
+
+**Kim's decision:** 2026-12-14 · **Last-Edited Timestamp:** 2026-12-14
+
+## PART 1 — FOR HUMANS
+
+The V3 tag is a much narrower MVP than V3 was planned to be. The importers and the exporters will not be
+near it, and several other things will not be either. That is Kim's decision of 2026-12-14, and this page
+is the one the team works from.
+
+Each fact below says where it came from: **Kim's word**, a **measurement**, or **team history**. Team
+history means the team's own record — the chat box and the reports of the run. The tree may not hold a
+page for it yet, and this page says so where that is true.
+
+### The Evans and Everbreed importers are out of this release
+
+Kim has backed off the Evans and Everbreed importers for this release, because they cannot be tested far
+enough in time. That is her call and it is settled. *Kim's word.*
+
+The live row is `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3` in
+[`decisions.json`](../decisions/decisions.json): the two imports move to after V3 and before V4, in a gap
+to be kept short, and no such import is claimed until a real export file from that service proves it.
+
+**The tag does not include the Evans or Everbreed importers. Nobody may promise them for this release.**
+
+### What must work for the tag
+
+Three things make the tag. It promises nothing else.
+
+1. **CSV import works.** *Kim's word.*
+2. **Reading records back out of the calendar works.** *Kim's word.* Kim did not name the screen. The
+   Calendar screen stays hidden and off (last item below), so this page reads the line as the month grid
+   on the Breeding page, which shows breedings and their due dates from the records. **That reading is a
+   declared guess and it is unconfirmed.** Kim's word is needed before a run tests this line.
+3. **Kim's own records load into a very basic subset of the data.** *Kim's word.* In her words: "I have
+   some records in my files." So the bar is her real files, not the sample herd.
+
+### The device bar: not perfect on every device
+
+The PWA has run on a Samsung Galaxy A16 and an iPhone 15 since 2026-12-13. *Team history; the tree holds
+no dated page for that run.*
+
+The data loss and the database failures seen then must be gone.
+
+Patches for those failures went out. They have **not been retested on the phones today**. *Kim's word,
+with team history for the patch record.* A desktop run is not that retest.
+
+### The testing to the end
+
+Device testing began on 2026-12-13. It runs through the side-by-side final edit. Then both phones again,
+plus the destructive tests and the database tests. *Kim's word.*
+
+### What is already proved, and what is not
+
+- **Proved, desktop only.** Bo's measurement on the rebuilt one-owner store: 23,501 rows written in
+  9.0 s, heap 392 MB, where the earlier build froze the read after the same payload. *Bo's measurement.
+  It is a desktop measurement, not a phone.* The tree holds no command and base for this figure yet; the
+  page that records both is owed.
+
+- **Open.** Two tabs editing the same animal silently keep the later save and lose the earlier one, with
+  no warning. *Documented in [`TWO_TABS.md`](./findings/TWO_TABS.md); fix not ordered.* It is a known
+  data-loss shape, so it is open, not closed.
+
+- **Queued, not landed.** The full-storage message still needs to say "this app's storage in this browser
+  is full". *Team history.*
+
+- **Proved, wording unconfirmed.** The save-failure warning now shows wherever the keeper is scrolled.
+  *Code and [`SAVE_FAILURE_VISIBILITY.md`](./findings/SAVE_FAILURE_VISIBILITY.md).* Kim has not yet said
+  yes to the wording "Not saved. Open the warning.", so the wording is unconfirmed.
+
+- **Proved by a code read.** Nine recorded keeper actions were traced to the write that keeps them on
+  the device, and all nine hold. *Team history.* With Manual App Offline Mode on, five network paths
+  still leave. That is a code read, not a seen screen.
+
+- **Held by a decision.** The ten modules on the keep-off list stay hidden and off. Of those ten, five are
+  the ones the live row `2026-12-14-five-hidden-modules-are-not-a-bundle` speaks for: they are not a
+  bundle, and one may return on its own with its own proof. *Decision row, held by
+  `npm run verify:keep-off`.* The list is in [`MODULE_KEEP_OFF.md`](./state/MODULE_KEEP_OFF.md). Do not
+  reopen it here, and do not list it again.
+
+## PART 2 — FOR AI / DEVELOPERS
+
+A run works from this page and stops where it says unconfirmed.
+
+- **The acceptance line is the three must-works.** CSV import, records read back out of the calendar,
+  and Kim's own files in a basic subset. Anything else is outside the tag, including the importers and
+  the exporters.
+- **No Evans and no Everbreed import is promised for this release.** The row is
+  `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3`, `level: rule`, `status: active`, in
+  `docs/decisions/decisions.json`. `evans-importer` stays on the keep-off list, and `npm run verify:keep-off`
+  fails if it or any other listed module comes back on.
+- **Do not test the calendar line as if it were settled.** It names a screen Kim did not name. Ask her
+  which calendar before a run treats it as a bar, then correct this page in the same change.
+- **A quoted figure carries its command and base** ([`MEASURING.md`](./rules/MEASURING.md)). The 392 MB
+  and 9.0 s figures have neither in the tree yet. Quote them as Bo's desktop measurement, and get the
+  command and base from Bo before they are used as a target or compared with another run.
+- **The wording line is not a pass.** The save-failure notice shows, and that is proved. "Not saved.
+  Open the warning." is unconfirmed wording, so no page may say Kim approved it.
+- **The device test is not done.** Patches are out for the 2026-12-13 data-loss and database failures and
+  have not been retested on the phones. Until both phones are tested again, no run may call the device
+  bar met, and a desktop browser is not a phone.

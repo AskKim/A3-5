@@ -15,7 +15,10 @@ import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector'
 import { EncryptedPayloadEnvelope } from '../../domain/encryptedExport';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import type { ConflictSelectionMap } from '../../domain/importers/conflictResolver';
-import type { PlatformImportPreview } from '../../domain/importers/importerTypes';
+import type {
+  PlatformImportApplySummary,
+  PlatformImportPreview,
+} from '../../domain/importers/importerTypes';
 import { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
 import { ExternalImporterPanel } from '../ExternalImporterPanel';
@@ -54,16 +57,41 @@ export interface HubImportsPanelProps {
   stagedOcrPreview: { key: string; preview: PlatformImportPreview; } | null;
   activeSpeciesName: string;
   deviceCapability?: DeviceCapabilityController;
-  onApplyPlatformImport: ( preview: PlatformImportPreview, optimizedPhotos?: AnimalPhoto[], conflictSelections?: ConflictSelectionMap ) => Promise<void>;
+  onApplyPlatformImport: ( preview: PlatformImportPreview, optimizedPhotos?: AnimalPhoto[], conflictSelections?: ConflictSelectionMap ) => Promise<PlatformImportApplySummary | void>;
+  /** A file was picked for the external importer, so the restore door's refusal must go. */
+  onExternalImportAttempted: () => void;
+  /** The external importer finished; the screen writes the sentence below into the section. */
+  onExternalImportCommitted: (summary: PlatformImportApplySummary | null) => void;
   snapshot: WorkspaceSnapshot;
   /** Opens the calendar review dialog; it writes nothing until the keeper confirms a row. */
   onOpenCalendarImport: () => void;
+}
+
+/**
+ * The one sentence that says an external import worked, with the counts the herd actually gained.
+ *
+ * A file whose rows are already here gains nothing, and saying "0 animals added" would read as a
+ * fault; that case says the file is already in the herd instead.
+ */
+export function describeImportApplied(summary: PlatformImportApplySummary | null): string {
+  const platform = summary?.platformName?.trim() || 'The spreadsheet';
+  if (!summary) {
+    return `Import worked. ${platform} is in your herd now.`;
+  }
+  if (summary.animalCount === 0 && summary.recordCount === 0) {
+    return `Import worked, but nothing new was added: every animal in ${platform} is already in your herd.`;
+  }
+  const animals = `${summary.animalCount.toLocaleString()} animal${summary.animalCount === 1 ? '' : 's'}`;
+  const records = `${summary.recordCount.toLocaleString()} record${summary.recordCount === 1 ? '' : 's'}`;
+  return `Import worked: ${animals} and ${records} added from ${platform}.`;
 }
 
 export function HubImportsPanel({
   activeSpeciesName,
   deviceCapability,
   onApplyPlatformImport,
+  onExternalImportAttempted,
+  onExternalImportCommitted,
   onOpenCalendarImport,
   snapshot,
   activeDeviceTier,
@@ -597,6 +625,8 @@ export function HubImportsPanel({
         onClearExternalOcrPreview={() => setStagedOcrPreview(null)}
         availablePlatformIds={platformImporterIds}
         onCommitImport={onApplyPlatformImport}
+        onImportAttempted={onExternalImportAttempted}
+        onImportCommitted={onExternalImportCommitted}
       />
       )}
     </div>

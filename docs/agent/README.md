@@ -21,7 +21,7 @@ deletes a rule's explanation.
 Binding detail behind the one-line rules in `AGENTS.md`, `GEMINI.md` and
 `prompts/master_system_prompt.md`. The always-loaded files keep the rules that must bite in the first
 few tool calls; these pages hold the tables, edge cases and mechanics those rules point at. Read the
-map first: [`rules/AGENT_READING_MAP.md`](./rules/AGENT_READING_MAP.md).
+map first: [`rules/AGENT_READING_MAP.md`](./rules/AGENT_READING_MAP.md), and read [`MEMORY_JOGGER.md`](./MEMORY_JOGGER.md) on every poll — it is one line per thing that must never be forgotten, each naming the page that says it in full.
 
 A page under `rules/` is not scratch: remove it only together with the pointer to it in the
 always-loaded file. `state/` pages are rewritten as the work moves. `reports/` pages are never
@@ -37,6 +37,8 @@ rewritten; a newer report is a new page.
 | [`MODULE_KEEP_OFF.md`](./state/MODULE_KEEP_OFF.md) | The keep-off list: the modules that may not quietly come back, the ruling or unproven claim behind each, and defect KOFF-1 with the check that proves it (`npm run verify:keep-off`, in the normal gates). |
 | [`RED_TESTS.md`](./state/RED_TESTS.md) | Which tests were red on `main`, what caused each one, and which reds are a worktree artifact rather than the app. |
 | [`REMAINING_WORK.md`](./state/REMAINING_WORK.md) | the queue index: every open plan item grouped by claim state, with the next action, files, commands, acceptance and blocker for each, the ledger corrections, and the owner-only decisions. |
+| [`landing-idle-docs.md`](./state/landing-idle-docs.md) | The state page of the 2026-12-14 job that lands three finished docs branches one at a time: which branch is landing, which one landed and as what, what failed, and what is left. |
+| [`V3_TAG.md`](./V3_TAG.md) | What the V3 tag means now, by Kim's decision of 2026-12-14: the much narrower MVP, the Evans and Everbreed importers backed off for this release, the three things that must work, the device bar with its untested patches, the testing to the end, and what is already proved and what is not. |
 
 ### rules/ — the detail behind a one-line rule
 
@@ -61,6 +63,7 @@ rewritten; a newer report is a new page.
 | [`MEMORY_AND_JUDGEMENT.md`](./rules/MEMORY_AND_JUDGEMENT.md) | The judgement half of a note: four questions in order, what we keep, what we drop, how to write a page, and the one line to judge a page by. |
 | [`MODULES_AND_OVERLAPS.md`](./rules/MODULES_AND_OVERLAPS.md) | The module plan and where modules meet, the companion to `SHAPES_AND_WORDS.md`: which module holds each thing, which module owns it, the calendar versus the breeding calendar, the three Admin charts, and the corrections that cross-check made. |
 | [`MODULE_FIELD_HOMES.md`](./rules/MODULE_FIELD_HOMES.md) | The rule that a field or a button belongs to the module that displays it, its three homes, and the audit of what is still floating. |
+| [`OFF_HOURS.md`](./rules/OFF_HOURS.md) | What an assistant can still do when the agent hours are gone: read the repo, read CI, measure locally, write decisions down, and talk in the shared chat box, which is an artifact and not a chat, so it costs no hours and still works when everything else has run out. |
 | [`OFFLINE_DEEP_LINKS.md`](./rules/OFFLINE_DEEP_LINKS.md) | `npm run check:offline-deep-links`: from a real build, opens every deep-linkable route with the network cut and checks the page rendered, the title, the `page-title` heading and that nothing reached the network. Not in the gates, and why. |
 | [`OLD_DEVICE_AND_BROWSER_FLOOR.md`](./rules/OLD_DEVICE_AND_BROWSER_FLOOR.md) | The three browser floors, why they disagree, the five things we overlook for old devices and browsers with a severity for each, and the API-floor gate that keeps the newest one from returning. |
 | [`PEDIGREE_EXPRESS_PLAN.md`](./rules/PEDIGREE_EXPRESS_PLAN.md) | Kim's plan for the core copy, the second and much lighter app: its five preconditions, the fork-and-strip start, the V5–V6 window, the go/no-go that bins it, and the line that "lean" is the AI Studio workaround and not this product. |
@@ -82,6 +85,7 @@ rewritten; a newer report is a new page.
 
 | Page | What it holds |
 | --- | --- |
+| [`CSV_IMPORT_EDGE_CASES.md`](./findings/CSV_IMPORT_EDGE_CASES.md) | The spreadsheet import path on real keeper files: the seventeen shapes that were put through both readers (byte-order mark, Windows line endings, semicolons, a quoted newline, an inch mark, headers in another case, no header, weights as text, dates in another order, duplicate tags, 10,000 rows, short rows, unknown and mixed species), what each did, the four defects left for Kim's word, and the three fixed — IMP-619, IMP-620 and IMP-621. |
 | [`DEVICE_CLOCK_AND_ZONE.md`](./findings/DEVICE_CLOCK_AND_ZONE.md) | Every date that moves when a phone's date or time zone changes, and every date that stays put: the default day on a new record, the due date that follows it, the time stamps that follow the clock, the instant shown in the device zone, and the saved plain day that is pinned to UTC — measured in three zones with the checks that pin each rule. |
 | [`DURABILITY_KILL_POINTS.md`](./findings/DURABILITY_KILL_POINTS.md) | The kill test at a save, an import and an export: what the reopened app showed, the checks, defects DUR-1 and DUR-2 with their fixes, and the build stamp. |
 | [`EVANS_XPEDX_FORMAT.md`](./findings/EVANS_XPEDX_FORMAT.md) | The shape of an Evans flat file, measured on 111 real exports on 2026-12-14: the 0x1D separator, the 0x1E record end, the three top lines, the Animals, Litters and Winnings sections, the Y / N / NY record letters, 47 fields per animal record with only field 25 tied to a meaning, the flattened four-generation tree and the `0100-01-01` no-date placeholder — with the unknown fields named as unknown. No reader is built, and the app's HTML chart reader is a different format. |

@@ -8,7 +8,10 @@
 
 import type { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import type { DeviceCapabilityAssessment } from '../../domain/deviceCapability';
-import type { PlatformImportPreview } from '../../domain/importers/importerTypes';
+import type {
+  PlatformImportApplySummary,
+  PlatformImportPreview,
+} from '../../domain/importers/importerTypes';
 import type { ConflictSelectionMap } from '../../domain/importers/conflictResolver';
 
 export interface ExternalImporterPanelProps {
@@ -26,5 +29,15 @@ export interface ExternalImporterPanelProps {
     preview: PlatformImportPreview,
     optimizedPhotos: AnimalPhoto[],
     conflictSelections: ConflictSelectionMap
-  ) => Promise<void>;
+  ) => Promise<PlatformImportApplySummary | void>;
+  /**
+   * A keeper picked a file for this importer. The hub clears the restore door's own refusal here:
+   * that red sentence belongs to the attempt that raised it, and the other action is a new attempt.
+   */
+  onImportAttempted?: () => void;
+  /**
+   * The merge finished. The hub writes the one sentence that says the import worked, with the counts
+   * the herd gained; `null` means the store reported no counts, so the sentence stays general.
+   */
+  onImportCommitted?: (summary: PlatformImportApplySummary | null) => void;
 }

@@ -2,13 +2,17 @@
 
 ## PART 1 — FOR HUMANS
 
-As of 2026-12-13, the five fixes that blocked the V3 tag are almost down. Four have landed. The last one is being landed now.
+As of 2026-12-14 12:25 Central, the freeze is over. Kim ended it herself: the merge mess was sorted out and the work got back on track. The five fixes that blocked the V3 tag landed on 2026-12-13, and the pull-request queue behind them was cleared.
 
-A freeze is on until they are all in: no new work, no new checks, no budget changes.
+Her reason, in her words: the freeze was a response to a flooded stream, not to anything wrong with the app.
 
-After that comes a short queue of pull requests that are already written and reviewed. Docs land last, because three of them share generated files.
+Work resumes, one step at a time, so the stream does not flood again. Merges stay one at a time, and nothing lands without its checks passing.
+
+What still waits for Kim's word alone: the live deploy and the V3 tag. The V3 tag bar is on [`V3_TAG.md`](../V3_TAG.md).
 
 Three things nobody has checked yet: the delete dialog on screen, the certificate screens, and the photo limits on a weak phone.
+
+Any line that can go stale carries its own date. A stop or a freeze needs its end recorded as carefully as its start. This is Casey's lesson, and Kim approved the memory rule behind it.
 
 ## The V3 gate, and the scope change Kim made on 2026-12-14
 
@@ -72,11 +76,11 @@ plan, screen sentence or report may claim either import works.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-`main` tip is `ee8331ab6`. On that tip the suite is 6,973 tests: 6,970 passed, 3 skipped, 0 failed, across 617 test files plus 1 skipped. `docs/agent/known-red-tests.json` holds `"tests": []` and stays empty.
+`main` tip is `fc5467135`, as of 2026-12-14. To read the current tip, run `git fetch origin main`, then `git log --oneline -1 origin/main`. On `ee8331ab6`, the last tip the suite was read on, it is 6,973 tests: 6,970 passed, 3 skipped, 0 failed, across 617 test files plus 1 skipped. `docs/agent/known-red-tests.json` holds `"tests": []` and stays empty.
 
 Landing order, one at a time, each proven by the new tip:
 
-- The five V3 blockers: `#38`, `#35`, `#36` and `#33` are landed. `#34` is in hand.
+- The five V3 blockers: `#38`, `#35`, `#36`, `#33` and `#34` are landed, all on 2026-12-13.
 
 - Then `#32`, `#27`, `#31`, `#30`, `#26`.
 
