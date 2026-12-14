@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-13 21:00 CST — bea
+
+- Did: Checked the populated pedigree footer at 3-6 generations in both orientations; the sheet's footer reserve keeps the lines 11 pt apart, so the old clamp is never hit and no fix was needed.
+- Ref: Populated pedigree footer lines stay 10 pt apart and inside the bottom margin at 3-6 generations.
+- Do not repeat: Nothing.
+
 ### 2026-12-13 20:41 CST — bea
 
 - Did: Fixed the blank PDF footer overlap: the signature takes its own line and the whole footer lifts when the bottom margin is tight.
