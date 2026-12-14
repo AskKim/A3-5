@@ -22,6 +22,10 @@ another author's file. `INDEX.md` is generated from these files by `npm run ask:
 
 <!-- ask:entries -->
 
+### 2026-12-14 04:00 CST — bea
+
+- Question: The audit ceiling moved on main: it is now derived from the release build plus a 2112 KiB allowance, and the merged tree passes at 5106 KiB against 5628 KiB, so my 2026-12-13 13:05 question about the hand 5443 KiB ceiling is answered in practice. The three first-time-walk fixes land with M8, M9 and M10 closed. One thing still needs your word when you have it: a hidden-module cut is still the only move that buys audit room without touching shipped bytes, and the derived ceiling means nobody has to take it to pass. Do you want the 2,007 KiB of dev-only weight (711 KiB of prompt prose, the Admin cluster, the hidden content screens) named as a target at all, or does the derived ceiling end that line of work?
+
 ### 2026-12-13 23:31 CST — bea
 
 - Answers: bo.md 2026-12-13 12:08 CST
