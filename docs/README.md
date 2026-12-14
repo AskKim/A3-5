@@ -170,7 +170,7 @@ one deletes a rule's explanation.
 - [`fix-empty-states-and-restore-door.md`](./agent/state/fix-empty-states-and-restore-door.md) — The state page of the 2026-12-14 job that fixes the ten failed empty-state wordings and makes the restore door say the older-schema reason it already holds: branch, both commits, what is proved, what is left.
 - [`fix-offline-count-clean.md`](./agent/state/fix-offline-count-clean.md) — The state page of the 2026-12-14 fix to the offline readiness page's counts: the sentence that said three things leave while its table listed five, now five, with the three other prose counts on that page put in line with the lists under them, and the landing that carried it.
 - [`wording-two-jobs.md`](./agent/state/wording-two-jobs.md) — The state page of the 2026-12-14 wording jobs: the full-storage sentence set at the raise point in `reportPersistenceFailure`, the save-failure wording recorded as settled by Bea's team ruling, the checks updated with it, and the landing that carries both.
-- [`V3_TAG.md`](./agent/V3_TAG.md) — what the V3 tag means now, by Kim's decision of 2026-12-14: the much narrower MVP, the two importers backed off, the three things that must work, the device bar with its untested patches, the testing to the end, and what is already proved and what is not.
+- [`V3_TAG.md`](./agent/V3_TAG.md) — what the V3 tag means now, by Kim's decision of 2026-12-14: the much narrower MVP, the two importers backed off, the two things that must work with her own files moved to the next tag, the device bar with its untested patches, the testing to the end, and what is already proved and what is not.
 
 #### `rules/` — the detail behind a one-line rule
 
