@@ -1,5 +1,4 @@
 # Written 2026-12-13 from the shared struggle list: eight failures that cost a chat a round trip. This is
-claimed_by: c8d7720
 # the order, not the work — no row here has been started.
 target_release: v0.1.0-alpha.3
 goal: Turn the eight failures the shared record already names into rows somebody can pick up — one number measured one way, numbers in plans that a command produces, and gates that decide from the build instead of from a file's text — so no chat pays for the same lesson twice.
