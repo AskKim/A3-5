@@ -363,6 +363,8 @@ export async function writeDatabaseBytes(
           await removeOpfsEntrySafe(dir, DATABASE_FILE_NAME);
         }
       } catch {
+        // Deliberately silent: the failure is reported below, with `stage` naming this restore step,
+        // so the keeper still reads what happened instead of a second, nested message.
         stage = 'restore';
       }
       throw new DatabaseSaveError(
