@@ -20,8 +20,8 @@ Each one lands on its own. They are not squashed together and nothing is forced.
 
 | # | Branch | Commit | Page it adds | State |
 | --- | --- | --- | --- | --- |
-| 1 | `job4-empty-states-2026-12-14` | `36166f74b` | `docs/agent/EMPTY_STATES_2026-12-14.md` | in flight — two quarantines on the same `LANDED.md` conflict, both repaired |
-| 2 | `freebuff/offline-readiness-2026-12-14` | `1366a755c` | `docs/agent/OFFLINE_READINESS_2026-12-14.md` | waiting |
+| 1 | `job4-empty-states-2026-12-14` | `36166f74b` | `docs/agent/EMPTY_STATES_2026-12-14.md` | **LANDED** as `2cc53df30` (from `2893338bc`), after two quarantines |
+| 2 | `freebuff/offline-readiness-2026-12-14` | `1366a755c` | `docs/agent/OFFLINE_READINESS_2026-12-14.md` | in flight |
 | 3 | `docs/keeper-error-messages` | `f8da05d4b` | `docs/agent/KEEPER_ERROR_MESSAGES_2026-12-14.md` | waiting |
 
 ### What each page holds
@@ -75,10 +75,19 @@ Each one lands on its own. They are not squashed together and nothing is forced.
 | Landing 1, quarantine | The Merge Train parked it as `failed-1797273259663-fe72ef4`: `conflict in docs/agent/team/LANDED.md`. Cause: another landing (`669417f54`) reached `main` after my merge and added its own `LANDED.md` bullet in the same place. Not a gate failure and not `main`'s fault. |
 | Landing 1, try 2 | Re-merged `origin/main` and queued `queue-1797273726749-0cebd1e` (`0cebd1e18`). |
 | Landing 1, quarantine 2 | Parked as `failed-1797273726749-0cebd1e`: the same `LANDED.md` conflict, again with a landing that arrived while this one waited (`2eccba5f0`). Two failures of the same kind, so the cause is the shared file, not bad luck. |
-| Landing 1, repair 2 | Merged `origin/main` again and moved this landing's `LANDED.md` bullet to the end of the `### 2026-12-14` section, above `### 2026-12-13`. Every concurrent landing writes its bullet at the top of that section, so a bullet at the bottom cannot collide with it. The bullet says why it sits there. Part 2 of this page and the branch were the only files changed. |
+| Landing 1, repair 2 | Merged `origin/main` again and moved this landing's `LANDED.md` bullet to the end of the `### 2026-12-14` section, above `### 2026-12-13`. Every concurrent landing writes its bullet at the top of that section, so a bullet at the bottom cannot collide with it. The bullet says why it sits there. |
+| Landing 1, try 3 | Queued `queue-1797273955170-2893338` (`2893338bc`). `Landed` after 150 s as merge `2cc53df30`; `git merge-base --is-ancestor 2893338bc origin/main` proved it. |
+| Landing 1, landed checks | On the landed tip `2cc53df30`: `verify:gates` PASS (every gate in the half green), `audit:docs -- --check` 0 findings over 2,228 files. |
+| Landing 2, merge | `landing/offline` from `origin/freebuff/offline-readiness-2026-12-14`, merged with `origin/main` with no conflict; the branch adds only the page and its `docs/README.md` row. `LANDED.md` bullet added at the end of the day section, same reason as landing 1. |
+
+### Quarantine branches, kept on purpose
+
+`failed-1797273259663-fe72ef4` and `failed-1797273726749-0cebd1e` hold the two quarantined tries for
+landing 1. Both were `LANDED.md` conflicts with landings that arrived while this one waited. Never delete
+them and never reuse their names.
 
 ### Next exact step
 
-Land landing 1 again: run `verify:gates` and `audit:docs -- --check` on the repaired
-`landing/job4-empty-states`, push it to a new `queue-<unix_ms>-<shortsha>` branch, and poll `origin/main`.
-Do not reuse the quarantined branch name and never delete `failed-1797273259663-fe72ef4`.
+Land landing 2: run `verify:gates` and `audit:docs -- --check` on `landing/offline`, push it to a new
+`queue-<unix_ms>-<shortsha>` branch, and poll `origin/main`. Then do the same for landing 3,
+`docs/keeper-error-messages` (`f8da05d4b`).
