@@ -51,6 +51,6 @@ Freebuff session also reads `FREEBUFF.md`), and run `npm run rules:load` once in
 picking up work — queue, claim, the four commands, landing, and what needs the owner.
 [`WORK_ORDER_PROTOCOL.md`](./WORK_ORDER_PROTOCOL.md) holds the plan-file rules,
 [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md) the claim lifetimes,
-[`LANDING_WINDOW.md`](./LANDING_WINDOW.md) how a landing happens, and
-[`MERGE_INTEGRITY.md`](./MERGE_INTEGRITY.md) why a landing merge can drop a file. Read the one your
+[`LANDING_WINDOW.md`](LANDING.md) how a landing happens, and
+[`MERGE_INTEGRITY.md`](LANDING.md) why a landing merge can drop a file. Read the one your
 task names; this page does not repeat them.

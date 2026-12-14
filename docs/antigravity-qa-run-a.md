@@ -57,7 +57,7 @@ No other rule, platform-copy, or reference files in the repo (such as `FREEBUFF.
    - *(The only things listed as short `name: description` lines by the harness are Antigravity's own `<skills>` — `gdrive`, `github`, `env-setup`, `generative_ui`, `migrate-workflows`, `web-app-development` — not repo rule files.)*
 
 2. **Inside the repo's own rule files (by repo design): Yes.**
-   - Per `docs/agent/AGENT_READING_MAP.md` §5, `AGENTS.md` and `GEMINI.md` intentionally move detailed procedures, tables, and edge cases out of the always-loaded files into `docs/` behind inline pointers (e.g., `FREEBUFF.md`, `docs/agent/PLATFORM_SHELLS.md`, `docs/agent/IOS_STORAGE_ROUTING.md`, `docs/agent/PLAN_LIFECYCLE.md`, `docs/agent/LANDING_WINDOW.md`, `docs/AGENT_RULES_GENERATED_FILES.md`, `docs/FULL_SWEEP_SKILL.md`, `docs/RECEIPTS_SKILL.md`).
+   - Per `docs/agent/AGENT_READING_MAP.md` §5, `AGENTS.md` and `GEMINI.md` intentionally move detailed procedures, tables, and edge cases out of the always-loaded files into `docs/` behind inline pointers (e.g., `FREEBUFF.md`, `docs/agent/PLATFORM_SHELLS.md`, `docs/agent/IOS_STORAGE_ROUTING.md`, `docs/agent/PLAN_LIFECYCLE.md`, `docs/agent/LANDING.md`, `docs/AGENT_RULES_GENERATED_FILES.md`, `docs/FULL_SWEEP_SKILL.md`, `docs/RECEIPTS_SKILL.md`).
    - Because the harness only auto-loads `AGENTS.md` and `GEMINI.md`, those pointer-target files are not in context unless explicitly read.
 
 ## Question 5 (Double Load)
@@ -168,7 +168,7 @@ No other rule, platform-copy, or reference files in the repo (such as `FREEBUFF.
 - **Visibly truncated (not silent):** The final **15,654 bytes** (~3.9K tokens) of `AGENTS.md` were dropped by the harness's ~24 KB per-rule cap, cutting off mid-sentence in §8 (*"Sync at each block boundary"*) and dropping the rest of §8 and any later sections (e.g., branch topology, full sweep, receipts pointers referenced in `AGENT_READING_MAP.md` §4). This was visibly marked with `<truncated 15654 bytes>`.
 - **Not auto-loaded by the harness (would be missing if an agent didn't read them):**
   - `prompts/master_system_prompt.md` (13,706 B) is **not** auto-injected by Antigravity; it is only in context because I read it manually on Turn 1.
-  - Pointer-target rule/reference files (`FREEBUFF.md`, `docs/agent/PLAN_LIFECYCLE.md`, `docs/agent/PLATFORM_SHELLS.md`, `docs/agent/IOS_STORAGE_ROUTING.md`, `docs/agent/LANDING_WINDOW.md`, `docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md`, `docs/AGENT_RULES_GENERATED_FILES.md`, `docs/FULL_SWEEP_SKILL.md`, `docs/RECEIPTS_SKILL.md`) were not auto-loaded.
+  - Pointer-target rule/reference files (`FREEBUFF.md`, `docs/agent/PLAN_LIFECYCLE.md`, `docs/agent/PLATFORM_SHELLS.md`, `docs/agent/IOS_STORAGE_ROUTING.md`, `docs/agent/LANDING.md`, `docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md`, `docs/AGENT_RULES_GENERATED_FILES.md`, `docs/FULL_SWEEP_SKILL.md`, `docs/RECEIPTS_SKILL.md`) were not auto-loaded.
 - **No silent mid-file drops detected** in the bytes that *were* delivered for `AGENTS.md` (first 23,994 B), `GEMINI.md`, `prompts/master_system_prompt.md`, or `docs/agent/AGENT_READING_MAP.md`.
 
 ## Question 10 (Byte Cap: How It's Measured)

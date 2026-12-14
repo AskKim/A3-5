@@ -127,7 +127,7 @@ A quiet claim is a claim whose heartbeat is older than the 8-hour window, so `ve
    in the run that closed them. The final measurement is statements 89.62 / branches 78.18 /
    functions 85.15 / lines 91.53 over 508 files, up from 88.49 / 77.01 / 83.55 / 90.40, and the
    ratchet raised the domain, components, storage and hooks per-area floors plus the scripts shard
-   floor. Every child's table lives in `docs/agent/COVERAGE_POST_SPLIT_BASELINE.md`, and each area's
+   floor. Every child's table lives in `docs/agent/COVERAGE.md`, and each area's
    remaining targets moved to its successor child (`handoff-coverage-components-2` and the five
    others named in the baseline page). The plan file and the ratchet child were deleted, both claims
    released. Its first successor, `handoff-coverage-components-2`, was then framed, closed and

@@ -86,7 +86,7 @@ fresh merge and a fresh run.
 Landing is now two steps — push a branch so the checks attach to that sha, then fast-forward `main`
 to the same sha. No pull request. The refusal a chat will now meet is the remote rejecting a sha the
 checks have never seen, which is the rule working rather than a sync bug; §8 and
-`docs/agent/LANDING_WINDOW.md` say so in the agent's own words.
+`docs/agent/LANDING.md` say so in the agent's own words.
 
 The deadlock that would have come with it is closed: `ci.yml` and `build-android-apk.yml` carried
 `paths-ignore: 'old/**'`, so an `old/**`-only change would never have reported the required check and

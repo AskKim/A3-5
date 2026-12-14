@@ -68,7 +68,7 @@ function fieldsOf(interfaceName: string): string[] {
 
 /**
  * `_rev` is the sync counter, not record content: the store assigns it on write and the SQLite rows
- * carry none (`docs/agent/CLICK_THROUGH_EVIDENCE.md`). Copying it back from a file would fight the
+ * carry none (`docs/agent/BROWSER_EVIDENCE.md`). Copying it back from a file would fight the
  * counter, so it is the one field this round trip does not compare. Every other field must match,
  * including one added later.
  */

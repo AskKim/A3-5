@@ -76,7 +76,7 @@ const CORE: readonly string[] = [
   'Diff-first, read the window not the file, scratch in `/tmp`.',
   'Claim first: `npm run plans:claim` — `docs/agent/PLAN_LIFECYCLE.md`.',
   'Gates: `npm run verify` (two halves) + `npm run build`; name a half you skipped.',
-  'Land on `main` with `npm run land`; merge, never force-push — `docs/agent/LANDING_WINDOW.md`.',
+  'Land on `main` with `npm run land`; merge, never force-push — `docs/agent/LANDING.md`.',
   'Off-limits: `release`, `deploy-pages.yml`, the Pages source; tags and releases are the owner’s.',
   'A settled cross-cutting choice is a `soft`/`rule`/`gated` row in `docs/decisions/decisions.json`.',
 ];

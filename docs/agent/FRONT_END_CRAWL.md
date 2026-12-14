@@ -30,7 +30,7 @@ node /tmp/crawl.mjs                    # Playwright Chromium: 14 URLs, every int
 
 The browser is not on this host by default. `npx playwright install chromium` plus
 `sh scripts/setup-browser-libs.sh` is the recipe in
-[`BROWSER_GATES_ROOTLESS.md`](./BROWSER_GATES_ROOTLESS.md); the crawl then ran with
+[`BROWSER_GATES_ROOTLESS.md`](BROWSER_EVIDENCE.md); the crawl then ran with
 `LD_LIBRARY_PATH=~/.local/pw-libs/usr/lib/x86_64-linux-gnu` and `FONTCONFIG_FILE` set by hand,
 because this script does not import `scripts/browser-harness.ts`.
 
