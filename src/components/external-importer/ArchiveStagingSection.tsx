@@ -42,6 +42,19 @@ export type ArchiveStagingSectionProps = Pick<
 export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
   const { externalOcrPreview, onClearExternalOcrPreview, platformImporters, setSelectedPlatformId, setConflictSelections, stagedArchives, setStagedArchives, setParseError, templateNotice, setCsvColumnMapping, fileInputRef, activePlatformId, importer, handleStageFiles, isParsingArchive, preview, effectiveParseError, handleDownloadStarterCsvTemplate } = props;
 
+  // The button names the format the selected reader takes: only the HerdBoss reader stages export
+  // archives, so a ZIP word there, and the chart/table word on the readers that take single files.
+  const fileButtonLabel =
+    stagedArchives.length === 0
+      ? importer.id === 'herdboss'
+        ? 'Select HerdBoss .ZIP File(s) (1 or Both)'
+        : importer.id === 'evans-pedigree'
+        ? 'Select Evans .HTM / .HTML File(s)'
+        : 'Select CSV / JSON / .ZIP File(s)'
+      : importer.id === 'herdboss'
+      ? `Add Companion .ZIP (#${stagedArchives.length + 1})`
+      : `Add Another File (#${stagedArchives.length + 1})`;
+
   return (
     <>
       {/* Multi-ZIP File Staging Controls */}
@@ -65,13 +78,7 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
             className="min-h-[42px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
-            {importer.id === 'universal-pedigree'
-              ? stagedArchives.length === 0
-                ? 'Select CSV / .HTM / JSON / .ZIP File(s)'
-                : `Add Another File (#${stagedArchives.length + 1})`
-              : stagedArchives.length === 0
-              ? 'Select HerdBoss .ZIP File(s) (1 or Both)'
-              : `Add Companion .ZIP (#${stagedArchives.length + 1})`}
+            {fileButtonLabel}
           </button>
 
           <button
@@ -141,7 +148,7 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
         {stagedArchives.length > 0 && (
           <div className="space-y-1.5">
             <div className="text-xs font-medium text-[var(--workspace-muted)]">
-              {importer.id === 'universal-pedigree' ? 'Staged Files' : 'Staged Export Archives'} ({stagedArchives.length}):
+              {importer.id === 'herdboss' ? 'Staged Export Archives' : 'Staged Files'} ({stagedArchives.length}):
             </div>
             <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)]">
               {stagedArchives.map((arch, idx) => (
@@ -155,7 +162,7 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
                       aria-hidden="true"
                     />
                     <span className="font-mono text-[var(--workspace-muted)] shrink-0">
-                      {importer.id === 'universal-pedigree' ? 'File' : 'ZIP'} #{idx + 1}:
+                      {importer.id === 'herdboss' ? 'ZIP' : 'File'} #{idx + 1}:
                     </span>
                     <span className="font-medium truncate">{arch.fileName}</span>
                     <span className="font-mono text-[11px] text-[var(--workspace-muted)] shrink-0">
