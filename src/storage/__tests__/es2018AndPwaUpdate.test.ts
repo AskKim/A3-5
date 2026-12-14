@@ -267,7 +267,9 @@ describe('pwaUpdateManager (manual prompt gate & controllerchange handshake)', (
     resetPwaUpdateManagerForTests();
 
     const listeners: Record<string, Array<() => void>> = {};
+    // IMP-618 D: a takeover reloads only the page that booted under a worker.
     const mockSwContainer = {
+      controller: { state: 'activated' },
       addEventListener(event: string, fn: () => void) {
         listeners[event] = listeners[event] || [];
         listeners[event].push(fn);
