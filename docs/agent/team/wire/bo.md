@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 17:08 CST — bo
+
+- Did: fixed main's two red test files: verify-rule-duplication now scans docs/agent/rules and the sweepParity fixture creates that folder
+- Ref: commit 656fba085 on fix/red-tests, queued with npm run land so the Pages deploy can build
+- Do not repeat: waits on the Merge Train; deploy not triggered by hand
+
 ### 2026-12-14 15:31 CST — bo
 
 - Did: fixed the three importer calls Bea made. (1) A weight column whose header names kilograms is read as kilograms and converted to grams ('4.2' with 'Weight (kg)' is 4200 g); a mapped Weight Unit column still wins, and the staging screen says which unit it is reading and that re-mapping overrides it. (2) A duplicate-only import now says 'all N rows were already here; nothing new was added' instead of finishing in silence; the sentence is built in the importer's preview beside the counts it quotes, so the boot chunk stays inside its budget. (3) Confirmed_Carrier_Of, Suspected_Carrier_Of and Cleared_Carrier_Of are mapped on import, so the app's own export round-trips its carrier flags; Cleared_Carrier_Of is parsed back into trait plus proof (DNA Clear, Test Bred 4x, Homozygous Locus, Verified Clear) and a bare locus pair is left to the Genotype column. Lineage_Potential_Carriers stays unmapped on purpose: it is computed from the pedigree, not stored, and the pedigree travels in the same file. Photo_Count and Primary_Photo_File stay in the export and stay unmapped (the count and the file come from the photos, which travel in the ZIP); Updated_At_UTC stays in the export and stays unmapped (the import writes its own stamp). The staging screen now also names the columns that were not mapped, so Photo Path and Phone are told, not left to notice. -- Buffy
