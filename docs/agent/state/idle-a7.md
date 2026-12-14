@@ -52,8 +52,14 @@ Branch `freebuff/8a9de0a57801455a709cde40`, pushed and **not landed**. The walk'
   Screenshots: `docs/agent/proof/2026-12-14-printable-reports-door/`.
 - **Why the check sits beside the gate, not inside it:** `verify:module-hidability` reads the registry
   and the route folder; it cannot see a rendered label. A render test names the door, the screen and
-  the module id. Bea has not ruled on it: the question is written on this page and in the run's report,
-  not on the ask line, because the roster is closed and Buffy has no author file.
+  the module id. Bea has not ruled on it, and the question is open on this page for her.
+- **The rule is a decision row:** `2026-12-14-module-owns-its-doors-and-their-words`, level `rule`, in
+  `docs/decisions/decisions.json`, with Kim's words quoted and the render test named as what enforces
+  it. `npm run verify:decisions` passes on it (85 rows).
+
+**Correction, 2026-12-14 (Kim):** an earlier run of this page said the roster is closed and Buffy has no
+ask file. That was wrong. The roster's six authors include `casey`, with `ask/casey.md` on `main`, so the
+ask line is open to this seat. A question of ours that needs Bea is asked, never recorded as unaskable.
 
 ### Build the words came from
 
@@ -70,9 +76,10 @@ Nothing. The walk is finished, and F10-1 is fixed and pushed on this branch. The
 - **Six findings wait for a Tier B chat each**, with a failing check before a fix: F10-2 to F10-7.
   F10-2 (`Share .HTM` leaves `Sharing...` forever and shuts both downloads) is the next one, because a
   keeper cannot finish a certificate while it holds.
-- **Bea, on where the door check lives.** This run chose beside the gate and said why. If Bea says it
-  belongs inside `verify:module-hidability`, the rule is easy to add: the gate would need a declared door
-  table to scan, because a static gate cannot see a rendered label.
+- **Bea, on where the door check lives.** This run chose beside the gate and said why; the question is
+  open for her and Kim will carry it. If Bea says it belongs inside `verify:module-hidability`, the rule
+  is easy to add: the gate would need a declared door table to scan, because a static gate cannot see a
+  rendered label.
 
 ### Files touched by this run
 
