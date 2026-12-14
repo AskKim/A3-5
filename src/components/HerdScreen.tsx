@@ -106,6 +106,7 @@ import {
   getBatchPrintLayoutSpec,
   resolveBatchPrintAnimals,
 } from '../domain/batchPrint';
+import { buildStockSheetPrintHtml } from '../domain/stockSheetPrint';
 import {
   BreederShowcaseLayoutMode,
   buildBreederShowcaseFileName,
@@ -1028,6 +1029,25 @@ export function HerdScreen({
     setBatchPrintSubjects(resolved);
   };
 
+  /** The tick sheet rides the herd's own selection and the shared print preview: no picker, no state. */
+  const openStockSheetPreview = () => {
+    const resolved = resolveBatchPrintAnimals(
+      checkedIds,
+      filteredAnimals,
+      animals,
+      speciesProfile.name
+    );
+    if (resolved.length === 0) return;
+    const sheet = buildStockSheetPrintHtml({
+      animals: resolved,
+      speciesName: speciesProfile.name,
+      workspaceName: settings.workspaceName,
+      naming: settings.calendarImport?.identifierField,
+    });
+    setBatchPrintSubjects(null);
+    setPreviewDoc({ title: sheet.title, filename: sheet.filename, html: sheet.html });
+  };
+
   const appBaseUrl =
     typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '';
 
@@ -1354,6 +1374,7 @@ export function HerdScreen({
             speciesProfile,
             store,
             openBatchPrintPreview,
+            openStockSheetPreview,
             onDeleteAnimalsBatch,
             setMigrationModalState,
             }}

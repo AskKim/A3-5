@@ -17,6 +17,7 @@ function renderBar(overrides: Partial<Parameters<typeof HerdBulkActionBar>[0]> =
     archiveAnimals: vi.fn(),
     openGrowthCompareForAnimals: vi.fn(),
     openBatchPrintPreview: vi.fn(),
+    openStockSheetPreview: vi.fn(),
     onDeleteAnimalsBatch: vi.fn(),
     setCheckedIds: vi.fn(),
     setConfirmBatchDelete: vi.fn(),
@@ -31,6 +32,7 @@ function renderBar(overrides: Partial<Parameters<typeof HerdBulkActionBar>[0]> =
       speciesProfile={makeSpeciesProfile('Rabbit')}
       store={spy as unknown as HerdScreenStore}
       openBatchPrintPreview={spy.openBatchPrintPreview}
+      openStockSheetPreview={spy.openStockSheetPreview}
       onDeleteAnimalsBatch={spy.onDeleteAnimalsBatch}
       setMigrationModalState={spy.setMigrationModalState}
       {...overrides}
@@ -67,6 +69,13 @@ describe('HerdBulkActionBar', () => {
     expect(spy.openBatchPrintPreview).toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: /Compare Rate of Gain/ }));
     expect(spy.openGrowthCompareForAnimals).toHaveBeenCalledWith(['a-1', 'a-2']);
+  });
+
+  it('opens the tick sheet for the selection', () => {
+    const spy = renderBar();
+    fireEvent.click(screen.getByRole('button', { name: /Tick Sheet \(12\)/ }));
+    expect(spy.openStockSheetPreview).toHaveBeenCalled();
+    expect(spy.openBatchPrintPreview).not.toHaveBeenCalled();
   });
 
   it('asks for confirmation before deleting and can cancel it', () => {
