@@ -27,6 +27,13 @@ function file(fileName: string, body: string | Uint8Array) {
   };
 }
 
+/**
+ * Walk `TEN_MINUTES R8`: one unquoted comma inside a name, so the row carries five cells under a
+ * four-cell header. Before IMP-624 the reader filled by position, dropped the overflow and moved
+ * every later value one column left.
+ */
+const WALK_R8_FILE = ['Name,Sire,Dam,Notes', 'Bramble, John Smith,Flint,Juniper,my note'].join('\n');
+
 function parseOne(fileName: string, body: string) {
   return UniversalPedigreeImporter.parse([file(fileName, body)], makeEmptySnapshot(), {
     fallbackSpeciesName: 'Rabbit',
@@ -156,16 +163,36 @@ describe('a keeper file that is not shaped like our sample file', () => {
     expect(preview.animals[0].breed).toBe('New Zealand Red');
   });
 
-  it('answers a blank file, a one-line file and an empty byte set without inventing an animal', () => {
+  it('answers a blank file, a one-line file and a zero-byte file of its own', () => {
     const blank = parseOne('blank.csv', '   \n');
     expect(blank.animals).toHaveLength(0);
     expect(blank.warnings.join(' ')).toMatch(/Skipped empty file/);
-    // A zero-byte file is refused by name, in the app's own words (see defect 1 in
-    // docs/agent/findings/CSV_IMPORT_EDGE_CASES.md: it refuses the whole drop, not just this file).
-    expect(() => parseOne('blank.csv', '')).toThrow(/is empty \(0 bytes\) and cannot be imported/);
+    // IMP-622: a zero-byte file is skipped by name and no longer ends the drop.
+    const empty = parseOne('blank.csv', '');
+    expect(empty.animals).toHaveLength(0);
+    expect(empty.warnings.join(' ')).toMatch(/Skipped the empty file "blank\.csv"/);
     const oneLine = parseOne('one-line.csv', 'Name,Ear Tag');
     expect(oneLine.animals).toHaveLength(0);
     expect(oneLine.warnings.join(' ')).toMatch(/contained no data rows/);
+  });
+
+  it('imports the other files when one file in the drop is empty (IMP-622)', () => {
+    const preview = UniversalPedigreeImporter.parse(
+      [
+        file('herd.csv', 'Name,Ear Tag\nBramble,BR-1\n'),
+        file('blank.csv', new Uint8Array()),
+        file('second.csv', 'Name,Ear Tag\nClover,CL-2\n'),
+        file('third.csv', 'Name,Ear Tag\nDaisy,DA-3\n'),
+      ],
+      makeEmptySnapshot(),
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+    expect(preview.animals.map((animal) => animal.tattoo)).toEqual(['BR-1', 'CL-2', 'DA-3']);
+    const aboutTheEmptyFile = preview.warnings.filter((warning) => warning.includes('blank.csv'));
+    expect(aboutTheEmptyFile).toHaveLength(1);
+    expect(aboutTheEmptyFile[0]).toMatch(/Skipped the empty file "blank\.csv"/);
+    expect(aboutTheEmptyFile[0]).toMatch(/3 other files did import/);
+    expect(preview.warnings.join(' ')).not.toMatch(/cannot be imported/);
   });
 
   it('imports a ten-thousand-row file', () => {
@@ -185,31 +212,36 @@ describe('a keeper file that is not shaped like our sample file', () => {
     expect(preview.animals[1].breed).toBe('New Zealand Red');
   });
 
-  it('drops a row that names nobody, and says nothing about it (defect 2)', () => {
-    // A row with a missing name and tag, or a comma-only row, is skipped in silence today. The
-    // preview says how many animals it read, never how many rows it left behind.
+  it('counts the rows that name nobody, and says nothing when there are none (IMP-623)', () => {
     const preview = parseOne(
       'herd.csv',
-      ['Name,Ear Tag', 'Bramble,BR-1', ',,', 'Clover,CL-2'].join('\n')
+      ['Name,Ear Tag', 'Bramble,BR-1', ',,', 'Clover,CL-2', ',,'].join('\n')
     );
     expect(preview.animals).toHaveLength(2);
-    expect(preview.warnings.join(' ')).not.toMatch(/1 row|skipped 1/i);
+    expect(preview.warnings.join(' ')).toMatch(/2 rows named no animal and were skipped/);
+
+    const clean = parseOne('herd.csv', ['Name,Ear Tag', 'Bramble,BR-1'].join('\n'));
+    expect(clean.warnings.join(' ')).not.toMatch(/named no animal/);
   });
 
-  it('keeps an unquoted comma in a name shifting the later columns (defect 3, walk R8)', () => {
-    const preview = parseOne(
+  it('refuses a row with one more cell than the header, and keeps the good rows (IMP-624, walk R8)', () => {
+    const table = parseDelimitedTable(WALK_R8_FILE);
+    expect(table.rows).toHaveLength(0);
+    expect(table.warnings.join(' ')).toMatch(/row 2 has 5 cells but the header has 4/);
+
+    const preview = parseOne('herd.csv', WALK_R8_FILE);
+    expect(preview.animals).toHaveLength(0);
+    expect(preview.warnings.join(' ')).toMatch(/herd\.csv/);
+    expect(preview.warnings.join(' ')).toMatch(/row 2 has 5 cells but the header has 4/);
+    expect(preview.placeholderAncestorsCreated).toBe(0);
+
+    // The row beside it still imports: a long row is refused, the file is not.
+    const withGoodRows = parseOne(
       'herd.csv',
-      ['Name,Sire,Dam,Notes', 'Bramble, John Smith,Flint,Juniper,my note'].join('\n')
+      ['Name,Ear Tag', 'Bramble,BR-1', 'Clover,CL-2,extra', 'Daisy,DA-3'].join('\n')
     );
-    // The reader cannot know the comma belonged to the name: the dam cell becomes the notes, the
-    // keeper's own note is dropped, and a placeholder parent is invented from the shifted cells.
-    // The walk recorded this as R8; it is defect 3 in the findings file.
-    const subject = preview.animals.find((animal) => animal.name === 'Bramble');
-    expect(subject?.notes).toBe('Juniper');
-    expect(subject?.damId).toBeTruthy();
-    expect(preview.placeholderAncestorsCreated).toBeGreaterThan(0);
-    expect(JSON.stringify(preview.animals)).not.toContain('my note');
-    expect(preview.warnings.join(' ')).not.toMatch(/column|shift/i);
+    expect(withGoodRows.animals.map((animal) => animal.tattoo)).toEqual(['BR-1', 'DA-3']);
+    expect(withGoodRows.warnings.join(' ')).toMatch(/row 3 has 3 cells but the header has 2/);
   });
 
   it('takes a species and a breed it does not know, and keeps a mixed file in two species', () => {
