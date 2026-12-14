@@ -132,6 +132,29 @@ describe('the herd CSV the app writes can be read back', () => {
   });
 });
 
+describe('a re-import of the same file', () => {
+  it('says the rows were already here instead of finishing in silence', () => {
+    const csv = exportAnimalsCsv(
+      [makeAnimal('a-1', { name: 'Daisy', tattoo: 'D-1' }), makeAnimal('a-2', { name: 'Comet', tattoo: 'C-9' })],
+      [],
+      makeSettings(),
+      undefined,
+      []
+    );
+    const first = importExportedCsv(csv);
+    expect(first.outcomeLine, 'the first import adds the herd').toBeUndefined();
+
+    // The second pass reads the same file against a barn that already holds those rows.
+    const barn = { ...makeEmptySnapshot(), animals: first.animals };
+    const second = UniversalPedigreeImporter.parse(
+      [{ fileName: 'herd.csv', bytes: new TextEncoder().encode(csv) }],
+      barn,
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+    expect(second.outcomeLine).toBe('all 2 rows were already here; nothing new was added.');
+  });
+});
+
 describe('parseCurrencyToCents', () => {
   it('reads the money shapes a spreadsheet writes', () => {
     expect(parseCurrencyToCents('$1,200.50')).toBe(120050);

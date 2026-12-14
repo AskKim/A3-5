@@ -173,12 +173,13 @@ describe('Applying a platform import preview', () => {
         makePreview({
           animals: [makeAnimal('existing-1'), makeAnimal('existing-2')],
           matchedExistingAnimalsCount: 2,
+          outcomeLine: 'all 2 rows were already here; nothing new was added.',
         })
       );
     });
 
     expect(view.result.current.statusMessage).toBe(
-      'HerdBoss import: all 2 rows were already here — nothing new was added.'
+      'HerdBoss import: all 2 rows were already here; nothing new was added.'
     );
   });
 

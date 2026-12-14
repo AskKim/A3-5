@@ -918,6 +918,13 @@ export function buildPedigreeImportPreview(
       newSpeciesProfiles,
       animals: Array.from(animalsById.values()),
       matchedExistingAnimalsCount: matchedExistingByAnimalId.size,
+      ...((() => {
+        const incoming = animalsById.size;
+        const matched = matchedExistingByAnimalId.size;
+        return incoming > 0 && matched >= incoming
+          ? { outcomeLine: `all ${incoming} rows were already here; nothing new was added.` }
+          : {};
+      })()),
       conflicts,
       parentLinksResolved,
       placeholderAncestorsCreated,

@@ -89,23 +89,20 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                         Adjust any column mapping below before merging. Sample cell values are shown
                         for each header.
                       </p>
-                      {weightHint && (
-                        <p className="text-[11px] text-[var(--workspace-sage)]">
-                          Reading “{weightHint.header}” as{' '}
-                          {weightHint.weightUnitHint === 'kg'
-                            ? 'kilograms'
-                            : weightHint.weightUnitHint === 'g'
-                              ? 'grams'
-                              : 'pounds'}
-                          ; the record stores the weight converted to pounds. Change this column’s
-                          mapping to override that.
-                        </p>
-                      )}
-                      {unmappedNames.length > 0 && (
+                      {(weightHint || unmappedNames.length > 0) && (
                         <p className="text-[11px] text-[var(--workspace-muted)]">
-                          Not mapped, so not imported:{' '}
-                          {unmappedNames.slice(0, 8).join(', ')}
-                          {unmappedNames.length > 8 ? ` and ${unmappedNames.length - 8} more` : ''}.
+                          {weightHint
+                            ? `Reading “${weightHint.header}” as ${
+                                weightHint.weightUnitHint === 'kg'
+                                  ? 'kilograms'
+                                  : weightHint.weightUnitHint === 'g'
+                                    ? 'grams'
+                                    : 'pounds'
+                              }; stored as pounds. Re-map the column to change it.`
+                            : ''}
+                          {unmappedNames.length > 0
+                            ? `${weightHint ? ' ' : ''}Not imported: ${unmappedNames.join(', ')}.`
+                            : ''}
                         </p>
                       )}
                     </div>
