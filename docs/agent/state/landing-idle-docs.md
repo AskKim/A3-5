@@ -20,7 +20,7 @@ Each one lands on its own. They are not squashed together and nothing is forced.
 
 | # | Branch | Commit | Page it adds | State |
 | --- | --- | --- | --- | --- |
-| 1 | `job4-empty-states-2026-12-14` | `36166f74b` | `docs/agent/EMPTY_STATES_2026-12-14.md` | in flight — first try quarantined, repaired |
+| 1 | `job4-empty-states-2026-12-14` | `36166f74b` | `docs/agent/EMPTY_STATES_2026-12-14.md` | in flight — two quarantines on the same `LANDED.md` conflict, both repaired |
 | 2 | `freebuff/offline-readiness-2026-12-14` | `1366a755c` | `docs/agent/OFFLINE_READINESS_2026-12-14.md` | waiting |
 | 3 | `docs/keeper-error-messages` | `f8da05d4b` | `docs/agent/KEEPER_ERROR_MESSAGES_2026-12-14.md` | waiting |
 
@@ -56,6 +56,9 @@ Each one lands on its own. They are not squashed together and nothing is forced.
 2. `git merge --no-commit origin/main` — merge, never a whole-tree copy; fix a conflict on the branch,
    never on `main`.
 3. Update this page, add the `docs/agent/team/LANDED.md` line, and keep the `docs/README.md` row.
+   A `LANDED.md` bullet goes at the **end** of its date section, not the top: every other chat inserts
+   at the top of the same section, and a top insert from two branches at once is the conflict that
+   quarantined this landing twice.
 4. Run the gates: `npm run verify:gates` then `npm run audit:docs -- --check` (audit:docs is also a
    gate in `scripts/gates.json`).
 5. `npm run verify:landing-tree`, then push the commit to a `queue-<unix_ms>-<shortsha>` branch.
@@ -70,7 +73,9 @@ Each one lands on its own. They are not squashed together and nothing is forced.
 | --- | --- |
 | Landing 1, try 1 | Branch merged with `main` on `landing/job4-empty-states` with no conflict; state page, README rows and the `LANDED.md` line added; `verify:gates` PASS, `audit:docs -- --check` 0 findings over 2,228 files, `verify:landing-tree` PASS. Queued as `queue-1797273259663-fe72ef4`. |
 | Landing 1, quarantine | The Merge Train parked it as `failed-1797273259663-fe72ef4`: `conflict in docs/agent/team/LANDED.md`. Cause: another landing (`669417f54`) reached `main` after my merge and added its own `LANDED.md` bullet in the same place. Not a gate failure and not `main`'s fault. |
-| Landing 1, repair | Merged `origin/main` again (now `fd8ee0b22`) into the branch and resolved `LANDED.md` per file: both bullets kept, mine first because a landing reads newest first. Nothing else conflicted. |
+| Landing 1, try 2 | Re-merged `origin/main` and queued `queue-1797273726749-0cebd1e` (`0cebd1e18`). |
+| Landing 1, quarantine 2 | Parked as `failed-1797273726749-0cebd1e`: the same `LANDED.md` conflict, again with a landing that arrived while this one waited (`2eccba5f0`). Two failures of the same kind, so the cause is the shared file, not bad luck. |
+| Landing 1, repair 2 | Merged `origin/main` again and moved this landing's `LANDED.md` bullet to the end of the `### 2026-12-14` section, above `### 2026-12-13`. Every concurrent landing writes its bullet at the top of that section, so a bullet at the bottom cannot collide with it. The bullet says why it sits there. Part 2 of this page and the branch were the only files changed. |
 
 ### Next exact step
 

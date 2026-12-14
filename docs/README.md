@@ -75,7 +75,7 @@ What the walks found: [WALK_FINDINGS.md](./agent/reports/WALK_FINDINGS.md).
 | [`team/WIRE_HOWTO.md`](./agent/team/WIRE_HOWTO.md) | The wire in plain words for the owner: where to write, the one command, who signs where, the generated index and its check, and the rule that nobody writes in another author's file. |
 | [`team/RECAP_TEMPLATE.md`](./agent/team/RECAP_TEMPLATE.md) | The shape of a Recap: the title line `Dev — Recap (YYYY-MM-DD)` with no Queue in it, and the seven sections — what landed, the reusable systems, the docs, what was learned about the site, the tests a keeper can ask for, what waits on the owner, and where the run stopped. |
 | [`team/README.md`](./agent/team/README.md) | The team folder's front door: what it holds, the landing rule, and how to keep it current. |
-| [`team/STATE_OF_PLAY.md`](./agent/team/STATE_OF_PLAY.md) | Where `main` is, what the freeze is, the landing order, and what nobody has checked yet. |
+| [`team/STATE_OF_PLAY.md`](./agent/team/STATE_OF_PLAY.md) | Where `main` is, the freeze that ended on 2026-12-14, the landing order, and what nobody has checked yet. |
 | [`team/OWNERSHIP.md`](./agent/team/OWNERSHIP.md) | Who decides what, what an agent may do without asking, and the housekeeping rule. |
 | [`team/DECISIONS.md`](./agent/team/DECISIONS.md) | The rulings already made, with the reason kept. |
 | [`team/LANDED.md`](./agent/team/LANDED.md) | What landed, when, at which commit, and how a landing happens here. |
