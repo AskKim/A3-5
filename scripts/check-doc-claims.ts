@@ -41,25 +41,14 @@ import {
   saysAbsent,
   renderClaim,
   summary,
+  CLAIM_FILE_SKIP_DIRS,
+  DOC_SOURCE_SKIP_DIRS,
   type Claim,
   type World,
 } from './lib/doc-claims';
 
 const ROOT = process.cwd();
 const TAG = '[check:doc-claims]';
-const SKIP_DIRS = new Set([
-  'node_modules',
-  '.git',
-  'dist',
-  'coverage',
-  'old',
-  'import',
-  'export',
-  'upload',
-  'archive',
-  'sites',
-  '.wrangler',
-]);
 /**
  * Pages whose names are not claims: a plan and an archived page describe work not done yet, and a
  * page under `docs/specs/` is a plan for the product: the V4 concept set says in its own header that
@@ -70,7 +59,11 @@ const SKIP_PAGES = [/^docs\/plans\//, /^docs\/archive\//, /^docs\/specs\//];
 /** The header block of a source file, where a promise is often written. */
 const HEADER_LINES = 40;
 
-function walk(directory: string, out: string[] = [], skip: Set<string> = SKIP_DIRS): string[] {
+function walk(
+  directory: string,
+  out: string[] = [],
+  skip: ReadonlySet<string> = DOC_SOURCE_SKIP_DIRS
+): string[] {
   for (const entry of fs.readdirSync(path.join(ROOT, directory), { withFileTypes: true })) {
     const relative = directory ? `${directory}/${entry.name}` : entry.name;
     if (entry.isDirectory()) {
@@ -89,11 +82,7 @@ const files = walk('');
  * archive prose is never read as a promise; without this wider set the same skip made a true path
  * claim to an archived page fail as if the file were gone.
  */
-const treeFiles = walk(
-  '',
-  [],
-  new Set([...SKIP_DIRS].filter((directory) => directory !== 'archive'))
-);
+const treeFiles = walk('', [], CLAIM_FILE_SKIP_DIRS);
 const packages = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as {
   scripts: Record<string, string>;
 };
