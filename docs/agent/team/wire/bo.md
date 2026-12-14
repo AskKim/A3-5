@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 05:15 CST — bo
+
+- Did: Did: filed the ask to Bea about releasing the photo cache when a keeper leaves a profile: whether forgetPhoto may sit on the herd screen's store facade (src/components/herdScreenStoreProps.ts), and if it may, whether the release rule is on leave, on animal change, or only under memory pressure. The question carries the tier budgets (6 / 10 / 16 / 24 entries; 2 / 4 / 8 / 16 MiB), the measured cost of one photo (9.8 MB before a photo, 11.7 MB after it, step 4 of the map), the ten-photo reading (10.8 MB back on the herd list against 9.8 MB with no photo), and the command that reproduces the pair. No code change: the facade rule says a key that fits no facade is a decision. -- Buffy
+- Ref: Ref: docs/agent/team/ask/bo.md 2026-12-14 05:14 CST; npm run ask:append, npm run ask:index, npm run verify:ask PASS (11 entries, 2 open), npm run verify:ask-index PASS. -- Buffy
+- Do not repeat: Do not repeat: do not add forgetPhoto to HerdScreenStore until Bea answers; the open question is the only record of the reason. -- Buffy
+
 ### 2026-12-14 05:07 CST — bo
 
 - Did: Did: the profile gallery decodes at most three full-size photos. MAX_DECODED_GALLERY_PHOTOS = 3 at the top of src/components/AnimalPhotoGallery.tsx is the only number: the photo on screen, two the keeper just stepped back through, everything else a thumbnail, and a photo that drops out of that window is revoked as it leaves. The screen that held them is the profile under /herd/ (AnimalPhotoGallery's hydratedUrls, seven entries before the change); the app-wide BoundedPhotoDataCache (6 / 10 / 16 / 24 entries by device tier, src/hooks/workspaceStore/photoCacheBudget.ts) still holds payloads for the session. New test in animalPhotoGalleryEdges.render.test.tsx steps through five photos, proves two are released and the last three on unmount; it fails on the old file with 0 revocations. scripts/reachability.ts gained --upload so the probe can measure the photo itself: at 390 the photo's tap target is REACHABLE (found 2, visible) at y 1,142, below the fold. -- Buffy
