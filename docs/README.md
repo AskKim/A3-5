@@ -24,6 +24,7 @@ an agent should read before changing code. Follow the one link you need rather t
 | [`agent/SAVE_FAILURE_VISIBILITY.md`](./agent/SAVE_FAILURE_VISIBILITY.md) | Where a keeper can be when a save fails on each screen, the measured distance to the warning at phone width, the two worst screens, and one recommendation with Kim's three options. |
 | [`agent/FRIEND_READY_FLOOR.md`](./agent/FRIEND_READY_FLOOR.md) | The short list of defects that would waste a dogfooder's time: 7 that must be true before the V3 tag and 21 that can wait, each with the screen, how bad, and the walk finding or unproven proof it comes from. |
 | [`agent/MEASURING.md`](./agent/MEASURING.md) | One command per quoted number, with the base, the direction and the file it lands in. |
+| [`agent/RED_TESTS.md`](./agent/RED_TESTS.md) | Which tests were red on `main`, what caused each one, and which reds are a worktree artifact rather than the app. |
 | [`agent/START_HERE.md`](./agent/START_HERE.md) | **Start here.** `npm run start:here` prints this checkout's state — `main`, the tree, the queue, owner rows, gates, coverage and the install ceilings — then the reading order and the one file to read first. |
 | [`../README.md`](../README.md) | What the app is, how to run it, the verification commands, the workflow list. |
 | [`PRODUCT_CHARTER.md`](./PRODUCT_CHARTER.md) | Why the project exists, who it serves, non-negotiable data/privacy promises, and product roadmap. |

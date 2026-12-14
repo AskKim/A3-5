@@ -98,14 +98,24 @@ async function buildSeed() {
   await first.waitForTimeout(8000);
 
   await first.goto(`${BASE}import-export/`, { waitUntil: 'domcontentloaded' });
+  await first.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
   await first.waitForTimeout(6000);
-  const [chooser] = await Promise.all([
-    first.waitForEvent('filechooser', { timeout: 30000 }),
-    first.getByRole('button', { name: /Select CSV/i }).click(),
-  ]);
+  // The hub is one long page of sections, so the import control is found by its own words rather than
+  // by a position. Two attempts: a slow first paint under load must not fail the seed.
+  const pickCsv = first.getByRole('button', { name: /Select (a )?CSV|Choose CSV/i }).first();
+  let chooser = null;
+  for (let attempt = 0; attempt < 2 && !chooser; attempt += 1) {
+    await pickCsv.waitFor({ state: 'visible', timeout: 60000 }).catch(() => {});
+    [chooser] = await Promise.all([
+      first.waitForEvent('filechooser', { timeout: 60000 }).catch(() => null),
+      pickCsv.click({ timeout: 30000 }).catch(() => {}),
+    ]);
+    if (!chooser) await first.waitForTimeout(2000);
+  }
+  if (!chooser) throw new Error('the Import / Export hub showed no "Select CSV" control at /import-export/');
   await chooser.setFiles(HERD_CSV);
   await first.waitForTimeout(8000);
-  await first.getByRole('button', { name: /Merge \d+ Animals/i }).click({ timeout: 30000 });
+  await first.getByRole('button', { name: /Merge \d+ Animals/i }).click({ timeout: 60000 });
   await first.waitForTimeout(15000);
 
   await first.goto(`${BASE}herd/`, { waitUntil: 'domcontentloaded' });

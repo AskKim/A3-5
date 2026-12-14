@@ -109,13 +109,33 @@ await subject.selectOption({ label: /Deep Root 001/ }).catch(async () => {
 await page.waitForTimeout(7000);
 await readHeap('5. pedigree, 6 generations deep', /Deep Root 001/);
 
-// Import: 100 more animals through the hub.
+// Import: 100 more animals through the hub. The hub is a long page and this step runs after five
+// screens have loaded, so the control is waited for with a generous timeout and one retry: a slow
+// paint under a busy machine must not fail a measurement that is about memory, not speed.
+const pickCsvFile = async (pattern, file) => {
+  // With a herd already in the workspace the hub draws the native restore section first and the
+  // staged-import control is further down the same page, sometimes as plain text inside a label, so
+  // the button role is tried first and the visible text second.
+  const byRole = page.getByRole('button', { name: pattern }).first();
+  const byText = page.getByText(pattern).first();
+  let control = byRole;
+  if ((await byRole.count()) === 0 && (await byText.count()) > 0) control = byText;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    await control.waitFor({ state: 'visible', timeout: 60000 }).catch(() => {});
+    const [chooser] = await Promise.all([
+      page.waitForEvent('filechooser', { timeout: 60000 }).catch(() => null),
+      control.click({ timeout: 30000 }).catch(() => {}),
+    ]);
+    if (chooser) {
+      await chooser.setFiles(file);
+      return;
+    }
+    await page.waitForTimeout(2000);
+  }
+  throw new Error(`the Import / Export hub showed no ${pattern} control`);
+};
 await go('import-export/', 6000);
-const [fc] = await Promise.all([
-  page.waitForEvent('filechooser', { timeout: 30000 }),
-  page.getByRole('button', { name: /Select CSV/i }).click(),
-]);
-await fc.setFiles(join(here, 'import-100.csv'));
+await pickCsvFile(/Select CSV/i, join(here, 'import-100.csv'));
 await page.waitForTimeout(9000);
 await page.getByRole('button', { name: /Merge 100 Animals/i }).click({ timeout: 30000 });
 await page.waitForTimeout(12000);
@@ -130,11 +150,7 @@ const backup = '/tmp/memory-map-backup.json';
 await download.saveAs(backup);
 console.log('exported', download.suggestedFilename());
 await page.waitForTimeout(2500);
-const [fc2] = await Promise.all([
-  page.waitForEvent('filechooser', { timeout: 30000 }),
-  page.getByRole('button', { name: /Restore \/ Replace/i }).click(),
-]);
-await fc2.setFiles(backup);
+await pickCsvFile(/Restore \/ Replace/i, backup);
 await page.waitForTimeout(9000);
 await page.getByRole('button', { name: /Restore|Replace|Confirm|Apply/i }).last().click({ timeout: 20000 }).catch(() => {});
 await page.waitForTimeout(18000);

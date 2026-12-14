@@ -117,7 +117,7 @@ export const MEASURE_ROWS: readonly MeasureRow[] = [
     direction: 'keeper',
     lands: 'docs/agent/memory-map/measure-390.json, measure-1280.json',
     why: 'Heap is read from a keeper build served as static files, because the dev preview’s Admin screens would be loaded and counted as if a keeper had opened them.',
-    note: 'Runs from a clean checkout: `measure.mjs` starts the keeper build on 127.0.0.1:3001 itself and builds the seed profile from the committed CSVs (`seed.mjs`) when the seed is missing, then deletes and re-copies it per width. It leaves `dist/` alone and needs `npm run build` once if `dist/` is absent. The readings in `docs/agent/MEMORY_MAP.md` are still valid for the commit they name; the command is what is missing.',
+    note: 'Builds its own seed and starts its own server: `seed.mjs` makes the profile from the committed CSVs and `measure.mjs` serves the keeper build on 127.0.0.1:3001. One blocker remains on a build that hides the external importer (the keeper build does since 2026-12-13): the seed has no CSV control to import with, and stops with that sentence instead of writing numbers. See the row below the table. The readings in `docs/agent/MEMORY_MAP.md` are still valid for the commit they name; the command is what is missing.',
   },
 ];
 
