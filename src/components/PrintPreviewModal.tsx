@@ -181,6 +181,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
   const [fitZoom, setFitZoom] = useState<number>(1);
   const [printBlockedMessage, setPrintBlockedMessage] = useState<string | null>(null);
   const [printFitScale, setPrintFitScale] = useState<number | null>(null);
+  const [printFitSheetWidth, setPrintFitSheetWidth] = useState<number | null>(null);
   const [fileActionBusy, setFileActionBusy] = useState<PrintPreviewFileActionKind | null>(null);
   const [fileActionError, setFileActionError] = useState<PrintPreviewFileError | null>(null);
   const [logoUploading, setLogoUploading] = useState(false);
@@ -374,6 +375,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
     // A blank template marks itself as one page. Measure its sheet at the width the print
     // stylesheet locks, then compare it with the printable box in the same px units.
     let nextPrintFit: number | null = null;
+    let nextPrintSheetWidth: number | null = null;
     const fitMeta = doc.querySelector('meta[name="workspace-print-fit"]');
     const boxMeta = doc.querySelector('meta[name="workspace-print-box"]');
     const sheetMeta = doc.querySelector('meta[name="workspace-print-sheet"]');
@@ -400,9 +402,11 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
           widthPx: boxWidth,
           heightPx: boxHeight,
         });
+        nextPrintSheetWidth = sheetWidth;
       }
     }
     setPrintFitScale(nextPrintFit);
+    setPrintFitSheetWidth(nextPrintSheetWidth);
 
     const computedFitZoom = clampPreviewZoom(Math.min(1, availableWidth / measuredWidth));
     setFitZoom(computedFitZoom);
@@ -718,9 +722,16 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
     document.body.appendChild(stageEl);
     if (printFitScale !== null && printFitScale < 1) {
       // `zoom` changes layout, not just paint, so the sheet's page box becomes the scaled box:
-      // the browser paginates one page instead of spilling the tree onto a second.
+      // the browser paginates one page instead of spilling the tree onto a second. The width is
+      // inline because only this measured path may lock the sheet to its design width.
       const sheetEl = stageEl.querySelector<HTMLElement>('.pedigree-frame');
-      if (sheetEl) sheetEl.style.zoom = String(printFitScale);
+      if (sheetEl) {
+        if (printFitSheetWidth !== null) {
+          sheetEl.style.width = `${printFitSheetWidth}px`;
+          sheetEl.style.maxWidth = 'none';
+        }
+        sheetEl.style.zoom = String(printFitScale);
+      }
     }
     if (docTitle) {
       document.title = docTitle;
