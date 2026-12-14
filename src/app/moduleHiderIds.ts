@@ -133,7 +133,11 @@ export type AppModuleStatus = 'active' | 'hidden';
 export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Object.freeze({
   herdboss: 'hidden',
   'csv-importer': 'active',
-  'evans-importer': 'active',
+  // Kim, 2026-12-14: at V3 the keeper build must not offer an import we cannot prove, and no real
+  // Evans export has been run through this reader yet. The Evans import returns after V3, when a real
+  // export proves it (`docs/agent/team/STATE_OF_PLAY.md`). The reader, its tests and its sample stay
+  // in the tree; only the word changes.
+  'evans-importer': 'hidden',
   'csv-exporter': 'active',
   'pedigree-print': 'active',
   'pedigree-cards': 'hidden',

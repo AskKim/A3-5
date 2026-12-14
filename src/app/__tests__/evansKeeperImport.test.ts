@@ -2,16 +2,20 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The walk's one dead end, pinned to the walk's own file — a keeper opens the
- * import page, picks the Evans importer, chooses the chart, and gets the chart's animals.
+ * PART 1 — FOR HUMANS: Kim ruled on 2026-12-14 that the V3 build must not offer an import we cannot
+ * prove, because no real Evans export has been run through the reader yet. So the keeper build hides
+ * the Evans importer, and this test holds that word in place. The reader and its sample stay in the
+ * tree, so the import can return after V3 — and this test still reads the sample through it, so the
+ * code that comes back is the code that was proven to parse.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * D1 of `docs/agent/FIRST_TEN_MINUTES_WALK.md`: this build hid `evans-importer`, so the import page
- * offered no Evans importer while its rows still pointed at one, and an Evans `.HTM` chart could not
- * come in at all. The test reads `docs/fixtures/import-samples/evans-copper-cp-1.htm` — the walk's
- * own file, not a copy — through the reader the import page's platform list resolves, and asserts the
- * animals and parent links it produces. If the module is switched off again, the first two
- * assertions fail, which is the gate: a keeper must be able to bring an Evans chart in.
+ * `docs/agent/team/STATE_OF_PLAY.md` carries the gate and the needs list. D1 of
+ * `docs/agent/FIRST_TEN_MINUTES_WALK.md` (a keeper with an Evans chart finds no importer in the
+ * build) is true again on purpose: the old version of this test required the module to be `active`,
+ * which is the scope Kim changed. The gate now runs the other way: if the module is switched on
+ * before a real export proves it, the first two assertions fail. The fixture
+ * `docs/fixtures/import-samples/evans-copper-cp-1.htm` is ours, not a keeper's real export, so it
+ * proves the parser and never the import claim.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,18 +28,19 @@ import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 const FIXTURE_FILE = 'docs/fixtures/import-samples/evans-copper-cp-1.htm';
 const fixtureText = fs.readFileSync(path.join(process.cwd(), FIXTURE_FILE), 'utf8');
 
-describe('a keeper brings the walk Evans chart in (D1)', () => {
-  it('offers the Evans reader in this build and imports the fixture as the chart’s seven animals', () => {
-    // 1. The keeper build ships the module, and the page's list therefore offers the importer.
-    expect(MODULE_STATUS['evans-importer']).toBe('active');
-    expect(isAppRouteEnabled('evans-importer')).toBe(true);
+describe('the keeper build offers no Evans import it cannot prove (D1, Kim 2026-12-14)', () => {
+  it('hides the Evans module, keeps the reader registered, and still parses the sample as seven animals', () => {
+    // 1. The keeper build hides the module: no real Evans export has proved the import yet.
+    expect(MODULE_STATUS['evans-importer']).toBe('hidden');
+    expect(isAppRouteEnabled('evans-importer')).toBe(false);
+    // 2. The reader stays in the tree and in the registry, so the import returns after V3.
     expect(PLATFORM_IMPORTERS.map((entry) => entry.id)).toContain('evans-pedigree');
 
-    // 2. The offered entry is the Evans reader, and its picker lists the chart's own extension.
+    // 3. The reader that comes back is the one proven here, and it lists the chart's own extension.
     const reader = getPlatformImporterById('evans-pedigree');
     expect(reader.acceptedExtensions).toContain('.htm');
 
-    // 3. The chart goes in unchanged and comes out as the animals and Sire/Dam links it draws.
+    // 4. The chart parses unchanged and comes out as the animals and Sire/Dam links it draws.
     const preview = reader.parse(
       [{ fileName: 'evans-copper-cp-1.htm', bytes: new TextEncoder().encode(fixtureText) }],
       makeEmptySnapshot(),

@@ -183,6 +183,9 @@ describe('hidden module stubs', () => {
     expect(hiddenBuildStubs(HIDDEN_MODULE_IDS).map((stub) => stub.exportName)).toEqual([
       'PedigreeOcrScannerPanel',
       'HerdBossImporter',
+      // Kim, 2026-12-14: `evans-importer` is hidden until a real Evans export proves the import, so
+      // the reader leaves the shipped build with HerdBoss. Its code, tests and sample stay.
+      'EvansPedigreeImporter',
       'HealthReferenceModal',
       'BinderOptionsPanel',
       'HelpDocumentationModal',

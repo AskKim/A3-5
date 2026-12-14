@@ -92,12 +92,13 @@ Shelf work goes on when someone picks it up. Nothing here is a commitment.
   (the allowlisted circular chunk edges and the dead store-facade layer), the standalone `engine`
   extraction, and the four **V4 personal-barn must-haves** in [`docs/ALPHA_TO_BETA_SPEC.md`](./docs/ALPHA_TO_BETA_SPEC.md)
   (Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons,
-  and reliable CSV/backup export).
+  and reliable CSV/backup export), and the **Evans and Everbreed (Hutch) imports**, which Kim placed after
+  V3 and before V4 on 2026-12-14, in a gap to be kept short (`docs/agent/team/STATE_OF_PLAY.md`).
 - **V5–V6 / Open Public Alpha (`docs/ALPHA_TO_BETA_SPEC.md`):** build-time `MODULE_STATUS` hiding keeps
-  unfinished modules/tables out of the public build, paired with **Alpha Preview Import** (Everbreed/Hutch,
-  Evans core fields with an unmissable notice that unmapped fields wait for Beta); optional Android
-  splash-screen polish and opt-in native app lock (biometric with a device-credential fallback) remain
-  unpromised possibilities.
+  unfinished modules/tables out of the public build; the **Alpha Preview Import** notice (core fields only,
+  and unmapped fields wait for Beta) applies to the Evans and Everbreed imports when they land, which is
+  after V3 and before V4 (`docs/agent/team/STATE_OF_PLAY.md`); optional Android splash-screen polish and
+  opt-in native app lock (biometric with a device-credential fallback) remain unpromised possibilities.
 - **Beta (`docs/PRODUCT_CHARTER.md`, `docs/ALPHA_TO_BETA_SPEC.md`):** forward-compatible schema lock,
   full lossless import preservation (`docs/LOSSLESS_IMPORTS_SPEC.md`), and post-V4 bolt-on extensibility
   (`docs/CONTRIBUTING_VISION.md`).
