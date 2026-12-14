@@ -7,6 +7,8 @@ import {
   renderClaim,
   scriptExists,
   summary,
+  CLAIM_FILE_SKIP_DIRS,
+  DOC_SOURCE_SKIP_DIRS,
   type Claim,
   type World,
 } from '../../../scripts/lib/doc-claims';
@@ -30,8 +32,8 @@ const world: World = {
   srcText: normalise('Settings screen header Herd records Import Export Hub admin room'),
 };
 
-const line = (text: string, context = ''): Claim[] =>
-  claimsOnLine(world, 'docs/agent/rules/START_HERE.md', 12, text, context);
+const line = (text: string, context = '', from: World = world): Claim[] =>
+  claimsOnLine(from, 'docs/agent/rules/START_HERE.md', 12, text, context);
 
 describe('doc claims: paths', () => {
   it('flags a file the tree does not have', () => {
@@ -113,6 +115,30 @@ describe('doc claims: the correction is not the lie', () => {
     expect(
       line('Propose `scripts/verify-api-floor.ts`, shape below.', 'Shape only; no work order is open.')
     ).toEqual([]);
+  });
+});
+
+describe('doc claims: an archived page is a file, its prose is not a source', () => {
+  const archived = 'docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md';
+  const archivedWorld: World = {
+    ...world,
+    files: new Set([...world.files, archived]),
+    baseNames: new Set([...world.baseNames, 'LESSONS_BUFFY_B_2026-12-13.md']),
+  };
+
+  it('keeps archive/ out of the sources and in the files a claim may name', () => {
+    expect(DOC_SOURCE_SKIP_DIRS.has('archive')).toBe(true);
+    expect(CLAIM_FILE_SKIP_DIRS.has('archive')).toBe(false);
+  });
+
+  it('passes a claim to a file under docs/archive/', () => {
+    expect(line(`The log is \`${archived}\`.`, undefined, archivedWorld)).toEqual([]);
+  });
+
+  it('still fails a claim to a path that is not there', () => {
+    const claims = line('The log is `docs/archive/agent/LESSONS_GONE.md`.', undefined, archivedWorld);
+    expect(claims).toHaveLength(1);
+    expect(claims[0].kind).toBe('path');
   });
 });
 

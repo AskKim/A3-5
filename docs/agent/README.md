@@ -21,7 +21,7 @@ deletes a rule's explanation.
 Binding detail behind the one-line rules in `AGENTS.md`, `GEMINI.md` and
 `prompts/master_system_prompt.md`. The always-loaded files keep the rules that must bite in the first
 few tool calls; these pages hold the tables, edge cases and mechanics those rules point at. Read the
-map first: [`rules/AGENT_READING_MAP.md`](./rules/AGENT_READING_MAP.md).
+map first: [`rules/AGENT_READING_MAP.md`](./rules/AGENT_READING_MAP.md), and read [`MEMORY_JOGGER.md`](./MEMORY_JOGGER.md) on every poll — it is one line per thing that must never be forgotten, each naming the page that says it in full.
 
 A page under `rules/` is not scratch: remove it only together with the pointer to it in the
 always-loaded file. `state/` pages are rewritten as the work moves. `reports/` pages are never
@@ -37,6 +37,8 @@ rewritten; a newer report is a new page.
 | [`MODULE_KEEP_OFF.md`](./state/MODULE_KEEP_OFF.md) | The keep-off list: the modules that may not quietly come back, the ruling or unproven claim behind each, and defect KOFF-1 with the check that proves it (`npm run verify:keep-off`, in the normal gates). |
 | [`RED_TESTS.md`](./state/RED_TESTS.md) | Which tests were red on `main`, what caused each one, and which reds are a worktree artifact rather than the app. |
 | [`REMAINING_WORK.md`](./state/REMAINING_WORK.md) | the queue index: every open plan item grouped by claim state, with the next action, files, commands, acceptance and blocker for each, the ledger corrections, and the owner-only decisions. |
+| [`landing-idle-docs.md`](./state/landing-idle-docs.md) | The state page of the 2026-12-14 job that lands three finished docs branches one at a time: which branch is landing, which one landed and as what, what failed, and what is left. |
+| [`V3_TAG.md`](./V3_TAG.md) | What the V3 tag means now, by Kim's decision of 2026-12-14: the much narrower MVP, the Evans and Everbreed importers backed off for this release, the three things that must work, the device bar with its untested patches, the testing to the end, and what is already proved and what is not. |
 
 ### rules/ — the detail behind a one-line rule
 
@@ -61,6 +63,7 @@ rewritten; a newer report is a new page.
 | [`MEMORY_AND_JUDGEMENT.md`](./rules/MEMORY_AND_JUDGEMENT.md) | The judgement half of a note: four questions in order, what we keep, what we drop, how to write a page, and the one line to judge a page by. |
 | [`MODULES_AND_OVERLAPS.md`](./rules/MODULES_AND_OVERLAPS.md) | The module plan and where modules meet, the companion to `SHAPES_AND_WORDS.md`: which module holds each thing, which module owns it, the calendar versus the breeding calendar, the three Admin charts, and the corrections that cross-check made. |
 | [`MODULE_FIELD_HOMES.md`](./rules/MODULE_FIELD_HOMES.md) | The rule that a field or a button belongs to the module that displays it, its three homes, and the audit of what is still floating. |
+| [`OFF_HOURS.md`](./rules/OFF_HOURS.md) | What an assistant can still do when the agent hours are gone: read the repo, read CI, measure locally, write decisions down, and talk in the shared chat box, which is an artifact and not a chat, so it costs no hours and still works when everything else has run out. |
 | [`OFFLINE_DEEP_LINKS.md`](./rules/OFFLINE_DEEP_LINKS.md) | `npm run check:offline-deep-links`: from a real build, opens every deep-linkable route with the network cut and checks the page rendered, the title, the `page-title` heading and that nothing reached the network. Not in the gates, and why. |
 | [`OLD_DEVICE_AND_BROWSER_FLOOR.md`](./rules/OLD_DEVICE_AND_BROWSER_FLOOR.md) | The three browser floors, why they disagree, the five things we overlook for old devices and browsers with a severity for each, and the API-floor gate that keeps the newest one from returning. |
 | [`PEDIGREE_EXPRESS_PLAN.md`](./rules/PEDIGREE_EXPRESS_PLAN.md) | Kim's plan for the core copy, the second and much lighter app: its five preconditions, the fork-and-strip start, the V5–V6 window, the go/no-go that bins it, and the line that "lean" is the AI Studio workaround and not this product. |

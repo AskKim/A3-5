@@ -1,0 +1,76 @@
+SPDX-FileCopyrightText: 2024-2026 AskKim
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+# State page — three docs pages waiting to land, 2026-12-14
+
+**Last-Edited Timestamp:** 2026-12-14
+
+## PART 1 — FOR HUMANS
+
+Kim lifted the freeze on the work queue on 2026-12-14. Three docs branches written earlier the same
+day were finished and checked, but they were never landed. This page is the memory of that job: which
+branch is landing, which one landed and as what, what failed, and what is left.
+
+Read the table, then read "Next exact step" at the bottom of Part 2. A fresh agent can pick the job up
+from this page alone.
+
+### The three landings
+
+Each one lands on its own. They are not squashed together and nothing is forced.
+
+| # | Branch | Commit | Page it adds | State |
+| --- | --- | --- | --- | --- |
+| 1 | `job4-empty-states-2026-12-14` | `36166f74b` | `docs/agent/EMPTY_STATES_2026-12-14.md` | in flight |
+| 2 | `freebuff/offline-readiness-2026-12-14` | `1366a755c` | `docs/agent/OFFLINE_READINESS_2026-12-14.md` | waiting |
+| 3 | `docs/keeper-error-messages` | `f8da05d4b` | `docs/agent/KEEPER_ERROR_MESSAGES_2026-12-14.md` | waiting |
+
+### What each page holds
+
+1. **Empty states.** A read of the source on 2026-12-14: 35 empty states on 16 routes, 25 pass, 10
+   fail the test that a screen must say why it is empty and what to do next. The ten are listed worst
+   first with the exact words a keeper sees and the file that holds them.
+2. **Offline readiness.** Nine keeper actions traced through to the device write, and the five things
+   that still leave the device when Manual App Offline Mode is on.
+3. **Keeper error messages.** 71 error messages a keeper build can reach, quoted word for word with
+   its screen and file: 25 pass, 46 carry a finding.
+
+## PART 2 — FOR AI / DEVELOPERS
+
+### Facts fixed before the first landing
+
+- The remote is `https://github.com/AskKim/A3-5.git`. `main` at the start of the job: `bc253bca1`.
+- Each branch is one commit ahead of `main` and 24 commits behind it. Each adds one page under
+  `docs/agent/` and one row in `docs/README.md`. No app code, gate or deploy file.
+- All three merge with `main` without a conflict (`git merge-tree --write-tree origin/main <branch>`
+  printed a tree and no conflict block).
+- This sandbox has no `GH_TOKEN`/`GITHUB_TOKEN` and no git credential helper, so `npm run land` cannot
+  run its push itself. The push goes through the chat's `cloud_git`, which pushes a named local branch;
+  the branch is named `queue-<unix_ms>-<shortsha>` exactly as `scripts/land.ts` names it, which is what
+  the Merge Train drains. The poll is a plain `git fetch` plus `git merge-base --is-ancestor`, which
+  needs no token.
+- Local git identity is set for this clone only: `Buffy <buffy@users.noreply.github.com>`.
+
+### The landing routine, per branch
+
+1. `git checkout -B landing/<name> origin/<branch>`.
+2. `git merge --no-commit origin/main` — merge, never a whole-tree copy; fix a conflict on the branch,
+   never on `main`.
+3. Update this page, add the `docs/agent/team/LANDED.md` line, and keep the `docs/README.md` row.
+4. Run the gates: `npm run verify:gates` then `npm run audit:docs -- --check` (audit:docs is also a
+   gate in `scripts/gates.json`).
+5. `npm run verify:landing-tree`, then push the commit to a `queue-<unix_ms>-<shortsha>` branch.
+6. Poll `origin/main` for ancestry, and watch for a `failed-<id>` branch. A `failed-*` branch is a
+   quarantine: stop, report the gate it names, do not retry blindly.
+7. After the landing: `git fetch origin main`, prove ancestry, and run `npm run audit:docs -- --check`
+   and `npm run verify:gates` on the landed tip.
+
+### Record of the run
+
+| Step | What happened |
+| --- | --- |
+| Landing 1 | Branch merged with `main` on `landing/job4-empty-states` with no conflict; state page, README rows and the `LANDED.md` line added; `verify:gates` PASS, `audit:docs -- --check` 0 findings over 2,228 files, `verify:landing-tree` PASS. Queueing next. |
+
+### Next exact step
+
+Land landing 1: run the gates on `landing/job4-empty-states`, push it to a `queue-<unix_ms>-<shortsha>`
+branch, and poll `origin/main`. Then write the result into the table above and start landing 2.

@@ -122,7 +122,7 @@ claim to be current.
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
 - **Source files:** 708 TypeScript/TSX/CSS files, 240,621 lines.
-- **Tests:** 706 test files, 193,282 lines, run by Vitest.
+- **Tests:** 706 test files, 193,308 lines, run by Vitest.
 - **Module split:** 708 non-test modules — 78 reusable framework modules (engine, features, reusable utils) and 630 content-specific modules.
 - **npm scripts:** 125 declared in `package.json`.
 
@@ -1558,10 +1558,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 83 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 84 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-14 | Feed, Client CRM, Judge's Notebook, Genetics Lab and Calendar stay `hidden` for now, by Kim's decision. They are not a bundle, and nothing requires them to return together. They are intertwined, so bringing one back alone will be messy and will need its own proof, and returning them one at a time or several at once is a choice, not a rule. |
 | 2026-12-14 | The V3 gate is a friend importing their own herd through the CSV path, using the app for a day without a dead end, and getting their data out and in whole. CSV in and CSV out work fully at V3. The Evans and Everbreed (Hutch) imports move to after V3 and before V4, in a gap to be kept short, and no Evans or Everbreed import is claimed to work until a real export file from that service has been run through it. |
 | 2026-12-13 | The saved database has exactly one owner, `src/storage/databaseStore.ts`, and one save path. Every read and every save of the database image goes through it, and no caller keeps its own copy. The image lives in OPFS under `/db/pedigree_master.sqlite`. Where OPFS or `createWritable` is missing, the same interface writes the same image to the IndexedDB key the app already used, and the device card names the lane in use. A save writes, reads the file back and compares it byte for byte before the app reports it saved; a save that does not hold restores the previous bytes and raises a named error. A reset clears `/db` only and never the OPFS root, `/tmp`, `/backups` or `/cold`. One `storage` change event follows every committed write and every clear. An existing IndexedDB copy is copied into `/db` once and compared byte for byte; the old copy is left in place, unread, until a verified migration has run, and a second open sees the marker and changes nothing. The rule is the lane choice and the one owner; the code depends on both. |
 | 2026-12-13 | The dev preview's `precacheKiB` ceiling in `scripts/chunk-budget.json` rises from 4438 to 4439, and the whole of that KiB is `src/storage/coldStoreMigration.ts`. `vite.config.ts` puts that migrator in the `speciesMigration` chunk on purpose: the chunk is lazy, but it is precached because startup reaches it by `await import()` and an offline start must run the one-time migration. Measured on the deploy's own build (Node 22, `--base /A3-5/`, `DEV_PAGES_REPO` naming this repo): the migrator adds 1,741 bytes of minified code to that chunk and one KiB to the precache total, 4439 against the recorded 4438. The rename itself is net negative and moves no ceiling; `precacheEntries` stays 134, `chunkCount` stays 118 and the boot block is untouched. |
@@ -1573,7 +1574,6 @@ usually a scar.
 | 2026-12-12 | Sample data seeds one feed batch and one feed allocation per species when `feed` is on, and none when it is off; `purgeSpeciesTestingDataPure` clears them either way. |
 | 2026-12-12 | `domain/sampleData`, `domain/sampleDataPurge` and `domain/dataHealthCheck` build in their own `sample-tools` chunk and load only behind the `await import()` doors that already reach them; the boot ceiling stays at 1272 KiB. |
 | 2026-12-12 | Feed, Client CRM, Judge's Notebook, Genetics Lab and Calendar stay `hidden` in `MODULE_STATUS` for now, and come back as a group when the importers and exporters restore full MVP. They are not turned on one at a time. |
-| 2026-12-12 | Keep the sample herd's `Standard Chinchilla` and `Domestic Ferret` breed names as they are and add those names to the species breed presets, instead of renaming the sample animals to match today's shorter preset lists. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 
