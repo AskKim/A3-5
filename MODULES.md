@@ -5,13 +5,13 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 696
-- **Reusable Framework (non-content-specific):** 77 (11.1%)
+- **Total Non-Test Source Modules:** 697
+- **Reusable Framework (non-content-specific):** 77 (11.0%)
   - Engine Foundation (`src/engine/`): 42
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 13
-- **Content-Specific Modules:** 619 (88.9%)
-  - Domain Engines (`src/domain/`): 161
+- **Content-Specific Modules:** 620 (89.0%)
+  - Domain Engines (`src/domain/`): 162
   - App Composition & Configs (`src/app/`): 49
   - Storage Adapters & Workers (`src/storage/`): 45
   - Native Bridge (`src/native/`): 1
@@ -128,9 +128,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (619)
+## 2. Content-Specific Modules (620)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (161)
+### Domain Engines & Compatibility Facades (`src/domain/`) (162)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -242,6 +242,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/pedigreeAnalysis.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pedigreeAnalytics.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pedigreeCalculator.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/pedigreeDepthRules.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pedigreePrintStyles.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/photoMaintenance.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/planClaims.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
