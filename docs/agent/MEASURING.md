@@ -112,10 +112,10 @@ the command and the line to read for each of the three directions:
   block, the second `budget —` line is the build.
 - all modules — `npm run verify:audit-budget -- --build`; the `PASS` line prints the release total, the allowance and the derived ceiling, so the spare KiB is on the same line as the measurement.
 
-**Open question for Bea:** who may authorise move 2 when the growth is small and already merged? The
-rule above says move 3 is hers; move 2 is the one that has been done quietly in the past. That line is
-asked in `docs/agent/team/ASK.md`, and until she answers, a re-record needs her word and a reason in the
-commit message.
+**Who may re-record.** A red ceiling may be re-recorded without Bea's word, in the commit that justifies
+the growth, and that commit carries the measured number, the base it was measured on, the direction it
+moved and the reason. It is never re-recorded quietly. Raising a ceiling is Kim's decision alone.
+Ruling: `docs/agent/team/RULINGS_2026-12-13.md` § Ceilings.
 
 ### Rows that needed a fix before they could run
 
