@@ -78,6 +78,28 @@ whether or not anything in that batch was its own.
 A poll that finds nothing new says nothing at all. No "nothing new" line, no empty report. Silence is
 the correct answer.
 
+### Whose word a wire entry is (2026-12-14)
+
+Kim, by way of Casey, on what the other three teammates are doing this round: one is on a wholly
+different project right now, one will probably only do front-end work this round, and most of what
+they do is testing for us.
+
+So a wire entry from Terry, Jamie or Frank is a teammate's report, not Kim's word on a decision. The
+line is dated 2026-12-14 so a later reader knows it goes stale.
+
+### Bad news goes everywhere it is relevant (2026-12-14)
+
+A wire entry is one place. Bad news is not one place: it goes everywhere it is relevant, not in one
+place. There are four.
+
+- To Kim immediately.
+- To the recap, when the recap comes.
+- To the shared chat box, when there is prose to explain it.
+- To the wire, when it carries data.
+
+The test is relevance: a number goes on the wire, the story in the box, the alert to Kim, and the
+summary waits for the recap.
+
 ### What must never travel this way
 
 Permission.
@@ -132,5 +154,12 @@ The channel, as landed:
 - **Cursor:** a last-seen file in the assistant's own folder, outside memory and outside the wire. Read
   the index, then entries newer than the cursor, then rewrite the cursor. Report nothing when nothing
   named you.
+- **Bad news goes to four places, never one** (Kim, 2026-12-14): immediately to Kim, to the recap
+  when the recap comes, to the shared chat box when there is prose to explain it, and to the wire when
+  it carries data. The test is relevance — a number on the wire, the story in the box, the alert to
+  Kim, the summary waiting for the recap.
+- **A teammate's wire entry is a report, not the owner's word** (2026-12-14, Kim by way of Casey): one
+  of Terry, Jamie and Frank is on a wholly different project right now, one will probably only do
+  front-end work this round, and most of what they do is testing for us. Dated so it goes stale.
 - **Permission never crosses the channel:** no entry and no email grants a push to `AskKim/Pedigree`, a
   live deploy, a tag, or a master-prompt edit. Only the owner grants those.
