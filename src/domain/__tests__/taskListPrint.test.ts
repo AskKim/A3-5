@@ -108,6 +108,13 @@ const rowTexts = (): string[] =>
   );
 
 describe('species task list print — one page', () => {
+  it('keeps a short list on one sheet with no page count and no note', () => {
+    expect(doc.pageCount).toBe(1);
+    expect(doc.rowsPerPage).toBe(11);
+    expect(doc.note).toBe('');
+    expect(printed.querySelector('.page-count')).toBeNull();
+  });
+
   it('names a Letter portrait page and marks itself one page for the print preview', () => {
     expect(doc.html).toContain('@page { size: letter portrait; margin: 10mm; }');
     expect(printed.querySelector('meta[name="workspace-print-fit"]')?.getAttribute('content')).toBe(
@@ -223,6 +230,76 @@ describe('species task list print — the keeper header and footer', () => {
   });
 });
 
+describe('species task list print — a long list breaks onto more sheets', () => {
+  const chores = (count: number): WorkspaceTask[] =>
+    Array.from({ length: count }, (_, index) =>
+      makeTask({ id: `chore-${index + 1}`, title: `Chore ${index + 1}` })
+    );
+
+  const twoPageDoc = buildTaskListPrintHtml({
+    speciesName: 'Rabbit',
+    workspaceName: 'Meadowbrook Rabbitry',
+    tasks: chores(12),
+    printedOnIso: PRINTED_ON,
+  });
+  const twoPages = new DOMParser().parseFromString(twoPageDoc.html, 'text/html');
+
+  it('prints twelve chores on two sheets at today\'s row size', () => {
+    expect(twoPageDoc.rowsPerPage).toBe(11);
+    expect(twoPageDoc.pageCount).toBe(2);
+    expect(twoPages.querySelectorAll('.task-list-page').length).toBe(2);
+    expect(twoPages.querySelectorAll('.task-list-page')[0].querySelectorAll('.task-row').length).toBe(
+      11
+    );
+    expect(twoPages.querySelectorAll('.task-list-page')[1].querySelectorAll('.task-row').length).toBe(
+      1
+    );
+    expect(twoPages.querySelectorAll('[data-writing-line]').length).toBe(12);
+    // A full sheet of rows still fits the printable box at today's row size: nothing is shrunk.
+    expect(estimateTaskListPrintHeightPx(twoPageDoc.rowsPerPage)).toBeLessThan(
+      twoPageDoc.onePageFit.boxHeightPx
+    );
+  });
+
+  it('repeats the keeper header on every sheet with a page count', () => {
+    const headers = twoPages.querySelectorAll('.list-header');
+    expect(headers.length).toBe(2);
+    expect(headers[0].textContent).toContain('Meadowbrook Rabbitry');
+    expect(headers[1].textContent).toContain('Meadowbrook Rabbitry');
+    expect(headers[0].querySelector('.page-count')?.textContent).toBe('Page 1 of 2');
+    expect(headers[1].querySelector('.page-count')?.textContent).toBe('Page 2 of 2');
+    expect(twoPages.querySelectorAll('.list-footer').length).toBe(2);
+  });
+
+  it('does not shrink or zoom a long list, and breaks between sheets only', () => {
+    expect(twoPages.querySelector('meta[name="workspace-print-fit"]')).toBeNull();
+    expect(twoPages.querySelector('.pedigree-frame')).toBeNull();
+    expect(twoPageDoc.note).toBe('');
+    expect(twoPageDoc.html).toContain('break-after: page');
+    expect(twoPageDoc.html).toContain('break-inside: avoid');
+  });
+
+  it('tells a keeper to split the job only past three pages', () => {
+    const fourPageDoc = buildTaskListPrintHtml({
+      speciesName: 'Rabbit',
+      workspaceName: 'Meadowbrook Rabbitry',
+      tasks: chores(40),
+      printedOnIso: PRINTED_ON,
+    });
+    const fourPages = new DOMParser().parseFromString(fourPageDoc.html, 'text/html');
+    expect(fourPageDoc.pageCount).toBe(4);
+    expect(fourPages.querySelectorAll('.task-list-page').length).toBe(4);
+    expect(fourPageDoc.note).toBe(
+      'This list runs to 4 pages. Tick chores off and print again for a shorter list to carry to the barn.'
+    );
+    expect(
+      fourPages.querySelector('meta[name="workspace-print-fit-note"]')?.getAttribute('content')
+    ).toBe(fourPageDoc.note);
+    // Three pages or fewer carries no sentence: a keeper only hears it when the list is silly.
+    expect(twoPageDoc.note).toBe('');
+  });
+});
+
 describe('species task list print — an empty list still prints one page', () => {
   it('prints a short sentence instead of rows', () => {
     const empty = buildTaskListPrintHtml({
@@ -233,6 +310,7 @@ describe('species task list print — an empty list still prints one page', () =
     });
     expect(empty.openCount).toBe(0);
     expect(empty.rows.length).toBe(0);
+    expect(empty.pageCount).toBe(1);
     expect(empty.html).toContain('No open chores.');
   });
 });

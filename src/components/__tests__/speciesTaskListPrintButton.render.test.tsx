@@ -10,7 +10,7 @@
  * through `findByRole`.
  */
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { WorkspaceTask } from '../../domain/models';
 import { makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
@@ -74,5 +74,44 @@ describe('SpeciesTaskListPrintButton', () => {
     const html = sheet.getAttribute('srcdoc') ?? '';
     expect(html).toContain('Breed this doe');
     expect(html).not.toContain('Chore already finished');
+  });
+
+  it('tells a keeper to split the job when the list runs past three pages', async () => {
+    const many = Array.from({ length: 40 }, (_, index) => ({
+      ...TASKS[0],
+      id: `chore-${index + 1}`,
+      title: `Chore ${index + 1}`,
+      dueDateIso: '',
+      linkedAnimalId: '',
+      linkedAnimalName: '',
+    }));
+    render(
+      <SpeciesTaskListPrintButton
+        tasks={many}
+        speciesProfile={makeSpeciesProfile('Rabbit')}
+        settings={makeSettings({ workspaceName: 'Meadowbrook Rabbitry' })}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Print list/i }));
+
+    // jsdom does not parse an iframe's srcdoc, so the sentence is read out of the sheet first and
+    // then handed to the modal through the document load the browser would do itself.
+    const frame = await waitFor<HTMLIFrameElement>(() => {
+      const found = document.querySelector<HTMLIFrameElement>('iframe');
+      if (!found?.contentDocument) throw new Error('no preview frame yet');
+      return found;
+    });
+    const note = /<meta name="workspace-print-fit-note" content="([^"]+)" \/>/.exec(
+      frame.getAttribute('srcdoc') ?? ''
+    )?.[1];
+    const noteText = note ?? '';
+    expect(noteText).toBe(
+      'This list runs to 4 pages. Tick chores off and print again for a shorter list to carry to the barn.'
+    );
+    frame.contentDocument!.head.innerHTML = `<meta name="workspace-print-fit-note" content="${noteText}" />`;
+    fireEvent.load(frame);
+
+    expect(await screen.findByText(noteText, {}, { timeout: 5000 })).toBeTruthy();
   });
 });
