@@ -13,6 +13,7 @@
  * for a legacy v3/v4 file and a current v5 one, not only the tests.
  */
 
+import { assertSchemaNotFromBefore } from './models';
 import { reconcileCarrierTraitLists } from './carrierGenetics';
 import { formatTagMatches } from './formatTags';
 import { formatGenotypeArray, parseGenotypeString } from './geneticsEngine';
@@ -107,6 +108,9 @@ export function parseWorkspaceBackupHeader(jsonText: string): ParsedWorkspaceBac
     legacyVersionField: !isEnvelopeRoot,
   });
   assertSchemaNotFromFuture(declaredSchemaVersion, 'backup file');
+  // The other end of the same rule: a v1 or v2 file predates every record shape read below, and
+  // reading it would fill the gaps with defaults. It is refused whole while it is still intact.
+  assertSchemaNotFromBefore(declaredSchemaVersion, 'backup file');
 
   if (formatTagMatches(raw.format, 'pedigree-vault-backup')) {
     throw new Error(

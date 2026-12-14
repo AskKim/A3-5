@@ -123,7 +123,7 @@ No formatting sweep, no rename for taste, no dependency upgrade, no mass edit ac
 
 ## When it goes wrong
 
-24. A V1 or V2 backup. Done when the app refuses it in one clear sentence, names the reason, and a check proves the refusal. There is no migration path, by Kim's decision.
+24. **Done 2026-12-14.** A V1 or V2 backup. Done when the app refuses it in one clear sentence, names the reason, and a check proves the refusal. There is no migration path, by Kim's decision. Proved by `assertSchemaNotFromBefore`, which refuses a file older than `OLDEST_READABLE_BACKUP_SCHEMA_VERSION` (v3) on all three backup readers — the JSON backup, the vault envelope and the cold-store bundle — with one sentence naming the schema the file was written in and the oldest this build reads. The checks are `refuses a v1 JSON backup in one sentence that names the reason` and `refuses a v2 vault envelope, and still restores a v3 one` in `src/domain/__tests__/schemaStampGuard.test.ts`; before the guard, both failed and a v1 file imported with defaulted fields.
 
 25. **Done 2026-12-14.** After a crash: a plain record a keeper could send, with no terminal. Done when a keeper can reach it in the app and the file it produces is readable. The crash screen offers `Download .ZIP` of the support bundle, `Logs Only (.TXT)`, and a mail draft (`src/components/CrashErrorBoundary.tsx`); the bundle is built by `src/domain/supportBundle.ts`, and `src/storage/__tests__/supportBundleRedaction.test.ts` proves it carries no address, phone number, path or passphrase.
 
