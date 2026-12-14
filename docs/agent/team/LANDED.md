@@ -10,6 +10,10 @@ Two things got fixed on the way that mattered more than they look: a restore use
 
 Newest first. A landing is proven by ancestry and by no `failed-*` branch, never by the commit id matching, because the train adds commits.
 
+### 2026-12-14
+
+- **this landing** — docs only: `docs/agent/START_AS_A_NEW_ASSISTANT.md` is back in line with the tree. Its reading list now names `wire/INDEX.md` with `WIRE_HOWTO.md` (and says `WIRE.md` is a signpost only, kept for the reader who does not know where to write), the ask line (`ASK.md`, `ask/INDEX.md`) and `CHANNEL.md`; it adds the memory-and-restore block — `MEMORY_MAP.md`, `memory-map/README.md`, `RESTORE_RETAINERS.md` and the steps that produce them — with the rule that a figure is quoted with the command and the base that produced it. The quarantine rule now matches `LANDING_WINDOW.md`, the wire and ask one-writer-per-file rule is stated, and `scripts/hidden-boot-allowlist.json` is named as a file that does not exist yet. Its `docs/README.md` row is current. No code, gate, ceiling or count changed.
+
 ### 2026-12-13
 
 - **`e69085dae`** — the pedigree draw cap: at most seven generations, with a visible line naming the cut and the ancestor count. 8-Gen with every branch expanded fell from 9,340 DOM nodes / 13.2 MB to 7,791 / 12.2 MB at 390 and 1280; inside the cap the screen is unchanged. `docs/agent/MEMORY_MAP.md` records the numbers and corrects the restore claim (hub state, not a retained payload). Exports and backup content unchanged.

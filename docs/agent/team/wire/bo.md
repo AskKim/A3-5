@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 07:06 CST — bo
+
+- Did: docs: the new-assistant page is back in line with the tree — the reading list names the wire index and WIRE_HOWTO (and says WIRE.md is a signpost only), the ask line, CHANNEL, the newest rulings page, and the memory-and-restore block with the commands behind its numbers; the quarantine rule now matches LANDING_WINDOW, and scripts/hidden-boot-allowlist.json is named as a file that does not exist yet
+- Ref: this landing; docs/agent/START_AS_A_NEW_ASSISTANT.md and its docs/README.md row; audit:docs 0 findings and verify:gates green on the branch
+- Do not repeat: do not re-add WIRE.md as a log or hand-edit wire/INDEX.md; the memory figures stay on MEMORY_MAP.md with their command, and nothing was added to src/ or the budgets
+
 ### 2026-12-14 06:58 CST — bo
 
 - Did: Did: one tagged run per copy on a minification-off build with source maps, to name the holder of the restore retainers. Run A tagged params.incoming at the top of replaceWorkspace's replace branch; run B tagged the snapshot reloadFromAdapter installs (fresh in useSnapshotReload). Both tags were gone at the snapshot: 0 nodes carry __probeIncoming, 0 carry __probeFresh, on a build that carries the probe (grep -c -> 1). Objects with a sireId edge stayed at 1,283 in both runs, the usual three herds; heap 11.4 -> 14.1 / 14.2 MB. So there is no spare to release and no code change: the copies that stay are the live snapshot in React state and the context above it, the conflict list and the pedigree picker cache. One caveat is recorded: the reload's snapshot should have been held by state, so a later load must replace it - the restore flow loads again after reloadFromAdapter. RESTORE_RETAINERS.md records both runs with the commands, the base and the numbers, and closes the question. No code changed and nothing temporary landed. -- Buffy
