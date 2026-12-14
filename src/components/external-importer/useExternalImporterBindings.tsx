@@ -76,6 +76,51 @@ import type {
   ExternalImporterPanelProps,
 } from './externalImporterTypes';
 
+/**
+ * The one refusals this app writes for a file it could not read. A keeper may read these: each names
+ * what is wrong and what to try. Anything else — a browser `NotReadableError`, a worker `Invalid
+ * zip`, a stack — is replaced below by a sentence that says the same in the app's own words.
+ */
+const READER_OWNED_REFUSALS: readonly RegExp[] = [
+  /^CSV ends inside a quoted field opened on row \d+/,
+  /^Spreadsheet table ends inside a quoted field opened on row \d+/,
+  /^File ".+" is empty \(\d+ bytes\) and cannot be imported\.$/,
+  /^Text table exceeds the rational \d+ MB limit and was rejected\.$/,
+  /^Spreadsheet table exceeds the [\d,]+-row safety limit\.$/,
+];
+
+/** Where the failure happened, so the sentence can say what to do next. */
+export type ExternalImportFailureStage = 'stage' | 'parse' | 'template' | 'commit';
+
+/**
+ * One sentence a keeper can read for a failed import step, and never a parser message.
+ *
+ * The quoted-field refusal is kept because it names the row the file stopped on; every other
+ * failure is answered with the app's own words, because a browser or worker message (`The requested
+ * file could not be read`, `Invalid zip data`) tells a keeper nothing they can act on.
+ */
+export function describeExternalImportFailure(
+  stage: ExternalImportFailureStage,
+  fileName: string,
+  err: unknown
+): string {
+  const raw = err instanceof Error ? err.message : '';
+  if (stage === 'parse' && READER_OWNED_REFUSALS.some((pattern) => pattern.test(raw))) {
+    return `${raw} Open the file in a spreadsheet app and fix that row, then try again.`;
+  }
+  const named = fileName ? `"${fileName}"` : 'That file';
+  switch (stage) {
+    case 'stage':
+      return `Could not read ${named} from this device. Pick the file again, or copy it to this device first.`;
+    case 'parse':
+      return `Could not read ${named} as a spreadsheet. Open it in a spreadsheet app to check it saves as CSV, then try again.`;
+    case 'template':
+      return 'Could not save the starter spreadsheet to this device. Try the download again.';
+    default:
+      return `The import of ${named} did not finish. Look at your herd to see what arrived, then try the file again if anything is missing.`;
+  }
+}
+
 export type ExternalImporterBindings = ReturnType<typeof useExternalImporterBindings>;
 export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
   const {
@@ -253,6 +298,10 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
   const handleStageFiles = async (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
     setParseError(null);
+    // A file picked for this importer is a new attempt: the restore door's refusal, if one is on
+    // screen, belongs to the attempt that raised it and goes now.
+    props.onImportAttempted?.();
+    let stagedFileName = '';
     try {
       const stagedCount = stagedArchives.length;
       if (stagedCount + fileList.length > MAX_EXTERNAL_IMPORT_FILES) {
@@ -288,6 +337,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
       const additions: RawArchiveInput[] = [];
       for (let i = 0; i < fileList.length; i++) {
         const f = fileList[i];
+        stagedFileName = f.name;
         const buf = await readBlobAsArrayBuffer(f);
         additions.push({
           fileName: f.name,
@@ -305,8 +355,8 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
         return next;
       });
     } catch (err: unknown) {
-      // The staging tray's error line shows this; nothing else needs recording.
-      setParseError(err instanceof Error ? err.message : 'Could not read selected archive file(s).');
+      // The staging tray's error line shows this; it is the app's own sentence, never the reader's.
+      setParseError(describeExternalImportFailure('stage', stagedFileName, err));
     }
   };
 
@@ -365,7 +415,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
         if (cancelled || parseRequestSeqRef.current !== reqId) return;
         setArchivePreview(null);
         setPreviewParseError(
-          err instanceof Error ? err.message : 'Failed to unpack or parse archive.'
+          describeExternalImportFailure('parse', stagedArchives[0]?.fileName ?? '', err)
         );
       })
       .finally(() => {
@@ -547,9 +597,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
       );
     } catch (err: unknown) {
       // The template notice under the staging controls carries the failure to the owner.
-      setParseError(
-        err instanceof Error ? err.message : 'Could not download Starter CSV Template.'
-      );
+      setParseError(describeExternalImportFailure('template', '', err));
     }
   };
 
@@ -607,7 +655,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
             }
           : preview;
 
-      await onCommitImport(previewToCommit, optimizedPhotos, conflictSelections);
+      const summary = await onCommitImport(previewToCommit, optimizedPhotos, conflictSelections);
       setStagedArchives([]);
       setCsvColumnMapping({});
       setConflictSelections({});
@@ -615,10 +663,11 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
       setShowImportLifecycleList(false);
       setShowDiagnostics(false);
       onClearExternalOcrPreview?.();
+      props.onImportCommitted?.(summary ?? null);
     } catch (err: unknown) {
       // The commit bar and preview error line surface the failed import; the lock is released in finally.
       setParseError(
-        err instanceof Error ? err.message : 'Failed while optimizing or importing archive data.'
+        describeExternalImportFailure('commit', stagedArchives[0]?.fileName ?? '', err)
       );
     } finally {
       setPhotoProgress(null);

@@ -26,7 +26,10 @@ import { useCallback } from 'react';
 import type { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
 import type { ConflictSelectionMap } from '../../domain/importers/conflictResolver';
-import type { PlatformImportPreview } from '../../domain/importers/importerTypes';
+import type {
+  PlatformImportApplySummary,
+  PlatformImportPreview,
+} from '../../domain/importers/importerTypes';
 import { applyImportConflictAttentionFlags } from '../../domain/animalConflicts';
 import { hasWorkspaceDataToProtect } from '../../domain/backupStatus';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
@@ -79,12 +82,42 @@ export interface BackupFileTransfersDeps {
   setActiveSpeciesName: (name: string) => void;
 }
 
+/**
+ * How many records of one collection the write added: an id the workspace already held is not a
+ * new record, so a re-import of the same file answers zero.
+ */
+function countNewRecordIds(
+  before: ReadonlyArray<{ id: string }>,
+  after: ReadonlyArray<{ id: string }>
+): number {
+  const seen = new Set(before.map((record) => record.id));
+  let added = 0;
+  for (const record of after) {
+    if (!seen.has(record.id)) added += 1;
+  }
+  return added;
+}
+
+/** Every collection the hub's merge button may add to; the preview names these as its records. */
+function countNewRecords(
+  before: WorkspaceSnapshot,
+  after: WorkspaceSnapshot
+): number {
+  return (
+    countNewRecordIds(before.breedings, after.breedings) +
+    countNewRecordIds(before.careLogs, after.careLogs) +
+    countNewRecordIds(before.tasks, after.tasks) +
+    countNewRecordIds(before.cages, after.cages) +
+    countNewRecordIds(before.shows, after.shows)
+  );
+}
+
 interface BackupFileTransfers {
   applyPlatformImportPreview: (
     preview: PlatformImportPreview,
     optimizedPhotos?: AnimalPhoto[],
     conflictSelections?: ConflictSelectionMap
-  ) => Promise<void>;
+  ) => Promise<PlatformImportApplySummary | void>;
   exportSqliteBytes: () => Promise<Uint8Array | null>;
   inspectSqliteRestoreBytes: (
     bytes: Uint8Array,
@@ -208,7 +241,7 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
       optimizedPhotos: AnimalPhoto[] = [],
       conflictSelections: ConflictSelectionMap = {}
     ) => {
-      return enqueueStoreMutation(async () => {
+      return enqueueStoreMutation(async (): Promise<PlatformImportApplySummary | void> => {
         const currentSnapshot = snapshotRef.current;
         if (!currentSnapshot) return;
 
@@ -338,6 +371,14 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
               flagRes.alertMessage ? ` ${flagRes.alertMessage}` : ''
             }`
           );
+          // The counts are read from the two snapshots, so the hub reports what the herd gained
+          // rather than what the file offered: a second import of the same file adds nothing and
+          // says so.
+          return {
+            platformName: preview.platformName,
+            animalCount: countNewRecordIds(currentSnapshot.animals, finalSnapshot.animals),
+            recordCount: countNewRecords(currentSnapshot, finalSnapshot),
+          };
         } catch (err) {
           reportPersistenceFailure(`import ${preview.platformName} data`, err);
           throw err;
