@@ -25,8 +25,8 @@ left.
 | --- | --- | --- | --- |
 | 1 | `fix/f10-2-share-htm` | `ef77befff` | landed as `1aa753f32` |
 | 2 | `freebuff/f10-7-import-counts` | `6279d84bd` | landed as `e09c6fa82` |
-| 3 | `fix/f10-3-settings-section-name` | `33929b6a9` | landing |
-| 4 | `measure/sample-row-counts` | `480bec802` | waiting |
+| 3 | `fix/f10-3-settings-section-name` | `33929b6a9` | landed as `dfc0e6aed` |
+| 4 | `measure/sample-row-counts` | `480bec802` | landing |
 
 `origin/main` at the start of the job: `6252172b2`.
 
@@ -65,8 +65,13 @@ never forced and never edited on `main`. The second queue branch,
 `queue-1797284725838-23705c4` (commit `23705c4ce`), landed as merge `e09c6fa82`; gates on that landed
 tip: `npm run verify:gates` PASS, `npm run audit:docs -- --check` 0 findings (2,286 files).
 
-**3. `fix/f10-3-settings-section-name`** — landing. The merge of `origin/main` was clean.
+**3. `fix/f10-3-settings-section-name`** — landed. Queue branch `queue-1797285272077-520846a`, commit
+`520846aeb`, merge `dfc0e6aed`. Gates on that landed tip: `npm run verify:gates` PASS,
+`npm run audit:docs -- --check` 0 findings (2,292 files). One queue branch, no quarantine.
+
+**4. `measure/sample-row-counts`** — landing. The merge of `origin/main` was clean and
+`verify:landing-tree` passed with the ten screenshots.
 
 ### What is left
 
-Branches 3 and 4.
+Branch 4.
