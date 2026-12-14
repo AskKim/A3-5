@@ -40,7 +40,14 @@ export function readBuildIdentity(cwd: string = process.cwd()): BuildIdentity {
   }
 }
 
-/** The label a surface shows for this identity, e.g. `4d94e452` or `4d94e452+dirty`. */
+/**
+ * The label a surface shows for this identity: the commit, always.
+ *
+ * IMP-618 C: a keeper build printed `8b6e4a3f+dirty`. "Dirty" is not part of a build's name and a
+ * keeper cannot act on it, so the suffix is dropped from every stamp a deploy carries. The commit
+ * rule itself is unchanged — `readBuildIdentity` still reports `dirty`, and a dev server still
+ * tells its own console when the tree moved on.
+ */
 export function buildIdentityLabel(identity: BuildIdentity): string {
-  return identity.dirty ? `${identity.commit}+dirty` : identity.commit;
+  return identity.commit;
 }

@@ -5,7 +5,10 @@ edit source. Several commands write, each behind an explicit flag; the most used
 `list-modules.ts --write`, `verify-dual-audience.ts --write-allowlist` and
 `verify-chunk-graph.ts --write-budget` (keeper numbers) and `verify-chunk-graph.ts --write-dev-preview-budget` (the dev preview block alone, refused unless the build is the dev preview and was built for the deploy's own `--base /<repo>/`), and the rest are marked in the table below.
 
-Two scripts here are not gates. `sites-stage.mjs` stages `dist/` for the hosted copy, described in
+Three scripts here are not gates. `pedigree-from-backup.mjs` prints one animal's four-generation
+pedigree from a backup file with no browser (`npm run pedigree:from-backup`, plain words in
+[`docs/agent/PEDIGREE_FROM_BACKUP.md`](../docs/agent/PEDIGREE_FROM_BACKUP.md)). `sites-stage.mjs`
+stages `dist/` for the hosted copy, described in
 [`sites/README.md`](../sites/README.md). `setup-browser-libs.sh` gives a rootless machine the system
 libraries the browser gates drive, unpacked under `~/.local/pw-libs` and found by `browser-harness.ts` on
 its own; the recipe and its measured result are

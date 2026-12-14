@@ -90,6 +90,7 @@ import {
   applyPwaUpdateNow,
   checkForPwaUpdateNow,
   purgePrecacheCaches,
+  refreshPrecacheThroughServiceWorker,
 } from '../storage/pwaUpdateManager';
 import { configureWebFileBridge, configureWebFileRuntime } from '../utils/webFileActions';
 
@@ -140,6 +141,12 @@ export function initializePedigreeRuntimeDefaults(bridge?: IPlatformBridge): IPl
     // function the "Update ready" card calls — so the fix is one behaviour, not two.
     onApplyUpdate: async () => {
       await applyPwaUpdateNow();
+    },
+    // IMP-618 A: a failed route chunk asks the worker for a fresh precache before the one reload,
+    // so the reload is answered from the build the origin serves, not the precache that names the
+    // chunk the deploy removed.
+    onRefreshPrecache: async () => {
+      await refreshPrecacheThroughServiceWorker();
     },
   });
 

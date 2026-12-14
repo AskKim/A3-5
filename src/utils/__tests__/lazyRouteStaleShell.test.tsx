@@ -25,6 +25,7 @@ import {
   resetFailedRouteChunksForTests,
   resetLazyRouteDefaults,
 } from '../lazyRoute';
+import { FRESH_RELOAD_PARAM, FRESH_RELOAD_STORAGE_KEY } from '../freshShellReload';
 import { markShellStale, resetStaleShellForTests } from '../staleShell';
 
 const SETTINGS_CHUNK = 'SettingsRouteView-CbFROSxp.js';
@@ -85,6 +86,90 @@ describe('a route chunk the deploy removed (IMP-618)', () => {
       loadWithSingleRetry(loader, 'SettingsRouteView', 'Settings', 0)
     ).rejects.toBeInstanceOf(RouteChunkError);
     expect(loader).toHaveBeenCalledTimes(2);
+  });
+
+  it('marks the shell stale, asks for a fresh precache, and reloads once with a marker', async () => {
+    const replaced: string[] = [];
+    const reload = vi.fn();
+    Object.defineProperty(window, 'location', {
+      value: {
+        href: 'https://askkim.github.io/A3-5/Settings/',
+        replace: (url: string) => {
+          replaced.push(url);
+        },
+        reload,
+      },
+      configurable: true,
+    });
+    window.sessionStorage.clear();
+    const order: string[] = [];
+    const onRefreshPrecache = vi.fn(async () => {
+      order.push('fresh-precache');
+    });
+    configureLazyRouteDefaults({ onRefreshPrecache });
+
+    const loader = vi.fn(async () => {
+      throw new TypeError(MISSING_CHUNK_MESSAGE);
+    });
+    await expect(
+      loadWithSingleRetry(loader, 'SettingsRouteView', 'Settings', 0)
+    ).rejects.toBeInstanceOf(RouteChunkError);
+
+    await waitFor(() => expect(replaced).toHaveLength(1));
+    expect(onRefreshPrecache).toHaveBeenCalledTimes(1);
+    // IMP-618 A: a deep link into Settings recovers the same way, and the reload keeps the path.
+    const target = new URL(replaced[0]);
+    expect(target.pathname).toBe('/A3-5/Settings/');
+    expect(target.searchParams.has(FRESH_RELOAD_PARAM)).toBe(true);
+    // The marker outlives the reload, so a second failure can be recognised instead of looped.
+    expect(window.sessionStorage.getItem(FRESH_RELOAD_STORAGE_KEY)).toBeTruthy();
+    expect(order).toEqual(['fresh-precache']);
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('reloads at most once: a marked copy that fails again shows the notice, not a loop', async () => {
+    const replaced: string[] = [];
+    Object.defineProperty(window, 'location', {
+      value: {
+        href: 'https://askkim.github.io/A3-5/Settings/',
+        replace: (url: string) => {
+          replaced.push(url);
+        },
+        reload: vi.fn(),
+      },
+      configurable: true,
+    });
+    window.sessionStorage.clear();
+    window.sessionStorage.setItem(FRESH_RELOAD_STORAGE_KEY, String(Date.now()));
+
+    const loader = vi.fn(async () => {
+      throw new TypeError(MISSING_CHUNK_MESSAGE);
+    });
+
+    await expect(
+      loadWithSingleRetry(loader, 'SettingsRouteView', 'Settings', 0)
+    ).rejects.toBeInstanceOf(RouteChunkError);
+    expect(replaced).toHaveLength(0);
+  });
+
+  it('clears the marker once a route finally loads, so a later deploy can recover again', async () => {
+    Object.defineProperty(window, 'location', {
+      value: {
+        href: 'https://askkim.github.io/A3-5/Settings/?fresh=123',
+        replace: vi.fn(),
+        reload: vi.fn(),
+      },
+      configurable: true,
+    });
+    window.sessionStorage.clear();
+    window.sessionStorage.setItem(FRESH_RELOAD_STORAGE_KEY, String(Date.now()));
+
+    const SettingsRouteView = () => null;
+    await expect(
+      loadWithSingleRetry(async () => ({ SettingsRouteView }), 'SettingsRouteView', 'Settings', 0)
+    ).resolves.toBeTruthy();
+
+    expect(window.sessionStorage.getItem(FRESH_RELOAD_STORAGE_KEY)).toBeNull();
   });
 
   it('shows the plain sentence with the file name and one reload action, not the crash panel', async () => {

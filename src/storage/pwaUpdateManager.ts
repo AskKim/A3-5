@@ -23,6 +23,7 @@ import {
   UpgradeGateDecision,
   VersionManifest,
 } from '../domain/upgradeGate';
+import { FRESH_PRECACHE_REQUEST } from '../utils/freshShellReload';
 import { markCleanSessionExit } from './crashLogger';
 import { getSafeLocalStorage } from './storageProbes';
 import {
@@ -192,8 +193,12 @@ export function resetPwaUpdateManagerForTests(): void {
 }
 
 export function attachControllerChangeReloadGuard(
-  swContainer: { addEventListener: (event: 'controllerchange', fn: () => void) => void } | undefined =
-    typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined,
+  swContainer:
+    | {
+        controller?: unknown;
+        addEventListener: (event: 'controllerchange', fn: () => void) => void;
+      }
+    | undefined = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined,
   reloadFn: () => void = () => {
     if (typeof window !== 'undefined' && window.location) {
       markCleanSessionExit();
@@ -203,11 +208,71 @@ export function attachControllerChangeReloadGuard(
 ): void {
   if (!swContainer || controllerChangeAttached) return;
   controllerChangeAttached = true;
+  // IMP-618 D: only a page that booted WITH a worker has something replaced when a worker takes
+  // over. A first install claiming an uncontrolled page — a first visit, or site data just cleared —
+  // leaves nothing newer behind, so reloading there is a flash with no update and no log line.
+  const bootedWithController = Boolean(swContainer.controller);
   swContainer.addEventListener('controllerchange', () => {
+    if (!bootedWithController) return;
     if (refreshing) return;
     refreshing = true;
     reloadFn();
   });
+}
+
+/**
+ * Asks the worker to drop the precache this shell answers from, then refills it from the origin.
+ *
+ * IMP-618 A: the page calls this when a route chunk the deploy removed has proved the shell stale.
+ * The worker deletes its Workbox caches and updates its registration (the new build installs and
+ * precaches again); this side purges too, in case the worker is missing or does not answer. The
+ * keeper's rows are never in Cache Storage, so nothing here can touch them.
+ */
+export async function refreshPrecacheThroughServiceWorker(timeoutMs = 1_500): Promise<number> {
+  const clearAsk = new Promise<number>((resolve) => {
+    const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined;
+    const controller = sw?.controller as
+      | { postMessage(message: unknown, transfer?: Transferable[]): void }
+      | undefined
+      | null;
+    if (!controller || typeof controller.postMessage !== 'function') {
+      resolve(-1);
+      return;
+    }
+    let settled = false;
+    const finish = (cleared: number) => {
+      if (settled) return;
+      settled = true;
+      resolve(cleared);
+    };
+    const timer = setTimeout(() => finish(-1), timeoutMs);
+    try {
+      const channel = typeof MessageChannel === 'function' ? new MessageChannel() : null;
+      if (!channel) {
+        controller.postMessage({ type: FRESH_PRECACHE_REQUEST });
+        return;
+      }
+      channel.port1.onmessage = (event: MessageEvent) => {
+        clearTimeout(timer);
+        const data = event.data as { type?: string; cleared?: number } | undefined;
+        finish(typeof data?.cleared === 'number' ? data.cleared : 0);
+      };
+      controller.postMessage({ type: FRESH_PRECACHE_REQUEST }, [channel.port2]);
+    } catch {
+      // A worker port that cannot take the message answers the same as no worker: purge below.
+      clearTimeout(timer);
+      finish(-1);
+    }
+  });
+
+  const cleared = await clearAsk;
+  try {
+    if (triggerSwUpdate) await triggerSwUpdate(true);
+  } catch {
+    // A worker that cannot update is covered by the purge below and the network-first navigation.
+  }
+  const purged = await purgePrecacheCaches();
+  return Math.max(cleared, purged);
 }
 
 /**

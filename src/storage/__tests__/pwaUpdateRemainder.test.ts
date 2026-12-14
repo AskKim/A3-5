@@ -87,7 +87,10 @@ describe('attachControllerChangeReloadGuard — the swap the browser forces', ()
     const handlers: Record<string, () => void> = {};
 
     try {
+      // IMP-618 D: a page that booted WITH a worker (an installed app, a returning tab) is the one
+      // a takeover replaces; the guard still reloads it exactly once.
       attachControllerChangeReloadGuard({
+        controller: { state: 'activated' },
         addEventListener: (event: string, fn: () => void) => {
           handlers[event] = fn;
         },
