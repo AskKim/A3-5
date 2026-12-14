@@ -6,6 +6,8 @@ The short version of what is already settled, so it is not argued twice.
 
 - Early breeding warns, and never blocks. It is one on/off setting per species, with one age.
 
+- The starter herd is encouraged. Getting Started opens with the sample herd selected and marked Recommended, because a keeper must test with the starter data before they put their own animals in. Only a device too small to hold the sample falls back to an empty workspace, and it says why.
+
 - A birth is one litter on the dam's record: a born count and an alive count. Animals inside it are optional.
 
 - Legs stay free text.
@@ -25,6 +27,8 @@ The short version of what is already settled, so it is not argued twice.
 Newest first. Each line keeps its reason.
 
 ### 2026-12-14
+
+- The starter herd is encouraged on Getting Started, in Kim's terms. A keeper must test with the starter herd before they put their own animals in, because they need to kick the tyres on the sample first. So the screen opens with the sample herd selected and with that card marked Recommended, and the empty workspace is offered second. The history is why this row is long: it started as starter data, an agent labelled the starter data "not recommended", the default was moved once, and it had to be moved again. A comment that argued the opposite of its code is how the next agent flips it back, so the comment in `src/components/GettingStartedScreen.tsx` now states this rule, and a test named after the rule fails if the default or the Recommended mark moves off the sample again: `src/components/__tests__/gettingStarted.render.test.tsx`, "encourages the starter herd: it opens selected and is the card marked Recommended"; that test cites this row. Two things may still take the sample away, and only these: a device whose tier cannot hold the sample falls back to an empty workspace and says why (`evaluateSampleSizeBudget`), and the keeper's own choice. The sample herd's contents and size are unchanged, and no new size rule was added.
 
 - The blank write-in template prints on exactly one page at 3, 4, 5 and 6 generations. The print path measures the `@page` box and the sheet in the same CSS pixels, then zooms the sheet into that box instead of letting the grid spill onto a second page. The blank HTML marks itself with `workspace-print-fit`, `workspace-print-box` and `workspace-print-sheet`; below an 85% fit the modal says on screen that the writing lines are small and names 3 generations as the roomier depth, before the keeper prints. Six generations fits one page but prints at about 49% in portrait and 37% in landscape, so it is offered with that warning rather than removed. A sheet taller than the box keeps a wider rounding gap, because many rows each round up a device pixel. Enforced by `src/domain/printPageBox.ts`, printed by `scripts/verify-blank-print-pages.ts` over 3-6, and unit-checked by `src/domain/__tests__/printPageBox.test.ts`.
 
