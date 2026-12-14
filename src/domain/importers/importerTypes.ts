@@ -189,13 +189,18 @@ export interface ImporterRunOptions {
 /**
  * What a platform import actually changed, read from the workspace before and after the one write.
  *
- * The review screen counts the rows a file offered; this counts the animals and records the herd
- * gained, so the sentence a keeper reads after the merge is about their herd and not about the
- * file. A file whose rows are already here answers zero on both counts.
+ * The review screen counts the rows a file offered; this counts the animals, the weights and the
+ * records the herd gained, so the sentence a keeper reads after the merge is about their herd and
+ * not about the file. A file whose rows are already here answers zero on every count.
  */
 export interface PlatformImportApplySummary {
   readonly platformName: string;
   readonly animalCount: number;
+  /**
+   * Animals whose weight the merge filled in or changed. A spreadsheet's `Weight` column becomes
+   * `animal.weightGrams` and adds no care entry, so weights are counted apart from `recordCount`.
+   */
+  readonly weightCount: number;
   readonly recordCount: number;
 }
 

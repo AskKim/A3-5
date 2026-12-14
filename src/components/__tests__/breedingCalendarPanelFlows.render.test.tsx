@@ -19,9 +19,11 @@ import {
   type ShowEvent,
   type SpeciesProfile,
   type WorkspaceSettings,
+  type WorkspaceSnapshot,
   type WorkspaceTask,
 } from '../../domain/models';
-import { makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+import { makeAnimal, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+import { logBreedingAction, type BreedingDeps } from '../../hooks/workspaceStore/useBreeding';
 import type { WeatherForecastBundle } from '../../domain/breedingCalendar';
 
 const weatherMocks = vi.hoisted(() => ({
@@ -651,5 +653,180 @@ describe('BreedingCalendarPanel weather drawer', () => {
         screen.getByText('You are offline — showing the last saved forecast.')
       ).toBeTruthy()
     );
+  });
+});
+
+/**
+ * The V3 bar: reading records back out of the calendar.
+ *
+ * It starts where a keeper starts — a pairing written by the real `logBreedingAction` — and ends on
+ * the month grid the Breeding page hosts. The arithmetic is checked against a month-end breeding and
+ * a year-end one, with the expected due dates written as literals, so a one-day drift fails. The
+ * grid is checked by walking to the due month with its own buttons and reading the day cells, and by
+ * handing the open panel one more record, so a grid that only refreshes after a reload fails.
+ */
+describe('breeding records read back out of the month grid', () => {
+  const buck = makeAnimal('a-buck', { name: 'Buck', tattoo: 'B1', sex: 'Male' });
+  const daisy = makeAnimal('a-daisy', { name: 'Daisy', tattoo: 'D1', sex: 'Female' });
+  const clover = makeAnimal('a-clover', { name: 'Clover', tattoo: 'C1', sex: 'Male' });
+  const willow = makeAnimal('a-willow', { name: 'Willow', tattoo: 'W1', sex: 'Female' });
+
+  /** The store deps `logBreedingAction` needs, with the real Rabbit profile and its 31-day gestation. */
+  function breedingDeps(animals: Animal[]): BreedingDeps {
+    const snapshot = {
+      animals,
+      breedings: [],
+      tasks: [],
+      speciesProfiles: [species],
+      settings: weatherSettings(),
+    } as unknown as WorkspaceSnapshot;
+    return {
+      snapshot,
+      snapshotRef: { current: snapshot },
+      activeSpeciesName: species.name,
+      enqueueStoreMutation: vi.fn(async (fn: () => Promise<unknown>) =>
+        fn()) as unknown as <T>(fn: () => Promise<T>) => Promise<T>,
+      adapter: {
+        saveAnimalsBatch: vi.fn(async () => undefined),
+        saveBreeding: vi.fn(async () => undefined),
+        saveTasksBatch: vi.fn(async () => undefined),
+        saveTask: vi.fn(async () => undefined),
+        deleteTasksBatch: vi.fn(async () => undefined),
+        deleteBreeding: vi.fn(async () => undefined),
+      },
+      deviceId: 'dev-1',
+      nextEntityRev: vi.fn((_id: string, rev?: number) => (rev ?? 0) + 1),
+      allocateNextLogicalCounter: vi.fn(() => 1),
+      nowIsoUtc: vi.fn(() => `${TODAY}T10:00:00.000Z`),
+      recordOutboxOps: vi.fn(async () => undefined),
+      reloadFromAdapter: vi.fn(async () => undefined),
+      notify: vi.fn(),
+      reportPersistenceFailure: vi.fn(),
+      isOnline: vi.fn(() => false),
+      setPendingCalendarSync: vi.fn(),
+    };
+  }
+
+  /** Logs one pairing through the real writer and answers the record it saved. */
+  async function logBreedingRecord(
+    sireAnimal: Animal,
+    damAnimal: Animal,
+    bredDateIso: string
+  ): Promise<BreedingRecord> {
+    const deps = breedingDeps([sireAnimal, damAnimal]);
+    const ok = await logBreedingAction(deps, {
+      sire: sireAnimal,
+      dam: damAnimal,
+      bredDateIso,
+      status: 'Bred',
+      notes: '',
+      autoScheduleChores: false,
+    });
+    expect(ok).toBe(true);
+    const save = deps.adapter.saveBreeding as unknown as ReturnType<typeof vi.fn>;
+    return save.mock.calls[0][0] as BreedingRecord;
+  }
+
+  /** The heading the panel prints for one `YYYY-MM` month. */
+  function monthLabel(monthKey: string): string {
+    const [year, month] = monthKey.split('-').map(Number);
+    const name = new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' }).format(
+      new Date(Date.UTC(year, month - 1, 1))
+    );
+    return `${name} ${year}`;
+  }
+
+  const MONTH_NAMES = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+  ] as const;
+
+  /** The month the grid shows now, read from its own heading, as a year * 12 + month number. */
+  function shownMonthNumber(nav: HTMLElement): number {
+    const label = within(nav).getByText(/\w+ \d{4}/).textContent ?? '';
+    const [name, year] = label.split(' ');
+    return Number(year) * 12 + MONTH_NAMES.indexOf(name as (typeof MONTH_NAMES)[number]) + 1;
+  }
+
+  /** Walks the grid to one month with its own Previous / Next buttons and proves it arrived. */
+  function goToMonth(monthKey: string): void {
+    const nav = screen.getByRole('group', { name: 'Calendar month navigation' });
+    const [targetYear, targetMonth] = monthKey.split('-').map(Number);
+    const shift = targetYear * 12 + targetMonth - shownMonthNumber(nav);
+    const stepName = shift > 0 ? 'Next month' : 'Previous month';
+    for (let step = 0; step < Math.abs(shift); step += 1) {
+      fireEvent.click(screen.getByRole('button', { name: stepName }));
+    }
+    expect(within(nav).getByText(/\w+ \d{4}/).textContent).toBe(monthLabel(monthKey));
+  }
+
+  /** One grid day cell, found by the ISO date the grid carries for scripts and tests. */
+  function cellFor(dateIso: string): HTMLElement {
+    const cell = document.querySelector<HTMLElement>(`button[aria-description="${dateIso}"]`);
+    if (!cell) throw new Error(`No month-grid cell for ${dateIso}`);
+    return cell;
+  }
+
+  function gridProps(breedings: BreedingRecord[], animals: Animal[]) {
+    return {
+      speciesProfile: species,
+      breedings,
+      tasks: [] as WorkspaceTask[],
+      shows: [] as ShowEvent[],
+      animals,
+      settings: weatherSettings(),
+      onUpdateSettings: vi.fn(),
+    };
+  }
+
+  it('writes the due date on the expected day across a month end and a year end', async () => {
+    const monthEnd = await logBreedingRecord(buck, daisy, '2026-01-31');
+    expect(monthEnd.bredDateIso).toBe('2026-01-31');
+    // 2026 is not a leap year: 31 days after 31 January is 3 March, not 2 or 4 March.
+    expect(monthEnd.expectedDueDateIso).toBe('2026-03-03');
+
+    const yearEnd = await logBreedingRecord(clover, willow, '2026-12-20');
+    expect(yearEnd.bredDateIso).toBe('2026-12-20');
+    expect(yearEnd.expectedDueDateIso).toBe('2027-01-20');
+  });
+
+  it('draws a saved breeding on its bred day and its due date in the grid', async () => {
+    const monthEnd = await logBreedingRecord(buck, daisy, '2026-01-31');
+    const yearEnd = await logBreedingRecord(clover, willow, '2026-12-20');
+    const animals = [buck, daisy, clover, willow];
+
+    render(<BreedingCalendarPanel {...gridProps([monthEnd, yearEnd], animals)} />);
+
+    goToMonth('2026-01');
+    expect(within(cellFor('2026-01-31')).getByText('Bred: Daisy × Buck')).toBeTruthy();
+
+    goToMonth('2026-03');
+    expect(within(cellFor('2026-03-03')).getByText('Due (Kindling): Daisy × Buck')).toBeTruthy();
+    // A due date one day out would land the chip on one of these two cells instead.
+    expect(within(cellFor('2026-03-02')).queryByText(/Daisy/)).toBeNull();
+    expect(within(cellFor('2026-03-04')).queryByText(/Daisy/)).toBeNull();
+    expect(screen.getByText(/^Due:/).textContent).toContain('1');
+
+    goToMonth('2027-01');
+    expect(within(cellFor('2027-01-20')).getByText('Due (Kindling): Willow × Clover')).toBeTruthy();
+    expect(within(cellFor('2027-01-19')).queryByText(/Willow/)).toBeNull();
+    expect(within(cellFor('2027-01-21')).queryByText(/Willow/)).toBeNull();
+    expect(screen.getByText(/^Due:/).textContent).toContain('1');
+  });
+
+  it('puts a freshly saved breeding on the open grid without a reload', async () => {
+    const monthEnd = await logBreedingRecord(buck, daisy, '2026-01-31');
+    const animals = [buck, daisy, clover, willow];
+    const view = render(<BreedingCalendarPanel {...gridProps([monthEnd], animals)} />);
+
+    goToMonth('2026-03');
+    expect(within(cellFor('2026-03-03')).getByText('Due (Kindling): Daisy × Buck')).toBeTruthy();
+
+    // The keeper logs a second pairing while the calendar is open; the same mounted panel gets it.
+    const fresh = await logBreedingRecord(clover, willow, '2026-03-03');
+    view.rerender(
+      <BreedingCalendarPanel {...gridProps([monthEnd, fresh], animals)} />
+    );
+    expect(within(cellFor('2026-03-03')).getByText('Bred: Willow × Clover')).toBeTruthy();
   });
 });

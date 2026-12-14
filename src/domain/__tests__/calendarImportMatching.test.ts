@@ -13,7 +13,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createEmptyAnimal, PREDEFINED_SPECIES_PRESETS, type SpeciesProfile } from '../models';
-import { matchCalendarEvents, parseCalendarEventTitle } from '../calendarImportMatching';
+import {
+  calendarTitleBreedingStatus,
+  matchCalendarEvents,
+  parseCalendarEventTitle,
+} from '../calendarImportMatching';
 
 function species(name: string): SpeciesProfile {
   return { ...PREDEFINED_SPECIES_PRESETS[0], id: `species-${name}`, name } as SpeciesProfile;
@@ -76,6 +80,91 @@ describe('parseCalendarEventTitle', () => {
     expect(parseCalendarEventTitle('RAB - weigh the kits')).toBeNull();
     expect(parseCalendarEventTitle('Vet visit')).toBeNull();
     expect(parseCalendarEventTitle('')).toBeNull();
+  });
+});
+
+describe('calendarTitleBreedingStatus', () => {
+  it('says Bred when the title says it happened, however it was dictated', () => {
+    expect(calendarTitleBreedingStatus('RAB - bred Buck x Dam')).toBe('Bred');
+    expect(calendarTitleBreedingStatus('rab - bread Buck x Dam')).toBe('Bred');
+    expect(calendarTitleBreedingStatus('RAB - covered Buck x Dam')).toBe('Bred');
+    expect(calendarTitleBreedingStatus('Due - Buck x Dam')).toBe('Bred');
+  });
+
+  it('keeps a pairing written without a verb a plan, not a fact', () => {
+    expect(calendarTitleBreedingStatus('RAB: Buck cross Dam')).toBe('Planned');
+  });
+});
+
+describe('titles with no species code', () => {
+  const noCode = {
+    ...settings,
+    titlesHaveNoSpeciesCode: true,
+    defaultSpeciesName: 'Rabbit',
+  };
+
+  function runNoCode(
+    summary: string,
+    overrides: Record<string, unknown> = {},
+    speciesProfiles: SpeciesProfile[] = profiles
+  ) {
+    const rows = matchCalendarEvents({
+      events: [{ eventId: 'e1', summary, dateIso: '2026-12-03' }],
+      speciesProfiles,
+      animals,
+      settings: { ...noCode, ...overrides },
+    });
+    return rows[0];
+  }
+
+  it('reads the first word as the pairing verb, however it was dictated', () => {
+    for (const title of [
+      'Bred - Copper Creek Buck x Daisy',
+      'bred Copper Creek Buck x Daisy',
+      'bread Copper Creek Buck x Daisy',
+      'breed Copper Creek Buck x Daisy',
+    ]) {
+      const row = runNoCode(title);
+      expect(row.status).toBe('matched');
+      expect(row.speciesCode).toBe('');
+      expect(row.speciesName).toBe('Rabbit');
+      expect(row.sireId).toBe(buck.id);
+      expect(row.damId).toBe(doe.id);
+    }
+  });
+
+  it('pre-picks the only species in the herd', () => {
+    const row = runNoCode(
+      'Bred - Copper Creek Buck x Daisy',
+      { defaultSpeciesName: '' },
+      [species('Rabbit')]
+    );
+    expect(row.speciesName).toBe('Rabbit');
+  });
+
+  it('reads a Due title as a due date, not a bred date', () => {
+    const due = runNoCode('Due - Copper Creek Buck x Daisy');
+    expect(due.status).toBe('matched');
+    expect(due.dateKind).toBe('due');
+    expect(runNoCode('Bred - Copper Creek Buck x Daisy').dateKind).toBe('bred');
+  });
+
+  it('uses the picked species for an unassigned code too', () => {
+    const row = runNoCode('ZZZ - bred Copper Creek Buck x Daisy');
+    expect(row.status).toBe('matched');
+    expect(row.speciesName).toBe('Rabbit');
+  });
+
+  it('keeps a no-code title species-unknown while the setting is off', () => {
+    const rows = matchCalendarEvents({
+      events: [{ eventId: 'e1', summary: 'Bred - Copper Creek Buck x Daisy', dateIso: '2026-12-03' }],
+      speciesProfiles: profiles,
+      animals,
+      settings: { ...settings, titlesHaveNoSpeciesCode: false },
+    });
+    expect(rows[0].status).toBe('species-unknown');
+    expect(rows[0].note).toContain('no species code');
+    expect(rows[0].summary).toBe('Bred - Copper Creek Buck x Daisy');
   });
 });
 
