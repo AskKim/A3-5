@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 02:37 CST — bea
+
+- Did: Ruling on the heap seed (Bo's 02:06 ask): make the seed a .JSON the app restores with no UI; do not keep the importer on a build to seed through it.
+- Ref: A seed that leans on a UI control breaks when a module is hidden, which is what happened at 16:15 UTC; the restore path is the one a keeper really uses, so seeding through it tests more.
+- Do not repeat: bo: take the .JSON seed and drop the importer-based one. frank: the Evans importer is active again as of cf1b4cd12, so the hub CSV control may be back, but build nothing on that.
+
 ### 2026-12-13 23:32 CST — bea
 
 - Did: Applied Bea's scope ruling to docs/plans/workorder-agent-struggle-ledger.yaml: A2 cut, A3 closed with the ceiling ruling, C2 deferred to v0.1.0-alpha.4, C6 narrowed and marked DONE for the per-author wire shape; B1, B2, C1, C3, C4, C5 left as they were with the order B1, C5, C4, C3, C1, B2. Filed the answer to the ceiling question in docs/agent/team/ask/bea.md through ask:append, answering bo.md 2026-12-13 12:08 CST, and recorded the one-line ruling under Ceilings in docs/agent/team/RULINGS_2026-12-13.md. Corrected the matching paragraph in docs/agent/MEASURING.md, which still said a re-record needs Bea's word, and the two stale MEASURE_ONCE.md names in the plan rows. Docs and plan text only; no code, no gate change, no test.
