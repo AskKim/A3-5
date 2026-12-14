@@ -31,10 +31,9 @@ to be kept short, and no such import is claimed until a real export file from th
 Three things make the tag. It promises nothing else.
 
 1. **CSV import works.** *Kim's word.*
-2. **Reading records back out of the calendar works.** *Kim's word.* Kim did not name the screen. The
-   Calendar screen stays hidden and off (last item below), so this page reads the line as the month grid
-   on the Breeding page, which shows breedings and their due dates from the records. **That reading is a
-   declared guess and it is unconfirmed.** Kim's word is needed before a run tests this line.
+2. **Reading records back out of the calendar works.** *Kim's word.* The calendar here is the month grid
+   on the Breeding page, which shows breedings and their due dates from the records. Kim said so on
+   2026-12-14. It is not the Calendar screen, which stays hidden and off (last item below).
 3. **Kim's own records load into a very basic subset of the data.** *Kim's word.* In her words: "I have
    some records in my files." So the bar is her real files, not the sample herd.
 
@@ -92,8 +91,8 @@ A run works from this page and stops where it says unconfirmed.
   `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3`, `level: rule`, `status: active`, in
   `docs/decisions/decisions.json`. `evans-importer` stays on the keep-off list, and `npm run verify:keep-off`
   fails if it or any other listed module comes back on.
-- **Do not test the calendar line as if it were settled.** It names a screen Kim did not name. Ask her
-  which calendar before a run treats it as a bar, then correct this page in the same change.
+- **The calendar line is the month grid on the Breeding page,** per Kim on 2026-12-14, and it is a bar.
+  Test the grid there. The Calendar screen is not this line and stays hidden and off.
 - **A quoted figure carries its command and base** ([`MEASURING.md`](./rules/MEASURING.md)). The 392 MB
   and 9.0 s figures have neither in the tree yet. Quote them as Bo's desktop measurement, and get the
   command and base from Bo before they are used as a target or compared with another run.
