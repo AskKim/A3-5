@@ -18,11 +18,17 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
-### 2026-12-13 20:59 CST — bea
+### 2026-12-13 21:07 CST — bea
 
-- Did: IMP-618 A-D: stale route chunk now marks the shell stale, asks the worker for a fresh precache and reloads once with a ?fresh= marker (deep links included, one reload ever; 23,988 rows proved to survive); the build stamp carries an always-on Check for update button; the stamp drops +dirty; controllerchange reloads only a page that booted under a worker
+- Did: IMP-618 A-D: stale route chunk marks the shell stale, asks the worker for a fresh precache and reloads once with a ?fresh= marker (deep links included, one reload ever; 23,988 rows proved to survive); the build stamp carries an always-on Check for update button; the stamp drops +dirty; controllerchange reloads only a page that booted under a worker
 - Ref: Route loader, worker message, stamp button and the reload guard are mine; no ceilings raised
 - Do not repeat: Kim to retry Settings on the installed Android app after this lands
+
+### 2026-12-13 21:00 CST — bea
+
+- Did: Checked the populated pedigree footer at 3-6 generations in both orientations; the sheet's footer reserve keeps the lines 11 pt apart, so the old clamp is never hit and no fix was needed.
+- Ref: Populated pedigree footer lines stay 10 pt apart and inside the bottom margin at 3-6 generations.
+- Do not repeat: Nothing.
 
 ### 2026-12-13 20:41 CST — bea
 

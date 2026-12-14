@@ -787,3 +787,90 @@ describe('blank write-in footer spacing', () => {
   });
 });
 
+describe('populated pedigree footer spacing', () => {
+  const settings = makeSettings({
+    workspaceName: 'Meadowbrook Rabbitry',
+    breederName: 'Kim Breeder',
+    breederAddress: '100 Workspace Ln',
+    breederLocation: 'Boise, ID',
+    breederZip: '83702',
+    breederPhone: '555-0100',
+  });
+  const profiles = [makeSpeciesProfile('Rabbit')];
+  const contact = '100 Workspace Ln, Boise, ID 83702';
+  const sire = makeAnimal('s1', { name: 'Copper King', sex: 'Male', genotypeRaw: 'A_ B_ C_' });
+  const dam = makeAnimal('d1', { name: 'Ruby Queen', sex: 'Female', genotypeRaw: 'A_ b_ C_' });
+  const kit = makeAnimal('k1', {
+    name: 'Clover',
+    sex: 'Female',
+    sireId: 's1',
+    damId: 'd1',
+    genotypeRaw: 'A_ B_ C_ D_ E_',
+  });
+
+  it('keeps every footer line 10 pt apart and inside the bottom margin at 3, 4, 5 and 6', () => {
+    for (const orientation of ['portrait', 'landscape'] as const) {
+      for (const generations of [3, 4, 5, 6] as const) {
+        const label = `${orientation} ${generations}gen`;
+        const pdf = bytesToLatin1(
+          buildPedigreePdfBytes({
+            subject: kit,
+            allAnimals: [kit, sire, dam],
+            speciesProfiles: profiles,
+            settings,
+            generations,
+            printOptions: {
+              orientation,
+              showGenotypes: true,
+              showBreederFooter: true,
+              breederContactLine: contact,
+            },
+          })
+        );
+        const mediaBox = pdf.match(/\/MediaBox \[0 0 (\d+) (\d+)\]/);
+        if (!mediaBox) throw new Error('pedigree PDF has no MediaBox');
+        const pageHeight = Number(mediaBox[2]);
+        const rows: Array<{ text: string; yTop: number }> = [];
+        const draw = /1 0 0 1 ([\d.]+) ([\d.]+) Tm \(([^)\\]*)\) Tj/g;
+        let match: RegExpExecArray | null;
+        while ((match = draw.exec(pdf)) !== null) {
+          rows.push({ text: match[3], yTop: pageHeight - Number(match[2]) });
+        }
+
+        const clauseIndex = rows.findIndex((row) => row.text.includes('I hereby certify'));
+        const clauseRow = rows[clauseIndex];
+        const signatureRow = rows.find((row) => row.text.includes('Breeder Signature'));
+        const contactRow = rows
+          .slice(0, clauseIndex)
+          .reverse()
+          .find((row) => row.text === contact);
+
+        expect(clauseRow, `${label} certify sentence`).toBeTruthy();
+        expect(signatureRow, `${label} signature line`).toBeTruthy();
+        expect(contactRow, `${label} contact line`).toBeTruthy();
+
+        // The signature may share the certify sentence's line, so count distinct lines only.
+        const baselines: number[] = [];
+        for (const yTop of [contactRow!.yTop, clauseRow.yTop, signatureRow!.yTop].sort(
+          (a, b) => a - b
+        )) {
+          if (baselines.length === 0 || yTop - baselines[baselines.length - 1] > 0.5) {
+            baselines.push(yTop);
+          }
+        }
+
+        for (let i = 1; i < baselines.length; i++) {
+          expect(baselines[i] - baselines[i - 1], `${label} footer gap`).toBeGreaterThanOrEqual(10);
+        }
+
+        const margin = generations >= 5 ? 24 : orientation === 'portrait' ? 28 : 32;
+        for (const baseline of baselines) {
+          expect(baseline, `${label} footer inside the bottom margin`).toBeLessThanOrEqual(
+            pageHeight - margin
+          );
+        }
+      }
+    }
+  });
+});
+
