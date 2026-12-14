@@ -22,8 +22,10 @@ import { EvansPedigreeImporter } from './evansPedigreeImporter';
 
 export const PLATFORM_IMPORTERS: PlatformImporter[] = [
   HerdBossImporter,
-  EvansPedigreeImporter,
+  // The spreadsheet/JSON reader stays first: the panel opens on the platform listed first, and most
+  // keepers bring a spreadsheet. The Evans `.HTM` reader sits beside it in the same selector.
   UniversalPedigreeImporter,
+  EvansPedigreeImporter,
   // A hidden module's reader is stubbed to `() => null` at build time, so an entry with no id is
   // dropped here; otherwise `getById` would fall back to it and hand a function back as an importer.
 ].filter((importer) => typeof importer.id === 'string');

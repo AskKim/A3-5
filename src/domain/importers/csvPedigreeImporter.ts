@@ -670,7 +670,7 @@ export const UniversalPedigreeImporter: PlatformImporter = {
   summary:
     'Imports Kintracs / ZooEasy / Hutch / Everbreed / CattleMax multi-generation CSV/TSV/pipe spreadsheets (UTF-8, UTF-16, or Windows-1252) and generic JSON pedigrees.',
   instructions:
-    'Drop one or more CSV/TSV spreadsheets (even wide sheets with Sire/Dam/Grandparents columns), `.JSON` files, or `.ZIP` bundles. Evans `.HTM` pedigree charts belong in the Evans importer. Binary `.PDF` or `.XLSX` files will display safe export instructions instead of crashing.',
+    'Drop one or more CSV/TSV spreadsheets (even wide sheets with Sire/Dam/Grandparents columns), `.JSON` files, or `.ZIP` bundles. Binary `.PDF` or `.XLSX` files will display safe export instructions instead of crashing.',
   parse: (inputs, existingSnapshot, options) =>
     parseTablePedigreeFiles(inputs, existingSnapshot, options),
 };

@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 01:03 CST — bo
+
+- Did: Added the rule "An open row quotes the command, not the figure" to docs/agent/WORK_ORDER_PROTOCOL.md, with a before/after worked example, and corrected the open rows that quoted a bare figure.
+- Ref: Every number in an open row now names its command and base: spaghetti W1 quotes npm run audit:long-functions (source tree, no build; read 2026-12-14 as useWorkspaceStore 1,426, buildSampleDataForSpecies 1,050, LitterOutcomeModal 875), W2/W3/W6/W7 name the 2026-12-13 spaghetti-audit scan and its report and say no npm run re-runs it, coverage S9 quotes npm run measure -- keeper-entry-chunk boot precache on the keeper build, base /, E7 and F5 quote their per-file coverage command, and keeper-budge…
+- Do not repeat: Nobody for this row. B1 is done; C1 and C2 stay untouched until I tell Bea, because they change files her gates own. — Bo
+
 ### 2026-12-13 17:24 CST — bo
 
 - Did: Separated the Storage Stress controls and made the destructive ones ask first. Detonate and Clear no longer share a row: Clear sits in its own 'Remove the set' section below the write buttons, and each opens one in-page question with two buttons (Cancel costs nothing). Detonate names the rows it will write and the space it needs; Clear names the rows it will delete, the photos, the duplicate copy and the scratch files. Small, Medium and Large still run on one press. The byte figures, the space refusal, the counter split and the Clear report are unchanged.

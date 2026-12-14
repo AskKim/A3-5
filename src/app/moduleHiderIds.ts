@@ -133,7 +133,7 @@ export type AppModuleStatus = 'active' | 'hidden';
 export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Object.freeze({
   herdboss: 'hidden',
   'csv-importer': 'active',
-  'evans-importer': 'hidden',
+  'evans-importer': 'active',
   'csv-exporter': 'active',
   'pedigree-print': 'active',
   'pedigree-cards': 'hidden',
