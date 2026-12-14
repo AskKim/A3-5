@@ -231,6 +231,112 @@ describe('kill point 2 — an import', () => {
   });
 });
 
+describe('kill point 4 — an import that fails part way (DUR-3)', () => {
+  it('keeps the keeper\u2019s own herd when a later save follows a refused import', async () => {
+    const target = new WebSqliteAdapter('durability-import-leak-target');
+    await target.initialize({ initialSeed: 'empty' });
+    await target.saveAnimalsBatch([
+      makeAnimal('incoming-1', { name: 'Juniper', notes: 'imported row' }),
+      makeAnimal('incoming-2', { name: 'Rowan', notes: 'imported row' }),
+    ]);
+    const incomingBytes = await target.exportRawSqliteBytes();
+    expect(incomingBytes).not.toBeNull();
+
+    // The keeper's own three rows in the store, and the inherited file was made from this store.
+    const baseline = await target.loadSnapshot();
+    await target.replaceSnapshot({ ...baseline, animals: LOCAL_ROWS });
+    const oldRows = rows(await target.loadSnapshot());
+    expect(oldRows).toHaveLength(3);
+
+    // The import dies part way, in the write of its working copy. The keeper is told it failed.
+    const disarm = killNextPrimaryWrite();
+    await expect(target.importRawSqliteBytes(incomingBytes!)).rejects.toThrow(/save|write|killed/i);
+    disarm();
+
+    // A later, unrelated save: the keeper edits their own animal and the app reports it saved.
+    await target.saveAnimal(
+      makeAnimal('local-1', { name: 'Clover edited', notes: 'saved after the refused import' })
+    );
+
+    const afterSave = await reopen();
+    expect(afterSave.snapshot.animals.map((animal) => animal.id).sort()).toEqual([
+      'local-1',
+      'local-2',
+      'local-3',
+    ]);
+    expect(afterSave.snapshot.animals.find((animal) => animal.id === 'local-1')?.name).toBe(
+      'Clover edited'
+    );
+  });
+
+  it('refuses a real herd file cut short, and a later save still holds the complete old herd', async () => {
+    const adapter = new WebSqliteAdapter('durability-import-cut-short');
+    await adapter.initialize({ initialSeed: 'empty' });
+    await adapter.saveAnimalsBatch(LOCAL_ROWS);
+    const good = await adapter.exportRawSqliteBytes();
+    expect(good).not.toBeNull();
+    const oldRows = rows(await adapter.loadSnapshot());
+
+    // The last page of the real herd workspace never arrives: the header still names it.
+    const cut = good!.slice(0, good!.byteLength - 4096);
+    await expect(adapter.importRawSqliteBytes(cut)).rejects.toThrow(/cut short|malformed/i);
+
+    await adapter.saveAnimal(
+      makeAnimal('local-2', { name: 'Birch edited', notes: 'saved after the refused import' })
+    );
+
+    const afterSave = await reopen();
+    expect(rows(afterSave.snapshot)).toHaveLength(3);
+    expect(afterSave.snapshot.animals.some((animal) => animal.id.startsWith('incoming-'))).toBe(
+      false
+    );
+    expect(afterSave.snapshot.animals.find((animal) => animal.id === 'local-2')?.name).toBe(
+      'Birch edited'
+    );
+  });
+
+  it('keeps the first import\u2019s animals when a second import fails part way', async () => {
+    const target = new WebSqliteAdapter('durability-import-neighbour');
+    await target.initialize({ initialSeed: 'empty' });
+    await target.saveAnimalsBatch(LOCAL_ROWS);
+    const firstImportBytes = await target.exportRawSqliteBytes();
+    expect(firstImportBytes).not.toBeNull();
+
+    await target.saveAnimalsBatch([
+      makeAnimal('second-1', { name: 'Ash', notes: 'second import' }),
+      makeAnimal('second-2', { name: 'Willow', notes: 'second import' }),
+    ]);
+    const secondImportBytes = await target.exportRawSqliteBytes();
+    expect(secondImportBytes).not.toBeNull();
+
+    // The first import lands: the keeper now holds those three animals.
+    await target.importRawSqliteBytes(firstImportBytes!);
+    expect((await target.loadSnapshot()).animals.map((animal) => animal.id).sort()).toEqual([
+      'local-1',
+      'local-2',
+      'local-3',
+    ]);
+
+    // The second import dies part way, and a later save must not carry its rows over the first.
+    const disarm = killNextPrimaryWrite();
+    await expect(target.importRawSqliteBytes(secondImportBytes!)).rejects.toThrow(/save|write|killed/i);
+    disarm();
+    await target.saveAnimal(
+      makeAnimal('local-3', { name: 'Hazel edited', notes: 'saved after the second import failed' })
+    );
+
+    const afterSave = await reopen();
+    expect(afterSave.snapshot.animals.map((animal) => animal.id).sort()).toEqual([
+      'local-1',
+      'local-2',
+      'local-3',
+    ]);
+    expect(afterSave.snapshot.animals.some((animal) => animal.id.startsWith('second-'))).toBe(
+      false
+    );
+  });
+});
+
 describe('kill point 3 — a backup export', () => {
   it('leaves the saved database byte-identical and shows every row after the writer dies mid-export', async () => {
     const adapter = new WebSqliteAdapter('durability-export');
