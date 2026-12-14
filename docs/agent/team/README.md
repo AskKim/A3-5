@@ -44,6 +44,17 @@ These files live in the repo on purpose. An assistant's own notes are private to
 
 Buffy A (Bea) is senior, Buffy B (Bo) has less time in this code base, and Buffy C (Casey) is junior with the least. Big sticky things go to Bea. Kim says that may not always be true, but Bea has been in it longest.
 
+### A drifting chat is archived, not nursed (2026-12-14)
+
+A chat agent that starts to drift — memory corruption, or the near-hallucination behaviour that is not
+quite hallucination — is archived and a new chat is opened, by Kim. It is not nursed.
+
+Her reason: those chats decide to do random things, so a drifting chat is a source of unplanned
+change, and the cheap move is to close it and start clean.
+
+This is not how she treats the assistants, so patience with this thread is no licence for an agent's
+drift.
+
 ### Settling a question
 
 Collect data, always as measurable items and never as opinions. When the item is subjective — the front end, wording, the feel of a screen — send agents to crawl and walk it pretending to be different users, then report what each one met. A junior's number is useful; a senior's judgement decides what the number means.
