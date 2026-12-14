@@ -17,8 +17,10 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { CHAT_AUTHOR, PERSON_AUTHORS } from '../../../scripts/lib/teamWire';
 
 const WIRE_PATH = fileURLToPath(new URL('../../../docs/agent/team/wire', import.meta.url));
+const CHAT_HEADING = new RegExp(`^${CHAT_AUTHOR} \\(chat: (.+)\\)$`);
 
 /** Every author file on the wire, as raw bytes and as text. */
 function readWire(): { file: string; bytes: Buffer; text: string }[] {
@@ -33,19 +35,28 @@ function readWire(): { file: string; bytes: Buffer; text: string }[] {
 }
 
 /** Every `### ` entry in one file, heading and body, read without a Markdown parser. */
-function entries(text: string): { heading: string; body: string }[] {
-  const found: { heading: string; body: string }[] = [];
+function entries(file: string, text: string): { file: string; heading: string; body: string }[] {
+  const found: { file: string; heading: string; body: string }[] = [];
   const lines = text.split('\n');
   for (let index = 0; index < lines.length; index += 1) {
     if (!lines[index].startsWith('### ')) continue;
     const rest = lines.slice(index + 1);
     const next = rest.findIndex((line) => line.startsWith('### '));
     found.push({
+      file,
       heading: lines[index].slice(4).trim(),
       body: (next === -1 ? rest : rest.slice(0, next)).join('\n'),
     });
   }
   return found;
+}
+
+/** A heading's author: a roster person's short name, or `chats (chat: <label>)` with a label. */
+function headingAuthor(tail: string): { kind: 'person'; name: string } | { kind: 'chat'; label: string } | null {
+  if ((PERSON_AUTHORS as readonly string[]).includes(tail)) return { kind: 'person', name: tail };
+  const chat = CHAT_HEADING.exec(tail);
+  if (chat === null || chat[1].trim() === '') return null;
+  return { kind: 'chat', label: chat[1].trim() };
 }
 
 /** One `- Name:` line's value, read without a Markdown parser. */
@@ -65,17 +76,32 @@ describe('agent wire plain-text proof', () => {
     }
   });
 
+  it('accepts a roster person or a chat with its label as a heading author', () => {
+    for (const person of PERSON_AUTHORS) expect(headingAuthor(person)).toEqual({ kind: 'person', name: person });
+    expect(headingAuthor(`${CHAT_AUTHOR} (chat: freebuff-fixture)`)).toEqual({
+      kind: 'chat',
+      label: 'freebuff-fixture',
+    });
+    expect(headingAuthor(CHAT_AUTHOR)).toBeNull();
+    expect(headingAuthor(`${CHAT_AUTHOR} (chat: )`)).toBeNull();
+    expect(headingAuthor('nobody')).toBeNull();
+  });
+
   it('newest entry on the wire carries its time, author, what was done and its reference', () => {
-    const all = readWire().flatMap((file) => entries(file.text));
+    const all = readWire().flatMap((file) => entries(file.file, file.text));
     expect(all.length).toBeGreaterThan(0);
     const newest = all
       .filter((entry) => /^\d{4}-\d{2}-\d{2} \d{2}:\d{2} (?:CST|CDT) — /.test(entry.heading))
       .sort((left, right) => right.heading.localeCompare(left.heading))[0];
     expect(newest).toBeDefined();
     if (newest === undefined) return;
-    expect(newest.heading).toMatch(
-      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2} (?:CST|CDT) — (?:bea|bo|terry|jamie|frank|casey|Buffy A|Buffy B)$/
-    );
+    const tail = newest.heading.replace(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2} (?:CST|CDT) — /, '');
+    const author = headingAuthor(tail);
+    expect(author).not.toBeNull();
+    if (author === null) return;
+    if (author.kind === 'chat') {
+      expect(field(newest.body, 'Chat')).toBe(author.label);
+    }
     expect(field(newest.body, 'Did')).not.toBe('');
     // A reference may be a commit, a chat, a queue branch or a command; what it may not be is
     // blank or a placeholder, which is the shape `verify:wire` cannot tell apart from a real one.
