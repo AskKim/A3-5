@@ -26,7 +26,7 @@
  * Every event yields exactly one row. The UI shows matched rows by default and reveals the rest behind
  * a "show everything" control; nothing here decides what is created.
  */
-import type { Animal, SpeciesProfile } from './models';
+import type { Animal, BreedingStatus, SpeciesProfile } from './models';
 import {
   normalizeCalendarImportSettings,
   speciesCodeFor,
@@ -75,6 +75,15 @@ export interface CalendarEventTitleParts {
 const PAIRING_VERBS = /\b(?:bred|breed|bread|mated|covered|served|servicing)\b/i;
 const PAIR_SEPARATOR = /\s+(?:x|×|cross|to|with)\s+/i;
 const CODE_PREFIX = /^\s*([A-Za-z0-9]{2,3})\s*[-–—:.)]*\s+(.*)$/;
+
+/**
+ * The breeding status a title implies: a pairing verb — `bred`, `bread`, `mated`, `covered`, `served`
+ * — means the pairing already happened, so `Bred`; a title that reads as a pairing without a verb is
+ * still a plan, so `Planned`. The import writes this status, never a guess made at the write site.
+ */
+export function calendarTitleBreedingStatus(summary: string): BreedingStatus {
+  return PAIRING_VERBS.test(summary) ? 'Bred' : 'Planned';
+}
 
 /** Lower-cased, single-spaced key used for every animal comparison. */
 export function normalizeAnimalQueryKey(raw: string): string {

@@ -1,0 +1,191 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Turns a keeper's answer about each calendar row — use a herd animal, create the
+ * animal the title names, or skip — into the pairings to save and the rows that stay behind, with the
+ * reason each one stays.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Calendar import decisions: titled rows and one answer per row in, pairings and a named skip list out.
+ *
+ * A row the matcher could not place is the stranded case: the breeding is in the keeper's calendar and
+ * its animals are not in the herd, so nothing lands. The row keeps the names the title carried
+ * (`sireQuery` / `damQuery`) and the species the code resolved to, which is everything the pairing
+ * needs to name the animal to create.
+ *
+ * The rules, all testable without React or storage:
+ *
+ * - One row, one decision. `herd` needs two herd animals; `create` keeps whichever side already
+ *   matched and names the other after the title; `skip` is reported, never dropped.
+ * - A row with no species (an unassigned code, or a title that is not a pairing) and a row with no date
+ *   can only be skipped — there is no species to create an animal under and no bred date to save.
+ * - `create` first looks for the named animal in the herd, so a title that matches an existing record
+ *   never adds a duplicate; a title that names the same animal on both sides is refused.
+ * - The status comes from the title: `bred`, however it was dictated, means `Bred`.
+ */
+import type { Animal, BreedingStatus } from './models';
+import {
+  calendarTitleBreedingStatus,
+  normalizeAnimalQueryKey,
+  type CalendarImportRow,
+} from './calendarImportMatching';
+
+/** The keeper's answer for one row. */
+export type CalendarImportRowChoice = 'herd' | 'create' | 'skip';
+
+/** One row's answer, with the herd picks that answer carries. */
+export interface CalendarImportRowAnswer {
+  choice: CalendarImportRowChoice;
+  sireId?: string;
+  damId?: string;
+}
+
+/** One side of a pairing: a herd animal, or a name the title carried that the save will create. */
+export interface CalendarImportSide {
+  animalId: string;
+  name: string;
+  create: boolean;
+}
+
+/** A pairing ready to be written. */
+export interface CalendarImportPairing {
+  eventId: string;
+  speciesName: string;
+  bredDateIso: string;
+  status: BreedingStatus;
+  sire: CalendarImportSide;
+  dam: CalendarImportSide;
+}
+
+/** A row that will not be written, and the plain reason it stays behind. */
+export interface CalendarImportSkippedRow {
+  eventId: string;
+  summary: string;
+  reason: string;
+}
+
+export interface CalendarImportPlan {
+  pairings: CalendarImportPairing[];
+  skipped: CalendarImportSkippedRow[];
+}
+
+/**
+ * The answer a row starts on, so the review is usable without touching every row:
+ *
+ * - a matched row already has its two animals, so it starts on `herd`;
+ * - an unmatched row with no resolved animal on either side starts on `create`, which is the stranded
+ *   case this work exists for;
+ * - an unmatched row that resolved one side starts on `herd`, because the other side is a suggestion
+ *   the keeper has not confirmed — a suggestion nobody confirmed must not become a record;
+ * - a row with no species, or one that is not a pairing, starts on `skip` and is reported.
+ */
+export function defaultCalendarImportChoice(row: CalendarImportRow): CalendarImportRowChoice {
+  if (row.status === 'matched') return 'herd';
+  if (!row.speciesName) return 'skip';
+  return row.sireId || row.damId ? 'herd' : 'create';
+}
+
+/** A herd animal by id, only when it belongs to the row's species and is not archived. */
+function herdAnimal(animals: Animal[], speciesName: string, id: string): Animal | null {
+  if (!id) return null;
+  const found = animals.find((animal) => animal.id === id);
+  if (!found || found.archived) return null;
+  return found.species === speciesName ? found : null;
+}
+
+/** A herd animal the title already names, so a `create` answer never adds a duplicate. */
+function namedHerdAnimal(animals: Animal[], speciesName: string, query: string): Animal | null {
+  const key = normalizeAnimalQueryKey(query);
+  if (!key) return null;
+  return (
+    animals.find(
+      (animal) =>
+        animal.species === speciesName &&
+        !animal.archived &&
+        (normalizeAnimalQueryKey(animal.name) === key ||
+          normalizeAnimalQueryKey(animal.tattoo) === key)
+    ) ?? null
+  );
+}
+
+/**
+ * Resolves every row to a pairing or a named skip. The order is the calendar's, so the keeper reads
+ * the saved pairings and the skips in the order they wrote them.
+ */
+export function resolveCalendarImportPlan(params: {
+  rows: CalendarImportRow[];
+  answers?: Record<string, CalendarImportRowAnswer> | undefined;
+  animals: Animal[];
+}): CalendarImportPlan {
+  const plan: CalendarImportPlan = { pairings: [], skipped: [] };
+
+  for (const row of params.rows) {
+    const skip = (reason: string) =>
+      plan.skipped.push({ eventId: row.eventId, summary: row.summary, reason });
+
+    if (!row.speciesName) {
+      skip(
+        row.status === 'unparsed'
+          ? 'This title is not a pairing, so there is nothing to save.'
+          : `Code ${row.speciesCode || '(none)'} is not assigned to a species yet.`
+      );
+      continue;
+    }
+    if (!row.dateIso) {
+      skip('The entry carries no date, so there is no bred date to save.');
+      continue;
+    }
+
+    const answer = params.answers?.[row.eventId];
+    const choice = answer?.choice ?? defaultCalendarImportChoice(row);
+    if (choice === 'skip') {
+      skip('Skipped by you.');
+      continue;
+    }
+
+    let sire = herdAnimal(params.animals, row.speciesName, answer?.sireId || row.sireId);
+    let dam = herdAnimal(params.animals, row.speciesName, answer?.damId || row.damId);
+
+    if (choice === 'herd') {
+      if (!sire || !dam) {
+        skip('Choose both animals from your herd to save this pairing.');
+        continue;
+      }
+    } else {
+      if (!sire) sire = namedHerdAnimal(params.animals, row.speciesName, row.sireQuery);
+      if (!dam) dam = namedHerdAnimal(params.animals, row.speciesName, row.damQuery);
+      if (!sire && !row.sireQuery.trim()) {
+        skip('The title names no sire, so there is no animal to create.');
+        continue;
+      }
+      if (!dam && !row.damQuery.trim()) {
+        skip('The title names no dam, so there is no animal to create.');
+        continue;
+      }
+    }
+
+    const sireName = (sire?.name || row.sireQuery).trim();
+    const damName = (dam?.name || row.damQuery).trim();
+    // A pairing needs two different animals: the same record on both sides, or the same name on both
+    // sides of a create, would save a pairing with itself.
+    if (
+      (sire && dam && sire.id === dam.id) ||
+      (!sire && !dam && normalizeAnimalQueryKey(sireName) === normalizeAnimalQueryKey(damName))
+    ) {
+      skip('The title names the same animal as both parents.');
+      continue;
+    }
+
+    plan.pairings.push({
+      eventId: row.eventId,
+      speciesName: row.speciesName,
+      bredDateIso: row.dateIso,
+      status: calendarTitleBreedingStatus(row.summary),
+      sire: { animalId: sire?.id || '', name: sireName, create: !sire },
+      dam: { animalId: dam?.id || '', name: damName, create: !dam },
+    });
+  }
+
+  return plan;
+}
