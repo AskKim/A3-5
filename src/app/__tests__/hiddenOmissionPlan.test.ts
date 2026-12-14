@@ -199,6 +199,9 @@ describe('hidden module stubs', () => {
       'HerdCarrierFilter',
       'ColoredGenotypeDisplay',
       'LegEntryButton',
+      // Kim, 2026-12-14: a module owns its buttons, so the hub's `Printable Reports` door leaves the
+      // keeper build with the hidden `reports` module. The list stays exact on purpose.
+      'PrintableReportsButton',
     ]);
   });
 });

@@ -36,6 +36,22 @@ this run touched, and the next exact step. It is short on purpose: the work itse
 - The row is added to [`docs/README.md`](../../README.md), in the `## Read this first` table, and this
   page has its own row under `state/`.
 
+### F10-1 is fixed, same chat, 2026-12-14
+
+- **Check, written first:** `src/components/__tests__/hiddenModuleDoors.render.test.tsx`. It renders the
+  real hub at the keeper `MODULE_STATUS` and fails while a button names a hidden module. Old tree:
+  `expected [ 'Printable Reports' ] to deeply equal []`.
+- **Fix:** `src/components/hub/PrintableReportsButton.tsx` is the door; `MODULE_MOUNTED_PANELS.reports`
+  stubs it out of a keeper build and `HubHeader` wraps it in `ModuleOwned moduleId="reports"`. `reports`
+  is still `'hidden'` — nothing was switched on.
+- **Proof:** the check passes; `npm run build`, then `grep -rl "Printable Reports" dist` finds nothing;
+  `verify:hidden-omission` passes; the built hub at 390 and 1280 shows `Workspace Settings` alone.
+  Screenshots: `docs/agent/proof/2026-12-14-printable-reports-door/`.
+- **Why the check sits beside the gate, not inside it:** `verify:module-hidability` reads the registry
+  and the route folder; it cannot see a rendered label. A render test names the door, the screen and
+  the module id. Bea has not ruled on it: the question is written on this page and in the run's report,
+  not on the ask line, because the roster is closed and Buffy has no author file.
+
 ### Build the words came from
 
 `v0.1.0-alpha.3 · build VDDEgi84 · 51caf862 · built 2026-12-14 10:38`, read in the app's Settings on
@@ -43,23 +59,30 @@ this run touched, and the next exact step. It is short on purpose: the work itse
 
 ### What is in flight
 
-Nothing. The walk is finished and every step reached an end.
+Nothing. The walk is finished, and F10-1 is fixed and pushed on this branch. The branch is not landed.
 
 ### What waits on whom
 
 - **The owner (Kim), to merge.** The branch is pushed and not landed, by her instruction.
-- **Seven findings wait for a Tier B chat each**, with a failing check before a fix. They are listed in
-  the table at the end of PART 2 of the new page. The two worth taking first, because a keeper cannot
-  finish a step without them: F10-1 (`Printable Reports` lands on Home) and F10-2 (`Share .HTM` leaves
-  `Sharing...` forever and shuts both downloads).
+- **Six findings wait for a Tier B chat each**, with a failing check before a fix: F10-2 to F10-7.
+  F10-2 (`Share .HTM` leaves `Sharing...` forever and shuts both downloads) is the next one, because a
+  keeper cannot finish a certificate while it holds.
+- **Bea, on where the door check lives.** This run chose beside the gate and said why. If Bea says it
+  belongs inside `verify:module-hidability`, the rule is easy to add: the gate would need a declared door
+  table to scan, because a static gate cannot see a rendered label.
 
 ### Files touched by this run
 
-- `docs/agent/FIRST_TEN_MINUTES_2026-12-14.md` — new, the job's file.
-- `docs/agent/state/idle-a7.md` — new, this page.
+- `docs/agent/FIRST_TEN_MINUTES_2026-12-14.md` — the walk, and the F10-1 section.
+- `docs/agent/state/idle-a7.md` — this page.
 - `docs/README.md` — two rows added.
+- `src/components/hub/PrintableReportsButton.tsx` — new: the door, as its own component.
+- `src/components/hub/HubHeader.tsx` — renders the door behind `ModuleOwned`.
+- `src/app/moduleHiderIds.ts` — `MODULE_MOUNTED_PANELS.reports`.
+- `src/components/__tests__/hiddenModuleDoors.render.test.tsx` — new: the check.
+- `docs/agent/proof/2026-12-14-printable-reports-door/` — the two screenshots.
 
-No `src/` file, no test, no gate, no `package.json` change.
+No gate was added, no dependency, no new module id and no setting; `reports` was not switched on.
 
 ### The next exact step
 

@@ -9,8 +9,10 @@
  * owns every handler, lock and piece of state; this module renders the same element tree in the
  * same order and keeps the same guards and formatting.
  */
-import { ArrowLeft, FileSpreadsheet, Settings } from 'lucide-react';
+import { ArrowLeft, Settings } from 'lucide-react';
 
+import { ModuleOwned } from '../ModuleOwned';
+import { PrintableReportsButton } from './PrintableReportsButton';
 import type { BackupStatusEvaluation } from '../../domain/backupStatus';
 import { VaultBackupMetadata } from '../../domain/backupVault';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
@@ -88,15 +90,12 @@ export function HubHeader({
     </div>
 
     <div className="flex flex-wrap items-center gap-2 max-w-full">
+      {/* The door belongs to the `reports` module: `ModuleOwned` drops it at runtime and
+          `MODULE_MOUNTED_PANELS.reports` stubs its file out of a keeper build. */}
       {onOpenReports && (
-        <button
-          type="button"
-          onClick={onOpenReports}
-          className="min-h-[44px] sm:min-h-[38px] max-w-full px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
-        >
-          <FileSpreadsheet className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-          <span>Printable Reports</span>
-        </button>
+        <ModuleOwned moduleId="reports" label="Reports">
+          <PrintableReportsButton onOpen={onOpenReports} />
+        </ModuleOwned>
       )}
       <button
         type="button"

@@ -9,8 +9,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 import, add, breed, weigh, print, export. Done when the file lists every point where a keeper would stop
 and ask a question."
 
-This page is the list. It is not a defect list and nothing here was fixed. Each entry says the screen,
-the exact words on it, and what the keeper has to guess. An entry marked **walked** was seen on the
+This page is the list. It is not a defect list, and the walk itself changed no code. Each entry says the
+screen, the exact words on it, and what the keeper has to guess. An entry marked **walked** was seen on the
 running dev preview on 2026-12-14. An entry marked **read** was taken from the code path named beside
 it and was not seen on a screen.
 
@@ -362,7 +362,8 @@ will meet it. *(walked)*
 - Two exports: `pedigree-full-backup-2026-12-14-133127.json` (17,216 bytes) and
   `pedigree-archive-2026-12-14-133143.zip`.
 
-Nothing on this walk was fixed.
+Nothing on this walk was fixed on the day. F10-1 was fixed afterwards, in its own change, and PART 2 says
+which check proves it.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -448,7 +449,7 @@ Each wants its own chat and its own failing check before a fix. Ids are this pag
 
 | Id | Screen | The defect | Where it comes from |
 | --- | --- | --- | --- |
-| F10-1 | Import / Export Hub | `Printable Reports` lands on Home; `reports: 'hidden'` with no explanation | Walked click + `moduleHiderIds.ts:180` |
+| F10-1 | Import / Export Hub | `Printable Reports` lands on Home; `reports: 'hidden'` with no explanation. **FIXED 2026-12-14** — the door left with the module; see *F10-1, fixed* below | Walked click + `moduleHiderIds.ts:180` |
 | F10-2 | Certificate / pedigree dialog | `Share .HTM` leaves `Sharing...` forever and disables both downloads | Walked; `PreviewToolbar.tsx:163-173` |
 | F10-3 | Herd banner, and the hub | `Settings → Backups & Import` does not exist; the section is `Backup, Sync, Install & Shortcuts` | Walked; also W2 finding 14 on 2026-12-13 |
 | F10-4 | Add Rabbit | `Breed` defaults to `New Zealand` in a herd that imports `New Zealand Red`; two spellings, one herd | Walked, saved row |
@@ -458,3 +459,23 @@ Each wants its own chat and its own failing check before a fix. Ids are this pag
 
 Still open from 2026-12-13 and re-seen today: C2 (the weight box refuses `7 lb 4 oz`; now W2), R6 (the
 chart at 34–35% at phone width; now P4), R2 (`Device Setup Check` above the name box; now S1).
+
+### F10-1, fixed after the walk
+
+Kim's rule, 2026-12-14, in her words: a module owns its buttons, its doors and its text; a door to a
+hidden module must leave with it, and a genuinely shared door must change its words when the module it
+names is off. `reports` is `'hidden'`, and the hub still printed `Printable Reports`.
+
+- **The check, written first:** `src/components/__tests__/hiddenModuleDoors.render.test.tsx` renders
+the real Import / Export Hub at the keeper build's own `MODULE_STATUS` and fails while any button on it
+names a hidden module. On the old tree it printed
+`AssertionError: expected [ 'Printable Reports' ] to deeply equal []`.
+- **The fix:** the door is now its own component, `src/components/hub/PrintableReportsButton.tsx`, so
+it can leave the build the way every other owned panel does. `MODULE_MOUNTED_PANELS.reports` stubs it
+to `() => null` in a keeper build, and `HubHeader` wraps it in `ModuleOwned moduleId="reports"`, which
+drops it at runtime in `npm run dev` and in the tests. The screen is not switched on.
+- **The proof:** the same check passes; `npm run build` then `grep -rl "Printable Reports" dist` finds
+nothing, so the words left the build and not only the DOM; `npm run verify:hidden-omission` passes. On
+the built app at 390 × 844 and 1280 × 900 the header reads `Workspace Settings` alone, with no sideways
+scroll, and the two screenshots are in
+[`proof/2026-12-14-printable-reports-door/`](./proof/2026-12-14-printable-reports-door/).
