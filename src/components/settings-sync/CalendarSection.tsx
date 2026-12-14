@@ -334,6 +334,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                       initialIcsText={calendarImportSample}
                       initialEvents={calendarImportEvents}
                       onCreateBreedings={onCreateCalendarBreedings}
+                      tasks={snapshot.tasks}
                     />
 
                     {calendarSync.deliveryMode === 'google_calendar' && (

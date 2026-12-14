@@ -385,18 +385,22 @@ describe('AnimalEditorModal cross-tab edits', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
-    await waitFor(() => expect(screen.getByText('Concurrent Edit Conflict Detected')).toBeTruthy());
+    await waitFor(() =>
+      expect(screen.getByText('This animal changed in another tab.')).toBeTruthy()
+    );
     expect(screen.getByRole('alert').textContent).toContain('Tattoo / Ear Tag');
+    // The one plain sentence says what happened and what comes next, and the typing is still there.
+    expect(screen.getByRole('alert').textContent).toContain('Reload to see the newer version');
     expect((screen.getByLabelText('Animal Name *') as HTMLInputElement).value).toBe(
       'My Typed Name'
     );
 
-    const loadLatest = screen.getByRole('button', { name: 'Load Latest From Other Tab' });
+    const loadLatest = screen.getByRole('button', { name: 'Reload This Animal' });
     await waitFor(() => expect((loadLatest as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(loadLatest);
 
     await waitFor(() =>
-      expect(screen.queryByText('Concurrent Edit Conflict Detected')).toBeNull()
+      expect(screen.queryByText('This animal changed in another tab.')).toBeNull()
     );
     expect((screen.getByLabelText('Animal Name *') as HTMLInputElement).value).toBe('Clover Two');
     expect(spies.onClose).not.toHaveBeenCalled();
