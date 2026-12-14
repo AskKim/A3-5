@@ -50,6 +50,12 @@ export const DATABASE_OPFS_NAMESPACE = 'db';
 /** The one database file inside `/db`. */
 export const DATABASE_FILE_NAME = 'pedigree_master.sqlite';
 
+/**
+ * The last complete image, kept beside the file on a browser whose OPFS write truncates in place.
+ * It is read only when the primary is missing its tail, so a kill mid-save shows the old rows.
+ */
+export const DATABASE_PREVIOUS_FILE_NAME = `${DATABASE_FILE_NAME}.previous`;
+
 /** The one-time migration's record, so a second open changes nothing. */
 export const DATABASE_MIGRATION_MARKER = 'migration.json';
 
@@ -122,6 +128,26 @@ function emit(kind: 'write' | 'clear', bytes: number, reason: string): void {
     atIso: new Date().toISOString(),
   };
   publishDatabaseChange(event);
+}
+
+/**
+ * Header-only proof that an image is not cut short: the magic, the page size and the page count
+ * every SQLite file carries. Its twin is `validateSqliteFileHeader` in
+ * `@engine/primitives/sanitization`; this copy stays here so the boot chunk does not pull the
+ * archive code that module lives beside.
+ */
+function isCompleteSqliteImage(bytes: Uint8Array | null): bytes is Uint8Array {
+  if (!bytes || bytes.byteLength < 100) return false;
+  const magic = 'SQLite format 3\0';
+  for (let index = 0; index < magic.length; index += 1) {
+    if (bytes[index] !== magic.charCodeAt(index)) return false;
+  }
+  const pageSizeRaw = (bytes[16] << 8) | bytes[17];
+  const pageSize = pageSizeRaw === 1 ? 65536 : pageSizeRaw;
+  if (pageSize < 512) return false;
+  const pageCount =
+    ((bytes[28] << 24) >>> 0) + (bytes[29] << 16) + (bytes[30] << 8) + bytes[31];
+  return pageCount === 0 || bytes.byteLength >= pageSize * pageCount;
 }
 
 /** Byte-for-byte comparison; the whole test of a save and of the migration. */
@@ -217,7 +243,19 @@ export async function readDatabaseBytes(): Promise<Uint8Array | null> {
   if ((await ensureLane()) === 'indexeddb') return readIndexedDbCopy();
   const dir = await getOpfsSubdir(DATABASE_OPFS_NAMESPACE, true).catch(() => null);
   if (!dir) return null;
-  return readOpfsFileBytes(dir, DATABASE_FILE_NAME).catch(() => null);
+  const primary = await readOpfsFileBytes(dir, DATABASE_FILE_NAME).catch(() => null);
+  if (isCompleteSqliteImage(primary)) return primary;
+  const previous = await readOpfsFileBytes(dir, DATABASE_PREVIOUS_FILE_NAME).catch(() => null);
+  if (isCompleteSqliteImage(previous)) {
+    logDiagnosticEvent({
+      level: 'warn',
+      category: 'storage',
+      message:
+        'The saved database is cut short; reading the previous complete image so the last good save is kept',
+    });
+    return previous;
+  }
+  return primary;
 }
 
 /**
@@ -266,7 +304,7 @@ export async function writeDatabaseBytes(
   }
   const previous = await readOpfsFileBytes(dir, DATABASE_FILE_NAME).catch(() => null);
   try {
-    await writeFileToOpfsDir(dir, DATABASE_FILE_NAME, bytes);
+    await writeFileToOpfsDir(dir, DATABASE_FILE_NAME, bytes, { keepPrevious: true });
   } catch (error) {
     throw new DatabaseSaveError(
       'write',
@@ -276,8 +314,8 @@ export async function writeDatabaseBytes(
       { cause: error }
     );
   }
-  if (!areDatabaseBytesEqual(await readOpfsFileBytes(dir, DATABASE_FILE_NAME), bytes)) {
-    // Put the old image back before reporting: a reader must not see the half write.
+      if (!areDatabaseBytesEqual(await readOpfsFileBytes(dir, DATABASE_FILE_NAME), bytes)) {
+      // Put the old image back before reporting: a reader must not see the half write.
     let stage: DatabaseSaveStage = 'verify';
     try {
       if (previous) await writeFileToOpfsDir(dir, DATABASE_FILE_NAME, previous);
@@ -308,6 +346,7 @@ export async function clearDatabaseBytes(reason = 'reset'): Promise<void> {
     const dir = await getOpfsSubdir(DATABASE_OPFS_NAMESPACE, true).catch(() => null);
     if (dir) {
       await removeOpfsEntrySafe(dir, DATABASE_FILE_NAME);
+      await removeOpfsEntrySafe(dir, DATABASE_PREVIOUS_FILE_NAME);
       await removeOpfsEntrySafe(dir, DATABASE_MIGRATION_MARKER);
       if (await readOpfsFileBytes(dir, DATABASE_FILE_NAME).catch(() => null)) {
         throw new DatabaseSaveError(
