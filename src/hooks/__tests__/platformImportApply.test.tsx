@@ -19,10 +19,13 @@
  */
 
 import 'fake-indexeddb/auto';
+import fs from 'node:fs';
+import path from 'node:path';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AnimalPhoto, BreedingRecord, CareLog, SpeciesProfile } from '../../domain/models';
 import type { PlatformImportPreview } from '../../domain/importers/importerTypes';
+import { UniversalPedigreeImporter } from '../../domain/importers/csvPedigreeImporter';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import { useWorkspaceStore } from '../useWorkspaceStore';
 import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
@@ -139,14 +142,72 @@ async function bootStore(snapshotOverrides = {}) {
   return { view, adapter };
 }
 
+/** The keeper's own file from the walk: five rabbits, a `Weight` on every row, no care entries. */
+function parseWillowLanePreview(): PlatformImportPreview {
+  const text = fs.readFileSync(
+    path.join(process.cwd(), 'docs/fixtures/import-samples/willow-lane-rabbits.csv'),
+    'utf8'
+  );
+  return UniversalPedigreeImporter.parse(
+    [{ fileName: 'willow-lane-rabbits.csv', bytes: new TextEncoder().encode(text) }],
+    makeEmptySnapshot(),
+    { fallbackSpeciesName: 'Rabbit' }
+  );
+}
+
 describe('Applying a platform import preview', () => {
+  // F10-7. The weights landed on the animals and the toast said `0 logs`, so the keeper could not
+  // tell whether the weight was a record or a one-off value. Every number in the toast is now the
+  // number of things the write added, the weights that arrived have their own number, and a zero
+  // names what it is zero of, in the keeper's words.
+  it('counts the weights that landed on the animals, not the care entries the file did not bring', async () => {
+    const { view } = await bootStore();
+
+    await act(async () => {
+      await view.result.current.applyPlatformImportPreview(parseWillowLanePreview());
+    });
+
+    const animals = view.result.current.snapshot?.animals ?? [];
+    expect(animals).toHaveLength(5);
+    expect(animals.filter((a) => a.weightGrams > 0)).toHaveLength(5);
+    expect(view.result.current.statusMessage).toBe(
+      'Spreadsheet & JSON Pedigree Importer import complete: 5 new animals (6 parent links), 5 weights saved on the animals, 0 breedings, 0 care journal entries.'
+    );
+  });
+
+  it('reports what the second import of one file actually added: nothing', async () => {
+    const { view } = await bootStore();
+    const preview = parseWillowLanePreview();
+
+    await act(async () => {
+      await view.result.current.applyPlatformImportPreview(preview);
+    });
+    await act(async () => {
+      await view.result.current.applyPlatformImportPreview(preview);
+    });
+
+    expect(view.result.current.snapshot?.animals).toHaveLength(5);
+    expect(view.result.current.statusMessage).toBe(
+      'Spreadsheet & JSON Pedigree Importer import complete: 0 new animals (0 parent links), 0 weights saved on the animals, 0 breedings, 0 care journal entries.'
+    );
+  });
+
   it('writes the animals, litters and care history and reports every count', async () => {
     const { view } = await bootStore();
 
     await act(async () => {
       await view.result.current.applyPlatformImportPreview(
         makePreview({
-          animals: [makeAnimal('import-1'), makeAnimal('import-2')],
+          animals: [
+            makeAnimal('import-1', { weightGrams: 0, sex: 'Male' }),
+            makeAnimal('import-2', { weightGrams: 0, sex: 'Female', sireId: 'import-1' }),
+            makeAnimal('import-3', {
+              weightGrams: 0,
+              sex: 'Female',
+              sireId: 'import-1',
+              damId: 'import-2',
+            }),
+          ],
           parentLinksResolved: 3,
           breedings: [makeBreeding('litter-1')],
           careLogs: [makeCareLog('log-1')],
@@ -155,11 +216,11 @@ describe('Applying a platform import preview', () => {
     });
 
     const snapshot = view.result.current.snapshot;
-    expect(snapshot?.animals.map((a) => a.id).sort()).toEqual(['import-1', 'import-2']);
+    expect(snapshot?.animals.map((a) => a.id).sort()).toEqual(['import-1', 'import-2', 'import-3']);
     expect(snapshot?.breedings.map((b) => b.id)).toEqual(['litter-1']);
     expect(snapshot?.careLogs.map((l) => l.id)).toEqual(['log-1']);
     expect(view.result.current.statusMessage).toBe(
-      'HerdBoss import complete: 2 animals (3 parent links), 1 breedings, 1 logs.'
+      'HerdBoss import complete: 3 new animals (3 parent links), 0 weights saved on the animals, 1 breeding, 1 care journal entry.'
     );
   });
 
@@ -187,7 +248,7 @@ describe('Applying a platform import preview', () => {
     await act(async () => {
       await view.result.current.applyPlatformImportPreview(
         makePreview({
-          animals: [makeAnimal('import-1', { species: 'Goat' })],
+          animals: [makeAnimal('import-1', { species: 'Goat', weightGrams: 0 })],
           speciesDetected: ['Goat'],
           newSpeciesProfiles: [goat],
         })
@@ -199,7 +260,7 @@ describe('Applying a platform import preview', () => {
     expect(species.map((s) => s.sortOrder)).toEqual([0, 1, 2]);
     expect(view.result.current.activeSpeciesName).toBe('Goat');
     expect(view.result.current.statusMessage).toBe(
-      'HerdBoss import complete: 1 animals (0 parent links), 0 breedings, 0 logs, +1 custom species (Goat).'
+      'HerdBoss import complete: 1 new animal (0 parent links), 0 weights saved on the animals, 0 breedings, 0 care journal entries, +1 custom species (Goat).'
     );
   });
 
@@ -222,7 +283,7 @@ describe('Applying a platform import preview', () => {
     await act(async () => {
       await view.result.current.applyPlatformImportPreview(
         makePreview({
-          animals: [makeAnimal('import-1')],
+          animals: [makeAnimal('import-1', { weightGrams: 0 })],
           speciesDetected: ['Rabbit', 'Sheep'],
         }),
         [
@@ -238,7 +299,7 @@ describe('Applying a platform import preview', () => {
       'photo-2',
     ]);
     expect(view.result.current.statusMessage).toMatch(
-      /^HerdBoss import complete: 1 animals \(0 parent links\), 0 breedings, 0 logs, 2 optimized photos \(.* → .*\)\.$/
+      /^HerdBoss import complete: 1 new animal \(0 parent links\), 0 weights saved on the animals, 0 breedings, 0 care journal entries, 2 optimized photos \(.* → .*\)\.$/
     );
   });
 

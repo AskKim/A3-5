@@ -38,6 +38,7 @@ import {
   resolveSpeciesProfile,
 } from '../../domain/models';
 import {
+  findCoveringTask,
   generateCascadedTasksForBreeding,
   getPendingBreedingCleanupTasks,
   recalculatePostBirthTasksForBreeding,
@@ -105,6 +106,11 @@ interface LogBreedingParams {
   serviceFeeDirection?: ServiceFeeDirection;
   notes: string;
   autoScheduleChores: boolean;
+  /**
+   * Skip a cascaded chore an existing task already covers (same animal, same day). The calendar
+   * import turns this on, so a chore the keeper already has is linked, never doubled.
+   */
+  dedupeCascadedTasks?: boolean;
 }
 
 interface BreedingOutcomePatch {
@@ -242,8 +248,12 @@ export async function logBreedingAction(
           ...t,
           _rev: 1,
         }));
+        if (params.dedupeCascadedTasks) {
+          const existingTasks = currentSnapshot.tasks ?? [];
+          cascaded = cascaded.filter((task) => !findCoveringTask(task, existingTasks));
+        }
         taskCount = cascaded.length;
-        await deps.adapter.saveTasksBatch(cascaded);
+        if (cascaded.length > 0) await deps.adapter.saveTasksBatch(cascaded);
         for (const t of cascaded) {
           ops.push(
             ...diffEntityFieldsToOperations({

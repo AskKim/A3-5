@@ -8,10 +8,12 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+  STORAGE_STRESS_GROWTH,
   STORAGE_STRESS_PRESETS,
   STRESS_ID_PREFIX,
   STRESS_SPECIES,
   buildStorageStressDataset,
+  buildStorageStressGrowthDataset,
   classifyStorageStressFailure,
   clearStorageStressRows,
   countClearableRows,
@@ -22,6 +24,8 @@ import {
   isStorageStressRowId,
   selectStorageStressIds,
   selectStorageStressWorkspace,
+  storageStressGrowthBatches,
+  storageStressGrowthTotalRows,
 } from '../storageStress';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from './testFixtures';
 
@@ -189,6 +193,51 @@ describe('storage stress device line', () => {
     expect(formatDeviceLine('Tier 2 · Phone', '~3 GB browser RAM · 4 CPU threads')).toBe(
       'Tier 2 · Phone · ~3 GB browser RAM · 4 CPU threads'
     );
+  });
+});
+
+describe('storage stress growth plan', () => {
+  it('starts at the smallest batch, grows every batch, and stops after its own limit', () => {
+    const batches = storageStressGrowthBatches();
+    expect(batches).toHaveLength(STORAGE_STRESS_GROWTH.maxBatches);
+    expect(batches[0]?.animals).toBe(STORAGE_STRESS_GROWTH.startAnimals);
+    expect(batches[0]?.animalsBefore).toBe(0);
+    expect(batches[1]?.animals).toBe(300);
+    for (let index = 1; index < batches.length; index += 1) {
+      expect(batches[index]!.animals).toBeGreaterThan(batches[index - 1]!.animals);
+      expect(batches[index]!.animalsBefore).toBe(
+        batches[index - 1]!.animalsBefore + batches[index - 1]!.animals
+      );
+    }
+  });
+
+  it('counts each batch the way Clear counts its rows', () => {
+    // Three batches keep the test small: every batch carries photo text of its own.
+    for (const batch of storageStressGrowthBatches().slice(0, 3)) {
+      const dataset = buildStorageStressGrowthDataset(batch);
+      const marked = selectStorageStressIds(
+        makeEmptySnapshot({
+          animals: [...dataset.animals],
+          breedings: [...dataset.breedings],
+          animalPhotos: [...dataset.photos],
+        })
+      );
+      expect(
+        marked.animalIds.length + marked.breedingIds.length + marked.photoIds.length + 1
+      ).toBe(batch.rows);
+    }
+  });
+
+  it('gives every batch its own ids, so a later batch never overwrites an earlier one', () => {
+    const ids = storageStressGrowthBatches()
+      .slice(0, 3)
+      .flatMap((batch) => buildStorageStressGrowthDataset(batch).animals.map((row) => row.id));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('totals the rows of every batch for the question before the press', () => {
+    const total = storageStressGrowthBatches().reduce((sum, batch) => sum + batch.rows, 0);
+    expect(storageStressGrowthTotalRows()).toBe(total);
   });
 });
 

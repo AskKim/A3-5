@@ -11,17 +11,17 @@ The saved database has one owner: one module reads the saved image and one modul
 (`src/storage/databaseStore.ts`), so two screens cannot write over each other. This page records how
 that store behaves when the workspace is very large — the question a herd of 20,000 rows asks.
 
-The reading below was taken by hand on the preview build `0477536f`, built 23:20, in a clean browser
-profile. The page keeps no name against it: `docs/agent/V3_TAG.md` credits Bo and the note that asked
-for this page called it the owner's own measurement, so the two records disagree and neither is
-repeated here as settled.
+The reading is Bo's. He took it by hand in the chat's cloud browser on the preview build `0477536f`,
+base `/A3-5/`, built 23:20, in a clean browser profile.
 
-| What she did | What the screen said |
+| What was done | What the screen said |
 | --- | --- |
 | Detonate, the whole fake set in one press | 23,501 rows written in 9.0 s, heap 392 MB |
 | Opened the dashboard on that workspace | 26,973 rows in 1 second |
 | Switched species | about 1.2 s |
 | Opened the herd list | `17 of 20000` |
+
+The browser was a desktop Chromium. Its exact version was not recorded, and a repeat run records it.
 
 The reopened workspace held more rows than the run wrote (26,973 against 23,501), so it also held rows
 that were there before the run.
@@ -41,8 +41,8 @@ will do this in 9 seconds".
 - **Build:** the preview build stamped `0477536f`, built 23:20, opened in a clean browser profile.
 - **Base:** `/A3-5/`, the dev preview direction (`npm run dev`). It is the only build that carries the
   Admin screens, so it is the only one where Storage Stress can be opened at all.
-- **Browser:** a desktop browser on the Chromium engine. The browser's name and version were not
-  written down beside the reading; a repeat run should record both.
+- **Browser:** the chat's cloud browser, a desktop Chromium. The version line above is the whole of
+  what was recorded.
 - **Command:** these four figures come from the page, not from a script. The sequence is `npm run dev`,
   then Settings → Admin → Storage Stress → Detonate, then the dashboard, the species switch and the
   herd list. No `npm run` prints them, so this figure has no row in
@@ -58,7 +58,7 @@ will do this in 9 seconds".
   thread, not storage.
 - **26,973 rows in 1 second** — the dashboard's own reading of the workspace it just opened after the
   run.
-- **`17 of 20000`** — kept exactly as she wrote it. What that line counts was not recorded with the
+- **`17 of 20000`** — kept exactly as Bo wrote it. What that line counts was not recorded with the
   reading, so this page does not gloss it.
 - **about 1.2 s** — the species switch on the same workspace.
 

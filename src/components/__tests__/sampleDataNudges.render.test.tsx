@@ -117,6 +117,29 @@ describe('SampleDataNotice removal menu', () => {
     expect(screen.queryByRole('menuitem', { name: /Remove Dog sample data/ })).toBeNull();
   });
 
+  it('gives each species row its own count, and the total row their sum', () => {
+    // Measured in a browser on 2026-12-14: two species with samples read 327 and 325, and the
+    // header said 652. The rows are per-species counts, not one number printed twice.
+    render(
+      <SampleDataNotice
+        snapshot={snapshot}
+        onRemoveAllSampleData={vi.fn()}
+        onRemoveSpeciesSampleData={vi.fn()}
+      />
+    );
+    openMenu();
+
+    expect(
+      screen.getByRole('menuitem', { name: /Remove Rabbit sample data/ }).textContent
+    ).toMatch(/2$/);
+    expect(
+      screen.getByRole('menuitem', { name: /Remove Goat sample data/ }).textContent
+    ).toMatch(/1$/);
+    expect(
+      screen.getByRole('menuitem', { name: /Remove all sample data/ }).textContent
+    ).toMatch(/3$/);
+  });
+
   it('closes the menu when a choice opens the confirmation', () => {
     render(
       <SampleDataNotice

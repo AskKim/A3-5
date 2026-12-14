@@ -9,6 +9,10 @@
  *
  * `npm run wire:append -- --author bea "what I did" "what I claim" "what waits on whom"`
  *
+ * An agent chat writes only to `chats.md` and signs its own label:
+ *
+ * `npm run wire:append -- --author chats --chat "chat id or title" "what I did" "what I claim" "what waits on whom"`
+ *
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Append helper (`scripts/wire-append.ts`).
@@ -18,26 +22,29 @@
  * `America/Chicago` and signed with the short author name.
  *
  * It refuses, with exit 1 and nothing written:
- *   1. an author that is not on the roster (`bea`, `bo`, `terry`, `jamie`, `frank`, `casey`), naming the short
- *      name when a legacy `Buffy A` / `Buffy B` was used;
+ *   1. an author that is not on the roster (`bea`, `bo`, `terry`, `jamie`, `frank`, `casey`, `chats`),
+ *      naming the short name when a legacy `Buffy A` / `Buffy B` was used;
  *   2. a `--file` naming another author's file — that is the by-construction guarantee, not a habit;
  *   3. an empty part, because an entry with no gist or no claim is noise on a shared page;
- *   4. an author file with no entry marker, where a placement would be a guess.
+ *   4. a `--chat` label that is a person's name, so a chat cannot sign itself as a person;
+ *   5. `--author chats` with no `--chat` label, because a chat entry must say which chat wrote it;
+ *   6. an author file with no entry marker, where a placement would be a guess.
  *
  * The index is rebuilt through `writeIndex`, so a hand-edited `INDEX.md` is fixed by the same command.
  */
 import path from 'node:path';
 import { appendWireEntry, WIRE_AUTHORS, WireRefusal } from './lib/teamWire';
 
-const USAGE = `[wire:append] usage: npm run wire:append -- --author <${WIRE_AUTHORS.join('|')}> "what I did" "what I claim" "what waits on whom"`;
+const USAGE = `[wire:append] usage: npm run wire:append -- --author <${WIRE_AUTHORS.join('|')}> [--chat "<label>"] "what I did" "what I claim" "what waits on whom"`;
 
 interface Request {
   author: string;
   file?: string;
+  chat?: string;
   parts: string[];
 }
 
-/** `--author <name>` and `--file <path>` are flags; everything else is one of the three parts. */
+/** `--author`, `--file` and `--chat` are flags; everything else is one of the three parts. */
 export function parseArgs(argv: string[]): Request {
   const request: Request = { author: '', parts: [] };
   for (let index = 0; index < argv.length; index += 1) {
@@ -49,6 +56,11 @@ export function parseArgs(argv: string[]): Request {
     }
     if (arg === '--file') {
       request.file = argv[index + 1] ?? '';
+      index += 1;
+      continue;
+    }
+    if (arg === '--chat') {
+      request.chat = argv[index + 1] ?? '';
       index += 1;
       continue;
     }
@@ -70,9 +82,11 @@ function main(): void {
       ref: request.parts[1],
       waits: request.parts[2],
       file: request.file,
+      chat: request.chat,
     });
+    const signed = request.chat === undefined ? '' : ` (chat: ${request.chat.trim()})`;
     console.log(
-      `[wire:append] PASS — one entry by ${request.author.trim().toLowerCase()} in ${result.file}; ` +
+      `[wire:append] PASS — one entry by ${request.author.trim().toLowerCase()}${signed} in ${result.file}; ` +
         `the file now holds ${result.count} entries and docs/agent/team/wire/INDEX.md was rebuilt.`
     );
   } catch (error) {

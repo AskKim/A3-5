@@ -166,6 +166,11 @@ export interface SettingsAndSyncScreenProps {
    * profile's rule and this props type carries no calendar logic. Absent when `ics-calendar` is off.
    */
   writeCalendarBreeding?: WorkspaceStore['logBreedingWithCascade'];
+  /**
+   * Saves the animal a calendar title names before the pairing is written. Absent when `ics-calendar`
+   * is off, and the review is then read-only.
+   */
+  saveCalendarAnimal?: WorkspaceStore['saveAnimal'];
   googleAuthConnected?: boolean;
   googleUserEmail?: string | null;
   googleCalendars?: GoogleCalendarOption[];

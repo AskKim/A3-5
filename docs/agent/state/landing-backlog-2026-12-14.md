@@ -20,11 +20,21 @@ landing is parked twice, stop that branch, write the reason here, and carry on w
 | 1 | `freebuff/8a9de0a57801455a709cde40` | F10-1: a door that names a hidden module goes with its module, plus the decision row | landed as `6722f8269` |
 | 2 | `freebuff/f95d167b79fdef589d0128da` | The sample-data menu rows made pressable, with its screenshots | landed as `fa5b9472c` |
 | 3 | `freebuff/bd5e3cc098e2cd80baf888fc` | Empty-state words, and the reason the restore door dropped | landed as `cc69873ee` |
-| 4 | `freebuff/0b498950ca2290b2438afa9d` | The delete-and-restore counts page | in flight |
-| 5 | `freebuff/802aa3797a2fa136339e78f0` | The add-animal Tab-order page | pending |
+| 4 | `freebuff/0b498950ca2290b2438afa9d` | The delete-and-restore counts page | landed as `df552592e` |
+| 5 | `freebuff/802aa3797a2fa136339e78f0` | The add-animal Tab-order page | landed as `78501581d` |
+
+All five are on `main` as of 2026-12-14, one landing each, in the order above. Four landed on their
+first queue branch. Branch 3 was parked once and landed on its second.
 
 `main` was on `35b142724` when this page was written. That tip moves with every landing, so read it
 with `git fetch origin main` and `git log --oneline -1 origin/main` instead of trusting the hash.
+
+### What is left
+
+Nothing on the five branches: every one is an ancestor of `main` and green on its landed tip. The
+one branch with a parked landing kept its `failed-*` branch on purpose, `failed-1797279615461-46c776d`,
+so no commit was lost; the fix was to merge `origin/main` into the branch and queue it again, and the
+file it quarrelled over was `docs/agent/team/LANDED.md`, at the end of the day section.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -54,5 +64,5 @@ with `git fetch origin main` and `git log --oneline -1 origin/main` instead of t
 | 1 | `8a9de0a5` | `60e95028d` | `6722f8269` on the first queue branch, `queue-1797277993367-bb078d7`; commit `bb078d779` |
 | 2 | `f95d167b` | `84ea0dfdc` | `fa5b9472c` on the first queue branch, `queue-1797278856078-cdc058a`; commit `cdc058aca` |
 | 3 | `bd5e3cc0` | `362b199ba` | `cc69873ee` on its second queue branch, `queue-1797280700860-ce0c73a`; commit `ce0c73a59`. Quarantined once as `failed-1797279615461-46c776d` — a conflict in `docs/agent/team/LANDED.md` with a landing that arrived while it queued — then `origin/main` was merged in and it was re-queued |
-| 4 | `0b498950` | `d4e9fce66` | in flight |
-| 5 | `802aa379` | `4ddeb1214` | not started |
+| 4 | `0b498950` | `d4e9fce66` | `df552592e` on the first queue branch, `queue-1797281512681-5af9c8e`; commit `5af9c8ee3` |
+| 5 | `802aa379` | `4ddeb1214` | `78501581d` on the first queue branch, `queue-1797282391168-1005bd9`; commit `1005bd946` |

@@ -43,7 +43,10 @@ import {
 } from '../../domain/calendarExport';
 import { CalendarDeliveryMode } from '../../domain/models';
 import { CalendarImportModal } from '.././CalendarImportModal';
-import { type CalendarImportSettings } from '../../domain/calendarImportSettings';
+import {
+  calendarImportFallbackSpecies,
+  type CalendarImportSettings,
+} from '../../domain/calendarImportSettings';
 
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
 
@@ -93,6 +96,19 @@ export type CalendarSectionProps = Pick<
 
 export function CalendarSection(props: CalendarSectionProps) {
   const { activeSpeciesName, applyGoogleTokenDraft, baseId, calendarImport, calendarImportEvents, calendarImportOpen, calendarImportSample, calendarSync, connectGoogleCalendarNow, googleAuthConnected, googleCalendars, googleEvents, googleEventsBusy, googleEventsError, googleSyncBusy, googleTokenDraft, googleUserEmail, onDisconnectGoogleCalendar, onCreateCalendarBreedings, onExportTasksToCalendar, onRefreshGoogleCalendars, onUpdateSettings, openCalendarImport, openDatedTasks, readUpcomingGoogleEvents, reviewGoogleCalendarEvents, selectedAlarmOffsets, setCalendarImportEvents, setCalendarImportOpen, setCalendarImportSample, setGoogleTokenDraft, shippedGoogleClientId, snapshot, speciesProfiles, startSampleCalendarImport, subunitOpen, toggleAlarmOffset, toggleSubunit, updateCalendarImport, updateCalendarSync } = props;
+
+  // The species the herd actually holds: a workspace keeps every preset in its profiles, so the
+  // profiles alone would never look like one species and the picker would never pre-pick.
+  const herdSpeciesNames = Array.from(
+    new Set(
+      snapshot.animals
+        .filter((animal) => !animal.archived && animal.species)
+        .map((animal) => animal.species)
+    )
+  );
+  // An empty herd still needs a pickable list, so the profiles stand in until the first animal lands.
+  const speciesChoices =
+    herdSpeciesNames.length > 0 ? herdSpeciesNames : speciesProfiles.map((profile) => profile.name);
 
   return (
     <>
@@ -237,6 +253,45 @@ export function CalendarSection(props: CalendarSectionProps) {
                             <option value="dam-first">Dam first</option>
                           </select>
                         </label>
+                        <label className="flex items-start gap-2 text-[11px] text-[var(--workspace-ink)] sm:col-span-2">
+                          <input
+                            type="checkbox"
+                            checked={calendarImport.titlesHaveNoSpeciesCode}
+                            onChange={(e) =>
+                              updateCalendarImport({ titlesHaveNoSpeciesCode: e.target.checked })
+                            }
+                            className="w-4 h-4 mt-0.5 accent-[var(--workspace-sage)] shrink-0"
+                          />
+                          <span>
+                            <span className="font-semibold block">
+                              My calendar titles have no species code
+                            </span>
+                            <span className="text-[var(--workspace-muted)] block mt-0.5 leading-relaxed">
+                              Entries like <code>Bred - Daisy x Buck</code> or{' '}
+                              <code>Due - Daisy x Buck</code>. The first word is read as the pairing
+                              verb, and every entry belongs to the species you pick here.
+                            </span>
+                          </span>
+                        </label>
+                        {calendarImport.titlesHaveNoSpeciesCode && (
+                          <label className="text-[11px] text-[var(--workspace-muted)] sm:col-span-2">
+                            Species for titles without a code
+                            <select
+                              value={calendarImportFallbackSpecies(calendarImport, speciesChoices)}
+                              onChange={(e) =>
+                                updateCalendarImport({ defaultSpeciesName: e.target.value })
+                              }
+                              className="mt-1 w-full min-h-[36px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
+                            >
+                              <option value="">Choose a species…</option>
+                              {speciesChoices.map((name) => (
+                                <option key={name} value={name}>
+                                  {name}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        )}
                       </div>
                       <button
                         type="button"
@@ -279,6 +334,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                       initialIcsText={calendarImportSample}
                       initialEvents={calendarImportEvents}
                       onCreateBreedings={onCreateCalendarBreedings}
+                      tasks={snapshot.tasks}
                     />
 
                     {calendarSync.deliveryMode === 'google_calendar' && (
