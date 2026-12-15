@@ -28,7 +28,9 @@ import {
 import {
   Animal,
   isAnimalArchived,
+  normalizePedigreeGenerationDepth,
   selectDefaultPedigreeSubjectId,
+  type PedigreeGenerationDepth,
 } from '../../domain/models';
 import { analyzePedigreeTree } from '../../domain/pedigreeAnalysis';
 import { PEDIGREE_BLANK_WRITE_IN_GENERATIONS } from '../../domain/pedigreeDepthRules';
@@ -70,20 +72,21 @@ import type { PedigreeScreenProps } from './pedigreeTypes';
 export const MAX_DRAWN_PEDIGREE_GENERATIONS = 8;
 
 /**
- * The shallowest drawing on screen: five generations, for every device. Seven is not a landmark,
- * four for weak devices is superseded, and three is kept for a QR code only.
+ * The shallowest drawing on screen: three generations, so a partial pedigree can open at three
+ * and the keeper can return to it after choosing a deeper view.
  */
-export const MIN_DRAWN_PEDIGREE_GENERATIONS = 5;
+export const MIN_DRAWN_PEDIGREE_GENERATIONS = 3;
 
 /**
  * The depth the canvas actually draws, so the chart, its label and the depth buttons agree. A request
- * outside five to eight is clamped, and `PedigreeControlsPanel` says where the drawing stopped.
+ * outside three to eight is clamped, and `PedigreeControlsPanel` says where the drawing stopped.
  */
-export function resolveDrawnPedigreeGenerations(generations: number): number {
-  return Math.min(
+export function resolveDrawnPedigreeGenerations(generations: number): PedigreeGenerationDepth {
+  const clamped = Math.min(
     MAX_DRAWN_PEDIGREE_GENERATIONS,
     Math.max(MIN_DRAWN_PEDIGREE_GENERATIONS, generations)
   );
+  return normalizePedigreeGenerationDepth(clamped, MIN_DRAWN_PEDIGREE_GENERATIONS);
 }
 
 export function usePedigreeScreenBindings({

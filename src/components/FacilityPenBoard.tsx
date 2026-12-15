@@ -111,6 +111,7 @@ export function FacilityPenBoard({
 
   const actionLock = useAsyncKeyedLock();
   const highlightScrolledRef = useRef<string | null>(null);
+  const feedEnabled = isAppRouteEnabled('feed');
 
   useSpeciesReset(speciesProfile.name, () => {
     setFilter('all');
@@ -344,7 +345,9 @@ export function FacilityPenBoard({
               },
               { id: 'open', label: 'Open Spots', count: boardModel.totals.emptyPens, warn: false },
             ] as const
-          ).map((item) => {
+          )
+            .filter((item) => feedEnabled || item.id !== 'low_feed')
+            .map((item) => {
             const active = filter === item.id;
             return (
               <button
@@ -436,7 +439,7 @@ export function FacilityPenBoard({
       )}
 
       {/* Feedlot Inventory Rollup Strip */}
-      {boardModel.feedLots.length > 0 && (
+      {feedEnabled && boardModel.feedLots.length > 0 && (
         <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-2.5 space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-[var(--workspace-ink)]">
             <div className="flex items-center gap-1.5">

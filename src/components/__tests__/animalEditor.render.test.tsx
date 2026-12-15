@@ -89,6 +89,17 @@ describe('AnimalEditorModal', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps Save Rabbit in the footer outside the scrolling form body', () => {
+    renderEditor(null);
+    const save = screen.getByRole('button', { name: `Save ${speciesProfile.name}` });
+    // The fields scroll; the save footer stays put and is never scrolled out of reach.
+    expect(save.closest('.overflow-y-auto')).toBeNull();
+    const form = save.closest('form');
+    expect(form).not.toBeNull();
+    expect(form?.querySelector('.overflow-y-auto')).not.toBeNull();
+    expect(form?.contains(save)).toBe(true);
+  });
+
   it('creates a new animal with the forced sex', async () => {
     const { onSave } = renderEditor(null);
     fireEvent.change(screen.getByLabelText('Animal Name *'), {

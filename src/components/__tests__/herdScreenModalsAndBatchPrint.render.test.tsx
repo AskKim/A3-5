@@ -252,7 +252,7 @@ describe('HerdScreen preview options', () => {
 
   it('opens the cold store manager and turns auto-offload on', async () => {
     renderHerd(hazel.id);
-    fireEvent.click(screen.getByRole('button', { name: 'Open cold store' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open offloaded animals' }));
 
     expect(await screen.findByRole('dialog', { name: /Offloaded animals/ })).toBeTruthy();
     expect(screen.getAllByRole('dialog').length).toBeGreaterThan(0);

@@ -110,8 +110,9 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
             </h1>
 
             <p className="text-xs sm:text-sm text-[var(--workspace-muted)] leading-relaxed">
-              Manage your farm identity, species &amp; unit defaults, appearance, calendar alerts,
-              storage, and quick links to the tools.
+              Manage your farm identity, species &amp; unit defaults, appearance
+              {isAppRouteEnabled('ics-calendar') ? ', calendar alerts' : ''}, storage, and quick links
+              to the tools.
             </p>
           </div>
 
@@ -228,7 +229,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
                   </button>
                 )}
 
-                {onOpenDevelopment && (
+                {isAppRouteEnabled('development') && onOpenDevelopment && (
                   <button
                     type="button"
                     onClick={onOpenDevelopment}
@@ -316,7 +317,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
               <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
                 <span className="text-[11px] text-[var(--workspace-muted)] block">Storage Model</span>
                 <span className="font-semibold text-[var(--workspace-ink)] truncate block mt-0.5">
-                  {opfsSupported ? 'SQLite + OPFS Vault' : 'SQLite + IndexedDB'}
+                  {opfsSupported ? 'SQLite + local files' : 'SQLite + IndexedDB'}
                 </span>
               </div>
 
@@ -373,7 +374,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
               </p>
               <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
                 Last backup: {backupStatus.lastExportLabel} · Latest change:{' '}
-                {backupStatus.latestChangeLabel} · {totalVaultCount} local vault snapshot
+                {backupStatus.latestChangeLabel} · {totalVaultCount} local backup snapshot
                 {totalVaultCount === 1 ? '' : 's'}
               </div>
             </div>

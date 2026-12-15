@@ -338,16 +338,25 @@ afterEach(() => {
 describe('AnimalProfileView — the care journal heading counts its entries', () => {
   it('counts entries, so an animal that carries a weight does not read as a bare zero', () => {
     // A spreadsheet import stores the weight on the animal and writes no dated entry, so the panel
-    // holds no rows. `Weights, Show Legs & Care Journal (0)` promised a weight count it could not
+    // holds no rows. `Weights & Care Journal (0)` promised a weight count it could not
     // make; the bracket now says what it counts.
     renderView({ activeAnimal: { ...willow, weightGrams: 3742 }, activeAnimalLogs: [] });
 
     expect(
-      screen.getByRole('heading', { name: 'Weights, Show Legs & Care Journal (0 entries)' })
+      screen.getByRole('heading', { name: 'Weights & Care Journal (0 entries)' })
     ).toBeTruthy();
   });
 
   it('names a single entry, not `1 entries`', () => {
+    renderView({ activeAnimalLogs: [makeCareLog('a-willow-log-1')] });
+
+    expect(
+      screen.getByRole('heading', { name: 'Weights & Care Journal (1 entry)' })
+    ).toBeTruthy();
+  });
+
+  it('names show legs in the heading when e-legs is enabled', () => {
+    setSandboxModuleOverride('e-legs', 'active');
     renderView({ activeAnimalLogs: [makeCareLog('a-willow-log-1')] });
 
     expect(
@@ -357,6 +366,13 @@ describe('AnimalProfileView — the care journal heading counts its entries', ()
 });
 
 describe('AnimalProfileView — header, status and routing actions', () => {
+  it('hides the Pedigree Tree door when pedigree is hidden', () => {
+    setSandboxModuleOverride('pedigree', 'hidden');
+    renderView();
+
+    expect(screen.queryByRole('button', { name: /Pedigree Tree/ })).toBeNull();
+  });
+
   it('shows the breeder and owner names recorded on the animal', () => {
     renderView({
       activeAnimal: {
@@ -581,19 +597,19 @@ describe('AnimalProfileView — alert banners', () => {
       } as Animal,
     });
 
-    expect(screen.getByText(/Pedigree Reference Stub/)).toBeTruthy();
+    expect(screen.getByText(/Offloaded animal/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Restore Full Photos & Logs/ }));
     expect(props.store.restoreColdStoreBundle).toHaveBeenCalledWith('cold/willow.zip', {
       restoreToActiveStatus: false,
       deleteColdBundleAfterRestore: true,
     });
-    fireEvent.click(screen.getByRole('button', { name: /Open cold store/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Open offloaded animals/ }));
     expect(props.setShowColdStoreModal).toHaveBeenCalledWith(true);
   });
 
   it('hides the stub block for an animal that was never offloaded', () => {
     renderView();
-    expect(screen.queryByText(/Pedigree Reference Stub/)).not.toBeTruthy();
+    expect(screen.queryByText(/Offloaded animal/)).not.toBeTruthy();
   });
 });
 
@@ -776,11 +792,11 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
     );
     const props = renderView({ activeAnimalShowSummary: summary });
 
-    expect(screen.getByText(/Show Honors, GC Progress & E-Leg Vault/)).toBeTruthy();
+    expect(screen.getByText(/Show Honors, GC Progress & E-Leg Certificates/)).toBeTruthy();
     expect(screen.getByText(/Spring Show/)).toBeTruthy();
     expect(screen.getByText(/Judge: Judge Ada/)).toBeTruthy();
     expect(screen.getByText(/\+2 Legs/)).toBeTruthy();
-    expect(screen.getByText(/E-Leg Certificate Vault \(1\)/)).toBeTruthy();
+    expect(screen.getByText(/E-Leg Certificates \(1\)/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /Leg certificate/ }));
     expect(props.setELegLightbox).toHaveBeenCalledWith(
@@ -797,10 +813,10 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
     });
 
     // The read stays: the summary, the awards and the vault count are on the page.
-    expect(screen.getByText(/Show Honors, GC Progress & E-Leg Vault/)).toBeTruthy();
+    expect(screen.getByText(/Show Honors, GC Progress & E-Leg Certificates/)).toBeTruthy();
     expect(screen.getByText(/Spring Show/)).toBeTruthy();
     expect(screen.getByText(/\+2 Legs/)).toBeTruthy();
-    expect(screen.getByText(/E-Leg Certificate Vault \(1\)/)).toBeTruthy();
+    expect(screen.getByText(/E-Leg Certificates \(1\)/)).toBeTruthy();
     // The write/open affordance is gone with its module.
     expect(screen.queryByRole('button', { name: /Leg certificate/ })).toBeNull();
   });
@@ -835,7 +851,7 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
       activeAnimal: recovery,
       activeAnimalShowSummary: computeAnimalShowSummary(recovery, [show]),
     });
-    expect(screen.getByText(/Show Honors, GC Progress & E-Leg Vault/)).toBeTruthy();
+    expect(screen.getByText(/Show Honors, GC Progress & E-Leg Certificates/)).toBeTruthy();
     const shownIdentityRow = screen.getByText('Registration / GC').parentElement;
     expect(shownIdentityRow?.textContent).toContain('ARBA-1234567');
     expect(shownIdentityRow?.textContent).toContain('GC-NZR-201');
@@ -848,7 +864,7 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
       activeAnimalShowSummary: computeAnimalShowSummary(makeAnimal('a-none')),
     });
     expect(
-      screen.queryByText(/Show Honors, GC Progress & E-Leg Vault/)
+      screen.queryByText(/Show Honors, GC Progress & E-Leg Certificates/)
     ).not.toBeTruthy();
   });
 });

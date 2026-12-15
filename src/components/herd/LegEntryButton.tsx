@@ -24,7 +24,7 @@ export function LegEntryButton({ onOpen }: LegEntryButtonProps) {
     <button
       type="button"
       onClick={onOpen}
-      title="Open the E-Leg certificate vault for every animal"
+      title="Open the E-Leg certificates for every animal"
       className="min-h-[42px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center justify-center gap-1.5"
     >
       <Award className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />

@@ -23,6 +23,7 @@ function makeDeps(overrides: Partial<WorkspaceShellEffectsDeps> = {}): Workspace
     isLoading: false,
     snapshot: makeEmptySnapshot(),
     statusMessage: null,
+    statusMessageId: 0,
     setStatusMessage: vi.fn(),
     setGoogleAuthConnected: vi.fn(),
     setGoogleUserEmail: vi.fn(),
@@ -203,6 +204,43 @@ describe('useWorkspaceShellEffects', () => {
       });
 
       expect(deps.setStatusMessage).toHaveBeenCalledWith(null);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('restarts the five-second timer when the same notice arrives again', () => {
+    vi.useFakeTimers();
+    try {
+      const setStatusMessage = vi.fn();
+      const first = makeDeps({
+        statusMessage: 'Juniper (ARW-001) saved.',
+        statusMessageId: 1,
+        setStatusMessage,
+      });
+      const { rerender } = renderHook(
+        (deps: WorkspaceShellEffectsDeps) => useWorkspaceShellEffects(deps),
+        { initialProps: first }
+      );
+
+      // Three seconds into the first notice, an identical save notice arrives.
+      act(() => {
+        vi.advanceTimersByTime(3000);
+      });
+      expect(setStatusMessage).not.toHaveBeenCalledWith(null);
+      rerender({ ...first, statusMessageId: 2 });
+
+      // The first timer would have fired by now; the restarted one must keep the notice up.
+      act(() => {
+        vi.advanceTimersByTime(3000);
+      });
+      expect(setStatusMessage).not.toHaveBeenCalledWith(null);
+
+      // Five seconds after the second notice, it clears.
+      act(() => {
+        vi.advanceTimersByTime(2000);
+      });
+      expect(setStatusMessage).toHaveBeenCalledWith(null);
     } finally {
       vi.useRealTimers();
     }

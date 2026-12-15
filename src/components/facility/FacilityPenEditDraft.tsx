@@ -15,6 +15,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import { HOUSING_UNIT_TYPES, HousingUnitType } from '../../domain/models';
 import type { CageLocation, FeedBatch } from '../../domain/models';
 import type { useAsyncKeyedLock } from '../../utils/useAsyncSubmitLock';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 
 export interface CageEditDraft {
   label: string;
@@ -76,6 +77,7 @@ export function FacilityPenEditDraft({
   actionLock,
   handleSaveEditedCage,
 }: FacilityPenEditDraftProps) {
+  const feedEnabled = isAppRouteEnabled('feed');
   return (
           <div className="p-2.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2.5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -132,6 +134,7 @@ export function FacilityPenEditDraft({
               </label>
             </div>
 
+            {feedEnabled && (
             <div className="pt-1.5 border-t border-[var(--workspace-border)] space-y-2">
               <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">
                 Feedlot Inventory Link (Optional)
@@ -206,6 +209,7 @@ export function FacilityPenEditDraft({
                 />
               </div>
             </div>
+            )}
 
             <div className="pt-1.5 border-t border-[var(--workspace-border)] space-y-2">
               <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">

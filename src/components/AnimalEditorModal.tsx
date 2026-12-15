@@ -1028,7 +1028,7 @@ export function AnimalEditorModal({
           <div>
             <h2 className="font-display text-lg font-semibold">
               {pendingOffloadPrompt
-                ? `Offload ${pendingOffloadPrompt.animalName}?`
+                ? `Offload photos & logs for ${pendingOffloadPrompt.animalName}`
                 : isEditing
                 ? `Edit ${initialAnimal?.name}`
                 : `Add ${speciesProfile.name} Record`}
@@ -1079,8 +1079,9 @@ export function AnimalEditorModal({
         <form
           noValidate
           onSubmit={(e) => void handleSubmit(e)}
-          className="flex-1 overflow-y-auto p-6 space-y-5 scrollbar-themed"
+          className="flex-1 flex flex-col min-h-0"
         >
+          <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-5 scrollbar-themed">
           {remoteUpdatedWhileOpen && initialAnimal && !concurrentConflict && (
 <AnimalEditorRemoteUpdateBanner
               initialAnimal={initialAnimal}
@@ -1323,37 +1324,39 @@ export function AnimalEditorModal({
               </div>
             </div>
 
-            <div>
-              <label
-                htmlFor={`${baseId}-legs`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-              >
-                Show Legs Won
-              </label>
-              <input
-                id={`${baseId}-legs`}
-                type="number"
-                min="0"
-                max="99"
-                value={legsCount}
-                onChange={(e) => {
-                  setLegsCount(e.target.value);
-                  setLegsFieldError(null);
-                }}
-                aria-invalid={legsFieldError ? true : undefined}
-                aria-describedby={legsFieldError ? `${baseId}-legs-error` : undefined}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
-              />
-              {legsFieldError && (
-                <p
-                  id={`${baseId}-legs-error`}
-                  role="alert"
-                  className="mt-1 text-[11px] font-medium text-[var(--workspace-terracotta)]"
+            {(isAppRouteEnabled('shows') || isAppRouteEnabled('e-legs')) && (
+              <div>
+                <label
+                  htmlFor={`${baseId}-legs`}
+                  className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
                 >
-                  {legsFieldError}
-                </p>
-              )}
-            </div>
+                  Show Legs Won
+                </label>
+                <input
+                  id={`${baseId}-legs`}
+                  type="number"
+                  min="0"
+                  max="99"
+                  value={legsCount}
+                  onChange={(e) => {
+                    setLegsCount(e.target.value);
+                    setLegsFieldError(null);
+                  }}
+                  aria-invalid={legsFieldError ? true : undefined}
+                  aria-describedby={legsFieldError ? `${baseId}-legs-error` : undefined}
+                  className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
+                />
+                {legsFieldError && (
+                  <p
+                    id={`${baseId}-legs-error`}
+                    role="alert"
+                    className="mt-1 text-[11px] font-medium text-[var(--workspace-terracotta)]"
+                  >
+                    {legsFieldError}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
           {/*
@@ -1692,7 +1695,10 @@ export function AnimalEditorModal({
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[var(--workspace-border)]">
+          </div>
+
+          <div className="shrink-0 border-t border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-6 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
             {isEditing && onDelete ? (
               confirmDelete && initialAnimal ? (
                 <DeleteAnimalDialog
@@ -1788,6 +1794,7 @@ export function AnimalEditorModal({
                   ? `Saving ${speciesProfile.name}...`
                   : `Save ${speciesProfile.name}`}
               </button>
+            </div>
             </div>
           </div>
         </form>

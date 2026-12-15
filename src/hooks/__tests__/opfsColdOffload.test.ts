@@ -156,7 +156,7 @@ describe('offloadAnimalsToColdStoreUnqueued', () => {
     expect(deps.notify).toHaveBeenCalledTimes(1);
     expect(deps.notify).toHaveBeenCalledWith('Offloading 1 animal…');
     expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
-      'offload animals to the cold store',
+      'offload animals',
       quotaErr
     );
   });
@@ -171,7 +171,7 @@ describe('offloadAnimalsToColdStoreUnqueued', () => {
 
     await expect(offloadAnimalsToColdStoreUnqueued(deps, ['a1'])).resolves.toBeNull();
     expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
-      'offload animals to the cold store',
+      'offload animals',
       err
     );
   });

@@ -258,15 +258,14 @@ describe('PedigreeScreen print hydration', () => {
   });
 });
 
-// Kim's ruling of 2026-12-13: eight generations is the target, five is the floor on every device, and
-// the 3- and 4-generation buttons were removed on purpose (three survives only inside a QR code).
-// `renderPedigree()` still asks for three, so these tests read the clamped drawing: five generations.
-const FIVE_GENERATION_REGION = new RegExp(`${kid.name} 5-generation`);
+// The screen offers three through eight generations; `renderPedigree()` asks for three, so these
+// tests read the three-generation drawing.
+const THREE_GENERATION_REGION = new RegExp(`${kid.name} 3-generation`);
 
 describe('PedigreeScreen zoom gestures', () => {
   it('zooms with a two-finger pinch and settles the label when a finger lifts', () => {
     renderPedigree();
-    const viewport = screen.getByRole('region', { name: FIVE_GENERATION_REGION });
+    const viewport = screen.getByRole('region', { name: THREE_GENERATION_REGION });
 
     viewport.dispatchEvent(
       touchEvent('touchstart', [
@@ -287,7 +286,7 @@ describe('PedigreeScreen zoom gestures', () => {
 
   it('keeps the ctrl-wheel zoom after the deferred commit settles', async () => {
     renderPedigree();
-    const viewport = screen.getByRole('region', { name: FIVE_GENERATION_REGION });
+    const viewport = screen.getByRole('region', { name: THREE_GENERATION_REGION });
 
     // The React-side commit is the tree's own 120 ms `setTimeout`, so fake that timer alone and
     // advance the commit instead of sleeping 200 ms and hoping it had landed.
@@ -311,7 +310,7 @@ describe('PedigreeScreen zoom gestures', () => {
 
   it('uses touch-action: none, pans on 1-finger drag, and transitions to 2-finger pinch when a second finger lands', async () => {
     renderPedigree();
-    const viewport = screen.getByRole('region', { name: FIVE_GENERATION_REGION });
+    const viewport = screen.getByRole('region', { name: THREE_GENERATION_REGION });
     expect(viewport.style.touchAction).toBe('none');
 
     // 1-finger drag pans the viewport scroll offsets.
@@ -339,16 +338,14 @@ describe('PedigreeScreen zoom gestures', () => {
   });
 });
 
-describe('PedigreeScreen drawn-depth floor', () => {
-  it('draws five generations, and says so, when an older three-generation setting is asked for', () => {
-    // The floor is a cap too, so it has to name where the drawing stopped: the panel says five is the
-    // floor in words, beside the chart that draws five. Three is not a drawing depth any more.
+describe('PedigreeScreen three-generation drawing', () => {
+  it('draws the requested three generations without a five-generation floor note', () => {
     renderPedigree();
 
-    const viewport = screen.getByRole('region', { name: FIVE_GENERATION_REGION });
-    expect(viewport.getAttribute('aria-label')).toContain('5-generation pedigree chart');
-    expect(viewport.getAttribute('aria-label')).not.toContain('3-generation');
-    expect(screen.getByText(/Five generations is the floor/)).toBeTruthy();
+    const viewport = screen.getByRole('region', { name: THREE_GENERATION_REGION });
+    expect(viewport.getAttribute('aria-label')).toContain('3-generation pedigree chart');
+    expect(viewport.getAttribute('aria-label')).not.toContain('5-generation');
+    expect(screen.queryByText(/Five generations is the floor/)).toBeNull();
   });
 });
 

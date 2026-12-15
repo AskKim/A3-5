@@ -47,6 +47,7 @@ import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import {
   resetImageOptimizerPort,
 } from '../../app/ports/imageOptimizer';
+import { clearSandboxModuleOverrides, setSandboxModuleOverride } from '../../app/moduleHiderIds';
 
 // The binder is switched off in the shipped build, and the opener follows that switch. These cases
 // exercise the binder preview plumbing, so they keep the module on rather than losing their subject.
@@ -267,6 +268,7 @@ function tickAnimalCheckbox(animalName: string): void {
 
 afterEach(() => {
   cleanup();
+  clearSandboxModuleOverrides();
   resetImageOptimizerPort();
   vi.clearAllMocks();
 });
@@ -345,6 +347,7 @@ describe('SpeciesDashboardScreen cage assignment', () => {
 
 describe('SpeciesDashboardScreen cage location editor', () => {
   it('saves a new location with trimmed fields, a clamped capacity and its feed and maintenance links', async () => {
+    setSandboxModuleOverride('feed', 'active');
     const { onSaveCage } = renderHub({ settings: cagesFirstSettings });
     switchToCageList();
 
@@ -408,6 +411,22 @@ describe('SpeciesDashboardScreen cage location editor', () => {
     });
     expect(draft).not.toHaveProperty('id');
     await waitFor(() => expect(screen.queryByLabelText('Cage or pen label')).toBeNull());
+  });
+
+  it('hides feedlot copy and fields while keeping maintenance when feed is hidden', () => {
+    renderHub({ settings: cagesFirstSettings });
+
+    expect(screen.queryByText(/feedlot links/)).toBeNull();
+    expect(screen.queryByText(/low feed/)).toBeNull();
+
+    switchToCageList();
+    fireEvent.click(screen.getByRole('button', { name: 'Add Location' }));
+    expect(screen.queryByRole('button', { name: /Feedlot Inventory/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '+ Recurring Maintenance (Optional)' }));
+
+    expect(screen.getByLabelText('Recurring maintenance task label')).toBeTruthy();
+    expect(screen.queryByLabelText('Feedlot or feed bin name')).toBeNull();
+    expect(screen.queryByLabelText('Feed stock remaining')).toBeNull();
   });
 
   it('keeps the location form and the typed label when the save is refused', async () => {

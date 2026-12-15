@@ -132,15 +132,15 @@ export function ColdStoreModal({
               <span>Offloaded animals</span>
             </h2>
             <p className="text-xs text-[var(--workspace-muted)]">
-              The cold store holds animals you offloaded from your herd. Their full photos and
-              care logs stay in this browser, not in your active herd. Press Restore to Active to
-              bring one back. Clearing this browser's site data removes them.
+              Offloaded animals are kept in this browser, not in your active herd. Their photos
+              and care logs stay with them. Press Restore to Active to bring one back. Clearing
+              this browser's site data removes them.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close Offloaded animals dialog"
+            aria-label="Close offloaded animals dialog"
             className="min-h-[40px] min-w-[40px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
           >
             <X className="w-5 h-5" />
@@ -161,7 +161,7 @@ export function ColdStoreModal({
                 Automatically offload Sold &amp; Deceased animals when saved
               </strong>
               <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                Moves full photos and care logs into an offloaded bundle in this browser. Restore
+                Moves their photos and care logs out of your active herd in this browser. Restore
                 them from here at any time.
               </span>
             </span>
@@ -240,14 +240,14 @@ export function ColdStoreModal({
                           {bundle.photoCount} photo{bundle.photoCount === 1 ? '' : 's'} ·{' '}
                           {bundle.careLogCount} care log{bundle.careLogCount === 1 ? '' : 's'} ·{' '}
                           {formatByteSizePure(bundle.byteSize)}
-                          {stubCount > 0 ? ` · ${stubCount} pedigree stub(s) linked` : ''}
+                          {stubCount > 0 ? ` · ${stubCount} linked pedigree record${stubCount === 1 ? '' : 's'}` : ''}
                         </div>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-1.5 max-w-full">
                         {isConfirmDelete ? (
                           <ConfirmDeletePrompt
-                            message={`Delete the offloaded animals from ${new Date(bundle.createdAtIso).toLocaleDateString('en-US')}? Its ${bundle.photoCount} photo${bundle.photoCount === 1 ? '' : 's'} and ${bundle.careLogCount} care log${bundle.careLogCount === 1 ? '' : 's'} go with it. This cannot be undone.`}
+                            message={`Delete the offloaded animals from ${new Date(bundle.createdAtIso).toLocaleDateString('en-US')}? Their ${bundle.photoCount} photo${bundle.photoCount === 1 ? '' : 's'} and ${bundle.careLogCount} care log${bundle.careLogCount === 1 ? '' : 's'} go with them. This cannot be undone.`}
                             busy={isBusy}
                             onConfirm={() => {
                               setConfirmDeleteKey(null);
@@ -286,7 +286,7 @@ export function ColdStoreModal({
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteKey(bundle.coldKey)}
-                              aria-label={`Delete offloaded bundle ${bundle.fileName}`}
+                              aria-label={`Delete offloaded animals ${bundle.fileName}`}
                               className="min-h-[38px] min-w-[38px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
                             >
                               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -330,7 +330,7 @@ export function ColdStoreModal({
                             <>
                               <span>·</span>
                               <span className="text-[var(--workspace-sage)] font-medium">
-                                Pedigree Reference stub retained
+                                Linked pedigree record kept
                               </span>
                             </>
                           )}

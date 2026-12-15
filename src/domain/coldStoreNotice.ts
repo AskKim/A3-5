@@ -18,4 +18,4 @@
  * static import of `coldStoreMigration` would pull the migrator's copy loop into boot.
  */
 export const COLD_STORE_MIGRATION_FAILED_NOTICE =
-  'Old photos and logs could not be moved into the cold store. Nothing was deleted; the app will try again.';
+  'Old photos and logs could not be offloaded. Nothing was deleted; the app will try again.';

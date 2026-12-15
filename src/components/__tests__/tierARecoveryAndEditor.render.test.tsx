@@ -129,7 +129,7 @@ describe('WipedStorageRecoveryModal', () => {
 
     expect(screen.getByText(/Browser Storage Cleared/i)).toBeTruthy();
     expect(screen.getByText(/12 prior records/i)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Restore Latest OPFS Backup \(12 animals\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Restore Latest Local Backup \(12 animals\)/i }));
     await waitFor(() => expect(onRestoreLatestOpfs).toHaveBeenCalledTimes(1));
   });
 
@@ -187,11 +187,11 @@ describe('WipedStorageRecoveryModal', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Restore Latest OPFS Backup/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Restore Latest Local Backup/i }));
     // T7: our sentence, never the thrown text.
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toContain(
-        'The latest vault backup could not be restored.'
+        'The latest local backup could not be restored.'
       )
     );
     expect(screen.getByRole('alert').textContent).not.toContain('Checksum mismatch');
@@ -349,13 +349,13 @@ describe('WipedStorageRecoveryModal', () => {
       />
     );
 
-    expect(screen.getByText(/Found 1 cold-store bundle\(s\) in OPFS/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Restore cold-store bundle \(Rabbit/ }));
+    expect(screen.getByText(/Found offloaded animals in 1 saved file/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Restore offloaded animals \(Rabbit/ }));
 
     await waitFor(() => expect(onRestoreColdBundle).toHaveBeenCalledWith('archive-1'));
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toContain(
-        'That archived herd bundle could not be restored.'
+        'Those offloaded animals could not be restored.'
       )
     );
     expect(screen.getByRole('alert').textContent).not.toContain('Archive checksum failed');
@@ -538,7 +538,7 @@ describe('ColdStoreModal', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Delete offloaded bundle/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Delete offloaded animals/i }));
     expect(handlers.onDeleteArchive).not.toHaveBeenCalled();
     expect(screen.getByRole('alert').textContent).toContain('This cannot be undone.');
     fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
@@ -593,7 +593,7 @@ describe('UnifiedBackupVaultPanel', () => {
 
   it('shows the empty state when no snapshot tiers exist', () => {
     renderPanel();
-    expect(screen.getByText(/No local vault snapshots recorded yet/i)).toBeTruthy();
+    expect(screen.getByText(/No local backups saved yet/i)).toBeTruthy();
   });
 
   it('saves a manual snapshot with the entered note', async () => {
@@ -603,7 +603,7 @@ describe('UnifiedBackupVaultPanel', () => {
     fireEvent.change(screen.getByLabelText(/Optional backup snapshot note/i), {
       target: { value: 'Pre-show weekend check' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /Save Snapshot to Vault Now/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Snapshot Now/i }));
     await waitFor(() =>
       expect(onSaveManualVaultBackup).toHaveBeenCalledWith('Pre-show weekend check')
     );
@@ -615,7 +615,7 @@ describe('UnifiedBackupVaultPanel', () => {
     });
     renderPanel({ onSaveManualVaultBackup });
 
-    fireEvent.click(screen.getByRole('button', { name: /Save Snapshot to Vault Now/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Snapshot Now/i }));
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toContain('QuotaExceededError')
     );

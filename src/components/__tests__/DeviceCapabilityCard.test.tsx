@@ -338,6 +338,21 @@ describe('DeviceCapabilityCard', () => {
     expect(text()).not.toMatch(bannedWords);
   });
 
+  it('names the backup folder step the same way as the Backup Hub control', () => {
+    render(
+      <DeviceCapabilityCard
+        location="settings"
+        controller={makeController(3)}
+        settings={buildEmptyFallbackSettings()}
+        totalWorkspaceRecords={5}
+      />,
+    );
+
+    const text = document.body.textContent ?? '';
+    expect(text).toContain('Connect Backup Folder:');
+    expect(text).not.toContain('Connect a backup folder');
+  });
+
   it('calls the backup cap monthly, not yearly', () => {
     render(
       <DeviceCapabilityCard

@@ -397,7 +397,7 @@ export function useSyncActions(deps: SyncActionsDeps) {
         }).catch((error: unknown) => {
           // The downloaded JSON above is the keeper's copy; this is the in-app OPFS mirror, so a
           // failure narrows recovery instead of losing the backup. Report it and carry on.
-          reportPersistenceFailure('mirror the pre-upgrade backup into the OPFS vault', error);
+          reportPersistenceFailure('mirror the pre-upgrade backup', error);
           return null;
         });
         await refreshVaultAndColdStore();
@@ -436,7 +436,7 @@ export function useSyncActions(deps: SyncActionsDeps) {
       await refreshVaultAndColdStore();
       const syncNote =
         flushRes.pushed > 0
-          ? ` Synced ${flushRes.pushed} current vault backup(s) into "${nextStatus.folderName}/pedigree-vault-archive".`
+          ? ` Synced ${flushRes.pushed} current backup(s) into "${nextStatus.folderName}".`
           : '';
       notify(
         `Connected Backup Sync folder "${nextStatus.folderName}". Expiring local backups will copy there automatically before pruning.${syncNote}`
@@ -455,8 +455,8 @@ export function useSyncActions(deps: SyncActionsDeps) {
         await refreshVaultAndColdStore();
         notify(
           flushRes.pushed > 0
-            ? `Re-authorized "${nextStatus.folderName}" and synced ${flushRes.pushed} vault backup(s).`
-            : `Re-authorized "${nextStatus.folderName}" for pre-prune vault offload.`
+            ? `Re-authorized "${nextStatus.folderName}" and synced ${flushRes.pushed} backup(s).`
+            : `Re-authorized "${nextStatus.folderName}" for pre-prune backup copy.`
         );
       } else {
         await refreshVaultAndColdStore();
@@ -482,17 +482,17 @@ export function useSyncActions(deps: SyncActionsDeps) {
       const res = await flushOpfsBackupsToSyncFolder();
       await refreshVaultAndColdStore();
       if (res.pushed > 0) {
-        notify(`Synced ${res.pushed} vault backup(s) to connected Backup Sync folder.`);
+        notify(`Synced ${res.pushed} backup(s) to connected Backup Sync folder.`);
       } else if (res.skippedReason === 'permission_required') {
         notify('Backup Sync folder needs re-authorization before syncing.');
       } else if (res.skippedReason === 'not_configured') {
         notify('Connect a Backup Sync folder first.');
       } else {
-        notify('Vault backups are already empty or up to date.');
+        notify('Local backups are already empty or up to date.');
       }
       return res;
     } catch (err) {
-      reportPersistenceFailure('sync vault backups to folder', err);
+      reportPersistenceFailure('sync backups to folder', err);
       return { pushed: 0, failed: 0 };
     }
   }, [refreshVaultAndColdStore, notify, reportPersistenceFailure]);
@@ -517,7 +517,7 @@ export function useSyncActions(deps: SyncActionsDeps) {
             import('../../domain/backupVault'),
           ]);
           if (!loaded) {
-            notify('Archived herd bundle could not be loaded or verified.');
+            notify('The offloaded animals could not be loaded or verified.');
             return;
           }
           const merged = mergeRestoredBundleIntoSnapshot(freshBase, loaded.unpacked, options);
@@ -533,13 +533,13 @@ export function useSyncActions(deps: SyncActionsDeps) {
           setWipedRecoveryContext(null);
           await reloadFromAdapter();
           const conflictNote = keepColdBundleForConflicts
-            ? ` ${merged.skippedConflictCount} existing record(s) were kept as they are (${merged.skippedAnimalCount} animal(s), ${merged.skippedPhotoCount} photo(s), ${merged.skippedCareLogCount} care log(s)); the bundle was left in the cold store.`
+            ? ` ${merged.skippedConflictCount} existing record(s) were kept as they are (${merged.skippedAnimalCount} animal(s), ${merged.skippedPhotoCount} photo(s), ${merged.skippedCareLogCount} care log(s)); the offloaded animals were left in this browser.`
             : '';
           notify(
-            `Restored ${merged.restoredAnimalCount} animal(s), ${merged.restoredPhotoCount} photo(s), and ${merged.restoredCareLogCount} care log(s) from the cold store.${conflictNote}${merged.refusedPhotoNote}`
+            `Restored ${merged.restoredAnimalCount} animal(s), ${merged.restoredPhotoCount} photo(s), and ${merged.restoredCareLogCount} care log(s).${conflictNote}${merged.refusedPhotoNote}`
           );
         } catch (err) {
-          reportPersistenceFailure('restore archived herd bundle', err);
+          reportPersistenceFailure('restore offloaded animals', err);
           throw err;
         }
       });
@@ -550,7 +550,7 @@ export function useSyncActions(deps: SyncActionsDeps) {
     async (coldKey: string) => {
       const res = await readOpfsColdBundleBlob(coldKey);
       if (!res) {
-        notify('Cold-store bundle file not found in the cold store.');
+        notify('The saved offload file could not be found in this browser.');
         return;
       }
       await downloadBlobDirect(res.fileName, res.blob);
@@ -580,9 +580,9 @@ export function useSyncActions(deps: SyncActionsDeps) {
             }
           }
           await reloadFromAdapter();
-          notify('Deleted cold-store bundle from the cold store.');
+          notify('Deleted the offloaded animals from this browser.');
         } catch (err) {
-          reportPersistenceFailure('delete archived herd bundle', err);
+          reportPersistenceFailure('delete offloaded animals', err);
         }
       });
     },
@@ -596,7 +596,7 @@ export function useSyncActions(deps: SyncActionsDeps) {
         targetKey = list[0]?.key;
       }
       if (!targetKey) {
-        notify('No OPFS vault backup found to restore.');
+        notify('No local backup found to restore.');
         return;
       }
       await restoreOpfsVaultBackupUnqueued(targetKey);

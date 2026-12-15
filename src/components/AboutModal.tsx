@@ -110,7 +110,7 @@ export function AboutModal({
               <span>100% On-Device</span>
             </div>
             <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
-              Your animals, genetics, logs, and photos stay entirely on your device in SQLite &amp; OPFS.
+              Your animals, genetics, logs, and photos stay entirely on your device in this browser.
             </p>
           </div>
 
@@ -146,7 +146,7 @@ export function AboutModal({
               <strong className="text-[var(--workspace-ink)]">Stack:</strong> Unified React + Vite + strict TypeScript PWA transpiled to ES2018 for robust compatibility across iOS, Android, and Desktop environments.
             </p>
             <p>
-              <strong className="text-[var(--workspace-ink)]">Storage Subsystem:</strong> In-browser SQLite WASM with Origin Private File System (OPFS) snapshot vaulting, backed by short transactional IndexedDB fallback and memory-safe chunked streaming.
+              <strong className="text-[var(--workspace-ink)]">Storage Subsystem:</strong> In-browser SQLite WASM with local snapshot backups, backed by short transactional IndexedDB fallback and memory-safe chunked streaming.
             </p>
             <p>
               <strong className="text-[var(--workspace-ink)]">License:</strong> Free and Open Source under the <strong className="text-[var(--workspace-ink)]">GNU Affero General Public License v3.0 (AGPL-3.0-or-later)</strong>. You have the right to inspect, modify, run, and host the software independently.
@@ -180,7 +180,7 @@ export function AboutModal({
               </button>
             )}
 
-            {onOpenDevelopment && (
+            {isAppRouteEnabled('development') && onOpenDevelopment && (
               <button
                 type="button"
                 onClick={() => {

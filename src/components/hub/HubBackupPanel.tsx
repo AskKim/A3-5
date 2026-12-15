@@ -160,7 +160,7 @@ export function HubBackupPanel({
         </h2>
         <p className="text-xs text-[var(--workspace-muted)]">
           Download self-contained system archives (.ZIP, .JSON, .CSV, or raw .SQLITE) and manage
-          redundant local snapshots across OPFS, IndexedDB, and connected backup folders. Only the
+          redundant local snapshots across this browser and connected backup folders. Only the
           .JSON and .ZIP archives can be restored; the .CSV is the same records in a spreadsheet.
         </p>
       </div>
@@ -314,8 +314,8 @@ export function HubBackupPanel({
           onClick={() => void handleDownloadCompleteZip()}
           title={
             binderExportEnabled
-              ? 'Includes database JSON (with cold-store animals), records CSV, organized animal photos (with cold-store photos), and printable Binder .HTM per species'
-              : 'Includes database JSON (with cold-store animals), records CSV, and organized animal photos (with cold-store photos)'
+              ? 'Includes database JSON (with offloaded animals), records CSV, organized animal photos (with offloaded photos), and printable Binder .HTM per species'
+              : 'Includes database JSON (with offloaded animals), records CSV, and organized animal photos (with offloaded photos)'
           }
           className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
         >
@@ -388,7 +388,7 @@ export function HubBackupPanel({
           title={
             totalArchivePhotos === 0
               ? 'Add photos to any animal first to export a photo folder archive'
-              : 'Download all animal images, including cold-store photos, organized into species & animal folders (.ZIP)'
+              : 'Download all animal images, including offloaded photos, organized into species & animal folders (.ZIP)'
           }
           className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
         >

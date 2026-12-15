@@ -12,13 +12,13 @@ I walked the animal record as a keeper at phone width (390 × 844) and desktop w
 empty with Rabbit as the only species. I added one rabbit from the Herd screen (`Juniper`,
 tattoo `ARW-001`, Doe, Active, breed `New Zealand`, variety `Red`, cage `Hutch H-01`, birth
 `2025-06-15`, weight `4.5` lb), saved her, opened her record, edited the cage to `Hutch H-02`,
-and saved again. One copy-truth defect is fixed (`c2c73cac5`); every other item below is a finding
-for Kim and was left alone.
+and saved again. One copy-truth defect is fixed (`c2c73cac5`); findings 1 and 2 were fixed after
+the walk (`89fe8a338`); the rest are findings for Kim and were left alone.
 
 ### Findings, most important first
 
-1. **Open — an edit save can show no confirmation because the second toast shares the first
-   save's 5-second timer.** Screen: animal record → `Edit` → `Save Rabbit`, at 390 and 1280.
+1. **Fixed `89fe8a338` — an edit save can show no confirmation because the second toast shares the
+   first save's 5-second timer.** Screen: animal record → `Edit` → `Save Rabbit`, at 390 and 1280.
    At 390 the dialog closed and the header changed from `Hutch H-01` to `Hutch H-02`, but no
    `Juniper (ARW-001) saved.` toast was visible one second later (screenshot `390-17`); at 1280
    the same pass showed the toast (`1280-17`). Both saves emit the identical sentence. A
@@ -30,9 +30,15 @@ for Kim and was left alone.
    the first toast has already expired, the edit toast shows normally. A keeper who adds, opens,
    edits and saves within five seconds sees only the changed header. Left OPEN because resetting
    a toast timer is behaviour: each notice needs a fresh id/value, with a test that two identical
-   notices back-to-back each stay for five seconds.
+   notices back-to-back each stay for five seconds. **Fixed in `89fe8a338`:** each notice now has a
+   fresh `statusMessageId`, so the timer restarts. Red-first test in
+   `src/hooks/__tests__/workspaceShellEffects.test.tsx` failed on the old hook (1 failed / 11
+   passed) and passed after (12 passed); on the production build at 390 × 844 the edit saved
+   1,684 ms after the add, the toast was still up 5,204 ms after the add, and it cleared 5,601 ms
+   after the edit.
 
-2. **Open — `Save Rabbit` sits below the fold at both widths and the 1280 footer is clipped.**
+2. **Fixed `89fe8a338` — `Save Rabbit` sits below the fold at both widths and the 1280 footer is
+   clipped.**
    Screen: `Add Rabbit Record` and `Edit Juniper`, at 390 and 1280. At 390 the form is 665 px tall
    against 1,449 px of content; `Save Rabbit` is at y 1,519–1,561, so it is not visible on open
    (784 px of internal scroll; `390-05` ends at `Cage / Pen Location`). With both optional
@@ -42,7 +48,15 @@ for Kim and was left alone.
    sliver of the button shows (82 px of internal scroll; `1280-05`, `1280-06`). Every control is
    reachable by scrolling; the issue is that the primary action is hidden on open, and at desktop
    width by only 12 px. Layout/design choice, left OPEN (sticky footer or fit-to-height change;
-   no byte cost measured).
+   no byte cost measured). **Fixed in `89fe8a338`:** the fields now scroll in an inner pane and
+   the footer stays inside the form below it. Red-first test in
+   `src/components/__tests__/animalEditor.render.test.tsx` failed on the old form (Save inside the
+   scroll box) and passed after (5 tests). On the production build at 390 × 844 `Save Rabbit` was
+   at y 1,519–1,561 on open with 784 px of scroll needed, and after the fix it is fully visible at
+   y 743–785 on open with 0 px of scroll needed; at 1280 × 900 it was clipped at y 870–912 on open
+   with 82 px of scroll needed, and after the fix it is fully visible at y 796–838 on open while
+   the fields scroll 78 px. Screenshots: `before-390x844`, `after-390x844`, `before-1280x900` and
+   `after-1280x900` under [`docs/agent/state/save-fix-2026-12-15/`](../state/save-fix-2026-12-15/).
 
 3. **Open — the record says `Weight 4 lb 8 oz` and also `No care or weight entries yet.`**
    Screen: animal record, at 390 and 1280. After saving a 4.5 lb weight on the add form, the
@@ -205,8 +219,32 @@ The 1280 × 900 set:
 | Edit modal | Finding 2 | `Edit Juniper`; loaded `Juniper`, `ARW-001`, `Hutch H-01`; form clientHeight 665 / scrollHeight 1,449 at 390 and 731 / 813 at 1280; Save not visible at either width |
 | Edit save | Finding 1 | Cage changed to `Hutch H-02`; dialog closed; header showed `Hutch H-02`; toast absent 1 s after save at 390, present at 1280 in this pass; see the timer probe below |
 
-### Fixed finding and its proof
+### Fixed findings and their proof
 
+- **Edit save toast timer — commit `89fe8a338`.**
+  - **Failing-first test:** `npx vitest run src/hooks/__tests__/workspaceShellEffects.test.tsx`
+    exited 1 (1 failed / 11 passed): the same notice with a new id still cleared on the first
+    timer. The fixed hook passed (12 passed).
+  - **Fix:** `src/hooks/useWorkspaceStore.ts` keeps a `statusMessageId` counter bumped on every
+    `setStatusMessage` and passes it to `useWorkspaceShellEffects`, whose five-second effect now
+    depends on `[statusMessage, statusMessageId, setStatusMessage]`.
+  - **Screen proof:** production build at 390 × 844: add `Solo` (`SX-002`) then edit 1,684 ms
+    later; the toast `Solo (SX-002) saved.` was still visible 5,204 ms after the add and cleared
+    5,601 ms after the edit.
+- **Save Rabbit below the fold — commit `89fe8a338`.**
+  - **Failing-first test:** `npx vitest run src/components/__tests__/animalEditor.render.test.tsx`
+    exited 1 (1 failed / 4 passed): `Save Rabbit` sat inside the `.overflow-y-auto` scroll box.
+    After the fix the test passed (5 passed).
+  - **Fix:** `src/components/AnimalEditorModal.tsx` makes the form a `flex-col` and moves the
+    fields into an inner `min-h-0 flex-1 overflow-y-auto` pane; the footer is a `shrink-0` block
+    inside the form below the pane, so Enter / Save still submits and no fixed overlay is added.
+  - **Screen proof:** Add Rabbit form, production build, real wheel input. At 390 × 844 the Save
+    button moved from y 1,519–1,561 (not visible, 784 px of internal scroll needed) to y 743–785
+    (fully visible on open, 0 px needed; after a 1,600 px wheel the 780 px field pane was at the
+    bottom and the button stayed at y 743–785). At 1280 × 900 it moved from y 870–912 (clipped,
+    30 px visible, 82 px of internal scroll needed) to y 796–838 (fully visible on open; after a
+    1,600 px wheel the 78 px field pane was at the bottom and the button stayed at y 796–838).
+    Before/after screenshots: [`docs/agent/state/save-fix-2026-12-15/`](../state/save-fix-2026-12-15/).
 - **Blank-save copy — commit `c2c73cac5`.**
   - **Failing-first test:** `npx vitest run src/components/herd/__tests__/editorValidation.test.ts`
     exited 1 with 1 failed / 3 passed. The failure showed received `Enter a name for this animal
@@ -218,9 +256,9 @@ The 1280 × 900 set:
   - **Screen proof:** `390-06` and `1280-06` show the new sentence under `Animal Name *` with
     focus on the name input; `390-18` shows `Solo` saved with no tattoo (`Solo (No ID) saved.`).
 
-### Open findings: code anchors and measured cause
+### Findings: code anchors and measured cause (3–6 still open)
 
-1. **Edit save toast timer.** `notify` in `src/hooks/useWorkspaceStore.ts:324-328` does
+1. **Edit save toast timer — fixed `89fe8a338`.** `notify` in `src/hooks/useWorkspaceStore.ts:324-328` does
    `setErrorMessage(null); setStatusMessage(msg); clearSaveFailureNotice();`.
    `src/hooks/workspaceStore/useWorkspaceShellEffects.ts:172-176` runs
    `setTimeout(() => setStatusMessage(null), 5000)` on `[statusMessage]`. When a second save
@@ -232,11 +270,13 @@ The 1280 × 900 set:
    `notify` a fresh identity (for example a counter/id in the notice state or a separate notice
    key) so the timer resets, then test two identical notices back-to-back. Not changed here
    because it is behaviour, not copy-truth or reachability.
-2. **Save below the fold.** `src/components/AnimalEditorModal.tsx:1056` is the scroll container
+2. **Save below the fold — fixed `89fe8a338`.** `src/components/AnimalEditorModal.tsx:1056` is
+   the scroll container
    `<form ... className="flex-1 overflow-y-auto p-6 space-y-5 scrollbar-themed">`; the footer row
    with `Cancel` / `Save Rabbit` is inside the form around `:1641-1730`, not sticky. The modal
    height is capped so at 1280 × 900 the form is 731 px high for 813 px of content. Changing
-   this moves the footer or shrinks spacing; layout decision.
+   this moves the footer or shrinks spacing; layout decision. Fixed in `89fe8a338` by scrolling an
+   inner field pane and keeping the footer inside the form below it.
 3. **Weight vs care journal.** Weight card at `src/components/herd/AnimalProfileView.tsx:776-779`
    (`formatWeight(activeAnimal.weightGrams, effectiveWeightUnit)`). Heading count and empty
    line at `src/components/herd/HerdCareJournal.tsx:136-145, 461`; `activeAnimalLogs` holds
