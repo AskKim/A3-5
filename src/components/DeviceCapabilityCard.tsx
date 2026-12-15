@@ -37,7 +37,7 @@ import {
 } from '../domain/deviceCapability';
 import { WorkspaceSettings } from '../domain/models';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
-import { describeDatabaseLaneForDevice } from '../app/ports/deviceCapabilityDetector';
+import { describeDatabaseLaneForDevice } from '../app/ports/databaseLane';
 
 interface DeviceCapabilityCardProps {
   location: 'home' | 'settings';
