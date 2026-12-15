@@ -31,6 +31,10 @@ afterEach(() => {
 });
 
 const MB = 1024 * 1024;
+const IPHONE_UA =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 16_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.4 Mobile/15E148 Safari/604.1';
+const ANDROID_CHROME_UA =
+  'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36';
 
 function hardwareSignals(tier: 1 | 2 | 3): DeviceHardwareSignals {
   const ram = tier === 1 ? 1 : tier === 2 ? 2 : 4;
@@ -50,10 +54,11 @@ function hardwareSignals(tier: 1 | 2 | 3): DeviceHardwareSignals {
   };
 }
 
-function browserSignals(): BrowserFeatureSignals {
+function browserSignals(
+  userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36'
+): BrowserFeatureSignals {
   return {
-    userAgent:
-      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+    userAgent,
     promiseSupported: true,
     indexedDbSupported: true,
     wasmSupported: true,
@@ -72,10 +77,11 @@ function browserSignals(): BrowserFeatureSignals {
 function makeController(
   tier: 1 | 2 | 3,
   overrides: Partial<DeviceCapabilityController> = {},
+  userAgent?: string,
 ): DeviceCapabilityController {
   const assessment = classifyDeviceCapability(hardwareSignals(tier));
   const browserCompatibility = assessBrowserCompatibility(
-    browserSignals(),
+    browserSignals(userAgent),
     assessment.tier,
   );
   return {
@@ -265,5 +271,70 @@ describe('DeviceCapabilityCard', () => {
     fireEvent.click(screen.getByLabelText('Close device capability notice'));
     expect(controller.dismissInSettings).toHaveBeenCalledTimes(1);
     expect(controller.dismissOnHome).not.toHaveBeenCalled();
+  });
+
+  it('shows the settled iPhone, Chrome Android and desktop Device Setup install lines', () => {
+    const bannedWords =
+      /\b(?:protect\w*|safe\w*|immune|guarantee\w*|prevent\w*|lock\w*|elevated|always)\b|zero cell signal/i;
+    const text = () => document.body.textContent ?? '';
+
+    render(
+      <DeviceCapabilityCard
+        location="settings"
+        controller={makeController(3, {}, IPHONE_UA)}
+        settings={buildEmptyFallbackSettings()}
+        totalWorkspaceRecords={5}
+      />,
+    );
+    expect(text()).toContain('How to install here — Add to Home Screen');
+    expect(text()).toContain('Tap Share, then Add to Home Screen.');
+    expect(text()).toContain(
+      'Open it from the Home Screen icon. It works offline and helps Safari keep your herd.'
+    );
+    expect(text()).toContain(
+      'Safari can still clear its storage. An exported backup is the copy you control.'
+    );
+    fireEvent.click(screen.getByText(/Browser Paths$/));
+    expect(text()).toContain(
+      "The installed app has its own storage and is exempt from Safari's 7-day tab cleanup. Safari still applies its storage rules and can clear it; an export is the only copy you control."
+    );
+    expect(text()).not.toMatch(bannedWords);
+    cleanup();
+
+    render(
+      <DeviceCapabilityCard
+        location="settings"
+        controller={makeController(3, {}, ANDROID_CHROME_UA)}
+        settings={buildEmptyFallbackSettings()}
+        totalWorkspaceRecords={5}
+      />,
+    );
+    expect(text()).toContain('How to install here — Install from Chrome');
+    expect(text()).toContain('Tap Install app, or open the menu and choose Add to Home screen → Install.');
+    expect(text()).toContain(
+      'Open it from the Home screen or app drawer. It works offline and helps Chrome keep your herd.'
+    );
+    expect(text()).toContain(
+      'Chrome can still clear its storage. An exported backup is the copy you control.'
+    );
+    fireEvent.click(screen.getByText(/Browser Paths$/));
+    expect(text()).toContain(
+      'An installed Web App (WebAPK) is far less likely to lose its storage to cleanup, but not impossible. The browser still applies its storage rules; an export is the only copy you control.'
+    );
+    expect(text()).not.toMatch(bannedWords);
+    cleanup();
+
+    render(
+      <DeviceCapabilityCard
+        location="settings"
+        controller={makeController(3)}
+        settings={buildEmptyFallbackSettings()}
+        totalWorkspaceRecords={5}
+      />,
+    );
+    expect(text()).toContain(
+      'Installing helps this browser keep your herd when it cleans up storage. It is not a backup — export one to keep a copy outside the browser.'
+    );
+    expect(text()).not.toMatch(bannedWords);
   });
 });

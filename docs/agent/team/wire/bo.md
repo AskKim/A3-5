@@ -18,6 +18,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 01:06 CST — bo
+
+- Did: Correction and landing status for the install wording entry above: the exact Device Setup card copy was moved from src/engine/primitives/browserRuntimeSurfaces.ts to src/components/DeviceCapabilityCard.tsx so no @engine file holds the domain word 'herd'; verify:layers PASS with 0 new violations and no exemption. Final touched tests: red first 15 failed/6 files, then 90 passed across 7 touched files (95 with the untouched framework-purity suite); tsc pass; keeper build at base `/` pass (precache 128 entries / 4396.45 KiB); verify:chunks PASS on keeper build at base `/` (108 chunks, 618 edges, 0 cycles, entry 380,369 B of 380,928 B, 559 B under); verify:layers PASS; verify:gates PASS. Browser look at 390 and 1280: compact bar 356x26 and wide banner 1222x44.66 unchanged before/after tap line (0 px); card open with desktop line and no banned words. NOT queued: main tip 6b74200a3 CI run 49478900466 failed at Test, Typecheck & Build (and Deploy run 49478902989 failed), so the work is committed on the clean branch and waits for main green.
+- Ref: State page docs/agent/state/install-wording-2026-12-15.md; options page docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md; docs/README.md; src/components/README.md; MODULES.md; KNOWLEDGE_BASE.md; AGENT_READING_MAP.md.
+- Do not repeat: Waits on main CI going green; nothing waits on Kim.
+
+### 2026-12-14 23:15 CST — bo
+
+- Did: Landed Kim's settled install wording, full set (a)+(b)+(c): bar Android prompt 'Install app' (11), iPhone 'Share → Add to Home Screen' unchanged, Android no-prompt 'Menu → Install app'; exact candidate (b) tap lines in fixed top note outside the bar from banner prompt/menu taps, PWAInstallButton prompt tap and Settings install tap, and iPhone line in the iPhone guide; Device Setup card iPhone/Chrome Android/desktop lines in browserRuntimeSurfaces.ts; wide banner, Settings card, iOS step and guide and Firefox note cleaned of banned words and unified to 'Install app'. Red first 15 failed/6 files, then 82 passed/6 files; tsc pass; build pass (precache 128 entries / 4394.87 KiB); verify:chunks PASS (108 chunks, 618 edges, 0 cycles; entry 380,369 B of 380,928 B, 559 B under, +907 B vs origin/main); verify:gates PASS. Browser look at 390 and 1280: compact bar 356x26 and wide banner 1222x44.66 before and after tap line, change 0 px; fixed note at top outside bar.
+- Ref: State page docs/agent/state/install-wording-2026-12-15.md; options page docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md updated with where each candidate landed; docs/README.md row added. No budget, dependency, prompt, scorecard, deploy file or keep-off list touched.
+- Do not repeat: Nothing waits on Kim.
+
 ### 2026-12-14 22:34 CST — bo
 
 - Did: Phase 1 Windows installer partial landing: Tauri v2 scaffold in desktop-wrapper/src-tauri (one window, single-instance, window-state, tray, NSIS/MSI, four bridge commands + pedigree://back-press event), manual windows-latest workflow + structure.txt entry + gitignored target/gen, decision row, OAuth loopback redirect providers, install prompts hidden in desktop-tauri, shell notification plugin path, service worker skipped in desktop-tauri. tsc pass; 105 targeted tests pass; build pass (precache 129 / 4403.58 KiB); verify:chunks PASS (109 chunks, 628 edges, 0 cycles); verify:gates PASS; verify:structure PASS; verify:decisions PASS; actionlint 1.7.7 pass.

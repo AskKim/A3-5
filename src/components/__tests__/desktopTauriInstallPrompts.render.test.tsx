@@ -83,7 +83,7 @@ describe('install prompts inside the desktop-tauri shell', () => {
     render(<BackupInstallShortcutsSection {...settingsProps()} />);
     expect(screen.getByText(/Backup, Sync, Install & Shortcuts/)).toBeTruthy();
     expect(screen.getByRole('button', { name: /Open Backup & Export Hub/i })).toBeTruthy();
-    expect(screen.queryByText(/Offline App Installation/i)).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Install app' })).toBeNull();
     expect(screen.queryByText(/Install available/i)).toBeNull();
   });
 
@@ -91,7 +91,9 @@ describe('install prompts inside the desktop-tauri shell', () => {
     const banner = render(
       <PwaInstallBanner visible isIos={false} canPromptInstall onInstall={vi.fn()} />
     );
-    expect(banner.container.textContent).toContain('Install Offline Workspace PWA:');
+    expect(banner.container.textContent).toContain(
+      'Installing the app adds it to your Home screen and helps this browser keep your herd. It also works offline. The browser can still clear its storage, so keep an exported backup.'
+    );
     cleanup();
 
     render(
@@ -103,6 +105,25 @@ describe('install prompts inside the desktop-tauri shell', () => {
     cleanup();
 
     render(<BackupInstallShortcutsSection {...settingsProps()} />);
-    expect(screen.getByText(/Offline App Installation/i)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Install app' })).toBeTruthy();
+  });
+
+  it('shows the settled iPhone settings install step without banned wording', () => {
+    render(
+      <BackupInstallShortcutsSection
+        {...settingsProps()}
+        canPromptInstall={false}
+        smartInstallEnv={{ kind: 'safari', isAndroid: false, isIos: true }}
+      />
+    );
+    expect(
+      screen.getByText(
+        'Open it from the Home Screen icon. It works offline and helps Safari keep your herd.'
+      )
+    ).toBeTruthy();
+    expect(screen.queryByText(/prevent iOS/)).toBeNull();
+    expect(document.body.textContent ?? '').not.toMatch(
+      /\b(?:protect\w*|safe\w*|immune|guarantee\w*|prevent\w*|lock\w*|elevated|always)\b|zero cell signal/i
+    );
   });
 });

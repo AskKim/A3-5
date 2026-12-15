@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 722
+- **Total Non-Test Source Modules:** 723
 - **Reusable Framework (non-content-specific):** 78 (10.8%)
   - Engine Foundation (`src/engine/`): 42
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 14
-- **Content-Specific Modules:** 644 (89.2%)
+- **Content-Specific Modules:** 645 (89.2%)
   - Domain Engines (`src/domain/`): 170
   - App Composition & Configs (`src/app/`): 53
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 67
-  - UI Screens & Modals (`src/components/`): 300
+  - UI Screens & Modals (`src/components/`): 301
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -129,7 +129,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (644)
+## 2. Content-Specific Modules (645)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (170)
 
@@ -495,7 +495,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (300)
+### Content-Specific UI Screens & Modals (`src/components/`) (301)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -658,6 +658,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/importExport/ExportersSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ImportExportHubScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/importExportHubStoreProps.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/InstallTapNotice.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/JournalScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/judge/JudgeAssignmentModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/judge/JudgeClubModal.tsx` | Content-specific React screen, panel, or modal component. |

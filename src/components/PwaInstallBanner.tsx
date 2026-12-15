@@ -5,10 +5,14 @@
  * PART 1 — FOR HUMANS: The offer to install the app on your device, and the one place that remembers you said no.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * `PwaInstallBanner` — the shell's install offer, one line below `sm` and the full sentence at `sm`
+ * `PwaInstallBanner` — the shell's install offer, one line below `sm` and the full line at `sm`
  * and up. Both widths share the same copy, the same two controls and one persisted dismissal flag
  * (`pedigree.installOffer.dismissed.v1`), so a keeper who dismissed the bar on a phone does not meet
  * it again in another shape.
+ *
+ * The tap line is a fixed note outside the bar, so showing it adds no height. It stays in the DOM
+ * after the browser prompt closes. On iPhone the bar names Share → Add to Home Screen; on Android
+ * without a prompt it names the menu route and tapping that shows the browser-menu line.
  *
  * It stays deliberately free of `DialogShell` and `PWAInstallButton`: the shell chunk that mounts it
  * sits on the boot ceiling, so the bar renders plain buttons and two icons instead of pulling the
@@ -18,13 +22,14 @@
 import { Download, X } from 'lucide-react';
 import { useState } from 'react';
 import { isDesktopTauriShell } from '@engine/bridge/desktopBridgeAdapter';
+import {
+  ANDROID_INSTALL_MENU_LINE,
+  ANDROID_INSTALL_PROMPT_LINE,
+  IPHONE_INSTALL_LINE,
+  InstallTapNotice,
+} from './InstallTapNotice';
 
 const INSTALL_OFFER_DISMISSED_KEY = 'pedigree.installOffer.dismissed.v1';
-
-const INSTALL_HINT =
-  'Add The Free Pedigree Project to your home screen for airplane-mode access and elevated storage lock.';
-const IOS_INSTALL_HINT =
-  'Tap Share, then Add to Home Screen in Safari, so your offline database stays immune to 7-day tab cleanup.';
 
 /** True when this browser already dismissed the install offer, or when storage cannot be read. */
 export function isInstallOfferDismissed(): boolean {
@@ -65,6 +70,7 @@ export function PwaInstallBanner({
   onInstall,
 }: PwaInstallBannerProps) {
   const [dismissed, setDismissed] = useState(isInstallOfferDismissed);
+  const [tapLine, setTapLine] = useState<string | null>(null);
   // The Tauri desktop shell is an installed app: the web install offer is a dead end there.
   if (isDesktopTauriShell() || !visible || dismissed) return null;
 
@@ -72,26 +78,43 @@ export function PwaInstallBanner({
     rememberInstallOfferDismissed();
     setDismissed(true);
   };
-  const hint = isIos ? IOS_INSTALL_HINT : INSTALL_HINT;
+  const hint = isIos
+    ? IPHONE_INSTALL_LINE
+    : canPromptInstall
+      ? ANDROID_INSTALL_PROMPT_LINE
+      : ANDROID_INSTALL_MENU_LINE;
 
   return (
     <>
+      {tapLine && <InstallTapNotice line={tapLine} onDismiss={() => setTapLine(null)} />}
       {/* Phone: one line, 44 px touch targets from the shell rule in `src/index.css`. */}
       <div className="sm:hidden flex items-center gap-2 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl px-2.5 py-1 text-xs">
         <Download className="w-4 h-4 shrink-0 text-[var(--workspace-sage)]" aria-hidden="true" />
         {canPromptInstall ? (
           <button
             type="button"
-            onClick={onInstall}
+            onClick={() => {
+              setTapLine(ANDROID_INSTALL_PROMPT_LINE);
+              onInstall();
+            }}
             title={hint}
             className="flex-1 min-w-0 rounded-lg text-left text-[11px] font-semibold text-[var(--workspace-ink)] truncate"
           >
-            Install app for offline use
+            Install app
           </button>
-        ) : (
+        ) : isIos ? (
           <span className="flex-1 min-w-0 truncate text-[11px]" title={hint}>
-            {isIos ? 'Share → Add to Home Screen' : 'Menu → Install app'}
+            Share → Add to Home Screen
           </span>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setTapLine(ANDROID_INSTALL_MENU_LINE)}
+            title={hint}
+            className="flex-1 min-w-0 rounded-lg text-left text-[11px] truncate"
+          >
+            Menu → Install app
+          </button>
         )}
         <button
           type="button"
@@ -104,31 +127,20 @@ export function PwaInstallBanner({
         </button>
       </div>
 
-      {/* `sm` and up: the full sentence, unchanged in wording, with the same two controls. */}
+      {/* `sm` and up: the full line, with the same two controls. */}
       <div className="hidden sm:flex flex-wrap items-center justify-between gap-2 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl px-4 py-2.5 text-xs">
-        <span className="text-[var(--workspace-muted)]">
-          {isIos ? (
-            <>
-              <strong className="text-[var(--workspace-ink)]">Protect Local Herd Data:</strong> Tap{' '}
-              <strong>Share</strong> &rarr; <strong>Add to Home Screen</strong> on iOS Safari so your
-              offline workspace database stays immune to 7-day tab cleanup.
-            </>
-          ) : (
-            <>
-              <strong className="text-[var(--workspace-ink)]">Install Offline Workspace PWA:</strong>{' '}
-              Add The Free Pedigree Project to your Home Screen / Desktop for airplane-mode access and
-              elevated storage lock.
-            </>
-          )}
-        </span>
+        <span className="text-[var(--workspace-muted)]">{hint}</span>
         <div className="flex flex-wrap items-center gap-2 max-w-full">
           {canPromptInstall && (
             <button
               type="button"
-              onClick={onInstall}
+              onClick={() => {
+                setTapLine(ANDROID_INSTALL_PROMPT_LINE);
+                onInstall();
+              }}
               className="px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
             >
-              Install App
+              Install app
             </button>
           )}
           <button

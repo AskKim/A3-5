@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Last-Edited Timestamp:** 2026-12-15
 
-**Stopgap landed:** candidate (a)'s short Android no-prompt fallback `Menu → Install app` (18 characters) has landed as a stopgap in commit `279c849a5`; candidate (b)'s tap line and candidate (c)'s Device Setup wording still wait on Kim.
+**Committed, not yet landed:** Kim delegated the pick, and the full set (a) + (b) + (c) is committed on a clean branch on 2026-12-15. It waits to land because `main` CI is red at `6b74200a3` (run `49478900466`, `Test, Typecheck & Build`). Candidate (a)'s short Android no-prompt fallback `Menu → Install app` (18 characters) landed earlier as a stopgap in commit `279c849a5`; the full set now fills the bar, the tap line and the Device Setup card. See **Which candidate goes where** below.
 
 ## PART 1 — FOR HUMANS
 
@@ -113,6 +113,43 @@ I would ship the full set, (a) + (b) + (c), because the bar alone cannot carry t
 growing. If Kim wants to land one first, I pick (b), the tap line: it puts "installing helps keep the
 herd, a backup is the real promise" at the moment the keeper decides, and it costs no bar space.
 My bar pick is `Install app` on Android with `Share → Add to Home Screen` unchanged on iPhone.
+
+### Which candidate goes where (2026-12-15)
+
+Kim delegated the pick; the full set (a) + (b) + (c) is implemented together on the clean branch,
+with the old promise words removed from the matching surfaces.
+
+- **(a) The bar** — `src/components/PwaInstallBanner.tsx`: Android with a prompt shows `Install app`
+  (11 characters, a button); iPhone keeps `Share → Add to Home Screen` (26 characters, unchanged);
+  Android without a prompt keeps the tappable `Menu → Install app` (18 characters) from commit
+  `279c849a5`. The hover `title` strings now carry the candidate (b) lines instead of `immune` or
+  `elevated storage lock`.
+- **(b) The tap line** — `src/components/InstallTapNotice.tsx` holds the three exact candidate lines
+  and one fixed note outside the bar. The Android prompt tap and the Android menu tap in the banner,
+  the prompt tap in `PWAInstallButton.tsx`, and the Settings `Install app` tap all show the line in
+  that fixed note, so the bar does not grow and the line stays in the DOM after the browser prompt
+  closes. The iPhone Safari line appears in the iPhone guide dialog in `PWAInstallButton.tsx` (and
+  its step 3 now uses the candidate (c) iPhone step).
+- **(c) The Device Setup card** — `src/components/DeviceCapabilityCard.tsx`: the `safari-ios`,
+  `chrome-android` and `chrome-desktop` card branches use the candidate lines exactly; the iPhone
+  branch has the backup action and storage note, the Chrome Android branch has the backup action
+  and storage note, and the desktop branch adds the install-block sentence. The copy lives in the
+  app-layer card component so `src/engine/primitives/browserRuntimeSurfaces.ts` stays
+  content-agnostic and keeps neutral profile data.
+- **Contradicting surfaces fixed in the same change** — the wide banner
+  (`src/components/PwaInstallBanner.tsx`) now shows the candidate (b) line for its state and its
+  button says `Install app`; Settings (`src/components/settings-sync/BackupInstallShortcutsSection.tsx`)
+  now says `Install app`, `Install app to Home Screen`, `Install app`, the exact Android prompt and
+  menu lines, and the candidate (c) iPhone step; the iOS guide test step in the same Settings file
+  and the iPhone guide dialog in `PWAInstallButton.tsx` no longer say `zero cell signal`; the
+  Firefox desktop card note in `browserRuntimeSurfaces.ts` no longer says `protect`.
+- **Banned words** — none of `protect`, `safe`, `immune`, `guarantee`, `prevent`, `lock`,
+  `elevated`, `always`, `zero cell signal` remains in the changed install strings or their titles.
+- **Tests** — the assertions moved with the words, red first (15 failed across 6 files), then
+  90 passed across the 7 touched test files (95 including the untouched framework-purity suite);
+  `npx tsc --noEmit`, `npm run build`, `npm run verify:chunks` and `npm run verify:gates` are
+  recorded in the state page
+  [`docs/agent/state/install-wording-2026-12-15.md`](../state/install-wording-2026-12-15.md).
 
 ### Risks Kim did not name
 

@@ -39,6 +39,70 @@ import { WorkspaceSettings } from '../domain/models';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 import { describeDatabaseLaneForDevice } from '../app/ports/databaseLane';
 
+interface InstallCardAction {
+  label: string;
+  detail: string;
+}
+
+interface InstallCardCopy {
+  steps?: string[];
+  nextActions?: InstallCardAction[];
+  storageNote?: string;
+}
+
+// Kim's settled candidate (c) copy lives in the app layer so the engine profile stays
+// content-agnostic (no domain words such as the herd).
+const INSTALL_CARD_COPY: Record<string, InstallCardCopy> = {
+  'safari-ios': {
+    steps: [
+      'Open the app in Safari.',
+      'Tap Share, then Add to Home Screen.',
+      'Open it from the Home Screen icon. It works offline and helps Safari keep your herd.',
+    ],
+    nextActions: [
+      {
+        label: 'Keep a .ZIP or .JSON backup',
+        detail: 'Safari can still clear its storage. An exported backup is the copy you control.',
+      },
+    ],
+    storageNote:
+      "The installed app has its own storage and is exempt from Safari's 7-day tab cleanup. Safari still applies its storage rules and can clear it; an export is the only copy you control.",
+  },
+  'chrome-android': {
+    steps: [
+      'Open the app in Chrome.',
+      'Tap Install app, or open the menu and choose Add to Home screen → Install.',
+      'Open it from the Home screen or app drawer. It works offline and helps Chrome keep your herd.',
+    ],
+    nextActions: [
+      {
+        label: 'Keep a .ZIP or .JSON backup',
+        detail: 'Chrome can still clear its storage. An exported backup is the copy you control.',
+      },
+    ],
+    storageNote:
+      'An installed Web App (WebAPK) is far less likely to lose its storage to cleanup, but not impossible. The browser still applies its storage rules; an export is the only copy you control.',
+  },
+};
+
+const DESKTOP_INSTALL_STEP =
+  'Installing helps this browser keep your herd when it cleans up storage. It is not a backup — export one to keep a copy outside the browser.';
+
+function installStepsFor(surfaceId: string, fallback: string[]): string[] {
+  if (surfaceId === 'chrome-desktop') return [...fallback, DESKTOP_INSTALL_STEP];
+  return INSTALL_CARD_COPY[surfaceId]?.steps ?? fallback;
+}
+
+function nextActionsFor(surfaceId: string, fallback: InstallCardAction[]): InstallCardAction[] {
+  const settled = INSTALL_CARD_COPY[surfaceId]?.nextActions;
+  if (!settled) return fallback;
+  return fallback[0]?.label === 'Already installed' ? [fallback[0], ...settled] : settled;
+}
+
+function storageNoteFor(surfaceId: string, fallback: string): string {
+  return INSTALL_CARD_COPY[surfaceId]?.storageNote ?? fallback;
+}
+
 interface DeviceCapabilityCardProps {
   location: 'home' | 'settings';
   controller: DeviceCapabilityController;
@@ -74,6 +138,10 @@ export function DeviceCapabilityCard({
     () => buildBrowserRuntimeReport(browserCompatibility.signals),
     [browserCompatibility.signals]
   );
+  const installSteps = browserReport.install
+    ? installStepsFor(browserReport.surface.id, browserReport.install.steps)
+    : null;
+  const installActions = nextActionsFor(browserReport.surface.id, browserReport.nextActions);
 
   const isVisible = location === 'home' ? controller.homeVisible : controller.settingsVisible;
   const canCloseHere =
@@ -316,24 +384,24 @@ export function DeviceCapabilityCard({
           </ul>
         )}
 
-        {browserReport.install && (
+        {browserReport.install && installSteps && (
           <div className="space-y-1 pt-0.5">
             <div className="font-semibold text-[var(--workspace-ink)]">
               How to install here — {browserReport.install.title}
             </div>
             <ol className="list-decimal list-inside space-y-0.5 text-[var(--workspace-muted)] leading-snug">
-              {browserReport.install.steps.map((step) => (
+              {installSteps.map((step) => (
                 <li key={step}>{step}</li>
               ))}
             </ol>
           </div>
         )}
 
-        {browserReport.nextActions.length > 0 && (
+        {installActions.length > 0 && (
           <div className="space-y-0.5">
             <div className="font-semibold text-[var(--workspace-ink)]">How to proceed</div>
             <ul className="space-y-0.5 text-[var(--workspace-muted)] leading-snug">
-              {browserReport.nextActions.map((action) => (
+              {installActions.map((action) => (
                 <li key={action.label}>
                   <strong className="text-[var(--workspace-ink)]">{action.label}:</strong>{' '}
                   {action.detail}
@@ -430,7 +498,7 @@ export function DeviceCapabilityCard({
                     Storage: {option.storageDurability}
                   </p>
                   <p className="text-[10px] text-[var(--workspace-muted)] leading-snug">
-                    {option.storageNote}
+                    {storageNoteFor(option.id, option.storageNote)}
                   </p>
                 </div>
               );
