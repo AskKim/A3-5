@@ -61,7 +61,7 @@ import {
 } from '../../domain/syncOutbox';
 import { downloadTextFile } from '../../utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
-import { runMutation } from './slicePorts';
+import { loadSyncAndExports, runMutation } from './slicePorts';
 
 export type BreedingTaskCheckoffAction = (
   | { kind: 'palpated_positive' }
@@ -125,6 +125,7 @@ interface LogBreedingParams {
   serviceFeeDirection?: ServiceFeeDirection;
   notes: string;
   autoScheduleChores: boolean;
+  editBreeding?: BreedingRecord;
   /**
    * Skip a cascaded chore an existing task already covers (same animal, same day). The calendar
    * import turns this on, so a chore the keeper already has is linked, never doubled.
@@ -162,6 +163,10 @@ export async function logBreedingAction(
   deps: BreedingDeps,
   params: LogBreedingParams
 ): Promise<boolean> {
+  if (params.editBreeding) {
+    const { default: editPairing } = await loadSyncAndExports();
+    return editPairing(deps, params.editBreeding, params);
+  }
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
     if (!currentSnapshot) return false;
@@ -1032,6 +1037,21 @@ export interface Breeding {
 }
 
 export function useBreeding(deps: BreedingDeps): Breeding {
+  const writeDeps = [
+    deps.enqueueStoreMutation,
+    deps.snapshot,
+    deps.snapshotRef,
+    deps.adapter,
+    deps.deviceId,
+    deps.nextEntityRev,
+    deps.recordOutboxOps,
+    deps.reloadFromAdapter,
+    deps.notify,
+    deps.reportPersistenceFailure,
+    deps.nowIsoUtc,
+    deps.allocateNextLogicalCounter,
+  ];
+
   const logBreedingWithCascade = useCallback(
     (params: LogBreedingParams) => logBreedingAction(deps, params),
     [deps.enqueueStoreMutation, deps.snapshot, deps.snapshotRef, deps.activeSpeciesName, deps.adapter, deps.deviceId, deps.recordOutboxOps, deps.reloadFromAdapter, deps.notify, deps.reportPersistenceFailure, deps.isOnline, deps.setPendingCalendarSync, deps.nowIsoUtc, deps.allocateNextLogicalCounter]
@@ -1040,18 +1060,18 @@ export function useBreeding(deps: BreedingDeps): Breeding {
   const updateBreedingOutcome = useCallback(
     (existing: BreedingRecord, patch: BreedingOutcomePatch) =>
       updateBreedingOutcomeAction(deps, existing, patch),
-    [deps.enqueueStoreMutation, deps.snapshot, deps.snapshotRef, deps.adapter, deps.deviceId, deps.nextEntityRev, deps.recordOutboxOps, deps.reloadFromAdapter, deps.notify, deps.reportPersistenceFailure, deps.nowIsoUtc, deps.allocateNextLogicalCounter]
+    writeDeps
   );
 
   const recalculateBreedingPostBirthTasks = useCallback(
     (breedingId: string) => recalculateBreedingPostBirthTasksAction(deps, breedingId),
-    [deps.enqueueStoreMutation, deps.snapshot, deps.snapshotRef, deps.adapter, deps.deviceId, deps.nextEntityRev, deps.recordOutboxOps, deps.reloadFromAdapter, deps.notify, deps.reportPersistenceFailure, deps.nowIsoUtc, deps.allocateNextLogicalCounter]
+    writeDeps
   );
 
   const completeBreedingTaskWithOutcome = useCallback(
     (task: WorkspaceTask, outcome: BreedingTaskCheckoffAction) =>
       completeBreedingTaskWithOutcomeAction(deps, task, outcome),
-    [deps.enqueueStoreMutation, deps.snapshot, deps.snapshotRef, deps.adapter, deps.deviceId, deps.nextEntityRev, deps.recordOutboxOps, deps.reloadFromAdapter, deps.notify, deps.reportPersistenceFailure, deps.nowIsoUtc, deps.allocateNextLogicalCounter]
+    writeDeps
   );
 
   const deleteBreeding = useCallback((id: string) => deleteBreedingAction(deps, id), [

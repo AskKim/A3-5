@@ -921,6 +921,14 @@ export function SpeciesDashboardScreen({
     highlightedCageId,
     highlightedTaskId,
     onDismissSyncConflict,
+    onEditBreeding: (breedingId: string) => {
+      try {
+        window.sessionStorage.setItem('pedigree:edit-pairing', breedingId);
+      } catch {
+        // Blocked storage: open the breeding page without a preselected row.
+      }
+      onNavigate('breeding');
+    },
     onExportTaskToCalendar,
     onMoveHubBlock,
     onNavigate,
