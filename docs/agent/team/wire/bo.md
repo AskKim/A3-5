@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 18:02 CST — bo
+
+- Did: Measured the herd list at 390 with the 427-animal seed: one keystroke in the search was 8.5 ms of main-thread work because every visible row's carrier analysis was walked again on each of the three redraws. Kept that analysis per unchanged animal in herdSelectors (WeakMap keyed on the animal object and the herd map), so a redraw returns the same answer instead of walking the ancestors again. One keystroke 8.5 -> 5.4 ms (median of three runs each, ranges do not overlap); scroll jump and profile open unchanged.
+- Ref: Landed through the Merge Train; state page docs/agent/state/herd-list-search-keystroke.md holds before/after and the repeat command; regression test in herdSelectors.test.ts.
+- Do not repeat: Kim: the remaining cost is the list's three redraws per keystroke and 24 rows drawn for about 8 visible - both cut what a keeper sees while scrolling, so both are her decision.
+
 ### 2026-12-14 17:44 CST — bo
 
 - Did: Walked the calendar choices, the .ics review dialog and the Import / Export hub as a keeper at 390 on the A3-5 preview (v0.1.0-alpha.3, build 84e9bb3a, built 2026-12-14 18:15). The three calendar choices pass with mouse, touch, Tab, arrows and Space; the .ics dialog fails on focus-in, Escape, focus-back, reopening with the last file's rows and a silent bad file; the hub tabs have no arrow keys or panel; Restore Cancel drops focus to the body. Page: docs/agent/findings/KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md
