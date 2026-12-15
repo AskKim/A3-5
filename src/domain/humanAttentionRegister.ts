@@ -563,26 +563,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           { path: 'src/storage/reminderScheduler.ts', contains: 'Web reminder delivery' },
         ],
       },
-      {
-        id: 'copy-tasks-status-words',
-        title: 'Say whether the Tasks screen names overdue, today and completed chores',
-        summary:
-          'On the Tasks screen an overdue date is only red, today only sage, and a done row only struck through; the words Overdue, Today and Completed appear on the hub or Home agenda instead. A keeper who cannot rely on colour, or who uses a screen reader, hears Reopen Groom Briar rather than Completed.',
-        action:
-          'Say whether the Tasks screen adds visible status words beside the date and done row, or whether the colour and line-through are kept as the only signal.',
-        doneWhen:
-          'The Tasks screen uses the words Kim chooses for overdue, today and done, matching the hub and Home agenda.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Tasks and reminders keeper walk; the wording waits on Kim\'s word.',
-        evidence: [
-          {
-            path: 'src/components/TasksScreen.tsx',
-            contains: 'Overdue chores first; tick one off or link it to an',
-          },
-          { path: 'src/components/speciesDashboard/TaskRowChrome.tsx', contains: 'Overdue: ' },
-          { path: 'src/components/HomeSpeciesScreen.tsx', contains: ' (Today)' },
-        ],
-      },
     ],
   },
   {

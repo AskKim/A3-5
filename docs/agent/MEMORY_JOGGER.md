@@ -21,5 +21,6 @@ Read this first on every poll, then [`START_AS_A_NEW_ASSISTANT.md`](./rules/STAR
 - A fix names its defect and its failing check. `docs/agent/team/DECISIONS.md`
 - Never claim a step was verified unless a deterministic check did it. `docs/agent/team/DECISIONS.md`
 - Where the running state lives: `docs/agent/state/`, and `docs/agent/state/REMAINING_WORK.md` is the queue index.
+- Your per-chat wake card (wire mark, next step, proof line): `docs/agent/team/wake/`, one file per chat; read it after this page. [`team/wake/`](./team/wake/README.md)
 
 The rules that bind are `AGENTS.md`, `GEMINI.md` and `prompts/master_system_prompt.md`; load them with `npm run rules:load`.

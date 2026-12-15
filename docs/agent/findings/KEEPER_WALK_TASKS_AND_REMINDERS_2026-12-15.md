@@ -115,11 +115,13 @@ it joins the hub board.`; the Done filter says `No chores are ticked off yet.`
    pedigrees: 0` and omitted linked chores; the toast said `With it: none.` while the chore still
    existed in storage. Needs Kim's word on whether the chore is hidden with a warning, moved, or kept
    visible. Register row: `defect-archived-animal-chores-vanish`.
-3. **Open — the Tasks screen hides status words behind colour and line-through.** On `/tasks/` an
-   overdue date is only red, today's date is only sage, and a done row is only struck through; the
-   words `Overdue`, `Today` and `Completed` appear on the hub or Home agenda instead. A keeper who
-   cannot rely on colour or a screen reader hears `Reopen Groom Briar` but not `Completed`. Need
-   Kim's word on adding status words. Register row: `copy-tasks-status-words`.
+3. **Fixed `47fb0cd99` — the Tasks screen hid status words behind colour and line-through.** On
+   `/tasks/` an overdue date was only red, today's date was only sage, and a done row was only
+   struck through; the words `Overdue`, `Today` and `Completed` appeared on the hub or Home agenda
+   instead. A keeper who cannot rely on colour or a screen reader heard `Reopen Groom Briar` but
+   not `Completed`. Each row now says `Overdue: Dec 10, 2026`, `Today: Dec 15, 2026`, `Completed`
+   or `No due date` in words, and the tick button's accessible name carries the same word. Register
+   row `copy-tasks-status-words` removed.
 4. **Fixed `9b8dc7b79` — Home due-task alert hid the third chore.** It said
    `3 Due / Overdue Tasks` over `Order feed · Clean water bottles`, with no `+1 more`. It now appends
    `+N more` like the other card alerts.
