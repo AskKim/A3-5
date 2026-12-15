@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 04:06 CST — bo
+
+- Did: Fixed finding 1 of the Tasks and reminders walk: Settings, the alarm tick label and the save and export toasts now say the app makes a calendar event with an alarm and that the alarm rings only once the file is imported or Google Calendar is connected; removed the finished register row copy-reminder-firing-promise, wrote docs/agent/state/fix-reminder-copy-2026-12-15.md, and saved 390x844 and 1280x900 screenshots under docs/agent/state/.
+- Ref: Commits 49cfc5c44 and 0f1cd84c0; 4 focused test files / 98 tests passed after failing first (9 failed); tsc 0, build 0, verify:chunks PASS at 380,928 B = 372 KiB, verify:gates PASS, audit:docs --check 0 findings.
+- Do not repeat: Landing waits for the main tip CI to finish green; nothing waits on Kim.
+
 ### 2026-12-15 03:33 CST — bo
 
 - Did: Added the three-shape reply block to docs/agent/rules/AGENT_READING_MAP.md before the reading order: AR: brief -> DONE / OPEN / NEED only; WO: brief -> ALIGNED on line 1, the work order name, complete; any other brief -> the full owner block; self-check if the reply would start with ALIGNED on an AR: brief, or with a closing block, it is wrong. Docs only; no rule meaning changed.
