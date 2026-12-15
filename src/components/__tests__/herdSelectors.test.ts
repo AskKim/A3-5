@@ -5,7 +5,7 @@
  * Durable coverage for the herd list's derivation module: the filter-tab counts, the carrier maps,
  * the filter+sort pass, the virtual-window slice and the COI map builder.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { makeAnimal } from '../../domain/__tests__/testFixtures';
 import {
   buildCarrierAnalysisById,
@@ -18,6 +18,17 @@ import {
   sliceVisibleHerdAnimals,
 } from '../herd/herdSelectors';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
+
+// Cage location is part of the Cages module, hidden in the keeper build; this suite's full-field
+// search still covers that indexed field, so the module is forced on here.
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  return {
+    ...actual,
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
+      id === 'cages' ? true : actual.isModuleEnabled(config, id),
+  };
+});
 
 const willow = makeAnimal('a-doe', {
   name: 'Willow',

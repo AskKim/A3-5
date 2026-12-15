@@ -56,7 +56,7 @@ describe('EconomicsModals', () => {
   it('opens the project editor with its enrolled-animal checkboxes', () => {
     renderEconomics();
     fireEvent.click(screen.getByRole('tab', { name: /4-H \/ FFA Project Books/ }));
-    fireEvent.click(screen.getByRole('button', { name: /New 4-H \/ FFA Book/ }));
+    fireEvent.click(screen.getByRole('button', { name: /New Project Book/ }));
     expect(screen.getByLabelText('Close youth project modal')).toBeTruthy();
     expect(screen.getByText(/Willow/)).toBeTruthy();
   });
@@ -200,7 +200,7 @@ describe('EconomicsModals', () => {
   it('refuses a titleless project book, then saves every edited field', async () => {
     const spies = renderEconomics();
     fireEvent.click(screen.getByRole('tab', { name: /4-H \/ FFA Project Books/ }));
-    fireEvent.click(screen.getByRole('button', { name: /New 4-H \/ FFA Book/ }));
+    fireEvent.click(screen.getByRole('button', { name: /New Project Book/ }));
     const form = screen.getByLabelText('Close youth project modal').closest('form')!;
 
     fireEvent.submit(form);
