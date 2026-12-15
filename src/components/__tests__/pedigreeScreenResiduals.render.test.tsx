@@ -245,7 +245,7 @@ describe('PedigreeScreen print hydration', () => {
     const dialog = await screen.findByRole('dialog', {
       name: `3-Generation Pedigree — ${kid.name}`,
     });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Download .PDF' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save PDF' }));
 
     await waitFor(() =>
       expect(pdfActions.buildAndDownloadPedigreePdf).toHaveBeenCalledWith(
@@ -447,7 +447,7 @@ describe('PedigreeScreen blank template', () => {
 
     const headerToggle = within(dialog).getByLabelText('Include farm / breeder header');
     fireEvent.click(headerToggle);
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Download .PDF' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save PDF' }));
 
     await waitFor(() =>
       expect(pdfActions.buildAndDownloadBlankPedigreePdf).toHaveBeenCalledWith(

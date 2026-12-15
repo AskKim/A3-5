@@ -81,7 +81,10 @@ import {
 } from '../../app/ports/storageProtection';
 
 import type { SettingsAndSyncScreenProps, SettingsSectionId, SettingsSubunitId } from './settingsSyncTypes';
-import { buildCalendarImportSample } from '../../domain/calendarImportSample';
+import {
+  buildCalendarImportSample,
+  calendarImportSampleGuidance,
+} from '../../domain/calendarImportSample';
 import {
   ANDROID_APK_RELEASES_URL,
   SETTINGS_SECTION_IDS,
@@ -185,17 +188,27 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   };
 
   const openCalendarImport = (icsText?: string) => {
+    setCalendarImportNotice('');
     setCalendarImportSample(icsText);
     setCalendarImportOpen(true);
   };
 
-  /** The walk-through calendar: built from this herd, so every row in the review is a real case. */
+  /**
+   * The walk-through calendar: built from this herd, so every row in the review is a real case. A
+   * sample that cannot match is never built — the review opens and says what to set first, which is
+   * the dead end this button used to walk a keeper into.
+   */
   const startSampleCalendarImport = () => {
     const sample = buildCalendarImportSample({
       speciesProfiles,
       animals: snapshot.animals,
       settings: calendarImport,
     });
+    if (sample.blocked) {
+      openCalendarImport();
+      setCalendarImportNotice(calendarImportSampleGuidance(sample.blocked));
+      return;
+    }
     openCalendarImport(sample.ics);
   };
 
@@ -219,6 +232,8 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   const [googleTokenDraft, setGoogleTokenDraft] = useState('');
   const [calendarImportOpen, setCalendarImportOpen] = useState(false);
   const [calendarImportSample, setCalendarImportSample] = useState<string | undefined>(undefined);
+  // Set when the sample button was pressed in a state that cannot match; shown in the dialog.
+  const [calendarImportNotice, setCalendarImportNotice] = useState('');
   const [calendarImportEvents, setCalendarImportEvents] = useState<
     CalendarImportSourceEvent[] | undefined
   >(undefined);
@@ -276,6 +291,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   // review rows through the same matcher an `.ics` file uses, and no request is made here.
   const reviewGoogleCalendarEventsFrom = (events: GoogleCalendarEventSummary[]) => {
     if (events.length === 0) return;
+    setCalendarImportNotice('');
     setCalendarImportSample(undefined);
     setCalendarImportEvents(
       events.map((event) => ({
@@ -800,6 +816,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setGoogleTokenDraft,
     calendarImportOpen,
     calendarImportSample,
+    calendarImportNotice,
     calendarImportEvents,
     setCalendarImportEvents,
     reviewGoogleCalendarEvents,

@@ -65,22 +65,24 @@ by Clear.
 
 ### Tonight's four known defects
 
-Four defects are being fixed in the app tonight. I cannot tell from here which build you will
-install, so every step that touches one is marked `wait` in the table below. A `wait` step is not
-forbidden: run it if you have time, but if it shows the bad behaviour, it is a known defect, not a
-new find. Write it down, say which number it is, and do not spend your evening on it.
+Four defects were being fixed in the app. Three are fixed in the build the link serves today, so the
+steps that touch them are `safe`. The fourth, the two-tab late save, is in no build yet, so step 8
+still says `wait` in the table below. A `wait` step is not forbidden: run it if you have time, and if
+it shows the bad behaviour it is a known defect, not a new find. Write it down, say which number it
+is, and do not spend your evening on it.
 
 1. **A weight typed in kg reads back as lb.** Step 10.
 2. **An export loses the carrier flags, so they drop on a round trip.** Step 5.
 3. **An import of rows the phone already has says nothing.** Steps 5 and 9.
 4. **Two tabs on the same animal lose the earlier save without a word.** Step 8.
 
-Three of the four fixes are on `main`, but the public preview still serves a build made before them.
-A phone that installs from the link gets the old build, so the steps that touch a defect still say
-`wait`. The marks stay as they are until the preview publishes a build made today.
+The build the public preview serves today was made on 2026-12-14 at 23:27 GMT, from tip
+`1762f1b55`. Three of the four fixes are in it: a weight in kg reads back in kg, an import of rows the
+phone already has says so, and the carrier columns survive a backup out and back. The fourth fix,
+the two-tab late save, is in no build yet.
 
-Seven rows are safe on any build and can run tonight: 1A, 1B, 2, 3, 4, 6 and 7. Four rows wait for
-the fixes: 5, 8, 9 and 10. The marks hold in both states, the browser and the installed app.
+Ten rows are safe on the build the link serves today: 1A, 1B, 2, 3, 4, 5, 6, 7, 9 and 10. One row
+waits for the last fix: 8. The marks hold in both states, the browser and the installed app.
 
 Read this before you start:
 
@@ -91,17 +93,17 @@ Read this before you start:
 | 2. Find the edge | `A` + `B` | yes, writes a lot and may crash the app | no | `safe` |
 | 3. The four sizes | `A` + `B` | yes | no | `safe` |
 | 4. Reload and time it | `A` + `B` | no | **yes**, for the stopwatch | `safe` |
-| 5. A carrier flag out and back, then the bloat export | `A` + `B` | **yes, it replaces the workspace** | yes, to keep the file safe | `wait` — defects 2 and 3 |
+| 5. A carrier flag out and back, then the bloat export | `A` + `B` | **yes, it replaces the workspace** | yes, to keep the file safe | `safe` |
 | 6. Clear the marked rows | `A` + `B` | yes, deletes the stress rows | no | `safe` |
 | 7. Airplane mode | `A` + `B` | no | no | `safe` |
 | 8. Two tabs | `A` + `B` | yes, one of the two saves wins | no | `wait` — defect 4 |
-| 9. The same file in twice | `A` + `B` | **yes, it replaces the workspace** | no | `wait` — defect 3 |
-| 10. A weight in kg | `A` + `B` | yes, adds a weight | no | `wait` — defect 1 |
+| 9. The same file in twice | `A` + `B` | **yes, it replaces the workspace** | no | `safe` |
+| 10. A weight in kg | `A` + `B` | yes, adds a weight | no | `safe` |
 
 Do the steps in the order below. Step 1A first, because nothing else works if the app does not open
 in the browser. Step 1B next, because the installed app is the other half of every phone. Step 2
 after that, because it is the step most likely to stop the run, and it saves you the rest. Steps 9
-and 10 are last because they are the two that wait for tonight's fixes.
+and 10 are last because they were added last, so every number before them stayed the same.
 
 Steps 2 to 10 are done twice, once per state. Start with state A on a phone, then do state B on the
 same phone, then move to the next phone. If a step fails in one state, write which state and keep
@@ -323,8 +325,9 @@ workspace backup does hold every flag, so this half uses that file, out and back
 
 **What bad looks like** (known defect 2)
 
-The word is on the rabbit before the restore and gone after it. That is defect 2, known, and being
-fixed tonight. The same word still there means that fix is in.
+The word is on the rabbit before the restore and gone after it. That is defect 2. It is fixed in the
+build the link serves today, so seeing it means you have an older build. The same word still there
+means this build has the fix.
 
 **If there is no `Confirmed Carrier Of` box at all**
 
@@ -358,9 +361,10 @@ Word before the restore: ..........  After: ..........  Restore message: .......
 
 **What bad looks like** (known defect 3)
 
-A restore that says nothing at all, with rows already on the phone, is defect 3. A restore that names
-how many animals and photos it put back is the normal message. The carrier flag is 5A's job: this
-file holds only stress rabbits and cannot carry one.
+A restore that says nothing at all, with rows already on the phone, is defect 3. It is fixed in the
+build the link serves today. A restore that names how many animals and photos it put back is the
+normal message. The carrier flag is 5A's job: this file holds only stress rabbits and cannot carry
+one.
 
 **If it does not, write down**
 
@@ -453,12 +457,12 @@ Kim can compare it with the fixed build later.
 
 - The second tab shows `Tab One` a moment later, with no reload.
 - Then the two saves: today the later one wins and nothing warns you (that is defect 4). After
-tonight's fix the app should warn you, or keep both versions.
+a fixed build the app should warn you, or keep both versions.
 
 **What bad looks like** (known defect 4)
 
 Today the earlier save is lost without a word: both tabs end on the later save, and nothing asks you
-which one you meant. This is known and it is being fixed tonight. Do not try to prove the fix. Write
+which one you meant. This is known, and the fix is in no build yet. Do not try to prove the fix. Write
 down which of the two happened: the later save kept silently, or a warning, or both versions kept.
 
 **If it does not, write down**
@@ -477,8 +481,8 @@ Second tab showed the new animal: yes / no.  Name left: ....................
 
 ### Step 9 — The same file in, twice
 
-This step waits for tonight's fix (defect 3). It is the clean test of one question: when the phone
-already has the rows, does the import say so?
+The duplicate-import fix is in the build the link serves today, so this step is `safe`. It is the
+clean test of one question: when the phone already has the rows, does the import say so?
 
 **What to press**
 
@@ -498,8 +502,9 @@ already has the rows, does the import say so?
 
 **What bad looks like** (known defect 3)
 
-The second import says nothing at all and nothing appears on screen. Silence is defect 3, not a new
-find. A sentence naming the rows the phone already had means the fix is in.
+The second import says nothing at all and nothing appears on screen. Silence is defect 3, and it is
+fixed in the build the link serves today, so silence means an older build. A sentence naming the rows
+the phone already had means this build has the fix.
 
 **If it does not, write down**
 
@@ -517,7 +522,7 @@ Then tap `Clear the marked rows` once more, so the phone is clean for step 10.
 
 ### Step 10 — A weight typed in kg, read it back
 
-This step waits for tonight's fix (defect 1).
+The kg read-back fix is in the build the link serves today, so this step is `safe`.
 
 **What to press**
 
@@ -538,8 +543,9 @@ This step waits for tonight's fix (defect 1).
 **What bad looks like** (known defect 1)
 
 A number typed in a box labelled `Weight (kg)` comes back in pounds, or as an amount that is not the
-one you typed. That is defect 1, not a new find. The same number coming back in the unit the box
-showed means the fix is in.
+one you typed. That is defect 1, and it is fixed in the build the link serves today, so seeing it
+means an older build. The same number coming back in the unit the box showed means this build has
+the fix.
 
 **If it does not, write down**
 
@@ -578,8 +584,8 @@ destructive steps, the restore and the Clear, come after the measurements they w
 disturb: the restore replaces the workspace the export came from, and Clear removes the rows whose
 size steps 2 to 4 were measuring. The two cheap checks that need no data at all, Airplane mode and
 two tabs, follow, so an exhausted phone still gives them. Steps 9 and 10 are last for a different
-reason: they are the two that wait for tonight's fixes (defect 3 and defect 1), and their numbers keep
-steps 1 to 8 as they already were.
+reason: they were added last, their numbers keep steps 1 to 8 as they already were, and both are
+`safe` on the build the link serves today.
 
 ### The two states, and why every step runs twice
 
@@ -595,10 +601,10 @@ find about that state, not a flaky step: the browser and the installed app can k
 storage, so the same workspace is not promised across them. The list assumes neither answer; 1B and
 the tick boxes ask the keeper to write down what she sees.
 
-The `safe` and `wait` marks apply in both states and did not change with this split. Three of the
-four fixes named on this page are on `main`, but the public preview still serves a build made before
-them, so a phone that installs from the link gets the old build. The marks stay as they are until the
-preview publishes a build made on 2026-12-14.
+The `safe` and `wait` marks apply in both states and did not change with this split. They were
+re-read on 2026-12-14 against the build the public preview serves, made at 23:27 GMT from tip
+`1762f1b55`: three of the four fixes are in it, so steps 5, 9 and 10 are `safe`, and step 8 still
+waits for the two-tab fix, which is in no build yet.
 
 No installed-state pass has been walked: every walk behind this page drove one browser on one
 device, so the split is a correction to the instructions, not a measured result.
@@ -639,16 +645,14 @@ They exist in the page and in the test; the first phone that refuses shows them 
 
 ### The `Safe before tonight's fixes?` column
 
-Four defects are being fixed in another chat tonight and they land at some point after this page:
-a weight typed in kg read back as lb, an export that drops carrier flags, a duplicate-only import that
-says nothing, and two tabs that lose the earlier save. Nothing on this page can tell which build a
-keeper installs, so the column is the honest answer to "can she run this tonight": a step that would
-show one of those four is `wait`, and every `wait` step carries a `What bad looks like` block that
-names the defect and says what the fixed version looks like.
+Four defects were being fixed in another chat on 2026-12-14: a weight typed in kg read back as lb, an
+export that drops carrier flags, a duplicate-only import that says nothing, and two tabs that lose the
+earlier save. The build the public preview serves today, made at 23:27 GMT from tip `1762f1b55`, has
+the first three, so steps 5, 9 and 10 are `safe` and only step 8 is `wait`.
 
 `wait` does not mean "do not run it". It means "if it shows the bad behaviour, it is known": Kim's
-evening must not produce a false find. The six `safe` steps do not touch any of the four paths and run
-on any build.
+evening must not produce a false find. Step 8 carries that mark because the two-tab fix is in no build
+yet; every other row is safe on the build the link serves today. The marks hold in both states.
 
 Steps 9 and 10 are new and sit at the end for one reason: numbers 1 to 8 were already referred to by
 number. Neither step changes another step's actions, and no safe step was removed. The only edit to an
@@ -664,7 +668,9 @@ page: the box reads `Weight (lbs)`, not `Weight (lb)`; a saved `2.2` prints `2.2
 names the whole-workspace backup, because the bloat export cannot carry a flag at all. A later change
 of 2026-12-14, in the same evening, splits step 1 into 1A and 1B and gives every step from 2 to 10 a
 tick box per state, after Kim's correction that each phone is tested both in its browser and
-installed. That split changed no step's actions, no `safe` or `wait` mark, and no app code.
+installed. That split changed no step's actions, no `safe` or `wait` mark, and no app code. A third
+change re-read the marks against the build the preview published at 23:27 GMT from tip `1762f1b55`:
+steps 5, 9 and 10 are `safe`, step 8 stays `wait`, and no step's actions changed.
 
 **The one thing this section has to shout about.** The carrier flag has no door on the shipped build:
 `genetics` is `hidden` in `MODULE_STATUS` (`src/app/moduleHiderIds.ts`) and on the keep-off list, and
