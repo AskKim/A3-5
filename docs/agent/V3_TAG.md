@@ -54,15 +54,19 @@ On 2026-12-15 Kim ran the short chain on the Galaxy A16 and reported it fully do
 a sire and a dam, log a breeding, read Bred and Due on the calendar, add kits with both parents, check
 a kit's pedigree, close and reopen the app, and confirm it all survived. *Kim's word.* Separately, a
 different set of checks ran on the iPhone 15 on 2026-12-15 after the overnight patch made it stable.
-The detail of those checks is Bea's record and is not in the repo yet, so no specific iPhone 15 check
-is named here. *Kim's word for the iPhone 15 run; detail from Bea not in the tree.*
+Kim gave one detail at 12:44 CST on 2026-12-15: the most recent iPhone 15 crash was a failed
+automatic backup, and that is now fixed. She handed the rest of those checks to Bea, so the rest of
+the iPhone 15 detail lives in Bea's record and is not in the repo yet, and no other iPhone 15 check
+is named here. One fixed crash is not a proven data-loss pass on the iPhone 15. *Kim's word for the
+run, the fixed crash and the handoff; detail from Bea not in the tree.*
 
 Where the bar stands: the Galaxy A16 short chain proves the app opened and that the chain's records
 survived a close and reopen on that phone. It does not prove the database failures seen on
 2026-12-13 are gone on either phone, because the short chain did not run the Storage Stress steps in
 [`PHONE_TEST_LIST.md`](./PHONE_TEST_LIST.md). It does not prove the data-loss failure is gone on the
-iPhone 15, because the iPhone 15 checks are detailed only in Bea's record, not in the repo. The bar is
-not met on this record, a desktop run is not a phone, and the tag call stays Kim's.
+iPhone 15: one fixed failed automatic backup is not a data-loss pass, and the rest of the iPhone 15
+checks are detailed only in Bea's record, not in the repo. The bar is not met on this record, a
+desktop run is not a phone, and the tag call stays Kim's.
 
 ### The testing to the end
 
@@ -126,7 +130,10 @@ A run works from this page and stops where it says unconfirmed.
   Open the warning." is unconfirmed wording, so no page may say Kim approved it.
 - **The device test is not done.** On 2026-12-15 Kim ran the short chain on the Galaxy A16 and reported
   it fully done, and a different set of checks ran on the iPhone 15 after the overnight patch made it
-  stable; the iPhone 15 detail is Bea's record and is not in the repo yet. The short chain did not run
+  stable. Kim said at 12:44 CST on 2026-12-15 that the most recent iPhone 15 crash was a failed
+  automatic backup, now fixed, and she handed the rest of those checks to Bea; that detail is Bea's
+  record and is not in the repo yet. One fixed crash is not a proven data-loss pass on the iPhone 15.
+  The short chain did not run
   the database (Storage Stress) steps, and no repo record proves the 2026-12-13 data-loss or database
   failures gone on both phones. Until that is recorded, no run may call the device bar met, and a
   desktop browser is not a phone.

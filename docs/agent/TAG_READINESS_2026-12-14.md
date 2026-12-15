@@ -208,14 +208,21 @@ the tag.
   Kim ran the short chain on the Galaxy A16 and reported it fully done: open the app, add a sire and a
   dam, log a breeding, read Bred and Due on the calendar, add kits with both parents, check a kit's
   pedigree, close and reopen the app, and confirm it all survived. *Kim's word.* Separately, a
-  different set of checks ran on the iPhone 15 on 2026-12-15 after the overnight patch made it stable;
-  the detail of those checks is Bea's record and is not in the repo yet, so no specific iPhone 15 check
-  is named here. The four Storage Stress pass boxes in
+  different set of checks ran on the iPhone 15 on 2026-12-15 after the overnight patch made it stable.
+  Kim gave one detail at 12:44 CST on 2026-12-15: the most recent iPhone 15 crash was a failed
+  automatic backup, and that is now fixed. The rest of those checks were handed to Bea, so their
+  detail is Bea's record and is not in the repo yet, and no other iPhone 15 check is named here. One
+  fixed crash is not a proven data-loss pass on the iPhone 15. The four Storage Stress pass boxes in
   [`PHONE_TEST_LIST.md`](./PHONE_TEST_LIST.md) stay unticked, because the short chain did not run that
   list; build, state and time were not recorded. **The device bar in `V3_TAG.md` is therefore partly
   met at most: the A16 short chain shows the chain's records survived close and reopen on that phone,
   while the database failures and the iPhone 15 side are not proven in the repo. A desktop browser is
   not a phone.** Both 2026-12-14 walks are desktop Chromium 159 on Linux.
+- **Only the herd CSV has been through a full export → re-upload → read-back loop.** On 2026-12-15
+  12:44 CST Kim said the full round trip — export a file, re-upload it, read it back — has only been
+  done with the herd CSV; no other export or backup file has been through that loop. She said plainly
+  that she is not saying she will do it this cycle; it is a note, not a job or a commitment from her.
+  No keeper-facing defect falls out of it, so no open row is added. *Kim's word.*
 - **The sample-data counts moved between the two walks and no page explains why.** The release walk
   saw Rabbit 326 / Goat 325; the tag walk, one landing later, saw Rabbit 327 / Goat 326 / Alpaca 358.
   Both walks' arithmetic is right (`653 = 327 + 326`; `1,011 = 327 + 326 + 358`), and
