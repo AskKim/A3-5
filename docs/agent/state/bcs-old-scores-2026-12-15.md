@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Last-Edited Timestamp:** 2026-12-15
 **Branch:** `fix/bcs-old-scores-2026-12-15`
-**Base:** fresh `origin/main` at `0ed1689d3` (landed merge `6b8823d24`); merged fresh `origin/main` `8337803af` before landing
+**Base:** fresh `origin/main` at `0ed1689d3` (landed merge `6b8823d24`); merged fresh `origin/main` `0aa97198d` before landing
 **Finding row:** C22 in [`FRIEND_READY_FLOOR.md`](./FRIEND_READY_FLOOR.md) (beside C20, the body-condition two-scale row)
 
 ## PART 1 — FOR HUMANS
@@ -93,7 +93,7 @@ Before any source change, the new/modified tests were run and failed: **8 files,
 
 ### Room
 
-Keeper entry before: **379,477 B** (1,451 B room under the existing ceiling). After: **379,526 B** (final merged keeper build `dist/assets/index-XRHfVV9k.js`), growth **+49 B**, remaining room **1,402 B**. No ceiling, budget, gate or deploy file was touched. `verify:chunks`, `verify:bundle-budget`, `verify:dual-audience`, `verify:agent-doc-links` and `verify:licence` all pass.
+Keeper entry before: **379,477 B** (1,451 B room under the existing ceiling). After: **379,522 B** (final merged keeper build `dist/assets/index-Ds7HVZgg.js`), growth **+45 B**, remaining room **1,406 B**. No ceiling, budget, gate or deploy file was touched. `verify:gates`, `preflight:lint`, `gen-preflight`, `verify:chunks`, `verify:bundle-budget`, `verify:dual-audience`, `verify:agent-doc-links` and `verify:licence` all pass.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
