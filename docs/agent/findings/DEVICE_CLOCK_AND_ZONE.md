@@ -11,10 +11,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 `fix/update-check-stale-2026-12-15`, code commit `848378b93`. The persisted clock-skew reading is
 no longer saved or trusted across a reload; the Admin build stamp measures a fresh server `Date`
 header on load, manual check and foreground return (one check per 10 seconds, no polling), and a
-measured skew of 5 minutes or more shows “The phone clock is off, so this check cannot confirm
+measured skew of 5 minutes or more shows “This device's clock is off, so this check cannot confirm
 the app is current.” instead of “up to date”. The build stamp compares commit and entry, not the
 clock, so skew did not make an old build read current on this tree. Full record:
 [`update-check-stale-2026-12-15.md`](../state/update-check-stale-2026-12-15.md).
+
+**Update 2026-12-15 — `CLOCK-WORD-DEVICE-1` wording:** branch
+`fix/device-words-and-memo-2026-12-15`, code commit `451587a24`. The clock banner now says
+`This device's clock is about 26 minutes off` and `Set this device's date and time to automatic so
+due-date alerts ring on time.` The Admin build stamp says `This device's clock is off, so this
+check cannot confirm the app is current.` Full record:
+[`device-words-and-memo-2026-12-15.md`](../state/device-words-and-memo-2026-12-15.md).
 
 A keeper's phone can be set to another time zone, or to the wrong date. This page lists every date in
 the app that moves when that happens, and every date that stays put.
@@ -95,7 +102,7 @@ reload starts with no trusted skew; the next server `Date` header measures it fr
   does not carry an old saved skew forward;
 
 - a measured skew of 5 minutes or more makes the Admin update check say
-  “The phone clock is off, so this check cannot confirm the app is current.” instead of
+  “This device's clock is off, so this check cannot confirm the app is current.” instead of
   “up to date”; a newer deployed build still shows “A new version is ready. Reload to update.”;
 
 - the zone is never part of a stamp: stamps are UTC, always.

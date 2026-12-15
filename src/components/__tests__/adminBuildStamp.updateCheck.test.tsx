@@ -137,7 +137,7 @@ describe('About build stamp — check for update (UPDATE-CHECK-STALE-1)', () => 
     await waitFor(() => {
       const stamp = screen.getByRole('status', { name: 'Build version' });
       expect(stamp.textContent).toContain(
-        'The phone clock is off, so this check cannot confirm the app is current.'
+        'This device\'s clock is off, so this check cannot confirm the app is current.'
       );
     });
     expect(screen.queryByText(/up to date/i)).toBeNull();
@@ -166,7 +166,7 @@ describe('About build stamp — check for update (UPDATE-CHECK-STALE-1)', () => 
     expect(screen.queryByText(/up to date/i)).toBeNull();
   });
 
-  it('still reads a matching build as current when the phone clock is near server time', async () => {
+  it('still reads a matching build as current when the clock is near server time', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => datedJsonResponse(matchingManifest(), Date.now()))

@@ -792,7 +792,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 }
                 className="hidden lg:inline-flex items-center gap-1.5 text-xs font-medium text-[var(--workspace-sage)] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] hover:opacity-90"
               >
-                <WifiOff className="w-3.5 h-3.5" aria-hidden="true" />
+                <WifiOff className="w-3.5 h-3.5" aria-hidden />
                 {connectivity.reason === "manual_offline"
                   ? "Manual Offline — work saved here"
                   : connectivity.reason === "captive_or_unreachable"
@@ -1303,16 +1303,16 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   <div className="flex items-start gap-2 min-w-0 flex-1">
                     <Clock
                       className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
-                      aria-hidden="true"
+                      aria-hidden
                     />
                     <div className="min-w-0 space-y-0.5">
                       <div className="font-semibold">
-                        Phone clock is about{' '}
-                        {formatClockSkewHuman(connectivity.clockSkewMs)}
+                        {`This device's clock is about ` +
+                          formatClockSkewHuman(connectivity.clockSkewMs)}
                       </div>
                       <div className="text-[11px] text-[var(--workspace-muted)]">
-                        Your edits are still saved in the right order. Set the
-                        phone&apos;s date and time to automatic so due-date
+                        Your edits are still saved in the right order. Set this
+                        device&apos;s date and time to automatic so due-date
                         alerts ring on time.
                       </div>
                     </div>
