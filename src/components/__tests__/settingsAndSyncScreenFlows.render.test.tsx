@@ -439,6 +439,22 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
     expect(onOpenHelpDocs).not.toHaveBeenCalled();
   });
 
+  it('hides the Developer launcher when development is hidden', () => {
+    setSandboxModuleOverride('development', 'hidden');
+    const onOpenDevelopment = vi.fn();
+    renderScreen({ onOpenDevelopment });
+
+    expect(screen.queryByRole('button', { name: 'Developer' })).toBeNull();
+    expect(onOpenDevelopment).not.toHaveBeenCalled();
+  });
+
+  it('does not name calendar alerts in the header when ics-calendar is hidden', () => {
+    setSandboxModuleOverride('ics-calendar', 'hidden');
+    renderScreen();
+
+    expect(screen.queryByText(/calendar alerts/)).toBeNull();
+  });
+
   it('pauses cloud sync on a tripped breaker and retries on request', async () => {
     const onResetAndRetryCloudSync = vi.fn(async () => ({
       state: {} as CloudSyncClientState,

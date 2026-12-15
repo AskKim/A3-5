@@ -124,7 +124,7 @@ describe('SaveFailureNotice on the herd list and the animal profile', () => {
   it('animal profile: a failed care-log save shows the short line by the care log and a later save clears it', () => {
     renderHerd(willow.id);
     const journal = screen
-      .getByText(/Weights, Show Legs & Care Journal/)
+      .getByText(/Weights & Care Journal/)
       .closest('div.space-y-3');
     expect(journal).not.toBeNull();
 

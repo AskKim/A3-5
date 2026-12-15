@@ -1297,23 +1297,25 @@ export function AnimalEditorModal({
               </div>
             </div>
 
-            <div>
-              <label
-                htmlFor={`${baseId}-legs`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-              >
-                Show Legs Won
-              </label>
-              <input
-                id={`${baseId}-legs`}
-                type="number"
-                min="0"
-                max="99"
-                value={legsCount}
-                onChange={(e) => setLegsCount(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
-              />
-            </div>
+            {(isAppRouteEnabled('shows') || isAppRouteEnabled('e-legs')) && (
+              <div>
+                <label
+                  htmlFor={`${baseId}-legs`}
+                  className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                >
+                  Show Legs Won
+                </label>
+                <input
+                  id={`${baseId}-legs`}
+                  type="number"
+                  min="0"
+                  max="99"
+                  value={legsCount}
+                  onChange={(e) => setLegsCount(e.target.value)}
+                  className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
+                />
+              </div>
+            )}
           </div>
 
           {/*

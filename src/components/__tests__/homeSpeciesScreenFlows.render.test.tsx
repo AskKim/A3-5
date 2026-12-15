@@ -260,6 +260,17 @@ describe('HomeSpeciesScreen — first run and summary strip', () => {
     expect(screen.queryByText('Hide strip')).toBeNull();
     expect(screen.queryByText('Gestations')).toBeNull();
   });
+
+  it('drops the Gestations metric when breeding is hidden', () => {
+    HIDDEN_MODULES.add('breeding');
+    renderHome({
+      snapshot: baseSnapshot({
+        settings: makeSettings({ workspaceNameOnboarded: true }),
+      }),
+    });
+    expect(screen.getByText('Species')).toBeTruthy();
+    expect(screen.queryByText('Gestations')).toBeNull();
+  });
 });
 
 describe('HomeSpeciesScreen — card ordering', () => {
@@ -447,6 +458,24 @@ describe('HomeSpeciesScreen — card alerts', () => {
     expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'dashboard');
   });
 
+  it('suppresses the arriving-babies alert and breeding door when breeding is hidden', () => {
+    HIDDEN_MODULES.add('breeding');
+    renderHome();
+    const card = cardFor('Rabbit');
+    expect(within(card).queryByText(/Due Soon/)).toBeNull();
+    expect(within(card).queryByRole('button', { name: 'View Breeding' })).toBeNull();
+  });
+
+  it('hides the herd doors on species alerts when herd is hidden', () => {
+    HIDDEN_MODULES.add('herd');
+    renderHome();
+    const card = cardFor('Rabbit');
+    expect(within(card).getByText('1 Medication Withdrawal Hold')).toBeTruthy();
+    expect(within(card).getByText('1 Record Need Attention')).toBeTruthy();
+    expect(within(card).queryByRole('button', { name: 'View Herd' })).toBeNull();
+    expect(within(card).queryByRole('button', { name: 'Review' })).toBeNull();
+  });
+
   it('shows due tasks with their three actions and clears the group', () => {
     const { handlers } = renderHome();
     const card = cardFor('Rabbit');
@@ -593,5 +622,17 @@ describe('HomeSpeciesScreen — sample herd door', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open Rabbit herd' }));
 
     expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'herd');
+  });
+
+  it('hides the sample herd door when herd is hidden', () => {
+    HIDDEN_MODULES.add('herd');
+    renderHome({
+      snapshot: baseSnapshot({
+        speciesProfiles: [memoRabbit],
+        animals: [makeAnimal('seed-rabbit-1', { name: 'Sample Willow', species: 'Rabbit' })],
+      }),
+    });
+
+    expect(screen.queryByRole('button', { name: 'Open Rabbit herd' })).toBeNull();
   });
 });

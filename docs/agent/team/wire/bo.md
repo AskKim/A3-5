@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 08:17 CST — bo
+
+- Did: Swept every hideable module except tasks at 390×844 and 1280×900 and fixed the shared-surface leaks for development, ics-calendar, herd, breeding, bench, growth, pedigree, shows/e-legs, feed and qr-codes red-first in commit 78630d092; added docs/agent/findings/HIDDEN_MODULE_SURFACE_SWEEP_2026-12-15.md with the module-by-module table, open reasons and 14 screenshots under docs/agent/findings/hidden-module-surface-sweep-2026-12-15/, indexed in docs/README.md; merged origin/main including the tasks fix 715f70dfd; no gate, ceiling, count, prompt, deploy file or dependency moved.
+- Ref: Focused merged-tree run 15 files / 308 tests passed after 17 red failures and About 1 red test; npx tsc --noEmit exit 0; npm run build exit 0; verify:chunks PASS (keeper base /, 108 chunks, 621 static edges, 0 cycles, largest 372 KiB, precache 128 entries / 4421 KiB); verify:hidden-omission PASS (15 hidden screens absent, 4421 KiB budget 4488); verify:gates PASS; browser checked at 390×844 and 1280×900.
+- Do not repeat: Nothing blocks; landing waits on the Merge Train.
+
 ### 2026-12-15 07:53 CST — bo
 
 - Did: Walked the animal record as a keeper at 390x844 and 1280x900 on a local production build (fresh workspaces Animal Record Walk 390 and 1280, Rabbit only, empty start): added Juniper ARW-001, saved, opened her record, edited cage Hutch H-01 to Hutch H-02, saved again; measured fields, Save below the fold (784 px internal scroll at 390; 82 px and clipped footer at 1280), blank-save alert, optional details, weight vs empty care journal, and toast timing. Fixed one copy-truth defect red-first: the blank Save message said Name and tattoo are required while only the name is required and the tattoo is optional; it now says An ear tattoo is optional and can be added later. Name-only Solo saved (No ID).

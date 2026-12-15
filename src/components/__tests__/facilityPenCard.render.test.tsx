@@ -10,7 +10,7 @@
  */
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildFacilityBoardModel } from '../../domain/facilityBoard';
 import type { Animal, CageLocation, WorkspaceTask } from '../../domain/models';
 import { makeAnimal, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
@@ -163,6 +163,10 @@ function renderCard(over: Partial<CardProps> = {}) {
   return { props, ...render(<FacilityPenCard {...props} />) };
 }
 
+beforeEach(() => {
+  FORCED_MODULES.add('feed');
+});
+
 afterEach(() => {
   cleanup();
   HIDDEN_MODULES.clear();
@@ -182,6 +186,17 @@ describe('FacilityPenCard', () => {
     expect(screen.getByText('Sanitize tray & waterer')).toBeTruthy();
     expect(screen.getByText(/1 open task/)).toBeTruthy();
     expect(screen.getByText('Weigh Willow')).toBeTruthy();
+  });
+
+  it('hides the feed strip and stock controls when feed is hidden', () => {
+    HIDDEN_MODULES.add('feed');
+    renderCard();
+
+    expect(screen.getByText('R-1')).toBeTruthy();
+    expect(screen.getByText('Sanitize tray & waterer')).toBeTruthy();
+    expect(screen.queryByText('18% Show Pellet (Bin A)')).toBeNull();
+    expect(screen.queryByText('Low stock')).toBeNull();
+    expect(screen.queryByLabelText('Increase feed stock for R-1')).toBeNull();
   });
 
   it('prints a pen card and opens the animal from its occupant chip', () => {

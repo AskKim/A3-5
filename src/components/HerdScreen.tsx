@@ -1366,7 +1366,7 @@ export function HerdScreen({
                 </button>
               )}
 
-              {onOpenBench && (
+              {isAppRouteEnabled('bench') && onOpenBench && (
                 <button
                   type="button"
                   onClick={onOpenBench}
