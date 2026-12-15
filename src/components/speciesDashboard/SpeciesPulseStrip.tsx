@@ -74,6 +74,7 @@ export function SpeciesPulseStrip({
   activeData,
   settings,
 }: SpeciesPulseStripProps) {
+  const cagesEnabled = isAppRouteEnabled('cages');
   return (
     <>
       {/* Compact 4-Metric Species Pulse Strip + Memo Pad Link */}
@@ -130,9 +131,11 @@ export function SpeciesPulseStrip({
                 onClick={() => onNavigate('shows')}
                 className="text-left min-h-[44px] min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
               >
-                <span className="text-xs text-[var(--workspace-muted)] sm:truncate leading-snug">Cages / Shows</span>
+                <span className="text-xs text-[var(--workspace-muted)] sm:truncate leading-snug">
+                  {cagesEnabled ? 'Cages / Shows' : 'Shows'}
+                </span>
                 <span className="font-mono text-xs font-semibold tabular-nums">
-                  {cages.length} / {upcomingShows.length}
+                  {cagesEnabled ? `${cages.length} / ${upcomingShows.length}` : upcomingShows.length}
                 </span>
               </button>
               )}

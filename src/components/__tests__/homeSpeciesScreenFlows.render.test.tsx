@@ -27,6 +27,11 @@ import type {
   WorkspaceTask,
 } from '../../domain/models';
 import { todayDateIso } from '../../domain/models';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 
 const TODAY = todayDateIso();
 
@@ -218,6 +223,8 @@ afterEach(() => {
   cleanup();
   window.matchMedia = originalMatchMedia;
   HIDDEN_MODULES.clear();
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
   vi.restoreAllMocks();
 });
 
@@ -465,17 +472,29 @@ describe('HomeSpeciesScreen — card alerts', () => {
   });
 
   it('flags records needing attention and over-capacity housing', () => {
-    const { handlers } = renderHome();
-    const card = cardFor('Rabbit');
+    // Hidden Cages: the attention alert stays, the over-capacity alert and its door leave.
+    const hiddenRun = renderHome();
+    let card = cardFor('Rabbit');
     expect(within(card).getByText('1 Record Need Attention')).toBeTruthy();
     expect(within(card).getByText('Marlow')).toBeTruthy();
     fireEvent.click(within(card).getByRole('button', { name: 'Review' }));
-    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'herd');
+    expect(hiddenRun.handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'herd');
+    expect(within(card).queryByText(/Cage Over Capacity/)).toBeNull();
+    expect(within(card).queryByRole('button', { name: 'Inspect Cages' })).toBeNull();
 
-    expect(within(card).getByText('1 Cage Over Capacity')).toBeTruthy();
-    expect(within(card).getByText('R-9 (2/1 over capacity)')).toBeTruthy();
-    fireEvent.click(within(card).getByRole('button', { name: 'Inspect Cages' }));
-    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'dashboard');
+    cleanup();
+    setSandboxModuleOverride('cages', 'active');
+    try {
+      const { handlers } = renderHome();
+      card = cardFor('Rabbit');
+      expect(within(card).getByText('1 Cage Over Capacity')).toBeTruthy();
+      expect(within(card).getByText('R-9 (2/1 over capacity)')).toBeTruthy();
+      fireEvent.click(within(card).getByRole('button', { name: 'Inspect Cages' }));
+      expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'dashboard');
+    } finally {
+      clearSandboxModuleOverrides();
+      resetSandboxModuleOverridesCache();
+    }
   });
 
   it('suppresses the arriving-babies alert and breeding door when breeding is hidden', () => {

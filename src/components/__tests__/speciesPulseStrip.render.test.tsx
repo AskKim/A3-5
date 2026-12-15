@@ -79,7 +79,15 @@ describe('SpeciesPulseStrip shortcut tiles', () => {
     expect(onNavigate).toHaveBeenCalledWith('tasks');
   });
 
-  it('opens the shows screen from the cages / shows tile', () => {
+  it('opens the shows screen from the Shows tile while cages are hidden', () => {
+    const { onNavigate } = renderStrip();
+    expect(screen.queryByText('Cages / Shows')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /^Shows/ }));
+    expect(onNavigate).toHaveBeenCalledWith('shows');
+  });
+
+  it('shows the combined Cages / Shows tile when cages are on', () => {
+    ENABLED_ROUTES.add('cages');
     const { onNavigate } = renderStrip();
     fireEvent.click(screen.getByRole('button', { name: /Cages \/ Shows/ }));
     expect(onNavigate).toHaveBeenCalledWith('shows');
@@ -99,7 +107,7 @@ describe('SpeciesPulseStrip shortcut tiles', () => {
     renderStrip();
 
     expect(screen.queryByText('Open Chores')).toBeNull();
-    expect(screen.getByRole('button', { name: /Cages \/ Shows/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Shows/ })).toBeTruthy();
 
     cleanup();
     ENABLED_ROUTES.add('tasks');

@@ -14,6 +14,11 @@ import { AnimalEditorModal } from '../AnimalEditorModal';
 import type { Animal, CageLocation, ShowEvent } from '../../domain/models';
 import { ConcurrentEditConflictError, type AnimalSaveDraft } from '../../domain/animalConflicts';
 import { makeAnimal, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 
 // `pedigree-cards` (share card & breeder showcase) is off in the shipped build, so this suite forces
 // it back on to drive the For Sale listing block it owns.
@@ -131,6 +136,8 @@ function renderEditor(
 
 afterEach(() => {
   cleanup();
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
   vi.restoreAllMocks();
 });
 
@@ -406,6 +413,7 @@ describe('AnimalEditorModal guards', () => {
   });
 
   it('asks before saving into a full pen and saves on confirmation', async () => {
+    setSandboxModuleOverride('cages', 'active');
     const spies = renderEditor({ animal: kit });
 
     fireEvent.change(screen.getByLabelText('Cage / Pen Location'), { target: { value: 'R-1' } });
@@ -420,6 +428,27 @@ describe('AnimalEditorModal guards', () => {
     await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
     expect(spies.onSave.mock.calls[0][0]).toEqual(
       expect.objectContaining({ id: 'a-kit', cageLocation: 'R-1' })
+    );
+  });
+
+  it('hides the cage field while cages are hidden and keeps the stored cage location on save', async () => {
+    const stored = makeAnimal('a-stored', {
+      name: 'Clover Stored',
+      sex: 'Female',
+      tattoo: 'CLOVER-S',
+      cageLocation: 'R-1',
+      status: 'Junior',
+    });
+    const spies = renderEditor({ animal: stored, saveResult: 'a-stored' });
+
+    expect(screen.queryByLabelText('Cage / Pen Location')).toBeNull();
+    expect(document.body.textContent).not.toMatch(/Cage \/ Pen/i);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+    await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole('button', { name: 'Confirm Over-Capacity & Save' })).toBeNull();
+    expect(spies.onSave.mock.calls[0][0]).toEqual(
+      expect.objectContaining({ id: 'a-stored', cageLocation: 'R-1' })
     );
   });
 

@@ -10,7 +10,7 @@
  * new-object-per-reload shape it gets in the browser, which is exactly what the selector memo has to
  * survive.
  */
-import type { AnimalPhoto, WorkspaceSnapshot, CareLog } from '../../../domain/models';
+import type { AnimalPhoto, WorkspaceSnapshot, CareLog, WorkspaceTask } from '../../../domain/models';
 import type { SnapshotLoadOptions, StorageAdapter } from '../../../storage/storageAdapter';
 
 /** Method suffix → snapshot collection it upserts into. */
@@ -127,13 +127,19 @@ export function createMemoryStorageAdapter(
           ? async (ids: string[]) => ids.forEach((id) => remove(noun, id))
           : async (id: string) => {
               if (noun === 'animal') {
-                // The real adapter cascades animal deletes to photos and care logs.
+                // The real adapter cascades animal deletes to photos, care logs and linked chores.
                 (current.animalPhotos ?? [])
                   .filter((p: AnimalPhoto) => p.animalId === id)
                   .forEach((p) => remove('animalPhoto', p.id));
                 (current.careLogs ?? [])
                   .filter((l: CareLog) => l.animalId === id)
                   .forEach((l) => remove('careLog', l.id));
+              }
+              if (noun === 'breeding') {
+                // The real adapter deletes the breeding's linked chores in the same write.
+                (current.tasks ?? [])
+                  .filter((t: WorkspaceTask) => t.linkedBreedingId === id)
+                  .forEach((t) => remove('task', t.id));
               }
               remove(noun, id);
             };

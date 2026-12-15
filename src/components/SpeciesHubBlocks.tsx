@@ -463,7 +463,9 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                           </span>
                         </div>
                         <p className="text-xs text-[var(--workspace-muted)]">
-                          Tap any checkbox cage-side to mark completed
+                          {isAppRouteEnabled('cages')
+                            ? 'Tap any checkbox cage-side to mark completed'
+                            : 'Tap any checkbox to mark completed'}
                         </p>
                       </div>
                     </div>
@@ -856,6 +858,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
             }
 
             if (blockId === 'cages') {
+              if (!isAppRouteEnabled('cages')) return null;
               return (
                 <section
                   id="species-cages-block"

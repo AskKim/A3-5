@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: The sample-data strip: how much sample data is in the workspace, one click to
- * add the next empty species' sample herd, and one click to remove every sample record.
+ * choose a species with no sample records to load, and one click to remove every sample record.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Sample data notice (`SampleDataNotice`), shared by Home and Settings.
@@ -57,6 +57,10 @@ export function SampleDataNotice({
   const [confirming, setConfirming] = useState<'all' | string | null>(null);
   /** One menu holds every removal choice: each added species with sample rows, then Remove all. */
   const [menuOpen, setMenuOpen] = useState(false);
+  /** Short chooser for loading sample data: no species loads until the keeper picks one. */
+  const [loadChooserOpen, setLoadChooserOpen] = useState(false);
+  const loadChooserButtonRef = useRef<HTMLButtonElement | null>(null);
+  const loadChooserRef = useRef<HTMLDivElement | null>(null);
   /** The confirmation panel can sit below a long per-species list; bring it into view when it opens. */
   const confirmRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -89,15 +93,36 @@ export function SampleDataNotice({
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [menuOpen]);
+  useEffect(() => {
+    if (!loadChooserOpen) return;
+    const onPointerDown = (event: Event) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (loadChooserRef.current?.contains(target) || loadChooserButtonRef.current?.contains(target)) return;
+      setLoadChooserOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setLoadChooserOpen(false);
+      loadChooserButtonRef.current?.focus();
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('touchstart', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('touchstart', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [loadChooserOpen]);
   const [busy, setBusy] = useState(false);
   /** Names the write in flight, so a phone never shows a dimmed button and a frozen screen. */
   const [busyNote, setBusyNote] = useState<string | null>(null);
   const setup = useMemo(() => evaluateSetupState(snapshot), [snapshot]);
 
   /**
-   * Species that have a profile but no sample records yet, in profile order. One press loads only
-   * the first of them, and the button names it, so a keeper is never given sample herds they did
-   * not ask for.
+   * Species that have a profile but no sample records yet, in profile order. `Explore more` opens
+   * a short chooser naming all of them; only the species the keeper picks is loaded.
    *
    * Computed at render instead of inside the click so the button is not offered when there is
    * nothing left to load: pressing it there ended in "Choose at least one species", an error with
@@ -156,9 +181,37 @@ export function SampleDataNotice({
   const removeNote = (recordCount: number) =>
     `Removing ${recordCount.toLocaleString()} sample records. This can take a few seconds on a phone — keep this screen open.`;
 
+  /** One chooser serves both sample doors: empty first-run and `Explore more` on an existing card. */
+  const loadSpeciesChooser = (speciesNames: readonly string[]) => (
+    <div
+      ref={loadChooserRef}
+      id="sample-data-load-chooser"
+      role="group"
+      aria-label="Choose a species to load sample data"
+      className="w-full rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-1.5 space-y-0.5"
+    >
+      <p className="px-2.5 pt-1 pb-0.5 text-[11px] text-[var(--workspace-muted)]">
+        Choose a species to load sample data
+      </p>
+      {speciesNames.map((speciesName) => (
+        <button
+          key={speciesName}
+          type="button"
+          disabled={busy}
+          onClick={() => {
+            setLoadChooserOpen(false);
+            void run(() => onLoadSampleData?.([speciesName]), loadNote(1));
+          }}
+          className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-subtle)] text-left text-xs font-semibold text-[var(--workspace-ink)] transition-colors hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-sage-tint)] active:translate-y-px active:bg-[var(--workspace-border)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] disabled:opacity-50"
+        >
+          {speciesName}
+        </button>
+      ))}
+    </div>
+  );
+
   if (setup.sampleRecordCount > 0) {
     const speciesCount = setup.sampleSpeciesNames.length;
-    const nextMissingSpecies = missingSampleSpecies[0];
     return (
       <section
         aria-label="Sample data"
@@ -189,19 +242,17 @@ export function SampleDataNotice({
                 Open {setup.sampleSpeciesNames[0]} herd
               </button>
             )}
-            {onLoadSampleData && nextMissingSpecies && (
+            {onLoadSampleData && missingSampleSpecies.length > 0 && (
               <button
+                ref={loadChooserButtonRef}
                 type="button"
                 disabled={busy}
-                onClick={() =>
-                  void run(
-                    () => onLoadSampleData([nextMissingSpecies]),
-                    loadNote(1)
-                  )
-                }
+                aria-expanded={loadChooserOpen}
+                aria-controls={loadChooserOpen ? 'sample-data-load-chooser' : undefined}
+                onClick={() => setLoadChooserOpen((open) => !open)}
                 className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
               >
-                {busy && busyNote ? 'Loading…' : `Add ${nextMissingSpecies} sample data`}
+                {busy && busyNote ? 'Loading…' : 'Explore more'}
               </button>
             )}
             {canRemove && (
@@ -225,6 +276,8 @@ export function SampleDataNotice({
             )}
           </div>
         </div>
+
+        {loadChooserOpen && !busy && loadSpeciesChooser(missingSampleSpecies)}
 
         {busyNote && (
           <p role="status" aria-live="polite" className="text-[11px] text-[var(--workspace-muted)]">
@@ -344,16 +397,17 @@ export function SampleDataNotice({
         </p>
       </div>
       <button
+        ref={loadChooserButtonRef}
         type="button"
         disabled={busy}
-        onClick={() => {
-          const names = snapshot.speciesProfiles.map((sp) => sp.name);
-          void run(() => onLoadSampleData(names), loadNote(names.length));
-        }}
+        aria-expanded={loadChooserOpen}
+        aria-controls={loadChooserOpen ? 'sample-data-load-chooser' : undefined}
+        onClick={() => setLoadChooserOpen((open) => !open)}
         className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
       >
         {busy && busyNote ? 'Loading…' : 'Load a sample herd'}
       </button>
+      {loadChooserOpen && !busy && loadSpeciesChooser(snapshot.speciesProfiles.map((sp) => sp.name))}
       {busyNote && (
         <p
           role="status"

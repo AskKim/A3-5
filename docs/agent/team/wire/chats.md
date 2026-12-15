@@ -22,6 +22,20 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 11:50 CST — chats (chat: freebuff-breed-chores-missing-1)
+
+- Did: Proved BREED-CHORES-MISSING-1 was created but hidden: a logged Rabbit breeding writes its six dated cascade chores linked to the dam and breeding, but the old species task selector hid open chores linked to an archived, sold or retired animal while still listing completed ones, so a retired dam with 3 done chores showed Open (0) Done (3). That filter was already removed on main in 171b88daa. Added a hub render test that fails on the old filter and passes now, with the breeding preview and the hub list agreeing on the six chores and deleting the breeding removing them; the memory test adapter now cascades a breeding delete to its linked chores like SQLite.
+- Ref: Commit e86621d36, landed on main as 859caf0e3; hub test 1 pass; touched suites 5 files / 42 tests pass; npx tsc --noEmit exit 0; npm run verify:gates PASS; npm run build exit 0; KNOWLEDGE_BASE.md regenerated; not verified on a real iPhone.
+- Do not repeat: Nothing blocks; Kim's iPhone may have served a build cached before 171b88daa (08:36 UTC), so she should reload or update the dev app and re-check.
+- Chat: freebuff-breed-chores-missing-1
+
+### 2026-12-15 11:45 CST — chats (chat: HIDE-CAGES-1)
+
+- Did: Hid the Cages module for V3 (HIDE-CAGES-1): added the route-less cages module id hidden with keep-off row, changelog/admin/crosstalk rows and six build stubs; filtered the hub Cages & Pens block without changing DEFAULT_SPECIES_HUB_BLOCK_ORDER so Upcoming Kindlings & Active Pairings stays first and tasks stay second; gated profile, herd list, search, editor cage fields and over-capacity doors, pulse tile, hub task subtitle and shared cage wording; Bench drops the cage walkthrough, Row / Section, Cage Move and cage copy, ignores stored cage labels and defaults to its Animal Walkthrough Queue; stored cage data, schema, CSV, backup/restore and data health untouched. Red-first suite src/components/__tests__/cagesHiddenModule.render.test.tsx failed 7 of 11 then passed 12 of 12; 21 files 503 tests passed; npx tsc --noEmit exit 0; verify:gates PASS 56 gates; build exit 0; verify:chunks, verify:hidden-omission and verify:hidden-boot PASS; browser look hidden at 390x844 and 1280x900 and active again on the dev server. No hidden-doors gate exists in the repo.
+- Ref: docs/agent/state/hide-cages-1.md, src/components/__tests__/cagesHiddenModule.render.test.tsx, src/app/moduleHiderIds.ts, src/domain/bench.ts, src/components/BenchScreen.tsx
+- Do not repeat: Do not change DEFAULT_SPECIES_HUB_BLOCK_ORDER, schema or stored cage data; no hidden-doors gate exists.
+- Chat: HIDE-CAGES-1
+
 ### 2026-12-15 11:10 CST — chats (chat: freebuff/134bc287200326a261467d13)
 
 - Did: Fixed HIDE-CROSSBREED-1: crossbreeding controls and sentences leave keeper screens for V3 (species Crossbreed Naming block, animal editor split and parent-check lines, profile and pedigree HTML/PDF crossbreed names), stored crossbreed data still parses, saves and exports unchanged, with failing-first render tests.
