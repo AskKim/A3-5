@@ -71,20 +71,21 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
   } = props;
 
   return (
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 px-3 sm:px-5 py-3 border-b border-[var(--workspace-border)] min-w-0">
-          <div className="flex items-center justify-between gap-2 min-w-0">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 px-3 sm:px-5 py-2 border-b border-[var(--workspace-border)] min-w-0">
+          <div className="flex items-center justify-between gap-2 min-w-0 sm:max-w-[26%] sm:shrink-0 xl:max-w-[36%]">
             <h2 className="text-sm sm:text-base font-semibold truncate min-w-0">{title}</h2>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close preview"
-              className="lg:hidden shrink-0 min-h-[38px] min-w-[38px] rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center transition-colors"
+              className="sm:hidden shrink-0 min-h-[38px] min-w-[38px] rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 min-w-0 w-full lg:w-auto lg:justify-end">
+          <div className="min-w-0 w-full overflow-x-auto sm:w-auto sm:flex-1">
+          <div className="ml-auto flex w-max items-center gap-1.5">
             {onToggleIncludePrimaryPhoto && (
               <label
                 title="Override whether the primary animal photo appears in this print/export without changing global Settings"
@@ -294,10 +295,11 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
               type="button"
               onClick={onClose}
               aria-label="Close preview"
-              className="hidden lg:flex shrink-0 min-h-[38px] min-w-[38px] rounded-lg hover:bg-[var(--workspace-subtle)] items-center justify-center transition-colors"
+              className="hidden sm:flex shrink-0 min-h-[38px] min-w-[38px] rounded-lg hover:bg-[var(--workspace-subtle)] items-center justify-center transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
+          </div>
           </div>
         </div>
 
