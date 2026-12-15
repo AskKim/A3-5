@@ -67,3 +67,4 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 - E-Legs & the leg ledger is not in this build (`e-legs` is switched off for now).
 - Evans .HTM pedigree import is not in this build (`evans-importer` is switched off for now).
 - Wool & fiber harvests and IAGARB scoring is not in this build (`wool` is switched off for now).
+- Cages, pens & the facility board is not in this build (`cages` is switched off for now).

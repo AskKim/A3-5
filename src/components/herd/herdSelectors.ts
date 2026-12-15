@@ -12,6 +12,7 @@
  * the screen keeps the same `useMemo` wrappers and dependency arrays, so hook order, sort stability
  * and every threshold (page size, window bounds, conflict priority) are unchanged.
  */
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { Animal, SpeciesProfile } from '../../domain/models';
 import type { AnimalCarrierLineageAnalysis, HerdCarrierFilterMode } from '../../domain/carrierGenetics';
 import { analyzeAnimalCarrierLineage, doesAnimalMatchCarrierFilter } from '../../domain/carrierGenetics';
@@ -292,7 +293,7 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
       a.grandChampionNumber.toLowerCase().includes(q) ||
       a.breed.toLowerCase().includes(q) ||
       a.variety.toLowerCase().includes(q) ||
-      a.cageLocation.toLowerCase().includes(q)
+      (isAppRouteEnabled('cages') && a.cageLocation.toLowerCase().includes(q))
     );
   });
 

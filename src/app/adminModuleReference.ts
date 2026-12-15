@@ -617,6 +617,17 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'No route of its own: a slice of the economics screen, gated where the 4-H books tab, list and New Book button are drawn. With it off, FFA books are neither listed nor created; 4-H books are unaffected.',
   },
+  cages: {
+    id: 'cages',
+    title: 'Cages, pens & the facility board',
+    summary:
+      'Housing locations with capacity, the species hub Cages & Pens block, the full-screen facility pen board, cage assignment fields on the animal profile/editor, and the Bench cage walkthrough.',
+    suite: 'src/components/__tests__/cagesHiddenModule.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'No route: while hidden the species hub cage block and its over-capacity alert, the animal profile/list/editor cage fields and the Bench cage walkthrough, row filter and cage move leave the app; Bench runs its animal walkthrough lane over stored cage assignments. Stored cages and cage assignments, backups, CSV import/export and restores stay untouched.',
+  },
   wool: {
     id: 'wool',
     title: 'Wool & fiber harvests',

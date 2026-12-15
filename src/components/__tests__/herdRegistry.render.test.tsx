@@ -22,6 +22,11 @@ import {
   todayDateIso,
 } from '../../domain/models';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 
 // `pedigree-cards` (share card & breeder showcase) is off in the shipped build, so this suite forces
@@ -214,6 +219,8 @@ function rowNames(): string[] {
 afterEach(() => {
   cleanup();
   HIDDEN_MODULES.clear();
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
   vi.restoreAllMocks();
 });
 
@@ -324,6 +331,8 @@ describe('HerdScreen registry list', () => {
   });
 
   it('filters by every indexed field and clears the search', () => {
+    // The cage-location field is part of the Cages module, so this full-field case keeps it on.
+    setSandboxModuleOverride('cages', 'active');
     renderHerd();
     const search = screen.getByLabelText(
       'Search Rabbit by name, Ear Tattoo, breed, variety, or cage'
@@ -354,7 +363,7 @@ describe('HerdScreen registry list', () => {
   it('shows the empty state with a clear-search affordance', () => {
     renderHerd();
     fireEvent.change(
-      screen.getByLabelText('Search Rabbit by name, Ear Tattoo, breed, variety, or cage'),
+      screen.getByLabelText('Search Rabbit by name, Ear Tattoo, breed, variety'),
       {
       target: { value: 'nobody' },
     });
@@ -728,7 +737,7 @@ describe('HerdScreen sample data', () => {
     const search = screen.getByPlaceholderText('Name, ID, breed…') as HTMLInputElement;
     expect(search.placeholder).toBe('Name, ID, breed…');
     expect(search.getAttribute('aria-label')).toBe(
-      'Search Rabbit by name, Ear Tattoo, breed, variety, or cage'
+      'Search Rabbit by name, Ear Tattoo, breed, variety'
     );
   });
 

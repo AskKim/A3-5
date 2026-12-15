@@ -12,6 +12,7 @@
  */
 import type React from 'react';
 import { AlertTriangle, Search, ShieldAlert, Tag } from 'lucide-react';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { useVirtualWindow } from '../../utils/useVirtualWindow';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { Animal, WorkspaceSnapshot } from '../../domain/models';
@@ -85,6 +86,7 @@ export function HerdListCard({
   setShowAnimalModal,
 }: HerdListCardProps) {
   const speciesName = speciesProfile.name.toLowerCase();
+  const cagesEnabled = isAppRouteEnabled('cages');
   // The Archived list can be empty because nothing was archived yet, not because the herd is
   // empty; that is a different sentence and a different control.
   const nothingArchived = statusFilter === 'Archived' && !animals.some(isAnimalArchived);
@@ -181,7 +183,7 @@ export function HerdListCard({
                     : 'Soft cull (to sell)'
                   : '',
                 a.offloadedColdKey ? 'Offloaded animal' : '',
-                a.cageLocation || '',
+                cagesEnabled ? a.cageLocation || '' : '',
               ]
                 .filter(Boolean)
                 .join(' · ');
@@ -347,7 +349,7 @@ export function HerdListCard({
                             ? ` · ${getCullKind(a) === 'Hard' ? 'Hard cull (terminal)' : 'Soft cull (to sell)'}`
                             : ''}
                           {a.offloadedColdKey ? ' · Offloaded animal' : ''}
-                          {a.cageLocation ? ` · ${a.cageLocation}` : ''}
+                          {cagesEnabled && a.cageLocation ? ` · ${a.cageLocation}` : ''}
                         </div>
                         {(() => {
                           const rowAnalysis = carrierAnalysisById.get(a.id);

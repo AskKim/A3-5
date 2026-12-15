@@ -128,4 +128,7 @@ export const MODULE_TALKS_TO: Readonly<Record<AppModuleId, readonly AppModuleId[
   // The wool panel is mounted by the herd screen and its harvest lines feed pedigree and show
   // documents; while hidden those surfaces omit it.
   wool: ['herd', 'pedigree', 'shows'],
+  // The cages module owns the species hub's cage block, the animal profile/editor cage fields and
+  // the Bench cage walkthrough; while hidden those surfaces omit cages and stored data stays.
+  cages: ['dashboard', 'herd', 'bench', 'breeding'],
 });

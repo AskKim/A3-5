@@ -35,6 +35,7 @@ import {
   UltrasoundResult,
 } from '../../domain/models';
 
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { DialogScrollBody, DialogShell } from '../DialogShell';
 
 import type { BreedingBindings } from './useBreedingBindings';
@@ -835,7 +836,11 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
                   Each {speciesProfile.offspringLabel.toLowerCase()} joins the Herd as{' '}
                   <strong className="font-semibold text-[var(--workspace-ink)]">Kit</strong> on the
-                  birth date, in the dam&apos;s cage or pen when one is recorded, and becomes{' '}
+                  birth date
+                  {isAppRouteEnabled('cages')
+                    ? ", in the dam's cage or pen when one is recorded"
+                    : ''}
+                  , and becomes{' '}
                   <strong className="font-semibold text-[var(--workspace-ink)]">Junior</strong> at{' '}
                   {juniorAgeMonthsForSpecies(speciesProfile)} months for{' '}
                   {speciesProfile.name} (set per species in Settings).
