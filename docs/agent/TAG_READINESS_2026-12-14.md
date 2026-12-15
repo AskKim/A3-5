@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Tag readiness — one honest page on what the tag rests on
 
-**Tip read:** `origin/main` at `8db4012eb24d1da65fdf863f9feb1cd336b3b36d`, fetched fresh on 2026-12-15
+**Tip read:** `origin/main` at `5976bf30243cbd0a1f460e8af505631fa640b922`, fetched fresh on 2026-12-15
 (`git fetch origin main`, then `git rev-parse origin/main`).
 **Last-Edited Timestamp:** 2026-12-15
 
@@ -43,7 +43,8 @@ The sweep at [`AUDIT_SWEEP_2026-12-14.md`](./AUDIT_SWEEP_2026-12-14.md) judged e
 `1762f1b55`. Six rows open when this page was written have closed since, so they are listed once
 here with their proof and left out of the table. Two more stale rows are closed in the floor
 register: C2 and C7. Two follow-ups are added as open rows at the end of the table. This pass
-closes C11, the breed warning and the herd-chips decision row, leaving **20 open rows**.
+closes C20 and adds the Offline bar words owner row, leaving **20 open rows**; C1 stays open
+because its fix is on branch `fix/next-open-row`, not on `main`.
 
 **Closed since this page was written, checked on `23380296f`:**
 
@@ -90,6 +91,14 @@ closes C11, the breed warning and the herd-chips decision row, leaving **20 open
   `Filter:` label, and that the chips still narrow (proof: `0f209f9a5` and the 2026-12-14 regression
   walk).
 
+**Closed since that check, checked on `origin/main` `5976bf302`:**
+
+- **C20, the Bench body-condition control** — fixed by `5976bf302` (ancestor of the tip; landed
+  from branch `fix/next-open-row-b`): the Bench card now reads
+  `Tap a 1–5 score, or type another scale in Custom.` above the same 1–5 quick buttons and the same
+  `Custom (e.g. 1–9):` box ([state page](./state/row-fix-b-2026-12-14.md); landing entry in
+  [`team/LANDED.md`](./team/LANDED.md)).
+
 **Closed since the sweep, checked on the tip:**
 
 - **F10-6, the four print doors** — fixed by `27a21fc59` (ancestor). The doors now read
@@ -119,7 +128,6 @@ judgement of the two must-works in `V3_TAG.md`, with the reason.
 | C17 | A marketing line, the pre-alpha note and a stats strip all come before `Your Livestock`. | The species cards sit below the fold; the sample, import and first-animal doors are now above them. | No — the herd is one scroll or one tab away. |
 | C18 | A six-line backups paragraph sits above a one-line memo. | Reading time on every memo visit. | No — words only. |
 | C19 | `Multi-Weighed`, `Active Juniors`, `Largest Litter Cohort` carry no explanation. | Three buttons a keeper learns by pressing. | No — each one works. |
-| C20 | Body condition offers `1`–`5` and, under them, `Custom (e.g. 1–9)`. | Two scales in one control, one wasted tap. | No — the saved value is right either way. |
 | C21 | Bench, Growth, Memo and Import / Export are not in the top bar. | A desktop keeper finds them only by remembering a card. | No — the cards are reachable from the hub. |
 | Money | The acquisition-cost field is hidden behind the hidden economics module; a stored cost is read by no screen a keeper can reach. | No keeper types a cost today; a stored value cannot be read back. | No — the field is hidden with economics, not a lost record; where money shows is Kim's call. |
 | Four fields | Owner name, cull kind, for-sale state and cost save and are read back by no screen a keeper can reach; the cost and for-sale inputs are now hidden with their modules. | The same silence on four fields. | No — each needs a yes or a no from Kim, not code. |
@@ -129,6 +137,7 @@ judgement of the two must-works in `V3_TAG.md`, with the reason.
 | Store limit | The 23,501-row / 9.0 s / 392 MB reading is desktop only. | Nothing on a phone is promised by it. | No — a limit on a claim, not a defect. |
 | Two-tab leftovers | A care-log entry, a bench entry, an archive/cage write and a parent link still build their row from the tab's own copy, outside the save path. | A stale tab can still revert one field on another tab, with no sentence. | No — rare, one field, and the two must-works never touch it. |
 | V4 barrel gaps | Seven barrel gaps in the engine shape survey. | Nothing a keeper sees. | No — V4 architecture work. |
+| Offline bar words | Owner row for wording: the desktop bar reads `Manual Offline — work saved here` while the phone bar reads `Manual Offline — network held, work saved here.`, because the phone sentence is `lg:hidden` at 1280. A keeper who uses both a phone and a desktop sees two different promises about the same state ([`REGRESSION_WALK_DESKTOP_2026-12-14.md`](./REGRESSION_WALK_DESKTOP_2026-12-14.md) step 5). | Two promises about one state. | No — the saved work is the same. |
 
 **The biggest still open, plainly.**
 
@@ -193,7 +202,7 @@ the app on a small screen, and this is the screen that fails her first.
 
 ```
 git fetch origin +refs/heads/main:refs/remotes/origin/main
-git rev-parse origin/main        # 8db4012eb24d1da65fdf863f9feb1cd336b3b36d
+git rev-parse origin/main        # 5976bf30243cbd0a1f460e8af505631fa640b922
 git merge-base --is-ancestor <sha> origin/main   # exit 0 = on main
 ```
 
@@ -219,7 +228,8 @@ git merge-base --is-ancestor <sha> origin/main   # exit 0 = on main
 | `f425e7e26`, `40cda0e88` | yes | C11, the tree is the first block at phone width |
 | `a659ae946` | yes | the first tip read by this pass |
 | `e0ef595a8` | yes | the amended herd-chips decision row |
-| `8db4012eb` | yes | the tip read by this pass |
+| `8db4012eb` | yes | the prior tip read by this pass |
+| `5976bf302` | yes | the tip read by this pass, and C20 (merge of `queue-1797306618790-796e18f`) |
 | `0391d7301`, `31b974315` | yes | the first-screen doors (C5, C17 cost changes) |
 | `b97cc27e5`, `23705c4ce` | yes | the two 2026-12-14 entry-ceiling raises |
 | `7e8735e6a` | yes | the base of the storage-cleared browser run |
@@ -256,13 +266,14 @@ does not edit them.
 
 ### What this run did and did not do
 
-- It read `origin/main` at `8db4012eb` and checked every open row against the source and landed
-  commits since `23380296f`. C11, the breed warning and the herd-chips decision row are closed;
-  20 rows remain open.
-- It took no screenshot and pressed no screen; the proofs are the landed commits, their tests, the
-  state pages and the amended decision row.
-- It fixed nothing, opened no work order, added no decision row, and wrote nothing under
-  `docs/agent/team/wire/` or `docs/agent/team/ask/`.
-- Docs only: this page and `docs/agent/team/LANDED.md`. No file under `src/`, no test, and no file
-  under `scripts/`, `public/`, `package*.json`, `vite.config.ts` or `tsconfig*.json` was touched.
+- It read `origin/main` at `5976bf302` and checked C20 and C1 against the landed commits and
+  branches. C20 is closed on `5976bf302`; C1 stays open because its fix is on branch
+  `fix/next-open-row`, not on `main`. The Offline bar words owner row is added. 20 rows remain
+  open.
+- It took no screenshot and pressed no screen; the proof for C20 is the landed commit and its state
+  page, and the proof for Offline bar words is the desktop regression walk step 5.
+- It fixed nothing, changed no wording, opened no work order, added no decision row, and wrote
+  nothing under `docs/agent/team/wire/` or `docs/agent/team/ask/`.
+- Docs only: this page. No file under `src/`, no test, and no file under `scripts/`, `public/`,
+  `package*.json`, `vite.config.ts` or `tsconfig*.json` was touched.
 - Checks: `npm run audit:docs -- --check` and `npm run verify:gates`, both on the branch tip.
