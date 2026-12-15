@@ -202,6 +202,7 @@ one deletes a rule's explanation.
 
 #### `state/` — read at the start of a run
 
+- [`calendar-import-unprefixed.md`](./agent/state/calendar-import-unprefixed.md) — Defect CAL-UNPREFIXED-1: Kim’s own `Bred - animal x animal` and `Due - animal x animal` titles work without a species prefix, the species coming from the two animals when they agree on one, with plain skip reasons for names that match nothing or two species, the unchanged prefixed path, and the plain no-pairings summary in the review.
 - [`calendar-import-tasks.md`](./agent/state/calendar-import-tasks.md) — The state page for the chores a calendar breeding implies: the same generator the Breeding page uses, the split into added and linked chores, and the store flag that leaves the chore count unchanged when the keeper already has them.
 - [`calendar-import-no-code.md`](./agent/state/calendar-import-no-code.md) — The state page for a keeper's own calendar titles, which carry no species code: the off-by-default setting, the species picker that pre-picks a one-species herd, `Bred`/`bread`/`breed` read as the verb, and `Due` worked back to a bred date by the species' gestation.
 - [`calendar-import-apply.md`](./agent/state/calendar-import-apply.md) — The state page for carrying a keeper's calendar breedings all the way in: the three answers per row, the shared writer that creates the animal a title names and then saves the breeding, the named closing count, and the check that starts from `.ics` text with three entries and asserts two records and one reported row.

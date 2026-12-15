@@ -135,7 +135,9 @@ export function resolveCalendarImportPlan(params: {
       skip(
         row.status === 'unparsed'
           ? 'This title is not a pairing, so there is nothing to save.'
-          : `Code ${row.speciesCode || '(none)'} is not assigned to a species yet.`
+          : row.speciesCode
+            ? `Code ${row.speciesCode} is not assigned to a species yet.`
+            : row.note || 'The species for this title could not be settled from the herd.'
       );
       continue;
     }
