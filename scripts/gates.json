@@ -43,6 +43,7 @@
   "verify:wire-index",
   "verify:ask",
   "verify:ask-index",
+  "verify:wake-cards",
   "verify:field-owners",
   "verify:landing-tree",
   "verify:sweep-parity",

@@ -36,6 +36,10 @@ Run `npm run rules:load` once per session. It loads all three, prints the reply 
 and writes the receipt `npm run verify:agent-config` compares against the files — a session that
 skipped the load is the one shortcut nothing else can see.
 
+On every poll, read [`MEMORY_JOGGER.md`](../MEMORY_JOGGER.md) first, then your own wake card under
+[`team/wake/`](../team/wake/README.md): one file per chat named by its chat label, holding exactly
+three single-line fields — wire mark, next step, proof line. `npm run verify:wake-cards` gates it.
+
 ## 2. Your platform loads one of these; the rest are generated
 
 Every carrier except `AGENTS.md` and the master prompt is written by `npm run regen:agent-config` from
@@ -73,7 +77,7 @@ than every source file in the project:
 | --- | --- | --- |
 | `EXTRACTION_INVENTORY.md` | 130,185 | grep the file path you care about |
 | `MODULES.md` | 84,672 | `npm run list:modules` |
-| `KNOWLEDGE_BASE.md` | 151,154 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
+| `KNOWLEDGE_BASE.md` | 151,253 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
 `docs/archive/`, `android-wrapper/` on an import-only boot, and `dist/` — read the source, not the
@@ -95,6 +99,7 @@ bundle.
 | Writing a new module: how its code leaves the build when hidden | `src/app/moduleHiderIds.ts` header (route, payload, stub or `MODULE_SHARED_CODE` — `verify:module-hidability` fails an id with none) |
 | No standing order: what an idle agent does | [`IDLE_WORK.md`](../state/IDLE_WORK.md) — Kim's seventy jobs with a done-when each; Tier B first, then Tier A, never Tier C without a recorded decision |
 | UI work: look at the changed screen before landing | [`AGENTS.md` §5.3](../../../AGENTS.md#53-strict-typescript-verification-and-drift-invariants) |
+| Per-chat poll state: wire mark, next step, proof line | [`docs/agent/team/wake/README.md`](../team/wake/README.md), `npm run verify:wake-cards` |
 | Every gate | `npm run verify`; `.github/workflows/ci.yml` |
 
 ## 5. Budgets — keep them by moving detail, not by dropping rules

@@ -16,9 +16,9 @@
  *      `html`) that exists nowhere in the repo;
  *   5. a line in the rendered copy (`prompts/**`, `src/app/adminDocs/*.md`) that tells a reader to
  *      push, pin or tag the release — the rule is `src/domain/releaseCopyAudit.ts`;
- *   6. an internal documentation page (Markdown under `docs/`, minus generated, portable, archive and plan
- *      files) whose header lacks `PART 1 — FOR HUMANS` or `PART 2 — FOR AI / DEVELOPERS`, or that
- *      puts Part 2 above Part 1;
+ *   6. an internal documentation page (Markdown under `docs/`, minus generated, portable, archive, plan
+ *      and wake-card files) whose header lacks `PART 1 — FOR HUMANS` or `PART 2 — FOR AI / DEVELOPERS`,
+ *      or that puts Part 2 above Part 1;
  *   7. a `Wiring:` head pointer that names a section number `docs/WIRING_GUIDE.md` does not have, or a
  *      README link to that guide that does not resolve (path or `#anchor`).
  *
@@ -91,13 +91,22 @@ const DOC_AUDIENCE_EXCLUDE = new Set([
   'docs/FULL_SWEEP_SKILL.md',
   'docs/RECEIPTS_SKILL.md',
 ]);
+/**
+ * The per-chat wake cards are machine-shaped records, not prose pages: one heading and exactly three
+ * single-line fields, enforced by `npm run verify:wake-cards`. The folder's own README stays a docs
+ * page; `TEMPLATE.md` and every `<chat-label>.md` card are skipped here like plan files so the card
+ * can hold three fields and nothing else.
+ */
+const WAKE_CARD_HOME = 'docs/agent/team/wake/';
+const WAKE_CARD_HOME_README = `${WAKE_CARD_HOME}README.md`;
 const docPages = files.filter(
   (file) =>
     file.startsWith('docs/') &&
     file.endsWith('.md') &&
     !file.startsWith('docs/archive/') &&
     !file.startsWith('docs/plans/') &&
-    !DOC_AUDIENCE_EXCLUDE.has(file)
+    !DOC_AUDIENCE_EXCLUDE.has(file) &&
+    (!file.startsWith(WAKE_CARD_HOME) || file === WAKE_CARD_HOME_README)
 );
 
 /** The plain-English sentence a module's header carries, if any. */

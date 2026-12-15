@@ -18,11 +18,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
-### 2026-12-15 04:32 CST — bo
+### 2026-12-15 04:39 CST — bo
 
 - Did: Fixed finding 1 of the Tasks and reminders walk: Settings, the alarm tick label and the save and export toasts now say the app makes a calendar event with an alarm and that the alarm rings only once the file is imported or Google Calendar is connected; removed the finished register row copy-reminder-firing-promise, wrote docs/agent/state/fix-reminder-copy-2026-12-15.md, and saved 390x844 and 1280x900 screenshots under docs/agent/state/.
 - Ref: Commits 49cfc5c44 and 0f1cd84c0; 4 focused test files / 98 tests passed after failing first (9 failed); tsc 0, build 0, verify:chunks PASS on the keeper build (base /) at 380,928 B = 372 KiB, verify:gates PASS, audit:docs --check 0 findings.
 - Do not repeat: Landing waits for the main tip CI to finish green; nothing waits on Kim.
+
+### 2026-12-15 04:29 CST — bo (chat: c4912ab)
+
+- Did: Built the per-chat wake card per Bea's 2026-12-15 03:55 CST ruling: card home docs/agent/team/wake/ with README.md, TEMPLATE.md and the real card c4912ab.md (wire mark main 52bde3786 at 2026-12-15 04:24 CST, one next step, one proof line); MEMORY_JOGGER.md gained one pointer line and no standing rule moved; scripts/verify-wake-cards.ts with scripts/lib/teamWake.ts enforce exactly three single-line fields, a matching chat label and a jogger with one pointer and no per-chat state, wired as verify:wake-cards in scripts/gates.json and CI; scripts/audit-docs.ts skips the cards and TEMPLATE.md as machine-shaped records; front doors and state page docs/agent/state/wake-card-2026-12-15.md updated.
+- Ref: Red-first scratch copy failed 8 problems (exit 1), real tree npm run verify:wake-cards PASS 1 card (exit 0); npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:chunks PASS on the keeper build base /; npm run verify:gates PASS; npm run audit:docs -- --check 0 findings. Branch freebuff/c4912ab300e4dac378614203.
+- Do not repeat: Nothing waits on Kim; lands through the Merge Train only when main tip 52bde3786 CI is green. No app source, prompt, scorecard, deploy file pair, budget or keep-off list touched.
+- Chat: c4912ab
 
 ### 2026-12-15 04:02 CST — bo
 
