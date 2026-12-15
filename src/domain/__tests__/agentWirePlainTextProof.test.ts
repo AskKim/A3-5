@@ -21,6 +21,7 @@ import { CHAT_AUTHOR, PERSON_AUTHORS } from '../../../scripts/lib/teamWire';
 
 const WIRE_PATH = fileURLToPath(new URL('../../../docs/agent/team/wire', import.meta.url));
 const CHAT_HEADING = new RegExp(`^${CHAT_AUTHOR} \\(chat: (.+)\\)$`);
+const PERSON_CHAT_HEADING = new RegExp(`^(${PERSON_AUTHORS.join('|')}) \\(chat: (.+)\\)$`);
 
 /** Every author file on the wire, as raw bytes and as text. */
 function readWire(): { file: string; bytes: Buffer; text: string }[] {
@@ -51,12 +52,14 @@ function entries(file: string, text: string): { file: string; heading: string; b
   return found;
 }
 
-/** A heading's author: a roster person's short name, or `chats (chat: <label>)` with a label. */
+/** A heading's author: a roster person's short name, optionally with `(chat: <label>)`, or `chats (chat: <label>)`. */
 function headingAuthor(tail: string): { kind: 'person'; name: string } | { kind: 'chat'; label: string } | null {
   if ((PERSON_AUTHORS as readonly string[]).includes(tail)) return { kind: 'person', name: tail };
   const chat = CHAT_HEADING.exec(tail);
-  if (chat === null || chat[1].trim() === '') return null;
-  return { kind: 'chat', label: chat[1].trim() };
+  if (chat !== null) return chat[1].trim() === '' ? null : { kind: 'chat', label: chat[1].trim() };
+  const personChat = PERSON_CHAT_HEADING.exec(tail);
+  if (personChat !== null && personChat[2].trim() !== '') return { kind: 'person', name: personChat[1] };
+  return null;
 }
 
 /** One `- Name:` line's value, read without a Markdown parser. */
@@ -82,8 +85,11 @@ describe('agent wire plain-text proof', () => {
       kind: 'chat',
       label: 'freebuff-fixture',
     });
+    expect(headingAuthor('bo (chat: c8c703f)')).toEqual({ kind: 'person', name: 'bo' });
     expect(headingAuthor(CHAT_AUTHOR)).toBeNull();
     expect(headingAuthor(`${CHAT_AUTHOR} (chat: )`)).toBeNull();
+    expect(headingAuthor('bo (chat: )')).toBeNull();
+    expect(headingAuthor('nobody (chat: c8c703f)')).toBeNull();
     expect(headingAuthor('nobody')).toBeNull();
   });
 
