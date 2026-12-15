@@ -79,7 +79,7 @@ contain the word "budget":
 As printed on 2026-12-15 (the numbers move; the shape does not):
 
 ```
-[verify:chunks] dev preview budget — 118 chunks, 674 edges, 131 precache entries / 4439 KiB; boot stays 29 chunks and 1213 KiB + 4 KiB allowance
+[verify:chunks] dev preview budget — 116 chunks, 674 edges, 131 precache entries / 4439 KiB; boot stays 29 chunks and 1213 KiB + 4 KiB allowance
 [verify:chunks] budget — 116 chunks, 671 static edges, largest code chunk 373 KiB ..., precache 131 entries / 4405 KiB ... boot 26 chunks / 1201 KiB
 ```
 

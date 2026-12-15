@@ -129,7 +129,8 @@ export type CsvTargetFieldKey =
   | 'salePriceCents'
   | 'buyerName'
   | 'deceasedDateIso'
-  | 'deathCause';
+  | 'deathCause'
+  | 'updatedAt';
 
 export type CsvColumnMappingSelection = CsvTargetFieldKey | '__ignore__';
 
@@ -145,6 +146,11 @@ export interface CsvColumnPreviewItem {
   sampleValues: string[];
   /** Set when the header names a unit and the column is read as a weight. */
   weightUnitHint?: CsvWeightUnitHint;
+  /**
+   * Set when the column is one the app rebuilds instead of reading it back (the roster export's
+   * derived columns). The value is the reason shown in the mapping screen.
+   */
+  rebuiltByApp?: string;
 }
 
 export interface CsvTableMappingSummary {
