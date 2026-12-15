@@ -2,7 +2,7 @@
 
 ## PART 1 — FOR HUMANS
 
-The keeper build — the build the live site, CI and a local `npm run build` produce — is inside every size limit it has. Its biggest file is 381,716 bytes (372.77 KiB); the limit is 373 KiB, so 236 bytes are left. All the files the app loads before the first screen come to 1,188.50 KiB against a 1,213 KiB limit, so 25,092 bytes are left. The install cache comes to 4,345.48 KiB against 4,488 KiB, so 145,943 bytes are left. Today's fix added 800 bytes to the biggest file and bought 1,024 bytes of new limit, leaving 236 bytes. No size decision is forced. Read §4 for the two warnings.
+The keeper build — the build the live site, CI and a local `npm run build` produce — is inside every size limit it has. Its biggest file is 380,777 bytes (371.85 KiB); the limit is 372 KiB, so 151 bytes are left. The limit went back **down** to 372 KiB on 2026-12-14, because the platform import path was moved out of the entry chunk and the bytes were found; §6 has the detail, and §1's other rows are the `e09c6fa82` reading. All the files the app loads before the first screen come to 1,188.50 KiB against a 1,213 KiB limit, so 25,092 bytes are left. The install cache comes to 4,345.48 KiB against 4,488 KiB, so 145,943 bytes are left. Today's fix added 800 bytes to the biggest file and bought 1,024 bytes of new limit, leaving 236 bytes. No size decision is forced. Read §4 for the two warnings.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -18,8 +18,8 @@ KiB is bytes / 1024, two decimals. A ceiling is a whole KiB, so its byte value i
 
 | Measurement | Bytes | KiB | Ceiling (`scripts/chunk-budget.json`) | Slack |
 | --- | --- | --- | --- | --- |
-| Entry chunk `index-D89ndihk.js` | 381,716 | 372.77 | 373 KiB = 381,952 B — top-level `largestChunkKiB` | 236 B |
-| Largest chunk `index-D89ndihk.js` | 381,716 | 372.77 | 373 KiB = 381,952 B — top-level `largestChunkKiB` | 236 B |
+| Entry chunk `index-M1esbJ2H.js` | 380,777 | 371.85 | **372 KiB = 380,928 B** — top-level `largestChunkKiB` | 151 B |
+| Largest chunk `index-M1esbJ2H.js` | 380,777 | 371.85 | **372 KiB = 380,928 B** — top-level `largestChunkKiB` | 151 B |
 | Boot set (26 chunks) | 1,217,020 | 1188.50 | 1,213 KiB = 1,242,112 B — `boot.maxKiB` | 25,092 B |
 | Boot set chunk count | 26 chunks | — | 29 — `boot.maxChunks` | 3 chunks |
 | Chunk count | 110 chunks | — | 112 — top-level `chunkCount` | 2 chunks |
@@ -29,7 +29,7 @@ KiB is bytes / 1024, two decimals. A ceiling is a whole KiB, so its byte value i
 
 The keeper build reads only the top-level keys and the `boot` block. It never reads the `devPreview` block, and it never reads that block's `bootAllowanceKiB` (4 KiB). So the boot ceiling for this build is 1,213 KiB, not 1,217 KiB.
 
-The entry chunk and the largest chunk are the same file, so the same 236 B is the whole margin on that file.
+The entry chunk and the largest chunk are the same file, so the same 151 B is the whole margin on that file. The two entry rows were re-measured on 2026-12-14 after the ceiling came back down (§6); the other rows are the `e09c6fa82` reading this page was written from and were not re-taken in that run.
 
 ## 2. Before today's two raises
 
@@ -83,7 +83,7 @@ Exit code 0. The byte figures in §1 come from reading `dist/assets` and `dist/s
 | Circular static chunk imports (0 found / 0 allowlisted) | PASS |
 | Chunk count 110 ≤ 112 | PASS |
 | Static edges 619 ≤ 641 | PASS |
-| Largest chunk 373 ≤ 373 KiB | PASS (236 B of room) |
+| Largest chunk 372 ≤ 372 KiB | PASS (151 B of room) |
 | Precache entries 130 ≤ 132 | PASS |
 | Precache size 4,346 ≤ 4,488 KiB | PASS |
 | Boot closure size 1,189 ≤ 1,213 KiB | PASS |
@@ -100,3 +100,29 @@ Exit code 0. The byte figures in §1 come from reading `dist/assets` and `dist/s
 3. **`data prompts-prose 0 KiB`** — the prompt-prose chunk is not in this build's output. The gate derives its ceiling from `/prompts/**/*.md` (352 KiB) and passes at 0 KiB. Recorded as printed; not investigated.
 4. **The dev preview was not built here.** The dev-preview raise (373 → 374 KiB) is reported from the file's reason field and git history only. The user's brief calls the two raises "for one fix"; the history has two commits and two causes (the save-failure line at 07:32, then F10-7 at 21:45), and the keeper was only raised in the second.
 5. This branch changes one Markdown file only. No budget, ceiling, gate, deploy or workflow file was touched.
+
+## 6. 2026-12-14 — the entry ceiling came back down to 372 KiB
+
+Why: the F10-7 note said the import counting code could not leave the entry chunk. It could, and now
+does. The platform import already awaits `src/domain/syncAndExports.ts` (the `domain-backups` chunk)
+for `mergeWorkspaceSnapshots` above the write, so the receipt never waits on a new chunk load.
+`countPlatformImportGained`, `countPlatformImportAddedRecords` and `describePlatformImportComplete`
+moved there, which freed 849 B, and the two copies of the import conflict card became one
+`describeImportConflictCard` in `src/domain/animalConflicts.ts`, which freed 402 B. The ceiling was
+then set to the tightest number that passes, measured first.
+
+| Item | On `e09c6fa82` (this page) | On `main` 2026-12-14, after the move |
+| --- | --- | --- |
+| Keeper entry-chunk ceiling | 373 KiB (381,952 B) | **372 KiB (380,928 B)** |
+| Keeper entry chunk, measured | 381,716 B (372.77 KiB) | **380,777 B (371.85 KiB)** |
+| Keeper entry-chunk slack | 236 B | **151 B** |
+| Dev preview entry-chunk ceiling | 374 KiB (382,848 B) | **373 KiB (381,952 B)** |
+| Dev preview entry chunk, measured | 382,455 B (373.49 KiB) | **381,574 B (372.63 KiB)**, 378 B left |
+
+Re-measured with `npm ci`, `npm run build` (base `/`) and `npm run verify:chunks` for the keeper
+direction, and `GITHUB_REPOSITORY=AskKim/A3-5 DEV_PAGES_REPO=AskKim/A3-5 npx vite build --base /A3-5/`
+then `npx tsx scripts/verify-chunk-graph.ts` for the dev preview. The rest of §1 was not re-taken:
+the keeper build printed 110 chunks, 629 static edges, 130 precache entries / 4,380 KiB and boot 26
+chunks / 1,189 KiB on that tree, so those cells moved slightly with `main` and every one still passes.
+`docs/agent/state/BUDGET_DIRECTIONS.md` carries the same two caps, and
+`docs/agent/state/entry-chunk-room-2026-12-14.md` is the state page of the job.
