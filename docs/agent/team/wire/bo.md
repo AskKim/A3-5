@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 18:11 CST — bo
+
+- Did: Closed the last two-tab data loss: a one-click whole-record save (Mark Attention Resolved, Save Inferred Alleles) now compares with the copy the other tab saved, keeps a field only that tab changed, and refuses a field changed in both with a plain toast instead of replacing the newer record. The editor path was already honest at 604c71fc9; I drove it in two Chromium tabs at 390 on the built app and tab B kept its typing with the warning, while the device kept tab A's name. Two new checks failed on the old code and pass now; 95 tests green across the two-tab, animals-crud and profile suites; tsc 0; verify:gates PASS; keeper entry chunk 382,312 B of 382,976 B, so no ceiling and no lazy split.
+- Ref: commit ccf92ccb7, docs in the landing that carries this entry
+- Do not repeat: Do not add a whole-record animal save that writes a row built from the tab's snapshot without a base: the store takes the copy the tab had on screen as its base. addCareLogAction, commitBenchEntryAction, useEntityAdapters and the parent-link child row still write adapter.saveAnimal directly and are not compared yet; give them the same base rather than raising largestChunkKiB.
+
 ### 2026-12-14 17:37 CST — bo
 
 - Did: Re-read the phone list's safe and wait marks against the build the preview serves today, made 2026-12-14 23:27 GMT from tip 1762f1b55: steps 5, 9 and 10 are safe, step 8 stays wait because the two-tab late save is fixed in no build yet.
