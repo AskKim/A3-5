@@ -12,7 +12,7 @@
  * the screen keeps the same `useMemo` wrappers and dependency arrays, so hook order, sort stability
  * and every threshold (page size, window bounds, conflict priority) are unchanged.
  */
-import type { Animal } from '../../domain/models';
+import type { Animal, SpeciesProfile } from '../../domain/models';
 import type { AnimalCarrierLineageAnalysis, HerdCarrierFilterMode } from '../../domain/carrierGenetics';
 import { analyzeAnimalCarrierLineage, doesAnimalMatchCarrierFilter } from '../../domain/carrierGenetics';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
@@ -27,7 +27,12 @@ import {
   isAnimalAvailableForSale,
   isAnimalCullPending,
   isSampleRecordAnimal,
+  resolveAgeStatus,
+  todayDateIso,
 } from '../../domain/models';
+
+/** A species' junior-age line, or nothing when the herd screen has no profile to give. */
+type JuniorAgeProfile = Pick<SpeciesProfile, 'name' | 'juniorAgeMonths'>;
 
 /**
  * One analysis per unchanged animal, kept across renders. The herd screen derives a carrier map on
@@ -67,6 +72,28 @@ export function animalInHerdScope(
   return isAnimalActive(animal);
 }
 
+/**
+ * The age chip an animal belongs to. Exactly one group applies to every animal, so the three age
+ * chips add up to the status scope instead of overlapping it. `Junior` is the record's own status;
+ * a `Kit` crosses to `Junior` on its species' junior age, the birthday-month line
+ * `promoteAgedKits` writes at the next load. A record with no profile or no usable birth date
+ * stays the status the keeper gave it.
+ */
+export type HerdAgeGroup = 'Kit' | 'Junior' | 'Adult';
+
+export function resolveHerdAgeGroup(
+  animal: Pick<Animal, 'status' | 'birthDateIso'>,
+  speciesProfile?: JuniorAgeProfile | null,
+  referenceDateIso: string = todayDateIso()
+): HerdAgeGroup {
+  if (animal.status === 'Junior') return 'Junior';
+  if (animal.status !== 'Kit') return 'Adult';
+  if (!speciesProfile) return 'Kit';
+  return resolveAgeStatus(animal.birthDateIso, speciesProfile, referenceDateIso) === 'Junior'
+    ? 'Junior'
+    : 'Kit';
+}
+
 /** One breed in a species herd, with how many animals carry it. */
 export interface HerdBreedOption {
   /** The breed text exactly as the herd spells it, used as the filter value. */
@@ -96,6 +123,7 @@ export interface HerdFilterTabCounts {
   femaleCount: number;
   kitCount: number;
   juniorCount: number;
+  adultCount: number;
   activeCount: number;
   cullCount: number;
   forSaleCount: number;
@@ -112,12 +140,15 @@ export interface HerdFilterTabCounts {
 export function countHerdFilterTabCounts(
   animals: Animal[],
   withdrawalByAnimalId: Map<string, AnimalWithdrawalEvaluation>,
-  statusFilter: HerdStatusFilter
+  statusFilter: HerdStatusFilter,
+  speciesProfile?: JuniorAgeProfile | null,
+  todayIso: string = todayDateIso()
 ): HerdFilterTabCounts {
   let male = 0;
   let female = 0;
   let kit = 0;
   let junior = 0;
+  let adult = 0;
   let active = 0;
   let cull = 0;
   let forSale = 0;
@@ -143,8 +174,10 @@ export function countHerdFilterTabCounts(
     if (!animalInHerdScope(a, statusFilter)) continue;
     if (a.sex === 'Male') male++;
     else if (a.sex === 'Female') female++;
-    if (a.status === 'Kit') kit++;
-    if (a.status === 'Junior') junior++;
+    const age = resolveHerdAgeGroup(a, speciesProfile, todayIso);
+    if (age === 'Kit') kit++;
+    else if (age === 'Junior') junior++;
+    else adult++;
     if (isAnimalAvailableForSale(a)) forSale++;
     if (doesAnimalNeedAttention(a)) needsAttention++;
     if (a.needsFixLater) needsFix++;
@@ -155,6 +188,7 @@ export function countHerdFilterTabCounts(
     femaleCount: female,
     kitCount: kit,
     juniorCount: junior,
+    adultCount: adult,
     activeCount: active,
     cullCount: cull,
     forSaleCount: forSale,
@@ -189,6 +223,9 @@ export interface HerdFilterAndSortInputs {
   sortBy: HerdSortOption;
   /** Exact breed text to scope to, or `''` for every breed. */
   breedFilter?: string;
+  /** The species' junior-age line and today, so an age chip's rows match its count. */
+  speciesProfile?: JuniorAgeProfile | null;
+  todayIso?: string;
   hasCarrierFilter: boolean;
   carrierFilterMode: HerdCarrierFilterMode;
   carrierTraitQuery: string;
@@ -205,6 +242,8 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
     filterKey,
     sortBy,
     breedFilter = '',
+    speciesProfile = null,
+    todayIso = todayDateIso(),
     hasCarrierFilter,
     carrierFilterMode,
     carrierTraitQuery,
@@ -219,8 +258,14 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
     if (breedKey && (a.breed || '').trim().toLowerCase() !== breedKey) return false;
     if (filterKey === 'Male' && a.sex !== 'Male') return false;
     if (filterKey === 'Female' && a.sex !== 'Female') return false;
-    if (filterKey === 'Kit' && a.status !== 'Kit') return false;
-    if (filterKey === 'Junior' && a.status !== 'Junior') return false;
+    // The three age chips share one rule with their counts, so no two chips hold one animal and
+    // no scoped animal sits outside them.
+    if (
+      (filterKey === 'Kit' || filterKey === 'Junior' || filterKey === 'Adult') &&
+      resolveHerdAgeGroup(a, speciesProfile, todayIso) !== filterKey
+    ) {
+      return false;
+    }
     if (filterKey === 'ForSale' && !isAnimalAvailableForSale(a)) return false;
     if (filterKey === 'Withdrawal' && !withdrawalByAnimalId.get(a.id)?.isActive) return false;
     if (filterKey === 'NeedsAttention' && !doesAnimalNeedAttention(a)) return false;
