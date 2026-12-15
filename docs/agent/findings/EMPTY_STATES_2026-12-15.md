@@ -11,7 +11,7 @@ An empty state is what a screen or panel shows when it has nothing to list. A go
 
 I changed no code, no gate, no ceiling and no count. This is a look-and-record job.
 
-**The count so far:** 17 empty states on 7 screens. 1 fails.
+**The count so far:** 20 empty states on 8 screens. 2 fail.
 
 ### Herd
 
@@ -83,6 +83,18 @@ Reached on a fresh Rabbit-only workspace, Tasks, with the `Open` and `Done` filt
 | 16 | Open filter empty: fresh workspace, Tasks, `Open`. | `No chores here — add one above and it joins the hub board.` | **Pass.** Names the cause and the `Add a chore` button above it. | [390](../state/empty-states-2026-12-15/18-tasks-open-empty-390.png) · [1280](../state/empty-states-2026-12-15/18-tasks-open-empty-1280.png) |
 | 17 | Done filter empty: fresh workspace, Tasks, `Done`. | `No chores are ticked off yet.` | **Pass.** Names the filter state; `Open`, `Done` and `All` stay on screen. | [390](../state/empty-states-2026-12-15/19-tasks-done-empty-390.png) · [1280](../state/empty-states-2026-12-15/19-tasks-done-empty-1280.png) |
 
+### Reports
+
+Reached on a fresh Rabbit-only workspace with the `reports` module override on, Reports. Reports is hidden in the keeper build. The row-search state has one saved Doe.
+
+| # | State and how I reached it | Exact words on screen | Verdict | Screenshots |
+| --- | --- | --- | --- | --- |
+| 18 | Empty report table: fresh workspace, Reports, `Rabbit Roster Report`. | `No rabbit records matched this report.` | **Fail.** It says there are no records, but not why (the herd is empty) or what to do next (add an animal in Herd). It is the same generic sentence for every report. | [390](../state/empty-states-2026-12-15/20-reports-table-empty-390.png) · [1280](../state/empty-states-2026-12-15/20-reports-table-empty-1280.png) |
+| 19 | Report catalogue search no match: fresh workspace, Reports, directory search `zzz`. | `No report templates matched “zzz”.` + `Show all 28 reports` | **Pass.** Names the search and gives a way back to all reports. | [390](../state/empty-states-2026-12-15/21-reports-catalog-search-no-match-390.png) · [1280](../state/empty-states-2026-12-15/21-reports-catalog-search-no-match-1280.png) |
+| 20 | Report rows search no match: one Doe saved, `Rabbit Roster Report`, row search `zzz`. | `No rows in Rabbit Roster Report matched "zzz".` + `Reset Filters` | **Pass.** Names the report and the search text, and gives a reset button. | [390](../state/empty-states-2026-12-15/22-reports-row-search-no-match-390.png) · [1280](../state/empty-states-2026-12-15/22-reports-row-search-no-match-1280.png) |
+
+**Not reached:** the zero-species branch in `ReportsScreen` (`No species added yet…`) cannot be reached from the UI because the last species cannot be removed; the species editor refuses with `At least one species must remain in your workspace.` It is not counted.
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 ### Method
@@ -95,7 +107,7 @@ Reached on a fresh Rabbit-only workspace, Tasks, with the `Open` and `Done` filt
 - Module overrides: browser-local `pedigree.dev.moduleStatusOverrides.v1` set to `shows`, `e-legs`, `reports`, `economics`, `admin` active. Settings also turns `calendar` active. Economics turns `youth-4h-books` active and leaves `youth-ffa-books` hidden.
 - Navigation: client-side `history.pushState({pedigreeRoute: r}, '', pathname)` plus a `popstate` event. Full reloads on hidden routes were avoided because they can trip the startup crash-loop guard.
 - One Doe is saved through the real Add Rabbit form for states that need a record. No fixture or direct store write is used.
-- Source anchors: `src/components/herd/HerdListCard.tsx` (empty herd, filter and search copy), `src/components/HerdScreen.tsx` (status select and filter chips), `src/components/herd/HerdCareJournal.tsx` (care journal), `src/components/herd/AnimalProfileView.tsx` (breeding panel and `Unknown / Foundation` parent slots), `src/components/breeding/PairingLoggerSection.tsx` (empty-herd note and chore hint), `src/domain/taskMaster.ts` (the always-on weaning chore that makes the no-milestones hint unreachable), `src/components/breeding/BreedingLedgerSection.tsx` (ledger empty and filtered copy), `src/components/speciesDashboard/SpeciesShowsList.tsx` (empty shows list), `src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx` (show-string picker), `src/components/ShowsScreen.tsx:713` (passes all animals as active), `src/components/ELegsScreen.tsx` (empty herd, empty row fields, certificate instruction), `src/components/TasksScreen.tsx` (empty list and Done filter).
+- Source anchors: `src/components/herd/HerdListCard.tsx` (empty herd, filter and search copy), `src/components/HerdScreen.tsx` (status select and filter chips), `src/components/herd/HerdCareJournal.tsx` (care journal), `src/components/herd/AnimalProfileView.tsx` (breeding panel and `Unknown / Foundation` parent slots), `src/components/breeding/PairingLoggerSection.tsx` (empty-herd note and chore hint), `src/domain/taskMaster.ts` (the always-on weaning chore that makes the no-milestones hint unreachable), `src/components/breeding/BreedingLedgerSection.tsx` (ledger empty and filtered copy), `src/components/speciesDashboard/SpeciesShowsList.tsx` (empty shows list), `src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx` (show-string picker), `src/components/ShowsScreen.tsx:713` (passes all animals as active), `src/components/ELegsScreen.tsx` (empty herd, empty row fields, certificate instruction), `src/components/TasksScreen.tsx` (empty list and Done filter), `src/components/ReportsScreen.tsx` (generic table empty, catalogue search, row search), `src/domain/reportGenerators.ts` (generic `No {species} records matched this report.`), `src/components/SpeciesEditorModal.tsx` (last species cannot be removed).
 
 ### Counts
 
@@ -108,4 +120,5 @@ Reached on a fresh Rabbit-only workspace, Tasks, with the `Open` and `Done` filt
 | Shows | 2 | 2 | 0 |
 | Legs | 2 | 2 | 0 |
 | Tasks | 2 | 2 | 0 |
-| **Total so far** | **17** | **16** | **1** |
+| Reports | 3 | 2 | 1 |
+| **Total so far** | **20** | **18** | **2** |
