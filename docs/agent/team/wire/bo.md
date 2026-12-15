@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 03:33 CST — bo
+
+- Did: Added the three-shape reply block to docs/agent/rules/AGENT_READING_MAP.md before the reading order: AR: brief -> DONE / OPEN / NEED only; WO: brief -> ALIGNED on line 1, the work order name, complete; any other brief -> the full owner block; self-check if the reply would start with ALIGNED on an AR: brief, or with a closing block, it is wrong. Docs only; no rule meaning changed.
+- Ref: Commit 3d7e984d8 on branch freebuff/922d914d0edc9d6a80470fa3; npm run audit:docs -- --check, npm run verify:readmes, npm run verify:dual-audience and npm run verify:gates all PASS.
+- Do not repeat: Fresh chats must read the reply-shape block before writing; landing waits for main tip CI green. Nothing waits on Kim.
+
 ### 2026-12-15 03:29 CST — bo
 
 - Did: Fixed export destination copy and cold-store keeper wording from the 2026-12-15 cold-store walk (sections 1 and 5): the hub heading is Downloadable System Archives with a plain line naming the browser's Downloads folder, Files → Downloads on a phone and a copy step; every hub export toast says Saved <file> to your browser's Downloads folder; the offload toast and prompt say animals leave the active herd and give Import / Export Hub → Offloaded animals → Restore to Active; the hub button and modal are named Offloaded animals with the path back, browser-storage and site-data-clear note, and visible Download text.
