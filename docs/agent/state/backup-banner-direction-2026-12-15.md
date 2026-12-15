@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Chat:** Freebuff, chat folder `76ea3e02d5a6ef96ebe83198`.
 **Branch:** `fix/backup-banner-direction-2026-12-15`, cut from fresh `origin/main` `981c54ea1` (2026-12-15).
 **Code commit:** `c64429509` (`fix(backup): stop sending the hub to the hub for the .ZIP button`).
-**Fresh main merged:** `19fa886ad` at merge `9116a7ce5`; follow-up fixture commit `a9ab1db8c`.
+**Fresh main merged:** `19fa886ad` at merge `9116a7ce5`, then `15ddf3ece` at merge `e1c85de5f`; follow-up fixture commit `a9ab1db8c`; KB rebuild `0e94b33e4`.
 **Audit row:** C13 in `docs/agent/AUDIT_SWEEP_2026-12-14.md`.
 
 ## PART 1 — FOR HUMANS
@@ -128,7 +128,7 @@ touched. The sentence lives in the existing `src/domain/backupStatus.ts` module 
 | --- | --- | --- | --- | --- |
 | Fresh `origin/main` `981c54ea1` (before) | `index-Cpl12n15.js` | 379,337 B | 1,591 B | — |
 | Branch `c64429509` (after fix) | `index-aNaSq_kE.js` | 379,337 B | **1,591 B** | **0 B** |
-| Merged tree after fresh `origin/main` `19fa886ad` (at `9116a7ce5` + fixture `a9ab1db8c`) | `index-nDGvQmue.js` | 379,477 B | **1,451 B** | −140 B vs job baseline; other chats' landed commits account for the change, this branch's own delta is 0 B |
+| Merged tree after fresh `origin/main` `15ddf3ece` (at `e1c85de5f` + KB `0e94b33e4`) | `index-BVmR79xp.js` | 379,477 B | **1,451 B** | −140 B vs job baseline; other chats' landed commits account for the change, this branch's own delta is 0 B |
 
 `npm run build` exit 0 on branch and merged tree; `npm run verify:chunks` PASS (branch: 107 chunks,
 626 static edges, 0 cycles, largest code chunk 371 KiB, precache 127 entries / 4378 KiB, boot 25
