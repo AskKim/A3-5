@@ -15,10 +15,7 @@
  */
 
 import { useSyncExternalStore } from 'react';
-import {
-  PHONE_TREE_VIEWPORT_MAX_WIDTH,
-  type PedigreeScreenProps,
-} from './pedigree/pedigreeTypes';
+import type { PedigreeScreenProps } from './pedigree/pedigreeTypes';
 import { usePedigreeScreenBindings } from './pedigree/usePedigreeScreenBindings';
 import { PedigreeControlsPanel } from './pedigree/PedigreeControlsPanel';
 import { PedigreeCanvas } from './pedigree/PedigreeCanvas';
@@ -29,8 +26,8 @@ import { PedigreeLinkParentDialog } from './pedigree/PedigreeLinkParentDialog';
 import { BlankTemplatePrintPreview } from './pedigree/BlankTemplatePrintPreview';
 import { PedigreeEmptyState } from './pedigree/PedigreeEmptyState';
 
-/** Phone width is the same 640 px line the opening zoom uses (`PHONE_TREE_VIEWPORT_MAX_WIDTH`). */
-const PHONE_ORDER_QUERY = `(max-width: ${PHONE_TREE_VIEWPORT_MAX_WIDTH - 0.02}px)`;
+/** Phone width: the same 640 px line Tailwind's `sm` uses on the chart classes. */
+const PHONE_ORDER_QUERY = '(max-width: 639.98px)';
 
 function phoneOrderMediaQuery(): MediaQueryList | null {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return null;
