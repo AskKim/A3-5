@@ -98,9 +98,9 @@ record or strands a friend.
 | C16 | The first read on a desktop was `Tier 5 · ~8 GB browser RAM · 4 CPU threads · 3586 MB` | Setup, 1280 | Medium | **CLOSED** by `2ad0df8db`: the card leads with plain words and keeps the measured numbers under `Measured here` | W21; register row `decision-first-run-device-card` |
 | C17 | The marketing paragraph, the pre-alpha warning and the stats strip all come before `Your Livestock` | Home, landed | Low | open | W22 |
 | C18 | A six-line `Backups & Portability` paragraph sits above a one-line memo | Memo | Low | open | W23 |
-| C19 | `Multi-Weighed`, `Active Juniors`, `Largest Litter Cohort`, `All Sexes` carry no explanation | Growth & Survival Lab | Low | open | W24 |
+| C19 | `Multi-Weighed`, `Active Juniors`, `Largest Litter Cohort`, `All Sexes` carry no explanation | Growth & Survival Lab (module hidden by HIDE-GROWTH-1, 2026-12-15) | Low | moot while hidden | W24 |
 | C20 | Body condition offers `1`–`5` and `Custom (e.g. 1–9)` under them: two scales in one control | Bench | Low | open | W25 |
-| C21 | Bench, Growth, Memo and Import / Export are not in the top bar | Top navigation, 1280 | Low | open | W26 |
+| C21 | Bench, Memo and Import / Export are not in the top bar (Growth is hidden by HIDE-GROWTH-1, 2026-12-15) | Top navigation, 1280 | Low | open | W26 |
 
 ### What is left before the tag
 

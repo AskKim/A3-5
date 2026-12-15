@@ -101,6 +101,8 @@ There is also a third meaning of the word already in the app: a pelt grade calle
 
 Hidden on `73e3177db`: herdboss, evans-importer, pedigree-cards, cage-cards, binder-export, report-dto, ocr-parser, p2p-sync, cloud-sync, documentation, feed, economics, crm, reports, journal, judge, genetics, shows, e-legs, leg-entry, calendar, healthReference, binder, qr-codes, youth-4h-books, youth-ffa-books. Admin is compiled per build: hidden in the keeper build, active in the owner's preview.
 
-Active: dashboard, herd, bench, breeding, growth, pedigree, memo, tasks, import and export, pedigree print, backup vault, the CSV paths, the ICS calendar, prompts, suggestions, the hider helper, workflows and the development console.
+Later rulings also hid `wool` (WOOL-HIDE-1) and `growth` (HIDE-GROWTH-1) on 2026-12-15.
+
+Active: dashboard, herd, bench, breeding, pedigree, memo, tasks, import and export, pedigree print, backup vault, the CSV paths, the ICS calendar, prompts, suggestions, the hider helper, workflows and the development console.
 
 Every module in the chart carries a suite, so "tested" is no evidence of finished: the calendar, the shows and the CRM are tested, and still parked.

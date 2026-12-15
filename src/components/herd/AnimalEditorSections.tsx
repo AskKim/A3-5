@@ -958,7 +958,6 @@ export function AnimalEditorLineageParents({
   damCandidates,
   currentDamObj,
   hasMismatchedCurrentDam,
-  parentCrossbreedWarnings,
 }: {
   baseId: string;
   speciesProfile: SpeciesProfile;
@@ -976,8 +975,6 @@ export function AnimalEditorLineageParents({
   damCandidates: Animal[];
   currentDamObj: Animal | undefined;
   hasMismatchedCurrentDam: boolean;
-  /** Parent id -> the crossbreed reason it is not the best fit. Warn only: the choice stays open. */
-  parentCrossbreedWarnings?: ReadonlyMap<string, string>;
 }) {
   return (
           <div className="border-t border-[var(--workspace-border)] pt-4 space-y-3">
@@ -1047,7 +1044,6 @@ export function AnimalEditorLineageParents({
                       <option key={c.id} value={c.id}>
                         {c.name} {c.tattoo ? `(${c.tattoo})` : ''}
                         {isAnimalArchived(c) ? ' [Archived]' : ''}
-                        {parentCrossbreedWarnings?.has(c.id) ? ' ⚠' : ''}
                       </option>
                     ))}
                   </select>
@@ -1096,7 +1092,6 @@ export function AnimalEditorLineageParents({
                       <option key={c.id} value={c.id}>
                         {c.name} {c.tattoo ? `(${c.tattoo})` : ''}
                         {isAnimalArchived(c) ? ' [Archived]' : ''}
-                        {parentCrossbreedWarnings?.has(c.id) ? ' ⚠' : ''}
                       </option>
                     ))}
                   </select>
@@ -1110,19 +1105,6 @@ export function AnimalEditorLineageParents({
               </div>
             </div>
 
-            {/* One note for the chosen pair: the reason can name either parent, so showing it under
-                both pickers read as two problems and cropped the option text. */}
-            {(() => {
-              const chosenWarning =
-                (sireId && parentCrossbreedWarnings?.get(sireId)) ||
-                (damId && parentCrossbreedWarnings?.get(damId)) ||
-                '';
-              return chosenWarning ? (
-                <p className="text-[11px] text-[var(--workspace-terracotta)] font-medium">
-                  Crossbreed check: {chosenWarning} You can still keep this choice.
-                </p>
-              ) : null;
-            })()}
           </div>
   );
 }
