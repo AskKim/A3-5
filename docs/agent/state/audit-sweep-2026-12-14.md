@@ -20,11 +20,19 @@ at tip `1762f1b55`. The four F10 fixes that landed today are named by the merge 
 each: `1aa753f32` (F10-2), `e09c6fa82` (F10-7), `dfc0e6aed` (F10-3), `ae455c3b2`
 (F10-4), `ce6dfd4fc` (F10-5).
 
-**What is in flight.** Nothing. Two docs pages only, on branch
-`audit-sweep-2026-12-14`, cut from `origin/main` `1762f1b55` and pushed.
+**What is in flight.** Nothing. Two docs pages only, on the branch
+`audit-sweep-2026-12-14`, cut from `origin/main` `1762f1b55`. The branch lands through the
+merge train.
 
-**What waits on whom.** The branch waits for the merge train; this chat did not land it, by
-the brief. The owner's own rows that the sweep found still open wait on her word, not on
+**One row was corrected on 2026-12-15.** C2 said the sex counters include the kits and
+`Kits` counts them again, so the herd double counts. That was wrong, and it was proved
+wrong against the code: `Bucks` and `Does` are the app's sex words, the chips are filters
+that overlap on purpose, each chip's count uses its own list's rule, and no screen adds the
+three. The real and smaller defect was reading the row at phone width, and
+`fix/kit-double-count` fixes it with one `Filter:` label and no count change. The sweep page
+now says that in its one-line answer and in its C2 row.
+
+**What waits on whom.** Nothing on this branch. The owner's own rows that the sweep found still open wait on her word, not on
 code: money on a screen, the restore prompt's count, four saved fields with no screen, a
 blank six-generation sheet, and the breed-alias ruling.
 
@@ -61,7 +69,7 @@ or *not re-proved* for that reason. A later run with a working browser completes
 without re-reading the code: the cause of each is named in its cell.
 
 **The counts, so a later run can check them:** 7 F10 rows (6 fixed, F10-6 open), 18
-can-waits (17 open, C7 fixed), 5 owner rows (4 open, 1 stale), 5 open lines on `findings/`
+can-waits (16 open, C7 fixed, C2 corrected on 2026-12-15), 5 owner rows (4 open, 1 stale), 5 open lines on `findings/`
 pages (one shared with an owner row), 2 `findings/` pages fully closed, 1 page too big for
 one sitting (`V4_ENGINE_SHAPE_SURVEY.md`, V4 architecture) and 4 pages with no row to judge.
 

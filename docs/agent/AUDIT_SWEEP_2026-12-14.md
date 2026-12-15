@@ -23,8 +23,9 @@ the tip's own source.
 
 ### The one-line answer
 
-Twenty-six rows are open. One is a row that was never fixed, four wait on your word, and
-twenty-one are small things a keeper meets and gets past.
+Twenty-five rows are open — C2 is not one of them any more; its row says why. One is a row
+that was never fixed, four wait on your word, and twenty are small things a keeper meets and
+gets past.
 
 ### What is still open, in plain words
 
@@ -34,9 +35,12 @@ twenty-one are small things a keeper meets and gets past.
   make the same file, two make the same page. A keeper holding the pedigree cannot tell
   which one to send a buyer and which to print. Cost: one guess at the one moment they
   want to show an animal off. *This is the only F10 row still open.*
-- **C2, the herd counters.** The sex counters include the kits, and `Kits` counts the same
-  animals again. A doe with three kits shows as four does, and the litter is counted
-  twice. Cost: a keeper cannot tell breeding stock from young stock at a glance.
+- **C2, the herd chips at phone width.** The chip row wraps at a narrow width, so
+  `Kits (3)` sits under `Does (3)` and reads like a fourth pile, and no word says the chips
+  are filters. Cost: a keeper could take them for a stock split. *Corrected 2026-12-15: this
+  row used to say the sex counters include the kits and `Kits` counts them again, so the
+  herd double counts. That was wrong — see the C2 row in PART 2 for the lines that prove
+  it.*
 - **C5, `Register First Rabbit` on the dashboard.** It goes to the herd screen and stops.
   The keeper must find and press a second button. Cost: the very first action of a new
   workspace takes two presses and one guess.
@@ -133,7 +137,7 @@ not re-judged. The eighteen can-waits were judged.
 | Id | The row's own words | State | Proof at `1762f1b55` |
 | --- | --- | --- | --- |
 | C1 | The first herd row starts ~770 px down; at 844 px tall no animal is on screen | **OPEN — not looked at** | The order that causes it is unchanged: `src/components/HerdScreen.tsx` renders the status select and the chip row at `:1179-1219` above the list. No layout change to the banner, species picker, search or toolbar is in the tree. Not measured at this tip: no browser here |
-| C2 | `Bucks` and `Does` count the litter, and `Kits` counts it again | **OPEN** | `src/components/herd/herdSelectors.ts:124-128`: `if (a.sex === 'Male') male++ … if (a.status === 'Kit') kit++` — one animal increments both. Rendered at `HerdScreen.tsx:1199-1202` |
+| C2 | The chip row wraps at phone width, so `Kits (3)` sits under `Does (3)` and reads like a fourth pile; no word says the chips are filters | **CORRECTED 2026-12-15 — not a count defect; the reading was the defect, and it is fixed on `fix/kit-double-count`** | `Bucks` and `Does` are the app's SEX words (`maleLabel` / `femaleLabel`, `src/domain/models/speciesPresets.ts:27-28`), used wherever a keeper picks a sire or a sex. The chips are filters that overlap on purpose: `Bucks` shows every male row including kits, `Kits` shows every kit, `Juniors` shows every junior. Each chip's count uses the same predicate its list uses (`src/components/herd/herdSelectors.ts:121-129`), so no chip lies, and no screen adds bucks + does + kits anywhere. The fix is one `Filter:` label on the chip row (`src/components/HerdScreen.tsx:1197-1201`); counts untouched. **The earlier claim is withdrawn:** two counters do increment on one animal, but the counters are filters, not parts of a whole, so there is no double count to fix |
 | C3 | `Juniors (0)` drops to a second line by itself | **OPEN — not looked at** | The chip is still in a `flex flex-wrap` row after `Kits` (`HerdScreen.tsx:1219`); wrapping depends on width, so it needs the screen. Not measured |
 | C4 | `Add Rabbit` and `Register First Rabbit` sit one above the other and open the same form | **OPEN** | `src/components/herd/HerdListCard.tsx:113` renders `Register First {species}` when `animals.length === 0`, and the herd's own `Add Rabbit` control is rendered in the same screen |
 | C5 | `Register First Rabbit` on the dashboard goes to `/herd/` and stops | **OPEN** | `src/components/SpeciesDashboardScreen.tsx:761-766`: `onClick={() => onNavigate('herd')}` — it navigates and opens no form |
