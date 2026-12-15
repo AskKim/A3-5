@@ -310,6 +310,7 @@ export function HerdCareJournal({
                   type="button"
                   disabled={showLegSubmitLock.isSubmitting}
                   aria-busy={showLegSubmitLock.isSubmitting}
+                  aria-describedby="show-leg-save-note"
                   onClick={() => void recordShowLeg()}
                   className="min-h-[44px] px-3 py-2 rounded-lg border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)]/50 text-[var(--workspace-ink)] hover:brightness-105 text-xs font-semibold inline-flex items-center justify-center gap-1.5 text-left disabled:opacity-65 disabled:pointer-events-none"
                 >
@@ -326,6 +327,13 @@ export function HerdCareJournal({
                 <span className="text-[11px] font-medium tabular-nums text-[var(--workspace-muted)]">
                   {currentLegCount} {currentLegCount === 1 ? 'leg' : 'legs'} now
                 </span>
+                <p
+                  id="show-leg-save-note"
+                  className="w-full text-[11px] leading-relaxed text-[var(--workspace-muted)]"
+                >
+                  Saves the leg now as its own entry. Save Entry saves the form; leaving this alone
+                  adds no leg.
+                </p>
               </div>
             )}
           </div>
