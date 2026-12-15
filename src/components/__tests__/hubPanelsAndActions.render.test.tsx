@@ -172,7 +172,9 @@ describe('useHubBackupActions', () => {
     await waitFor(() => expect(downloaded.textChunks).toHaveLength(1));
     const [fileName] = downloaded.textChunks[0] as [string];
     expect(fileName).toMatch(/^pedigree-records-only-[\d-]+\.json$/);
-    expect((await screen.findByRole('status')).textContent).toMatch(/Downloaded lightweight records-only/);
+    expect((await screen.findByRole('status')).textContent).toMatch(
+      /Saved lightweight records-only JSON to your browser's Downloads folder/
+    );
   });
 
   it('asks before a heavy complete-archive export on a small device', async () => {

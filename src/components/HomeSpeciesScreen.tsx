@@ -50,7 +50,7 @@ import {
   WorkspaceTask,
   countSpeciesTestingRecords,
   formatReadableDate,
-  isAnimalArchived,
+  linkedAnimalStatusLabel,
   pluralizeSpeciesLabel,
   todayDateIso,
   countOpenTasks,
@@ -143,19 +143,13 @@ export function HomeSpeciesScreen({
   }, [snapshot]);
   const showSummaryGrid = snapshot.settings.showHomeSummaryGrid !== false;
 
-  const archivedIdSet = useMemo(
-    () => new Set(snapshot.animals.filter((a) => isAnimalArchived(a)).map((a) => a.id)),
-    [snapshot.animals]
-  );
   const ignoredTaskIdSet = useMemo(
     () => new Set(snapshot.settings.ignoredTaskIds || []),
     [snapshot.settings.ignoredTaskIds]
   );
 
-  const activeTasks = useMemo(
-    () => snapshot.tasks.filter((t) => !t.linkedAnimalId || !archivedIdSet.has(t.linkedAnimalId)),
-    [snapshot.tasks, archivedIdSet]
-  );
+  // A chore stays on Home after its animal is sold, archived or deleted; the row marks the animal.
+  const activeTasks = snapshot.tasks;
 
   const activeGestations = useMemo(
     () =>
@@ -1026,13 +1020,22 @@ export function HomeSpeciesScreen({
                           <div className="text-[11px] text-[var(--workspace-muted)] truncate">
                             {dueTasks
                               .slice(0, 2)
-                              .map((t) =>
-                                formatSystemTaskTitle(t, snapshot.settings.calendarSync, {
-                                  animals: snapshot.animals,
-                                  breedings: snapshot.breedings,
-                                  speciesProfiles: snapshot.speciesProfiles,
-                                })
-                              )
+                              .map((t) => {
+                                const linkedAnimal = t.linkedAnimalId
+                                  ? snapshot.animals.find((a) => a.id === t.linkedAnimalId)
+                                  : undefined;
+                                const status = linkedAnimalStatusLabel(linkedAnimal);
+                                const label = formatSystemTaskTitle(
+                                  t,
+                                  snapshot.settings.calendarSync,
+                                  {
+                                    animals: snapshot.animals,
+                                    breedings: snapshot.breedings,
+                                    speciesProfiles: snapshot.speciesProfiles,
+                                  }
+                                );
+                                return status ? `${label} (${status})` : label;
+                              })
                               .join(' · ')}
                             {dueTasks.length > 2 ? ` +${dueTasks.length - 2} more` : ''}
                           </div>

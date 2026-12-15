@@ -22,7 +22,7 @@
 import { ArrowLeft, CheckCircle2, Circle, ListChecks, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
-import { countOpenTasks, formatReadableDate, isTaskOpen, todayDateIso, type TaskCategory, type TaskPriority, type WorkspaceSettings, type WorkspaceTask } from '../domain/models';
+import { countOpenTasks, formatReadableDate, isTaskOpen, linkedAnimalStatusLabel, todayDateIso, type TaskCategory, type TaskPriority, type WorkspaceSettings, type WorkspaceTask } from '../domain/models';
 import { BreedingTickSheetPrintButton } from './breeding/BreedingTickSheetPrintButton';
 import { NewTaskForm } from './speciesDashboard/NewTaskForm';
 import { SaveFailureNotice } from './SaveFailureNotice';
@@ -92,6 +92,11 @@ export function TasksScreen({
   const visible = sorted.filter((task) =>
     filter === 'all' ? true : filter === 'done' ? !isTaskOpen(task) : isTaskOpen(task)
   );
+  const linkedStatusFor = (task: WorkspaceTask) =>
+    linkedAnimalStatusLabel(task.linkedAnimalId ? herdById.get(task.linkedAnimalId) : undefined);
+  const inactiveLinkedOpenCount = sorted.filter(
+    (task) => isTaskOpen(task) && Boolean(linkedStatusFor(task))
+  ).length;
 
   const submitTask = (event: React.FormEvent) => {
     event.preventDefault();
@@ -144,6 +149,14 @@ export function TasksScreen({
           Back to Workspace
         </button>
       </header>
+
+      {inactiveLinkedOpenCount > 0 && (
+        <p className="text-[11px] text-[var(--workspace-muted)]">
+          {inactiveLinkedOpenCount === 1
+            ? '1 open chore belongs to a sold or archived animal. It stays listed; close or delete it here.'
+            : `${inactiveLinkedOpenCount} open chores belong to sold or archived animals. They stay listed; close or delete them here.`}
+        </p>
+      )}
 
       <div className="flex flex-wrap items-center gap-2">
         {FILTERS.map((entry) => (
@@ -209,7 +222,9 @@ export function TasksScreen({
               : 'No chores here — add one above and it joins the hub board.'}
           </p>
         ) : (
-          visible.map((task) => (
+          visible.map((task) => {
+            const linkedStatus = linkedStatusFor(task);
+            return (
             <div key={task.id} className="p-3 sm:px-4 flex flex-wrap items-start gap-2.5">
               <button
                 type="button"
@@ -267,6 +282,11 @@ export function TasksScreen({
                       </span>
                     )
                   )}
+                  {linkedStatus && (
+                    <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] border border-[var(--workspace-border)] text-[var(--workspace-muted)] font-semibold">
+                      {linkedStatus}
+                    </span>
+                  )}
                 </div>
               </div>
               {pendingDeleteId === task.id ? (
@@ -306,7 +326,8 @@ export function TasksScreen({
                 </button>
               )}
             </div>
-          ))
+            );
+          })
         )}
       </section>
     </div>

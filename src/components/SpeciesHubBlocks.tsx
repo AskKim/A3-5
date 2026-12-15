@@ -9,7 +9,7 @@ import { evaluateSpeciesCagesOccupancy as evaluateSpeciesCagesOccupancy, CageAss
 import { formatSystemTaskTitle as formatSystemTaskTitle } from '../domain/calendarExport';
 import { buildFacilityBoardModel as buildFacilityBoardModel } from '../domain/facilityBoard';
 import { evaluateFeedInventorySummary as evaluateFeedInventorySummary } from '../domain/feedInventory';
-import { SpeciesHubBlockId as SpeciesHubBlockId, BreedingRecord as BreedingRecord, HousingUnitType as HousingUnitType, Animal as Animal, CageLocation as CageLocation, TaskCategory as TaskCategory, TaskPriority as TaskPriority, todayDateIso as todayDateIso } from '../domain/models';
+import { SpeciesHubBlockId as SpeciesHubBlockId, BreedingRecord as BreedingRecord, HousingUnitType as HousingUnitType, Animal as Animal, CageLocation as CageLocation, TaskCategory as TaskCategory, TaskPriority as TaskPriority, todayDateIso as todayDateIso, linkedAnimalStatusLabel as linkedAnimalStatusLabel } from '../domain/models';
 import { isBirthCheckTask as isBirthCheckTask, isPalpationTask as isPalpationTask } from '../domain/taskMaster';
 import { RouteErrorBoundary as RouteErrorBoundary, RouteLoadingFallback as RouteLoadingFallback } from '../utils/lazyRoute';
 import { useAsyncKeyedLock as useAsyncKeyedLock, useAsyncSubmitLock as useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
@@ -600,6 +600,9 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                 isOverdue={Boolean(isOverdue)}
                                 isHighlighted={isHighlighted}
                                 isRowBusy={isRowBusy}
+                                linkedAnimalStatus={linkedAnimalStatusLabel(
+                                  t.linkedAnimalId ? herdById.get(t.linkedAnimalId) : undefined
+                                )}
                                 onToggleComplete={() => {
                                   if (isHighlighted) store.setHighlightedTaskId(null);
                                   void taskToggleLock.runKeyLocked(t.id, () =>
