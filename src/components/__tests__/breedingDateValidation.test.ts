@@ -9,8 +9,10 @@ import { describe, expect, it } from 'vitest';
 import {
   DUE_BEFORE_BRED_MESSAGE,
   KINDLING_BEFORE_BREEDING_MESSAGE,
+  KINDLING_FUTURE_MESSAGE,
   dueBeforeBredError,
   isIsoDateBefore,
+  kindlingAfterTodayError,
   kindlingBeforeBreedingError,
 } from '../../domain/models/breedingDateRules';
 
@@ -36,5 +38,15 @@ describe('breeding date rules', () => {
     expect(dueBeforeBredError('2026-11-13', '2026-12-14')).toBeNull();
     expect(isIsoDateBefore('2026-01-01', '2026-11-13')).toBe(true);
     expect(isIsoDateBefore('not-a-date', '2026-11-13')).toBe(false);
+  });
+
+  it('refuses a kindling dated after today, with one plain sentence', () => {
+    expect(kindlingAfterTodayError('2026-12-25', '2026-12-15')).toBe(
+      'Kindling cannot come after today.'
+    );
+    expect(KINDLING_FUTURE_MESSAGE).toBe('Kindling cannot come after today.');
+    expect(kindlingAfterTodayError('2026-12-15', '2026-12-15')).toBeNull();
+    expect(kindlingAfterTodayError('2026-12-10', '2026-12-15')).toBeNull();
+    expect(kindlingAfterTodayError('', '2026-12-15')).toBeNull();
   });
 });

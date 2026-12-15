@@ -39,6 +39,10 @@ export const herdRoute = {
           store.setPedigreeAnimalId(id);
           navigate('pedigree');
         },
+        openBreeding: (id) => {
+          store.setPreselectedGrowthAnimalIds([id]);
+          navigate('breeding');
+        },
         requestedWithdrawalFocusNonce: requestedHerdWithdrawalNonce,
         consumeWithdrawalFocus: onConsumeWithdrawalFocus,
         openBench: () => navigate('bench'),
