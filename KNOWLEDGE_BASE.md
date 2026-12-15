@@ -121,14 +121,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 722 TypeScript/TSX/CSS files, 245,536 lines.
-- **Tests:** 735 test files, 200,352 lines, run by Vitest.
+- **Source files:** 722 TypeScript/TSX/CSS files, 245,578 lines.
+- **Tests:** 735 test files, 200,473 lines, run by Vitest.
 - **Module split:** 722 non-test modules — 78 reusable framework modules (engine, features, reusable utils) and 644 content-specific modules.
 - **npm scripts:** 126 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 300 | 101,665 |
+| `src/components/` | 300 | 101,718 |
 | `src/domain/` | 170 | 73,566 |
 | `src/storage/` | 48 | 21,923 |
 | `src/hooks/` | 67 | 18,121 |
@@ -138,7 +138,7 @@ claim to be current.
 | `src/features/` | 22 | 2,644 |
 | `src/App.tsx/` | 1 | 1,567 |
 | `src/native/` | 1 | 1,300 |
-| `src/index.css/` | 1 | 664 |
+| `src/index.css/` | 1 | 653 |
 | `src/sw.ts/` | 1 | 396 |
 | `src/main.tsx/` | 1 | 88 |
 | `src/virtualModules.d.ts/` | 1 | 25 |
@@ -1563,7 +1563,7 @@ usually a scar.
 
 | Date | Decision |
 | --- | --- |
-| 2026-12-14 | The herd chips `Bucks` / `Does` / `Kits` / `Juniors` are filters, not a breakdown. They keep their counts and their overlap, one `Filter:` label marks the row, and `Active (n)` and `Viewing x-y of n` stay the only totals. No selector and no chip membership changes. |
+| 2026-12-14 | The herd chips `Bucks` / `Does` / `Kits` / `Juniors` are filters, not a breakdown. They keep their counts and their overlap, and `Active (n)` and `Viewing x-y of n` stay the only totals. No selector and no chip membership changes. `0f209f9a5` grouped the chips under `Sex`, `Age` and `Flags`, and that grouping replaces the single `Filter:` label, because the groups name what each chip narrows and the chips still narrow; the proof is `0f209f9a5` and the 2026-12-14 regression walk (`docs/agent/REGRESSION_WALK_2026-12-14.md`). |
 | 2026-12-14 | The breed-spelling fix takes the small door for now: the Add form warns when a typed breed is a variety of a breed already in the herd (`New Zealand Red` beside `New Zealand`) instead of merging the two. An alias table stays a later path, taken once real records show the herd's spellings. |
 | 2026-12-14 | The import merge button prints no zero and names no total the write will not honour. Its `& N Records` clause shows only when the file brings breedings or care rows, and weights are not named on it until the preview can count them honestly. |
 | 2026-12-14 | The readiness number on the pedigree chart says what it counts: it reads `15 things to fix in the 3-gen tree`, the same words the readiness card uses, and never a bare `ARBA Reg (15)` that only a tooltip explains. |

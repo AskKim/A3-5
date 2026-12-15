@@ -149,7 +149,17 @@ export function attachPreviewPinchAndWheelListeners(
       };
 
       const onWheel = (e: WheelEvent) => {
-        if (!e.ctrlKey && !e.metaKey) return;
+        if (!e.ctrlKey && !e.metaKey) {
+          if (isInsideIframe) {
+            const viewport = deps.viewportRef.current;
+            if (!viewport) return;
+            const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? viewport.clientHeight : 1;
+            e.preventDefault();
+            viewport.scrollLeft += e.deltaX * unit;
+            viewport.scrollTop += e.deltaY * unit;
+          }
+          return;
+        }
         e.preventDefault();
         const pt = toViewportCoords(e.clientX, e.clientY);
         const clampedDelta = Math.max(-60, Math.min(60, e.deltaY));
