@@ -3,7 +3,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Deep render coverage for BreedingScreen: the cage-side pairing logger,
+ * Deep render coverage for BreedingScreen: the pairing and breeding notes log,
  * quick-added and archived parents, the Wright COI / Punnett rail, ledger
  * filtering, and the litter outcome workflow (drafts, tattoo conflicts,
  * milestones, certificate preview and stale post-birth chore shifting).
@@ -194,7 +194,7 @@ describe('BreedingScreen pairing logger', () => {
       target: { value: '125.50' },
     });
     expect((screen.getByLabelText('Fee Amount (USD)') as HTMLInputElement).value).toBe('125.50');
-    fireEvent.change(screen.getByLabelText('Cage-side breeding notes'), {
+    fireEvent.change(screen.getByLabelText('Breeding notes'), {
       target: { value: '2 fall-offs at 7:15 AM' },
     });
     fireEvent.click(screen.getByRole('button', { name: `Log ${profile.name} Breeding` }));
@@ -214,7 +214,7 @@ describe('BreedingScreen pairing logger', () => {
 
     await waitFor(() =>
       expect(
-        (screen.getByLabelText('Cage-side breeding notes') as HTMLInputElement).value
+        (screen.getByLabelText('Breeding notes') as HTMLInputElement).value
       ).toBe('')
     );
     expect(
@@ -232,13 +232,13 @@ describe('BreedingScreen pairing logger', () => {
     fireEvent.change(screen.getByLabelText(`Dam (${profile.femaleLabel})`), {
       target: { value: dam.id },
     });
-    fireEvent.change(screen.getByLabelText('Cage-side breeding notes'), {
+    fireEvent.change(screen.getByLabelText('Breeding notes'), {
       target: { value: 'Retry me' },
     });
     fireEvent.click(screen.getByRole('button', { name: `Log ${profile.name} Breeding` }));
 
     await waitFor(() => expect(onLogBreeding).toHaveBeenCalledTimes(1));
-    expect((screen.getByLabelText('Cage-side breeding notes') as HTMLInputElement).value).toBe(
+    expect((screen.getByLabelText('Breeding notes') as HTMLInputElement).value).toBe(
       'Retry me'
     );
   });
