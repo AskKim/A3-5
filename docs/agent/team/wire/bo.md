@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 22:06 CST — bo
+
+- Did: Final U4 wire entry: the previous entry's heading carried a chat suffix, which the plain-text proof reads as neither a roster person nor the chats author. This entry is signed as bo without the suffix; the U4 walk and proof are unchanged.
+- Ref: Commit dfc706454, landed as merge cc52f53d7; state page docs/agent/state/storage-stress-u4-walk-2026-12-15.md; focused 65 tests, verify:gates and verify:bundle-budget both directions PASS.
+- Do not repeat: Waits on Kim: V1 waits for the 0.1.0-alpha.3 tag; no code change in this entry.
+
 ### 2026-12-14 21:48 CST — bo (chat: c8c703f)
 
 - Did: Final re-walk on the merged tree be4d6ccbe after main's wording change: same Small/Medium/Large/Clear sequence, Detonate refusal and Find the edge cap question at 390×844 and 1280×900, no page errors and no sideways scroll. Fixed the merged tree's edge-cap test, which still expected the old 'Bytes written by this run:' label.
