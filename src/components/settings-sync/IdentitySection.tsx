@@ -234,8 +234,8 @@ export function IdentitySection(props: IdentitySectionProps) {
                         Workspace Contact &amp; Address Info (Optional)
                       </div>
                       <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5 leading-relaxed">
-                        Used to populate printed pedigree headers/footers, upcoming local weather forecasts,
-                        and ARBA / BRC registry formats, as well as exported buyer stock catalogs.
+                        Used to populate printed pedigree headers and footers, including exported PDF
+                        pedigrees.
                       </p>
                     </div>
 
@@ -246,7 +246,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                       />
                       <span>
                         <strong>100% Local Privacy:</strong> Stored strictly inside your private local browser database
-                        — never uploaded to remote servers. Appears only on documents or catalogs you explicitly export.
+                        — never uploaded to remote servers. Appears only on documents you explicitly export.
                       </span>
                     </div>
 
