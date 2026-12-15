@@ -30,12 +30,13 @@ page alone.
   `src/domain/workspaceBackupParsing.ts`.
 - **What a keeper gets.** If a later change stops reading the old file, the test fails before the
   change lands. Nothing in the app's behaviour was changed.
-- **What is in flight.** Commit `1feea833a` is pushed on the branch; this state page and the wire entry
-  are in the next commit. The branch is not landed yet.
-- **What waits on whom.** A green `origin/main` tip and CI are needed before `npm run land` can queue
-  the branch through the Merge Train. Nothing waits on Kim for the code.
-- **The next exact step.** When `origin/main` is green, merge it if it has moved, run
-  `npm run wire:index` if the wire collided, then run `npm run land`.
+- **What is in flight.** Nothing. The branch was queued as `queue-1797329382207-23dd3a4` and the
+  Merge Train landed it on `main` as merge commit `9a05a7dbd` (`merge-train` status success,
+  "Landed on main as 9a05a7d").
+- **What waits on whom.** Nothing. The code, fixture, test, docs and wire entry are on `main`; no
+  owner decision is needed.
+- **The next exact step.** No further step for this job. To re-check the proof on `main`, run
+  `npx vitest run src/domain/__tests__/legacyV4FixtureRestore.test.ts`.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -86,9 +87,11 @@ Focused suites (`legacyV4FixtureRestore`, `importMessyFiles`, `backupVault`, `re
 `schemaStampGuard`): 9 files / 92 tests passed. `npx tsc --noEmit` exit 0. `npm run build` exit 0.
 `npm run verify:chunks` PASS. `npm run verify:gates` PASS. `npm run audit:docs -- --check` PASS.
 
-**Branch state.** Commit `1feea833a` holds the fixture, test, README update and hook-refreshed
-`KNOWLEDGE_BASE.md`, pushed to `origin/freebuff/8ba98f9bc7f28e7f75061f15`. The state page, docs index
-row and wire entry follow in a second commit.
+**Branch and landing state.** Commit `1feea833a` holds the fixture, test, README update and
+hook-refreshed `KNOWLEDGE_BASE.md`; `1ce5e6098` holds this state page, the docs index row and the
+wire entry; `23dd3a401` merges `origin/main` `733f288cc` (all nine checks green on that tip) with the
+`docs/README.md` row conflict resolved keeping both rows and `npm run wire:index` rebuilt. The branch
+was queued as `queue-1797329382207-23dd3a4` and landed on `main` as merge commit `9a05a7dbd`;
+`merge-train` status: `success — Landed on main as 9a05a7d`.
 
-**Waits on whom.** Nothing for the code. The branch needs a green `origin/main` tip and CI before it
-can land through the Merge Train.
+**Waits on whom.** Nothing. Landed on `main` as `9a05a7dbd`.
