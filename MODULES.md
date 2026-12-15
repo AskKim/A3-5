@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 730
+- **Total Non-Test Source Modules:** 731
 - **Reusable Framework (non-content-specific):** 81 (11.1%)
   - Engine Foundation (`src/engine/`): 43
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 16
-- **Content-Specific Modules:** 649 (88.9%)
+- **Content-Specific Modules:** 650 (88.9%)
   - Domain Engines (`src/domain/`): 170
   - App Composition & Configs (`src/app/`): 54
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 67
-  - UI Screens & Modals (`src/components/`): 304
+  - UI Screens & Modals (`src/components/`): 305
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -132,7 +132,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (649)
+## 2. Content-Specific Modules (650)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (170)
 
@@ -499,7 +499,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (304)
+### Content-Specific UI Screens & Modals (`src/components/`) (305)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -805,6 +805,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/TasksScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/UiItemSwitchesSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/UnifiedBackupVaultPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/WelcomeBackPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WipedStorageRecoveryModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WoolHarvestPanel.tsx` | Content-specific React screen, panel, or modal component. |
 
