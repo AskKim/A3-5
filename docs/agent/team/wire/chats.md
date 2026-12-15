@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 14:57 CST — chats (chat: show-leg-saves-1)
+
+- Did: Reworked C10 for SHOW-LEG-SAVES-1: the care panel now has a 44 px tall Earned Official Show Leg (+1 leg) button with the current leg count beside it. A tap saves one Show / Leg entry, shows the shared ActionNotice with the new count for its 6 s minimum, refuses in the same place with the reason and 'The leg was not added.' when the animal has no breed or storage refuses, and disables while saving so a double tap adds one leg. Red-first tests cover saved, refused, missing-breed and double-tap; seen on the built app at 390x844 and 1280px with Shows and E-Legs switched on by local override.
+- Ref: Touched src/components/herd/HerdCareJournal.tsx, AnimalProfileView.tsx, HerdScreen.tsx, two render tests, KNOWLEDGE_BASE.md and FRIEND_READY_FLOOR C10; keeper build at base `/`, entry chunk stays 371 KiB, no gate or budget file changed.
+- Do not repeat: A3-5 hides Shows and E-Legs by default, so Kim should say whether this button should be visible in the keeper build; no other chat needs to touch the care panel.
+- Chat: show-leg-saves-1
+
 ### 2026-12-15 14:19 CST — chats (chat: BENCH-SAVE-NEXT-1)
 
 - Did: Fixed BENCH-SAVE-NEXT-1: the Bench save notice now sits beside the Save & Next Cage button in the entry panel, reads 'Saved <animal>. Next: <animal>.' or 'Saved <animal>. Queue finished.' on the last animal, and on failure shows '<animal> was not saved. Your entries are still here.' beside the button with the draft intact; the keyboard form submit uses the same notice. Red-first tests added in benchScreenFlows.render.test.tsx.
