@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Last-Edited Timestamp:** 2026-12-15
 
-**Committed, not yet landed:** Kim delegated the pick, and the full set (a) + (b) + (c) is committed on a clean branch on 2026-12-15. It waits to land because `main` CI is red at `6b74200a3` (run `49478900466`, `Test, Typecheck & Build`). Candidate (a)'s short Android no-prompt fallback `Menu → Install app` (18 characters) landed earlier as a stopgap in commit `279c849a5`; the full set now fills the bar, the tap line and the Device Setup card. See **Which candidate goes where** below.
+**Committed and queued:** Kim delegated the pick, and the full set (a) + (b) + (c) is committed on a clean branch on 2026-12-15, with `main` CI green at `c16b1073b` (run `49485134312`); it is queued through the Merge Train. Candidate (a)'s short Android no-prompt fallback `Menu → Install app` (18 characters) landed earlier as a stopgap in commit `279c849a5`; the full set now fills the bar, the tap line and the Device Setup card. See **Which candidate goes where** below.
 
 ## PART 1 — FOR HUMANS
 

@@ -1,4 +1,4 @@
-# Install wording — candidates (a) + (b) + (c) ready to land
+# Install wording — candidates (a) + (b) + (c) committed and queued
 
 **Last-Edited Timestamp:** 2026-12-15
 
@@ -8,8 +8,8 @@ Kim settled the install wording by delegating the pick. The full set (a) + (b) +
 implemented on a clean branch on 2026-12-15: the phone bar is shorter, the tap line gives the reason
 without making the bar taller, and the Device Setup card matches it. Installing helps a browser keep
 the herd and works offline; an exported backup is the only promise. Nothing in the changed install
-strings or their hover titles uses a banned word. The branch is committed but not queued because
-`main` CI is red at `6b74200a3`.
+strings or their hover titles uses a banned word. `main` CI went green at `c16b1073b`, `main` was
+merged, and the work is queued through the Merge Train.
 
 At 390 the compact bar stayed **26 px** high before and after the tap line; at 1280 the wide banner
 stayed **44.66 px** high before and after the tap line. It did not grow by even one pixel. Nothing
@@ -129,19 +129,21 @@ banner 44.66 px before and after the tap line at 1280.
 ### Checks
 
 - `npx tsc --noEmit`: pass.
-- `npm run build`: exit 0, precache 128 entries (4396.45 KiB).
+- `npm run build`: exit 0, precache 128 entries (4402.37 KiB) on the merged tree.
 - `npm run verify:chunks`: PASS — 108 chunks, 618 static edges, 0 cycles, largest code chunk
-  372 KiB (entry `index-By5odO1s.js` 380,369 B of 380,928 B, **559 B under** the ceiling);
-  precache 128 entries / 4399 KiB; boot 25 chunks / 1198 KiB; every budget held. Entry bytes are
-  **+907 B** against the `origin/main` baseline build (379,462 B) because the tap note and the
-  three exact candidate lines arrived; the shorter bar line alone did not pay for the new note.
+  372 KiB (entry `index-Bnv4n6D1.js` 380,440 B of 380,928 B, **488 B under** the ceiling);
+  precache 128 entries / 4405 KiB; boot 25 chunks / 1202 KiB; every budget held. Before merging
+  `main`, the entry was **+907 B** against the earlier `origin/main` baseline build (379,462 B)
+  because the tap note and the three exact candidate lines arrived; the shorter bar line alone did
+  not pay for the new note.
 - `npm run verify:layers`: PASS — 0 allowlisted legacy violations, 0 new, 0 circular imports; no
   new exemption.
-- `npm run verify:gates`: PASS.
-- **Main check:** `origin/main` tip was `6b74200a3d8dfc6883960b9050058760bbe58160`; GitHub Actions
-  CI run `49478900466` failed at `Test, Typecheck & Build` (step `Verify no unit test fails that is
-  not on the known-red list`), and Deploy run `49478902989` also failed. The work is committed on a
-  clean branch and was not queued.
+- `npm run verify:gates`: PASS on the merged tree.
+- **Main check and merge:** the earlier `main` tip `6b74200a3` was red in CI run `49478900466`
+  (`Test, Typecheck & Build`), so the work was first committed on the clean branch. `main` then
+  moved to `c16b1073b` and CI run `49485134312` completed success. I merged `main` into the branch,
+  kept both sides of `docs/agent/team/wire/bo.md`, regenerated `INDEX.md`, `AGENT_READING_MAP.md`,
+  `MODULES.md` and `KNOWLEDGE_BASE.md`, and re-ran every check above.
 - No budget, dependency, prompt, scorecard, deploy file, keep-off list or boot-entry file was
   changed.
 
@@ -167,6 +169,4 @@ banner 44.66 px before and after the tap line at 1280.
 
 ### Next exact step
 
-Wait for `main` CI to go green, merge `main`, resolve any `docs/agent/team/wire/bo.md` or `INDEX.md`
-collision, rebuild `INDEX.md`, then land this single copy change through the Merge Train. Nothing
-waits on Kim.
+Queued through the Merge Train on a green `main`; nothing waits on Kim.

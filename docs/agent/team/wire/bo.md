@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 01:22 CST — bo
+
+- Did: Install wording final status: main CI went green at c16b1073b (run 49485134312); merged main into the branch, resolved the bo.md, INDEX.md and AGENT_READING_MAP.md collisions, rebuilt INDEX.md and re-ran checks on the merged tree: 95 tests across 8 files (90 across the 7 touched test files) pass, tsc pass, build pass, verify:chunks PASS, verify:layers PASS, verify:gates PASS. Queueing through the Merge Train now.
+- Ref: Wording commit 4810bbe73; merge commit 0cdf624ba; state page docs/agent/state/install-wording-2026-12-15.md; options page docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md; no budget, dependency, prompt, scorecard, deploy file or keep-off list touched.
+- Do not repeat: Nothing waits on Kim.
+
 ### 2026-12-15 01:06 CST — bo
 
 - Did: Correction and landing status for the install wording entry above: the exact Device Setup card copy was moved from src/engine/primitives/browserRuntimeSurfaces.ts to src/components/DeviceCapabilityCard.tsx so no @engine file holds the domain word 'herd'; verify:layers PASS with 0 new violations and no exemption. Final touched tests: red first 15 failed/6 files, then 90 passed across 7 touched files (95 with the untouched framework-purity suite); tsc pass; keeper build at base `/` pass (precache 128 entries / 4396.45 KiB); verify:chunks PASS on keeper build at base `/` (108 chunks, 618 edges, 0 cycles, entry 380,369 B of 380,928 B, 559 B under); verify:layers PASS; verify:gates PASS. Browser look at 390 and 1280: compact bar 356x26 and wide banner 1222x44.66 unchanged before/after tap line (0 px); card open with desktop line and no banned words. NOT queued: main tip 6b74200a3 CI run 49478900466 failed at Test, Typecheck & Build (and Deploy run 49478902989 failed), so the work is committed on the clean branch and waits for main green.
