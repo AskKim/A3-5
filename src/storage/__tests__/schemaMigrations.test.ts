@@ -67,6 +67,7 @@ const LEGACY_FIXTURES: Record<number, number> = {
   14: 0,
   15: 0,
   16: 0,
+  17: 0,
 };
 
 let SQL: SqlJsStatic;
@@ -164,7 +165,7 @@ function declaredDefault(ddl: string): string | number | null {
 
 describe('forward-only SQLite migration matrix', () => {
   it('has a legacy fixture for every version the app has ever stamped', () => {
-    expect(SQLITE_SCHEMA_VERSION).toBe(17);
+    expect(SQLITE_SCHEMA_VERSION).toBe(18);
     for (let version = 0; version < SQLITE_SCHEMA_VERSION; version += 1) {
       expect(
         LEGACY_FIXTURES[version],
@@ -235,6 +236,22 @@ describe('forward-only SQLite migration matrix', () => {
       }
     });
   }
+
+  it('adds the body condition scale column to a v17 database that predates it', () => {
+    const db = new SQL.Database();
+    try {
+      db.run(PEDIGREE_SQLITE_SCHEMA);
+      db.run('ALTER TABLE care_logs DROP COLUMN body_condition_scale;');
+      db.run('PRAGMA user_version = 17;');
+      expect(tableColumns(db, 'care_logs')).not.toContain('body_condition_scale');
+
+      expect(applySchemaMigrations(db)).toBe(true);
+      expect(tableColumns(db, 'care_logs')).toContain('body_condition_scale');
+      expect(readSqliteUserVersion(db)).toBe(SQLITE_SCHEMA_VERSION);
+    } finally {
+      db.close();
+    }
+  });
 
   it('adds the weaning date column to a v15 database that predates it', () => {
     const db = new SQL.Database();

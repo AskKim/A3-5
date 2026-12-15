@@ -717,6 +717,13 @@ export function parseWorkspaceBackupHerdRecords(
     .map((l: Record<string, unknown>) => {
       const animalId =
         typeof l.animalId === 'string' && isSafeRecordKey(l.animalId) ? l.animalId : '';
+      const rawScale = l.bodyConditionScale;
+      const bodyConditionScale =
+        rawScale === 5 || rawScale === '5' || rawScale === '1-5' || rawScale === '1–5'
+          ? 5
+          : rawScale === 9 || rawScale === '9' || rawScale === '1-9' || rawScale === '1–9'
+            ? 9
+            : undefined;
       return {
         id: safeId(l.id),
         species:
@@ -735,6 +742,7 @@ export function parseWorkspaceBackupHerdRecords(
         withdrawalDays: Math.round(finiteNonNeg(l.withdrawalDays, 0)),
         withdrawalClearDateIso: sanitizeSingleLineText(l.withdrawalClearDateIso || '', 32),
         bodyConditionScore: finiteNonNeg(l.bodyConditionScore, 0),
+        ...(bodyConditionScale !== undefined ? { bodyConditionScale } : {}),
         famachaScore: Math.round(finiteNonNeg(l.famachaScore, 0)),
         fecalEggCount: Math.round(finiteNonNeg(l.fecalEggCount, 0)),
         ultrasoundResult: normalizeUltrasoundResult(l.ultrasoundResult),

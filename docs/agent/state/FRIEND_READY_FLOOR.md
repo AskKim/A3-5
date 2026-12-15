@@ -29,7 +29,7 @@ the worst findings of the first-time keeper's walk
 ([`WALK_FIRST_TIME_KEEPER.md`](../reports/WALK_FINDINGS.md)): the dead end on home, the parent fields
 hidden behind a collapsed group, and a red ARBA card on a herd that never asked for ARBA. Each was seen
 in a browser at 390 and 1280 px through `scripts/reachability.ts`, and each closed in the commit that
-landed it. Thirteen can-wait rows are also closed: the first-run device card, the ARBA wording, the
+landed it. Fourteen can-wait rows are also closed: the first-run device card, the ARBA wording, the
 Economics sentence, the two herd-chip rows (C2 and C3, fixed by `c79eb9eda` and `0f209f9a5`), the
 kindling-date quick buttons (C7, a misread — the buttons are the labelled Litter Weight-Gain
 Milestones presets), the backup banner (C13, `25880e461`), the Developer launcher (C14, seen
@@ -39,12 +39,14 @@ show-leg button note (C10, first worded by `f57495f1a` and reworked for SHOW-LEG
 count, saved/refused notice and double-tap guard, seen in a browser at 390 × 844 and 1280 px), the
 body-condition two-scale row (C20, fixed by this commit: one 1–9 scale with `1 = thin,
 5 = ideal, 9 = obese` on Bench and the animal record, seen in a browser at 390 × 844 and
-1280 × 900), and the record facts far down the animal page (C8, fixed by this commit, seen in a
+1280 × 900), the old-score scale-tag row (C22, fixed by this commit (BCS-OLD-SCORES-1): old
+untagged scores read `BCS 3/5` with a quiet line, new scores read `BCS 7/9`, stored numbers
+untouched, seen in a browser at 390 × 844 and 1280 × 900), and the record facts far down the animal page (C8, fixed by this commit, seen in a
 browser at 390 × 844 and 1280 × 900: name y 301 → 227 and identifying facts y 281 → 209 at 390, with
 every top/header action button 44 px tall and reachable).
 
 The must list is short on purpose. Each must either misleads a friend about their own records, is a
-dead end they cannot get out of, or was a promise nobody had exercised. Of the 21 can-waits, 8 are real
+dead end they cannot get out of, or was a promise nobody had exercised. Of the 22 can-waits, 8 are real
 and still open: a friend loses seconds there, not trust.
 
 ## PART 2 — FOR AI / DEVELOPERS
@@ -79,7 +81,7 @@ State cell carries the commit and one of two proofs:
 | M9 | Adds a second animal as the first one's parent and finds no parent field: Sire and Dam sat inside "More details (optional) — pedigree, registry numbers and notes", collapsed and 1,048 px down the dialog, and the summary never said "parent" | Animal editor, 390 and 1280 | High | **CLOSED** — fixed by `c822702f4`, landed in this commit. Reachability probe: the `Parents` heading is at y 1061 px at 390 and y 554 at 1280, with 0 of 2 details groups opened | First-time walk row 5 |
 | M10 | A herd of two meets a red "ARBA Registration Blockers Detected (15 3-gen nodes)" card and "Fill the red boxes to clear it": a rule the keeper never switched on, read as a fault | Pedigree, any young herd | High | **CLOSED** — fixed by `a9994c64f`, landed in this commit. Reachability probe: the readiness note is at y 647 at 390 and y 371 at 1280, no `workspace-danger` class, and the text calls it information | First-time walk row 11 |
 
-### Can wait (21 — 13 closed, 8 open)
+### Can wait (22 — 14 closed, 8 open)
 
 Each of these costs a friend seconds, a tap or a sentence that reads wrong. None of them misleads a
 record or strands a friend.
@@ -105,8 +107,9 @@ record or strands a friend.
 | C17 | The marketing paragraph, the pre-alpha warning and the stats strip all come before `Your Livestock` | Home, landed | Low | open | W22 |
 | C18 | A six-line `Backups & Portability` paragraph sits above a one-line memo | Memo | Low | open | W23 |
 | C19 | `Multi-Weighed`, `Active Juniors`, `Largest Litter Cohort`, `All Sexes` carry no explanation | Growth & Survival Lab (module hidden by HIDE-GROWTH-1, 2026-12-15) | Low | moot while hidden | W24 |
-| C20 | Body condition offers `1`–`5` and `Custom (e.g. 1–9)` under them: two scales in one control | Bench | Low | **CLOSED** by this commit (BODY-CONDITION-TWO-SCALES-1): one 1–9 scale on Bench and the animal record, with `1–9 scale: 1 = thin, 5 = ideal, 9 = obese` beside the input, quick buttons 1–9 and stored scores shown as `x/9`; red-first tests in `benchScreenFlows.render.test.tsx` and `herdRegistry.render.test.tsx`; seen in the built app at 390 × 844 and 1280 × 900 | W25 |
+| C20 | Body condition offers `1`–`5` and `Custom (e.g. 1–9)` under them: two scales in one control | Bench | Low | **CLOSED** by this commit (BODY-CONDITION-TWO-SCALES-1): one 1–9 scale on Bench and the animal record, with `1–9 scale: 1 = thin, 5 = ideal, 9 = obese` beside the input, quick buttons 1–9 and stored scores shown on their own scale (`x/9` for new scores; `x/5` for old untagged scores by C22); red-first tests in `benchScreenFlows.render.test.tsx` and `herdRegistry.render.test.tsx`; seen in the built app at 390 × 844 and 1280 × 900 | W25 |
 | C21 | Bench, Memo and Import / Export are not in the top bar (Growth is hidden by HIDE-GROWTH-1, 2026-12-15) | Top navigation, 1280 | Low | open | W26 |
+| C22 | Body-condition scores saved before the two-scale change read back on the wrong scale: an old 3 showed as 3/9 | Animal record, Bench latest and queue row, reports/export | High | **CLOSED** by this commit (BCS-OLD-SCORES-1): each care-log score carries its own scale tag (new entries 9; untagged old entries read as 5); every display labels `BCS 3/5` or `BCS 7/9` (report rows `3.5/5` / `7.0/9`, averages split by scale); an old editable score shows `Saved on the old 1–5 scale. Enter a new score to move it to 1–9.`; stored numbers are never converted or rewritten; SQLite schema v18 adds `body_condition_scale` with default 0; red-first tests in `herdRegistry.render.test.tsx`, `benchScreenFlows.render.test.tsx`, `bench.test.ts`, `careAndBreedingWritesResiduals.test.ts`, `reportGenerators.test.ts`, `bcsOldScores.test.ts`, `snapshotRestoreRoundTrip.test.ts`, `schemaMigrations.test.ts`; seen in the built app at 390 × 844 and 1280 × 900 (old imported untagged 3 reads 3/5, new 7 reads 7/9, reload persists both; [state page](./bcs-old-scores-2026-12-15.md)) | BCS-OLD-SCORES-1 |
 
 ### What is left before the tag
 

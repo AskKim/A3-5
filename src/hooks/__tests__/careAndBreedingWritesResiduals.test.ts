@@ -224,7 +224,46 @@ describe('care-log Bench residuals', () => {
 
     expect(result.ok).toBe(true);
     expect(savedLogs).toHaveLength(2);
-    expect(result.summary).toEqual(expect.arrayContaining(['Weight', 'BCS 3']));
+    expect(result.summary).toEqual(expect.arrayContaining(['Weight', 'BCS 3/9']));
+    expect(savedLogs[1]).toMatchObject({ bodyConditionScore: 3, bodyConditionScale: 9 });
+  });
+
+  it('tags a new 7 as 1–9 and leaves an old untagged 3 unchanged', async () => {
+    const oldLog: CareLog = {
+      id: 'log-old-bcs',
+      species: 'Rabbit',
+      animalId: 'animal-1',
+      dateIso: '2026-11-01',
+      type: 'Health Score / BCS',
+      title: 'Body Condition Score (3)',
+      weightGrams: 0,
+      showLegEarned: false,
+      bodyConditionScore: 3,
+      notes: '',
+      createdAt: TS,
+      updatedAt: TS,
+    };
+    const savedLogs: CareLog[] = [];
+    const h = careLogHarness({
+      snapshot: makeEmptySnapshot({ animals: [makeAnimal('animal-1')], careLogs: [oldLog] }),
+      adapter: adapterPort({
+        saveCareLogsBatch: async (logs) => {
+          savedLogs.push(...logs);
+        },
+      }),
+    });
+
+    const result = await commitBenchEntryAction(h.deps, {
+      animalId: 'animal-1',
+      bodyConditionScore: 7,
+    });
+
+    expect(result.ok).toBe(true);
+    expect(result.summary).toContain('BCS 7/9');
+    expect(savedLogs).toHaveLength(1);
+    expect(savedLogs[0]).toMatchObject({ bodyConditionScore: 7, bodyConditionScale: 9 });
+    expect(oldLog.bodyConditionScore).toBe(3);
+    expect(oldLog.bodyConditionScale).toBeUndefined();
   });
 
   it('reports a missing adapter on delete and writes no tombstone', async () => {

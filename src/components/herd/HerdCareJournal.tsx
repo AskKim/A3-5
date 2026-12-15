@@ -31,6 +31,11 @@ import {
 import { useActionNotice } from '../../utils/useActionNotice';
 import { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import { WeightTrendSvg } from './WeightTrendSvg';
+import {
+  formatBodyConditionScore,
+  OLD_BODY_CONDITION_NOTE,
+  resolveBodyConditionScale,
+} from '../../domain/bodyConditionScale';
 import { poundsFromGrams } from '@engine/primitives/weightUnits';
 
 export type ShowLegRecordResult =
@@ -518,6 +523,15 @@ export function HerdCareJournal({
       ) : (
         <div className="divide-y divide-[var(--workspace-border)]">
           {activeAnimalLogs.slice(0, visibleCareLogCount).map((log) => {
+            const hasBcsScore = (log.bodyConditionScore ?? 0) > 0;
+            const bcsScale = resolveBodyConditionScale(log);
+            const rawLogTitle = log.title || log.type;
+            const oldBcsTitle = hasBcsScore
+              ? /^Body Condition Score \((\d+(?:\.\d+)?)\)$/.exec(rawLogTitle)
+              : null;
+            const displayLogTitle = oldBcsTitle
+              ? `Body Condition Score (${oldBcsTitle[1]}/${bcsScale})`
+              : rawLogTitle;
             const extraDetails = [
               log.medicationName
                 ? `${log.medicationName}${log.dosage ? ` (${log.dosage})` : ''}${log.administrationRoute ? ` via ${log.administrationRoute}` : ''}`
@@ -525,7 +539,7 @@ export function HerdCareJournal({
               (log.withdrawalDays ?? 0) > 0
                 ? `Withdrawal ${log.withdrawalDays}d${log.withdrawalClearDateIso ? ` (clears ${formatReadableDate(log.withdrawalClearDateIso)})` : ''}`
                 : '',
-              (log.bodyConditionScore ?? 0) > 0 ? `BCS ${log.bodyConditionScore}/9` : '',
+              hasBcsScore ? formatBodyConditionScore(log.bodyConditionScore!, bcsScale) : '',
               (log.famachaScore ?? 0) > 0 ? `FAMACHA ${log.famachaScore}` : '',
               (log.fecalEggCount ?? 0) > 0 ? `FEC ${log.fecalEggCount} EPG` : '',
               log.ultrasoundResult
@@ -543,7 +557,7 @@ export function HerdCareJournal({
               >
                 <div>
                   <div className="font-medium">
-                    {log.title || log.type}
+                    {displayLogTitle}
                     {log.weightGrams > 0 && (
                       <span className="font-mono tabular-nums text-[var(--workspace-sage)] ml-2">
                         {formatWeight(log.weightGrams, effectiveWeightUnit)}
@@ -559,6 +573,11 @@ export function HerdCareJournal({
                     {formatReadableDate(log.dateIso)} · {log.type}
                     {extraDetails ? ` · ${extraDetails}` : ''}
                   </div>
+                  {hasBcsScore && bcsScale === 5 && (
+                    <div className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                      {OLD_BODY_CONDITION_NOTE}
+                    </div>
+                  )}
                 </div>
                 {pendingDeleteLogId === log.id ? (
                   <div className="basis-full flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-danger)]/60 bg-[var(--workspace-terracotta-tint)]/40 p-2">

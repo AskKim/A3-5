@@ -13,6 +13,7 @@
 import { ReportRow } from '../reportTypes';
 import { addDaysIso, Animal, formatReadableDate, formatSexForSpecies, isAnimalNonAdult } from '../../models';
 import { diffDaysIso, formatAgeSummary, isIsoWithinRange, formatAnimalRef, formatStageLabel } from '../reportHelpers';
+import { formatReportBodyCondition, resolveBodyConditionScale } from '../../bodyConditionScale';
 import type { ReportBody, ReportBodyHelpers, ReportContext } from '../reportContext';
 
 export function medicineReport(ctx: ReportContext, helpers: ReportBodyHelpers): ReportBody {
@@ -116,15 +117,20 @@ export function healthScoreReport(ctx: ReportContext, helpers: ReportBodyHelpers
     })
     .sort((a, b) => (b.dateIso || '').localeCompare(a.dateIso || ''));
 
-  const bcsList: number[] = [];
+  const bcsListOld: number[] = [];
+  const bcsListNew: number[] = [];
   let elevatedFamachaCount = 0;
 
   const rows: ReportRow[] = scoreLogs.map((l) => {
     const animal = animalById.get(l.animalId);
     const bcs = l.bodyConditionScore && l.bodyConditionScore > 0 ? l.bodyConditionScore : 0;
+    const bcsScale = resolveBodyConditionScale(l);
     const famacha = l.famachaScore && l.famachaScore > 0 ? l.famachaScore : 0;
     const fec = l.fecalEggCount && l.fecalEggCount > 0 ? l.fecalEggCount : 0;
-    if (bcs > 0) bcsList.push(bcs);
+    if (bcs > 0) {
+      if (bcsScale === 5) bcsListOld.push(bcs);
+      else bcsListNew.push(bcs);
+    }
     if (famacha >= 4) elevatedFamachaCount += 1;
 
     return {
@@ -137,7 +143,7 @@ export function healthScoreReport(ctx: ReportContext, helpers: ReportBodyHelpers
         idTag: animal?.tattoo || 'Unmarked',
         sex: animal ? formatSexForSpecies(animal.sex, speciesProfile) : '—',
         stage: animal ? formatStageLabel(animal, speciesProfile, referenceDateIso) : '—',
-        bcs: bcs > 0 ? bcs.toFixed(1) : '—',
+        bcs: bcs > 0 ? formatReportBodyCondition(bcs, bcsScale) : '—',
         famacha: famacha > 0 ? `${famacha} / 5` : '—',
         fec: fec > 0 ? `${fec} EPG` : '—',
         notes: [l.title, l.notes].filter(Boolean).join(' — ') || '—',
@@ -145,10 +151,13 @@ export function healthScoreReport(ctx: ReportContext, helpers: ReportBodyHelpers
     };
   });
 
-  const meanBcs =
-    bcsList.length > 0
-      ? (bcsList.reduce((s, v) => s + v, 0) / bcsList.length).toFixed(2)
-      : 'N/A';
+  const meanBcsFor = (list: number[], scale: 5 | 9): string | null => {
+    if (list.length === 0) return null;
+    const mean = (list.reduce((s, v) => s + v, 0) / list.length).toFixed(2);
+    return `${mean}/${scale}`;
+  };
+  const meanBcsNew = meanBcsFor(bcsListNew, 9);
+  const meanBcsOld = meanBcsFor(bcsListOld, 5);
 
   return {
     columns: [
@@ -165,7 +174,11 @@ export function healthScoreReport(ctx: ReportContext, helpers: ReportBodyHelpers
     rows,
     summaryMetrics: [
       { label: 'Score Checks', value: String(rows.length) },
-      { label: 'Average BCS', value: meanBcs },
+      ...(meanBcsNew !== null ? [{ label: 'Average BCS (1–9)', value: meanBcsNew }] : []),
+      ...(meanBcsOld !== null ? [{ label: 'Average BCS (1–5)', value: meanBcsOld }] : []),
+      ...(meanBcsNew === null && meanBcsOld === null
+        ? [{ label: 'Average BCS', value: 'N/A' }]
+        : []),
       {
         label: 'FAMACHA ≥ 4 Alerts',
         value: String(elevatedFamachaCount),
