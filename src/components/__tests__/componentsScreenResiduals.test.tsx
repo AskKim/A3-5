@@ -464,9 +464,11 @@ describe('BenchScreen residuals', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Weights' }));
     fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '2.2' } });
     fireEvent.submit(document.querySelector('form') as HTMLFormElement);
-    // The commit port is the signal that the write finished; the banner is read after it.
+    // The commit port is the signal that the write finished; the placed notice is read after it.
     await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(document.body.textContent).toMatch(/Logged/));
+    await waitFor(() =>
+      expect(document.body.textContent).toMatch(/Saved Weight 2\.2 kg for Juniper\./)
+    );
   });
 });
 
