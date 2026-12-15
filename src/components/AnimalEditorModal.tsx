@@ -265,6 +265,7 @@ export function AnimalEditorModal({
   // because a record typed from a scale that reads kilograms should not need a Settings trip first.
   const [weightUnit, setWeightUnit] = useState<WeightUnit>(preferredUnit);
   const weightMeta = getWeightInputMeta(weightUnit);
+  const showsEnabled = isAppRouteEnabled('shows');
   const idLabels = getSpeciesIdentifierLabels(speciesProfile.name);
   const resolvedCurrency = normalizeCurrencyCode(currencyCode, 'USD');
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -1294,7 +1295,7 @@ export function AnimalEditorModal({
               </div>
             </div>
 
-            {(isAppRouteEnabled('shows') || isAppRouteEnabled('e-legs')) && (
+            {showsEnabled && (
               <div>
                 <label
                   htmlFor={`${baseId}-legs`}
@@ -1412,6 +1413,7 @@ export function AnimalEditorModal({
                 className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
               />
             </div>
+            {showsEnabled && (
             <div>
               <label
                 htmlFor={`${baseId}-gc`}
@@ -1441,6 +1443,7 @@ export function AnimalEditorModal({
                 </p>
               )}
             </div>
+            )}
             <div>
               <label
                 htmlFor={`${baseId}-breeder`}
