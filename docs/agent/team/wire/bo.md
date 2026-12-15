@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 21:20 CST — bo
+
+- Did: Fixed the install reminder hiding on Android without a prompt: showInstallReminder required canPromptInstall // isIos, so Android browsers that never fired beforeinstallprompt got no reminder or fallback. Added isAndroidBrowser() (excludes Android WebViews and in-app browsers) and shouldShowInstallReminder(...) in src/storage/storageProtection.ts, called from src/App.tsx; changed the compact non-iOS fallback from 'Install from your browser menu' (31 chars) to 'Menu → Install app' (18 chars). iPhone, Android with a prompt, native/installed and desktop states unchanged. Red-first tests: 3 failed before, 50 passed across pwaInstallBanner and storageProtection; install and guide suites 165 tests across 6 files green; tsc clean; build exit 0; verify:chunks PASS (109 chunks, 628 edges, 129 entries / 4402 KiB, boot 26 / 1197 KiB, largest 372 KiB); verify:gates PASS; budgets untouched, no new module or dependency. Browser check at 390x844 with UA switched: Android no prompt shows 18-char fallback in 366x26 row; desktop no prompt hidden; iPhone shows Share → Add to Home Screen; synthetic beforeinstallprompt shows Install app for offline use. Not a real phone; no real browser prompt/menu.
+- Ref: commit 279c849a5; state page docs/agent/state/install-hint-android-fallback-2026-12-15.md; finding 4 note in docs/agent/findings/KEEPER_WALK_SETUP_AND_FIRST_ANIMAL_2026-12-14.md. The named wording options page docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md was absent from main fc145197a, so the note was placed in finding 4 and the state page.
+- Do not repeat: Nothing waits on Kim. Keep the fallback 18 chars and the bar single-line; do not include WebView or in-app browsers in the Android gate. If the wording options page lands, add a link back to this fix.
+
 ### 2026-12-14 21:02 CST — bo (chat: c8c703f)
 
 - Did: U5 of workorder-unreachable-screens — gave the Judge's Notebook a Rabbit Hub door whenever the judge module is on, including default settings and no judging records. The empty-species card and both pulse-strip tiles now gate only on isAppRouteEnabled('judge'); clicking opens the screen's own activation page with the Enable button.

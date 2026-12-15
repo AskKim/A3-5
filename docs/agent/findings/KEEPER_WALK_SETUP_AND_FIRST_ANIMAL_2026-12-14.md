@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Keeper walk, 2026-12-14: setup, the three start choices, the Device Setup card, the install hint and the first screen
 
-**Last-Edited Timestamp:** 2026-12-14
+**Last-Edited Timestamp:** 2026-12-15
 
 ## PART 1 — FOR HUMANS
 
@@ -202,6 +202,17 @@ Safari iPhone say that `Share → Add to Home Screen` opens from the icon, works
 Safari's 7-day tab cleanup. Keep the action name consistent: `Install app` / `Add to Home screen` on
 Chrome Android (matching Settings) and `Share → Add to Home Screen` on Safari iPhone. Do not rely on
 a hover `title` for any part of the instruction on touch.
+
+**Fixed 2026-12-15 in `279c849a5` — the Android fallback is reachable.**
+`showInstallReminder` required `canPromptInstall || isIos`, so an Android browser that never fired
+`beforeinstallprompt` showed neither the reminder nor its fallback. The gate now also shows on an
+Android browser with a menu install path (excluding WebViews and in-app browsers), and the compact
+fallback is `Menu → Install app` (18 characters, replacing the 31-character
+`Install from your browser menu`). iPhone, Android with a prompt, native/installed and desktop
+states are unchanged. State page:
+`docs/agent/state/install-hint-android-fallback-2026-12-15.md`. The wording-options page named
+`docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md` was not on main at `fc145197a`, so
+this finding and the state page carry the note.
 
 **The controls.** `Install app for offline use` button and `Dismiss install offer` on the first screen
 (`src/components/PwaInstallBanner.tsx`); `OFFLINE APP INSTALLATION` / `Install App to Home Screen
