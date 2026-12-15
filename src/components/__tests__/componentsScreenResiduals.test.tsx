@@ -833,10 +833,17 @@ describe('SuggestionsBacklogScreen residuals', () => {
 });
 
 describe('ELegsScreen residuals', () => {
+  // These tests cover the certificate form itself, so every sample animal is entered in the
+  // sample shows; the unentered-animal refusal has its own suite in eLegsScreen.render.test.tsx.
+  const enteredShows = activeData.shows.map((show) => ({
+    ...show,
+    enteredAnimalIds: activeData.animals.map((animal) => animal.id),
+  }));
+
   function renderLegs(overrides: Partial<Parameters<typeof ELegsScreen>[0]> = {}) {
     const props = {
       animals: activeData.animals,
-      shows: activeData.shows,
+      shows: enteredShows,
       careLogs: activeData.careLogs,
       speciesProfile: species,
       settings: snapshot.settings,
@@ -920,13 +927,15 @@ describe('ELegsScreen residuals', () => {
   });
 
   it('opens and closes the certificate upload panel', () => {
-    renderLegs();
-    const add = screen.queryAllByRole('button', { name: /Add certificate/i })[0];
-    if (add) {
-      fireEvent.click(add);
+    setSandboxModuleOverride('e-legs', 'active');
+    try {
+      renderLegs();
+      fireEvent.click(screen.getAllByRole('button', { name: 'Add certificate' })[0]);
       expect(screen.getByLabelText('Certificate photos')).toBeTruthy();
       fireEvent.click(screen.getByRole('button', { name: 'Close' }));
       expect(screen.queryByLabelText('Certificate photos')).toBeNull();
+    } finally {
+      setSandboxModuleOverride('e-legs', null);
     }
   });
 });

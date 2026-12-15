@@ -29,6 +29,13 @@ describe('routePaths — a published address that differs from the route name', 
   it('names the legacy segment a prerender has to keep serving', () => {
     expect(legacyRouteSegments()).toEqual([{ name: 'importExport', legacy: 'importExport' }]);
   });
+
+  it('publishes Shows and E-Legs at their own addresses so a reload returns to them', () => {
+    expect(routeHrefFor('shows', '/')).toBe('/shows/');
+    expect(routeNameFromPathname('/shows/', '/')).toBe('shows');
+    expect(routeHrefFor('e-legs', '/')).toBe('/e-legs/');
+    expect(routeNameFromPathname('/e-legs/', '/')).toBe('e-legs');
+  });
 });
 
 describe('routePaths — addresses that the build and the app agree on', () => {

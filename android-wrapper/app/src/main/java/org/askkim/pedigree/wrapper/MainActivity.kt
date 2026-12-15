@@ -957,6 +957,8 @@ class MainActivity : AppCompatActivity() {
             "breeding",
             "growth",
             "tasks",
+            "shows",
+            "e-legs",
             "pedigree",
             "economics",
             "reports",

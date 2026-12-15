@@ -26,13 +26,16 @@ import {
   resolveHerdBreedSpelling,
   suggestHerdBreedForTypedVariety,
 } from '../domain/breedSpelling';
-import type { WorkspaceSnapshot } from '../domain/models';
+import type { ShowEvent, WorkspaceSnapshot } from '../domain/models';
 import { ModuleOwned } from './ModuleOwned';
 import {
   duplicateTattooMessage,
   futureBirthDateMessage,
+  grandChampionEntryMessage,
   missingIdentityMessage,
+  showLegsEntryMessage,
 } from '../domain/models/animalEditorGuards';
+import { hasShowWithJudgeResult } from '../domain/showResults';
 import { todayDateIso } from '../domain/models/helpers';
 import {
   AnimalConcurrentConflictField,
@@ -153,6 +156,7 @@ interface AnimalEditorModalProps {
   speciesAnimals: Animal[];
   speciesCages: CageLocation[];
   animalCareLogs?: CareLog[];
+  animalShows?: ShowEvent[];
   preferredUnit: WeightUnit;
   currencyCode?: string;
   optimizationPresetId?: ImageOptimizationPresetId;
@@ -188,6 +192,7 @@ export function AnimalEditorModal({
   speciesAnimals,
   speciesCages,
   animalCareLogs,
+  animalShows = [],
   preferredUnit,
   currencyCode,
   optimizationPresetId,
@@ -282,6 +287,8 @@ export function AnimalEditorModal({
   // Field-level refusals, shown next to the field that is wrong (see `animalEditorGuards`).
   const [nameFieldError, setNameFieldError] = useState<string | null>(null);
   const [birthFieldError, setBirthFieldError] = useState<string | null>(null);
+  const [grandChampionFieldError, setGrandChampionFieldError] = useState<string | null>(null);
+  const [legsFieldError, setLegsFieldError] = useState<string | null>(null);
   const [pendingDuplicateTattoo, setPendingDuplicateTattoo] = useState<string | null>(null);
 
   const openedAnimalBaseRef = useRef<Animal | null>(initialAnimal);
@@ -958,6 +965,25 @@ export function AnimalEditorModal({
       document.getElementById(`${baseId}-birth-date`)?.focus();
       return;
     }
+    const baseAnimal = openedAnimalBaseRef.current;
+    const hasJudgeShow = hasShowWithJudgeResult(baseAnimal?.id ?? '', animalShows);
+    const gcChanged =
+      grandChampionNumber.trim() !== (baseAnimal?.grandChampionNumber ?? '').trim();
+    const gcError = gcChanged
+      ? grandChampionEntryMessage(grandChampionNumber, hasJudgeShow)
+      : null;
+    const nextLegsValue = Math.max(0, Number(legsCount) || 0);
+    const legsChanged = nextLegsValue !== (baseAnimal?.legsCount ?? 0);
+    const legsError = legsChanged ? showLegsEntryMessage(legsCount, hasJudgeShow) : null;
+    setGrandChampionFieldError(gcError);
+    setLegsFieldError(legsError);
+    if (gcError || legsError) {
+      setSubmitGuardError(null);
+      document
+        .getElementById(`${baseId}-${gcError ? 'gc' : 'legs'}`)
+        ?.focus();
+      return;
+    }
     // A reused number is a warning, never a wall: the first press asks, the second saves. An ear
     // number the species rules already flag keeps its own dialog, so it is asked first.
     if (
@@ -1312,9 +1338,23 @@ export function AnimalEditorModal({
                   min="0"
                   max="99"
                   value={legsCount}
-                  onChange={(e) => setLegsCount(e.target.value)}
+                  onChange={(e) => {
+                    setLegsCount(e.target.value);
+                    setLegsFieldError(null);
+                  }}
+                  aria-invalid={legsFieldError ? true : undefined}
+                  aria-describedby={legsFieldError ? `${baseId}-legs-error` : undefined}
                   className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
                 />
+                {legsFieldError && (
+                  <p
+                    id={`${baseId}-legs-error`}
+                    role="alert"
+                    className="mt-1 text-[11px] font-medium text-[var(--workspace-terracotta)]"
+                  >
+                    {legsFieldError}
+                  </p>
+                )}
               </div>
             )}
           </div>
@@ -1414,9 +1454,23 @@ export function AnimalEditorModal({
                 id={`${baseId}-gc`}
                 type="text"
                 value={grandChampionNumber}
-                onChange={(e) => setGrandChampionNumber(e.target.value)}
+                onChange={(e) => {
+                  setGrandChampionNumber(e.target.value);
+                  setGrandChampionFieldError(null);
+                }}
+                aria-invalid={grandChampionFieldError ? true : undefined}
+                aria-describedby={grandChampionFieldError ? `${baseId}-gc-error` : undefined}
                 className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
               />
+              {grandChampionFieldError && (
+                <p
+                  id={`${baseId}-gc-error`}
+                  role="alert"
+                  className="mt-1 text-[11px] font-medium text-[var(--workspace-terracotta)]"
+                >
+                  {grandChampionFieldError}
+                </p>
+              )}
             </div>
             <div>
               <label

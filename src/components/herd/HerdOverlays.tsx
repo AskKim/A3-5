@@ -263,6 +263,7 @@ export function HerdOverlays({
       speciesAnimals={animals}
       speciesCages={cages}
       animalCareLogs={editingAnimalCareLogs}
+      animalShows={shows}
       preferredUnit={effectiveWeightUnit}
       currencyCode={settings.currencyCode}
       optimizationPresetId={settings.imageOptimizationPreset}

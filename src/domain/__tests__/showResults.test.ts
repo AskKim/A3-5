@@ -6,12 +6,14 @@ import { generateSpeciesReport } from '../reportGenerators';
 import { generateShareablePedigreeCardHtml } from '../shareablePedigreeCard';
 import {
   MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT,
+  SHOW_RESULTS_FUTURE_DATE_MESSAGE,
   computeAnimalShowSummary,
   computeShowLegDeltas,
   mergeEnteredAnimalIdsWithResults,
   normalizeShowAwards,
   normalizeShowResults,
   sanitizeShowELegAttachment,
+  showResultsAfterTodayMessage,
 } from '../showResults';
 import { migrateAnimalsToSpecies } from '../speciesMigration';
 import {
@@ -25,6 +27,19 @@ const SAMPLE_PNG_DATA_URL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 
 describe('showResults — structured placements, awards, GC progress & E-Leg vault', () => {
+  it('refuses results dated after today with one plain sentence, and allows an upcoming show with no results', () => {
+    expect(showResultsAfterTodayMessage('2026-12-20', '2026-12-14', true)).toBe(
+      'Results cannot be saved for a show dated after today.'
+    );
+    expect(SHOW_RESULTS_FUTURE_DATE_MESSAGE).toBe(
+      'Results cannot be saved for a show dated after today.'
+    );
+    expect(showResultsAfterTodayMessage('2026-12-20', '2026-12-14', false)).toBeNull();
+    expect(showResultsAfterTodayMessage('2026-12-14', '2026-12-14', true)).toBeNull();
+    expect(showResultsAfterTodayMessage('2026-12-01', '2026-12-14', true)).toBeNull();
+    expect(showResultsAfterTodayMessage('', '2026-12-14', true)).toBeNull();
+  });
+
   it('normalizes awards, sanitizes E-Leg attachments against SVG/XSS payloads, and enforces attachment limits', () => {
     expect(normalizeShowAwards(['bob', 'GCH', 'BOB', 'invalid', 'bis'])).toEqual([
       'BIS',
