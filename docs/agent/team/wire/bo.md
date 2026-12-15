@@ -18,16 +18,30 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 07:04 CST — bo (chat: c4912ab)
+
+- Did: Fixed the stale start page: docs/agent/rules/START_AS_A_NEW_ASSISTANT.md reading order now names docs/agent/rules/AGENT_READING_MAP.md and docs/agent/rules/ASSISTANT_ROUND.md as steps 1-2 and docs/agent/team/DECISIONS.md as step 6, with the old steps 1-9 renumbered 3-12; the three index rows in docs/README.md and docs/agent/README.md now say twelve pages in reading order and name the new entries.
+- Ref: Commit b099c3348 on branch freebuff/c4912ab300e4dac378614203; check:doc-claims PASS, audit:docs --check 0 findings, verify:agent-doc-links PASS, verify:gates PASS; no prompt, gate, ceiling or count touched.
+- Do not repeat: Land only through the Merge Train on a green main tip; nothing waits on Kim.
+- Chat: c4912ab
+
 ### 2026-12-15 06:42 CST — bo
 
 - Did: Fixed 2026-12-15 Pedigree keeper-walk findings 1-5 in src/components/pedigree and src/components/print-preview/PreviewToolbar: phone preview toolbar wraps so Save PDF and Print stay on screen at 390, pan hint names one-finger touch drag plus mouse wheel/scroll bar and arrow keys, ARBA line says ancestor slots in the tree, ARBA heading names the count (4/14 Gen 1-3 ancestors named), and phone opening centers the subject card in the chart window. Red-first tests updated in four suites; screenshots at 390x844 and 1280x900 under docs/agent/state/fix-pedigree-walk-findings-2026-12-15/; state page docs/agent/state/fix-pedigree-walk-findings-2026-12-15.md indexed in docs/README.md; walk findings page carries a fixed line per finding.
 - Ref: npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:chunks PASS; npm run verify:gates PASS; focused 4 suites 113 tests exit 0; browser look at 390 and 1280 shows all four copy/layout fixes and subject card on first screen at 390.
 - Do not repeat: Finding 6 (6G small-print warning) left as walked because it overlaps decision-blank-print-six-generations; no protected file, budget, gate, dependency or AskKim/Pedigree touched.
+### 2026-12-15 06:40 CST — bo
+
+- Did: Walked Settings and Device Setup at 390x844 and 1280x900 on preview build Zt31DP-N (c42915fa) in a fresh Rabbit workspace (327 records): all six sections in order, measured Device Setup facts, install bar 356x26 at 390 with 0 px growth after tap, backup door, tasks hidden via Hide Module Helper leaving Home/hub/Settings pointers, hidden judge/reports controls; fixed five copy-truth/hidden-control defects red-first: judge checkbox and judge/reports shortcut rows gated on isAppRouteEnabled (10 to 8 shortcuts, 9 with judge on), Identity contact copy names only printed/PDF pedigree use, Device Setup 6 a year to 6 monthly in both lines, ImageCompressionNotice names 960px Max Space Savings; fixed copy verified at 390 and 1280 on local production build.
+- Ref: Tests: 5 red failures before edits, then 62 passed across 4 files; npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:chunks exit 0 (108 chunks, 620 static edges, 0 cycles); final verify:gates exit 0 after rules:load, knowledge:write and plans:index -- --write. Findings docs/agent/findings/KEEPER_WALK_SETTINGS_AND_DEVICE_SETUP_2026-12-15.md with screenshots under docs/agent/findings/settings-device-setup-2026-12-15/ and a docs/README.md row; wire signed bo.
+- Do not repeat: Open findings for Kim: hiding tasks leaves pointers on Home agenda, Rabbit hub cage cards and Settings calendar; Backup, Sync, Install & Shortcuts heading/subtitle still names hidden sync/health modules; desktop install hint says Home screen and Settings install card lacks the shell Install app button; Device Setup says Connect a backup folder while the Hub button says Connect Backup Sync Folder. No protected file, budget or dependency touched; land through npm run land when main is green.
+
 ### 2026-12-15 06:37 CST — bo
 
 - Did: Held the keyboard skip-link and sample-dialog Escape fix branch-only because origin/main bec52c524 is red: Analyze java-kotlin completed failure (actions run 49534955055, job 152508740739) while build, deploy, guard, preflight and lint completed success. Commit 1686e61c1 is on branch freebuff/c9b795cb61fd75a8e0c42bf7; npm run land was not run.
 - Ref: Local proof remains green: npx tsc --noEmit exit 0, npm run build exit 0, npm run verify:chunks PASS on keeper build base /, npm run verify:gates PASS, changed tests 75 passed, audit:docs 0 findings; Chromium key checks and screenshots at 390x844 and 1280x900 passed. State page docs/agent/state/keyboard-skip-and-escape-2026-12-15.md records the branch-only status.
 - Do not repeat: Next: wait for origin/main Analyze java-kotlin to turn green, merge origin/main into this branch, re-run the gates and land with npm run land. Nothing waits on Kim; the 21 fields with an accessible name and no visible label remain untouched.
+
 
 ### 2026-12-15 06:33 CST — bo
 
@@ -39,6 +53,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Fixed the two keyboard defects from the 2026-12-15 keyboard pass: the skip link is first in the shell on every published route and now explicitly focuses #main-content, and Escape closes the sample-before-add dialog, leaves the sample records in place and returns focus to Add Rabbit. Moved the skip-link styles to .skip-link in src/index.css, re-pinned the sanctioned src/App.tsx boot hash with npm run relock:boot -- --write, wrote state page docs/agent/state/keyboard-skip-and-escape-2026-12-15.md with six 390x844 and 1280x900 screenshots, and indexed it in docs/README.md.
 - Ref: Red first 11 failed / 43 passed across firstRunDeepLinks and herdRegistry; after fix 75 passed across firstRunDeepLinks, herdRegistry and herdOverlays. npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:chunks PASS on keeper build base / (108 chunks, 620 edges, 0 cycles, largest 372 KiB, entry 380,788 B); npm run verify:gates PASS; npx vitest run on the three changed files exit 0. Real Chromium at 390x844 and 1280x900 on production dist: first Tab is the skip link, Shift+Tab/Tab return, Enter focuses #main-content; sample dialog traps Tab/Shift+Tab, Escape closes it and focus returns to Add Rabbit; 0 page and console errors.
 - Do not repeat: Nothing waits on Kim. Do not change the 21 fields with an accessible name and no visible label: that remains Kim's design call. No prompt, scorecard, deploy pair, budget, gate, block list, AskKim/Pedigree, workorder-*.yaml or new dependency touched; no docs folder restructure. A clean-load baseline already had the skip link first at both widths; this fix makes its focus move explicit and pins the order across every published route.
+
 
 ### 2026-12-15 06:00 CST — bo
 
