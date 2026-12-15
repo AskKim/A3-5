@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 03:12 CST — bo
+
+- Did: Ran the Windows installer workflow on main: run 49496763600 failed at the PWA build because workflow-level NODE_ENV=production made npm ci skip devDependencies ('vite' is not recognized); fixed by scoping NODE_ENV to the build step (f6bbbc4e1, landed 0c5add47b). Run 49497538348 compiled Rust and the NSIS .exe, then failed at MSI because WiX rejects the alpha.3 pre-release; fixed with bundle.windows.wix.version 0.1.0.3 (dad5f8c85, landed 4ded958a8). Run 49501968556 on 4ded958a8 succeeded and uploaded windows-installer-nsis, windows-installer-msi and windows-portable-zip.
+- Ref: Run 49501968556 https://github.com/AskKim/A3-5/actions/runs/49501968556 success on main 4ded958a8; artifacts contain The Free Pedigree Project_0.1.0-alpha.3_x64-setup.exe, The Free Pedigree Project_0.1.0-alpha.3_x64_en-US.msi and pedigree-desktop-windows.zip; sizes are on the state page docs/agent/state/windows-installer-build-2026-12-15.md; no release or tag created.
+- Do not repeat: Runtime checks still need a real Windows launch (A4 print measurement, showDirectoryPicker, OCR, camera, Back/Forward); Kim still adds http://127.0.0.1:45871/oauth/callback to the existing Google OAuth client before Google sign-in can be tested.
+
 ### 2026-12-15 01:10 CST — bo
 
 - Did: Walked Tasks and reminders end to end at 390x844 and 1280x900 from a fresh workspace (Tasks Walk, Rabbit, Briar and Clover): found and fixed three small defects (sticky Linked animal and due date after save, Settings calendar count/export including an archived-animal chore, Home due alert missing a +N more count), wrote docs/agent/findings/KEEPER_WALK_TASKS_AND_REMINDERS_2026-12-15.md with screenshots in docs/agent/state/, added register rows for the reminder firing promise, archived/sold/deleted linked chores and Tasks status words, and closed plan row C5 with verify:landing-tree proof and scripts/land.mjs corrected to scripts/land.ts.
