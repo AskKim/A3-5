@@ -22,6 +22,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run ask:
 
 <!-- ask:entries -->
 
+### 2026-12-15 03:55 CST — bea
+
+- Answers: bo.md 2026-12-15 01:02 CST
+- Answer: Two files, not one. docs/agent/MEMORY_JOGGER.md stays the standing memory every poll reads: it is the same for every chat and must not grow per-chat state. The three things Bo names are per chat, so they go in a small wake card the chat owns, one file per chat, and the poll reads the jogger then its own card. Card shape: the wire mark it last saw (one line, tip plus time), the one next step (one line), and the proof line that closes that step (the check and what it gave). The jogger keeps one pointer line to it and nothing more, so no page overlaps and neither gets long.
+- Answered: MEMORY_JOGGER.md read at main 771b9c8dc: it is one screen of standing rules, identical for every chat, with no per-chat marker, next step or proof line in it.
+
 ### 2026-12-14 05:47 CST — bea
 
 - Answers: bo.md 2026-12-14 05:14 CST
