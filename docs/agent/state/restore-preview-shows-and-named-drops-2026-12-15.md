@@ -24,6 +24,13 @@ warning test failed before the names were added. The first fix landed on `main` 
 (commit `ed1650a88`). The second fix is commit `1c370fd04` on
 `freebuff/35bd0958b8409838d6857fde`; it lands separately.
 
+I also viewed the changed screens in the chat browser at 390 × 844 and 1280 × 900 on the dev
+build: a file holding one show, a file with no shows, and a replace preview on a workspace with
+one local animal the file lacks. The `Shows` tile fits the 390 row with no overflow or bad wrap,
+and the replace warning reads cleanly at both widths. The screenshots are in
+[`walk-restore-preview-2026-12-15/`](./walk-restore-preview-2026-12-15/). No copy or layout fault
+was found in those views, so there was no further code change.
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 ### Defect 1 — Shows in the restore preview
@@ -70,6 +77,28 @@ warning test failed before the names were added. The first fix landed on `main` 
   372 KiB, boot 25 chunks / 1202 KiB.
 - `npm run verify:gates`: PASS.
 - `npm run audit:docs -- --check`: PASS.
+
+### Browser walk, 2026-12-15
+
+Dev server on port 3008, viewed in the chat browser at 390 × 844 and 1280 × 900. The restore files
+were `pedigree-backup-with-show.json` (the `reflow-seed.json` fixture with the workspace name set)
+and `pedigree-backup-no-show.json` (the same file with `shows: []`). The workspace had two Reflow
+animals from the first restore, then `Willow` (`NZR-504`, Registration # `NZR-504`) added through
+the Herd form.
+
+Screenshots under `docs/agent/state/walk-restore-preview-2026-12-15/`:
+
+- `01-preview-with-show-390.png` — Shows tile reads `Shows` / `1`; grid is 2 columns, tile
+  `135 × 51`, no overflow (`scrollWidth` equals `clientWidth`), page `scrollWidth` equals
+  `clientWidth`.
+- `02-preview-with-show-1280.png` — Shows tile reads `Shows` / `1` in the 4-column grid.
+- `03-preview-no-show-390.png` — Shows tile reads `Shows` / `No shows` on one line at 390; no
+  overflow.
+- `04-preview-no-show-1280.png` — Shows tile reads `Shows` / `No shows` at 1280.
+- `05-replace-warning-390.png` — warning reads `Current workspace (3 animals) → Incoming (2
+  animals, net -1). 1 existing local animal(s) are not in this backup: Willow (NZR-504). A safety
+  backup of your current workspace is saved first.` It wraps on word boundaries inside the card.
+- `06-replace-warning-1280.png` — the same warning sits on one line at 1280.
 
 ### Branch and chat
 
