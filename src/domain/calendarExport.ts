@@ -36,6 +36,7 @@ import {
   nowIsoUtc,
   SpeciesProfile,
   stripAnimalNamePrefix,
+  todayDateIso,
 } from './models';
 
 export const CALENDAR_ALARM_LEAD_OPTIONS: Array<{ minutes: number; label: string }> = [
@@ -535,7 +536,7 @@ export function buildIcsCalendarForTasks(
 
   lines.push('END:VCALENDAR');
 
-  const stamp = nowIsoUtc().slice(0, 10);
+  const stamp = todayDateIso();
   const singleShow = datedTasks.length === 0 && datedShows.length === 1 ? datedShows[0] : undefined;
   const feedSpecies = datedTasks.length > 0 ? datedTasks[0].species : datedShows[0]?.species || '';
   const filename =

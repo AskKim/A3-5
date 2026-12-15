@@ -311,6 +311,8 @@ export function ImportExportHubScreen({
     key: string;
     preview: PlatformImportPreview;
   } | null>(null);
+  const [nativeCsvSeed, setNativeCsvSeed] = useState<{ key: string; file: File } | null>(null);
+  const nativeCsvSeedSeqRef = useRef(0);
 
   // Exporters state (Section 3)
   const [exporterSpeciesScope, setExporterSpeciesScope] = useState<string>(
@@ -538,6 +540,23 @@ export function ImportExportHubScreen({
     setImportError(null);
     setImportFeedback(describeImportApplied(summary));
   };
+  // The native roster CSV door in 2A hands the file to the spreadsheet reader's review panel in 2B.
+  const handleNativeCsvFilePicked = (file: File | undefined) => {
+    if (!file) return;
+    handleExternalImportAttempted();
+    nativeCsvSeedSeqRef.current += 1;
+    setNativeCsvSeed({
+      key: `native-roster-csv-${nativeCsvSeedSeqRef.current}-${file.name}`,
+      file,
+    });
+    if (typeof document !== 'undefined') {
+      setTimeout(() => {
+        document
+          .getElementById('external-platform-importer')
+          ?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+  };
 
   const csvImportEnabled = isAppRouteEnabled('csv-importer');
   const platformImporterIds = IMPORTER_MODULE_FLAGS.filter((entry) =>
@@ -734,6 +753,9 @@ export function ImportExportHubScreen({
           activeDeviceTier,
           activeTierPolicy,
           baseId,
+          csvImportEnabled,
+          nativeCsvSeed,
+          onNativeCsvFilePicked: handleNativeCsvFilePicked,
           handleBackupArchiveUpload,
           handleConfirmPendingRestore,
           handleDecryptAndInspectBackup,

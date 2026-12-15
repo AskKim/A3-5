@@ -29,6 +29,13 @@ marker, newest first.
 - Do not repeat: Could not run the installed iOS 26 phone here; Kim should confirm Finish setup persists and the banner stays on the installed copy.
 - Chat: freebuff-setup-finish-1
 
+### 2026-12-14 20:15 CST — chats (chat: import-receipt-and-door-fixes)
+
+- Did: Fixed IMPORT-RECEIPT-1 and IMPORT-DOOR-1: the import merge now leaves a dismissible result card at the review panel with rows added/matched/skipped, the duplicate-row sentence says plainly that the rows already exist in the herd, and the app's own roster CSV has a native door in 2A while other platforms' spreadsheets stay in 2B with clear copy.
+- Ref: Ref: branch freebuff/8515b51dcdbf5299f0f64feb; touched only the lazy import hub/importer chunk, tests and the regenerated KNOWLEDGE_BASE.md; entry chunk stays 372 KiB.
+- Do not repeat: No blockers. verify:coverage is CI-owned; browser check done at 390 and 1280 widths.
+- Chat: import-receipt-and-door-fixes
+
 ### 2026-12-14 19:11 CST — chats (chat: herd-age-filter-exclusive)
 
 - Did: Herd chip row now reads as two labelled facets, Sex and Age; the age chips Kits, Juniors and Adults add up to the Active total from one age rule the list shares.
