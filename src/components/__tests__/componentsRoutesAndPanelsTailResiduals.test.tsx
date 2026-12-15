@@ -97,7 +97,7 @@ describe('SpeciesShowsList', () => {
     expect(screen.queryByText('Spring ARBA Show')).toBeNull();
   });
 
-  it('shows the legs and E-Leg counts and opens the entry form, remark cards and editor', () => {
+  it('shows the legs and E-Leg counts, opens the entry form, remark cards and editor, and refuses a delete that would lose results', () => {
     const props = showsProps();
     render(<SpeciesShowsList {...props} />);
 
@@ -121,7 +121,16 @@ describe('SpeciesShowsList', () => {
     expect(props.onEditShow).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove Spring ARBA Show' }));
-    expect(props.onDeleteShow).toHaveBeenCalledWith('s1');
+    expect(props.onDeleteShow).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert').textContent).toBe(
+      'Deleting Spring ARBA Show would lose 1 placement, 1 award, 1 judge note, 2 legs, 1 certificate number, 1 certificate, 1 points entry and 1 show note; keep the show instead.'
+    );
+
+    cleanup();
+    const emptyProps = showsProps();
+    render(<SpeciesShowsList {...emptyProps} shows={[show({ results: [], notes: '' })]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Spring ARBA Show' }));
+    expect(emptyProps.onDeleteShow).toHaveBeenCalledWith('s1');
   });
 
   it('names an entry the herd no longer holds instead of leaving the row blank', () => {

@@ -163,6 +163,11 @@ export function HubBackupPanel({
           redundant local snapshots across this browser and connected backup folders. Only the
           .JSON and .ZIP archives can be restored; the .CSV is the same records in a spreadsheet.
         </p>
+        <p className="text-xs text-[var(--workspace-muted)]">
+          Species Memo Pad notes are included in your .ZIP, .JSON, and .SQLITE backups. Because
+          per-species notes are specific to this app, most other pedigree or livestock apps will
+          not import or display these notes if you load a backup into another program.
+        </p>
       </div>
       <ShieldCheck className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
     </div>

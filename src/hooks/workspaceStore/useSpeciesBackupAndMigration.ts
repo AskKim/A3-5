@@ -29,7 +29,12 @@ import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
 import { downloadTempOpfsExport } from '../../utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { nextPaint } from './paintBeforeWrite';
-import { loadSyncAndExports, runMutation } from './slicePorts';
+import {
+  loadOffThreadWorkerClient,
+  loadSpeciesMigration,
+  loadSyncAndExports,
+  runMutation,
+} from './slicePorts';
 
 /** The one persistence call migration needs; the store's full `StorageAdapter` satisfies it. */
 interface SpeciesBackupAndMigrationAdapterPort {
@@ -77,9 +82,7 @@ export async function exportTimestampedSpeciesBackupAction(
     reason
   );
   const hydrated = await deps.hydrateSnapshotForExport(snapshot, speciesName);
-  const { buildCompleteBackupZipToOpfsTmpOffThread } = await import(
-    '../../storage/offThreadWorkerClient'
-  );
+  const { buildCompleteBackupZipToOpfsTmpOffThread } = await loadOffThreadWorkerClient();
   const archive = await buildCompleteBackupZipToOpfsTmpOffThread(hydrated, speciesName, {
     backupScope: 'species',
     backupReason: reason,
@@ -121,7 +124,7 @@ export async function migrateAnimalsSpeciesAction(
       // species migration modal calls this action, not the settings-screen one.
       await nextPaint();
       await deps.saveSafetyRollingBackup(currentSnapshot);
-      const { migrateAnimalsToSpecies } = await import('../../domain/speciesMigration');
+      const { migrateAnimalsToSpecies } = await loadSpeciesMigration();
       const result = migrateAnimalsToSpecies(
         currentSnapshot,
         animalIds,

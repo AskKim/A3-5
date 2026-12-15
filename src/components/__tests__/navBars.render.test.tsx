@@ -6,17 +6,19 @@
  * The two navigation bars: the phone bar's track count follows the buttons that actually render, and
  * a nested screen (`/growth/`) keeps its parent button (Breeding) marked as the current page.
  */
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MobileBottomNav } from '../MobileBottomNav';
 import { PrimaryNav } from '../PrimaryNav';
 import { isAppRouteEnabled } from '@app/ModuleHider';
+import { routeHrefFor } from '../../domain/routePaths';
 
 afterEach(cleanup);
 
 const enabledCount = ['home', 'dashboard', 'herd', 'breeding', 'pedigree', 'reports'].filter((id) =>
   isAppRouteEnabled(id)
 ).length;
+const addedDesktopCount = ['bench', 'growth', 'memo'].filter((id) => isAppRouteEnabled(id)).length;
 
 describe('nav bars — one track per rendered button', () => {
   it('sizes the phone bar from its buttons, not from a fixed count', () => {
@@ -35,8 +37,59 @@ describe('nav bars — one track per rendered button', () => {
   it('keeps the desktop nav as links and never a fixed track class', () => {
     render(<PrimaryNav route="herd" onNavigate={vi.fn()} />);
     const nav = screen.getByRole('navigation', { name: 'Primary Navigation' });
-    expect(within(nav).getAllByRole('link')).toHaveLength(enabledCount);
+    expect(within(nav).getAllByRole('link')).toHaveLength(enabledCount + addedDesktopCount);
     expect(within(nav).queryByRole('button')).toBeNull();
+  });
+
+  it('gives desktop keepers top-bar doors to Bench, Growth and Memo, leaving the phone bar alone (C21)', () => {
+    const onNavigate = vi.fn();
+    const { unmount } = render(<PrimaryNav route="home" onNavigate={onNavigate} />);
+    const desktop = screen.getByRole('navigation', { name: 'Primary Navigation' });
+
+    for (const [label, id] of [
+      ['Bench', 'bench'],
+      ['Growth', 'growth'],
+      ['Memo', 'memo'],
+    ] as const) {
+      const link = within(desktop).getByRole('link', { name: label });
+      expect(link.getAttribute('href')).toBe(routeHrefFor(id, import.meta.env.BASE_URL));
+      fireEvent.click(link);
+      expect(onNavigate).toHaveBeenCalledWith(id);
+    }
+    // Import / Export stays out of the top bar: its Settings quick launcher is already a direct
+    // door, and a fourth link clips the header at 1024 px.
+    expect(within(desktop).queryByRole('link', { name: /Import \/ Export/i })).toBeNull();
+    unmount();
+
+    render(<MobileBottomNav route="growth" onNavigate={vi.fn()} />);
+    const phone = screen.getByRole('navigation', { name: 'Mobile Bottom Navigation' });
+    expect(
+      within(phone)
+        .getAllByRole('button')
+        .map((button) => button.textContent?.replace(/\s+/g, ' ').trim())
+    ).toEqual(['All Species', 'Dashboard', 'Herd', 'Breeding', 'Pedigree']);
+    expect(within(phone).queryByRole('button', { name: /^(Bench|Growth|Memo)$/ })).toBeNull();
+  });
+
+  it('keeps Settings pressable in the 1024 header with the Manual Offline pill showing (C21 follow-up)', () => {
+    // Measured at 1024 x 768 with Manual Offline on: header content 976 px (24 px side padding),
+    // brand 163 px, right zone 391 px (232 px pill + help + Settings) and two 24 px gaps leave
+    // 374 px for the nav. The five original links total 302 px text + four 10 px gaps = 342 px,
+    // so Settings ends at 1000 px and stays fully visible. The three C21 links start at xl (1280).
+    render(<PrimaryNav route="home" onNavigate={vi.fn()} />);
+    const nav = screen.getByRole('navigation', { name: 'Primary Navigation' });
+    expect(nav.className).toContain('md:gap-2.5');
+    expect(nav.className).not.toContain('lg:gap-5');
+    expect(nav.className).toContain('xl:gap-5');
+
+    for (const label of ['All Species', 'Dashboard', 'Herd', 'Breeding', 'Pedigree']) {
+      const link = within(nav).getByRole('link', { name: label });
+      expect(link.className).not.toContain('hidden');
+    }
+    for (const label of ['Bench', 'Growth', 'Memo']) {
+      const link = within(nav).getByRole('link', { name: label });
+      expect(link.className).toContain('hidden xl:inline-block');
+    }
   });
 });
 

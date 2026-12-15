@@ -18,8 +18,11 @@ const PRIMARY_NAV_ITEMS = [
   [ROUTES.home, 'All Species', 'h'],
   [ROUTES.dashboard, 'Dashboard', 'd'],
   [ROUTES.herd, 'Herd', 'r'],
+  [ROUTES.bench, 'Bench', 'k'],
   [ROUTES.breeding, 'Breeding', 'b'],
+  [ROUTES.growth, 'Growth', null],
   [ROUTES.pedigree, 'Pedigree', 'p'],
+  [ROUTES.memo, 'Memo', null],
   [ROUTES.reports, 'Reports', 'o'],
 ] as const;
 
@@ -35,10 +38,16 @@ export function PrimaryNav({
   return (
     <nav
       aria-label="Primary Navigation"
-      className="hidden md:flex items-center md:gap-2.5 lg:gap-5 text-xs lg:text-sm font-medium shrink-0"
+      className="hidden md:flex items-center md:gap-2.5 xl:gap-5 text-xs lg:text-sm font-medium shrink-0"
     >
       {PRIMARY_NAV_ITEMS.filter(([id]) => isAppRouteEnabled(id)).map(([id, label, shortcut]) => {
         const active = activeRoute === id;
+        // Bench, Growth and Memo only fit from xl (1280 px). At 1024 the Manual Offline pill grows
+        // the right zone to 391 px, so the five original links stay alone with the 10 px gap.
+        const responsiveClass =
+          id === ROUTES.bench || id === ROUTES.growth || id === ROUTES.memo
+            ? 'hidden xl:inline-block'
+            : '';
         return (
           <a
             key={id}
@@ -57,9 +66,9 @@ export function PrimaryNav({
               onNavigate(id);
             }}
             aria-current={active ? 'page' : undefined}
-            aria-keyshortcuts={shortcut}
-            title={`${label} (Shortcut: ${shortcut.toUpperCase()})`}
-            className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${
+            aria-keyshortcuts={shortcut ?? undefined}
+            title={shortcut ? `${label} (Shortcut: ${shortcut.toUpperCase()})` : label}
+            className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${responsiveClass} ${
               active
                 ? 'border-[var(--workspace-sage)] text-[var(--workspace-ink)] font-semibold'
                 : 'border-transparent text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'

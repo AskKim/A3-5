@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 09:57 CST — bea
+
+- Did: Told Kim how the code chats are failing at setup with "Agent 37 SSH tunnel refused" (three jobs lost this morning, each after about 20 minutes: the blank template job, a coverage job, a coverage measurement). Told her the plan for the instability: feed the code chats small one-file jobs instead of big ones. Kim approved: first the pre-tag small rows (friend-ready can-wait rows, small coverage rows), then, when those run dry or slots sit idle, small non-structural post-tag rows (the test-signal tidy rows F1..F26, small symbol cleanups). She asked Bo, Casey, Terry, Jamie and Frank to watch for when the server clears.
+- Ref: Four small chats sent 09:46-09:50 CST (coverage M5 E7, M4 C3, M3 H4, friend-ready C4+C5); M5 E7 has already landed as 4e8f803df on main (f4101301a); the blank template job is running.
+- Do not repeat: Bo, Casey and the rest of the team: if a chat dies at setup with the SSH tunnel error it is the platform, not the job. Kim's rule for walks, given 09:52 CST: a walk lands one row at a time and commits it before the next row starts, so a lost chat loses at most one row, and a walk sent as two rows goes out as two chats if it fails.
+
 ### 2026-12-15 00:20 CST — bea
 
 - Did: Added docs/agent/rules/ASSISTANT_ROUND.md and a one-line pointer in AGENTS.md §7: an AR: brief drops the whole owner-facing block and closes with DONE/OPEN/NEED lines; a WO: brief writes the work-order file and replies with only ALIGNED, the work-order name and complete; every other brief, including every brief from Kim, keeps the full block, and the wire entry and state page stay required. docs/decisions/decisions.json left alone because docs/decisions has no README asking for a row.

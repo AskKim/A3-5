@@ -194,9 +194,29 @@ function cardFor(species: string): HTMLElement {
 }
 
 const dragData = { effectAllowed: '' };
+const originalMatchMedia = window.matchMedia;
+
+/** Answers a `max-width` media query the way a viewport of `width` px would. */
+function stubViewportWidth(width: number) {
+  window.matchMedia = vi.fn((query: string) => {
+    const match = /max-width:\s*([\d.]+)px/.exec(query);
+    const matches = match ? width <= Number(match[1]) : false;
+    return {
+      matches,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    } as unknown as MediaQueryList;
+  }) as unknown as typeof window.matchMedia;
+}
 
 afterEach(() => {
   cleanup();
+  window.matchMedia = originalMatchMedia;
   HIDDEN_MODULES.clear();
   vi.restoreAllMocks();
 });
@@ -607,6 +627,46 @@ describe('HomeSpeciesScreen — empty workspace and calls to action', () => {
     expect(handlers.onNavigateToAddSpecies).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole('button', { name: /Open Import \/ Export Hub/ }));
     expect(handlers.onOpenImportExportHub).toHaveBeenCalledWith('all');
+  });
+});
+
+describe('HomeSpeciesScreen — phone layout order', () => {
+  it('C17 puts Your Livestock before the marketing block at phone width', () => {
+    stubViewportWidth(390);
+    renderHome();
+
+    const livestock = screen
+      .getByRole('heading', { name: 'Your Livestock (3)' })
+      .closest('section') as HTMLElement;
+    const hero = screen
+      .getByText('The Free Pedigree Project — Multi-Species Management System')
+      .closest('section') as HTMLElement;
+    const agenda = screen
+      .getByRole('button', { name: /Workspace Agenda/ })
+      .closest('section') as HTMLElement;
+
+    expect(livestock.parentElement?.className).toContain('flex-col');
+    expect(Number(livestock.style.order)).toBeLessThan(Number(hero.style.order));
+    expect(Number(livestock.style.order)).toBeLessThan(Number(agenda.style.order));
+    expect(screen.getByText(/Pre-alpha:/)).toBeTruthy();
+  });
+
+  it('keeps Your Livestock after the marketing block at desktop width', () => {
+    stubViewportWidth(1280);
+    renderHome();
+
+    const livestock = screen
+      .getByRole('heading', { name: 'Your Livestock (3)' })
+      .closest('section') as HTMLElement;
+    const hero = screen
+      .getByText('The Free Pedigree Project — Multi-Species Management System')
+      .closest('section') as HTMLElement;
+    const agenda = screen
+      .getByRole('button', { name: /Workspace Agenda/ })
+      .closest('section') as HTMLElement;
+
+    expect(Number(hero.style.order)).toBeLessThan(Number(livestock.style.order));
+    expect(Number(agenda.style.order)).toBeLessThan(Number(livestock.style.order));
   });
 });
 
