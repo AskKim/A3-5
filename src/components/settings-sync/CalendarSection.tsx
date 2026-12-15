@@ -33,6 +33,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Download,
   LogOut,
   RefreshCw,
 } from 'lucide-react';
@@ -62,7 +63,9 @@ export type CalendarSectionProps = Pick<
   | 'calendarImportSample'
   | 'calendarSync'
   | 'connectGoogleCalendarNow'
+  | 'downloadGoogleCalendarIcs'
   | 'googleAuthConnected'
+  | 'googleCalendarNotice'
   | 'googleCalendars'
   | 'googleEvents'
   | 'googleEventsBusy'
@@ -70,6 +73,7 @@ export type CalendarSectionProps = Pick<
   | 'googleSyncBusy'
   | 'googleTokenDraft'
   | 'googleUserEmail'
+  | 'importGoogleCalendarEvents'
   | 'onDisconnectGoogleCalendar'
   | 'onCreateCalendarBreedings'
   | 'onExportTasksToCalendar'
@@ -96,7 +100,7 @@ export type CalendarSectionProps = Pick<
 >;
 
 export function CalendarSection(props: CalendarSectionProps) {
-  const { activeSpeciesName, applyGoogleTokenDraft, baseId, calendarImport, calendarImportEvents, calendarImportNotice, calendarImportOpen, calendarImportSample, calendarSync, connectGoogleCalendarNow, googleAuthConnected, googleCalendars, googleEvents, googleEventsBusy, googleEventsError, googleSyncBusy, googleTokenDraft, googleUserEmail, onDisconnectGoogleCalendar, onCreateCalendarBreedings, onExportTasksToCalendar, onRefreshGoogleCalendars, onUpdateSettings, openCalendarImport, openDatedTasks, readUpcomingGoogleEvents, reviewGoogleCalendarEvents, selectedAlarmOffsets, setCalendarImportEvents, setCalendarImportOpen, setCalendarImportSample, setGoogleTokenDraft, shippedGoogleClientId, snapshot, speciesProfiles, startSampleCalendarImport, subunitOpen, toggleAlarmOffset, toggleSubunit, updateCalendarImport, updateCalendarSync } = props;
+  const { activeSpeciesName, applyGoogleTokenDraft, baseId, calendarImport, calendarImportEvents, calendarImportNotice, calendarImportOpen, calendarImportSample, calendarSync, connectGoogleCalendarNow, downloadGoogleCalendarIcs, googleAuthConnected, googleCalendarNotice, googleCalendars, googleEvents, googleEventsBusy, googleEventsError, googleSyncBusy, googleTokenDraft, googleUserEmail, importGoogleCalendarEvents, onDisconnectGoogleCalendar, onCreateCalendarBreedings, onExportTasksToCalendar, onRefreshGoogleCalendars, onUpdateSettings, openCalendarImport, openDatedTasks, readUpcomingGoogleEvents, reviewGoogleCalendarEvents, selectedAlarmOffsets, setCalendarImportEvents, setCalendarImportOpen, setCalendarImportSample, setGoogleTokenDraft, shippedGoogleClientId, snapshot, speciesProfiles, startSampleCalendarImport, subunitOpen, toggleAlarmOffset, toggleSubunit, updateCalendarImport, updateCalendarSync } = props;
 
   // The species the herd actually holds: a workspace keeps every preset in its profiles, so the
   // profiles alone would never look like one species and the picker would never pre-pick.
@@ -517,6 +521,42 @@ export function CalendarSection(props: CalendarSectionProps) {
                                 </select>
                               </div>
                             )}
+
+                            <div className="p-3 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] space-y-2">
+                              <div className="font-semibold text-[11px] text-[var(--workspace-ink)]">
+                                Get your Google Calendar out
+                              </div>
+                              <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+                                Reads every calendar and every event in this account, expands repeating
+                                entries, and builds one standard .ics file on this device.
+                              </p>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => void downloadGoogleCalendarIcs()}
+                                  disabled={googleEventsBusy || googleSyncBusy}
+                                  className="inline-flex items-center gap-1 min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold disabled:opacity-50"
+                                >
+                                  <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                                  {googleEventsBusy
+                                    ? 'Preparing Google Calendar…'
+                                    : 'Download my Google Calendar (.ics)'}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => void importGoogleCalendarEvents()}
+                                  disabled={googleEventsBusy || googleSyncBusy}
+                                  className="inline-flex items-center min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
+                                >
+                                  Import from Google Calendar…
+                                </button>
+                              </div>
+                              {googleCalendarNotice && (
+                                <p className="text-[11px] text-[var(--workspace-sage)]">
+                                  {googleCalendarNotice}
+                                </p>
+                              )}
+                            </div>
 
                             <div className="pt-2 border-t border-[var(--workspace-border)] space-y-2">
                               <button
