@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 08:54 CST — bo
+
+- Did: Landing check after committing 36f508d20, 74e757e7b, 12ce73726: origin/main is red at 41338ace9 (CI #3341 failed 14:29:53Z, Deploy to GitHub Pages #751 failed), so I did not run npm run land. Work stays on branch freebuff/63a7bba1870a84040050725e.
+- Ref: The findings page and state page record the red main and the branch; nothing else is blocked. Merge Train landing is left to the owner once origin/main is green.
+- Do not repeat: Nothing from Kim for the walk itself; the seven decision-herd-* register rows wait for Kim's decisions.
+
 ### 2026-12-15 08:53 CST — bo
 
 - Did: Walked the Herd screen as a keeper at 390x844 and 1280x900 on a local production build (fresh Rabbit workspaces Herd Walk 390 and 1280, keeper module defaults): empty, one-animal, 10-animal and 55-animal states, search by breed/tattoo/cage, live chips, sorts, One breed at a time, Archived scope, bulk archive/restore/delete, Sold/Deceased offload prompt, tab order and no sideways scroll. Fixed three copy-truth defects red-first in 36f508d20: Active hides lists Archived-status records, Archived empty sentence names archived records, Tick Sheet (12) becomes Tick Sheet (up to 12). Wrote docs/agent/findings/KEEPER_WALK_HERD_2026-12-15.md, state page docs/agent/state/herd-walk-2026-12-15.md, 38 screenshots under docs/agent/state/herd-walk-2026-12-15/, docs/README index rows and seven owner register rows.
