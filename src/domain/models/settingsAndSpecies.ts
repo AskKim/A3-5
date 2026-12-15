@@ -571,6 +571,14 @@ export function normalizeEarNumberUniqueness(raw: unknown): EarNumberUniquenessL
   return DEFAULT_EAR_NUMBER_UNIQUENESS;
 }
 
+/** Default for the species option that creates a record for each stillborn young. */
+export const DEFAULT_RECORD_STILLBORN_OFFSPRING = false;
+
+/** Reads a stored opt-in, falling back to off; older profiles and new species start off. */
+export function normalizeRecordStillbornOffspring(raw: unknown): boolean {
+  return raw === true || raw === 1 || raw === '1';
+}
+
 /**
  * Livestock species biological schedule, sex/offspring terminology, and Master Task List templates.
  */
@@ -599,6 +607,8 @@ export interface SpeciesProfile {
   crossbreed?: SpeciesCrossbreedSettings;
   /** Optional so older profiles load; absent means `Sex`. */
   earNumberUniqueness?: EarNumberUniquenessLevel;
+  /** When true, each stillborn young gets a Deceased animal record dated on the birth date. */
+  recordStillbornOffspring?: boolean;
   _rev?: number;
   createdAt: string;
   updatedAt: string;

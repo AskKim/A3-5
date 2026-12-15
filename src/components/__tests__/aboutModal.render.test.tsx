@@ -12,6 +12,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AboutModal } from '../AboutModal';
 import { getDefaultPedigreeBridge } from '../../app/pedigreeAppWiring';
+import { CURRENT_APP_VERSION } from '../../domain/upgradeGate';
 import {
   clearSandboxModuleOverrides,
   resetSandboxModuleOverridesCache,
@@ -103,19 +104,56 @@ describe('AboutModal', () => {
 
     expect(screen.getByRole('dialog', { name: 'The Free Pedigree Project' })).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2, name: 'The Free Pedigree Project' })).toBeTruthy();
-    expect(
-      screen.getByRole('heading', { level: 3, name: 'Architecture & Platform Invariants' })
-    ).toBeTruthy();
-    expect(
-      screen.getByRole('heading', { level: 3, name: 'Direct System Pages & Tooling' })
-    ).toBeTruthy();
-    for (const pillar of ['100% On-Device', 'Zero Telemetry', 'Open & Portable']) {
+    expect(screen.getByRole('heading', { level: 3, name: 'How this app works' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 3, name: 'Help, tools and backups' })).toBeTruthy();
+    for (const pillar of [
+      'Your records stay on this device',
+      'No account or tracking',
+      'Backups you can keep',
+    ]) {
       expect(screen.getByText(pillar)).toBeTruthy();
     }
+    expect(screen.getByText(`v${CURRENT_APP_VERSION}`)).toBeTruthy();
     const licence = screen.getByText(/Free and Open Source under the/);
     expect(licence.textContent).toContain(
       'License: Free and Open Source under the GNU Affero General Public License v3.0 (AGPL-3.0-or-later). You have the right to inspect, modify, run, and host the software independently.'
     );
+  });
+
+  it('uses keeper words and never names developer tools', () => {
+    render(<AboutModal isOpen onClose={vi.fn()} />);
+    const text = screen.getByRole('dialog', { name: 'The Free Pedigree Project' }).textContent ?? '';
+
+    for (const jargon of [
+      /\bPWA\b/i,
+      /\bWASM\b/i,
+      /\bES2018\b/i,
+      /\bReact\b/i,
+      /\bVite\b/i,
+      /\bTypeScript\b/i,
+      /\bSQLite\b/i,
+      /\btelemetry\b/i,
+      /\block-in\b/i,
+    ]) {
+      expect(text).not.toMatch(jargon);
+    }
+    expect(text).not.toContain('Architecture & Platform Invariants');
+    expect(text).not.toContain('Storage Subsystem');
+    expect(text).not.toContain('Direct System Pages & Tooling');
+  });
+
+  it('explains where records stay and how a backup leaves the browser', () => {
+    render(<AboutModal isOpen onClose={vi.fn()} />);
+    const text = screen.getByRole('dialog', { name: 'The Free Pedigree Project' }).textContent ?? '';
+
+    expect(text).toContain('in this browser on this device');
+    expect(text).toContain('do not go to a company');
+    expect(text).toContain('backup file is a full copy of your records and photos');
+    expect(text).toContain('Import & Export Hub');
+    expect(text).toContain('Complete Archive (.ZIP)');
+    expect(text).toContain('Timestamped Full Backup (.JSON)');
+    expect(text).toContain('Downloads folder');
+    expect(text).toContain('free, open-source');
   });
 
   it('renders nothing while closed', () => {
@@ -172,7 +210,7 @@ describe('AboutModal', () => {
     const onClose = vi.fn();
 
     render(<AboutModal isOpen onClose={onClose} />);
-    const releases = screen.getByRole('button', { name: /GitHub Releases & APK Changelogs/i });
+    const releases = screen.getByRole('button', { name: /Project releases and app updates/i });
 
     openExternalUrl.mockReturnValueOnce(false);
     fireEvent.click(releases);
