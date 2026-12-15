@@ -147,16 +147,16 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
             <button
               type="button"
               onClick={handleShareHtm}
-              disabled={!canShareHtml || fileActionBusy !== null}
+              disabled={fileActionBusy !== null}
               aria-busy={fileActionBusy === 'share'}
               aria-describedby={!canShareHtml ? shareReasonId : undefined}
               title={
                 canShareHtml
                   ? 'Share the .HTM web page using your device share sheet'
-                  : 'Native file sharing is unavailable in this browser — use Save Web Page instead.'
+                  : 'Native file sharing is unavailable in this browser — Share Web Page saves the file instead.'
               }
               className={`min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
-                canShareHtml && fileActionBusy === null
+                fileActionBusy === null
                   ? 'hover:bg-[var(--workspace-subtle)]'
                   : 'bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] opacity-55 cursor-not-allowed'
               }`}
@@ -170,7 +170,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
             </button>
             {!canShareHtml && (
               <span id={shareReasonId} className="sr-only">
-                Native file sharing is unavailable in this browser — use Save Web Page instead.
+                Native file sharing is unavailable in this browser — Share Web Page saves the file instead.
               </span>
             )}
             <button

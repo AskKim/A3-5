@@ -79,9 +79,10 @@ export function formatPrintPreviewFileError(
       : action === 'pdf'
       ? 'Could Not Export .PDF File'
       : 'Could Not Download .HTM File';
+  const cleanDetail = rawDetail.replace(/[.!?]+$/, '');
   const detail =
     action === 'share'
-      ? `Sharing "${safeName}" failed (${rawDetail}). Try Save Web Page or Print.`
+      ? `"${safeName}" was not shared: ${cleanDetail}. Try Save Web Page or Print.`
       : action === 'pdf'
       ? `Exporting "${safeName}" as PDF failed (${rawDetail}). Try Print or Save Web Page.`
       : `Downloading "${safeName}" failed (${rawDetail}). Free device storage or try Save PDF.`;
@@ -92,13 +93,22 @@ export function formatPrintPreviewFileError(
 /** The domain-branded stage element the scoped CSS is rewritten to target. */
 const PRINT_STAGE_SELECTOR = '#workspace-print-stage';
 
+function formatShareWait(timeoutMs: number): string {
+  const seconds = Math.round(timeoutMs / 1000);
+  if (seconds < 60) return `${seconds} seconds`;
+  const minutes = Math.round(seconds / 60);
+  return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
+}
+
 /**
  * How long the dialog waits on a share that has not answered. A browser can offer a share sheet and
  * leave `navigator.share()` pending for ever — no sheet, no error, no event — and the dialog then sat
- * on `Sharing...` with both downloads shut for the rest of the session (F10-2). Twenty seconds is
- * longer than picking a target takes on a phone and short enough that a keeper is never stuck.
+ * on `Sharing...` with both downloads shut for the rest of the session (F10-2). On iOS the sheet can
+ * stay open while the keeper chooses an app, so the wait is two minutes: long enough for a person to
+ * pick a target, and still short enough that a share that never answers gives the dialog back
+ * (SHARE-TIMEOUT-1).
  */
-export const SHARE_ANSWER_TIMEOUT_MS = 20_000;
+export const SHARE_ANSWER_TIMEOUT_MS = 2 * 60_000;
 
 /**
  * Ends an attempt that never settles. The returned promise settles with the attempt, or fails with a
@@ -113,7 +123,7 @@ export function guardShareAttempt<T>(attempt: Promise<T>, timeoutMs: number): Pr
       settled = true;
       reject(
         new Error(
-          `the share sheet did not answer within ${Math.round(timeoutMs / 1000)} seconds`
+          `the share sheet did not answer within ${formatShareWait(timeoutMs)}`
         )
       );
     }, timeoutMs);
@@ -633,8 +643,18 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
     [filename, platformBridge]
   );
 
-  const handleShareHtm = () =>
-    executeFileAction('share', () =>
+  const handleShareHtm = () => {
+    if (!canShareHtml) {
+      return executeFileAction('download', async () => {
+        await downloadTextFile(filename, htmlContent, 'text/html');
+        if (isMountedRef.current) {
+          setShareFallbackNotice(
+            'The share sheet is not available here, so the page was saved instead.'
+          );
+        }
+      });
+    }
+    return executeFileAction('share', () =>
       guardShareAttempt(
         shareTextFileOrDownload({
           filename,
@@ -642,18 +662,23 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
           mimeType: 'text/html',
           title,
           onFallbackDownload: (reason) => {
-            if (reason !== 'too_large' || !isMountedRef.current) return;
+            if (!isMountedRef.current) return;
             const limitMb = Math.round(SHARE_SHEET_MAX_FILE_BYTES / (1024 * 1024));
             const safeName = filename.trim();
             const label = safeName ? `"${safeName}"` : 'This page';
-            setShareFallbackNotice(
-              `${label} is larger than ${limitMb} MB, so it downloaded instead of sharing.`
-            );
+            if (reason === 'too_large') {
+              setShareFallbackNotice(
+                `${label} is larger than ${limitMb} MB, so it downloaded instead of sharing.`
+              );
+              return;
+            }
+            setShareFallbackNotice(`${label} was not shared, so it was saved instead.`);
           },
         }),
         SHARE_ANSWER_TIMEOUT_MS
       )
     );
+  };
 
   const handlePrint = () => {
     setPrintBlockedMessage(null);
