@@ -113,6 +113,7 @@ export function ShowsScreen({
   const [showIncludeArchivedEntries, setShowIncludeArchivedEntries] = useState(false);
   const [showPhotoBusyAnimalId, setShowPhotoBusyAnimalId] = useState<string | null>(null);
   const [showPhotoError, setShowPhotoError] = useState<string | null>(null);
+  const [showFormError, setShowFormError] = useState<string | null>(null);
   const [eLegLightbox, setELegLightbox] = useState<{
     imageUrl: string;
     title: string;
@@ -138,6 +139,7 @@ export function ShowsScreen({
   const closeShowEditor = useCallback(() => {
     setPendingShowWithdrawalWarning(null);
     setShowPhotoError(null);
+    setShowFormError(null);
     setShowEditorOpen(false);
   }, []);
 
@@ -165,6 +167,7 @@ export function ShowsScreen({
     setShowResultsByAnimalId({});
     setShowIncludeArchivedEntries(false);
     setShowPhotoError(null);
+    setShowFormError(null);
     setPendingShowWithdrawalWarning(null);
     setShowEditorOpen(true);
   };
@@ -194,6 +197,7 @@ export function ShowsScreen({
     setShowResultsByAnimalId(resultMap);
     setShowIncludeArchivedEntries(hasArchived);
     setShowPhotoError(null);
+    setShowFormError(null);
     setPendingShowWithdrawalWarning(null);
     setShowEditorOpen(true);
   };
@@ -379,8 +383,21 @@ export function ShowsScreen({
     }
   };
 
+  const validateShowDraft = (): boolean => {
+    if (!showName.trim()) {
+      setShowFormError('Add a show name to save.');
+      return false;
+    }
+    if (!showDateIso) {
+      setShowFormError('Pick the show date first.');
+      return false;
+    }
+    setShowFormError(null);
+    return true;
+  };
+
   const executeSaveShow = async () => {
-    if (!showName.trim() || !showDateIso) return;
+    if (!validateShowDraft()) return;
     setPendingShowWithdrawalWarning(null);
     await showSubmitLock.runLocked(async () => {
       const enteredIds = showAnimalIds.slice(0, 50);
@@ -415,7 +432,7 @@ export function ShowsScreen({
 
   const submitShow = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!showName.trim() || !showDateIso) return;
+    if (!validateShowDraft()) return;
     const enteredAnimals = showAnimalIds
       .map((id) => herdById.get(id))
       .filter((a): a is Animal => Boolean(a));
@@ -643,6 +660,11 @@ export function ShowsScreen({
             />
 
             <div className="p-5 overflow-y-auto space-y-4 text-xs flex-1 scrollbar-themed">
+              {showFormError && (
+                <p role="alert" className="text-[11px] font-semibold text-[var(--workspace-danger)]">
+                  {showFormError}
+                </p>
+              )}
               <SpeciesShowFieldsGrid
                 baseId={baseId}
                 showName={showName}
