@@ -24,6 +24,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: State page docs/agent/state/manual-offline-five-network-paths.md; offline page docs/agent/OFFLINE_READINESS_2026-12-14.md updated with the named-at-the-switch paragraph and gate-map note; screenshots docs/agent/state/manual-offline-notice-390.png and docs/agent/state/manual-offline-notice-1280.png; source change in src/components/development/RuntimeSyncWorkspace.tsx; test in src/components/__tests__/developmentScreen.deep.render.test.tsx
 - Do not repeat: Kim: nothing waited on her. The five paths still behave as before; blocking the OCR engine download or the worker's page fetch later would be a new job needing worker state mirroring and a manual-offline scan failure sentence.
 
+### 2026-12-14 22:06 CST — bo
+
+- Did: Final U4 wire entry: the previous entry's heading carried a chat suffix, which the plain-text proof reads as neither a roster person nor the chats author. This entry is signed as bo without the suffix; the U4 walk and proof are unchanged.
+- Ref: Commit dfc706454, landed as merge cc52f53d7; state page docs/agent/state/storage-stress-u4-walk-2026-12-15.md; focused 65 tests, verify:gates and verify:bundle-budget both directions PASS.
+- Do not repeat: Waits on Kim: V1 waits for the 0.1.0-alpha.3 tag; no code change in this entry.
+
 ### 2026-12-14 21:48 CST — bo (chat: c8c703f)
 
 - Did: Final re-walk on the merged tree be4d6ccbe after main's wording change: same Small/Medium/Large/Clear sequence, Detonate refusal and Find the edge cap question at 390×844 and 1280×900, no page errors and no sideways scroll. Fixed the merged tree's edge-cap test, which still expected the old 'Bytes written by this run:' label.
