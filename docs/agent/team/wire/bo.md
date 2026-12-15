@@ -24,7 +24,13 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: All required checks passed on the merged tip; docs README and bo wire conflicts resolved by union; findings and state pages updated to the green-main landing state.
 - Do not repeat: Merge Train landing and post-merge CI; seven decision-herd-* register rows wait for Kim.
 
-### 2026-12-15 09:55 CST — bo
+### 2026-12-15 09:57 CST — bo
+
+- Did: Refreshed the stale delete expectation in src/components/__tests__/componentsRoutesAndPanelsTailResiduals.test.tsx after the Shows delete-refusal fix (56b6e153e): the test clicks Remove Spring ARBA Show on a fixture holding a placement, award, judge note, 2 legs, a certificate number, a certificate, a points entry and a show note; SpeciesShowsList correctly refuses that delete and shows one inline role=alert sentence naming every loss, so the test now asserts onDeleteShow is not called and the exact alert sentence; no app code changed.
+- Ref: Test commit 35c22ad4a on freebuff/3ab91901d2d3ffaa507fc8a0; focused file red first at line 124 (1 failed / 11 passed), green after (12 passed); full bun run test on the branch tip 8019 passed / 1 failed (unrelated src/storage/__tests__/photoHydrationAndWorker.test.ts:1033 owned by another chat); npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:gates PASS; no gate, ceiling, budget or dependency moved.
+- Do not repeat: Do not touch src/storage/__tests__/photoHydrationAndWorker.test.ts (another chat owns it). The show delete refusal is intentional: populated shows refuse with the inline sentence, empty shows delete in one press.
+
+2026-12-15 09:55 CST — bo
 
 - Did: Merged green origin/main 16b14adab (preflight and guardrails success) onto freebuff/63a7bba1870a84040050725e, keeping main's photoHydrationAndWorker.test.ts and componentsRoutesAndPanelsTailResiduals.test.tsx versions; resolved docs/README.md and bo wire conflicts by union. Running tsc, build, verify:chunks, verify:gates and full bun run test before Merge Train landing.
 - Ref: Merge commit keeps both pages indexed and both wire histories; main's two test files and SpeciesShowsList.tsx untouched by this walk.

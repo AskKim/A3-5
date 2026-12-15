@@ -38,7 +38,7 @@ import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { GoogleCalendarOption } from '../../app/pedigreeCalendarClient';
 import { deleteEntityRecord, type EntityCrudPorts } from './entityCrudController';
 import { downloadOfflineIcsForTasksAction } from './useBreedingAndTasks';
-import { runMutation, type SliceCorePorts } from './slicePorts';
+import { loadPedigreeCalendarClient, runMutation, type SliceCorePorts } from './slicePorts';
 
 /** The task calls these actions need; the store's full `StorageAdapter` satisfies them. */
 interface TaskCalendarAdapterPort {
@@ -129,7 +129,7 @@ async function connectGoogleCalendarAction(
       resolveGoogleCalendarClientId,
       shouldTrySilentGoogleCalendarAuth,
       startGoogleCalendarOAuthRedirect,
-    } = await import('../../app/pedigreeCalendarClient');
+    } = await loadPedigreeCalendarClient();
 
     const accessToken = getGoogleCalendarAccessToken();
     if (!accessToken) {
@@ -166,7 +166,7 @@ async function connectGoogleCalendarAction(
 async function disconnectGoogleCalendarAction(
   deps: TaskCalendarActionsDeps
 ): Promise<void> {
-  const { signOutGoogleCalendar } = await import('../../app/pedigreeCalendarClient');
+  const { signOutGoogleCalendar } = await loadPedigreeCalendarClient();
   await signOutGoogleCalendar();
   deps.setGoogleAuthConnected(false);
   deps.setGoogleUserEmail(null);
@@ -177,9 +177,7 @@ async function disconnectGoogleCalendarAction(
 async function refreshGoogleCalendarsAction(
   deps: TaskCalendarActionsDeps
 ): Promise<void> {
-  const { getGoogleCalendarAccessToken, listWritableGoogleCalendars } = await import(
-    '../../app/pedigreeCalendarClient'
-  );
+  const { getGoogleCalendarAccessToken, listWritableGoogleCalendars } = await loadPedigreeCalendarClient();
   const token = getGoogleCalendarAccessToken();
   if (!token) {
     deps.setGoogleAuthConnected(false);
@@ -204,9 +202,7 @@ export async function confirmGoogleCalendarSyncAction(
   if (!snapshot || !pendingCalendarSync) return;
   const { tasks: queuedTasks, filenameHint } = pendingCalendarSync;
   const calConfig = normalizeCalendarSyncSettings(snapshot.settings.calendarSync);
-  const { getGoogleCalendarAccessToken, pushTasksToGoogleCalendar } = await import(
-    '../../app/pedigreeCalendarClient'
-  );
+  const { getGoogleCalendarAccessToken, pushTasksToGoogleCalendar } = await loadPedigreeCalendarClient();
   const token = getGoogleCalendarAccessToken();
   const isOnline = getEffectiveOnlineStatus();
 

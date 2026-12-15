@@ -56,7 +56,7 @@ import {
 import type { StorageAdapter } from '../../storage/storageAdapter';
 import type { WorkspaceRoute } from './workspaceRoutes';
 import { promoteAgedKits } from '../../domain/models/helpers';
-import { runMutation } from './slicePorts';
+import { loadDataHealthCheck, runMutation } from './slicePorts';
 
 /**
  * When a boot is worth one plain sentence on screen. A small workspace opens in well under a second;
@@ -369,9 +369,7 @@ async function runDeferredStartupProbes(
     try {
       const healthCandidate = deps.snapshotRef.current;
       if (!healthCandidate) return;
-      const { analyzeWorkspaceDataHealth, repairWorkspaceDataHealth } = await import(
-        '../../domain/dataHealthCheck'
-      );
+      const { analyzeWorkspaceDataHealth, repairWorkspaceDataHealth } = await loadDataHealthCheck();
       const healthReport = analyzeWorkspaceDataHealth(healthCandidate);
       if (healthReport.autoRepairableCount === 0) return;
       void runMutation(deps, async () => {

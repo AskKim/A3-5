@@ -29,6 +29,7 @@ import {
   stripRestoredBackupBookkeeping,
 } from '../../domain/backupStatus';
 import { resolveSpeciesProfile } from '../../domain/models/helpers';
+import { loadSyncAndExports } from './slicePorts';
 
 type BackupImportMode = 'merge' | 'replace';
 
@@ -163,7 +164,7 @@ export async function installImportedSnapshot(
     return { snapshot: nextSnapshot, alertMessage: replaceNotes };
   }
 
-  const { mergeWorkspaceSnapshots } = await import('../../domain/syncAndExports');
+  const { mergeWorkspaceSnapshots } = await loadSyncAndExports();
   const { kept: identifiableAnimals, skipped } = partitionIdentifiableImportedAnimals(
     restoredIncoming.animals
   );
