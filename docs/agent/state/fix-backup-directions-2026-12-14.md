@@ -36,7 +36,7 @@ The branch waits for Kim (or a later chat) to land it.
 | Encrypted backup README (wiring) | `src/app/pedigreeAppWiring.ts:477` | `Restore via The Free Pedigree Project -> Settings -> Backup, Sync, Install & Shortcuts -> Open Backup & Export Hub -> Restore / Replace (.JSON / .ZIP), then enter your passphrase.` | Right. |
 | Startup recovery notice | `src/hooks/workspaceStore/useStartupHydration.ts:470` | `Open Settings -> Developer -> Diagnostics & Support to inspect logs.` | Right. `Developer` is a Settings Quick Launcher. |
 | Hub backup panel | `src/components/hub/HubBackupPanel.tsx:429` | `Pre-upgrade backup verification failed — inspect Diagnostics in Settings.` | Vague, not false: Diagnostics sits behind Settings → Developer. Left alone. |
-| Delete confirmation | `src/hooks/workspaceStore/useAnimalsCrud.ts:428`, `src/components/AnimalEditorModal.tsx:144`, `src/components/animalEditor/DeleteAnimalDialog.tsx:66` | `Backups: Hub → Backups.` | Right screen, short tab name: the hub tab is `01 · System Backup`. Left alone (the F10-3 page records it as a judgement call). |
+| Delete confirmation | `src/hooks/workspaceStore/useAnimalsCrud.ts:428`, `src/components/AnimalEditorModal.tsx:144`, `src/components/animalEditor/DeleteAnimalDialog.tsx:66` | `Backups: Hub → Backups.` | **WRONG.** The hub shows `01 · System Backup`, not `Backups`. **Fixed** to `Hub → System Backup` on Kim's word of 2026-12-14: a direction must name the screen a keeper will actually see. |
 | Admin Lost & Found row | `src/domain/lostAndFound.ts:149` | `The backup and restore cards in Settings, where a full disk sends the keeper.` | Admin-only screen, not a keeper screen. Left alone. |
 
 **The one wrong string, before and after:**
@@ -99,10 +99,14 @@ Both alerts wrap inside their card at 390 px with no clipping and no horizontal 
 | `src/components/hub/backupSentences.ts` | Four new reasons in `describeUnreadableBackup`: newer version, not a backup, archive that will not open, vault envelope. |
 | `src/domain/__tests__/backupStatus.test.ts` | New test: the sentence names the hub and the button, and never Settings. |
 | `src/components/__tests__/importRestorePlainSentences.test.tsx` | Five new tests: one per reason, plus the honest general sentence. |
+| `src/hooks/workspaceStore/useAnimalsCrud.ts`, `src/components/AnimalEditorModal.tsx`, `src/components/animalEditor/DeleteAnimalDialog.tsx` | The delete confirmation: `Hub → Backups` → `Hub → System Backup`. |
+| `src/components/__tests__/animalEditorModal.render.test.tsx`, `src/hooks/__tests__/animalsCrudResiduals.test.ts`, `src/hooks/__tests__/animalsCrud.test.ts` | The four assertions that pinned the old delete sentence. |
+| `docs/agent/team/LANDED.md` | One bullet at the end of the `### 2026-12-14` section. |
 | `docs/README.md` | One row for this page. |
 
-**Next exact step.** The branch is pushed. The next act is a landing by whoever owns the queue:
-`npm run land` on `fix/backup-directions-refusals` after merging `origin/main`.
+**Next exact step.** Landed through the merge train with `npm run land` on
+`fix/backup-directions-refusals`; the landed merge sha and the gates on the landed tip are in the
+`docs/agent/team/LANDED.md` bullet for this landing.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
