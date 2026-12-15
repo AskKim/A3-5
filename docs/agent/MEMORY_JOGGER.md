@@ -19,6 +19,7 @@ Read this first on every poll, then [`START_AS_A_NEW_ASSISTANT.md`](./rules/STAR
 - Kim does not do landings; she gets the tip. `docs/agent/team/LANDED.md`
 - A guess is allowed if it is declared. `prompts/master_system_prompt.md`
 - A fix names its defect and its failing check. `docs/agent/team/DECISIONS.md`
+- Briefs vary the shape of work they ask for; never every brief a findings page. `docs/agent/rules/ASSISTANT_ROUND.md`
 - Never claim a step was verified unless a deterministic check did it. `docs/agent/team/DECISIONS.md`
 - Where the running state lives: `docs/agent/state/`, and `docs/agent/state/REMAINING_WORK.md` is the queue index.
 - Your per-chat wake card (wire mark, next step, proof line): `docs/agent/team/wake/`, one file per chat; read it after this page. [`team/wake/`](./team/wake/README.md)

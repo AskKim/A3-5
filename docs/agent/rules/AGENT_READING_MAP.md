@@ -23,8 +23,7 @@ here replaces the rules it points at — it says which rule lives where, and wha
 - `WO:` brief → `ALIGNED` on line 1, the work order name, `complete`.
 - any other brief → the full owner block (`ALIGNED`, `PLANS:`, `EXISTING INCOMPLETE:`, `STATUS:`, `NOW:`, `Need from you:`).
 - **Self-check:** if the reply would start with `ALIGNED` on an `AR:` brief, or with a closing block, it is wrong.
-
-Full rule: [`ASSISTANT_ROUND.md`](./ASSISTANT_ROUND.md).
+- **Vary briefs:** vary the shape of work each brief asks for — never every brief a findings page — or chats stop reading them. Full rule: [`ASSISTANT_ROUND.md` § *Vary what briefs ask for*](./ASSISTANT_ROUND.md#vary-what-briefs-ask-for).
 
 ## 1. Read these three, in this order
 
@@ -77,7 +76,7 @@ than every source file in the project:
 | --- | --- | --- |
 | `EXTRACTION_INVENTORY.md` | 130,185 | grep the file path you care about |
 | `MODULES.md` | 84,672 | `npm run list:modules` |
-| `KNOWLEDGE_BASE.md` | 151,253 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
+| `KNOWLEDGE_BASE.md` | 151,361 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
 `docs/archive/`, `android-wrapper/` on an import-only boot, and `dist/` — read the source, not the
