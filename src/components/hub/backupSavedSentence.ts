@@ -55,7 +55,9 @@ export function buildCompleteArchiveSavedLine(input: CompleteArchiveSavedLineInp
     encrypted = false,
   } = input;
 
-  const parts = [`${animalCount} animals`, `${photoCount} photo files`];
+  const animalWord = `${animalCount} animal${animalCount === 1 ? '' : 's'}`;
+  const photoWord = `${photoCount} photo file${photoCount === 1 ? '' : 's'}`;
+  const parts = [animalWord, photoWord];
   if (binderExportEnabled && binderCount > 0) parts.push(binderFileWord(binderCount));
   parts.push(sizeText);
 

@@ -31,6 +31,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Do not repeat: Nothing waits on Kim; lands through the Merge Train only when main tip 52bde3786 CI is green. No app source, prompt, scorecard, deploy file pair, budget or keep-off list touched.
 - Chat: c4912ab
 
+### 2026-12-15 04:19 CST — bo
+
+- Did: Viewed the cold-store hub at 390x844 and 1280x900, offloaded Flint with one photo and care log, exported the complete ZIP and JSON, and restored each into a clean profile: same id, ARBA-501, Sold status, photo and care log, and Cold store (0) after both. Fixed the hub totals and singular counts found on screen.
+- Ref: commit 85a168838; 8 focused suites / 169 tests, npx tsc --noEmit, npm run build, npm run verify:chunks, npm run verify:gates and npm run audit:docs -- --check all pass; screenshots under docs/agent/state/backup-cold-store-export-2026-12-15/.
+- Do not repeat: do not leave cold-store animals and photos out of the hub totals, and do not write 1 animals or 1 photos; land only after the main tip and its CI are green.
+
 ### 2026-12-15 04:02 CST — bo
 
 - Did: Added legacy v4 fixture docs/fixtures/edge-cases/22-legacy-v4-herd.json (three invented rabbits with ARBA numbers, one placeholder photo, one breeding, one task; shape sourced from parser history commit 1345ef9c2) and failing-first restore test.
