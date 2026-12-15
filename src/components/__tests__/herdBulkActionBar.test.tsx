@@ -68,6 +68,8 @@ describe('HerdBulkActionBar', () => {
   });
 
   it('opens the batch print preview and the growth compare for the selection', () => {
+    // `growth` ships hidden (HIDE-GROWTH-1); turn it on in this browser to drive its door.
+    setSandboxModuleOverride('growth', 'active');
     const spy = renderBar();
     fireEvent.click(screen.getByRole('button', { name: /Batch Print/ }));
     expect(spy.openBatchPrintPreview).toHaveBeenCalled();

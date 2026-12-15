@@ -94,8 +94,8 @@ Green after the edits. Existing tests updated for the hidden controls:
 - `npx tsc --noEmit`: PASS (exit 0).
 - `npm run verify:gates`: PASS — every gate green after `npm run knowledge:write` and
   `npm run regen:agent-config`.
-- `npm run build`: PASS; `npm run verify:chunks`: PASS — 108 chunks, 624 static edges, 0 cycles,
-  boot 25 chunks / 1202 KiB, precache 128 entries / 4418 KiB; `npm run verify:hidden-omission`: PASS.
+- `npm run build`: PASS; `npm run verify:chunks`: PASS — 107 chunks, 616 static edges, 0 cycles,
+  boot 25 chunks / 1202 KiB, precache 127 entries / 4357 KiB; `npm run verify:hidden-omission`: PASS.
 - Browser look on the built app at 390 × 844 and 1280 × 900 (fresh Rabbit sample workspace, Home,
   species dashboard, Rabbit species editor, Herd, crossbred animal profile and its editor): zero
   `crossbreed` or `mutt` text matches in the page body on every screen, empty console errors, and

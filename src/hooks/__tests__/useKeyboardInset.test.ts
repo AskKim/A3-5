@@ -177,4 +177,62 @@ describe('useKeyboardInset', () => {
     });
     input.remove();
   });
+
+  it('BREED-NOTES-FLICKER-1 reveals a plain page field once while the keyboard opens and the viewport scrolls', async () => {
+    viewport.height = 844;
+    viewport.offsetTop = 0;
+    const { unmount } = renderHook(() => useKeyboardInset());
+    const input = document.createElement('input');
+    const scrollIntoView = vi.fn();
+    input.scrollIntoView = scrollIntoView;
+    document.body.append(input);
+    input.focus();
+
+    // The keyboard slides in while Safari scrolls the visual viewport to reveal the field. Each
+    // resize or scroll changes the published inset; a page field must still be scrolled once.
+    viewport.height = 744;
+    viewport.listeners.get('resize')?.();
+    await nextFrame();
+    await nextFrame();
+    viewport.height = 544;
+    viewport.offsetTop = 40;
+    viewport.listeners.get('scroll')?.();
+    await nextFrame();
+    await nextFrame();
+    viewport.offsetTop = 120;
+    viewport.listeners.get('scroll')?.();
+    await nextFrame();
+    await nextFrame();
+
+    expect(document.documentElement.style.getPropertyValue('--kb-inset')).toBe('180px');
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    input.remove();
+    unmount();
+  });
+
+  it('reveals each newly focused field once while the keyboard stays open', async () => {
+    renderHook(() => useKeyboardInset());
+    const first = document.createElement('input');
+    const firstScroll = vi.fn();
+    first.scrollIntoView = firstScroll;
+    const second = document.createElement('input');
+    const secondScroll = vi.fn();
+    second.scrollIntoView = secondScroll;
+    document.body.append(first, second);
+
+    first.focus();
+    await nextFrame();
+    expect(firstScroll).toHaveBeenCalledTimes(1);
+
+    second.focus();
+    await nextFrame();
+    expect(secondScroll).toHaveBeenCalledTimes(1);
+
+    first.focus();
+    await nextFrame();
+    expect(firstScroll).toHaveBeenCalledTimes(2);
+
+    first.remove();
+    second.remove();
+  });
 });
