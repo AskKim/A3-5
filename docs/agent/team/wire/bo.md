@@ -18,6 +18,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 14:03 CST — bo
+
+- Did: Landed row 1 of idle-work job 2 (zoom reflow walk): Pedigree at 390×844 and 200% browser zoom on local production keeper build ee4666dc. Wrote docs/agent/findings/ZOOM_REFLOW_2026-12-15.md with 32 named findings rows for every clipped, colliding or off-screen control and text line (exact words, where it sits, screenshots), 69 PNGs under docs/agent/state/zoom-reflow-2026-12-15/, and a docs/README.md row; rebased on origin/main da2251dd. Rows 2 and 3 are not started; no code, gate, ceiling, count or copy changed.
+- Ref: docs/agent/findings/ZOOM_REFLOW_2026-12-15.md; 69 PNGs under docs/agent/state/zoom-reflow-2026-12-15/; landing follows via Merge Train on origin/main da2251dd
+- Do not repeat: Do not repeat row 1; rows 2 (certificate and print preview at 200%) and 3 (400% on the same screens) remain.
+
+### 2026-12-15 13:20 CST — bo
+
+- Did: Added seven decision-reports-* rows to src/domain/humanAttentionRegister.ts for the 2026-12-15 Reports and Economics keeper walk (findings 7-13): hidden-module report catalogue, ledger modal 4-H/FFA project-book field, mileage export failure alert, processed harvest Scheduled date, Rabbit hub card 4-H naming, generic empty Reports copy, and ProjectsTab one-organisation wording; extended humanAttentionRegisterPage.render.test.tsx to pin each row and its wording.
+- Ref: Register rows only; no defect fixed and no copy changed. Focused register test and verify:human-register green; verify:gates run before landing.
+- Do not repeat: Kim's decisions on the seven decision-reports-* rows; landing through the Merge Train.
+
 ### 2026-12-15 13:15 CST — bo
 
 - Did: Idle job 7 row 1 (Tier A, look-and-record): walked only the import flow as a first-time keeper at 390x844 on the production keeper build 9f03f3e9 (base origin/main 7c8ccdfcd) in the preview browser, from an empty Rabbit workspace: Getting Started -> Import my records -> Hub 2B -> Download Starter CSV Template -> picked that downloaded file -> review -> Merge 3 Animals Into Workspace; 11 stopping points worst first with exact words, novice guess vs truth and 11 screenshots; no code, copy, gate, ceiling or count changed

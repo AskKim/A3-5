@@ -28,16 +28,19 @@ vi.mock('../../app/ModuleHider', () => ({
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 beforeEach(() => {
   adminEnabled.mockReturnValue(true);
+  vi.stubEnv('VITE_BUILD_COMMIT', '89d99461');
 });
 
 function stubBuildJson(payload: Record<string, unknown>) {
+  const body = 'commit' in payload ? payload : { ...payload, commit: '89d99461' };
   vi.stubGlobal(
     'fetch',
-    vi.fn(async () => new Response(JSON.stringify(payload), { status: 200 }))
+    vi.fn(async () => new Response(JSON.stringify(body), { status: 200 }))
   );
 }
 
@@ -90,10 +93,16 @@ describe('AdminBuildStamp', () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(
-        new Response(JSON.stringify({ entry: `assets/${RUNNING_BUILD_ENTRY}` }), { status: 200 })
+        new Response(
+          JSON.stringify({ entry: `assets/${RUNNING_BUILD_ENTRY}`, commit: '89d99461' }),
+          { status: 200 }
+        )
       )
       .mockResolvedValueOnce(
-        new Response(JSON.stringify({ entry: 'assets/index-NEWBUILD77.js' }), { status: 200 })
+        new Response(
+          JSON.stringify({ entry: 'assets/index-NEWBUILD77.js', commit: 'c65ba75e' }),
+          { status: 200 }
+        )
       );
     vi.stubGlobal('fetch', fetchMock);
 
@@ -103,14 +112,20 @@ describe('AdminBuildStamp', () => {
     fireEvent.click(screen.getByRole('button', { name: /check for update/i }));
 
     // The press is a real question to the server, and the answer is the existing notice.
-    await waitFor(() => expect(screen.getByText(/Outdated copy/i)).toBeTruthy());
+    await waitFor(() =>
+      expect(screen.getByText(/A new version is ready\. Reload to update\./)).toBeTruthy()
+    );
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(screen.getByRole('button', { name: /Reload/i })).toBeTruthy();
   });
 
   it('says so plainly when an on-demand check finds no newer build', async () => {
     adminEnabled.mockReturnValue(true);
-    const payload = { entry: `assets/${RUNNING_BUILD_ENTRY}`, builtAt: '2026-11-30T15:51:21.348Z' };
+    const payload = {
+      entry: `assets/${RUNNING_BUILD_ENTRY}`,
+      commit: '89d99461',
+      builtAt: '2026-11-30T15:51:21.348Z',
+    };
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(new Response(JSON.stringify(payload), { status: 200 }))
@@ -124,7 +139,7 @@ describe('AdminBuildStamp', () => {
 
     await waitFor(() => expect(screen.getByText(/checked just now/i)).toBeTruthy());
     expect(screen.getByText(/up to date/)).toBeTruthy();
-    expect(screen.queryByText(/Outdated copy/i)).toBeNull();
+    expect(screen.queryByText(/new version is ready/i)).toBeNull();
   });
 
   it('flags an outdated copy and offers a reload when the entry differs', async () => {
@@ -134,8 +149,9 @@ describe('AdminBuildStamp', () => {
     render(<AdminBuildStamp />);
 
     const stamp = await screen.findByRole('status', { name: 'Build version' });
-    expect(stamp.textContent).toContain('Outdated copy');
+    expect(stamp.textContent).toContain('A new version is ready. Reload to update.');
     expect(stamp.textContent).toContain('DIFFERENT123');
+    expect(stamp.textContent).not.toContain('up to date');
     expect(screen.getByRole('button', { name: /Reload/i })).toBeTruthy();
   });
 
@@ -148,7 +164,7 @@ describe('AdminBuildStamp', () => {
     const stamp = await screen.findByRole('status', { name: 'Build version' });
     expect(stamp.textContent).toContain('v0.1.0-alpha.3');
     expect(stamp.textContent).not.toContain('up to date');
-    expect(stamp.textContent).toContain('no build manifest to check against');
+    expect(stamp.textContent).toContain('Could not check');
   });
 
   it('says a dev server rather than a missing build number when running in dev', async () => {

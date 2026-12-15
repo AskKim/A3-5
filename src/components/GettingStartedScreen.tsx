@@ -67,6 +67,13 @@ interface SampleEstimate {
 // step now names the stage and the field keeps the shortest honest label, so no word is printed twice.
 const STEP_LABELS = ['Farm', 'Species', 'Records'] as const;
 
+/**
+ * The one plain sentence a keeper sees on the first screen when their browser data has been
+ * cleared. It never promises recovery and never claims a backup exists.
+ */
+export const FIRST_RUN_CLEAR_NOTICE =
+  "If the browser cleared this site's data, your records on this device are gone, and you can load them back only from a backup you exported and saved outside this browser.";
+
 function speciesKey(name: string): string {
   return name.trim().toLowerCase();
 }
@@ -291,6 +298,12 @@ export function GettingStartedScreen({
         <p className="text-xs text-[var(--workspace-muted)] max-w-2xl">
           Everything stays on this device. Nothing is uploaded, and no account is needed. Three short
           steps and the app is ready.
+        </p>
+        <p
+          data-first-run-clear-notice=""
+          className="text-xs leading-relaxed text-[var(--workspace-ink)] bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-xl px-3 py-2 max-w-2xl"
+        >
+          {FIRST_RUN_CLEAR_NOTICE}
         </p>
         <p className="sr-only" aria-live="polite">
           {`Step ${step} of 3. ${step - 1} done.`}
