@@ -294,7 +294,7 @@ const ensureCageLocation = (species: string, labelRaw: string, sectionRaw = 'Imp
         updatedAt: ts,
       });
     };
-// PASS 2: Resolve all Sire/Dam references (synthesizing foundation/reference ancestors when external)
+// PASS 2: Resolve all Sire/Dam references (synthesizing a missing parent as an Active record)
     let parentLinksResolved = 0;
 let placeholderAncestorsCreated = 0;
 const resolveOrCreateAncestor = (
@@ -325,8 +325,8 @@ const resolveOrCreateAncestor = (
           species,
           breed: defaultBreed,
           sex: expectedSex,
-          status: 'Retired',
-          archived: true,
+          status: 'Active',
+          archived: false,
           notes: 'Reference ancestor synthesized from HerdBoss pedigree link.',
           createdAt: ts,
           updatedAt: ts,

@@ -167,6 +167,15 @@ export function parseWorkspaceBackupSettings(
       rawSettings.defaultGenerations === 6
         ? rawSettings.defaultGenerations
         : 3,
+    pedigreePreviewGenerations:
+      rawSettings.pedigreePreviewGenerations === 3 ||
+      rawSettings.pedigreePreviewGenerations === 4 ||
+      rawSettings.pedigreePreviewGenerations === 5 ||
+      rawSettings.pedigreePreviewGenerations === 6 ||
+      rawSettings.pedigreePreviewGenerations === 7 ||
+      rawSettings.pedigreePreviewGenerations === 8
+        ? rawSettings.pedigreePreviewGenerations
+        : fallbackSettings.pedigreePreviewGenerations,
     themeMode:
       rawSettings.themeMode === 'dark' || rawSettings.themeMode === 'light'
         ? rawSettings.themeMode

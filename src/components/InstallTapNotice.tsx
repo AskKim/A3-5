@@ -2,11 +2,12 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The exact install tap line and the note that shows it without moving the bar.
+ * PART 1 — FOR HUMANS: The exact install tap line and the note that takes the bar's place under the header.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * One copy set for candidate (b), shared by the banner, header button and Settings install card.
- * The note is fixed above the page, outside the bar, so showing it adds no bar height.
+ * The note stays in the page flow inside <main> (or the Settings card), never fixed over the header;
+ * the install banner swaps it in for the bar it explains, so two install panels never show at once.
  */
 import { X } from 'lucide-react';
 
@@ -27,7 +28,7 @@ export function InstallTapNotice({
   return (
     <div
       role="status"
-      className="fixed left-2 right-2 top-2 z-[60] mx-auto max-w-xl flex items-start gap-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-2.5 text-xs text-[var(--workspace-ink)] shadow-lg"
+      className="w-full mx-auto max-w-xl flex items-start gap-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-2.5 text-xs text-[var(--workspace-ink)] shadow-lg"
     >
       <p className="flex-1">{line}</p>
       <button

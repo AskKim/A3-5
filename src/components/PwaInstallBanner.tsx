@@ -10,7 +10,8 @@
  * (`pedigree.installOffer.dismissed.v1`), so a keeper who dismissed the bar on a phone does not meet
  * it again in another shape.
  *
- * The tap line is a fixed note outside the bar, so showing it adds no height. It stays in the DOM
+ * Tapping either button replaces the bar with the in-flow tap note under the header, so only one
+ * install panel shows at a time and the sticky header is never covered. The note stays in the DOM
  * after the browser prompt closes. On iPhone the bar names Share → Add to Home Screen; on Android
  * without a prompt it names the menu route and tapping that shows the browser-menu line.
  *
@@ -84,9 +85,12 @@ export function PwaInstallBanner({
       ? ANDROID_INSTALL_PROMPT_LINE
       : ANDROID_INSTALL_MENU_LINE;
 
+  if (tapLine) {
+    return <InstallTapNotice line={tapLine} onDismiss={() => setTapLine(null)} />;
+  }
+
   return (
     <>
-      {tapLine && <InstallTapNotice line={tapLine} onDismiss={() => setTapLine(null)} />}
       {/* Phone: one line, 44 px touch targets from the shell rule in `src/index.css`. */}
       <div className="sm:hidden flex items-center gap-2 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl px-2.5 py-1 text-xs">
         <Download className="w-4 h-4 shrink-0 text-[var(--workspace-sage)]" aria-hidden="true" />

@@ -12,6 +12,7 @@ import { MobileBottomNav } from '../MobileBottomNav';
 import { PrimaryNav } from '../PrimaryNav';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { routeHrefFor } from '../../domain/routePaths';
+import { PwaInstallBanner } from '../PwaInstallBanner';
 
 afterEach(cleanup);
 
@@ -93,6 +94,54 @@ describe('nav bars — one track per rendered button', () => {
     }
     // Growth is hidden (HIDE-GROWTH-1), so its link leaves with the module.
     expect(within(nav).queryByRole('link', { name: 'Growth' })).toBeNull();
+  });
+
+  it('keeps Settings pressable and the header uncovered on Home at 390 x 844 while the install note shows', () => {
+    const originalWidth = window.innerWidth;
+    const originalHeight = window.innerHeight;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 844 });
+    try {
+      const onSettings = vi.fn();
+      const { container } = render(
+        <div>
+          <header className="sticky top-0 z-30 min-h-14">
+            <button type="button" aria-label="Settings" onClick={onSettings}>
+              Settings
+            </button>
+          </header>
+          <main>
+            <PwaInstallBanner visible isIos={false} canPromptInstall onInstall={vi.fn()} />
+            <div data-testid="home-content">Home</div>
+          </main>
+        </div>
+      );
+      const compact = container.querySelector('.sm\\:hidden') as HTMLElement;
+      fireEvent.click(within(compact).getByRole('button', { name: 'Install app' }));
+      const note = screen.getByRole('status');
+      const header = screen.getByRole('banner');
+
+      // The note takes the bar's place in the flow under the header; it cannot overlay the header box.
+      expect(note.closest('header')).toBeNull();
+      expect(note.closest('main')).toBeTruthy();
+      expect(note.className).not.toMatch(/\b(?:fixed|absolute|sticky)\b/);
+      expect(note.className).not.toMatch(/(?:^|\s)(?:top-|inset-|z-\[)/);
+      expect(
+        header.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+      // One install panel at a time: the bar is gone while its note shows.
+      expect(screen.queryByRole('button', { name: 'Install app' })).toBeNull();
+
+      // The header's Settings control is reachable and pressing it opens Settings.
+      const settings = screen.getByRole('button', { name: 'Settings' }) as HTMLButtonElement;
+      expect(settings.disabled).toBe(false);
+      expect(settings.getAttribute('aria-disabled')).not.toBe('true');
+      fireEvent.click(settings);
+      expect(onSettings).toHaveBeenCalledTimes(1);
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth });
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: originalHeight });
+    }
   });
 });
 

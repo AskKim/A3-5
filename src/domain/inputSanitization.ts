@@ -296,6 +296,7 @@ const ALLOWED_SYNC_FIELDS_BY_ENTITY: Record<SyncEntityType, ReadonlySet<string>>
     'defaultSpecies',
     'pinnedLandingSpecies',
     'defaultGenerations',
+    'pedigreePreviewGenerations',
     'themeMode',
     'customColors',
     'imageOptimizationPreset',
