@@ -193,7 +193,7 @@ describe('Find the edge stops at the tool cap', () => {
     );
     expect(deps.animalBatches).toEqual([2]);
     expect(screen.getByText(/1 of 3 batches written in/)).toBeTruthy();
-    expect(screen.getByText(/Bytes written by this run: 2\.0 GiB\./)).toBeTruthy();
+    expect(screen.getByText(/Bytes written by this run \(includes rewrites\): 2\.0 GiB\./)).toBeTruthy();
     expect(screen.queryByText(/Where this phone stopped/)).toBeNull();
     expect(screen.queryByText(/This phone held every batch/)).toBeNull();
     expect(screen.queryByText(/The refusal:/)).toBeNull();
