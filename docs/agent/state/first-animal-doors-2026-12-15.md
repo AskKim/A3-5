@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Chat:** Freebuff (this chat)
 **Branch:** `fix/first-animal-doors-2026-12-15`, cut from fresh `origin/main` at
 `af221978c2d9c6e733695382c5c7013defb589b7` and merged with `origin/main` at
-`981c54ea1f4a85e6c75f8a4360d16f280c3ece87` in `5d84d4acb` (2026-12-15).
+`19fa886ad30d2c23af9a9d557f58e4bfd5e478a1` in `c98f4cbb0` (2026-12-15).
 **Next step:** commit the open-and-close test and this proof, run the gates, and land through the
 Merge Train. No owner question is open.
 
@@ -99,21 +99,21 @@ tap or screen reader was used; this is desktop Chromium at phone and desktop vie
 
 **Room.** On fresh `origin/main` `af221978c`, keeper entry on base `/`, keeper direction,
 `dist/assets/index-BS9BLf1U.js` is **379,718 B** against the unchanged 380,928 B (372 KiB)
-ceiling, **1,210 B room**. On the final merged tree (`origin/main` `981c54ea1` in `5d84d4acb`),
-keeper entry `dist/assets/index-ynAXfOs5.js` is **379,337 B**, **1,591 B room**. This branch has
+ceiling, **1,210 B room**. On the final merged tree (`origin/main` `19fa886ad` in `c98f4cbb0`),
+keeper entry `dist/assets/index-CN-xcZwW.js` is **379,477 B**, **1,451 B room**. This branch has
 no source change, so it adds **0 B** to the entry. The brief's 380,084 B / 844 B figure was an
 earlier main tip; newer main changes moved the entry before this branch.
 
-**Checks on the final merged tree (`5d84d4acb`):**
+**Checks on the final merged tree (`c98f4cbb0`):**
 
 - Focused tests: `herdRegistry.render.test.tsx` 40/40 passed, `herdScreenBulkAndFilters.render.test.tsx`
-  32/32 passed, `speciesDashboardHub.render.test.tsx` 23/23 passed. One earlier combined parallel
-  run hit an unrelated `HerdScreen species migration dialog` timeout; that file passed 32/32 alone.
+  33/33 passed, `speciesDashboardHub.render.test.tsx` 23/23 passed. One earlier combined parallel
+  run hit an unrelated `HerdScreen species migration dialog` timeout; that file passed alone.
 - `npx tsc --noEmit` exit 0; `npm run build` exit 0.
 - `npm run verify:gates` PASS; `npm run audit:docs -- --check` 0 findings; `npm run verify:wire`
   and `npm run verify:wire-index` PASS.
 - `npm run verify:bundle-budget` PASS both directions (dev preview base `/A3-5/`; keeper base
   `/`); `npm run verify:chunks` PASS: 107 chunks, 626 static edges, 0 static cycles, largest code
-  chunk 371 KiB (`index-ynAXfOs5.js`), precache 127 entries / 4,378 KiB, boot 25 chunks /
+  chunk 371 KiB (`index-CN-xcZwW.js`), precache 128 entries / 4,387 KiB, boot 25 chunks /
   1,211 KiB.
 - No ceiling, budget, gate, deploy, master-prompt or decision file was changed.
