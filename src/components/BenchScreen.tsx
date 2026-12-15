@@ -24,6 +24,7 @@ import {
   ClipboardCheck,
   ExternalLink,
   GitFork,
+  List,
   Loader2,
   MapPin,
   Plus,
@@ -36,6 +37,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import {
   buildWithdrawalByAnimalMap,
   evaluateCageAssignmentCapacityWarning,
@@ -69,7 +71,9 @@ import {
 } from '../domain/models';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { useActionNotice } from '../utils/useActionNotice';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
+import { ActionNotice } from './ActionNotice';
 import { BenchQuickAddModal } from './bench/BenchQuickAddModal';
 import { listHerdBreeds } from './herd/herdSelectors';
 
@@ -118,9 +122,13 @@ export function BenchScreen({
   onBackToHub,
 }: BenchScreenProps) {
   const { speciesProfile, animals, breedings, cages, careLogs, primaryPhotoByAnimalId } = activeData;
+  // The Cages module owns the walkthrough's cage lane. Hidden, Bench runs its non-cage lane over
+  // the same animals and never reads or writes stored cage locations.
+  const cagesEnabled = isAppRouteEnabled('cages');
   const baseId = useId();
   const weightInputRef = useRef<HTMLInputElement | null>(null);
   const submitLock = useAsyncSubmitLock({ postSettleCooldownMs: 200 });
+  const actionNotice = useActionNotice({ paused: submitLock.isSubmitting });
 
   const weightUnit = useMemo(
     () => resolveSpeciesWeightUnit(speciesProfile, settings),
@@ -147,10 +155,6 @@ export function BenchScreen({
   // Session progress & active bench cursor
   const [activeAnimalId, setActiveAnimalId] = useState<string | null>(null);
   const [loggedSessionMap, setLoggedSessionMap] = useState<Record<string, string[]>>({});
-  const [lastSavedBanner, setLastSavedBanner] = useState<{
-    animalName: string;
-    summary: string[];
-  } | null>(null);
 
   // Per-animal bench input draft
   const [weightInput, setWeightInput] = useState<string>('');
@@ -163,6 +167,10 @@ export function BenchScreen({
   const [confirmOverCapacity, setConfirmOverCapacity] = useState<boolean>(false);
   const [quickAddOpen, setQuickAddOpen] = useState<boolean>(false);
   const activeCardRef = useRef<HTMLElement | null>(null);
+  const queueSectionRef = useRef<HTMLElement | null>(null);
+  // A queue tap asks for the entry panel to be brought to the keeper. A nonce makes a second tap
+  // on the same row scroll again, and the first render never scrolls the page.
+  const [entryRevealNonce, setEntryRevealNonce] = useState(0);
 
   // Reset species-specific session filters when switching active species
   useSpeciesReset(speciesProfile.name, () => {
@@ -172,12 +180,12 @@ export function BenchScreen({
     setBreedFilter('');
     setActiveAnimalId(null);
     setLoggedSessionMap({});
-    setLastSavedBanner(null);
+    actionNotice.dismiss();
   });
 
   const sections = useMemo(
-    () => extractSpeciesCageSections(cages, speciesProfile.name),
-    [cages, speciesProfile.name]
+    () => (cagesEnabled ? extractSpeciesCageSections(cages, speciesProfile.name) : []),
+    [cagesEnabled, cages, speciesProfile.name]
   );
 
   const sortedCages = useMemo(
@@ -218,9 +226,19 @@ export function BenchScreen({
           sectionFilter,
           statusFilter,
           searchQuery,
+          ignoreCages: !cagesEnabled,
         },
       }),
-    [animals, cages, careLogs, speciesProfile.name, sectionFilter, statusFilter, searchQuery]
+    [
+      animals,
+      cages,
+      careLogs,
+      speciesProfile.name,
+      sectionFilter,
+      statusFilter,
+      searchQuery,
+      cagesEnabled,
+    ]
   );
 
   const queue = useMemo(
@@ -238,23 +256,29 @@ export function BenchScreen({
 
   const unassignedCount = useMemo(
     () =>
-      buildBenchQueue({
-        animals,
-        cages,
-        careLogs,
-        options: {
-          speciesName: speciesProfile.name,
-          sectionFilter: BENCH_SECTION_UNASSIGNED,
-          statusFilter,
-          searchQuery: '',
-        },
-      }).length,
-    [animals, cages, careLogs, speciesProfile.name, statusFilter]
+      cagesEnabled
+        ? buildBenchQueue({
+            animals,
+            cages,
+            careLogs,
+            options: {
+              speciesName: speciesProfile.name,
+              sectionFilter: BENCH_SECTION_UNASSIGNED,
+              statusFilter,
+              searchQuery: '',
+            },
+          }).length
+        : 0,
+    [cagesEnabled, animals, cages, careLogs, speciesProfile.name, statusFilter]
   );
 
   const hasCagesInUse = useMemo(
-    () => sortedCages.length > 0 || queue.some((row) => row.hasAssignedCage) || unassignedCount < queue.length,
-    [sortedCages.length, queue, unassignedCount]
+    () =>
+      cagesEnabled &&
+      (sortedCages.length > 0 ||
+        queue.some((row) => row.hasAssignedCage) ||
+        unassignedCount < queue.length),
+    [cagesEnabled, sortedCages.length, queue, unassignedCount]
   );
 
   const currentIndex = useMemo(() => {
@@ -316,12 +340,12 @@ export function BenchScreen({
   }, [customBcsInput, selectedBcs]);
 
   const cageChanged = useMemo(() => {
-    if (!activeRow) return false;
+    if (!cagesEnabled || !activeRow) return false;
     return targetCageLocation.trim() !== activeRow.cageLabel.trim();
-  }, [activeRow, targetCageLocation]);
+  }, [cagesEnabled, activeRow, targetCageLocation]);
 
   const cageCapacityWarning = useMemo(() => {
-    if (!activeRow || !cageChanged || !targetCageLocation.trim()) return null;
+    if (!cagesEnabled || !activeRow || !cageChanged || !targetCageLocation.trim()) return null;
     return evaluateCageAssignmentCapacityWarning({
       targetCageLabel: targetCageLocation,
       cages,
@@ -332,7 +356,7 @@ export function BenchScreen({
       wasAlreadyOccupyingTargetCage: false,
       willOccupyAfterSave: true,
     });
-  }, [activeRow, cageChanged, targetCageLocation, cages, animals, speciesProfile.name]);
+  }, [cagesEnabled, activeRow, cageChanged, targetCageLocation, cages, animals, speciesProfile.name]);
 
   const hasDraftChanges = Boolean(
     activeRow &&
@@ -367,7 +391,16 @@ export function BenchScreen({
     if (queue.length === 0) return;
     const clamped = Math.max(0, Math.min(queue.length - 1, nextIdx));
     setActiveAnimalId(queue[clamped].animal.id);
+    setEntryRevealNonce((n) => n + 1);
   };
+
+  // DEFECT BENCH-QUEUE-WORKFLOW-1: the queue sits at the bottom of Bench, so a tap used to leave
+  // the keeper at the bottom with the entry panel far above. Bring that rabbit's entry panel to
+  // them instead. `scroll-padding-top` in the shell keeps it clear of the sticky app header.
+  useEffect(() => {
+    if (entryRevealNonce === 0) return;
+    activeCardRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  }, [entryRevealNonce]);
 
   const handleSkipNext = () => {
     if (queue.length <= 1) return;
@@ -406,23 +439,36 @@ export function BenchScreen({
       weightGrams: parsedWeightGrams > 0 ? parsedWeightGrams : undefined,
       bodyConditionScore: effectiveBcs > 0 ? effectiveBcs : undefined,
       nailTrimDone: nailTrimDone || undefined,
-      targetCageLocation: cageChanged ? targetCageLocation.trim() : undefined,
+      targetCageLocation: cagesEnabled && cageChanged ? targetCageLocation.trim() : undefined,
       notes: notesInput.trim() || undefined,
     };
 
     const locked = await submitLock.runLocked(() => onCommitEntry(draft));
     const result = locked.skipped ? null : locked.value;
-    if (!result || !result.ok) return;
+    if (!result) return;
+    if (!result.ok) {
+      actionNotice.showError(
+        `Could not save the Bench entry for ${currentAnimalName}. Nothing was logged.`
+      );
+      return;
+    }
 
     setLoggedSessionMap((prev) => {
       const existing = prev[currentAnimalId] || [];
       const merged = Array.from(new Set([...existing, ...result.summary]));
       return { ...prev, [currentAnimalId]: merged };
     });
-    setLastSavedBanner({
-      animalName: currentAnimalName,
-      summary: result.summary,
-    });
+    const summaryText =
+      result.summary.length > 0
+        ? result.summary
+            .map((part) =>
+              part === 'Weight' && draft.weightGrams
+                ? `Weight ${formatWeight(draft.weightGrams, weightUnit)}`
+                : part
+            )
+            .join(' · ')
+        : 'entry';
+    actionNotice.showSuccess(`Saved ${summaryText} for ${currentAnimalName}.`);
 
     if (advanceAfter && nextTargetAnimalId) {
       setActiveAnimalId(nextTargetAnimalId);
@@ -443,7 +489,7 @@ export function BenchScreen({
   const showWeightBlock = focusMode === 'all' || focusMode === 'weight';
   const showBcsBlock = focusMode === 'all' || focusMode === 'bcs';
   const showTrimBlock = focusMode === 'all' || focusMode === 'nail_trim';
-  const showCageBlock = focusMode === 'all' || focusMode === 'cage_move';
+  const showCageBlock = cagesEnabled && (focusMode === 'all' || focusMode === 'cage_move');
 
   return (
     <div className="space-y-5">
@@ -472,7 +518,9 @@ export function BenchScreen({
               <span>Bench · {speciesProfile.name}</span>
             </h1>
             <p className="text-xs text-[var(--workspace-muted)]">
-              Walk down each cage row and log weights, body condition scores, nail trims, or cage moves with auto-advance.
+              {cagesEnabled
+                ? 'Walk down each cage row and log weights, body condition scores, nail trims, or cage moves with auto-advance.'
+                : 'Log weights, body condition scores, and nail trims for each animal with auto-advance.'}
             </p>
           </div>
 
@@ -505,7 +553,7 @@ export function BenchScreen({
                 type="button"
                 onClick={() => {
                   setLoggedSessionMap({});
-                  setLastSavedBanner(null);
+                  actionNotice.dismiss();
                 }}
                 title="Clear green session checkmarks (saved records remain untouched)"
                 className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
@@ -638,7 +686,7 @@ export function BenchScreen({
         {/* Focus Mode Strip + Auto-Advance Toggle + Progress Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Entry focus mode">
-            {FOCUS_MODES.map((mode) => {
+            {FOCUS_MODES.filter((mode) => mode.id !== 'cage_move' || cagesEnabled).map((mode) => {
               const active = focusMode === mode.id;
               return (
                 <button
@@ -718,29 +766,6 @@ export function BenchScreen({
         </div>
       </section>
 
-      {/* Brief Last-Saved Confirmation Strip */}
-      {lastSavedBanner && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-xl px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2"
-        >
-          <span className="inline-flex items-center gap-2 font-medium">
-            <CheckCircle2 className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-            <span>
-              Logged <strong>{lastSavedBanner.animalName}</strong>: {lastSavedBanner.summary.join(' · ')}
-            </span>
-          </span>
-          <button
-            type="button"
-            onClick={() => setLastSavedBanner(null)}
-            className="text-[11px] underline text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
-
       {/* Empty Queue State */}
       {!activeRow || !activeAnimal ? (
         <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-8 text-center space-y-3">
@@ -752,8 +777,12 @@ export function BenchScreen({
             statusFilter !== 'housing' ||
             searchQuery.trim() ||
             breedFilter
-              ? 'Try switching back to All Rows & Cages, clearing your search filter, or picking All breeds.'
-              : `Add active or junior ${speciesProfile.name.toLowerCase()} records in the Herd Registry to start sequential cage-side entry.`}
+              ? cagesEnabled
+                ? 'Try switching back to All Rows & Cages, clearing your search filter, or picking All breeds.'
+                : 'Try switching back to All animals, clearing your search filter, or picking All breeds.'
+              : cagesEnabled
+                ? `Add active or junior ${speciesProfile.name.toLowerCase()} records in the Herd Registry to start sequential cage-side entry.`
+                : `Add active or junior ${speciesProfile.name.toLowerCase()} records in the Herd Registry to start sequential animal entry.`}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
             {(sectionFilter !== BENCH_SECTION_ALL ||
@@ -786,8 +815,34 @@ export function BenchScreen({
         /* Active Cage-Side Bench Card */
         <section
           ref={activeCardRef}
+          aria-label={`Entry for ${activeAnimal.name}`}
           className="bg-[var(--workspace-surface)] border-2 border-[var(--workspace-sage)]/70 rounded-2xl p-4 sm:p-6 space-y-5 shadow-sm"
         >
+          {/* Sticky selected-rabbit bar: the name stays on screen while the keeper works down the
+              form, and the Queue button jumps back to the list without hunting for it. */}
+          <div
+            data-testid="bench-working-on"
+            className="sticky top-[calc(3.5rem_+_env(safe-area-inset-top,0px))] z-20 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-4 sm:px-6 py-2 rounded-t-2xl bg-[var(--workspace-surface)]/95 backdrop-blur-md border-b border-[var(--workspace-border)] flex flex-wrap items-center justify-between gap-2"
+          >
+            <span className="text-xs font-semibold min-w-0 truncate">
+              Working on <strong>{activeAnimal.name}</strong>
+              {hasCagesInUse && activeRow.hasAssignedCage ? ` · ${activeRow.cageLabel.trim()}` : ''}
+              <span className="text-[var(--workspace-muted)] font-normal">
+                {' '}· #{currentIndex + 1} of {queue.length}
+              </span>
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                queueSectionRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+              }
+              className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+            >
+              <List className="w-4 h-4" aria-hidden="true" />
+              <span>Queue</span>
+            </button>
+          </div>
+
           {/* Active Animal Identity Banner */}
           <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[var(--workspace-border)]">
             <div className="flex items-start gap-3 min-w-0">
@@ -1255,19 +1310,23 @@ export function BenchScreen({
                 </button>
               </div>
             </div>
+            <ActionNotice notice={actionNotice.notice} onDismiss={actionNotice.dismiss} />
           </form>
         </section>
       )}
 
       {/* Clickable Walkthrough Queue */}
       {queue.length > 0 && (
-        <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-3">
+        <section
+          ref={queueSectionRef}
+          className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-3"
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-base font-semibold">
               {hasCagesInUse ? 'Cage Walkthrough Queue' : 'Animal Walkthrough Queue'} ({queue.length})
             </h2>
             <span className="text-[11px] text-[var(--workspace-muted)]">
-              Tap a row to load above · Tap Open Profile to view saved logs
+              Tap a rabbit to jump to its entry above · Tap Open Profile to view saved logs
             </span>
           </div>
 
@@ -1284,16 +1343,18 @@ export function BenchScreen({
                   aria-current={isSelected ? 'true' : undefined}
                   className={`w-full min-h-[56px] text-left px-3.5 py-3 flex flex-wrap items-center justify-between gap-2 transition-colors ${
                     isSelected
-                      ? 'bg-[var(--workspace-sage-tint)] border-l-4 border-l-[var(--workspace-sage)]'
+                      ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] ring-2 ring-inset ring-[var(--workspace-on-sage)]/70'
                       : 'hover:bg-[var(--workspace-subtle)]'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
                       className={`w-6 h-6 rounded-lg text-[11px] font-mono font-bold inline-flex items-center justify-center shrink-0 ${
-                        isLogged
-                          ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
-                          : 'bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]'
+                        isSelected
+                          ? 'bg-[var(--workspace-on-sage)] text-[var(--workspace-sage)]'
+                          : isLogged
+                            ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                            : 'bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]'
                       }`}
                     >
                       {isLogged ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : idx + 1}
@@ -1302,18 +1363,36 @@ export function BenchScreen({
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
                         {(row.hasAssignedCage || hasCagesInUse) && (
-                          <span className="font-mono text-xs font-bold text-[var(--workspace-sage)]">
+                          <span
+                            className={`font-mono text-xs font-bold ${
+                              isSelected
+                                ? 'text-[var(--workspace-on-sage)]'
+                                : 'text-[var(--workspace-sage)]'
+                            }`}
+                          >
                             {row.hasAssignedCage ? row.cageLabel.trim() : 'Unassigned'}
                           </span>
                         )}
                         <span className="text-xs font-semibold truncate">{row.animal.name}</span>
                         {row.animal.tattoo && (
-                          <span className="text-[11px] font-mono text-[var(--workspace-muted)]">
+                          <span
+                            className={`text-[11px] font-mono ${
+                              isSelected
+                                ? 'text-[var(--workspace-on-sage)]/80'
+                                : 'text-[var(--workspace-muted)]'
+                            }`}
+                          >
                             ({row.animal.tattoo})
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] text-[var(--workspace-muted)]">
+                      <div
+                        className={`text-[11px] ${
+                          isSelected
+                            ? 'text-[var(--workspace-on-sage)]/80'
+                            : 'text-[var(--workspace-muted)]'
+                        }`}
+                      >
                         {hasCagesInUse ? `${row.sectionLabel} · ` : ''}
                         {formatSexForSpecies(row.animal.sex, speciesProfile)} ·{' '}
                         {formatWeight(row.animal.weightGrams, weightUnit)}
@@ -1324,16 +1403,30 @@ export function BenchScreen({
 
                   <div className="flex items-center gap-2 text-[11px]">
                     {isSelected && (
-                      <span className="px-2 py-0.5 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-sage)]/50 text-[var(--workspace-sage)] font-semibold">
-                        Current
+                      <span className="px-2 py-0.5 rounded-md bg-[var(--workspace-on-sage)] text-[var(--workspace-sage)] font-semibold">
+                        Selected
                       </span>
                     )}
                     {isLogged ? (
-                      <span className="px-2 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-[var(--workspace-sage)] font-semibold">
+                      <span
+                        className={`px-2 py-0.5 rounded-md font-semibold ${
+                          isSelected
+                            ? 'bg-[var(--workspace-on-sage)]/15 text-[var(--workspace-on-sage)] border border-[var(--workspace-on-sage)]/40'
+                            : 'bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-[var(--workspace-sage)]'
+                        }`}
+                      >
                         {sessionSummaries.join(' · ')}
                       </span>
                     ) : (
-                      <span className="text-[var(--workspace-muted)]">Pending</span>
+                      <span
+                        className={
+                          isSelected
+                            ? 'text-[var(--workspace-on-sage)]/80'
+                            : 'text-[var(--workspace-muted)]'
+                        }
+                      >
+                        Pending
+                      </span>
                     )}
                   </div>
                 </button>
@@ -1349,7 +1442,7 @@ export function BenchScreen({
           speciesProfile={speciesProfile}
           animals={animals}
           breedings={breedings}
-          cages={sortedCages}
+          cages={cagesEnabled ? sortedCages : []}
           weightUnit={weightUnit}
           onSaveAnimal={onQuickAddAnimal}
           onCreated={(newId) => {

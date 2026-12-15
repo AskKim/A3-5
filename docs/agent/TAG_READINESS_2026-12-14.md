@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Tag readiness — one honest page on what the tag rests on
 
-**Tip read:** `origin/main` at `d1533fa3ad5e939e1b9ce91f7cf2d7a1ac41affb`, fetched fresh on 2026-12-15
+**Tip read:** `origin/main` at `2d06dfbb19aa1978e083a46a27ad07e4e238cf73`, fetched fresh on 2026-12-15
 (`git fetch origin main`, then `git rev-parse origin/main`).
 **Last-Edited Timestamp:** 2026-12-15
 
@@ -33,7 +33,7 @@ page that says it landed. A **measured number** carries the command that printed
 | 6 | A deleted animal comes back whole. | Release walk step 4, PASS at both widths: `Cedar is gone for good…`, counts `Active (5)` / `Archived (1)`, then `Restored 1 animal back to Active herd.` and `Active (6)`. |
 | 7 | A backup goes out and comes back into an empty workspace. | Release walk step 5, PASS at both widths: `Saved pedigree-archive-2026-12-14-221840.zip (6 animals · 0 photo files · 4.7 KB).`; a second, empty workspace read `Animals 6 (6 active / 0 arch)` and then `Restored archive "backup-export.zip".` |
 | 8 | A keeper is not silently overwritten when the main database is gone. | Browser run from base `7e8735e6a`: database deleted, marker and vault kept, the dialog read `(5 prior records)`, and `Restore Latest OPFS Backup (5 animals)` brought all five back with names and ear tags — `Restored 5 animals & 0 photos from OPFS Vault.` ([`findings/STORAGE_CLEARED_DIALOG.md`](./findings/STORAGE_CLEARED_DIALOG.md)). |
-| 9 | Two tabs no longer lose the same animal in silence. | A second save on a field typed in both tabs writes nothing and says so; the whole-record one-click save is compared too (`993e02db6`, ancestor of the tip, +146 B in the entry chunk). The proof is Node tests, not two real windows ([`findings/TWO_TABS.md`](./findings/TWO_TABS.md)). |
+| 9 | Two tabs no longer lose the same animal in silence. | A second save on a field typed in both tabs writes nothing and says so; the whole-record one-click save is compared too (`993e02db6`, ancestor of the tip, +146 B in the entry chunk). Also walked in two real browser tabs at 390 × 844 on keeper build `2d06dfbb1` (2026-12-15): the weight conflict kept the typed `6.50` and said `This animal changed in another tab.` / `Changed here too: Weight.`, and the care-log notes and photo paths kept their values with `Another tab changed the data.` (the photo guard `62380b558` is on the tip; [state page](./state/two-tab-real-windows-2026-12-15.md)). Node checks remain in [`findings/TWO_TABS.md`](./findings/TWO_TABS.md). |
 | 10 | The whole release walk passes. | Seven keeper paths, PASS at 390×844 and 1280×900 on `e09c6fa82` ([`RELEASE_WALK_2026-12-14.md`](./RELEASE_WALK_2026-12-14.md)). |
 | 11 | The keeper build is inside every size ceiling at the measured tip. | `npm run build`, `npm run verify:chunks` at `d1533fa3a` (base `/`, keeper direction): entry chunk `index-9qcZZw68.js` **376,545 B** = 367.72 KiB against 372 KiB (380,928 B) — **4,383 bytes left** (about 4.3 KiB; not under 1 KiB); boot 25 chunks / 1,202 KiB against 29 / 1,213; precache 127 entries / 4,359 KiB against 132 / 4,488; 107 chunks against 112; 616 static edges against 641. `verify:chunks` PASS. |
 
@@ -136,9 +136,12 @@ work). None of the eight is code work.
   covers: a stale care-log, Bench, archive or cage save no longer builds its row from the old tab
   copy and reverts a field another tab saved, and the open tab says `Another tab changed the data.`
   ([state page](./state/two-tab-2026-12-14.md); four tests in
-  `src/hooks/__tests__/twoTabsLeftovers.test.tsx`). The separate `AnimalPhoto` rows were not
-  examined; photo caption, primary-cover and delete changes remain last-wins with no conflict
-  check, a bigger job, with no new row opened for them.
+  `src/hooks/__tests__/twoTabsLeftovers.test.tsx`). The separate `AnimalPhoto` rows are covered
+  too: the two-tab photo guard landed on 2026-12-15 in `62380b558` (ancestor of the tip; three
+  tests in `src/hooks/__tests__/twoTabsPhotos.test.tsx`,
+  [state page](./state/two-tab-photos-2026-12-14.md)), and two real tabs walked on `2d06dfbb1`
+  show the caption, primary-cover and delete paths keep the other tab's change or say
+  `Another tab changed the data.` ([state page](./state/two-tab-real-windows-2026-12-15.md)).
 - **C15, `Select Livestock Herd` over Getting Started — closed 2026-12-15** — fixed by
   `a7a5843b1` (ancestor of the tip): the Herd tab no longer opens the species picker over Getting
   Started step 1; after setup the picker works as before
@@ -183,7 +186,7 @@ judgement of the two must-works in `V3_TAG.md`, with the reason.
 
 | Row | What it is | The cost to a keeper | Blocks the tag? |
 | --- | --- | --- | --- |
-| Money | The acquisition-cost field is hidden behind the hidden economics module; a stored cost is read by no screen a keeper can reach. | No keeper types a cost today; a stored value cannot be read back. | No — the field is hidden with economics, not a lost record; where money shows is Kim's call. |
+| Money | Kim answered on 2026-12-15 11:51 CST that most money fields belong with the hidden economics module, and fields with no screen yet wait on economics being set up. One exception stays open: `Stud / Service Fee` on the litter update page belongs with breeding, and she has not decided it. | A keeper can still meet `Stud / Service Fee` in the wrong place on the litter update; other money fields have no screen yet. | No — the undecided piece is one field's placement, not a lost record. |
 | Four fields | Owner name, cull kind, for-sale state and cost save and are read back by no screen a keeper can reach; the cost and for-sale inputs are now hidden with their modules. | The same silence on four fields. | No — each needs a yes or a no from Kim, not code. |
 | Six generations | A blank write-in sheet prints at 49% portrait and 37% landscape at six generations. | Small, faint writing on paper. | No — the sheet prints. |
 | Memory reductions | The reductions in [`findings/MEMORY_MAP.md`](./findings/MEMORY_MAP.md) are recommendations, not orders. | Nothing today; the heap readings are desktop readings. | No — they are proposals. |
@@ -225,10 +228,22 @@ the tag.
   **1 animal while the herd had 5**, because it ran right after the first save and does not run again
   for 30 days (`useIdleMaintenance.ts:106-118`). The rolling copy kept up, but it lives in the same
   browser storage as the database.
-- **Two tabs were proven in Node tests, not in two real windows**; the care-log, Bench,
-  archive and cage writes are now covered by the same tests, while the separate `AnimalPhoto`
-  caption, primary-cover and delete changes remain last-wins with no conflict check and were not
-  examined.
+- **Two tabs were walked in two real windows on 2026-12-15, at 390 × 844, on keeper build
+  `2d06dfbb1`** (`origin/main` `2d06dfbb19aa1978e083a46a27ad07e4e238cf73`, entry
+  `index-BEpy-hFc.js`, 376,545 B). On one workspace, one animal and three photos: the weight edited
+  in both tabs kept `6.50` and said `This animal changed in another tab.` / `Changed here too:
+  Weight.`; two care-log journal notes (`Care Note A`, `Care Note B`) and two care-log weight
+  entries both survived; a photo caption saved in one tab appeared in the other with `Another tab
+  changed the data.` and the later save said the same to the first tab; the photo cover choice did
+  the same; a delete in one tab while the other typed `Caption B edit` removed the photo in both,
+  told the other tab `Another tab changed the data.`, and left `Animal Photos (2)`. No case silently
+  overwrote or lost a value. **The photo caption, primary-cover and delete paths are covered on
+  the landed tree:** the guard landed on 2026-12-15 in `62380b558` (ancestor of the tip; tests in
+  `src/hooks/__tests__/twoTabsPhotos.test.tsx`). The care-log, Bench, archive and cage writes stay
+  covered by the Node tests named above. Proof:
+  [state page](./state/two-tab-real-windows-2026-12-15.md) and 12 screenshots under
+  `docs/screenshots/two-tab-real-windows-2026-12-15/`. These are desktop cloud-browser tabs with a
+  Windows user agent, not a real phone.
 - **The phone, Safari and Firefox are not covered by either walk.** Every figure on this page is
   Chromium at two widths.
 - **The size margin is 4,383 bytes (about 4.3 KiB).** `npm run build` and
@@ -251,8 +266,10 @@ the tag.
 - **The live deploy.** `AskKim/Pedigree` is the live repo; its `release` branch serves the site and
   agents have no write rights there. Nothing on this page touches it.
 - **The device bar.** Whether to tag with no phone pass recorded is Kim's call, not an agent's.
-- **Money.** Where a cost shows, if it shows at all; the acquisition-cost field is now hidden with
-  economics (`decision-keeper-money-visibility`).
+- **Money.** Kim answered on 2026-12-15 11:51 CST that most money fields belong with the hidden
+  economics module and fields with no screen yet wait on economics being set up. One piece stays
+  open: `Stud / Service Fee` on the litter update page belongs with breeding, and she has not
+  decided what to do with it (`decision-keeper-money-visibility`).
 - **Four saved fields.** Owner name, cull kind, for-sale state and cost: a yes or a no each
   (`defect-animal-fields-with-no-screen`).
 - **The six-generation blank sheet.** Whether six generations stays a choice
@@ -266,13 +283,15 @@ the tag.
 
 ```
 git fetch origin +refs/heads/main:refs/remotes/origin/main
-git rev-parse origin/main        # d1533fa3ad5e939e1b9ce91f7cf2d7a1ac41affb
+git rev-parse origin/main        # 2d06dfbb19aa1978e083a46a27ad07e4e238cf73
 git merge-base --is-ancestor <sha> origin/main   # exit 0 = on main
 ```
 
 | Sha | On `main`? | What it is |
 | --- | --- | --- |
-| `d1533fa3a` | yes | the tip read by this pass |
+| `2d06dfbb1` | yes | the tip read and built for the two-tab real-window walk |
+| `62380b558` | yes | the two-tab photo caption and primary guard |
+| `d1533fa3a` | yes | the tip read by the earlier closing pass |
 | `7a003bec9` | yes | the earlier tip read by this pass |
 | `ce1fa8fcc` | yes | C17, species cards before marketing on phone |
 | `b7f2de2c8` | yes | C18, Memo backup note shortened and instruction moved |
@@ -360,3 +379,7 @@ this page records the fresh build at `d1533fa3a`.
   `package*.json`, `vite.config.ts` or `tsconfig*.json` was touched.
 - Checks: `npm run verify:gates`, `npm run audit:docs -- --check` and `npm run check:doc-claims`,
   all on the branch tip.
+- Later on 2026-12-15 the two-tab walk ran on `2d06dfbb1` in two real browser tabs at 390 × 844,
+  pressed the weight, care-log and photo controls, and wrote 12 screenshots under
+  `docs/screenshots/two-tab-real-windows-2026-12-15/`; it changed no code, register, wire, ask or
+  deploy file ([state page](./state/two-tab-real-windows-2026-12-15.md)).

@@ -59,6 +59,10 @@ export function ShortcutsHelpDialog({
 }) {
   const entries = SHORTCUT_HELP_ENTRIES.filter(
     (entry) => entry.route === undefined || isRouteEnabled(entry.route)
+  ).map((entry) =>
+    entry.route === 'bench' && !isRouteEnabled('cages')
+      ? { ...entry, desc: 'Fast sequential animal entry for weights, BCS & nail trims' }
+      : entry
   );
   const docsEnabled = isRouteEnabled('documentation');
 

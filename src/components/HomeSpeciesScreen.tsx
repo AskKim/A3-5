@@ -1003,8 +1003,8 @@ export function HomeSpeciesScreen({
                     </div>
                   )}
 
-                  {/* Over-Capacity Housing Welfare Alert */}
-                  {cagesOccupancy.shouldShowOverCapacityAlert && (
+                  {/* Over-Capacity Housing Welfare Alert (owned by the Cages module) */}
+                  {isAppRouteEnabled('cages') && cagesOccupancy.shouldShowOverCapacityAlert && (
                     <div
                       role="status"
                       className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] space-y-2 text-xs"

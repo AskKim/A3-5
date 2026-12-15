@@ -465,6 +465,7 @@ export function AnimalEditorModal({
     [speciesAnimals, speciesProfile.name]
   );
 
+  const cagesEnabled = isAppRouteEnabled('cages');
   const cagesOccupancySummary = useMemo(
     () => evaluateSpeciesCagesOccupancy(speciesCages, speciesAnimals, speciesProfile.name),
     [speciesCages, speciesAnimals, speciesProfile.name]
@@ -491,17 +492,20 @@ export function AnimalEditorModal({
 
   const liveCageCapacityWarning = useMemo(
     () =>
-      evaluateCageAssignmentCapacityWarning({
-        targetCageLabel: cageLocation,
-        cages: speciesCages,
-        animals: speciesAnimals,
-        speciesName: speciesProfile.name,
-        animalId: initialAnimal?.id,
-        animalName: name,
-        wasAlreadyOccupyingTargetCage,
-        willOccupyAfterSave,
-      }),
+      cagesEnabled
+        ? evaluateCageAssignmentCapacityWarning({
+            targetCageLabel: cageLocation,
+            cages: speciesCages,
+            animals: speciesAnimals,
+            speciesName: speciesProfile.name,
+            animalId: initialAnimal?.id,
+            animalName: name,
+            wasAlreadyOccupyingTargetCage,
+            willOccupyAfterSave,
+          })
+        : null,
     [
+      cagesEnabled,
       cageLocation,
       speciesCages,
       speciesAnimals,
@@ -1563,7 +1567,7 @@ export function AnimalEditorModal({
             </div>
           )}
 
-          {pendingCapacityWarning && (
+          {cagesEnabled && pendingCapacityWarning && (
             <div
               role="alert"
               className="p-4 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] space-y-3 text-xs"

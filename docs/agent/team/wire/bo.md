@@ -18,11 +18,35 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 11:59 CST — bo
+
+- Did: docs: added the one-place Recap rule page docs/agent/rules/RECAP.md and pointed the reading map, the new-assistant starter, the team README and the docs indexes at it and RECAP_TEMPLATE.md
+- Ref: when the owner or any teammate asks any assistant for a recap, the answer is a Recap in the exact shape of docs/agent/team/RECAP_TEMPLATE.md, written from repo and chats, saved as its own doc artifact before sending, newest two kept newest first
+- Do not repeat: nothing
+
+### 2026-12-15 11:47 CST — bo
+
+- Did: Finished idle job 6 (no code, gate, ceiling or count changed): measured the Add Animal form on the production keeper build at 1280 × 900 and 390 × 844 in headless Chromium from the production build served at 127.0.0.1:3011 (base /, keeper direction). Row 1: 82 unique Tab stops at 1280 wide, 0 invisible; Breed opens a 57-option list and makes 59 Tab presses to leave. Row 2: focus opens on Close modal; failed save focuses Animal Name * with the alert; Esc, Cancel, X and add return focus to Add Rabbit. Row 3: same 82 stops at 390 wide; keyboard-open emulation (390 × 514) leaves focused lower fields Dam (Doe), Sire (Buck), Weight (decimal lbs) and Cage / Pen Location behind the footer; Chromium AX tree gives dialog name Register Rabbit vs heading Add Rabbit Record, Breed as combobox plus button, Birth Date as four controls with doubled names. 17 screenshots.
+- Ref: Findings page docs/agent/findings/ADD_ANIMAL_TAB_ORDER_2026-12-15.md; screenshots docs/agent/state/add-animal-tab-order-2026-12-15/ (17 PNGs); docs/README.md row; commits 371b98db0 (row 1), 605b2b751 (row 2), plus this row 3 commit merged with origin/main c6eb81e8a as c9d8a021b; no code, gate, ceiling or count changed. Limits: keyboard emulated by viewport shrink (no real phone or OS keyboard), screen-reader order from Chromium AX tree (no real screen reader).
+- Do not repeat: The three rows are look-and-record only; the form fixes (Breed tab order, initial focus on Close modal, dialog name mismatch, date subcontrol names, keyboard reveal after resize) wait on the fix owner, and a real phone keyboard plus real screen-reader pass remain unproved.
+
 ### 2026-12-15 11:30 CST — bo
 
 - Did: Cleared red origin/main at 1f7e23b5e (same failure as run 49600031376 on 7a003bec9): the service worker test 'answers a screen with the precached landing shell when its page is not precached' used hidden growth as a visible screen after HIDE-GROWTH-1 (246bd3f0f); commit 615f5a4a0 repoints the example to active herd with all assertions, the 200 status and landing-shell fallback kept, and no source code changed. State page docs/agent/state/red-main-service-worker-growth-2026-12-15.md and its docs/README.md row in 14437aded.
 - Ref: Red first npx vitest run src/__tests__/serviceWorker.test.ts: 1 failed / 38 passed at line 733 (expected 404 to be 200); after fix 39 passed. Full npx vitest run: 748 files passed, 1 skipped (749); 8067 tests passed, 3 skipped (8070), exit 0. npm run verify:gates on the merged tree: see the landing commit.
 - Do not repeat: Land through the Merge Train with the current main tip; no gate, ceiling, budget or count moved and no unrelated file touched.
+
+### 2026-12-15 11:22 CST — bo
+
+- Did: Job 5 error-message walk: Row 4 (Bench quick add, Settings logo), Row 1-4 findings with 95 messages, 29 with no way out, 27 browser shots at 390x844 and 1280x900, docs README row
+- Ref: Reached every asked failure honestly in a real browser on the production keeper build; source-swept 68 more keeper messages with reasons; no code, gate, ceiling or count changed
+- Do not repeat: Land via Merge Train when origin/main is green; owner decisions on the 8 reached FAILs and 21 raw/jargon source-only FAILs
+
+### 2026-12-15 11:16 CST — bo
+
+- Did: walked every empty state on the 2026-12-15 production audit build at 390x844 and 1280x900: 32 states across 11 screens, 24 pass and 8 fail, with 66 screenshots; three branches could not be reached and are listed with reasons
+- Ref: docs/agent/findings/EMPTY_STATES_2026-12-15.md; commits 3182abba4..f10efa855 on branch freebuff/c0eb7b9fbcc9b2ceeb790594; no code, gate, ceiling or count changed
+- Do not repeat: the eight failing empty states wait for Kim's copy ruling (animal parent slots, Reports generic report table, Economics ledger and Mileage filter blame, Per Litter and Per Animal margins, hidden FFA naming, Settings calendar zero-dated-tasks); do not turn this look-and-record walk into a copy fix
 
 ### 2026-12-15 11:10 CST — bo
 

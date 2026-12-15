@@ -17,6 +17,7 @@
  */
 
 import {
+  ChevronDown,
   ClipboardCheck,
   Plus,
   Search,
@@ -30,6 +31,8 @@ import {
   useHerdFilterState,
 } from './herd/useHerdFilterState';
 import {
+  HERD_AGE_BRACKETS,
+  HerdAgeGroup,
   buildCarrierAnalysisById,
   buildFullCarrierAnalysisById,
   animalInHerdScope,
@@ -214,6 +217,11 @@ export function HerdScreen({
   // sorted by breed. The Bench and the other screens keep their own behaviour until this is proven.
   const herdViewMode = resolveSpeciesHerdView(settings, speciesProfile.name);
   const [breedFilter, setBreedFilter] = useState('');
+  const [sexFilter, setSexFilter] = useState<'all' | 'Male' | 'Female'>('all');
+  const [ageFilter, setAgeFilter] = useState<HerdAgeGroup>(HERD_AGE_BRACKETS[0].key);
+  const [breedMenuOpen, setBreedMenuOpen] = useState(false);
+  const breedMenuRef = useRef<HTMLDivElement | null>(null);
+  const breedMenuButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const effectiveWeightUnit = resolveSpeciesWeightUnit(speciesProfile, settings);
   const weightMeta = getWeightInputMeta(effectiveWeightUnit);
@@ -269,7 +277,35 @@ export function HerdScreen({
     setCarrierFilterMode('all');
     setCarrierTraitQuery('');
     setBreedFilter('');
+    setSexFilter('all');
+    setAgeFilter('Adult');
+    setBreedMenuOpen(false);
   });
+
+  useEffect(() => {
+    if (speciesSampleRecordCount === 0 && filterKey === 'Sample') setFilterKey('all');
+  }, [speciesSampleRecordCount, filterKey, setFilterKey]);
+
+  useEffect(() => {
+    if (!breedMenuOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      setBreedMenuOpen(false);
+      breedMenuButtonRef.current?.focus();
+    };
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!breedMenuRef.current?.contains(event.target as Node | null)) {
+        setBreedMenuOpen(false);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('pointerdown', handlePointerDown);
+    };
+  }, [breedMenuOpen]);
 
   useEffect(() => {
     if (requestedConflictFocusNonce && requestedConflictFocusNonce > 0) {
@@ -725,6 +761,8 @@ export function HerdScreen({
         filterKey,
         sortBy,
         breedFilter,
+        sexFilter,
+        ageFilter,
         speciesProfile,
         todayIso,
         hasCarrierFilter,
@@ -741,6 +779,8 @@ export function HerdScreen({
       filterKey,
       sortBy,
       breedFilter,
+      sexFilter,
+      ageFilter,
       speciesProfile,
       todayIso,
       hasCarrierFilter,
@@ -759,6 +799,23 @@ export function HerdScreen({
     [animals, statusFilter]
   );
   const herdBreeds = useMemo(() => listHerdBreeds(statusScopedAnimals), [statusScopedAnimals]);
+  const selectedBreedGroup = breedFilter
+    ? herdBreeds.find((group) => group.breed === breedFilter)
+    : undefined;
+  const breedChoiceLabel = breedFilter
+    ? selectedBreedGroup
+      ? `${selectedBreedGroup.breed} (${selectedBreedGroup.count})`
+      : breedFilter
+    : `All breeds (${statusScopedAnimals.length})`;
+  const ageCountByGroup: Record<HerdAgeGroup, number> = {
+    Adult: adultCount,
+    Junior: juniorCount,
+    Kit: kitCount,
+  };
+
+  useEffect(() => {
+    if (herdViewMode !== 'by-breed' || herdBreeds.length <= 1) setBreedMenuOpen(false);
+  }, [herdViewMode, herdBreeds.length]);
 
   // Only show dedicated Animal Page when user explicitly opened an animal (`selectedAnimalId`)
   const activeAnimal = useMemo(() => {
@@ -1197,7 +1254,7 @@ export function HerdScreen({
         /* Species-Isolated Herd List View with Multi-Select */
         <>
           <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center justify-between gap-1 lg:gap-3">
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 min-w-0">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 min-w-[220px]">
               {/* The desktop row has free space beside this field, so it grows there; the
                   placeholder itself stays short enough for the 356 px phone field. */}
               <div className="relative flex-1 min-w-[220px] max-w-md lg:max-w-lg">
@@ -1211,7 +1268,7 @@ export function HerdScreen({
                   // identifier keeps its own first name ("Ear Tattoo", "Ear Tag", "ID") and the
                   // generic "ID" that used to lead the sentence is gone, because it said the
                   // same field twice. The visible hint is what a 356 px field holds.
-                  aria-label={`Search ${speciesProfile.name} by name, ${identifierSearchTerm}, breed, variety, or cage`}
+                  aria-label={`Search ${speciesProfile.name} by name, ${identifierSearchTerm}, breed, variety${isAppRouteEnabled('cages') ? ', or cage' : ''}`}
                   placeholder="Name, ID, breed…"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
@@ -1239,7 +1296,7 @@ export function HerdScreen({
                   aria-label="Herd status"
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value as HerdStatusFilter)}
-                  className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-xs font-medium shrink-0 tabular-nums"
+                  className="min-h-[32px] px-2 py-0.5 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-[11px] font-medium shrink-0 tabular-nums"
                 >
                   <option value="Active">Active ({activeCount})</option>
                   {cullCount > 0 || statusFilter === 'Cull' ? (
@@ -1247,59 +1304,73 @@ export function HerdScreen({
                   ) : null}
                   <option value="Archived">Archived ({archivedCount})</option>
                 </select>
-                {/* Two labelled facets, not one sum: the sex chips and the age chips each count
-                    the same animals a different way, and Kits, Juniors and Adults is a complete
-                    set, so the age group alone adds up to the Active total. */}
+                {/* Sex and age are unlabelled compact dropdowns: the closed value names the
+                    current choice, and the counts still follow the selected status scope. */}
+                <select
+                  id="herd-sex-select"
+                  aria-label="Sex"
+                  value={sexFilter}
+                  onChange={(e) =>
+                    setSexFilter(e.target.value as 'all' | 'Male' | 'Female')
+                  }
+                  className="min-h-[32px] max-w-full px-2 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] font-medium shrink-0"
+                >
+                  <option value="all">All</option>
+                  <option value="Male">{`${speciesProfile.maleLabel}s (${maleCount})`}</option>
+                  <option value="Female">{`${speciesProfile.femaleLabel}s (${femaleCount})`}</option>
+                </select>
+                <select
+                  id="herd-age-select"
+                  aria-label="Age"
+                  value={ageFilter}
+                  onChange={(e) => setAgeFilter(e.target.value as HerdAgeGroup)}
+                  className="min-h-[32px] max-w-full px-2 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] font-medium shrink-0"
+                >
+                  {HERD_AGE_BRACKETS.map((bracket) => (
+                    <option key={bracket.key} value={bracket.key}>
+                      {`${bracket.label} (${ageCountByGroup[bracket.key]})`}
+                    </option>
+                  ))}
+                </select>
                 {(
                   [
-                    ['Sex', 'Male', `${speciesProfile.maleLabel}s (${maleCount})`],
-                    ['Sex', 'Female', `${speciesProfile.femaleLabel}s (${femaleCount})`],
-                    ['Age', 'Kit', `Kits (${kitCount})`],
-                    ['Age', 'Junior', `Juniors (${juniorCount})`],
-                    ['Age', 'Adult', `Adults (${adultCount})`],
                     ...(forSaleCount > 0 || filterKey === 'ForSale'
-                      ? ([['Flags', 'ForSale', `For Sale (${forSaleCount})`]] as const)
+                      ? ([['ForSale', `For Sale (${forSaleCount})`]] as const)
                       : []),
-                    ...(speciesSampleRecordCount > 0 || filterKey === 'Sample'
-                      ? ([['Flags', 'Sample', 'Sample']] as const)
+                    ...(speciesSampleRecordCount > 0
+                      ? ([['Sample', 'Sample rabbits']] as const)
                       : []),
                     ...(withdrawalCount > 0 || filterKey === 'Withdrawal'
-                      ? ([['Flags', 'Withdrawal', `Withdrawal (${withdrawalCount})`]] as const)
+                      ? ([['Withdrawal', `Withdrawal (${withdrawalCount})`]] as const)
                       : []),
                     ...(needsAttentionCount > 0 || filterKey === 'NeedsAttention'
-                      ? ([['Flags', 'NeedsAttention', `Needs Attention (${needsAttentionCount})`]] as const)
+                      ? ([['NeedsAttention', `Needs Attention (${needsAttentionCount})`]] as const)
                       : []),
                     ...(needsFixCount > 0 || filterKey === 'NeedsFix'
-                      ? ([['Flags', 'NeedsFix', `Needs Fix (${needsFixCount})`]] as const)
+                      ? ([['NeedsFix', `Needs Fix (${needsFixCount})`]] as const)
                       : []),
                     ...(conflictedAnimalCount > 0 || filterKey === 'Conflicts'
-                      ? ([['Flags', 'Conflicts', `Conflicts (${conflictedAnimalCount})`]] as const)
+                      ? ([['Conflicts', `Conflicts (${conflictedAnimalCount})`]] as const)
                       : []),
                   ] as const
-                ).map(([group, key, label], index, chips) => (
-                  <React.Fragment key={key}>
-                    {chips[index - 1]?.[0] !== group ? (
-                      <span className="px-1 text-xs text-[var(--workspace-muted)] whitespace-nowrap shrink-0">
-                        {group}
-                      </span>
-                    ) : null}
-                    <button
-                      type="button"
-                      aria-pressed={filterKey === key}
-                      onClick={() => setFilterKey(filterKey === key ? 'all' : key)}
-                      className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 tabular-nums ${
-                        filterKey === key
-                          ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
-                          : key === 'Withdrawal' || key === 'NeedsAttention' || key === 'NeedsFix' || key === 'Conflicts'
-                          ? 'text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-terracotta-tint)]'
-                          : key === 'ForSale'
-                          ? 'text-[var(--workspace-sage)] hover:bg-[var(--workspace-sage-tint)]'
-                          : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  </React.Fragment>
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={filterKey === key}
+                    onClick={() => setFilterKey(filterKey === key ? 'all' : key)}
+                    className={`min-h-[32px] px-2 py-0.5 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+                      filterKey === key
+                        ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                        : key === 'Withdrawal' || key === 'NeedsAttention' || key === 'NeedsFix' || key === 'Conflicts'
+                        ? 'text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-terracotta-tint)]'
+                        : key === 'ForSale'
+                        ? 'text-[var(--workspace-sage)] hover:bg-[var(--workspace-sage-tint)]'
+                        : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                    }`}
+                  >
+                    {label}
+                  </button>
                 ))}
             </div>
 
@@ -1312,7 +1383,7 @@ export function HerdScreen({
                 aria-label="Sort herd list"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as HerdSortOption)}
-                className="min-h-[42px] max-w-full px-3 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium"
+                className="min-h-[42px] max-w-full px-3 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium shrink-0"
               >
                 <option value="default">Sort: Default Order</option>
                 <option value="conflicts_first">Sort: Conflicts First</option>
@@ -1345,11 +1416,82 @@ export function HerdScreen({
                   );
                 }}
                 title={`Saved for ${speciesProfile.name}: another species keeps its own choice`}
-                className="min-h-[42px] max-w-full px-3 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium"
+                className="min-h-[42px] max-w-full px-3 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium shrink-0"
               >
                 <option value="together">Herd view: All breeds together</option>
                 <option value="by-breed">Herd view: One breed at a time</option>
               </select>
+
+              {herdViewMode === 'by-breed' && herdBreeds.length > 1 && (
+                <>
+                  <div ref={breedMenuRef} className="relative max-w-full">
+                    <button
+                      ref={breedMenuButtonRef}
+                      type="button"
+                      aria-haspopup="listbox"
+                      aria-expanded={breedMenuOpen}
+                      aria-controls={breedMenuOpen ? 'herd-breed-filter-listbox' : undefined}
+                      onClick={() => setBreedMenuOpen((open) => !open)}
+                      className="min-h-[42px] max-w-full px-3 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium inline-flex items-center gap-1.5 shrink-0"
+                    >
+                      <span>{breedChoiceLabel}</span>
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 shrink-0 transition-transform ${breedMenuOpen ? 'rotate-180' : ''}`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    {breedMenuOpen && (
+                      <div
+                        id="herd-breed-filter-listbox"
+                        role="listbox"
+                        aria-label="Breed filter"
+                        className="absolute left-0 z-30 mt-1 min-w-full max-w-[min(18rem,calc(100vw-2rem))] max-h-56 overflow-y-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg py-1 scrollbar-themed"
+                      >
+                        <button
+                          type="button"
+                          role="option"
+                          aria-selected={breedFilter === ''}
+                          onClick={() => {
+                            setBreedFilter('');
+                            setBreedMenuOpen(false);
+                            breedMenuButtonRef.current?.focus();
+                          }}
+                          className={`w-full min-h-[36px] px-3 py-1.5 text-left text-xs font-medium whitespace-nowrap ${
+                            breedFilter === ''
+                              ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                              : 'hover:bg-[var(--workspace-subtle)]'
+                          }`}
+                        >
+                          All breeds ({statusScopedAnimals.length})
+                        </button>
+                        {herdBreeds.map((group) => (
+                          <button
+                            key={group.breed}
+                            type="button"
+                            role="option"
+                            aria-selected={breedFilter === group.breed}
+                            onClick={() => {
+                              setBreedFilter(group.breed);
+                              setBreedMenuOpen(false);
+                              breedMenuButtonRef.current?.focus();
+                            }}
+                            className={`w-full min-h-[36px] px-3 py-1.5 text-left text-xs font-medium whitespace-nowrap ${
+                              breedFilter === group.breed
+                                ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                                : 'hover:bg-[var(--workspace-subtle)]'
+                            }`}
+                          >
+                            {group.breed} ({group.count})
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <span className="text-[11px] text-[var(--workspace-muted)] min-w-0">
+                    Not a herd boundary: every animal stays in this {speciesProfile.name} herd.
+                  </span>
+                </>
+              )}
 
               {forSaleCount > 0 && isAppRouteEnabled('pedigree-cards') && (
                 <button
@@ -1447,52 +1589,6 @@ export function HerdScreen({
             setMigrationModalState,
             }}
           />
-
-          {herdViewMode === 'by-breed' && herdBreeds.length > 1 && (
-            <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl px-3 py-2.5 space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-semibold">Breed</span>
-                <span className="text-[11px] text-[var(--workspace-muted)]">
-                  Not a herd boundary: every animal stays in this {speciesProfile.name} herd.
-                </span>
-              </div>
-              <div
-                role="group"
-                aria-label="Breed filter"
-                className="flex flex-wrap items-center gap-1.5"
-              >
-                <button
-                  type="button"
-                  aria-pressed={breedFilter === ''}
-                  onClick={() => setBreedFilter('')}
-                  className={`min-h-[44px] px-3.5 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
-                    breedFilter === ''
-                      ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
-                      : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
-                  }`}
-                >
-                  All breeds ({statusScopedAnimals.length})
-                </button>
-                {herdBreeds.map((group) => (
-                  <button
-                    key={group.breed}
-                    type="button"
-                    aria-pressed={breedFilter === group.breed}
-                    onClick={() =>
-                      setBreedFilter(breedFilter === group.breed ? '' : group.breed)
-                    }
-                    className={`min-h-[44px] px-3.5 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
-                      breedFilter === group.breed
-                        ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
-                        : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
-                    }`}
-                  >
-                    {group.breed} ({group.count})
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
 
           {/* Herd List Card */}
           <HerdListCard

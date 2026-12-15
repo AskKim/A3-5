@@ -127,7 +127,8 @@ export async function addCareLogAction(
 
 export async function commitBenchEntryAction(
   deps: CareLogActionDeps,
-  draft: BenchBatchEntryDraft
+  draft: BenchBatchEntryDraft,
+  options: { suppressStatusMessage?: boolean } = {}
 ): Promise<BenchCommitResult> {
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
@@ -195,7 +196,9 @@ export async function commitBenchEntryAction(
 
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
-      deps.notify(`${animal.name}: ${plan.summaryParts.join(' · ')} saved.`);
+      if (!options.suppressStatusMessage) {
+        deps.notify(`${animal.name}: ${plan.summaryParts.join(' · ')} saved.`);
+      }
       return { ok: true, animalId: animal.id, summary: plan.summaryParts };
     } catch (err) {
       deps.reportPersistenceFailure(`save Bench entry for ${animal.name}`, err);
@@ -234,7 +237,10 @@ export async function deleteCareLogAction(deps: CareLogActionDeps, id: string): 
 
 interface CareLogActions {
   addCareLog: (draft: Omit<CareLog, 'id' | 'createdAt' | 'updatedAt'>) => Promise<boolean>;
-  commitBenchEntry: (draft: BenchBatchEntryDraft) => Promise<BenchCommitResult>;
+  commitBenchEntry: (
+    draft: BenchBatchEntryDraft,
+    options?: { suppressStatusMessage?: boolean }
+  ) => Promise<BenchCommitResult>;
   deleteCareLog: (id: string) => Promise<void>;
 }
 
@@ -280,7 +286,8 @@ export function useCareLogActions(deps: CareLogActionDeps): CareLogActions {
   );
 
   const commitBenchEntry = useCallback(
-    (draft: BenchBatchEntryDraft) => commitBenchEntryAction(ports, draft),
+    (draft: BenchBatchEntryDraft, options?: { suppressStatusMessage?: boolean }) =>
+      commitBenchEntryAction(ports, draft, options),
     [ports]
   );
 

@@ -205,6 +205,14 @@ describe('hidden module stubs', () => {
       // Kim, 2026-12-15 (WOOL-HIDE-1): wool ships hidden behind its own module, so its panel stub
       // replaces `WoolHarvestPanel` in the keeper build; stored wool harvests stay untouched.
       'WoolHarvestPanel',
+      // Kim, 2026-12-15 (HIDE-CAGES-1): the Cages module owns the hub cage-block panels, the
+      // facility board and the editor cage field, so their stubs leave the keeper build.
+      'SpeciesCagesHeader',
+      'SpeciesCagesList',
+      'CageOccupantChips',
+      'CagesNewCageForm',
+      'FacilityPenBoard',
+      'AnimalEditorCageField',
     ]);
   });
 });
