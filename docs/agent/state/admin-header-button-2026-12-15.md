@@ -10,7 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Code commits:** `9559966a1` — `fix(header): add admin-only Admin button beside Settings`;
 `501d4055c` — `fix(header): fit Admin button inside both bundle ceilings`;
 `8485340ea` — `fix(header): state the hit area on icon-only header buttons`
-**Merged main:** `f0d197008` merged into the branch at `7be43a4c8`
+**Merged main:** `f0d197008` merged at `7be43a4c8`; `c05eef42c` merged at `6d969211f`
 
 ## PART 1 — FOR HUMANS
 
@@ -48,14 +48,15 @@ it is not just hidden by CSS — the whole component is stubbed out at build tim
 - The keeper build's `dist/hidden-omitted.json` records the applied stub
   (`id: admin`, `modulePath: src/components/AdminHeaderButton`, `exportName: AdminHeaderButton`)
   and records `AdminScreen` as omitted.
-- No `AdminHeaderButton` chunk is emitted. On the keeper build at code commit `8485340ea`
-  (`index-DOtBsEF-.js`, 379,670 B), the header button's unique tooltip string
+- No `AdminHeaderButton` chunk is emitted. On the final merged-tree keeper build (`6d969211f`,
+  `index-DKA4y3Os.js`, 379,646 B), the header button's unique tooltip string
   `Admin — modules` is absent from the keeper entry chunk and from **every** keeper asset file;
   the `AdminHeaderButton` identifier is absent from the entry chunk. (The path name exists only in
   the module-omission metadata table, which is how the build knows what to stub; no button markup,
   label, tooltip or component code is present.)
-- The keeper build loaded in the browser for the off screenshots (`index-DfQcMvEz.js`, same
-  379,666 B) at 390 × 844 and 1280 × 900 had no header Admin button:
+- The keeper build loaded in the browser for the off screenshots (`index-DfQcMvEz.js`, 379,666 B
+  at that code state; the final merged rebuild `index-DKA4y3Os.js` is 379,646 B) at 390 × 844 and
+  1280 × 900 had no header Admin button:
   `header[aria-label="Admin"]` was absent and the header's HTML did not contain
   `aria-label="Admin"`.
 
@@ -132,7 +133,8 @@ touch, or screen reader was used in this job.
   header Admin button among the doors `admin` hides.
 - The existing header layout tests in `src/components/__tests__/navBars.render.test.tsx` still
   pass unchanged (390 × 844 Home note/header test and 1024 × 768 header fit test).
-- Focused run: 6 files, **152 tests passed** (`moduleGating`, `hiddenOmissionPlan`,
+- Focused run: 6 files, **154 tests passed** post-merge (152 on the branch before fresh
+  `origin/main` added two more in these files) (`moduleGating`, `hiddenOmissionPlan`,
   `adminModuleReference`, `navBars`, `adminBuildStamp`, `settingsAndSyncScreenFlows`).
 
 ### Entry-chunk room, and fitting the dev-preview boot ceiling
@@ -145,8 +147,9 @@ Ceilings are unchanged: keeper entry **372 KiB = 380,928 B**; dev-preview boot *
 | Before, fresh `origin/main` `efaa6fed6` | `index-B9ns1gS6.js` | 379,233 B | 1,695 B | — |
 | First branch build at `9559966a1` (superseded) | `index-BaFpVi7O.js` | 379,158 B | 1,770 B | −75 B |
 | After merging fresh `origin/main` `f0d197008` at `7be43a4c8`, before byte-fit (superseded) | `index-DOZosGQg.js` | 379,782 B | 1,146 B | +549 B vs fresh base: this job −75 B, other chats' main commits +624 B |
-| **Final at `8485340ea`** (after the `501d4055c` byte-fit and the `p-1` hit-area token) | `index-DOtBsEF-.js` | **379,670 B** | **1,258 B** | **+437 B vs fresh base: this job −187 B, other chats' main commits +624 B** |
-| Admin-on local preview build (not keeper) | `index-C-jscU9c.js` | 380,760 B | — | +1,094 B over final keeper |
+| At code commit `8485340ea` (after the `501d4055c` byte-fit and the `p-1` hit-area token, before the second main merge) | `index-DOtBsEF-.js` | 379,670 B | 1,258 B | +437 B vs fresh base: this job −187 B, other chats' main commits +624 B |
+| **Final after merging `origin/main` `c05eef42c` at `6d969211f`** | `index-DKA4y3Os.js` | **379,646 B** | **1,282 B** | **+413 B vs fresh base: this job −187 B, other landed chats' commits +600 B** |
+| Admin-on local preview build (not keeper) | `index-C-jscU9c.js` | 380,760 B | — | +1,114 B over final keeper |
 
 Fresh `origin/main` moved while this job was running (`efaa6fed6` to `f0d197008`). Its extra
 landed code added 624 B to the keeper entry. The first merged-tree build was also 1,246,415 B in
@@ -171,18 +174,24 @@ gate requires (fixed square boxes unchanged), all inside the header and the new 
   label (`settingsOpen`, `settingsLabel`) are derived once instead of repeated six times. Its
   visible words, classes and measured boxes did not change.
 
-After the byte-fit and the `p-1` hit-area token the final keeper build is **379,670 B**,
-**1,258 B room** under 380,928 B, **187 B below its starting size** on the fresh base (and 112 B
-below the earlier merged build).
+After the byte-fit and the `p-1` hit-area token the branch keeper build was **379,670 B**
+(1,258 B room). Fresh main then moved again to `c05eef42c`; merging it at `6d969211f` added
+other chats' net landed entry code (600 B), so the final merged-tree keeper build is
+**379,646 B**, **1,282 B room** under 380,928 B, **187 B below this job's starting size** on
+the fresh base (379,233 B).
 The dev-preview direction measures **1217 KiB** of boot (exactly inside its unchanged
 1213 + 4 KiB ceiling), keeper boot 1212 KiB, and `npm run verify:bundle-budget` passes **both**
 directions. The final keeper `dist/` re-check shows the absence proof: no header button tooltip
 or `AdminHeaderButton` identifier in the entry, no `Admin — modules` string in any asset, no
 `AdminHeaderButton` chunk, the admin stub applied and `AdminScreen` omitted.
 
-`npm run verify:chunks` on the final keeper build: PASS — 108 chunks, 628 static edges, 0
-distinct cycles, largest code chunk 371 KiB (`index-DOtBsEF-.js`), precache 128 entries /
-4356 KiB, boot 25 chunks / 1212 KiB.
+`npm run verify:chunks` on the final merged-tree keeper build: PASS — 108 chunks, 628 static
+edges, 0 distinct cycles, largest code chunk 371 KiB (`index-DKA4y3Os.js`), precache 128 entries /
+4361 KiB, boot 25 chunks / 1212 KiB. `npm run verify:bundle-budget` passes both directions on
+this merged tree: dev preview 115 chunks, 671 edges, largest 372 KiB (`index-BDVrxyxo.js`),
+precache 130 entries / 4367 KiB, boot 25 chunks / 1217 KiB under the unchanged 1213 + 4 KiB
+ceiling; keeper 108 chunks, 628 edges, largest 371 KiB, precache 128 entries / 4361 KiB, boot
+25 chunks / 1212 KiB.
 
 ### Files touched
 
@@ -244,11 +253,13 @@ sample workspace was open on Home for both builds. No phone, touch or screen rea
 ### Checks
 
 - `npx tsc --noEmit`: exit 0.
-- Focused tests (6 files): 152 passed after the final code edits.
-- `npm run build` (keeper, at `8485340ea`): exit 0; entry `index-DOtBsEF-.js`, 379,670 B.
+- Focused tests (6 files): 154 passed on the final merged tree after the final code edits.
+- `npm run build` (keeper, final merged tree at `6d969211f`): exit 0; entry `index-DKA4y3Os.js`,
+  379,646 B; absence proof re-checked on this `dist/`.
 - `npm run verify:a11y-targets`: PASS (1261 controls scanned, 141 icon-only, all >= 24px).
-- `npm run verify:chunks`: PASS (108 chunks, 628 edges, 0 cycles, largest 371 KiB, precache 128
-  entries / 4356 KiB, boot 25 chunks / 1212 KiB).
+- `npm run verify:chunks`: PASS on the final merged tree (108 chunks, 628 edges, 0 cycles,
+  largest 371 KiB (`index-DKA4y3Os.js`), precache 128 entries / 4361 KiB, boot 25 chunks /
+  1212 KiB).
 - `npm run verify:bundle-budget`: PASS for both the dev preview (base `/A3-5/`, boot 1217 KiB
   under its unchanged 1213 + 4 KiB ceiling) and the keeper (base `/`, boot 1212 KiB).
 - `npm run verify:dev-preview-admin`: PASS.
