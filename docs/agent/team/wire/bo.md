@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 11:10 CST — bo
+
+- Did: Did: measured phone-width tap targets and contrast across the keeper build at 390 × 844 in headless Chromium from the production build (base /, keeper direction): 22 screen states, 246 distinct controls under 44 px (269 occurrences), 17 contrast failures (6 text and 11 placeholder, 0 icons below 3:1), screenshots saved per state, no code, gate, ceiling or count changed.
+- Ref: Ref: docs/agent/findings/TAP_TARGETS_AND_CONTRAST_2026-12-15.md, docs/agent/state/tap-and-contrast-2026-12-15/ (22 PNGs), docs/README.md row; commits f0c9cacdf, acab85cb1, 2bb7cdf5d; idle-work job 21.
+- Do not repeat: Do not repeat: the whole-app keeper tap-target and contrast pass; fixes are not proposed or made here. Waits: the fix owner for the 246 controls under 44 px and 17 contrast failures, and the audit build for the hidden modules omitted from the keeper build.
+
 ### 2026-12-15 10:32 CST — bo
 
 - Did: Merged green origin/main through 00d960ce8 (after 16b14adab and f75345121) onto freebuff/63a7bba1870a84040050725e, keeping main's photoHydrationAndWorker.test.ts, componentsRoutesAndPanelsTailResiduals.test.tsx and speciesDashboard/SpeciesShowsList.tsx untouched. On merged tip 6fa01d1ab: npx tsc --noEmit exit 0; npm run build exit 0 on the keeper build base (direction keeper, precache 128 entries); npm run verify:chunks PASS (108 chunks, 622 static edges, 0 cycles); npm run verify:gates PASS; full bun run test 8050 passed across 746 files. Landing through the Merge Train.
