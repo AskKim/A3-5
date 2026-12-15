@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 09:01 CST — bo
+
+- Did: Rechecked origin/main before landing: main moved to ad351e1b0 and CI #3346 also failed at 15:00:50Z (Test, Typecheck & Build), after 41338ace9 failed CI #3341. Still red, so npm run land was not run; work stays on freebuff/63a7bba1870a84040050725e with 36f508d20, 74e757e7b, 12ce73726, 8fe880bbb and this docs commit.
+- Ref: Findings page and state page name both red main SHAs. Landing waits on the owner once origin/main is green.
+- Do not repeat: Nothing for the walk itself; seven decision-herd-* register rows wait for Kim.
+
 ### 2026-12-15 08:54 CST — bo
 
 - Did: Landing check after committing 36f508d20, 74e757e7b, 12ce73726: origin/main is red at 41338ace9 (CI #3341 failed 14:29:53Z, Deploy to GitHub Pages #751 failed), so I did not run npm run land. Work stays on branch freebuff/63a7bba1870a84040050725e.
