@@ -24,11 +24,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Failing-first test 1 failed then 7 passed; focused suites 48 tests; tsc, build, verify:chunks, verify:gates and audit:docs --check all pass; commit 47fb0cd99 on branch freebuff/1cbba776c6b896609b4b30cf.
 - Do not repeat: Main tip 04e6b4cc1 CI was in progress when checked; nothing waits on Kim.
 
+### 2026-12-15 03:33 CST — bo
+
+- Did: Added the three-shape reply block to docs/agent/rules/AGENT_READING_MAP.md before the reading order: AR: brief -> DONE / OPEN / NEED only; WO: brief -> ALIGNED on line 1, the work order name, complete; any other brief -> the full owner block; self-check if the reply would start with ALIGNED on an AR: brief, or with a closing block, it is wrong. Docs only; no rule meaning changed.
+- Ref: Commit 3d7e984d8 on branch freebuff/922d914d0edc9d6a80470fa3; npm run audit:docs -- --check, npm run verify:readmes, npm run verify:dual-audience and npm run verify:gates all PASS.
+- Do not repeat: Fresh chats must read the reply-shape block before writing; landing waits for main tip CI green. Nothing waits on Kim.
+
 ### 2026-12-15 03:12 CST — bo
 
 - Did: Ran the Windows installer workflow on main: run 49496763600 failed at the PWA build because workflow-level NODE_ENV=production made npm ci skip devDependencies ('vite' is not recognized); fixed by scoping NODE_ENV to the build step (f6bbbc4e1, landed 0c5add47b). Run 49497538348 compiled Rust and the NSIS .exe, then failed at MSI because WiX rejects the alpha.3 pre-release; fixed with bundle.windows.wix.version 0.1.0.3 (dad5f8c85, landed 4ded958a8). Run 49501968556 on 4ded958a8 succeeded and uploaded windows-installer-nsis, windows-installer-msi and windows-portable-zip.
 - Ref: Run 49501968556 https://github.com/AskKim/A3-5/actions/runs/49501968556 success on main 4ded958a8; artifacts contain The Free Pedigree Project_0.1.0-alpha.3_x64-setup.exe, The Free Pedigree Project_0.1.0-alpha.3_x64_en-US.msi and pedigree-desktop-windows.zip; sizes are on the state page docs/agent/state/windows-installer-build-2026-12-15.md; no release or tag created.
 - Do not repeat: Runtime checks still need a real Windows launch (A4 print measurement, showDirectoryPicker, OCR, camera, Back/Forward); Kim still adds http://127.0.0.1:45871/oauth/callback to the existing Google OAuth client before Google sign-in can be tested.
+
 ### 2026-12-15 03:01 CST — bo
 
 - Did: Viewed the restore preview in the chat browser at 390x844 and 1280x900: Shows tile with count 1 and with No shows, and the replace warning naming Willow (NZR-504) while keeping the count.
