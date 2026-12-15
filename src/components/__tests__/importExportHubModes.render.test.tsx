@@ -161,6 +161,7 @@ const inspection: PreRestoreArchiveInspection = {
     currentPhotoCount: 5,
     netAnimalDelta: 0,
     currentAnimalsNotInIncoming: 0,
+    droppedAnimals: [],
   },
   mergeImpact: {
     newAnimalsToAdd: 0,

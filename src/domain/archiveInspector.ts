@@ -32,6 +32,12 @@ interface ArchiveSpeciesSummaryItem {
   photoBytes: number;
 }
 
+export interface RestoreDroppedAnimal {
+  id: string;
+  name: string;
+  registrationNumber: string;
+}
+
 export interface PreRestoreArchiveInspection {
   fileName: string;
   sourceFormat: 'json' | 'zip' | 'sqlite';
@@ -64,6 +70,8 @@ export interface PreRestoreArchiveInspection {
     currentPhotoCount: number;
     netAnimalDelta: number;
     currentAnimalsNotInIncoming: number;
+    /** The local animals this replace will drop, in the order the workspace holds them. */
+    droppedAnimals: RestoreDroppedAnimal[];
   } | null;
   mergeImpact: {
     newAnimalsToAdd: number;
@@ -174,11 +182,28 @@ export function inspectSnapshotBeforeRestorePure(
       (current.animalPhotos ?? []).map((p) => p.id)
     );
 
+    const incomingAnimalIds = new Set(installableIncomingAnimals.map((a) => a.id));
+    const droppedAnimalIds = new Set<string>();
+    const droppedAnimals: RestoreDroppedAnimal[] = [];
+    for (const animal of current.animals) {
+      if (incomingAnimalIds.has(animal.id) || droppedAnimalIds.has(animal.id)) continue;
+      droppedAnimalIds.add(animal.id);
+      droppedAnimals.push({
+        id: animal.id,
+        name:
+          (animal.name || '').trim() ||
+          (animal.tattoo || '').trim() ||
+          'Unnamed animal',
+        registrationNumber: (animal.registrationNumber || '').trim(),
+      });
+    }
+
     replaceImpact = {
       currentAnimalCount: current.animals.length,
       currentPhotoCount: (current.animalPhotos ?? []).length,
       netAnimalDelta: incoming.animals.length - current.animals.length,
       currentAnimalsNotInIncoming: animalImpact.currentOnlyCount,
+      droppedAnimals,
     };
 
     mergeImpact = {
