@@ -827,7 +827,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               title="Keyboard shortcuts help (?)"
               aria-label="Keyboard shortcuts help"
               aria-keyshortcuts="?"
-              className="hidden sm:inline-flex size-11 p-1 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] items-center justify-center transition-colors text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
+              className="hidden sm:inline-flex header-icon-button p-1 text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
             >
               <HelpCircle className="w-4 h-4" aria-hidden="true" />
             </button>

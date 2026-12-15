@@ -29,7 +29,7 @@ export const AdminHeaderButton = ({ onOpen }: AdminHeaderButtonProps) =>
       onClick={() => onOpen('admin')}
       title="Admin — modules"
       aria-label="Admin"
-      className="size-11 sm:size-[38px] p-1 grid place-items-center rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] transition-colors shrink-0"
+      className="header-admin-button p-1"
     >
       <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
     </button>
