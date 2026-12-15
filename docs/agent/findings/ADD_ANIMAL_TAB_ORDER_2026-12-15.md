@@ -7,20 +7,23 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-**The short answer so far (Row 1):** the form has **82 unique Tab stops** at 1280 × 900. Every stop is visible when focused and none is off-screen, zero-size or inside a hidden panel. One problem is out of order: focusing the `Breed` field opens the breed list and puts all **57 breed option buttons** into the Tab order, so a keyboard user presses Tab **59 times** to get from `Breed` to `Variety / Color`.
+**The short answer (Row 1):** the form has **82 unique Tab stops** at 1280 × 900. Every stop is visible when focused and none is off-screen, zero-size or inside a hidden panel. One problem is out of order: focusing the `Breed` field opens the breed list and puts all **57 breed option buttons** into the Tab order, so a keyboard user presses Tab **59 times** to get from `Breed` to `Variety / Color`.
 
 **Row 2 — focus after an action:** no keyboard user is stranded. Closing the add form by Escape, Cancel or the X returns focus to `Add Rabbit` (or `Register First Rabbit` on an empty herd). A failed save puts focus on the `Animal Name *` box, with the error attached to that field. After adding an animal, focus returns to `Add Rabbit`, and the next Tab reaches `Select All Shown (12)`. One problem: the `Register Rabbit` dialog opens with focus on `Close modal` (the X), not `Animal Name *`; a keyboard user who starts typing types nothing, and Enter or Space on the focused X closes the empty dialog. The focus ring is visible when the dialog was opened by keyboard.
 
-Row 3 is added below when measured.
+**Row 3 — phone width, open keyboard and screen-reader order:** at 390 × 844 the form has the same **82 unique Tab stops** in the same order as at 1280 × 900, and every stop is visible when focused. The `Breed` defect is unchanged: focus opens the breed list and puts all 57 option buttons in the Tab order. With an emulated on-screen keyboard (viewport height 514, 330 px of keyboard), the sheet shrinks and keeps `Cancel` and `Save Rabbit` on screen; when `Animal Name *` is focused, that field stays visible. One problem: when the keyboard opens while a lower field is focused, the form does not scroll it back into view. `Dam (Doe)` lands at y 410–452, exactly behind the footer (footer starts y 410), and `Sire (Buck)`, `Weight (decimal lbs)` and `Cage / Pen Location` land at y 393–435, with 17 px above the footer and 25 px behind it. The user types into a field they cannot see.
+
+The Chromium accessibility tree (not a real screen reader) puts the controls in the same order as the screen. Three problems: the dialog's accessible name is `Register Rabbit` while its visible heading is `Add Rabbit Record`; `Breed` is read as two controls (`combobox "Breed"` followed by `button "Open Breed options"`), plus 57 option nodes; and `Birth Date` is read as `Date "Birth Date"` with four focusable children whose names repeat the word twice — `spinbutton "Month Month"`, `spinbutton "Day Day"`, `spinbutton "Year Year"` and `button "Show date picker Show date picker"`.
 
 ### How this was checked
 
-- **Build:** production keeper build from `npm run build` on `origin/main` `4ed85b869` (merged into the working branch before building), served from a static copy of `dist/` on `http://127.0.0.1:3011`.
+- **Build:** production keeper build from `npm run build` on `origin/main` `4ed85b869` (merged into the working branch before building), served from a static copy of `dist/` on `http://127.0.0.1:3011`. Later `origin/main` moved to `c6eb81e8a` and was merged into the branch as `c9d8a021b`; `git diff 4ed85b869..c6eb81e8a` changes no Add Rabbit form, dialog shell, keyboard inset hook, `index.css` or `index.html` file (the moved files are the sample-data chooser, the service-worker test, docs and tests).
 - **Browser:** real headless Chromium 159.0.8154.6 through Playwright 1.65.2, viewport **1280 × 900**. No axe or other library was used, and no dependency was added.
 - **Workspace:** a fresh Rabbit workspace with the sample herd: the wizard listed 11 species checkboxes, Rabbit was ticked, sample mode seeded 327 sample records (11 active rows shown on Herd), then Herd → `Add Rabbit` → the sample-before-add dialog → `Keep both` → the `Register Rabbit` dialog.
 - **Tab walk:** press Tab repeatedly from the initial focus until the same control repeats. The walk closed its cycle at stop 82, which repeats stop 0 (`Close modal`). The 82 unique stops are listed in Part 2. At each stop the script recorded the focused tag, type, visible label or accessible name, bounding box, computed visibility, closed-`<details>` ancestry, scroll container, `:focus-visible`, outline and top element at the centre point.
 - **Row 2 method:** the same production build, browser and 1280 × 900 viewport. Two fresh profiles: a sample Rabbit workspace (327 sample records) and an empty Rabbit workspace. Focus was read from `document.activeElement` after opening, closing, a blank save and a successful save; a keyboard-only pass reached `Add Rabbit` with 24 real Tab presses and opened it with Enter. The add form used the sample flow (`Add Rabbit` → `Keep both`) on the sample workspace.
-- **Not proved in this row:** phone width and an on-screen keyboard (Row 3), a real screen reader (only the Chromium accessibility tree is measured in Row 3), and the audit build with the hidden modules turned on.
+- **Row 3 method:** the same production build, browser and sample Rabbit workspace at **390 × 844** with touch/mobile flags. The keyboard-open part emulates the on-screen keyboard by shrinking the viewport from 390 × 844 to **390 × 514** (a 330 px keyboard) after a field has focus, which is what `interactive-widget=resizes-content` in `index.html` asks a real Android Chrome keyboard to do. Headless Chromium has no virtual keyboard and CDP `Emulation.setVirtualKeyboardMode` is unsupported, so `--kb-inset` stays `0px` and `data-kb-open` is absent during the emulation. The screen-reader order is read from Chromium's accessibility tree (Playwright `ariaSnapshot` plus the full CDP accessibility tree, 176 nodes in the dialog), not from a real screen reader.
+- **Not proved:** a real phone or OS keyboard (the keyboard is a viewport shrink, not a phone keyboard; iOS Safari's overlay-keyboard path and Chrome's native scroll-on-keyboard are not tested), a real screen reader (only the Chromium accessibility tree is measured), and the audit build with the hidden modules turned on.
 
 ### The one tab-order defect in Row 1
 
@@ -170,9 +173,49 @@ Cycle: 82 unique stops; stop 82 repeats stop 0. `Close modal` is the programmati
 - `src/components/AnimalEditorModal.tsx` `handleSubmit` — `missingIdentityMessage(name, tattoo)` sets `nameFieldError`, clears `submitGuardError` and calls `nameInputRef.current?.focus()`.
 - `src/components/herd/HerdOverlays.tsx` — the sample-before-add dialog is a `DialogShell` with `useAccessibleDialog`; its first button is `Remove … sample records, then add`, the second `Keep both`.
 
-### Row 1 and Row 2 screenshots
+### Row 3 — phone width, emulated on-screen keyboard and accessibility-tree order (390 × 844)
 
-All in [`docs/agent/state/add-animal-tab-order-2026-12-15/`](../state/add-animal-tab-order-2026-12-15/):
+#### Tab walk at 390 × 844 (keyboard closed)
+
+- **Count and order:** 83 recorded stops, **82 unique**; stop 82 repeats stop 0 (`Close modal`). The order and labels are the same as the 1280 × 900 table in Row 1 — including `Close modal` first, then `Animal Name *`, `Ear Tattoo / Tag ID`, `Buck` / `Doe` / `Unknown`, `Herd Status`, the two `More details (optional) — …` summaries, the 57 breed options, `Variety / Color`, `Cage / Pen Location`, the four `Birth Date` sub-stops, `Weight (decimal lbs)`, `Weight unit`, `Include Archived (282)`, `Sire (Buck)`, `Dam (Doe)`, `+ Select Photo(s)`, `Cancel`, `Save Rabbit`.
+- **Invisible stops:** **0**. Every one of the 82 stops had a non-zero box, was visible (`display` not `none`, `visibility: visible`, opacity 1), had no `aria-hidden` or `inert` ancestor, was not inside a closed `<details>` panel, and was inside the 390 px width with no sideways page scroll (`innerW` 390, `scrollW` 390). The 11 controls inside the two closed panels and the hidden photo file input stayed out of the Tab order. The two `<summary>` rows (56 px tall) are visible controls even though `closest('details')` is a closed element.
+- **Breed at 390:** still `Breed` → `Close Breed options` → 57 option buttons → `Variety / Color` = **59 Tab presses** to leave one field. Each option is 322 × 44 px, and the open list covers the fields below (`Variety / Color` and beyond).
+
+#### On-screen keyboard open (emulated 390 × 514, 330 px keyboard)
+
+With `Animal Name *` focused, shrinking to 390 × 514 gave: viewport 390 × 514; sheet y 26–489 (374 × 463); scroller y 120–410 (height 291, scrollHeight 1316); footer y 410–487; `Cancel` and `Save Rabbit` y 427–471; `--kb-inset` `0px`; `data-kb-open` absent. All of that sits above the keyboard edge at y 514, and the focused `Animal Name *` stayed visible at y 164–206. Console errors were empty.
+
+With focus on a lower field at 390 × 844 and then the same shrink to 390 × 514:
+
+| Focus when keyboard opens | Before (390 × 844) | After (390 × 514) | Visible above footer (starts y 410)? |
+| --- | --- | --- | --- |
+| `Animal Name *` | y 180–222, scrollTop 0 | y 164–206, scrollTop 0 | Yes — fully visible |
+| `Dam (Doe)` | y 426–468, scrollTop 728 | y 410–452, scrollTop 728 | No — 0 px; starts at the footer edge and is clipped by the scroller |
+| `Sire (Buck)` | y 409–451, scrollTop 667 | y 393–435, scrollTop 667 | 17 px of 42 px; 25 px behind footer |
+| `Weight (decimal lbs)` | y 409–451, scrollTop 499 | y 393–435, scrollTop 499 | 17 px of 42 px; 25 px behind footer |
+| `Cage / Pen Location` | y 409–451, scrollTop 339 | y 393–435, scrollTop 339 | 17 px of 42 px; 25 px behind footer |
+
+A Tab walk with the keyboard open from `Animal Name *` recorded 83 stops / 82 unique and the same order; focus changes by Tab scrolled each stop into view (the lowest stop, `Dam (Doe)`, ended at y 369–411 with its bottom 1 px at the footer edge y 410). The scroller still has a 291 px visible band (y 120–410), but the lower focused fields sit past its bottom edge after the resize and the scroller does not move.
+
+#### Row 3 findings
+
+- **R3-1 — the keyboard opening while a lower field is focused leaves that field behind the footer.** Form: Add Rabbit Record (`Register Rabbit` dialog). Fields, exact words: `Dam (Doe)`, `Sire (Buck)`, `Weight (decimal lbs)`, `Cage / Pen Location`. What happens: the scroller's `scrollTop` does not change when the sheet shrinks (for example 728 for `Dam (Doe)`), while the scroller's visible band shrinks from y 136–724 to y 120–410 and the fixed footer takes y 410–487. `Dam (Doe)` ends at y 410–452 (0 px above the footer); the other three end at y 393–435 (17 px visible, 25 px hidden). `useKeyboardInset` calls `revealFocusedField()` only when the measured `--kb-inset` becomes greater than 0; with `interactive-widget=resizes-content` the layout and visual viewport shrink together, so `--kb-inset` stays `0px`, `data-kb-open` is not set, and nothing scrolls the focused field back into the band. Keyboard or switch user: taps the field, the keyboard opens, the field moves under the footer and the text typed is unseen until the user scrolls the form by hand or presses Tab. Screen-reader user: the field stays active but is visually hidden; a sighted low-vision keyboard user loses sight of the focus. **Limit:** measured by shrinking the viewport in headless Chromium, not on a real phone; a real Android Chrome keyboard may also run its own scroll-into-view step, which this run cannot prove or rule out.
+- **R3-2 — the dialog's accessible name differs from its visible heading.** Form: Add Rabbit Record dialog. Exact words: accessibility-tree dialog name `Register Rabbit`; visible heading `Add Rabbit Record`; Herd door `Add Rabbit` (empty herd `Register First Rabbit`). `AnimalEditorModal.tsx:979` passes `ariaLabel={isEditing ? … : \`Register ${speciesProfile.name}\`}`, the heading at line 990 is `Add ${speciesProfile.name} Record`, and `DialogShell` uses `aria-label` when the call site passes no `ariaLabelledBy`. Screen-reader user hears `Register Rabbit, dialog` and then the heading `Add Rabbit Record` — two names for one form; together with R2-1 the first word in the dialog is instead `Close modal`.
+- **R3-3 — `Breed` is two controls in the screen-reader order and its 57 options are in the Tab order.** Form: Add Rabbit Record. Field, exact words: `Breed`; controls `combobox "Breed"` and `button "Open Breed options"` (which becomes `button "Close Breed options"` when open); listbox `Breed options`; options `American` through `Mutt - Wool Type`. In the accessibility tree the combobox is immediately followed by a separate button. Keyboard user: 59 Tab presses to leave `Breed`. Screen-reader user: hears a combobox plus a second button for one field, and when the list is open hears 57 separate option buttons in the Tab order; a standard combobox keeps options out of the Tab order and moves through them with arrow keys. Source anchor: `src/components/animalEditor/AnimalEditorSpeciesFields.tsx`, where the listbox renders one `role="option"` button per breed with no roving `tabIndex`, the `Open` / `Close Breed options` aria-label at line 205, and the input opens the list on focus.
+- **R3-4 — `Birth Date` reads as four controls with each word doubled.** Form: Add Rabbit Record. Field, exact words: `Birth Date`. Accessibility-tree nodes: `Date "Birth Date"` with children `spinbutton "Month Month"`, `spinbutton "Day Day"`, `spinbutton "Year Year"`, and `button "Show date picker Show date picker"`. This is the browser's native exposure of the app's `<input type="date">` (`src/components/AnimalEditorModal.tsx:1216`) rather than app-supplied labels, but it is what Chromium exposes: keyboard user gets four Tab stops in one box (the fourth, the picker, has `:focus-visible` false); screen-reader user hears `Month Month`, `Day Day`, `Year Year` and `Show date picker Show date picker` — every name twice — as four separate focusable controls.
+
+#### What passes in Row 3
+
+- **Same order at phone width:** the 82 unique stops at 390 × 844 match the 1280 × 900 order and labels; the Breed list is still the only out-of-order stop and no stop is invisible with the keyboard closed.
+- **Form fits the phone width:** `innerW` 390, `scrollW` 390; the sheet is 374 px wide inside an 8 px margin at both viewport heights.
+- **Keyboard-open shell stays on screen when the top field is focused:** with `Animal Name *` focused, the sheet fits y 26–489 in the 514 px viewport, the footer and both buttons stay above the keyboard edge, and the scroller keeps the top field visible.
+- **Controls keep a consistent screen order in the accessibility tree:** the non-static AX nodes run dialog → heading `Add Rabbit Record` → paragraph → `Close modal` → form → `Animal Name *` → `Ear Tattoo / Tag ID` → `Sex` group → `Herd Status` → first details disclosure → `Breed` / `Open Breed options` → `Variety / Color` → `Cage / Pen Location` → `Birth Date` → `Weight (decimal lbs)` → `Weight unit` → `Parents` heading → `Include Archived (282)` → `Sire (Buck)` → `Dam (Doe)` → second details disclosure → `+ Select Photo(s)` → `Cancel` → `Save Rabbit`. That matches the visual order apart from the `Breed` pair and the four `Birth Date` children.
+- **Closed panels are out of the accessibility tree as well as the Tab order:** the full tree at rest exposes only the two `DisclosureTriangle` summaries (`More details (optional) — ownership, cost, sale and cull`, `More details (optional) — genetics, registry numbers and notes`), not the 11 controls inside them. The sex buttons carry group name `Sex` and `Doe` is exposed as pressed; `Include Archived (282)` is a named checkbox; `Sire (Buck)` and `Dam (Doe)` are named comboboxes with their options; `Weight unit` is named.
+- **No console errors** in the 390 × 844 or keyboard-open runs.
+
+### Row 1, Row 2 and Row 3 screenshots
+
+All 17 in [`docs/agent/state/add-animal-tab-order-2026-12-15/`](../state/add-animal-tab-order-2026-12-15/):
 
 - `row1-herd-before-1280.png` — Herd with the sample Rabbit herd before opening the form.
 - `row1-add-form-initial-1280.png` — `Add Rabbit Record` / `Register Rabbit` on open, focus on `Close modal`.
@@ -184,3 +227,10 @@ All in [`docs/agent/state/add-animal-tab-order-2026-12-15/`](../state/add-animal
 - `row2-after-form-escape-1280.png` — form closed by Escape, focus back on `Add Rabbit`.
 - `row2-failed-save-1280.png` — blank `Save Rabbit`: focus on `Animal Name *` with the error line below it.
 - `row2-after-add-animal-1280.png` — after save: toast, `Active (12)`, focus on `Add Rabbit`.
+- `row3-form-initial-390.png` — `Add Rabbit Record` at 390 × 844 on open, focus on `Close modal`.
+- `row3-keyboard-open-390x514.png` — emulated keyboard open with `Animal Name *` focused; sheet, field and footer visible above the keyboard edge.
+- `row3-keyboard-open-dam-focus-390x514.png` — emulated keyboard open, `Dam (Doe)` focused after a Tab walk; the browser scrolled it into view with its ring.
+- `row3-kb-focus-dam-390x514.png` — keyboard opened while `Dam (Doe)` was focused; the field sits behind the footer and only its label shows.
+- `row3-kb-focus-sire-390x514.png` — keyboard opened while `Sire (Buck)` was focused; 25 px of the field behind the footer.
+- `row3-kb-focus-weight-390x514.png` — keyboard opened while `Weight (decimal lbs)` was focused; 25 px behind the footer.
+- `row3-kb-focus-cage-390x514.png` — keyboard opened while `Cage / Pen Location` was focused; 25 px behind the footer.
