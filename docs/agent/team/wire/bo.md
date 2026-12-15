@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 07:04 CST — bo (chat: c4912ab)
+
+- Did: Fixed the stale start page: docs/agent/rules/START_AS_A_NEW_ASSISTANT.md reading order now names docs/agent/rules/AGENT_READING_MAP.md and docs/agent/rules/ASSISTANT_ROUND.md as steps 1-2 and docs/agent/team/DECISIONS.md as step 6, with the old steps 1-9 renumbered 3-12; the three index rows in docs/README.md and docs/agent/README.md now say twelve pages in reading order and name the new entries.
+- Ref: Commit b099c3348 on branch freebuff/c4912ab300e4dac378614203; check:doc-claims PASS, audit:docs --check 0 findings, verify:agent-doc-links PASS, verify:gates PASS; no prompt, gate, ceiling or count touched.
+- Do not repeat: Land only through the Merge Train on a green main tip; nothing waits on Kim.
+- Chat: c4912ab
 
 ### 2026-12-15 06:42 CST — bo
 
