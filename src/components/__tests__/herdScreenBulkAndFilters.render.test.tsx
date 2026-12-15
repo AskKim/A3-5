@@ -24,6 +24,11 @@ import { analyzeWorkspaceAnimalConflicts } from '../../domain/animalConflicts';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { Animal, CareLog, ShowEvent, WorkspaceSnapshot } from '../../domain/models';
 import { addDaysIso, todayDateIso } from '../../domain/models';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 
 const TS = '2026-01-15T12:00:00.000Z';
@@ -240,6 +245,8 @@ function rowNames(): string[] {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
 });
 
 describe('HerdScreen filter tabs and live counts', () => {
@@ -396,6 +403,8 @@ describe('HerdScreen multi-select bulk actions', () => {
   });
 
   it('hands the checked ids to the growth comparison', () => {
+    // `growth` ships hidden (HIDE-GROWTH-1); turn it on in this browser to drive its door.
+    setSandboxModuleOverride('growth', 'active');
     const harness = renderHerd();
 
     fireEvent.click(screen.getByLabelText('Select Willow'));
@@ -759,7 +768,7 @@ describe('HerdScreen empty state under the Archived status', () => {
 
     expect(
       screen.getByText(
-        'No rabbit has been archived yet. Retired, sold and deceased records show here.'
+        'No rabbit has been archived yet. Retired, archived, sold and deceased records show here.'
       )
     ).toBeTruthy();
     expect(screen.queryByText('No rabbit in your herd yet. Add the first one to start.')).toBeNull();
@@ -773,7 +782,7 @@ describe('HerdScreen empty state under the Archived status', () => {
     expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
     expect(
       screen.queryByText(
-        'No rabbit has been archived yet. Retired, sold and deceased records show here.'
+        'No rabbit has been archived yet. Retired, archived, sold and deceased records show here.'
       )
     ).toBeNull();
   });

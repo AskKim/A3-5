@@ -542,6 +542,118 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           { path: 'src/domain/workspaceBackupParsing.ts', contains: 'importShowName' },
         ],
       },
+      {
+        id: 'decision-herd-bulk-delete-honesty',
+        title: 'Say what bulk delete removes and that a named stub stays in Archived',
+        summary:
+          'On the Herd screen, ticking animals and pressing Delete Selected then Confirm Delete asks no question and names nothing that goes with them. After confirming, the toast says “Zed is gone for good. … Kits keep a marker.” while the same Zed with name, tattoo, breed and status still appears in Archived as a stub (DEF-DEL-INUSE). A keeper is told the animal is gone and then sees it in the Archived list.',
+        action:
+          'Decide what bulk delete does with the record stub (keep it, mark it as deleted, or remove it) and make the confirm step and the toast say what is removed and what stays in plain words.',
+        doneWhen:
+          'The confirm step, the post-delete toast and the Archived list tell the keeper the same story about a deleted animal.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-15 Herd screen keeper walk.',
+        evidence: [
+          { path: 'src/hooks/workspaceStore/useAnimalsCrud.ts', contains: 'Kits keep a marker.' },
+          { path: 'docs/agent/findings/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-bulk-delete-honesty' },
+        ],
+      },
+      {
+        id: 'decision-herd-archive-restore-controls',
+        title: 'Decide when Move to Archived and Restore to Active apply to a selection',
+        summary:
+          'The Herd bulk bar shows both Move to Archived and Restore to Active in every scope. Pressing Restore to Active on an active animal says “Restored 1 animal back to Active herd.” and changes nothing. The store also skips a finished hard cull on restore without saying so, while the toast still counts it.',
+        action:
+          'Decide whether each button appears only when it can act on the ticked animals, or stays and refuses in words when it cannot; and make the store report a skipped hard cull.',
+        doneWhen:
+          'A button is either absent or honest for every ticked selection, and the toast matches what changed.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-15 Herd screen keeper walk.',
+        evidence: [
+          { path: 'src/components/herd/HerdBulkActionBar.tsx', contains: 'Restore to Active' },
+          { path: 'docs/agent/findings/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-archive-restore-controls' },
+        ],
+      },
+      {
+        id: 'decision-herd-for-sale-control-owner',
+        title: 'Say where a keeper marks an animal for sale while pedigree-cards is hidden',
+        summary:
+          'Mark Available For Sale is rendered only inside the hidden pedigree-cards module, so a keeper build has no control to set forSale. The Herd toolbar and row still read forSale and render the For Sale chip, badge and catalog for imported or restored data, but a keeper cannot create that state.',
+        action:
+          'Decide whether the sale marking belongs to a staying module or screen, and what the Herd should show while the only control lives in a hidden module.',
+        doneWhen:
+          'A keeper can either mark an animal for sale on a shipping screen, or the Herd no longer offers a state a keeper cannot set.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-15 Herd screen keeper walk.',
+        evidence: [
+          { path: 'src/components/AnimalEditorModal.tsx', contains: "isAppRouteEnabled('pedigree-cards')" },
+          { path: 'docs/agent/findings/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-for-sale-control-owner' },
+        ],
+      },
+      {
+        id: 'decision-herd-blank-sort-and-row-format',
+        title: 'Say where blank values sort and how an empty breed reads on a Herd row',
+        summary:
+          'Sort: Ear Tattoo / ID puts the untattooed animal first, while Sort: Breed (A–Z) and Sort: Newest DOB put the blank one last. An animal with no breed and no variety prints “Doe · · Active” on its Herd row and the same double dot shows on the animal profile header.',
+        action:
+          'Decide whether blank tattoos sort first or last with the other sorts, and whether a missing breed or variety collapses its separator on the row.',
+        doneWhen:
+          'The three blank-value sort orders follow one rule and a row with no breed has no empty separator.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-15 Herd screen keeper walk.',
+        evidence: [
+          { path: 'src/components/herd/herdSelectors.ts', contains: "(a.tattoo || '').localeCompare(b.tattoo || '')" },
+          { path: 'docs/agent/findings/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-blank-sort-and-row-format' },
+        ],
+      },
+      {
+        id: 'decision-herd-virtual-window-footer',
+        title: 'Say what Viewing 1–17 of 55 means on the Herd list',
+        summary:
+          'With 55 animals the Herd list footer reads “Viewing 1–17 of 55” at 390 and “Viewing 1–18 of 55” at 1280, then changes to “37–55” or “38–55” at the end. The numbers are the virtual window rows rendered in the DOM, including overscan rows outside the viewport, not the rows visible on screen and not pages.',
+        action:
+          'Decide whether the footer says the rendered window, the rows actually in view, or real page ranges, or whether the footer is dropped on a virtual list.',
+        doneWhen:
+          'The footer count matches what a keeper sees on screen, or the wording states exactly what it counts.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-15 Herd screen keeper walk.',
+        evidence: [
+          { path: 'src/components/herd/HerdListCard.tsx', contains: 'Viewing {herdVirtual.windowRange.startIndex + 1}' },
+          { path: 'docs/agent/findings/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-virtual-window-footer' },
+        ],
+      },
+      {
+        id: 'decision-herd-search-copy',
+        title: 'Settle the Herd search hint, field list and no-match sentence',
+        summary:
+          'The search box shows “Name, ID, breed…”, its accessible name is “Search Rabbit by name, Ear Tattoo, breed, variety, or cage”, and it also matches registration number, Grand Champion number and the internal record id. A search with no match says “No rabbit records match this filter.”, and Clear Search clears the text only, so a pressed chip can keep the list empty after it.',
+        action:
+          'Decide the visible and accessible wording for the search, whether the extra matched fields are named, and whether the no-match sentence and clear control cover chips too.',
+        doneWhen:
+          'The hint, the accessible name and the matched fields agree, and the no-match state offers a clear path for every active filter.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-15 Herd screen keeper walk; the missing visible label is already in the 2026-12-15 keyboard pass finding.',
+        evidence: [
+          { path: 'src/components/HerdScreen.tsx', contains: 'Search ${speciesProfile.name} by name' },
+          { path: 'docs/agent/findings/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-search-copy' },
+        ],
+      },
+      {
+        id: 'decision-herd-backup-alert-above-list',
+        title: 'Decide whether the backup alert sits above the Herd list on a phone',
+        summary:
+          'On the Herd screen at 390 the “No external backup exported yet” alert with Save to Vault, Open Backups and Snooze 24h fills about 170 px above the toolbar, and the saved toast sits under it, so the first list row starts below the fold and a no-match Clear Search button starts behind the fixed bottom bar until the page is scrolled. At 1280 the first row is visible on open.',
+        action:
+          'Decide whether the backup alert stays above every screen, becomes a compact strip on phones, or moves below the Herd toolbar/list.',
+        doneWhen:
+          'A fresh keeper at 390 sees the first Herd row and the no-match Clear Search button without scrolling past the alert.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-15 Herd screen keeper walk; the alert component belongs to the shell, not the Herd screen.',
+        evidence: [
+          { path: 'src/domain/backupStatus.ts', contains: 'No external backup exported yet' },
+          { path: 'docs/agent/findings/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-backup-alert-above-list' },
+        ],
+      },
     ],
   },
   {

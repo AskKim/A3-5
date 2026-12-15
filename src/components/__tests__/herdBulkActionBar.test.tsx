@@ -68,6 +68,8 @@ describe('HerdBulkActionBar', () => {
   });
 
   it('opens the batch print preview and the growth compare for the selection', () => {
+    // `growth` ships hidden (HIDE-GROWTH-1); turn it on in this browser to drive its door.
+    setSandboxModuleOverride('growth', 'active');
     const spy = renderBar();
     fireEvent.click(screen.getByRole('button', { name: /Batch Print/ }));
     expect(spy.openBatchPrintPreview).toHaveBeenCalled();
@@ -84,7 +86,8 @@ describe('HerdBulkActionBar', () => {
 
   it('opens the tick sheet for the selection', () => {
     const spy = renderBar();
-    fireEvent.click(screen.getByRole('button', { name: /Tick Sheet \(12\)/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Tick Sheet \(up to 12\)/ }));
+    expect(screen.queryByRole('button', { name: /Tick Sheet \(12\)/ })).toBeNull();
     expect(spy.openStockSheetPreview).toHaveBeenCalled();
     expect(spy.openBatchPrintPreview).not.toHaveBeenCalled();
   });

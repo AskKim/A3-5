@@ -24,17 +24,64 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: docs/agent/findings/EMPTY_STATES_2026-12-15.md; commits 3182abba4..f10efa855 on branch freebuff/c0eb7b9fbcc9b2ceeb790594; no code, gate, ceiling or count changed
 - Do not repeat: the eight failing empty states wait for Kim's copy ruling (animal parent slots, Reports generic report table, Economics ledger and Mileage filter blame, Per Litter and Per Animal margins, hidden FFA naming, Settings calendar zero-dated-tasks); do not turn this look-and-record walk into a copy fix
 
+### 2026-12-15 11:10 CST — bo
+
+- Did: Did: measured phone-width tap targets and contrast across the keeper build at 390 × 844 in headless Chromium from the production build (base /, keeper direction): 22 screen states, 246 distinct controls under 44 px (269 occurrences), 17 contrast failures (6 text and 11 placeholder, 0 icons below 3:1), screenshots saved per state, no code, gate, ceiling or count changed.
+- Ref: Ref: docs/agent/findings/TAP_TARGETS_AND_CONTRAST_2026-12-15.md, docs/agent/state/tap-and-contrast-2026-12-15/ (22 PNGs), docs/README.md row; commits f0c9cacdf, acab85cb1, 2bb7cdf5d; idle-work job 21.
+- Do not repeat: Do not repeat: the whole-app keeper tap-target and contrast pass; fixes are not proposed or made here. Waits: the fix owner for the 246 controls under 44 px and 17 contrast failures, and the audit build for the hidden modules omitted from the keeper build.
+
+### 2026-12-15 10:32 CST — bo
+
+- Did: Merged green origin/main through 00d960ce8 (after 16b14adab and f75345121) onto freebuff/63a7bba1870a84040050725e, keeping main's photoHydrationAndWorker.test.ts, componentsRoutesAndPanelsTailResiduals.test.tsx and speciesDashboard/SpeciesShowsList.tsx untouched. On merged tip 6fa01d1ab: npx tsc --noEmit exit 0; npm run build exit 0 on the keeper build base (direction keeper, precache 128 entries); npm run verify:chunks PASS (108 chunks, 622 static edges, 0 cycles); npm run verify:gates PASS; full bun run test 8050 passed across 746 files. Landing through the Merge Train.
+- Ref: All required checks passed on the merged tip; README and bo wire conflicts resolved by union; findings and state pages updated to the final green counts.
+- Do not repeat: Merge Train landing and post-merge CI; seven decision-herd-* register rows wait for Kim.
+
+### 2026-12-15 10:02 CST — bo
+
+- Did: Merged green origin/main 16b14adab (then f75345121) onto freebuff/63a7bba1870a84040050725e, keeping main's photoHydrationAndWorker.test.ts, componentsRoutesAndPanelsTailResiduals.test.tsx and speciesDashboard/SpeciesShowsList.tsx untouched. On merged tip: npx tsc --noEmit exit 0; npm run build exit 0 on the keeper build (base `/`, direction keeper: precache 128 entries / 4420.41 KiB); npm run verify:chunks PASS (108 chunks, 622 static edges, 0 cycles); npm run verify:gates PASS; full bun run test 8025 passed across 744 files. Landing through the Merge Train.
+- Ref: All required checks passed on the merged tip; docs README and bo wire conflicts resolved by union; findings and state pages updated to the green-main landing state.
+- Do not repeat: Merge Train landing and post-merge CI; seven decision-herd-* register rows wait for Kim.
+
+### 2026-12-15 10:00 CST — bo
+
+- Did: Idle job 3 Tier A (no code change) on branch job-3-phone-width-pedigree-certificate-preview from red main bafa7ada: measured the Pedigree screen, the formal certificate dialog and the blank-template print preview at 390 x 844 on a fresh production build (sample herd, default subject Cinnamon Hollow Ember NZR-104).
+- Ref: Findings page docs/agent/findings/PHONE_WIDTH_PEDIGREE_CERTIFICATE_PRINT_2026-12-15.md and 7 screenshots under docs/agent/state/phone-width-pedigree-certificate-print-2026-12-15/; defects left OPEN: subject label clips Doe (322 vs 302 px), both dialog titles clip a word (337/323 vs 302 px), tap targets 28-38 px in the page controls, toolbars and 15 chart card buttons; design calls: chart opens on 3 of 15 cards (926 px content in 364 px viewport), preview sheet at 36% (smallest text 2.85-3.75 px on screen); print path is 1 page Letter landscape 792x612 pt for certificate, 3G blank and 6G blank (38% zoom; raw 6G HTML 5 pages); docs/README.md row added.
+- Do not repeat: Main is red at bafa7ada so this branch is left unqueued; do not touch src/storage/__tests__/photoHydrationAndWorker.test.ts or src/components/__tests__/componentsRoutesAndPanelsTailResiduals.test.tsx (owned by other chats); the two dialog title truncations and subject select clipping are open for Kim.
 ### 2026-12-15 09:57 CST — bo
 
 - Did: Refreshed the stale delete expectation in src/components/__tests__/componentsRoutesAndPanelsTailResiduals.test.tsx after the Shows delete-refusal fix (56b6e153e): the test clicks Remove Spring ARBA Show on a fixture holding a placement, award, judge note, 2 legs, a certificate number, a certificate, a points entry and a show note; SpeciesShowsList correctly refuses that delete and shows one inline role=alert sentence naming every loss, so the test now asserts onDeleteShow is not called and the exact alert sentence; no app code changed.
 - Ref: Test commit 35c22ad4a on freebuff/3ab91901d2d3ffaa507fc8a0; focused file red first at line 124 (1 failed / 11 passed), green after (12 passed); full bun run test on the branch tip 8019 passed / 1 failed (unrelated src/storage/__tests__/photoHydrationAndWorker.test.ts:1033 owned by another chat); npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:gates PASS; no gate, ceiling, budget or dependency moved.
 - Do not repeat: Do not touch src/storage/__tests__/photoHydrationAndWorker.test.ts (another chat owns it). The show delete refusal is intentional: populated shows refuse with the inline sentence, empty shows delete in one press.
 
+2026-12-15 09:55 CST — bo
+
+- Did: Merged green origin/main 16b14adab (preflight and guardrails success) onto freebuff/63a7bba1870a84040050725e, keeping main's photoHydrationAndWorker.test.ts and componentsRoutesAndPanelsTailResiduals.test.tsx versions; resolved docs/README.md and bo wire conflicts by union. Running tsc, build, verify:chunks, verify:gates and full bun run test before Merge Train landing.
+- Ref: Merge commit keeps both pages indexed and both wire histories; main's two test files and SpeciesShowsList.tsx untouched by this walk.
+- Do not repeat: Merge Train landing and post-merge CI; seven decision-herd-* register rows wait for Kim.
+
 ### 2026-12-15 09:45 CST — bo
 
 - Did: Cleared red main at ad351e1b: aligned the iOS standalone share pin in photoHydrationAndWorker.test.ts to SHARE-ANDROID-1 in 54d473ffb (files-only navigator.share, canShare not called, AbortError stays a cancel, real refusal surfaces the iOS Home Screen error; Android share-target path still pinned by webFileActionsBranches and SHARE-ANDROID-1); confirmed the animal-page gating test is right and already fixed on main by 56b6e153e (breeding kept on while healthReference hides, assertion unchanged, no source change); aligned the stale species-shows delete pin in componentsRoutesAndPanelsTailResiduals.test.tsx in d6f6a2c5d (alert and no delete for a show with results, one-press delete for an empty show, no shows source touched); docs state page docs/agent/state/red-main-share-and-growth-2026-12-15.md indexed in docs/README.md in 17a28ae1a.
 - Ref: Red first at ad351e1b: 2 failed / 56 passed across the two files; pre-fix at a7a5843b1: 1 failed / 57 passed; after fix focused 5 files / 253 passed; npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:chunks PASS on the keeper build base / (108 chunks, 622 static edges, 0 cycles, largest code chunk 372 KiB, precache 128 entries / 4423 KiB, boot 25 chunks / 1206 KiB); npm run verify:gates PASS; full bun run test 8025 passed across 744 files on merged base bafa7ada0; merged origin/main bafa7ada0 in the landing merge commit; no gate, ceiling, budget or count moved.
 - Do not repeat: Nothing blocks; landing through the Merge Train. Test 2 needed no source change; shows source and other chats' Herd, pedigree and Reports files were not touched.
+
+### 2026-12-15 09:01 CST — bo
+
+- Did: Rechecked origin/main before landing: main moved to ad351e1b0 and CI #3346 also failed at 15:00:50Z (Test, Typecheck & Build), after 41338ace9 failed CI #3341. Still red, so npm run land was not run; work stays on freebuff/63a7bba1870a84040050725e with 36f508d20, 74e757e7b, 12ce73726, 8fe880bbb and this docs commit.
+- Ref: Findings page and state page name both red main SHAs. Landing waits on the owner once origin/main is green.
+- Do not repeat: Nothing for the walk itself; seven decision-herd-* register rows wait for Kim.
+
+### 2026-12-15 08:54 CST — bo
+
+- Did: Landing check after committing 36f508d20, 74e757e7b, 12ce73726: origin/main is red at 41338ace9 (CI #3341 failed 14:29:53Z, Deploy to GitHub Pages #751 failed), so I did not run npm run land. Work stays on branch freebuff/63a7bba1870a84040050725e.
+- Ref: The findings page and state page record the red main and the branch; nothing else is blocked. Merge Train landing is left to the owner once origin/main is green.
+- Do not repeat: Nothing from Kim for the walk itself; the seven decision-herd-* register rows wait for Kim's decisions.
+
+### 2026-12-15 08:53 CST — bo
+
+- Did: Walked the Herd screen as a keeper at 390x844 and 1280x900 on a local production build (fresh Rabbit workspaces Herd Walk 390 and 1280, keeper module defaults): empty, one-animal, 10-animal and 55-animal states, search by breed/tattoo/cage, live chips, sorts, One breed at a time, Archived scope, bulk archive/restore/delete, Sold/Deceased offload prompt, tab order and no sideways scroll. Fixed three copy-truth defects red-first in 36f508d20: Active hides lists Archived-status records, Archived empty sentence names archived records, Tick Sheet (12) becomes Tick Sheet (up to 12). Wrote docs/agent/findings/KEEPER_WALK_HERD_2026-12-15.md, state page docs/agent/state/herd-walk-2026-12-15.md, 38 screenshots under docs/agent/state/herd-walk-2026-12-15/, docs/README index rows and seven owner register rows.
+- Ref: Commits 36f508d20 (code, tests, KNOWLEDGE_BASE) and 74e757e7b (findings page, state page, 38 screenshots, docs/README, humanAttentionRegister rows); focused red-first 3 failed/67 passed then 4 files 100 passed; npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:chunks PASS; npm run verify:gates PASS; verify:human-register PASS; audit:docs 0 findings. Open findings for Kim: bulk delete says gone for good while a named Zed stub stays in Archived and confirm names nothing; Restore to Active is offered on Active records and reports success as a no-op; keeper build has no Mark Available For Sale control because pedigree-cards is hidden; Sort: Ear Tattoo/ID puts blank first while other sorts put blanks last and empty breed prints Doe · · Active; Viewing 1–17 of 55 is the virtual render window; search hint/accessible name/match fields and no-match sentence disagree; backup alert pushes the list below the fold at 390. Seven register rows: decision-herd-bulk-delete-honesty, decision-herd-archive-restore-controls, decision-herd-for-sale-control-owner, decision-herd-blank-sort-and-row-format, decision-herd-virtual-window-footer, decision-herd-search-copy, decision-herd-backup-alert-above-list.
+- Do not repeat: Kim's decisions on the seven register rows; landing goes through npm run land only when origin/main CI is green.
 
 ### 2026-12-15 08:44 CST — bo
 
