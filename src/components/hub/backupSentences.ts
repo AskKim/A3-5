@@ -32,6 +32,49 @@ function describeOlderSchemaRefusal(fileName: string, cause: unknown): string | 
 }
 
 /**
+ * The newer-build refusal: the file is whole and this build is the old one, so the next step is an
+ * update, never another copy of the same file.
+ */
+function describeNewerSchemaRefusal(fileName: string, cause: unknown): string | null {
+  if (!(cause instanceof Error)) return null;
+  const match = /written by a newer version of the app \(schema v(\d+); this build reads up to v(\d+)\)/i.exec(
+    cause.message
+  );
+  if (!match) return null;
+  return `"${fileName}" was written by a newer version of the app (schema v${match[1]}; this build reads up to v${match[2]}). Update the app, then open the file again. Nothing in your workspace was changed.`;
+}
+
+/**
+ * The file parsed and is not a backup from this app: the wrong file, not a damaged one. Each message
+ * below is thrown by the reader itself, so the cause is proved, never guessed.
+ */
+function describeWrongFileRefusal(fileName: string, cause: unknown): string | null {
+  if (!(cause instanceof Error)) return null;
+  const notABackup =
+    /not a valid JSON object|root structure is invalid|does not contain a backup from The Free Pedigree Project|does not have a valid SQLite 3 database header|to be a valid SQLite database/i.test(
+      cause.message
+    );
+  if (!notABackup) return null;
+  return `"${fileName}" is not a backup file from this app. Choose a .JSON, .ZIP or .SQLITE backup. Nothing in your workspace was changed.`;
+}
+
+/** The archive could not be opened at all: a cut-short or damaged .ZIP. */
+function describeDamagedArchiveRefusal(fileName: string, cause: unknown): string | null {
+  if (!(cause instanceof Error)) return null;
+  const damaged =
+    /could not open zip archive|corrupted photos\/manifest\.json|is cut short/i.test(cause.message);
+  if (!damaged) return null;
+  return `"${fileName}" could not be opened as a backup archive. Check that it is a complete .ZIP backup, or pick another backup. Nothing in your workspace was changed.`;
+}
+
+/** A vault envelope is a backup, but the vault restores it, not this file picker. */
+function describeVaultEnvelopeRefusal(fileName: string, cause: unknown): string | null {
+  if (!(cause instanceof Error)) return null;
+  if (!/vault backup envelope/i.test(cause.message)) return null;
+  return `"${fileName}" is a vault backup. Restore it from the backup vault, not from this file picker. Nothing in your workspace was changed.`;
+}
+
+/**
  * One plain sentence for a file that cannot be read as a backup.
  *
  * "Half a backup" is a claim about the file: it starts like a backup and stops partway. That claim
@@ -48,6 +91,14 @@ export function describeUnreadableBackup(
 ): string {
   const olderSchema = describeOlderSchemaRefusal(fileName, cause);
   if (olderSchema) return olderSchema;
+  const newerSchema = describeNewerSchemaRefusal(fileName, cause);
+  if (newerSchema) return newerSchema;
+  const wrongFile = describeWrongFileRefusal(fileName, cause);
+  if (wrongFile) return wrongFile;
+  const damagedArchive = describeDamagedArchiveRefusal(fileName, cause);
+  if (damagedArchive) return damagedArchive;
+  const vaultEnvelope = describeVaultEnvelopeRefusal(fileName, cause);
+  if (vaultEnvelope) return vaultEnvelope;
   const startsLikeBackup = Boolean(jsonText && jsonText.trimStart().startsWith('{'));
   const stoppedPartway =
     startsLikeBackup && (cause === undefined || cause instanceof SyntaxError);

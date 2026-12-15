@@ -389,7 +389,7 @@ export function evaluateBackupStatus(
     level = 'never_backed_up';
     headline = 'No external backup exported yet';
     detail =
-      'Download a complete .ZIP backup (Settings → Backup, Sync, Install & Shortcuts) to safeguard your records, SQLite database, and images.';
+      'Download a complete .ZIP backup (Import / Export Hub → Complete Archive (.ZIP)) to safeguard your records, database, and images.';
   } else if (hasChangesSinceBackup && ageDays !== null && ageDays >= overdueDaysThreshold) {
     level = 'overdue';
     const wholeDays = Math.floor(ageDays);
