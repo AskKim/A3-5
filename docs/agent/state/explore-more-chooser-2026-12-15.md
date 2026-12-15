@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-15
 **Author:** Casey
 **Branch:** `fix/explore-more-chooser`
-**Base:** `origin/main` at `41a261fd1c9d652493293d59961425b058cceb16`, fetched fresh on 2026-12-15.
+**Base:** `origin/main` at `41a261fd1c9d652493293d59961425b058cceb16`, fetched fresh on 2026-12-15; merged fresh `origin/main` `1f7e23b5e90050a14433840bdccb3bc2d80dd8b9` before landing.
 
 ## PART 1 — FOR HUMANS
 
@@ -111,17 +111,20 @@ Also updated to the chooser flow (part of the same 5 reds, 85/85 green after):
 
 | Tree | Entry chunk | Entry bytes | Room under 372 KiB (380,928 B) | Lazy `SampleDataNotice-*.js` |
 | --- | --- | ---: | ---: | ---: |
-| `origin/main` `41a261fd1` | `index-doxWdD56.js` | 376,579 B | 4,349 B | 9.13 kB (`SampleDataNotice-D5sA5Wsb.js`) |
-| `fix/explore-more-chooser` | `index-BGx71WH1.js` | 376,579 B | 4,349 B | 10.81 kB / 10,813 B (`SampleDataNotice-zwLYIWBw.js`) |
+| `origin/main` `41a261fd1` (branch start) | `index-doxWdD56.js` | 376,579 B | 4,349 B | 9.13 kB (`SampleDataNotice-D5sA5Wsb.js`) |
+| branch before merge | `index-BGx71WH1.js` | 376,579 B (0 B change) | 4,349 B | 10.81 kB / 10,813 B (`SampleDataNotice-zwLYIWBw.js`) |
+| merged `origin/main` `1f7e23b5e` + branch | `index-De_x9__1.js` | 376,545 B | 4,383 B | `SampleDataNotice-xIjELU-5.js` |
 
-Entry change: **0 B**; the chooser lives in the already-lazy `SampleDataNotice` chunk (+1.68 kB).
-`npm run verify:chunks`: PASS before and after — 108 chunks, 625 static edges, 0 cycles, largest
-code chunk 368 KiB. Precache: 128 entries / 4426 KiB → 128 entries / 4428 KiB. Boot: 25 chunks /
-1202 KiB both. No budget or ceiling file was touched.
+Entry change from this fix: **0 B**; the chooser lives in the already-lazy `SampleDataNotice`
+chunk (+1.68 kB on the branch base). The merged tree reads 376,545 B because main changed between
+the branch start and the merge; this branch adds no entry bytes.
+`npm run verify:chunks`: PASS before and after — 108 → 107 chunks, 625 → 616 static edges,
+0 cycles, largest code chunk 368 KiB. Precache: 128 entries / 4426 KiB → 127 entries / 4359 KiB.
+Boot: 25 chunks / 1202 KiB both. No budget or ceiling file was touched.
 
 ### Checks and limits
 
-- `npx vitest run src/components/__tests__/sampleDataNudges.render.test.tsx src/components/__tests__/componentsScreenPanelsResiduals.test.tsx` — 85/85 passed.
+- `npx vitest run src/components/__tests__/sampleDataNudges.render.test.tsx src/components/__tests__/componentsScreenPanelsResiduals.test.tsx` — 85/85 passed on the branch and again after merging `1f7e23b5e`.
 - `npx tsc --noEmit` exit 0; `npm run build` exit 0; `npm run verify:chunks` PASS; `npm run verify:gates` PASS; `npm run audit:docs -- --check` 0 findings; `npm run verify:knowledge-base` PASS.
 - Walked the built app in headless Chromium at 390 × 844 and 1280 × 900 in both workspace states; loading state was captured with a DOM mutation observer. No real phone, touch or screen reader was used; Escape/outside-tap close was not walked in the browser (unit tests cover the chooser pick flow and the same pattern as the removal menu).
 - Screenshots for every before and after step are under
