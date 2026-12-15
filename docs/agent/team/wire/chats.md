@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 11:10 CST — chats (chat: freebuff/134bc287200326a261467d13)
+
+- Did: Fixed HIDE-CROSSBREED-1: crossbreeding controls and sentences leave keeper screens for V3 (species Crossbreed Naming block, animal editor split and parent-check lines, profile and pedigree HTML/PDF crossbreed names), stored crossbreed data still parses, saves and exports unchanged, with failing-first render tests.
+- Ref: State page docs/agent/state/crossbreed-hide-1.md; new suite src/components/__tests__/crossbreedHidden.render.test.tsx; decision 2026-12-15-hide-crossbreed-1; waits landing through npm run land.
+- Do not repeat: Do not add a crossbreed module id, schema change or migration; stored crossbreed code and readers stay untouched.
+- Chat: freebuff/134bc287200326a261467d13
+
 ### 2026-12-15 10:42 CST — chats (chat: BREED-PICKER-1)
 
 - Did: Fixed BREED-PICKER-1 in the Add Rabbit Record dialog: the Breed field now uses a typeable combobox and listbox with a visible arrow button that opens and toggles the list, reopens after a dismiss, closes on Escape and on choosing a breed, filters as the keeper types, and still saves a typed breed that is not on the list; render tests cover the picker and custom-breed save; browser looked at 390x844 and 1280x900 on the built app with the list fully clear of the dialog footer; state unchanged for the breed list and other fields.

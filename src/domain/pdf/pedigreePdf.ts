@@ -10,9 +10,6 @@
 
 import { formatCompactCarrierDisclosure } from '../carrierGenetics';
 import {
-  resolveCrossbreedBreedName,
-} from '../crossbreedFractions';
-import {
   assemblePdfDocument,
 } from './pdfDocument';
 import {
@@ -168,16 +165,11 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
     includeCleared: true,
   });
 
-  // Follow the species' crossbreed naming, so the PDF lists the same breed name the app shows.
-  const subjectBreedName = resolveCrossbreedBreedName(
-    subject,
-    Array.from(herdById.values()),
-    sp
-  );
+  // HIDE-CROSSBREED-1: print the stored breed; crossbreed naming is hidden for V3.
   const subjectFields: string[] = [
     `Name: ${subject.name}`,
     `Tattoo/ID: ${subject.tattoo || 'Unmarked'}`,
-    `Breed & Variety: ${[subjectBreedName, subject.variety].filter(Boolean).join(' ') || 'Unspecified'}`,
+    `Breed & Variety: ${[subject.breed, subject.variety].filter(Boolean).join(' ') || 'Unspecified'}`,
     `Sex: ${formatSexForSpecies(subject.sex, sp)}`,
     `DOB: ${formatReadableDate(subject.birthDateIso)}`,
   ];

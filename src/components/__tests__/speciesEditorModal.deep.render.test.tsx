@@ -405,61 +405,41 @@ describe('SpeciesEditorModal calendar code', () => {
   });
 });
 
-describe('SpeciesEditorModal crossbreed naming', () => {
+describe('SpeciesEditorModal crossbreed naming stays hidden', () => {
+  const storedCrossbreed = {
+    naming: 'mutt-type' as const,
+    muttBreed: 'Mutt - Meat Type',
+    autoPromote: false,
+    pedigreeDepth: 4,
+  };
   const crossbreedProfile = (): SpeciesProfile => ({
     ...horseProfile(),
-    crossbreed: {
-      naming: 'mutt-type',
-      muttBreed: 'Mutt - Meat Type',
-      autoPromote: false,
-      pedigreeDepth: 4,
-    },
+    crossbreed: storedCrossbreed,
   });
 
-  const autoPromoteBox = () =>
-    field(/Promote the offspring into the breed/) as HTMLInputElement;
-
-  it('shows the saved naming and promotion state for an edited species', () => {
+  it('shows no Crossbreed Naming block for an edited species that stores settings', () => {
     renderModal({ initialProfile: crossbreedProfile(), existingNames: ['Horse', 'Rabbit'] });
-    expect(screen.getByText('Crossbreed Naming')).toBeTruthy();
-    expect(field(/^Naming$/).value).toBe('mutt-type');
-    expect(field(/Mutt breed name/).value).toBe('Mutt - Meat Type');
-    expect(field(/Mutt breed name/).disabled).toBe(false);
-    expect(field(/Pedigree generations/).value).toBe('4');
-    expect(autoPromoteBox().checked).toBe(false);
+    expect(screen.queryByText('Crossbreed Naming')).toBeNull();
+    expect(screen.queryByLabelText(/^Naming$/)).toBeNull();
+    expect(screen.queryByLabelText(/Mutt breed name/)).toBeNull();
+    expect(screen.queryByLabelText(/Pedigree generations/)).toBeNull();
+    expect(screen.queryByLabelText(/Promote the offspring into the breed/)).toBeNull();
+    expect(screen.queryByText(/two breeds in its pedigree/)).toBeNull();
+    expect(document.body.textContent ?? '').not.toMatch(/crossbreed/i);
   });
 
-  it('turns auto-promote off for mutt naming and back on for cross naming', () => {
-    renderModal({ initialProfile: horseProfile(), existingNames: ['Horse', 'Rabbit'] });
-    expect(autoPromoteBox().disabled).toBe(false);
-    expect(autoPromoteBox().checked).toBe(true);
-    expect(field(/Mutt breed name/).disabled).toBe(true);
-
-    fireEvent.change(field(/^Naming$/), { target: { value: 'mutt-type' } });
-    expect(autoPromoteBox().disabled).toBe(true);
-    expect(autoPromoteBox().checked).toBe(false);
-    expect(field(/Mutt breed name/).disabled).toBe(false);
-    expect(screen.getByText(/a mutt name is not a breed to promote into/)).toBeTruthy();
-
-    fireEvent.change(field(/^Naming$/), { target: { value: 'cross-name' } });
-    expect(autoPromoteBox().disabled).toBe(false);
-  });
-
-  it('saves a normalized crossbreed block with the species', async () => {
-    const { onSave } = renderModal();
-    fireEvent.change(field(/Livestock \/ Species Name/), { target: { value: 'Quail' } });
-    fireEvent.change(field(/^Naming$/), { target: { value: 'mutt-type' } });
-    fireEvent.change(field(/Mutt breed name/), { target: { value: '  Mutt - Wool Type  ' } });
+  it('saves the stored crossbreed block unchanged when another field is edited', async () => {
+    const { onSave } = renderModal({
+      initialProfile: crossbreedProfile(),
+      existingNames: ['Horse', 'Rabbit'],
+    });
+    fireEvent.change(field(/Rebreed Check/), { target: { value: '35' } });
     submitForm();
 
     await vi.waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     const saved = onSave.mock.calls[0][0];
-    expect(saved.crossbreed).toEqual({
-      naming: 'mutt-type',
-      muttBreed: 'Mutt - Wool Type',
-      autoPromote: false,
-      pedigreeDepth: 3,
-    });
+    expect(saved.rebreedDaysAfterBirth).toBe(35);
+    expect(saved.crossbreed).toEqual(storedCrossbreed);
   });
 });
 
