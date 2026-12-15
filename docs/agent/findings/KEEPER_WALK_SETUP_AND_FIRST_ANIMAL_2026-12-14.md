@@ -41,7 +41,9 @@ install and device-card branches below were read from the source files named bes
   offline use` and hides the storage benefit in a hover title. It does not visibly say what changes
   when the app is installed.
 - The first screen after setup invites the next step strongly on **Add your first animal**. On
-  **sample herd** and **Import my records** the next real door sits below the first 844 px.
+  **sample herd** and **Import my records** the next real door sat below the first 844 px.
+  (**FIXED 2026-12-15**: the sample banner now carries `Open Rabbit herd` at y 243, and the import
+  screen opens with its `02 · Imports` section in view and `Merge (.JSON / .ZIP)` at y 392. Finding 5.)
 
 **What passed:** setup steps 1–3 (blank name, 11 species, sample-herd lines, the one-species rule,
 all three start choices, and no trapped Continue); the Device Setup card's place and layout at 390;
@@ -55,7 +57,9 @@ choice loading the labelled sample herd.
    vague. (Finding 4.)
 2. The first screen does not offer the next real step on two of the three start choices: the sample
    screen's `Open Hub` is at y 1012 and the import screen's first import door is at y 1056, both below
-   an 844 px screen. (Finding 5.)
+   an 844 px screen. (Finding 5. **FIXED 2026-12-15**: the sample banner's own `Open Rabbit herd` sits
+   at y 243, and the import screen opens on its `02 · Imports` section with `Merge (.JSON / .ZIP)` at
+   y 392. Re-walked below.)
 3. `Register your first animal` on the add-choice first screen lands on an empty Goat herd screen
    with a second `Register First Goat` button, instead of opening the Add Goat Record form directly.
    (Finding 2. **FIXED 2026-12-15** in commit `31b974315`: one click from setup to typing, re-walked
@@ -77,7 +81,7 @@ were not used. Axe was not run.
 | 2 | Pass (one friction) — **FIXED 2026-12-15** | `sample` / `empty` / `import` radios; `Register your first animal` → `Register First Goat` → Add Goat Record → `Save Goat` | Walked each choice from empty storage; added `Walk Test Goat`, saved it | All three finish; add path saves and shows `Walk Test Goat (No ID) saved.` and the new herd row; the first-screen button needed a second click to open the form. The fix makes it one click; the re-walk is inside Finding 2 |
 | 3 | Pass (caveat) | Device Setup card `Details` / `Close device capability notice` / `See All 3 Browser Paths` | Read the collapsed card, expanded it, measured its rects, opened the browser paths | Card is readable, starts at y 571 below Continue (ends y 534), overlaps nothing, does not cover Continue; text goes down to 10–11 px and desktop UA shows desktop steps |
 | 4 | Fail (low–medium) | `Install app for offline use` bar; `Offline App Installation` in Settings; phone branches in source | Read the visible bar and its title, clicked it, read Settings at 390, read the Android/iOS branches | iPhone action wording is right; visible phone bar does not say storage and its reason is only in `title`; Android fallback is vague; clicked bar produced no in-page change |
-| 5 | Partial | First screen after `Finish setup` for each choice | Read each first screen at 390 and measured its doors | Add invites with `Register your first animal` at y 178; sample has only `Remove sample data` at y 291, `Open Hub` at y 1012; import has a toast and hub tab, first import buttons at y 1056 |
+| 5 | Partial — **FIXED 2026-12-15** | First screen after `Finish setup` for each choice | Read each first screen at 390 and measured its doors | Add invites with `Register your first animal` at y 178; sample had only `Remove sample data` at y 291, `Open Hub` at y 1012; import had a toast and hub tab, first import buttons at y 1056. The fix puts the sample herd's own door at y 243 and opens the import screen on its imports section; the re-walk is inside Finding 5 |
 
 Each finding with its detail and its fix:
 
@@ -204,7 +208,7 @@ a hover `title` for any part of the instruction on touch.
 (Offline Mode)` in `BackupInstallShortcutsSection.tsx`; the `Device Capability & Memory Profile` card
 and its `See All 3 Browser Paths` matrix (`src/engine/primitives/browserRuntimeSurfaces.ts`).
 
-### 5. Partial — the first screen invites the next step on add, but not within the first 844 px on sample or import
+### 5. FIXED 2026-12-15 — the first screen now offers the next step on all three start choices
 
 **What I did.** After each `Finish setup` I read the first screen at 390 and measured the position of
 every visible button against an 844 px first screen (fixed bottom bar at y 788–844).
@@ -235,6 +239,27 @@ on the first screen. On the import first screen, make the toast name or focus th
 (or scroll the `02 · Imports` section into view and put `Merge` / `Select CSV / JSON / .ZIP File(s)`
 inside the first 844 px); a keeper who chose Import should not have to scroll to find the first file
 button. Both fixes are wording and placement, not new features.
+
+**Fixed 2026-12-15 in `0391d7301` — both doors are on the first screen.** The sample banner gained one
+button, `Open {species} herd`, which opens the sample herd itself (the walk's `Explore sample herd`
+idea, using the herd route the app already has). The import screen now brings the section the keeper
+chose into view when it opens, so the `02 · Imports` heading and its `Merge (.JSON / .ZIP)` door are
+on the first screen; no copy was added there, and the unified `All Sections` view is unchanged.
+
+**Re-walk, 2026-12-15, at 390 × 844 in the cloud browser** (`window.innerWidth` 390 and
+`window.innerHeight` 844 read back at each measurement, so this is a real 844 px first screen, not the
+document-y check the 2026-12-14 walk had to use at its 686 px window):
+
+| Screen | Before | After |
+| --- | --- | --- |
+| Sample, first usable control | `Remove sample data` at y 243 (the only control); `Open Hub` at y 997 | `Open Rabbit herd` at y 243; `Remove sample data` at y 287; `Open Hub` at y 1041 |
+| Import, first import door | `Merge (.JSON / .ZIP)` at y 1155 (tabs at 681–740, panel at 835) | `Merge (.JSON / .ZIP)` at y 392, with `Restore / Replace` at 446 and `Load .SQLITE File` at 500; the page opens scrolled to the imports section (`scrollY` 689) |
+
+Screenshots: `docs/agent/state/fix-finding-5-sample-390.png` and
+`docs/agent/state/fix-finding-5-import-390.png`. State page:
+`docs/agent/state/fix-finding-5-first-screens-2026-12-15.md`. The sample banner grew one row, which
+moves everything below it down 44 px; nothing else on Home moved. Finding 4 (the install hint's
+wording) stays open and is Kim's call.
 
 **The controls.** First-screen buttons `Register your first animal`, `Load a sample herd`, `Remove
 sample data — choose a species or all`, `Open Hub`; toast `Dismiss`; hub tabs `All Sections`, `01 ·

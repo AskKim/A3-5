@@ -18,8 +18,9 @@
  * Append helper (`scripts/wire-append.ts`).
  *
  * Three positional strings after `--author`, in the wire's own order: the gist (`Did:`), what was
- * claimed (`Ref:`), and what waits on whom (`Do not repeat:`). The heading is stamped in
- * `America/Chicago` and signed with the short author name.
+ * claimed (`Ref:`), and what waits on whom (`Do not repeat:`). Each field is written whole, flattened
+ * to one line and never shortened with an ellipsis, so a long record loses no words. The heading is
+ * stamped in `America/Chicago` and signed with the short author name.
  *
  * It refuses, with exit 1 and nothing written:
  *   1. an author that is not on the roster (`bea`, `bo`, `terry`, `jamie`, `frank`, `casey`, `chats`),

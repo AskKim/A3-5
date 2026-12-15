@@ -425,7 +425,7 @@ export function describeDeletedAnimals(
     .filter(([n]) => n > 0)
     .map(([n, label]) => `${n} ${label}${n === 1 ? '' : 's'}`)
     .join(', ');
-  return `${list} ${one ? 'is' : 'are'} gone for good. With ${one ? 'it' : 'them'}: ${changed || 'none'}. Kits keep a marker. Backups: Hub → Backups.`;
+  return `${list} ${one ? 'is' : 'are'} gone for good. With ${one ? 'it' : 'them'}: ${changed || 'none'}. Kits keep a marker. Backups: Hub → System Backup.`;
 }
 
 export async function deleteAnimalsBatchAction(
