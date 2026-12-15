@@ -22,6 +22,7 @@ import {
   usePedigreeScreenBindings,
   type PedigreeScreenBindings,
 } from '../pedigree/usePedigreeScreenBindings';
+import { resolveOpeningTreeZoom } from '../pedigree/pedigreeTypes';
 import type { PedigreeScreenProps } from '../pedigree/pedigreeTypes';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { Animal, AnimalPhoto, PedigreeGenerationDepth } from '../../domain/models';
@@ -125,6 +126,32 @@ function attachViewport(current: PedigreeScreenBindings, width = 480): HTMLDivEl
   Object.defineProperty(viewport, 'clientHeight', { configurable: true, value: 320 });
   current.viewportRef.current = viewport;
   return viewport;
+}
+
+/**
+ * Mounts the hook with a viewport already attached, so the mount-time auto-fit effect — not a later
+ * handler — decides the opening zoom. A ref callback runs during commit, before any effect reads it.
+ */
+function mountWithViewportWidth(width: number, overrides: Partial<PedigreeScreenProps> = {}) {
+  const holder: { current: PedigreeScreenBindings | null } = { current: null };
+  function Harness(props: PedigreeScreenProps) {
+    const current = usePedigreeScreenBindings(props);
+    holder.current = current;
+    return (
+      <div
+        data-testid={`pedigree-viewport-${width}`}
+        ref={(node) => {
+          current.viewportRef.current = node;
+          if (node) {
+            Object.defineProperty(node, 'clientWidth', { configurable: true, value: width });
+            Object.defineProperty(node, 'clientHeight', { configurable: true, value: 844 });
+          }
+        }}
+      />
+    );
+  }
+  const rendered = render(<Harness {...buildProps(overrides)} />);
+  return { bindings: holder.current as PedigreeScreenBindings, unmount: rendered.unmount };
 }
 
 afterEach(() => {
@@ -264,6 +291,39 @@ describe('usePedigreeScreenBindings — zoom and keyboard panning', () => {
 
     act(() => result.current.applyZoomCentered(1));
     expect(result.current.zoom).toBe(1);
+  });
+
+  it('opens a phone-width tree at the drawn size instead of shrinking it to fit', () => {
+    const phone = mountWithViewportWidth(390);
+    const fittedToWidth = Math.min(1, (390 - 24) / phone.bindings.canvasWidth);
+    // Today's opening for this width is the fitted scale, about a third of the drawn card.
+    expect(fittedToWidth).toBeLessThan(0.5);
+    // The change under test: a keeper at 390 px can read a box without zooming first.
+    expect(phone.bindings.zoom).toBe(1);
+    phone.unmount();
+  });
+
+  it('opens a tablet-width tree at the drawn size too', () => {
+    const tablet = mountWithViewportWidth(768);
+    // Fitted to 768 px the same chart would draw its box words at about 8 px.
+    expect(Math.min(1, (768 - 24) / tablet.bindings.canvasWidth)).toBeLessThan(0.9);
+    expect(tablet.bindings.zoom).toBe(1);
+    tablet.unmount();
+  });
+
+  it('keeps the fitted view at desktop widths', () => {
+    const desktop = mountWithViewportWidth(1280);
+    expect(desktop.bindings.zoom).toBeCloseTo(
+      Math.min(1, (1280 - 24) / desktop.bindings.canvasWidth),
+      3
+    );
+    desktop.unmount();
+  });
+
+  it('switches from the drawn size to the fitted view at 1024 px', () => {
+    // A canvas wider than any desktop viewport, so the fitted scale is below 1 on both sides of the line.
+    expect(resolveOpeningTreeZoom(1023, 1600)).toBe(1);
+    expect(resolveOpeningTreeZoom(1024, 1600)).toBeCloseTo((1024 - 24) / 1600, 6);
   });
 
   it('pans and zooms with the keyboard while ignoring modifiers and editable targets', () => {
