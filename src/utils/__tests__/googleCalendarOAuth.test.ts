@@ -132,6 +132,50 @@ describe('startGoogleCalendarOAuthRedirect', () => {
     expect(pending.redirectUri).toBe('org.askkim.wrapper.oauth:/oauth2redirect');
   });
 
+  it('uses the desktop shell loopback redirect URI from configuration when available', async () => {
+    vi.stubGlobal('__TAURI_INTERNALS__', { invoke: vi.fn() });
+    (
+      window as unknown as { __PEDIGREE_DESKTOP_CONFIG__?: { oauthLoopbackRedirectUri?: string } }
+    ).__PEDIGREE_DESKTOP_CONFIG__ = {
+      oauthLoopbackRedirectUri: 'http://127.0.0.1:45871/oauth/callback',
+    };
+    try {
+      await startGoogleCalendarOAuthRedirect('client-123.apps.googleusercontent.com');
+      const target = new URL(String(assignMock.mock.calls[0][0]));
+      expect(target.searchParams.get('redirect_uri')).toBe(
+        'http://127.0.0.1:45871/oauth/callback'
+      );
+      const pending = JSON.parse(window.sessionStorage.getItem(PENDING_KEY) || '{}');
+      expect(pending.redirectUri).toBe('http://127.0.0.1:45871/oauth/callback');
+    } finally {
+      delete (
+        window as unknown as {
+          __PEDIGREE_DESKTOP_CONFIG__?: { oauthLoopbackRedirectUri?: string };
+        }
+      ).__PEDIGREE_DESKTOP_CONFIG__;
+    }
+  });
+
+  it('ignores a non-loopback desktop redirect configuration and keeps this page URI', async () => {
+    vi.stubGlobal('__TAURI_INTERNALS__', { invoke: vi.fn() });
+    (
+      window as unknown as { __PEDIGREE_DESKTOP_CONFIG__?: { oauthLoopbackRedirectUri?: string } }
+    ).__PEDIGREE_DESKTOP_CONFIG__ = {
+      oauthLoopbackRedirectUri: 'https://evil.example/callback',
+    };
+    try {
+      await startGoogleCalendarOAuthRedirect('client-123.apps.googleusercontent.com');
+      const target = new URL(String(assignMock.mock.calls[0][0]));
+      expect(target.searchParams.get('redirect_uri')).toBe(`${ORIGIN}${PATH}`);
+    } finally {
+      delete (
+        window as unknown as {
+          __PEDIGREE_DESKTOP_CONFIG__?: { oauthLoopbackRedirectUri?: string };
+        }
+      ).__PEDIGREE_DESKTOP_CONFIG__;
+    }
+  });
+
   it('refuses to start without a client ID at all', async () => {
     await expect(startGoogleCalendarOAuthRedirect('   ')).rejects.toThrow(/Client ID/);
     expect(assignMock).not.toHaveBeenCalled();

@@ -202,6 +202,9 @@ describe('hidden module stubs', () => {
       // Kim, 2026-12-14: a module owns its buttons, so the hub's `Printable Reports` door leaves the
       // keeper build with the hidden `reports` module. The list stays exact on purpose.
       'PrintableReportsButton',
+      // Kim, 2026-12-15 (WOOL-HIDE-1): wool ships hidden behind its own module, so its panel stub
+      // replaces `WoolHarvestPanel` in the keeper build; stored wool harvests stay untouched.
+      'WoolHarvestPanel',
     ]);
   });
 });

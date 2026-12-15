@@ -773,9 +773,14 @@ export function HerdScreen({
     [activeAnimal, shows, careLogs]
   );
 
+  const woolModuleVisible = isModulePanelOn('wool');
+
   const activeAnimalWoolHarvests = useMemo(
-    () => (activeAnimal ? woolHarvests.filter((wh) => wh.animalId === activeAnimal.id) : []),
-    [activeAnimal, woolHarvests]
+    () =>
+      activeAnimal && woolModuleVisible
+        ? woolHarvests.filter((wh) => wh.animalId === activeAnimal.id)
+        : [],
+    [activeAnimal, woolHarvests, woolModuleVisible]
   );
 
   const [eLegLightbox, setELegLightbox] = useState<{
@@ -1016,7 +1021,8 @@ export function HerdScreen({
           breederContactLine: effectiveContactLine,
           shows,
           careLogs,
-          woolHarvests,
+          woolHarvests: woolModuleVisible ? woolHarvests : [],
+          woolModuleVisible,
           ancestorPhotosByAnimalId:
             pedigreePrintOptions.layoutPreset === 'family_portrait'
               ? familyPortraitPhotosByAnimalId
@@ -1087,7 +1093,7 @@ export function HerdScreen({
     typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '';
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-1 sm:space-y-5">
       {/* Dedicated Single Animal Profile View */}
       {activeAnimal ? (
         <AnimalProfileView
@@ -1178,7 +1184,7 @@ export function HerdScreen({
       ) : (
         /* Species-Isolated Herd List View with Multi-Select */
         <>
-          <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center justify-between gap-3">
+          <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center justify-between gap-1 lg:gap-3">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 min-w-0">
               {/* The desktop row has free space beside this field, so it grows there; the
                   placeholder itself stays short enough for the 356 px phone field. */}
@@ -1212,7 +1218,7 @@ export function HerdScreen({
               </div>
             </div>
 
-            <div className="w-full lg:order-3 flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
+            <div className="w-full lg:order-3 flex flex-wrap items-center gap-1 p-0.5 sm:p-1 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
                 <label htmlFor="herd-status-select" className="sr-only">
                   Herd status
                 </label>
@@ -1285,7 +1291,7 @@ export function HerdScreen({
                 ))}
             </div>
 
-            <div className="lg:order-2 flex flex-wrap items-center gap-2 max-w-full">
+            <div className="lg:order-2 flex flex-wrap items-center gap-1 sm:gap-2 max-w-full">
               <label htmlFor="herd-sort-select" className="sr-only">
                 Sort Herd Records
               </label>
@@ -1375,14 +1381,19 @@ export function HerdScreen({
                 </ModuleOwned>
               )}
 
-              <button
-                type="button"
-                onClick={beginAddAnimal}
-                className="min-h-[42px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
-              >
-                <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Add {speciesProfile.name}</span>
-              </button>
+              {/* An empty herd already shows its own Register First door in the list card; a
+                  second Add button here only repeats the same form. The empty Archived view keeps
+                  this toolbar button because its card has no Register First door. */}
+              {!(animals.length === 0 && statusFilter !== 'Archived') && (
+                <button
+                  type="button"
+                  onClick={beginAddAnimal}
+                  className="min-h-[42px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                >
+                  <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Add {speciesProfile.name}</span>
+                </button>
+              )}
             </div>
           </div>
 

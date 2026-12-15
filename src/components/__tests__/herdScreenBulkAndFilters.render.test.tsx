@@ -556,6 +556,22 @@ describe('HerdScreen animal-page show honors', () => {
     expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
     expect(screen.getByText('No rabbit in your herd yet. Add the first one to start.')).toBeTruthy();
   });
+
+  it('keeps one add door on an empty herd: no toolbar Add button beside Register First', () => {
+    renderHerd({ animals: [] });
+
+    expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Add Rabbit/ })).toBeNull();
+  });
+
+  it('keeps the toolbar Add button when the empty herd is showing Archived', () => {
+    renderHerd({ animals: [] });
+
+    fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Archived' } });
+
+    expect(screen.queryByRole('button', { name: 'Register First Rabbit' })).toBeNull();
+    expect(screen.getByRole('button', { name: /Add Rabbit/ })).toBeTruthy();
+  });
 });
 
 describe('HerdScreen animal-page conflict actions', () => {
@@ -704,6 +720,34 @@ describe('HerdScreen carrier and genotype surfaces', () => {
 
     expect(screen.queryByText('Genetics, Carrier Disclosures & Allele Inference')).toBeNull();
     expect(screen.queryByText('No loci entered yet')).toBeNull();
+  });
+});
+
+describe('HerdScreen first screen at phone width (C1)', () => {
+  it('compacts the spacing above the list at phone width so the first animal row clears the bottom bar', () => {
+    const { container } = renderHerd();
+    const root = container.firstElementChild as HTMLElement;
+    const status = screen.getByLabelText('Herd status');
+    const facetBar = status.parentElement as HTMLElement;
+    const toolbar = facetBar.parentElement as HTMLElement;
+    const sortRow = screen.getByLabelText('Sort herd list').parentElement as HTMLElement;
+    const listHeader = screen.getByRole('region', { name: 'Rabbit herd list' })
+      .previousElementSibling as HTMLElement;
+
+    // jsdom has no layout: this is the class contract that puts a two-line first row above the
+    // phone's bottom bar at 390 x 844. The measured browser proof is in
+    // `docs/agent/state/row-fix-2026-12-14.md`.
+    expect(root.className).toContain('space-y-1');
+    expect(root.className).toContain('sm:space-y-5');
+    expect(toolbar.className).toContain('gap-1');
+    expect(toolbar.className).toContain('lg:gap-3');
+    expect(facetBar.className).toContain('p-0.5');
+    expect(facetBar.className).toContain('sm:p-1');
+    expect(sortRow.className).toContain('gap-1');
+    expect(sortRow.className).toContain('sm:gap-2');
+    expect(listHeader.className).toContain('py-1');
+    expect(listHeader.className).toContain('sm:py-2.5');
+    expect(listHeader.className).toContain('gap-y-0.5');
   });
 });
 

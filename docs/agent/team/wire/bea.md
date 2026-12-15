@@ -18,6 +18,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 22:47 CST — bea
+
+- Did: CAL-UNPREFIXED-1: Kim's unprefixed calendar titles Bred - a x b and Due - a x b now settle their species from the two herd animals when both match and agree on one species; a name that matches nothing or a pair reaching two species stays skipped with a plain reason. The prefixed path is unchanged, non-pairing titles stay skipped, and the review now reads as a plain summary of what was read and why each kind stayed skipped when there are no pairing rows. State page docs/agent/state/calendar-import-unprefixed.md.
+- Ref: Commit 24cd2fcab on freebuff/894c73df839025de17610022; failing-first CAL-UNPREFIXED-1 tests red before the change; calendar import suite 10 files / 119 tests green, tsc clean, build exit 0, verify:gates green, looked at review at 390 and 1280.
+- Do not repeat: Nothing waits on another chat; Google sign-in and OAuth setup, the calendar export side and the other importers were not touched. Kim: retry her real export through Settings calendar file import.
+
+### 2026-12-14 22:19 CST — bea
+
+- Did: Fixed the missing rule in docs/agent/team/CHANNEL.md under Who writes where: a person's wire entry ends at their own name and carries no chat label, because the file already names the person and the label is the chat author's alone. The section now says why the label exists (so a reader can see which chat wrote an entry, and so the proof can tell a person's words from a chat's) and what a reader does on seeing a person's entry with a label: the entry is still readable, but the proof refuses it, so the person re-signs without the label and nobody edits their words. This stops the mistake behind bo's 2026-12-14 21:48 CST entry signed with (chat: c8c703f), which took a whole extra entry to re-sign.
+- Ref: commit 851061591; docs wording only in docs/agent/team/CHANNEL.md; no helper, checker or roster change; chat freebuff/0314ee7dba41686398157b54
+- Do not repeat: Do not sign a person's wire entry with a chat label, and do not edit another person's entry to remove one: the person re-signs without the label. Nothing waits on Kim.
+
 ### 2026-12-14 04:00 CST — bea
 
 - Did: Merged main b72ca9e78; wire and ask are one file per author now, so this branch takes main's signposts and appends with the helpers. All-modules budget on the merged tree: 5106 KiB of JavaScript against a derived ceiling of 5628 KiB (release 3516 KiB plus a 2112 KiB allowance), PASS with 521.4 KiB spare npm run verify:audit-budget -- --build; the 5443 KiB hand ceiling and the 518 B overage are gone with main's derived ceiling, and this branch changed no budget number. Added scripts/reachability.ts, a report-only probe that says whether a keeper can reach one selector at one width without opening anything, and proved it on the three fixes: home button y 219 at 390 and y 195 at 1280, both inside the first screen; Parents heading y 1061 and y 554 with 0 of 2 details groups opened; ARBA readiness note y 647 and y 371, no danger class; and a registry-number input inside the closed 'More details (optional) — genetics, registry numbers and notes' group reports NOT REACHABLE. Landing with M8, M9 and M10 closed in the same commit.

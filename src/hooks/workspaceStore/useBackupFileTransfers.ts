@@ -45,7 +45,7 @@ import { logDiagnosticEvent } from '../../storage/crashLogger';
 import { invalidateSpeciesSelectorCache } from './speciesSelectors';
 import { clearPhotoCache } from './usePhotoCache';
 import { nextPaint } from './paintBeforeWrite';
-import { runMutation } from './slicePorts';
+import { loadSyncAndExports, runMutation } from './slicePorts';
 
 /** The adapter reads and writes a backup file needs; the full `StorageAdapter` satisfies them. */
 export interface BackupFileTransferStoragePort {
@@ -279,7 +279,7 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
             countPlatformImportGained,
             countPlatformImportAddedRecords,
             describePlatformImportComplete,
-          } = await import('../../domain/syncAndExports');
+          } = await loadSyncAndExports();
           const merged = mergeWorkspaceSnapshots(localAdjustedSnapshot, incoming);
           const importedIds = new Set(resolvedAnimals.map((a) => a.id));
           const flagRes = applyImportConflictAttentionFlags(merged.snapshot.animals, importedIds);
