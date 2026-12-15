@@ -10,9 +10,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 Row U4 of `workorder-unreachable-screens` asked whether the Storage Stress page existed and had been
 looked at in a browser. The page landed from pull request #27 (`src/components/StorageStressPage.tsx`,
 commits `2608387f6` through `1cb568c01`). On 2026-12-15 I walked it in the audit build of `main`
-`04a73f6426d85d1628a2392e7cb21f974c9099a3`, at 390 × 844 and at 1280 × 900, with `admin` on through
-the app's browser-local override. The release build at the same tip also passed `npm run build` and
-`npm run verify:chunks`.
+`42ddc2a14588e1565c85901277ca3859d8f9775b` (the merged tree after `main` moved), at 390 × 844 and at
+1280 × 900, with `admin` on through the app's browser-local override. The release build at the same
+tip also passed `npm run build` and `npm run verify:chunks`.
 
 **What the page showed before any run.** Heading `Storage Stress`, its description and `Back to
 Admin`, then the red `Start over: erase everything in this browser` panel, `Workspace: Storage Stress`
@@ -26,15 +26,15 @@ and the page reads cleanly. There was no sideways scroll at either width (`scrol
 
 **Sizes, one at a time, with Clear between each:**
 
-- **Small:** 361 rows in 0.3 seconds at both widths (1,318 rows/s at 390; 1,267 at 1280), 3.5 MiB of
+- **Small:** 361 rows in 0.3 seconds at both widths (1,322 rows/s at 390; 1,352 at 1280), 3.5 MiB of
   database writes, 2.7 MiB shown as space used. Clear asked `Remove 361 marked rows?` and reported
-  `Cleared — Removed 361 rows and 12 KiB in 204 ms` at 390 and 178 ms at 1280.
-- **Medium:** 1,771 rows in 0.5 seconds at 390 and 0.8 seconds at 1280, 16 MiB of writes, 9.1 MiB
-  shown as space used. Clear asked `Remove 1,771 marked rows?` and reported `Removed 1,771 rows and
-  0 B` (409 ms at 390; 572 ms at 1280).
-- **Large:** 5,901 rows in 1.4 seconds at 390 and 2.0 seconds at 1280, 55 MiB of writes, 29 MiB
+  `Cleared — Removed 361 rows and 12 KiB in 183 ms` at 390 and 207 ms at 1280.
+- **Medium:** 1,771 rows in 0.5 seconds at both widths, 16 MiB of writes, 9.1 MiB shown as space
+  used. Clear asked `Remove 1,771 marked rows?` and reported `Removed 1,771 rows and 0 B` (373 ms at
+  both widths).
+- **Large:** 5,901 rows in 1.5 seconds at 390 and 1.4 seconds at 1280, 55 MiB of writes, 29 MiB
   shown as space used. Clear asked `Remove 5,901 marked rows?` and reported `Removed 5,901 rows and
-  0 B` (994 ms at 390; 1.1 s at 1280).
+  0 B` (1.0 s at 390; 1.1 s at 1280).
 
 The `0 B` reading after Medium and Large is the browser-estimate reading already recorded in
 `docs/agent/PHONE_TEST_LIST.md` step 6; it is not a new defect. After the third Clear,
@@ -45,6 +45,13 @@ The `0 B` reading after Medium and Large is the browser-estimate reading already
 read `Write the Detonate set? It writes 23,501 rows and needs about 189 MiB...`. Pressing `Yes, write
 Detonate` showed `Not started. This device has 100 MiB free and this set needs about 189 MiB; clear
 the marked rows or run a smaller set.` and left `Rows Clear will remove now: 0`.
+
+**The cap.** The merged tree also carries the new Find the edge cap. Opening its question (then
+cancelling, so nothing was written) read: `Find where this phone stops? It writes up to 93,031 rows
+in 13 growing batches of 200 to 25,973 animals (about 946 MiB on disk if it reaches that size), and
+stops the moment the browser refuses or reaches the tool's cap: 100,000 rows or 2.0 GiB written by
+the run, whichever comes first.` The cap question is captured at both widths; the full growth run is
+left to the phone test list, not this desktop walk.
 
 **What U4 changed.** The stale wording that said Storage Stress was absent or unmerged is gone from
 `docs/decisions/decisions.json`, `src/app/moduleHiderIds.ts`, `docs/agent/reports/AUDIT_BUILD_SCREENS.md`,
@@ -58,9 +65,9 @@ this plan is open.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-- Walk build: `npm run build:audit` at `04a73f6426d85d1628a2392e7cb21f974c9099a3`; `dist/hidden-omitted.json`
-  was `{"omitted":[],"auditBuild":true,"stubs":[]}`; `dist/build.json` was
-  `commit=04a73f64, appVersion=0.1.0-alpha.3, dev=false`; served at `http://127.0.0.1:4173` with
+- Walk build: `npm run build:audit` at `42ddc2a14588e1565c85901277ca3859d8f9775b` (the merged tree);
+  `dist/hidden-omitted.json` was `{"omitted":[],"auditBuild":true,"stubs":[]}`; `dist/build.json` was
+  `commit=42ddc2a1, appVersion=0.1.0-alpha.3, dev=false`; served at `http://127.0.0.1:4173` with
   `npx vite preview --host 0.0.0.0 --port 4173 --strictPort`.
 - Release baseline at the same tip before edits: `npm run build` exit 0; `npm run verify:chunks`
   PASS — 109 chunks, 628 static edges, 0 distinct cycles, largest code chunk 372 KiB
@@ -73,19 +80,21 @@ this plan is open.
   The test page replaced `navigator.storage.estimate` with `{quota: 70 GiB, usage: 70 GiB - 100 MiB}`
   after the three Clear runs; Detonate then refused before writing. No app source or build was changed
   for the refusal.
-- Screenshots, 12 files under `docs/agent/state/`:
+- Screenshots, 14 files under `docs/agent/state/`:
   - 390 × 844: [before](./shots-storage-stress-390-before.png),
     [Small](./shots-storage-stress-390-small.png),
     [Medium](./shots-storage-stress-390-medium.png),
     [Large](./shots-storage-stress-390-large.png),
     [Cleared](./shots-storage-stress-390-cleared.png),
-    [refusal](./shots-storage-stress-390-refusal.png).
+    [refusal](./shots-storage-stress-390-refusal.png),
+    [Find the edge question](./shots-storage-stress-390-edge-question.png).
   - 1280 × 900: [before](./shots-storage-stress-1280-before.png),
     [Small](./shots-storage-stress-1280-small.png),
     [Medium](./shots-storage-stress-1280-medium.png),
     [Large](./shots-storage-stress-1280-large.png),
     [Cleared](./shots-storage-stress-1280-cleared.png),
-    [refusal](./shots-storage-stress-1280-refusal.png).
+    [refusal](./shots-storage-stress-1280-refusal.png),
+    [Find the edge question](./shots-storage-stress-1280-edge-question.png).
 - Changed wording:
   - `docs/decisions/decisions.json` — the `2026-12-13-dev-preview-two-build-split` decision now says
     the page lives in the tree and opens from the Admin room.
@@ -99,7 +108,7 @@ this plan is open.
   - `KNOWLEDGE_BASE.md`, `docs/agent/rules/AGENT_READING_MAP.md`, `docs/agent/state/REMAINING_WORK.md`,
     `src/app/adminPlanRunSummary.ts` — regenerated from the edited ledger and docs.
 - Proof run:
-  - Focused Storage Stress suites: 11 files, 59 tests passed.
+  - Focused Storage Stress suites: 11 files, 65 tests passed.
   - Neighbouring module-hider, module-hidability, module-changelog and doc-claims suites: 4 files, 44
     tests passed.
   - `npx tsc --noEmit` exit 0.
@@ -110,8 +119,11 @@ this plan is open.
   - `npm run verify:hidden-omission` exit 0.
   - `npm run verify:decisions` PASS; `npm run verify:dev-preview-admin` PASS; `npm run
     check:doc-claims` PASS (1090 sources); `npm run verify:gates` PASS; `npm run
-    verify:bundle-budget` PASS in both directions.
+    verify:bundle-budget` PASS in both directions (dev preview 116 chunks / 671 edges / 373 KiB /
+    131 precache entries / 4410 KiB / boot 26 chunks / 1201 KiB; keeper 109 / 628 / 372 / 129 /
+    4404 / 26 / 1196).
   - No budget, gate, floor or allowlist changed.
 - Byte cost: no release JS, chunk count, edge count or boot number changed from the baseline at
-  `04a73f642`; the only source edit is a comment in `src/app/moduleHiderIds.ts`.
+  `04a73f642`; the only source edit is a comment in `src/app/moduleHiderIds.ts`. The merged tree
+  carries main's Find the edge cap change, which was already measured on `main` before this walk.
 - What is left: U4 is closed. V1 waits for the `0.1.0-alpha.3` tag; it is the only open row.

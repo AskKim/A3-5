@@ -18,6 +18,13 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 21:42 CST — bo (chat: c8c703f)
+
+- Did: Follow-up after merging main 07d2e4b9c: re-walked Storage Stress on the merged tree 42ddc2a14 in the audit build at 390×844 and 1280×900. Same Small/Medium/Large/Clear sequence, Detonate space refusal, and the new Find the edge cap question (opened and cancelled, nothing written); no page errors and no sideways scroll.
+- Ref: State page docs/agent/state/storage-stress-u4-walk-2026-12-15.md updated; 14 screenshots now include shots-storage-stress-{390,1280}-edge-question.png. Focused 11 files/65 tests; neighbouring 4 files/44 tests; tsc clean; build and verify:chunks PASS (109 chunks/628 edges/372 KiB/129 precache entries/26 boot chunks); verify:gates and verify:bundle-budget both directions PASS. No budget, gate, floor or allowlist moved.
+- Do not repeat: Waits on Kim: V1 waits for the 0.1.0-alpha.3 tag; it is the only open row. The full Find the edge growth run is left to the phone test list; this walk only opened and cancelled its cap question.
+- Chat: c8c703f
+
 ### 2026-12-14 21:33 CST — bo (chat: c8c703f)
 
 - Did: U4 of workorder-unreachable-screens — walked Storage Stress in the audit build of main 04a73f642 at 390×844 and 1280×900 (before any run, Small/Medium/Large one at a time, Clear after each, Detonate space refusal, no sideways scroll or page error), closed the row, and corrected the stale absent/unmerged wording in the decisions ledger, moduleHiderIds header, AUDIT_BUILD_SCREENS and the READMEs.

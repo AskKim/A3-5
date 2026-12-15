@@ -85,11 +85,11 @@ The 2026-12-13 look recorded the page absent: `src/components/StorageStressPage.
 empty. That was true on that tree. Pull request #27 has since merged, and the page file has ten
 commits from `2608387f6` through `1cb568c01`.
 
-The 2026-12-15 keeper browser walk ran on the audit build of `main`
-`04a73f6426d85d1628a2392e7cb21f974c9099a3`:
+The 2026-12-15 keeper browser walk ran on the audit build of the merged tree
+`42ddc2a14588e1565c85901277ca3859d8f9775b`:
 
 - Build: `npm run build:audit` at that tip; `dist/hidden-omitted.json` read
-  `{"omitted":[],"auditBuild":true,"stubs":[]}` and `dist/build.json` read `commit=04a73f64`,
+  `{"omitted":[],"auditBuild":true,"stubs":[]}` and `dist/build.json` read `commit=42ddc2a1`,
   `appVersion=0.1.0-alpha.3`; served with `npx vite preview --port 4173`. The release build at the
   same tip passed `npm run build` and `npm run verify:chunks`: 109 chunks, 628 static edges, largest
   code chunk 372 KiB (`index-Cm0ybaMA.js`), precache 129 entries / 4404 KiB, boot 26 chunks / 1196 KiB.
@@ -104,14 +104,13 @@ The 2026-12-15 keeper browser walk ran on the audit build of `main`
   the cards stack in one column; at 1280 they pair in two columns (Small/Medium, Large/Detonate) and
   the page reads without sideways scroll.
 - Small, Medium and Large were run one at a time with Clear between each:
-  - Small: 361 rows in 0.3 s at both widths (1,318 rows/s at 390, 1,267 at 1280); 3.5 MiB of
+  - Small: 361 rows in 0.3 s at both widths (1,322 rows/s at 390, 1,352 at 1280); 3.5 MiB of
     database writes; space 2.7 MiB; Clear question `Remove 361 marked rows?`; `Cleared — Removed 361
-    rows and 12 KiB in 204 ms` at 390 and 178 ms at 1280.
-  - Medium: 1,771 rows in 0.5 s at 390 and 0.8 s at 1280; 16 MiB of writes; space 9.1 MiB; Clear
-    question `Remove 1,771 marked rows?`; `Cleared — Removed 1,771 rows and 0 B in 409 ms` at 390
-    and 572 ms at 1280.
-  - Large: 5,901 rows in 1.4 s at 390 and 2.0 s at 1280; 55 MiB of writes; space 29 MiB; Clear
-    question `Remove 5,901 marked rows?`; `Cleared — Removed 5,901 rows and 0 B in 994 ms` at 390
+    rows and 12 KiB in 183 ms` at 390 and 207 ms at 1280.
+  - Medium: 1,771 rows in 0.5 s at both widths; 16 MiB of writes; space 9.1 MiB; Clear question
+    `Remove 1,771 marked rows?`; `Cleared — Removed 1,771 rows and 0 B in 373 ms` at both widths.
+  - Large: 5,901 rows in 1.5 s at 390 and 1.4 s at 1280; 55 MiB of writes; space 29 MiB; Clear
+    question `Remove 5,901 marked rows?`; `Cleared — Removed 5,901 rows and 0 B in 1.0 s` at 390
     and 1.1 s at 1280. The `0 B` reading is the one already recorded in
     `docs/agent/PHONE_TEST_LIST.md` step 6; it is a browser estimate reading, not a new failure.
   - After the third Clear, `Rows Clear will remove now: 0` and the Clear button was disabled.
@@ -120,8 +119,13 @@ The 2026-12-15 keeper browser walk ran on the audit build of `main`
   `Write the Detonate set? It writes 23,501 rows and needs about 189 MiB...`; pressing `Yes, write
   Detonate` showed `Not started. This device has 100 MiB free and this set needs about 189 MiB; clear
   the marked rows or run a smaller set.` and left `Rows Clear will remove now: 0`.
-- Screenshots (12) are under `docs/agent/state/`:
-  `shots-storage-stress-{390,1280}-{before,small,medium,large,cleared,refusal}.png`.
+- Cap: the merged tree carries the new Find the edge cap. Opening its question (then cancelling, so
+  nothing was written) read `Find where this phone stops? It writes up to 93,031 rows in 13 growing
+  batches of 200 to 25,973 animals (about 946 MiB on disk if it reaches that size), and stops the
+  moment the browser refuses or reaches the tool's cap: 100,000 rows or 2.0 GiB written by the run,
+  whichever comes first.` The full growth run is left to the phone test list.
+- Screenshots (14) are under `docs/agent/state/`:
+  `shots-storage-stress-{390,1280}-{before,small,medium,large,cleared,refusal,edge-question}.png`.
 
 ### The five cut screens, door by door
 
