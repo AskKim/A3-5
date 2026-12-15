@@ -37,6 +37,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Test restores the fixture through the real reader, inspector and replace restore; 9 focused suites 92 tests, tsc, build, verify:chunks, verify:gates and audit:docs pass.
 - Do not repeat: Green origin/main tip and CI before npm run land; no feature code changed.
 
+### 2026-12-15 03:50 CST — bo
+
+- Did: Fixed finding 3 of the Tasks and reminders walk: every chore row on the Tasks screen now says its state in words beside the colour (Overdue: Dec 10, 2026, Today: Dec 15, 2026, Completed badge, No due date; upcoming Due ... matching the hub) and the tick button's accessible name carries the same word; removed the finished copy-tasks-status-words register row, marked finding 3 fixed, wrote docs/agent/state/fix-tasks-status-words-2026-12-15.md and saved the Tasks list screenshots at 390x844 and 1280x900 under docs/agent/state/.
+- Ref: Failing-first test 1 failed then 7 passed; focused suites 48 tests; tsc, build, verify:chunks, verify:gates and audit:docs --check all pass; commit 47fb0cd99 on branch freebuff/1cbba776c6b896609b4b30cf.
+- Do not repeat: Main tip 04e6b4cc1 CI was in progress when checked; nothing waits on Kim.
+
 ### 2026-12-15 03:33 CST — bo
 
 - Did: Added the three-shape reply block to docs/agent/rules/AGENT_READING_MAP.md before the reading order: AR: brief -> DONE / OPEN / NEED only; WO: brief -> ALIGNED on line 1, the work order name, complete; any other brief -> the full owner block; self-check if the reply would start with ALIGNED on an AR: brief, or with a closing block, it is wrong. Docs only; no rule meaning changed.
