@@ -235,6 +235,57 @@ describe('two tabs, one animal', () => {
     expect(names).toContain('Added In B');
   });
 
+  it('keeps the first tab’s edit when the second tab saves a whole record in one click', async () => {
+    const device = makeDevice([animal()]);
+    const tabA = makeTab(device, () => T2);
+    const tabB = makeTab(device, () => T3);
+    const openedInB = device.read('shared-1')!;
+
+    await saveAnimalAction(tabA.deps, {
+      ...draftBase,
+      id: 'shared-1',
+      name: 'Edited In A',
+      _concurrentBase: openedInB,
+    } as AnimalSaveDraft);
+
+    // A one-click save: the profile's whole-record button hands the copy this tab has on screen,
+    // with no editor base. The other tab's rename must survive it, and the click must land.
+    await saveAnimalAction(tabB.deps, {
+      ...openedInB,
+      needsAttention: false,
+    } as AnimalSaveDraft);
+
+    const onDevice = device.read('shared-1');
+    expect(onDevice?.name).toBe('Edited In A');
+    expect(onDevice?.needsAttention).toBe(false);
+    expect(tabB.notify).toHaveBeenCalledWith(
+      expect.stringContaining('Merged concurrent updates (Name)')
+    );
+  });
+
+  it('refuses a one-click save that would overwrite the same field, and says so', async () => {
+    const device = makeDevice([animal()]);
+    const tabA = makeTab(device, () => T2);
+    const tabB = makeTab(device, () => T3);
+    const openedInB = device.read('shared-1')!;
+
+    await saveAnimalAction(tabA.deps, {
+      ...draftBase,
+      id: 'shared-1',
+      name: 'Edited In A',
+      _concurrentBase: openedInB,
+    } as AnimalSaveDraft);
+
+    // The stale tab saves the same field it never saw change, with no dialog to warn in.
+    await expect(
+      saveAnimalAction(tabB.deps, { ...openedInB, name: 'Edited In B' } as AnimalSaveDraft)
+    ).resolves.toBeNull();
+
+    expect(device.read('shared-1')?.name).toBe('Edited In A');
+    expect(tabB.notify).toHaveBeenCalledWith('Not saved. Another tab changed it.');
+    expect(tabB.reportPersistenceFailure).not.toHaveBeenCalled();
+  });
+
   it('writes the keeper’s own copy when they choose to overwrite', async () => {
     const device = makeDevice([animal()]);
     const tabA = makeTab(device, () => T2);

@@ -121,17 +121,17 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 719 TypeScript/TSX/CSS files, 244,092 lines.
-- **Tests:** 725 test files, 197,447 lines, run by Vitest.
+- **Source files:** 719 TypeScript/TSX/CSS files, 244,139 lines.
+- **Tests:** 726 test files, 197,833 lines, run by Vitest.
 - **Module split:** 719 non-test modules — 78 reusable framework modules (engine, features, reusable utils) and 641 content-specific modules.
 - **npm scripts:** 126 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 300 | 100,969 |
-| `src/domain/` | 169 | 73,059 |
+| `src/components/` | 300 | 100,991 |
+| `src/domain/` | 169 | 73,186 |
 | `src/storage/` | 48 | 21,918 |
-| `src/hooks/` | 67 | 18,214 |
+| `src/hooks/` | 67 | 18,112 |
 | `src/engine/` | 42 | 12,547 |
 | `src/app/` | 51 | 6,701 |
 | `src/utils/` | 14 | 4,014 |

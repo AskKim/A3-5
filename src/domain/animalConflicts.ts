@@ -504,6 +504,30 @@ export function applyImportConflictAttentionFlags(
 }
 
 /**
+ * The card an import shows about the animals it flagged, built once for both import doors: the
+ * platform merge and the snapshot installer. `extraMessage` lets a merge add its own note, and
+ * `extraCount` adds the rows it skipped, so the card's number never disagrees with the toast.
+ */
+export function describeImportConflictCard(
+  flagRes: ImportConflictFlagResult,
+  extraMessage?: string | null,
+  extraCount = 0
+): { message: string; speciesNames: string[]; conflictedCount: number } | null {
+  const message = [flagRes.alertMessage, extraMessage].filter(Boolean).join(' ');
+  if (!message) return null;
+  const conflicted = new Set(flagRes.conflictedAnimalIds);
+  return {
+    message,
+    speciesNames: [
+      ...new Set(
+        flagRes.animals.filter((a) => conflicted.has(a.id)).map((a) => a.species)
+      ),
+    ],
+    conflictedCount: flagRes.conflictedAnimalIds.length + extraCount,
+  };
+}
+
+/**
  * Ranks animals so Active Conflicts come first, Ignored Soft Warnings second, and clean animals third.
  */
 export function getConflictSortPriority(summary: AnimalConflictSummary | undefined): number {
