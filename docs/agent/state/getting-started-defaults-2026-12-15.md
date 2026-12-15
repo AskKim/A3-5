@@ -9,9 +9,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Author:** Casey. **Branch:** `fix/getting-started-accept-default-2026-12-15`, cut from fresh
 `origin/main` `a0df87b16` (which includes the welcome-back merge `e78ab37c4`), merged with fresh
-`origin/main` `f0a48f41d` in `ed421c8d7`. **Code commit:** `57622b115`. **Status:** branch work and
-proof done on the merged tree; landing is recorded on `docs/agent/team/LANDED.md` by the merge
-train. No ceiling, budget, gate or deploy file changed.
+`origin/main` `f0a48f41d` in `ed421c8d7`, then with fresh `origin/main` `af221978c` in `79d9a5fa6`.
+**Code commit:** `57622b115`. **Status:** branch work and proof done on the final merged tree;
+landing is recorded on `docs/agent/team/LANDED.md` by the merge train. No ceiling, budget, gate or
+deploy file changed.
 
 ### The request
 
@@ -34,17 +35,21 @@ accepted by reaching that action.
 
 The card headings sat at y 402.5 (390 × 844) and y 347 (1280 × 900). At 1280 the Species step alone
 needed scrolling to reach its accept control; at 390 the Species and Records steps both required
-scrolling, and the Records `Finish setup` button sat just below the phone fold.
+scrolling, and the Records `Finish setup` button sat just below the phone fold. A main landing
+merged during this job (`af221978c`, SETUP-HEADING-STACK-1) later removed the second `Name your farm`
+heading on step 1 and kept one page heading plus the explanation sentence; the after layout below
+keeps that change and places the Farm control in the explanation sentence's row.
 
 ### After: the top-right accept-default controls
 
-Each card now has one compact control in its heading row at the top right, 44 px tall, 1 px inside
-the card's top and right border. It sits at **y 402.5** at 390 × 844 and **y 347** at 1280 × 900,
-both far above the fold, and is before every optional input in the card.
+Each card now has one compact control in its top row at the top right, 44 px tall, 1 px inside the
+card's top and right border. On Species and Records it shares the heading row; on Farm it shares the
+row with the step 1 explanation sentence. It sits at **y 402.5** at 390 × 844 and **y 347** at
+1280 × 900, both far above the fold, and is before every optional input in the card.
 
 | Card | Control words | What it accepts and nothing more | After 390 × 844 box | After 1280 × 900 box |
 | --- | --- | --- | --- | --- |
-| 1. Farm | `Use My Workspace` | Sets the name to the default `My Workspace` (clears a typed name) and moves to Species. Species and start mode stay as they were. | x 228.2, **y 402.5**, width 122.8, height 44, bottom 446.5 — above fold | x 871.2, **y 347**, width 122.8, height 44, bottom 391 — above fold |
+| 1. Farm | `Use My Workspace` | Sets the name to the default `My Workspace` (clears a typed name) and moves to Species. Species and start mode stay as they were. | x 228.2, **y 402.5**, width 122.8, height 44, bottom 446.5 — above fold, beside the step 1 explanation sentence | x 871.2, **y 347**, width 122.8, height 44, bottom 391 — above fold, beside the step 1 explanation sentence |
 | 2. Species | `Use Rabbit` | Resets to the default `Rabbit` only and moves to Records. The farm name and start mode stay as they were. | x 271.4, **y 402.5**, width 79.6, height 44, bottom 446.5 — above fold | x 914.4, **y 347**, width 79.6, height 44, bottom 391 — above fold |
 | 3. Records | `Use sample herd` | Sets the start mode to the default sample herd and finishes setup. The farm name and chosen species stay as they were. When the sample cannot fit this device, the default is the empty workspace and the control says `Use empty workspace`; while the sample count is still being built the control is disabled. | x 241.5, **y 402.5**, width 109.5, height 44, bottom 446.5 — above fold | x 884.5, **y 347**, width 109.5, height 44, bottom 391 — above fold |
 
@@ -81,7 +86,7 @@ At both widths:
 Screenshots under `docs/agent/state/getting-started-defaults-2026-12-15/`:
 
 - [`390x844-farm.png`](./getting-started-defaults-2026-12-15/390x844-farm.png) — `Use My Workspace`
-  at the top right of `Name your farm`.
+  at the top right of the Farm card, beside the step 1 explanation sentence.
 - [`390x844-species.png`](./getting-started-defaults-2026-12-15/390x844-species.png) — `Use Rabbit`
   at the top right of `Choose your species`, with the 11 choices below.
 - [`390x844-records.png`](./getting-started-defaults-2026-12-15/390x844-records.png) — `Use sample herd`
@@ -94,7 +99,8 @@ Screenshots under `docs/agent/state/getting-started-defaults-2026-12-15/`:
 
 - **Red-first:** before the implementation, the new tests failed **6 of 20** on
   `src/components/__tests__/gettingStarted.render.test.tsx` (14 passed). After the fix, **20 of 20**
-  passed on that file.
+  passed on that file; after merging fresh main's added step 1 heading test, **21 of 21** passed on
+  the final merged file.
 - The six new tests cover:
   1. the accept-default control sitting in each card's heading row before every optional choice at
      390 × 844 (with the measured browser proof above for the actual fold);
@@ -106,7 +112,7 @@ Screenshots under `docs/agent/state/getting-started-defaults-2026-12-15/`:
   5. every optional choice — the name field, all 11 species checkboxes, all three start-mode radios
      — still present and usable after accepting defaults;
   6. the honest `Use empty workspace` label when the device cannot hold the sample herd.
-- Wider focused run for this change: **4 files, 95 tests passed**, adding
+- Wider focused run for this change: **4 files, 96 tests passed** on the final merged tree, adding
   `welcomeBack.render.test.tsx` (6), `componentsScreenResiduals.test.tsx` (48) and
   `firstRunDeepLinks.render.test.tsx` (21).
 - `npx tsc --noEmit`: exit 0.
@@ -114,8 +120,8 @@ Screenshots under `docs/agent/state/getting-started-defaults-2026-12-15/`:
 - `npm run verify:chunks`: PASS — 108 chunks, 630 static edges, 0 cycles, largest code chunk
   372 KiB (`index-CqTIb-TI.js`), precache 128 entries / 4,371 KiB, boot 25 chunks / 1,212 KiB.
 - `npm run verify:bundle-budget`: PASS for both keeper (base `/`) and dev preview (base `/A3-5/`).
-- `npm run verify:audit-budget -- --build`: PASS — all-modules build 137 chunks, 5,310 KiB against
-  the derived 5,651 KiB ceiling (340.3 KiB spare).
+- `npm run verify:audit-budget -- --build`: PASS on the final merged tree — all-modules build 136
+  chunks, 5,308 KiB against the derived 5,649 KiB ceiling (340.3 KiB spare).
 - `npm run verify:gates`: PASS after `npm run knowledge:write` refreshed the generated inventory.
 - `npm run audit:docs -- --check`: PASS.
 - `npm run verify:wire` and `npm run verify:wire-index`: run after the wire entry (see landing
@@ -123,21 +129,25 @@ Screenshots under `docs/agent/state/getting-started-defaults-2026-12-15/`:
 
 ### Room
 
-Keeper build, base `/`, on the merged tree. The entry chunk is **379,713 B** (**370.81 KiB**):
-before this fix on the branch base `a0df87b16` it was `index-BOlaeqxM.js` 380,092 B; after merging
-fresh `origin/main` `f0a48f41d` it is `index-JVjkMvvn.js` 379,713 B. The unchanged ceiling is
-**380,928 B (372 KiB)**, so the measured room is **836 B** before and **1,215 B** after; this fix
-adds **0 B** to the entry chunk, and fresh main's own changes account for the 379 B difference. (The
-earlier 891 B headroom was measured before other landed main changes moved the entry.)
+Keeper build, base `/`, on the final merged tree. The entry chunk is **379,718 B**
+(`index-D1OLEa5Q.js`): before this fix on the branch base `a0df87b16` it was `index-BOlaeqxM.js`
+380,092 B; after merging fresh `origin/main` through `af221978c` it is 379,718 B. The unchanged
+ceiling is **380,928 B (372 KiB)**, so the measured room is **836 B** before and **1,210 B** after;
+this fix adds **0 B** to the entry chunk, and fresh main's own changes account for the 374 B
+difference. (The earlier 891 B headroom was measured before other landed main changes moved the
+entry.)
 
-The Getting Started route chunk moves from **21,382 B** (`GettingStartedScreen-Hd0u4zYQ.js`) to
-**22,092 B** (`GettingStartedScreen-Bh9RGM89.js`): **+710 B**, all inside the existing lazy route
-chunk, with no new chunk.
+The Getting Started route chunk moves from **21,382 B** (`GettingStartedScreen-Hd0u4zYQ.js`) on the
+branch base to **22,171 B** (`GettingStartedScreen-NOnwsFW_.js`) on the final merged tree. Our
+accept-default code adds **710 B** (measured 21,382 → 22,092 B before the later main merge); fresh
+main's SETUP-HEADING-STACK-1 change accounts for the rest of the final 22,171 B. All of it stays
+inside the existing lazy route chunk, with no new chunk.
 
-- Chunk count stays **108** and static edges stay **630**; boot stays **25 chunks / 1,212 KiB** and
-  largest code chunk is 371 KiB (`index-JVjkMvvn.js`).
-- Precache stays at **128 entries**; `verify:chunks` reports 4,371 KiB on the merged tree (the Vite
-  build reports 4,368.77 KiB).
+- Chunk count is **107** and static edges are **626** on the final merged tree (108 / 630 before the
+  later main merge); boot stays **25 chunks / 1,212 KiB** and largest code chunk is 371 KiB
+  (`index-D1OLEa5Q.js`).
+- Precache is **127 entries** on the final merged tree (128 before the later main merge);
+  `verify:chunks` reports 4,370 KiB (the Vite build reports 4,367.09 KiB).
 - No ceiling, budget, gate or deploy file was changed.
 
 ### What waits, and next exact step
@@ -167,11 +177,12 @@ chunk, with no new chunk.
 
 - **Single component.** All work stays in `src/components/GettingStartedScreen.tsx`; `src/App.tsx`
   and boot/entry files are untouched.
-- **Markup.** The card heading row is `<div className="flex items-start justify-between gap-2">`
-  holding the existing `<h2>` (same ref, focus and `stepHeading`) and one
-  `<button type="button" data-accept-default="">` with `min-h-[44px]`, `shrink-0` and
-  `max-w-[55%]`, aligned right by `justify-between`. Optional form content remains below in DOM
-  order. This is what makes the control at the top right without any layout-only hidden controls.
+- **Markup.** The card top row is `<div className="flex items-start justify-between gap-2">`
+  holding either the existing `<h2>` on steps 2–3 (same ref, focus and `stepHeading`) or main's
+  step 1 explanation sentence on step 1, plus one `<button type="button" data-accept-default="">`
+  with `min-h-[44px]`, `shrink-0` and `max-w-[55%]`, aligned right by `justify-between`. Optional
+  form content remains below in DOM order. This is what makes the control at the top right without
+  any layout-only hidden controls, while keeping main's one heading on step 1.
 - **Handlers.** `acceptCardDefault` branches on `step`: step 1 sets `workspaceName('')` and
   `setStep(2)`; step 2 sets `selected` to `defaultSpeciesNames(profiles)` and `setStep(3)`; step 3
   sets `mode` to `defaultMode` and calls `finish(defaultMode)`. The other cards' state is never

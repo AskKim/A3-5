@@ -156,10 +156,14 @@ and Goat unchecked; chose the empty mode, pressed `Use sample herd`, and landed 
 `My Workspace — All Species` and `Workspace ready — sample herds loaded for Rabbit.` Render tests
 were red first (6 failed / 14 passed) then green (20/20); tsc, build, `verify:chunks`,
 `verify:bundle-budget`, `verify:gates`, `verify:audit-budget -- --build` and `audit:docs -- --check`
-pass. On the merged tree the entry chunk is **379,713 B** (1,215 B under the unchanged 380,928 B
-ceiling, 0 B added by this fix; it was 380,092 B on the branch base before fresh main's own changes);
-the Getting Started route chunk grows **21,382 B → 22,092 B** (+710 B). No ceiling, budget, gate or
-deploy file changed. Headless Chromium at 390 × 844 and 1280 × 900, **not phone proof**:
+pass. On the final merged tree the entry chunk is **379,718 B** (`index-D1OLEa5Q.js`), 1,210 B under
+the unchanged 380,928 B ceiling, 0 B added by this fix (it was 380,092 B on the branch base before
+fresh main's own changes); the Getting Started route chunk grows from **21,382 B** on the branch base
+to **22,171 B** on the final merged tree (our accept-default code adds 710 B; fresh main's
+SETUP-HEADING-STACK-1 change accounts for the rest). No ceiling, budget, gate or deploy file
+changed. The after layout keeps main's one page heading on step 1, with `Use My Workspace` beside the
+step 1 explanation sentence rather than under a second `Name your farm` heading. Headless Chromium at
+390 × 844 and 1280 × 900, **not phone proof**:
 [`390x844-farm.png`](../state/getting-started-defaults-2026-12-15/390x844-farm.png),
 [`390x844-species.png`](../state/getting-started-defaults-2026-12-15/390x844-species.png),
 [`390x844-records.png`](../state/getting-started-defaults-2026-12-15/390x844-records.png),
