@@ -50,6 +50,8 @@ export interface Animal {
    */
   needsFixLater?: boolean;
   birthDateIso: string; // YYYY-MM-DD or ""
+  /** The day this animal was weaned, when its litter recorded one. */
+  weanedDateIso?: string; // YYYY-MM-DD or ""
   weightGrams: number;
   genotype: GenotypeAllelePair[];
   genotypeRaw: string;

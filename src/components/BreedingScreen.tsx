@@ -45,6 +45,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
   const geneticsPanelOn = isModulePanelOn('genetics');
   const {
     activeData,
+    addWeanedKitsToHerd,
     animals,
     archivedCount,
     autoCascade,
@@ -166,6 +167,8 @@ export function BreedingScreen(props: BreedingScreenProps) {
     tasks,
     usingQuickDam,
     usingQuickSire,
+    weanedKitBusyId,
+    weanedKitsResultByBreedingId,
     weightInputMeta,
     windowedBreedings,
     archivedSireSelection,
@@ -311,6 +314,8 @@ export function BreedingScreen(props: BreedingScreenProps) {
         onUpdateSettings={onUpdateSettings}
       />
       <BreedingLedgerSection
+        addWeanedKitsToHerd={addWeanedKitsToHerd}
+        animals={animals}
         bredDateIso={bredDateIso}
         breedingVirtual={breedingVirtual}
         breedings={breedings}
@@ -319,6 +324,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
         ledgerStatusFilter={ledgerStatusFilter}
         notes={notes}
         onDeleteBreeding={onDeleteBreeding}
+        onGoToHerd={props.onGoToHerd}
         onRecalculatePostBirthTasks={onRecalculatePostBirthTasks}
         openOutcomeModal={openOutcomeModal}
         pendingDeleteBreedingId={pendingDeleteBreedingId}
@@ -332,6 +338,8 @@ export function BreedingScreen(props: BreedingScreenProps) {
         speciesProfile={speciesProfile}
         stalePostBirthByBreedingId={stalePostBirthByBreedingId}
         status={status}
+        weanedKitBusyId={weanedKitBusyId}
+        weanedKitsResultByBreedingId={weanedKitsResultByBreedingId}
         windowedBreedings={windowedBreedings}
       />
       <LitterOutcomeModal
