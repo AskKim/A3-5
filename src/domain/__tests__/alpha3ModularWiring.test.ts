@@ -39,7 +39,6 @@ import {
 import { buildGenericIcsCalendar } from '@features/ics-calendar';
 import { extractStructuredFieldsFromOcr } from '@features/ocr-parser';
 import {
-  buildPedigreeTasksIcsFeed,
   createAnimalCsvSchemaConfig,
   createAnimalProfileRepository,
   deserializeAnimalProfiles,
@@ -54,6 +53,7 @@ import {
   validateAnimalProfile,
 } from '@app';
 import { extractPedigreeOcrSummary } from '@app/pedigreeOcrSummary';
+import { buildPedigreeTasksIcsFeed } from '@app/pedigreeTasksIcsFeed';
 import { PEDIGREE_APP_CONFIG as LIGHT_APP_CONFIG } from '../../app/ModuleHider';
 
 const ROOT_DIR = process.cwd();
