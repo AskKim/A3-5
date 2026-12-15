@@ -96,6 +96,32 @@ describe('HubImportsPanel', () => {
     expect(screen.getAllByText(/Animals to add|Merge impact|Replace impact/i).length).toBeGreaterThan(0);
   });
 
+  it('lists Shows with its count in the dry-run inspector', async () => {
+    renderHub({ section: 'imports' });
+    inspectMock.fn.mockClear();
+    fireEvent.change(fileInputs()[0], {
+      target: { files: [new File(['{"schemaVersion":3}'], 'pedigree-full-backup-2026-11-28.json', { type: 'application/json' })] },
+    });
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const showsTile = Array.from(region.querySelectorAll('div')).find(
+      (el) => el.textContent?.trim() === 'Shows'
+    )?.parentElement;
+    expect(showsTile?.textContent).toMatch(/Shows\s*1\b/);
+  });
+
+  it('says No shows in the dry-run inspector when the file holds none', async () => {
+    inspectMock.fn.mockResolvedValueOnce({ inspection: { ...inspection, showCount: 0 } });
+    renderHub({ section: 'imports' });
+    fireEvent.change(fileInputs()[0], {
+      target: { files: [new File(['{"schemaVersion":3}'], 'pedigree-full-backup-2026-11-28.json', { type: 'application/json' })] },
+    });
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const showsTile = Array.from(region.querySelectorAll('div')).find(
+      (el) => el.textContent?.trim() === 'Shows'
+    )?.parentElement;
+    expect(showsTile?.textContent).toMatch(/Shows\s*No shows/);
+  });
+
   it('opens the calendar review beside the native imports, writing nothing', () => {
     renderHub({ section: 'imports' });
     fireEvent.click(button(/Review a Calendar \(\.ICS\) File/));
