@@ -717,6 +717,45 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
     expect(props.store.setSelectedAnimalId).toHaveBeenCalledWith(kid.id);
   });
 
+  it('names earlier generations, not missing parents, when both parents are recorded', () => {
+    // A kit from a logged litter carries both parents and a sparse 3-generation pedigree. Saying
+    // "Parents are missing" beside the named Sire and Dam under it contradicts the same screen.
+    const sparseCoi: CoiAnalysis = {
+      ...coi,
+      coiPercent: 0,
+      knownAncestorsIn3Gen: 2,
+      knownAncestorsIn4Gen: 2,
+      hasPedigreeCycle: false,
+    };
+    renderView({
+      activeAnimal: kid,
+      offspring: [],
+      visibleCoiByAnimalId: new Map([[kid.id, sparseCoi]]),
+    });
+
+    expect(screen.getByText(/Earlier generations are missing/)).toBeTruthy();
+    expect(screen.queryByText(/Parents are missing/)).toBeNull();
+  });
+
+  it('still says parents are missing when an animal has no parents recorded', () => {
+    const sparseCoi: CoiAnalysis = {
+      ...coi,
+      coiPercent: 0,
+      knownAncestorsIn3Gen: 0,
+      knownAncestorsIn4Gen: 0,
+      hasPedigreeCycle: false,
+    };
+    const solo = makeAnimal('a-solo-coi', { name: 'Solo' });
+    renderView({
+      activeAnimal: solo,
+      offspring: [],
+      visibleCoiByAnimalId: new Map([[solo.id, sparseCoi]]),
+    });
+
+    expect(screen.getByText(/Parents are missing/)).toBeTruthy();
+    expect(screen.queryByText(/Earlier generations are missing/)).toBeNull();
+  });
+
   it('says Unknown / Foundation for an animal with no parents', () => {
     renderView({
       activeAnimal: makeAnimal('a-solo', { name: 'Solo' }),
