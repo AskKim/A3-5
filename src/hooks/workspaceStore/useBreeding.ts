@@ -25,11 +25,14 @@ import type {
   ServiceFeeDirection,
   UltrasoundResult,
 } from '../../domain/models';
-import type { LitterOffspringDraft } from '../../domain/animalConflicts';
+import {
+  listBreedingLitterKits,
+  planLitterKitRecords,
+  type LitterOffspringDraft,
+} from '../../domain/animalConflicts';
 import {
   addDaysIso,
   createEmptyAnimal,
-  applyAnimalNamePrefix,
   generateUuid,
   normalizeCalendarSyncSettings,
   normalizeLitterWeightMilestones,
@@ -364,84 +367,47 @@ export async function updateBreedingOutcomeAction(
         ? requestedDrafts.length
         : Math.max(0, patch.registerJuniorCount);
       const effectiveCount = Math.min(16, liveCeiling, askedFor);
-      if (effectiveCount > 0) {
-        const createdJuniors: Animal[] = [];
-        const takenNames = new Set(currentSnapshot.animals.map((a) => a.name.trim().toLowerCase()));
-        const takenTattoos = new Set(
-          currentSnapshot.animals.map((a) => a.tattoo.trim().toLowerCase())
-        );
-        // A second litter from the same dam would otherwise repeat "Doe Kit #1" and "D1-K1".
-        const freeValue = (base: string, taken: Set<string>): string => {
-          let value = base;
-          for (let n = 2; taken.has(value.trim().toLowerCase()); n++) value = `${base}-${n}`;
-          taken.add(value.trim().toLowerCase());
-          return value;
-        };
-        const keepValue = (value: string, taken: Set<string>): string => {
-          taken.add(value.toLowerCase());
-          return value;
-        };
-        for (let i = 1; i <= effectiveCount; i++) {
-          const draftItem = requestedDrafts?.[i - 1];
-          const fallbackTattoo = `${(dam?.tattoo || sp.name.slice(0, 3).toUpperCase()).slice(0, 6)}-K${i}`;
-          const fallbackName = applyAnimalNamePrefix(
-            `${existing.damName} ${sp.offspringLabel} #${i}`,
-            sp.defaultAnimalPrefix
-          );
-          const typedName = draftItem?.name?.trim() || '';
-          const typedTattoo = draftItem?.tattoo?.trim() || '';
-          // A typed name or number is the keeper's own; a blank one falls back to a free default.
-          const resolvedName = typedName
-            ? keepValue(typedName, takenNames)
-            : freeValue(fallbackName, takenNames);
-          const resolvedTattoo = typedTattoo
-            ? keepValue(typedTattoo, takenTattoos)
-            : freeValue(fallbackTattoo, takenTattoos);
-          const resolvedSex = draftItem?.sex || (i % 2 === 0 ? 'Male' : 'Female');
-
-          const jr: Animal = {
-            id: generateUuid(),
-            tattoo: resolvedTattoo,
-            name: resolvedName,
-            species: sp.name,
-            breed: dam?.breed || sire?.breed || '',
-            variety: dam?.variety || sire?.variety || '',
-            sex: resolvedSex,
-            status: 'Kit',
-            archived: false,
-            birthDateIso: patch.actualBirthDateIso || existing.expectedDueDateIso,
-            weightGrams: 0,
-            genotype: [],
-            genotypeRaw: '',
-            registrationNumber: '',
-            grandChampionNumber: '',
-            legsCount: 0,
-            cageLocation: dam?.cageLocation || '',
-            breederName: currentSnapshot.settings.breederName || dam?.breederName || '',
-            ownerName: currentSnapshot.settings.workspaceName || '',
-            ownershipType: 'Owned',
-            sireId: existing.sireId,
-            damId: existing.damId,
-            notes: `Auto-registered from ${existing.sireName} × ${existing.damName} litter.`,
-            _rev: 1,
-            createdAt: ts,
-            updatedAt: ts,
-          };
-          createdJuniors.push(jr);
+      const existingKits = listBreedingLitterKits(
+        existing,
+        currentSnapshot.animals,
+        patch.actualBirthDateIso
+      );
+      const plan = planLitterKitRecords({
+        breeding: existing,
+        existingKits,
+        drafts: requestedDrafts,
+        effectiveCount,
+        animals: currentSnapshot.animals,
+        speciesName: sp.name,
+        offspringLabel: sp.offspringLabel,
+        defaultAnimalPrefix: sp.defaultAnimalPrefix,
+        dam,
+        sire,
+        ownerName: currentSnapshot.settings.workspaceName || '',
+        breederName: currentSnapshot.settings.breederName || dam?.breederName || '',
+        birthDateIso: patch.actualBirthDateIso,
+        ts,
+        nextRev: deps.nextEntityRev,
+      });
+      const createdCount = plan.createdCount;
+      const updatedCount = plan.updatedCount;
+      if (plan.kits.length > 0) {
+        await deps.adapter.saveAnimalsBatch(plan.kits);
+        const previousById = new Map(existingKits.map((kit) => [kit.id, kit]));
+        for (const kit of plan.kits) {
           ops.push(
             ...diffEntityFieldsToOperations({
               entityType: 'animal',
-              previous: undefined,
-              next: jr,
+              previous: previousById.get(kit.id),
+              next: kit,
               deviceId: deps.deviceId,
               nextCounter: deps.allocateNextLogicalCounter,
               timestamp: ts,
-              recordRev: 1,
+              recordRev: kit._rev ?? 1,
             })
           );
         }
-        await deps.adapter.saveAnimalsBatch(createdJuniors);
-        createdAny = true;
+        createdAny = createdAny || createdCount > 0 || updatedCount > 0;
       }
 
       const breedingRev = deps.nextEntityRev(existing.id, existing._rev);
@@ -578,10 +544,16 @@ export async function updateBreedingOutcomeAction(
           `shifted ${shiftedTaskCount} post-birth chore${shiftedTaskCount === 1 ? '' : 's'} to ${patch.actualBirthDateIso}`
         );
       }
+      const kitWord = sp.offspringLabel.toLowerCase();
+      const kitParts: string[] = [];
+      if (createdCount > 0) {
+        kitParts.push(`${createdCount} ${kitWord} record${createdCount === 1 ? '' : 's'} created`);
+      }
+      if (updatedCount > 0) {
+        kitParts.push(`${updatedCount} ${kitWord} record${updatedCount === 1 ? '' : 's'} updated`);
+      }
       const baseMsg =
-        effectiveCount > 0
-          ? `Litter updated & ${effectiveCount} ${sp.offspringLabel.toLowerCase()} records created`
-          : 'Litter outcome saved';
+        kitParts.length > 0 ? `Litter updated & ${kitParts.join(', ')}` : 'Litter outcome saved';
       deps.notify(extraNotes.length > 0 ? `${baseMsg} (${extraNotes.join('; ')}).` : `${baseMsg}.`);
       return true;
     } catch (err) {

@@ -85,6 +85,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
     openOutcomeModal,
     outBirthIso,
     outConflictError,
+    outExistingLitterKitCount,
     outFeeDirection,
     outFeeInput,
     outFostered,
@@ -346,6 +347,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
         notes={notes}
         outBirthIso={outBirthIso}
         outConflictError={outConflictError}
+        outExistingLitterKitCount={outExistingLitterKitCount}
         outFeeDirection={outFeeDirection}
         outFeeInput={outFeeInput}
         outFostered={outFostered}
