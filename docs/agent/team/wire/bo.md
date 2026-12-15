@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 19:32 CST — bo
+
+- Did: Fixed keeper-walk findings 2 and 6 (Kindling part) in 64237bed2: empty Kindling herd refused with no file; Backup Status records restore source
+- Ref: Kindling says Nothing to export on 0 litters; restored backup or local snapshot shown honestly, Never exported only when none
+- Do not repeat: Nothing for this fix; remaining walk wording items stay open.
+
 ### 2026-12-14 19:02 CST — bo
 
 - Did: Walked the Import / Export hub flows as a keeper at 390 on the A3-5 preview (v0.1.0-alpha.3, build Cw3XSa5M, e7e5f709, built 2026-12-14 19:44) with a 3-animal, 1-photo herd plus a fourth rabbit for replace and merge: full .JSON and .ZIP backup out; Restore / Replace; Merge; non-backup refusals at both doors; Load .SQLITE File; all six exporters in 03; and a ZIP photo restore after a 0-photo workspace. Page: docs/agent/findings/KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md. No app code changed.
