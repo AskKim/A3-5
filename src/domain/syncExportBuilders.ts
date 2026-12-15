@@ -34,9 +34,12 @@ import {
   WorkspaceSettings,
 } from './models';
 import {
+  buildPedigreeSheetPlan,
   buildPedigreeSlots,
   buildSpeciesHerdMap,
   calculateAnimalCoi,
+  formatPedigreeSheetNotice,
+  PedigreeSheetPlan,
   PedigreeSlot,
 } from './pedigreeCalculator';
 import {
@@ -173,6 +176,7 @@ export function generateFormalPedigreeHtml(
   for (const sl of slots) {
     slotMap.set(`${sl.generation}:${sl.slotIndex}`, sl);
   }
+  const sheetPlan = buildPedigreeSheetPlan(depth, sp, slotMap);
 
   const woolHarvestList = woolModuleVisible ? printOptions?.woolHarvests ?? [] : [];
   const woolSummaryByAnimalId =
@@ -288,20 +292,37 @@ export function generateFormalPedigreeHtml(
     </td>`;
   };
 
-  const totalRows = 1 << depth;
-  const tableRowsHtml: string[] = [];
-
-  for (let r = 0; r < totalRows; r++) {
-    const cells: string[] = [];
-    for (let g = 1; g <= depth; g++) {
-      const span = 1 << (depth - g);
-      if (r % span === 0) {
-        const slotIdx = Math.floor(r / span);
-        cells.push(renderAncestorCell(g, slotIdx, span));
+  const renderSheetTable = (sheet: PedigreeSheetPlan): { headers: string[]; rows: string[] } => {
+    const displayGenStart = sheet.rootGen + 1;
+    const displayColCount = depth - sheet.rootGen;
+    const generationHeader = (g: number): string => {
+      if (g === 1) return 'Parents (Gen 1)';
+      if (g === 2) return 'Grandparents (Gen 2)';
+      if (g === 3) return 'Great-Grandparents (Gen 3)';
+      return `${g}th Generation (Gen ${g})`;
+    };
+    const headers = Array.from(
+      { length: displayColCount },
+      (_, c) => `<th>${generationHeader(displayGenStart + c)}</th>`
+    );
+    const rows: string[] = [];
+    const rowCount = 1 << displayColCount;
+    for (let r = 0; r < rowCount; r++) {
+      const cells: string[] = [];
+      for (let c = 0; c < displayColCount; c++) {
+        const g = displayGenStart + c;
+        const span = 1 << (depth - g);
+        if (r % span === 0) {
+          const relDepth = g - sheet.rootGen;
+          const localIdx = Math.floor(r / span);
+          const globalIdx = (sheet.rootSlotIdx << relDepth) + localIdx;
+          cells.push(renderAncestorCell(g, globalIdx, span));
+        }
       }
+      rows.push(`<tr>${cells.join('')}</tr>`);
     }
-    tableRowsHtml.push(`<tr>${cells.join('')}</tr>`);
-  }
+    return { headers, rows };
+  };
 
   const subjectGeno = showGenotypes
     ? subject.genotypeRaw || formatGenotypeArray(subject.genotype)
@@ -404,17 +425,6 @@ export function generateFormalPedigreeHtml(
     </div>`;
   })();
 
-  const genHeaders: string[] = [
-    '<th>Parents (Gen 1)</th>',
-    '<th>Grandparents (Gen 2)</th>',
-    '<th>Great-Grandparents (Gen 3)</th>',
-  ];
-  if (depth >= 4) genHeaders.push('<th>4th Generation (Gen 4)</th>');
-  if (depth >= 5) genHeaders.push('<th>5th Generation (Gen 5)</th>');
-  if (depth >= 6) genHeaders.push('<th>6th Generation (Gen 6)</th>');
-  if (depth >= 7) genHeaders.push('<th>7th Generation (Gen 7)</th>');
-  if (depth >= 8) genHeaders.push('<th>8th Generation (Gen 8)</th>');
-
   const pageWidthCss = isPortrait ? '8.5in' : '11in';
   const frameCss =
     theme.borderStyle === 'double_frame'
@@ -441,6 +451,98 @@ export function generateFormalPedigreeHtml(
   const certSubtitleWithDepth = `${certSubtitle} &middot; ${escapeHtml(
     describeDocumentDepth(documentDepth)
   )}`;
+
+  const sheetTables = sheetPlan.map((sheet) => renderSheetTable(sheet));
+  const showGeneticsNotice =
+    (showGenotypes && (Boolean(subjectGeno) || anyAncestorGeno)) || Boolean(subject.rufusLevel);
+  const geneticsNoticeHtml = showGeneticsNotice
+    ? `<div class="genetics-notice"><strong>Notice:</strong> Color genetics, Rufus intensity &amp; genotype calculation is under development and incomplete (unverified).</div>`
+    : '';
+  const footerHtml = showBreederFooter
+    ? `<div class="footer">
+      ${breederContactLine ? `<div class="footer-contact">${escapeHtml(breederContactLine)}</div>` : ''}
+      <div>I hereby certify that this pedigree is correct to the best of my knowledge and belief.</div>
+      <div>Breeder Signature: ___________________________ &nbsp;&nbsp; Date: _______________</div>
+    </div>`
+    : '';
+  const headerBarHtml = `<div class="header">
+      <div class="header-brand">
+        ${safeLogo ? `<img class="workspace-logo" src="${safeLogo}" alt="${escapeHtml(settings.workspaceName || 'Workspace Logo')}" />` : ''}
+        <div>
+          <div class="workspace-title">${escapeHtml(settings.workspaceName || 'Pedigree')}</div>
+          <div class="sub-title">${certSubtitleWithDepth}${settings.breederName ? ` &middot; Breeder: ${escapeHtml(settings.breederName)}` : ''}</div>
+        </div>
+      </div>
+      <div class="sub-title">Generated ${escapeHtml(formatReadableDate(nowIsoUtc().slice(0, 10)))} &middot; Wright COI: ${coi.coiPercent.toFixed(2)}% (${escapeHtml(coi.risk.label)})</div>
+    </div>`;
+  const subjectWrapHtml = `<div class="subject-wrap">
+      ${safePhoto ? `<img class="subject-photo" src="${safePhoto}" alt="${escapeHtml(subject.name)}" />` : ''}
+      <div class="subject-box">
+        <div><strong>Name:</strong> ${escapeHtml(subject.name)}</div>
+        <div><strong>Tattoo / ID:</strong> ${escapeHtml(subject.tattoo || 'Unmarked')}</div>
+        <div><strong>Breed &amp; Variety:</strong> ${escapeHtml(subjectBreedName)} ${escapeHtml(subject.variety)}</div>
+        <div><strong>Sex:</strong> ${escapeHtml(formatSexForSpecies(subject.sex, sp))}</div>
+        <div><strong>DOB:</strong> ${escapeHtml(formatReadableDate(subject.birthDateIso))}</div>
+        ${showWeights ? `<div><strong>Weight:</strong> ${escapeHtml(formatPedigreeWeight(subject.weightGrams, effectiveWeightUnit, arbaLbsOzDotNotation))}</div>` : ''}
+        ${subject.registrationNumber ? `<div><strong>Reg #:</strong> ${escapeHtml(subject.registrationNumber)}</div>` : ''}
+        ${subjectHonors.gcField ? `<div><strong>GC #:</strong> ${escapeHtml(subjectHonors.grandChampionNumber)}</div>` : ''}
+        ${(() => {
+          const legDisplay = subjShow.effectiveLegs;
+          const parts: string[] = [];
+          if (
+            (legDisplay > 0 || subjShow.showsEntered > 0 || subjectHonors.grandChampionNumber) &&
+            subjectHonors.legsLabel
+          ) {
+            parts.push(`<div><strong>Legs / GC:</strong> ${escapeHtml(subjectHonors.legsLabel)}</div>`);
+          }
+          if (subjShow.awardsSummaryText) {
+            parts.push(`<div><strong>Show Wins:</strong> ${escapeHtml(subjShow.awardsSummaryText)}</div>`);
+          }
+          if (subjShow.totalPoints > 0) {
+            parts.push(`<div><strong>Show Points:</strong> ${subjShow.totalPoints}</div>`);
+          }
+          return parts.join('\n        ');
+        })()}
+        ${subjectWoolLine ? `<div><strong>Wool / Fiber:</strong> ${escapeHtml(subjectWoolLine)}</div>` : ''}
+        ${subject.rufusLevel ? `<div><strong>Rufus Intensity:</strong> ${escapeHtml(subject.rufusLevel)}</div>` : ''}
+        ${showGenotypes && subjectGeno ? `<div><strong>Genotype:</strong> <code>${escapeHtml(subjectGeno)}</code></div>` : ''}
+        ${subjectCarriers ? `<div><strong>Carrier Disclosures:</strong> ${escapeHtml(subjectCarriers)}</div>` : ''}
+      </div>
+    </div>`;
+  const sheetsHtml = sheetPlan
+    .map((sheet, sheetIdx) => {
+      const { headers, rows } = sheetTables[sheetIdx];
+      const pageNotice = formatPedigreeSheetNotice(sheet.totalPages, sheet.pageNumber);
+      const isFirstSheet = sheetIdx === 0;
+      const isLastSheet = sheetIdx === sheetPlan.length - 1;
+      return `<section class="pedigree-frame pedigree-sheet" data-pedigree-sheet="${sheet.pageNumber}">
+    <div class="sheet-head">
+      ${headerBarHtml}
+      ${subjectWrapHtml}
+      ${pageNotice ? `<div class="page-notice" role="note">${escapeHtml(pageNotice)}</div>` : ''}
+      ${sheet.branchBanner ? `<div class="sheet-label"><strong>${escapeHtml(sheet.branchBanner)}</strong></div>` : ''}
+    </div>
+
+    ${isFirstSheet ? familyPortraitStripHtml : ''}
+    ${isFirstSheet ? iagarbSectionHtml : ''}
+
+    <table class="pedigree">
+      <thead>
+        <tr>
+          ${headers.join('\n          ')}
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.join('\n        ')}
+      </tbody>
+    </table>
+
+    ${geneticsNoticeHtml}
+
+    ${isLastSheet ? footerHtml : ''}
+  </section>`;
+    })
+    .join('\n');
 
   return renderHtmlDocument({
     title: `Pedigree - ${escapeHtml(subject.name)} (${escapeHtml(subject.tattoo || subject.id)})`,
@@ -495,12 +597,18 @@ ${woolModuleVisible ? `  .wool-line { color: ${theme.primaryHex}; font-family: A
   .genetics-notice { margin-top: 8px; font-size: 10px; color: ${theme.mutedInkHex}; font-family: Arial, Helvetica, sans-serif; background: #ffffff; }
   .footer { margin-top: ${sheetFit ? '7px' : '10px'}; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; font-size: ${sheetFit ? '10px' : '11px'}; color: #333; border-top: 1px solid ${theme.cellBorderHex}; padding-top: ${sheetFit ? '6px' : '8px'}; background: #ffffff; }
   .footer-contact { width: 100%; font-size: 10.5px; color: ${theme.primaryHex}; font-weight: bold; }
+  .page-notice { border: 1.5px solid ${theme.borderHex}; padding: ${theme.layoutPreset === 'compact_ledger' ? '4px 8px' : sheetFit ? '5px 9px' : '6px 10px'}; margin-bottom: ${theme.layoutPreset === 'compact_ledger' ? '5px' : sheetFit ? '6px' : '8px'}; background: #ffffff; color: ${theme.primaryHex}; font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: ${ultraCompactMode ? '10.5px' : isPortrait ? '11.5px' : '12.5px'}; line-height: 1.25; }
+  .sheet-label { border: 1px solid ${theme.borderHex}; padding: ${theme.layoutPreset === 'compact_ledger' ? '3px 7px' : '4px 8px'}; margin-bottom: ${theme.layoutPreset === 'compact_ledger' ? '5px' : sheetFit ? '6px' : '8px'}; background: #ffffff; color: ${theme.primaryHex}; font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: ${ultraCompactMode ? '9.5px' : isPortrait ? '10px' : '11px'}; }
+  .pedigree-sheet + .pedigree-sheet { margin-top: 18px; }
   @media print {
     body { max-width: none; margin: 0; }
+    .sheet-head { break-inside: avoid; page-break-inside: avoid; }
+    .pedigree-sheet + .pedigree-sheet { margin-top: 0; }
+    .pedigree-sheet:not(:last-child) { break-after: page; page-break-after: always; }
     /* A rowspan cell covers many table rows, so an avoid rule on the cell makes the whole chart one
        unbreakable box. Letting the cells break keeps a 4- or 6-generation chart to a few pages. */
     table.pedigree tr, table.pedigree td.cell, table.pedigree td.empty { break-inside: auto; page-break-inside: auto; }
-    :root, html, body, .pedigree-frame, .header, .subject-wrap, .family-strip, .fp-card${woolModuleVisible ? ', .iagarb-panel, .iag-pos' : ''}, table.pedigree, table.pedigree th, td.cell, td.sire, td.dam, td.empty, .genetics-notice, .footer {
+    :root, html, body, .pedigree-frame, .sheet-head, .header, .subject-wrap, .page-notice, .sheet-label, .family-strip, .fp-card${woolModuleVisible ? ', .iagarb-panel, .iag-pos' : ''}, table.pedigree, table.pedigree th, td.cell, td.sire, td.dam, td.empty, .genetics-notice, .footer {
       color-scheme: light only !important;
       background: #ffffff !important;
       background-color: #ffffff !important;
@@ -513,83 +621,7 @@ ${woolModuleVisible ? `  .wool-line { color: ${theme.primaryHex}; font-family: A
   }
 `,
     body: `
-  <div class="pedigree-frame">
-    <div class="header">
-      <div class="header-brand">
-        ${safeLogo ? `<img class="workspace-logo" src="${safeLogo}" alt="${escapeHtml(settings.workspaceName || 'Workspace Logo')}" />` : ''}
-        <div>
-          <div class="workspace-title">${escapeHtml(settings.workspaceName || 'Pedigree')}</div>
-          <div class="sub-title">${certSubtitleWithDepth}${settings.breederName ? ` &middot; Breeder: ${escapeHtml(settings.breederName)}` : ''}</div>
-        </div>
-      </div>
-      <div class="sub-title">Generated ${escapeHtml(formatReadableDate(nowIsoUtc().slice(0, 10)))} &middot; Wright COI: ${coi.coiPercent.toFixed(2)}% (${escapeHtml(coi.risk.label)})</div>
-    </div>
-
-    <div class="subject-wrap">
-      ${safePhoto ? `<img class="subject-photo" src="${safePhoto}" alt="${escapeHtml(subject.name)}" />` : ''}
-      <div class="subject-box">
-        <div><strong>Name:</strong> ${escapeHtml(subject.name)}</div>
-        <div><strong>Tattoo / ID:</strong> ${escapeHtml(subject.tattoo || 'Unmarked')}</div>
-        <div><strong>Breed &amp; Variety:</strong> ${escapeHtml(subjectBreedName)} ${escapeHtml(subject.variety)}</div>
-        <div><strong>Sex:</strong> ${escapeHtml(formatSexForSpecies(subject.sex, sp))}</div>
-        <div><strong>DOB:</strong> ${escapeHtml(formatReadableDate(subject.birthDateIso))}</div>
-        ${showWeights ? `<div><strong>Weight:</strong> ${escapeHtml(formatPedigreeWeight(subject.weightGrams, effectiveWeightUnit, arbaLbsOzDotNotation))}</div>` : ''}
-        ${subject.registrationNumber ? `<div><strong>Reg #:</strong> ${escapeHtml(subject.registrationNumber)}</div>` : ''}
-        ${subjectHonors.gcField ? `<div><strong>GC #:</strong> ${escapeHtml(subjectHonors.grandChampionNumber)}</div>` : ''}
-        ${(() => {
-          const legDisplay = subjShow.effectiveLegs;
-          const parts: string[] = [];
-          if (
-            (legDisplay > 0 || subjShow.showsEntered > 0 || subjectHonors.grandChampionNumber) &&
-            subjectHonors.legsLabel
-          ) {
-            parts.push(`<div><strong>Legs / GC:</strong> ${escapeHtml(subjectHonors.legsLabel)}</div>`);
-          }
-          if (subjShow.awardsSummaryText) {
-            parts.push(`<div><strong>Show Wins:</strong> ${escapeHtml(subjShow.awardsSummaryText)}</div>`);
-          }
-          if (subjShow.totalPoints > 0) {
-            parts.push(`<div><strong>Show Points:</strong> ${subjShow.totalPoints}</div>`);
-          }
-          return parts.join('\n        ');
-        })()}
-        ${subjectWoolLine ? `<div><strong>Wool / Fiber:</strong> ${escapeHtml(subjectWoolLine)}</div>` : ''}
-        ${subject.rufusLevel ? `<div><strong>Rufus Intensity:</strong> ${escapeHtml(subject.rufusLevel)}</div>` : ''}
-        ${showGenotypes && subjectGeno ? `<div><strong>Genotype:</strong> <code>${escapeHtml(subjectGeno)}</code></div>` : ''}
-        ${subjectCarriers ? `<div><strong>Carrier Disclosures:</strong> ${escapeHtml(subjectCarriers)}</div>` : ''}
-      </div>
-    </div>
-
-    ${familyPortraitStripHtml}
-    ${iagarbSectionHtml}
-
-    <table class="pedigree">
-      <thead>
-        <tr>
-          ${genHeaders.join('\n          ')}
-        </tr>
-      </thead>
-      <tbody>
-        ${tableRowsHtml.join('\n        ')}
-      </tbody>
-    </table>
-
-    ${
-      (showGenotypes && (Boolean(subjectGeno) || anyAncestorGeno)) || Boolean(subject.rufusLevel)
-        ? `<div class="genetics-notice"><strong>Notice:</strong> Color genetics, Rufus intensity &amp; genotype calculation is under development and incomplete (unverified).</div>`
-        : ''
-    }
-
-    ${
-      showBreederFooter
-        ? `<div class="footer">
-      ${breederContactLine ? `<div class="footer-contact">${escapeHtml(breederContactLine)}</div>` : ''}
-      <div>I hereby certify that this pedigree is correct to the best of my knowledge and belief.</div>
-      <div>Breeder Signature: ___________________________ &nbsp;&nbsp; Date: _______________</div>
-    </div>`
-        : ''
-    }
-  </div>
+  ${sheetsHtml}
 `,
     metaTags: [
       `<meta name="color-scheme" content="light only" />`,

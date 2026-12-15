@@ -6,7 +6,9 @@ import {
   countHerdFilterTabCounts,
   filterAndSortHerdAnimals,
 } from '../../components/herd/herdSelectors';
-import { normalizeAnimalStatus, promoteAgedKits } from '../../domain/models/helpers';
+import { isAnimalActive, normalizeAnimalStatus, promoteAgedKits } from '../../domain/models/helpers';
+import { prepareHerdBossImport } from '../../domain/importers/herdBossRunState';
+import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import {
   completeBreedingTaskWithOutcomeAction,
   deleteBreedingAction,
@@ -378,6 +380,67 @@ describe('an outcome that shifts the post-birth chores', () => {
     expect(ok).toBe(true);
     expect(deps.adapter.saveTasksBatch).toHaveBeenCalled();
     expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('shifted 1 post-birth chore'));
+  });
+
+  it('keeps a litter kit and the dam Active after a kindling', async () => {
+    // The app creates a dam the herd never defined (a HerdBoss row naming an unknown dam). No
+    // keeper chose a status, so she must start Active, not Retired or archived.
+    const state = prepareHerdBossImport([], makeEmptySnapshot(), {
+      fallbackSpeciesName: 'Rabbit',
+    });
+    const autoDamId = state.resolveOrCreateAncestor(
+      'Rabbit',
+      'Doe A',
+      'Female',
+      'New Zealand',
+      ''
+    );
+    const autoDam = state.animalsById.get(autoDamId)!;
+    expect(autoDam.status).toBe('Active');
+    expect(autoDam.archived).toBe(false);
+
+    // The keeper logs the kindling with "add kits to the herd" ticked.
+    const sireAnimal = makeAnimal('s1', {
+      name: 'Buck',
+      species: 'Rabbit',
+      sex: 'Male',
+      tattoo: 'BUCK',
+      status: 'Active',
+    });
+    const litter = breeding({
+      sireId: sireAnimal.id,
+      sireName: sireAnimal.name,
+      damId: autoDam.id,
+      damName: autoDam.name,
+    });
+    const deps = makeDeps({
+      animals: [sireAnimal, autoDam],
+      breedings: [litter],
+    });
+    const ok = await updateBreedingOutcomeAction(deps, litter, {
+      status: 'Born',
+      actualBirthDateIso: '2026-01-30',
+      liveCount: 2,
+      stillbornCount: 0,
+      fosteredCount: 0,
+      weanedCount: 0,
+      notes: '',
+      registerJuniorCount: 2,
+    });
+    expect(ok).toBe(true);
+    const kits = (deps.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as Animal[];
+    expect(kits).toHaveLength(2);
+    for (const kit of kits) {
+      // The Kit convention is an active herd status; never Retired or archived by default.
+      expect(kit.status).toBe('Kit');
+      expect(isAnimalActive(kit)).toBe(true);
+      expect(kit.archived).toBe(false);
+    }
+    // The dam stays Active after the kindling save and after the stored status is read back.
+    expect(autoDam.status).toBe('Active');
+    expect(isAnimalActive(autoDam)).toBe(true);
+    expect(normalizeAnimalStatus(autoDam.status)).toBe('Active');
   });
 
   it('creates one animal per live kit, none for a stillborn, in the dam hutch with unique names', async () => {

@@ -18,6 +18,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 13:20 CST — bo
+
+- Did: Added seven decision-reports-* rows to src/domain/humanAttentionRegister.ts for the 2026-12-15 Reports and Economics keeper walk (findings 7-13): hidden-module report catalogue, ledger modal 4-H/FFA project-book field, mileage export failure alert, processed harvest Scheduled date, Rabbit hub card 4-H naming, generic empty Reports copy, and ProjectsTab one-organisation wording; extended humanAttentionRegisterPage.render.test.tsx to pin each row and its wording.
+- Ref: Register rows only; no defect fixed and no copy changed. Focused register test and verify:human-register green; verify:gates run before landing.
+- Do not repeat: Kim's decisions on the seven decision-reports-* rows; landing through the Merge Train.
+
+### 2026-12-15 13:15 CST — bo
+
+- Did: Idle job 7 row 1 (Tier A, look-and-record): walked only the import flow as a first-time keeper at 390x844 on the production keeper build 9f03f3e9 (base origin/main 7c8ccdfcd) in the preview browser, from an empty Rabbit workspace: Getting Started -> Import my records -> Hub 2B -> Download Starter CSV Template -> picked that downloaded file -> review -> Merge 3 Animals Into Workspace; 11 stopping points worst first with exact words, novice guess vs truth and 11 screenshots; no code, copy, gate, ceiling or count changed
+- Ref: Findings page docs/agent/findings/NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-15.md; screenshots docs/agent/state/new-keeper-first-ten-minutes-2026-12-15/ (11 PNGs at 390x844); worst: the app's own sample template imports 3 example rabbits as real Active animals with the overwrite-or-delete note truncated on screen; docs README row added; import flow only, so add/breed/weigh/print/export are not walked
+- Do not repeat: Remaining five flows of job 7 wait for other rows/chats; every copy or behaviour fix for these 11 findings waits on the owner; no code changed here
+
 ### 2026-12-15 12:40 CST — bo
 
 - Did: Idle job 23 (Tier A, look-and-record): one thing, two names across the keeper build at 390x844 and 1280x900 on production build 7cbbf5dd; found 17 pairs, worst Archived (282) vs Active hides 282 retired. vs Retired · Archived (Pedigree Retained) vs Sold/Deceased/Cull; wrote findings page, 34 screenshots, docs README row; no code, gate, ceiling or count changed

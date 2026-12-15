@@ -998,6 +998,19 @@ export default defineConfig(() => {
                 priority: 12,
               },
               {
+                // The shared typeable pickers, their placement helper and the species breed table
+                // the Breed picker offers: one module graph shared by the herd animal editor, Bench
+                // Quick Add and the parent picker. Left alone rolldown made each new shared module
+                // its own chunk (`BreedPicker` and `arbaBreeds`), pushing the audit build two chunks
+                // over its ceiling; grouping them with the combobox utility chunk the picker
+                // already imports keeps one lazy chunk for the combobox behaviour, with no boot
+                // chunk added and no new static edge for BenchScreen.
+                name: 'comboboxNav',
+                test: /[\\/]src[\\/](?:utils[\\/](?:comboboxNav|comboboxListPlacement)\.ts|components[\\/](?:BreedPicker|SearchableParentPicker)\.tsx|domain[\\/]arbaBreeds\.ts)$/,
+                includeDependenciesRecursively: false,
+                priority: 13,
+              },
+              {
                 // The sample herd, its purge tool and the database health analyzer: lazy-only code.
                 // Every door to them is an `await import()` (Getting Started, Reload Sample Data,
                 // Diagnostics, the pre-restore inspector), so this chunk loads only when a keeper

@@ -28,6 +28,7 @@ import {
   WorkspaceSnapshot,
   ClearedCarrierRecord,
   isAnimalArchived,
+  isSampleRecordAnimal,
   isSameSpecies,
   nowIsoUtc,
   PREDEFINED_SPECIES_PRESETS,
@@ -921,11 +922,19 @@ export function buildPedigreeImportPreview(
       animalsWithMultipleImagesCount: 0,
       warnings: [
         ...warnings,
-        // A re-import whose rows were all here adds nothing. Said here, beside the counts, so a
-        // keeper cannot mistake a no-op for a failed import.
-        ...(animalsById.size > 0 && matchedExistingByAnimalId.size >= animalsById.size
+        // A re-import whose animals are all here adds nothing — unless those matches are unedited
+        // sample records: those are replaced, so "nothing new" would be false.
+        ...(animalsById.size > 0 &&
+        matchedExistingByAnimalId.size >= animalsById.size &&
+        !Array.from(matchedExistingByAnimalId.values()).some((match) =>
+          isSampleRecordAnimal(match.animal)
+        )
           ? [
-              `Nothing new was added: all ${animalsById.size} rows were already here.`,
+              `Nothing new will be added: all ${animalsById.size} ${
+                animalsById.size === 1
+                  ? 'animal in this file is'
+                  : 'animals in this file are'
+              } already in this workspace.`,
             ]
           : []),
       ],

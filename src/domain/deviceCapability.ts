@@ -13,11 +13,11 @@
  * Runs identically in Web PWA, Node.js tests, and React Native / Expo.
  *
  * Classifies the host device into 5 practical pedigree-workload tiers:
- * - Tier 1: Critical Memory Limit — locked visible on Home & Settings
- * - Tier 2: Low-Memory Baseline (Survival Mode) — closable on Home, persistent in Settings
- * - Tier 3: Mid-Tier Mobile & Tablet — closable on Home & Settings, reopenable from Settings
- * - Tier 4: Modern Mobile & Pro Tablet — closable on Home & Settings, reopenable from Settings
- * - Tier 5: Desktop & Laptop Class — closable on Home & Settings, reopenable from Settings
+ * - Tier 1: Very small phone (up to about 1,000 records) — locked visible on Home & Settings
+ * - Tier 2: Everyday phone (up to about 3,000 records) — closable on Home, persistent in Settings
+ * - Tier 3: Main phone or tablet (up to about 10,000 records) — closable on Home & Settings, reopenable from Settings
+ * - Tier 4: Newer phone or tablet (25,000+ records) — closable on Home & Settings, reopenable from Settings
+ * - Tier 5: Desktop or laptop (large herds and many photos) — closable on Home & Settings, reopenable from Settings
  */
 
 import type { ImageOptimizationPresetId } from './imageOptimizationSpec';
@@ -133,18 +133,18 @@ export const DEVICE_CAPABILITY_TIERS: Record<DeviceCapabilityTierNumber, DeviceT
   1: {
     tier: 1,
     slug: 'critical-low-memory',
-    shortLabel: 'Tier 1 · Below Minimum',
-    title: 'Critical Memory Limit',
-    badgeLabel: 'Tier 1 · High Crash Risk',
+    shortLabel: 'Tier 1 · Very small phone',
+    title: 'Up to about 1,000 records (very small phone)',
+    badgeLabel: 'Tier 1 · Very small phone',
     severity: 'danger',
     targetHardware:
-      '≤1 GB RAM · Legacy or kids phones & tablets (e.g., Fire 7, older 1 GB Android/iPad).',
+      '1 GB of memory (RAM) or less · older or very small phones and tablets (for example, Fire 7, or an older Android or iPad with 1 GB).',
     browserReality:
-      '~50–100 MB JS heap; capped to 1 rolling IDB snapshot, 2 monthly vault copies, and thumbnail-only mirror redundancy.',
+      'The browser gives the app about 50–100 MB of working memory. It keeps 1 recent automatic copy, 2 monthly copies, and only small photo previews in the saved copy.',
     workloadProfile:
-      'Up to ~1,000 records. Heavy .ZIP imports, large raw DB restores, or high-res photos will likely freeze or crash the tab.',
+      'Up to about 1,000 records. Large backup imports, restoring a whole database, or high-resolution photos can freeze or close this tab.',
     cautionNotice:
-      'Below minimum hardware requirements. Tight vault retention (2 monthly · 3 manual · 1 rolling IDB) and thumbnail-light mirrors are enforced; connect a Backup Sync Folder or export backups off-device before heavy imports.',
+      'This device is below the minimum memory the app expects. It keeps only 2 monthly copies, 3 copies you save yourself and 1 recent automatic copy in this browser, with small photo previews. Connect a Backup Sync Folder or export a backup file before large imports.',
     maxRecommendedRecords: 1000,
     recommendedImagePreset: 'compact',
     recommendedDefaultGenerations: 5,
@@ -155,18 +155,18 @@ export const DEVICE_CAPABILITY_TIERS: Record<DeviceCapabilityTierNumber, DeviceT
   2: {
     tier: 2,
     slug: 'survival-baseline',
-    shortLabel: 'Tier 2 · Survival Mode',
-    title: 'Low-Memory Baseline (Survival Mode)',
-    badgeLabel: 'Tier 2 · Low Memory',
+    shortLabel: 'Tier 2 · Everyday phone',
+    title: 'Up to about 3,000 records (everyday phone)',
+    badgeLabel: 'Tier 2 · Everyday phone',
     severity: 'warn',
     targetHardware:
-      '2–3 GB RAM · Budget/older phones & tablets (e.g., Galaxy S7/J-series, iPhone 6, Fire HD 8/10, Galaxy Tab A7 Lite, iPad 6th Gen).',
+      '2–3 GB of memory (RAM) · lower-cost or older phones and tablets (for example, Galaxy S7/J-series, iPhone 6, Fire HD 8/10, Galaxy Tab A7 Lite, iPad 6th Gen).',
     browserReality:
-      '~150–250 MB JS heap; uses compressed vault snapshots, thumbnail-light mirrors, and 2 rolling IDB copies.',
+      'The browser gives the app about 150–250 MB of working memory. It compresses saved copies, keeps only small photo previews, and keeps 2 recent automatic copies in this browser.',
     workloadProfile:
-      'Up to ~3,000 records (~4–5 base animals, 8-gen trees, ~25% compact photos).',
+      'Up to about 3,000 records — roughly 4–5 animals with full 8-generation family trees, with compact photos for about 25% of the photo set.',
     cautionNotice:
-      'Low-memory device detected. Keep local records under ~3,000, use Compact photos, and keep a Backup Sync Folder or off-device export synced (vault trims locally to 3 monthly · 5 manual copies).',
+      'This phone has less working memory. Keep local records under about 3,000, choose Compact photos, and keep a Backup Sync Folder or a backup file saved away from this phone up to date. This browser keeps 3 monthly copies and 5 copies you save yourself.',
     maxRecommendedRecords: 3000,
     recommendedImagePreset: 'compact',
     recommendedDefaultGenerations: 5,
@@ -177,18 +177,18 @@ export const DEVICE_CAPABILITY_TIERS: Record<DeviceCapabilityTierNumber, DeviceT
   3: {
     tier: 3,
     slug: 'standard-mobile',
-    shortLabel: 'Tier 3 · Mid-Tier Mobile',
-    title: 'Mid-Tier Mobile & Tablet',
-    badgeLabel: 'Tier 3 · Mid-Tier Mobile',
+    shortLabel: 'Tier 3 · Main phone or tablet',
+    title: 'Up to about 10,000 records (main phone or tablet)',
+    badgeLabel: 'Tier 3 · Main phone or tablet',
     severity: 'neutral',
     targetHardware:
-      '4 GB RAM · Mainstream phones & mid-range tablets (e.g., Galaxy A10–A20, iPhone 7/8/SE 2, Galaxy Tab A8/A9, iPad 9th Gen).',
+      '4 GB of memory (RAM) · everyday phones and mid-range tablets (for example, Galaxy A10–A20, iPhone 7/8/SE 2, Galaxy Tab A8/A9, iPad 9th Gen).',
     browserReality:
-      '~500 MB JS heap; steady performance for daily workspace logs and pedigree trees.',
+      'The browser gives the app about 500 MB of working memory; steady performance for daily offline records and family trees.',
     workloadProfile:
-      'Up to ~10,000 records (15–20 base animals, 8-gen trees, compressed photos).',
+      'Up to about 10,000 records — roughly 15–20 animals with full 8-generation family trees, with compressed photos.',
     cautionNotice:
-      'Mid-tier mobile hardware detected. Multi-generation pedigrees and compressed photos run reliably; large .ZIP imports may pause briefly.',
+      'This phone or tablet has enough memory for most work. Multi-generation family trees and compressed photos run reliably; large backup imports may pause briefly.',
     maxRecommendedRecords: 10000,
     recommendedImagePreset: 'balanced',
     recommendedDefaultGenerations: 5,
@@ -199,18 +199,18 @@ export const DEVICE_CAPABILITY_TIERS: Record<DeviceCapabilityTierNumber, DeviceT
   4: {
     tier: 4,
     slug: 'modern-mobile',
-    shortLabel: 'Tier 4 · Modern Mobile',
-    title: 'Modern Mobile & Pro Tablet',
-    badgeLabel: 'Tier 4 · Modern Mobile',
+    shortLabel: 'Tier 4 · Newer phone or tablet',
+    title: '25,000+ records (newer phone or tablet)',
+    badgeLabel: 'Tier 4 · Newer phone or tablet',
     severity: 'good',
     targetHardware:
-      '6–8 GB+ RAM · Modern phones & flagship tablets (e.g., Galaxy S20+/A15+, iPhone 11+, Galaxy Tab S8/S9, iPad Air/Pro M-series).',
+      '6–8 GB or more memory (RAM) · newer phones and high-end tablets (for example, Galaxy S20+/A15+, iPhone 11+, Galaxy Tab S8/S9, iPad Air/Pro M-series).',
     browserReality:
-      'Generous mobile JS heap with hardware-accelerated image canvas scaling.',
+      'The browser gives the app plenty of working memory and can resize photos quickly.',
     workloadProfile:
-      '25,000+ records (50+ base animals, 8-gen trees, full compressed photo galleries).',
+      '25,000+ records — 50+ animals with full 8-generation family trees, with full compressed photo galleries.',
     cautionNotice:
-      'Modern mobile or pro tablet hardware detected. Full herds, COI math, and compressed photo galleries run smoothly.',
+      'This newer phone or tablet has plenty of room. Full herds, family-tree inbreeding checks and compressed photo galleries run smoothly.',
     maxRecommendedRecords: 25000,
     recommendedImagePreset: 'balanced',
     recommendedDefaultGenerations: 5,
@@ -221,12 +221,12 @@ export const DEVICE_CAPABILITY_TIERS: Record<DeviceCapabilityTierNumber, DeviceT
   5: {
     tier: 5,
     slug: 'desktop-powerhouse',
-    shortLabel: 'Tier 5 · Desktop / Laptop',
-    title: 'Desktop & Laptop Class',
-    badgeLabel: 'Tier 5 · Desktop / Laptop',
+    shortLabel: 'Tier 5 · Desktop or laptop',
+    title: 'Large herds and many photos (desktop or laptop)',
+    badgeLabel: 'Tier 5 · Desktop or laptop',
     severity: 'good',
     targetHardware:
-      '8–16 GB+ RAM · Windows, Mac, Linux & Chromebook PCs with desktop-class CPUs.',
+      '8–16 GB or more memory (RAM) · Windows, Mac, Linux and Chromebook computers with desktop-class processors.',
     browserReality:
       'Plenty of memory here for the records, the photos and large backup files.',
     workloadProfile:
@@ -274,7 +274,7 @@ export function evaluateWorkloadForTier(
   return evaluateGenericWorkloadForTier(safeTotal, assessment, {
     overLimitAdvice:
       limit !== null && limit > 0
-        ? `Local database size (${safeTotal.toLocaleString('en-US')} records) exceeds this ${assessment.definition.shortLabel} device's ~${limit.toLocaleString('en-US')}-record comfort limit. Enable Compact photos, avoid loading unnecessary photos on printed pedigrees, and keep recent backups exported.`
+        ? `This workspace has ${safeTotal.toLocaleString('en-US')} saved records, which is over the about ${limit.toLocaleString('en-US')} records this device is set up for. Choose Compact photos, avoid loading extra photos on printed pedigrees, and keep recent backups exported.`
         : undefined,
   });
 }

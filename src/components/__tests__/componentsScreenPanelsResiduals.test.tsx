@@ -1501,7 +1501,7 @@ describe('SpeciesDashboardScreen hub backlog', () => {
   it('opens and closes the birth tray and deletes the chore it was opened for', async () => {
     const { data, birthTask } = stalePostBirthFixture();
     const { store } = renderHub({ activeData: data });
-    const record = await screen.findByRole('button', { name: /^Record / });
+    const record = await screen.findByRole('button', { name: 'Record Kindling' });
     fireEvent.click(record);
     expect(record.getAttribute('aria-expanded')).toBe('true');
     fireEvent.click(record);
