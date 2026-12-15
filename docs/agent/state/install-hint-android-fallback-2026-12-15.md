@@ -102,7 +102,7 @@ transition. This is not a real-phone walk.
 - `docs/agent/findings/KEEPER_WALK_SETUP_AND_FIRST_ANIMAL_2026-12-14.md`
 - `docs/agent/state/install-hint-android-fallback-2026-12-15.md`
 
-The wording options page named in the job,
-`docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md`, was absent from the working tree
-and from `origin/main` at `fc145197a`; the note was placed in finding 4 of the keeper walk page
-and on this state page instead. Nothing waits on Kim.
+The wording candidates are in
+[INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md](../findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md).
+Candidate (a)'s Android no-prompt fallback has landed as a stopgap; the tap line and Device Setup
+wording still wait on Kim.

@@ -5,6 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Last-Edited Timestamp:** 2026-12-15
 
+**Stopgap landed:** candidate (a)'s short Android no-prompt fallback `Menu → Install app` (18 characters) has landed as a stopgap in commit `279c849a5`; candidate (b)'s tap line and candidate (c)'s Device Setup wording still wait on Kim.
+
 ## PART 1 — FOR HUMANS
 
 **Status:** wording options only. No app code changed. **Kim picks the final words.** The fix lands in
