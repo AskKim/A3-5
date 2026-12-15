@@ -75,6 +75,14 @@ const STEP_LABELS = ['Farm', 'Species', 'Records'] as const;
 export const FIRST_RUN_CLEAR_NOTICE =
   "If the browser cleared this site's data, your records on this device are gone, and you can load them back only from a backup you exported and saved outside this browser.";
 
+/**
+ * The one plain sentence under the step 1 heading. It says what the step asks for (a name for the
+ * farm) and why (it appears on the dashboard and printed pedigrees), using only what the Name field
+ * and its helper text support.
+ */
+export const STEP_ONE_EXPLANATION =
+  'Name your farm so it appears on your dashboard and printed pedigrees, and you can change it any time in Settings.';
+
 function speciesKey(name: string): string {
   return name.trim().toLowerCase();
 }
@@ -331,7 +339,10 @@ export function GettingStartedScreen({
 
   const closeWelcomeBack = () => setWelcomeBackOpen(false);
 
-  const stepHeading = step === 1 ? 'Name your farm' : step === 2 ? 'Choose your species' : 'Choose how to start';
+  // SETUP-HEADING-STACK-1: step 1 used to stack a second display heading ("Name your farm") under
+  // the page heading before the first field. Step 1 keeps the one page heading and explains the
+  // step in one plain sentence above the Name field; steps 2 and 3 keep their own step headings.
+  const stepHeading = step === 2 ? 'Choose your species' : 'Choose how to start';
   return (
     <section
       ref={sectionRef}
@@ -345,6 +356,8 @@ export function GettingStartedScreen({
         <h1
           id="page-title"
           data-getting-started-heading
+          ref={step === 1 ? headingRef : undefined}
+          tabIndex={step === 1 ? -1 : undefined}
           className="font-display text-2xl sm:text-3xl font-semibold"
         >
           Welcome to The Free Pedigree Project
@@ -408,13 +421,19 @@ export function GettingStartedScreen({
       ) : (
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-6 space-y-4">
         <div className="flex items-start justify-between gap-2">
-          <h2
-            ref={headingRef}
-            tabIndex={-1}
-            className="font-display text-lg font-semibold focus:outline-none min-w-0"
-          >
-            {stepHeading}
-          </h2>
+          {step > 1 ? (
+            <h2
+              ref={headingRef}
+              tabIndex={-1}
+              className="font-display text-lg font-semibold focus:outline-none min-w-0"
+            >
+              {stepHeading}
+            </h2>
+          ) : (
+            <p className="text-xs text-[var(--workspace-muted)] min-w-0">
+              {STEP_ONE_EXPLANATION}
+            </p>
+          )}
           <button
             type="button"
             data-accept-default=""
@@ -428,10 +447,6 @@ export function GettingStartedScreen({
 
         {step === 1 && (
           <div className="space-y-3">
-            <p className="text-xs text-[var(--workspace-muted)]">
-              This name appears on your dashboard and on printed pedigrees. You can change it any
-              time in Settings.
-            </p>
             <label htmlFor={nameInputId} className="block text-xs font-semibold">
               Name
             </label>

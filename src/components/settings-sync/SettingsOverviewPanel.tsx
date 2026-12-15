@@ -45,6 +45,7 @@ import {
 
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { PEDIGREE_APP_CONFIG } from '@app/ModuleHider';
+import { BackControl } from '../BackControl';
 
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
 import { SETTINGS_SECTION_IDS } from './settingsSyncTypes';
@@ -91,6 +92,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
           Section Jump Navigation & Live Status Ribbon
          ========================================================================= */}
       <header className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-3xl p-5 sm:p-6 space-y-4 shadow-xs">
+        {onBackToWorkspace && <BackControl place="All Species" onBack={onBackToWorkspace} />}
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1.5 min-w-0 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[var(--workspace-muted)]">
@@ -120,17 +122,6 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
 
           {/* Open All + Top Subunit Collapse Controls near Title */}
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {onBackToWorkspace && (
-              <button
-                type="button"
-                onClick={onBackToWorkspace}
-                aria-label="Back to your home page"
-                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold inline-flex items-center gap-1.5"
-              >
-                <Settings className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-                Back
-              </button>
-            )}
             <button
               type="button"
               onClick={handleToggleOpenAll}

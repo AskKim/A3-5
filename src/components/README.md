@@ -59,6 +59,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `SampleDataNudges.tsx` | The gentle sample-data reminder: names species with real records beside samples on Home, and warns before an export that sample animals are included — dismissible, never a block. |
 | `SampleDataModuleNote.tsx` | The one line a module hidden by the MVP cut shows in its empty state: this module has no sample data, because the herd fills Herd, Breeding, Tasks and Shows only. Shared so ten screens cannot drift into ten wordings (decision `2026-12-12-hidden-modules-stay-empty-with-a-note`). |
 | `RouteHeading.tsx` | Renders the single page `<h1>` for the routes whose screens have no heading of their own, and drives the route title/focus chrome. |
+| `BackControl.tsx` | The one way back on every keeper-facing sub-screen: a 44 px control at the top-left of the screen's top bar, labeled `Back` or `Back to <Place>` by the one label rule (`backControlLabel`). |
 | `SpeciesDashboardScreen.tsx` | The at-a-glance hub for one species: pregnancies, today's chores, what needs attention. |
 | `GeneticsScreen.tsx` | The Genetics Lab: carrier status across the herd, the coat sandbox and predicted pairing outcomes. |
 | `TasksScreen.tsx` | The task list: open chores first, add, tick off, delete, and open the animal a chore belongs to. |
@@ -354,7 +355,6 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `pedigree/usePedigreeScreenBindings.tsx` | Every hook, handler, memo, probe, ref and lock behind the pedigree explorer, returned as typed bindings the panels take a slice of. |
 | `pedigree/PedigreeControlsPanel.tsx` | The pedigree controls toolbar: subject picker, 3–8 generation depth, zoom, export entries, the conflict alert, the retained soft warning and the ARBA readiness banner. |
 | `pedigree/PedigreeCanvas.tsx` | The pinch-to-zoom Bezier chart itself: node cards, genotype and flag overlays, connector paths, branch expanders, loading skeletons and the subject card. |
-| `pedigree/PedigreeBreadcrumb.tsx` | The back button and trail of previously explored pedigree subjects. |
 | `pedigree/PedigreeOffspringStrip.tsx` | The quick jump strip of the subject's offspring, with their sex and tattoo. |
 | `pedigree/PedigreeFounderAnalytics.tsx` | The lazily loaded founder-contribution and heritability panel, behind its own route error boundary. |
 | `pedigree/PedigreeLinkParentDialog.tsx` | The assign-parent dialog: candidate list, archived toggle, search, inline create form and footer. |

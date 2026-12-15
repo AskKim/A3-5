@@ -12,7 +12,8 @@
  */
 import React, { Suspense, useState } from 'react';
 import type { ComponentProps, ComponentType, Dispatch, FormEvent, LazyExoticComponent, SetStateAction } from 'react';
-import { AlertCircle, AlertTriangle, Archive, ArchiveRestore, ArrowLeft, ArrowRightLeft, Award, CheckCircle2, Edit3, FileText, GitFork, Maximize2, Plus, Printer, RotateCcw, ShieldAlert, Tag } from 'lucide-react';
+import { AlertCircle, AlertTriangle, Archive, ArchiveRestore, ArrowRightLeft, Award, CheckCircle2, Edit3, FileText, GitFork, Maximize2, Plus, Printer, RotateCcw, ShieldAlert, Tag } from 'lucide-react';
+import { BackControl } from '../BackControl';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type {
@@ -257,14 +258,7 @@ export function AnimalProfileView({
     <>
 <div className="space-y-4">
   <div className="flex flex-wrap items-center justify-between gap-3">
-    <button
-      type="button"
-      onClick={() => store.setSelectedAnimalId(null)}
-      className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
-    >
-      <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-      Back to {speciesProfile.name} Herd
-    </button>
+    <BackControl onBack={() => store.setSelectedAnimalId(null)} />
 
     <div className="flex flex-wrap items-center gap-2">
       {/* A finished hard cull is final: no restore control, and the line below says which archive it is. */}
