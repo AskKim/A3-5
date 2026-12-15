@@ -173,8 +173,7 @@ describe('species selector sort comparators', () => {
           _rev: 1,
         }),
       ],
-      'Rabbit',
-      []
+      'Rabbit'
     );
     expect(out.map((t) => t.id)).toEqual(['t1', 't2', 't3']);
   });

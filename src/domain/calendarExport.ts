@@ -37,6 +37,7 @@ import {
   SpeciesProfile,
   stripAnimalNamePrefix,
   todayDateIso,
+  linkedAnimalStatusLabel,
 } from './models';
 
 export const CALENDAR_ALARM_LEAD_OPTIONS: Array<{ minutes: number; label: string }> = [
@@ -828,7 +829,6 @@ export function buildMultiSpeciesAgenda(params: {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(task.dueDateIso || '')) continue;
     const spKey = (task.species || '').trim().toLowerCase();
     if (!addedSpeciesKeys.has(spKey)) continue;
-    if (task.linkedAnimalId && archivedIds.has(task.linkedAnimalId)) continue;
     if (task.dueDateIso > cutoffIso) continue;
 
     exportableTasks.push(task);
@@ -838,13 +838,20 @@ export function buildMultiSpeciesAgenda(params: {
 
     const formattedTitle = formatSystemTaskTitle(task, params.calendarSync, context);
     const spName = profileByKey.get(spKey)?.name || task.species;
+    const linkedAnimal = task.linkedAnimalId
+      ? params.animals.find((animal) => animal.id === task.linkedAnimalId)
+      : undefined;
+    const animalStatus = linkedAnimalStatusLabel(linkedAnimal);
+    const animalMark = animalStatus
+      ? ` · ${task.linkedAnimalName || linkedAnimal?.name || 'Linked animal'} · ${animalStatus}`
+      : '';
     items.push({
       id: `agenda-task-${task.id}`,
       kind: 'task',
       species: spName,
       dueDateIso: task.dueDateIso,
       title: formattedTitle || task.title,
-      subtitle: `${spName} · ${task.category} · ${task.priority} priority`,
+      subtitle: `${spName} · ${task.category} · ${task.priority} priority${animalMark}`,
       isOverdue: task.dueDateIso < params.todayIso,
       isDueToday: task.dueDateIso === params.todayIso,
       task,

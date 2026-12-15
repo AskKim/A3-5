@@ -449,6 +449,41 @@ describe('HomeSpeciesScreen — card alerts', () => {
     expect(handlers.onIgnoreTaskAlerts).toHaveBeenCalledWith(['t-rabbit']);
   });
 
+  it('keeps a chore linked to a sold animal in the due alert, open count and agenda', () => {
+    const base = baseSnapshot();
+    const snapshot = baseSnapshot({
+      animals: [
+        ...base.animals,
+        makeAnimal('sold-clover', {
+          species: 'Rabbit',
+          name: 'Clover',
+          status: 'Sold',
+          archived: true,
+        }),
+      ],
+      tasks: [
+        ...base.tasks,
+        makeTask({
+          id: 't-clover',
+          species: 'Rabbit',
+          title: 'Clover health check',
+          linkedAnimalId: 'sold-clover',
+          linkedAnimalName: 'Clover',
+        }),
+      ],
+    });
+    renderHome({ snapshot });
+    const card = cardFor('Rabbit');
+    expect(within(card).getByText('2 Due / Overdue Tasks')).toBeTruthy();
+    expect(within(card).getByText(/Clover health check/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Workspace Agenda/ }));
+    const agendaRow = screen
+      .getByRole('button', { name: 'Complete task Clover health check' })
+      .closest('li') as HTMLElement;
+    expect(within(agendaRow).getByText(/Sold/)).toBeTruthy();
+  });
+
   it('says how many due chores the card alert leaves out', () => {
     const snapshot = baseSnapshot({
       tasks: [

@@ -262,7 +262,7 @@ describe('HerdScreen cold-store bundle stub', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Open cold store' }));
-    expect(await screen.findByRole('dialog', { name: /Cold store/ })).toBeTruthy();
+    expect(await screen.findByRole('dialog', { name: /Offloaded animals/ })).toBeTruthy();
   });
 });
 

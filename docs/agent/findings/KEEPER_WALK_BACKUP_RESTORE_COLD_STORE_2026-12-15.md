@@ -85,6 +85,13 @@ the section heading `Downloadable System Archives (Off-Device Storage)`. The app
 "Downloads", does not say to copy the file to another device or drive, and uses two verbs
 (`Saved` for ZIP, `Downloaded` for JSON).
 
+**Fixed (copy landing, 2026-12-15).** The heading is now `Downloadable System Archives`, with one
+plain line: `Each file goes to your browser's Downloads folder. On a phone, open Files → Downloads
+to find it. Copy the file to another device or drive for a copy off this phone.` Every hub export
+toast now starts `Saved <file> to your browser's Downloads folder (...)` for the complete ZIP,
+timestamped JSON, records-only JSON, photos ZIP, raw SQLite and CSV. Screenshots `01`–`04` in
+[`docs/agent/state/backup-destination-and-cold-store-2026-12-15/`](../state/backup-destination-and-cold-store-2026-12-15/).
+
 ### 2. Restore into an empty workspace on a new phone
 
 I opened a second browser profile (a clean Playwright context with the same preview sign-in cookie
@@ -232,6 +239,18 @@ icon with no visible text. The prompt's `Any sire/dam pedigree lineage links sta
 lightweight Pedigree Reference stub` was not true for this case: the toast said `0 retained` even
 though Flint was the sire in the `Flint × Juniper` breeding.
 
+**Fixed (copy landing, 2026-12-15).** The keeper copy now names the place in plain words. The
+offload dialog title is `Offload Flint?`, the card heading is `Offload full photos and care logs?`,
+and the paragraph says offloaded animals leave the active herd and gives the way back: `To bring
+one back, open Import / Export Hub → Offloaded animals, then press Restore to Active.` The toast
+says `Offloaded 1 animal from your herd. To get it back, open Import / Export Hub → Offloaded
+animals, then press Restore to Active.` The hub button is `Offloaded animals (1 · 1 animal)`. The
+modal title is `Offloaded animals`; its subtitle says the cold store holds animals you offloaded
+from your herd, that their photos and care logs stay in this browser, to press Restore to Active
+to bring one back, and that clearing site data removes them. `Download` is now visible text. The
+stale stub claim and the `OPFS /cold` / `.cold.zip` words are gone from this copy. Screenshots
+`05`–`12` in the same folder.
+
 I pressed **Restore to Active**. The app said:
 
 > `Restored 1 animal(s), 1 photo(s), and 0 care log(s) from the cold store.`
@@ -269,8 +288,11 @@ Flint nor his photo.
    merge everything back`, `Download a complete .ZIP backup ... to safeguard your records, database,
    and images`, and `Protected & Current / Last: Dec 15, 2026, 2:19 AM (.JSON)`. The new-phone
    restore gives `4 animals`, `0 photos`, `Cold store (0)` with no warning. This is the promise the
-   whole app rests on and it is not kept for offloaded records. Not fixed here (the fix is to carry
-   cold-store bundles in the archive and JSON, or warn before export).
+   whole app rests on and it is not kept for offloaded records. **Fixed 2026-12-15 on main** by the
+   cold-store export landing (commits `a0772bace` and `90d2e8040`; state page
+   [`docs/agent/state/backup-cold-store-export-2026-12-15.md`](../state/backup-cold-store-export-2026-12-15.md)):
+   ZIP and JSON exports now carry cold-store animals, photos and care logs, and a restore releases
+   the cold-store flag so they land in the active herd.
 
 2. **"Off-Device Storage" and the export messages do not say where the file is or that it must be
    copied off the phone.** Screen: Hub `Downloadable System Archives (Off-Device Storage)`. Words:
@@ -278,9 +300,13 @@ Flint nor his photo.
    `Downloaded pedigree-full-backup-2026-12-15-020913.json (5 animals, 1 embedded photos).` The
    file lands in the browser's downloads (Downloads/Files on a phone); the screen never says
    `Downloads`, never says to copy it to another device or drive, and counts 5 animals/1 photo.
-   The only safety copy the app makes on a replace is the local vault snapshot (`A safety backup of
+   The only safety copy the app makes on a replace is    the local vault snapshot (`A safety backup of
    your current workspace is saved first.`), which lives in the same browser storage this app's
-   own pages say can be cleared; it is not an exported file. Not fixed.
+   own pages say can be cleared; it is not an exported file. **Copy fixed 2026-12-15 (commit
+   `31ab4995c`):** the hub now names the browser's Downloads folder and the phone path Files →
+   Downloads, asks the keeper to copy the file to another device or drive, and every export toast
+   names the browser's Downloads folder. The safety-backup wording and the counts above are
+   unchanged.
 
 3. **Offloading a sire with a breeding retained 0 Pedigree Reference stubs and left a dangling
    reference.** Screen: Herd after offload; word `Offloaded 1 animal to the cold store (0 retained
@@ -295,7 +321,11 @@ Flint nor his photo.
    1 bundle, 1 animal, 1 photo, 0 care logs; after offload `0 retained` stubs meant Flint could
    not be opened from Herd; the only path back was Hub → `Cold store (1 · 1 animals)` → `Restore
    to Active`. The per-bundle download is an icon with only an aria-label; nothing says a browser
-   site-data clear takes the cold store with it. Not fixed.
+   site-data clear takes the cold store with it. **Copy fixed 2026-12-15 (commit `31ab4995c`):**
+   the prompt, toast, hub button (`Offloaded animals (1 · 1 animal)`) and modal now use plain
+   offloaded-animal words, give the path back, say the bundles stay in this browser and why a
+   site-data clear removes them, and show `Download` text on the download button. The stub-count
+   defect in finding 3 is unchanged.
 
 5. **Shows are hidden from the keeper and absent from the restore preview's own counts.** Screen:
    `/shows/` shows `A link asked for Shows & Events, which is switched off on this device, so the
@@ -351,6 +381,15 @@ appear only when `hasWorkspaceDataToProtect(snapshot)` is true in
 replace test still sees the sentence. Branch commit: see the wire entry for this job.
 
 ## PART 2 — FOR AI / DEVELOPERS
+
+Copy landing 2026-12-15 (commit `31ab4995c`, branch `freebuff/d22dbb5a3ea1db88b1d9cc19`): fixed
+walk sections 1 and 5 (export destination and cold-store keeper wording) with tests updated in the
+same landing; state page
+`docs/agent/state/backup-destination-and-cold-store-2026-12-15.md` and screenshots `01`–`12` under
+`docs/agent/state/backup-destination-and-cold-store-2026-12-15/`. Finding 3 (dangling pedigree
+reference) was not changed; finding 1 (cold-store animals missing from exports) is fixed on main
+by the cold-store export landing named above. On the merged tree the 13 touched test files plus
+main's two cold-store export suites passed 15 files / 331 tests.
 
 Environment: worktree `/workspace/chats/24f845e9c2bb266b34a7ce70`, branch
 `freebuff/24f845e9c2bb266b34a7ce70`, dev server `vite --host 0.0.0.0 --port 3004` on base `HEAD`

@@ -337,7 +337,9 @@ describe('backup downloads', () => {
     expect(chunks).toBeTruthy();
     expect(mimeType).toBe('application/json');
     await waitFor(() => expect(recordBackupExport).toHaveBeenCalledWith('json', fileName));
-    expect((await screen.findByRole('status')).textContent).toMatch(/Downloaded pedigree-full-backup/);
+    expect((await screen.findByRole('status')).textContent).toMatch(
+      /Saved pedigree-full-backup.*to your browser's Downloads folder/
+    );
   });
 
   it('writes the records-only JSON without photos', async () => {
@@ -910,7 +912,7 @@ describe('encrypted exports and archive guards', () => {
     expect(content).not.toMatch(/"animals"\s*:\s*\[/);
     await waitFor(() => expect(recordBackupExport).toHaveBeenCalledWith('json', fileName));
     expect((await screen.findByRole('status')).textContent).toMatch(
-      /Downloaded encrypted pedigree-full-backup/
+      /Saved encrypted pedigree-full-backup.*to your browser's Downloads folder/
     );
     expect(downloaded.textChunks).toHaveLength(0);
   });
@@ -926,7 +928,7 @@ describe('encrypted exports and archive guards', () => {
     expect(fileName).toMatch(/^pedigree-records-only-[\d-]+-encrypted\.json$/);
     expect((JSON.parse(content) as { payloadKind: string }).payloadKind).toBe('json_backup');
     expect((await screen.findByRole('status')).textContent).toMatch(
-      /Downloaded encrypted lightweight records-only JSON/
+      /Saved encrypted lightweight records-only JSON to your browser's Downloads folder/
     );
   });
 
