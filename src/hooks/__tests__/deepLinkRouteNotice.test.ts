@@ -60,9 +60,12 @@ describe('routeHintFromPathname', () => {
 });
 
 /** Mounts the real hydration hook against an in-memory adapter and a given address. */
-function mountBootAt(url: string) {
+function mountBootAt(url: string, setupCompleted = false) {
   window.history.replaceState({}, '', url);
   const snapshot = makeEmptySnapshot();
+  if (setupCompleted) {
+    snapshot.settings = { ...snapshot.settings, setupCompletedAt: '2026-01-01T00:00:00.000Z' };
+  }
   const adapter = {
     engineName: 'sqlite-wasm',
     initialize: vi.fn(async () => snapshot),
@@ -102,7 +105,7 @@ afterEach(() => {
 
 describe('the startup notice follows the screen that opened', () => {
   it('opens ?route=herd without a refused-link banner', async () => {
-    const { setRoute, setStatusMessage } = mountBootAt('/?route=herd');
+    const { setRoute, setStatusMessage } = mountBootAt('/?route=herd', true);
 
     await waitFor(() => expect(setRoute).toHaveBeenCalledWith('herd'));
     // The bug: Herd rendered and the banner said Herd could not be opened. An accepted address
@@ -113,7 +116,7 @@ describe('the startup notice follows the screen that opened', () => {
   it('opens `?route=shows` without a refused-link banner now that Shows has its own address', async () => {
     setSandboxModuleOverride('shows', 'active');
     try {
-      const { setRoute, setStatusMessage } = mountBootAt('/?route=shows');
+      const { setRoute, setStatusMessage } = mountBootAt('/?route=shows', true);
 
       await waitFor(() => expect(setRoute).toHaveBeenCalledWith('shows'));
       expect(setStatusMessage).not.toHaveBeenCalled();
