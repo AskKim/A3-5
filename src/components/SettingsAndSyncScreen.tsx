@@ -218,7 +218,7 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
               <button
                 type="button"
                 onClick={() => onOpenImportExportHub('sync')}
-                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white text-[11px] font-semibold"
+                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold"
               >
                 Review Sync in Hub
               </button>

@@ -166,6 +166,8 @@ function everyFieldBreeding(): BreedingRecord {
     ultrasoundResult: 'Positive',
     ultrasoundFetalCount: 7,
     ultrasoundProjectedDueIso: '2026-02-11',
+    palpationResult: 'Unsure',
+    palpationDateIso: '2026-01-20',
     litterWeightMilestones: [
       {
         id: 'lwm-1',

@@ -433,7 +433,7 @@ export function WipedStorageRecoveryModal({
                   type="button"
                   disabled={busyAction !== null}
                   onClick={() => void handleReset(confirmReset)}
-                  className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-terracotta)] text-white text-xs font-semibold disabled:opacity-50"
+                  className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-xs font-semibold disabled:opacity-50"
                 >
                   {busyAction === 'fresh'
                     ? 'Initializing...'

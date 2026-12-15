@@ -130,4 +130,25 @@ describe('snapshot round trip through the restore check', () => {
       })
     ).toBe(false);
   });
+
+  it('keeps a breeding palpation result and date through SQLite', () => {
+    db = new SQL.Database();
+    db.run(PEDIGREE_SQLITE_SCHEMA);
+    const loaded = buildFullPredefinedSampleSnapshot() as WorkspaceSnapshot;
+    const base = loaded.breedings[0];
+    if (!base) throw new Error('sample has no breeding');
+    const target = {
+      ...base,
+      palpationResult: 'Probably not' as const,
+      palpationDateIso: '2026-12-15',
+    };
+    upsertSettingsRow(db, loaded.settings);
+    for (const row of loaded.speciesProfiles) upsertSpeciesRow(db, row);
+    for (const row of loaded.animals) upsertAnimalRow(db, row);
+    upsertBreedingRow(db, target);
+    const committed = readSnapshotFromDatabase(db, undefined, { safeParseJson });
+    const read = committed.breedings.find((b) => b.id === target.id);
+    expect(read?.palpationResult).toBe('Probably not');
+    expect(read?.palpationDateIso).toBe('2026-12-15');
+  });
 });

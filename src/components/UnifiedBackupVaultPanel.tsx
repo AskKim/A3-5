@@ -405,7 +405,7 @@ export function UnifiedBackupVaultPanel({
                         type="button"
                         disabled={isBusy}
                         onClick={() => void handleRestoreOpfs(item.key)}
-                        className="min-h-[44px] sm:min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta)] text-white text-[11px] font-semibold whitespace-nowrap disabled:opacity-50"
+                        className="min-h-[44px] sm:min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold whitespace-nowrap disabled:opacity-50"
                       >
                         {isBusy ? 'Restoring...' : 'Confirm Restore'}
                       </button>
@@ -500,7 +500,7 @@ export function UnifiedBackupVaultPanel({
                         type="button"
                         disabled={isBusy}
                         onClick={() => void handleRestoreRolling(rb.key)}
-                        className="min-h-[44px] sm:min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta)] text-white text-[11px] font-semibold whitespace-nowrap disabled:opacity-50"
+                        className="min-h-[44px] sm:min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold whitespace-nowrap disabled:opacity-50"
                       >
                         {isBusy ? 'Restoring...' : 'Confirm Restore'}
                       </button>

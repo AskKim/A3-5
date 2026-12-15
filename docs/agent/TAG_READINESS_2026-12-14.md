@@ -204,11 +204,18 @@ the tag.
 
 ### 3. What is not proven
 
-- **No real-phone pass is recorded today.** The four tick boxes in
-  [`PHONE_TEST_LIST.md`](./PHONE_TEST_LIST.md) are empty. `V3_TAG.md` says the patches for the
-  2026-12-13 data-loss and database failures went out and were not retested on the phones. Both
-  2026-12-14 walks are desktop Chromium 159 on Linux. **The device bar in `V3_TAG.md` is therefore
-  not met, and a desktop browser is not a phone.**
+- **The Galaxy A16 short chain is done; the iPhone 15 checks are not in the repo.** On 2026-12-15
+  Kim ran the short chain on the Galaxy A16 and reported it fully done: open the app, add a sire and a
+  dam, log a breeding, read Bred and Due on the calendar, add kits with both parents, check a kit's
+  pedigree, close and reopen the app, and confirm it all survived. *Kim's word.* Separately, a
+  different set of checks ran on the iPhone 15 on 2026-12-15 after the overnight patch made it stable;
+  the detail of those checks is Bea's record and is not in the repo yet, so no specific iPhone 15 check
+  is named here. The four Storage Stress pass boxes in
+  [`PHONE_TEST_LIST.md`](./PHONE_TEST_LIST.md) stay unticked, because the short chain did not run that
+  list; build, state and time were not recorded. **The device bar in `V3_TAG.md` is therefore partly
+  met at most: the A16 short chain shows the chain's records survived close and reopen on that phone,
+  while the database failures and the iPhone 15 side are not proven in the repo. A desktop browser is
+  not a phone.** Both 2026-12-14 walks are desktop Chromium 159 on Linux.
 - **The sample-data counts moved between the two walks and no page explains why.** The release walk
   saw Rabbit 326 / Goat 325; the tag walk, one landing later, saw Rabbit 327 / Goat 326 / Alpaca 358.
   Both walks' arithmetic is right (`653 = 327 + 326`; `1,011 = 327 + 326 + 358`), and
@@ -265,7 +272,7 @@ the tag.
 - **The tag itself.** No agent creates or pushes a release tag, and no run may call the tag made.
 - **The live deploy.** `AskKim/Pedigree` is the live repo; its `release` branch serves the site and
   agents have no write rights there. Nothing on this page touches it.
-- **The device bar.** Whether to tag with no phone pass recorded is Kim's call, not an agent's.
+- **The device bar.** Whether to tag now, with the Galaxy A16 short chain done on 2026-12-15 and the iPhone 15 checks detailed only in Bea's record (not in the repo yet), is Kim's call, not an agent's.
 - **Money.** Kim answered on 2026-12-15 11:51 CST that most money fields belong with the hidden
   economics module and fields with no screen yet wait on economics being set up. One piece stays
   open: `Stud / Service Fee` on the litter update page belongs with breeding, and she has not

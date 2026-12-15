@@ -123,6 +123,11 @@ export function SpeciesBreedingsBlock({
                     {b.liveCount > 0
                       ? ` · ${b.liveCount} live ${speciesProfile.offspringLabel}s`
                       : ''}
+                    {b.palpationResult
+                      ? ` · Palpation: ${b.palpationResult}${
+                          b.palpationDateIso ? ` (${formatReadableDate(b.palpationDateIso)})` : ''
+                        }`
+                      : ''}
                   </div>
                   {staleCount > 0 && (
                     <button

@@ -57,6 +57,7 @@ import {
   normalizeMileageTripPurpose,
   normalizeCullKind,
   normalizeOwnershipType,
+  normalizePalpationResult,
   normalizePeltGrade,
   normalizePreferredContactMethod,
   normalizeProcessingStatus,
@@ -629,6 +630,8 @@ export function mapBreedingRow(
     ultrasoundResult: normalizeUltrasoundResult(r.ultrasound_result),
     ultrasoundFetalCount: ctx.finiteNonNeg(r.ultrasound_fetal_count, 0),
     ultrasoundProjectedDueIso: String(r.ultrasound_projected_due_iso || ''),
+    palpationDateIso: String(r.palpation_date_iso || ''),
+    palpationResult: normalizePalpationResult(r.palpation_result),
     litterWeightMilestones: normalizeLitterWeightMilestones(
       ctx.safeArray(
         ctx.safeParseJson(
