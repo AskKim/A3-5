@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 02:52 CST — bo
+
+- Did: Fixed finding 6 of the keeper backup/cold-store walk by the preferred include path: ZIP and JSON exports now carry cold-store animals, their photos, care logs and cold-store flag; a restore releases the flag so a new phone lands each animal in the active herd with the same id and ARBA registration number. Corrected the ZIP README and hub copy to name cold-store contents, wrote state page docs/agent/state/backup-cold-store-export-2026-12-15.md, and added failing-first zip/json/restore/hub tests.
+- Ref: Commits a0772bace and 90d2e8040; 22 files / 294 focused tests pass; tsc, build, verify:chunks on the keeper build (base /) entry 380,432 B against the 372 KiB budget and boot 25 chunks / 1,203 KiB; verify:gates and audit:docs pass. main tip 4a6f1cc87 CI is green and merged cleanly into this branch.
+- Do not repeat: Nothing waits on Kim; next is queueing with npm run land and watching the train.
+
 ### 2026-12-15 01:10 CST — bo
 
 - Did: Walked Tasks and reminders end to end at 390x844 and 1280x900 from a fresh workspace (Tasks Walk, Rabbit, Briar and Clover): found and fixed three small defects (sticky Linked animal and due date after save, Settings calendar count/export including an archived-animal chore, Home due alert missing a +N more count), wrote docs/agent/findings/KEEPER_WALK_TASKS_AND_REMINDERS_2026-12-15.md with screenshots in docs/agent/state/, added register rows for the reminder firing promise, archived/sold/deleted linked chores and Tasks status words, and closed plan row C5 with verify:landing-tree proof and scripts/land.mjs corrected to scripts/land.ts.
