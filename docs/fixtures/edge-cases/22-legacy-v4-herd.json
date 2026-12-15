@@ -1,0 +1,113 @@
+{
+  "version": 4,
+  "exportedAtIsoUtc": "2025-02-10T09:00:00.000Z",
+  "profile": {
+    "warrenName": "Edge Legacy Rabbitry",
+    "breederName": "Edge Legacy",
+    "preferredUnit": "lbs_oz",
+    "defaultSpecies": "Rabbit"
+  },
+  "speciesConfigs": [
+    {
+      "id": "species-rabbit",
+      "name": "Rabbit",
+      "gestationDays": 31,
+      "maleLabel": "Buck",
+      "femaleLabel": "Doe",
+      "offspringLabel": "Kit"
+    }
+  ],
+  "animals": [
+    {
+      "id": "legacy-buck",
+      "earTag": "LH-101",
+      "name": "Alder",
+      "species": "Rabbit",
+      "breed": "New Zealand Red",
+      "variety": "Red",
+      "sex": "Buck",
+      "status": "Active",
+      "birthDateMillis": 1710460800000,
+      "weightGrams": 4300,
+      "registrationNumber": "ARBA-24-0111",
+      "sireId": "",
+      "damId": "",
+      "notes": "Invented record for the legacy v4 fixture."
+    },
+    {
+      "id": "legacy-doe",
+      "earTag": "LH-102",
+      "name": "Birch",
+      "species": "Rabbit",
+      "breed": "New Zealand Red",
+      "variety": "Red",
+      "sex": "Doe",
+      "status": "Active",
+      "birthDateMillis": 1713571200000,
+      "weightGrams": 3900,
+      "registrationNumber": "ARBA-24-0112",
+      "sireId": "",
+      "damId": "",
+      "notes": "Invented record for the legacy v4 fixture."
+    },
+    {
+      "id": "legacy-kit",
+      "earTag": "LH-103",
+      "name": "Cedar",
+      "species": "Rabbit",
+      "breed": "New Zealand Red",
+      "variety": "Red",
+      "sex": "Doe",
+      "status": "Active",
+      "birthDateMillis": 1734652800000,
+      "weightGrams": 2100,
+      "registrationNumber": "ARBA-24-0120",
+      "sireId": "legacy-buck",
+      "damId": "legacy-doe",
+      "notes": "Invented record for the legacy v4 fixture."
+    }
+  ],
+  "animalPhotos": [
+    {
+      "id": "legacy-photo-1",
+      "species": "Rabbit",
+      "animalId": "legacy-doe",
+      "isPrimary": true,
+      "sortOrder": 0,
+      "caption": "Placeholder photo",
+      "originalFileName": "placeholder.png",
+      "mimeType": "image/png",
+      "width": 1,
+      "height": 1,
+      "originalBytes": 68,
+      "storedBytes": 68,
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+      "thumbnailDataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+    }
+  ],
+  "breedings": [
+    {
+      "id": "legacy-breeding-1",
+      "species": "Rabbit",
+      "sireId": "legacy-buck",
+      "damId": "legacy-doe",
+      "bredDateMillis": 1738108800000,
+      "expectedDueDateMillis": 1740787200000,
+      "status": "Confirmed Pregnant",
+      "notes": "Legacy fixture pairing."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "legacy-task-1",
+      "species": "Rabbit",
+      "title": "Check water bottles",
+      "category": "Care",
+      "priority": "Normal",
+      "dueDateMillis": 1739577600000,
+      "linkedAnimalId": "legacy-doe",
+      "linkedBreedingId": "legacy-breeding-1",
+      "completed": false
+    }
+  ]
+}

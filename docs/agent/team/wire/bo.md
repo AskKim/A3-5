@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 04:02 CST — bo
+
+- Did: Added legacy v4 fixture docs/fixtures/edge-cases/22-legacy-v4-herd.json (three invented rabbits with ARBA numbers, one placeholder photo, one breeding, one task; shape sourced from parser history commit 1345ef9c2) and failing-first restore test.
+- Ref: Test restores the fixture through the real reader, inspector and replace restore; 9 focused suites 92 tests, tsc, build, verify:chunks, verify:gates and audit:docs pass.
+- Do not repeat: Green origin/main tip and CI before npm run land; no feature code changed.
+
 ### 2026-12-15 03:50 CST — bo
 
 - Did: Fixed finding 3 of the Tasks and reminders walk: every chore row on the Tasks screen now says its state in words beside the colour (Overdue: Dec 10, 2026, Today: Dec 15, 2026, Completed badge, No due date; upcoming Due ... matching the hub) and the tick button's accessible name carries the same word; removed the finished copy-tasks-status-words register row, marked finding 3 fixed, wrote docs/agent/state/fix-tasks-status-words-2026-12-15.md and saved the Tasks list screenshots at 390x844 and 1280x900 under docs/agent/state/.
@@ -30,10 +36,16 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Commit 3d7e984d8 on branch freebuff/922d914d0edc9d6a80470fa3; npm run audit:docs -- --check, npm run verify:readmes, npm run verify:dual-audience and npm run verify:gates all PASS.
 - Do not repeat: Fresh chats must read the reply-shape block before writing; landing waits for main tip CI green. Nothing waits on Kim.
 
+### 2026-12-15 03:29 CST — bo
+
+- Did: Fixed export destination copy and cold-store keeper wording from the 2026-12-15 cold-store walk (sections 1 and 5): the hub heading is Downloadable System Archives with a plain line naming the browser's Downloads folder, Files → Downloads on a phone and a copy step; every hub export toast says Saved <file> to your browser's Downloads folder; the offload toast and prompt say animals leave the active herd and give Import / Export Hub → Offloaded animals → Restore to Active; the hub button and modal are named Offloaded animals with the path back, browser-storage and site-data-clear note, and visible Download text.
+- Ref: Commit 31ab4995c; state page docs/agent/state/backup-destination-and-cold-store-2026-12-15.md and 12 screenshots at 390x844 and 1280x900; finding page updated; 13 touched test files 318 tests passed, npx tsc --noEmit, npm run build, verify:chunks, verify:gates and audit:docs --check all pass.
+- Do not repeat: Nothing waits on another author; lands when main CI is green. Finding 3 (stub count) remains open; main carries the cold-store export fix from the 03:12-03:29 landing.
+
 ### 2026-12-15 03:12 CST — bo
 
 - Did: Ran the Windows installer workflow on main: run 49496763600 failed at the PWA build because workflow-level NODE_ENV=production made npm ci skip devDependencies ('vite' is not recognized); fixed by scoping NODE_ENV to the build step (f6bbbc4e1, landed 0c5add47b). Run 49497538348 compiled Rust and the NSIS .exe, then failed at MSI because WiX rejects the alpha.3 pre-release; fixed with bundle.windows.wix.version 0.1.0.3 (dad5f8c85, landed 4ded958a8). Run 49501968556 on 4ded958a8 succeeded and uploaded windows-installer-nsis, windows-installer-msi and windows-portable-zip.
-- Ref: Run 49501968556 https://github.com/AskKim/A3-5/actions/runs/49501968556 success on main 4ded958a8; artifacts contain The Free Pedigree Project_0.1.0-alpha.3_x64-setup.exe, The Free Pedigree Project_0.1.0-alpha.3_x64_en-US.msi and pedigree-desktop-windows.zip; sizes are on the state page docs/agent/state/windows-installer-build-2026-12-15.md; no release or tag created.
+- Ref: Run 49501968556 https://github.com/AskKim/A3-5/actions/runs/49501968556 success on main 4ded958a8; artifacts contain The Free Pedigree Project_0.1.0-alpha.3_x64-setup.exe, The Free Pedigree Project_0.1.0-alpha.3_x64-en-US.msi and pedigree-desktop-windows.zip; sizes are on the state page docs/agent/state/windows-installer-build-2026-12-15.md; no release or tag created.
 - Do not repeat: Runtime checks still need a real Windows launch (A4 print measurement, showDirectoryPicker, OCR, camera, Back/Forward); Kim still adds http://127.0.0.1:45871/oauth/callback to the existing Google OAuth client before Google sign-in can be tested.
 
 ### 2026-12-15 03:01 CST — bo

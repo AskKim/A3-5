@@ -31,7 +31,7 @@ describe('the complete-archive saved line (BIND-1)', () => {
     });
 
     expect(line).toBe(
-      'Saved pedigree-archive-2026-12-14-0617.zip (12 animals · 5 photo files · 2 Binder .HTM files · 412 KiB).'
+      "Saved pedigree-archive-2026-12-14-0617.zip to your browser's Downloads folder (12 animals · 5 photo files · 2 Binder .HTM files · 412 KiB)."
     );
   });
 
@@ -54,7 +54,7 @@ describe('the complete-archive saved line (BIND-1)', () => {
     });
 
     expect(line).toBe(
-      'Saved encrypted pedigree-archive-2026-12-14-0617.zip (12 animals · 5 photo files · 412 KiB).'
+      "Saved encrypted pedigree-archive-2026-12-14-0617.zip to your browser's Downloads folder (12 animals · 5 photo files · 412 KiB)."
     );
     expect(line).not.toMatch(/binder/i);
   });

@@ -254,7 +254,7 @@ describe('HerdScreen preview options', () => {
     renderHerd(hazel.id);
     fireEvent.click(screen.getByRole('button', { name: 'Open cold store' }));
 
-    expect(await screen.findByRole('dialog', { name: /Cold store/ })).toBeTruthy();
+    expect(await screen.findByRole('dialog', { name: /Offloaded animals/ })).toBeTruthy();
     expect(screen.getAllByRole('dialog').length).toBeGreaterThan(0);
   });
 
