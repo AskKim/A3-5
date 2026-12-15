@@ -18,6 +18,13 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 21:33 CST — bo (chat: c8c703f)
+
+- Did: U4 of workorder-unreachable-screens — walked Storage Stress in the audit build of main 04a73f642 at 390×844 and 1280×900 (before any run, Small/Medium/Large one at a time, Clear after each, Detonate space refusal, no sideways scroll or page error), closed the row, and corrected the stale absent/unmerged wording in the decisions ledger, moduleHiderIds header, AUDIT_BUILD_SCREENS and the READMEs.
+- Ref: State page docs/agent/state/storage-stress-u4-walk-2026-12-15.md; 12 screenshots docs/agent/state/shots-storage-stress-{390,1280}-{before,small,medium,large,cleared,refusal}.png. Release baseline 109 chunks/628 edges/372 KiB/129 precache entries/26 boot chunks; verify:chunks, verify:gates and verify:bundle-budget both directions PASS; focused 11 files/59 tests, neighbouring 4 files/44 tests, tsc clean. No budget, gate, floor or allowlist moved; no failing check applied because the row is wording and evidence.
+- Do not repeat: Waits on Kim: V1 waits for the 0.1.0-alpha.3 tag; it is the only open row. Clear reported 0 B after Medium and Large on this headless desktop, already recorded in PHONE_TEST_LIST step 6, not a new defect.
+- Chat: c8c703f
+
 ### 2026-12-14 21:13 CST — bo
 
 - Did: CSV-ROUNDTRIP-1: the herd roster CSV now imports back whole. Updated_At_UTC is read into the animal's updatedAt stamp and kept through the merge for a new animal. Lineage_Potential_Carriers, Photo_Count and Primary_Photo_File are recognised as rebuilt by the app with the reason in code and on the mapping screen, instead of listed under Not imported. HERD_ROSTER_CSV_HEADERS is now the export's own header list, and a check fails a new export column that has neither an importer nor a stated rebuild reason. A real 293-animal, 41-column export runs through the reader and the store merge into an empty workspace, then re-exports and compares every column animal by animal; only the CSV-less source photo row differs as documented (NZR-301: Photo_Count 0, Primary_Photo_File blank).
