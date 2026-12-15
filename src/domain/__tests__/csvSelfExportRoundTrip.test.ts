@@ -8,7 +8,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import { parseBooleanCell, parseCurrencyToCents } from '@engine/codecs/archiveAndCsvUtils';
-import { exportAnimalsCsv, HERD_ROSTER_CSV_HEADERS } from '../csvExport';
+import {
+  exportAnimalsCsv,
+  HERD_ROSTER_CSV_HEADERS,
+  isHerdRosterCsvHeaders,
+} from '../csvExport';
 import {
   CSV_REBUILT_COLUMN_REASONS,
   resolveCsvColumnAssignments,
@@ -194,7 +198,47 @@ describe('a re-import of the same file', () => {
       barn,
       { fallbackSpeciesName: 'Rabbit' }
     );
-    expect(second.warnings).toContain('Nothing new was added: all 2 rows were already here.');
+    expect(second.warnings).toContain(
+      'Nothing new will be added: all 2 animals in this file are already in this workspace.'
+    );
+  });
+
+  it('does not say nothing new was added when the matching rows are sample records being replaced', () => {
+    const csv = exportAnimalsCsv(
+      [makeAnimal('a-1', { name: 'Daisy', tattoo: 'D-1' })],
+      [],
+      makeSettings(),
+      undefined,
+      []
+    );
+    const first = importExportedCsv(csv);
+    const barn = {
+      ...makeEmptySnapshot(),
+      animals: first.animals.map((animal) => ({
+        ...animal,
+        id: `seed-${animal.id}`,
+        createdAt: '2025-01-01T00:00:00.000Z',
+        updatedAt: '2025-01-01T00:00:00.000Z',
+      })),
+    };
+    const second = UniversalPedigreeImporter.parse(
+      [{ fileName: 'herd.csv', bytes: new TextEncoder().encode(csv) }],
+      barn,
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+    expect(second.matchedExistingAnimalsCount).toBe(1);
+    expect(second.warnings.some((warning) => /Nothing new/.test(warning))).toBe(false);
+  });
+});
+
+describe('recognising the app\'s own roster export', () => {
+  it('recognises the exact roster header set and rejects any other table', () => {
+    expect(isHerdRosterCsvHeaders([...HERD_ROSTER_CSV_HEADERS])).toBe(true);
+    expect(isHerdRosterCsvHeaders(HERD_ROSTER_CSV_HEADERS.slice(0, -1))).toBe(false);
+    expect(
+      isHerdRosterCsvHeaders([...HERD_ROSTER_CSV_HEADERS.slice(0, -1), 'Extra_Column'])
+    ).toBe(false);
+    expect(isHerdRosterCsvHeaders(['Name', 'Species'])).toBe(false);
   });
 });
 

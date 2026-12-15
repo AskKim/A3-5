@@ -5,6 +5,7 @@
  * PART 1 — FOR HUMANS: map the spreadsheet columns and check the parent links and device fit.
  * PART 2 — FOR AI / DEVELOPERS: the column mapper, the unresolved sire/dam links and the capability caution.
  */
+import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   Check,
@@ -17,6 +18,9 @@ import {
 import {
   CSV_TARGET_FIELD_OPTIONS,
 } from '../../domain/importers/csvColumnMapper';
+import {
+  isHerdRosterCsvHeaders,
+} from '../../domain/csvExport';
 import type {
   ExternalImporterBindings,
 } from './useExternalImporterBindings';
@@ -36,9 +40,18 @@ export type ImportMappingSectionProps = Pick<
   | 'preview'
   | 'previewDataIntegritySummary'
   | 'handleCsvColumnSelectionChange'
+  | 'handleCommit'
+  | 'hasImportableRecords'
+  | 'isImporting'
 >;
 export function ImportMappingSection(props: ImportMappingSectionProps) {
-  const { snapshot, deviceCapabilityAssessment, baseId, csvColumnMapping, setCsvColumnMapping, createPlaceholdersForUnlinked, setCreatePlaceholdersForUnlinked, importAndOptimizePhotos, importPreset, setImportPreset, preview, previewDataIntegritySummary, handleCsvColumnSelectionChange } = props;
+  const { snapshot, deviceCapabilityAssessment, baseId, csvColumnMapping, setCsvColumnMapping, createPlaceholdersForUnlinked, setCreatePlaceholdersForUnlinked, importAndOptimizePhotos, importPreset, setImportPreset, preview, previewDataIntegritySummary, handleCsvColumnSelectionChange, handleCommit, hasImportableRecords, isImporting } = props;
+  const [showSelfExportColumns, setShowSelfExportColumns] = useState(false);
+  const stagedFileKey = preview ? preview.archiveNames.join('|') : '';
+
+  useEffect(() => {
+    setShowSelfExportColumns(false);
+  }, [stagedFileKey]);
 
   if (!preview) return null;
 
@@ -77,6 +90,12 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
               .flatMap((t) => t.columns)
               .find((c) => c.assignedField === 'weight' && c.weightUnitHint);
             const hasUserOverrides = Object.keys(csvColumnMapping).length > 0;
+            const isSelfExport =
+              !hasUserOverrides &&
+              preview.archiveNames.length === 1 &&
+              preview.csvTables.length === 1 &&
+              isHerdRosterCsvHeaders(preview.csvTables[0].columns.map((c) => c.header));
+            const showFullColumnList = !isSelfExport || showSelfExportColumns;
             const identityOptions = CSV_TARGET_FIELD_OPTIONS.filter((o) => o.group === 'identity');
             const pedigreeOptions = CSV_TARGET_FIELD_OPTIONS.filter((o) => o.group === 'pedigree');
             const detailOptions = CSV_TARGET_FIELD_OPTIONS.filter((o) => o.group === 'details');
@@ -96,14 +115,14 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                     <div className="space-y-0.5">
                       <div className="font-semibold text-[var(--workspace-ink)]">
                         {unmappedCols > 0
-                          ? `We matched ${matchedCols} of ${dataCols} columns — map the remaining ${unmappedCols}`
+                          ? `We matched ${matchedCols} of ${totalCols} columns — map the remaining ${unmappedCols}`
                           : rebuiltCols > 0
-                            ? `We matched all ${matchedCols} data columns — ${rebuiltCols} rebuilt by the app`
-                            : `We matched all ${matchedCols} spreadsheet columns`}
+                            ? `All ${totalCols} columns are accounted for: ${matchedCols} mapped, ${rebuiltCols} rebuilt by the app.`
+                            : `All ${totalCols} columns are mapped.`}
                       </div>
                       <p className="text-[11px] text-[var(--workspace-muted)]">
-                        Adjust any column mapping below before merging. Sample cell values are shown
-                        for each header.
+                        You can change any column mapping before merging. Sample cell values are
+                        shown for each header.
                       </p>
                       {(weightHint || unmappedNames.length > 0 || rebuiltNames.length > 0) && (
                         <p className="text-[11px] text-[var(--workspace-muted)]">
@@ -138,8 +157,62 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                   )}
                 </div>
 
+                {isSelfExport && (
+                  <div className="p-3 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-[11px] text-[var(--workspace-ink)]">
+                      <strong>This file is the app's own herd roster export.</strong> You can import
+                      it in one press; the column list is still here if you want to check it.
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        aria-expanded={showSelfExportColumns}
+                        onClick={() => setShowSelfExportColumns((v) => !v)}
+                        className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)]"
+                      >
+                        {showSelfExportColumns
+                          ? `Hide ${totalCols} columns`
+                          : `View ${totalCols} columns`}
+                      </button>
+                      {hasImportableRecords &&
+                        preview.animals.length > 0 &&
+                        preview.conflicts.length === 0 &&
+                        (preview.unresolvedParentLinks?.length ?? 0) === 0 && (
+                          <button
+                            type="button"
+                            disabled={isImporting}
+                            onClick={() => {
+                              void handleCommit();
+                            }}
+                            className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none"
+                          >
+                            <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                            {isImporting
+                              ? 'Importing…'
+                              : `Import ${preview.animals.length} Animal${
+                                  preview.animals.length === 1 ? '' : 's'
+                                } From This Export`}
+                          </button>
+                        )}
+                    </div>
+                  </div>
+                )}
+
+                {showFullColumnList && (
                 <div className="space-y-3">
                   {preview.csvTables.map((table) => {
+                    const tableRebuilt = table.columns.filter(
+                      (c) => c.rebuiltByApp && !c.assignedField
+                    ).length;
+                    const tableUnmapped = table.columns.filter(
+                      (c) => !c.assignedField && !c.rebuiltByApp
+                    ).length;
+                    const tableMapped = table.columns.filter((c) => c.assignedField).length;
+                    const tableMappedSummary = [
+                      `${tableMapped} mapped`,
+                      ...(tableRebuilt > 0 ? [`${tableRebuilt} rebuilt by the app`] : []),
+                      ...(tableUnmapped > 0 ? [`${tableUnmapped} not imported`] : []),
+                    ].join(', ');
                     const sortedCols = [...table.columns].sort((a, b) => {
                       const aUnmapped = a.assignedField || a.rebuiltByApp ? 1 : 0;
                       const bUnmapped = b.assignedField || b.rebuiltByApp ? 1 : 0;
@@ -156,8 +229,8 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                           </span>
                           <span className="text-[var(--workspace-muted)]">
                             {table.rowCount} row{table.rowCount === 1 ? '' : 's'} ·{' '}
-                            {table.columns.filter((c) => c.assignedField).length}/
-                            {table.columns.length} mapped
+                            {table.columns.length} column{table.columns.length === 1 ? '' : 's'}:{' '}
+                            {tableMappedSummary}
                           </span>
                         </div>
 
@@ -258,6 +331,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                     );
                   })}
                 </div>
+                )}
               </div>
             );
           })()}

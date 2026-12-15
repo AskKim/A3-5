@@ -60,9 +60,9 @@ export type ImportReviewSectionProps = Pick<
   | 'setFieldChoice'
   | 'setAllChoicesForAnimal'
   | 'setAllChoicesBulk'
->;
+> & { replacingSampleData?: boolean };
 export function ImportReviewSection(props: ImportReviewSectionProps) {
-  const { baseId, conflictSelections, expandedConflictIds, setExpandedConflictIds, archiveOverrides, setArchiveOverrides, showImportLifecycleList, setShowImportLifecycleList, importAndOptimizePhotos, setImportAndOptimizePhotos, importPreset, setImportPreset, photoProgress, notePhotoFilenames, setNotePhotoFilenames, preview, rawStagedPhotoBytes, totalContradictingFieldsCount, updateCustomSpeciesField, setFieldChoice, setAllChoicesForAnimal, setAllChoicesBulk } = props;
+  const { baseId, conflictSelections, expandedConflictIds, setExpandedConflictIds, archiveOverrides, setArchiveOverrides, showImportLifecycleList, setShowImportLifecycleList, importAndOptimizePhotos, setImportAndOptimizePhotos, importPreset, setImportPreset, photoProgress, notePhotoFilenames, setNotePhotoFilenames, preview, rawStagedPhotoBytes, totalContradictingFieldsCount, updateCustomSpeciesField, setFieldChoice, setAllChoicesForAnimal, setAllChoicesBulk, replacingSampleData = false } = props;
 
   if (!preview) return null;
 
@@ -79,16 +79,13 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <div className="font-semibold text-[var(--workspace-ink)]">
-                      Herd Lifecycle Classification:{' '}
-                      <span className="font-mono">{effectiveActiveCount}</span> Active ·{' '}
-                      <span className="font-mono text-[var(--workspace-terracotta)]">
-                        {effectiveArchived.length}
-                      </span>{' '}
-                      Non-Active / Archived
+                      {`Herd Lifecycle Classification: ${preview.animals.length} animal${
+                        preview.animals.length === 1 ? '' : 's'
+                      } · ${effectiveActiveCount} active · ${effectiveArchived.length} archived`}
                     </div>
                     <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                      Deceased, sold, retired, or ancestor-only records are automatically tagged as
-                      Archived (retained for pedigrees, excluded from active workspace tasks).
+                      Deceased, sold, retired, or ancestor-only animals are tagged Archived (kept
+                      for pedigrees, left out of active workspace tasks).
                     </p>
                   </div>
                   <button
@@ -98,7 +95,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                     className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
                   >
                     {showImportLifecycleList ? 'Hide' : 'Review'} Active / Archived (
-                    {preview.animals.length})
+                    {preview.animals.length} animal{preview.animals.length === 1 ? '' : 's'})
                   </button>
                 </div>
 
@@ -335,18 +332,27 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
             </div>
           )}
 
-          {/* Preexisting Animal Clean Enrichment Notice (when matched with zero contradictions) */}
-          {preview.matchedExistingAnimalsCount > 0 && preview.conflicts.length === 0 && (
-            <div className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 text-xs flex items-center gap-2">
-              <Check className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-              <span>
-                Matched <strong>{preview.matchedExistingAnimalsCount}</strong> preexisting workspace
-                animal{preview.matchedExistingAnimalsCount === 1 ? '' : 's'} with zero data
-                contradictions — any blank fields, pedigree links, logs, and photos will enrich your
-                existing records cleanly.
-              </span>
-            </div>
-          )}
+          {/* One outcome only: sample replacement hides this, and an all-matched import shows
+              only the nothing-new warning instead of claiming enrichment changes. */}
+          {!replacingSampleData &&
+            preview.matchedExistingAnimalsCount > 0 &&
+            preview.matchedExistingAnimalsCount < preview.animals.length &&
+            preview.conflicts.length === 0 && (() => {
+              const newAnimalCount = preview.animals.length - preview.matchedExistingAnimalsCount;
+              return (
+                <div className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 text-xs flex items-center gap-2">
+                  <Check className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                  <span>
+                    Matched <strong>{preview.matchedExistingAnimalsCount}</strong> existing animal
+                    {preview.matchedExistingAnimalsCount === 1 ? '' : 's'} already in this workspace
+                    with zero data contradictions — importing will add{' '}
+                    <strong>{newAnimalCount}</strong> new animal{newAnimalCount === 1 ? '' : 's'} and
+                    fill any blank fields, pedigree links, logs, and photos on the matched animal
+                    {preview.matchedExistingAnimalsCount === 1 ? '' : 's'}.
+                  </span>
+                </div>
+              );
+            })()}
 
           {/* Preexisting Animal Contradiction Resolver UI */}
           {preview.conflicts.length > 0 && (
@@ -719,14 +725,22 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
             </div>
           )}
 
-          {preview.warnings.map((w, i) => (
-            <div
-              key={i}
-              className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs"
-            >
-              {w}
-            </div>
-          ))}
+          {preview.warnings
+            .filter(
+              (w) =>
+                !(
+                  replacingSampleData &&
+                  /^Nothing new (?:will be|was) added:/i.test(w)
+                )
+            )
+            .map((w, i) => (
+              <div
+                key={i}
+                className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs"
+              >
+                {w}
+              </div>
+            ))}
     </>
   );
 }

@@ -140,6 +140,17 @@ export const HERD_ROSTER_CSV_HEADERS = [
 ] as const;
 
 /**
+ * True when the header row is the app's own herd-roster export, in any column order.
+ * Used only by the preview UI to recognise its own file; column matching still uses the mapper.
+ */
+export function isHerdRosterCsvHeaders(headers: readonly string[]): boolean {
+  if (headers.length !== HERD_ROSTER_CSV_HEADERS.length) return false;
+  const expected = new Set<string>(HERD_ROSTER_CSV_HEADERS);
+  const seen = new Set(headers);
+  return seen.size === expected.size && [...seen].every((header) => expected.has(header));
+}
+
+/**
  * Generates an RFC-4180 UTF-8 BOM CSV spreadsheet of animal records (optionally filtered to a species),
  * resolving internal `sireId` / `damId` references into human-readable names and tattoos/ear numbers.
  */
