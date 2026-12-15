@@ -10,9 +10,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 Row U4 of `workorder-unreachable-screens` asked whether the Storage Stress page existed and had been
 looked at in a browser. The page landed from pull request #27 (`src/components/StorageStressPage.tsx`,
 commits `2608387f6` through `1cb568c01`). On 2026-12-15 I walked it in the audit build of `main`
-`42ddc2a14588e1565c85901277ca3859d8f9775b` (the merged tree after `main` moved), at 390 × 844 and at
-1280 × 900, with `admin` on through the app's browser-local override. The release build at the same
-tip also passed `npm run build` and `npm run verify:chunks`.
+`be4d6ccbe0e0fd4f470e93969ae0a44cfe9d79da` (the merged tree after `main` moved again), at 390 × 844
+and at 1280 × 900, with `admin` on through the app's browser-local override. The release build at the
+same tip also passed `npm run build` and `npm run verify:chunks`.
 
 **What the page showed before any run.** Heading `Storage Stress`, its description and `Back to
 Admin`, then the red `Start over: erase everything in this browser` panel, `Workspace: Storage Stress`
@@ -26,15 +26,15 @@ and the page reads cleanly. There was no sideways scroll at either width (`scrol
 
 **Sizes, one at a time, with Clear between each:**
 
-- **Small:** 361 rows in 0.3 seconds at both widths (1,322 rows/s at 390; 1,352 at 1280), 3.5 MiB of
+- **Small:** 361 rows in 0.2 seconds at both widths (1,473 rows/s at 390; 1,467 at 1280), 3.5 MiB of
   database writes, 2.7 MiB shown as space used. Clear asked `Remove 361 marked rows?` and reported
-  `Cleared — Removed 361 rows and 12 KiB in 183 ms` at 390 and 207 ms at 1280.
-- **Medium:** 1,771 rows in 0.5 seconds at both widths, 16 MiB of writes, 9.1 MiB shown as space
-  used. Clear asked `Remove 1,771 marked rows?` and reported `Removed 1,771 rows and 0 B` (373 ms at
-  both widths).
-- **Large:** 5,901 rows in 1.5 seconds at 390 and 1.4 seconds at 1280, 55 MiB of writes, 29 MiB
-  shown as space used. Clear asked `Remove 5,901 marked rows?` and reported `Removed 5,901 rows and
-  0 B` (1.0 s at 390; 1.1 s at 1280).
+  `Cleared — Removed 361 rows and 12 KiB in 170 ms` at 390 and 211 ms at 1280.
+- **Medium:** 1,771 rows in 0.5 seconds at 390 and 0.6 seconds at 1280, 16 MiB of writes, 9.1 MiB
+  shown as space used. Clear asked `Remove 1,771 marked rows?` and reported `Removed 1,771 rows and
+  0 B` (372 ms at 390; 421 ms at 1280).
+- **Large:** 5,901 rows in 1.4 seconds at both widths, 55 MiB of writes, 29 MiB shown as space used.
+  Clear asked `Remove 5,901 marked rows?` and reported `Removed 5,901 rows and 0 B` (1.0 s at 390;
+  1.1 s at 1280).
 
 The `0 B` reading after Medium and Large is the browser-estimate reading already recorded in
 `docs/agent/PHONE_TEST_LIST.md` step 6; it is not a new defect. After the third Clear,
@@ -65,9 +65,9 @@ this plan is open.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-- Walk build: `npm run build:audit` at `42ddc2a14588e1565c85901277ca3859d8f9775b` (the merged tree);
+- Walk build: `npm run build:audit` at `be4d6ccbe0e0fd4f470e93969ae0a44cfe9d79da` (the merged tree);
   `dist/hidden-omitted.json` was `{"omitted":[],"auditBuild":true,"stubs":[]}`; `dist/build.json` was
-  `commit=42ddc2a1, appVersion=0.1.0-alpha.3, dev=false`; served at `http://127.0.0.1:4173` with
+  `commit=be4d6ccb, appVersion=0.1.0-alpha.3, dev=false`; served at `http://127.0.0.1:4173` with
   `npx vite preview --host 0.0.0.0 --port 4173 --strictPort`.
 - Release baseline at the same tip before edits: `npm run build` exit 0; `npm run verify:chunks`
   PASS — 109 chunks, 628 static edges, 0 distinct cycles, largest code chunk 372 KiB
@@ -123,7 +123,9 @@ this plan is open.
     131 precache entries / 4410 KiB / boot 26 chunks / 1201 KiB; keeper 109 / 628 / 372 / 129 /
     4404 / 26 / 1196).
   - No budget, gate, floor or allowlist changed.
-- Byte cost: no release JS, chunk count, edge count or boot number changed from the baseline at
-  `04a73f642`; the only source edit is a comment in `src/app/moduleHiderIds.ts`. The merged tree
-  carries main's Find the edge cap change, which was already measured on `main` before this walk.
+- Byte cost: U4 itself changed no page behaviour; the merged tree carries main's Find the edge cap
+  and the `(includes rewrites)` wording. Release numbers stayed 109 chunks / 628 static edges /
+  372 KiB / 129 precache entries / 26 boot chunks. The merged tree had one red test:
+  `storageStressPage.edge.test.tsx` still expected the old `Bytes written by this run:` label; it now
+  expects `(includes rewrites)`.
 - What is left: U4 is closed. V1 waits for the `0.1.0-alpha.3` tag; it is the only open row.

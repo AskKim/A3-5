@@ -86,13 +86,13 @@ empty. That was true on that tree. Pull request #27 has since merged, and the pa
 commits from `2608387f6` through `1cb568c01`.
 
 The 2026-12-15 keeper browser walk ran on the audit build of the merged tree
-`42ddc2a14588e1565c85901277ca3859d8f9775b`:
+`be4d6ccbe0e0fd4f470e93969ae0a44cfe9d79da`:
 
 - Build: `npm run build:audit` at that tip; `dist/hidden-omitted.json` read
-  `{"omitted":[],"auditBuild":true,"stubs":[]}` and `dist/build.json` read `commit=42ddc2a1`,
+  `{"omitted":[],"auditBuild":true,"stubs":[]}` and `dist/build.json` read `commit=be4d6ccb`,
   `appVersion=0.1.0-alpha.3`; served with `npx vite preview --port 4173`. The release build at the
   same tip passed `npm run build` and `npm run verify:chunks`: 109 chunks, 628 static edges, largest
-  code chunk 372 KiB (`index-Cm0ybaMA.js`), precache 129 entries / 4404 KiB, boot 26 chunks / 1196 KiB.
+  code chunk 372 KiB, precache 129 entries / 4404 KiB, boot 26 chunks / 1196 KiB.
 - Browser: Chromium headless via Playwright, service workers blocked, fresh contexts at 390 × 844
   and 1280 × 900, empty workspace after setup, runtime override `{"admin":"active"}` under
   `pedigree.dev.moduleStatusOverrides.v1`. Door: `s` → Settings → Admin → Storage Stress. No page
@@ -104,15 +104,16 @@ The 2026-12-15 keeper browser walk ran on the audit build of the merged tree
   the cards stack in one column; at 1280 they pair in two columns (Small/Medium, Large/Detonate) and
   the page reads without sideways scroll.
 - Small, Medium and Large were run one at a time with Clear between each:
-  - Small: 361 rows in 0.3 s at both widths (1,322 rows/s at 390, 1,352 at 1280); 3.5 MiB of
+  - Small: 361 rows in 0.2 s at both widths (1,473 rows/s at 390, 1,467 at 1280); 3.5 MiB of
     database writes; space 2.7 MiB; Clear question `Remove 361 marked rows?`; `Cleared — Removed 361
-    rows and 12 KiB in 183 ms` at 390 and 207 ms at 1280.
-  - Medium: 1,771 rows in 0.5 s at both widths; 16 MiB of writes; space 9.1 MiB; Clear question
-    `Remove 1,771 marked rows?`; `Cleared — Removed 1,771 rows and 0 B in 373 ms` at both widths.
-  - Large: 5,901 rows in 1.5 s at 390 and 1.4 s at 1280; 55 MiB of writes; space 29 MiB; Clear
-    question `Remove 5,901 marked rows?`; `Cleared — Removed 5,901 rows and 0 B in 1.0 s` at 390
-    and 1.1 s at 1280. The `0 B` reading is the one already recorded in
-    `docs/agent/PHONE_TEST_LIST.md` step 6; it is a browser estimate reading, not a new failure.
+    rows and 12 KiB in 170 ms` at 390 and 211 ms at 1280.
+  - Medium: 1,771 rows in 0.5 s at 390 and 0.6 s at 1280; 16 MiB of writes; space 9.1 MiB; Clear
+    question `Remove 1,771 marked rows?`; `Cleared — Removed 1,771 rows and 0 B in 372 ms` at 390
+    and 421 ms at 1280.
+  - Large: 5,901 rows in 1.4 s at both widths; 55 MiB of writes; space 29 MiB; Clear question
+    `Remove 5,901 marked rows?`; `Cleared — Removed 5,901 rows and 0 B in 1.0 s` at 390 and 1.1 s
+    at 1280. The `0 B` reading is the one already recorded in `docs/agent/PHONE_TEST_LIST.md` step
+    6; it is a browser estimate reading, not a new failure.
   - After the third Clear, `Rows Clear will remove now: 0` and the Clear button was disabled.
 - Refusal: before pressing Detonate, `navigator.storage.estimate` was set in the test page to 100 MiB
   free (test-page override only, no source change and no data written). The Detonate question read
