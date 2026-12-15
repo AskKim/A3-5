@@ -67,6 +67,7 @@ import { useDeviceCapability } from "./storage/deviceCapabilityDetector";
 import { usePwaUpdateStatus } from "./storage/pwaUpdateManager";
 import {
   formatClockSkewHuman,
+  shouldShowInstallReminder,
   useConnectivityStatus,
   usePWAInstall,
 } from "./storage/storageProtection";
@@ -700,10 +701,12 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   ].filter((hint) => isAppRouteEnabled(hint.route));
 
   // The banner reads its own persisted dismissal, so this is the platform rule only.
-  const showInstallReminder =
-    !activeBridge.getCapabilities().hasNativeBridge &&
-    !isInstalled &&
-    (canPromptInstall || isIos);
+  const showInstallReminder = shouldShowInstallReminder(
+    activeBridge.getCapabilities().hasNativeBridge,
+    isInstalled,
+    canPromptInstall,
+    isIos,
+  );
 
   const shellModalDeps: AppShellModalDeps = {
     activeSpeciesName,

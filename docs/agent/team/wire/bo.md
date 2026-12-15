@@ -18,6 +18,38 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 22:06 CST — bo
+
+- Did: Final U4 wire entry: the previous entry's heading carried a chat suffix, which the plain-text proof reads as neither a roster person nor the chats author. This entry is signed as bo without the suffix; the U4 walk and proof are unchanged.
+- Ref: Commit dfc706454, landed as merge cc52f53d7; state page docs/agent/state/storage-stress-u4-walk-2026-12-15.md; focused 65 tests, verify:gates and verify:bundle-budget both directions PASS.
+- Do not repeat: Waits on Kim: V1 waits for the 0.1.0-alpha.3 tag; no code change in this entry.
+
+### 2026-12-14 21:48 CST — bo (chat: c8c703f)
+
+- Did: Final re-walk on the merged tree be4d6ccbe after main's wording change: same Small/Medium/Large/Clear sequence, Detonate refusal and Find the edge cap question at 390×844 and 1280×900, no page errors and no sideways scroll. Fixed the merged tree's edge-cap test, which still expected the old 'Bytes written by this run:' label.
+- Ref: State page docs/agent/state/storage-stress-u4-walk-2026-12-15.md updated; 14 screenshots. Focused 11 files/65 tests; neighbouring 4 files/44 tests; tsc clean; build and verify:chunks PASS (109 chunks/628 edges/372 KiB/129 precache entries/26 boot chunks); verify:gates and verify:bundle-budget both directions PASS. No budget, gate, floor or allowlist moved.
+- Do not repeat: Waits on Kim: V1 waits for the 0.1.0-alpha.3 tag; it is the only open row. The full Find the edge growth run is left to the phone test list; this walk only opened and cancelled its cap question.
+- Chat: c8c703f
+
+### 2026-12-14 21:42 CST — bo (chat: c8c703f)
+
+- Did: Follow-up after merging main 07d2e4b9c: re-walked Storage Stress on the merged tree 42ddc2a14 in the audit build at 390×844 and 1280×900. Same Small/Medium/Large/Clear sequence, Detonate space refusal, and the new Find the edge cap question (opened and cancelled, nothing written); no page errors and no sideways scroll.
+- Ref: State page docs/agent/state/storage-stress-u4-walk-2026-12-15.md updated; 14 screenshots now include shots-storage-stress-{390,1280}-edge-question.png. Focused 11 files/65 tests; neighbouring 4 files/44 tests; tsc clean; build and verify:chunks PASS (109 chunks/628 edges/372 KiB/129 precache entries/26 boot chunks); verify:gates and verify:bundle-budget both directions PASS. No budget, gate, floor or allowlist moved.
+- Do not repeat: Waits on Kim: V1 waits for the 0.1.0-alpha.3 tag; it is the only open row. The full Find the edge growth run is left to the phone test list; this walk only opened and cancelled its cap question.
+- Chat: c8c703f
+
+### 2026-12-14 21:37 CST — bo
+
+- Did: Fixed the install reminder hiding on Android without a prompt: showInstallReminder required canPromptInstall // isIos, so Android browsers that never fired beforeinstallprompt got no reminder or fallback. Added isAndroidBrowser() (excludes Android WebViews and in-app browsers) and shouldShowInstallReminder(...) in src/storage/storageProtection.ts, called from src/App.tsx; changed the compact non-iOS fallback from 'Install from your browser menu' (31 chars) to 'Menu → Install app' (18 chars). iPhone, Android with a prompt, native/installed and desktop states unchanged. Red-first tests: 3 failed before, 50 passed across pwaInstallBanner and storageProtection; install and guide suites 165 tests across 6 files green; tsc clean; build exit 0; verify:chunks PASS (109 chunks, 628 edges, 129 entries / 4404 KiB, boot 26 / 1197 KiB, largest 372 KiB); verify:gates PASS; budgets untouched, no new module or dependency. Browser check at 390x844 with UA switched: Android no prompt shows 18-char fallback in 366x26 row; desktop no prompt hidden; iPhone shows Share → Add to Home Screen; synthetic beforeinstallprompt shows Install app for offline use. Not a real phone; no real browser prompt/menu.
+- Ref: commit 279c849a5; state page docs/agent/state/install-hint-android-fallback-2026-12-15.md; finding 4 note in docs/agent/findings/KEEPER_WALK_SETUP_AND_FIRST_ANIMAL_2026-12-14.md. The named wording options page docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md was absent from main, so the note was placed in finding 4 and the state page.
+- Do not repeat: Nothing waits on Kim. Keep the fallback 18 chars and the bar single-line; do not include WebView or in-app browsers in the Android gate. If the wording options page lands, add a link back to this fix.
+
+### 2026-12-14 21:33 CST — bo (chat: c8c703f)
+
+- Did: U4 of workorder-unreachable-screens — walked Storage Stress in the audit build of main 04a73f642 at 390×844 and 1280×900 (before any run, Small/Medium/Large one at a time, Clear after each, Detonate space refusal, no sideways scroll or page error), closed the row, and corrected the stale absent/unmerged wording in the decisions ledger, moduleHiderIds header, AUDIT_BUILD_SCREENS and the READMEs.
+- Ref: State page docs/agent/state/storage-stress-u4-walk-2026-12-15.md; 12 screenshots docs/agent/state/shots-storage-stress-{390,1280}-{before,small,medium,large,cleared,refusal}.png. Release baseline 109 chunks/628 edges/372 KiB/129 precache entries/26 boot chunks; verify:chunks, verify:gates and verify:bundle-budget both directions PASS; focused 11 files/59 tests, neighbouring 4 files/44 tests, tsc clean. No budget, gate, floor or allowlist moved; no failing check applied because the row is wording and evidence.
+- Do not repeat: Waits on Kim: V1 waits for the 0.1.0-alpha.3 tag; it is the only open row. Clear reported 0 B after Medium and Large on this headless desktop, already recorded in PHONE_TEST_LIST step 6, not a new defect.
+- Chat: c8c703f
 ### 2026-12-14 21:23 CST — bo
 
 - Did: Extended Storage Stress Find the edge from 10 batches (largest 7,695 animals / 9,236 rows, 27,231 rows total) to 13 batches (largest 25,973 animals / 31,168 rows, 93,031 rows total), keeping the first ten unchanged. Added the stated cap of 100,000 rows or 2.0 GiB written by the run, whichever comes first, and the panel sentence Stopped at the tool's cap; this phone did not refuse. The question before the press carries the re-estimated plan space; Clear and the Last run crash record still work. A16 result noted: 27,231 rows, 123.2 s, 1.3 GiB written, 170 MB app space, 10 of 10 held.

@@ -284,6 +284,12 @@ describe('BenchScreen entry drafts', () => {
     });
   });
 
+  it('says the quick presets are the 1–5 scale and Custom is for another scale', () => {
+    renderBench();
+    fireEvent.click(screen.getByRole('button', { name: 'BCS' }));
+    expect(screen.getByText(/Tap a 1–5 score, or type another scale in Custom/)).toBeTruthy();
+  });
+
   it('rounds a custom body condition score to one decimal', async () => {
     const { onCommitEntry } = renderBench();
     fireEvent.click(screen.getByRole('button', { name: 'BCS' }));
