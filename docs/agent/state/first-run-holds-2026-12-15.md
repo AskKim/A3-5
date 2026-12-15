@@ -124,16 +124,22 @@ result is claimed. A person on the **Cricket Icon 5** should:
     fixture; that file was not in the focused run.
 - `npx tsc --noEmit`: exit 0.
 - `npm run build`: exit 0.
-- `npm run verify:chunks`: PASS — 109 chunks, 628 static edges, 0 cycles; budget 370 KiB largest
-  code chunk (`index-Drz0C5B3.js`), precache 129 entries / 4,336 KiB, boot 25 chunks / 1,205 KiB.
+- `npm run verify:chunks`: PASS on the merged tree — 108 chunks, 628 static edges, 0 cycles;
+  largest code chunk 371 KiB (`index-93J77s75.js`), precache 128 entries / 4,347 KiB, boot 25
+  chunks / 1,209 KiB. Before merging `origin/main`, the branch build was 109 chunks / 628 edges
+  with entry `index-Drz0C5B3.js` at 378,227 B.
 - `npm run verify:gates`, `npm run audit:docs -- --check`, `npm run verify:wire`,
   `npm run verify:wire-index`: run before landing (see landing record for results).
 
 ### Entry-chunk room
 
-Keeper build, base `/`: `dist/assets/index-Drz0C5B3.js` is **378,227 B = 369.36 KiB**, with
-**2,701 B room** under the unchanged **380,928 B (372 KiB)** ceiling. `verify:chunks` displays it as
-370 KiB. No ceiling was raised and no budget file was changed.
+Keeper build, base `/`: before merging fresh `origin/main`, `dist/assets/index-Drz0C5B3.js` was
+**378,227 B = 369.36 KiB**, with **2,701 B room** under the unchanged **380,928 B (372 KiB)**
+ceiling. After merging `origin/main` `efaa6fed6`, the keeper entry is
+`dist/assets/index-93J77s75.js` at **379,360 B = 370.47 KiB**, with **1,568 B room** under the same
+ceiling; `verify:chunks` reports 108 chunks, 628 static edges, 0 cycles, largest code chunk 371 KiB,
+precache 128 entries / 4,347 KiB, boot 25 chunks / 1,209 KiB. No ceiling was raised and no budget
+file was changed.
 
 ### What waits, and next exact step
 
