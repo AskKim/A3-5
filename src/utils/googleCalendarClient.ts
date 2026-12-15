@@ -11,6 +11,8 @@
  * - Callers fall back cleanly to offline `.ics` generation and web calendar links.
  */
 
+import type { NativeOAuthRedirectResult } from '@engine/bridge/nativeOAuth';
+
 declare global {
   /**
    * Build-time public configuration this file reads. A Google OAuth client ID is public by design —
@@ -30,6 +32,8 @@ interface GoogleCalendarClientHooks {
     error?: unknown;
   }) => void;
   onServerDateHeader?: (dateHeader: string | null | undefined) => void;
+  /** App wiring supplies the Android wrapper's custom-scheme redirect URI when hosted natively. */
+  resolveOAuthRedirectUri?: (webRedirectUri: string) => string;
 }
 
 let calendarClientHooks: GoogleCalendarClientHooks = {};
@@ -357,12 +361,15 @@ export function shouldTrySilentGoogleCalendarAuth(): boolean {
   return readSessionFlag(GOOGLE_CALENDAR_CONSENTED_SS_KEY) && !readSessionFlag(GOOGLE_CALENDAR_SILENT_FAILED_SS_KEY);
 }
 
-/** The URI Google returns to: this page, without any query string. */
+/** The URI Google returns to: this page in a browser, or the wrapper's custom scheme in the Android app. */
 export function getGoogleCalendarRedirectUri(): string {
   if (typeof window === 'undefined') return '';
   // A page opened at `/A3-5/index.html` still returns to the registered directory URL `/A3-5/`.
   const pathname = window.location.pathname.replace(/\/index\.html?$/i, '/');
-  return `${window.location.origin}${pathname}`;
+  const webRedirectUri = `${window.location.origin}${pathname}`;
+  return calendarClientHooks.resolveOAuthRedirectUri
+    ? calendarClientHooks.resolveOAuthRedirectUri(webRedirectUri)
+    : webRedirectUri;
 }
 
 /** Accepts a short-lived access token pasted by the owner (the fallback for a blocked redirect). */
@@ -446,8 +453,14 @@ export interface GoogleCalendarOAuthCallbackResult {
   user?: GoogleCalendarUser;
 }
 
-/** Finishes the redirect: verifies state, exchanges the code, and keeps the token in memory. */
-export async function consumeGoogleCalendarOAuthCallback(): Promise<GoogleCalendarOAuthCallbackResult> {
+/**
+ * Finishes the redirect: verifies state, exchanges the code, and keeps the token in memory.
+ * Accepts either the browser's `window.location` query or the Android wrapper's `OAUTH_RESULT`.
+ * A cancelled or mismatched result clears the pending record and explains what to do next.
+ */
+export async function consumeGoogleCalendarOAuthCallback(
+  nativeResult?: NativeOAuthRedirectResult
+): Promise<GoogleCalendarOAuthCallbackResult> {
   if (typeof window === 'undefined') return { handled: false };
 
   let rawPending: string | null = null;
@@ -457,30 +470,52 @@ export async function consumeGoogleCalendarOAuthCallback(): Promise<GoogleCalend
     // Deliberately silent: without session storage there is no pending redirect to finish.
     return { handled: false };
   }
-  if (!rawPending) return { handled: false };
-
-  const url = new URL(window.location.href);
-  const state = url.searchParams.get('state');
-  if (!state || !state.startsWith(GOOGLE_CALENDAR_OAUTH_STATE_PREFIX)) {
+  if (!rawPending) {
+    if (nativeResult) {
+      return {
+        handled: true,
+        error: 'Google sign-in expired or was already used. Press Connect to try again.',
+      };
+    }
     return { handled: false };
   }
-  const code = url.searchParams.get('code');
-  const oauthError = url.searchParams.get('error');
+
+  let returnedState: string | null = null;
+  let code: string | null = null;
+  let oauthError: string | null = null;
+  let url: URL | null = null;
+  if (nativeResult) {
+    returnedState = nativeResult.state ?? null;
+    code = nativeResult.code ?? null;
+    if (nativeResult.outcome === 'cancelled' || nativeResult.outcome === 'error') {
+      oauthError = nativeResult.error ?? (nativeResult.outcome === 'cancelled' ? 'access_denied' : null);
+    }
+  } else {
+    url = new URL(window.location.href);
+    returnedState = url.searchParams.get('state');
+    if (!returnedState || !returnedState.startsWith(GOOGLE_CALENDAR_OAUTH_STATE_PREFIX)) {
+      return { handled: false };
+    }
+    code = url.searchParams.get('code');
+    oauthError = url.searchParams.get('error');
+  }
 
   try {
     window.sessionStorage.removeItem(GOOGLE_CALENDAR_PKCE_PENDING_SS_KEY);
   } catch {
     // Deliberately silent: the pending record is single-use; a stale copy is harmless.
   }
-  try {
-    url.searchParams.delete('code');
-    url.searchParams.delete('state');
-    url.searchParams.delete('scope');
-    url.searchParams.delete('error');
-    url.searchParams.delete('error_description');
-    window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
-  } catch {
-    // Deliberately silent: URL cleanup is cosmetic when history is restricted.
+  if (url) {
+    try {
+      url.searchParams.delete('code');
+      url.searchParams.delete('state');
+      url.searchParams.delete('scope');
+      url.searchParams.delete('error');
+      url.searchParams.delete('error_description');
+      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+    } catch {
+      // Deliberately silent: URL cleanup is cosmetic when history is restricted.
+    }
   }
 
   let pending: {
@@ -494,19 +529,48 @@ export async function consumeGoogleCalendarOAuthCallback(): Promise<GoogleCalend
     pending = JSON.parse(rawPending) as typeof pending;
   } catch {
     // The failure becomes the returned error, so the caller still reports it.
-    return { handled: true, error: 'The saved Google sign-in request could not be read.' };
+    return { handled: true, error: 'The saved Google sign-in request could not be read. Press Connect to try again.' };
   }
 
+  if (nativeResult?.outcome === 'error') {
+    if (pending.prompt === 'none' && (nativeResult.error === 'interaction_required' || nativeResult.error === 'access_denied')) {
+      writeSessionFlag(GOOGLE_CALENDAR_SILENT_FAILED_SS_KEY, true);
+      return { handled: true, needsInteraction: true };
+    }
+    if (nativeResult.error === 'sign_in_expired') {
+      return { handled: true, error: 'Google sign-in expired. Press Connect to try again.' };
+    }
+    if (nativeResult.error === 'state_mismatch') {
+      return { handled: true, error: 'The Google sign-in response did not match this request. Press Connect to try again.' };
+    }
+    if (nativeResult.error === 'missing_code') {
+      return { handled: true, error: 'Google sign-in did not return a code. Press Connect to try again.' };
+    }
+    return { handled: true, error: 'Google sign-in could not be completed. Press Connect to try again.' };
+  }
+  if (nativeResult?.outcome === 'cancelled') {
+    if (pending.prompt === 'none') {
+      writeSessionFlag(GOOGLE_CALENDAR_SILENT_FAILED_SS_KEY, true);
+      return { handled: true, needsInteraction: true };
+    }
+    if (pending.state !== returnedState) {
+      return { handled: true, error: 'The Google sign-in response did not match this request. Press Connect to try again.' };
+    }
+    return { handled: true, error: 'Google sign-in was cancelled. Press Connect to try again.' };
+  }
   if (oauthError) {
     // A silent retry is expected to fail once the grant is gone; that is not an error to show.
     if (pending.prompt === 'none') {
       writeSessionFlag(GOOGLE_CALENDAR_SILENT_FAILED_SS_KEY, true);
       return { handled: true, needsInteraction: true };
     }
+    if (oauthError === 'access_denied') {
+      return { handled: true, error: 'Google sign-in was cancelled. Press Connect to try again.' };
+    }
     return { handled: true, error: `Google sign-in was refused (${oauthError}).` };
   }
-  if (!code || !pending.clientId || !pending.codeVerifier || pending.state !== state) {
-    return { handled: true, error: 'The Google sign-in response did not match this device.' };
+  if (!code || !pending.clientId || !pending.codeVerifier || pending.state !== returnedState) {
+    return { handled: true, error: 'The Google sign-in response did not match this device. Press Connect to try again.' };
   }
 
   const body = new URLSearchParams({

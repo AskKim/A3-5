@@ -23,9 +23,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plan files in `docs/plans/`. */
   totalPlans: 17,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 0,
+  claimedNow: 1,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 17,
+  freePlans: 16,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
@@ -104,9 +104,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Make Google sign-in return to the Android app, so a keeper can connect their own Google account from the APK.",
     targetRelease: null,
     blockedByMilestone: false,
-    openSteps: 7,
-    claimedBy: null,
-    claimState: "free",
+    openSteps: 1,
+    claimedBy: "c24f845",
+    claimState: "claimed",
   },
   {
     name: "workorder-browser-libs-audit-size-and-c4",
