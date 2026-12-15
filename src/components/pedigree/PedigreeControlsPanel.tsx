@@ -265,7 +265,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
           <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-3 py-2 text-[11px] text-[var(--workspace-muted)]">
             <strong className="text-[var(--workspace-ink)]">On-Demand {drawnGenerations}-Gen Mode:</strong>{' '}
             Gen 4–{drawnGenerations} branches expand lazily inside the tree to keep mobile memory light.
-            Download .PDF builds a legible multi-page US Letter chart ({drawnGenerations <= 7 ? '2 sheets: Sire & Dam lines' : '4 sheets: one per Grandparent quadrant'}).
+            Save PDF builds a legible multi-page US Letter chart ({drawnGenerations <= 7 ? '2 sheets: Sire & Dam lines' : '4 sheets: one per Grandparent quadrant'}).
             {generations > MAX_DRAWN_PEDIGREE_GENERATIONS && (
               <>
                 {' '}Deeper generations are not drawn: generation {generations} stays off this page (up to{' '}

@@ -151,8 +151,8 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
               aria-describedby={!canShareHtml ? shareReasonId : undefined}
               title={
                 canShareHtml
-                  ? 'Share .HTM file using your device share sheet'
-                  : 'Native file sharing is unavailable in this browser — use Download .HTM instead.'
+                  ? 'Share the .HTM web page using your device share sheet'
+                  : 'Native file sharing is unavailable in this browser — use Save Web Page instead.'
               }
               className={`min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
                 canShareHtml && fileActionBusy === null
@@ -165,11 +165,11 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
               ) : (
                 <Share2 className="w-4 h-4" aria-hidden="true" />
               )}
-              {fileActionBusy === 'share' ? 'Sharing...' : 'Share .HTM'}
+              {fileActionBusy === 'share' ? 'Sharing...' : 'Share Web Page'}
             </button>
             {!canShareHtml && (
               <span id={shareReasonId} className="sr-only">
-                Native file sharing is unavailable in this browser — use Download .HTM instead.
+                Native file sharing is unavailable in this browser — use Save Web Page instead.
               </span>
             )}
             <button
@@ -177,6 +177,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
               onClick={handleDownloadHtm}
               disabled={fileActionBusy !== null}
               aria-busy={fileActionBusy === 'download'}
+              title="Save the .HTM web page file to this device"
               className={`min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
                 fileActionBusy === null
                   ? 'hover:bg-[var(--workspace-subtle)]'
@@ -188,7 +189,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
               ) : (
                 <Download className="w-4 h-4" aria-hidden="true" />
               )}
-              {fileActionBusy === 'download' ? 'Saving...' : 'Download .HTM'}
+              {fileActionBusy === 'download' ? 'Saving...' : 'Save Web Page'}
             </button>
             {onDownloadPdf && (
               <button
@@ -196,7 +197,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
                 onClick={handleDownloadPdf}
                 disabled={fileActionBusy !== null}
                 aria-busy={fileActionBusy === 'pdf'}
-                title="Generate and download a 100% offline .PDF file directly"
+                title="Build and save the .PDF file on this device, offline"
                 className={`min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
                   fileActionBusy === null
                     ? 'hover:bg-[var(--workspace-subtle)]'
@@ -208,7 +209,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
                 ) : (
                   <FileDown className="w-4 h-4" aria-hidden="true" />
                 )}
-                {fileActionBusy === 'pdf' ? 'Building PDF...' : 'Download .PDF'}
+                {fileActionBusy === 'pdf' ? 'Building PDF...' : 'Save PDF'}
               </button>
             )}
             {plainTextSummary && (
@@ -224,7 +225,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
                           action: 'share',
                           title: 'Could Not Copy Summary',
                           detail:
-                            'Clipboard access is blocked or unavailable in this browser. Use Download .HTM or Print / Save PDF instead.',
+                            'Clipboard access is blocked or unavailable in this browser. Use Save Web Page or Print instead.',
                         });
                       }
                       return;
@@ -254,7 +255,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
                       setFileActionError({
                         action: 'share',
                         title: 'Could Not Copy Summary',
-                        detail: `${detail} Use Download .HTM or Print / Save PDF instead.`,
+                        detail: `${detail} Use Save Web Page or Print instead.`,
                       });
                     }
                   }
@@ -283,10 +284,11 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
             <button
               type="button"
               onClick={handlePrint}
+              title="Open the system print dialog to print on paper or save as PDF"
               className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 transition-opacity inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <Printer className="w-4 h-4" aria-hidden="true" />
-              Print / Save PDF
+              Print
             </button>
             <button
               type="button"

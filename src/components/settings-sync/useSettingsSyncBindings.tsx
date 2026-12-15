@@ -60,10 +60,14 @@ import { isAppRouteEnabled } from '@app/ModuleHider';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 
 import {
+  buildGoogleCalendarIcsExport,
+  fetchAllGoogleCalendarData,
   fetchUpcomingGoogleCalendarEvents,
   getGoogleCalendarAccessToken,
   hasShippedGoogleCalendarClientId,
   setGoogleCalendarAccessToken,
+  shareGoogleCalendarIcsFile,
+  type GoogleCalendarEventRecord,
   type GoogleCalendarEventSummary,
 } from '@app/pedigreeCalendarClient';
 import type { CalendarImportSourceEvent } from '../CalendarImportModal';
@@ -77,13 +81,34 @@ import {
 } from '../../app/ports/storageProtection';
 
 import type { SettingsAndSyncScreenProps, SettingsSectionId, SettingsSubunitId } from './settingsSyncTypes';
-import { buildCalendarImportSample } from '../../domain/calendarImportSample';
+import {
+  buildCalendarImportSample,
+  calendarImportSampleGuidance,
+} from '../../domain/calendarImportSample';
 import {
   ANDROID_APK_RELEASES_URL,
   SETTINGS_SECTION_IDS,
   createDefaultSubunitOpenMap,
   detectSmartInstallEnvironment,
 } from './settingsSyncTypes';
+
+function toGoogleEventSummaries(events: GoogleCalendarEventRecord[]): GoogleCalendarEventSummary[] {
+  return events.map((event) => ({
+    id: `${event.calendarId}:${event.id}`,
+    summary: event.summary,
+    startIso: event.allDay ? event.startDate || '' : event.startDateTime || '',
+    endIso: event.allDay ? event.endDate || '' : event.endDateTime || '',
+    allDay: event.allDay,
+    htmlLink: event.htmlLink,
+  }));
+}
+
+function formatGoogleCalendarError(err: unknown, fallback: string): string {
+  const message = err instanceof Error ? err.message : fallback;
+  return message === 'GOOGLE_AUTH_EXPIRED'
+    ? 'The Google session expired; reconnect or paste a fresh access token.'
+    : message;
+}
 
 export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   const {
@@ -163,17 +188,27 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   };
 
   const openCalendarImport = (icsText?: string) => {
+    setCalendarImportNotice('');
     setCalendarImportSample(icsText);
     setCalendarImportOpen(true);
   };
 
-  /** The walk-through calendar: built from this herd, so every row in the review is a real case. */
+  /**
+   * The walk-through calendar: built from this herd, so every row in the review is a real case. A
+   * sample that cannot match is never built — the review opens and says what to set first, which is
+   * the dead end this button used to walk a keeper into.
+   */
   const startSampleCalendarImport = () => {
     const sample = buildCalendarImportSample({
       speciesProfiles,
       animals: snapshot.animals,
       settings: calendarImport,
     });
+    if (sample.blocked) {
+      openCalendarImport();
+      setCalendarImportNotice(calendarImportSampleGuidance(sample.blocked));
+      return;
+    }
     openCalendarImport(sample.ics);
   };
 
@@ -197,6 +232,8 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   const [googleTokenDraft, setGoogleTokenDraft] = useState('');
   const [calendarImportOpen, setCalendarImportOpen] = useState(false);
   const [calendarImportSample, setCalendarImportSample] = useState<string | undefined>(undefined);
+  // Set when the sample button was pressed in a state that cannot match; shown in the dialog.
+  const [calendarImportNotice, setCalendarImportNotice] = useState('');
   const [calendarImportEvents, setCalendarImportEvents] = useState<
     CalendarImportSourceEvent[] | undefined
   >(undefined);
@@ -205,6 +242,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   const [googleEvents, setGoogleEvents] = useState<GoogleCalendarEventSummary[]>([]);
   const [googleEventsBusy, setGoogleEventsBusy] = useState(false);
   const [googleEventsError, setGoogleEventsError] = useState<string | null>(null);
+  const [googleCalendarNotice, setGoogleCalendarNotice] = useState<string | null>(null);
 
   const connectGoogleCalendarNow = async (clientId?: string) => {
     if (!onConnectGoogleCalendar) return;
@@ -243,12 +281,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
       setGoogleEvents(events);
     } catch (err) {
       // Reported in the panel below the button, which is the only place the owner reads it.
-      const message = err instanceof Error ? err.message : 'Could not read Google Calendar.';
-      setGoogleEventsError(
-        message === 'GOOGLE_AUTH_EXPIRED'
-          ? 'The Google session expired; reconnect or paste a fresh access token.'
-          : message
-      );
+      setGoogleEventsError(formatGoogleCalendarError(err, 'Could not read Google Calendar.'));
     } finally {
       setGoogleEventsBusy(false);
     }
@@ -256,10 +289,12 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
 
   // Reviewing the fetched entries is click-only and offline: the events already in memory become
   // review rows through the same matcher an `.ics` file uses, and no request is made here.
-  const reviewGoogleCalendarEvents = () => {
-    if (googleEvents.length === 0) return;
+  const reviewGoogleCalendarEventsFrom = (events: GoogleCalendarEventSummary[]) => {
+    if (events.length === 0) return;
+    setCalendarImportNotice('');
+    setCalendarImportSample(undefined);
     setCalendarImportEvents(
-      googleEvents.map((event) => ({
+      events.map((event) => ({
         id: event.id,
         summary: event.summary,
         dateIso: event.startIso,
@@ -267,6 +302,64 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
       }))
     );
     setCalendarImportOpen(true);
+  };
+
+  const reviewGoogleCalendarEvents = () => reviewGoogleCalendarEventsFrom(googleEvents);
+
+  const downloadGoogleCalendarIcs = async () => {
+    const token = getGoogleCalendarAccessToken();
+    if (!token) {
+      setGoogleEventsError('Connect Google Calendar first.');
+      return;
+    }
+    setGoogleEventsBusy(true);
+    setGoogleEventsError(null);
+    setGoogleCalendarNotice(null);
+    try {
+      const data = await fetchAllGoogleCalendarData({ accessToken: token });
+      setGoogleEvents(toGoogleEventSummaries(data.events));
+      const ics = buildGoogleCalendarIcsExport({ events: data.events });
+      const outcome = await shareGoogleCalendarIcsFile({
+        filename: ics.suggestedFilename,
+        content: ics.icsText,
+      });
+      if (outcome === 'cancelled') {
+        setGoogleCalendarNotice('Google Calendar download cancelled.');
+        return;
+      }
+      setGoogleCalendarNotice(
+        `${outcome === 'shared' ? 'Shared' : 'Saved'} ${data.events.length} Google Calendar event${
+          data.events.length === 1 ? '' : 's'
+        } as an .ics file.`
+      );
+    } catch (err) {
+      // Reported in the panel below the button, which is the only place the owner reads it.
+      setGoogleEventsError(formatGoogleCalendarError(err, 'Could not download Google Calendar.'));
+    } finally {
+      setGoogleEventsBusy(false);
+    }
+  };
+
+  const importGoogleCalendarEvents = async () => {
+    const token = getGoogleCalendarAccessToken();
+    if (!token) {
+      setGoogleEventsError('Connect Google Calendar first.');
+      return;
+    }
+    setGoogleEventsBusy(true);
+    setGoogleEventsError(null);
+    setGoogleCalendarNotice(null);
+    try {
+      const data = await fetchAllGoogleCalendarData({ accessToken: token });
+      const summaries = toGoogleEventSummaries(data.events);
+      setGoogleEvents(summaries);
+      reviewGoogleCalendarEventsFrom(summaries);
+    } catch (err) {
+      // Reported in the panel below the button, which is the only place the owner reads it.
+      setGoogleEventsError(formatGoogleCalendarError(err, 'Could not read Google Calendar.'));
+    } finally {
+      setGoogleEventsBusy(false);
+    }
   };
 
   const openDatedTasks = selectOpenTasks(snapshot.tasks, { requireRealDueDate: true });
@@ -720,6 +813,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setGoogleTokenDraft,
     calendarImportOpen,
     calendarImportSample,
+    calendarImportNotice,
     calendarImportEvents,
     setCalendarImportEvents,
     reviewGoogleCalendarEvents,
@@ -733,6 +827,9 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setGoogleEventsBusy,
     googleEventsError,
     setGoogleEventsError,
+    googleCalendarNotice,
+    downloadGoogleCalendarIcs,
+    importGoogleCalendarEvents,
     subunitOpen,
     setSubunitOpen,
     workspaceName,

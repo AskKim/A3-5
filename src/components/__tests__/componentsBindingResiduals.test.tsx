@@ -28,6 +28,7 @@ import {
 } from '../../domain/__tests__/testFixtures';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import type { FeedBatch } from '../../domain/models';
+import type { GoogleCalendarDataSnapshot } from '@app/pedigreeCalendarClient';
 import { useSettingsSyncBindings } from '../settings-sync/useSettingsSyncBindings';
 import type { SettingsAndSyncScreenProps } from '../settings-sync/settingsSyncTypes';
 import { useFeedLedgerBindings } from '../feed-ledger/useFeedLedgerBindings';
@@ -63,6 +64,15 @@ const ports = vi.hoisted(() => ({
   tryExtractEncryptedEnvelopeFromZip: vi.fn(() => null),
   wrapEncryptedZipContainer: vi.fn(() => new Uint8Array([9, 9])),
   copyTextWithFallback: vi.fn(async () => 'clipboard' as const),
+  shareTextFileOrDownload: vi.fn(
+    async (_params: {
+      filename: string;
+      content: string;
+      mimeType: string;
+      title: string;
+      text?: string;
+    }): Promise<'shared' | 'downloaded' | 'cancelled'> => 'downloaded'
+  ),
   parseExternalImportOffThread: vi.fn(),
 }));
 
@@ -73,6 +83,7 @@ vi.mock('../../utils/webFileActions', async (importOriginal) => ({
   downloadBinaryFile: ports.downloadBinaryFile,
   downloadTempOpfsExport: ports.downloadTempOpfsExport,
   copyTextWithFallback: ports.copyTextWithFallback,
+  shareTextFileOrDownload: ports.shareTextFileOrDownload,
 }));
 
 vi.mock('../../app/ports/offThreadWorkerClient', async (importOriginal) => ({
@@ -104,6 +115,10 @@ const calendarPorts = vi.hoisted(() => ({
   getGoogleCalendarAccessToken: vi.fn((): string | null => null),
   setGoogleCalendarAccessToken: vi.fn(),
   fetchUpcomingGoogleCalendarEvents: vi.fn(async () => []),
+  fetchAllGoogleCalendarData: vi.fn(async (): Promise<GoogleCalendarDataSnapshot> => ({
+    calendars: [],
+    events: [],
+  })),
 }));
 
 vi.mock('@app/pedigreeCalendarClient', async (importOriginal) => ({
@@ -112,6 +127,7 @@ vi.mock('@app/pedigreeCalendarClient', async (importOriginal) => ({
   getGoogleCalendarAccessToken: calendarPorts.getGoogleCalendarAccessToken,
   setGoogleCalendarAccessToken: calendarPorts.setGoogleCalendarAccessToken,
   fetchUpcomingGoogleCalendarEvents: calendarPorts.fetchUpcomingGoogleCalendarEvents,
+  fetchAllGoogleCalendarData: calendarPorts.fetchAllGoogleCalendarData,
 }));
 
 const installPorts = vi.hoisted(() => ({
@@ -282,6 +298,8 @@ beforeEach(() => {
   sanitize.validateUploadFileSize.mockReturnValue({ ok: true });
   ports.parseExternalImportOffThread.mockResolvedValue(importPreview);
   ports.copyTextWithFallback.mockResolvedValue('clipboard');
+  ports.shareTextFileOrDownload.mockResolvedValue('downloaded');
+  calendarPorts.fetchAllGoogleCalendarData.mockResolvedValue({ calendars: [], events: [] });
 });
 
 describe('useHubBackupActions — backup export arms', () => {
@@ -1205,6 +1223,99 @@ describe('useSettingsSyncBindings — preference form, notices and launchers', (
     act(() => result.current.reviewGoogleCalendarEvents());
     expect(result.current.calendarImportOpen).toBe(true);
     expect(result.current.calendarImportEvents?.[0]?.id).toBe('e1');
+  });
+
+  it('downloads every Google Calendar event as one .ics file', async () => {
+    calendarPorts.getGoogleCalendarAccessToken.mockReturnValue('tok-1');
+    calendarPorts.fetchAllGoogleCalendarData.mockResolvedValueOnce({
+      calendars: [{ id: 'primary', summary: 'Personal', primary: true }],
+      events: [
+        {
+          id: 'evt-1',
+          calendarId: 'primary',
+          calendarSummary: 'Personal',
+          summary: 'RAB - bred Buck x Dam',
+          description: 'Bring records',
+          allDay: true,
+          startDate: '2026-12-04',
+          endDate: '2026-12-05',
+        },
+      ],
+    });
+    const { result } = mountSettings();
+
+    await act(async () => {
+      await result.current.downloadGoogleCalendarIcs();
+    });
+
+    expect(ports.shareTextFileOrDownload).toHaveBeenCalledTimes(1);
+    const call = ports.shareTextFileOrDownload.mock.calls[0][0];
+    expect(call.filename).toBe('google-calendar.ics');
+    expect(call.mimeType).toBe('text/calendar');
+    expect(call.content).toContain('BEGIN:VCALENDAR\r\n');
+    expect(call.content).toContain('UID:evt-1@primary');
+    expect(call.content).toContain('DTSTART;VALUE=DATE:20261204');
+    expect(call.content).toContain('DTEND;VALUE=DATE:20261205');
+    expect(result.current.googleEvents).toHaveLength(1);
+    expect(result.current.googleCalendarNotice).toContain('Saved 1 Google Calendar event');
+  });
+
+  it('reports a cancelled download and opens the review from Google without a file', async () => {
+    calendarPorts.getGoogleCalendarAccessToken.mockReturnValue('tok-1');
+    calendarPorts.fetchAllGoogleCalendarData.mockResolvedValue({
+      calendars: [{ id: 'primary', summary: 'Personal', primary: true }],
+      events: [
+        {
+          id: 'evt-2',
+          calendarId: 'primary',
+          calendarSummary: 'Personal',
+          summary: 'Palpation check',
+          allDay: false,
+          startDateTime: '2026-12-04T09:30:00Z',
+          endDateTime: '2026-12-04T10:00:00Z',
+        },
+      ],
+    });
+    ports.shareTextFileOrDownload.mockResolvedValueOnce('cancelled');
+    const { result } = mountSettings();
+
+    await act(async () => {
+      await result.current.downloadGoogleCalendarIcs();
+    });
+    expect(result.current.googleCalendarNotice).toBe('Google Calendar download cancelled.');
+
+    await act(async () => {
+      await result.current.importGoogleCalendarEvents();
+    });
+    expect(result.current.calendarImportOpen).toBe(true);
+    expect(result.current.calendarImportEvents?.[0]).toMatchObject({
+      id: 'primary:evt-2',
+      summary: 'Palpation check',
+      dateIso: '2026-12-04T09:30:00Z',
+      allDay: false,
+    });
+  });
+
+  it('refuses the Google download and import without a token and reports a read error', async () => {
+    calendarPorts.getGoogleCalendarAccessToken.mockReturnValue(null);
+    const { result } = mountSettings();
+    await act(async () => {
+      await result.current.downloadGoogleCalendarIcs();
+    });
+    expect(result.current.googleEventsError).toBe('Connect Google Calendar first.');
+    await act(async () => {
+      await result.current.importGoogleCalendarEvents();
+    });
+    expect(result.current.googleEventsError).toBe('Connect Google Calendar first.');
+
+    calendarPorts.getGoogleCalendarAccessToken.mockReturnValue('tok-1');
+    calendarPorts.fetchAllGoogleCalendarData.mockRejectedValueOnce(new Error('GOOGLE_AUTH_EXPIRED'));
+    await act(async () => {
+      await result.current.downloadGoogleCalendarIcs();
+    });
+    expect(result.current.googleEventsError).toBe(
+      'The Google session expired; reconnect or paste a fresh access token.'
+    );
   });
 
   it('opens the add-species modal on mount and consumes the request', () => {

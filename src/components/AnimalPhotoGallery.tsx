@@ -63,6 +63,13 @@ interface AnimalPhotoGalleryProps {
   onSetPrimary: (photoId: string) => Promise<void> | void;
   onUpdateCaption: (photoId: string, caption: string) => Promise<void> | void;
   onDeletePhoto: (photoId: string) => Promise<void> | void;
+  /**
+   * The profile header's photo door. Each new token opens this gallery's full-size viewer on the
+   * named photo, so a keeper at the top of a phone-width page reaches the photo without scrolling
+   * down to the gallery. The token is what opens it, not the object: a re-render of the profile
+   * must not reopen a viewer the keeper just closed.
+   */
+  inspectRequest?: { photoId: string; token: number } | null;
 }
 
 /**
@@ -84,6 +91,7 @@ export function AnimalPhotoGallery({
   onSetPrimary,
   onUpdateCaption,
   onDeletePhoto,
+  inspectRequest,
 }: AnimalPhotoGalleryProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   // Ref lock, not state: two picker events in one frame both run before React re-renders, so a state
@@ -110,6 +118,17 @@ export function AnimalPhotoGallery({
   const activePhotoSrc = activePhoto
     ? activePhoto.dataUrl || hydratedUrls[activePhoto.id] || activePhoto.thumbnailDataUrl
     : '';
+
+  const photosRef = useRef(photos);
+  photosRef.current = photos;
+  const lastInspectTokenRef = useRef(0);
+  useEffect(() => {
+    if (!inspectRequest || inspectRequest.token === lastInspectTokenRef.current) return;
+    lastInspectTokenRef.current = inspectRequest.token;
+    if (!photosRef.current.some((photo) => photo.id === inspectRequest.photoId)) return;
+    setSelectedPhotoId(inspectRequest.photoId);
+    setLightboxOpen(true);
+  }, [inspectRequest]);
 
   const lightboxDialogRef = useAccessibleDialog({
     isOpen: Boolean(lightboxOpen && activePhoto),
