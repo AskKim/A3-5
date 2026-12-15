@@ -17,6 +17,7 @@
  */
 import { Download, X } from 'lucide-react';
 import { useState } from 'react';
+import { isDesktopTauriShell } from '@engine/bridge/desktopBridgeAdapter';
 
 const INSTALL_OFFER_DISMISSED_KEY = 'pedigree.installOffer.dismissed.v1';
 
@@ -64,7 +65,8 @@ export function PwaInstallBanner({
   onInstall,
 }: PwaInstallBannerProps) {
   const [dismissed, setDismissed] = useState(isInstallOfferDismissed);
-  if (!visible || dismissed) return null;
+  // The Tauri desktop shell is an installed app: the web install offer is a dead end there.
+  if (isDesktopTauriShell() || !visible || dismissed) return null;
 
   const dismiss = () => {
     rememberInstallOfferDismissed();
