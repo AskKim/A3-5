@@ -404,21 +404,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         ],
       },
       {
-        id: 'decision-three-open-screens-without-a-page',
-        title: 'Decide the fate of Tasks, Shows and E-Legs',
-        summary:
-          'All three modules are switched on, and none of the three has a page of its own: /tasks/ and /shows/ answer the not-found screen and have no door in the app, while E-Legs opens inline over the herd screen and keeps the herd address. A shared link to any of them tells a keeper the app has no such screen.',
-        action:
-          'Either give each one a page and a door, or switch the module off in the one word the registry asks for, so a keeper is never offered a screen that does not answer.',
-        doneWhen: 'Every module marked active either answers at its own address or is switched off.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-13 keeper walk, row 18 of docs/agent/reports/WALK_FINDINGS.md.',
-        evidence: [
-          { path: 'src/app/moduleHiderIds.ts', contains: "tasks: 'active'" },
-          { path: 'docs/agent/reports/WALK_FINDINGS.md', contains: 'no door anywhere' },
-        ],
-      },
-      {
         id: 'decision-first-run-device-card',
         title: 'Say what a brand-new keeper reads first',
         summary:
