@@ -46,6 +46,8 @@ interface ShowEntryFormOptions {
   classOverrideByAnimalId?: Record<string, string>;
   furWoolOverrideByAnimalId?: Record<string, boolean>;
   secretaryEmail?: string;
+  /** Whether the `wool` module is on; while hidden the Fur/Wool column and totals are omitted. */
+  woolModuleVisible?: boolean;
 }
 
 interface ShowRemarkCardsOptions {
@@ -55,6 +57,8 @@ interface ShowRemarkCardsOptions {
   coopByAnimalId?: Record<string, string>;
   classOverrideByAnimalId?: Record<string, string>;
   includeExistingJudgeNotes?: boolean;
+  /** Whether the `wool` module is on; while hidden the Fur / Wool Quality rubric line is omitted. */
+  woolModuleVisible?: boolean;
 }
 
 export function buildShowDocumentFileName(show: ShowEvent, kind: 'entry-form' | 'remark-cards'): string {
@@ -136,9 +140,10 @@ export function generateShowEntryFormHtml(
   const exhibitorEmail = (options?.exhibitorEmail ?? '').trim();
   const exhibitorAddress = (options?.exhibitorAddress ?? '').trim();
   const exhibitorArba = (options?.exhibitorArbaNumber ?? '').trim();
-  const defaultFurWool = Boolean(options?.defaultEnterFurWool);
+  const woolModuleVisible = options?.woolModuleVisible === true;
+  const defaultFurWool = woolModuleVisible && Boolean(options?.defaultEnterFurWool);
   const baseFeeEach = parseFeeDollars(options?.entryFeePerAnimal);
-  const furFeeEach = parseFeeDollars(options?.furWoolFeePerAnimal);
+  const furFeeEach = woolModuleVisible ? parseFeeDollars(options?.furWoolFeePerAnimal) : 0;
 
   let furEntriesCount = 0;
   const rowsHtml = roster
@@ -146,9 +151,10 @@ export function generateShowEntryFormHtml(
       const coop = (options?.coopByAnimalId?.[animal.id] ?? '').trim() || String(idx + 1);
       const cls = (options?.classOverrideByAnimalId?.[animal.id] ?? '').trim() || suggestShowClassLabel(animal, show.eventDateIso);
       const furChecked =
-        options?.furWoolOverrideByAnimalId?.[animal.id] !== undefined
+        woolModuleVisible &&
+        (options?.furWoolOverrideByAnimalId?.[animal.id] !== undefined
           ? Boolean(options.furWoolOverrideByAnimalId[animal.id])
-          : defaultFurWool;
+          : defaultFurWool);
       if (furChecked) furEntriesCount += 1;
       const rowFee = baseFeeEach + (furChecked ? furFeeEach : 0);
 
@@ -161,7 +167,7 @@ export function generateShowEntryFormHtml(
         <td class="center">${escapeSafeHtml(formatSexForSpecies(animal.sex, speciesProfile))}</td>
         <td>${escapeSafeHtml(cls)}</td>
         <td class="mono">${escapeSafeHtml(animal.registrationNumber || '—')}</td>
-        <td class="center">${furChecked ? 'YES' : '—'}</td>
+        ${woolModuleVisible ? `<td class="center">${furChecked ? 'YES' : '—'}</td>` : ''}
         <td class="right mono">${baseFeeEach > 0 || furChecked ? `$${rowFee.toFixed(2)}` : ''}</td>
       </tr>`;
     })
@@ -231,14 +237,14 @@ export function generateShowEntryFormHtml(
         <th class="center" style="width:58px;">Sex</th>
         <th style="width:88px;">Class</th>
         <th style="width:76px;">Reg #</th>
-        <th class="center" style="width:54px;">Fur/Wool</th>
+        ${woolModuleVisible ? '<th class="center" style="width:54px;">Fur/Wool</th>' : ''}
         <th class="right" style="width:62px;">Fee</th>
       </tr>
     </thead>
     <tbody>
       ${
         rowsHtml ||
-        '<tr><td colspan="10" class="center">No entered animals attached to this show event yet.</td></tr>'
+        `<tr><td colspan="${woolModuleVisible ? 10 : 9}" class="center">No entered animals attached to this show event yet.</td></tr>`
       }
     </tbody>
   </table>
@@ -252,7 +258,7 @@ export function generateShowEntryFormHtml(
     </div>
     <div class="fees-box">
       <div>Total Entries: <strong>${roster.length}</strong></div>
-      <div>Fur / Wool Entries: <strong>${furEntriesCount}</strong></div>
+      ${woolModuleVisible ? `<div>Fur / Wool Entries: <strong>${furEntriesCount}</strong></div>` : ''}
       <div>Total Entry Fees: <strong>${totalFees > 0 ? `$${totalFees.toFixed(2)}` : '__________'}</strong></div>
     </div>
   </div>
@@ -297,9 +303,10 @@ export function buildShowEntryPlainTextSummary(
     `ENTRIES (${roster.length}):`,
   ].filter((l) => l !== '');
 
+  const woolModuleVisible = options?.woolModuleVisible === true;
   const baseFeeEach = parseFeeDollars(options?.entryFeePerAnimal);
-  const furFeeEach = parseFeeDollars(options?.furWoolFeePerAnimal);
-  const defaultFurWool = Boolean(options?.defaultEnterFurWool);
+  const furFeeEach = woolModuleVisible ? parseFeeDollars(options?.furWoolFeePerAnimal) : 0;
+  const defaultFurWool = woolModuleVisible && Boolean(options?.defaultEnterFurWool);
   let furCount = 0;
 
   roster.forEach((animal, idx) => {
@@ -308,9 +315,10 @@ export function buildShowEntryPlainTextSummary(
       (options?.classOverrideByAnimalId?.[animal.id] ?? '').trim() ||
       suggestShowClassLabel(animal, show.eventDateIso);
     const furChecked =
-      options?.furWoolOverrideByAnimalId?.[animal.id] !== undefined
+      woolModuleVisible &&
+      (options?.furWoolOverrideByAnimalId?.[animal.id] !== undefined
         ? Boolean(options.furWoolOverrideByAnimalId[animal.id])
-        : defaultFurWool;
+        : defaultFurWool);
     if (furChecked) furCount += 1;
     lines.push(
       `${idx + 1}. Tattoo: ${animal.tattoo || 'UNMARKED'} | ${animal.breed || speciesProfile.name} | ${animal.variety || 'Variety Unset'} | ${formatSexForSpecies(animal.sex, speciesProfile)} | ${cls}${furChecked ? ' | +Fur/Wool' : ''}${coop ? ` | Coop: ${coop}` : ''}${animal.registrationNumber ? ` | Reg: ${animal.registrationNumber}` : ''}`
@@ -320,7 +328,9 @@ export function buildShowEntryPlainTextSummary(
   if (baseFeeEach > 0 || furCount > 0) {
     const totalFees = roster.length * baseFeeEach + furCount * furFeeEach;
     lines.push('');
-    lines.push(`Total Animals: ${roster.length} | Fur/Wool: ${furCount} | Est. Fees: $${totalFees.toFixed(2)}`);
+    lines.push(
+      `Total Animals: ${roster.length}${woolModuleVisible ? ` | Fur/Wool: ${furCount}` : ''} | Est. Fees: $${totalFees.toFixed(2)}`
+    );
   }
 
   return lines.join('\n');
@@ -401,7 +411,7 @@ export function generateShowRemarkCardsHtml(
       <div class="rc-rubric">
         <div>&#9744; Type / Balance</div>
         <div>&#9744; Head / Ears / Crown</div>
-        <div>&#9744; Fur / Wool Quality</div>
+        ${options?.woolModuleVisible === true ? '<div>&#9744; Fur / Wool Quality</div>' : ''}
         <div>&#9744; Color / Markings</div>
         <div>&#9744; Bone / Feet / Hocks</div>
         <div>&#9744; Condition / Flesh</div>

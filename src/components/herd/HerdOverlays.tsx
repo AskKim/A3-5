@@ -32,6 +32,7 @@ import { generateBreederShowcaseHtml } from '../../domain/breederShowcase';
 type BreederShowcaseOptions = NonNullable<Parameters<typeof generateBreederShowcaseHtml>[1]>;
 import { buildBreederShowcaseFileName } from '../../domain/breederShowcase';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
+import { isModulePanelOn } from '../../app/moduleHiderIds';
 import { cleanWorkspacePersonName } from '../../domain/models';
 import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import type { PedigreePrintOptions } from '../../domain/syncAndExports';
@@ -400,11 +401,13 @@ export function HerdOverlays({
   const resolvedPedigreePhoto = resolvedPedigreeSubject ? resolvedSubjectPhoto : undefined;
   const isShareableCard =
     Boolean(resolvedPedigreeSubject) && pedigreeDocMode === 'shareable_card';
+  const woolModuleVisible = isModulePanelOn('wool');
   const effectivePedigreeOptions: PedigreePrintOptions = {
     ...pedigreePrintOptions,
     shows,
     careLogs,
-    woolHarvests,
+    woolHarvests: woolModuleVisible ? woolHarvests : [],
+    woolModuleVisible,
     ancestorPhotosByAnimalId:
       pedigreePrintOptions.layoutPreset === 'family_portrait'
         ? familyPortraitPhotosByAnimalId
@@ -507,6 +510,7 @@ export function HerdOverlays({
                       layoutMode: showcaseOptions.layoutMode,
                       appBaseUrl,
                       includeQrCode: Boolean(appBaseUrl),
+                      woolModuleVisible,
                     })
                   : previewDoc.html
         }

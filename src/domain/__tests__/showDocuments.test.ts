@@ -92,6 +92,7 @@ describe('showDocuments — ARBA Show Entry Form & Remark Cards', () => {
       entryFeePerAnimal: '4.50',
       furWoolFeePerAnimal: '2.00',
       defaultEnterFurWool: true,
+      woolModuleVisible: true,
       exhibitorArbaNumber: 'Y-9988',
     });
 
