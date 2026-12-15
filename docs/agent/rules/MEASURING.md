@@ -48,6 +48,16 @@ table, and a difference between the two means one of them is stale.
 | Test count | `npm run verify:coverage` | — | no build | `coverage/vitest-report.json` | A test count does not depend on a build, so the base and direction are not part of it; what changes it is the tree, which is why a plan quoting a count goes stale and a plan quoting this command does not. |
 | Heap at each step of use (the memory map) | `node docs/agent/memory-map/measure.mjs 390`<br>`node docs/agent/memory-map/measure.mjs 1280` | `/` | keeper | `docs/agent/memory-map/measure-390.json, measure-1280.json` | Heap is read from a keeper build served as static files, because the dev preview’s Admin screens would be loaded and counted as if a keeper had opened them. |
 
+**Which gate owns a hidden module in boot.** `npm run verify:hidden-boot` reads the keeper build at
+base `/` and fails when a module whose status is `hidden` puts a chunk into the boot closure. It names
+the module, its owner, the chunk and the chunk's size, and it runs after `npm run build` in CI and on
+every hidden build inside `npm run verify:hidden-builds` — the only place a hidden build exists,
+because CI and the gates build the all-active bundle, where nothing is hidden and the closure has
+nothing to judge. The rule is re-tested without a production build by
+`src/domain/__tests__/verifyHiddenBoot.test.ts` on `scripts/fixtures/hidden-boot-eager/`: an eager
+import of a hidden screen must produce the boot-closure line, and the same screen behind a dynamic
+`import()` must not.
+
 ### Two ways to get one number, and which one is true
 
 The same tree gives two different answers for the same number, and both are true of their own build:

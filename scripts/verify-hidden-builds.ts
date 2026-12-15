@@ -14,10 +14,14 @@
  * release mode CI never builds. `verify:sweep-parity` therefore sees nothing to reconcile.
  *
  * Each scenario edits exactly one file, `src/app/moduleHiderIds.ts`, flipping the named ids from
- * `'active'` to `'hidden'`, then runs `npm run build`, `npm run verify:hidden-omission` and
- * `npm run verify:chunks` against that `dist/`. The original bytes are kept in memory and written
- * back in a `finally`, which also refuses to overwrite the file if something else changed it while
- * the script ran — a hand edit made mid-run is a person's work, not this script's to discard.
+ * `'active'` to `'hidden'`, then runs `npm run build`, `npm run verify:hidden-omission`,
+ * `npm run verify:hidden-boot` and `npm run verify:chunks` against that `dist/`. The boot gate runs
+ * here because it is the only place a hidden build ever exists: CI and the gates build the all-active
+ * bundle, where nothing is hidden and the boot closure has nothing to judge. The `all-content`
+ * scenario found a hidden module in boot once; without this line nothing re-tests it. The original
+ * bytes are kept in memory and written back in a `finally`, which also refuses to overwrite the file
+ * if something else changed it while the script ran — a hand edit made mid-run is a person's work,
+ * not this script's to discard.
  *
  * What each flip is for: the admin cascade proves an owned screen follows its owner and that the
  * omission gate agrees; all fifteen content modules is the worst case for the chunk graph, where a
@@ -84,6 +88,7 @@ interface ScenarioResult {
   readonly scenario: Scenario;
   readonly buildOk: boolean;
   readonly omission: GateResult;
+  readonly boot: GateResult;
   readonly chunks: GateResult;
 }
 
@@ -211,8 +216,11 @@ try {
       console.error(build.output.split('\n').slice(-20).join('\n'));
     }
     const omission = gateResult(['run', 'verify:hidden-omission'], 'verify:hidden-omission');
+    // The boot closure of a hidden build: a module the flip took out of the UI must not still be
+    // fetched before the first paint.
+    const boot = gateResult(['run', 'verify:hidden-boot'], 'verify:hidden-boot');
     const chunks = gateResult(['run', 'verify:chunks'], 'verify:chunks');
-    results.push({ scenario, buildOk: build.ok, omission, chunks });
+    results.push({ scenario, buildOk: build.ok, omission, boot, chunks });
   }
 } finally {
   restoreOk = restore(original);
@@ -240,16 +248,17 @@ try {
 
 let failures = 0;
 for (const result of results) {
-  const verdict = result.buildOk && result.omission.ok && result.chunks.ok;
+  const verdict = result.buildOk && result.omission.ok && result.boot.ok && result.chunks.ok;
   if (!verdict) failures += 1;
   console.log(`[verify:hidden-builds] ${verdict ? 'PASS' : 'FAIL'} — ${result.scenario.id}`);
   console.log(`  build            ${result.buildOk ? 'ok' : 'failed'}`);
   console.log(`  omission         ${result.omission.summary}`);
+  console.log(`  boot             ${result.boot.summary}`);
   console.log(`  chunks           ${result.chunks.summary}`);
   console.log(
     `  cycle warnings   ${result.chunks.staleWarnings} stale, ${result.chunks.shortenedWarnings} shortened`
   );
-  for (const line of [...result.omission.failures, ...result.chunks.failures]) {
+  for (const line of [...result.omission.failures, ...result.boot.failures, ...result.chunks.failures]) {
     console.log(`  ${line}`);
   }
 }
