@@ -133,32 +133,6 @@ export const ROUTE_VIEWS: Record<WorkspaceRoute, RouteView> = {
 };
 
 /** The label a route shows in the header, its touch target and its loading skeleton. */
-export const ROUTE_LABELS: Record<WorkspaceRoute, string> = {
-  home: homeRoute.label,
-  dashboard: dashboardRoute.label,
-  herd: herdRoute.label,
-  bench: benchRoute.label,
-  breeding: breedingRoute.label,
-  growth: growthRoute.label,
-  genetics: geneticsRoute.label,
-  tasks: tasksRoute.label,
-  shows: showsRoute.label,
-  'e-legs': eLegsRoute.label,
-  calendar: calendarRoute.label,
-  pedigree: pedigreeRoute.label,
-  feed: feedRoute.label,
-  economics: economicsRoute.label,
-  crm: crmRoute.label,
-  reports: reportsRoute.label,
-  memo: memoRoute.label,
-  journal: journalRoute.label,
-  judge: judgeRoute.label,
-  importExport: importExportRoute.label,
-  settings: settingsRoute.label,
-  development: developmentRoute.label,
-  prompts: promptsRoute.label,
-  suggestions: suggestionsRoute.label,
-  admin: adminRoute.label,
-  'hider-helper': hiderHelperRoute.label,
-  workflows: workflowsRoute.label,
-};
+export const ROUTE_LABELS = Object.fromEntries(
+  Object.entries(ROUTE_VIEWS).map(([id, view]) => [id, view.label])
+) as Record<WorkspaceRoute, string>;
