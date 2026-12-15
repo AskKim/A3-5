@@ -157,6 +157,7 @@ function everyFieldBreeding(): BreedingRecord {
     stillbornCount: 1,
     fosteredCount: 2,
     weanedCount: 5,
+    weanedDateIso: '2026-05-20',
     offspringCreated: true,
     status: 'Weaned',
     serviceFeeCents: 4500,

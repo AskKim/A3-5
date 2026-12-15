@@ -621,6 +621,7 @@ export function mapBreedingRow(
     stillbornCount: ctx.finiteNonNeg(r.stillborn_count, 0),
     fosteredCount: ctx.finiteNonNeg(r.fostered_count, 0),
     weanedCount: ctx.finiteNonNeg(r.weaned_count, 0),
+    weanedDateIso: String(r.weaned_date_iso || ''),
     offspringCreated: Number(r.offspring_created) === 1,
     status: normalizeSqliteBreedingStatus(r.status),
     serviceFeeCents: ctx.finiteNonNeg(r.service_fee_cents, 0),

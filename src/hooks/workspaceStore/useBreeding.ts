@@ -132,6 +132,7 @@ interface BreedingOutcomePatch {
   stillbornCount: number;
   fosteredCount: number;
   weanedCount: number;
+  weanedDateIso?: string;
   serviceFeeCents?: number;
   serviceFeeDirection?: ServiceFeeDirection;
   ultrasoundDateIso?: string;
@@ -430,6 +431,10 @@ export async function updateBreedingOutcomeAction(
         stillbornCount: patch.stillbornCount,
         fosteredCount: patch.fosteredCount,
         weanedCount: patch.weanedCount,
+        weanedDateIso:
+          patch.weanedDateIso !== undefined
+            ? patch.weanedDateIso
+            : existing.weanedDateIso || '',
         offspringCreated: createdAny,
         serviceFeeCents:
           patch.serviceFeeCents !== undefined

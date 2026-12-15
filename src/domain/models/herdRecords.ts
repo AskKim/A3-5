@@ -233,6 +233,7 @@ export interface BreedingRecord {
   stillbornCount: number;
   fosteredCount: number;
   weanedCount: number;
+  weanedDateIso?: string; // YYYY-MM-DD or ""
   offspringCreated: boolean;
   status: BreedingStatus;
   serviceFeeCents?: number;
