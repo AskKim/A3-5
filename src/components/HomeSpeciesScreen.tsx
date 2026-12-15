@@ -62,6 +62,13 @@ import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDe
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
 import type { ImportExportHubSection } from './ImportExportHubScreen';
 
+/**
+ * The one-shot ask the herd screen reads when it opens. The first-animal card below is the only
+ * writer; the herd screen removes the ask as it reads it, so the register form opens once and every
+ * later visit to an empty herd keeps its own Register button (keeper walk finding 2, 2026-12-14).
+ */
+const FIRST_ANIMAL_DOOR_KEY = 'app.firstAnimalDoor.v1';
+
 interface HomeSpeciesScreenProps {
   snapshot: WorkspaceSnapshot;
   onOpenSpecies: (speciesName: string, route?: WorkspaceRoute) => void;
@@ -372,7 +379,17 @@ export function HomeSpeciesScreen({
           <h2 className="font-display text-lg font-semibold">Register your first animal</h2>
           <button
             type="button"
-            onClick={() => onOpenSpecies(snapshot.speciesProfiles[0].name, 'herd')}
+            onClick={() => {
+              const speciesName = snapshot.speciesProfiles[0].name;
+              // Leave the ask behind the way the door's own label promises: the herd opens the
+              // register form at once, instead of a second Register button (walk finding 2).
+              try {
+                window.sessionStorage.setItem(FIRST_ANIMAL_DOOR_KEY, speciesName);
+              } catch {
+                // Blocked storage: the herd keeps its own Register button, so nothing is lost.
+              }
+              onOpenSpecies(speciesName, 'herd');
+            }}
             className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
           >
             Register your first animal
