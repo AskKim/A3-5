@@ -35,6 +35,7 @@ import {
   normalizeIgnoredConflicts,
   normalizeRufusLevel,
   reconcileCarrierTraitLists,
+  selectOpenTasks,
 } from '../../domain/models';
 import { diffEntityFieldsToOperations, type SyncOperation } from '../../domain/syncOutbox';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
@@ -351,9 +352,20 @@ export async function archiveAnimalsAction(
         if (offloaded) return;
       }
       await deps.reloadFromAdapter();
+      const openChoresArchived = archived
+        ? selectOpenTasks(currentSnapshot.tasks ?? []).filter(
+            (task) => Boolean(task.linkedAnimalId) && idSet.has(task.linkedAnimalId)
+          ).length
+        : 0;
+      const choreNote =
+        openChoresArchived > 0
+          ? ` ${openChoresArchived} open chore${openChoresArchived === 1 ? '' : 's'} ${
+              openChoresArchived === 1 ? 'stays' : 'stay'
+            } in Tasks, marked Sold or Archived.`
+          : '';
       deps.notify(
         archived
-          ? `Moved ${animalIds.length} animal${animalIds.length === 1 ? '' : 's'} to Archived (retained for pedigrees).`
+          ? `Moved ${animalIds.length} animal${animalIds.length === 1 ? '' : 's'} to Archived (retained for pedigrees).${choreNote}`
           : `Restored ${animalIds.length} animal${animalIds.length === 1 ? '' : 's'} back to Active herd.`
       );
     } catch (err) {
@@ -421,7 +433,16 @@ export function describeDeletedAnimals(
     .filter(([n]) => n > 0)
     .map(([n, label]) => `${n} ${label}${n === 1 ? '' : 's'}`)
     .join(', ');
-  return `${list} ${one ? 'is' : 'are'} gone for good. With ${one ? 'it' : 'them'}: ${changed || 'none'}. Kits keep a marker. Backups: Hub → System Backup.`;
+  const openChores = selectOpenTasks(snap.tasks ?? []).filter(
+    (task) => Boolean(task.linkedAnimalId) && ids.has(task.linkedAnimalId)
+  ).length;
+  const choreNote =
+    openChores > 0
+      ? ` ${openChores} open chore${openChores === 1 ? '' : 's'} ${
+          openChores === 1 ? 'stays' : 'stay'
+        } in Tasks, marked Archived.`
+      : '';
+  return `${list} ${one ? 'is' : 'are'} gone for good. With ${one ? 'it' : 'them'}: ${changed || 'none'}.${choreNote} Kits keep a marker. Backups: Hub → System Backup.`;
 }
 
 export async function deleteAnimalsBatchAction(

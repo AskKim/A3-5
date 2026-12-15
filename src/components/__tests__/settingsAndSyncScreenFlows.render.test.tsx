@@ -564,7 +564,7 @@ describe('SettingsAndSyncScreen calendar connection', () => {
     expect(lastPatch.calendarSync.alarmMinutesBeforeList).toContain(15);
   });
 
-  it('counts and exports only open dated tasks whose linked animal is not archived', () => {
+  it('counts and exports open dated tasks even when their linked animal is archived', () => {
     const base = snapshotWith();
     const archived = base.animals.find((animal) => animal.archived === true)!;
     const template = base.tasks[0]!;
@@ -591,9 +591,12 @@ describe('SettingsAndSyncScreen calendar connection', () => {
     });
     openSection('Calendar & Alarms');
 
-    expect(screen.getByText('1 open dated task available')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Export 1 Open Tasks (.ICS)' }));
-    expect(onExportTasksToCalendar).toHaveBeenCalledWith([activeTask], 'open-pedigree-tasks');
+    expect(screen.getByText('2 open dated tasks available')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Export 2 Open Tasks (.ICS)' }));
+    expect(onExportTasksToCalendar).toHaveBeenCalledWith(
+      [activeTask, archivedLinkedTask],
+      'open-pedigree-tasks'
+    );
   });
 
   it('refuses a task export while no open dated tasks exist', () => {

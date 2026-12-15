@@ -337,6 +337,19 @@ export function isAnimalArchived(
 }
 
 /**
+ * The short mark a chore shows beside a linked animal's name: `Sold` or `Archived` once the
+ * animal has left the herd, and `''` while it is still active. Deleted-animal markers read
+ * `Archived` because the stub keeps that status.
+ */
+export function linkedAnimalStatusLabel(
+  animal: Partial<Pick<Animal, 'archived' | 'status'>> | undefined | null
+): '' | 'Sold' | 'Archived' {
+  if (!animal) return '';
+  if (animal.status === 'Sold') return 'Sold';
+  return isAnimalArchived(animal) ? 'Archived' : '';
+}
+
+/**
  * True for the marker that a delete leaves in place of an animal (DEF-DEL-INUSE). The record is gone;
  * the row stays so the pedigrees, breedings and offspring above and below it still read. A marker is
  * never treated as an incomplete record: no ARBA blocker and no missing-field warning.

@@ -19,6 +19,8 @@ export interface TaskRowHeaderProps {
   isOverdue: boolean;
   isHighlighted: boolean;
   isRowBusy: boolean;
+  /** `Sold` or `Archived` beside the linked animal's name, or empty while the animal is active. */
+  linkedAnimalStatus?: string;
   onToggleComplete: () => void;
   onOpenAnimal: (animalId: string) => void;
   onDismissHighlight: () => void;
@@ -31,6 +33,7 @@ export function TaskRowHeader({
   isOverdue,
   isHighlighted,
   isRowBusy,
+  linkedAnimalStatus = '',
   onToggleComplete,
   onOpenAnimal,
   onDismissHighlight,
@@ -107,6 +110,14 @@ export function TaskRowHeader({
                                                 </span>
                                               </>
                                             )
+                                          )}
+                                          {linkedAnimalStatus && (
+                                            <>
+                                              <span aria-hidden="true">·</span>
+                                              <span className="px-1.5 py-0.5 rounded border border-[var(--workspace-border)] bg-[var(--workspace-subtle)] font-semibold">
+                                                {linkedAnimalStatus}
+                                              </span>
+                                            </>
                                           )}
                                           {isHighlighted && (
                                             <>
