@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 21:13 CST — bo
+
+- Did: CSV-ROUNDTRIP-1: the herd roster CSV now imports back whole. Updated_At_UTC is read into the animal's updatedAt stamp and kept through the merge for a new animal. Lineage_Potential_Carriers, Photo_Count and Primary_Photo_File are recognised as rebuilt by the app with the reason in code and on the mapping screen, instead of listed under Not imported. HERD_ROSTER_CSV_HEADERS is now the export's own header list, and a check fails a new export column that has neither an importer nor a stated rebuild reason. A real 293-animal, 41-column export runs through the reader and the store merge into an empty workspace, then re-exports and compares every column animal by animal; only the CSV-less source photo row differs as documented (NZR-301: Photo_Count 0, Primary_Photo_File blank).
+- Ref: State page docs/agent/state/fix-csv-roundtrip-1.md. Red first: csvSelfExportRoundTrip 4 failed / 6 passed. Green: the three touched suites 46 tests passed; npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:chunks PASS on the keeper build, base /, entry chunk 372 KiB inside its ceiling, 109 chunks, 0 cycles. verify:coverage is CI-owned and was not run locally.
+- Do not repeat: Do not add a stored lineage or photo-count field to Animal: lineage is recomputed from the pedigree and the photo columns are rebuilt from photo records; a new roster export column must get an importer or a stated reason in CSV_REBUILT_COLUMN_REASONS. This replaces the earlier note that Updated_At_UTC stays unmapped. Other importers, the Import page layout and the merge preview behaviour were not changed.
+
 ### 2026-12-14 21:02 CST — bo (chat: c8c703f)
 
 - Did: U5 of workorder-unreachable-screens — gave the Judge's Notebook a Rabbit Hub door whenever the judge module is on, including default settings and no judging records. The empty-species card and both pulse-strip tiles now gate only on isAppRouteEnabled('judge'); clicking opens the screen's own activation page with the Enable button.
