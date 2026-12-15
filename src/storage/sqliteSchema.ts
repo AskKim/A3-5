@@ -210,6 +210,7 @@ export const PEDIGREE_SQLITE_SCHEMA = `
     withdrawal_days INTEGER NOT NULL DEFAULT 0,
     withdrawal_clear_date_iso TEXT NOT NULL DEFAULT '',
     body_condition_score REAL NOT NULL DEFAULT 0,
+    body_condition_scale INTEGER NOT NULL DEFAULT 0,
     famacha_score INTEGER NOT NULL DEFAULT 0,
     fecal_egg_count INTEGER NOT NULL DEFAULT 0,
     ultrasound_result TEXT NOT NULL DEFAULT '',

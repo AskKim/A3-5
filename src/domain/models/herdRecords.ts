@@ -293,6 +293,8 @@ export interface CareLog {
   withdrawalDays?: number;
   withdrawalClearDateIso?: string;
   bodyConditionScore?: number;
+  /** Scale for `bodyConditionScore`: 9 for new entries; absent on old entries (read as 1–5). */
+  bodyConditionScale?: 5 | 9;
   famachaScore?: number;
   fecalEggCount?: number;
   ultrasoundResult?: UltrasoundResult;

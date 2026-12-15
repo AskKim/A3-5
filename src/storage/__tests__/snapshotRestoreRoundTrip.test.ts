@@ -166,4 +166,46 @@ describe('snapshot round trip through the restore check', () => {
     expect(read?.palpationResult).toBe('Probably not');
     expect(read?.palpationDateIso).toBe('2026-12-15');
   });
+
+  it('stores a new BCS scale tag and leaves an old untagged score as 3', () => {
+    db = new SQL.Database();
+    db.run(PEDIGREE_SQLITE_SCHEMA);
+    const loaded = buildFullPredefinedSampleSnapshot() as WorkspaceSnapshot;
+    const animal = loaded.animals[0];
+    const baseLog = loaded.careLogs[0];
+    if (!animal || !baseLog) throw new Error('sample has no animal or care log');
+    const oldLog = {
+      ...baseLog,
+      id: 'cl-old-bcs',
+      species: animal.species,
+      animalId: animal.id,
+      dateIso: '2026-11-01',
+      type: 'Health Score / BCS' as const,
+      title: 'Body Condition Score (3)',
+      weightGrams: 0,
+      bodyConditionScore: 3,
+      bodyConditionScale: undefined,
+    };
+    const newLog = {
+      ...oldLog,
+      id: 'cl-new-bcs',
+      dateIso: '2026-11-02',
+      title: 'Body Condition Score (7/9)',
+      bodyConditionScore: 7,
+      bodyConditionScale: 9 as const,
+    };
+    upsertSettingsRow(db, loaded.settings);
+    for (const row of loaded.speciesProfiles) upsertSpeciesRow(db, row);
+    for (const row of loaded.animals) upsertAnimalRow(db, row);
+    upsertCareLogRow(db, oldLog);
+    upsertCareLogRow(db, newLog);
+
+    const committed = readSnapshotFromDatabase(db, undefined, { safeParseJson });
+    const oldRead = committed.careLogs.find((l) => l.id === 'cl-old-bcs');
+    const newRead = committed.careLogs.find((l) => l.id === 'cl-new-bcs');
+    expect(oldRead?.bodyConditionScore).toBe(3);
+    expect(oldRead?.bodyConditionScale).toBeUndefined();
+    expect(newRead?.bodyConditionScore).toBe(7);
+    expect(newRead?.bodyConditionScale).toBe(9);
+  });
 });
