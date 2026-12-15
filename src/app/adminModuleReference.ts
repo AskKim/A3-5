@@ -411,7 +411,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — owned by breeding; hiding it removes the Growth & Survival Lab screen and its Breeding page button. The change lands at the next build.',
+      'Route id — owned by breeding; hiding it removes the Growth & Survival Lab screen, its Breeding page button, the top-bar link, the animal-page Growth Chart button, the herd bulk Compare Rate of Gain button and the litter outcome milestones card. Stored weights, target curves and milestones stay readable in backups and imports.',
   },
   pedigree: {
     id: 'pedigree',

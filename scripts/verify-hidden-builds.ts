@@ -55,13 +55,13 @@ interface Scenario {
 
 const SCENARIOS: readonly Scenario[] = [
   // The ids here must be `active` at rest, or the scenario flips nothing and this script refuses it.
-  // `breeding` owns `growth` in `MODULE_OWNERS`, so hiding the owner must take the child out with it;
-  // `memo` is an independent live screen that keeps the graph the shape the old three-screen cascade
-  // had. When the hidden set moves again, re-point this list at modules the release still ships.
+  // `growth` now ships hidden under its owner `breeding` (HIDE-GROWTH-1), so this scenario covers
+  // `breeding` with two other live screens (`bench` and `memo`) instead. When the hidden set moves
+  // again, re-point this list at modules the release still ships.
   {
-    id: 'owner-cascade',
-    label: 'breeding and growth (breeding owns growth), with memo as an independent live screen',
-    hide: ['breeding', 'growth', 'memo'],
+    id: 'live-screens',
+    label: 'breeding, bench and memo (live screens the release still ships)',
+    hide: ['breeding', 'bench', 'memo'],
   },
   {
     id: 'all-content',

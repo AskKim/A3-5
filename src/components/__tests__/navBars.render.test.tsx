@@ -41,14 +41,13 @@ describe('nav bars — one track per rendered button', () => {
     expect(within(nav).queryByRole('button')).toBeNull();
   });
 
-  it('gives desktop keepers top-bar doors to Bench, Growth and Memo, leaving the phone bar alone (C21)', () => {
+  it('gives desktop keepers top-bar doors to Bench and Memo, leaves Growth hidden and the phone bar alone (C21)', () => {
     const onNavigate = vi.fn();
     const { unmount } = render(<PrimaryNav route="home" onNavigate={onNavigate} />);
     const desktop = screen.getByRole('navigation', { name: 'Primary Navigation' });
 
     for (const [label, id] of [
       ['Bench', 'bench'],
-      ['Growth', 'growth'],
       ['Memo', 'memo'],
     ] as const) {
       const link = within(desktop).getByRole('link', { name: label });
@@ -56,6 +55,8 @@ describe('nav bars — one track per rendered button', () => {
       fireEvent.click(link);
       expect(onNavigate).toHaveBeenCalledWith(id);
     }
+    // Kim's HIDE-GROWTH-1 ruling hides Growth, so its top-bar link leaves with the module.
+    expect(within(desktop).queryByRole('link', { name: 'Growth' })).toBeNull();
     // Import / Export stays out of the top bar: its Settings quick launcher is already a direct
     // door, and a fourth link clips the header at 1024 px.
     expect(within(desktop).queryByRole('link', { name: /Import \/ Export/i })).toBeNull();
@@ -86,10 +87,12 @@ describe('nav bars — one track per rendered button', () => {
       const link = within(nav).getByRole('link', { name: label });
       expect(link.className).not.toContain('hidden');
     }
-    for (const label of ['Bench', 'Growth', 'Memo']) {
+    for (const label of ['Bench', 'Memo']) {
       const link = within(nav).getByRole('link', { name: label });
       expect(link.className).toContain('hidden xl:inline-block');
     }
+    // Growth is hidden (HIDE-GROWTH-1), so its link leaves with the module.
+    expect(within(nav).queryByRole('link', { name: 'Growth' })).toBeNull();
   });
 });
 
