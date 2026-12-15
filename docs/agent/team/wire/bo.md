@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 06:42 CST — bo
+
+- Did: Fixed 2026-12-15 Pedigree keeper-walk findings 1-5 in src/components/pedigree and src/components/print-preview/PreviewToolbar: phone preview toolbar wraps so Save PDF and Print stay on screen at 390, pan hint names one-finger touch drag plus mouse wheel/scroll bar and arrow keys, ARBA line says ancestor slots in the tree, ARBA heading names the count (4/14 Gen 1-3 ancestors named), and phone opening centers the subject card in the chart window. Red-first tests updated in four suites; screenshots at 390x844 and 1280x900 under docs/agent/state/fix-pedigree-walk-findings-2026-12-15/; state page docs/agent/state/fix-pedigree-walk-findings-2026-12-15.md indexed in docs/README.md; walk findings page carries a fixed line per finding.
+- Ref: npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:chunks PASS; npm run verify:gates PASS; focused 4 suites 113 tests exit 0; browser look at 390 and 1280 shows all four copy/layout fixes and subject card on first screen at 390.
+- Do not repeat: Finding 6 (6G small-print warning) left as walked because it overlaps decision-blank-print-six-generations; no protected file, budget, gate, dependency or AskKim/Pedigree touched.
+
 ### 2026-12-15 06:33 CST — bo
 
 - Did: Walked the breeding and kindling screens as a keeper at 390x844 and 1280x900 on the dev preview (fffa874a, built 2026-12-15 07:07; main cab132ddd at start): fresh workspace Breeding Walk with Briar/Atlas/Clover/Daisy, saved a breeding from the Breeding screen (the doe record has no breeding door), checked where the pairing and due date show (ledger, hub block, Tasks cascade, Breeding Calendar, doe record), walked the kindling dialog fields and order, and tested an empty date, a future date and a zero-kit litter. Fixed two copy-truth defects with red-first tests (41e014e2e): a kit record with both named parents no longer says Parents are missing (says Earlier generations are missing), and the kindling dialog no longer promises the dam's hutch for every dam and species (says cage or pen when one is recorded).

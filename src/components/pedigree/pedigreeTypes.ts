@@ -92,3 +92,43 @@ export function resolveOpeningTreeZoom(viewportWidth: number, canvasWidth: numbe
   }
   return fit;
 }
+
+/**
+ * The scroll a phone or tablet opens at: the subject card centered in the chart window, so the first
+ * view shows the animal instead of empty canvas. Desktop widths keep the top-left opening scroll.
+ */
+export function resolveOpeningTreeScroll(input: {
+  viewportWidth: number;
+  viewportHeight: number;
+  canvasWidth: number;
+  canvasHeight: number;
+  zoom: number;
+  subjectX: number;
+  subjectY: number;
+  cardWidth: number;
+  cardHeight: number;
+}): { scrollLeft: number; scrollTop: number } {
+  const {
+    viewportWidth,
+    viewportHeight,
+    canvasWidth,
+    canvasHeight,
+    zoom,
+    subjectX,
+    subjectY,
+    cardWidth,
+    cardHeight,
+  } = input;
+  if (viewportWidth >= READABLE_TREE_VIEWPORT_MAX_WIDTH) {
+    return { scrollLeft: 0, scrollTop: 0 };
+  }
+  const padding = 12;
+  const maxLeft = Math.max(0, canvasWidth * zoom + padding * 2 - viewportWidth);
+  const maxTop = Math.max(0, canvasHeight * zoom + padding * 2 - viewportHeight);
+  const subjectCenterX = (subjectX + cardWidth / 2) * zoom + padding;
+  const subjectCenterY = (subjectY + cardHeight / 2) * zoom + padding;
+  return {
+    scrollLeft: Math.min(maxLeft, Math.max(0, subjectCenterX - viewportWidth / 2)),
+    scrollTop: Math.min(maxTop, Math.max(0, subjectCenterY - viewportHeight / 2)),
+  };
+}
