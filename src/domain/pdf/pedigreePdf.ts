@@ -21,7 +21,6 @@ import {
   escapePdfLiteral,
   estimateTextWidthPt,
   fmtPt,
-  formatAncestorLabel,
   isValidJpegImage,
   toWinAnsi,
   wrapPdfLines,
@@ -46,9 +45,12 @@ import {
   SpeciesProfile,
 } from '../models';
 import {
+  buildPedigreeSheetPlan,
   buildPedigreeSlots,
   buildSpeciesHerdMap,
   calculateAnimalCoi,
+  formatPedigreeSheetNotice,
+  PedigreeSheetPlan,
   PedigreeSlot,
 } from '../pedigreeCalculator';
 import { resolveDocumentPedigreeDepth } from '../pedigreeDepthRules';
@@ -220,54 +222,7 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
         slots.some((sl) => Boolean(sl.animal && (sl.animal.genotypeRaw || sl.animal.genotype.length))))) ||
     Boolean(subject.rufusLevel);
 
-  const pageSlices: PageSlice[] = [];
-  if (depth <= 5) {
-    pageSlices.push({
-      rootGen: 0,
-      rootSlotIdx: 0,
-      branchBanner: '',
-      pageNumber: 1,
-      totalPages: 1,
-    });
-  } else if (depth <= 7) {
-    const sire = slotMap.get('1:0')?.animal;
-    const dam = slotMap.get('1:1')?.animal;
-    pageSlices.push(
-      {
-        rootGen: 1,
-        rootSlotIdx: 0,
-        branchBanner: `Sheet 1 of 2 | ${sp.maleLabel}'s Ancestry Line (Gen 2-${depth}): ${formatAncestorLabel(sire, sp.maleLabel)}`,
-        pageNumber: 1,
-        totalPages: 2,
-      },
-      {
-        rootGen: 1,
-        rootSlotIdx: 1,
-        branchBanner: `Sheet 2 of 2 | ${sp.femaleLabel}'s Ancestry Line (Gen 2-${depth}): ${formatAncestorLabel(dam, sp.femaleLabel)}`,
-        pageNumber: 2,
-        totalPages: 2,
-      }
-    );
-  } else {
-    const quadrantConfigs: Array<{ idx: number; label: string }> = [
-      { idx: 0, label: `Paternal Grandsire Line (${sp.maleLabel}'s ${sp.maleLabel})` },
-      { idx: 1, label: `Paternal Granddam Line (${sp.maleLabel}'s ${sp.femaleLabel})` },
-      { idx: 2, label: `Maternal Grandsire Line (${sp.femaleLabel}'s ${sp.maleLabel})` },
-      { idx: 3, label: `Maternal Granddam Line (${sp.femaleLabel}'s ${sp.femaleLabel})` },
-    ];
-    quadrantConfigs.forEach((quad, qIdx) => {
-      const parentSlot = slotMap.get(`1:${quad.idx >> 1}`)?.animal;
-      const gpSlot = slotMap.get(`2:${quad.idx}`)?.animal;
-      const parentTag = quad.idx < 2 ? sp.maleLabel : sp.femaleLabel;
-      pageSlices.push({
-        rootGen: 2,
-        rootSlotIdx: quad.idx,
-        branchBanner: `Sheet ${qIdx + 1} of 4 | ${quad.label}: ${formatAncestorLabel(parentSlot, parentTag)} -> ${formatAncestorLabel(gpSlot, 'Gen 2')} (Gen 3-8)`,
-        pageNumber: qIdx + 1,
-        totalPages: 4,
-      });
-    });
-  }
+  const pageSlices: PageSlice[] = buildPedigreeSheetPlan(depth, sp, slotMap);
 
 
   const renderCtx: PedigreeRenderContext = {
@@ -323,13 +278,7 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
   });
 }
 
-interface PageSlice {
-  rootGen: number;
-  rootSlotIdx: number;
-  branchBanner: string;
-  pageNumber: number;
-  totalPages: number;
-}
+type PageSlice = PedigreeSheetPlan;
 
 interface PedigreeRenderContext {
   pageWidth: number;
@@ -607,54 +556,56 @@ function renderPedigreePageHeader(
   );
   cursorY += isCompactLedger ? 5 : 8;
 
-  // --- Subject Summary Box (Full on Page 1 or 3-6G, Compact on Pages 2-4 of 7-8G) ---
-  const isContinuationPage = slice.pageNumber > 1;
-  if (isContinuationPage) {
-    const compactText = `${subject.name}${subject.tattoo ? ` (${subject.tattoo})` : ''} | ${[subject.breed, subject.variety].filter(Boolean).join(' ')} | ${formatSexForSpecies(subject.sex, sp)} | Wright COI: ${coi.coiPercent.toFixed(2)}%`;
-    drawRect(innerLeft, cursorY, innerWidth, 18, {
+  // --- Subject Summary Box (the same full header block on every sheet) ---
+  const photoBoxSize = hasPhoto ? (isCompactLedger ? 40 : isPortrait ? 52 : 58) : 0;
+  const subjectTextX = innerLeft + 8 + (hasPhoto ? photoBoxSize + 10 : 0);
+  const subjectTextWidth = innerWidth - 16 - (hasPhoto ? photoBoxSize + 10 : 0);
+  const subjectFontSize = isCompactLedger ? 7.5 : isPortrait ? 8 : 8.5;
+  const subjectLineHeight = isCompactLedger ? 9.5 : 11;
+  const subjectLines = wrapPdfLines(
+    subjectFields.join('   |   '),
+    subjectTextWidth,
+    subjectFontSize,
+    isCompactLedger ? 3 : 5
+  );
+  const subjectBoxH = Math.max(
+    hasPhoto ? photoBoxSize + 10 : isCompactLedger ? 26 : 34,
+    subjectLines.length * subjectLineHeight + (isCompactLedger ? 8 : 12)
+  );
+
+  drawRect(innerLeft, cursorY, innerWidth, subjectBoxH, {
+    fillRgb: [1, 1, 1],
+    strokeRgb: theme.borderStyle === 'minimal_lines' ? cellBorderRgb : borderRgb,
+    lineWidth: theme.borderStyle === 'minimal_lines' ? 0.6 : 0.85,
+  });
+
+  if (hasPhoto && subjectPhotoJpeg) {
+    const scale = Math.min(photoBoxSize / subjectPhotoJpeg.width, photoBoxSize / subjectPhotoJpeg.height);
+    const drawW = Math.max(12, subjectPhotoJpeg.width * scale);
+    const drawH = Math.max(12, subjectPhotoJpeg.height * scale);
+    const px = innerLeft + 8 + (photoBoxSize - drawW) / 2;
+    const py = cursorY + (subjectBoxH - drawH) / 2;
+    drawImage('ImPhoto', px, py, drawW, drawH);
+  }
+
+  subjectLines.forEach((line, idx) => {
+    drawText(subjectTextX, cursorY + (isCompactLedger ? 10 : 13) + idx * subjectLineHeight, line, 'F1', subjectFontSize, inkRgb);
+  });
+
+  cursorY += subjectBoxH + (isCompactLedger ? 5 : 8);
+
+  // --- Multi-page warning band (header, not small print; empty on a one-sheet pedigree) ---
+  const pageNotice = formatPedigreeSheetNotice(slice.totalPages, slice.pageNumber);
+  if (pageNotice) {
+    const noticeH = isCompactLedger ? 16 : 18;
+    const noticeSize = isCompactLedger ? 9.5 : isPortrait ? 10 : 10.5;
+    drawRect(innerLeft, cursorY, innerWidth, noticeH, {
       fillRgb: [1, 1, 1],
-      strokeRgb: theme.borderStyle === 'minimal_lines' ? cellBorderRgb : borderRgb,
-      lineWidth: 0.65,
+      strokeRgb: borderRgb,
+      lineWidth: 1.1,
     });
-    drawText(innerLeft + 6, cursorY + 12, compactText, 'F2', 8, inkRgb);
-    cursorY += 22;
-  } else {
-    const photoBoxSize = hasPhoto ? (isCompactLedger ? 40 : isPortrait ? 52 : 58) : 0;
-    const subjectTextX = innerLeft + 8 + (hasPhoto ? photoBoxSize + 10 : 0);
-    const subjectTextWidth = innerWidth - 16 - (hasPhoto ? photoBoxSize + 10 : 0);
-    const subjectFontSize = isCompactLedger ? 7.5 : isPortrait ? 8 : 8.5;
-    const subjectLineHeight = isCompactLedger ? 9.5 : 11;
-    const subjectLines = wrapPdfLines(
-      subjectFields.join('   |   '),
-      subjectTextWidth,
-      subjectFontSize,
-      isCompactLedger ? 3 : 5
-    );
-    const subjectBoxH = Math.max(
-      hasPhoto ? photoBoxSize + 10 : isCompactLedger ? 26 : 34,
-      subjectLines.length * subjectLineHeight + (isCompactLedger ? 8 : 12)
-    );
-
-    drawRect(innerLeft, cursorY, innerWidth, subjectBoxH, {
-      fillRgb: [1, 1, 1],
-      strokeRgb: theme.borderStyle === 'minimal_lines' ? cellBorderRgb : borderRgb,
-      lineWidth: theme.borderStyle === 'minimal_lines' ? 0.6 : 0.85,
-    });
-
-    if (hasPhoto && subjectPhotoJpeg) {
-      const scale = Math.min(photoBoxSize / subjectPhotoJpeg.width, photoBoxSize / subjectPhotoJpeg.height);
-      const drawW = Math.max(12, subjectPhotoJpeg.width * scale);
-      const drawH = Math.max(12, subjectPhotoJpeg.height * scale);
-      const px = innerLeft + 8 + (photoBoxSize - drawW) / 2;
-      const py = cursorY + (subjectBoxH - drawH) / 2;
-      drawImage('ImPhoto', px, py, drawW, drawH);
-    }
-
-    subjectLines.forEach((line, idx) => {
-      drawText(subjectTextX, cursorY + (isCompactLedger ? 10 : 13) + idx * subjectLineHeight, line, 'F1', subjectFontSize, inkRgb);
-    });
-
-    cursorY += subjectBoxH + (isCompactLedger ? 5 : 8);
+    drawText(innerLeft + 8, cursorY + (isCompactLedger ? 11 : 12), pageNotice, 'F2', noticeSize, primaryRgb);
+    cursorY += noticeH + 5;
   }
 
   if (slice.branchBanner) {
