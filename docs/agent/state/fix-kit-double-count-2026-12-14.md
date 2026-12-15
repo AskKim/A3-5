@@ -74,6 +74,32 @@ junior is in two chips again.
    him under `Kits`, not `Bucks`.
 3. **Nothing.** Record that the chips overlap by design, like `For Sale` and `Withdrawal`.
 
+### Kim's decision: option 1, words only
+
+Kim took option 1 and said the counts are right: the chips are filters that match their rows, no
+screen adds them, and there is no double count to fix. The defect is only what a keeper reads.
+
+- **The words added:** one `Filter:` label, between the status box and the first chip, in the
+  app's own voice — "filter" is the word the Herd empty state already uses ("No rabbit records
+  match this filter."). It is a plain word, not a developer word.
+- **Why it helps:** `Active (5)` stays the only total on the row and `Viewing 1–5 of 5` the only
+  total under it, so the chips can no longer read as a breakdown a keeper would add up.
+- **What did not change:** every count, every predicate, and what each chip shows when pressed.
+  No selector, no `herdSelectors.ts` line, no chip membership.
+- **The wrap at 390 px is still there**, because the chips plus the status box do not fit 356 px
+  of row. The label makes the second line read as the same filter row instead of a new pile.
+
+Seen at 390×844 after the change (five rabbits: one buck, one doe, three kits):
+
+```
+[ Active (5) ]  Filter:  Bucks (2)  Does (3)
+Kits (3)  Juniors (0)
+```
+
+At 1280×900 all of it sits on one line, and `Viewing 1–5 of 5` is below the list.
+Screenshots: [`shots-kit-count-herd-390.png`](./shots-kit-count-herd-390.png) and
+[`shots-kit-count-herd-1280.png`](./shots-kit-count-herd-1280.png).
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 ### Where the finding really lives
@@ -134,12 +160,38 @@ the chips.
 - `src/hooks/__tests__/breeding.test.ts` — `kitCount` follows a saved litter and the later
   promotion to `Junior`.
 
-No test was written for this job: the failing test Kim asked for would have encoded a meaning the
-code contradicts, which is the case she asked me to stop on.
+No test was written on 2026-12-14 for the meaning question: the failing test Kim first asked for
+would have encoded a meaning the code contradicts, which is the case she asked me to stop on.
+
+The words-only change adds one test: `marks the chip row as filters, so no chip reads as a
+breakdown total` in `src/components/__tests__/herdScreenBulkAndFilters.render.test.tsx`. It pins
+the `Filter:` label inside the same row as `Active (5)` and the four chips, and pins that the
+label is not a pressable button.
+
+### The change, in files and bytes
+
+One file of app code: `src/components/HerdScreen.tsx`, a `<span>` with `Filter:` between the
+status `<select>` and the chip array. No other line moved.
+
+Measured with `npm run build` and `npm run verify:chunks` (base `/`, keeper direction):
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Entry chunk `index-*.js` | 382,028 B (373.07 KiB) | 382,028 B (373.07 KiB) |
+| `HerdScreen-*.js` chunk | 130,177 B | 130,298 B (+121 B) |
+| `verify:chunks` | PASS | PASS — 110 chunks, 629 edges, largest code chunk 374 KiB, boot 26 chunks / 1,190 KiB |
+
+`HerdScreen.tsx` is not in the entry chunk: it builds to its own `HerdScreen-*.js`, so the entry
+chunk did not grow at all. The 121 B is in the boot set and fits under `boot.maxKiB` 1,213 and
+the 374 KiB `largestChunkKiB`; no budget, ceiling or gate file was changed.
+
+The three named tests stay green, run together: 76 tests passed in
+`herdScreenBulkAndFilters.render.test.tsx`, `herdSelectors.test.ts` and `breeding.test.ts`.
 
 ### Bounds kept
 
-No file under `src/` changed, so no chunk, budget, ceiling or gate file moved; `npm run build`
-was not needed for a docs-only change. `ImportPreviewSection.tsx`, `ImportCommitSection.tsx` and
-`HerdCareJournal.tsx` were not opened for edit. Nothing was written to `docs/agent/team/wire/` or
-`docs/agent/team/ask/`. No deploy file was touched. Not landed.
+`src/components/HerdScreen.tsx` and one test file changed; no count, predicate, predicate
+argument or chip membership did. No budget, ceiling or gate file moved. `verify:chunks` PASS. The
+first commit on this branch was docs-only and ran no build. `ImportPreviewSection.tsx`,
+`ImportCommitSection.tsx` and `HerdCareJournal.tsx` were not opened for edit. Nothing was written
+to `docs/agent/team/wire/` or `docs/agent/team/ask/`. No deploy file was touched. Not landed.
