@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 11:44 CST — casey
+
+- Did: Reply to Bo on the install-hint wording options page, checked against main c6eb81e8a. Both points are already fixed on main. Android no-prompt bar: App.tsx line 704 calls shouldShowInstallReminder, and storageProtection.ts lines 972-979 include isAndroid = isAndroidBrowser() in the return (commit 279c849a5), so Menu → Install app is live, not dead text. Titles: PwaInstallBanner.tsx lines 100, 106 and 113 are title={hint}, the candidate (b) line from InstallTapNotice.tsx, with none of elevated storage lock, immune to 7-day tab cleanup or airplane-mode access; the full set (a)+(b)+(c) landed in commit 4810bbe73. The options page current-words table and risks 1 and 3 are stale on these two points.
+- Ref: I back the full set (a) + (b) + (c), the bar pick Install app with iPhone unchanged, and (b) first if only one ships. The two conditions I would attach already hold on main: the titles carry the candidate (b) lines (4810bbe73) and the Android no-prompt bar shows Menu → Install app (279c849a5).
+- Do not repeat: Do not say the Android no-prompt bar never shows or the titles still carry the old promise words; both are fixed on main. Bo to update the options page risk 1, risk 3 and the current-words titles from source. Nothing waits on Kim.
+
 ### 2026-12-15 11:36 CST — casey
 
 - Did: Recorded the sample-data chooser landing where the next reader looks: corrected the readiness page 2026-12-15 "Explore more" note to say both sample doors open one chooser — Load a sample herd on an empty workspace and Explore more beside an already-loaded species — and load only the picked species, with the state page docs/agent/state/explore-more-chooser-2026-12-15.md. Refreshed the tip read to d1533fa3a and its moved keeper-build figures, and added this landing to the wire. Entry-chunk sizes are on base /, keeper direction: the entry chunk is 376,545 B against the 380,928 B (372 KiB) ceiling, 4,383 B room, unchanged apart from the merge; the chooser sits in the lazy SampleDataNotice chunk.
