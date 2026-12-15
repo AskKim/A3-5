@@ -183,7 +183,7 @@ judgement of the two must-works in `V3_TAG.md`, with the reason.
 
 | Row | What it is | The cost to a keeper | Blocks the tag? |
 | --- | --- | --- | --- |
-| Money | The acquisition-cost field is hidden behind the hidden economics module; a stored cost is read by no screen a keeper can reach. | No keeper types a cost today; a stored value cannot be read back. | No — the field is hidden with economics, not a lost record; where money shows is Kim's call. |
+| Money | Kim answered on 2026-12-15 11:51 CST that most money fields belong with the hidden economics module, and fields with no screen yet wait on economics being set up. One exception stays open: `Stud / Service Fee` on the litter update page belongs with breeding, and she has not decided it. | A keeper can still meet `Stud / Service Fee` in the wrong place on the litter update; other money fields have no screen yet. | No — the undecided piece is one field's placement, not a lost record. |
 | Four fields | Owner name, cull kind, for-sale state and cost save and are read back by no screen a keeper can reach; the cost and for-sale inputs are now hidden with their modules. | The same silence on four fields. | No — each needs a yes or a no from Kim, not code. |
 | Six generations | A blank write-in sheet prints at 49% portrait and 37% landscape at six generations. | Small, faint writing on paper. | No — the sheet prints. |
 | Memory reductions | The reductions in [`findings/MEMORY_MAP.md`](./findings/MEMORY_MAP.md) are recommendations, not orders. | Nothing today; the heap readings are desktop readings. | No — they are proposals. |
@@ -251,8 +251,10 @@ the tag.
 - **The live deploy.** `AskKim/Pedigree` is the live repo; its `release` branch serves the site and
   agents have no write rights there. Nothing on this page touches it.
 - **The device bar.** Whether to tag with no phone pass recorded is Kim's call, not an agent's.
-- **Money.** Where a cost shows, if it shows at all; the acquisition-cost field is now hidden with
-  economics (`decision-keeper-money-visibility`).
+- **Money.** Kim answered on 2026-12-15 11:51 CST that most money fields belong with the hidden
+  economics module and fields with no screen yet wait on economics being set up. One piece stays
+  open: `Stud / Service Fee` on the litter update page belongs with breeding, and she has not
+  decided what to do with it (`decision-keeper-money-visibility`).
 - **Four saved fields.** Owner name, cull kind, for-sale state and cost: a yes or a no each
   (`defect-animal-fields-with-no-screen`).
 - **The six-generation blank sheet.** Whether six generations stays a choice
