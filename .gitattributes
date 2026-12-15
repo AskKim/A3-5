@@ -39,4 +39,4 @@ CLAUDE.md                                     merge=ours
 .clinerules                                   merge=ours
 .roorules                                     merge=ours
 .roo/rules/project.md                         merge=ours
-docs/agent/AGENT_READING_MAP.md               merge=ours
+docs/agent/rules/AGENT_READING_MAP.md         merge=ours

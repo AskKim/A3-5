@@ -57,7 +57,6 @@
     "^\\.clinerules$",
     "^\\.roorules$",
     "^\\.roo/rules/project\\.md$",
-    "^docs/agent/AGENT_READING_MAP\\.md$",
     "^docs/agent/REMAINING_WORK\\.md$",
     "^src/app/adminPlanRunSummary\\.ts$",
     "^scripts/chunk-budget\\.json$",
