@@ -6,7 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-15
 **Chat:** Freebuff (this chat)
 **Branch:** `fix/explore-more-one-species`, cut from `origin/main` at
-`0a8ca9de811c8a2d0c0cea13a14b5081e571cdf0` (fetched 2026-12-15). Not landed.
+`0a8ca9de811c8a2d0c0cea13a14b5081e571cdf0` (fetched 2026-12-15); `origin/main` `61daf6203` was
+merged in before landing. Landed through the Merge Train; the merge sha is in the chat reply.
 **Finding:** `docs/agent/TAG_WALK_2026-12-14.md` finding 3,
 `src/components/SampleDataNotice.tsx` (`onLoadSampleData(missingSampleSpecies)` on the walked tip).
 
@@ -45,21 +46,22 @@ finding 3 and is noted under "Next exact step" for the owner.
 `src/domain/onboarding.ts:71-84` builds `setup.sampleSpeciesNames` from the species profiles whose
 `countSpeciesTestingRecords(snapshot, profile.name)` (`src/domain/models/helpers.ts:1163`) is above
 zero, and `setup.sampleRecordCount` is the sum of those same per-species counts. In the card
-(`src/components/SampleDataNotice.tsx:99-104`), `missingSampleSpecies` is every profile not in
+(`src/components/SampleDataNotice.tsx:106-111`), `missingSampleSpecies` is every profile not in
 `setup.sampleSpeciesNames` (trimmed, case-insensitive), and the header count, the remove rows and
 the per-species confirmation counts all come from those two values and `countSpeciesTestingRecords`
-at lines 109, 165 and 255.
+at lines 116, 172 and 272.
 
 ### The change
 
 | File | Change |
 | --- | --- |
-| `src/components/SampleDataNotice.tsx` | `nextMissingSpecies = missingSampleSpecies[0]` (line 154); the button renders only when it exists (line 175), calls `onLoadSampleData([nextMissingSpecies])` with `loadNote(1)` (lines 181-182), and its label is `` `Add ${nextMissingSpecies} sample data` `` (line 187). Header comment and `missingSampleSpecies` comment updated. |
+| `src/components/SampleDataNotice.tsx` | `nextMissingSpecies = missingSampleSpecies[0]` (line 161); the button renders only when it exists (line 192), calls `onLoadSampleData([nextMissingSpecies])` with `loadNote(1)` (lines 198-199), and its label is `` `Add ${nextMissingSpecies} sample data` `` (line 204). Header comment and `missingSampleSpecies` comment updated. The merge with `origin/main` kept both main's `Open {species} herd` button and this add button. |
 | `src/components/__tests__/sampleDataNudges.render.test.tsx` | Two tests in a new `SampleDataNotice adds one species per press` block. |
 | `src/components/README.md` | `SampleDataNotice.tsx` row names the new button words instead of `Explore more`. |
 | `docs/README.md` | Row for this state page. |
 | `KNOWLEDGE_BASE.md` | Regenerated with `npm run knowledge:write`; the INVENTORY line counts follow the changed source and README. |
 | `docs/agent/state/fix-explore-more-2026-12-14.md` | This page. |
+| `docs/agent/team/LANDED.md` | Landing bullet at the end of the `### 2026-12-14` section. |
 | `docs/screenshots/fix-explore-more-2026-12-14-390-{before,goat,alpaca}.png` | The three 390 px looks. |
 
 ### Tests
@@ -103,18 +105,23 @@ Measured on the same machine, base `/`:
 | Keeper entry `index-*.js` | 380,818 B = 371.89 KiB (`index-DvzQ2ZRW.js`) | 380,818 B = 371.89 KiB (`index-gRJzPY31.js`) | 0 B |
 | Lazy `SampleDataNotice-*.js` | 8,750 B (`SampleDataNotice-0GbIKM8B.js`) | 8,751 B (`SampleDataNotice-CDMH7D39.js`) | +1 B |
 
-The entry chunk keeps its 110 B of room under the 372 KiB (380,928 B) ceiling. `npm run
-verify:chunks` PASS: 110 chunks, 631 static edges, 130 precache entries / 4,394 KiB, boot 26 chunks /
-1,197 KiB. No budget, ceiling, gate or deploy file was touched.
+The entry chunk keeps 110 B of room under the 372 KiB (380,928 B) ceiling on that base. After
+merging `origin/main` `61daf6203` (which added the `Open Rabbit herd` button to the same card) the
+merged keeper entry chunk is `index-xFpWffVi.js`, 380,824 B = 371.90 KiB, 104 B under 372 KiB, and
+the merged lazy `SampleDataNotice-*.js` chunk is 9,130 B. `npm run verify:chunks` PASS on the merged
+tree (110 chunks, 631 static edges, 130 precache entries / 4,395 KiB, boot 26 chunks / 1,196 KiB)
+and `npm run verify:bundle-budget` PASS in both directions (keeper 372, dev preview 373). No budget,
+ceiling, gate or deploy file was touched.
 
 ### Done, in flight, waiting, next
 
 - **Done:** code change; red-first tests and their green run; `npx tsc --noEmit` clean; `npm run
   build` and `npm run verify:chunks` PASS; 390 px browser walk and screenshots; `npm run
   verify:gates` PASS (54 gates); this page.
-- **In flight:** branch commit and push to `origin/fix/explore-more-one-species`; the tip sha goes in
-  the final report. This branch is not landed.
-- **Waiting on the owner:** review and landing. This branch is pushed only and is not landed.
+- **In flight:** merged with `origin/main` `61daf6203` and queued to the Merge Train as one landing.
+  The queue branch is pushed from this tree; the merge sha is in the chat reply.
+- **Waiting on the owner:** nothing for the landing itself; future work on the separate first-run
+  `Load a sample herd` door is the owner's call, and the owner's ruling was to leave it unchanged.
 - **Files touched:** `src/components/SampleDataNotice.tsx`,
   `src/components/__tests__/sampleDataNudges.render.test.tsx`, `src/components/README.md`,
   `docs/README.md`, `KNOWLEDGE_BASE.md`, `docs/agent/state/fix-explore-more-2026-12-14.md`, and the

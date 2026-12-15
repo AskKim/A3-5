@@ -38,6 +38,12 @@ interface SampleDataNoticeProps {
   /** Removes one species' sample rows; the species gets its own option in the removal menu. */
   onRemoveSpeciesSampleData?: (speciesName: string) => void | Promise<void>;
   onLoadSampleData?: (speciesNames: string[]) => void | Promise<void>;
+  /**
+   * Opens one species' workspace. Offered on the strip so the keeper who chose the sample herd has
+   * its own door on the first screen: the species card's `Open Hub` sat at y 997 against an 844 px
+   * screen at 390, below the fold (keeper walk finding 5, 2026-12-14).
+   */
+  onOpenSpecies?: ((speciesName: string) => void) | undefined;
 }
 
 export function SampleDataNotice({
@@ -45,6 +51,7 @@ export function SampleDataNotice({
   onRemoveAllSampleData,
   onRemoveSpeciesSampleData,
   onLoadSampleData,
+  onOpenSpecies,
 }: SampleDataNoticeProps) {
   /** `'all'`, one species name, or `null` when no confirmation is open. */
   const [confirming, setConfirming] = useState<'all' | string | null>(null);
@@ -172,6 +179,16 @@ export function SampleDataNotice({
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            {onOpenSpecies && setup.sampleSpeciesNames[0] && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => onOpenSpecies(setup.sampleSpeciesNames[0])}
+                className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
+              >
+                Open {setup.sampleSpeciesNames[0]} herd
+              </button>
+            )}
             {onLoadSampleData && nextMissingSpecies && (
               <button
                 type="button"
