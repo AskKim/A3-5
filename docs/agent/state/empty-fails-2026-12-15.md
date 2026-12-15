@@ -53,12 +53,12 @@ dead-code cleanup.
 
 ### Entry chunk after the change
 
-On the keeper `npm run build` followed by `npm run verify:chunks`:
+On the keeper `npm run build` followed by `npm run verify:chunks` on the merged tree:
 
-- Entry chunk `index-BO0qLbFY.js` is 376,701 B = 367.87 KiB against the 372 KiB ceiling: **4,227 B
-  = 4.13 KiB of room**.
+- Entry chunk `index-Dz13wgRf.js` is 376,748 B = 367.92 KiB against the 372 KiB ceiling:
+  **4,180 B = 4.08 KiB of room**.
 - Boot closure is 25 chunks / 1,202 KiB against 1,213 KiB (29-chunk ceiling): 11 KiB room.
-- Precache 128 entries / 4,315 KiB; 108 chunks, 623 static edges, 0 cycles. `verify:chunks`
+- Precache 129 entries / 4,318 KiB; 109 chunks, 628 static edges, 0 cycles. `verify:chunks`
   passed with no budget raise.
 
 ## PART 2 — FOR AI / DEVELOPERS
