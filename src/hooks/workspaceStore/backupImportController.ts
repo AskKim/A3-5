@@ -18,7 +18,10 @@
  */
 import type { ImportConflictFlagResult } from '../../domain/animalConflicts';
 import type { WorkspaceSnapshot } from '../../domain/models';
-import { applyImportConflictAttentionFlags } from '../../domain/animalConflicts';
+import {
+  applyImportConflictAttentionFlags,
+  describeImportConflictCard,
+} from '../../domain/animalConflicts';
 import { hasWorkspaceDataToProtect } from '../../domain/backupStatus';
 import { resolveSpeciesProfile } from '../../domain/models/helpers';
 import { stripRestoredBackupBookkeeping } from './restoreOrchestrator';
@@ -96,25 +99,10 @@ export async function installImportedSnapshot(
     extraNote?: string | null,
     extraCount = 0
   ) => {
-    const message = [flagRes.alertMessage, extraNote].filter(Boolean).join(' ');
-    if (!message) return;
-    const speciesNames = Array.from(
-      new Set(
-        flagRes.animals
-          .filter((animal) => flagRes.conflictedAnimalIds.includes(animal.id))
-          .map((animal) => animal.species)
-      )
-    );
-    ports.setImportConflictAlert({
-      message,
-      speciesNames,
-      conflictedCount: flagRes.conflictedAnimalIds.length + extraCount,
-    });
-    ports.logDiagnosticEvent({
-      level: 'warn',
-      category: 'storage',
-      message,
-    });
+    const card = describeImportConflictCard(flagRes, extraNote, extraCount);
+    if (!card) return;
+    ports.setImportConflictAlert(card);
+    ports.logDiagnosticEvent({ level: 'warn', category: 'storage', message: card.message });
   };
 
   const warningNote =
