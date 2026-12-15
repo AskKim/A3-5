@@ -1,7 +1,8 @@
 # Edge-case data sets — the Free Pedigree Project
 
 **Written 2026-12-12.** These are small, deliberate workspaces used to hunt for front-end breakage.
-Each one is a normal JSON backup, so it can be re-imported at any time.
+Each one is a normal JSON backup from current builds, so it can be re-imported at any time. The one
+exception is `22-legacy-v4-herd.json`, a legacy v4 file kept to prove old files still restore.
 
 ## PART 1 — FOR HUMANS
 
@@ -37,13 +38,24 @@ two broken records that share an id would produce a confusing result.
 | `19-accented-names.json` | Two accented names (`José "Peña" Núñez`, `Zoë Østergaard`) and an accented breed (`Nouvelle-Zélande Élite`). |
 | `20-big-herd.json` | 600 animals with unique ids, 20 of them linked to a dam in the same file — the large-import and cancel test. |
 | `21-one-photo.json` | One doe with one real 32×32 PNG photo (2,625 bytes, SHA-256 `a8e642df8e5643baf1005baf15cc25ad63037a67f4bc52537bc1c72bdbc31e98`), marked as the primary photo — the photo round-trip test. |
+| `22-legacy-v4-herd.json` | A legacy Kotlin-demo v4 file (`version: 4`, `earTag`, epoch-millis dates, `Buck`/`Doe`, `Confirmed Pregnant`): three invented rabbits with ARBA numbers, one 1×1 PNG placeholder photo, one breeding and one task — the old-format restore proof. |
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-Shape: `exportWorkspaceBackupJson()` output — `format: "pedigree-backup"`, `_schemaVersion` 6, the
-full snapshot section list, and a `workspaceSummary`. The files were generated from
-`makeEmptySnapshot({...})` in `src/domain/__tests__/testFixtures.ts`, so every record carries the
+Shape: files `01` to `21` are `exportWorkspaceBackupJson()` output — `format: "pedigree-backup"`,
+`_schemaVersion` 6, the full snapshot section list, and a `workspaceSummary`. The files were generated
+from `makeEmptySnapshot({...})` in `src/domain/__tests__/testFixtures.ts`, so every record carries the
 domain's real field names; the generator script was thrown away, and the JSON is the artefact.
+
+`22-legacy-v4-herd.json` is deliberately not that shape. It is the older Kotlin-demo v4 root: no
+`format`, `package` or `_schemaVersion`, only `version: 4`, `profile.warrenName`, `speciesConfigs`,
+animals with `earTag` / `Buck` / `Doe` / `birthDateMillis`, a photo data URL, a breeding with
+`bredDateMillis` / `expectedDueDateMillis` / `Confirmed Pregnant`, and a task with `dueDateMillis`.
+That legacy handling is known from code history at commit `1345ef9c2` (`chore: standardize project
+rules and configuration`, `src/domain/syncAndExports.ts`), and now lives in
+`src/domain/workspaceBackupParsing.ts`. `src/domain/__tests__/legacyV4FixtureRestore.test.ts` reads
+this file through the real reader, inspector and replace restore and asserts what lands. All names,
+tags and numbers are invented; no keeper data, email address or key is in it.
 
 Ids are stable and readable (`doe-1`, `kit-1`, `breeding-1`, `sixgen-g4-07`, `acc-sire`) so a test can
 deep link straight at one:

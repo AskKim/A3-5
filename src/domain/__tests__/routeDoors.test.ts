@@ -104,10 +104,10 @@ const ROUTE_DOORS: Readonly<Record<string, Door>> = {
     gatedBy: 'shows',
   },
   'e-legs': {
-    control: 'E-Legs button on the Herd page, owned by the `leg-entry` stub',
+    control: 'E-Legs button on the Herd page, owned by the `e-legs` module',
     file: 'src/components/routes/herd.tsx',
     needle: "navigate('e-legs')",
-    gatedBy: 'leg-entry',
+    gatedBy: 'e-legs',
   },
   importExport: {
     control: 'Open Backup Hub in Settings',

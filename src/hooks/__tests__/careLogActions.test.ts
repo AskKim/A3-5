@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { Animal, CareLog } from '../../domain/models';
+import type { Animal, CareLog, ShowEvent } from '../../domain/models';
+import { computeAnimalShowSummary } from '../../domain/showResults';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import {
   addCareLogAction,
@@ -89,11 +90,52 @@ describe('addCareLogAction', () => {
     expect(h.savedLogs).toHaveLength(1);
     expect(h.savedLogs[0]).toMatchObject({ animalId: 'animal-1', weightGrams: 2450, _rev: 1 });
     expect(h.savedAnimals).toHaveLength(1);
-    expect(h.savedAnimals[0]).toMatchObject({ weightGrams: 2450, legsCount: 2, _rev: 2 });
+    expect(h.savedAnimals[0]).toMatchObject({ weightGrams: 2450, legsCount: 1, _rev: 2 });
     expect(h.recordOutboxOps).toHaveBeenCalledTimes(1);
     expect(h.reloadFromAdapter).toHaveBeenCalledTimes(1);
     expect(h.notify).toHaveBeenCalledWith('Weight Check logged.');
     expect(h.reportPersistenceFailure).not.toHaveBeenCalled();
+  });
+
+  it('stores a logged leg without adding it to Animal.legsCount, and the summary counts it once beside a show leg', async () => {
+    const h = createHarness({ weightGrams: 0, showLegEarned: true });
+
+    await expect(addCareLogAction(h.deps, h.draft)).resolves.toBe(true);
+
+    expect(h.savedLogs).toHaveLength(1);
+    expect(h.savedLogs[0]).toMatchObject({ animalId: 'animal-1', showLegEarned: true });
+    expect(h.savedAnimals).toHaveLength(0);
+    const storedAnimal = h.savedAnimals[0] ?? h.animal;
+    expect(storedAnimal.legsCount).toBe(1);
+    const show: ShowEvent = {
+      id: 'show-1',
+      species: 'Rabbit',
+      name: 'Spring Show',
+      location: '',
+      sanctioningBody: 'ARBA',
+      eventDateIso: '2026-11-29',
+      entryDeadlineIso: '',
+      enteredAnimalIds: ['animal-1'],
+      results: [
+        {
+          animalId: 'animal-1',
+          classPlacement: '',
+          awards: [],
+          judgeName: 'M. Rivera',
+          judgeNotes: '',
+          legsEarned: 1,
+          legCertificateNumber: '',
+          eLegAttachments: [],
+        },
+      ],
+      notes: '',
+      createdAt: '',
+      updatedAt: '',
+    };
+    const summary = computeAnimalShowSummary(storedAnimal, [show], h.savedLogs);
+    expect(summary.totalShowEventLegs).toBe(1);
+    expect(summary.totalCareLogLegs).toBe(1);
+    expect(summary.effectiveLegs).toBe(1);
   });
 
   it('does not touch the animal when the entry carries no weight and no show leg', async () => {

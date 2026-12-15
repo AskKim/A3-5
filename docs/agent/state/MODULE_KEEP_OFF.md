@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The keep-off list — modules that may not quietly come back
 
-**Last-Edited Timestamp:** 2026-12-14
+**Last-Edited Timestamp:** 2026-12-15
 
 ## PART 1 — FOR HUMANS
 
@@ -30,9 +30,9 @@ module, so it stays readable while the module is off.
 | `genetics` | Same decision `2026-12-14-five-hidden-modules-are-not-a-bundle`: Genetics Lab stays off for now, by Kim's decision. It is not bundled with the other four, and it may return on its own with its own proof. |
 | `calendar` | Same decision `2026-12-14-five-hidden-modules-are-not-a-bundle`: Calendar stays off for now, by Kim's decision, and it may return on its own with its own proof. It also has no door in the app, so switching it on alone opens a screen nobody can reach until that door is built. |
 | `shows` | Kim, 2026-12-13: Shows goes out of sight and returns later with legs and judges. Its hub card left with it, so a lone switch leaves a screen with no way in. |
-| `e-legs` | Kim, 2026-12-13: E-Legs is hidden and the legs an animal earned stay on the animal. The screen returns with legs and judges. |
-| `leg-entry` | Kim, 2026-12-13: the stub module that owns the herd leg button. It returns when the legs screens return. |
+| `e-legs` | Kim, 2026-12-13: E-Legs is hidden and the legs an animal earned stay on the animal. The screen returns with legs and judges. One switch owns both the E-Legs screen and the Herd E-Legs button. |
 | `journal` | Kim, 2026-12-12: off by choice for the lean V3 release. Turning it on needs a real door in the same change, or it is a screen with no way in. |
+| `wool` | Kim, 2026-12-15 (WOOL-HIDE-1): "wool has a ton of problems and is a very specialty situation that I'm not qualified to assess if it is even correct." The Wool & Fiber panel and its IAGARB scoring ship hidden until the module is proved right. |
 
 ## PART 2 — FOR AI / DEVELOPERS
 

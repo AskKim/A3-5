@@ -40,7 +40,7 @@ const inspection: PreRestoreArchiveInspection = {
   duplicateTattooCount: 0,
   parentSexMismatchCount: 0,
   healthIssueCount: 1,
-  replaceImpact: { currentAnimalCount: 12, currentPhotoCount: 5, netAnimalDelta: 0, currentAnimalsNotInIncoming: 0 },
+  replaceImpact: { currentAnimalCount: 12, currentPhotoCount: 5, netAnimalDelta: 0, currentAnimalsNotInIncoming: 0, droppedAnimals: [] },
   mergeImpact: { newAnimalsToAdd: 2, existingAnimalsMatched: 10, newPhotosToAdd: 1, existingPhotosMatched: 4 },
 };
 
@@ -94,6 +94,32 @@ describe('HubImportsPanel', () => {
     await waitFor(() => expect(inspectMock.fn).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.getAllByText(/Willow Creek Rabbitry/).length).toBeGreaterThan(0));
     expect(screen.getAllByText(/Animals to add|Merge impact|Replace impact/i).length).toBeGreaterThan(0);
+  });
+
+  it('lists Shows with its count in the dry-run inspector', async () => {
+    renderHub({ section: 'imports' });
+    inspectMock.fn.mockClear();
+    fireEvent.change(fileInputs()[0], {
+      target: { files: [new File(['{"schemaVersion":3}'], 'pedigree-full-backup-2026-11-28.json', { type: 'application/json' })] },
+    });
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const showsTile = Array.from(region.querySelectorAll('div')).find(
+      (el) => el.textContent?.trim() === 'Shows'
+    )?.parentElement;
+    expect(showsTile?.textContent).toMatch(/Shows\s*1\b/);
+  });
+
+  it('says No shows in the dry-run inspector when the file holds none', async () => {
+    inspectMock.fn.mockResolvedValueOnce({ inspection: { ...inspection, showCount: 0 } });
+    renderHub({ section: 'imports' });
+    fireEvent.change(fileInputs()[0], {
+      target: { files: [new File(['{"schemaVersion":3}'], 'pedigree-full-backup-2026-11-28.json', { type: 'application/json' })] },
+    });
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const showsTile = Array.from(region.querySelectorAll('div')).find(
+      (el) => el.textContent?.trim() === 'Shows'
+    )?.parentElement;
+    expect(showsTile?.textContent).toMatch(/Shows\s*No shows/);
   });
 
   it('opens the calendar review beside the native imports, writing nothing', () => {

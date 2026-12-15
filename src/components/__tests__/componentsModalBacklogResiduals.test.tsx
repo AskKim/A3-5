@@ -281,7 +281,7 @@ describe('WipedStorageRecoveryModal backlog arms', () => {
 
   it('explains that no backup was found and shows the corrupt-sqlite reason', () => {
     renderWiped();
-    expect(screen.getByText(/No OPFS \/backups or rolling IndexedDB snapshot/)).toBeTruthy();
+    expect(screen.getByText(/No local backup or rolling snapshot was found/)).toBeTruthy();
 
     cleanup();
     renderWiped({
@@ -293,7 +293,7 @@ describe('WipedStorageRecoveryModal backlog arms', () => {
 
   it('restores the latest OPFS backup and reports a refusal', async () => {
     const handlers = renderWiped({ context: { ...baseContext, latestOpfsBackup: latestBackup } });
-    fireEvent.click(screen.getByRole('button', { name: /Restore Latest OPFS Backup/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Restore Latest Local Backup/ }));
     await waitFor(() => expect(handlers.onRestoreLatestOpfs).toHaveBeenCalled());
 
     cleanup();
@@ -304,12 +304,12 @@ describe('WipedStorageRecoveryModal backlog arms', () => {
       context: { ...baseContext, latestOpfsBackup: latestBackup },
       onRestoreLatestOpfs: failingRestore,
     });
-    fireEvent.click(screen.getByRole('button', { name: /Restore Latest OPFS Backup/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Restore Latest Local Backup/ }));
     await waitFor(() => expect(failingRestore).toHaveBeenCalled());
     // T7: the thrown text is replaced by our sentence.
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toContain(
-        'The latest vault backup could not be restored.'
+        'The latest local backup could not be restored.'
       )
     );
     expect(screen.getByRole('alert').textContent).not.toContain('Vault unreadable');
@@ -346,10 +346,10 @@ describe('WipedStorageRecoveryModal backlog arms', () => {
       throw new Error('Archive missing');
     });
     renderWiped({ coldStoreBundles: [bundle], onRestoreColdBundle });
-    fireEvent.click(screen.getByRole('button', { name: /Restore cold-store bundle/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Restore offloaded animals/ }));
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toContain(
-        'That archived herd bundle could not be restored.'
+        'Those offloaded animals could not be restored.'
       )
     );
     expect(screen.getByRole('alert').textContent).not.toContain('Archive missing');
@@ -482,14 +482,14 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
     const handlers = renderVault();
     const note = screen.getByLabelText('Optional backup snapshot note');
     fireEvent.change(note, { target: { value: ' Pre-show check ' } });
-    fireEvent.click(screen.getByRole('button', { name: /Save Snapshot to Vault Now/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Snapshot Now/ }));
     await waitFor(() => expect(handlers.onSaveManualVaultBackup).toHaveBeenCalledWith('Pre-show check'));
     expect((note as HTMLInputElement).value).toBe('');
   });
 
   it('saves an unlabelled snapshot and reports a save failure', async () => {
     const handlers = renderVault();
-    fireEvent.click(screen.getByRole('button', { name: /Save Snapshot to Vault Now/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Snapshot Now/ }));
     await waitFor(() => expect(handlers.onSaveManualVaultBackup).toHaveBeenCalledWith(undefined));
 
     cleanup();
@@ -497,7 +497,7 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
       throw new Error('Disk full');
     });
     renderVault({ onSaveManualVaultBackup: failingSave });
-    fireEvent.click(screen.getByRole('button', { name: /Save Snapshot to Vault Now/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Snapshot Now/ }));
     await waitFor(() => expect(failingSave).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Disk full'));
   });
@@ -540,7 +540,7 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Confirm Restore' }));
     await waitFor(() => expect(failingOpfsRestore).toHaveBeenCalledTimes(1));
     await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toContain('Could not restore OPFS snapshot.')
+      expect(screen.getByRole('alert').textContent).toContain('Could not restore backup snapshot.')
     );
     fireEvent.click(screen.getAllByRole('button', { name: 'Restore' })[0]);
     fireEvent.click(screen.getByRole('button', { name: 'Confirm Restore' }));
@@ -559,7 +559,7 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Re-authorize Folder' }));
     await waitFor(() => expect(handlers.onReauthorizeBackupSync).toHaveBeenCalled());
-    fireEvent.click(screen.getByRole('button', { name: /Sync Vault Now/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Sync Backups Now/ }));
     await waitFor(() => expect(handlers.onSyncVaultToSyncNow).toHaveBeenCalled());
     fireEvent.click(screen.getByRole('button', { name: 'Disconnect' }));
     await waitFor(() => expect(handlers.onDisconnectBackupSync).toHaveBeenCalled());
@@ -567,13 +567,14 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
 
   it('offers connect when unconfigured and a disabled reason when unsupported', () => {
     const handlers = renderVault({ backupSyncStatus: syncStatus({ configured: false }) });
-    fireEvent.click(screen.getByRole('button', { name: /Connect Backup Sync Folder/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Connect Backup Folder/ }));
     expect(handlers.onConnectBackupSync).toHaveBeenCalled();
 
     cleanup();
     renderVault({ backupSyncStatus: syncStatus({ supported: false, configured: false }) });
-    const disabled = screen.getByRole('button', { name: /Connect Backup Sync Folder/ });
+    const disabled = screen.getByRole('button', { name: /Connect Backup Folder/ });
     expect(disabled).toHaveProperty('disabled', true);
+    expect(screen.queryByRole('button', { name: /Connect Backup Sync Folder/ })).toBeNull();
   });
 
   it('opens the cold store modal while a prune warning is present', () => {
@@ -586,13 +587,13 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
       message: 'Sync folder holds older snapshots',
     };
     const handlers = renderVault({ pruneSyncWarning: warning });
-    fireEvent.click(screen.getByRole('button', { name: /Cold store/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Offloaded animals/ }));
     expect(handlers.onOpenColdStoreModal).toHaveBeenCalled();
   });
 
   it('shows the empty vault notice when there are no snapshots', () => {
     renderVault({ opfsBackups: [], rollingBackups: [] });
-    expect(screen.getByText(/No local vault snapshots recorded yet/)).toBeTruthy();
+    expect(screen.getByText(/No local backups saved yet/)).toBeTruthy();
   });
 });
 

@@ -12,7 +12,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, ChevronDown, FileText, Loader2, Plus, Trash2, X } from 'lucide-react';
-import { dueBeforeBredError, kindlingBeforeBreedingError } from '../../domain/models/breedingDateRules';
+import {
+  dueBeforeBredError,
+  kindlingAfterTodayError,
+  kindlingBeforeBreedingError,
+} from '../../domain/models/breedingDateRules';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import {
   BiologicalSex,
@@ -48,6 +52,7 @@ export type LitterOutcomeModalProps = Pick<
   | 'notes'
   | 'outBirthIso'
   | 'outConflictError'
+  | 'outExistingLitterKitCount'
   | 'outFeeDirection'
   | 'outFeeInput'
   | 'outFostered'
@@ -99,7 +104,7 @@ export type LitterOutcomeModalProps = Pick<
 >;
 
 export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
-  const { outAddKitsToHerd, setAddKitsToHerd, baseId, closeOutcomeModal, editingRecord, effectiveWeightUnit, hasLitterTattooConflict, idLabels, litterTattooConflicts, notes, outBirthIso, outConflictError, outFeeDirection, outFeeInput, outFostered, outLive, outMilestones, outNotes, outOffspringDrafts, outOverrideInput, outRegisterCount, outShiftPostBirthTasks, outStatus, outStillborn, outUltrasoundDateIso, outUltrasoundFetalCount, outUltrasoundProjectedDueIso, outUltrasoundResult, outWeaned, outcomeDialogRef, outcomeMissedCleanupCount, outcomeStalePostBirth, outcomeSubmitLock, resolvedCurrency, setBreedingCertPreview, setOutBirthIso, setOutConflictError, setOutFeeDirection, setOutFeeInput, setOutFostered, setOutLive, setOutMilestones, setOutNotes, setOutOffspringDrafts, setOutOverrideInput, setOutShiftPostBirthTasks, setOutStatus, setOutStillborn, setOutUltrasoundDateIso, setOutUltrasoundFetalCount, setOutUltrasoundProjectedDueIso, setOutUltrasoundResult, setOutWeaned, speciesProfile, status, submitOutcome, syncOffspringDraftCount, weightInputMeta } = props;
+  const { outAddKitsToHerd, setAddKitsToHerd, baseId, closeOutcomeModal, editingRecord, effectiveWeightUnit, hasLitterTattooConflict, idLabels, litterTattooConflicts, notes, outBirthIso, outConflictError, outExistingLitterKitCount, outFeeDirection, outFeeInput, outFostered, outLive, outMilestones, outNotes, outOffspringDrafts, outOverrideInput, outRegisterCount, outShiftPostBirthTasks, outStatus, outStillborn, outUltrasoundDateIso, outUltrasoundFetalCount, outUltrasoundProjectedDueIso, outUltrasoundResult, outWeaned, outcomeDialogRef, outcomeMissedCleanupCount, outcomeStalePostBirth, outcomeSubmitLock, resolvedCurrency, setBreedingCertPreview, setOutBirthIso, setOutConflictError, setOutFeeDirection, setOutFeeInput, setOutFostered, setOutLive, setOutMilestones, setOutNotes, setOutOffspringDrafts, setOutOverrideInput, setOutShiftPostBirthTasks, setOutStatus, setOutStillborn, setOutUltrasoundDateIso, setOutUltrasoundFetalCount, setOutUltrasoundProjectedDueIso, setOutUltrasoundResult, setOutWeaned, speciesProfile, status, submitOutcome, syncOffspringDraftCount, weightInputMeta } = props;
   // The counts are animals, not grams: each label names the species' own word for its young
   // (Kit for a rabbit), so no field can be read as a weight.
   const young = pluralizeSpeciesLabel(speciesProfile.offspringLabel).toLowerCase();
@@ -118,11 +123,26 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
         } the due date (${formatReadableDate(dueDateIso)}).`
       : null;
   const needsBirthDate = outStatus === 'Born' || outStatus === 'Weaned';
-  // The two dates that cannot be true, named next to the field they belong to rather than in a
-  // paragraph at the top of the form. `submitOutcome` refuses on the same two sentences.
+  // The dates that cannot be true, named once next to the field they belong to rather than in a
+  // paragraph at the top of the form. `submitOutcome` refuses on the same sentences.
   const bredDateIso = editingRecord?.bredDateIso ?? '';
   const kindlingDateMessage = kindlingBeforeBreedingError(bredDateIso, outBirthIso);
+  const kindlingFutureMessage = kindlingAfterTodayError(outBirthIso, todayDateIso());
+  const emptyBirthDateMessage =
+    needsBirthDate && !outBirthIso
+      ? `Pick the actual ${speciesProfile.birthEventLabel.toLowerCase()} date before saving.`
+      : null;
+  const birthDateFieldMessage =
+    kindlingDateMessage || kindlingFutureMessage || emptyBirthDateMessage;
+  const birthDateMessageIsError = Boolean(
+    kindlingDateMessage ||
+      kindlingFutureMessage ||
+      (emptyBirthDateMessage && outConflictError === emptyBirthDateMessage)
+  );
   const usDueDateMessage = dueBeforeBredError(bredDateIso, outUltrasoundProjectedDueIso);
+  const liveKitsForCopy = Math.max(0, Math.round(Number(outLive) || 0));
+  const keptKitsForCopy = Math.min(outExistingLitterKitCount, liveKitsForCopy);
+  const addedKitsForCopy = Math.max(0, liveKitsForCopy - outExistingLitterKitCount);
   const birthDateErrorId = `${baseId}-out-birth-error`;
   const usDueErrorId = `${baseId}-out-us-due-error`;
   const ultrasoundPanelId = `${baseId}-out-us-panel`;
@@ -241,30 +261,32 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                   setOutBirthIso(e.target.value);
                   setOutConflictError(null);
                 }}
-                aria-invalid={kindlingDateMessage ? true : undefined}
-                aria-describedby={kindlingDateMessage ? birthDateErrorId : undefined}
+                aria-invalid={birthDateFieldMessage ? true : undefined}
+                aria-describedby={birthDateFieldMessage ? birthDateErrorId : undefined}
                 className="w-full min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
               />
-              {kindlingDateMessage && (
+              {birthDateFieldMessage && (
                 <p
                   id={birthDateErrorId}
-                  role="alert"
-                  className="mt-1 text-[11px] font-semibold text-[var(--workspace-danger)]"
+                  role={birthDateMessageIsError ? 'alert' : undefined}
+                  className={`mt-1 text-[11px] ${
+                    birthDateMessageIsError
+                      ? 'font-semibold text-[var(--workspace-danger)]'
+                      : 'text-[var(--workspace-muted)]'
+                  }`}
                 >
-                  {kindlingDateMessage}
+                  {birthDateFieldMessage}
                 </p>
               )}
-              {birthGapWarning && (
+              {birthGapWarning && !kindlingFutureMessage && !kindlingDateMessage && (
                 <p role="status" className="mt-1 text-[11px] text-[var(--workspace-terracotta)]">
                   {birthGapWarning}
                 </p>
               )}
-              {needsBirthDate && !outBirthIso && (
-                <p className="mt-1 text-[11px] text-[var(--workspace-muted)]">
-                  Pick the actual {speciesProfile.birthEventLabel.toLowerCase()} date before saving.
-                </p>
-              )}
               {outConflictError &&
+                outConflictError !== emptyBirthDateMessage &&
+                outConflictError !== kindlingDateMessage &&
+                outConflictError !== kindlingFutureMessage &&
                 !(outOffspringDrafts.length > 0 && hasLitterTattooConflict) && (
                   <p
                     role="alert"
@@ -715,15 +737,25 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                   className="mt-0.5 w-4 h-4 accent-[var(--workspace-sage)] rounded"
                 />
                 <span className="text-[var(--workspace-ink)]">
-                  Add these kits to the herd as animals
+                  {outExistingLitterKitCount > 0
+                    ? 'Keep these kits in the herd as animals'
+                    : 'Add these kits to the herd as animals'}
                 </span>
               </label>
               <p className="mt-1 text-[11px] text-[var(--workspace-muted)]">
                 {outAddKitsToHerd
-                  ? `${Math.max(0, Math.round(Number(outLive) || 0))} ${speciesProfile.offspringLabel.toLowerCase()} record${
-                      Math.max(0, Math.round(Number(outLive) || 0)) === 1 ? '' : 's'
-                    } will be added to your herd.`
-                  : 'No animal records will be added. The counts are kept on the litter.'}
+                  ? outExistingLitterKitCount > 0
+                    ? keptKitsForCopy === 0
+                      ? 'No kit records will be changed. The counts are kept on the litter.'
+                      : addedKitsForCopy > 0
+                        ? `${keptKitsForCopy} kit record${keptKitsForCopy === 1 ? '' : 's'} in your herd will be updated and ${addedKitsForCopy} added.`
+                        : `${keptKitsForCopy} kit record${keptKitsForCopy === 1 ? '' : 's'} in your herd will be updated.`
+                    : `${liveKitsForCopy} kit record${
+                        liveKitsForCopy === 1 ? '' : 's'
+                      } will be added to your herd.`
+                  : outExistingLitterKitCount > 0
+                    ? 'No animal records will be changed. The counts are kept on the litter.'
+                    : 'No animal records will be added. The counts are kept on the litter.'}
               </p>
             </div>
 
@@ -803,7 +835,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
                   Each {speciesProfile.offspringLabel.toLowerCase()} joins the Herd as{' '}
                   <strong className="font-semibold text-[var(--workspace-ink)]">Kit</strong> on the
-                  birth date, in the dam&apos;s hutch, and becomes{' '}
+                  birth date, in the dam&apos;s cage or pen when one is recorded, and becomes{' '}
                   <strong className="font-semibold text-[var(--workspace-ink)]">Junior</strong> at{' '}
                   {juniorAgeMonthsForSpecies(speciesProfile)} months for{' '}
                   {speciesProfile.name} (set per species in Settings).
@@ -870,7 +902,10 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                   </div>
                 )}
 
-                {outConflictError && (
+                {outConflictError &&
+                  outConflictError !== emptyBirthDateMessage &&
+                  outConflictError !== kindlingDateMessage &&
+                  outConflictError !== kindlingFutureMessage && (
                   <div
                     role="alert"
                     className="text-[11px] font-semibold text-[var(--workspace-danger)]"

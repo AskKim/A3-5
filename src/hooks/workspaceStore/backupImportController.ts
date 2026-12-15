@@ -25,6 +25,7 @@ import {
 import {
   buildRestoreMeta,
   hasWorkspaceDataToProtect,
+  releaseRestoredColdStoreFlags,
   stripRestoredBackupBookkeeping,
 } from '../../domain/backupStatus';
 import { resolveSpeciesProfile } from '../../domain/models/helpers';
@@ -93,6 +94,7 @@ export async function installImportedSnapshot(
 ): Promise<ImportedSnapshotResult | null> {
   const currentSnapshot = ports.snapshotRef.current;
   if (!currentSnapshot) return null;
+  const restoredIncoming = releaseRestoredColdStoreFlags(params.incoming);
 
   // A new file must never inherit the previous file's sentence: the card describes one import, and
   // the keeper reads it as the warning about the file they just chose.
@@ -145,11 +147,11 @@ export async function installImportedSnapshot(
     // A record that names no animal cannot be restored as itself, so it is skipped with a sentence
     // rather than installed as an anonymous row the keeper can never match to a real animal.
     const { kept: identifiableReplace, skipped: skippedReplace } =
-      partitionIdentifiableImportedAnimals(params.incoming.animals);
+      partitionIdentifiableImportedAnimals(restoredIncoming.animals);
     const skippedNote = describeSkippedImportedAnimals(skippedReplace.length);
     const flagRes = applyImportConflictAttentionFlags(identifiableReplace);
     const nextSnapshot: WorkspaceSnapshot = withSpeciesHubs({
-      ...stripRestoredBackupBookkeeping(params.incoming, buildRestoreMeta(params.restore)),
+      ...stripRestoredBackupBookkeeping(restoredIncoming, buildRestoreMeta(params.restore)),
       animals: flagRes.animals,
     });
     await ports.replaceSnapshot(nextSnapshot);
@@ -163,10 +165,10 @@ export async function installImportedSnapshot(
 
   const { mergeWorkspaceSnapshots } = await import('../../domain/syncAndExports');
   const { kept: identifiableAnimals, skipped } = partitionIdentifiableImportedAnimals(
-    params.incoming.animals
+    restoredIncoming.animals
   );
   const incomingForMerge: WorkspaceSnapshot =
-    skipped.length === 0 ? params.incoming : { ...params.incoming, animals: identifiableAnimals };
+    skipped.length === 0 ? restoredIncoming : { ...restoredIncoming, animals: identifiableAnimals };
   const merged = mergeWorkspaceSnapshots(currentSnapshot, incomingForMerge);
   const importedIds = new Set(identifiableAnimals.map((animal) => animal.id));
   const flagRes = applyImportConflictAttentionFlags(merged.snapshot.animals, importedIds);

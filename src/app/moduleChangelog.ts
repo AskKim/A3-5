@@ -125,10 +125,6 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'E-Legs & the leg ledger',
     terms: ['E-Leg', 'E-Legs', 'leg ledger', 'show leg'],
   },
-  'leg-entry': {
-    label: 'The leg entry button',
-    terms: ['leg entry', 'E-Legs button'],
-  },
   calendar: {
     label: 'The calendar',
     terms: ['calendar', 'agenda'],
@@ -144,6 +140,10 @@ export const MODULE_CHANGELOG_COPY: Readonly<
   'youth-ffa-books': {
     label: 'FFA project books',
     terms: ['FFA project book', 'FFA book', 'FFA'],
+  },
+  wool: {
+    label: 'Wool & fiber harvests and IAGARB scoring',
+    terms: ['Wool / Fiber', 'Wool & Fiber', 'wool harvest', 'IAGARB', 'fiber harvest'],
   },
   // The Admin cluster. Hiding `admin` takes these four with it (`MODULE_OWNERS`), so each needs its
   // own words: a bare `workflow` would fire on every release note about CI, and `admin` alone would

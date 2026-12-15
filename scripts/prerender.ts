@@ -53,7 +53,7 @@ export interface PrerenderPageCopy {
   readonly paragraphs: readonly [string, ...string[]];
 }
 
-/** Copy for the thirteen deep-linkable screens; the landing page keeps its own. */
+/** Copy for the fifteen deep-linkable screens; the landing page keeps its own. */
 export const PRERENDERED_PAGE_COPY: Readonly<Record<DeepLinkableRouteName, PrerenderPageCopy>> =
   Object.freeze({
     dashboard: {
@@ -108,6 +108,24 @@ export const PRERENDERED_PAGE_COPY: Readonly<Record<DeepLinkableRouteName, Prere
       paragraphs: [
         'The Tasks screen lists the chores a barn day runs on: what is open, what is due, and what was finished, each task tied to the animal it belongs to.',
         'Tasks save to the local database as you tick them off, so the list reads the same after a reload or with the network switched off.',
+      ],
+    },
+    shows: {
+      title: 'Shows & Events',
+      description:
+        'Track show entries, placements, awards, judge notes and E-Leg certificates for every animal in the herd, offline.',
+      paragraphs: [
+        'The Shows & Events screen keeps a species’ show calendar and results in one place: upcoming shows and entry deadlines, the animals entered, class placements, awards and judge notes.',
+        'Each result records the legs and certificates earned, and the entry form and remark cards can be printed directly from the records on this device.',
+      ],
+    },
+    'e-legs': {
+      title: 'E-Legs',
+      description:
+        'Follow each animal’s show legs toward a Grand Championship, with judges, certificate numbers and certificate photos in one ledger.',
+      paragraphs: [
+        'The E-Legs screen shows each animal’s show legs and Grand Championship progress in one ledger, with the shows, judges and certificate numbers behind every leg.',
+        'Certificate photos are stored in the local database alongside the show results, so the ledger reads the same offline and travels with a workspace backup.',
       ],
     },
     pedigree: {
@@ -194,6 +212,8 @@ const ROUTE_LABELS: Readonly<Record<DeepLinkableRouteName, string>> = Object.fre
   breeding: 'Breeding',
   growth: 'Growth',
   tasks: 'Tasks',
+  shows: 'Shows',
+  'e-legs': 'E-Legs',
   pedigree: 'Pedigree',
   economics: 'Economics',
   reports: 'Reports',

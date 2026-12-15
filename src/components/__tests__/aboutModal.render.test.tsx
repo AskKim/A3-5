@@ -40,6 +40,23 @@ describe('AboutModal', () => {
     expect(screen.queryByRole('button', { name: /Prompts Directory/i })).toBeNull();
   });
 
+  it('hides the Development door while development is switched off', () => {
+    setSandboxModuleOverride('development', 'hidden');
+    resetSandboxModuleOverridesCache();
+
+    render(
+      <AboutModal
+        isOpen
+        onClose={vi.fn()}
+        onOpenHelpDocs={vi.fn()}
+        onOpenDevelopment={vi.fn()}
+        onOpenImportExportHub={vi.fn()}
+      />
+    );
+
+    expect(screen.queryByRole('button', { name: /Development/i })).toBeNull();
+  });
+
   it('hides the Documentation & Guides door while the guides are switched off', () => {
     render(
       <AboutModal

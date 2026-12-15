@@ -23,6 +23,9 @@ type ImportExportHubSection = 'all' | 'sync' | 'backup' | 'imports' | 'exporters
 
 export interface HubHeaderProps {
   allPhotos: AnimalPhoto[];
+  /** Cold-store animals and photos the archive exports carry; optional so direct renders stay 0. */
+  coldStoreAnimalCount?: number;
+  coldStorePhotoCount?: number;
   backupStatus: BackupStatusEvaluation | null;
   backupVaultEnabled: boolean;
   hubSections: { id: ImportExportHubSection; label: string; hint: string; }[];
@@ -57,6 +60,8 @@ export function HubHeader({
   onOpenSettings,
   snapshot,
   allPhotos,
+  coldStoreAnimalCount = 0,
+  coldStorePhotoCount = 0,
   backupStatus,
   backupVaultEnabled,
   hubSections,
@@ -68,6 +73,8 @@ export function HubHeader({
   totalStoredPhotoBytes,
   totalVaultEntries,
 }: HubHeaderProps) {
+  const totalAnimalCount = snapshot.animals.length + coldStoreAnimalCount;
+  const totalPhotoCount = allPhotos.length + coldStorePhotoCount;
   // One tab is in the Tab order and the arrow keys move between them, the way a tab list works:
   // Left/Right step (and wrap), Up/Down do the same for the grid, Home/End jump to the ends, and the
   // shown section follows the focus.
@@ -142,32 +149,38 @@ export function HubHeader({
     <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
       <div className="text-[11px] text-[var(--workspace-muted)]">Workspace Records</div>
       <div className="font-mono font-semibold tabular-nums mt-0.5 break-words">
-        {countLabel(snapshot.animals.length, 'animal')} ·{' '}
+        {countLabel(totalAnimalCount, 'animal')} ·{' '}
         {countLabel(snapshot.breedings.length, 'breeding')}
       </div>
       <div className="text-[10px] font-mono tabular-nums text-[var(--workspace-muted)] mt-0.5 break-words">
         {countLabel(snapshot.speciesProfiles.length, 'species', 'species')} ·{' '}
         {countLabel(snapshot.tasks.length, 'chore')}
+        {coldStoreAnimalCount > 0
+          ? ` · ${countLabel(coldStoreAnimalCount, 'cold-store animal')}`
+          : ''}
       </div>
     </div>
     <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
       <div className="text-[11px] text-[var(--workspace-muted)]">Stored Photos</div>
       <div className="font-mono font-semibold tabular-nums mt-0.5 break-words">
-        {countLabel(allPhotos.length, 'photo')} · {formatByteSizePure(totalStoredPhotoBytes)}
+        {countLabel(totalPhotoCount, 'photo')}
+        {coldStorePhotoCount > 0 ? '' : ` · ${formatByteSizePure(totalStoredPhotoBytes)}`}
       </div>
       <div className="text-[10px] font-mono text-[var(--workspace-muted)] mt-0.5 break-words">
-        Preserved in .ZIP &amp; full .JSON
+        {coldStorePhotoCount > 0
+          ? `${countLabel(coldStorePhotoCount, 'cold-store photo')} · preserved in .ZIP & full .JSON`
+          : 'Preserved in .ZIP & full .JSON'}
       </div>
     </div>
     {backupVaultEnabled && (
     <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-      <div className="text-[11px] text-[var(--workspace-muted)]">Local Backup Vault</div>
+      <div className="text-[11px] text-[var(--workspace-muted)]">Local Backups</div>
       <div className="font-mono font-semibold tabular-nums mt-0.5 break-words">
         {countLabel(totalVaultEntries, 'snapshot')}
       </div>
       <div className="text-[10px] font-mono text-[var(--workspace-muted)] mt-0.5 break-words">
         {opfsSupported
-          ? `${opfsVaultBackups.length} OPFS · ${rollingBackups.length} IDB`
+          ? `${opfsVaultBackups.length} saved locally · ${rollingBackups.length} rolling`
           : 'IndexedDB rolling mode'}
       </div>
     </div>

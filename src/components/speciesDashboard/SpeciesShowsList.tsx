@@ -18,10 +18,47 @@ export interface SpeciesShowsListProps {
   onOpenAnimal: (animalId: string) => void;
 }
 
+import { useState } from 'react';
 import { Edit3, FileText, Printer, Trash2 } from 'lucide-react';
 import type { Animal, ShowEvent } from '../../domain/models';
 import { formatReadableDate } from '../../domain/models';
 import { mergeEnteredAnimalIdsWithResults } from '../../domain/showResults';
+
+/** One plain sentence naming every typed record a show delete would lose, or null when it holds none. */
+export function showDeleteLossMessage(show: ShowEvent): string | null {
+  const results = show.results ?? [];
+  const placements = results.filter((r) => r.classPlacement.trim().length > 0).length;
+  const awards = results.reduce((n, r) => n + r.awards.length, 0);
+  const judges = results.filter((r) => (r.judgeName || '').trim().length > 0).length;
+  const judgeNotes = results.filter((r) => r.judgeNotes.trim().length > 0).length;
+  const legs = results.reduce((n, r) => n + Math.max(0, r.legsEarned || 0), 0);
+  const certificateNumbers = results.filter(
+    (r) => (r.legCertificateNumber || '').trim().length > 0
+  ).length;
+  const certificates = results.reduce((n, r) => n + (r.eLegAttachments?.length ?? 0), 0);
+  const pointEntries = results.filter((r) => (r.pointsEarned ?? 0) > 0).length;
+  const showNotes = (show.notes || '').trim().length > 0 ? 1 : 0;
+  const parts: string[] = [];
+  const push = (count: number, singular: string, plural: string) => {
+    if (count > 0) parts.push(`${count} ${count === 1 ? singular : plural}`);
+  };
+  push(placements, 'placement', 'placements');
+  push(awards, 'award', 'awards');
+  push(judges, 'judge', 'judges');
+  push(judgeNotes, 'judge note', 'judge notes');
+  push(legs, 'leg', 'legs');
+  push(certificateNumbers, 'certificate number', 'certificate numbers');
+  push(certificates, 'certificate', 'certificates');
+  push(pointEntries, 'points entry', 'points entries');
+  push(showNotes, 'show note', 'show notes');
+  if (parts.length === 0 && results.length > 0) {
+    push(results.length, 'show result', 'show results');
+  }
+  if (parts.length === 0) return null;
+  const list =
+    parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+  return `Deleting ${show.name} would lose ${list}; keep the show instead.`;
+}
 
 export function SpeciesShowsList({
   shows,
@@ -32,6 +69,10 @@ export function SpeciesShowsList({
   onOpenAnimal,
   onOpenELegLightbox,
 }: SpeciesShowsListProps) {
+  const [deleteBlocked, setDeleteBlocked] = useState<{
+    showId: string;
+    message: string;
+  } | null>(null);
   return (
     <>
                 {shows.length === 0 ? (
@@ -117,14 +158,32 @@ export function SpeciesShowsList({
                               </button>
                               <button
                                 type="button"
-                                onClick={() => onDeleteShow(s.id)}
+                                onClick={() => {
+                                  const loss = showDeleteLossMessage(s);
+                                  if (loss) {
+                                    setDeleteBlocked({ showId: s.id, message: loss });
+                                    return;
+                                  }
+                                  setDeleteBlocked(null);
+                                  onDeleteShow(s.id);
+                                }}
                                 aria-label={`Remove ${s.name}`}
-                                className="h-[34px] w-[34px] min-h-[24px] min-w-[24px] shrink-0 rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+                                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)]"
                               >
                                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                                <span>Remove</span>
                               </button>
                             </div>
                           </div>
+
+                          {deleteBlocked?.showId === s.id && (
+                            <p
+                              role="alert"
+                              className="text-xs font-medium text-[var(--workspace-danger)]"
+                            >
+                              {deleteBlocked.message}
+                            </p>
+                          )}
 
                           {mergedIds.length > 0 && (
                             <div className="space-y-1.5 pt-0.5">

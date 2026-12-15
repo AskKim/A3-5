@@ -132,7 +132,7 @@ const AnimalEditorModal = lazyNamedRoute<
 
 const ColdStoreModal = lazyNamedRoute<
   ComponentProps<typeof import('./ColdStoreModal')['ColdStoreModal']>
->(() => import('./ColdStoreModal'), 'ColdStoreModal', 'Cold store');
+>(() => import('./ColdStoreModal'), 'ColdStoreModal', 'Offloaded animals');
 
 const PrintPreviewModal = lazyNamedRoute<
   ComponentProps<typeof import('./PrintPreviewModal')['PrintPreviewModal']>
@@ -156,6 +156,7 @@ interface HerdScreenProps {
   snapshot: WorkspaceSnapshot;
   activeData: ActiveSpeciesData;
   onOpenPedigreeForAnimal: (animalId: string) => void;
+  onStartBreedingForAnimal?: ((animalId: string) => void) | undefined;
   requestedWithdrawalFocusNonce?: number | undefined;
   onConsumeWithdrawalFocus?: (() => void) | undefined;
   onOpenBench: () => void;
@@ -169,6 +170,7 @@ export function HerdScreen({
   snapshot,
   activeData,
   onOpenPedigreeForAnimal,
+  onStartBreedingForAnimal,
   requestedWithdrawalFocusNonce = 0,
   onConsumeWithdrawalFocus,
   onOpenBench,
@@ -201,6 +203,7 @@ export function HerdScreen({
     conflictsByAnimalId,
     conflictedAnimalCount,
     coiByAnimalId,
+    breedings,
     cages,
     careLogs,
     shows,
@@ -773,9 +776,14 @@ export function HerdScreen({
     [activeAnimal, shows, careLogs]
   );
 
+  const woolModuleVisible = isModulePanelOn('wool');
+
   const activeAnimalWoolHarvests = useMemo(
-    () => (activeAnimal ? woolHarvests.filter((wh) => wh.animalId === activeAnimal.id) : []),
-    [activeAnimal, woolHarvests]
+    () =>
+      activeAnimal && woolModuleVisible
+        ? woolHarvests.filter((wh) => wh.animalId === activeAnimal.id)
+        : [],
+    [activeAnimal, woolHarvests, woolModuleVisible]
   );
 
   const [eLegLightbox, setELegLightbox] = useState<{
@@ -1016,7 +1024,8 @@ export function HerdScreen({
           breederContactLine: effectiveContactLine,
           shows,
           careLogs,
-          woolHarvests,
+          woolHarvests: woolModuleVisible ? woolHarvests : [],
+          woolModuleVisible,
           ancestorPhotosByAnimalId:
             pedigreePrintOptions.layoutPreset === 'family_portrait'
               ? familyPortraitPhotosByAnimalId
@@ -1129,7 +1138,9 @@ export function HerdScreen({
             onIgnoreConflicts,
             onOpenHealthReference,
             onOpenPedigreeForAnimal,
+            onStartBreedingForAnimal,
             onRestoreConflictAlert,
+            breedings,
             onSaveAnimal,
             onToggleIncludePhotoOnPedigree,
             openBirthCertificatePreview,
@@ -1355,7 +1366,7 @@ export function HerdScreen({
                 </button>
               )}
 
-              {onOpenBench && (
+              {isAppRouteEnabled('bench') && onOpenBench && (
                 <button
                   type="button"
                   onClick={onOpenBench}
@@ -1367,10 +1378,10 @@ export function HerdScreen({
                 </button>
               )}
 
-              {/* The button belongs to the `leg-entry` stub module, which is hidden today; it
-                  returns on its own when that module comes back (Kim, 2026-12-13). */}
+              {/* The button belongs to the `e-legs` module, which is hidden today; one switch
+                  turns on the E-Legs screen and this Herd door together. */}
               {onOpenELegs && (
-                <ModuleOwned moduleId="leg-entry" label="Leg entry">
+                <ModuleOwned moduleId="e-legs" label="E-Legs">
                   <LegEntryButton onOpen={onOpenELegs} />
                 </ModuleOwned>
               )}
@@ -1544,6 +1555,7 @@ export function HerdScreen({
             includeThermalCageCardQr,
             migrationModalState,
             onDeleteAnimal,
+            onDismissSampleBeforeAdd: () => setShowSampleBeforeAdd(false),
             onMigrateAnimalsSpecies,
             onSaveAnimal,
             onUpdateSettings,

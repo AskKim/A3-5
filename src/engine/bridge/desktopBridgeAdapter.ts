@@ -48,6 +48,9 @@ export interface DesktopHostLike {
   __TAURI__?: {
     core?: TauriInvokeContainer;
     invoke?: TauriInvokeContainer['invoke'];
+    event?: {
+      listen?: (event: string, handler: () => void) => unknown;
+    };
   };
 }
 
@@ -96,6 +99,64 @@ export function detectDesktopShellType(
     return 'desktop-electron';
   }
   return null;
+}
+
+/** True when the app is running inside the Tauri desktop shell. */
+export function isDesktopTauriShell(
+  host: DesktopHostLike | undefined = typeof window !== 'undefined'
+    ? (window as unknown as DesktopHostLike)
+    : undefined
+): boolean {
+  return detectDesktopShellType(host) === 'desktop-tauri';
+}
+
+/**
+ * Subscribes to the host's back-press event when the Tauri event API is exposed
+ * (`withGlobalTauri: true`). Returns undefined in a browser or Electron.
+ */
+function subscribeTauriBackPress(
+  host: DesktopHostLike,
+  handler: () => void
+): (() => void) | undefined {
+  const listen = host.__TAURI__?.event?.listen;
+  if (typeof listen !== 'function') return undefined;
+  let disposed = false;
+  let unlisten: (() => void) | null = null;
+  try {
+    const result = listen('app://back-press', () => {
+      if (!disposed) handler();
+    });
+    const disarm = () => {
+      disposed = true;
+      if (unlisten) {
+        try {
+          unlisten();
+        } catch {
+          // Teardown failure must not throw during bridge destroy().
+        }
+      }
+    };
+    if (typeof result === 'function') {
+      unlisten = result as () => void;
+      return disarm;
+    }
+    if (result && typeof (result as Promise<unknown>).then === 'function') {
+      void (result as Promise<unknown>)
+        .then((fn) => {
+          if (typeof fn === 'function') {
+            if (disposed) fn();
+            else unlisten = fn as () => void;
+          }
+        })
+        .catch(() => {
+          // A host that cannot register the listener simply has no back-press hook.
+        });
+    }
+    return disarm;
+  } catch {
+    // Capability probe: a host without a usable back-press listener simply has no hook.
+    return undefined;
+  }
 }
 
 export function createDesktopBridgeDelegates(
@@ -223,5 +284,9 @@ export function createDesktopBridgeDelegates(
     openExternalUrl: invokeFn
       ? async (url) => Boolean(await invokeFn<boolean>('bridge_open_external', { url }))
       : undefined,
+    subscribeBackPressed:
+      typeof host.__TAURI__?.event?.listen === 'function'
+        ? (handler) => subscribeTauriBackPress(host, handler) ?? (() => {})
+        : undefined,
   };
 }

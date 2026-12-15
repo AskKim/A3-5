@@ -50,7 +50,7 @@ import {
   WorkspaceTask,
   countSpeciesTestingRecords,
   formatReadableDate,
-  isAnimalArchived,
+  linkedAnimalStatusLabel,
   pluralizeSpeciesLabel,
   todayDateIso,
   countOpenTasks,
@@ -143,19 +143,13 @@ export function HomeSpeciesScreen({
   }, [snapshot]);
   const showSummaryGrid = snapshot.settings.showHomeSummaryGrid !== false;
 
-  const archivedIdSet = useMemo(
-    () => new Set(snapshot.animals.filter((a) => isAnimalArchived(a)).map((a) => a.id)),
-    [snapshot.animals]
-  );
   const ignoredTaskIdSet = useMemo(
     () => new Set(snapshot.settings.ignoredTaskIds || []),
     [snapshot.settings.ignoredTaskIds]
   );
 
-  const activeTasks = useMemo(
-    () => snapshot.tasks.filter((t) => !t.linkedAnimalId || !archivedIdSet.has(t.linkedAnimalId)),
-    [snapshot.tasks, archivedIdSet]
-  );
+  // A chore stays on Home after its animal is sold, archived or deleted; the row marks the animal.
+  const activeTasks = snapshot.tasks;
 
   const activeGestations = useMemo(
     () =>
@@ -172,6 +166,8 @@ export function HomeSpeciesScreen({
   // the module hidden the list cannot be reached, so its count and its due/overdue alert leave the
   // home screen too instead of advertising a screen that is switched off.
   const tasksEnabled = isAppRouteEnabled('tasks');
+  const breedingEnabled = isAppRouteEnabled('breeding');
+  const herdEnabled = isAppRouteEnabled('herd');
 
   const totalWorkspaceRecords =
     snapshot.animals.length +
@@ -403,7 +399,9 @@ export function HomeSpeciesScreen({
         onRemoveSpeciesSampleData={onRemoveSpeciesSampleData}
         onLoadSampleData={onLoadSampleData}
         // The sample herd's own door, on the first screen: the species card's Open Hub is below it.
-        onOpenSpecies={(speciesName) => onOpenSpecies(speciesName, 'herd')}
+        onOpenSpecies={
+          herdEnabled ? (speciesName) => onOpenSpecies(speciesName, 'herd') : undefined
+        }
       />
 
       <SampleDataNudges
@@ -463,7 +461,11 @@ export function HomeSpeciesScreen({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div
               className={`flex-1 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl p-1.5 grid grid-cols-2 ${
-                tasksEnabled ? 'sm:grid-cols-4' : 'sm:grid-cols-3'
+                breedingEnabled && tasksEnabled
+                  ? 'sm:grid-cols-4'
+                  : breedingEnabled || tasksEnabled
+                    ? 'sm:grid-cols-3'
+                    : 'sm:grid-cols-2'
               } gap-1`}
             >
               <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
@@ -472,12 +474,14 @@ export function HomeSpeciesScreen({
                   {snapshot.speciesProfiles.length}
                 </span>
               </div>
-              <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
-                <span className="text-[11px] text-[var(--workspace-muted)] truncate">Gestations</span>
-                <span className="font-mono text-xs font-semibold tabular-nums">
-                  {activeGestations}
-                </span>
-              </div>
+              {breedingEnabled && (
+                <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
+                  <span className="text-[11px] text-[var(--workspace-muted)] truncate">Gestations</span>
+                  <span className="font-mono text-xs font-semibold tabular-nums">
+                    {activeGestations}
+                  </span>
+                </div>
+              )}
               {tasksEnabled && (
                 <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
                   <span className="text-[11px] text-[var(--workspace-muted)] truncate">
@@ -507,7 +511,7 @@ export function HomeSpeciesScreen({
       </section>
 
       {/* Multi-Species Week-Ahead Workspace Agenda (All Added Species) */}
-      {snapshot.speciesProfiles.length > 0 && (
+      {tasksEnabled && snapshot.speciesProfiles.length > 0 && (
         <section
           aria-label="Workspace Agenda — Next 7 Days"
           className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden"
@@ -869,17 +873,19 @@ export function HomeSpeciesScreen({
                           </div>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onOpenWithdrawalHerd
-                                ? onOpenWithdrawalHerd(sp.name)
-                                : onOpenSpecies(sp.name, 'herd')
-                            }
-                            className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-terracotta)]/50 text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap"
-                          >
-                            View Herd
-                          </button>
+                          {herdEnabled && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onOpenWithdrawalHerd
+                                  ? onOpenWithdrawalHerd(sp.name)
+                                  : onOpenSpecies(sp.name, 'herd')
+                              }
+                              className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-terracotta)]/50 text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap"
+                            >
+                              View Herd
+                            </button>
+                          )}
                           {onDismissWithdrawalAlert && (
                             <button
                               type="button"
@@ -897,7 +903,7 @@ export function HomeSpeciesScreen({
                   )}
 
                   {/* Babies About to Arrive Alert (gestation nearly complete) */}
-                  {arrivingAlert.shouldShow && (
+                  {breedingEnabled && arrivingAlert.shouldShow && (
                     <div className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] space-y-2 text-xs">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-start gap-2 min-w-0">
@@ -958,13 +964,15 @@ export function HomeSpeciesScreen({
                             </div>
                           </div>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => onOpenSpecies(sp.name, 'herd')}
-                          className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-terracotta)]/50 text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap shrink-0"
-                        >
-                          Review
-                        </button>
+                        {herdEnabled && (
+                          <button
+                            type="button"
+                            onClick={() => onOpenSpecies(sp.name, 'herd')}
+                            className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-terracotta)]/50 text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap shrink-0"
+                          >
+                            Review
+                          </button>
+                        )}
                       </div>
                     </div>
                   )}
@@ -1026,14 +1034,24 @@ export function HomeSpeciesScreen({
                           <div className="text-[11px] text-[var(--workspace-muted)] truncate">
                             {dueTasks
                               .slice(0, 2)
-                              .map((t) =>
-                                formatSystemTaskTitle(t, snapshot.settings.calendarSync, {
-                                  animals: snapshot.animals,
-                                  breedings: snapshot.breedings,
-                                  speciesProfiles: snapshot.speciesProfiles,
-                                })
-                              )
+                              .map((t) => {
+                                const linkedAnimal = t.linkedAnimalId
+                                  ? snapshot.animals.find((a) => a.id === t.linkedAnimalId)
+                                  : undefined;
+                                const status = linkedAnimalStatusLabel(linkedAnimal);
+                                const label = formatSystemTaskTitle(
+                                  t,
+                                  snapshot.settings.calendarSync,
+                                  {
+                                    animals: snapshot.animals,
+                                    breedings: snapshot.breedings,
+                                    speciesProfiles: snapshot.speciesProfiles,
+                                  }
+                                );
+                                return status ? `${label} (${status})` : label;
+                              })
                               .join(' · ')}
+                            {dueTasks.length > 2 ? ` +${dueTasks.length - 2} more` : ''}
                           </div>
                         </div>
                       </div>

@@ -99,6 +99,18 @@ export function WipedStorageRecoveryModal({
   const priorWorkspaceName =
     context.sentinel?.workspaceName || latest?.workspaceName || 'Your Workspace';
   /**
+   * A prior-use marker alone is a stale localStorage note, not proof that this browser holds a herd.
+   * When no backup can be restored, the card says plainly that the herd was not found. It makes no
+   * claim that storage was cleared and prints no count it cannot back from a real backup.
+   */
+  const hasRecoverableBackup =
+    Boolean(latest) ||
+    nonEmptyRollingBackups.length > 0 ||
+    context.opfsColdCount > 0 ||
+    coldStoreBundles.length > 0;
+  const isMarkerOnly =
+    !isCorruptedSqlite && context.reason === 'sentinel' && !hasRecoverableBackup;
+  /**
    * The count beside "evidence of prior use" comes only from a backup this card can actually restore.
    * The prior-use marker outlives cleared site data, so it says a workspace existed and nothing about
    * records that survived. With every store empty, the card names no count instead of a stale one.
@@ -114,7 +126,7 @@ export function WipedStorageRecoveryModal({
       await onRestoreLatestOpfs();
     } catch {
       // Surfaced to user via setErrorMsg. The sentence is ours, so no parser text reaches a keeper.
-      setErrorMsg(`The latest vault backup could not be restored. ${REFUSED}`);
+      setErrorMsg(`The latest local backup could not be restored. ${REFUSED}`);
     } finally {
       setBusyAction(null);
       setWipedNote(null);
@@ -148,7 +160,7 @@ export function WipedStorageRecoveryModal({
       await onRestoreColdBundle(coldKey);
     } catch {
       // Surfaced to user via setErrorMsg. The sentence is ours, so no parser text reaches a keeper.
-      setErrorMsg(`That archived herd bundle could not be restored. ${REFUSED}`);
+      setErrorMsg(`Those offloaded animals could not be restored. ${REFUSED}`);
     } finally {
       setBusyAction(null);
       setWipedNote(null);
@@ -244,7 +256,9 @@ export function WipedStorageRecoveryModal({
             <h2 id="wiped-recovery-title" className="font-display text-lg font-semibold">
               {isCorruptedSqlite
                 ? 'Local Database Corrupted — Choose a Recovery Option'
-                : 'Browser Storage Cleared — Restore Your Herd?'}
+                : isMarkerOnly
+                  ? 'Could Not Find Your Herd'
+                  : 'Browser Storage Cleared — Restore Your Herd?'}
             </h2>
             <p className="text-xs text-[var(--workspace-muted)]">
               {isCorruptedSqlite ? (
@@ -253,6 +267,11 @@ export function WipedStorageRecoveryModal({
                   {context.corruptionError ? ` (${context.corruptionError})` : ''}. Automatic
                   starter seeding was paused so your stored backups or recovery options are not
                   silently overwritten.
+                </>
+              ) : isMarkerOnly ? (
+                <>
+                  No herd records or backup were found in this browser. Upload an exported backup
+                  file, or choose how to start below.
                 </>
               ) : (
                 <>
@@ -271,7 +290,7 @@ export function WipedStorageRecoveryModal({
             <>
               <div className="font-semibold text-[var(--workspace-ink)] flex items-center gap-1.5">
                 <HardDrive className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-                <span>Latest OPFS Vault Backup Available</span>
+                <span>Latest Local Backup Available</span>
               </div>
               <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
                 {VAULT_KIND_LABELS[latest.kind]} · {new Date(latest.createdAtIso).toLocaleString('en-US')} ·{' '}
@@ -297,8 +316,8 @@ export function WipedStorageRecoveryModal({
           ) : (
             <div className="text-[11px] text-[var(--workspace-muted)]">
               {context.opfsColdCount > 0
-                ? `Found ${context.opfsColdCount} cold-store bundle(s) in OPFS, or upload an exported backup file below.`
-                : 'No OPFS /backups or rolling IndexedDB snapshot was found in this browser origin. Upload an exported .JSON, .ZIP, or .SQLITE backup file below, or explicitly choose Start Fresh.'}
+                ? `Found offloaded animals in ${context.opfsColdCount} saved file${context.opfsColdCount === 1 ? '' : 's'}, or upload an exported backup file below.`
+                : 'No local backup or rolling snapshot was found in this browser. Upload an exported .JSON, .ZIP, or .SQLITE backup file below, or explicitly choose Start Fresh.'}
             </div>
           )}
         </div>
@@ -328,14 +347,14 @@ export function WipedStorageRecoveryModal({
             >
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
               {busyAction === 'opfs'
-                ? 'Restoring OPFS Backup...'
-                : `Restore Latest OPFS Backup (${latest.animalCount} animals)`}
+                ? 'Restoring local backup...'
+                : `Restore Latest Local Backup (${latest.animalCount} animals)`}
             </button>
           )}
 
           {latest && (
             <p className="text-[10px] leading-relaxed text-[var(--workspace-muted)]">
-              This restores a vault this build wrote. A backup from an earlier build is not
+              This restores a local backup this build wrote. A backup from an earlier build is not
               imported by design — restore its JSON or ZIP export below, or pick a snapshot.
             </p>
           )}
@@ -374,8 +393,8 @@ export function WipedStorageRecoveryModal({
               >
                 <RotateCcw className="w-4 h-4" aria-hidden="true" />
                 {busyAction === 'opfs'
-                  ? 'Restoring cold-store cohort...'
-                  : `Restore cold-store bundle (${bundle.speciesSummary.join(', ') || 'Herd'} · ${bundle.animalCount} animals)`}
+                  ? 'Restoring offloaded animals...'
+                  : `Restore offloaded animals (${bundle.speciesSummary.join(', ') || 'Herd'} · ${bundle.animalCount} animals)`}
               </button>
             ))}
 
@@ -406,8 +425,8 @@ export function WipedStorageRecoveryModal({
             <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-terracotta)] space-y-2">
               <div className="text-[11px] text-[var(--workspace-ink)]">
                 {confirmReset === 'sample'
-                  ? 'This clears the corrupted/prior-use flag and reloads the sample starter herds. Any existing OPFS backups/cold stay untouched until overwritten.'
-                  : 'This clears the corrupted/prior-use flag and starts again with an empty workspace: the preset species stay, no records are added. Any existing OPFS backups/cold stay untouched.'}
+                  ? 'This clears the corrupted/prior-use flag and reloads the sample starter herds. Existing local backups and offloaded animals stay untouched until overwritten.'
+                  : 'This clears the corrupted/prior-use flag and starts again with an empty workspace: the preset species stay, no records are added. Existing local backups and offloaded animals stay untouched.'}
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button

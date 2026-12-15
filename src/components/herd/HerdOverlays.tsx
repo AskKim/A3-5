@@ -32,6 +32,7 @@ import { generateBreederShowcaseHtml } from '../../domain/breederShowcase';
 type BreederShowcaseOptions = NonNullable<Parameters<typeof generateBreederShowcaseHtml>[1]>;
 import { buildBreederShowcaseFileName } from '../../domain/breederShowcase';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
+import { isModulePanelOn } from '../../app/moduleHiderIds';
 import { cleanWorkspacePersonName } from '../../domain/models';
 import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import type { PedigreePrintOptions } from '../../domain/syncAndExports';
@@ -52,7 +53,7 @@ import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
 
 const AnimalEditorModal = lazyNamedRoute<ComponentProps<typeof import('../AnimalEditorModal')['AnimalEditorModal']>>(() => import('../AnimalEditorModal'), 'AnimalEditorModal', 'Animal Editor');
 const PrintPreviewModal = lazyNamedRoute<ComponentProps<typeof import('../PrintPreviewModal')['PrintPreviewModal']>>(() => import('../PrintPreviewModal'), 'PrintPreviewModal', 'Print Preview');
-const ColdStoreModal = lazyNamedRoute<ComponentProps<typeof import('../ColdStoreModal')['ColdStoreModal']>>(() => import('../ColdStoreModal'), 'ColdStoreModal', 'Cold store');
+const ColdStoreModal = lazyNamedRoute<ComponentProps<typeof import('../ColdStoreModal')['ColdStoreModal']>>(() => import('../ColdStoreModal'), 'ColdStoreModal', 'Offloaded animals');
 const SpeciesMigrationModal = lazyNamedRoute<ComponentProps<typeof import('../SpeciesMigrationModal')['SpeciesMigrationModal']>>(() => import('../SpeciesMigrationModal'), 'SpeciesMigrationModal', 'Species Migration');
 const SpeciesEditorModal = lazyNamedRoute<ComponentProps<typeof import('../SpeciesEditorModal')['SpeciesEditorModal']>>(() => import('../SpeciesEditorModal'), 'SpeciesEditorModal', 'Species Settings');
 
@@ -91,6 +92,7 @@ export interface HerdOverlaysProps {
   includeThermalCageCardQr: boolean;
   migrationModalState: { mode: "multi-select" | "single"; animalIds: string[]; } | null;
   onDeleteAnimal: (animal: Animal) => void;
+  onDismissSampleBeforeAdd: () => void;
   onMigrateAnimalsSpecies: (animalIds: string[], targetSpecies: string, options?: SpeciesMigrationOptions | undefined) => Promise<void>;
   onSaveAnimal: (draft: AnimalSaveDraft, pendingPhotos?: (OptimizedImagePayload & { caption?: string | undefined; })[] | undefined) => Promise<string | null>;
   onUpdateSettings: (patch: Partial<WorkspaceSettings>, options?: { silent?: boolean | undefined; } | undefined) => void;
@@ -164,6 +166,7 @@ export function HerdOverlays({
   includeThermalCageCardQr,
   migrationModalState,
   onDeleteAnimal,
+  onDismissSampleBeforeAdd,
   onMigrateAnimalsSpecies,
   onSaveAnimal,
   onUpdateSettings,
@@ -202,13 +205,11 @@ export function HerdOverlays({
   store,
 }: HerdOverlaysProps) {
   // The sample question is a real dialog, so it takes the same trap, `inert` background, scroll lock
-  // and focus restore as the Add Rabbit editor behind it. `closeOnEscape` stays off on purpose:
-  // Escape cannot answer a question whose every answer continues into the editor, and the backdrop
-  // has never dismissed it. The hook returns early while the question is closed.
+  // and focus restore as the Add Rabbit editor behind it. Escape closes the question and returns
+  // focus to Add Rabbit, leaving the sample records in place. The hook returns early while closed.
   const sampleBeforeAddDialogRef = useAccessibleDialog({
     isOpen: showSampleBeforeAdd,
-    onClose: () => {},
-    closeOnEscape: false,
+    onClose: onDismissSampleBeforeAdd,
   });
   return (
     <>
@@ -262,6 +263,7 @@ export function HerdOverlays({
       speciesAnimals={animals}
       speciesCages={cages}
       animalCareLogs={editingAnimalCareLogs}
+      animalShows={shows}
       preferredUnit={effectiveWeightUnit}
       currencyCode={settings.currencyCode}
       optimizationPresetId={settings.imageOptimizationPreset}
@@ -324,7 +326,7 @@ export function HerdOverlays({
 {showColdStoreModal && (
   <HerdModalSuspenseBoundary
     routeKey="herd-archived-herds"
-    label="Cold store"
+    label="Offloaded animals"
     onClose={() => setShowColdStoreModal(false)}
   >
     <ColdStoreModal
@@ -400,11 +402,13 @@ export function HerdOverlays({
   const resolvedPedigreePhoto = resolvedPedigreeSubject ? resolvedSubjectPhoto : undefined;
   const isShareableCard =
     Boolean(resolvedPedigreeSubject) && pedigreeDocMode === 'shareable_card';
+  const woolModuleVisible = isModulePanelOn('wool');
   const effectivePedigreeOptions: PedigreePrintOptions = {
     ...pedigreePrintOptions,
     shows,
     careLogs,
-    woolHarvests,
+    woolHarvests: woolModuleVisible ? woolHarvests : [],
+    woolModuleVisible,
     ancestorPhotosByAnimalId:
       pedigreePrintOptions.layoutPreset === 'family_portrait'
         ? familyPortraitPhotosByAnimalId
@@ -507,6 +511,7 @@ export function HerdOverlays({
                       layoutMode: showcaseOptions.layoutMode,
                       appBaseUrl,
                       includeQrCode: Boolean(appBaseUrl),
+                      woolModuleVisible,
                     })
                   : previewDoc.html
         }

@@ -80,6 +80,7 @@ import {
 import { WebSqliteAdapter } from '../storage/webSqliteAdapter';
 import { scopeStorageKey } from '../storage/storageNamespace';
 import { configureGoogleCalendarClient } from '../utils/googleCalendarClient';
+import { resolveOAuthRedirectUri } from '@engine/bridge/nativeOAuth';
 import { configureLazyRouteDefaults } from '../utils/lazyRoute';
 import {
   applyPwaUpdateNow,
@@ -174,6 +175,8 @@ export function initializePedigreeRuntimeDefaults(bridge?: IPlatformBridge): IPl
   configureGoogleCalendarClient({
     onDiagnosticEvent: (entry) => logDiagnosticEvent(entry),
     onServerDateHeader: (dateHeader) => recordServerDateHeaderSkew(dateHeader),
+    resolveOAuthRedirectUri: (webRedirectUri) =>
+      resolveOAuthRedirectUri(webRedirectUri, activeBridge.getCapabilities().shell === 'android-webview'),
   });
 
   configureStorageProtectionBridge(activeBridge);
@@ -474,7 +477,7 @@ export function wrapPedigreeEncryptedZip(
     payloadEntryName: 'ENCRYPTED-PAYLOAD.json',
     readmeTitle: 'The Free Pedigree Project — Passphrase-Encrypted Backup',
     restoreHint:
-      'Restore via The Free Pedigree Project -> Settings -> Backup, Sync, Install & Shortcuts -> Open Backup & Export Hub -> Restore / Replace (.JSON / .ZIP), then enter your passphrase.',
+      'Restore via The Free Pedigree Project -> Settings -> Backup, Install & Shortcuts -> Open Backup & Export Hub -> Restore / Replace (.JSON / .ZIP), then enter your passphrase.',
     originalFileNameLabel,
   });
 }

@@ -668,6 +668,11 @@ export function GrowthAndSurvivalLab({
                   Largest Litter Cohort
                 </button>
               </div>
+              <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+                Multi-Weighed: up to 6 animals with two or more weight logs. Active Juniors: up to 6
+                animals with Junior status that are not archived. Largest Litter Cohort: the biggest
+                group with the same dam and birth date, up to 8.
+              </p>
 
               <div className="flex gap-2">
                 <div className="relative flex-1 min-w-0">

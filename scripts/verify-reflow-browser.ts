@@ -152,9 +152,18 @@ if (!fs.existsSync(path.join(DIST, 'index.html'))) {
 
 const routeSource = fs.readFileSync(ROUTE_SOURCE, 'utf8');
 const titlesBlock = /export const ROUTE_TITLES[^=]*=\s*\{([\s\S]*?)\n\};/.exec(routeSource)?.[1] ?? '';
-const titleEntries = [...titlesBlock.matchAll(/^\s{2}([A-Za-z][\w]*):\s*(?:'([^']*)'|"([^"]*)")/gm)];
-const routeTitles = new Map(titleEntries.map((entry) => [entry[1], entry[2] ?? entry[3]] as const));
-const titleLines = titlesBlock.split('\n').filter((line) => /^\s{2}[A-Za-z][\w]*\s*:/.test(line)).length;
+// Quoted keys (`'e-legs'`) are the same route ids as bare ones (`herd`), so read both forms.
+const titleEntries = [
+  ...titlesBlock.matchAll(
+    /^\s{2}(?:'([^']+)'|"([^"]+)"|([A-Za-z][\w]*)):\s*(?:'([^']*)'|"([^"]*)")/gm
+  ),
+];
+const routeTitles = new Map(
+  titleEntries.map((entry) => [entry[1] ?? entry[2] ?? entry[3], entry[4] ?? entry[5]] as const)
+);
+const titleLines = titlesBlock
+  .split('\n')
+  .filter((line) => /^\s{2}(?:'[^']+'|"[^"]+"|[A-Za-z][\w]*)\s*:/.test(line)).length;
 if (routeTitles.size === 0) fail(`could not read ROUTE_TITLES from ${path.relative(ROOT, ROUTE_SOURCE)}`);
 if (routeTitles.size !== titleLines) {
   // A title written in a form this reader does not understand would take its route off the sweep

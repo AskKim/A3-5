@@ -549,18 +549,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hides the E-Legs screen and its screen chunk; show records and certificate photos stay in shows, the animal profile keeps its read-only leg summary, and no leg count changes.',
-  },
-  'leg-entry': {
-    id: 'leg-entry',
-    title: 'Leg entry button',
-    summary:
-      'The stub module that owns the E-Legs button on the herd screen. It holds no screen of its own; it is the home for the button until the real leg entry exists.',
-    suite: 'src/components/__tests__/hiddenModuleFieldHomes.render.test.tsx',
-    evidence: 'tested',
-    hideEffect: 'launcher',
-    hideNote:
-      'Hides the E-Legs button on the herd screen and stubs `src/components/herd/LegEntryButton` out of the build. No leg count, show or animal record changes.',
+      'Hides the E-Legs screen and its screen chunk plus the E-Legs button on the herd screen (stubbed out of the build); show records and certificate photos stay in shows, the animal profile keeps its read-only leg summary, and no leg count changes.',
   },
   calendar: {
     id: 'calendar',
@@ -627,6 +616,17 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideEffect: 'launcher',
     hideNote:
       'No route of its own: a slice of the economics screen, gated where the 4-H books tab, list and New Book button are drawn. With it off, FFA books are neither listed nor created; 4-H books are unaffected.',
+  },
+  wool: {
+    id: 'wool',
+    title: 'Wool & fiber harvests',
+    summary:
+      'Wool and fiber harvest records with prime and grade weights, 90-day yield and IAGARB 7-position scoring on the animal profile.',
+    suite: 'src/components/__tests__/woolHiddenModule.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'No route: while hidden the animal-profile panel and its save/delete controls are stubbed out of the build and do not mount, the IAGARB layout leaves the pedigree print panel, and wool lines, sections and Fur/Wool document columns are omitted. Stored wool records, backups and restores stay untouched.',
   },
 };
 

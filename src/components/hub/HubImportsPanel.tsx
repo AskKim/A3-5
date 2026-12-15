@@ -12,6 +12,7 @@
 import { Archive, CalendarDays, CheckCircle2, Database, Loader2, Lock, Upload } from 'lucide-react';
 
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
+import { hasWorkspaceDataToProtect } from '../../domain/backupStatus';
 import { EncryptedPayloadEnvelope } from '../../domain/encryptedExport';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import type { ConflictSelectionMap } from '../../domain/importers/conflictResolver';
@@ -24,6 +25,7 @@ import { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDete
 import { ExternalImporterPanel } from '../ExternalImporterPanel';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 import { PedigreeOcrScannerPanel } from '../PedigreeOcrScannerPanel';
+import { countLabel } from './HubHeader';
 import { useEffect, useRef } from 'react';
 import type { Dispatch, FormEvent, RefObject, SetStateAction } from 'react';
 import type { DeviceCapabilityTierNumber, TierStoragePolicy } from '../../engine/primitives/deviceCapabilityProfile';
@@ -171,6 +173,16 @@ export function HubImportsPanel({
     setPendingRestoreInspection(null);
     (mode === 'merge' ? mergeButtonRef : replaceButtonRef).current?.focus();
   };
+
+  const droppedAnimals =
+    pendingRestoreInspection?.inspection.replaceImpact?.droppedAnimals ?? [];
+  const droppedAnimalList = droppedAnimals
+    .map((animal) =>
+      animal.registrationNumber
+        ? `${animal.name} (${animal.registrationNumber})`
+        : animal.name
+    )
+    .join(', ');
 
   return (
     <>
@@ -549,6 +561,14 @@ export function HubImportsPanel({
                 </div>
               </div>
               <div className="p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
+                <div className="text-[var(--workspace-muted)]">Shows</div>
+                <div className="font-mono font-semibold tabular-nums text-[var(--workspace-ink)]">
+                  {pendingRestoreInspection.inspection.showCount > 0
+                    ? pendingRestoreInspection.inspection.showCount
+                    : 'No shows'}
+                </div>
+              </div>
+              <div className="p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
                 <div className="text-[var(--workspace-muted)]">Integrity Checks</div>
                 <div className="font-mono font-semibold tabular-nums text-[var(--workspace-ink)]">
                   {pendingRestoreInspection.inspection.duplicateTattooCount} dup ·{' '}
@@ -580,7 +600,8 @@ export function HubImportsPanel({
                 <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono tabular-nums">
                   {pendingRestoreInspection.inspection.speciesBreakdown.map((sp) => (
                     <span key={sp.species}>
-                      {sp.species}: {sp.animalCount} animals, {sp.photoCount} photos (
+                      {sp.species}: {countLabel(sp.animalCount, 'animal')},{' '}
+                      {countLabel(sp.photoCount, 'photo')} (
                       {formatByteSizePure(sp.photoBytes)})
                     </span>
                   ))}
@@ -596,9 +617,11 @@ export function HubImportsPanel({
                   </div>
                   <p className="text-[var(--workspace-muted)]">
                     Current workspace (
-                    {pendingRestoreInspection.inspection.replaceImpact.currentAnimalCount}{' '}
-                    animals) &rarr; Incoming (
-                    {pendingRestoreInspection.inspection.animalCount} animals, net{' '}
+                    {countLabel(
+                      pendingRestoreInspection.inspection.replaceImpact.currentAnimalCount,
+                      'animal'
+                    )}) &rarr; Incoming (
+                    {countLabel(pendingRestoreInspection.inspection.animalCount, 'animal')}, net{' '}
                     {pendingRestoreInspection.inspection.replaceImpact.netAnimalDelta >= 0
                       ? `+${pendingRestoreInspection.inspection.replaceImpact.netAnimalDelta}`
                       : pendingRestoreInspection.inspection.replaceImpact.netAnimalDelta}
@@ -610,10 +633,12 @@ export function HubImportsPanel({
                           pendingRestoreInspection.inspection.replaceImpact
                             .currentAnimalsNotInIncoming
                         }{' '}
-                        existing local animal(s) are not in this backup.
+                        existing local animal(s) are not in this backup
+                        {droppedAnimalList ? `: ${droppedAnimalList}` : ''}.
                       </strong>
                     )}{' '}
-                    A safety backup of your current workspace is saved first.
+                    {hasWorkspaceDataToProtect(snapshot) &&
+                      'A safety backup of your current workspace is saved first.'}
                   </p>
                 </div>
               )}

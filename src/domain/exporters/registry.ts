@@ -586,7 +586,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     supportsSpeciesFilter: true,
     status: 'ready',
     description:
-      'Relational 4-table .ZIP bundle (animals.csv, breedings.csv, weights.csv, pedigree_links.csv) using HerdBoss-compatible columns for multi-table portability.',
+      'Relational 4-table .ZIP file (animals.csv, breedings.csv, weights.csv, pedigree_links.csv) using HerdBoss-compatible columns for multi-table portability.',
     compatibilityNote:
       'Sanitizes spreadsheet formulas and re-imports cleanly through Section 2 HerdBoss importer with multi-gen ancestor linking.',
     schemaFields: ['animals.csv', 'breedings.csv', 'weights.csv', 'pedigree_links.csv'],
@@ -810,7 +810,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
         content: '',
         binaryContent: zipBytes,
         recordCount: totalRecords,
-        summary: `Exported HerdBoss 4-table .ZIP bundle (${filename}): ${scopedAnimals.length} animals, ${scopedBreedings.length} breedings, ${weightLogs.length} weight logs, and ${pedigreeRows.length} pedigree link rows.`,
+        summary: `Exported HerdBoss 4-table .ZIP file (${filename}): ${scopedAnimals.length} animals, ${scopedBreedings.length} breedings, ${weightLogs.length} weight logs, and ${pedigreeRows.length} pedigree link rows.`,
         warnings:
           scopedAnimals.length === 0
             ? ['Archive built cleanly with headers only because zero animals matched the active scope.']

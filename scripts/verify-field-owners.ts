@@ -22,7 +22,9 @@
  * gate must not need the app's module graph to answer a question about it.
  *
  * A field is READ when a component outside the editor and outside `__tests__` touches it as a
- * property (`.field`) or as a bracketed key (`['field']`). That is the screen that shows it.
+ * property (`.field`) or as a bracketed key (`['field']`). That is the screen that shows it. A
+ * field reached only through a domain helper is also READ when the helper reads it and a reachable
+ * component calls that helper (the small `HELPER_SCREEN_READERS` map below).
  *
  * A field that no component touches is a FINDING unless it is DECLARED below: one line of reason and,
  * where the owner has to act, the `humanAttentionRegister` row id. A declared row id is checked
@@ -66,21 +68,6 @@ const DECLARED: Readonly<Record<string, Declaration>> = Object.freeze({
     reason:
       'A one-call flag that tells the save path to write over a newer copy the keeper confirmed; no screen shows it.',
   },
-  ownerName: {
-    reason:
-      'Saved and exported, read only by storage and import code: no component touches it. Waits on the owner with the other three unread fields.',
-    register: 'defect-animal-fields-with-no-screen',
-  },
-  cullKind: {
-    reason:
-      'The animal page shows the cull date and the cull reason but never the kind; the value is stored for the export. Waits on the owner.',
-    register: 'defect-animal-fields-with-no-screen',
-  },
-  forSale: {
-    reason:
-      'A sale flag read by the record model and the conflict resolver only; no screen offers it or shows it. Waits on the owner.',
-    register: 'defect-animal-fields-with-no-screen',
-  },
   suspectedCarrierOf: {
     reason:
       'Shown only by `src/components/animalEditor/AnimalEditorGeneticsSection.tsx`, inside the genetics module. That is the right home: hiding genetics hides the field, and turning it back on brings it back, so no owner ruling is needed.',
@@ -102,6 +89,18 @@ const DECLARED: Readonly<Record<string, Declaration>> = Object.freeze({
 
 /** Fields that are identity, never a hideable display: a key part of the record, not layout. */
 const IDENTITY_FIELDS = new Set(['registrationNumber', 'grandChampionNumber']);
+
+/**
+ * Fields a reachable screen reads through a domain helper instead of touching the property itself.
+ * The helper source must read the field and the screen must call that helper; a helper nobody calls
+ * is not a screen read. Keep this map small: new fields should be read on the screen that shows them.
+ */
+const HELPER_SCREEN_READERS: Readonly<
+  Record<string, readonly { readonly helper: string; readonly source: string }[]>
+> = Object.freeze({
+  cullKind: [{ helper: 'getCullKind', source: 'src/domain/models/helpers.ts' }],
+  forSale: [{ helper: 'isAnimalAvailableForSale', source: 'src/domain/models/helpers.ts' }],
+});
 
 /** Panel files a hidden module owns, so a reader there is not a screen a keeper can reach. */
 function hiddenPanelFiles(): Map<string, string> {
@@ -219,6 +218,23 @@ function readersFor(field: string, sources: readonly ComponentSource[]): string[
     .map((source) => source.relativePath);
 }
 
+function helperReadersFor(field: string, sources: readonly ComponentSource[]): string[] {
+  const specs = HELPER_SCREEN_READERS[field];
+  if (!specs) return [];
+  const readers = new Set<string>();
+  for (const spec of specs) {
+    const helperText = readFileSync(path.join(ROOT, spec.source), 'utf8');
+    const property = new RegExp(`\\.${field}\\b`);
+    const bracket = new RegExp(`\\[['"\`]${field}['"\`]\\]`);
+    if (!property.test(helperText) && !bracket.test(helperText)) continue;
+    const call = new RegExp(`\\b${spec.helper}\\s*\\(`);
+    for (const source of sources) {
+      if (call.test(source.text)) readers.add(source.relativePath);
+    }
+  }
+  return [...readers];
+}
+
 /** A reader is reachable only when the file it sits in is not owned by a hidden module. */
 function splitReaders(readers: readonly string[], hiddenFiles: Map<string, string>) {
   const reachable: string[] = [];
@@ -253,7 +269,11 @@ function main(): number {
   const identityProblems: string[] = [];
 
   for (const field of keys) {
-    const { reachable, hiddenOnly } = splitReaders(readersFor(field, sources), hiddenFiles);
+    const allReaders = new Set([
+      ...readersFor(field, sources),
+      ...helperReadersFor(field, sources),
+    ]);
+    const { reachable, hiddenOnly } = splitReaders([...allReaders], hiddenFiles);
     if (reachable.length > 0) {
       read += 1;
       lines.push(`READ ${field} — ${reachable.length} reachable screen file(s), e.g. ${reachable[0]}`);

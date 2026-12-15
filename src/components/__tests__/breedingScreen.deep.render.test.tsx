@@ -9,7 +9,7 @@
  * milestones, certificate preview and stale post-birth chore shifting).
  */
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BreedingScreen } from '../BreedingScreen';
@@ -713,6 +713,82 @@ describe('BreedingScreen litter outcome modal', () => {
     const dialog = openOutcomeFor(0);
     fireEvent.click(dialog);
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('refuses a future kindling date with one plain sentence instead of saving it', async () => {
+    const onUpdateOutcome = vi.fn(
+      async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
+    );
+    renderScreen({ onUpdateOutcome });
+    const dialog = openOutcomeFor(0);
+    fireEvent.change(within(dialog).getByLabelText('Actual Kindling Date'), {
+      target: { value: '2099-01-25' },
+    });
+    expect(within(dialog).getAllByText('Kindling cannot come after today.')).toHaveLength(1);
+    submitOutcome();
+    await waitFor(() => expect(onUpdateOutcome).not.toHaveBeenCalled());
+    expect(screen.getByRole('dialog', { name: 'Update Litter Outcome' })).toBeTruthy();
+  });
+
+  it('prints the empty-date refusal once beside the field, with aria-invalid', async () => {
+    const onUpdateOutcome = vi.fn(
+      async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
+    );
+    renderScreen({ onUpdateOutcome });
+    const dialog = openOutcomeFor(0);
+    fireEvent.change(within(dialog).getByLabelText(/^Live Born/), { target: { value: '4' } });
+    submitOutcome();
+    await waitFor(() => expect(onUpdateOutcome).not.toHaveBeenCalled());
+    expect(
+      within(dialog).getAllByText('Pick the actual kindling date before saving.')
+    ).toHaveLength(1);
+    expect(
+      within(dialog).getByLabelText('Actual Kindling Date').getAttribute('aria-invalid')
+    ).toBe('true');
+  });
+
+  it('reopens a kindled litter with its own kits prefilled and no duplicate-ID alert', async () => {
+    const kits = [1, 2, 3, 4].map(
+      (n) =>
+        ({
+          id: `kit-${n}`,
+          name: `Willow Kit #${n}`,
+          tattoo: `WL2-K${n}`,
+          species: profile.name,
+          sex: n % 2 === 0 ? 'Male' : 'Female',
+          status: 'Kit',
+          birthDateIso: '2026-04-02',
+          sireId: sire.id,
+          damId: dam.id,
+          notes: 'Auto-registered from Clover × Willow litter.',
+          createdAt: TS,
+          updatedAt: TS,
+        }) as Animal
+    );
+    const kindled = makeBreeding({
+      id: 'br-kindled',
+      status: 'Born',
+      actualBirthDateIso: '2026-04-02',
+      liveCount: 4,
+      offspringCreated: true,
+    });
+    const onUpdateOutcome = vi.fn(
+      async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
+    );
+    renderScreen({
+      activeData: makeActiveData({ animals: [sire, dam, ...kits], breedings: [kindled] }),
+      onUpdateOutcome,
+    });
+    openOutcomeFor(0);
+    expect(
+      (screen.getByLabelText(`${profile.offspringLabel} #1 name`) as HTMLInputElement).value
+    ).toBe('Willow Kit #1');
+    expect(screen.queryByText(new RegExp(`Duplicate ${idLabels.shortLabel}`))).toBeNull();
+    expect(screen.queryByText(/kit records will be added/)).toBeNull();
+    submitOutcome();
+    await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
+    const patch = onUpdateOutcome.mock.calls[0][1];
+    expect(patch.offspringDrafts?.map((d) => d.tattoo)).toEqual(kits.map((k) => k.tattoo));
   });
 });
 

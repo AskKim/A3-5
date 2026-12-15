@@ -675,6 +675,40 @@ describe('PedigreeBridge native channels and browser fallbacks', () => {
     expect(diagnostics(bridge)).toContain('NATIVE_REMINDERS_SCHEDULED');
   });
 
+  it('delivers an OAuth result, parks one until a listener appears, and rejects an incomplete one', () => {
+    const post = vi.fn();
+    installAndroid(post);
+    const bridge = createPedigreeBridge();
+    const seen: unknown[] = [];
+
+    bridge.handleIncomingNativeMessage({
+      type: 'OAUTH_RESULT',
+      payload: { outcome: 'code', code: 'auth-code', state: 'cpcal_1' },
+    });
+    expect(diagnostics(bridge)).toContain('NATIVE_OAUTH_RESULT_PARKED');
+
+    const stop = bridge.onOAuthResult((result) => seen.push(result));
+    expect(seen).toEqual([{ outcome: 'code', code: 'auth-code', state: 'cpcal_1' }]);
+    bridge.handleIncomingNativeMessage({
+      type: 'OAUTH_RESULT',
+      payload: { outcome: 'cancelled', state: 'cpcal_2', error: 'access_denied' },
+    });
+    expect(seen).toHaveLength(2);
+    stop();
+
+    bridge.handleIncomingNativeMessage({ type: 'OAUTH_RESULT', payload: { outcome: 'code' } });
+    expect(diagnostics(bridge)).toContain('OAUTH_RESULT_REJECTED');
+    bridge.onOAuthResult(() => {
+      throw new Error('listener exploded');
+    });
+    bridge.handleIncomingNativeMessage({
+      type: 'OAUTH_RESULT',
+      payload: { outcome: 'error', error: 'state_mismatch' },
+    });
+    expect(diagnostics(bridge)).toContain('OAUTH_RESULT_LISTENER_FAILED');
+    expect(diagnostics(bridge)).toContain('NATIVE_OAUTH_RESULT');
+  });
+
   it('releases a pending container request and its blob URL when destroyed', async () => {
     vi.useFakeTimers();
     const post = vi.fn();

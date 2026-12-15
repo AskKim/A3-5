@@ -39,6 +39,7 @@ import {
 } from '../../domain/syncAndExports';
 
 import { lazyNamedRoute } from '../../utils/lazyRoute';
+import { isModulePanelOn } from '../../app/moduleHiderIds';
 
 import { AnimalEditorModal } from './../AnimalEditorModal';
 
@@ -264,11 +265,13 @@ export function PedigreeLinkParentDialog(props: PedigreeLinkParentDialogProps) {
             ? `${window.location.origin}${window.location.pathname}`
             : undefined;
         const isShareableCard = pedigreeDocMode === 'shareable_card';
+        const woolModuleVisible = isModulePanelOn('wool');
         const effectivePrintOptions: PedigreePrintOptions = {
           ...pedigreePrintOptions,
           shows,
           careLogs,
-          woolHarvests,
+          woolHarvests: woolModuleVisible ? woolHarvests : [],
+          woolModuleVisible,
           ancestorPhotosByAnimalId:
             pedigreePrintOptions.layoutPreset === 'family_portrait'
               ? familyPortraitPhotosByAnimalId

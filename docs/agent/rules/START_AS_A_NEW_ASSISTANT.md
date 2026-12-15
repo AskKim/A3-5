@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **For a new AI agent, and for a new teammate reading the rules.** A person at a terminal who wants the state of this checkout runs `npm run start:here` and reads [`START_HERE.md`](./START_HERE.md) first; come back to this page before you write code or a page.
 
-**Last-Edited Timestamp:** 2026-12-14
+**Last-Edited Timestamp:** 2026-12-15
 
 ## PART 1 — FOR HUMANS
 
@@ -64,17 +64,22 @@ commit.
 
 Load the binding rules once per session: `npm run rules:load`. On a fresh sandbox that can fail for want of a rules receipt; the fallback sits beside it, `npx tsx scripts/agent-rules.ts --load`, and it writes the same receipt.
 
+On every poll, read [`MEMORY_JOGGER.md`](../MEMORY_JOGGER.md) first, then your own wake card under [`team/wake/`](../team/wake/README.md): one file per chat named by its chat label, holding exactly three single-line fields — the wire mark it last saw, the one next step, and the proof line that closes that step. Copy `TEMPLATE.md`; the jogger stays standing memory with one pointer line and no per-chat state, and `npm run verify:wake-cards` gates both.
+
 Read in this order, then work:
 
-1. `docs/agent/team/README.md` — the team folder and what each file is for.
-2. `docs/agent/team/STATE_OF_PLAY.md` — where the code is, the freeze that ended on 2026-12-14, what lands next.
-3. `docs/agent/team/OWNERSHIP.md` — who decides what, and what you may do without asking.
-4. `docs/agent/team/wire/INDEX.md` and `docs/agent/team/WIRE_HOWTO.md` — the wire: one append-only file per author, and the index says who wrote last, when, and the gist. `WIRE_HOWTO.md` is the wire in plain words: where you write, the one command, who signs where. `docs/agent/team/WIRE.md` is a signpost now, not a log: it keeps one job, telling a reader that the entries moved into `wire/` and which file is theirs, so read it when you are unsure where to write, and never look there for the day's news.
-5. `docs/agent/team/ASK.md` and `docs/agent/team/ask/INDEX.md` — the ask line: questions and answers in one file per author, appended with `npm run ask:append`, and the index names what is still open. Read the open questions when you start a turn.
-6. `docs/agent/team/CHANNEL.md` — how assistants reach each other: what the wire is and is not, the three ways an assistant is woken and which to use when, the wake-by-mail subject token, the cursor rule that makes polling safe, what permission may never travel this way, and what is not built yet.
-7. `docs/agent/team/RULINGS_*.md` — the owner's rulings by date, newest wins. The newest is `docs/agent/team/RULINGS_2026-12-13.md`.
-8. `docs/agent/team/CROSS_TALK_FINDINGS.md` — how the shared system has failed before, and how to avoid it.
-9. `docs/agent/team/LANDED.md` — what landed and at which commit.
+1. `docs/agent/rules/AGENT_READING_MAP.md` — the cheap route through the repo: every file an assistant is required to read, with its cost, and the reply-shape rule.
+2. `docs/agent/rules/ASSISTANT_ROUND.md` — the `AR:` and `WO:` reply shapes, and the rule that briefs must vary in shape.
+3. `docs/agent/team/README.md` — the team folder and what each file is for.
+4. `docs/agent/team/STATE_OF_PLAY.md` — where the code is, the freeze that ended on 2026-12-14, what lands next.
+5. `docs/agent/team/OWNERSHIP.md` — who decides what, and what you may do without asking.
+6. `docs/agent/team/DECISIONS.md` — the rulings already made, with the reason kept.
+7. `docs/agent/team/wire/INDEX.md` and `docs/agent/team/WIRE_HOWTO.md` — the wire: one append-only file per author, and the index says who wrote last, when, and the gist. `WIRE_HOWTO.md` is the wire in plain words: where you write, the one command, who signs where. `docs/agent/team/WIRE.md` is a signpost now, not a log: it keeps one job, telling a reader that the entries moved into `wire/` and which file is theirs, so read it when you are unsure where to write, and never look there for the day's news.
+8. `docs/agent/team/ASK.md` and `docs/agent/team/ask/INDEX.md` — the ask line: questions and answers in one file per author, appended with `npm run ask:append`, and the index names what is still open. Read the open questions when you start a turn.
+9. `docs/agent/team/CHANNEL.md` — how assistants reach each other: what the wire is and is not, the three ways an assistant is woken and which to use when, the wake-by-mail subject token, the cursor rule that makes polling safe, what permission may never travel this way, and what is not built yet.
+10. `docs/agent/team/RULINGS_*.md` — the owner's rulings by date, newest wins. The newest is `docs/agent/team/RULINGS_2026-12-13.md`.
+11. `docs/agent/team/CROSS_TALK_FINDINGS.md` — how the shared system has failed before, and how to avoid it.
+12. `docs/agent/team/LANDED.md` — what landed and at which commit.
 
 Before you touch memory, restore or anything that quotes a heap, read this block:
 

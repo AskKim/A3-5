@@ -117,6 +117,15 @@ function emitDiagnostic(entry: {
 /** What happened when a file was handed to the share sheet. */
 export type FileShareOutcome = 'shared' | 'downloaded' | 'cancelled';
 
+/** Why a share request fell back to a normal download. */
+export type ShareDownloadFallbackReason = 'too_large' | 'unavailable' | 'failed';
+
+/**
+ * Chromium's Web Share limit: one request shares at most 50 MiB of files in total. Safari can
+ * share larger files, so this limit explains a failed share; it does not block trying a share.
+ */
+export const SHARE_SHEET_MAX_FILE_BYTES = 50 * 1024 * 1024;
+
 /** True when running as an installed iOS web app. */
 export function isInstalledIosPwa(): boolean {
   const isIos = activeWebFileRuntime.isIosBrowser ?? defaultIsIosBrowser;
@@ -234,7 +243,7 @@ async function stagePayloadInOpfsTmp(
 type WebShareFileAttempt =
   | { status: 'shared' }
   | { status: 'cancelled' }
-  | { status: 'unavailable' | 'unsupported' }
+  | { status: 'unavailable' }
   | { status: 'error'; error: unknown };
 
 async function tryShareFileViaWebShare(
@@ -260,18 +269,9 @@ async function tryShareFileViaWebShare(
         ? blob
         : new File([blob], filename, { type: resolvedMime });
 
-    let canShareFiles = false;
-    try {
-      canShareFiles = navigator.canShare({ files: [file] });
-    } catch {
-      // Capability probe: navigator.canShare throws on unsupported file types.
-      canShareFiles = false;
-    }
-
-    if (!canShareFiles) {
-      return { status: 'unsupported' };
-    }
-
+    // Always try the share sheet once the Share API exists. Android Chrome answers false to
+    // navigator.canShare({ files }) for some file types (including .htm) yet opens its share
+    // sheet when navigator.share() runs (SHARE-ANDROID-1).
     try {
       // Pass only `{ files: [file] }` — iOS Share Sheet rejects or duplicates payloads with extra title/text/url fields
       await navigator.share({ files: [file] });
@@ -518,12 +518,32 @@ export async function downloadTextFile(
   await triggerBlobDownloadWithOpfsScratchpad(filename, content, mimeType);
 }
 
+function classifyShareDownloadFallback(
+  shareBlob: Blob,
+  result: WebShareFileAttempt
+): ShareDownloadFallbackReason {
+  if (result.status === 'unavailable') {
+    return 'unavailable';
+  }
+  if (shareBlob.size > SHARE_SHEET_MAX_FILE_BYTES && result.status === 'error') {
+    const err = result.error;
+    const name =
+      err && typeof err === 'object' ? (err as { name?: unknown }).name : undefined;
+    const message = err instanceof Error ? err.message : typeof err === 'string' ? err : '';
+    if (name === 'NotAllowedError' || /too large|file size|size limit/i.test(message)) {
+      return 'too_large';
+    }
+  }
+  return 'failed';
+}
+
 async function sharePayloadOrDownload(params: {
   filename: string;
   payload: string | Uint8Array;
   mimeType: string;
   title: string;
   text?: string;
+  onFallbackDownload?: (reason: ShareDownloadFallbackReason) => void;
 }): Promise<FileShareOutcome> {
   const { filename, payload, mimeType } = params;
   if (activeWebFileBridge.isNativeWrapper()) {
@@ -547,6 +567,7 @@ async function sharePayloadOrDownload(params: {
     if (!saveRes.ok) {
       throw new Error(saveRes.error || `Native export failed for "${filename}".`);
     }
+    params.onFallbackDownload?.('failed');
     return 'downloaded';
   }
 
@@ -563,6 +584,7 @@ async function sharePayloadOrDownload(params: {
       );
     }
     await triggerBlobDownloadWithOpfsScratchpad(filename, payload, mimeType);
+    params.onFallbackDownload?.('unavailable');
     return 'downloaded';
   }
 
@@ -600,7 +622,9 @@ async function sharePayloadOrDownload(params: {
     );
   }
 
+  const fallbackReason = classifyShareDownloadFallback(shareBlob, shareResult);
   await triggerBlobDownloadWithOpfsScratchpad(filename, payload, mimeType);
+  params.onFallbackDownload?.(fallbackReason);
   return 'downloaded';
 }
 
@@ -611,6 +635,7 @@ export async function shareTextFileOrDownload(params: {
   mimeType: string;
   title: string;
   text?: string;
+  onFallbackDownload?: (reason: ShareDownloadFallbackReason) => void;
 }): Promise<FileShareOutcome> {
   return sharePayloadOrDownload({
     filename: params.filename,
@@ -618,6 +643,7 @@ export async function shareTextFileOrDownload(params: {
     mimeType: params.mimeType,
     title: params.title,
     text: params.text,
+    onFallbackDownload: params.onFallbackDownload,
   });
 }
 
@@ -637,6 +663,7 @@ export async function shareBinaryFileOrDownload(params: {
   mimeType: string;
   title: string;
   text?: string;
+  onFallbackDownload?: (reason: ShareDownloadFallbackReason) => void;
 }): Promise<FileShareOutcome> {
   return sharePayloadOrDownload({
     filename: params.filename,
@@ -644,6 +671,7 @@ export async function shareBinaryFileOrDownload(params: {
     mimeType: params.mimeType,
     title: params.title,
     text: params.text,
+    onFallbackDownload: params.onFallbackDownload,
   });
 }
 
@@ -691,8 +719,10 @@ export async function copyTextWithFallback(
 
 /**
  * Whether this host can hand an `.HTM` document to the OS share sheet. A native wrapper always can
- * (its bridge owns the share step); a browser needs both `navigator.share` and `navigator.canShare`
- * to accept a file probe.
+ * (its bridge owns the share step); a browser needs `navigator.share`, `navigator.canShare` and
+ * `File`. A false or throwing `canShare()` probe does not block the attempt — Android Chrome
+ * answers false for `.htm` files yet opens its share sheet when `navigator.share()` runs
+ * (SHARE-ANDROID-1).
  */
 export function canShareHtmlDocument(filename: string, isNativeWrapper: boolean): boolean {
   if (isNativeWrapper) {
@@ -700,11 +730,6 @@ export function canShareHtmlDocument(filename: string, isNativeWrapper: boolean)
   }
   if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') return false;
   if (typeof navigator.canShare !== 'function') return false;
-  try {
-    const probe = new File(['<html></html>'], filename, { type: 'text/html' });
-    return navigator.canShare({ files: [probe] });
-  } catch {
-    // Capability probe: navigator.canShare unavailable or throws.
-    return false;
-  }
+  if (typeof File === 'undefined') return false;
+  return filename.trim().length > 0;
 }

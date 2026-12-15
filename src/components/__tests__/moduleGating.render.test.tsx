@@ -401,6 +401,9 @@ describe('module gating — wiki / local library', () => {
   });
 
   it('drops the animal-page launcher and keeps its neighbours', () => {
+    // Growth now follows its owner module breeding (MODULE_OWNERS), so keep breeding on while
+    // checking that hiding healthReference alone leaves the Growth Chart neighbour in place.
+    HIDDEN_MODULES.delete(HIDDEN_MODULE_ID);
     HIDDEN_MODULES.add(HEALTH_MODULE_ID);
     renderHerd();
     expect(screen.queryByText(/health wikis/i)).toBeNull();
@@ -412,6 +415,7 @@ describe('module gating — wiki / local library', () => {
     renderHerd();
     expect(screen.getAllByText(/health wikis/i).length).toBeGreaterThan(0);
     FORCED_ENABLED.delete(HEALTH_MODULE_ID);
+    HIDDEN_MODULES.add(HIDDEN_MODULE_ID);
   });
 
   it('drops both Settings entry points', () => {
@@ -440,12 +444,12 @@ const SHELL_ROUTE_IDS = ['home', 'settings', 'development', 'prompts', 'suggesti
 const NON_ROUTE_MODULE_IDS = [
   // A stub module with no screen of its own: it owns the herd screen's E-Legs button
   // (`docs/agent/rules/MODULE_FIELD_HOMES.md`, Kim's ruling of 2026-12-13).
-  'leg-entry',
   'healthReference',
   'binder',
   'qr-codes',
   'youth-4h-books',
   'youth-ffa-books',
+  'wool',
 ];
 
 function readWorkspaceRoutes(): string[] {

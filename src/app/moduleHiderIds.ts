@@ -98,13 +98,13 @@ export const CONTENT_MODULE_IDS = [
   'tasks',
   'shows',
   'e-legs',
-  'leg-entry',
   'calendar',
   'healthReference',
   'binder',
   'qr-codes',
   'youth-4h-books',
   'youth-ffa-books',
+  'wool',
 ] as const;
 
 /**
@@ -191,16 +191,18 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   // Kim, 2026-12-13: E-Legs is hidden with the module hider, and the legs an animal earned stay on
   // the animal's record. Tasks is the other half of her ruling: it stays visible, as a real module
   // with a page, so it is in `DEEP_LINKABLE_ROUTE_NAMES` and the build writes `/tasks/`.
+  // `e-legs` owns both the E-Legs screen and the E-Legs button on the Herd screen.
   'e-legs': 'hidden',
-  // The herd screen's inline leg-entry control is a stub module: it owns that one button, is hidden
-  // today, and grows into the real leg entry when shows and legs return.
-  'leg-entry': 'hidden',
   calendar: 'hidden',
   healthReference: 'hidden',
   binder: 'hidden',
   'qr-codes': 'hidden',
   'youth-4h-books': 'hidden',
   'youth-ffa-books': 'hidden',
+  // Kim, 2026-12-15: WOOL-HIDE-1 — the Wool & Fiber panel showed on every animal profile
+  // because it was mounted unconditionally. Wool ships hidden until the module is proved right;
+  // stored harvests, backups and restores stay untouched.
+  wool: 'hidden',
 });
 
 /** Every module the keeper build hides; what the build plugin reads to drop a screen. */
@@ -429,10 +431,10 @@ export const MODULE_MOUNTED_PANELS: Readonly<
       extraExports: ['AlleleProvenanceLegend'],
     },
   ],
-  // The herd screen's inline leg-entry button is the whole surface of the `leg-entry` stub module
-  // today (Kim, 2026-12-13). It sits inside a staying screen, so it is a mounted panel: hidden, the
-  // button leaves the build; active again, it returns with the file.
-  'leg-entry': [
+  // The herd screen's E-Legs button belongs to the `e-legs` module, the same switch that owns the
+  // E-Legs screen. It sits inside a staying screen, so it is a mounted panel: hidden, the button
+  // leaves the build; active again, it returns with the file and the screen.
+  'e-legs': [
     {
       modulePath: 'src/components/herd/LegEntryButton',
       exportName: 'LegEntryButton',
@@ -446,6 +448,15 @@ export const MODULE_MOUNTED_PANELS: Readonly<
     {
       modulePath: 'src/components/hub/PrintableReportsButton',
       exportName: 'PrintableReportsButton',
+    },
+  ],
+  // The Wool & Fiber harvest and IAGARB panel is mounted inside the staying animal profile.
+  // Kim, 2026-12-15: WOOL-HIDE-1 makes it its own module, hidden; the build stubs this lazy
+  // import out of the keeper build and `ModuleOwned` drops it at runtime.
+  wool: [
+    {
+      modulePath: 'src/components/WoolHarvestPanel',
+      exportName: 'WoolHarvestPanel',
     },
   ],
 });

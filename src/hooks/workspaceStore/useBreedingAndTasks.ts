@@ -68,6 +68,9 @@ interface TaskCalendarExportOptions {
   fallbackPrefix?: string;
 }
 
+const ALARM_RINGS_NOTE =
+  'The alarm rings only once you import the file or connect Google Calendar.';
+
 /**
  * Save one chore. A brand-new chore with a due date also triggers the calendar hand-off configured
  * in settings: Google Calendar when the workspace is online, otherwise an `.ICS` download.
@@ -121,9 +124,13 @@ export async function saveTaskAction(
         );
         if (!ics) return undefined;
         await downloadTextFile(ics.filename, ics.icsContent, 'text/calendar');
-        return calConfig.deliveryMode === 'google_calendar' && !isOnline
-          ? 'Offline — downloaded .ICS fallback.'
-          : 'Exported to calendar (.ICS).';
+        const offlineGoogle = calConfig.deliveryMode === 'google_calendar' && !isOnline;
+        if (calConfig.alarmEnabled) {
+          return `${
+            offlineGoogle ? 'Offline — downloaded .ICS' : 'Exported to calendar (.ICS)'
+          } with an alarm. ${ALARM_RINGS_NOTE}`;
+        }
+        return offlineGoogle ? 'Offline — downloaded .ICS fallback.' : 'Exported to calendar (.ICS).';
       },
     },
     taskDraft
@@ -196,7 +203,11 @@ export function downloadOfflineIcsForTasksAction(
   notify(
     `${prefix}Downloaded ${ics.eventCount} calendar event${
       ics.eventCount === 1 ? '' : 's'
-    } (.ICS)${calConfig.alarmEnabled ? ' with alarm' : ''}.`
+    } (.ICS)${
+      calConfig.alarmEnabled
+        ? ` with an alarm. ${ALARM_RINGS_NOTE}`
+        : '.'
+    }`
   );
   return ics.eventCount;
 }

@@ -15,7 +15,7 @@ import {
   AppShellModals,
   type AppShellModalDeps,
 } from '../ShellModals';
-import { makeEmptySnapshot, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+import { makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import {
   clearSandboxModuleOverrides,
   resetSandboxModuleOverridesCache,
@@ -101,6 +101,7 @@ afterEach(() => {
 
 function makeShellDeps(overrides: Partial<AppShellModalDeps> = {}): AppShellModalDeps {
   const snapshot = makeEmptySnapshot({
+    settings: makeSettings({ setupCompletedAt: '2026-01-15T12:00:00.000Z' }),
     speciesProfiles: [makeSpeciesProfile('Rabbits'), makeSpeciesProfile('Sheep')],
   });
   const deps: AppShellModalDeps = {
@@ -203,6 +204,24 @@ describe('AppShellModals', () => {
     expect(await screen.findByText(/^Workspace:/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Keep them offline' }));
     expect(deps.store.cancelPendingCalendarSync).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the species picker off the Getting Started screen (C15)', () => {
+    const deps = makeShellDeps({
+      showHerdSpeciesPicker: true,
+      snapshot: makeEmptySnapshot({
+        speciesProfiles: [
+          makeSpeciesProfile('Rabbit'),
+          makeSpeciesProfile('Goat'),
+          makeSpeciesProfile('Sheep'),
+        ],
+      }),
+    });
+
+    render(<AppShellModals deps={deps} />);
+
+    expect(screen.queryByRole('heading', { name: 'Select Livestock Herd' })).toBeNull();
+    expect(deps.setShowHerdSpeciesPicker).toHaveBeenCalledWith(false);
   });
 
   it('opens the species picker and opens the chosen herd', () => {

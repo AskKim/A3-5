@@ -204,6 +204,9 @@ describe('Stage B pure domain features (IMP-023)', () => {
         currentPhotoCount: 0,
         netAnimalDelta: 1,
         currentAnimalsNotInIncoming: 1,
+        droppedAnimals: [
+          { id: 'doe-local', name: 'Local Only Doe', registrationNumber: '' },
+        ],
       });
       expect(inspection.mergeImpact).toEqual({
         newAnimalsToAdd: 2,

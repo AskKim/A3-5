@@ -118,6 +118,49 @@ describe('reminder permission', () => {
   });
 });
 
+describe('reminder delivery through the Windows shell notification plugin', () => {
+  it('asks the shell plugin for permission when Notification is undefined', async () => {
+    vi.stubGlobal('Notification', undefined);
+    const invoke = vi.fn(async (cmd: string) => {
+      if (cmd === 'plugin:notification|is_permission_granted') return false;
+      if (cmd === 'plugin:notification|request_permission') return 'granted';
+      return undefined;
+    });
+    vi.stubGlobal('__TAURI_INTERNALS__', { invoke });
+
+    await expect(requestReminderPermission()).resolves.toBe('granted');
+    expect(invoke).toHaveBeenCalledWith('plugin:notification|request_permission');
+  });
+
+  it('delivers due reminders with the shell notification plugin and records them', async () => {
+    vi.stubGlobal('Notification', undefined);
+    const invoke = vi.fn(async (cmd: string) => {
+      if (cmd === 'plugin:notification|is_permission_granted') return true;
+      return undefined;
+    });
+    vi.stubGlobal('__TAURI_INTERNALS__', { invoke });
+    setRemindersEnabled(true);
+
+    const result = await deliverDueReminders([entry('shell-due')], NOW);
+
+    expect(result).toEqual({ delivered: ['shell-due'], skipped: 0, permission: 'granted' });
+    expect(invoke).toHaveBeenCalledWith('plugin:notification|notify', {
+      options: { title: 'Title shell-due', body: '' },
+    });
+    expect(loadReminderState().deliveredKeys).toEqual(['shell-due']);
+  });
+
+  it('keeps the browser unsupported path when there is no shell bridge', async () => {
+    vi.stubGlobal('Notification', undefined);
+    setRemindersEnabled(true);
+    await expect(deliverDueReminders([entry('browser')], NOW)).resolves.toEqual({
+      delivered: [],
+      skipped: 1,
+      permission: 'unsupported',
+    });
+  });
+});
+
 describe('reminder delivery', () => {
   it('is a silent no-op while permission is denied', async () => {
     stubNotification('denied');

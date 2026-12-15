@@ -274,6 +274,21 @@ describe('GrowthAndSurvivalLab residuals', () => {
     );
   });
 
+  it('says what each quick selection preset picks (C19)', () => {
+    renderLab();
+
+    const help = screen.getByText(/Multi-Weighed: up to 6 animals/);
+    expect(help.textContent).toContain(
+      'Multi-Weighed: up to 6 animals with two or more weight logs.'
+    );
+    expect(help.textContent).toContain(
+      'Active Juniors: up to 6 animals with Junior status that are not archived.'
+    );
+    expect(help.textContent).toContain(
+      'Largest Litter Cohort: the biggest group with the same dam and birth date, up to 8.'
+    );
+  });
+
   it('scrolls a preselected comparison into view', () => {
     const scrollIntoView = vi.fn();
     Element.prototype.scrollIntoView = scrollIntoView;

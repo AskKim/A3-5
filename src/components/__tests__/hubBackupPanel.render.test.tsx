@@ -28,11 +28,14 @@ describe('HubBackupPanel', () => {
     expect(button(/Timestamped Full Backup/)).toBeTruthy();
     expect(button(/Database Only/)).toBeTruthy();
     expect(button(/Download Raw \.SQLITE DB/)).toBeTruthy();
+    expect(screen.getByText(/Downloadable System Archives/)).toBeTruthy();
+    expect(screen.getByText(/goes to your browser's Downloads folder/i)).toBeTruthy();
+    expect(screen.queryByText(/Off-Device Storage/i)).toBeNull();
   });
 
   it('keeps the vault card and the pre-upgrade snapshot', () => {
     renderHub({ section: 'backup' });
-    expect(button(/Save Snapshot to Vault Now/)).toBeTruthy();
+    expect(button(/Save Snapshot Now/)).toBeTruthy();
     expect(button(/Verified Pre-Upgrade Snapshot/)).toBeTruthy();
   });
 

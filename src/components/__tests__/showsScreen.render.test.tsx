@@ -20,7 +20,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
 import { ShowsScreen, type ShowsScreenProps } from '../ShowsScreen';
 import type { CareLog, ShowAnimalResult, ShowEvent } from '../../domain/models';
-import { todayDateIso } from '../../domain/models';
+import { addDaysIso, todayDateIso } from '../../domain/models';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import {
@@ -157,6 +157,25 @@ describe('ShowsScreen show editor', () => {
     expect(payload.enteredAnimalIds).toEqual([animal.id]);
     expect(payload.results).toBeUndefined();
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('says to add a show name when the name is only spaces, instead of saving silently', async () => {
+    const animal = animalFixture('animal-whitespace-name', 'Rosie');
+    const { onSaveShow } = renderShows({ animals: [animal] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Show' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
+    fireEvent.change(within(dialog).getByLabelText('Show Name *'), {
+      target: { value: '   ' },
+    });
+    tickAnimalCheckbox('Rosie');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'BOB' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
+
+    const alert = await within(dialog).findByRole('alert');
+    expect(alert.textContent).toContain('Add a show name to save.');
+    expect(onSaveShow).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog', { name: 'Add Show & Results' })).toBeTruthy();
   });
 
   it('warns when a withdrawal hold overlaps the show date and saves anyway on confirmation', async () => {
@@ -433,5 +452,99 @@ describe('ShowsScreen documents and hub door', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: new RegExp(`Back to .* Hub`) }));
     expect(onBackToHub).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('ShowsScreen deleting a show', () => {
+  it('refuses to delete a show that holds results and names what would be lost', () => {
+    const animal = animalFixture('animal-delete-loss', 'Rosie');
+    const storedShow = showFixture({
+      id: 'show-delete-loss',
+      name: 'Heartland Fall Classic',
+      enteredAnimalIds: [animal.id],
+      results: [
+        resultFixture(animal.id, {
+          classPlacement: '1st Sr. Doe of 6',
+          awards: ['BOB'],
+          judgeName: 'M. Rivera',
+          judgeNotes: 'Nice crown',
+          legsEarned: 1,
+          eLegAttachments: [
+            {
+              id: 'att-delete-loss',
+              fileName: 'cert.png',
+              mimeType: 'image/png',
+              width: 10,
+              height: 10,
+              storedBytes: 120,
+              thumbnailDataUrl: ELEG_DATA_URL,
+              dataUrl: ELEG_DATA_URL,
+              addedAtIso: timestamps.createdAt,
+            },
+          ],
+        }),
+      ],
+    });
+    const { onDeleteShow } = renderShows({ animals: [animal], shows: [storedShow] });
+
+    const removeButton = screen.getByRole('button', { name: 'Remove Heartland Fall Classic' });
+    expect(removeButton.textContent).toContain('Remove');
+    fireEvent.click(removeButton);
+
+    expect(onDeleteShow).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert').textContent).toBe(
+      'Deleting Heartland Fall Classic would lose 1 placement, 1 award, 1 judge, 1 judge note, 1 leg and 1 certificate; keep the show instead.'
+    );
+  });
+
+  it('removes a show with no results in one press', () => {
+    const storedShow = showFixture({ id: 'show-delete-empty', name: 'County Fair Empty' });
+    const { onDeleteShow } = renderShows({ shows: [storedShow] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove County Fair Empty' }));
+
+    expect(onDeleteShow).toHaveBeenCalledWith('show-delete-empty');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+});
+
+describe('ShowsScreen future show dates', () => {
+  it('refuses to save results for a show dated after today and says so beside the date', async () => {
+    const animal = animalFixture('animal-future-show', 'Rosie');
+    const { onSaveShow } = renderShows({ animals: [animal] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Show' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
+    fireEvent.change(within(dialog).getByLabelText('Show Name *'), {
+      target: { value: 'Future Classic' },
+    });
+    fireEvent.change(within(dialog).getByLabelText('Event Date *'), {
+      target: { value: addDaysIso(todayDateIso(), 5) },
+    });
+    tickAnimalCheckbox('Rosie');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'BOB' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
+
+    const alert = await within(dialog).findByRole('alert');
+    expect(alert.textContent).toBe('Results cannot be saved for a show dated after today.');
+    expect(onSaveShow).not.toHaveBeenCalled();
+  });
+
+  it('still saves an upcoming show with no results', async () => {
+    const animal = animalFixture('animal-upcoming-show', 'Rosie');
+    const { onSaveShow } = renderShows({ animals: [animal] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Show' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
+    fireEvent.change(within(dialog).getByLabelText('Show Name *'), {
+      target: { value: 'Spring Preview' },
+    });
+    fireEvent.change(within(dialog).getByLabelText('Event Date *'), {
+      target: { value: addDaysIso(todayDateIso(), 30) },
+    });
+    tickAnimalCheckbox('Rosie');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
+
+    await waitFor(() => expect(onSaveShow).toHaveBeenCalledTimes(1));
   });
 });

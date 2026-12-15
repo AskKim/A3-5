@@ -372,19 +372,31 @@ describe('PedigreeScreen conflict banners', () => {
   });
 });
 
-describe('PedigreeScreen ARBA registration readiness', () => {
+describe('PedigreeScreen ARBA show registration eligibility', () => {
   it('lists the blockers, opens the profile and toggles the flag overlay off', () => {
     const handlers = renderPedigree();
     const statusBanners = screen.getAllByRole('status');
     const arbaBanner = statusBanners.find((node) =>
-      (node.textContent ?? '').includes('ARBA registration readiness')
+      (node.textContent ?? '').includes(
+        'Not eligible for ARBA show registration yet — 4/14 Gen 1–3 ancestors named'
+      )
     );
     if (!arbaBanner) throw new Error('expected the ARBA readiness banner');
-    expect(arbaBanner.textContent).toContain('3-gen');
-    // A rule the keeper did not switch on must not read as an error: the banner carries no danger
-    // colour, and it says what the number is instead of demanding registry data.
+    // The heading says what the count says: Kit has Atlas and Clover in Gen 1, Cedar in Gen 2 and
+    // Bramble in Gen 3, so 4 of the 14 Gen 1–3 ancestor slots are named.
+    expect(arbaBanner.textContent).toContain('Incomplete 3-gen lineage (4/14 ancestors)');
+    expect(arbaBanner.textContent).not.toContain('needs three named generations');
+    // A rule the keeper did not switch on must not read as an error: the banner names ARBA show
+    // registration only, carries no danger colour, and lists what to type.
+    expect(arbaBanner.textContent).not.toMatch(/Detected/);
+    expect(arbaBanner.textContent).not.toContain('things to fix');
+    expect(arbaBanner.textContent).toContain(
+      'Type Sire (Buck), Dam (Doe) and their parents back 3 generations.'
+    );
+    expect(arbaBanner.textContent).toContain(
+      'It blocks nothing else: herd records, weights, breedings and backups still work.'
+    );
     expect(arbaBanner.className).not.toContain('workspace-danger');
-    expect(arbaBanner.textContent).toContain('This is information, not an error');
 
     fireEvent.click(within(arbaBanner).getByRole('button', { name: 'Edit Subject Fields' }));
     expect(handlers.onOpenAnimalInHerd).toHaveBeenCalledWith(kit.id);
@@ -416,13 +428,19 @@ describe('PedigreeScreen ARBA registration readiness', () => {
 
     const arbaBanner = screen
       .getAllByRole('status')
-      .find((node) => (node.textContent ?? '').includes('ARBA registration readiness'));
+      .find((node) =>
+        (node.textContent ?? '').includes(
+          'Not eligible for ARBA show registration yet — 0/14 Gen 1–3 ancestors named'
+        )
+      );
     if (!arbaBanner) throw new Error('expected the ARBA readiness banner');
     const text = arbaBanner.textContent ?? '';
     expect(text).not.toContain('nodes not filled');
-    expect(text).toContain('15 things to fix');
+    expect(text).toContain('15 still needed');
     expect(text).toContain('1 recorded animal missing ARBA fields');
-    expect(text).toContain('14 empty Gen 1–3 ancestor slots below');
+    // The tree sits above the controls on a phone, so the line cannot say "below".
+    expect(text).toContain('14 empty Gen 1–3 ancestor slots in the tree');
+    expect(text).not.toContain('slots below');
   });
 });
 
@@ -515,10 +533,10 @@ describe('PedigreeScreen deep-generation branch controls', () => {
       }),
     });
 
-    // Kim's ruling of 2026-12-13: five is the floor on every device, so a request for four draws five
-    // and the chart still works when the deeper neighborhood cannot be read.
+    // A request for four draws four, and the chart still works when the deeper neighborhood cannot
+    // be read.
     await waitFor(() =>
-      expect(screen.getByRole('region', { name: new RegExp(`${kit.name} 5-generation`) })).toBeTruthy()
+      expect(screen.getByRole('region', { name: new RegExp(`${kit.name} 4-generation`) })).toBeTruthy()
     );
     expect(screen.getByRole('button', { name: kit.name })).toBeTruthy();
   });
@@ -644,9 +662,9 @@ describe('PedigreeScreen print preview modes', () => {
 
 describe('PedigreeScreen zoom surface', () => {
   it('clamps the ctrl-wheel zoom at the 200% ceiling and back down with the minus key', async () => {
-    // The zoom behaviour is unchanged; the drawing it zooms is now the five-generation floor.
+    // The zoom behaviour is unchanged; the default request draws three generations.
     renderPedigree();
-    const region = screen.getByRole('region', { name: new RegExp(`${kit.name} 5-generation`) });
+    const region = screen.getByRole('region', { name: new RegExp(`${kit.name} 3-generation`) });
 
     for (let step = 0; step < 6; step++) {
       fireEvent.wheel(region, { deltaY: -60, ctrlKey: true });
@@ -659,7 +677,7 @@ describe('PedigreeScreen zoom surface', () => {
 
   it('pans with the arrow keys and ignores keys typed into the subject select', () => {
     renderPedigree();
-    const region = screen.getByRole('region', { name: new RegExp(`${kit.name} 5-generation`) });
+    const region = screen.getByRole('region', { name: new RegExp(`${kit.name} 3-generation`) });
     const viewport = region as HTMLElement;
 
     fireEvent.keyDown(viewport, { key: 'ArrowRight' });
@@ -678,7 +696,7 @@ describe('PedigreeScreen zoom surface', () => {
 describe('PedigreeScreen subject fallback and single-animal tree', () => {
   it('falls back to the first animal when the selected subject is gone', () => {
     renderPedigree({ selectedSubjectId: 'deleted-animal-id' });
-    expect(screen.getByRole('region', { name: new RegExp(`${animals0Name()} 5-generation`) })).toBeTruthy();
+    expect(screen.getByRole('region', { name: new RegExp(`${animals0Name()} 3-generation`) })).toBeTruthy();
   });
 
   it('fills an otherwise empty chart with unknown slots that offer a link', () => {
@@ -690,9 +708,9 @@ describe('PedigreeScreen subject fallback and single-animal tree', () => {
       ),
     });
 
-    // At the five floor the deeper cards are compact, so the placeholder reads "Unknown" instead of
-    // "Unknown Buck" / "Unknown Doe". The behaviour under test is unchanged: empty ancestors are
-    // named as unknown, and only the subject's two parents offer a link.
+    // At three generations the cards are full size, so the placeholder reads "Unknown Buck" /
+    // "Unknown Doe". The behaviour under test is unchanged: empty ancestors are named as unknown,
+    // and only the subject's two parents offer a link.
     expect(screen.getAllByText(/^Unknown/).length).toBeGreaterThanOrEqual(2);
     // Only the two parents of the subject carry a child to link from; deeper slots have no such anchor.
     expect(screen.getAllByRole('button', { name: /^Link missing / }).length).toBe(2);

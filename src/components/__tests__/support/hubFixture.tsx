@@ -16,6 +16,7 @@ import { SyncConflictSliceProvider } from '../../../hooks/workspaceStore/syncCon
 import { VaultSliceProvider } from '../../../hooks/workspaceStore/vaultSlice';
 import { SyncStateSliceProvider } from '../../../hooks/workspaceStore/syncStateSlice';
 import { ImportExportHubScreen } from '../../ImportExportHubScreen';
+import type { ColdStoreIndexEntry } from '../../../domain/backupVault';
 import type { HubSectionId } from './hubSectionTypes';
 
 export type HubMount = ReturnType<typeof render>;
@@ -23,10 +24,16 @@ export type HubMount = ReturnType<typeof render>;
 export interface HubOverrides {
   section?: HubSectionId;
   conflicts?: boolean;
+  coldStoreBundles?: ColdStoreIndexEntry[];
   props?: Partial<React.ComponentProps<typeof ImportExportHubScreen>>;
 }
 
-export function renderHub({ section = 'all', conflicts = false, props = {} }: HubOverrides = {}): HubMount {
+export function renderHub({
+  section = 'all',
+  conflicts = false,
+  coldStoreBundles = [],
+  props = {},
+}: HubOverrides = {}): HubMount {
   cleanup();
   const snapshot = makeCompactSampleSnapshot();
   const syncConflicts = conflicts
@@ -64,7 +71,7 @@ export function renderHub({ section = 'all', conflicts = false, props = {} }: Hu
           opfsSupported
           opfsVaultBackups={[]}
           rollingBackups={[]}
-          coldStoreBundles={[]}
+          coldStoreBundles={coldStoreBundles}
           onSaveManualOpfsVaultBackup={async () => undefined}
           onCreateVerifiedPreUpgradeBackup={async () => null}
           onRestoreOpfsVaultBackup={async () => undefined}

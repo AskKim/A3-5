@@ -46,3 +46,7 @@ shots/
 
 # Local browser-test artifacts (never commit demo backups)
 backups/
+
+# Tauri build output and generated schemas
+/desktop-wrapper/src-tauri/target/
+/desktop-wrapper/src-tauri/gen/

@@ -111,6 +111,32 @@ describe('installImportedSnapshot', () => {
     expect(replaced[0].settings.workspaceName).toBe(incoming.settings.workspaceName);
   });
 
+  it('restores a cold-store animal into the herd with its ARBA number and clears the cold-store flag', async () => {
+    const coldAnimal = makeAnimal('flint-id', {
+      name: 'Flint',
+      tattoo: 'NZR-501',
+      status: 'Sold',
+      registrationNumber: 'ARBA-501',
+      offloadedColdKey: 'cold-key-1',
+      offloadedAtIso: '2026-12-15T02:18:45.000Z',
+    });
+    const incoming = snapshotWith([coldAnimal]);
+    const { ports, replaced } = makePorts({}, snapshotWith([]));
+
+    const result = await installImportedSnapshot(ports, {
+      mode: 'replace',
+      incoming,
+      safetyNote: 'note',
+    });
+
+    const restored = result?.snapshot.animals.find((a) => a.id === 'flint-id');
+    expect(restored).toBeTruthy();
+    expect(restored!.registrationNumber).toBe('ARBA-501');
+    expect(restored!.offloadedColdKey).toBeUndefined();
+    expect(restored!.offloadedAtIso).toBeUndefined();
+    expect(replaced[0].animals.find((a) => a.id === 'flint-id')!.offloadedColdKey).toBeUndefined();
+  });
+
   it('does not record a restore when it merges into the workspace', async () => {
     const { ports, replaced } = makePorts();
     await installImportedSnapshot(ports, {

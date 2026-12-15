@@ -28,7 +28,9 @@ import {
 import {
   Animal,
   isAnimalArchived,
+  normalizePedigreeGenerationDepth,
   selectDefaultPedigreeSubjectId,
+  type PedigreeGenerationDepth,
 } from '../../domain/models';
 import { analyzePedigreeTree } from '../../domain/pedigreeAnalysis';
 import { PEDIGREE_BLANK_WRITE_IN_GENERATIONS } from '../../domain/pedigreeDepthRules';
@@ -54,7 +56,7 @@ import { computeZoomAnchor, computeZoomScrollTargets } from '@features/viewport/
 const FounderAndHeritabilityPanel = lazyNamedRoute<
   ComponentProps<typeof import('./../FounderAndHeritabilityPanel')['FounderAndHeritabilityPanel']>
 >(() => import('./../FounderAndHeritabilityPanel'), 'FounderAndHeritabilityPanel', 'Founder Analytics');
-import { clampTreeZoom, resolveOpeningTreeZoom } from './pedigreeTypes';
+import { clampTreeZoom, resolveOpeningTreeScroll, resolveOpeningTreeZoom } from './pedigreeTypes';
 import type { PedigreeScreenProps } from './pedigreeTypes';
 
 /**
@@ -70,20 +72,21 @@ import type { PedigreeScreenProps } from './pedigreeTypes';
 export const MAX_DRAWN_PEDIGREE_GENERATIONS = 8;
 
 /**
- * The shallowest drawing on screen: five generations, for every device. Seven is not a landmark,
- * four for weak devices is superseded, and three is kept for a QR code only.
+ * The shallowest drawing on screen: three generations, so a partial pedigree can open at three
+ * and the keeper can return to it after choosing a deeper view.
  */
-export const MIN_DRAWN_PEDIGREE_GENERATIONS = 5;
+export const MIN_DRAWN_PEDIGREE_GENERATIONS = 3;
 
 /**
  * The depth the canvas actually draws, so the chart, its label and the depth buttons agree. A request
- * outside five to eight is clamped, and `PedigreeControlsPanel` says where the drawing stopped.
+ * outside three to eight is clamped, and `PedigreeControlsPanel` says where the drawing stopped.
  */
-export function resolveDrawnPedigreeGenerations(generations: number): number {
-  return Math.min(
+export function resolveDrawnPedigreeGenerations(generations: number): PedigreeGenerationDepth {
+  const clamped = Math.min(
     MAX_DRAWN_PEDIGREE_GENERATIONS,
     Math.max(MIN_DRAWN_PEDIGREE_GENERATIONS, generations)
   );
+  return normalizePedigreeGenerationDepth(clamped, MIN_DRAWN_PEDIGREE_GENERATIONS);
 }
 
 export function usePedigreeScreenBindings({
@@ -934,28 +937,6 @@ export function usePedigreeScreenBindings({
 
   const prevSubjectIdRef = useRef<string | null>(subject?.id ?? null);
   const hasAutoFittedRef = useRef(false);
-  useEffect(() => {
-    const nextId = subject?.id ?? null;
-    const subjectChanged = prevSubjectIdRef.current !== nextId;
-    if (!nextId) {
-      prevSubjectIdRef.current = null;
-      hasAutoFittedRef.current = false;
-      return;
-    }
-    if (!subjectChanged && hasAutoFittedRef.current) return;
-    prevSubjectIdRef.current = nextId;
-
-    const viewport = viewportRef.current;
-    if (viewport && viewport.clientWidth > 0 && canvasDimsRef.current.width > 0) {
-      hasAutoFittedRef.current = true;
-      const openingZoom = resolveOpeningTreeZoom(viewport.clientWidth, canvasDimsRef.current.width);
-      applyVisualZoomFrame(openingZoom, 0, 0);
-      setZoom(Math.round(openingZoom * 1000) / 1000);
-    } else if (subjectChanged) {
-      applyVisualZoomFrame(1, 0, 0);
-      setZoom(1);
-    }
-  }, [subject?.id, applyVisualZoomFrame]);
 
   const handleFitTreeWidth = () => {
     const viewport = viewportRef.current;
@@ -1163,6 +1144,49 @@ export function usePedigreeScreenBindings({
   ]);
 
   canvasDimsRef.current = { width: canvasWidth, height: canvasHeight };
+
+  useEffect(() => {
+    const nextId = subject?.id ?? null;
+    const subjectChanged = prevSubjectIdRef.current !== nextId;
+    if (!nextId) {
+      prevSubjectIdRef.current = null;
+      hasAutoFittedRef.current = false;
+      return;
+    }
+    if (!subjectChanged && hasAutoFittedRef.current) return;
+    prevSubjectIdRef.current = nextId;
+
+    const viewport = viewportRef.current;
+    if (viewport && viewport.clientWidth > 0 && canvasDimsRef.current.width > 0) {
+      hasAutoFittedRef.current = true;
+      const openingZoom = resolveOpeningTreeZoom(viewport.clientWidth, canvasDimsRef.current.width);
+      const subjectNode = nodeCoords.get('0:0');
+      const openingScroll = resolveOpeningTreeScroll({
+        viewportWidth: viewport.clientWidth,
+        viewportHeight: viewport.clientHeight,
+        canvasWidth,
+        canvasHeight,
+        zoom: openingZoom,
+        subjectX: subjectNode?.x ?? 0,
+        subjectY: subjectNode?.y ?? 0,
+        cardWidth,
+        cardHeight,
+      });
+      applyVisualZoomFrame(openingZoom, openingScroll.scrollLeft, openingScroll.scrollTop);
+      setZoom(Math.round(openingZoom * 1000) / 1000);
+    } else if (subjectChanged) {
+      applyVisualZoomFrame(1, 0, 0);
+      setZoom(1);
+    }
+  }, [
+    subject?.id,
+    applyVisualZoomFrame,
+    nodeCoords,
+    canvasWidth,
+    canvasHeight,
+    cardWidth,
+    cardHeight,
+  ]);
 
   useEffect(() => {
     zoomRef.current = zoom;

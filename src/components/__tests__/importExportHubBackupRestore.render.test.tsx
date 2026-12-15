@@ -16,7 +16,10 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
-import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
+import {
+  makeCompactSampleSnapshot,
+  makeEmptySnapshot,
+} from '../../domain/__tests__/testFixtures';
 import { SyncConflictSliceProvider } from '../../hooks/workspaceStore/syncConflictSlice';
 import { VaultSliceProvider } from '../../hooks/workspaceStore/vaultSlice';
 import { SyncStateSliceProvider } from '../../hooks/workspaceStore/syncStateSlice';
@@ -170,6 +173,7 @@ const inspection: PreRestoreArchiveInspection = {
     currentPhotoCount: 5,
     netAnimalDelta: 0,
     currentAnimalsNotInIncoming: 0,
+    droppedAnimals: [],
   },
   mergeImpact: {
     newAnimalsToAdd: 2,
@@ -333,7 +337,9 @@ describe('backup downloads', () => {
     expect(chunks).toBeTruthy();
     expect(mimeType).toBe('application/json');
     await waitFor(() => expect(recordBackupExport).toHaveBeenCalledWith('json', fileName));
-    expect((await screen.findByRole('status')).textContent).toMatch(/Downloaded pedigree-full-backup/);
+    expect((await screen.findByRole('status')).textContent).toMatch(
+      /Saved pedigree-full-backup.*to your browser's Downloads folder/
+    );
   });
 
   it('writes the records-only JSON without photos', async () => {
@@ -425,6 +431,38 @@ describe('restore preview and commit', () => {
     expect((await screen.findByRole('status')).textContent).toMatch(/Merged JSON backup/);
   });
 
+  it('uses singular animal and photo words in the dry-run inspector for one record', async () => {
+    inspectionOverride = {
+      ...inspection,
+      fileName: 'one-animal.json',
+      animalCount: 1,
+      activeAnimalCount: 1,
+      archivedAnimalCount: 0,
+      photoCount: 1,
+      photoBytes: 1331,
+      speciesBreakdown: [{ species: 'Rabbit', animalCount: 1, photoCount: 1, photoBytes: 1331 }],
+      replaceImpact: {
+        currentAnimalCount: 0,
+        currentPhotoCount: 0,
+        netAnimalDelta: 1,
+        currentAnimalsNotInIncoming: 0,
+        droppedAnimals: [],
+      },
+    };
+    renderHub({ initialSection: 'imports', onImportJson: vi.fn(async () => undefined) });
+
+    const file = new File(['{"animals":[],"settings":{}}'], 'one-animal.json', {
+      type: 'application/json',
+    });
+    const inputs = document.querySelectorAll('input[type="file"]');
+    fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
+
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    expect(region.textContent).toContain('Rabbit: 1 animal, 1 photo');
+    expect(region.textContent).toMatch(/Current workspace \(0 animals\) → Incoming \(1 animal, net \+1\)/);
+    expect(region.textContent).not.toMatch(/\b1 (animals|photos)\b/);
+  });
+
   it('names the local animals a replace would drop, and the safety backup, before it acts', async () => {
     const onImportJson = vi.fn(async () => undefined);
     inspectionOverride = {
@@ -435,6 +473,7 @@ describe('restore preview and commit', () => {
         currentPhotoCount: 7,
         netAnimalDelta: -6,
         currentAnimalsNotInIncoming: 6,
+        droppedAnimals: [],
       },
     };
     renderHub({ initialSection: 'imports', onImportJson });
@@ -457,6 +496,65 @@ describe('restore preview and commit', () => {
     );
 
     await waitFor(() => expect(onImportJson).toHaveBeenCalledWith(expect.any(String), 'replace'));
+  });
+
+  it('names each local animal a replace would drop, with its ARBA number when it has one', async () => {
+    const onImportJson = vi.fn(async () => undefined);
+    inspectionOverride = {
+      ...inspection,
+      fileName: 'old-phone-backup.json',
+      replaceImpact: {
+        currentAnimalCount: 7,
+        currentPhotoCount: 5,
+        netAnimalDelta: -2,
+        currentAnimalsNotInIncoming: 2,
+        droppedAnimals: [
+          { id: 'willow-id', name: 'Willow', registrationNumber: 'NZR-504' },
+          { id: 'clover-id', name: 'Clover', registrationNumber: '' },
+        ],
+      },
+    };
+    renderHub({ initialSection: 'imports', onImportJson });
+
+    const file = new File(['{"animals":[],"settings":{}}'], 'old-phone-backup.json', {
+      type: 'application/json',
+    });
+    const inputs = document.querySelectorAll('input[type="file"]');
+    fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
+
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    expect(region.textContent).toMatch(/2\s+existing local animal\(s\) are not in this backup/);
+    expect(region.textContent).toMatch(/Willow \(NZR-504\)/);
+    expect(region.textContent).toMatch(/Clover/);
+    expect(region.textContent).not.toMatch(/Clover \(\)/);
+    expect(onImportJson).not.toHaveBeenCalled();
+  });
+
+  it('does not promise a safety backup when the workspace is empty', async () => {
+    const onImportJson = vi.fn(async () => undefined);
+    inspectionOverride = {
+      ...inspection,
+      fileName: 'new-phone-backup.json',
+      replaceImpact: {
+        currentAnimalCount: 0,
+        currentPhotoCount: 0,
+        netAnimalDelta: 5,
+        currentAnimalsNotInIncoming: 0,
+        droppedAnimals: [],
+      },
+    };
+    renderHub({ initialSection: 'imports', onImportJson, snapshot: makeEmptySnapshot() });
+
+    const file = new File(['{"animals":[],"settings":{}}'], 'new-phone-backup.json', {
+      type: 'application/json',
+    });
+    const inputs = document.querySelectorAll('input[type="file"]');
+    fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
+
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    expect(region.textContent).toMatch(/Replace Current Workspace/);
+    expect(region.textContent).not.toMatch(/A safety backup of your current workspace is saved first/);
+    expect(onImportJson).not.toHaveBeenCalled();
   });
 
   it('refuses a backup it cannot read, in the app\u2019s own words, before anything is written', async () => {
@@ -814,7 +912,7 @@ describe('encrypted exports and archive guards', () => {
     expect(content).not.toMatch(/"animals"\s*:\s*\[/);
     await waitFor(() => expect(recordBackupExport).toHaveBeenCalledWith('json', fileName));
     expect((await screen.findByRole('status')).textContent).toMatch(
-      /Downloaded encrypted pedigree-full-backup/
+      /Saved encrypted pedigree-full-backup.*to your browser's Downloads folder/
     );
     expect(downloaded.textChunks).toHaveLength(0);
   });
@@ -830,7 +928,7 @@ describe('encrypted exports and archive guards', () => {
     expect(fileName).toMatch(/^pedigree-records-only-[\d-]+-encrypted\.json$/);
     expect((JSON.parse(content) as { payloadKind: string }).payloadKind).toBe('json_backup');
     expect((await screen.findByRole('status')).textContent).toMatch(
-      /Downloaded encrypted lightweight records-only JSON/
+      /Saved encrypted lightweight records-only JSON to your browser's Downloads folder/
     );
   });
 

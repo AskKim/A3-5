@@ -30,6 +30,7 @@ import {
   ProcessingStatus,
 } from '../../domain/models';
 import type {
+  EconomicsTab,
   ProcessingFormDraft,
 } from './ledgerDrafts';
 import {
@@ -39,7 +40,6 @@ import {
 
 import type { Dispatch, SetStateAction } from 'react';
 import type { Animal, SpeciesProfile, WeightUnit } from '../../domain/models';
-type EconomicsTab = 'ledger' | 'processing' | 'youth' | 'mileage';
 
 type ProcessingSummary = ReturnType<typeof evaluateProcessingSummary>;
 

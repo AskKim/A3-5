@@ -90,12 +90,13 @@ export async function addCareLogAction(
       });
 
       const animal = currentSnapshot.animals.find((a) => a.id === draft.animalId);
-      if (animal && (draft.weightGrams > 0 || draft.showLegEarned)) {
+      if (animal && draft.weightGrams > 0) {
         const animalRev = deps.nextEntityRev(animal.id, animal._rev);
+        // A logged show leg stays in its CareLog only: `computeAnimalShowSummary` is the one rule
+        // that counts it beside show results, so `Animal.legsCount` is never incremented here.
         const nextAnimal: Animal = {
           ...animal,
-          weightGrams: draft.weightGrams > 0 ? draft.weightGrams : animal.weightGrams,
-          legsCount: draft.showLegEarned ? animal.legsCount + 1 : animal.legsCount,
+          weightGrams: draft.weightGrams,
           _rev: animalRev,
           updatedAt: ts,
         };
