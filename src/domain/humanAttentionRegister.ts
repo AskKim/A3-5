@@ -392,10 +392,10 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         id: 'decision-keeper-money-visibility',
         title: 'Say whether a keeper can see money in the app',
         summary:
-          'The only cost field a keeper can reach is the acquisition cost, and it sits two taps away in a collapsed section of the animal editor. The figure saves, and then appears on no screen: economics is switched off in this build and Settings has no switch that turns it on. A keeper who enters what an animal cost cannot read it back.',
+          'Kim answered on 2026-12-15 11:51 CST: most money fields belong with the economics module, which is hidden, and fields with no screen yet wait until economics is set up. One exception she knows is `Stud / Service Fee` on the litter update page: it is in the wrong place because it belongs with breeding, not the litter update, and she has not decided what to do about it yet.',
         action:
-          'Choose the shape: bring the economics screen back, show the acquisition cost and a running total on the animal page, or say cost is stored only for an export and keep it out of the app.',
-        doneWhen: 'The chosen shape is written down, and every screen a keeper can reach matches it.',
+          'Recorded from Kim on 2026-12-15 11:51 CST: money fields belong with the economics module, and fields with no screen yet wait on economics being set up. The one open question for Kim is what to do with `Stud / Service Fee` on the litter update page, which belongs with breeding; she has not decided it yet.',
+        doneWhen: 'Kim decides what to do with `Stud / Service Fee` on the litter update page, and every screen a keeper can reach matches the settled economics rule.',
         tier: 'soft',
         note: 'Raised by the 2026-12-13 keeper walk, row 13 of docs/agent/reports/WALK_FINDINGS.md.',
         evidence: [
