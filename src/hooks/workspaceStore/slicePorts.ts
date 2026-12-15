@@ -48,6 +48,11 @@ export const SLICE_CORE_PORT_KEYS: ReadonlyArray<keyof SliceCorePorts> = [
   'reportPersistenceFailure',
 ];
 
+/** One lazy backup module loader, so its chunk path is compiled into the entry once. */
+export function loadSyncAndExports() {
+  return import('../../domain/syncAndExports');
+}
+
 /** Runs one queued write. Every slice reaches the queue through this one name. */
 export function runMutation<T>(
   ports: Pick<SliceCorePorts, 'enqueueStoreMutation'>,

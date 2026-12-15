@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Offline readiness — what works with no network, and what reaches it
 
-**Last-Edited Timestamp:** 2026-12-14
+**Last-Edited Timestamp:** 2026-12-15
 
 Job 14 of `docs/agent/state/IDLE_WORK.md`, Tier A: look, measure, write one file. Its done-when: "What works with no network at all, and what fails with a message that explains itself. Done when both lists exist."
 
@@ -83,6 +83,8 @@ What still goes out while the switch is on:
 
 So the switch is an app-level brake, not a device-level one. A keeper who needs nothing to leave the phone uses airplane mode; the switch keeps the app's own habits quiet, and five things still leave.
 
+**Named at the switch, 2026-12-15.** The Manual Offline panel in Development (Runtime & Sync → Connectivity Governor & Clock Causality) now says this in plain words beside the switch, before and while it is on: `Manual Offline Mode holds the app's own checks. These five can still use the network while it is on:` followed by the five paths — the first paper pedigree or feed-tag scan downloading the scan engine, every page open asking the server for a newer page, the offline helper (the service worker) downloading its own files on install, the offline helper updating itself, and outside links, sign-in pages and shares sent to the app — and `Use airplane mode when nothing may leave the phone.` The five paths are not blocked and behave as before. Blocking the worker's install and update is not in the page's hand (the browser does both, and removing the worker would remove offline support); blocking a link, sign-in or share the keeper starts would break a deliberate action; blocking the worker's origin-first page fetch would risk the deploy-mismatch recovery path. Naming them beside the switch is the smaller honest shape. Recorded in `docs/agent/state/manual-offline-five-network-paths.md`.
+
 ### What this page does not claim
 
 - No keeper walk with the network cut was done for this page. Job 43 and job 47 of the idle list are that walk.
@@ -125,7 +127,7 @@ One boolean, six consumers, and one big gap.
 - `setManualOfflineMode` (`src/storage/storageProtection.ts:762`) writes `localStorage['pedigree_manual_offline_v1']` (scoped) and sets `probeDetailState`.
 - `getConnectivitySnapshot` (`:727`) folds it into `reason: 'manual_offline'`; `getEffectiveOnlineStatus` (`:755`) is the only thing most callers read.
 - Answering it: the probe (`:805`), weather (`:130`, `:222`), cloud sync (`src/storage/cloudAppFolderSync.ts:849`), the update check (`src/storage/pwaUpdateManager.ts:361`, `:418`, `:454`, `:556`), the Google push fallback (`src/hooks/workspaceStore/useTaskCalendarActions.ts:88`, `:213`), the install prompt's online dot (`src/app/ports/installPrompt.tsx:33`).
-- Not answering it: the OCR scanners (they read `navigator.onLine` only — `src/storage/pedigreeOcrScanner.ts:639`, `src/storage/feedTagOcr.ts:183`), the service worker's OCR cache-first route (`src/sw.ts:342`), the service worker's navigation fetch (`src/sw.ts:244`), worker install/update (`src/sw.ts:355`), and every navigation the keeper starts.
+- Not answering it: the OCR scanners (they read `navigator.onLine` only — `src/storage/pedigreeOcrScanner.ts:639`, `src/storage/feedTagOcr.ts:183`), the service worker's OCR cache-first route (`src/sw.ts:342`), the service worker's navigation fetch (`src/sw.ts:244`), worker install/update (`src/sw.ts:355`), and every navigation the keeper starts. Since 2026-12-15 the Manual Offline panel in Development (`src/components/development/RuntimeSyncWorkspace.tsx`) names these five paths beside the switch, pinned by a test in `src/components/__tests__/developmentScreen.deep.render.test.tsx`; none of them is blocked.
 
 `navigator.onLine` is not the same question as the switch, and the two disagree by design: airplane mode makes the OCR path offline, the switch does not. So "nothing reaches the network while the switch is on" (idle job 45's done-when) is not true today, and the five things that do are named above. Recording that is this job's finding; job 45 is the one that decides whether it is a defect.
 

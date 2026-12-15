@@ -210,9 +210,10 @@ Android browser with a menu install path (excluding WebViews and in-app browsers
 fallback is `Menu → Install app` (18 characters, replacing the 31-character
 `Install from your browser menu`). iPhone, Android with a prompt, native/installed and desktop
 states are unchanged. State page:
-`docs/agent/state/install-hint-android-fallback-2026-12-15.md`. The wording-options page named
-`docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md` was not on main at `fc145197a`, so
-this finding and the state page carry the note.
+`docs/agent/state/install-hint-android-fallback-2026-12-15.md`. The wording options are in
+[INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md](./INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md);
+candidate (a)'s Android no-prompt fallback has landed as a stopgap, while the tap line and Device
+Setup wording wait on Kim.
 
 **The controls.** `Install app for offline use` button and `Dismiss install offer` on the first screen
 (`src/components/PwaInstallBanner.tsx`); `OFFLINE APP INSTALLATION` / `Install App to Home Screen

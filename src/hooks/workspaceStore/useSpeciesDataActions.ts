@@ -36,7 +36,7 @@ import { sanitizeSpeciesMemo } from '../../domain/speciesMemo';
 import { downloadTempOpfsExport } from '../../utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { BackupExportFormat } from './useBackupReminderActions';
-import { runMutation, type SliceCorePorts } from './slicePorts';
+import { loadSyncAndExports, runMutation, type SliceCorePorts } from './slicePorts';
 import { clearPhotoCache, forgetPhoto } from './usePhotoCache';
 
 type PhotoCacheRef = Parameters<typeof forgetPhoto>[0];
@@ -98,7 +98,7 @@ export async function exportTimestampedSpeciesBackupAction(
   reason: SpeciesBackupReason = 'manual'
 ): Promise<void> {
   if (!deps.snapshot) return;
-  const { buildSpeciesZipBackupFileName } = await import('../../domain/syncAndExports');
+  const { buildSpeciesZipBackupFileName } = await loadSyncAndExports();
   const filename = buildSpeciesZipBackupFileName(
     deps.snapshot.settings.workspaceName,
     speciesName,
@@ -223,7 +223,7 @@ async function seedSpeciesSampleDataAction(
         dismissedTaskGroupKeys: nextDismissed,
         updatedAt: deps.nowIsoUtc(),
       };
-      const { mergeWorkspaceSnapshots } = await import('../../domain/syncAndExports');
+      const { mergeWorkspaceSnapshots } = await loadSyncAndExports();
       const report = mergeWorkspaceSnapshots(
         { ...currentSnapshot, settings: refreshedSettings },
         {
@@ -534,7 +534,7 @@ export async function addSampleDataForSpeciesAction(
         dismissedTaskGroupKeys: nextDismissed,
         updatedAt: deps.nowIsoUtc(),
       };
-      const { mergeWorkspaceSnapshots } = await import('../../domain/syncAndExports');
+      const { mergeWorkspaceSnapshots } = await loadSyncAndExports();
       const report = mergeWorkspaceSnapshots(
         { ...currentSnapshot, settings: refreshedSettings },
         {
@@ -693,7 +693,7 @@ export async function completeGettingStartedAction(
           await new Promise((resolve) => setTimeout(resolve, 0));
         }
         if (bundles.length > 0) {
-          const { mergeWorkspaceSnapshots } = await import('../../domain/syncAndExports');
+          const { mergeWorkspaceSnapshots } = await loadSyncAndExports();
           nextSnapshot = mergeWorkspaceSnapshots(nextSnapshot, {
             settings,
             speciesProfiles: bundles.map((bundle) => bundle.speciesProfile),
