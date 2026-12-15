@@ -351,6 +351,7 @@ The key frames:
 | `npm run build` | 0 | pass; precache 128 entries / 4418.22 KiB |
 | `npm run verify:chunks` | 0 | PASS — 108 chunks, 621 static edges, 0 cycles, largest code chunk 372 KiB (`index-2hQFU0jH.js`), precache 128 entries / 4421 KiB, boot 25 chunks / 1205 KiB |
 | `npm run verify:gates` | 0 | PASS — every gate in this half is green (after `npm run knowledge:write`) |
+| `bun run test` on merged tip `6a29c6ab9` / `a0efb37fa` | 0 | 745 files, 8029 tests passed (merged onto `origin/main` `16b14adab`; main's two test files kept) |
 
 The audit production build (`PEDIGREE_HIDDEN_AUDIT=1 npm run build`) also exited 0 before the
 browser check. Landing state is recorded in the wire entry for this walk.

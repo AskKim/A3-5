@@ -61,8 +61,11 @@ entries / 4418.22 KiB); `npm run verify:chunks` exit 0 (108 chunks, 621 static e
 largest code chunk 372 KiB on `index-2hQFU0jH.js`, precache 128 entries / 4421 KiB, boot 25
 chunks / 1205 KiB); `npm run verify:gates` exit 0 after `npm run knowledge:write`.
 
-`origin/main` is red at `6d5207a49` (`build` and `Test, Typecheck & Build` failing), so this
-branch stays on `freebuff/f03247d0c587ce65aa177294` and has not landed.
+Merged onto `origin/main` `16b14adab` in merge commit `6a29c6ab9`, keeping main's versions of
+`src/storage/__tests__/photoHydrationAndWorker.test.ts` and
+`src/components/__tests__/componentsRoutesAndPanelsTailResiduals.test.tsx`. The merged-tip smoke
+heading test now expects `Rabbit Economics & Yields` in `a0efb37fa`. Full `bun run test` passed:
+745 files, 8029 tests, exit 0.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -76,26 +79,26 @@ branch stays on `freebuff/f03247d0c587ce65aa177294` and has not landed.
   3010), enabled both modules through Settings → Admin → Hide Module Helper, seeded the Rabbit
   workspace through the UI, fixed six defects red-first with focused tests, browser-checked the
   screen fixes at both widths, captured 70 screenshots, wrote the dated findings page and this
-  state page, indexed both in `docs/README.md`, and appended the `bo` wire entry.
-- **In flight:** none; the branch is not landed because `origin/main` is red at `6d5207a49`
-  (`build` and `Test, Typecheck & Build` failing). The branch stays on
-  `freebuff/f03247d0c587ce65aa177294` until main is green.
+  state page, indexed both in `docs/README.md`, appended the `bo` wire entry, merged
+  `origin/main` `16b14adab` in `6a29c6ab9`, and aligned the smoke heading test in `a0efb37fa`.
+- **In flight:** none; the merged branch is ready to land through the Merge Train on green
+  `origin/main` `16b14adab`.
 - **Waits on whom:** Kim's decision on the seven owner register rows (hidden-module Reports
   catalogue, ledger modal project-book field, mileage failure copy, processed-harvest Scheduled
-  line, hub 4-H naming, generic Reports empty copy, one-organisation ProjectsTab wording), and
-  the Merge Train/main CI recovering on `origin/main`.
+  line, hub 4-H naming, generic Reports empty copy, one-organisation ProjectsTab wording).
+  Nothing blocks landing.
 - **Files touched:** `src/components/ReportsScreen.tsx`,
   `src/components/economics/EconomicsHeaderBar.tsx`, `src/domain/economicsLedger.ts`,
   `src/domain/reportGenerators.ts`, tests in
   `src/components/__tests__/reportsJournalBench.render.test.tsx`,
   `src/components/__tests__/economicsHiddenYouthCopy.render.test.tsx`,
   `src/domain/__tests__/economicsLedger.test.ts`,
-  `src/domain/__tests__/reportGenerators.test.ts`, regenerated `KNOWLEDGE_BASE.md`,
+  `src/domain/__tests__/reportGenerators.test.ts`,
+  `src/components/__tests__/screensSmoke.render.test.tsx`, regenerated `KNOWLEDGE_BASE.md`,
   `docs/agent/findings/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md`,
   `docs/agent/state/reports-economics-walk-2026-12-15.md`, `docs/README.md`,
   `docs/agent/state/reports-economics-walk-2026-12-15/*.png` (70 files), and the `bo` wire file
   and index. No prompt, scorecard, deploy file, budget, keep-off list, or AskKim/Pedigree file
   was touched.
-- **Next exact step:** re-check `origin/main`; land with `npm run land` only when its CI is
-  green, otherwise stay on `freebuff/f03247d0c587ce65aa177294`. No further code change is
+- **Next exact step:** land the merged branch with `npm run land`; no further code change is
   pending.
