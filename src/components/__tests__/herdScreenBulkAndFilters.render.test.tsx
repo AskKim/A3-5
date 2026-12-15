@@ -250,40 +250,41 @@ afterEach(() => {
 });
 
 describe('HerdScreen filter tabs and live counts', () => {
-  it('counts every tab from the roster and narrows the rows to the chosen one', () => {
+  it('counts every choice from the roster and narrows the rows to the chosen one', () => {
     renderHerd();
 
     const status = screen.getByLabelText('Herd status');
+    const sex = screen.getByLabelText('Sex');
     expect((status as HTMLSelectElement).value).toBe('Active');
     expect(screen.getByRole('option', { name: 'Active (5)' })).toBeTruthy();
     expect(screen.getByRole('option', { name: 'Archived (1)' })).toBeTruthy();
-    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Pip', 'Sage', 'Clover']);
+    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Sage']);
 
-    expect(screen.getByRole('button', { name: 'Does (4)' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Bucks (1)' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Juniors (2)' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Kits (0)' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Adults (3)' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Does (4)' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Bucks (1)' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Juniors (2)' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Kits (0)' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Adults (3)' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'For Sale (1)' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Needs Attention (1)' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Withdrawal (1)' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Conflicts (2)' })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Bucks (1)' }));
+    fireEvent.change(sex, { target: { value: 'Male' } });
     expect(rowNames()).toEqual(['Cedar']);
 
     fireEvent.change(status, { target: { value: 'Archived' } });
-    expect(screen.getByRole('button', { name: 'Bucks (0)' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Bucks (0)' })).toBeTruthy();
     expect(rowNames()).toEqual([]);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Does (1)' }));
+    fireEvent.change(sex, { target: { value: 'Female' } });
     expect(rowNames()).toEqual(['Hazel']);
 
     fireEvent.change(status, { target: { value: 'Active' } });
-    expect(rowNames()).toEqual(['Willow', 'Pip', 'Sage', 'Clover']);
+    expect(rowNames()).toEqual(['Willow', 'Sage']);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Does (4)' }));
-    expect(rowNames()).toHaveLength(5);
+    fireEvent.change(sex, { target: { value: 'all' } });
+    expect(rowNames()).toHaveLength(3);
 
     fireEvent.click(screen.getByRole('button', { name: 'Withdrawal (1)' }));
     expect(rowNames()).toEqual(['Cedar']);
@@ -314,34 +315,85 @@ describe('HerdScreen filter tabs and live counts', () => {
     expect(screen.getByText('No rabbit records match this filter.')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear Search “zzz”' }));
-    expect(rowNames()).toHaveLength(5);
+    expect(rowNames()).toHaveLength(3);
   });
 
-  it('splits the chip row into Sex and Age groups, and the age chips add up to Active', () => {
+  it('keeps the three dropdowns in one compact block and the age choices add up to Active', () => {
     renderHerd();
 
-    // Two labelled facets, not one sum: the keeper reads the sex chips as one way to slice the
-    // herd and the age chips as another, and only the age group totals the Active scope.
-    const sex = screen.getByText('Sex');
-    const age = screen.getByText('Age');
-    const row = sex.parentElement;
-    expect(row).toBe(age.parentElement);
-    const text = row?.textContent ?? '';
-    expect(text).toContain('Active (5)');
-    expect(text.indexOf('Sex')).toBeLessThan(text.indexOf('Bucks (1)'));
-    expect(text.indexOf('Does (4)')).toBeLessThan(text.indexOf('Age'));
-    expect(text.indexOf('Age')).toBeLessThan(text.indexOf('Kits (0)'));
-    for (const chip of ['Bucks (1)', 'Does (4)', 'Kits (0)', 'Juniors (2)', 'Adults (3)']) {
-      expect(text).toContain(chip);
-    }
-    // A group word is never a pressable chip of its own.
+    const status = screen.getByLabelText('Herd status');
+    const block = status.parentElement as HTMLElement;
+    expect(block.contains(screen.getByLabelText('Sex'))).toBe(true);
+    expect(block.contains(screen.getByLabelText('Age'))).toBe(true);
+    expect(block.textContent).toContain('Active (5)');
+    // A group word is never a pressable control or a stray label of its own.
     for (const label of ['Sex', 'Age', 'Flags']) {
       expect(screen.queryByRole('button', { name: label })).toBeNull();
+      expect(screen.queryByText(label)).toBeNull();
     }
-    const ageCounts = ['Kits (0)', 'Juniors (2)', 'Adults (3)'].map((chip) =>
-      Number(chip.match(/\((\d+)\)/)?.[1] ?? 0)
+    const age = screen.getByLabelText('Age') as HTMLSelectElement;
+    const ageCounts = [...age.options].map((option) =>
+      Number(option.textContent?.match(/\((\d+)\)/)?.[1] ?? 0)
     );
     expect(ageCounts.reduce((sum, count) => sum + count, 0)).toBe(5);
+  });
+});
+
+describe('HERD-FILTER-ROW-1 compact herd filter row', () => {
+  it('uses compact sex and age dropdowns, defaults to All and Adults, and removes the Flags label', () => {
+    renderHerd();
+
+    const sex = screen.getByLabelText('Sex') as HTMLSelectElement;
+    const age = screen.getByLabelText('Age') as HTMLSelectElement;
+    expect(sex.value).toBe('all');
+    expect([...sex.options].map((option) => option.textContent)).toEqual([
+      'All',
+      'Bucks (1)',
+      'Does (4)',
+    ]);
+    expect(age.value).toBe('Adult');
+    expect([...age.options].map((option) => option.textContent)).toEqual([
+      'Adults (3)',
+      'Juniors (2)',
+      'Kits (0)',
+    ]);
+    expect(screen.queryByText('Flags')).toBeNull();
+    expect(screen.queryByText('Sex')).toBeNull();
+    expect(screen.queryByText('Age')).toBeNull();
+    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Sage']);
+
+    fireEvent.change(sex, { target: { value: 'Male' } });
+    expect(rowNames()).toEqual(['Cedar']);
+    fireEvent.change(sex, { target: { value: 'all' } });
+    fireEvent.change(age, { target: { value: 'Junior' } });
+    expect(rowNames()).toEqual(['Pip', 'Clover']);
+    fireEvent.change(age, { target: { value: 'Kit' } });
+    expect(rowNames()).toEqual([]);
+  });
+
+  it('shows a compact Sample rabbits control only when sample rabbits exist', () => {
+    const view = renderHerd();
+    expect(screen.queryByRole('button', { name: /Sample/ })).toBeNull();
+    view.unmount();
+
+    const own = makeAnimal('own-1', {
+      name: 'My Doe',
+      sex: 'Female',
+      status: 'Active',
+      birthDateIso: '2025-03-01',
+    });
+    const sample = makeAnimal('seed-rabbit-1', {
+      name: 'Sample Willow',
+      sex: 'Female',
+      status: 'Active',
+      birthDateIso: '2025-03-01',
+    });
+    renderHerd({ animals: [own, sample], logs: [] });
+
+    const sampleControl = screen.getByRole('button', { name: 'Sample rabbits' });
+    expect(sampleControl.className).not.toContain('w-full');
+    fireEvent.click(sampleControl);
+    expect(rowNames()).toEqual(['Sample Willow']);
   });
 });
 
@@ -351,14 +403,14 @@ describe('HerdScreen sort orders', () => {
     const sort = screen.getByLabelText('Sort herd list');
 
     fireEvent.change(sort, { target: { value: 'name' } });
-    expect(rowNames()).toEqual(['Cedar', 'Clover', 'Pip', 'Sage', 'Willow']);
+    expect(rowNames()).toEqual(['Cedar', 'Sage', 'Willow']);
 
     fireEvent.change(sort, { target: { value: 'tattoo' } });
     // Both A-9 rows tie on tattoo, so the name orders them.
-    expect(rowNames()).toEqual(['Sage', 'Willow', 'Cedar', 'Clover', 'Pip']);
+    expect(rowNames()).toEqual(['Sage', 'Willow', 'Cedar']);
 
     fireEvent.change(sort, { target: { value: 'newest_dob' } });
-    expect(rowNames()).toEqual(['Clover', 'Pip', 'Sage', 'Willow', 'Cedar']);
+    expect(rowNames()).toEqual(['Sage', 'Willow', 'Cedar']);
 
     fireEvent.change(sort, { target: { value: 'conflicts_first' } });
     // Both duplicate-tattoo records sort ahead of the clean ones, then tie-break by name.
@@ -373,9 +425,9 @@ describe('HerdScreen multi-select bulk actions', () => {
   it('selects every shown row, reports the count and clears the selection', () => {
     renderHerd();
 
-    fireEvent.click(screen.getByLabelText('Select All Shown (5)'));
-    expect(screen.getByText('5 Rabbits selected')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Batch Print (5)' })).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Select All Shown (3)'));
+    expect(screen.getByText('3 Rabbits selected')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Batch Print (3)' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
     expect(screen.queryByText('5 Rabbits selected')).toBeNull();
@@ -408,10 +460,10 @@ describe('HerdScreen multi-select bulk actions', () => {
     const harness = renderHerd();
 
     fireEvent.click(screen.getByLabelText('Select Willow'));
-    fireEvent.click(screen.getByLabelText('Select Pip'));
+    fireEvent.click(screen.getByLabelText('Select Sage'));
     fireEvent.click(screen.getByRole('button', { name: 'Compare Rate of Gain (2)' }));
 
-    expect(harness.onCompareGrowthForAnimals).toHaveBeenCalledWith(['a-doe', 'a-junior']);
+    expect(harness.onCompareGrowthForAnimals).toHaveBeenCalledWith(['a-doe', 'a-sage']);
   });
 
   it('asks for a second press before deleting and cancels without deleting', () => {
@@ -443,13 +495,13 @@ describe('HerdScreen multi-select bulk actions', () => {
   it('clears every shown row when the select-all box is unticked', () => {
     renderHerd();
 
-    const selectAll = screen.getByLabelText('Select All Shown (5)') as HTMLInputElement;
+    const selectAll = screen.getByLabelText('Select All Shown (3)') as HTMLInputElement;
     fireEvent.click(selectAll);
     expect(selectAll.checked).toBe(true);
 
     fireEvent.click(selectAll);
     expect(selectAll.checked).toBe(false);
-    expect(screen.queryByText('5 Rabbits selected')).toBeNull();
+    expect(screen.queryByText('3 Rabbits selected')).toBeNull();
   });
 });
 

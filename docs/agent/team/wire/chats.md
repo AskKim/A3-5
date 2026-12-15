@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 11:48 CST — chats (chat: freebuff/bf055c3cc7fc9d652434268b)
+
+- Did: Fixed HERD-FILTER-ROW-1 and HERD-BREED-FILTER-1 on the Herd filter area: compact status/sex/age dropdowns (Sex default All, Age default Adults built from age brackets), removed the Flags label, renamed Sample rabbits and hid it without sample rabbits, and replaced the breed chip card with one dropdown beside Herd view that lists All breeds first and closes on Escape or choice. Red-first render tests added.
+- Ref: Pins: herdScreenBulkAndFilters.render.test.tsx, herdRegistry.render.test.tsx, herdSelectors.ts, HerdScreen.tsx. Browser looked at 390x844 and 1280x900 on the built app with sample data.
+- Do not repeat: Landing through the merge train; nothing blocks Kim.
+- Chat: freebuff/bf055c3cc7fc9d652434268b
+
 ### 2026-12-15 11:10 CST — chats (chat: freebuff/134bc287200326a261467d13)
 
 - Did: Fixed HIDE-CROSSBREED-1: crossbreeding controls and sentences leave keeper screens for V3 (species Crossbreed Naming block, animal editor split and parent-check lines, profile and pedigree HTML/PDF crossbreed names), stored crossbreed data still parses, saves and exports unchanged, with failing-first render tests.
