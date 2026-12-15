@@ -11,7 +11,7 @@ An empty state is what a screen or panel shows when it has nothing to list. A go
 
 I changed no code, no gate, no ceiling and no count. This is a look-and-record job.
 
-**The count so far:** 4 empty states on Herd. 0 fail.
+**The count so far:** 7 empty states on 2 screens. 1 fails.
 
 ### Herd
 
@@ -23,6 +23,16 @@ Reached on a fresh Rabbit-only workspace with the empty setup option, then one D
 | 2 | Archived list empty: fresh workspace, Herd status `Archived (0)`. | `No rabbit has been archived yet. Retired, sold and deceased records show here.` + `+ Add Rabbit` | **Pass.** Says what is missing and what will appear here; the add door stays on screen. | [390](../state/empty-states-2026-12-15/02-herd-archived-empty-390.png) · [1280](../state/empty-states-2026-12-15/02-herd-archived-empty-1280.png) |
 | 3 | Filter with no match: one Doe saved, `Bucks (0)` chip selected. | `No rabbit records match this filter.` | **Pass.** Names the filter cause; the selected `Bucks (0)` chip and the `Does (1)` chip are on screen, so the next control is visible. | [390](../state/empty-states-2026-12-15/03-herd-filter-no-match-390.png) · [1280](../state/empty-states-2026-12-15/03-herd-filter-no-match-1280.png) |
 | 4 | Search with no match: one Doe saved, search `zzz`. | `No rabbit records match this filter.` + `Clear Search “zzz”` | **Pass.** Names the search result and gives a clear button. | [390](../state/empty-states-2026-12-15/04-herd-search-no-match-390.png) · [1280](../state/empty-states-2026-12-15/04-herd-search-no-match-1280.png) |
+
+### Animal record
+
+Reached by saving one Doe (`Juniper`, `ESW-001`) from Herd and opening her record. The record is part of the active Herd module.
+
+| # | State and how I reached it | Exact words on screen | Verdict | Screenshots |
+| --- | --- | --- | --- | --- |
+| 5 | Care journal empty: open Juniper's record, `Weights, Show Legs & Care Journal (0 entries)`. | `No care or weight entries yet. Use Log Weight / Care above to add the first entry.` | **Pass.** Names the cause and the button above it. | [390](../state/empty-states-2026-12-15/05-animal-care-journal-empty-390.png) · [1280](../state/empty-states-2026-12-15/05-animal-care-journal-empty-1280.png) |
+| 6 | Breeding panel empty: open Juniper's record, `Breeding`. | `No breeding recorded for Juniper yet.` + `+ Start a breeding` | **Pass.** Names the animal and gives the action. | [390](../state/empty-states-2026-12-15/06-animal-breeding-empty-390.png) · [1280](../state/empty-states-2026-12-15/06-animal-breeding-empty-1280.png) |
+| 7 | Parent slots empty: open Juniper's record, `Direct Lineage`, no sire or dam. | `Unknown / Foundation` under `Sire (Buck)` and under `Dam (Doe)` | **Fail.** It says the parent is unknown or a foundation animal, but it gives no way to add or link one. The only route is the record's Edit control or Pedigree, and neither is named here. | [390](../state/empty-states-2026-12-15/07-animal-parents-unknown-390.png) · [1280](../state/empty-states-2026-12-15/07-animal-parents-unknown-1280.png) |
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -36,11 +46,12 @@ Reached on a fresh Rabbit-only workspace with the empty setup option, then one D
 - Module overrides: browser-local `pedigree.dev.moduleStatusOverrides.v1` set to `shows`, `e-legs`, `reports`, `economics`, `admin` active. Settings also turns `calendar` active. Economics turns `youth-4h-books` active and leaves `youth-ffa-books` hidden.
 - Navigation: client-side `history.pushState({pedigreeRoute: r}, '', pathname)` plus a `popstate` event. Full reloads on hidden routes were avoided because they can trip the startup crash-loop guard.
 - One Doe is saved through the real Add Rabbit form for states that need a record. No fixture or direct store write is used.
-- Source anchors: `src/components/herd/HerdListCard.tsx` (empty herd, filter and search copy), `src/components/HerdScreen.tsx` (status select and filter chips).
+- Source anchors: `src/components/herd/HerdListCard.tsx` (empty herd, filter and search copy), `src/components/HerdScreen.tsx` (status select and filter chips), `src/components/herd/HerdCareJournal.tsx` (care journal), `src/components/herd/AnimalProfileView.tsx` (breeding panel and `Unknown / Foundation` parent slots).
 
 ### Counts
 
 | Screen | States | Pass | Fail |
 | --- | --- | --- | --- |
 | Herd | 4 | 4 | 0 |
-| **Total so far** | **4** | **4** | **0** |
+| Animal record | 3 | 2 | 1 |
+| **Total so far** | **7** | **6** | **1** |
