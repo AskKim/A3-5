@@ -85,8 +85,8 @@ keep no back control: they are top-level tabs in the top bar and bottom tab bar.
 tab bar, the shell top-bar layout, the `Open Breeding Lab` hub door and the hub block order are
 unchanged.
 
-The shell top bar's Settings button still turns into `Back` on Settings because it lives in the
-boot-locked `src/App.tsx`; re-pinning that lock is an owner decision and is not part of this pass.
+The shell top bar's Settings button used to turn into a green `Back` on Settings; that flip is
+removed in the follow-up pass below, so the screen's shared control is the only way back.
 
 ### Chunk cost and why `BackControl` rides in the `ActionNotice` chunk
 
@@ -125,7 +125,14 @@ rabbits; its test now asserts exactly one `[data-back-control]`. Console output 
 only the preview proxy's 403 for `manifest.webmanifest` and the Cloudflare beacon CSP block; no app
 error.
 
-Open item for Kim: on Settings the shell top bar still shows its own green `Back` at the top-right
-(the boot-locked `src/App.tsx` flips the Settings button). The screen's own shared control is
-`Back to All Species` at the top-left. Removing the shell flip needs `src/App.tsx` edited and the
-boot lock re-pinned, which needs Kim's word.
+Follow-up pass, 2026-12-15 (with the owner's word to edit `src/App.tsx` and re-pin the boot lock):
+the shell Settings button no longer flips to `Back` on Settings. It stays labeled `Settings`, keeps
+its slot in the right zone (no gap, title split unchanged) and is marked `aria-current="page"` on
+Settings; the screen's `Back to All Species` at the top-left is the only back control. No other
+screen showed a shell `Back` beside its own control: `route === settings` was the only branch in
+`App.tsx` that flipped the shell button. Boot-lock re-pin: `src/App.tsx` 69,572 → 69,380 bytes,
+SHA-256 `ab5ce8117b0c0a64062be86145078e188c1e3aff4384743800c4141cd8b76597` →
+`aabb3d23044ed815363d167e44500daae13863029f7209dcc0c1d47e3fd89f14`, pinned in
+`src/domain/bootEntryLocks.ts` and `EXTRACTION_INVENTORY.md` §0.2 by `npm run relock:boot -- --write`.
+Red-first test: `moduleGating.render.test.tsx` "shows exactly one back control on Settings" (failed
+at 2 control buttons before the change, passes at 1 after).
