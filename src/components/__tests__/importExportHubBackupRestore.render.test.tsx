@@ -173,6 +173,7 @@ const inspection: PreRestoreArchiveInspection = {
     currentPhotoCount: 5,
     netAnimalDelta: 0,
     currentAnimalsNotInIncoming: 0,
+    droppedAnimals: [],
   },
   mergeImpact: {
     newAnimalsToAdd: 2,
@@ -438,6 +439,7 @@ describe('restore preview and commit', () => {
         currentPhotoCount: 7,
         netAnimalDelta: -6,
         currentAnimalsNotInIncoming: 6,
+        droppedAnimals: [],
       },
     };
     renderHub({ initialSection: 'imports', onImportJson });
@@ -462,6 +464,38 @@ describe('restore preview and commit', () => {
     await waitFor(() => expect(onImportJson).toHaveBeenCalledWith(expect.any(String), 'replace'));
   });
 
+  it('names each local animal a replace would drop, with its ARBA number when it has one', async () => {
+    const onImportJson = vi.fn(async () => undefined);
+    inspectionOverride = {
+      ...inspection,
+      fileName: 'old-phone-backup.json',
+      replaceImpact: {
+        currentAnimalCount: 7,
+        currentPhotoCount: 5,
+        netAnimalDelta: -2,
+        currentAnimalsNotInIncoming: 2,
+        droppedAnimals: [
+          { id: 'willow-id', name: 'Willow', registrationNumber: 'NZR-504' },
+          { id: 'clover-id', name: 'Clover', registrationNumber: '' },
+        ],
+      },
+    };
+    renderHub({ initialSection: 'imports', onImportJson });
+
+    const file = new File(['{"animals":[],"settings":{}}'], 'old-phone-backup.json', {
+      type: 'application/json',
+    });
+    const inputs = document.querySelectorAll('input[type="file"]');
+    fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
+
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    expect(region.textContent).toMatch(/2\s+existing local animal\(s\) are not in this backup/);
+    expect(region.textContent).toMatch(/Willow \(NZR-504\)/);
+    expect(region.textContent).toMatch(/Clover/);
+    expect(region.textContent).not.toMatch(/Clover \(\)/);
+    expect(onImportJson).not.toHaveBeenCalled();
+  });
+
   it('does not promise a safety backup when the workspace is empty', async () => {
     const onImportJson = vi.fn(async () => undefined);
     inspectionOverride = {
@@ -472,6 +506,7 @@ describe('restore preview and commit', () => {
         currentPhotoCount: 0,
         netAnimalDelta: 5,
         currentAnimalsNotInIncoming: 0,
+        droppedAnimals: [],
       },
     };
     renderHub({ initialSection: 'imports', onImportJson, snapshot: makeEmptySnapshot() });

@@ -23,6 +23,17 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Ran the Windows installer workflow on main: run 49496763600 failed at the PWA build because workflow-level NODE_ENV=production made npm ci skip devDependencies ('vite' is not recognized); fixed by scoping NODE_ENV to the build step (f6bbbc4e1, landed 0c5add47b). Run 49497538348 compiled Rust and the NSIS .exe, then failed at MSI because WiX rejects the alpha.3 pre-release; fixed with bundle.windows.wix.version 0.1.0.3 (dad5f8c85, landed 4ded958a8). Run 49501968556 on 4ded958a8 succeeded and uploaded windows-installer-nsis, windows-installer-msi and windows-portable-zip.
 - Ref: Run 49501968556 https://github.com/AskKim/A3-5/actions/runs/49501968556 success on main 4ded958a8; artifacts contain The Free Pedigree Project_0.1.0-alpha.3_x64-setup.exe, The Free Pedigree Project_0.1.0-alpha.3_x64_en-US.msi and pedigree-desktop-windows.zip; sizes are on the state page docs/agent/state/windows-installer-build-2026-12-15.md; no release or tag created.
 - Do not repeat: Runtime checks still need a real Windows launch (A4 print measurement, showDirectoryPicker, OCR, camera, Back/Forward); Kim still adds http://127.0.0.1:45871/oauth/callback to the existing Google OAuth client before Google sign-in can be tested.
+### 2026-12-15 03:01 CST — bo
+
+- Did: Viewed the restore preview in the chat browser at 390x844 and 1280x900: Shows tile with count 1 and with No shows, and the replace warning naming Willow (NZR-504) while keeping the count.
+- Ref: Screenshots 01-06 in docs/agent/state/walk-restore-preview-2026-12-15/ are named in docs/agent/state/restore-preview-shows-and-named-drops-2026-12-15.md; no copy or layout fault found, so no code change this turn.
+- Do not repeat: Nothing waits on another author; the docs and screenshots commit lands when main CI is green.
+
+### 2026-12-15 02:44 CST — bo
+
+- Did: Fixed the two restore-truth defects from the 2026-12-15 cold-store walk: the restore preview now lists Shows with its count or No shows, and the replace warning names each local animal it drops by name and ARBA number where present while keeping the count.
+- Ref: Commits ed1650a88 (Shows tile, landed in 4a6f1cc87) and 1c370fd04 (named drops), with state page docs/agent/state/restore-preview-shows-and-named-drops-2026-12-15.md; failing-first tests, 97 focused tests, tsc, build, verify:chunks, verify:gates and audit:docs --check pass.
+- Do not repeat: Nothing waits on another author; the fix 2 branch lands when main CI is green.
 
 ### 2026-12-15 01:10 CST — bo
 
