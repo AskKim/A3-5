@@ -27,14 +27,19 @@ import { activeDataFrom } from './activeSpeciesDataFixture';
 // `pedigree-cards` (share card & breeder showcase) is off in the shipped build, so this suite forces
 // it back on to drive the For-Sale catalog the herd toolbar owns; the shipped absence is asserted in
 // `backupExportSurfaces.render.test.tsx`.
-const { FORCED_MODULES } = vi.hoisted(() => ({ FORCED_MODULES: new Set<string>(['pedigree-cards']) }));
+const { FORCED_MODULES, HIDDEN_MODULES } = vi.hoisted(() => ({
+  FORCED_MODULES: new Set<string>(['pedigree-cards', 'shows', 'e-legs']),
+  HIDDEN_MODULES: new Set<string>(),
+}));
 
 vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
   return {
     ...actual,
     isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
-      FORCED_MODULES.has(id) || actual.isModuleEnabled(config, id),
+      HIDDEN_MODULES.has(id)
+        ? false
+        : FORCED_MODULES.has(id) || actual.isModuleEnabled(config, id),
   };
 });
 
@@ -208,6 +213,7 @@ function rowNames(): string[] {
 
 afterEach(() => {
   cleanup();
+  HIDDEN_MODULES.clear();
   vi.restoreAllMocks();
 });
 
@@ -458,6 +464,24 @@ describe('HerdScreen registry list', () => {
     expect(screen.queryByRole('button', { name: 'Confirm Delete (3)' })).toBeNull();
   });
 
+  it('hides the Bench entry, growth compare and animal growth chart when their modules are hidden', () => {
+    HIDDEN_MODULES.add('bench');
+    renderHerd();
+    expect(screen.queryByRole('button', { name: /^Bench$/ })).toBeNull();
+    cleanup();
+
+    HIDDEN_MODULES.delete('bench');
+    HIDDEN_MODULES.add('growth');
+    renderHerd();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select Cedar' }));
+    expect(screen.getByText('1 Rabbit selected')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Compare Rate of Gain/ })).toBeNull();
+    cleanup();
+
+    renderHerd({ selectedAnimalId: 'a-doe' });
+    expect(screen.queryByRole('button', { name: 'Growth Chart' })).toBeNull();
+  });
+
   it('archives, restores, compares and clears a single checked animal', () => {
     renderHerd();
     const selectCedar = () => screen.getByRole('checkbox', { name: 'Select Cedar' });
@@ -495,6 +519,16 @@ describe('HerdScreen animal page care log', () => {
     expect(screen.getByText('+1 Leg')).toBeTruthy();
     expect(screen.getByText('Respiratory check')).toBeTruthy();
     expect(screen.getByText(/via SubQ/)).toBeTruthy();
+  });
+
+  it('hides the show-leg checkbox and names the journal for weights when shows and e-legs are hidden', () => {
+    HIDDEN_MODULES.add('shows');
+    HIDDEN_MODULES.add('e-legs');
+    renderHerd({ selectedAnimalId: 'a-doe' });
+
+    expect(screen.getByRole('heading', { name: /Weights & Care Journal \(/ })).toBeTruthy();
+    openLogForm();
+    expect(screen.queryByRole('checkbox', { name: /Earned Official Show Leg/ })).toBeNull();
   });
 
   it('says on the show-leg checkbox that the leg saves with the entry', () => {

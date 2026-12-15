@@ -121,20 +121,20 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 725 TypeScript/TSX/CSS files, 248,058 lines.
-- **Tests:** 743 test files, 204,715 lines, run by Vitest.
+- **Source files:** 725 TypeScript/TSX/CSS files, 248,354 lines.
+- **Tests:** 744 test files, 205,600 lines, run by Vitest.
 - **Module split:** 725 non-test modules — 79 reusable framework modules (engine, features, reusable utils) and 646 content-specific modules.
 - **npm scripts:** 128 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 301 | 102,678 |
-| `src/domain/` | 170 | 74,409 |
+| `src/components/` | 301 | 102,905 |
+| `src/domain/` | 170 | 74,467 |
 | `src/storage/` | 48 | 22,136 |
-| `src/hooks/` | 67 | 18,136 |
+| `src/hooks/` | 67 | 18,179 |
 | `src/engine/` | 43 | 12,667 |
-| `src/app/` | 54 | 6,842 |
-| `src/utils/` | 14 | 4,360 |
+| `src/app/` | 54 | 6,827 |
+| `src/utils/` | 14 | 4,343 |
 | `src/features/` | 22 | 2,644 |
 | `src/App.tsx/` | 1 | 1,575 |
 | `src/native/` | 1 | 1,413 |
@@ -220,7 +220,7 @@ and `?route=` deep link all disappear together.
 
 **Route table (generated).**
 
-The table below is generated from `src/components/routes/index.tsx` (the ids), each route module's `label`, `src/domain/deepLinkRoutes.ts` and `MODULE_STATUS`. 25 routes exist; 13 accept an outside `?route=` link.
+The table below is generated from `src/components/routes/index.tsx` (the ids), each route module's `label`, `src/domain/deepLinkRoutes.ts` and `MODULE_STATUS`. 25 routes exist; 14 accept an outside `?route=` link.
 
 A route that is not deep-linkable is reachable by in-app navigation only: a `?route=` for it (or for an id that does not exist) resolves to the dashboard. A `hidden` module loses its route, navigation item, shortcut and deep link together, and the build stops emitting its screen module.
 
@@ -234,7 +234,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `growth` | Growth & Survival Lab | yes | active | `src/components/routes/growth.tsx` | 34 |
 | `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 34 |
 | `tasks` | Tasks | yes | active | `src/components/routes/tasks.tsx` | 41 |
-| `shows` | Shows & Events | no | hidden | `src/components/routes/shows.tsx` | 48 |
+| `shows` | Shows & Events | yes | hidden | `src/components/routes/shows.tsx` | 48 |
 | `calendar` | Calendar | no | hidden | `src/components/routes/calendar.tsx` | 46 |
 | `pedigree` | Pedigree Explorer | yes | active | `src/components/routes/pedigree.tsx` | 58 |
 | `feed` | Feed Ledger | no | hidden | `src/components/routes/feed.tsx` | 44 |
@@ -1363,7 +1363,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.4` | 13 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
 | `lucide-react` | `^1.89.0` | 195 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 264 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `react` | `^19.3.1` | 265 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 12 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |

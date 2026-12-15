@@ -110,8 +110,9 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
             </h1>
 
             <p className="text-xs sm:text-sm text-[var(--workspace-muted)] leading-relaxed">
-              Manage your farm identity, species &amp; unit defaults, appearance, calendar alerts,
-              storage, and quick links to the tools.
+              Manage your farm identity, species &amp; unit defaults, appearance
+              {isAppRouteEnabled('ics-calendar') ? ', calendar alerts' : ''}, storage, and quick links
+              to the tools.
             </p>
           </div>
 
@@ -228,7 +229,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
                   </button>
                 )}
 
-                {onOpenDevelopment && (
+                {isAppRouteEnabled('development') && onOpenDevelopment && (
                   <button
                     type="button"
                     onClick={onOpenDevelopment}

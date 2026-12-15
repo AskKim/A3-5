@@ -33,6 +33,8 @@ export interface WorkspaceShellEffectsDeps {
   isLoading: boolean;
   snapshot: WorkspaceSnapshot | null;
   statusMessage: string | null;
+  /** Changes on every notice, even when the text repeats, so the timer restarts. */
+  statusMessageId: number;
   setStatusMessage: Dispatch<SetStateAction<string | null>>;
   setGoogleAuthConnected: Dispatch<SetStateAction<boolean>>;
   setGoogleUserEmail: Dispatch<SetStateAction<string | null>>;
@@ -58,6 +60,7 @@ export function useWorkspaceShellEffects(deps: WorkspaceShellEffectsDeps): void 
     isLoading,
     snapshot,
     statusMessage,
+    statusMessageId,
     setStatusMessage,
     setGoogleAuthConnected,
     setGoogleUserEmail,
@@ -168,10 +171,11 @@ export function useWorkspaceShellEffects(deps: WorkspaceShellEffectsDeps): void 
     }
   }, [snapshot]);
 
-  // Auto-clear transient status banner after 5s
+  // Auto-clear transient status banner after 5s. A repeated identical notice gets a new id,
+  // so it restarts this timer instead of inheriting the first notice's remaining time.
   useEffect(() => {
     if (!statusMessage) return;
     const timer = setTimeout(() => setStatusMessage(null), 5000);
     return () => clearTimeout(timer);
-  }, [statusMessage, setStatusMessage]);
+  }, [statusMessage, statusMessageId, setStatusMessage]);
 }

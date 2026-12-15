@@ -76,7 +76,7 @@ export function HerdBulkActionBar({
             Tick Sheet (up to 12)
           </button>
 
-          {store.openGrowthCompareForAnimals && (
+          {isAppRouteEnabled('growth') && store.openGrowthCompareForAnimals && (
             <button
               type="button"
               onClick={() => store.openGrowthCompareForAnimals(checkedIds)}

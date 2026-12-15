@@ -549,18 +549,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hides the E-Legs screen and its screen chunk; show records and certificate photos stay in shows, the animal profile keeps its read-only leg summary, and no leg count changes.',
-  },
-  'leg-entry': {
-    id: 'leg-entry',
-    title: 'Leg entry button',
-    summary:
-      'The stub module that owns the E-Legs button on the herd screen. It holds no screen of its own; it is the home for the button until the real leg entry exists.',
-    suite: 'src/components/__tests__/hiddenModuleFieldHomes.render.test.tsx',
-    evidence: 'tested',
-    hideEffect: 'launcher',
-    hideNote:
-      'Hides the E-Legs button on the herd screen and stubs `src/components/herd/LegEntryButton` out of the build. No leg count, show or animal record changes.',
+      'Hides the E-Legs screen and its screen chunk plus the E-Legs button on the herd screen (stubbed out of the build); show records and certificate photos stay in shows, the animal profile keeps its read-only leg summary, and no leg count changes.',
   },
   calendar: {
     id: 'calendar',

@@ -970,7 +970,7 @@ describe('Canvas memory guardrails, OffscreenCanvas probe, sequential hydration 
     );
   });
 
-  it('uses files-only navigator.canShare/share for iOS standalone PWA, ignores AbortError cleanly, and surfaces non-abort errors', async () => {
+  it('uses files-only navigator.share for iOS standalone PWA even when canShare says false, ignores AbortError cleanly, and surfaces non-abort errors', async () => {
     const {
       downloadTextFile,
       isFileShareAbortError,
@@ -1012,7 +1012,7 @@ describe('Canvas memory guardrails, OffscreenCanvas probe, sequential hydration 
         standalone: true,
         canShare: vi.fn((data: ShareData) => {
           canShareCalls.push(data);
-          return Boolean(data.files && data.files.length === 1);
+          return false;
         }),
         share: vi.fn(async (data: ShareData) => {
           shareCalls.push(data);
@@ -1030,7 +1030,7 @@ describe('Canvas memory guardrails, OffscreenCanvas probe, sequential hydration 
         text: 'Ignored on iOS standalone',
       });
       expect(sharedOutcome).toBe('shared');
-      expect(canShareCalls).toHaveLength(1);
+      expect(canShareCalls).toHaveLength(0);
       expect(shareCalls).toHaveLength(1);
       expect(Object.keys(shareCalls[0])).toEqual(['files']);
       expect(shareCalls[0].title).toBeUndefined();
@@ -1059,14 +1059,18 @@ describe('Canvas memory guardrails, OffscreenCanvas probe, sequential hydration 
       expect(cancelledOutcome).toBe('cancelled');
       expect(anchorClickSpy).not.toHaveBeenCalled();
 
-      // 3. When canShare rejects files on iOS standalone PWA, surfaces visible error instead of silent swallow or broken anchor
+      // 3. When the share sheet refuses files on iOS standalone PWA, surfaces visible error instead of silent swallow or broken anchor
+      const refusedShareCalls: ShareData[] = [];
       vi.stubGlobal('navigator', {
         userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15',
         platform: 'iPhone',
         maxTouchPoints: 5,
         standalone: true,
         canShare: vi.fn(() => false),
-        share: vi.fn(async () => {}),
+        share: vi.fn(async (data: ShareData) => {
+          refusedShareCalls.push(data);
+          throw new Error('Files are not supported');
+        }),
       });
 
       await expect(
@@ -1077,6 +1081,8 @@ describe('Canvas memory guardrails, OffscreenCanvas probe, sequential hydration 
           title: 'Pedigree',
         })
       ).rejects.toThrow(/iOS Home Screen/i);
+      expect(refusedShareCalls).toHaveLength(1);
+      expect(Object.keys(refusedShareCalls[0])).toEqual(['files']);
       expect(anchorClickSpy).not.toHaveBeenCalled();
 
       // 4. Desktop/non-iOS anchor download fallback revokes blob: immediately if click() fails

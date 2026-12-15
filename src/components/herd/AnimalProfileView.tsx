@@ -660,14 +660,16 @@ export function AnimalProfileView({
               View photo
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => onOpenPedigreeForAnimal(activeAnimal.id)}
-            className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
-          >
-            <GitFork className="w-3.5 h-3.5" aria-hidden="true" />
-            Pedigree Tree
-          </button>
+          {isAppRouteEnabled('pedigree') && (
+            <button
+              type="button"
+              onClick={() => onOpenPedigreeForAnimal(activeAnimal.id)}
+              className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <GitFork className="w-3.5 h-3.5" aria-hidden="true" />
+              Pedigree Tree
+            </button>
+          )}
           {isAppRouteEnabled('cage-cards') && (
           <button
             type="button"

@@ -33,6 +33,35 @@ import {
 
 /** Legs needed for a Grand Champion certificate. */
 const GC_LEG_TARGET = 3;
+
+/** One plain sentence for a show whose results are dated after today. */
+export const SHOW_RESULTS_FUTURE_DATE_MESSAGE =
+  'Results cannot be saved for a show dated after today.';
+
+const SHOW_DATE_YMD = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Refuses results on a future show date; an upcoming show with no results is fine. */
+export function showResultsAfterTodayMessage(
+  eventDateIso: string,
+  todayIso: string,
+  hasResults: boolean
+): string | null {
+  if (!hasResults) return null;
+  const event = (eventDateIso || '').trim();
+  const today = (todayIso || '').trim();
+  if (!SHOW_DATE_YMD.test(event) || !SHOW_DATE_YMD.test(today)) return null;
+  return event > today ? SHOW_RESULTS_FUTURE_DATE_MESSAGE : null;
+}
+
+/** True when this animal has a recorded show result with a judge's name. */
+export function hasShowWithJudgeResult(animalId: string, shows: ShowEvent[] = []): boolean {
+  if (!animalId) return false;
+  return shows.some((show) =>
+    (show.results ?? []).some(
+      (result) => result.animalId === animalId && Boolean((result.judgeName || '').trim())
+    )
+  );
+}
 /** Attachment cap per show result. */
 export const MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT = 6;
 

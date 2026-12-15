@@ -1373,7 +1373,7 @@ export function HerdScreen({
                 </button>
               )}
 
-              {onOpenBench && (
+              {isAppRouteEnabled('bench') && onOpenBench && (
                 <button
                   type="button"
                   onClick={onOpenBench}
@@ -1385,10 +1385,10 @@ export function HerdScreen({
                 </button>
               )}
 
-              {/* The button belongs to the `leg-entry` stub module, which is hidden today; it
-                  returns on its own when that module comes back (Kim, 2026-12-13). */}
+              {/* The button belongs to the `e-legs` module, which is hidden today; one switch
+                  turns on the E-Legs screen and this Herd door together. */}
               {onOpenELegs && (
-                <ModuleOwned moduleId="leg-entry" label="Leg entry">
+                <ModuleOwned moduleId="e-legs" label="E-Legs">
                   <LegEntryButton onOpen={onOpenELegs} />
                 </ModuleOwned>
               )}

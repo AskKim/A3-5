@@ -70,7 +70,7 @@ export function SpeciesCagesHeader({
             </span>
           </div>
           <p className="text-xs text-[var(--workspace-muted)]">
-            Visual hutch-row board, feedlot links &amp; QR cage cards
+            {`Visual hutch-row board${isAppRouteEnabled('feed') ? ', feedlot links' : ''}${isAppRouteEnabled('qr-codes') ? ' & QR cage cards' : ''}`}
             {shouldShowOverCapacityAlert && (
               <span className="ml-1.5 font-semibold text-[var(--workspace-danger)] font-mono tabular-nums">
                 · {overCapacityCount} over capacity
@@ -81,7 +81,7 @@ export function SpeciesCagesHeader({
                 · {maintenanceDueOrOverdue} maint due
               </span>
             )}
-            {lowFeedPens > 0 && (
+            {isAppRouteEnabled('feed') && lowFeedPens > 0 && (
               <span className="ml-1.5 font-semibold text-[var(--workspace-terracotta)] font-mono tabular-nums">
                 · {lowFeedPens} low feed
               </span>

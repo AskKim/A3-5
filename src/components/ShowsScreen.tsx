@@ -50,6 +50,7 @@ import {
   MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT,
   mergeEnteredAnimalIdsWithResults,
   normalizeShowResults,
+  showResultsAfterTodayMessage,
 } from '../domain/showResults';
 import {
   buildShowDocumentFileName,
@@ -114,6 +115,7 @@ export function ShowsScreen({
   const [showPhotoBusyAnimalId, setShowPhotoBusyAnimalId] = useState<string | null>(null);
   const [showPhotoError, setShowPhotoError] = useState<string | null>(null);
   const [showFormError, setShowFormError] = useState<string | null>(null);
+  const [showDateError, setShowDateError] = useState<string | null>(null);
   const [eLegLightbox, setELegLightbox] = useState<{
     imageUrl: string;
     title: string;
@@ -140,6 +142,7 @@ export function ShowsScreen({
     setPendingShowWithdrawalWarning(null);
     setShowPhotoError(null);
     setShowFormError(null);
+    setShowDateError(null);
     setShowEditorOpen(false);
   }, []);
 
@@ -168,6 +171,7 @@ export function ShowsScreen({
     setShowIncludeArchivedEntries(false);
     setShowPhotoError(null);
     setShowFormError(null);
+    setShowDateError(null);
     setPendingShowWithdrawalWarning(null);
     setShowEditorOpen(true);
   };
@@ -198,6 +202,7 @@ export function ShowsScreen({
     setShowIncludeArchivedEntries(hasArchived);
     setShowPhotoError(null);
     setShowFormError(null);
+    setShowDateError(null);
     setPendingShowWithdrawalWarning(null);
     setShowEditorOpen(true);
   };
@@ -386,13 +391,27 @@ export function ShowsScreen({
   const validateShowDraft = (): boolean => {
     if (!showName.trim()) {
       setShowFormError('Add a show name to save.');
+      setShowDateError(null);
       return false;
     }
     if (!showDateIso) {
       setShowFormError('Pick the show date first.');
+      setShowDateError(null);
       return false;
     }
     setShowFormError(null);
+    const enteredIds = showAnimalIds.slice(0, 50);
+    const rawResults = enteredIds
+      .map((id) => showResultsByAnimalId[id])
+      .filter((r): r is ShowAnimalResult => Boolean(r));
+    const cleanResults = normalizeShowResults(rawResults, { dropEmpty: true });
+    const dateError = showResultsAfterTodayMessage(
+      showDateIso,
+      today,
+      cleanResults.length > 0
+    );
+    setShowDateError(dateError);
+    if (dateError) return false;
     return true;
   };
 
@@ -674,7 +693,11 @@ export function ShowsScreen({
                 showSanction={showSanction}
                 setShowSanction={setShowSanction}
                 showDateIso={showDateIso}
-                setShowDateIso={setShowDateIso}
+                setShowDateIso={(value) => {
+                  setShowDateIso(value);
+                  setShowDateError(null);
+                }}
+                showDateError={showDateError}
                 showDeadlineIso={showDeadlineIso}
                 setShowDeadlineIso={setShowDeadlineIso}
                 showNotes={showNotes}

@@ -203,44 +203,13 @@ says `Grand Champion #GC-20418 (1 leg)`. Both are promises the screen does not k
 
 ### What failed, worst first — findings and register rows
 
-1. **Open, high — deleting a show loses awards, judge notes and show legs with one unlabeled
-   click and no confirmation.** On `Shows & Events` the trash icon's aria-label is `Remove
-   Heartland Fall Classic`; there is no visible label, no confirm dialog, and after deletion the
-   only notice is `Show removed.`. The show's award (`BOB`), judge (`M. Rivera`) and show leg all
-   disappeared; the keeper is never told what goes with the show. **Register row:
-   `decision-shows-delete-confirm`.**
-2. **Open, high — the E-Legs screen has no door unless the separate `leg-entry` stub is also
-   on.** With `shows` and `e-legs` active (the two names a keeper would reasonably pick for
-   “Shows and the legs module”), the Herd shows no E-Legs button and the E-Legs screen has no
-   other door. Turning on `leg-entry` makes the Herd toolbar show `E-Legs`. **Register row:
-   `decision-shows-elegs-door-and-certificate-entry`.**
-3. **Open, high — one leg can be counted twice.** `Log a leg` increments `Animal.legsCount` via
-   the care-log action, and a show result's `Legs Earned` also applies a delta to the same field;
-   `computeAnimalShowSummary` then takes the max over that additive field. One leg recorded on
-   Heartland's result plus the same leg/date logged in E-Legs displayed `2/3 legs to GC (1
-   judge)` and `67% toward 3-leg GC`. The header sentence says “highest of the imported count,
-   show legs and logged legs”, which the store does not compute. **Register row:
-   `decision-shows-legs-count-rule`.**
-4. **Open, high — Grand Championship and “GC Eligible” accept numbers with no show and no judge
-   check.** Typing `3` in `Show Legs Won` with `Shows: 0` gave `GC Eligible (3/3)` and `100%`; the
-   code only checks `effectiveLegs >= GC_LEG_TARGET`; typing `GC-20418` in `Grand Champion #`
-   with 0 shows and 1 leg gave `Grand Champion #GC-20418 (1 leg)`, while the E-Legs header still
-   said `0 at 3 legs or more`. The GCH award toggle is also treated as Grand Champion. **Register
-   row: `decision-shows-gc-eligibility-and-copy`.**
-5. **Open, medium — E-Legs `Add certificate` silently enters an animal in a show it was not
-   entered in.** The picker defaults to `sortedShows[0]` when the animal has no entered show, the
-   form says `slots left for this animal at this show` without saying the animal is not on the
-   string, and saving the photo changed the show card to add `Show Walk Doe (SW-001)` with `1
-   E-Leg Vault`. **Register row:
-   `decision-shows-elegs-door-and-certificate-entry`.**
-6. **Open, medium — Shows and E-Legs do not update the address bar.** While `Shows & Events` was
-   open the URL stayed `/dashboard/`; while E-Legs was open it stayed `/herd/`. Reloading E-Legs
-   opened the Herd instead; the keeper loses their place on refresh and cannot bookmark the
-   screen. **Register row: `decision-shows-module-routes-address`.**
-7. **Open, medium — show results accept a future event date.** `Heartland Fall Classic` was dated
-   `Dec 20, 2026` while the device's local date was `Dec 14, 2026`; the app accepted and showed
-   `BOB`, `Judge: M. Rivera` and a leg for that future show with no warning. (The show editor’s
-   native required checks caught blank `Show Name *` and `Event Date *`.)
+1. **Fixed `56b6e153e` — deleting a show no longer loses awards, judge notes and show legs in silence.** `SpeciesShowsList` now gives the delete control the visible label `Remove` and, when a show holds any typed result, refuses the press with one inline `role="alert"` sentence naming every record that would be lost, ending `keep the show instead.` (a show with no results still deletes in one press). Proof: `showDeleteLossMessage` in `src/components/speciesDashboard/SpeciesShowsList.tsx`; the refusal and empty-show tests in `src/components/__tests__/showsScreen.render.test.tsx` failed first, then passed; screenshots `docs/agent/state/shows-awards-legs-fixes-2026-12-15/390-shows-delete-refusal.png` and `1280-shows-delete-refusal.png`; focused suite 215 passed across 16 files on the merged tree (`origin/main` `41338ace9`, then `ad351e1b0`), `npx tsc --noEmit`, `npm run build`, `npm run verify:chunks` and `npm run verify:gates` green. **Register row: `decision-shows-delete-confirm`.** Landed `cdc3c0287`.
+2. **Fixed `56b6e153e` — `e-legs` now owns the Herd E-Legs door; one switch is enough.** The button sits in `ModuleOwned moduleId="e-legs"` and `MODULE_MOUNTED_PANELS['e-legs']`, the `leg-entry` stub is retired from the module ids, status, panels, Admin reference, changelog, crosstalk, keep-off and field-home rules, and the route-door row now names `gatedBy: 'e-legs'`. With only `e-legs` active and `shows` hidden, the Herd showed `E-Legs` and opened the screen; with `e-legs` off, no button. Proof: `src/components/__tests__/hiddenModuleFieldHomes.render.test.tsx` (Herd door test failed first, then passed), `src/domain/__tests__/routeDoors.test.ts`, `src/components/__tests__/moduleGating.render.test.tsx`; screenshots `390-herd-elegs-door.png` and `1280-herd-elegs-door.png`; focused suite, tsc, build, chunks and gates green. **Register row: `decision-shows-elegs-door-and-certificate-entry`.** Landed `cdc3c0287`.
+3. **Fixed `56b6e153e` — a leg logged from E-Legs is stored once and counted once.** `addCareLogAction` in `src/hooks/workspaceStore/useCareLogActions.ts` no longer increments `Animal.legsCount` for `showLegEarned`; the care log is the stored record and `computeAnimalShowSummary` in `src/domain/showResults.ts` is the one count rule that reads it beside show legs. Proof: `src/hooks/__tests__/careLogActions.test.ts` (`stores a logged leg without adding it to Animal.legsCount, and the summary counts it once beside a show leg`, red first, then green), `src/hooks/__tests__/taskAndCareLogWrites.test.tsx`, `src/domain/__tests__/showResults.test.ts`; in the browser the show result leg plus the same leg/date logged in E-Legs stayed `1/3 legs to GC (1 judge)` at 390 × 844 and 1280 × 900 (`390-elegs-one-leg-counted-once.png`, `1280-elegs-one-leg-counted-once.png`); focused suite, tsc, build, chunks and gates green. **Register row: `decision-shows-legs-count-rule`.** Landed `cdc3c0287`.
+4. **Fixed `56b6e153e` — a new Grand Champion number or a changed GC Eligible leg count is refused with one sentence beside the field unless the animal has a recorded show with a judge.** `grandChampionEntryMessage` and `showLegsEntryMessage` in `src/domain/models/animalEditorGuards.ts` return `Record a show with a judge before adding a Grand Champion number.` or `Record a show with a judge before claiming GC Eligible.`; `AnimalEditorModal` shows it as a `role="alert"` with `aria-invalid` and `aria-describedby` and refuses Save, while unchanged imported values still save when another field is edited and a recorded show with a judge allows `3`. Proof: `src/components/herd/__tests__/editorValidation.test.ts` and `src/components/__tests__/animalEditor.deep.render.test.tsx` (refusal tests failed first, then passed); `HerdOverlays` passes the species shows into the editor; screenshots `390-animal-editor-gc-refusal.png`, `1280-animal-editor-gc-refusal.png`, `390-animal-editor-legs-refusal.png`, `1280-animal-editor-legs-refusal.png`; focused suite, tsc, build, chunks and gates green. **Register row: `decision-shows-gc-eligibility-and-copy`.** Landed `cdc3c0287`.
+5. **Fixed `56b6e153e` — `Add certificate` offers only shows the animal is entered in and never enters it in another show.** `ELegsScreen` filters both the upload picker and the first default to shows whose `enteredAnimalIds` or results include the animal; with none, the button is disabled and the row says `Enter this animal in a show before adding a certificate.` Saving keeps the show's string unchanged. Proof: tests in `src/components/__tests__/eLegsScreen.render.test.tsx` (`offers only shows the animal is entered in...`, `does not let an animal in no show add a certificate`, red first, then green), plus the upload flow tests in `src/components/__tests__/componentsScreenResiduals.test.tsx`; browser showed only the entered Heartland show in the picker (`390-elegs-entered-only-show.png`, `1280-elegs-entered-only-show.png`) and a disabled button with the sentence on the unentered animal (`390-elegs-no-show-refusal.png`, `1280-elegs-no-show-refusal.png`); focused suite, tsc, build, chunks and gates green. **Register row: `decision-shows-elegs-door-and-certificate-entry`.** Landed `cdc3c0287`.
+6. **Fixed `56b6e153e` — Shows and E-Legs now update the address bar and survive a reload.** `shows` and `e-legs` are in `DEEP_LINKABLE_ROUTE_NAMES`, with matching `ROUTE_DESCRIPTIONS`, prerender copy, sitemap rows, Android `DEEP_LINKABLE_ROUTES` mirror, and quoted-key parsing in the reflow route readers; navigating writes `/shows/` and `/e-legs/`. Proof: tests in `src/domain/__tests__/deepLinkRoutes.test.ts`, `src/domain/__tests__/routePaths.test.ts`, `src/app/__tests__/routeHeadMetadata.test.ts` and `src/hooks/__tests__/workspaceStoreIntegration.test.tsx` failed first (4 failures) then passed; in the browser Herd → E-Legs moved the URL to `/e-legs/` and reload stayed on E-Legs, and `/shows/` loaded directly; focused suite 215 passed across 16 files on the merged tree (`origin/main` `41338ace9`, then `ad351e1b0`), tsc, build, chunks and gates green. **Register row: `decision-shows-module-routes-address`.** Landed `cdc3c0287`.
+7. **Fixed `56b6e153e` — results for a show dated after today are refused beside the Event Date field, while an upcoming show with no results still saves.** `SHOW_RESULTS_FUTURE_DATE_MESSAGE` and `showResultsAfterTodayMessage` in `src/domain/showResults.ts` return `Results cannot be saved for a show dated after today.`; `ShowsScreen` validates clean results against `today` and `SpeciesShowFieldsGrid` shows the sentence with `role="alert"`, `aria-invalid` and `aria-describedby`. Proof: tests in `src/domain/__tests__/showResults.test.ts` and `src/components/__tests__/showsScreen.render.test.tsx` (future date with BOB refused, upcoming no-results show saved) failed first, then passed; screenshots `390-shows-future-results-refusal.png` and `1280-shows-future-results-refusal.png`; focused suite, tsc, build, chunks and gates green. Landed `cdc3c0287`.
 8. **Open, low–medium — a show with no animals saves with no marker.** `County Fair Empty` saved
    normally, had no `0 entered` line and looked like any show card minus animal rows; a keeper
    cannot see at a glance that the show has no string. `Location / Fairgrounds` is also optional
@@ -273,6 +242,8 @@ says `Grand Champion #GC-20418 (1 leg)`. Both are promises the screen does not k
     and `Open Shows & Events` button.
 14. **Low copy observation — empty `Breed`/`Variety` renders `Doe · · DOB Unset`** in the animal
     profile header (double dot). Not fixed; listed so the copy pass sees it.
+
+Findings 8–11 and 14 are not touched by this change; finding 11 and findings 9–10 were skipped as briefed.
 
 ### Decisions left for Kim (register rows)
 

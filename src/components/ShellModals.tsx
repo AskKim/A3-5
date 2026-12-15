@@ -41,6 +41,7 @@ export const HelpDocumentationModal = lazyNamedRoute<
 
 import { ROUTES } from './routes';
 import { normalizeCalendarSyncSettings } from '../domain/models';
+import { evaluateSetupState } from '../domain/onboarding';
 // Types come through the facade, never the store module: a component that imported it directly
 // skipped the seam `verify:facades` exists to keep (and pulled the root shell into the layer check).
 import type {
@@ -52,7 +53,7 @@ import { RouteErrorBoundary, RouteLoadingFallback } from '../utils/lazyRoute';
 
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { ArrowRight, X } from 'lucide-react';
-import { Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
 
 const ShortcutsHelpDialog = lazyNamedRoute<{
   dialogRef: React.RefObject<HTMLDivElement | null>;
@@ -103,6 +104,12 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
     snapshot,
     store,
   } = deps;
+  // C15: before setup finishes, the Getting Started wizard owns the screen. Herd from the phone or
+  // desktop nav sets the picker flag; close it at once so the picker never stacks over the setup card.
+  const gettingStartedOpen = evaluateSetupState(snapshot).needsGettingStarted;
+  useEffect(() => {
+    if (gettingStartedOpen && showHerdSpeciesPicker) setShowHerdSpeciesPicker(false);
+  }, [gettingStartedOpen, showHerdSpeciesPicker, setShowHerdSpeciesPicker]);
   return (
     <>
       <StorageWarningBanner />
@@ -236,7 +243,7 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
       )}
 
       {/* Select Livestock Species Before Entering Herd from Home */}
-      {showHerdSpeciesPicker && (
+      {showHerdSpeciesPicker && !gettingStartedOpen && (
         <div
           ref={herdPickerModalRef}
           tabIndex={-1}

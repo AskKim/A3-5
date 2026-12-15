@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HerdBulkActionBar } from '../herd/HerdBulkActionBar';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import { makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+import { clearSandboxModuleOverrides, setSandboxModuleOverride } from '../../app/moduleHiderIds';
 
 function renderBar(overrides: Partial<Parameters<typeof HerdBulkActionBar>[0]> = {}) {
   const spy = {
@@ -41,7 +42,10 @@ function renderBar(overrides: Partial<Parameters<typeof HerdBulkActionBar>[0]> =
   return { ...spy, ...view };
 }
 
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  clearSandboxModuleOverrides();
+});
 
 describe('HerdBulkActionBar', () => {
   it('names the selection and its count', () => {
@@ -69,6 +73,13 @@ describe('HerdBulkActionBar', () => {
     expect(spy.openBatchPrintPreview).toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: /Compare Rate of Gain/ }));
     expect(spy.openGrowthCompareForAnimals).toHaveBeenCalledWith(['a-1', 'a-2']);
+  });
+
+  it('hides Compare Rate of Gain when growth is hidden', () => {
+    setSandboxModuleOverride('growth', 'hidden');
+    renderBar();
+
+    expect(screen.queryByRole('button', { name: /Compare Rate of Gain/ })).toBeNull();
   });
 
   it('opens the tick sheet for the selection', () => {
