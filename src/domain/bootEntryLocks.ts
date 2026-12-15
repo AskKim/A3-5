@@ -18,7 +18,10 @@ export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
   'src/main.tsx': 'b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc',
   // Re-pinned 2026-12-14 for `4ad9636b8` (fix(save): show a short save-failure line where the save
   // was made): that commit added one import of `SaveFailureLine` and one render of it in App.tsx.
+  // Re-pinned 2026-12-15 for NAV-UNIFY-1 (with the owner's word): the shell Settings button no
+  // longer turns into a green Back on Settings, so the screen's shared Back to All Species is the
+  // one way back. 69,572 -> 69,380 bytes.
   // The lock itself is unchanged — same three files, still enforced; only the bytes moved.
-  'src/App.tsx': 'ab5ce8117b0c0a64062be86145078e188c1e3aff4384743800c4141cd8b76597',
+  'src/App.tsx': 'aabb3d23044ed815363d167e44500daae13863029f7209dcc0c1d47e3fd89f14',
   'index.html': 'ad0d834cb2b4cc05c23554e939322a468e8d460613b459c817b7cd716e705b83',
 };

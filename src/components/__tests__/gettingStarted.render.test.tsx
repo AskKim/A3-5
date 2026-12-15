@@ -17,6 +17,9 @@ import {
 
 type CompleteFn = (choice: GettingStartedChoice) => void | Promise<void>;
 
+const STEP_ONE_EXPLANATION =
+  'Name your farm so it appears on your dashboard and printed pedigrees, and you can change it any time in Settings.';
+
 function renderScreen(
   overrides: {
     onComplete?: CompleteFn & ReturnType<typeof vi.fn>;
@@ -82,10 +85,25 @@ describe('GettingStartedScreen', () => {
     );
   });
 
+  // SETUP-HEADING-STACK-1: step 1 stacked two display headings ("Welcome to The Free Pedigree
+  // Project" and "Name your farm") before the first field. Step 1 now keeps one heading and puts
+  // one plain sentence under it that says what the step asks for and why.
+  it('shows one heading and one plain explanation sentence on step 1', () => {
+    renderScreen();
+    const headings = screen.getAllByRole('heading');
+    expect(headings).toHaveLength(1);
+    expect(headings[0].textContent?.trim()).toBe('Welcome to The Free Pedigree Project');
+    expect(screen.queryByRole('heading', { name: 'Name your farm' })).toBeNull();
+
+    const explanation = screen.getByText(STEP_ONE_EXPLANATION);
+    expect(explanation.tagName).toBe('P');
+    expect(STEP_ONE_EXPLANATION.match(/[.!?]/g)).toHaveLength(1);
+  });
+
   it('puts the Been here before? helper above the wizard card', () => {
     renderScreen();
     const trigger = screen.getByRole('button', { name: 'Been here before?' });
-    const card = screen.getByRole('heading', { name: 'Name your farm' }).closest('div');
+    const card = screen.getByText(STEP_ONE_EXPLANATION).closest('div');
 
     expect(trigger.closest('header')).toBeTruthy();
     expect(card).toBeTruthy();
@@ -104,7 +122,8 @@ describe('GettingStartedScreen', () => {
     expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: "I'm new — set me up" }));
 
-    expect(await screen.findByRole('heading', { name: 'Name your farm' })).toBeTruthy();
+    expect(await screen.findByText(STEP_ONE_EXPLANATION)).toBeTruthy();
+    expect(screen.getAllByRole('heading')).toHaveLength(1);
     expect((screen.getByLabelText(/^Name$/i) as HTMLInputElement).value).toBe('Copper Creek');
     expect(onComplete).not.toHaveBeenCalled();
   });

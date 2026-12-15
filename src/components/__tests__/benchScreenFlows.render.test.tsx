@@ -239,7 +239,9 @@ describe('BenchScreen queue and filters', () => {
         /Add active or junior rabbit records in the Herd Registry to start sequential cage-side entry\./
       )
     ).toBeTruthy();
-    fireEvent.click(screen.getAllByRole('button', { name: 'Back to Rabbit Hub' }).at(-1)!);
+    // One shared back control on the screen: no second back button in the empty card.
+    expect(document.querySelectorAll('[data-back-control]')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Rabbit Hub' }));
     expect(onBackToHub).toHaveBeenCalled();
   });
 });
@@ -490,9 +492,14 @@ describe('BenchScreen navigation and failures', () => {
     expect(document.body.textContent).toMatch(/1 \/ 3 logged this session/);
   });
 
-  it('returns to the hub from the header', () => {
+  it('returns to the hub from the shared back control at the top-left of the header', () => {
     const { onBackToHub } = renderBench();
-    fireEvent.click(screen.getByRole('button', { name: 'Rabbit Hub' }));
+    const back = screen.getByRole('button', { name: 'Back to Rabbit Hub' });
+    expect(back.getAttribute('data-back-control')).toBe('');
+    expect(back.className).toContain('min-h-[44px]');
+    const heading = screen.getByRole('heading', { name: /Bench · Rabbit/ });
+    expect(back.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(back);
     expect(onBackToHub).toHaveBeenCalledTimes(1);
   });
 });

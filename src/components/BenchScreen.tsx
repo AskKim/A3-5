@@ -16,7 +16,6 @@
 import {
   AlertTriangle,
   Archive,
-  ArrowLeft,
   Check,
   CheckCircle2,
   ChevronLeft,
@@ -37,6 +36,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { BackControl } from './BackControl';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import {
   buildWithdrawalByAnimalMap,
@@ -502,14 +502,7 @@ export function BenchScreen({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={onBackToHub}
-                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{speciesProfile.name} Hub</span>
-              </button>
+              <BackControl place={`${speciesProfile.name} Hub`} onBack={onBackToHub} />
               <span className="text-[11px] font-mono uppercase tracking-wide px-2 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-semibold">
                 Quick Updates
               </span>
@@ -806,13 +799,6 @@ export function BenchScreen({
                 Reset Bench Filters
               </button>
             )}
-            <button
-              type="button"
-              onClick={onBackToHub}
-              className="min-h-[40px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
-            >
-              Back to {speciesProfile.name} Hub
-            </button>
           </div>
         </section>
       ) : (

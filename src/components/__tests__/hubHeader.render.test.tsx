@@ -55,6 +55,16 @@ describe('HubHeader', () => {
     expect(screen.getByRole('tab', { name: /03 · Exporters/ })).toBeTruthy();
     expect(screen.getByRole('tab', { name: /01 · System Backup/ })).toBeTruthy();
   });
+
+  it('puts the shared Back to Settings control at the top-left of the header', () => {
+    const { container } = renderHub();
+    expect(container.querySelectorAll('[data-back-control]')).toHaveLength(1);
+    const back = screen.getByRole('button', { name: 'Back to Settings' });
+    expect(back.className).toContain('min-h-[44px]');
+    const heading = screen.getByRole('heading', { name: 'Import / Export Hub' });
+    expect(back.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /App Settings/ })).toBeNull();
+  });
 });
 
 describe('HubHeader section tabs', () => {
