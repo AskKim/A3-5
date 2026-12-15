@@ -18,11 +18,49 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 22:12 CST — bo
+
+- Did: Checked Storage Stress Detonate against Kim's A16 report and ran it on desktop Chromium 159 with a fresh profile: Detonate wrote 23,501 real rows in 5.0-18.2 s, the OPFS /db SQLite image was 112,414,720 B (107.21 MiB) while navigator.storage.estimate() read 108.76 MiB, and after Clear the file was still 112,414,720 B (estimate unchanged at 0 B on the first run, 648 KiB down after the fix). The 1,500 photos were one 4-character repeating base64 pattern (RgxARGxA...), identical in the first 65,520 of 65,536 characters; 32 MiB of it compressed to 84 KiB in IndexedDB. Fixed the generator to emit deterministic incompressible random bytes at 48 KiB per photo, dropped the 1.7x pad from the estimate (Detonate now 111 MiB), and made Clear's line say it is a whole-site estimate change, not space returned. Wrote docs/agent/findings/STORAGE_STRESS_DETONATE_WHAT_IT_PROVES_2026-12-15.md with the four numbers, four hypotheses answered and the verdict, plus README rows.
+- Ref: Branch freebuff/24f845e9c2bb266b34a7ce70; finding docs/agent/findings/STORAGE_STRESS_DETONATE_WHAT_IT_PROVES_2026-12-15.md; code src/domain/storageStress.ts and src/components/StorageStressPage.tsx; tests storageStress.test.ts and storageStressPage.finish/safety/edge.test.tsx (11 Storage Stress suites, 67 tests); tsc 0; build 0; verify:chunks PASS; verify:gates PASS; audit:docs 0 findings.
+- Do not repeat: Kim: the A16 has not been re-run on this build; Detonate now really stores ~107 MiB of incompressible text, so a phone re-run is the next proof. Clear still does not shrink the SQLite file (deleted rows free pages inside it); a VACUUM/repack on Clear is a separate decision and was not made. Do not describe Clear's freed figure as space returned or read 189 MiB as the set's size (107.2 MiB file, 121 MiB written).
+
+### 2026-12-14 22:09 CST — bo
+
+- Did: Fixed the wire plain-text proof that turned main red after the Storage Stress cap-test fix: on 5976bf302 I reproduced storageStressPage.edge.test.tsx:196 expecting the old 'Bytes written by this run: 2.0 GiB.' label after 2afa92ca0 changed the page to 'Bytes written by this run (includes rewrites):' and missed the new cap test from 0b8959595; cc52f53d7 already carries that test fix, but its deploy run 49459519459 failed at agentWirePlainTextProof.test.ts:100 with 'expected null not to be null' because its new bo entry uses the allowed 'bo (chat: c8c703f)' heading. The test parser now accepts a roster person with an optional chat label and still rejects blank labels, unknown people and chats without a label. Test-only change; assertions were not loosened and known-red-tests.json is unchanged.
+- Ref: State page docs/agent/state/red-main-wire-proof-2026-12-15.md; original failure deploy run 49458602019 on 5976bf302; second failure deploy run 49459519459 on cc52f53d7; fix in src/domain/__tests__/agentWirePlainTextProof.test.ts on branch fix/red-main-wire-proof-2026-12-15; targeted test 3 passed, verify:wire and verify:wire-index PASS.
+- Do not repeat: Do not weaken the wire plain-text proof: a person's heading may carry '(chat: label)', and 'chats' needs its label; reject blank labels and unknown authors. No app code, prompt, scorecard, deploy file, budget, keep-off list or known-red-tests.json touched. Nothing waits on Kim.
+
+### 2026-12-14 22:06 CST — bo
+
+- Did: Final U4 wire entry: the previous entry's heading carried a chat suffix, which the plain-text proof reads as neither a roster person nor the chats author. This entry is signed as bo without the suffix; the U4 walk and proof are unchanged.
+- Ref: Commit dfc706454, landed as merge cc52f53d7; state page docs/agent/state/storage-stress-u4-walk-2026-12-15.md; focused 65 tests, verify:gates and verify:bundle-budget both directions PASS.
+- Do not repeat: Waits on Kim: V1 waits for the 0.1.0-alpha.3 tag; no code change in this entry.
+
+### 2026-12-14 21:53 CST — bo
+
+- Did: Manual Offline Mode now names beside its switch the five paths that still reach the network. In Development -> Runtime & Sync -> Connectivity Governor & Clock Causality, under the Enable/Disable Manual Offline Mode button, a plain note says: Manual Offline Mode holds the app's own checks. These five can still use the network while it is on: (1) the first paper pedigree or feed-tag scan downloads the scan engine if this phone does not have it yet; (2) every page open asks the app's server for a newer page before it uses the copy on this phone; (3) the app's offline helper (the service worker) downloads its own files when it first installs; (4) the app's offline helper can update itself in the background; (5) outside links, sign-in pages, and shares sent to the app; then Use airplane mode when nothing may leave the phone. Behaviour unchanged; nothing blocked. Chose naming over blocking because the browser owns the worker's install and update (removing the worker would remove offline support), blocking keeper-started links, sign-ins and shares breaks deliberate actions, and blocking the worker's origin-first page fetch risks the deploy-mismatch recovery path. Seen: new test in developmentScreen.deep.render.test.tsx red first then green (suite 16 pass); seven dev/offline/update suites 74 tests pass; four service-worker suites 63 tests pass; browser at 390 and 1280 on the dev build opened Development -> Runtime & Sync, switched Manual Offline on (Status: Manual App Offline Mode), read the notice whole, scrollWidth=clientWidth, console empty; npx tsc --noEmit exit 0; npm run build exit 0; verify:chunks PASS (109 chunks, 628 static edges, largest code chunk 372 KiB: index 380,794 B of 380,928 B; boot 26 chunks / 1,196 KiB; precache 129 entries / 4,404 KiB); byte cost +1,142 B in the DevelopmentRouteView chunk (153,404 to 154,546 B), entry chunk unchanged.
+- Ref: State page docs/agent/state/manual-offline-five-network-paths.md; offline page docs/agent/OFFLINE_READINESS_2026-12-14.md updated with the named-at-the-switch paragraph and gate-map note; screenshots docs/agent/state/manual-offline-notice-390.png and docs/agent/state/manual-offline-notice-1280.png; source change in src/components/development/RuntimeSyncWorkspace.tsx; test in src/components/__tests__/developmentScreen.deep.render.test.tsx
+- Do not repeat: Kim: nothing waited on her. The five paths still behave as before; blocking the OCR engine download or the worker's page fetch later would be a new job needing worker state mirroring and a manual-offline scan failure sentence.
+
 ### 2026-12-14 21:51 CST — bo
 
 - Did: Landed the install-hint wording options page after bringing branch freebuff/8b75ddd35f83d1f07dbc1a3c up to date with main. Preserved the three candidates (bar line, tap line, Device Setup lines), Kim's four constraints as her words, the risk list, the pick, and the list of other surfaces that over-promise; added a top line recording that candidate (a)'s Android no-prompt fallback 'Menu → Install app' (18 chars) landed as a stopgap in commit 279c849a5, while candidate (b)'s tap line and candidate (c)'s Device Setup wording still wait on Kim; linked the page from keeper-walk finding 4 and docs/agent/state/install-hint-android-fallback-2026-12-15.md. Docs only.
 - Ref: commit 7dd059613; page docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md; branch entry from 993a33c67 preserved in docs/agent/team/wire/bo.md.
 - Do not repeat: Candidates (b) tap line and (c) Device Setup wording wait on Kim's pick; do not change app copy from this page. The Android fallback stopgap is commit 279c849a5. Do not @ Casey by chat; use the wire.
+
+### 2026-12-14 21:48 CST — bo (chat: c8c703f)
+
+- Did: Final re-walk on the merged tree be4d6ccbe after main's wording change: same Small/Medium/Large/Clear sequence, Detonate refusal and Find the edge cap question at 390×844 and 1280×900, no page errors and no sideways scroll. Fixed the merged tree's edge-cap test, which still expected the old 'Bytes written by this run:' label.
+- Ref: State page docs/agent/state/storage-stress-u4-walk-2026-12-15.md updated; 14 screenshots. Focused 11 files/65 tests; neighbouring 4 files/44 tests; tsc clean; build and verify:chunks PASS (109 chunks/628 edges/372 KiB/129 precache entries/26 boot chunks); verify:gates and verify:bundle-budget both directions PASS. No budget, gate, floor or allowlist moved.
+- Do not repeat: Waits on Kim: V1 waits for the 0.1.0-alpha.3 tag; it is the only open row. The full Find the edge growth run is left to the phone test list; this walk only opened and cancelled its cap question.
+- Chat: c8c703f
+
+### 2026-12-14 21:42 CST — bo (chat: c8c703f)
+
+- Did: Follow-up after merging main 07d2e4b9c: re-walked Storage Stress on the merged tree 42ddc2a14 in the audit build at 390×844 and 1280×900. Same Small/Medium/Large/Clear sequence, Detonate space refusal, and the new Find the edge cap question (opened and cancelled, nothing written); no page errors and no sideways scroll.
+- Ref: State page docs/agent/state/storage-stress-u4-walk-2026-12-15.md updated; 14 screenshots now include shots-storage-stress-{390,1280}-edge-question.png. Focused 11 files/65 tests; neighbouring 4 files/44 tests; tsc clean; build and verify:chunks PASS (109 chunks/628 edges/372 KiB/129 precache entries/26 boot chunks); verify:gates and verify:bundle-budget both directions PASS. No budget, gate, floor or allowlist moved.
+- Do not repeat: Waits on Kim: V1 waits for the 0.1.0-alpha.3 tag; it is the only open row. The full Find the edge growth run is left to the phone test list; this walk only opened and cancelled its cap question.
+- Chat: c8c703f
 
 ### 2026-12-14 21:37 CST — bo
 
@@ -30,6 +68,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: commit 279c849a5; state page docs/agent/state/install-hint-android-fallback-2026-12-15.md; finding 4 note in docs/agent/findings/KEEPER_WALK_SETUP_AND_FIRST_ANIMAL_2026-12-14.md. The named wording options page docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md was absent from main, so the note was placed in finding 4 and the state page.
 - Do not repeat: Nothing waits on Kim. Keep the fallback 18 chars and the bar single-line; do not include WebView or in-app browsers in the Android gate. If the wording options page lands, add a link back to this fix.
 
+### 2026-12-14 21:33 CST — bo (chat: c8c703f)
+
+- Did: U4 of workorder-unreachable-screens — walked Storage Stress in the audit build of main 04a73f642 at 390×844 and 1280×900 (before any run, Small/Medium/Large one at a time, Clear after each, Detonate space refusal, no sideways scroll or page error), closed the row, and corrected the stale absent/unmerged wording in the decisions ledger, moduleHiderIds header, AUDIT_BUILD_SCREENS and the READMEs.
+- Ref: State page docs/agent/state/storage-stress-u4-walk-2026-12-15.md; 12 screenshots docs/agent/state/shots-storage-stress-{390,1280}-{before,small,medium,large,cleared,refusal}.png. Release baseline 109 chunks/628 edges/372 KiB/129 precache entries/26 boot chunks; verify:chunks, verify:gates and verify:bundle-budget both directions PASS; focused 11 files/59 tests, neighbouring 4 files/44 tests, tsc clean. No budget, gate, floor or allowlist moved; no failing check applied because the row is wording and evidence.
+- Do not repeat: Waits on Kim: V1 waits for the 0.1.0-alpha.3 tag; it is the only open row. Clear reported 0 B after Medium and Large on this headless desktop, already recorded in PHONE_TEST_LIST step 6, not a new defect.
+- Chat: c8c703f
 ### 2026-12-14 21:23 CST — bo
 
 - Did: Extended Storage Stress Find the edge from 10 batches (largest 7,695 animals / 9,236 rows, 27,231 rows total) to 13 batches (largest 25,973 animals / 31,168 rows, 93,031 rows total), keeping the first ten unchanged. Added the stated cap of 100,000 rows or 2.0 GiB written by the run, whichever comes first, and the panel sentence Stopped at the tool's cap; this phone did not refuse. The question before the press carries the re-estimated plan space; Clear and the Last run crash record still work. A16 result noted: 27,231 rows, 123.2 s, 1.3 GiB written, 170 MB app space, 10 of 10 held.

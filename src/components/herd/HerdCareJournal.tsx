@@ -272,7 +272,7 @@ export function HerdCareJournal({
                 checked={logShowLeg}
                 onChange={(e) => setLogShowLeg(e.target.checked)}
               />
-              <span>Earned Official Show Leg (+1 leg)</span>
+              <span>Earned Official Show Leg (+1 leg) — saved with this entry</span>
             </label>
           </div>
           <input
