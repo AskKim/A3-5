@@ -160,13 +160,16 @@ was touched.
 | Build | Keeper entry | Bytes | Room under 380,928 B | Delta |
 | --- | --- | --- | --- | --- |
 | Fresh `origin/main` `e50f9cc38` (before) | `index-jSv5SkYg.js` | 379,713 B | 1,215 B | — |
-| This branch `848378b93` (after) | `index-C0nOqbbb.js` | 379,713 B | **1,215 B** | **0 B** |
+| This branch `848378b93` (after fix) | `index-C0nOqbbb.js` | 379,713 B | **1,215 B** | **0 B** |
+| Merged landing tree after fresh main `a14ae2276` at `122cc9060` (docs `656e2414b`) | `index-BOawKVM8.js` | 379,636 B | **1,292 B** | −77 B vs the older main baseline; other chats' landed commits also reduced the entry |
 
 `verify:bundle-budget` passes both directions. The new sentence and foreground listener sit in
-the lazy `SettingsRouteView-*.js` chunk (134,180 B), not in the keeper entry; the entry hash
-changed only because it names the changed shared `storageProtection` chunk, and its byte size
-did not grow. Keeper boot remains 25 chunks / 1212 KiB; dev preview boot remains 1217 KiB under
-its unchanged 1213 + 4 KiB ceiling.
+the lazy `SettingsRouteView-*.js` chunk (134,180 B at `848378b93`; 133,868 B on the merged tree),
+not in the keeper entry; the entry hash changed only because it names the changed shared
+`storageProtection` chunk, and its byte size did not grow against the job's baseline. Keeper boot
+remains 25 chunks / 1212 KiB; dev preview boot remains 1217 KiB under its unchanged 1213 + 4 KiB
+ceiling. Merged-tree `verify:chunks`: keeper 107 chunks, 626 static edges, boot 25 / 1212 KiB;
+dev preview 114 chunks, 669 edges, boot 25 / 1217 KiB.
 
 ### Tests and checks
 
@@ -186,7 +189,8 @@ its unchanged 1213 + 4 KiB ceiling.
   delta 0; dev preview boot 1217 KiB).
 - `npm run verify:chunks` PASS; `npm run verify:gates` PASS; `npm run audit:docs -- --check`
   PASS with 0 findings.
-- `npm run build` (keeper) PASS; keeper entry `index-C0nOqbbb.js`, 379,713 B.
+- `npm run build` (keeper) PASS; branch entry `index-C0nOqbbb.js`, 379,713 B; merged-tree
+  entry `index-BOawKVM8.js`, 379,636 B (room 1,292 B).
 - No real phone, deployed Pages build or cloud-browser UI walk was done in this job; the changed
   wording was exercised in jsdom tests and console evidence, not photographed.
 
@@ -200,6 +204,9 @@ its unchanged 1213 + 4 KiB ceiling.
 `docs/agent/findings/KEEPER_WALK_SETUP_AND_FIRST_ANIMAL_2026-12-14.md`.
 
 **Line references (current after `848378b93`; baseline line references are from `e50f9cc38`):**
+
+Note: `AdminBuildStamp.tsx:49` imports the storage helpers through the app port
+`src/app/ports/storageProtection.ts` (a thin re-export) so `verify:layers` stays green.
 
 | Claim | Where |
 | --- | --- |
