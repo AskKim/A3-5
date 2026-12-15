@@ -29,6 +29,13 @@ marker, newest first.
 - Do not repeat: No decision needed; nothing from Kim. The keeper build hides the Cages module so the built button reads Save & Next Animal; the cage variant uses the same notice path.
 - Chat: BENCH-SAVE-NEXT-1
 
+### 2026-12-15 14:13 CST — chats (chat: UPDATE-CHECK-STALE-1)
+
+- Did: Fixed UPDATE-CHECK-STALE-1 in the About build stamp: it compares the deployed commit and entry from a cache-busted, network-only build.json, says 'A new version is ready. Reload to update.' when newer, says 'Could not check' on a failed or unreadable check, and reloads onto a fresh address so the panel shows the deployed build id and time. Red-first tests added; tsc, touched tests, verify:gates, build, verify:chunks, verify:bundle-budget and 390/1280 browser looks passed.
+- Ref: Commit 95fcd6048, landed on main as f0d197008 (merge 113775b9b). Deploy runs 781-799 still fail at Run domain unit tests, so the dev site still serves the 12:02 build BgdWjW-J.
+- Do not repeat: The dev site has not published since 12:02 CST because the deploy workflow fails on domain unit tests; that is separate from this fix and needs the red test fixed. Kim should reload the dev app after a green deploy.
+- Chat: UPDATE-CHECK-STALE-1
+
 ### 2026-12-15 13:51 CST — chats (chat: freebuff-kit-autocreate)
 
 - Did: Fixed KIT-AUTOCREATE-1 red-first: stillborn kits stay a count unless the species setting recordStillbornOffspring is on (Deceased with birth date), offered kit count is survivors/weaned never live plus stillborn, saving shows Added N kits to the herd with a Herd button and kit counts on breeding and hub pairing rows, the dialog says its rows are quick placeholders with a Herd button and spells out inherited breed and colour/variety, existing kits are kept on count changes. Added SQLite v17 species column, migration/round-trip tests, species editor checkbox; verified at 390x844 and 1280x900 on built dist.
