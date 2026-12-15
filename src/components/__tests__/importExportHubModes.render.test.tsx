@@ -1180,3 +1180,36 @@ describe('cold store preferences and fallbacks', () => {
     );
   });
 });
+
+describe('ImportExportHubScreen — the section a keeper chose', () => {
+  it('brings that section into view when the hub opens on it', () => {
+    const scrollIntoView = vi.fn();
+    const originalScrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
+    try {
+      renderHub({ initialSection: 'imports' });
+      // At 390 the header and the telemetry strip push the first import door to y 1155, below an
+      // 844 px screen, so the section the keeper chose is brought into view (keeper walk finding 5,
+      // 2026-12-14).
+      expect(
+        scrollIntoView.mock.instances.some(
+          (element) => (element as HTMLElement).id === 'hub-sections-panel'
+        )
+      ).toBe(true);
+    } finally {
+      Element.prototype.scrollIntoView = originalScrollIntoView;
+    }
+  });
+
+  it('leaves the unified view at the top of the page', () => {
+    const scrollIntoView = vi.fn();
+    const originalScrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
+    try {
+      renderHub();
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    } finally {
+      Element.prototype.scrollIntoView = originalScrollIntoView;
+    }
+  });
+});

@@ -242,10 +242,17 @@ export function ImportExportHubScreen({
   const platformBridge = usePlatformBridge();
   const baseId = useId();
   const [sectionView, setSectionView] = useState<ImportExportHubSection>(initialSection);
+  /** The region the section tabs control: the chosen section is brought into view inside it. */
+  const sectionPanelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (initialSection && initialSection !== 'all') {
       setSectionView(initialSection);
+      // The header and the telemetry strip push the chosen section's first door below a phone's
+      // first screen (the import doors measured y 1155 against an 844 px screen at 390), so the
+      // section the keeper asked for is brought into view. No copy and no layout change; the
+      // unified view is left at the top (keeper walk finding 5, 2026-12-14).
+      sectionPanelRef.current?.scrollIntoView?.({ block: 'start' });
       onConsumedInitialSection?.();
     }
   }, [initialSection, onConsumedInitialSection]);
@@ -606,11 +613,12 @@ export function ImportExportHubScreen({
       {/* One panel region: the section tabs above control it, whichever section (or all of them)
           it holds, and it is named by the tab that is selected. */}
       <div
+        ref={sectionPanelRef}
         id="hub-sections-panel"
         role="tabpanel"
         aria-labelledby={`hub-tab-${activeSection}`}
         tabIndex={-1}
-        className="space-y-6"
+        className="space-y-6 scroll-mt-4"
       >
       {/* =================================================================== */}
       <HubSyncPanel

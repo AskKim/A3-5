@@ -41,6 +41,11 @@
  *   4. ADVICE — a row quoting a test total older than the newest total the repo records is
  *      reported, not failed. Over a full sweep this repo has moved 2,324 -> 2,331 tests in a day,
  *      so a stale total is normal drift; a red gate on normal drift is a gate people disable.
+ *   5. REPORT — for every plan with an open row, the report prints the commands those rows cite, so a
+ *      reader can re-run a number without reading the plan, and names an open row that quotes a figure
+ *      with no command beside it by file and line (ledger row B2). Both are report lines: a figure this
+ *      gate cannot re-measure is never a hard failure, and a plan whose rows cite no command yet is a
+ *      young plan, not a broken one.
  *
  * Test totals are the one number with no machine-written home yet: the coverage run prints them and
  * nothing stores them, so the newest total is read from the plans themselves, which is what a chat
@@ -52,6 +57,12 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import {
+  bareFigure,
+  citedCommands,
+  planCommandLines,
+  type PlanCommandSummary,
+} from './plan-freshness-report.ts';
 
 const PLANS_DIR = 'docs/plans';
 const BUDGET_FILE = 'scripts/chunk-budget.json';
@@ -95,6 +106,8 @@ const VERBOSE = args.includes('--verbose');
 const problems: string[] = [];
 const advice: string[] = [];
 const checked: string[] = [];
+/** One entry per plan that still has an open row: what its rows cite (B2's report lines). */
+const planSummaries: PlanCommandSummary[] = [];
 let rowsRead = 0;
 
 const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
@@ -275,6 +288,9 @@ for (const file of plans) {
     `${file}: ${lines.filter((line) => STATUS_ROW.test(line)).length} row(s) at ${SHALLOW ? 'shallow clone, no first commit' : createdAt?.slice(0, 7) ?? 'unknown'}`
   );
 
+  let openRows = 0;
+  const planCommands: string[] = [];
+
   for (let index = 0; index < lines.length; index += 1) {
     const row = STATUS_ROW.exec(lines[index]);
     if (!row) continue;
@@ -282,6 +298,19 @@ for (const file of plans) {
     const state = row[1];
     const body = row[2];
     const where = `${relative}:${index + 1}`;
+
+    if (state !== 'DONE') {
+      openRows += 1;
+      for (const command of citedCommands(body)) {
+        if (!planCommands.includes(command)) planCommands.push(command);
+      }
+      const bare = bareFigure(body);
+      if (bare !== null) {
+        advice.push(
+          `${where} quotes "${bare}" with no command beside it — name the command that prints it, so the next chat can re-run the number instead of trusting it`
+        );
+      }
+    }
 
     for (const token of tokensIn(state === 'DONE' ? '' : body)) {
       const measured = measurements[token.name.toLowerCase()];
@@ -341,6 +370,10 @@ for (const file of plans) {
       }
     }
   }
+
+  if (openRows > 0) {
+    planSummaries.push({ file: relative, openRows, commands: planCommands });
+  }
 }
 
 /* --------------------------------------------------------------- 5. report */
@@ -348,6 +381,9 @@ for (const file of plans) {
 if (VERBOSE) {
   for (const line of checked) console.log(`[verify:plan-freshness] read ${line}`);
 }
+
+// The commands each open plan cites, so a reader can re-run a number without reading the plan (B2).
+for (const line of planCommandLines(planSummaries)) console.log(line);
 
 // Advice is capped: a plan naming the files it will create is normal, and a wall of notes is how a
 // useful gate gets ignored. The count stays in the last advice line so nothing is hidden.
