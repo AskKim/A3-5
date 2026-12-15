@@ -336,17 +336,19 @@ describe('PedigreeScreen subject navigation', () => {
     expect(screen.queryByText(/swipe edges to scroll page/)).toBeNull();
   });
 
-  it('drills into an ancestor, shows the trail and steps back through it', () => {
+  it('drills into an ancestor and steps back with the shared back control', () => {
     const handlers = renderPedigree();
 
     fireEvent.click(screen.getByRole('button', { name: sire.name }));
     expect(handlers.onSelectSubject).toHaveBeenCalledWith(sire.id);
 
-    const trail = screen.getByRole('navigation', { name: 'Pedigree trail' });
-    expect(within(trail).getByRole('button', { name: kit.name })).toBeTruthy();
-    expect(within(trail).getByRole('button', { name: sire.name })).toBeTruthy();
+    // No trail bar below the chart: the shared control on the top bar names where it goes.
+    expect(screen.queryByRole('navigation', { name: 'Pedigree trail' })).toBeNull();
+    const back = screen.getByRole('button', { name: `Back to ${sire.name}` });
+    expect(back.getAttribute('data-back-control')).toBe('');
+    expect(back.className).toContain('min-h-[44px]');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    fireEvent.click(back);
     expect(handlers.onSelectSubject).toHaveBeenCalledWith(sire.id);
   });
 

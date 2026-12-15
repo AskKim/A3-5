@@ -14,7 +14,6 @@
  */
 
 import {
-  ArrowLeft,
   Bold,
   BookOpen,
   Calendar,
@@ -32,6 +31,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
+import { BackControl } from './BackControl';
 import { formatReadableDate, SpeciesProfile, todayDateIso } from '../domain/models';
 import {
   applyMemoFormatAction,
@@ -212,17 +212,13 @@ export function SpeciesMemoScreen({
       <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1 min-w-0">
-            <button
-              type="button"
-              onClick={() => {
+            <BackControl
+              place={`${speciesProfile.name} Hub`}
+              onBack={() => {
                 flushSaveNow(true);
                 onBackToHub();
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] transition-colors min-h-[24px] px-1 -mx-1"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              Back to {speciesProfile.name} Hub
-            </button>
+            />
             <h1
               id="page-title"
               className="font-display text-2xl sm:text-3xl font-semibold tracking-tight"

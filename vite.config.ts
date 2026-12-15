@@ -1011,6 +1011,21 @@ export default defineConfig(() => {
                 priority: 13,
               },
               {
+                // `BackControl` (NAV-UNIFY-1) is one shared control imported by eight keeper screens.
+                // Left on its own rolldown made it its own chunk and added ten static edges (eight
+                // importers plus the icon and React chunks), pushing the dev preview over its edge
+                // ceiling. It rides in `SaveFailureNotice` instead: five of the eight screens
+                // already import that lazy chunk, it already imports the React vendor chunk, and the
+                // arrow is inlined so no icon edge is added. Three new edges, no new chunk, no boot
+                // byte (SaveFailureNotice is lazy).
+                name: 'SaveFailureNotice',
+                // `saveFailureScope` has `SaveFailureNotice` as its only importer, so it rides along
+                // (as it did when left automatic) and does not split into a chunk of its own.
+                test: /[\\/]src[\\/]components[\\/](?:BackControl|SaveFailureNotice)\.tsx$|[\\/]src[\\/]components[\\/]saveFailureScope\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 13,
+              },
+              {
                 // The sample herd, its purge tool and the database health analyzer: lazy-only code.
                 // Every door to them is an `await import()` (Getting Started, Reload Sample Data,
                 // Diagnostics, the pre-restore inspector), so this chunk loads only when a keeper

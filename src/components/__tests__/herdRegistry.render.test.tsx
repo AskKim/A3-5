@@ -583,7 +583,7 @@ describe('HerdScreen animal page care log', () => {
   it('renders the animal page with its withdrawal banner, care history and weight trend', () => {
     renderHerd({ selectedAnimalId: 'a-doe' });
 
-    expect(screen.getByRole('button', { name: /Back to Rabbit Herd/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Back' }).getAttribute('data-back-control')).toBe('');
     expect(screen.getByText(/Active Medication Withdrawal/)).toBeTruthy();
     expect(screen.getAllByText(/Oxytetracycline/).length).toBeGreaterThan(0);
     expect(screen.getByLabelText(/Weight trend chart from/)).toBeTruthy();

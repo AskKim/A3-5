@@ -18,7 +18,6 @@ import type { PedigreeScreenProps } from './pedigree/pedigreeTypes';
 import { usePedigreeScreenBindings } from './pedigree/usePedigreeScreenBindings';
 import { PedigreeControlsPanel } from './pedigree/PedigreeControlsPanel';
 import { PedigreeCanvas } from './pedigree/PedigreeCanvas';
-import { PedigreeBreadcrumb } from './pedigree/PedigreeBreadcrumb';
 import { PedigreeOffspringStrip } from './pedigree/PedigreeOffspringStrip';
 import { PedigreeFounderAnalytics } from './pedigree/PedigreeFounderAnalytics';
 import { PedigreeLinkParentDialog } from './pedigree/PedigreeLinkParentDialog';
@@ -49,7 +48,6 @@ export function PedigreeScreen(props: PedigreeScreenProps) {
           are on screen before the chart. */}
       <PedigreeControlsPanel {...bindings} />
       <PedigreeCanvas {...bindings} />
-      <PedigreeBreadcrumb {...bindings} />
       <PedigreeOffspringStrip {...bindings} />
       <PedigreeFounderAnalytics {...bindings} />
       <PedigreeLinkParentDialog {...bindings} />
