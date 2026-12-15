@@ -679,7 +679,7 @@ describe('Low-RAM export streaming & OPFS /tmp staging for all exports', () => {
     }
   });
 
-  it('stages small (<512 KB) .HTM downloads, streamed JSON chunks, and Web Share payloads through OPFS /tmp and cleans up immediately', async () => {
+  it('stages small (<512 KB) .HTM downloads and streamed JSON chunks through OPFS /tmp, shares from memory, and cleans up', async () => {
     vi.useFakeTimers();
     const {
       downloadTextChunks,
@@ -735,7 +735,7 @@ describe('Low-RAM export streaming & OPFS /tmp staging for all exports', () => {
       expect(revokedUrls).toHaveLength(1);
       expect(opfsMock.dirs.get('tmp')?.size).toBe(0);
 
-      // 2. shareTextFileOrDownload stages through OPFS /tmp and cleans up immediately on share resolve
+      // 2. shareTextFileOrDownload shares the in-memory File and leaves no OPFS /tmp file behind
       const shareSpy = vi.fn(async () => {});
       vi.stubGlobal('navigator', {
         canShare: vi.fn(() => true),

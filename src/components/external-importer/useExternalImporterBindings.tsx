@@ -121,6 +121,22 @@ export function describeExternalImportFailure(
   }
 }
 
+/** What one merge receipt shows: rows added, rows matched and rows skipped. */
+export interface ExternalImportReceipt {
+  platformName: string;
+  rowsAdded: number;
+  rowsMatched: number;
+  rowsSkipped: number;
+}
+
+/** Rows in a table that named no animal and were left behind by the reader. */
+export function countSkippedImportRows(preview: PlatformImportPreview): number {
+  return preview.diagnostics.reduce((total, table) => {
+    if (table.classification !== 'animals' || typeof table.animalsRead !== 'number') return total;
+    return total + Math.max(0, table.rowCount - table.animalsRead);
+  }, 0);
+}
+
 export type ExternalImporterBindings = ReturnType<typeof useExternalImporterBindings>;
 export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
   const {
@@ -129,6 +145,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     deviceCapabilityAssessment,
     externalOcrPreview = null,
     onClearExternalOcrPreview,
+    nativeCsvSeed = null,
     availablePlatformIds,
     onCommitImport,
   } = props;
@@ -295,7 +312,10 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     speciesOptionRefs.current[speciesActiveIndex]?.scrollIntoView?.({ block: 'nearest' });
   }, [speciesMenuOpen, speciesActiveIndex]);
 
-  const handleStageFiles = async (fileList: FileList | null) => {
+  const handleStageFiles = async (
+    fileList: FileList | null,
+    options?: { replaceStaged?: boolean }
+  ) => {
     if (!fileList || fileList.length === 0) return;
     setParseError(null);
     // A file picked for this importer is a new attempt: the restore door's refusal, if one is on
@@ -303,7 +323,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     props.onImportAttempted?.();
     let stagedFileName = '';
     try {
-      const stagedCount = stagedArchives.length;
+      const stagedCount = options?.replaceStaged ? 0 : stagedArchives.length;
       if (stagedCount + fileList.length > MAX_EXTERNAL_IMPORT_FILES) {
         setParseError(
           `You can stage up to ${MAX_EXTERNAL_IMPORT_FILES} import files at once to protect mobile memory.`
@@ -311,7 +331,9 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
         return;
       }
 
-      let cumulativeBytes = stagedArchives.reduce((sum, item) => sum + item.bytes.byteLength, 0);
+      let cumulativeBytes = options?.replaceStaged
+        ? 0
+        : stagedArchives.reduce((sum, item) => sum + item.bytes.byteLength, 0);
       for (let i = 0; i < fileList.length; i++) {
         const f = fileList[i];
         const isZip = f.name.toLowerCase().endsWith('.zip');
@@ -346,7 +368,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
       }
       onClearExternalOcrPreview?.();
       setStagedArchives((prev) => {
-        const next = [...prev];
+        const next = options?.replaceStaged ? [] : [...prev];
         for (const add of additions) {
           const dupIdx = next.findIndex((x) => x.fileName === add.fileName);
           if (dupIdx >= 0) next[dupIdx] = add;
@@ -359,6 +381,25 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
       setParseError(describeExternalImportFailure('stage', stagedFileName, err));
     }
   };
+
+  // The native door in 2A hands the app's own roster CSV here: it opens the spreadsheet reader and
+  // replaces any earlier staged files, so the keeper reviews and merges it in this one panel.
+  const lastNativeCsvSeedRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!nativeCsvSeed || lastNativeCsvSeedRef.current === nativeCsvSeed.key) return;
+    if (!platformImporters.some((entry) => entry.id === 'universal-pedigree')) return;
+    lastNativeCsvSeedRef.current = nativeCsvSeed.key;
+    setSelectedPlatformId('universal-pedigree');
+    setCsvColumnMapping({});
+    setConflictSelections({});
+    setArchiveOverrides({});
+    const file = nativeCsvSeed.file;
+    const list = { 0: file, length: 1, item: () => file } as unknown as FileList;
+    void handleStageFiles(list, { replaceStaged: true });
+  }, [nativeCsvSeed, platformImporters]);
+
+  const [importReceipt, setImportReceipt] = useState<ExternalImportReceipt | null>(null);
+  const dismissImportReceipt = () => setImportReceipt(null);
 
   const [archivePreview, setArchivePreview] = useState<PlatformImportPreview | null>(null);
   const [previewParseError, setPreviewParseError] = useState<string | null>(null);
@@ -662,6 +703,15 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
           : preview;
 
       const summary = await onCommitImport(previewToCommit, optimizedPhotos, conflictSelections);
+      const applied = summary ?? null;
+      setImportReceipt({
+        platformName: applied?.platformName?.trim() || preview.platformName,
+        rowsAdded:
+          applied?.animalCount ??
+          Math.max(0, preview.animals.length - preview.matchedExistingAnimalsCount),
+        rowsMatched: preview.matchedExistingAnimalsCount,
+        rowsSkipped: countSkippedImportRows(preview),
+      });
       setStagedArchives([]);
       setCsvColumnMapping({});
       setConflictSelections({});
@@ -780,5 +830,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     handleCsvColumnSelectionChange,
     handleCommit,
     hasImportableRecords,
+    importReceipt,
+    dismissImportReceipt,
   };
 }

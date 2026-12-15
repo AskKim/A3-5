@@ -225,7 +225,10 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
   },
   {
     id: 'formal-pedigree-htm',
-    name: 'Formal Pedigree (.HTM / PDF)',
+    // The card shows its format once, in the badge (`.HTM`), and the button names the file it writes.
+    // PDF is not a file this exporter makes — the browser's print dialog makes it — so the heading
+    // does not name one. `src/domain/__tests__/exporterLabelsMatchFiles.test.ts` holds that rule.
+    name: 'Formal Pedigree',
     formatExtension: '.HTM',
     category: 'pedigree_document',
     targetPlatform: 'Browser / Print PDF',

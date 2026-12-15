@@ -31,6 +31,7 @@ import type {
 import {
   PLANNED_EXTERNAL_SCHEMA_TARGETS,
 } from '../../domain/exporters/registry';
+import { exporterButtonText } from '../../domain/exporters/exporterLabels';
 import {
   isAnimalArchived,
   isSameSpecies,
@@ -323,13 +324,15 @@ export function ExportersSection({
                     <span>
                       {isBusy
                         ? `Exporting ${exp.name}...`
-                        : isSpeciesRequired
-                        ? `Export ${resolvedBinderSpecies} ${exp.name} (${exp.formatExtension})`
-                        : `Export ${
-                            exporterSpeciesScope && exp.scopeMode !== 'single_animal'
-                              ? `${exporterSpeciesScope} `
-                              : ''
-                          }${exp.name} (${exp.formatExtension})`}
+                        : exporterButtonText(
+                            exp.name,
+                            exp.formatExtension,
+                            isSpeciesRequired
+                              ? `${resolvedBinderSpecies} `
+                              : exporterSpeciesScope && exp.scopeMode !== 'single_animal'
+                                ? `${exporterSpeciesScope} `
+                                : ''
+                          )}
                     </span>
                   </button>
                   {disabledReason && (
