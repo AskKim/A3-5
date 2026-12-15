@@ -131,12 +131,17 @@ export function HerdCareJournal({
   // with no weight is a record the growth chart can never place: refuse it here, in words, and
   // leave every typed entry in place. Nothing is written until a number the app can read arrives.
   const [weightRefusal, setWeightRefusal] = useState(false);
+  // The heading counts the journal entries this panel holds. A spreadsheet weight sits on the
+  // animal with no date, so it is no entry and is not claimed by this number.
+  const journalEntryLabel = `${activeAnimalLogs.length} ${
+    activeAnimalLogs.length === 1 ? 'entry' : 'entries'
+  }`;
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-semibold">
-            Weights, Show Legs &amp; Care Journal ({activeAnimalLogs.length})
+            Weights, Show Legs &amp; Care Journal ({journalEntryLabel})
           </h3>
         </div>
 
