@@ -566,58 +566,42 @@ async function sharePayloadOrDownload(params: {
     return 'downloaded';
   }
 
-  const staged = shouldBypassOpfsForIosGesture(payload)
-    ? null
-    : await stagePayloadInOpfsTmp('share', filename, payload);
-  let handedOffToDownload = false;
+  // Build the shared File from the same text/bytes the save path writes, not from a staged OPFS
+  // temp file. On Windows navigator.share() resolves when the share popup opens, before the chosen
+  // target reads the bytes; deleting the staged temp file then hands the target a 0-byte file.
+  const shareBlob = toDirectBlob(payload, mimeType);
+  const shareResult = await tryShareFileViaWebShare(filename, shareBlob, mimeType);
 
-  try {
-    const shareBlob =
-      staged && typeof Blob !== 'undefined' && staged.blob instanceof Blob
-        ? staged.blob
-        : toDirectBlob(payload, mimeType);
-    const shareResult = await tryShareFileViaWebShare(filename, shareBlob, mimeType);
-
-    if (shareResult.status === 'shared') {
-      return 'shared';
-    }
-    if (shareResult.status === 'cancelled') {
-      return 'cancelled';
-    }
-    if (shareResult.status === 'error') {
-      const msg =
-        shareResult.error instanceof Error && shareResult.error.message
-          ? shareResult.error.message
-          : 'Web Share request failed.';
-      emitDiagnostic({
-        level: 'warn',
-        category: 'storage',
-        message: `Web Share failed for "${filename}": ${msg}`,
-        error: shareResult.error,
-      });
-      if (iosPwa) {
-        throw new Error(
-          `Could not share "${filename}" from the iOS Home Screen app (${msg}). Open in Safari or try again.`
-        );
-      }
-    } else if (iosPwa) {
+  if (shareResult.status === 'shared') {
+    return 'shared';
+  }
+  if (shareResult.status === 'cancelled') {
+    return 'cancelled';
+  }
+  if (shareResult.status === 'error') {
+    const msg =
+      shareResult.error instanceof Error && shareResult.error.message
+        ? shareResult.error.message
+        : 'Web Share request failed.';
+    emitDiagnostic({
+      level: 'warn',
+      category: 'storage',
+      message: `Web Share failed for "${filename}": ${msg}`,
+      error: shareResult.error,
+    });
+    if (iosPwa) {
       throw new Error(
-        `This iOS Home Screen app context cannot share "${filename}" directly. Open this page in Safari to download or share.`
+        `Could not share "${filename}" from the iOS Home Screen app (${msg}). Open in Safari or try again.`
       );
     }
-
-    const downloadBlob = staged ? staged.blob : toDirectBlob(payload, mimeType);
-    const stagedName = staged ? staged.fileName : null;
-    handedOffToDownload = true;
-    await dispatchBlobDownloadAndCleanup(filename, downloadBlob, stagedName, mimeType);
-    return 'downloaded';
-  } finally {
-    const opfs = activeWebFileRuntime.opfsTemp;
-    if (staged && !handedOffToDownload && opfs) {
-      opfs.unmarkActive(staged.fileName);
-      await opfs.remove(staged.fileName);
-    }
+  } else if (iosPwa) {
+    throw new Error(
+      `This iOS Home Screen app context cannot share "${filename}" directly. Open this page in Safari to download or share.`
+    );
   }
+
+  await triggerBlobDownloadWithOpfsScratchpad(filename, payload, mimeType);
+  return 'downloaded';
 }
 
 /** Shares a text file when possible, otherwise downloads it. */
