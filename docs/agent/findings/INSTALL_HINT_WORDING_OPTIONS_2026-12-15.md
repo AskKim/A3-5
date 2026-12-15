@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Last-Edited Timestamp:** 2026-12-15
 
-**Settled on main:** Kim delegated the pick, and Bo's call took the full set (a) + (b) + (c), which landed on `main` in commit `4810bbe73`. The settled bar line is `Install app` on Android with a prompt, and iPhone keeps `Share → Add to Home Screen`. Candidate (a)'s short Android no-prompt fallback `Menu → Install app` (18 characters) landed earlier in commit `279c849a5`. The full set now fills the bar, the tap line and the Device Setup card. See **Which candidate goes where** below.
+**Settled on main:** Kim delegated the pick, and Bo's call took the full set (a) + (b) + (c), which landed on `main` in commit `4810bbe73`. The settled bar line is `Install app` on Android with a prompt, and iPhone keeps `Share → Add to Home Screen`. Candidate (a)'s short Android no-prompt fallback `Menu → Install app` (18 characters) landed earlier in commit `279c849a5`. Commit `248542b6b` later moved the tap note into the page flow under the header, where it replaces the bar. The full set now fills the bar, the tap line and the Device Setup card. See **Which candidate goes where** below.
 
 ## PART 1 — FOR HUMANS
 
@@ -25,18 +25,19 @@ the browser install prompt is available.
 
 | Surface | What it says today | Where |
 | --- | --- | --- |
-| Phone bar, prompt available | Button `Install app` (11 characters); hover `title` (line 100) is the candidate (b) Android prompt line: `Installing the app adds it to your Home screen and helps this browser keep your herd. It also works offline. The browser can still clear its storage, so keep an exported backup.`; X button `Dismiss install offer` | `src/components/PwaInstallBanner.tsx` lines 81–85, 100, 103, 119–127; `src/components/InstallTapNotice.tsx` lines 13–14 |
-| iPhone bar | Visible span `Share → Add to Home Screen` (26 characters, not a button); hover `title` (line 106) is the candidate (b) iPhone line: `Tap Share, then Add to Home Screen. Opening from the icon helps Safari keep your herd; Safari clears site data for a tab it has not seen for about 7 days. It also works offline. Safari can still clear its storage, so keep an exported backup.` | `src/components/PwaInstallBanner.tsx` lines 82, 105–108; `src/components/InstallTapNotice.tsx` lines 15–16 |
-| Android bar, prompt unavailable | Button `Menu → Install app` (18 characters); hover `title` (line 113) is the candidate (b) Android menu line: `Open the browser menu and choose Install app (or Add to Home screen → Install). Installing helps Chrome keep your herd and works offline. The browser can still clear its storage, so keep an exported backup.` **Live today:** `src/App.tsx` line 704 calls `shouldShowInstallReminder(...)`, and `src/storage/storageProtection.ts` lines 973–980 include `isAndroid = isAndroidBrowser()` at line 978 in the return at line 980; commit `279c849a5`. | `src/components/PwaInstallBanner.tsx` lines 85, 110–117; `src/components/InstallTapNotice.tsx` lines 17–18; `src/App.tsx` lines 704–709; `src/storage/storageProtection.ts` lines 962–980 |
-| Wide banner (`sm` and up) | Shows the matching candidate (b) line for its state via `{hint}` (line 132): the iPhone line on iPhone, the Android prompt line with a prompt, the Android menu line without one; button `Install app` when a prompt is available (line 143); `Dismiss` (line 151). No `Protect Local Herd Data` or `Install Offline Workspace PWA` wording remains. | `src/components/PwaInstallBanner.tsx` lines 81–85, 131–154 |
-| Install flow's tap line | **The line appears in a fixed note outside the bar.** Tapping the Android prompt bar sets `tapLine` to the candidate (b) Android prompt line (lines 96–99); tapping `Menu → Install app` sets the Android menu line (line 112); line 89 renders `InstallTapNotice` (`src/components/InstallTapNotice.tsx` lines 20–44), fixed at `z-[60]` (line 30), with `Dismiss install note` button (lines 36–37). The same note shows from the header prompt button (`src/components/PWAInstallButton.tsx` lines 46, 59) and Settings (`src/components/settings-sync/BackupInstallShortcutsSection.tsx` lines 220, 265–267). On iPhone the bar is a non-tappable span; the header button `Install app on iPhone / iPad` (line 77) opens a dialog headed `Install app on iPhone / iPad` (line 89) whose paragraph is the candidate (b) iPhone line (line 101) and whose step 3 says `Open it from the Home Screen icon. It works offline and helps Safari keep your herd.` (lines 112–114). | `src/components/PwaInstallBanner.tsx`; `src/components/InstallTapNotice.tsx`; `src/components/PWAInstallButton.tsx`; `src/components/settings-sync/BackupInstallShortcutsSection.tsx` |
+| Phone bar, prompt available | Button `Install app` (11 characters); hover `title` (line 104) is the candidate (b) Android prompt line: `Installing the app adds it to your Home screen and helps this browser keep your herd. It also works offline. The browser can still clear its storage, so keep an exported backup.`; X button `Dismiss install offer` | `src/components/PwaInstallBanner.tsx` lines 82–86, 104, 107, 123–131; `src/components/InstallTapNotice.tsx` lines 14–15 |
+| iPhone bar | Visible span `Share → Add to Home Screen` (26 characters, not a button); hover `title` (line 110) is the candidate (b) iPhone line: `Tap Share, then Add to Home Screen. Opening from the icon helps Safari keep your herd; Safari clears site data for a tab it has not seen for about 7 days. It also works offline. Safari can still clear its storage, so keep an exported backup.` | `src/components/PwaInstallBanner.tsx` lines 83, 109–112; `src/components/InstallTapNotice.tsx` lines 16–17 |
+| Android bar, prompt unavailable | Button `Menu → Install app` (18 characters); hover `title` (line 117) is the candidate (b) Android menu line: `Open the browser menu and choose Install app (or Add to Home screen → Install). Installing helps Chrome keep your herd and works offline. The browser can still clear its storage, so keep an exported backup.` **Live today:** `src/App.tsx` line 704 calls `shouldShowInstallReminder(...)`, and `src/storage/storageProtection.ts` lines 973–980 include `isAndroid = isAndroidBrowser()` at line 978 in the return at line 980; commit `279c849a5`. | `src/components/PwaInstallBanner.tsx` lines 86, 113–121; `src/components/InstallTapNotice.tsx` lines 18–19; `src/App.tsx` lines 704–709; `src/storage/storageProtection.ts` lines 962–980 |
+| Wide banner (`sm` and up) | Shows the matching candidate (b) line for its state via `{hint}` (line 136): the iPhone line on iPhone, the Android prompt line with a prompt, the Android menu line without one; button `Install app` when a prompt is available (line 147); `Dismiss` (line 155). No `Protect Local Herd Data` or `Install Offline Workspace PWA` wording remains. | `src/components/PwaInstallBanner.tsx` lines 82–86, 135–158 |
+| Install flow's tap line | **The line appears in the page flow under the header and replaces the bar.** Tapping the Android prompt bar sets `tapLine` to the candidate (b) Android prompt line (lines 100–103); tapping `Menu → Install app` sets the Android menu line (line 116); lines 88–90 return `InstallTapNotice` in place of the bar (`src/components/InstallTapNotice.tsx` lines 21–45), so only one install panel shows and the sticky header is never covered. The note is in-flow (`w-full mx-auto max-w-xl`, line 31), not fixed, with `Dismiss install note` button (lines 37–38). The same note shows from the header prompt button (`src/components/PWAInstallButton.tsx` lines 46, 59) and Settings (`src/components/settings-sync/BackupInstallShortcutsSection.tsx` lines 220, 266). On iPhone the bar is a non-tappable span; the header button `Install app on iPhone / iPad` (line 77) opens a dialog headed `Install app on iPhone / iPad` (line 89) whose paragraph is the candidate (b) iPhone line (line 101) and whose step 3 says `Open it from the Home Screen icon. It works offline and helps Safari keep your herd.` (lines 112–114). | `src/components/PwaInstallBanner.tsx`; `src/components/InstallTapNotice.tsx`; `src/components/PWAInstallButton.tsx`; `src/components/settings-sync/BackupInstallShortcutsSection.tsx` |
 | Device Setup card, 390 collapsed | Row `A desktop or laptop computer`, button `Details`, close button `Close device capability notice` (`src/components/DeviceCapabilityCard.tsx`). On this desktop UA the expanded card shows `How to install here — Install from the address bar`, the desktop steps, and `Installing helps this browser keep your herd when it cleans up storage. It is not a backup — export one to keep a copy outside the browser.` | Seen at 390 on build `86a0b3fb`; `src/components/DeviceCapabilityCard.tsx` lines 88–89 |
 | Device Setup card, iPhone branch | `How to install here — Add to Home Screen`; steps `Open the app in Safari.` / `Tap Share, then Add to Home Screen.` / `Open it from the Home Screen icon. It works offline and helps Safari keep your herd.`; next action `Keep a .ZIP or .JSON backup` — `Safari can still clear its storage. An exported backup is the copy you control.`; storage note `The installed app has its own storage and is exempt from Safari's 7-day tab cleanup. Safari still applies its storage rules and can clear it; an export is the only copy you control.` | `src/components/DeviceCapabilityCard.tsx` lines 56–70; heading `installTitle: 'Add to Home Screen'` in `src/engine/primitives/browserRuntimeSurfaces.ts` line 635 |
 | Device Setup card, Chrome Android branch | `How to install here — Install from Chrome`; steps `Open the app in Chrome.` / `Tap Install app, or open the menu and choose Add to Home screen → Install.` / `Open it from the Home screen or app drawer. It works offline and helps Chrome keep your herd.`; next action `Keep a .ZIP or .JSON backup` — `Chrome can still clear its storage. An exported backup is the copy you control.`; storage note `An installed Web App (WebAPK) is far less likely to lose its storage to cleanup, but not impossible. The browser still applies its storage rules; an export is the only copy you control.` | `src/components/DeviceCapabilityCard.tsx` lines 71–85; heading `installTitle: 'Install from Chrome'` in `src/engine/primitives/browserRuntimeSurfaces.ts` line 521 |
 | Settings → Backup, Sync, Install & Shortcuts | Heading `Install app` (line 207); card title `Install app to Home Screen` (line 214); prompt button `Install app` (line 225); on Chromium the paragraph is the candidate (b) Android prompt line with a prompt, or the candidate (b) Android menu line without one (lines 230–235); on iPhone Safari the last step says `Open it from the Home Screen icon. It works offline and helps Safari keep your herd.` (line 247). | `src/components/settings-sync/BackupInstallShortcutsSection.tsx` lines 207–247; `src/components/InstallTapNotice.tsx` lines 13–18 |
 
 The `title` attribute is a hover tooltip. A phone cannot show it, so on touch the only visible words
-are the bar line, the fixed tap-line note after a tap on Android, and the Device Setup card when opened.
+are the bar line, the in-flow tap note that replaces the bar after a tap on Android, and the Device
+Setup card when opened.
 
 ### Kim's constraints, in her words
 
@@ -127,11 +128,12 @@ Kim delegated the pick; Bo's call took the full set (a) + (b) + (c), implemented
   `279c849a5`. The hover `title` strings now carry the candidate (b) lines instead of `immune` or
   `elevated storage lock`.
 - **(b) The tap line** — `src/components/InstallTapNotice.tsx` holds the three exact candidate lines
-  and one fixed note outside the bar. The Android prompt tap and the Android menu tap in the banner,
-  the prompt tap in `PWAInstallButton.tsx`, and the Settings `Install app` tap all show the line in
-  that fixed note, so the bar does not grow and the line stays in the DOM after the browser prompt
-  closes. The iPhone Safari line appears in the iPhone guide dialog in `PWAInstallButton.tsx` (and
-  its step 3 now uses the candidate (c) iPhone step).
+  and one in-flow note under the header. The Android prompt tap and the Android menu tap in the
+  banner return the note in the bar's place (`PwaInstallBanner.tsx` lines 88–90), so only one install
+  panel shows and the sticky header is never covered. The prompt tap in `PWAInstallButton.tsx` and
+  the Settings `Install app` tap show the same note, and it stays in the DOM after the browser prompt
+  closes (commit `248542b6b`). The iPhone Safari line appears in the iPhone guide dialog in
+  `PWAInstallButton.tsx` (and its step 3 now uses the candidate (c) iPhone step).
 - **(c) The Device Setup card** — `src/components/DeviceCapabilityCard.tsx`: the `safari-ios`,
   `chrome-android` and `chrome-desktop` card branches use the candidate lines exactly; the iPhone
   branch has the backup action and storage note, the Chrome Android branch has the backup action
@@ -162,18 +164,19 @@ Kim delegated the pick; Bo's call took the full set (a) + (b) + (c), implemented
    `279c849a5`). An Android browser without an install prompt now gets the tappable
    `Menu → Install app` bar (18 characters), so the fallback is reachable. `isAndroidBrowser()`
    (lines 962–970) excludes WebViews and in-app browsers.
-2. **The tap line is live in a fixed note outside the bar.** `src/components/InstallTapNotice.tsx`
-   lines 13–18 hold the three exact candidate (b) lines. Tapping the Android prompt bar sets
-   `tapLine` to the Android prompt line (`PwaInstallBanner.tsx` lines 96–99); tapping the
-   `Menu → Install app` fallback sets the Android menu line (line 112); line 89 renders
-   `InstallTapNotice`, fixed above the page at `z-[60]` (line 30) so the bar does not grow and the
-   note stays after the browser prompt closes. On iPhone the bar is a non-tappable span and the
-   `Install app on iPhone / iPad` header button opens the guide dialog, whose paragraph is the
-   candidate (b) iPhone line (`PWAInstallButton.tsx` lines 77, 89, 101). The note remains a fixed
-   overlay, so it can cover page content briefly until dismissed.
+2. **The tap line is live in an in-flow note under the header.** `src/components/InstallTapNotice.tsx`
+   lines 14–19 hold the three exact candidate (b) lines. Tapping the Android prompt bar sets
+   `tapLine` to the Android prompt line (`PwaInstallBanner.tsx` lines 100–103); tapping the
+   `Menu → Install app` fallback sets the Android menu line (line 116); lines 88–90 return
+   `InstallTapNotice` in place of the bar, so only one install panel shows, the sticky header is
+   never covered, and the note stays after the browser prompt closes. The note is in-flow (`w-full
+   mx-auto max-w-xl`, `InstallTapNotice.tsx` line 31), not fixed over the page (commit `248542b6b`).
+   On iPhone the bar is a non-tappable span and the `Install app on iPhone / iPad` header button
+   opens the guide dialog, whose paragraph is the candidate (b) iPhone line (`PWAInstallButton.tsx`
+   lines 77, 89, 101).
 3. **Other install surfaces now carry the settled wording (commit `4810bbe73`).** The wide banner
-   (`src/components/PwaInstallBanner.tsx` lines 131–154) shows the matching candidate (b) line for
-   its state through `{hint}` and button `Install app` (line 143), not `Protect Local Herd Data`,
+   (`src/components/PwaInstallBanner.tsx` lines 135–158) shows the matching candidate (b) line for
+   its state through `{hint}` and button `Install app` (line 147), not `Protect Local Herd Data`,
    `immune to 7-day tab cleanup` or `elevated storage lock`. Settings
    (`src/components/settings-sync/BackupInstallShortcutsSection.tsx` lines 207–247) says
    `Install app`, `Install app to Home Screen` and `Install app`, and shows the exact Android prompt
@@ -181,7 +184,7 @@ Kim delegated the pick; Bo's call took the full set (a) + (b) + (c), implemented
    Safari keep your herd.` The iPhone guide (`src/components/PWAInstallButton.tsx` lines 101,
    112–114) shows the candidate (b) iPhone line and that same step, not `zero cell signal`. The
    Device Setup card (`src/components/DeviceCapabilityCard.tsx` lines 56–85) uses candidate (c).
-   The hover `title` strings in `src/components/PwaInstallBanner.tsx` lines 100, 106 and 113 are
+   The hover `title` strings in `src/components/PwaInstallBanner.tsx` lines 104, 110 and 117 are
    `title={hint}`, so they carry the candidate (b) lines, not `immune` or `elevated storage lock`.
    None of `protect`, `safe`, `immune`, `guarantee`, `prevent`, `lock`, `elevated`, `always` or
    `zero cell signal` remains in the changed install strings or their titles.
@@ -212,8 +215,9 @@ Kim delegated the pick; Bo's call took the full set (a) + (b) + (c), implemented
   `86a0b3fb`, so the phone bar was absent in this walk; its visible text and title come from the
   2026-12-14 walk and `src/components/PwaInstallBanner.tsx`. The Settings install section and the
   collapsed Device Setup card at 390 were read on build `86a0b3fb`.
-- Re-checked against `main` at `3b3ffe9e7` on 2026-12-15: the current-words table, risks 1–3,
-  risk 5 and the settled-parts section quote the source paths and lines named beside each fact.
+- Re-checked against `main` at `da2251dd4` on 2026-12-15: the current-words table, risks 1–3,
+  risk 5 and the settled-parts section quote the source paths and lines named beside each fact,
+  including the in-flow tap note change in commit `248542b6b`.
 - Gate for this docs-only change: `npm run verify:gates` locally (wire and wire-index included).
 - `docs/README.md` gains one row for this page. No generated ledger or index was hand-edited; the
   wire entry is written with `npm run wire:append -- --author bo`.
