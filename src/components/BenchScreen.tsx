@@ -983,6 +983,10 @@ export function BenchScreen({
                     </span>
                   </div>
 
+                  <p className="text-[11px] text-[var(--workspace-muted)]">
+                    Tap a 1–5 score, or type another scale in Custom.
+                  </p>
+
                   <div className="grid grid-cols-5 sm:grid-cols-9 gap-1.5" role="group" aria-label="BCS quick presets">
                     {BENCH_BCS_PRESETS.map((score) => {
                       const active = !customBcsInput.trim() && selectedBcs === score;

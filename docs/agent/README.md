@@ -124,7 +124,7 @@ rewritten; a newer report is a new page.
 
 | Page | What it holds |
 | --- | --- |
-| [`AUDIT_BUILD_SCREENS.md`](./reports/AUDIT_BUILD_SCREENS.md) | the 2026-12-13 look at screens only the audit build can open: the real switch, the Admin room at phone and desktop width, the five cut screens reached or not with the reason, and the Storage Stress page the project describes but never merged. |
+| [`AUDIT_BUILD_SCREENS.md`](./reports/AUDIT_BUILD_SCREENS.md) | the 2026-12-13 look at screens only the audit build can open: the real switch, the Admin room at phone and desktop width, the five cut screens reached or not with the reason, and the Storage Stress page since landed and walked at 390 and 1280 on 2026-12-15 (U4). |
 | [`FRONT_END_CRAWL.md`](./reports/FRONT_END_CRAWL.md) | The 2026-12-13 crawl of the built site with Chromium: every page's headings, canonical, title, JSON-LD and no-JS copy, the sitemap, robots and 404 the build really emitted, the offline cold open, and the four breaks it found — three dead allowlisted deep links, a two-heading no-JS document, and a bare redirect stub. |
 | [`WALK_FINDINGS.md`](./reports/WALK_FINDINGS.md) | the merged walk record: six walk pages (first run, first ten minutes, first-time keeper, the keeper walk, heavy use, edge cases) in one page, every finding with its screen, its steps, its severity and its date, the open ones first, and the fixed ones with the check that proved each. |
 
