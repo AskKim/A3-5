@@ -829,7 +829,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               aria-keyshortcuts="?"
               className="hidden sm:inline-flex header-icon-button p-1 text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
             >
-              <HelpCircle className="w-4 h-4" aria-hidden="true" />
+              <HelpCircle className="w-4 h-4" />
             </button>
 
             <AdminHeaderButton onOpen={setRoute} />
@@ -855,8 +855,8 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   : "border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]"
               }`}
             >
-              <Settings className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>{settingsLabel}</span>
+              <Settings className="w-3.5 h-3.5 shrink-0" />
+              {settingsLabel}
             </button>
           </div>
         </header>
