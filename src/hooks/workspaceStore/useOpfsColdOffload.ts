@@ -122,7 +122,7 @@ export async function offloadAnimalsToColdStoreUnqueued(
       fileName: built.fileName,
     };
   } catch (err) {
-    deps.reportPersistenceFailure('offload animals to the cold store', err);
+    deps.reportPersistenceFailure('offload animals', err);
     return null;
   }
 }

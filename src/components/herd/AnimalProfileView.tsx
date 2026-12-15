@@ -535,7 +535,7 @@ export function AnimalProfileView({
       <div className="space-y-0.5 min-w-0">
         <div className="font-semibold text-[var(--workspace-ink)] flex items-center gap-1.5">
           <Archive className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-          <span>Pedigree Reference Stub (Photos &amp; Care Logs in OPFS cold store)</span>
+          <span>Offloaded animal (photos and care logs kept in this browser)</span>
         </div>
         <p className="text-[var(--workspace-muted)]">
           Full-resolution photos and historical care logs were offloaded
@@ -566,7 +566,7 @@ export function AnimalProfileView({
           onClick={() => setShowColdStoreModal(true)}
           className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
         >
-          Open cold store
+          Open offloaded animals
         </button>
       </div>
     </div>
@@ -1015,7 +1015,7 @@ export function AnimalProfileView({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold flex items-center gap-1.5">
               <Award className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-              <span>Show Honors, GC Progress &amp; E-Leg Vault</span>
+              <span>Show Honors, GC Progress &amp; E-Leg Certificates</span>
             </h3>
             <span
               className={`px-2 py-0.5 rounded-lg text-xs font-mono font-semibold ${
@@ -1123,7 +1123,7 @@ export function AnimalProfileView({
           {activeAnimalShowSummary.eLegAttachments.length > 0 && (
             <div className="space-y-1.5">
               <div className="text-xs font-medium text-[var(--workspace-muted)]">
-                E-Leg Certificate Vault ({activeAnimalShowSummary.eLegAttachments.length})
+                E-Leg Certificates ({activeAnimalShowSummary.eLegAttachments.length})
               </div>
               <ModuleOwned moduleId="e-legs" label="E-Leg certificate viewer">
               <div className="flex flex-wrap gap-2">

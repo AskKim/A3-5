@@ -111,7 +111,7 @@ describe('the import and restore doors never print parser text', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Restore Latest OPFS Backup/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Restore Latest Local Backup/i }));
     await waitFor(() => expect(alertText()).not.toBe(''));
     expect(alertText()).toContain('could not be restored');
     expect(alertText()).not.toContain('Checksum mismatch');
@@ -192,8 +192,8 @@ describe('every refused backup file names its own reason', () => {
     const cause = caught(() => parseWorkspaceBackupHeader(envelope));
     const text = describeUnreadableBackup('vault.zip', envelope, cause);
 
-    expect(text).toContain('is a vault backup');
-    expect(text).toContain('Restore it from the backup vault');
+    expect(text).toContain('is a local backup');
+    expect(text).toContain('Restore it from Local Backups');
   });
 
   it('keeps the honest general sentence when the code cannot tell the cause apart', () => {

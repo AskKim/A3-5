@@ -581,19 +581,19 @@ describe('AnimalProfileView — alert banners', () => {
       } as Animal,
     });
 
-    expect(screen.getByText(/Pedigree Reference Stub/)).toBeTruthy();
+    expect(screen.getByText(/Offloaded animal/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Restore Full Photos & Logs/ }));
     expect(props.store.restoreColdStoreBundle).toHaveBeenCalledWith('cold/willow.zip', {
       restoreToActiveStatus: false,
       deleteColdBundleAfterRestore: true,
     });
-    fireEvent.click(screen.getByRole('button', { name: /Open cold store/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Open offloaded animals/ }));
     expect(props.setShowColdStoreModal).toHaveBeenCalledWith(true);
   });
 
   it('hides the stub block for an animal that was never offloaded', () => {
     renderView();
-    expect(screen.queryByText(/Pedigree Reference Stub/)).not.toBeTruthy();
+    expect(screen.queryByText(/Offloaded animal/)).not.toBeTruthy();
   });
 });
 
@@ -776,11 +776,11 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
     );
     const props = renderView({ activeAnimalShowSummary: summary });
 
-    expect(screen.getByText(/Show Honors, GC Progress & E-Leg Vault/)).toBeTruthy();
+    expect(screen.getByText(/Show Honors, GC Progress & E-Leg Certificates/)).toBeTruthy();
     expect(screen.getByText(/Spring Show/)).toBeTruthy();
     expect(screen.getByText(/Judge: Judge Ada/)).toBeTruthy();
     expect(screen.getByText(/\+2 Legs/)).toBeTruthy();
-    expect(screen.getByText(/E-Leg Certificate Vault \(1\)/)).toBeTruthy();
+    expect(screen.getByText(/E-Leg Certificates \(1\)/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /Leg certificate/ }));
     expect(props.setELegLightbox).toHaveBeenCalledWith(
@@ -797,10 +797,10 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
     });
 
     // The read stays: the summary, the awards and the vault count are on the page.
-    expect(screen.getByText(/Show Honors, GC Progress & E-Leg Vault/)).toBeTruthy();
+    expect(screen.getByText(/Show Honors, GC Progress & E-Leg Certificates/)).toBeTruthy();
     expect(screen.getByText(/Spring Show/)).toBeTruthy();
     expect(screen.getByText(/\+2 Legs/)).toBeTruthy();
-    expect(screen.getByText(/E-Leg Certificate Vault \(1\)/)).toBeTruthy();
+    expect(screen.getByText(/E-Leg Certificates \(1\)/)).toBeTruthy();
     // The write/open affordance is gone with its module.
     expect(screen.queryByRole('button', { name: /Leg certificate/ })).toBeNull();
   });
@@ -835,7 +835,7 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
       activeAnimal: recovery,
       activeAnimalShowSummary: computeAnimalShowSummary(recovery, [show]),
     });
-    expect(screen.getByText(/Show Honors, GC Progress & E-Leg Vault/)).toBeTruthy();
+    expect(screen.getByText(/Show Honors, GC Progress & E-Leg Certificates/)).toBeTruthy();
     const shownIdentityRow = screen.getByText('Registration / GC').parentElement;
     expect(shownIdentityRow?.textContent).toContain('ARBA-1234567');
     expect(shownIdentityRow?.textContent).toContain('GC-NZR-201');
@@ -848,7 +848,7 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
       activeAnimalShowSummary: computeAnimalShowSummary(makeAnimal('a-none')),
     });
     expect(
-      screen.queryByText(/Show Honors, GC Progress & E-Leg Vault/)
+      screen.queryByText(/Show Honors, GC Progress & E-Leg Certificates/)
     ).not.toBeTruthy();
   });
 });

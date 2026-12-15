@@ -1002,7 +1002,7 @@ export function AnimalEditorModal({
           <div>
             <h2 className="font-display text-lg font-semibold">
               {pendingOffloadPrompt
-                ? `Offload ${pendingOffloadPrompt.animalName}?`
+                ? `Offload photos & logs for ${pendingOffloadPrompt.animalName}`
                 : isEditing
                 ? `Edit ${initialAnimal?.name}`
                 : `Add ${speciesProfile.name} Record`}

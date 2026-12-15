@@ -123,7 +123,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                       <span>{sectionLabels.heading}</span>
                     </h2>
                     <span className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">
-                      {totalVaultCount} vault snapshot{totalVaultCount === 1 ? '' : 's'}
+                      {totalVaultCount} backup snapshot{totalVaultCount === 1 ? '' : 's'}
                       {hasInstall ? ' · Install available' : ''} · {visibleShortcutEntries.length} shortcuts
                     </span>
                   </div>
@@ -153,7 +153,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                         {sectionLabels.libraryHeading}
                       </h3>
                       <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
-                        {totalVaultCount} local vault snapshot{totalVaultCount === 1 ? '' : 's'}
+                        {totalVaultCount} local backup snapshot{totalVaultCount === 1 ? '' : 's'}
                       </span>
                     </div>
 

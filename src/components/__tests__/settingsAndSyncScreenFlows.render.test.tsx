@@ -337,7 +337,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
 
   it('reports the OPFS storage model when the vault is available', () => {
     renderScreen({ opfsSupported: true });
-    expect(screen.getByText('SQLite + OPFS Vault')).toBeTruthy();
+    expect(screen.getByText('SQLite + local files')).toBeTruthy();
   });
 
   it('states only the real uses of contact details and the real export scope', () => {
@@ -384,7 +384,7 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
 
     const alert = screen.getByRole('alert', { name: 'External Backup Status Alert' });
     expect(alert.textContent).toContain('Changes since your last backup');
-    expect(alert.textContent).toContain('0 local vault snapshots');
+    expect(alert.textContent).toContain('0 local backup snapshots');
 
     fireEvent.click(within(alert).getByRole('button', { name: /Open Backup Hub/ }));
     expect(onOpenImportExportHub).toHaveBeenCalledWith('backup');
