@@ -234,7 +234,7 @@ describe('reloadFromAdapterSilently', () => {
 
     expect(h.photoCache.clear).toHaveBeenCalledTimes(1);
     expect(h.spies.setSnapshot).toHaveBeenCalledWith(fresh);
-    expect(h.spies.setPedigreeGenerations).toHaveBeenCalledWith(fresh.settings.defaultGenerations);
+    expect(h.spies.setPedigreeGenerations).toHaveBeenCalledWith(4);
     expect(h.spies.rebuildMaxRevIndex).toHaveBeenCalledWith([op]);
     expect(h.deps.syncOperationsRef.current).toEqual([op]);
     expect(h.spies.setSyncOperations).toHaveBeenCalledWith([op]);

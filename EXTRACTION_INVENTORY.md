@@ -14,7 +14,7 @@
 ### 0.2 Boot-Entry Lock Baseline (Read-Only Checksums)
 The following startup/entry files are locked during the modularity pass to preserve active boot testing and ES2018 boot stability:
 - `src/main.tsx` — SHA-256: `b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc`
-- `src/App.tsx` — SHA-256: `da4b5500c424d2cdd1d391913b0ec87fef8649ab12fc3f648c86caf4007f5dc8`
+- `src/App.tsx` — SHA-256: `c01fc4e5f95662cf9aef007a4d650dcaca0b3e398bdbbfeacc0abac690aaa785`
 - `index.html` — SHA-256: `ad0d834cb2b4cc05c23554e939322a468e8d460613b459c817b7cd716e705b83`
 ### 0.3 Build & Test Configuration Parity Audit (Read-Only Verified)
 - `tsconfig.json`: `"target": "ES2018"`, `"lib": ["ES2018", ...]`, `"exclude": ["dist", "import"]`, path aliases `@engine/*`, `@features/*`, `@app/*` active.
@@ -844,10 +844,11 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 
 ---
 
-## 5. `src/utils/` File-by-File Inventory (15 Non-Test Files — All `extractable-ui-util`)
+## 5. `src/utils/` File-by-File Inventory (16 Non-Test Files — All `extractable-ui-util`)
 
-### 5.1 Reusable UI & Runtime Utilities (`extractable-ui-util` — 15 files)
+### 5.1 Reusable UI & Runtime Utilities (`extractable-ui-util` — 16 files)
 - `src/utils/canvasUtils.ts` — `extractable-ui-util` — Pure browser `<canvas>` / `OffscreenCanvas` GPU memory release and safe pixel-area clamping helpers.
+- `src/utils/comboboxListPlacement.ts` — `extractable-ui-util` — Pure dropdown-list placement geometry: five-row height cap, below/above choice, and clamping to the visible band above a dialog footer.
 - `src/utils/comboboxNav.ts` — `extractable-ui-util` — Pure keyboard navigation state helper for accessible comboboxes.
 - `src/utils/es2018Shims.ts` — `extractable-ui-util` — Minimal ES2018 browser compatibility shims (`globalThis`, `allSettled`, `fromEntries`, `flat`/`flatMap`, `Blob` readers).
 - `src/utils/freshShellReload.ts` — `extractable-ui-util` — Pure marker and message names for the one stale-shell recovery reload (`?fresh=` address marker, session key, worker precache request/ack) shared by the route loader, the worker and the update manager (IMP-618).

@@ -22,6 +22,18 @@
 
 import { normalizePedigreeGenerationDepth, type PedigreeGenerationDepth } from './models';
 
+/** The depth the on-screen Pedigree preview opens at until the keeper chooses another. */
+export const PEDIGREE_PREVIEW_DEFAULT_GENERATIONS: PedigreeGenerationDepth = 4;
+
+/**
+ * The depth the on-screen preview opens at: the keeper's last chosen preview depth when the
+ * workspace remembers one, otherwise four. This is not a document floor and does not touch the
+ * print or export depth.
+ */
+export function resolveOpeningPreviewGenerations(lastChosen: unknown): PedigreeGenerationDepth {
+  return normalizePedigreeGenerationDepth(lastChosen, PEDIGREE_PREVIEW_DEFAULT_GENERATIONS);
+}
+
 /** A drawing carried inside a QR code stops here; the full import file follows later. */
 export const PEDIGREE_QR_GENERATIONS = 3;
 

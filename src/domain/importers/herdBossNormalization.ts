@@ -393,11 +393,6 @@ export function parseHerdBossAnimalStatus(
   if (rawDeathDate && rawDeathDate.trim()) return 'Deceased';
   if (rawSoldDate && rawSoldDate.trim()) return 'Sold';
 
-  const ref = (rawReferenceFlag || '').trim().toLowerCase();
-  if (ref === 'true' || ref === '1' || ref === 'yes' || ref === 'reference') {
-    return 'Retired';
-  }
-
   const arch = (rawArchivedFlag || '').trim().toLowerCase();
   if (arch === 'true' || arch === '1' || arch === 'yes' || arch === 'y' || arch === 'archived') {
     return 'Archived';
@@ -416,7 +411,9 @@ export function parseHerdBossAnimalStatus(
   if (/\b(?:sold|sale|transferred|marketed)\b/.test(s)) {
     return 'Sold';
   }
-  if (/\b(?:ref|reference|ancestor|pedigree|retired|historical|external)\b/.test(s)) {
+  // Only an explicit retired status maps to Retired; a reference flag or a pedigree/ancestor
+  // word is not a keeper's status choice.
+  if (/\bretired\b/.test(s)) {
     return 'Retired';
   }
   if (/\b(?:archived|inactive|not active|non-active)\b/.test(s)) {

@@ -2,12 +2,12 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Only the root page shows the getting-started wizard; every other screen,
- * including every deep-linked one, opens its own page.
+ * PART 1 — FOR HUMANS: First-run setup holds every screen. Until setup is finished, a deep link to
+ * any page lands on Home and shows Getting Started.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * DEFECT "WIZARD SWALLOWS DEEP LINKS": the rule used to be "every route but Import/Export", so a
- * link to `/herd/` opened the welcome screen. Each published route is checked by name here.
+ * One rule decides whether the shell mounts the first-run wizard. It depends only on whether setup
+ * is unfinished, never on which route was open.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -21,16 +21,19 @@ describe('first-run wizard routing', () => {
     expect(shouldShowFirstRunWizard('home', true)).toBe(true);
   });
 
-  it('hides the wizard once setup is done', () => {
-    expect(shouldShowFirstRunWizard('home', false)).toBe(false);
+  it('shows the wizard on every route while setup is unfinished', () => {
+    for (const routeName of DEEP_LINKABLE_ROUTE_NAMES) {
+      expect(shouldShowFirstRunWizard(routeName as WorkspaceRoute, true)).toBe(true);
+    }
+    expect(shouldShowFirstRunWizard('importExport', true)).toBe(true);
+    expect(shouldShowFirstRunWizard('admin', true)).toBe(true);
   });
 
-  it('never shows the wizard on a deep-linked route', () => {
+  it('hides the wizard once setup is done', () => {
     for (const routeName of DEEP_LINKABLE_ROUTE_NAMES) {
-      expect(shouldShowFirstRunWizard(routeName as WorkspaceRoute, true)).toBe(false);
+      expect(shouldShowFirstRunWizard(routeName as WorkspaceRoute, false)).toBe(false);
     }
-    // The hub the "import my records" choice hands off to, and the admin screen.
-    expect(shouldShowFirstRunWizard('importExport', true)).toBe(false);
-    expect(shouldShowFirstRunWizard('admin', true)).toBe(false);
+    expect(shouldShowFirstRunWizard('importExport', false)).toBe(false);
+    expect(shouldShowFirstRunWizard('home', false)).toBe(false);
   });
 });

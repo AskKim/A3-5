@@ -25,6 +25,7 @@ import {
   type PedigreeGenerationDepth,
   type WorkspaceSnapshot,
 } from '../../domain/models';
+import { resolveOpeningPreviewGenerations } from '../../domain/pedigreeDepthRules';
 import type { AppDeepLinkTarget } from '../../domain/qrCode';
 import { parseAppDeepLinkParams } from '../../domain/qrCode';
 import { resolveDeepLinkableRouteName } from '../../domain/deepLinkRoutes';
@@ -32,6 +33,7 @@ import { explainUnavailableRouteHint, routeHintFromPathname } from './deepLinkRo
 import { routeHrefFor, routeNameFromPathname } from '../../domain/routePaths';
 import { readRememberedRoute, shouldRestoreRememberedRoute } from '../useLastRouteMemory';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
+import { evaluateSetupState } from '../../domain/onboarding';
 import { COLD_STORE_MIGRATION_FAILED_NOTICE } from '../../domain/coldStoreNotice';
 import { planSyncConflictRetention } from '../../domain/syncConflictExpiry';
 import type { SyncConflictEntry } from '../../domain/syncOutbox';
@@ -54,7 +56,7 @@ import {
   type StorageProtectionStatus,
 } from '../../storage/storageProtection';
 import type { StorageAdapter } from '../../storage/storageAdapter';
-import type { WorkspaceRoute } from './workspaceRoutes';
+import { firstRunLandingRoute, type WorkspaceRoute } from './workspaceRoutes';
 import { promoteAgedKits } from '../../domain/models/helpers';
 import { loadDataHealthCheck, runMutation } from './slicePorts';
 
@@ -116,12 +118,28 @@ type StartupLoadResult =
     };
 
 /**
- * The first screen. A scanned deep link wins when its target still exists in local records; a target
- * that is missing falls back to the default species on Home and says so, so the user is never dropped
- * into an empty workspace wondering what happened. The route hint is honoured only for modules this
- * build still ships. With no deep link, the pinned landing species opens its dashboard.
+ * The first screen. While first run is unfinished, every launch lands on Home so the shell's
+ * Getting Started gate can hold. After setup, a scanned deep link wins when its target still exists
+ * in local records; a target that is missing falls back to the default species on Home and says so.
+ * The route hint is honoured only for modules this build still ships. With no deep link, the pinned
+ * landing species opens its dashboard.
  */
 export function resolveStartupLanding(
+  initial: WorkspaceSnapshot,
+  deepTarget: AppDeepLinkTarget,
+  requestedRoute: WorkspaceRoute | null
+): StartupLanding {
+  const landing = resolveRequestedLanding(initial, deepTarget, requestedRoute);
+  return {
+    ...landing,
+    route: firstRunLandingRoute(
+      landing.route,
+      evaluateSetupState(initial).needsGettingStarted
+    ),
+  };
+}
+
+function resolveRequestedLanding(
   initial: WorkspaceSnapshot,
   deepTarget: AppDeepLinkTarget,
   requestedRoute: WorkspaceRoute | null
@@ -462,7 +480,9 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
         if (!mounted) return;
         const emergencySnapshot = result.snapshot;
         setSnapshot(emergencySnapshot);
-        setPedigreeGenerations(emergencySnapshot.settings.defaultGenerations || 5);
+        setPedigreeGenerations(
+          resolveOpeningPreviewGenerations(emergencySnapshot.settings.pedigreePreviewGenerations)
+        );
         setActiveSpeciesName(emergencySnapshot.settings.defaultSpecies || 'Rabbit');
         setRoute('home');
         const recoveryMessage = `Local database hit a startup error and automatically recovered using ${result.recoverySource}. Open Settings -> Developer -> Diagnostics & Support to inspect logs.`;
@@ -521,7 +541,9 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
           screen: 'home',
         });
       }
-      setPedigreeGenerations(initial.settings.defaultGenerations);
+      setPedigreeGenerations(
+        resolveOpeningPreviewGenerations(initial.settings.pedigreePreviewGenerations)
+      );
 
       const deepTarget: AppDeepLinkTarget = parseAppDeepLinkParams(
         typeof window !== 'undefined' ? window.location.search : ''

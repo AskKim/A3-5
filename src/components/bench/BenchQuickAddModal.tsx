@@ -28,6 +28,8 @@ import {
   type WeightUnit,
 } from '../../domain/models';
 import { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+import { breedSuggestionsForSpecies } from '../../domain/arbaBreeds';
+import { BreedPicker } from '../BreedPicker';
 
 interface BenchQuickAddModalProps {
   open: boolean;
@@ -57,6 +59,7 @@ export function BenchQuickAddModal({
 
   const [name, setName] = useState('');
   const [tattoo, setTattoo] = useState('');
+  const [breed, setBreed] = useState('');
   const [sex, setSex] = useState<BiologicalSex>('Female');
   const [birthDateIso, setBirthDateIso] = useState('');
   const [damId, setDamId] = useState('');
@@ -70,6 +73,7 @@ export function BenchQuickAddModal({
     if (!open) return;
     setName('');
     setTattoo('');
+    setBreed('');
     setSex('Female');
     setBirthDateIso('');
     setDamId('');
@@ -85,6 +89,10 @@ export function BenchQuickAddModal({
     [speciesProfile.name]
   );
   const weightMeta = useMemo(() => getWeightInputMeta(weightUnit), [weightUnit]);
+  const breedSuggestions = useMemo(
+    () => breedSuggestionsForSpecies(speciesProfile.name, speciesProfile.exampleBreeds),
+    [speciesProfile.name, speciesProfile.exampleBreeds]
+  );
 
   const speciesAnimals = useMemo(
     () =>
@@ -146,7 +154,7 @@ export function BenchQuickAddModal({
       species: speciesProfile.name,
       name: cleanName || cleanTattoo,
       tattoo: cleanTattoo,
-      breed: '',
+      breed: breed.trim(),
       variety: '',
       sex,
       status: 'Active',
@@ -177,12 +185,12 @@ export function BenchQuickAddModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center keyboard-overlay-pad"
+      className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center"
       role="dialog"
       aria-modal="true"
       aria-labelledby={`${baseId}-title`}
     >
-      <div className="w-full max-w-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl shadow-xl overflow-hidden flex flex-col keyboard-sheet-cap-88">
+      <div className="w-full max-w-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl shadow-xl overflow-hidden flex flex-col kb-sheet-88">
         <div className="px-4 py-3 border-b border-[var(--workspace-border)] flex items-center justify-between gap-2">
           <h2 id={`${baseId}-title`} className="font-display text-lg font-semibold flex items-center gap-2">
             <Plus className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
@@ -239,6 +247,16 @@ export function BenchQuickAddModal({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="sm:col-span-2">
+              <BreedPicker
+                baseId={`${baseId}-animal`}
+                label="Breed"
+                value={breed}
+                onChange={setBreed}
+                suggestions={breedSuggestions}
+              />
+            </div>
+
             <div>
               <label htmlFor={`${baseId}-sex`} className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
                 Sex
@@ -398,7 +416,10 @@ export function BenchQuickAddModal({
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[var(--workspace-border)]">
+          <div
+            data-dialog-footer=""
+            className="flex items-center justify-end gap-2.5 pt-2 border-t border-[var(--workspace-border)]"
+          >
             <button
               type="button"
               onClick={onClose}

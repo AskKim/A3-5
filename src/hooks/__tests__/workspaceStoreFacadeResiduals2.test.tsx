@@ -262,12 +262,19 @@ describe('small public controls', () => {
 });
 
 describe('pedigree depth persistence residual arms', () => {
-  it('does not rewrite a depth the settings already hold', async () => {
+  it('does not rewrite the remembered preview depth the workspace already holds', async () => {
     const { view, adapter } = await bootStore();
+
+    await act(async () => {
+      view.result.current.setPedigreeGenerations(5);
+    });
+    await waitFor(() =>
+      expect(view.result.current.snapshot!.settings.pedigreePreviewGenerations).toBe(5)
+    );
     const settingsWritesBefore = adapter.writes.filter((write) => write === 'save:settings').length;
 
     await act(async () => {
-      view.result.current.setPedigreeGenerations(3);
+      view.result.current.setPedigreeGenerations(5);
     });
 
     expect(adapter.writes.filter((write) => write === 'save:settings').length).toBe(

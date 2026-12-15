@@ -3,13 +3,14 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: A link to Herd, Breeding or any other page must open that page, with no
- * workspace, and must not open the getting-started wizard.
+ * PART 1 — FOR HUMANS: A reload onto any page with an empty workspace still in first run lands on
+ * Home and shows Getting Started, never that page.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * DEFECT "WIZARD SWALLOWS DEEP LINKS": one case per deep-linked route. Each opens the real shell
- * with an empty workspace and asserts the route's own screen rendered, the wizard did not, and the
- * empty-workspace notice explains the blank page. The only route that shows the wizard is the root.
+ * First-run gate in the shell. One case per deep-linked route plus a reload straight onto
+ * `/breeding/` with an empty, uncleared first-run workspace. The wizard covers every route until
+ * `evaluateSetupState(snapshot).needsGettingStarted` is false; the old empty-workspace notice never
+ * appears.
  */
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -113,10 +114,21 @@ Object.defineProperty(Element.prototype, 'scrollIntoView', {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  window.history.replaceState({}, '', '/');
 });
 
-describe('first run and the deep-linked routes', () => {
-  it('shows the wizard on the root only', async () => {
+describe('first run holds every screen', () => {
+  it('reloads onto /breeding/ with an empty, uncleared first-run workspace and shows Getting Started, not Breeding', async () => {
+    window.history.replaceState({}, '', '/breeding/');
+    mocks.route = 'breeding';
+    render(<App />);
+
+    expect((await screen.findByTestId('route-stub')).textContent).toBe('Getting Started');
+    expect(screen.queryByRole('heading', { name: 'Breeding' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'This workspace is empty' })).toBeNull();
+  });
+
+  it('shows the wizard on the root and never the old empty-workspace notice', async () => {
     mocks.route = 'home';
     render(<App />);
 
@@ -125,7 +137,7 @@ describe('first run and the deep-linked routes', () => {
   });
 
   // A route whose module this build hides never opens: the shell takes it to All Species first,
-  // which is the landing page the wizard owns. That is the module switch, not the deep link.
+  // which the first-run wizard owns. That is the module switch, not the deep link.
   it('sends a hidden module to All Species, which the wizard owns', async () => {
     const hidden = DEEP_LINKABLE_ROUTE_NAMES.find((name) => !isAppRouteEnabled(name));
     if (!hidden) return;
@@ -135,28 +147,19 @@ describe('first run and the deep-linked routes', () => {
     expect((await screen.findByTestId('route-stub')).textContent).toBe('Getting Started');
   });
 
-  // One case per published route in this build, so a route that starts swallowing its own link
+  // One case per published route in this build, so a screen that opens before setup finishes
   // fails by name.
   for (const routeName of DEEP_LINKABLE_ROUTE_NAMES.filter((name) => isAppRouteEnabled(name))) {
-    it(`opens ${routeName} itself, not the wizard, with no workspace`, async () => {
+    it(`shows Getting Started instead of ${routeName} with no finished setup`, async () => {
       mocks.route = routeName as WorkspaceRoute;
       render(<App />);
 
       // The screen is a lazy chunk, so it arrives one tick after the shell paints.
       const stub = await screen.findByTestId('route-stub');
-      expect(stub.textContent).not.toBe('Getting Started');
-      expect(screen.queryByText('Welcome to The Free Pedigree Project')).toBeNull();
-      expect(screen.getByRole('heading', { name: 'This workspace is empty' })).toBeTruthy();
+      expect(stub.textContent).toBe('Getting Started');
+      expect(screen.queryByRole('heading', { name: 'This workspace is empty' })).toBeNull();
     });
   }
-
-  it('takes the empty-workspace notice back to the wizard on the root', () => {
-    mocks.route = 'herd';
-    render(<App />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Open Getting Started' }));
-    expect(mocks.setRoute).toHaveBeenCalledWith('home');
-  });
 });
 
 describe('shell skip link', () => {
