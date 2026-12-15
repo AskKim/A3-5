@@ -18,6 +18,24 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 19:32 CST — bo
+
+- Did: Fixed keeper-walk findings 2 and 6 (Kindling part) in 64237bed2: empty Kindling herd refused with no file; Backup Status records restore source
+- Ref: Kindling says Nothing to export on 0 litters; restored backup or local snapshot shown honestly, Never exported only when none
+- Do not repeat: Nothing for this fix; remaining walk wording items stay open.
+
+### 2026-12-14 19:32 CST — bo
+
+- Did: Fixed keeper-walk finding 2 (setup to first animal): the Home 'Register your first animal' button now leaves a one-shot ask in sessionStorage and the herd screen opens the register form on arrival, so setup to typing is one click, not two; the empty-herd door is unchanged for a later visit; entry chunk 380,923 B before and after (+247 B HerdScreen, +88 B HomeSpeciesScreen in the lazy chunks); commit 31b974315; red-first tests in the two render suites; browser re-walk at 390: Finish setup, Register your first animal, type, Save Goat -> 'Re-walk Goat (No ID) saved.'
+- Ref: Nothing; findings 4 and 5 of the same walk are still open for another branch
+- Do not repeat: Kim's re-walk on a keeper build to confirm the one-click path on a phone
+
+### 2026-12-14 19:22 CST — bo
+
+- Did: Re-read the Storage Stress phone list against the build the preview serves, made 2026-12-15 01:05 GMT from tip 6a825bf7 (entry index-CHZUE22G.js), and merged the earlier step-8 flip from another chat: its ccf92ccb7 covers the one-click save, and 73944561a gives that save a stale tab's pre-write copy as its merge base. Every row is safe; the page names both commits and the served build.
+- Ref: Step 8's mark, its bad-looks block and the build paragraphs in docs/agent/PHONE_TEST_LIST.md only; no step's actions, no app code, no keep-off list.
+- Do not repeat: Kim's run on the two phones; a step that shows defect 1, 2, 3 or 4 means an older build is on the phone.
+
 ### 2026-12-14 19:02 CST — bo
 
 - Did: Walked the Import / Export hub flows as a keeper at 390 on the A3-5 preview (v0.1.0-alpha.3, build Cw3XSa5M, e7e5f709, built 2026-12-14 19:44) with a 3-animal, 1-photo herd plus a fourth rabbit for replace and merge: full .JSON and .ZIP backup out; Restore / Replace; Merge; non-backup refusals at both doors; Load .SQLITE File; all six exporters in 03; and a ZIP photo restore after a 0-photo workspace. Page: docs/agent/findings/KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md. No app code changed.

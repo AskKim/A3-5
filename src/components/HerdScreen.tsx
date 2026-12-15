@@ -23,7 +23,7 @@ import {
   Tag,
   X,
 } from 'lucide-react';
-import React, { ComponentProps, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { ComponentProps, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   HerdStatusFilter,
   HerdSortOption,
@@ -145,6 +145,9 @@ const SpeciesMigrationModal = lazyNamedRoute<
 const WoolHarvestPanel = lazyNamedRoute<
   ComponentProps<typeof import('./WoolHarvestPanel')['WoolHarvestPanel']>
 >(() => import('./WoolHarvestPanel'), 'WoolHarvestPanel', 'Wool & Fiber Panel');
+
+/** The one-shot ask the Home first-animal card leaves for this screen (see its twin there). */
+const FIRST_ANIMAL_DOOR_KEY = 'app.firstAnimalDoor.v1';
 
 export const HERD_PAGE_SIZE = 50;
 
@@ -294,6 +297,26 @@ export function HerdScreen({
     setEditingAnimal(null);
     setShowAnimalModal(true);
   };
+  // The Home first-animal card asked for this before it opened the screen: open the register form at
+  // once, so the keeper types the animal instead of pressing a second Register button. The ask is
+  // read on arrival only and removed as it is read, so a later visit to an empty herd keeps its own
+  // door (keeper walk finding 2, 2026-12-14).
+  const firstAnimalAskReadRef = useRef(false);
+  useEffect(() => {
+    if (firstAnimalAskReadRef.current) return;
+    firstAnimalAskReadRef.current = true;
+    let ask: string | null = null;
+    try {
+      ask = window.sessionStorage.getItem(FIRST_ANIMAL_DOOR_KEY);
+      if (ask !== null) window.sessionStorage.removeItem(FIRST_ANIMAL_DOOR_KEY);
+    } catch {
+      // Blocked storage is the answer, not a failure: no ask was written, so this visit is a plain
+      // one and the empty herd keeps its own Register button.
+      ask = null;
+    }
+    if (ask && ask === speciesProfile.name) beginAddAnimal();
+  }, []);
+
   const finishSampleAsk = async (removeFirst: boolean) => {
     setShowSampleBeforeAdd(false);
     setSampleAddDecided((prev) => ({ ...prev, [speciesProfile.name]: true }));
@@ -628,6 +651,7 @@ export function HerdScreen({
     femaleCount,
     kitCount,
     juniorCount,
+    adultCount,
     activeCount,
     cullCount,
     forSaleCount,
@@ -639,8 +663,15 @@ export function HerdScreen({
     needsFixCount,
     withdrawalCount,
   } = useMemo(
-    () => countHerdFilterTabCounts(animals, withdrawalByAnimalId, statusFilter),
-    [animals, withdrawalByAnimalId, statusFilter]
+    () =>
+      countHerdFilterTabCounts(
+        animals,
+        withdrawalByAnimalId,
+        statusFilter,
+        speciesProfile,
+        todayIso
+      ),
+    [animals, withdrawalByAnimalId, statusFilter, speciesProfile, todayIso]
   );
 
   // The Active scope is the working herd, so it says what it leaves out instead of only counting
@@ -684,6 +715,8 @@ export function HerdScreen({
         filterKey,
         sortBy,
         breedFilter,
+        speciesProfile,
+        todayIso,
         hasCarrierFilter,
         carrierFilterMode,
         carrierTraitQuery,
@@ -698,6 +731,8 @@ export function HerdScreen({
       filterKey,
       sortBy,
       breedFilter,
+      speciesProfile,
+      todayIso,
       hasCarrierFilter,
       carrierFilterMode,
       carrierTraitQuery,
@@ -1194,54 +1229,59 @@ export function HerdScreen({
                   ) : null}
                   <option value="Archived">Archived ({archivedCount})</option>
                 </select>
-                {/* One word says the chips are filters, not piles: at phone width the row wraps
-                    and the young chips would read as a total of their own, beside the Active total. */}
-                <span className="px-1 text-xs text-[var(--workspace-muted)] whitespace-nowrap shrink-0">
-                  Filter:
-                </span>
+                {/* Two labelled facets, not one sum: the sex chips and the age chips each count
+                    the same animals a different way, and Kits, Juniors and Adults is a complete
+                    set, so the age group alone adds up to the Active total. */}
                 {(
                   [
-                    ['Male', `${speciesProfile.maleLabel}s (${maleCount})`],
-                    ['Female', `${speciesProfile.femaleLabel}s (${femaleCount})`],
-                    ['Kit', `Kits (${kitCount})`],
-                    ['Junior', `Juniors (${juniorCount})`],
+                    ['Sex', 'Male', `${speciesProfile.maleLabel}s (${maleCount})`],
+                    ['Sex', 'Female', `${speciesProfile.femaleLabel}s (${femaleCount})`],
+                    ['Age', 'Kit', `Kits (${kitCount})`],
+                    ['Age', 'Junior', `Juniors (${juniorCount})`],
+                    ['Age', 'Adult', `Adults (${adultCount})`],
                     ...(forSaleCount > 0 || filterKey === 'ForSale'
-                      ? ([['ForSale', `For Sale (${forSaleCount})`]] as const)
+                      ? ([['Flags', 'ForSale', `For Sale (${forSaleCount})`]] as const)
                       : []),
                     ...(speciesSampleRecordCount > 0 || filterKey === 'Sample'
-                      ? ([['Sample', 'Sample']] as const)
+                      ? ([['Flags', 'Sample', 'Sample']] as const)
                       : []),
                     ...(withdrawalCount > 0 || filterKey === 'Withdrawal'
-                      ? ([['Withdrawal', `Withdrawal (${withdrawalCount})`]] as const)
+                      ? ([['Flags', 'Withdrawal', `Withdrawal (${withdrawalCount})`]] as const)
                       : []),
                     ...(needsAttentionCount > 0 || filterKey === 'NeedsAttention'
-                      ? ([['NeedsAttention', `Needs Attention (${needsAttentionCount})`]] as const)
+                      ? ([['Flags', 'NeedsAttention', `Needs Attention (${needsAttentionCount})`]] as const)
                       : []),
                     ...(needsFixCount > 0 || filterKey === 'NeedsFix'
-                      ? ([['NeedsFix', `Needs Fix (${needsFixCount})`]] as const)
+                      ? ([['Flags', 'NeedsFix', `Needs Fix (${needsFixCount})`]] as const)
                       : []),
                     ...(conflictedAnimalCount > 0 || filterKey === 'Conflicts'
-                      ? ([['Conflicts', `Conflicts (${conflictedAnimalCount})`]] as const)
+                      ? ([['Flags', 'Conflicts', `Conflicts (${conflictedAnimalCount})`]] as const)
                       : []),
                   ] as const
-                ).map(([key, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    aria-pressed={filterKey === key}
-                    onClick={() => setFilterKey(filterKey === key ? 'all' : key)}
-                    className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 tabular-nums ${
-                      filterKey === key
-                        ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
-                        : key === 'Withdrawal' || key === 'NeedsAttention' || key === 'NeedsFix' || key === 'Conflicts'
-                        ? 'text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-terracotta-tint)]'
-                        : key === 'ForSale'
-                        ? 'text-[var(--workspace-sage)] hover:bg-[var(--workspace-sage-tint)]'
-                        : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
-                    }`}
-                  >
-                    {label}
-                  </button>
+                ).map(([group, key, label], index, chips) => (
+                  <React.Fragment key={key}>
+                    {chips[index - 1]?.[0] !== group ? (
+                      <span className="px-1 text-xs text-[var(--workspace-muted)] whitespace-nowrap shrink-0">
+                        {group}
+                      </span>
+                    ) : null}
+                    <button
+                      type="button"
+                      aria-pressed={filterKey === key}
+                      onClick={() => setFilterKey(filterKey === key ? 'all' : key)}
+                      className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+                        filterKey === key
+                          ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                          : key === 'Withdrawal' || key === 'NeedsAttention' || key === 'NeedsFix' || key === 'Conflicts'
+                          ? 'text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-terracotta-tint)]'
+                          : key === 'ForSale'
+                          ? 'text-[var(--workspace-sage)] hover:bg-[var(--workspace-sage-tint)]'
+                          : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  </React.Fragment>
                 ))}
             </div>
 

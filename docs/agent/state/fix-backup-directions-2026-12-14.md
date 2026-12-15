@@ -30,6 +30,7 @@ The branch waits for Kim (or a later chat) to land it.
 | Where | File and line | What it says | Right? |
 | --- | --- | --- | --- |
 | Backup banner, Settings backup card, hub `01 · System Backup` | `src/domain/backupStatus.ts:392` | `Download a complete .ZIP backup (Settings → Backup, Sync, Install & Shortcuts) to safeguard your records, SQLite database, and images.` | **WRONG.** Settings has no `.ZIP` button. The button is `Complete Archive (.ZIP)` on the Import / Export Hub. **Fixed.** |
+| Backup banner, after a local-snapshot restore | `src/domain/backupStatus.ts:456` | `No external backup has been exported yet. Download a complete .ZIP backup (Settings → Backup, Sync, Install & Shortcuts) …` | **WRONG**, the same defect in a sentence another landing added while this branch waited. **Fixed** to the same hub words on the merge. |
 | Encrypted backup README | `src/domain/encryptedExport.ts:74-75` | `Open Settings -> Backup, Sync, Install & Shortcuts -> Open Backup & Export Hub -> Restore / Replace (.JSON / .ZIP) or Merge (.JSON / .ZIP), then enter your passphrase.` | Right. The section and both hub buttons exist. |
 | Complete archive README | `src/domain/backupArchive.ts:553, 978` | `Open Settings -> Backup, Sync, Install & Shortcuts -> Open Backup & Export Hub -> Restore / Replace (.JSON / .ZIP).` | Right. |
 | Photos archive README | `src/domain/backupArchive.ts:388, 819` | `Use "Merge (.JSON / .ZIP)" in Settings -> Backup, Sync, Install & Shortcuts -> Open Backup & Export Hub` | Right. |
@@ -104,9 +105,16 @@ Both alerts wrap inside their card at 390 px with no clipping and no horizontal 
 | `docs/agent/team/LANDED.md` | One bullet at the end of the `### 2026-12-14` section. |
 | `docs/README.md` | One row for this page. |
 
-**Next exact step.** Landed through the merge train with `npm run land` on
-`fix/backup-directions-refusals`; the landed merge sha and the gates on the landed tip are in the
-`docs/agent/team/LANDED.md` bullet for this landing.
+**The first queue attempt was quarantined.** `failed-1797298957463-f46e99d` with the status
+`conflict in src/domain/__tests__/backupStatus.test.ts`: another landing reached `main` while this
+branch waited and added four tests to that file, and the same landing added the second wrong sentence
+above. Current `main` was merged in, both sides' tests were kept (this branch's one first, then the
+four), the new sentence was fixed to the hub words, and the branch was queued once more. Nothing was
+forced and `main` was never edited by hand.
+
+**Next exact step.** Landed through the merge train on `fix/backup-directions-refusals`; the landed
+merge sha and the gates on the landed tip are in the `docs/agent/team/LANDED.md` bullet for this
+landing.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
