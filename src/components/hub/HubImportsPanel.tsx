@@ -12,6 +12,7 @@
 import { Archive, CalendarDays, CheckCircle2, Database, Loader2, Lock, Upload } from 'lucide-react';
 
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
+import { hasWorkspaceDataToProtect } from '../../domain/backupStatus';
 import { EncryptedPayloadEnvelope } from '../../domain/encryptedExport';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import type { ConflictSelectionMap } from '../../domain/importers/conflictResolver';
@@ -613,7 +614,8 @@ export function HubImportsPanel({
                         existing local animal(s) are not in this backup.
                       </strong>
                     )}{' '}
-                    A safety backup of your current workspace is saved first.
+                    {hasWorkspaceDataToProtect(snapshot) &&
+                      'A safety backup of your current workspace is saved first.'}
                   </p>
                 </div>
               )}
