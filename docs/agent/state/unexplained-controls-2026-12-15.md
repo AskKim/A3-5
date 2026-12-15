@@ -3,7 +3,7 @@
 **Last-Edited Timestamp:** 2026-12-15
 
 **Branch:** `fix/unexplained-controls-2026-12-15`, cut from fresh `origin/main` at
-`15ddf3ece`.
+`15ddf3ece` and merged with fresh `origin/main` `0ed1689d3` in merge commit `f523211cd`.
 
 **Chat label:** `8dc5542` (signed in this file only; no wire entry was written and no
 `casey` signature was used).
@@ -134,7 +134,8 @@ paragraph is 316 px wide (`scrollWidth` 316 = `clientWidth` 316), height 89 px, 
   `AssertionError: expected 'Multi-Weighed: up to 6 animals with t…' to contain 'All Sexes shows every animal; choose …'`.
 - After the edits:
   `npx vitest run src/components/__tests__/herdRegistry.render.test.tsx src/components/__tests__/growthAndSurvivalLabResiduals.render.test.tsx`
-  passed 55 of 55 tests in 2 files.
+  passed 55 of 55 tests in 2 files, and passed again (55 of 55) on the merged tree.
+  `npx tsc --noEmit` exited 0 on the merged tree as well.
 
 ### Phone-width overflow check
 
@@ -153,30 +154,34 @@ Keeper release build (`npm run build`, base `/`):
 | Tree | Entry chunk | Bytes | Room under 372 KiB (380,928 B) |
 | --- | --- | ---: | ---: |
 | Fresh `origin/main` `15ddf3ece` before edit | `index-Dk9y2BGu.js` | 379,477 B | 1,451 B |
-| This branch after edit | `index-D-zw2pt2.js` | 379,477 B | 1,451 B |
+| This branch after edit (pre-merge) | `index-D-zw2pt2.js` | 379,477 B | 1,451 B |
+| Merged tree, fresh main `0ed1689d3` + this change | `index-4joJVw80.js` | 379,477 B | 1,451 B |
 
-Cost to the entry chunk: **0 B**. The new show-leg line lives in the lazy
-`HerdScreen-DnxBALal.js` chunk; the growth sentence lives in the lazy
+Cost to the entry chunk: **0 B** on both the branch and the merged tree. The new show-leg
+line lives in the lazy `HerdScreen` chunk (`HerdScreen-DnxBALal.js` in the release build
+and `HerdScreen-DrVbxxFz.js` in the audit build); the growth sentence lives in the lazy
 `GrowthAndSurvivalScreen-DbsExP3j.js` chunk in the audit build (49,833 B; omitted from the
-keeper build by HIDE-GROWTH-1). Neither new string appears in
-`dist/assets/index-D-zw2pt2.js` (grep returned no match). `npm run verify:bundle-budget`
-passed for both keeper and dev-preview directions; `npm run verify:chunks` passed (107
-chunks, 0 cycles, keeper budget 371 KiB entry). The ceiling in `scripts/chunk-budget.json`
-was not edited.
+keeper build by HIDE-GROWTH-1). Neither new string appears in the keeper entry chunk
+(grep returned no match for `index-4joJVw80.js` as well as `index-D-zw2pt2.js`).
+`npm run verify:bundle-budget` passed for both keeper and dev-preview directions;
+`npm run verify:chunks` passed (107 chunks, 0 cycles, keeper budget 371 KiB entry). The
+ceiling in `scripts/chunk-budget.json` was not edited.
 
 ### Checks and limits
 
 - `npx tsc --noEmit`: exit 0.
-- `npm run build` (release): exit 0; entry `dist/assets/index-D-zw2pt2.js` 379,477 B.
+- `npm run build` (release): exit 0; entry `dist/assets/index-D-zw2pt2.js` 379,477 B
+  on the branch, and 379,477 B in `dist/assets/index-4joJVw80.js` on the merged tree with
+  fresh main `0ed1689d3`.
 - `npm run build:audit`: exit 0 (used for the browser walk while `shows` and `growth` are
   hidden on main).
 - `npm run verify:bundle-budget`: PASS both directions; `npm run verify:chunks`: PASS
   (107 chunks, 626 edges, 0 cycles, keeper entry 371 KiB of 372 KiB).
 - `npm run audit:docs -- --check`: 0 findings (3821 files, 69 READMEs).
 - `npm run preflight:lint`: `PREFLIGHT_LINT_OK`.
-- `npm run verify:gates`: PASS — every gate in this half is green (it includes
-  `audit:docs -- --check`, `verify:wire`, `verify:audit-budget -- --build` and the rest of
-  `scripts/gates.json`).
+- `npm run verify:gates`: PASS — every gate in this half is green on both the branch tree
+  and the merged tree (it includes `audit:docs -- --check`, `verify:wire`,
+  `verify:audit-budget -- --build` and the rest of `scripts/gates.json`).
 - `npm run knowledge:write`: wrote `KNOWLEDGE_BASE.md`; `npm run verify:knowledge-base`
   passes.
 - `git diff` touches only the two source files, two test files, `docs/README.md`,
