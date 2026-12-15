@@ -358,7 +358,7 @@ describe('useSettingsSyncBindings backlog arms', () => {
     );
   });
 
-  it('opens the import review with a given file and with the built sample', () => {
+  it('opens the import review with a given file', () => {
     const { result } = mountSettings();
     act(() => result.current.openCalendarImport('BEGIN:VCALENDAR'));
     expect(result.current.calendarImportOpen).toBe(true);
@@ -366,9 +366,36 @@ describe('useSettingsSyncBindings backlog arms', () => {
 
     act(() => result.current.openCalendarImport());
     expect(result.current.calendarImportSample).toBeUndefined();
+  });
 
+  it('refuses the sample with a reason on a workspace that cannot match', () => {
+    const { result } = mountSettings();
     act(() => result.current.startSampleCalendarImport());
     expect(result.current.calendarImportOpen).toBe(true);
+    expect(result.current.calendarImportSample).toBeUndefined();
+    expect(result.current.calendarImportNotice).toContain('species page');
+  });
+
+  it('builds the sample once a species code and an animal exist', () => {
+    const { result } = mountSettings({
+      snapshot: makeEmptySnapshot({
+        settings: makeSettings({
+          calendarImport: {
+            speciesCodes: { Rabbit: 'RAB' },
+            identifierField: 'name',
+            pairOrder: 'either',
+            titlesHaveNoSpeciesCode: false,
+            defaultSpeciesName: '',
+          },
+        }),
+        animals: [
+          makeAnimal('a-buck', { name: 'Buck', sex: 'Male' }),
+          makeAnimal('a-doe', { name: 'Daisy', sex: 'Female' }),
+        ],
+      }),
+    });
+    act(() => result.current.startSampleCalendarImport());
+    expect(result.current.calendarImportNotice).toBe('');
     expect(result.current.calendarImportSample).toContain('BEGIN:VCALENDAR');
   });
 

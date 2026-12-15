@@ -80,10 +80,10 @@ export function formatPrintPreviewFileError(
       : 'Could Not Download .HTM File';
   const detail =
     action === 'share'
-      ? `Sharing "${safeName}" failed (${rawDetail}). Try Download .HTM or Print / Save PDF.`
+      ? `Sharing "${safeName}" failed (${rawDetail}). Try Save Web Page or Print.`
       : action === 'pdf'
-      ? `Exporting "${safeName}" as PDF failed (${rawDetail}). Try Print / Save PDF or Download .HTM.`
-      : `Downloading "${safeName}" failed (${rawDetail}). Free device storage or try Print / Save PDF.`;
+      ? `Exporting "${safeName}" as PDF failed (${rawDetail}). Try Print or Save Web Page.`
+      : `Downloading "${safeName}" failed (${rawDetail}). Free device storage or try Save PDF.`;
 
   return { action, title, detail };
 }
@@ -655,7 +655,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
         .then((dispatched) => {
           if (!dispatched) {
             setPrintBlockedMessage(
-              'Native print could not be started on this device. Use Download .HTM (or Share) below to save or export as PDF.'
+              'Native print could not be started on this device. Use Save Web Page (or Share Web Page) below to save the page, or Save PDF to save a PDF file.'
             );
           }
         });
@@ -804,7 +804,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
           if (!dispatched) {
             cleanup();
             setPrintBlockedMessage(
-              'Native print could not be started on this device. Use Download .HTM (or Share) below to save or export as PDF.'
+              'Native print could not be started on this device. Use Save Web Page (or Share Web Page) below to save the page, or Save PDF to save a PDF file.'
             );
           }
         });
@@ -827,7 +827,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
     if (printThrew) {
       cleanup();
       setPrintBlockedMessage(
-        'This browser or embedded preview blocked the print dialog. Use Download .HTM below to save and print or export to PDF from your browser.'
+        'This browser or embedded preview blocked the print dialog. Use Save Web Page or Save PDF below instead.'
       );
       return;
     }
@@ -838,7 +838,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
         if (!printEventFired) {
           cleanup();
           setPrintBlockedMessage(
-            'This embedded preview frame blocked the system print dialog. Use Download .HTM (or Share) to open the file in Chrome/Safari and print or save as PDF.'
+            'This embedded preview frame blocked the system print dialog. Use Save Web Page (or Share Web Page) to open the file in Chrome/Safari and print it there.'
           );
         }
       }, 450);

@@ -23,6 +23,10 @@
  * The dialog never touches storage itself. Writing the pairings is an injected callback prop
  * (`onCreateBreedings`), and only rows the keeper confirmed are handed to it — a suggestion nobody
  * confirmed can never become a record. Without that prop the review stays read-only.
+ *
+ * The header states the scope: only a title shaped like `RAB - bred Buck x Dam` becomes a breeding
+ * record, and a dated title that is not a pairing (a chore, a vet visit) is left unread and never
+ * becomes a task. `notice` is the one-off sentence a caller shows when there is nothing to review.
  */
 import { useEffect, useMemo, useState } from 'react';
 import type {
@@ -49,6 +53,8 @@ import {
 } from '../domain/calendarImportTasks';
 import type { CalendarImportSettings } from '../domain/calendarImportSettings';
 import { parseIcsEvents } from '@features/ics-calendar/icsReader';
+import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { DialogShell } from './DialogShell';
 import { ModuleBadge } from './ModuleBadgeInspector';
 
 /** A calendar entry from a fetched account, shaped like one VEVENT so both paths match alike. */
@@ -99,6 +105,11 @@ interface CalendarImportModalProps {
    * skipped by the write, so an import never doubles one the keeper already has.
    */
   tasks?: WorkspaceTask[];
+  /**
+   * A sentence to show at the top when there is nothing to review yet — the Settings sample in a
+   * workspace that cannot match anything names the missing species code and where to set it.
+   */
+  notice?: string;
 }
 
 interface ManualPick {
@@ -122,6 +133,7 @@ export function CalendarImportModal({
   initialEvents,
   onCreateBreedings,
   tasks = [],
+  notice,
 }: CalendarImportModalProps) {
   // One matcher for both sources: a VEVENT and a fetched account entry become the same review row,
   // so a spelling the `.ics` path understands is understood here too.
@@ -162,11 +174,15 @@ export function CalendarImportModal({
 
   // A caller can reopen the dialog with a different built-in calendar (the Settings sample): seeding it
   // on open is what makes "load the sample" work more than once, since this component stays mounted.
+  // Every open starts a fresh review: with no seed the rows and the file name are cleared, so a second
+  // open never shows the previous file's rows beside an empty file box.
   useEffect(() => {
     if (!open) return;
-    if (!initialIcsText && !initialEvents) return;
-    setRows(initialIcsText ? rowsFor(initialIcsText) : rowsFromEvents(initialEvents ?? []));
-    setFileName(initialIcsText ? 'Sample calendar' : 'Google Calendar');
+    const seeded = Boolean(initialIcsText || initialEvents);
+    setRows(
+      !seeded ? [] : initialIcsText ? rowsFor(initialIcsText) : rowsFromEvents(initialEvents ?? [])
+    );
+    setFileName(seeded ? (initialIcsText ? 'Sample calendar' : 'Google Calendar') : '');
     setPicks({});
     setChoices({});
     setShowAll(false);
@@ -175,6 +191,10 @@ export function CalendarImportModal({
     // wipe manual picks.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initialIcsText, initialEvents]);
+
+  // Focus into the dialog, a real Tab trap, Escape, the inert page behind it, and focus back to the
+  // button that opened it — all from the house dialog hook, so this dialog behaves like the others.
+  const dialogRef = useAccessibleDialog<HTMLDivElement>({ isOpen: open, onClose });
 
   const animalsById = useMemo(() => {
     const map = new Map<string, Animal>();
@@ -350,11 +370,10 @@ export function CalendarImportModal({
   if (!open) return null;
 
   return (
-    <div
+    <DialogShell
+      dialogRef={dialogRef}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="calendar-import-title"
+      ariaLabelledBy="calendar-import-title"
     >
       <div className="relative w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-2xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-5 space-y-4 scrollbar-themed">
         <ModuleBadge moduleId="ics-calendar" />
@@ -367,8 +386,10 @@ export function CalendarImportModal({
               Import from a calendar file
             </h2>
             <p className="text-[11px] text-[var(--workspace-muted)] mt-1 leading-relaxed">
-              Entries look like <code>RAB - bred Buck x Dam</code>. Nothing is written to your records
-              here — this is the review of what matched.
+              Only titles shaped like <code>RAB - bred Buck x Dam</code> can become breeding records.
+              Other dated titles — chores such as <code>Palpation Check: …</code>, vet visits — stay
+              unread for now and are not imported as tasks. Nothing is written to your records here:
+              this is the review of what matched.
             </p>
           </div>
           <button
@@ -380,6 +401,15 @@ export function CalendarImportModal({
           </button>
         </div>
 
+        {notice && (
+          <p
+            role="status"
+            className="rounded-xl border border-[var(--workspace-terracotta)]/40 bg-[var(--workspace-canvas)] p-3 text-[11px] leading-relaxed text-[var(--workspace-ink)]"
+          >
+            {notice}
+          </p>
+        )}
+
         <label className="block text-[11px] font-semibold text-[var(--workspace-ink)]" htmlFor="calendar-import-file">
           Calendar file (.ics)
         </label>
@@ -390,6 +420,14 @@ export function CalendarImportModal({
           onChange={(event) => void readFile(event.target.files?.[0])}
           className="block w-full text-xs"
         />
+
+        {/* A chosen file that holds no readable entry says so: the count line below only exists
+            when there is something to count, and a blank panel reads as a file that was ignored. */}
+        {fileName && rows.length === 0 && (
+          <p role="status" className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+            {`“${fileName}” has no calendar entries that could be read. Choose another calendar file, or check that this one is a .ics export.`}
+          </p>
+        )}
 
         {rows.length > 0 && (
           <div className="space-y-2">
@@ -602,6 +640,6 @@ export function CalendarImportModal({
           </div>
         )}
       </div>
-    </div>
+    </DialogShell>
   );
 }

@@ -307,6 +307,21 @@ describe('HerdScreen filter tabs and live counts', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Clear Search “zzz”' }));
     expect(rowNames()).toHaveLength(5);
   });
+
+  it('marks the chip row as filters, so no chip reads as a breakdown total', () => {
+    renderHerd();
+
+    // One word on the row itself: the chips are ways to narrow the list, so the young chips
+    // cannot read as a pile of their own beside the Active total when the row wraps.
+    const label = screen.getByText('Filter:');
+    const row = label.parentElement;
+    expect(row?.textContent).toContain('Active (5)');
+    for (const chip of ['Bucks (1)', 'Does (4)', 'Kits (0)', 'Juniors (2)']) {
+      expect(row?.textContent).toContain(chip);
+    }
+    // The label is a word, never a pressable chip of its own.
+    expect(screen.queryByRole('button', { name: /Filter/ })).toBeNull();
+  });
 });
 
 describe('HerdScreen sort orders', () => {

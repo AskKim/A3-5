@@ -408,6 +408,35 @@ describe('buildCarrierAnalysisById', () => {
   });
 });
 
+describe('carrier analysis across redraws', () => {
+  // The herd list derives this map on every render and redraws three times per keystroke, so a
+  // record that has not changed must not be analysed again: the second build returns the very same
+  // analysis object instead of walking the ancestors once more.
+  it('keeps the analysis of an unchanged animal and the same herd', () => {
+    const first = buildCarrierAnalysisById(false, new Map(), null, [willow, cedar], herdById);
+    const second = buildCarrierAnalysisById(false, new Map(), null, [willow, cedar], herdById);
+    expect(second.get('a-doe')).toBe(first.get('a-doe'));
+    expect(second.get('a-buck')).toBe(first.get('a-buck'));
+    expect(second.get('a-doe')).toEqual(first.get('a-doe'));
+  });
+
+  it('analyses again when the herd map is rebuilt, because an ancestor may have changed', () => {
+    const first = buildCarrierAnalysisById(false, new Map(), null, [willow], herdById);
+    const rebuilt = new Map(herdById);
+    const second = buildCarrierAnalysisById(false, new Map(), null, [willow], rebuilt);
+    expect(second.get('a-doe')).not.toBe(first.get('a-doe'));
+    expect(second.get('a-doe')).toEqual(first.get('a-doe'));
+  });
+
+  it('keeps one analysis per animal for the full filter map too', () => {
+    const first = buildFullCarrierAnalysisById(roster, herdById, true);
+    const second = buildFullCarrierAnalysisById(roster, herdById, true);
+    for (const animal of roster) {
+      expect(second.get(animal.id)).toBe(first.get(animal.id));
+    }
+  });
+});
+
 describe('buildVisibleCoiByAnimalId', () => {
   it('returns the shared map untouched when there is nothing to compute', () => {
     const shared = new Map([['a-doe', { coiFraction: 0.125 } as never]]);
