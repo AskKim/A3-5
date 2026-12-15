@@ -186,9 +186,11 @@ export function generateSpeciesReport(
     summaryMetrics: built.summaryMetrics,
     emptyMessage:
       built.emptyMessage ||
-      `No ${speciesProfile.name.toLowerCase()} records matched this report${
-        filter !== 'All' ? ` (${filter})` : ''
-      }.`,
+      (speciesAnimals.length === 0
+        ? `The ${speciesProfile.name.toLowerCase()} herd is empty. Use Register First ${speciesProfile.name} in Herd to add the first record.`
+        : `This report has nothing to list yet${
+            filter !== 'All' ? ` for ${filter}` : ''
+          }. Add ${speciesProfile.name.toLowerCase()} records in the workspace, then check this report again.`),
   };
 }
 
