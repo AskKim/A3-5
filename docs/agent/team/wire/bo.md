@@ -18,6 +18,13 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 04:53 CST — bo (chat: 2c32a485)
+
+- Did: Added the brief-variety rule (lesson 2): ### Vary what briefs ask for at the top of PART 2 in docs/agent/rules/ASSISTANT_ROUND.md, a one-line pointer in the reply-shape block of docs/agent/rules/AGENT_READING_MAP.md before section 1, and one line in docs/agent/MEMORY_JOGGER.md; added scripts/verify-brief-variety.ts wired as verify:brief-variety in package.json, scripts/gates.json, .github/workflows/ci.yml and scripts/README.md; regenerated KNOWLEDGE_BASE.md; state page docs/agent/state/brief-variety-2026-12-15.md. Lesson 1/11 not done: the lessons page is archived at docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md, holds 9 numbered lessons and no lesson 11.
+- Ref: Red-first scratch copies (rule heading renamed, map pointer and jogger line removed) failed 3 problems exit 1; real tree verify:brief-variety PASS exit 0; npx tsc --noEmit exit 0; npm run build exit 0; verify:chunks PASS (108 chunks, 620 edges, 0 cycles); verify:gates PASS; audit:docs -- --check 0 findings; commit d2232d4c4 on branch freebuff/2c32a485ac712d343f17dace; main tip 0cf29a9c8 CI run 49521112780 was in progress when checked.
+- Do not repeat: Main tip CI must turn green before this branch lands through the Merge Train; no app source, prompt, scorecard, deploy file, budget or keep-off list touched.
+- Chat: 2c32a485
+
 ### 2026-12-15 04:29 CST — bo (chat: c4912ab)
 
 - Did: Built the per-chat wake card per Bea's 2026-12-15 03:55 CST ruling: card home docs/agent/team/wake/ with README.md, TEMPLATE.md and the real card c4912ab.md (wire mark main 52bde3786 at 2026-12-15 04:24 CST, one next step, one proof line); MEMORY_JOGGER.md gained one pointer line and no standing rule moved; scripts/verify-wake-cards.ts with scripts/lib/teamWake.ts enforce exactly three single-line fields, a matching chat label and a jogger with one pointer and no per-chat state, wired as verify:wake-cards in scripts/gates.json and CI; scripts/audit-docs.ts skips the cards and TEMPLATE.md as machine-shaped records; front doors and state page docs/agent/state/wake-card-2026-12-15.md updated.
