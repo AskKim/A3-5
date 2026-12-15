@@ -25,6 +25,7 @@ import {
   type PedigreeGenerationDepth,
   type WorkspaceSnapshot,
 } from '../../domain/models';
+import { resolveOpeningPreviewGenerations } from '../../domain/pedigreeDepthRules';
 import type { AppDeepLinkTarget } from '../../domain/qrCode';
 import { parseAppDeepLinkParams } from '../../domain/qrCode';
 import { resolveDeepLinkableRouteName } from '../../domain/deepLinkRoutes';
@@ -479,7 +480,9 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
         if (!mounted) return;
         const emergencySnapshot = result.snapshot;
         setSnapshot(emergencySnapshot);
-        setPedigreeGenerations(emergencySnapshot.settings.defaultGenerations || 5);
+        setPedigreeGenerations(
+          resolveOpeningPreviewGenerations(emergencySnapshot.settings.pedigreePreviewGenerations)
+        );
         setActiveSpeciesName(emergencySnapshot.settings.defaultSpecies || 'Rabbit');
         setRoute('home');
         const recoveryMessage = `Local database hit a startup error and automatically recovered using ${result.recoverySource}. Open Settings -> Developer -> Diagnostics & Support to inspect logs.`;
@@ -538,7 +541,9 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
           screen: 'home',
         });
       }
-      setPedigreeGenerations(initial.settings.defaultGenerations);
+      setPedigreeGenerations(
+        resolveOpeningPreviewGenerations(initial.settings.pedigreePreviewGenerations)
+      );
 
       const deepTarget: AppDeepLinkTarget = parseAppDeepLinkParams(
         typeof window !== 'undefined' ? window.location.search : ''

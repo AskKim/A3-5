@@ -9,6 +9,7 @@ into storage or the domain to get its work done.
 | File | Owns |
 | --- | --- |
 | `canvasUtils.ts` | Offscreen `<canvas>` / `OffscreenCanvas` teardown and safe area clamping, so image work cannot leak GPU/RAM on Safari or a low-memory tier. |
+| `comboboxListPlacement.ts` | Pure dropdown-list placement geometry: five-row height cap, below/above choice, and clamping to the visible band above a dialog footer. |
 | `comboboxNav.ts` | Pure WAI-ARIA combobox/listbox index math: arrow/Home/End movement, enabled-option skipping, index clamping. |
 | `es2018Shims.ts` | Minimal zero-dependency ES2018 runtime patches (`globalThis`, `Promise.allSettled`, `Object.fromEntries`, `Array.prototype.flat`/`flatMap`, `Blob.arrayBuffer`/`text`, `trimStart`/`trimEnd`) without core-js. |
 | `freshShellReload.ts` | The one stale-shell recovery reload: the `?fresh=` address marker, its session key and the page↔worker precache message names, shared by the route loader, the worker and the update manager (IMP-618). |

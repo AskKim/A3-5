@@ -837,7 +837,7 @@ const PLATFORM_NOTES: Record<BrowserPlatformId, string | null> = {
   ipados:
     'Every browser on iPad runs Apple’s WebKit engine, so the engine and its storage rules are the same everywhere; only Safari can add the app to the Home Screen.',
   android:
-    'On Android, Chrome and Samsung Internet install a real Web App; Firefox, Edge, Opera and Brave add a browser-bound shortcut instead.',
+    'On Android, Chrome and Samsung Internet install a full app; Firefox, Edge, Opera and Brave can only add a shortcut that opens in this browser.',
   windows:
     'On Windows, Chrome and Edge install a standalone app; Firefox 143 or later can only pin the site to the taskbar.',
   macos:

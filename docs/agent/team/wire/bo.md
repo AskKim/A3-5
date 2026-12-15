@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 13:20 CST — bo
+
+- Did: Added seven decision-reports-* rows to src/domain/humanAttentionRegister.ts for the 2026-12-15 Reports and Economics keeper walk (findings 7-13): hidden-module report catalogue, ledger modal 4-H/FFA project-book field, mileage export failure alert, processed harvest Scheduled date, Rabbit hub card 4-H naming, generic empty Reports copy, and ProjectsTab one-organisation wording; extended humanAttentionRegisterPage.render.test.tsx to pin each row and its wording.
+- Ref: Register rows only; no defect fixed and no copy changed. Focused register test and verify:human-register green; verify:gates run before landing.
+- Do not repeat: Kim's decisions on the seven decision-reports-* rows; landing through the Merge Train.
+
 ### 2026-12-15 13:15 CST — bo
 
 - Did: Idle job 7 row 1 (Tier A, look-and-record): walked only the import flow as a first-time keeper at 390x844 on the production keeper build 9f03f3e9 (base origin/main 7c8ccdfcd) in the preview browser, from an empty Rabbit workspace: Getting Started -> Import my records -> Hub 2B -> Download Starter CSV Template -> picked that downloaded file -> review -> Merge 3 Animals Into Workspace; 11 stopping points worst first with exact words, novice guess vs truth and 11 screenshots; no code, copy, gate, ceiling or count changed

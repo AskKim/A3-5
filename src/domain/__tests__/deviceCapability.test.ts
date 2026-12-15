@@ -201,6 +201,32 @@ describe('deviceCapability — 5-tier classification, closability rules & low-me
     expect(modernIphone.tier).toBe(4);
   });
 
+  it('keeps every tier id and record limit fixed, and marks a 2 GB phone as a Tier 1 / Tier 2 boundary guess', () => {
+    expect(DEVICE_CAPABILITY_TIER_LIST.map((tier) => tier.tier)).toEqual([1, 2, 3, 4, 5]);
+    expect(DEVICE_CAPABILITY_TIER_LIST.map((tier) => tier.slug)).toEqual([
+      'critical-low-memory',
+      'survival-baseline',
+      'standard-mobile',
+      'modern-mobile',
+      'desktop-powerhouse',
+    ]);
+    expect(DEVICE_CAPABILITY_TIER_LIST.map((tier) => tier.maxRecommendedRecords)).toEqual([
+      1000, 3000, 10000, 25000, null,
+    ]);
+
+    const boundaryPhone = classifyDeviceCapability(
+      makeSignals({ deviceMemoryGb: 2, hardwareConcurrency: 4, jsHeapLimitBytes: 756 * MB })
+    );
+    expect(boundaryPhone.tier).toBe(2);
+    expect(boundaryPhone.nearTierBoundary).toEqual({ lowerTier: 1, higherTier: 2 });
+
+    const roomierPhone = classifyDeviceCapability(
+      makeSignals({ deviceMemoryGb: 4, hardwareConcurrency: 8, jsHeapLimitBytes: 512 * MB })
+    );
+    expect(roomierPhone.tier).toBe(3);
+    expect(roomierPhone.nearTierBoundary).toBeNull();
+  });
+
   it('down-tiers mobile devices when V8 JS heap limit is tightly constrained even if deviceMemory reads higher', () => {
     const tightHeapPhone = classifyDeviceCapability(
       makeSignals({
