@@ -29,6 +29,12 @@ marker, newest first.
 - Do not repeat: Do not repeat: no module status, module gating or stored-order migration touched; saved keeper order still wins; HIDE-CAGES-1 remains another chat's work.
 - Chat: freebuff/2fc432367b4e9de1f42f11d6
 
+### 2026-12-15 10:45 CST — chats (chat: freebuff-breed-notes-flicker)
+
+- Did: Fixed BREED-NOTES-FLICKER-1 on the global keyboard-inset hook: useKeyboardInset now calls scrollIntoView on the focused field at most once per focus (resets on focusout) and no longer re-runs it on every visual-viewport resize/scroll inset change or as a duplicate next-frame call from 73bdec136. Red-first test BREED-NOTES-FLICKER-1 in useKeyboardInset.test.ts: 6 scrollIntoView calls on the old hook, 1 with the fix; a second test pins one reveal per newly focused field.
+- Ref: npx tsc --noEmit exit 0; touched suites 3 files / 143 tests pass; npm run verify:gates PASS; npm run build exit 0; KNOWLEDGE_BASE.md regenerated. Not verified on a real iPhone.
+- Do not repeat: Nothing blocks; Kim should re-check the Breeding notes field on her iPhone Safari.
+- Chat: freebuff-breed-notes-flicker
 ### 2026-12-15 10:42 CST — chats (chat: BREED-PICKER-1)
 
 - Did: Fixed BREED-PICKER-1 in the Add Rabbit Record dialog: the Breed field now uses a typeable combobox and listbox with a visible arrow button that opens and toggles the list, reopens after a dismiss, closes on Escape and on choosing a breed, filters as the keeper types, and still saves a typed breed that is not on the list; render tests cover the picker and custom-breed save; browser looked at 390x844 and 1280x900 on the built app with the list fully clear of the dialog footer; state unchanged for the breed list and other fields.
