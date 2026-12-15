@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 14:19 CST — chats (chat: BENCH-SAVE-NEXT-1)
+
+- Did: Fixed BENCH-SAVE-NEXT-1: the Bench save notice now sits beside the Save & Next Cage button in the entry panel, reads 'Saved <animal>. Next: <animal>.' or 'Saved <animal>. Queue finished.' on the last animal, and on failure shows '<animal> was not saved. Your entries are still here.' beside the button with the draft intact; the keyboard form submit uses the same notice. Red-first tests added in benchScreenFlows.render.test.tsx.
+- Ref: Branch freebuff/6536efeca6cb74699f05d34e; focused suites 56 tests pass, npx tsc --noEmit exit 0, npm run build exit 0, browser look on built dist at 390x844 and 1280x900 with the Rabbit sample queue saved two entries and showed the placed notice in view without scrolling.
+- Do not repeat: No decision needed; nothing from Kim. The keeper build hides the Cages module so the built button reads Save & Next Animal; the cage variant uses the same notice path.
+- Chat: BENCH-SAVE-NEXT-1
+
 ### 2026-12-15 13:51 CST — chats (chat: freebuff-kit-autocreate)
 
 - Did: Fixed KIT-AUTOCREATE-1 red-first: stillborn kits stay a count unless the species setting recordStillbornOffspring is on (Deceased with birth date), offered kit count is survivors/weaned never live plus stillborn, saving shows Added N kits to the herd with a Herd button and kit counts on breeding and hub pairing rows, the dialog says its rows are quick placeholders with a Herd button and spells out inherited breed and colour/variety, existing kits are kept on count changes. Added SQLite v17 species column, migration/round-trip tests, species editor checkbox; verified at 390x844 and 1280x900 on built dist.
