@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 03:50 CST — bo
+
+- Did: Fixed finding 3 of the Tasks and reminders walk: every chore row on the Tasks screen now says its state in words beside the colour (Overdue: Dec 10, 2026, Today: Dec 15, 2026, Completed badge, No due date; upcoming Due ... matching the hub) and the tick button's accessible name carries the same word; removed the finished copy-tasks-status-words register row, marked finding 3 fixed, wrote docs/agent/state/fix-tasks-status-words-2026-12-15.md and saved the Tasks list screenshots at 390x844 and 1280x900 under docs/agent/state/.
+- Ref: Failing-first test 1 failed then 7 passed; focused suites 48 tests; tsc, build, verify:chunks, verify:gates and audit:docs --check all pass; commit 47fb0cd99 on branch freebuff/1cbba776c6b896609b4b30cf.
+- Do not repeat: Main tip 04e6b4cc1 CI was in progress when checked; nothing waits on Kim.
+
 ### 2026-12-15 03:12 CST — bo
 
 - Did: Ran the Windows installer workflow on main: run 49496763600 failed at the PWA build because workflow-level NODE_ENV=production made npm ci skip devDependencies ('vite' is not recognized); fixed by scoping NODE_ENV to the build step (f6bbbc4e1, landed 0c5add47b). Run 49497538348 compiled Rust and the NSIS .exe, then failed at MSI because WiX rejects the alpha.3 pre-release; fixed with bundle.windows.wix.version 0.1.0.3 (dad5f8c85, landed 4ded958a8). Run 49501968556 on 4ded958a8 succeeded and uploaded windows-installer-nsis, windows-installer-msi and windows-portable-zip.
