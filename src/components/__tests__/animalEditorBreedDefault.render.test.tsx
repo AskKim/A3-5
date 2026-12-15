@@ -22,14 +22,23 @@ const redDoe = makeAnimal('a-doe', {
   breed: 'New Zealand Red',
   variety: '',
 });
+const zealandDoe = makeAnimal('a-nz', {
+  name: 'Fern',
+  sex: 'Female',
+  breed: 'New Zealand',
+  variety: '',
+});
 
-function renderEditor(initialAnimal = null as ReturnType<typeof makeAnimal> | null) {
+function renderEditor(
+  initialAnimal = null as ReturnType<typeof makeAnimal> | null,
+  herd: ReturnType<typeof makeAnimal>[] = [redDoe]
+) {
   const onSave = vi.fn(async (_draft: AnimalSaveDraft) => 'a-new');
   render(
     <AnimalEditorModal
       initialAnimal={initialAnimal}
       speciesProfile={speciesProfile}
-      speciesAnimals={[redDoe]}
+      speciesAnimals={herd}
       speciesCages={[]}
       animalCareLogs={[]}
       preferredUnit="lbs_oz"
@@ -78,6 +87,45 @@ describe('Add Rabbit breed default (F10-4)', () => {
     fireEvent.change(screen.getByLabelText('Breed'), {
       target: { value: 'new zealand red' },
     });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0].breed).toBe('New Zealand Red');
+  });
+});
+
+describe('Add form breed variety warning (2026-12-14 ruling)', () => {
+  it('warns on the Add form when the typed breed is a variety of a herd breed and names it', () => {
+    renderEditor(null, [zealandDoe]);
+    fireEvent.change(screen.getByLabelText('Animal Name *'), {
+      target: { value: 'New Kit' },
+    });
+    fireEvent.change(screen.getByLabelText('Breed'), {
+      target: { value: 'New Zealand Red' },
+    });
+
+    expect(screen.getByRole('note').textContent).toContain('Did you mean New Zealand?');
+  });
+
+  it('shows no warning for a recognised herd breed or an unrelated breed', () => {
+    renderEditor(null, [zealandDoe]);
+    fireEvent.change(screen.getByLabelText('Breed'), { target: { value: 'new zealand' } });
+    expect(screen.queryByRole('note')).toBeNull();
+
+    fireEvent.change(screen.getByLabelText('Breed'), { target: { value: 'Holland Lop' } });
+    expect(screen.queryByRole('note')).toBeNull();
+  });
+
+  it('still saves the typed breed while the warning shows', async () => {
+    const { onSave } = renderEditor(null, [zealandDoe]);
+    fireEvent.change(screen.getByLabelText('Animal Name *'), {
+      target: { value: 'New Kit' },
+    });
+    fireEvent.change(screen.getByLabelText('Breed'), {
+      target: { value: 'New Zealand Red' },
+    });
+    expect(screen.getByRole('note').textContent).toContain('Did you mean New Zealand?');
+
     fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));

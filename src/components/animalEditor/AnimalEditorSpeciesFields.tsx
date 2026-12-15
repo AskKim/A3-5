@@ -43,6 +43,11 @@ export interface AnimalEditorSpeciesFieldsProps {
    * `New Zealand 3/4 · Rex 1/4`. Empty when there is nothing to show.
    */
   crossbreedNote?: string;
+  /**
+   * The herd breed the keeper probably meant when the typed breed is a variety of it, e.g.
+   * `New Zealand` beside a typed `New Zealand Red`. Null on edit and when nothing matches.
+   */
+  breedSpellingSuggestion?: string | null;
   setPendingCapacityWarning: React.Dispatch<
     React.SetStateAction<CageAssignmentCapacityWarning | null>
   >;
@@ -64,6 +69,7 @@ export const AnimalEditorSpeciesFields: React.FC<AnimalEditorSpeciesFieldsProps>
   cageLocation,
   setCageLocation,
   crossbreedNote,
+  breedSpellingSuggestion,
   setPendingCapacityWarning,
 }) => {
   const breedSuggestions = breedSuggestionsForSpecies(
@@ -96,6 +102,17 @@ export const AnimalEditorSpeciesFields: React.FC<AnimalEditorSpeciesFieldsProps>
                   <option key={b} value={b} />
                 ))}
               </datalist>
+              {breedSpellingSuggestion && (
+                <p
+                  role="note"
+                  className="mt-1 flex items-start gap-1.5 text-[11px] text-[var(--workspace-terracotta)]"
+                >
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>
+                    Did you mean {breedSpellingSuggestion}? Saving keeps {breed.trim()} as typed.
+                  </span>
+                </p>
+              )}
               {crossbreedNote ? (
                 <p className="mt-1 text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
                   Crossbreed split: {crossbreedNote}

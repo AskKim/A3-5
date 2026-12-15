@@ -7,7 +7,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { resolveHerdBreedSpelling } from '../breedSpelling';
+import { resolveHerdBreedSpelling, suggestHerdBreedForTypedVariety } from '../breedSpelling';
 import { listHerdBreeds } from '../../components/herd/herdSelectors';
 import { makeAnimal } from './testFixtures';
 
@@ -45,5 +45,29 @@ describe('resolveHerdBreedSpelling', () => {
       makeAnimal('a2', { breed: 'new zealand red' }),
     ];
     expect(listHerdBreeds(herd)).toEqual([{ breed: 'New Zealand Red', count: 2 }]);
+  });
+});
+
+describe('suggestHerdBreedForTypedVariety', () => {
+  it('names the herd breed when the typed breed starts with it plus a space', () => {
+    const herd = [makeAnimal('a1', { breed: 'New Zealand' })];
+    expect(suggestHerdBreedForTypedVariety(herd, 'New Zealand Red')).toBe('New Zealand');
+    expect(suggestHerdBreedForTypedVariety(herd, '  new zealand white ')).toBe('New Zealand');
+  });
+
+  it('stays silent for the same breed key and for an unrelated breed', () => {
+    const herd = [makeAnimal('a1', { breed: 'New Zealand' })];
+    expect(suggestHerdBreedForTypedVariety(herd, 'new zealand')).toBeNull();
+    expect(suggestHerdBreedForTypedVariety(herd, 'Holland Lop')).toBeNull();
+    expect(suggestHerdBreedForTypedVariety(herd, '')).toBeNull();
+  });
+
+  it('picks the longest herd spelling that prefixes the typed breed', () => {
+    const herd = [
+      makeAnimal('a1', { breed: 'New' }),
+      makeAnimal('a2', { breed: 'New Zealand' }),
+      makeAnimal('a3', { breed: 'Rex' }),
+    ];
+    expect(suggestHerdBreedForTypedVariety(herd, 'New Zealand Red')).toBe('New Zealand');
   });
 });
