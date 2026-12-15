@@ -129,17 +129,18 @@ export function ColdStoreModal({
               className="font-display text-lg font-semibold flex items-center gap-2"
             >
               <Archive className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-              <span>Cold store (OPFS)</span>
+              <span>Offloaded animals</span>
             </h2>
             <p className="text-xs text-[var(--workspace-muted)]">
-              Full animal records, high-resolution photos, and care logs offloaded from active
-              SQLite memory. Ancestor-linked records keep lightweight Pedigree Reference stubs.
+              The cold store holds animals you offloaded from your herd. Their full photos and
+              care logs stay in this browser, not in your active herd. Press Restore to Active to
+              bring one back. Clearing this browser's site data removes them.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close Cold store dialog"
+            aria-label="Close Offloaded animals dialog"
             className="min-h-[40px] min-w-[40px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
           >
             <X className="w-5 h-5" />
@@ -157,11 +158,11 @@ export function ColdStoreModal({
             />
             <span>
               <strong className="text-[var(--workspace-ink)]">
-                Automatically offload Sold &amp; Deceased animals to OPFS cold store on save
+                Automatically offload Sold &amp; Deceased animals when saved
               </strong>
               <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                Moves heavy photos and care logs into compressed `.cold.zip` bundles cleanly
-                without breaking sire/dam ancestry trees.
+                Moves full photos and care logs into an offloaded bundle in this browser. Restore
+                them from here at any time.
               </span>
             </span>
           </label>
@@ -175,8 +176,8 @@ export function ColdStoreModal({
                 />
                 <input
                   type="search"
-                  aria-label="Search cold store"
-                  placeholder="Search by animal name, tattoo, breed, buyer, or status..."
+                  aria-label="Search offloaded animals"
+                  placeholder="Search by animal name, ID, breed, buyer, or status..."
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
@@ -184,7 +185,7 @@ export function ColdStoreModal({
               </div>
 
               <select
-                aria-label="Filter cold-store bundles by species"
+                aria-label="Filter offloaded animals by species"
                 value={speciesFilter}
                 onChange={(e) => setSpeciesFilter(e.target.value)}
                 className="min-h-[42px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
@@ -210,14 +211,14 @@ export function ColdStoreModal({
 
           {!opfsSupported ? (
             <div className="p-5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]">
-              Origin Private File System (OPFS) directory access is not supported in this browser.
-              Sold and Deceased records remain stored in your local Herd Archived tab.
+              This browser cannot store offloaded animals. Sold and Deceased records stay in your
+              local Herd Archived tab.
             </div>
           ) : filteredArchives.length === 0 ? (
             <div className="p-6 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-center text-xs text-[var(--workspace-muted)]">
               {coldBundles.length === 0
-                ? 'No animals have been offloaded to OPFS cold store yet. Mark an animal Sold or Deceased, or select animals in Herd Registry -> Offload to cold store.'
-                : 'No cold-store bundles match your current filter.'}
+                ? 'No animals are offloaded yet. Open an animal, change its Herd Status to Sold or Deceased, and save; the app will offer to offload its photos and care logs.'
+                : 'No offloaded animals match your current filter.'}
             </div>
           ) : (
             <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] overflow-hidden">
@@ -235,7 +236,7 @@ export function ColdStoreModal({
                           {bundle.animalCount === 1 ? '' : 's'}
                         </div>
                         <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
-                          Archived {new Date(bundle.createdAtIso).toLocaleString('en-US')} ·{' '}
+                          Offloaded {new Date(bundle.createdAtIso).toLocaleString('en-US')} ·{' '}
                           {bundle.photoCount} photo{bundle.photoCount === 1 ? '' : 's'} ·{' '}
                           {bundle.careLogCount} care log{bundle.careLogCount === 1 ? '' : 's'} ·{' '}
                           {formatByteSizePure(bundle.byteSize)}
@@ -246,7 +247,7 @@ export function ColdStoreModal({
                       <div className="flex flex-wrap items-center gap-1.5 max-w-full">
                         {isConfirmDelete ? (
                           <ConfirmDeletePrompt
-                            message={`Delete the cold-store bundle of ${bundle.animalCount} animal${bundle.animalCount === 1 ? '' : 's'} from ${new Date(bundle.createdAtIso).toLocaleDateString('en-US')}? Its ${bundle.photoCount} photo${bundle.photoCount === 1 ? '' : 's'} and ${bundle.careLogCount} care log${bundle.careLogCount === 1 ? '' : 's'} go with it. This cannot be undone.`}
+                            message={`Delete the offloaded animals from ${new Date(bundle.createdAtIso).toLocaleDateString('en-US')}? Its ${bundle.photoCount} photo${bundle.photoCount === 1 ? '' : 's'} and ${bundle.careLogCount} care log${bundle.careLogCount === 1 ? '' : 's'} go with it. This cannot be undone.`}
                             busy={isBusy}
                             onConfirm={() => {
                               setConfirmDeleteKey(null);
@@ -280,11 +281,12 @@ export function ColdStoreModal({
                               className="min-h-[38px] min-w-[38px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
                             >
                               <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Download</span>
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteKey(bundle.coldKey)}
-                              aria-label={`Delete cold-store bundle ${bundle.fileName}`}
+                              aria-label={`Delete offloaded bundle ${bundle.fileName}`}
                               className="min-h-[38px] min-w-[38px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
                             >
                               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />

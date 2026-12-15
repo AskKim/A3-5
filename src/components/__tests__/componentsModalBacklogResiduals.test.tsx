@@ -586,7 +586,7 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
       message: 'Sync folder holds older snapshots',
     };
     const handlers = renderVault({ pruneSyncWarning: warning });
-    fireEvent.click(screen.getByRole('button', { name: /Cold store/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Offloaded animals/ }));
     expect(handlers.onOpenColdStoreModal).toHaveBeenCalled();
   });
 
