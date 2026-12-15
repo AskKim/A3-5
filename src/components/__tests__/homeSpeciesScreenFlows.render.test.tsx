@@ -521,3 +521,18 @@ describe('HomeSpeciesScreen — empty workspace and calls to action', () => {
     expect(handlers.onOpenImportExportHub).toHaveBeenCalledWith('all');
   });
 });
+
+describe('HomeSpeciesScreen — sample herd door', () => {
+  it('offers the sample herd itself on the first screen', () => {
+    const { handlers } = renderHome({
+      snapshot: baseSnapshot({
+        speciesProfiles: [memoRabbit],
+        animals: [makeAnimal('seed-rabbit-1', { name: 'Sample Willow', species: 'Rabbit' })],
+      }),
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open Rabbit herd' }));
+
+    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'herd');
+  });
+});
