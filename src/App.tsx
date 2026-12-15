@@ -45,6 +45,7 @@ import { getDefaultPedigreeBridge } from "@app/pedigreeAppWiring";
 import { PlatformBridgeProvider } from "@app/PlatformBridgeContext";
 import type { IPlatformBridge } from "@engine/bridge";
 import { AsyncErrorToastHost } from "./components/AsyncErrorToastHost";
+import { AdminHeaderButton } from "./components/AdminHeaderButton";
 import { DevBuildBanner } from "./components/DevBuildBanner";
 import { PrimaryNav } from "./components/PrimaryNav";
 import { MobileBottomNav } from "./components/MobileBottomNav";
@@ -829,6 +830,8 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               <HelpCircle className="w-4 h-4" aria-hidden="true" />
             </button>
 
+            <AdminHeaderButton onOpen={setRoute} />
+
             <button
               type="button"
               onClick={() => {
@@ -853,12 +856,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               }`}
             >
               <Settings className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span className="sm:hidden">
-                {route === ROUTES.settings ? "Back" : "Settings"}
-              </span>
-              <span className="hidden sm:inline">
-                {route === ROUTES.settings ? "Back" : "Settings"}
-              </span>
+              <span>{route === ROUTES.settings ? "Back" : "Settings"}</span>
             </button>
           </div>
         </header>

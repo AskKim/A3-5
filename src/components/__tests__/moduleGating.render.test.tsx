@@ -281,6 +281,80 @@ describe('module gating in the shell', () => {
     expect(mocks.setRoute).not.toHaveBeenCalledWith(HIDDEN_MODULE_ID);
   });
 
+  it('shows the header Admin button only while admin is active, and pressing it opens Admin', () => {
+    render(<App />);
+    expect(
+      within(screen.getByRole('banner')).queryByRole('button', { name: 'Admin' })
+    ).toBeNull();
+    cleanup();
+
+    FORCED_ENABLED.add('admin');
+    try {
+      mocks.setRoute.mockClear();
+      render(<App />);
+      const admin = within(screen.getByRole('banner')).getByRole('button', { name: 'Admin' });
+      expect(admin.getAttribute('title')).toBe('Admin — modules and operator tools');
+      fireEvent.click(admin);
+      expect(mocks.setRoute).toHaveBeenCalledWith('admin');
+    } finally {
+      FORCED_ENABLED.delete('admin');
+    }
+  });
+
+  it('keeps the header Admin button beside Settings as one set at 390 x 844 and 1280 x 900', () => {
+    FORCED_ENABLED.add('admin');
+    try {
+      for (const [width, height] of [
+        [390, 844],
+        [1280, 900],
+      ] as const) {
+        const originalWidth = window.innerWidth;
+        const originalHeight = window.innerHeight;
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+        Object.defineProperty(window, 'innerHeight', { configurable: true, value: height });
+        try {
+          render(<App />);
+          const header = screen.getByRole('banner');
+          const admin = within(header).getByRole('button', { name: 'Admin' });
+          const settings = within(header).getByRole('button', { name: 'Settings' });
+
+          // Immediately to the left of Settings: the next sibling in the header's right zone.
+          expect(admin.nextElementSibling).toBe(settings);
+          // Same height, radius, border, hover and icon stroke as the Settings button beside it.
+          for (const token of [
+            'min-h-[44px]',
+            'sm:min-h-[38px]',
+            'rounded-xl',
+            'border border-[var(--workspace-border)]',
+            'hover:bg-[var(--workspace-subtle)]',
+          ]) {
+            expect(settings.className).toContain(token);
+            expect(admin.className).toContain(token);
+          }
+          expect(admin.className).toContain('min-w-[44px]');
+          expect(admin.className).toContain('sm:min-w-[38px]');
+          for (const icon of [admin.querySelector('svg'), settings.querySelector('svg')]) {
+            expect(icon?.getAttribute('class')).toContain('w-3.5 h-3.5 shrink-0');
+          }
+
+          // The rest of the header row keeps its shrink protection and single-line title.
+          const brand = within(header).getByRole('link', { name: 'The Free Pedigree Project' });
+          expect(brand.className).toContain('shrink-0');
+          expect(brand.className).toContain('whitespace-nowrap');
+          expect(header.className).toContain('flex items-center justify-between');
+          expect(settings.parentElement?.className).toContain('shrink-0');
+          expect(settings.parentElement?.className).not.toContain('flex-wrap');
+        } finally {
+          Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth });
+          Object.defineProperty(window, 'innerHeight', { configurable: true, value: originalHeight });
+          cleanup();
+        }
+      }
+    } finally {
+      FORCED_ENABLED.delete('admin');
+    }
+  });
+
   it('keeps the keyboard-hint footer on an administrative route too', () => {
     // The footer is shell chrome, not page content: it used to disappear on Settings, Import / Export
     // and four more administrative screens, so the frame changed shape between pages for no gain.

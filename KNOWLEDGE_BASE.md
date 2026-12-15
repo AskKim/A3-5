@@ -121,22 +121,22 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 730 TypeScript/TSX/CSS files, 251,119 lines.
-- **Tests:** 755 test files, 210,008 lines, run by Vitest.
-- **Module split:** 730 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 649 content-specific modules.
+- **Source files:** 731 TypeScript/TSX/CSS files, 251,164 lines.
+- **Tests:** 755 test files, 210,091 lines, run by Vitest.
+- **Module split:** 731 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 650 content-specific modules.
 - **npm scripts:** 128 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 304 | 104,748 |
+| `src/components/` | 305 | 104,787 |
 | `src/domain/` | 170 | 74,807 |
 | `src/storage/` | 48 | 22,167 |
 | `src/hooks/` | 67 | 18,357 |
 | `src/engine/` | 43 | 12,746 |
-| `src/app/` | 54 | 6,892 |
+| `src/app/` | 54 | 6,900 |
 | `src/utils/` | 16 | 4,533 |
 | `src/features/` | 22 | 2,644 |
-| `src/App.tsx/` | 1 | 1,574 |
+| `src/App.tsx/` | 1 | 1,572 |
 | `src/native/` | 1 | 1,413 |
 | `src/index.css/` | 1 | 729 |
 | `src/sw.ts/` | 1 | 396 |
@@ -157,9 +157,9 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Storage adapters (`src/storage/`) | 48 | 6.6% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 67 | 9.2% |
-| UI screens (`src/components/`) | 304 | 41.6% |
+| UI screens (`src/components/`) | 305 | 41.7% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 730 | 100% |
+| **Total** | 731 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1362,7 +1362,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.4` | 13 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.89.0` | 199 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `lucide-react` | `^1.89.0` | 200 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
 | `react` | `^19.3.1` | 270 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 12 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |

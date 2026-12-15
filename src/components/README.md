@@ -214,6 +214,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `diagnostics/DiagnosticsDatabaseHealthCard.tsx` | Diagnostics card: self-service health scan and non-destructive repair. |
 | `diagnostics/DiagnosticsCacheRecoveryCard.tsx` | Diagnostics card: connection reset and corrupted-cache recovery with its phrase gate. |
 | `PromptsDirectoryScreen.tsx` | The prompt inventory and what each prompt is for. |
+| `AdminHeaderButton.tsx` | The square Admin button immediately left of Settings in the top header: same height, radius, border and hover as Settings, one press opens Admin, plain tooltip. Admin-owned; the keeper build stubs it out of the entry chunk. |
 | `AdminBuildStamp.tsx` | The admin-owned stamp at the top of Settings: the version, the running build's reference and, when `/build.json` names a different entry chunk, an "Outdated copy" line with a Reload. Hidden with the `admin` module. |
 | `LostAndFoundPage.tsx` | The owner's pre-release look at the screens, dialogs and error states nobody sees for months: one row each, a link or a Show me panel that renders the real component, a Mark as seen control, and a 30-day summary. Drawn inside the Admin chunk; the seen log is the browser's own copy plus `src/domain/adminSeenLog.json`. |
 | `MarkdownLite.tsx` | A small dependency-free Markdown renderer (headings, lists, tables, fenced code, quotes, inline bold/code/links) for the Admin operator pages, so they read as formatted text rather than raw source. |
