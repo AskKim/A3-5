@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 20:08 CST — bo
+
+- Did: Fixed the red Deploy to GitHub Pages run 49439715549 on tip 35b5afa0a: the hidden-boot fixture's dist/assets was never in git (.gitignore ignores every dist/), so verifyHiddenBoot.test.ts now writes its two chunks into a temp directory in beforeAll; the same clean-checkout run found a stale restore-sentence assertion, now pinned to the app's sentence; clean clone of 99fcc5999 failed 5 tests, clean clone of 50ebe565e passed 7805; commit 50ebe565e
+- Ref: Nothing; the deploy files, budgets and keep-off list are untouched
+- Do not repeat: The next Deploy to GitHub Pages run on main, to confirm the job is green again
+
 ### 2026-12-14 19:52 CST — bo
 
 - Did: Fixed keeper-walk finding 5 (the sample and import first screens): the sample banner now carries one door, 'Open {species} herd', at y 243, and the import hub brings the chosen section into view so 'Merge (.JSON / .ZIP)' sits at y 392, both measured at 390 x 844 (innerHeight 844 read back); before: sample had only 'Remove sample data' at 243 with 'Open Hub' at 997, import's first door was at 1155; commit 0391d7301; red-first tests in the Home and hub render suites; entry chunk 380,907 B before and after (+379 B SampleDataNotice, +127 B ImportExportHubScreen, +29 B HomeSpeciesScreen); one new label 'Open {species} herd' is a proposal for Kim
