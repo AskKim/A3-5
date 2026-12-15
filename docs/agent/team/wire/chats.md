@@ -29,6 +29,13 @@ marker, newest first.
 - Do not repeat: A3-5 hides Shows and E-Legs by default, so Kim should say whether this button should be visible in the keeper build; no other chat needs to touch the care panel.
 - Chat: show-leg-saves-1
 
+### 2026-12-15 14:18 CST — chats (chat: KINDLE-SHEET-STUCK-1)
+
+- Did: Fixed KINDLE-SHEET-STUCK-1 on the Update Kindling sheet: useKeyboardInset now drops --kb-inset and data-kb-open to zero on focusout when no text field has focus, even when iOS Safari leaves visualViewport at its keyboard-open height or offset, and ignores checkbox/select/date pickers; the sheet returns to its resting position instead of staying raised with a dark gap. Added the overlay home-indicator padding with the keyboard down and kept the 8px keyboard gap. Red-first tests in useKeyboardInset.test.ts failed 2 before the fix and pass after; browser looked at 390x844 on the built app with a simulated 300px keyboard going to 0 while the sheet was open, including a scroll, a tap between kit rows and the expanded kit rows; npm run verify:gates green; npm run build green.
+- Ref: Land freebuff/090225c5af3c14523e081ec9 through the merge train.
+- Do not repeat: Nothing.
+- Chat: KINDLE-SHEET-STUCK-1
+
 ### 2026-12-15 14:19 CST — chats (chat: BENCH-SAVE-NEXT-1)
 
 - Did: Fixed BENCH-SAVE-NEXT-1: the Bench save notice now sits beside the Save & Next Cage button in the entry panel, reads 'Saved <animal>. Next: <animal>.' or 'Saved <animal>. Queue finished.' on the last animal, and on failure shows '<animal> was not saved. Your entries are still here.' beside the button with the draft intact; the keyboard form submit uses the same notice. Red-first tests added in benchScreenFlows.render.test.tsx.
