@@ -43,6 +43,52 @@ describe('buildSpeciesBaseData', () => {
     expect(data?.archivedAnimals.map((a) => a.id)).toEqual(['rabbit-archived']);
     expect(data?.herdById.get('sheep-1')).toBeUndefined();
   });
+
+  it('keeps open chores linked to a sold or archived animal in the species task list', () => {
+    const snapshot = {
+      ...makeEmptySnapshot(),
+      animals: [
+        makeAnimal('sold-clover', { species: 'Rabbit', name: 'Clover', status: 'Sold', archived: true }),
+        makeAnimal('archived-briar', { species: 'Rabbit', name: 'Briar', status: 'Archived', archived: true }),
+      ],
+      tasks: [
+        {
+          id: 't-sold',
+          species: 'Rabbit',
+          title: 'Clover health check',
+          category: 'Health' as const,
+          priority: 'Normal' as const,
+          dueDateIso: '2026-12-18',
+          startDateIso: '',
+          linkedAnimalId: 'sold-clover',
+          linkedAnimalName: 'Clover',
+          linkedBreedingId: '',
+          completed: false,
+          createdAt: '2026-01-01T00:00:00.000Z',
+          updatedAt: '2026-01-01T00:00:00.000Z',
+        },
+        {
+          id: 't-archived',
+          species: 'Rabbit',
+          title: 'Briar nail trim',
+          category: 'Care' as const,
+          priority: 'Normal' as const,
+          dueDateIso: '2026-12-19',
+          startDateIso: '',
+          linkedAnimalId: 'archived-briar',
+          linkedAnimalName: 'Briar',
+          linkedBreedingId: '',
+          completed: false,
+          createdAt: '2026-01-01T00:00:00.000Z',
+          updatedAt: '2026-01-01T00:00:00.000Z',
+        },
+      ],
+    };
+
+    const data = buildSpeciesBaseData(snapshot, 'Rabbit', false);
+
+    expect(data?.tasks.map((task) => task.id).sort()).toEqual(['t-archived', 't-sold']);
+  });
 });
 
 describe('buildSpeciesConflictSummary', () => {

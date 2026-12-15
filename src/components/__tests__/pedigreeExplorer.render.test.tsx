@@ -14,11 +14,13 @@
  */
 
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PedigreeScreen } from '../PedigreeScreen';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import { isAnimalArchived } from '../../domain/models';
 import type { Animal, PedigreeGenerationDepth } from '../../domain/models';
+import type { CoiAnalysis } from '../../domain/pedigreeCalculator';
 import { makeCompactSampleSnapshot, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 
@@ -86,12 +88,13 @@ const herdById = new Map(herd.map((animal) => [animal.id, animal]));
 const speciesAnimals: ActiveSpeciesData = activeDataFrom(
   makeEmptySnapshot({ speciesProfiles: [speciesProfile], animals: herd }),
   speciesProfile.name
-);;
+);
 
 function renderPedigree(options?: {
   activeData?: ActiveSpeciesData;
   generations?: PedigreeGenerationDepth;
   selectedSubjectId?: string | null;
+  liveGenerations?: boolean;
 }) {
   const handlers = {
     onSelectSubject: vi.fn(),
@@ -105,16 +108,20 @@ function renderPedigree(options?: {
     onIgnoreConflicts: vi.fn(),
     onRestoreConflictAlert: vi.fn(),
   };
-  render(
+  const initialGenerations = options?.generations ?? 3;
+  const screenFor = (
+    generations: PedigreeGenerationDepth,
+    onChangeGenerations: (gens: PedigreeGenerationDepth) => void
+  ) => (
     <PedigreeScreen
       activeData={options?.activeData ?? speciesAnimals}
       allAnimals={herd}
       speciesProfiles={snapshot.speciesProfiles}
       settings={snapshot.settings}
       selectedSubjectId={options?.selectedSubjectId ?? kit.id}
-      generations={options?.generations ?? 3}
+      generations={generations}
       onSelectSubject={handlers.onSelectSubject}
-      onChangeGenerations={handlers.onChangeGenerations}
+      onChangeGenerations={onChangeGenerations}
       onOpenAnimalInHerd={handlers.onOpenAnimalInHerd}
       onToggleIncludePhotoOnPedigree={handlers.onToggleIncludePhotoOnPedigree}
       onSaveAnimal={handlers.onSaveAnimal}
@@ -125,6 +132,18 @@ function renderPedigree(options?: {
       onUpdateBreederLogo={handlers.onUpdateBreederLogo}
     />
   );
+  if (options?.liveGenerations) {
+    function LiveGenerationsPedigree() {
+      const [generations, setGenerations] = useState<PedigreeGenerationDepth>(initialGenerations);
+      return screenFor(generations, (next) => {
+        handlers.onChangeGenerations(next);
+        setGenerations(next);
+      });
+    }
+    render(<LiveGenerationsPedigree />);
+  } else {
+    render(screenFor(initialGenerations, handlers.onChangeGenerations));
+  }
   return handlers;
 }
 
@@ -160,44 +179,52 @@ afterEach(() => {
 });
 
 describe('PedigreeScreen phone layout order', () => {
-  it('puts the tree before the picker and controls at phone width', () => {
+  it('PEDIGREE-ORDER-1 puts the controls before the chart at phone width', () => {
     stubViewportWidth(390);
     renderPedigree();
 
-    const chart = screen.getByRole('region', { name: /5-generation pedigree chart/ });
+    const chart = screen.getByRole('region', { name: /pedigree chart/ });
     const picker = screen.getByLabelText(`Select ${speciesProfile.name} Subject`);
     const depthChips = screen.getByRole('button', { name: '5 Gen' });
     const exportButton = screen.getByRole('button', { name: 'Export .HTM / Print PDF' });
 
-    // The screen's only job is ancestry: at 390 the tree is first, and the picker, depth chips and
-    // export buttons that used to sit above it (C11) follow it.
-    expect(comesBefore(chart, picker)).toBe(true);
-    expect(comesBefore(chart, depthChips)).toBe(true);
-    expect(comesBefore(chart, exportButton)).toBe(true);
+    expect(comesBefore(picker, chart)).toBe(true);
+    expect(comesBefore(depthChips, chart)).toBe(true);
+    expect(comesBefore(exportButton, chart)).toBe(true);
   });
 
   it('keeps the controls above the tree at desktop width', () => {
     stubViewportWidth(1280);
     renderPedigree();
 
-    const chart = screen.getByRole('region', { name: /5-generation pedigree chart/ });
+    const chart = screen.getByRole('region', { name: /pedigree chart/ });
     const picker = screen.getByLabelText(`Select ${speciesProfile.name} Subject`);
     expect(comesBefore(picker, chart)).toBe(true);
   });
 });
 
 describe('PedigreeScreen depth and zoom controls', () => {
-  it('offers five to eight generations only, and marks the depth it draws', () => {
-    const handlers = renderPedigree();
+  it('PEDIGREE-GEN-BACK-1 offers 3 through 8 generations and choosing 6 then 3 returns the screen to 3 generations', () => {
+    const handlers = renderPedigree({ generations: 3, liveGenerations: true });
 
-    // Five is the floor for every device, so a three-generation request draws five.
-    expect(screen.getByRole('button', { name: '5 Gen' }).getAttribute('aria-pressed')).toBe('true');
-    expect(screen.queryByRole('button', { name: '3 Gen' })).toBeNull();
-    expect(screen.queryByRole('button', { name: '4 Gen' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Use 3-Gen (Lighter)' })).toBeNull();
+    for (const depth of [3, 4, 5, 6, 7, 8]) {
+      expect(screen.getByRole('button', { name: `${depth} Gen` })).toBeTruthy();
+    }
+    expect(screen.queryByRole('button', { name: '9 Gen' })).toBeNull();
+    expect(screen.getByRole('button', { name: '3 Gen' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('region', { name: /3-generation pedigree chart/ })).toBeTruthy();
+
     fireEvent.click(screen.getByRole('button', { name: '6 Gen' }));
-    fireEvent.click(screen.getByRole('button', { name: '8 Gen' }));
-    expect(handlers.onChangeGenerations.mock.calls).toEqual([[6], [8]]);
+    expect(screen.getByRole('button', { name: '6 Gen' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByText('On-Demand 6-Gen Mode:')).toBeTruthy();
+    expect(screen.getByRole('button', { name: '3 Gen' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '4 Gen' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: /6-generation pedigree chart/ })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: '3 Gen' }));
+    expect(screen.getByRole('button', { name: '3 Gen' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('region', { name: /3-generation pedigree chart/ })).toBeTruthy();
+    expect(handlers.onChangeGenerations.mock.calls).toEqual([[6], [3]]);
   });
 
   it('explains the on-demand branch loading at seven generations', () => {
@@ -213,17 +240,22 @@ describe('PedigreeScreen depth and zoom controls', () => {
     expect(screen.getByRole('region', { name: /8-generation pedigree chart/ })).toBeTruthy();
   });
 
-  it('never draws below five generations and says where it stopped', () => {
+  it('draws three and four generations when chosen without a floor note', () => {
     renderPedigree({ generations: 3 });
-    expect(screen.getByRole('region', { name: /5-generation pedigree chart/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: '5 Gen' }).getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByText(/five generations is the floor/i)).toBeTruthy();
+    expect(screen.getByRole('region', { name: /3-generation pedigree chart/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '3 Gen' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.queryByText(/five generations is the floor/i)).toBeNull();
+
+    cleanup();
+    renderPedigree({ generations: 4 });
+    expect(screen.getByRole('region', { name: /4-generation pedigree chart/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '4 Gen' }).getAttribute('aria-pressed')).toBe('true');
   });
 
   it('steps the zoom by 15%, resets on the label, fits the view and follows the keyboard', () => {
     renderPedigree();
     const subjectRegion = screen.getByRole('region', {
-      name: new RegExp(`${kit.name} 5-generation pedigree chart`),
+      name: new RegExp(`${kit.name} 3-generation pedigree chart`),
     });
     expect(subjectRegion).toBeTruthy();
     expect(screen.getByRole('button', { name: '100%' })).toBeTruthy();
@@ -237,10 +269,10 @@ describe('PedigreeScreen depth and zoom controls', () => {
     fireEvent.click(screen.getByRole('button', { name: '115%' }));
     expect(screen.getByRole('button', { name: '100%' })).toBeTruthy();
 
-    // jsdom reports a zero-width viewport, so Fit clamps to the 240px minimum against the canvas.
-    // The floor of five gives a narrower canvas than the old three-generation drawing: 27% now.
+    // jsdom reports a zero-width viewport, so Fit clamps to the 240px minimum against the 1084px
+    // three-generation canvas.
     fireEvent.click(screen.getByRole('button', { name: 'Fit' }));
-    expect(screen.getByRole('button', { name: '27%' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '22%' })).toBeTruthy();
 
     fireEvent.keyDown(subjectRegion, { key: '0' });
     expect(screen.getByRole('button', { name: '100%' })).toBeTruthy();
@@ -295,7 +327,12 @@ describe('PedigreeScreen subject navigation', () => {
 
     const hint = screen.getByText(/Pinch to zoom or use \+\/- buttons/);
     expect(hint.textContent).toContain('20%–200%');
-    expect(hint.textContent).toContain('Drag inside chart to pan');
+    // A mouse press-and-drag does nothing, so the hint names the gestures that pan.
+    expect(hint.textContent).toContain('Pan: drag with one finger on a touch screen');
+    expect(hint.textContent).toContain(
+      'scroll with a mouse wheel or scroll bar, or use the arrow keys'
+    );
+    expect(hint.textContent).not.toContain('Drag inside chart to pan');
     expect(screen.queryByText(/swipe edges to scroll page/)).toBeNull();
   });
 
@@ -456,6 +493,54 @@ describe('PedigreeScreen exports and empty state', () => {
       screen.getByRole('dialog', {
         name: new RegExp(`^Blank 3-Generation Pedigree Template — ${speciesProfile.name}$`),
       })
+    ).toBeTruthy();
+  });
+});
+
+describe('PedigreeScreen parent path and ARBA eligibility words', () => {
+  it('names the parent path above the ARBA heading for two animals with no parents', () => {
+    const doe = animalFrom(templates[0], { id: 'ped-doe', name: 'Hazel', sex: 'Female' });
+    const buck = animalFrom(templates[1], { id: 'ped-buck', name: 'Atlas', sex: 'Male' });
+    const sparseCoi: CoiAnalysis = {
+      coiFraction: 0,
+      coiPercent: 0,
+      risk: { code: 'OUTCROSS', label: 'Outcross', guidance: '' },
+      sharedAncestors: [],
+      knownAncestorsIn3Gen: 0,
+      knownAncestorsIn4Gen: 0,
+      hasPedigreeCycle: false,
+    };
+    const pairData = activeDataFrom(
+      makeEmptySnapshot({ speciesProfiles: [speciesProfile], animals: [doe, buck] }),
+      speciesProfile.name,
+      { coiByAnimalId: new Map([[doe.id, sparseCoi]]) }
+    );
+
+    renderPedigree({ activeData: pairData, selectedSubjectId: doe.id });
+
+    expect(document.body.textContent).toContain('Unknown');
+    const pathSentence = screen.getByText(/Set an animal's own parents in Herd/);
+    expect(pathSentence.textContent).toContain(
+      'Herd → the animal → Edit → Parents → Sire (Buck) / Dam (Doe) → Save Rabbit'
+    );
+    expect(pathSentence.textContent).toContain(
+      '"More details (optional) — genetics, registry numbers and notes"'
+    );
+    expect(pathSentence.textContent).toContain(
+      "a logged breeding fills the parents of the kits it creates at kindling, never the adult's own."
+    );
+    expect(screen.getByText(/Incomplete pedigree \(0\/14 3-gen ancestors recorded\)/)).toBeTruthy();
+    expect(document.body.textContent).toContain('0.00% reflects missing ancestry');
+    const arbaBanner = screen
+      .getAllByRole('status')
+      .find((node) =>
+        (node.textContent ?? '').includes(
+          'Not eligible for ARBA show registration yet — 0/14 Gen 1–3 ancestors named'
+        )
+      );
+    if (!arbaBanner) throw new Error('expected the ARBA show registration banner');
+    expect(
+      pathSentence.compareDocumentPosition(arbaBanner) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
   });
 });

@@ -22,6 +22,34 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 08:48 CST — chats (chat: freebuff-share-android-1)
+
+- Did: Fixed SHARE-ANDROID-1 on the Pedigree Share Web Page path: when navigator.share and navigator.canShare exist, the share sheet is always tried even if canShare answers false for the .htm file (Android Chrome), a cancel stays a cancel, and a real error saves the page with a clear line that it was not shared, so it was saved instead; tests named SHARE-ANDROID-1 fail before the fix and pass after, and the phone-width browser look shows the fallback line under the toolbar.
+- Ref: npx tsc --noEmit exit 0; touched suites 224 tests pass; npm run verify:gates PASS; npm run build exit 0; 390x844 browser check shows the fallback line visible at y=334-383; lands through the Merge Train.
+- Do not repeat: Nothing blocks; no prompt, gate, budget, live-repo or workorder-*.yaml touched.
+- Chat: freebuff-share-android-1
+
+### 2026-12-15 08:07 CST — chats (chat: freebuff-pedigree-controls-first)
+
+- Did: Fixed PEDIGREE-ORDER-1 and PEDIGREE-GEN-BACK-1 on the Pedigree screen: the controls block (subject picker, COI line, Gen buttons and export buttons) now comes before the chart at phone width as on desktop, and the Gen selector now offers 3 through 8 generations and never hides the drawn generation, so choosing 6 then 3 returns to the 3-generation chart; the five-generation floor clamp and its floor note are gone so three and four draw again. Red-first tests named PEDIGREE-ORDER-1 and PEDIGREE-GEN-BACK-1 in pedigreeExplorer.render.test.tsx; updated the old five-floor pins.
+- Ref: npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:chunks PASS; npm run verify:gates PASS; touched suites 4 files / 80 tests pass and 7 related suites 239 tests pass; looked at 390x844 and 1280x900 on the dev build: at 390 the subject picker, COI line, 3-8 Gen buttons, Export .HTM / Print PDF, Blank Template and parent-path sentence are visible without scrolling and the 473px chart viewport starts below the fold; choosing 6 then 3 keeps 3/4 Gen visible and returns the chart to 3-generation; 1280 keeps controls above the chart; console empty.
+- Do not repeat: Nothing blocks; lands through the Merge Train. No prompt, gate, budget, live-repo or workorder-*.yaml touched.
+- Chat: freebuff-pedigree-controls-first
+
+### 2026-12-15 07:59 CST — chats (chat: 1b0abb)
+
+- Did: Fixed SHARE-TIMEOUT-1 on the Pedigree Share Web Page path: the share wait is now two minutes so a slow iOS choice is not a failure, share failures say the page was not shared and keep Try Save Web Page or Print, and an unavailable share sheet saves the page with one short line; tests named SHARE-TIMEOUT-1 cover the slow answer, the never answer and the save fallback.
+- Ref: npx tsc --noEmit exit 0; touched suites 111 tests pass; npm run verify:gates PASS; code commit 68fc3cb52 merged origin/main f53fd828c before landing.
+- Do not repeat: Nothing blocks; landing waits on the Merge Train.
+- Chat: 1b0abb
+
+### 2026-12-14 22:45 CST — chats (chat: freebuff-wool-hide-1)
+
+- Did: Fixed WOOL-HIDE-1: wool now has its own hideable module id 'wool' and ships hidden on the keep-off list. While hidden, the Wool & Fiber panel, save/delete controls, IAGARB scorecard and every wool/fiber/IAGARB word are gone from animal profile and herd screens; formal pedigree HTML/PDF, shareable card, breeder showcase, show entry/remark documents and the IAGARB style preset omit wool sections/lines/columns; stored wool harvests, backups, restores and the data-health check stay untouched with no warning. The panel ships as a 58-byte stub in dist. New failing-first render suite src/components/__tests__/woolHiddenModule.render.test.tsx has 8 tests and sits beside the module-hidability checks; focused 11 files/192 tests, lint, build, verify:chunks, verify:hidden-omission, verify:gates (54), verify:reflow-browser (37 measurements), and 390/1280 browser look with empty console all pass.
+- Ref: State page docs/agent/state/wool-hide-1.md; branch freebuff/c71401166f620773e75c0164; keep-off row in docs/agent/state/MODULE_KEEP_OFF.md; generated CHANGELOG.md and KNOWLEDGE_BASE.md updated; waits landing through npm run land.
+- Do not repeat: Nothing; stored wool data and the wool data model/IAGARB maths/panel contents were left untouched, and no other module, gate or budget was changed.
+- Chat: freebuff-wool-hide-1
+
 ### 2026-12-14 20:52 CST — chats (chat: freebuff-setup-finish-1)
 
 - Did: Fixed SETUP-FINISH-1: Safari 26 WebKit bug 302733 made FileSystemWritableFileStream.write() write a TypedArray view's whole backing buffer, so a 508 KiB database image split into 256 KiB chunks landed about twice its size and failed the byte check. opfsStream now copies each chunk to an exact-size array before write; added a red-first test. The error banner now renders while the Getting Started wizard is open, and the wizard keeps a sticky 'Not saved. Open the warning.' line at the button. Measured in Chromium: emulated WebKit view bug reproduced the exact 520192-byte failure; with the fix setup closes and the 520192-byte file verifies. Reflow 37 measurements PASS, tsc 0 errors, gates green, keeper entry 380,855 B (73 B under 372 KiB), dev preview budget PASS. Relocked boot entry hash.

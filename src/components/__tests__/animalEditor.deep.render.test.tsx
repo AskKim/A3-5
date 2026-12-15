@@ -11,13 +11,15 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AnimalEditorModal } from '../AnimalEditorModal';
-import type { Animal, CageLocation } from '../../domain/models';
+import type { Animal, CageLocation, ShowEvent } from '../../domain/models';
 import { ConcurrentEditConflictError, type AnimalSaveDraft } from '../../domain/animalConflicts';
 import { makeAnimal, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 
 // `pedigree-cards` (share card & breeder showcase) is off in the shipped build, so this suite forces
 // it back on to drive the For Sale listing block it owns.
-const { FORCED_MODULES } = vi.hoisted(() => ({ FORCED_MODULES: new Set<string>(['pedigree-cards']) }));
+const { FORCED_MODULES } = vi.hoisted(() => ({
+  FORCED_MODULES: new Set<string>(['pedigree-cards', 'shows', 'e-legs']),
+}));
 
 vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
@@ -44,6 +46,32 @@ const kit = makeAnimal('a-kit', {
   status: 'Junior',
 });
 
+const judgeShowForKit: ShowEvent = {
+  id: 'show-kit-judge',
+  species: 'Rabbit',
+  name: 'Fall Classic',
+  location: '',
+  sanctioningBody: 'ARBA',
+  eventDateIso: '2026-10-01',
+  entryDeadlineIso: '',
+  enteredAnimalIds: [kit.id],
+  results: [
+    {
+      animalId: kit.id,
+      classPlacement: '1st Sr. Doe',
+      awards: ['BOB'],
+      judgeName: 'M. Rivera',
+      judgeNotes: '',
+      legsEarned: 1,
+      legCertificateNumber: '',
+      eLegAttachments: [],
+    },
+  ],
+  notes: '',
+  createdAt: TS,
+  updatedAt: TS,
+};
+
 const pens: CageLocation[] = [
   {
     id: 'cage-1',
@@ -60,6 +88,7 @@ const pens: CageLocation[] = [
 function renderEditor(
   options: {
     animal?: Animal | null;
+    shows?: ShowEvent[];
     saveResult?: string | null;
     saveError?: Error;
     opfsSupported?: boolean;
@@ -81,6 +110,7 @@ function renderEditor(
       speciesAnimals={[buck, doe, kit]}
       speciesCages={pens}
       animalCareLogs={[]}
+      animalShows={options.shows ?? []}
       preferredUnit="lbs_oz"
       currencyCode="USD"
       defaultBreederName="Breeder"
@@ -126,9 +156,9 @@ describe('AnimalEditorModal status transitions', () => {
     );
 
     await waitFor(() =>
-      expect(screen.getByText('Offload full photos & logs to OPFS', { exact: false })).toBeTruthy()
+      expect(screen.getByText('Offload full photos and care logs?')).toBeTruthy()
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Offload to cold store' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Offload photos and logs' }));
     await waitFor(() => expect(spies.onOffloadRetiredAnimal).toHaveBeenCalledWith('a-kit'));
     expect(spies.onClose).toHaveBeenCalled();
   });
@@ -209,8 +239,20 @@ describe('AnimalEditorModal listing and identity', () => {
     expect(screen.queryByRole('checkbox', { name: /Mark Available For Sale/ })).toBeNull();
   });
 
+  it('hides the Show Legs Won field when shows and e-legs are hidden', () => {
+    FORCED_MODULES.delete('shows');
+    FORCED_MODULES.delete('e-legs');
+    try {
+      renderEditor({ animal: kit });
+      expect(screen.queryByLabelText('Show Legs Won')).toBeNull();
+    } finally {
+      FORCED_MODULES.add('shows');
+      FORCED_MODULES.add('e-legs');
+    }
+  });
+
   it('carries registration, identity and parent links into the draft', async () => {
-    const spies = renderEditor({ animal: kit });
+    const spies = renderEditor({ animal: kit, shows: [judgeShowForKit] });
 
     fireEvent.change(screen.getByLabelText('Registration #'), {
       target: { value: 'ARBA-12345' },
@@ -240,6 +282,64 @@ describe('AnimalEditorModal listing and identity', () => {
         sireId: 'a-buck',
         damId: 'a-doe',
       })
+    );
+  });
+
+  it('refuses a Grand Champion number with no recorded show and judge, beside the field', async () => {
+    const spies = renderEditor({ animal: kit });
+
+    fireEvent.change(screen.getByLabelText('Grand Champion #'), { target: { value: 'GC-20418' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toBe(
+        'Record a show with a judge before adding a Grand Champion number.'
+      )
+    );
+    expect(screen.getByLabelText('Grand Champion #').getAttribute('aria-invalid')).toBe('true');
+    expect(spies.onSave).not.toHaveBeenCalled();
+  });
+
+  it('refuses GC Eligible legs with no recorded show and judge, beside the field', async () => {
+    const spies = renderEditor({ animal: kit });
+
+    fireEvent.change(screen.getByLabelText('Show Legs Won'), { target: { value: '3' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toBe(
+        'Record a show with a judge before claiming GC Eligible.'
+      )
+    );
+    expect(screen.getByLabelText('Show Legs Won').getAttribute('aria-invalid')).toBe('true');
+    expect(spies.onSave).not.toHaveBeenCalled();
+  });
+
+  it('allows GC Eligible legs when a show with a judge is recorded', async () => {
+    const spies = renderEditor({ animal: kit, shows: [judgeShowForKit] });
+
+    fireEvent.change(screen.getByLabelText('Show Legs Won'), { target: { value: '3' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+
+    await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
+    expect(spies.onSave.mock.calls[0][0]).toEqual(expect.objectContaining({ legsCount: 3 }));
+  });
+
+  it('keeps an existing Grand Champion number and leg count when they are not changed', async () => {
+    const recorded = makeAnimal('a-kit', {
+      name: 'Clover',
+      sex: 'Unknown',
+      tattoo: 'CLOVER',
+      grandChampionNumber: 'GC-20418',
+      legsCount: 3,
+    });
+    const spies = renderEditor({ animal: recorded });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+
+    await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
+    expect(spies.onSave.mock.calls[0][0]).toEqual(
+      expect.objectContaining({ grandChampionNumber: 'GC-20418', legsCount: 3 })
     );
   });
 });

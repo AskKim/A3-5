@@ -12,13 +12,13 @@
  */
 import React, { Suspense, useState } from 'react';
 import type { ComponentProps, ComponentType, Dispatch, FormEvent, LazyExoticComponent, SetStateAction } from 'react';
-import { AlertCircle, AlertTriangle, Archive, ArchiveRestore, ArrowLeft, ArrowRightLeft, Award, CheckCircle2, Edit3, FileText, GitFork, Maximize2, Printer, RotateCcw, ShieldAlert, Tag } from 'lucide-react';
+import { AlertCircle, AlertTriangle, Archive, ArchiveRestore, ArrowLeft, ArrowRightLeft, Award, CheckCircle2, Edit3, FileText, GitFork, Maximize2, Plus, Printer, RotateCcw, ShieldAlert, Tag } from 'lucide-react';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
-import { lazyNamedRoute } from '../../utils/lazyRoute';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type {
   Animal,
   AnimalConflictKind,
+  BreedingRecord,
   CareLog,
   CareLogType,
   SpeciesProfile,
@@ -29,6 +29,7 @@ import type {
 } from '../../domain/models';
 import {
   doesAnimalNeedAttention,
+  formatBreedingStatusForSpecies,
   formatCurrencyCents,
   formatIsoDateForDisplay,
   formatReadableDate,
@@ -41,6 +42,7 @@ import {
   normalizeOwnershipType,
 } from '../../domain/models';
 import { formatGenotypeArray } from '../../domain/geneticsEngine';
+import { formatPairingLabel } from '../../domain/pairingLabel';
 import { resolveCrossbreedBreedName } from '../../domain/crossbreedFractions';
 import type { AnimalCarrierLineageAnalysis } from '../../domain/carrierGenetics';
 import { formatClearedProofBadge, getAnimalCarrierDisclosures } from '../../domain/carrierGenetics';
@@ -69,12 +71,6 @@ import { HerdCareJournal } from './HerdCareJournal';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 
 type WoolHarvestPanelProps = ComponentProps<typeof import('../WoolHarvestPanel')['WoolHarvestPanel']>;
-
-const WoolHarvestPanel = lazyNamedRoute<WoolHarvestPanelProps>(
-  () => import('../WoolHarvestPanel'),
-  'WoolHarvestPanel',
-  'Wool & Fiber Panel'
-);
 
 export interface AnimalProfileViewProps {
   WoolHarvestPanel: LazyExoticComponent<ComponentType<WoolHarvestPanelProps>>;
@@ -114,6 +110,8 @@ export interface AnimalProfileViewProps {
   onIgnoreConflicts: (animalId: string, kinds: AnimalConflictKind[]) => void;
   onOpenHealthReference: ((section?: "all" | "pdfs" | "wikis" | undefined) => void) | undefined;
   onOpenPedigreeForAnimal: (animalId: string) => void;
+  onStartBreedingForAnimal?: ((animalId: string) => void) | undefined;
+  breedings?: BreedingRecord[] | undefined;
   onRestoreConflictAlert: (animalId: string, kinds?: AnimalConflictKind[] | undefined) => void;
   onSaveAnimal: (draft: AnimalSaveDraft, pendingPhotos?: (OptimizedImagePayload & { caption?: string | undefined; })[] | undefined) => Promise<string | null>;
   onToggleIncludePhotoOnPedigree: (include: boolean) => void;
@@ -203,6 +201,8 @@ export function AnimalProfileView({
   onIgnoreConflicts,
   onOpenHealthReference,
   onOpenPedigreeForAnimal,
+  onStartBreedingForAnimal,
+  breedings = [],
   onRestoreConflictAlert,
   onSaveAnimal,
   onToggleIncludePhotoOnPedigree,
@@ -253,6 +253,9 @@ export function AnimalProfileView({
   const [inspectPhotoRequest, setInspectPhotoRequest] = useState<{ photoId: string; token: number } | null>(null);
   const profilePhotos = photosByAnimalId.get(activeAnimal.id) || [];
   const photoDoor = primaryPhotoByAnimalId.get(activeAnimal.id) ?? profilePhotos[0] ?? null;
+  const doeBreedings = activeAnimal.sex === 'Female'
+    ? breedings.filter((b) => b.damId === activeAnimal.id)
+    : [];
   return (
     <>
 <div className="space-y-4">
@@ -532,7 +535,7 @@ export function AnimalProfileView({
       <div className="space-y-0.5 min-w-0">
         <div className="font-semibold text-[var(--workspace-ink)] flex items-center gap-1.5">
           <Archive className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-          <span>Pedigree Reference Stub (Photos &amp; Care Logs in OPFS cold store)</span>
+          <span>Offloaded animal (photos and care logs kept in this browser)</span>
         </div>
         <p className="text-[var(--workspace-muted)]">
           Full-resolution photos and historical care logs were offloaded
@@ -563,7 +566,7 @@ export function AnimalProfileView({
           onClick={() => setShowColdStoreModal(true)}
           className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
         >
-          Open cold store
+          Open offloaded animals
         </button>
       </div>
     </div>
@@ -590,6 +593,11 @@ export function AnimalProfileView({
           {formatSexForSpecies(activeAnimal.sex, speciesProfile)} ·{' '}
           {resolveCrossbreedBreedName(activeAnimal, [...herdById.values()], speciesProfile)}{' '}
           {activeAnimal.variety} · DOB {formatReadableDate(activeAnimal.birthDateIso)}
+        </p>
+        <p className="text-xs text-[var(--workspace-muted)] pt-0.5">
+          <span>Breeder: {activeAnimal.breederName || 'Not recorded'}</span>
+          {' · '}
+          <span>Owner: {activeAnimal.ownerName || 'Not recorded'}</span>
         </p>
         {isAnimalAvailableForSale(activeAnimal) && (
           <p className="text-xs font-medium text-[var(--workspace-sage)] font-mono tabular-nums pt-0.5 flex flex-wrap items-center gap-1.5">
@@ -652,14 +660,16 @@ export function AnimalProfileView({
               View photo
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => onOpenPedigreeForAnimal(activeAnimal.id)}
-            className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
-          >
-            <GitFork className="w-3.5 h-3.5" aria-hidden="true" />
-            Pedigree Tree
-          </button>
+          {isAppRouteEnabled('pedigree') && (
+            <button
+              type="button"
+              onClick={() => onOpenPedigreeForAnimal(activeAnimal.id)}
+              className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <GitFork className="w-3.5 h-3.5" aria-hidden="true" />
+              Pedigree Tree
+            </button>
+          )}
           {isAppRouteEnabled('cage-cards') && (
           <button
             type="button"
@@ -808,7 +818,9 @@ export function AnimalProfileView({
                   unrelated parents: saying so is the difference between a reading and a claim. */}
               <div className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
                 {comp?.isIncompleteZeroOutcross
-                  ? 'Inbreeding: 0% only means no shared ancestor was found in the generations this herd records. Parents are missing, so this is not proof they are unrelated.'
+                  ? activeAnimal.sireId && activeAnimal.damId
+                    ? 'Inbreeding: 0% only means no shared ancestor was found in the generations this herd records. Earlier generations are missing, so this is not proof they are unrelated.'
+                    : 'Inbreeding: 0% only means no shared ancestor was found in the generations this herd records. Parents are missing, so this is not proof they are unrelated.'
                   : 'Inbreeding: 0% means the parents are unrelated. A higher number means shared ancestors.'}
               </div>
             </div>
@@ -933,6 +945,64 @@ export function AnimalProfileView({
       )}
     </div>
 
+    {/* The doe's own door to her breeding and litters: no trip away to pick her again. */}
+    {activeAnimal.sex === 'Female' && (
+      <div className="space-y-3 border-b border-[var(--workspace-border)] pb-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold">Breeding</h3>
+          {isAppRouteEnabled('breeding') && onStartBreedingForAnimal && (
+            <button
+              type="button"
+              onClick={() => onStartBreedingForAnimal(activeAnimal.id)}
+              className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+              Start a breeding
+            </button>
+          )}
+        </div>
+        {doeBreedings.length === 0 ? (
+          <p className="text-xs text-[var(--workspace-muted)]">
+            No breeding recorded for {activeAnimal.name} yet.
+          </p>
+        ) : (
+          <div className="space-y-2">
+            {doeBreedings.map((breed) => (
+              <div
+                key={breed.id}
+                className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs space-y-1.5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-[var(--workspace-ink)]">
+                    {formatPairingLabel(breed.damName, breed.sireName)}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-lg bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-semibold">
+                    {formatBreedingStatusForSpecies(breed.status, speciesProfile)}
+                  </span>
+                </div>
+                <div className="font-mono tabular-nums text-[var(--workspace-muted)]">
+                  Bred {formatReadableDate(breed.bredDateIso)} · Due{' '}
+                  {formatReadableDate(breed.expectedDueDateIso)} · Kindling:{' '}
+                  {breed.actualBirthDateIso
+                    ? formatReadableDate(breed.actualBirthDateIso)
+                    : 'not yet'}
+                </div>
+                {isAppRouteEnabled('breeding') && onStartBreedingForAnimal && (
+                  <button
+                    type="button"
+                    onClick={() => onStartBreedingForAnimal(activeAnimal.id)}
+                    className="min-h-[36px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
+                  >
+                    Open breeding
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    )}
+
     {/* Show Honors, Grand Champion Progress & E-Leg Vault.
         The summary itself is read UNGATED on purpose (plan row `profile-crosstalk`): a breeder with
         `shows` or `e-legs` switched off still sees the legs and awards their animal earned. Only
@@ -947,7 +1017,7 @@ export function AnimalProfileView({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold flex items-center gap-1.5">
               <Award className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-              <span>Show Honors, GC Progress &amp; E-Leg Vault</span>
+              <span>Show Honors, GC Progress &amp; E-Leg Certificates</span>
             </h3>
             <span
               className={`px-2 py-0.5 rounded-lg text-xs font-mono font-semibold ${
@@ -1055,7 +1125,7 @@ export function AnimalProfileView({
           {activeAnimalShowSummary.eLegAttachments.length > 0 && (
             <div className="space-y-1.5">
               <div className="text-xs font-medium text-[var(--workspace-muted)]">
-                E-Leg Certificate Vault ({activeAnimalShowSummary.eLegAttachments.length})
+                E-Leg Certificates ({activeAnimalShowSummary.eLegAttachments.length})
               </div>
               <ModuleOwned moduleId="e-legs" label="E-Leg certificate viewer">
               <div className="flex flex-wrap gap-2">
@@ -1311,15 +1381,17 @@ export function AnimalProfileView({
     />
 
     {/* Wool / Fiber Harvests & IAGARB Angora Evaluation */}
-    <Suspense fallback={null}>
-      <WoolHarvestPanel
-        speciesProfile={speciesProfile}
-        animalId={activeAnimal.id}
-        animalWoolHarvests={activeAnimalWoolHarvests}
-        onSaveWoolHarvest={store.saveWoolHarvest}
-        onDeleteWoolHarvest={store.deleteWoolHarvest}
-      />
-    </Suspense>
+    <ModuleOwned moduleId="wool" label="Wool & Fiber harvests">
+      <Suspense fallback={null}>
+        <WoolHarvestPanel
+          speciesProfile={speciesProfile}
+          animalId={activeAnimal.id}
+          animalWoolHarvests={activeAnimalWoolHarvests}
+          onSaveWoolHarvest={store.saveWoolHarvest}
+          onDeleteWoolHarvest={store.deleteWoolHarvest}
+        />
+      </Suspense>
+    </ModuleOwned>
 
     {activeAnimal.notes && (
       <div className="border-t border-[var(--workspace-border)] pt-4 text-xs text-[var(--workspace-muted)]">

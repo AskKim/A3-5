@@ -194,7 +194,7 @@ describe('Calendar export delivery modes', () => {
     expect(mime).toBe('text/calendar');
     expect(String(content)).not.toContain('Chore undated');
     expect(view.result.current.statusMessage).toBe(
-      'Downloaded 2 calendar events (.ICS) with alarm.'
+      'Downloaded 2 calendar events (.ICS) with an alarm. The alarm rings only once you import the file or connect Google Calendar.'
     );
   });
 
@@ -239,7 +239,7 @@ describe('Calendar export delivery modes', () => {
     expect(view.result.current.pendingCalendarSync).toBeNull();
     expect(files.download).toHaveBeenCalledTimes(1);
     expect(view.result.current.statusMessage).toBe(
-      'Device is offline — Downloaded 2 calendar events (.ICS) with alarm.'
+      'Device is offline — Downloaded 2 calendar events (.ICS) with an alarm. The alarm rings only once you import the file or connect Google Calendar.'
     );
   });
 
@@ -484,7 +484,7 @@ describe('Confirming a Google Calendar sync', () => {
     expect(view.result.current.pendingCalendarSync).toBeNull();
     expect(files.download).toHaveBeenCalledTimes(1);
     expect(view.result.current.statusMessage).toBe(
-      'Added 1 to Google Calendar; saved offline .ICS fallback for remaining Downloaded 2 calendar events (.ICS) with alarm.'
+      'Added 1 to Google Calendar; saved offline .ICS fallback for remaining Downloaded 2 calendar events (.ICS) with an alarm. The alarm rings only once you import the file or connect Google Calendar.'
     );
   });
 
@@ -502,7 +502,7 @@ describe('Confirming a Google Calendar sync', () => {
     });
 
     expect(view.result.current.statusMessage).toBe(
-      'Could not reach Google Calendar — Downloaded 2 calendar events (.ICS) with alarm.'
+      'Could not reach Google Calendar — Downloaded 2 calendar events (.ICS) with an alarm. The alarm rings only once you import the file or connect Google Calendar.'
     );
   });
 
@@ -522,7 +522,7 @@ describe('Confirming a Google Calendar sync', () => {
     expect(view.result.current.pendingCalendarSync).toBeNull();
     expect(view.result.current.googleSyncBusy).toBe(false);
     expect(view.result.current.statusMessage).toBe(
-      'Could not reach Google Calendar — Downloaded 1 calendar event (.ICS) with alarm.'
+      'Could not reach Google Calendar — Downloaded 1 calendar event (.ICS) with an alarm. The alarm rings only once you import the file or connect Google Calendar.'
     );
   });
 
@@ -562,7 +562,7 @@ describe('Confirming a Google Calendar sync', () => {
     expect(google.push).not.toHaveBeenCalled();
     expect(view.result.current.pendingCalendarSync).toBeNull();
     expect(view.result.current.statusMessage).toBe(
-      'Google session unavailable — Downloaded 1 calendar event (.ICS) with alarm.'
+      'Google session unavailable — Downloaded 1 calendar event (.ICS) with an alarm. The alarm rings only once you import the file or connect Google Calendar.'
     );
   });
 

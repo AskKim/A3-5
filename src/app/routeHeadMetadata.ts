@@ -23,8 +23,8 @@
  *
  * A route opens at an address only when the build emitted a page for it: `home` is the landing page
  * and the deep-linkable names have `dist/<name>/`. A screen with no page of its own (Genetics,
- * Tasks, Calendar and the rest) keeps the landing address as its canonical, because the site root
- * is where that screen really lives.
+ * Calendar and the rest) keeps the landing address as its canonical, because the site root is where
+ * that screen really lives.
  */
 
 import { DEEP_LINKABLE_ROUTE_NAMES } from '../domain/deepLinkRoutes';
@@ -53,6 +53,10 @@ const ROUTE_DESCRIPTIONS: Readonly<Record<(typeof DEEP_LINKABLE_ROUTE_NAMES)[num
       'Weigh-in trends, average daily gain, target weight curves and litter survival, computed offline from the records on this device.',
     tasks:
       'The chore list for the herd: add a task, tick it off, see what is due, and open the animal it belongs to.',
+    shows:
+      'Track show entries, placements, awards, judge notes and E-Leg certificates for every animal in the herd, offline.',
+    'e-legs':
+      'Follow each animal’s show legs toward a Grand Championship, with judges, certificate numbers and certificate photos in one ledger.',
     pedigree:
       'Build three- to six-generation pedigree trees and calculate the Wright coefficient of inbreeding from recorded parentage.',
     economics:

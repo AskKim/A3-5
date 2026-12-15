@@ -20,9 +20,9 @@
  */
 
 import { ArrowLeft, CheckCircle2, Circle, ListChecks, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
-import { countOpenTasks, formatReadableDate, isTaskOpen, todayDateIso, type TaskCategory, type TaskPriority, type WorkspaceSettings, type WorkspaceTask } from '../domain/models';
+import { countOpenTasks, formatReadableDate, isTaskOpen, linkedAnimalStatusLabel, todayDateIso, type TaskCategory, type TaskPriority, type WorkspaceSettings, type WorkspaceTask } from '../domain/models';
 import { BreedingTickSheetPrintButton } from './breeding/BreedingTickSheetPrintButton';
 import { NewTaskForm } from './speciesDashboard/NewTaskForm';
 import { SaveFailureNotice } from './SaveFailureNotice';
@@ -49,12 +49,29 @@ const FILTERS: ReadonlyArray<{ id: TaskFilter; label: string }> = [
   { id: 'all', label: 'All' },
 ];
 
-function dueTone(task: WorkspaceTask): string {
+function dueTone(task: WorkspaceTask, todayIso: string): string {
   if (task.completed) return 'text-[var(--workspace-muted)]';
   if (!task.dueDateIso) return 'text-[var(--workspace-muted)]';
-  if (task.dueDateIso < todayDateIso()) return 'text-[var(--workspace-danger)] font-semibold';
-  if (task.dueDateIso === todayDateIso()) return 'text-[var(--workspace-sage)] font-semibold';
+  if (task.dueDateIso < todayIso) return 'text-[var(--workspace-danger)] font-semibold';
+  if (task.dueDateIso === todayIso) return 'text-[var(--workspace-sage)] font-semibold';
   return 'text-[var(--workspace-muted)]';
+}
+
+function dueLabel(task: WorkspaceTask, todayIso: string): string {
+  if (!task.dueDateIso) return 'No due date';
+  const date = formatReadableDate(task.dueDateIso);
+  if (task.completed) return date;
+  if (task.dueDateIso < todayIso) return `Overdue: ${date}`;
+  if (task.dueDateIso === todayIso) return `Today: ${date}`;
+  return `Due ${date}`;
+}
+
+function statusWordFor(task: WorkspaceTask, todayIso: string): string {
+  if (task.completed) return 'Completed';
+  if (!task.dueDateIso) return '';
+  if (task.dueDateIso < todayIso) return 'Overdue';
+  if (task.dueDateIso === todayIso) return 'Today';
+  return '';
 }
 
 export function TasksScreen({
@@ -67,8 +84,27 @@ export function TasksScreen({
   onDeleteTask,
 }: TasksScreenProps) {
   const { speciesProfile, tasks, activeAnimals, breedings, herdById } = activeData;
+  const todayIso = todayDateIso();
   const [filter, setFilter] = useState<TaskFilter>('open');
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const deleteTriggerRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const keepDeleteButtonRef = useRef<HTMLButtonElement | null>(null);
+  const taskListRef = useRef<HTMLElement | null>(null);
+  const returnFocusTaskIdRef = useRef<string | null>(null);
+
+  // Deleting swaps the row's Delete button for its inline confirmation: keep focus inside the
+  // confirmation while it is open, and return it to the Delete button when the keeper backs out.
+  useEffect(() => {
+    if (pendingDeleteId) {
+      keepDeleteButtonRef.current?.focus();
+      return;
+    }
+    const returnToTaskId = returnFocusTaskIdRef.current;
+    if (returnToTaskId) {
+      returnFocusTaskIdRef.current = null;
+      deleteTriggerRefs.current.get(returnToTaskId)?.focus();
+    }
+  }, [pendingDeleteId]);
   const [showForm, setShowForm] = useState(false);
   // A ref-based lock, so a same-frame double tap cannot add the same chore twice.
   const submitLock = useAsyncSubmitLock();
@@ -92,6 +128,11 @@ export function TasksScreen({
   const visible = sorted.filter((task) =>
     filter === 'all' ? true : filter === 'done' ? !isTaskOpen(task) : isTaskOpen(task)
   );
+  const linkedStatusFor = (task: WorkspaceTask) =>
+    linkedAnimalStatusLabel(task.linkedAnimalId ? herdById.get(task.linkedAnimalId) : undefined);
+  const inactiveLinkedOpenCount = sorted.filter(
+    (task) => isTaskOpen(task) && Boolean(linkedStatusFor(task))
+  ).length;
 
   const submitTask = (event: React.FormEvent) => {
     event.preventDefault();
@@ -112,6 +153,8 @@ export function TasksScreen({
       });
       if (saved !== false) {
         setTaskTitle('');
+        setTaskAnimalId('');
+        setTaskDueIso(todayDateIso());
         setShowForm(false);
       }
     });
@@ -142,6 +185,14 @@ export function TasksScreen({
           Back to Workspace
         </button>
       </header>
+
+      {inactiveLinkedOpenCount > 0 && (
+        <p className="text-[11px] text-[var(--workspace-muted)]">
+          {inactiveLinkedOpenCount === 1
+            ? '1 open chore belongs to a sold or archived animal. It stays listed; close or delete it here.'
+            : `${inactiveLinkedOpenCount} open chores belong to sold or archived animals. They stay listed; close or delete them here.`}
+        </p>
+      )}
 
       <div className="flex flex-wrap items-center gap-2">
         {FILTERS.map((entry) => (
@@ -197,6 +248,8 @@ export function TasksScreen({
       <SaveFailureNotice scope="tasks" />
 
       <section
+        ref={taskListRef}
+        tabIndex={-1}
         aria-label="Task list"
         className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl divide-y divide-[var(--workspace-border)]"
       >
@@ -207,12 +260,17 @@ export function TasksScreen({
               : 'No chores here — add one above and it joins the hub board.'}
           </p>
         ) : (
-          visible.map((task) => (
+          visible.map((task) => {
+            const linkedStatus = linkedStatusFor(task);
+            const statusWord = statusWordFor(task, todayIso);
+            return (
             <div key={task.id} className="p-3 sm:px-4 flex flex-wrap items-start gap-2.5">
               <button
                 type="button"
                 onClick={() => onToggleTaskCompleted(task)}
-                aria-label={task.completed ? `Reopen ${task.title}` : `Complete ${task.title}`}
+                aria-label={`${task.completed ? 'Reopen' : 'Complete'} ${task.title}${
+                  statusWord ? ` (${statusWord})` : ''
+                }`}
                 aria-pressed={task.completed}
                 className="min-h-[32px] min-w-[32px] inline-flex items-center justify-center text-[var(--workspace-sage)]"
               >
@@ -233,8 +291,13 @@ export function TasksScreen({
                   {task.title}
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                  <span className={`font-mono ${dueTone(task)}`}>
-                    {task.dueDateIso ? formatReadableDate(task.dueDateIso) : 'No due date'}
+                  {task.completed && (
+                    <span className="px-1.5 py-0.5 rounded border border-[var(--workspace-border)] bg-[var(--workspace-subtle)] font-semibold text-[var(--workspace-ink)]">
+                      Completed
+                    </span>
+                  )}
+                  <span className={`font-mono ${dueTone(task, todayIso)}`}>
+                    {dueLabel(task, todayIso)}
                   </span>
                   <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] border border-[var(--workspace-border)]">
                     {task.category}
@@ -265,10 +328,23 @@ export function TasksScreen({
                       </span>
                     )
                   )}
+                  {linkedStatus && (
+                    <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] border border-[var(--workspace-border)] text-[var(--workspace-muted)] font-semibold">
+                      {linkedStatus}
+                    </span>
+                  )}
                 </div>
               </div>
               {pendingDeleteId === task.id ? (
-                <div className="basis-full flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-danger)]/60 bg-[var(--workspace-terracotta-tint)]/40 p-2">
+                <div
+                  onKeyDown={(event) => {
+                    if (event.key !== 'Escape') return;
+                    event.stopPropagation();
+                    returnFocusTaskIdRef.current = task.id;
+                    setPendingDeleteId(null);
+                  }}
+                  className="basis-full flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-danger)]/60 bg-[var(--workspace-terracotta-tint)]/40 p-2"
+                >
                   <span
                     role="alert"
                     className="flex-1 min-w-[180px] text-[11px] font-medium text-[var(--workspace-danger)]"
@@ -280,14 +356,19 @@ export function TasksScreen({
                     onClick={() => {
                       setPendingDeleteId(null);
                       onDeleteTask(task.id);
+                      taskListRef.current?.focus();
                     }}
                     className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold"
                   >
                     Yes, delete
                   </button>
                   <button
+                    ref={keepDeleteButtonRef}
                     type="button"
-                    onClick={() => setPendingDeleteId(null)}
+                    onClick={() => {
+                      returnFocusTaskIdRef.current = task.id;
+                      setPendingDeleteId(null);
+                    }}
                     className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px]"
                   >
                     Keep
@@ -295,6 +376,10 @@ export function TasksScreen({
                 </div>
               ) : (
                 <button
+                  ref={(element) => {
+                    if (element) deleteTriggerRefs.current.set(task.id, element);
+                    else deleteTriggerRefs.current.delete(task.id);
+                  }}
                   type="button"
                   onClick={() => setPendingDeleteId(task.id)}
                   aria-label={`Delete ${task.title}`}
@@ -304,7 +389,8 @@ export function TasksScreen({
                 </button>
               )}
             </div>
-          ))
+            );
+          })
         )}
       </section>
     </div>

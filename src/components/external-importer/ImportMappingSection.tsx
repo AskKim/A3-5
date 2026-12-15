@@ -295,7 +295,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                 />
                 <span>
                   Create placeholder ancestor records for unresolved Sire/Dam references (uncheck to
-                  leave them unlinked instead of creating stub records)
+                  leave them unlinked instead of creating placeholder records)
                 </span>
               </label>
 

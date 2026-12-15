@@ -39,6 +39,9 @@ import { stripPhotoDataUrlsFromSnapshot } from '../../app/ports/photoHydration';
 import { readBlobAsArrayBuffer, readBlobAsText } from '../../utils/es2018Shims';
 import { describeFailedRestore, describeUnreadableBackup } from './backupSentences';
 import { buildCompleteArchiveSavedLine } from './backupSavedSentence';
+import { mergeColdStoreBundlesIntoExportSnapshot } from '../../domain/backupVaultMerge';
+import type { UnpackedColdStoreBundle } from '../../domain/backupVaultMerge';
+import { loadOpfsColdBundlesForExport } from '../../app/ports/opfsStorage';
 import {
   downloadBinaryFile,
   downloadTempOpfsExport,
@@ -59,6 +62,10 @@ export interface useHubBackupActionsParams {
   heavyZipGate: HeavyZipExportGate;
   /** False when the binder module is switched off, so no archive claims a binder it did not write. */
   includeBinders: boolean;
+  /** Loads cold-store bundles so an export carries offloaded animals, photos and care logs. */
+  loadColdStoreBundlesForExport?: (
+    settings: WorkspaceSnapshot['settings']
+  ) => Promise<{ bundles: UnpackedColdStoreBundle[]; unreadableCount: number }>;
   pendingRestoreInspection: { inspection: PreRestoreArchiveInspection; mode: "merge" | "replace"; jsonText?: string | undefined; archiveBytes?: Uint8Array<ArrayBufferLike> | undefined; sqliteBytes?: Uint8Array<ArrayBufferLike> | undefined; } | null;
   pendingRestorePassphrasePrompt: { fileName: string; sourceFormat: "json" | "zip"; mode: "merge" | "replace"; envelope: EncryptedPayloadEnvelope; passphrase: string; error: string | null; } | null;
   restoreCommitLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => Promise<T> | T) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
@@ -100,6 +107,16 @@ function skippedPhotoNote(count: number | undefined): string {
 }
 
 /**
+ * Names a cold-store bundle that could not be read during an export, so a file never silently
+ * misses an offloaded animal while its sentence still reads complete.
+ */
+function unreadableColdStoreNote(count: number | undefined): string {
+  const skipped = count ?? 0;
+  if (skipped <= 0) return '';
+  return ` · ${skipped} offloaded animal backup${skipped === 1 ? '' : 's'} skipped (could not be read)`;
+}
+
+/**
  * H5: both restore doors share the sentences in `backupSentences.ts`, so one plain line covers a file
  * that cannot be read and one that read fine but could not be restored. Re-exported here because the
  * hub's own callers import it from this module.
@@ -115,6 +132,7 @@ export function useHubBackupActions({
   encryptBackupExport,
   heavyZipGate,
   includeBinders,
+  loadColdStoreBundlesForExport,
   pendingRestoreInspection,
   pendingRestorePassphrasePrompt,
   restoreCommitLock,
@@ -139,6 +157,20 @@ export function useHubBackupActions({
   onExportSqliteBytes,
   recordBackupExport,
 }: useHubBackupActionsParams) {
+  const readColdStoreBundles = loadColdStoreBundlesForExport ?? loadOpfsColdBundlesForExport;
+  /** Adds every cold-store bundle to the snapshot an export writes, so nothing offloaded is left out. */
+  const includeColdStoreForExport = async (base: WorkspaceSnapshot) => {
+    let loaded: { bundles: UnpackedColdStoreBundle[]; unreadableCount: number };
+    try {
+      loaded = await readColdStoreBundles(base.settings);
+    } catch {
+      // A failed cold-store read is counted, not hidden: the export sentence names it.
+      loaded = { bundles: [], unreadableCount: 1 };
+    }
+    const merged = mergeColdStoreBundlesIntoExportSnapshot(base, loaded.bundles);
+    return { snapshot: merged.snapshot, unreadableColdCount: loaded.unreadableCount };
+  };
+
   const handleDownloadTimestampedFullBackup = async () => {
     await archiveExportLock.runLocked(async () => {
       setBackupError(null);
@@ -150,9 +182,11 @@ export function useHubBackupActions({
       }
       setZipExportBusy('json');
       try {
-        const exportSnapshot = onHydrateSnapshotForExport
+        const hydratedSnapshot = onHydrateSnapshotForExport
           ? await onHydrateSnapshotForExport()
           : snapshot;
+        const { snapshot: exportSnapshot, unreadableColdCount } =
+          await includeColdStoreForExport(hydratedSnapshot);
         if (snapshot.animals.length > 0 && exportSnapshot.animals.length === 0) {
           setBackupError(
             `Blocked empty backup export: serialized snapshot contained 0 animals while ${snapshot.animals.length} animal(s) are loaded in memory. Please wait for pending saves or reload the page.`
@@ -175,7 +209,7 @@ export function useHubBackupActions({
           await downloadTextFile(filename, outputJson, 'application/json');
           void recordBackupExport('json', filename);
           setBackupFeedback(
-            `Downloaded encrypted ${filename} (${exportSnapshot.animals.length} animals, ${(exportSnapshot.animalPhotos ?? []).length} embedded photos).`
+            `Saved encrypted ${filename} to your browser's Downloads folder (${exportSnapshot.animals.length} animals, ${(exportSnapshot.animalPhotos ?? []).length} embedded photos${unreadableColdStoreNote(unreadableColdCount)}).`
           );
         } else {
           await downloadTextChunks(
@@ -185,7 +219,7 @@ export function useHubBackupActions({
           );
           void recordBackupExport('json', baseFilename);
           setBackupFeedback(
-            `Downloaded ${baseFilename} (${exportSnapshot.animals.length} animals, ${(exportSnapshot.animalPhotos ?? []).length} embedded photos).`
+            `Saved ${baseFilename} to your browser's Downloads folder (${exportSnapshot.animals.length} animals, ${(exportSnapshot.animalPhotos ?? []).length} embedded photos${unreadableColdStoreNote(unreadableColdCount)}).`
           );
         }
       } catch (err: unknown) {
@@ -211,7 +245,9 @@ export function useHubBackupActions({
         const flushedSnapshot = onHydrateSnapshotForExport
           ? await onHydrateSnapshotForExport()
           : snapshot;
-        const lightSnapshot = stripPhotoDataUrlsFromSnapshot(flushedSnapshot);
+        const { snapshot: recordSnapshot, unreadableColdCount } =
+          await includeColdStoreForExport(flushedSnapshot);
+        const lightSnapshot = stripPhotoDataUrlsFromSnapshot(recordSnapshot);
         if (snapshot.animals.length > 0 && lightSnapshot.animals.length === 0) {
           setBackupError(
             `Blocked empty backup export: records-only snapshot contained 0 animals while ${snapshot.animals.length} animal(s) are loaded in memory.`
@@ -234,7 +270,7 @@ export function useHubBackupActions({
           await downloadTextFile(filename, outputJson, 'application/json');
           void recordBackupExport('json', filename);
           setBackupFeedback(
-            `Downloaded encrypted lightweight records-only JSON (${lightSnapshot.animals.length} animals; full-res photos skipped to preserve tab memory).`
+            `Saved encrypted lightweight records-only JSON to your browser's Downloads folder (${lightSnapshot.animals.length} animals; full-res photos skipped to preserve tab memory${unreadableColdStoreNote(unreadableColdCount)}).`
           );
         } else {
           await downloadTextChunks(
@@ -244,7 +280,7 @@ export function useHubBackupActions({
           );
           void recordBackupExport('json', baseFilename);
           setBackupFeedback(
-            `Downloaded lightweight records-only JSON (${lightSnapshot.animals.length} animals; full-res photos skipped to preserve tab memory).`
+            `Saved lightweight records-only JSON to your browser's Downloads folder (${lightSnapshot.animals.length} animals; full-res photos skipped to preserve tab memory${unreadableColdStoreNote(unreadableColdCount)}).`
           );
         }
       } catch (err: unknown) {
@@ -275,9 +311,11 @@ export function useHubBackupActions({
       setPendingHeavyZipExport(null);
       setZipExportBusy('complete');
       try {
-        const exportSnapshot = onHydrateSnapshotForExport
+        const hydratedSnapshot = onHydrateSnapshotForExport
           ? await onHydrateSnapshotForExport()
           : snapshot;
+        const { snapshot: exportSnapshot, unreadableColdCount } =
+          await includeColdStoreForExport(hydratedSnapshot);
         if (snapshot.animals.length > 0 && exportSnapshot.animals.length === 0) {
           setBackupError(
             `Blocked empty archive export: snapshot contained 0 animals while ${snapshot.animals.length} animal(s) are loaded in memory.`
@@ -306,7 +344,9 @@ export function useHubBackupActions({
               binderCount: archive.binderCount,
               binderExportEnabled: includeBinders,
               sizeText: formatByteSizePure(finalBytes.byteLength),
-              skippedPhotoNote: skippedPhotoNote(archive.skippedPhotoCount),
+              skippedPhotoNote:
+                skippedPhotoNote(archive.skippedPhotoCount) +
+                unreadableColdStoreNote(unreadableColdCount),
               encrypted: true,
             })
           );
@@ -326,7 +366,9 @@ export function useHubBackupActions({
               binderCount: archive.binderCount,
               binderExportEnabled: includeBinders,
               sizeText: formatByteSizePure(archive.byteSize),
-              skippedPhotoNote: skippedPhotoNote(archive.skippedPhotoCount),
+              skippedPhotoNote:
+                skippedPhotoNote(archive.skippedPhotoCount) +
+                unreadableColdStoreNote(unreadableColdCount),
             })
           );
         }
@@ -348,10 +390,6 @@ export function useHubBackupActions({
   const handleDownloadPhotosOnlyZip = async (skipCaution = false) => {
     if (archiveExportLock.isLockedNow()) return;
     setBackupError(null);
-    if (allPhotos.length === 0) {
-      setBackupError('No animal photos stored yet to archive.');
-      return;
-    }
     if (encryptBackupExport && backupExportPassphrase.length < 8) {
       setBackupError(
         'Enter an encryption passphrase of at least 8 characters before exporting an encrypted backup.'
@@ -366,9 +404,15 @@ export function useHubBackupActions({
       setPendingHeavyZipExport(null);
       setZipExportBusy('photos');
       try {
-        const exportSnapshot = onHydrateSnapshotForExport
+        const hydratedSnapshot = onHydrateSnapshotForExport
           ? await onHydrateSnapshotForExport()
           : snapshot;
+        const { snapshot: exportSnapshot, unreadableColdCount } =
+          await includeColdStoreForExport(hydratedSnapshot);
+        if ((exportSnapshot.animalPhotos ?? []).length === 0 && allPhotos.length === 0) {
+          setBackupError('No animal photos stored yet to archive.');
+          return;
+        }
         const stampSlug = formatTimestampedBackupSlug();
         const baseFilename = `pedigree-photos-${stampSlug}.zip`;
         if (encryptBackupExport) {
@@ -381,13 +425,13 @@ export function useHubBackupActions({
           const filename = `pedigree-photos-${stampSlug}-encrypted.zip`;
           await downloadBinaryFile(filename, finalBytes, 'application/zip');
           setBackupFeedback(
-            `Saved encrypted ${filename} (${archive.photoCount} organized image files across ${archive.animalCount} animals · ${formatByteSizePure(finalBytes.byteLength)}${skippedPhotoNote(archive.skippedPhotoCount)}).`
+            `Saved encrypted ${filename} to your browser's Downloads folder (${archive.photoCount} organized image files across ${archive.animalCount} animals · ${formatByteSizePure(finalBytes.byteLength)}${skippedPhotoNote(archive.skippedPhotoCount)}${unreadableColdStoreNote(unreadableColdCount)}).`
           );
         } else {
           const archive = await buildPhotosOnlyZipToOpfsTmpOffThread(exportSnapshot);
           await downloadTempOpfsExport(baseFilename, archive, 'application/zip');
           setBackupFeedback(
-            `Saved ${baseFilename} (${archive.photoCount} organized image files across ${archive.animalCount} animals · ${formatByteSizePure(archive.byteSize)}${skippedPhotoNote(archive.skippedPhotoCount)}).`
+            `Saved ${baseFilename} to your browser's Downloads folder (${archive.photoCount} organized image files across ${archive.animalCount} animals · ${formatByteSizePure(archive.byteSize)}${skippedPhotoNote(archive.skippedPhotoCount)}${unreadableColdStoreNote(unreadableColdCount)}).`
           );
         }
       } catch (err: unknown) {
@@ -418,7 +462,7 @@ export function useHubBackupActions({
         const filename = `pedigree-${stampSlug}.sqlite`;
         await downloadBinaryFile(filename, bytes, 'application/x-sqlite3');
         void recordBackupExport('sqlite', filename);
-        setBackupFeedback(`Downloaded raw SQLite database (${filename}).`);
+        setBackupFeedback(`Saved raw SQLite database to your browser's Downloads folder (${filename}).`);
       } catch (err: unknown) {
         // Surfaced to user via setBackupError.
         setBackupError(err instanceof Error ? err.message : 'Could not export SQLite database.');
@@ -687,7 +731,9 @@ export function useHubBackupActions({
       setZipExportBusy('csv');
       // The CSV only writes labels and photo file names, so it reads the light snapshot: hydrating
       // full-resolution photos for a spreadsheet is exactly the memory spike this export avoids.
-      const exportSnapshot = snapshot;
+      // Cold-store animals are added so the roster is not missing offloaded records.
+      const { snapshot: exportSnapshot, unreadableColdCount } =
+        await includeColdStoreForExport(snapshot);
       const filename = buildCleanCsvExportFileName(
         exportSnapshot.settings.workspaceName,
         undefined,
@@ -705,7 +751,7 @@ export function useHubBackupActions({
         'text/csv;charset=utf-8'
       );
       setBackupFeedback(
-        `Downloaded ${filename} — ${exportSnapshot.animals.length} animal row(s) as a spreadsheet. A CSV opens in any spreadsheet app but cannot restore the workspace; keep a .JSON or .ZIP backup for that.`
+        `Saved ${filename} to your browser's Downloads folder — ${exportSnapshot.animals.length} animal row(s) as a spreadsheet. A CSV opens in any spreadsheet app but cannot restore the workspace; keep a .JSON or .ZIP backup for that.${unreadableColdStoreNote(unreadableColdCount)}`
       );
     } catch (err: unknown) {
       // Surfaced to user via setBackupError.

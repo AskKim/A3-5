@@ -29,7 +29,7 @@ import {
   setImageOptimizerPort,
   type ImageOptimizerPort,
 } from '../../app/ports/imageOptimizer';
-import { PrintPreviewModal } from '../PrintPreviewModal';
+import { PrintPreviewModal, SHARE_ANSWER_TIMEOUT_MS } from '../PrintPreviewModal';
 
 // `pedigree-cards` (share card & breeder showcase) is off in the shipped build, so this suite forces
 // it back on to drive the format button it owns.
@@ -52,6 +52,10 @@ const UNSAFE_HTML =
 
 const LOGO_URL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==';
+
+type ShareTextFileParams = Parameters<
+  (typeof import('../../utils/webFileActions'))['shareTextFileOrDownload']
+>[0];
 
 const mocks = vi.hoisted(() => {
   const state: { shellType: PlatformShellType; nativeBridge: boolean; printDispatched: boolean } = {
@@ -104,7 +108,9 @@ const mocks = vi.hoisted(() => {
     printDocument,
     canShareHtmlDocument: vi.fn(() => false),
     downloadTextFile: vi.fn(async (): Promise<void> => undefined),
-    shareTextFileOrDownload: vi.fn(async (): Promise<{ ok: boolean }> => ({ ok: true })),
+    shareTextFileOrDownload: vi.fn(
+      async (_params?: ShareTextFileParams): Promise<{ ok: boolean }> => ({ ok: true })
+    ),
     copyTextWithFallback: vi.fn(
       async (): Promise<'clipboard' | 'execCommand' | 'unsupported'> => 'clipboard'
     ),
@@ -286,6 +292,8 @@ afterEach(() => {
   cleanup();
   resetDiagnosticsPort();
   resetImageOptimizerPort();
+  Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
+  Object.defineProperty(navigator, 'canShare', { value: undefined, configurable: true });
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
@@ -307,6 +315,7 @@ describe('PrintPreviewModal share sheet', () => {
       content: BASE_HTML,
       mimeType: 'text/html',
       title: 'Pedigree Preview',
+      onFallbackDownload: expect.any(Function),
     });
 
     await act(async () => {
@@ -315,10 +324,26 @@ describe('PrintPreviewModal share sheet', () => {
     expect(await screen.findByRole('button', { name: 'Share Web Page' })).toBeTruthy();
   });
 
+  it('says why the page downloaded when it is too large to share', async () => {
+    mocks.canShareHtmlDocument.mockReturnValue(true);
+    mocks.shareTextFileOrDownload.mockImplementationOnce(async (params) => {
+      params?.onFallbackDownload?.('too_large');
+      return { ok: true };
+    });
+    render(<ModalHarness />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Share Web Page' }));
+
+    const status = await screen.findByRole('status');
+    expect(status.textContent).toContain('"willow.htm" is larger than 50 MB');
+    expect(status.textContent).toContain('downloaded instead of sharing');
+    expect(screen.getByRole('button', { name: 'Share Web Page' })).toBeTruthy();
+  });
+
   // F10-2, as a keeper walks it: the browser offers a share sheet, `navigator.share()` never settles,
   // and the dialog used to keep `Sharing...` and both downloads shut for ever. A share attempt must
-  // end within a minute — succeeded, failed or never answered — and hand the buttons back with a
-  // sentence in plain words.
+  // end after the answer wait — succeeded, failed or never answered — and hand the buttons back
+  // with a sentence in plain words.
   it('gives the share button and both downloads back when the share never answers', async () => {
     // Only the timer that ends the attempt is faked: the pinch tests below need the real animation
     // frame, and a fake one left the frame queue unflushed for them.
@@ -341,7 +366,7 @@ describe('PrintPreviewModal share sheet', () => {
 
     // The share promise is still pending here: nothing the keeper did made it settle.
     await act(async () => {
-      vi.advanceTimersByTime(60_000);
+      vi.advanceTimersByTime(SHARE_ANSWER_TIMEOUT_MS + 1_000);
     });
 
     expect(screen.getByRole('button', { name: 'Share Web Page' })).toBeTruthy();
@@ -359,6 +384,56 @@ describe('PrintPreviewModal share sheet', () => {
     expect(alert.textContent).toContain('Save Web Page');
   });
 
+  it('SHARE-TIMEOUT-1 keeps a share that answers after more than 20 seconds as a success', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    mocks.canShareHtmlDocument.mockReturnValue(true);
+    const share = deferred<{ ok: boolean }>();
+    mocks.shareTextFileOrDownload.mockReturnValue(share.promise);
+    render(<ModalHarness modalProps={{ onDownloadPdf: vi.fn(async () => undefined) }} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Share Web Page' }));
+    await act(async () => undefined);
+
+    // The keeper takes more than 20 seconds to choose an app: that is not a failure.
+    await act(async () => {
+      vi.advanceTimersByTime(30_000);
+    });
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Sharing...' })).toBeTruthy();
+
+    await act(async () => {
+      share.resolve({ ok: true });
+      await Promise.resolve();
+    });
+
+    expect(screen.getByRole('button', { name: 'Share Web Page' })).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('SHARE-TIMEOUT-1 says the page was not shared with a way forward when the share never answers', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    mocks.canShareHtmlDocument.mockReturnValue(true);
+    const share = deferred<{ ok: boolean }>();
+    mocks.shareTextFileOrDownload.mockReturnValue(share.promise);
+    render(<ModalHarness modalProps={{ onDownloadPdf: vi.fn(async () => undefined) }} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Share Web Page' }));
+    await act(async () => undefined);
+
+    await act(async () => {
+      vi.advanceTimersByTime(SHARE_ANSWER_TIMEOUT_MS + 1_000);
+    });
+
+    const alert = screen.getByRole('alert');
+    expect(alert.textContent).toContain('Could Not Share .HTM File');
+    expect(alert.textContent).toContain('willow.htm');
+    expect(alert.textContent).toMatch(/was not shared/i);
+    expect(alert.textContent).toContain('did not answer');
+    expect(alert.textContent).toContain('Try Save Web Page or Print');
+    expect(alert.textContent).not.toMatch(/was shared successfully|sharing succeeded/i);
+    expect(screen.getByRole('button', { name: 'Share Web Page' })).toBeTruthy();
+  });
+
   it('reports a refused share with the file name and a way forward', async () => {
     mocks.canShareHtmlDocument.mockReturnValue(true);
     mocks.shareTextFileOrDownload.mockRejectedValueOnce(new Error('share sheet unavailable'));
@@ -368,7 +443,8 @@ describe('PrintPreviewModal share sheet', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Could Not Share .HTM File');
-    expect(alert.textContent).toContain('Sharing "willow.htm" failed');
+    expect(alert.textContent).toContain('"willow.htm" was not shared');
+    expect(alert.textContent).toContain('share sheet unavailable');
     expect(alert.textContent).toContain('Try Save Web Page or Print');
     expect(logDiagnosticEvent).toHaveBeenCalledWith(
       expect.objectContaining({ level: 'error', details: { action: 'share', filename: 'willow.htm' } })
@@ -378,12 +454,89 @@ describe('PrintPreviewModal share sheet', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('keeps the share control disabled and explains why when the shell cannot share', () => {
+  it('SHARE-TIMEOUT-1 saves the page and says so when the share sheet cannot be used', async () => {
     render(<ModalHarness />);
 
     const shareButton = screen.getByRole('button', { name: 'Share Web Page' }) as HTMLButtonElement;
-    expect(shareButton.disabled).toBe(true);
+    expect(shareButton.disabled).toBe(false);
     expect(shareButton.getAttribute('title')).toContain('Native file sharing is unavailable');
+
+    fireEvent.click(shareButton);
+
+    await waitFor(() =>
+      expect(mocks.downloadTextFile).toHaveBeenCalledWith('willow.htm', BASE_HTML, 'text/html')
+    );
+    const status = await screen.findByRole('status');
+    expect(status.textContent).toContain('saved');
+    expect(status.textContent).toContain('share sheet');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('SHARE-TIMEOUT-1 says one short line when the share path falls back to saving', async () => {
+    mocks.canShareHtmlDocument.mockReturnValue(true);
+    mocks.shareTextFileOrDownload.mockImplementationOnce(async (params) => {
+      params?.onFallbackDownload?.('unavailable');
+      return { ok: true };
+    });
+    render(<ModalHarness />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Share Web Page' }));
+
+    const status = await screen.findByRole('status');
+    expect(status.textContent).toContain('was not shared, so it was saved instead');
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Share Web Page' })).toBeTruthy();
+  });
+
+  // Android Chrome can answer false to navigator.canShare({ files }) for an .htm file yet still
+  // open its share sheet. The share attempt must run anyway; if it is refused, the page is saved
+  // and the keeper sees one clear line saying it was not shared (SHARE-ANDROID-1).
+  it('SHARE-ANDROID-1 calls navigator.share when canShare says false, then saves and says so', async () => {
+    const share = vi.fn(async (..._args: unknown[]) => {
+      throw new Error('share sheet refused');
+    });
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true });
+    Object.defineProperty(navigator, 'canShare', { value: vi.fn(() => false), configurable: true });
+    const anchorClick = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
+    const originalCreate = Object.getOwnPropertyDescriptor(URL, 'createObjectURL');
+    const originalRevoke = Object.getOwnPropertyDescriptor(URL, 'revokeObjectURL');
+    Object.defineProperty(URL, 'createObjectURL', {
+      value: vi.fn(() => 'blob:mock-url'),
+      configurable: true,
+    });
+    Object.defineProperty(URL, 'revokeObjectURL', { value: vi.fn(), configurable: true });
+    try {
+      const actual = await vi.importActual<typeof import('../../utils/webFileActions')>(
+        '../../utils/webFileActions'
+      );
+      mocks.canShareHtmlDocument.mockReturnValue(true);
+      mocks.shareTextFileOrDownload.mockImplementationOnce(async (params) => {
+        await actual.shareTextFileOrDownload(params!);
+        return { ok: true };
+      });
+      render(<ModalHarness />);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Share Web Page' }));
+
+      const status = await screen.findByRole('status');
+      expect(share).toHaveBeenCalledTimes(1);
+      const payload = share.mock.calls[0][0] as unknown as { files: File[] };
+      expect(payload.files).toHaveLength(1);
+      expect(payload.files[0].name).toBe('willow.htm');
+      expect(payload.files[0].type).toContain('text/html');
+      expect(anchorClick).toHaveBeenCalledTimes(1);
+      expect(status.textContent).toContain(
+        '"willow.htm" was not shared, so it was saved instead.'
+      );
+      expect(status.textContent).not.toMatch(/was shared|shared successfully/i);
+    } finally {
+      if (originalCreate) Object.defineProperty(URL, 'createObjectURL', originalCreate);
+      else Reflect.deleteProperty(URL, 'createObjectURL');
+      if (originalRevoke) Object.defineProperty(URL, 'revokeObjectURL', originalRevoke);
+      else Reflect.deleteProperty(URL, 'revokeObjectURL');
+    }
   });
 });
 
@@ -411,6 +564,27 @@ describe('PrintPreviewModal file doors', () => {
     expect(screen.queryByRole('button', { name: 'Download .HTM' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Download .PDF' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Print / Save PDF' })).toBeNull();
+  });
+});
+
+describe('PrintPreviewModal phone toolbar', () => {
+  it('wraps the toolbar buttons on a phone so Save PDF and Print stay inside the screen', () => {
+    render(<ModalHarness modalProps={{ onDownloadPdf: vi.fn(async () => undefined) }} />);
+
+    const savePdf = screen.getByRole('button', { name: 'Save PDF' });
+    const printButton = screen.getByRole('button', { name: 'Print' });
+    const row = savePdf.parentElement as HTMLElement;
+    expect(printButton.parentElement).toBe(row);
+
+    const rowClasses = row.className.split(/\s+/);
+    expect(rowClasses).toContain('flex-wrap');
+    expect(rowClasses).toContain('sm:flex-nowrap');
+    expect(rowClasses).not.toContain('w-max');
+
+    const strip = row.parentElement as HTMLElement;
+    const stripClasses = strip.className.split(/\s+/);
+    expect(stripClasses).not.toContain('overflow-x-auto');
+    expect(stripClasses).toContain('sm:overflow-x-auto');
   });
 });
 

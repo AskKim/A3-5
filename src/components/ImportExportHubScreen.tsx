@@ -579,7 +579,7 @@ export function ImportExportHubScreen({
     ...(syncEnabled
       ? [{ id: 'sync', label: 'Sync / Multi-Device', hint: 'Workers & family' }]
       : []),
-    { id: 'backup', label: '01 · System Backup', hint: 'Files & local vault' },
+    { id: 'backup', label: '01 · System Backup', hint: 'Files & local backups' },
     { id: 'imports', label: '02 · Imports', hint: 'Native first' },
     ...(exportersEnabled
       ? [{ id: 'exporters', label: '03 · Exporters', hint: 'Open formats' }]
@@ -612,6 +612,8 @@ export function ImportExportHubScreen({
           setSectionView,
           totalStoredPhotoBytes,
           totalVaultEntries,
+          coldStoreAnimalCount: coldStoreBundles.reduce((acc, b) => acc + b.animalCount, 0),
+          coldStorePhotoCount: coldStoreBundles.reduce((acc, b) => acc + b.photoCount, 0),
           engineName,
           onOpenReports,
           onOpenSettings,

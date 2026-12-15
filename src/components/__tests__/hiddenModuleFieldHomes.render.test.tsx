@@ -18,8 +18,8 @@
  * - The third test locks case 1: Tasks stays a real, visible module with its own page.
  */
 
-import { act, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   MODULE_STATUS,
   clearSandboxModuleOverrides,
@@ -35,6 +35,10 @@ import { AnimalEditorOwnershipFields } from '../herd/AnimalEditorSections';
 import { LegEntryButton } from '../herd/LegEntryButton';
 import { ModuleOwned } from '../ModuleOwned';
 import { ROUTE_VIEWS } from '../routes';
+import { HerdScreen } from '../HerdScreen';
+import { buildHerdStoreStub } from './support/herdStoreStub';
+import { activeDataFrom } from './activeSpeciesDataFixture';
+import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 
 function renderOwnershipFields() {
   return render(
@@ -86,31 +90,56 @@ describe('a field belongs to the module that displays it', () => {
     expect(isAppRouteEnabled('shows')).toBe(false);
   });
 
-  it('gives the herd screen leg button a hidden stub module as its home', () => {
+  it('gives the herd screen leg button the e-legs module as its home', () => {
     const { container } = render(
-      <ModuleOwned moduleId="leg-entry" label="Leg entry">
+      <ModuleOwned moduleId="e-legs" label="E-Legs">
         <LegEntryButton onOpen={() => {}} />
       </ModuleOwned>
     );
 
-    expect(MODULE_STATUS['leg-entry']).toBe('hidden');
+    expect(MODULE_STATUS['e-legs']).toBe('hidden');
     expect(container.firstChild).toBeNull();
     expect(screen.queryByText('E-Legs')).toBeNull();
   });
 
-  it('brings the leg button back only when its module returns', () => {
+  it('brings the leg button back only when the e-legs module returns', () => {
     render(
-      <ModuleOwned moduleId="leg-entry" label="Leg entry">
+      <ModuleOwned moduleId="e-legs" label="E-Legs">
         <LegEntryButton onOpen={() => {}} />
       </ModuleOwned>
     );
     expect(screen.queryByText('E-Legs')).toBeNull();
 
     act(() => {
-      setSandboxModuleOverride('leg-entry', 'active');
+      setSandboxModuleOverride('e-legs', 'active');
     });
 
     expect(screen.getByText('E-Legs')).toBeTruthy();
+  });
+
+  it('opens E-Legs from the Herd when only the e-legs switch is on', () => {
+    const snapshot = makeEmptySnapshot({
+      animals: [makeAnimal('a-elegs-door', { name: 'Willow', species: 'Rabbit', tattoo: 'W-1' })],
+    });
+    const activeData = activeDataFrom(snapshot, 'Rabbit');
+    const onOpenELegs = vi.fn();
+    render(
+      <HerdScreen
+        store={buildHerdStoreStub(snapshot, { selectedAnimalId: null })}
+        snapshot={snapshot}
+        activeData={activeData}
+        onOpenPedigreeForAnimal={vi.fn()}
+        onOpenBench={vi.fn()}
+        onOpenELegs={onOpenELegs}
+      />
+    );
+
+    expect(screen.queryByRole('button', { name: 'E-Legs' })).toBeNull();
+    act(() => {
+      setSandboxModuleOverride('e-legs', 'active');
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'E-Legs' }));
+    expect(onOpenELegs).toHaveBeenCalledTimes(1);
   });
 
   it('keeps Tasks a real visible module with its own page', () => {

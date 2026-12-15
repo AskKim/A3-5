@@ -43,6 +43,7 @@ import type { RouteRenderContext } from '../routes/types';
 import { buildDevelopmentScreenProps } from '../developmentScreenStoreProps';
 import { PairingComparisonMatrix } from '../PairingComparisonMatrix';
 import { useHubBackupActions, type useHubBackupActionsParams } from '../hub/useHubBackupActions';
+import type { UnpackedColdStoreBundle } from '../../domain/backupVault';
 
 const ports = vi.hoisted(() => ({
   downloadTextFile: vi.fn(async () => undefined),
@@ -330,6 +331,69 @@ describe('useHubBackupActions — backup export arms', () => {
     expect(mimeType).toBe('application/json');
     expect(params.recordBackupExport).toHaveBeenCalledWith('json', fileName);
     expect(params.setBackupFeedback).toHaveBeenCalledWith(expect.stringContaining(fileName));
+  });
+
+  it('writes cold-store animals, their ARBA numbers and their photos into the JSON and complete ZIP', async () => {
+    const coldAnimal = makeAnimal('cold-flint', {
+      name: 'Flint',
+      tattoo: 'NZR-501',
+      status: 'Sold',
+      registrationNumber: 'ARBA-501',
+    });
+    const coldBundle = {
+      coldKey: 'cold-key-1',
+      createdAtIso: '2026-12-15T02:18:45.000Z',
+      schemaVersion: 6,
+      checksumSha256: '',
+      animals: [coldAnimal],
+      animalPhotos: [
+        {
+          id: 'photo-cold',
+          species: 'Rabbit',
+          animalId: 'cold-flint',
+          isPrimary: true,
+          sortOrder: 0,
+          caption: '',
+          originalFileName: 'flint.png',
+          mimeType: 'image/png',
+          width: 1,
+          height: 1,
+          originalBytes: 68,
+          storedBytes: 68,
+          thumbnailDataUrl: 'data:image/png;base64,AAAA',
+          dataUrl: 'data:image/png;base64,AAAA',
+          createdAt: '2026-01-15T12:00:00.000Z',
+          updatedAt: '2026-01-15T12:00:00.000Z',
+        },
+      ],
+      careLogs: [],
+    } as unknown as UnpackedColdStoreBundle;
+    const params = makeBackupParams({
+      loadColdStoreBundlesForExport: async () => ({ bundles: [coldBundle], unreadableCount: 0 }),
+    });
+
+    const jsonHook = renderHook(() => useHubBackupActions(params));
+    await jsonHook.result.current.handleDownloadTimestampedFullBackup();
+    const downloadCall = ports.downloadTextChunks.mock.calls[0] as unknown as [
+      string,
+      Iterable<string>,
+      string,
+    ];
+    const jsonText = Array.from(downloadCall[1]).join('');
+    expect(jsonText).toContain('cold-flint');
+    expect(jsonText).toContain('ARBA-501');
+    expect(jsonText).toContain('photo-cold');
+
+    const zipHook = renderHook(() => useHubBackupActions(params));
+    await zipHook.result.current.handleDownloadCompleteZip(true);
+    const builtSnapshot = ports.buildCompleteBackupZipToOpfsTmpOffThread.mock.calls[0][0] as {
+      animals: Array<{ id: string; registrationNumber: string; offloadedColdKey?: string }>;
+      animalPhotos: Array<{ id: string }>;
+    };
+    const zipFlint = builtSnapshot.animals.find((a) => a.id === 'cold-flint');
+    expect(zipFlint?.registrationNumber).toBe('ARBA-501');
+    expect(zipFlint?.offloadedColdKey).toBe('cold-key-1');
+    expect(builtSnapshot.animalPhotos.some((p) => p.id === 'photo-cold')).toBe(true);
   });
 
   it('blocks a full backup whose hydrated snapshot lost every animal', async () => {

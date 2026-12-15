@@ -85,6 +85,12 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     humans: '',
   },
   {
+    file: '.github/workflows/build-windows-installer.yml',
+    name: 'Build Windows Installer',
+    group: 'Repository ops & promotion',
+    humans: 'Manual build of the Windows installer (NSIS .exe, .msi and a portable zip). It uploads the three targets as workflow artifacts and never publishes a release.',
+  },
+  {
     file: '.github/workflows/cleanup-failed-branches.yml',
     name: 'Cleanup Failed Queue Branches',
     group: 'Repository ops & promotion',

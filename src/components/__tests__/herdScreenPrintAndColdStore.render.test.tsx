@@ -252,7 +252,7 @@ describe('HerdScreen cold-store bundle stub', () => {
   it('shows the offload panel, opens /cold and restores the bundle', async () => {
     const harness = renderHerd(hazel.id);
 
-    expect(screen.getByText(/Pedigree Reference Stub/)).toBeTruthy();
+    expect(screen.getByText(/Offloaded animal/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Restore Full Photos & Logs/ }));
     await waitFor(() =>
       expect(harness.restoreColdStoreBundle).toHaveBeenCalledWith('cold/hazel.zip', {
@@ -261,8 +261,8 @@ describe('HerdScreen cold-store bundle stub', () => {
       })
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Open cold store' }));
-    expect(await screen.findByRole('dialog', { name: /Cold store/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Open offloaded animals' }));
+    expect(await screen.findByRole('dialog', { name: /Offloaded animals/ })).toBeTruthy();
   });
 });
 

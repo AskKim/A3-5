@@ -691,13 +691,19 @@ describe('storage/cloudAppFolderSync — real provider transports', () => {
 describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
   let memorySessionStorage: Storage;
 
-  function stubWindow(options: { crypto?: unknown; href?: string }): {
+  function stubWindow(options: {
+    crypto?: unknown;
+    href?: string;
+    tauri?: boolean;
+    loopbackRedirectUri?: string;
+    pedigreeNative?: unknown;
+  }): {
     assign: Mock<(url: string) => void>;
     replaceState: Mock<(data: unknown, title: string, url: string) => void>;
   } {
     const assign = vi.fn<(url: string) => void>();
     const replaceState = vi.fn<(data: unknown, title: string, url: string) => void>();
-    vi.stubGlobal('window', {
+    const win: Record<string, unknown> = {
       crypto: options.crypto ?? globalThis.crypto,
       location: {
         origin: 'https://app.example',
@@ -706,7 +712,17 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
         assign,
       },
       history: { replaceState },
-    });
+      ...(options.tauri ? { __TAURI_INTERNALS__: { invoke: vi.fn() } } : {}),
+      ...(options.loopbackRedirectUri
+        ? {
+            __PEDIGREE_DESKTOP_CONFIG__: {
+              oauthLoopbackRedirectUri: options.loopbackRedirectUri,
+            },
+          }
+        : {}),
+    };
+    if (options.pedigreeNative) win.pedigreeNative = options.pedigreeNative;
+    vi.stubGlobal('window', win);
     return { assign, replaceState };
   }
 
@@ -784,12 +800,49 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
     expect(url.searchParams.get('redirect_uri')).toBe('https://app.example/pedigree/');
   });
 
+  it('uses the configured loopback redirect URI in the desktop shell', async () => {
+    const { assign } = stubWindow({
+      tauri: true,
+      loopbackRedirectUri: 'http://127.0.0.1:45871/oauth/callback',
+    });
+
+    await startCloudOAuthPkceRedirect('google_drive', 'client-abc');
+
+    const pending = JSON.parse(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1') || '{}');
+    expect(pending.redirectUri).toBe('http://127.0.0.1:45871/oauth/callback');
+    const url = new URL(String(assign.mock.calls[0][0]));
+    expect(url.searchParams.get('redirect_uri')).toBe(
+      'http://127.0.0.1:45871/oauth/callback'
+    );
+  });
+
+  it('ignores a non-loopback redirect configuration in the desktop shell', async () => {
+    const { assign } = stubWindow({ tauri: true, loopbackRedirectUri: 'https://evil.example/cb' });
+
+    await startCloudOAuthPkceRedirect('google_drive', 'client-abc');
+
+    const url = new URL(String(assign.mock.calls[0][0]));
+    expect(url.searchParams.get('redirect_uri')).toBe('https://app.example/pedigree/');
+  });
+
   it('redirects OneDrive sign-in to the Microsoft identity endpoint', async () => {
     const { assign } = stubWindow({});
     await startCloudOAuthPkceRedirect('onedrive', 'client-od');
     expect(String(assign.mock.calls[0][0])).toMatch(
       /^https:\/\/login\.microsoftonline\.com\/common\/oauth2\/v2\.0\/authorize\?/
     );
+  });
+
+  it('returns through the Android wrapper scheme when window.pedigreeNative is present', async () => {
+    const { assign } = stubWindow({ pedigreeNative: { postMessage: vi.fn() } });
+
+    await startCloudOAuthPkceRedirect('google_drive', 'client-abc');
+
+    const pending = JSON.parse(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1') || '{}');
+    expect(pending.redirectUri).toBe('org.askkim.wrapper.oauth:/oauth2redirect');
+    const url = new URL(String(assign.mock.calls[0][0]));
+    expect(url.searchParams.get('redirect_uri')).toBe('org.askkim.wrapper.oauth:/oauth2redirect');
+    expect(url.searchParams.get('code_challenge_method')).toBe('S256');
   });
 
   it('ignores a callback with no window, no pending request or a foreign state', async () => {
@@ -812,7 +865,7 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
     stubWindow({ href: 'https://app.example/pedigree/?state=cpcloud_x&code=c' });
     expect(await consumeCloudOAuthPkceCallback()).toEqual({
       handled: true,
-      error: 'Corrupted pending OAuth PKCE state.',
+      error: 'The saved sign-in request could not be read. Press Connect to try again.',
     });
     expect(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1')).toBeNull();
 
@@ -823,8 +876,9 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
     stubWindow({ href: 'https://app.example/pedigree/?state=cpcloud_b&code=c' });
     expect(await consumeCloudOAuthPkceCallback()).toEqual({
       handled: true,
-      error: 'OAuth PKCE state mismatch.',
+      error: 'Sign-in did not match this request. Press Connect to try again.',
     });
+    expect(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1')).toBeNull();
   });
 
   it('reports a declined consent and a callback without an authorization code', async () => {
@@ -836,8 +890,9 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
     expect(await consumeCloudOAuthPkceCallback()).toEqual({
       handled: true,
       provider: 'google_drive',
-      error: 'OAuth authorization declined (access_denied).',
+      error: 'Sign-in was cancelled. Press Connect to try again.',
     });
+    expect(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1')).toBeNull();
 
     memorySessionStorage.setItem(
       'pedigree.cloudPkcePending.v1',
@@ -847,7 +902,96 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
     expect(await consumeCloudOAuthPkceCallback()).toEqual({
       handled: true,
       provider: 'google_drive',
-      error: 'OAuth callback missing authorization code.',
+      error: 'Sign-in did not return a code. Press Connect to try again.',
+    });
+  });
+
+  it('finishes a native bridge result, keeps PKCE, and uses the native redirect URI', async () => {
+    memorySessionStorage.setItem(
+      'pedigree.cloudPkcePending.v1',
+      JSON.stringify({
+        provider: 'google_drive',
+        clientId: 'client-abc',
+        codeVerifier: 'verifier-1',
+        state: 'cpcloud_a',
+        redirectUri: 'org.askkim.wrapper.oauth:/oauth2redirect',
+      })
+    );
+    const { replaceState } = stubWindow({ href: 'https://app.example/pedigree/' });
+    const fetchMock = vi.fn(async (..._args: FetchArgs) =>
+      new Response(JSON.stringify({ access_token: 'ya29-token' }), { status: 200 })
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await consumeCloudOAuthPkceCallback({
+      outcome: 'code',
+      code: 'auth-code',
+      state: 'cpcloud_a',
+    });
+
+    expect(result).toEqual({ handled: true, provider: 'google_drive' });
+    expect(getCloudSyncMemoryToken('google_drive')).toBe('ya29-token');
+    expect(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1')).toBeNull();
+    expect(replaceState).not.toHaveBeenCalled();
+    const [tokenUrl, tokenInit] = fetchMock.mock.calls[0];
+    expect(tokenUrl).toBe('https://oauth2.googleapis.com/token');
+    const body = new URLSearchParams(String(tokenInit?.body));
+    expect(body.get('code_verifier')).toBe('verifier-1');
+    expect(body.get('redirect_uri')).toBe('org.askkim.wrapper.oauth:/oauth2redirect');
+  });
+
+  it('clears the pending record and explains a native cancel, mismatch or expiry', async () => {
+    memorySessionStorage.setItem(
+      'pedigree.cloudPkcePending.v1',
+      JSON.stringify({ provider: 'google_drive', clientId: 'c', codeVerifier: 'v', state: 'cpcloud_a' })
+    );
+    stubWindow({});
+    expect(
+      await consumeCloudOAuthPkceCallback({
+        outcome: 'cancelled',
+        state: 'cpcloud_a',
+        error: 'access_denied',
+      })
+    ).toEqual({
+      handled: true,
+      provider: 'google_drive',
+      error: 'Sign-in was cancelled. Press Connect to try again.',
+    });
+    expect(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1')).toBeNull();
+
+    memorySessionStorage.setItem(
+      'pedigree.cloudPkcePending.v1',
+      JSON.stringify({ provider: 'google_drive', clientId: 'c', codeVerifier: 'v', state: 'cpcloud_a' })
+    );
+    const mismatch = await consumeCloudOAuthPkceCallback({
+      outcome: 'code',
+      code: 'auth-code',
+      state: 'cpcloud_b',
+    });
+    expect(mismatch).toEqual({
+      handled: true,
+      error: 'Sign-in did not match this request. Press Connect to try again.',
+    });
+    expect(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1')).toBeNull();
+
+    memorySessionStorage.setItem(
+      'pedigree.cloudPkcePending.v1',
+      JSON.stringify({ provider: 'google_drive', clientId: 'c', codeVerifier: 'v', state: 'cpcloud_a' })
+    );
+    expect(
+      await consumeCloudOAuthPkceCallback({ outcome: 'error', error: 'state_mismatch' })
+    ).toEqual({
+      handled: true,
+      provider: 'google_drive',
+      error: 'Sign-in did not match this request. Press Connect to try again.',
+    });
+    expect(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1')).toBeNull();
+
+    expect(
+      await consumeCloudOAuthPkceCallback({ outcome: 'code', code: 'auth-code', state: 'cpcloud_a' })
+    ).toEqual({
+      handled: true,
+      error: 'Sign-in expired or was already used. Press Connect to try again.',
     });
   });
 

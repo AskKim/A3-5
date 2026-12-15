@@ -111,7 +111,13 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
 
   const documentDepth = resolveDocumentPedigreeDepth(generations);
   const depth = documentDepth.depth;
-  const theme = resolvePedigreePrintTheme(printOptions, settings.customColors);
+  const woolModuleVisible = printOptions?.woolModuleVisible === true;
+  const theme = resolvePedigreePrintTheme(
+    !woolModuleVisible && printOptions?.layoutPreset === 'iagarb_angora'
+      ? { ...printOptions, layoutPreset: 'classic_standard' as const }
+      : printOptions,
+    settings.customColors
+  );
   const primaryRgb = hexToPdfRgb(theme.primaryHex);
   const accentRgb = hexToPdfRgb(theme.accentHex);
   const sireRgb = hexToPdfRgb(theme.sireHex);
@@ -204,7 +210,7 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
     subjectFields.push(`Show Points: ${subjShow.totalPoints}`);
   }
   if (subject.rufusLevel) subjectFields.push(`Rufus: ${subject.rufusLevel}`);
-  const woolHarvestList = printOptions?.woolHarvests ?? [];
+  const woolHarvestList = woolModuleVisible ? printOptions?.woolHarvests ?? [] : [];
   const woolSummaryByAnimalId =
     woolHarvestList.length > 0
       ? buildWoolHarvestSummaryByAnimalId(woolHarvestList)
@@ -503,6 +509,7 @@ function renderPedigreePageHeader(
     hasLogo, breederLogoJpeg, hasPhoto, subjectPhotoJpeg, sp, subject, subjectFields,
     coi, subjShow, printOptions,
   } = ctx;
+  const woolModuleVisible = printOptions?.woolModuleVisible === true;
   // White page backdrop
   drawRect(0, 0, pageWidth, pageHeight, { fillRgb: [1, 1, 1] });
 
@@ -536,7 +543,7 @@ function renderPedigreePageHeader(
   const workspaceTitle = settings.workspaceName || 'Pedigree';
   const pageSuffix = slice.totalPages > 1 ? ` | Page ${slice.pageNumber}/${slice.totalPages}` : '';
   const subLeft = `${
-    theme.layoutPreset === 'iagarb_angora'
+    woolModuleVisible && theme.layoutPreset === 'iagarb_angora'
       ? `IAGARB German Angora ${depth}-Generation Wool Pedigree`
       : theme.layoutPreset === 'family_portrait'
       ? `Family Portrait ${depth}-Generation ${subject.species} Pedigree`

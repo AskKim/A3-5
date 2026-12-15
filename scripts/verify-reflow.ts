@@ -61,6 +61,8 @@ const SWEPT_ROUTES = [
   'breeding',
   'growth',
   'tasks',
+  'shows',
+  'e-legs',
   'pedigree',
   'economics',
   'reports',
@@ -220,7 +222,10 @@ for (const root of SCAN_ROOTS) {
 
 const routeSource = fs.existsSync(ROUTE_SOURCE) ? fs.readFileSync(ROUTE_SOURCE, 'utf8') : '';
 const titlesBlock = /export const ROUTE_TITLES[^=]*=\s*\{([\s\S]*?)\n\};/.exec(routeSource)?.[1] ?? '';
-const shippedRoutes = [...titlesBlock.matchAll(/^\s{2}([A-Za-z][\w]*):/gm)].map((entry) => entry[1]);
+// Quoted keys (`'e-legs'`) are the same route ids as bare ones (`herd`), so read both forms.
+const shippedRoutes = [
+  ...titlesBlock.matchAll(/^\s{2}(?:'([^']+)'|"([^"]+)"|([A-Za-z][\w]*)):/gm),
+].map((entry) => entry[1] ?? entry[2] ?? entry[3]);
 
 const deepLinkSource = fs.existsSync(DEEP_LINK_SOURCE) ? fs.readFileSync(DEEP_LINK_SOURCE, 'utf8') : '';
 const linkableBlock =

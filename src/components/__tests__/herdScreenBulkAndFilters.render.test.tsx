@@ -528,7 +528,7 @@ describe('HerdScreen animal-page show honors', () => {
   it('prints the show, its placement, awards, legs, points, judge notes and E-Leg vault', () => {
     renderHerd({ selectedAnimalId: 'a-doe', shows: [showEvent()] });
 
-    expect(screen.getByText('Show Honors, GC Progress & E-Leg Vault')).toBeTruthy();
+    expect(screen.getByText('Show Honors, GC Progress & E-Leg Certificates')).toBeTruthy();
     expect(screen.getByText('Spring Classic')).toBeTruthy();
     expect(screen.getByText(/ARBA/)).toBeTruthy();
     expect(screen.getByText('1st of 6')).toBeTruthy();
@@ -538,7 +538,7 @@ describe('HerdScreen animal-page show honors', () => {
     expect(screen.getByText(/Judge: M\. Okafor/)).toBeTruthy();
     expect(screen.getByText(/Cert #LC-0912/)).toBeTruthy();
     expect(screen.getByText(/Best coat density in the class\./)).toBeTruthy();
-    expect(screen.getByText('E-Leg Certificate Vault (1)')).toBeTruthy();
+    expect(screen.getByText('E-Leg Certificates (1)')).toBeTruthy();
     expect(spanText(/Shows: 1/)).toBeTruthy();
     expect(spanText(/toward 3-leg GC/)).toBeTruthy();
   });

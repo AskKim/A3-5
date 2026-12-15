@@ -443,14 +443,14 @@ export const BROWSER_RUNTIME_SURFACES: Record<
     ],
     nextActions: [
       {
-        label: 'Connect a backup folder',
+        label: 'Connect Backup Folder',
         detail:
           'Direct folder access lets the app write backups straight into a folder you choose.',
       },
     ],
     storageDurability: 'strong',
     storageNote:
-      'Installed Chromium apps get durable origin storage and can hold a persistent-storage lock.',
+      'Installed Chromium apps get durable origin storage and can hold persistent storage.',
     strengths: ['Install prompt and a standalone app frame', 'Direct folder access for backup sync'],
     limits: [],
     runsAppAs:
@@ -503,7 +503,7 @@ export const BROWSER_RUNTIME_SURFACES: Record<
     ],
     storageDurability: 'moderate',
     storageNote:
-      'Firefox storage is durable but is cleared with site data, and there is no installed copy to protect it.',
+      'Firefox storage is durable but is cleared with site data, and there is no installed copy to keep it separate.',
     strengths: ['Full WebAssembly SQLite and OPFS support', 'Tracking protection keeps the app fully local'],
     limits: [
       'No install prompt and no standalone frame (except Windows taskbar pinning)',

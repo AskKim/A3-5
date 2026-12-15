@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeEmptySnapshot, makeSettings } from '../../domain/__tests__/testFixtures';
 import { DEFAULT_CALENDAR_SYNC_SETTINGS, type WorkspaceSnapshot } from '../../domain/models';
 import { consumeGoogleCalendarOAuthCallback } from '../../app/pedigreeCalendarClient';
+import type { NativeOAuthRedirectResult } from '../../app/ports/oauthRedirect';
+import { pedigreeBridge } from '../../native/pedigreeBridge';
 import {
   shouldTrackGoogleCalendar,
   useWorkspaceShellEffects,
@@ -21,6 +23,7 @@ function makeDeps(overrides: Partial<WorkspaceShellEffectsDeps> = {}): Workspace
     isLoading: false,
     snapshot: makeEmptySnapshot(),
     statusMessage: null,
+    statusMessageId: 0,
     setStatusMessage: vi.fn(),
     setGoogleAuthConnected: vi.fn(),
     setGoogleUserEmail: vi.fn(),
@@ -51,6 +54,48 @@ describe('useWorkspaceShellEffects', () => {
   beforeEach(() => {
     vi.mocked(consumeGoogleCalendarOAuthCallback).mockClear();
     vi.mocked(consumeGoogleCalendarOAuthCallback).mockResolvedValue({ handled: false });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('finishes a Google sign-in result delivered by the Android wrapper bridge', async () => {
+    const emitRef: { current: ((result: NativeOAuthRedirectResult) => void) | null } = {
+      current: null,
+    };
+    vi.spyOn(pedigreeBridge, 'onOAuthResult').mockImplementation((listener) => {
+      emitRef.current = listener;
+      return () => {
+        emitRef.current = null;
+      };
+    });
+    vi.mocked(consumeGoogleCalendarOAuthCallback).mockResolvedValueOnce({
+      handled: true,
+      user: { email: 'keeper@example.com' },
+    });
+    const deps = makeDeps({
+      snapshot: makeEmptySnapshot({
+        settings: makeSettings({ calendarSync: { ...DEFAULT_CALENDAR_SYNC_SETTINGS, deliveryMode: 'google_calendar' } }),
+      }),
+    });
+
+    renderHook(() => useWorkspaceShellEffects(deps));
+    await waitFor(() => expect(consumeGoogleCalendarOAuthCallback).toHaveBeenCalledTimes(1));
+
+    act(() => {
+      emitRef.current?.({ outcome: 'code', code: 'auth-code', state: 'cpcal_1' });
+    });
+
+    await waitFor(() =>
+      expect(consumeGoogleCalendarOAuthCallback).toHaveBeenCalledWith({
+        outcome: 'code',
+        code: 'auth-code',
+        state: 'cpcal_1',
+      })
+    );
+    await waitFor(() => expect(deps.setGoogleAuthConnected).toHaveBeenCalledWith(true));
+    expect(deps.setGoogleUserEmail).toHaveBeenCalledWith('keeper@example.com');
   });
 
   it('never imports the calendar client in ics mode, and clears the connection instead', () => {
@@ -159,6 +204,43 @@ describe('useWorkspaceShellEffects', () => {
       });
 
       expect(deps.setStatusMessage).toHaveBeenCalledWith(null);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('restarts the five-second timer when the same notice arrives again', () => {
+    vi.useFakeTimers();
+    try {
+      const setStatusMessage = vi.fn();
+      const first = makeDeps({
+        statusMessage: 'Juniper (ARW-001) saved.',
+        statusMessageId: 1,
+        setStatusMessage,
+      });
+      const { rerender } = renderHook(
+        (deps: WorkspaceShellEffectsDeps) => useWorkspaceShellEffects(deps),
+        { initialProps: first }
+      );
+
+      // Three seconds into the first notice, an identical save notice arrives.
+      act(() => {
+        vi.advanceTimersByTime(3000);
+      });
+      expect(setStatusMessage).not.toHaveBeenCalledWith(null);
+      rerender({ ...first, statusMessageId: 2 });
+
+      // The first timer would have fired by now; the restarted one must keep the notice up.
+      act(() => {
+        vi.advanceTimersByTime(3000);
+      });
+      expect(setStatusMessage).not.toHaveBeenCalledWith(null);
+
+      // Five seconds after the second notice, it clears.
+      act(() => {
+        vi.advanceTimersByTime(2000);
+      });
+      expect(setStatusMessage).toHaveBeenCalledWith(null);
     } finally {
       vi.useRealTimers();
     }

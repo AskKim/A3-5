@@ -293,6 +293,60 @@ describe('updateBreedingOutcomeAction', () => {
     expect(deps.reportPersistenceFailure).toHaveBeenCalledWith('save litter outcome', expect.any(Error));
     expect(deps.notify).not.toHaveBeenCalled();
   });
+
+  it('updates the existing litter kits on a save again instead of creating a second set', async () => {
+    const existingKits = [1, 2, 3, 4].map(
+      (n) =>
+        ({
+          id: `kit-${n}`,
+          name: `Doe Kit #${n}`,
+          tattoo: `D1-K${n}`,
+          species: 'Rabbit',
+          sex: n % 2 === 0 ? 'Male' : 'Female',
+          status: 'Kit',
+          birthDateIso: '2026-01-30',
+          sireId: 's1',
+          damId: 'd1',
+          notes: 'Auto-registered from Buck × Doe litter.',
+          createdAt: '2026-01-30T00:00:00.000Z',
+          updatedAt: '2026-01-30T00:00:00.000Z',
+        }) as Animal
+    );
+    const kindled = breeding({
+      status: 'Born',
+      actualBirthDateIso: '2026-01-30',
+      liveCount: 4,
+      offspringCreated: true,
+    });
+    const deps = makeDeps({
+      animals: [sire, dam, ...existingKits],
+      breedings: [kindled],
+    });
+    const ok = await updateBreedingOutcomeAction(deps, kindled, {
+      status: 'Born',
+      actualBirthDateIso: '2026-01-30',
+      liveCount: 4,
+      stillbornCount: 0,
+      fosteredCount: 0,
+      weanedCount: 0,
+      notes: '',
+      registerJuniorCount: 4,
+      offspringDrafts: [
+        { name: 'Doe Kit #1', tattoo: 'D1-K1', sex: 'Female' },
+        { name: 'Doe Kit #2', tattoo: 'D1-K2', sex: 'Male' },
+        { name: 'Doe Kit #3', tattoo: 'D1-K3', sex: 'Female' },
+        { name: 'Ash', tattoo: 'D1-K4', sex: 'Male' },
+      ],
+    });
+    expect(ok).toBe(true);
+    const saved = (deps.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock
+      .calls.flatMap((call) => call[0]) as Animal[];
+    expect(saved).toHaveLength(4);
+    expect(saved.map((a) => a.id).sort()).toEqual(existingKits.map((k) => k.id).sort());
+    expect(saved.find((a) => a.id === 'kit-4')?.name).toBe('Ash');
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('updated'));
+    expect(deps.notify).not.toHaveBeenCalledWith(expect.stringContaining('created'));
+  });
 });
 
 describe('an outcome that shifts the post-birth chores', () => {

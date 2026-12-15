@@ -125,7 +125,7 @@ export function FactoryResetPanel({ snapshot, testId = 'factory-reset-panel' }: 
           </h2>
           <p className="text-xs leading-relaxed text-[var(--workspace-ink)]">
             This deletes everything this app keeps in this browser, then opens the first-run screen.
-            Your records, photos, notes, settings, backups, cold-store files, logs and diagnostics,
+            Your records, photos, notes, settings, backups, offloaded animals, logs and diagnostics,
             and the cached app build all go. <strong>It cannot be undone.</strong> If you want a
             copy, download a backup in the step below before you erase.
           </p>
@@ -186,9 +186,9 @@ export function FactoryResetPanel({ snapshot, testId = 'factory-reset-panel' }: 
               Erase every trace of this app in this browser?
             </p>
             <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">
-              This deletes the workspace database and its IndexedDB fallback, every photo, the cold
-              store, logs and diagnostics, rolling and internal backups, the browser caches and the
-              service worker&apos;s cached build. Your records and settings will be gone from this
+              This deletes the workspace database and its IndexedDB fallback, every photo,
+              offloaded animals, logs and diagnostics, rolling and internal backups, the browser
+              caches and the service worker&apos;s cached build. Your records and settings will be gone from this
               browser. <strong>This cannot be undone.</strong>
             </p>
           </div>

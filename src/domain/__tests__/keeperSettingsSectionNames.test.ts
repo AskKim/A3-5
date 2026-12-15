@@ -18,6 +18,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { MODULE_STATUS } from '../../app/moduleHiderIds';
+import { buildBackupInstallShortcutsLabels } from '../../components/settings-sync/settingsSyncTypes';
 
 const ROOT = process.cwd();
 const SETTINGS_DIR = path.join('src', 'components', 'settings-sync');
@@ -40,10 +42,23 @@ const read = (rel: string): string => fs.readFileSync(path.join(ROOT, rel), 'utf
 const decodeHtml = (text: string): string =>
   text.replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 
-/** The heading each Settings section prints, taken from its own markup. */
+/** The heading each Settings section prints, taken from its own markup or label builder. */
 function sectionNames(): string[] {
   const names: string[] = [];
   for (const file of SECTION_FILES) {
+    if (file === 'BackupInstallShortcutsSection.tsx') {
+      names.push(
+        buildBackupInstallShortcutsLabels({
+          hasBackupHub: true,
+          hasSync:
+            MODULE_STATUS['p2p-sync'] === 'active' || MODULE_STATUS['cloud-sync'] === 'active',
+          hasInstall: true,
+          hasShortcuts: true,
+          hasHealth: MODULE_STATUS.healthReference === 'active',
+        }).heading
+      );
+      continue;
+    }
     const h2 = /<h2\b[\s\S]*?<\/h2>/.exec(read(path.join(SETTINGS_DIR, file)));
     const span = h2 ? /<span>([^<]+)<\/span>/.exec(h2[0]) : null;
     if (span?.[1]) names.push(decodeHtml(span[1]));

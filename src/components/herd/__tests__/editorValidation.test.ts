@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  GC_ELIGIBLE_NEEDS_SHOW_MESSAGE,
+  GRAND_CHAMPION_NEEDS_SHOW_MESSAGE,
   duplicateTattooMessage,
   futureBirthDateMessage,
+  grandChampionEntryMessage,
   missingIdentityMessage,
+  showLegsEntryMessage,
 } from '../../../domain/models/animalEditorGuards';
 
 /**
@@ -21,7 +25,7 @@ describe('the animal form refuses what a rabbit cannot be', () => {
 
   it('names the blank fields instead of a silent no-op', () => {
     expect(missingIdentityMessage('', '')).toBe(
-      'Enter a name for this animal before saving. Name and tattoo are required.'
+      'Enter a name for this animal before saving. An ear tattoo is optional and can be added later.'
     );
     expect(missingIdentityMessage('   ', 'T-1')).toBe('Enter a name for this animal before saving.');
     expect(missingIdentityMessage('Copper Creek Ruby Rose', '')).toBeNull();
@@ -40,5 +44,28 @@ describe('the animal form refuses what a rabbit cannot be', () => {
     const message = duplicateTattooMessage('NZR-201', 'Copper Creek Firestorm');
     expect(message).toMatch(/Save anyway\?$/);
     expect(message).not.toMatch(/cannot|must not/i);
+  });
+
+  it('refuses a Grand Champion number with no recorded show and judge', () => {
+    expect(grandChampionEntryMessage('GC-20418', false)).toBe(
+      'Record a show with a judge before adding a Grand Champion number.'
+    );
+    expect(GRAND_CHAMPION_NEEDS_SHOW_MESSAGE).toBe(
+      'Record a show with a judge before adding a Grand Champion number.'
+    );
+    expect(grandChampionEntryMessage('GC-20418', true)).toBeNull();
+    expect(grandChampionEntryMessage('', false)).toBeNull();
+  });
+
+  it('refuses a GC Eligible leg count with no recorded show and judge', () => {
+    expect(showLegsEntryMessage('3', false)).toBe(
+      'Record a show with a judge before claiming GC Eligible.'
+    );
+    expect(GC_ELIGIBLE_NEEDS_SHOW_MESSAGE).toBe(
+      'Record a show with a judge before claiming GC Eligible.'
+    );
+    expect(showLegsEntryMessage('2', false)).toBeNull();
+    expect(showLegsEntryMessage('3', true)).toBeNull();
+    expect(showLegsEntryMessage('', false)).toBeNull();
   });
 });

@@ -11,6 +11,12 @@
 
 import { randomHexToken } from '../engine/primitives/randomToken';
 import { MAX_JSON_BACKUP_BYTES } from '../engine/primitives/sanitization';
+import type {
+  NativeOAuthOutcome,
+  NativeOAuthRedirectResult,
+} from '../engine/bridge/nativeOAuth';
+
+export type { NativeOAuthRedirectResult } from '../engine/bridge/nativeOAuth';
 
 type NativePlatform = 'android' | 'ios' | 'web';
 
@@ -248,6 +254,8 @@ export class PedigreeBridge {
   private pendingBlobRevokes = new Map<ReturnType<typeof setTimeout>, string>();
   private diagnosticListeners = new Set<DiagnosticEventListener>();
   private incomingFileListeners = new Set<(file: IncomingExternalFile) => void>();
+  private oauthRedirectListeners = new Set<(result: NativeOAuthRedirectResult) => void>();
+  private pendingOAuthRedirectResult: NativeOAuthRedirectResult | null = null;
   private recentDiagnostics: BridgeDiagnosticEvent[] = [];
   /** Guards `recordDiagnostic` against a throwing diagnostic listener re-entering itself. */
   private reportingDiagnosticListenerFailure = false;
@@ -310,6 +318,26 @@ export class PedigreeBridge {
     this.incomingFileListeners.add(listener);
     return () => {
       this.incomingFileListeners.delete(listener);
+    };
+  }
+
+  /**
+   * Subscribes to the OAuth redirect result the Android wrapper sends back from Chrome Custom
+   * Tabs (`OAUTH_RESULT`). A result that arrives before the app mounts is held and handed to the
+   * first subscriber, so a cold start that begins with the redirect is not lost.
+   */
+  public onOAuthResult(
+    listener: (result: NativeOAuthRedirectResult) => void
+  ): () => void {
+    this.ensureListenersAttached();
+    this.oauthRedirectListeners.add(listener);
+    const parked = this.pendingOAuthRedirectResult;
+    if (parked) {
+      this.pendingOAuthRedirectResult = null;
+      this.notifyOAuthRedirectListener(listener, parked);
+    }
+    return () => {
+      this.oauthRedirectListeners.delete(listener);
     };
   }
 
@@ -821,6 +849,25 @@ export class PedigreeBridge {
       return;
     }
 
+    if (envelope.type === 'OAUTH_RESULT') {
+      const result = this.normalizeOAuthRedirectResult(envelope.payload);
+      if (!result) {
+        this.recordDiagnostic(
+          'warn',
+          'OAUTH_RESULT_REJECTED',
+          'Ignored an incomplete OAuth result envelope'
+        );
+        return;
+      }
+      this.recordDiagnostic(
+        'info',
+        'NATIVE_OAUTH_RESULT',
+        'Native OAuth redirect result: ' + result.outcome
+      );
+      this.deliverOAuthRedirectResult(result);
+      return;
+    }
+
     this.recordDiagnostic(
       'warn',
       'UNKNOWN_NATIVE_ENVELOPE',
@@ -847,6 +894,8 @@ export class PedigreeBridge {
     });
     this.pendingBlobRevokes.clear();
     this.incomingFileListeners.clear();
+    this.oauthRedirectListeners.clear();
+    this.pendingOAuthRedirectResult = null;
     this.backEntries = [];
     this.recentDiagnostics = [];
     this.diagnosticListeners.clear();
@@ -867,6 +916,63 @@ export class PedigreeBridge {
         requestId: requestId,
         payload: { handled: handled },
       });
+    }
+  }
+
+  private normalizeOAuthRedirectResult(
+    payload?: Record<string, unknown>
+  ): NativeOAuthRedirectResult | null {
+    const data = payload || {};
+    const outcome = data.outcome;
+    if (outcome !== 'code' && outcome !== 'cancelled' && outcome !== 'error') {
+      return null;
+    }
+    const result: NativeOAuthRedirectResult = { outcome: outcome as NativeOAuthOutcome };
+    if (typeof data.code === 'string' && data.code.length > 0) {
+      if (data.code.length > 4096) return null;
+      result.code = data.code;
+    }
+    if (typeof data.state === 'string' && data.state.length > 0) {
+      if (data.state.length > 512) return null;
+      result.state = data.state;
+    }
+    if (typeof data.error === 'string' && data.error.length > 0) {
+      if (data.error.length > 256) return null;
+      result.error = data.error;
+    }
+    if (result.outcome === 'code' && !result.code) {
+      return null;
+    }
+    return result;
+  }
+
+  private deliverOAuthRedirectResult(result: NativeOAuthRedirectResult): void {
+    if (this.oauthRedirectListeners.size === 0) {
+      this.pendingOAuthRedirectResult = result;
+      this.recordDiagnostic(
+        'info',
+        'NATIVE_OAUTH_RESULT_PARKED',
+        'Parked an OAuth redirect result until the app listens'
+      );
+      return;
+    }
+    this.oauthRedirectListeners.forEach((listener) => {
+      this.notifyOAuthRedirectListener(listener, result);
+    });
+  }
+
+  private notifyOAuthRedirectListener(
+    listener: (result: NativeOAuthRedirectResult) => void,
+    result: NativeOAuthRedirectResult
+  ): void {
+    try {
+      listener(result);
+    } catch (_err) {
+      this.recordDiagnostic(
+        'warn',
+        'OAUTH_RESULT_LISTENER_FAILED',
+        'An OAuth result listener threw; the remaining listeners still ran'
+      );
     }
   }
 
@@ -1122,6 +1228,13 @@ export function createPedigreeBridge(): PedigreeBridge {
 }
 
 export const pedigreeBridge = createPedigreeBridge();
+
+/** App-port facade: subscribes to the Android wrapper's `OAUTH_RESULT` through the shared bridge. */
+export function subscribeOAuthRedirect(
+  listener: (result: NativeOAuthRedirectResult) => void
+): () => void {
+  return pedigreeBridge.onOAuthResult(listener);
+}
 
 export function createPedigreeBridgePlatformAdapter(
   nativeBridge: PedigreeBridge = pedigreeBridge,

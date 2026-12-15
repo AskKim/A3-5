@@ -18,7 +18,15 @@
  * Wiring: docs/WIRING_GUIDE.md § 1 — receives the adapter and bridge, hands each slice its ports.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from 'react';
 import { AnimalConflictSummary } from '../domain/animalConflicts';
 import {
   Animal,
@@ -254,7 +262,14 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   const [googleSyncBusy, setGoogleSyncBusy] = useState<boolean>(false);
   const [pendingCalendarSync, setPendingCalendarSync] =
     useState<PendingGoogleCalendarSync | null>(null);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [statusMessage, setStatusMessageState] = useState<string | null>(null);
+  // Every notice gets a fresh id, even when the text is identical to the last one, so the shell
+  // effect restarts its five-second timer and a second save still shows its own confirmation.
+  const [statusMessageId, setStatusMessageId] = useState(0);
+  const setStatusMessage = useCallback<Dispatch<SetStateAction<string | null>>>((value) => {
+    setStatusMessageState(value);
+    setStatusMessageId((id) => id + 1);
+  }, []);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   // The newer-database warning sits beside the error rather than inside it: an unrelated error must not
   // overwrite it out of existence, and dismissing the warning must not clear a real error.
@@ -463,6 +478,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     isLoading,
     snapshot,
     statusMessage,
+    statusMessageId,
     setStatusMessage,
     setGoogleAuthConnected,
     setGoogleUserEmail,

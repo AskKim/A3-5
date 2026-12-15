@@ -41,7 +41,7 @@ function binderFileWord(count: number): string {
  *
  * @param input The counts, the file name and the build's binder availability
  * @returns The sentence the hub shows, e.g.
- *   `Saved pedigree-archive-2026-12-14-0617.zip (12 animals · 5 photo files · 412 KiB).`
+ *   `Saved pedigree-archive-2026-12-14-0617.zip to your browser's Downloads folder (12 animals · 5 photo files · 412 KiB).`
  */
 export function buildCompleteArchiveSavedLine(input: CompleteArchiveSavedLineInput): string {
   const {
@@ -55,9 +55,11 @@ export function buildCompleteArchiveSavedLine(input: CompleteArchiveSavedLineInp
     encrypted = false,
   } = input;
 
-  const parts = [`${animalCount} animals`, `${photoCount} photo files`];
+  const animalWord = `${animalCount} animal${animalCount === 1 ? '' : 's'}`;
+  const photoWord = `${photoCount} photo file${photoCount === 1 ? '' : 's'}`;
+  const parts = [animalWord, photoWord];
   if (binderExportEnabled && binderCount > 0) parts.push(binderFileWord(binderCount));
   parts.push(sizeText);
 
-  return `Saved ${encrypted ? 'encrypted ' : ''}${filename} (${parts.join(' · ')}${skippedPhotoNote}).`;
+  return `Saved ${encrypted ? 'encrypted ' : ''}${filename} to your browser's Downloads folder (${parts.join(' · ')}${skippedPhotoNote}).`;
 }

@@ -156,7 +156,10 @@ describe('archiveInspector — the full snapshot', () => {
       ],
     });
     const current = snapshotWith({
-      animals: [makeAnimal('a1'), makeAnimal('a9')],
+      animals: [
+        makeAnimal('a1'),
+        makeAnimal('a9', { name: 'Willow', registrationNumber: 'NZR-504' }),
+      ],
       animalPhotos: [photo({ id: 'p-shared', animalId: 'a1' })],
     });
 
@@ -167,6 +170,9 @@ describe('archiveInspector — the full snapshot', () => {
       currentPhotoCount: 1,
       netAnimalDelta: 1,
       currentAnimalsNotInIncoming: 1,
+      droppedAnimals: [
+        { id: 'a9', name: 'Willow', registrationNumber: 'NZR-504' },
+      ],
     });
     expect(inspection.mergeImpact).toEqual({
       newAnimalsToAdd: 2,

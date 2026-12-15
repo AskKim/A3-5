@@ -14,14 +14,19 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TasksScreen } from '../TasksScreen';
+import { formatReadableDate, todayDateIso } from '../../domain/models';
 import { activeDataFrom } from './activeSpeciesDataFixture';
-import { makeCompactSampleSnapshot, makeSettings } from '../../domain/__tests__/testFixtures';
-import type { WorkspaceTask } from '../../domain/models';
+import {
+  makeAnimal,
+  makeCompactSampleSnapshot,
+  makeSettings,
+} from '../../domain/__tests__/testFixtures';
+import type { WorkspaceSnapshot, WorkspaceTask } from '../../domain/models';
 
 afterEach(cleanup);
 
-function renderScreen(overrides: { tasks?: WorkspaceTask[] } = {}) {
-  const snapshot = makeCompactSampleSnapshot();
+function renderScreen(overrides: { tasks?: WorkspaceTask[]; snapshot?: WorkspaceSnapshot } = {}) {
+  const snapshot = overrides.snapshot ?? makeCompactSampleSnapshot();
   const activeData = overrides.tasks
     ? activeDataFrom(snapshot, undefined, { tasks: overrides.tasks })
     : activeDataFrom(snapshot);
@@ -98,6 +103,31 @@ describe('Tasks screen', () => {
     expect(onDeleteTask).toHaveBeenCalledWith('open-1');
   });
 
+  it('moves focus into the delete confirmation, and back to Delete on Keep or Escape', () => {
+    renderScreen({ tasks: [task({ id: 'open-1', title: 'Fill water bottles' })] });
+
+    const openConfirm = () => {
+      const deleteButton = screen.getByRole('button', { name: /Delete Fill water bottles/i });
+      deleteButton.focus();
+      fireEvent.click(deleteButton);
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Keep' }));
+      return deleteButton;
+    };
+
+    const deleteButton = openConfirm();
+    fireEvent.click(screen.getByRole('button', { name: 'Keep' }));
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: /Delete Fill water bottles/i })
+    );
+    expect(deleteButton).toBeTruthy();
+
+    openConfirm();
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Keep' }), { key: 'Escape' });
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: /Delete Fill water bottles/i })
+    );
+  });
+
   it('adds one chore when the save is fired twice in the same frame', async () => {
     const { onSaveTask } = renderScreen({ tasks: [] });
 
@@ -127,5 +157,98 @@ describe('Tasks screen', () => {
     expect(draft).toMatchObject({ title: 'Weigh the litter', species: 'Rabbit', completed: false });
     // The form closes once the store accepts the draft.
     await within(document.body).findByRole('button', { name: /Add a chore/i });
+  });
+
+  it('keeps a chore linked to a sold animal listed and marks the animal Sold', () => {
+    const snapshot = makeCompactSampleSnapshot({
+      animals: [
+        makeAnimal('clover-sold', {
+          species: 'Rabbit',
+          name: 'Clover',
+          tattoo: 'TW-002',
+          status: 'Sold',
+          archived: true,
+        }),
+      ],
+    });
+    renderScreen({
+      snapshot,
+      tasks: [
+        task({
+          id: 'clover-health',
+          title: 'Clover health check',
+          linkedAnimalId: 'clover-sold',
+          linkedAnimalName: 'Clover',
+        }),
+      ],
+    });
+
+    expect(screen.getByText('Clover health check')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Clover' })).toBeTruthy();
+    expect(screen.getByText('Sold')).toBeTruthy();
+  });
+
+  it('names overdue, today, completed and no-date rows in words beside the colour', () => {
+    const today = todayDateIso();
+    const overdueDate = '2020-01-01';
+    renderScreen({
+      tasks: [
+        task({ id: 'overdue-1', title: 'Order feed', dueDateIso: overdueDate }),
+        task({ id: 'today-1', title: 'Feed Briar', dueDateIso: today }),
+        task({ id: 'done-1', title: 'Groom Briar', dueDateIso: overdueDate, completed: true }),
+        task({ id: 'nodate-1', title: 'Check first aid kit', dueDateIso: '' }),
+      ],
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
+
+    const rowOf = (title: string) =>
+      screen.getByText(title).parentElement?.parentElement as HTMLElement;
+
+    expect(
+      within(rowOf('Order feed')).getByText(`Overdue: ${formatReadableDate(overdueDate)}`)
+    ).toBeTruthy();
+    expect(
+      within(rowOf('Feed Briar')).getByText(`Today: ${formatReadableDate(today)}`)
+    ).toBeTruthy();
+    expect(within(rowOf('Groom Briar')).getByText('Completed')).toBeTruthy();
+    expect(within(rowOf('Check first aid kit')).getByText('No due date')).toBeTruthy();
+
+    expect(
+      within(rowOf('Order feed')).getByRole('button', { name: 'Complete Order feed (Overdue)' })
+    ).toBeTruthy();
+    expect(
+      within(rowOf('Feed Briar')).getByRole('button', { name: 'Complete Feed Briar (Today)' })
+    ).toBeTruthy();
+    expect(
+      within(rowOf('Groom Briar')).getByRole('button', { name: 'Reopen Groom Briar (Completed)' })
+    ).toBeTruthy();
+  });
+
+  it('starts the next chore with no linked animal and today as its due date', async () => {
+    const { onSaveTask, activeData } = renderScreen({ tasks: [] });
+    const animal = activeData.activeAnimals[0]!;
+
+    fireEvent.click(screen.getByRole('button', { name: /Add a chore/i }));
+    fireEvent.change(screen.getByLabelText('Chore title'), {
+      target: { value: 'Trim Clover' },
+    });
+    fireEvent.change(screen.getByLabelText('Chore due date'), {
+      target: { value: '2099-01-02' },
+    });
+    fireEvent.change(screen.getByLabelText('Linked animal'), {
+      target: { value: animal.id },
+    });
+    fireEvent.submit(screen.getByLabelText('Chore title').closest('form') as HTMLFormElement);
+
+    expect(onSaveTask).toHaveBeenCalledWith(
+      expect.objectContaining({ linkedAnimalId: animal.id, dueDateIso: '2099-01-02' })
+    );
+    await within(document.body).findByRole('button', { name: /Add a chore/i });
+    fireEvent.click(screen.getByRole('button', { name: /Add a chore/i }));
+
+    expect((screen.getByLabelText('Linked animal') as HTMLSelectElement).value).toBe('');
+    expect((screen.getByLabelText('Chore due date') as HTMLInputElement).value).toBe(
+      todayDateIso()
+    );
   });
 });

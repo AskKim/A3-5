@@ -25,6 +25,8 @@ import {
   YouthProjectBook,
 } from '../../domain/models';
 
+export type EconomicsTab = 'ledger' | 'processing' | 'youth' | 'mileage';
+
 export interface LedgerFormDraft {
   id?: string;
   dateIso: string;

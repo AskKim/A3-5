@@ -769,14 +769,14 @@ describe('opfs vault actions', () => {
 
     expect(meta?.key).toBe('vault-1');
     expect(deps.recordBackupExport).toHaveBeenCalledWith('json', 'pedigree-vault.json');
-    expect(String((deps.notify as ReturnType<typeof vi.fn>).mock.calls[0][0])).toContain('Saved snapshot to OPFS Backup Vault');
+    expect(String((deps.notify as ReturnType<typeof vi.fn>).mock.calls[0][0])).toContain('Saved backup snapshot');
   });
 
   it('falls back to the rolling vault when OPFS is unavailable, with and without the native mirror', async () => {
     const { deps } = vaultDeps({ storage: vaultPort({ isOpfsSupported: vi.fn(() => false) }) });
     await expect(saveManualOpfsVaultBackupAction(deps)).resolves.toBeNull();
     expect(deps.recordBackupExport).toHaveBeenCalledWith('json', 'rolling-local-snapshot');
-    expect(String((deps.notify as ReturnType<typeof vi.fn>).mock.calls[0][0])).toContain('OPFS directory access is unavailable');
+    expect(String((deps.notify as ReturnType<typeof vi.fn>).mock.calls[0][0])).toContain('local file storage is unavailable');
 
     const mirrored = vaultDeps({
       storage: vaultPort({ isOpfsSupported: vi.fn(() => false) }),
@@ -784,7 +784,7 @@ describe('opfs vault actions', () => {
     });
     await saveManualOpfsVaultBackupAction(mirrored.deps);
     expect(String((mirrored.deps.notify as ReturnType<typeof vi.fn>).mock.calls[0][0])).toBe(
-      'Saved snapshot to IndexedDB Rolling Vault and Native Android Backup Vault.'
+      'Saved backup snapshot to rolling browser storage and the Android app backup.'
     );
     expect(mirrored.deps.refreshStorageStatus).toHaveBeenCalledTimes(1);
   });
@@ -797,14 +797,14 @@ describe('opfs vault actions', () => {
     const err = new Error('quota');
     const failing = vaultDeps({ hydrateSnapshotForExport: vi.fn(async () => Promise.reject(err)) });
     await expect(saveManualOpfsVaultBackupAction(failing.deps)).rejects.toBe(err);
-    expect(failing.deps.reportPersistenceFailure).toHaveBeenCalledWith('save snapshot to backup vault', err);
+    expect(failing.deps.reportPersistenceFailure).toHaveBeenCalledWith('save backup snapshot', err);
   });
 
   it('downloads a vault backup by its listed file name, or reports an unreadable one', async () => {
     const listed = vaultDeps();
     await downloadOpfsVaultBackupAction(listed.deps, 'vault-1');
     expect(String((listed.deps.notify as ReturnType<typeof vi.fn>).mock.calls[0][0])).toBe(
-      'Could not read OPFS vault backup file for download.'
+      'Could not read the backup file for download.'
     );
 
     const blob = { size: 4 } as unknown as Blob;
@@ -833,7 +833,7 @@ describe('opfs vault actions', () => {
     await deleteOpfsVaultBackupAction(deps, 'vault-1');
     expect(storage.deleteOpfsVaultBackup).toHaveBeenCalledWith('vault-1');
     expect(deps.refreshVaultAndColdStore).toHaveBeenCalledTimes(1);
-    expect(deps.notify).toHaveBeenCalledWith('Removed backup from OPFS Vault.');
+    expect(deps.notify).toHaveBeenCalledWith('Removed backup from this browser.');
   });
 
   it('runs the describe, save, download, delete and restore wrappers from the mounted hook', async () => {
@@ -849,7 +849,7 @@ describe('opfs vault actions', () => {
       await result.current.restoreOpfsVaultBackup('vault-1');
       await result.current.restoreOpfsVaultBackupUnqueued('vault-1');
     });
-    expect(deps.notify).toHaveBeenCalledWith('Could not read or verify that OPFS backup file.');
+    expect(deps.notify).toHaveBeenCalledWith('Could not read or verify that backup file.');
   });
 });
 
@@ -913,7 +913,7 @@ describe('opfs cold-store offload wrappers', () => {
       await expect(result.current.offloadAnimalsToColdStore(['a1'])).resolves.toBeNull();
     });
     expect(deps.notify).toHaveBeenCalledWith(
-      'The cold store is not available in this browser. Animals remain in the local Archived tab.'
+      'This browser cannot store offloaded animals. Animals remain in the local Archived tab.'
     );
   });
 

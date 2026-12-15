@@ -32,19 +32,24 @@ describe('install prompt port', () => {
     expect(container.innerHTML).toBe('');
   });
 
-  it('prompts install through the injected capability', () => {
+  it('prompts install through the injected capability and shows the Android tap line', () => {
     const port = basePort({ canPromptInstall: true });
     renderWithPort(<PWAInstallButton />, port);
 
-    fireEvent.click(screen.getByRole('button', { name: /install app/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Install app' }));
 
     expect(port.promptInstall).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('status').textContent).toContain(
+      'Installing the app adds it to your Home screen and helps this browser keep your herd. It also works offline. The browser can still clear its storage, so keep an exported backup.'
+    );
   });
 
   it('offers the iOS instructions when the port reports iOS', () => {
     renderWithPort(<PWAInstallButton />, basePort({ isIos: true }));
 
-    expect(screen.getByRole('button', { name: /install on ios/i })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: /install app on iphone \/ ipad/i })
+    ).toBeTruthy();
   });
 
   it('shows the offline banner only while the port reports offline', () => {

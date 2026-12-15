@@ -27,6 +27,7 @@ export type PreviewNoticesProps = Pick<
   | 'printBlockedMessage'
   | 'printFitNotice'
   | 'setPrintBlockedMessage'
+  | 'shareFallbackNotice'
 >;
 
 export function PreviewNotices(props: PreviewNoticesProps) {
@@ -45,6 +46,7 @@ export function PreviewNotices(props: PreviewNoticesProps) {
     printBlockedMessage,
     printFitNotice,
     setPrintBlockedMessage,
+    shareFallbackNotice,
   } = props;
 
   return (
@@ -83,6 +85,20 @@ export function PreviewNotices(props: PreviewNoticesProps) {
               aria-hidden="true"
             />
             <span>{printFitNotice}</span>
+          </div>
+        )}
+
+        {shareFallbackNotice && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="px-3 sm:px-5 py-2 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/60 flex items-start gap-2 text-xs text-[var(--workspace-muted)]"
+          >
+            <AlertCircle
+              className="w-4 h-4 shrink-0 mt-0.5 text-[var(--workspace-primary)]"
+              aria-hidden="true"
+            />
+            <span>{shareFallbackNotice}</span>
           </div>
         )}
 
@@ -140,16 +156,16 @@ export function PreviewNotices(props: PreviewNoticesProps) {
             <div className="flex flex-wrap items-center gap-2 sm:shrink-0 pl-6 sm:pl-0">
               <button
                 type="button"
-                disabled={!canShareHtml || fileActionBusy !== null}
+                disabled={fileActionBusy !== null}
                 aria-busy={fileActionBusy === 'share'}
                 onClick={handleShareHtm}
                 title={
                   canShareHtml
                     ? 'Share the .HTM web page using native share sheet'
-                    : 'Native file sharing is unavailable in this browser — use Save Web Page instead.'
+                    : 'Native file sharing is unavailable in this browser — Share Web Page saves the file instead.'
                 }
                 className={`min-h-[34px] px-3 py-1 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap ${
-                  canShareHtml && fileActionBusy === null
+                  fileActionBusy === null
                     ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
                     : 'border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] opacity-55 cursor-not-allowed'
                 }`}
@@ -179,7 +195,7 @@ export function PreviewNotices(props: PreviewNoticesProps) {
               </button>
               {!canShareHtml && (
                 <span className="text-[11px] text-[var(--workspace-muted)]">
-                  (Share unavailable here — use Save Web Page)
+                  (Share unavailable here — Share Web Page saves the file instead)
                 </span>
               )}
               <button

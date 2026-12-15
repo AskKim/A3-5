@@ -32,6 +32,7 @@ import {
   YouthProjectBook,
 } from '../../domain/models';
 import type {
+  EconomicsTab,
   YouthProjectFormDraft,
 } from './ledgerDrafts';
 import {
@@ -42,7 +43,6 @@ import {
 import type { Dispatch, SetStateAction } from 'react';
 type YouthProjectSummary = ReturnType<typeof evaluateYouthProjectSummary>;
 import type { SpeciesProfile } from '../../domain/models';
-type EconomicsTab = 'ledger' | 'processing' | 'youth' | 'mileage';
 
 export interface ProjectsTabProps {
   activeTab: EconomicsTab;

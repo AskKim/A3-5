@@ -31,7 +31,7 @@ import {
 import type { AnimalCarrierLineageAnalysis } from '../../domain/carrierGenetics';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import type { CoiAnalysis } from '../../domain/pedigreeCalculator';
-import type { Animal, AnimalPhoto, ShowEvent } from '../../domain/models';
+import type { Animal, AnimalPhoto, BreedingRecord, ShowEvent } from '../../domain/models';
 import {
   makeAnimal,
   makeEmptySnapshot,
@@ -338,16 +338,25 @@ afterEach(() => {
 describe('AnimalProfileView — the care journal heading counts its entries', () => {
   it('counts entries, so an animal that carries a weight does not read as a bare zero', () => {
     // A spreadsheet import stores the weight on the animal and writes no dated entry, so the panel
-    // holds no rows. `Weights, Show Legs & Care Journal (0)` promised a weight count it could not
+    // holds no rows. `Weights & Care Journal (0)` promised a weight count it could not
     // make; the bracket now says what it counts.
     renderView({ activeAnimal: { ...willow, weightGrams: 3742 }, activeAnimalLogs: [] });
 
     expect(
-      screen.getByRole('heading', { name: 'Weights, Show Legs & Care Journal (0 entries)' })
+      screen.getByRole('heading', { name: 'Weights & Care Journal (0 entries)' })
     ).toBeTruthy();
   });
 
   it('names a single entry, not `1 entries`', () => {
+    renderView({ activeAnimalLogs: [makeCareLog('a-willow-log-1')] });
+
+    expect(
+      screen.getByRole('heading', { name: 'Weights & Care Journal (1 entry)' })
+    ).toBeTruthy();
+  });
+
+  it('names show legs in the heading when e-legs is enabled', () => {
+    setSandboxModuleOverride('e-legs', 'active');
     renderView({ activeAnimalLogs: [makeCareLog('a-willow-log-1')] });
 
     expect(
@@ -357,6 +366,33 @@ describe('AnimalProfileView — the care journal heading counts its entries', ()
 });
 
 describe('AnimalProfileView — header, status and routing actions', () => {
+  it('hides the Pedigree Tree door when pedigree is hidden', () => {
+    setSandboxModuleOverride('pedigree', 'hidden');
+    renderView();
+
+    expect(screen.queryByRole('button', { name: /Pedigree Tree/ })).toBeNull();
+  });
+
+  it('shows the breeder and owner names recorded on the animal', () => {
+    renderView({
+      activeAnimal: {
+        ...willow,
+        breederName: 'Hazel Grove Rabbitry',
+        ownerName: 'Meadowbrook Farm',
+      } as Animal,
+    });
+
+    expect(screen.getByText('Breeder: Hazel Grove Rabbitry')).toBeTruthy();
+    expect(screen.getByText('Owner: Meadowbrook Farm')).toBeTruthy();
+  });
+
+  it('says when no breeder or owner name is recorded', () => {
+    renderView({ activeAnimal: { ...willow, breederName: '', ownerName: '' } as Animal });
+
+    expect(screen.getByText('Breeder: Not recorded')).toBeTruthy();
+    expect(screen.getByText('Owner: Not recorded')).toBeTruthy();
+  });
+
   it('renders the identity line, the sale listing and the cull/sold detail line', () => {
     renderView({ activeAnimal: { ...willow, culled: true, cullReason: 'Injury' } as Animal });
 
@@ -561,19 +597,19 @@ describe('AnimalProfileView — alert banners', () => {
       } as Animal,
     });
 
-    expect(screen.getByText(/Pedigree Reference Stub/)).toBeTruthy();
+    expect(screen.getByText(/Offloaded animal/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Restore Full Photos & Logs/ }));
     expect(props.store.restoreColdStoreBundle).toHaveBeenCalledWith('cold/willow.zip', {
       restoreToActiveStatus: false,
       deleteColdBundleAfterRestore: true,
     });
-    fireEvent.click(screen.getByRole('button', { name: /Open cold store/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Open offloaded animals/ }));
     expect(props.setShowColdStoreModal).toHaveBeenCalledWith(true);
   });
 
   it('hides the stub block for an animal that was never offloaded', () => {
     renderView();
-    expect(screen.queryByText(/Pedigree Reference Stub/)).not.toBeTruthy();
+    expect(screen.queryByText(/Offloaded animal/)).not.toBeTruthy();
   });
 });
 
@@ -697,6 +733,45 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
     expect(props.store.setSelectedAnimalId).toHaveBeenCalledWith(kid.id);
   });
 
+  it('names earlier generations, not missing parents, when both parents are recorded', () => {
+    // A kit from a logged litter carries both parents and a sparse 3-generation pedigree. Saying
+    // "Parents are missing" beside the named Sire and Dam under it contradicts the same screen.
+    const sparseCoi: CoiAnalysis = {
+      ...coi,
+      coiPercent: 0,
+      knownAncestorsIn3Gen: 2,
+      knownAncestorsIn4Gen: 2,
+      hasPedigreeCycle: false,
+    };
+    renderView({
+      activeAnimal: kid,
+      offspring: [],
+      visibleCoiByAnimalId: new Map([[kid.id, sparseCoi]]),
+    });
+
+    expect(screen.getByText(/Earlier generations are missing/)).toBeTruthy();
+    expect(screen.queryByText(/Parents are missing/)).toBeNull();
+  });
+
+  it('still says parents are missing when an animal has no parents recorded', () => {
+    const sparseCoi: CoiAnalysis = {
+      ...coi,
+      coiPercent: 0,
+      knownAncestorsIn3Gen: 0,
+      knownAncestorsIn4Gen: 0,
+      hasPedigreeCycle: false,
+    };
+    const solo = makeAnimal('a-solo-coi', { name: 'Solo' });
+    renderView({
+      activeAnimal: solo,
+      offspring: [],
+      visibleCoiByAnimalId: new Map([[solo.id, sparseCoi]]),
+    });
+
+    expect(screen.getByText(/Parents are missing/)).toBeTruthy();
+    expect(screen.queryByText(/Earlier generations are missing/)).toBeNull();
+  });
+
   it('says Unknown / Foundation for an animal with no parents', () => {
     renderView({
       activeAnimal: makeAnimal('a-solo', { name: 'Solo' }),
@@ -717,11 +792,11 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
     );
     const props = renderView({ activeAnimalShowSummary: summary });
 
-    expect(screen.getByText(/Show Honors, GC Progress & E-Leg Vault/)).toBeTruthy();
+    expect(screen.getByText(/Show Honors, GC Progress & E-Leg Certificates/)).toBeTruthy();
     expect(screen.getByText(/Spring Show/)).toBeTruthy();
     expect(screen.getByText(/Judge: Judge Ada/)).toBeTruthy();
     expect(screen.getByText(/\+2 Legs/)).toBeTruthy();
-    expect(screen.getByText(/E-Leg Certificate Vault \(1\)/)).toBeTruthy();
+    expect(screen.getByText(/E-Leg Certificates \(1\)/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /Leg certificate/ }));
     expect(props.setELegLightbox).toHaveBeenCalledWith(
@@ -738,10 +813,10 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
     });
 
     // The read stays: the summary, the awards and the vault count are on the page.
-    expect(screen.getByText(/Show Honors, GC Progress & E-Leg Vault/)).toBeTruthy();
+    expect(screen.getByText(/Show Honors, GC Progress & E-Leg Certificates/)).toBeTruthy();
     expect(screen.getByText(/Spring Show/)).toBeTruthy();
     expect(screen.getByText(/\+2 Legs/)).toBeTruthy();
-    expect(screen.getByText(/E-Leg Certificate Vault \(1\)/)).toBeTruthy();
+    expect(screen.getByText(/E-Leg Certificates \(1\)/)).toBeTruthy();
     // The write/open affordance is gone with its module.
     expect(screen.queryByRole('button', { name: /Leg certificate/ })).toBeNull();
   });
@@ -776,7 +851,7 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
       activeAnimal: recovery,
       activeAnimalShowSummary: computeAnimalShowSummary(recovery, [show]),
     });
-    expect(screen.getByText(/Show Honors, GC Progress & E-Leg Vault/)).toBeTruthy();
+    expect(screen.getByText(/Show Honors, GC Progress & E-Leg Certificates/)).toBeTruthy();
     const shownIdentityRow = screen.getByText('Registration / GC').parentElement;
     expect(shownIdentityRow?.textContent).toContain('ARBA-1234567');
     expect(shownIdentityRow?.textContent).toContain('GC-NZR-201');
@@ -789,7 +864,7 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
       activeAnimalShowSummary: computeAnimalShowSummary(makeAnimal('a-none')),
     });
     expect(
-      screen.queryByText(/Show Honors, GC Progress & E-Leg Vault/)
+      screen.queryByText(/Show Honors, GC Progress & E-Leg Certificates/)
     ).not.toBeTruthy();
   });
 });
@@ -847,5 +922,55 @@ describe('AnimalProfileView — genetics and notes', () => {
     cleanup();
     renderView({ activeAnimal: { ...willow, notes: '' } as Animal });
     expect(screen.queryByText(/Calm and easy to handle\./)).not.toBeTruthy();
+  });
+});
+
+describe('AnimalProfileView — the doe breeding door', () => {
+  const breedingRecord = {
+    id: 'breed-1',
+    species: 'Rabbit',
+    sireId: sire.id,
+    damId: willow.id,
+    sireName: sire.name,
+    damName: willow.name,
+    bredDateIso: '2026-03-01',
+    expectedDueDateIso: '2026-04-01',
+    actualBirthDateIso: '',
+    projectedCoiPercent: 0,
+    liveCount: 0,
+    stillbornCount: 0,
+    fosteredCount: 0,
+    weanedCount: 0,
+    offspringCreated: false,
+    status: 'Bred',
+    notes: '',
+    createdAt: TS,
+    updatedAt: TS,
+  } as BreedingRecord;
+
+  it('starts a breeding from the doe record and names her due date and kindling', () => {
+    const onStartBreedingForAnimal = vi.fn();
+    renderView({ breedings: [breedingRecord], onStartBreedingForAnimal });
+    fireEvent.click(screen.getByRole('button', { name: /Start a breeding/i }));
+    expect(onStartBreedingForAnimal).toHaveBeenCalledWith(willow.id);
+    expect(screen.getByText(/Bred Mar 1, 2026/)).toBeTruthy();
+    expect(screen.getByText(/Due Apr 1, 2026/)).toBeTruthy();
+    expect(screen.getByText(/Kindling:/)).toBeTruthy();
+  });
+
+  it('shows the kindling date on her record after the litter arrives', () => {
+    renderView({
+      breedings: [
+        {
+          ...breedingRecord,
+          status: 'Born',
+          actualBirthDateIso: '2026-04-02',
+          liveCount: 4,
+        } as BreedingRecord,
+      ],
+      onStartBreedingForAnimal: vi.fn(),
+    });
+    expect(screen.getByText(/Kindled/)).toBeTruthy();
+    expect(screen.getByText(/Kindling: Apr 2, 2026/)).toBeTruthy();
   });
 });
