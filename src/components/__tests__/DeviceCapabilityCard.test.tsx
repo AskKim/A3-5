@@ -19,7 +19,6 @@ import {
 } from '../../domain/deviceCapability';
 import type { DeviceCapabilityController } from '../../storage/deviceCapabilityDetector';
 import {
-  describeDatabaseLane,
   resetDatabaseStoreForTests,
   setDatabaseLaneForTests,
 } from '../../storage/databaseStore';
@@ -72,6 +71,16 @@ function browserSignals(
     createImageBitmapSupported: true,
     workerRuntimeDisabled: false,
   };
+}
+
+function makeBoundaryPhoneController(): DeviceCapabilityController {
+  const assessment = classifyDeviceCapability({
+    ...hardwareSignals(2),
+    deviceMemoryGb: 2,
+    hardwareConcurrency: 4,
+    jsHeapLimitBytes: 756 * MB,
+  });
+  return { ...makeController(2), assessment };
 }
 
 function makeController(
@@ -237,8 +246,76 @@ describe('DeviceCapabilityCard', () => {
     expect(screen.getByText(controller.assessment.definition.title)).toBeTruthy();
   });
 
-  it('says which database lane the app is on, in its own words', () => {
-    setDatabaseLaneForTests('indexeddb');
+  it('starts a phone Home visit with what the check found, not just "A phone"', () => {
+    render(
+      <DeviceCapabilityCard
+        location="home"
+        controller={makeController(3)}
+        settings={buildEmptyFallbackSettings()}
+        totalWorkspaceRecords={5}
+      />,
+    );
+
+    const details = screen.getByRole('button', { name: 'Details' });
+    const compactRowText = details.parentElement?.textContent ?? '';
+    expect(compactRowText).toContain('Phone · up to about 10,000 records');
+    expect(compactRowText).not.toContain('A phone');
+  });
+
+  it('calls the workspace count records and explains what a record is', () => {
+    render(
+      <DeviceCapabilityCard
+        location="settings"
+        controller={makeController(2)}
+        settings={buildEmptyFallbackSettings()}
+        totalWorkspaceRecords={327}
+      />,
+    );
+
+    const text = () => document.body.textContent ?? '';
+    expect(text()).toContain('327 saved records · limit about 3,000 records');
+    expect(text()).toContain(
+      'A record is one saved entry: an animal, a photo, a breeding, a cage, a task, a care note or a show.',
+    );
+    expect(text()).not.toContain('rec. max');
+    expect(text()).not.toContain('327 /');
+
+    fireEvent.click(screen.getByText('See All 5 Tiers'));
+    expect(text()).not.toMatch(/\brec\./);
+    expect(text()).not.toContain('base animals');
+    expect(text()).toContain('Up to about 1,000 records');
+    expect(text()).toContain('roughly 4–5 animals with full 8-generation family trees');
+  });
+
+  it('says a 2 GB phone is a guess on the Tier 1 / Tier 2 line', () => {
+    const controller = makeBoundaryPhoneController();
+
+    render(
+      <DeviceCapabilityCard
+        location="home"
+        controller={controller}
+        settings={buildEmptyFallbackSettings()}
+        totalWorkspaceRecords={327}
+      />,
+    );
+
+    const details = screen.getByRole('button', { name: 'Details' });
+    const compactRowText = details.parentElement?.textContent ?? '';
+    expect(compactRowText).toContain('Phone · about 2 GB memory, near the Tier 1/2 line');
+
+    fireEvent.click(details);
+    const text = () => document.body.textContent ?? '';
+    expect(text()).toContain('Measured about 2 GB of browser memory.');
+    expect(text()).toContain('line between Tier 1 and Tier 2');
+    expect(text()).toContain('best guess');
+    expect(text()).toContain('may belong to either tier');
+
+    fireEvent.click(screen.getByText('See All 5 Tiers'));
+    expect(text()).toContain('Best guess');
+  });
+
+  it('says where the database is stored in plain words', () => {
+    setDatabaseLaneForTests('opfs');
 
     render(
       <DeviceCapabilityCard
@@ -249,11 +326,56 @@ describe('DeviceCapabilityCard', () => {
       />,
     );
 
-    // The lane shares the measured-facts line, so match the element that holds the whole sentence.
-    const laneLine = describeDatabaseLane('indexeddb');
-    expect(
-      screen.getByText((_, element) => element?.tagName === 'P' && (element.textContent ?? '').includes(laneLine))
-    ).toBeTruthy();
+    expect(document.body.textContent ?? '').toContain(
+      "Database: saved in this browser's private file store (/db)",
+    );
+    cleanup();
+
+    setDatabaseLaneForTests('indexeddb');
+    render(
+      <DeviceCapabilityCard
+        location="settings"
+        controller={makeController(3)}
+        settings={buildEmptyFallbackSettings()}
+        totalWorkspaceRecords={5}
+      />,
+    );
+    expect(document.body.textContent ?? '').toContain(
+      "Database: saved in this browser's built-in database (IndexedDB)",
+    );
+  });
+
+  it('shows the new plain tier names and keeps the machinery words off the card', () => {
+    render(
+      <DeviceCapabilityCard
+        location="settings"
+        controller={makeController(2)}
+        settings={buildEmptyFallbackSettings()}
+        totalWorkspaceRecords={327}
+      />,
+    );
+
+    const text = () => document.body.textContent ?? '';
+    expect(text()).toContain('Up to about 3,000 records (everyday phone)');
+    fireEvent.click(screen.getByText('See All 5 Tiers'));
+    expect(text()).toContain('Tier 1 · Very small phone');
+    expect(text()).toContain('Tier 2 · Everyday phone');
+    expect(text()).toContain('Tier 3 · Main phone or tablet');
+    expect(text()).toContain('Tier 4 · Newer phone or tablet');
+    expect(text()).toContain('Tier 5 · Desktop or laptop');
+    for (const oldWord of [
+      'Critical Memory Limit',
+      'Survival Mode',
+      'Low-Memory Baseline',
+      'base animals',
+      'JS heap',
+      'raw DB',
+      'browser-bound shortcut',
+      'vault trims',
+      'rec.',
+    ]) {
+      expect(text(), oldWord).not.toContain(oldWord);
+    }
   });
 
   it('closes the full card from Settings on a tier that may be dismissed', () => {
@@ -321,6 +443,10 @@ describe('DeviceCapabilityCard', () => {
     expect(text()).toContain(
       'An installed Web App (WebAPK) is far less likely to lose its storage to cleanup, but not impossible. The browser still applies its storage rules; an export is the only copy you control.'
     );
+    expect(text()).toContain(
+      'Firefox, Edge, Opera and Brave can only add a shortcut that opens in this browser.',
+    );
+    expect(text()).not.toContain('browser-bound shortcut');
     expect(text()).not.toMatch(bannedWords);
     cleanup();
 
@@ -364,11 +490,32 @@ describe('DeviceCapabilityCard', () => {
     );
 
     expect(document.body.textContent ?? '').toContain(
-      'Backups kept for you: 6 monthly, 12 you save yourself, 3 recent copies in this browser, some with small photos.',
+      'Backups kept for you: 6 monthly copies, 12 copies you save yourself and 3 recent automatic copies in this browser (photos kept small).',
     );
     expect(document.body.textContent ?? '').not.toContain('6 a year');
     fireEvent.click(screen.getByText('See All 5 Tiers'));
     expect(document.body.textContent ?? '').not.toContain('a year');
-    expect(document.body.textContent ?? '').toContain('Backups kept: 6 monthly');
+    expect(document.body.textContent ?? '').toContain(
+      'Backups kept: 6 monthly copies',
+    );
+    expect(document.body.textContent ?? '').toContain('3 recent automatic copies in this browser');
+  });
+
+  it('writes one recent copy in the singular for a small phone', () => {
+    render(
+      <DeviceCapabilityCard
+        location="settings"
+        controller={makeController(1)}
+        settings={buildEmptyFallbackSettings()}
+        totalWorkspaceRecords={12}
+      />,
+    );
+
+    const text = document.body.textContent ?? '';
+    expect(text).toContain('Backups kept for you: 2 monthly copies, 3 copies you save yourself and 1 recent automatic copy in this browser (photos kept small).');
+    expect(text).not.toContain('1 recent copies');
+    fireEvent.click(screen.getByText('See All 5 Tiers'));
+    expect(text).toContain('1 recent automatic copy in this browser');
+    expect(text).not.toContain('1 recent copies');
   });
 });
