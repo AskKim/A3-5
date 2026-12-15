@@ -95,15 +95,15 @@ describe('rufus levels', () => {
 describe('normalizeSpeciesHubBlockOrder', () => {
   it('returns the default order when nothing is stored', () => {
     expect(normalizeSpeciesHubBlockOrder(undefined)).toEqual([
-      'tasks',
       'breedings',
+      'tasks',
       'cages',
       'feed',
       'shows',
     ]);
     expect(normalizeSpeciesHubBlockOrder('tasks')).toEqual([
-      'tasks',
       'breedings',
+      'tasks',
       'cages',
       'feed',
       'shows',
