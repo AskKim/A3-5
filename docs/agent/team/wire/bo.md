@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 18:35 CST — bo
+
+- Did: Fixed findings 8, 11 and 12 of the 2026-12-14 keeper walk (commit 90333f2e4): the Import / Export hub's section tabs are one Tab stop with Arrow and Home/End movement and one tabpanel named by the selected tab; a refused backup puts focus on its own sentence, with Merge and Restore next in the Tab order; the Pre-Restore Inspector scrolls its confirm row into view at 390 and Cancel returns focus to the door that opened it. Four failing-first tests in hubHeader.render.test.tsx and importExportHubBackupRestore.render.test.tsx. Walk page: docs/agent/findings/KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md; state page: docs/agent/state/fix-hub-tabs-and-restore-focus.md
+- Ref: npx vitest run on the three hub suites -> 51 passed, the wider set -> 152 passed across 9 files; npx tsc --noEmit clean; npm run build exit 0; npm run verify:bundle-budget PASS both directions with the entry chunk 382,028 B and boot 1,190 KiB unchanged; walked at 390 on the dev server through the tabs by keyboard, a bad restore and the inspector opened and cancelled.
+- Do not repeat: The panel is one region named by the selected tab: do not add per-tab panels or per-tab ids. Do not add arrow-key handling to the section buttons without the roving tabIndex.
+
 ### 2026-12-14 18:11 CST — bo
 
 - Did: Fixed findings 2 to 6 of the 2026-12-14 keeper walk in the .ics review dialog (commit 27ef18780): it renders through DialogShell with useAccessibleDialog, so focus lands on Close on open, Tab and Shift+Tab stay inside with the page behind inert and its scroll locked, Escape and Close both close it and return focus to Review a calendar file (.ics)…, a plain open starts a clean review instead of the last file's rows, and a file with no readable entry says so in the dialog. Five failing-first tests in calendarImportModal.render.test.tsx. Walk page: docs/agent/findings/KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md; state page: docs/agent/state/fix-ics-dialog-focus.md
