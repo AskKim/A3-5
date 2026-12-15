@@ -29,6 +29,7 @@ import {
 import type { AnimalCarrierLineageAnalysis } from '../../domain/carrierGenetics';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
+import type { HerdStatusFilter } from './useHerdFilterState';
 
 export interface HerdListCardProps {
   allShownChecked: boolean;
@@ -45,6 +46,7 @@ export interface HerdListCardProps {
   setQuery: React.Dispatch<React.SetStateAction<string>>;
   settings: WorkspaceSnapshot['settings'];
   speciesProfile: ActiveSpeciesData['speciesProfile'];
+  statusFilter: HerdStatusFilter;
   store: HerdScreenStore;
   toggleChecked: (id: string) => void;
   toggleSelectAllShown: () => void;
@@ -71,6 +73,7 @@ export function HerdListCard({
   setQuery,
   settings,
   speciesProfile,
+  statusFilter,
   store,
   toggleChecked,
   toggleSelectAllShown,
@@ -81,6 +84,10 @@ export function HerdListCard({
   setEditingAnimal,
   setShowAnimalModal,
 }: HerdListCardProps) {
+  const speciesName = speciesProfile.name.toLowerCase();
+  // The Archived list can be empty because nothing was archived yet, not because the herd is
+  // empty; that is a different sentence and a different control.
+  const nothingArchived = statusFilter === 'Archived' && !animals.some(isAnimalArchived);
   return (
     <>
   <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden">
@@ -88,9 +95,11 @@ export function HerdListCard({
       <div className="p-8 text-center space-y-3">
         <p className="text-sm text-[var(--workspace-muted)]">
           {/* An empty herd is not a filter result: the sentence should say what to do first. */}
-          {animals.length === 0
-            ? `No ${speciesProfile.name.toLowerCase()} in your herd yet. Add the first one to start.`
-            : `No ${speciesProfile.name.toLowerCase()} records match this filter.`}
+          {nothingArchived && !query.trim()
+            ? `No ${speciesName} has been archived yet. Retired, sold and deceased records show here.`
+            : animals.length === 0
+            ? `No ${speciesName} in your herd yet. Add the first one to start.`
+            : `No ${speciesName} records match this filter.`}
         </p>
         {animals.length > 0 && query.trim() && (
           <button
@@ -101,7 +110,7 @@ export function HerdListCard({
             Clear Search &ldquo;{query.trim()}&rdquo;
           </button>
         )}
-        {animals.length === 0 && (
+        {animals.length === 0 && !nothingArchived && (
           <button
             type="button"
             onClick={() => {

@@ -208,22 +208,45 @@ function isAnimalNoteworthy(animal: Animal, showLegCountFromLogs: number): boole
 }
 
 /**
- * Computes direct offspring, currently in-herd relatives, and noteworthy titled relatives
- * (including titled ancestors, siblings, and descendants even if sold/archived/deceased).
+ * The two lookups one kinship walk reads, derived from a species herd and its care logs. They are
+ * pure functions of those two lists, so a caller that asks for every animal's kinship — the binder
+ * builds one page per animal — can build them once instead of once per animal.
  */
-export function computeAnimalKinshipSummary(
-  subject: Animal,
-  speciesAnimals: Animal[],
-  careLogs: CareLog[],
-  speciesProfile: SpeciesProfile
-): AnimalKinshipSummary {
-  const herdById = new Map<string, Animal>(speciesAnimals.map((a) => [a.id, a]));
+export interface AnimalKinshipLookups {
+  /** The species herd by animal id, exactly `speciesAnimals` as a map. */
+  herdById: Map<string, Animal>;
+  /** How many show legs each animal earned in the care logs. */
+  showLegsByAnimalId: Map<string, number>;
+}
+
+/** Counts each animal's show legs in a species' care logs. */
+export function buildAnimalKinshipLookups(careLogs: CareLog[], herdById: Map<string, Animal>): AnimalKinshipLookups {
   const showLegsByAnimalId = new Map<string, number>();
   for (const log of careLogs) {
     if (log.type === 'Show / Leg' || log.showLegEarned) {
       showLegsByAnimalId.set(log.animalId, (showLegsByAnimalId.get(log.animalId) || 0) + 1);
     }
   }
+  return { herdById, showLegsByAnimalId };
+}
+
+/**
+ * Computes direct offspring, currently in-herd relatives, and noteworthy titled relatives
+ * (including titled ancestors, siblings, and descendants even if sold/archived/deceased).
+ *
+ * `lookups` is optional and must be the lookups of the `speciesAnimals` and `careLogs` passed here;
+ * the answer is the same with it or without it, and the binder passes one for its whole page run.
+ */
+export function computeAnimalKinshipSummary(
+  subject: Animal,
+  speciesAnimals: Animal[],
+  careLogs: CareLog[],
+  speciesProfile: SpeciesProfile,
+  lookups?: AnimalKinshipLookups
+): AnimalKinshipSummary {
+  const herdById =
+    lookups?.herdById ?? new Map<string, Animal>(speciesAnimals.map((a) => [a.id, a]));
+  const showLegsByAnimalId = lookups?.showLegsByAnimalId ?? buildAnimalKinshipLookups(careLogs, herdById).showLegsByAnimalId;
 
   const sortRelatives = (list: BinderRelatedAnimalEntry[]): BinderRelatedAnimalEntry[] =>
     [...list].sort((a, b) => {
@@ -439,6 +462,9 @@ export function generateSpeciesBinderHtml(
   const speciesCareLogs = snapshot.careLogs.filter(
     (l) => isSameSpecies(l.species, sp.name) || allSpeciesAnimalIds.has(l.animalId)
   );
+  // One lookups object for every dossier in this binder. `herdById` is the same map the dossiers
+  // already read for the COI and the parents, and it holds exactly `allSpeciesAnimals`.
+  const kinshipLookups = buildAnimalKinshipLookups(speciesCareLogs, herdById);
   const speciesBreedings = snapshot.breedings.filter((b) => isSameSpecies(b.species, sp.name));
   const speciesShows = snapshot.shows.filter((s) => isSameSpecies(s.species, sp.name));
   const speciesCages: CageLocation[] = snapshot.cages
@@ -526,7 +552,8 @@ export function generateSpeciesBinderHtml(
     showsByAnimal,
     speciesPhotos,
     transferNote,
-    kinshipFor: computeAnimalKinshipSummary,
+    kinshipFor: (subject: Animal) =>
+      computeAnimalKinshipSummary(subject, allSpeciesAnimals, speciesCareLogs, sp, kinshipLookups),
   };
 
   // ── 1. COVER PAGE & BREEDER CERTIFICATION ───────────────────────────

@@ -18,7 +18,7 @@ import { VaultBackupMetadata } from '../../domain/backupVault';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import { RollingBackupMeta } from '../../app/ports/storageProtection';
-import type { Dispatch, SetStateAction } from 'react';
+import type { Dispatch, KeyboardEvent, SetStateAction } from 'react';
 type ImportExportHubSection = 'all' | 'sync' | 'backup' | 'imports' | 'exporters';
 
 export interface HubHeaderProps {
@@ -68,6 +68,34 @@ export function HubHeader({
   totalStoredPhotoBytes,
   totalVaultEntries,
 }: HubHeaderProps) {
+  // One tab is in the Tab order and the arrow keys move between them, the way a tab list works:
+  // Left/Right step (and wrap), Up/Down do the same for the grid, Home/End jump to the ends, and the
+  // shown section follows the focus.
+  const moveSectionTab = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const last = hubSections.length - 1;
+    const nextIndex =
+      event.key === 'ArrowRight' || event.key === 'ArrowDown'
+        ? index + 1 > last
+          ? 0
+          : index + 1
+        : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
+          ? index - 1 < 0
+            ? last
+            : index - 1
+          : event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? last
+              : -1;
+    if (nextIndex < 0) return;
+    event.preventDefault();
+    setSectionView(hubSections[nextIndex].id);
+    event.currentTarget
+      .closest('[role="tablist"]')
+      ?.querySelectorAll<HTMLButtonElement>('[role="tab"]')
+      [nextIndex]?.focus();
+  };
+
   return (
     <>
 {/* Page Header & Quick Route Controls */}
@@ -171,14 +199,18 @@ export function HubHeader({
     aria-label="Import and Export Hub Sections"
     className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 pt-1"
   >
-    {hubSections.map((tab) => {
+    {hubSections.map((tab, index) => {
       const active = sectionView === tab.id;
       return (
         <button
           key={tab.id}
+          id={`hub-tab-${tab.id}`}
           type="button"
           role="tab"
           aria-selected={active}
+          aria-controls="hub-sections-panel"
+          tabIndex={active ? 0 : -1}
+          onKeyDown={(event) => moveSectionTab(event, index)}
           onClick={() => setSectionView(tab.id)}
           className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-left transition-colors ${
             active

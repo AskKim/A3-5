@@ -603,6 +603,15 @@ export function ImportExportHubScreen({
           <SyncConflictHarnessPanel snapshot={snapshot} />
         </Suspense>
       )}
+      {/* One panel region: the section tabs above control it, whichever section (or all of them)
+          it holds, and it is named by the tab that is selected. */}
+      <div
+        id="hub-sections-panel"
+        role="tabpanel"
+        aria-labelledby={`hub-tab-${activeSection}`}
+        tabIndex={-1}
+        className="space-y-6"
+      >
       {/* =================================================================== */}
       <HubSyncPanel
         {...{
@@ -774,6 +783,7 @@ export function ImportExportHubScreen({
           handleRunExporter={handleRunExporter}
         />
       )}
+      </div>
 
       {/* Cold store Management Modal */}
       <ColdStoreModal

@@ -87,9 +87,13 @@ import {
   purgePrecacheCaches,
   refreshPrecacheThroughServiceWorker,
 } from '../storage/pwaUpdateManager';
-import { configureWebFileBridge, configureWebFileRuntime } from '../utils/webFileActions';
+import {
+  configureWebFileBridge,
+  configureWebFileRuntime,
+  shareTextFileOrDownload,
+} from '../utils/webFileActions';
 
-export { PEDIGREE_APP_CONFIG };
+export { PEDIGREE_APP_CONFIG, shareTextFileOrDownload };
 
 const ANIMAL_PROFILES_STORAGE_KEY = 'pedigree:animal-profiles:v1';
 const PEDIGREE_VAULT_FORMAT_TAG = 'pedigree-vault-v1';

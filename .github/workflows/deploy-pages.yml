@@ -180,6 +180,9 @@ jobs:
           GOOGLE_SITE_VERIFICATION: ${{ secrets.GOOGLE_SITE_VERIFICATION }}
           BING_SITE_VERIFICATION: ${{ secrets.BING_SITE_VERIFICATION }}
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          # Public OAuth client ID shipped in the bundle so Connect works without typing a key.
+          # Set the repository variable VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID; empty leaves the manual field.
+          VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID: ${{ vars.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID }}
           # Robots policy. This is the same positive proof the `guard` job refuses without: only the
           # repository named in DEV_PAGES_REPO may build `noindex, nofollow` + `Disallow: /`. Production
           # leaves the variable unset, so its build stays indexable byte for byte, and the variable lives

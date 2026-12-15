@@ -46,10 +46,13 @@ its storage state. I could not reproduce her symptom here.
    old results looked like a new review.
 4. **Fixed 2026-12-14.** A file that is not a calendar got no message at all — the dialog went blank
    below the file label.
-5. **Open.** The hub's tabs look right but respond to no arrow key, all four sit in the Tab order,
-   and no panel is tied to them. It has its own job.
-6. **Open.** `Cancel` on the Pre-Restore Inspector, and a backup file that cannot be read, drop focus
-   on the page body; the confirming button also sits just below the fold at 390.
+5. **Fixed 2026-12-14.** The hub's tabs responded to no arrow key, all four sat in the Tab order,
+   and no panel was tied to them. Now one tab is in the Tab order, Left/Right and Home/End move the
+   selection with the focus, and the panel is named by the selected tab.
+6. **Fixed 2026-12-14.** `Cancel` on the Pre-Restore Inspector, and a backup file that cannot be
+   read, dropped focus on the page body; the confirming button also sat just below the fold at 390.
+   Now a refusal puts focus on its own sentence, `Cancel` returns focus to the door that opened the
+   preview, and the preview scrolls its confirm row into view.
 
 **What I could not check:** a real Android phone and its on-screen keyboard, a screen reader's actual
 speech, and creating pairings from a calendar file (the walk workspace had no animals, so every
@@ -72,11 +75,11 @@ to say where each behaviour comes from.
 | 5 | Fixed 2026-12-14 (was a fail, medium) | Same dialog, reopened | Chose `my-calendar.ics`, closed, reopened | Was: "1 entry in my-calendar.ics · 1 skipped" with an empty file input. Now: an empty review with an empty file box |
 | 6 | Fixed 2026-12-14 (was a fail, medium) | Same dialog, `Calendar file (.ics)` input | Chose `notes-renamed.ics` (not a calendar) | Was: only the title, `Close` and the file label. Now: "“notes-renamed.ics” has no calendar entries that could be read. Choose another calendar file." |
 | 7 | Pass | Same dialog, `Load the sample calendar` | Loaded the sample on an empty workspace | "4 entries in Sample calendar · 0 matched · 0 ready · 4 skipped", each skip naming its reason; `Create 0 pairings` disabled |
-| 8 | Fail (low–medium) | Hub tabs `All Sections`, `01 · System Backup`, `02 · Imports`, `03 · Exporters` | Clicked `02 · Imports`, then ArrowRight, then Tab | `aria-selected` and focus followed the click; ArrowRight did nothing; Tab moved to the next tab, because all four have `tabIndex=0`; no `aria-controls`, no `role="tabpanel"` |
+| 8 | Fixed 2026-12-14 (was a fail, low–medium) | Hub tabs `All Sections`, `01 · System Backup`, `02 · Imports`, `03 · Exporters` | Clicked `02 · Imports`, then ArrowRight, then Tab | Was: ArrowRight did nothing, all four had `tabIndex=0`, no `aria-controls`, no `role="tabpanel"`. Now: one Tab stop, ArrowRight/Left and Home/End move focus and selection, each tab names `#hub-sections-panel` and the panel is named by the selected tab |
 | 9 | Pass | Hub `02 · Imports` targets | Measured every control at 390 | Tabs 153×51; `Merge (.JSON / .ZIP)` 314×44; `Restore / Replace (.JSON / .ZIP)` 314×44; `Load .SQLITE File` 314×44; `Source Platform` 306×40; `Default Species` 306×40; none hidden by the bottom bar |
 | 10 | Pass | `Source Platform` select, `Default Species (Pick from list or type custom)` | Tabbed the section; typed `Ra`, ArrowDown ×2, Enter, Escape | Tab order: `03 · Exporters` → Merge → Restore → Load → Source Platform → Default Species → file button, each with the 2 px sage ring; Enter set `Rabbit` and kept focus in the input; the picker exposes `role="combobox"`, `aria-expanded`, `aria-activedescendant` and a `listbox` |
-| 11 | Fail (low) | `Restore / Replace (.JSON / .ZIP)` | Chose `bad-backup.json`, then the app's own backup | Bad file: clear status sentence, focus on `BODY`. Good file: focus stayed on the button once and on `BODY` once |
-| 12 | Fail (low) | Pre-Restore Inspector `Cancel`, `Confirm & Replace Workspace Data` | Chose the app's own backup, then `Cancel` | `Cancel` dropped focus to `BODY`; the confirm button sat at y 855–897 in an 844 px viewport, just below the fold |
+| 11 | Fixed 2026-12-14 (was a fail, low) | `Restore / Replace (.JSON / .ZIP)` | Chose `bad-backup.json` | Was: clear sentence, focus on `BODY`. Now: focus lands on the refusal sentence itself, and the next Tab reaches `Merge (.JSON / .ZIP)` then `Restore / Replace (.JSON / .ZIP)` |
+| 12 | Fixed 2026-12-14 (was a fail, low) | Pre-Restore Inspector `Cancel`, `Confirm & Replace Workspace Data` | Chose the app's own backup, then `Cancel` | Was: `Cancel` dropped focus to `BODY`, and the confirm button sat at y 855–897 in an 844 px viewport. Now: the confirm row is scrolled into view (y 372–414 in the same viewport) and `Cancel` returns focus to `Restore / Replace (.JSON / .ZIP)` |
 | 13 | Note | Startup guard | Reloaded the page 3 times inside 60 s | "Crash-Loop Protection Activated" with `Reload Clean App`; recovery worked. A walk artifact, not a keeper defect |
 
 Each finding with its detail and its fix:
@@ -138,67 +141,36 @@ the old behaviour until the next Pages deploy.
 per entry ("Skipped SAM - bred Example Sire x Example Dam — Code SAM is not assigned to a species
 yet.") and `Create 0 pairings` disabled. Correct for a workspace with no species code.
 
-### 8. Fail — the hub's tabs have no arrow keys, no roving Tab and no panel
+### Fixed 2026-12-14 — findings 8, 11 and 12 in one change
 
-**What I did.** Clicked `02 · Imports`, pressed ArrowRight, then Tab.
+The hub's jump bar now behaves as a tab list, the restore door keeps the keyboard where the reason
+is, and the Pre-Restore Inspector comes into reach on a phone. The words, the look, the section names
+and the flow a keeper already knows are unchanged; the four guides behind the change were already in
+the hub's own chunk, so no new module, no dependency and no boot bytes.
 
-**What happened.** The click set `aria-selected="true"` and moved focus to the clicked tab. ArrowRight
-changed nothing. Tab moved to `03 · Exporters` because all four tabs carry `tabIndex=0`. Every tab
-has `aria-controls=null` and no element in the DOM has `role="tabpanel"`, so the selected section is
-not associated with its tab.
+| Finding | What changed | The control | The check |
+| --- | --- | --- | --- |
+| 8 | One tab is in the Tab order (`tabIndex` 0 on the selected tab, -1 on the rest); Left/Right and Up/Down step with wrap, Home/End jump to the ends, and the shown section follows the focus; every tab carries `id="hub-tab-<section>"` and `aria-controls="hub-sections-panel"`, and the one panel region carries `role="tabpanel"` and `aria-labelledby` of the selected tab | Tabs `All Sections`, `01 · System Backup`, `02 · Imports`, `03 · Exporters` | `keeps one tab in the Tab order and moves the selection with the arrow keys`, and `ties each tab to the panel it controls, named by the selected tab`, both in `hubHeader.render.test.tsx` |
+| 11 | The refusal sentence is itself the focus target (`tabIndex={-1}` on the alert, focused when a new refusal arrives and not on a plain section switch), so the reason is read and the keyboard continues from the doors below it | `Merge (.JSON / .ZIP)` / `Restore / Replace (.JSON / .ZIP)` refusal alert | `puts focus on the refusal sentence itself, so the reason is where the keyboard stands` in `importExportHubBackupRestore.render.test.tsx` |
+| 12 | Opening the preview scrolls its confirm row into view, so `Confirm & Replace Workspace Data` is on screen at 390 without the keeper hunting for it; `Cancel` returns focus to the door that opened the preview (Merge or Restore, by mode) | `Confirm & Replace Workspace Data`, `Cancel` | `brings the inspector confirm row into view and sends Cancel back to the door that opened it`, same file |
 
-**What should happen.** A tab list puts one tab in the Tab order and uses Left/Right (and Home/End) to
-move and select; each tab names its panel with `aria-controls`, and the panel carries
-`role="tabpanel"` with `aria-labelledby`.
+Where it was seen: a local build of `90333f2e4` on the dev server, Chromium at 390 × 844, on the
+Import / Export Hub:
 
-**The control.** `All Sections`, `01 · System Backup`, `02 · Imports`, `03 · Exporters`
-(`src/components/hub/HubHeader.tsx`).
+- Tabs: the selected tab was the only `tabIndex=0` one. ArrowRight moved `All Sections` →
+  `01 · System Backup`, and focus, `aria-selected` and the panel's `aria-labelledby` moved with it.
+  End went to `03 · Exporters`, Home went back to `All Sections`, and ArrowLeft from the first tab
+  wrapped to the last. The tab row looks the same as it did on the walk.
+- Refusal: `bad-backup.json` put focus on the alert (`DIV`, `tabindex="-1"`) carrying
+  `"bad-backup.json" could not be read as a backup. Nothing in your workspace was changed. Try that
+  file again, or pick another backup.` The next Tab reached `Merge (.JSON / .ZIP)`, then
+  `Restore / Replace (.JSON / .ZIP)`.
+- Inspector: the app's own `pedigree-full-backup-2026-12-14-193328.json` opened the preview and the
+  page scrolled itself; `Confirm & Replace Workspace Data` sat at y 372–414 in the 844 px viewport
+  (it was at y 855–897 before). `Cancel` closed the preview and left focus on
+  `Restore / Replace (.JSON / .ZIP)`.
 
-### 9. Pass — hub targets are big enough at 390 and not hidden
-
-**What I did.** Measured every interactive control in `02 · Imports` at 390 × 844 after scrolling each
-into view.
-
-**What happened.** Tabs 153×51; `Merge (.JSON / .ZIP)` 314×44; `Restore / Replace (.JSON / .ZIP)`
-314×44; `Load .SQLITE File` 314×44; `Source Platform` select 306×40; `Default Species` combobox
-306×40; `Review a Calendar (.ICS) File` 215×44; `Download Starter CSV Template` 237×42. None was
-covered by the bottom navigation. On-screen keyboard coverage could not be measured in this browser.
-
-### 10. Pass — keyboard order and the species picker
-
-**What I did.** Tabbed from the `02 · Imports` tab through the section, then worked the species
-picker: typed `Ra`, ArrowDown twice, Enter, Escape, Tab.
-
-**What happened.** Focus order is `03 · Exporters` → `Merge (.JSON / .ZIP)` → `Restore / Replace
-(.JSON / .ZIP)` → `Load .SQLITE File` → `Source Platform` → `Default Species (Pick from list or type
-custom)` → file button, each with the 2 px sage ring. The listbox was 256 px tall and stayed inside
-the viewport; ArrowDown set `aria-activedescendant="importer-species-opt-1"` ("Rabbit"); Enter set the
-value to `Rabbit`, closed the list and kept focus in the input; Escape closed it; Tab left the input
-and the list closed. Both the `Source Platform` select and the species box resolve by name.
-
-### 11. Fail — restoring loses focus on the bad path, and sometimes on the good one
-
-**What I did.** Chose `bad-backup.json` (`{"nope":true}`), then the app's own
-`roundtrip-backup.json` from `Timestamped Full Backup (.JSON)`.
-
-**What happened.** The bad file is reported well: "bad-backup.json could not be read as a backup.
-Nothing in your workspace was changed." — in a status region. But `document.activeElement` was
-`BODY` after the choice. With the good file the Pre-Restore Inspector appeared and focus stayed on
-`Restore / Replace (.JSON / .ZIP)` in one run and was `BODY` in another.
-
-**What should happen.** Focus stays on the button that opened the file picker (or moves to the status
-sentence), so the keeper's next Tab continues from where they are.
-
-### 12. Fail — Cancel drops focus, and the confirm button is just below the fold
-
-**What I did.** Chose the app's own backup, read the inspector's geometry at 390, then pressed
-`Cancel`.
-
-**What happened.** `Confirm & Replace Workspace Data` sat at y 855–897 in an 844 px viewport — not
-visible without a small scroll. `Cancel` closed the inspector and left focus on `BODY`.
-
-**What should happen.** The confirming button is visible when the inspector opens (scroll it into
-view, or put it above the detail), and `Cancel` returns focus to `Restore / Replace (.JSON / .ZIP)`.
+The tab row stayed inside the phone width and no section changed its words.
 
 ### 13. Note — the startup guard fired during the walk
 
