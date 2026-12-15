@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 03:01 CST — bo
+
+- Did: Viewed the restore preview in the chat browser at 390x844 and 1280x900: Shows tile with count 1 and with No shows, and the replace warning naming Willow (NZR-504) while keeping the count.
+- Ref: Screenshots 01-06 in docs/agent/state/walk-restore-preview-2026-12-15/ are named in docs/agent/state/restore-preview-shows-and-named-drops-2026-12-15.md; no copy or layout fault found, so no code change this turn.
+- Do not repeat: Nothing waits on another author; the docs and screenshots commit lands when main CI is green.
+
 ### 2026-12-15 02:44 CST — bo
 
 - Did: Fixed finding 2 of the Tasks and reminders walk: an open chore linked to a sold, archived or deleted animal now stays listed in Tasks, the species hub and Home with the animal named and marked Sold or Archived, every count and calendar export includes it, and the delete dialog, archive note and toast name the open chores that stay in Tasks. Removed the finished register row defect-archived-animal-chores-vanish, wrote docs/agent/state/fix-archived-animal-chores-2026-12-15.md and saved 390x844 and 1280x900 screenshots under docs/agent/state/.
