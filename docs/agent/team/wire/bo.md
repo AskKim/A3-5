@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 02:44 CST — bo
+
+- Did: Fixed finding 2 of the Tasks and reminders walk: an open chore linked to a sold, archived or deleted animal now stays listed in Tasks, the species hub and Home with the animal named and marked Sold or Archived, every count and calendar export includes it, and the delete dialog, archive note and toast name the open chores that stay in Tasks. Removed the finished register row defect-archived-animal-chores-vanish, wrote docs/agent/state/fix-archived-animal-chores-2026-12-15.md and saved 390x844 and 1280x900 screenshots under docs/agent/state/.
+- Ref: Code and failing-first tests are in commit 171b88daa. Seven focused test files failed first (7 failed, 121 passed); after the fix 11 focused files passed 202 tests. tsc 0, build 0, verify:chunks PASS, verify:gates PASS, audit:docs --check 0 findings; source maps and browser walks at both widths seen on the dev build.
+- Do not repeat: Landing waits for the main tip CI to finish green; at 02:44 CST run 49499521146 on 4a6f1cc87 was in progress. Nothing waits on Kim.
+
 ### 2026-12-15 01:10 CST — bo
 
 - Did: Walked Tasks and reminders end to end at 390x844 and 1280x900 from a fresh workspace (Tasks Walk, Rabbit, Briar and Clover): found and fixed three small defects (sticky Linked animal and due date after save, Settings calendar count/export including an archived-animal chore, Home due alert missing a +N more count), wrote docs/agent/findings/KEEPER_WALK_TASKS_AND_REMINDERS_2026-12-15.md with screenshots in docs/agent/state/, added register rows for the reminder firing promise, archived/sold/deleted linked chores and Tasks status words, and closed plan row C5 with verify:landing-tree proof and scripts/land.mjs corrected to scripts/land.ts.

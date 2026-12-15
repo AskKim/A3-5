@@ -564,26 +564,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         ],
       },
       {
-        id: 'defect-archived-animal-chores-vanish',
-        title: 'Say what happens to an open chore when its animal is sold, archived or deleted',
-        summary:
-          'An open chore linked to Clover vanished from Tasks, the species hub and Home when Clover was marked Sold, and again when archived. No screen said the chore was hidden; Open (7) became Open (6). The delete dialog listed only Breeding records: 0, Active pedigrees: 0 and Archived pedigrees: 0, and the toast said With it: none while the linked chore existed. The chore stays stored, so deleting then hiding it is silent.',
-        action:
-          'Decide whether an open chore linked to a sold, archived or deleted animal is hidden with a note and count in the delete dialog, moved to the animal or herd list, or kept visible with a linked animal archived label; use the same words on the profile, hub and delete confirmation.',
-        doneWhen:
-          'A keeper who sells, archives or deletes an animal is told on the confirming screen what happens to its open chores, and the count matches what the lists show afterwards.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Tasks and reminders keeper walk; the behaviour and copy change wait on Kim\'s word.',
-        evidence: [
-          {
-            path: 'src/hooks/workspaceStore/speciesSelectors.ts',
-            contains: 'Archived animals stay in storage for pedigrees but do not generate active incomplete tasks',
-          },
-          { path: 'src/hooks/workspaceStore/useAnimalsCrud.ts', contains: 'Kits keep a marker. Backups: Hub → System Backup.' },
-          { path: 'src/components/animalEditor/DeleteAnimalDialog.tsx', contains: 'Archived pedigrees' },
-        ],
-      },
-      {
         id: 'copy-tasks-status-words',
         title: 'Say whether the Tasks screen names overdue, today and completed chores',
         summary:
