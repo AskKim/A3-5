@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 01:10 CST — bo
+
+- Did: Walked Tasks and reminders end to end at 390x844 and 1280x900 from a fresh workspace (Tasks Walk, Rabbit, Briar and Clover): found and fixed three small defects (sticky Linked animal and due date after save, Settings calendar count/export including an archived-animal chore, Home due alert missing a +N more count), wrote docs/agent/findings/KEEPER_WALK_TASKS_AND_REMINDERS_2026-12-15.md with screenshots in docs/agent/state/, added register rows for the reminder firing promise, archived/sold/deleted linked chores and Tasks status words, and closed plan row C5 with verify:landing-tree proof and scripts/land.mjs corrected to scripts/land.ts.
+- Ref: commits f149179a0 (sticky link reset), c9f104753 (archived-animal export filter), 9b8dc7b79 (Home +N more); findings page, register rows, plan row and screenshots in this commit; guard commit 89d401322.
+- Do not repeat: Main was red at 6b74200a3 on adminWorkflowsCatalog and src/app function coverage (86.82% against 87%); re-check before queueing. Reminder firing copy, archived-linked chore hiding and Tasks status words wait on Kim's word; do not silent-fix copy. verify:landing-tree refuses downloaded .ics files; keep them out of commits.
+
 ### 2026-12-15 01:35 CST — bo
 
 - Did: Fixed the stale next_action in docs/plans/workorder-browser-libs-audit-size-and-c4.yaml: J1, J2, J4, J5, J6 and J7 are DONE on main and J3 is the only open row, so the file now says plainly that nothing in it is startable now. Also brought the J3 row up to date (C1 and C3 are DONE on main, M4 P4 is DONE, C2 is still the owner row waiting on the standalone engine repo, M4 P3 is still TODO) and the verified audit-budget line (pass on J7's derived ceiling). Docs only; no app code, prompt, scorecard, deploy file, budget or keep-off list touched.
