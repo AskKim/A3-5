@@ -72,6 +72,7 @@ describe('resolveStartupLanding', () => {
 
   it('falls back to the matched species when the scanned species exists but the animal does not', () => {
     const snapshot = makeEmptySnapshot();
+    snapshot.settings = { ...snapshot.settings, setupCompletedAt: '2026-01-01T00:00:00.000Z' };
 
     const landing = resolveStartupLanding(
       snapshot,
@@ -84,8 +85,9 @@ describe('resolveStartupLanding', () => {
     expect(landing.statusMessage).toContain('not found');
   });
 
-  it('uses the route hint when there is no scanned target', () => {
+  it('uses the route hint when there is no scanned target and setup is finished', () => {
     const snapshot = makeEmptySnapshot();
+    snapshot.settings = { ...snapshot.settings, setupCompletedAt: '2026-01-01T00:00:00.000Z' };
 
     const landing = resolveStartupLanding(snapshot, makeDeepTarget(), 'importExport');
 
@@ -93,9 +95,22 @@ describe('resolveStartupLanding', () => {
     expect(landing.activeSpeciesName).toBe(snapshot.settings.defaultSpecies);
   });
 
+  it('lands on Home and ignores a deep-link route while setup is unfinished', () => {
+    const snapshot = makeEmptySnapshot();
+
+    const landing = resolveStartupLanding(snapshot, makeDeepTarget(), 'breeding');
+
+    expect(landing.route).toBe('home');
+    expect(landing.activeSpeciesName).toBe(snapshot.settings.defaultSpecies);
+  });
+
   it('opens the pinned landing species ahead of the default', () => {
     const snapshot = makeEmptySnapshot();
-    snapshot.settings = { ...snapshot.settings, pinnedLandingSpecies: 'Sheep' };
+    snapshot.settings = {
+      ...snapshot.settings,
+      pinnedLandingSpecies: 'Sheep',
+      setupCompletedAt: '2026-01-01T00:00:00.000Z',
+    };
 
     const landing = resolveStartupLanding(snapshot, makeDeepTarget(), null);
 
