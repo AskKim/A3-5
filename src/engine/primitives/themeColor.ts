@@ -276,7 +276,7 @@ export function resolveSemanticThemeCssVariables(
     const accentFill = merged.darkAccent;
     const accentText =
       computeRelativeLuminance(accentFill) < 0.22
-        ? mixHexColor(accentFill, '#FFB899', 0.58)
+        ? mixHexColor(accentFill, '#FFB899', 0.59)
         : accentFill;
     const accentButton = readableAccentButton(accentText, accentFill);
     const placeholder = readablePlaceholder(surface, ink, canvas);
