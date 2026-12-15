@@ -6,7 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-15
 **Branch:** `fix/first-screen-crowding-2026-12-15`
 **Base:** `origin/main` at `fbad26270`, fetched fresh 2026-12-15; fresh main moved to
-`19fa886ad` while this branch was open and was merged in `97a1155a9`
+`19fa886ad` while this branch was open and was merged in `97a1155a9`, then fresh main
+`15ddf3ece` (docs and a `herdRegistry` test only, no layout change) was merged in `64bf8dbf5`
 **Rows taken:** C1 and C8 in [`AUDIT_SWEEP_2026-12-14.md`](../AUDIT_SWEEP_2026-12-14.md)
 
 ## PART 1 — FOR HUMANS
@@ -209,7 +210,8 @@ Tests were written before the code. On the branch base with the tests only:
   `space-y-0.5`, missing `.order-1` identity wrapper).
 - After the change, before the merge: **82 passed / 82** across the same three files.
 - On the merged tree with fresh main's two added tests: **84 passed / 84** across the same three
-  files; `npx tsc --noEmit` exit 0.
+  files; adding fresh main's `herdRegistry` suite gave **124 passed / 124** across 4 focused files;
+  `npx tsc --noEmit` exit 0 on the final tree with both merges.
 
 ### Room (keeper build, base `/`, ceiling unchanged at 380,928 B)
 
@@ -220,7 +222,7 @@ Measured with `npm run build` / `npm run verify:bundle-budget`; entry is the kee
 | --- | --- | ---: | ---: |
 | Branch base, fresh `origin/main` `fbad26270` | `index-DMD8ZTt_.js` | 379,636 | 1,292 B |
 | Branch after this fix, before merge | `index-B6_xnnxE.js` | 379,636 | 1,292 B |
-| Final merged tree (with fresh main `19fa886ad`, merge `97a1155a9`) | `index-DwJcjc6b.js` | 379,477 | 1,451 B |
+| Final merged tree (fresh main `19fa886ad` merge `97a1155a9`; `15ddf3ece` merge `64bf8dbf5` adds no layout or source change) | `index-DwJcjc6b.js` (keeper build) | 379,477 | 1,451 B |
 
 The entry chunk added **0 B** from this branch (the class-length change in the switcher kept
 `py-1` → `py-0` the same length). The touched `HerdScreen` chunk (which also carries the profile
