@@ -592,7 +592,7 @@ describe('HerdScreen animal page care log', () => {
     expect(screen.getByText(/via SubQ/)).toBeTruthy();
   });
 
-  it('hides the show-leg button and names the journal for weights when shows and e-legs are hidden', () => {
+  it('hides the show-leg button, count and type when shows and e-legs are hidden', () => {
     HIDDEN_MODULES.add('shows');
     HIDDEN_MODULES.add('e-legs');
     renderHerd({ selectedAnimalId: 'a-doe' });
@@ -600,12 +600,26 @@ describe('HerdScreen animal page care log', () => {
     expect(screen.getByRole('heading', { name: /Weights & Care Journal \(/ })).toBeTruthy();
     openLogForm();
     expect(screen.queryByRole('button', { name: /Earned Official Show Leg/ })).toBeNull();
+    expect(screen.queryByText(/\d+ legs? now/)).toBeNull();
+    expect(screen.queryByRole('option', { name: 'Show / Leg' })).toBeNull();
   });
 
-  it('records a show leg from the care panel and says the new count beside the button', async () => {
+  it('hides the show-leg button and count when Shows is hidden even if E-Legs is on', () => {
+    HIDDEN_MODULES.add('shows');
+    renderHerd({ selectedAnimalId: 'a-doe' });
+
+    expect(screen.getByRole('heading', { name: /Weights & Care Journal \(/ })).toBeTruthy();
+    openLogForm();
+    expect(screen.queryByRole('button', { name: /Earned Official Show Leg/ })).toBeNull();
+    expect(screen.queryByText(/\d+ legs? now/)).toBeNull();
+  });
+
+  it('records a show leg from the care panel when only Shows is on and says the new count beside the button', async () => {
+    HIDDEN_MODULES.add('e-legs');
     const harness = renderHerd({ selectedAnimalId: 'a-doe' });
     openLogForm();
 
+    expect(screen.getByRole('option', { name: 'Show / Leg' })).toBeTruthy();
     expect(screen.getByText('1 leg now')).toBeTruthy();
     const showLeg = screen.getByRole('button', { name: /Earned Official Show Leg \(\+1 leg\)/ });
     expect(showLeg.className).toMatch(/min-h-\[44px\]/);
