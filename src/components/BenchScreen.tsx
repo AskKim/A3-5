@@ -430,8 +430,14 @@ export function BenchScreen({
       loggedAnimalIds: projectedLoggedIds,
       preferUnlogged: true,
     });
-    const nextTargetAnimalId =
-      queue.length > 1 && nextIndex !== currentIndex ? queue[nextIndex]?.animal.id ?? null : null;
+    const queueFinishedAfterSave = queue.every((row) =>
+      projectedLoggedIds.has(row.animal.id)
+    );
+    const nextTargetAnimal =
+      !queueFinishedAfterSave && queue.length > 1 && nextIndex !== currentIndex
+        ? queue[nextIndex] ?? null
+        : null;
+    const nextTargetAnimalId = nextTargetAnimal?.animal.id ?? null;
 
     const draft: BenchBatchEntryDraft = {
       animalId: currentAnimalId,
@@ -448,7 +454,7 @@ export function BenchScreen({
     if (!result) return;
     if (!result.ok) {
       actionNotice.showError(
-        `Could not save the Bench entry for ${currentAnimalName}. Nothing was logged.`
+        `Could not save ${currentAnimalName}. ${currentAnimalName} was not saved. Your entries are still here.`
       );
       return;
     }
@@ -458,17 +464,15 @@ export function BenchScreen({
       const merged = Array.from(new Set([...existing, ...result.summary]));
       return { ...prev, [currentAnimalId]: merged };
     });
-    const summaryText =
-      result.summary.length > 0
-        ? result.summary
-            .map((part) =>
-              part === 'Weight' && draft.weightGrams
-                ? `Weight ${formatWeight(draft.weightGrams, weightUnit)}`
-                : part
-            )
-            .join(' · ')
-        : 'entry';
-    actionNotice.showSuccess(`Saved ${summaryText} for ${currentAnimalName}.`);
+    if (!advanceAfter) {
+      actionNotice.showSuccess(`Saved ${currentAnimalName}.`);
+    } else if (queueFinishedAfterSave || !nextTargetAnimal) {
+      actionNotice.showSuccess(`Saved ${currentAnimalName}. Queue finished.`);
+    } else {
+      actionNotice.showSuccess(
+        `Saved ${currentAnimalName}. Next: ${nextTargetAnimal.animal.name}.`
+      );
+    }
 
     if (advanceAfter && nextTargetAnimalId) {
       setActiveAnimalId(nextTargetAnimalId);
@@ -1308,9 +1312,13 @@ export function BenchScreen({
                     </>
                   )}
                 </button>
+                <ActionNotice
+                  notice={actionNotice.notice}
+                  onDismiss={actionNotice.dismiss}
+                  className="w-full"
+                />
               </div>
             </div>
-            <ActionNotice notice={actionNotice.notice} onDismiss={actionNotice.dismiss} />
           </form>
         </section>
       )}
