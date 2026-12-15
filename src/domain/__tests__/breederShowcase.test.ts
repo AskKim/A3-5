@@ -323,6 +323,7 @@ describe('breederShowcase — Zero-Server Breeder Showcase & For-Sale Catalog Ex
     const fullPhotoRes = buildBreederShowcaseResult(snapshot, {
       todayIso: '2026-11-23',
       preferThumbnails: false,
+      woolModuleVisible: true,
     });
     expect(fullPhotoRes.reservedCount).toBe(2);
     expect(fullPhotoRes.hasPhotosEmbedded).toBe(true);

@@ -780,6 +780,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
           d1: samplePng,
         },
         woolHarvests: [harvest],
+        woolModuleVisible: true,
       }
     );
     expect(familyHtml).toContain('Boreal King');
@@ -797,6 +798,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
       {
         layoutPreset: 'iagarb_angora',
         woolHarvests: [harvest],
+        woolModuleVisible: true,
       }
     );
     expect(iagarbHtml).toContain('IAGARB German Angora Wool &amp; Evaluation Standard');

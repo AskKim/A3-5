@@ -18,6 +18,7 @@ import React, { useCallback, useId, useMemo, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { isModulePanelOn } from '../app/moduleHiderIds';
 import { DialogShell } from './DialogShell';
 import { PrintPreviewModal } from './PrintPreviewModal';
 import { SpeciesShowsHeader } from './speciesDashboard/SpeciesShowsHeader';
@@ -93,6 +94,7 @@ export function ShowsScreen({
   onDeleteShow,
 }: ShowsScreenProps) {
   const baseId = useId();
+  const woolModuleVisible = isModulePanelOn('wool');
   const [showEditorOpen, setShowEditorOpen] = useState(false);
   const [editingShowId, setEditingShowId] = useState<string | null>(null);
   const showSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
@@ -238,6 +240,7 @@ export function ShowsScreen({
       secretaryEmail: showDocPreview.secretaryEmail,
       entryFeePerAnimal: showDocPreview.entryFeePerAnimal,
       defaultEnterFurWool: showDocPreview.includeFurWool,
+      woolModuleVisible,
     };
     if (showDocPreview.kind === 'entry_form') {
       return {
@@ -279,6 +282,7 @@ export function ShowsScreen({
           division: showDocPreview.division,
           exhibitorName: showDocPreview.exhibitorName || settings.breederName || settings.workspaceName,
           includeExistingJudgeNotes: true,
+          woolModuleVisible,
         }
       ),
       mailtoUrl: undefined,
@@ -290,7 +294,7 @@ export function ShowsScreen({
         entryOpts
       ),
     };
-  }, [showDocPreview, animals, speciesProfile, settings]);
+  }, [showDocPreview, animals, speciesProfile, settings, woolModuleVisible]);
 
 
   const updateAnimalShowResult = (
@@ -576,18 +580,20 @@ export function ShowsScreen({
                       className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs w-20"
                     />
                   </label>
-                  <label className="inline-flex items-center gap-1.5 min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={showDocPreview.includeFurWool}
-                      onChange={(e) =>
-                        setShowDocPreview((prev) =>
-                          prev ? { ...prev, includeFurWool: e.target.checked } : prev
-                        )
-                      }
-                    />
-                    <span>Enter Fur / Wool</span>
-                  </label>
+                  {woolModuleVisible && (
+                    <label className="inline-flex items-center gap-1.5 min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={showDocPreview.includeFurWool}
+                        onChange={(e) =>
+                          setShowDocPreview((prev) =>
+                            prev ? { ...prev, includeFurWool: e.target.checked } : prev
+                          )
+                        }
+                      />
+                      <span>Enter Fur / Wool</span>
+                    </label>
+                  )}
                 </>
               ) : (
                 <label className="flex flex-col gap-0.5">
