@@ -79,8 +79,8 @@ Kim asked at **13:28–13:30 CST on 2026-12-15**, straight after the clear test,
 keeper whose records vanished that is not `start over`. The first Getting Started screen now has a
 small, quiet, underlined `Been here before?` button in the header, below the intro and above the
 clear notice and wizard card. A keeper who ignores it can set up exactly as before. Measured on the
-keeper build in headless Chromium: at **390 × 844** the button box is `x 12`, `y 228.5`, `height 44`
-(bottom `272.5`); at **1280 × 900** it is `x 251`, `y 184.5`, `height 44` (bottom `228.5`). Both are
+keeper build in headless Chromium: at **390 × 844** the button box is `x 12`, `y 212.5`, `height 44`
+(bottom `256.5`); at **1280 × 900** it is `x 251`, `y 168.5`, `height 44` (bottom `212.5`). Both are
 above the fold.
 
 Pressing it opens one calm step headed `Welcome back` with the honest line up front:
@@ -111,10 +111,13 @@ found `Copper Creek` still in the field with setup incomplete. The first answer 
 existing backup list are covered by render tests.
 
 Cost: the panel ships inside the existing `GettingStartedScreen` route chunk, which grew from
-**15,746 B to 20,421 B** (**+4,675 B**); the entry chunk is `assets/index-CS44gcg3.js` at
-**379,402 B**, **1,526 B** under the unchanged **380,928 B (372 KiB)** ceiling (the shared graph added
-42 B). The all-modules audit build stays at **138 chunks** (5,294 KiB against the derived 5,633 KiB
-ceiling). No ceiling, budget, gate or deploy file changed. Screenshots (headless Chromium, not phone
+**14,295 B to 21,382 B** (**+7,087 B**); the entry chunk is `assets/index-CbQ_t9S1.js` at
+**379,833 B**, **1,095 B** under the unchanged **380,928 B (372 KiB)** ceiling and the same size as
+merged `main`'s entry (0 B added to entry). Chunk count stays **108**, static edges go from **628 to
+629** (+1), boot stays **25 chunks / 1,212 KiB**, precache stays **128 entries** (4,361 → 4,368 KiB).
+The all-modules audit build is **137 chunks** (5,307 KiB against the 5,648 KiB derived ceiling,
+340.6 KiB spare). No ceiling, budget, gate or deploy file changed;
+`verify:bundle-budget` passes for both keeper and dev preview. Screenshots (headless Chromium, not phone
 proof):
 [`390x844-first-screen.png`](../state/welcome-back-2026-12-15/390x844-first-screen.png),
 [`390x844-welcome-back.png`](../state/welcome-back-2026-12-15/390x844-welcome-back.png),
@@ -282,17 +285,21 @@ We then pressed **Save to Vault** (`saveManualOpfsVaultBackupAction`, `useOpfsVa
 - **Trigger:** `GettingStartedScreen.tsx` renders the quiet `Been here before?` button in its header
   between the intro and `FIRST_RUN_CLEAR_NOTICE`; `src/App.tsx` was not edited. `welcomeBackOpen`
   replaces the wizard card with `WelcomeBackPanel` and returns focus to the trigger on close.
-- **Panel:** `src/components/WelcomeBackPanel.tsx` uses the existing `@app` ports
-  `app/ports/opfsStorage` and `app/ports/storageProtection`, not storage singletons. It lists
-  `listOpfsVaultBackups()`, non-empty `listRollingSnapshotBackups()` and `listOpfsColdBundles()`;
-  each read catches to an empty list. `onOpenBackupLoader` is `finish('import')`, which calls
-  `onComplete({mode:'import'})` and `onOpenImport()` for the existing `/import-export/` loader.
+- **Panel:** `src/components/WelcomeBackPanel.tsx` gets its backup summary from the new `@app` port
+  `src/app/ports/welcomeBackBackups.ts`, which reads the OPFS vault and cold-store index JSON files
+  directly and calls `listRollingSnapshotBackups()` through `app/ports/storageProtection`. It never
+  imports a storage singleton, catches every read to an empty list, and falls back to naming the
+  `.vault.zip` / `.cold.zip` files when an index is missing. `onOpenBackupLoader` is
+  `finish('import')`, which calls `onComplete({mode:'import'})` and `onOpenImport()` for the existing
+  `/import-export/` loader.
 - **Way back:** `WayBack` calls `setView('question')` and `onBackToSetup()`. No store action, reset or
   completion runs; `gettingStarted.render.test.tsx` proves typed input survives and `onComplete` is
   not called.
 - **Room:** the panel is a static import of the already lazy `GettingStartedScreen` route chunk, so
-  it adds 0 B to the entry chunk itself and keeps the all-modules audit chunk count at 138. Entry is
-  `index-CS44gcg3.js` at 379,402 B, 1,526 B under 380,928 B; Getting Started chunk 15,746 → 20,421 B.
+  it adds 0 B to the entry chunk itself and keeps the all-modules audit build at 137 chunks under
+  its ceiling. Entry is
+  `index-CbQ_t9S1.js` at 379,833 B (same size as merged main), 1,095 B under 380,928 B; Getting
+  Started chunk 14,295 → 21,382 B; 108 chunks, 629 edges (+1), boot 25 / 1,212 KiB unchanged.
 - **Tests:** red-first 3 failed / 11 passed across the two focused files; final focused run 20/20,
   wider focused run 70/70 across 5 files; tsc, build, `verify:chunks`, `verify:audit-budget --build`,
   `verify:gates` and `audit:docs -- --check` pass.

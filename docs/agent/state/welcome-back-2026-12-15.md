@@ -8,9 +8,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 **Author:** Casey. **Branch:** `fix/welcome-back-door-2026-12-15`, cut from fresh
-`origin/main` `da2251dd4`. **Code commit:** `c49f0b36e`. **Status:** branch work and proof done;
-landing is recorded on `docs/agent/team/LANDED.md` by the merge train. No ceiling, budget, gate or
-deploy file changed.
+`origin/main` `da2251dd4`, merged with fresh `origin/main` `c05eef42c` in `2ae371917`.
+**Code commit:** `c49f0b36e`. **Status:** branch work and proof done; landing is recorded on
+`docs/agent/team/LANDED.md` by the merge train. No ceiling, budget, gate or deploy file changed.
 
 ### The request
 
@@ -31,9 +31,9 @@ wizard.
 
 Measured on the built preview at both widths in headless Chromium:
 
-- **390 × 844:** box `x 12`, `y 228.5`, `width 106.5`, `height 44`; bottom at `272.5`, well above
+- **390 × 844:** box `x 12`, `y 212.5`, `width 106.5`, `height 44`; bottom at `256.5`, well above
   the `844` fold.
-- **1280 × 900:** box `x 251`, `y 184.5`, `width 106.5`, `height 44`; bottom at `228.5`, well above
+- **1280 × 900:** box `x 251`, `y 168.5`, `width 106.5`, `height 44`; bottom at `212.5`, well above
   the `900` fold.
 
 ### The calm step
@@ -130,30 +130,35 @@ Screenshots under `docs/agent/state/welcome-back-2026-12-15/`:
   `sqliteRestoreAndBootRouting.test.tsx` (19).
 - `npx tsc --noEmit`: exit 0.
 - `npm run build`: exit 0.
-- `npm run verify:chunks`: PASS — 109 chunks, 633 static edges, 0 cycles, largest code chunk 371 KiB
-  (`index-CS44gcg3.js`), precache 129 entries / 4,353 KiB, boot 25 chunks / 1,209 KiB.
+- `npm run verify:chunks`: PASS — 108 chunks, 629 static edges, 0 cycles, largest code chunk 371 KiB
+  (`index-CbQ_t9S1.js`), precache 128 entries / 4,368 KiB, boot 25 chunks / 1,212 KiB.
+- `npm run verify:bundle-budget`: PASS — both the keeper (base `/`) and dev preview (base `/A3-5/`)
+  directions stay under every ceiling; the dev preview static-edge count is under 674.
 - `npm run verify:gates`: PASS.
-- `npm run verify:audit-budget -- --build`: PASS — all-modules build 138 chunks, 5,294 KiB against
-  the derived 5,633 KiB ceiling (339.4 KiB spare). No new chunk was added; the panel rides in the
-  existing Getting Started route chunk.
+- `npm run verify:audit-budget -- --build`: PASS — all-modules build 137 chunks, 5,307 KiB against
+  the derived 5,648 KiB ceiling (340.6 KiB spare). No new chunk was added to the release build; the
+  panel rides in the existing Getting Started route chunk.
 - `npm run audit:docs -- --check`: PASS.
 - `npm run verify:wire` and `npm run verify:wire-index`: run after the wire entry (see landing
   record).
 
 ### Room
 
-Keeper build, base `/`. The entry chunk is `dist/assets/index-CS44gcg3.js` at **379,402 B**
-(**370.51 KiB**), with **1,526 B room** under the unchanged **380,928 B (372 KiB)** ceiling.
+Keeper build, base `/`, on the merged tree. The entry chunk is `dist/assets/index-CbQ_t9S1.js` at
+**379,833 B** (**370.93 KiB**), with **1,095 B room** under the unchanged **380,928 B (372 KiB)**
+ceiling. That is the same size as merged `main`'s entry (`379,833 B`).
 
 Cost of this door:
 
 - The panel itself is **0 B** in the entry chunk. It ships in the existing
-  `GettingStartedScreen` route chunk, which grew from **15,746 B to 20,421 B** (**+4,675 B**) and
+  `GettingStartedScreen` route chunk, which grew from **14,295 B to 21,382 B** (**+7,087 B**) and
   loads only when the Getting Started screen is already loading.
-- The entry chunk moved from **379,360 B to 379,402 B** (**+42 B**) from the shared import graph.
-  Its room went from **1,568 B to 1,526 B**; no ceiling was raised and no budget file was changed.
-- The all-modules audit build stays at **138 chunks**, so the existing audit-build chunk ceiling is
-  not crossed.
+- Precache stays at **128 entries**; its size grows from **4,361 KiB to 4,368 KiB** (**+7 KiB**).
+- Static edges go from **628 to 629** (**+1**), chunk count stays **108**, and the boot closure stays
+  **25 chunks / 1,212 KiB**. No ceiling or budget file was changed; both keeper and dev preview pass
+  `verify:bundle-budget`.
+- The all-modules audit build is **137 chunks** (5,307 KiB against the 5,648 KiB derived ceiling,
+  340.6 KiB spare), so the audit-build chunk ceiling is not crossed.
 
 ### What waits, and next exact step
 
@@ -169,10 +174,11 @@ Cost of this door:
 
 - `src/components/WelcomeBackPanel.tsx`
 - `src/components/GettingStartedScreen.tsx`
+- `src/app/ports/welcomeBackBackups.ts`, `src/app/ports/README.md`
 - `src/components/__tests__/welcomeBack.render.test.tsx`
 - `src/components/__tests__/gettingStarted.render.test.tsx`
 - `src/components/README.md`
-- `MODULES.md`, `KNOWLEDGE_BASE.md`, `docs/agent/rules/AGENT_READING_MAP.md` (generated)
+- `MODULES.md`, `EXTRACTION_INVENTORY.md`, `KNOWLEDGE_BASE.md`, `docs/agent/rules/AGENT_READING_MAP.md` (generated)
 - `docs/agent/state/welcome-back-2026-12-15.md` (this page)
 - `docs/agent/state/welcome-back-2026-12-15/*.png` (6 screenshots)
 - `docs/agent/findings/STORAGE_CLEARED_DIALOG.md`
@@ -185,11 +191,13 @@ Cost of this door:
   `src/components/GettingStartedScreen.tsx` between the intro paragraph and `FIRST_RUN_CLEAR_NOTICE`.
   When open, `welcomeBackOpen` replaces the wizard card with `WelcomeBackPanel`; the first-run state
   and `finish('import')` path are unchanged.
-- **Panel.** `src/components/WelcomeBackPanel.tsx` exports `WelcomeBackPanel`,
-  `loadBrowserBackups`, and `BrowserBackupSummary`. It uses the `@app` ports
-  `../app/ports/opfsStorage` and `../app/ports/storageProtection` rather than importing storage
-  singletons. It lists `listOpfsVaultBackups()`, non-empty `listRollingSnapshotBackups()`, and
-  `listOpfsColdBundles()`; each read catches to an empty list.
+- **Panel.** `src/components/WelcomeBackPanel.tsx` exports `WelcomeBackPanel` and re-exports
+  `BrowserBackupSummary`. Its backup summary lives in the new `@app` port
+  `src/app/ports/welcomeBackBackups.ts`, which reads the OPFS vault and cold-store indexes directly
+  and calls `listRollingSnapshotBackups()` through `./storageProtection`. It never imports a storage
+  singleton, never creates a new OPFS chunk, and catches every read to an empty list. A missing or
+  unreadable index falls back to naming the `.vault.zip` / `.cold.zip` files without inventing
+  counts.
 - **Loader path.** `onOpenBackupLoader` is `() => void finish('import')` in
   `GettingStartedScreen`, which calls `onComplete({mode: 'import'})` and `onOpenImport()`. That is
   the existing Import / Export Hub loader at `/import-export/`, not a new import screen.
@@ -197,8 +205,10 @@ Cost of this door:
   `closeWelcomeBack` closes the panel and returns focus to the trigger. No store action, no reset
   and no completion runs.
 - **Chunking.** The panel is a static import of `GettingStartedScreen`, which is already a lazy
-  route chunk. That keeps the entry chunk nearly unchanged (+42 B) and keeps the all-modules audit
-  chunk count at 138 without raising the audit ceiling.
+  route chunk. The new port deliberately avoids importing `src/storage/opfsStorage` (which would
+  split a new `opfsStorage` chunk and add boot/precache bytes); it reads the two small index JSON
+  files instead. Entry size is unchanged at 379,833 B, chunk count stays 108, and the all-modules
+  audit build is 137 chunks under its ceiling.
 - **Test shape.** `welcomeBack.render.test.tsx` injects `loadBackups` so the list is deterministic
   and no storage is read; `gettingStarted.render.test.tsx` proves DOM order above the card, typed
   name preservation and `onComplete` not called on way back, and `onComplete({mode:'import'})` plus
