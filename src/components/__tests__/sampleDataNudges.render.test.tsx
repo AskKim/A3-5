@@ -8,6 +8,7 @@
  */
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SampleDataNudges } from '../SampleDataNudges';
 import { SampleDataNotice } from '../SampleDataNotice';
@@ -298,5 +299,82 @@ describe('SampleDataNotice removal menu', () => {
     render(<SampleDataNotice snapshot={snapshot} />);
     expect(screen.queryByRole('button', { name: /choose a species or all/i })).toBeNull();
     expect(screen.queryByRole('menu')).toBeNull();
+  });
+});
+
+describe('SampleDataNotice adds one species per press', () => {
+  const twoEmptySpecies = makeEmptySnapshot({
+    speciesProfiles: [
+      makeSpeciesProfile('Rabbit'),
+      makeSpeciesProfile('Goat'),
+      makeSpeciesProfile('Alpaca'),
+    ],
+    animals: [
+      makeAnimal('seed-rabbit-1', { species: 'Rabbit' }),
+      makeAnimal('seed-rabbit-2', { species: 'Rabbit' }),
+    ],
+  });
+
+  it('names the next empty species on the button and loads only that species', () => {
+    const onLoadSampleData = vi.fn();
+    render(
+      <SampleDataNotice snapshot={twoEmptySpecies} onLoadSampleData={onLoadSampleData} />
+    );
+
+    const addGoat = screen.getByRole('button', { name: 'Add Goat sample data' });
+    expect(screen.queryByRole('button', { name: 'Explore more' })).toBeNull();
+    fireEvent.click(addGoat);
+
+    expect(onLoadSampleData).toHaveBeenCalledTimes(1);
+    expect(onLoadSampleData).toHaveBeenCalledWith(['Goat']);
+  });
+
+  it('keeps the count and the remove rows in step after two presses', async () => {
+    const addedRecords: Record<string, number> = { Goat: 3, Alpaca: 4 };
+    function StatefulNotice() {
+      const [snap, setSnap] = useState(twoEmptySpecies);
+      return (
+        <SampleDataNotice
+          snapshot={snap}
+          onRemoveAllSampleData={vi.fn()}
+          onRemoveSpeciesSampleData={vi.fn()}
+          onLoadSampleData={(speciesNames) => {
+            setSnap((current) => ({
+              ...current,
+              animals: [
+                ...current.animals,
+                ...speciesNames.flatMap((name) =>
+                  Array.from({ length: addedRecords[name] ?? 0 }, (_, index) =>
+                    makeAnimal(`seed-${name.toLowerCase()}-${index + 1}`, { species: name })
+                  )
+                ),
+              ],
+            }));
+          }}
+        />
+      );
+    }
+    render(<StatefulNotice />);
+
+    expect(screen.getByText(/Sample data: 2 records across 1 species/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Add Goat sample data' }));
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Add Alpaca sample data' })).toBeTruthy()
+    );
+    expect(screen.getByText(/Sample data: 5 records across 2 species/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Alpaca sample data' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: /^Add .+ sample data$/ })).toBeNull()
+    );
+    expect(screen.getByText(/Sample data: 9 records across 3 species/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /choose a species or all/i }));
+    const items = screen.getAllByRole('menuitem').map((item) => item.textContent ?? '');
+    expect(items).toHaveLength(4);
+    expect(items[0]).toMatch(/Remove Rabbit sample data2$/);
+    expect(items[1]).toMatch(/Remove Goat sample data3$/);
+    expect(items[2]).toMatch(/Remove Alpaca sample data4$/);
+    expect(items[3]).toMatch(/Remove all sample data9$/);
   });
 });
