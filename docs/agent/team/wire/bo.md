@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 11:16 CST — bo
+
+- Did: walked every empty state on the 2026-12-15 production audit build at 390x844 and 1280x900: 32 states across 11 screens, 24 pass and 8 fail, with 66 screenshots; three branches could not be reached and are listed with reasons
+- Ref: docs/agent/findings/EMPTY_STATES_2026-12-15.md; commits 3182abba4..f10efa855 on branch freebuff/c0eb7b9fbcc9b2ceeb790594; no code, gate, ceiling or count changed
+- Do not repeat: the eight failing empty states wait for Kim's copy ruling (animal parent slots, Reports generic report table, Economics ledger and Mileage filter blame, Per Litter and Per Animal margins, hidden FFA naming, Settings calendar zero-dated-tasks); do not turn this look-and-record walk into a copy fix
+
 ### 2026-12-15 09:57 CST — bo
 
 - Did: Refreshed the stale delete expectation in src/components/__tests__/componentsRoutesAndPanelsTailResiduals.test.tsx after the Shows delete-refusal fix (56b6e153e): the test clicks Remove Spring ARBA Show on a fixture holding a placement, award, judge note, 2 legs, a certificate number, a certificate, a points entry and a show note; SpeciesShowsList correctly refuses that delete and shows one inline role=alert sentence naming every loss, so the test now asserts onDeleteShow is not called and the exact alert sentence; no app code changed.
