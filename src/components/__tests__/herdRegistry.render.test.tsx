@@ -1022,6 +1022,31 @@ describe('HerdScreen first-animal door', () => {
     expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
     expect(screen.queryByRole('dialog', { name: /Register Rabbit/ })).toBeNull();
   });
+
+  it('leaves the herd count and list unchanged when the register form opens and closes without saving', async () => {
+    window.sessionStorage.clear();
+    const harness = renderHerd({ logs: [], roster: [] });
+    const selectedStatus = () => {
+      const select = screen.getByLabelText('Herd status') as HTMLSelectElement;
+      return select.options[select.selectedIndex]?.textContent ?? '';
+    };
+
+    expect(selectedStatus()).toBe('Active (0)');
+    expect(screen.getByText('No rabbit in your herd yet. Add the first one to start.')).toBeTruthy();
+    expect(rowNames()).toEqual([]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Register First Rabbit' }));
+    const dialog = await screen.findByRole('dialog', { name: /Register Rabbit/ }, { timeout: 5_000 });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: /Register Rabbit/ })).toBeNull());
+
+    expect(selectedStatus()).toBe('Active (0)');
+    expect(screen.getByText('No rabbit in your herd yet. Add the first one to start.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Add Rabbit/ })).toBeNull();
+    expect(rowNames()).toEqual([]);
+    expect(harness.onSaveAnimal).not.toHaveBeenCalled();
+  });
 });
 
 describe('HerdScreen pedigree-cards gate', () => {
