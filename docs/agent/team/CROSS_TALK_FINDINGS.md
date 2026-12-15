@@ -12,6 +12,12 @@ Newest first. Add an item whenever the shared system costs us work. No app chang
 
 Keep each item in four lines: `What broke`, `Reproduce`, `Cost`, `What we did`. Do not delete an item when the system changes; add a line saying it is fixed and where.
 
+### 2026-12-14 — a lowering of a budget ceiling can be undone by the merge driver
+
+- What broke: `.gitattributes` gives `scripts/chunk-budget.json` the `merge=budget` driver, and that driver keeps the LARGER number per key when both sides changed it (`Math.max` in `scripts/merge-chunk-budget.mjs`), so a ceiling ratchets up and a later landing can silently undo a lowering.
+- Reproduce: with the driver defined by `npm run prepare`, lower one key on a branch (today: keeper 372, dev preview 373), raise the same key on `origin/main`, then `git merge origin/main` on the branch — the file comes back at the larger number, with no conflict and no failing gate, so the lowering is gone from the merge commit. Today's lowering survived only because the branch was rebased first.
+- Cost: an inherited raise that nobody chose, hidden inside a merge commit, in the one file the rules say must never move by accident. Recorded here, not fixed: the driver is still the only safe answer for two chats re-recording the same numbers at once, so changing it is its own decision.
+
 ### 2026-12-13 09:45 — two landings in the same minute
 
 - What broke: two chats each added a wire entry at the same moment, so `npm run land` quarantined twice on a conflict in `docs/agent/team/WIRE.md` (the second attempt also in `LANDED.md`). Two `failed-*` branches, no work lost.

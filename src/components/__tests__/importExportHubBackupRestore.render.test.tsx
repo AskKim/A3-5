@@ -502,6 +502,72 @@ describe('restore preview and commit', () => {
     expect(onImportJson).not.toHaveBeenCalled();
   });
 
+  it('puts focus on the refusal sentence itself, so the reason is where the keyboard stands', async () => {
+    const onImportJson = vi.fn(async () => undefined);
+    vi.mocked(inspectBackupArchiveOffThread).mockRejectedValueOnce(new Error('not a backup'));
+    renderHub({ initialSection: 'imports', onImportJson });
+
+    fireEvent.change(firstFileInput(), {
+      target: {
+        files: [new File(['{"nope":true}'], 'bad-backup.json', { type: 'application/json' })],
+      },
+    });
+
+    const alert = await screen.findByRole('alert');
+    await waitFor(() => expect(document.activeElement).toBe(alert));
+    expect(alert.getAttribute('tabindex')).toBe('-1');
+    expect(alert.textContent).toMatch(/bad-backup\.json/);
+    // Still actable from there: the merge door is the next focusable in document order.
+    const merge = screen.getByRole('button', { name: /Merge \(\.JSON \/ \.ZIP\)/ });
+    expect(
+      alert.compareDocumentPosition(merge) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(onImportJson).not.toHaveBeenCalled();
+  });
+
+  it('brings the inspector confirm row into view and sends Cancel back to the door that opened it', async () => {
+    const onImportJson = vi.fn(async () => undefined);
+    const scrollIntoView = vi.fn();
+    const originalScrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
+    try {
+      renderHub({ initialSection: 'imports', onImportJson });
+      const replaceInput = document.querySelectorAll('input[type="file"]')[1] as HTMLInputElement;
+      fireEvent.change(replaceInput, {
+        target: {
+          files: [
+            new File(['{"animals":[],"settings":{}}'], 'old-phone-backup.json', {
+              type: 'application/json',
+            }),
+          ],
+        },
+      });
+
+      const region = await screen.findByRole('region', {
+        name: /Pre-Restore Archive Inspector/i,
+      });
+      const confirm = within(region).getByRole('button', {
+        name: /Confirm & Replace Workspace Data/i,
+      });
+      // The confirm row is scrolled into view when the preview opens: at 390 it sat below the fold.
+      await waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
+      expect(
+        scrollIntoView.mock.instances.some((element) =>
+          (element as HTMLElement).contains(confirm)
+        )
+      ).toBe(true);
+
+      fireEvent.click(within(region).getByRole('button', { name: 'Cancel' }));
+      expect(screen.queryByRole('region', { name: /Pre-Restore Archive Inspector/i })).toBeNull();
+      expect(document.activeElement).toBe(
+        screen.getByRole('button', { name: /Restore \/ Replace \(\.JSON \/ \.ZIP\)/ })
+      );
+      expect(onImportJson).not.toHaveBeenCalled();
+    } finally {
+      Element.prototype.scrollIntoView = originalScrollIntoView;
+    }
+  });
+
   it('still calls a file that starts like a backup and stops partway half a backup', async () => {
     const onImportJson = vi.fn(async () => undefined);
     vi.mocked(inspectBackupArchiveOffThread).mockRejectedValueOnce(
