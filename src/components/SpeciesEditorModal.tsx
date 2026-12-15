@@ -40,7 +40,7 @@ import {
 import { describeMilestoneOffset } from '../domain/taskMaster';
 import { listEarNumberClashGroups } from '../domain/animalConflicts';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
-import { DialogShell } from './DialogShell';
+import { DialogScrollBody, DialogShell } from './DialogShell';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 
 /**
@@ -472,7 +472,8 @@ export function SpeciesEditorModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5 scrollbar-themed">
+        <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0">
+          <DialogScrollBody className="p-6" contentClassName="space-y-5">
           {!isEditing && (
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
@@ -1426,6 +1427,7 @@ export function SpeciesEditorModal({
               </button>
             </div>
           </div>
+          </DialogScrollBody>
         </form>
       </div>
     </DialogShell>

@@ -160,7 +160,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <h2 className="font-display text-xl font-semibold">
-              {speciesProfile.name} Pairing &amp; Cage-Side Logger
+              {speciesProfile.name} Pairing &amp; Breeding Notes
             </h2>
             <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
               Select or quick-type a {speciesProfile.maleLabel} and {speciesProfile.femaleLabel} to{' '}
@@ -431,8 +431,8 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
 
           <input
             type="text"
-            aria-label="Cage-side breeding notes"
-            placeholder="Cage-side notes (e.g. 2 fall-offs at 7:15 AM)"
+            aria-label="Breeding notes"
+            placeholder="Breeding notes (e.g. 2 fall-offs at 7:15 AM)"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"

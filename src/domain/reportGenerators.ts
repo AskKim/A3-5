@@ -195,9 +195,7 @@ export function generateSpeciesReport(
 function buildReportBody(ctx: ReportContext): ReportBody {
   const { speciesProfile, filter, referenceDateIso, animalById } = ctx;
 
-  const spShows = ctx.snapshot.shows.filter((s) =>
-    isSameSpecies(s.species, speciesProfile.name)
-  );
+  const spShows = ctx.speciesShows;
 
   const matchesFilter = (animal: Animal | undefined): boolean =>
     matchesAudienceFilter(animal, filter, speciesProfile, referenceDateIso);

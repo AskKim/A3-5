@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 10:22 CST — chats (chat: freebuff-add-form-scroll-cue-1)
+
+- Did: Fixed ADD-FORM-SCROLL-CUE-1 on the shared dialog shell: DialogScrollBody shows quiet More below / More above pills at the cut edge of a scrolling dialog body and hides them at the ends, AnimalEditorModal and the other long-form shells use it, and useKeyboardInset plus the sheet CSS now fit the visual viewport band above the iOS Safari keyboard (100% of the overlay's padded band, offsetTop padding, focused-field reveal).
+- Ref: Red-first tests: animalEditor.render scroll-cue tests and useKeyboardInset offset/focusin tests failed 3 before the fix and pass after; focused dialog suites 173 passed plus 23 passed; npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:gates PASS; browser checked at 390x844 and 1280x900 plus simulated 344px keyboard inset.
+- Do not repeat: Nothing blocks; landing through the Merge Train; Kim should re-check Add Rabbit on her iPhone Safari.
+- Chat: freebuff-add-form-scroll-cue-1
+
 ### 2026-12-15 08:48 CST — chats (chat: freebuff-share-android-1)
 
 - Did: Fixed SHARE-ANDROID-1 on the Pedigree Share Web Page path: when navigator.share and navigator.canShare exist, the share sheet is always tried even if canShare answers false for the .htm file (Android Chrome), a cancel stays a cancel, and a real error saves the page with a clear line that it was not shared, so it was saved instead; tests named SHARE-ANDROID-1 fail before the fix and pass after, and the phone-width browser look shows the fallback line under the toolbar.

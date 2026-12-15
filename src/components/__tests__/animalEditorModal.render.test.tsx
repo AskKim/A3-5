@@ -244,6 +244,20 @@ describe('AnimalEditorModal weight unit', () => {
   });
 });
 
+describe('AnimalEditorModal breed picker', () => {
+  it('saves a custom breed typed into the Breed field', async () => {
+    const { onSave } = renderEditor();
+    fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Custom Kit' } });
+    const breed = screen.getByRole('combobox', { name: 'Breed' });
+    fireEvent.change(breed, { target: { value: 'Silver Fox Cross' } });
+    expect(breed.getAttribute('aria-expanded')).toBe('true');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0].breed).toBe('Silver Fox Cross');
+  });
+});
+
 describe('AnimalEditorModal photos', () => {
   it('stages the optimized photos, reports the savings and removes one again', async () => {
     optimizer.optimizeImageFile.mockImplementation(async (file: File) => optimizedPhoto(file.name));

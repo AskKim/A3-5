@@ -100,6 +100,51 @@ describe('AnimalEditorModal', () => {
     expect(form?.contains(save)).toBe(true);
   });
 
+  it('shows a quiet cue when the Add Rabbit form continues below or above', () => {
+    renderEditor(null);
+    const form = screen.getByRole('dialog').querySelector('form');
+    const body = form?.querySelector<HTMLElement>('.overflow-y-auto');
+    expect(body).not.toBeNull();
+    if (!body) return;
+    let scrollTop = 0;
+    Object.defineProperty(body, 'clientHeight', { configurable: true, value: 420 });
+    Object.defineProperty(body, 'scrollHeight', { configurable: true, value: 1100 });
+    Object.defineProperty(body, 'scrollTop', {
+      configurable: true,
+      get: () => scrollTop,
+      set: (value: number) => {
+        scrollTop = value;
+      },
+    });
+
+    fireEvent.scroll(body);
+    expect(screen.getByText('More below')).toBeTruthy();
+    expect(screen.queryByText('More above')).toBeNull();
+
+    scrollTop = 680;
+    fireEvent.scroll(body);
+    expect(screen.queryByText('More below')).toBeNull();
+    expect(screen.getByText('More above')).toBeTruthy();
+
+    scrollTop = 0;
+    fireEvent.scroll(body);
+    expect(screen.getByText('More below')).toBeTruthy();
+    expect(screen.queryByText('More above')).toBeNull();
+  });
+
+  it('hides the scroll cue when the form fits without scrolling', () => {
+    renderEditor(null);
+    const body = screen.getByRole('dialog').querySelector<HTMLElement>('.overflow-y-auto');
+    expect(body).not.toBeNull();
+    if (!body) return;
+    Object.defineProperty(body, 'clientHeight', { configurable: true, value: 500 });
+    Object.defineProperty(body, 'scrollHeight', { configurable: true, value: 500 });
+
+    fireEvent.scroll(body);
+    expect(screen.queryByText('More below')).toBeNull();
+    expect(screen.queryByText('More above')).toBeNull();
+  });
+
   it('creates a new animal with the forced sex', async () => {
     const { onSave } = renderEditor(null);
     fireEvent.change(screen.getByLabelText('Animal Name *'), {
