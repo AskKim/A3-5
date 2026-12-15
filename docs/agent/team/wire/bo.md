@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 21:19 CST — bo
+
+- Did: Row W3 of workorder-spaghetti-shape-residuals: read the four named files before any change. ClientCrmScreen's three draft helpers (centsToInputString, parseInputToCents, buildEmptyClientDraft) were byte-identical to client-crm/crmTypes.ts (extracted bodies compared by script: true for all three; the plan note that they differ was stale), and its three draft interfaces, three tab/filter unions and unused RemovedProps copied crmTypes' declarations; all copies deleted and imported from crmTypes. BreedingCalendarModalProps copied the panel's seven props; BreedingCalendarPanelProps is now exported and the modal adds isOpen/onClose on Pick<BreedingCalendarPanelProps, ...>. No new module, edge or dependency. Seen: tsc 0; nine CRM/Breeding render suites 190 tests pass; browser at 390 opened Client CRM (heading, tabs, New Reservation with SA-0001 and empty money fields, New Client with ten fields) and the Breeding Calendar modal (Breeding Calendar — Rabbit, December 2026 grid, closes); build 0; verify:chunks PASS; audit:docs 0 findings; verify:gates PASS.
+- Ref: Row W3 of docs/plans/workorder-spaghetti-shape-residuals.yaml is DONE in f3935b6bb; next_action says every remaining row waits on a person; state page docs/agent/state/spaghetti-w3-copied-prop-shapes.md; claim cf605b3 released
+- Do not repeat: Kim: W1 waits on Buffy's go-ahead (queue row decision-w1-store-split); W2 (dead exports), W4 (where the identical helpers live) and W7 (which body wins for the divergent helpers) wait on the owner's choice. No open row in this plan can be taken by a chat without one of those answers.
+
 ### 2026-12-14 21:17 CST — bo
 
 - Did: Wrote docs/agent/findings/STORAGE_WRITTEN_VS_HELD_2026-12-15.md and changed the Storage Stress label to 'Bytes written by this run (includes rewrites)'. The code reading holds: src/storage/writeAccounting.ts adds the full SQLite image bytes at webSqliteAdapter.ts persistToDiskLocked on every save; storageStressRun.ts writes four tables per batch, so a 10-batch Find the edge run adds up to 40 full-image exports. On Kim's Galaxy A16 Chrome run (dev preview base /A3-5/, tip 6a825bf7) the page read 1.3 GiB written and 27,231 rows in 123.2 s while navigator.storage.estimate() read 170 MB held: write amplification, not a leak. Added the docs/README.md row and updated the two page test expectations.
