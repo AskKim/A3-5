@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 15:32 CST — chats (chat: freebuff/e4af52e3cf4f90dbb5e4a4b9)
+
+- Did: Fixed SETUP-HEADING-STACK-1 on Getting Started step 1: removed the second display heading "Name your farm" and put one plain sentence under the page heading: "Name your farm so it appears on your dashboard and printed pedigrees, and you can change it any time in Settings." Added red-first tests for the single heading and the explanation line; steps, order, fields and saving unchanged.
+- Ref: Land SETUP-HEADING-STACK-1 through the merge train; tsc, touched tests, verify:gates and build green, verify:chunks PASS; browser look at 390x844 and 1280x900.
+- Do not repeat: Nothing.
+- Chat: freebuff/e4af52e3cf4f90dbb5e4a4b9
+
 ### 2026-12-15 14:57 CST — chats (chat: show-leg-saves-1)
 
 - Did: Reworked C10 for SHOW-LEG-SAVES-1: the care panel now has a 44 px tall Earned Official Show Leg (+1 leg) button with the current leg count beside it. A tap saves one Show / Leg entry, shows the shared ActionNotice with the new count for its 6 s minimum, refuses in the same place with the reason and 'The leg was not added.' when the animal has no breed or storage refuses, and disables while saving so a double tap adds one leg. Red-first tests cover saved, refused, missing-breed and double-tap; seen on the built app at 390x844 and 1280px with Shows and E-Legs switched on by local override.
