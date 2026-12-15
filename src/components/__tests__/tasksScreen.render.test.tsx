@@ -14,7 +14,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TasksScreen } from '../TasksScreen';
-import { todayDateIso } from '../../domain/models';
+import { formatReadableDate, todayDateIso } from '../../domain/models';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import {
   makeAnimal,
@@ -161,6 +161,42 @@ describe('Tasks screen', () => {
     expect(screen.getByText('Clover health check')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Clover' })).toBeTruthy();
     expect(screen.getByText('Sold')).toBeTruthy();
+  });
+
+  it('names overdue, today, completed and no-date rows in words beside the colour', () => {
+    const today = todayDateIso();
+    const overdueDate = '2020-01-01';
+    renderScreen({
+      tasks: [
+        task({ id: 'overdue-1', title: 'Order feed', dueDateIso: overdueDate }),
+        task({ id: 'today-1', title: 'Feed Briar', dueDateIso: today }),
+        task({ id: 'done-1', title: 'Groom Briar', dueDateIso: overdueDate, completed: true }),
+        task({ id: 'nodate-1', title: 'Check first aid kit', dueDateIso: '' }),
+      ],
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
+
+    const rowOf = (title: string) =>
+      screen.getByText(title).parentElement?.parentElement as HTMLElement;
+
+    expect(
+      within(rowOf('Order feed')).getByText(`Overdue: ${formatReadableDate(overdueDate)}`)
+    ).toBeTruthy();
+    expect(
+      within(rowOf('Feed Briar')).getByText(`Today: ${formatReadableDate(today)}`)
+    ).toBeTruthy();
+    expect(within(rowOf('Groom Briar')).getByText('Completed')).toBeTruthy();
+    expect(within(rowOf('Check first aid kit')).getByText('No due date')).toBeTruthy();
+
+    expect(
+      within(rowOf('Order feed')).getByRole('button', { name: 'Complete Order feed (Overdue)' })
+    ).toBeTruthy();
+    expect(
+      within(rowOf('Feed Briar')).getByRole('button', { name: 'Complete Feed Briar (Today)' })
+    ).toBeTruthy();
+    expect(
+      within(rowOf('Groom Briar')).getByRole('button', { name: 'Reopen Groom Briar (Completed)' })
+    ).toBeTruthy();
   });
 
   it('starts the next chore with no linked animal and today as its due date', async () => {

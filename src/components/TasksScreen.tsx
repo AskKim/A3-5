@@ -49,12 +49,29 @@ const FILTERS: ReadonlyArray<{ id: TaskFilter; label: string }> = [
   { id: 'all', label: 'All' },
 ];
 
-function dueTone(task: WorkspaceTask): string {
+function dueTone(task: WorkspaceTask, todayIso: string): string {
   if (task.completed) return 'text-[var(--workspace-muted)]';
   if (!task.dueDateIso) return 'text-[var(--workspace-muted)]';
-  if (task.dueDateIso < todayDateIso()) return 'text-[var(--workspace-danger)] font-semibold';
-  if (task.dueDateIso === todayDateIso()) return 'text-[var(--workspace-sage)] font-semibold';
+  if (task.dueDateIso < todayIso) return 'text-[var(--workspace-danger)] font-semibold';
+  if (task.dueDateIso === todayIso) return 'text-[var(--workspace-sage)] font-semibold';
   return 'text-[var(--workspace-muted)]';
+}
+
+function dueLabel(task: WorkspaceTask, todayIso: string): string {
+  if (!task.dueDateIso) return 'No due date';
+  const date = formatReadableDate(task.dueDateIso);
+  if (task.completed) return date;
+  if (task.dueDateIso < todayIso) return `Overdue: ${date}`;
+  if (task.dueDateIso === todayIso) return `Today: ${date}`;
+  return `Due ${date}`;
+}
+
+function statusWordFor(task: WorkspaceTask, todayIso: string): string {
+  if (task.completed) return 'Completed';
+  if (!task.dueDateIso) return '';
+  if (task.dueDateIso < todayIso) return 'Overdue';
+  if (task.dueDateIso === todayIso) return 'Today';
+  return '';
 }
 
 export function TasksScreen({
@@ -67,6 +84,7 @@ export function TasksScreen({
   onDeleteTask,
 }: TasksScreenProps) {
   const { speciesProfile, tasks, activeAnimals, breedings, herdById } = activeData;
+  const todayIso = todayDateIso();
   const [filter, setFilter] = useState<TaskFilter>('open');
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -224,12 +242,15 @@ export function TasksScreen({
         ) : (
           visible.map((task) => {
             const linkedStatus = linkedStatusFor(task);
+            const statusWord = statusWordFor(task, todayIso);
             return (
             <div key={task.id} className="p-3 sm:px-4 flex flex-wrap items-start gap-2.5">
               <button
                 type="button"
                 onClick={() => onToggleTaskCompleted(task)}
-                aria-label={task.completed ? `Reopen ${task.title}` : `Complete ${task.title}`}
+                aria-label={`${task.completed ? 'Reopen' : 'Complete'} ${task.title}${
+                  statusWord ? ` (${statusWord})` : ''
+                }`}
                 aria-pressed={task.completed}
                 className="min-h-[32px] min-w-[32px] inline-flex items-center justify-center text-[var(--workspace-sage)]"
               >
@@ -250,8 +271,13 @@ export function TasksScreen({
                   {task.title}
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                  <span className={`font-mono ${dueTone(task)}`}>
-                    {task.dueDateIso ? formatReadableDate(task.dueDateIso) : 'No due date'}
+                  {task.completed && (
+                    <span className="px-1.5 py-0.5 rounded border border-[var(--workspace-border)] bg-[var(--workspace-subtle)] font-semibold text-[var(--workspace-ink)]">
+                      Completed
+                    </span>
+                  )}
+                  <span className={`font-mono ${dueTone(task, todayIso)}`}>
+                    {dueLabel(task, todayIso)}
                   </span>
                   <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] border border-[var(--workspace-border)]">
                     {task.category}
