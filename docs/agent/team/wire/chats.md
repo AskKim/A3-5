@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-14 20:40 CST — chats (chat: freebuff-print-preview-1)
+
+- Did: Fixed PRINT-PREVIEW-1: the print preview panel now fills the screen height, the toolbar controls stay on one row, the document fits the preview width by default and refits on width changes, the blank template options share one row on wide screens, and a mouse wheel over the sheet scrolls the preview box. Printed output and print styles unchanged; change sits in the lazy preview components; tests and browser checks done at 390, 1008 and 1366 widths.
+- Ref: Land this branch through the merge train; verify:gates, build, verify:chunks and bundle budget are checked before landing.
+- Do not repeat: Nothing.
+- Chat: freebuff-print-preview-1
+
 ### 2026-12-14 19:11 CST — chats (chat: herd-age-filter-exclusive)
 
 - Did: Herd chip row now reads as two labelled facets, Sex and Age; the age chips Kits, Juniors and Adults add up to the Active total from one age rule the list shares.
