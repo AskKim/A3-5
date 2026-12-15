@@ -1,0 +1,46 @@
+SPDX-FileCopyrightText: 2024-2026 AskKim
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Empty states — 2026-12-15 browser walk
+
+**Last-Edited Timestamp:** 2026-12-15
+
+## PART 1 — FOR HUMANS
+
+An empty state is what a screen or panel shows when it has nothing to list. A good one says two things: why it is empty, and what to do next. This page records every empty state I could reach in the production app, in headless Chromium at 390 × 844 and 1280 × 900.
+
+I changed no code, no gate, no ceiling and no count. This is a look-and-record job.
+
+**The count so far:** 4 empty states on Herd. 0 fail.
+
+### Herd
+
+Reached on a fresh Rabbit-only workspace with the empty setup option, then one Doe (`Juniper`, `ESW-001`) saved for the filter and search states. Herd is an active module in the keeper build.
+
+| # | State and how I reached it | Exact words on screen | Verdict | Screenshots |
+| --- | --- | --- | --- | --- |
+| 1 | Empty herd: fresh workspace, Herd. | `No rabbit in your herd yet. Add the first one to start.` + `Register First Rabbit` | **Pass.** Names the cause and gives the first action. | [390](../state/empty-states-2026-12-15/01-herd-empty-390.png) · [1280](../state/empty-states-2026-12-15/01-herd-empty-1280.png) |
+| 2 | Archived list empty: fresh workspace, Herd status `Archived (0)`. | `No rabbit has been archived yet. Retired, sold and deceased records show here.` + `+ Add Rabbit` | **Pass.** Says what is missing and what will appear here; the add door stays on screen. | [390](../state/empty-states-2026-12-15/02-herd-archived-empty-390.png) · [1280](../state/empty-states-2026-12-15/02-herd-archived-empty-1280.png) |
+| 3 | Filter with no match: one Doe saved, `Bucks (0)` chip selected. | `No rabbit records match this filter.` | **Pass.** Names the filter cause; the selected `Bucks (0)` chip and the `Does (1)` chip are on screen, so the next control is visible. | [390](../state/empty-states-2026-12-15/03-herd-filter-no-match-390.png) · [1280](../state/empty-states-2026-12-15/03-herd-filter-no-match-1280.png) |
+| 4 | Search with no match: one Doe saved, search `zzz`. | `No rabbit records match this filter.` + `Clear Search “zzz”` | **Pass.** Names the search result and gives a clear button. | [390](../state/empty-states-2026-12-15/04-herd-search-no-match-390.png) · [1280](../state/empty-states-2026-12-15/04-herd-search-no-match-1280.png) |
+
+## PART 2 — FOR AI / DEVELOPERS
+
+### Method
+
+- Tree: `AskKim/A3-5`, branch `freebuff/c0eb7b9fbcc9b2ceeb790594`, starting `origin/main` `bf3d06f7662f8d6d80401c8722b752758d40b684`.
+- Build: `GITHUB_REPOSITORY=AskKim/A3-5 DEV_PAGES_REPO=AskKim/A3-5 PEDIGREE_HIDDEN_AUDIT=1 npm run build`, exit 0. The audit build ships the hidden modules so their screens can be opened.
+- Serve: `vite preview` on `http://127.0.0.1:3019/`.
+- Browser: headless Chromium through Playwright, `serviceWorkers: 'block'`, viewport `390 × 844` and `1280 × 900`. Each screenshot is a viewport shot after scrolling the named empty state into view.
+- Workspace: onboarding name `Empty States Walk`, Rabbit only, `empty` setup mode. No sample data.
+- Module overrides: browser-local `pedigree.dev.moduleStatusOverrides.v1` set to `shows`, `e-legs`, `reports`, `economics`, `admin` active. Settings also turns `calendar` active. Economics turns `youth-4h-books` active and leaves `youth-ffa-books` hidden.
+- Navigation: client-side `history.pushState({pedigreeRoute: r}, '', pathname)` plus a `popstate` event. Full reloads on hidden routes were avoided because they can trip the startup crash-loop guard.
+- One Doe is saved through the real Add Rabbit form for states that need a record. No fixture or direct store write is used.
+- Source anchors: `src/components/herd/HerdListCard.tsx` (empty herd, filter and search copy), `src/components/HerdScreen.tsx` (status select and filter chips).
+
+### Counts
+
+| Screen | States | Pass | Fail |
+| --- | --- | --- | --- |
+| Herd | 4 | 4 | 0 |
+| **Total so far** | **4** | **4** | **0** |
