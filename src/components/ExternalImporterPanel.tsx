@@ -50,14 +50,29 @@ export function ExternalImporterPanel(props: ExternalImporterPanelProps) {
           <div className="font-semibold text-[var(--workspace-ink)]">
             Import receipt — {importReceipt.platformName}
           </div>
-          <p className="font-mono tabular-nums text-[var(--workspace-ink)]">
-            Rows added: {importReceipt.rowsAdded} · Rows matched: {importReceipt.rowsMatched} ·
-            Rows skipped: {importReceipt.rowsSkipped}
+          <p className="text-[var(--workspace-ink)]">
+            Came in: {importReceipt.rowsRead} animal row{importReceipt.rowsRead === 1 ? '' : 's'}
+            {' '}from a {importReceipt.fileRows}-row file.
           </p>
-          {importReceipt.rowsAdded === 0 && importReceipt.rowsMatched > 0 && (
-            <p className="text-[var(--workspace-muted)]">
-              Every row in this file already exists in your herd.
-            </p>
+          <p className="text-[var(--workspace-ink)]">
+            Already in your herd: {importReceipt.rowsMatched} matched existing animal
+            {importReceipt.rowsMatched === 1 ? '' : 's'}.
+          </p>
+          <p className="text-[var(--workspace-ink)]">
+            {importReceipt.rowsAdded === 1 ? 'New animal added' : 'New animals added'}:{' '}
+            {importReceipt.rowsAdded}.
+          </p>
+          <p className="text-[var(--workspace-muted)]">
+            Left out: {importReceipt.rowsSkipped} row{importReceipt.rowsSkipped === 1 ? '' : 's'}{' '}
+            —{' '}
+            {importReceipt.rowsSkipped === 0
+              ? 'every row had an animal name or ear tag.'
+              : importReceipt.rowsSkipped === 1
+                ? 'no animal name or ear tag, so it was skipped.'
+                : 'no animal name or ear tag, so they were skipped.'}
+          </p>
+          {importReceipt.sampleRemovedNote && (
+            <p className="text-[var(--workspace-muted)]">{importReceipt.sampleRemovedNote}</p>
           )}
           <button
             type="button"

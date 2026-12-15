@@ -1011,6 +1011,23 @@ export default defineConfig(() => {
                 priority: 13,
               },
               {
+                // `BackControl` (NAV-UNIFY-1) is one shared control imported by eight keeper screens.
+                // Left on its own rolldown made it its own chunk and added ten static edges (eight
+                // importers plus the icon and React chunks), pushing the dev preview over its edge
+                // ceiling once the tree also carries main's later work. It rides with the two shared
+                // notice components instead: `ActionNotice` and `SaveFailureNotice` are both lazy
+                // shared notices, their importers overlap almost completely (every `ActionNotice`
+                // importer already loads `SaveFailureNotice`), and `SaveFailureNotice` already
+                // imports the React vendor chunk. `saveFailureScope` has `SaveFailureNotice` as its
+                // only importer and rides along so it does not split into a chunk of its own. The
+                // arrow is inlined so no icon edge is added for `BackControl`. Net effect: one fewer
+                // chunk and fewer static edges than the tree had before the back control, no boot
+                // byte (all four modules are lazy).
+                name: 'ActionNotice',
+                test: /[\\/]src[\\/]components[\\/](?:ActionNotice|BackControl|SaveFailureNotice)\.tsx$|[\\/]src[\\/]components[\\/]saveFailureScope\.ts$|[\\/]src[\\/]utils[\\/]useActionNotice\.ts$/,                includeDependenciesRecursively: false,
+                priority: 13,
+              },
+              {
                 // The sample herd, its purge tool and the database health analyzer: lazy-only code.
                 // Every door to them is an `await import()` (Getting Started, Reload Sample Data,
                 // Diagnostics, the pre-restore inspector), so this chunk loads only when a keeper

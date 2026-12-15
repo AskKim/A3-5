@@ -183,4 +183,22 @@ describe('describePlatformImportComplete — the sentence a keeper reads', () =>
       'HerdBoss import complete: 1 new animal (1 parent link), 1 weight saved on the animals, 0 breedings, 0 care journal entries'
     );
   });
+
+  it('names the matched rows when the write added no new animals', () => {
+    expect(
+      describePlatformImportComplete(
+        'Spreadsheet importer',
+        {
+          animals: 0,
+          parentLinks: 0,
+          weights: 0,
+          breedings: 0,
+          careJournalEntries: 0,
+        },
+        293
+      )
+    ).toBe(
+      'Spreadsheet importer import complete: 293 rows matched to animals already in your herd; no new animals added'
+    );
+  });
 });

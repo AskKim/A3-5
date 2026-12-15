@@ -437,8 +437,27 @@ function countOf(count: number, one: string, many: string): string {
  */
 export function describePlatformImportComplete(
   platformName: string,
-  gained: PlatformImportGained
+  gained: PlatformImportGained,
+  matchedExisting = 0
 ): string {
+  if (gained.animals === 0 && matchedExisting > 0) {
+    const extra: string[] = [];
+    if (gained.parentLinks > 0) {
+      extra.push(countOf(gained.parentLinks, 'parent link', 'parent links'));
+    }
+    if (gained.weights > 0) {
+      extra.push(`${countOf(gained.weights, 'weight', 'weights')} saved on the animals`);
+    }
+    if (gained.breedings > 0) extra.push(countOf(gained.breedings, 'breeding', 'breedings'));
+    if (gained.careJournalEntries > 0) {
+      extra.push(countOf(gained.careJournalEntries, 'care journal entry', 'care journal entries'));
+    }
+    return (
+      `${platformName} import complete: ${countOf(matchedExisting, 'row', 'rows')} ` +
+      `matched to animals already in your herd; no new animals added` +
+      `${extra.length > 0 ? `; ${extra.join(', ')}` : ''}`
+    );
+  }
   return (
     `${platformName} import complete: ${countOf(gained.animals, 'new animal', 'new animals')} ` +
     `(${countOf(gained.parentLinks, 'parent link', 'parent links')}), ` +
