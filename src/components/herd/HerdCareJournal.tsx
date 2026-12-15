@@ -136,12 +136,14 @@ export function HerdCareJournal({
   const journalEntryLabel = `${activeAnimalLogs.length} ${
     activeAnimalLogs.length === 1 ? 'entry' : 'entries'
   }`;
+  const showLegsEnabled = isAppRouteEnabled('shows') || isAppRouteEnabled('e-legs');
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-semibold">
-            Weights, Show Legs &amp; Care Journal ({journalEntryLabel})
+            {showLegsEnabled ? 'Weights, Show Legs & Care Journal' : 'Weights & Care Journal'} (
+            {journalEntryLabel})
           </h3>
         </div>
 
@@ -156,7 +158,7 @@ export function HerdCareJournal({
               Health Wikis &amp; Vet PDFs
             </button>
           )}
-          {onCompareGrowthForAnimals && (
+          {isAppRouteEnabled('growth') && onCompareGrowthForAnimals && (
             <button
               type="button"
               onClick={() => onCompareGrowthForAnimals([activeAnimal.id])}
@@ -267,14 +269,16 @@ export function HerdCareJournal({
               onChange={(e) => setLogTitle(e.target.value)}
               className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
             />
-            <label className="flex items-center gap-2 px-2">
-              <input
-                type="checkbox"
-                checked={logShowLeg}
-                onChange={(e) => setLogShowLeg(e.target.checked)}
-              />
-              <span>Earned Official Show Leg (+1 leg) — saved with this entry</span>
-            </label>
+            {showLegsEnabled && (
+              <label className="flex items-center gap-2 px-2">
+                <input
+                  type="checkbox"
+                  checked={logShowLeg}
+                  onChange={(e) => setLogShowLeg(e.target.checked)}
+                />
+                <span>Earned Official Show Leg (+1 leg) — saved with this entry</span>
+              </label>
+            )}
           </div>
           <input
             type="text"

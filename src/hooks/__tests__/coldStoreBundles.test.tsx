@@ -161,7 +161,7 @@ describe('Archived herd bundles', () => {
     expect(snapshot?.careLogs.map((l) => l.id)).toEqual(['log-1']);
     expect(archives.remove).toHaveBeenCalledWith('archive-1');
     expect(view.result.current.statusMessage).toBe(
-      'Restored 2 animal(s), 1 photo(s), and 1 care log(s) from the cold store.'
+      'Restored 2 animal(s), 1 photo(s), and 1 care log(s).'
     );
   });
 
@@ -208,7 +208,7 @@ describe('Archived herd bundles', () => {
     expect(await adapter.loadSnapshot()).toEqual(before);
     expect(archives.remove).not.toHaveBeenCalled();
     expect(view.result.current.statusMessage).toBe(
-      'Archived herd bundle could not be loaded or verified.'
+      'The offloaded animals could not be loaded or verified.'
     );
   });
 
@@ -223,7 +223,7 @@ describe('Archived herd bundles', () => {
     });
 
     expect(view.result.current.errorMessage).toBe(
-      'Could not restore archived herd bundle: corrupt zip'
+      'Could not restore offloaded animals: corrupt zip'
     );
   });
 
@@ -252,7 +252,7 @@ describe('Archived herd bundles', () => {
 
     expect(files.downloadBlob).not.toHaveBeenCalled();
     expect(view.result.current.statusMessage).toBe(
-      'Cold-store bundle file not found in the cold store.'
+      'The saved offload file could not be found in this browser.'
     );
   });
 
@@ -270,7 +270,7 @@ describe('Archived herd bundles', () => {
     expect(stub?.offloadedAtIso).toBe('');
     expect(snapshot?.animals.find((a) => a.id === 'live-1')?.offloadedColdKey).toBeUndefined();
     expect(archives.remove).toHaveBeenCalledWith('archive-1');
-    expect(view.result.current.statusMessage).toBe('Deleted cold-store bundle from the cold store.');
+    expect(view.result.current.statusMessage).toBe('Deleted the offloaded animals from this browser.');
   });
 
   it('reports a failed archive delete and keeps the stub link', async () => {
@@ -282,7 +282,7 @@ describe('Archived herd bundles', () => {
     });
 
     expect(view.result.current.errorMessage).toBe(
-      'Could not delete archived herd bundle: archive is read-only'
+      'Could not delete offloaded animals: archive is read-only'
     );
     expect(view.result.current.snapshot?.animals[0].offloadedColdKey).toBe('archive-1');
   });

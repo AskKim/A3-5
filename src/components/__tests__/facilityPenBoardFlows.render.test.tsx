@@ -12,7 +12,7 @@
  */
 
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildFacilityBoardModel } from '../../domain/facilityBoard';
 import type { Animal, CageLocation, WorkspaceTask } from '../../domain/models';
 import { todayDateIso } from '../../domain/models';
@@ -117,6 +117,11 @@ function renderBoard(over: Partial<BoardProps> = {}) {
 
 const text = () => document.body.textContent ?? '';
 
+beforeEach(() => {
+  // These cases exercise feed-lot links, Low Feed filtering and the feed ledger controls.
+  FORCED_MODULES.add('feed');
+});
+
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
@@ -125,6 +130,18 @@ afterEach(() => {
 });
 
 describe('FacilityPenBoard — filters and grouping', () => {
+  it('hides the Low Feed filter, feed rollup and feed controls when feed is hidden', () => {
+    HIDDEN_MODULES.add('feed');
+    renderBoard();
+
+    expect(screen.getByRole('button', { name: /All\s*\(3\)/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Low Feed/ })).toBeNull();
+    expect(screen.queryByText(/Linked Feedlot Inventories/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Open Feed Ledger' })).toBeNull();
+    expect(screen.queryByText('18% Show Pellet (Bin A)')).toBeNull();
+    expect(screen.queryByLabelText('Increase feed stock for R-1')).toBeNull();
+  });
+
   it('shows the five filter chips with their live counts and the section picker', () => {
     renderBoard();
     expect(screen.getByRole('button', { name: /All\s*\(3\)/ })).toBeTruthy();

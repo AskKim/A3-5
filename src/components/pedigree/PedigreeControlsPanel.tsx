@@ -2,13 +2,13 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The pedigree explorer: browse five to eight generations of ancestry for one species.
+ * PART 1 — FOR HUMANS: The pedigree explorer: browse three to eight generations of ancestry for one species.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Interactive 5- to 8-Generation Pedigree Tree Explorer (`Pedigree`).
+ * Interactive 3- to 8-Generation Pedigree Tree Explorer (`Pedigree`).
  *
  * Strictly scoped to `activeData.speciesProfile.name`. Features:
- * - 5/6/7/8-gen depth selector (five is the floor for every device; three is kept for a QR code)
+ * - 3/4/5/6/7/8-gen depth selector, always offering the generation currently drawn
  * - Native two-finger pinch-to-zoom (`touch-action: none`) + pan & +/- zoom controls (20%–200%)
  * - Active-first parent linking with optional "Include Archived" toggle
  * - Optional primary animal photo embedding in exported formal `.HTM` / PDF pedigrees
@@ -32,6 +32,8 @@ import {
   Animal,
   formatSexForSpecies,
   isAnimalArchived,
+  normalizePedigreeGenerationDepth,
+  type PedigreeGenerationDepth,
 } from '../../domain/models';
 
 import {
@@ -91,6 +93,18 @@ export type PedigreeControlsPanelProps = Pick<
 export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
   const { animals, coi, compact, conflictsByAnimalId, generations, handleOpenBlankTemplateModal, handleOpenPrintModal, handleSelectRootFromDropdown, hasVisibleGenotypes, herdById, isArbaFlagOverlayActive, onChangeGenerations, onIgnoreConflicts, onOpenAnimalInHerd, onRestoreConflictAlert, onToggleIncludePhotoOnPedigree, printHydrating, settings, slots, speciesProfile, subject, subjectPrimaryPhoto, subjectShowSummary, treeAnalysis, zoom } = props;
   const drawnGenerations = resolveDrawnPedigreeGenerations(generations);
+  const generationOptions: PedigreeGenerationDepth[] = Array.from(
+    { length: MAX_DRAWN_PEDIGREE_GENERATIONS - MIN_DRAWN_PEDIGREE_GENERATIONS + 1 },
+    (_, index) =>
+      normalizePedigreeGenerationDepth(
+        MIN_DRAWN_PEDIGREE_GENERATIONS + index,
+        MIN_DRAWN_PEDIGREE_GENERATIONS
+      )
+  );
+  if (!generationOptions.includes(drawnGenerations)) {
+    generationOptions.push(drawnGenerations);
+    generationOptions.sort((a, b) => a - b);
+  }
   // Live animals first; archived ones keep their place in the picker but are announced by the group
   // label, so the same state is not read twice from the option text.
   const activeAnimals = animals.filter((animal) => !isAnimalArchived(animal));
@@ -209,14 +223,14 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
 
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex flex-wrap items-center p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-              {([5, 6, 7, 8] as const).map((g) => (
+              {generationOptions.map((g) => (
                 <button
                   key={g}
                   type="button"
                   aria-pressed={drawnGenerations === g}
                   onClick={() => onChangeGenerations(g)}
                   className={`min-h-[34px] px-2.5 sm:px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap ${
-                    generations === g
+                    drawnGenerations === g
                       ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
                       : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                   }`}
@@ -272,14 +286,6 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                 {2 ** generations} ancestors).
               </>
             )}
-          </div>
-        )}
-
-        {generations < MIN_DRAWN_PEDIGREE_GENERATIONS && (
-          <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-3 py-2 text-[11px] text-[var(--workspace-muted)]">
-            <strong className="text-[var(--workspace-ink)]">Five generations is the floor:</strong>{' '}
-            this chart draws five. Shorter drawings are not made for any device, because five is the
-            lowest depth most keepers notice.
           </div>
         )}
 

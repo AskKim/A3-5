@@ -74,12 +74,13 @@ const optimizerState = vi.hoisted(() => ({
 // The health library and both sync modules are switched off in the shipped build; this case
 // exercises their Settings launchers and notices next to the others, so they are forced on here.
 const FORCED_ON = new Set(['healthReference', 'p2p-sync', 'cloud-sync']);
+const FORCED_OFF = new Set<string>();
 vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
   return {
     ...actual,
     isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
-      FORCED_ON.has(id) ? true : actual.isModuleEnabled(config, id),
+      FORCED_OFF.has(id) ? false : FORCED_ON.has(id) ? true : actual.isModuleEnabled(config, id),
   };
 });
 
@@ -151,6 +152,7 @@ const pendingBackup: BackupStatusEvaluation = {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  FORCED_OFF.clear();
   // A sandbox override is browser-local state: clear it so one test cannot switch a module on for the next.
   clearSandboxModuleOverrides();
   resetSandboxModuleOverridesCache();
@@ -335,7 +337,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
 
   it('reports the OPFS storage model when the vault is available', () => {
     renderScreen({ opfsSupported: true });
-    expect(screen.getByText('SQLite + OPFS Vault')).toBeTruthy();
+    expect(screen.getByText('SQLite + local files')).toBeTruthy();
   });
 
   it('states only the real uses of contact details and the real export scope', () => {
@@ -382,7 +384,7 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
 
     const alert = screen.getByRole('alert', { name: 'External Backup Status Alert' });
     expect(alert.textContent).toContain('Changes since your last backup');
-    expect(alert.textContent).toContain('0 local vault snapshots');
+    expect(alert.textContent).toContain('0 local backup snapshots');
 
     fireEvent.click(within(alert).getByRole('button', { name: /Open Backup Hub/ }));
     expect(onOpenImportExportHub).toHaveBeenCalledWith('backup');
@@ -435,6 +437,22 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
 
     expect(screen.queryByRole('button', { name: 'Help Guides' })).toBeNull();
     expect(onOpenHelpDocs).not.toHaveBeenCalled();
+  });
+
+  it('hides the Developer launcher when development is hidden', () => {
+    setSandboxModuleOverride('development', 'hidden');
+    const onOpenDevelopment = vi.fn();
+    renderScreen({ onOpenDevelopment });
+
+    expect(screen.queryByRole('button', { name: 'Developer' })).toBeNull();
+    expect(onOpenDevelopment).not.toHaveBeenCalled();
+  });
+
+  it('does not name calendar alerts in the header when ics-calendar is hidden', () => {
+    setSandboxModuleOverride('ics-calendar', 'hidden');
+    renderScreen();
+
+    expect(screen.queryByText(/calendar alerts/)).toBeNull();
   });
 
   it('pauses cloud sync on a tripped breaker and retries on request', async () => {
@@ -508,12 +526,13 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
   });
 
   it('lists only shortcuts whose screens are enabled, with an honest count', () => {
-    renderScreen();
+    renderScreen({ onOpenImportExportHub: vi.fn(), onOpenHealthReference: vi.fn() });
     openSection('Backup & Shortcuts');
 
     const section = screen
       .getByRole('heading', { name: /Backup, Sync, Install & Shortcuts/ })
       .closest('section') as HTMLElement;
+    expect(within(section).getByRole('heading', { name: 'Backup, Sync & Health Library' })).toBeTruthy();
     expect(section.textContent).toContain('8 shortcuts');
     expect(within(section).queryByText("Judge's Notebook")).toBeNull();
     expect(within(section).queryByText('Reports')).toBeNull();
@@ -521,7 +540,7 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
 
     setSandboxModuleOverride('judge', 'active');
     resetSandboxModuleOverridesCache();
-    renderScreen();
+    renderScreen({ onOpenImportExportHub: vi.fn(), onOpenHealthReference: vi.fn() });
     openSection('Backup & Shortcuts');
 
     const activeSection = screen
@@ -530,6 +549,25 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
     expect(activeSection.textContent).toContain('9 shortcuts');
     expect(within(activeSection).getByText("Judge's Notebook")).toBeTruthy();
     expect(within(activeSection).queryByText('Reports')).toBeNull();
+  });
+
+  it('names only the modules present in section 6 headings and subtitle', () => {
+    FORCED_OFF.add('p2p-sync');
+    FORCED_OFF.add('cloud-sync');
+    FORCED_OFF.add('healthReference');
+    renderScreen({ onOpenImportExportHub: vi.fn(), onOpenHealthReference: vi.fn() });
+    openSection('Backup & Shortcuts');
+
+    const heading = screen.getByRole('heading', { name: 'Backup, Install & Shortcuts' });
+    const section = heading.closest('section') as HTMLElement;
+    expect(screen.queryByText(/Backup, Sync, Install & Shortcuts/)).toBeNull();
+    expect(within(section).getByRole('heading', { name: 'Backup' })).toBeTruthy();
+    expect(section.textContent).not.toContain('Multi-device transfer status');
+    expect(section.textContent).not.toContain('Backup, Sync & Health Library');
+    expect(within(section).queryByRole('button', { name: /Health Wikis & Vet PDFs/ })).toBeNull();
+    expect(section.textContent).toContain(
+      'Backup hub, offline Home Screen setup, and keyboard shortcuts'
+    );
   });
 });
 
@@ -687,6 +725,20 @@ describe('SettingsAndSyncScreen calendar connection', () => {
       (screen.getByRole('button', { name: /Export 0 Open Tasks \(\.ICS\)/ }) as HTMLButtonElement)
         .disabled
     ).toBe(true);
+  });
+
+  it('keeps calendar import but hides the task-only controls when tasks is hidden', () => {
+    setSandboxModuleOverride('tasks', 'hidden');
+    resetSandboxModuleOverridesCache();
+    renderScreen({ onExportTasksToCalendar: vi.fn() });
+    openSection('Calendar & Alarms');
+
+    expect(screen.getByText('Calendar import — incoming')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Review a calendar file/ })).toBeTruthy();
+    expect(screen.queryByText(/open dated tasks? available/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /Export .*Open Tasks/ })).toBeNull();
+    expect(screen.queryByLabelText('Automatically send newly added tasks to calendar')).toBeNull();
+    expect(screen.queryByText('Task Naming Conventions')).toBeNull();
   });
 
   it('keeps Connect disabled without a client id, then forwards the configured one', async () => {

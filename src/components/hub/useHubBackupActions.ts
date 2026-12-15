@@ -113,7 +113,7 @@ function skippedPhotoNote(count: number | undefined): string {
 function unreadableColdStoreNote(count: number | undefined): string {
   const skipped = count ?? 0;
   if (skipped <= 0) return '';
-  return ` · ${skipped} cold-store bundle${skipped === 1 ? '' : 's'} skipped (could not be read)`;
+  return ` · ${skipped} offloaded animal backup${skipped === 1 ? '' : 's'} skipped (could not be read)`;
 }
 
 /**

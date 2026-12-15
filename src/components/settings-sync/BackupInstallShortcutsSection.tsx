@@ -47,6 +47,7 @@ import {
   InstallTapNotice,
 } from '../InstallTapNotice';
 
+import { buildBackupInstallShortcutsLabels } from './settingsSyncTypes';
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
 
 export type BackupInstallShortcutsSectionProps = Pick<
@@ -85,6 +86,18 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
   const visibleShortcutEntries = shortcutEntries.filter(
     (entry) => entry.route === undefined || isAppRouteEnabled(entry.route)
   );
+  const hasBackupHub = Boolean(onOpenImportExportHub);
+  const hasSync = peerSyncModuleEnabled || cloudFoldersEnabled;
+  const hasInstall = smartInstallEnv.kind !== 'hidden' && !desktopTauriShell;
+  const hasShortcuts = visibleShortcutEntries.length > 0;
+  const hasHealth = isAppRouteEnabled('healthReference') && Boolean(onOpenHealthReference);
+  const sectionLabels = buildBackupInstallShortcutsLabels({
+    hasBackupHub,
+    hasSync,
+    hasInstall,
+    hasShortcuts,
+    hasHealth,
+  });
 
   return (
     <>
@@ -107,15 +120,15 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                       className="font-display text-lg font-bold text-[var(--workspace-ink)] flex items-center gap-2"
                     >
                       <FolderSync className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-                      <span>Backup, Sync, Install &amp; Shortcuts</span>
+                      <span>{sectionLabels.heading}</span>
                     </h2>
                     <span className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">
-                      {totalVaultCount} vault snapshot{totalVaultCount === 1 ? '' : 's'}
-                      {smartInstallEnv.kind !== 'hidden' && !desktopTauriShell ? ' · Install available' : ''} · {visibleShortcutEntries.length} shortcuts
+                      {totalVaultCount} backup snapshot{totalVaultCount === 1 ? '' : 's'}
+                      {hasInstall ? ' · Install available' : ''} · {visibleShortcutEntries.length} shortcuts
                     </span>
                   </div>
                   <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
-                    Multi-device transfer status, offline Home Screen setup, and keyboard shortcuts
+                    {sectionLabels.subtitle}
                   </p>
                 </div>
                 <span className="inline-flex items-center shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-1">
@@ -132,14 +145,15 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                   id={`${baseId}-panel-backup_install_shortcuts`}
                   className="space-y-5 pt-4 border-t border-[var(--workspace-border)]"
                 >
-                  {/* Subsection A: Backup, Sync & Health Library */}
+                  {/* Subsection A: Backup / Sync / Health library, named only for present modules */}
+                  {sectionLabels.libraryHeading && (
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--workspace-muted)]">
-                        Backup, Sync &amp; Health Library
+                        {sectionLabels.libraryHeading}
                       </h3>
                       <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
-                        {totalVaultCount} local vault snapshot{totalVaultCount === 1 ? '' : 's'}
+                        {totalVaultCount} local backup snapshot{totalVaultCount === 1 ? '' : 's'}
                       </span>
                     </div>
 
@@ -184,9 +198,10 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                       )}
                     </div>
                   </div>
+                  )}
 
                   {/* Subsection B: Smart Home Screen Install Card */}
-                  {smartInstallEnv.kind !== 'hidden' && !desktopTauriShell && (
+                  {hasInstall && (
                     <div className="pt-4 border-t border-[var(--workspace-border)] space-y-3 text-xs">
                       <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--workspace-muted)]">
                         Install app

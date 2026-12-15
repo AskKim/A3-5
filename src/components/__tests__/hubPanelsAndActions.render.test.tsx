@@ -483,7 +483,7 @@ describe('useHubImportActions handler group', () => {
 
     expect(downloaded.binary).toHaveLength(1);
     expect(setExporterFeedback).toHaveBeenCalledWith(
-      expect.objectContaining({ message: expect.stringMatching(/HerdBoss 4-table \.ZIP bundle/) })
+      expect.objectContaining({ message: expect.stringMatching(/HerdBoss 4-table \.ZIP file/) })
     );
   });
 

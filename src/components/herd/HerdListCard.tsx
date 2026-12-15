@@ -180,7 +180,7 @@ export function HerdListCard({
                     ? 'Hard cull (terminal)'
                     : 'Soft cull (to sell)'
                   : '',
-                a.offloadedColdKey ? 'Offloaded Stub' : '',
+                a.offloadedColdKey ? 'Offloaded animal' : '',
                 a.cageLocation || '',
               ]
                 .filter(Boolean)
@@ -346,7 +346,7 @@ export function HerdListCard({
                           {getCullKind(a)
                             ? ` · ${getCullKind(a) === 'Hard' ? 'Hard cull (terminal)' : 'Soft cull (to sell)'}`
                             : ''}
-                          {a.offloadedColdKey ? ' · Offloaded Stub' : ''}
+                          {a.offloadedColdKey ? ' · Offloaded animal' : ''}
                           {a.cageLocation ? ` · ${a.cageLocation}` : ''}
                         </div>
                         {(() => {

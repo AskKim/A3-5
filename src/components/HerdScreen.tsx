@@ -132,7 +132,7 @@ const AnimalEditorModal = lazyNamedRoute<
 
 const ColdStoreModal = lazyNamedRoute<
   ComponentProps<typeof import('./ColdStoreModal')['ColdStoreModal']>
->(() => import('./ColdStoreModal'), 'ColdStoreModal', 'Cold store');
+>(() => import('./ColdStoreModal'), 'ColdStoreModal', 'Offloaded animals');
 
 const PrintPreviewModal = lazyNamedRoute<
   ComponentProps<typeof import('./PrintPreviewModal')['PrintPreviewModal']>
@@ -1366,7 +1366,7 @@ export function HerdScreen({
                 </button>
               )}
 
-              {onOpenBench && (
+              {isAppRouteEnabled('bench') && onOpenBench && (
                 <button
                   type="button"
                   onClick={onOpenBench}

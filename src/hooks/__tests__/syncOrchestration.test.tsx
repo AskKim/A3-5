@@ -614,7 +614,7 @@ describe('pre-upgrade safety backup', () => {
     // what failed, and before this the failure was dropped by `.catch(() => null)`.
     expect(result?.verified).toBe(true);
     expect(h.reportPersistenceFailure).toHaveBeenCalledWith(
-      'mirror the pre-upgrade backup into the OPFS vault',
+      'mirror the pre-upgrade backup',
       expect.any(Error)
     );
     expect(h.notify).toHaveBeenCalledWith(
@@ -647,7 +647,7 @@ describe('prune warning and herd archives', () => {
     expect(h.setPruneSyncWarning).toHaveBeenCalledWith(null);
 
     await h.actions.downloadColdStoreBundle('missing-key');
-    expect(h.notify).toHaveBeenCalledWith('Cold-store bundle file not found in the cold store.');
+    expect(h.notify).toHaveBeenCalledWith('The saved offload file could not be found in this browser.');
     expect(files.downloadBlob).not.toHaveBeenCalled();
   });
 
@@ -678,7 +678,7 @@ describe('prune warning and herd archives', () => {
     });
     expect(saved.animals[1].offloadedColdKey).toBe('other-archive');
     expect(h.reloadFromAdapter).toHaveBeenCalledTimes(1);
-    expect(h.notify).toHaveBeenCalledWith('Deleted cold-store bundle from the cold store.');
+    expect(h.notify).toHaveBeenCalledWith('Deleted the offloaded animals from this browser.');
   });
 });
 
@@ -706,7 +706,7 @@ describe('wiped-storage recovery', () => {
     opfs.list.mockResolvedValue([]);
     const empty = createHarness();
     await empty.actions.restoreLatestOpfsOnWipedRecovery();
-    expect(empty.notify).toHaveBeenCalledWith('No OPFS vault backup found to restore.');
+    expect(empty.notify).toHaveBeenCalledWith('No local backup found to restore.');
   });
 
   it('rebuilds starter herds and reports a failed rebuild', async () => {
