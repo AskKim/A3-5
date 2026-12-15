@@ -1286,6 +1286,19 @@ export function countSpeciesTestingRecords(
 }
 
 /**
+ * Counts the unedited sample animals for `speciesName` — the animal part of
+ * `countSpeciesTestingRecords`, so a sentence can say how many records are animals.
+ */
+export function countSpeciesTestingAnimals(
+  snapshot: WorkspaceSnapshot,
+  speciesName: string
+): number {
+  return snapshot.animals.filter(
+    (a) => isSameSpecies(a.species, speciesName) && isSampleRecordAnimal(a)
+  ).length;
+}
+
+/**
  * Counts all records scoped to `speciesName`.
  */
 export function countAllSpeciesRecords(

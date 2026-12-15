@@ -22,12 +22,19 @@ marker, newest first.
 
 <!-- wire:entries -->
 
-### 2026-12-15 13:38 CST — chats (chat: PEDIGREE-PREVIEW-1)
+### 2026-12-15 13:43 CST — chats (chat: PEDIGREE-PREVIEW-1)
 
 - Did: Fixed PEDIGREE-PREVIEW-1 in the Pedigree preview: opens at 4 generations by default and remembers the keeper's last chosen preview depth (3-8) in its own setting, leaving defaultGenerations and the documented floors for screen/QR/print/export unchanged; added a visible cue above the lazy branches saying how many cards are folded away, and a card legend explaining grey dashed unknown ancestors and grey faded unique ancestors; red-first tests added and existing depth-persistence pins updated.
 - Ref: Touched suites 12 files / 155 tests pass; npx tsc --noEmit exit 0; npm run verify:gates PASS 56 gates; npm run build exit 0; verify:chunks and verify:bundle-budget PASS; local Chromium look on built dist at 390x844 and 1280x900: 390 opened at 4 Gen with 15/31 cards, cue read 'More generations load on demand — 16 cards are folded away in 8 branches. Tap a + button to load them.', legend visible, choosing 6 Gen showed 112 cards folded away and reload reopened at 6 Gen, console empty.
 - Do not repeat: Nothing blocks; Kim should reload the dev app on her iPhone and re-check the pedigree preview. Port 3010 was held by another chat, so the built preview ran on 3011 with local Chromium. Scratch scripts, profile and screenshots removed; no state page.
 - Chat: PEDIGREE-PREVIEW-1
+
+### 2026-12-15 13:14 CST — chats (chat: BREED-PICKER-IOS-1)
+
+- Did: Fixed BREED-PICKER-IOS-1: the shared Breed picker on Add Rabbit Record and Bench Quick Add opens from the arrow without focusing the text box, caps at five rows with its own scroll, opens upward when it cannot fit below, stays clear of the dialog footer, keeps the list in view when a keyboard is up, and keeps typed custom-breed save and Escape. Red-first tests added; browser looked at 390x844 with a 300px simulated keyboard inset on both dialogs: five 44px rows visible, list clear of footer, arrow tap left focus off the input.
+- Ref: Lands through the Merge Train on green main; no data shape, breed list, gate or budget changed.
+- Do not repeat: Nothing blocks; Kim should re-check the arrow, the list and the footer on her iPhone Safari.
+- Chat: BREED-PICKER-IOS-1
 
 ### 2026-12-15 13:03 CST — chats (chat: KINDLE-DIALOG-2)
 

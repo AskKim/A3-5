@@ -660,6 +660,70 @@ describe('PedigreeScreen print preview modes', () => {
   });
 });
 
+describe('PRINT-SHEET-HEADER-1: pedigree print preview sheet headers', () => {
+  async function previewSheets(generations: PedigreeGenerationDepth) {
+    renderPedigree({ generations });
+    fireEvent.click(screen.getByRole('button', { name: 'Export .HTM / Print PDF' }));
+    await screen.findByRole('dialog', {
+      name: `${generations}-Generation Pedigree — ${kit.name}`,
+    });
+    const srcdoc = document.querySelector('iframe')?.getAttribute('srcdoc') ?? '';
+    const doc = new DOMParser().parseFromString(srcdoc, 'text/html');
+    return {
+      srcdoc,
+      doc,
+      sheets: Array.from(doc.querySelectorAll<HTMLElement>('.pedigree-sheet')),
+    };
+  }
+
+  it('shows both sheet labels, the same full subject header on each sheet, and a clear two-page notice', async () => {
+    const { sheets } = await previewSheets(6);
+    expect(sheets).toHaveLength(2);
+
+    const labels = sheets.map((sheet) =>
+      (sheet.querySelector('.sheet-label')?.textContent ?? '').replace(/\s+/g, ' ').trim()
+    );
+    expect(labels[0]).toContain(
+      `Sheet 1 of 2 | ${speciesProfile.maleLabel}'s Ancestry Line (Gen 2-6)`
+    );
+    expect(labels[1]).toContain(
+      `Sheet 2 of 2 | ${speciesProfile.femaleLabel}'s Ancestry Line (Gen 2-6)`
+    );
+
+    const subjectBlocks = sheets.map((sheet) => sheet.querySelector('.subject-wrap'));
+    for (const block of subjectBlocks) {
+      const text = (block?.textContent ?? '').replace(/\s+/g, ' ');
+      expect(text).toContain('Name:');
+      expect(text).toContain('Tattoo / ID:');
+      expect(text).toContain('Breed & Variety:');
+      expect(text).toContain('DOB:');
+      expect(text).toContain('Weight:');
+    }
+    expect(subjectBlocks[0]?.innerHTML.trim()).toBe(subjectBlocks[1]?.innerHTML.trim());
+
+    const titleBars = sheets.map((sheet) =>
+      (sheet.querySelector('.header')?.textContent ?? '').replace(/\s+/g, ' ').trim()
+    );
+    expect(titleBars[0]).toBe(titleBars[1]);
+
+    const notices = sheets.map((sheet) =>
+      (sheet.querySelector('.sheet-head .page-notice')?.textContent ?? '')
+        .replace(/\s+/g, ' ')
+        .trim()
+    );
+    expect(notices[0]).toBe('This pedigree is 2 pages. You need both pages.');
+    expect(notices[1]).toBe('Page 2 of 2 — the other half of this pedigree.');
+  });
+
+  it('does not claim two pages when the pedigree fits on one sheet', async () => {
+    const { srcdoc, sheets } = await previewSheets(3);
+    expect(sheets).toHaveLength(1);
+    expect(sheets[0].querySelector('.sheet-label')).toBeNull();
+    expect(sheets[0].querySelector('.page-notice')).toBeNull();
+    expect(srcdoc).not.toContain('2 pages');
+  });
+});
+
 describe('PedigreeScreen zoom surface', () => {
   it('clamps the ctrl-wheel zoom at the 200% ceiling and back down with the minus key', async () => {
     // The zoom behaviour is unchanged; the default request draws three generations.

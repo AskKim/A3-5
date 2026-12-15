@@ -12,7 +12,9 @@ import {
   formatByteSizePure,
 } from '../../domain/imageOptimizationSpec';
 import {
+  countSpeciesTestingAnimals,
   countSpeciesTestingRecords,
+  isSameSpecies,
 } from '../../domain/models';
 import type {
   ExternalImporterBindings,
@@ -62,6 +64,32 @@ export type ImportPreviewSectionProps = Pick<
 export function ImportPreviewSection(props: ImportPreviewSectionProps) {
   const { snapshot, deviceCapabilityAssessment, baseId, conflictSelections, expandedConflictIds, setExpandedConflictIds, archiveOverrides, setArchiveOverrides, showImportLifecycleList, setShowImportLifecycleList, csvColumnMapping, setCsvColumnMapping, createPlaceholdersForUnlinked, setCreatePlaceholdersForUnlinked, showDiagnostics, setShowDiagnostics, copiedReport, manualCopyDiagnostic, isImporting, importAndOptimizePhotos, setImportAndOptimizePhotos, importPreset, setImportPreset, photoProgress, notePhotoFilenames, setNotePhotoFilenames, preview, rawStagedPhotoBytes, totalContradictingFieldsCount, previewDataIntegritySummary, updateCustomSpeciesField, setFieldChoice, setAllChoicesForAnimal, setAllChoicesBulk, handleCopyDiagnostic, handleCsvColumnSelectionChange, handleCommit, hasImportableRecords } = props;
 
+  const sampleReplacementRows = preview
+    ? preview.speciesDetected
+        .map((name) => {
+          const count = countSpeciesTestingRecords(snapshot, name);
+          if (count === 0) return null;
+          const animals = countSpeciesTestingAnimals(snapshot, name);
+          return {
+            name,
+            count,
+            animals,
+            otherRecords: Math.max(0, count - animals),
+            fileAnimals: preview.animals.filter((animal) => isSameSpecies(animal.species, name))
+              .length,
+          };
+        })
+        .filter((row): row is NonNullable<typeof row> => row !== null)
+    : [];
+  const replacingSampleData = sampleReplacementRows.length > 0;
+  const hasOtherSpeciesSampleData =
+    preview !== null &&
+    snapshot.speciesProfiles.some(
+      (profile) =>
+        !preview.speciesDetected.some((name) => isSameSpecies(name, profile.name)) &&
+        countSpeciesTestingRecords(snapshot, profile.name) > 0
+    );
+
   return (
     <>
       {preview && (
@@ -75,7 +103,9 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
               <div className="text-[11px] text-[var(--workspace-muted)]">
                 {preview.parentLinksResolved} parent links
                 {preview.matchedExistingAnimalsCount > 0
-                  ? ` · ${preview.matchedExistingAnimalsCount} existing`
+                  ? ` · ${preview.matchedExistingAnimalsCount} matched existing animal${
+                      preview.matchedExistingAnimalsCount === 1 ? '' : 's'
+                    }`
                   : ''}
               </div>
             </div>
@@ -127,34 +157,35 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
           )}
 
           {/* Said before the commit, not after: an import replaces that species' sample herd. */}
-          {(() => {
-            const rows = preview.speciesDetected
-              .map((name) => ({ name, count: countSpeciesTestingRecords(snapshot, name) }))
-              .filter((row) => row.count > 0);
-            if (rows.length === 0) return null;
-            const total = rows.reduce((sum, row) => sum + row.count, 0);
-            return (
-              <div
-                role="note"
-                className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-[11px] text-[var(--workspace-ink)]"
-              >
-                <strong>Sample data will be replaced:</strong> importing{' '}
-                {rows.map((row) => row.name).join(', ')} will replace{' '}
-                {rows
-                  .map(
-                    (row) =>
-                      `${row.count.toLocaleString()} sample ${row.name} record${row.count === 1 ? '' : 's'}`
-                  )
-                  .join(', ')}{' '}
-                ({total.toLocaleString()} total). Other species keep their sample data.
-              </div>
-            );
-          })()}
+          {replacingSampleData && (
+            <div
+              role="note"
+              className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-[11px] text-[var(--workspace-ink)]"
+            >
+              <strong>Sample data will be replaced:</strong> importing{' '}
+              {sampleReplacementRows.map((row) => row.name).join(', ')} will replace{' '}
+              {sampleReplacementRows
+                .map(
+                  (row) =>
+                    `${row.count.toLocaleString()} sample ${row.name} record${row.count === 1 ? '' : 's'} (${row.animals.toLocaleString()} sample animal${row.animals === 1 ? '' : 's'} plus ${row.otherRecords.toLocaleString()} other sample record${row.otherRecords === 1 ? '' : 's'})`
+                )
+                .join(', ')}{' '}
+              with the{' '}
+              {sampleReplacementRows
+                .map(
+                  (row) =>
+                    `${row.fileAnimals.toLocaleString()} ${row.name} animal${row.fileAnimals === 1 ? '' : 's'}`
+                )
+                .join(', ')}{' '}
+              from this file.
+              {hasOtherSpeciesSampleData ? ' Other species keep their sample data.' : ''}
+            </div>
+          )}
 
 
-          <ImportMappingSection snapshot={snapshot} deviceCapabilityAssessment={deviceCapabilityAssessment} baseId={baseId} csvColumnMapping={csvColumnMapping} setCsvColumnMapping={setCsvColumnMapping} createPlaceholdersForUnlinked={createPlaceholdersForUnlinked} setCreatePlaceholdersForUnlinked={setCreatePlaceholdersForUnlinked} importAndOptimizePhotos={importAndOptimizePhotos} importPreset={importPreset} setImportPreset={setImportPreset} preview={preview} previewDataIntegritySummary={previewDataIntegritySummary} handleCsvColumnSelectionChange={handleCsvColumnSelectionChange} />
+          <ImportMappingSection snapshot={snapshot} deviceCapabilityAssessment={deviceCapabilityAssessment} baseId={baseId} csvColumnMapping={csvColumnMapping} setCsvColumnMapping={setCsvColumnMapping} createPlaceholdersForUnlinked={createPlaceholdersForUnlinked} setCreatePlaceholdersForUnlinked={setCreatePlaceholdersForUnlinked} importAndOptimizePhotos={importAndOptimizePhotos} importPreset={importPreset} setImportPreset={setImportPreset} preview={preview} previewDataIntegritySummary={previewDataIntegritySummary} handleCsvColumnSelectionChange={handleCsvColumnSelectionChange} handleCommit={handleCommit} hasImportableRecords={hasImportableRecords} isImporting={isImporting} />
 
-          <ImportReviewSection baseId={baseId} conflictSelections={conflictSelections} expandedConflictIds={expandedConflictIds} setExpandedConflictIds={setExpandedConflictIds} archiveOverrides={archiveOverrides} setArchiveOverrides={setArchiveOverrides} showImportLifecycleList={showImportLifecycleList} setShowImportLifecycleList={setShowImportLifecycleList} importAndOptimizePhotos={importAndOptimizePhotos} setImportAndOptimizePhotos={setImportAndOptimizePhotos} importPreset={importPreset} setImportPreset={setImportPreset} photoProgress={photoProgress} notePhotoFilenames={notePhotoFilenames} setNotePhotoFilenames={setNotePhotoFilenames} preview={preview} rawStagedPhotoBytes={rawStagedPhotoBytes} totalContradictingFieldsCount={totalContradictingFieldsCount} updateCustomSpeciesField={updateCustomSpeciesField} setFieldChoice={setFieldChoice} setAllChoicesForAnimal={setAllChoicesForAnimal} setAllChoicesBulk={setAllChoicesBulk} />
+          <ImportReviewSection baseId={baseId} conflictSelections={conflictSelections} expandedConflictIds={expandedConflictIds} setExpandedConflictIds={setExpandedConflictIds} archiveOverrides={archiveOverrides} setArchiveOverrides={setArchiveOverrides} showImportLifecycleList={showImportLifecycleList} setShowImportLifecycleList={setShowImportLifecycleList} importAndOptimizePhotos={importAndOptimizePhotos} setImportAndOptimizePhotos={setImportAndOptimizePhotos} importPreset={importPreset} setImportPreset={setImportPreset} photoProgress={photoProgress} notePhotoFilenames={notePhotoFilenames} setNotePhotoFilenames={setNotePhotoFilenames} preview={preview} rawStagedPhotoBytes={rawStagedPhotoBytes} totalContradictingFieldsCount={totalContradictingFieldsCount} updateCustomSpeciesField={updateCustomSpeciesField} setFieldChoice={setFieldChoice} setAllChoicesForAnimal={setAllChoicesForAnimal} setAllChoicesBulk={setAllChoicesBulk} replacingSampleData={replacingSampleData} />
 
           <ImportCommitSection showDiagnostics={showDiagnostics} setShowDiagnostics={setShowDiagnostics} copiedReport={copiedReport} manualCopyDiagnostic={manualCopyDiagnostic} isImporting={isImporting} importAndOptimizePhotos={importAndOptimizePhotos} photoProgress={photoProgress} preview={preview} handleCopyDiagnostic={handleCopyDiagnostic} handleCommit={handleCommit} hasImportableRecords={hasImportableRecords} />
         </div>

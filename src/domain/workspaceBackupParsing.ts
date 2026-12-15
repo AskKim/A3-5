@@ -491,6 +491,7 @@ export function parseWorkspaceBackupAnimals(
           if (typeof a.birthDateIso === 'string' && a.birthDateIso.trim()) invalidDates++;
           return validIsoDateOrBlank(millisToDateIso(birthMillis));
         })(),
+        weanedDateIso: validIsoDateOrBlank(a.weanedDateIso) || undefined,
         weightGrams: readWeight(a.weightGrams),
         genotype: genoArray,
         genotypeRaw: genoStr,

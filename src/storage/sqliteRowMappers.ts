@@ -507,6 +507,7 @@ export function mapSqliteAnimalRow(
     ),
     needsFixLater: Number(r.needs_fix_later) === 1 ? true : undefined,
     birthDateIso: String(r.birth_date_iso),
+    weanedDateIso: r.weaned_date_iso ? String(r.weaned_date_iso) : undefined,
     weightGrams: sanitizeNonNeg(r.weight_grams, 0),
     genotype: toSafeArray(
       safeParseJson(

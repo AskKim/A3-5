@@ -795,6 +795,93 @@ export function buildPedigreeBranchViewport(
   };
 }
 
+/** One physical sheet in a pedigree print job. */
+export interface PedigreeSheetPlan {
+  rootGen: number;
+  rootSlotIdx: number;
+  branchBanner: string;
+  pageNumber: number;
+  totalPages: number;
+}
+
+/** Formats an ancestor for a printed sheet label. */
+export function formatPedigreeSheetAncestor(
+  animal: Animal | null | undefined,
+  roleFallback: string
+): string {
+  if (!animal) return `${roleFallback} (Unknown)`;
+  return animal.tattoo ? `${animal.name} (${animal.tattoo})` : animal.name;
+}
+
+/**
+ * PRINT-SHEET-HEADER-1: the single source for how a pedigree splits across printed sheets.
+ * 3-5 generations fit one sheet; 6-7 split into the sire and dam ancestry lines; 8 splits into
+ * four grandparent quadrants. Both the direct PDF and the HTML print preview follow this plan.
+ */
+export function buildPedigreeSheetPlan(
+  depth: number,
+  speciesProfile: SpeciesProfile,
+  slotMap: Map<string, PedigreeSlot>
+): PedigreeSheetPlan[] {
+  const sp = speciesProfile;
+  if (depth <= 5) {
+    return [{ rootGen: 0, rootSlotIdx: 0, branchBanner: '', pageNumber: 1, totalPages: 1 }];
+  }
+  if (depth <= 7) {
+    const sire = slotMap.get('1:0')?.animal;
+    const dam = slotMap.get('1:1')?.animal;
+    return [
+      {
+        rootGen: 1,
+        rootSlotIdx: 0,
+        branchBanner: `Sheet 1 of 2 | ${sp.maleLabel}'s Ancestry Line (Gen 2-${depth}): ${formatPedigreeSheetAncestor(sire, sp.maleLabel)}`,
+        pageNumber: 1,
+        totalPages: 2,
+      },
+      {
+        rootGen: 1,
+        rootSlotIdx: 1,
+        branchBanner: `Sheet 2 of 2 | ${sp.femaleLabel}'s Ancestry Line (Gen 2-${depth}): ${formatPedigreeSheetAncestor(dam, sp.femaleLabel)}`,
+        pageNumber: 2,
+        totalPages: 2,
+      },
+    ];
+  }
+  const quadrantConfigs: Array<{ idx: number; label: string }> = [
+    { idx: 0, label: `Paternal Grandsire Line (${sp.maleLabel}'s ${sp.maleLabel})` },
+    { idx: 1, label: `Paternal Granddam Line (${sp.maleLabel}'s ${sp.femaleLabel})` },
+    { idx: 2, label: `Maternal Grandsire Line (${sp.femaleLabel}'s ${sp.maleLabel})` },
+    { idx: 3, label: `Maternal Granddam Line (${sp.femaleLabel}'s ${sp.femaleLabel})` },
+  ];
+  return quadrantConfigs.map((quad, qIdx) => {
+    const parentSlot = slotMap.get(`1:${quad.idx >> 1}`)?.animal;
+    const gpSlot = slotMap.get(`2:${quad.idx}`)?.animal;
+    const parentTag = quad.idx < 2 ? sp.maleLabel : sp.femaleLabel;
+    return {
+      rootGen: 2,
+      rootSlotIdx: quad.idx,
+      branchBanner: `Sheet ${qIdx + 1} of 4 | ${quad.label}: ${formatPedigreeSheetAncestor(parentSlot, parentTag)} -> ${formatPedigreeSheetAncestor(gpSlot, 'Gen 2')} (Gen 3-8)`,
+      pageNumber: qIdx + 1,
+      totalPages: 4,
+    };
+  });
+}
+
+/**
+ * PRINT-SHEET-HEADER-1: the plain header line that tells a reader both pages are needed.
+ * Empty for a one-sheet pedigree so the page count stays truthful.
+ */
+export function formatPedigreeSheetNotice(totalPages: number, pageNumber: number): string {
+  if (totalPages <= 1) return '';
+  if (totalPages === 2) {
+    return pageNumber === 1
+      ? 'This pedigree is 2 pages. You need both pages.'
+      : 'Page 2 of 2 — the other half of this pedigree.';
+  }
+  if (pageNumber === 1) return `This pedigree is ${totalPages} pages. You need all ${totalPages} pages.`;
+  return `Page ${pageNumber} of ${totalPages} — part ${pageNumber} of this pedigree.`;
+}
+
 /**
  * Returns the Generation-3 branch indices (`0..7`) that have at least one recorded Generation 4+ ancestor.
  */
