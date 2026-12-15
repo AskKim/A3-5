@@ -1461,6 +1461,15 @@
       "level": "rule",
       "status": "active",
       "where": "src/components/HerdScreen.tsx"
+    },
+    {
+      "id": "2026-12-15-tauri-v2-windows-shell-option-a-storage-loopback-oauth",
+      "decidedOn": "2026-12-15",
+      "decision": "The Windows installer is a thin Tauri v2 shell in desktop-wrapper/ that serves the existing dist/ built with `npm run build -- --base=/`, keeps Option A storage (SQLite WASM + OPFS in WebView2), and sends OAuth through the system browser with a loopback redirect URI the owner registers. Manual windows-latest workflow_dispatch builds upload the three targets and publish nothing.",
+      "why": "Tauri v2 uses the WebView2 engine already on Windows and keeps the shell small, so the React app, its rules and its screens stay unchanged in src/. Option A keeps the browser's SQLite WASM + OPFS data path and the existing portable export path, and the system-browser loopback redirect avoids a second OAuth client or any embedded secret.",
+      "level": "rule",
+      "status": "active",
+      "where": "desktop-wrapper/README.md"
     }
   ]
 }

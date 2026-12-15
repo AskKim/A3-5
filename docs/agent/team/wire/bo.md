@@ -18,6 +18,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 22:34 CST — bo
+
+- Did: Phase 1 Windows installer partial landing: Tauri v2 scaffold in desktop-wrapper/src-tauri (one window, single-instance, window-state, tray, NSIS/MSI, four bridge commands + pedigree://back-press event), manual windows-latest workflow + structure.txt entry + gitignored target/gen, decision row, OAuth loopback redirect providers, install prompts hidden in desktop-tauri, shell notification plugin path, service worker skipped in desktop-tauri. tsc pass; 105 targeted tests pass; build pass (precache 129 / 4403.58 KiB); verify:chunks PASS (109 chunks, 628 edges, 0 cycles); verify:gates PASS; verify:structure PASS; verify:decisions PASS; actionlint 1.7.7 pass.
+- Ref: Rows 5, 8, 9, 12 DONE with evidence; rows 1, 2, 3, 4, 7, 10, 11 TODO with named blockers; row 6 OWNER untouched. State page docs/agent/state/windows-installer-phase-1-2026-12-15.md; plan workorder-windows-installer claimed c6b38ff.
+- Do not repeat: No Rust/Windows toolchain here: shell build, A4 print measurement, showDirectoryPicker, OCR/camera/Back-Forward need a Windows run. Kim must add http://127.0.0.1:45871/oauth/callback to the existing Google OAuth client before sign-in can be tested.
 ### 2026-12-14 22:12 CST — bo
 
 - Did: Checked Storage Stress Detonate against Kim's A16 report and ran it on desktop Chromium 159 with a fresh profile: Detonate wrote 23,501 real rows in 5.0-18.2 s, the OPFS /db SQLite image was 112,414,720 B (107.21 MiB) while navigator.storage.estimate() read 108.76 MiB, and after Clear the file was still 112,414,720 B (estimate unchanged at 0 B on the first run, 648 KiB down after the fix). The 1,500 photos were one 4-character repeating base64 pattern (RgxARGxA...), identical in the first 65,520 of 65,536 characters; 32 MiB of it compressed to 84 KiB in IndexedDB. Fixed the generator to emit deterministic incompressible random bytes at 48 KiB per photo, dropped the 1.7x pad from the estimate (Detonate now 111 MiB), and made Clear's line say it is a whole-site estimate change, not space returned. Wrote docs/agent/findings/STORAGE_STRESS_DETONATE_WHAT_IT_PROVES_2026-12-15.md with the four numbers, four hypotheses answered and the verdict, plus README rows.

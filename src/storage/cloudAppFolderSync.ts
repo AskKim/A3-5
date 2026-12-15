@@ -613,6 +613,43 @@ function toBase64Url(bytes: Uint8Array): string {
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
+function isLoopbackCloudOAuthRedirectUri(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== 'http:' || parsed.hostname !== '127.0.0.1') return false;
+    if (!parsed.port || !/^\d+$/.test(parsed.port)) return false;
+    const port = Number(parsed.port);
+    return port >= 1 && port <= 65535;
+  } catch {
+    // Capability probe: an unparsable configured URI is ignored and the page URI is used.
+    return false;
+  }
+}
+
+/**
+ * Resolves the cloud OAuth redirect URI: the Tauri shell's configured loopback URI when the shell
+ * injects one, otherwise this page's own origin and path. A browser build is unchanged.
+ *
+ * The host probe below matches detectDesktopShellType in @engine/bridge/desktopBridgeAdapter; it is
+ * written inline here so storage-sync does not gain a static edge into the entry chunk.
+ */
+export function resolveCloudOAuthRedirectUri(): string {
+  if (typeof window === 'undefined') return '';
+  const host = window as unknown as {
+    __TAURI_INTERNALS__?: unknown;
+    __TAURI__?: unknown;
+    __PEDIGREE_DESKTOP_CONFIG__?: { oauthLoopbackRedirectUri?: string };
+  };
+  if (host.__TAURI_INTERNALS__ || host.__TAURI__) {
+    const configured =
+      typeof host.__PEDIGREE_DESKTOP_CONFIG__?.oauthLoopbackRedirectUri === 'string'
+        ? host.__PEDIGREE_DESKTOP_CONFIG__.oauthLoopbackRedirectUri.trim()
+        : '';
+    if (configured && isLoopbackCloudOAuthRedirectUri(configured)) return configured;
+  }
+  return `${window.location.origin}${window.location.pathname}`;
+}
+
 /**
  * Initiates optional client-side OAuth2 PKCE redirect (no popups / window.open,
  * no Firebase, no embedded client secret) using user-supplied OAuth Client ID.
@@ -640,7 +677,7 @@ export async function startCloudOAuthPkceRedirect(
   const stateBytes = new Uint8Array(16);
   window.crypto.getRandomValues(stateBytes);
   const state = `cpcloud_${toBase64Url(stateBytes)}`;
-  const redirectUri = `${window.location.origin}${window.location.pathname}`;
+  const redirectUri = resolveCloudOAuthRedirectUri();
 
   try {
     const ss = getSafeSessionStorage();
@@ -750,7 +787,7 @@ export async function consumeCloudOAuthPkceCallback(): Promise<{
       client_id: parsed.clientId,
       code,
       code_verifier: parsed.codeVerifier,
-      redirect_uri: parsed.redirectUri || `${window.location.origin}${window.location.pathname}`,
+      redirect_uri: parsed.redirectUri || resolveCloudOAuthRedirectUri(),
       grant_type: 'authorization_code',
     });
     const res = await fetchWithTimeout(tokenEndpoint, {
