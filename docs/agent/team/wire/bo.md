@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 11:30 CST — bo
+
+- Did: Cleared red origin/main at 1f7e23b5e (same failure as run 49600031376 on 7a003bec9): the service worker test 'answers a screen with the precached landing shell when its page is not precached' used hidden growth as a visible screen after HIDE-GROWTH-1 (246bd3f0f); commit 615f5a4a0 repoints the example to active herd with all assertions, the 200 status and landing-shell fallback kept, and no source code changed. State page docs/agent/state/red-main-service-worker-growth-2026-12-15.md and its docs/README.md row in 14437aded.
+- Ref: Red first npx vitest run src/__tests__/serviceWorker.test.ts: 1 failed / 38 passed at line 733 (expected 404 to be 200); after fix 39 passed. Full npx vitest run: 748 files passed, 1 skipped (749); 8067 tests passed, 3 skipped (8070), exit 0. npm run verify:gates on the merged tree: see the landing commit.
+- Do not repeat: Land through the Merge Train with the current main tip; no gate, ceiling, budget or count moved and no unrelated file touched.
+
 ### 2026-12-15 11:10 CST — bo
 
 - Did: Did: measured phone-width tap targets and contrast across the keeper build at 390 × 844 in headless Chromium from the production build (base /, keeper direction): 22 screen states, 246 distinct controls under 44 px (269 occurrences), 17 contrast failures (6 text and 11 placeholder, 0 icons below 3:1), screenshots saved per state, no code, gate, ceiling or count changed.
