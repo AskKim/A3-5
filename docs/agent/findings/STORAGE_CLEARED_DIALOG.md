@@ -4,8 +4,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # The "Browser Storage Cleared — Restore Your Herd?" dialog
 
 **Last-Edited Timestamp:** 2026-12-15
-**Branch:** `finding-storage-cleared` (not landed)
-**Answer:** **No, the dialog does not lose a keeper's herd.** It is a recovery screen that opens only after the main local database is already empty, missing or unreadable. It deletes nothing. A restore from the OPFS vault backup worked in a real browser and brought back all five rabbits exactly. A full browser storage clear loses everything and shows **no dialog at all** — the app opens like a new install. That silent first-run is the real gap.
+**Branch:** original finding on `finding-storage-cleared`; 2026-12-15 fix on `fix/first-run-holds-everywhere-2026-12-15`, commit `f7fe64a24`
+**Answer:** **No, the dialog does not lose a keeper's herd.** It is a recovery screen that opens only after the main local database is already empty, missing or unreadable. It deletes nothing. A restore from the OPFS vault backup worked in a real browser and brought back all five rabbits exactly. A full browser storage clear loses every browser-held copy and shows **no recovery dialog**. **Fixed 2026-12-15:** the app now lands on Home and shows Getting Started on every screen after a clear, and that first screen carries one honest sentence saying the records on this device are gone and only an exported backup kept outside the browser can bring them back.
 
 ## PART 1 — FOR HUMANS
 
@@ -14,6 +14,64 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 The dialog is not what took the five rabbits. It is what the app shows **after** the main local database was already emptied or damaged. The app's own code never clears the herd on a reload, update, restart, crash or full disk.
 
 We built the app, made a herd of five real rabbits, deleted the main database the way a browser clear would, and reloaded. The dialog appeared and said `(5 prior records)`. We pressed **Restore Latest OPFS Backup (5 animals)**. All five rabbits came back, with the same names and ear tags (`Flint NZR-501`, `Juniper NZR-502`, `Clover NZR-503`, `Kit 1 NZR-504`, `Kit 2 NZR-505`). The app said: `Restored 5 animals & 0 photos from OPFS Vault.`
+
+### 2026-12-15 finding — first run holds every screen and says what a clear means (commit `f7fe64a24`)
+
+Kim found this trap on Chrome on Android at 13:23–13:26 CST: clearing site data from the address
+bar while sitting on Breeding removed the animals, but Getting Started blocked only Home, so the
+keeper could keep using an empty workspace and see `This workspace is empty` instead of a word about
+the clear. Her report came from a **Cricket Icon 5** screenshot; the screenshots linked below are
+headless Chromium at 390 × 844 and 1280 × 900 and are **not phone proof**.
+
+**The gate rule.** `shouldShowFirstRunWizard(_route, needsGettingStarted)` in
+`src/hooks/workspaceStore/workspaceRoutes.ts` returns `needsGettingStarted` for every route;
+`firstRunLandingRoute` returns `home`; `resolveStartupLanding` in
+`src/hooks/workspaceStore/useStartupHydration.ts` applies it on boot. One rule, no per-screen checks.
+A reload straight onto `/breeding/`, `/herd/` or `/pedigree/` with an empty, uncleared first-run
+workspace lands on `/` and shows Getting Started. `src/App.tsx` was not edited.
+
+**The sentence.** `FIRST_RUN_CLEAR_NOTICE` in `src/components/GettingStartedScreen.tsx` is shown
+once on the Getting Started header:
+
+> If the browser cleared this site's data, your records on this device are gone, and you can load
+> them back only from a backup you exported and saved outside this browser.
+
+It begins with **If** so a fresh installer is not told their data was wiped, and it never claims a
+backup exists or promises recovery the app cannot do.
+
+**What survives a browser clear (measured).** Keeper build `assets/index-Drz0C5B3.js` (base `/`) in
+headless Chromium, one fresh context per width. Loaded the Rabbit sample (293 animals, 1 photo, 327
+sample records), saved a manual vault snapshot via **Import / Export Hub → Backup → Save Snapshot
+Now** (`Saved backup snapshot (293 animals, 1 photo · 15.3 KB).`, `Local Backups (4)`), opened
+Breeding (`/breeding/`), and cleared the whole origin with CDP
+`Storage.clearDataForOrigin({origin, storageTypes:'all'})` (the browser engine's whole-origin clear,
+not the Android Chrome UI and not the app's nuclear clear), then reloaded. Before: OPFS held the
+database 520,192 B, manual vault zip 15,716 B (390) / 15,721 B (1280) and vault index 571 B;
+IndexedDB held 3 rolling snapshots and 2 local sqlite files; localStorage held the `breeding` route,
+the manual backup meta, the sentinel and the old update/device stamps. After: **animals none** (boot
+log reset to two fresh empty boots, `rowCount:0`), **photos none**, **in-browser backups none** (OPFS
+only a fresh 323,584 B empty database; rolling snapshots 0; local sqlite files 1; sync outbox 0),
+**saved state none** (old route, backup meta, logical counter and device id gone; URL `/`, heading
+`Welcome to The Free Pedigree Project`), **update stamp reset** (prior-use sentinel gone; fresh
+`initializeFreshEmptyShell` epoch 1). The exact sentence was visible once; 0 dialogs, 0
+empty-workspace notice, 0 recovery-dialog words, 0 console/page errors. **Crash recovery can find
+none of it:** with the sentinel, OPFS `/backups`, `/cold` and rolling snapshots all gone,
+`detectReturningUserWipedStorage()` returns false and no recovery card appears. Only a backup
+exported outside the browser can restore the herd. The sample sentinel also had `nonTestingCount: 0`
+(sample-only records), but it is gone after the clear regardless.
+
+**Real Chrome on Android is still open.** That clear was not reproduced on a phone; a person on the
+Cricket Icon 5 should clear site data from Chrome while on Breeding, reload/reopen, record what
+lands, whether the sentence shows once, whether any animals/photos/local backups remain, whether a
+recovery dialog appears, and whether importing an exported `.ZIP`/`.JSON` restores the herd. Do not
+claim a phone result until someone does that.
+
+Screenshots (headless Chromium, not phone proof):
+[`390x844-before-clear-breeding.png`](../state/first-run-holds-2026-12-15/390x844-before-clear-breeding.png),
+[`390x844-after-clear-getting-started.png`](../state/first-run-holds-2026-12-15/390x844-after-clear-getting-started.png),
+[`1280x900-before-clear-breeding.png`](../state/first-run-holds-2026-12-15/1280x900-before-clear-breeding.png),
+[`1280x900-after-clear-getting-started.png`](../state/first-run-holds-2026-12-15/1280x900-after-clear-getting-started.png).
+Full record: [`docs/agent/state/first-run-holds-2026-12-15.md`](../state/first-run-holds-2026-12-15.md).
 
 ### What each button does
 
@@ -25,7 +83,7 @@ We built the app, made a herd of five real rabbits, deleted the main database th
 
 ### Can this happen without the keeper doing anything wrong?
 
-- **Normal browser "clear site data" / delete site data:** the browser clears the database, the backups and the little "prior use" marker together. The dialog does **not** appear. The app opens on the first-run **Getting Started** screen with 0 records and **no message** that records were cleared. We saw this in the browser. This is the real silent loss, and only a backup export kept outside the browser can recover from it.
+- **Normal browser "clear site data" / delete site data:** the browser clears the database, the backups and the little "prior use" marker together. The dialog does **not** appear. The app opens on the first-run **Getting Started** screen with 0 records. Before the 2026-12-15 fix it showed no message and Getting Started held only Home; the fix now holds every screen and shows one plain clear sentence on that first screen (above). Only a backup export kept outside the browser can recover the records.
 - **Browser eviction on a phone (iOS 7-day rule, low storage):** WebKit deletes all of the site's storage together. On iOS, an installed Home Screen app escapes the 7-day rule but not storage-pressure eviction. If everything goes together, no dialog, silent first-run. If the main database goes while the marker survives, the dialog appears.
 - **Phone restart:** no. Storage survives a restart.
 - **Full disk:** no automatic wipe. The save fails and says the quota was reached; only scratch files in `/tmp` are cleared, then one retry. The old database image is kept.
@@ -40,7 +98,7 @@ We deleted all browser storage except the marker and reloaded. The same dialog a
 
 **The dialog does not block the tag.** It deletes nothing, and restore from a surviving vault backup worked. **The tag should know about two limits:**
 
-1. A full browser storage clear shows a fresh **Getting Started** screen with no warning. The only copy that survives that is an exported backup file the keeper keeps outside the browser.
+1. A full browser storage clear loses every browser-held copy and opens a fresh **Getting Started** screen on Home; since 2026-12-15 that screen says once that records on this device are gone and shows on every route. The only copy that survives a full clear is an exported backup file the keeper keeps outside the browser.
    **What a keeper should do:** download a backup and keep it outside the browser. Open **Import / Export Hub → Backup** and press **Complete Archive (.ZIP)** or **Timestamped Full Backup (.JSON)**, then save the file in Files, Drive or another app. **Save to Vault** and **Save Snapshot to Vault Now** save only inside this browser, so they do not survive a full browser clear. If the Getting Started screen appears after a browser clear, open **Import / Export Hub** and import that backup file to bring the herd back. Installing the app to the Home Screen (**Install App**, or **Install on iOS**) also helps the phone keep its storage, but it is not a backup.
 2. The automatic OPFS vault backup is monthly. In our test it ran right after the first rabbit was saved and held **1 animal** while the herd had **5**. The rolling IndexedDB copy kept up, but it lives in the same browser storage as the database. A restore from the monthly OPFS copy alone can therefore bring back fewer animals than the keeper had.
    **What a keeper should do:** do not rely on the automatic monthly copy alone. After a big change, press **Save to Vault** on the banner or open **Import / Export Hub → Backup** and press **Save Snapshot to Vault Now** to make a fresh copy in this browser. For a copy that also survives a full browser clear, press **Complete Archive (.ZIP)** or **Timestamped Full Backup (.JSON)** and keep that file outside the browser.
