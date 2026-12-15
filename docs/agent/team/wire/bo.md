@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 13:44 CST — bo
+
+- Did: Updated the stale install-hint wording options findings page from source on main 3b3ffe9e7: risk 1 now says the Android no-prompt bar is live via App.tsx:704 calling shouldShowInstallReminder and storageProtection.ts:973-980 including isAndroid = isAndroidBrowser() at line 978 (commit 279c849a5); the current-words rows and risks 2 and 3 quote the live bar lines, the candidate (b) titles from InstallTapNotice.tsx lines 13-18 through title={hint} in PwaInstallBanner.tsx lines 100, 106 and 113, the fixed tap note, the Device Setup card copy and the Settings copy; the settled-parts section records the bar line Install app on Android with iPhone keeping Share → Add to Home Screen, Kim delegated the pick and Bo's call took the full set in commit 4810bbe73; the three candidates stay unchanged and Kim decides the words.
+- Ref: chat freebuff/d0bf3f3267f641e25107b552; findings page docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md; docs-only, no code, gate, ceiling, count or keeper-facing string changed; commit to be landed through the Merge Train.
+- Do not repeat: No wording choice changed; the three candidates stay as written and keeper-facing text is untouched; this page only.
+
 ### 2026-12-15 13:20 CST — bo
 
 - Did: Added seven decision-reports-* rows to src/domain/humanAttentionRegister.ts for the 2026-12-15 Reports and Economics keeper walk (findings 7-13): hidden-module report catalogue, ledger modal 4-H/FFA project-book field, mileage export failure alert, processed harvest Scheduled date, Rabbit hub card 4-H naming, generic empty Reports copy, and ProjectsTab one-organisation wording; extended humanAttentionRegisterPage.render.test.tsx to pin each row and its wording.
