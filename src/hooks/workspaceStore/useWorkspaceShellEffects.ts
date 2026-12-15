@@ -88,6 +88,11 @@ export function useWorkspaceShellEffects(deps: WorkspaceShellEffectsDeps): void 
           setStatusMessage('Google Calendar needs a fresh sign-in — press Connect.');
           return;
         }
+        if (result.error) {
+          setGoogleAuthConnected(false);
+          setStatusMessage(`Could not connect Google Calendar: ${result.error}`);
+          return;
+        }
         if (!result.user) return;
         setGoogleAuthConnected(true);
         setGoogleUserEmail(result.user.email || result.user.displayName || 'Google Account');

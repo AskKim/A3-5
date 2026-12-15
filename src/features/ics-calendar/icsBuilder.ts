@@ -194,6 +194,162 @@ export function buildGenericIcsCalendar(
   };
 }
 
+/** One event with full start/end values, as a fetched calendar supplies it. */
+export interface GenericIcsEventInput {
+  readonly uid?: string;
+  readonly title: string;
+  readonly description?: string;
+  readonly location?: string;
+  readonly url?: string;
+  readonly allDay?: boolean;
+  readonly startDateIso?: string;
+  readonly endDateIso?: string;
+  readonly startDateTime?: string;
+  readonly endDateTime?: string;
+}
+
+function isRealIsoDate(iso: string | undefined): iso is string {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+  const [year, month, day] = iso.split('-').map(Number);
+  const utc = new Date(Date.UTC(year, month - 1, day));
+  return (
+    utc.getUTCFullYear() === year &&
+    utc.getUTCMonth() === month - 1 &&
+    utc.getUTCDate() === day
+  );
+}
+
+function addDaysToIsoDate(iso: string, days: number): string {
+  const [year, month, day] = iso.split('-').map(Number);
+  const dt = new Date(Date.UTC(year || 1970, (month || 1) - 1, day || 1));
+  dt.setUTCDate(dt.getUTCDate() + days);
+  return `${String(dt.getUTCFullYear()).padStart(4, '0')}${String(dt.getUTCMonth() + 1).padStart(2, '0')}${String(dt.getUTCDate()).padStart(2, '0')}`;
+}
+
+interface FormattedIcsDateTime {
+  readonly value: string;
+  readonly hasZone: boolean;
+}
+
+/** Converts an RFC 3339 date-time to compact UTC (Z) or floating local iCalendar form. */
+function formatIcsDateTime(raw: string | undefined): FormattedIcsDateTime | null {
+  const value = (raw || '').trim();
+  if (!value) return null;
+  if (/(?:Z|[+-]\d{2}:?\d{2})$/.test(value)) {
+    const parsed = new Date(value);
+    if (!Number.isFinite(parsed.getTime())) return null;
+    return { value: parsed.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), hasZone: true };
+  }
+  const match = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?/.exec(value);
+  if (!match) return null;
+  return {
+    value: `${match[1].replace(/-/g, '')}T${match[2]}${match[3]}${match[4] || '00'}`,
+    hasZone: false,
+  };
+}
+
+function addMinutesToIcsDateTime(formatted: FormattedIcsDateTime, minutes: number): FormattedIcsDateTime {
+  const compact = formatted.value;
+  const year = Number(compact.slice(0, 4));
+  const month = Number(compact.slice(4, 6));
+  const day = Number(compact.slice(6, 8));
+  const hour = Number(compact.slice(9, 11));
+  const minute = Number(compact.slice(11, 13));
+  const second = Number(compact.slice(13, 15));
+  const dt = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
+  dt.setUTCMinutes(dt.getUTCMinutes() + Math.max(1, minutes));
+  const next = `${String(dt.getUTCFullYear()).padStart(4, '0')}${String(dt.getUTCMonth() + 1).padStart(2, '0')}${String(dt.getUTCDate()).padStart(2, '0')}T${String(dt.getUTCHours()).padStart(2, '0')}${String(dt.getUTCMinutes()).padStart(2, '0')}${String(dt.getUTCSeconds()).padStart(2, '0')}`;
+  return { value: formatted.hasZone ? `${next}Z` : next, hasZone: formatted.hasZone };
+}
+
+/**
+ * Builds an `.ics` from events that already carry exact start and end values: all-day events as
+ * RFC 5545 DATE values and timed events as UTC (or floating) DATE-TIME values, with explicit UIDs,
+ * escaping, 75-octet folding and CRLF line endings.
+ */
+export function buildGenericIcsCalendarFromEvents(
+  events: readonly GenericIcsEventInput[],
+  options: GenericIcsBuildOptions = {}
+): GenericIcsOutput {
+  const calName = sanitizeSingleLineText(options.calendarName || 'Calendar Export', 120);
+  const prodId = options.prodId || '-//CoreModules//CalendarFeed//EN';
+  const uidDomain = options.uidDomain || 'local.calendar';
+  const dtStamp = formatUtcStamp(options.dtStampIso);
+  const defaultDuration = options.defaultDurationMinutes ?? 30;
+
+  const lines: string[] = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    `PRODID:${prodId}`,
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    `X-WR-CALNAME:${escapeIcsText(calName)}`,
+  ];
+
+  let count = 0;
+  for (const event of events) {
+    const allDayStart = isRealIsoDate(event.startDateIso) ? event.startDateIso : undefined;
+    const timedStart = formatIcsDateTime(event.startDateTime);
+    const useAllDay = Boolean(allDayStart && (!timedStart || event.allDay));
+    if (!useAllDay && !timedStart) continue;
+
+    let dtStartLine: string;
+    let dtEndLine: string;
+    let startKey: string;
+    if (useAllDay) {
+      const startIso = allDayStart as string;
+      const candidateEnd = isRealIsoDate(event.endDateIso)
+        ? event.endDateIso
+        : addDaysToIsoDate(startIso, 1);
+      const endIso = candidateEnd > startIso ? candidateEnd : addDaysToIsoDate(startIso, 1);
+      dtStartLine = `DTSTART;VALUE=DATE:${startIso.replace(/-/g, '')}`;
+      dtEndLine = `DTEND;VALUE=DATE:${endIso.replace(/-/g, '')}`;
+      startKey = `D${startIso}`;
+    } else {
+      const start = timedStart as FormattedIcsDateTime;
+      const parsedEnd = formatIcsDateTime(event.endDateTime);
+      const end =
+        parsedEnd && parsedEnd.value > start.value
+          ? parsedEnd
+          : addMinutesToIcsDateTime(start, defaultDuration);
+      dtStartLine = `DTSTART:${start.value}`;
+      dtEndLine = `DTEND:${end.value}`;
+      startKey = `T${start.value}`;
+    }
+
+    const summary = sanitizeSingleLineText(event.title || 'Calendar Event', 180) || 'Calendar Event';
+    const suppliedUid = sanitizeSingleLineText(event.uid || '', 500);
+    const uid =
+      suppliedUid || `${sha256HexPure(`${event.title}:${startKey}`).slice(0, 16)}@${uidDomain}`;
+    count += 1;
+    lines.push('BEGIN:VEVENT');
+    lines.push(`UID:${escapeIcsText(uid)}`);
+    lines.push(`DTSTAMP:${dtStamp}`);
+    lines.push(dtStartLine);
+    lines.push(dtEndLine);
+    lines.push(`SUMMARY:${escapeIcsText(summary)}`);
+    if (event.description) {
+      lines.push(`DESCRIPTION:${escapeIcsText(sanitizePlainText(event.description, 4000))}`);
+    }
+    if (event.location) {
+      lines.push(`LOCATION:${escapeIcsText(sanitizeSingleLineText(event.location, 200))}`);
+    }
+    if (event.url) {
+      lines.push(`URL:${sanitizeSingleLineText(event.url, 500)}`);
+    }
+    lines.push('END:VEVENT');
+  }
+
+  lines.push('END:VCALENDAR');
+  const icsText = `${foldIcsContentLines(lines).join('\r\n')}\r\n`;
+  return {
+    icsText,
+    bytes: utf8StringToBytes(icsText),
+    eventCount: count,
+    suggestedFilename: `${slugifySegment(calName, 'calendar')}.ics`,
+  };
+}
+
 export function createIcsCalendarFeatureModule(): IFeatureModule<
   { calendarName?: string },
   { ready: boolean; calendarName?: string }

@@ -26,7 +26,7 @@ import { DEFAULT_CALENDAR_SYNC_SETTINGS, type WorkspaceSnapshot } from '../../do
 import type { StorageProtectionStatus } from '../../app/ports/storageProtection';
 import { resetCloudQuotaCircuitBreaker } from '../../domain/cloudAppFolderSync';
 import type { CloudSyncClientState } from '../../app/ports/cloudAppFolderSync';
-import type { GoogleCalendarEventSummary } from '@app/pedigreeCalendarClient';
+import type { GoogleCalendarDataSnapshot, GoogleCalendarEventSummary } from '@app/pedigreeCalendarClient';
 import {
   clearSandboxModuleOverrides,
   resetSandboxModuleOverridesCache,
@@ -40,6 +40,16 @@ const googleState = vi.hoisted(() => ({
   }),
   fetchEvents: vi.fn(
     async (): Promise<GoogleCalendarEventSummary[]> => []
+  ),
+  fetchAllData: vi.fn(async (): Promise<GoogleCalendarDataSnapshot> => ({ calendars: [], events: [] })),
+  shareFile: vi.fn(
+    async (_params: {
+      filename: string;
+      content: string;
+      mimeType: string;
+      title: string;
+      text?: string;
+    }): Promise<'shared' | 'downloaded' | 'cancelled'> => 'downloaded'
   ),
 }));
 
@@ -104,6 +114,12 @@ vi.mock('@app/pedigreeCalendarClient', async (importOriginal) => ({
   getGoogleCalendarAccessToken: () => googleState.token,
   setGoogleCalendarAccessToken: googleState.setToken,
   fetchUpcomingGoogleCalendarEvents: googleState.fetchEvents,
+  fetchAllGoogleCalendarData: googleState.fetchAllData,
+}));
+
+vi.mock('../../utils/webFileActions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../utils/webFileActions')>()),
+  shareTextFileOrDownload: googleState.shareFile,
 }));
 
 const storageStatus: StorageProtectionStatus = {
@@ -152,6 +168,8 @@ beforeEach(() => {
     thumbnailDataUrl: 'data:image/png;base64,BBBB',
   } as never);
   googleState.fetchEvents.mockResolvedValue([]);
+  googleState.fetchAllData.mockResolvedValue({ calendars: [], events: [] });
+  googleState.shareFile.mockResolvedValue('downloaded');
 });
 
 function snapshotWith(
@@ -733,6 +751,53 @@ describe('SettingsAndSyncScreen calendar connection', () => {
     expect(dialog.textContent).toContain('1 entry in Google Calendar · 0 matched');
     fireEvent.click(screen.getByLabelText(/Show every calendar entry/));
     expect(dialog.textContent).toContain('Palpation check');
+  });
+
+  it('downloads every Google Calendar event as an .ics and opens the import review without a file', async () => {
+    googleState.token = 'ya29.live';
+    googleState.fetchAllData.mockResolvedValue({
+      calendars: [{ id: 'primary', summary: 'Personal', primary: true }],
+      events: [
+        {
+          id: 'evt-1',
+          calendarId: 'primary',
+          calendarSummary: 'Personal',
+          summary: 'Palpation check',
+          allDay: false,
+          startDateTime: '2026-12-04T09:30:00Z',
+          endDateTime: '2026-12-04T10:00:00Z',
+        },
+      ],
+    });
+    const snapshot = snapshotWith();
+    renderScreen({
+      snapshot: {
+        ...snapshot,
+        settings: {
+          ...snapshot.settings,
+          calendarSync: { ...DEFAULT_CALENDAR_SYNC_SETTINGS, deliveryMode: 'google_calendar' as const },
+        },
+      },
+      googleAuthConnected: true,
+    });
+    openSection('Calendar & Alarms');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Download my Google Calendar (.ics)' }));
+    await waitFor(() => expect(googleState.shareFile).toHaveBeenCalledTimes(1));
+    const call = googleState.shareFile.mock.calls[0][0];
+    expect(call.filename).toBe('google-calendar.ics');
+    expect(call.content).toContain('BEGIN:VCALENDAR');
+    expect(call.content).toContain('UID:evt-1@primary');
+    expect(call.content).toContain('DTSTART:20261204T093000Z');
+    await waitFor(() =>
+      expect(screen.getByText('Saved 1 Google Calendar event as an .ics file.')).toBeTruthy()
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Import from Google Calendar…' }));
+    await waitFor(() =>
+      expect(screen.getByRole('dialog', { name: 'Import from a calendar file' })).toBeTruthy()
+    );
+    expect(googleState.fetchAllData).toHaveBeenCalledTimes(2);
   });
 
   it('writes the picked Google calendar id and name', () => {
