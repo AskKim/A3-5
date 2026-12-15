@@ -1,6 +1,7 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   bootExemptionReport,
   bootOffenders,
@@ -31,7 +32,30 @@ const FIXTURE = path.resolve(
   'fixtures',
   'hidden-boot-eager'
 );
-const ASSETS = path.join(FIXTURE, 'dist', 'assets');
+/**
+ * The fixture's two chunks are written here, not committed. `dist/` is ignored by `.gitignore`, so a
+ * clean checkout had no `dist/assets` and this suite failed the deploy workflow's `bun run test`
+ * (Deploy to GitHub Pages run 49439715549, tip `35b5afa0a`). They are the smallest build the gate can
+ * read, and they are written into a temp directory, so a test run never touches the tree and no
+ * build output is shipped in git.
+ */
+const ENTRY_FILE = 'index-aaaa1111.js';
+const JUDGE_FILE = 'JudgeNotebookScreen-bbbb2222.js';
+/** A side-effect import is the eager edge the gate must follow; `import()` would be lazy. */
+const ENTRY_SOURCE = `import"./${JUDGE_FILE}";const boot=!0;export{boot};`;
+const JUDGE_SOURCE = 'const judge=!0;export{judge};';
+
+let ASSETS = '';
+
+beforeAll(() => {
+  ASSETS = fs.mkdtempSync(path.join(os.tmpdir(), 'hidden-boot-eager-'));
+  fs.writeFileSync(path.join(ASSETS, ENTRY_FILE), ENTRY_SOURCE);
+  fs.writeFileSync(path.join(ASSETS, JUDGE_FILE), JUDGE_SOURCE);
+});
+
+afterAll(() => {
+  if (ASSETS) fs.rmSync(ASSETS, { recursive: true, force: true });
+});
 
 /** The hidden module the fixture's entry chunk pulls in, and the file the registry says it owns. */
 const HIDDEN = ['judge'] as const;
