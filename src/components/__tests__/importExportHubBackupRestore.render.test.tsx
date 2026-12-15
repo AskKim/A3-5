@@ -472,8 +472,12 @@ describe('restore preview and commit', () => {
     fireEvent.change(firstFileInput(), { target: { files: [file] } });
 
     const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toMatch(/"future-backup\.json" could not be read as a backup\./);
+    expect(alert.textContent).toMatch(
+      /"future-backup\.json" was written by a newer version of the app \(schema v99; this build reads up to v6\)\./
+    );
+    expect(alert.textContent).toMatch(/Update the app, then open the file again\./);
     expect(alert.textContent).toMatch(/Nothing in your workspace was changed\./);
+    expect(alert.textContent).not.toMatch(/could not be read as a backup/);
     // No preview stands, so there is nothing to confirm, and no write was attempted.
     expect(
       screen.queryByRole('region', { name: /Pre-Restore Archive Inspector/i })
