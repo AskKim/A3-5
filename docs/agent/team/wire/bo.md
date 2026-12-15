@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 17:57 CST — bo
+
+- Did: Measured the herd list at 390 with the 427-animal seed: one keystroke in the search was 8.5 ms of main-thread work because every visible row's carrier analysis was walked again on each of the three redraws. Kept that analysis per unchanged animal in herdSelectors (WeakMap keyed on the animal object and the herd map), so a redraw returns the same answer instead of walking the ancestors again. One keystroke 8.5 -> 5.4 ms (median of three runs each, ranges do not overlap); scroll jump and profile open unchanged.
+- Ref: Landed through the Merge Train; state page docs/agent/state/herd-list-search-keystroke.md holds before/after and the repeat command; regression test in herdSelectors.test.ts.
+- Do not repeat: Kim: the remaining cost is the list's three redraws per keystroke and 24 rows drawn for about 8 visible - both cut what a keeper sees while scrolling, so both are her decision.
+
 ### 2026-12-14 17:27 CST — bo
 
 - Did: Split the phone test list into two states per phone, after Kim's correction: 1A is the first open in the phone's own browser with nothing installed, 1B is Add to Home screen and open from the icon with whether the workspace was remembered, and steps 2 to 10 carry a tick box for each state.
