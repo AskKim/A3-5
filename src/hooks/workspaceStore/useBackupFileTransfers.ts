@@ -30,7 +30,10 @@ import type {
   PlatformImportApplySummary,
   PlatformImportPreview,
 } from '../../domain/importers/importerTypes';
-import { applyImportConflictAttentionFlags } from '../../domain/animalConflicts';
+import {
+  applyImportConflictAttentionFlags,
+  describeImportConflictCard,
+} from '../../domain/animalConflicts';
 import { hasWorkspaceDataToProtect } from '../../domain/backupStatus';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
@@ -80,99 +83,6 @@ export interface BackupFileTransfersDeps {
   setWipedRecoveryContext: (context: null) => void;
   setImportConflictAlert: (alert: ImportConflictAlertDetail | null) => void;
   setActiveSpeciesName: (name: string) => void;
-}
-
-/**
- * How many records of one collection the write added: an id the workspace already held is not a
- * new record, so a re-import of the same file answers zero.
- */
-function countNewRecordIds(
-  before: ReadonlyArray<{ id: string }>,
-  after: ReadonlyArray<{ id: string }>
-): number {
-  const seen = new Set(before.map((record) => record.id));
-  let added = 0;
-  for (const record of after) {
-    if (!seen.has(record.id)) added += 1;
-  }
-  return added;
-}
-
-/** Every collection the hub's merge button may add to; the preview names these as its records. */
-function countNewRecords(
-  before: WorkspaceSnapshot,
-  after: WorkspaceSnapshot
-): number {
-  return (
-    countNewRecordIds(before.breedings, after.breedings) +
-    countNewRecordIds(before.careLogs, after.careLogs) +
-    countNewRecordIds(before.tasks, after.tasks) +
-    countNewRecordIds(before.cages, after.cages) +
-    countNewRecordIds(before.shows, after.shows)
-  );
-}
-
-/**
- * Animals whose weight the write filled in or changed. A spreadsheet's `Weight` column becomes
- * `animal.weightGrams` and adds no care entry, so this is where a keeper's weights are counted: the
- * animals, not the file's rows, decide the number, and a re-import of the same weight adds none.
- */
-function countWeightsLanded(before: WorkspaceSnapshot, after: WorkspaceSnapshot): number {
-  const weightBefore = new Map(before.animals.map((animal) => [animal.id, animal.weightGrams]));
-  let landed = 0;
-  for (const animal of after.animals) {
-    if (animal.weightGrams <= 0) continue;
-    const was = weightBefore.get(animal.id);
-    if (was === undefined || was !== animal.weightGrams) landed += 1;
-  }
-  return landed;
-}
-
-/** Sire and dam links among the animals a snapshot holds. */
-function countParentLinks(snapshot: WorkspaceSnapshot): number {
-  const ids = new Set(snapshot.animals.map((animal) => animal.id));
-  let links = 0;
-  for (const animal of snapshot.animals) {
-    if (animal.sireId && ids.has(animal.sireId)) links += 1;
-    if (animal.damId && ids.has(animal.damId)) links += 1;
-  }
-  return links;
-}
-
-/** Parent links the write added: what the herd holds now, less what it held before. */
-function countParentLinksLanded(before: WorkspaceSnapshot, after: WorkspaceSnapshot): number {
-  return Math.max(0, countParentLinks(after) - countParentLinks(before));
-}
-
-/** What one merge added to the herd, in the numbers the import toast is allowed to print. */
-export interface PlatformImportGained {
-  readonly animals: number;
-  readonly parentLinks: number;
-  readonly weights: number;
-  readonly breedings: number;
-  readonly careJournalEntries: number;
-}
-
-function countOf(count: number, one: string, many: string): string {
-  return `${count} ${count === 1 ? one : many}`;
-}
-
-/**
- * The sentence a keeper reads after a merge. Every number is something the write added, and every
- * zero names what it is zero of in the words the screens use (`care journal`, not `logs`), so a
- * keeper is never told zero while the data moved.
- */
-export function describePlatformImportComplete(
-  platformName: string,
-  gained: PlatformImportGained
-): string {
-  return (
-    `${platformName} import complete: ${countOf(gained.animals, 'new animal', 'new animals')} ` +
-    `(${countOf(gained.parentLinks, 'parent link', 'parent links')}), ` +
-    `${countOf(gained.weights, 'weight', 'weights')} saved on the animals, ` +
-    `${countOf(gained.breedings, 'breeding', 'breedings')}, ` +
-    `${countOf(gained.careJournalEntries, 'care journal entry', 'care journal entries')}`
-  );
 }
 
 interface BackupFileTransfers {
@@ -364,7 +274,12 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
             judgeAssignments: [],
             judgeExpenses: [],
           };
-          const { mergeWorkspaceSnapshots } = await import('../../domain/syncAndExports');
+          const {
+            mergeWorkspaceSnapshots,
+            countPlatformImportGained,
+            countPlatformImportAddedRecords,
+            describePlatformImportComplete,
+          } = await import('../../domain/syncAndExports');
           const merged = mergeWorkspaceSnapshots(localAdjustedSnapshot, incoming);
           const importedIds = new Set(resolvedAnimals.map((a) => a.id));
           const flagRes = applyImportConflictAttentionFlags(merged.snapshot.animals, importedIds);
@@ -387,23 +302,13 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
           await nextPaint();
           await adapterRef.current!.replaceSnapshot(finalSnapshot);
           await reloadFromAdapter();
-          if (flagRes.alertMessage) {
-            const spNames = Array.from(
-              new Set(
-                flagRes.animals
-                  .filter((a) => flagRes.conflictedAnimalIds.includes(a.id))
-                  .map((a) => a.species)
-              )
-            );
-            setImportConflictAlert({
-              message: flagRes.alertMessage,
-              speciesNames: spNames,
-              conflictedCount: flagRes.conflictedAnimalIds.length,
-            });
+          const conflictCard = describeImportConflictCard(flagRes);
+          if (conflictCard) {
+            setImportConflictAlert(conflictCard);
             logDiagnosticEvent({
               level: 'warn',
               category: 'storage',
-              message: `${preview.platformName} import conflict alert: ${flagRes.alertMessage}`,
+              message: `${preview.platformName} import conflict alert: ${conflictCard.message}`,
             });
           }
           if (preview.speciesDetected.length === 1) {
@@ -430,13 +335,7 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
           // The counts are read from the two snapshots, so the toast and the hub report what the herd
           // gained rather than what the file offered: a second import of the same file adds nothing
           // and says so, and the weights a spreadsheet stores on the animals get their own number.
-          const gained: PlatformImportGained = {
-            animals: countNewRecordIds(currentSnapshot.animals, finalSnapshot.animals),
-            parentLinks: countParentLinksLanded(currentSnapshot, finalSnapshot),
-            weights: countWeightsLanded(currentSnapshot, finalSnapshot),
-            breedings: countNewRecordIds(currentSnapshot.breedings, finalSnapshot.breedings),
-            careJournalEntries: countNewRecordIds(currentSnapshot.careLogs, finalSnapshot.careLogs),
-          };
+          const gained = countPlatformImportGained(currentSnapshot, finalSnapshot);
           notify(
             `${describePlatformImportComplete(preview.platformName, gained)}${photoSummary}${newSpSummary}.${removedSampleNote}${
               warningNote && ` ${warningNote}`
@@ -448,7 +347,7 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
             platformName: preview.platformName,
             animalCount: gained.animals,
             weightCount: gained.weights,
-            recordCount: countNewRecords(currentSnapshot, finalSnapshot),
+            recordCount: countPlatformImportAddedRecords(currentSnapshot, finalSnapshot),
           };
         } catch (err) {
           reportPersistenceFailure(`import ${preview.platformName} data`, err);
