@@ -20,6 +20,9 @@
     "windows": {
       "nsis": {
         "installMode": "currentUser"
+      },
+      "wix": {
+        "version": "0.1.0.3"
       }
     }
   }
