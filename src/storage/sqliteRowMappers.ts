@@ -339,6 +339,10 @@ export function mapSettingsRow(
       extraSettings.lastBackupMeta && typeof extraSettings.lastBackupMeta === 'object'
         ? (extraSettings.lastBackupMeta as WorkspaceSettings['lastBackupMeta'])
         : undefined,
+    lastRestoreMeta:
+      extraSettings.lastRestoreMeta && typeof extraSettings.lastRestoreMeta === 'object'
+        ? (extraSettings.lastRestoreMeta as WorkspaceSettings['lastRestoreMeta'])
+        : undefined,
     backupReminderSnoozedUntilMs:
       typeof extraSettings.backupReminderSnoozedUntilMs === 'number' &&
       Number.isFinite(extraSettings.backupReminderSnoozedUntilMs)

@@ -17,7 +17,11 @@
  * Callers stay responsible for: serialising the restore through `enqueueStoreMutation`, decoding
  * their own file format, and anything specific to their source (the OPFS path switches species).
  */
-import { hasWorkspaceDataToProtect } from '../../domain/backupStatus';
+import {
+  buildRestoreMeta,
+  hasWorkspaceDataToProtect,
+  stripRestoredBackupBookkeeping,
+} from '../../domain/backupStatus';
 import { appPerfTimings } from '../../utils/perfTiming';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { nextPaint } from './paintBeforeWrite';
@@ -25,19 +29,7 @@ import {
   computeSnapshotChecksum, snapshotStatedValuesSurvived } from '../../domain/snapshotChecksum';
 import { invalidateSpeciesSelectorCache } from './speciesSelectors';
 
-/** Settings that must never ride along with a restored snapshot. */
-export function stripRestoredBackupBookkeeping(
-  snapshot: WorkspaceSnapshot
-): WorkspaceSnapshot {
-  return {
-    ...snapshot,
-    settings: {
-      ...snapshot.settings,
-      lastBackupMeta: undefined,
-      backupReminderSnoozedUntilMs: undefined,
-    },
-  };
-}
+export { stripRestoredBackupBookkeeping } from '../../domain/backupStatus';
 
 /** Every capability a restore source must supply to `runDestructiveRestore`. */
 export interface DestructiveRestoreDeps {
@@ -71,6 +63,8 @@ interface DestructiveRestorePlan<P extends RestorePayload> {
   missingMessage: string;
   /** Note stored on the pre-restore safety snapshot. */
   safetyNote: string;
+  /** File name and format of the backup file, when the restore came from a file. */
+  restore?: { fileName?: string; format?: 'zip' | 'sqlite' | 'json' };
   /** Source-specific work that must happen before the reload (OPFS switches species here). */
   afterReplace?: (payload: P) => void;
   successMessage: (payload: P) => string;
@@ -135,7 +129,10 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
     }
 
     deps.clearPhotoCache();
-    const replacedSnapshot = stripRestoredBackupBookkeeping(payload.snapshot);
+    const replacedSnapshot = stripRestoredBackupBookkeeping(
+      payload.snapshot,
+      buildRestoreMeta(plan.restore)
+    );
     const expectedChecksum = plan.verifyChecksum ? computeSnapshotChecksum(replacedSnapshot) : null;
     if (plan.busyMessage) {
       deps.notify(plan.busyMessage(payload));

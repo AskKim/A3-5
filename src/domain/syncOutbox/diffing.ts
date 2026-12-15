@@ -260,6 +260,7 @@ export function diffSnapshotsToSyncOperations(params: {
         nextCounter: params.nextCounter,
         ignoreFields: [
           'lastBackupMeta',
+          'lastRestoreMeta',
           'backupReminderSnoozedUntilMs',
           'autoOffloadRetiredToOpfs',
         ],

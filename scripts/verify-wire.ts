@@ -7,7 +7,9 @@
  * fails an entry that has no time, no author, no gist, no claim or no note of what waits on whom; a
  * file where an author's entry sits in somebody else's file; an author file that is not plain text; and
  * a wire that has not been written for a week while `main` moved. It also fails an entry in `chats.md`
- * with no chat label, and any entry whose chat label is a person's name.
+ * with no chat label, and any entry whose chat label is a person's name. An entry that quotes a size
+ * must name the build it was measured on (its base) and its direction (keeper, dev preview, all
+ * modules); an entry already on the wire when that rule landed is listed as legacy, not failed.
  *
  * PART 2 — FOR AI / DEVELOPERS:
  *
@@ -27,7 +29,11 @@
  *      every entry in `chats.md` also carries a chat label in its heading and on its own `Chat:` line,
  *      and no entry anywhere carries a chat label that is a person's name;
  *   5. the newest entry across all files is not older than seven days while `main` took a commit in
- *      that week, and the wire holds at least one entry.
+ *      that week, and the wire holds at least one entry;
+ *   6. an entry that quotes a size names its base and its direction in the same entry (ledger row C1).
+ *      The rule starts at `SIZE_BASE_RULE_DATE`; an entry written before it is printed as a LEGACY
+ *      line, so the older numbers stay visible without failing history nobody can edit. The first 20
+ *      legacy lines are printed; `--verbose` prints them all.
  *
  * `--dir <path>` reads another folder instead of the real wire, so a deliberately broken copy can be
  * shown failing. The index page is a separate gate: `npm run verify:wire-index`.
@@ -42,6 +48,7 @@ import {
   WIRE_AUTHORS,
   WIRE_DIR,
   entryProblems,
+  sizeClaimReport,
 } from './lib/teamWire';
 
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
@@ -110,6 +117,18 @@ function main(): void {
     problems.push(...plainTextProblems(bytes, bytes.toString('utf8'), file.file));
   }
   problems.push(...entryProblems(files, relative));
+  const sizeClaims = sizeClaimReport(files.flatMap((file) => file.entries));
+  problems.push(...sizeClaims.problems);
+  // History is listed, never failed: the rule cannot be applied backwards to entries nobody can edit.
+  const legacyLimit = process.argv.includes('--verbose') ? sizeClaims.legacy.length : 20;
+  for (const note of sizeClaims.legacy.slice(0, legacyLimit)) {
+    console.log(`[verify:wire] LEGACY ${note}`);
+  }
+  if (sizeClaims.legacy.length > legacyLimit) {
+    console.log(
+      `[verify:wire] LEGACY … ${sizeClaims.legacy.length - legacyLimit} more predate the rule; --verbose lists them all`
+    );
+  }
 
   const total = files.reduce((sum, file) => sum + file.entries.length, 0);
   if (total === 0) {

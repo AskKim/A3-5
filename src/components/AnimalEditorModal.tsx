@@ -141,7 +141,7 @@ function describeDeletedAnimal(name: string, usage: AnimalUsage | null): string 
     'animal below it',
     'animals below it'
   );
-  return `${name} is gone for good.${parts.length > 0 ? ` Changed with it: ${parts.join(', ')}.` : ' No other record was linked to it.'} Animals below it keep a parent marker. Backups: Hub → Backups.`;
+  return `${name} is gone for good.${parts.length > 0 ? ` Changed with it: ${parts.join(', ')}.` : ' No other record was linked to it.'} Animals below it keep a parent marker. Backups: Hub → System Backup.`;
 }
 
 interface AnimalEditorModalProps {

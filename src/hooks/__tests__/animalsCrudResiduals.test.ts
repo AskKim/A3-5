@@ -439,7 +439,7 @@ describe('deleteAnimalsBatchAction guards', () => {
 
     expect(deps.adapter.deleteAnimalsBatch).toHaveBeenCalledWith(['a1', 'a2']);
     expect(deps.notify).toHaveBeenCalledWith(
-      'Doe and Buck are gone for good. With them: 1 photo. Kits keep a marker. Backups: Hub → Backups.'
+      'Doe and Buck are gone for good. With them: 1 photo. Kits keep a marker. Backups: Hub → System Backup.'
     );
   });
 });

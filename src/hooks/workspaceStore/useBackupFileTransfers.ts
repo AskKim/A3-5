@@ -34,7 +34,11 @@ import {
   applyImportConflictAttentionFlags,
   describeImportConflictCard,
 } from '../../domain/animalConflicts';
-import { hasWorkspaceDataToProtect } from '../../domain/backupStatus';
+import {
+  buildRestoreMeta,
+  hasWorkspaceDataToProtect,
+  stripRestoredBackupBookkeeping,
+} from '../../domain/backupStatus';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
@@ -162,15 +166,11 @@ export async function importSqliteBytesAction(
         throw new Error('SQLite import is unavailable in this browser.');
       }
       const snap = await adapter.importRawSqliteBytes(bytes, { lightweightPhotos: true });
-      if (snap.settings.lastBackupMeta || snap.settings.backupReminderSnoozedUntilMs) {
-        const cleanedSettings = {
-          ...snap.settings,
-          lastBackupMeta: undefined,
-          backupReminderSnoozedUntilMs: undefined,
-        };
-        await adapter.saveSettings(cleanedSettings);
-        snap.settings = cleanedSettings;
-      }
+      snap.settings = stripRestoredBackupBookkeeping(
+        snap,
+        buildRestoreMeta({ format: 'sqlite' })
+      ).settings;
+      await adapter.saveSettings(snap.settings);
       await deps.clearLocalSyncAndBackupReminderState();
       deps.snapshotRef.current = snap;
       deps.setSnapshot(snap);

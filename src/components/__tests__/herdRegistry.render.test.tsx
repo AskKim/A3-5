@@ -775,6 +775,29 @@ describe('HerdScreen sample data', () => {
   });
 });
 
+describe('HerdScreen first-animal door', () => {
+  it('opens the register form on arrival when the Home door asked for it, then clears the ask', async () => {
+    window.sessionStorage.setItem('app.firstAnimalDoor.v1', 'Rabbit');
+
+    renderHerd({ logs: [], roster: [] });
+
+    expect(
+      await screen.findByRole('dialog', { name: /Register Rabbit/ }, { timeout: 5_000 })
+    ).toBeTruthy();
+    // One ask, one opening: a later visit to the empty herd keeps its own Register button.
+    expect(window.sessionStorage.getItem('app.firstAnimalDoor.v1')).toBeNull();
+  });
+
+  it('keeps the empty herd and its one Register button on a plain visit', () => {
+    window.sessionStorage.clear();
+
+    renderHerd({ logs: [], roster: [] });
+
+    expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
+    expect(screen.queryByRole('dialog', { name: /Register Rabbit/ })).toBeNull();
+  });
+});
+
 describe('HerdScreen pedigree-cards gate', () => {
   it('takes the For-Sale catalog away with the module, keeping the For Sale filter', () => {
     FORCED_MODULES.delete('pedigree-cards');

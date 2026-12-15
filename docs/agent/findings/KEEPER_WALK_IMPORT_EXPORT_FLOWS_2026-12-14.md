@@ -50,6 +50,9 @@ Replace and Merge something to differ over. The engine line read
    `Backup Recommended` / `Last: Never exported`, and Section 01 said
    `No external backup exported yet`. A keeper who just restored from a backup is told they never
    exported one.
+   **Updated 2026-12-15:** fixed in `64237bed2` — see
+   [the state page](../state/fix-kindling-empty-and-backup-restored-status.md). Status now reports
+   the restore and never claims an external backup when only a local snapshot was restored.
 2. **`Load .SQLITE File` hides what it is.** The door says `Load`, but choosing a file always goes
    to `Mode: Replace Current Workspace` with no Merge option. Nothing beside the button says it
    replaces the whole workspace.
@@ -57,6 +60,9 @@ Replace and Merge something to differ over. The engine line read
    section that says `photos, archived records and tasks travel only in the ZIP or SQLite backup`,
    and it is not restorable. The Kindling export reports success on a herd with 0 litters; the
    file is only a header. The Formal Pedigree label reads `(.HTM / PDF) (.HTM)`.
+   **Updated 2026-12-15:** the Kindling export part is fixed in `64237bed2` — see
+   [the state page](../state/fix-kindling-empty-and-backup-restored-status.md). Empty herds get
+   a plain refusal and no file; the other exporters are unchanged.
 4. **Restore warning labels are partly technical.** The core warning is plain, but `0 arch`,
    `0 dup · 0 sex · 0 health`, `net -1` and "Integrity Checks" are not explained, and "A safety
    backup ... is saved first" does not say where that copy can be found or restored.
@@ -82,11 +88,11 @@ Pre-Restore Inspector buttons. No app code changed. No keyboard-focus finding is
 | # | Result | Flow | Short reading |
 | --- | --- | --- | --- |
 | 1 | Pass, wording gap | Full backup out (`.JSON`, `.ZIP`) | Files and names right; no destination or keep-safe words |
-| 2 | Fail (backup status) | Restore / Replace with the app's own backup | Data and warning pass; status resets to `Never exported`; some labels technical |
+| 2 | Fail (backup status) — updated 2026-12-15, fixed in `64237bed2` | Restore / Replace with the app's own backup | Data and warning pass; status resets to `Never exported`; some labels technical |
 | 3 | Pass, wording gap | Merge with the same backup | Adds new, keeps local copies, skips duplicates; result wording technical and omits photo |
 | 4 | Pass | Non-backup file at Merge and Restore | Same plain refusal, workspace untouched; `Try that file again` is weak next-step copy |
 | 5 | Fail (label) | `Load .SQLITE File` | Door says `Load`; inspector says `Replace Current Workspace`; no Merge path |
-| 6 | Mixed | Exporters in 03 | Six formats exist; Handover Pack `.ZIP` and Kindling success copy can mislead; label duplication |
+| 6 | Mixed — Kindling part updated 2026-12-15, fixed in `64237bed2` | Exporters in 03 | Six formats exist; Handover Pack `.ZIP` and Kindling success copy can mislead; label duplication |
 | 7 | Pass, wording note | Photos in export and ZIP restore | ZIP restores the photo; export names counts but details are hidden |
 
 ### 1. Full backup out — the `.JSON` and the `.ZIP`: PASS on output, gap in the words
@@ -177,6 +183,12 @@ with no current export record, so the app forgot the export the keeper just rest
 1 fewer animal), and say where the safety copy is ("saved in your Backup Vault; restore it from
 Section 01"). Do not wipe the current backup history on a restore: either keep the last export
 stamp or say "Restored from backup just now" rather than `Last: Never exported`.
+
+**Updated 2026-12-15.** The backup-status part is fixed in `64237bed2`. A restore now records
+what was restored: `Restored from <file name>`, `Restored <date> (.FORMAT)`, or for a local snapshot
+`Restored from local snapshot <date>` with `Restored from a local snapshot` / `No external backup has
+been exported yet`. With no export and no restore it still says `Never exported`. The warning label
+wording remains open. Details: [state page](../state/fix-kindling-empty-and-backup-restored-status.md).
 
 ### 3. Merge with the same backup — PASS on mechanics, wording gap in what the keeper is told
 
@@ -292,9 +304,14 @@ herd. The screen reports `6 active · All built-in schemas ready`. The shared sc
   only — not a backup; cannot be restored", and the section intro should say "the Complete
   Archive (.ZIP) in Section 01".
 - **Kindling reports success on nothing.** With 0 pairings the card is enabled, writes a
-  header-only CSV, and says `Exported the kindling history to ...` with no warning. Herd Roster
+  header-only CSV, and says `Exported the kindling history to ...` with no warning.   Herd Roster
   and the other sheets warn when their scope is empty; this one does not. It should say there are
   no pairings yet and that the file is a header row only.
+  **Updated 2026-12-15.** Fixed in `64237bed2`: pressing the Kindling export on a herd with 0
+  litters now shows `Nothing to export: no litters for Rabbit yet.` (or `Nothing to export: this
+  herd has no litters yet.` for all species) and produces no file. A herd with at least one litter
+  exports the same CSV with the same success message. Details:
+  [state page](../state/fix-kindling-empty-and-backup-restored-status.md).
 - **Formal Pedigree button repeats the format and suggests a PDF.** The card heading is
   `Formal Pedigree (.HTM / PDF)`, the badge is `.HTM`, and the button is
   `Export Formal Pedigree (.HTM / PDF) (.HTM)`. The export writes `.htm`; PDF comes from the

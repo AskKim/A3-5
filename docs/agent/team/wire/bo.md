@@ -18,11 +18,35 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
-### 2026-12-14 19:48 CST — bo
+### 2026-12-14 19:55 CST — bo
 
 - Did: Settled the dev preview precache count: it is 132, not the 134 the devPreview block recorded and not 133. Lowered devPreview.precacheEntries 134 to 132 in scripts/chunk-budget.json with a precacheEntriesReason, left precacheKiB at 4439 and raised nothing. Rebuilt 8bd4b97f5 (the commit that wrote 134) and it makes 134 entries, so the record was true then; rebuilt origin/main 084655997 and it makes 132. Two entries left: import-export/index.html, excluded by 2a23169d9, and one net entry from the chunk set moving (hidden modules out, new lazy chunks in, deviceCapabilityDetector now two chunks). MEASURING.md's printed ceiling line now shows 132; state page docs/agent/state/precache-count-132-2026-12-15.md.
 - Ref: Commit a765c42af. Proof: npm run verify:bundle-budget dev preview 132 entries / 4397 KiB of the 134 / 4439 ceiling before the edit and of the 132 / 4439 ceiling after, keeper 130 / 4391 of 132 / 4488 both times; npm run build prints precache 130 entries; npx tsc --noEmit clean; npm run verify:gates PASS. No gate, allowlist, prompt, scorecard, deploy file or keep-off entry touched.
 - Do not repeat: Kim: nothing from her for this landing. Two things recorded and not fixed: the build emits deviceCapabilityDetector as two chunks and both are precached; the devPreview chunkCount record (118 against 117 measured) and boot record (29 against 26) still carry slack and were left alone.
+
+### 2026-12-14 19:52 CST — bo
+
+- Did: Fixed keeper-walk finding 5 (the sample and import first screens): the sample banner now carries one door, 'Open {species} herd', at y 243, and the import hub brings the chosen section into view so 'Merge (.JSON / .ZIP)' sits at y 392, both measured at 390 x 844 (innerHeight 844 read back); before: sample had only 'Remove sample data' at 243 with 'Open Hub' at 997, import's first door was at 1155; commit 0391d7301; red-first tests in the Home and hub render suites; entry chunk 380,907 B before and after (+379 B SampleDataNotice, +127 B ImportExportHubScreen, +29 B HomeSpeciesScreen); one new label 'Open {species} herd' is a proposal for Kim
+- Ref: Nothing; finding 4 (install hint wording) stays open and is Kim's call
+- Do not repeat: Kim's word on the new sample-banner label, and a re-walk on a keeper build
+
+### 2026-12-14 19:35 CST — bo
+
+- Did: C1 and B2 of the struggle ledger. verify:wire now fails an entry that quotes a size without its base and its direction, and prints the entries written before the rule as LEGACY lines (28 on this wire, 20 shown); the rule is sizeClaimReport in scripts/lib/teamWire.ts with SIZE_BASE_RULE_DATE 2026-12-15 and six tests. verify:plan-freshness now prints one commands line per open plan (17 plans, 191 rows) and names an open row that quotes a figure with no command beside it by file and line, both as report lines. Seen: a scratch wire copy with one bad entry failed naming bo.md:21 and exited 1; a scratch plan row was named at plan-scratch-bare-figure.yaml:4 and the gate still exited 0; the real wire PASSes with 7 author files and 107 entries; the real plans PASS; tsc 0; audit:docs 0 findings.
+- Ref: C1 and B2 of docs/plans/workorder-agent-struggle-ledger.yaml, commit 311947a3c; state pages docs/agent/state/wire-number-base-and-direction.md and docs/agent/state/plan-freshness-commands.md
+- Do not repeat: Kim: nothing for these rows. C5 stays with the Merge Train chat; C2 is deferred to alpha.4. Do not add a baseline file for the wire rule: the cutoff date is the baseline. Do not turn the bare-figure note into a failure.
+
+### 2026-12-14 19:32 CST — bo
+
+- Did: Fixed keeper-walk findings 2 and 6 (Kindling part) in 64237bed2: empty Kindling herd refused with no file; Backup Status records restore source
+- Ref: Kindling says Nothing to export on 0 litters; restored backup or local snapshot shown honestly, Never exported only when none
+- Do not repeat: Nothing for this fix; remaining walk wording items stay open.
+
+### 2026-12-14 19:32 CST — bo
+
+- Did: Fixed keeper-walk finding 2 (setup to first animal): the Home 'Register your first animal' button now leaves a one-shot ask in sessionStorage and the herd screen opens the register form on arrival, so setup to typing is one click, not two; the empty-herd door is unchanged for a later visit; entry chunk 380,923 B before and after (+247 B HerdScreen, +88 B HomeSpeciesScreen in the lazy chunks); commit 31b974315; red-first tests in the two render suites; browser re-walk at 390: Finish setup, Register your first animal, type, Save Goat -> 'Re-walk Goat (No ID) saved.'
+- Ref: Nothing; findings 4 and 5 of the same walk are still open for another branch
+- Do not repeat: Kim's re-walk on a keeper build to confirm the one-click path on a phone
 
 ### 2026-12-14 19:22 CST — bo
 
