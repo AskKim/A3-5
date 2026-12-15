@@ -472,6 +472,7 @@ describe('restore preview and commit', () => {
     fireEvent.change(firstFileInput(), { target: { files: [file] } });
 
     const alert = await screen.findByRole('alert');
+    // The app names the file and the reason, and sends the keeper to an update, not to the same file.
     expect(alert.textContent).toMatch(
       /"future-backup\.json" was written by a newer version of the app \(schema v99; this build reads up to v6\)\./
     );

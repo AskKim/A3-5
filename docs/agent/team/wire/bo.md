@@ -18,11 +18,23 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 20:09 CST — bo
+
+- Did: Fixed the red Deploy to GitHub Pages run 49439715549 on tip 35b5afa0a: the hidden-boot fixture's dist/assets was never in git (.gitignore ignores every dist/), so verifyHiddenBoot.test.ts now writes its two chunks into a temp directory in beforeAll; the same clean-checkout run found a stale restore-sentence assertion, now pinned to the app's sentence; clean clone of 99fcc5999 failed 5 tests, clean clone of 50ebe565e passed 7805; commit 50ebe565e
+- Ref: Nothing; the deploy files, budgets and keep-off list are untouched
+- Do not repeat: The next Deploy to GitHub Pages run on main, to confirm the job is green again
+
 ### 2026-12-14 20:04 CST — bo
 
 - Did: Fixed the red CI unit-test baseline on main (35b29e4c6, 35b5afa0a, 65e35b115): all four verifyHiddenBoot tests failed with ENOENT because commit 16b939aff's fixture assets under scripts/fixtures/hidden-boot-eager/dist/assets/ were ignored by .gitignore dist/ and never committed. Added a narrow .gitignore exception and committed both chunks in 46ae75784; the baseline now runs 7,787 tests with none failed.
 - Ref: commit 46ae75784 (state page 8b4cd569f) merged as 23380296f on main; state page docs/agent/state/ci-unit-test-baseline-hidden-boot-fixture-2026-12-15.md.
 - Do not repeat: Do not list these tests in known-red-tests.json; that list stays empty. A fixture under dist/, build/ or coverage/ needs an explicit ignore exception or it will vanish from CI again. Nothing waits on Kim.
+
+### 2026-12-14 19:57 CST — bo
+
+- Did: Fixed keeper-walk finding 6 (exporters): the Formal Pedigree card heading was 'Formal Pedigree (.HTM / PDF)' with a .HTM badge, so the button read 'Export Formal Pedigree (.HTM / PDF) (.HTM)' — the extension twice, and PDF is not a file that exporter makes. The heading is now 'Formal Pedigree', the badge stays .HTM, and the button reads 'Export Formal Pedigree (.HTM)'. Every exporter was run on the sample herd and the file it made was read: 11 exporters, 11 files, one mismatch (formal-pedigree-htm wrote pedigree-nzr-101-5gen-2026-12-15.htm); the other ten already matched. New src/domain/exporters/exporterLabels.ts holds the rule and the button text the screen renders; new src/domain/__tests__/exporterLabelsMatchFiles.test.ts runs every exporter and fails a heading that names a format, a badge that disagrees with the file, or a button with two extensions. Red first: the test named the old heading and the two-extension button; green after. Seen: the new test 4/4, exportersRegistry and backupExportSurfaces 26 tests across three files, tsc 0, build 0, verify:chunks PASS, verify:gates PASS, audit:docs 0 findings.
+- Ref: Finding 6 of docs/agent/findings/KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md is closed for the exporter cards; commit 1b8780287, state page docs/agent/state/exporter-labels-match-files.md
+- Do not repeat: Kim: the walk's own suggestion 'Formal Pedigree (.HTM — print to PDF)' is a hint about the browser print dialog, not a format claim, so it was not added — that wording is yours. The animal page's own .HTM / PDF button and the print-photo toggles are a different surface and are untouched. Do not put a format in a card heading: the badge shows it, and the test now fails a heading that names one.
 
 ### 2026-12-14 19:55 CST — bo
 
@@ -41,12 +53,6 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: C1 and B2 of the struggle ledger. verify:wire now fails an entry that quotes a size without its base and its direction, and prints the entries written before the rule as LEGACY lines (28 on this wire, 20 shown); the rule is sizeClaimReport in scripts/lib/teamWire.ts with SIZE_BASE_RULE_DATE 2026-12-15 and six tests. verify:plan-freshness now prints one commands line per open plan (17 plans, 191 rows) and names an open row that quotes a figure with no command beside it by file and line, both as report lines. Seen: a scratch wire copy with one bad entry failed naming bo.md:21 and exited 1; a scratch plan row was named at plan-scratch-bare-figure.yaml:4 and the gate still exited 0; the real wire PASSes with 7 author files and 107 entries; the real plans PASS; tsc 0; audit:docs 0 findings.
 - Ref: C1 and B2 of docs/plans/workorder-agent-struggle-ledger.yaml, commit 311947a3c; state pages docs/agent/state/wire-number-base-and-direction.md and docs/agent/state/plan-freshness-commands.md
 - Do not repeat: Kim: nothing for these rows. C5 stays with the Merge Train chat; C2 is deferred to alpha.4. Do not add a baseline file for the wire rule: the cutoff date is the baseline. Do not turn the bare-figure note into a failure.
-
-### 2026-12-14 19:32 CST — bo
-
-- Did: Fixed keeper-walk findings 2 and 6 (Kindling part) in 64237bed2: empty Kindling herd refused with no file; Backup Status records restore source
-- Ref: Kindling says Nothing to export on 0 litters; restored backup or local snapshot shown honestly, Never exported only when none
-- Do not repeat: Nothing for this fix; remaining walk wording items stay open.
 
 ### 2026-12-14 19:32 CST — bo
 
