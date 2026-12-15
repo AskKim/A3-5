@@ -244,4 +244,12 @@ describe('SpeciesMemoScreen navigation and preview', () => {
       screen.getByText('Nothing written in Rabbit Memo Pad yet. Switch to Write to add notes.')
     ).toBeTruthy();
   });
+
+  it('keeps the memo backup note to one short line and leaves portability to the backup screen', () => {
+    renderMemo();
+    const aside = document.querySelector('aside');
+    expect(aside?.textContent).toBe('Included in your backups.');
+    expect(document.body.textContent).not.toContain('most other pedigree or livestock apps');
+    expect(document.body.textContent).not.toContain('per-species scratch pads');
+  });
 });
