@@ -692,3 +692,31 @@ describe('HerdScreen carrier and genotype surfaces', () => {
     expect(screen.queryByText('No loci entered yet')).toBeNull();
   });
 });
+
+describe('HerdScreen empty state under the Archived status', () => {
+  it('says nothing has been archived yet and offers no register button', () => {
+    renderHerd({ animals: [] });
+
+    fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Archived' } });
+
+    expect(
+      screen.getByText(
+        'No rabbit has been archived yet. Retired, sold and deceased records show here.'
+      )
+    ).toBeTruthy();
+    expect(screen.queryByText('No rabbit in your herd yet. Add the first one to start.')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Register First Rabbit' })).toBeNull();
+  });
+
+  it('leaves the empty herd words and its register button unchanged', () => {
+    renderHerd({ animals: [] });
+
+    expect(screen.getByText('No rabbit in your herd yet. Add the first one to start.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
+    expect(
+      screen.queryByText(
+        'No rabbit has been archived yet. Retired, sold and deceased records show here.'
+      )
+    ).toBeNull();
+  });
+});

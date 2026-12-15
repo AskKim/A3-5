@@ -56,6 +56,51 @@ describe('HubHeader', () => {
   });
 });
 
+describe('HubHeader section tabs', () => {
+  it('keeps one tab in the Tab order and moves the selection with the arrow keys', () => {
+    renderHub();
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs.filter((tab) => tab.tabIndex === 0)).toHaveLength(1);
+    expect(tabs[0].tabIndex).toBe(0);
+    expect(tabs[1].tabIndex).toBe(-1);
+
+    (tabs[0] as HTMLElement).focus();
+    fireEvent.keyDown(tabs[0], { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(tabs[1]);
+    expect(tabs[1].getAttribute('aria-selected')).toBe('true');
+    expect(tabs[0].getAttribute('aria-selected')).toBe('false');
+    expect(tabs[1].tabIndex).toBe(0);
+
+    fireEvent.keyDown(tabs[1], { key: 'End' });
+    expect(document.activeElement).toBe(tabs[tabs.length - 1]);
+    expect(tabs[tabs.length - 1].getAttribute('aria-selected')).toBe('true');
+
+    fireEvent.keyDown(tabs[tabs.length - 1], { key: 'Home' });
+    expect(document.activeElement).toBe(tabs[0]);
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+
+    fireEvent.keyDown(tabs[0], { key: 'ArrowLeft' });
+    expect(document.activeElement).toBe(tabs[tabs.length - 1]);
+  });
+
+  it('ties each tab to the panel it controls, named by the selected tab', () => {
+    renderHub({ section: 'imports' });
+    const imports = screen.getByRole('tab', { name: /02 · Imports/ });
+    expect(imports.id).toBe('hub-tab-imports');
+    expect(imports.getAttribute('aria-controls')).toBe('hub-sections-panel');
+
+    const panel = document.getElementById('hub-sections-panel');
+    expect(panel).toBeTruthy();
+    expect(panel?.getAttribute('role')).toBe('tabpanel');
+    expect(panel?.getAttribute('aria-labelledby')).toBe('hub-tab-imports');
+    expect(panel?.querySelector('#hub-section-imports')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('tab', { name: /01 · System Backup/ }));
+    expect(panel?.getAttribute('aria-labelledby')).toBe('hub-tab-backup');
+    expect(panel?.querySelector('#hub-section-backup')).toBeTruthy();
+  });
+});
+
 describe('HubHeader telemetry wording', () => {
   it('writes a count with the noun that matches it', () => {
     expect(countLabel(1, 'breeding')).toBe('1 breeding');

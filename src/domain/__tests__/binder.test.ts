@@ -2,6 +2,7 @@ import { strFromU8, unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { buildCompleteBackupZipArchive, parseBackupArchiveInput } from '../backupArchive';
 import {
+  buildAnimalKinshipLookups,
   buildBinderFileName,
   buildDefaultBinderOptions,
   computeAnimalKinshipSummary,
@@ -459,6 +460,90 @@ describe('binder — printable human-readable species binders & automatic ZIP in
     expect(html).not.toContain(svgPayload);
     expect(html).not.toContain(breakoutPayload);
     expect(html).toContain(`src="${safePng}"`);
+  });
+
+  it('answers every dossier from one set of kinship lookups, and gives the same answer with or without them', () => {
+    const animals = [
+      makeAnimal('sire', { name: 'Grand Legend', sex: 'Male', grandChampionNumber: 'GC-1' }),
+      makeAnimal('dam', { name: 'Ruby Horizon', sex: 'Female' }),
+      makeAnimal('other-dam', { name: 'Cocoa Line', sex: 'Female' }),
+      makeAnimal('kid1', { name: 'Crimson Flash', sex: 'Male', sireId: 'sire', damId: 'dam' }),
+      makeAnimal('kid2', { name: 'Copper Flash', sex: 'Male', sireId: 'sire', damId: 'dam' }),
+      makeAnimal('half', { name: 'Half Penny', sex: 'Female', sireId: 'sire', damId: 'other-dam' }),
+      makeAnimal('grand', { name: 'Deep Ember', sex: 'Female', sireId: 'kid1', damId: 'other-dam' }),
+    ];
+    const careLogs = [
+      {
+        id: 'cl-sire',
+        species: 'Rabbit',
+        animalId: 'sire',
+        type: 'Show / Leg' as const,
+        title: 'Best of Breed',
+        dateIso: '2026-01-10',
+        weightGrams: 0,
+        showLegEarned: true,
+        notes: '',
+        createdAt: '2026-01-15T12:00:00.000Z',
+        updatedAt: '2026-01-15T12:00:00.000Z',
+      },
+    ];
+    const snap = makeEmptySnapshot({ animals, careLogs });
+    const rabbit = makeSpeciesProfile('Rabbit');
+    const lookups = buildAnimalKinshipLookups(
+      snap.careLogs,
+      new Map(snap.animals.map((a) => [a.id, a]))
+    );
+
+    for (const animal of animals) {
+      expect(
+        computeAnimalKinshipSummary(animal, snap.animals, snap.careLogs, rabbit, lookups)
+      ).toEqual(computeAnimalKinshipSummary(animal, snap.animals, snap.careLogs, rabbit));
+    }
+    // The lookups are of this herd, so a sibling, a grand-offspring and a titled sire are still named.
+    const kid = computeAnimalKinshipSummary(animals[3]!, snap.animals, snap.careLogs, rabbit, lookups);
+    expect(kid.inHerdRelatives.map((r) => r.animal.id).sort()).toEqual([
+      'dam',
+      'half',
+      'kid2',
+      'sire',
+    ]);
+    expect(kid.directOffspring.map((o) => o.animal.id)).toEqual(['grand']);
+  });
+
+  it('counts show legs once per binder, not once per animal on the page', () => {
+    // A binder reads each care log's type once to count show legs. Before the lookups were shared,
+    // that count ran again for every animal, so the reads grew with the herd. This counts the reads
+    // through a getter, and the same one log must be read the same number of times at any herd size.
+    const readsAt = (herdSize: number): number => {
+      let reads = 0;
+      const log = {
+        id: 'cl-counted',
+        species: 'Rabbit',
+        animalId: 'a1',
+        title: 'Best of Breed',
+        dateIso: '2026-01-10',
+        weightGrams: 0,
+        showLegEarned: true,
+        notes: '',
+        createdAt: '2026-01-15T12:00:00.000Z',
+        updatedAt: '2026-01-15T12:00:00.000Z',
+      };
+      Object.defineProperty(log, 'type', {
+        enumerable: true,
+        get() {
+          reads += 1;
+          return 'Show / Leg';
+        },
+      });
+      const animals = Array.from({ length: herdSize }, (_, i) =>
+        makeAnimal(`a${i + 1}`, { name: `Animal ${i + 1}` })
+      );
+      const snap = makeEmptySnapshot({ animals, careLogs: [log as never] });
+      generateSpeciesBinderHtml(snap, 'Rabbit', { includeArchived: true });
+      return reads;
+    };
+
+    expect(readsAt(24)).toBe(readsAt(3));
   });
 });
 
