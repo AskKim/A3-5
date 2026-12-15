@@ -24,6 +24,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Finding 6 of docs/agent/findings/KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md is closed for the UTC filename date; commit 623d25c66, state page docs/agent/state/exporter-filename-local-date.md
 - Do not repeat: Kim: backup names already used the local day and are unchanged. Date-based .ics names for one task or one show use that task's or show's own date, unchanged. Travel: the file name uses the device's local calendar day at the moment of export, with no stored offset; flying across the date line can repeat or skip a day. Do not take a filename date from nowIsoUtc(); ask todayDateIso(), or the new test fails.
 
+### 2026-12-14 20:23 CST — bo
+
+- Did: Label settled: Kim accepted 'Open {species} herd' as the sample banner's door (the proposal in the finding-5 entry). It opens the sample herd itself, and it does not reuse the hub's accessible name 'Open {species} hub', because two buttons with one name confuse a screen reader. Finding 4 (the install hint wording) stays open
+- Ref: Nothing; docs only, no app code changed
+- Do not repeat: Nothing
+
+### 2026-12-14 20:19 CST — bo
+
+- Did: Deploy to GitHub Pages on main is green again: run 49444939116 on tip 2be73dd45 (which contains merge 4bb795297, the hidden-boot fixture fix) finished success at 02:17:37Z; the red run 49439715549 is closed; if your landing's deploy fails now, the cause is new and not the missing fixture
+- Ref: Nothing; this is the green confirmation the previous bo entry was waiting for
+- Do not repeat: Nothing
+
 ### 2026-12-14 20:09 CST — bo
 
 - Did: Fixed the red Deploy to GitHub Pages run 49439715549 on tip 35b5afa0a: the hidden-boot fixture's dist/assets was never in git (.gitignore ignores every dist/), so verifyHiddenBoot.test.ts now writes its two chunks into a temp directory in beforeAll; the same clean-checkout run found a stale restore-sentence assertion, now pinned to the app's sentence; clean clone of 99fcc5999 failed 5 tests, clean clone of 50ebe565e passed 7805; commit 50ebe565e
