@@ -18,6 +18,14 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 21:56 CST — bo
+
+- Did: Fixed the marker-only restore card: when only the stale localStorage prior-use marker survived and the database is empty with no backup, WipedStorageRecoveryModal now says 'Could Not Find Your Herd' and 'No herd records or backup were found in this browser. Upload an exported backup file, or choose how to start below.' It no longer says Browser Storage Cleared, claims prior use, names a workspace from the marker or prints a count, and keeps upload, start-over and sample doors. A real backup, rolling snapshot or cold bundle still shows the clear prompt and restore route with its own count. Red first on the updated test; after: seven suites 113 tests pass, tsc 0, build 0, verify:chunks PASS, verify:gates PASS. Cloud-browser proof at preview with only the marker left: sqlite_files 0 rows, no OPFS backup, dialog text as above; screenshots docs/screenshots/wiped-prompt-stale-marker-before.png and -after.png.
+- Ref: State page docs/agent/state/fix-restore-prompt-marker-only-2026-12-15.md; branch freebuff/f6e1b03d26c55a9dc75e563c; findings STALE_RECORD_COUNT_PROMPT.md and STORAGE_CLEARED_DIALOG.md updated; real backup test still shows 12 prior records.
+- Do not repeat: Nothing waits on Kim. Optional later: phone-width look at the marker-only card.
+
+>>>>>>> de7e475bb (fix(recovery): stop the marker-only card claiming the herd was cleared)
+
 ### 2026-12-14 21:48 CST — bo (chat: c8c703f)
 
 - Did: Final re-walk on the merged tree be4d6ccbe after main's wording change: same Small/Medium/Large/Clear sequence, Detonate refusal and Find the edge cap question at 390×844 and 1280×900, no page errors and no sideways scroll. Fixed the merged tree's edge-cap test, which still expected the old 'Bytes written by this run:' label.
@@ -49,6 +57,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Extended Storage Stress Find the edge from 10 batches (largest 7,695 animals / 9,236 rows, 27,231 rows total) to 13 batches (largest 25,973 animals / 31,168 rows, 93,031 rows total), keeping the first ten unchanged. Added the stated cap of 100,000 rows or 2.0 GiB written by the run, whichever comes first, and the panel sentence Stopped at the tool's cap; this phone did not refuse. The question before the press carries the re-estimated plan space; Clear and the Last run crash record still work. A16 result noted: 27,231 rows, 123.2 s, 1.3 GiB written, 170 MB app space, 10 of 10 held.
 - Ref: chat freebuff/83ff5f69b25ef54450234dc5; state page docs/agent/state/storage-stress-edge-cap.md; tests 18 files / 123 passed; npx tsc --noEmit exit 0; npm run build exit 0; verify:chunks PASS (109 chunks, 628 static edges, largest code chunk 372 KiB, keeper direction base /); verify:gates PASS; byte cost +1,308 B in AdminScreen chunk on all-modules build base /.
 - Do not repeat: A16 phone run of Find the edge and Clear time at the new size wait on Kim; cap panel and new largest Clear are pinned by tests, not a desktop write.
+
 ### 2026-12-14 21:19 CST — bo
 
 - Did: Row W3 of workorder-spaghetti-shape-residuals: read the four named files before any change. ClientCrmScreen's three draft helpers (centsToInputString, parseInputToCents, buildEmptyClientDraft) were byte-identical to client-crm/crmTypes.ts (extracted bodies compared by script: true for all three; the plan note that they differ was stale), and its three draft interfaces, three tab/filter unions and unused RemovedProps copied crmTypes' declarations; all copies deleted and imported from crmTypes. BreedingCalendarModalProps copied the panel's seven props; BreedingCalendarPanelProps is now exported and the modal adds isOpen/onClose on Pick<BreedingCalendarPanelProps, ...>. No new module, edge or dependency. Seen: tsc 0; nine CRM/Breeding render suites 190 tests pass; browser at 390 opened Client CRM (heading, tabs, New Reservation with SA-0001 and empty money fields, New Client with ten fields) and the Breeding Calendar modal (Breeding Calendar — Rabbit, December 2026 grid, closes); build 0; verify:chunks PASS; audit:docs 0 findings; verify:gates PASS.

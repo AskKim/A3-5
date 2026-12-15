@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The "Browser Storage Cleared — Restore Your Herd?" dialog
 
-**Last-Edited Timestamp:** 2026-12-14
+**Last-Edited Timestamp:** 2026-12-15
 **Branch:** `finding-storage-cleared` (not landed)
 **Answer:** **No, the dialog does not lose a keeper's herd.** It is a recovery screen that opens only after the main local database is already empty, missing or unreadable. It deletes nothing. A restore from the OPFS vault backup worked in a real browser and brought back all five rabbits exactly. A full browser storage clear loses everything and shows **no dialog at all** — the app opens like a new install. That silent first-run is the real gap.
 
@@ -81,12 +81,14 @@ The web app keeps the live database in OPFS `/db/pedigree_master.sqlite` (with `
 
 **Heading** (`WipedStorageRecoveryModal.tsx:245-248`):
 
-- Normal: `Browser Storage Cleared — Restore Your Herd?` (line 247)
-- Corruption: `Local Database Corrupted — Choose a Recovery Option` (line 246), selected by `isCorruptedSqlite = context.reason === 'corrupted_sqlite' || Boolean(context.corruptionError)` (lines 97-98).
+- Marker-only (stale marker, no backup): `Could Not Find Your Herd` (2026-12-15 follow-up).
+- Normal (recoverable backup or snapshot exists): `Browser Storage Cleared — Restore Your Herd?`.
+- Corruption: `Local Database Corrupted — Choose a Recovery Option`, selected by `isCorruptedSqlite = context.reason === 'corrupted_sqlite' || Boolean(context.corruptionError)`.
 
-**Body** (`WipedStorageRecoveryModal.tsx:250-263`):
+**Body** (`WipedStorageRecoveryModal.tsx`):
 
-- Normal: `The primary local database appears empty, but evidence of prior use was detected for {priorWorkspaceName}{priorAnimalCount > 0 ? ' (${priorAnimalCount} prior records)' : ''}. Sample herds were paused so nothing is overwritten.` (lines 258-262; count is rendered only when `priorAnimalCount > 0`).
+- Marker-only: `No herd records or backup were found in this browser. Upload an exported backup file, or choose how to start below.` No prior-use claim, no workspace name from the marker and no count.
+- Normal: `The primary local database appears empty, but evidence of prior use was detected for {priorWorkspaceName}{priorAnimalCount > 0 ? ' (${priorAnimalCount} prior records)' : ''}. Sample herds were paused so nothing is overwritten.` (count is rendered only when `priorAnimalCount > 0`).
 - Corrupted: `The primary local SQLite database failed integrity checks{context.corruptionError ? ' (${context.corruptionError})' : ''}. Automatic starter seeding was paused so your stored backups or recovery options are not silently overwritten.` (lines 250-256).
 
 `priorWorkspaceName = context.sentinel?.workspaceName || latest?.workspaceName || 'Your Workspace'` (lines 99-100). `priorAnimalCount = latest?.animalCount ?? nonEmptyRollingBackups[0]?.animalCount ?? 0` (line 106) — the prior-use marker never supplies the number (the 2026-12-14 stale-count fix).
@@ -159,7 +161,7 @@ We then pressed **Save to Vault** (`saveManualOpfsVaultBackupAction`, `useOpfsVa
 
 **Marker-only, no backup — not recoverable.** On `/404.html`, we deleted all IndexedDB databases and all OPFS entries (so `/backups` and `/cold` were gone too) and set `localStorage['pedigree.priorUseSentinel.v1']` to the same marker shape the app writes (`animalCount: 5`, `nonTestingCount: 5`, `workspaceName: 'Willow Warrening'`, `lastSeenIso: '2026-12-15T00:35:03.880Z'`). Reloaded `/`:
 
-- Dialog text: `Browser Storage Cleared — Restore Your Herd?` / `The primary local database appears empty, but evidence of prior use was detected for Willow Warrening. Sample herds were paused so nothing is overwritten.` (no `(N prior records)`) / `No OPFS /backups or rolling IndexedDB snapshot was found in this browser origin. Upload an exported .JSON, .ZIP, or .SQLITE backup file below, or explicitly choose Start Fresh.` Buttons: `Upload Backup File (.JSON / .ZIP / .SQLITE)`, `Start Over with an Empty Workspace`, `Reload Sample Data`. Screenshot `06-dialog-sentinel-only-no-backup.png`.
+- Dialog text (2026-12-15 build): `Could Not Find Your Herd` / `No herd records or backup were found in this browser. Upload an exported backup file, or choose how to start below.` / `No OPFS /backups or rolling IndexedDB snapshot was found in this browser origin. Upload an exported .JSON, .ZIP, or .SQLITE backup file below, or explicitly choose Start Fresh.` Buttons: `Upload Backup File (.JSON / .ZIP / .SQLITE)`, `Start Over with an Empty Workspace`, `Reload Sample Data`. No heading `Browser Storage Cleared`, no `prior use` claim and no count. Screenshots `docs/screenshots/wiped-prompt-stale-marker-before.png` and `docs/screenshots/wiped-prompt-stale-marker-after.png`; earlier screenshot `06-dialog-sentinel-only-no-backup.png` holds the pre-follow-up wording.
 - Pressed `Start Over with an Empty Workspace`. Confirm text: `This clears the corrupted/prior-use flag and starts again with an empty workspace: the preset species stay, no records are added. Any existing OPFS backups/cold stay untouched.` Screenshot `07-dialog-start-over-confirm.png`. Pressed `Confirm Start Over Empty`: dialog closed, marker was `null`, Getting Started wizard shown, no `Browser Storage Cleared` text.
 
 **Corrupted database.** Wrote 34 bytes (`this is not a sqlite database file`) into OPFS `db/pedigree_master.sqlite`, removed `db/pedigree_master.sqlite.previous`, reloaded. The first reload hit the boot guard's crash-loop card (`Crash-Loop Protection Activated`; it unregistered the worker, deleted caches and said records were intact) because the `/404.html` stops had left a pending-boot marker; clearing the three sessionStorage boot keys and reloading reached the app. Dialog text: `Local Database Corrupted — Choose a Recovery Option` / `The primary local SQLite database failed integrity checks (File "pedigree_master.sqlite" is too small (34 bytes) to be a valid SQLite database.). Automatic starter seeding was paused so your stored backups or recovery options are not silently overwritten.` / no-backup sentence as above. Screenshot `08-dialog-corrupted-sqlite.png`. Pressed `Reload Sample Data` → `Confirm Reload Sample Data`: dialog closed, toast `Reloaded the sample herds (3440 sample animals).`
