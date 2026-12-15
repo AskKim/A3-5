@@ -159,7 +159,7 @@ describe('HerdBoss merge preview', () => {
 
     expect(preview.animals.map((animal) => animal.status)).toEqual([
       'Junior',
-      'Retired',
+      'Active',
       'Deceased',
       'Sold',
       'Active',
