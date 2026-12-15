@@ -1299,15 +1299,15 @@ describe('webFileActions', () => {
     expect(canShareHtmlDocument('a.htm', false)).toBe(false);
 
     Object.defineProperty(navigator, 'share', { value: () => {}, configurable: true });
+    Object.defineProperty(navigator, 'canShare', { value: () => false, configurable: true });
+    expect(canShareHtmlDocument('a.htm', false)).toBe(true);
+
     Object.defineProperty(navigator, 'canShare', {
       value: () => {
         throw new Error('nope');
       },
       configurable: true,
     });
-    expect(canShareHtmlDocument('a.htm', false)).toBe(false);
-
-    Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true });
     expect(canShareHtmlDocument('a.htm', false)).toBe(true);
   });
 

@@ -20,6 +20,7 @@ export interface SpeciesShowFieldsGridProps {
   setShowSanction: (value: string) => void;
   showDateIso: string;
   setShowDateIso: (value: string) => void;
+  showDateError?: string | null;
   showDeadlineIso: string;
   setShowDeadlineIso: (value: string) => void;
   showNotes: string;
@@ -46,6 +47,7 @@ export function SpeciesShowFieldsGrid({
   setShowSanction,
   showDateIso,
   setShowDateIso,
+  showDateError,
   showDeadlineIso,
   setShowDeadlineIso,
   showNotes,
@@ -133,8 +135,19 @@ export function SpeciesShowFieldsGrid({
                       setShowDateIso(e.target.value);
                       setPendingShowWithdrawalWarning(null);
                     }}
+                    aria-invalid={showDateError ? true : undefined}
+                    aria-describedby={showDateError ? `${baseId}-modal-show-date-error` : undefined}
                     className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                   />
+                  {showDateError && (
+                    <p
+                      id={`${baseId}-modal-show-date-error`}
+                      role="alert"
+                      className="mt-1 text-[11px] font-medium text-[var(--workspace-danger)]"
+                    >
+                      {showDateError}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label

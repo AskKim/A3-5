@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 08:48 CST — chats (chat: freebuff-share-android-1)
+
+- Did: Fixed SHARE-ANDROID-1 on the Pedigree Share Web Page path: when navigator.share and navigator.canShare exist, the share sheet is always tried even if canShare answers false for the .htm file (Android Chrome), a cancel stays a cancel, and a real error saves the page with a clear line that it was not shared, so it was saved instead; tests named SHARE-ANDROID-1 fail before the fix and pass after, and the phone-width browser look shows the fallback line under the toolbar.
+- Ref: npx tsc --noEmit exit 0; touched suites 224 tests pass; npm run verify:gates PASS; npm run build exit 0; 390x844 browser check shows the fallback line visible at y=334-383; lands through the Merge Train.
+- Do not repeat: Nothing blocks; no prompt, gate, budget, live-repo or workorder-*.yaml touched.
+- Chat: freebuff-share-android-1
+
 ### 2026-12-15 08:07 CST — chats (chat: freebuff-pedigree-controls-first)
 
 - Did: Fixed PEDIGREE-ORDER-1 and PEDIGREE-GEN-BACK-1 on the Pedigree screen: the controls block (subject picker, COI line, Gen buttons and export buttons) now comes before the chart at phone width as on desktop, and the Gen selector now offers 3 through 8 generations and never hides the drawn generation, so choosing 6 then 3 returns to the 3-generation chart; the five-generation floor clamp and its floor note are gone so three and four draw again. Red-first tests named PEDIGREE-ORDER-1 and PEDIGREE-GEN-BACK-1 in pedigreeExplorer.render.test.tsx; updated the old five-floor pins.
