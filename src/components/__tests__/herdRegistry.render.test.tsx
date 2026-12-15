@@ -29,11 +29,12 @@ import {
 } from '../../app/moduleHiderIds';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 
-// `pedigree-cards` (share card & breeder showcase) is off in the shipped build, so this suite forces
-// it back on to drive the For-Sale catalog the herd toolbar owns; the shipped absence is asserted in
-// `backupExportSurfaces.render.test.tsx`.
+// `pedigree-cards` (share card & breeder showcase), `shows`, `e-legs` and `growth` (HIDE-GROWTH-1)
+// are off in the shipped build, so this suite forces them back on to drive the herd controls they
+// own; the shipped absence is asserted in `backupExportSurfaces.render.test.tsx` and
+// `growthHiddenModule.render.test.tsx`.
 const { FORCED_MODULES, HIDDEN_MODULES } = vi.hoisted(() => ({
-  FORCED_MODULES: new Set<string>(['pedigree-cards', 'shows', 'e-legs']),
+  FORCED_MODULES: new Set<string>(['pedigree-cards', 'shows', 'e-legs', 'growth']),
   HIDDEN_MODULES: new Set<string>(),
 }));
 

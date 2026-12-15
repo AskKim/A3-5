@@ -2,20 +2,21 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * The five named prerendered pages must name themselves, and the deployment base must stay a build
- * input. `verify:indexability` checks one page's canonical in isolation; this gate reads the five
+ * The four named prerendered pages must name themselves, and the deployment base must stay a build
+ * input. `verify:indexability` checks one page's canonical in isolation; this gate reads the four
  * pages together, at the default base and at a dev base, so a page that keeps the landing canonical
- * or a base that leaks into the shell fails here instead of shipping.
+ * or a base that leaks into the shell fails here instead of shipping. Growth is hidden by
+ * HIDE-GROWTH-1, so it is no longer a prerendered named page.
  */
 
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { emitPrerenderedPages, PRERENDERED_PAGE_COPY } from '../../../scripts/prerender';
 import { resolveSiteIdentity } from '../../../scripts/siteIdentity';
 
-const NAMED_ROUTES = ['dashboard', 'herd', 'breeding', 'pedigree', 'growth'] as const;
+const NAMED_ROUTES = ['dashboard', 'herd', 'breeding', 'pedigree'] as const;
 
 const roots: string[] = [];
 
@@ -50,8 +51,9 @@ afterEach(() => {
 });
 
 describe('prerendered route heads', () => {
-  it('gives each of the five named pages its own canonical, og:url, twitter:url and title', async () => {
+  it('gives each of the four named pages its own canonical, og:url, twitter:url and title', async () => {
     const { dir, url } = await prerenderAt();
+    expect(existsSync(path.join(dir, 'growth', 'index.html'))).toBe(false);
 
     for (const route of NAMED_ROUTES) {
       const html = readFileSync(path.join(dir, route, 'index.html'), 'utf8');

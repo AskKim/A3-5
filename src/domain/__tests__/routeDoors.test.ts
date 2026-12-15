@@ -83,9 +83,10 @@ const ROUTE_DOORS: Readonly<Record<string, Door>> = {
   settings: { control: 'Settings button in the header', file: 'src/App.tsx', needle: 'ROUTES.settings' },
   bench: { control: 'Bench button on the Herd page', file: 'src/components/HerdScreen.tsx', needle: 'onOpenBench' },
   growth: {
-    control: 'Compare growth in the Herd bulk-action bar',
+    control: 'Compare growth in the Herd bulk-action bar, owned by the `growth` module',
     file: 'src/components/herd/HerdBulkActionBar.tsx',
     needle: 'openGrowthCompareForAnimals',
+    gatedBy: 'growth',
   },
   memo: {
     control: 'Memo Pad card on the species hub',

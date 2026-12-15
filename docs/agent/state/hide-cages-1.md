@@ -129,17 +129,19 @@ Existing tests updated for the new hidden module: `benchScreenFlows.render.test.
 
 - Red first: `src/components/__tests__/cagesHiddenModule.render.test.tsx` failed 7 of 11 tests on
   the ungated tree; green after the gates, 12 of 12 passed.
-- New suite plus touched suites: 21 files, 503 tests passed.
+- New suite plus touched suites after merging `origin/main` `859caf0e3`: 17 files, 421 tests
+  passed (the 15 HIDE-CAGES files plus the new growth and crossbreed hidden suites).
 - `npx tsc --noEmit`: exit 0.
 - `npm run verify:gates`: PASS (all 56 gates).
-- `npm run build`: exit 0; PWA precache 128 entries / 4370 KiB; the six Cages panels are stubbed in
-  `dist/hidden-omitted.json`.
-- `npm run verify:chunks`: PASS — 108 chunks, 625 static edges, 0 cycles, largest code chunk
-  368 KiB, boot 25 chunks / 1202 KiB; non-failing notices only for the boot allowlist and hidden
-  set changing with 28 hidden modules. No budget or allowlist was touched.
-- `npm run verify:hidden-omission`: PASS — 15 hidden screens absent; route-less `cages` is named in
-  the generic hidden-content-module notice and its panels are in `dist/hidden-omitted.json`.
-- `npm run verify:hidden-boot`: PASS — boot 25 chunks / 1202 KiB, 32 hidden.
+- `npm run build`: exit 0; PWA precache 127 entries / 4302.75 KiB; the six Cages panels are stubbed
+  in `dist/hidden-omitted.json`.
+- `npm run verify:chunks`: PASS — 107 chunks, 616 static edges, 0 cycles, largest code chunk
+  368 KiB, boot 25 chunks / 1201 KiB; non-failing notices only for the boot allowlist and hidden
+  set changing with 29 hidden modules. No budget or allowlist was touched.
+- `npm run verify:hidden-omission`: PASS — 16 hidden screens absent (127/132 precache entries,
+  107/112 chunks); route-less `cages` is named in the generic hidden-content-module notice and its
+  panels are in `dist/hidden-omitted.json`.
+- `npm run verify:hidden-boot`: PASS — boot 25 chunks / 1201 KiB, 33 hidden.
 - Hidden-doors gate: no gate with that name exists in the repo; the module-owned doors and words are
   covered by the new render suite and `verify:module-hidability` inside `verify:gates`.
 - Browser look: hidden on the keeper build at 390 × 844 and 1280 × 900 with the sample Rabbit herd:

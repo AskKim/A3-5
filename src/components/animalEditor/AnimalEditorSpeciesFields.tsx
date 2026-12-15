@@ -42,11 +42,6 @@ export interface AnimalEditorSpeciesFieldsProps {
   cageLocation: string;
   setCageLocation: React.Dispatch<React.SetStateAction<string>>;
   /**
-   * The breed split while the animal's outcross ancestor is still on the pedigree, e.g.
-   * `New Zealand 3/4 · Rex 1/4`. Empty when there is nothing to show.
-   */
-  crossbreedNote?: string;
-  /**
    * The herd breed the keeper probably meant when the typed breed is a variety of it, e.g.
    * `New Zealand` beside a typed `New Zealand Red`. Null on edit and when nothing matches.
    */
@@ -71,7 +66,6 @@ export const AnimalEditorSpeciesFields: React.FC<AnimalEditorSpeciesFieldsProps>
   damVariety,
   cageLocation,
   setCageLocation,
-  crossbreedNote,
   breedSpellingSuggestion,
   setPendingCapacityWarning,
 }) => {
@@ -301,11 +295,6 @@ export const AnimalEditorSpeciesFields: React.FC<AnimalEditorSpeciesFieldsProps>
                   </span>
                 </p>
               )}
-              {crossbreedNote ? (
-                <p className="mt-1 text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
-                  Crossbreed split: {crossbreedNote}
-                </p>
-              ) : null}
             </div>
 
             <div>
