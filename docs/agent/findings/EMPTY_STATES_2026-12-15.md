@@ -11,7 +11,7 @@ An empty state is what a screen or panel shows when it has nothing to list. A go
 
 I changed no code, no gate, no ceiling and no count. This is a look-and-record job.
 
-**The count so far:** 27 empty states on 9 screens. 7 fail.
+**The count so far:** 30 empty states on 10 screens. 7 fail.
 
 ### Herd
 
@@ -111,6 +111,16 @@ Reached on a fresh Rabbit-only workspace with `reports`, `economics` and `admin`
 
 **Not counted:** zero-value metric tiles (for example `PROCESSED HEAD 0`, `PELTS SAVED 0`, `DEDUCTIBLE TRIPS 0 / 0`) are counts, not empty-state sentences.
 
+### Pedigree
+
+Reached on a fresh Rabbit-only workspace, Pedigree, with no subject; then one Doe (`Juniper`, `ESW-001`) with no parents. Pedigree is an active module.
+
+| # | State and how I reached it | Exact words on screen | Verdict | Screenshots |
+| --- | --- | --- | --- | --- |
+| 28 | No subject: fresh workspace, Pedigree. | `Add a rabbit in the Herd tab to explore multi-generation pedigree charts.` + `Print / Export Blank Pedigree Template` | **Pass.** Names the cause and offers the Herd route and a blank template. | [390](../state/empty-states-2026-12-15/30-pedigree-empty-390.png) · [1280](../state/empty-states-2026-12-15/30-pedigree-empty-1280.png) |
+| 29 | Tree with empty parent slots: one Doe saved, Pedigree, `5 Gen`. | `Unknown` in each empty ancestor card, with `+ Link` on the linkable parent slot | **Pass.** `Unknown` names the missing ancestor, and the `+ Link` button is the next step. | [390](../state/empty-states-2026-12-15/31-pedigree-tree-unknown-slots-390.png) · [1280](../state/empty-states-2026-12-15/31-pedigree-tree-unknown-slots-1280.png) |
+| 30 | Parent picker with no candidates: one Doe saved, click `+ Link` on the empty sire slot. | `Assign Sire (Buck)` + `Showing Rabbit candidates (active by default)` + `No active rabbit candidates available. Create a new parent record below.` + `+ Create & Link New Buck` + `Cancel` | **Pass.** Says why there are no candidates and gives the create button. | [390](../state/empty-states-2026-12-15/32-pedigree-link-dialog-no-candidates-390.png) · [1280](../state/empty-states-2026-12-15/32-pedigree-link-dialog-no-candidates-1280.png) |
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 ### Method
@@ -123,7 +133,7 @@ Reached on a fresh Rabbit-only workspace with `reports`, `economics` and `admin`
 - Module overrides: browser-local `pedigree.dev.moduleStatusOverrides.v1` set to `shows`, `e-legs`, `reports`, `economics`, `admin` active. Settings also turns `calendar` active. Economics turns `youth-4h-books` active and leaves `youth-ffa-books` hidden.
 - Navigation: client-side `history.pushState({pedigreeRoute: r}, '', pathname)` plus a `popstate` event. Full reloads on hidden routes were avoided because they can trip the startup crash-loop guard.
 - One Doe is saved through the real Add Rabbit form for states that need a record. No fixture or direct store write is used.
-- Source anchors: `src/components/herd/HerdListCard.tsx` (empty herd, filter and search copy), `src/components/HerdScreen.tsx` (status select and filter chips), `src/components/herd/HerdCareJournal.tsx` (care journal), `src/components/herd/AnimalProfileView.tsx` (breeding panel and `Unknown / Foundation` parent slots), `src/components/breeding/PairingLoggerSection.tsx` (empty-herd note and chore hint), `src/domain/taskMaster.ts` (the always-on weaning chore that makes the no-milestones hint unreachable), `src/components/breeding/BreedingLedgerSection.tsx` (ledger empty and filtered copy), `src/components/speciesDashboard/SpeciesShowsList.tsx` (empty shows list), `src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx` (show-string picker), `src/components/ShowsScreen.tsx:713` (passes all animals as active), `src/components/ELegsScreen.tsx` (empty herd, empty row fields, certificate instruction), `src/components/TasksScreen.tsx` (empty list and Done filter), `src/components/ReportsScreen.tsx` (generic table empty, catalogue search, row search), `src/domain/reportGenerators.ts` (generic `No {species} records matched this report.`), `src/components/SpeciesEditorModal.tsx` (last species cannot be removed), `src/components/economics/LedgerTab.tsx` (ledger empty, filter, Per Litter and Per Animal margins), `src/components/economics/ProcessingTab.tsx` (processing empty), `src/components/economics/ProjectsTab.tsx` (youth books empty and FFA copy), `src/components/MileageTaxPanel.tsx` (mileage empty).
+- Source anchors: `src/components/herd/HerdListCard.tsx` (empty herd, filter and search copy), `src/components/HerdScreen.tsx` (status select and filter chips), `src/components/herd/HerdCareJournal.tsx` (care journal), `src/components/herd/AnimalProfileView.tsx` (breeding panel and `Unknown / Foundation` parent slots), `src/components/breeding/PairingLoggerSection.tsx` (empty-herd note and chore hint), `src/domain/taskMaster.ts` (the always-on weaning chore that makes the no-milestones hint unreachable), `src/components/breeding/BreedingLedgerSection.tsx` (ledger empty and filtered copy), `src/components/speciesDashboard/SpeciesShowsList.tsx` (empty shows list), `src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx` (show-string picker), `src/components/ShowsScreen.tsx:713` (passes all animals as active), `src/components/ELegsScreen.tsx` (empty herd, empty row fields, certificate instruction), `src/components/TasksScreen.tsx` (empty list and Done filter), `src/components/ReportsScreen.tsx` (generic table empty, catalogue search, row search), `src/domain/reportGenerators.ts` (generic `No {species} records matched this report.`), `src/components/SpeciesEditorModal.tsx` (last species cannot be removed), `src/components/economics/LedgerTab.tsx` (ledger empty, filter, Per Litter and Per Animal margins), `src/components/economics/ProcessingTab.tsx` (processing empty), `src/components/economics/ProjectsTab.tsx` (youth books empty and FFA copy), `src/components/MileageTaxPanel.tsx` (mileage empty), `src/components/pedigree/PedigreeEmptyState.tsx` (no subject), `src/components/pedigree/PedigreeCanvas.tsx` (`Unknown` slots and `+ Link`), `src/components/pedigree/PedigreeLinkParentDialog.tsx` (no candidates).
 
 ### Counts
 
@@ -138,4 +148,5 @@ Reached on a fresh Rabbit-only workspace with `reports`, `economics` and `admin`
 | Tasks | 2 | 2 | 0 |
 | Reports | 3 | 2 | 1 |
 | Economics | 7 | 2 | 5 |
-| **Total so far** | **27** | **20** | **7** |
+| Pedigree | 3 | 3 | 0 |
+| **Total so far** | **30** | **23** | **7** |
