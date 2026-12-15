@@ -125,7 +125,7 @@ export function HerdListCard({
       </div>
     ) : (
       <>
-        <div className="px-4 py-2.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/50 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--workspace-muted)]">
+        <div className="px-4 py-1 sm:py-2.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/50 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 sm:gap-2 text-xs text-[var(--workspace-muted)]">
           <label className="inline-flex items-center gap-2.5 cursor-pointer font-medium text-[var(--workspace-ink)]">
             <input
               type="checkbox"

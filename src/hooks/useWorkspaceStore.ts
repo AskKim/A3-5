@@ -101,7 +101,7 @@ import { useDiagnosticsMaintenance } from './workspaceStore/useDiagnosticsMainte
 import { useSpeciesSelection, type SpeciesBaseData } from './workspaceStore/useSpeciesSelection';
 import { useBackupExports } from './workspaceStore/useBackupExports';
 import { useStorageStatus } from './workspaceStore/useStorageStatus';
-import { useSnapshotReload } from './workspaceStore/useSnapshotReload';
+import { syncStaleAndReload, useSnapshotReload } from './workspaceStore/useSnapshotReload';
 import { useIdleMaintenance } from './workspaceStore/useIdleMaintenance';
 import { useWorkspaceShellEffects } from './workspaceStore/useWorkspaceShellEffects';
 import { useCloudOAuthCallbackEffect } from './workspaceStore/useCloudOAuthCallbackEffect';
@@ -186,6 +186,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   const loadedPedigreeArchiveKeysRef = useRef<Set<string>>(new Set());
   const snapshotRef = useRef<WorkspaceSnapshot | null>(null);
   const writeQueueRef = useRef<Promise<unknown>>(Promise.resolve());
+  const reloadFromAdapterSilentlyRef = useRef<() => Promise<void>>(async () => {});
   const backgroundMaintenanceInFlightRef = useRef<boolean>(false);
   const offloadAnimalsRef = useRef<
     ((animalIds: string[]) => Promise<{
@@ -307,7 +308,11 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   } = useSyncOutbox({ syncOperationsRef, setSyncOperations });
 
   const enqueueStoreMutation = useCallback(<T,>(task: () => Promise<T>): Promise<T> => {
-    const next = writeQueueRef.current.then(task, task);
+    const run = async () => {
+      await syncStaleAndReload(adapterRef.current!, reloadFromAdapterSilentlyRef.current);
+      return task();
+    };
+    const next = writeQueueRef.current.then(run, run);
     // Keep queue chain alive even if an individual write rejects
     writeQueueRef.current = next.then(
       () => undefined,
@@ -789,7 +794,9 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     refreshStorageStatus,
     refreshVaultAndColdStore,
     enqueueStoreMutation,
+    notify,
   });
+  reloadFromAdapterSilentlyRef.current = reloadFromAdapterSilently;
 
   /**
    * Shared slice wiring: every `use*` slice takes these ten capabilities from one bundle, so a

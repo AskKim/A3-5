@@ -64,8 +64,8 @@ export function ActiveSpeciesSwitcher({
   if (!showsSpeciesSwitcher(route)) return null;
 
   return (
-    <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-      <div className="flex flex-wrap items-center gap-3">
+    <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl px-4 py-1 sm:py-2.5 flex items-center justify-between gap-3">
+      <div className="flex flex-nowrap items-center gap-3 min-w-0">
         <label htmlFor="active-species-switcher" className="text-xs text-[var(--workspace-muted)]">
           Species:
         </label>
@@ -81,7 +81,7 @@ export function ActiveSpeciesSwitcher({
             }
             onSelectSpecies(e.target.value);
           }}
-          className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-semibold"
+          className="min-h-[38px] min-w-0 px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-semibold"
         >
           {speciesProfiles.map((sp) => (
             <option key={sp.id} value={sp.name}>
