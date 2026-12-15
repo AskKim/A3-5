@@ -43,9 +43,11 @@ import {
   withSpeciesCalendarCode,
 } from '../domain/calendarImportSettings';
 import { BackupInstallShortcutsSection } from './settings-sync/BackupInstallShortcutsSection';
+import { staticFileHrefFor } from '@domain/routePaths';
 
 export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
   const bindings = useSettingsSyncBindings(props);
+  const privacyHref = staticFileHrefFor('privacy.html', import.meta.env.BASE_URL || '/');
   const {
     googleTokenDraft,
     setGoogleTokenDraft,
@@ -319,6 +321,15 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
           </div>
         </div>
       </form>
+
+      <footer className="pt-1 text-center">
+        <a
+          href={privacyHref}
+          className="text-[11px] text-[var(--workspace-muted)] underline underline-offset-2 hover:text-[var(--workspace-ink)]"
+        >
+          Privacy and data map
+        </a>
+      </footer>
 
       {/* Custom Species Editor Modal */}
       {showCustomSpeciesModal && (

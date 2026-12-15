@@ -28,6 +28,7 @@ import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import { isAppRouteEnabled } from '@app/ModuleHider';
+import { staticFileHrefFor } from '@domain/routePaths';
 
 const RELEASES_URL = 'https://github.com/AskKim/Pedigree/releases';
 
@@ -48,6 +49,7 @@ export function AboutModal({
 }: AboutModalProps) {
   const dialogRef = useAccessibleDialog({ isOpen, onClose });
   const platformBridge = usePlatformBridge();
+  const privacyHref = staticFileHrefFor('privacy.html', import.meta.env.BASE_URL || '/');
 
   if (!isOpen) return null;
 
@@ -252,6 +254,15 @@ export function AboutModal({
             Done
           </button>
         </div>
+
+        <p className="text-center text-[11px]">
+          <a
+            href={privacyHref}
+            className="text-[var(--workspace-muted)] underline underline-offset-2 hover:text-[var(--workspace-ink)]"
+          >
+            Privacy and data map
+          </a>
+        </p>
       </DialogShell>
     </div>
   );
