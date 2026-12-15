@@ -87,7 +87,7 @@ export function AboutModal({
                 </span>
               </div>
               <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
-                The offline-first, multi-species livestock pedigree &amp; farm records engine.
+                A free, open-source app for keeping animal records, family trees and farm notes on your own device.
               </p>
             </div>
           </div>
@@ -107,46 +107,57 @@ export function AboutModal({
           <div className="p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-1.5">
             <div className="flex items-center gap-1.5 font-semibold text-[var(--workspace-ink)]">
               <HardDrive className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-              <span>100% On-Device</span>
+              <span>Your records stay on this device</span>
             </div>
             <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
-              Your animals, genetics, logs, and photos stay entirely on your device in this browser.
+              Your animals, family trees, care notes and photos are saved in this browser on this
+              device. They do not go to a company.
             </p>
           </div>
 
           <div className="p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-1.5">
             <div className="flex items-center gap-1.5 font-semibold text-[var(--workspace-ink)]">
               <ShieldCheck className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-              <span>Zero Telemetry</span>
+              <span>No account or tracking</span>
             </div>
             <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
-              Zero mandatory cloud accounts, zero tracking pixels, and zero remote database dependencies.
+              There is no sign-in and no account. The app does not track your activity or send usage
+              reports.
             </p>
           </div>
 
           <div className="p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-1.5">
             <div className="flex items-center gap-1.5 font-semibold text-[var(--workspace-ink)]">
               <Code2 className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-              <span>Open &amp; Portable</span>
+              <span>Backups you can keep</span>
             </div>
             <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
-              Export standard JSON, SQLite binary, or ZIP photo archives anytime with zero lock-in.
+              A backup file is a full copy of your records and photos. Open Import &amp; Export Hub
+              to save one to your phone or computer, then keep it somewhere safe outside this
+              browser.
             </p>
           </div>
         </div>
 
-        {/* Architecture & Tech Summary */}
+        {/* What the app is and where records live */}
         <div className="space-y-3 text-xs">
           <h3 className="font-semibold text-[var(--workspace-ink)] flex items-center gap-2">
             <Layers className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-            <span>Architecture &amp; Platform Invariants</span>
+            <span>How this app works</span>
           </h3>
           <div className="p-4 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-[11px] text-[var(--workspace-muted)] leading-relaxed">
             <p>
-              <strong className="text-[var(--workspace-ink)]">Stack:</strong> Unified React + Vite + strict TypeScript PWA transpiled to ES2018 for robust compatibility across iOS, Android, and Desktop environments.
+              <strong className="text-[var(--workspace-ink)]">The app:</strong> The Free Pedigree
+              Project keeps animal records, family trees, care notes and photos in one place. You
+              open it in a web browser on a phone, tablet or computer.
             </p>
             <p>
-              <strong className="text-[var(--workspace-ink)]">Storage Subsystem:</strong> In-browser SQLite WASM with local snapshot backups, backed by short transactional IndexedDB fallback and memory-safe chunked streaming.
+              <strong className="text-[var(--workspace-ink)]">Your records and backups:</strong> Your
+              records live in this browser on this device and do not go to a company. This browser
+              can clear its storage, so keep a backup file somewhere safe outside it. Open
+              Import &amp; Export Hub and choose Complete Archive (.ZIP) or Timestamped Full Backup
+              (.JSON). The file goes to your browser&apos;s Downloads folder; on a phone, open Files
+              → Downloads.
             </p>
             <p>
               <strong className="text-[var(--workspace-ink)]">License:</strong> Free and Open Source under the <strong className="text-[var(--workspace-ink)]">GNU Affero General Public License v3.0 (AGPL-3.0-or-later)</strong>. You have the right to inspect, modify, run, and host the software independently.
@@ -157,7 +168,7 @@ export function AboutModal({
         {/* Quick Links Section */}
         <div className="space-y-2 text-xs">
           <h3 className="font-semibold text-[var(--workspace-ink)]">
-            Direct System Pages &amp; Tooling
+            Help, tools and backups
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {isAppRouteEnabled('documentation') && onOpenHelpDocs && (
@@ -173,7 +184,7 @@ export function AboutModal({
                   <BookOpen className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                   <div className="min-w-0">
                     <div className="font-semibold text-[var(--workspace-ink)] truncate">Documentation &amp; Guides</div>
-                    <div className="text-[10px] text-[var(--workspace-muted)] truncate">Husbandry schedules &amp; core features</div>
+                    <div className="text-[10px] text-[var(--workspace-muted)] truncate">How to use the app and care for your animals</div>
                   </div>
                 </div>
                 <span className="text-xs text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] shrink-0">&rarr;</span>
@@ -193,7 +204,7 @@ export function AboutModal({
                   <Terminal className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                   <div className="min-w-0">
                     <div className="font-semibold text-[var(--workspace-ink)] truncate">Development</div>
-                    <div className="text-[10px] text-[var(--workspace-muted)] truncate">Developer console &amp; diagnostics</div>
+                    <div className="text-[10px] text-[var(--workspace-muted)] truncate">Error logs and repair tools for a helper</div>
                   </div>
                 </div>
                 <span className="text-xs text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] shrink-0">&rarr;</span>
@@ -213,7 +224,7 @@ export function AboutModal({
                   <Database className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                   <div className="min-w-0">
                     <div className="font-semibold text-[var(--workspace-ink)] truncate">Import &amp; Export Hub</div>
-                    <div className="text-[10px] text-[var(--workspace-muted)] truncate">Backups, restores &amp; CSV mappers</div>
+                    <div className="text-[10px] text-[var(--workspace-muted)] truncate">Back up, restore and import records</div>
                   </div>
                 </div>
                 <span className="text-xs text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] shrink-0">&rarr;</span>
@@ -230,7 +241,7 @@ export function AboutModal({
             className="text-xs text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors"
           >
             <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>GitHub Releases &amp; APK Changelogs</span>
+            <span>Project releases and app updates</span>
           </button>
 
           <button

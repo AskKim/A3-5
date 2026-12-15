@@ -26,6 +26,7 @@ import {
   normalizeBreedScheduleOverrides,
   normalizeCrossbreedSettings,
   normalizeEarNumberUniqueness,
+  normalizeRecordStillbornOffspring,
   nowIsoUtc,
   PREDEFINED_SPECIES_PRESETS,
   SpeciesMilestoneTemplate,
@@ -182,6 +183,9 @@ export function SpeciesEditorModal({
   const [calendarCode, setCalendarCode] = useState(initialCalendarCode ?? '');
   const [earNumberUniqueness, setEarNumberUniqueness] = useState<EarNumberUniquenessLevel>(
     normalizeEarNumberUniqueness(initialProfile?.earNumberUniqueness)
+  );
+  const [recordStillbornOffspring, setRecordStillbornOffspring] = useState(
+    normalizeRecordStillbornOffspring(initialProfile?.recordStillbornOffspring)
   );
   const earNumberClashes = useMemo(() => {
     const scope = (name || initialProfile?.name || '').trim();
@@ -416,6 +420,7 @@ export function SpeciesEditorModal({
         milestones,
         breedOverrides: normalizeBreedScheduleOverrides(breedOverrides),
         earNumberUniqueness,
+        recordStillbornOffspring,
         createdAt: initialProfile?.createdAt || ts,
         updatedAt: ts,
       });
@@ -881,6 +886,28 @@ export function SpeciesEditorModal({
                 )}
               </div>
             )}
+          </fieldset>
+
+          <fieldset className="border-t border-[var(--workspace-border)] pt-4 space-y-3">
+            <legend className="text-sm font-semibold">Stillborn records</legend>
+            <label className="flex items-start gap-2.5 min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] cursor-pointer">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-4 w-4 accent-[var(--workspace-sage)]"
+                checked={recordStillbornOffspring}
+                onChange={(e) => setRecordStillbornOffspring(e.target.checked)}
+              />
+              <span className="min-w-0">
+                <span className="block text-xs font-semibold text-[var(--workspace-ink)]">
+                  Create a record for each stillborn {(offspringLabel.trim() || 'offspring').toLowerCase()}
+                </span>
+                <span className="block text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+                  Off by default. When on, each stillborn {(offspringLabel.trim() || 'offspring').toLowerCase()} is
+                  saved as an animal marked Deceased with the birth date. When off, stillbirths stay as a
+                  count on the {(birthEventLabel.trim() || 'birth').toLowerCase()} event only.
+                </span>
+              </span>
+            </label>
           </fieldset>
 
           <div className="border-t border-[var(--workspace-border)] pt-4 space-y-3">

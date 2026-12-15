@@ -27,6 +27,7 @@ export const PREDEFINED_SPECIES_PRESETS: Omit<SpeciesProfile, 'createdAt' | 'upd
     maleLabel: 'Buck',
     femaleLabel: 'Doe',
     offspringLabel: 'Kit',
+    recordStillbornOffspring: false,
     exampleBreeds: [
       'New Zealand Red',
       'New Zealand White',

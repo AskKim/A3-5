@@ -18,6 +18,7 @@ import {
   kindlingBeforeBreedingError,
   weaningBeforeKindlingError,
 } from '../../domain/models/breedingDateRules';
+import { survivorCountForLitter } from '../../domain/animalConflicts';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import {
   BiologicalSex,
@@ -54,8 +55,10 @@ export type LitterOutcomeModalProps = Pick<
   | 'notes'
   | 'outBirthIso'
   | 'outConflictError'
+  | 'onGoToHerd'
   | 'outExistingLitterKitCount'
   | 'outFostered'
+  | 'outKitInheritance'
   | 'outLive'
   | 'outAddKitsToHerd'
   | 'setAddKitsToHerd'
@@ -103,7 +106,7 @@ export type LitterOutcomeModalProps = Pick<
 >;
 
 export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
-  const { outAddKitsToHerd, setAddKitsToHerd, baseId, closeOutcomeModal, editingRecord, effectiveWeightUnit, hasLitterTattooConflict, idLabels, litterTattooConflicts, notes, outBirthIso, outConflictError, outExistingLitterKitCount, outFostered, outLive, outMilestones, outNotes, outOffspringDrafts, outOverrideInput, outRegisterCount, outShiftPostBirthTasks, outStatus, outStillborn, outUltrasoundDateIso, outUltrasoundFetalCount, outUltrasoundProjectedDueIso, outUltrasoundResult, outWeaned, outWeanedDateIso, outcomeDialogRef, outcomeMissedCleanupCount, outcomeStalePostBirth, outcomeSubmitLock, setBreedingCertPreview, setOutBirthIso, setOutConflictError, setOutFostered, setOutLive, setOutMilestones, setOutNotes, setOutOffspringDrafts, setOutOverrideInput, setOutShiftPostBirthTasks, setOutStatus, setOutStillborn, setOutUltrasoundDateIso, setOutUltrasoundFetalCount, setOutUltrasoundProjectedDueIso, setOutUltrasoundResult, setOutWeaned, setOutWeanedDateIso, speciesProfile, status, submitOutcome, syncOffspringDraftCount, weightInputMeta } = props;
+  const { onGoToHerd, outAddKitsToHerd, setAddKitsToHerd, baseId, closeOutcomeModal, editingRecord, effectiveWeightUnit, hasLitterTattooConflict, idLabels, litterTattooConflicts, notes, outBirthIso, outConflictError, outExistingLitterKitCount, outFostered, outKitInheritance, outLive, outMilestones, outNotes, outOffspringDrafts, outOverrideInput, outRegisterCount, outShiftPostBirthTasks, outStatus, outStillborn, outUltrasoundDateIso, outUltrasoundFetalCount, outUltrasoundProjectedDueIso, outUltrasoundResult, outWeaned, outWeanedDateIso, outcomeDialogRef, outcomeMissedCleanupCount, outcomeStalePostBirth, outcomeSubmitLock, setBreedingCertPreview, setOutBirthIso, setOutConflictError, setOutFostered, setOutLive, setOutMilestones, setOutNotes, setOutOffspringDrafts, setOutOverrideInput, setOutShiftPostBirthTasks, setOutStatus, setOutStillborn, setOutUltrasoundDateIso, setOutUltrasoundFetalCount, setOutUltrasoundProjectedDueIso, setOutUltrasoundResult, setOutWeaned, setOutWeanedDateIso, speciesProfile, status, submitOutcome, syncOffspringDraftCount, weightInputMeta } = props;
   // A numeric box should let the keeper type straight over the old number on a tap.
   const selectAllOnFocus = (event: FocusEvent<HTMLInputElement>) => {
     event.currentTarget.select();
@@ -145,9 +148,12 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
   const usDueDateMessage = dueBeforeBredError(bredDateIso, outUltrasoundProjectedDueIso);
   const weaningDateMessage = weaningBeforeKindlingError(outBirthIso, outWeanedDateIso);
   const weaningDateErrorId = `${baseId}-out-weaned-date-error`;
-  const liveKitsForCopy = Math.max(0, Math.round(Number(outLive) || 0));
-  const keptKitsForCopy = Math.min(outExistingLitterKitCount, liveKitsForCopy);
-  const addedKitsForCopy = Math.max(0, liveKitsForCopy - outExistingLitterKitCount);
+  const offeredKitsForCopy = Math.min(
+    16,
+    survivorCountForLitter(Number(outLive) || 0, Number(outWeaned) || 0)
+  );
+  const keptKitsForCopy = Math.min(outExistingLitterKitCount, offeredKitsForCopy);
+  const addedKitsForCopy = Math.max(0, offeredKitsForCopy - outExistingLitterKitCount);
   const birthDateErrorId = `${baseId}-out-birth-error`;
   const usDueErrorId = `${baseId}-out-us-due-error`;
   const ultrasoundPanelId = `${baseId}-out-us-panel`;
@@ -755,13 +761,19 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                       : addedKitsForCopy > 0
                         ? `${keptKitsForCopy} kit record${keptKitsForCopy === 1 ? '' : 's'} in your herd will be updated and ${addedKitsForCopy} added.`
                         : `${keptKitsForCopy} kit record${keptKitsForCopy === 1 ? '' : 's'} in your herd will be updated.`
-                    : `${liveKitsForCopy} kit record${
-                        liveKitsForCopy === 1 ? '' : 's'
+                    : `${offeredKitsForCopy} kit record${
+                        offeredKitsForCopy === 1 ? '' : 's'
                       } will be added to your herd.`
                   : outExistingLitterKitCount > 0
                     ? 'No animal records will be changed. The counts are kept on the litter.'
                     : 'No animal records will be added. The counts are kept on the litter.'}
               </p>
+              {outExistingLitterKitCount > 0 && (
+                <p className="mt-1 text-[11px] text-[var(--workspace-muted)]">
+                  {outExistingLitterKitCount} kit record{outExistingLitterKitCount === 1 ? '' : 's'}{' '}
+                  already in the herd — kept, nothing deleted.
+                </p>
+              )}
             </div>
 
             {outOffspringDrafts.length > 0 && (
@@ -769,6 +781,27 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 <div className="font-semibold text-[var(--workspace-ink)]">
                   Review {speciesProfile.offspringLabel} Names, {idLabels.shortLabel}s &amp; Sex
                 </div>
+                <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+                  These are quick placeholder {pluralizeSpeciesLabel(speciesProfile.offspringLabel).toLowerCase()}.
+                  Finish names, breeds, colours and details on the Herd page.
+                </p>
+                {outKitInheritance && (
+                  <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+                    {outKitInheritance}
+                  </p>
+                )}
+                {onGoToHerd && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeOutcomeModal();
+                      onGoToHerd();
+                    }}
+                    className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)]"
+                  >
+                    Go to the Herd page
+                  </button>
+                )}
                 <div className="space-y-2 max-h-56 overflow-y-auto pr-0.5 scrollbar-themed">
                   {outOffspringDrafts.map((row, idx) => {
                     const rowConflict = litterTattooConflicts.find((c) => c.rowIndex === idx);

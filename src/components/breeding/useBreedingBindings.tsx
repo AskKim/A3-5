@@ -18,6 +18,7 @@ import {
   isOverrideConfirmationValid,
   listBreedingLitterKits,
   LitterOffspringDraft,
+  survivorCountForLitter,
 } from '../../domain/animalConflicts';
 
 import {
@@ -136,12 +137,45 @@ export interface BreedingScreenProps {
   ) => Promise<void> | void;
 }
 
+/**
+ * Explains the inheritance the litter creator already applies: breed from the dam then the sire,
+ * colour / variety from the dam then the sire.
+ */
+function describeKitInheritance(dam?: Animal, sire?: Animal, offspringLabel = 'Kit'): string {
+  const young = (offspringLabel || 'kit').trim().toLowerCase() || 'kit';
+  const damBreed = (dam?.breed || '').trim();
+  const sireBreed = (sire?.breed || '').trim();
+  const damVariety = (dam?.variety || '').trim();
+  const sireVariety = (sire?.variety || '').trim();
+  const breedPart = damBreed
+    ? `breed from the dam (${damBreed})`
+    : sireBreed
+      ? `breed from the sire (${sireBreed})`
+      : '';
+  const varietyPart = damVariety
+    ? `colour / variety from the dam (${damVariety})`
+    : sireVariety
+      ? `colour / variety from the sire (${sireVariety})`
+      : '';
+  if (breedPart && varietyPart) {
+    return `Each ${young} inherits ${breedPart} and ${varietyPart}.`;
+  }
+  if (breedPart) {
+    return `Each ${young} inherits ${breedPart}. No colour / variety is recorded on the parents yet.`;
+  }
+  if (varietyPart) {
+    return `Each ${young} inherits ${varietyPart}. No breed is recorded on the parents yet.`;
+  }
+  return `No breed or colour / variety is recorded on the parents yet — finish these on the Herd page.`;
+}
+
 export type BreedingBindings = ReturnType<typeof useBreedingBindings>;
 
 export function useBreedingBindings(props: BreedingScreenProps) {
   const {
     activeData,
     settings,
+    onGoToHerd,
     onLogBreeding,
     onUpdateOutcome,
     onRecalculatePostBirthTasks,
@@ -362,6 +396,9 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   const [weanedKitsResultByBreedingId, setWeanedKitsResultByBreedingId] = useState<
     Record<string, { added: number; existingBefore: number }>
   >({});
+  const [kindlingKitsResultByBreedingId, setKindlingKitsResultByBreedingId] = useState<
+    Record<string, { added: number; existingBefore: number }>
+  >({});
   const breedingSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 300 });
   const recalcTasksLock = useAsyncKeyedLock();
 
@@ -387,6 +424,13 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     () => (editingRecord ? listBreedingLitterKits(editingRecord, animals).length : 0),
     [editingRecord, animals]
   );
+
+  const outKitInheritance = useMemo(() => {
+    if (!editingRecord) return '';
+    const dam = herdById.get(editingRecord.damId);
+    const sire = herdById.get(editingRecord.sireId);
+    return describeKitInheritance(dam, sire, speciesProfile.offspringLabel);
+  }, [editingRecord, herdById, speciesProfile.offspringLabel]);
 
   const addWeanedKitsToHerd = useCallback(
     async (rec: BreedingRecord) => {
@@ -648,6 +692,44 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     return result;
   };
 
+  const buildLitterDraftRows = (
+    rec: BreedingRecord,
+    rawValue: string,
+    prev: LitterOffspringDraft[],
+    existingKits: Animal[]
+  ): LitterOffspringDraft[] => {
+    const parsed = Math.min(16, Math.max(0, Math.round(Number(rawValue) || 0)));
+    if (parsed === 0) return [];
+    const dam = herdById.get(rec.damId);
+    const tatPrefix = (dam?.tattoo || speciesProfile.name.slice(0, 3).toUpperCase()).slice(0, 6);
+    const next: LitterOffspringDraft[] = [];
+    for (let i = 1; i <= parsed; i++) {
+      const existingRow = prev[i - 1];
+      const savedKit = existingKits[i - 1];
+      if (existingRow) {
+        next.push({ ...existingRow, index: i - 1 });
+      } else if (savedKit) {
+        next.push({
+          index: i - 1,
+          name: savedKit.name,
+          tattoo: savedKit.tattoo,
+          sex: savedKit.sex,
+        });
+      } else {
+        next.push({
+          index: i - 1,
+          name: applyAnimalNamePrefix(
+            `${rec.damName} ${speciesProfile.offspringLabel} #${i}`,
+            speciesProfile.defaultAnimalPrefix
+          ),
+          tattoo: `${tatPrefix}-K${i}`,
+          sex: i % 2 === 0 ? 'Male' : 'Female',
+        });
+      }
+    }
+    return next;
+  };
+
   const openOutcomeModal = (rec: BreedingRecord) => {
     setEditingRecord(rec);
     setOutStatus(rec.status === 'Bred' || rec.status === 'Palpated Positive' ? 'Born' : rec.status);
@@ -659,7 +741,8 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     setOutWeaned(String(rec.weanedCount || 0));
     setOutWeanedDateIso(rec.weanedDateIso || '');
     const existingKits = listBreedingLitterKits(rec, animals);
-    setOutRegisterCount(existingKits.length > 0 ? String(existingKits.length) : '0');
+    const offeredKits = survivorCountForLitter(rec.liveCount, rec.weanedCount);
+    setOutRegisterCount(String(offeredKits));
     setOutUltrasoundDateIso(rec.ultrasoundDateIso || '');
     setOutUltrasoundResult(normalizeUltrasoundResult(rec.ultrasoundResult));
     setOutUltrasoundFetalCount(
@@ -682,30 +765,42 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     );
     setOutNotes(rec.notes || '');
     setOutAddKitsToHerd(true);
-    // A kindled litter reopens with its own kit records already in the review rows.
-    setOutOffspringDrafts(
-      existingKits.map((kit, idx) => ({
-        index: idx,
-        name: kit.name,
-        tattoo: kit.tattoo,
-        sex: kit.sex,
-      }))
-    );
+    // A kindled litter reopens with its own kit records already in the review rows, plus blank rows
+    // for any kits the survivors need that do not exist yet.
+    setOutOffspringDrafts(buildLitterDraftRows(rec, String(offeredKits), [], existingKits));
     setOutOverrideInput('');
     setOutConflictError(null);
     setOutShiftPostBirthTasks(true);
   };
 
-  /** Live-born input that also keeps the kit records in step with the count while the box is on. */
+  /** Live-born input that also keeps the kit records in step with the survivor count. */
   const syncOutLiveAndDrafts = (rawValue: string) => {
     setOutLive(rawValue);
-    if (outAddKitsToHerd) syncOffspringDraftCount(rawValue);
+    if (outAddKitsToHerd) {
+      syncOffspringDraftCount(
+        String(survivorCountForLitter(Number(rawValue) || 0, Number(outWeaned) || 0))
+      );
+    }
   };
 
-  /** The checkbox: on means as many kit records as live kits; off keeps the counts only. */
+  /** Weaned input: once entered it names the survivors, so the offered kits follow it. */
+  const syncOutWeanedAndDrafts = (rawValue: string) => {
+    setOutWeaned(rawValue);
+    if (outAddKitsToHerd) {
+      syncOffspringDraftCount(
+        String(survivorCountForLitter(Number(outLive) || 0, Number(rawValue) || 0))
+      );
+    }
+  };
+
+  /** The checkbox: on offers one kit per survivor; off keeps the counts only. */
   const setAddKitsToHerd = (next: boolean) => {
     setOutAddKitsToHerd(next);
-    syncOffspringDraftCount(next ? outLive : '0');
+    syncOffspringDraftCount(
+      next
+        ? String(survivorCountForLitter(Number(outLive) || 0, Number(outWeaned) || 0))
+        : '0'
+    );
   };
 
   const syncOffspringDraftCount = (rawValue: string) => {
@@ -717,37 +812,10 @@ export function useBreedingBindings(props: BreedingScreenProps) {
       setOutOverrideInput('');
       return;
     }
-    const dam = herdById.get(editingRecord.damId);
-    const tatPrefix = (dam?.tattoo || speciesProfile.name.slice(0, 3).toUpperCase()).slice(0, 6);
     const existingKits = listBreedingLitterKits(editingRecord, animals);
-    setOutOffspringDrafts((prev) => {
-      const next: LitterOffspringDraft[] = [];
-      for (let i = 1; i <= parsed; i++) {
-        const existingRow = prev[i - 1];
-        const savedKit = existingKits[i - 1];
-        if (existingRow) {
-          next.push({ ...existingRow, index: i - 1 });
-        } else if (savedKit) {
-          next.push({
-            index: i - 1,
-            name: savedKit.name,
-            tattoo: savedKit.tattoo,
-            sex: savedKit.sex,
-          });
-        } else {
-          next.push({
-            index: i - 1,
-            name: applyAnimalNamePrefix(
-              `${editingRecord.damName} ${speciesProfile.offspringLabel} #${i}`,
-              speciesProfile.defaultAnimalPrefix
-            ),
-            tattoo: `${tatPrefix}-K${i}`,
-            sex: i % 2 === 0 ? 'Male' : 'Female',
-          });
-        }
-      }
-      return next;
-    });
+    setOutOffspringDrafts((prev) =>
+      buildLitterDraftRows(editingRecord, rawValue, prev, existingKits)
+    );
   };
 
   const submitOutcome = async (e: React.FormEvent) => {
@@ -794,10 +862,13 @@ export function useBreedingBindings(props: BreedingScreenProps) {
       return;
     }
     await outcomeSubmitLock.runLocked(async () => {
-      // The ticked box means one animal per live kit. The register field is a display of that
-      // count, so it can no longer say 0 while the box is on and leave a saved litter empty.
-      const liveKits = Math.min(16, Math.max(0, Math.round(Number(outLive) || 0)));
-      const regCount = outAddKitsToHerd ? liveKits : 0;
+      // The ticked box means one animal per survivor (weaned count when entered, otherwise live).
+      // Stillborn young never become animals here unless the species setting opts in on the store side.
+      const survivorKits = Math.min(
+        16,
+        survivorCountForLitter(Number(outLive) || 0, Number(outWeaned) || 0)
+      );
+      const regCount = outAddKitsToHerd ? survivorKits : 0;
       const normalizedOutMilestones: LitterWeightMilestone[] = outMilestones
         .map((row): LitterWeightMilestone | null => {
           const ageDays = Number(row.ageDaysInput);
@@ -857,7 +928,16 @@ export function useBreedingBindings(props: BreedingScreenProps) {
         );
         return;
       }
+      const addedKits = Math.max(0, regCount - existingLitterKitCount);
+      const savedBreedingId = editingRecord.id;
+      const existingBefore = existingLitterKitCount;
       setEditingRecord(null);
+      if (addedKits > 0) {
+        setKindlingKitsResultByBreedingId((prev) => ({
+          ...prev,
+          [savedBreedingId]: { added: addedKits, existingBefore },
+        }));
+      }
     });
   };
 
@@ -902,6 +982,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     herdById,
     idLabels,
     includeArchivedParents,
+    kindlingKitsResultByBreedingId,
     ledgerQuery,
     ledgerStatusFilter,
     litterTattooConflicts,
@@ -910,6 +991,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     notes,
     onConsumePreselectedGrowthAnimalIds,
     onDeleteBreeding,
+    onGoToHerd,
     onLogBreeding,
     onRecalculatePostBirthTasks,
     onSaveImportedBreedings,
@@ -921,6 +1003,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     setAddKitsToHerd,
     outBirthIso,
     outExistingLitterKitCount: existingLitterKitCount,
+    outKitInheritance,
     outConflictError,
     outFostered,
     outLive,
@@ -978,7 +1061,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     setOutUltrasoundFetalCount,
     setOutUltrasoundProjectedDueIso,
     setOutUltrasoundResult,
-    setOutWeaned,
+    setOutWeaned: syncOutWeanedAndDrafts,
     setOutWeanedDateIso,
     setPendingDeleteBreedingId,
     setQuickAddDam,
