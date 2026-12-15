@@ -3,8 +3,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Tag readiness — one honest page on what the tag rests on
 
-**Tip read:** `origin/main` at `23380296fbf5dcaea5f60548f1102196964587a7`, fetched fresh on 2026-12-15
-(`git fetch origin +refs/heads/main:refs/remotes/origin/main`, then `git rev-parse origin/main`).
+**Tip read:** `origin/main` at `5976bf30243cbd0a1f460e8af505631fa640b922`, fetched fresh on 2026-12-15
+(`git fetch origin main`, then `git rev-parse origin/main`).
 **Last-Edited Timestamp:** 2026-12-15
 
 ## PART 1 — FOR HUMANS
@@ -42,7 +42,9 @@ page that says it landed. A **measured number** carries the command that printed
 The sweep at [`AUDIT_SWEEP_2026-12-14.md`](./AUDIT_SWEEP_2026-12-14.md) judged every open row on
 `1762f1b55`. Six rows open when this page was written have closed since, so they are listed once
 here with their proof and left out of the table. Two more stale rows are closed in the floor
-register: C2 and C7. Two follow-ups are added as open rows at the end of the table.
+register: C2 and C7. Two follow-ups are added as open rows at the end of the table. This pass
+closes C20, C8 and C9 and adds the Offline bar words owner row, leaving **18 open rows**; C1
+stays open because its fix is on branch `fix/next-open-row`, not on `main`.
 
 **Closed since this page was written, checked on `23380296f`:**
 
@@ -70,6 +72,42 @@ register: C2 and C7. Two follow-ups are added as open rows at the end of the tab
   labelled `Litter Weight-Gain Milestones` card (`LitterOutcomeModal.tsx:516-574`), not under the
   date field (`:224-263`).
 
+**Closed since that check, checked on `origin/main` `8db4012eb`:**
+
+- **C11, the pedigree tree at phone width** — fixed by `c1f361c95` (below 1024 px the tree opens at
+  `100%` instead of fitting; tablet follow-up `533a4e076`; landed `79b4fff7c`) and `f425e7e26` (at
+  phone width the tree is the first block and the controls follow it; 640 px line `40cda0e88`): at
+  390 × 844 the chart card starts at 184 px and the tree viewport at 422 px, and the opening zoom is
+  `100%` instead of `35%` ([fit state page](./state/fix-pedigree-phone-fit-2026-12-14.md),
+  [order state page](./state/fix-pedigree-order-2026-12-14.md)).
+- **Breed warning** — fixed by `f7751df3f` (merge of `queue-1797303044413-f7751df3f`): the Add form
+  shows `Did you mean New Zealand? Saving keeps New Zealand Red as typed.` under the Breed box
+  (`suggestHerdBreedForTypedVariety` in `src/domain/breedSpelling.ts`), checked by
+  `src/components/__tests__/animalEditorBreedDefault.render.test.tsx` and
+  `src/domain/__tests__/breedSpelling.test.ts`; Save still stores the typed breed.
+- **Herd-chips decision** — settled by the amended decision row in `docs/decisions/decisions.json`,
+  landed at `e0ef595a8` (ancestor of the tip): `2026-12-14-herd-chips-are-filters-not-a-breakdown`
+  now records that `0f209f9a5` grouped the chips under `Sex`, `Age` and `Flags`, replacing the single
+  `Filter:` label, and that the chips still narrow (proof: `0f209f9a5` and the 2026-12-14 regression
+  walk).
+
+**Closed since that check, checked on `origin/main` `5976bf302`:**
+
+- **C20, the Bench body-condition control** — fixed by `5976bf302` (ancestor of the tip; landed
+  from branch `fix/next-open-row-b`): the Bench card now reads
+  `Tap a 1–5 score, or type another scale in Custom.` above the same 1–5 quick buttons and the same
+  `Custom (e.g. 1–9):` box ([state page](./state/row-fix-b-2026-12-14.md); landing entry in
+  [`team/LANDED.md`](./team/LANDED.md)).
+- **C8, weight and inbreeding cut by the bottom bar** — **not reproduced** on `5976bf302`, not
+  fixed: another chat measured the sample animal page at 390 × 844 and found `Weight` and
+  `Wright COI` both start at y 550, the `Inbreeding:` sentence ends at y 683, and the bottom bar
+  starts at y 789, so both numbers are on the first screen. The measurement is kept here so a
+  later walk can reopen the row if it shows on a real phone.
+- **C9, the wool panel on a New Zealand Red** — settled by the existing decision
+  `2026-12-12-wool-panel-stays-global-until-its-own-module` (`status: "active"`,
+  `docs/decisions/decisions.json`): the Wool / Fiber and IAGARB panel stays on every animal page of
+  every breed until wool has its own module id. The app is right as it stands.
+
 **Closed since the sweep, checked on the tip:**
 
 - **F10-6, the four print doors** — fixed by `27a21fc59` (ancestor). The doors now read
@@ -92,15 +130,11 @@ judgement of the two must-works in `V3_TAG.md`, with the reason.
 | C1 | The first herd row starts about 770 px down at phone width. | The herd they just built is not on a 844 px screen. | No — scrolling reaches it, and no must-work depends on it. |
 | C4 | `Add Rabbit` and `Register First Rabbit` sit together and open the same form. | One wasted press on the first day. | No — both doors work. |
 | C5 | `Register First Rabbit` on the dashboard goes to the herd and stops. | On the dashboard, an empty-workspace keeper takes two presses and one guess. | No — the second button is on the screen it opens. |
-| C8 | An animal's own facts start about 430 px down; weight and inbreeding are cut by the bottom bar. | The two numbers a keeper opens the page for are below the fold. | No — they are one scroll away and correct. |
-| C9 | The wool panel asks for fleece weights and IAGARB scores on a New Zealand Red. | A keeper answers questions about a breed they do not keep. | No — it asks, it does not refuse. |
 | C10 | `Earned Official Show Leg (+1 leg)` sits in the care form with nothing saying it saves with the entry. | One guess while logging a weight. | No — the entry saves either way. |
-| C11 | The pedigree tree opens auto-fitted, so at 390 it is too small to read, and it sits below the banner, the picker, the inbreeding line, six chips and two buttons. | The keeper must zoom before reading one box, on the screen that exists to show ancestry. | No — a reading cost, and no must-work uses the tree. |
 | C15 | `Select Livestock Herd` stacks over the setup card. | Two titles for one screen on day one. | No — both are readable. |
 | C17 | A marketing line, the pre-alpha note and a stats strip all come before `Your Livestock`. | The species cards sit below the fold; the sample, import and first-animal doors are now above them. | No — the herd is one scroll or one tab away. |
 | C18 | A six-line backups paragraph sits above a one-line memo. | Reading time on every memo visit. | No — words only. |
 | C19 | `Multi-Weighed`, `Active Juniors`, `Largest Litter Cohort` carry no explanation. | Three buttons a keeper learns by pressing. | No — each one works. |
-| C20 | Body condition offers `1`–`5` and, under them, `Custom (e.g. 1–9)`. | Two scales in one control, one wasted tap. | No — the saved value is right either way. |
 | C21 | Bench, Growth, Memo and Import / Export are not in the top bar. | A desktop keeper finds them only by remembering a card. | No — the cards are reachable from the hub. |
 | Money | The acquisition-cost field is hidden behind the hidden economics module; a stored cost is read by no screen a keeper can reach. | No keeper types a cost today; a stored value cannot be read back. | No — the field is hidden with economics, not a lost record; where money shows is Kim's call. |
 | Four fields | Owner name, cull kind, for-sale state and cost save and are read back by no screen a keeper can reach; the cost and for-sale inputs are now hidden with their modules. | The same silence on four fields. | No — each needs a yes or a no from Kim, not code. |
@@ -110,8 +144,7 @@ judgement of the two must-works in `V3_TAG.md`, with the reason.
 | Store limit | The 23,501-row / 9.0 s / 392 MB reading is desktop only. | Nothing on a phone is promised by it. | No — a limit on a claim, not a defect. |
 | Two-tab leftovers | A care-log entry, a bench entry, an archive/cage write and a parent link still build their row from the tab's own copy, outside the save path. | A stale tab can still revert one field on another tab, with no sentence. | No — rare, one field, and the two must-works never touch it. |
 | V4 barrel gaps | Seven barrel gaps in the engine shape survey. | Nothing a keeper sees. | No — V4 architecture work. |
-| Breed warning | The Add form does not warn when a typed breed is a variety of a breed already in the herd; the 2026-12-14 ruling chose that warning (`2026-12-14-breed-alias-warns-on-the-form-first`, `e427e6403`), and no warning is in `AnimalEditorModal.tsx` or `useAnimalEditorForm.ts` at `23380296f`. | A keeper can still create two breed keys for one breed. | No — the ruling is recorded; the warning is not built. |
-| Herd-chips decision | The decision row `2026-12-14-herd-chips-are-filters-not-a-breakdown` says no selector and no chip membership changes, but `0f209f9a5` added `Adults` and grouped the row as `Sex` / `Age` / `Flags` (`src/components/HerdScreen.tsx:1232-1267`). | A reader of the decision ledger gets the wrong rule for the current chip row. | No — the app's facet grouping is what it does now; the ledger row needs superseding. |
+| Offline bar words | Owner row for wording: the desktop bar reads `Manual Offline — work saved here` while the phone bar reads `Manual Offline — network held, work saved here.`, because the phone sentence is `lg:hidden` at 1280. A keeper who uses both a phone and a desktop sees two different promises about the same state ([`REGRESSION_WALK_DESKTOP_2026-12-14.md`](./REGRESSION_WALK_DESKTOP_2026-12-14.md) step 5). | Two promises about one state. | No — the saved work is the same. |
 
 **The biggest still open, plainly.**
 
@@ -176,7 +209,7 @@ the app on a small screen, and this is the screen that fails her first.
 
 ```
 git fetch origin +refs/heads/main:refs/remotes/origin/main
-git rev-parse origin/main        # 23380296fbf5dcaea5f60548f1102196964587a7
+git rev-parse origin/main        # 5976bf30243cbd0a1f460e8af505631fa640b922
 git merge-base --is-ancestor <sha> origin/main   # exit 0 = on main
 ```
 
@@ -197,6 +230,13 @@ git merge-base --is-ancestor <sha> origin/main   # exit 0 = on main
 | `c79eb9eda` | yes | C2's first label fix |
 | `18e46672d` | yes | M3, the acquisition-cost field hidden with economics |
 | `e427e6403` | yes | the breed-spelling ruling row |
+| `f7751df3f` | yes | the Add-form breed warning (merge of `queue-1797303044413-f7751df3f`) |
+| `c1f361c95`, `533a4e076`, `79b4fff7c` | yes | C11, the tree opens at the drawn size on phone and tablet |
+| `f425e7e26`, `40cda0e88` | yes | C11, the tree is the first block at phone width |
+| `a659ae946` | yes | the first tip read by this pass |
+| `e0ef595a8` | yes | the amended herd-chips decision row |
+| `8db4012eb` | yes | the prior tip read by this pass |
+| `5976bf302` | yes | the tip read by this pass, and C20 (merge of `queue-1797306618790-796e18f`) |
 | `0391d7301`, `31b974315` | yes | the first-screen doors (C5, C17 cost changes) |
 | `b97cc27e5`, `23705c4ce` | yes | the two 2026-12-14 entry-ceiling raises |
 | `7e8735e6a` | yes | the base of the storage-cleared browser run |
@@ -233,16 +273,17 @@ does not edit them.
 
 ### What this run did and did not do
 
-- It read the tip's own source for every code claim, and the dated pages for every walk claim. Where a
-  page and the tip disagreed, the tip wins and the page is named as stale: F10-6, C2, the two-tab
-  whole-record save, the restore prompt's count, the Archived empty state, the 151 B margin.
-- It took no screenshot and pressed no screen. Every row that only a screen can settle is carried as
-  the sweep carried it, with the reason a re-look was not possible in this sandbox.
-- It fixed nothing, opened no work order, added no decision row, and wrote nothing under
-  `docs/agent/team/wire/` or `docs/agent/team/ask/`.
-- Docs and register only: this page, `FRIEND_READY_FLOOR.md`,
-  `findings/RESTORE_ONTO_A_WORKSPACE.md`, `findings/BREED_SPELLING_F10-4.md`, one owner row deleted
-  from `src/domain/humanAttentionRegister.ts`, and its generated two line-count lines in
-  `KNOWLEDGE_BASE.md`. No other file under `src/`, no test, and no file under `scripts/`, `public/`,
+- It read `origin/main` at `5976bf302` and checked C20, C8, C9, C10 and C1 against the landed
+  commits, the decision ledger and the branches. C20 is closed on `5976bf302`; C8 is closed as not
+  reproduced on the same tip; C9 is settled by its existing decision; C10 stays open because its
+  fix is on branch `fix/next-open-row-c`, not on `main`; C1 stays open because its fix is on branch
+  `fix/next-open-row`, not on `main`. The Offline bar words owner row is added. 18 rows remain
+  open.
+- It took no screenshot and pressed no screen; the proofs are the landed commit and state page for
+  C20, the 390 × 844 measurement for C8, the decision ledger for C9, and the desktop regression
+  walk step 5 for Offline bar words.
+- It fixed nothing, changed no wording, opened no work order, added no decision row, and wrote
+  nothing under `docs/agent/team/wire/` or `docs/agent/team/ask/`.
+- Docs only: this page. No file under `src/`, no test, and no file under `scripts/`, `public/`,
   `package*.json`, `vite.config.ts` or `tsconfig*.json` was touched.
 - Checks: `npm run audit:docs -- --check` and `npm run verify:gates`, both on the branch tip.

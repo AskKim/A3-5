@@ -13,6 +13,7 @@ import {
   isInstallOfferDismissed,
   rememberInstallOfferDismissed,
 } from '../PwaInstallBanner';
+import { shouldShowInstallReminder } from '../../storage/storageProtection';
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -74,6 +75,52 @@ describe('PwaInstallBanner — one line on a phone', () => {
     expect(container.textContent).toContain('Add to Home Screen');
     // No install button exists on iOS, where the browser offers no prompt.
     expect(screen.queryByRole('button', { name: /install app/i })).toBeNull();
+  });
+
+  it('shows the Android menu fallback without a prompt and keeps desktop hidden', () => {
+    const androidVisible = shouldShowInstallReminder(false, false, false, false, true);
+    const desktopVisible = shouldShowInstallReminder(false, false, false, false, false);
+    expect(androidVisible).toBe(true);
+    expect(desktopVisible).toBe(false);
+    expect(shouldShowInstallReminder(true, false, false, false, true)).toBe(false);
+    expect(shouldShowInstallReminder(false, true, false, false, true)).toBe(false);
+
+    const android = render(
+      <PwaInstallBanner
+        visible={androidVisible}
+        isIos={false}
+        canPromptInstall={false}
+        onInstall={vi.fn()}
+      />
+    );
+    expect(screen.getByText('Menu → Install app')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /install app/i })).toBeNull();
+    cleanup();
+
+    const desktop = render(
+      <PwaInstallBanner
+        visible={desktopVisible}
+        isIos={false}
+        canPromptInstall={false}
+        onInstall={vi.fn()}
+      />
+    );
+    expect(desktop.container.innerHTML).toBe('');
+  });
+
+  it('keeps the Android fallback wording no longer than the old menu line', () => {
+    const { container } = render(
+      <PwaInstallBanner visible isIos={false} canPromptInstall={false} onInstall={vi.fn()} />
+    );
+    const fallback = screen.getByText('Menu → Install app');
+    const compact = container.querySelector('.sm\\:hidden');
+    expect(fallback.textContent).toBe('Menu → Install app');
+    expect(fallback.textContent).toHaveLength(18);
+    expect(fallback.textContent!.length).toBeLessThanOrEqual(
+      'Install from your browser menu'.length
+    );
+    expect(compact?.textContent).toContain('Menu → Install app');
+    expect(fallback.className).toContain('truncate');
   });
 
   it('survives a storage failure without throwing', () => {

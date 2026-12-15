@@ -28,6 +28,7 @@ const deps = vi.hoisted(() => ({
   /** The animal count of the first batch the fake adapter refuses; 0 means it never refuses. */
   refusesAtAnimals: 0,
   bytesWritten: 50 * 1024 * 1024,
+  bytesReads: 0,
   released: 0,
 }));
 
@@ -82,8 +83,11 @@ vi.mock('../../app/ports/storageStress', () => {
       saveRollingBackup: async () => {},
       readUsageBytes: async () => 12 * 1024 * 1024,
       readStorageEstimate: async () => null,
-      resetRunBytesWritten: () => {},
-      readRunBytesWritten: () => deps.bytesWritten,
+      resetRunBytesWritten: () => {
+        deps.bytesReads = 0;
+      },
+      // The first read is the pre-batch check (0 after a reset); later reads report the run total.
+      readRunBytesWritten: () => (deps.bytesReads++ === 0 ? 0 : deps.bytesWritten),
       releaseStressCopies: async () => {
         deps.released += 1;
       },
@@ -103,6 +107,7 @@ beforeEach(() => {
   deps.animalBatches.length = 0;
   deps.refusesAtAnimals = 0;
   deps.bytesWritten = 50 * 1024 * 1024;
+  deps.bytesReads = 0;
   deps.released = 0;
 });
 
@@ -144,7 +149,7 @@ describe('Find the edge stops at the refusal', () => {
       screen.getByText(/Refused at 7 rows, in the 4-animal batch\./)
     ).toBeTruthy();
     expect(screen.getByText(/2 of 3 batches written in/)).toBeTruthy();
-    expect(screen.getByText(/Bytes written by this run: 50 MiB\./)).toBeTruthy();
+    expect(screen.getByText(/Bytes written by this run \(includes rewrites\): 50 MiB\./)).toBeTruthy();
     // The refusal is named, never swallowed.
     expect(screen.getByText(/The refusal: The quota has been exceeded\./)).toBeTruthy();
     // Those rows are marked, and Clear offers to take them.
@@ -170,6 +175,27 @@ describe('Find the edge on a device that holds every batch', () => {
     expect(deps.animalBatches).toEqual([2, 3, 4]);
     expect(screen.getByText(/No refusal: every batch fitted, 12 rows in all\./)).toBeTruthy();
     expect(screen.getByText(/3 of 3 batches written in/)).toBeTruthy();
+    expect(screen.queryByText(/The refusal:/)).toBeNull();
+  });
+});
+
+describe('Find the edge stops at the tool cap', () => {
+  it('says the cap, not the phone, ended the run', async () => {
+    // The first batch succeeds, then the run's written bytes reach the 2 GiB cap.
+    deps.bytesWritten = 2 * 1024 ** 3;
+    renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: /Find the edge/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Yes, find the edge/ }));
+
+    await waitFor(() =>
+      expect(screen.getByText(/Stopped at the tool's cap; this phone did not refuse\./)).toBeTruthy()
+    );
+    expect(deps.animalBatches).toEqual([2]);
+    expect(screen.getByText(/1 of 3 batches written in/)).toBeTruthy();
+    expect(screen.getByText(/Bytes written by this run \(includes rewrites\): 2\.0 GiB\./)).toBeTruthy();
+    expect(screen.queryByText(/Where this phone stopped/)).toBeNull();
+    expect(screen.queryByText(/This phone held every batch/)).toBeNull();
     expect(screen.queryByText(/The refusal:/)).toBeNull();
   });
 });

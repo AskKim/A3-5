@@ -11,16 +11,18 @@ see it.
 
 That makes some screens impossible to look at in the normal build. There is one honest way to look:
 build the app with the audit switch on, which ships every hidden module, and open the screens in that
-build only. This page records one such look, on 2026-12-13, and what it found.
+build only. This page records the 2026-12-13 look and what it found, plus the 2026-12-15 Storage Stress
+keeper browser walk (U4).
 
-**The short answer: the Admin room works, and Storage Stress is not there.** The project describes a
-Storage Stress page in three places, but the page was never merged. No build can show it, so nobody
-can look at it, and the description is wrong until one of those two things changes.
+**The short answer: the Admin room works, and Storage Stress is present and walked.** On 2026-12-13
+the Admin room worked and the Storage Stress page was absent. The page has since landed in the tree
+(`src/components/StorageStressPage.tsx`), and on 2026-12-15 it was walked in the audit build at
+390 × 844 and 1280 × 900; the walk and screenshots are below.
 
 | Screen | Could I open it? | Why |
 |---|---|---|
 | Admin | Yes, on a phone width and a desktop width | Settings → Admin. Rendered, nothing ran off the side. |
-| Admin → Storage Stress | **No** | The page does not exist in the tree. |
+| Admin → Storage Stress | Yes, on a phone width and a desktop width | Settings → Admin → Storage Stress. Landed in the tree; walked 2026-12-15 (U4); see below. |
 | Feed & Lot Ledger | Yes | Rabbit Hub → "Feed & Lot Ledger", with sample data loaded. |
 | Client CRM & Deposits | Yes | Rabbit Hub → "Client CRM & Deposits". |
 | Judge's Notebook | Yes, on a phone width and a desktop width | Rabbit Hub → "Judge's Notebook" under default settings when the `judge` module is on. The screen opens its own activation page with the Enable button. Fixed 2026-12-15 (U5). |
@@ -29,13 +31,14 @@ can look at it, and the description is wrong until one of those two things chang
 
 **What needs a decision or a fix**
 
-1. **Storage Stress is promised and missing — the promises are now gone on 2026-12-13.**
-   `docs/decisions/decisions.json`, `src/app/moduleHiderIds.ts` and
-   `scripts/verify-dev-preview-admin.ts` all used to say the dev preview opens "the build stamp, the
-   queue and the Storage Stress page". All three now name the build stamp and the queue only, and say
-   the page is not in this tree and lives only in an unmerged pull request. The page still has no file
-   and no commit here, so row U4 keeps the work: land it when a keeper has walked it in a browser and
-   there is room under the install ceiling.
+1. **Storage Stress — present and walked, closed 2026-12-15 (U4).** The 2026-12-13 look found the
+   page missing. It has since landed through pull request #27
+   (`src/components/StorageStressPage.tsx`, commits `2608387f6` through `1cb568c01`). The stale absence
+   notes in `docs/decisions/decisions.json` and `src/app/moduleHiderIds.ts` now name the page as
+   present, and `scripts/verify-dev-preview-admin.ts` already names it in its PASS line. The keeper
+   browser walk is recorded below and in
+   `docs/agent/state/storage-stress-u4-walk-2026-12-15.md`; `npm run verify:chunks` passes on the tip.
+   No budget, gate, floor or allowlist moved.
 2. **The Judge's Notebook had no door by default — fixed 2026-12-15 (U5).** The Rabbit Hub (empty
    species card and pulse strip) now shows the Judge's Notebook door whenever the `judge` module is
    on, under default settings and with no judging records. Clicking it opens the screen's own
@@ -75,13 +78,56 @@ can look at it, and the description is wrong until one of those two things chang
   `/manifest.webmanifest` (the file is in `dist/`), and its CSP blocked
   `static.cloudflareinsights.com/beacon.min.js`.
 
-### Storage Stress: absent, proven three ways
+### Storage Stress: landed, and walked on 2026-12-15 (U4)
 
-- `src/components/StorageStressPage.tsx` does not exist, and no file under `src/` mentions it.
-- `grep -rlo "Storage Stress" dist` returns nothing in the audit build, which ships every hidden
-  module. The one mention in `src/` is a comment in `src/app/moduleHiderIds.ts`.
-- `git log --all -- '*StorageStress*'` is empty. The page lives only in the open pull request #27 that
-  `docs/archive/agent/PR_REVIEW_27_AND_31.md` reviews, so the review's findings are still the only record.
+The 2026-12-13 look recorded the page absent: `src/components/StorageStressPage.tsx` did not exist,
+`grep -rlo "Storage Stress" dist` returned nothing, and `git log --all -- '*StorageStress*'` was
+empty. That was true on that tree. Pull request #27 has since merged, and the page file has ten
+commits from `2608387f6` through `1cb568c01`.
+
+The 2026-12-15 keeper browser walk ran on the audit build of the merged tree
+`be4d6ccbe0e0fd4f470e93969ae0a44cfe9d79da`:
+
+- Build: `npm run build:audit` at that tip; `dist/hidden-omitted.json` read
+  `{"omitted":[],"auditBuild":true,"stubs":[]}` and `dist/build.json` read `commit=be4d6ccb`,
+  `appVersion=0.1.0-alpha.3`; served with `npx vite preview --port 4173`. The release build at the
+  same tip passed `npm run build` and `npm run verify:chunks`: 109 chunks, 628 static edges, largest
+  code chunk 372 KiB, precache 129 entries / 4404 KiB, boot 26 chunks / 1197 KiB on the final
+  merged tree (the walk build measured 1196 KiB).
+- Browser: Chromium headless via Playwright, service workers blocked, fresh contexts at 390 × 844
+  and 1280 × 900, empty workspace after setup, runtime override `{"admin":"active"}` under
+  `pedigree.dev.moduleStatusOverrides.v1`. Door: `s` → Settings → Admin → Storage Stress. No page
+  errors at either width; `scrollWidth = clientWidth` at 390 (390 = 390) and 1280 (1280 = 1280).
+- Before any run: heading `Storage Stress`; `Workspace: Storage Stress` with `Keeper rows found there:
+  0. Rows Clear will remove now: 0.`; `Write a set` with `Tier 5 · Desktop / Laptop · ~8 GB browser
+  RAM · 4 CPU threads · 3586 MB JS heap limit`; the four size cards (Small default, Medium, Large,
+  Detonate); `Find the edge`; `Export the bloat workspace`; `Clear the marked rows` greyed. At 390
+  the cards stack in one column; at 1280 they pair in two columns (Small/Medium, Large/Detonate) and
+  the page reads without sideways scroll.
+- Small, Medium and Large were run one at a time with Clear between each:
+  - Small: 361 rows in 0.2 s at both widths (1,473 rows/s at 390, 1,467 at 1280); 3.5 MiB of
+    database writes; space 2.7 MiB; Clear question `Remove 361 marked rows?`; `Cleared — Removed 361
+    rows and 12 KiB in 170 ms` at 390 and 211 ms at 1280.
+  - Medium: 1,771 rows in 0.5 s at 390 and 0.6 s at 1280; 16 MiB of writes; space 9.1 MiB; Clear
+    question `Remove 1,771 marked rows?`; `Cleared — Removed 1,771 rows and 0 B in 372 ms` at 390
+    and 421 ms at 1280.
+  - Large: 5,901 rows in 1.4 s at both widths; 55 MiB of writes; space 29 MiB; Clear question
+    `Remove 5,901 marked rows?`; `Cleared — Removed 5,901 rows and 0 B in 1.0 s` at 390 and 1.1 s
+    at 1280. The `0 B` reading is the one already recorded in `docs/agent/PHONE_TEST_LIST.md` step
+    6; it is a browser estimate reading, not a new failure.
+  - After the third Clear, `Rows Clear will remove now: 0` and the Clear button was disabled.
+- Refusal: before pressing Detonate, `navigator.storage.estimate` was set in the test page to 100 MiB
+  free (test-page override only, no source change and no data written). The Detonate question read
+  `Write the Detonate set? It writes 23,501 rows and needs about 189 MiB...`; pressing `Yes, write
+  Detonate` showed `Not started. This device has 100 MiB free and this set needs about 189 MiB; clear
+  the marked rows or run a smaller set.` and left `Rows Clear will remove now: 0`.
+- Cap: the merged tree carries the new Find the edge cap. Opening its question (then cancelling, so
+  nothing was written) read `Find where this phone stops? It writes up to 93,031 rows in 13 growing
+  batches of 200 to 25,973 animals (about 946 MiB on disk if it reaches that size), and stops the
+  moment the browser refuses or reaches the tool's cap: 100,000 rows or 2.0 GiB written by the run,
+  whichever comes first.` The full growth run is left to the phone test list.
+- Screenshots (14) are under `docs/agent/state/`:
+  `shots-storage-stress-{390,1280}-{before,small,medium,large,cleared,refusal,edge-question}.png`.
 
 ### The five cut screens, door by door
 
