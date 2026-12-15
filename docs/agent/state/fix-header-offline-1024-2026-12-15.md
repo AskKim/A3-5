@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-15
 **Author:** Casey
 **Branch:** `fix/header-offline-1024`
-**Base:** `origin/main` at `faf21cbb8186a8c2735f7717cf27cdb7d98d7e78`, fetched fresh on 2026-12-15; merged fresh `origin/main` `420f01a46bdb325c057289cd2764ec93cb058314` before landing.
+**Base:** `origin/main` at `faf21cbb8186a8c2735f7717cf27cdb7d98d7e78`, fetched fresh on 2026-12-15; merged fresh `origin/main` `699868bab343641050ca203ee97907080bcd7456` before landing.
 
 ## PART 1 — FOR HUMANS
 
@@ -111,12 +111,14 @@ After the fix the file passes 7 of 7 tests; the focused run with `navigationLand
 
 | Tree | Entry chunk | Bytes | Room under 372 KiB (380,928 B) |
 | --- | --- | ---: | ---: |
-| `origin/main` `faf21cbb8` | `index-e91qSRih.js` | 380,661 B | 267 B |
-| `fix/header-offline-1024` (also after merging `origin/main` `420f01a46`) | `index-59ctqJA5.js` | 380,674 B | 254 B |
+| `origin/main` `faf21cbb8` (start of this branch) | `index-e91qSRih.js` | 380,661 B | 267 B |
+| merged `origin/main` `699868bab` (includes C18's 4,578 B saving) | — | 376,083 B | 4,845 B |
+| `fix/header-offline-1024` on merged main | `index-194803ap.js` | 376,096 B | 4,832 B |
 
-Cost: **+13 B**. `npm run verify:chunks`: PASS — 108 chunks, 622 static edges, 0 cycles, largest
-code chunk 372 KiB (`index-59ctqJA5.js`), precache 128 entries / 4423 KiB, boot 25 chunks /
-1206 KiB. The budget file was not changed.
+Cost: **+13 B**; net against the start of this branch **−4,565 B** because main's C18 change
+merged in. `npm run verify:chunks`: PASS — 108 chunks, 622 static edges, 0 cycles, largest
+code chunk 368 KiB (`index-194803ap.js`), precache 128 entries / 4419 KiB, boot 25 chunks /
+1202 KiB. The budget file was not changed.
 
 ### Checks and limits
 
