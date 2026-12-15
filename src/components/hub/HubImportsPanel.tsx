@@ -550,6 +550,14 @@ export function HubImportsPanel({
                 </div>
               </div>
               <div className="p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
+                <div className="text-[var(--workspace-muted)]">Shows</div>
+                <div className="font-mono font-semibold tabular-nums text-[var(--workspace-ink)]">
+                  {pendingRestoreInspection.inspection.showCount > 0
+                    ? pendingRestoreInspection.inspection.showCount
+                    : 'No shows'}
+                </div>
+              </div>
+              <div className="p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
                 <div className="text-[var(--workspace-muted)]">Integrity Checks</div>
                 <div className="font-mono font-semibold tabular-nums text-[var(--workspace-ink)]">
                   {pendingRestoreInspection.inspection.duplicateTattooCount} dup ·{' '}
