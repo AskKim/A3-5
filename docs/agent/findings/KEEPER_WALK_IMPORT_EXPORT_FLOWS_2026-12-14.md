@@ -327,6 +327,10 @@ herd. The screen reports `6 active · All built-in schemas ready`. The shared sc
   Dec 14 the exporter files were named `2026-12-15`; the backup files were named
   `2026-12-14-195032`. A keeper filing both by date sees two different days. Use the local date in
   keeper-facing filenames.
+  **Updated 2026-12-15.** Fixed in `623d25c66`: every exporter file name now uses the
+  keeper's local calendar day (`todayDateIso()`), the same day backups use. At 20:00 Central on
+  Dec 14 the Herd Roster file is `copper-creek-rabbit-export-2026-12-14.csv`, not `...-2026-12-15.csv`.
+  Details: [state page](../state/exporter-filename-local-date.md).
 - **Developer copy on a keeper screen.** At the bottom of Section 03:
   `Extensible External Schema Registry — Pure TypeScript descriptors in src/domain/exporters/registry.ts allow future external platform templates to drop in with zero UI rewrites.`
   That is for builders, not a keeper choosing an export. Move it to the developer console or docs.
