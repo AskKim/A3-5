@@ -477,25 +477,35 @@ describe('BreedingScreen pairing logger', () => {
     expect(picker.className).not.toContain('terracotta');
   });
 
-  it('keeps the stud / service fee on the pairing logger with economics off and posts it', async () => {
-    const onLogBreeding = vi.fn(async (_params: LogParams): Promise<boolean> => true);
-    // economics ships hidden in the keeper build; the fee stays where the breeding is logged.
-    renderScreen({ onLogBreeding });
-    fireEvent.change(screen.getByLabelText(`Sire (${profile.maleLabel})`), {
-      target: { value: sire.id },
+  it('shows the stud / service fee on the pairing logger when economics is on', () => {
+    setSandboxModuleOverride('economics', 'active');
+    renderScreen();
+    expect(screen.getByLabelText('Stud or service fee direction')).toBeTruthy();
+    expect(screen.getByText('Stud / Service Fee (Optional)')).toBeTruthy();
+  });
+
+  it('hides the stud / service fee on the pairing logger while economics is off', () => {
+    // Kim, 2026-12-15 14:08 CST: the fee is a component of the breeding itself, and it is
+    // hidden with the economics module like every other money field.
+    renderScreen();
+    expect(screen.queryByLabelText('Stud or service fee direction')).toBeNull();
+    expect(screen.queryByText('Stud / Service Fee (Optional)')).toBeNull();
+  });
+
+  it('hides a saved fee in the ledger while economics is off and reads it back when on', () => {
+    const feeRecord = makeBreeding({
+      id: 'br-fee',
+      serviceFeeCents: 2500,
+      serviceFeeDirection: 'paid',
     });
-    fireEvent.change(screen.getByLabelText(`Dam (${profile.femaleLabel})`), {
-      target: { value: dam.id },
-    });
-    fireEvent.change(screen.getByLabelText('Stud or service fee direction'), {
-      target: { value: 'earned' },
-    });
-    fireEvent.change(screen.getByLabelText('Fee Amount (USD)'), { target: { value: '40' } });
-    fireEvent.click(screen.getByRole('button', { name: `Log ${profile.name} Breeding` }));
-    await waitFor(() => expect(onLogBreeding).toHaveBeenCalledTimes(1));
-    const payload = onLogBreeding.mock.calls[0][0];
-    expect(payload.serviceFeeDirection).toBe('earned');
-    expect(payload.serviceFeeCents).toBe(4000);
+    const activeData = makeActiveData({ breedings: [feeRecord] });
+    const first = renderScreen({ activeData });
+    expect(screen.queryByText(/Fee paid: \$25\.00/)).toBeNull();
+    first.unmount();
+
+    setSandboxModuleOverride('economics', 'active');
+    renderScreen({ activeData });
+    expect(screen.getByText(/Fee paid: \$25\.00/)).toBeTruthy();
   });
 });
 
@@ -772,7 +782,8 @@ describe('BreedingScreen litter outcome modal', () => {
     fireEvent.change(screen.getByLabelText('Ultrasound Due Date Override'), {
       target: { value: '2026-04-10' },
     });
-    // The stud / service fee belongs to the pairing logger, not this kindling dialog.
+    // Kim, 2026-12-15 14:08 CST: the stud / service fee is a component of the breeding itself,
+    // not the litter, so this kindling dialog never collects it.
     expect(screen.queryByLabelText('Stud / Service Fee')).toBeNull();
     expect(screen.queryByLabelText(/^Amount \(/)).toBeNull();
     fireEvent.change(screen.getByLabelText('Litter outcome notes'), {

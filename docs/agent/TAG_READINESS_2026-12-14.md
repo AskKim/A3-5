@@ -45,10 +45,10 @@ here with their proof and left out of the table. Two more stale rows are closed 
 register: C2 and C7. Two follow-ups are added as open rows at the end of the table. An earlier
 pass closed C20, C8 and C9 and added the Offline bar words owner row. On 2026-12-15 the night
 pass closed C1, C4, C5, C10 and the two-tab leftovers, the morning pass closed C15 and C19, and this
-pass closed C17, C18 and C21; every close names its commit and date. **8 open rows** remain in the
-table: four owner rows (Money, Four fields, Six generations, Offline bar words), three stated limits
+pass closed C17, C18 and C21; every close names its commit and date. **7 open rows** remain in the
+table: three owner rows (Four fields, Six generations, Offline bar words), three stated limits
 or proposals (Memory reductions, Durability limit, Store limit), and V4 barrel gaps (V4 architecture
-work). None of the eight is code work.
+work). None of the seven is code work.
 
 **Closed since this page was written, checked on `23380296f`:**
 
@@ -186,7 +186,6 @@ judgement of the two must-works in `V3_TAG.md`, with the reason.
 
 | Row | What it is | The cost to a keeper | Blocks the tag? |
 | --- | --- | --- | --- |
-| Money | Kim answered on 2026-12-15 11:51 CST that most money fields belong with the hidden economics module, and fields with no screen yet wait on economics being set up. One exception stays open: `Stud / Service Fee` on the litter update page belongs with breeding, and she has not decided it. | A keeper can still meet `Stud / Service Fee` in the wrong place on the litter update; other money fields have no screen yet. | No — the undecided piece is one field's placement, not a lost record. |
 | Four fields | Owner name, cull kind, for-sale state and cost save and are read back by no screen a keeper can reach; the cost and for-sale inputs are now hidden with their modules. | The same silence on four fields. | No — each needs a yes or a no from Kim, not code. |
 | Six generations | A blank write-in sheet prints at 49% portrait and 37% landscape at six generations. | Small, faint writing on paper. | No — the sheet prints. |
 | Memory reductions | The reductions in [`findings/MEMORY_MAP.md`](./findings/MEMORY_MAP.md) are recommendations, not orders. | Nothing today; the heap readings are desktop readings. | No — they are proposals. |
@@ -197,10 +196,14 @@ judgement of the two must-works in `V3_TAG.md`, with the reason.
 
 **What is left, plainly.**
 
-Eight rows remain open, and none is a code defect. Four wait on Kim: Money, Four fields, Six
+Seven rows remain open, and none is a code defect. Three wait on Kim: Four fields, Six
 generations and Offline bar words. Three are stated limits or proposals: Memory reductions,
 Durability limit and Store limit. One is V4 architecture work: V4 barrel gaps. No open row blocks
 the tag.
+
+**Money is settled.** Kim answered on 2026-12-15 14:08 CST: `Stud / Service Fee` is "a component of
+the breeding itself, nothing to do with the litter". It sits on the Breeding screen and is hidden
+with the economics module, like the other money fields.
 
 ### 3. What is not proven
 
@@ -280,10 +283,9 @@ the tag.
 - **The live deploy.** `AskKim/Pedigree` is the live repo; its `release` branch serves the site and
   agents have no write rights there. Nothing on this page touches it.
 - **The device bar.** Whether to tag now, with the Galaxy A16 short chain done on 2026-12-15 and the iPhone 15 checks detailed only in Bea's record (not in the repo yet), is Kim's call, not an agent's.
-- **Money.** Kim answered on 2026-12-15 11:51 CST that most money fields belong with the hidden
-  economics module and fields with no screen yet wait on economics being set up. One piece stays
-  open: `Stud / Service Fee` on the litter update page belongs with breeding, and she has not
-  decided what to do with it (`decision-keeper-money-visibility`).
+- **Money (settled).** Kim answered on 2026-12-15 14:08 CST: `Stud / Service Fee` is "a component
+  of the breeding itself, nothing to do with the litter". It sits on the Breeding screen and is
+  hidden with the economics module; the open money row is closed.
 - **Four saved fields.** Owner name, cull kind, for-sale state and cost: a yes or a no each
   (`defect-animal-fields-with-no-screen`).
 - **The six-generation blank sheet.** Whether six generations stays a choice
