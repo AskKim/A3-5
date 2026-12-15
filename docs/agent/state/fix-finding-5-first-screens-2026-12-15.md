@@ -95,6 +95,9 @@ Chromium at a 390 × 844 viewport. The scroll is a browser behaviour, so jsdom o
 the position — the position is the browser measurement above. A keeper who scrolls back up on the import
 screen sees the header and tabs as before.
 
-**What waits on Kim.** One new label, `Open {species} herd`, in the sample banner: it is the only new
-copy, and it is a proposal, not a settled voice. Finding 4 (the install hint's wording) stays open and is
-her call.
+**Label settled 2026-12-15.** Kim accepted the one new label, `Open {species} herd`, in the sample
+banner. It reads that way because it opens the sample herd itself, and it does not reuse the hub's
+accessible name (`Open {species} hub`), because two buttons with one name confuse a screen reader.
+Finding 4 (the install hint's wording) stays open and is Kim's call.
+
+**What waits on Kim.** Nothing for finding 5.

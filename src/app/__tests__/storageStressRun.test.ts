@@ -13,7 +13,7 @@
 
 import { describe, expect, it, vi } from 'vitest';
 import type { Animal, AnimalPhoto, BreedingRecord, SpeciesProfile } from '../../domain/models';
-import { buildStorageStressDataset } from '../../domain/storageStress';
+import { buildStorageStressDataset, storageStressGrowthBatches } from '../../domain/storageStress';
 import { removeStressRun, writeStressRun } from '../storageStressRun';
 
 function row(id: string) {
@@ -156,6 +156,74 @@ describe('removeStressRun', () => {
     });
     expect(removed).toBe(0);
     expect(calls).toEqual([]);
+  });
+});
+
+describe('removeStressRun at the new largest growth batch', () => {
+  it('removes every stress row and leaves keeper rows untouched', async () => {
+    const last = storageStressGrowthBatches().at(-1)!;
+    expect(last).toMatchObject({ round: 13, animals: 25973, rows: 31168 });
+    const sides = (last.rows - last.animals - 1) / 2;
+    const animalIds = Array.from(
+      { length: last.animals },
+      (_, index) => `stress-a-${String(index + 1).padStart(6, '0')}`
+    );
+    const breedingIds = Array.from(
+      { length: sides },
+      (_, index) => `stress-b-${String(index + 1).padStart(5, '0')}`
+    );
+    const photoIds = Array.from(
+      { length: sides },
+      (_, index) => `stress-p-${String(index + 1).padStart(5, '0')}`
+    );
+    const tables = {
+      animals: new Set(['keeper-a-1', ...animalIds]),
+      breedings: new Set(['keeper-b-1', ...breedingIds]),
+      photos: new Set(['keeper-p-1', ...photoIds]),
+      profiles: new Set(['keeper-species', 'stress-species']),
+    };
+    const calls: string[] = [];
+    const adapter = {
+      saveSpeciesProfile: async () => {},
+      saveAnimalsBatch: async () => {},
+      saveBreeding: async () => {},
+      saveAnimalPhotosBatch: async () => {},
+      deleteAnimalPhoto: async () => {},
+      deleteAnimalPhotosBatch: async (ids: string[]) => {
+        calls.push(`photos:${ids.length}`);
+        for (const id of ids) tables.photos.delete(id);
+      },
+      deleteAnimalsBatch: async (ids: string[]) => {
+        calls.push(`animals:${ids.length}`);
+        for (const id of ids) tables.animals.delete(id);
+      },
+      deleteBreeding: async () => {},
+      deleteBreedingsBatch: async (ids: string[]) => {
+        calls.push(`breedings:${ids.length}`);
+        for (const id of ids) tables.breedings.delete(id);
+      },
+      deleteSpeciesProfile: async (id: string) => {
+        tables.profiles.delete(id);
+      },
+    };
+
+    const removed = await removeStressRun(adapter, {
+      animalIds,
+      breedingIds,
+      photoIds,
+      profileIds: ['stress-species'],
+    });
+
+    expect(removed).toBe(last.rows);
+    expect([...tables.animals]).toEqual(['keeper-a-1']);
+    expect([...tables.breedings]).toEqual(['keeper-b-1']);
+    expect([...tables.photos]).toEqual(['keeper-p-1']);
+    expect([...tables.profiles]).toEqual(['keeper-species']);
+    expect(calls).toEqual([
+      `photos:${sides}`,
+      `animals:${last.animals}`,
+      `breedings:${sides}`,
+    ]);
   });
 });
 

@@ -176,27 +176,42 @@ Address bar still showing: yes / no  Seconds to the first screen: ..............
 
 ### Step 2 — Find where this phone stops (the main event)
 
+
 **What to press**
 
 1. `Settings` → `Admin` → `Storage Stress`. Above the size buttons there is a line starting with
    `Tier`. Write that whole line down now.
 2. Tap `Find the edge`. A question appears. Tap `Yes, find the edge`.
-3. Wait. The page writes a batch, then a bigger one, then a bigger one. The line above the bar says
-   how many rows it has written and how long it has taken. This can take several minutes on a
-   phone, and the phone may get warm. Leave the screen on and let it run.
+3. Wait. The page writes a batch, then a bigger one, then a bigger one. The run now has 13 batches,
+   from 200 to 25,973 animals. The line above the bar says how many rows it has written and how long
+   it has taken. This can take several minutes on a phone, and the phone may get warm. Leave the
+   screen on and let it run.
 
 **What should happen**
 
 - It stops by itself when the phone cannot take more. A panel appears headed
   `Where this phone stopped`, and its first line reads like
   `Refused at 9,481 rows, in the 2,280-animal batch.`
-- If the phone is big and holds every batch, the panel instead reads `This phone held every batch`.
+- It also stops at the tool's own cap: `100,000 rows or 2.0 GiB written by the run, whichever comes
+  first` (2 GB). If the cap stops it first, the panel is headed `The tool stopped at its cap` and its
+  first line reads `Stopped at the tool's cap; this phone did not refuse.` Write down which panel
+  appeared.
+- If the phone is big and holds every batch (all 13 batches, 93,031 rows) and never reaches the
+  cap, the panel instead reads `This phone held every batch`.
+- The first ten batches are unchanged: batch 10 is 7,695 animals and 9,236 rows, and the ten add up
+  to 27,231 rows. On 2026-12-15 Kim's Galaxy A16 in Chrome, on the preview build from tip `6a825bf7`,
+  held all ten: 27,231 rows, 123.2 seconds, 1.3 GiB written by the run, and 170 MB used by the app.
+  It did not refuse. This build pushes it on past batch 10.
+- The new batches are: batch 11, 11,543 animals and 13,852 rows; batch 12, 17,315 animals and
+  20,780 rows; batch 13, 25,973 animals and 31,168 rows. All 13 batches add up to 93,031 rows. A
+  phone can refuse or reach the cap at any of these batches, so the row count can be anywhere from
+  27,231 up to 93,031.
 - Either way the panel names: the rows, the batch, the batches done, the seconds, the bytes this run
   wrote, and the space the app uses in this browser.
 - The bytes this run wrote is much larger than the space the rows take, and it changes from run to
   run on the same phone: here it read 1.3 GiB on one run and 6.2 GiB on the next. Write it down, but
-  do not compare it between phones. The rows at the refusal and the rows per second are the figures
-  to compare.
+  do not compare it between phones. The rows at the refusal or cap and the rows per second are the
+  figures to compare.
 
 **If it does not, write down**
 
@@ -391,7 +406,9 @@ Restore message: ......................................................
 
 **What should happen**
 
-- `Cleared` names the rows removed, the space freed and the time it took.
+- `Cleared` names the rows removed, the space freed and the time it took. Write all three down.
+  The old ten-batch walk cleared 27,222 rows in 8.7 s on desktop Chromium; a run that went further
+  has more rows, so write the time it takes on this phone.
 - The space freed can read `0 B` even after a large run: a desktop browser reported exactly that here
   while the row count fell to nothing. Write it down as it is and do not call it a failure.
 - After the reload, `Rows Clear will remove now: 0`, and the Clear button is greyed.
@@ -407,6 +424,8 @@ Restore message: ......................................................
 Pass A (browser): ☐   Pass B (installed): ☐
 
 Space before Clear: ....................  After: ....................  Rows left: ..............
+
+Rows removed and Clear time (from `Cleared`): ............................................
 
 ---
 
@@ -623,15 +642,17 @@ Every label above but two came from a build of `main` plus this job's change, dr
 | Label | What was true on screen |
 | --- | --- |
 | reaching Admin | **no menu button, and `?route=admin` is refused** ("cannot be opened from a link alone"); Admin sits under `Settings` → `QUICK LAUNCHERS & SYSTEM TOOLS` → `Admin`. The step now says so. |
-| `Find the edge` | ran twice: `This phone held every batch` with 27,231 rows, 10 of 10 batches, 27.3 s and then 76.3 s, each followed by `Cleared` removing 27,222 rows in 8.7 s. |
-| the two edge titles | both seen: `This phone held every batch` on a desktop; `Where this phone stopped` is pinned by `storageStressPage.edge.test.tsx` and was not reached on this device, because this machine never refused. |
+| `Find the edge` | ran twice on the old ten-batch plan: `This phone held every batch` with 27,231 rows, 10 of 10 batches, 27.3 s and then 76.3 s, each followed by `Cleared` removing 27,222 rows in 8.7 s. The plan now has 13 batches and a cap (93,031 rows in all); the cap panel and sentence are pinned by `storageStressPage.edge.test.tsx`, and the new max Clear size is pinned in `storageStress.test.ts` and `storageStressRun.test.ts`. |
+| the edge panels | `This phone held every batch` was seen on a desktop and on Kim's Galaxy A16; `Where this phone stopped`, `The tool stopped at its cap` and the cap sentence are pinned by tests and were not reached in this desktop walk. |
 | `Cleared … 0 B` | Clear removed 27,222 rows and reported `0 B` freed, so the list says that reading is not a failure. |
 | the Settings kilogram path | walked at 390 × 844: `Settings` → `Species & Units` → `UNITS, CURRENCY & PEDIGREE STANDARDS` → `Default Weight Display Unit` → `Kilograms (Metric)` → `Save Workspace Preferences`. A rabbit's `Log Weight / Care` box then read `Weight (kg)`, and typing `2.2` saved `2.20 kg` on the journal line. |
 | the whole-workspace backup, out and back | walked on a 3,440-animal sample herd: `Timestamped Full Backup (.JSON)` wrote `pedigree-full-backup-2026-12-14-174539.json`, 5,075,251 bytes; a rabbit's `Confirmed Carrier Of` read `Vienna`; `Restore / Replace (.JSON / .ZIP)` with that file showed the `Pre-Restore Inspector` (`Copper Creek · Mode: Replace Current Workspace`, `3440 (128 active / 3312 arch)`) and then said `Restored JSON backup "pedigree-full-backup-2026-12-14-174539.json".`; the same rabbit still read `Vienna`. |
 | the carrier box's door | **on the shipped build there is no door.** `genetics` is `hidden` in `MODULE_STATUS` and on the keep-off list, and `AnimalProfileView` and `AnimalEditorModal` both wrap the panel in `ModuleOwned moduleId="genetics"`. With that module off the panel and the box are absent; with it switched on in the browser only, the panel read `Confirmed Carrier Of / None recorded`, the editor box took a typed word on Enter, and the round trip above held. |
 
-The two labels nobody has seen on a phone are `Where this phone stopped` and its refusal sentence.
-They exist in the page and in the test; the first phone that refuses shows them for real.
+The labels nobody has seen on a phone are `Where this phone stopped` with its refusal sentence, and
+`The tool stopped at its cap` with `Stopped at the tool's cap; this phone did not refuse.` They exist
+in the page and in the test; the first phone that refuses or reaches the cap shows them for real.
+The Galaxy A16 has seen `This phone held every batch`, on the old ten-batch plan.
 
 ### What each step proves
 
@@ -639,7 +660,7 @@ They exist in the page and in the test; the first phone that refuses shows them 
 | --- | --- | --- |
 | 1A | The app opens in the phone's own browser and takes a first workspace there, with nothing installed, and the address bar shows it is still a tab. | The three setup screens and the bottom bar are what `docs/agent/FRIEND_TEST_KIT.md` walked at `0eb059da1`, in a browser. |
 | 1B | The app installs to the home screen, opens from that icon, and whether it remembered the 1A workspace or started fresh. | The install door and the workspace it opens are new to this page: no walk has run this pair. |
-| 2 | Where this device stops, in rows and bytes: the edge a fixed 20,000-row Detonate cannot show. | `handleFindEdge` in `src/components/StorageStressPage.tsx`, the plan in `STORAGE_STRESS_GROWTH`. |
+| 2 | Where this device stops, in rows and bytes: the edge a fixed 20,000-row Detonate cannot show, or the tool's cap when the phone is bigger than the plan. | `handleFindEdge` in `src/components/StorageStressPage.tsx`, the plan and cap in `STORAGE_STRESS_GROWTH`. |
 | 3 | The four named sizes, their rows in seconds, their bytes written, and Clear's freed space. | `STORAGE_STRESS_PRESETS`, `writeStressRun`, the finished panel and the `Cleared` panel. |
 | 4 | The number a keeper feels: cold open and first herd screen with a big database on the phone. | No app figure exists for this; the page cannot time a screen it is not mounted on. The list carries the stopwatch instead. |
 | 5 | That a carrier flag survives the app's own whole-workspace backup out and back, and that the bloat export and the restore door take a large file on this phone. | `Timestamped Full Backup (.JSON)`, the rabbit's `Confirmed Carrier Of`, then `Restore / Replace (.JSON / .ZIP)` and `Pre-Restore Inspector`. 5B is `Export the bloat workspace`, as `FRIEND_TEST_KIT.md` step 7 words it. |
@@ -710,7 +731,8 @@ step is written as a keeper step at all.
 ### Keeping this page honest
 
 The labels above are the page's own: `Find the edge`, `Where this phone stopped`, `This phone held
-every batch`, `Rows Clear will remove now`, `Cleared`, `Finished: <Size>`, `Not started.`, `Last run`.
+every batch`, `The tool stopped at its cap`, `Stopped at the tool's cap; this phone did not refuse.`,
+`Rows Clear will remove now`, `Cleared`, `Finished: <Size>`, `Not started.`, `Last run`.
 If a label changes, change it here in the same change, or the keeper hunts for a button that is not
 there. The stress export's restore has not been walked on a phone; step 5 asks the keeper to write
 down what happened for that reason. The two-state split is Kim's correction of 2026-12-14: it changes

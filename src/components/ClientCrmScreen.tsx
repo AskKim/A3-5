@@ -15,7 +15,6 @@ import { FormEvent, useMemo, useState } from 'react';
 import { evaluateAnimalActiveWithdrawal } from '../domain/alerts';
 import {
   buildSuggestedAgreementNumber,
-  CrmFollowUpReminder,
   evaluateCrmFollowUpReminders,
   evaluateReservationFinancials,
   formatClientsCsv,
@@ -26,18 +25,12 @@ import {
 } from '../domain/clientCrm';
 import {
   AnimalReservation,
-  WorkspaceSettings,
   ClientContact,
   ClientKind,
   normalizeCurrencyCode,
-  PreferredContactMethod,
-  ReservationStatus,
   todayDateIso,
   WaitlistEntry,
-  WaitlistIntent,
-  WaitlistStatus,
 } from '../domain/models';
-import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { downloadTextFile } from '../utils/webFileActions';
@@ -51,7 +44,19 @@ import { PaymentDialog } from './client-crm/PaymentDialog';
 import { ReservationFormDialog } from './client-crm/ReservationFormDialog';
 import { WaitlistFormDialog } from './client-crm/WaitlistFormDialog';
 
-import type { CrmBindings, ClientCrmScreenProps } from './client-crm/crmTypes';
+import {
+  buildEmptyClientDraft,
+  centsToInputString,
+  parseInputToCents,
+  type ClientCrmScreenProps,
+  type ClientFormDraft,
+  type CrmBindings,
+  type CrmTab,
+  type ReservationFilter,
+  type ReservationFormDraft,
+  type WaitlistFilter,
+  type WaitlistFormDraft,
+} from './client-crm/crmTypes';
 import {
   buildActiveBreedings,
   buildAvailableAnimals,
@@ -61,124 +66,6 @@ import {
   filterWaitlist,
   nextWaitlistRank as nextWaitlistRankOf,
 } from './client-crm/crmSelectors';
-
-interface RemovedProps {
-  activeData: ActiveSpeciesData;
-  settings: WorkspaceSettings;
-  onBackToHub: () => void;
-  onOpenAnimal: (animalId: string) => void;
-  onOpenReports: () => void;
-  onSaveClient: (
-    draft: Omit<ClientContact, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-  ) => Promise<string | null>;
-  onDeleteClient: (id: string) => Promise<void> | void;
-  onSaveWaitlistEntry: (
-    draft: Omit<WaitlistEntry, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-  ) => Promise<string | null>;
-  onDeleteWaitlistEntry: (id: string) => Promise<void> | void;
-  onSaveReservation: (
-    draft: Omit<AnimalReservation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-  ) => Promise<string | null>;
-  onDeleteReservation: (id: string) => Promise<void> | void;
-  onCompleteReservationSale: (params: {
-    reservationId: string;
-    completedDateIso?: string;
-    markAnimalSold?: boolean;
-    recordLedgerIncome?: boolean;
-  }) => Promise<boolean>;
-  onCreateReminderTask: (speciesName: string, reminder: CrmFollowUpReminder) => Promise<boolean>;
-}
-
-type CrmTab = 'reservations' | 'waitlist' | 'clients';
-type ReservationFilter = 'all' | 'active' | 'pending_deposit' | 'paid_ready' | 'completed' | 'cancelled';
-type WaitlistFilter = 'all' | 'active_matched' | 'deposited' | 'fulfilled' | 'paused_cancelled';
-
-interface ClientFormDraft {
-  id?: string;
-  fullName: string;
-  ranchOrHerdName: string;
-  email: string;
-  phone: string;
-  preferredContact: PreferredContactMethod;
-  clientKind: ClientKind;
-  cityState: string;
-  shippingAddress: string;
-  tagsText: string;
-  notes: string;
-}
-
-interface WaitlistFormDraft {
-  id?: string;
-  clientId: string;
-  clientName: string;
-  priorityRank: string;
-  status: WaitlistStatus;
-  intent: WaitlistIntent;
-  desiredBreed: string;
-  desiredVariety: string;
-  preferredSex: 'Any' | 'Male' | 'Female';
-  preferredBreedingId: string;
-  requestedByDateIso: string;
-  inquiryDateIso: string;
-  followUpDateIso: string;
-  lastContactedDateIso: string;
-  maxBudget: string;
-  notes: string;
-}
-
-interface ReservationFormDraft {
-  id?: string;
-  agreementNumber: string;
-  clientId: string;
-  clientName: string;
-  waitlistEntryId: string;
-  animalId: string;
-  breedingId: string;
-  pickOrder: string;
-  itemLabel: string;
-  status: ReservationStatus;
-  reservedDateIso: string;
-  holdExpiresDateIso: string;
-  totalPrice: string;
-  depositRequired: string;
-  depositPaid: string;
-  depositDueDateIso: string;
-  depositPaidDateIso: string;
-  pickupScheduledDateIso: string;
-  balanceReminderDateIso: string;
-  paymentMethod: string;
-  termsSummary: string;
-  healthGuaranteeNotes: string;
-  notes: string;
-}
-
-function centsToInputString(cents: number | undefined): string {
-  if (!cents || !Number.isFinite(cents) || cents <= 0) return '';
-  return (cents / 100).toFixed(2);
-}
-
-function parseInputToCents(raw: string): number {
-  const clean = raw.replace(/[^0-9.-]/g, '').trim();
-  if (!clean) return 0;
-  const num = Number(clean);
-  if (!Number.isFinite(num) || num < 0) return 0;
-  return Math.round(num * 100);
-}
-
-function buildEmptyClientDraft(): ClientFormDraft {
-  return {
-    fullName: '',
-    ranchOrHerdName: '',
-    email: '',
-    phone: '',
-    preferredContact: 'sms',
-    clientKind: 'pet_buyer',
-    cityState: '',
-    shippingAddress: '',
-    tagsText: '',
-    notes: '',
-  };
-}
 
 export function ClientCrmScreen({
   activeData,

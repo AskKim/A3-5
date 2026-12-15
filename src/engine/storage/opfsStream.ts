@@ -488,6 +488,26 @@ function sliceUtf16Safe(
   return { slice: text.slice(start, end), nextOffset: end };
 }
 
+/**
+ * Returns a view whose backing buffer holds exactly this chunk.
+ *
+ * Safari 26 (WebKit bug 302733) writes the whole backing ArrayBuffer of a TypedArray view from
+ * offset 0 and ignores the view's byteOffset and byteLength. A chunk of a larger image is such a
+ * view, so a 508 KiB database image landed about twice its size and failed the read-back check.
+ * An exact-size copy keeps the bytes out of the view's backing buffer.
+ */
+function exactUint8Chunk(data: Uint8Array, start: number, end: number): Uint8Array {
+  if (
+    start === 0 &&
+    end === data.byteLength &&
+    data.byteOffset === 0 &&
+    data.buffer.byteLength === data.byteLength
+  ) {
+    return data;
+  }
+  return data.slice(start, end);
+}
+
 async function writeChunkedDataToWritable(
   writable: OpfsWritableStream,
   data: string | Uint8Array | Blob
@@ -510,12 +530,12 @@ async function writeChunkedDataToWritable(
 
   if (data instanceof Uint8Array) {
     if (data.byteLength <= TEMP_WRITE_CHUNK_BYTES) {
-      await writable.write(data);
+      await writable.write(exactUint8Chunk(data, 0, data.byteLength));
       return;
     }
     for (let offset = 0; offset < data.byteLength; offset += TEMP_WRITE_CHUNK_BYTES) {
-      const slice = data.subarray(offset, Math.min(data.byteLength, offset + TEMP_WRITE_CHUNK_BYTES));
-      await writable.write(slice);
+      const end = Math.min(data.byteLength, offset + TEMP_WRITE_CHUNK_BYTES);
+      await writable.write(exactUint8Chunk(data, offset, end));
     }
     return;
   }

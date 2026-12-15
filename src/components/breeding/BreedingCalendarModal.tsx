@@ -10,31 +10,21 @@
 
 import { CalendarDays, X } from 'lucide-react';
 import { useId } from 'react';
-import type {
-  Animal,
-  BreedingRecord,
-  ShowEvent,
-  SpeciesProfile,
-  WorkspaceSettings,
-  WorkspaceTask,
-} from '../../domain/models';
 import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
-import { BreedingCalendarPanel } from '../BreedingCalendarPanel';
+import { BreedingCalendarPanel, type BreedingCalendarPanelProps } from '../BreedingCalendarPanel';
 import { DialogShell } from '../DialogShell';
 
-export interface BreedingCalendarModalProps {
+/**
+ * The modal adds its open/close pair to exactly the props it hands the panel; the Pick keeps the
+ * two lists one declaration, so a prop the panel gains is not silently added to the modal's surface.
+ */
+export interface BreedingCalendarModalProps
+  extends Pick<
+    BreedingCalendarPanelProps,
+    'speciesProfile' | 'breedings' | 'tasks' | 'shows' | 'animals' | 'settings' | 'onUpdateSettings'
+  > {
   isOpen: boolean;
   onClose: () => void;
-  speciesProfile: SpeciesProfile;
-  breedings: BreedingRecord[];
-  tasks: WorkspaceTask[];
-  shows: ShowEvent[];
-  animals: Animal[];
-  settings?: WorkspaceSettings;
-  onUpdateSettings?: (
-    patch: Partial<WorkspaceSettings>,
-    options?: { silent?: boolean }
-  ) => Promise<void> | void;
 }
 
 export function BreedingCalendarModal({

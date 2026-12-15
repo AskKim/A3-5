@@ -32,6 +32,7 @@
 import { AlertTriangle, ArrowLeft, Download, Flame, Gauge, ShieldCheck, Trash2 } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  STORAGE_STRESS_GROWTH,
   STORAGE_STRESS_PRESETS,
   STRESS_SPECIES,
   buildStorageStressDataset,
@@ -40,19 +41,23 @@ import {
   countClearableRows,
   countKeeperRowsInStressWorkspace,
   countStorageStressRows,
+  describeStorageStressGrowthCap,
   describeStorageStressSpaceRefusal,
+  estimateStorageStressGrowthBytes,
   estimateStorageStressRunBytes,
   findStorageStressPreset,
   formatStorageStressBytes,
   isStorageStressRowId,
   selectStorageStressIds,
   storageStressGrowthBatches,
+  storageStressGrowthCapReason,
   storageStressGrowthTotalRows,
   type StorageStressCounts,
   type StorageStressDataset,
   type StorageStressFailure,
   type StorageStressFailureKind,
   type StorageStressGrowthBatch,
+  type StorageStressGrowthCapReason,
   type StorageStressPresetId,
   type StorageStressRowSet,
 } from '../domain/storageStress';
@@ -173,6 +178,8 @@ interface EdgeReport {
   readonly refusedBatch: StorageStressGrowthBatch | null;
   readonly refusalKind: StorageStressFailureKind | null;
   readonly refusalMessage: string | null;
+  /** Which cap stopped the run, or `null` when no cap was reached. */
+  readonly capReason: StorageStressGrowthCapReason;
 }
 
 /** The record a hard crash must not take with it. */
@@ -552,7 +559,20 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
 
   /** The growing sizes and their total, so the question before the press carries real figures. */
   const edgeBatches = useMemo(() => storageStressGrowthBatches(), []);
-  const edgePlannedRows = useMemo(() => storageStressGrowthTotalRows(), []);
+  const edgeEstimateBytes = useMemo(() => estimateStorageStressGrowthBytes(edgeBatches), [edgeBatches]);
+  /** The batches the row cap allows the question to promise, and the last animal count in them. */
+  const edgeReachable = useMemo(() => {
+    let rows = 0;
+    let count = 0;
+    let lastAnimals = 0;
+    for (const batch of edgeBatches) {
+      if (rows + batch.rows > STORAGE_STRESS_GROWTH.capRows) break;
+      rows += batch.rows;
+      count += 1;
+      lastAnimals = batch.animals;
+    }
+    return { rows, count, lastAnimals };
+  }, [edgeBatches]);
 
   const outsideTools = useMemo(
     () => readOutsideTools(STORAGE_STRESS_SITES_RAW),
@@ -837,6 +857,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
     let batchesDone = 0;
     let refused: StorageStressFailure | null = null;
     let refusedBatch: StorageStressGrowthBatch | null = null;
+    let capReason: StorageStressGrowthCapReason = null;
 
     try {
       if (!STORAGE_STRESS_STORAGE_PORT.hasLocalBackupStore()) {
@@ -855,6 +876,18 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       setPhase('writing');
       for (const batch of batches) {
         if (!mountedRef.current) return;
+        // Stop before a batch that would pass the row cap or after the run's own byte count has
+        // reached its cap. Re-check both before every batch so the cap is a stated limit, not a
+        // surprise after one more huge write.
+        const beforeCap = storageStressGrowthCapReason({
+          rowsWritten: written,
+          bytesWritten: STORAGE_STRESS_STORAGE_PORT.readRunBytesWritten(),
+          nextBatchRows: batch.rows,
+        });
+        if (beforeCap) {
+          capReason = beforeCap;
+          break;
+        }
         // The browser paints between batches, so a long run never looks like a hang.
         await yieldToUi();
         const dataset = buildStorageStressGrowthDataset(batch);
@@ -874,6 +907,14 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
           refusedBatch = batch;
           break;
         }
+        const afterCap = storageStressGrowthCapReason({
+          rowsWritten: written,
+          bytesWritten: STORAGE_STRESS_STORAGE_PORT.readRunBytesWritten(),
+        });
+        if (afterCap) {
+          capReason = afterCap;
+          break;
+        }
       }
 
       if (!mountedRef.current) return;
@@ -881,6 +922,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       const bytesOnDisk = await readStorageEstimate();
       const bytesWritten = STORAGE_STRESS_STORAGE_PORT.readRunBytesWritten();
       const elapsed = Date.now() - startedAtRef.current;
+      // A cap stop is a normal end, not a failure; only a real refusal is recorded as failed.
       persistRun(refused ? 'failed' : 'finished');
       if (!mountedRef.current) return;
       stopTimer(elapsed);
@@ -894,6 +936,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         refusedBatch,
         refusalKind: refused ? refused.kind : null,
         refusalMessage: refused ? refused.message : null,
+        capReason,
       });
       setPhase(refused ? 'failed' : 'done');
     } catch (error) {
@@ -1214,9 +1257,9 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
           />
         ) : null}
         <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-          Find the edge writes growing batches until this browser refuses, then names the row count
-          and the bytes at that point. Detonate is one fixed size; this one shows where a tight phone
-          really stops.
+          Find the edge writes growing batches until this browser refuses or the tool reaches its cap
+          of {describeStorageStressGrowthCap()}, then names the row count and the bytes at that
+          point. Detonate is one fixed size; this one shows where a tight phone really stops.
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -1232,11 +1275,15 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         {pendingPress === 'edge' ? (
           <ConfirmPress
             question="Find where this phone stops?"
-            detail={`It writes up to ${edgePlannedRows.toLocaleString(
+            detail={`It writes up to ${edgeReachable.rows.toLocaleString(
               'en-US'
-            )} rows in ${edgeBatches.length.toLocaleString('en-US')} growing batches of 200 to ${(
-              edgeBatches[edgeBatches.length - 1]?.animals ?? 0
-            ).toLocaleString('en-US')} animals, and stops the moment the browser refuses. The app may become slow or fail; that is the measurement. Clear removes everything it wrote.`}
+            )} rows in ${edgeReachable.count.toLocaleString('en-US')} growing batches of ${(
+              edgeBatches[0]?.animals ?? STORAGE_STRESS_GROWTH.startAnimals
+            ).toLocaleString('en-US')} to ${edgeReachable.lastAnimals.toLocaleString(
+              'en-US'
+            )} animals (about ${formatStorageStressBytes(
+              edgeEstimateBytes
+            )} on disk if it reaches that size), and stops the moment the browser refuses or reaches the tool's cap: ${describeStorageStressGrowthCap()}. The app may become slow or fail; that is the measurement. Clear removes everything it wrote.`}
             confirmLabel="Yes, find the edge"
             cancelLabel="No, keep it clean"
             onConfirm={() => {
@@ -1373,21 +1420,32 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-[var(--workspace-ink)]"
           >
             <Gauge className="h-4 w-4 text-[var(--workspace-terracotta)]" aria-hidden="true" />
-            {edgeReport.refusalKind ? 'Where this phone stopped' : 'This phone held every batch'}
+            {edgeReport.refusalKind
+              ? 'Where this phone stopped'
+              : edgeReport.capReason
+                ? 'The tool stopped at its cap'
+                : 'This phone held every batch'}
           </h2>
           <p className="text-sm font-semibold leading-relaxed text-[var(--workspace-ink)]">
             {edgeReport.refusalKind
               ? `Refused at ${edgeReport.rows.toLocaleString('en-US')} rows, in the ${(
                   edgeReport.refusedBatch?.animals ?? 0
                 ).toLocaleString('en-US')}-animal batch.`
-              : `No refusal: every batch fitted, ${edgeReport.rows.toLocaleString(
-                  'en-US'
-                )} rows in all.`}
+              : edgeReport.capReason
+                ? "Stopped at the tool's cap; this phone did not refuse."
+                : `No refusal: every batch fitted, ${edgeReport.rows.toLocaleString(
+                    'en-US'
+                  )} rows in all.`}
           </p>
+          {edgeReport.capReason ? (
+            <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+              The cap is {describeStorageStressGrowthCap()}.
+            </p>
+          ) : null}
           <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">
             {edgeReport.batchesDone.toLocaleString('en-US')} of{' '}
             {edgeBatches.length.toLocaleString('en-US')} batches written in{' '}
-            {formatSeconds(edgeReport.elapsedMs)}. Bytes written by this run:{' '}
+            {formatSeconds(edgeReport.elapsedMs)}. Bytes written by this run (includes rewrites):{' '}
             {formatStorageStressBytes(edgeReport.bytesWritten)}. Space this app uses in this
             browser:{' '}
             {edgeReport.bytesOnDisk === null
@@ -1505,7 +1563,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
                 : `${formatBytes(report.bytesOnDisk)} from navigator.storage.estimate(). It is the whole site's footprint, not this set's, and it can stay flat or go down between sizes.`}
             </li>
             <li>
-              <strong>Bytes written by this run:</strong>{' '}
+              <strong>Bytes written by this run (includes rewrites):</strong>{' '}
               {formatStorageStressBytes(report.bytesWritten)} of database writes.{' '}
               {promisedPhotoBytes !== null
                 ? `That covers the ${formatBytes(promisedPhotoBytes)} of photo text this set writes as image data.`

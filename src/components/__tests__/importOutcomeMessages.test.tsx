@@ -132,9 +132,7 @@ describe('the sentence a keeper reads after an external import', () => {
         weightCount: 0,
         recordCount: 0,
       })
-    ).toBe(
-      'Import worked, but nothing new was added: every animal in Spreadsheet is already in your herd.'
-    );
+    ).toBe('Import worked. Every row in this file already exists in your herd.');
   });
 
   it('still says the import worked when the store reports no counts', () => {

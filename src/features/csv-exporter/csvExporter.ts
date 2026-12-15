@@ -34,11 +34,24 @@ export function escapeCsvCell(value: unknown): string {
 }
 
 /**
+ * The device's local calendar day as `YYYY-MM-DD`: a keeper exporting at 8 PM gets today's date,
+ * not the UTC date that is already tomorrow. The feature layer cannot import the domain helper,
+ * so the getters here do the same job as `todayDateIso()`.
+ */
+function localDateSlug(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/**
  * Builds a deterministic, URL- and filename-safe CSV export filename with a date slug.
  *
  * @param prefix Leading domain or entity slug (e.g. 'records')
  * @param segment Optional sub-category or filter segment
- * @param dateSlug Optional ISO date string (defaults to today's UTC date)
+ * @param dateSlug Optional ISO date string (defaults to the keeper's local calendar day)
  * @returns Clean filename string ending in .csv
  */
 export function buildDatedCsvFilename(
@@ -47,7 +60,7 @@ export function buildDatedCsvFilename(
   dateSlug?: string
 ): string {
   const baseSlug = slugifySegment(prefix, 'data');
-  const stamp = slugifySegment(dateSlug || new Date().toISOString().slice(0, 10), 'export');
+  const stamp = slugifySegment(dateSlug || localDateSlug(), 'export');
   if (segment && segment.trim()) {
     return `${baseSlug}-${slugifySegment(segment, 'subset')}-export-${stamp}.csv`;
   }

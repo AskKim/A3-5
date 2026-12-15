@@ -23,6 +23,8 @@ export interface ExternalImporterPanelProps {
     preview: PlatformImportPreview;
   } | null;
   onClearExternalOcrPreview?: () => void;
+  /** The app's own roster CSV picked at the native door in 2A; the panel stages it in the CSV reader. */
+  nativeCsvSeed?: { key: string; file: File } | null;
   /** Platform importer ids whose modules are active; omitted means every registered importer. */
   availablePlatformIds?: readonly string[];
   onCommitImport: (

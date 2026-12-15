@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Keeper walk, 2026-12-14: setup, the three start choices, the Device Setup card, the install hint and the first screen
 
-**Last-Edited Timestamp:** 2026-12-14
+**Last-Edited Timestamp:** 2026-12-15
 
 ## PART 1 — FOR HUMANS
 
@@ -203,6 +203,17 @@ Safari's 7-day tab cleanup. Keep the action name consistent: `Install app` / `Ad
 Chrome Android (matching Settings) and `Share → Add to Home Screen` on Safari iPhone. Do not rely on
 a hover `title` for any part of the instruction on touch.
 
+**Fixed 2026-12-15 in `279c849a5` — the Android fallback is reachable.**
+`showInstallReminder` required `canPromptInstall || isIos`, so an Android browser that never fired
+`beforeinstallprompt` showed neither the reminder nor its fallback. The gate now also shows on an
+Android browser with a menu install path (excluding WebViews and in-app browsers), and the compact
+fallback is `Menu → Install app` (18 characters, replacing the 31-character
+`Install from your browser menu`). iPhone, Android with a prompt, native/installed and desktop
+states are unchanged. State page:
+`docs/agent/state/install-hint-android-fallback-2026-12-15.md`. The wording-options page named
+`docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md` was not on main at `fc145197a`, so
+this finding and the state page carry the note.
+
 **The controls.** `Install app for offline use` button and `Dismiss install offer` on the first screen
 (`src/components/PwaInstallBanner.tsx`); `OFFLINE APP INSTALLATION` / `Install App to Home Screen
 (Offline Mode)` in `BackupInstallShortcutsSection.tsx`; the `Device Capability & Memory Profile` card
@@ -245,6 +256,10 @@ button, `Open {species} herd`, which opens the sample herd itself (the walk's `E
 idea, using the herd route the app already has). The import screen now brings the section the keeper
 chose into view when it opens, so the `02 · Imports` heading and its `Merge (.JSON / .ZIP)` door are
 on the first screen; no copy was added there, and the unified `All Sections` view is unchanged.
+
+**Label settled 2026-12-15.** Kim accepted `Open {species} herd` as the label. It reads that way because
+it opens the sample herd itself, and it does not reuse the hub's accessible name (`Open {species} hub`),
+because two buttons with one name confuse a screen reader.
 
 **Re-walk, 2026-12-15, at 390 × 844 in the cloud browser** (`window.innerWidth` 390 and
 `window.innerHeight` 844 read back at each measurement, so this is a real 844 px first screen, not the

@@ -225,6 +225,20 @@ function importJsonPedigreeEntry(
     }
 }
 
+/**
+ * Reads the roster export's `Updated_At_UTC` cell into an ISO-8601 UTC stamp. The export writes the
+ * animal's own stamp, so a round trip keeps it; a blank or malformed cell is ignored and the animal
+ * falls back to the import time rather than storing a value that could beat a real edit in a
+ * newer-wins sync merge.
+ */
+function parseUpdatedAtStamp(raw: string): string | undefined {
+  const text = raw.trim();
+  if (!text || !/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(text)) return undefined;
+  const ms = Date.parse(text);
+  if (!Number.isFinite(ms)) return undefined;
+  return new Date(ms).toISOString();
+}
+
 /** A `;`-joined trait list the export writes, as the record stores it. */
 function splitCarrierTraitList(raw: string): string[] {
   return raw
@@ -386,6 +400,7 @@ function importCsvPedigreeEntryPass1(
       const breederName = sanitizeSingleLineText(pickField(row, 'breederName'), 140);
       const ownerName = sanitizeSingleLineText(pickField(row, 'ownerName'), 140);
       const notes = pickField(row, 'notes');
+      const updatedAt = parseUpdatedAtStamp(pickField(row, 'updatedAt'));
       // Record data the export writes, read back by this same reader: a herd that leaves and returns
       // keeps its carrier flags.
       const confirmedCarrierOf = splitCarrierTraitList(pickField(row, 'confirmedCarrierOf'));
@@ -412,6 +427,7 @@ function importCsvPedigreeEntryPass1(
           breederName,
           ownerName,
           notes,
+          ...(updatedAt ? { updatedAt } : {}),
           showName: '',
           showAward: '',
           rufusLevel,
@@ -762,13 +778,13 @@ function parseTablePedigreeFiles(
  */
 export const UniversalPedigreeImporter: PlatformImporter = {
   ...UNIVERSAL_IMPORTER_META,
-  badge: 'Kintracs · ZooEasy · CSV · JSON',
+  badge: 'Other platforms · CSV · JSON',
   supportsMultiZip: true,
   acceptedExtensions: ['.csv', '.tsv', '.txt', '.json', '.zip'],
   summary:
-    'Imports Kintracs / ZooEasy / Hutch / Everbreed / CattleMax multi-generation CSV/TSV/pipe spreadsheets (UTF-8, UTF-16, or Windows-1252) and generic JSON pedigrees.',
+    'Imports other programs’ spreadsheets — Kintracs / ZooEasy / Hutch / Everbreed / CattleMax multi-generation CSV/TSV/pipe files (UTF-8, UTF-16, or Windows-1252) — and generic JSON pedigrees. For the app’s own Herd Records Spreadsheet (.CSV), use Import Herd Roster (.CSV) in 2A above.',
   instructions:
-    'Drop one or more CSV/TSV spreadsheets (even wide sheets with Sire/Dam/Grandparents columns), `.JSON` files, or `.ZIP` bundles. Binary `.PDF` or `.XLSX` files will display safe export instructions instead of crashing.',
+    'Drop another program’s CSV/TSV spreadsheets (even wide sheets with Sire/Dam/Grandparents columns), `.JSON` files, or `.ZIP` bundles. Binary `.PDF` or `.XLSX` files will display safe export instructions instead of crashing.',
   parse: (inputs, existingSnapshot, options) =>
     parseTablePedigreeFiles(inputs, existingSnapshot, options),
 };
