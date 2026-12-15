@@ -194,7 +194,7 @@ export function HubBackupPanel({
         </div>
         <p className="text-[11px] text-[var(--workspace-muted)]">{backupStatus.detail}</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono text-[var(--workspace-muted)] pt-0.5">
-          <span>Last export: {backupStatus.lastExportLabel}</span>
+          <span>Last backup: {backupStatus.lastExportLabel}</span>
           <span>Latest change: {backupStatus.latestChangeLabel}</span>
         </div>
       </div>

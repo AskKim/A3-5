@@ -106,10 +106,27 @@ describe('importSqliteBytesAction', () => {
     expect(adapter.saveSettings).toHaveBeenCalledWith(
       expect.objectContaining({
         lastBackupMeta: undefined,
+        lastRestoreMeta: expect.objectContaining({ format: 'sqlite' }),
         backupReminderSnoozedUntilMs: undefined,
       })
     );
     expect(deps.notify).toHaveBeenCalledWith('Loaded SQLite database (1 animal, 0 photos).');
+  });
+
+  it('records the restore even when the loaded database carried no reminder state', async () => {
+    const { deps, adapter } = createDeps();
+    const incoming = makeEmptySnapshot();
+    incoming.settings = { ...incoming.settings, lastRestoreMeta: undefined };
+    adapter.importRawSqliteBytes = async () => incoming;
+
+    await importSqliteBytesAction(deps, new Uint8Array([1]));
+
+    expect(adapter.saveSettings).toHaveBeenCalledWith(
+      expect.objectContaining({
+        lastBackupMeta: undefined,
+        lastRestoreMeta: expect.objectContaining({ format: 'sqlite' }),
+      })
+    );
   });
 
   it('reports the failure and keeps it visible to the caller', async () => {

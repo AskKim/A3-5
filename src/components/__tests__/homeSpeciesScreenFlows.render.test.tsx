@@ -201,6 +201,23 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe('HomeSpeciesScreen — first-animal door', () => {
+  it('asks the herd for the add form before it opens the herd', () => {
+    window.sessionStorage.clear();
+    const { handlers } = renderHome({
+      snapshot: baseSnapshot({ animals: [], speciesProfiles: [memoRabbit] }),
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Register your first animal' }));
+
+    // The herd screen reads this one-shot ask on arrival and opens the register form, so the keeper
+    // types the animal at once instead of pressing a second Register button (keeper walk finding 2,
+    // 2026-12-14).
+    expect(window.sessionStorage.getItem('app.firstAnimalDoor.v1')).toBe('Rabbit');
+    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'herd');
+  });
+});
+
 describe('HomeSpeciesScreen — first run and summary strip', () => {
   it('names the workspace, defaulting a blank name to My Workspace', () => {
     const { handlers } = renderHome({

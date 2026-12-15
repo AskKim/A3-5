@@ -336,6 +336,12 @@ export interface WorkspaceSettings {
     format: 'zip' | 'sqlite' | 'json';
     fileName?: string;
   };
+  /** The last restore that replaced the workspace, so the status can name it. */
+  lastRestoreMeta?: {
+    restoredAtIso: string;
+    fileName?: string;
+    format?: 'zip' | 'sqlite' | 'json';
+  };
   backupReminderSnoozedUntilMs?: number;
   _rev?: number;
   updatedAt: string;

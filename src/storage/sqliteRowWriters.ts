@@ -133,6 +133,7 @@ export function upsertSettingsRow(db: Database, s: WorkspaceSettings): void {
       ? normalizeWeatherForecastSettings(s.weatherForecast)
       : undefined,
     lastBackupMeta: s.lastBackupMeta ?? undefined,
+    lastRestoreMeta: s.lastRestoreMeta ?? undefined,
     backupReminderSnoozedUntilMs: s.backupReminderSnoozedUntilMs ?? undefined,
     autoOffloadRetiredToOpfs: Boolean(s.autoOffloadRetiredToOpfs),
     feedTagPurgeWindowDays: normalizeFeedPurgeWindowDays(s.feedTagPurgeWindowDays, 60),

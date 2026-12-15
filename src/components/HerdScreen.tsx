@@ -23,7 +23,7 @@ import {
   Tag,
   X,
 } from 'lucide-react';
-import React, { ComponentProps, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { ComponentProps, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   HerdStatusFilter,
   HerdSortOption,
@@ -145,6 +145,9 @@ const SpeciesMigrationModal = lazyNamedRoute<
 const WoolHarvestPanel = lazyNamedRoute<
   ComponentProps<typeof import('./WoolHarvestPanel')['WoolHarvestPanel']>
 >(() => import('./WoolHarvestPanel'), 'WoolHarvestPanel', 'Wool & Fiber Panel');
+
+/** The one-shot ask the Home first-animal card leaves for this screen (see its twin there). */
+const FIRST_ANIMAL_DOOR_KEY = 'app.firstAnimalDoor.v1';
 
 export const HERD_PAGE_SIZE = 50;
 
@@ -294,6 +297,26 @@ export function HerdScreen({
     setEditingAnimal(null);
     setShowAnimalModal(true);
   };
+  // The Home first-animal card asked for this before it opened the screen: open the register form at
+  // once, so the keeper types the animal instead of pressing a second Register button. The ask is
+  // read on arrival only and removed as it is read, so a later visit to an empty herd keeps its own
+  // door (keeper walk finding 2, 2026-12-14).
+  const firstAnimalAskReadRef = useRef(false);
+  useEffect(() => {
+    if (firstAnimalAskReadRef.current) return;
+    firstAnimalAskReadRef.current = true;
+    let ask: string | null = null;
+    try {
+      ask = window.sessionStorage.getItem(FIRST_ANIMAL_DOOR_KEY);
+      if (ask !== null) window.sessionStorage.removeItem(FIRST_ANIMAL_DOOR_KEY);
+    } catch {
+      // Blocked storage is the answer, not a failure: no ask was written, so this visit is a plain
+      // one and the empty herd keeps its own Register button.
+      ask = null;
+    }
+    if (ask && ask === speciesProfile.name) beginAddAnimal();
+  }, []);
+
   const finishSampleAsk = async (removeFirst: boolean) => {
     setShowSampleBeforeAdd(false);
     setSampleAddDecided((prev) => ({ ...prev, [speciesProfile.name]: true }));
