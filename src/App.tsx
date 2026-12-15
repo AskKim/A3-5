@@ -864,12 +864,49 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           tabIndex={-1}
           className="flex-1 w-full min-w-0 max-w-7xl mx-auto safe-area-inline pt-5 space-y-5 focus:outline-none"
         >
+          {/* Actionable Error / Quota / Persistence Failure Recovery Banner */}
+          {store.errorMessage && (
+            <div
+              role="alert"
+              data-save-failure-banner=""
+              tabIndex={-1}
+              className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-3 text-xs font-medium flex flex-wrap items-center justify-between gap-3"
+            >
+              <div className="flex items-start gap-2 min-w-0 flex-1">
+                <AlertTriangle
+                  className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+                <span className="break-words">{store.errorMessage}</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 max-w-full">
+                {openHubDoor && route !== ROUTES.importExport && (
+                  <button
+                    type="button"
+                    onClick={() => openImportExportHub("backup")}
+                    className="min-h-[44px] sm:min-h-[30px] max-w-full px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
+                  >
+                    Open Recovery &amp; Backups
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={store.clearErrorMessage}
+                  className="underline text-[11px] shrink-0"
+                >
+                  Dismiss
+                </button>
+              </div>
+            </div>
+          )}
+
           {showGettingStarted ? (
             <Suspense
               fallback={<RouteLoadingFallback label="Getting Started" />}
             >
               <GettingStartedView
                 snapshot={snapshot}
+                errorMessage={store.errorMessage}
                 deviceCapability={deviceCapability}
                 onComplete={async (choice) => {
                   await store.completeGettingStarted(choice);
@@ -1348,42 +1385,6 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                     </div>
                   </div>
                 )}
-
-              {/* Actionable Error / Quota / Persistence Failure Recovery Banner */}
-              {store.errorMessage && (
-                <div
-                  role="alert"
-                  data-save-failure-banner=""
-                  tabIndex={-1}
-                  className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-3 text-xs font-medium flex flex-wrap items-center justify-between gap-3"
-                >
-                  <div className="flex items-start gap-2 min-w-0 flex-1">
-                    <AlertTriangle
-                      className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
-                      aria-hidden="true"
-                    />
-                    <span className="break-words">{store.errorMessage}</span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 max-w-full">
-                    {openHubDoor && route !== ROUTES.importExport && (
-                      <button
-                        type="button"
-                        onClick={() => openImportExportHub("backup")}
-                        className="min-h-[44px] sm:min-h-[30px] max-w-full px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
-                      >
-                        Open Recovery &amp; Backups
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={store.clearErrorMessage}
-                      className="underline text-[11px] shrink-0"
-                    >
-                      Dismiss
-                    </button>
-                  </div>
-                </div>
-              )}
 
               {/* Transient Workspace Action Feedback Banner */}
               {store.statusMessage && (

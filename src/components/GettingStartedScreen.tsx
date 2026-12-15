@@ -47,6 +47,8 @@ export interface GettingStartedChoice {
 
 export interface GettingStartedScreenProps {
   snapshot: WorkspaceSnapshot;
+  /** The shell's save-failure message, shown at the button as well as in the banner. */
+  errorMessage?: string | null;
   deviceCapability?: DeviceCapabilityController;
   onComplete: (choice: GettingStartedChoice) => Promise<void> | void;
   onOpenImport: () => void;
@@ -71,6 +73,7 @@ function speciesKey(name: string): string {
 
 export function GettingStartedScreen({
   snapshot,
+  errorMessage,
   deviceCapability,
   onComplete,
   onOpenImport,
@@ -97,6 +100,7 @@ export function GettingStartedScreen({
   const [busy, setBusy] = useState(false);
   const nameInputId = useId();
   const headingRef = useRef<HTMLHeadingElement | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
 
   const profiles = snapshot.speciesProfiles;
 
@@ -171,8 +175,14 @@ export function GettingStartedScreen({
     })();
   }, [speciesSignature, step]);
 
+  // DEFECT "STEP OPENS AT THE BOTTOM": the heading is the same DOM node on every step, so a
+  // second focus() on it is a no-op and the page kept the previous step's scroll position. On a
+  // phone that left the next step's header above the viewport. Focus the heading without moving
+  // the page, then bring the whole step in from its top; `scroll-padding-top` keeps it clear of
+  // the sticky header. Step 1 is already at the top, so it does not scroll on first paint.
   useEffect(() => {
-    headingRef.current?.focus();
+    headingRef.current?.focus({ preventScroll: true });
+    if (step > 1) sectionRef.current?.scrollIntoView({ block: 'start' });
   }, [step]);
 
   const selectedEstimates = selected
@@ -253,11 +263,19 @@ export function GettingStartedScreen({
     }
   };
 
+  const openSaveFailureWarning = () => {
+    const banner = document.querySelector<HTMLElement>('[data-save-failure-banner]');
+    if (!banner) return;
+    banner.scrollIntoView?.({ block: 'center' });
+    banner.focus();
+  };
+
   const stepHeading = step === 1 ? 'Name your workspace' : step === 2 ? 'Choose your species' : 'Choose how to start';
   return (
     <section
+      ref={sectionRef}
       aria-labelledby="page-title"
-      className="max-w-3xl mx-auto space-y-5 pb-10"
+      className="max-w-3xl mx-auto space-y-5 pb-10 scroll-mt-5"
     >
       <header className="space-y-2">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-sage)]">
@@ -545,6 +563,21 @@ export function GettingStartedScreen({
               ? `Saving ${sampleAnimals.toLocaleString()} animals and ${sampleRecords.toLocaleString()} records. This can take a few seconds on a phone — keep this screen open.`
               : 'Saving your workspace. This can take a few seconds on a phone — keep this screen open.'}
           </p>
+        )}
+        {errorMessage && (
+          <div
+            role="alert"
+            className="save-failure-line z-20 p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium text-[var(--workspace-ink)] shadow-sm"
+          >
+            Not saved.{' '}
+            <button
+              type="button"
+              onClick={openSaveFailureWarning}
+              className="underline font-semibold break-words"
+            >
+              Open the warning
+            </button>
+          </div>
         )}
       </div>
 

@@ -41,3 +41,31 @@ export function resolveHerdBreedSpelling(
   }
   return trimmed;
 }
+
+/**
+ * Returns the herd spelling the keeper probably meant when the typed breed is a variety of a
+ * breed already in the herd (`New Zealand Red` beside `New Zealand`): the longest herd breed key
+ * followed by a space at the start of the typed key. Same key and unrelated breeds return null,
+ * because the same key already folds on save and a new breed stays a new breed.
+ */
+export function suggestHerdBreedForTypedVariety(
+  herd: ReadonlyArray<{ breed: string }>,
+  typedBreed: string
+): string | null {
+  const key = breedSpellingKey(typedBreed);
+  let best = '';
+  let bestKey = '';
+  for (const animal of herd) {
+    const existing = (animal.breed || '').trim();
+    const existingKey = breedSpellingKey(existing);
+    if (
+      existingKey &&
+      existingKey.length > bestKey.length &&
+      key.startsWith(`${existingKey} `)
+    ) {
+      best = existing;
+      bestKey = existingKey;
+    }
+  }
+  return best || null;
+}
