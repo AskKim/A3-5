@@ -64,8 +64,8 @@ suites (banner, dialog, port, storage protection, binding residuals, settings fl
 
 ### Browser check at 390 × 844
 
-Checked in the cloud browser against the dev server on the final merged tree (after merging
-`origin/main` `04a73f642`), using new pages at 390 × 844 with `navigator.userAgent` overridden
+Checked in the cloud browser against the dev server on the final merged tree (including
+`origin/main` `19e375ded`), using new pages at 390 × 844 with `navigator.userAgent` overridden
 before app scripts:
 
 | User agent / condition | What was seen |
@@ -85,7 +85,7 @@ transition. This is not a real-phone walk.
 
 - `npm run build`: exit 0, precache 129 entries (4401.89 KiB).
 - `npm run verify:chunks`: PASS — 109 chunks, 628 static edges, 129 precache entries / 4404 KiB,
-  boot 26 chunks / 1197 KiB, largest code chunk 372 KiB (`index-Cgsw9y6r.js`, 380,789 B), every
+  boot 26 chunks / 1197 KiB, largest code chunk 372 KiB (`index-CckbvUYt.js`, 380,789 B), every
   budget held.
 - `npx tsc --noEmit`: clean.
 - `npm run verify:gates`: PASS.
