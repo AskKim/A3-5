@@ -407,6 +407,14 @@ export const MODULE_BUILD_STUBS: Readonly<
 export const MODULE_MOUNTED_PANELS: Readonly<
   Partial<Record<AppModuleId, readonly HiddenBuildStubSpec[]>>
 > = Object.freeze({
+  // The header's Admin button is a door on a staying screen (the shell), so it leaves the keeper
+  // build and the entry chunk with the `admin` module; the lazy Admin screen is omitted separately.
+  admin: [
+    {
+      modulePath: 'src/components/AdminHeaderButton',
+      exportName: 'AdminHeaderButton',
+    },
+  ],
   genetics: [
     {
       modulePath: 'src/components/CoatExplorerSandbox',

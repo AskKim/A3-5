@@ -22,6 +22,20 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 15:24 CST — chats (chat: show-leg-saves-1)
+
+- Did: Edit Details now gates both Show Legs Won and Grand Champion # on the Shows module alone. Both fields are absent while Shows is hidden even with E-Legs on, and present and saving as before when Shows is on. Stored leg counts and Grand Champion numbers are untouched and stay readable on the profile; its read-only Show Legs / GC and Show Honors summary were not changed. Replaced the old shows-and-e-legs test with red-first tests for both fields hidden with Shows off and present and saving with Shows on.
+- Ref: Touched src/components/AnimalEditorModal.tsx and animalEditor.deep.render.test.tsx; keeper build at base /, no new setting, no gate or budget file changed.
+- Do not repeat: No decision needed.
+- Chat: show-leg-saves-1
+
+### 2026-12-15 15:12 CST — chats (chat: show-leg-saves-1)
+
+- Did: Follow-up on SHOW-LEG-SAVES-1: the care panel's Earned Official Show Leg button, its N legs now count, the Show Legs heading text and the Show / Leg care-log type now follow the Shows module only. With Shows hidden they are absent even when E-Legs is on; stored +1 Leg care rows stay. Added red-first tests in herdRegistry and animalProfileView for Shows hidden with E-Legs on, Shows alone on with a tap that saves, and the heading; fixed the same panel only. Audit found Show Legs Won and Grand Champion # inputs in Edit Details still show while Shows is hidden; not fixed to keep scope.
+- Ref: Touched src/components/herd/HerdCareJournal.tsx, herdRegistry.render.test.tsx, animalProfileView.render.test.tsx, FRIEND_READY_FLOOR.md and KNOWLEDGE_BASE.md; keeper build at base /, no chunk budget moved, no gate or budget file changed.
+- Do not repeat: No decision needed; AnimalEditorModal show-only fields still wait for a separate change.
+- Chat: show-leg-saves-1
+
 ### 2026-12-15 14:57 CST — chats (chat: show-leg-saves-1)
 
 - Did: Reworked C10 for SHOW-LEG-SAVES-1: the care panel now has a 44 px tall Earned Official Show Leg (+1 leg) button with the current leg count beside it. A tap saves one Show / Leg entry, shows the shared ActionNotice with the new count for its 6 s minimum, refuses in the same place with the reason and 'The leg was not added.' when the animal has no breed or storage refuses, and disables while saving so a double tap adds one leg. Red-first tests cover saved, refused, missing-breed and double-tap; seen on the built app at 390x844 and 1280px with Shows and E-Legs switched on by local override.
