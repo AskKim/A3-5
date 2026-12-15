@@ -4,7 +4,8 @@
 
 **Branch:** `fix/home-first-screen-2026-12-15`, cut from fresh `origin/main` at
 `8337803af` (the merge from the previous job). Merged with fresh `origin/main` at
-`PENDING_MERGE` in merge commit `PENDING_COMMIT`.
+`8b8230183` (which includes another chat's landed device-words/memo changes) in merge
+commit `52d3197f5`.
 
 **Chat label:** `8dc5542` (signed in this file only; no wire entry was written and no
 `casey` signature was used).
@@ -198,7 +199,18 @@ at 1293).
 - After the change, local keeper build: `dist/assets/index-TFuSHPaJ.js` = **379,477 B**
   (entry chunk unchanged by the edit; home screen code is in its own chunk). Room remains
   **1,451 B** under the same ceiling. No ceiling/budget/gate/deploy file was edited.
-- Full gate pass/commands on the merged tree are recorded below after landing.
+- On the merged tree with fresh `origin/main` `8b8230183`, the keeper build is
+  `dist/assets/index-D5nak7rs.js` = **379,473 B**: **1,455 B** under the unchanged 380,928 B
+  ceiling. The 4 B decrease comes from the other chat's landed commits; this branch adds
+  **0 B** to the entry chunk.
+- Merged-tree checks: `npx vitest run src/components/__tests__/homeSpeciesScreenFlows.render.test.tsx src/components/__tests__/shellModals.render.test.tsx`
+  = **44/44** passed; `npx tsc --noEmit` exit 0; `npm run build` exit 0; `npm run
+  verify:bundle-budget` PASS (keeper and dev preview); `npm run verify:chunks` PASS;
+  `npm run audit:docs -- --check` 0 findings; `npm run verify:readmes` PASS; `npm run
+  preflight:lint` OK; `npm run lint:code` 0 errors (842 existing warnings); `npm run
+  verify:gates` PASS; `npm run knowledge:write` written.
+- The after screenshots and JSON measurements were re-taken on this merged-tree build:
+  390 × 844 and 1280 × 900 keep the same after positions and 0 setup dialogs.
 
 ### C15 answer in one line
 
