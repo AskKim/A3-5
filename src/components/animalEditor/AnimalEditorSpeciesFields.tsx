@@ -10,8 +10,8 @@
  * modal keeps the form state, the occupancy evaluation and the capacity warning.
  */
 
-import { AlertTriangle } from 'lucide-react';
-import React from 'react';
+import { AlertTriangle, Check, ChevronDown } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CageAssignmentCapacityWarning, CageOccupancyEvaluation } from '../../domain/alerts';
 import {
   breedSuggestionsForSpecies,
@@ -20,6 +20,7 @@ import {
 } from '../../domain/arbaBreeds';
 import { SpeciesProfile } from '../../domain/models';
 import { CageLocation } from '../../domain/models';
+import { clampComboboxIndex, stepEnabledComboboxIndex } from '../../utils/comboboxNav';
 
 export interface AnimalEditorSpeciesFieldsProps {
   speciesProfile: SpeciesProfile;
@@ -79,29 +80,213 @@ export const AnimalEditorSpeciesFields: React.FC<AnimalEditorSpeciesFieldsProps>
   const varietySuggestions = suggestVarietiesForBreed(speciesProfile.name, breed);
   const brokenParentWarning = shouldWarnBrokenFromSolidParents(variety, sireVariety, damVariety);
 
+  // The breed list is a typeable combobox: the field keeps the typed breed, the list filters as
+  // the keeper types, and the arrow button opens or closes it on every tap.
+  const [breedListOpen, setBreedListOpen] = useState(false);
+  const [breedActiveIndex, setBreedActiveIndex] = useState(-1);
+  const breedPickerRef = useRef<HTMLDivElement | null>(null);
+  const breedInputRef = useRef<HTMLInputElement | null>(null);
+  const breedListboxId = `${baseId}-breed-listbox`;
+  const breedQuery = breed.trim().toLowerCase();
+  const filteredBreedSuggestions = breedQuery
+    ? breedSuggestions.filter((b) => b.toLowerCase().includes(breedQuery))
+    : breedSuggestions;
+
+  const closeBreedList = () => {
+    setBreedListOpen(false);
+    setBreedActiveIndex(-1);
+  };
+
+  const chooseBreed = (next: string) => {
+    setBreed(next);
+    closeBreedList();
+  };
+
+  useEffect(() => {
+    if (!breedListOpen) {
+      setBreedActiveIndex(-1);
+      return;
+    }
+    setBreedActiveIndex((prev) => clampComboboxIndex(prev, filteredBreedSuggestions.length));
+  }, [breedListOpen, filteredBreedSuggestions.length]);
+
+  // Tapping outside dismisses the list on every host, including iOS Safari where a tap on a plain
+  // area does not always blur the field.
+  useEffect(() => {
+    if (!breedListOpen) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!breedPickerRef.current?.contains(event.target as Node | null)) {
+        closeBreedList();
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => document.removeEventListener('pointerdown', handlePointerDown);
+  }, [breedListOpen]);
+
+  const breedActiveOptionId =
+    breedListOpen && breedActiveIndex >= 0 && filteredBreedSuggestions[breedActiveIndex]
+      ? `${breedListboxId}-opt-${breedActiveIndex}`
+      : undefined;
+
   return (
     <div className="space-y-2">
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-            <div className="sm:col-span-2">
+            <div
+              ref={breedPickerRef}
+              className="sm:col-span-2 relative"
+              onBlur={(e) => {
+                if (!breedPickerRef.current?.contains(e.relatedTarget as Node | null)) {
+                  closeBreedList();
+                }
+              }}
+            >
               <label
                 htmlFor={`${baseId}-breed`}
                 className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
               >
                 Breed
               </label>
-              <input
-                id={`${baseId}-breed`}
-                type="text"
-                list={`${baseId}-breed-suggestions`}
-                value={breed}
-                onChange={(e) => setBreed(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
-              />
-              <datalist id={`${baseId}-breed-suggestions`}>
-                {breedSuggestions.map((b) => (
-                  <option key={b} value={b} />
-                ))}
-              </datalist>
+              <div className="relative flex items-center">
+                <input
+                  ref={breedInputRef}
+                  id={`${baseId}-breed`}
+                  type="text"
+                  role="combobox"
+                  aria-expanded={breedListOpen}
+                  aria-controls={breedListOpen ? breedListboxId : undefined}
+                  aria-activedescendant={breedActiveOptionId}
+                  aria-autocomplete="list"
+                  value={breed}
+                  onFocus={() => setBreedListOpen(true)}
+                  onClick={() => {
+                    if (!breedListOpen) setBreedListOpen(true);
+                  }}
+                  onChange={(e) => {
+                    setBreed(e.target.value);
+                    setBreedActiveIndex(-1);
+                    if (!breedListOpen) setBreedListOpen(true);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape' && breedListOpen) {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      closeBreedList();
+                    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                      e.preventDefault();
+                      const next = stepEnabledComboboxIndex(
+                        breedListOpen ? breedActiveIndex : -1,
+                        filteredBreedSuggestions.length,
+                        e.key
+                      );
+                      if (!breedListOpen) setBreedListOpen(true);
+                      setBreedActiveIndex(next);
+                    } else if (
+                      (e.key === 'Home' || e.key === 'End') &&
+                      breedListOpen &&
+                      filteredBreedSuggestions.length > 0
+                    ) {
+                      e.preventDefault();
+                      setBreedActiveIndex(
+                        stepEnabledComboboxIndex(
+                          breedActiveIndex,
+                          filteredBreedSuggestions.length,
+                          e.key
+                        )
+                      );
+                    } else if (e.key === 'Enter' && breedListOpen) {
+                      const highlighted =
+                        breedActiveIndex >= 0
+                          ? filteredBreedSuggestions[breedActiveIndex]
+                          : undefined;
+                      if (highlighted) {
+                        e.preventDefault();
+                        chooseBreed(highlighted);
+                      }
+                    }
+                  }}
+                  className="w-full min-h-[42px] pl-3 pr-10 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--workspace-sage)]"
+                />
+                <button
+                  type="button"
+                  aria-label={breedListOpen ? 'Close Breed options' : 'Open Breed options'}
+                  aria-haspopup="listbox"
+                  aria-expanded={breedListOpen}
+                  aria-controls={breedListOpen ? breedListboxId : undefined}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    if (breedListOpen) {
+                      closeBreedList();
+                    } else {
+                      setBreedListOpen(true);
+                      breedInputRef.current?.focus();
+                      // Keep the open list clear of the dialog footer on a phone.
+                      breedInputRef.current?.scrollIntoView?.({ block: 'center' });
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape' && breedListOpen) {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      closeBreedList();
+                    }
+                  }}
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[32px] min-w-[32px] rounded-md flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]"
+                >
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform ${breedListOpen ? 'rotate-180' : ''}`}
+                    aria-hidden="true"
+                  />
+                </button>
+              </div>
+              {breedListOpen && (
+                <div
+                  id={breedListboxId}
+                  role="listbox"
+                  aria-label="Breed options"
+                  className="absolute left-0 right-0 z-30 mt-1 max-h-56 overflow-y-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg divide-y divide-[var(--workspace-border)] scrollbar-themed"
+                >
+                  {filteredBreedSuggestions.length === 0 ? (
+                    <div className="px-3 py-3 text-xs text-[var(--workspace-muted)]">
+                      No matching breed. Keep {breed.trim()} as typed, or clear the box to see all
+                      breeds.
+                    </div>
+                  ) : (
+                    filteredBreedSuggestions.map((option, idx) => {
+                      const isSelected = option.toLowerCase() === breedQuery;
+                      const isHighlighted = idx === breedActiveIndex;
+                      return (
+                        <button
+                          key={option}
+                          id={`${breedListboxId}-opt-${idx}`}
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          onMouseDown={(e) => e.preventDefault()}
+                          onMouseEnter={() => setBreedActiveIndex(idx)}
+                          onClick={() => chooseBreed(option)}
+                          className={`w-full text-left px-3 py-2 text-xs flex items-center justify-between gap-2 transition-colors ${
+                            isSelected
+                              ? 'bg-[var(--workspace-sage-tint)]/75 font-semibold hover:bg-[var(--workspace-sage-tint)]'
+                              : 'hover:bg-[var(--workspace-subtle)]'
+                          } ${
+                            isHighlighted
+                              ? 'ring-2 ring-inset ring-[var(--workspace-sage)] bg-[var(--workspace-subtle)]'
+                              : ''
+                          }`}
+                        >
+                          <span className="min-w-0 truncate text-[var(--workspace-ink)]">{option}</span>
+                          {isSelected && (
+                            <Check
+                              className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+              )}
               {breedSpellingSuggestion && (
                 <p
                   role="note"

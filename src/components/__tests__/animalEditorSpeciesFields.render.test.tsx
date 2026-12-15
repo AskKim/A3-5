@@ -8,7 +8,8 @@
  * that never blocks a save.
  */
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AnimalEditorSpeciesFields } from '../animalEditor/AnimalEditorSpeciesFields';
 import { evaluateSpeciesCagesOccupancy } from '../../domain/alerts';
@@ -38,13 +39,34 @@ function renderFields(overrides: Partial<Parameters<typeof AnimalEditorSpeciesFi
   );
 }
 
+function StatefulBreedFields() {
+  const [breed, setBreed] = useState('');
+  return (
+    <AnimalEditorSpeciesFields
+      speciesProfile={speciesProfile}
+      speciesCages={[]}
+      cagesOccupancySummary={cageSummary}
+      matchedCageEval={null}
+      liveCageCapacityWarning={null}
+      baseId="editor"
+      breed={breed}
+      setBreed={setBreed}
+      variety=""
+      setVariety={vi.fn()}
+      cageLocation=""
+      setCageLocation={vi.fn()}
+      setPendingCapacityWarning={vi.fn()}
+    />
+  );
+}
+
 afterEach(cleanup);
 
 describe('AnimalEditorSpeciesFields ARBA suggestions', () => {
-  it('lists ARBA breeds and every mutt type in the breed datalist', () => {
-    const { container } = renderFields();
-    const breedList = container.querySelector('datalist#editor-breed-suggestions');
-    const values = Array.from(breedList?.querySelectorAll('option') ?? []).map((o) => o.value);
+  it('lists ARBA breeds and every mutt type in the breed listbox', () => {
+    renderFields({ breed: '' });
+    fireEvent.click(screen.getByRole('button', { name: 'Open Breed options' }));
+    const values = screen.getAllByRole('option').map((o) => o.textContent?.trim());
 
     expect(values).toContain('Holland Lop');
     expect(values).toContain('Mutt - Meat Type');
@@ -74,5 +96,61 @@ describe('AnimalEditorSpeciesFields ARBA suggestions', () => {
     renderFields({ speciesProfile: makeSpeciesProfile('Alpaca'), breed: 'Suri', variety: 'White' });
     expect(screen.getByLabelText('Breed')).toBeTruthy();
     expect(screen.queryByText(/Both parents are recorded as non-Broken/)).toBeNull();
+  });
+});
+
+describe('AnimalEditorSpeciesFields Breed picker', () => {
+  it('opens the breed list from the arrow, dismisses it and opens it again', () => {
+    renderFields({ breed: '' });
+    const input = screen.getByRole('combobox', { name: 'Breed' });
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByRole('listbox')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open Breed options' }));
+    expect(screen.getByRole('listbox', { name: 'Breed options' })).toBeTruthy();
+    expect(input.getAttribute('aria-expanded')).toBe('true');
+
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open Breed options' }));
+    expect(screen.getByRole('listbox', { name: 'Breed options' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close Breed options' }));
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('chooses a breed from the list and closes it', () => {
+    const setBreed = vi.fn();
+    renderFields({ breed: '', setBreed });
+    fireEvent.click(screen.getByRole('button', { name: 'Open Breed options' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Holland Lop' }));
+    expect(setBreed).toHaveBeenCalledWith('Holland Lop');
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('closes on Escape and opens again from the arrow', () => {
+    renderFields({ breed: '' });
+    fireEvent.click(screen.getByRole('button', { name: 'Open Breed options' }));
+    const input = screen.getByRole('combobox', { name: 'Breed' });
+    fireEvent.keyDown(input, { key: 'Escape' });
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open Breed options' }));
+    expect(screen.getByRole('listbox', { name: 'Breed options' })).toBeTruthy();
+  });
+
+  it('filters the list as the keeper types', () => {
+    render(<StatefulBreedFields />);
+    const input = screen.getByRole('combobox', { name: 'Breed' });
+    fireEvent.change(input, { target: { value: 'Holland' } });
+    const listbox = screen.getByRole('listbox', { name: 'Breed options' });
+    const options = within(listbox)
+      .getAllByRole('option')
+      .map((o) => o.textContent?.trim());
+    expect(options).toContain('Holland Lop');
+    expect(options).not.toContain('Rex');
   });
 });
