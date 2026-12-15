@@ -281,6 +281,84 @@ describe('CAL-UNPREFIXED-1 — Kim\u2019s own Bred and Due titles with no specie
   });
 });
 
+describe('CAL-UNPREFIXED-1 — real-export title shapes with stand-in names', () => {
+  const standInBuck = createEmptyAnimal({
+    id: 's-buck',
+    name: 'Clover #2',
+    species: 'Rabbit',
+    sex: 'Male',
+  });
+  const standInDoe = createEmptyAnimal({
+    id: 's-doe',
+    name: 'Bright Star 3',
+    species: 'Rabbit',
+    sex: 'Female',
+  });
+  const herd = [standInBuck, standInDoe];
+  const standInSettings = { ...settings, titlesHaveNoSpeciesCode: false };
+
+  function runStandIn(summary: string, overrideHerd = herd) {
+    return matchCalendarEvents({
+      events: [{ eventId: 'e1', summary, dateIso: '2026-12-03' }],
+      speciesProfiles: profiles,
+      animals: overrideHerd,
+      settings: standInSettings,
+    })[0];
+  }
+
+  it('reads mixed-case prefixes, a capital X and punctuation in the names', () => {
+    for (const [summary, dateKind] of [
+      ['bReD - Clover #2 x Bright Star 3', 'bred'],
+      ['dUe - Clover #2 X Bright Star 3', 'due'],
+    ] as const) {
+      const row = runStandIn(summary);
+      expect(row.status).toBe('matched');
+      expect(row.sireId).toBe(standInBuck.id);
+      expect(row.damId).toBe(standInDoe.id);
+      expect(row.dateKind).toBe(dateKind);
+    }
+  });
+
+  it('reads a Bred or Due pairing behind a date prefix', () => {
+    expect(parseCalendarEventTitle('11/22 Bred - Clover #2 x Bright Star 3')).toEqual({
+      code: '',
+      sireQuery: 'Clover #2',
+      damQuery: 'Bright Star 3',
+    });
+    const row = runStandIn('11/22 Bred - Clover #2 x Bright Star 3');
+    expect(row.status).toBe('matched');
+    expect(row.sireId).toBe(standInBuck.id);
+    expect(row.damId).toBe(standInDoe.id);
+    expect(row.dateKind).toBe('bred');
+  });
+
+  it('reads a pairing behind a leading note that says when to breed', () => {
+    expect(parseCalendarEventTitle('(Hope To Breed Today) Clover #2 x Bright Star 3')).toEqual({
+      code: '',
+      sireQuery: 'Clover #2',
+      damQuery: 'Bright Star 3',
+    });
+    const row = runStandIn('(Hope To Breed Today) Clover #2 x Bright Star 3');
+    expect(row.status).toBe('matched');
+    expect(row.sireId).toBe(standInBuck.id);
+    expect(row.damId).toBe(standInDoe.id);
+  });
+
+  it('still keeps a prefixed title skipped when one name matches nothing', () => {
+    const row = runStandIn('11/22 Bred - Clover #2 x Missing Name');
+    expect(row.status).toBe('species-unknown');
+    expect(row.skipKind).toBe('species-not-settled');
+    expect(row.note).toContain('Missing Name');
+  });
+
+  it('does not read a Box label as a species code or a pairing', () => {
+    expect(parseCalendarEventTitle('Box - Clover #2 x Bright Star 3')).toBeNull();
+    const row = runStandIn('Box - Clover #2 x Bright Star 3');
+    expect(row.status).toBe('unparsed');
+    expect(row.skipKind).toBe('not-a-pairing');
+  });
+});
+
 describe('matchCalendarEvents', () => {
   it('matches a pairing with the code in any case and "bred" misspelled', () => {
     const row = run('rab - bread Copper Creek Buck x Daisy');

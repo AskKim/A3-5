@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 23:06 CST — bea
+
+- Did: CAL-UNPREFIXED-1 second pass on Kim's real 469-entry export: ran it through the reader without copying it into the repo. After the parser fix 54 pairings are ready and 415 stay skipped (412 not a pairing, 3 species not settled by a ? placeholder). A date or note before Bred/Due now still reads as a pairing when one x splits two names; a capital X already counts; Box titles are no longer misread as an unassigned species code and stay skipped; strict missing-name and two-species skipping is unchanged. State page updated with counts and stand-in names only.
+- Ref: Stand-in red-first tests for mixed-case prefix, capital X, date prefix, leading note, missing name and Box label (4 failed / 25 passed before the fix, 29/29 after). Calendar import suite 10 files / 100 tests green, other calendar files 4 files / 46 tests green, tsc clean, build exit 0, verify:gates green. Real-file copies stayed in /tmp and will be deleted; zero changes to Google sign-in/OAuth, the export side or other importers.
+- Do not repeat: Do not commit Kim's real export or any real animal name; use stand-in names in tests and docs. A bare Name x Name with no Bred/Due marker still stays unparsed. Nothing waits on another chat; Kim should retry her export through Settings calendar file import.
+
 ### 2026-12-14 22:47 CST — bea
 
 - Did: CAL-UNPREFIXED-1: Kim's unprefixed calendar titles Bred - a x b and Due - a x b now settle their species from the two herd animals when both match and agree on one species; a name that matches nothing or a pair reaching two species stays skipped with a plain reason. The prefixed path is unchanged, non-pairing titles stay skipped, and the review now reads as a plain summary of what was read and why each kind stayed skipped when there are no pairing rows. State page docs/agent/state/calendar-import-unprefixed.md.

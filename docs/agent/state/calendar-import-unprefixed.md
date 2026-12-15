@@ -37,6 +37,7 @@ prefix, and that Bred comes before Due. This page is the record of defect **CAL-
 - **Non-pairing titles stay skipped, not imported as tasks.** From Kim’s own file, `T057 - Kindled
   (Jake)`, `T057 - Due (Jake)`, `Rabbit Show - Neosho, MO` and `Show - Danville, IN (Double)` stay
   `unparsed` with reason `No species code and pairing in this title — left for you to read.`
+
 - **A plain summary when no pairing rows exist.** The failure-sounding line
   `0 matched · 0 ready · 469 skipped` and `Nothing matched.` are gone for this case. The dialog now
   says what was read and why each kind stayed skipped, for example:
@@ -53,6 +54,29 @@ prefix, and that Bred comes before Due. This page is the record of defect **CAL-
   stay skipped. A prefixed title keeps the wider existing separator set unchanged. Titles like
   `Bred - Daisy cross Buck` or `Bred - Daisy x Buck x extra` are not read as pairings.
 
+### Real export run — 2026-12-15
+
+The 469 entries of Kim’s real export were run through the reader without copying the file into the
+repo. Names below are stand-ins; the counts are from her file.
+
+- **Before this second pass:** 51 pairings matched against a herd holding one animal per distinct
+  name on the pairing sides (33 names, excluding `?` placeholders). 418 stayed skipped: 402 were not
+  a pairing, 13 were read as an unassigned species code (all were `Box - …` titles, including one
+  `Box in with …` note), and 3 pairing titles reached a `?` placeholder and could not settle a
+  species. Date-prefixed Bred titles and the leading-note pairing stayed unparsed.
+- **After this second pass:** 54 pairings ready, 415 skipped: 412 not a pairing, 3 species not
+  settled (a `?` placeholder name matches no animal), and none in the other skip kinds.
+- **Shapes now handled:** `Bred - a x b` and `Due - a x b` in mixed case; a capital `X` as the
+  separator; names with `#`, spaces and mixed case (`Clover #2` matches `clover #2`); a date prefix
+  before Bred (`11/22 Bred - Clover #2 x Bright Star 3`); and a parenthetical leading note that says
+  when to breed (`(Hope To Breed Today) Clover #2 x Bright Star 3`).
+- **Still skipped as non-pairings:** `Box - Clover #2 x Bright Star 3` and `Box in with Clover #2`
+  now stay unparsed instead of pretending `Box` is a species code. Chores, shows, animal swaps,
+  notes, kindling and due reminders, and one bare `Name x Name` with no Bred/Due marker stay
+  unparsed. A `?` placeholder keeps its row skipped with a plain reason.
+- **Strictness kept:** a date-prefixed or note-prefixed pairing with one name missing from the herd
+  stays `species-not-settled` (`"Missing Name" matches no animal in your herd…`), and a pair reaching
+  two species stays `two-species`. Nothing unmatched is created silently.
 ### What is in flight
 
 - Nothing.
@@ -84,6 +108,16 @@ prefix, and that Bred comes before Due. This page is the record of defect **CAL-
 
 - Run the calendar import suite, `npx tsc --noEmit`, `npm run build` and `npm run verify:gates`,
   then land through the merge train with `npm run land`.
+
+### Second pass — what changed after the real file
+
+- `src/domain/calendarImportMatching.ts` — `PREFIXED_VERB` reads a date or short note before
+  `Bred -`/`Due -`; `PAREN_NOTE_VERB` reads a parenthetical leading note that names breeding;
+  `BOX_LABEL` keeps Box titles out of the species-code path. `calendarTitleDateKind` uses the same
+  opening. `?` placeholders still fail normal herd matching and stay skipped.
+- `src/domain/__tests__/calendarImportMatching.test.ts` — stand-in red-first tests for mixed-case
+  prefixes, capital `X`, a date prefix, a leading note, one missing name and a Box label.
+- The parser and tests only; no UI file changed.
 
 ### What a keeper sees
 
@@ -126,6 +160,21 @@ expects `matched`, because Kim’s ruling changed that behaviour. The calendar i
 (10 files, 119 tests), including `calendarImportModal.render.test.tsx` and
 `settingsAndSyncScreenFlows.render.test.tsx`; `npx tsc --noEmit` exited 0.
 
+**Failing first — real-export shapes (2026-12-15):** the five tests in the stand-in describe block
+failed before the second pass (4 failed, 25 passed: the mixed-case and capital-X case was already
+green; date prefix, leading note, missing name and Box label were red). After the change
+`calendarImportMatching.test.ts` is 29/29 green; the calendar import suite is 10 files / 100 tests
+green and the other calendar files are 4 files / 46 tests green; `npx tsc --noEmit` exited 0.
+
+**Done — second pass (2026-12-15):**
+5. `unprefixedVerb` tries `LEADING_VERB`, `PREFIXED_VERB` (`^.+?\b(verb)\b\s*[-–—]+\s*(.*)$`)
+   and `PAREN_NOTE_VERB` (`^\([^)]*\b(verb)\b[^)]*\)\s*(.*)$`) after the code path, and
+   `BOX_LABEL` (`^\s*box\b/i`) returns null from `parseCalendarEventTitle` before any code read.
+   `calendarTitleDateKind` asks the same helper first. Real-export run: 469 entries → 57 parsed
+   pairing titles → 54 matched, 3 `species-not-settled` (`?` placeholders), 412 `unparsed`
+   (`not-a-pairing`); 13 Box titles moved from `code-unassigned` to `not-a-pairing`, while 2
+   date-prefixed Bred titles and 1 leading-note pairing moved from `unparsed` to `matched`.
+
 **In flight:** nothing.
 
 **Waits on whom:** nothing. `release.yml`, `deploy-pages.yml`, the Google sign-in/OAuth setup, the
@@ -134,3 +183,4 @@ calendar export and the Evans/Everbreed importers were not touched.
 **Files touched:** as listed in PART 1.
 
 **Next exact step:** the checks → `npm run build` → `npm run verify:gates` → `npm run land`.
+Second pass: checks are green; build and `verify:gates` next, then `npm run land`.
