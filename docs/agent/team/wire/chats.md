@@ -29,6 +29,13 @@ marker, newest first.
 - Do not repeat: Could not run the installed iOS 26 phone here; Kim should confirm Finish setup persists and the banner stays on the installed copy.
 - Chat: freebuff-setup-finish-1
 
+### 2026-12-14 20:40 CST — chats (chat: freebuff-print-preview-1)
+
+- Did: Fixed PRINT-PREVIEW-1: the print preview panel now fills the screen height, the toolbar controls stay on one row, the document fits the preview width by default and refits on width changes, the blank template options share one row on wide screens, and a mouse wheel over the sheet scrolls the preview box. Printed output and print styles unchanged; change sits in the lazy preview components; tests and browser checks done at 390, 1008 and 1366 widths.
+- Ref: Land this branch through the merge train; verify:gates, build, verify:chunks and bundle budget are checked before landing.
+- Do not repeat: Nothing.
+- Chat: freebuff-print-preview-1
+
 ### 2026-12-14 20:15 CST — chats (chat: import-receipt-and-door-fixes)
 
 - Did: Fixed IMPORT-RECEIPT-1 and IMPORT-DOOR-1: the import merge now leaves a dismissible result card at the review panel with rows added/matched/skipped, the duplicate-row sentence says plainly that the rows already exist in the herd, and the app's own roster CSV has a native door in 2A while other platforms' spreadsheets stay in 2B with clear copy.

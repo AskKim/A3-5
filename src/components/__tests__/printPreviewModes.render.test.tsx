@@ -456,6 +456,70 @@ describe('PrintPreviewModal zoom frame', () => {
     expect(screen.getByRole('button', { name: '100%' })).toBeTruthy();
   });
 
+  it('fits a wide document to the preview width by default', () => {
+    render(<ModalHarness />);
+    Object.defineProperty(viewport(), 'clientWidth', { configurable: true, value: 1000 });
+    const doc = iframe().contentDocument as Document;
+    Object.defineProperty(doc.documentElement, 'scrollWidth', { configurable: true, value: 2000 });
+    Object.defineProperty(doc.body, 'scrollWidth', { configurable: true, value: 2000 });
+    Object.defineProperty(doc.documentElement, 'scrollHeight', {
+      configurable: true,
+      value: 900,
+    });
+
+    fireEvent.load(iframe());
+
+    expect(sizer().style.width).toBe('1000px');
+    expect(iframe().style.transform).toBe('scale(0.5)');
+    expect(screen.getByRole('button', { name: '50%' })).toBeTruthy();
+  });
+
+  it('scrolls the preview box when the wheel turns over the loaded document', () => {
+    render(<ModalHarness />);
+    fireEvent.load(iframe());
+    const frame = viewport();
+    frame.scrollTop = 0;
+
+    const doc = iframe().contentDocument as Document;
+    doc.dispatchEvent(new WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true }));
+
+    expect(frame.scrollTop).toBe(120);
+  });
+
+  it('refits a wide document when the panel width changes until the keeper zooms', () => {
+    class MockResizeObserver {
+      static callback: ResizeObserverCallback | null = null;
+      constructor(callback: ResizeObserverCallback) {
+        MockResizeObserver.callback = callback;
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+    vi.stubGlobal('ResizeObserver', MockResizeObserver);
+    try {
+      render(<ModalHarness />);
+      const frame = viewport();
+      Object.defineProperty(frame, 'clientWidth', { configurable: true, value: 1000 });
+      const doc = iframe().contentDocument as Document;
+      Object.defineProperty(doc.documentElement, 'scrollWidth', { configurable: true, value: 2000 });
+      Object.defineProperty(doc.body, 'scrollWidth', { configurable: true, value: 2000 });
+      fireEvent.load(iframe());
+      expect(screen.getByRole('button', { name: '50%' })).toBeTruthy();
+
+      Object.defineProperty(frame, 'clientWidth', { configurable: true, value: 500 });
+      act(() => MockResizeObserver.callback?.([], {} as ResizeObserver));
+      expect(screen.getByRole('button', { name: '25%' })).toBeTruthy();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Zoom in preview' }));
+      expect(screen.getByRole('button', { name: '40%' })).toBeTruthy();
+      act(() => MockResizeObserver.callback?.([], {} as ResizeObserver));
+      expect(screen.getByRole('button', { name: '40%' })).toBeTruthy();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('pinches the preview wider and commits the new percentage when the fingers lift', async () => {
     render(<ModalHarness />);
     const frame = viewport();
