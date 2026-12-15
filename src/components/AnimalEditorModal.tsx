@@ -63,11 +63,6 @@ import {
   reconcileCarrierTraitLists,
 } from '../domain/carrierGenetics';
 import {
-  describeCrossbreedNode,
-  evaluateCrossbreedPair,
-  formatCrossbreedSummary,
-} from '../domain/crossbreedFractions';
-import {
   buildPresetGenotypeWithConfirmations,
   getGeneticsSpecForSpecies,
   getSpeciesVarietyPresets,
@@ -98,7 +93,6 @@ import {
   normalizeEarNumberUniqueness,
   normalizeRufusLevel,
   parseWeightInputToGrams,
-  resolveCrossbreedSettings,
   SpeciesProfile,
   WEIGHT_UNIT_OPTIONS,
   WeightUnit,
@@ -557,49 +551,11 @@ export function AnimalEditorModal({
   const hasMismatchedCurrentSire = Boolean(currentSireObj && currentSireObj.sex !== 'Male');
   const hasMismatchedCurrentDam = Boolean(currentDamObj && currentDamObj.sex !== 'Female');
 
-  // Crossbreed display and the warn-only parent rule. The draft animal is measured as if it were
-  // already saved, so the split and the parent notes follow the form as the user types.
-  const crossbreedSettings = useMemo(
-    () => resolveCrossbreedSettings(speciesProfile),
-    [speciesProfile]
-  );
-  const draftAnimalId = initialAnimal?.id || '__draft-animal__';
-  const crossbreedSummary = useMemo(() => {
-    const draftNode = { id: draftAnimalId, breed, sireId, damId };
-    return describeCrossbreedNode(
-      draftNode,
-      [...speciesAnimals.filter((a) => a.id !== draftAnimalId), draftNode],
-      crossbreedSettings.pedigreeDepth
-    );
-  }, [draftAnimalId, breed, sireId, damId, speciesAnimals, crossbreedSettings.pedigreeDepth]);
-  const crossbreedNote = formatCrossbreedSummary(crossbreedSummary);
-
   // The Add form only: warn before saving when the typed breed is a variety of a herd breed.
   // The keeper can still save what they typed; resolveHerdBreedSpelling below keeps that text.
   const breedSpellingSuggestion = isEditing
     ? null
     : suggestHerdBreedForTypedVariety(speciesAnimals, breed);
-
-  const parentCrossbreedWarnings = useMemo(() => {
-    const warnings = new Map<string, string>();
-    const check = (candidateId: string, asSire: boolean) =>
-      evaluateCrossbreedPair({
-        animals: speciesAnimals,
-        subjectBreed: breed,
-        sireId: asSire ? candidateId : sireId,
-        damId: asSire ? damId : candidateId,
-        depth: crossbreedSettings.pedigreeDepth,
-      });
-    for (const candidate of sireCandidates) {
-      const result = check(candidate.id, true);
-      if (!result.allowed) warnings.set(candidate.id, result.reason);
-    }
-    for (const candidate of damCandidates) {
-      const result = check(candidate.id, false);
-      if (!result.allowed) warnings.set(candidate.id, result.reason);
-    }
-    return warnings;
-  }, [sireCandidates, damCandidates, speciesAnimals, breed, sireId, damId, crossbreedSettings.pedigreeDepth]);
 
   const offspringParentConstraints = useMemo(
     () =>
@@ -1247,7 +1203,6 @@ export function AnimalEditorModal({
             damVariety={currentDamObj?.variety}
             cageLocation={cageLocation}
             setCageLocation={setCageLocation}
-            crossbreedNote={crossbreedNote}
             breedSpellingSuggestion={breedSpellingSuggestion}
             setPendingCapacityWarning={setPendingCapacityWarning}
           />
@@ -1385,7 +1340,6 @@ export function AnimalEditorModal({
               damCandidates={damCandidates}
               currentDamObj={currentDamObj}
               hasMismatchedCurrentDam={hasMismatchedCurrentDam}
-              parentCrossbreedWarnings={parentCrossbreedWarnings}
             />
           </section>
 

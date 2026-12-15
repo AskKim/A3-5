@@ -708,11 +708,12 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
   });
 
   it('answers a screen with the precached landing shell when its page is not precached', async () => {
-    // The twelve prerendered screen pages are served but not precached (vite.config.ts), so an
-    // offline cold open of a screen must still boot the app instead of ending at the 404 document.
+    // The prerendered screen pages are served but not precached (vite.config.ts), so an
+    // offline cold open of a visible screen must still boot the app instead of ending at the 404
+    // document. Herd is active in the keeper build; Growth is hidden since HIDE-GROWTH-1.
     const { match } = stubCaches({
       match: async (key) =>
-        String(key).endsWith('/index.html') && !String(key).includes('/growth/')
+        String(key).endsWith('/index.html') && !String(key).includes('/herd/')
           ? new Response('landing shell')
           : undefined,
     });
@@ -726,13 +727,13 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
     const [, respondToNavigation] = worker.routes[0];
 
     const response = await respondToNavigation({
-      request: navigateRequest('/growth/'),
-      url: new URL(`${APP_ORIGIN}/growth/`),
+      request: navigateRequest('/herd/'),
+      url: new URL(`${APP_ORIGIN}/herd/`),
     });
 
     expect(response.status).toBe(200);
     await expect(response.text()).resolves.toBe('landing shell');
-    expect(match).toHaveBeenCalledWith(`${SCOPE}growth/index.html`, { ignoreSearch: true });
+    expect(match).toHaveBeenCalledWith(`${SCOPE}herd/index.html`, { ignoreSearch: true });
     expect(match).toHaveBeenCalledWith(`${SCOPE}index.html`, { ignoreSearch: true });
   });
 
