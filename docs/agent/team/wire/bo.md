@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 18:24 CST — bo
+
+- Did: Measured the backup's printable binder on the map's 427-animal herd and removed one repeated derivation: every animal's kinship walk rebuilt the same 427-entry herd map, so the binder built it 427 times. One binder 39.3 -> 32.4 ms (-18%, disjoint ranges), the walk itself 6.6 -> 2.4 ms for 300 animals, whole archive 107.1 -> 101.5 ms (inside this machine's noise). The binder's HTML is byte-identical (clock-normalised sha256 6d5beead65c43ca6 before and after), entry chunk unchanged at 382,028 B, +330 B in the two chunks that carry the binder.
+- Ref: Landed through the Merge Train; commit 6f7cedf42; state page docs/agent/state/backup-binder-kinship-lookups.md holds the before/after table and the repeat command npx tsx docs/agent/memory-map/backup-write-cost.ts 7; the regression test is the two new cases in binder.test.ts (the reads one is red before the change: 26 reads at 24 animals against 5 at 3).
+- Do not repeat: Nothing from Kim. One decision is offered, not needed: the two per-animal scans left in the walk are about 5 ms of the 32.4 ms binder and replacing them with an index can change which label a rare both-half-sibling-and-grand-offspring animal shows, so they were left alone.
+
 ### 2026-12-14 18:02 CST — bo
 
 - Did: Measured the herd list at 390 with the 427-animal seed: one keystroke in the search was 8.5 ms of main-thread work because every visible row's carrier analysis was walked again on each of the three redraws. Kept that analysis per unchanged animal in herdSelectors (WeakMap keyed on the animal object and the herd map), so a redraw returns the same answer instead of walking the ancestors again. One keystroke 8.5 -> 5.4 ms (median of three runs each, ranges do not overlap); scroll jump and profile open unchanged.
