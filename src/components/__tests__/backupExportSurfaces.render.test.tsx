@@ -368,6 +368,8 @@ describe('ImportExportHubScreen framework-module gating', () => {
       screen.getByRole('button', { name: /Restore \/ Replace \(\.JSON \/ \.ZIP\)/i })
     ).toBeTruthy();
     expect(screen.getByRole('button', { name: /Load \.SQLITE File/i })).toBeTruthy();
+    // The roster CSV door belongs to the CSV reader module, so it leaves with it.
+    expect(screen.queryByRole('button', { name: /Import Herd Roster \(\.CSV\)/i })).toBeNull();
     // No external import surface survives its module.
     expect(screen.queryByText(/External Platform Importer/i)).toBeNull();
     expect(screen.queryByText(/Offline Paper & PDF Pedigree Scanner/i)).toBeNull();

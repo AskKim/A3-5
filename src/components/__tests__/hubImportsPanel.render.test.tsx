@@ -68,11 +68,13 @@ vi.mock('../../app/ports/offThreadWorkerClient', async (importOriginal) => {
 inspectMock.fn.mockResolvedValue({ inspection });
 
 describe('HubImportsPanel', () => {
-  it('keeps the native import entries', () => {
+  it('keeps the native import entries, including the app’s own roster CSV door', () => {
     renderHub({ section: 'imports' });
     expect(button(/Merge \(\.JSON \/ \.ZIP\)/)).toBeTruthy();
     expect(button(/Restore \/ Replace/)).toBeTruthy();
     expect(button(/Load \.SQLITE File/)).toBeTruthy();
+    expect(button(/Import Herd Roster \(\.CSV\)/)).toBeTruthy();
+    expect(screen.getByText(/Kintracs, ZooEasy, Hutch, Everbreed, CattleMax and other/i)).toBeTruthy();
   });
 
   it('keeps the external importer picker and the HerdBoss entry', () => {
