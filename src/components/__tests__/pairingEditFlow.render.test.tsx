@@ -19,6 +19,10 @@ import { addDaysIso } from '../../domain/models';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import { generateCascadedTasksForBreeding } from '../../domain/taskMaster';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+import {
+  clearSandboxModuleOverrides,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 import { setOpfsRootResolverForTest } from '../../storage/opfsStorage';
 import { useWorkspaceStore } from '../../hooks/useWorkspaceStore';
 import { BreedingScreen } from '../BreedingScreen';
@@ -36,11 +40,14 @@ Object.defineProperty(Element.prototype, 'scrollIntoView', {
 beforeEach(() => {
   window.localStorage.clear();
   window.sessionStorage.clear();
+  // The fee controls are a surface gate on the economics route module, off by default.
+  setSandboxModuleOverride('economics', 'active');
 });
 
 afterEach(() => {
   cleanup();
   setOpfsRootResolverForTest(null);
+  clearSandboxModuleOverrides();
   vi.clearAllMocks();
 });
 
