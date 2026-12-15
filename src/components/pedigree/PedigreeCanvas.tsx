@@ -227,7 +227,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
         </div>
 
         <div className="px-3 sm:px-4 py-1.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/35 text-[11px] text-[var(--workspace-muted)]">
-          Pinch to zoom or use +/- buttons ({Math.round(MIN_TREE_ZOOM * 100)}%–{Math.round(MAX_TREE_ZOOM * 100)}%) · Drag inside chart to pan
+          Pinch to zoom or use +/- buttons ({Math.round(MIN_TREE_ZOOM * 100)}%–{Math.round(MAX_TREE_ZOOM * 100)}%) · Pan: drag with one finger on a touch screen, scroll with a mouse wheel or scroll bar, or use the arrow keys
         </div>
 
         <div
