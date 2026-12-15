@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-15
 **Author:** Casey
 **Branch:** `fix/notice-never-covers-header-2026-12-15`
-**Base:** `origin/main` at `46074e2cc5e0cf19fc1d17b79d5af81dd4388692`, fetched fresh on 2026-12-15.
+**Base:** `origin/main` at `46074e2cc5e0cf19fc1d17b79d5af81dd4388692`, fetched fresh on 2026-12-15. Fresh `origin/main` `3b3ffe9e778d4fed14a9c555656ba92992227a86` was merged before landing.
 
 ## PART 1 — FOR HUMANS
 
@@ -52,7 +52,7 @@ scrollbar takes 10 px off the content width (header spans x 0–380 at 390 and 0
 | 390 × 844 | x 0, y 0, 380 × 56 | x 8, y 8, 364 × 86 (bottom 94) | `fixed`, top 8 px, z 60 | `p Installing the app adds …` (Settings covered) | Note + bar underneath |
 | 1280 × 900 | x 0, y 0, 1270 × 56 | x 347, y 8, 576 × 54 (bottom 62) | `fixed`, top 8 px, z 60 | `span Settings` | Note + wide bar |
 
-**After the fix (`index-VUSHuVFl.js`):**
+**After the fix on the merged tree (`index-BZcNXKmr.js`):**
 
 | Width | Header box | Note box | Note position | Element at Settings centre | Visible install panels |
 | --- | --- | --- | --- | --- | --- |
@@ -63,7 +63,9 @@ At both widths the note starts at y 76, **20 px below the header's bottom (56 px
 none of the header's box. Pressing the Settings button in the header at 390 × 844 opened
 `/settings/` (`Settings — The Free Pedigree Project`); the same press at 1280 × 900 also opened
 `/settings/`. The note's `role="status"` is the only install panel while it shows, and its text
-is the unchanged Android prompt line.
+is the unchanged Android prompt line. The after screenshots were retaken on the merged tree
+(`index-BZcNXKmr.js`); the before screenshots remain from the branch base build
+(`index-C1_D4SYU.js`).
 
 Screenshots under `docs/agent/state/notice-header-2026-12-15/`:
 
@@ -86,11 +88,15 @@ Ceiling: **372 KiB = 380,928 B**, keeper build (`base /`, `DEV_PAGES_REPO` unset
 | Build | Entry file | Bytes | Room under 380,928 B |
 | --- | --- | ---: | ---: |
 | Before, fresh `origin/main` `46074e2cc` | `index-C1_D4SYU.js` | 377,215 B | 3,713 B |
-| After, this branch | `index-VUSHuVFl.js` | 377,232 B | **3,696 B** |
+| After this fix, before merging `main` (`46074e2cc` + this fix) | `index-VUSHuVFl.js` | 377,232 B | 3,696 B |
+| Landed tree, merged `origin/main` `3b3ffe9e7` (other chats' commits included) | `index-BZcNXKmr.js` | 378,116 B | **2,812 B** |
 
-Cost: **+17 B** on the same base. `npm run verify:chunks`: PASS — `109 chunks, 628 static edges,
-0 distinct cycle(s)`, largest code chunk 369 KiB (`index-VUSHuVFl.js`), precache 129 entries /
-4324 KiB, boot 25 chunks / 1204 KiB. No budget file was changed.
+Cost of this fix: **+17 B** on its base (`46074e2cc`). The merged tree also carries other chats'
+work landed while this branch was open (+884 B against `46074e2cc` before this fix), taking the
+entry chunk to 378,116 B and leaving **2,812 B** under the unchanged 372 KiB keeper ceiling. No
+budget or ceiling file changed. `npm run verify:chunks` on the landed tree: PASS — `109 chunks,
+628 static edges, 0 distinct cycle(s)`, largest code chunk 370 KiB (`index-BZcNXKmr.js`), precache
+129 entries / 4340 KiB, boot 25 chunks / 1208 KiB.
 
 ### Files touched
 
@@ -105,6 +111,7 @@ Cost: **+17 B** on the same base. `npm run verify:chunks`: PASS — `109 chunks,
 - `docs/agent/state/notice-header-2026-12-15.md` (this page)
 - `docs/agent/state/notice-header-2026-12-15/*.png` (4 screenshots)
 - `docs/README.md`
+- `KNOWLEDGE_BASE.md` (regenerated after the source/test changes and merge)
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -143,15 +150,16 @@ fix.
   `top-[calc(3.5rem_+_env(safe-area-inset-top,0px))]`, and has no `top-2` class. Failed first on
   `top-2`.
 
-Focused run after the fix: 8 files, **88 tests passed** (`navBars`, `pwaInstallBanner`,
-`storageWarningBanner`, `pwaInstallDialog`, `pwaInstallPort`, `desktopTauriInstallPrompts`,
-`settingsAndSyncScreenFlows`, `shellModals`).
+Focused run after the fix on the branch: 8 files, **88 tests passed** (`navBars`,
+`pwaInstallBanner`, `storageWarningBanner`, `pwaInstallDialog`, `pwaInstallPort`,
+`desktopTauriInstallPrompts`, `settingsAndSyncScreenFlows`, `shellModals`). On the merged tree the
+install/nav/storage suites were re-run: 6 files, **35 tests passed**.
 
 ### Checks
 
 - `npx tsc --noEmit`: exit 0.
-- `npm run build`: exit 0 (keeper build, base `/`).
-- `npm run verify:chunks`: PASS — see entry-chunk table above.
+- `npm run build` on the merged tree: exit 0 (keeper build, base `/`).
+- `npm run verify:chunks` on the merged tree: PASS — see entry-chunk table above.
 - `npm run verify:gates`: PASS after `npm run knowledge:write` and removing the temporary
   screenshot script; audit:docs and verify:knowledge-base included.
 - `npm run audit:docs -- --check`: OK, 0 findings.
