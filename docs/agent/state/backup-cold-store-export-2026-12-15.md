@@ -57,7 +57,7 @@ ZIP was 6,859 B and the JSON was 11,148 B. Each file was restored into a separat
 | Photo id | `01c66c6d-d125-4903-a995-03ba21ac4ad6` | same |
 | Care log id | `b145cd7b-1197-4a0d-aaaf-aa2c365c9cc2` | same |
 | Cold-store flag after restore | cleared | cleared |
-| Cold store total after restore | `Cold store (0)` | `Cold store (0)` |
+| Offloaded animals total after restore | `Offloaded animals (0)` | `Offloaded animals (0)` |
 
 The restored profile read `NZR-501 · Rabbit · Sold · Archived (Pedigree Retained)`,
 `Registration / GC ARBA-501`, `Animal Photos (1)` and
@@ -69,6 +69,7 @@ The restored profile read `NZR-501 · Rabbit · Sold · Archived (Pedigree Retai
   `Includes database JSON (with cold-store animals), records CSV, and organized animal photos (with cold-store photos)`.
 - Photos Folder Archive button: `Photos Folder Archive (1) (.ZIP)` at 390 and 1280. Its title reads
   `Download all animal images, including cold-store photos, organized into species & animal folders (.ZIP)`.
+- Export feedback after the complete ZIP: `Saved pedigree-archive-...zip to your browser's Downloads folder (1 animal · 1 photo file · 6.7 KB).` at 390 and 1280.
 - ZIP README title: `The Free Pedigree Project — Complete Portable Backup Archive (.ZIP)`.
 - ZIP README restore sentence:
   `To restore or merge everything back into The Free Pedigree Project on any phone or PC (a cold-store animal lands in the herd when its cold-store bundle is not on that phone):`
@@ -82,12 +83,13 @@ The restored profile read `NZR-501 · Rabbit · Sold · Archived (Pedigree Retai
    `Photos Folder Archive (1) (.ZIP)` and `Cold store (1 · 1 animals)`. The header now counts the
    cold-store records in the totals and names them: `1 animal · 0 breedings`,
    `1 species · 0 chores · 1 cold-store animal`, `1 photo`, and
-   `1 cold-store photo · preserved in .ZIP & full .JSON`. The cold-store button now reads
-   `Cold store (1 · 1 animal)`.
+   `1 cold-store photo · preserved in .ZIP & full .JSON`. The button now reads
+   `Offloaded animals (1 · 1 animal)` after the destination-copy rename.
 2. Singular counts used plural words. The export line read
    `Saved pedigree-archive-...zip (1 animals · 1 photo files · 6.7 KB).` and the restore inspector
    read `Rabbit: 1 animals, 1 photos` and `Incoming (1 animals, net +1)`. They now read
-   `1 animal · 1 photo file`, `Rabbit: 1 animal, 1 photo` and `Incoming (1 animal, net +1)`.
+   `Saved pedigree-archive-...zip to your browser's Downloads folder (1 animal · 1 photo file · 6.7 KB).`,
+   `Rabbit: 1 animal, 1 photo` and `Incoming (1 animal, net +1)`.
 
 ### Screenshots
 
@@ -99,19 +101,20 @@ All screenshots are in `docs/agent/state/backup-cold-store-export-2026-12-15/`.
 | `01-hub-with-cold-store-1280.png` | Same hub at 1280. |
 | `02-hub-backup-copy-390.png` | Backup buttons and photo-count words at 390. |
 | `02-hub-backup-copy-1280.png` | Backup buttons and photo-count words at 1280. |
-| `03-hub-export-done-390.png` | Export feedback after the complete ZIP: `1 animal · 1 photo file`. |
+| `03-hub-export-done-390.png` | Export feedback after the complete ZIP at 390: `1 animal · 1 photo file`. |
+| `03-hub-export-done-1280.png` | Same export feedback at 1280. |
 | `04-restore-inspector-zip-390.png` | ZIP pre-restore inspector with singular species and incoming counts. |
 | `04-restore-inspector-json-390.png` | JSON pre-restore inspector with the same singular counts. |
 | `05-restored-hub-390.png` | Restored ZIP workspace hub at 390. |
 | `05-restored-hub-1280.png` | Restored ZIP workspace hub at 1280. |
-| `06-hub-cold-store-button-390.png` | Cold-store button at 390: `Cold store (1 · 1 animal)`. |
+| `06-hub-cold-store-button-390.png` | Offloaded animals button at 390: `Offloaded animals (1 · 1 animal)`. |
 | `07-restored-profile-390.png` | Restored Flint profile at 390. |
 | `07-restored-profile-1280.png` | Restored Flint profile at 1280, with `ARBA-501` and the photo. |
 | `08-restored-profile-care-390.png` | Restored care journal at 390. |
 | `08-restored-profile-care-1280.png` | Restored care journal at 1280. |
 | `09-restored-json-hub-390.png` | Restored JSON workspace hub at 390. |
-| `10-restored-cold-store-390.png` | Cold store total after restore at 390: `Cold store (0)`. |
-| `10-restored-cold-store-1280.png` | Cold store total after restore at 1280: `Cold store (0)`. |
+| `10-restored-cold-store-390.png` | Offloaded animals total after restore at 390: `Offloaded animals (0)`. |
+| `10-restored-cold-store-1280.png` | Offloaded animals total after restore at 1280: `Offloaded animals (0)`. |
 | `11-restored-json-profile-390.png` | Restored JSON Flint profile at 390. |
 | `11-restored-json-profile-1280.png` | Restored JSON Flint profile at 1280. |
 
@@ -130,8 +133,8 @@ All screenshots are in `docs/agent/state/backup-cold-store-export-2026-12-15/`.
 
 ### Checks
 
-- Focused suites: 8 files / 169 tests pass (hub header, saved sentence, restore inspector, hub
-  imports, hub panels, binding residuals, cold-store export and restore controller).
+- Focused suites: 9 files / 170 tests pass (hub header, saved sentence, restore inspector, hub
+  imports, hub panels, binding residuals, cold-store export, restore controller and legacy v4 fixture).
 - `npx tsc --noEmit`: pass
 - `npm run build`: pass
 - `npm run verify:chunks`: PASS, 108 chunks, 620 static edges, 0 cycles, largest code chunk 372 KiB

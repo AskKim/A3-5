@@ -150,7 +150,7 @@ describe('HubHeader telemetry wording', () => {
     expect(text).toContain('1 photo');
     expect(text).toContain('1 cold-store photo · preserved in .ZIP & full .JSON');
     expect(text).not.toMatch(/\b1 (animals|photos)\b/);
-    expect(screen.getByRole('button', { name: 'Cold store (1 · 1 animal)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Offloaded animals (1 · 1 animal)' })).toBeTruthy();
   });
 
   it('keeps the section hints whole beside their labels', () => {
