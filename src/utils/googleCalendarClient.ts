@@ -11,6 +11,8 @@
  * - Callers fall back cleanly to offline `.ics` generation and web calendar links.
  */
 
+import { detectDesktopShellType, type DesktopHostLike } from '@engine/bridge/desktopBridgeAdapter';
+
 declare global {
   /**
    * Build-time public configuration this file reads. A Google OAuth client ID is public by design —
@@ -357,12 +359,48 @@ export function shouldTrySilentGoogleCalendarAuth(): boolean {
   return readSessionFlag(GOOGLE_CALENDAR_CONSENTED_SS_KEY) && !readSessionFlag(GOOGLE_CALENDAR_SILENT_FAILED_SS_KEY);
 }
 
-/** The URI Google returns to: this page, without any query string. */
-export function getGoogleCalendarRedirectUri(): string {
+/** True only for a loopback IPv4 callback with an explicit port. */
+function isLoopbackOAuthRedirectUri(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== 'http:' || parsed.hostname !== '127.0.0.1') return false;
+    if (!parsed.port || !/^\d+$/.test(parsed.port)) return false;
+    const port = Number(parsed.port);
+    return port >= 1 && port <= 65535;
+  } catch {
+    // Capability probe: an unparsable configured URI is ignored and the page URI is used.
+    return false;
+  }
+}
+
+/**
+ * Resolves the OAuth redirect URI: the Tauri shell's configured loopback URI when the shell
+ * injects one, otherwise this page's own origin and path. A browser build is unchanged.
+ */
+export function resolveGoogleCalendarRedirectUri(
+  host: DesktopHostLike | undefined = typeof window !== 'undefined'
+    ? (window as unknown as DesktopHostLike)
+    : undefined
+): string {
   if (typeof window === 'undefined') return '';
+  if (detectDesktopShellType(host) === 'desktop-tauri') {
+    const config = (
+      window as unknown as { __PEDIGREE_DESKTOP_CONFIG__?: { oauthLoopbackRedirectUri?: string } }
+    ).__PEDIGREE_DESKTOP_CONFIG__;
+    const configured =
+      typeof config?.oauthLoopbackRedirectUri === 'string'
+        ? config.oauthLoopbackRedirectUri.trim()
+        : '';
+    if (configured && isLoopbackOAuthRedirectUri(configured)) return configured;
+  }
   // A page opened at `/A3-5/index.html` still returns to the registered directory URL `/A3-5/`.
   const pathname = window.location.pathname.replace(/\/index\.html?$/i, '/');
   return `${window.location.origin}${pathname}`;
+}
+
+/** The URI Google returns to: the shell loopback URI in desktop, this page in a browser. */
+export function getGoogleCalendarRedirectUri(): string {
+  return resolveGoogleCalendarRedirectUri();
 }
 
 /** Accepts a short-lived access token pasted by the owner (the fallback for a blocked redirect). */

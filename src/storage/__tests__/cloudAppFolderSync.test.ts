@@ -691,7 +691,12 @@ describe('storage/cloudAppFolderSync — real provider transports', () => {
 describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
   let memorySessionStorage: Storage;
 
-  function stubWindow(options: { crypto?: unknown; href?: string }): {
+  function stubWindow(options: {
+    crypto?: unknown;
+    href?: string;
+    tauri?: boolean;
+    loopbackRedirectUri?: string;
+  }): {
     assign: Mock<(url: string) => void>;
     replaceState: Mock<(data: unknown, title: string, url: string) => void>;
   } {
@@ -706,6 +711,14 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
         assign,
       },
       history: { replaceState },
+      ...(options.tauri ? { __TAURI_INTERNALS__: { invoke: vi.fn() } } : {}),
+      ...(options.loopbackRedirectUri
+        ? {
+            __PEDIGREE_DESKTOP_CONFIG__: {
+              oauthLoopbackRedirectUri: options.loopbackRedirectUri,
+            },
+          }
+        : {}),
     });
     return { assign, replaceState };
   }
@@ -781,6 +794,31 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
     expect(url.searchParams.get('code_challenge_method')).toBe('S256');
     expect(url.searchParams.get('code_challenge')).toBeTruthy();
     expect(url.searchParams.get('state')).toBe(pending.state);
+    expect(url.searchParams.get('redirect_uri')).toBe('https://app.example/pedigree/');
+  });
+
+  it('uses the configured loopback redirect URI in the desktop shell', async () => {
+    const { assign } = stubWindow({
+      tauri: true,
+      loopbackRedirectUri: 'http://127.0.0.1:45871/oauth/callback',
+    });
+
+    await startCloudOAuthPkceRedirect('google_drive', 'client-abc');
+
+    const pending = JSON.parse(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1') || '{}');
+    expect(pending.redirectUri).toBe('http://127.0.0.1:45871/oauth/callback');
+    const url = new URL(String(assign.mock.calls[0][0]));
+    expect(url.searchParams.get('redirect_uri')).toBe(
+      'http://127.0.0.1:45871/oauth/callback'
+    );
+  });
+
+  it('ignores a non-loopback redirect configuration in the desktop shell', async () => {
+    const { assign } = stubWindow({ tauri: true, loopbackRedirectUri: 'https://evil.example/cb' });
+
+    await startCloudOAuthPkceRedirect('google_drive', 'client-abc');
+
+    const url = new URL(String(assign.mock.calls[0][0]));
     expect(url.searchParams.get('redirect_uri')).toBe('https://app.example/pedigree/');
   });
 
