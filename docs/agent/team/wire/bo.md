@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 01:34 CST — bo
+
+- Did: Walked the backup/restore/cold-store promise at 390x844 and 1280x900 on the dev build: exported Complete Archive ZIP and Full JSON, restored into a clean new-phone profile (all 5 animals, 1 photo, 2 breedings, 1 show, 7 tasks, Rabbit species returned), restored twice and on top (no duplicates; 1 local animal dropped with a count-only warning), walked all four restore prompt states, and offloaded/restored Flint in the cold store. Biggest finding: cold-store animals and photos are absent from both exports (ZIP 4 animals/0 photos; new phone restores 4/0, Cold store 0, no warning) while the UI still says Complete, everything, safeguard images. Fixed the empty-workspace restore preview that promised a safety backup when none is written (test red first).
+- Ref: Commit 8357c21af (fix) and cc2b2436e (walk page + screenshots) on branch freebuff/24f845e9c2bb266b34a7ce70; findings page docs/agent/findings/KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15.md; 38 focused tests pass, tsc 0, build 0, verify:chunks PASS.
+- Do not repeat: Cold-store bundles missing from exported backups is an open finding for a later fix or Kim decision; findings 2-9 in the walk page wait on fixes. Landing this branch once main is green.
+
 ### 2026-12-14 23:17 CST — bo
 
 - Did: Landed the pedigree wording branch and carried Kim's memory jogger question to Bea. PedigreeControlsPanel shows the parent path sentence above the ARBA note (Herd → the animal → Edit → Parents → Sire (Buck) / Dam (Doe) → Save Rabbit), plus the new ARBA heading, sub-line and count; red-first tests 42/42. Fixed the red main tip: build-windows-installer.yml was missing from the generated admin workflow catalog; ran npm run workflows:write to add its row (adminWorkflowsCatalog.test 5/5). Ask question appended by the helper as bo in docs/agent/team/ask/bo.md at 2026-12-14 23:11 CST, no claim added. Checks: verify:plans, verify:ask, verify:ask-index, verify:wire, verify:gates, audit:docs --check; tsc, build, chunks and focused tests pass.
