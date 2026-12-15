@@ -1181,7 +1181,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         <button
                           type="button"
                           onClick={() => openImportExportHub("sync")}
-                          className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white text-[11px] font-semibold"
+                          className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold"
                         >
                           Review Cloud Sync
                         </button>

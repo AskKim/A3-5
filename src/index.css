@@ -17,6 +17,16 @@
 @source not "./**/__tests__/**";
 @custom-variant dark (&:where(.dark, .dark *));
 
+@layer base {
+  /* Placeholder text uses a pinned token instead of Tailwind's 50% currentColor, which measured
+     4.48:1 on the dark field surface — under the 4.5:1 text floor. */
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--workspace-placeholder);
+    opacity: 1;
+  }
+}
+
 @theme {
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -73,6 +83,8 @@
   --workspace-sage-tint: #dcebd9;
   --workspace-accent-fill: #8c3f20;
   --workspace-accent-on-fill: #fff8f0;
+  --workspace-terracotta-button: #8c3f20;
+  --workspace-placeholder: #6f6962;
   /* 4.65:1 on terracotta-tint badge text, 4.88:1 on canvas — measured by verify:contrast. */
   --workspace-terracotta: #a64826;
   --workspace-terracotta-tint: #f5e1d5;
@@ -105,6 +117,8 @@
   --workspace-sage-tint: #1f3927;
   --workspace-accent-fill: #783519;
   --workspace-accent-on-fill: #fff8f0;
+  --workspace-terracotta-button: #aa6548;
+  --workspace-placeholder: #84887f;
   --workspace-terracotta: #e89572;
   --workspace-terracotta-tint: #38251c;
   --workspace-slate: #88c0e6;
