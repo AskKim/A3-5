@@ -18,7 +18,7 @@ We built the app, made a herd of five real rabbits, deleted the main database th
 ### What each button does
 
 - **Restore Latest OPFS Backup (N animals)** puts the saved vault copy back over the empty database. It is a real restore; we saw it work.
-- **Restore Rolling Backup** and **Restore cold-store bundle** put back an IndexedDB copy or an archived bundle. They only show when such a copy exists.
+- **Restore Rolling Backup** and **Restore cold-store bundle** put back an IndexedDB copy or a bundle from the cold store. They only show when such a copy exists.
 - **Upload Backup File** replaces the records with a `.JSON`, `.ZIP` or `.SQLITE` file the keeper saved elsewhere.
 - **Start Over with an Empty Workspace** clears the marker and the main database and opens an empty workspace. Existing OPFS backups stay.
 - **Reload Sample Data** clears the marker and the main database and loads the sample herds (3,440 sample animals in our run). Existing OPFS backups stay.
@@ -41,7 +41,9 @@ We deleted all browser storage except the marker and reloaded. The same dialog a
 **The dialog does not block the tag.** It deletes nothing, and restore from a surviving vault backup worked. **The tag should know about two limits:**
 
 1. A full browser storage clear shows a fresh **Getting Started** screen with no warning. The only copy that survives that is an exported backup file the keeper keeps outside the browser.
+   **What a keeper should do:** download a backup and keep it outside the browser. Open **Import / Export Hub → Backup** and press **Complete Archive (.ZIP)** or **Timestamped Full Backup (.JSON)**, then save the file in Files, Drive or another app. **Save to Vault** and **Save Snapshot to Vault Now** save only inside this browser, so they do not survive a full browser clear. If the Getting Started screen appears after a browser clear, open **Import / Export Hub** and import that backup file to bring the herd back. Installing the app to the Home Screen (**Install App**, or **Install on iOS**) also helps the phone keep its storage, but it is not a backup.
 2. The automatic OPFS vault backup is monthly. In our test it ran right after the first rabbit was saved and held **1 animal** while the herd had **5**. The rolling IndexedDB copy kept up, but it lives in the same browser storage as the database. A restore from the monthly OPFS copy alone can therefore bring back fewer animals than the keeper had.
+   **What a keeper should do:** do not rely on the automatic monthly copy alone. After a big change, press **Save to Vault** on the banner or open **Import / Export Hub → Backup** and press **Save Snapshot to Vault Now** to make a fresh copy in this browser. For a copy that also survives a full browser clear, press **Complete Archive (.ZIP)** or **Timestamped Full Backup (.JSON)** and keep that file outside the browser.
 
 Screenshots: [`01-herd-of-5-before.png`](../../screenshots/storage-cleared-2026-12-14/01-herd-of-5-before.png),
 [`02-dialog-opfs-backup-desktop.png`](../../screenshots/storage-cleared-2026-12-14/02-dialog-opfs-backup-desktop.png),
