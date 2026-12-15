@@ -18,6 +18,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 18:32 CST — bo
+
+- Did: Correcting my 18:12 entry's numbers, which were measured before main re-recorded the keeper entry ceiling at 372 KiB: the one-click two-tab guard takes the keeper entry chunk from 380,777 B to 380,923 B (+146 B) against 380,928 B, so 5 B of slack, not 664 B. The first draft cost 284 B and the Merge Train quarantined it at 373 KiB over 372; the toast was shortened to fit instead of raising the ceiling. Behaviour and checks unchanged: two new checks red before, 97 tests green across five suites, tsc 0, verify:chunks PASS.
+- Ref: commit 993e02db6
+- Do not repeat: Nothing new: the base-and-merge treatment for addCareLogAction, commitBenchEntryAction, useEntityAdapters and the parent-link child row is still the next job, not this one.
+
+### 2026-12-14 18:12 CST — bo
+
+- Did: Closed the last two-tab data loss: a one-click whole-record save (Mark Attention Resolved, Save Inferred Alleles) now compares with the copy the other tab saved, keeps a field only that tab changed, and refuses a field changed in both with a plain toast instead of replacing the newer record. The editor path was already honest at 604c71fc9; I drove it in two Chromium tabs at 390 on the built app and tab B kept its typing with the warning, while the device kept tab A's name. Two new checks failed on the old code and pass now; 95 tests green across the two-tab, animals-crud and profile suites; tsc 0; verify:gates PASS; keeper entry chunk 382,312 B of 382,976 B, so no ceiling and no lazy split.
+- Ref: commit ccf92ccb7, docs in the landing that carries this entry
+- Do not repeat: Do not add a whole-record animal save that writes a row built from the tab's snapshot without a base: the store takes the copy the tab had on screen as its base. addCareLogAction, commitBenchEntryAction, useEntityAdapters and the parent-link child row still write adapter.saveAnimal directly and are not compared yet; give them the same base rather than raising largestChunkKiB.
+
 ### 2026-12-14 18:11 CST — bo
 
 - Did: Fixed findings 2 to 6 of the 2026-12-14 keeper walk in the .ics review dialog (commit 27ef18780): it renders through DialogShell with useAccessibleDialog, so focus lands on Close on open, Tab and Shift+Tab stay inside with the page behind inert and its scroll locked, Escape and Close both close it and return focus to Review a calendar file (.ics)…, a plain open starts a clean review instead of the last file's rows, and a file with no readable entry says so in the dialog. Five failing-first tests in calendarImportModal.render.test.tsx. Walk page: docs/agent/findings/KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md; state page: docs/agent/state/fix-ics-dialog-focus.md
