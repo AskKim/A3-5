@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Tag readiness — one honest page on what the tag rests on
 
-**Tip read:** `origin/main` at `bafa7ada098963d3ad8b597f5845abf262ef621d`, fetched fresh on 2026-12-15
+**Tip read:** `origin/main` at `7a003bec9eae83966262b402c4e645272f325deb`, fetched fresh on 2026-12-15
 (`git fetch origin main`, then `git rev-parse origin/main`).
 **Last-Edited Timestamp:** 2026-12-15
 
@@ -35,7 +35,7 @@ page that says it landed. A **measured number** carries the command that printed
 | 8 | A keeper is not silently overwritten when the main database is gone. | Browser run from base `7e8735e6a`: database deleted, marker and vault kept, the dialog read `(5 prior records)`, and `Restore Latest OPFS Backup (5 animals)` brought all five back with names and ear tags — `Restored 5 animals & 0 photos from OPFS Vault.` ([`findings/STORAGE_CLEARED_DIALOG.md`](./findings/STORAGE_CLEARED_DIALOG.md)). |
 | 9 | Two tabs no longer lose the same animal in silence. | A second save on a field typed in both tabs writes nothing and says so; the whole-record one-click save is compared too (`993e02db6`, ancestor of the tip, +146 B in the entry chunk). The proof is Node tests, not two real windows ([`findings/TWO_TABS.md`](./findings/TWO_TABS.md)). |
 | 10 | The whole release walk passes. | Seven keeper paths, PASS at 390×844 and 1280×900 on `e09c6fa82` ([`RELEASE_WALK_2026-12-14.md`](./RELEASE_WALK_2026-12-14.md)). |
-| 11 | The keeper build is inside every size ceiling at the measured tip. | `npm ci`, `npm run build`, `npm run verify:chunks` at `6a825bf74`: entry chunk `index-NqNb761E.js` 380,920 B = 371.99 KiB against 372 KiB (380,928 B) — **8 bytes left**; boot 26 chunks / 1,195 KiB against 29 / 1,213; precache 130 entries / 4,391 KiB against 132 / 4,488; 110 chunks against 112; 631 static edges against 641. `verify:chunks` PASS. |
+| 11 | The keeper build is inside every size ceiling at the measured tip. | Fresh `npm ci`, `npm run build`, `npm run verify:chunks` at `7a003bec9`: entry chunk `index-DhdMJlyH.js` **376,537 B** = 367.71 KiB against 372 KiB (380,928 B) — **4,391 bytes left** (about 4.3 KiB; not under 1 KiB); boot 25 chunks / 1,202 KiB against 29 / 1,213; precache 127 entries / 4,365 KiB against 132 / 4,488; 107 chunks against 112; 617 static edges against 641. `verify:chunks` PASS. |
 
 ### 2. What is open
 
@@ -44,9 +44,11 @@ The sweep at [`AUDIT_SWEEP_2026-12-14.md`](./AUDIT_SWEEP_2026-12-14.md) judged e
 here with their proof and left out of the table. Two more stale rows are closed in the floor
 register: C2 and C7. Two follow-ups are added as open rows at the end of the table. An earlier
 pass closed C20, C8 and C9 and added the Offline bar words owner row. On 2026-12-15 the night
-pass closed C1, C4, C5, C10 and the two-tab leftovers, and the morning pass closed C15 and C19;
-every close names its commit and date. **11 open rows** remain in the table. C21 is still open and in
-flight in another chat.
+pass closed C1, C4, C5, C10 and the two-tab leftovers, the morning pass closed C15 and C19, and this
+pass closed C17, C18 and C21; every close names its commit and date. **8 open rows** remain in the
+table: four owner rows (Money, Four fields, Six generations, Offline bar words), three stated limits
+or proposals (Memory reductions, Durability limit, Store limit), and V4 barrel gaps (V4 architecture
+work). None of the eight is code work.
 
 **Closed since this page was written, checked on `23380296f`:**
 
@@ -145,6 +147,23 @@ flight in another chat.
   of the tip): the Growth & Survival Lab now says under `Multi-Weighed`, `Active Juniors` and
   `Largest Litter Cohort` what each one picks ([state page](./state/row-fix-g-2026-12-14.md)).
 
+**Closed on 2026-12-15, checked on `origin/main` `7a003bec9`:**
+
+- **C17, species cards before the marketing on phone — closed 2026-12-15** — fixed by `ce1fa8fcc`
+  (ancestor of the tip, checked by `git merge-base --is-ancestor ce1fa8fcc origin/main`, exit 0):
+  at phone width `Your Livestock` now sits before the hero, pre-alpha note, stats strip and agenda;
+  the first species card starts at y 353 instead of y 901 on a 390 × 844 screen, and the desktop
+  order is unchanged. No C17 state page exists under `docs/agent/state/`, so the commit alone is
+  cited; `ce1fa8fcc` changed the Home species screen, its test and the generated counts.
+- **C18, the backups paragraph on the Memo screen — closed 2026-12-15** — fixed by `b7f2de2c8`
+  (ancestor of the tip, checked by `git merge-base --is-ancestor b7f2de2c8 origin/main`, exit 0):
+  the Memo screen now reads `Included in your backups.` and the longer instruction moved to the
+  System Backup section of the backup screen ([state page](./state/row-fix-i-2026-12-15.md)).
+- **C21, Bench, Growth and Memo in the desktop top bar — closed 2026-12-15** — fixed by `c29e01f9a`
+  (ancestor of the tip, checked by `git merge-base --is-ancestor c29e01f9a origin/main`, exit 0):
+  the desktop top bar now has links to `Bench`, `Growth` and `Memo`; `Import / Export` stays in
+  Settings and was left out of the bar ([state page](./state/row-fix-h-2026-12-14.md)).
+
 **Closed since the sweep, checked on the tip:**
 
 - **F10-6, the four print doors** — fixed by `27a21fc59` (ancestor). The doors now read
@@ -164,9 +183,6 @@ judgement of the two must-works in `V3_TAG.md`, with the reason.
 
 | Row | What it is | The cost to a keeper | Blocks the tag? |
 | --- | --- | --- | --- |
-| C17 | A marketing line, the pre-alpha note and a stats strip all come before `Your Livestock`. | The species cards sit below the fold; the sample, import and first-animal doors are now above them. | No — the herd is one scroll or one tab away. |
-| C18 | A six-line backups paragraph sits above a one-line memo. | Reading time on every memo visit. | No — words only. |
-| C21 | Bench, Growth, Memo and Import / Export are not in the top bar. | A desktop keeper finds them only by remembering a card. | No — the cards are reachable from the hub. |
 | Money | The acquisition-cost field is hidden behind the hidden economics module; a stored cost is read by no screen a keeper can reach. | No keeper types a cost today; a stored value cannot be read back. | No — the field is hidden with economics, not a lost record; where money shows is Kim's call. |
 | Four fields | Owner name, cull kind, for-sale state and cost save and are read back by no screen a keeper can reach; the cost and for-sale inputs are now hidden with their modules. | The same silence on four fields. | No — each needs a yes or a no from Kim, not code. |
 | Six generations | A blank write-in sheet prints at 49% portrait and 37% landscape at six generations. | Small, faint writing on paper. | No — the sheet prints. |
@@ -176,12 +192,12 @@ judgement of the two must-works in `V3_TAG.md`, with the reason.
 | V4 barrel gaps | Seven barrel gaps in the engine shape survey. | Nothing a keeper sees. | No — V4 architecture work. |
 | Offline bar words | Owner row for wording: the desktop bar reads `Manual Offline — work saved here` while the phone bar reads `Manual Offline — network held, work saved here.`, because the phone sentence is `lg:hidden` at 1280. A keeper who uses both a phone and a desktop sees two different promises about the same state ([`REGRESSION_WALK_DESKTOP_2026-12-14.md`](./REGRESSION_WALK_DESKTOP_2026-12-14.md) step 5). | Two promises about one state. | No — the saved work is the same. |
 
-**The biggest still open, plainly.**
+**What is left, plainly.**
 
-**C11, the pedigree at phone width.** It is the worst thing a keeper meets in normal use: the tree
-opens fitted, and at 390 px the fit is too small to read one box, on the screen whose only job is
-ancestry. It blocks nothing — the record is right and the zoom button works — but the owner reads
-the app on a small screen, and this is the screen that fails her first.
+Eight rows remain open, and none is a code defect. Four wait on Kim: Money, Four fields, Six
+generations and Offline bar words. Three are stated limits or proposals: Memory reductions,
+Durability limit and Store limit. One is V4 architecture work: V4 barrel gaps. No open row blocks
+the tag.
 
 ### 3. What is not proven
 
@@ -210,8 +226,12 @@ the app on a small screen, and this is the screen that fails her first.
   examined.
 - **The phone, Safari and Firefox are not covered by either walk.** Every figure on this page is
   Chromium at two widths.
-- **The size margin is 8 bytes.** The ceilings are 372 KiB (keeper) and 373 KiB (dev preview), and the
-  next keeper change must find its own room before it can land.
+- **The size margin is 4,391 bytes (about 4.3 KiB).** A fresh `npm ci`, `npm run build`,
+  `npm run verify:chunks` at `origin/main` `7a003bec9eae83966262b402c4e645272f325deb` measured entry
+  `index-DhdMJlyH.js` at **376,537 bytes** against the 372 KiB ceiling (**380,928 bytes**), leaving
+  **4,391 bytes** of room; `stat -c%s dist/assets/index-DhdMJlyH.js` printed `376537`. The room is
+  not under 1 KiB, but it is small: the next keeper change must find its own room before it can
+  land. The ceilings are 372 KiB (keeper) and 373 KiB (dev preview).
 - **Whether the month grid behind one tap meets "on the Breeding page" is a product call**, not a
   proven fact; the release walk records it as a note, not a break. Kim's reading of that bar is marked
   unconfirmed in `V3_TAG.md`.
@@ -241,12 +261,16 @@ the app on a small screen, and this is the screen that fails her first.
 
 ```
 git fetch origin +refs/heads/main:refs/remotes/origin/main
-git rev-parse origin/main        # bafa7ada098963d3ad8b597f5845abf262ef621d
+git rev-parse origin/main        # 7a003bec9eae83966262b402c4e645272f325deb
 git merge-base --is-ancestor <sha> origin/main   # exit 0 = on main
 ```
 
 | Sha | On `main`? | What it is |
 | --- | --- | --- |
+| `7a003bec9` | yes | the tip read by this pass |
+| `ce1fa8fcc` | yes | C17, species cards before marketing on phone |
+| `b7f2de2c8` | yes | C18, Memo backup note shortened and instruction moved |
+| `c29e01f9a` | yes | C21, Bench, Growth and Memo in the desktop top bar |
 | `84e9bb3a6` | yes | the tag walk's tip |
 | `e09c6fa82` | yes | the release walk's tip, and F10-7 |
 | `1762f1b55` | yes | the audit sweep's tip |
@@ -277,52 +301,57 @@ git merge-base --is-ancestor <sha> origin/main   # exit 0 = on main
 | `5058efa40` | yes | C5, the dashboard's Register First door opens the form |
 | `a7a5843b1` | yes | C15, the Getting Started picker fix; the earlier tip read |
 | `6d5207a49` | yes | C19, the three quick-selection presets are explained |
-| `bafa7ada0` | yes | the tip read by this pass |
+| `bafa7ada0` | yes | the earlier tip read by this pass |
 | `0391d7301`, `31b974315` | yes | the first-screen doors (C5, C17 cost changes) |
 | `b97cc27e5`, `23705c4ce` | yes | the two 2026-12-14 entry-ceiling raises |
 | `7e8735e6a` | yes | the base of the storage-cleared browser run |
 
-### The size measurement, on `6a825bf74` (carried)
+### The size measurement, on `7a003bec9` (fresh, 2026-12-15)
 
-This reregister did not rebuild or re-measure; the reading below is the page's measurement at
-`6a825bf74`.
+This pass ran `npm ci`, `npm run build` and `npm run verify:chunks` on `origin/main`
+`7a003bec9eae83966262b402c4e645272f325deb` (keeper direction, base `/`).
 
 ```
 npm ci                # from the lockfile, no upgrades
 npm run build         # keeper direction: base /, DEV_PAGES_REPO unset
 npm run verify:chunks
+stat -c%s dist/assets/index-DhdMJlyH.js
 ```
 
 ```
-[verify:chunks] 110 chunks, 631 static edges, 0 distinct cycle(s)
-[verify:chunks] budget — 110 chunks, 631 static edges, largest code chunk 372 KiB (index-NqNb761E.js), precache 130 entries / 4391 KiB, data prompts-prose 0 KiB of 352 KiB derived ceiling / 0 KiB precached, boot 26 chunks / 1195 KiB
-[verify:chunks] WARNING — boot closure chunks: 26 is well under the 29 budget — tighten it with --write-budget
-[verify:chunks] WARNING — boot allowlist no longer matches the build; remove: deviceCapability, genotypeParsing, primitives — allowed because 27 module(s) are hidden (...)
+[verify:chunks] 107 chunks, 617 static edges, 0 distinct cycle(s)
+[verify:chunks] budget — 107 chunks, 617 static edges, largest code chunk 368 KiB (index-DhdMJlyH.js), precache 127 entries / 4365 KiB, data prompts-prose 0 KiB of 352 KiB derived ceiling / 0 KiB precached, boot 25 chunks / 1202 KiB
+[verify:chunks] WARNING — boot closure chunks: 25 is well under the 29 budget — tighten it with --write-budget
+[verify:chunks] WARNING — boot allowlist no longer matches the build; remove: calendarImportSettings, deviceCapability, genotypeParsing, primitives — allowed because 28 module(s) are hidden (...)
 [verify:chunks] PASS — no new circular chunk imports, every bundle budget held.
 ```
 
-`stat -c%s dist/assets/index-NqNb761E.js` → `380920` (371.99 KiB). 372 KiB is 380,928 B, so the
-margin is **8 B**. The recorded 380,777 B / 151 B in
+`stat -c%s dist/assets/index-DhdMJlyH.js` → `376537` (367.71 KiB). 372 KiB is 380,928 B, so the
+room is **4,391 B** (about 4.3 KiB) — not under 1 KiB, but small enough that the next keeper change
+must find its own room. This replaces the earlier carried reading at `6a825bf74` (380,920 B, 8 B
+left). The recorded 380,777 B / 151 B in
 [`state/entry-chunk-room-2026-12-14.md`](./state/entry-chunk-room-2026-12-14.md) and
-[`state/keeper-build-2026-12-14.md`](./state/keeper-build-2026-12-14.md) is the reading before the
-one-click two-tab guard added its 146 B, which `findings/TWO_TABS.md` records as leaving 5 B. The 8 B
-is what the tip measures now; the two pages are stale by one landing on that one line, and this run
-does not edit them.
+[`state/keeper-build-2026-12-14.md`](./state/keeper-build-2026-12-14.md) is an earlier reading;
+this page records the fresh build at `7a003bec9`.
 
-`scripts/chunk-budget.json` still reads `largestChunkKiB: 372` (line 51) and
-`devPreview.largestChunkKiB: 373` (line 43). This run changed no budget, ceiling, gate or deploy file.
+`scripts/chunk-budget.json` still reads `largestChunkKiB: 372` and `devPreview.largestChunkKiB:
+373`. This run changed no budget, ceiling, gate or deploy file.
 
 ### What this run did and did not do
 
-- It read `origin/main` at `bafa7ada0` and checked C15 and C19 against the landed commits. C15 is
-  closed on `a7a5843b1` and C19 on `6d5207a49`; C21 stays open because another chat is fixing it.
-  11 rows remain open.
+- It read `origin/main` at `7a003bec9` and checked C17, C18 and C21 against the landed commits by
+  `git merge-base --is-ancestor`: C17 is closed on `ce1fa8fcc`, C18 on `b7f2de2c8` and C21 on
+  `c29e01f9a`, each exit 0. **8 rows remain open**, all owner rows, stated limits or proposals, or
+  V4 architecture work.
+- It measured the keeper entry chunk fresh (`npm ci`, `npm run build`, `npm run verify:chunks`) at
+  `7a003bec9`: `index-DhdMJlyH.js` is 376,537 B against 380,928 B, leaving 4,391 B.
 - It kept the earlier closes and the C1 re-measurement on the page, and took no screenshot and
   pressed no screen this pass.
-- The proofs are the landed commits and the two state pages, `docs/agent/state/row-fix-f-2026-12-14.md`
-  and `docs/agent/state/row-fix-g-2026-12-14.md`.
+- The proofs are the landed commits and the state pages `docs/agent/state/row-fix-i-2026-12-15.md`
+  and `docs/agent/state/row-fix-h-2026-12-14.md`; C17 has no state page and is cited by commit alone.
 - It fixed nothing, changed no wording, opened no work order, added no decision row, and wrote
   nothing under `docs/agent/team/wire/` or `docs/agent/team/ask/`.
 - Docs only: this page. No file under `src/`, no test, and no file under `scripts/`, `public/`,
   `package*.json`, `vite.config.ts` or `tsconfig*.json` was touched.
-- Checks: `npm run audit:docs -- --check` and `npm run verify:gates`, both on the branch tip.
+- Checks: `npm run verify:gates`, `npm run audit:docs -- --check` and `npm run check:doc-claims`,
+  all on the branch tip.

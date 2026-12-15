@@ -507,7 +507,7 @@ describe('AnimalEditorModal cross-tab edits', () => {
   });
 });
 
-describe('AnimalEditorModal crossbreed split', () => {
+describe('AnimalEditorModal crossbreed split stays hidden', () => {
   const rexDoe = makeAnimal('x-rex', {
     name: 'Rusty',
     breed: 'Rex',
@@ -548,15 +548,11 @@ describe('AnimalEditorModal crossbreed split', () => {
     );
   }
 
-  it('shows the breed split while the outside ancestor is on the pedigree', () => {
+  it('shows no breed split or crossbreed check for a crossbred animal', () => {
     renderCrossbred(crossKit);
-    expect(screen.getByText(/Crossbreed split: .*New Zealand 1\/2/)).toBeTruthy();
-    expect(screen.getByText(/Rex 1\/2/)).toBeTruthy();
-  });
-
-  it('shows no split for a purebred animal', () => {
-    renderCrossbred(kit);
     expect(screen.queryByText(/Crossbreed split:/)).toBeNull();
+    expect(screen.queryByText(/Crossbreed check:/)).toBeNull();
+    expect(document.body.textContent ?? '').not.toMatch(/crossbreed/i);
   });
 });
 

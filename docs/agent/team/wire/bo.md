@@ -18,6 +18,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 11:30 CST — bo
+
+- Did: Cleared red origin/main at 1f7e23b5e (same failure as run 49600031376 on 7a003bec9): the service worker test 'answers a screen with the precached landing shell when its page is not precached' used hidden growth as a visible screen after HIDE-GROWTH-1 (246bd3f0f); commit 615f5a4a0 repoints the example to active herd with all assertions, the 200 status and landing-shell fallback kept, and no source code changed. State page docs/agent/state/red-main-service-worker-growth-2026-12-15.md and its docs/README.md row in 14437aded.
+- Ref: Red first npx vitest run src/__tests__/serviceWorker.test.ts: 1 failed / 38 passed at line 733 (expected 404 to be 200); after fix 39 passed. Full npx vitest run: 748 files passed, 1 skipped (749); 8067 tests passed, 3 skipped (8070), exit 0. npm run verify:gates on the merged tree: see the landing commit.
+- Do not repeat: Land through the Merge Train with the current main tip; no gate, ceiling, budget or count moved and no unrelated file touched.
+
+### 2026-12-15 11:10 CST — bo
+
+- Did: Did: measured phone-width tap targets and contrast across the keeper build at 390 × 844 in headless Chromium from the production build (base /, keeper direction): 22 screen states, 246 distinct controls under 44 px (269 occurrences), 17 contrast failures (6 text and 11 placeholder, 0 icons below 3:1), screenshots saved per state, no code, gate, ceiling or count changed.
+- Ref: Ref: docs/agent/findings/TAP_TARGETS_AND_CONTRAST_2026-12-15.md, docs/agent/state/tap-and-contrast-2026-12-15/ (22 PNGs), docs/README.md row; commits f0c9cacdf, acab85cb1, 2bb7cdf5d; idle-work job 21.
+- Do not repeat: Do not repeat: the whole-app keeper tap-target and contrast pass; fixes are not proposed or made here. Waits: the fix owner for the 246 controls under 44 px and 17 contrast failures, and the audit build for the hidden modules omitted from the keeper build.
+
 ### 2026-12-15 10:32 CST — bo
 
 - Did: Merged green origin/main through 00d960ce8 (after 16b14adab and f75345121) onto freebuff/63a7bba1870a84040050725e, keeping main's photoHydrationAndWorker.test.ts, componentsRoutesAndPanelsTailResiduals.test.tsx and speciesDashboard/SpeciesShowsList.tsx untouched. On merged tip 6fa01d1ab: npx tsc --noEmit exit 0; npm run build exit 0 on the keeper build base (direction keeper, precache 128 entries); npm run verify:chunks PASS (108 chunks, 622 static edges, 0 cycles); npm run verify:gates PASS; full bun run test 8050 passed across 746 files. Landing through the Merge Train.

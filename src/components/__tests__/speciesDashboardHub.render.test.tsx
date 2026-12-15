@@ -239,6 +239,18 @@ afterEach(() => {
 });
 
 describe('SpeciesDashboardScreen module blocks', () => {
+  it('puts Upcoming Kindlings & Active Pairings at the top of the default block order', () => {
+    renderHub();
+
+    expect(reorderLabels()).toEqual([
+      `Reorder Upcoming ${species.birthEventLabel}s & Active Pairings block`,
+      `Reorder ${species.name} Master Task List block`,
+      `Reorder ${species.name} Cages & Pens block`,
+      `Reorder ${species.name} Feed & Lot Ledger block`,
+      'Reorder Shows & Events block',
+    ]);
+  });
+
   it('renders blocks in the stored order and exposes the arrow reorder controls', () => {
     const handlers = renderHub({
       settings: {
