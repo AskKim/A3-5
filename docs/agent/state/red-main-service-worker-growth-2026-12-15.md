@@ -24,8 +24,8 @@ The assertion was `expected 404 to be 200` at `src/__tests__/serviceWorker.test.
   ceiling, budget or count moved.
 - **Proof.** `npx vitest run src/__tests__/serviceWorker.test.ts` failed before (1 failed / 38 passed)
   and passes after (39 passed). Full `npx vitest run` on the branch: 748 test files passed, 1 skipped
-  (749); 8067 tests passed, 3 skipped (8070). `npm run verify:gates` on the merged tree is recorded in
-  the `bo` wire entry.
+  (749); 8067 tests passed, 3 skipped (8070). `npm run verify:gates` on the merged tree with
+  `origin/main` `d1533fa3a` passed (exit 0).
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -46,7 +46,8 @@ test (economics).
 - After `615f5a4a0`: 1 file passed, 39 passed.
 - Full suite `npx vitest run`: 748 test files passed, 1 skipped (749); 8067 tests passed, 3 skipped
   (8070); exit 0.
-- Gates on the merged tree: `npm run verify:gates` result is recorded in the `bo` wire entry.
+- Gates on the merged tree (with `origin/main` `d1533fa3a` merged): `npm run verify:gates` PASS —
+  exit 0.
 
 **Landing.** Lands through the Merge Train (`npm run land`) with the state page and `docs/README.md`
 row, after syncing `origin/main`, so the CI `Run domain unit tests` step (`bun run test`) runs green
