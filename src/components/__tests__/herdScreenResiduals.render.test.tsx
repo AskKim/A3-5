@@ -239,12 +239,16 @@ describe('HerdScreen — cage-side care log', () => {
       'Type pounds (0.42) or ounces (7 oz). Nothing saved.'
     );
     expect(screen.getByLabelText('Weight (g)').getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByLabelText('Weight (g)').getAttribute('aria-describedby')).toBe(
+      'care-log-weight-error'
+    );
     expect((screen.getByLabelText('Short summary') as HTMLInputElement).value).toBe('Weigh-in');
     expect((screen.getByLabelText('Entry date') as HTMLInputElement).value).toBe('2026-03-02');
 
     // A weight it can read clears the sentence and saves.
     fireEvent.change(screen.getByLabelText('Weight (g)'), { target: { value: '1200' } });
     expect(document.getElementById('care-log-weight-error')).toBeNull();
+    expect(screen.getByLabelText('Weight (g)').getAttribute('aria-describedby')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
     await waitFor(() => expect(harness.addCareLog).toHaveBeenCalledTimes(1));
     expect(harness.addCareLog).toHaveBeenCalledWith(

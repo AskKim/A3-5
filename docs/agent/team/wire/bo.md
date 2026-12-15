@@ -18,6 +18,13 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 05:50 CST — bo (chat: f270000e)
+
+- Did: Ran a keyboard and control-name pass over Herd, the animal record and Tasks at 390x844 and 1280x900 in headless Chromium (keyboard events plus the CDP accessibility tree, not a screen reader): 0 nameless controls, 0 glyph-only names, no skipped or trapped Tab stops, visible outline at every stop; fixed five clear defects red-first: Tasks inline delete-confirm focus loss, photo delete-confirm focus loss, Delete Animal second-step focus loss, care-journal weight error aria-describedby, and animal-editor sex-change error attachment.
+- Ref: Tests: npx vitest run over the five affected files failed 5 / passed 68 red, then 73 passed. npx tsc --noEmit, npm run build, npm run verify:chunks and npm run verify:gates pass. Findings docs/agent/findings/KEYBOARD_AND_CONTROL_NAMES_2026-12-15.md, state docs/agent/state/a11y-names-2026-12-15.md, before/after screenshots in docs/agent/state/a11y-names-2026-12-15/.
+- Do not repeat: Open findings for Kim: skip link is last in Tab order (protected src/App.tsx), sample-before-add dialog ignores Escape by design, and 21 fields have an accessible name but no visible label (Herd search, Tasks add form, care journal, photo caption). No protected file, dependency or budget touched; nothing waits on Kim to land.
+- Chat: f270000e
+
 ### 2026-12-15 04:53 CST — bo (chat: 2c32a485)
 
 - Did: Added the brief-variety rule (lesson 2): ### Vary what briefs ask for at the top of PART 2 in docs/agent/rules/ASSISTANT_ROUND.md, a one-line pointer in the reply-shape block of docs/agent/rules/AGENT_READING_MAP.md before section 1, and one line in docs/agent/MEMORY_JOGGER.md; added scripts/verify-brief-variety.ts wired as verify:brief-variety in package.json, scripts/gates.json, .github/workflows/ci.yml and scripts/README.md; regenerated KNOWLEDGE_BASE.md; state page docs/agent/state/brief-variety-2026-12-15.md. Lesson 1/11 not done: the lessons page is archived at docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md, holds 9 numbered lessons and no lesson 11.
