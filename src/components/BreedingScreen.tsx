@@ -56,10 +56,12 @@ export function BreedingScreen(props: BreedingScreenProps) {
     breedingVirtual,
     breedings,
     canSubmitBreeding,
+    cancelEditPairing,
     closeOutcomeModal,
     coiAnalysis,
     damId,
     damProvenance,
+    editingPairing,
     editingRecord,
     effectiveWeightUnit,
     females,
@@ -218,7 +220,9 @@ export function BreedingScreen(props: BreedingScreenProps) {
         bredDateIso={bredDateIso}
         breedingSubmitLock={breedingSubmitLock}
         canSubmitBreeding={canSubmitBreeding}
+        cancelEditPairing={cancelEditPairing}
         damId={damId}
+        editingPairing={editingPairing}
         females={females}
         geneticsPanelOn={geneticsPanelOn}
         handleLogSubmit={handleLogSubmit}

@@ -10,7 +10,7 @@
  */
 
 import type { HTMLAttributes, ReactNode } from 'react';
-import { GripVertical, Loader2, RefreshCw } from 'lucide-react';
+import { GripVertical, Loader2, Pencil, RefreshCw } from 'lucide-react';
 import {
   formatBreedingStatusForSpecies,
   formatReadableDate,
@@ -34,6 +34,7 @@ export interface SpeciesBreedingsBlockProps {
   stalePostBirthByBreedingId: Map<string, number>;
   isRecalculating: (breedingId: string) => boolean;
   onRecalculatePostBirth: (breedingId: string) => void;
+  onEditBreeding: (breedingId: string) => void;
   onOpenBreedingLab: () => void;
   reorderControls: ReactNode;
 }
@@ -50,6 +51,7 @@ export function SpeciesBreedingsBlock({
   stalePostBirthByBreedingId,
   isRecalculating,
   onRecalculatePostBirth,
+  onEditBreeding,
   onOpenBreedingLab,
   reorderControls,
 }: SpeciesBreedingsBlockProps) {
@@ -103,20 +105,24 @@ export function SpeciesBreedingsBlock({
           <div className="divide-y divide-[var(--workspace-border)]">
           {activeGestations.map((b) => {
             const staleCount = stalePostBirthByBreedingId.get(b.id) ?? 0;
+            const pairingLabel = formatPairingLabel(b.damName, b.sireName);
             const kitCount = listBreedingLitterKits(b, animals).length;
             return (
               <div key={b.id} className="py-3.5 first:pt-1 last:pb-1 space-y-1.5">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="font-medium text-sm">
-                    {formatPairingLabel(b.damName, b.sireName)}
+                <button
+                  type="button"
+                  onClick={() => onEditBreeding(b.id)}
+                  aria-label={`Edit pairing ${pairingLabel} in the pairing logger`}
+                  className="block w-full text-left rounded-lg -mx-2 px-2 py-1 hover:bg-[var(--workspace-subtle)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+                >
+                  <div className="flex items-center justify-between gap-3 flex-wrap">
+                    <div className="font-medium text-sm">{pairingLabel}</div>
+                    <span className="text-xs font-mono tabular-nums text-[var(--workspace-sage)] font-medium">
+                      {formatBreedingStatusForSpecies(b.status, speciesProfile)} · COI{' '}
+                      {b.projectedCoiPercent.toFixed(2)}%
+                    </span>
                   </div>
-                  <span className="text-xs font-mono tabular-nums text-[var(--workspace-sage)] font-medium">
-                    {formatBreedingStatusForSpecies(b.status, speciesProfile)} · COI{' '}
-                    {b.projectedCoiPercent.toFixed(2)}%
-                  </span>
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs text-[var(--workspace-muted)] font-mono tabular-nums">
+                  <div className="text-xs text-[var(--workspace-muted)] font-mono tabular-nums mt-1.5">
                     Bred {formatReadableDate(b.bredDateIso)} ·{' '}
                     {b.actualBirthDateIso
                       ? `${speciesProfile.birthEventLabel}: ${formatReadableDate(
@@ -137,6 +143,17 @@ export function SpeciesBreedingsBlock({
                         }`
                       : ''}
                   </div>
+                </button>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onEditBreeding(b.id)}
+                    aria-label={`Edit pairing ${pairingLabel}`}
+                    className="min-h-[44px] sm:min-h-[38px] px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+                  >
+                    <Pencil className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+                    Edit
+                  </button>
                   {staleCount > 0 && (
                     <button
                       type="button"
