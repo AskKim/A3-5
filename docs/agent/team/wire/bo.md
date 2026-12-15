@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 01:35 CST — bo
+
+- Did: Fixed the stale next_action in docs/plans/workorder-browser-libs-audit-size-and-c4.yaml: J1, J2, J4, J5, J6 and J7 are DONE on main and J3 is the only open row, so the file now says plainly that nothing in it is startable now. Also brought the J3 row up to date (C1 and C3 are DONE on main, M4 P4 is DONE, C2 is still the owner row waiting on the standalone engine repo, M4 P3 is still TODO) and the verified audit-budget line (pass on J7's derived ceiling). Docs only; no app code, prompt, scorecard, deploy file, budget or keep-off list touched.
+- Ref: Commit 77655e769 on branch freebuff/64196dfe54b34dbd10fe0201; plan docs/plans/workorder-browser-libs-audit-size-and-c4.yaml; state page docs/agent/state/browser-libs-audit-size-and-c4-2026-12-15.md
+- Do not repeat: Do not send a chat to J7 or J4 (both DONE) or say C1 does not exist (it is DONE on main). J3 waits on C2 — the owner creating the standalone engine repo — and M4 P3; nothing in this plan is startable now.
+
 ### 2026-12-15 01:02 CST — bo
 
 - Did: Re-recorded and committed the Shows, awards and legs keeper walk: findings page docs/agent/findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md with 31 screenshots under docs/agent/state/, exact doors from the Herd, show/award/leg flows, awkward states, module-off ARBA identity check, six owner register rows, and the two small fixes already on main (bd795594b / 4424c7ee5 for the hub Shows card; dbed6107c / 3f7ac753c for the spaces-only show name message).
