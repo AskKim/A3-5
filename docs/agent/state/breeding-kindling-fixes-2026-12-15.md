@@ -30,11 +30,11 @@ with a failing test, then the fix. No keeper ceiling, gate, budget or allowlist 
 
 - `npx tsc --noEmit` — PASS.
 - `npm run build` — PASS.
-- `npm run verify:chunks` — PASS after merging `origin/main` `82019acdc`: 108 chunks, 621 static
-  edges, 0 cycles; largest chunk `index-C7j3pa8_.js` is 372 KiB (380,203 B, under the unchanged
-  372 KiB budget of 380,928 B); precache 128 entries / 4418 KiB; boot 25 chunks / 1205 KiB.
+- `npm run verify:chunks` — PASS after merging `origin/main` `7f0cc5c66`: 108 chunks, 621 static
+  edges, 0 cycles; largest chunk `index-qaTtNHKa.js` is 372 KiB (380,204 B, under the unchanged
+  372 KiB budget of 380,928 B); precache 128 entries / 4420 KiB; boot 25 chunks / 1205 KiB.
 - `npm run verify:gates` — PASS (`every gate in this half is green`) after merging `origin/main`
-  `82019acdc`.
+  `7f0cc5c66`.
 - Focused tests after the fix — 102 passed across the five changed test files, re-run after the
   merge. Earlier red-first run had 7 failing / 87 passed.
 - Browser look on the local dev server (workspace `Breeding Walk`, Rabbit, Briar `BW-001` Doe,
