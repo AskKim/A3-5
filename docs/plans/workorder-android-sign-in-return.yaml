@@ -2,7 +2,7 @@ goal: Make Google sign-in return to the Android app, so a keeper can connect the
 claimed_by: c24f845
 
 status:
-  - [DONE] android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/ExternalNavigationBridge.kt | Implemented `onOAuthRedirectIntent`: parses the custom-scheme redirect, checks the returned `state` against the one remembered when Custom Tabs opened the authorize URL, parks or delivers one `OAUTH_RESULT` envelope over the existing `window.pedigreeNative` reply channel, and never forwards a code on mismatch, cancel, expiry or missing code. No token exchange, storage or secret in Kotlin. Static check: `npm run verify:android` PASS (24 checks); remote APK compile recorded under row 2.
+  - [DONE] android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/ExternalNavigationBridge.kt | Implemented `onOAuthRedirectIntent`: parses the custom-scheme redirect, checks the returned `state` against the one remembered when Custom Tabs opened the authorize URL, parks or delivers one `OAUTH_RESULT` envelope over the existing `window.pedigreeNative` reply channel, and never forwards a code on mismatch, cancel, expiry or missing code. No token exchange, storage or secret in Kotlin. Static check: `npm run verify:android` PASS (24 checks); remote APK build run `49467522649` succeeded on the branch. Row 7 stays the only phone proof still open.
 
   - [DONE] android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/MainActivity.kt | Wired the redirect in `onNewIntent` (singleTop) and in `onCreate` (cold start), flushes a parked result on the first page message, and saves/restores the handled flag so a recreated Activity does not replay the same code. Static checks only here (no Android SDK/Gradle in this sandbox); runtime WebView proof waits on a build and the A16 row.
 
@@ -25,6 +25,6 @@ constraints:
 
 decisions: A custom scheme for the redirect (`org.askkim.wrapper.oauth`, path `/oauth2redirect`) with no `https` app link; PKCE stays in the page; no Firebase and no new Google Cloud resource.
 
-verified: tsc=pending | test=pending | build=pending
+verified: tsc=PASS | test=PASS (294 tests in 12 focused files) | build=PASS | verify:chunks=PASS (108 chunks, 618 edges, 371 KiB largest, 0 cycles) | verify:gates=PASS | verify:android=PASS (24 static checks) | remote-apk-build=PASS (run 49467522649)
 
 next_action: Only the A16 phone proof row is open: install a build that includes the OAuth redirect change on Kim's Galaxy A16, finish one real Google sign-in that returns to the app, cancel one, and try one with no network; all other rows are done.

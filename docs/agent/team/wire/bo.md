@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 23:08 CST — bo
+
+- Did: Implemented the Android Google sign-in return: custom scheme org.askkim.wrapper.oauth:/oauth2redirect and one VIEW/DEFAULT/BROWSABLE intent filter; ExternalNavigationBridge.onOAuthRedirectIntent checks the remembered state and sends one OAUTH_RESULT envelope over window.pedigreeNative, MainActivity handles singleTop and cold start with parked flush; the page accepts the native result in googleCalendarClient and cloudAppFolderSync with pending cleared and keeper sentences; README OAuth section; verify:android 24 static checks; merged main's desktop loopback redirect.
+- Ref: Rows 1-6 DONE, row 7 TODO waits on Kim's A16 and an installed build; commits 5fb316c5b and merge 8ff8fd811; remote build-android-apk run 49467522649 success on branch; state page docs/agent/state/android-sign-in-return-2026-12-15.md; 294 tests in 12 focused files, tsc, build, verify:chunks (108 chunks/618 edges/371 KiB/0 cycles), verify:gates, verify:android all PASS.
+- Do not repeat: Kim must add org.askkim.wrapper.oauth:/oauth2redirect to the existing OAuth 2.0 Client ID (no new client, secret or Google Cloud project); if the console rejects a custom scheme for a Web client, stop and ask Kim. No phone proof was seen: row 7 waits on Kim's Galaxy A16 and an installed build. No budget raise, new dependency or allowlist change.
+
 ### 2026-12-14 22:34 CST — bo
 
 - Did: Phase 1 Windows installer partial landing: Tauri v2 scaffold in desktop-wrapper/src-tauri (one window, single-instance, window-state, tray, NSIS/MSI, four bridge commands + pedigree://back-press event), manual windows-latest workflow + structure.txt entry + gitignored target/gen, decision row, OAuth loopback redirect providers, install prompts hidden in desktop-tauri, shell notification plugin path, service worker skipped in desktop-tauri. tsc pass; 105 targeted tests pass; build pass (precache 129 / 4403.58 KiB); verify:chunks PASS (109 chunks, 628 edges, 0 cycles); verify:gates PASS; verify:structure PASS; verify:decisions PASS; actionlint 1.7.7 pass.
