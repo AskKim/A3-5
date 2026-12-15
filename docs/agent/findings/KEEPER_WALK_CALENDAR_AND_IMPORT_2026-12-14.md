@@ -36,19 +36,20 @@ its storage state. I could not reproduce her symptom here.
 - A calendar file that reads gives a clean count ("1 entry in my-calendar.ics · 0 matched · 0 ready ·
   1 skipped"), and the sample calendar names why each entry was skipped.
 
-**What failed, worst first:**
+**What failed, worst first — the first four are fixed, the rest are open:**
 
-1. The `.ics` review dialog does not take focus when it opens, does not keep Tab inside, and Escape
-   does nothing. A keyboard keeper can tab behind the open dialog.
-2. When the dialog closes, focus goes to the page body instead of back to the button that opened it.
-3. Reopening the dialog shows the last file's rows with an empty file box, so old results look like
-   a new review.
-4. A file that is not a calendar gets no message at all — the dialog just goes blank below the file
-   label.
-5. The hub's tabs look right but respond to no arrow key, all four sit in the Tab order, and no panel
-   is tied to them.
-6. `Cancel` on the Pre-Restore Inspector, and a backup file that cannot be read, drop focus on the
-   page body; the confirming button also sits just below the fold at 390.
+1. **Fixed 2026-12-14.** The `.ics` review dialog did not take focus when it opened, did not keep Tab
+   inside, and Escape did nothing. A keyboard keeper could tab behind the open dialog.
+2. **Fixed 2026-12-14.** When the dialog closed, focus went to the page body instead of back to the
+   button that opened it.
+3. **Fixed 2026-12-14.** Reopening the dialog showed the last file's rows with an empty file box, so
+   old results looked like a new review.
+4. **Fixed 2026-12-14.** A file that is not a calendar got no message at all — the dialog went blank
+   below the file label.
+5. **Open.** The hub's tabs look right but respond to no arrow key, all four sit in the Tab order,
+   and no panel is tied to them. It has its own job.
+6. **Open.** `Cancel` on the Pre-Restore Inspector, and a backup file that cannot be read, drop focus
+   on the page body; the confirming button also sits just below the fold at 390.
 
 **What I could not check:** a real Android phone and its on-screen keyboard, a screen reader's actual
 speech, and creating pairings from a calendar file (the walk workspace had no animals, so every
@@ -65,11 +66,11 @@ to say where each behaviour comes from.
 | # | Result | Control | What I did | What happened |
 | --- | --- | --- | --- | --- |
 | 1 | Pass | `Calendar Destination Mode` radios in Settings §4 | Clicked each row's text; keyboard Tab, ArrowDown ×2, Space; two CDP touch taps | Tick, sage border and focus all moved to the row I picked; two quick taps ended on the second row |
-| 2 | Fail (medium) | Dialog "Import from a calendar file", opened by `Review a calendar file (.ics)…` | Opened it, then pressed Tab 6 times | Focus stayed on the opener, then walked the page behind the dialog, then out of the dialog into background inputs |
-| 3 | Fail (medium) | Same dialog | Pressed Escape | Dialog stayed open (`role="dialog"` still present), focus unchanged |
-| 4 | Fail (medium) | Same dialog, `Close` | Clicked `Close` | Dialog closed; `document.activeElement` was `BODY` |
-| 5 | Fail (medium) | Same dialog, reopened | Chose `my-calendar.ics`, closed, reopened | Dialog showed "1 entry in my-calendar.ics · 0 matched · 1 skipped" with an empty file input |
-| 6 | Fail (medium) | Same dialog, `Calendar file (.ics)` input | Chose `notes-renamed.ics` (not a calendar) | Dialog showed only the title, `Close` and the file label — no file name, no error, no count |
+| 2 | Fixed 2026-12-14 (was a fail, medium) | Dialog "Import from a calendar file", opened by `Review a calendar file (.ics)…` | Opened it, then pressed Tab 6 times | Was: focus stayed on the opener, walked the page behind the dialog, then left the dialog. Now: focus lands on `Close`, Tab cycles Close → file input → Close, and the page behind is inert |
+| 3 | Fixed 2026-12-14 (was a fail, medium) | Same dialog | Pressed Escape | Was: the dialog stayed open. Now: it closes |
+| 4 | Fixed 2026-12-14 (was a fail, medium) | Same dialog, `Close` | Clicked `Close` | Was: focus went to `BODY`. Now: focus returns to `Review a calendar file (.ics)…` |
+| 5 | Fixed 2026-12-14 (was a fail, medium) | Same dialog, reopened | Chose `my-calendar.ics`, closed, reopened | Was: "1 entry in my-calendar.ics · 1 skipped" with an empty file input. Now: an empty review with an empty file box |
+| 6 | Fixed 2026-12-14 (was a fail, medium) | Same dialog, `Calendar file (.ics)` input | Chose `notes-renamed.ics` (not a calendar) | Was: only the title, `Close` and the file label. Now: "“notes-renamed.ics” has no calendar entries that could be read. Choose another calendar file." |
 | 7 | Pass | Same dialog, `Load the sample calendar` | Loaded the sample on an empty workspace | "4 entries in Sample calendar · 0 matched · 0 ready · 4 skipped", each skip naming its reason; `Create 0 pairings` disabled |
 | 8 | Fail (low–medium) | Hub tabs `All Sections`, `01 · System Backup`, `02 · Imports`, `03 · Exporters` | Clicked `02 · Imports`, then ArrowRight, then Tab | `aria-selected` and focus followed the click; ArrowRight did nothing; Tab moved to the next tab, because all four have `tabIndex=0`; no `aria-controls`, no `role="tabpanel"` |
 | 9 | Pass | Hub `02 · Imports` targets | Measured every control at 390 | Tabs 153×51; `Merge (.JSON / .ZIP)` 314×44; `Restore / Replace (.JSON / .ZIP)` 314×44; `Load .SQLITE File` 314×44; `Source Platform` 306×40; `Default Species` 306×40; none hidden by the bottom bar |
@@ -103,70 +104,31 @@ the radio draws no ring; only the keyboard draws the 2 px solid sage ring. The s
 sage border and tint, so the choice still reads, but a keeper with weak eyes gets no ring when they
 tap. If the choice should be obvious after a tap, add a pointer-state ring.
 
-### 2. Fail — the .ics dialog never takes focus, and Tab walks out of it
+### Fixed 2026-12-14 — findings 2 to 6 in one change
 
-**What I did.** Opened `Review a calendar file (.ics)…` at 390 and pressed Tab six times.
+The dialog now uses the house pieces every other dialog uses, so this surface stops being the odd
+one: `useAccessibleDialog` for the focus trap, Escape, the inert page behind and the focus return,
+and `DialogShell` for the `role="dialog"` element. Nothing new was written into the boot chunk — the
+hook, the shell and the `inert`/scroll handling were already on the keeper path.
 
-**What happened.** On open, `document.activeElement` was still the opener button behind the overlay.
-Tab 1 went to `Load the sample calendar`, still behind the dialog; Tab 2 to `Close`; Tab 3 to the
-file input; Tabs 4–6 to `INPUT` controls behind the dialog (`insideDialog: false`). The overlay has
-`role="dialog" aria-modal="true"`, but nothing is `inert` or `aria-hidden` behind it and there is no
-focus trap.
+| Finding | What changed | The control | The check |
+| --- | --- | --- | --- |
+| 2 | Focus moves to `Close` on open; Tab and Shift+Tab stay inside; the page behind is inert and its scroll is locked | Dialog opened by `Review a calendar file (.ics)…` | `moves focus into the dialog on open and keeps Tab inside it` |
+| 3 | Escape closes the dialog (the hook's topmost-dialog rule) | Same dialog | `closes on Escape` |
+| 4 | Any close returns focus to the opener button; a dialog opened another way still restores what had focus | Same dialog, `Close` / Escape | `returns focus to the button that opened it when it closes` |
+| 5 | An open with no sample and no fetched entries starts a clean review: rows, file name, picks, choices and the status line are cleared | Same dialog, reopened | `reopens with a clean review, not the last file's rows` |
+| 6 | A chosen file with no readable entry says so, in the dialog, with the file's name in the sentence | `Calendar file (.ics)` input | `says a file that is not a calendar could not be read, instead of going blank` |
 
-**What should happen.** On open, focus moves into the dialog (the file input or `Close`); while it is
-open, Tab and Shift+Tab stay inside it; the rest of the page is `inert` (or `aria-hidden`) so a
-screen reader and the keyboard cannot reach it.
+The words a keeper already read are unchanged, the buttons are the same, and the review flow is the
+same. The dialog has no X button; `Close` is the only button that closes it, and it is the one that
+now returns focus.
 
-**The control.** `Review a calendar file (.ics)…` → dialog `Import from a calendar file`
-(`src/components/CalendarImportModal.tsx`).
-
-### 3. Fail — Escape does not close the .ics dialog
-
-**What I did.** Pressed Escape with the dialog open.
-
-**What happened.** The dialog stayed open and focus did not change.
-
-**What should happen.** Escape closes the dialog, exactly like `Close`, and focus returns to the
-opener.
-
-**The control.** Dialog `Import from a calendar file`.
-
-### 4. Fail — closing the dialog loses focus
-
-**What I did.** Clicked `Close`.
-
-**What happened.** The dialog closed and `document.activeElement` was `BODY`. The keeper's next Tab
-starts at the top of the page.
-
-**What should happen.** Focus returns to `Review a calendar file (.ics)…`.
-
-### 5. Fail — the dialog reopens with the previous file's rows
-
-**What I did.** Chose `my-calendar.ics` (one VEVENT), closed the dialog, opened it again.
-
-**What happened.** The dialog reopened with "1 entry in my-calendar.ics · 0 matched · 0 ready ·
-1 skipped" and `Create 0 pairings`, while the file input was empty. The rows survive the close
-because only the Settings sample/event props are cleared on close; the parsed rows and the file name
-are component state that never resets.
-
-**What should happen.** Opening the dialog with no file and no sample shows an empty review, or keeps
-the file and says it is still the same one. It must not show a review whose file box is empty.
-
-**The control.** `Close`, then `Review a calendar file (.ics)…`.
-
-### 6. Fail — a file that is not a calendar says nothing
-
-**What I did.** Chose `notes-renamed.ics`, containing `this file is not a calendar at all`.
-
-**What happened.** The dialog showed only the title, `Close` and the `Calendar file (.ics)` label. No
-file name, no "nothing matched" sentence, no error. The reasoning is the render guard: the count
-line, the "Nothing matched…" sentence and the `Create` button all live inside `rows.length > 0`, so a
-file with zero readable entries renders nothing.
-
-**What should happen.** The dialog names the file and says it holds no calendar entries that could be
-read, so the keeper knows the file was seen and rejected — the same way a readable file is named.
-
-**The control.** `Calendar file (.ics)` input in `Import from a calendar file`.
+Where it was seen: a local build of `27ef18780` on the dev server, Chromium at 390 × 844, opened from
+Settings → `Calendar Integration & Task Alarms` → `Review a calendar file (.ics)…`. Focus landed on
+`Close`, Tab cycled Close → file input → Close with 21 background nodes inert and `body` scroll
+locked, Escape closed it and focus returned to the opener, reopening showed an empty review, and
+`notes-renamed.ics` produced the sentence above. The keeper-walk preview (`84e9bb3a`) still shows
+the old behaviour until the next Pages deploy.
 
 ### 7. Pass — the sample calendar explains its skips
 
