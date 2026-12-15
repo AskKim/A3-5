@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **17 open plan files, 144 open rows (47 `[DONE]`, 4 `[OWNER]`), 0 claimed, 2 quiet** of 17 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **17 open plan files, 143 open rows (48 `[DONE]`, 4 `[OWNER]`), 1 claimed, 2 quiet** of 17 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -73,15 +73,15 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 1. Holds
 
-No plan file carries a live `claimed_by:` on this tip. 2 quiet claims are scored free: `workorder-spaghetti-shape-residuals` (`c8d7720`), `workorder-unreachable-screens` (`c8d7720`).
+1 plan file is held by a live claim: `workorder-agent-struggle-ledger` by `cf605b3`. 2 quiet claims are scored free: `workorder-spaghetti-shape-residuals` (`c8d7720`), `workorder-unreachable-screens` (`c8d7720`).
 
 ## 2. Open plans
 
-**17 plan files are open: 11 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 15 are free to claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**17 plan files are open: 11 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 14 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
-| `workorder-agent-struggle-ledger` | 4 (5 `[DONE]`) | Turn the eight failures the shared record already names into rows somebody can pick up — one number measured one way, numbers in plans that… | free |
+| `workorder-agent-struggle-ledger` | 3 (6 `[DONE]`) | Turn the eight failures the shared record already names into rows somebody can pick up — one number measured one way, numbers in plans that… | claimed by `cf605b3` |
 | `workorder-android-sign-in-return` | 7 | Make Google sign-in return to the Android app, so a keeper can connect their own Google account from the APK. | free |
 | `workorder-browser-libs-audit-size-and-c4` | 1 (6 `[DONE]`) | Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and… | free |
 | `workorder-coverage-repo-sweep-3` | 46 (17 `[DONE]`) | Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain,… | free |

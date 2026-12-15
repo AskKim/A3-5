@@ -121,9 +121,9 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 719 TypeScript/TSX/CSS files, 244,807 lines.
-- **Tests:** 729 test files, 198,848 lines, run by Vitest.
-- **Module split:** 719 non-test modules — 78 reusable framework modules (engine, features, reusable utils) and 641 content-specific modules.
+- **Source files:** 720 TypeScript/TSX/CSS files, 244,833 lines.
+- **Tests:** 730 test files, 198,993 lines, run by Vitest.
+- **Module split:** 720 non-test modules — 78 reusable framework modules (engine, features, reusable utils) and 642 content-specific modules.
 - **npm scripts:** 126 declared in `package.json`.
 
 | Layer | Files | Lines |
@@ -133,7 +133,7 @@ claim to be current.
 | `src/storage/` | 48 | 21,918 |
 | `src/hooks/` | 67 | 18,117 |
 | `src/engine/` | 42 | 12,547 |
-| `src/app/` | 51 | 6,757 |
+| `src/app/` | 52 | 6,783 |
 | `src/utils/` | 14 | 4,232 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,566 |
@@ -153,13 +153,13 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Non-content features (`src/features/`) | 22 | 3.1% |
 | Reusable utilities (`src/utils/`) | 14 | 1.9% |
 | Domain engines (`src/domain/`) | 169 | 23.5% |
-| App composition (`src/app/`) | 51 | 7.1% |
+| App composition (`src/app/`) | 52 | 7.2% |
 | Storage adapters (`src/storage/`) | 48 | 6.7% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 67 | 9.3% |
 | UI screens (`src/components/`) | 300 | 41.7% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 719 | 100% |
+| **Total** | 720 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).

@@ -146,10 +146,19 @@ lines as ±5 ms on a shared machine.
 - **The restore path is closed** for this kind of pass: `docs/agent/memory-map/RESTORE_RETAINERS.md`
   disproved both candidate copies with tagged runs, so nothing there was re-opened.
 
+### Landed
+
+- Code, tests, this page, the harness and the two README rows: commit `6f7cedf42`.
+- The wire entry and the rebuilt index: commit `a87cf764b`; branch tip queued `2f4bb0d1e`.
+- A first queue attempt (`a87cf764b`, queue `1797294387772`) quarantined on wire-file conflicts with
+  other chats' landings — no gate was red. `main` was merged again (`2f4bb0d1e`), and the landing
+  merge on `main` is `f96fc74c0`, followed by the train's own registry commit `b64708c34`.
+- The ledger line below was added after the landing, so it waits on one more pass through the train.
+
 ### Next exact step
 
-Merge `origin/main`, then `npx tsc --noEmit`, the nine backup and import suites, `npm run verify:gates`,
-`npm run build`, `npm run verify:chunks`, and `npm run land`; confirm the commit is on `origin/main`.
+Nothing for this change. A later run that changes the binder should re-read
+`npx tsx docs/agent/memory-map/backup-write-cost.ts 7` before and after it, as above.
 
 ### What waits on Kim
 

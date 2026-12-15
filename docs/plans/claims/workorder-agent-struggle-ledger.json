@@ -1,0 +1,9 @@
+{
+  "plan": "workorder-agent-struggle-ledger",
+  "label": "cf605b3",
+  "kind": "chat",
+  "claimedAt": "2026-12-15T00:43:22Z",
+  "heartbeatAt": "2026-12-15T00:43:22Z",
+  "branch": "freebuff/f605b31a7dbca16af0c44f17",
+  "baseSha": "e7e5f709a6d14ca8767db956806ea3e5c47f3b5a"
+}
