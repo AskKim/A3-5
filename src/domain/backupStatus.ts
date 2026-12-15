@@ -98,6 +98,8 @@ export interface BackupStatusEvaluation {
   showDismissibleBanner: boolean;
   headline: string;
   detail: string;
+  /** The same status on the Import / Export Hub, where a direction to the hub would be circular. */
+  detailOnHub: string;
   lastExportLabel: string;
   lastExportRelative: string;
   latestChangeLabel: string;
@@ -394,6 +396,16 @@ export function recordIsNewerThanExport(
 }
 
 /**
+ * One source for the never-backed-up sentence. Other screens name the hub screen and the button a
+ * keeper sees on arrival; the hub itself names only the button already on that screen.
+ */
+function backupReminderDownloadDetail(surface: 'elsewhere' | 'hub'): string {
+  return surface === 'hub'
+    ? 'Press Complete Archive (.ZIP) below to download a complete .ZIP backup and safeguard your records, database, and images.'
+    : 'Download a complete .ZIP backup (Import / Export Hub → Complete Archive (.ZIP)) to safeguard your records, database, and images.';
+}
+
+/**
  * Evaluates backup freshness, pending changes, readable timestamps, and whether a proactive
  * reminder banner should be surfaced outside Settings.
  */
@@ -464,13 +476,14 @@ export function evaluateBackupStatus(
   let detail = hasValidLastBackup
     ? `Your latest workspace edits are covered by your ${lastExportLabel} export.`
     : 'No local backup file has been saved yet.';
+  let detailOnHub = detail;
 
   if (hasValidRestore) {
     if (!restoredFromFile) {
       level = 'never_backed_up';
       headline = 'Restored from a local snapshot';
-      detail =
-        'No external backup has been exported yet. Download a complete .ZIP backup (Import / Export Hub → Complete Archive (.ZIP)) to safeguard your records, database, and images.';
+      detail = `No external backup has been exported yet. ${backupReminderDownloadDetail('elsewhere')}`;
+      detailOnHub = `No external backup has been exported yet. ${backupReminderDownloadDetail('hub')}`;
     } else if (hasChangesSinceBackup && ageDays !== null && ageDays >= overdueDaysThreshold) {
       level = 'overdue';
       const wholeDays = Math.floor(ageDays);
@@ -493,8 +506,8 @@ export function evaluateBackupStatus(
   } else if (!hasValidLastBackup) {
     level = 'never_backed_up';
     headline = 'No external backup exported yet';
-    detail =
-      'Download a complete .ZIP backup (Import / Export Hub → Complete Archive (.ZIP)) to safeguard your records, database, and images.';
+    detail = backupReminderDownloadDetail('elsewhere');
+    detailOnHub = backupReminderDownloadDetail('hub');
   } else if (hasChangesSinceBackup && ageDays !== null && ageDays >= overdueDaysThreshold) {
     level = 'overdue';
     const wholeDays = Math.floor(ageDays);
@@ -525,6 +538,7 @@ export function evaluateBackupStatus(
     showDismissibleBanner,
     headline,
     detail,
+    detailOnHub,
     lastExportLabel,
     lastExportRelative,
     latestChangeLabel,

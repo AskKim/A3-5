@@ -255,9 +255,43 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     expect(never.level).toBe('never_backed_up');
     // The .ZIP button lives on the Import / Export Hub, so the sentence must name that screen
     // and the button a keeper presses there. Settings has no .ZIP button.
-    expect(never.detail).toContain('Import / Export Hub');
-    expect(never.detail).toContain('Complete Archive (.ZIP)');
+    expect(never.detail).toContain('Import / Export Hub → Complete Archive (.ZIP)');
     expect(never.detail).not.toContain('Settings');
+  });
+
+  it('on the hub itself, does not send a keeper to the hub already on screen', () => {
+    const nowMs = new Date('2026-06-15T12:00:00.000Z').getTime();
+    const snap = makeEmptySnapshot({
+      animals: [makeAnimal('real-1', { updatedAt: '2026-06-14T11:00:00.000Z' })],
+    });
+
+    const never = evaluateBackupStatus(snap, null, nowMs, 0);
+    expect(never.level).toBe('never_backed_up');
+    expect(never.detailOnHub).toContain('Complete Archive (.ZIP)');
+    expect(never.detailOnHub).not.toContain('Import / Export Hub');
+    expect(never.detailOnHub).not.toContain('Settings');
+    expect(never.detailOnHub).not.toContain('→');
+  });
+
+  it('on the hub itself, also stays put after a local-snapshot restore', () => {
+    const nowMs = new Date('2026-06-15T12:00:00.000Z').getTime();
+    const snap = makeEmptySnapshot({
+      settings: makeSettings({
+        lastRestoreMeta: { restoredAtIso: '2026-06-15T11:55:00.000Z' },
+      }),
+      animals: [makeAnimal('real-1', { updatedAt: '2026-06-14T11:00:00.000Z' })],
+    });
+
+    const status = evaluateBackupStatus(snap, null, nowMs, 0);
+    expect(status.level).toBe('never_backed_up');
+    expect(status.detail).toContain(
+      'Import / Export Hub → Complete Archive (.ZIP)'
+    );
+    expect(status.detailOnHub).toContain('No external backup has been exported yet.');
+    expect(status.detailOnHub).toContain('Complete Archive (.ZIP)');
+    expect(status.detailOnHub).not.toContain('Import / Export Hub');
+    expect(status.detailOnHub).not.toContain('Settings');
+    expect(status.detailOnHub).not.toContain('→');
   });
 
   it('says a backup was restored, not Never exported, after a file restore', () => {
