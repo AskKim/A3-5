@@ -15,7 +15,7 @@ Pages preview. This is a report only: no app code changed.
 redeployed during the walk; at the end the same line read
 `v0.1.0-alpha.3 · build BUspGdKN · d44019fe · built 2026-12-14 19:13 · up to date`. Neither build
 touches the setup or first-animal screens (the commits between `12c12f675` and `d44019fe` change
-print-preview and herd files). **The preview is older than `main`:** at the time of writing `main` is
+print-preview and herd files). **The preview is older than `main`:** at the end of the walk `main` was
 `b9250f3c4`, five non-merge commits ahead of `d44019fe`, and none of those five changes a setup-flow
 file. The preview is still the build a keeper opens today.
 
