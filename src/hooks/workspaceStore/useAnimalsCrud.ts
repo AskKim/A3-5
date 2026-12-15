@@ -87,6 +87,13 @@ export async function saveAnimalAction(
   return runMutation(deps, async () => {
     const { _concurrentBase, _forceConcurrentOverwrite, ...cleanDraft } = draft;
     const adapter = deps.adapter;
+    // The copy this tab had on screen before the pre-write sync. An editor save names its own base;
+    // a one-click save (the profile's whole-record buttons) does not, so this is its base: the
+    // newer record on the device is merged with what this tab changed, never replaced by it.
+    const loadedSnapshot = deps.snapshotRef.current ?? deps.fallbackSnapshot;
+    const loadedAnimal = cleanDraft.id
+      ? loadedSnapshot?.animals.find((a) => a.id === cleanDraft.id)
+      : undefined;
     if (adapter.syncFromPersistedStorageIfStale) {
       const synced = await adapter.syncFromPersistedStorageIfStale().catch(() => false);
       if (synced) {
@@ -161,13 +168,23 @@ export async function saveAnimalAction(
 
     let animal = candidateAnimal;
     let mergedRemoteLabels: string[] = [];
-    if (previous && _concurrentBase && !_forceConcurrentOverwrite) {
+    const mergeBase = _concurrentBase ?? loadedAnimal;
+    if (previous && mergeBase && !_forceConcurrentOverwrite) {
       const mergeResult = mergeConcurrentAnimalEdit({
-        base: _concurrentBase,
+        base: mergeBase,
         remote: previous,
         local: candidateAnimal,
       });
       if (mergeResult.status === 'conflict') {
+        // The editor catches the error and shows its own warning. A one-click save has no dialog
+        // to draw in, so it says the same thing in the toast and writes nothing.
+        if (!_concurrentBase) {
+          await deps.reloadFromAdapterSilently();
+          deps.notify(
+            'Not saved. This animal changed in another tab. Open it again to see the newer version.'
+          );
+          return null;
+        }
         throw new ConcurrentEditConflictError(mergeResult.conflictingFields, previous);
       }
       if (mergeResult.status === 'merged') {

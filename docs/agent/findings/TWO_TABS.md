@@ -36,10 +36,12 @@ In plain words:
   is combined with the other tab's change, and the confirmation names the fields that came from the
   other tab.
 
-- **One gap is written down, not hidden.** A one-click animal save that does not come from the
-  editor — the profile's "Save Inferred Alleles", for example — still writes the whole animal. If
-  another tab changed that animal first, that save is not stopped yet. Part 2 gives the reason and
-  the next step.
+- **A one-click save is compared too.** A whole-record button on the profile — "Mark Attention
+  Resolved", or "Save Inferred Alleles" — is compared with the copy the other tab saved: a field the
+  other tab changed is kept and the toast names it, and a field both changed stops the save with a
+  short message instead of replacing the newer record. Nothing is replaced in silence.
+- **What is still not compared.** A care-log entry, a bench entry and a parent link write a row they
+  build from the tab's own copy, outside the save path above. Part 2 names them.
 
 What to tell a keeper who asks: save the same animal in one tab. If you save it in the editor in both,
 the app stops the second save and says so.
@@ -89,15 +91,22 @@ runs `mergeConcurrentAnimalEdit` (`src/domain/animalConflicts.ts`):
   typing is never thrown away by the warning.
 - **No stored shape change.** The comparison uses the existing `_rev` and `updatedAt`. No field was
   added to the animal.
+- **A save with no base still gets one.** `saveAnimalAction` remembers the copy this tab had on
+  screen before its pre-write sync. A one-click save (the profile's whole-record buttons) does not
+  name a base, so that copy is used: the field the other tab changed is kept, and a field changed in
+  both writes nothing and puts `Not saved. This animal changed in another tab. Open it again to see
+  the newer version.` in the toast.
 
 - **Checks:** `stops the second save when the same field was typed in both tabs, and writes nothing`,
   `keeps both edits when the two tabs changed different fields`, `saves two different animals in both
   tabs without refusing either`, and `writes the keeper’s own copy when they choose to overwrite`, all
-  in `src/hooks/__tests__/twoTabsSameAnimal.test.ts`. Those four fail if the base comparison or the
-  conflict is removed, if a refusal writes the device anyway, or if the guard blocks a different
-  animal. The wording and the reload button are pinned by `keeps typed entries when another tab
-  changed the same field, then loads theirs on request` and `offers the newer saved record and loads
-  it into the open form` in `src/components/__tests__/animalEditor.deep.render.test.tsx`.
+  in `src/hooks/__tests__/twoTabsSameAnimal.test.ts`. The one-click shape adds `keeps the first tab’s
+  edit when the second tab saves a whole record in one click` and `refuses a one-click save that would
+  overwrite the same field, and says so`. Those six fail if the base comparison or the conflict is
+  removed, if a refusal writes the device anyway, or if the guard blocks a different animal. The
+  editor wording and the reload button are pinned by `keeps typed entries when another tab changed the
+  same field, then loads theirs on request` and `offers the newer saved record and loads it into the
+  open form` in `src/components/__tests__/animalEditor.deep.render.test.tsx`.
 
 ### 4. The other tab reloads itself
 
@@ -129,28 +138,26 @@ keeper (`src/hooks/workspaceStore/useSnapshotReload.ts`).
 | Both edit the same animal, different fields | both changes | both changes | Both, combined, and the toast names the fields from the other tab |
 | The same field edited in both | the later save's version | the later save's version, after Reload This Animal | The keeper in the second tab is told and chooses. Nothing is replaced unasked |
 
-### The open item: a one-click save that is not from the editor
+### One-click saves: closed, at the store's save path
 
-A whole-record animal write that does not pass `_concurrentBase` (the profile's inferred-alleles
-save, its attention-flag save, and the same shape elsewhere) still builds the row from the tab's
-copy and writes it after the sync. If another tab changed that animal first, the write replaces the
-newer record and nobody is asked. That is the same data-loss shape, one path narrower than the brief
-covered, and it is **open**.
+A whole-record animal write that does not pass `_concurrentBase` — the profile's inferred-alleles
+save, its attention-flag save, and any other caller of `store.saveAnimal` — used to build the row
+from the tab's copy and write it after the sync. If another tab had changed that animal, the write
+replaced the newer record and nobody was asked. That is now closed in `saveAnimalAction`: the copy
+the tab had on screen before the sync is the base, the same three-way merge runs, a disjoint field
+is kept, and a field changed in both refuses the write and words it in the toast.
 
-It is open because of a measured bundle ceiling, not because it is hard to detect:
+- Cost: the keeper entry chunk went 382,028 B → 382,312 B (+284 B) with 664 B of slack left under
+the 374 KiB ceiling. No ceiling was raised and no lazy split was needed.
+- Checks: the two one-click cases named above. Remove the base and the first one fails on the lost
+rename, not on a style difference.
 
-- The guard was written and measured: it read the record this tab loaded before the pre-write sync,
-  compared it with the device's copy, and refused with a plain sentence and no write. It costs about
-  189 B in the keeper entry chunk.
-- At `b9fe9b5a9` the keeper entry chunk measured 380,916 B against a 380,928 B ceiling: 12 B of
-  slack (`npm run verify:bundle-budget`). This change frees 91 B by shortening the conflict error's
-  message, so the room is still 91 B short of the guard.
-- `verify:bundle-budget` refuses a re-recorded ceiling without a measured split, so the guard waits
-  for its own room.
-
-**Next step, and it is a real one:** pay for the guard with a lazy split in the save path, then land
-the guard and its check — the two-tab test in `src/hooks/__tests__/twoTabsSameAnimal.test.ts` gains a
-fifth case with no `_concurrentBase`. Do not raise `largestChunkKiB` for it.
+**Still not compared, and named so nobody assumes otherwise:** the care-log weight/legs write
+(`addCareLogAction`), the bench commit (`commitBenchEntryAction`), the entity adapters' archive and
+cage writes (`useEntityAdapters`), and the child row a parent link writes all build an animal row
+from the tab's own snapshot and hand it to `adapter.saveAnimal` directly. They do not go through the
+save path above. A stale one of those can still revert another tab's field. The next step is to give
+each one the same base-and-merge treatment; none of them has it yet.
 
 ### The adapter still stores what it is given
 
