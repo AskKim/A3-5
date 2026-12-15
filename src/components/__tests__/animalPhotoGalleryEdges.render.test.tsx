@@ -341,6 +341,23 @@ describe('AnimalPhotoGallery — delete confirmation', () => {
     expect(screen.queryByRole('button', { name: 'Yes, delete' })).toBeNull();
   });
 
+  it('moves focus to Cancel when the confirmation opens, and back to Delete photo on Cancel or Escape', () => {
+    renderGallery();
+
+    const deleteButton = screen.getByLabelText('Delete photo');
+    deleteButton.focus();
+    fireEvent.click(deleteButton);
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    expect(document.activeElement).toBe(cancel);
+
+    fireEvent.click(cancel);
+    expect(document.activeElement).toBe(screen.getByLabelText('Delete photo'));
+
+    fireEvent.click(screen.getByLabelText('Delete photo'));
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Cancel' }), { key: 'Escape' });
+    expect(document.activeElement).toBe(screen.getByLabelText('Delete photo'));
+  });
+
   it('surfaces a refused delete instead of hiding it', async () => {
     const onDeletePhoto = vi.fn(async () => {
       throw new Error('Delete refused');

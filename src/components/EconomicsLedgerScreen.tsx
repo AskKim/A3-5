@@ -48,6 +48,7 @@ import {
   YouthProjectFeedLogEntry,
 } from '../domain/models';
 import type {
+  EconomicsTab,
   LedgerFormDraft,
   ProcessingFormDraft,
   YouthProjectFormDraft,
@@ -89,7 +90,6 @@ interface EconomicsLedgerScreenProps {
   onLoadFullReceiptPhoto?: (entryId: string) => Promise<string | null>;
 }
 
-type EconomicsTab = 'ledger' | 'processing' | 'youth' | 'mileage';
 type LedgerTypeFilter = 'all' | 'expense' | 'income';
 
 export function EconomicsLedgerScreen({

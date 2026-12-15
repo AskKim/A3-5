@@ -230,6 +230,7 @@ export function HerdCareJournal({
               inputMode="decimal"
               aria-label={`Weight (${weightMeta.shortUnit})`}
               aria-invalid={weightRefusal}
+              aria-describedby={weightRefusal ? 'care-log-weight-error' : undefined}
               placeholder={`Weight (${weightMeta.shortUnit})`}
               value={logWeightInput}
               onChange={(e) => {
