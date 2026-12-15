@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 21:19 CST — bo
+
+- Did: Row W3 of workorder-spaghetti-shape-residuals: read the four named files before any change. ClientCrmScreen's three draft helpers (centsToInputString, parseInputToCents, buildEmptyClientDraft) were byte-identical to client-crm/crmTypes.ts (extracted bodies compared by script: true for all three; the plan note that they differ was stale), and its three draft interfaces, three tab/filter unions and unused RemovedProps copied crmTypes' declarations; all copies deleted and imported from crmTypes. BreedingCalendarModalProps copied the panel's seven props; BreedingCalendarPanelProps is now exported and the modal adds isOpen/onClose on Pick<BreedingCalendarPanelProps, ...>. No new module, edge or dependency. Seen: tsc 0; nine CRM/Breeding render suites 190 tests pass; browser at 390 opened Client CRM (heading, tabs, New Reservation with SA-0001 and empty money fields, New Client with ten fields) and the Breeding Calendar modal (Breeding Calendar — Rabbit, December 2026 grid, closes); build 0; verify:chunks PASS; audit:docs 0 findings; verify:gates PASS.
+- Ref: Row W3 of docs/plans/workorder-spaghetti-shape-residuals.yaml is DONE in f3935b6bb; next_action says every remaining row waits on a person; state page docs/agent/state/spaghetti-w3-copied-prop-shapes.md; claim cf605b3 released
+- Do not repeat: Kim: W1 waits on Buffy's go-ahead (queue row decision-w1-store-split); W2 (dead exports), W4 (where the identical helpers live) and W7 (which body wins for the divergent helpers) wait on the owner's choice. No open row in this plan can be taken by a chat without one of those answers.
+
 ### 2026-12-14 21:13 CST — bo
 
 - Did: CSV-ROUNDTRIP-1: the herd roster CSV now imports back whole. Updated_At_UTC is read into the animal's updatedAt stamp and kept through the merge for a new animal. Lineage_Potential_Carriers, Photo_Count and Primary_Photo_File are recognised as rebuilt by the app with the reason in code and on the mapping screen, instead of listed under Not imported. HERD_ROSTER_CSV_HEADERS is now the export's own header list, and a check fails a new export column that has neither an importer nor a stated rebuild reason. A real 293-animal, 41-column export runs through the reader and the store merge into an empty workspace, then re-exports and compares every column animal by animal; only the CSV-less source photo row differs as documented (NZR-301: Photo_Count 0, Primary_Photo_File blank).
