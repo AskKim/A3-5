@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 01:10 CST — bo
+
+- Did: Walked Tasks and reminders end to end at 390x844 and 1280x900 from a fresh workspace (Tasks Walk, Rabbit, Briar and Clover): found and fixed three small defects (sticky Linked animal and due date after save, Settings calendar count/export including an archived-animal chore, Home due alert missing a +N more count), wrote docs/agent/findings/KEEPER_WALK_TASKS_AND_REMINDERS_2026-12-15.md with screenshots in docs/agent/state/, added register rows for the reminder firing promise, archived/sold/deleted linked chores and Tasks status words, and closed plan row C5 with verify:landing-tree proof and scripts/land.mjs corrected to scripts/land.ts.
+- Ref: commits f149179a0 (sticky link reset), c9f104753 (archived-animal export filter), 9b8dc7b79 (Home +N more); findings page, register rows, plan row and screenshots in this commit; guard commit 89d401322.
+- Do not repeat: Main was red at 6b74200a3 on adminWorkflowsCatalog and src/app function coverage (86.82% against 87%); re-check before queueing. Reminder firing copy, archived-linked chore hiding and Tasks status words wait on Kim's word; do not silent-fix copy. verify:landing-tree refuses downloaded .ics files; keep them out of commits.
+
 ### 2026-12-14 22:12 CST — bo
 
 - Did: Checked Storage Stress Detonate against Kim's A16 report and ran it on desktop Chromium 159 with a fresh profile: Detonate wrote 23,501 real rows in 5.0-18.2 s, the OPFS /db SQLite image was 112,414,720 B (107.21 MiB) while navigator.storage.estimate() read 108.76 MiB, and after Clear the file was still 112,414,720 B (estimate unchanged at 0 B on the first run, 648 KiB down after the fix). The 1,500 photos were one 4-character repeating base64 pattern (RgxARGxA...), identical in the first 65,520 of 65,536 characters; 32 MiB of it compressed to 84 KiB in IndexedDB. Fixed the generator to emit deterministic incompressible random bytes at 48 KiB per photo, dropped the 1.7x pad from the estimate (Detonate now 111 MiB), and made Clear's line say it is a whole-site estimate change, not space returned. Wrote docs/agent/findings/STORAGE_STRESS_DETONATE_WHAT_IT_PROVES_2026-12-15.md with the four numbers, four hypotheses answered and the verdict, plus README rows.
