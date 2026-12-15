@@ -753,6 +753,30 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
     expect(screen.queryByText(/Parents are missing/)).toBeNull();
   });
 
+  it('says one parent is missing when only one parent is recorded', () => {
+    const sparseCoi: CoiAnalysis = {
+      ...coi,
+      coiPercent: 0,
+      knownAncestorsIn3Gen: 1,
+      knownAncestorsIn4Gen: 1,
+      hasPedigreeCycle: false,
+    };
+    const oneParentKid = makeAnimal('a-one-parent-kid', {
+      name: 'Pip',
+      tattoo: 'K-1',
+      sireId: sire.id,
+    });
+    renderView({
+      activeAnimal: oneParentKid,
+      offspring: [],
+      visibleCoiByAnimalId: new Map([[oneParentKid.id, sparseCoi]]),
+    });
+
+    expect(screen.getByText(/One parent is missing/)).toBeTruthy();
+    expect(screen.queryByText(/Earlier generations are missing/)).toBeNull();
+    expect(screen.queryByText(/Parents are missing/)).toBeNull();
+  });
+
   it('still says parents are missing when an animal has no parents recorded', () => {
     const sparseCoi: CoiAnalysis = {
       ...coi,

@@ -617,6 +617,25 @@ describe('copyTaskAppLink', () => {
 
     expect(harness.deps.notify).toHaveBeenCalledWith(expect.stringContaining('App task link: '));
   });
+
+  it('copies nothing when the app has no base URL', async () => {
+    const harness = makeHarness();
+    const result = hookFor(harness.deps);
+
+    let pending: Promise<void> = Promise.resolve();
+    vi.stubGlobal('window', undefined);
+    try {
+      pending = result.current.copyTaskAppLink(makeTask());
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    await act(async () => {
+      await pending;
+    });
+
+    expect(copyTextWithFallback).not.toHaveBeenCalled();
+    expect(harness.deps.notify).not.toHaveBeenCalled();
+  });
 });
 
 describe('task writes through the hook', () => {
@@ -697,6 +716,22 @@ describe('task writes through the hook', () => {
 
     expect(escalated).toBe(0);
     expect(harness.adapter.saveTasksBatch).not.toHaveBeenCalled();
+  });
+
+  it('returns 0 without a batch write when no chore needs escalation', async () => {
+    const harness = makeHarness();
+    const result = hookFor(harness.deps);
+
+    let escalated = -1;
+    await act(async () => {
+      escalated = await result.current.applySmartTaskEscalations([
+        makeTask({ category: 'Care', dueDateIso: '2099-01-01', priority: 'Normal' }),
+      ]);
+    });
+
+    expect(escalated).toBe(0);
+    expect(harness.adapter.saveTasksBatch).not.toHaveBeenCalled();
+    expect(harness.deps.notify).not.toHaveBeenCalled();
   });
 
   it('returns 0 and reports when the escalation batch write fails', async () => {

@@ -820,7 +820,9 @@ export function AnimalProfileView({
                 {comp?.isIncompleteZeroOutcross
                   ? activeAnimal.sireId && activeAnimal.damId
                     ? 'Inbreeding: 0% only means no shared ancestor was found in the generations this herd records. Earlier generations are missing, so this is not proof they are unrelated.'
-                    : 'Inbreeding: 0% only means no shared ancestor was found in the generations this herd records. Parents are missing, so this is not proof they are unrelated.'
+                    : activeAnimal.sireId || activeAnimal.damId
+                      ? 'Inbreeding: 0% only means no shared ancestor was found in the generations this herd records. One parent is missing, so this is not proof they are unrelated.'
+                      : 'Inbreeding: 0% only means no shared ancestor was found in the generations this herd records. Parents are missing, so this is not proof they are unrelated.'
                   : 'Inbreeding: 0% means the parents are unrelated. A higher number means shared ancestors.'}
               </div>
             </div>
