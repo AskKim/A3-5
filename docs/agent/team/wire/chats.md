@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 14:13 CST — chats (chat: UPDATE-CHECK-STALE-1)
+
+- Did: Fixed UPDATE-CHECK-STALE-1 in the About build stamp: it compares the deployed commit and entry from a cache-busted, network-only build.json, says 'A new version is ready. Reload to update.' when newer, says 'Could not check' on a failed or unreadable check, and reloads onto a fresh address so the panel shows the deployed build id and time. Red-first tests added; tsc, touched tests, verify:gates, build, verify:chunks, verify:bundle-budget and 390/1280 browser looks passed.
+- Ref: Commit 95fcd6048, landed on main as f0d197008 (merge 113775b9b). Deploy runs 781-799 still fail at Run domain unit tests, so the dev site still serves the 12:02 build BgdWjW-J.
+- Do not repeat: The dev site has not published since 12:02 CST because the deploy workflow fails on domain unit tests; that is separate from this fix and needs the red test fixed. Kim should reload the dev app after a green deploy.
+- Chat: UPDATE-CHECK-STALE-1
+
 ### 2026-12-15 13:14 CST — chats (chat: BREED-PICKER-IOS-1)
 
 - Did: Fixed BREED-PICKER-IOS-1: the shared Breed picker on Add Rabbit Record and Bench Quick Add opens from the arrow without focusing the text box, caps at five rows with its own scroll, opens upward when it cannot fit below, stays clear of the dialog footer, keeps the list in view when a keyboard is up, and keeps typed custom-breed save and Escape. Red-first tests added; browser looked at 390x844 with a 300px simulated keyboard inset on both dialogs: five 44px rows visible, list clear of footer, arrow tap left focus off the input.
