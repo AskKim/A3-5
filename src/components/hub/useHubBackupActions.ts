@@ -175,7 +175,7 @@ export function useHubBackupActions({
           await downloadTextFile(filename, outputJson, 'application/json');
           void recordBackupExport('json', filename);
           setBackupFeedback(
-            `Downloaded encrypted ${filename} (${exportSnapshot.animals.length} animals, ${(exportSnapshot.animalPhotos ?? []).length} embedded photos).`
+            `Saved encrypted ${filename} to your browser's Downloads folder (${exportSnapshot.animals.length} animals, ${(exportSnapshot.animalPhotos ?? []).length} embedded photos).`
           );
         } else {
           await downloadTextChunks(
@@ -185,7 +185,7 @@ export function useHubBackupActions({
           );
           void recordBackupExport('json', baseFilename);
           setBackupFeedback(
-            `Downloaded ${baseFilename} (${exportSnapshot.animals.length} animals, ${(exportSnapshot.animalPhotos ?? []).length} embedded photos).`
+            `Saved ${baseFilename} to your browser's Downloads folder (${exportSnapshot.animals.length} animals, ${(exportSnapshot.animalPhotos ?? []).length} embedded photos).`
           );
         }
       } catch (err: unknown) {
@@ -234,7 +234,7 @@ export function useHubBackupActions({
           await downloadTextFile(filename, outputJson, 'application/json');
           void recordBackupExport('json', filename);
           setBackupFeedback(
-            `Downloaded encrypted lightweight records-only JSON (${lightSnapshot.animals.length} animals; full-res photos skipped to preserve tab memory).`
+            `Saved encrypted lightweight records-only JSON to your browser's Downloads folder (${lightSnapshot.animals.length} animals; full-res photos skipped to preserve tab memory).`
           );
         } else {
           await downloadTextChunks(
@@ -244,7 +244,7 @@ export function useHubBackupActions({
           );
           void recordBackupExport('json', baseFilename);
           setBackupFeedback(
-            `Downloaded lightweight records-only JSON (${lightSnapshot.animals.length} animals; full-res photos skipped to preserve tab memory).`
+            `Saved lightweight records-only JSON to your browser's Downloads folder (${lightSnapshot.animals.length} animals; full-res photos skipped to preserve tab memory).`
           );
         }
       } catch (err: unknown) {
@@ -381,13 +381,13 @@ export function useHubBackupActions({
           const filename = `pedigree-photos-${stampSlug}-encrypted.zip`;
           await downloadBinaryFile(filename, finalBytes, 'application/zip');
           setBackupFeedback(
-            `Saved encrypted ${filename} (${archive.photoCount} organized image files across ${archive.animalCount} animals · ${formatByteSizePure(finalBytes.byteLength)}${skippedPhotoNote(archive.skippedPhotoCount)}).`
+            `Saved encrypted ${filename} to your browser's Downloads folder (${archive.photoCount} organized image files across ${archive.animalCount} animals · ${formatByteSizePure(finalBytes.byteLength)}${skippedPhotoNote(archive.skippedPhotoCount)}).`
           );
         } else {
           const archive = await buildPhotosOnlyZipToOpfsTmpOffThread(exportSnapshot);
           await downloadTempOpfsExport(baseFilename, archive, 'application/zip');
           setBackupFeedback(
-            `Saved ${baseFilename} (${archive.photoCount} organized image files across ${archive.animalCount} animals · ${formatByteSizePure(archive.byteSize)}${skippedPhotoNote(archive.skippedPhotoCount)}).`
+            `Saved ${baseFilename} to your browser's Downloads folder (${archive.photoCount} organized image files across ${archive.animalCount} animals · ${formatByteSizePure(archive.byteSize)}${skippedPhotoNote(archive.skippedPhotoCount)}).`
           );
         }
       } catch (err: unknown) {
@@ -418,7 +418,7 @@ export function useHubBackupActions({
         const filename = `pedigree-${stampSlug}.sqlite`;
         await downloadBinaryFile(filename, bytes, 'application/x-sqlite3');
         void recordBackupExport('sqlite', filename);
-        setBackupFeedback(`Downloaded raw SQLite database (${filename}).`);
+        setBackupFeedback(`Saved raw SQLite database to your browser's Downloads folder (${filename}).`);
       } catch (err: unknown) {
         // Surfaced to user via setBackupError.
         setBackupError(err instanceof Error ? err.message : 'Could not export SQLite database.');
@@ -705,7 +705,7 @@ export function useHubBackupActions({
         'text/csv;charset=utf-8'
       );
       setBackupFeedback(
-        `Downloaded ${filename} — ${exportSnapshot.animals.length} animal row(s) as a spreadsheet. A CSV opens in any spreadsheet app but cannot restore the workspace; keep a .JSON or .ZIP backup for that.`
+        `Saved ${filename} to your browser's Downloads folder — ${exportSnapshot.animals.length} animal row(s) as a spreadsheet. A CSV opens in any spreadsheet app but cannot restore the workspace; keep a .JSON or .ZIP backup for that.`
       );
     } catch (err: unknown) {
       // Surfaced to user via setBackupError.

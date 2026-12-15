@@ -159,8 +159,10 @@ export function UnifiedBackupVaultPanel({
           >
             <Archive className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             <span>
-              Cold store ({coldBundlesCount}
-              {archivedAnimalsCount > 0 ? ` · ${archivedAnimalsCount} animals` : ''})
+              Offloaded animals ({coldBundlesCount}
+              {archivedAnimalsCount > 0
+                ? ` · ${archivedAnimalsCount} animal${archivedAnimalsCount === 1 ? '' : 's'}`
+                : ''})
             </span>
           </button>
         </div>

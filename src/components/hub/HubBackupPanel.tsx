@@ -289,8 +289,17 @@ export function HubBackupPanel({
 
     {/* Downloadable Redundant Full-System Archives */}
     <div className="space-y-3">
-      <div className="text-xs font-semibold text-[var(--workspace-muted)]">
-        Downloadable System Archives (Off-Device Storage)
+      <div className="space-y-1">
+        <div className="text-xs font-semibold text-[var(--workspace-muted)]">
+          Downloadable System Archives
+        </div>
+        <p
+          id={`${baseId}-download-destination`}
+          className="text-[11px] text-[var(--workspace-muted)]"
+        >
+          Each file goes to your browser&apos;s Downloads folder. On a phone, open Files → Downloads
+          to find it. Copy the file to another device or drive for a copy off this phone.
+        </p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">

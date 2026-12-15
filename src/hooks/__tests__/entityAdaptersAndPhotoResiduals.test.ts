@@ -913,7 +913,7 @@ describe('opfs cold-store offload wrappers', () => {
       await expect(result.current.offloadAnimalsToColdStore(['a1'])).resolves.toBeNull();
     });
     expect(deps.notify).toHaveBeenCalledWith(
-      'The cold store is not available in this browser. Animals remain in the local Archived tab.'
+      'This browser cannot store offloaded animals. Animals remain in the local Archived tab.'
     );
   });
 
