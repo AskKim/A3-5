@@ -121,7 +121,14 @@ describe('SpeciesShowsList', () => {
     expect(props.onEditShow).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove Spring ARBA Show' }));
-    expect(props.onDeleteShow).toHaveBeenCalledWith('s1');
+    expect(props.onDeleteShow).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert').textContent).toContain('keep the show instead.');
+
+    cleanup();
+    const emptyProps = showsProps();
+    render(<SpeciesShowsList {...emptyProps} shows={[show({ results: [], notes: '' })]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Spring ARBA Show' }));
+    expect(emptyProps.onDeleteShow).toHaveBeenCalledWith('s1');
   });
 
   it('names an entry the herd no longer holds instead of leaving the row blank', () => {
