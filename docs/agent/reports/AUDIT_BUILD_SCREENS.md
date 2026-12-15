@@ -43,10 +43,13 @@ the Admin room worked and the Storage Stress page was absent. The page has since
    species card and pulse strip) now shows the Judge's Notebook door whenever the `judge` module is
    on, under default settings and with no judging records. Clicking it opens the screen's own
    activation page with the Enable button. Measured in the audit build with `judge` active in the
-   browser-local override at 390 and 1280: button shown, no sideways scroll, no page error.
-3. **The audit sweep's reach into the Notebook is not written down.** The plan's U2 row says the audit
-   run measured `judge`. This run could not reach it on default settings, so the sweep must be doing
-   something the row does not name.
+   browser-local override at 390 and 1280: button shown, no sideways scroll, no page error. Re-checked
+   2026-12-15 on `4bd14acb` with 6 screenshots under
+   `docs/agent/state/unreachable-u5-2026-12-15/`; state page
+   `docs/agent/state/unreachable-u5-2026-12-15.md`.
+3. **The audit sweep's reach into the Notebook is written down (U6).** The sweep opens `judge`
+   through Rabbit Hub; `scripts/fixtures/reflow-seed.json` sets `enableJudgeNotebook: true`, and since
+   U5 the door no longer needs that switch, so the door is also there under default settings.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
