@@ -79,8 +79,8 @@ contain the word "budget":
 As printed on 2026-12-15 (the numbers move; the shape does not):
 
 ```
-[verify:chunks] dev preview budget — 118 chunks, 674 edges, 132 precache entries / 4439 KiB; boot stays 29 chunks and 1213 KiB + 4 KiB allowance
-[verify:chunks] budget — 117 chunks, 674 static edges, largest code chunk 373 KiB ..., precache 132 entries / 4397 KiB ... boot 26 chunks / 1200 KiB
+[verify:chunks] dev preview budget — 117 chunks, 674 edges, 132 precache entries / 4439 KiB; boot stays 29 chunks and 1213 KiB + 4 KiB allowance
+[verify:chunks] budget — 117 chunks, 674 static edges, largest code chunk 373 KiB ..., precache 132 entries / 4406 KiB ... boot 26 chunks / 1201 KiB
 ```
 
 The first line is the **ceiling** block read out of `scripts/chunk-budget.json`. The second is the
