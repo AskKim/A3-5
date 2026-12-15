@@ -158,7 +158,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Record which shape findings a gate can prove and which need an owner, so the next run repeats only the safe kind.",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 5,
+    openSteps: 4,
     claimedBy: null,
     claimState: "free",
   },
