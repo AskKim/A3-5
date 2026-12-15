@@ -18,11 +18,23 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
-### 2026-12-14 20:08 CST — bo
+### 2026-12-14 20:09 CST — bo
 
 - Did: Fixed the red Deploy to GitHub Pages run 49439715549 on tip 35b5afa0a: the hidden-boot fixture's dist/assets was never in git (.gitignore ignores every dist/), so verifyHiddenBoot.test.ts now writes its two chunks into a temp directory in beforeAll; the same clean-checkout run found a stale restore-sentence assertion, now pinned to the app's sentence; clean clone of 99fcc5999 failed 5 tests, clean clone of 50ebe565e passed 7805; commit 50ebe565e
 - Ref: Nothing; the deploy files, budgets and keep-off list are untouched
 - Do not repeat: The next Deploy to GitHub Pages run on main, to confirm the job is green again
+
+### 2026-12-14 20:04 CST — bo
+
+- Did: Fixed the red CI unit-test baseline on main (35b29e4c6, 35b5afa0a, 65e35b115): all four verifyHiddenBoot tests failed with ENOENT because commit 16b939aff's fixture assets under scripts/fixtures/hidden-boot-eager/dist/assets/ were ignored by .gitignore dist/ and never committed. Added a narrow .gitignore exception and committed both chunks in 46ae75784; the baseline now runs 7,787 tests with none failed.
+- Ref: commit 46ae75784 (state page 8b4cd569f) merged as 23380296f on main; state page docs/agent/state/ci-unit-test-baseline-hidden-boot-fixture-2026-12-15.md.
+- Do not repeat: Do not list these tests in known-red-tests.json; that list stays empty. A fixture under dist/, build/ or coverage/ needs an explicit ignore exception or it will vanish from CI again. Nothing waits on Kim.
+
+### 2026-12-14 19:55 CST — bo
+
+- Did: Settled the dev preview precache count: it is 132, not the 134 the devPreview block recorded and not 133. Lowered devPreview.precacheEntries 134 to 132 in scripts/chunk-budget.json with a precacheEntriesReason, left precacheKiB at 4439 and raised nothing. Rebuilt 8bd4b97f5 (the commit that wrote 134) and it makes 134 entries, so the record was true then; rebuilt origin/main 084655997 and it makes 132. Two entries left: import-export/index.html, excluded by 2a23169d9, and one net entry from the chunk set moving (hidden modules out, new lazy chunks in, deviceCapabilityDetector now two chunks). MEASURING.md's printed ceiling line now shows 132; state page docs/agent/state/precache-count-132-2026-12-15.md.
+- Ref: Commit a765c42af. Proof: npm run verify:bundle-budget dev preview 132 entries / 4397 KiB of the 134 / 4439 ceiling before the edit and of the 132 / 4439 ceiling after, keeper 130 / 4391 of 132 / 4488 both times; npm run build prints precache 130 entries; npx tsc --noEmit clean; npm run verify:gates PASS. No gate, allowlist, prompt, scorecard, deploy file or keep-off entry touched.
+- Do not repeat: Kim: nothing from her for this landing. Two things recorded and not fixed: the build emits deviceCapabilityDetector as two chunks and both are precached; the devPreview chunkCount record (118 against 117 measured) and boot record (29 against 26) still carry slack and were left alone.
 
 ### 2026-12-14 19:52 CST — bo
 
