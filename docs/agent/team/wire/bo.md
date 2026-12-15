@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 11:59 CST — bo
+
+- Did: docs: added the one-place Recap rule page docs/agent/rules/RECAP.md and pointed the reading map, the new-assistant starter, the team README and the docs indexes at it and RECAP_TEMPLATE.md
+- Ref: when the owner or any teammate asks any assistant for a recap, the answer is a Recap in the exact shape of docs/agent/team/RECAP_TEMPLATE.md, written from repo and chats, saved as its own doc artifact before sending, newest two kept newest first
+- Do not repeat: nothing
+
 ### 2026-12-15 11:47 CST — bo
 
 - Did: Finished idle job 6 (no code, gate, ceiling or count changed): measured the Add Animal form on the production keeper build at 1280 × 900 and 390 × 844 in headless Chromium from the production build served at 127.0.0.1:3011 (base /, keeper direction). Row 1: 82 unique Tab stops at 1280 wide, 0 invisible; Breed opens a 57-option list and makes 59 Tab presses to leave. Row 2: focus opens on Close modal; failed save focuses Animal Name * with the alert; Esc, Cancel, X and add return focus to Add Rabbit. Row 3: same 82 stops at 390 wide; keyboard-open emulation (390 × 514) leaves focused lower fields Dam (Doe), Sire (Buck), Weight (decimal lbs) and Cage / Pen Location behind the footer; Chromium AX tree gives dialog name Register Rabbit vs heading Add Rabbit Record, Breed as combobox plus button, Birth Date as four controls with doubled names. 17 screenshots.

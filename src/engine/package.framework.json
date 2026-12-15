@@ -56,6 +56,10 @@
       "types": "./src/utils/useSpeciesReset.ts",
       "import": "./src/utils/useSpeciesReset.ts"
     },
+    "./react/useActionNotice": {
+      "types": "./src/utils/useActionNotice.ts",
+      "import": "./src/utils/useActionNotice.ts"
+    },
     "./react/lazyRoute": {
       "types": "./src/utils/lazyRoute.tsx",
       "import": "./src/utils/lazyRoute.tsx"

@@ -222,6 +222,31 @@ describe('BreedingScreen pairing logger', () => {
     ).toBe('none');
   });
 
+  it('confirms a logged pairing beside the log button in the success colour', async () => {
+    const onLogBreeding = vi.fn(async (_params: LogParams): Promise<boolean> => true);
+    renderScreen({ onLogBreeding });
+    fireEvent.change(screen.getByLabelText(`Sire (${profile.maleLabel})`), {
+      target: { value: sire.id },
+    });
+    fireEvent.change(screen.getByLabelText(`Dam (${profile.femaleLabel})`), {
+      target: { value: dam.id },
+    });
+    fireEvent.change(screen.getByLabelText('Breeding Date'), {
+      target: { value: '2026-05-01' },
+    });
+    const logButton = screen.getByRole('button', { name: `Log ${profile.name} Breeding` });
+    fireEvent.click(logButton);
+
+    await waitFor(() => expect(onLogBreeding).toHaveBeenCalledTimes(1));
+    const notice = await screen.findByRole('status');
+    expect(notice.textContent).toContain('Logged');
+    expect(notice.textContent).toContain(sire.name);
+    expect(notice.textContent).toContain(dam.name);
+    expect(notice.getAttribute('data-notice-tone')).toBe('success');
+    expect(notice.className).not.toMatch(/terracotta|danger/);
+    expect(notice.closest('form')?.contains(logButton)).toBe(true);
+  });
+
   it('keeps the notes when the importer refuses to save the pairing', async () => {
     const onLogBreeding = vi.fn(async (_params: LogParams) => false);
     renderScreen({ onLogBreeding });

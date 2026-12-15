@@ -262,7 +262,14 @@ describe('BenchScreen entry drafts', () => {
       notes: 'Bright eyes',
     });
     await waitFor(() => expect(screen.getAllByText('Juniper').length).toBeGreaterThan(0));
-    expect(screen.getByRole('status').textContent).toContain('Logged Maple: Weight 2.2 kg');
+    const notice = screen.getByRole('status');
+    expect(notice.textContent).toContain('Saved');
+    expect(notice.textContent).toContain('Maple');
+    expect(notice.textContent).toContain('Weight 2.2 kg');
+    expect(notice.getAttribute('data-notice-tone')).toBe('success');
+    expect(notice.className).not.toMatch(/terracotta|danger/);
+    const saveButton = await screen.findByRole('button', { name: /Save & Next Cage/ });
+    expect(notice.closest('form')?.contains(saveButton)).toBe(true);
     expect(document.body.textContent).toMatch(/1 \/ 3 logged this session \(33%\)/);
     expect(screen.getAllByText('Weight 2.2 kg').length).toBeGreaterThan(0);
   });
@@ -280,7 +287,12 @@ describe('BenchScreen entry drafts', () => {
   });
 
   it('sends a BCS preset, a custom score and a nail trim', async () => {
-    const { onCommitEntry } = renderBench();
+    const onCommitEntry = vi.fn(async (draft: { animalId: string }) => ({
+      ok: true,
+      animalId: draft.animalId,
+      summary: ['BCS 5', 'Nail Trim'],
+    }));
+    renderBench({ onCommitEntry });
     fireEvent.click(screen.getByRole('button', { name: 'BCS' }));
     const presets = screen.getByRole('group', { name: 'BCS quick presets' });
     fireEvent.click(within(presets).getByRole('button', { name: '5' }));
@@ -295,6 +307,12 @@ describe('BenchScreen entry drafts', () => {
       bodyConditionScore: 5,
       nailTrimDone: true,
     });
+    const notice = screen.getByRole('status');
+    expect(notice.textContent).toContain('Saved');
+    expect(notice.textContent).toContain('Maple');
+    expect(notice.textContent).toContain('Nail Trim');
+    expect(notice.getAttribute('data-notice-tone')).toBe('success');
+    expect(notice.className).not.toMatch(/terracotta|danger/);
   });
 
   it('says the quick presets are the 1–5 scale and Custom is for another scale', () => {

@@ -20,6 +20,8 @@ import { SpeciesBreedingsBlock as SpeciesBreedingsBlock } from './speciesDashboa
 import { SpeciesCagesHeader as SpeciesCagesHeader } from './speciesDashboard/SpeciesCagesHeader';
 import { SpeciesCagesList as SpeciesCagesList } from './speciesDashboard/SpeciesCagesList';
 import { SaveFailureNotice as SaveFailureNotice } from './SaveFailureNotice';
+import { ActionNotice as ActionNotice } from './ActionNotice';
+import { useActionNotice as useActionNotice } from '../utils/useActionNotice';
 import { SpeciesTaskListPrintButton as SpeciesTaskListPrintButton } from './speciesDashboard/SpeciesTaskListPrintButton';
 import { SpeciesFeedBlock as SpeciesFeedBlock } from './speciesDashboard/SpeciesFeedBlock';
 import { BirthCheckoffTray as BirthCheckoffTray, TaskQuickCheckoff as TaskQuickCheckoff } from './speciesDashboard/TaskCheckoffTray';
@@ -27,7 +29,7 @@ import { TaskRowActions as TaskRowActions, TaskRowHeader as TaskRowHeader } from
 import { bindSpeciesDashboardActions as bindSpeciesDashboardActions } from './speciesDashboardStoreProps';
 import { isAppRouteEnabled as isAppRouteEnabled } from '@app/ModuleHider';
 import { ArrowDown as ArrowDown, ArrowUp as ArrowUp, ArrowUpToLine as ArrowUpToLine, GanttChart as GanttChart, GripVertical as GripVertical, List as List, Plus as Plus } from 'lucide-react';
-import React, { Suspense as Suspense } from 'react';
+import React, { Suspense as Suspense, useEffect as useEffect, useMemo as useMemo, useRef as useRef, useState as useState } from 'react';
 // Type-only on purpose: importing the two empty-conflict stubs as values made this module and
 // `SpeciesDashboardScreen` import each other at runtime.
 import type { SpeciesDashboardScreenProps } from './SpeciesDashboardScreen';
@@ -181,6 +183,54 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
   const visibleBlockIds = blockIds.filter(
     (blockId) => blockId !== 'tasks' || isAppRouteEnabled('tasks')
   );
+  const { taskFilter, taskViewMode, taskToggleLock, visibleTasks } = deps;
+  const [heldDoneTasks, setHeldDoneTasks] = useState<Record<string, SpeciesHubBlockDeps['visibleTasks'][number]>>({});
+  const [releasedDoneTaskIds, setReleasedDoneTaskIds] = useState<Set<string>>(new Set());
+  const [taskNoticeTaskId, setTaskNoticeTaskId] = useState<string | null>(null);
+  const heldDoneTasksRef = useRef(heldDoneTasks);
+  heldDoneTasksRef.current = heldDoneTasks;
+  const taskNotice = useActionNotice({
+    paused: taskNoticeTaskId ? taskToggleLock.isKeyLocked(taskNoticeTaskId) : false,
+  });
+  const displayTasks = useMemo(() => {
+    const held = Object.values(heldDoneTasks);
+    if (taskFilter !== 'open') return visibleTasks;
+    const openVisible = visibleTasks.filter((task) => !releasedDoneTaskIds.has(task.id));
+    if (held.length === 0) return openVisible;
+    const visibleIds = new Set(openVisible.map((task) => task.id));
+    return [...openVisible, ...held.filter((task) => !visibleIds.has(task.id))];
+  }, [visibleTasks, heldDoneTasks, releasedDoneTaskIds, taskFilter]);
+  // A filter or view change re-sorts the list: the held row may leave now.
+  useEffect(() => {
+    const heldIds = Object.keys(heldDoneTasksRef.current);
+    if (heldIds.length > 0) {
+      setReleasedDoneTaskIds((prev) => {
+        const next = new Set(prev);
+        heldIds.forEach((id) => next.add(id));
+        return next;
+      });
+    }
+    setHeldDoneTasks({});
+    setTaskNoticeTaskId(null);
+    taskNotice.dismiss();
+  }, [taskFilter, taskViewMode, taskNotice.dismiss]);
+  // The row stays until its confirmation has been seen (or dismissed).
+  useEffect(() => {
+    if (taskNotice.notice || !taskNoticeTaskId) return;
+    setHeldDoneTasks((prev) => {
+      if (!(taskNoticeTaskId in prev)) return prev;
+      const next = { ...prev };
+      delete next[taskNoticeTaskId];
+      return next;
+    });
+    setReleasedDoneTaskIds((prev) => {
+      if (prev.has(taskNoticeTaskId)) return prev;
+      const next = new Set(prev);
+      next.add(taskNoticeTaskId);
+      return next;
+    });
+    setTaskNoticeTaskId(null);
+  }, [taskNotice.notice, taskNoticeTaskId]);
   return visibleBlockIds.map((blockId, index) => {
     const {
       activeBirthCheckoffTaskId,
@@ -556,7 +606,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                         />
                       </Suspense>
                     </RouteErrorBoundary>
-                  ) : visibleTasks.length === 0 ? (
+                  ) : displayTasks.length === 0 ? (
                     <p className="text-sm text-[var(--workspace-muted)] py-3">
                       {taskFilter === 'open'
                         ? `All ${speciesProfile.name.toLowerCase()} chores are caught up.`
@@ -564,7 +614,8 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                     </p>
                   ) : (
                     <div className="divide-y divide-[var(--workspace-border)]">
-                      {visibleTasks.map((t) => {
+                      {displayTasks.map((baseTask) => {
+                        const t = heldDoneTasks[baseTask.id] ?? baseTask;
                         const isOverdue = !t.completed && t.dueDateIso && t.dueDateIso < today;
                         const isHighlighted = highlightedTaskId === t.id;
                         const displayTitle = formatSystemTaskTitle(t, settings.calendarSync, {
@@ -607,9 +658,45 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                 )}
                                 onToggleComplete={() => {
                                   if (isHighlighted) store.setHighlightedTaskId(null);
-                                  void taskToggleLock.runKeyLocked(t.id, () =>
-                                    store.toggleTaskCompleted(t)
-                                  );
+                                  void taskToggleLock.runKeyLocked(t.id, async () => {
+                                    const wasDone = t.completed;
+                                    const res = await store.toggleTaskCompleted(t);
+                                    if (res === false) {
+                                      setTaskNoticeTaskId(t.id);
+                                      taskNotice.showError(
+                                        `Could not ${wasDone ? 'reopen' : 'mark'} "${displayTitle}"${wasDone ? '' : ' done'}. It was not saved.`
+                                      );
+                                      return;
+                                    }
+                                    if (wasDone) {
+                                      setHeldDoneTasks((prev) => {
+                                        const next = { ...prev };
+                                        delete next[t.id];
+                                        return next;
+                                      });
+                                      setReleasedDoneTaskIds((prev) => {
+                                        if (!prev.has(t.id)) return prev;
+                                        const next = new Set(prev);
+                                        next.delete(t.id);
+                                        return next;
+                                      });
+                                      setTaskNoticeTaskId(null);
+                                      taskNotice.dismiss();
+                                      return;
+                                    }
+                                    setReleasedDoneTaskIds((prev) => {
+                                      if (!prev.has(t.id)) return prev;
+                                      const next = new Set(prev);
+                                      next.delete(t.id);
+                                      return next;
+                                    });
+                                    setHeldDoneTasks((prev) => ({
+                                      ...prev,
+                                      [t.id]: { ...t, completed: true },
+                                    }));
+                                    setTaskNoticeTaskId(t.id);
+                                    taskNotice.showSuccess(`Done: ${displayTitle}.`);
+                                  });
                                 }}
                                 onOpenAnimal={onOpenAnimal}
                                 onDismissHighlight={() => store.setHighlightedTaskId(null)}
@@ -652,14 +739,14 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                 }
                               />
                               <TaskRowActions
-                                task={t}
+                                task={baseTask}
                                 displayTitle={displayTitle}
                                 onExport={
-                                  t.dueDateIso && isAppRouteEnabled('ics-calendar')
-                                    ? () => onExportTaskToCalendar(t)
+                                  baseTask.dueDateIso && isAppRouteEnabled('ics-calendar')
+                                    ? () => onExportTaskToCalendar(baseTask)
                                     : undefined
                                 }
-                                onCopyAppLink={() => void store.copyTaskAppLink(t)}
+                                onCopyAppLink={() => void store.copyTaskAppLink(baseTask)}
                                 onDelete={() => {
                                   if (activeBirthCheckoffTaskId === t.id) {
                                     setActiveBirthCheckoffTaskId(null);
@@ -668,6 +755,11 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                 }}
                               />
                             </div>
+
+                            <ActionNotice
+                              notice={taskNoticeTaskId === t.id ? taskNotice.notice : null}
+                              onDismiss={taskNotice.dismiss}
+                            />
 
                             {isBirthTrayOpen && (
                               <BirthCheckoffTray
@@ -695,9 +787,37 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                       Math.round(Number(quickStillbornCount) || 0)
                                     ),
                                     shiftPostBirthTasks: quickShiftPostBirth,
+                                    suppressStatusMessage: true,
                                   });
                                   if (res !== false) {
                                     setActiveBirthCheckoffTaskId(null);
+                                    const live = Math.max(
+                                      0,
+                                      Math.round(Number(quickLiveCount) || 0)
+                                    );
+                                    const stillborn = Math.max(
+                                      0,
+                                      Math.round(Number(quickStillbornCount) || 0)
+                                    );
+                                    setReleasedDoneTaskIds((prev) => {
+                                      if (!prev.has(t.id)) return prev;
+                                      const next = new Set(prev);
+                                      next.delete(t.id);
+                                      return next;
+                                    });
+                                    setHeldDoneTasks((prev) => ({
+                                      ...prev,
+                                      [t.id]: { ...t, completed: true },
+                                    }));
+                                    setTaskNoticeTaskId(t.id);
+                                    taskNotice.showSuccess(
+                                      `Saved ${live} live / ${stillborn} stillborn for ${linkedBreeding?.damName ?? 'the dam'}.`
+                                    );
+                                  } else {
+                                    setTaskNoticeTaskId(t.id);
+                                    taskNotice.showError(
+                                      `Could not save the ${speciesProfile.birthEventLabel.toLowerCase()} for ${linkedBreeding?.damName ?? 'the dam'}. The tray is still open.`
+                                    );
                                   }
                                 });}}
                                 onCancel={() => setActiveBirthCheckoffTaskId(null)}
