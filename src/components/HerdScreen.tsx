@@ -1375,14 +1375,19 @@ export function HerdScreen({
                 </ModuleOwned>
               )}
 
-              <button
-                type="button"
-                onClick={beginAddAnimal}
-                className="min-h-[42px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
-              >
-                <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Add {speciesProfile.name}</span>
-              </button>
+              {/* An empty herd already shows its own Register First door in the list card; a
+                  second Add button here only repeats the same form. The empty Archived view keeps
+                  this toolbar button because its card has no Register First door. */}
+              {!(animals.length === 0 && statusFilter !== 'Archived') && (
+                <button
+                  type="button"
+                  onClick={beginAddAnimal}
+                  className="min-h-[42px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                >
+                  <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Add {speciesProfile.name}</span>
+                </button>
+              )}
             </div>
           </div>
 

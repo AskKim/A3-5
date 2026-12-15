@@ -556,6 +556,22 @@ describe('HerdScreen animal-page show honors', () => {
     expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
     expect(screen.getByText('No rabbit in your herd yet. Add the first one to start.')).toBeTruthy();
   });
+
+  it('keeps one add door on an empty herd: no toolbar Add button beside Register First', () => {
+    renderHerd({ animals: [] });
+
+    expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Add Rabbit/ })).toBeNull();
+  });
+
+  it('keeps the toolbar Add button when the empty herd is showing Archived', () => {
+    renderHerd({ animals: [] });
+
+    fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Archived' } });
+
+    expect(screen.queryByRole('button', { name: 'Register First Rabbit' })).toBeNull();
+    expect(screen.getByRole('button', { name: /Add Rabbit/ })).toBeTruthy();
+  });
 });
 
 describe('HerdScreen animal-page conflict actions', () => {
