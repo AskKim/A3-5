@@ -11,7 +11,7 @@ An empty state is what a screen or panel shows when it has nothing to list. A go
 
 I changed no code, no gate, no ceiling and no count. This is a look-and-record job.
 
-**The count so far:** 9 empty states on 3 screens. 1 fails.
+**The count so far:** 11 empty states on 4 screens. 1 fails.
 
 ### Herd
 
@@ -45,6 +45,15 @@ Reached on a fresh Rabbit-only workspace, Breeding. No animal is saved for these
 
 **Not reached:** the branch that would say `No Master Task List chores are set up for this species yet.` I removed every milestone in `Edit Rabbit Schedule, Weight Unit & Milestones` and saved; the preview still listed chores. The generator always adds a weaning chore when `weanDaysAfterBirth > 0`, and the editor's minimum wean age is 1 day, so this sentence is dead code in the shipped UI. It is not counted.
 
+### Kindling
+
+Reached on a fresh Rabbit-only workspace, Breeding, then the `Rabbit Breeding & Kindling Ledger` panel. The second state has one pairing logged through the logger.
+
+| # | State and how I reached it | Exact words on screen | Verdict | Screenshots |
+| --- | --- | --- | --- | --- |
+| 10 | Ledger empty: fresh workspace, Breeding, ledger `(0)`. | `No rabbit pairings recorded yet. Use the pairing logger above to log the first pairing.` | **Pass.** Names the cause and points to the logger above. | [390](../state/empty-states-2026-12-15/11-kindling-ledger-empty-390.png) · [1280](../state/empty-states-2026-12-15/11-kindling-ledger-empty-1280.png) |
+| 11 | Ledger filter no match: one pairing saved, ledger search `zzz`. | `No rabbit pairings matched your filter.` + `Reset Ledger Filter` | **Pass.** Names the filter and gives a reset button. | [390](../state/empty-states-2026-12-15/12-kindling-ledger-filter-no-match-390.png) · [1280](../state/empty-states-2026-12-15/12-kindling-ledger-filter-no-match-1280.png) |
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 ### Method
@@ -57,7 +66,7 @@ Reached on a fresh Rabbit-only workspace, Breeding. No animal is saved for these
 - Module overrides: browser-local `pedigree.dev.moduleStatusOverrides.v1` set to `shows`, `e-legs`, `reports`, `economics`, `admin` active. Settings also turns `calendar` active. Economics turns `youth-4h-books` active and leaves `youth-ffa-books` hidden.
 - Navigation: client-side `history.pushState({pedigreeRoute: r}, '', pathname)` plus a `popstate` event. Full reloads on hidden routes were avoided because they can trip the startup crash-loop guard.
 - One Doe is saved through the real Add Rabbit form for states that need a record. No fixture or direct store write is used.
-- Source anchors: `src/components/herd/HerdListCard.tsx` (empty herd, filter and search copy), `src/components/HerdScreen.tsx` (status select and filter chips), `src/components/herd/HerdCareJournal.tsx` (care journal), `src/components/herd/AnimalProfileView.tsx` (breeding panel and `Unknown / Foundation` parent slots), `src/components/breeding/PairingLoggerSection.tsx` (empty-herd note and chore hint), `src/domain/taskMaster.ts` (the always-on weaning chore that makes the no-milestones hint unreachable).
+- Source anchors: `src/components/herd/HerdListCard.tsx` (empty herd, filter and search copy), `src/components/HerdScreen.tsx` (status select and filter chips), `src/components/herd/HerdCareJournal.tsx` (care journal), `src/components/herd/AnimalProfileView.tsx` (breeding panel and `Unknown / Foundation` parent slots), `src/components/breeding/PairingLoggerSection.tsx` (empty-herd note and chore hint), `src/domain/taskMaster.ts` (the always-on weaning chore that makes the no-milestones hint unreachable), `src/components/breeding/BreedingLedgerSection.tsx` (ledger empty and filtered copy).
 
 ### Counts
 
@@ -66,4 +75,5 @@ Reached on a fresh Rabbit-only workspace, Breeding. No animal is saved for these
 | Herd | 4 | 4 | 0 |
 | Animal record | 3 | 2 | 1 |
 | Breeding | 2 | 2 | 0 |
-| **Total so far** | **9** | **8** | **1** |
+| Kindling | 2 | 2 | 0 |
+| **Total so far** | **11** | **10** | **1** |
