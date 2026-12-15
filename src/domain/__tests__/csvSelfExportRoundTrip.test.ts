@@ -8,8 +8,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import { parseBooleanCell, parseCurrencyToCents } from '@engine/codecs/archiveAndCsvUtils';
-import { exportAnimalsCsv } from '../csvExport';
-import { resolveCsvColumnAssignments } from '../importers/csvColumnMapper';
+import { exportAnimalsCsv, HERD_ROSTER_CSV_HEADERS } from '../csvExport';
+import {
+  CSV_REBUILT_COLUMN_REASONS,
+  resolveCsvColumnAssignments,
+} from '../importers/csvColumnMapper';
 import { UniversalPedigreeImporter } from '../importers/universalPedigreeImporter';
 import { parseWeightInputToGrams } from '../models';
 import { makeAnimal, makeEmptySnapshot, makeSettings } from './testFixtures';
@@ -50,6 +53,7 @@ describe('the herd CSV the app writes can be read back', () => {
       needsAttention: true,
       rufusLevel: 'High',
       notes: 'line one\nline two, with comma',
+      updatedAt: '2026-11-04T12:34:56.789Z',
     });
 
     const preview = importExportedCsv(
@@ -78,6 +82,7 @@ describe('the herd CSV the app writes can be read back', () => {
     expect(importedChild!.needsAttention).toBe(true);
     expect(importedChild!.rufusLevel).toBe('High');
     expect(importedChild!.notes).toBe('line one\nline two, with comma');
+    expect(importedChild!.updatedAt).toBe('2026-11-04T12:34:56.789Z');
   });
 
   it('keeps the carrier flags a herd left with when it comes back', () => {
@@ -106,7 +111,7 @@ describe('the herd CSV the app writes can be read back', () => {
     ]);
   });
 
-  it('maps every data column the export writes, leaving only derived bookkeeping unmapped', () => {
+  it('maps every roster export column and marks only the rebuilt ones', () => {
     const csv = exportAnimalsCsv(
       [makeAnimal('a-1', { name: 'Daisy', tattoo: 'D-1', registrationNumber: 'REG-1' })],
       [],
@@ -123,12 +128,47 @@ describe('the herd CSV the app writes can be read back', () => {
     expect(resolution.columns.find((c) => c.header === 'Weight_Grams')?.assignedField).toBe(
       'weightGrams'
     );
-    // The three carrier columns are record data and are mapped. What stays unmapped is derived or
-    // bookkeeping: the lineage line is recomputed from the pedigree, the photo count and file name
-    // come from the photos, and the update stamp belongs to the import that reads the file.
-    expect(resolution.unmappedColumns.sort()).toEqual(
-      ['Lineage_Potential_Carriers', 'Photo_Count', 'Primary_Photo_File', 'Updated_At_UTC'].sort()
+    expect(resolution.columns.find((c) => c.header === 'Updated_At_UTC')?.assignedField).toBe(
+      'updatedAt'
     );
+    // CSV-ROUNDTRIP-1: the three derived columns are recognised and marked as rebuilt by the app,
+    // not left in the unmapped list.
+    expect(resolution.unmappedColumns).toEqual([]);
+    expect(resolution.rebuiltColumns.sort()).toEqual(
+      ['Lineage_Potential_Carriers', 'Photo_Count', 'Primary_Photo_File'].sort()
+    );
+  });
+});
+
+describe('CSV-ROUNDTRIP-1: every roster export column is imported or explicitly rebuilt', () => {
+  it('accounts for every header the roster export writes', () => {
+    const resolution = resolveCsvColumnAssignments([...HERD_ROSTER_CSV_HEADERS], []);
+    const unaccounted: string[] = [];
+    for (const header of HERD_ROSTER_CSV_HEADERS) {
+      const column = resolution.columns.find((c) => c.header === header);
+      if (!column) {
+        unaccounted.push(`${header}: missing from the mapper`);
+        continue;
+      }
+      if (column.assignedField) continue;
+      const reason = column.rebuiltByApp ?? CSV_REBUILT_COLUMN_REASONS[column.normalizedKey];
+      if (!reason || !reason.trim()) {
+        unaccounted.push(`${header}: no importer and no stated rebuild reason`);
+      }
+    }
+    expect(unaccounted).toEqual([]);
+    expect(HERD_ROSTER_CSV_HEADERS).toHaveLength(41);
+  });
+
+  it('fails a new export column that has neither an importer nor a stated rebuild reason', () => {
+    const headersWithNewColumn = [...HERD_ROSTER_CSV_HEADERS, 'New_Export_Column_With_No_Importer'];
+    const resolution = resolveCsvColumnAssignments(headersWithNewColumn, []);
+    const newColumn = resolution.columns.find(
+      (c) => c.header === 'New_Export_Column_With_No_Importer'
+    );
+    expect(newColumn?.assignedField).toBe('');
+    expect(newColumn?.rebuiltByApp).toBeUndefined();
+    expect(resolution.unmappedColumns).toContain('New_Export_Column_With_No_Importer');
   });
 });
 

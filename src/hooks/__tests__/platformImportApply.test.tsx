@@ -25,7 +25,10 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AnimalPhoto, BreedingRecord, CareLog, SpeciesProfile } from '../../domain/models';
 import type { PlatformImportPreview } from '../../domain/importers/importerTypes';
+import { HERD_ROSTER_CSV_HEADERS, exportAnimalsCsv } from '../../domain/csvExport';
+import { resolveCsvColumnAssignments } from '../../domain/importers/csvColumnMapper';
 import { UniversalPedigreeImporter } from '../../domain/importers/csvPedigreeImporter';
+import { parseDelimitedTable } from '@engine/codecs/archiveAndCsvUtils';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import { useWorkspaceStore } from '../useWorkspaceStore';
 import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
@@ -334,4 +337,75 @@ describe('Applying a platform import preview', () => {
     expect(view.result.current.activeSpeciesName).toBe('Goat');
     expect(view.result.current.snapshot?.speciesProfiles[0].sortOrder).toBe(0);
   });
+});
+
+describe('CSV-ROUNDTRIP-1: the app’s own roster export imported back whole', () => {
+  it('matches every column animal by animal after a real 293-animal export merges into an empty workspace', async () => {
+    const text = fs.readFileSync(path.join(process.cwd(), 'proof/herd-roster-export.csv'), 'utf8');
+    const source = parseDelimitedTable(text);
+    expect(source.headers).toEqual([...HERD_ROSTER_CSV_HEADERS]);
+    expect(source.rows).toHaveLength(293);
+
+    const resolution = resolveCsvColumnAssignments(source.headers, source.rows);
+    expect(resolution.unmappedColumns).toEqual([]);
+    expect(resolution.rebuiltColumns.sort()).toEqual(
+      ['Lineage_Potential_Carriers', 'Photo_Count', 'Primary_Photo_File'].sort()
+    );
+
+    const preview = UniversalPedigreeImporter.parse(
+      [{ fileName: 'herd-roster-export.csv', bytes: new TextEncoder().encode(text) }],
+      makeEmptySnapshot(),
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+    expect(preview.animals).toHaveLength(293);
+    expect(preview.parentLinksResolved).toBe(298);
+
+    const { view } = await bootStore();
+    await act(async () => {
+      await view.result.current.applyPlatformImportPreview(preview);
+    });
+    const stored = view.result.current.snapshot;
+    expect(stored?.animals).toHaveLength(293);
+    expect(stored?.animals.filter((animal) => animal.archived)).toHaveLength(282);
+
+    // Re-export the stored herd with the app's own writer and compare every column of every animal
+    // against the file that came in. The three rebuilt columns have their documented values:
+    // lineage is recomputed from the same pedigree, and the photo count/file come from the photo
+    // records, which do not travel in a CSV (the source file had one photo: NZR-301 / 1 /
+    // rabbit-sample-photo.png, so those two cells are the only expected differences).
+    const reexported = exportAnimalsCsv(
+      stored!.animals,
+      stored!.speciesProfiles,
+      stored!.settings,
+      undefined,
+      stored!.animalPhotos ?? []
+    );
+    const out = parseDelimitedTable(reexported);
+    expect(out.headers).toEqual([...HERD_ROSTER_CSV_HEADERS]);
+    const rowKey = (row: Record<string, string>) =>
+      `${row.Species}|${row.Tattoo_ID}|${row.Name}`;
+    const outByKey = new Map(out.rows.map((row) => [rowKey(row), row]));
+    const mismatches: string[] = [];
+    for (const sourceRow of source.rows) {
+      const outRow = outByKey.get(rowKey(sourceRow));
+      if (!outRow) {
+        mismatches.push(`${rowKey(sourceRow)}: missing after merge`);
+        continue;
+      }
+      for (const header of HERD_ROSTER_CSV_HEADERS) {
+        const expected =
+          header === 'Photo_Count'
+            ? '0'
+            : header === 'Primary_Photo_File'
+              ? ''
+              : sourceRow[header];
+        if (outRow[header] !== expected) {
+          mismatches.push(
+            `${rowKey(sourceRow)} ${header}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(outRow[header])}`
+          );
+        }
+      }
+    }
+    expect(mismatches).toEqual([]);
+  }, 30_000);
 });

@@ -7,7 +7,7 @@
  */
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildEmptyShellSnapshot } from '../../domain/models';
 import { GettingStartedScreen, type GettingStartedChoice } from '../GettingStartedScreen';
 
@@ -34,7 +34,20 @@ function renderScreen(
   return { onComplete, onOpenImport };
 }
 
-afterEach(cleanup);
+beforeEach(() => {
+  // jsdom has no layout and no scrollIntoView; the step-change effect calls it, so every test
+  // gets a no-op. The scroll test below replaces it with its own spy.
+  Object.defineProperty(Element.prototype, 'scrollIntoView', {
+    configurable: true,
+    writable: true,
+    value: vi.fn(),
+  });
+});
+
+afterEach(() => {
+  cleanup();
+  delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+});
 
 describe('GettingStartedScreen', () => {
   // DEFECT "DUPLICATE LABEL": step 1 said its own name twice — the step read "Workspace name" and
@@ -52,6 +65,28 @@ describe('GettingStartedScreen', () => {
     const input = screen.getByLabelText(/^Name$/i) as HTMLInputElement;
     expect(input.value).toBe('');
     expect(screen.queryByDisplayValue('Copper Creek')).toBeNull();
+  });
+
+  // DEFECT "STEP OPENS AT THE BOTTOM": on a phone, pressing Continue at the bottom of the
+  // species step left the page at its maximum scroll, so the next step's own header sat above
+  // the viewport. The wizard must bring the next step in from its top, not from wherever the
+  // previous step's button happened to be.
+  it('brings the next step into view from its top when Continue moves the wizard on', () => {
+    const scrollIntoView = vi.fn();
+    Object.defineProperty(Element.prototype, 'scrollIntoView', {
+      configurable: true,
+      writable: true,
+      value: scrollIntoView,
+    });
+    renderScreen();
+
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+
+    const section = document.querySelector('section[aria-labelledby="page-title"]');
+    expect(section).toBeTruthy();
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView.mock.instances[0]).toBe(section);
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
   });
 
   it('walks identity → species → records and finishes with the starter herd', async () => {

@@ -524,6 +524,54 @@ describe('ExternalImporterPanel spreadsheet review', () => {
     expect(screen.queryByRole('button', { name: /Reset Auto-Mapping/i })).toBeNull();
   });
 
+  it('says rebuilt columns are rebuilt by the app instead of listing them as not imported', async () => {
+    const { container } = renderPanel();
+    await stageAndPreview(
+      container,
+      buildPreview({
+        animals: [incomingAnimal()],
+        csvTables: [
+          {
+            archiveName: 'roster.csv',
+            entryPath: 'roster.csv',
+            rowCount: 1,
+            columns: [
+              {
+                header: 'Animal Name',
+                normalizedKey: 'animalname',
+                assignedField: 'name',
+                autoMatchedField: 'name',
+                isUserOverride: false,
+                sampleValues: ['Bramble'],
+              },
+              {
+                header: 'Photo_Count',
+                normalizedKey: 'photocount',
+                assignedField: '',
+                autoMatchedField: '',
+                isUserOverride: false,
+                sampleValues: ['0'],
+                rebuiltByApp:
+                  'Rebuilt from the photos, which travel outside the CSV.',
+              },
+            ],
+          },
+        ],
+      })
+    );
+
+    const region = screen.getByRole('region', { name: 'Spreadsheet Column Mapping' });
+    expect(
+      within(region).getByText(/We matched all 1 data columns — 1 rebuilt by the app/i)
+    ).toBeTruthy();
+    expect(within(region).getByText('Rebuilt by the app')).toBeTruthy();
+    expect(
+      within(region).getByText('Rebuilt from the photos, which travel outside the CSV.')
+    ).toBeTruthy();
+    expect(within(region).queryByText(/Not imported/i)).toBeNull();
+    expect(within(region).queryByText('Unmapped')).toBeNull();
+  });
+
   it('highlights unresolved sire references and lets the breeder drop placeholder ancestors', async () => {
     const { container } = renderPanel();
     await stageAndPreview(

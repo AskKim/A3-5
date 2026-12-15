@@ -241,6 +241,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
   const zoomRef = useRef<number>(zoom);
   const docSizeRef = useRef(docSize);
   docSizeRef.current = docSize;
+  const userAdjustedZoomRef = useRef(false);
 
   const isMountedRef = useRef(true);
   const fileActionInFlightRef = useRef(false);
@@ -317,6 +318,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
   );
 
   const commitZoomToReact = useCallback(() => {
+    userAdjustedZoomRef.current = true;
     setZoom(Math.round(zoomRef.current * 1000) / 1000);
   }, []);
 
@@ -325,6 +327,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
       const viewport = viewportRef.current;
       const prevZoom = zoomRef.current;
       const nextZoom = clampPreviewZoom(nextZoomRaw);
+      userAdjustedZoomRef.current = true;
       if (Math.abs(nextZoom - prevZoom) < 0.0005) return;
 
       if (!viewport) {
@@ -396,6 +399,43 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
     return attachPinchAndWheelListeners(viewport, false);
   }, [attachPinchAndWheelListeners]);
 
+  const measurePreviewWidth = useCallback(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return 960;
+    const styles =
+      typeof window !== 'undefined' && typeof window.getComputedStyle === 'function'
+        ? window.getComputedStyle(viewport)
+        : null;
+    const horizontalPadding = styles
+      ? (parseFloat(styles.paddingLeft) || 0) + (parseFloat(styles.paddingRight) || 0)
+      : 0;
+    return Math.max(240, Math.floor(viewport.clientWidth - horizontalPadding));
+  }, []);
+
+  // The preview opens at fit-to-width and keeps fitting when the panel or window changes width,
+  // until the keeper chooses a zoom of their own.
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      if (initializedContentRef.current === null) return;
+      const availableWidth = measurePreviewWidth();
+      const nextFitZoom = clampPreviewZoom(
+        Math.min(1, availableWidth / Math.max(240, docSizeRef.current.width))
+      );
+      setFitZoom((previous) =>
+        Math.abs(previous - nextFitZoom) < 0.0005 ? previous : nextFitZoom
+      );
+      if (userAdjustedZoomRef.current) return;
+      zoomRef.current = nextFitZoom;
+      setZoom((previous) =>
+        Math.abs(previous - nextFitZoom) < 0.0005 ? previous : nextFitZoom
+      );
+    });
+    observer.observe(viewport);
+    return () => observer.disconnect();
+  }, [measurePreviewWidth]);
+
   const handleIframeLoad = () => {
     cleanupDocListenersRef.current?.();
     cleanupDocListenersRef.current = null;
@@ -404,9 +444,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
     const doc = iframe?.contentDocument;
     if (!doc) return;
 
-    const availableWidth = viewportRef.current
-      ? Math.max(240, viewportRef.current.clientWidth - 28)
-      : 960;
+    const availableWidth = measurePreviewWidth();
     const measuredWidth = Math.max(
       availableWidth,
       doc.documentElement?.scrollWidth || 0,
@@ -466,12 +504,16 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
 
     if (initializedContentRef.current !== htmlContent) {
       initializedContentRef.current = htmlContent;
+      userAdjustedZoomRef.current = false;
       zoomRef.current = computedFitZoom;
       setZoom(computedFitZoom);
       if (viewportRef.current) {
         viewportRef.current.scrollLeft = 0;
         viewportRef.current.scrollTop = 0;
       }
+    } else if (!userAdjustedZoomRef.current) {
+      zoomRef.current = computedFitZoom;
+      setZoom(computedFitZoom);
     }
 
     if (doc.documentElement) {
@@ -901,7 +943,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
       onBackdropDismiss={onClose}
       className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
     >
-      <div className="relative bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-5xl kb-h-92 kb-h-88vh-sm max-h-full flex flex-col overflow-hidden shadow-2xl">
+      <div className="relative bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-5xl h-full max-h-full flex flex-col overflow-hidden shadow-2xl">
         {moduleBadgeId ? <ModuleBadge moduleId={moduleBadgeId} /> : null}
         <PreviewToolbar {...props} {...controller} />
         <PedigreeStylePanel {...props} {...controller} />
