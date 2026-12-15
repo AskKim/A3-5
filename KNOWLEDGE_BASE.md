@@ -121,7 +121,7 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 735 TypeScript/TSX/CSS files, 253,338 lines.
+- **Source files:** 735 TypeScript/TSX/CSS files, 253,341 lines.
 - **Tests:** 761 test files, 212,808 lines, run by Vitest.
 - **Module split:** 735 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 654 content-specific modules.
 - **npm scripts:** 128 declared in `package.json`.
@@ -129,11 +129,11 @@ claim to be current.
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 306 | 105,783 |
-| `src/domain/` | 172 | 75,703 |
+| `src/domain/` | 172 | 75,705 |
 | `src/storage/` | 48 | 22,151 |
 | `src/hooks/` | 67 | 18,449 |
 | `src/engine/` | 43 | 12,746 |
-| `src/app/` | 55 | 7,047 |
+| `src/app/` | 55 | 7,048 |
 | `src/utils/` | 16 | 4,533 |
 | `src/features/` | 22 | 2,644 |
 | `src/App.tsx/` | 1 | 1,563 |
@@ -163,7 +163,7 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
-- **V5–V6 (Open Public Alpha):** Build-time `MODULE_STATUS` hiding keeps unfinished modules/tables out of the release; **Alpha Preview Import** (Everbreed/Hutch, Evans) pulls core fields with an unmissable notice that unmapped fields are left behind until Beta.
+- **V5–V6 (Open Public Alpha):** Build-time `MODULE_STATUS` hiding keeps unfinished modules/tables out of the release; the **Alpha Preview Import** for Everbreed/Hutch and Evans (core fields only; unmapped fields left behind until Beta) is a planned guardrail, not a shipped import: the Evans chart reader ships hidden, has only run on an invented sample, and the work sits after V3 and before V4.
 - **Beta (Schema Lock):** Forward-compatible database schema freeze, full lossless import preservation, and post-V4 bolt-on extensibility (`CONTRIBUTING_VISION.md`).
 - **Canonical `/grill-me` specs:** `docs/PRODUCT_CHARTER.md`, `docs/specs/BARN_UX_SPEC.md`, `docs/specs/LOSSLESS_IMPORTS_SPEC.md`, `docs/specs/BACKUP_RECOVERY_SPEC.md`, `docs/specs/ALPHA_TO_BETA_SPEC.md`, `docs/specs/SPECIES_AND_SHARING_SPEC.md`, `docs/CONTRIBUTING_VISION.md`.
 
@@ -709,7 +709,7 @@ record the long-form reasoning for the decisions that needed it.
 - Fostering & outcross (`BARN_UX_SPEC.md`): separate `geneticDamId` (pedigree lineage) from foster/nursing assignment so 1-to-1 fosters extend to multi-doe splits without schema breakage; leave mixed-breed/outcross labels open so they do not conflict with 3-generation breeding-up rules.
 - Real-Breeder Data Rule (`SPECIES_AND_SHARING_SPEC.md`): never invent schemas or workflows for unchampioned species (next after rabbits: Goats, Cavies) or specialized modules (Wool, Commercial Production) without real breeder sample records.
 - Sharing, QR & carrier printing (`SPECIES_AND_SHARING_SPEC.md`): support (1) importable 3-generation ARBA-class pedigree QR (prioritizing carrier/genetic-risk flags ahead of 4th-generation expansion), (2) view-only cage-card QR (never triggers import; optional breeder-prefix summary), and (3) full single-animal export with an `includePhotos` toggle. Store carrier/genetic-defect flags on the record, but never force them onto printed/registration pedigrees.
-- Alpha Preview Import (`ALPHA_TO_BETA_SPEC.md`): in Public Alpha mode, Everbreed/Hutch and Evans core-only import paths must show a non-dismissable-by-accident notice that only core fields are imported and unmapped fields are not yet retained until Beta.
+- Alpha Preview Import (`ALPHA_TO_BETA_SPEC.md`): when the post-V3, pre-V4 Everbreed/Hutch and Evans core-only import paths are built, each must show a non-dismissable-by-accident notice that only core fields are imported and unmapped fields are not yet retained until Beta. Neither import ships today: the Evans chart reader is hidden, has only run on an invented sample, and no real Evans file has been run through it.
 
 ---
 

@@ -42,7 +42,8 @@ import type { AppModuleRegistration, ModuleCategory, ModuleStatus } from '@engin
  * What backs a module, as far as this repo can show.
  *
  * - `tested` — a suite in the repo drives it; `suite` names the file.
- * - `untested` — the code ships and is reachable, but no suite drives it.
+ * - `untested` — the code exists, but no evidence proves it works on real input; `suite`, when
+ *   named, covers an invented sample.
  * - `nothing` — no implementation behind the id at all; it exists only in the hide list.
  */
 type ModuleEvidence = 'tested' | 'untested' | 'nothing';
@@ -283,9 +284,9 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     id: 'evans-importer',
     title: 'Evans pedigree importer',
     summary:
-      'Reads Evans Software / ARBA .HTM and .HTML pedigree charts into animals with Sire, Dam and grandparent links.',
+      'Parses .HTM and .HTML pedigree chart pages into animals with Sire, Dam and grandparent links. The reader ships hidden, has only run on an invented sample, and no real Evans file has been run through it.',
     suite: 'src/domain/__tests__/resilienceAndUniversalImport.test.ts',
-    evidence: 'tested',
+    evidence: 'untested',
     hideEffect: 'launcher',
     hideNote:
       'The Evans entry leaves the Source Platform selector; the spreadsheet/JSON importer stays and refuses .HTM files rather than importing them through the wrong module. The shared importer panel is stubbed only once every importer module is hidden.',

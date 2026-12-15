@@ -12,7 +12,8 @@
  * It can be copied directly into a React Native / Expo project (`expo-sqlite`) without
  * modification. Every persisted entity carries a globally unique `id` (UUID v4) and an
  * ISO-8601 UTC `updatedAt` timestamp for deterministic multi-device file merging, plus
- * clean 1:1 compatibility with JSON, CSV, Evans .HTM, and PDF exports.
+ * clean 1:1 compatibility with JSON, CSV, this app's own formal pedigree print (.HTM), and PDF
+ * exports. That print is this app's document; there is no Evans Software exporter.
  */
 
 

@@ -6,7 +6,8 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Multi-Device Conflict-Free Merge Engine & Open Export Serializers
- * (.json, .csv, Evans .HTM Pedigrees, Thermal Labels, and PDF-Ready Snapshots).
+ * (.json, .csv, this app's own formal pedigree print (.HTM), Thermal Labels, and PDF-Ready
+ * Snapshots). That print is this app's document; there is no Evans Software exporter.
  *
  * CROSS-PLATFORM MIGRATION GUARDRAIL:
  * 100% pure TypeScript string/JSON/HTML builders with zero browser DOM (`window`, `document`)
