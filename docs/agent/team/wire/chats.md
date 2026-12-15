@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 14:18 CST — chats (chat: KINDLE-SHEET-STUCK-1)
+
+- Did: Fixed KINDLE-SHEET-STUCK-1 on the Update Kindling sheet: useKeyboardInset now drops --kb-inset and data-kb-open to zero on focusout when no text field has focus, even when iOS Safari leaves visualViewport at its keyboard-open height or offset, and ignores checkbox/select/date pickers; the sheet returns to its resting position instead of staying raised with a dark gap. Added the overlay home-indicator padding with the keyboard down and kept the 8px keyboard gap. Red-first tests in useKeyboardInset.test.ts failed 2 before the fix and pass after; browser looked at 390x844 on the built app with a simulated 300px keyboard going to 0 while the sheet was open, including a scroll, a tap between kit rows and the expanded kit rows; npm run verify:gates green; npm run build green.
+- Ref: Land freebuff/090225c5af3c14523e081ec9 through the merge train.
+- Do not repeat: Nothing.
+- Chat: KINDLE-SHEET-STUCK-1
+
 ### 2026-12-15 13:43 CST — chats (chat: PEDIGREE-PREVIEW-1)
 
 - Did: Fixed PEDIGREE-PREVIEW-1 in the Pedigree preview: opens at 4 generations by default and remembers the keeper's last chosen preview depth (3-8) in its own setting, leaving defaultGenerations and the documented floors for screen/QR/print/export unchanged; added a visible cue above the lazy branches saying how many cards are folded away, and a card legend explaining grey dashed unknown ancestors and grey faded unique ancestors; red-first tests added and existing depth-persistence pins updated.

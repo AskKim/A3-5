@@ -532,9 +532,10 @@ label:has(> input[type='checkbox']) {
    */
   .kb-overlay {
     --kb-overlay-pad: 0.5rem;
+    /* With the keyboard down, keep the sheet clear of the home indicator (the phone's bottom bar). */
     padding: max(var(--kb-overlay-pad), env(safe-area-inset-top, 0px))
       max(var(--kb-overlay-pad), env(safe-area-inset-right, 0px))
-      calc(var(--kb-overlay-pad) + var(--kb-inset, 0px))
+      max(var(--kb-overlay-pad), env(safe-area-inset-bottom, 0px))
       max(var(--kb-overlay-pad), env(safe-area-inset-left, 0px));
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -556,6 +557,8 @@ label:has(> input[type='checkbox']) {
     padding-top: calc(
       max(var(--kb-overlay-pad), env(safe-area-inset-top, 0px)) + var(--kb-offset-top, 0px)
     );
+    /* Sit just above the keyboard: the keyboard already covers the home-indicator strip. */
+    padding-bottom: calc(var(--kb-overlay-pad) + var(--kb-inset, 0px));
   }
 
   /*

@@ -29,6 +29,39 @@ export interface ViewportMetrics {
   viewportOffsetTop?: number;
 }
 
+const NON_KEYBOARD_INPUT_TYPES = new Set([
+  'button',
+  'checkbox',
+  'color',
+  'date',
+  'datetime-local',
+  'file',
+  'hidden',
+  'image',
+  'month',
+  'radio',
+  'range',
+  'reset',
+  'submit',
+  'time',
+  'week',
+]);
+
+/** True for a control that raises the on-screen keyboard: a text-like field, not a picker. */
+function isKeyboardField(element: Element | null): boolean {
+  if (!(element instanceof HTMLElement)) return false;
+  if (element.isContentEditable) return true;
+  if (element instanceof HTMLTextAreaElement) return !element.readOnly && !element.disabled;
+  if (element instanceof HTMLInputElement) {
+    return (
+      !element.readOnly &&
+      !element.disabled &&
+      !NON_KEYBOARD_INPUT_TYPES.has(element.type.toLowerCase())
+    );
+  }
+  return false;
+}
+
 /**
  * How many pixels the on-screen keyboard (or anything else overlaying the page) is covering.
  *
@@ -54,7 +87,12 @@ export function useKeyboardInset(): void {
     const root = document.documentElement;
     let frame = 0;
 
-    let published = -1;
+    // Whether a keyboard field has had focus. iOS Safari can leave `visualViewport.height` or
+    // `offsetTop` at its keyboard-open value after the keyboard closes, so once a field has been
+    // focused the inset is reported only while such a field still has focus. The sheet then
+    // follows the inset back to zero on focusout instead of staying raised with a dark gap under
+    // it (KINDLE-SHEET-STUCK-1).
+    let keyboardFieldSeen = false;
     // The field already revealed in the current focus. A focused page field is scrolled into view
     // at most once per focus: the viewport fires many resize and scroll events while the keyboard
     // slides in and Safari scrolls it to reveal the field, and every `scrollIntoView` on a page
@@ -85,14 +123,17 @@ export function useKeyboardInset(): void {
 
     const apply = (): void => {
       frame = 0;
+      const keyboardField = isKeyboardField(document.activeElement);
+      if (keyboardField) keyboardFieldSeen = true;
       const rawOffsetTop = viewport.offsetTop;
       const offsetTop =
         Number.isFinite(rawOffsetTop) && rawOffsetTop > 0 ? Math.round(rawOffsetTop) : 0;
-      const inset = keyboardInsetFor({
+      const measuredInset = keyboardInsetFor({
         layoutHeight: window.innerHeight,
         viewportHeight: viewport.height,
         viewportOffsetTop: viewport.offsetTop,
       });
+      const inset = keyboardFieldSeen && !keyboardField ? 0 : measuredInset;
       root.style.setProperty('--kb-inset', `${inset}px`);
       // iOS Safari may scroll the visual viewport down the layout viewport to reveal a field. The
       // overlay uses this offset so a keyboard-open sheet starts at the top of the visible band.
@@ -102,11 +143,7 @@ export function useKeyboardInset(): void {
       // band; `--kb-inset` still carries the number for the overlay's bottom padding.
       if (inset > 0) root.dataset.kbOpen = 'true';
       else delete root.dataset.kbOpen;
-      // Only when the number actually moved, so a scroll event inside the sheet cannot re-run it.
-      if (inset !== published) {
-        published = inset;
-        if (inset > 0) revealFocusedField();
-      }
+      if (inset > 0) revealFocusedField();
     };
 
     const schedule = (): void => {
@@ -114,16 +151,15 @@ export function useKeyboardInset(): void {
       frame = window.requestAnimationFrame(apply);
     };
 
-    const handleFocusIn = (event: FocusEvent): void => {
-      if (root.dataset.kbOpen !== 'true') return;
-      const target = event.target;
-      if (!(target instanceof HTMLElement)) return;
-      window.requestAnimationFrame(revealFocusedField);
+    const handleFocusIn = (): void => {
+      schedule();
     };
 
     const handleFocusOut = (): void => {
-      // A new focus gets one reveal of its own.
+      // A new focus gets one reveal of its own, and losing the last keyboard field drops the
+      // inset to zero even when Safari has not restored the viewport numbers yet.
       revealed = null;
+      schedule();
     };
 
     apply();
