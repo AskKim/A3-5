@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Dev — What the V3 Tag Means Now
 
-**Kim's decision:** 2026-12-14 · **Last-Edited Timestamp:** 2026-12-14
+**Kim's decision:** 2026-12-14 · **Last-Edited Timestamp:** 2026-12-15
 
 ## PART 1 — FOR HUMANS
 
@@ -48,10 +48,21 @@ that it does.
 The PWA has run on a Samsung Galaxy A16 and an iPhone 15 since 2026-12-13. *Team history; the tree holds
 no dated page for that run.*
 
-The data loss and the database failures seen then must be gone.
+The data loss and the database failures seen then must be gone. The bar is unchanged.
 
-Patches for those failures went out. They have **not been retested on the phones today**. *Kim's word,
-with team history for the patch record.* A desktop run is not that retest.
+On 2026-12-15 Kim ran the short chain on the Galaxy A16 and reported it fully done: open the app, add
+a sire and a dam, log a breeding, read Bred and Due on the calendar, add kits with both parents, check
+a kit's pedigree, close and reopen the app, and confirm it all survived. *Kim's word.* Separately, a
+different set of checks ran on the iPhone 15 on 2026-12-15 after the overnight patch made it stable.
+The detail of those checks is Bea's record and is not in the repo yet, so no specific iPhone 15 check
+is named here. *Kim's word for the iPhone 15 run; detail from Bea not in the tree.*
+
+Where the bar stands: the Galaxy A16 short chain proves the app opened and that the chain's records
+survived a close and reopen on that phone. It does not prove the database failures seen on
+2026-12-13 are gone on either phone, because the short chain did not run the Storage Stress steps in
+[`PHONE_TEST_LIST.md`](./PHONE_TEST_LIST.md). It does not prove the data-loss failure is gone on the
+iPhone 15, because the iPhone 15 checks are detailed only in Bea's record, not in the repo. The bar is
+not met on this record, a desktop run is not a phone, and the tag call stays Kim's.
 
 ### The testing to the end
 
@@ -113,6 +124,9 @@ A run works from this page and stops where it says unconfirmed.
   a target or compare them with another run until a command exists.
 - **The wording line is not a pass.** The save-failure notice shows, and that is proved. "Not saved.
   Open the warning." is unconfirmed wording, so no page may say Kim approved it.
-- **The device test is not done.** Patches are out for the 2026-12-13 data-loss and database failures and
-  have not been retested on the phones. Until both phones are tested again, no run may call the device
-  bar met, and a desktop browser is not a phone.
+- **The device test is not done.** On 2026-12-15 Kim ran the short chain on the Galaxy A16 and reported
+  it fully done, and a different set of checks ran on the iPhone 15 after the overnight patch made it
+  stable; the iPhone 15 detail is Bea's record and is not in the repo yet. The short chain did not run
+  the database (Storage Stress) steps, and no repo record proves the 2026-12-13 data-loss or database
+  failures gone on both phones. Until that is recorded, no run may call the device bar met, and a
+  desktop browser is not a phone.
