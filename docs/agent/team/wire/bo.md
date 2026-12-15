@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 21:17 CST — bo
+
+- Did: Wrote docs/agent/findings/STORAGE_WRITTEN_VS_HELD_2026-12-15.md and changed the Storage Stress label to 'Bytes written by this run (includes rewrites)'. The code reading holds: src/storage/writeAccounting.ts adds the full SQLite image bytes at webSqliteAdapter.ts persistToDiskLocked on every save; storageStressRun.ts writes four tables per batch, so a 10-batch Find the edge run adds up to 40 full-image exports. On Kim's Galaxy A16 Chrome run (dev preview base /A3-5/, tip 6a825bf7) the page read 1.3 GiB written and 27,231 rows in 123.2 s while navigator.storage.estimate() read 170 MB held: write amplification, not a leak. Added the docs/README.md row and updated the two page test expectations.
+- Ref: Commit in this chat, branch freebuff/f6e1b03d26c55a9dc75e563c; finding docs/agent/findings/STORAGE_WRITTEN_VS_HELD_2026-12-15.md; label in src/components/StorageStressPage.tsx; tests storageStressPage.edge.test.tsx and storageStressPage.finish.test.tsx.
+- Do not repeat: Kim: the label now says it includes rewrites and both figures are true; no leak. Do not read the written figure as space held or free space needed. No code defect shown by the difference.
+
 ### 2026-12-14 21:00 CST — bo
 
 - Did: Follow-up to my 20:43 entry: after re-merging main, the dev preview build makes 116 chunks, not 117. Main's 28ac7f018 (deviceCapabilityDetector as one chunk) landed while my branch queued, so on the merged tree five consecutive dev preview builds (base /A3-5/, GITHUB_REPOSITORY and DEV_PAGES_REPO set) each made 116 chunks, 671 static edges, largest code chunk 373 KiB, precache 131 entries / 4405 KiB, boot 26 chunks / 1201 KiB; chunk-count range 116-116 and boot-count range 26-26, both stable. devPreview.chunkCount was therefore lowered again 117 to 116 in scripts/chunk-budget.json and chunkCountReason now names both steps (118 to 117 on 90eba1239, then 117 to 116 on the merged tree). Main's devPreview.precacheEntries 131 and its reason were kept, not overridden. The boot field is still a ceiling: boot.maxChunks 29 and the 29-name allowlist stay untouched against 26 measured (27 modules hidden; deviceCapability, genotypeParsing and primitives left the boot closure).

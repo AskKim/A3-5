@@ -144,7 +144,7 @@ describe('Find the edge stops at the refusal', () => {
       screen.getByText(/Refused at 7 rows, in the 4-animal batch\./)
     ).toBeTruthy();
     expect(screen.getByText(/2 of 3 batches written in/)).toBeTruthy();
-    expect(screen.getByText(/Bytes written by this run: 50 MiB\./)).toBeTruthy();
+    expect(screen.getByText(/Bytes written by this run \(includes rewrites\): 50 MiB\./)).toBeTruthy();
     // The refusal is named, never swallowed.
     expect(screen.getByText(/The refusal: The quota has been exceeded\./)).toBeTruthy();
     // Those rows are marked, and Clear offers to take them.
