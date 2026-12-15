@@ -156,7 +156,7 @@ export function HubBackupPanel({
         </h2>
         <p className="text-xs text-[var(--workspace-muted)]">
           Download self-contained system archives (.ZIP, .JSON, .CSV, or raw .SQLITE) and manage
-          redundant local snapshots across OPFS, IndexedDB, and connected backup folders. Only the
+          redundant local snapshots across this browser and connected backup folders. Only the
           .JSON and .ZIP archives can be restored; the .CSV is the same records in a spreadsheet.
         </p>
       </div>

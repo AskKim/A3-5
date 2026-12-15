@@ -36,15 +36,14 @@ export const AnimalEditorOffloadPrompt: React.FC<AnimalEditorOffloadPromptProps>
           <div className="p-6 space-y-4">
             <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2 text-xs">
               <div className="font-semibold text-sm text-[var(--workspace-ink)]">
-                Offload full photos &amp; logs to OPFS <code className="font-mono">/cold</code>?
+                Offload full photos &amp; care logs?
               </div>
               <p className="text-[var(--workspace-muted)] leading-relaxed">
                 <strong>{prompt.animalName}</strong> was saved as{' '}
                 <strong>{prompt.status}</strong>. You can keep its record in the local
-                Archived tab, or compress its full-resolution photos and care logs into an{' '}
-                <code className="font-mono">.cold.zip</code> bundle in OPFS{' '}
-                <code className="font-mono">/cold</code> (any sire/dam pedigree lineage links
-                stay intact as a lightweight Pedigree Reference stub).
+                Archived tab, or offload its full-resolution photos and care logs from your active
+                herd in this browser. Any sire/dam pedigree links stay intact as a light reference
+                record.
               </p>
             </div>
 
@@ -60,7 +59,7 @@ export const AnimalEditorOffloadPrompt: React.FC<AnimalEditorOffloadPromptProps>
                   Always auto-offload Sold/Deceased records
                 </strong>
                 <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                  Automatically archives future Sold or Deceased animals without prompting (can be
+                  Automatically offloads future Sold or Deceased animals without prompting (can be
                   changed anytime in Import &amp; Settings).
                 </span>
               </span>
@@ -97,7 +96,7 @@ export const AnimalEditorOffloadPrompt: React.FC<AnimalEditorOffloadPromptProps>
                 }}
                 className="min-h-[42px] px-4 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-50"
               >
-                {offloadingNow ? 'Offloading to the cold store...' : 'Offload to cold store'}
+                {offloadingNow ? 'Offloading...' : 'Offload photos & logs'}
               </button>
             </div>
   </div>

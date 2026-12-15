@@ -32,7 +32,7 @@ describe('HubBackupPanel', () => {
 
   it('keeps the vault card and the pre-upgrade snapshot', () => {
     renderHub({ section: 'backup' });
-    expect(button(/Save Snapshot to Vault Now/)).toBeTruthy();
+    expect(button(/Save Snapshot Now/)).toBeTruthy();
     expect(button(/Verified Pre-Upgrade Snapshot/)).toBeTruthy();
   });
 

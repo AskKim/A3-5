@@ -86,7 +86,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                       <span>Backup, Sync, Install &amp; Shortcuts</span>
                     </h2>
                     <span className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">
-                      {totalVaultCount} vault snapshot{totalVaultCount === 1 ? '' : 's'}
+                      {totalVaultCount} backup snapshot{totalVaultCount === 1 ? '' : 's'}
                       {smartInstallEnv.kind !== 'hidden' ? ' · Install available' : ''} · 10 shortcuts
                     </span>
                   </div>
@@ -115,7 +115,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                         Backup, Sync &amp; Health Library
                       </h3>
                       <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
-                        {totalVaultCount} local vault snapshot{totalVaultCount === 1 ? '' : 's'}
+                        {totalVaultCount} local backup snapshot{totalVaultCount === 1 ? '' : 's'}
                       </span>
                     </div>
 

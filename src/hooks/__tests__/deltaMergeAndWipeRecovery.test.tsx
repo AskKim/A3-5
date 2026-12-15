@@ -206,6 +206,6 @@ describe('Wiped-recovery actions', () => {
       await view.result.current.restoreLatestOpfsOnWipedRecovery();
     });
 
-    expect(view.result.current.statusMessage).toBe('No OPFS vault backup found to restore.');
+    expect(view.result.current.statusMessage).toBe('No local backup found to restore.');
   });
 });

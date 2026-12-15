@@ -61,7 +61,7 @@ export type VaultBackupKind =
 export const VAULT_KIND_LABELS: Record<VaultBackupKind, string> = {
   monthly: 'Monthly Auto',
   pre_upgrade: 'Pre-Upgrade Safety',
-  manual: 'Manual Vault Save',
+  manual: 'Manual Backup',
   pre_reset: 'Pre-Reset Safety',
   recovery_dump: 'Recovery Dump',
 };

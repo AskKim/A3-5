@@ -758,8 +758,8 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     storageStatus && storageStatus.supported && storageStatus.quotaBytes > 0
       ? `${storageStatus.percentUsed}% quota`
       : opfsSupported
-      ? 'OPFS'
-      : 'IDB';
+      ? 'local files'
+      : 'browser storage';
 
   // The stored logo is sanitised on read and on write; this is the sink's own guarantee, so a future
   // writer that skips both layers cannot turn the `<img src>` into a non-raster `data:` URL.

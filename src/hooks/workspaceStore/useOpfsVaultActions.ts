@@ -119,7 +119,7 @@ export async function saveManualOpfsVaultBackupAction(
       storage.isOpfsSupported()
         ? storage.saveOpfsVaultBackup(hydrated, {
             kind: 'manual',
-            note: note?.trim() || 'Manual snapshot saved to Vault',
+            note: note?.trim() || 'Manual snapshot saved',
           })
         : Promise.resolve(null),
       deps.mirrorToNativeVault(hydrated),
@@ -133,19 +133,19 @@ export async function saveManualOpfsVaultBackupAction(
     if (meta) {
       await deps.recordBackupExport('json', meta.fileName);
       deps.notify(
-        `Saved snapshot to OPFS Backup Vault (${meta.animalCount} animal${meta.animalCount === 1 ? '' : 's'}, ${meta.photoCount} photo${meta.photoCount === 1 ? '' : 's'} · ${formatByteSizePure(meta.byteSize)}).`
+        `Saved backup snapshot (${meta.animalCount} animal${meta.animalCount === 1 ? '' : 's'}, ${meta.photoCount} photo${meta.photoCount === 1 ? '' : 's'} · ${formatByteSizePure(meta.byteSize)}).`
       );
       return meta;
     }
     await deps.recordBackupExport('json', 'rolling-local-snapshot');
     deps.notify(
       mirroredNative
-        ? 'Saved snapshot to IndexedDB Rolling Vault and Native Android Backup Vault.'
-        : 'Saved snapshot to IndexedDB Rolling Vault (OPFS directory access is unavailable in this browser).'
+        ? 'Saved backup snapshot to rolling browser storage and the Android app backup.'
+        : 'Saved backup snapshot to rolling browser storage (local file storage is unavailable in this browser).'
     );
     return null;
   } catch (err) {
-    deps.reportPersistenceFailure('save snapshot to backup vault', err);
+    deps.reportPersistenceFailure('save backup snapshot', err);
     throw err;
   }
 }
@@ -173,23 +173,23 @@ export async function restoreOpfsVaultBackupUnqueued(
       reportPersistenceFailure: deps.reportPersistenceFailure,
     },
     {
-      action: 'restore OPFS vault backup',
-      missingMessage: 'Could not read or verify that OPFS backup file.',
-      safetyNote: 'Pre-vault-restore safety snapshot',
+      action: 'restore backup',
+      missingMessage: 'Could not read or verify that backup file.',
+      safetyNote: 'Safety snapshot before restore',
       verifyRowCounts: true,
       verifyChecksum: true,
       afterReplace: (payload) =>
         deps.setActiveSpeciesName(payload.migrated.snapshot.settings.defaultSpecies || 'Rabbit'),
-      busyLoadingMessage: 'Restoring from the OPFS Backup Vault…',
+      busyLoadingMessage: 'Restoring from local backup…',
       busyMessage: (payload) => {
         const n = payload.migrated.snapshot.animals.length;
-        return `Restoring ${n} animal${n === 1 ? '' : 's'} from OPFS Vault…`;
+        return `Restoring ${n} animal${n === 1 ? '' : 's'} from local backup…`;
       },
       successMessage: (payload) => {
         const migrated = payload.migrated;
         const animals = migrated.snapshot.animals.length;
         const photos = (migrated.snapshot.animalPhotos ?? []).length;
-        return `Restored ${animals} animal${animals === 1 ? '' : 's'} & ${photos} photo${photos === 1 ? '' : 's'} from OPFS Vault${formatRestoreMigrationNote(
+        return `Restored ${animals} animal${animals === 1 ? '' : 's'} & ${photos} photo${photos === 1 ? '' : 's'} from local backup${formatRestoreMigrationNote(
           migrated.migratedFromVersion,
           migrated.schemaVersion
         )}.`;
@@ -221,7 +221,7 @@ export async function downloadOpfsVaultBackupAction(
   const storage = resolveStorage(deps);
   const res = await storage.readOpfsVaultBackupBlob(key);
   if (!res) {
-    deps.notify('Could not read OPFS vault backup file for download.');
+    deps.notify('Could not read the backup file for download.');
     return;
   }
   const matched = describeOpfsVaultBackup(deps.opfsVaultBackups, key);
@@ -237,7 +237,7 @@ export async function deleteOpfsVaultBackupAction(
 ): Promise<void> {
   await resolveStorage(deps).deleteOpfsVaultBackup(key);
   await deps.refreshVaultAndColdStore();
-  deps.notify('Removed backup from OPFS Vault.');
+  deps.notify('Removed backup from this browser.');
 }
 
 interface OpfsVaultActions {

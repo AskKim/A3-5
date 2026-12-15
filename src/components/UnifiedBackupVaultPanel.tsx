@@ -99,7 +99,7 @@ export function UnifiedBackupVaultPanel({
       setNoteInput('');
     } catch (err: unknown) {
       // Surfaced to user via setVaultError.
-      setVaultError(err instanceof Error ? err.message : 'Could not save vault snapshot.');
+      setVaultError(err instanceof Error ? err.message : 'Could not save backup snapshot.');
     } finally {
       setSavingVault(false);
     }
@@ -113,7 +113,7 @@ export function UnifiedBackupVaultPanel({
       setConfirmRestoreKey(null);
     } catch (err: unknown) {
       // Surfaced to user via setVaultError.
-      setVaultError(err instanceof Error ? err.message : 'Could not restore OPFS snapshot.');
+      setVaultError(err instanceof Error ? err.message : 'Could not restore backup snapshot.');
     } finally {
       setBusyKey(null);
     }
@@ -141,12 +141,12 @@ export function UnifiedBackupVaultPanel({
         <div>
           <h3 className="text-sm font-semibold text-[var(--workspace-ink)] flex items-center gap-2">
             <HardDrive className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-            <span>Unified Local Backup Vault ({totalEntries})</span>
+            <span>Local Backups ({totalEntries})</span>
           </h3>
           <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
             {opfsSupported
-              ? `Tier ${deviceTier} caps: ${tierPolicy.monthlyCap} monthly · ${tierPolicy.preUpgradeCap} pre-upgrade · ${tierPolicy.manualCap} manual (compressed .vault.zip) + ${tierPolicy.rollingIdbCap} rolling IndexedDB fallback${tierPolicy.dehydrateMirrorPhotos ? ' (thumbnail-light mirror)' : ''}.`
-              : `OPFS directory storage is unavailable in this browser; retaining up to ${tierPolicy.rollingIdbCap} IndexedDB rolling fallback snapshot(s).`}
+              ? `Tier ${deviceTier} caps: ${tierPolicy.monthlyCap} monthly · ${tierPolicy.preUpgradeCap} pre-upgrade · ${tierPolicy.manualCap} manual (compressed backup) + ${tierPolicy.rollingIdbCap} rolling IndexedDB fallback${tierPolicy.dehydrateMirrorPhotos ? ' (thumbnail-light mirror)' : ''}.`
+              : `Local file storage is unavailable in this browser; retaining up to ${tierPolicy.rollingIdbCap} IndexedDB rolling fallback snapshot(s).`}
           </p>
         </div>
 
@@ -159,8 +159,10 @@ export function UnifiedBackupVaultPanel({
           >
             <Archive className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             <span>
-              Cold store ({coldBundlesCount}
-              {archivedAnimalsCount > 0 ? ` · ${archivedAnimalsCount} animals` : ''})
+              Offloaded animals ({coldBundlesCount}
+              {archivedAnimalsCount > 0
+                ? ` · ${archivedAnimalsCount} animal${archivedAnimalsCount === 1 ? '' : 's'}`
+                : ''})
             </span>
           </button>
         </div>
@@ -209,11 +211,11 @@ export function UnifiedBackupVaultPanel({
             </div>
             <p id="vault-sync-availability-reason" className="text-[11px] text-[var(--workspace-muted)]">
               {!opfsSupported
-                ? 'Disabled: OPFS local vault directory storage is unavailable in this browser version. Rolling backups remain saved in IndexedDB; download Timestamped Backup (.JSON) copies manually.'
+                ? 'Disabled: local file storage is unavailable in this browser version. Rolling backups remain saved in this browser; download Timestamped Backup (.JSON) copies manually.'
                 : backupSyncStatus?.supported
                   ? backupSyncStatus.configured
-                    ? `Connected: "${backupSyncStatus.folderName}/pedigree-vault-archive" · Expiring vault backups copy here automatically before local cleanup.`
-                    : 'Choose a local Drive / OneDrive / SyncThing / iCloud-Desktop folder so expiring vault copies offload before local pruning.'
+                    ? `Connected: "${backupSyncStatus.folderName}" · Expiring backups copy here automatically before local cleanup.`
+                    : 'Choose a local Drive / OneDrive / SyncThing / iCloud-Desktop folder so expiring backups copy there before local cleanup.'
                   : 'Disabled: Persistent folder access (showDirectoryPicker) is unsupported in this browser (e.g., iOS Safari or older Firefox). Export manual .JSON backups off-device regularly.'}
             </p>
             {opfsSupported && backupSyncStatus?.configured && (
@@ -273,7 +275,7 @@ export function UnifiedBackupVaultPanel({
                       className="min-h-[44px] sm:min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap disabled:opacity-50"
                     >
                       <RefreshCw className="w-3 h-3" aria-hidden="true" />
-                      Sync Vault Now
+                      Sync Backups Now
                     </button>
                   )}
                   {onDisconnectBackupSync && (
@@ -347,7 +349,7 @@ export function UnifiedBackupVaultPanel({
           className="min-h-[42px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-50 inline-flex items-center justify-center gap-1.5 sm:shrink-0"
         >
           <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-          <span>{savingVault ? 'Saving Snapshot...' : 'Save Snapshot to Vault Now'}</span>
+          <span>{savingVault ? 'Saving Snapshot...' : 'Save Snapshot Now'}</span>
         </button>
       </div>
 
@@ -363,8 +365,8 @@ export function UnifiedBackupVaultPanel({
 
       {totalEntries === 0 ? (
         <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]">
-          No local vault snapshots recorded yet. Save a manual snapshot anytime or edit records to
-          trigger automatic rolling &amp; monthly snapshots.
+          No local backups saved yet. Save a manual snapshot anytime or edit records to trigger
+          automatic rolling &amp; monthly snapshots.
         </div>
       ) : (
         <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] overflow-hidden">
@@ -387,7 +389,7 @@ export function UnifiedBackupVaultPanel({
                     </span>
                   </div>
                   <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)] truncate">
-                    OPFS /backups · v{item.schemaVersion} · {item.animalCount} animal
+                    Local backup · v{item.schemaVersion} · {item.animalCount} animal
                     {item.animalCount === 1 ? '' : 's'} ·{' '}
                     {item.photoCount} photo{item.photoCount === 1 ? '' : 's'} ·{' '}
                     {formatByteSizePure(item.byteSize)}

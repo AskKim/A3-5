@@ -78,12 +78,12 @@ describe('offloadAnimalsToColdStoreUnqueued', () => {
     // The pedigree selection pointed at a stub animal, so it is kept.
     expect(deps.clearPedigreeAnimal).not.toHaveBeenCalled();
     expect(calls).toEqual([
-      'notify:Offloading 2 animals to the cold store…',
+      'notify:Offloading 2 animals…',
       'replace',
       'cache',
       'clearSelected',
       'reload',
-      'notify:Offloaded 2 animals to the cold store (1 retained as Pedigree Reference stub).',
+      'notify:Offloaded 2 animals from your herd (1 linked pedigree record kept). To get them back, open Import / Export Hub → Offloaded animals, then press Restore to Active.',
     ]);
     expect(result).toEqual({
       archivedCount: 2,
@@ -103,7 +103,7 @@ describe('offloadAnimalsToColdStoreUnqueued', () => {
     await offloadAnimalsToColdStoreUnqueued(deps, ['a1']);
 
     expect(deps.notify).toHaveBeenCalledWith(
-      'Offloaded 1 animal to the cold store (0 retained as Pedigree Reference stubs).'
+      'Offloaded 1 animal from your herd (0 linked pedigree records kept). To get them back, open Import / Export Hub → Offloaded animals, then press Restore to Active.'
     );
   });
 
@@ -122,7 +122,7 @@ describe('offloadAnimalsToColdStoreUnqueued', () => {
     expect(result).toBeNull();
     expect(port.saveOpfsColdBundle).not.toHaveBeenCalled();
     expect(deps.notify).toHaveBeenCalledWith(
-      'The cold store is not available in this browser. Animals remain in the local Archived tab.'
+      'This browser cannot store offloaded animals. Animals remain in the local Archived tab.'
     );
   });
 
@@ -154,9 +154,9 @@ describe('offloadAnimalsToColdStoreUnqueued', () => {
     expect(deps.replaceSnapshot).not.toHaveBeenCalled();
     // Only the busy note paints; a refused write never claims success.
     expect(deps.notify).toHaveBeenCalledTimes(1);
-    expect(deps.notify).toHaveBeenCalledWith('Offloading 1 animal to the cold store…');
+    expect(deps.notify).toHaveBeenCalledWith('Offloading 1 animal…');
     expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
-      'offload animals to the cold store',
+      'offload animals',
       quotaErr
     );
   });
@@ -171,7 +171,7 @@ describe('offloadAnimalsToColdStoreUnqueued', () => {
 
     await expect(offloadAnimalsToColdStoreUnqueued(deps, ['a1'])).resolves.toBeNull();
     expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
-      'offload animals to the cold store',
+      'offload animals',
       err
     );
   });

@@ -126,9 +126,9 @@ describe('AnimalEditorModal status transitions', () => {
     );
 
     await waitFor(() =>
-      expect(screen.getByText('Offload full photos & logs to OPFS', { exact: false })).toBeTruthy()
+      expect(screen.getByText('Offload full photos & care logs?')).toBeTruthy()
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Offload to cold store' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Offload photos & logs' }));
     await waitFor(() => expect(spies.onOffloadRetiredAnimal).toHaveBeenCalledWith('a-kit'));
     expect(spies.onClose).toHaveBeenCalled();
   });

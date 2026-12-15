@@ -161,13 +161,13 @@ export function HubHeader({
     </div>
     {backupVaultEnabled && (
     <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-      <div className="text-[11px] text-[var(--workspace-muted)]">Local Backup Vault</div>
+      <div className="text-[11px] text-[var(--workspace-muted)]">Local Backups</div>
       <div className="font-mono font-semibold tabular-nums mt-0.5 break-words">
         {countLabel(totalVaultEntries, 'snapshot')}
       </div>
       <div className="text-[10px] font-mono text-[var(--workspace-muted)] mt-0.5 break-words">
         {opfsSupported
-          ? `${opfsVaultBackups.length} OPFS · ${rollingBackups.length} IDB`
+          ? `${opfsVaultBackups.length} saved locally · ${rollingBackups.length} rolling`
           : 'IndexedDB rolling mode'}
       </div>
     </div>

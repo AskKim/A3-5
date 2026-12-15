@@ -110,7 +110,7 @@ describe('Backup Sync folder actions', () => {
 
     expect(returns[0]?.folderName).toBe('Herd Backups');
     expect(view.result.current.statusMessage).toBe(
-      'Connected Backup Sync folder "Herd Backups". Expiring local backups will copy there automatically before pruning. Synced 2 current vault backup(s) into "Herd Backups/pedigree-vault-archive".'
+      'Connected Backup Sync folder "Herd Backups". Expiring local backups will copy there automatically before pruning. Synced 2 current backup(s) into "Herd Backups".'
     );
   });
 
@@ -151,7 +151,7 @@ describe('Backup Sync folder actions', () => {
     });
 
     expect(view.result.current.statusMessage).toBe(
-      'Re-authorized "Herd Backups" and synced 3 vault backup(s).'
+      'Re-authorized "Herd Backups" and synced 3 backup(s).'
     );
   });
 
@@ -227,7 +227,7 @@ describe('Backup Sync folder actions', () => {
       await view.result.current.syncVaultBackupsToSyncNow();
     });
     expect(view.result.current.statusMessage).toBe(
-      'Vault backups are already empty or up to date.'
+      'Local backups are already empty or up to date.'
     );
 
     channel.flush.mockResolvedValue(flush({ pushed: 4, failed: 1 }));
@@ -237,7 +237,7 @@ describe('Backup Sync folder actions', () => {
     });
     expect(synced[0]).toEqual({ pushed: 4, failed: 1 });
     expect(view.result.current.statusMessage).toBe(
-      'Synced 4 vault backup(s) to connected Backup Sync folder.'
+      'Synced 4 backup(s) to connected Backup Sync folder.'
     );
   });
 
@@ -251,6 +251,6 @@ describe('Backup Sync folder actions', () => {
     });
 
     expect(returns[0]).toEqual({ pushed: 0, failed: 0 });
-    expect(view.result.current.errorMessage).toContain('Could not sync vault backups');
+    expect(view.result.current.errorMessage).toContain('Could not sync backups to folder');
   });
 });
