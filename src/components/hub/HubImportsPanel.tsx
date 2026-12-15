@@ -32,6 +32,11 @@ export interface HubImportsPanelProps {
   activeDeviceTier: DeviceCapabilityTierNumber;
   activeTierPolicy: TierStoragePolicy;
   baseId: string;
+  /** True only while the CSV reader module ships, so the native roster CSV door leaves with it. */
+  csvImportEnabled: boolean;
+  /** The app's own roster CSV picked above, staged into the spreadsheet reader below. */
+  nativeCsvSeed: { key: string; file: File } | null;
+  onNativeCsvFilePicked: (file: File | undefined) => void;
   handleBackupArchiveUpload: (file: File | undefined, mode: "merge" | "replace", skipTierCheck?: boolean) => Promise<void>;
   handleConfirmPendingRestore: () => Promise<void>;
   handleDecryptAndInspectBackup: (e: FormEvent<Element>) => Promise<void>;
@@ -88,7 +93,7 @@ export function describeImportApplied(summary: PlatformImportApplySummary | null
   add(summary.weightCount, 'weight', 'weights');
   add(summary.recordCount, 'record', 'records');
   if (gained.length === 0) {
-    return `Import worked, but nothing new was added: every animal in ${platform} is already in your herd.`;
+    return 'Import worked. Every row in this file already exists in your herd.';
   }
   const listed =
     gained.length === 1 ? gained[0] : `${gained.slice(0, -1).join(', ')} and ${gained[gained.length - 1]}`;
@@ -106,6 +111,9 @@ export function HubImportsPanel({
   activeDeviceTier,
   activeTierPolicy,
   baseId,
+  csvImportEnabled,
+  nativeCsvSeed,
+  onNativeCsvFilePicked,
   handleBackupArchiveUpload,
   handleConfirmPendingRestore,
   handleDecryptAndInspectBackup,
@@ -157,6 +165,7 @@ export function HubImportsPanel({
   // Cancel sends focus back to the door that opened the preview.
   const mergeButtonRef = useRef<HTMLButtonElement | null>(null);
   const replaceButtonRef = useRef<HTMLButtonElement | null>(null);
+  const nativeCsvFileRef = useRef<HTMLInputElement | null>(null);
   const cancelInspection = () => {
     const mode = pendingRestoreInspection?.mode;
     setPendingRestoreInspection(null);
@@ -218,12 +227,14 @@ export function HubImportsPanel({
       <div className="space-y-4">
         <div className="space-y-0.5">
           <h3 className="font-display text-lg font-semibold">
-            2A · Native System Restore &amp; Archive Merge
+            2A · Native Restore, Merge &amp; Herd Roster CSV
           </h3>
           <p className="text-xs text-[var(--workspace-muted)]">
             Inspect and restore native <span className="font-mono">.JSON</span>,{' '}
             <span className="font-mono">.ZIP</span> (Complete or Photos-Only), or raw{' '}
-            <span className="font-mono">.SQLITE</span> backups before modifying local storage.
+            <span className="font-mono">.SQLITE</span> backups. Import the app’s own Herd Records
+            Spreadsheet (<span className="font-mono">.CSV</span>) here; other programs’ spreadsheets
+            go in 2B below.
           </p>
         </div>
 
@@ -286,7 +297,7 @@ export function HubImportsPanel({
           </div>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <input
             ref={mergeFileRef}
             type="file"
@@ -355,7 +366,40 @@ export function HubImportsPanel({
             <Database className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Load .SQLITE File</span>
           </button>
+
+          {csvImportEnabled && (
+            <>
+              <input
+                ref={nativeCsvFileRef}
+                type="file"
+                accept=".csv,text/csv"
+                className="hidden"
+                onChange={(e) => {
+                  onNativeCsvFilePicked(e.target.files?.[0]);
+                  e.target.value = '';
+                }}
+              />
+              <button
+                type="button"
+                disabled={restoreCommitLock.isSubmitting}
+                onClick={() => nativeCsvFileRef.current?.click()}
+                className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-55 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
+              >
+                <Upload className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                <span>Import Herd Roster (.CSV)</span>
+              </button>
+            </>
+          )}
         </div>
+
+        {csvImportEnabled && (
+          <p className="text-[11px] text-[var(--workspace-muted)]">
+            <strong>Import Herd Roster (.CSV)</strong> reads the Herd Records Spreadsheet this app
+            writes in <strong>01 · System Backup</strong>. It opens in the review panel below before
+            anything is written. Kintracs, ZooEasy, Hutch, Everbreed, CattleMax and other
+            programs’ spreadsheets stay in <strong>2B</strong> below.
+          </p>
+        )}
 
         {isSqliteUnavailable && (
           <p id={`${baseId}-import-sqlite-reason`} className="text-[11px] text-[var(--workspace-muted)]">
@@ -640,9 +684,13 @@ export function HubImportsPanel({
       <div className="px-1">
         <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--workspace-terracotta)]">
           {ocrScannerEnabled
-            ? '2B · Paper / PDF Pedigree Scanner & External Format Importers'
-            : '2B · External Format Importers'}
+            ? '2B · Other Platform Spreadsheets, JSON & Paper / PDF Scanner'
+            : '2B · Other Platform Spreadsheets & JSON'}
         </div>
+        <p className="text-xs text-[var(--workspace-muted)] mt-1">
+          Other programs’ spreadsheets and JSON pedigrees. The app’s own Herd Records Spreadsheet
+          (<span className="font-mono">.CSV</span>) is imported in <strong>2A</strong> above.
+        </p>
       </div>
       {ocrScannerEnabled && (
       <PedigreeOcrScannerPanel
@@ -668,6 +716,7 @@ export function HubImportsPanel({
         deviceCapabilityAssessment={deviceCapability?.assessment}
         externalOcrPreview={stagedOcrPreview}
         onClearExternalOcrPreview={() => setStagedOcrPreview(null)}
+        nativeCsvSeed={nativeCsvSeed}
         availablePlatformIds={platformImporterIds}
         onCommitImport={onApplyPlatformImport}
         onImportAttempted={onExternalImportAttempted}

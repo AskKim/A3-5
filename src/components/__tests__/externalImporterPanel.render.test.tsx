@@ -164,6 +164,38 @@ describe('ExternalImporterPanel', () => {
     await waitFor(() =>
       expect(screen.queryByText(/Staged Export Archives/i)).toBeNull()
     );
+    // The result card stays on screen where the preview was, until the keeper closes it.
+    const receipt = screen.getByRole('status', { name: /Import receipt/i });
+    expect(receipt.textContent).toContain('Rows added: 1');
+    expect(receipt.textContent).toContain('Rows matched: 0');
+    expect(receipt.textContent).toContain('Rows skipped: 0');
+    fireEvent.click(screen.getByRole('button', { name: /Close Receipt/i }));
+    expect(screen.queryByRole('status', { name: /Import receipt/i })).toBeNull();
+  });
+
+  it('opens the app’s own roster CSV under the spreadsheet reader from the 2A door', async () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const incoming: Animal = {
+      ...snapshot.animals[0],
+      id: 'native-csv-import-1',
+      name: 'Roster Clover',
+      tattoo: 'RC1',
+    };
+    parseExternalImportMock.mockResolvedValue(buildPreview([incoming]));
+
+    renderPanel({
+      snapshot,
+      nativeCsvSeed: {
+        key: 'native-seed-1',
+        file: new File(['Name,Species\nRoster Clover,Rabbit\n'], 'herd-roster.csv', {
+          type: 'text/csv',
+        }),
+      },
+    });
+
+    await waitFor(() => expect(parseExternalImportMock).toHaveBeenCalledTimes(1));
+    expect(parseExternalImportMock.mock.calls[0][0]).toBe('universal-pedigree');
+    expect(await screen.findByRole('button', { name: /Merge 1 Animals/i })).toBeTruthy();
   });
 
   it('counts the weights the preview carries under Weights & Care Logs, not a care-log zero', async () => {

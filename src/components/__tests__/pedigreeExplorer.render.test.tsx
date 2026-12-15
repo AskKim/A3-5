@@ -128,10 +128,62 @@ function renderPedigree(options?: {
   return handlers;
 }
 
+const originalMatchMedia = window.matchMedia;
+
+/** Answers a `max-width` media query the way a viewport of `width` px would. */
+function stubViewportWidth(width: number) {
+  window.matchMedia = vi.fn((query: string) => {
+    const match = /max-width:\s*([\d.]+)px/.exec(query);
+    const matches = match ? width <= Number(match[1]) : false;
+    return {
+      matches,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    } as unknown as MediaQueryList;
+  }) as unknown as typeof window.matchMedia;
+}
+
+function comesBefore(first: HTMLElement, second: HTMLElement): boolean {
+  return Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
+}
+
 afterEach(() => {
   cleanup();
+  window.matchMedia = originalMatchMedia;
   HIDDEN_MODULES.clear();
   vi.clearAllMocks();
+});
+
+describe('PedigreeScreen phone layout order', () => {
+  it('puts the tree before the picker and controls at phone width', () => {
+    stubViewportWidth(390);
+    renderPedigree();
+
+    const chart = screen.getByRole('region', { name: /5-generation pedigree chart/ });
+    const picker = screen.getByLabelText(`Select ${speciesProfile.name} Subject`);
+    const depthChips = screen.getByRole('button', { name: '5 Gen' });
+    const exportButton = screen.getByRole('button', { name: 'Export .HTM / Print PDF' });
+
+    // The screen's only job is ancestry: at 390 the tree is first, and the picker, depth chips and
+    // export buttons that used to sit above it (C11) follow it.
+    expect(comesBefore(chart, picker)).toBe(true);
+    expect(comesBefore(chart, depthChips)).toBe(true);
+    expect(comesBefore(chart, exportButton)).toBe(true);
+  });
+
+  it('keeps the controls above the tree at desktop width', () => {
+    stubViewportWidth(1280);
+    renderPedigree();
+
+    const chart = screen.getByRole('region', { name: /5-generation pedigree chart/ });
+    const picker = screen.getByLabelText(`Select ${speciesProfile.name} Subject`);
+    expect(comesBefore(picker, chart)).toBe(true);
+  });
 });
 
 describe('PedigreeScreen depth and zoom controls', () => {
