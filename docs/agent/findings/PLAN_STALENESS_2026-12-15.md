@@ -76,3 +76,13 @@ Evidence on `main`:
 - Read every `workorder-*.yaml` file's `next_action`, `verified:` line and `[TODO]` rows; checked the tree, git history (`git log -S`, `git show`, `git merge-base --is-ancestor`) and the existing state/wire pages.
 - I did not read every code line of every open coverage row (37 M3–M8 rows were not individually re-audited); their status as open is not contradicted by the tree.
 - I did not start the app, drive a browser, or edit any plan file other than creating this page.
+
+### Follow-up — plan files corrected (2026-12-15)
+
+The three stale plan files were corrected in the same day's follow-up job:
+
+- `docs/plans/workorder-coverage-repo-sweep-3.yaml`: S9 is `[DONE]` with `2162d57a8`, its test and the 390/1280 browser restore (`docs/agent/team/wire/bea.md:326-331`); a comment plus `next_action` say the eight split rows S1b–S8b stay `[TODO]` on purpose (closed in `56376e501`, merged `9139299ff`) so quoted counts do not move; `next_action` names the 37 open `[TODO]` rows in M3–M8 (H1–H5, C1–C9, E1–E7, F1–F5, X1–X5, A1–A6).
+- `docs/plans/workorder-keeper-budget-direction.yaml`: K1 is `[DONE]` with `f956384f0`, `scripts/verify-bundle-budget.ts:77-81` and `:181`, `scripts/merge-train.ts:229`, `.github/workflows/ci.yml:291` and `:314`, and `docs/agent/state/BUDGET_DIRECTIONS.md`. K2 stays `[TODO]` because no owner ruling is recorded: the one line still undecided is whether Kim keeps the added keeper-direction build in the train and CI, or instead changes a keeper ceiling with a stated reason.
+- `docs/plans/workorder-windows-installer.yaml`: rows 1, 3, 4, 7, 10 and 11, the `verified:` line and `next_action` now record run `49501968556` on `main` `4ded958a8` and its three artifacts (row 11 is `[DONE]`); the runtime rows (row 3 runtime, row 4 A4 print, row 7 folder access, row 10 OCR/camera/Back) and the owner OAuth row (row 6) stay open.
+
+No source, rule, budget, gate or keep-off file was changed.
