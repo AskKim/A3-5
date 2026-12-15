@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 19:16 CST — bo
+
+- Did: Re-read the Storage Stress phone list against the build the preview serves, made 2026-12-15 01:05 GMT from tip 6a825bf7 (entry index-CHZUE22G.js): step 8 flips from wait to safe after the two-tab fix landed as 73944561a, so every row is safe. Step 8's bad-looks block now says a stale tab's save keeps both edits or refuses with 'Not saved. Another tab changed it.', and the old silent loss means an older build.
+- Ref: Step 8's mark, its bad-looks block and the defect paragraphs in docs/agent/PHONE_TEST_LIST.md only; no step's actions, no app code, no keep-off list.
+- Do not repeat: Kim's run on the two phones; a step that shows defect 1, 2, 3 or 4 means an older build is on the phone.
+
 ### 2026-12-14 17:37 CST — bo
 
 - Did: Re-read the phone list's safe and wait marks against the build the preview serves today, made 2026-12-14 23:27 GMT from tip 1762f1b55: steps 5, 9 and 10 are safe, step 8 stays wait because the two-tab late save is fixed in no build yet.
