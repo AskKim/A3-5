@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 22:09 CST — bo
+
+- Did: Fixed the wire plain-text proof that turned main red after the Storage Stress cap-test fix: on 5976bf302 I reproduced storageStressPage.edge.test.tsx:196 expecting the old 'Bytes written by this run: 2.0 GiB.' label after 2afa92ca0 changed the page to 'Bytes written by this run (includes rewrites):' and missed the new cap test from 0b8959595; cc52f53d7 already carries that test fix, but its deploy run 49459519459 failed at agentWirePlainTextProof.test.ts:100 with 'expected null not to be null' because its new bo entry uses the allowed 'bo (chat: c8c703f)' heading. The test parser now accepts a roster person with an optional chat label and still rejects blank labels, unknown people and chats without a label. Test-only change; assertions were not loosened and known-red-tests.json is unchanged.
+- Ref: State page docs/agent/state/red-main-wire-proof-2026-12-15.md; original failure deploy run 49458602019 on 5976bf302; second failure deploy run 49459519459 on cc52f53d7; fix in src/domain/__tests__/agentWirePlainTextProof.test.ts on branch fix/red-main-wire-proof-2026-12-15; targeted test 3 passed, verify:wire and verify:wire-index PASS.
+- Do not repeat: Do not weaken the wire plain-text proof: a person's heading may carry '(chat: label)', and 'chats' needs its label; reject blank labels and unknown authors. No app code, prompt, scorecard, deploy file, budget, keep-off list or known-red-tests.json touched. Nothing waits on Kim.
+
 ### 2026-12-14 21:48 CST — bo (chat: c8c703f)
 
 - Did: Final re-walk on the merged tree be4d6ccbe after main's wording change: same Small/Medium/Large/Clear sequence, Detonate refusal and Find the edge cap question at 390×844 and 1280×900, no page errors and no sideways scroll. Fixed the merged tree's edge-cap test, which still expected the old 'Bytes written by this run:' label.
