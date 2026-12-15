@@ -97,6 +97,10 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'Feed tracking',
     terms: ['feed tracking', 'feeding'],
   },
+  growth: {
+    label: 'Growth & Survival Lab',
+    terms: ['Growth & Survival Lab', 'growth lab', 'growth chart', 'rate of gain', 'growth curves'],
+  },
   healthReference: {
     label: 'Local wiki & vet PDF library',
     terms: ['wiki', 'vet PDF', 'health reference'],

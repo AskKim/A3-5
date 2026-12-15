@@ -18,11 +18,23 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 11:30 CST — bo
+
+- Did: Cleared red origin/main at 1f7e23b5e (same failure as run 49600031376 on 7a003bec9): the service worker test 'answers a screen with the precached landing shell when its page is not precached' used hidden growth as a visible screen after HIDE-GROWTH-1 (246bd3f0f); commit 615f5a4a0 repoints the example to active herd with all assertions, the 200 status and landing-shell fallback kept, and no source code changed. State page docs/agent/state/red-main-service-worker-growth-2026-12-15.md and its docs/README.md row in 14437aded.
+- Ref: Red first npx vitest run src/__tests__/serviceWorker.test.ts: 1 failed / 38 passed at line 733 (expected 404 to be 200); after fix 39 passed. Full npx vitest run: 748 files passed, 1 skipped (749); 8067 tests passed, 3 skipped (8070), exit 0. npm run verify:gates on the merged tree: see the landing commit.
+- Do not repeat: Land through the Merge Train with the current main tip; no gate, ceiling, budget or count moved and no unrelated file touched.
+
 ### 2026-12-15 11:22 CST — bo
 
 - Did: Job 5 error-message walk: Row 4 (Bench quick add, Settings logo), Row 1-4 findings with 95 messages, 29 with no way out, 27 browser shots at 390x844 and 1280x900, docs README row
 - Ref: Reached every asked failure honestly in a real browser on the production keeper build; source-swept 68 more keeper messages with reasons; no code, gate, ceiling or count changed
 - Do not repeat: Land via Merge Train when origin/main is green; owner decisions on the 8 reached FAILs and 21 raw/jargon source-only FAILs
+
+### 2026-12-15 11:10 CST — bo
+
+- Did: Did: measured phone-width tap targets and contrast across the keeper build at 390 × 844 in headless Chromium from the production build (base /, keeper direction): 22 screen states, 246 distinct controls under 44 px (269 occurrences), 17 contrast failures (6 text and 11 placeholder, 0 icons below 3:1), screenshots saved per state, no code, gate, ceiling or count changed.
+- Ref: Ref: docs/agent/findings/TAP_TARGETS_AND_CONTRAST_2026-12-15.md, docs/agent/state/tap-and-contrast-2026-12-15/ (22 PNGs), docs/README.md row; commits f0c9cacdf, acab85cb1, 2bb7cdf5d; idle-work job 21.
+- Do not repeat: Do not repeat: the whole-app keeper tap-target and contrast pass; fixes are not proposed or made here. Waits: the fix owner for the 246 controls under 44 px and 17 contrast failures, and the audit build for the hidden modules omitted from the keeper build.
 
 ### 2026-12-15 10:32 CST — bo
 
@@ -36,6 +48,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: All required checks passed on the merged tip; docs README and bo wire conflicts resolved by union; findings and state pages updated to the green-main landing state.
 - Do not repeat: Merge Train landing and post-merge CI; seven decision-herd-* register rows wait for Kim.
 
+### 2026-12-15 10:00 CST — bo
+
+- Did: Idle job 3 Tier A (no code change) on branch job-3-phone-width-pedigree-certificate-preview from red main bafa7ada: measured the Pedigree screen, the formal certificate dialog and the blank-template print preview at 390 x 844 on a fresh production build (sample herd, default subject Cinnamon Hollow Ember NZR-104).
+- Ref: Findings page docs/agent/findings/PHONE_WIDTH_PEDIGREE_CERTIFICATE_PRINT_2026-12-15.md and 7 screenshots under docs/agent/state/phone-width-pedigree-certificate-print-2026-12-15/; defects left OPEN: subject label clips Doe (322 vs 302 px), both dialog titles clip a word (337/323 vs 302 px), tap targets 28-38 px in the page controls, toolbars and 15 chart card buttons; design calls: chart opens on 3 of 15 cards (926 px content in 364 px viewport), preview sheet at 36% (smallest text 2.85-3.75 px on screen); print path is 1 page Letter landscape 792x612 pt for certificate, 3G blank and 6G blank (38% zoom; raw 6G HTML 5 pages); docs/README.md row added.
+- Do not repeat: Main is red at bafa7ada so this branch is left unqueued; do not touch src/storage/__tests__/photoHydrationAndWorker.test.ts or src/components/__tests__/componentsRoutesAndPanelsTailResiduals.test.tsx (owned by other chats); the two dialog title truncations and subject select clipping are open for Kim.
 ### 2026-12-15 09:57 CST — bo
 
 - Did: Refreshed the stale delete expectation in src/components/__tests__/componentsRoutesAndPanelsTailResiduals.test.tsx after the Shows delete-refusal fix (56b6e153e): the test clicks Remove Spring ARBA Show on a fixture holding a placement, award, judge note, 2 legs, a certificate number, a certificate, a points entry and a show note; SpeciesShowsList correctly refuses that delete and shows one inline role=alert sentence naming every loss, so the test now asserts onDeleteShow is not called and the exact alert sentence; no app code changed.

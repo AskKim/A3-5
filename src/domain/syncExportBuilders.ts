@@ -10,7 +10,6 @@
 
 import { renderHtmlDocument } from '@engine/render/htmlDocument';
 import { formatCompactCarrierDisclosure } from './carrierGenetics';
-import { resolveCrossbreedBreedName } from './crossbreedFractions';
 import { formatGenotypeArray } from './geneticsEngine';
 import {
   escapeSafeHtml,
@@ -182,13 +181,8 @@ export function generateFormalPedigreeHtml(
       : new Map<string, AnimalWoolSummary>();
   const subjectWoolSummary =
     woolHarvestList.length > 0 ? summarizeAnimalWoolHarvests(woolHarvestList, subject.id) : null;
-  // The species' crossbreed naming applies on the printed document too, so a mutt-named cross is
-  // listed as its mutt breed and a cross name reads `<A> x <B>`.
-  const subjectBreedName = resolveCrossbreedBreedName(
-    subject,
-    Array.from(herdById.values()),
-    sp
-  );
+  // HIDE-CROSSBREED-1: print the stored breed; crossbreed naming is hidden for V3.
+  const subjectBreedName = subject.breed;
   const subjectWoolLine = subjectWoolSummary ? formatWoolWeightSummary(subjectWoolSummary) : '';
   const subjShow = computeAnimalShowSummary(
     subject,

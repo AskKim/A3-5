@@ -172,7 +172,11 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   herd: 'active',
   bench: 'active',
   breeding: 'active',
-  growth: 'active',
+  // Kim, 2026-12-15 10:27 CST: HIDE-GROWTH-1 — "I believe growth and survival lab is already in a
+  // module and it needs hidden." Growth ships hidden with economics, reports, crm and feed; its
+  // doors leave the staying screens, the outcome dialog stops collecting milestone data for it,
+  // and stored weights, target curves and milestones stay readable through backups and imports.
+  growth: 'hidden',
   pedigree: 'active',
   feed: 'hidden',
   economics: 'hidden',

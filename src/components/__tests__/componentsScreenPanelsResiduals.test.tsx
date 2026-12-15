@@ -116,11 +116,14 @@ afterEach(() => {
 });
 
 describe('SampleDataNotice residuals', () => {
-  it('loads a sample herd for every profile when the workspace is empty', () => {
+  it('asks which species to load when the workspace is empty', () => {
     const onLoadSampleData = vi.fn();
     render(<SampleDataNotice snapshot={makeEmptySnapshot()} onLoadSampleData={onLoadSampleData} />);
     fireEvent.click(screen.getByRole('button', { name: 'Load a sample herd' }));
-    expect(onLoadSampleData).toHaveBeenCalledWith(['Rabbit', 'Sheep']);
+    expect(onLoadSampleData).not.toHaveBeenCalled();
+    const chooser = screen.getByRole('group', { name: 'Choose a species to load sample data' });
+    fireEvent.click(within(chooser).getByRole('button', { name: 'Sheep' }));
+    expect(onLoadSampleData).toHaveBeenCalledWith(['Sheep']);
   });
 
   it('renders nothing when there is no load callback and no sample data', () => {
