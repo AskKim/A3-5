@@ -8,8 +8,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 **Author:** Casey. **Branch:** `fix/clock-warning-words-2026-12-15`, cut from fresh
-`origin/main` `64fea1b3cad476563c0e8a90c5a1e6945abe87ca`. The wire, the ask folder, the deploy files,
-the live repo, `PHONE_TEST_LIST.md`, `V3_TAG.md` and the readiness page were not touched.
+`origin/main` `64fea1b3cad476563c0e8a90c5a1e6945abe87ca`; `origin/main` `9f03f3e96` was merged before
+landing. The wire, the ask folder, the deploy files, the live repo, `PHONE_TEST_LIST.md`,
+`V3_TAG.md` and the readiness page were not touched by this job.
 
 ### What Kim saw
 
@@ -59,7 +60,9 @@ other skews it says `5 minutes ahead`, `1 minute ahead`, `2.5 hours off`, `2 hou
 - `src/App.tsx` is boot-locked. This job asked for the banner change, so
   `npm run relock:boot -- --write` re-pinned `src/App.tsx` from
   `c01fc4e5…` to `35adefc8dbe74ea3ee89f797e4e888523ae569c9b0a70b5347a95395efac1200` in
-  `src/domain/bootEntryLocks.ts` and `EXTRACTION_INVENTORY.md` §0.2. `npm run relock:boot` now
+  `src/domain/bootEntryLocks.ts` and `EXTRACTION_INVENTORY.md` §0.2. After merging `origin/main`
+  `9f03f3e96` (another chat's two-line `App.tsx` change), the merged file was re-pinned to
+  `da4b5500c424d2cdd1d391913b0ec87fef8649ab12fc3f648c86caf4007f5dc8`. `npm run relock:boot` now
   reports all 3 locked files `ok`.
 
 ### Before and after on the built app
@@ -97,17 +100,21 @@ Ceiling: 372 KiB = 380,928 B, keeper build (`base /`, `DEV_PAGES_REPO` unset), u
 | Build | Entry file | Bytes | Room under 380,928 B |
 | --- | --- | --- | --- |
 | Before, fresh `origin/main` `64fea1b3c` | `index-C9n1I62p.js` | 376,748 B | 4,180 B |
-| After, this branch | `index-DBwo6Vmc.js` | 376,694 B | **4,234 B** |
+| After, this branch (before merging main) | `index-DBwo6Vmc.js` | 376,694 B | 4,234 B |
+| After merging `origin/main` `9f03f3e96` (landing tree) | `index-DxJjwXnL.js` | 377,140 B | **3,788 B** |
 
-The shorter keeper words free 54 B: the entry chunk is 54 B smaller than fresh `main`, so room
-under the unchanged keeper ceiling grows from 4,180 B to 4,234 B. No budget, ceiling, gate or
-deploy file changed.
+The shorter keeper words free 54 B on the `64fea1b3c` base: the entry chunk is 54 B smaller than
+fresh `main`, so room under the unchanged keeper ceiling grows from 4,180 B to 4,234 B. The
+landing tree also carries the other chats' commits merged from `9f03f3e96`, taking the entry chunk
+to 377,140 B and leaving **3,788 B** under the unchanged 372 KiB keeper ceiling. No budget, ceiling,
+gate or deploy file changed.
 
 ### Checks
 
 - `npx tsc --noEmit`: exit 0.
-- `npm run verify:chunks`: PASS — `109 chunks, 628 static edges, 0 distinct cycle(s)`, largest code
-  chunk 368 KiB (`index-DBwo6Vmc.js`), precache 129 entries / 4318 KiB, boot 25 chunks / 1202 KiB.
+- `npm run verify:chunks` on the landing tree: PASS — `109 chunks, 628 static edges, 0 distinct
+  cycle(s)`, largest code chunk 369 KiB (`index-DxJjwXnL.js`), precache 129 entries / 4324 KiB,
+  boot 25 chunks / 1203 KiB.
 - `npm run verify:gates`: PASS — every gate in this half is green.
 - `npm run audit:docs -- --check`: OK, 0 findings.
 - `npm run relock:boot`: PASS — 3 locked files match.
@@ -149,7 +156,8 @@ deploy file changed.
   `src/storage/__tests__/passphraseAndClockSkew.test.ts:54` pin the formatter's words and numeric
   edges.
 - `src/domain/bootEntryLocks.ts` and `EXTRACTION_INVENTORY.md` §0.2 hold the re-pinned
-  `src/App.tsx` SHA-256 (`35adefc8dbe74ea3ee89f797e4e888523ae569c9b0a70b5347a95395efac1200`).
+  `src/App.tsx` SHA-256. On the branch it is `35adefc8…`; after merging `origin/main` `9f03f3e96`, the
+  merged `src/App.tsx` SHA-256 is `da4b5500c424d2cdd1d391913b0ec87fef8649ab12fc3f648c86caf4007f5dc8`.
 
 ### Look method and limits
 
