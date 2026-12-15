@@ -119,6 +119,54 @@ empty Rabbit workspace and on a workspace with one rabbit (Clover, `C-101`) and 
     wrong way out and the helpful sentence never reaches the screen.**
     Shots: `390-18-hub-photos-only-at-restore.png`, `1280-18-hub-photos-only-at-restore.png`.
 
+### Row 3 — Saving, sharing and printing (390 × 844 and 1280 × 900)
+
+Saves were made to fail the honest way described in `SAVE_FAILURE_VISIBILITY.md`: at run time in
+the page, the IndexedDB write methods and OPFS writable methods were made to throw the error a
+full disk throws (`QuotaExceededError`), then a generic SQLite I/O error, then `RangeError('Out of
+memory')`; the keeper then tapped a real control on the animal record. Sharing was made to fail
+by giving the browser a Share API that rejects with a permission error, as a real browser does.
+
+18. **A save while the browser store refuses the write (`QuotaExceededError`).** The keeper sees the
+    page banner: `This app's storage in this browser is full. Free some space, or export a backup`
+    `first.` with `Open Recovery & Backups` and `Dismiss`, and beside the care form the short line
+    `Not saved. Open the warning`. Plain sentence with a way out. **PASS.**
+    Shots: `390-19-save-quota-full.png`, `1280-19-save-quota-full.png`.
+19. **The same save with another storage error.** The keeper sees:
+    `Could not save Weight Check entry: The database could not be written to /db (SQLITE_IOERR:`
+    `disk I/O error at /data/user/0/app/files/pedigree.sqlite). Your last saved records are`
+    `unchanged.` with `Open Recovery & Backups` and `Dismiss`, and `Not saved. Open the warning`.
+    **FAIL — the raw error code and a device file path reach the keeper.** What to do next is one
+    button away, but the sentence itself is not plain.
+    Shots: `390-20-save-generic-error.png`, `1280-20-save-generic-error.png`.
+20. **The same save while the device is low on memory.** The keeper sees:
+    `Low device memory while trying to save Weight Check entry. Close other browser tabs or use`
+    `Compact photos in Import & Settings.` **FAIL — names a control that does not exist by that
+    name.** The real control is `Compact View · 960px` under Settings → Device Storage, Photos &
+    Memory; there is no place called `Import & Settings`. Closing tabs still works.
+    Shots: `390-21-save-low-memory.png`, `1280-21-save-low-memory.png`.
+21. **Print preview, `Share Web Page` when the share sheet fails and the download fallback saves
+    the file.** The keeper sees inside the preview dialog:
+    `"pedigree-C-101-5gen.htm" was not shared, so it was saved instead.` Plain sentence; the file
+    was saved. **PASS.**
+    Shots: `390-22-share-failed-saved-instead.png`, `1280-22-share-failed-saved-instead.png`.
+22. **Print preview, `Share Web Page` when the share sheet and the fallback download both fail.**
+    The keeper sees: `Could Not Share .HTM File` and
+    `"pedigree-C-101-5gen.htm" was not shared: Download blocked by browser policy. Try Save Web Page`
+    `or Print.` Plus the bottom toast with `Open Diagnostics` and `Dismiss`. **FAIL — the raw error
+    text reaches the keeper and the title uses the `.HTM` file-type label.**
+    Shots: `390-23-share-web-page-error.png`, `1280-23-share-web-page-error.png`.
+23. **Print preview, `Save Web Page` when the download fails.** The keeper sees:
+    `Could Not Download .HTM File` and `Downloading "pedigree-C-101-5gen.htm" failed (Download`
+    `blocked by browser policy). Free device storage or try Save PDF.` **FAIL — raw error detail and
+    `.HTM` jargon.** The next step (`Save PDF`) is named.
+    Shots: `390-24-save-web-page-error.png`, `1280-24-save-web-page-error.png`.
+24. **Print preview, `Save PDF` when the file cannot be written out.** The keeper sees:
+    `Could Not Export .PDF File` and `Exporting "pedigree-C-101-5gen.pdf" as PDF failed (Download`
+    `blocked by browser policy). Try Print or Save Web Page.` **FAIL — raw error detail and `.PDF`
+    jargon.** The next step is named.
+    Shots: `390-25-save-pdf-error.png`, `1280-25-save-pdf-error.png`.
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 Rows are added in order; each commit names its row.
