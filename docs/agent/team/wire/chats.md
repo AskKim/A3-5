@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 11:50 CST — chats (chat: freebuff-breed-chores-missing-1)
+
+- Did: Proved BREED-CHORES-MISSING-1 was created but hidden: a logged Rabbit breeding writes its six dated cascade chores linked to the dam and breeding, but the old species task selector hid open chores linked to an archived, sold or retired animal while still listing completed ones, so a retired dam with 3 done chores showed Open (0) Done (3). That filter was already removed on main in 171b88daa. Added a hub render test that fails on the old filter and passes now, with the breeding preview and the hub list agreeing on the six chores and deleting the breeding removing them; the memory test adapter now cascades a breeding delete to its linked chores like SQLite.
+- Ref: Commit e86621d36, landed on main as 859caf0e3; hub test 1 pass; touched suites 5 files / 42 tests pass; npx tsc --noEmit exit 0; npm run verify:gates PASS; npm run build exit 0; KNOWLEDGE_BASE.md regenerated; not verified on a real iPhone.
+- Do not repeat: Nothing blocks; Kim's iPhone may have served a build cached before 171b88daa (08:36 UTC), so she should reload or update the dev app and re-check.
+- Chat: freebuff-breed-chores-missing-1
+
 ### 2026-12-15 11:10 CST — chats (chat: freebuff/134bc287200326a261467d13)
 
 - Did: Fixed HIDE-CROSSBREED-1: crossbreeding controls and sentences leave keeper screens for V3 (species Crossbreed Naming block, animal editor split and parent-check lines, profile and pedigree HTML/PDF crossbreed names), stored crossbreed data still parses, saves and exports unchanged, with failing-first render tests.
