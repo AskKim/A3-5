@@ -121,15 +121,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 728 TypeScript/TSX/CSS files, 250,285 lines.
-- **Tests:** 754 test files, 209,111 lines, run by Vitest.
+- **Source files:** 728 TypeScript/TSX/CSS files, 250,452 lines.
+- **Tests:** 754 test files, 209,323 lines, run by Vitest.
 - **Module split:** 728 non-test modules — 80 reusable framework modules (engine, features, reusable utils) and 648 content-specific modules.
 - **npm scripts:** 128 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 303 | 104,304 |
-| `src/domain/` | 170 | 74,524 |
+| `src/components/` | 303 | 104,438 |
+| `src/domain/` | 170 | 74,557 |
 | `src/storage/` | 48 | 22,155 |
 | `src/hooks/` | 67 | 18,343 |
 | `src/engine/` | 43 | 12,730 |
@@ -1363,7 +1363,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.4` | 13 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
 | `lucide-react` | `^1.89.0` | 198 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 268 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `react` | `^19.3.1` | 269 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 12 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
