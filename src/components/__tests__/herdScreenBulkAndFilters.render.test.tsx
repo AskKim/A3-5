@@ -307,6 +307,21 @@ describe('HerdScreen filter tabs and live counts', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Clear Search “zzz”' }));
     expect(rowNames()).toHaveLength(5);
   });
+
+  it('marks the chip row as filters, so no chip reads as a breakdown total', () => {
+    renderHerd();
+
+    // One word on the row itself: the chips are ways to narrow the list, so the young chips
+    // cannot read as a pile of their own beside the Active total when the row wraps.
+    const label = screen.getByText('Filter:');
+    const row = label.parentElement;
+    expect(row?.textContent).toContain('Active (5)');
+    for (const chip of ['Bucks (1)', 'Does (4)', 'Kits (0)', 'Juniors (2)']) {
+      expect(row?.textContent).toContain(chip);
+    }
+    // The label is a word, never a pressable chip of its own.
+    expect(screen.queryByRole('button', { name: /Filter/ })).toBeNull();
+  });
 });
 
 describe('HerdScreen sort orders', () => {
@@ -675,5 +690,33 @@ describe('HerdScreen carrier and genotype surfaces', () => {
 
     expect(screen.queryByText('Genetics, Carrier Disclosures & Allele Inference')).toBeNull();
     expect(screen.queryByText('No loci entered yet')).toBeNull();
+  });
+});
+
+describe('HerdScreen empty state under the Archived status', () => {
+  it('says nothing has been archived yet and offers no register button', () => {
+    renderHerd({ animals: [] });
+
+    fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Archived' } });
+
+    expect(
+      screen.getByText(
+        'No rabbit has been archived yet. Retired, sold and deceased records show here.'
+      )
+    ).toBeTruthy();
+    expect(screen.queryByText('No rabbit in your herd yet. Add the first one to start.')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Register First Rabbit' })).toBeNull();
+  });
+
+  it('leaves the empty herd words and its register button unchanged', () => {
+    renderHerd({ animals: [] });
+
+    expect(screen.getByText('No rabbit in your herd yet. Add the first one to start.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
+    expect(
+      screen.queryByText(
+        'No rabbit has been archived yet. Retired, sold and deceased records show here.'
+      )
+    ).toBeNull();
   });
 });

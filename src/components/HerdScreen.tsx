@@ -1194,6 +1194,11 @@ export function HerdScreen({
                   ) : null}
                   <option value="Archived">Archived ({archivedCount})</option>
                 </select>
+                {/* One word says the chips are filters, not piles: at phone width the row wraps
+                    and the young chips would read as a total of their own, beside the Active total. */}
+                <span className="px-1 text-xs text-[var(--workspace-muted)] whitespace-nowrap shrink-0">
+                  Filter:
+                </span>
                 {(
                   [
                     ['Male', `${speciesProfile.maleLabel}s (${maleCount})`],
@@ -1443,6 +1448,7 @@ export function HerdScreen({
             setQuery,
             settings,
             speciesProfile,
+            statusFilter,
             store,
             toggleChecked,
             toggleSelectAllShown,

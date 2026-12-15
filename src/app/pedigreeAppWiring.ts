@@ -16,7 +16,7 @@ import {
   type PlatformBridgeOptions,
 } from '@engine/bridge/platformBridge';
 import type { IPlatformBridge } from '@engine/bridge/platformBridge.interface';
-import { selectOpenTasks, type Animal, type WorkspaceTask, type WeightUnit } from '../domain/models';
+import { type Animal, type WorkspaceTask, type WeightUnit } from '../domain/models';
 import { ENCRYPTED_ENVELOPE_FORMAT } from '../domain/encryptedExport';
 import {
   tryExtractGenericEncryptedEnvelopeFromZip,
@@ -50,11 +50,6 @@ import type { VaultExportResult } from '@features/backup-vault';
 import type { CsvExportOutput } from '@features/csv-exporter';
 import type { CsvImportOptions, CsvImportResult } from '@features/csv-importer';
 import type { PrintableHtmlSpec } from '@features/document-export';
-import {
-  buildGenericIcsCalendar,
-  type GenericCalendarEventInput,
-  type GenericIcsOutput,
-} from '@features/ics-calendar';
 import type { AnimalCsvConfigOptions, AnimalCsvFieldKey } from './animalCsvConfig';
 import { PEDIGREE_APP_CONFIG } from './ModuleHider';
 
@@ -92,9 +87,13 @@ import {
   purgePrecacheCaches,
   refreshPrecacheThroughServiceWorker,
 } from '../storage/pwaUpdateManager';
-import { configureWebFileBridge, configureWebFileRuntime } from '../utils/webFileActions';
+import {
+  configureWebFileBridge,
+  configureWebFileRuntime,
+  shareTextFileOrDownload,
+} from '../utils/webFileActions';
 
-export { PEDIGREE_APP_CONFIG };
+export { PEDIGREE_APP_CONFIG, shareTextFileOrDownload };
 
 const ANIMAL_PROFILES_STORAGE_KEY = 'pedigree:animal-profiles:v1';
 const PEDIGREE_VAULT_FORMAT_TAG = 'pedigree-vault-v1';
@@ -458,41 +457,9 @@ export async function downloadPedigreeDocumentHtml(
   return dispatchHtmlDownloadPackage(bridge, pkg, filename, 'save');
 }
 
-/**
- * Binds `@features/ics-calendar` to `WorkspaceTask` rows. Tested, but no screen calls it yet: the
- * feed the app ships is `buildIcsCalendarForTasks` in `@domain/calendarExport`.
- */
-export function buildPedigreeTasksIcsFeed(
-  tasks: readonly WorkspaceTask[],
-  options: {
-    calendarName?: string;
-    alarmMinutesList?: number[];
-    dtStampIso?: string;
-  } = {}
-): GenericIcsOutput {
-  const events: GenericCalendarEventInput[] = selectOpenTasks(tasks, { requireRealDueDate: true })
-    .map((task) => ({
-      id: task.id,
-      title: task.title,
-      dateIso: task.dueDateIso,
-      allDay: false,
-      startHour: 8,
-      startMinute: 0,
-      durationMinutes: 30,
-      description: task.linkedAnimalName
-        ? `${task.category} (${task.priority}): ${task.linkedAnimalName}`
-        : `${task.category} (${task.priority})`,
-      categories: [task.species, task.category].filter(Boolean),
-      alarmMinutesList: options.alarmMinutesList ?? [60],
-    }));
-
-  return buildGenericIcsCalendar(events, {
-    calendarName: options.calendarName || 'pedigree Tasks',
-    prodId: '-//pedigree//calendar//EN',
-    uidDomain: 'pedigree.local',
-    dtStampIso: options.dtStampIso,
-  });
-}
+// The task-to-feed adapter lives in `./pedigreeTasksIcsFeed.ts`: `ics-calendar` can be hidden, so a
+// static import of it from this boot module sent a switched-off module's builder to the first paint
+// (`npm run verify:hidden-boot`). Nothing on the boot path imports the feature now.
 
 // The OCR summary reader lives in `./pedigreeOcrSummary.ts`: the OCR module is hidden, so a static
 // import of it from this boot module sent a switched-off module's pipeline to the first paint

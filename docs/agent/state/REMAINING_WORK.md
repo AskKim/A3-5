@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **17 open plan files, 144 open rows (47 `[DONE]`, 4 `[OWNER]`), 0 claimed, 2 quiet** of 17 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **17 open plan files, 143 open rows (48 `[DONE]`, 4 `[OWNER]`), 0 claimed, 2 quiet** of 17 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -81,7 +81,7 @@ No plan file carries a live `claimed_by:` on this tip. 2 quiet claims are scored
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
-| `workorder-agent-struggle-ledger` | 4 (5 `[DONE]`) | Turn the eight failures the shared record already names into rows somebody can pick up — one number measured one way, numbers in plans that… | free |
+| `workorder-agent-struggle-ledger` | 3 (6 `[DONE]`) | Turn the eight failures the shared record already names into rows somebody can pick up — one number measured one way, numbers in plans that… | free |
 | `workorder-android-sign-in-return` | 7 | Make Google sign-in return to the Android app, so a keeper can connect their own Google account from the APK. | free |
 | `workorder-browser-libs-audit-size-and-c4` | 1 (6 `[DONE]`) | Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and… | free |
 | `workorder-coverage-repo-sweep-3` | 46 (17 `[DONE]`) | Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain,… | free |

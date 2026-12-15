@@ -4,15 +4,20 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: The built-in sample calendar — four entries, the keeper's own names, one deliberate
- * typo, one unknown code, and nothing that depends on the network.
+ * typo, one unknown code, and nothing that depends on the network. A workspace with no species code or
+ * no animal gets a plain sentence instead of a calendar that cannot match.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Guards for `buildCalendarImportSample`: it must be a valid .ics the reader can parse back, cover every
- * review path, use the assigned species code, escape text, and still produce a walkable file when the
- * herd is empty.
+ * review path, use the assigned species code, escape text, and build nothing at all when no species code
+ * is assigned or the herd holds no animal to match — the two states it used to paper over with `SAM`
+ * and placeholder names, and the dead end a keeper hit on a fresh workspace.
  */
 import { describe, expect, it } from 'vitest';
-import { buildCalendarImportSample } from '../calendarImportSample';
+import {
+  buildCalendarImportSample,
+  calendarImportSampleGuidance,
+} from '../calendarImportSample';
 import { createEmptyAnimal, type SpeciesProfile } from '../models';
 import { makeSpeciesProfile } from './testFixtures';
 import { parseIcsEvents } from '../../features/ics-calendar/icsReader';
@@ -74,12 +79,41 @@ describe('buildCalendarImportSample', () => {
     expect(rows[1].damSuggestionId).toBe(doe.id);
   });
 
-  it('falls back to SAM and placeholder names when nothing is set up', () => {
+  it('builds no sample when no species code is assigned, and says where to set one', () => {
+    // The defaults carry no code. The old `SAM` fallback matched nothing, so the review opened on
+    // "0 matched" with no reason. Now no sample is built and the sentence names the species page.
+    const sample = buildCalendarImportSample({
+      speciesProfiles: [rabbit],
+      animals: [buck, doe],
+      settings: { speciesCodes: {}, identifierField: 'name', pairOrder: 'either' },
+    });
+    expect(sample.blocked).toBe('no-species-code');
+    expect(sample.ics).toBe('');
+    expect(sample.entryCount).toBe(0);
+    expect(sample.code).toBe('');
+    expect(parseIcsEvents(sample.ics)).toHaveLength(0);
+    expect(calendarImportSampleGuidance(sample.blocked)).toContain('species page');
+    expect(calendarImportSampleGuidance(sample.blocked)).toContain('beside the species name');
+  });
+
+  it('builds no sample when the herd has no animal to match against', () => {
+    const sample = buildCalendarImportSample({
+      speciesProfiles: [rabbit],
+      animals: [],
+      settings,
+    });
+    expect(sample.blocked).toBe('no-animals');
+    expect(sample.speciesName).toBe('Rabbit');
+    expect(sample.ics).toBe('');
+    expect(sample.entryCount).toBe(0);
+    expect(parseIcsEvents(sample.ics)).toHaveLength(0);
+    expect(calendarImportSampleGuidance(sample.blocked)).toContain('Add an animal first');
+  });
+
+  it('names the missing code before the missing animals', () => {
     const sample = buildCalendarImportSample({ speciesProfiles: [], animals: [] });
-    expect(sample.code).toBe('SAM');
-    expect(sample.usesHerdNames).toBe(false);
-    expect(sample.ics).toContain('Example Sire');
-    expect(parseIcsEvents(sample.ics)).toHaveLength(4);
+    expect(sample.blocked).toBe('no-species-code');
+    expect(sample.entryCount).toBe(0);
   });
 
   it('escapes a name that carries a comma or semicolon', () => {
@@ -95,12 +129,30 @@ describe('buildCalendarImportSample', () => {
 
   it('uses the code assigned to the species that has one', () => {
     const goat: SpeciesProfile = makeSpeciesProfile('Goat');
+    const goatDoe = createEmptyAnimal({
+      id: 'a-goat-doe',
+      name: 'Willow',
+      species: 'Goat',
+      sex: 'Female',
+    });
+    const sample = buildCalendarImportSample({
+      speciesProfiles: [rabbit, goat],
+      animals: [buck, doe, goatDoe],
+      settings: { ...settings, speciesCodes: { Goat: 'GOA' } },
+    });
+    expect(sample.speciesName).toBe('Goat');
+    expect(sample.code).toBe('GOA');
+  });
+
+  it('blocks the coded species rather than borrowing another species\u2019 animals', () => {
+    const goat: SpeciesProfile = makeSpeciesProfile('Goat');
     const sample = buildCalendarImportSample({
       speciesProfiles: [rabbit, goat],
       animals: [buck, doe],
       settings: { ...settings, speciesCodes: { Goat: 'GOA' } },
     });
     expect(sample.speciesName).toBe('Goat');
-    expect(sample.code).toBe('GOA');
+    expect(sample.blocked).toBe('no-animals');
+    expect(sample.ics).toBe('');
   });
 });

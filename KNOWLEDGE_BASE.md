@@ -121,20 +121,20 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 719 TypeScript/TSX/CSS files, 243,924 lines.
-- **Tests:** 725 test files, 197,178 lines, run by Vitest.
-- **Module split:** 719 non-test modules — 78 reusable framework modules (engine, features, reusable utils) and 641 content-specific modules.
+- **Source files:** 720 TypeScript/TSX/CSS files, 244,822 lines.
+- **Tests:** 729 test files, 198,824 lines, run by Vitest.
+- **Module split:** 720 non-test modules — 78 reusable framework modules (engine, features, reusable utils) and 642 content-specific modules.
 - **npm scripts:** 126 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 300 | 100,839 |
-| `src/domain/` | 169 | 73,021 |
+| `src/components/` | 300 | 101,199 |
+| `src/domain/` | 169 | 73,356 |
 | `src/storage/` | 48 | 21,918 |
-| `src/hooks/` | 67 | 18,214 |
+| `src/hooks/` | 67 | 18,117 |
 | `src/engine/` | 42 | 12,547 |
-| `src/app/` | 51 | 6,701 |
-| `src/utils/` | 14 | 4,014 |
+| `src/app/` | 52 | 6,783 |
+| `src/utils/` | 14 | 4,232 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,566 |
 | `src/native/` | 1 | 1,300 |
@@ -153,13 +153,13 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Non-content features (`src/features/`) | 22 | 3.1% |
 | Reusable utilities (`src/utils/`) | 14 | 1.9% |
 | Domain engines (`src/domain/`) | 169 | 23.5% |
-| App composition (`src/app/`) | 51 | 7.1% |
+| App composition (`src/app/`) | 52 | 7.2% |
 | Storage adapters (`src/storage/`) | 48 | 6.7% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 67 | 9.3% |
 | UI screens (`src/components/`) | 300 | 41.7% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 719 | 100% |
+| **Total** | 720 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1559,10 +1559,15 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 85 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 90 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-14 | The herd chips `Bucks` / `Does` / `Kits` / `Juniors` are filters, not a breakdown. They keep their counts and their overlap, one `Filter:` label marks the row, and `Active (n)` and `Viewing x-y of n` stay the only totals. No selector and no chip membership changes. |
+| 2026-12-14 | The breed-spelling fix takes the small door for now: the Add form warns when a typed breed is a variety of a breed already in the herd (`New Zealand Red` beside `New Zealand`) instead of merging the two. An alias table stays a later path, taken once real records show the herd's spellings. |
+| 2026-12-14 | The import merge button prints no zero and names no total the write will not honour. Its `& N Records` clause shows only when the file brings breedings or care rows, and weights are not named on it until the preview can count them honestly. |
+| 2026-12-14 | The readiness number on the pedigree chart says what it counts: it reads `15 things to fix in the 3-gen tree`, the same words the readiness card uses, and never a bare `ARBA Reg (15)` that only a tooltip explains. |
+| 2026-12-14 | A weight that arrives in an imported spreadsheet stays on the animal as its current weight and does not become a dated care-journal entry. The care journal shows it as the animal's current weight. |
 | 2026-12-14 | A module owns its buttons, its doors and its text. A door that opens a hidden module's screen leaves the build with that module: it is extracted into its own component and named in `MODULE_MOUNTED_PANELS` for that module, so the build replaces it with `() => null`, and the staying screen wraps it in `ModuleOwned moduleId="<id>"` so `npm run dev` and the tests drop it too. A door that is genuinely shared with a screen that stays may remain, but then its words must not name the hidden module, and they must change when that module is switched off. Kim's words, 2026-12-14: 'modules are supposed to own their buttons and they're supposed to own their doors and they're supposed to own their text except when their door is shared and even then there needs to be text that changes if the door says something about the module'. The first case was the Import / Export Hub's `Printable Reports` button while `reports` was `hidden`: it stayed on screen and pressing it opened Home with no report and no sentence. The module was not switched on to fix it. |
 | 2026-12-14 | Feed, Client CRM, Judge's Notebook, Genetics Lab and Calendar stay `hidden` for now, by Kim's decision. They are not a bundle, and nothing requires them to return together. They are intertwined, so bringing one back alone will be messy and will need its own proof, and returning them one at a time or several at once is a choice, not a rule. |
 | 2026-12-14 | The V3 gate is a friend importing their own herd through the CSV path, using the app for a day without a dead end, and getting their data out and in whole. CSV in and CSV out work fully at V3. The Evans and Everbreed (Hutch) imports move to after V3 and before V4, in a gap to be kept short, and no Evans or Everbreed import is claimed to work until a real export file from that service has been run through it. |
@@ -1570,11 +1575,6 @@ usually a scar.
 | 2026-12-13 | The dev preview's `precacheKiB` ceiling in `scripts/chunk-budget.json` rises from 4438 to 4439, and the whole of that KiB is `src/storage/coldStoreMigration.ts`. `vite.config.ts` puts that migrator in the `speciesMigration` chunk on purpose: the chunk is lazy, but it is precached because startup reaches it by `await import()` and an offline start must run the one-time migration. Measured on the deploy's own build (Node 22, `--base /A3-5/`, `DEV_PAGES_REPO` naming this repo): the migrator adds 1,741 bytes of minified code to that chunk and one KiB to the precache total, 4439 against the recorded 4438. The rename itself is net negative and moves no ceiling; `precacheEntries` stays 134, `chunkCount` stays 118 and the boot block is untouched. |
 | 2026-12-13 | The `admin` cluster compiles ON for the owner's dev preview build and OFF for a keeper build: `MODULE_STATUS.admin` in `src/app/moduleHiderIds.ts` is compiled from one repository proof, `isDevPreviewRepo()`, so the dev preview opens Admin (build stamp, queue) and a keeper build has no Admin page, no launcher and no stamp. The Storage Stress page that older notes attached to this cluster is not in the tree: it lives only in an unmerged pull request, so no build here opens it. The dev preview carries a 4 KiB boot allowance, recorded beside its own measured totals in the `devPreview` block of `scripts/chunk-budget.json`, and it never raises a keeper number or the boot chunk count. |
 | 2026-12-13 | Photos are gated by device tier, never by which browser it is: a weak device keeps fewer or smaller photos and is told why, so the app stays usable on an old barn phone. |
-| 2026-12-12 | `handoff-opfs-sahpool-hardening` waits for the alpha.3 tag; nobody works its rows before the owner tags it. |
-| 2026-12-12 | A module that is switched on but hidden by the MVP cut stays empty of sample rows, and its empty state says in one line that this module has no sample data. |
-| 2026-12-12 | Archived foundation animals keep their `legsCount` with no show result behind it; the sample set does not invent past shows to justify legs already earned. |
-| 2026-12-12 | Sample data seeds one feed batch and one feed allocation per species when `feed` is on, and none when it is off; `purgeSpeciesTestingDataPure` clears them either way. |
-| 2026-12-12 | `domain/sampleData`, `domain/sampleDataPurge` and `domain/dataHealthCheck` build in their own `sample-tools` chunk and load only behind the `await import()` doors that already reach them; the boot ceiling stays at 1272 KiB. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

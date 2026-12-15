@@ -50,42 +50,19 @@ import {
 } from './hidden-omission-plan.ts';
 import { bootMapPath, type BootMap } from './vite-plugin-boot-map.ts';
 import { resolveBuiltBase } from './siteIdentity.ts';
+import {
+  bootExemptionReport,
+  bootOffenders,
+  offenderLine,
+  readBootClosure,
+  toKiB,
+  type BootAsset,
+  type BootExemption,
+} from './hidden-boot-closure.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const ASSETS = path.join(ROOT, 'dist', 'assets');
 const ALLOWLIST = path.join(ROOT, 'scripts', 'hidden-boot-allowlist.json');
-const MIN_REASON = 40;
-
-/** Static `import ... from './x.js'` and side-effect `import './x.js'`; a dynamic import is lazy. */
-const STATIC_IMPORT_RE = /\bimport\s*(?:[\w*{}$\s,]+?\s*from\s*)?["'](\.\/[^"']+\.js)["']/g;
-
-const baseName = (file: string) => file.replace(/-[A-Za-z0-9_-]{8}\.js$/, '');
-const toKiB = (bytes: number) => Math.ceil(bytes / 1024);
-const normalise = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
-
-/** One chunk of the boot closure, with the source modules it holds. */
-interface BootChunk {
-  readonly fileName: string;
-  readonly name: string;
-  readonly bytes: number;
-  readonly modules: readonly string[];
-}
-
-/** An exemption as written in `scripts/hidden-boot-allowlist.json`. */
-interface BootExemption {
-  readonly module: string;
-  readonly chunk: string;
-  readonly reason: string;
-}
-
-/** One hidden module found in the boot closure: who owns it, and what it costs. */
-interface Offender {
-  readonly module: AppModuleId;
-  readonly owner: AppModuleId | null;
-  readonly chunk: string;
-  readonly kiB: number;
-  readonly modules: readonly string[];
-}
 
 function fail(message: string, details: readonly string[] = []): never {
   console.error(`[verify:hidden-boot] FAIL — ${message}`);
@@ -115,40 +92,22 @@ if (map === null) {
   );
 }
 
-const files = fs.readdirSync(ASSETS).filter((file) => file.endsWith('.js')).sort();
-const edges = new Map<string, string[]>();
-const sizes = new Map<string, number>();
-for (const file of files) {
-  const text = fs.readFileSync(path.join(ASSETS, file), 'utf8');
-  const targets = new Set<string>();
-  for (const match of text.matchAll(STATIC_IMPORT_RE)) targets.add(path.basename(match[1]));
-  edges.set(file, [...targets].filter((target) => files.includes(target)));
-  sizes.set(file, fs.statSync(path.join(ASSETS, file)).size);
-}
-
-const entry = files.find((file) => baseName(file) === 'index');
-if (entry === undefined) fail('no entry chunk named index-*.js in dist/assets, so boot cannot be read.');
-
-const bootFiles = new Set<string>([entry]);
-const queue: string[] = [entry];
-while (queue.length > 0) {
-  const current = queue.shift() as string;
-  for (const next of edges.get(current) ?? []) {
-    if (bootFiles.has(next)) continue;
-    bootFiles.add(next);
-    queue.push(next);
-  }
-}
-
-const bootChunks: BootChunk[] = [...bootFiles]
+// Reading the tree is this gate's job; deciding what it means is `hidden-boot-closure.ts`, so the
+// fixture test drives the same rules the build is judged by.
+const assets: BootAsset[] = fs
+  .readdirSync(ASSETS)
+  .filter((file) => file.endsWith('.js'))
+  .sort()
   .map((file) => ({
-    fileName: file,
-    name: baseName(file),
-    bytes: sizes.get(file) ?? 0,
-    modules: map.chunks[`assets/${file}`] ?? [],
-  }))
-  .sort((a, b) => b.bytes - a.bytes);
-const bootBytes = bootChunks.reduce((sum, chunk) => sum + chunk.bytes, 0);
+    name: file,
+    source: fs.readFileSync(path.join(ASSETS, file), 'utf8'),
+    bytes: fs.statSync(path.join(ASSETS, file)).size,
+  }));
+
+const closure = readBootClosure(assets, map.chunks);
+if (closure.entry === null) fail('no entry chunk named index-*.js in dist/assets, so boot cannot be read.');
+const bootChunks = closure.chunks;
+const bootBytes = closure.bytes;
 
 /**
  * The source files each hidden module owns.
@@ -185,62 +144,17 @@ const ownerOf = (id: AppModuleId): AppModuleId | null => {
   return owner !== undefined && owner !== id ? owner : null;
 };
 
-/** True when one source module belongs to a hidden id. */
-function belongsTo(modulePath: string, id: AppModuleId): boolean {
-  const withoutExtension = modulePath.replace(/\.tsx?$/, '');
-  const folder = withoutExtension.split('/').slice(0, -1).map(normalise);
-  if (folder.includes(normalise(id))) return true;
-  return ownedFiles.get(id)?.includes(withoutExtension) ?? false;
-}
-
-const offenders: Offender[] = [];
-for (const chunk of bootChunks) {
-  const attributed = new Map<AppModuleId, string[]>();
-  for (const modulePath of chunk.modules) {
-    for (const id of hiddenIds as readonly AppModuleId[]) {
-      if (!belongsTo(modulePath, id)) continue;
-      const list = attributed.get(id) ?? [];
-      list.push(modulePath);
-      attributed.set(id, list);
-    }
-  }
-  for (const [id, modules] of attributed) {
-    offenders.push({
-      module: id,
-      owner: ownerOf(id),
-      chunk: chunk.name,
-      kiB: toKiB(chunk.bytes),
-      modules: modules.sort(),
-    });
-  }
-}
+const offenders = bootOffenders(bootChunks, hiddenIds, ownedFiles, ownerOf);
 
 const exemptions: BootExemption[] = fs.existsSync(ALLOWLIST)
   ? (JSON.parse(fs.readFileSync(ALLOWLIST, 'utf8')) as BootExemption[])
   : [];
 
-const exemptionProblems: string[] = [];
-const used = new Set<number>();
-for (const [index, exemption] of exemptions.entries()) {
-  const intent =
-    `${exemption.module ?? ''}/${exemption.chunk ?? ''}`.trim() === '/' ? '(empty)' : `${exemption.module} in ${exemption.chunk}`;
-  if (typeof exemption.reason !== 'string' || exemption.reason.trim().length < MIN_REASON) {
-    exemptionProblems.push(`${intent}: the reason must be a sentence, not a label.`);
-  }
-  if (typeof exemption.module !== 'string' || !(hiddenIds as readonly string[]).includes(exemption.module)) {
-    exemptionProblems.push(`${intent}: "${String(exemption.module)}" is not a hidden module.`);
-  }
-  const match = offenders.findIndex(
-    (offender) => offender.module === exemption.module && offender.chunk === exemption.chunk
-  );
-  if (match === -1) {
-    exemptionProblems.push(`${intent}: no such offender in this build. Remove the entry.`);
-    continue;
-  }
-  used.add(match);
-}
-
-const unexplained = offenders.filter((_, index) => !used.has(index));
+const { problems: exemptionProblems, unexplained } = bootExemptionReport(
+  offenders,
+  exemptions,
+  hiddenIds
+);
 
 console.log(
   `[verify:hidden-boot] boot ${bootChunks.length} chunks / ${toKiB(bootBytes)} KiB, ${hiddenIds.length} hidden module(s)`
@@ -257,12 +171,7 @@ if (unexplained.length > 0) {
   console.error(
     `[verify:hidden-boot] ${unexplained.length} hidden module(s) in the boot closure — a switched-off module must cost the first paint nothing:`
   );
-  for (const offender of unexplained) {
-    const owner = offender.owner ? `owner ${offender.owner}` : 'no owner';
-    console.error(
-      `  - ${offender.module} (${owner}) puts ${offender.chunk} (${offender.kiB} KiB) into boot: ${offender.modules.join(', ')}`
-    );
-  }
+  for (const offender of unexplained) console.error(offenderLine(offender));
   console.error(
     '  Load it at the click (a dynamic `import()` in the handler that opens it), stop re-exporting it from a boot module, or — when the code must boot for a staying screen — name the chunk in scripts/hidden-boot-allowlist.json with the reason.'
   );

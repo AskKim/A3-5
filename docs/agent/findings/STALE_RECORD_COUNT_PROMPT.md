@@ -18,8 +18,11 @@ read. A keeper who reads "20000 prior records" believes a herd is waiting on the
 **To see it:** Settings → Admin → Storage Stress → Detonate, then clear site data in the browser, then
 reload.
 
-**No guard exists yet.** The card still takes its number from the old marker first, and the owner row
-that would settle the wording is still open.
+**Fixed 2026-12-14.** The card now takes its count only from a backup it can restore: the latest OPFS
+vault backup, or a non-empty rolling snapshot. When both are empty it names the workspace and says
+nothing about prior records. The owner row was closed with the fix, and the check is the test
+`shows no prior-record count when the old marker is all that survived` in
+`src/components/__tests__/tierARecoveryAndEditor.render.test.tsx`.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -45,8 +48,9 @@ card described records from before the wipe beside storage that was empty.
 - **Exists:** `detectReturningUserWipedStorage` returns `detected: false` when there is no marker or
   when the marker counts only sample rows, so a fresh install gets no prompt and no count. Rule 5 on
   that path — the absence of data is not damage — is enforced.
-- **Does not exist:** a check that the marker is backed by something a restore could read. With the
-  marker present and every store empty, the card still prints the marker's count.
+- **Did not exist (fixed 2026-12-14, see below):** a check that the marker is backed by something a
+  restore could read. With the marker present and every store empty, the card printed the marker's
+  count.
 - **Where a guard would go:** `npm run verify:human-register` types the owner row only. The row
   `defect-restore-prompt-stale-count` in `src/domain/humanAttentionRegister.ts` is tier `soft`, so it
   gates nothing, and its `evidence` entry asserts only that the words "prior records" are still on the
@@ -54,7 +58,15 @@ card described records from before the wipe beside storage that was empty.
 - **Since:** the marker-first line is unchanged since the oldest commit that carries it,
   `1345ef9c2` (2026-11-27). Nothing has touched it since.
 
-### What a fix has to satisfy
+### What the fix does
+
+`priorAnimalCount` in `src/components/WipedStorageRecoveryModal.tsx` now reads
+`latest?.animalCount ?? nonEmptyRollingBackups[0]?.animalCount ?? 0`. The marker term is gone: the
+marker still decides whether the prompt appears and supplies the workspace name, but it never supplies
+a number. A cleared site with an empty store therefore asks "Restore Your Herd?" with no count, and a
+real vault backup or rolling snapshot still names its own count.
+
+### What a fix had to satisfy
 
 The row's `doneWhen`: a cleared site with an old diagnostics log either offers no restore, or names
 only the records a real backup holds. A fix that keeps the count has to read it from the backup the
