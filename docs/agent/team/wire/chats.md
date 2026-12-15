@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 15:52 CST — chats (chat: privacy-and-data-map)
+
+- Did: Added public/privacy.html (privacy policy and data map) served at /A3-5/privacy.html, with quiet Privacy and data map links near the bottom of Settings and inside the About panel using the base-aware static path; added docs/PRIVACY_AND_DATA_MAP.md, its docs index row, and a red-first render test.
+- Ref: Touched public/privacy.html, src/components/SettingsAndSyncScreen.tsx, src/components/AboutModal.tsx, src/domain/routePaths.ts, vite.config.ts (privacy.html excluded from precache), docs/PRIVACY_AND_DATA_MAP.md, docs/README.md, KNOWLEDGE_BASE.md and src/components/__tests__/privacyLinks.render.test.tsx; checks planned on this tree: tsc, touched tests, verify:gates, build, verify:chunks, verify:bundle-budget, verify:hidden-omission, verify:site-identity, verify:indexability, and a 390x844 built-app look through Settings.
+- Do not repeat: Claims corrected to match the code: the Google token is kept in memory only (not stored), weather can send a place or coordinates to Open-Meteo when enabled, and cloud folder sync is hidden in this build. Kim still needs to paste the privacy URL into Google's OAuth consent screen; no live repo, deploy workflow or Google console settings were touched.
+- Chat: privacy-and-data-map
+
 ### 2026-12-15 15:32 CST — chats (chat: freebuff/e4af52e3cf4f90dbb5e4a4b9)
 
 - Did: Fixed SETUP-HEADING-STACK-1 on Getting Started step 1: removed the second display heading "Name your farm" and put one plain sentence under the page heading: "Name your farm so it appears on your dashboard and printed pedigrees, and you can change it any time in Settings." Added red-first tests for the single heading and the explanation line; steps, order, fields and saving unchanged.
