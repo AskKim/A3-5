@@ -14,7 +14,11 @@
  * - Optional primary animal photo embedding in exported formal `.HTM` / PDF pedigrees
  */
 
-import type { PedigreeScreenProps } from './pedigree/pedigreeTypes';
+import { useSyncExternalStore } from 'react';
+import {
+  PHONE_TREE_VIEWPORT_MAX_WIDTH,
+  type PedigreeScreenProps,
+} from './pedigree/pedigreeTypes';
 import { usePedigreeScreenBindings } from './pedigree/usePedigreeScreenBindings';
 import { PedigreeControlsPanel } from './pedigree/PedigreeControlsPanel';
 import { PedigreeCanvas } from './pedigree/PedigreeCanvas';
@@ -25,6 +29,29 @@ import { PedigreeLinkParentDialog } from './pedigree/PedigreeLinkParentDialog';
 import { BlankTemplatePrintPreview } from './pedigree/BlankTemplatePrintPreview';
 import { PedigreeEmptyState } from './pedigree/PedigreeEmptyState';
 
+/** Phone width is the same 640 px line the opening zoom uses (`PHONE_TREE_VIEWPORT_MAX_WIDTH`). */
+const PHONE_ORDER_QUERY = `(max-width: ${PHONE_TREE_VIEWPORT_MAX_WIDTH - 0.02}px)`;
+
+function phoneOrderMediaQuery(): MediaQueryList | null {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return null;
+  return window.matchMedia(PHONE_ORDER_QUERY);
+}
+
+function subscribeToPhoneOrder(onChange: () => void): () => void {
+  const media = phoneOrderMediaQuery();
+  if (!media) return () => {};
+  if (typeof media.addEventListener === 'function') {
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }
+  media.addListener(onChange);
+  return () => media.removeListener(onChange);
+}
+
+function readPhoneOrder(): boolean {
+  return phoneOrderMediaQuery()?.matches ?? false;
+}
+
 /**
  * PART 2 — FOR AI / DEVELOPERS: the pedigree route is a composition shell. Every hook, handler, memo,
  * ref and lock lives in `pedigree/usePedigreeScreenBindings`; every render region lives in a panel
@@ -33,6 +60,7 @@ import { PedigreeEmptyState } from './pedigree/PedigreeEmptyState';
  */
 export function PedigreeScreen(props: PedigreeScreenProps) {
   const bindings = usePedigreeScreenBindings(props);
+  const phoneLayout = useSyncExternalStore(subscribeToPhoneOrder, readPhoneOrder, () => false);
 
   if (!bindings.subject) {
     return (
@@ -45,8 +73,19 @@ export function PedigreeScreen(props: PedigreeScreenProps) {
 
   return (
     <div className="space-y-4">
-      <PedigreeControlsPanel {...bindings} />
-      <PedigreeCanvas {...bindings} />
+      {/* At phone width the tree is the first block and the controls follow it (C11): the screen's
+          one job is ancestry. Desktop keeps the controls above the chart. */}
+      {phoneLayout ? (
+        <>
+          <PedigreeCanvas {...bindings} />
+          <PedigreeControlsPanel {...bindings} />
+        </>
+      ) : (
+        <>
+          <PedigreeControlsPanel {...bindings} />
+          <PedigreeCanvas {...bindings} />
+        </>
+      )}
       <PedigreeBreadcrumb {...bindings} />
       <PedigreeOffspringStrip {...bindings} />
       <PedigreeFounderAnalytics {...bindings} />
