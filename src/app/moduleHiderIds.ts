@@ -105,6 +105,7 @@ export const CONTENT_MODULE_IDS = [
   'qr-codes',
   'youth-4h-books',
   'youth-ffa-books',
+  'wool',
 ] as const;
 
 /**
@@ -201,6 +202,10 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   'qr-codes': 'hidden',
   'youth-4h-books': 'hidden',
   'youth-ffa-books': 'hidden',
+  // Kim, 2026-12-15: WOOL-HIDE-1 — the Wool & Fiber panel showed on every animal profile
+  // because it was mounted unconditionally. Wool ships hidden until the module is proved right;
+  // stored harvests, backups and restores stay untouched.
+  wool: 'hidden',
 });
 
 /** Every module the keeper build hides; what the build plugin reads to drop a screen. */
@@ -446,6 +451,15 @@ export const MODULE_MOUNTED_PANELS: Readonly<
     {
       modulePath: 'src/components/hub/PrintableReportsButton',
       exportName: 'PrintableReportsButton',
+    },
+  ],
+  // The Wool & Fiber harvest and IAGARB panel is mounted inside the staying animal profile.
+  // Kim, 2026-12-15: WOOL-HIDE-1 makes it its own module, hidden; the build stubs this lazy
+  // import out of the keeper build and `ModuleOwned` drops it at runtime.
+  wool: [
+    {
+      modulePath: 'src/components/WoolHarvestPanel',
+      exportName: 'WoolHarvestPanel',
     },
   ],
 });

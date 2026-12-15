@@ -773,9 +773,14 @@ export function HerdScreen({
     [activeAnimal, shows, careLogs]
   );
 
+  const woolModuleVisible = isModulePanelOn('wool');
+
   const activeAnimalWoolHarvests = useMemo(
-    () => (activeAnimal ? woolHarvests.filter((wh) => wh.animalId === activeAnimal.id) : []),
-    [activeAnimal, woolHarvests]
+    () =>
+      activeAnimal && woolModuleVisible
+        ? woolHarvests.filter((wh) => wh.animalId === activeAnimal.id)
+        : [],
+    [activeAnimal, woolHarvests, woolModuleVisible]
   );
 
   const [eLegLightbox, setELegLightbox] = useState<{
@@ -1016,7 +1021,8 @@ export function HerdScreen({
           breederContactLine: effectiveContactLine,
           shows,
           careLogs,
-          woolHarvests,
+          woolHarvests: woolModuleVisible ? woolHarvests : [],
+          woolModuleVisible,
           ancestorPhotosByAnimalId:
             pedigreePrintOptions.layoutPreset === 'family_portrait'
               ? familyPortraitPhotosByAnimalId

@@ -61,6 +61,7 @@ import {
 import { renderQrSvg } from './qrCode';
 import { computeAnimalShowSummary } from './showResults';
 import { buildWoolHarvestSummaryByAnimalId, formatWoolWeightSummary } from './woolFiber';
+import type { AnimalWoolSummary } from './woolFiber';
 import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
 export type BreederShowcaseLayoutMode = 'showcase_and_sheet' | 'stock_sheet_only';
@@ -94,6 +95,8 @@ interface BreederShowcaseOptions {
   title?: string;
   /** Optional subtitle/tagline override. */
   subtitle?: string;
+  /** Whether the hidden-by-default wool module is on; off omits every wool line. */
+  woolModuleVisible?: boolean;
 }
 
 interface BreederShowcaseResult {
@@ -222,6 +225,7 @@ export function buildBreederShowcaseResult(
   const includeGenotypes = options.includeGenotypes ?? false;
   const includeContactInfo = options.includeContactInfo ?? true;
   const layoutMode: BreederShowcaseLayoutMode = options.layoutMode ?? 'showcase_and_sheet';
+  const woolModuleVisible = options.woolModuleVisible === true;
 
   const selectedSet =
     options.selectedAnimalIds && options.selectedAnimalIds.length > 0
@@ -289,8 +293,8 @@ export function buildBreederShowcaseResult(
     : '';
 
   const withdrawalByAnimal = buildWithdrawalByAnimalMap(snapshot.careLogs, { todayIso });
-  const woolByAnimalId =
-    snapshot.woolHarvests && snapshot.woolHarvests.length > 0
+  const woolByAnimalId: Map<string, AnimalWoolSummary> =
+    woolModuleVisible && snapshot.woolHarvests && snapshot.woolHarvests.length > 0
       ? buildWoolHarvestSummaryByAnimalId(snapshot.woolHarvests)
       : new Map();
 
@@ -385,7 +389,7 @@ export function buildBreederShowcaseResult(
 
     const woolSum = woolByAnimalId.get(animal.id);
     const woolLine =
-      woolSum && (woolSum.harvestCount > 0 || woolSum.highestIagarbScore)
+      woolModuleVisible && woolSum && (woolSum.harvestCount > 0 || woolSum.highestIagarbScore)
         ? formatWoolWeightSummary(woolSum, { compact: true })
         : '';
 
