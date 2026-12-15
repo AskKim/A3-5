@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 03:01 CST — bo
+
+- Did: Viewed the restore preview in the chat browser at 390x844 and 1280x900: Shows tile with count 1 and with No shows, and the replace warning naming Willow (NZR-504) while keeping the count.
+- Ref: Screenshots 01-06 in docs/agent/state/walk-restore-preview-2026-12-15/ are named in docs/agent/state/restore-preview-shows-and-named-drops-2026-12-15.md; no copy or layout fault found, so no code change this turn.
+- Do not repeat: Nothing waits on another author; the docs and screenshots commit lands when main CI is green.
+
 ### 2026-12-15 02:52 CST — bo
 
 - Did: Fixed finding 6 of the keeper backup/cold-store walk by the preferred include path: ZIP and JSON exports now carry cold-store animals, their photos, care logs and cold-store flag; a restore releases the flag so a new phone lands each animal in the active herd with the same id and ARBA registration number. Corrected the ZIP README and hub copy to name cold-store contents, wrote state page docs/agent/state/backup-cold-store-export-2026-12-15.md, and added failing-first zip/json/restore/hub tests.
