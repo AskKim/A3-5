@@ -6,12 +6,19 @@
  * Shipped hidden state: `youth-4h-books` and `youth-ffa-books` are off in moduleHiderIds.ts, so
  * the economics header must not advertise 4-H / FFA books that have no tab or door on screen.
  */
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 import { renderEconomics } from './support/economicsFixture';
 
 afterEach(() => {
   cleanup();
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
   vi.restoreAllMocks();
 });
 
@@ -24,5 +31,22 @@ describe('Economics header with youth books hidden', () => {
     );
     expect(document.body.textContent).not.toMatch(/4-H|FFA/i);
     expect(screen.queryByRole('tab', { name: /4-H \/ FFA Project Books/ })).toBeNull();
+  });
+
+  it('names only 4-H when only 4-H is active and gives the header button the action', () => {
+    setSandboxModuleOverride('youth-4h-books', 'active');
+    renderEconomics({ youthProjectBooks: [] });
+
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+      'Rabbit Economics, Yields & 4-H Books'
+    );
+    expect(document.body.textContent).not.toMatch(/FFA/);
+    const tab = screen.getByRole('tab', { name: '4-H Project Books (0)' });
+    expect(tab).toBeTruthy();
+
+    fireEvent.click(tab);
+    expect(screen.getByRole('button', { name: 'New Project Book' })).toBeTruthy();
+    expect(screen.getByText('No 4-H Project Record Books Yet')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Create 4-H Project Book' })).toBeTruthy();
   });
 });
