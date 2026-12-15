@@ -45,6 +45,40 @@ Without that toolchain you can still:
 - trigger the real APK build remotely: `node scripts/android-build-remote.mjs --ref main` (needs a
   `GH_TOKEN` with `actions:write`), or `gh workflow run build-android-apk.yml`.
 
+## Google sign-in return (Android)
+
+The wrapper carries the OAuth redirect and nothing else: no Firebase, no server, no client secret, and
+no token exchange in Kotlin. The page holds the PKCE verifier and finishes the exchange.
+
+- **Scheme:** `org.askkim.wrapper.oauth` — a custom scheme only. There is no `https` app link and no
+  `assetlinks.json` file.
+- **Redirect URI:** `org.askkim.wrapper.oauth:/oauth2redirect`
+- **Intent filter:** `AndroidManifest.xml` declares one `VIEW` + `DEFAULT` + `BROWSABLE` filter for that
+  scheme and path only. `usesCleartextTraffic="false"` stays.
+- **Flow:** the page starts Google's authorization-code + PKCE request in Chrome Custom Tabs.
+  `ExternalNavigationBridge` remembers the `state` from the authorize URL it opened. When Android
+  returns the redirect intent, `onOAuthRedirectIntent` checks the returned `state` against that
+  remembered value and sends one reply envelope to the page on `window.pedigreeNative`. A mismatch,
+  cancellation, or expired request never forwards the code. `MainActivity` handles the redirect in
+  `onNewIntent` (running app, `launchMode=singleTop`) and in `onCreate` (cold start); a result that
+  arrives before the page is ready is parked and flushed on the page's first bridge message.
+- **Message shape (wrapper -> page, existing `window.pedigreeNative` reply channel):**
+
+  ```json
+  { "type": "OAUTH_RESULT", "payload": { "outcome": "code", "code": "…", "state": "…" } }
+  ```
+
+  `outcome` is `code`, `cancelled`, or `error`. A cancel carries `error: "access_denied"`; an error
+  carries `error` such as `state_mismatch`, `sign_in_expired`, `missing_code`, or the provider error
+  code. The page parses it in `src/native/pedigreeBridge.ts` (`onOAuthRedirectResult`) and dispatches it
+  through `src/app/ports/oauthRedirect.ts`.
+- **One Google Cloud console step:** in the existing OAuth 2.0 Client ID (the one the app already
+  uses), add `org.askkim.wrapper.oauth:/oauth2redirect` as an Authorized redirect URI. Do not create
+  a new client, backend, or secret.
+
+This is the OAuth part only. Row X3 in `docs/plans/handoff-v4-post-extraction-launch-readiness.yaml`
+owns the full wrapper contract page.
+
 ## Release signing
 
 `assembleRelease` signs with the keystore supplied through `ANDROID_KEYSTORE_PATH`,
