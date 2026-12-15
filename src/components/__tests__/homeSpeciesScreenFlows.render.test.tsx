@@ -366,6 +366,16 @@ describe('HomeSpeciesScreen — agenda', () => {
     expect(screen.getByRole('button', { name: 'Complete task Feed the herd' })).toBeTruthy();
   });
 
+  it('takes the task agenda and its counts and export away with the tasks module', () => {
+    HIDDEN_MODULES.add('tasks');
+    renderHome();
+
+    expect(screen.queryByText(/Workspace Agenda/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /Export Agenda \.ICS/ })).toBeNull();
+    expect(screen.queryByText(/overdue ·|today ·|upcoming/)).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Your Livestock (3)' })).toBeTruthy();
+  });
+
   it('completes a chore from the agenda and opens the species it belongs to', () => {
     const { handlers } = renderHome();
     fireEvent.click(screen.getByRole('button', { name: /Workspace Agenda/ }));

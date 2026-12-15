@@ -81,7 +81,9 @@ describe('install prompts inside the desktop-tauri shell', () => {
   it('hides the settings install card and keeps the backup section', () => {
     setTauriShell(true);
     render(<BackupInstallShortcutsSection {...settingsProps()} />);
-    expect(screen.getByText(/Backup, Sync, Install & Shortcuts/)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Backup & Shortcuts' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Backup' })).toBeTruthy();
+    expect(screen.queryByText(/Backup, Sync, Install & Shortcuts/)).toBeNull();
     expect(screen.getByRole('button', { name: /Open Backup & Export Hub/i })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Install app' })).toBeNull();
     expect(screen.queryByText(/Install available/i)).toBeNull();
@@ -105,6 +107,7 @@ describe('install prompts inside the desktop-tauri shell', () => {
     cleanup();
 
     render(<BackupInstallShortcutsSection {...settingsProps()} />);
+    expect(screen.getByRole('heading', { name: 'Backup, Install & Shortcuts' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Install app' })).toBeTruthy();
   });
 
