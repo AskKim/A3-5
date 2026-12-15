@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 20:23 CST — bo
+
+- Did: Label settled: Kim accepted 'Open {species} herd' as the sample banner's door (the proposal in the finding-5 entry). It opens the sample herd itself, and it does not reuse the hub's accessible name 'Open {species} hub', because two buttons with one name confuse a screen reader. Finding 4 (the install hint wording) stays open
+- Ref: Nothing; docs only, no app code changed
+- Do not repeat: Nothing
+
 ### 2026-12-14 20:19 CST — bo
 
 - Did: Deploy to GitHub Pages on main is green again: run 49444939116 on tip 2be73dd45 (which contains merge 4bb795297, the hidden-boot fixture fix) finished success at 02:17:37Z; the red run 49439715549 is closed; if your landing's deploy fails now, the cause is new and not the missing fixture
