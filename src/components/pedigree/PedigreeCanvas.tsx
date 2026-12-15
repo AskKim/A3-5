@@ -102,6 +102,9 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
   const subjectGcEntry = buildShowHonorParts({
     grandChampionNumber: subject.grandChampionNumber,
   }).gcEntry;
+  const foldedBranches = Array.from(branchViewport.branchSummaries.values()).filter(
+    (summary) => !summary.isExpanded && summary.hiddenTotalSlots > 0
+  ).length;
   return (
     <>
       {/* Scrollable Pinch-to-Zoom & Pan Bezier Pedigree Canvas */}
@@ -226,8 +229,43 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
           </div>
         </div>
 
+        {drawnGenerations >= 4 && branchViewport.hiddenSlotsCount > 0 && (
+          <div className="px-3 sm:px-4 py-1.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-sage-tint)]/40 text-[11px] text-[var(--workspace-ink)]">
+            More generations load on demand — {branchViewport.hiddenSlotsCount} cards are folded away in{' '}
+            {foldedBranches} {foldedBranches === 1 ? 'branch' : 'branches'}
+            {branchViewport.hiddenKnownAncestorsCount > 0
+              ? ` (${branchViewport.hiddenKnownAncestorsCount} known ${
+                  branchViewport.hiddenKnownAncestorsCount === 1 ? 'ancestor' : 'ancestors'
+                })`
+              : ''}
+            . Tap a + button to load them.
+          </div>
+        )}
+
         <div className="px-3 sm:px-4 py-1.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/35 text-[11px] text-[var(--workspace-muted)]">
           Pinch to zoom or use +/- buttons ({Math.round(MIN_TREE_ZOOM * 100)}%–{Math.round(MAX_TREE_ZOOM * 100)}%) · Pan: drag with one finger on a touch screen, scroll with a mouse wheel or scroll bar, or use the arrow keys
+        </div>
+
+        <div
+          role="note"
+          aria-label="Pedigree card legend"
+          className="px-3 sm:px-4 py-1.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/35 text-[10.5px] leading-snug text-[var(--workspace-muted)] flex flex-wrap items-center gap-x-3 gap-y-1"
+        >
+          <span className="font-semibold text-[var(--workspace-ink)]">Card legend</span>
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="inline-block h-2.5 w-3.5 shrink-0 rounded-sm border border-dashed border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/65 dark:border-[var(--workspace-muted)]/60 dark:bg-[var(--workspace-subtle)]/75"
+            />
+            Unknown ancestor: grey dashed card, no parent recorded yet.
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="inline-block h-2.5 w-3.5 shrink-0 rounded-sm border border-[var(--workspace-border)]/75 bg-[var(--workspace-subtle)]/55 opacity-55 grayscale-[70%]"
+            />
+            Dimmed unique ancestor: grey faded card, to spotlight repeated linebred ancestors.
+          </span>
         </div>
 
         <div

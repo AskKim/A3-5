@@ -497,7 +497,9 @@ export function normalizeAnimalStatus(
     if (/\b(?:sold|sale|transferred|marketed)\b/.test(s)) {
       return 'Sold';
     }
-    if (/\b(?:ref|reference|ancestor|pedigree|retired|historical|external)\b/.test(s)) {
+    // Only the explicit retired word is a Retired status. Reference, ancestor, pedigree,
+    // historical and external describe where a record came from, not a keeper's status choice.
+    if (/\bretired\b/.test(s)) {
       return 'Retired';
     }
     if (/\b(?:archived|inactive|not active|non-active|gone|pet)\b/.test(s)) {

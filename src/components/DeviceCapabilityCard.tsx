@@ -8,9 +8,9 @@
  * Device Capability Detection & Memory Handling Banner/Section (`DeviceCapabilityCard`).
  *
  * Placement & Persistence Rules:
- * - Tier 1 (Critical Memory Limit): Locked visible in BOTH Home onboarding and Settings (not closable).
- * - Tier 2 (Survival Mode): Closable on Home screen; persistent (not closable) in Settings.
- * - Tiers 3–5 (Mid-Tier & Better): Closable in both locations and reopenable anytime from Settings.
+ * - Tier 1 (Very small phone, up to about 1,000 records): Locked visible in BOTH Home onboarding and Settings (not closable).
+ * - Tier 2 (Everyday phone, up to about 3,000 records): Closable on Home screen; persistent (not closable) in Settings.
+ * - Tiers 3–5 (main phone or tablet and up): Closable in both locations and reopenable anytime from Settings.
  */
 
 import {
@@ -133,7 +133,7 @@ export function DeviceCapabilityCard({
   const homeDetailsId = useId();
 
   const { assessment, browserCompatibility } = controller;
-  const { definition, tier, formFactor, signalSummary, confidence } = assessment;
+  const { definition, tier, formFactor, confidence } = assessment;
   const browserReport = useMemo(
     () => buildBrowserRuntimeReport(browserCompatibility.signals),
     [browserCompatibility.signals]
@@ -166,7 +166,7 @@ export function DeviceCapabilityCard({
               Device Capability: {definition.shortLabel}
             </span>
             <span className="text-[var(--workspace-muted)] ml-2 hidden sm:inline">
-              {definition.title} ({signalSummary})
+              {definition.title}
             </span>
           </div>
         </div>
@@ -214,15 +214,37 @@ export function DeviceCapabilityCard({
         : 'text-[var(--workspace-sage)]';
 
   const collapseOnPhone = location === 'home';
-  // The plain words a keeper reads first, in place of a tier badge and the memory numbers: what
-  // kind of device this is. The measured facts stay in the card, under `Measured here`.
+  const boundaryTier = assessment.nearTierBoundary ?? null;
+  const deviceNoun = formFactor === 'tablet' ? 'tablet' : 'phone';
+  const recordLimitLabel = definition.maxRecommendedRecords
+    ? `about ${definition.maxRecommendedRecords.toLocaleString('en-US')} records`
+    : null;
+  // The plain words a keeper reads first: what the check found for this device. On a 2 GB phone
+  // the browser's rounded memory figure leaves the tier a guess, and the row says so.
   const plainDeviceLine =
-    formFactor === 'desktop'
-      ? 'A desktop or laptop computer'
-      : formFactor === 'tablet'
-        ? 'A tablet'
-        : 'A phone';
-  // Which lane the one database owner is on: the file system lane, or the older-browser fallback.
+    boundaryTier && assessment.signals.deviceMemoryGb !== null
+      ? `${formFactor === 'tablet' ? 'Tablet' : 'Phone'} · about ${assessment.signals.deviceMemoryGb} GB memory, near the Tier ${boundaryTier.lowerTier}/${boundaryTier.higherTier} line`
+      : formFactor === 'desktop'
+        ? 'Desktop or laptop · plenty of room for large herds'
+        : `${formFactor === 'tablet' ? 'Tablet' : 'Phone'} · up to ${recordLimitLabel ?? 'any herd size'}`;
+  const boundarySentence =
+    boundaryTier && assessment.signals.deviceMemoryGb !== null
+      ? `Measured about ${assessment.signals.deviceMemoryGb} GB of browser memory. The browser rounds this figure, so this ${deviceNoun} sits on the line between Tier ${boundaryTier.lowerTier} and Tier ${boundaryTier.higherTier}. The tier shown here is a best guess; the ${deviceNoun} may belong to either tier.`
+      : null;
+  // Keep every measured number, in words a keeper can read without knowing what a JS heap is.
+  const measuredParts: string[] = [];
+  if (assessment.signals.deviceMemoryGb !== null) {
+    measuredParts.push(`about ${assessment.signals.deviceMemoryGb} GB browser memory`);
+  }
+  if (assessment.signals.hardwareConcurrency !== null) {
+    measuredParts.push(`${assessment.signals.hardwareConcurrency} processor threads`);
+  }
+  if (assessment.signals.jsHeapLimitBytes !== null && assessment.signals.jsHeapLimitBytes > 0) {
+    measuredParts.push(
+      `${Math.round(assessment.signals.jsHeapLimitBytes / (1024 * 1024))} MB memory limit for this app`
+    );
+  }
+  const measuredLine = `Measured here: ${measuredParts.length ? measuredParts.join(' · ') : 'no memory figures available from this browser'} · Database: ${describeDatabaseLaneForDevice()}`;
 
   return (
     <section
@@ -234,7 +256,7 @@ export function DeviceCapabilityCard({
         <div className="sm:hidden flex items-center gap-2 p-3">
           <StatusIcon className={`w-4 h-4 shrink-0 ${iconColorClass}`} aria-hidden="true" />
           <div className="min-w-0 flex-1">
-            <div className="font-semibold text-[var(--workspace-ink)] truncate">
+            <div className="font-semibold text-[var(--workspace-ink)] leading-tight">
               {plainDeviceLine}
             </div>
           </div>
@@ -264,8 +286,9 @@ export function DeviceCapabilityCard({
         id={homeDetailsId}
         className={`${collapseOnPhone && !showHomeDetails ? 'hidden sm:block' : 'block'} p-4 sm:p-5 space-y-3`}
       >
-      {/* Header Row */}
-      <div className="flex items-start justify-between gap-3">
+      {/* Header Row: on a phone the tier chip or Close button drops below the heading, so the
+          heading keeps the full card width and never wraps one word per line. */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-2.5 min-w-0">
           <StatusIcon className={`w-5 h-5 mt-0.5 shrink-0 ${iconColorClass}`} aria-hidden="true" />
           <div className="space-y-1 min-w-0">
@@ -275,12 +298,12 @@ export function DeviceCapabilityCard({
                   Device Setup Check
                 </span>
               )}
-              {/* Plain words first: a new keeper reads what kind of device this is, not its heap
-                  size. The measured numbers sit lower down, under `Measured here`. */}
-              <span className="inline-flex items-center gap-1 text-[11px] text-[var(--workspace-muted)]">
-                <DeviceIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                {plainDeviceLine}
-                {confidence === 'estimated' ? ' (a guess from the browser)' : ''}
+              <span className="inline-flex items-start gap-1 text-[11px] text-[var(--workspace-muted)]">
+                <DeviceIcon className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>
+                  {plainDeviceLine}
+                  {!boundaryTier && confidence === 'estimated' ? ' (a guess from the browser)' : ''}
+                </span>
               </span>
             </div>
 
@@ -290,7 +313,7 @@ export function DeviceCapabilityCard({
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto">
           {canCloseHere ? (
             <button
               type="button"
@@ -314,42 +337,46 @@ export function DeviceCapabilityCard({
         </div>
       </div>
 
-      {/* Main Cleaned Caution / Capability Message */}
+      {boundarySentence && (
+        <p className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)]/85 px-3 py-2 text-[11px] leading-relaxed text-[var(--workspace-ink)]">
+          {boundarySentence}
+        </p>
+      )}
+
+      {/* Main Caution / Capability Message */}
       <p className="text-xs leading-relaxed text-[var(--workspace-ink)]">{definition.cautionNotice}</p>
 
       {/* Practical Browser & Pedigree Capacity Summary */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
         <div className="p-3 rounded-xl bg-[var(--workspace-surface)]/85 border border-[var(--workspace-border)] space-y-1">
           <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">
-            Pedigree &amp; Archive Headroom
+            Room for records and backups
           </div>
           <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
             {definition.workloadProfile}
           </p>
           <p className="text-[10px] text-[var(--workspace-muted)] leading-snug">
-            Backups kept for you: {tierPolicy.monthlyCap} monthly, {tierPolicy.manualCap} you save
-            yourself, {tierPolicy.rollingIdbCap} recent copies in this browser
-            {tierPolicy.dehydrateMirrorPhotos ? ', some with small photos' : ''}.
+            {`Backups kept for you: ${tierPolicy.monthlyCap} monthly copies, ${tierPolicy.manualCap} copies you save yourself and ${tierPolicy.rollingIdbCap} recent automatic ${tierPolicy.rollingIdbCap === 1 ? 'copy' : 'copies'} in this browser${tierPolicy.dehydrateMirrorPhotos ? ' (photos kept small)' : ''}.`}
           </p>
         </div>
 
         <div className="p-3 rounded-xl bg-[var(--workspace-surface)]/85 border border-[var(--workspace-border)] space-y-1">
-          <div className="flex items-center justify-between gap-2 text-[11px]">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-[11px]">
             <span className="font-semibold text-[var(--workspace-ink)]">Your Current Local Workspace</span>
             <span className="font-mono tabular-nums text-[var(--workspace-muted)]">
-              {workload.totalRecords.toLocaleString('en-US')}
-              {workload.maxRecommendedRecords
-                ? ` / ~${workload.maxRecommendedRecords.toLocaleString('en-US')} rec. max`
-                : ' records'}
+              {`${workload.totalRecords.toLocaleString('en-US')} saved records${workload.maxRecommendedRecords ? ` · limit about ${workload.maxRecommendedRecords.toLocaleString('en-US')} records` : ' · no set record limit'}`}
             </span>
           </div>
           <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
             {workload.guidance || definition.browserReality}
           </p>
+          <p className="text-[10px] text-[var(--workspace-muted)] leading-snug">
+            A record is one saved entry: an animal, a photo, a breeding, a cage, a task, a care note or a show.
+          </p>
           {/* The measured facts the plain summary above leaves out, kept in one line for whoever
               needs them and never printed first. */}
           <p className="text-[10px] font-mono text-[var(--workspace-muted)]">
-            Measured here: {signalSummary} · {describeDatabaseLaneForDevice()}
+            {measuredLine}
           </p>
         </div>
       </div>
@@ -605,7 +632,7 @@ export function DeviceCapabilityCard({
       {showTierMatrix && (
         <div id={tierMatrixId} className="pt-2 border-t border-[var(--workspace-border)] space-y-2">
           <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">
-            Device Capability Tiers (Phones, Tablets &amp; Desktops)
+            Device types and suggested limits
           </div>
           <div className="grid grid-cols-1 gap-2">
             {DEVICE_CAPABILITY_TIER_LIST.map((item) => {
@@ -621,33 +648,33 @@ export function DeviceCapabilityCard({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-semibold text-[var(--workspace-ink)]">
-                      Tier {item.tier}: {item.title}
+                      {item.shortLabel}
                     </span>
                     <div className="flex items-center gap-1.5">
                       {isCurrent && (
                         <span className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]">
-                          This Device
+                          {boundaryTier ? 'Best guess' : 'This Device'}
                         </span>
                       )}
                       <span className="font-mono text-[10px] text-[var(--workspace-muted)]">
                         {item.maxRecommendedRecords
-                          ? `≤~${item.maxRecommendedRecords.toLocaleString('en-US')} rec.`
-                          : 'Commercial scale'}
+                          ? `Up to about ${item.maxRecommendedRecords.toLocaleString('en-US')} records`
+                          : 'No set record limit'}
                       </span>
                     </div>
                   </div>
                   <p className="text-[var(--workspace-muted)] leading-snug">
-                    <strong className="text-[var(--workspace-ink)]">Specs:</strong>{' '}
+                    <strong className="text-[var(--workspace-ink)]">Memory and devices:</strong>{' '}
                     {item.targetHardware}
                   </p>
                   <p className="text-[var(--workspace-muted)] leading-snug">
-                    <strong className="text-[var(--workspace-ink)]">Capacity:</strong>{' '}
+                    <strong className="text-[var(--workspace-ink)]">What fits:</strong>{' '}
                     {item.workloadProfile}
                   </p>
                   <p className="text-[10px] font-mono text-[var(--workspace-muted)] leading-snug">
                     {(() => {
                       const p = getTierStoragePolicy(item.tier);
-                      return `Backups kept: ${p.monthlyCap} monthly · ${p.manualCap} you save yourself · ${p.rollingIdbCap} recent copies in this browser${p.dehydrateMirrorPhotos ? ' · some with small photos' : ''}`;
+                      return `Backups kept: ${p.monthlyCap} monthly copies · ${p.manualCap} copies you save yourself · ${p.rollingIdbCap} recent automatic ${p.rollingIdbCap === 1 ? 'copy' : 'copies'} in this browser${p.dehydrateMirrorPhotos ? ' · photos kept small' : ''}`;
                     })()}
                   </p>
                 </div>

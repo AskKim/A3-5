@@ -1666,7 +1666,10 @@ export function AnimalEditorModal({
 
           </DialogScrollBody>
 
-          <div className="shrink-0 border-t border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-6 py-4">
+          <div
+            data-dialog-footer=""
+            className="shrink-0 border-t border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-6 py-4"
+          >
             <div className="flex flex-wrap items-center justify-between gap-3">
             {isEditing && onDelete ? (
               confirmDelete && initialAnimal ? (

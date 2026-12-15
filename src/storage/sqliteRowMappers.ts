@@ -237,6 +237,16 @@ export function mapSettingsRow(
   const rawGen = Number(sRow.default_generations);
   const parsedGen: 3 | 4 | 5 | 6 =
     rawGen === 4 || rawGen === 5 || rawGen === 6 ? rawGen : 3;
+  const rawPreviewGen = Number(extraSettings.pedigreePreviewGenerations);
+  const parsedPreviewGen: WorkspaceSettings['pedigreePreviewGenerations'] =
+    rawPreviewGen === 3 ||
+    rawPreviewGen === 4 ||
+    rawPreviewGen === 5 ||
+    rawPreviewGen === 6 ||
+    rawPreviewGen === 7 ||
+    rawPreviewGen === 8
+      ? rawPreviewGen
+      : undefined;
 
   return {
     id: String(sRow.id),
@@ -247,6 +257,7 @@ export function mapSettingsRow(
     defaultSpecies: String(sRow.default_species || 'Rabbit'),
     pinnedLandingSpecies: String(sRow.pinned_landing_species ?? ''),
     defaultGenerations: parsedGen,
+    ...(parsedPreviewGen !== undefined ? { pedigreePreviewGenerations: parsedPreviewGen } : {}),
     themeMode: sRow.theme_mode === 'dark' ? 'dark' : 'light',
     customColors: sRow.custom_colors_json
       ? ctx.safeParseJson(

@@ -84,8 +84,8 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `PrimaryNav.tsx` | The desktop primary navigation: real anchors, filtered once, and the parent route lit for a nested screen. |
 | `MobileBottomNav.tsx` | The phone bottom bar: one grid track per rendered button, safe-area and 44px targets from the shell CSS, parent lit for a nested screen. |
 | `PWAInstallButton.tsx` | The install offer and the offline banner. |
-| `PwaInstallBanner.tsx` | The shell's install offer: one line on a phone, the full line at `sm` and up, the tap note outside the bar, and the one persisted dismissal flag. |
-| `InstallTapNotice.tsx` | The exact install tap lines and the fixed note that shows one outside the bar without adding height. |
+| `PwaInstallBanner.tsx` | The shell's install offer: one line on a phone, the full line at `sm` and up, the in-flow tap note that replaces the bar while it shows, and the one persisted dismissal flag. |
+| `InstallTapNotice.tsx` | The exact install tap lines and the in-flow note that takes the bar's place under the header, never covering it. |
 | `WipedStorageRecoveryModal.tsx` | Detecting browser-cleared storage and offering recovery instead of an empty barn. |
 | `AboutModal.tsx` | What the app is, and the statement that records stay on the device. |
 | `HelpDocumentationModal.tsx` | In-app help: one honest sentence that the guides are still being written, and no guide content. The `documentation` module owns this file and ships hidden, so a release build stubs it out and no door opens it. |
@@ -111,7 +111,8 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `animalEditor/AnimalEditorPhotoSection.tsx` | The animal editor's photo strip — the file input, the staged-count and compression-savings line, the error banner and the removable staged thumbnails; presentational, with the staged photos, optimizer busy flag and input ref owned by the modal. |
 | `animalEditor/AnimalEditorOffloadPrompt.tsx` | The OPFS `/cold` offload prompt shown after a Sold/Deceased save — keep in the Archived tab, or compress photos and care logs into a cold-store bundle; presentational, driven by the modal's prompt and offload call. |
 | `animalEditor/DeleteAnimalDialog.tsx` | The screen before a delete: the animal's exact use counts, Keep it, Archive it as the recommended choice, and Delete anyway small and last; the delete step asks for the keeper's own backup and names what the marker keeps (name, id, registration, offspring and breeding links) and what is lost (record, photos, weights, breeding history). Presentational, the modal owns the write. |
-| `animalEditor/AnimalEditorSpeciesFields.tsx` | The animal editor's species identity fields — breed with the species breed datalist and variety, plus the Cages module's cage/pen field while `cages` is on; presentational, with the form state and occupancy evaluation in the modal. |
+| `animalEditor/AnimalEditorSpeciesFields.tsx` | The animal editor's species identity fields — the shared Breed picker and variety, plus the Cages module's cage/pen field while `cages` is on; presentational, with the form state and occupancy evaluation in the modal. |
+| `BreedPicker.tsx` | The typeable Breed combobox shared by Add Rabbit Record and Bench Quick Add: arrow opens without focusing the input, the list caps at five rows with its own scroll, opens upward when it cannot fit below, and stays clear of the dialog footer. |
 | `animalEditor/AnimalEditorCageField.tsx` | The Cages module's cage/pen assignment field in the animal editor — label, cage suggestion list and live occupancy/capacity reading; mounted by `AnimalEditorSpeciesFields` only while `cages` is on, and stubbed out of the keeper build while hidden. |
 
 | `animalEditor/AnimalEditorGeneticsSection.tsx` | The animal editor's genetics body — species genotype field, locus builder and variety-preset staging, rufus intensity, and the hidden-trait carrier disclosures with clearance proofs; presentational, with every value, setter and handler owned by the modal. |
