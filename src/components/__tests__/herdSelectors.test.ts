@@ -13,6 +13,7 @@ import {
   buildVisibleCoiByAnimalId,
   countHerdFilterTabCounts,
   filterAndSortHerdAnimals,
+  resolveHerdAgeGroup,
   listHerdBreeds,
   sliceVisibleHerdAnimals,
 } from '../herd/herdSelectors';
@@ -123,6 +124,7 @@ describe('countHerdFilterTabCounts', () => {
       femaleCount: 2,
       kitCount: 0,
       juniorCount: 1,
+      adultCount: 3,
       activeCount: 4,
       cullCount: 0,
       forSaleCount: 1,
@@ -142,6 +144,7 @@ describe('countHerdFilterTabCounts', () => {
       femaleCount: 1,
       kitCount: 0,
       juniorCount: 0,
+      adultCount: 1,
       activeCount: 4,
       cullCount: 0,
       forSaleCount: 0,
@@ -155,12 +158,67 @@ describe('countHerdFilterTabCounts', () => {
     });
   });
 
+  it('puts every scoped animal in one age chip, and the age chips add up to the scope', () => {
+    const rabbit = { name: 'Rabbit', juniorAgeMonths: 6 };
+    // Today is 2026-12-15. A kit crosses on its junior-age birthday, so the June kit is a Junior
+    // and the September kit is still a Kit.
+    const herd = [
+      makeAnimal('k-young', { name: 'Kit Young', status: 'Kit', birthDateIso: '2026-09-20' }),
+      makeAnimal('k-crossed', { name: 'Kit Crossed', status: 'Kit', birthDateIso: '2026-06-15' }),
+      makeAnimal('j-record', {
+        name: 'Junior Record',
+        status: 'Junior',
+        birthDateIso: '2025-01-01',
+      }),
+      makeAnimal('a-adult', { name: 'Adult One', status: 'Active', birthDateIso: '2024-01-01' }),
+      makeAnimal('a-adult-two', { name: 'Adult Two', status: 'Active', birthDateIso: '2025-12-15' }),
+      makeAnimal('z-sold', { name: 'Sold Adult', status: 'Sold', archived: true }),
+      makeAnimal('z-cull', {
+        name: 'Cull Kit',
+        status: 'Kit',
+        birthDateIso: '2026-12-01',
+        culled: true,
+        cullKind: 'Soft',
+      }),
+    ];
+    const counts = countHerdFilterTabCounts(herd, new Map(), 'Active', rabbit, '2026-12-15');
+
+    expect(counts.kitCount).toBe(1);
+    expect(counts.juniorCount).toBe(2);
+    expect(counts.adultCount).toBe(2);
+    expect(counts.kitCount + counts.juniorCount + counts.adultCount).toBe(counts.activeCount);
+
+    // Each chip opens exactly the rows it counted, and no animal is in two age chips.
+    const rowsFor = (filterKey: 'Kit' | 'Junior' | 'Adult') =>
+      ids(
+        filterAndSortHerdAnimals(
+          filterInputs({ animals: herd, filterKey, speciesProfile: rabbit, todayIso: '2026-12-15' })
+        )
+      );
+    const kits = rowsFor('Kit');
+    const juniors = rowsFor('Junior');
+    const adults = rowsFor('Adult');
+    expect(kits).toEqual(['k-young']);
+    expect(juniors).toEqual(['k-crossed', 'j-record']);
+    expect(adults).toEqual(['a-adult', 'a-adult-two']);
+    expect(new Set([...kits, ...juniors, ...adults]).size).toBe(counts.activeCount);
+
+    // The threshold is the species' own: a 4-month kit is a Kit for a rabbit and a Junior for a
+    // cavy, the same line `promoteAgedKits` uses on every load.
+    const fourMonths = makeAnimal('k-four', { status: 'Kit', birthDateIso: '2026-08-15' });
+    expect(resolveHerdAgeGroup(fourMonths, rabbit, '2026-12-15')).toBe('Kit');
+    expect(
+      resolveHerdAgeGroup(fourMonths, { name: 'Cavy', juniorAgeMonths: 4 }, '2026-12-15')
+    ).toBe('Junior');
+  });
+
   it('counts nothing for an empty herd', () => {
     expect(countHerdFilterTabCounts([], new Map(), 'Active')).toEqual({
       maleCount: 0,
       femaleCount: 0,
       kitCount: 0,
       juniorCount: 0,
+      adultCount: 0,
       activeCount: 0,
       cullCount: 0,
       forSaleCount: 0,

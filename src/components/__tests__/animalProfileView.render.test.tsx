@@ -38,6 +38,7 @@ import {
   makeSettings,
   makeSpeciesProfile,
 } from '../../domain/__tests__/testFixtures';
+import { makeCareLog } from '../../storage/__tests__/support/collectionFixtures';
 
 const TS = '2026-01-15T12:00:00.000Z';
 const THUMB =
@@ -332,6 +333,27 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   clearSandboxModuleOverrides();
+});
+
+describe('AnimalProfileView — the care journal heading counts its entries', () => {
+  it('counts entries, so an animal that carries a weight does not read as a bare zero', () => {
+    // A spreadsheet import stores the weight on the animal and writes no dated entry, so the panel
+    // holds no rows. `Weights, Show Legs & Care Journal (0)` promised a weight count it could not
+    // make; the bracket now says what it counts.
+    renderView({ activeAnimal: { ...willow, weightGrams: 3742 }, activeAnimalLogs: [] });
+
+    expect(
+      screen.getByRole('heading', { name: 'Weights, Show Legs & Care Journal (0 entries)' })
+    ).toBeTruthy();
+  });
+
+  it('names a single entry, not `1 entries`', () => {
+    renderView({ activeAnimalLogs: [makeCareLog('a-willow-log-1')] });
+
+    expect(
+      screen.getByRole('heading', { name: 'Weights, Show Legs & Care Journal (1 entry)' })
+    ).toBeTruthy();
+  });
 });
 
 describe('AnimalProfileView — header, status and routing actions', () => {

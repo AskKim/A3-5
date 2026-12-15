@@ -775,16 +775,16 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 onClick={() => setRoute(ROUTES.development)}
                 title={
                   connectivity.reason === "manual_offline"
-                    ? "Manual App Offline Mode enabled — click to manage in Development"
+                    ? "Manual Offline — manage in Development"
                     : connectivity.reason === "captive_or_unreachable"
                       ? "Network probe could not reach origin — click to probe in Development"
                       : "Operating in offline workspace mode — click to inspect connectivity"
                 }
-                className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-[var(--workspace-sage)] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] hover:opacity-90"
+                className="hidden lg:inline-flex items-center gap-1.5 text-xs font-medium text-[var(--workspace-sage)] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] hover:opacity-90"
               >
                 <WifiOff className="w-3.5 h-3.5" aria-hidden="true" />
                 {connectivity.reason === "manual_offline"
-                  ? "App Offline"
+                  ? "Manual Offline — work saved here"
                   : connectivity.reason === "captive_or_unreachable"
                     ? "No Internet"
                     : "Offline Ready"}
@@ -894,7 +894,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
               {/* Offline Workspace Mode Banner on Mobile */}
               {!isOnline && (
-                <div className="sm:hidden bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-xl px-3.5 py-2 text-xs font-medium flex items-center justify-between gap-2">
+                <div className="lg:hidden bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-xl px-3.5 py-2 text-xs font-medium flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2 min-w-0">
                     <WifiOff
                       className="w-4 h-4 text-[var(--workspace-sage)] shrink-0"
@@ -902,7 +902,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                     />
                     <span className="truncate">
                       {connectivity.reason === "manual_offline"
-                        ? "Manual App Offline Mode — network actions held locally."
+                        ? "Manual Offline — network held, work saved here."
                         : connectivity.reason === "captive_or_unreachable"
                           ? "Unreachable or captive Wi-Fi — saving locally."
                           : "Offline Workspace Mode — all records saved locally on device."}

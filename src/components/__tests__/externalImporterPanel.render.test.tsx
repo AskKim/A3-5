@@ -9,7 +9,7 @@
  * promises, and exactly which preview is handed back to the store on merge.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PlatformImportPreview } from '../../domain/importers/importerTypes';
 import type { ConflictSelectionMap } from '../../domain/importers/conflictResolver';
@@ -150,7 +150,8 @@ describe('ExternalImporterPanel', () => {
     await waitFor(() => expect(screen.getByText(/Staged Export Archives \(1\)/i)).toBeTruthy());
 
     const mergeButton = await screen.findByRole('button', { name: /Merge 1 Animals/i });
-    expect(mergeButton.textContent).toMatch(/Records Into Workspace/i);
+    // The file brings no breedings and no care rows, so there is no records clause to print.
+    expect(mergeButton.textContent).toBe('Merge 1 Animals Into Workspace');
 
     fireEvent.click(mergeButton);
 
@@ -163,6 +164,34 @@ describe('ExternalImporterPanel', () => {
     await waitFor(() =>
       expect(screen.queryByText(/Staged Export Archives/i)).toBeNull()
     );
+  });
+
+  it('counts the weights the preview carries under Weights & Care Logs, not a care-log zero', async () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const base = snapshot.animals[0];
+    const weighted: Animal[] = [
+      { ...base, id: 'incoming-weight-1', name: 'Maple', weightGrams: 3742 },
+      { ...base, id: 'incoming-weight-2', name: 'Juniper', weightGrams: 4111 },
+    ];
+    parseExternalImportMock.mockResolvedValue(buildPreview(weighted));
+
+    const { container } = renderPanel({ snapshot });
+    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(fileInput, {
+      target: {
+        files: [
+          new File(['Name,Weight\nMaple,8 lb 4 oz\nJuniper,9 lb 1 oz\n'], 'herd.csv', {
+            type: 'text/csv',
+          }),
+        ],
+      },
+    });
+
+    // The card counted `preview.careLogs.length`, which a spreadsheet with weights leaves at 0, so a
+    // file bringing two weights read as `Weights & Care Logs 0`.
+    const card = (await screen.findByText('Weights & Care Logs')).parentElement as HTMLElement;
+    expect(within(card).getByText('2')).toBeTruthy();
+    expect(within(card).getByText(/0 care logs/)).toBeTruthy();
   });
 
   it('surfaces an off-thread parse failure instead of offering a merge', async () => {
