@@ -5,14 +5,14 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 719
+- **Total Non-Test Source Modules:** 720
 - **Reusable Framework (non-content-specific):** 78 (10.8%)
   - Engine Foundation (`src/engine/`): 42
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 14
-- **Content-Specific Modules:** 641 (89.2%)
+- **Content-Specific Modules:** 642 (89.2%)
   - Domain Engines (`src/domain/`): 169
-  - App Composition & Configs (`src/app/`): 51
+  - App Composition & Configs (`src/app/`): 52
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 67
@@ -129,7 +129,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (641)
+## 2. Content-Specific Modules (642)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (169)
 
@@ -305,7 +305,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/woolFiber.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceBackupParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (51)
+### Application Composition & Configs (`src/app/`, `@app/*`) (52)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -330,6 +330,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/pedigreeCalendarClient.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/pedigreeOcrSummary.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/pedigreePdfActions.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/pedigreeTasksIcsFeed.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/PlatformBridgeContext.tsx` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/backgroundFreezeCoordinator.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/cloudAppFolderSync.ts` | Application-level species/domain configuration or dependency-injection wiring. |

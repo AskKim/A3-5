@@ -58,4 +58,5 @@ and `verify:hidden-boot` reads an absent allowlist as no exemptions. A stale or 
 
 - Static: `npm run verify:module-hidability`, `npm run verify:changelog-modules` (both inside `npm run verify:gates`).
 - Post-build: `npm run build && npm run verify:chunks && npm run verify:hidden-boot && npm run verify:hidden-omission` (verifies `dist/hidden-omitted.json`, asset/precache omission, chunk budgets, and that no hidden module costs boot).
+- Hidden builds: `npm run verify:hidden-builds` runs `verify:hidden-boot` on every hidden build it makes, because the all-active build hides nothing and the boot rule has nothing to judge there. `src/domain/__tests__/verifyHiddenBoot.test.ts` re-tests the rule on `scripts/fixtures/hidden-boot-eager/` without a production build.
 - Stored user records in IndexedDB/OPFS/SQLite are never deleted when a module is hidden.

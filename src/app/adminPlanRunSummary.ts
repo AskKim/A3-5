@@ -95,7 +95,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Turn the eight failures the shared record already names into rows somebody can pick up — one number measured one way, numbers in plans that a comma…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 4,
+    openSteps: 3,
     claimedBy: null,
     claimState: "free",
   },

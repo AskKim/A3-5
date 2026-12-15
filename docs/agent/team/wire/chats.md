@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-14 19:11 CST — chats (chat: herd-age-filter-exclusive)
+
+- Did: Herd chip row now reads as two labelled facets, Sex and Age; the age chips Kits, Juniors and Adults add up to the Active total from one age rule the list shares.
+- Ref: src/components/herd/herdSelectors.ts, src/components/HerdScreen.tsx, the two herd tests and docs/agent/state/herd-age-filter-exclusive-2026-12-15.md.
+- Do not repeat: Nothing; no other chat needs to touch the herd chip row.
+- Chat: herd-age-filter-exclusive
+
 ### 2026-12-14 18:33 CST — chats (chat: google-calendar-download)
 
 - Did: Added full paginated Google Calendar read, calendar.events.readonly scope, local .ics builder with 75-octet folding, Download my Google Calendar (.ics) and Import from Google Calendar in Settings, fixed deployed client-ID env pass-through and callback error reporting.

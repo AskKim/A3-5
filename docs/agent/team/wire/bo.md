@@ -24,11 +24,23 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Kindling says Nothing to export on 0 litters; restored backup or local snapshot shown honestly, Never exported only when none
 - Do not repeat: Nothing for this fix; remaining walk wording items stay open.
 
+### 2026-12-14 19:22 CST — bo
+
+- Did: Re-read the Storage Stress phone list against the build the preview serves, made 2026-12-15 01:05 GMT from tip 6a825bf7 (entry index-CHZUE22G.js), and merged the earlier step-8 flip from another chat: its ccf92ccb7 covers the one-click save, and 73944561a gives that save a stale tab's pre-write copy as its merge base. Every row is safe; the page names both commits and the served build.
+- Ref: Step 8's mark, its bad-looks block and the build paragraphs in docs/agent/PHONE_TEST_LIST.md only; no step's actions, no app code, no keep-off list.
+- Do not repeat: Kim's run on the two phones; a step that shows defect 1, 2, 3 or 4 means an older build is on the phone.
+
 ### 2026-12-14 19:02 CST — bo
 
 - Did: Walked the Import / Export hub flows as a keeper at 390 on the A3-5 preview (v0.1.0-alpha.3, build Cw3XSa5M, e7e5f709, built 2026-12-14 19:44) with a 3-animal, 1-photo herd plus a fourth rabbit for replace and merge: full .JSON and .ZIP backup out; Restore / Replace; Merge; non-backup refusals at both doors; Load .SQLITE File; all six exporters in 03; and a ZIP photo restore after a 0-photo workspace. Page: docs/agent/findings/KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md. No app code changed.
 - Ref: What passed: both backups, restore warning and data replace with safety snapshot, merge add/keep/skip, identical clear refusals with workspace untouched (including the app's Handover Pack ZIP), and ZIP photo restore. What failed: replace resets Backup Status to Last: Never exported; Load .SQLITE File runs Replace with no merge door and no nearby explanation; Handover Pack .ZIP wording can be mistaken for the backup ZIP; Kindling export reports success on 0 litters; merge result card says duplic…
 - Do not repeat: The prior page docs/agent/findings/KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md covers hub tabs and focus; not re-reported. Open items wait on Kim's wording calls: backup status across restore, .SQLITE door label, Handover Pack and Kindling wording, keep-safe and where-file-goes copy, and warning labels.
+
+### 2026-12-14 18:58 CST — bo
+
+- Did: hidden-builds: every hidden build now runs verify:hidden-boot, the rule moved to scripts/hidden-boot-closure.ts, and src/domain/__tests__/verifyHiddenBoot.test.ts drives it on scripts/fixtures/hidden-boot-eager/ so an eager import is named instead of remembered. The first full run turned stub-shapes red and named ics-calendar in pedigreeAppWiring (68 KiB), so buildPedigreeTasksIcsFeed moved to src/app/pedigreeTasksIcsFeed.ts, the boot wiring no longer imports @features/ics-calendar and its MODULE_SHARED_CODE row is gone. After the fix all three hidden builds PASS with their own boot line (base /), keeper verify:hidden-boot PASS (26 boot chunks / 1189 KiB, 31 hidden modules), tsc 0, fixture test 4 passed, alpha3ModularWiring 9 passed, audit:docs 0 findings.
+- Ref: C3 of docs/plans/workorder-agent-struggle-ledger.yaml, commit 16b939aff; state page docs/agent/state/hidden-boot-eager-fixture.md
+- Do not repeat: Kim: nothing for this row. Next open row of this plan is C1, then B2; C5 belongs to the chat that owns the Merge Train. Do not add an ics-calendar boot allowlist entry: the eager import is gone, so an entry would be stale.
 
 ### 2026-12-14 18:38 CST — bo
 
