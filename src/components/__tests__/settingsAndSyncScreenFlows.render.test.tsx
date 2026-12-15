@@ -564,6 +564,38 @@ describe('SettingsAndSyncScreen calendar connection', () => {
     expect(lastPatch.calendarSync.alarmMinutesBeforeList).toContain(15);
   });
 
+  it('counts and exports only open dated tasks whose linked animal is not archived', () => {
+    const base = snapshotWith();
+    const archived = base.animals.find((animal) => animal.archived === true)!;
+    const template = base.tasks[0]!;
+    const activeTask = {
+      ...template,
+      id: 'active-dated',
+      dueDateIso: '2099-01-02',
+      linkedAnimalId: '',
+      linkedAnimalName: '',
+      completed: false,
+    };
+    const archivedLinkedTask = {
+      ...template,
+      id: 'archived-linked-dated',
+      dueDateIso: '2099-01-03',
+      linkedAnimalId: archived.id,
+      linkedAnimalName: archived.name,
+      completed: false,
+    };
+    const onExportTasksToCalendar = vi.fn(() => 1);
+    renderScreen({
+      snapshot: { ...base, tasks: [activeTask, archivedLinkedTask] },
+      onExportTasksToCalendar,
+    });
+    openSection('Calendar & Alarms');
+
+    expect(screen.getByText('1 open dated task available')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Export 1 Open Tasks (.ICS)' }));
+    expect(onExportTasksToCalendar).toHaveBeenCalledWith([activeTask], 'open-pedigree-tasks');
+  });
+
   it('refuses a task export while no open dated tasks exist', () => {
     const onExportTasksToCalendar = vi.fn(() => 0);
     const snapshot = snapshotWith();

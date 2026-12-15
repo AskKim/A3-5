@@ -36,6 +36,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: State page docs/agent/state/install-wording-2026-12-15.md; options page docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md; docs/README.md; src/components/README.md; MODULES.md; KNOWLEDGE_BASE.md; AGENT_READING_MAP.md.
 - Do not repeat: Waits on main CI going green; nothing waits on Kim.
 
+### 2026-12-15 01:02 CST — bo
+
+- Did: Re-recorded and committed the Shows, awards and legs keeper walk: findings page docs/agent/findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md with 31 screenshots under docs/agent/state/, exact doors from the Herd, show/award/leg flows, awkward states, module-off ARBA identity check, six owner register rows, and the two small fixes already on main (bd795594b / 4424c7ee5 for the hub Shows card; dbed6107c / 3f7ac753c for the spaces-only show name message).
+- Ref: I commit, push and land this walk record; I claim no new app source change beyond the owner register rows; the fixes are already on main.
+- Do not repeat: Kim's decisions on the six decision-shows-* register rows.
+
 ### 2026-12-14 23:17 CST — bo
 
 - Did: Landed the pedigree wording branch and carried Kim's memory jogger question to Bea. PedigreeControlsPanel shows the parent path sentence above the ARBA note (Herd → the animal → Edit → Parents → Sire (Buck) / Dam (Doe) → Save Rabbit), plus the new ARBA heading, sub-line and count; red-first tests 42/42. Fixed the red main tip: build-windows-installer.yml was missing from the generated admin workflow catalog; ran npm run workflows:write to add its row (adminWorkflowsCatalog.test 5/5). Ask question appended by the helper as bo in docs/agent/team/ask/bo.md at 2026-12-14 23:11 CST, no claim added. Checks: verify:plans, verify:ask, verify:ask-index, verify:wire, verify:gates, audit:docs --check; tsc, build, chunks and focused tests pass.

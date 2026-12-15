@@ -1034,6 +1034,7 @@ export function HomeSpeciesScreen({
                                 })
                               )
                               .join(' · ')}
+                            {dueTasks.length > 2 ? ` +${dueTasks.length - 2} more` : ''}
                           </div>
                         </div>
                       </div>

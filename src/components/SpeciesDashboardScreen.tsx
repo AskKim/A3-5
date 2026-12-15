@@ -555,6 +555,8 @@ export function SpeciesDashboardScreen({
       });
       if (saved !== false) {
         setTaskTitle('');
+        setTaskAnimalId('');
+        setTaskDueIso(today);
         setShowNewTaskForm(false);
       }
     });

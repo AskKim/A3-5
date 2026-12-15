@@ -14,6 +14,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TasksScreen } from '../TasksScreen';
+import { todayDateIso } from '../../domain/models';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import { makeCompactSampleSnapshot, makeSettings } from '../../domain/__tests__/testFixtures';
 import type { WorkspaceTask } from '../../domain/models';
@@ -127,5 +128,33 @@ describe('Tasks screen', () => {
     expect(draft).toMatchObject({ title: 'Weigh the litter', species: 'Rabbit', completed: false });
     // The form closes once the store accepts the draft.
     await within(document.body).findByRole('button', { name: /Add a chore/i });
+  });
+
+  it('starts the next chore with no linked animal and today as its due date', async () => {
+    const { onSaveTask, activeData } = renderScreen({ tasks: [] });
+    const animal = activeData.activeAnimals[0]!;
+
+    fireEvent.click(screen.getByRole('button', { name: /Add a chore/i }));
+    fireEvent.change(screen.getByLabelText('Chore title'), {
+      target: { value: 'Trim Clover' },
+    });
+    fireEvent.change(screen.getByLabelText('Chore due date'), {
+      target: { value: '2099-01-02' },
+    });
+    fireEvent.change(screen.getByLabelText('Linked animal'), {
+      target: { value: animal.id },
+    });
+    fireEvent.submit(screen.getByLabelText('Chore title').closest('form') as HTMLFormElement);
+
+    expect(onSaveTask).toHaveBeenCalledWith(
+      expect.objectContaining({ linkedAnimalId: animal.id, dueDateIso: '2099-01-02' })
+    );
+    await within(document.body).findByRole('button', { name: /Add a chore/i });
+    fireEvent.click(screen.getByRole('button', { name: /Add a chore/i }));
+
+    expect((screen.getByLabelText('Linked animal') as HTMLSelectElement).value).toBe('');
+    expect((screen.getByLabelText('Chore due date') as HTMLInputElement).value).toBe(
+      todayDateIso()
+    );
   });
 });
