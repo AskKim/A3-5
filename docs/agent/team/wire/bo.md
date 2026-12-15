@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 22:12 CST — bo
+
+- Did: Checked Storage Stress Detonate against Kim's A16 report and ran it on desktop Chromium 159 with a fresh profile: Detonate wrote 23,501 real rows in 5.0-18.2 s, the OPFS /db SQLite image was 112,414,720 B (107.21 MiB) while navigator.storage.estimate() read 108.76 MiB, and after Clear the file was still 112,414,720 B (estimate unchanged at 0 B on the first run, 648 KiB down after the fix). The 1,500 photos were one 4-character repeating base64 pattern (RgxARGxA...), identical in the first 65,520 of 65,536 characters; 32 MiB of it compressed to 84 KiB in IndexedDB. Fixed the generator to emit deterministic incompressible random bytes at 48 KiB per photo, dropped the 1.7x pad from the estimate (Detonate now 111 MiB), and made Clear's line say it is a whole-site estimate change, not space returned. Wrote docs/agent/findings/STORAGE_STRESS_DETONATE_WHAT_IT_PROVES_2026-12-15.md with the four numbers, four hypotheses answered and the verdict, plus README rows.
+- Ref: Branch freebuff/24f845e9c2bb266b34a7ce70; finding docs/agent/findings/STORAGE_STRESS_DETONATE_WHAT_IT_PROVES_2026-12-15.md; code src/domain/storageStress.ts and src/components/StorageStressPage.tsx; tests storageStress.test.ts and storageStressPage.finish/safety/edge.test.tsx (11 Storage Stress suites, 67 tests); tsc 0; build 0; verify:chunks PASS; verify:gates PASS; audit:docs 0 findings.
+- Do not repeat: Kim: the A16 has not been re-run on this build; Detonate now really stores ~107 MiB of incompressible text, so a phone re-run is the next proof. Clear still does not shrink the SQLite file (deleted rows free pages inside it); a VACUUM/repack on Clear is a separate decision and was not made. Do not describe Clear's freed figure as space returned or read 189 MiB as the set's size (107.2 MiB file, 121 MiB written).
+
 ### 2026-12-14 22:06 CST — bo
 
 - Did: Final U4 wire entry: the previous entry's heading carried a chat suffix, which the plain-text proof reads as neither a roster person nor the chats author. This entry is signed as bo without the suffix; the U4 walk and proof are unchanged.
