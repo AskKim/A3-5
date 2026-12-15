@@ -24,7 +24,7 @@ import {
   makeSettings,
   makeSpeciesProfile,
 } from '../../domain/__tests__/testFixtures';
-import type { CageLocation, WorkspaceSnapshot } from '../../domain/models';
+import type { CageLocation, CareLog, WorkspaceSnapshot } from '../../domain/models';
 
 const TS = '2026-01-10T09:00:00.000Z';
 
@@ -47,12 +47,14 @@ function benchData(
     makeAnimal('a2', { name: 'Juniper', cageLocation: 'R-2', status: 'Junior' }),
     makeAnimal('a3', { name: 'Willow', cageLocation: 'R-3', status: 'Active' }),
   ],
-  cages = [cage('c1', 'R-1', 1), cage('c2', 'R-2', 1), cage('c3', 'R-3', 2)]
+  cages = [cage('c1', 'R-1', 1), cage('c2', 'R-2', 1), cage('c3', 'R-3', 2)],
+  careLogs: CareLog[] = []
 ) {
   const snapshot: WorkspaceSnapshot = makeEmptySnapshot({
     speciesProfiles: [makeSpeciesProfile('Rabbit')],
     animals,
     cages,
+    careLogs,
     settings: makeSettings(),
   });
   return { snapshot, activeData: activeDataFrom(snapshot, 'Rabbit') };
@@ -61,9 +63,10 @@ function benchData(
 function renderBench(
   overrides: Partial<Parameters<typeof BenchScreen>[0]> = {},
   animals?: Parameters<typeof benchData>[0],
-  cages?: Parameters<typeof benchData>[1]
+  cages?: Parameters<typeof benchData>[1],
+  careLogs?: Parameters<typeof benchData>[2]
 ) {
-  const { snapshot, activeData } = benchData(animals, cages);
+  const { snapshot, activeData } = benchData(animals, cages, careLogs);
   const onCommitEntry = vi.fn(async (draft: { animalId: string }) => ({
     ok: true,
     animalId: draft.animalId,
@@ -313,16 +316,37 @@ describe('BenchScreen entry drafts', () => {
     expect(notice.className).not.toMatch(/terracotta|danger/);
   });
 
-  it('says the quick presets are the 1–5 scale and Custom is for another scale', () => {
-    renderBench();
+  it('names one 1–9 scale, shows its end meanings and keeps a stored score on that scale', () => {
+    const bcsLog: CareLog = {
+      id: 'log-bcs-1',
+      species: 'Rabbit',
+      animalId: 'a1',
+      dateIso: '2026-01-05',
+      type: 'Health Score / BCS',
+      title: 'Body Condition Score (3.5)',
+      weightGrams: 0,
+      showLegEarned: false,
+      bodyConditionScore: 3.5,
+      notes: '',
+      createdAt: TS,
+      updatedAt: TS,
+    };
+    renderBench(undefined, undefined, undefined, [bcsLog]);
     fireEvent.click(screen.getByRole('button', { name: 'BCS' }));
-    expect(screen.getByText(/Tap a 1–5 score, or type another scale in Custom/)).toBeTruthy();
+    expect(screen.getByText(/Body Condition Score \(BCS\)/)).toBeTruthy();
+    expect(screen.getByText(/1–9 scale: 1 = thin, 5 = ideal, 9 = obese/)).toBeTruthy();
+    expect(screen.queryByText(/1–5/)).toBeNull();
+    const presets = screen.getByRole('group', { name: 'BCS quick presets' });
+    expect(within(presets).getByRole('button', { name: '9' })).toBeTruthy();
+    expect(within(presets).queryByRole('button', { name: '1.5' })).toBeNull();
+    expect(screen.getByLabelText(/Custom \(1–9\)/)).toBeTruthy();
+    expect(screen.getByText(/Latest:\s*3\.5\/9/)).toBeTruthy();
   });
 
   it('rounds a custom body condition score to one decimal', async () => {
     const { onCommitEntry } = renderBench();
     fireEvent.click(screen.getByRole('button', { name: 'BCS' }));
-    fireEvent.change(screen.getByLabelText(/Custom \(e\.g\. 1–9\)/), {
+    fireEvent.change(screen.getByLabelText(/Custom \(1–9\)/), {
       target: { value: '7.25' },
     });
     fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
