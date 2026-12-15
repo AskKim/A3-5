@@ -1084,31 +1084,3 @@ export function mergeColdStoreBundlesIntoExportSnapshot(
   };
 }
 
-/**
- * Releases a restored animal's cold-store flag when its bundle is not on this device.
- *
- * A backup made while an animal sat in the cold store carries the flag so a restore on the same
- * device keeps it linked to its bundle. On a new phone there is no bundle to load: leaving the flag
- * would show an empty offloaded stub, so the flag is cleared and the animal lands in the herd with
- * the same id, ARBA registration number, status, photos and care logs.
- */
-export function reconcileRestoredColdStoreFlags(
-  snapshot: WorkspaceSnapshot,
-  availableColdKeys: ReadonlySet<string>
-): { snapshot: WorkspaceSnapshot; releasedAnimalCount: number } {
-  let releasedAnimalCount = 0;
-  const animals = snapshot.animals.map((animal) => {
-    if (!animal.offloadedColdKey) return animal;
-    if (availableColdKeys.has(animal.offloadedColdKey)) return animal;
-    releasedAnimalCount += 1;
-    return {
-      ...animal,
-      offloadedColdKey: undefined,
-      offloadedAtIso: undefined,
-    };
-  });
-  return {
-    snapshot: releasedAnimalCount > 0 ? { ...snapshot, animals } : snapshot,
-    releasedAnimalCount,
-  };
-}

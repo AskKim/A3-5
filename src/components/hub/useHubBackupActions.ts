@@ -164,6 +164,7 @@ export function useHubBackupActions({
     try {
       loaded = await readColdStoreBundles(base.settings);
     } catch {
+      // A failed cold-store read is counted, not hidden: the export sentence names it.
       loaded = { bundles: [], unreadableCount: 1 };
     }
     const merged = mergeColdStoreBundlesIntoExportSnapshot(base, loaded.bundles);

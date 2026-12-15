@@ -374,8 +374,12 @@ describe('useHubBackupActions — backup export arms', () => {
 
     const jsonHook = renderHook(() => useHubBackupActions(params));
     await jsonHook.result.current.handleDownloadTimestampedFullBackup();
-    const chunks = ports.downloadTextChunks.mock.calls[0][1] as Iterable<string>;
-    const jsonText = Array.from(chunks).join('');
+    const downloadCall = ports.downloadTextChunks.mock.calls[0] as unknown as [
+      string,
+      Iterable<string>,
+      string,
+    ];
+    const jsonText = Array.from(downloadCall[1]).join('');
     expect(jsonText).toContain('cold-flint');
     expect(jsonText).toContain('ARBA-501');
     expect(jsonText).toContain('photo-cold');

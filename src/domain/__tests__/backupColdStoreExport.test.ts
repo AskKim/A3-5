@@ -13,9 +13,9 @@ import { parseBackupArchiveInput, buildCompleteBackupZipArchive } from '../backu
 import {
   buildColdStoreBundle,
   mergeColdStoreBundlesIntoExportSnapshot,
-  reconcileRestoredColdStoreFlags,
   unpackColdStoreBundle,
 } from '../backupVault';
+import { releaseRestoredColdStoreFlags } from '../backupStatus';
 import { exportWorkspaceBackupJson, parseWorkspaceBackupJsonWithStamp } from '../syncAndExports';
 import type { AnimalPhoto, CareLog } from '../models';
 import { makeAnimal, makeEmptySnapshot, makeSettings } from './testFixtures';
@@ -133,7 +133,7 @@ describe('exports while an animal sits in the cold store', () => {
     expect(jsonSnap.animalPhotos[0].dataUrl).toContain('data:image/png;base64,');
   });
 
-  it('lands a restored cold-store animal in the herd when the new phone has no matching cold-store bundle', () => {
+  it('lands a restored cold-store animal in the active herd with the same id and ARBA number', () => {
     const original = makeFlintSnapshot();
     const built = buildColdStoreBundle(original, ['flint-id']);
     const merged = mergeColdStoreBundlesIntoExportSnapshot(built.nextActiveSnapshot, [
@@ -146,22 +146,18 @@ describe('exports while an animal sits in the cold store', () => {
     );
     if (parsedZip.kind !== 'full_snapshot') throw new Error('expected a full snapshot');
 
-    // New phone: no cold store at all. The flag cannot point at a bundle that is not there.
-    const restored = reconcileRestoredColdStoreFlags(parsedZip.snapshot, new Set());
-    expect(restored.releasedAnimalCount).toBe(1);
-    const flint = restored.snapshot.animals.find((a) => a.id === 'flint-id');
+    // The export file holds the cold-store flag; a restore cannot assume the bundle exists on
+    // this device, so the animal lands in the herd with the same id and ARBA number.
+    const restored = releaseRestoredColdStoreFlags(parsedZip.snapshot);
+    const flint = restored.animals.find((a) => a.id === 'flint-id');
     expect(flint).toBeTruthy();
+    expect(flint!.name).toBe('Flint');
+    expect(flint!.tattoo).toBe('NZR-501');
     expect(flint!.registrationNumber).toBe('ARBA-501');
+    expect(flint!.status).toBe('Sold');
     expect(flint!.offloadedColdKey).toBeUndefined();
     expect(flint!.offloadedAtIso).toBeUndefined();
-    expect(restored.snapshot.animalPhotos.map((p) => p.id)).toEqual(['photo-flint']);
-    expect(restored.snapshot.careLogs.map((l) => l.id)).toEqual(['log-flint']);
-
-    // Same device: the cold-store bundle is still there, so the flag stays linked to it.
-    const kept = reconcileRestoredColdStoreFlags(parsedZip.snapshot, new Set([built.coldKey]));
-    expect(kept.releasedAnimalCount).toBe(0);
-    expect(kept.snapshot.animals.find((a) => a.id === 'flint-id')!.offloadedColdKey).toBe(
-      built.coldKey
-    );
+    expect(restored.animalPhotos.map((p) => p.id)).toEqual(['photo-flint']);
+    expect(restored.careLogs.map((l) => l.id)).toEqual(['log-flint']);
   });
 });
