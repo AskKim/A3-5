@@ -210,6 +210,23 @@ describe('BenchQuickAddModal', () => {
     expect(screen.queryByLabelText('Cage / Pen (optional)')).toBeNull();
   });
 
+  it('opens the breed picker from its arrow without focusing the input and saves the chosen breed', async () => {
+    const { onSaveAnimal, onCreated } = renderModal();
+    const input = screen.getByRole('combobox', { name: 'Breed' });
+    const arrow = screen.getByRole('button', { name: 'Open Breed options' });
+    fireEvent.pointerDown(arrow);
+    fireEvent.click(arrow);
+    expect(screen.getByRole('listbox', { name: 'Breed options' })).toBeTruthy();
+    expect(document.activeElement).not.toBe(input);
+
+    fireEvent.click(screen.getByRole('option', { name: 'Holland Lop' }));
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Maple' } });
+    fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Bench/ }).closest('form')!);
+
+    await waitFor(() => expect(onCreated).toHaveBeenCalledWith('new-id'));
+    expect(onSaveAnimal.mock.calls[0][0]).toMatchObject({ breed: 'Holland Lop' });
+  });
+
   it('closes from the header button and from Cancel', () => {
     const { onClose } = renderModal();
     fireEvent.click(screen.getByRole('button', { name: 'Close quick add animal' }));

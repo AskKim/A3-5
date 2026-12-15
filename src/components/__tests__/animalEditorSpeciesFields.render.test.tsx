@@ -153,4 +153,77 @@ describe('AnimalEditorSpeciesFields Breed picker', () => {
     expect(options).toContain('Holland Lop');
     expect(options).not.toContain('Rex');
   });
+
+  it('opens from the arrow without focusing the text input (BREED-PICKER-IOS-1)', () => {
+    renderFields({ breed: '' });
+    const input = screen.getByRole('combobox', { name: 'Breed' });
+    const arrow = screen.getByRole('button', { name: 'Open Breed options' });
+    fireEvent.pointerDown(arrow);
+    fireEvent.click(arrow);
+    expect(screen.getByRole('listbox', { name: 'Breed options' })).toBeTruthy();
+    expect(document.activeElement).not.toBe(input);
+  });
+
+  it('keeps the list in view rather than the input when the keyboard is up (BREED-PICKER-IOS-1)', () => {
+    const scrollSpy = vi.fn();
+    const originalScrollIntoView = Element.prototype.scrollIntoView;
+    Object.defineProperty(Element.prototype, 'scrollIntoView', {
+      configurable: true,
+      writable: true,
+      value: scrollSpy,
+    });
+    document.documentElement.style.setProperty('--kb-inset', '300px');
+    document.documentElement.dataset.kbOpen = 'true';
+    try {
+      renderFields({ breed: '' });
+      const input = screen.getByRole('combobox', { name: 'Breed' });
+      fireEvent.click(screen.getByRole('button', { name: 'Open Breed options' }));
+      const listbox = screen.getByRole('listbox', { name: 'Breed options' });
+      expect(scrollSpy.mock.instances).toContain(listbox);
+      expect(scrollSpy.mock.instances).not.toContain(input);
+      expect(scrollSpy).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' });
+    } finally {
+      if (originalScrollIntoView) {
+        Object.defineProperty(Element.prototype, 'scrollIntoView', {
+          configurable: true,
+          writable: true,
+          value: originalScrollIntoView,
+        });
+      } else {
+        delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+      }
+      document.documentElement.style.removeProperty('--kb-inset');
+      delete document.documentElement.dataset.kbOpen;
+    }
+  });
+
+  it('caps the list at five rows and opens upward when there is no room below (BREED-PICKER-IOS-1)', () => {
+    const originalRect = Element.prototype.getBoundingClientRect;
+    const rect = {
+      top: 250,
+      bottom: 292,
+      left: 16,
+      right: 374,
+      width: 358,
+      height: 42,
+      x: 16,
+      y: 250,
+      toJSON: () => ({}),
+    } as DOMRect;
+    Element.prototype.getBoundingClientRect = () => rect;
+    const originalInnerHeight = window.innerHeight;
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 400 });
+    try {
+      renderFields({ breed: '' });
+      fireEvent.click(screen.getByRole('button', { name: 'Open Breed options' }));
+      const listbox = screen.getByRole('listbox', { name: 'Breed options' });
+      expect(listbox.getAttribute('data-placement')).toBe('top');
+      expect(listbox.style.maxHeight).toBe('222px');
+      expect(listbox.className).toContain('overflow-y-auto');
+      expect(listbox.className).toContain('overscroll-contain');
+    } finally {
+      Element.prototype.getBoundingClientRect = originalRect;
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: originalInnerHeight });
+    }
+  });
 });
