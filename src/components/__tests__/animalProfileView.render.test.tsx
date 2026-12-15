@@ -323,6 +323,18 @@ function renderView(overrides: Partial<AnimalProfileViewProps> = {}) {
   return props;
 }
 
+const originalInnerWidth = Object.getOwnPropertyDescriptor(window, 'innerWidth');
+const originalInnerHeight = Object.getOwnPropertyDescriptor(window, 'innerHeight');
+
+function renderAtPhoneWidth(overrides: Partial<AnimalProfileViewProps> = {}) {
+  Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+  Object.defineProperty(window, 'innerHeight', { configurable: true, value: 844 });
+  window.dispatchEvent(new Event('resize'));
+  expect(window.innerWidth).toBe(390);
+  expect(window.innerHeight).toBe(844);
+  return renderView(overrides);
+}
+
 beforeEach(() => {
   setSandboxModuleOverride('genetics', 'active');
   setSandboxModuleOverride('cage-cards', 'active');
@@ -333,6 +345,8 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   clearSandboxModuleOverrides();
+  if (originalInnerWidth) Object.defineProperty(window, 'innerWidth', originalInnerWidth);
+  if (originalInnerHeight) Object.defineProperty(window, 'innerHeight', originalInnerHeight);
 });
 
 describe('AnimalProfileView — the care journal heading counts its entries', () => {
@@ -794,6 +808,78 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
 
     expect(screen.getByText(/Parents are missing/)).toBeTruthy();
     expect(screen.queryByText(/Earlier generations are missing/)).toBeNull();
+  });
+
+  it('reads the exact both-parents-known sentence at 390px phone width', () => {
+    const sparseCoi: CoiAnalysis = {
+      ...coi,
+      coiPercent: 0,
+      knownAncestorsIn3Gen: 2,
+      knownAncestorsIn4Gen: 2,
+      hasPedigreeCycle: false,
+    };
+    renderAtPhoneWidth({
+      activeAnimal: kid,
+      offspring: [],
+      visibleCoiByAnimalId: new Map([[kid.id, sparseCoi]]),
+    });
+
+    expect(
+      screen.getByText(
+        'Inbreeding: 0% only means no shared ancestor was found in the generations this herd records. Earlier generations are missing, so this is not proof they are unrelated.',
+        { exact: true }
+      )
+    ).toBeTruthy();
+  });
+
+  it('reads the exact one-parent-missing sentence at 390px phone width', () => {
+    const sparseCoi: CoiAnalysis = {
+      ...coi,
+      coiPercent: 0,
+      knownAncestorsIn3Gen: 1,
+      knownAncestorsIn4Gen: 1,
+      hasPedigreeCycle: false,
+    };
+    const oneParentKid = makeAnimal('a-phone-one-parent-kid', {
+      name: 'Pip',
+      tattoo: 'K-1',
+      sireId: sire.id,
+    });
+    renderAtPhoneWidth({
+      activeAnimal: oneParentKid,
+      offspring: [],
+      visibleCoiByAnimalId: new Map([[oneParentKid.id, sparseCoi]]),
+    });
+
+    expect(
+      screen.getByText(
+        'Inbreeding: 0% only means no shared ancestor was found in the generations this herd records. One parent is missing, so this is not proof they are unrelated.',
+        { exact: true }
+      )
+    ).toBeTruthy();
+  });
+
+  it('reads the exact no-parents-recorded sentence at 390px phone width', () => {
+    const sparseCoi: CoiAnalysis = {
+      ...coi,
+      coiPercent: 0,
+      knownAncestorsIn3Gen: 0,
+      knownAncestorsIn4Gen: 0,
+      hasPedigreeCycle: false,
+    };
+    const solo = makeAnimal('a-phone-solo-coi', { name: 'Solo' });
+    renderAtPhoneWidth({
+      activeAnimal: solo,
+      offspring: [],
+      visibleCoiByAnimalId: new Map([[solo.id, sparseCoi]]),
+    });
+
+    expect(
+      screen.getByText(
+        'Inbreeding: 0% only means no shared ancestor was found in the generations this herd records. Parents are missing, so this is not proof they are unrelated.',
+        { exact: true }
+      )
+    ).toBeTruthy();
   });
 
   it('says Unknown / Foundation for an animal with no parents', () => {

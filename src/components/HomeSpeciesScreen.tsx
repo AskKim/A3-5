@@ -32,7 +32,7 @@ import {
   StickyNote,
   X,
 } from 'lucide-react';
-import React, { useId, useMemo, useState } from 'react';
+import React, { useEffect, useId, useMemo, useState } from 'react';
 import {
   buildWithdrawalByAnimalMap,
   evaluateSpeciesActiveWithdrawalsAlert,
@@ -68,6 +68,29 @@ import type { ImportExportHubSection } from './ImportExportHubScreen';
  * later visit to an empty herd keeps its own Register button (keeper walk finding 2, 2026-12-14).
  */
 const FIRST_ANIMAL_DOOR_KEY = 'app.firstAnimalDoor.v1';
+
+const PHONE_QUERY = '(max-width: 767px)';
+
+/**
+ * True below the desktop breakpoint (768 px). Home puts the species cards first on a phone, ahead
+ * of the marketing block, pre-alpha note, stats strip and agenda (C17); desktop keeps its order.
+ */
+function usePhoneLayout(): boolean {
+  const [isPhone, setIsPhone] = useState<boolean>(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia(PHONE_QUERY).matches
+      : false
+  );
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const query = window.matchMedia(PHONE_QUERY);
+    const onChange = (event: MediaQueryListEvent) => setIsPhone(event.matches);
+    setIsPhone(query.matches);
+    query.addEventListener?.('change', onChange);
+    return () => query.removeEventListener?.('change', onChange);
+  }, []);
+  return isPhone;
+}
 
 interface HomeSpeciesScreenProps {
   snapshot: WorkspaceSnapshot;
@@ -128,6 +151,7 @@ export function HomeSpeciesScreen({
   // The first-run prompt starts empty: a pre-filled "Copper Creek" read like the app had already
   // named the workspace for the keeper.
   const [onboardingWorkspaceName, setOnboardingWorkspaceName] = useState<string>('');
+  const isPhone = usePhoneLayout();
 
   const onboardingInputId = useId();
   const today = todayDateIso();
@@ -315,7 +339,7 @@ export function HomeSpeciesScreen({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6">
       {/* First-Time Workspace / Farm Name Onboarding Prompt */}
       {showOnboarding && (
         <section
@@ -424,7 +448,7 @@ export function HomeSpeciesScreen({
       )}
 
       {/* Workspace Hero Header */}
-      <section className="space-y-3.5">
+      <section className="space-y-3.5" style={{ order: isPhone ? 7 : 6 }}>
         <div className="space-y-1.5 max-w-2xl">
           <div className="space-y-0.5">
             <p className="text-xs text-[var(--workspace-muted)]">
@@ -515,6 +539,7 @@ export function HomeSpeciesScreen({
         <section
           aria-label="Workspace Agenda — Next 7 Days"
           className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden"
+          style={{ order: isPhone ? 8 : 7 }}
         >
           <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2">
             <button
@@ -683,8 +708,9 @@ export function HomeSpeciesScreen({
         </section>
       )}
 
-      {/* Reorderable Species Hub Cards Grid */}
-      <section className="space-y-3">
+      {/* Reorderable Species Hub Cards Grid. On a phone this block moves ahead of the hero and
+          agenda (order 6) so the species cards stay on the first screen; desktop keeps it last. */}
+      <section className="space-y-3" style={{ order: isPhone ? 6 : 8 }}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-xl font-semibold">
             Your Livestock ({snapshot.speciesProfiles.length})
