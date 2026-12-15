@@ -29,6 +29,8 @@
 
 import { ChevronDown, ChevronUp, Plus, Sparkles } from 'lucide-react';
 
+import { isAppRouteEnabled } from '../../app/ModuleHider';
+
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
 import { WEIGHT_UNIT_LABELS } from './settingsSyncTypes';
 
@@ -200,17 +202,19 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
                         </span>
                       </label>
 
-                      <label className="flex items-center gap-2.5 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={enableJudgeNotebook}
-                          onChange={(e) => setEnableJudgeNotebook(e.target.checked)}
-                          className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
-                        />
-                        <span className="text-[var(--workspace-ink)]">
-                          Enable The Judge&apos;s Notebook (show judge bids, contracts, club directory &amp; travel expenses module)
-                        </span>
-                      </label>
+                      {isAppRouteEnabled('judge') && (
+                        <label className="flex items-center gap-2.5 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={enableJudgeNotebook}
+                            onChange={(e) => setEnableJudgeNotebook(e.target.checked)}
+                            className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
+                          />
+                          <span className="text-[var(--workspace-ink)]">
+                            Enable The Judge&apos;s Notebook (show judge bids, contracts, club directory &amp; travel expenses module)
+                          </span>
+                        </label>
+                      )}
                     </div>
                   </div>
 
