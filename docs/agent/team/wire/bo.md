@@ -18,11 +18,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 20:47 CST — bo
+
+- Did: Fixed the stale newer-version backup refusal assertion in importExportHubBackupRestore.render.test.tsx. The sentence 25880e461 added names the file, the schema gap and the update step, which is the clearer refusal the walk asked for; the test now pins that sentence, keeps the untouched-workspace and no-write checks, and rejects the old generic wording. Commit d542a177e, state page b3495d098.
+- Ref: merged as 90eba1239; CI run 49448443025 passed the baseline step; local verify:test-baseline PASS 7,822 tests, 12 neighbouring import/export suites 161 passed, tsc clean, verify:gates PASS, build exit 0, bundle-budget PASS both directions.
+- Do not repeat: When keeper refusal wording changes, update the exact refusal assertions in importExportHubBackupRestore and importRestorePlainSentences together. Nothing waits on Kim.
+
 ### 2026-12-14 20:43 CST — bo
 
 - Did: Settled the two slacked dev preview budget fields the 2026-12-14 19:55 entry left alone. devPreview.chunkCount is a record, one of the five totals recordDevPreviewBudget writes from a measured dev preview build: lowered 118 to 117 in scripts/chunk-budget.json with a chunkCountReason. Five consecutive dev preview builds (base /A3-5/, GITHUB_REPOSITORY and DEV_PAGES_REPO set) each made 117 chunks and booted 26 chunks / 1201 KiB, so the five-run ranges are 117-117 chunks and 26-26 boot chunks (stable). The boot field (boot.maxChunks 29 and the 29-name boot.chunks allowlist) is a ceiling, not a record, and was left untouched: its 3-chunk gap is the hidden set (27 modules hidden; deviceCapability, genotypeParsing and primitives left the boot closure) and is written on the state page instead. MEASURING.md's dated example was updated; nothing was raised.
 - Ref: State page docs/agent/state/dev-preview-chunk-count-and-boot-gap-2026-12-15.md; branch freebuff/517fec1e00708f7def5fe568. Proof on origin/main 90eba1239: npm run verify:bundle-budget PASS in both directions before (dev preview 117 chunks / 132 precache entries / 4406 KiB / boot 26 chunks / 1201 KiB against the recorded 118 / 4439 and boot 29; keeper 110 chunks / 130 entries / 4400 KiB / boot 26 chunks / 1196 KiB against 112 / 4488 and boot 29) and after (dev preview 117 chunks / 674 edges / 373 KiB / 132 entries / 4406 KiB / boot 26 chunks / 1201 KiB against 117 / 674 / 373 / 132 / 4439 and boot 29; keeper unchanged); npm run build exit 0; npm run verify:chunks PASS (keeper, base /, 110 chunks / 631 edges / 372 KiB / 130 entries / 4400 KiB / boot 26 chunks / 1196 KiB, with the two boot warnings allowed while 27 modules are hidden); npx tsc --noEmit clean; npm run verify:gates PASS. No gate, allowlist, keep-off entry, prompt, scorecard or deploy file was touched.
 - Do not repeat: Kim: nothing waited on her for this landing. The boot ceiling and the 29-name allowlist stay at 29 until the hidden module set settles; re-record them then with npm run verify:chunks -- --write-budget on the keeper build, not by lowering a ceiling here. Do not move devPreview.chunkCount or boot.maxChunks by one run: only a record goes to a measured number, and only when five builds give the same count; boot.maxChunks is a ceiling read in both directions.
+
 
 ### 2026-12-14 20:28 CST — bo
 
