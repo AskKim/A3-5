@@ -260,38 +260,6 @@ export function survivorCountForLitter(liveBorn: number, weanedCount: number): n
 }
 
 /**
- * Explains the inheritance the litter creator already applies: breed from the dam then the sire,
- * colour / variety from the dam then the sire.
- */
-export function describeKitInheritance(dam?: Animal, sire?: Animal, offspringLabel = 'Kit'): string {
-  const young = (offspringLabel || 'kit').trim().toLowerCase() || 'kit';
-  const damBreed = (dam?.breed || '').trim();
-  const sireBreed = (sire?.breed || '').trim();
-  const damVariety = (dam?.variety || '').trim();
-  const sireVariety = (sire?.variety || '').trim();
-  const breedPart = damBreed
-    ? `breed from the dam (${damBreed})`
-    : sireBreed
-      ? `breed from the sire (${sireBreed})`
-      : '';
-  const varietyPart = damVariety
-    ? `colour / variety from the dam (${damVariety})`
-    : sireVariety
-      ? `colour / variety from the sire (${sireVariety})`
-      : '';
-  if (breedPart && varietyPart) {
-    return `Each ${young} inherits ${breedPart} and ${varietyPart}.`;
-  }
-  if (breedPart) {
-    return `Each ${young} inherits ${breedPart}. No colour / variety is recorded on the parents yet.`;
-  }
-  if (varietyPart) {
-    return `Each ${young} inherits ${varietyPart}. No breed is recorded on the parents yet.`;
-  }
-  return `No breed or colour / variety is recorded on the parents yet — finish these on the Herd page.`;
-}
-
-/**
  * Finds the kit animals an existing breeding record already created. Reopening a kindled litter
  * updates these records instead of creating a second set. A different litter from the same pair is
  * told apart by its birth date.
