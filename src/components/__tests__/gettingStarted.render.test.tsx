@@ -14,7 +14,11 @@ import { GettingStartedScreen, type GettingStartedChoice } from '../GettingStart
 type CompleteFn = (choice: GettingStartedChoice) => void | Promise<void>;
 
 function renderScreen(
-  overrides: { onComplete?: CompleteFn & ReturnType<typeof vi.fn>; onOpenImport?: () => void } = {}
+  overrides: {
+    onComplete?: CompleteFn & ReturnType<typeof vi.fn>;
+    onOpenImport?: () => void;
+    errorMessage?: string | null;
+  } = {}
 ) {
   const onComplete: CompleteFn & ReturnType<typeof vi.fn> =
     overrides.onComplete ?? vi.fn(async () => undefined);
@@ -22,6 +26,7 @@ function renderScreen(
   render(
     <GettingStartedScreen
       snapshot={buildEmptyShellSnapshot()}
+      errorMessage={overrides.errorMessage}
       onComplete={onComplete}
       onOpenImport={onOpenImport}
     />
@@ -166,6 +171,12 @@ describe('GettingStartedScreen', () => {
     );
     release();
     await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+  });
+
+  it('keeps a failed finish visible at the button after the saving line goes', () => {
+    renderScreen({ errorMessage: 'Could not finish workspace setup: The save did not hold.' });
+    const alert = screen.getByRole('alert');
+    expect(alert.textContent).toMatch(/Not saved\.\s*Open the warning/);
   });
 
   it('hands off to Import / Export when the keeper chooses to import', async () => {

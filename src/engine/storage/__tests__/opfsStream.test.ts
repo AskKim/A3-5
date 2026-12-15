@@ -533,6 +533,49 @@ describe('Engine opfsStream chunk boundaries on a writable stream', () => {
     await expect(readOpfsFileText(fs.root, 'copy.txt')).resolves.toBe('blob payload');
   });
 
+  it('writes exact bytes when the stream ignores a view offset and writes its whole backing buffer', async () => {
+    // Safari 26 (WebKit bug 302733): a TypedArray view's writes the whole backing ArrayBuffer
+    // from offset 0. A 508 KiB image is split into chunks, so the second chunk is a view into
+    // the same buffer; without an exact-size copy the file lands about twice its size.
+    const payload = new Uint8Array(508 * 1024);
+    for (let i = 0; i < payload.length; i += 1) payload[i] = (i * 31 + 7) & 0xff;
+    const parts: Uint8Array[] = [];
+    const webKitBugStream: OpfsWritableStream = {
+      write: async (chunk) => {
+        if (!(chunk instanceof Uint8Array)) {
+          parts.push(new TextEncoder().encode(String(chunk)));
+          return;
+        }
+        // The bug: a view over a larger backing buffer writes the whole backing buffer.
+        if (chunk.byteOffset !== 0 || chunk.buffer.byteLength !== chunk.byteLength) {
+          parts.push(new Uint8Array(chunk.buffer));
+          return;
+        }
+        parts.push(new Uint8Array(chunk));
+      },
+      close: async () => undefined,
+    };
+    const fileHandle: OpfsFileHandle = {
+      kind: 'file',
+      name: 'database.sqlite',
+      getFile: async () => new Blob(parts as BlobPart[]),
+      createWritable: async () => webKitBugStream,
+    };
+    const dir: OpfsDirectoryHandle = {
+      kind: 'directory',
+      name: 'db',
+      getDirectoryHandle: async () => dir,
+      getFileHandle: async () => fileHandle,
+      removeEntry: async () => undefined,
+    };
+
+    await writeFileToOpfsDir(dir, 'database.sqlite', payload);
+
+    const written = await readOpfsFileBytes(dir, 'database.sqlite');
+    expect(written?.byteLength).toBe(payload.byteLength);
+    expect(written).toEqual(payload);
+  });
+
   it('closes the writable and surfaces a non-quota write failure without retrying', async () => {
     const fs = installRoot();
     const events: string[] = [];

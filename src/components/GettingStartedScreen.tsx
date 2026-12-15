@@ -47,6 +47,8 @@ export interface GettingStartedChoice {
 
 export interface GettingStartedScreenProps {
   snapshot: WorkspaceSnapshot;
+  /** The shell's save-failure message, shown at the button as well as in the banner. */
+  errorMessage?: string | null;
   deviceCapability?: DeviceCapabilityController;
   onComplete: (choice: GettingStartedChoice) => Promise<void> | void;
   onOpenImport: () => void;
@@ -71,6 +73,7 @@ function speciesKey(name: string): string {
 
 export function GettingStartedScreen({
   snapshot,
+  errorMessage,
   deviceCapability,
   onComplete,
   onOpenImport,
@@ -251,6 +254,13 @@ export function GettingStartedScreen({
     } finally {
       setBusy(false);
     }
+  };
+
+  const openSaveFailureWarning = () => {
+    const banner = document.querySelector<HTMLElement>('[data-save-failure-banner]');
+    if (!banner) return;
+    banner.scrollIntoView?.({ block: 'center' });
+    banner.focus();
   };
 
   const stepHeading = step === 1 ? 'Name your workspace' : step === 2 ? 'Choose your species' : 'Choose how to start';
@@ -545,6 +555,21 @@ export function GettingStartedScreen({
               ? `Saving ${sampleAnimals.toLocaleString()} animals and ${sampleRecords.toLocaleString()} records. This can take a few seconds on a phone — keep this screen open.`
               : 'Saving your workspace. This can take a few seconds on a phone — keep this screen open.'}
           </p>
+        )}
+        {errorMessage && (
+          <div
+            role="alert"
+            className="save-failure-line z-20 p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium text-[var(--workspace-ink)] shadow-sm"
+          >
+            Not saved.{' '}
+            <button
+              type="button"
+              onClick={openSaveFailureWarning}
+              className="underline font-semibold break-words"
+            >
+              Open the warning
+            </button>
+          </div>
         )}
       </div>
 
