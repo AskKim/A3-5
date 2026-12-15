@@ -246,6 +246,10 @@ idea, using the herd route the app already has). The import screen now brings th
 chose into view when it opens, so the `02 · Imports` heading and its `Merge (.JSON / .ZIP)` door are
 on the first screen; no copy was added there, and the unified `All Sections` view is unchanged.
 
+**Label settled 2026-12-15.** Kim accepted `Open {species} herd` as the label. It reads that way because
+it opens the sample herd itself, and it does not reuse the hub's accessible name (`Open {species} hub`),
+because two buttons with one name confuse a screen reader.
+
 **Re-walk, 2026-12-15, at 390 × 844 in the cloud browser** (`window.innerWidth` 390 and
 `window.innerHeight` 844 read back at each measurement, so this is a real 844 px first screen, not the
 document-y check the 2026-12-14 walk had to use at its 686 px window):
