@@ -62,6 +62,33 @@ export type PedigreeScreenModel = PedigreeScreenProps & PedigreeScreenBindings;
 export const MIN_TREE_ZOOM = 0.2;
 export const MAX_TREE_ZOOM = 2.0;
 
+/**
+ * Viewport width (px) below which the tree opens at its drawn size: phones and tablets. 1024 px is the
+ * same line the offline notice uses, so the two screens agree on where a small screen starts.
+ */
+export const READABLE_TREE_VIEWPORT_MAX_WIDTH = 1024;
+
+/**
+ * The zoom a small screen opens at: the chart at its drawn size. Box words are drawn at 10.5 px or
+ * less, so a chart fitted into a 390 px screen draws them at about 3.7 px and no keeper can read one
+ * name; a 768 px tablet fits them at about 8 px, which is no better.
+ */
+export const READABLE_TREE_ZOOM = 1;
+
 export function clampTreeZoom(value: number): number {
   return Math.min(MAX_TREE_ZOOM, Math.max(MIN_TREE_ZOOM, value));
+}
+
+/**
+ * The zoom the tree opens at. A phone or a tablet opens at the drawn size so the box words are
+ * readable, and pans for the rest of the chart; 1024 px and wider keeps the fitted view (the whole
+ * chart when it fits). The explicit `Fit` button still fits the whole chart at any width.
+ */
+export function resolveOpeningTreeZoom(viewportWidth: number, canvasWidth: number): number {
+  const availableWidth = Math.max(240, viewportWidth - 24);
+  const fit = clampTreeZoom(Math.min(1, availableWidth / canvasWidth));
+  if (viewportWidth < READABLE_TREE_VIEWPORT_MAX_WIDTH) {
+    return clampTreeZoom(Math.max(fit, READABLE_TREE_ZOOM));
+  }
+  return fit;
 }
