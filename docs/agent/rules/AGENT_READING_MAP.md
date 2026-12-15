@@ -11,11 +11,20 @@ generated logs to query instead of opening. It also says what you can safely ski
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Last-Edited:** 2026-12-08
+**Last-Edited:** 2026-12-15
 
 The cheap route through this repository. Every file an assistant is *required* to read is listed in
 §1 with its measured cost, so "I did not read everything" stops being a reasonable shortcut. Nothing
 here replaces the rules it points at — it says which rule lives where, and what you may skip.
+
+## Reply shape — read the brief's first line
+
+- `AR:` brief → `DONE` / `OPEN` / `NEED` only; no owner block.
+- `WO:` brief → `ALIGNED` on line 1, the work order name, `complete`.
+- any other brief → the full owner block (`ALIGNED`, `PLANS:`, `EXISTING INCOMPLETE:`, `STATUS:`, `NOW:`, `Need from you:`).
+- **Self-check:** if the reply would start with `ALIGNED` on an `AR:` brief, or with a closing block, it is wrong.
+
+Full rule: [`ASSISTANT_ROUND.md`](./ASSISTANT_ROUND.md).
 
 ## 1. Read these three, in this order
 
