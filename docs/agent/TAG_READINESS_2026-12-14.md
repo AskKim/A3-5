@@ -43,8 +43,8 @@ The sweep at [`AUDIT_SWEEP_2026-12-14.md`](./AUDIT_SWEEP_2026-12-14.md) judged e
 `1762f1b55`. Six rows open when this page was written have closed since, so they are listed once
 here with their proof and left out of the table. Two more stale rows are closed in the floor
 register: C2 and C7. Two follow-ups are added as open rows at the end of the table. This pass
-closes C20 and adds the Offline bar words owner row, leaving **20 open rows**; C1 stays open
-because its fix is on branch `fix/next-open-row`, not on `main`.
+closes C20, C8 and C9 and adds the Offline bar words owner row, leaving **18 open rows**; C1
+stays open because its fix is on branch `fix/next-open-row`, not on `main`.
 
 **Closed since this page was written, checked on `23380296f`:**
 
@@ -98,6 +98,15 @@ because its fix is on branch `fix/next-open-row`, not on `main`.
   `Tap a 1–5 score, or type another scale in Custom.` above the same 1–5 quick buttons and the same
   `Custom (e.g. 1–9):` box ([state page](./state/row-fix-b-2026-12-14.md); landing entry in
   [`team/LANDED.md`](./team/LANDED.md)).
+- **C8, weight and inbreeding cut by the bottom bar** — **not reproduced** on `5976bf302`, not
+  fixed: another chat measured the sample animal page at 390 × 844 and found `Weight` and
+  `Wright COI` both start at y 550, the `Inbreeding:` sentence ends at y 683, and the bottom bar
+  starts at y 789, so both numbers are on the first screen. The measurement is kept here so a
+  later walk can reopen the row if it shows on a real phone.
+- **C9, the wool panel on a New Zealand Red** — settled by the existing decision
+  `2026-12-12-wool-panel-stays-global-until-its-own-module` (`status: "active"`,
+  `docs/decisions/decisions.json`): the Wool / Fiber and IAGARB panel stays on every animal page of
+  every breed until wool has its own module id. The app is right as it stands.
 
 **Closed since the sweep, checked on the tip:**
 
@@ -121,8 +130,6 @@ judgement of the two must-works in `V3_TAG.md`, with the reason.
 | C1 | The first herd row starts about 770 px down at phone width. | The herd they just built is not on a 844 px screen. | No — scrolling reaches it, and no must-work depends on it. |
 | C4 | `Add Rabbit` and `Register First Rabbit` sit together and open the same form. | One wasted press on the first day. | No — both doors work. |
 | C5 | `Register First Rabbit` on the dashboard goes to the herd and stops. | On the dashboard, an empty-workspace keeper takes two presses and one guess. | No — the second button is on the screen it opens. |
-| C8 | An animal's own facts start about 430 px down; weight and inbreeding are cut by the bottom bar. | The two numbers a keeper opens the page for are below the fold. | No — they are one scroll away and correct. |
-| C9 | The wool panel asks for fleece weights and IAGARB scores on a New Zealand Red. | A keeper answers questions about a breed they do not keep. | No — it asks, it does not refuse. |
 | C10 | `Earned Official Show Leg (+1 leg)` sits in the care form with nothing saying it saves with the entry. | One guess while logging a weight. | No — the entry saves either way. |
 | C15 | `Select Livestock Herd` stacks over the setup card. | Two titles for one screen on day one. | No — both are readable. |
 | C17 | A marketing line, the pre-alpha note and a stats strip all come before `Your Livestock`. | The species cards sit below the fold; the sample, import and first-animal doors are now above them. | No — the herd is one scroll or one tab away. |
@@ -266,12 +273,15 @@ does not edit them.
 
 ### What this run did and did not do
 
-- It read `origin/main` at `5976bf302` and checked C20 and C1 against the landed commits and
-  branches. C20 is closed on `5976bf302`; C1 stays open because its fix is on branch
-  `fix/next-open-row`, not on `main`. The Offline bar words owner row is added. 20 rows remain
+- It read `origin/main` at `5976bf302` and checked C20, C8, C9, C10 and C1 against the landed
+  commits, the decision ledger and the branches. C20 is closed on `5976bf302`; C8 is closed as not
+  reproduced on the same tip; C9 is settled by its existing decision; C10 stays open because its
+  fix is on branch `fix/next-open-row-c`, not on `main`; C1 stays open because its fix is on branch
+  `fix/next-open-row`, not on `main`. The Offline bar words owner row is added. 18 rows remain
   open.
-- It took no screenshot and pressed no screen; the proof for C20 is the landed commit and its state
-  page, and the proof for Offline bar words is the desktop regression walk step 5.
+- It took no screenshot and pressed no screen; the proofs are the landed commit and state page for
+  C20, the 390 × 844 measurement for C8, the decision ledger for C9, and the desktop regression
+  walk step 5 for Offline bar words.
 - It fixed nothing, changed no wording, opened no work order, added no decision row, and wrote
   nothing under `docs/agent/team/wire/` or `docs/agent/team/ask/`.
 - Docs only: this page. No file under `src/`, no test, and no file under `scripts/`, `public/`,
