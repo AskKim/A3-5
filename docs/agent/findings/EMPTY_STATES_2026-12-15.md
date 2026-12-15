@@ -11,7 +11,7 @@ An empty state is what a screen or panel shows when it has nothing to list. A go
 
 I changed no code, no gate, no ceiling and no count. This is a look-and-record job.
 
-**The count so far:** 30 empty states on 10 screens. 7 fail.
+**The count:** I checked 32 empty states on 11 screens. 24 pass, 8 fail. Three more branches could not be reached and are listed at the end with the reason.
 
 ### Herd
 
@@ -121,6 +121,23 @@ Reached on a fresh Rabbit-only workspace, Pedigree, with no subject; then one Do
 | 29 | Tree with empty parent slots: one Doe saved, Pedigree, `5 Gen`. | `Unknown` in each empty ancestor card, with `+ Link` on the linkable parent slot | **Pass.** `Unknown` names the missing ancestor, and the `+ Link` button is the next step. | [390](../state/empty-states-2026-12-15/31-pedigree-tree-unknown-slots-390.png) · [1280](../state/empty-states-2026-12-15/31-pedigree-tree-unknown-slots-1280.png) |
 | 30 | Parent picker with no candidates: one Doe saved, click `+ Link` on the empty sire slot. | `Assign Sire (Buck)` + `Showing Rabbit candidates (active by default)` + `No active rabbit candidates available. Create a new parent record below.` + `+ Create & Link New Buck` + `Cancel` | **Pass.** Says why there are no candidates and gives the create button. | [390](../state/empty-states-2026-12-15/32-pedigree-link-dialog-no-candidates-390.png) · [1280](../state/empty-states-2026-12-15/32-pedigree-link-dialog-no-candidates-1280.png) |
 
+### Settings
+
+Reached on a fresh Rabbit-only workspace, Settings, with the `calendar` module override on for the Calendar section. The backup alert is on the default Settings page; the Calendar section was opened with `Open All`.
+
+| # | State and how I reached it | Exact words on screen | Verdict | Screenshots |
+| --- | --- | --- | --- | --- |
+| 31 | Backup never exported: fresh workspace, Settings, backup alert at the top. | `No external backup exported yet` + `Download a complete .ZIP backup (Import / Export Hub → Complete Archive (.ZIP)) to safeguard your records, database, and images.` + `Last backup: Never exported · Latest change: … · 0 local backup snapshots` + `Open Backup Hub` | **Pass.** Names the cause, the exact export path, and gives the backup hub button. | [390](../state/empty-states-2026-12-15/33-settings-backup-never-exported-390.png) · [1280](../state/empty-states-2026-12-15/33-settings-backup-never-exported-1280.png) |
+| 32 | Calendar export with no dated tasks: fresh workspace, Settings, `Open All`, `Calendar Integration & Task Alarms`. | `0 open dated tasks available` + disabled `Export 0 Open Tasks (.ICS)` | **Fail.** Says the export has zero tasks, but not why (no open chore has a date) or what to do next (add a dated chore in Tasks). The export button is disabled. | [390](../state/empty-states-2026-12-15/34-settings-calendar-no-dated-tasks-390.png) · [1280](../state/empty-states-2026-12-15/34-settings-calendar-no-dated-tasks-1280.png) |
+
+### Not reached
+
+These branches could not be reached in the shipped UI. They are not counted in the 32.
+
+- **Breeding — no-milestones chore hint.** The sentence `No Master Task List chores are set up for this species yet.` is dead code: after removing every milestone in `Edit Rabbit Schedule, Weight Unit & Milestones` and saving, the preview still lists a weaning chore. `generateCascadedTasksForBreeding` always adds that chore when `weanDaysAfterBirth > 0`, and the editor's minimum wean age is 1 day.
+- **Shows — archived-only Show String picker.** The sentence `No active rabbit animals to pick. Tick Include Sold / Deceased / Archived stock above to show archived animals.` cannot be reached: after archiving Juniper, she still appears in the Show String picker and the Include checkbox stays hidden. `ShowsScreen` passes the full `animals` list as `activeAnimals` (`src/components/ShowsScreen.tsx:713`). Evidence: [390](../state/empty-states-2026-12-15/not-reached-shows-archived-picker-390.png) · [1280](../state/empty-states-2026-12-15/not-reached-shows-archived-picker-1280.png).
+- **Reports — zero-species branch.** The `No species added yet…` branch cannot be reached because the last species cannot be removed; the species editor refuses with `At least one species must remain in your workspace.`
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 ### Method
@@ -133,7 +150,7 @@ Reached on a fresh Rabbit-only workspace, Pedigree, with no subject; then one Do
 - Module overrides: browser-local `pedigree.dev.moduleStatusOverrides.v1` set to `shows`, `e-legs`, `reports`, `economics`, `admin` active. Settings also turns `calendar` active. Economics turns `youth-4h-books` active and leaves `youth-ffa-books` hidden.
 - Navigation: client-side `history.pushState({pedigreeRoute: r}, '', pathname)` plus a `popstate` event. Full reloads on hidden routes were avoided because they can trip the startup crash-loop guard.
 - One Doe is saved through the real Add Rabbit form for states that need a record. No fixture or direct store write is used.
-- Source anchors: `src/components/herd/HerdListCard.tsx` (empty herd, filter and search copy), `src/components/HerdScreen.tsx` (status select and filter chips), `src/components/herd/HerdCareJournal.tsx` (care journal), `src/components/herd/AnimalProfileView.tsx` (breeding panel and `Unknown / Foundation` parent slots), `src/components/breeding/PairingLoggerSection.tsx` (empty-herd note and chore hint), `src/domain/taskMaster.ts` (the always-on weaning chore that makes the no-milestones hint unreachable), `src/components/breeding/BreedingLedgerSection.tsx` (ledger empty and filtered copy), `src/components/speciesDashboard/SpeciesShowsList.tsx` (empty shows list), `src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx` (show-string picker), `src/components/ShowsScreen.tsx:713` (passes all animals as active), `src/components/ELegsScreen.tsx` (empty herd, empty row fields, certificate instruction), `src/components/TasksScreen.tsx` (empty list and Done filter), `src/components/ReportsScreen.tsx` (generic table empty, catalogue search, row search), `src/domain/reportGenerators.ts` (generic `No {species} records matched this report.`), `src/components/SpeciesEditorModal.tsx` (last species cannot be removed), `src/components/economics/LedgerTab.tsx` (ledger empty, filter, Per Litter and Per Animal margins), `src/components/economics/ProcessingTab.tsx` (processing empty), `src/components/economics/ProjectsTab.tsx` (youth books empty and FFA copy), `src/components/MileageTaxPanel.tsx` (mileage empty), `src/components/pedigree/PedigreeEmptyState.tsx` (no subject), `src/components/pedigree/PedigreeCanvas.tsx` (`Unknown` slots and `+ Link`), `src/components/pedigree/PedigreeLinkParentDialog.tsx` (no candidates).
+- Source anchors: `src/components/herd/HerdListCard.tsx` (empty herd, filter and search copy), `src/components/HerdScreen.tsx` (status select and filter chips), `src/components/herd/HerdCareJournal.tsx` (care journal), `src/components/herd/AnimalProfileView.tsx` (breeding panel and `Unknown / Foundation` parent slots), `src/components/breeding/PairingLoggerSection.tsx` (empty-herd note and chore hint), `src/domain/taskMaster.ts` (the always-on weaning chore that makes the no-milestones hint unreachable), `src/components/breeding/BreedingLedgerSection.tsx` (ledger empty and filtered copy), `src/components/speciesDashboard/SpeciesShowsList.tsx` (empty shows list), `src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx` (show-string picker), `src/components/ShowsScreen.tsx:713` (passes all animals as active), `src/components/ELegsScreen.tsx` (empty herd, empty row fields, certificate instruction), `src/components/TasksScreen.tsx` (empty list and Done filter), `src/components/ReportsScreen.tsx` (generic table empty, catalogue search, row search), `src/domain/reportGenerators.ts` (generic `No {species} records matched this report.`), `src/components/SpeciesEditorModal.tsx` (last species cannot be removed), `src/components/economics/LedgerTab.tsx` (ledger empty, filter, Per Litter and Per Animal margins), `src/components/economics/ProcessingTab.tsx` (processing empty), `src/components/economics/ProjectsTab.tsx` (youth books empty and FFA copy), `src/components/MileageTaxPanel.tsx` (mileage empty), `src/components/pedigree/PedigreeEmptyState.tsx` (no subject), `src/components/pedigree/PedigreeCanvas.tsx` (`Unknown` slots and `+ Link`), `src/components/pedigree/PedigreeLinkParentDialog.tsx` (no candidates), `src/components/settings-sync/SettingsOverviewPanel.tsx` (backup alert), `src/components/settings-sync/CalendarSection.tsx` (calendar export with no dated tasks).
 
 ### Counts
 
@@ -149,4 +166,5 @@ Reached on a fresh Rabbit-only workspace, Pedigree, with no subject; then one Do
 | Reports | 3 | 2 | 1 |
 | Economics | 7 | 2 | 5 |
 | Pedigree | 3 | 3 | 0 |
-| **Total so far** | **30** | **23** | **7** |
+| Settings | 2 | 1 | 1 |
+| **Total** | **32** | **24** | **8** |
