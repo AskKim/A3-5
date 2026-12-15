@@ -1,0 +1,6 @@
+{
+  "chunks": {
+    "assets/index-aaaa1111.js": ["src/main.tsx", "src/app/pedigreeAppWiring.ts"],
+    "assets/JudgeNotebookScreen-bbbb2222.js": ["src/components/JudgeNotebookScreen.tsx"]
+  }
+}
