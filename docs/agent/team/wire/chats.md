@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-14 20:52 CST — chats (chat: freebuff-setup-finish-1)
+
+- Did: Fixed SETUP-FINISH-1: Safari 26 WebKit bug 302733 made FileSystemWritableFileStream.write() write a TypedArray view's whole backing buffer, so a 508 KiB database image split into 256 KiB chunks landed about twice its size and failed the byte check. opfsStream now copies each chunk to an exact-size array before write; added a red-first test. The error banner now renders while the Getting Started wizard is open, and the wizard keeps a sticky 'Not saved. Open the warning.' line at the button. Measured in Chromium: emulated WebKit view bug reproduced the exact 520192-byte failure; with the fix setup closes and the 520192-byte file verifies. Reflow 37 measurements PASS, tsc 0 errors, gates green, keeper entry 380,855 B (73 B under 372 KiB), dev preview budget PASS. Relocked boot entry hash.
+- Ref: Land the commit through npm run land; update docs/agent/state if wanted.
+- Do not repeat: Could not run the installed iOS 26 phone here; Kim should confirm Finish setup persists and the banner stays on the installed copy.
+- Chat: freebuff-setup-finish-1
+
 ### 2026-12-14 20:40 CST — chats (chat: freebuff-print-preview-1)
 
 - Did: Fixed PRINT-PREVIEW-1: the print preview panel now fills the screen height, the toolbar controls stay on one row, the document fits the preview width by default and refits on width changes, the blank template options share one row on wide screens, and a mouse wheel over the sheet scrolls the preview box. Printed output and print styles unchanged; change sits in the lazy preview components; tests and browser checks done at 390, 1008 and 1366 widths.
