@@ -53,6 +53,32 @@ export function loadSyncAndExports() {
   return import('../../domain/syncAndExports');
 }
 
+/** One lazy loader per module the store reaches on demand, so each chunk path is compiled once. */
+export function loadSampleData() {
+  return import('../../domain/sampleData');
+}
+export function loadOnboarding() {
+  return import('../../domain/onboarding');
+}
+export function loadSpeciesMigration() {
+  return import('../../domain/speciesMigration');
+}
+export function loadPhotoMaintenance() {
+  return import('../../domain/photoMaintenance');
+}
+export function loadDataHealthCheck() {
+  return import('../../domain/dataHealthCheck');
+}
+export function loadPedigreeCalendarClient() {
+  return import('../../app/pedigreeCalendarClient');
+}
+export function loadBackupVault() {
+  return import('../../domain/backupVault');
+}
+export function loadOffThreadWorkerClient() {
+  return import('../../storage/offThreadWorkerClient');
+}
+
 /** Runs one queued write. Every slice reaches the queue through this one name. */
 export function runMutation<T>(
   ports: Pick<SliceCorePorts, 'enqueueStoreMutation'>,

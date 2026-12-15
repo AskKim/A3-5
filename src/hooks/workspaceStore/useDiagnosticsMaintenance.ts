@@ -31,7 +31,14 @@ import { isMemoryLikeError, logDiagnosticEvent } from '../../storage/crashLogger
 import { purgeStaleBrowserCaches } from '../../storage/webSqliteAdapter';
 import { downloadTempOpfsExport } from '../../utils/webFileActions';
 import { clearPhotoCache, forgetPhoto, rememberPhoto } from './usePhotoCache';
-import { runMutation, type SliceCorePorts } from './slicePorts';
+import {
+  loadDataHealthCheck,
+  loadOffThreadWorkerClient,
+  loadPhotoMaintenance,
+  loadSyncAndExports,
+  runMutation,
+  type SliceCorePorts,
+} from './slicePorts';
 
 /** The adapter calls these actions need; the store's full `StorageAdapter` satisfies them. */
 export interface DiagnosticsMaintenanceStoragePort {
@@ -76,7 +83,7 @@ export async function analyzePhotoStorageFootprintAction(
       ),
     };
   }
-  const { analyzePhotoStorageFootprintPure } = await import('../../domain/photoMaintenance');
+  const { analyzePhotoStorageFootprintPure } = await loadPhotoMaintenance();
   return analyzePhotoStorageFootprintPure(
     scanSnapshot,
     presetId ?? scanSnapshot.settings.imageOptimizationPreset
@@ -90,7 +97,7 @@ export async function pruneOrphanAnimalPhotosAction(
   return runMutation(deps, async () => {
     const base = deps.snapshotRef.current ?? deps.snapshot;
     if (!base) return { removedCount: 0, reclaimedBytes: 0 };
-    const { removeOrphanPhotosFromSnapshotPure } = await import('../../domain/photoMaintenance');
+    const { removeOrphanPhotosFromSnapshotPure } = await loadPhotoMaintenance();
     const preCheck = removeOrphanPhotosFromSnapshotPure(base);
     if (preCheck.removedCount === 0) {
       deps.notify('Photo check finished — zero orphan attachments found.');
@@ -126,10 +133,7 @@ export async function reoptimizeOversizedAnimalPhotosAction(
     if (!base) return { updatedCount: 0, oversizedFound: 0, reclaimedBytes: 0 };
     const targetPreset = presetId ?? base.settings.imageOptimizationPreset ?? 'balanced';
     const [{ analyzePhotoStorageFootprintPure }, { reoptimizeAnimalPhotoRecord }] =
-      await Promise.all([
-        import('../../domain/photoMaintenance'),
-        import('../../storage/webImageOptimizer'),
-      ]);
+      await Promise.all([loadPhotoMaintenance(), import('../../storage/webImageOptimizer')]);
     const preReport = analyzePhotoStorageFootprintPure(base, targetPreset);
     if (preReport.oversizedPhotoIds.length === 0) {
       deps.notify('All animal photos already fit cleanly inside the active optimization preset.');
@@ -197,7 +201,7 @@ async function pruneFullResPhotoPayloadsKeepingThumbnailsAction(
     const base = deps.snapshotRef.current ?? deps.snapshot;
     if (!base) return { prunedCount: 0, reclaimedBytes: 0 };
     const { analyzePhotoStorageFootprintPure, pruneFullResPayloadsFromSnapshotPure } =
-      await import('../../domain/photoMaintenance');
+      await loadPhotoMaintenance();
     const preReport = analyzePhotoStorageFootprintPure(base);
     if (preReport.fullResPrunableIds.length === 0) {
       deps.notify('No full-resolution photo payloads needed compacting.');
@@ -231,7 +235,7 @@ export async function scanDatabaseHealthAction(
   deps: Pick<DiagnosticsMaintenanceDeps, 'snapshot'>
 ): Promise<HealthReport | null> {
   if (!deps.snapshot) return null;
-  const { analyzeWorkspaceDataHealth } = await import('../../domain/dataHealthCheck');
+  const { analyzeWorkspaceDataHealth } = await loadDataHealthCheck();
   return analyzeWorkspaceDataHealth(deps.snapshot);
 }
 
@@ -244,7 +248,7 @@ export async function runHealthCheckAndRepairAction(
     if (!currentSnapshot) return null;
     try {
       await deps.saveSafetyRollingBackup(currentSnapshot);
-      const { repairWorkspaceDataHealth } = await import('../../domain/dataHealthCheck');
+      const { repairWorkspaceDataHealth } = await loadDataHealthCheck();
       const result = repairWorkspaceDataHealth(currentSnapshot);
       if (result.repairsApplied.length > 0) {
         await deps.adapterRef.current!.replaceSnapshot(result.nextSnapshot);
@@ -313,10 +317,7 @@ export async function purgeCorruptedCachesAndRecoverAction(
       try {
         const hydrated = await deps.hydrateSnapshotForExport(currentSnapshot);
         const [{ buildCompleteBackupZipToOpfsTmpOffThread }, { formatTimestampedBackupSlug }] =
-          await Promise.all([
-            import('../../storage/offThreadWorkerClient'),
-            import('../../domain/syncAndExports'),
-          ]);
+          await Promise.all([loadOffThreadWorkerClient(), loadSyncAndExports()]);
         const zip = await buildCompleteBackupZipToOpfsTmpOffThread(hydrated);
         backupFilename = `pedigree-recovery-backup-${formatTimestampedBackupSlug()}.zip`;
         await downloadTempOpfsExport(backupFilename, zip, 'application/zip');
