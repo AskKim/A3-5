@@ -714,13 +714,24 @@ describe('HerdScreen first screen at phone width (C1)', () => {
     const status = screen.getByLabelText('Herd status');
     const facetBar = status.parentElement as HTMLElement;
     const toolbar = facetBar.parentElement as HTMLElement;
+    const sortRow = screen.getByLabelText('Sort herd list').parentElement as HTMLElement;
+    const listHeader = screen.getByRole('region', { name: 'Rabbit herd list' })
+      .previousElementSibling as HTMLElement;
 
-    // jsdom has no layout: this is the class contract that puts the first row above the phone's
-    // bottom bar at 390 x 844. The measured browser proof is in `docs/agent/state/row-fix-2026-12-14.md`.
-    expect(root.className).toContain('space-y-3');
+    // jsdom has no layout: this is the class contract that puts a two-line first row above the
+    // phone's bottom bar at 390 x 844. The measured browser proof is in
+    // `docs/agent/state/row-fix-2026-12-14.md`.
+    expect(root.className).toContain('space-y-1');
     expect(root.className).toContain('sm:space-y-5');
-    expect(toolbar.className).toContain('gap-2');
+    expect(toolbar.className).toContain('gap-1');
     expect(toolbar.className).toContain('lg:gap-3');
+    expect(facetBar.className).toContain('p-0.5');
+    expect(facetBar.className).toContain('sm:p-1');
+    expect(sortRow.className).toContain('gap-1');
+    expect(sortRow.className).toContain('sm:gap-2');
+    expect(listHeader.className).toContain('py-1');
+    expect(listHeader.className).toContain('sm:py-2.5');
+    expect(listHeader.className).toContain('gap-y-0.5');
   });
 });
 

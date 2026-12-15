@@ -66,10 +66,13 @@ describe('ActiveSpeciesSwitcher', () => {
     // leaves, so the switcher is one row at 390 px. The measured browser proof is in
     // `docs/agent/state/row-fix-2026-12-14.md`.
     // The card must not carry `flex-wrap`: the global `.flex-wrap > div.flex` rule would wrap the
-    // row again over the `flex-nowrap` class.
+    // row again over the `flex-nowrap` class. Its phone padding is tighter so a two-line first
+    // herd row clears the bottom bar; `sm` and up keep the old padding.
     expect(card.className).not.toContain('flex-wrap');
     expect(row.className).toContain('flex-nowrap');
     expect(select.className).toContain('min-w-0');
+    expect(card.className).toContain('py-1');
+    expect(card.className).toContain('sm:py-2.5');
   });
 
   it('stays out of the Admin room and every screen Admin owns', () => {
