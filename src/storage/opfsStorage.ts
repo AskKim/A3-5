@@ -475,6 +475,37 @@ export async function loadOpfsColdBundle(
   return { indexEntry: entry, unpacked, zipBytes: bytes };
 }
 
+/**
+ * Reads every cold-store bundle so an export can carry the offloaded animals, photos and care
+ * logs instead of leaving them behind. A bundle that cannot be read is counted, not hidden.
+ */
+export async function loadOpfsColdBundlesForExport(
+  fallbackSettings: WorkspaceSettings = buildEmptyFallbackSettings()
+): Promise<{ bundles: UnpackedColdStoreBundle[]; unreadableCount: number }> {
+  const entries = await listOpfsColdBundles();
+  const bundles: UnpackedColdStoreBundle[] = [];
+  let unreadableCount = 0;
+  for (const entry of entries) {
+    try {
+      const loaded = await loadOpfsColdBundle(entry.coldKey, fallbackSettings);
+      if (loaded) {
+        bundles.push(loaded.unpacked);
+      } else {
+        unreadableCount += 1;
+      }
+    } catch (err) {
+      unreadableCount += 1;
+      logDiagnosticEvent({
+        level: 'warn',
+        category: 'storage',
+        message: `Could not read cold-store bundle ${entry.coldKey} for export`,
+        error: err,
+      });
+    }
+  }
+  return { bundles, unreadableCount };
+}
+
 export async function readOpfsColdBundleBlob(coldKey: string): Promise<{
   fileName: string;
   blob: Blob;

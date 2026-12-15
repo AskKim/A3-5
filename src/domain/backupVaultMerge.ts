@@ -1008,3 +1008,79 @@ export function mergeRestoredBundleIntoSnapshot(
     refusedPhotoNote,
   };
 }
+
+export interface ColdStoreExportMergeResult {
+  snapshot: WorkspaceSnapshot;
+  /** Cold-store animals written into the export (new records, or full records replacing a stub). */
+  coldAnimalCount: number;
+  coldPhotoCount: number;
+  coldCareLogCount: number;
+  /** Bundle animals whose id already holds a live, non-cold-store record; the live copy wins. */
+  skippedLiveConflictCount: number;
+}
+
+/**
+ * Adds the cold-store bundles to a workspace snapshot for an export.
+ *
+ * A complete backup must hold every record the app holds, including animals and photos that were
+ * offloaded to the cold store. Each cold-store animal keeps its own id, its ARBA registration
+ * number, its status and its cold-store flag (`offloadedColdKey` / `offloadedAtIso`), and its
+ * photos and care logs travel beside it. The live snapshot is never mutated. A live animal that
+ * already shares an id and is not a stub of this bundle is kept as it is, the same rule the
+ * restore path uses.
+ */
+export function mergeColdStoreBundlesIntoExportSnapshot(
+  snapshot: WorkspaceSnapshot,
+  bundles: readonly UnpackedColdStoreBundle[]
+): ColdStoreExportMergeResult {
+  const animalMap = new Map<string, Animal>(snapshot.animals.map((a) => [a.id, a]));
+  const photoMap = new Map<string, AnimalPhoto>((snapshot.animalPhotos ?? []).map((p) => [p.id, p]));
+  const logMap = new Map<string, CareLog>(snapshot.careLogs.map((l) => [l.id, l]));
+  let coldAnimalCount = 0;
+  let coldPhotoCount = 0;
+  let coldCareLogCount = 0;
+  let skippedLiveConflictCount = 0;
+
+  for (const bundle of bundles) {
+    for (const animal of bundle.animals) {
+      const existing = animalMap.get(animal.id);
+      if (existing && existing.offloadedColdKey !== bundle.coldKey) {
+        skippedLiveConflictCount += 1;
+        continue;
+      }
+      animalMap.set(animal.id, {
+        ...animal,
+        offloadedColdKey: bundle.coldKey,
+        offloadedAtIso: bundle.createdAtIso,
+      });
+      coldAnimalCount += 1;
+    }
+    for (const photo of bundle.animalPhotos) {
+      if (photoMap.has(photo.id)) continue;
+      photoMap.set(photo.id, photo);
+      coldPhotoCount += 1;
+    }
+    for (const log of bundle.careLogs) {
+      if (logMap.has(log.id)) continue;
+      logMap.set(log.id, log);
+      coldCareLogCount += 1;
+    }
+  }
+
+  return {
+    snapshot:
+      coldAnimalCount === 0 && coldPhotoCount === 0 && coldCareLogCount === 0
+        ? snapshot
+        : {
+            ...snapshot,
+            animals: Array.from(animalMap.values()),
+            animalPhotos: Array.from(photoMap.values()),
+            careLogs: Array.from(logMap.values()),
+          },
+    coldAnimalCount,
+    coldPhotoCount,
+    coldCareLogCount,
+    skippedLiveConflictCount,
+  };
+}
+
