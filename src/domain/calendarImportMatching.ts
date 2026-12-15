@@ -104,7 +104,26 @@ const CODE_PREFIX = /^\s*([A-Za-z0-9]{2,3})\s*[-–—:.)]*\s+(.*)$/;
  * end, and it is also why this pattern is tried before the code pattern — `Due` is three letters, so
  * the code pattern would otherwise read it as a species code.
  */
-const LEADING_VERB = /^\s*(?:bred|breed|bread|mated|covered|served|servicing|due)\b[\s\-–—:.]*(.*)$/i;
+const LEADING_VERB = /^\s*(bred|breed|bread|mated|covered|served|servicing|due)\b[\s\-–—:.]*(.*)$/i;
+/** A date or short note before the pairing verb: `11/22 Bred - Daisy x Buck`. */
+const PREFIXED_VERB = /^.+?\b(bred|breed|bread|mated|covered|served|servicing|due)\b\s*[-–—]+\s*(.*)$/i;
+/** A parenthetical note before the two names: `(Hope To Breed Today) Daisy x Buck`. */
+const PAREN_NOTE_VERB = /^\s*\([^)]*\b(bred|breed|bread|mated|covered|served|servicing|due)\b[^)]*\)\s*(.*)$/i;
+/** `Box` labels a pen or alarm in a keeper's calendar; it is never a species code or a pairing. */
+const BOX_LABEL = /^\s*box\b/i;
+
+/**
+ * The pairing verb and the text after it when a title opens with a verb, with a date or short note
+ * before it, or with a parenthetical note that names breeding. Returns null for a Box label.
+ */
+function unprefixedVerb(text: string): { verb: string; rest: string } | null {
+  if (BOX_LABEL.test(text)) return null;
+  for (const pattern of [LEADING_VERB, PREFIXED_VERB, PAREN_NOTE_VERB]) {
+    const match = pattern.exec(text);
+    if (match) return { verb: match[1], rest: match[2] };
+  }
+  return null;
+}
 
 /**
  * The breeding status a title implies: a pairing verb — `bred`, `bread`, `mated`, `covered`, `served`
@@ -178,16 +197,26 @@ export function parseCalendarEventTitle(
   const text = summary.trim();
   if (!text) return null;
 
+  if (BOX_LABEL.test(text)) return null;
+
   const leading = LEADING_VERB.exec(text);
   if (leading) {
-    const pair = splitPairing(leading[1], true);
+    const pair = splitPairing(leading[2], true);
     return pair ? { code: '', ...pair } : null;
   }
 
   const codeMatch = CODE_PREFIX.exec(text);
-  if (!codeMatch) return null;
-  const pair = splitPairing(codeMatch[2]);
-  return pair ? { code: codeMatch[1].toUpperCase(), ...pair } : null;
+  if (codeMatch) {
+    const pair = splitPairing(codeMatch[2]);
+    return pair ? { code: codeMatch[1].toUpperCase(), ...pair } : null;
+  }
+
+  const prefixed = unprefixedVerb(text);
+  if (prefixed) {
+    const pair = splitPairing(prefixed.rest, true);
+    return pair ? { code: '', ...pair } : null;
+  }
+  return null;
 }
 
 /**
@@ -197,6 +226,8 @@ export function parseCalendarEventTitle(
 export function calendarTitleDateKind(summary: string): 'bred' | 'due' {
   const text = summary.trim();
   if (/^due\b/i.test(text)) return 'due';
+  const opening = unprefixedVerb(text);
+  if (opening) return opening.verb.toLowerCase() === 'due' ? 'due' : 'bred';
   const afterCode = CODE_PREFIX.exec(text)?.[2] ?? '';
   return /^\s*due\b/i.test(afterCode) ? 'due' : 'bred';
 }
