@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 18:11 CST — bo
+
+- Did: Fixed findings 2 to 6 of the 2026-12-14 keeper walk in the .ics review dialog (commit 27ef18780): it renders through DialogShell with useAccessibleDialog, so focus lands on Close on open, Tab and Shift+Tab stay inside with the page behind inert and its scroll locked, Escape and Close both close it and return focus to Review a calendar file (.ics)…, a plain open starts a clean review instead of the last file's rows, and a file with no readable entry says so in the dialog. Five failing-first tests in calendarImportModal.render.test.tsx. Walk page: docs/agent/findings/KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md; state page: docs/agent/state/fix-ics-dialog-focus.md
+- Ref: npx vitest run on calendarImportModal, calendarImportHubApply and componentsBindingBacklogResiduals -> 95 passed; npx tsc --noEmit clean; npm run build exit 0; npm run verify:bundle-budget PASS both directions with the keeper largest code chunk 382,028 B = 373.07 KiB of 374 KiB (948 B left); walked at 390 on the dev server through open, 8 Tabs, Escape, Close, reopen and a bad file.
+- Do not repeat: Do not add a second focus trap or a new shared helper for this dialog: useAccessibleDialog and DialogShell were already on the keeper path. Do not touch the hub tabs (finding 8) here; it is its own job.
+
 ### 2026-12-14 18:02 CST — bo
 
 - Did: Measured the herd list at 390 with the 427-animal seed: one keystroke in the search was 8.5 ms of main-thread work because every visible row's carrier analysis was walked again on each of the three redraws. Kept that analysis per unchanged animal in herdSelectors (WeakMap keyed on the animal object and the herd map), so a redraw returns the same answer instead of walking the ancestors again. One keystroke 8.5 -> 5.4 ms (median of three runs each, ranges do not overlap); scroll jump and profile open unchanged.
