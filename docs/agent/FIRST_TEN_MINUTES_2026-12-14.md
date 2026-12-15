@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # A new keeper's first ten minutes — every point where a keeper stops and asks a question
 
-**Last-Edited Timestamp:** 2026-12-14
+**Last-Edited Timestamp:** 2026-12-15
 
 **Job:** Tier A item 7 of [`IDLE_WORK.md`](./state/IDLE_WORK.md) — "A new keeper's first ten minutes:
 import, add, breed, weigh, print, export. Done when the file lists every point where a keeper would stop
@@ -128,6 +128,19 @@ records are automatically tagged as Archived (retained for pedigrees, excluded f
 tasks).` Then `Review Active / Archived (5)` and `Inspect ZIP Manifest & Detected Columns (1 tables)`.
 The keeper guesses: **whether they must press `Review` first**, and why a spreadsheet is called a ZIP
 manifest. `1 tables` is the app's own typo. *(walked)*
+
+**Updated 2026-12-15 (commit `7fc07a4e6`):** the preview now says the same thing with the same
+words on every line. The sample-herd round trip (export Rabbit CSV, re-upload same file) shows
+`Sample data will be replaced: importing Rabbit will replace 327 sample Rabbit records (293 sample
+animals plus 34 other sample records) with the 293 Rabbit animals from this file.`; the column
+summary reads `All 41 columns are accounted for: 38 mapped, 3 rebuilt by the app.` and the table
+line reads `293 rows · 41 columns: 38 mapped, 3 rebuilt by the app`; the lifecycle card reads
+`Herd Lifecycle Classification: 293 animals · 11 active · 282 archived`; and the disclosure button
+reads `Inspect CSV file & detected columns (1 table)`. Replace, enrich and nothing-new no longer
+show together; the app's own roster export is recognised with `View 41 columns` and the one-press
+`Import 293 Animals From This Export` action. Before/after screenshots at 390 × 844 and
+1280 × 900 are in
+[`import-preview-clarity-2026-12-15/`](./state/import-preview-clarity-2026-12-15).
 
 **I8 · Import / Export Hub, `2B`, the merge button and what follows.** The button is `Merge 5 Animals &
 0 Records Into Workspace`. The file's `Weight` column holds `8 lb 4 oz`, `9 lb 1 oz` and so on. The

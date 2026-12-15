@@ -71,7 +71,6 @@ const ALTER_STATEMENTS: readonly string[] = [
     'ALTER TABLE breedings ADD COLUMN ultrasound_fetal_count INTEGER NOT NULL DEFAULT 0;',
     "ALTER TABLE breedings ADD COLUMN ultrasound_projected_due_iso TEXT NOT NULL DEFAULT '';",
     "ALTER TABLE breedings ADD COLUMN litter_weight_milestones_json TEXT NOT NULL DEFAULT '[]';",
-    "ALTER TABLE breedings ADD COLUMN weaned_date_iso TEXT NOT NULL DEFAULT '';",
     "ALTER TABLE care_logs ADD COLUMN medication_name TEXT NOT NULL DEFAULT '';",
     "ALTER TABLE care_logs ADD COLUMN dosage TEXT NOT NULL DEFAULT '';",
     "ALTER TABLE care_logs ADD COLUMN administration_route TEXT NOT NULL DEFAULT '';",
@@ -97,6 +96,8 @@ const ALTER_STATEMENTS: readonly string[] = [
     "ALTER TABLE workspace_tasks ADD COLUMN start_date_iso TEXT NOT NULL DEFAULT '';",
     "ALTER TABLE species_profiles ADD COLUMN ear_number_uniqueness TEXT NOT NULL DEFAULT 'Sex';",
     'ALTER TABLE animals ADD COLUMN needs_fix_later INTEGER NOT NULL DEFAULT 0;',
+    "ALTER TABLE animals ADD COLUMN weaned_date_iso TEXT NOT NULL DEFAULT '';",
+    "ALTER TABLE breedings ADD COLUMN weaned_date_iso TEXT NOT NULL DEFAULT '';",
     "ALTER TABLE breedings ADD COLUMN palpation_date_iso TEXT NOT NULL DEFAULT '';",
     "ALTER TABLE breedings ADD COLUMN palpation_result TEXT NOT NULL DEFAULT '';",
 ];

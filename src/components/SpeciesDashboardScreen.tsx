@@ -380,9 +380,13 @@ export function SpeciesDashboardScreen({
   const [quickLiveCount, setQuickLiveCount] = useState('0');
   const [quickStillbornCount, setQuickStillbornCount] = useState('0');
   const [quickShiftPostBirth, setQuickShiftPostBirth] = useState(true);
+  const [activeWeanCheckoffTaskId, setActiveWeanCheckoffTaskId] = useState<string | null>(null);
+  const [quickWeanDateIso, setQuickWeanDateIso] = useState(today);
+  const [quickWeanedCount, setQuickWeanedCount] = useState('0');
 
   useSpeciesReset(speciesProfile.name, () => {
     setActiveBirthCheckoffTaskId(null);
+    setActiveWeanCheckoffTaskId(null);
     setShowFullFacilityBoard(false);
     setCageCardPrintState(null);
   });
@@ -871,6 +875,7 @@ export function SpeciesDashboardScreen({
 
     const hubBlockDeps: SpeciesHubBlockDeps = {
     activeBirthCheckoffTaskId,
+    activeWeanCheckoffTaskId,
     activeData,
     activeGestations,
     animals,
@@ -930,8 +935,11 @@ export function SpeciesDashboardScreen({
     quickLiveCount,
     quickShiftPostBirth,
     quickStillbornCount,
+    quickWeanDateIso,
+    quickWeanedCount,
     SchedulerGantt,
     setActiveBirthCheckoffTaskId,
+    setActiveWeanCheckoffTaskId,
     setCageCapacity,
     setCageDailyRationNote,
     setCageFeedLotName,
@@ -955,6 +963,8 @@ export function SpeciesDashboardScreen({
     setQuickLiveCount,
     setQuickShiftPostBirth,
     setQuickStillbornCount,
+    setQuickWeanDateIso,
+    setQuickWeanedCount,
     setShowCageAdvancedFields,
     setShowFullFacilityBoard,
     setShowNewCageForm,

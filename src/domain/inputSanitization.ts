@@ -158,6 +158,7 @@ const ALLOWED_SYNC_FIELDS_BY_ENTITY: Record<SyncEntityType, ReadonlySet<string>>
     'needsAttention',
     'ignoredConflicts',
     'birthDateIso',
+    'weanedDateIso',
     'weightGrams',
     'genotype',
     'genotypeRaw',

@@ -68,6 +68,7 @@ export const PEDIGREE_SQLITE_SCHEMA = `
     ignored_conflicts_json TEXT NOT NULL DEFAULT '[]',
     needs_fix_later INTEGER NOT NULL DEFAULT 0,
     birth_date_iso TEXT NOT NULL,
+    weaned_date_iso TEXT NOT NULL DEFAULT '',
     weight_grams INTEGER NOT NULL,
     genotype_json TEXT NOT NULL,
     genotype_raw TEXT NOT NULL,

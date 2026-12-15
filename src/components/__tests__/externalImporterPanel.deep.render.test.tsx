@@ -16,11 +16,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Animal, AnimalPhoto, SpeciesProfile } from '../../domain/models';
 import type { AnimalImportConflict } from '../../domain/importers/conflictResolver';
 import type {
+  CsvColumnPreviewItem,
   ImporterRunOptions,
   PlatformImportPreview,
   StagedImportedPhoto,
 } from '../../domain/importers/importerTypes';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { HERD_ROSTER_CSV_HEADERS } from '../../domain/csvExport';
 import {
   DEVICE_CAPABILITY_TIERS,
   type DeviceCapabilityAssessment,
@@ -562,7 +564,10 @@ describe('ExternalImporterPanel spreadsheet review', () => {
 
     const region = screen.getByRole('region', { name: 'Spreadsheet Column Mapping' });
     expect(
-      within(region).getByText(/We matched all 1 data columns — 1 rebuilt by the app/i)
+      within(region).getByText(/All 2 columns are accounted for: 1 mapped, 1 rebuilt by the app\./i)
+    ).toBeTruthy();
+    expect(
+      within(region).getByText('1 row · 2 columns: 1 mapped, 1 rebuilt by the app')
     ).toBeTruthy();
     expect(within(region).getByText('Rebuilt by the app')).toBeTruthy();
     expect(
@@ -570,6 +575,79 @@ describe('ExternalImporterPanel spreadsheet review', () => {
     ).toBeTruthy();
     expect(within(region).queryByText(/Not imported/i)).toBeNull();
     expect(within(region).queryByText('Unmapped')).toBeNull();
+  });
+
+  it('accounts for all 41 columns in the summary and the table line without a missing-column fraction', async () => {
+    const { container } = renderPanel();
+    const columns: CsvColumnPreviewItem[] = HERD_ROSTER_CSV_HEADERS.map((header, index) => ({
+      header,
+      normalizedKey: header.toLowerCase().replace(/[^a-z0-9]/g, ''),
+      assignedField: index < 38 ? 'name' : '',
+      autoMatchedField: index < 38 ? 'name' : '',
+      isUserOverride: false,
+      sampleValues: ['Bramble'],
+      ...(index >= 38 ? { rebuiltByApp: 'Rebuilt by the app from the rest of the row.' } : {}),
+    }));
+    await stageAndPreview(
+      container,
+      buildPreview({
+        archiveNames: ['herd.csv', 'herd-2.csv'],
+        speciesDetected: [],
+        animals: [incomingAnimal()],
+        csvTables: [
+          { archiveName: 'herd.csv', entryPath: 'herd.csv', rowCount: 293, columns },
+        ],
+      })
+    );
+
+    const region = screen.getByRole('region', { name: 'Spreadsheet Column Mapping' });
+    expect(
+      within(region).getByText(/All 41 columns are accounted for: 38 mapped, 3 rebuilt by the app\./i)
+    ).toBeTruthy();
+    expect(
+      within(region).getByText('293 rows · 41 columns: 38 mapped, 3 rebuilt by the app')
+    ).toBeTruthy();
+    expect(within(region).queryByText(/38\/41 mapped/)).toBeNull();
+  });
+
+  it('recognises the app\'s own roster export, imports it in one press, and keeps the columns viewable', async () => {
+    const { container, onCommitImport } = renderPanel();
+    const columns: CsvColumnPreviewItem[] = HERD_ROSTER_CSV_HEADERS.map((header, index) => ({
+      header,
+      normalizedKey: header.toLowerCase().replace(/[^a-z0-9]/g, ''),
+      assignedField: index < 38 ? 'name' : '',
+      autoMatchedField: index < 38 ? 'name' : '',
+      isUserOverride: false,
+      sampleValues: ['Bramble'],
+      ...(index >= 38 ? { rebuiltByApp: 'Rebuilt by the app from the rest of the row.' } : {}),
+    }));
+    await stageAndPreview(
+      container,
+      buildPreview({
+        archiveNames: ['pedigree-rabbit-export-2026-12-15.csv'],
+        speciesDetected: [],
+        animals: [incomingAnimal()],
+        csvTables: [
+          {
+            archiveName: 'pedigree-rabbit-export-2026-12-15.csv',
+            entryPath: 'pedigree-rabbit-export-2026-12-15.csv',
+            rowCount: 1,
+            columns,
+          },
+        ],
+      })
+    );
+
+    expect(screen.getByText(/This file is the app's own herd roster export/i)).toBeTruthy();
+    expect(screen.queryAllByText('Samples: Bramble')).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: /View 41 columns/i }));
+    expect(
+      screen.getByText('1 row · 41 columns: 38 mapped, 3 rebuilt by the app')
+    ).toBeTruthy();
+    expect(screen.getAllByText('Samples: Bramble')).toHaveLength(41);
+    fireEvent.click(screen.getByRole('button', { name: /Import 1 Animal From This Export/i }));
+
+    await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
   });
 
   it('highlights unresolved sire references and lets the breeder drop placeholder ancestors', async () => {
@@ -628,17 +706,32 @@ describe('ExternalImporterPanel spreadsheet review', () => {
     );
   });
 
-  it('counts active vs archived records and commits a lifecycle override', async () => {
-    const archived = incomingAnimal({ id: 'import-archived', name: 'Old Doe', archived: true });
-    const active = incomingAnimal({ id: 'import-active', name: 'Young Buck', archived: false });
+  it('counts active and archived animals and commits a lifecycle override', async () => {
+    const archived = incomingAnimal({
+      id: 'import-archived',
+      name: 'Old Doe',
+      archived: true,
+      status: 'Retired',
+    });
+    const active = incomingAnimal({
+      id: 'import-active',
+      name: 'Young Buck',
+      archived: false,
+      status: 'Active',
+    });
     const { container, onCommitImport } = renderPanel();
     await stageAndPreview(container, buildPreview({ animals: [archived, active] }));
 
-    const review = screen.getByRole('button', { name: /Review Active \/ Archived/ });
+    expect(
+      screen.getByText(/Herd Lifecycle Classification: 2 animals · 1 active · 1 archived/i)
+    ).toBeTruthy();
+    const review = screen.getByRole('button', {
+      name: /Review Active \/ Archived \(2 animals\)/,
+    });
     expect(review.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(review);
 
-    const list = screen.getByText(/Deceased, sold, retired, or ancestor-only records/i)
+    const list = screen.getByText(/Deceased, sold, retired, or ancestor-only animals/i)
       .closest('div')?.parentElement;
     expect(list).toBeTruthy();
     const checkboxes = screen.getAllByRole('checkbox');
@@ -742,16 +835,70 @@ describe('ExternalImporterPanel conflict resolver', () => {
     });
   });
 
-  it('shows the enrichment notice when a match has no contradictions', async () => {
+  it('shows the enrichment outcome when an import both adds new animals and fills existing ones', async () => {
     const { container } = renderPanel();
     await stageAndPreview(
       container,
-      buildPreview({ animals: [incomingAnimal()], matchedExistingAnimalsCount: 1 })
+      buildPreview({
+        speciesDetected: [],
+        animals: [
+          incomingAnimal(),
+          incomingAnimal({ id: 'import-2', name: 'Clover', tattoo: 'IMP2' }),
+        ],
+        matchedExistingAnimalsCount: 1,
+      })
+    );
+
+        const notice = screen.getByText(/zero data contradictions/i).closest('span');
+    expect(notice?.textContent).toMatch(
+      /Matched 1 existing animal already in this workspace with zero data contradictions — importing will add 1 new animal and fill any blank fields, pedigree links, logs, and photos on the matched animal\./i
+    );
+    expect(screen.queryByText(/Nothing new will be added/i)).toBeNull();
+  });
+
+  it('shows only the nothing-new outcome when every animal is already in a non-sample workspace', async () => {
+    const { container } = renderPanel();
+    await stageAndPreview(
+      container,
+      buildPreview({
+        speciesDetected: [],
+        animals: [incomingAnimal()],
+        matchedExistingAnimalsCount: 1,
+        warnings: [
+          'Nothing new will be added: all 1 animal in this file is already in this workspace.',
+        ],
+      })
     );
 
     expect(
-      screen.getByText(/preexisting workspace animal with zero data contradictions/i)
+      screen.getByText(
+        'Nothing new will be added: all 1 animal in this file is already in this workspace.'
+      )
     ).toBeTruthy();
+    expect(screen.queryByText(/zero data contradictions/i)).toBeNull();
+  });
+
+  it('explains the sample replacement by animals and other records and hides the other outcomes', async () => {
+    const { container } = renderPanel();
+    await stageAndPreview(
+      container,
+      buildPreview({
+        animals: [incomingAnimal({ archived: true })],
+        matchedExistingAnimalsCount: 1,
+        warnings: [
+          'Nothing new will be added: all 1 animal in this file is already in this workspace.',
+        ],
+      })
+    );
+
+    expect(screen.getByRole('note').textContent).toMatch(
+      /Sample data will be replaced: importing Rabbit will replace 327 sample Rabbit records \(293 sample animals plus 34 other sample records\) with the 1 Rabbit animal from this file\./i
+    );
+    expect(
+      screen.getByText(/Herd Lifecycle Classification: 1 animal · 0 active · 1 archived/i)
+    ).toBeTruthy();
+    expect(screen.queryByText(/Nothing new will be added/i)).toBeNull();
+    expect(screen.queryByText(/zero data contradictions/i)).toBeNull();
   });
 
   it('warns about duplicate tattoos and parent sex mismatches without blocking the merge', async () => {
@@ -847,9 +994,30 @@ describe('ExternalImporterPanel commit and diagnostics', () => {
 
   it('copies the QA schema report and falls back to a selectable box when the clipboard is blocked', async () => {
     const { container } = renderPanel();
-    await stageAndPreview(container, buildPreview({ animals: [incomingAnimal()] }));
+    await stageAndPreview(
+      container,
+      buildPreview({
+        animals: [incomingAnimal()],
+        diagnostics: [
+          {
+            archiveName: 'herd.csv',
+            entryPath: 'herd.csv',
+            classification: 'animals',
+            rowCount: 1,
+            headers: ['Name', 'Species'],
+            matchedColumns: ['Name', 'Species'],
+            unmappedColumns: [],
+          },
+        ],
+      })
+    );
 
-    fireEvent.click(screen.getByRole('button', { name: /Inspect ZIP Manifest & Detected Columns/ }));
+    const inspect = screen.getByRole('button', {
+      name: /Inspect CSV file & detected columns \(1 table\)/,
+    });
+    expect(inspect.textContent).toContain('Inspect CSV file & detected columns (1 table)');
+    expect(inspect.textContent).not.toMatch(/ZIP|tables/);
+    fireEvent.click(inspect);
     fireEvent.click(screen.getByRole('button', { name: /Copy QA Schema Report/ }));
 
     await waitFor(() =>
