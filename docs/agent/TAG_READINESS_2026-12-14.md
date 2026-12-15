@@ -159,9 +159,12 @@ work). None of the seven is code work.
   order is unchanged. No C17 state page exists under `docs/agent/state/`, so the commit alone is
   cited; `ce1fa8fcc` changed the Home species screen, its test and the generated counts.
 - **C18, the backups paragraph on the Memo screen — closed 2026-12-15** — fixed by `b7f2de2c8`
-  (ancestor of the tip, checked by `git merge-base --is-ancestor b7f2de2c8 origin/main`, exit 0):
-  the Memo screen now reads `Included in your backups.` and the longer instruction moved to the
-  System Backup section of the backup screen ([state page](./state/row-fix-i-2026-12-15.md)).
+  and `f81d5d8aa` (the long paragraph moved to the backup screen), then finished by `451587a24`
+  (ancestor of the tip, checked by `git merge-base --is-ancestor 451587a24 origin/main`, exit 0):
+  on fresh main the screen had the short aside `Notes are saved on this device. Keep your own
+  backup copy: Open Backup Hub.`; it now sits below the memo editor with the door unchanged
+  ([state page](./state/device-words-and-memo-2026-12-15.md); earlier record
+  [row-fix-i](./state/row-fix-i-2026-12-15.md)).
 - **C21, Bench, Growth and Memo in the desktop top bar — closed 2026-12-15** — fixed by `c29e01f9a`
   (ancestor of the tip, checked by `git merge-base --is-ancestor c29e01f9a origin/main`, exit 0):
   the desktop top bar now has links to `Bench`, `Growth` and `Memo`; `Import / Export` stays in

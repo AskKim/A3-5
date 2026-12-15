@@ -188,7 +188,7 @@ export async function reloadFromNetwork(): Promise<void> {
 const SHELL_CLASS =
   'flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border px-3 py-1.5 text-[11px] font-mono tabular-nums';
 const CLOCK_OFF_SENTENCE =
-  'The phone clock is off, so this check cannot confirm the app is current.';
+  'This device\'s clock is off, so this check cannot confirm the app is current.';
 
 export function AdminBuildStamp() {
   const [state, setState] = useState<BuildState>('checking');
