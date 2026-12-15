@@ -92,6 +92,7 @@ export interface HerdOverlaysProps {
   includeThermalCageCardQr: boolean;
   migrationModalState: { mode: "multi-select" | "single"; animalIds: string[]; } | null;
   onDeleteAnimal: (animal: Animal) => void;
+  onDismissSampleBeforeAdd: () => void;
   onMigrateAnimalsSpecies: (animalIds: string[], targetSpecies: string, options?: SpeciesMigrationOptions | undefined) => Promise<void>;
   onSaveAnimal: (draft: AnimalSaveDraft, pendingPhotos?: (OptimizedImagePayload & { caption?: string | undefined; })[] | undefined) => Promise<string | null>;
   onUpdateSettings: (patch: Partial<WorkspaceSettings>, options?: { silent?: boolean | undefined; } | undefined) => void;
@@ -165,6 +166,7 @@ export function HerdOverlays({
   includeThermalCageCardQr,
   migrationModalState,
   onDeleteAnimal,
+  onDismissSampleBeforeAdd,
   onMigrateAnimalsSpecies,
   onSaveAnimal,
   onUpdateSettings,
@@ -203,13 +205,11 @@ export function HerdOverlays({
   store,
 }: HerdOverlaysProps) {
   // The sample question is a real dialog, so it takes the same trap, `inert` background, scroll lock
-  // and focus restore as the Add Rabbit editor behind it. `closeOnEscape` stays off on purpose:
-  // Escape cannot answer a question whose every answer continues into the editor, and the backdrop
-  // has never dismissed it. The hook returns early while the question is closed.
+  // and focus restore as the Add Rabbit editor behind it. Escape closes the question and returns
+  // focus to Add Rabbit, leaving the sample records in place. The hook returns early while closed.
   const sampleBeforeAddDialogRef = useAccessibleDialog({
     isOpen: showSampleBeforeAdd,
-    onClose: () => {},
-    closeOnEscape: false,
+    onClose: onDismissSampleBeforeAdd,
   });
   return (
     <>

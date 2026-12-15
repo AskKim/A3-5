@@ -730,9 +730,14 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   return (
     <PlatformBridgeProvider bridge={activeBridge}>
       <div className="min-h-dvh overflow-x-clip bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] flex flex-col safe-area-content">
+        {/* Keep this link first in the shell so it is the first Tab stop on every route. */}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[var(--workspace-sage)] focus:text-[var(--workspace-on-sage)] focus:text-xs focus:font-semibold"
+          onClick={(event) => {
+            event.preventDefault();
+            document.getElementById("main-content")?.focus();
+          }}
+          className="skip-link"
         >
           Skip to main content
         </a>
