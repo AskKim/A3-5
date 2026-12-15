@@ -168,7 +168,9 @@ describe('useBackupFileTransfers applyPlatformImportPreview residual arms', () =
     );
 
     expect(deps.notify).toHaveBeenCalledWith(
-      expect.stringContaining('Removed 1 sample Rabbit record.')
+      expect.stringContaining(
+        "Removed 1 of the app's own starter Rabbit record (sample data the app added, not your records)."
+      )
     );
     const written = vi.mocked(adapter.replaceSnapshot).mock.calls[0][0];
     expect(written.animals.map((a) => a.id)).not.toContain('seed-rabbit-1');
