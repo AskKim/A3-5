@@ -24,6 +24,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: No app code changed (docs-only page plus this wire line). Check: npm run verify:gates.
 - Do not repeat: Do not change the calendar radio markup on Kim's A16 report alone: the desktop baseline passes, so a sticky tap there is that device or its state, not a code path this walk reproduced.
 
+### 2026-12-14 17:42 CST — bo
+
+- Did: fixed the herd profile's photo control having no door on a phone: the Inspect button measured y 1,142 at 390 with the sample herd and one photo, below the first screen. The profile header now shows View photo (aria-label Inspect photo full size) when the animal has a photo, and it opens the gallery's own full-size viewer; AnimalPhotoGallery gained an optional inspectRequest token so the door opens the viewer without a scroll and without reopening it on a re-render. Test first: two cases in animalProfileView.render.test.tsx, the door case red before the change
+- Ref: npx tsx scripts/reachability.ts --url /herd/ --seed-herd --click "Reachability Doe" --upload docs/agent/memory-map/photo.jpg --selector 'button[aria-label^="Inspect"]' --width 390 --first-screen: before found 2, y 1142, first screen no; after found 3, y 593, first screen yes. Looked at 390 and 1280: door y 593 / 321, viewer opens, console errors 0. tsc clean, 8 focused suites 133 tests green, verify:gates PASS, build exit 0, verify:chunks PASS (largest code chunk 374 KiB), verify:bundle-budget…
+- Do not repeat: the Merge Train for the landing; nothing from Kim. The gallery itself stays below the metrics row: moving it is a design call for Kim, not this fix
 ### 2026-12-14 17:37 CST — bo
 
 - Did: Re-read the phone list's safe and wait marks against the build the preview serves today, made 2026-12-14 23:27 GMT from tip 1762f1b55: steps 5, 9 and 10 are safe, step 8 stays wait because the two-tab late save is fixed in no build yet.
