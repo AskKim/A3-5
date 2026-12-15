@@ -57,6 +57,7 @@ export type SettingsOverviewPanelProps = Pick<
   | 'onBackToWorkspace'
   | 'baseId'
   | 'defaultSpecies'
+  | 'enableJudgeNotebook'
   | 'handleOpenAboutTrigger'
   | 'handleToggleOpenAll'
   | 'isDark'
@@ -71,6 +72,7 @@ export type SettingsOverviewPanelProps = Pick<
   | 'opfsSupported'
   | 'savedNotice'
   | 'sectionJumpItems'
+  | 'setEnableJudgeNotebook'
   | 'setSavedNotice'
   | 'snapshot'
   | 'subunitOpen'
@@ -80,7 +82,7 @@ export type SettingsOverviewPanelProps = Pick<
 >;
 
 export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
-  const { activeSpeciesName, activeJumpSection, backupStatus, baseId, defaultSpecies, handleOpenAboutTrigger, handleToggleOpenAll, isDark, isEverythingOpen, jumpToSection, onBackToWorkspace, onOpenAdmin, onOpenDevelopment, onOpenHealthReference, onOpenHelpDocs, onOpenImportExportHub, openSectionCount, opfsSupported, savedNotice, sectionJumpItems, setSavedNotice, snapshot, subunitOpen, toggleSubunit, totalVaultCount, workspaceName } = props;
+  const { activeSpeciesName, activeJumpSection, backupStatus, baseId, defaultSpecies, enableJudgeNotebook, handleOpenAboutTrigger, handleToggleOpenAll, isDark, isEverythingOpen, jumpToSection, onBackToWorkspace, onOpenAdmin, onOpenDevelopment, onOpenHealthReference, onOpenHelpDocs, onOpenImportExportHub, openSectionCount, opfsSupported, savedNotice, sectionJumpItems, setEnableJudgeNotebook, setSavedNotice, snapshot, subunitOpen, toggleSubunit, totalVaultCount, workspaceName } = props;
 
   return (
     <>
@@ -93,7 +95,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
           <div className="space-y-1.5 min-w-0 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[var(--workspace-muted)]">
               <Settings className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-              <span>Workspace Configuration &amp; Master Preferences</span>
+              <span>App Configuration &amp; Master Preferences</span>
               <span aria-hidden="true">·</span>
               <span className="font-semibold text-[var(--workspace-ink)]">v{PEDIGREE_APP_CONFIG.metadata.appVersion}</span>
               <span aria-hidden="true">·</span>
@@ -122,7 +124,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
               <button
                 type="button"
                 onClick={onBackToWorkspace}
-                aria-label="Back to your workspace home"
+                aria-label="Back to your home page"
                 className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 <Settings className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
@@ -257,7 +259,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
                   type="button"
                   onClick={handleOpenAboutTrigger}
                   className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors shadow-2xs"
-                  title="About The Free Pedigree Project (Version, License & Architecture)"
+                  title="About The Free Pedigree Project (version, licence and where your records stay)"
                 >
                   <Info className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                   <span>About</span>
@@ -265,6 +267,20 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
 
               </div>
             </div>
+
+            {isAppRouteEnabled('judge') && (
+              <label className="flex items-center gap-2.5 text-xs cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={enableJudgeNotebook}
+                  onChange={(e) => setEnableJudgeNotebook(e.target.checked)}
+                  className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
+                />
+                <span className="text-[var(--workspace-ink)]">
+                  Enable The Judge&apos;s Notebook (show judge bids, contracts, club directory &amp; travel expenses module)
+                </span>
+              </label>
+            )}
 
             {/* Section Jump Navigation Bar (auto-expands & scrolls to chosen subunit) */}
             <nav aria-label="Settings section navigation" className="space-y-2">
@@ -301,7 +317,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
             {/* Live Status Indicators Ribbon */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
               <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-                <span className="text-[11px] text-[var(--workspace-muted)] block">Workspace Identity</span>
+                <span className="text-[11px] text-[var(--workspace-muted)] block">Farm / Rabbitry Name</span>
                 <span className="font-semibold text-[var(--workspace-ink)] truncate block mt-0.5">
                   {workspaceName || 'My Workspace'}
                 </span>

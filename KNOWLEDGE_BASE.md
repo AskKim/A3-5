@@ -121,25 +121,25 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 731 TypeScript/TSX/CSS files, 251,495 lines.
-- **Tests:** 756 test files, 210,254 lines, run by Vitest.
-- **Module split:** 731 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 650 content-specific modules.
+- **Source files:** 733 TypeScript/TSX/CSS files, 252,426 lines.
+- **Tests:** 758 test files, 211,300 lines, run by Vitest.
+- **Module split:** 733 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 652 content-specific modules.
 - **npm scripts:** 128 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 305 | 105,097 |
-| `src/domain/` | 170 | 74,807 |
-| `src/storage/` | 48 | 22,167 |
-| `src/hooks/` | 67 | 18,384 |
+| `src/components/` | 305 | 105,387 |
+| `src/domain/` | 171 | 75,255 |
+| `src/storage/` | 48 | 22,173 |
+| `src/hooks/` | 67 | 18,409 |
 | `src/engine/` | 43 | 12,746 |
-| `src/app/` | 54 | 6,892 |
+| `src/app/` | 55 | 7,037 |
 | `src/utils/` | 16 | 4,533 |
 | `src/features/` | 22 | 2,644 |
 | `src/App.tsx/` | 1 | 1,574 |
 | `src/native/` | 1 | 1,413 |
 | `src/index.css/` | 1 | 729 |
-| `src/sw.ts/` | 1 | 396 |
+| `src/sw.ts/` | 1 | 413 |
 | `src/main.tsx/` | 1 | 88 |
 | `src/virtualModules.d.ts/` | 1 | 25 |
 
@@ -152,14 +152,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 43 | 5.9% |
 | Non-content features (`src/features/`) | 22 | 3.0% |
 | Reusable utilities (`src/utils/`) | 16 | 2.2% |
-| Domain engines (`src/domain/`) | 170 | 23.3% |
-| App composition (`src/app/`) | 54 | 7.4% |
-| Storage adapters (`src/storage/`) | 48 | 6.6% |
+| Domain engines (`src/domain/`) | 171 | 23.3% |
+| App composition (`src/app/`) | 55 | 7.5% |
+| Storage adapters (`src/storage/`) | 48 | 6.5% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 67 | 9.2% |
-| UI screens (`src/components/`) | 305 | 41.7% |
+| State hooks (`src/hooks/`) | 67 | 9.1% |
+| UI screens (`src/components/`) | 305 | 41.6% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 731 | 100% |
+| **Total** | 733 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).

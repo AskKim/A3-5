@@ -14,12 +14,12 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
+import {
+  loadBrowserBackups,
+  type BrowserBackupSummary,
+} from '../app/ports/welcomeBackBackups';
 
-export interface BrowserBackupSummary {
-  key: string;
-  label: string;
-  detail: string;
-}
+export type { BrowserBackupSummary } from '../app/ports/welcomeBackBackups';
 
 export interface WelcomeBackPanelProps {
   /** Return to the first Getting Started screen with the wizard state untouched. */
@@ -35,52 +35,6 @@ export interface WelcomeBackPanelProps {
 }
 
 type View = 'question' | 'accident' | 'file' | 'phone';
-
-function formatSavedDate(iso: string): string {
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? 'saved copy' : date.toLocaleDateString();
-}
-
-/**
- * The backups this browser still holds, in the order a keeper would look for them: named vault
- * files first, then rolling mirrors, then cold-store bundles. A read that fails is an empty list,
- * not a guessed one.
- */
-export async function loadBrowserBackups(): Promise<BrowserBackupSummary[]> {
-  const [opfs, rollingPort] = await Promise.all([
-    import('../app/ports/opfsStorage'),
-    import('../app/ports/storageProtection'),
-  ]);
-  const [vaults, rolling, cold] = await Promise.all([
-    opfs.listOpfsVaultBackups().catch(() => []),
-    rollingPort.listRollingSnapshotBackups().catch(() => []),
-    opfs.listOpfsColdBundles().catch(() => []),
-  ]);
-  const items: BrowserBackupSummary[] = [];
-  for (const vault of vaults) {
-    items.push({
-      key: `vault:${vault.key}`,
-      label: vault.fileName || 'Browser backup',
-      detail: `${vault.animalCount} animals · ${vault.photoCount} photos`,
-    });
-  }
-  for (const backup of rolling) {
-    if (backup.animalCount <= 0 && backup.speciesCount <= 0) continue;
-    items.push({
-      key: `rolling:${backup.key}`,
-      label: `Rolling backup · ${formatSavedDate(backup.savedAtIso)}`,
-      detail: `${backup.animalCount} animals · ${backup.photoCount} photos`,
-    });
-  }
-  for (const bundle of cold) {
-    items.push({
-      key: `cold:${bundle.coldKey}`,
-      label: bundle.fileName || 'Cold-store bundle',
-      detail: `${bundle.animalCount} animals · ${bundle.photoCount} photos`,
-    });
-  }
-  return items;
-}
 
 function WayBack({ onClick }: { onClick: () => void }) {
   return (

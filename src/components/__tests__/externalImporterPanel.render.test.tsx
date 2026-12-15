@@ -151,7 +151,7 @@ describe('ExternalImporterPanel', () => {
 
     const mergeButton = await screen.findByRole('button', { name: /Merge 1 Animals/i });
     // The file brings no breedings and no care rows, so there is no records clause to print.
-    expect(mergeButton.textContent).toBe('Merge 1 Animals Into Workspace');
+    expect(mergeButton.textContent).toBe('Merge 1 Animals Into This App');
 
     fireEvent.click(mergeButton);
 

@@ -61,7 +61,7 @@ describe('GettingStartedScreen', () => {
     expect(screen.getByLabelText(/^Name$/i)).toBeTruthy();
     expect(screen.queryByText('Workspace Name')).toBeNull();
     expect(screen.queryByText(/1\. Workspace name/)).toBeNull();
-    expect(screen.getByText(/1\. Workspace$/)).toBeTruthy();
+    expect(screen.getByText(/1\. Farm$/)).toBeTruthy();
   });
 
   it('starts with an empty workspace-name field, not a pre-filled sample name', () => {
@@ -85,7 +85,7 @@ describe('GettingStartedScreen', () => {
   it('puts the Been here before? helper above the wizard card', () => {
     renderScreen();
     const trigger = screen.getByRole('button', { name: 'Been here before?' });
-    const card = screen.getByRole('heading', { name: 'Name your workspace' }).closest('div');
+    const card = screen.getByRole('heading', { name: 'Name your farm' }).closest('div');
 
     expect(trigger.closest('header')).toBeTruthy();
     expect(card).toBeTruthy();
@@ -104,7 +104,7 @@ describe('GettingStartedScreen', () => {
     expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: "I'm new — set me up" }));
 
-    expect(await screen.findByRole('heading', { name: 'Name your workspace' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Name your farm' })).toBeTruthy();
     expect((screen.getByLabelText(/^Name$/i) as HTMLInputElement).value).toBe('Copper Creek');
     expect(onComplete).not.toHaveBeenCalled();
   });

@@ -1035,7 +1035,7 @@ describe('hub upload finished arms', () => {
     });
     // T7: the thrown text is replaced by the shared plain sentence for a file that cannot be read.
     expect(params.setImportError).toHaveBeenCalledWith(
-      '"small.sqlite" could not be read as a backup. Nothing in your workspace was changed. Try that file again, or pick another backup.'
+      '"small.sqlite" could not be read as a backup. Nothing in your records was changed. Try that file again, or pick another backup.'
     );
     expect(params.setImportError).not.toHaveBeenCalledWith('inspection failed');
   });
@@ -2085,7 +2085,7 @@ describe('describeUnreadableBackup', () => {
 
     expect(text).toContain('"pedigree-2026-12-13.json" is only half a backup');
     expect(text).toContain('starts like one and stops partway');
-    expect(text).toContain('Nothing in your workspace was changed.');
+    expect(text).toContain('Nothing in your records was changed.');
     expect(text).not.toMatch(/position|double-quoted|line \d/i);
   });
 
@@ -2093,7 +2093,7 @@ describe('describeUnreadableBackup', () => {
     const text = describeUnreadableBackup('notes.zip', null);
 
     expect(text).toBe(
-      '"notes.zip" could not be read as a backup. Nothing in your workspace was changed. Try that file again, or pick another backup.'
+      '"notes.zip" could not be read as a backup. Nothing in your records was changed. Try that file again, or pick another backup.'
     );
   });
 
@@ -2105,7 +2105,7 @@ describe('describeUnreadableBackup', () => {
 
     expect(text).toContain('"backup.json" was written by an older version of the app (schema v1)');
     expect(text).toContain('no upgrade path');
-    expect(text).toContain('Nothing in your workspace was changed.');
+    expect(text).toContain('Nothing in your records was changed.');
     expect(text).toContain('Pick another backup.');
     expect(text).not.toContain('could not be read as a backup');
     expect(text).not.toMatch(/half a backup/);

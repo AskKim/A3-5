@@ -477,25 +477,35 @@ describe('BreedingScreen pairing logger', () => {
     expect(picker.className).not.toContain('terracotta');
   });
 
-  it('keeps the stud / service fee on the pairing logger with economics off and posts it', async () => {
-    const onLogBreeding = vi.fn(async (_params: LogParams): Promise<boolean> => true);
-    // economics ships hidden in the keeper build; the fee stays where the breeding is logged.
-    renderScreen({ onLogBreeding });
-    fireEvent.change(screen.getByLabelText(`Sire (${profile.maleLabel})`), {
-      target: { value: sire.id },
+  it('shows the stud / service fee on the pairing logger when economics is on', () => {
+    setSandboxModuleOverride('economics', 'active');
+    renderScreen();
+    expect(screen.getByLabelText('Stud or service fee direction')).toBeTruthy();
+    expect(screen.getByText('Stud / Service Fee (Optional)')).toBeTruthy();
+  });
+
+  it('hides the stud / service fee on the pairing logger while economics is off', () => {
+    // Kim, 2026-12-15 14:08 CST: the fee is a component of the breeding itself, and it is
+    // hidden with the economics module like every other money field.
+    renderScreen();
+    expect(screen.queryByLabelText('Stud or service fee direction')).toBeNull();
+    expect(screen.queryByText('Stud / Service Fee (Optional)')).toBeNull();
+  });
+
+  it('hides a saved fee in the ledger while economics is off and reads it back when on', () => {
+    const feeRecord = makeBreeding({
+      id: 'br-fee',
+      serviceFeeCents: 2500,
+      serviceFeeDirection: 'paid',
     });
-    fireEvent.change(screen.getByLabelText(`Dam (${profile.femaleLabel})`), {
-      target: { value: dam.id },
-    });
-    fireEvent.change(screen.getByLabelText('Stud or service fee direction'), {
-      target: { value: 'earned' },
-    });
-    fireEvent.change(screen.getByLabelText('Fee Amount (USD)'), { target: { value: '40' } });
-    fireEvent.click(screen.getByRole('button', { name: `Log ${profile.name} Breeding` }));
-    await waitFor(() => expect(onLogBreeding).toHaveBeenCalledTimes(1));
-    const payload = onLogBreeding.mock.calls[0][0];
-    expect(payload.serviceFeeDirection).toBe('earned');
-    expect(payload.serviceFeeCents).toBe(4000);
+    const activeData = makeActiveData({ breedings: [feeRecord] });
+    const first = renderScreen({ activeData });
+    expect(screen.queryByText(/Fee paid: \$25\.00/)).toBeNull();
+    first.unmount();
+
+    setSandboxModuleOverride('economics', 'active');
+    renderScreen({ activeData });
+    expect(screen.getByText(/Fee paid: \$25\.00/)).toBeTruthy();
   });
 });
 
@@ -772,7 +782,8 @@ describe('BreedingScreen litter outcome modal', () => {
     fireEvent.change(screen.getByLabelText('Ultrasound Due Date Override'), {
       target: { value: '2026-04-10' },
     });
-    // The stud / service fee belongs to the pairing logger, not this kindling dialog.
+    // Kim, 2026-12-15 14:08 CST: the stud / service fee is a component of the breeding itself,
+    // not the litter, so this kindling dialog never collects it.
     expect(screen.queryByLabelText('Stud / Service Fee')).toBeNull();
     expect(screen.queryByLabelText(/^Amount \(/)).toBeNull();
     fireEvent.change(screen.getByLabelText('Litter outcome notes'), {
@@ -807,8 +818,9 @@ describe('BreedingScreen litter outcome modal', () => {
     expect(patch.ultrasoundProjectedDueIso).toBe('2026-04-10');
     expect(patch.serviceFeeDirection).toBeUndefined();
     expect(patch.serviceFeeCents).toBeUndefined();
-    expect(patch.registerJuniorCount).toBe(7);
-    expect(patch.offspringDrafts).toHaveLength(7);
+    // The 6 weaned kits are the survivors, so the stillborn count is never offered.
+    expect(patch.registerJuniorCount).toBe(6);
+    expect(patch.offspringDrafts).toHaveLength(6);
     expect(patch.offspringDrafts?.[0].sex).toBe('Female');
     const grams = parseWeightInputToGrams('1.50', resolveSpeciesWeightUnit(profile, settings));
     expect(patch.litterWeightMilestones?.[0].ageDays).toBe(21);
@@ -988,6 +1000,162 @@ describe('BreedingScreen litter outcome modal', () => {
     await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
     const patch = onUpdateOutcome.mock.calls[0][1];
     expect(patch.offspringDrafts?.map((d) => d.tattoo)).toEqual(kits.map((k) => k.tattoo));
+  });
+
+  it('offers the survivors only, following the weaned count when the keeper entered one', async () => {
+    const onUpdateOutcome = vi.fn(
+      async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
+    );
+    renderScreen({ onUpdateOutcome });
+    openOutcomeFor(0);
+    fireEvent.change(screen.getByLabelText('Actual Kindling Date'), {
+      target: { value: '2026-04-02' },
+    });
+    fireEvent.change(screen.getByLabelText(/^Live Born/), { target: { value: '12' } });
+    fireEvent.change(screen.getByLabelText(/^Stillborn/), { target: { value: '2' } });
+    // No weaned count yet: the 12 live kits are offered, not 12 plus 2 stillborn.
+    expect(screen.getByText(/12 kit records will be added to your herd/)).toBeTruthy();
+    expect(screen.getByLabelText(`${profile.offspringLabel} #12 name`)).toBeTruthy();
+    expect(screen.queryByLabelText(`${profile.offspringLabel} #13 name`)).toBeNull();
+
+    fireEvent.change(screen.getByLabelText(/^Weaned/), { target: { value: '8' } });
+    expect(screen.getByText(/8 kit records will be added to your herd/)).toBeTruthy();
+    expect(screen.getByLabelText(`${profile.offspringLabel} #8 name`)).toBeTruthy();
+    expect(screen.queryByLabelText(`${profile.offspringLabel} #9 name`)).toBeNull();
+
+    submitOutcome();
+    await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
+    const patch = onUpdateOutcome.mock.calls[0][1];
+    expect(patch.liveCount).toBe(12);
+    expect(patch.stillbornCount).toBe(2);
+    expect(patch.weanedCount).toBe(8);
+    expect(patch.registerJuniorCount).toBe(8);
+    expect(patch.offspringDrafts).toHaveLength(8);
+  });
+
+  it('says Added 12 kits to the herd with a Herd page button after saving', async () => {
+    const onUpdateOutcome = vi.fn(
+      async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
+    );
+    const onGoToHerd = vi.fn();
+    renderScreen({ onUpdateOutcome, onGoToHerd });
+    openOutcomeFor(0);
+    fireEvent.change(screen.getByLabelText('Actual Kindling Date'), {
+      target: { value: '2026-04-02' },
+    });
+    fireEvent.change(screen.getByLabelText(/^Live Born/), { target: { value: '12' } });
+    fireEvent.change(screen.getByLabelText(/^Stillborn/), { target: { value: '2' } });
+    submitOutcome();
+
+    await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
+    const confirmation = await screen.findByText(/Added 12 kits to the herd/);
+    expect(confirmation.closest('[role="status"]')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Go to the Herd page' }));
+    expect(onGoToHerd).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the kit count on the breeding row', () => {
+    const kits = [1, 2, 3, 4].map(
+      (n) =>
+        ({
+          id: `kit-count-${n}`,
+          name: `Willow Kit #${n}`,
+          tattoo: `WL2-K${n}`,
+          species: profile.name,
+          sex: n % 2 === 0 ? 'Male' : 'Female',
+          status: 'Kit',
+          birthDateIso: '2026-04-02',
+          sireId: sire.id,
+          damId: dam.id,
+          notes: 'Auto-registered from Clover × Willow litter.',
+          createdAt: TS,
+          updatedAt: TS,
+        }) as Animal
+    );
+    const kindled = makeBreeding({
+      id: 'br-kit-count',
+      status: 'Born',
+      actualBirthDateIso: '2026-04-02',
+      liveCount: 4,
+      offspringCreated: true,
+    });
+    renderScreen({
+      activeData: makeActiveData({ animals: [sire, dam, ...kits], breedings: [kindled] }),
+    });
+    expect(screen.getByText(/4 kits in the herd/)).toBeTruthy();
+  });
+
+  it('says the kit list rows are quick placeholders and links to the Herd page', () => {
+    const onGoToHerd = vi.fn();
+    renderScreen({ onGoToHerd });
+    openOutcomeFor(0);
+    fireEvent.change(screen.getByLabelText(/^Live Born/), { target: { value: '2' } });
+    expect(screen.getByText(/quick placeholder/i)).toBeTruthy();
+    expect(screen.getByText(/Finish names, breeds, colours and details on the Herd page/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Go to the Herd page' }));
+    expect(onGoToHerd).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('shows the breed and colour a kit inherits instead of keeping it silent', () => {
+    const purpleSire = { ...sire, breed: 'Californian', variety: 'Purple' };
+    const purpleDam = { ...dam, breed: 'New Zealand Red', variety: 'Purple' };
+    renderScreen({ activeData: makeActiveData({ animals: [purpleSire, purpleDam] }) });
+    openOutcomeFor(0);
+    fireEvent.change(screen.getByLabelText(/^Live Born/), { target: { value: '1' } });
+    expect(screen.getByText(/breed from the dam \(New Zealand Red\)/i)).toBeTruthy();
+    expect(screen.getByText(/colour \/ variety from the dam \(Purple\)/i)).toBeTruthy();
+  });
+
+  it('shows existing kits kept and offers only the missing kits when counts change later', async () => {
+    const existingKits = [1, 2].map(
+      (n) =>
+        ({
+          id: `kit-existing-${n}`,
+          name: `Willow Kit #${n}`,
+          tattoo: `WL2-K${n}`,
+          species: profile.name,
+          sex: n % 2 === 0 ? 'Male' : 'Female',
+          status: 'Kit',
+          birthDateIso: '2026-04-02',
+          sireId: sire.id,
+          damId: dam.id,
+          notes: 'Auto-registered from Clover × Willow litter.',
+          createdAt: TS,
+          updatedAt: TS,
+        }) as Animal
+    );
+    const kindled = makeBreeding({
+      id: 'br-existing-kits',
+      status: 'Born',
+      actualBirthDateIso: '2026-04-02',
+      liveCount: 4,
+      offspringCreated: true,
+    });
+    const onUpdateOutcome = vi.fn(
+      async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
+    );
+    renderScreen({
+      activeData: makeActiveData({ animals: [sire, dam, ...existingKits], breedings: [kindled] }),
+      onUpdateOutcome,
+    });
+    openOutcomeFor(0);
+    expect(screen.getByText(/2 kit records already in the herd — kept, nothing deleted/)).toBeTruthy();
+    expect(
+      screen.getByText(/2 kit records in your herd will be updated and 2 added/)
+    ).toBeTruthy();
+    expect(screen.getByLabelText(`${profile.offspringLabel} #3 name`)).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText(/^Live Born/), { target: { value: '1' } });
+    expect(screen.getByText(/2 kit records already in the herd — kept, nothing deleted/)).toBeTruthy();
+    expect(screen.getByText(/1 kit record in your herd will be updated/)).toBeTruthy();
+    expect(screen.queryByLabelText(`${profile.offspringLabel} #2 name`)).toBeNull();
+
+    submitOutcome();
+    await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
+    const patch = onUpdateOutcome.mock.calls[0][1];
+    expect(patch.registerJuniorCount).toBe(1);
+    expect(patch.offspringDrafts).toHaveLength(1);
   });
 });
 

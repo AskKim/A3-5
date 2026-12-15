@@ -44,6 +44,10 @@ export type AppearanceSectionProps = Pick<
   SettingsSyncBindings,
   | 'activeColorValue'
   | 'baseId'
+  | 'showHomeSummaryGrid'
+  | 'setShowHomeSummaryGrid'
+  | 'showShowBreederTerms'
+  | 'setShowShowBreederTerms'
   | 'colorPickersForMode'
   | 'handleApplyPreset'
   | 'handleColorPick'
@@ -55,7 +59,7 @@ export type AppearanceSectionProps = Pick<
 >;
 
 export function AppearanceSection(props: AppearanceSectionProps) {
-  const { activeColorValue, baseId, colorPickersForMode, handleApplyPreset, handleColorPick, handleResetColors, isDark, onUpdateSettings, subunitOpen, toggleSubunit } = props;
+  const { activeColorValue, baseId, colorPickersForMode, handleApplyPreset, handleColorPick, handleResetColors, isDark, onUpdateSettings, setShowHomeSummaryGrid, setShowShowBreederTerms, showHomeSummaryGrid, showShowBreederTerms, subunitOpen, toggleSubunit } = props;
 
   return (
     <>
@@ -85,7 +89,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
                     </span>
                   </div>
                   <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
-                    Light &amp; dark display modes, warm palette presets, and custom theme color pickers
+                    Light &amp; dark display modes, theme palette presets, display options, and custom theme color pickers
                   </p>
                 </div>
                 <span className="inline-flex items-center shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-1">
@@ -142,7 +146,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-[var(--workspace-ink)]">
-                        Workspace Palette Presets
+                        Theme Palette Presets
                       </span>
                       <button
                         type="button"
@@ -187,6 +191,39 @@ export function AppearanceSection(props: AppearanceSectionProps) {
                         );
                       })}
                     </div>
+                  </div>
+
+                  {/* Display Options */}
+                  <div className="border-t border-[var(--workspace-border)] pt-4 space-y-2.5 text-xs">
+                    <div className="text-xs font-semibold text-[var(--workspace-ink)]">
+                      Display Options
+                    </div>
+                    <label className="flex items-center gap-2.5 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={showHomeSummaryGrid}
+                        onChange={(e) => setShowHomeSummaryGrid(e.target.checked)}
+                        className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
+                      />
+                      <span className="text-[var(--workspace-ink)]">
+                        Show condensed 4-square summary strip on Home and Species pages
+                      </span>
+                    </label>
+                    <label className="flex items-center gap-2.5 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={showShowBreederTerms !== false}
+                        onChange={(e) => setShowShowBreederTerms(e.target.checked)}
+                        className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
+                      />
+                      <span className="text-[var(--workspace-ink)]">
+                        Show show-breeder terms (ARBA)
+                      </span>
+                    </label>
+                    <p className="text-[11px] text-[var(--workspace-muted)]">
+                      Off hides the inbreeding percentage, its band and the registration-blocker banner.
+                      The animal page still explains inbreeding in plain words.
+                    </p>
                   </div>
 
                   {/* Fine-Grained Custom Colors */}

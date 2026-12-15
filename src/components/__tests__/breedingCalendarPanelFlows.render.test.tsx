@@ -363,7 +363,7 @@ describe('BreedingCalendarPanel month grid', () => {
 
     fireEvent.click(dayButton(12));
     const aside = screen.getByRole('complementary', { name: 'Selected day details' });
-    expect(within(aside).getByText('Workspace Schedule (1)')).toBeTruthy();
+    expect(within(aside).getByText('Farm Schedule (1)')).toBeTruthy();
     expect(within(aside).getByText('Nestbox check')).toBeTruthy();
     expect(within(aside).getByText('Nestbox · Daisy')).toBeTruthy();
 

@@ -194,7 +194,7 @@ describe('deleteSpeciesProfileAction', () => {
     await deleteSpeciesProfileAction(h.deps, snapshot.speciesProfiles[0]);
 
     expect(h.deleted).toHaveLength(0);
-    expect(h.notify).toHaveBeenCalledWith('At least one species must remain in your workspace.');
+    expect(h.notify).toHaveBeenCalledWith('At least one species must stay in this app.');
   });
 
   it('takes a safety snapshot, deletes, clears the pin and moves the active species home', async () => {

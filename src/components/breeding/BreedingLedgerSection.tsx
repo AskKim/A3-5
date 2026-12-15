@@ -11,6 +11,7 @@
 
 import { FileText, Loader2, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
+import { ModuleOwned } from '../ModuleOwned';
 import { listBreedingLitterKits } from '../../domain/animalConflicts';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import {
@@ -31,6 +32,7 @@ export type BreedingLedgerSectionProps = Pick<
   | 'breedingVirtual'
   | 'breedings'
   | 'filteredBreedings'
+  | 'kindlingKitsResultByBreedingId'
   | 'ledgerQuery'
   | 'ledgerStatusFilter'
   | 'notes'
@@ -54,7 +56,7 @@ export type BreedingLedgerSectionProps = Pick<
 > & { onGoToHerd?: () => void };
 
 export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
-  const { addWeanedKitsToHerd, animals, bredDateIso, breedingVirtual, breedings, filteredBreedings, ledgerQuery, ledgerStatusFilter, notes, onDeleteBreeding, onGoToHerd, onRecalculatePostBirthTasks, openOutcomeModal, pendingDeleteBreedingId, recalcTasksLock, resolvedCurrency, serviceFeeDirection, setBreedingCertPreview, setLedgerQuery, setLedgerStatusFilter, setPendingDeleteBreedingId, speciesProfile, stalePostBirthByBreedingId, status, weanedKitBusyId, weanedKitsResultByBreedingId, windowedBreedings } = props;
+  const { addWeanedKitsToHerd, animals, bredDateIso, breedingVirtual, breedings, filteredBreedings, kindlingKitsResultByBreedingId, ledgerQuery, ledgerStatusFilter, notes, onDeleteBreeding, onGoToHerd, onRecalculatePostBirthTasks, openOutcomeModal, pendingDeleteBreedingId, recalcTasksLock, resolvedCurrency, serviceFeeDirection, setBreedingCertPreview, setLedgerQuery, setLedgerStatusFilter, setPendingDeleteBreedingId, speciesProfile, stalePostBirthByBreedingId, status, weanedKitBusyId, weanedKitsResultByBreedingId, windowedBreedings } = props;
   return (
     <>
     {/* Species Breeding & Litter History Ledger */}
@@ -151,6 +153,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                 const weanedTarget = Math.min(16, Math.max(0, Math.round(b.weanedCount || 0)));
                 const missingKits = Math.max(0, weanedTarget - existingKits.length);
                 const weanedResult = weanedKitsResultByBreedingId[b.id];
+                const kindlingResult = kindlingKitsResultByBreedingId[b.id];
                 return (
                   <div
                     key={b.id}
@@ -186,16 +189,41 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                         Boolean(b.weanedDateIso)
                           ? ` · ${b.liveCount} live / ${b.stillbornCount} stillborn / ${b.weanedCount} weaned`
                           : ''}
+                        {existingKits.length > 0
+                          ? ` · ${existingKits.length} kit${existingKits.length === 1 ? '' : 's'} in the herd`
+                          : ''}
                         {b.weanedDateIso
                           ? ` · Weaned ${formatReadableDate(b.weanedDateIso)}`
                           : ''}
-                        {(b.serviceFeeCents ?? 0) > 0 &&
-                        b.serviceFeeDirection &&
-                        b.serviceFeeDirection !== 'none'
-                          ? ` · Fee ${b.serviceFeeDirection}: ${formatCurrencyCents(b.serviceFeeCents, resolvedCurrency)}`
-                          : ''}
+                        <ModuleOwned moduleId="economics" label="Stud / Service Fee">
+                          {(b.serviceFeeCents ?? 0) > 0 &&
+                          b.serviceFeeDirection &&
+                          b.serviceFeeDirection !== 'none'
+                            ? ` · Fee ${b.serviceFeeDirection}: ${formatCurrencyCents(b.serviceFeeCents, resolvedCurrency)}`
+                            : ''}
+                        </ModuleOwned>
                       </div>
                       {b.notes && <div className="text-xs text-[var(--workspace-muted)]">{b.notes}</div>}
+                      {kindlingResult && (
+                        <div
+                          role="status"
+                          className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-sage)]/50 bg-[var(--workspace-sage-tint)] px-3 py-2 text-xs text-[var(--workspace-ink)]"
+                        >
+                          <span>
+                            Added {kindlingResult.added} kit
+                            {kindlingResult.added === 1 ? '' : 's'} to the herd.
+                          </span>
+                          {onGoToHerd && (
+                            <button
+                              type="button"
+                              onClick={onGoToHerd}
+                              className="min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-surface)] text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 whitespace-nowrap"
+                            >
+                              Go to the Herd page
+                            </button>
+                          )}
+                        </div>
+                      )}
                       {b.weanedCount > 0 && (
                         <div className="space-y-2 pt-1">
                           {existingKits.length > 0 && (

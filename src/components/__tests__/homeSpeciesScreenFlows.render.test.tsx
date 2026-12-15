@@ -252,14 +252,14 @@ describe('HomeSpeciesScreen — first run and summary strip', () => {
         settings: makeSettings({ workspaceNameOnboarded: false, workspaceName: '' }),
       }),
     });
-    const section = screen.getByLabelText('Set Your Workspace Name');
-    expect(within(section).getByText('Welcome — Name Your Workspace')).toBeTruthy();
-    fireEvent.click(within(section).getByRole('button', { name: /Save Workspace Name/ }));
+    const section = screen.getByLabelText('Set Your Farm Name');
+    expect(within(section).getByText('Welcome — Name Your Farm')).toBeTruthy();
+    fireEvent.click(within(section).getByRole('button', { name: /Save Farm Name/ }));
     expect(handlers.onSaveWorkspaceName).toHaveBeenCalledWith('My Workspace');
 
-    const input = within(section).getByLabelText('Workspace Name');
+    const input = within(section).getByLabelText('Farm / Rabbitry Name');
     fireEvent.change(input, { target: { value: '  Maple Hill  ' } });
-    fireEvent.click(within(section).getByRole('button', { name: /Save Workspace Name/ }));
+    fireEvent.click(within(section).getByRole('button', { name: /Save Farm Name/ }));
     expect(handlers.onSaveWorkspaceName).toHaveBeenLastCalledWith('Maple Hill');
   });
 
@@ -359,13 +359,13 @@ describe('HomeSpeciesScreen — card ordering', () => {
 describe('HomeSpeciesScreen — agenda', () => {
   it('opens the agenda, widens the horizon and filters by species', () => {
     renderHome();
-    const toggle = screen.getByRole('button', { name: /Workspace Agenda/ });
+    const toggle = screen.getByRole('button', { name: /Week Ahead/ });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(toggle);
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
 
     fireEvent.click(screen.getByRole('button', { name: 'Next 14 Days' }));
-    expect(screen.getByText(/Workspace Agenda — Next 14 Days/)).toBeTruthy();
+    expect(screen.getByText(/Week Ahead — Next 14 Days/)).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText('Filter agenda by added species'), {
       target: { value: 'Sheep' },
@@ -376,7 +376,7 @@ describe('HomeSpeciesScreen — agenda', () => {
 
   it('exports the filtered agenda with its species name, and the whole agenda otherwise', () => {
     const { handlers } = renderHome();
-    fireEvent.click(screen.getByRole('button', { name: /Workspace Agenda/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Week Ahead/ }));
 
     fireEvent.click(screen.getByRole('button', { name: /Export Agenda \.ICS/ }));
     expect(handlers.onExportTasksToCalendar).toHaveBeenLastCalledWith(
@@ -397,7 +397,7 @@ describe('HomeSpeciesScreen — agenda', () => {
   it('takes the agenda calendar export off home with the ics-calendar module', () => {
     HIDDEN_MODULES.add('ics-calendar');
     renderHome();
-    fireEvent.click(screen.getByRole('button', { name: /Workspace Agenda/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Week Ahead/ }));
 
     expect(screen.queryByRole('button', { name: /Export Agenda \.ICS/ })).toBeNull();
     // The agenda itself is task data, not the export module, so it stays readable.
@@ -408,7 +408,7 @@ describe('HomeSpeciesScreen — agenda', () => {
     HIDDEN_MODULES.add('tasks');
     renderHome();
 
-    expect(screen.queryByText(/Workspace Agenda/)).toBeNull();
+    expect(screen.queryByText(/Week Ahead/)).toBeNull();
     expect(screen.queryByRole('button', { name: /Export Agenda \.ICS/ })).toBeNull();
     expect(screen.queryByText(/overdue ·|today ·|upcoming/)).toBeNull();
     expect(screen.getByRole('heading', { name: 'Your Livestock (3)' })).toBeTruthy();
@@ -416,7 +416,7 @@ describe('HomeSpeciesScreen — agenda', () => {
 
   it('completes a chore from the agenda and opens the species it belongs to', () => {
     const { handlers } = renderHome();
-    fireEvent.click(screen.getByRole('button', { name: /Workspace Agenda/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Week Ahead/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Complete task Feed the herd' }));
     expect(handlers.onToggleTaskCompleted).toHaveBeenCalledWith(
       expect.objectContaining({ id: 't-rabbit' })
@@ -430,7 +430,7 @@ describe('HomeSpeciesScreen — agenda', () => {
     renderHome({
       snapshot: baseSnapshot({ tasks: [], breedings: [] }),
     });
-    fireEvent.click(screen.getByRole('button', { name: /Workspace Agenda/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Week Ahead/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Next 14 Days' }));
     expect(
       screen.getByText(
@@ -555,7 +555,7 @@ describe('HomeSpeciesScreen — card alerts', () => {
     expect(within(card).getByText('2 Due / Overdue Tasks')).toBeTruthy();
     expect(within(card).getByText(/Clover health check/)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: /Workspace Agenda/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Week Ahead/ }));
     const agendaRow = screen
       .getByRole('button', { name: 'Complete task Clover health check' })
       .closest('li') as HTMLElement;
@@ -633,7 +633,7 @@ describe('HomeSpeciesScreen — empty workspace and calls to action', () => {
       }),
     });
     expect(screen.getByRole('heading', { name: 'Your Livestock (0)' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Workspace Agenda/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Week Ahead/ })).toBeNull();
     expect(screen.queryByText(/Due \/ Overdue Task/)).toBeNull();
     expect(
       screen.getByRole('button', { name: /Add Species \(Configure Livestock/ })
@@ -661,7 +661,7 @@ describe('HomeSpeciesScreen — phone layout order', () => {
       .getByText('The Free Pedigree Project — Multi-Species Management System')
       .closest('section') as HTMLElement;
     const agenda = screen
-      .getByRole('button', { name: /Workspace Agenda/ })
+      .getByRole('button', { name: /Week Ahead/ })
       .closest('section') as HTMLElement;
 
     expect(livestock.parentElement?.className).toContain('flex-col');
@@ -681,7 +681,7 @@ describe('HomeSpeciesScreen — phone layout order', () => {
       .getByText('The Free Pedigree Project — Multi-Species Management System')
       .closest('section') as HTMLElement;
     const agenda = screen
-      .getByRole('button', { name: /Workspace Agenda/ })
+      .getByRole('button', { name: /Week Ahead/ })
       .closest('section') as HTMLElement;
 
     expect(Number(hero.style.order)).toBeLessThan(Number(livestock.style.order));

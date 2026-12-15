@@ -460,7 +460,7 @@ export function WipedStorageRecoveryModal({
                 onClick={() => setConfirmReset('empty')}
                 className="w-full min-h-[42px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
               >
-                Start Over with an Empty Workspace
+                Start Over with an Empty App
               </button>
               <button
                 type="button"

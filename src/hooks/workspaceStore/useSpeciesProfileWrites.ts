@@ -171,7 +171,7 @@ export async function deleteSpeciesProfileAction(
           return;
         }
         if (currentSnapshot.speciesProfiles.length <= 1) {
-          deps.notify('At least one species must remain in your workspace.');
+          deps.notify('At least one species must stay in this app.');
           return;
         }
         await deps.saveSafetyRollingBackup(currentSnapshot);
