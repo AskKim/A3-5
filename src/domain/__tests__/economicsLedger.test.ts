@@ -638,6 +638,59 @@ describe('economicsLedger — P&L margins, processing yields & 4-H/FFA project b
     expect(margins.reduce((sum, row) => sum + row.totalRevenueCents, 0)).toBe(7500);
   });
 
+  it('counts receipt photos only for ledger entries inside the date window', () => {
+    const ledgerEntries = [
+      {
+        id: 'le-in-window',
+        species: 'Rabbit',
+        dateIso: '2026-06-20',
+        entryType: 'expense' as const,
+        category: 'feed' as const,
+        amountCents: 1000,
+        title: 'Feed',
+        vendorOrParty: 'Co-op',
+        notes: '',
+        createdAt: TS,
+        updatedAt: TS,
+      },
+      {
+        id: 'le-old-receipt',
+        species: 'Rabbit',
+        dateIso: '2025-01-01',
+        entryType: 'expense' as const,
+        category: 'vet' as const,
+        amountCents: 500,
+        title: 'Old vet visit',
+        vendorOrParty: 'Vet',
+        receiptPhotoDataUrl: 'data:image/webp;base64,AAA',
+        notes: '',
+        createdAt: TS,
+        updatedAt: TS,
+      },
+    ];
+
+    const windowed = evaluateSpeciesEconomicsSummary({
+      animals: [],
+      breedings: [],
+      ledgerEntries,
+      feedBatches: [],
+      processingLogs: [],
+      dateFromIso: '2026-06-01',
+      dateToIso: '2026-08-31',
+    });
+    expect(windowed.receiptAttachedCount).toBe(0);
+    expect(windowed.ledgerExpensesCents).toBe(1000);
+
+    const allTime = evaluateSpeciesEconomicsSummary({
+      animals: [],
+      breedings: [],
+      ledgerEntries,
+      feedBatches: [],
+      processingLogs: [],
+    });
+    expect(allTime.receiptAttachedCount).toBe(1);
+  });
+
   it('writes a processing CSV row with the stored dress-out and a blank one without weights', () => {
     const stored = makeProcessing('p-stored', 'Processed', '2026-06-10');
     stored.dressOutPercent = 60;

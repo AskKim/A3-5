@@ -503,10 +503,10 @@ export function evaluateSpeciesEconomicsSummary(params: {
   };
 
   for (const entry of params.ledgerEntries) {
+    if (!inRange(entry.dateIso)) continue;
     if (entry.receiptPhotoDataUrl || entry.receiptPhotoThumbnailDataUrl) {
       receiptAttachedCount += 1;
     }
-    if (!inRange(entry.dateIso)) continue;
     const amt = Math.max(0, Math.round(entry.amountCents || 0));
     if (entry.entryType === 'income') {
       ledgerIncomeCents += amt;

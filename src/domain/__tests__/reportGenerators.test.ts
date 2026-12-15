@@ -478,6 +478,17 @@ describe('reportGenerators (Phase 3)', () => {
       expect(keys).toContain('name');
       expect(hidden.rows.length).toBeGreaterThan(0);
     }
+
+    const ownedHidden = generateSpeciesReport(snapshot, 'Rabbit', 'my-owned-stock-report', {
+      referenceDateIso: '2026-10-31',
+      showsModuleVisible: false,
+    });
+    expect(ownedHidden.summaryMetrics.map((m) => m.label)).not.toContain('Shows Recorded');
+    const ownedVisible = generateSpeciesReport(snapshot, 'Rabbit', 'my-owned-stock-report', {
+      referenceDateIso: '2026-10-31',
+      showsModuleVisible: true,
+    });
+    expect(ownedVisible.summaryMetrics.map((m) => m.label)).toContain('Shows Recorded');
   });
 
   it('refuses to leak data or generate presets for unadded species', () => {
