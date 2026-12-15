@@ -311,8 +311,8 @@ export type SpeciesHubBlockId = 'tasks' | 'breedings' | 'cages' | 'feed' | 'show
 
 /** Default block order for a new species hub. */
 export const DEFAULT_SPECIES_HUB_BLOCK_ORDER: SpeciesHubBlockId[] = [
-  'tasks',
   'breedings',
+  'tasks',
   'cages',
   'feed',
   'shows',
