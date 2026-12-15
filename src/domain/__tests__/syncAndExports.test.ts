@@ -389,7 +389,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(noFooterHtml).not.toContain('Breeder Signature:');
   });
 
-  it('prints the species crossbreed name instead of the raw breed for a cross', () => {
+  it('prints the stored breed, not a crossbreed name, for a crossbred animal', () => {
     const sire = makeAnimal('cb-sire', { name: 'Cross Sire', breed: 'New Zealand' });
     const dam = makeAnimal('cb-dam', { name: 'Cross Dam', breed: 'Rex' });
     const kid = makeAnimal('cb-kid', {
@@ -412,10 +412,12 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
       },
     };
     const muttHtml = generateFormalPedigreeHtml(kid, herd, [muttProfile], settings, 3);
-    expect(muttHtml).toContain('Breed &amp; Variety:</strong> Mutt - Meat Type');
+    expect(muttHtml).toContain('Breed &amp; Variety:</strong> New Zealand');
+    expect(muttHtml).not.toContain('Mutt - Meat Type');
 
     const crossHtml = generateFormalPedigreeHtml(kid, herd, [baseProfile], settings, 3);
-    expect(crossHtml).toContain('Breed &amp; Variety:</strong> New Zealand x Rex');
+    expect(crossHtml).toContain('Breed &amp; Variety:</strong> New Zealand');
+    expect(crossHtml).not.toContain('New Zealand x Rex');
   });
 
   it('forces light-only color-scheme and white #ffffff print backgrounds with zero dark background fills in .HTM exports', () => {

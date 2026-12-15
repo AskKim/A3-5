@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 11:10 CST — chats (chat: freebuff/134bc287200326a261467d13)
+
+- Did: Fixed HIDE-CROSSBREED-1: crossbreeding controls and sentences leave keeper screens for V3 (species Crossbreed Naming block, animal editor split and parent-check lines, profile and pedigree HTML/PDF crossbreed names), stored crossbreed data still parses, saves and exports unchanged, with failing-first render tests.
+- Ref: State page docs/agent/state/crossbreed-hide-1.md; new suite src/components/__tests__/crossbreedHidden.render.test.tsx; decision 2026-12-15-hide-crossbreed-1; waits landing through npm run land.
+- Do not repeat: Do not add a crossbreed module id, schema change or migration; stored crossbreed code and readers stay untouched.
+- Chat: freebuff/134bc287200326a261467d13
+
 ### 2026-12-15 10:53 CST — chats (chat: freebuff/2fc432367b4e9de1f42f11d6)
 
 - Did: Did: moved Upcoming Kindlings & Active Pairings to #1 in the species hub default and fallback block order (HUB-PAIRINGS-UP-1), with a red-first render test and updated normalizer test; refreshed KNOWLEDGE_BASE.md. Built app looked at 390x844 and 1280x900: the pairings block is visible at the top of the modules without scrolling through cages.
@@ -35,6 +42,13 @@ marker, newest first.
 - Ref: npx tsc --noEmit exit 0; touched suites 3 files / 143 tests pass; npm run verify:gates PASS; npm run build exit 0; KNOWLEDGE_BASE.md regenerated. Not verified on a real iPhone.
 - Do not repeat: Nothing blocks; Kim should re-check the Breeding notes field on her iPhone Safari.
 - Chat: freebuff-breed-notes-flicker
+
+### 2026-12-15 10:47 CST — chats (chat: freebuff-d62f695698d92410e03bd206)
+
+- Did: Hid the Growth & Survival Lab for this release: set growth to hidden in MODULE_STATUS, wrapped the Growth-owned Litter Weight-Gain Milestones card in ModuleOwned growth, added the keep-off row (HIDE-GROWTH-1), updated the changelog, admin reference, module overlap list, walk floor, hidden-build scenario and tests; stored milestones stay readable and survive an outcome save. Built and looked at 390x844 and 1280x900: no Growth door, no console errors.
+- Ref: State page docs/agent/state/hide-growth-1.md; failing-first suite src/components/__tests__/growthHiddenModule.render.test.tsx; keep-off, module-hidability, changelog-modules, tsc, build, chunks, hidden-boot and hidden-omission all PASS.
+- Do not repeat: Land this branch through the merge train (npm run land) on green main; no dependency or budget moved.
+- Chat: freebuff-d62f695698d92410e03bd206
 ### 2026-12-15 10:42 CST — chats (chat: BREED-PICKER-1)
 
 - Did: Fixed BREED-PICKER-1 in the Add Rabbit Record dialog: the Breed field now uses a typeable combobox and listbox with a visible arrow button that opens and toggles the list, reopens after a dismiss, closes on Escape and on choosing a breed, filters as the keeper types, and still saves a typed breed that is not on the list; render tests cover the picker and custom-breed save; browser looked at 390x844 and 1280x900 on the built app with the list fully clear of the dialog footer; state unchanged for the breed list and other fields.

@@ -43,7 +43,6 @@ import {
 } from '../../domain/models';
 import { formatGenotypeArray } from '../../domain/geneticsEngine';
 import { formatPairingLabel } from '../../domain/pairingLabel';
-import { resolveCrossbreedBreedName } from '../../domain/crossbreedFractions';
 import type { AnimalCarrierLineageAnalysis } from '../../domain/carrierGenetics';
 import { formatClearedProofBadge, getAnimalCarrierDisclosures } from '../../domain/carrierGenetics';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
@@ -591,8 +590,8 @@ export function AnimalProfileView({
         </h2>
         <p className="text-sm text-[var(--workspace-muted)]">
           {formatSexForSpecies(activeAnimal.sex, speciesProfile)} ·{' '}
-          {resolveCrossbreedBreedName(activeAnimal, [...herdById.values()], speciesProfile)}{' '}
-          {activeAnimal.variety} · DOB {formatReadableDate(activeAnimal.birthDateIso)}
+          {activeAnimal.breed} {activeAnimal.variety} · DOB{' '}
+          {formatReadableDate(activeAnimal.birthDateIso)}
         </p>
         <p className="text-xs text-[var(--workspace-muted)] pt-0.5">
           <span>Breeder: {activeAnimal.breederName || 'Not recorded'}</span>
