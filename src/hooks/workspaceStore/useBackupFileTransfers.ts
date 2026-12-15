@@ -45,7 +45,7 @@ import { logDiagnosticEvent } from '../../storage/crashLogger';
 import { invalidateSpeciesSelectorCache } from './speciesSelectors';
 import { clearPhotoCache } from './usePhotoCache';
 import { nextPaint } from './paintBeforeWrite';
-import { loadSyncAndExports, runMutation } from './slicePorts';
+import { loadSampleData, loadSyncAndExports, runMutation } from './slicePorts';
 
 /** The adapter reads and writes a backup file needs; the full `StorageAdapter` satisfies them. */
 export interface BackupFileTransferStoragePort {
@@ -292,7 +292,7 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
           // loop lives in the sample-data module, so it loads with the purge it runs, not at boot.
           const removedSampleNote = await (async (): Promise<string> => {
             if (preview.speciesDetected.length === 0) return '';
-            const { purgeImportedSpeciesSamplesPure } = await import('../../domain/sampleData');
+            const { purgeImportedSpeciesSamplesPure } = await loadSampleData();
             const purge = purgeImportedSpeciesSamplesPure(finalSnapshot, preview.speciesDetected);
             finalSnapshot = purge.snapshot;
             return purge.note;
