@@ -85,12 +85,12 @@ export function useWorkspaceShellEffects(deps: WorkspaceShellEffectsDeps): void 
         const result = await consumeGoogleCalendarOAuthCallback();
         if (cancelled || !result.handled) return;
         if (result.needsInteraction) {
-          setStatusMessage('Google Calendar needs a fresh sign-in — press Connect.');
+          setStatusMessage('Google Calendar: reconnect');
           return;
         }
         if (result.error) {
           setGoogleAuthConnected(false);
-          setStatusMessage(`Could not connect Google Calendar: ${result.error}`);
+          setStatusMessage(result.error);
           return;
         }
         if (!result.user) return;

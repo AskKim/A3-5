@@ -66,10 +66,10 @@ import {
   getGoogleCalendarAccessToken,
   hasShippedGoogleCalendarClientId,
   setGoogleCalendarAccessToken,
+  shareGoogleCalendarIcsFile,
   type GoogleCalendarEventRecord,
   type GoogleCalendarEventSummary,
 } from '@app/pedigreeCalendarClient';
-import { shareTextFileOrDownload } from '../../utils/webFileActions';
 import type { CalendarImportSourceEvent } from '../CalendarImportModal';
 import { buildCalendarImportBreedingWriter } from '../calendarImportWrite';
 import {
@@ -319,12 +319,9 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
       const data = await fetchAllGoogleCalendarData({ accessToken: token });
       setGoogleEvents(toGoogleEventSummaries(data.events));
       const ics = buildGoogleCalendarIcsExport({ events: data.events });
-      const outcome = await shareTextFileOrDownload({
+      const outcome = await shareGoogleCalendarIcsFile({
         filename: ics.suggestedFilename,
         content: ics.icsText,
-        mimeType: 'text/calendar',
-        title: 'Google Calendar',
-        text: 'Import your Google Calendar into a calendar app',
       });
       if (outcome === 'cancelled') {
         setGoogleCalendarNotice('Google Calendar download cancelled.');

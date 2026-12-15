@@ -62,18 +62,21 @@ scopes, `listGoogleCalendars` (calendarList pagination with `nextPageToken`), an
 zones kept). `src/app/pedigreeCalendarClient.ts` re-exports them and adds
 `buildGoogleCalendarIcsExport`.
 
-**`.ics` builder:** `src/features/ics-calendar/icsBuilder.ts` adds
-`buildGenericIcsCalendarFromEvents`: VCALENDAR/VEVENT, UID, DTSTART/DTEND, SUMMARY, DESCRIPTION,
-LOCATION, URL, escaped text, 75-octet UTF-8 folding (via `foldIcsContentLines`), CRLF, all-day DATE
-values, and timed events converted to UTC `Z` (or floating when no zone is given).
+**`.ics` builder:** `src/domain/calendarExport.ts` adds `buildGenericIcsCalendarFromEvents`
+(kept in the existing calendar-export chunk so the boot chunk gains no edge or bytes):
+VCALENDAR/VEVENT, UID, DTSTART/DTEND, SUMMARY, DESCRIPTION, LOCATION, URL, escaped text, 75-octet
+UTF-8 folding (via `foldIcsContentLines`), CRLF, all-day DATE values, and timed events converted to
+UTC `Z` (or floating when no zone is given).
 
 **UI and import:** `src/components/settings-sync/useSettingsSyncBindings.tsx` adds
-`downloadGoogleCalendarIcs` (saves via `shareTextFileOrDownload`, so Android/iPhone share sheets and
-downloads both work) and `importGoogleCalendarEvents` (reuses `reviewGoogleCalendarEventsFrom` and
-the existing review/matcher unchanged). `src/components/settings-sync/CalendarSection.tsx` shows the
-two buttons and the notice. No offline path, import rule or matching rule changed.
+`downloadGoogleCalendarIcs` (saves through `shareGoogleCalendarIcsFile` in
+`src/app/pedigreeCalendarClient.ts`, which uses the existing bridge/wiring `shareTextFileOrDownload`
+so Android/iPhone share sheets and downloads both work) and `importGoogleCalendarEvents` (reuses
+`reviewGoogleCalendarEventsFrom` and the existing review/matcher unchanged).
+`src/components/settings-sync/CalendarSection.tsx` shows the two buttons and the notice. No offline
+path, import rule or matching rule changed.
 
-**Checks:** `src/features/ics-calendar/__tests__/icsGoogleExportBuilder.test.ts` (builder, escaping,
+**Checks:** `src/domain/__tests__/icsGoogleExportBuilder.test.ts` (builder, escaping,
 folding, all-day, timed, floating, UID), `src/utils/__tests__/googleCalendarFetchAll.test.ts`
 (calendarList/event pagination, singleEvents, timed/all-day/timezone mapping, errors, scopes, redirect
 normalisation), plus updated `googleCalendarOAuth.test.ts`, `workspaceShellEffects.test.tsx`,
@@ -81,9 +84,10 @@ normalisation), plus updated `googleCalendarOAuth.test.ts`, `workspaceShellEffec
 
 **Files touched:**
 
-- `src/features/ics-calendar/icsBuilder.ts`
+- `src/domain/calendarExport.ts`
 - `src/utils/googleCalendarClient.ts`
 - `src/app/pedigreeCalendarClient.ts`
+- `src/app/pedigreeAppWiring.ts`
 - `src/hooks/workspaceStore/useWorkspaceShellEffects.ts`
 - `src/components/settings-sync/useSettingsSyncBindings.tsx`
 - `src/components/settings-sync/CalendarSection.tsx`

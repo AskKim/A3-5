@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { utf8StringToBytes } from '@engine/binaryEncoding';
-import { buildGenericIcsCalendarFromEvents } from '@features/ics-calendar';
+import { buildGenericIcsCalendarFromEvents } from '../calendarExport';
 
 const unfold = (icsText: string) => icsText.replace(/\r\n[ ]/g, '');
 const linesOf = (icsText: string) => icsText.split('\r\n').filter((line) => line.length > 0);

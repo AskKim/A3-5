@@ -13,11 +13,9 @@
 
 import {
   buildGenericIcsCalendarFromEvents,
-  type GenericIcsOutput,
-} from '@features/ics-calendar/icsBuilder';
-import {
   buildGoogleCalendarEventPayload,
   type CalendarExportContext,
+  type GenericIcsEventExportOutput,
 } from '../domain/calendarExport';
 import type { WorkspaceTask, CalendarSyncSettings } from '../domain/models';
 import {
@@ -80,7 +78,7 @@ export function buildGoogleCalendarIcsExport(params: {
   events: GoogleCalendarEventRecord[];
   calendarName?: string;
   dtStampIso?: string;
-}): GenericIcsOutput {
+}): GenericIcsEventExportOutput {
   return buildGenericIcsCalendarFromEvents(
     params.events.map((event) => ({
       uid: `${event.id}@${event.calendarId}`,
@@ -103,7 +101,21 @@ export function buildGoogleCalendarIcsExport(params: {
   );
 }
 
-import { getDefaultPedigreeBridge } from './pedigreeAppWiring';
+import { getDefaultPedigreeBridge, shareTextFileOrDownload } from './pedigreeAppWiring';
+
+/** Hands the locally built `.ics` to the phone share sheet or download fallback. */
+export async function shareGoogleCalendarIcsFile(params: {
+  filename: string;
+  content: string;
+}): Promise<'shared' | 'downloaded' | 'cancelled'> {
+  return shareTextFileOrDownload({
+    filename: params.filename,
+    content: params.content,
+    mimeType: 'text/calendar',
+    title: 'Google Calendar',
+    text: 'Import your Google Calendar into a calendar app',
+  });
+}
 
 export async function pushTasksToGoogleCalendar(params: {
   accessToken: string;
