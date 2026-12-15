@@ -17,7 +17,7 @@ import { useId } from 'react';
 import type { Animal, EarNumberUniquenessLevel } from '../../domain/models';
 import { EAR_NUMBER_UNIQUENESS_EXAMPLES } from '../../domain/models';
 import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
-import { DialogShell } from '../DialogShell';
+import { DialogScrollBody, DialogShell } from '../DialogShell';
 
 export interface EarNumberCollisionDialogProps {
   tattoo: string;
@@ -65,7 +65,7 @@ export function EarNumberCollisionDialog({
       ariaLabelledBy={headingId}
       className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-3"
     >
-      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
+      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-md kb-sheet-90vh flex flex-col overflow-hidden">
         <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-[var(--workspace-border)]">
           <div className="flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 shrink-0 text-amber-500" aria-hidden="true" />
@@ -88,11 +88,12 @@ export function EarNumberCollisionDialog({
           </button>
         </div>
 
-        <div
+        <DialogScrollBody
           // The list is read-only, so the scroll region itself takes focus for keyboard scrolling.
           tabIndex={0}
-          aria-label="Ear number collisions"
-          className="flex-1 overflow-y-auto px-5 py-4 space-y-3 scrollbar-themed"
+          ariaLabel="Ear number collisions"
+          className="px-5 py-4"
+          contentClassName="space-y-3"
         >
           <p className="text-sm text-[var(--workspace-muted)]">
             {EAR_NUMBER_UNIQUENESS_EXAMPLES[level]}
@@ -107,7 +108,7 @@ export function EarNumberCollisionDialog({
           {hiddenCount > 0 && (
             <p className="text-xs text-[var(--workspace-muted)]">+{hiddenCount} more</p>
           )}
-        </div>
+        </DialogScrollBody>
 
         <div className="px-5 py-4 border-t border-[var(--workspace-border)] grid gap-2 sm:grid-cols-2">
           <button

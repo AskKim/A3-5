@@ -257,12 +257,20 @@ describe('HerdScreen registry list', () => {
       status: 'Retired',
       archived: true,
     });
-    renderHerd({ roster: [willow, cedar, soft, hard, retired] });
+    const setArchived = makeAnimal('a-set-archived', {
+      name: 'Wren',
+      sex: 'Female',
+      tattoo: 'WR9',
+      status: 'Archived',
+      archived: true,
+    });
+    renderHerd({ roster: [willow, cedar, soft, hard, retired, setArchived] });
 
-    // Active is the working herd: the cull-pending pair and the retired animal are out of it.
+    // Active is the working herd: the cull-pending pair and the retired and archived animals are out of it.
     expect(rowNames()).toEqual(['Willow', 'Cedar']);
     const hint = screen.getByTestId('herd-active-hint').textContent ?? '';
     expect(hint).toContain('1 retired');
+    expect(hint).toContain('1 archived');
     expect(hint).toContain('2 cull-pending');
 
     fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Cull' } });

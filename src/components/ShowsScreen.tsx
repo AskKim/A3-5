@@ -19,7 +19,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { isModulePanelOn } from '../app/moduleHiderIds';
-import { DialogShell } from './DialogShell';
+import { DialogScrollBody, DialogShell } from './DialogShell';
 import { PrintPreviewModal } from './PrintPreviewModal';
 import { SpeciesShowsHeader } from './speciesDashboard/SpeciesShowsHeader';
 import { SpeciesShowsList } from './speciesDashboard/SpeciesShowsList';
@@ -678,7 +678,7 @@ export function ShowsScreen({
               onClose={closeShowEditor}
             />
 
-            <div className="p-5 overflow-y-auto space-y-4 text-xs flex-1 scrollbar-themed">
+            <DialogScrollBody className="p-5 text-xs" contentClassName="space-y-4">
               {showFormError && (
                 <p role="alert" className="text-[11px] font-semibold text-[var(--workspace-danger)]">
                   {showFormError}
@@ -737,7 +737,7 @@ export function ShowsScreen({
                 onAdjustSelection={() => setPendingShowWithdrawalWarning(null)}
                 onSaveAnyway={() => void executeSaveShow()}
               />
-            </div>
+            </DialogScrollBody>
 
             <SpeciesShowFooter
               showAnimalIds={showAnimalIds}

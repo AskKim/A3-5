@@ -100,6 +100,7 @@ describe('useKeyboardInset', () => {
 
   afterEach(() => {
     document.documentElement.style.removeProperty('--kb-inset');
+    document.documentElement.style.removeProperty('--kb-offset-top');
     Reflect.deleteProperty(window, 'visualViewport');
   });
 
@@ -139,5 +140,41 @@ describe('useKeyboardInset', () => {
     Reflect.deleteProperty(window, 'visualViewport');
     renderHook(() => useKeyboardInset());
     expect(publishedInset()).toBe('');
+  });
+
+  it('publishes the visual viewport offset so a keyboard-open sheet fits its band', async () => {
+    viewport.offsetTop = 40;
+    viewport.height = 504;
+    const { unmount } = renderHook(() => useKeyboardInset());
+    const root = document.documentElement;
+    expect(root.style.getPropertyValue('--kb-inset')).toBe('300px');
+    expect(root.style.getPropertyValue('--kb-offset-top')).toBe('40px');
+    expect(root.dataset.kbOpen).toBe('true');
+
+    viewport.offsetTop = 0;
+    viewport.height = 844;
+    viewport.listeners.get('resize')?.();
+    await nextFrame();
+    expect(root.style.getPropertyValue('--kb-offset-top')).toBe('');
+    expect(root.dataset.kbOpen).toBeUndefined();
+
+    unmount();
+    expect(root.style.getPropertyValue('--kb-offset-top')).toBe('');
+  });
+
+  it('scrolls a field focused while the keyboard is open into view', async () => {
+    renderHook(() => useKeyboardInset());
+    const input = document.createElement('input');
+    const scrollIntoView = vi.fn();
+    input.scrollIntoView = scrollIntoView;
+    document.body.append(input);
+    input.focus();
+    await nextFrame();
+
+    expect(scrollIntoView).toHaveBeenCalledWith({
+      block: 'nearest',
+      inline: 'nearest',
+    });
+    input.remove();
   });
 });

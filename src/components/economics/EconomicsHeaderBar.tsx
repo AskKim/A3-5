@@ -104,6 +104,9 @@ export function EconomicsHeaderBar({
   const youth4hEnabled = isAppRouteEnabled('youth-4h-books');
   const youthFfaEnabled = isAppRouteEnabled('youth-ffa-books');
   const youthBooksEnabled = youth4hEnabled || youthFfaEnabled;
+  const youthBooksLabel = [youth4hEnabled ? '4-H' : null, youthFfaEnabled ? 'FFA' : null]
+    .filter((org): org is '4-H' | 'FFA' => org !== null)
+    .join(' / ');
   const visibleYouthBooks = youthProjectBooks.filter((book) =>
     book.organization === '4-H' ? youth4hEnabled : youthFfaEnabled
   );
@@ -129,11 +132,14 @@ export function EconomicsHeaderBar({
       id="page-title"
       className="font-display text-xl sm:text-2xl font-bold text-[var(--workspace-ink)]"
     >
-      {speciesProfile.name} Economics, Yields &amp; 4-H Books
+      {youthBooksEnabled
+        ? `${speciesProfile.name} Economics, Yields & ${youthBooksLabel} Books`
+        : `${speciesProfile.name} Economics & Yields`}
     </h1>
     <p className="text-xs text-[var(--workspace-muted)]">
-      Track workspace expenses &amp; receipts, automated animal/litter P&amp;L margins, meat &amp; pelt
-      harvest yields, and printable 4-H / FFA youth project record books.
+      {youthBooksEnabled
+        ? `Track workspace expenses & receipts, automated animal/litter P&L margins, meat & pelt harvest yields, and printable ${youthBooksLabel} youth project record books.`
+        : 'Track workspace expenses & receipts, automated animal/litter P&L margins, and meat & pelt harvest yields.'}
     </p>
   </div>
 

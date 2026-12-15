@@ -18,11 +18,29 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 10:32 CST — bo
+
+- Did: Merged green origin/main through 00d960ce8 (after 16b14adab and f75345121) onto freebuff/63a7bba1870a84040050725e, keeping main's photoHydrationAndWorker.test.ts, componentsRoutesAndPanelsTailResiduals.test.tsx and speciesDashboard/SpeciesShowsList.tsx untouched. On merged tip 6fa01d1ab: npx tsc --noEmit exit 0; npm run build exit 0 on the keeper build base (direction keeper, precache 128 entries); npm run verify:chunks PASS (108 chunks, 622 static edges, 0 cycles); npm run verify:gates PASS; full bun run test 8050 passed across 746 files. Landing through the Merge Train.
+- Ref: All required checks passed on the merged tip; README and bo wire conflicts resolved by union; findings and state pages updated to the final green counts.
+- Do not repeat: Merge Train landing and post-merge CI; seven decision-herd-* register rows wait for Kim.
+
+### 2026-12-15 10:02 CST — bo
+
+- Did: Merged green origin/main 16b14adab (then f75345121) onto freebuff/63a7bba1870a84040050725e, keeping main's photoHydrationAndWorker.test.ts, componentsRoutesAndPanelsTailResiduals.test.tsx and speciesDashboard/SpeciesShowsList.tsx untouched. On merged tip: npx tsc --noEmit exit 0; npm run build exit 0 on the keeper build (base `/`, direction keeper: precache 128 entries / 4420.41 KiB); npm run verify:chunks PASS (108 chunks, 622 static edges, 0 cycles); npm run verify:gates PASS; full bun run test 8025 passed across 744 files. Landing through the Merge Train.
+- Ref: All required checks passed on the merged tip; docs README and bo wire conflicts resolved by union; findings and state pages updated to the green-main landing state.
+- Do not repeat: Merge Train landing and post-merge CI; seven decision-herd-* register rows wait for Kim.
+
 ### 2026-12-15 09:57 CST — bo
 
 - Did: Refreshed the stale delete expectation in src/components/__tests__/componentsRoutesAndPanelsTailResiduals.test.tsx after the Shows delete-refusal fix (56b6e153e): the test clicks Remove Spring ARBA Show on a fixture holding a placement, award, judge note, 2 legs, a certificate number, a certificate, a points entry and a show note; SpeciesShowsList correctly refuses that delete and shows one inline role=alert sentence naming every loss, so the test now asserts onDeleteShow is not called and the exact alert sentence; no app code changed.
 - Ref: Test commit 35c22ad4a on freebuff/3ab91901d2d3ffaa507fc8a0; focused file red first at line 124 (1 failed / 11 passed), green after (12 passed); full bun run test on the branch tip 8019 passed / 1 failed (unrelated src/storage/__tests__/photoHydrationAndWorker.test.ts:1033 owned by another chat); npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:gates PASS; no gate, ceiling, budget or dependency moved.
 - Do not repeat: Do not touch src/storage/__tests__/photoHydrationAndWorker.test.ts (another chat owns it). The show delete refusal is intentional: populated shows refuse with the inline sentence, empty shows delete in one press.
+
+2026-12-15 09:55 CST — bo
+
+- Did: Merged green origin/main 16b14adab (preflight and guardrails success) onto freebuff/63a7bba1870a84040050725e, keeping main's photoHydrationAndWorker.test.ts and componentsRoutesAndPanelsTailResiduals.test.tsx versions; resolved docs/README.md and bo wire conflicts by union. Running tsc, build, verify:chunks, verify:gates and full bun run test before Merge Train landing.
+- Ref: Merge commit keeps both pages indexed and both wire histories; main's two test files and SpeciesShowsList.tsx untouched by this walk.
+- Do not repeat: Merge Train landing and post-merge CI; seven decision-herd-* register rows wait for Kim.
 
 ### 2026-12-15 09:45 CST — bo
 
@@ -30,11 +48,35 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Red first at ad351e1b: 2 failed / 56 passed across the two files; pre-fix at a7a5843b1: 1 failed / 57 passed; after fix focused 5 files / 253 passed; npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:chunks PASS on the keeper build base / (108 chunks, 622 static edges, 0 cycles, largest code chunk 372 KiB, precache 128 entries / 4423 KiB, boot 25 chunks / 1206 KiB); npm run verify:gates PASS; full bun run test 8025 passed across 744 files on merged base bafa7ada0; merged origin/main bafa7ada0 in the landing merge commit; no gate, ceiling, budget or count moved.
 - Do not repeat: Nothing blocks; landing through the Merge Train. Test 2 needed no source change; shows source and other chats' Herd, pedigree and Reports files were not touched.
 
+### 2026-12-15 09:01 CST — bo
+
+- Did: Rechecked origin/main before landing: main moved to ad351e1b0 and CI #3346 also failed at 15:00:50Z (Test, Typecheck & Build), after 41338ace9 failed CI #3341. Still red, so npm run land was not run; work stays on freebuff/63a7bba1870a84040050725e with 36f508d20, 74e757e7b, 12ce73726, 8fe880bbb and this docs commit.
+- Ref: Findings page and state page name both red main SHAs. Landing waits on the owner once origin/main is green.
+- Do not repeat: Nothing for the walk itself; seven decision-herd-* register rows wait for Kim.
+
+### 2026-12-15 08:54 CST — bo
+
+- Did: Landing check after committing 36f508d20, 74e757e7b, 12ce73726: origin/main is red at 41338ace9 (CI #3341 failed 14:29:53Z, Deploy to GitHub Pages #751 failed), so I did not run npm run land. Work stays on branch freebuff/63a7bba1870a84040050725e.
+- Ref: The findings page and state page record the red main and the branch; nothing else is blocked. Merge Train landing is left to the owner once origin/main is green.
+- Do not repeat: Nothing from Kim for the walk itself; the seven decision-herd-* register rows wait for Kim's decisions.
+
+### 2026-12-15 08:53 CST — bo
+
+- Did: Walked the Herd screen as a keeper at 390x844 and 1280x900 on a local production build (fresh Rabbit workspaces Herd Walk 390 and 1280, keeper module defaults): empty, one-animal, 10-animal and 55-animal states, search by breed/tattoo/cage, live chips, sorts, One breed at a time, Archived scope, bulk archive/restore/delete, Sold/Deceased offload prompt, tab order and no sideways scroll. Fixed three copy-truth defects red-first in 36f508d20: Active hides lists Archived-status records, Archived empty sentence names archived records, Tick Sheet (12) becomes Tick Sheet (up to 12). Wrote docs/agent/findings/KEEPER_WALK_HERD_2026-12-15.md, state page docs/agent/state/herd-walk-2026-12-15.md, 38 screenshots under docs/agent/state/herd-walk-2026-12-15/, docs/README index rows and seven owner register rows.
+- Ref: Commits 36f508d20 (code, tests, KNOWLEDGE_BASE) and 74e757e7b (findings page, state page, 38 screenshots, docs/README, humanAttentionRegister rows); focused red-first 3 failed/67 passed then 4 files 100 passed; npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:chunks PASS; npm run verify:gates PASS; verify:human-register PASS; audit:docs 0 findings. Open findings for Kim: bulk delete says gone for good while a named Zed stub stays in Archived and confirm names nothing; Restore to Active is offered on Active records and reports success as a no-op; keeper build has no Mark Available For Sale control because pedigree-cards is hidden; Sort: Ear Tattoo/ID puts blank first while other sorts put blanks last and empty breed prints Doe · · Active; Viewing 1–17 of 55 is the virtual render window; search hint/accessible name/match fields and no-match sentence disagree; backup alert pushes the list below the fold at 390. Seven register rows: decision-herd-bulk-delete-honesty, decision-herd-archive-restore-controls, decision-herd-for-sale-control-owner, decision-herd-blank-sort-and-row-format, decision-herd-virtual-window-footer, decision-herd-search-copy, decision-herd-backup-alert-above-list.
+- Do not repeat: Kim's decisions on the seven register rows; landing goes through npm run land only when origin/main CI is green.
+
 ### 2026-12-15 08:44 CST — bo
 
 - Did: Fixed keeper walk 2026-12-15 Shows, awards and legs findings 1-7 red-first on freebuff/3ab91901d2d3ffaa507fc8a0: code commit 56b6e153e refuses a show delete that would lose typed results with one inline sentence and shows a visible Remove label, makes e-legs own the Herd E-Legs door and retires the leg-entry stub, stops care-log Log a leg incrementing Animal.legsCount so one stored leg counts once in computeAnimalShowSummary, refuses new Grand Champion # and changed GC Eligible legs without a recorded show with a judge, limits Add certificate to entered shows and disables it with a sentence when none, gives Shows and E-Legs their own /shows/ and /e-legs/ addresses, and refuses results on a future Event Date beside the field; docs commit 1e6d51fb2 adds state page docs/agent/state/shows-awards-legs-fixes-2026-12-15.md indexed in docs/README.md, 16 screenshots at 390x844 and 1280x900, and marks findings rows 1-7 fixed. Merged origin/main 41338ace9 in this landing commit, keeping both README index rows and main's shows/e-legs gating of Show Legs Won beside the refusal alert; main's new growth-follows-breeding gate hides Growth Chart while breeding is hidden, so the pre-existing keeps-its-neighbours test keeps breeding on while hiding healthReference (assertion unchanged). Findings 8-11 and 14 untouched.
 - Ref: npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:chunks PASS on the keeper build at base / (108 chunks, 622 static edges, 0 cycles, largest code chunk 372 KiB, precache 128 entries / 4422 KiB, boot 25 chunks / 1206 KiB); npm run verify:gates PASS; focused 16 test files 215 passed on the merged tree after red-first runs (13 failed / 72 passed across 8 files for findings 1-5,7 and 4 failing tests for finding 6); browser looked at 390x844 and 1280x900 including /shows/ and /e-legs/ reload; no new dependency, module, migration, gate, ceiling or count moved.
 - Do not repeat: Merge Train and post-merge CI; Kim's six soft decision rows remain open. Findings 8-11 and 14 were not touched.
+
+### 2026-12-15 09:32 CST — bo
+
+- Did: Walked Reports and then Economics as a keeper at 390x844 and 1280x900 on a fresh Rabbit workspace (Reports Walk Rabbitry) on a local hidden-audit production build, turning Reports then Economics on through Settings/Admin and seeding animals, a breeding/kindling, care logs, four ledger entries, a processed harvest and a mileage run; fixed six defects red-first in code commit 1b1aa2da0: Reports CSV failures show a dismissible alert instead of failing silently, Economics receipt photos respect the date window, Reports CSV/Print footer match an active row search, My Owned Stock drops Shows Recorded while shows are hidden, Economics header no longer names hidden 4-H/FFA books, and Reports shows Unit: lbs / oz instead of lbs_oz; wrote findings docs/agent/findings/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md and state page docs/agent/state/reports-economics-walk-2026-12-15.md, indexed both in docs/README.md, with 70 screenshots under docs/agent/state/reports-economics-walk-2026-12-15/; no prompt, scorecard, deploy file, budget, keep-off list or AskKim/Pedigree file touched.
+- Ref: Code commit 1b1aa2da0; focused red-first 4 files 6 failed / 29 passed exit 1, fixed focused 8 files 65 passed exit 0; npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:chunks PASS (108 chunks, 621 static edges, 0 cycles, largest code chunk 372 KiB (keeper build, base `/`), precache 128 entries / 4421 KiB); npm run verify:gates PASS after knowledge:write; browser checked at 390x844 and 1280x900; seven owner register rows left with Kim: Reports catalogue hidden-module reports, ledger modal 4-H/FFA project field, mileage export generic background alert, processed harvest Scheduled date, hub card 4-H naming, generic Reports empty copy, ProjectsTab one-organisation wording.
+- Do not repeat: Do not reopen the six fixed defects without new evidence; the seven owner register rows stay with Kim; direct reload of /reports/ or /economics/ on the hidden build serves the static 404 page (the walk used client-side links and hub cards); landing waits on the Merge Train and nothing waits on Kim.
 
 ### 2026-12-15 08:17 CST — bo
 
