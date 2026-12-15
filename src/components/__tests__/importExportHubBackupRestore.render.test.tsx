@@ -431,6 +431,38 @@ describe('restore preview and commit', () => {
     expect((await screen.findByRole('status')).textContent).toMatch(/Merged JSON backup/);
   });
 
+  it('uses singular animal and photo words in the dry-run inspector for one record', async () => {
+    inspectionOverride = {
+      ...inspection,
+      fileName: 'one-animal.json',
+      animalCount: 1,
+      activeAnimalCount: 1,
+      archivedAnimalCount: 0,
+      photoCount: 1,
+      photoBytes: 1331,
+      speciesBreakdown: [{ species: 'Rabbit', animalCount: 1, photoCount: 1, photoBytes: 1331 }],
+      replaceImpact: {
+        currentAnimalCount: 0,
+        currentPhotoCount: 0,
+        netAnimalDelta: 1,
+        currentAnimalsNotInIncoming: 0,
+        droppedAnimals: [],
+      },
+    };
+    renderHub({ initialSection: 'imports', onImportJson: vi.fn(async () => undefined) });
+
+    const file = new File(['{"animals":[],"settings":{}}'], 'one-animal.json', {
+      type: 'application/json',
+    });
+    const inputs = document.querySelectorAll('input[type="file"]');
+    fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
+
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    expect(region.textContent).toContain('Rabbit: 1 animal, 1 photo');
+    expect(region.textContent).toMatch(/Current workspace \(0 animals\) → Incoming \(1 animal, net \+1\)/);
+    expect(region.textContent).not.toMatch(/\b1 (animals|photos)\b/);
+  });
+
   it('names the local animals a replace would drop, and the safety backup, before it acts', async () => {
     const onImportJson = vi.fn(async () => undefined);
     inspectionOverride = {

@@ -160,6 +160,7 @@ export function UnifiedBackupVaultPanel({
             <Archive className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             <span>
               Offloaded animals ({coldBundlesCount}
+
               {archivedAnimalsCount > 0
                 ? ` · ${archivedAnimalsCount} animal${archivedAnimalsCount === 1 ? '' : 's'}`
                 : ''})

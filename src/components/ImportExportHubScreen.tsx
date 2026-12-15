@@ -612,6 +612,8 @@ export function ImportExportHubScreen({
           setSectionView,
           totalStoredPhotoBytes,
           totalVaultEntries,
+          coldStoreAnimalCount: coldStoreBundles.reduce((acc, b) => acc + b.animalCount, 0),
+          coldStorePhotoCount: coldStoreBundles.reduce((acc, b) => acc + b.photoCount, 0),
           engineName,
           onOpenReports,
           onOpenSettings,
