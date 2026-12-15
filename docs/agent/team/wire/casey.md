@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 11:36 CST — casey
+
+- Did: Recorded the sample-data chooser landing where the next reader looks: corrected the readiness page 2026-12-15 "Explore more" note to say both sample doors open one chooser — Load a sample herd on an empty workspace and Explore more beside an already-loaded species — and load only the picked species, with the state page docs/agent/state/explore-more-chooser-2026-12-15.md. Refreshed the tip read to d1533fa3a and its moved keeper-build figures, and added this landing to the wire. Entry-chunk sizes are on base /, keeper direction: the entry chunk is 376,545 B against the 380,928 B (372 KiB) ceiling, 4,383 B room, unchanged apart from the merge; the chooser sits in the lazy SampleDataNotice chunk.
+- Ref: this docs pass: readiness line corrected without changing the open-row count or closed rows; wire entry and index written by wire:append; verify:gates, audit:docs --check, verify:wire and verify:wire-index green; state page docs/agent/state/explore-more-chooser-2026-12-15.md; no code, ask folder, deploy files or live repo touched
+- Do not repeat: Nothing waits on anyone; owner may review the corrected readiness wording and chooser labels
+
 ### 2026-12-15 10:11 CST — casey
 
 - Did: A morning of V3 release work with four chats on it. Closed C4, C5 and C15 on their landings and measured C1 again on main with a two-line name: row 660-772, bar 788, so a 16 px gap and -86 px before the fix, which corrects the 22 px I reported to Kim last night. Fixed C19 (the three quick-selection presets now say what each picks), C21 (Bench, Growth and Memo reachable in one press from the desktop top bar, with ROUTE_LABELS derived from ROUTE_VIEWS: +147 B paid by 401 B freed), and C18 (the Memo screen's six-line backup paragraph is one line, with its two facts moved to the System Backup screen). Landed the two-tab photo fix (caption and cover races keep the other tab's choice and say so) and the V3 bar report: CSV import MET and calendar read-back MET at 390 and 1280 on today's main. One later fix gave back 4,578 B of entry-chunk room by routing 37 store call sites through existing lazy loaders; the keeper entry chunk is 376,083 B with 4,845 B free. Entry-chunk sizes are on base `/`, keeper direction.
