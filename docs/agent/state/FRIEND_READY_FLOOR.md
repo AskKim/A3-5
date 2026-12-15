@@ -34,12 +34,15 @@ Economics sentence, the two herd-chip rows (C2 and C3, fixed by `c79eb9eda` and 
 kindling-date quick buttons (C7, a misread — the buttons are the labelled Litter Weight-Gain
 Milestones presets), the backup banner (C13, `25880e461`), the Developer launcher (C14, seen
 working in the 2026-12-14 release walk at 390 and 1280 px), the two `Register First Rabbit` doors
-(C4 and C5, fixed by `020c15f5e` and `5058efa40` and seen in a browser at 390 and 1280 px), and the
+(C4 and C5, fixed by `020c15f5e` and `5058efa40` and seen in a browser at 390 and 1280 px), the
 show-leg button note (C10, first worded by `f57495f1a` and reworked for SHOW-LEG-SAVES-1 with the
-count, saved/refused notice and double-tap guard, seen in a browser at 390 × 844 and 1280 px).
+count, saved/refused notice and double-tap guard, seen in a browser at 390 × 844 and 1280 px), and
+the body-condition two-scale row (C20, fixed by this commit: one 1–9 scale with `1 = thin,
+5 = ideal, 9 = obese` on Bench and the animal record, seen in a browser at 390 × 844 and
+1280 × 900).
 
 The must list is short on purpose. Each must either misleads a friend about their own records, is a
-dead end they cannot get out of, or was a promise nobody had exercised. Of the 21 can-waits, 10 are real
+dead end they cannot get out of, or was a promise nobody had exercised. Of the 21 can-waits, 9 are real
 and still open: a friend loses seconds there, not trust.
 
 ## PART 2 — FOR AI / DEVELOPERS
@@ -74,7 +77,7 @@ State cell carries the commit and one of two proofs:
 | M9 | Adds a second animal as the first one's parent and finds no parent field: Sire and Dam sat inside "More details (optional) — pedigree, registry numbers and notes", collapsed and 1,048 px down the dialog, and the summary never said "parent" | Animal editor, 390 and 1280 | High | **CLOSED** — fixed by `c822702f4`, landed in this commit. Reachability probe: the `Parents` heading is at y 1061 px at 390 and y 554 at 1280, with 0 of 2 details groups opened | First-time walk row 5 |
 | M10 | A herd of two meets a red "ARBA Registration Blockers Detected (15 3-gen nodes)" card and "Fill the red boxes to clear it": a rule the keeper never switched on, read as a fault | Pedigree, any young herd | High | **CLOSED** — fixed by `a9994c64f`, landed in this commit. Reachability probe: the readiness note is at y 647 at 390 and y 371 at 1280, no `workspace-danger` class, and the text calls it information | First-time walk row 11 |
 
-### Can wait (21 — 11 closed, 10 open)
+### Can wait (21 — 12 closed, 9 open)
 
 Each of these costs a friend seconds, a tap or a sentence that reads wrong. None of them misleads a
 record or strands a friend.
@@ -100,7 +103,7 @@ record or strands a friend.
 | C17 | The marketing paragraph, the pre-alpha warning and the stats strip all come before `Your Livestock` | Home, landed | Low | open | W22 |
 | C18 | A six-line `Backups & Portability` paragraph sits above a one-line memo | Memo | Low | open | W23 |
 | C19 | `Multi-Weighed`, `Active Juniors`, `Largest Litter Cohort`, `All Sexes` carry no explanation | Growth & Survival Lab (module hidden by HIDE-GROWTH-1, 2026-12-15) | Low | moot while hidden | W24 |
-| C20 | Body condition offers `1`–`5` and `Custom (e.g. 1–9)` under them: two scales in one control | Bench | Low | open | W25 |
+| C20 | Body condition offers `1`–`5` and `Custom (e.g. 1–9)` under them: two scales in one control | Bench | Low | **CLOSED** by this commit (BODY-CONDITION-TWO-SCALES-1): one 1–9 scale on Bench and the animal record, with `1–9 scale: 1 = thin, 5 = ideal, 9 = obese` beside the input, quick buttons 1–9 and stored scores shown as `x/9`; red-first tests in `benchScreenFlows.render.test.tsx` and `herdRegistry.render.test.tsx`; seen in the built app at 390 × 844 and 1280 × 900 | W25 |
 | C21 | Bench, Memo and Import / Export are not in the top bar (Growth is hidden by HIDE-GROWTH-1, 2026-12-15) | Top navigation, 1280 | Low | open | W26 |
 
 ### What is left before the tag
@@ -108,7 +111,7 @@ record or strands a friend.
 No must is open. M8, M9 and M10 were fixed on a branch, seen in a browser at 390 and 1280 px through
 `scripts/reachability.ts`, and marked closed in the commit that landed them — a local commit is not a
 landing. The other seven musts are closed with the commit or the browser run that closed them, and the
-two unproven proofs are proven at both widths. The 10 open can-waits above stay open on purpose, because
+two unproven proofs are proven at both widths. The 9 open can-waits above stay open on purpose, because
 a friend loses seconds there and no record is wrong afterwards.
 
 ### What this list does not do

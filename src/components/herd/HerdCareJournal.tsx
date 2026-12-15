@@ -410,10 +410,11 @@ export function HerdCareJournal({
                 <input
                   type="number"
                   aria-label="Body condition score"
+                  aria-describedby="care-log-bcs-scale"
                   step="0.5"
                   min="0"
                   max="9"
-                  placeholder="BCS (e.g. 1–5 or 1–9)"
+                  placeholder="BCS (1–9 scale)"
                   value={logBodyConditionScore}
                   onChange={(e) => setLogBodyConditionScore(e.target.value)}
                   className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
@@ -440,6 +441,9 @@ export function HerdCareJournal({
                   className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
                 />
               </div>
+              <p id="care-log-bcs-scale" className="text-[11px] text-[var(--workspace-muted)]">
+                1–9 scale: 1 = thin, 5 = ideal, 9 = obese
+              </p>
             </div>
           )}
 
@@ -521,7 +525,7 @@ export function HerdCareJournal({
               (log.withdrawalDays ?? 0) > 0
                 ? `Withdrawal ${log.withdrawalDays}d${log.withdrawalClearDateIso ? ` (clears ${formatReadableDate(log.withdrawalClearDateIso)})` : ''}`
                 : '',
-              (log.bodyConditionScore ?? 0) > 0 ? `BCS ${log.bodyConditionScore}` : '',
+              (log.bodyConditionScore ?? 0) > 0 ? `BCS ${log.bodyConditionScore}/9` : '',
               (log.famachaScore ?? 0) > 0 ? `FAMACHA ${log.famachaScore}` : '',
               (log.fecalEggCount ?? 0) > 0 ? `FEC ${log.fecalEggCount} EPG` : '',
               log.ultrasoundResult
