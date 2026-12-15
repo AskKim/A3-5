@@ -161,7 +161,8 @@ was touched.
 | --- | --- | --- | --- | --- |
 | Fresh `origin/main` `e50f9cc38` (before) | `index-jSv5SkYg.js` | 379,713 B | 1,215 B | — |
 | This branch `848378b93` (after fix) | `index-C0nOqbbb.js` | 379,713 B | **1,215 B** | **0 B** |
-| Merged landing tree after fresh main `a14ae2276` at `122cc9060` (docs `656e2414b`) | `index-BOawKVM8.js` | 379,636 B | **1,292 B** | −77 B vs the older main baseline; other chats' landed commits also reduced the entry |
+| Merged tree after fresh main `a14ae2276` at `122cc9060` (docs `656e2414b`) | `index-BOawKVM8.js` | 379,636 B | **1,292 B** | −77 B vs the older main baseline; other chats' landed commits also reduced the entry |
+| Merged push tree after fresh main `b10af78f6` at `4b0555bb7` (docs `d30d596c5`) | `index-D_b1cRVs.js` | 379,337 B | **1,591 B** | −376 B vs the job baseline; other chats' landed commits also reduced the entry |
 
 `verify:bundle-budget` passes both directions. The new sentence and foreground listener sit in
 the lazy `SettingsRouteView-*.js` chunk (134,180 B at `848378b93`; 133,868 B on the merged tree),
