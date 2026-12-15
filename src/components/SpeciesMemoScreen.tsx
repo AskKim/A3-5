@@ -301,31 +301,6 @@ export function SpeciesMemoScreen({
         </div>
       </section>
 
-      <aside className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)]/70 px-4 py-2.5 flex items-start gap-2.5 text-xs text-[var(--workspace-muted)]">
-        <Info className="w-4 h-4 shrink-0 mt-0.5 text-[var(--workspace-muted)]" aria-hidden="true" />
-        <p className="leading-relaxed line-clamp-2">
-          Notes are saved on this device. Keep your own backup copy
-          {onOpenBackupHub ? (
-            <>
-              {': '}
-              <button
-                type="button"
-                onClick={() => {
-                  flushSaveNow(true);
-                  onOpenBackupHub();
-                }}
-                className="font-semibold text-[var(--workspace-sage)] underline underline-offset-2 hover:opacity-80"
-              >
-                Open Backup Hub
-              </button>
-              .
-            </>
-          ) : (
-            '.'
-          )}
-        </p>
-      </aside>
-
       {/* Formatting Bar + Emoji Strip + Scratchpad Surface */}
       <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden">
         {/* Basic Formatting Toolbar */}
@@ -570,6 +545,31 @@ export function SpeciesMemoScreen({
           </span>
         </div>
       </section>
+
+      <aside className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)]/70 px-4 py-2.5 flex items-start gap-2.5 text-xs text-[var(--workspace-muted)]">
+        <Info className="w-4 h-4 shrink-0 mt-0.5 text-[var(--workspace-muted)]" aria-hidden="true" />
+        <p className="leading-relaxed line-clamp-2">
+          Notes are saved on this device. Keep your own backup copy
+          {onOpenBackupHub ? (
+            <>
+              {': '}
+              <button
+                type="button"
+                onClick={() => {
+                  flushSaveNow(true);
+                  onOpenBackupHub();
+                }}
+                className="font-semibold text-[var(--workspace-sage)] underline underline-offset-2 hover:opacity-80"
+              >
+                Open Backup Hub
+              </button>
+              .
+            </>
+          ) : (
+            '.'
+          )}
+        </p>
+      </aside>
 
     </div>
   );

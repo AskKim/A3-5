@@ -2,9 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: When the phone's clock is far from the server's time, the app shows a small
+ * PART 1 — FOR HUMANS: When this device's clock is far from the server's time, the app shows a small
  * warning under the owner header. A keeper needs three things from it: the clock is off, the work
- * is safe, and fixing the phone's date and time keeps due-date alerts on time. This test holds the
+ * is safe, and fixing this device's date and time keeps due-date alerts on time. This test holds the
  * banner to those keeper words and keeps out the machine words it used to show.
  * PART 2 — FOR AI / DEVELOPERS:
  *
@@ -39,15 +39,15 @@ describe('the clock warning banner uses keeper words', () => {
 
   it('names the real skew number in the title', () => {
     expect(formatClockSkewHuman(26 * 60_000)).toBe('26 minutes off');
-    expect(banner).toContain('Phone clock is about');
+    expect(banner).toContain("This device's clock is about");
     expect(banner).toContain('formatClockSkewHuman(connectivity.clockSkewMs)');
   });
 
-  it('says the edits are safe and points at the phone date and time setting', () => {
+  it('says the edits are safe and points at this device date and time setting', () => {
     const flat = banner.replace(/\s+/g, ' ');
     expect(flat).toContain('Your edits are still saved in the right order.');
     expect(flat).toContain(
-      "Set the phone's date and time to automatic so due-date alerts ring on time."
+      "Set this device's date and time to automatic so due-date alerts ring on time."
     );
   });
 });
