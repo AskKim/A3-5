@@ -165,6 +165,18 @@ describe('initPwaUpdater — the worker reports back', () => {
   });
 });
 
+describe('initPwaUpdater — the desktop Tauri shell has no service worker', () => {
+  it('does not call registerSW inside the desktop-tauri shell', () => {
+    vi.stubGlobal('__TAURI_INTERNALS__', { invoke: vi.fn(async () => undefined) });
+    const register = vi.fn(() => async () => {});
+
+    initPwaUpdater(register);
+
+    expect(register).not.toHaveBeenCalled();
+    expect(getPwaUpdateState().updateAvailable).toBe(false);
+  });
+});
+
 describe('usePwaUpdateStatus — the wrappers the banner calls', () => {
   it('reports a policy change to the mounted banner', () => {
     const { result } = renderHook(() => usePwaUpdateStatus());
