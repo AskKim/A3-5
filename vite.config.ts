@@ -693,6 +693,9 @@ export default defineConfig(() => {
           globIgnores: [
             'screenshots/**',
             'social-card.png',
+            // The static privacy page is opened online from Settings and About; it is not a screen
+            // the offline app boots, so keeping it out of the precache leaves the install budget unchanged.
+            'privacy.html',
             // iOS launch plates: the system fetches one of them while the installed app starts, the
             // app itself never does, so precaching nine plate-sized PNGs would cost the install
             // budget for a picture the service worker can never serve anything from.
