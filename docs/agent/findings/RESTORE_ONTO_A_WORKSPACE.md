@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Restoring a backup onto a phone that already has a workspace
 
-**Last-Edited Timestamp:** 2026-12-14
+**Last-Edited Timestamp:** 2026-12-15
 
 ## PART 1 — FOR HUMANS
 
@@ -38,10 +38,11 @@ Here is what the preview says, in the app's own words, for each case.
 
 - Nothing is written until the confirm button is pressed. The tests prove that too.
 
-**What the refusal does not say yet.** It does not name the reason. A backup from a newer app, or
-one too old to read, gets the same `could not be read as a backup` sentence. That is honest but it
-is a dead end: the keeper cannot tell whether to update the app, find another file, or give up. Naming
-the reason is a wording decision for Kim, so this page records the gap and changes nothing.
+**What the refusal says since 2026-12-15 (commit `25880e461`).** It names the cause the code can
+prove: a file from a newer version, a file that is not a backup from this app, a damaged `.ZIP`
+archive, an older version with no upgrade path, or a vault envelope opened at this door. A cause
+the code cannot tell apart keeps `could not be read as a backup. Nothing in your workspace was
+changed.`
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -72,7 +73,7 @@ the confirm button whose label carries the mode. `handleConfirmPendingRestore`
 | --- | --- | --- |
 | "Merge Into Current Workspace", with new and matched counts | Mode from the merge door; `mergeImpact` | `previews a JSON backup and merges it on confirm` |
 | "Replace Current Workspace", with the animals that are not in the backup, and the safety-backup promise | Mode from the replace door; `replaceImpact` | `names the local animals a replace would drop, and the safety backup, before it acts` |
-| "could not be read as a backup / only half a backup. Nothing in your workspace was changed." | `describeUnreadableBackup` in `src/components/hub/backupSentences.ts` | `refuses a backup it cannot read, in the app's own words, before anything is written` and `still calls a file that starts like a backup and stops partway half a backup` |
+| "could not be read as a backup / only half a backup. Nothing in your workspace was changed." (and, since `25880e461`, the named cause: newer, older, wrong file, damaged archive or vault) | `describeUnreadableBackup` in `src/components/hub/backupSentences.ts` | `refuses a backup it cannot read, in the app's own words, before anything is written`, `still calls a file that starts like a backup and stops partway half a backup`, and `every refused backup file names its own reason` |
 
 The first and third rows had checks before this job. The replace row did not: every existing case used
 a fixture where `currentAnimalsNotInIncoming` was 0, so the one sentence that warns a keeper what
@@ -102,7 +103,7 @@ on an empty workspace, where there is nothing to lose.
   checks are untouched. The two hub catches and the wiped-recovery door pass the error they caught.
 
 - **What it does not change:** the sentence is still the app's own, and no parser text reaches a
-  keeper. What the refusal still does not do is name the reason; see the open gap below.
+  keeper. The reason-naming gap that remained was closed by `25880e461`; see below.
 
 ### What this page does not prove
 
@@ -116,10 +117,11 @@ on an empty workspace, where there is nothing to lose.
 - A restore that fails halfway through the write is a different case, covered on
   `docs/agent/findings/DURABILITY_KILL_POINTS.md`.
 
-### Open gap, for the owner
+### Gap closed, 2026-12-15
 
-The refusal sentence names no reason. The domain already writes precise sentences —
-`This backup file was written by an older version of the app (schema v1; this build reads v3 and up),
-and there is no upgrade path from it, so nothing was imported` and the newer-build sentence — and the
-hub replaces both with `could not be read as a backup`. Showing a known, app-owned reason for the two
-schema refusals would need a wording decision. This page records it; it does not change it.
+Commit `25880e461` (on `main`, ancestor of `23380296f`) added the app-owned reasons to
+`describeUnreadableBackup` in `src/components/hub/backupSentences.ts:87-108`: newer version, older
+version, wrong file, damaged archive and vault envelope.
+`src/components/__tests__/importRestorePlainSentences.test.tsx` checks them under `every refused
+backup file names its own reason`; the state page `docs/agent/state/fix-backup-directions-2026-12-14.md`
+records the 390 px browser run for a wrong file and a newer-version file.

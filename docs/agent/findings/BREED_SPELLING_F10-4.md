@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Finding: `New Zealand` and `New Zealand Red` are two breed keys (F10-4)
 
-**Last-Edited:** 2026-12-14
+**Last-Edited:** 2026-12-15
 
 ## PART 1 — FOR HUMANS
 
@@ -14,9 +14,11 @@ breed already in the herd saves as the herd's spelling (same letters, same capit
 row).
 
 What is **not** changed: the app still treats `New Zealand` and `New Zealand Red` as two different
-breeds. Whether they should be one breed is a keeper-facing choice about how this app stores a
-breed and its colour, and it needs a ruling before code changes it. The options and the evidence
-are in Part 2.
+breeds. The ruling is recorded on 2026-12-14 in `docs/decisions/decisions.json` as
+`2026-12-14-breed-alias-warns-on-the-form-first` (landed in `e427e6403`): Option C, the Add form
+warns when a typed breed is a variety of a breed already in the herd, and an alias table stays a
+later path. The warning itself is not in the source at `23380296f`; the options and evidence are
+kept in Part 2.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -50,7 +52,7 @@ are in Part 2.
 | `New Zealand Red` (imported or typed) | `New Zealand Red` (or the herd's spelling of the same key) | `New Zealand Red` — a separate key from `New Zealand` |
 | Hand-typed `new zealand red` in a herd holding `New Zealand Red` | `New Zealand Red` (herd spelling adopted on save) | Joins `New Zealand Red` |
 
-### The judgement call, left unchanged
+### The judgement call, and the ruling
 
 Should `New Zealand Red` (breed text) and `New Zealand` + variety `Red` count as one breed?
 
@@ -68,6 +70,10 @@ Should `New Zealand Red` (breed text) and `New Zealand` + variety `Red` count as
 - **Option C — warn or suggest on the form only.** When the keeper types a breed that starts with
   an existing herd breed plus a space, show the existing spelling. No data rewrite. Risk: it is a
   UX change on the Add form, not a count fix, and does not merge existing rows.
+
+**Ruling (2026-12-14, `2026-12-14-breed-alias-warns-on-the-form-first`):** Option C. The Add form
+should warn when a typed breed is a variety of a breed already in the herd; no alias table yet.
+The three options above are kept as the evidence for that ruling.
 
 Evidence that this is a judgement call, not a coding default: the ARBA list says breed `New
 Zealand` with variety `Red`; the app's own Rabbit `exampleBreeds` says breed `New Zealand Red`;

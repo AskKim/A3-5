@@ -81,6 +81,12 @@ three tracked files before the run, and the test wrote its chunks to `/tmp`, not
 `bun run verify:extraction` 0, `bun run lint` 0. Plus `npx tsc --noEmit` 0, `npm run build` 0,
 `npm run verify:chunks` PASS, `npm run verify:gates` PASS.
 
+### Result
+
+Landed on `main` as merge `4bb795297` (code `50ebe565e`, docs `b612df7c4`). The next Deploy to
+GitHub Pages run, **49444939116** on tip `2be73dd45` (which contains `4bb795297`), finished
+**success** at 02:17:37Z. The red run 49439715549 is closed.
+
 ### Waits on Kim
 
 Nothing. The deploy files were not touched, and no budget or keep-off entry changed.
