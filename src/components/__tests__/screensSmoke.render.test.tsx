@@ -117,7 +117,7 @@ describe('BreedingScreen', () => {
         onUpdateSettings={vi.fn()}
       />
     );
-    expect(screen.getByText(/Pairing & Cage-Side Logger/)).toBeTruthy();
+    expect(screen.getByText(/Pairing & Breeding Notes/)).toBeTruthy();
     expect(screen.queryByText(/Projected Kinship/)).toBeNull();
   });
 });
