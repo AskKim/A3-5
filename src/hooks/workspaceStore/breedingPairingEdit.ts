@@ -160,7 +160,7 @@ function reconcileBreedingLinkedTasks(args: {
  * Edit an existing pairing: same record id, recomputed due date and COI, and its pending linked
  * chores shifted in place. Never creates a second breeding record and never duplicates a chore.
  */
-export async function updateBreedingPairingAction(
+export default async function updateBreedingPairingAction(
   deps: BreedingDeps,
   existing: BreedingRecord,
   params: UpdateBreedingPairingParams

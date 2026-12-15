@@ -129,9 +129,6 @@ function Flow({ adapter }: { adapter: ReturnType<typeof createMemoryStorageAdapt
         onDeleteBreeding={(id) => {
           void store.deleteBreeding(id);
         }}
-        preselectedBreedingId={store.preselectedBreedingId}
-        onConsumePreselectedBreedingId={() => store.setPreselectedBreedingId(null)}
-        onUpdatePairing={(existing, params) => store.updateBreedingPairing(existing, params)}
       />
     );
   }
@@ -257,11 +254,9 @@ describe('PAIRING-EDIT-1 — edit a pairing from the hub', () => {
       breedings: [born],
       tasks: [staleTask],
     });
-    const setPreselectedBreedingId = vi.fn();
     const navigate = vi.fn();
     const store = buildDashboardStoreStub(snapshot, {
       activeSpeciesName: profile.name,
-      setPreselectedBreedingId,
     });
     render(
       <SpeciesDashboardScreen
@@ -281,7 +276,7 @@ describe('PAIRING-EDIT-1 — edit a pairing from the hub', () => {
     expect(editControl.textContent).toContain('Edit');
     expect(screen.getByRole('button', { name: /Shift 1 Post-Birth Chore/ })).toBeTruthy();
     fireEvent.click(editControl);
-    expect(setPreselectedBreedingId).toHaveBeenCalledWith(born.id);
+    expect(window.sessionStorage.getItem('pedigree:edit-pairing')).toBe(born.id);
     expect(navigate).toHaveBeenCalledWith('breeding');
   });
 });

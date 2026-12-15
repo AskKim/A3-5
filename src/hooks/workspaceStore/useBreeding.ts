@@ -125,6 +125,7 @@ interface LogBreedingParams {
   serviceFeeDirection?: ServiceFeeDirection;
   notes: string;
   autoScheduleChores: boolean;
+  editBreeding?: BreedingRecord;
   /**
    * Skip a cascaded chore an existing task already covers (same animal, same day). The calendar
    * import turns this on, so a chore the keeper already has is linked, never doubled.
@@ -176,6 +177,10 @@ export async function logBreedingAction(
   deps: BreedingDeps,
   params: LogBreedingParams
 ): Promise<boolean> {
+  if (params.editBreeding) {
+    const { default: editPairing } = await import('./breedingPairingEdit');
+    return editPairing(deps, params.editBreeding, params);
+  }
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
     if (!currentSnapshot) return false;
@@ -1032,10 +1037,6 @@ export async function deleteBreedingAction(deps: BreedingDeps, id: string): Prom
 
 export interface Breeding {
   logBreedingWithCascade: (params: LogBreedingParams) => Promise<boolean>;
-  updateBreedingPairing: (
-    existing: BreedingRecord,
-    params: UpdateBreedingPairingParams
-  ) => Promise<boolean>;
   updateBreedingOutcome: (
     existing: BreedingRecord,
     patch: BreedingOutcomePatch
@@ -1053,14 +1054,6 @@ export function useBreeding(deps: BreedingDeps): Breeding {
   const logBreedingWithCascade = useCallback(
     (params: LogBreedingParams) => logBreedingAction(deps, params),
     [deps.enqueueStoreMutation, deps.snapshot, deps.snapshotRef, deps.activeSpeciesName, deps.adapter, deps.deviceId, deps.recordOutboxOps, deps.reloadFromAdapter, deps.notify, deps.reportPersistenceFailure, deps.isOnline, deps.setPendingCalendarSync, deps.nowIsoUtc, deps.allocateNextLogicalCounter]
-  );
-
-  const updateBreedingPairing = useCallback(
-    async (existing: BreedingRecord, params: UpdateBreedingPairingParams) => {
-      const { updateBreedingPairingAction } = await import('./breedingPairingEdit');
-      return updateBreedingPairingAction(deps, existing, params);
-    },
-    [deps.enqueueStoreMutation, deps.snapshot, deps.snapshotRef, deps.activeSpeciesName, deps.adapter, deps.deviceId, deps.nextEntityRev, deps.recordOutboxOps, deps.reloadFromAdapter, deps.notify, deps.reportPersistenceFailure, deps.nowIsoUtc, deps.allocateNextLogicalCounter]
   );
 
   const updateBreedingOutcome = useCallback(
@@ -1096,7 +1089,6 @@ export function useBreeding(deps: BreedingDeps): Breeding {
 
   return {
     logBreedingWithCascade,
-    updateBreedingPairing,
     updateBreedingOutcome,
     // The Breeding route reads the file; this only writes the litters it planned.
     saveImportedBreedings: async (records: BreedingRecord[]) => {

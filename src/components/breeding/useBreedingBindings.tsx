@@ -109,11 +109,8 @@ export interface BreedingScreenProps {
     notes: string;
     autoScheduleChores: boolean;
     suppressStatusMessage?: boolean;
+    editBreeding?: BreedingRecord;
   }) => Promise<boolean | void> | void;
-  onUpdatePairing?: (
-    existing: BreedingRecord,
-    params: BreedingPairingSubmitParams
-  ) => Promise<boolean | void> | void;
   onSaveImportedBreedings?: (records: import('../../domain/models').BreedingRecord[]) => Promise<void>;
   onUpdateOutcome: (
     existing: BreedingRecord,
@@ -144,8 +141,6 @@ export interface BreedingScreenProps {
   onDeleteBreeding: (id: string) => void;
   preselectedGrowthAnimalIds?: string[] | null;
   onConsumePreselectedGrowthAnimalIds?: () => void;
-  preselectedBreedingId?: string | null;
-  onConsumePreselectedBreedingId?: () => void;
   onSaveTargetWeightCurve?: (
     speciesId: string,
     curve: TargetWeightPoint[]
@@ -197,7 +192,6 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     settings,
     onGoToHerd,
     onLogBreeding,
-    onUpdatePairing,
     onUpdateOutcome,
     onRecalculatePostBirthTasks,
     onDeleteBreeding,
@@ -206,8 +200,6 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     onSaveImportedBreedings,
     onSaveTargetWeightCurve,
     onUpdateSettings,
-    preselectedBreedingId,
-    onConsumePreselectedBreedingId,
   } = props;
 
   const { speciesProfile, animals, herdById, breedings, tasks, shows } = activeData;
@@ -375,31 +367,26 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     setAutoCascade(true);
   }, [males.length, females.length]);
 
-  const consumedPreselectedBreedingRef = useRef<string | null>(null);
+  const consumedPreselectedBreedingRef = useRef(false);
   useEffect(() => {
-    if (!preselectedBreedingId) {
-      consumedPreselectedBreedingRef.current = null;
-      return;
+    if (consumedPreselectedBreedingRef.current) return;
+    consumedPreselectedBreedingRef.current = true;
+    let targetId: string | null = null;
+    try {
+      targetId = window.sessionStorage.getItem('pedigree:edit-pairing');
+      if (targetId) window.sessionStorage.removeItem('pedigree:edit-pairing');
+    } catch {
+      // Blocked storage: no pairing target; the breeding page opens at the top as before.
+      targetId = null;
     }
-    if (consumedPreselectedBreedingRef.current === preselectedBreedingId) return;
-    consumedPreselectedBreedingRef.current = preselectedBreedingId;
-    const target = breedings.find((b) => b.id === preselectedBreedingId);
-    if (target) {
-      loadPairingIntoLogger(target);
-      if (
-        loggerSectionRef.current &&
-        typeof loggerSectionRef.current.scrollIntoView === 'function'
-      ) {
-        loggerSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+    if (!targetId) return;
+    const target = breedings.find((b) => b.id === targetId);
+    if (!target) return;
+    loadPairingIntoLogger(target);
+    if (loggerSectionRef.current && typeof loggerSectionRef.current.scrollIntoView === 'function') {
+      loggerSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-    onConsumePreselectedBreedingId?.();
-  }, [
-    preselectedBreedingId,
-    breedings,
-    loadPairingIntoLogger,
-    onConsumePreselectedBreedingId,
-  ]);
+  }, [breedings, loadPairingIntoLogger]);
 
   useEffect(() => {
     if (editingPairingId && !breedings.some((b) => b.id === editingPairingId)) {
@@ -771,11 +758,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
         suppressStatusMessage: true,
       };
       if (editingPairing) {
-        if (!onUpdatePairing) {
-          result = false;
-          return;
-        }
-        const updated = await onUpdatePairing(editingPairing, params);
+        const updated = await onLogBreeding({ ...params, editBreeding: editingPairing });
         result = updated === false ? false : true;
         return;
       }

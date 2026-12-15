@@ -24,7 +24,6 @@ export const breedingRoute = {
       activeData={activeSpeciesData}
       settings={snapshot.settings}
       onLogBreeding={(params) => store.logBreedingWithCascade(params)}
-      onUpdatePairing={(existing, params) => store.updateBreedingPairing(existing, params)}
       onUpdateOutcome={(existing, patch) => store.updateBreedingOutcome(existing, patch)}
       onSaveImportedBreedings={(records) => store.saveImportedBreedings(records)}
       onGoToHerd={() => navigate('herd')}
@@ -36,8 +35,6 @@ export const breedingRoute = {
       }}
       preselectedGrowthAnimalIds={store.preselectedGrowthAnimalIds}
       onConsumePreselectedGrowthAnimalIds={() => store.setPreselectedGrowthAnimalIds(null)}
-      preselectedBreedingId={store.preselectedBreedingId}
-      onConsumePreselectedBreedingId={() => store.setPreselectedBreedingId(null)}
       onSaveTargetWeightCurve={store.updateSpeciesTargetWeightCurve}
       onOpenGrowthLab={() => navigate('growth')}
       onUpdateSettings={(patch, options) => {

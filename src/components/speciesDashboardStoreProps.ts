@@ -87,7 +87,6 @@ export type SpeciesDashboardStore = Pick<
   | 'locateConflictsInHerd'
   | 'migrateAnimalsSpecies'
   | 'moveSpeciesHubBlock'
-  | 'setPreselectedBreedingId'
   | 'recalculateBreedingPostBirthTasks'
   | 'reconcileP2pOutboxOps'
   | 'reorderSpeciesHubBlocks'

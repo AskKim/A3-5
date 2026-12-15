@@ -26,12 +26,11 @@ runtime break. `src/hooks/__tests__/storeContract.test.ts` freezes the key set;
 
 ## Current
 
-- Keys: 210
-- SHA-256: ec994e837c767e12494ab2f32eb8801c9da44eff728497588dd44f5476f2d91b
+- Keys: 207
+- SHA-256: 09ac1ca94509e464859cf2215d42bd4f428211affef6430f0f1532e34f5272d0
 
 ## Changelog
 
-- 2026-12-15 · 210 keys · PAIRING-EDIT-1: `updateBreedingPairing` lets the pairing logger edit an existing breeding record and reconcile its linked chores; `preselectedBreedingId` and `setPreselectedBreedingId` carry a hub pairing row into the breeding page so it lands with that pairing open. Nothing removed; snapshot, count and hash move together. · sha256:ec994e837c76
 - 2026-12-14 · 207 keys · `forgetPhoto` joins the surface with the photo release landing (`55f0fd6a1`): when the keeper leaves a profile, the herd screen drops that animal's photo payloads, and the cache lives inside the store hook, so the screen reaches the key through `HerdScreenStore` — a `Pick` of this surface, and the only door that carries it. Bea's ruling of 2026-12-14 05:47 CST allows it there. Nothing removed, and the snapshot was left behind until this line. · sha256:09ac1ca94509
 - 2026-12-13 · 206 keys · `storageStressAdapter` leaves the surface again: the Admin Storage Stress page reads the open adapter through `src/storage/activeWorkspaceAdapter` from its own port, so boot pays one handle instead of a store key. The count returns to `main`'s 206 and the hash above is that key set · sha256:2befc16170ca
 - 2026-12-13 · 207 keys · `storageStressAdapter` from the Admin Storage Stress tool and `saveImportedBreedings` plus the `coldStoreBundles` rename from `main` meet in one key set after merging `main` into that branch: both sides kept, nothing removed, and the snapshot, the count and this hash move together · sha256:6f86fc332ebd

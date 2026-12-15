@@ -50,7 +50,6 @@ export function buildDashboardStoreStub(
     seedSpeciesSampleData: vi.fn(),
     setHighlightedCageId: vi.fn(),
     setHighlightedTaskId: vi.fn(),
-    setPreselectedBreedingId: vi.fn(),
     syncOperations: [],
     togglePinSpeciesLanding: vi.fn(),
     toggleTaskCompleted: vi.fn(),
