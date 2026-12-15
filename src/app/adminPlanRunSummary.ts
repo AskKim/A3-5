@@ -158,9 +158,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Record which shape findings a gate can prove and which need an owner, so the next run repeats only the safe kind.",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 6,
-    claimedBy: "c8d7720",
-    claimState: "quiet",
+    openSteps: 5,
+    claimedBy: null,
+    claimState: "free",
   },
   {
     name: "workorder-test-signals-and-fixtures",

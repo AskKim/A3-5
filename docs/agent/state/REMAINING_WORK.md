@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **17 open plan files, 141 open rows (50 `[DONE]`, 4 `[OWNER]`), 0 claimed, 2 quiet** of 17 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **17 open plan files, 140 open rows (51 `[DONE]`, 4 `[OWNER]`), 0 claimed, 1 quiet** of 17 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -73,11 +73,11 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 1. Holds
 
-No plan file carries a live `claimed_by:` on this tip. 2 quiet claims are scored free: `workorder-spaghetti-shape-residuals` (`c8d7720`), `workorder-unreachable-screens` (`c8d7720`).
+No plan file carries a live `claimed_by:` on this tip. 1 quiet claim is scored free: `workorder-unreachable-screens` (`c8d7720`).
 
 ## 2. Open plans
 
-**17 plan files are open: 11 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 15 are free to claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**17 plan files are open: 11 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 16 are free to claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
@@ -88,7 +88,7 @@ No plan file carries a live `claimed_by:` on this tip. 2 quiet claims are scored
 | `workorder-keeper-budget-direction` | 2 | A chat quoting a bundle number names the direction it came from, and the keeper ceilings are measured somewhere a landing cannot pass a red… | free |
 | `workorder-mvp-transfer-importers-and-photos` | 3 | A keeper can send a whole workspace, one animal or a QR handoff, can bring in calendar and CSV records, runs on a phone whose tier decides… | free |
 | `workorder-pedigree-parent-path-and-arba-wording` | 2 | An empty pedigree says where a parent is set, and the ARBA blocker heading says what it blocks instead of reading as an error. | free |
-| `workorder-spaghetti-shape-residuals` | 6 (1 `[DONE]`) | Record which shape findings a gate can prove and which need an owner, so the next run repeats only the safe kind. | quiet claim `c8d7720`, scored free |
+| `workorder-spaghetti-shape-residuals` | 5 (2 `[DONE]`) | Record which shape findings a gate can prove and which need an owner, so the next run repeats only the safe kind. | free |
 | `workorder-test-signals-and-fixtures` | 27 | Every test that waits on visible text after a write waits on the signal that write produces, and every test data set can be exported and… | free |
 | `workorder-unreachable-screens` | 3 (6 `[DONE]`) | Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, land or retract… | quiet claim `c8d7720`, scored free |
 | `workorder-windows-installer` | 16 (1 `[OWNER]`) | Build a Tauri v2 Windows installer (.exe / .msi / portable zip) in desktop-wrapper/ that serves the existing built PWA unchanged, in three… | free, 1 `[OWNER]` row(s) |
@@ -108,7 +108,7 @@ counted above and are not listed in the table.
 
 ## 3. Quiet claims
 
-A quiet claim is a claim whose heartbeat is older than the 8-hour window, so `verify:plans` scores it free and `claim` will adopt it. On this tip: `workorder-spaghetti-shape-residuals` (`c8d7720`), `workorder-unreachable-screens` (`c8d7720`).
+A quiet claim is a claim whose heartbeat is older than the 8-hour window, so `verify:plans` scores it free and `claim` will adopt it. On this tip: `workorder-unreachable-screens` (`c8d7720`).
 
 <!-- generated:remaining-work:queue:end -->
 
