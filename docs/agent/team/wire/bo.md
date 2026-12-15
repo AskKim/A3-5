@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 19:55 CST — bo
+
+- Did: Settled the dev preview precache count: it is 132, not the 134 the devPreview block recorded and not 133. Lowered devPreview.precacheEntries 134 to 132 in scripts/chunk-budget.json with a precacheEntriesReason, left precacheKiB at 4439 and raised nothing. Rebuilt 8bd4b97f5 (the commit that wrote 134) and it makes 134 entries, so the record was true then; rebuilt origin/main 084655997 and it makes 132. Two entries left: import-export/index.html, excluded by 2a23169d9, and one net entry from the chunk set moving (hidden modules out, new lazy chunks in, deviceCapabilityDetector now two chunks). MEASURING.md's printed ceiling line now shows 132; state page docs/agent/state/precache-count-132-2026-12-15.md.
+- Ref: Commit a765c42af. Proof: npm run verify:bundle-budget dev preview 132 entries / 4397 KiB of the 134 / 4439 ceiling before the edit and of the 132 / 4439 ceiling after, keeper 130 / 4391 of 132 / 4488 both times; npm run build prints precache 130 entries; npx tsc --noEmit clean; npm run verify:gates PASS. No gate, allowlist, prompt, scorecard, deploy file or keep-off entry touched.
+- Do not repeat: Kim: nothing from her for this landing. Two things recorded and not fixed: the build emits deviceCapabilityDetector as two chunks and both are precached; the devPreview chunkCount record (118 against 117 measured) and boot record (29 against 26) still carry slack and were left alone.
+
 ### 2026-12-14 19:52 CST — bo
 
 - Did: Fixed keeper-walk finding 5 (the sample and import first screens): the sample banner now carries one door, 'Open {species} herd', at y 243, and the import hub brings the chosen section into view so 'Merge (.JSON / .ZIP)' sits at y 392, both measured at 390 x 844 (innerHeight 844 read back); before: sample had only 'Remove sample data' at 243 with 'Open Hub' at 997, import's first door was at 1155; commit 0391d7301; red-first tests in the Home and hub render suites; entry chunk 380,907 B before and after (+379 B SampleDataNotice, +127 B ImportExportHubScreen, +29 B HomeSpeciesScreen); one new label 'Open {species} herd' is a proposal for Kim
