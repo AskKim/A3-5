@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 12:40 CST — bo
+
+- Did: Did idle job 23 (Tier A, look-and-record): one thing, two names across the keeper build at 390x844 and 1280x900 on production build 7cbbf5dd; found 17 pairs, worst Archived (282) vs Active hides 282 retired. vs Retired . Archived (Pedigree Retained) vs Sold/Deceased/Cull; wrote findings page, 34 screenshots, docs README row; no code, gate, ceiling or count changed
+- Ref: Ref: findings page docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-15.md; screenshots docs/agent/state/one-thing-two-names-2026-12-15/ (34 PNGs at 390x844 and 1280x900); every copy choice left to the owner
+- Do not repeat: Do not repeat: this pair sweep; no word decided, no code changed; hidden modules and unprovoked dialogs were read from source only
+
 ### 2026-12-15 11:30 CST — bo
 
 - Did: Cleared red origin/main at 1f7e23b5e (same failure as run 49600031376 on 7a003bec9): the service worker test 'answers a screen with the precached landing shell when its page is not precached' used hidden growth as a visible screen after HIDE-GROWTH-1 (246bd3f0f); commit 615f5a4a0 repoints the example to active herd with all assertions, the 200 status and landing-shell fallback kept, and no source code changed. State page docs/agent/state/red-main-service-worker-growth-2026-12-15.md and its docs/README.md row in 14437aded.
