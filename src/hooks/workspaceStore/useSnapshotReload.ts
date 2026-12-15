@@ -76,6 +76,7 @@ export interface SnapshotReloadDeps {
   refreshStorageStatus: () => unknown;
   refreshVaultAndColdStore: () => Promise<void>;
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
+  notify: (message: string) => void;
 }
 
 export interface SnapshotReload {
@@ -115,6 +116,14 @@ export function reconcileReloadSelections(
   };
 }
 
+export async function syncStaleAndReload(
+  adapter: { syncFromPersistedStorageIfStale?: () => Promise<boolean> },
+  reload: () => Promise<void>
+): Promise<void> {
+  const sync = adapter.syncFromPersistedStorageIfStale;
+  if (sync && (await sync.call(adapter).catch(() => false))) await reload();
+}
+
 export function useSnapshotReload(deps: SnapshotReloadDeps): SnapshotReload {
   const {
     isLoading,
@@ -140,6 +149,7 @@ export function useSnapshotReload(deps: SnapshotReloadDeps): SnapshotReload {
     refreshStorageStatus,
     refreshVaultAndColdStore,
     enqueueStoreMutation,
+    notify,
   } = deps;
 
   const reloadFromAdapter = useCallback(async () => {
@@ -219,9 +229,10 @@ export function useSnapshotReload(deps: SnapshotReloadDeps): SnapshotReload {
   useEffect(() => {
     if (isLoading) return;
     return subscribeCrossTabDbCommits(() => {
+      notify('Another tab changed the data.');
       void enqueueStoreMutation(() => reloadFromAdapterSilently());
     });
-  }, [isLoading, enqueueStoreMutation, reloadFromAdapterSilently]);
+  }, [isLoading, enqueueStoreMutation, notify, reloadFromAdapterSilently]);
 
   // One database owner, one change event. After every committed save or clear, whoever wrote it,
   // the open workspace re-reads the same copy, so Clear, Detonate, the Herd screen and the stress
@@ -252,12 +263,7 @@ export function useSnapshotReload(deps: SnapshotReloadDeps): SnapshotReload {
         if (isLoading) return;
         const adapter = adapterRef.current;
         if (!adapter?.syncFromPersistedStorageIfStale) return;
-        void enqueueStoreMutation(async () => {
-          const updated = await adapter.syncFromPersistedStorageIfStale!();
-          if (updated) {
-            await reloadFromAdapterSilently();
-          }
-        });
+        void enqueueStoreMutation(() => syncStaleAndReload(adapter, reloadFromAdapterSilently));
       },
     });
   }, [

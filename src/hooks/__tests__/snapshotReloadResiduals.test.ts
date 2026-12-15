@@ -102,6 +102,7 @@ interface Harness {
     refreshStorageStatus: ReturnType<typeof vi.fn>;
     refreshVaultAndColdStore: ReturnType<typeof vi.fn>;
     enqueueStoreMutation: ReturnType<typeof vi.fn>;
+    notify: ReturnType<typeof vi.fn>;
     loadSnapshot: ReturnType<typeof vi.fn>;
   };
   photoCache: BoundedPhotoDataCache;
@@ -130,6 +131,7 @@ function makeHarness(over: { adapter?: StorageAdapter | null; fresh?: WorkspaceS
     refreshStorageStatus: vi.fn(() => 'ok'),
     refreshVaultAndColdStore: vi.fn(async () => undefined),
     enqueueStoreMutation: vi.fn(async (task: () => Promise<unknown>) => task()),
+    notify: vi.fn(),
     loadSnapshot,
   };
 
@@ -157,6 +159,7 @@ function makeHarness(over: { adapter?: StorageAdapter | null; fresh?: WorkspaceS
     refreshStorageStatus: spies.refreshStorageStatus,
     refreshVaultAndColdStore: spies.refreshVaultAndColdStore,
     enqueueStoreMutation: spies.enqueueStoreMutation as unknown as SnapshotReloadDeps['enqueueStoreMutation'],
+    notify: spies.notify,
   };
 
   return { deps, spies, photoCache, ancestorCache, coldKeys };
@@ -283,6 +286,7 @@ describe('reloadFromAdapterSilently', () => {
     });
 
     expect(h.spies.enqueueStoreMutation).toHaveBeenCalledTimes(1);
+    expect(h.spies.notify).toHaveBeenCalledWith('Another tab changed the data.');
     expect(h.spies.loadSnapshot).toHaveBeenCalledTimes(1);
   });
 
