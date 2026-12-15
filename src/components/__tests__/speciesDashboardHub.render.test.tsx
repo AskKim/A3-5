@@ -25,7 +25,7 @@ import type {
   BreedingRecord,
   SpeciesProfile,
 } from '../../domain/models';
-import { todayDateIso } from '../../domain/models';
+import { formatReadableDate, todayDateIso } from '../../domain/models';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 
 // `feed`, `shows` and `healthReference` are switched off in the shipped build; these cases exercise
@@ -512,18 +512,116 @@ describe('SpeciesDashboardScreen chore list', () => {
 });
 
 describe('SpeciesDashboardScreen breeding chore shortcuts', () => {
-  it('records palpation outcomes straight from the chore row', async () => {
+  it('asks for a palpation result instead of completing the chore silently', () => {
     const handlers = renderHub();
 
     const palpationRow = document.getElementById(`pedigree-task-${palpationTask.id}`);
     if (!palpationRow) throw new Error('palpation row missing');
 
-    fireEvent.click(within(palpationRow).getByRole('button', { name: 'Palpated +' }));
+    fireEvent.click(within(palpationRow).getByRole('button', { name: 'Palpate' }));
+
+    expect(handlers.completeBreedingTaskWithOutcome).not.toHaveBeenCalled();
+    const choice = within(palpationRow).getByRole('group', { name: 'Palpation result' });
+    expect(within(choice).getByRole('button', { name: 'Probably pregnant' })).toBeTruthy();
+    expect(within(choice).getByRole('button', { name: 'Probably not' })).toBeTruthy();
+    expect(within(choice).getByRole('button', { name: 'Unsure' })).toBeTruthy();
+    expect(within(choice).getByRole('button', { name: 'Cancel' })).toBeTruthy();
+    expect(within(choice).getByRole('button', { name: 'Dismiss' })).toBeTruthy();
+  });
+
+  it('saves the chosen palpation result with the date and keeps the row done with Undo', async () => {
+    const handlers = renderHub();
+    handlers.completeBreedingTaskWithOutcome.mockResolvedValue(true);
+
+    const palpationRow = document.getElementById(`pedigree-task-${palpationTask.id}`);
+    if (!palpationRow) throw new Error('palpation row missing');
+
+    fireEvent.click(within(palpationRow).getByRole('button', { name: 'Palpate' }));
+    fireEvent.click(within(palpationRow).getByRole('button', { name: 'Probably pregnant' }));
+
     await waitFor(() =>
       expect(handlers.completeBreedingTaskWithOutcome).toHaveBeenCalledWith(palpationTask, {
-        kind: 'palpated_positive',
+        kind: 'palpation_recorded',
+        result: 'Probably pregnant',
+        dateIso: todayDateIso(),
+        suppressStatusMessage: true,
       })
     );
+
+    await waitFor(() =>
+      expect(within(palpationRow).getByRole('button', { name: /^Mark / }).getAttribute('aria-pressed')).toBe(
+        'true'
+      )
+    );
+    expect(within(palpationRow).queryByRole('group', { name: 'Palpation result' })).toBeNull();
+    expect(palpationRow.textContent).toContain('Done');
+    expect(
+      within(palpationRow).getByRole('button', { name: new RegExp(`Undo ${palpationTask.title}`) })
+    ).toBeTruthy();
+    const notice = await within(palpationRow).findByRole('status');
+    expect(notice.textContent).toContain('Probably pregnant');
+    expect(notice.textContent).toContain(formatReadableDate(todayDateIso()));
+    expect(notice.getAttribute('data-notice-tone')).toBe('success');
+  });
+
+  it('leaves the chore open when the palpation choice is cancelled', () => {
+    const handlers = renderHub();
+
+    const palpationRow = document.getElementById(`pedigree-task-${palpationTask.id}`);
+    if (!palpationRow) throw new Error('palpation row missing');
+
+    fireEvent.click(within(palpationRow).getByRole('button', { name: 'Palpate' }));
+    fireEvent.click(within(palpationRow).getByRole('button', { name: 'Cancel' }));
+
+    expect(within(palpationRow).queryByRole('group', { name: 'Palpation result' })).toBeNull();
+    expect(handlers.completeBreedingTaskWithOutcome).not.toHaveBeenCalled();
+    expect(palpationRow.textContent).not.toContain('Done');
+    expect(
+      within(palpationRow).getByRole('button', { name: /^Complete / }).getAttribute('aria-pressed')
+    ).toBe('false');
+  });
+
+  it('shows an existing palpation result and lets the keeper change it', async () => {
+    const handlers = renderHub({
+      activeData: {
+        ...hubActiveData,
+        breedings: [
+          { ...breeding, palpationResult: 'Probably pregnant', palpationDateIso: '2026-12-10' },
+        ],
+      },
+    });
+    handlers.completeBreedingTaskWithOutcome.mockResolvedValue(true);
+
+    const breedingsSection = blockSection(/Upcoming .* & Active Pairings/);
+    expect(breedingsSection.textContent).toContain('Probably pregnant');
+    expect(breedingsSection.textContent).toContain(formatReadableDate('2026-12-10'));
+
+    const palpationRow = document.getElementById(`pedigree-task-${palpationTask.id}`);
+    if (!palpationRow) throw new Error('palpation row missing');
+    expect(palpationRow.textContent).toContain('Probably pregnant');
+
+    fireEvent.click(within(palpationRow).getByRole('button', { name: 'Palpate' }));
+    const choice = within(palpationRow).getByRole('group', { name: 'Palpation result' });
+    expect(choice.textContent).toContain('Probably pregnant');
+    fireEvent.click(within(choice).getByRole('button', { name: 'Probably not' }));
+
+    await waitFor(() =>
+      expect(handlers.completeBreedingTaskWithOutcome).toHaveBeenCalledWith(palpationTask, {
+        kind: 'palpation_recorded',
+        result: 'Probably not',
+        dateIso: todayDateIso(),
+        suppressStatusMessage: true,
+      })
+    );
+    const notice = await within(palpationRow).findByRole('status');
+    expect(notice.textContent).toContain('Probably not');
+    expect(notice.textContent).toContain('was Probably pregnant');
+  });
+
+  it('records a missed pairing from the palpation row', async () => {
+    const handlers = renderHub();
+    const palpationRow = document.getElementById(`pedigree-task-${palpationTask.id}`);
+    if (!palpationRow) throw new Error('palpation row missing');
 
     fireEvent.click(within(palpationRow).getByRole('button', { name: 'Missed / Open' }));
     await waitFor(() =>
