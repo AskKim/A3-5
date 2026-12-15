@@ -131,8 +131,12 @@ export function workspace(): {
   return { activeData, settings, snapshot };
 }
 
-export function renderEconomics() {
-  const { activeData, settings } = workspace();
+export function renderEconomics(overrides: { youthProjectBooks?: YouthProjectBook[] } = {}) {
+  const base = workspace();
+  const settings = base.settings;
+  const activeData: ActiveSpeciesData = overrides.youthProjectBooks
+    ? { ...base.activeData, youthProjectBooks: overrides.youthProjectBooks }
+    : base.activeData;
   const spies = {
     onBackToHub: vi.fn(),
     onOpenAnimal: vi.fn(),

@@ -714,7 +714,7 @@ describe('EconomicsLedgerScreen residuals', () => {
     const withBook: typeof activeData = { ...activeData, youthProjectBooks: [book] };
     setSandboxModuleOverride('youth-4h-books', 'active');
     renderLedger({ activeData: withBook });
-    fireEvent.click(screen.getByRole('tab', { name: /4-H \/ FFA Project Books/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /4-H Project Books/i }));
     expect(document.body.textContent).toMatch(/Meat Pen 2026/);
 
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }));

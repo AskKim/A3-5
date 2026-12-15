@@ -207,7 +207,7 @@ export function EconomicsHeaderBar({
         className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5"
       >
         <Plus className="w-4 h-4" aria-hidden="true" />
-        New 4-H / FFA Book
+        New Project Book
       </button>
     )}
   </div>
@@ -283,7 +283,7 @@ export function EconomicsHeaderBar({
     }`}
   >
     <GraduationCap className="w-4 h-4" aria-hidden="true" />
-    4-H / FFA Project Books ({visibleYouthBooks.length})
+    {youthBooksLabel} Project Books ({visibleYouthBooks.length})
   </button>
   )}
 
