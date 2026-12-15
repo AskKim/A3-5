@@ -998,14 +998,15 @@ export default defineConfig(() => {
                 priority: 12,
               },
               {
-                // The shared typeable picker, its placement helper and the species breed table it
-                // offers: one module graph imported by both the herd animal editor and Bench Quick
-                // Add. Left alone rolldown made each new shared module its own chunk (`BreedPicker`
-                // and `arbaBreeds`), pushing the audit build two chunks over its ceiling; grouping
-                // them with the combobox utility chunk the picker already imports keeps one lazy
-                // chunk for one picker behaviour, with no boot or release chunk added.
+                // The shared typeable pickers, their placement helper and the species breed table
+                // the Breed picker offers: one module graph shared by the herd animal editor, Bench
+                // Quick Add and the parent picker. Left alone rolldown made each new shared module
+                // its own chunk (`BreedPicker` and `arbaBreeds`), pushing the audit build two chunks
+                // over its ceiling; grouping them with the combobox utility chunk the picker
+                // already imports keeps one lazy chunk for the combobox behaviour, with no boot
+                // chunk added and no new static edge for BenchScreen.
                 name: 'comboboxNav',
-                test: /[\\/]src[\\/](?:utils[\\/](?:comboboxNav|comboboxListPlacement)\.ts|components[\\/]BreedPicker\.tsx|domain[\\/]arbaBreeds\.ts)$/,
+                test: /[\\/]src[\\/](?:utils[\\/](?:comboboxNav|comboboxListPlacement)\.ts|components[\\/](?:BreedPicker|SearchableParentPicker)\.tsx|domain[\\/]arbaBreeds\.ts)$/,
                 includeDependenciesRecursively: false,
                 priority: 13,
               },
