@@ -100,7 +100,7 @@ rewritten; a newer report is a new page.
 | [`WHAT_AN_ASSISTANT_CAN_DO.md`](./rules/WHAT_AN_ASSISTANT_CAN_DO.md) | What an assistant can do without spending agent hours: read the whole repo, commit files to a branch through the GitHub app, open the preview in a cloud browser and read or click it — with what none of the three buys (a write to `main`, the live deploy, the owner's answer). |
 | [`WORKER_UPDATE.md`](./rules/WORKER_UPDATE.md) | `npm run check:worker-update`: builds two versions, serves the first, then the second at the same address, and says whether a reload picks the new build up, whether the old one stays in the cache, which build opens the deep links offline, and what a first visit does when the worker cannot install. Not in the gates, and why. |
 | [`WORK_ORDER_PROTOCOL.md`](./rules/WORK_ORDER_PROTOCOL.md) | The startup `PLANS:` check, handoff YAML schema, decision-ledger milestone, resume and clear rules. |
-| [`ASSISTANT_ROUND.md`](./rules/ASSISTANT_ROUND.md) | The `AR:` and `WO:` assistant-round reply shapes: when the owner-facing block is dropped and how a `WO:` round replies. |
+| [`ASSISTANT_ROUND.md`](./rules/ASSISTANT_ROUND.md) | The brief rule that briefs vary what shape of work they ask for, then the `AR:` and `WO:` assistant-round reply shapes: when the owner-facing block is dropped and how a `WO:` round replies. |
 
 ### findings/ — one page per area, proved and kept
 

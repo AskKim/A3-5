@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 04:53 CST — bo (chat: 2c32a485)
+
+- Did: Added the brief-variety rule (lesson 2): ### Vary what briefs ask for at the top of PART 2 in docs/agent/rules/ASSISTANT_ROUND.md, a one-line pointer in the reply-shape block of docs/agent/rules/AGENT_READING_MAP.md before section 1, and one line in docs/agent/MEMORY_JOGGER.md; added scripts/verify-brief-variety.ts wired as verify:brief-variety in package.json, scripts/gates.json, .github/workflows/ci.yml and scripts/README.md; regenerated KNOWLEDGE_BASE.md; state page docs/agent/state/brief-variety-2026-12-15.md. Lesson 1/11 not done: the lessons page is archived at docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md, holds 9 numbered lessons and no lesson 11.
+- Ref: Red-first scratch copies (rule heading renamed, map pointer and jogger line removed) failed 3 problems exit 1; real tree verify:brief-variety PASS exit 0; npx tsc --noEmit exit 0; npm run build exit 0; verify:chunks PASS (108 chunks, 620 edges, 0 cycles); verify:gates PASS; audit:docs -- --check 0 findings; commit d2232d4c4 on branch freebuff/2c32a485ac712d343f17dace; main tip 0cf29a9c8 CI run 49521112780 was in progress when checked.
+- Do not repeat: Main tip CI must turn green before this branch lands through the Merge Train; no app source, prompt, scorecard, deploy file, budget or keep-off list touched.
+- Chat: 2c32a485
 ### 2026-12-15 04:39 CST — bo
 
 - Did: Fixed finding 1 of the Tasks and reminders walk: Settings, the alarm tick label and the save and export toasts now say the app makes a calendar event with an alarm and that the alarm rings only once the file is imported or Google Calendar is connected; removed the finished register row copy-reminder-firing-promise, wrote docs/agent/state/fix-reminder-copy-2026-12-15.md, and saved 390x844 and 1280x900 screenshots under docs/agent/state/.
