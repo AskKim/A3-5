@@ -18,6 +18,13 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 21:02 CST — bo (chat: c8c703f)
+
+- Did: U5 of workorder-unreachable-screens — gave the Judge's Notebook a Rabbit Hub door whenever the judge module is on, including default settings and no judging records. The empty-species card and both pulse-strip tiles now gate only on isAppRouteEnabled('judge'); clicking opens the screen's own activation page with the Enable button.
+- Ref: Commit 970517f42. Added default-settings tests in componentsScreenPanelsResiduals.test.tsx and speciesPulseStrip.render.test.tsx; updated AUDIT_BUILD_SCREENS.md. Audit build walked at 390 and 1280: door shown on empty and seeded hub, scrollWidth=clientWidth, no page errors. Release assets −291 B; boot stayed 26 chunks / 1196 KiB.
+- Do not repeat: Waits on Kim: U4 still needs a recorded keeper browser walk of Storage Stress at 390 and 1280 with verify:chunks passing; V1 waits for the 0.1.0-alpha.3 tag.
+- Chat: c8c703f
+
 ### 2026-12-14 20:47 CST — bo
 
 - Did: Fixed the stale newer-version backup refusal assertion in importExportHubBackupRestore.render.test.tsx. The sentence 25880e461 added names the file, the schema gap and the update step, which is the clearer refusal the walk asked for; the test now pins that sentence, keeps the untouched-workspace and no-write checks, and rejects the old generic wording. Commit d542a177e, state page b3495d098.

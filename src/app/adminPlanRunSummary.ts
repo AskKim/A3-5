@@ -23,9 +23,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plan files in `docs/plans/`. */
   totalPlans: 17,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 1,
+  claimedNow: 0,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 16,
+  freePlans: 17,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
@@ -176,9 +176,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, land or retract the miss…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 3,
-    claimedBy: "c8c703f",
-    claimState: "claimed",
+    openSteps: 2,
+    claimedBy: null,
+    claimState: "free",
   },
   {
     name: "workorder-windows-installer",
