@@ -212,6 +212,7 @@ describe('saving a litter outcome without the optional fields', () => {
       ultrasoundResult: 'Positive',
       ultrasoundFetalCount: 5,
       ultrasoundProjectedDueIso: '2026-01-30',
+      weanedDateIso: '2026-02-15',
       litterWeightMilestones: [],
     });
 
@@ -233,6 +234,7 @@ describe('saving a litter outcome without the optional fields', () => {
     expect(saved.ultrasoundResult).toBe('Positive');
     expect(saved.ultrasoundFetalCount).toBe(5);
     expect(saved.ultrasoundProjectedDueIso).toBe('2026-01-30');
+    expect(saved.weanedDateIso).toBe('2026-02-15');
     expect(adapter.saveAnimalsBatch).not.toHaveBeenCalled();
     expect(deps.notify).toHaveBeenCalledWith('Litter outcome saved.');
   });

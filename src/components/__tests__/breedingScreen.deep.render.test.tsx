@@ -477,11 +477,10 @@ describe('BreedingScreen pairing logger', () => {
     expect(picker.className).not.toContain('terracotta');
   });
 
-  it('hides the fee controls while economics is off and posts a fee typed before it was hidden', async () => {
+  it('keeps the stud / service fee on the pairing logger with economics off and posts it', async () => {
     const onLogBreeding = vi.fn(async (_params: LogParams): Promise<boolean> => true);
-    setSandboxModuleOverride('economics', 'active');
+    // economics ships hidden in the keeper build; the fee stays where the breeding is logged.
     renderScreen({ onLogBreeding });
-    // A typed fee still posts only from a complete pair: choose both parents first.
     fireEvent.change(screen.getByLabelText(`Sire (${profile.maleLabel})`), {
       target: { value: sire.id },
     });
@@ -492,13 +491,6 @@ describe('BreedingScreen pairing logger', () => {
       target: { value: 'earned' },
     });
     fireEvent.change(screen.getByLabelText('Fee Amount (USD)'), { target: { value: '40' } });
-
-    act(() => setSandboxModuleOverride('economics', 'hidden'));
-    expect(screen.queryByLabelText('Stud or service fee direction')).toBeNull();
-    expect(screen.queryByLabelText('Fee Amount (USD)')).toBeNull();
-    // The module is hidden, so no sentence may name its switch: a keeper cannot reach it.
-    expect(screen.queryByText(/Economics module/)).toBeNull();
-
     fireEvent.click(screen.getByRole('button', { name: `Log ${profile.name} Breeding` }));
     await waitFor(() => expect(onLogBreeding).toHaveBeenCalledTimes(1));
     const payload = onLogBreeding.mock.calls[0][0];
@@ -751,7 +743,7 @@ describe('BreedingScreen ledger', () => {
 });
 
 describe('BreedingScreen litter outcome modal', () => {
-  it('saves counts, ultrasound, fee, milestones and junior drafts', async () => {
+  it('saves counts, ultrasound, milestones and junior drafts without a fee field', async () => {
     // Milestones feed the Growth lab; turn growth on in this test to drive its card (HIDE-GROWTH-1).
     setSandboxModuleOverride('growth', 'active');
     const onUpdateOutcome = vi.fn(
@@ -780,10 +772,9 @@ describe('BreedingScreen litter outcome modal', () => {
     fireEvent.change(screen.getByLabelText('Ultrasound Due Date Override'), {
       target: { value: '2026-04-10' },
     });
-    fireEvent.change(screen.getByLabelText('Stud / Service Fee'), {
-      target: { value: 'paid' },
-    });
-    fireEvent.change(screen.getByLabelText('Amount (USD)'), { target: { value: '60.50' } });
+    // The stud / service fee belongs to the pairing logger, not this kindling dialog.
+    expect(screen.queryByLabelText('Stud / Service Fee')).toBeNull();
+    expect(screen.queryByLabelText(/^Amount \(/)).toBeNull();
     fireEvent.change(screen.getByLabelText('Litter outcome notes'), {
       target: { value: 'Litter of 7, one stillborn' },
     });
@@ -814,8 +805,8 @@ describe('BreedingScreen litter outcome modal', () => {
     expect(patch.ultrasoundResult).toBe(confirmedOption?.value);
     expect(patch.ultrasoundFetalCount).toBe(8);
     expect(patch.ultrasoundProjectedDueIso).toBe('2026-04-10');
-    expect(patch.serviceFeeDirection).toBe('paid');
-    expect(patch.serviceFeeCents).toBe(6050);
+    expect(patch.serviceFeeDirection).toBeUndefined();
+    expect(patch.serviceFeeCents).toBeUndefined();
     expect(patch.registerJuniorCount).toBe(7);
     expect(patch.offspringDrafts).toHaveLength(7);
     expect(patch.offspringDrafts?.[0].sex).toBe('Female');

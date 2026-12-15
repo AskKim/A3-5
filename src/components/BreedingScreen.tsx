@@ -87,8 +87,6 @@ export function BreedingScreen(props: BreedingScreenProps) {
     outBirthIso,
     outConflictError,
     outExistingLitterKitCount,
-    outFeeDirection,
-    outFeeInput,
     outFostered,
     outLive,
     outMilestones,
@@ -106,6 +104,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
     outUltrasoundProjectedDueIso,
     outUltrasoundResult,
     outWeaned,
+    outWeanedDateIso,
     outcomeDialogRef,
     outcomeMissedCleanupCount,
     outcomeStalePostBirth,
@@ -132,8 +131,6 @@ export function BreedingScreen(props: BreedingScreenProps) {
     setNotes,
     setOutBirthIso,
     setOutConflictError,
-    setOutFeeDirection,
-    setOutFeeInput,
     setOutFostered,
     setOutLive,
     setOutMilestones,
@@ -148,6 +145,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
     setOutUltrasoundProjectedDueIso,
     setOutUltrasoundResult,
     setOutWeaned,
+    setOutWeanedDateIso,
     setPendingDeleteBreedingId,
     setQuickAddDam,
     setQuickAddSire,
@@ -356,8 +354,6 @@ export function BreedingScreen(props: BreedingScreenProps) {
         outBirthIso={outBirthIso}
         outConflictError={outConflictError}
         outExistingLitterKitCount={outExistingLitterKitCount}
-        outFeeDirection={outFeeDirection}
-        outFeeInput={outFeeInput}
         outFostered={outFostered}
         outLive={outLive}
         outMilestones={outMilestones}
@@ -375,16 +371,14 @@ export function BreedingScreen(props: BreedingScreenProps) {
         outUltrasoundProjectedDueIso={outUltrasoundProjectedDueIso}
         outUltrasoundResult={outUltrasoundResult}
         outWeaned={outWeaned}
+        outWeanedDateIso={outWeanedDateIso}
         outcomeDialogRef={outcomeDialogRef}
         outcomeMissedCleanupCount={outcomeMissedCleanupCount}
         outcomeStalePostBirth={outcomeStalePostBirth}
         outcomeSubmitLock={outcomeSubmitLock}
-        resolvedCurrency={resolvedCurrency}
         setBreedingCertPreview={setBreedingCertPreview}
         setOutBirthIso={setOutBirthIso}
         setOutConflictError={setOutConflictError}
-        setOutFeeDirection={setOutFeeDirection}
-        setOutFeeInput={setOutFeeInput}
         setOutFostered={setOutFostered}
         setOutLive={setOutLive}
         setOutMilestones={setOutMilestones}
@@ -399,6 +393,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
         setOutUltrasoundProjectedDueIso={setOutUltrasoundProjectedDueIso}
         setOutUltrasoundResult={setOutUltrasoundResult}
         setOutWeaned={setOutWeaned}
+        setOutWeanedDateIso={setOutWeanedDateIso}
         speciesProfile={speciesProfile}
         status={status}
         submitOutcome={submitOutcome}

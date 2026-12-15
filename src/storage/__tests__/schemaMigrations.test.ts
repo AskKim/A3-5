@@ -235,6 +235,22 @@ describe('forward-only SQLite migration matrix', () => {
     });
   }
 
+  it('adds the weaning date column to a v15 database that predates it', () => {
+    const db = new SQL.Database();
+    try {
+      db.run(PEDIGREE_SQLITE_SCHEMA);
+      db.run('ALTER TABLE breedings DROP COLUMN weaned_date_iso;');
+      db.run('PRAGMA user_version = 15;');
+      expect(tableColumns(db, 'breedings')).not.toContain('weaned_date_iso');
+
+      expect(applySchemaMigrations(db)).toBe(true);
+      expect(tableColumns(db, 'breedings')).toContain('weaned_date_iso');
+      expect(readSqliteUserVersion(db)).toBe(SQLITE_SCHEMA_VERSION);
+    } finally {
+      db.close();
+    }
+  });
+
   it('never downgrades a database stamped by a newer build', () => {
     const db = new SQL.Database();
     try {
