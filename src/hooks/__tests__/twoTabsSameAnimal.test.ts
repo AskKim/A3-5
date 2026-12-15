@@ -282,9 +282,7 @@ describe('two tabs, one animal', () => {
     ).resolves.toBeNull();
 
     expect(device.read('shared-1')?.name).toBe('Edited In A');
-    expect(tabB.notify).toHaveBeenCalledWith(
-      'Not saved. This animal changed in another tab. Open it again to see the newer version.'
-    );
+    expect(tabB.notify).toHaveBeenCalledWith('Not saved. Another tab changed it.');
     expect(tabB.reportPersistenceFailure).not.toHaveBeenCalled();
   });
 

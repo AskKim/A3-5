@@ -47,7 +47,7 @@ earlier save in silence.
   - a field only the other tab changed is kept, and the toast appends
     `Merged concurrent updates (<labels>).`;
   - a field changed in both, on a one-click save, writes nothing and notifies
-    `Not saved. This animal changed in another tab. Open it again to see the newer version.`;
+    `Not saved. Another tab changed it.`;
   - the editor path keeps its `ConcurrentEditConflictError`, its inline warning and its two buttons.
 - Six checks in `src/hooks/__tests__/twoTabsSameAnimal.test.ts`; the two new ones fail on the old
   code (the stale save returned `'shared-1'` and the other tab's rename was gone) and pass now.

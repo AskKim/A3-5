@@ -94,8 +94,7 @@ runs `mergeConcurrentAnimalEdit` (`src/domain/animalConflicts.ts`):
 - **A save with no base still gets one.** `saveAnimalAction` remembers the copy this tab had on
   screen before its pre-write sync. A one-click save (the profile's whole-record buttons) does not
   name a base, so that copy is used: the field the other tab changed is kept, and a field changed in
-  both writes nothing and puts `Not saved. This animal changed in another tab. Open it again to see
-  the newer version.` in the toast.
+  both writes nothing and puts `Not saved. Another tab changed it.` in the toast.
 
 - **Checks:** `stops the second save when the same field was typed in both tabs, and writes nothing`,
   `keeps both edits when the two tabs changed different fields`, `saves two different animals in both
