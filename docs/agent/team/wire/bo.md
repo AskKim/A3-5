@@ -18,11 +18,17 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
-### 2026-12-14 19:26 CST — bo
+### 2026-12-14 19:32 CST — bo
 
 - Did: Fixed keeper-walk finding 2 (setup to first animal): the Home 'Register your first animal' button now leaves a one-shot ask in sessionStorage and the herd screen opens the register form on arrival, so setup to typing is one click, not two; the empty-herd door is unchanged for a later visit; entry chunk 380,923 B before and after (+247 B HerdScreen, +88 B HomeSpeciesScreen in the lazy chunks); commit 31b974315; red-first tests in the two render suites; browser re-walk at 390: Finish setup, Register your first animal, type, Save Goat -> 'Re-walk Goat (No ID) saved.'
 - Ref: Nothing; findings 4 and 5 of the same walk are still open for another branch
 - Do not repeat: Kim's re-walk on a keeper build to confirm the one-click path on a phone
+
+### 2026-12-14 19:22 CST — bo
+
+- Did: Re-read the Storage Stress phone list against the build the preview serves, made 2026-12-15 01:05 GMT from tip 6a825bf7 (entry index-CHZUE22G.js), and merged the earlier step-8 flip from another chat: its ccf92ccb7 covers the one-click save, and 73944561a gives that save a stale tab's pre-write copy as its merge base. Every row is safe; the page names both commits and the served build.
+- Ref: Step 8's mark, its bad-looks block and the build paragraphs in docs/agent/PHONE_TEST_LIST.md only; no step's actions, no app code, no keep-off list.
+- Do not repeat: Kim's run on the two phones; a step that shows defect 1, 2, 3 or 4 means an older build is on the phone.
 
 ### 2026-12-14 19:02 CST — bo
 

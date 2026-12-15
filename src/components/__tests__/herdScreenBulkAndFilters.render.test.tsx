@@ -255,6 +255,8 @@ describe('HerdScreen filter tabs and live counts', () => {
     expect(screen.getByRole('button', { name: 'Does (4)' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Bucks (1)' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Juniors (2)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Kits (0)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Adults (3)' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'For Sale (1)' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Needs Attention (1)' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Withdrawal (1)' })).toBeTruthy();
@@ -308,19 +310,31 @@ describe('HerdScreen filter tabs and live counts', () => {
     expect(rowNames()).toHaveLength(5);
   });
 
-  it('marks the chip row as filters, so no chip reads as a breakdown total', () => {
+  it('splits the chip row into Sex and Age groups, and the age chips add up to Active', () => {
     renderHerd();
 
-    // One word on the row itself: the chips are ways to narrow the list, so the young chips
-    // cannot read as a pile of their own beside the Active total when the row wraps.
-    const label = screen.getByText('Filter:');
-    const row = label.parentElement;
-    expect(row?.textContent).toContain('Active (5)');
-    for (const chip of ['Bucks (1)', 'Does (4)', 'Kits (0)', 'Juniors (2)']) {
-      expect(row?.textContent).toContain(chip);
+    // Two labelled facets, not one sum: the keeper reads the sex chips as one way to slice the
+    // herd and the age chips as another, and only the age group totals the Active scope.
+    const sex = screen.getByText('Sex');
+    const age = screen.getByText('Age');
+    const row = sex.parentElement;
+    expect(row).toBe(age.parentElement);
+    const text = row?.textContent ?? '';
+    expect(text).toContain('Active (5)');
+    expect(text.indexOf('Sex')).toBeLessThan(text.indexOf('Bucks (1)'));
+    expect(text.indexOf('Does (4)')).toBeLessThan(text.indexOf('Age'));
+    expect(text.indexOf('Age')).toBeLessThan(text.indexOf('Kits (0)'));
+    for (const chip of ['Bucks (1)', 'Does (4)', 'Kits (0)', 'Juniors (2)', 'Adults (3)']) {
+      expect(text).toContain(chip);
     }
-    // The label is a word, never a pressable chip of its own.
-    expect(screen.queryByRole('button', { name: /Filter/ })).toBeNull();
+    // A group word is never a pressable chip of its own.
+    for (const label of ['Sex', 'Age', 'Flags']) {
+      expect(screen.queryByRole('button', { name: label })).toBeNull();
+    }
+    const ageCounts = ['Kits (0)', 'Juniors (2)', 'Adults (3)'].map((chip) =>
+      Number(chip.match(/\((\d+)\)/)?.[1] ?? 0)
+    );
+    expect(ageCounts.reduce((sum, count) => sum + count, 0)).toBe(5);
   });
 });
 
