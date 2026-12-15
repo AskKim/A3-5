@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 21:51 CST — bo
+
+- Did: Landed the install-hint wording options page after bringing branch freebuff/8b75ddd35f83d1f07dbc1a3c up to date with main. Preserved the three candidates (bar line, tap line, Device Setup lines), Kim's four constraints as her words, the risk list, the pick, and the list of other surfaces that over-promise; added a top line recording that candidate (a)'s Android no-prompt fallback 'Menu → Install app' (18 chars) landed as a stopgap in commit 279c849a5, while candidate (b)'s tap line and candidate (c)'s Device Setup wording still wait on Kim; linked the page from keeper-walk finding 4 and docs/agent/state/install-hint-android-fallback-2026-12-15.md. Docs only.
+- Ref: commit 7dd059613; page docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md; branch entry from 993a33c67 preserved in docs/agent/team/wire/bo.md.
+- Do not repeat: Candidates (b) tap line and (c) Device Setup wording wait on Kim's pick; do not change app copy from this page. The Android fallback stopgap is commit 279c849a5. Do not @ Casey by chat; use the wire.
+
 ### 2026-12-14 21:37 CST — bo
 
 - Did: Fixed the install reminder hiding on Android without a prompt: showInstallReminder required canPromptInstall // isIos, so Android browsers that never fired beforeinstallprompt got no reminder or fallback. Added isAndroidBrowser() (excludes Android WebViews and in-app browsers) and shouldShowInstallReminder(...) in src/storage/storageProtection.ts, called from src/App.tsx; changed the compact non-iOS fallback from 'Install from your browser menu' (31 chars) to 'Menu → Install app' (18 chars). iPhone, Android with a prompt, native/installed and desktop states unchanged. Red-first tests: 3 failed before, 50 passed across pwaInstallBanner and storageProtection; install and guide suites 165 tests across 6 files green; tsc clean; build exit 0; verify:chunks PASS (109 chunks, 628 edges, 129 entries / 4404 KiB, boot 26 / 1197 KiB, largest 372 KiB); verify:gates PASS; budgets untouched, no new module or dependency. Browser check at 390x844 with UA switched: Android no prompt shows 18-char fallback in 366x26 row; desktop no prompt hidden; iPhone shows Share → Add to Home Screen; synthetic beforeinstallprompt shows Install app for offline use. Not a real phone; no real browser prompt/menu.
