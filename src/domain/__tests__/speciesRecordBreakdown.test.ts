@@ -12,9 +12,11 @@ import { makeCompactSampleSnapshot } from './testFixtures';
 import {
   countSpeciesNonTestingRecords,
   countSpeciesTestingRecords,
+} from '../models/helpers';
+import {
   countSpeciesRecordBreakdown,
   formatSpeciesRecordBreakdown,
-} from '../models/helpers';
+} from '../speciesRecordBreakdown';
 import type { WorkspaceSnapshot } from '../models';
 
 function realRabbitSnapshot(): WorkspaceSnapshot {

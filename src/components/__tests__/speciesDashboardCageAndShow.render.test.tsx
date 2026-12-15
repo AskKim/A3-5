@@ -42,11 +42,11 @@ import type {
   ShowEvent,
   WorkspaceSnapshot,
 } from '../../domain/models';
+import { todayDateIso } from '../../domain/models';
 import {
   countSpeciesRecordBreakdown,
   formatSpeciesRecordBreakdown,
-  todayDateIso,
-} from '../../domain/models';
+} from '../../domain/speciesRecordBreakdown';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import {
   resetImageOptimizerPort,

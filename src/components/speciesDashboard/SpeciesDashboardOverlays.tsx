@@ -20,7 +20,7 @@ import type { Animal, ShowEvent } from '../../domain/models';
 import {
   countSpeciesRecordBreakdown,
   formatSpeciesRecordBreakdown,
-} from '../../domain/models';
+} from '../../domain/speciesRecordBreakdown';
 
 import type { BatchPrintOptions } from '../../domain/batchPrint';
 import type { BinderOptions } from '../../domain/syncAndExports';
