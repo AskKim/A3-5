@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 03:33 CST — bo
+
+- Did: Added the three-shape reply block to docs/agent/rules/AGENT_READING_MAP.md before the reading order: AR: brief -> DONE / OPEN / NEED only; WO: brief -> ALIGNED on line 1, the work order name, complete; any other brief -> the full owner block; self-check if the reply would start with ALIGNED on an AR: brief, or with a closing block, it is wrong. Docs only; no rule meaning changed.
+- Ref: Commit 3d7e984d8 on branch freebuff/922d914d0edc9d6a80470fa3; npm run audit:docs -- --check, npm run verify:readmes, npm run verify:dual-audience and npm run verify:gates all PASS.
+- Do not repeat: Fresh chats must read the reply-shape block before writing; landing waits for main tip CI green. Nothing waits on Kim.
+
 ### 2026-12-15 03:01 CST — bo
 
 - Did: Viewed the restore preview in the chat browser at 390x844 and 1280x900: Shows tile with count 1 and with No shows, and the replace warning naming Willow (NZR-504) while keeping the count.
