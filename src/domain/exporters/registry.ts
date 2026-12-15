@@ -49,10 +49,10 @@ import {
   isSameSpecies,
   normalizeDefaultPedigreeGenerations,
   normalizePedigreeGenerationDepth,
-  nowIsoUtc,
   resolveSpeciesProfile,
   resolveSpeciesWeightUnit,
   selectOpenTasks,
+  todayDateIso,
 } from '../models';
 import { buildSpeciesHerdMap } from '../pedigreeCalculator';
 import {
@@ -84,7 +84,10 @@ function sanitizeFileSlug(raw: string | undefined, fallback: string): string {
 }
 
 function getLocalDateSlug(): string {
-  return nowIsoUtc().slice(0, 10);
+  // The date a keeper sees on the file is the keeper's own calendar day, the same `todayDateIso()`
+  // backups and printed documents use. It was `nowIsoUtc().slice(0, 10)`, which named tomorrow's
+  // file after 6 PM Central.
+  return todayDateIso();
 }
 
 function buildCsvDocument(headers: readonly string[], rows: readonly (readonly unknown[])[]): string {

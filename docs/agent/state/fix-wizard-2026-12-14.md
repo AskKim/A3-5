@@ -105,9 +105,12 @@ No new step, screen, field, setting, control or module. The words and the step o
 | 372 KiB ceiling | 380,928 B | 380,928 B |
 | Room under the ceiling | 104 B | 104 B |
 
-`npm run verify:chunks` PASS: 110 chunks, 631 static edges, largest code chunk 372 KiB (`index`),
-precache 130 entries / 4,400 KiB, boot 26 chunks / 1,196 KiB. No budget, ceiling, gate or deploy file
-was touched. The change is in the lazy Getting Started chunk, so the entry chunk did not move.
+`npm run verify:chunks` PASS on the branch: 110 chunks, 631 static edges, largest code chunk 372 KiB
+(`index`), precache 130 entries / 4,400 KiB, boot 26 chunks / 1,196 KiB. No budget, ceiling, gate or
+deploy file was touched. The change is in the lazy Getting Started chunk, so the entry chunk did not
+move. On the merged landing tree with `origin/main` `d98aa40e7`, the entry chunk is 380,763 B (165 B
+under the same 372 KiB ceiling) and `verify:chunks` passes; the 61 B difference comes from main's code,
+not from this fix.
 
 ### Screenshots
 
