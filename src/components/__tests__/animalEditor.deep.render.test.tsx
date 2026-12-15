@@ -22,8 +22,9 @@ import {
 
 // `pedigree-cards` (share card & breeder showcase) is off in the shipped build, so this suite forces
 // it back on to drive the For Sale listing block it owns.
-const { FORCED_MODULES } = vi.hoisted(() => ({
+const { FORCED_MODULES, HIDDEN_MODULES } = vi.hoisted(() => ({
   FORCED_MODULES: new Set<string>(['pedigree-cards', 'shows', 'e-legs']),
+  HIDDEN_MODULES: new Set<string>(),
 }));
 
 vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
@@ -31,7 +32,9 @@ vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   return {
     ...actual,
     isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
-      FORCED_MODULES.has(id) || actual.isModuleEnabled(config, id),
+      HIDDEN_MODULES.has(id)
+        ? false
+        : FORCED_MODULES.has(id) || actual.isModuleEnabled(config, id),
   };
 });
 
@@ -136,6 +139,7 @@ function renderEditor(
 
 afterEach(() => {
   cleanup();
+  HIDDEN_MODULES.clear();
   clearSandboxModuleOverrides();
   resetSandboxModuleOverridesCache();
   vi.restoreAllMocks();
@@ -246,16 +250,41 @@ describe('AnimalEditorModal listing and identity', () => {
     expect(screen.queryByRole('checkbox', { name: /Mark Available For Sale/ })).toBeNull();
   });
 
-  it('hides the Show Legs Won field when shows and e-legs are hidden', () => {
-    FORCED_MODULES.delete('shows');
-    FORCED_MODULES.delete('e-legs');
-    try {
-      renderEditor({ animal: kit });
-      expect(screen.queryByLabelText('Show Legs Won')).toBeNull();
-    } finally {
-      FORCED_MODULES.add('shows');
-      FORCED_MODULES.add('e-legs');
-    }
+  it('hides Show Legs Won and Grand Champion # when Shows is hidden even if E-Legs is on, and keeps stored values', async () => {
+    HIDDEN_MODULES.add('shows');
+    const recorded = makeAnimal('a-kit', {
+      name: 'Clover',
+      sex: 'Unknown',
+      tattoo: 'CLOVER',
+      grandChampionNumber: 'GC-20418',
+      legsCount: 3,
+    });
+    const spies = renderEditor({ animal: recorded });
+
+    expect(screen.queryByLabelText('Show Legs Won')).toBeNull();
+    expect(screen.queryByLabelText('Grand Champion #')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+    await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
+    expect(spies.onSave.mock.calls[0][0]).toEqual(
+      expect.objectContaining({ grandChampionNumber: 'GC-20418', legsCount: 3 })
+    );
+  });
+
+  it('shows Show Legs Won and Grand Champion # when Shows is on even if E-Legs is hidden, and saves them', async () => {
+    HIDDEN_MODULES.add('e-legs');
+    const spies = renderEditor({ animal: kit, shows: [judgeShowForKit] });
+
+    expect(screen.getByLabelText('Show Legs Won')).toBeTruthy();
+    expect(screen.getByLabelText('Grand Champion #')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Grand Champion #'), { target: { value: 'GC-9' } });
+    fireEvent.change(screen.getByLabelText('Show Legs Won'), { target: { value: '3' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+
+    await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
+    expect(spies.onSave.mock.calls[0][0]).toEqual(
+      expect.objectContaining({ grandChampionNumber: 'GC-9', legsCount: 3 })
+    );
   });
 
   it('carries registration, identity and parent links into the draft', async () => {
