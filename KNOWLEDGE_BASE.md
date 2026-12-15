@@ -121,15 +121,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 730 TypeScript/TSX/CSS files, 251,694 lines.
-- **Tests:** 756 test files, 210,782 lines, run by Vitest.
-- **Module split:** 730 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 649 content-specific modules.
+- **Source files:** 731 TypeScript/TSX/CSS files, 252,030 lines.
+- **Tests:** 757 test files, 211,170 lines, run by Vitest.
+- **Module split:** 731 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 650 content-specific modules.
 - **npm scripts:** 128 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 304 | 105,052 |
-| `src/domain/` | 170 | 74,964 |
+| `src/components/` | 304 | 105,097 |
+| `src/domain/` | 171 | 75,255 |
 | `src/storage/` | 48 | 22,173 |
 | `src/hooks/` | 67 | 18,445 |
 | `src/engine/` | 43 | 12,746 |
@@ -152,14 +152,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 43 | 5.9% |
 | Non-content features (`src/features/`) | 22 | 3.0% |
 | Reusable utilities (`src/utils/`) | 16 | 2.2% |
-| Domain engines (`src/domain/`) | 170 | 23.3% |
+| Domain engines (`src/domain/`) | 171 | 23.4% |
 | App composition (`src/app/`) | 54 | 7.4% |
 | Storage adapters (`src/storage/`) | 48 | 6.6% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 67 | 9.2% |
 | UI screens (`src/components/`) | 304 | 41.6% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 730 | 100% |
+| **Total** | 731 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).

@@ -82,8 +82,7 @@ const DECLARED: Readonly<Record<string, Declaration>> = Object.freeze({
   },
   purchaseCostCents: {
     reason:
-      'Read by the hidden economics ledger and the hidden reports; the editor\u2019s own input is behind ModuleOwned economics, so it collects nothing today. Waits on the money ruling.',
-    register: 'decision-keeper-money-visibility',
+      'Read by the hidden economics ledger and the hidden reports; the editor\u2019s own input is behind ModuleOwned economics, so it collects nothing today. Kim ruled on 2026-12-15 that money fields stay with the hidden economics module.',
   },
 });
 

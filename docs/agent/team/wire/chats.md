@@ -29,6 +29,13 @@ marker, newest first.
 - Do not repeat: Nothing.
 - Chat: KINDLE-SHEET-STUCK-1
 
+### 2026-12-15 14:19 CST — chats (chat: BENCH-SAVE-NEXT-1)
+
+- Did: Fixed BENCH-SAVE-NEXT-1: the Bench save notice now sits beside the Save & Next Cage button in the entry panel, reads 'Saved <animal>. Next: <animal>.' or 'Saved <animal>. Queue finished.' on the last animal, and on failure shows '<animal> was not saved. Your entries are still here.' beside the button with the draft intact; the keyboard form submit uses the same notice. Red-first tests added in benchScreenFlows.render.test.tsx.
+- Ref: Branch freebuff/6536efeca6cb74699f05d34e; focused suites 56 tests pass, npx tsc --noEmit exit 0, npm run build exit 0, browser look on built dist at 390x844 and 1280x900 with the Rabbit sample queue saved two entries and showed the placed notice in view without scrolling.
+- Do not repeat: No decision needed; nothing from Kim. The keeper build hides the Cages module so the built button reads Save & Next Animal; the cage variant uses the same notice path.
+- Chat: BENCH-SAVE-NEXT-1
+
 ### 2026-12-15 14:13 CST — chats (chat: UPDATE-CHECK-STALE-1)
 
 - Did: Fixed UPDATE-CHECK-STALE-1 in the About build stamp: it compares the deployed commit and entry from a cache-busted, network-only build.json, says 'A new version is ready. Reload to update.' when newer, says 'Could not check' on a failed or unreadable check, and reloads onto a fresh address so the panel shows the deployed build id and time. Red-first tests added; tsc, touched tests, verify:gates, build, verify:chunks, verify:bundle-budget and 390/1280 browser looks passed.

@@ -263,13 +263,11 @@ describe('BenchScreen entry drafts', () => {
     });
     await waitFor(() => expect(screen.getAllByText('Juniper').length).toBeGreaterThan(0));
     const notice = screen.getByRole('status');
-    expect(notice.textContent).toContain('Saved');
-    expect(notice.textContent).toContain('Maple');
-    expect(notice.textContent).toContain('Weight 2.2 kg');
+    expect(within(notice).getByText('Saved Maple. Next: Juniper.')).toBeTruthy();
     expect(notice.getAttribute('data-notice-tone')).toBe('success');
     expect(notice.className).not.toMatch(/terracotta|danger/);
     const saveButton = await screen.findByRole('button', { name: /Save & Next Cage/ });
-    expect(notice.closest('form')?.contains(saveButton)).toBe(true);
+    expect(notice.parentElement).toBe(saveButton.parentElement);
     expect(document.body.textContent).toMatch(/1 \/ 3 logged this session \(33%\)/);
     expect(screen.getAllByText('Weight 2.2 kg').length).toBeGreaterThan(0);
   });
@@ -308,9 +306,7 @@ describe('BenchScreen entry drafts', () => {
       nailTrimDone: true,
     });
     const notice = screen.getByRole('status');
-    expect(notice.textContent).toContain('Saved');
-    expect(notice.textContent).toContain('Maple');
-    expect(notice.textContent).toContain('Nail Trim');
+    expect(within(notice).getByText('Saved Maple. Next: Juniper.')).toBeTruthy();
     expect(notice.getAttribute('data-notice-tone')).toBe('success');
     expect(notice.className).not.toMatch(/terracotta|danger/);
   });
@@ -474,5 +470,84 @@ describe('BenchScreen navigation and failures', () => {
     const { onBackToHub } = renderBench();
     fireEvent.click(screen.getByRole('button', { name: 'Rabbit Hub' }));
     expect(onBackToHub).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('BenchScreen placed save notice (BENCH-SAVE-NEXT-1)', () => {
+  it('shows the saved name and next animal beside Save & Next Cage', async () => {
+    renderBench();
+    fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '2.2' } });
+    fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
+
+    await waitFor(() => expect(screen.getByRole('status')).toBeTruthy());
+    const notice = screen.getByRole('status');
+    expect(within(notice).getByText('Saved Maple. Next: Juniper.')).toBeTruthy();
+    expect(notice.getAttribute('data-notice-tone')).toBe('success');
+    const saveButton = await screen.findByRole('button', { name: /Save & Next Cage/ });
+    const entry = screen.getByRole('region', { name: 'Entry for Juniper' });
+    expect(entry.contains(notice)).toBe(true);
+    expect(notice.parentElement).toBe(saveButton.parentElement);
+  });
+
+  it('says the queue is finished after the last animal is saved', async () => {
+    renderBench(undefined, [
+      makeAnimal('a1', { name: 'Maple', cageLocation: 'R-1' }),
+      makeAnimal('a2', { name: 'Juniper', cageLocation: 'R-2' }),
+    ]);
+
+    fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '2.2' } });
+    fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
+    await waitFor(() =>
+      expect(within(screen.getByRole('status')).getByText('Saved Maple. Next: Juniper.')).toBeTruthy()
+    );
+    await screen.findByRole('button', { name: /Save & Next Cage/ });
+
+    fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '2.3' } });
+    fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole('status')).getByText('Saved Juniper. Queue finished.')
+      ).toBeTruthy()
+    );
+    const notice = screen.getByRole('status');
+    const saveButton = await screen.findByRole('button', { name: /Save & Next Cage/ });
+    expect(notice.parentElement).toBe(saveButton.parentElement);
+  });
+
+  it('shows a failed save beside the button and keeps the draft values', async () => {
+    const onCommitEntry = vi.fn(async () => ({ ok: false, animalId: 'a1', summary: [] }));
+    renderBench({ onCommitEntry });
+    fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '2.2' } });
+    fireEvent.change(screen.getByLabelText(/Quick Bench Note/), {
+      target: { value: 'Bright eyes' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
+
+    await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy());
+    const alert = screen.getByRole('alert');
+    expect(within(alert).getByText(/Maple was not saved/)).toBeTruthy();
+    expect(alert.getAttribute('data-notice-tone')).toBe('error');
+    const saveButton = await screen.findByRole('button', { name: /Save & Next Cage/ });
+    expect(alert.parentElement).toBe(saveButton.parentElement);
+    expect(screen.getByRole('region', { name: 'Entry for Maple' })).toBeTruthy();
+    expect((screen.getByLabelText(/Weight Check/) as HTMLInputElement).value).toBe('2.2');
+    expect((screen.getByLabelText(/Quick Bench Note/) as HTMLInputElement).value).toBe(
+      'Bright eyes'
+    );
+  });
+
+  it('shows the same placed confirmation when the form is submitted by keyboard', async () => {
+    renderBench();
+    fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '2.2' } });
+    const saveButton = screen.getByRole('button', { name: /Save & Next Cage/ });
+    const form = saveButton.closest('form');
+    expect(form).toBeTruthy();
+    fireEvent.submit(form!);
+
+    await waitFor(() => expect(screen.getByRole('status')).toBeTruthy());
+    const notice = screen.getByRole('status');
+    expect(within(notice).getByText('Saved Maple. Next: Juniper.')).toBeTruthy();
+    const nextSaveButton = await screen.findByRole('button', { name: /Save & Next Cage/ });
+    expect(notice.parentElement).toBe(nextSaveButton.parentElement);
   });
 });

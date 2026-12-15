@@ -1104,7 +1104,7 @@ describe('restore refusal', () => {
     });
 
     const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
-    fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into Workspace/i }));
+    fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into App Data/i }));
 
     // The hub says its own plain sentence for a backup that read fine and then could not be restored;
     // the thrown parser text is never shown.

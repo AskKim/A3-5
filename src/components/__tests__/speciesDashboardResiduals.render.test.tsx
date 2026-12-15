@@ -20,7 +20,7 @@
  */
 
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
 import { buildDashboardStoreStub } from './support/dashboardStoreStub';
 import type { SpeciesDashboardStore } from '../speciesDashboardStoreProps';
@@ -28,9 +28,14 @@ import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades'
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import type { CageLocation, WorkspaceSnapshot } from '../../domain/models';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 
-// The card printers are behind the `qr-codes` and `cage-cards` screens, which the shipped build can
-// hide; these cases exercise the buttons, so the switches are forced on here.
+// The card printers sit in the Cages block and are behind the `qr-codes` and `cage-cards` screens,
+// which the shipped build can hide; these cases exercise the buttons, so the switches are forced on here.
 vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
   const forced = new Set(['qr-codes', 'cage-cards']);
@@ -136,10 +141,16 @@ function renderHub(options: {
 
 afterEach(() => {
   cleanup();
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
   vi.clearAllMocks();
 });
 
 describe('species dashboard residual cage cards', () => {
+  beforeEach(() => {
+    setSandboxModuleOverride('cages', 'active');
+  });
+
   it('prints the all-housed QR sheet from the cages header', async () => {
     renderHub({ activeData: housedData() });
 

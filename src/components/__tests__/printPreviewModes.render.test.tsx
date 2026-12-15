@@ -863,7 +863,7 @@ describe('PrintPreviewModal remaining option rails', () => {
       />
     );
 
-    const showLogo = screen.getByLabelText('Show Workspace Logo') as HTMLInputElement;
+    const showLogo = screen.getByLabelText('Show Farm Logo') as HTMLInputElement;
     fireEvent.click(showLogo);
     expect(showLogo.checked).toBe(false);
     fireEvent.click(showLogo);
@@ -878,7 +878,7 @@ describe('PrintPreviewModal remaining option rails', () => {
   it('uses the upload button in place of Change/Clear when no logo is set yet', () => {
     render(<ModalHarness modalProps={{ onUpdateBreederLogo: vi.fn() }} />);
 
-    const upload = screen.getByRole('button', { name: 'Upload Workspace Logo' });
+    const upload = screen.getByRole('button', { name: 'Upload Farm Logo' });
     const picker = screen.getByLabelText('Upload breeder logo for pedigree header');
     const pickerClick = vi.spyOn(picker as HTMLInputElement, 'click');
     fireEvent.click(upload);
@@ -893,7 +893,7 @@ describe('PrintPreviewModal remaining option rails', () => {
       target: { files: [new File(['bad'], 'logo.png', { type: 'image/png' })] },
     });
 
-    expect(await screen.findByText('Could Not Load Workspace Logo')).toBeTruthy();
+    expect(await screen.findByText('Could Not Load Farm Logo')).toBeTruthy();
     expect(screen.getByRole('alert').textContent).toContain(
       'Could not process the selected logo image.'
     );
@@ -902,7 +902,7 @@ describe('PrintPreviewModal remaining option rails', () => {
   it('switches the binder back to colour and toggles every section switch', () => {
     render(<ModalHarness initialBinder={{ ...DEFAULT_BINDER, colorMode: 'ink_saver' }} />);
 
-    const colorMode = screen.getByRole('button', { name: 'Workspace Colors (White Paper)' });
+    const colorMode = screen.getByRole('button', { name: 'Farm Colors (White Paper)' });
     fireEvent.click(colorMode);
     expect(colorMode.getAttribute('aria-pressed')).toBe('true');
 

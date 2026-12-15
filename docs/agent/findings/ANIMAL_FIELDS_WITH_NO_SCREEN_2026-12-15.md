@@ -32,14 +32,15 @@ numbers stay visible with `shows` and `e-legs` hidden. The field-owner gate now 
 helpers, and its stale declarations are gone. The old row
 `defect-animal-fields-with-no-screen` is closed.
 
-**What waits on Kim.** No stored data was deleted. Two questions remain:
+**What waits on Kim.** No stored data was deleted. One question remains:
 
-1. **`purchaseCostCents`** — still behind the hidden Economics module and still declared under
-   `decision-keeper-money-visibility`. A backup restore keeps the value.
-2. **`importShowName` and `importShowAward`** — two importer-only fields with no screen and no
+1. **`importShowName` and `importShowAward`** — two importer-only fields with no screen and no
    export. They look like dead weight, but restoring an old backup keeps both values invisible.
    The new row `decision-import-show-fields` asks whether to remove them; if they are removed
    from the schema and backup reader, restoring an old backup would drop those two values.
+
+`purchaseCostCents` is settled: it stays behind the hidden Economics module, as Kim ruled on
+2026-12-15. A backup restore keeps the value.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -71,8 +72,8 @@ helpers, and its stale declarations are gone. The old row
 - `scripts/verify-field-owners.ts` — added `HELPER_SCREEN_READERS` so a field read through
   `getCullKind` or `isAnimalAvailableForSale` in a reachable screen counts as READ (the helper
   source must read the field and a screen must call the helper). Removed the declarations for
-  `ownerName`, `cullKind` and `forSale`. `purchaseCostCents` remains declared against
-  `decision-keeper-money-visibility`.
+  `ownerName`, `cullKind` and `forSale`. `purchaseCostCents` remains declared in
+  `scripts/verify-field-owners.ts`; the money row closed on 2026-12-15.
 - `scripts/README.md` — documented the helper-reader rule.
 - `src/domain/humanAttentionRegister.ts` — removed the finished
   `defect-animal-fields-with-no-screen` row and added `decision-import-show-fields` for the two
@@ -123,7 +124,7 @@ not a keeper data field and not dead weight.
 | 34 | `deathCause` | Yes | Yes (status Deceased) | Yes (status Deceased) | Editor Loss Details; profile Deceased line. |
 | 35 | `soldDateIso` | Yes | Yes (status Sold) | Yes (status Sold) | Editor Sold Stock Details; profile Sold line. |
 | 36 | `salePriceCents` | Yes | Yes (status Sold) | Yes (status Sold) | Editor Sold Stock Details; profile Sold line. |
-| 37 | `purchaseCostCents` | Yes | **No** (hidden economics) | **No** (hidden economics) | Declared under `decision-keeper-money-visibility`; waits on Kim's money ruling. |
+| 37 | `purchaseCostCents` | Yes | **No** (hidden economics) | **No** (hidden economics) | Declared in `scripts/verify-field-owners.ts`; hidden with economics. Kim ruled on 2026-12-15 that money fields stay with the hidden economics module. |
 | 38 | `buyerName` | Yes | Yes (status Sold) | Yes (status Sold) | Editor Sold Stock Details; profile Sold line. |
 | 39 | `forSale` | Yes | Yes (available animal) | Yes | Editor Showcase panel; profile `Listed For Sale` via `isAnimalAvailableForSale` and herd rows. |
 | 40 | `askingPriceCents` | Yes | Yes (for-sale panel) | Yes (when listed for sale) | Editor Showcase panel; profile `Listed For Sale` line. |
@@ -143,9 +144,9 @@ not a keeper data field and not dead weight.
 
 - **Fixed by this audit:** `ownerName` and `breederName` — schema yes, enter yes, see was no;
   now shown on the animal profile. These are ownership/pedigree identity data, not dead weight.
-- **Waiting on Kim — hidden module:** `purchaseCostCents` — schema yes, enter no, see no because
-  Economics is hidden; already tracked on `decision-keeper-money-visibility`. No screen was added
-  ahead of her ruling because this is a money-visibility decision, not an accidental omission.
+- **Settled — hidden module:** `purchaseCostCents` — schema yes, enter no, see no because
+  Economics is hidden. Kim ruled on 2026-12-15 that money fields stay with the hidden economics
+  module; the money row is closed and no screen was added.
 - **Waiting on Kim — dead weight case:** `importShowName` and `importShowAward` — schema yes,
   enter no, see no. See the case below.
 - **System-only fields (not keeper data, not failures):** `id`, `deletedAtIso`, `_rev`,

@@ -229,7 +229,7 @@ export function buildReportCatalogForSpecies(
       id: 'my-owned-stock-report',
       title: `My Owned ${spName} Report`,
       category: 'Ownership',
-      description: `${spName} animals currently owned and housed in your workspace (adult & non-adult)`,
+      description: `${spName} animals currently owned and housed on your farm (adult & non-adult)`,
       scopeLabel,
       iconKey: 'ownership',
     },

@@ -119,7 +119,7 @@ export function HubHeader({
         Import / Export Hub
       </h1>
       <p className="text-xs sm:text-sm text-[var(--workspace-muted)] leading-relaxed">
-        Collaborate across multiple devices with zero-cloud sync, safeguard your workspace with
+        Collaborate across multiple devices with zero-cloud sync, safeguard your records with
         redundant system backups, restore or import pedigree files, and export open formats.
       </p>
     </div>
@@ -139,7 +139,7 @@ export function HubHeader({
       >
         <ArrowLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
         <Settings className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-        <span>Workspace Settings</span>
+        <span>App Settings</span>
       </button>
     </div>
   </div>
@@ -147,7 +147,7 @@ export function HubHeader({
   {/* Live Telemetry Summary Strip */}
   <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
     <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-      <div className="text-[11px] text-[var(--workspace-muted)]">Workspace Records</div>
+      <div className="text-[11px] text-[var(--workspace-muted)]">All Records</div>
       <div className="font-mono font-semibold tabular-nums mt-0.5 break-words">
         {countLabel(totalAnimalCount, 'animal')} ·{' '}
         {countLabel(snapshot.breedings.length, 'breeding')}

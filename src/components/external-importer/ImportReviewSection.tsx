@@ -370,7 +370,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                       field{totalContradictingFieldsCount === 1 ? '' : 's'})
                     </div>
                     <p className="text-[var(--workspace-muted)]">
-                      These animals already exist in your workspace with different values. Click the
+                      These animals already exist in this app with different values. Click the
                       value you want to keep for each contradicting field below (or apply a bulk
                       rule).
                     </p>
@@ -502,7 +502,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                                             : 'text-[var(--workspace-muted)]'
                                         }`}
                                       >
-                                        Current in Workspace
+                                        Current in App
                                       </div>
                                       <div className="text-xs font-medium break-words mt-0.5">
                                         {item.existingDisplay}

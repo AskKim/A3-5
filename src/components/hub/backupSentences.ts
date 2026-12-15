@@ -14,7 +14,7 @@
  */
 
 /** The promise every backup refusal makes: nothing was touched, and here is the next try. */
-const NOTHING_CHANGED = 'Nothing in your workspace was changed. Try that file again, or pick another backup.';
+const NOTHING_CHANGED = 'Nothing in your records was changed. Try that file again, or pick another backup.';
 
 /**
 /**
@@ -28,7 +28,7 @@ function describeOlderSchemaRefusal(fileName: string, cause: unknown): string | 
   );
   if (!match) return null;
   const schema = match[1] ? ` (schema v${match[1]})` : '';
-  return `"${fileName}" was written by an older version of the app${schema}, and this build cannot open it because there is no upgrade path. Nothing in your workspace was changed. Pick another backup.`;
+  return `"${fileName}" was written by an older version of the app${schema}, and this build cannot open it because there is no upgrade path. Nothing in your records was changed. Pick another backup.`;
 }
 
 /**
@@ -41,7 +41,7 @@ function describeNewerSchemaRefusal(fileName: string, cause: unknown): string | 
     cause.message
   );
   if (!match) return null;
-  return `"${fileName}" was written by a newer version of the app (schema v${match[1]}; this build reads up to v${match[2]}). Update the app, then open the file again. Nothing in your workspace was changed.`;
+  return `"${fileName}" was written by a newer version of the app (schema v${match[1]}; this build reads up to v${match[2]}). Update the app, then open the file again. Nothing in your records was changed.`;
 }
 
 /**
@@ -55,7 +55,7 @@ function describeWrongFileRefusal(fileName: string, cause: unknown): string | nu
       cause.message
     );
   if (!notABackup) return null;
-  return `"${fileName}" is not a backup file from this app. Choose a .JSON, .ZIP or .SQLITE backup. Nothing in your workspace was changed.`;
+  return `"${fileName}" is not a backup file from this app. Choose a .JSON, .ZIP or .SQLITE backup. Nothing in your records was changed.`;
 }
 
 /** The archive could not be opened at all: a cut-short or damaged .ZIP. */
@@ -64,14 +64,14 @@ function describeDamagedArchiveRefusal(fileName: string, cause: unknown): string
   const damaged =
     /could not open zip archive|corrupted photos\/manifest\.json|is cut short/i.test(cause.message);
   if (!damaged) return null;
-  return `"${fileName}" could not be opened as a backup archive. Check that it is a complete .ZIP backup, or pick another backup. Nothing in your workspace was changed.`;
+  return `"${fileName}" could not be opened as a backup archive. Check that it is a complete .ZIP backup, or pick another backup. Nothing in your records was changed.`;
 }
 
 /** A vault envelope is a backup, but the vault restores it, not this file picker. */
 function describeVaultEnvelopeRefusal(fileName: string, cause: unknown): string | null {
   if (!(cause instanceof Error)) return null;
   if (!/vault backup envelope/i.test(cause.message)) return null;
-  return `"${fileName}" is a local backup. Restore it from Local Backups in the Backup Hub, not from this file picker. Nothing in your workspace was changed.`;
+  return `"${fileName}" is a local backup. Restore it from Local Backups in the Backup Hub, not from this file picker. Nothing in your records was changed.`;
 }
 
 /**
