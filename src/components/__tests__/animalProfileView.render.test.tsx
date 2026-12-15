@@ -714,6 +714,57 @@ describe('AnimalProfileView — print and edit actions', () => {
   });
 });
 
+describe('AnimalProfileView — phone first screen (C8)', () => {
+  it('orders identity, then all core facts, then record actions so facts clear the bottom bar at 390 x 844', () => {
+    const props = renderAtPhoneWidth();
+    const heading = screen.getByRole('heading', { name: 'Willow' });
+    const identity = heading.closest('.order-1') as HTMLElement | null;
+    const coi = screen.getByText('Wright COI');
+    const facts = coi.closest('.order-2') as HTMLElement | null;
+    const edit = screen.getByRole('button', { name: 'Edit' });
+    const actions = edit.closest('.order-3') as HTMLElement | null;
+
+    // jsdom has no layout: this is the class contract that puts the record's own facts before its
+    // action buttons on a phone, with tighter card padding, so all facts sit above the bottom bar.
+    expect(identity).not.toBeNull();
+    expect(facts).not.toBeNull();
+    expect(actions).not.toBeNull();
+    expect(facts!.className).toContain('md:order-3');
+    expect(actions!.className).toContain('md:order-2');
+    expect(facts!.textContent).toContain('Weight');
+    expect(facts!.textContent).toContain('Wright COI');
+    expect(facts!.textContent).toContain('Registration / GC');
+    expect(facts!.textContent).toContain('Show Legs / GC');
+    const note = screen.getByText(/^Inbreeding:/);
+    expect(facts!.contains(note)).toBe(true);
+    expect(note.className).toContain('col-span-full');
+
+    // Every control and fact present before the change is still rendered and wired.
+    for (const name of ['Back', 'Move to Archived', 'Move Species', 'Pedigree Tree', 'Birth Cert', 'Edit']) {
+      expect(screen.getByRole('button', { name })).toBeTruthy();
+    }
+    expect(facts!.textContent).toContain('4,000 g');
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    expect(props.setEditingAnimal).toHaveBeenCalledWith(willow);
+    expect(props.setShowAnimalModal).toHaveBeenCalledWith(true);
+
+    // Phone padding and tighter top row keep the facts high; sm: and md: restore desktop spacing.
+    const root = heading.closest('.space-y-2') as HTMLElement | null;
+    expect(root).not.toBeNull();
+    expect(root!.className).toContain('sm:space-y-4');
+    const move = screen.getByRole('button', { name: /Move to Archived/ });
+    expect(move.className).toContain('px-2');
+    expect(move.className).toContain('sm:px-3.5');
+    let card: HTMLElement | null = facts!.parentElement;
+    while (card && !card.className.includes('sm:p-6')) card = card.parentElement;
+    expect(card).not.toBeNull();
+    expect(card!.className).toContain('p-4');
+    const wrapper = facts!.parentElement as HTMLElement;
+    expect(wrapper.className).toContain('md:grid-cols-[minmax(0,1fr)_auto]');
+    expect(wrapper.className).toContain('border-b');
+  });
+});
+
 describe('AnimalProfileView — metrics, lineage and shows', () => {
   it('renders COI completeness, registration and show-leg totals', () => {
     renderView({ visibleCoiByAnimalId: new Map([[willow.id, coi]]) });

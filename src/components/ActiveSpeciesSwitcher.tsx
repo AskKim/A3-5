@@ -64,7 +64,7 @@ export function ActiveSpeciesSwitcher({
   if (!showsSpeciesSwitcher(route)) return null;
 
   return (
-    <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl px-4 py-1 sm:py-2.5 flex items-center justify-between gap-3">
+    <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl px-4 py-0 sm:py-2.5 flex items-center justify-between gap-3">
       <div className="flex flex-nowrap items-center gap-3 min-w-0">
         <label htmlFor="active-species-switcher" className="text-xs text-[var(--workspace-muted)]">
           Species:

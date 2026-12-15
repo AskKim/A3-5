@@ -1204,7 +1204,7 @@ export function HerdScreen({
     typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '';
 
   return (
-    <div className="space-y-1 sm:space-y-5">
+    <div className="space-y-0.5 sm:space-y-5">
       {/* Dedicated Single Animal Profile View */}
       {activeAnimal ? (
         <AnimalProfileView
@@ -1296,7 +1296,7 @@ export function HerdScreen({
       ) : (
         /* Species-Isolated Herd List View with Multi-Select */
         <>
-          <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center justify-between gap-1 lg:gap-3">
+          <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center justify-between gap-0.5 lg:gap-3">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 min-w-[220px]">
               {/* The desktop row has free space beside this field, so it grows there; the
                   placeholder itself stays short enough for the 356 px phone field. */}
