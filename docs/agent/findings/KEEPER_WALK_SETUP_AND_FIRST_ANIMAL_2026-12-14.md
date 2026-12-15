@@ -58,7 +58,8 @@ choice loading the labelled sample herd.
    an 844 px screen. (Finding 5.)
 3. `Register your first animal` on the add-choice first screen lands on an empty Goat herd screen
    with a second `Register First Goat` button, instead of opening the Add Goat Record form directly.
-   (Finding 2.)
+   (Finding 2. **FIXED 2026-12-15** in commit `31b974315`: one click from setup to typing, re-walked
+   below.)
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -73,7 +74,7 @@ were not used. Axe was not run.
 | # | Result | Control | What I did | What happened |
 | --- | --- | --- | --- | --- |
 | 1 | Pass (notes) | Setup steps 1–3: `Name`, `Continue`, 11 species checkboxes, `getting-started-mode` radios, `Finish setup` | Cleared storage, walked all three steps, left the name blank, tried to clear the last species, selected all 11, checked each start radio | No trap: blank name kept `My Workspace`; last species cannot be unchecked; 11 species and sample lines are present; `Finish setup` / `Finish and open Import` worked |
-| 2 | Pass (one friction) | `sample` / `empty` / `import` radios; `Register your first animal` → `Register First Goat` → Add Goat Record → `Save Goat` | Walked each choice from empty storage; added `Walk Test Goat`, saved it | All three finish; add path saves and shows `Walk Test Goat (No ID) saved.` and the new herd row; the first-screen button needs a second click to open the form |
+| 2 | Pass (one friction) — **FIXED 2026-12-15** | `sample` / `empty` / `import` radios; `Register your first animal` → `Register First Goat` → Add Goat Record → `Save Goat` | Walked each choice from empty storage; added `Walk Test Goat`, saved it | All three finish; add path saves and shows `Walk Test Goat (No ID) saved.` and the new herd row; the first-screen button needed a second click to open the form. The fix makes it one click; the re-walk is inside Finding 2 |
 | 3 | Pass (caveat) | Device Setup card `Details` / `Close device capability notice` / `See All 3 Browser Paths` | Read the collapsed card, expanded it, measured its rects, opened the browser paths | Card is readable, starts at y 571 below Continue (ends y 534), overlaps nothing, does not cover Continue; text goes down to 10–11 px and desktop UA shows desktop steps |
 | 4 | Fail (low–medium) | `Install app for offline use` bar; `Offline App Installation` in Settings; phone branches in source | Read the visible bar and its title, clicked it, read Settings at 390, read the Android/iOS branches | iPhone action wording is right; visible phone bar does not say storage and its reason is only in `title`; Android fallback is vague; clicked bar produced no in-page change |
 | 5 | Partial | First screen after `Finish setup` for each choice | Read each first screen at 390 and measured its doors | Add invites with `Register your first animal` at y 178; sample has only `Remove sample data` at y 291, `Open Hub` at y 1012; import has a toast and hub tab, first import buttons at y 1056 |
@@ -99,7 +100,7 @@ the default and selected each of the three radios.
 
 **The controls.** `Name` textbox, `Back` and `Continue` buttons, the 11 species checkboxes (`Rabbit`, `Goat`, `Sheep`, `Swine / Pig`, `Cattle`, `Guinea Pig`, `Chinchilla`, `Ferret`, `Alpaca`, `Dog`, `Cat`), the three radios `input[name="getting-started-mode"]` (`sample`, `empty`, `import`), and `Finish setup` / `Finish and open Import`.
 
-### 2. Pass with one friction — all three start choices work; add-first-animal saves, after a second click
+### 2. FIXED 2026-12-15 — all three start choices work; add-first-animal now opens the form on arrival
 
 **What I did.** I walked each start choice from empty storage.
 
@@ -114,6 +115,24 @@ the default and selected each of the three radios.
 - **Import my records.** Selecting the radio changed the primary button to `Finish and open Import`. Pressing it went to `/import-export/` (`Import / Export Hub`), with the toast `Workspace ready. Choose a file or platform to import your records.` and `Dismiss`. The hub opened on the imports view: `02 · Imports` content, native `Merge (.JSON / .ZIP)`, `Restore / Replace (.JSON / .ZIP)`, `Load .SQLITE File`, the external `Spreadsheet & JSON Pedigree Importer`, and `Review a Calendar (.ICS) File`, with `0 animals · 0 breedings`, `1 species · 0 chores`.
 
 **What should happen.** All three choices work; keep the wording and results. Fix the add path's extra stop: pressing `Register your first animal` on the first screen should open the `Add Goat Record` form directly (species already chosen), or the button should say `Open Goat herd` if it is going to land on the empty herd screen. A keeper who has just pressed Register should not have to press Register a second time with a different label (`Register First Goat`).
+
+**Fixed 2026-12-15 in `31b974315` — one click, not two.** The Home `Register your first animal` button now
+leaves a one-shot ask as it opens the herd, and the herd screen reads that ask on arrival, clears it, and
+opens the register form through the same guard the `Add Goat` button uses. No route, no module and no
+entry-chunk byte was added: the ask is two string literals and a `sessionStorage` entry in the two lazy
+screens (`HerdScreen` 131,240 → 131,487 B, `HomeSpeciesScreen` 29,529 → 29,617 B, entry chunk 380,923 B
+before and after). The empty-herd door is unchanged for a later visit.
+
+**Re-walk, 2026-12-15, at 390 px on a dev build of that commit.** Fresh storage, setup steps walked with
+Goat only and `Add your first animal`, `Finish setup`, then:
+
+| Step | What the keeper does | What the screen does |
+| --- | --- | --- |
+| 1 | Press `Finish setup` | Lands on `/` with the toast `Workspace ready. Register your first animal when you are.` and the card `Register your first animal` at y 225 |
+| 2 | Press `Register your first animal` | Lands on `/herd/` with the full-screen `Add Goat Record` dialog already open (`Register Goat`, `Species: Goat`, `Animal Name *` at the top) |
+| 3 | Type the name and press `Save Goat` | The dialog closes, the toast reads `Re-walk Goat (No ID) saved.`, the row shows, and the list reads `Viewing 1–1 of 1` |
+
+**The later landing still has its own door.** With nothing typed, a herd opened from the bottom `Herd` nav (not the card) at 390 shows `No rabbit in your herd yet. Add the first one to start.` and `Register First Rabbit`, and no form: the ask is written by the card only and is cleared as the herd reads it. Screenshots: `docs/agent/state/fix-first-animal-door-2026-12-15-herd-door-390.png` and `…-form-open-390.png`. The state page is `docs/agent/state/fix-first-animal-door-2026-12-15.md`.
 
 **The controls.** `getting-started-mode` radios `sample`, `empty`, `import`; `Finish setup` / `Finish and open Import`; `Register your first animal`; `Register First Goat`; `Add Goat Record` fields `Animal Name *`, `Sex` (`Buck`, `Doe`, `Unknown`), `Herd Status`, `Save Goat`; toast `Dismiss`.
 
