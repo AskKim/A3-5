@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 18:25 CST — bo
+
+- Did: Walked the setup steps, the three start choices, the Device Setup card, the install hint and the first screen at 390 on the A3-5 preview (v0.1.0-alpha.3; first read build C1la6kR4 12c12f67 built 2026-12-14 19:05, preview redeployed during the walk to build BUspGdKN d44019fe built 2026-12-14 19:13; preview is older than main b9250f3c4 by five non-merge commits, none touching setup). Setup passes: no Continue trap, blank name kept as My Workspace, all 11 species with sample-herd lines, last species cannot be unchecked, all three start choices finish. Add-first-animal saves (Walk Test Goat (No ID) saved.) but Register your first animal lands on the empty herd screen and needs a second click Register First Goat. Device Setup card at 390 is readable, starts below Continue and covers nothing; smallest text is 10px. Install hint fails: visible phone bar says only Install app for offline use and hides storage/offline reason in a title tooltip; iPhone Share -> Add to Home Screen action is right, Android fallback is vague. First screen invites on add, but sample Open Hub is at y1012 and import buttons start at y1056, both below an 844px first screen. Page: docs/agent/findings/KEEPER_WALK_SETUP_AND_FIRST_ANIMAL_2026-12-14.md
+- Ref: No app code changed (docs-only page plus this wire line). Check: npm run verify:gates.
+- Do not repeat: Do not touch prompts/master_system_prompt.md, the scorecard, deploy files, budgets or the keep-off list; never push to AskKim/Pedigree or release. Preview height capped at 686px in the cloud browser, so 844px first-screen checks are document-y measurements; phone-only device-card branches were read from source, not seen on a real Android/iPhone.
+
 ### 2026-12-14 18:11 CST — bo
 
 - Did: Fixed findings 2 to 6 of the 2026-12-14 keeper walk in the .ics review dialog (commit 27ef18780): it renders through DialogShell with useAccessibleDialog, so focus lands on Close on open, Tab and Shift+Tab stay inside with the page behind inert and its scroll locked, Escape and Close both close it and return focus to Review a calendar file (.ics)…, a plain open starts a clean review instead of the last file's rows, and a file with no readable entry says so in the dialog. Five failing-first tests in calendarImportModal.render.test.tsx. Walk page: docs/agent/findings/KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md; state page: docs/agent/state/fix-ics-dialog-focus.md
