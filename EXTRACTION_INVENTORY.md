@@ -30,14 +30,15 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (212 Non-Test Files: 42 in `src/engine/`, 170 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (213 Non-Test Files: 43 in `src/engine/`, 170 in `src/domain/`)
 
 
 Entry and prose modules are one group bullet per family in §1.3, so adding an improvement entry updates one count and never grows this list.
-### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 42 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
+### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 43 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/binaryEncoding.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/bridge/desktopBridgeAdapter.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/bridge/index.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
+- `src/engine/bridge/nativeOAuth.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/bridge/platformBridge.interface.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/bridge/platformBridge.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/codecs/archiveAndCsvUtils.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
@@ -730,7 +731,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 ---
 
-## 3. `src/app/` File-by-File Inventory (53 Non-Test Files — All `pedigree-domain`)
+## 3. `src/app/` File-by-File Inventory (54 Non-Test Files — All `pedigree-domain`)
 
 - `src/app/index.ts` — `pedigree-domain` — Application layer barrel export.
 - `src/app/activeNavParent.ts` — `pedigree-domain` — `ACTIVE_NAV_PARENT` and `resolveActiveNavRoute`: the one nested-route → nav-button map both navigation bars read so a parent stays lit.
@@ -782,6 +783,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/app/ports/pedigreeOcrScanner.ts` — `pedigree-domain` — Pedigree OCR scanning capability port for the pedigree scanner panel (IMP-156).
 - `src/app/ports/passphraseCrypto.ts` — `pedigree-domain` — Backup passphrase encryption capability port for the import hub (IMP-156).
 - `src/app/ports/p2pLanChannel.ts` — `pedigree-domain` — Peer-to-peer LAN channel capability port for the barn scheduler Gantt (IMP-156).
+- `src/app/ports/oauthRedirect.ts` — `pedigree-domain` — Native OAuth redirect capability port: exposes the Android wrapper's `OAUTH_RESULT` subscription to the workspace hooks without importing `src/native` directly.
 - `src/app/ports/incomingFile.tsx` — `pedigree-domain` — Incoming-file capability port: subscribes to the bridge's `OPEN_EXTERNAL_FILE` channel and decodes the shell payload, injectable with a provider (IMP-175).
 - `src/app/ports/reminders.tsx` — `pedigree-domain` — Reminders capability port: composes the `@features/reminders` schedule with `src/storage/reminderScheduler` delivery, injectable with a provider (IMP-173).
 - `src/app/ports/webSqliteMaintenance.ts` — `pedigree-domain` — Web SQLite cache-purge capability port for the crash boundary (IMP-156).

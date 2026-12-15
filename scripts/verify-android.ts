@@ -309,6 +309,82 @@ check('Bridge conformance spec pins the wire protocol and the origin guard', () 
     : 'src/native/pedigreeBridge.test.ts must assert REJECTED_UNTRUSTED_ORIGIN';
 });
 
+check('OAuth redirect filter uses one custom scheme and no https app link', () => {
+  const manifest = read(MANIFEST);
+  if (manifest === null) return `missing ${MANIFEST}`;
+  const filters = manifest
+    .split('<intent-filter>')
+    .slice(1)
+    .map((block) => block.split('</intent-filter>')[0]);
+  const oauthFilter = filters.find((block) => block.includes('android:path="/oauth2redirect"'));
+  if (!oauthFilter) return 'AndroidManifest.xml must declare the OAuth redirect intent filter';
+  if (!oauthFilter.includes('android.intent.action.VIEW')) return 'OAuth filter must use ACTION_VIEW';
+  if (!oauthFilter.includes('android.intent.category.DEFAULT')) return 'OAuth filter must include DEFAULT';
+  if (!oauthFilter.includes('android.intent.category.BROWSABLE')) return 'OAuth filter must include BROWSABLE';
+  if (!oauthFilter.includes('android:scheme="org.askkim.wrapper.oauth"')) {
+    return 'OAuth filter must use the custom scheme org.askkim.wrapper.oauth';
+  }
+  if (oauthFilter.includes('https') || oauthFilter.includes('autoVerify')) {
+    return 'OAuth filter must stay a custom scheme, not an https app link';
+  }
+  const schemes = [...new Set(oauthFilter.match(/android:scheme="([^"]+)"/g) ?? [])];
+  return schemes.length === 1 ? null : `OAuth filter must declare one scheme, found ${schemes.length}`;
+});
+
+check('Kotlin OAuth bridge checks state, carries no token exchange and is wired for cold starts', () => {
+  const bridge = read('android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/ExternalNavigationBridge.kt');
+  if (bridge === null) return 'missing ExternalNavigationBridge.kt';
+  if (!bridge.includes('fun onOAuthRedirectIntent(intent: Intent?): Boolean')) {
+    return 'ExternalNavigationBridge.kt must implement onOAuthRedirectIntent';
+  }
+  for (const needle of ['OAUTH_RESULT', 'pendingOAuthState', 'state_mismatch', 'flushPending']) {
+    if (!bridge.includes(needle)) return `ExternalNavigationBridge.kt must contain ${needle}`;
+  }
+  if (bridge.includes('oauth2.googleapis.com/token')) {
+    return 'Kotlin must not exchange the OAuth code; the page finishes the token exchange';
+  }
+  const activity = read('android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/MainActivity.kt');
+  if (activity === null) return 'missing MainActivity.kt';
+  const oauthCalls = activity.match(/onOAuthRedirectIntent\(intent\)/g) ?? [];
+  if (oauthCalls.length < 2) return 'MainActivity.kt must handle the redirect on cold start and onNewIntent';
+  if (!activity.includes('externalNavigationBridge.flushPending()')) {
+    return 'MainActivity.kt must flush a parked OAuth result when the page is ready';
+  }
+  return null;
+});
+
+check('README documents the OAuth redirect URI, message shape and console step', () => {
+  const readme = read('android-wrapper/README.md');
+  if (readme === null) return 'missing android-wrapper/README.md';
+  for (const needle of [
+    'org.askkim.wrapper.oauth',
+    'org.askkim.wrapper.oauth:/oauth2redirect',
+    'OAUTH_RESULT',
+    'Authorized redirect URI',
+  ]) {
+    if (!readme.includes(needle)) return `android-wrapper/README.md must contain ${needle}`;
+  }
+  return null;
+});
+
+check('TypeScript native OAuth constant agrees with the Kotlin redirect URI', () => {
+  const engine = read('src/engine/bridge/nativeOAuth.ts');
+  if (engine === null) return 'missing src/engine/bridge/nativeOAuth.ts';
+  const bridge = read('android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/ExternalNavigationBridge.kt');
+  if (bridge === null) return 'missing ExternalNavigationBridge.kt';
+  if (!engine.includes("org.askkim.wrapper.oauth")) return 'nativeOAuth.ts must name the custom OAuth scheme';
+  if (!engine.includes("/oauth2redirect")) return 'nativeOAuth.ts must name /oauth2redirect';
+  if (!bridge.includes('"org.askkim.wrapper.oauth:/oauth2redirect"')) {
+    return 'ExternalNavigationBridge.kt must declare the same redirect URI';
+  }
+  const storage = read('src/storage/cloudAppFolderSync.ts');
+  if (storage === null) return 'missing src/storage/cloudAppFolderSync.ts';
+  if (!storage.includes("'org.askkim.wrapper.oauth:/oauth2redirect'")) {
+    return 'src/storage/cloudAppFolderSync.ts must carry the same redirect URI as the wrapper';
+  }
+  return null;
+});
+
 check('README documents the wrapper build path', () => {
   const readme = read('android-wrapper/README.md');
   if (readme === null) return 'missing android-wrapper/README.md';
