@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 05:34 CST — bo
+
+- Did: Re-checked U5 (Judge's Notebook default door) on main 4bd14acb: kept shape (a) because the hub door is gated by isAppRouteEnabled('judge') so no keeper build shows a door for the hidden module; walked the audit build with default settings and judge active at 390x844 and 1280x900, found the empty/seeded hub door and the activation page, no sideways scroll or page errors, and saved 6 screenshots under docs/agent/state/unreachable-u5-2026-12-15/.
+- Ref: No source change; 70 focused tests, tsc, build, verify:chunks (keeper base /, 108 chunks / 620 edges / 372 KiB / 128 precache entries / 4412 KiB / 25 boot chunks / 1203 KiB), verify:hidden-omission and verify:gates pass; U5 row evidence updated, report item 3 corrected, state page docs/agent/state/unreachable-u5-2026-12-15.md.
+- Do not repeat: V1 waits for the 0.1.0-alpha.3 tag; nothing else open on workorder-unreachable-screens.
+
 ### 2026-12-15 04:53 CST — bo (chat: 2c32a485)
 
 - Did: Added the brief-variety rule (lesson 2): ### Vary what briefs ask for at the top of PART 2 in docs/agent/rules/ASSISTANT_ROUND.md, a one-line pointer in the reply-shape block of docs/agent/rules/AGENT_READING_MAP.md before section 1, and one line in docs/agent/MEMORY_JOGGER.md; added scripts/verify-brief-variety.ts wired as verify:brief-variety in package.json, scripts/gates.json, .github/workflows/ci.yml and scripts/README.md; regenerated KNOWLEDGE_BASE.md; state page docs/agent/state/brief-variety-2026-12-15.md. Lesson 1/11 not done: the lessons page is archived at docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md, holds 9 numbered lessons and no lesson 11.
