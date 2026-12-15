@@ -54,7 +54,7 @@ import { computeZoomAnchor, computeZoomScrollTargets } from '@features/viewport/
 const FounderAndHeritabilityPanel = lazyNamedRoute<
   ComponentProps<typeof import('./../FounderAndHeritabilityPanel')['FounderAndHeritabilityPanel']>
 >(() => import('./../FounderAndHeritabilityPanel'), 'FounderAndHeritabilityPanel', 'Founder Analytics');
-import { clampTreeZoom } from './pedigreeTypes';
+import { clampTreeZoom, resolveOpeningTreeZoom } from './pedigreeTypes';
 import type { PedigreeScreenProps } from './pedigreeTypes';
 
 /**
@@ -948,10 +948,9 @@ export function usePedigreeScreenBindings({
     const viewport = viewportRef.current;
     if (viewport && viewport.clientWidth > 0 && canvasDimsRef.current.width > 0) {
       hasAutoFittedRef.current = true;
-      const availableWidth = Math.max(240, viewport.clientWidth - 24);
-      const fit = clampTreeZoom(Math.min(1, availableWidth / canvasDimsRef.current.width));
-      applyVisualZoomFrame(fit, 0, 0);
-      setZoom(Math.round(fit * 1000) / 1000);
+      const openingZoom = resolveOpeningTreeZoom(viewport.clientWidth, canvasDimsRef.current.width);
+      applyVisualZoomFrame(openingZoom, 0, 0);
+      setZoom(Math.round(openingZoom * 1000) / 1000);
     } else if (subjectChanged) {
       applyVisualZoomFrame(1, 0, 0);
       setZoom(1);
