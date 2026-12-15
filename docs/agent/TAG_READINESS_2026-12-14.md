@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Tag readiness — one honest page on what the tag rests on
 
-**Tip read:** `origin/main` at `e2ad105558a5b2c16181d8c20dd8ca9bffd022b9`, fetched fresh on 2026-12-15
+**Tip read:** `origin/main` at `5058efa402aacd6b6760f75420b340e292c046f8`, fetched fresh on 2026-12-15
 (`git fetch origin main`, then `git rev-parse origin/main`).
 **Last-Edited Timestamp:** 2026-12-15
 
@@ -43,9 +43,8 @@ The sweep at [`AUDIT_SWEEP_2026-12-14.md`](./AUDIT_SWEEP_2026-12-14.md) judged e
 `1762f1b55`. Six rows open when this page was written have closed since, so they are listed once
 here with their proof and left out of the table. Two more stale rows are closed in the floor
 register: C2 and C7. Two follow-ups are added as open rows at the end of the table. An earlier
-pass closed C20, C8 and C9 and added the Offline bar words owner row. Tonight three rows closed —
-C1, C10 and the two-tab leftovers — and every close names its commit. C4 and C5 stay open because
-their branches (`fix/next-open-row-d`, `fix/next-open-row-e`) are not on `main`. **15 open rows**
+pass closed C20, C8 and C9 and added the Offline bar words owner row. Tonight five rows closed —
+C1, C4, C5, C10 and the two-tab leftovers — and every close names its commit. **13 open rows**
 remain in the table.
 
 **Closed since this page was written, checked on `23380296f`:**
@@ -110,11 +109,23 @@ remain in the table.
   `docs/decisions/decisions.json`): the Wool / Fiber and IAGARB panel stays on every animal page of
   every breed until wool has its own module id. The app is right as it stands.
 
-**Closed tonight, checked on `origin/main` `e2ad10555`:**
+**Closed tonight, checked on `origin/main` `5058efa40`:**
 
 - **C1, the first herd row under the phone bottom bar** — fixed by `a081c803f` (ancestor of the
-  tip): at 390 × 844 with a two-line first name the full row clears the bottom bar by 16 px,
-  where it began 86 px under it ([state page](./state/row-fix-2026-12-14.md)).
+  tip). Re-measured on `origin/main` `5058efa40` at 390 × 844 in headless Chromium 159 with touch
+  emulation, the backup banner showing, and `Willow Bend Copper Creek Firestorm` as the first
+  animal (two lines: 40 px span, 20 px line height): the row runs 660–772 and the bottom bar
+  starts at 788, a **16 px gap** (16.4 px measured). On base `19e375ded` the same row ran 762–874,
+  a **−86 px gap** (−85.6 px measured). The state page records the same pair
+  ([state page](./state/row-fix-2026-12-14.md)).
+- **C4, `Add Rabbit` beside `Register First Rabbit` on an empty herd** — fixed by `020c15f5e`
+  (ancestor of the tip): the empty herd has one add door, the card's `Register First Rabbit`,
+  and no duplicate toolbar `Add Rabbit`; the empty `Archived` view keeps its toolbar button
+  ([state page](./state/row-fix-d-2026-12-14.md)).
+- **C5, the dashboard `Register First Rabbit` opened an empty herd with no form** — fixed by
+  `5058efa40` (ancestor of the tip): the dashboard button writes the one-shot first-animal ask
+  before it opens the herd, so the add form opens on arrival
+  ([state page](./state/row-fix-e-2026-12-14.md)).
 - **C10, the show-leg checkbox wording** — fixed by `f34b8d58e` (ancestor of the tip): the
   checkbox now reads `Earned Official Show Leg (+1 leg) — saved with this entry`
   ([state page](./state/row-fix-c-2026-12-14.md)).
@@ -145,8 +156,6 @@ judgement of the two must-works in `V3_TAG.md`, with the reason.
 
 | Row | What it is | The cost to a keeper | Blocks the tag? |
 | --- | --- | --- | --- |
-| C4 | `Add Rabbit` and `Register First Rabbit` sit together and open the same form. | One wasted press on the first day. | No — both doors work. |
-| C5 | `Register First Rabbit` on the dashboard goes to the herd and stops. | On the dashboard, an empty-workspace keeper takes two presses and one guess. | No — the second button is on the screen it opens. |
 | C15 | `Select Livestock Herd` stacks over the setup card. | Two titles for one screen on day one. | No — both are readable. |
 | C17 | A marketing line, the pre-alpha note and a stats strip all come before `Your Livestock`. | The species cards sit below the fold; the sample, import and first-animal doors are now above them. | No — the herd is one scroll or one tab away. |
 | C18 | A six-line backups paragraph sits above a one-line memo. | Reading time on every memo visit. | No — words only. |
@@ -226,7 +235,7 @@ the app on a small screen, and this is the screen that fails her first.
 
 ```
 git fetch origin +refs/heads/main:refs/remotes/origin/main
-git rev-parse origin/main        # e2ad105558a5b2c16181d8c20dd8ca9bffd022b9
+git rev-parse origin/main        # 5058efa402aacd6b6760f75420b340e292c046f8
 git merge-base --is-ancestor <sha> origin/main   # exit 0 = on main
 ```
 
@@ -257,7 +266,9 @@ git merge-base --is-ancestor <sha> origin/main   # exit 0 = on main
 | `a081c803f` | yes | C1, the first herd row clears the phone bottom bar |
 | `f34b8d58e` | yes | C10, the show-leg checkbox says it saves with the entry |
 | `ac21514e9` | yes | the two-tab leftovers fix (four queued writes) |
-| `e2ad10555` | yes | the tip read by this pass |
+| `e2ad10555` | yes | the earlier tip read by this pass |
+| `020c15f5e` | yes | C4, one add door on an empty herd |
+| `5058efa40` | yes | C5, the dashboard's Register First door opens the form; the tip read by this pass |
 | `0391d7301`, `31b974315` | yes | the first-screen doors (C5, C17 cost changes) |
 | `b97cc27e5`, `23705c4ce` | yes | the two 2026-12-14 entry-ceiling raises |
 | `7e8735e6a` | yes | the base of the storage-cleared browser run |
@@ -294,13 +305,15 @@ does not edit them.
 
 ### What this run did and did not do
 
-- It read `origin/main` at `e2ad10555` and checked C1, C4, C5, C10 and the two-tab leftovers
-  against the landed commits and branches. C1 is closed on `a081c803f`, C10 on `f34b8d58e`, and
-  the two-tab leftovers on `ac21514e9`; C4 and C5 stay open because branches
-  `fix/next-open-row-d` and `fix/next-open-row-e` are not ancestors of `origin/main`. 15 rows
-  remain open.
-- It took no screenshot and pressed no screen; the proofs are the landed commits, the state pages,
-  and the four tests in `src/hooks/__tests__/twoTabsLeftovers.test.tsx`.
+- It read `origin/main` at `5058efa40` and checked C1, C4, C5, C10 and the two-tab leftovers
+  against the landed commits. C1 is closed on `a081c803f`, C4 on `020c15f5e`, C5 on `5058efa40`,
+  C10 on `f34b8d58e`, and the two-tab leftovers on `ac21514e9`. 13 rows remain open.
+- It re-measured the C1 gap on `5058efa40` at 390 × 844 in headless Chromium 159 with touch
+  emulation, the backup banner showing, and `Willow Bend Copper Creek Firestorm` as the two-line
+  first row: row 660–772, bar top 788, gap 16 px (16.4 px measured); base `19e375ded` was
+  −86 px (−85.6 px measured). The state page's 16 px / −86 px pair is right, so it was not edited.
+- The proofs are the landed commits, the state pages, and the four tests in
+  `src/hooks/__tests__/twoTabsLeftovers.test.tsx`.
 - It fixed nothing, changed no wording, opened no work order, added no decision row, and wrote
   nothing under `docs/agent/team/wire/` or `docs/agent/team/ask/`.
 - Docs only: this page. No file under `src/`, no test, and no file under `scripts/`, `public/`,
