@@ -76,6 +76,22 @@ describe('parseCalendarEventTitle', () => {
     });
   });
 
+  it('reads an unprefixed Bred or Due title, and refuses one with extra words around x', () => {
+    expect(parseCalendarEventTitle('Bred - Daisy x Buck')).toEqual({
+      code: '',
+      sireQuery: 'Daisy',
+      damQuery: 'Buck',
+    });
+    expect(parseCalendarEventTitle('due -  Daisy   X   Buck')).toEqual({
+      code: '',
+      sireQuery: 'Daisy',
+      damQuery: 'Buck',
+    });
+    // Without a prefix only one standalone x between two names counts; cross/to/with does not.
+    expect(parseCalendarEventTitle('Bred - Daisy cross Buck')).toBeNull();
+    expect(parseCalendarEventTitle('Bred - Daisy x Buck x extra')).toBeNull();
+  });
+
   it('refuses a title with no pairing to read', () => {
     expect(parseCalendarEventTitle('RAB - weigh the kits')).toBeNull();
     expect(parseCalendarEventTitle('Vet visit')).toBeNull();
@@ -155,16 +171,191 @@ describe('titles with no species code', () => {
     expect(row.speciesName).toBe('Rabbit');
   });
 
-  it('keeps a no-code title species-unknown while the setting is off', () => {
+  it('settles a no-code title from the herd even while the setting is off', () => {
+    // Kim's ruling of 2026-12-14 (CAL-UNPREFIXED-1): an unprefixed Bred line works without the
+    // setting when both names agree on one species; a name that matches nothing stays skipped.
     const rows = matchCalendarEvents({
-      events: [{ eventId: 'e1', summary: 'Bred - Copper Creek Buck x Daisy', dateIso: '2026-12-03' }],
+      events: [
+        { eventId: 'e1', summary: 'Bred - Copper Creek Buck x Daisy', dateIso: '2026-12-03' },
+        { eventId: 'e2', summary: 'Bred - Copper Creek Buck x Dasey', dateIso: '2026-12-04' },
+      ],
       speciesProfiles: profiles,
       animals,
       settings: { ...settings, titlesHaveNoSpeciesCode: false },
     });
-    expect(rows[0].status).toBe('species-unknown');
-    expect(rows[0].note).toContain('no species code');
+    expect(rows[0].status).toBe('matched');
+    expect(rows[0].speciesName).toBe('Rabbit');
     expect(rows[0].summary).toBe('Bred - Copper Creek Buck x Daisy');
+    expect(rows[1].status).toBe('species-unknown');
+    expect(rows[1].note).toContain('Dasey');
+  });
+});
+
+describe('CAL-UNPREFIXED-1 — Kim\u2019s own Bred and Due titles with no species prefix', () => {
+  const goatDoe = createEmptyAnimal({
+    id: 'g-doe',
+    name: 'Willow',
+    species: 'Goat',
+    sex: 'Female',
+  });
+  const goatDaisy = createEmptyAnimal({
+    id: 'g-daisy',
+    name: 'Daisy',
+    species: 'Goat',
+    sex: 'Female',
+  });
+
+  function runDefault(
+    summary: string,
+    herd = animals,
+    overrides: Record<string, unknown> = {}
+  ) {
+    const rows = matchCalendarEvents({
+      events: [{ eventId: 'e1', summary, dateIso: '2026-12-03' }],
+      speciesProfiles: profiles,
+      animals: herd,
+      settings: { ...settings, titlesHaveNoSpeciesCode: false, ...overrides },
+    });
+    return rows[0];
+  }
+
+  it('reads Bred and Due without a prefix, settling the species from the two animals', () => {
+    const bred = runDefault('Bred - Copper Creek Buck x Daisy');
+    expect(bred.status).toBe('matched');
+    expect(bred.speciesCode).toBe('');
+    expect(bred.speciesName).toBe('Rabbit');
+    expect(bred.sireId).toBe(buck.id);
+    expect(bred.damId).toBe(doe.id);
+    expect(bred.dateKind).toBe('bred');
+
+    const lower = runDefault('bred -  Copper Creek Buck   x   Daisy');
+    expect(lower.status).toBe('matched');
+    expect(lower.sireId).toBe(buck.id);
+    expect(lower.damId).toBe(doe.id);
+
+    const upper = runDefault('BRED - Copper Creek Buck X Daisy');
+    expect(upper.status).toBe('matched');
+    expect(upper.speciesName).toBe('Rabbit');
+
+    const due = runDefault('Due - Copper Creek Buck x Daisy');
+    expect(due.status).toBe('matched');
+    expect(due.speciesName).toBe('Rabbit');
+    expect(due.dateKind).toBe('due');
+    expect(calendarTitleBreedingStatus('Due - Copper Creek Buck x Daisy')).toBe('Bred');
+  });
+
+  it('keeps a no-prefix title skipped when its names match nothing in the herd', () => {
+    const row = runDefault('Bred - Copper Creek Buck x Dasey');
+    expect(row.status).toBe('species-unknown');
+    expect(row.speciesName).toBe('');
+    expect(row.skipKind).toBe('species-not-settled');
+    expect(row.note).toContain('Dasey');
+    expect(row.note).toContain('species');
+    expect(row.note).toContain('matches no animal');
+  });
+
+  it('keeps a no-prefix title skipped when its names belong to two species', () => {
+    const row = runDefault('Bred - Copper Creek Buck x Willow', [...animals, goatDoe]);
+    expect(row.status).toBe('species-unknown');
+    expect(row.skipKind).toBe('two-species');
+    expect(row.note).toContain('Rabbit');
+    expect(row.note).toContain('Goat');
+
+    const sharedName = runDefault('Due - Daisy x Copper Creek Buck', [...animals, goatDaisy]);
+    expect(sharedName.status).toBe('species-unknown');
+    expect(sharedName.skipKind).toBe('two-species');
+    expect(sharedName.note).toContain('more than one species');
+  });
+
+  it('keeps Kim\u2019s non-pairing calendar titles skipped, not imported as tasks', () => {
+    for (const title of [
+      'T057 - Kindled (Jake)',
+      'T057 - Due (Jake)',
+      'Rabbit Show - Neosho, MO',
+      'Show - Danville, IN (Double)',
+    ]) {
+      const row = runDefault(title);
+      expect(row.status).toBe('unparsed');
+      expect(row.skipKind).toBe('not-a-pairing');
+    }
+  });
+});
+
+describe('CAL-UNPREFIXED-1 — real-export title shapes with stand-in names', () => {
+  const standInBuck = createEmptyAnimal({
+    id: 's-buck',
+    name: 'Clover #2',
+    species: 'Rabbit',
+    sex: 'Male',
+  });
+  const standInDoe = createEmptyAnimal({
+    id: 's-doe',
+    name: 'Bright Star 3',
+    species: 'Rabbit',
+    sex: 'Female',
+  });
+  const herd = [standInBuck, standInDoe];
+  const standInSettings = { ...settings, titlesHaveNoSpeciesCode: false };
+
+  function runStandIn(summary: string, overrideHerd = herd) {
+    return matchCalendarEvents({
+      events: [{ eventId: 'e1', summary, dateIso: '2026-12-03' }],
+      speciesProfiles: profiles,
+      animals: overrideHerd,
+      settings: standInSettings,
+    })[0];
+  }
+
+  it('reads mixed-case prefixes, a capital X and punctuation in the names', () => {
+    for (const [summary, dateKind] of [
+      ['bReD - Clover #2 x Bright Star 3', 'bred'],
+      ['dUe - Clover #2 X Bright Star 3', 'due'],
+    ] as const) {
+      const row = runStandIn(summary);
+      expect(row.status).toBe('matched');
+      expect(row.sireId).toBe(standInBuck.id);
+      expect(row.damId).toBe(standInDoe.id);
+      expect(row.dateKind).toBe(dateKind);
+    }
+  });
+
+  it('reads a Bred or Due pairing behind a date prefix', () => {
+    expect(parseCalendarEventTitle('11/22 Bred - Clover #2 x Bright Star 3')).toEqual({
+      code: '',
+      sireQuery: 'Clover #2',
+      damQuery: 'Bright Star 3',
+    });
+    const row = runStandIn('11/22 Bred - Clover #2 x Bright Star 3');
+    expect(row.status).toBe('matched');
+    expect(row.sireId).toBe(standInBuck.id);
+    expect(row.damId).toBe(standInDoe.id);
+    expect(row.dateKind).toBe('bred');
+  });
+
+  it('reads a pairing behind a leading note that says when to breed', () => {
+    expect(parseCalendarEventTitle('(Hope To Breed Today) Clover #2 x Bright Star 3')).toEqual({
+      code: '',
+      sireQuery: 'Clover #2',
+      damQuery: 'Bright Star 3',
+    });
+    const row = runStandIn('(Hope To Breed Today) Clover #2 x Bright Star 3');
+    expect(row.status).toBe('matched');
+    expect(row.sireId).toBe(standInBuck.id);
+    expect(row.damId).toBe(standInDoe.id);
+  });
+
+  it('still keeps a prefixed title skipped when one name matches nothing', () => {
+    const row = runStandIn('11/22 Bred - Clover #2 x Missing Name');
+    expect(row.status).toBe('species-unknown');
+    expect(row.skipKind).toBe('species-not-settled');
+    expect(row.note).toContain('Missing Name');
+  });
+
+  it('does not read a Box label as a species code or a pairing', () => {
+    expect(parseCalendarEventTitle('Box - Clover #2 x Bright Star 3')).toBeNull();
+    const row = runStandIn('Box - Clover #2 x Bright Star 3');
+    expect(row.status).toBe('unparsed');
+    expect(row.skipKind).toBe('not-a-pairing');
   });
 });
 

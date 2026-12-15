@@ -10,6 +10,7 @@
 
 import { Download, Smartphone, WifiOff, X } from 'lucide-react';
 import { useState } from 'react';
+import { isDesktopTauriShell } from '@engine/bridge/desktopBridgeAdapter';
 import { useInstallPromptPort } from '../app/ports/installPrompt';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
@@ -26,7 +27,7 @@ export function PWAInstallButton({
     onClose: () => setShowIOSGuide(false),
   });
 
-  if (isInstalled) {
+  if (isInstalled || isDesktopTauriShell()) {
     return null;
   }
 

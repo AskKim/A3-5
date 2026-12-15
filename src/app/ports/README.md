@@ -24,6 +24,7 @@ fails when UI code reaches past a port into storage.
 | `installPrompt.tsx` | Lets the header buttons offer to install the app and say when you are offline, without talking to storage directly. |
 | `localSyncChannels.ts` | The connection the app uses to tell other open tabs that something has changed. |
 | `offThreadWorkerClient.ts` | Lets the app hand heavy work to a background worker, so the screen does not freeze. |
+| `oauthRedirect.ts` | The single place the app listens for the sign-in answer the Android wrapper sends back from Chrome Custom Tabs. |
 | `opfsStorage.ts` | Lets the app keep archives and backups in the browser file system, where the browser allows it. |
 | `p2pLanChannel.ts` | Lets two devices on the same network trade records directly, with no server in between. |
 | `passphraseCrypto.ts` | Encrypts and decrypts backups with a passphrase you choose. |

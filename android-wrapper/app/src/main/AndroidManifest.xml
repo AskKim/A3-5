@@ -34,7 +34,7 @@
         android:theme="@style/Theme.PedigreeWrapper"
         android:usesCleartextTraffic="false">
 
-        <!-- launchMode=singleTop delivers launcher shortcut & future OAuth redirect intents to onNewIntent() without recreating WebView. -->
+        <!-- launchMode=singleTop delivers launcher shortcut & OAuth redirect intents to onNewIntent() without recreating WebView. -->
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|uiMode"
@@ -48,6 +48,15 @@
             <meta-data
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
+
+            <!-- OAuth return from Chrome Custom Tabs: one custom scheme, no https app links.
+                 The Kotlin bridge verifies the returned state and hands the code to the page. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="org.askkim.wrapper.oauth" android:path="/oauth2redirect" />
+            </intent-filter>
 
             <!-- Ingress the shell already implements (IncomingFileBridge): "Open with" a data file
                  and the share sheet. Without these filters no other app can resolve Pedigree as a

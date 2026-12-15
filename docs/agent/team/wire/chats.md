@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-14 22:45 CST — chats (chat: freebuff-wool-hide-1)
+
+- Did: Fixed WOOL-HIDE-1: wool now has its own hideable module id 'wool' and ships hidden on the keep-off list. While hidden, the Wool & Fiber panel, save/delete controls, IAGARB scorecard and every wool/fiber/IAGARB word are gone from animal profile and herd screens; formal pedigree HTML/PDF, shareable card, breeder showcase, show entry/remark documents and the IAGARB style preset omit wool sections/lines/columns; stored wool harvests, backups, restores and the data-health check stay untouched with no warning. The panel ships as a 58-byte stub in dist. New failing-first render suite src/components/__tests__/woolHiddenModule.render.test.tsx has 8 tests and sits beside the module-hidability checks; focused 11 files/192 tests, lint, build, verify:chunks, verify:hidden-omission, verify:gates (54), verify:reflow-browser (37 measurements), and 390/1280 browser look with empty console all pass.
+- Ref: State page docs/agent/state/wool-hide-1.md; branch freebuff/c71401166f620773e75c0164; keep-off row in docs/agent/state/MODULE_KEEP_OFF.md; generated CHANGELOG.md and KNOWLEDGE_BASE.md updated; waits landing through npm run land.
+- Do not repeat: Nothing; stored wool data and the wool data model/IAGARB maths/panel contents were left untouched, and no other module, gate or budget was changed.
+- Chat: freebuff-wool-hide-1
+
 ### 2026-12-14 20:52 CST — chats (chat: freebuff-setup-finish-1)
 
 - Did: Fixed SETUP-FINISH-1: Safari 26 WebKit bug 302733 made FileSystemWritableFileStream.write() write a TypedArray view's whole backing buffer, so a 508 KiB database image split into 256 KiB chunks landed about twice its size and failed the byte check. opfsStream now copies each chunk to an exact-size array before write; added a red-first test. The error banner now renders while the Getting Started wizard is open, and the wizard keeps a sticky 'Not saved. Open the warning.' line at the button. Measured in Chromium: emulated WebKit view bug reproduced the exact 520192-byte failure; with the fix setup closes and the 520192-byte file verifies. Reflow 37 measurements PASS, tsc 0 errors, gates green, keeper entry 380,855 B (73 B under 372 KiB), dev preview budget PASS. Relocked boot entry hash.

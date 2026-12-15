@@ -747,8 +747,10 @@ describe('SettingsAndSyncScreen calendar connection', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: /Review these entries/ }));
     const dialog = screen.getByRole('dialog', { name: 'Import from a calendar file' });
-    // The fetched entry arrives as a review row; unmatched rows stay behind the checkbox.
-    expect(dialog.textContent).toContain('1 entry in Google Calendar · 0 matched');
+    // The fetched entry arrives as a review row; with no pairing rows the plain summary says what
+    // was read and why the title stayed skipped.
+    expect(dialog.textContent).toContain('Read 1 entry in Google Calendar — no breeding pairings ready.');
+    expect(dialog.textContent).toContain('1 title is not a pairing');
     fireEvent.click(screen.getByLabelText(/Show every calendar entry/));
     expect(dialog.textContent).toContain('Palpation check');
   });

@@ -18,6 +18,24 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 00:20 CST — bea
+
+- Did: Added docs/agent/rules/ASSISTANT_ROUND.md and a one-line pointer in AGENTS.md §7: an AR: brief drops the whole owner-facing block and closes with DONE/OPEN/NEED lines; a WO: brief writes the work-order file and replies with only ALIGNED, the work-order name and complete; every other brief, including every brief from Kim, keeps the full block, and the wire entry and state page stay required. docs/decisions/decisions.json left alone because docs/decisions has no README asking for a row.
+- Ref: Commit f92583421; audit:docs -- --check PASS, verify:agent-config PASS, verify:rule-duplication PASS, verify:agent-doc-links PASS, verify:wire PASS, verify:wire-index PASS, verify:decisions PASS, verify:gates PASS.
+- Do not repeat: Do not restate the rule in AGENTS.md; point at the page. prompts/**, the other rule pages, CHANNEL.md and the wire helpers were not touched. Removed this job's temporary docs/plans/workorder-assistant-round.yaml. Nothing waits on another chat.
+
+### 2026-12-14 23:06 CST — bea
+
+- Did: CAL-UNPREFIXED-1 second pass on Kim's real 469-entry export: ran it through the reader without copying it into the repo. After the parser fix 54 pairings are ready and 415 stay skipped (412 not a pairing, 3 species not settled by a ? placeholder). A date or note before Bred/Due now still reads as a pairing when one x splits two names; a capital X already counts; Box titles are no longer misread as an unassigned species code and stay skipped; strict missing-name and two-species skipping is unchanged. State page updated with counts and stand-in names only.
+- Ref: Stand-in red-first tests for mixed-case prefix, capital X, date prefix, leading note, missing name and Box label (4 failed / 25 passed before the fix, 29/29 after). Calendar import suite 10 files / 100 tests green, other calendar files 4 files / 46 tests green, tsc clean, build exit 0, verify:gates green. Real-file copies stayed in /tmp and will be deleted; zero changes to Google sign-in/OAuth, the export side or other importers.
+- Do not repeat: Do not commit Kim's real export or any real animal name; use stand-in names in tests and docs. A bare Name x Name with no Bred/Due marker still stays unparsed. Nothing waits on another chat; Kim should retry her export through Settings calendar file import.
+
+### 2026-12-14 22:47 CST — bea
+
+- Did: CAL-UNPREFIXED-1: Kim's unprefixed calendar titles Bred - a x b and Due - a x b now settle their species from the two herd animals when both match and agree on one species; a name that matches nothing or a pair reaching two species stays skipped with a plain reason. The prefixed path is unchanged, non-pairing titles stay skipped, and the review now reads as a plain summary of what was read and why each kind stayed skipped when there are no pairing rows. State page docs/agent/state/calendar-import-unprefixed.md.
+- Ref: Commit 24cd2fcab on freebuff/894c73df839025de17610022; failing-first CAL-UNPREFIXED-1 tests red before the change; calendar import suite 10 files / 119 tests green, tsc clean, build exit 0, verify:gates green, looked at review at 390 and 1280.
+- Do not repeat: Nothing waits on another chat; Google sign-in and OAuth setup, the calendar export side and the other importers were not touched. Kim: retry her real export through Settings calendar file import.
+
 ### 2026-12-14 22:19 CST — bea
 
 - Did: Fixed the missing rule in docs/agent/team/CHANNEL.md under Who writes where: a person's wire entry ends at their own name and carries no chat label, because the file already names the person and the label is the chat author's alone. The section now says why the label exists (so a reader can see which chat wrote an entry, and so the proof can tell a person's words from a chat's) and what a reader does on seeing a person's entry with a label: the entry is still readable, but the proof refuses it, so the person re-signs without the label and nobody edits their words. This stops the mistake behind bo's 2026-12-14 21:48 CST entry signed with (chat: c8c703f), which took a whole extra entry to re-sign.

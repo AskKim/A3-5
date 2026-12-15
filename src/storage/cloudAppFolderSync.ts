@@ -41,6 +41,10 @@ import {
   shouldRunAutomatedCloudSync,
   tripCloudQuotaCircuitBreaker,
 } from '../domain/cloudAppFolderSync';
+import type { NativeOAuthRedirectResult } from '@engine/bridge/nativeOAuth';
+
+/** Mirrors the Android wrapper's custom scheme; `npm run verify:android` checks all copies agree. */
+const NATIVE_OAUTH_REDIRECT_URI = 'org.askkim.wrapper.oauth:/oauth2redirect';
 import type { DeviceCapabilityTierNumber } from '../domain/deviceCapability';
 import { isValidSyncOperation } from '../domain/inputSanitization';
 import { WorkspaceSnapshot } from '../domain/models';
@@ -605,12 +609,56 @@ function createCloudSyncTransport(provider: CloudSyncProvider): CloudSyncTranspo
     : createGoogleDriveAppFolderTransport();
 }
 
+function isAndroidWrapperHost(): boolean {
+  if (typeof window === 'undefined') return false;
+  const native = (window as unknown as { pedigreeNative?: { postMessage?: unknown } }).pedigreeNative;
+  return Boolean(native && typeof native.postMessage === 'function');
+}
+
 function toBase64Url(bytes: Uint8Array): string {
   let binary = '';
   for (let i = 0; i < bytes.length; i += 1) {
     binary += String.fromCharCode(bytes[i]);
   }
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function isLoopbackCloudOAuthRedirectUri(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== 'http:' || parsed.hostname !== '127.0.0.1') return false;
+    if (!parsed.port || !/^\d+$/.test(parsed.port)) return false;
+    const port = Number(parsed.port);
+    return port >= 1 && port <= 65535;
+  } catch {
+    // Capability probe: an unparsable configured URI is ignored and the page URI is used.
+    return false;
+  }
+}
+
+/**
+ * Resolves the cloud OAuth redirect URI: the Tauri shell's configured loopback URI when the shell
+ * injects one, otherwise this page's own origin and path. A browser build is unchanged.
+ *
+ * The host probe below matches detectDesktopShellType in @engine/bridge/desktopBridgeAdapter; it is
+ * written inline here so storage-sync does not gain a static edge into the entry chunk.
+ */
+export function resolveCloudOAuthRedirectUri(): string {
+  if (typeof window === 'undefined') return '';
+  if (isAndroidWrapperHost()) return NATIVE_OAUTH_REDIRECT_URI;
+  const host = window as unknown as {
+    __TAURI_INTERNALS__?: unknown;
+    __TAURI__?: unknown;
+    __PEDIGREE_DESKTOP_CONFIG__?: { oauthLoopbackRedirectUri?: string };
+  };
+  if (host.__TAURI_INTERNALS__ || host.__TAURI__) {
+    const configured =
+      typeof host.__PEDIGREE_DESKTOP_CONFIG__?.oauthLoopbackRedirectUri === 'string'
+        ? host.__PEDIGREE_DESKTOP_CONFIG__.oauthLoopbackRedirectUri.trim()
+        : '';
+    if (configured && isLoopbackCloudOAuthRedirectUri(configured)) return configured;
+  }
+  return `${window.location.origin}${window.location.pathname}`;
 }
 
 /**
@@ -640,7 +688,7 @@ export async function startCloudOAuthPkceRedirect(
   const stateBytes = new Uint8Array(16);
   window.crypto.getRandomValues(stateBytes);
   const state = `cpcloud_${toBase64Url(stateBytes)}`;
-  const redirectUri = `${window.location.origin}${window.location.pathname}`;
+  const redirectUri = resolveCloudOAuthRedirectUri();
 
   try {
     const ss = getSafeSessionStorage();
@@ -672,7 +720,13 @@ export async function startCloudOAuthPkceRedirect(
   window.location.assign(`${authBase}?${params.toString()}`);
 }
 
-export async function consumeCloudOAuthPkceCallback(): Promise<{
+/**
+ * Finishes the OAuth PKCE redirect from the browser URL or the Android wrapper's `OAUTH_RESULT`.
+ * A cancelled or mismatched state clears the pending record and explains what to do next.
+ */
+export async function consumeCloudOAuthPkceCallback(
+  nativeResult?: NativeOAuthRedirectResult
+): Promise<{
   handled: boolean;
   provider?: CloudSyncProvider;
   error?: string;
@@ -687,15 +741,31 @@ export async function consumeCloudOAuthPkceCallback(): Promise<{
     // Capability probe: blocked sessionStorage means no pending PKCE redirect.
     return { handled: false };
   }
-  if (!rawPending) return { handled: false };
-
-  const url = new URL(window.location.href);
-  const state = url.searchParams.get('state');
-  const code = url.searchParams.get('code');
-  const oauthError = url.searchParams.get('error');
-
-  if (!state || !state.startsWith('cpcloud_')) {
+  if (!rawPending) {
+    if (nativeResult) {
+      return { handled: true, error: 'Sign-in expired or was already used. Press Connect to try again.' };
+    }
     return { handled: false };
+  }
+
+  let state: string | null = null;
+  let code: string | null = null;
+  let oauthError: string | null = null;
+  let url: URL | null = null;
+  if (nativeResult) {
+    state = nativeResult.state ?? null;
+    code = nativeResult.code ?? null;
+    if (nativeResult.outcome === 'cancelled' || nativeResult.outcome === 'error') {
+      oauthError = nativeResult.error ?? (nativeResult.outcome === 'cancelled' ? 'access_denied' : null);
+    }
+  } else {
+    url = new URL(window.location.href);
+    state = url.searchParams.get('state');
+    code = url.searchParams.get('code');
+    oauthError = url.searchParams.get('error');
+    if (!state || !state.startsWith('cpcloud_')) {
+      return { handled: false };
+    }
   }
 
   try {
@@ -704,16 +774,18 @@ export async function consumeCloudOAuthPkceCallback(): Promise<{
     // Ignore
   }
 
-  // Clean URL immediately
-  try {
-    url.searchParams.delete('code');
-    url.searchParams.delete('state');
-    url.searchParams.delete('scope');
-    url.searchParams.delete('error');
-    url.searchParams.delete('error_description');
-    window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
-  } catch {
-    // Ignore history cleanup errors
+  // Clean URL immediately when the result came from the browser address bar.
+  if (url) {
+    try {
+      url.searchParams.delete('code');
+      url.searchParams.delete('state');
+      url.searchParams.delete('scope');
+      url.searchParams.delete('error');
+      url.searchParams.delete('error_description');
+      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+    } catch {
+      // Ignore history cleanup errors
+    }
   }
 
   let parsed: {
@@ -727,18 +799,34 @@ export async function consumeCloudOAuthPkceCallback(): Promise<{
     parsed = JSON.parse(rawPending);
   } catch {
     // Returned error string surfaces corrupted PKCE state to caller.
-    return { handled: true, error: 'Corrupted pending OAuth PKCE state.' };
+    return { handled: true, error: 'The saved sign-in request could not be read. Press Connect to try again.' };
+  }
+
+  if (nativeResult?.outcome === 'error') {
+    if (nativeResult.error === 'sign_in_expired') {
+      return { handled: true, provider: parsed.provider, error: 'Sign-in expired. Press Connect to try again.' };
+    }
+    if (nativeResult.error === 'state_mismatch') {
+      return { handled: true, provider: parsed.provider, error: 'Sign-in did not match this request. Press Connect to try again.' };
+    }
+    if (nativeResult.error === 'missing_code') {
+      return { handled: true, provider: parsed.provider, error: 'Sign-in did not return a code. Press Connect to try again.' };
+    }
+    return { handled: true, provider: parsed.provider, error: 'Sign-in could not be completed. Press Connect to try again.' };
   }
 
   if (parsed.state !== state || !parsed.provider || !parsed.clientId || !parsed.codeVerifier) {
-    return { handled: true, error: 'OAuth PKCE state mismatch.' };
+    return { handled: true, error: 'Sign-in did not match this request. Press Connect to try again.' };
   }
 
+  if (nativeResult?.outcome === 'cancelled' || oauthError === 'access_denied') {
+    return { handled: true, provider: parsed.provider, error: 'Sign-in was cancelled. Press Connect to try again.' };
+  }
   if (oauthError) {
-    return { handled: true, provider: parsed.provider, error: `OAuth authorization declined (${oauthError}).` };
+    return { handled: true, provider: parsed.provider, error: `Sign-in was refused (${oauthError}). Press Connect to try again.` };
   }
   if (!code) {
-    return { handled: true, provider: parsed.provider, error: 'OAuth callback missing authorization code.' };
+    return { handled: true, provider: parsed.provider, error: 'Sign-in did not return a code. Press Connect to try again.' };
   }
 
   try {
@@ -750,7 +838,7 @@ export async function consumeCloudOAuthPkceCallback(): Promise<{
       client_id: parsed.clientId,
       code,
       code_verifier: parsed.codeVerifier,
-      redirect_uri: parsed.redirectUri || `${window.location.origin}${window.location.pathname}`,
+      redirect_uri: parsed.redirectUri || resolveCloudOAuthRedirectUri(),
       grant_type: 'authorization_code',
     });
     const res = await fetchWithTimeout(tokenEndpoint, {
