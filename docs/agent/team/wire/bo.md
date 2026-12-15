@@ -18,6 +18,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 05:34 CST — bo
+
+- Did: Re-checked U5 (Judge's Notebook default door) on main 4bd14acb: kept shape (a) because the hub door is gated by isAppRouteEnabled('judge') so no keeper build shows a door for the hidden module; walked the audit build with default settings and judge active at 390x844 and 1280x900, found the empty/seeded hub door and the activation page, no sideways scroll or page errors, and saved 6 screenshots under docs/agent/state/unreachable-u5-2026-12-15/.
+- Ref: No source change; 70 focused tests, tsc, build, verify:chunks (keeper base /, 108 chunks / 620 edges / 372 KiB / 128 precache entries / 4412 KiB / 25 boot chunks / 1203 KiB), verify:hidden-omission and verify:gates pass; U5 row evidence updated, report item 3 corrected, state page docs/agent/state/unreachable-u5-2026-12-15.md.
+- Do not repeat: V1 waits for the 0.1.0-alpha.3 tag; nothing else open on workorder-unreachable-screens.
 ### 2026-12-15 05:28 CST — bo
 
 - Did: Audited all docs/plans/workorder-*.yaml against main (4bd14acb): the briefing's workorder-pedigree-parent-path-and-arba-wording.yaml was already marked DONE in c753388b5 and deleted in 5dbff3f63 after c493b5015, so I verified both rows and the moved test on main instead of recreating it. Wrote docs/agent/findings/PLAN_STALENESS_2026-12-15.md and docs/agent/state/plan-staleness-2026-12-15.md, and added both to docs/README.md. Three plans are stale and were left untouched: coverage-repo-sweep-3 (S9 landed 2162d57a8, split rows S1b-S8b closed in 56376e501 per wire), keeper-budget-direction (K1/K2 satisfied by f956384f0 measuring both directions in train and CI), windows-installer (run 49501968556 on main 4ded958a8 built the shell and three artifacts; runtime rows still open). Seven other plans match main.
