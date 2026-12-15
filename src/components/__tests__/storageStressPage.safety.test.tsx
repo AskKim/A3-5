@@ -138,7 +138,7 @@ describe('a run refused for space', () => {
 });
 
 describe('Clear', () => {
-  it('frees the space it reports and says so in rows, bytes and time', async () => {
+  it('reports the whole-site estimate change and says it is not space the rows returned', async () => {
     renderPage(snapshotWithStressRows());
 
     fireEvent.click(screen.getByRole('button', { name: /Clear the marked rows/ }));
@@ -146,9 +146,12 @@ describe('Clear', () => {
     fireEvent.click(screen.getByRole('button', { name: /Yes, remove 1 rows/ }));
 
     await waitFor(() => expect(screen.getByText(/^Cleared$/)).toBeTruthy());
-    // 100 MiB before, 40 MiB after: the page reports the measured 60 MiB, not a guess.
+    // 100 MiB before, 40 MiB after: the page names the 60 MiB as a whole-site estimate change,
+    // not as space the deleted rows returned.
     const panel = screen.getByText(/^Cleared$/).closest('section')?.textContent ?? '';
-    expect(panel).toContain('Removed 1 rows and 60 MiB in');
+    expect(panel).toContain('Removed 1 rows in ');
+    expect(panel).toContain('60 MiB down in the browser estimate');
+    expect(panel).toContain('not the space the rows returned');
     expect(deps.released).toBe(1);
   });
 });

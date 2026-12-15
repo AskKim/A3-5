@@ -489,6 +489,14 @@ describe('HerdScreen animal page care log', () => {
     expect(screen.getByText(/via SubQ/)).toBeTruthy();
   });
 
+  it('says on the show-leg checkbox that the leg saves with the entry', () => {
+    renderHerd({ selectedAnimalId: 'a-doe' });
+    openLogForm();
+
+    const showLeg = screen.getByRole('checkbox', { name: /Earned Official Show Leg/ });
+    expect(showLeg.closest('label')?.textContent).toMatch(/saved with this entry/i);
+  });
+
   it('records a weight check with the parsed weight and closes the form', async () => {
     const harness = renderHerd({ selectedAnimalId: 'a-doe' });
     openLogForm();
