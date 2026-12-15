@@ -49,6 +49,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `scheduler.ts` | The barn timeline and priority ordering of upcoming jobs. |
 | `taskMaster.ts` | The master task list and chore chaining when a chore completes. |
 | `bench.ts` | The fast-entry queue behind the bench screen. |
+| `bodyConditionScale.ts` | Body-condition score scale labels: new scores 1–9, old untagged scores 1–5, the quiet old-scale note, and formatting that never renumbers a stored value. |
 | `animalConflicts.ts` | Import clashes — duplicate tattoos, contradictory records — flagged instead of overwritten. |
 | `animalUsage.ts` | Every place an animal is used — breedings, pedigrees, litters, shows, care records, photos — counted exactly before a delete, plus the stub left in its place so no pedigree breaks. |
 | `crossbreedFractions.ts` | The crossbreed split and the pedigree window — how much of an animal is one breed, when the outside ancestor drops off the three-generation pedigree, and which parent pairs the crossbreed rule refuses with a warning. |

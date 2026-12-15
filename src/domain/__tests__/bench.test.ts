@@ -251,6 +251,8 @@ describe('bench — Fast Sequential Batch Entry Engine', () => {
     ]);
     expect(plan.careLogs[0].weightGrams).toBe(4250);
     expect(plan.careLogs[1].bodyConditionScore).toBe(3.5);
+    expect(plan.careLogs[1].bodyConditionScale).toBe(9);
+    expect(plan.careLogs[1].title).toBe('Body Condition Score (3.5/9)');
     expect(plan.careLogs.every((l) => l.dateIso === '2026-06-15' && l.notes === 'Good coat condition')).toBe(
       true
     );
@@ -259,7 +261,44 @@ describe('bench — Fast Sequential Batch Entry Engine', () => {
     expect(plan.updatedAnimal?.cageLocation).toBe('R-4');
     expect(plan.updatedAnimal?._rev).toBe(4);
     expect(plan.updatedAnimal?.updatedAt).toBe(TS);
-    expect(plan.summaryParts).toEqual(['Weight', 'BCS 3.5', 'Nail Trim', 'Moved → R-4']);
+    expect(plan.summaryParts).toEqual(['Weight', 'BCS 3.5/9', 'Nail Trim', 'Moved → R-4']);
+  });
+
+  it('resolves untagged old scores on 1–5 and tagged new scores on 1–9 without rewriting stored values', () => {
+    const animals = [
+      makeAnimal('a-old', { name: 'Old Score', cageLocation: 'R-1', status: 'Active' }),
+      makeAnimal('a-new', { name: 'New Score', cageLocation: 'R-1', status: 'Active' }),
+    ];
+    const oldLog = makeCareLog('l-old', {
+      animalId: 'a-old',
+      dateIso: '2026-06-01',
+      type: 'Health Score / BCS',
+      bodyConditionScore: 3,
+    });
+    const newLog = makeCareLog('l-new', {
+      animalId: 'a-new',
+      dateIso: '2026-06-01',
+      type: 'Health Score / BCS',
+      bodyConditionScore: 7,
+      bodyConditionScale: 9,
+    });
+    const queue = buildBenchQueue({
+      animals,
+      cages: [],
+      careLogs: [oldLog, newLog],
+      options: { speciesName: 'Rabbit' },
+    });
+    expect(queue.find((r) => r.animal.id === 'a-old')).toMatchObject({
+      latestBcs: 3,
+      latestBcsScale: 5,
+    });
+    expect(queue.find((r) => r.animal.id === 'a-new')).toMatchObject({
+      latestBcs: 7,
+      latestBcsScale: 9,
+    });
+    expect(oldLog.bodyConditionScore).toBe(3);
+    expect(oldLog.bodyConditionScale).toBeUndefined();
+    expect(newLog.bodyConditionScore).toBe(7);
   });
 
   it('handles standalone notes, cage-only moves, unchanged-weight re-logs, and offloaded stubs safely', () => {

@@ -63,6 +63,7 @@ import { HerdOverlays } from './herd/HerdOverlays';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { useVirtualWindow } from '../utils/useVirtualWindow';
 import { evaluateSetupState } from '../domain/onboarding';
+import { NEW_BODY_CONDITION_SCALE } from '../domain/bodyConditionScale';
 
 import {
   AnimalWithdrawalEvaluation,
@@ -1035,6 +1036,7 @@ export function HerdScreen({
         withdrawalDays,
         withdrawalClearDateIso,
         bodyConditionScore: isHealthScore ? safeNonNegNumber(logBodyConditionScore, false, 20) : 0,
+        bodyConditionScale: isHealthScore ? NEW_BODY_CONDITION_SCALE : undefined,
         famachaScore: isHealthScore ? safeNonNegNumber(logFamachaScore, true, 5) : 0,
         fecalEggCount: isHealthScore ? safeNonNegNumber(logFecalEggCount, true, 1_000_000) : 0,
         ultrasoundResult: isScan ? logUltrasoundResult : '',

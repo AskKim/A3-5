@@ -323,10 +323,11 @@ describe('BenchScreen entry drafts', () => {
       animalId: 'a1',
       dateIso: '2026-01-05',
       type: 'Health Score / BCS',
-      title: 'Body Condition Score (3.5)',
+      title: 'Body Condition Score (7/9)',
       weightGrams: 0,
       showLegEarned: false,
-      bodyConditionScore: 3.5,
+      bodyConditionScore: 7,
+      bodyConditionScale: 9,
       notes: '',
       createdAt: TS,
       updatedAt: TS,
@@ -340,7 +341,60 @@ describe('BenchScreen entry drafts', () => {
     expect(within(presets).getByRole('button', { name: '9' })).toBeTruthy();
     expect(within(presets).queryByRole('button', { name: '1.5' })).toBeNull();
     expect(screen.getByLabelText(/Custom \(1–9\)/)).toBeTruthy();
-    expect(screen.getByText(/Latest:\s*3\.5\/9/)).toBeTruthy();
+    expect(screen.getByText(/Latest:\s*7\/9/)).toBeTruthy();
+    expect(document.body.textContent).toMatch(/Maple[\s\S]*?BCS 7\/9/);
+    expect(screen.queryByText(/Saved on the old 1–5 scale/)).toBeNull();
+  });
+
+  it('labels an old untagged score 3/5 on Latest and the queue row, with the quiet line', () => {
+    const oldBcsLog: CareLog = {
+      id: 'log-old-bcs-1',
+      species: 'Rabbit',
+      animalId: 'a1',
+      dateIso: '2026-01-05',
+      type: 'Health Score / BCS',
+      title: 'Body Condition Score (3)',
+      weightGrams: 0,
+      showLegEarned: false,
+      bodyConditionScore: 3,
+      notes: '',
+      createdAt: TS,
+      updatedAt: TS,
+    };
+    renderBench(undefined, undefined, undefined, [oldBcsLog]);
+    fireEvent.click(screen.getByRole('button', { name: 'BCS' }));
+    expect(screen.getByText(/Latest:\s*3\/5/)).toBeTruthy();
+    expect(screen.queryByText(/Latest:\s*3\/9/)).toBeNull();
+    expect(document.body.textContent).toMatch(/Maple[\s\S]*?BCS 3\/5/);
+    expect(screen.queryByText(/BCS 3\/9/)).toBeNull();
+    expect(
+      screen.getByText('Saved on the old 1–5 scale. Enter a new score to move it to 1–9.')
+    ).toBeTruthy();
+    expect(oldBcsLog.bodyConditionScore).toBe(3);
+    expect(oldBcsLog.bodyConditionScale).toBeUndefined();
+  });
+
+  it('shows a new score 7 as 7/9 on Latest and the queue row without the old-scale line', () => {
+    const newBcsLog: CareLog = {
+      id: 'log-new-bcs-1',
+      species: 'Rabbit',
+      animalId: 'a1',
+      dateIso: '2026-01-05',
+      type: 'Health Score / BCS',
+      title: 'Body Condition Score (7/9)',
+      weightGrams: 0,
+      showLegEarned: false,
+      bodyConditionScore: 7,
+      bodyConditionScale: 9,
+      notes: '',
+      createdAt: TS,
+      updatedAt: TS,
+    };
+    renderBench(undefined, undefined, undefined, [newBcsLog]);
+    expect(screen.getByText(/Latest:\s*7\/9/)).toBeTruthy();
+    expect(document.body.textContent).toMatch(/Maple[\s\S]*?BCS 7\/9/);
+    expect(screen.queryByText(/3\/9\s*\(/)).toBeNull();
+    expect(screen.queryByText('Saved on the old 1–5 scale. Enter a new score to move it to 1–9.')).toBeNull();
   });
 
   it('rounds a custom body condition score to one decimal', async () => {

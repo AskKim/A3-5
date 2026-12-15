@@ -74,8 +74,8 @@ than every source file in the project:
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 131,932 | grep the file path you care about |
-| `MODULES.md` | 85,776 | `npm run list:modules` |
+| `EXTRACTION_INVENTORY.md` | 132,480 | grep the file path you care about |
+| `MODULES.md` | 85,891 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | 151,475 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,

@@ -796,6 +796,7 @@ describe('HerdScreen animal page care log', () => {
       expect.objectContaining({
         type: 'Health Score / BCS',
         bodyConditionScore: 7.5,
+        bodyConditionScale: 9,
         famachaScore: 5,
         fecalEggCount: 1200,
         ultrasoundResult: '',
@@ -814,6 +815,7 @@ describe('HerdScreen animal page care log', () => {
           dateIso: '2026-11-10',
           weightGrams: 0,
           bodyConditionScore: 7.5,
+          bodyConditionScale: 9,
         }),
       ],
     });
@@ -827,6 +829,51 @@ describe('HerdScreen animal page care log', () => {
     expect(screen.getByText(/1–9 scale: 1 = thin, 5 = ideal, 9 = obese/)).toBeTruthy();
     expect(screen.queryByText(/1–5/)).toBeNull();
     expect(screen.getByText(/BCS 7\.5\/9/)).toBeTruthy();
+    expect(screen.queryByText(/Saved on the old 1–5 scale/)).toBeNull();
+  });
+
+  it('labels an old untagged 3 as 3/5 with the quiet line and leaves the stored value alone', () => {
+    const oldLog = makeLog('log-old-bcs', 'a-doe', {
+      type: 'Health Score / BCS',
+      title: 'Body Condition Score (3)',
+      dateIso: '2026-11-10',
+      weightGrams: 0,
+      bodyConditionScore: 3,
+    });
+    renderHerd({ selectedAnimalId: 'a-doe', logs: [oldLog] });
+    expect(screen.getByText('Body Condition Score (3/5)')).toBeTruthy();
+    expect(screen.getByText(/BCS 3\/5/)).toBeTruthy();
+    expect(screen.queryByText(/BCS 3\/9/)).toBeNull();
+    expect(
+      screen.getByText('Saved on the old 1–5 scale. Enter a new score to move it to 1–9.')
+    ).toBeTruthy();
+    expect(oldLog.bodyConditionScore).toBe(3);
+    expect(oldLog.bodyConditionScale).toBeUndefined();
+  });
+
+  it('saves a new record score as 7 on 1–9 while an old 3 stays 3/5', async () => {
+    const oldLog = makeLog('log-old-bcs', 'a-doe', {
+      type: 'Health Score / BCS',
+      title: 'Body Condition Score (3)',
+      dateIso: '2026-11-10',
+      weightGrams: 0,
+      bodyConditionScore: 3,
+    });
+    const harness = renderHerd({ selectedAnimalId: 'a-doe', logs: [oldLog] });
+    openLogForm();
+    fireEvent.change(screen.getByLabelText('Care or weight log entry type'), {
+      target: { value: 'Health Score / BCS' },
+    });
+    fireEvent.change(screen.getByLabelText('Body condition score'), { target: { value: '7' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
+    await waitFor(() => expect(harness.onAddCareLog).toHaveBeenCalledTimes(1));
+    expect(harness.onAddCareLog).toHaveBeenCalledWith(
+      expect.objectContaining({ bodyConditionScore: 7, bodyConditionScale: 9 })
+    );
+    expect(oldLog.bodyConditionScore).toBe(3);
+    expect(oldLog.bodyConditionScale).toBeUndefined();
+    expect(screen.getByText(/BCS 3\/5/)).toBeTruthy();
+    expect(screen.queryByText(/BCS 3\/9/)).toBeNull();
   });
 
   it('records a palpation finding with its offspring estimate', async () => {

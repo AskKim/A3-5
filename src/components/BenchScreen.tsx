@@ -75,6 +75,7 @@ import { useActionNotice } from '../utils/useActionNotice';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
 import { ActionNotice } from './ActionNotice';
 import { BenchQuickAddModal } from './bench/BenchQuickAddModal';
+import { OLD_BODY_CONDITION_NOTE } from '../domain/bodyConditionScale';
 import { listHerdBreeds } from './herd/herdSelectors';
 
 interface BenchScreenProps {
@@ -1023,10 +1024,16 @@ export function BenchScreen({
                     <span className="text-[11px] text-[var(--workspace-muted)] font-mono">
                       Latest:{' '}
                       {activeRow.latestBcs > 0
-                        ? `${activeRow.latestBcs}/9 (${formatReadableDate(activeRow.latestBcsDateIso)})`
+                        ? `${activeRow.latestBcs}/${activeRow.latestBcsScale} (${formatReadableDate(activeRow.latestBcsDateIso)})`
                         : 'None'}
                     </span>
                   </div>
+
+                  {activeRow.latestBcs > 0 && activeRow.latestBcsScale === 5 && (
+                    <p className="text-[11px] text-[var(--workspace-muted)] leading-snug">
+                      {OLD_BODY_CONDITION_NOTE}
+                    </p>
+                  )}
 
                   <p className="text-[11px] text-[var(--workspace-muted)]">
                     1–9 scale: 1 = thin, 5 = ideal, 9 = obese
@@ -1390,7 +1397,7 @@ export function BenchScreen({
                         {hasCagesInUse ? `${row.sectionLabel} · ` : ''}
                         {formatSexForSpecies(row.animal.sex, speciesProfile)} ·{' '}
                         {formatWeight(row.animal.weightGrams, weightUnit)}
-                        {row.latestBcs > 0 ? ` · BCS ${row.latestBcs}/9` : ''}
+                        {row.latestBcs > 0 ? ` · BCS ${row.latestBcs}/${row.latestBcsScale}` : ''}
                       </div>
                     </div>
                   </div>

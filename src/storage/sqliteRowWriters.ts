@@ -413,8 +413,8 @@ export function upsertTaskRow(db: Database, t: WorkspaceTask): void {
 export function upsertCareLogRow(db: Database, l: CareLog): void {
   db.run(
     `INSERT OR REPLACE INTO care_logs
-     (id, species, animal_id, date_iso, type, title, weight_grams, show_leg_earned, medication_name, dosage, administration_route, withdrawal_days, withdrawal_clear_date_iso, body_condition_score, famacha_score, fecal_egg_count, ultrasound_result, ultrasound_fetal_count, notes, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     (id, species, animal_id, date_iso, type, title, weight_grams, show_leg_earned, medication_name, dosage, administration_route, withdrawal_days, withdrawal_clear_date_iso, body_condition_score, body_condition_scale, famacha_score, fecal_egg_count, ultrasound_result, ultrasound_fetal_count, notes, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       l.id,
       l.species,
@@ -430,6 +430,7 @@ export function upsertCareLogRow(db: Database, l: CareLog): void {
       l.withdrawalDays && l.withdrawalDays > 0 ? Math.round(l.withdrawalDays) : 0,
       l.withdrawalClearDateIso || '',
       l.bodyConditionScore && l.bodyConditionScore > 0 ? Number(l.bodyConditionScore) : 0,
+      l.bodyConditionScale === 9 || l.bodyConditionScale === 5 ? l.bodyConditionScale : 0,
       l.famachaScore && l.famachaScore > 0 ? Math.round(l.famachaScore) : 0,
       l.fecalEggCount && l.fecalEggCount > 0 ? Math.round(l.fecalEggCount) : 0,
       normalizeUltrasoundResult(l.ultrasoundResult),
