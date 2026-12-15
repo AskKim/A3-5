@@ -288,8 +288,11 @@ Flint nor his photo.
    merge everything back`, `Download a complete .ZIP backup ... to safeguard your records, database,
    and images`, and `Protected & Current / Last: Dec 15, 2026, 2:19 AM (.JSON)`. The new-phone
    restore gives `4 animals`, `0 photos`, `Cold store (0)` with no warning. This is the promise the
-   whole app rests on and it is not kept for offloaded records. Not fixed here (the fix is to carry
-   cold-store bundles in the archive and JSON, or warn before export).
+   whole app rests on and it is not kept for offloaded records. **Fixed 2026-12-15 on main** by the
+   cold-store export landing (commits `a0772bace` and `90d2e8040`; state page
+   [`docs/agent/state/backup-cold-store-export-2026-12-15.md`](../state/backup-cold-store-export-2026-12-15.md)):
+   ZIP and JSON exports now carry cold-store animals, photos and care logs, and a restore releases
+   the cold-store flag so they land in the active herd.
 
 2. **"Off-Device Storage" and the export messages do not say where the file is or that it must be
    copied off the phone.** Screen: Hub `Downloadable System Archives (Off-Device Storage)`. Words:
@@ -383,8 +386,10 @@ Copy landing 2026-12-15 (commit `31ab4995c`, branch `freebuff/d22dbb5a3ea1db88b1
 walk sections 1 and 5 (export destination and cold-store keeper wording) with tests updated in the
 same landing; state page
 `docs/agent/state/backup-destination-and-cold-store-2026-12-15.md` and screenshots `01`–`12` under
-`docs/agent/state/backup-destination-and-cold-store-2026-12-15/`. Findings 1 (cold-store animals
-missing from exports) and 3 (dangling pedigree reference) were not changed.
+`docs/agent/state/backup-destination-and-cold-store-2026-12-15/`. Finding 3 (dangling pedigree
+reference) was not changed; finding 1 (cold-store animals missing from exports) is fixed on main
+by the cold-store export landing named above. On the merged tree the 13 touched test files plus
+main's two cold-store export suites passed 15 files / 331 tests.
 
 Environment: worktree `/workspace/chats/24f845e9c2bb266b34a7ce70`, branch
 `freebuff/24f845e9c2bb266b34a7ce70`, dev server `vite --host 0.0.0.0 --port 3004` on base `HEAD`
