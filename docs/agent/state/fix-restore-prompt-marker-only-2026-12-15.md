@@ -33,12 +33,16 @@ pick it up from this page alone.
     the backup or snapshot, and the matching restore button.
   - **Corrupted SQLite database**: **"Local Database Corrupted — Choose a Recovery Option"**, unchanged.
   - **Fresh install or full delete with no marker**: no prompt, unchanged.
-- **What is in flight.** Nothing.
-- **What waits on whom.** Nothing waits on Kim for the code. The visual check of the new marker-only
-  card was done on the desktop preview at 1280x960; a phone-width look is still optional.
-- **The next exact step.** None for this defect. If a later run wants the phone-width look, open the
-  preview with only `localStorage['pedigree.priorUseSentinel.v1']` set and no backups, then check the
-  card at 390 wide.
+- **What is in flight.** The fix is committed on the branch and not queued: `origin/main` tip
+  `cc52f53d7` is red in the Deploy to GitHub Pages run 49459519459, job `build`, step **Run domain
+  unit tests**.
+- **What waits on whom.** Nothing waits on Kim for the code. A green `main` tip is needed before the
+  branch can queue through the Merge Train. The visual check of the new marker-only card was done on
+  the desktop preview at 1280x960; a phone-width look is still optional.
+- **The next exact step.** When `origin/main` is green, merge it if it has moved, run
+  `npm run wire:index` if the wire collided, then `npm run land`. If a later run wants the phone-width
+  look, open the preview with only `localStorage['pedigree.priorUseSentinel.v1']` set and no backups,
+  then check the card at 390 wide.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -100,7 +104,12 @@ PASS; `npm run verify:gates` PASS. Browser check on the dev preview after fix: d
 exported backup file, or choose how to start below.`; stores showed `sqlite_files` 0 rows, no OPFS
 backup directory entries and the marker still at `animalCount: 20000`.
 
-**Landed.** Pending land on `main` through the Merge Train; commit and merge ids are recorded in the
-bo wire entry after landing.
+**Branch state.** Commit `de7e475bb` holds the fix, test, docs, wire entry and screenshots; merge
+`ef04666cf` brings `origin/main` `5976bf302` into the branch and resolves the `bo.md` / `INDEX.md`
+wire collision with both entries kept and `npm run wire:index` rebuilt. The merged branch passed the
+seven suites / 113 tests, `npx tsc --noEmit` exit 0, `npm run build` exit 0, `npm run verify:chunks`
+PASS and `npm run verify:gates` PASS. It was not queued because `origin/main` tip `cc52f53d7` is red
+at the deploy job's **Run domain unit tests** step (run 49459519459, job 152252916006).
 
 **Waits on whom.** Nothing for the code. Optional later: phone-width look at the marker-only card.
+The branch needs a green `main` tip before it can land through the Merge Train.
