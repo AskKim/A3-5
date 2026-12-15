@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Import receipt words — does the keeper see a true account of what landed?
 
-**Last-Edited Timestamp:** 2026-12-14
+**Last-Edited Timestamp:** 2026-12-15
 
 ## PART 1 — FOR HUMANS
 
@@ -40,6 +40,14 @@ The toast and the hub line tell the truth: a second import of the same file says
 
 `Records` also means two things: the button counts breedings plus care rows; the hub's `records`
 also counts chores, groups and shows.
+
+**Updated 2026-12-15 (commit `7fc07a4e6`):** the preview now names animals and rows separately.
+The sample replacement note reads `327 sample Rabbit records (293 sample animals plus 34 other
+sample records)` and says the file brings `293 Rabbit animals`; only that replacement sentence shows
+for a sample-herd import. The column header reads `293 rows · 41 columns: 38 mapped, 3 rebuilt by
+the app`, the lifecycle card names `293 animals · 11 active · 282 archived`, and the disclosure
+button reads `Inspect CSV file & detected columns (1 table)`. Before/after screenshots are in
+[`import-preview-clarity-2026-12-15/`](../state/import-preview-clarity-2026-12-15).
 
 ### Question 1 — should the merge button name weights?
 
@@ -91,7 +99,7 @@ snapshots.
 | 4 | Progress toast, before the write | `src/hooks/workspaceStore/useBackupFileTransfers.ts:385` | `` `Merging ${resolvedAnimals.length} ${preview.platformName} animals into the local database…` `` | the file's resolved animal rows | everything else; says `Merging`, so it is a pre-write statement, not a gain |
 | 5 | Toast, after the write | `useBackupFileTransfers.ts:441`, sentence built by `describePlatformImportComplete` (`:165-178`) | `Spreadsheet & JSON Pedigree Importer import complete: 5 new animals (6 parent links), 5 weights saved on the animals, 0 breedings, 0 care journal entries.` | `gained` (`:433-441`): `animalCount` = new ids; `parentLinks` = net links; `weights` = animals whose `weightGrams` changed; breedings and care logs = new ids | tasks, cages, shows — an importer that pushes chores shows `0 breedings, 0 care journal entries` and no chore count; a corrected sire link can net `0 parent links` while the pedigree changed |
 | 6 | Hub line, persists | `src/components/hub/HubImportsPanel.tsx:77-95`, written at `src/components/ImportExportHubScreen.tsx:529-532` | `Import worked: 5 animals and 5 weights added from Spreadsheet & JSON Pedigree Importer.`; all-zero case `Import worked, but nothing new was added: every animal in <platform> is already in your herd.` | `summary.animalCount`, `summary.weightCount`, `summary.recordCount`, only when above zero (`:84-88`) | the kind of each record; `recordCount` (`useBackupFileTransfers.ts:102-115`, value at `:451`) = breedings + careLogs + tasks + cages + shows, a wider set than the button's `Records` |
-| 7 | Herd lifecycle card (pre-write) | `src/components/external-importer/ImportReviewSection.tsx:78-84` | `Herd Lifecycle Classification: {active} Active · {archived} Non-Active / Archived` | the file's rows and the archive override | the write's gain |
+| 7 | Herd lifecycle card (pre-write) | `src/components/external-importer/ImportReviewSection.tsx:78-84` | `Herd Lifecycle Classification: {active} Active · {archived} Non-Active / Archived` (updated 2026-12-15, `7fc07a4e6`: `Herd Lifecycle Classification: {animals} animals · {active} active · {archived} archived`) | the file's rows and the archive override | the write's gain |
 | 8 | Animal page, after the write | `src/components/herd/AnimalProfileView.tsx:757-762` | `Weight` then `{formatWeight(activeAnimal.weightGrams, unit)}` | the stored value | no date, no history |
 | 9 | Animal journal heading, after the write | `src/components/herd/HerdCareJournal.tsx:139` | `Weights, Show Legs &amp; Care Journal ({activeAnimalLogs.length})` | care journal rows for that animal | the `weightGrams` value shown one screen above; the list itself at `:488` prints `formatWeight(log.weightGrams, …)` per log |
 
