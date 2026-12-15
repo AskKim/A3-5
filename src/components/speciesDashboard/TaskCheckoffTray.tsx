@@ -23,7 +23,9 @@ export interface TaskQuickCheckoffProps {
   isPalpationChoiceOpen: boolean;
   currentPalpationResult?: PalpationResult;
   currentPalpationDateIso?: string;
+  isWeaning: boolean;
   isBirthTrayOpen: boolean;
+  isWeanTrayOpen: boolean;
   birthEventLabel: string;
   disabled: boolean;
   onTogglePalpationChoice: () => void;
@@ -31,6 +33,7 @@ export interface TaskQuickCheckoffProps {
   onCancelPalpationChoice: () => void;
   onMissed: () => void;
   onToggleTray: () => void;
+  onToggleWeanTray: () => void;
 }
 
 export function TaskQuickCheckoff({
@@ -38,7 +41,9 @@ export function TaskQuickCheckoff({
   isPalpationChoiceOpen,
   currentPalpationResult = '',
   currentPalpationDateIso = '',
+  isWeaning,
   isBirthTrayOpen,
+  isWeanTrayOpen,
   birthEventLabel,
   disabled,
   onTogglePalpationChoice,
@@ -46,6 +51,7 @@ export function TaskQuickCheckoff({
   onCancelPalpationChoice,
   onMissed,
   onToggleTray,
+  onToggleWeanTray,
 }: TaskQuickCheckoffProps) {
   return (
     <div className="flex flex-wrap items-center gap-1.5 mt-2">
@@ -127,6 +133,17 @@ export function TaskQuickCheckoff({
             </div>
           )}
         </>
+      ) : isWeaning ? (
+        <button
+          type="button"
+          disabled={disabled}
+          aria-expanded={isWeanTrayOpen}
+          onClick={onToggleWeanTray}
+          className="min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 inline-flex items-center gap-1.5 disabled:opacity-55 whitespace-nowrap"
+        >
+          <Check className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+          Record Weaning
+        </button>
       ) : (
           <>
             <button
@@ -151,6 +168,96 @@ export function TaskQuickCheckoff({
           </>
         )}
       </div>
+  );
+}
+
+export interface WeaningTrayProps {
+  idBase: string;
+  taskId: string;
+  isRowBusy: boolean;
+  quickWeanDateIso: string;
+  setQuickWeanDateIso: (value: string) => void;
+  quickWeanedCount: string;
+  setQuickWeanedCount: (value: string) => void;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  onCancel: () => void;
+}
+
+export function WeaningTray({
+  idBase,
+  taskId,
+  isRowBusy,
+  quickWeanDateIso,
+  setQuickWeanDateIso,
+  quickWeanedCount,
+  setQuickWeanedCount,
+  onSubmit,
+  onCancel,
+}: WeaningTrayProps) {
+  return (
+    <form
+      onSubmit={onSubmit}
+      className="ml-8 p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs"
+    >
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div>
+          <label
+            htmlFor={`${idBase}-qw-date-${taskId}`}
+            className="block text-[11px] text-[var(--workspace-muted)] mb-1"
+          >
+            Weaning Date
+          </label>
+          <input
+            id={`${idBase}-qw-date-${taskId}`}
+            type="date"
+            required
+            value={quickWeanDateIso}
+            onChange={(e) => setQuickWeanDateIso(e.target.value)}
+            className="w-full min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
+          />
+        </div>
+        <div>
+          <label
+            htmlFor={`${idBase}-qw-count-${taskId}`}
+            className="block text-[11px] text-[var(--workspace-muted)] mb-1"
+          >
+            Weaned (kits)
+          </label>
+          <input
+            id={`${idBase}-qw-count-${taskId}`}
+            type="number"
+            min={0}
+            inputMode="numeric"
+            value={quickWeanedCount}
+            onChange={(e) => setQuickWeanedCount(e.target.value)}
+            className="w-full min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
+          />
+        </div>
+      </div>
+      <p className="text-[11px] text-[var(--workspace-muted)]">
+        Enter 0 if no kits were weaned. Zero is saved as the answer.
+      </p>
+      <div className="flex justify-end gap-2">
+        <button
+          type="button"
+          disabled={isRowBusy}
+          onClick={onCancel}
+          className="min-h-[44px] px-4 py-2 rounded-lg border border-[var(--workspace-border)] text-xs"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          disabled={isRowBusy}
+          className="min-h-[44px] px-4 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
+        >
+          {isRowBusy && (
+            <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+          )}
+          Save
+        </button>
+      </div>
+    </form>
   );
 }
 

@@ -50,6 +50,8 @@ export interface Animal {
    */
   needsFixLater?: boolean;
   birthDateIso: string; // YYYY-MM-DD or ""
+  /** The day this animal was weaned, when its litter recorded one. */
+  weanedDateIso?: string; // YYYY-MM-DD or ""
   weightGrams: number;
   genotype: GenotypeAllelePair[];
   genotypeRaw: string;
@@ -233,6 +235,7 @@ export interface BreedingRecord {
   stillbornCount: number;
   fosteredCount: number;
   weanedCount: number;
+  weanedDateIso?: string; // YYYY-MM-DD or ""
   offspringCreated: boolean;
   status: BreedingStatus;
   serviceFeeCents?: number;

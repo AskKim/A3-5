@@ -482,6 +482,7 @@ export function parseWorkspaceBackupAnimals(
           if (typeof a.birthDateIso === 'string' && a.birthDateIso.trim()) invalidDates++;
           return validIsoDateOrBlank(millisToDateIso(birthMillis));
         })(),
+        weanedDateIso: validIsoDateOrBlank(a.weanedDateIso) || undefined,
         weightGrams: readWeight(a.weightGrams),
         genotype: genoArray,
         genotypeRaw: genoStr,
@@ -648,6 +649,7 @@ export function parseWorkspaceBackupHerdRecords(
         stillbornCount: Math.round(finiteNonNeg(b.stillbornCount, 0)),
         fosteredCount: Math.round(finiteNonNeg(b.fosteredCount, 0)),
         weanedCount: Math.round(finiteNonNeg(b.weanedCount, 0)),
+        weanedDateIso: sanitizeSingleLineText(b.weanedDateIso || '', 32),
         offspringCreated: Boolean(b.offspringCreated),
         status: mapLegacyBreedingStatus(String(b.status || 'Bred')),
         serviceFeeCents: Math.round(finiteNonNeg(b.serviceFeeCents, 0)),

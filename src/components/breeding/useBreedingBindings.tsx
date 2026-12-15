@@ -24,6 +24,7 @@ import {
   dueBeforeBredError,
   kindlingAfterTodayError,
   kindlingBeforeBreedingError,
+  weaningBeforeKindlingError,
 } from '../../domain/models/breedingDateRules';
 
 import { formatSystemTaskTitle } from '../../domain/calendarExport';
@@ -104,6 +105,7 @@ export interface BreedingScreenProps {
       stillbornCount: number;
       fosteredCount: number;
       weanedCount: number;
+      weanedDateIso?: string;
       serviceFeeCents?: number;
       serviceFeeDirection?: ServiceFeeDirection;
       ultrasoundDateIso?: string;
@@ -113,10 +115,12 @@ export interface BreedingScreenProps {
       litterWeightMilestones?: LitterWeightMilestone[];
       notes: string;
       registerJuniorCount: number;
+      registerWeanedKitCount?: number;
       offspringDrafts?: Array<Pick<LitterOffspringDraft, 'name' | 'tattoo' | 'sex'>>;
       shiftPostBirthTasksToActualDate?: boolean;
     }
   ) => Promise<boolean | void> | void;
+  onGoToHerd?: () => void;
   onRecalculatePostBirthTasks?: (breedingId: string) => Promise<boolean | void> | void;
   onDeleteBreeding: (id: string) => void;
   preselectedGrowthAnimalIds?: string[] | null;
@@ -331,11 +335,10 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   const [outStillborn, setOutStillborn] = useState('0');
   const [outFostered, setOutFostered] = useState('0');
   const [outWeaned, setOutWeaned] = useState('0');
+  const [outWeanedDateIso, setOutWeanedDateIso] = useState('');
   const [outRegisterCount, setOutRegisterCount] = useState('0');
   // On by default: a kindling of live kits should leave kits in the herd without a second number.
   const [outAddKitsToHerd, setOutAddKitsToHerd] = useState(true);
-  const [outFeeDirection, setOutFeeDirection] = useState<ServiceFeeDirection>('none');
-  const [outFeeInput, setOutFeeInput] = useState('');
   const [outUltrasoundDateIso, setOutUltrasoundDateIso] = useState('');
   const [outUltrasoundResult, setOutUltrasoundResult] = useState<UltrasoundResult>('');
   const [outUltrasoundFetalCount, setOutUltrasoundFetalCount] = useState('');
@@ -355,6 +358,10 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   const [outOverrideInput, setOutOverrideInput] = useState('');
   const [outConflictError, setOutConflictError] = useState<string | null>(null);
   const [outShiftPostBirthTasks, setOutShiftPostBirthTasks] = useState(true);
+  const [weanedKitBusyId, setWeanedKitBusyId] = useState<string | null>(null);
+  const [weanedKitsResultByBreedingId, setWeanedKitsResultByBreedingId] = useState<
+    Record<string, { added: number; existingBefore: number }>
+  >({});
   const breedingSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 300 });
   const recalcTasksLock = useAsyncKeyedLock();
 
@@ -379,6 +386,46 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   const existingLitterKitCount = useMemo(
     () => (editingRecord ? listBreedingLitterKits(editingRecord, animals).length : 0),
     [editingRecord, animals]
+  );
+
+  const addWeanedKitsToHerd = useCallback(
+    async (rec: BreedingRecord) => {
+      const existingKits = listBreedingLitterKits(rec, animals);
+      const target = Math.min(16, Math.max(0, Math.round(rec.weanedCount || 0)));
+      if (target <= existingKits.length) return;
+      setWeanedKitBusyId(rec.id);
+      try {
+        const ok = await onUpdateOutcome(rec, {
+          status: rec.status,
+          actualBirthDateIso: rec.actualBirthDateIso,
+          liveCount: rec.liveCount,
+          stillbornCount: rec.stillbornCount,
+          fosteredCount: rec.fosteredCount,
+          weanedCount: rec.weanedCount,
+          weanedDateIso: rec.weanedDateIso || '',
+          serviceFeeCents: rec.serviceFeeCents,
+          serviceFeeDirection: rec.serviceFeeDirection,
+          ultrasoundDateIso: rec.ultrasoundDateIso,
+          ultrasoundResult: rec.ultrasoundResult,
+          ultrasoundFetalCount: rec.ultrasoundFetalCount,
+          ultrasoundProjectedDueIso: rec.ultrasoundProjectedDueIso,
+          litterWeightMilestones: rec.litterWeightMilestones,
+          notes: rec.notes,
+          registerJuniorCount: 0,
+          registerWeanedKitCount: target,
+          shiftPostBirthTasksToActualDate: false,
+        });
+        if (ok !== false) {
+          setWeanedKitsResultByBreedingId((prev) => ({
+            ...prev,
+            [rec.id]: { added: target - existingKits.length, existingBefore: existingKits.length },
+          }));
+        }
+      } finally {
+        setWeanedKitBusyId(null);
+      }
+    },
+    [animals, onUpdateOutcome]
   );
 
   const litterTattooConflicts = useMemo(() => {
@@ -610,13 +657,9 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     setOutStillborn(String(rec.stillbornCount || 0));
     setOutFostered(String(rec.fosteredCount || 0));
     setOutWeaned(String(rec.weanedCount || 0));
+    setOutWeanedDateIso(rec.weanedDateIso || '');
     const existingKits = listBreedingLitterKits(rec, animals);
     setOutRegisterCount(existingKits.length > 0 ? String(existingKits.length) : '0');
-    const feeDir = normalizeServiceFeeDirection(rec.serviceFeeDirection);
-    setOutFeeDirection(feeDir);
-    setOutFeeInput(
-      rec.serviceFeeCents && rec.serviceFeeCents > 0 ? (rec.serviceFeeCents / 100).toFixed(2) : ''
-    );
     setOutUltrasoundDateIso(rec.ultrasoundDateIso || '');
     setOutUltrasoundResult(normalizeUltrasoundResult(rec.ultrasoundResult));
     setOutUltrasoundFetalCount(
@@ -745,6 +788,11 @@ export function useBreedingBindings(props: BreedingScreenProps) {
       setOutConflictError(projectedDueError);
       return;
     }
+    const weaningDateError = weaningBeforeKindlingError(outBirthIso, outWeanedDateIso);
+    if (weaningDateError) {
+      setOutConflictError(weaningDateError);
+      return;
+    }
     await outcomeSubmitLock.runLocked(async () => {
       // The ticked box means one animal per live kit. The register field is a display of that
       // count, so it can no longer say 0 while the box is on and leave a saved litter empty.
@@ -786,8 +834,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
         stillbornCount: Math.max(0, Number(outStillborn) || 0),
         fosteredCount: Number(outFostered) || 0,
         weanedCount: Math.max(0, Number(outWeaned) || 0),
-        serviceFeeDirection: outFeeDirection,
-        serviceFeeCents: outFeeDirection === 'none' ? 0 : parseMoneyToCents(outFeeInput),
+        weanedDateIso: outWeanedDateIso,
         ultrasoundDateIso: outUltrasoundDateIso,
         ultrasoundResult: outUltrasoundResult,
         ultrasoundFetalCount: Math.max(0, Math.round(Number(outUltrasoundFetalCount) || 0)),
@@ -829,6 +876,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
 
   return {
     activeData,
+    addWeanedKitsToHerd,
     animals,
     archivedCount,
     autoCascade,
@@ -874,8 +922,6 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     outBirthIso,
     outExistingLitterKitCount: existingLitterKitCount,
     outConflictError,
-    outFeeDirection,
-    outFeeInput,
     outFostered,
     outLive,
     outMilestones,
@@ -891,6 +937,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     outUltrasoundProjectedDueIso,
     outUltrasoundResult,
     outWeaned,
+    outWeanedDateIso,
     outcomeDialogRef,
     outcomeMissedCleanupCount,
     outcomeStalePostBirth,
@@ -918,8 +965,6 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     setNotes,
     setOutBirthIso,
     setOutConflictError,
-    setOutFeeDirection,
-    setOutFeeInput,
     setOutFostered,
     setOutLive: syncOutLiveAndDrafts,
     setOutMilestones,
@@ -934,6 +979,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     setOutUltrasoundProjectedDueIso,
     setOutUltrasoundResult,
     setOutWeaned,
+    setOutWeanedDateIso,
     setPendingDeleteBreedingId,
     setQuickAddDam,
     setQuickAddSire,
@@ -957,6 +1003,8 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     tasks,
     usingQuickDam,
     usingQuickSire,
+    weanedKitBusyId,
+    weanedKitsResultByBreedingId,
     weightInputMeta,
     windowedBreedings,
   };
