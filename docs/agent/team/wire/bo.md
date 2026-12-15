@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 05:28 CST — bo
+
+- Did: Audited all docs/plans/workorder-*.yaml against main (4bd14acb): the briefing's workorder-pedigree-parent-path-and-arba-wording.yaml was already marked DONE in c753388b5 and deleted in 5dbff3f63 after c493b5015, so I verified both rows and the moved test on main instead of recreating it. Wrote docs/agent/findings/PLAN_STALENESS_2026-12-15.md and docs/agent/state/plan-staleness-2026-12-15.md, and added both to docs/README.md. Three plans are stale and were left untouched: coverage-repo-sweep-3 (S9 landed 2162d57a8, split rows S1b-S8b closed in 56376e501 per wire), keeper-budget-direction (K1/K2 satisfied by f956384f0 measuring both directions in train and CI), windows-installer (run 49501968556 on main 4ded958a8 built the shell and three artifacts; runtime rows still open). Seven other plans match main.
+- Ref: PedigreeControlsPanel.tsx:384 parent-path sentence and :409 ARBA heading with moved tests at pedigreeScreenModes.render.test.tsx:376-437; evidence and line numbers in PLAN_STALENESS_2026-12-15.md; no plan file edited in this job; docs-only.
+- Do not repeat: Owning chats should update the three stale plan files in follow-up jobs; no app source, prompt, scorecard, deploy file, budget, gate, AskKim/Pedigree or suggestions-backlog.md touched.
+
 ### 2026-12-15 04:53 CST — bo (chat: 2c32a485)
 
 - Did: Added the brief-variety rule (lesson 2): ### Vary what briefs ask for at the top of PART 2 in docs/agent/rules/ASSISTANT_ROUND.md, a one-line pointer in the reply-shape block of docs/agent/rules/AGENT_READING_MAP.md before section 1, and one line in docs/agent/MEMORY_JOGGER.md; added scripts/verify-brief-variety.ts wired as verify:brief-variety in package.json, scripts/gates.json, .github/workflows/ci.yml and scripts/README.md; regenerated KNOWLEDGE_BASE.md; state page docs/agent/state/brief-variety-2026-12-15.md. Lesson 1/11 not done: the lessons page is archived at docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md, holds 9 numbered lessons and no lesson 11.
