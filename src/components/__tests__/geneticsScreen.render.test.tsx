@@ -62,7 +62,7 @@ describe('Genetics Lab', () => {
 
   it('routes the back button and hands the pairing matrix over to breeding', () => {
     const { onBackToHub } = renderScreen();
-    fireEvent.click(screen.getByRole('button', { name: /Back to Workspace/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Back to Home/i }));
     expect(onBackToHub).toHaveBeenCalledTimes(1);
   });
 });

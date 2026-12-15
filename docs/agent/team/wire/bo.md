@@ -18,11 +18,23 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 14:04 CST — bo
+
+- Did: Synced docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md with origin/main da2251dd4 (merge commit 17cfcfab2) before landing: main commit 248542b6b moved the install tap note in-flow under the header and swapped it in for the bar, so the current-words tap row, risk 2, settled-parts (b) and Part 2 now quote InstallTapNotice.tsx lines 14-19 and 31 (in-flow, no fixed z-[60]), PwaInstallBanner.tsx lines 88-90, 104, 110 and 117, and updated line numbers; no code changed.
+- Ref: chat freebuff/d0bf3f3267f641e25107b552; merged origin/main da2251dd4 into the branch (no rebase per landing rule); commit 928248f61 plus this sync commit; verify:gates and audit:docs -- --check run on the branch tip before landing.
+- Do not repeat: No wording choice changed; the three candidates and keeper-facing strings are untouched; this page only.
+
 ### 2026-12-15 14:03 CST — bo
 
 - Did: Landed row 1 of idle-work job 2 (zoom reflow walk): Pedigree at 390×844 and 200% browser zoom on local production keeper build ee4666dc. Wrote docs/agent/findings/ZOOM_REFLOW_2026-12-15.md with 32 named findings rows for every clipped, colliding or off-screen control and text line (exact words, where it sits, screenshots), 69 PNGs under docs/agent/state/zoom-reflow-2026-12-15/, and a docs/README.md row; rebased on origin/main da2251dd. Rows 2 and 3 are not started; no code, gate, ceiling, count or copy changed.
 - Ref: docs/agent/findings/ZOOM_REFLOW_2026-12-15.md; 69 PNGs under docs/agent/state/zoom-reflow-2026-12-15/; landing follows via Merge Train on origin/main da2251dd
 - Do not repeat: Do not repeat row 1; rows 2 (certificate and print preview at 200%) and 3 (400% on the same screens) remain.
+
+### 2026-12-15 13:44 CST — bo
+
+- Did: Updated the stale install-hint wording options findings page from source on main 3b3ffe9e7: risk 1 now says the Android no-prompt bar is live via App.tsx:704 calling shouldShowInstallReminder and storageProtection.ts:973-980 including isAndroid = isAndroidBrowser() at line 978 (commit 279c849a5); the current-words rows and risks 2 and 3 quote the live bar lines, the candidate (b) titles from InstallTapNotice.tsx lines 13-18 through title={hint} in PwaInstallBanner.tsx lines 100, 106 and 113, the fixed tap note, the Device Setup card copy and the Settings copy; the settled-parts section records the bar line Install app on Android with iPhone keeping Share → Add to Home Screen, Kim delegated the pick and Bo's call took the full set in commit 4810bbe73; the three candidates stay unchanged and Kim decides the words.
+- Ref: chat freebuff/d0bf3f3267f641e25107b552; findings page docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md; docs-only, no code, gate, ceiling, count or keeper-facing string changed; commit to be landed through the Merge Train.
+- Do not repeat: No wording choice changed; the three candidates stay as written and keeper-facing text is untouched; this page only.
 
 ### 2026-12-15 13:20 CST — bo
 

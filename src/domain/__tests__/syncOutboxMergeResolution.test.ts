@@ -880,7 +880,7 @@ describe('sync outbox merge resolution', () => {
       { type: 'judgeClub', uuid: 'jc1', field: 'clubName', label: 'Blue Ridge Club' },
       { type: 'judgeAssignment', uuid: 'ja1', field: 'showName', label: 'County Fair (2026-05-04)' },
       { type: 'judgeExpense', uuid: 'jx1', field: 'description', label: 'Entry fee (2026-05-05)' },
-      { type: 'settings', uuid: 'default', field: 'themeMode', label: 'Workspace Settings' },
+      { type: 'settings', uuid: 'default', field: 'themeMode', label: 'App Settings' },
       { type: 'photo', uuid: 'p1', field: 'caption', label: 'p1' },
       { type: 'cage', uuid: 'c1', field: 'notes', label: 'c1' },
       { type: 'careLog', uuid: 'cl1', field: 'title', label: 'cl1' },

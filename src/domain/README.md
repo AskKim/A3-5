@@ -150,6 +150,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `sampleData.ts` | Example animals for trying the app safely. |
 | `sampleDataPurge.ts` | Pure species-scoped purge helpers (`seed-*`, non-testing, or all records) extracted from `sampleData.ts`; a sample purge also clears a kept animal's sample sire/dam links and reports the count. |
 | `sampleDataNudges.ts` | Pure sample-data nudge evaluation: which species hold real records beside sample animals, the workspace sample-animal count, and a dismissal key that changes when the counts do. |
+| `speciesRecordBreakdown.ts` | Plain-word per-kind counts of a species' records for the clear-data buttons, loaded with the species dashboard so the wording stays out of the entry bundle. |
 | `arbaBreeds.ts` | ARBA breed and variety seed data (53 rabbit, 13 cavy) with the four mutt types, `Broken <base>` offers, and a warn-only Broken-from-solid-parents predicate. |
 | `milestones.ts` | Release milestones and what each must deliver. |
 | `storageStress.ts` | The deterministic Admin storage-stress generator: four named sizes of animal, breeding, weigh-in and photo rows, the growing batches of `Find the edge` (thirteen sizes from 200 to 25,973 animals, 93,031 rows in all, capped at 100,000 rows or 2 GiB written by the run; each batch's ids continue where the last stopped), the `stress-` marker that Clear trusts, the safety count that refuses a species holding keeper rows, and the failure naming used on screen. |

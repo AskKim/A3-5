@@ -11,6 +11,7 @@
 
 import { FileText, Loader2, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
+import { ModuleOwned } from '../ModuleOwned';
 import { listBreedingLitterKits } from '../../domain/animalConflicts';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import {
@@ -194,11 +195,13 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                         {b.weanedDateIso
                           ? ` · Weaned ${formatReadableDate(b.weanedDateIso)}`
                           : ''}
-                        {(b.serviceFeeCents ?? 0) > 0 &&
-                        b.serviceFeeDirection &&
-                        b.serviceFeeDirection !== 'none'
-                          ? ` · Fee ${b.serviceFeeDirection}: ${formatCurrencyCents(b.serviceFeeCents, resolvedCurrency)}`
-                          : ''}
+                        <ModuleOwned moduleId="economics" label="Stud / Service Fee">
+                          {(b.serviceFeeCents ?? 0) > 0 &&
+                          b.serviceFeeDirection &&
+                          b.serviceFeeDirection !== 'none'
+                            ? ` · Fee ${b.serviceFeeDirection}: ${formatCurrencyCents(b.serviceFeeCents, resolvedCurrency)}`
+                            : ''}
+                        </ModuleOwned>
                       </div>
                       {b.notes && <div className="text-xs text-[var(--workspace-muted)]">{b.notes}</div>}
                       {kindlingResult && (

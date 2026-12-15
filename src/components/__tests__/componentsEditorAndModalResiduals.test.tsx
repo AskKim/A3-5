@@ -174,7 +174,7 @@ describe('EconomicsModals residual fields', () => {
   it('edits every youth project field and unchecks an enrolled animal, then closes twice', () => {
     renderEconomics();
     fireEvent.click(screen.getByRole('tab', { name: /4-H \/ FFA Project Books/ }));
-    fireEvent.click(screen.getByRole('button', { name: /New 4-H \/ FFA Book/ }));
+    fireEvent.click(screen.getByRole('button', { name: /New Project Book/ }));
 
     fireEvent.change(screen.getByLabelText('Youth Organization'), { target: { value: 'FFA' } });
     fireEvent.change(screen.getByLabelText('Project Year & Status', { selector: 'input' }), {
