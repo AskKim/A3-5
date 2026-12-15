@@ -105,6 +105,9 @@ export const CONTENT_MODULE_IDS = [
   'youth-4h-books',
   'youth-ffa-books',
   'wool',
+  // Kim, 2026-12-15: HIDE-CAGES-1 — the Cages module (hub block, animal cage field, Bench cage
+  // walkthrough) is a route-less content module that ships hidden for V3.
+  'cages',
 ] as const;
 
 /**
@@ -207,6 +210,10 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   // because it was mounted unconditionally. Wool ships hidden until the module is proved right;
   // stored harvests, backups and restores stay untouched.
   wool: 'hidden',
+  // Kim, 2026-12-15 (10:37 and 10:46 CST): HIDE-CAGES-1 — the Cages module goes into a module
+  // and is hidden for V3. Cage blocks, cage fields and the Bench cage walkthrough leave the app;
+  // stored cage assignments, backups, CSV import/export and restores stay untouched.
+  cages: 'hidden',
 });
 
 /** Every module the keeper build hides; what the build plugin reads to drop a screen. */
@@ -461,6 +468,35 @@ export const MODULE_MOUNTED_PANELS: Readonly<
     {
       modulePath: 'src/components/WoolHarvestPanel',
       exportName: 'WoolHarvestPanel',
+    },
+  ],
+  // Kim, 2026-12-15: HIDE-CAGES-1 — the Cages module owns the hub's cage block panels, the
+  // full-screen facility board and the animal editor's cage assignment field. Staying screens
+  // mount them, so the build stubs each one and runtime gates drop them while hidden.
+  cages: [
+    {
+      modulePath: 'src/components/speciesDashboard/SpeciesCagesHeader',
+      exportName: 'SpeciesCagesHeader',
+    },
+    {
+      modulePath: 'src/components/speciesDashboard/SpeciesCagesList',
+      exportName: 'SpeciesCagesList',
+    },
+    {
+      modulePath: 'src/components/speciesDashboard/CageOccupantChips',
+      exportName: 'CageOccupantChips',
+    },
+    {
+      modulePath: 'src/components/speciesDashboard/CagesNewCageForm',
+      exportName: 'CagesNewCageForm',
+    },
+    {
+      modulePath: 'src/components/FacilityPenBoard',
+      exportName: 'FacilityPenBoard',
+    },
+    {
+      modulePath: 'src/components/animalEditor/AnimalEditorCageField',
+      exportName: 'AnimalEditorCageField',
     },
   ],
 });

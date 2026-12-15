@@ -136,8 +136,8 @@ export function SpeciesAttentionAlerts({
         </section>
       )}
 
-      {/* Over-Capacity Housing Welfare Alert */}
-      {cagesOccupancySummary.shouldShowOverCapacityAlert && (
+      {/* Over-Capacity Housing Welfare Alert (owned by the Cages module) */}
+      {isAppRouteEnabled('cages') && cagesOccupancySummary.shouldShowOverCapacityAlert && (
         <section
           role="status"
           aria-label={`${speciesProfile.name} cages over capacity`}

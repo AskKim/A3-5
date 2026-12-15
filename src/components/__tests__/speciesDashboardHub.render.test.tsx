@@ -35,6 +35,7 @@ const { HIDDEN_MODULES } = vi.hoisted(() => ({ HIDDEN_MODULES: new Set<string>()
 vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
   const forced = new Set([
+    'cages',
     'feed',
     'shows',
     'healthReference',

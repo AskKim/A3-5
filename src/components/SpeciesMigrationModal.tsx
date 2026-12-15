@@ -30,6 +30,7 @@ import {
   migrateAnimalsToSpecies,
   SpeciesMigrationOptions,
 } from '../domain/speciesMigration';
+import { isAppRouteEnabled } from '../app/ModuleHider';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 
@@ -391,7 +392,7 @@ export function SpeciesMigrationModal({
                     {previewResult.breedingsMigrated > 0
                       ? `, ${previewResult.breedingsMigrated} breedings`
                       : ''}
-                    {previewResult.cagesMigratedOrAdded > 0
+                    {isAppRouteEnabled('cages') && previewResult.cagesMigratedOrAdded > 0
                       ? `, ${previewResult.cagesMigratedOrAdded} cages`
                       : ''}
                     {previewResult.showsUpdated > 0
@@ -468,7 +469,10 @@ export function SpeciesMigrationModal({
                       <strong className="text-[var(--workspace-ink)]">Linked records moving:</strong>{' '}
                       {previewResult.photosMigrated} photos, {previewResult.careLogsMigrated} care/weight logs,{' '}
                       {previewResult.tasksMigrated} chores, {previewResult.breedingsMigrated} breeding
-                      records, {previewResult.cagesMigratedOrAdded} cage/pen locations,{' '}
+                      records,{' '}
+                      {isAppRouteEnabled('cages')
+                        ? `${previewResult.cagesMigratedOrAdded} cage/pen locations, `
+                        : ''}
                       {previewResult.showsUpdated} show entries
                       {previewResult.feedBatchesMigrated > 0 ||
                       previewResult.feedAllocationsMigrated > 0

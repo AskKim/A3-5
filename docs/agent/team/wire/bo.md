@@ -30,6 +30,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Red first npx vitest run src/__tests__/serviceWorker.test.ts: 1 failed / 38 passed at line 733 (expected 404 to be 200); after fix 39 passed. Full npx vitest run: 748 files passed, 1 skipped (749); 8067 tests passed, 3 skipped (8070), exit 0. npm run verify:gates on the merged tree: see the landing commit.
 - Do not repeat: Land through the Merge Train with the current main tip; no gate, ceiling, budget or count moved and no unrelated file touched.
 
+### 2026-12-15 11:16 CST — bo
+
+- Did: walked every empty state on the 2026-12-15 production audit build at 390x844 and 1280x900: 32 states across 11 screens, 24 pass and 8 fail, with 66 screenshots; three branches could not be reached and are listed with reasons
+- Ref: docs/agent/findings/EMPTY_STATES_2026-12-15.md; commits 3182abba4..f10efa855 on branch freebuff/c0eb7b9fbcc9b2ceeb790594; no code, gate, ceiling or count changed
+- Do not repeat: the eight failing empty states wait for Kim's copy ruling (animal parent slots, Reports generic report table, Economics ledger and Mileage filter blame, Per Litter and Per Animal margins, hidden FFA naming, Settings calendar zero-dated-tasks); do not turn this look-and-record walk into a copy fix
+
 ### 2026-12-15 11:10 CST — bo
 
 - Did: Did: measured phone-width tap targets and contrast across the keeper build at 390 × 844 in headless Chromium from the production build (base /, keeper direction): 22 screen states, 246 distinct controls under 44 px (269 occurrences), 17 contrast failures (6 text and 11 placeholder, 0 icons below 3:1), screenshots saved per state, no code, gate, ceiling or count changed.

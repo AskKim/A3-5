@@ -28,7 +28,7 @@
  */
 
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
 import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
 import { buildDashboardStoreStub } from './support/dashboardStoreStub';
@@ -265,6 +265,12 @@ function tickAnimalCheckbox(animalName: string): void {
   if (!label) throw new Error(`No checkbox label for ${animalName}`);
   fireEvent.click(within(label).getByRole('checkbox'));
 }
+
+beforeEach(() => {
+  // This suite exercises the Cages module's own hub and facility surfaces, so it keeps the
+  // module switched on while hidden surfaces are covered by cagesHiddenModule.render.test.tsx.
+  setSandboxModuleOverride('cages', 'active');
+});
 
 afterEach(() => {
   cleanup();

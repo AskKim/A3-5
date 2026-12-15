@@ -583,7 +583,9 @@ export function AnimalProfileView({
             : ''}
           {cullKind ? ` · ${cullKind === 'Hard' ? 'Hard cull (terminal)' : 'Soft cull (to sell)'}` : ''}
           {isAnimalArchived(activeAnimal) ? ' · Archived (Pedigree Retained)' : ''}
-          {activeAnimal.cageLocation ? ` · ${activeAnimal.cageLocation}` : ''}
+          {isAppRouteEnabled('cages') && activeAnimal.cageLocation
+            ? ` · ${activeAnimal.cageLocation}`
+            : ''}
         </div>
         <h2 className="font-display text-2xl sm:text-3xl font-semibold">
           {activeAnimal.name}

@@ -149,6 +149,10 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'Wool & fiber harvests and IAGARB scoring',
     terms: ['Wool / Fiber', 'Wool & Fiber', 'wool harvest', 'IAGARB', 'fiber harvest'],
   },
+  cages: {
+    label: 'Cages, pens & the facility board',
+    terms: ['Cages & Pens', 'Cage Walkthrough', 'Cage / Pen Location', 'Cage Move', 'facility board'],
+  },
   // The Admin cluster. Hiding `admin` takes these four with it (`MODULE_OWNERS`), so each needs its
   // own words: a bare `workflow` would fire on every release note about CI, and `admin` alone would
   // miss the Prompts Directory line.
