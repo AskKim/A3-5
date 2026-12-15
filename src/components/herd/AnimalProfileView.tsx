@@ -66,7 +66,7 @@ import { AnimalPhotoGallery } from '../AnimalPhotoGallery';
 import { ColorGeneticsNotice } from '../ColorGeneticsNotice';
 import { ColoredGenotypeDisplay } from '../ColoredGenotypeDisplay';
 import { ModuleOwned } from '../ModuleOwned';
-import { HerdCareJournal } from './HerdCareJournal';
+import { HerdCareJournal, type ShowLegRecordResult } from './HerdCareJournal';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 
 type WoolHarvestPanelProps = ComponentProps<typeof import('../WoolHarvestPanel')['WoolHarvestPanel']>;
@@ -97,7 +97,7 @@ export interface AnimalProfileViewProps {
   logFecalEggCount: string;
   logMedicationName: string;
   logNotes: string;
-  logShowLeg: boolean;
+  onRecordShowLeg: () => Promise<ShowLegRecordResult>;
   logTitle: string;
   logType: CareLogType;
   logUltrasoundFetalCount: string;
@@ -127,7 +127,6 @@ export interface AnimalProfileViewProps {
   setLogFecalEggCount: Dispatch<SetStateAction<string>>;
   setLogMedicationName: Dispatch<SetStateAction<string>>;
   setLogNotes: Dispatch<SetStateAction<string>>;
-  setLogShowLeg: Dispatch<SetStateAction<boolean>>;
   setLogTitle: Dispatch<SetStateAction<string>>;
   setLogType: Dispatch<SetStateAction<CareLogType>>;
   setLogUltrasoundFetalCount: Dispatch<SetStateAction<string>>;
@@ -188,7 +187,7 @@ export function AnimalProfileView({
   logFecalEggCount,
   logMedicationName,
   logNotes,
-  logShowLeg,
+  onRecordShowLeg,
   logTitle,
   logType,
   logUltrasoundFetalCount,
@@ -218,7 +217,6 @@ export function AnimalProfileView({
   setLogFecalEggCount,
   setLogMedicationName,
   setLogNotes,
-  setLogShowLeg,
   setLogTitle,
   setLogType,
   setLogUltrasoundFetalCount,
@@ -1353,8 +1351,8 @@ export function AnimalProfileView({
       setLogWeightInput={setLogWeightInput}
       logTitle={logTitle}
       setLogTitle={setLogTitle}
-      logShowLeg={logShowLeg}
-      setLogShowLeg={setLogShowLeg}
+      currentLegCount={activeAnimalShowSummary?.effectiveLegs ?? activeAnimal.legsCount}
+      onRecordShowLeg={onRecordShowLeg}
       logNotes={logNotes}
       setLogNotes={setLogNotes}
       logMedicationName={logMedicationName}

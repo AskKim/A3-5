@@ -592,22 +592,97 @@ describe('HerdScreen animal page care log', () => {
     expect(screen.getByText(/via SubQ/)).toBeTruthy();
   });
 
-  it('hides the show-leg checkbox and names the journal for weights when shows and e-legs are hidden', () => {
+  it('hides the show-leg button and names the journal for weights when shows and e-legs are hidden', () => {
     HIDDEN_MODULES.add('shows');
     HIDDEN_MODULES.add('e-legs');
     renderHerd({ selectedAnimalId: 'a-doe' });
 
     expect(screen.getByRole('heading', { name: /Weights & Care Journal \(/ })).toBeTruthy();
     openLogForm();
-    expect(screen.queryByRole('checkbox', { name: /Earned Official Show Leg/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Earned Official Show Leg/ })).toBeNull();
   });
 
-  it('says on the show-leg checkbox that the leg saves with the entry', () => {
-    renderHerd({ selectedAnimalId: 'a-doe' });
+  it('records a show leg from the care panel and says the new count beside the button', async () => {
+    const harness = renderHerd({ selectedAnimalId: 'a-doe' });
     openLogForm();
 
-    const showLeg = screen.getByRole('checkbox', { name: /Earned Official Show Leg/ });
-    expect(showLeg.closest('label')?.textContent).toMatch(/saved with this entry/i);
+    expect(screen.getByText('1 leg now')).toBeTruthy();
+    const showLeg = screen.getByRole('button', { name: /Earned Official Show Leg \(\+1 leg\)/ });
+    expect(showLeg.className).toMatch(/min-h-\[44px\]/);
+    fireEvent.click(showLeg);
+
+    await waitFor(() => expect(harness.onAddCareLog).toHaveBeenCalledTimes(1));
+    expect(harness.onAddCareLog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        species: 'Rabbit',
+        animalId: 'a-doe',
+        type: 'Show / Leg',
+        title: 'Show leg — Willow',
+        weightGrams: 0,
+        showLegEarned: true,
+      })
+    );
+    const message = await screen.findByText(/Show leg recorded\. Willow now has 2 legs\./);
+    expect(message.closest('[role="status"]')).toBeTruthy();
+  });
+
+  it('says why a show leg was not added when storage refuses the save', async () => {
+    const harness = renderHerd({ selectedAnimalId: 'a-doe' });
+    harness.onAddCareLog.mockResolvedValueOnce(false);
+    openLogForm();
+
+    fireEvent.click(screen.getByRole('button', { name: /Earned Official Show Leg/ }));
+
+    await waitFor(() => expect(harness.onAddCareLog).toHaveBeenCalledTimes(1));
+    const message = await screen.findByText(/Storage refused the save\. The leg was not added\./);
+    expect(message.closest('[role="alert"]')).toBeTruthy();
+    expect(screen.getByText('1 leg now')).toBeTruthy();
+  });
+
+  it('refuses a show leg with a plain reason when the animal has no breed recorded', async () => {
+    const breedless = makeAnimal('a-breedless', {
+      name: 'Dough',
+      sex: 'Female',
+      status: 'Active',
+      tattoo: 'D-1',
+      breed: '',
+    });
+    const harness = renderHerd({ selectedAnimalId: 'a-breedless', roster: [breedless], logs: [] });
+    openLogForm();
+
+    fireEvent.click(screen.getByRole('button', { name: /Earned Official Show Leg/ }));
+
+    const message = await screen.findByText(
+      /Dough has no breed recorded, so the leg was not added\./
+    );
+    expect(message.closest('[role="alert"]')).toBeTruthy();
+    expect(harness.onAddCareLog).not.toHaveBeenCalled();
+  });
+
+  it('disables the show-leg button while saving so a double tap adds only one leg', async () => {
+    const harness = renderHerd({ selectedAnimalId: 'a-doe' });
+    let release!: (value: boolean) => void;
+    const pending = new Promise<boolean>((resolve) => {
+      release = resolve;
+    });
+    harness.onAddCareLog.mockImplementationOnce(() => pending);
+    openLogForm();
+
+    const showLeg = screen.getByRole('button', {
+      name: /Earned Official Show Leg/,
+    }) as HTMLButtonElement;
+    fireEvent.click(showLeg);
+    await waitFor(() => expect(showLeg.disabled).toBe(true));
+    fireEvent.click(showLeg);
+    fireEvent.click(showLeg);
+    expect(harness.onAddCareLog).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      release(true);
+      await pending;
+    });
+    await waitFor(() => expect(showLeg.disabled).toBe(false));
+    expect(screen.getByText(/Show leg recorded\. Willow now has 2 legs\./)).toBeTruthy();
   });
 
   it('records a weight check with the parsed weight and closes the form', async () => {
@@ -617,7 +692,6 @@ describe('HerdScreen animal page care log', () => {
     fireEvent.change(weightLabel(), { target: { value: '1800' } });
     fireEvent.change(screen.getByLabelText('Short summary'), { target: { value: 'Week 8' } });
     fireEvent.change(screen.getByLabelText('Optional notes'), { target: { value: 'steady' } });
-    fireEvent.click(screen.getByRole('checkbox', { name: /Earned Official Show Leg/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
 
     await waitFor(() => expect(harness.onAddCareLog).toHaveBeenCalledTimes(1));
@@ -629,7 +703,7 @@ describe('HerdScreen animal page care log', () => {
         type: 'Weight Check',
         title: 'Week 8',
         weightGrams: parseWeightInputToGrams('1800', unit),
-        showLegEarned: true,
+        showLegEarned: false,
         notes: 'steady',
         medicationName: '',
         ultrasoundResult: '',
