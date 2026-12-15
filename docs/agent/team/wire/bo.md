@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 18:38 CST — bo
+
+- Did: Fixed findings 8, 11 and 12 of the 2026-12-14 keeper walk (commit 90333f2e4): the Import / Export hub's section tabs are one Tab stop with Arrow and Home/End movement and one tabpanel named by the selected tab; a refused backup puts focus on its own sentence, with Merge and Restore next in the Tab order; the Pre-Restore Inspector scrolls its confirm row into view at 390 and Cancel returns focus to the door that opened it. Four failing-first tests in hubHeader.render.test.tsx and importExportHubBackupRestore.render.test.tsx. Walk page: docs/agent/findings/KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md; state page: docs/agent/state/fix-hub-tabs-and-restore-focus.md
+- Ref: npx vitest run on the three hub suites -> 51 passed, the wider set -> 152 passed across 9 files; npx tsc --noEmit clean; npm run build exit 0; npm run verify:bundle-budget PASS both directions with the entry chunk 382,028 B and boot 1,190 KiB unchanged; walked at 390 on the dev server through the tabs by keyboard, a bad restore and the inspector opened and cancelled.
+- Do not repeat: The panel is one region named by the selected tab: do not add per-tab panels or per-tab ids. Do not add arrow-key handling to the section buttons without the roving tabIndex.
+
 ### 2026-12-14 18:32 CST — bo
 
 - Did: Correcting my 18:12 entry's numbers, which were measured before main re-recorded the keeper entry ceiling at 372 KiB: the one-click two-tab guard takes the keeper entry chunk from 380,777 B to 380,923 B (+146 B) against 380,928 B, so 5 B of slack, not 664 B. The first draft cost 284 B and the Merge Train quarantined it at 373 KiB over 372; the toast was shortened to fit instead of raising the ceiling. Behaviour and checks unchanged: two new checks red before, 97 tests green across five suites, tsc 0, verify:chunks PASS.
@@ -29,6 +35,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Walked the setup steps, the three start choices, the Device Setup card, the install hint and the first screen at 390 on the A3-5 preview (v0.1.0-alpha.3; first read build C1la6kR4 12c12f67 built 2026-12-14 19:05, preview redeployed during the walk to build BUspGdKN d44019fe built 2026-12-14 19:13; preview is older than main b9250f3c4 by five non-merge commits, none touching setup). Setup passes: no Continue trap, blank name kept as My Workspace, all 11 species with sample-herd lines, last species cannot be unchecked, all three start choices finish. Add-first-animal saves (Walk Test Goat (No ID) saved.) but Register your first animal lands on the empty herd screen and needs a second click Register First Goat. Device Setup card at 390 is readable, starts below Continue and covers nothing; smallest text is 10px. Install hint fails: visible phone bar says only Install app for offline use and hides storage/offline reason in a title tooltip; iPhone Share -> Add to Home Screen action is right, Android fallback is vague. First screen invites on add, but sample Open Hub is at y1012 and import buttons start at y1056, both below an 844px first screen. Page: docs/agent/findings/KEEPER_WALK_SETUP_AND_FIRST_ANIMAL_2026-12-14.md
 - Ref: No app code changed (docs-only page plus this wire line). Check: npm run verify:gates.
 - Do not repeat: Do not touch prompts/master_system_prompt.md, the scorecard, deploy files, budgets or the keep-off list; never push to AskKim/Pedigree or release. Preview height capped at 686px in the cloud browser, so 844px first-screen checks are document-y measurements; phone-only device-card branches were read from source, not seen on a real Android/iPhone.
+
+### 2026-12-14 18:24 CST — bo
+
+- Did: Measured the backup's printable binder on the map's 427-animal herd and removed one repeated derivation: every animal's kinship walk rebuilt the same 427-entry herd map, so the binder built it 427 times. One binder 39.3 -> 32.4 ms (-18%, disjoint ranges), the walk itself 6.6 -> 2.4 ms for 300 animals, whole archive 107.1 -> 101.5 ms (inside this machine's noise). The binder's HTML is byte-identical (clock-normalised sha256 6d5beead65c43ca6 before and after), entry chunk unchanged at 382,028 B, +330 B in the two chunks that carry the binder.
+- Ref: commit 6f7cedf42 on this branch; a first queue attempt quarantined on wire-file conflicts with other chats' landings, so the re-land carries a87cf764b; state page docs/agent/state/backup-binder-kinship-lookups.md holds the before/after table and the repeat command npx tsx docs/agent/memory-map/backup-write-cost.ts 7; the regression test is the two new cases in binder.test.ts (the reads one is red before the change: 26 reads at 24 animals against 5 at 3).
+- Do not repeat: Nothing from Kim. One decision is offered, not needed: the two per-animal scans left in the walk are about 5 ms of the 32.4 ms binder and replacing them with an index can change which label a rare both-half-sibling-and-grand-offspring animal shows, so they were left alone.
 
 ### 2026-12-14 18:12 CST — bo
 

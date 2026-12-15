@@ -128,12 +128,8 @@ export interface BinderSectionContext {
   showsByAnimal: Map<string, ShowEvent[]>;
   speciesPhotos: AnimalPhoto[];
   transferNote: string;
-  kinshipFor: (
-    subject: Animal,
-    speciesAnimals: Animal[],
-    careLogs: CareLog[],
-    speciesProfile: SpeciesProfile
-  ) => AnimalKinshipSummary;
+  /** One animal's kinship, from the binder's own herd and care-log lookups, built once per binder. */
+  kinshipFor: (subject: Animal) => AnimalKinshipSummary;
 }
 
 export function escapeHtml(raw: string | undefined | null): string {
@@ -591,8 +587,8 @@ export function buildBinderSpeciesOverviewHtml(ctx: BinderSectionContext): strin
 /** 3. Per-animal multi-page dossiers: pedigree, profile/genetics, health/litters and shows/photos. */
 export function buildBinderAnimalDossiersHtml(ctx: BinderSectionContext): string {
   const {
-    options, sp, settings, idLabels, effectiveUnit, breederTitle, herdById, allSpeciesAnimals,
-    speciesCareLogs, includedAnimals, photosByAnimalId, careLogsByAnimal, breedingsByAnimal,
+    options, sp, settings, idLabels, effectiveUnit, breederTitle, herdById,
+    includedAnimals, photosByAnimalId, careLogsByAnimal, breedingsByAnimal,
     showsByAnimal, kinshipFor,
   } = ctx;
   return includedAnimals
@@ -604,7 +600,7 @@ export function buildBinderAnimalDossiersHtml(ctx: BinderSectionContext): string
       const animalBreedings = breedingsByAnimal.get(animal.id) || [];
       const animalShows = showsByAnimal.get(animal.id) || [];
       const coi = calculateAnimalCoi(animal, herdById);
-      const kinship = kinshipFor(animal, allSpeciesAnimals, speciesCareLogs, sp);
+      const kinship = kinshipFor(animal);
       const sire = animal.sireId ? herdById.get(animal.sireId) : undefined;
       const dam = animal.damId ? herdById.get(animal.damId) : undefined;
       const subjectGeno = animal.genotypeRaw || formatGenotypeArray(animal.genotype);
