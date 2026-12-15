@@ -95,6 +95,16 @@ In `docs/agent/state/keyboard-skip-and-escape-2026-12-15/`:
 - `npm run verify:gates` — PASS (run on the final tree).
 - `npm run audit:docs -- --check` — 0 findings (this page indexed in `docs/README.md`).
 
+### Landing status
+
+- Fix commit `1686e61c1` on branch `freebuff/c9b795cb61fd75a8e0c42bf7`; a follow-up
+  docs/wire status commit sits on the same branch.
+- Not landed: `origin/main` at `bec52c524` is red — `Analyze java-kotlin` completed with failure
+  (actions run `49534955055`, job `152508740739`) while build, deploy, guard, preflight and lint
+  passed. `npm run land` was not run.
+- Next: once `origin/main` is green, merge `origin/main` into this branch, re-run the gates and
+  land with `npm run land`.
+
 ### Constraints kept
 
 The 21 fields with an accessible name but no visible label were not changed. Not touched:

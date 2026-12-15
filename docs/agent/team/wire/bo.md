@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 06:37 CST — bo
+
+- Did: Held the keyboard skip-link and sample-dialog Escape fix branch-only because origin/main bec52c524 is red: Analyze java-kotlin completed failure (actions run 49534955055, job 152508740739) while build, deploy, guard, preflight and lint completed success. Commit 1686e61c1 is on branch freebuff/c9b795cb61fd75a8e0c42bf7; npm run land was not run.
+- Ref: Local proof remains green: npx tsc --noEmit exit 0, npm run build exit 0, npm run verify:chunks PASS on keeper build base /, npm run verify:gates PASS, changed tests 75 passed, audit:docs 0 findings; Chromium key checks and screenshots at 390x844 and 1280x900 passed. State page docs/agent/state/keyboard-skip-and-escape-2026-12-15.md records the branch-only status.
+- Do not repeat: Next: wait for origin/main Analyze java-kotlin to turn green, merge origin/main into this branch, re-run the gates and land with npm run land. Nothing waits on Kim; the 21 fields with an accessible name and no visible label remain untouched.
+
 ### 2026-12-15 06:30 CST — bo
 
 - Did: Fixed the two keyboard defects from the 2026-12-15 keyboard pass: the skip link is first in the shell on every published route and now explicitly focuses #main-content, and Escape closes the sample-before-add dialog, leaves the sample records in place and returns focus to Add Rabbit. Moved the skip-link styles to .skip-link in src/index.css, re-pinned the sanctioned src/App.tsx boot hash with npm run relock:boot -- --write, wrote state page docs/agent/state/keyboard-skip-and-escape-2026-12-15.md with six 390x844 and 1280x900 screenshots, and indexed it in docs/README.md.
