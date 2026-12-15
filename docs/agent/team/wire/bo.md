@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 04:02 CST — bo
+
+- Did: Added legacy v4 fixture docs/fixtures/edge-cases/22-legacy-v4-herd.json (three invented rabbits with ARBA numbers, one placeholder photo, one breeding, one task; shape sourced from parser history commit 1345ef9c2) and failing-first restore test.
+- Ref: Test restores the fixture through the real reader, inspector and replace restore; 9 focused suites 92 tests, tsc, build, verify:chunks, verify:gates and audit:docs pass.
+- Do not repeat: Green origin/main tip and CI before npm run land; no feature code changed.
+
 ### 2026-12-15 03:33 CST — bo
 
 - Did: Added the three-shape reply block to docs/agent/rules/AGENT_READING_MAP.md before the reading order: AR: brief -> DONE / OPEN / NEED only; WO: brief -> ALIGNED on line 1, the work order name, complete; any other brief -> the full owner block; self-check if the reply would start with ALIGNED on an AR: brief, or with a closing block, it is wrong. Docs only; no rule meaning changed.
