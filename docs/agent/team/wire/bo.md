@@ -18,11 +18,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+
+### 2026-12-15 06:42 CST — bo
+
+- Did: Fixed 2026-12-15 Pedigree keeper-walk findings 1-5 in src/components/pedigree and src/components/print-preview/PreviewToolbar: phone preview toolbar wraps so Save PDF and Print stay on screen at 390, pan hint names one-finger touch drag plus mouse wheel/scroll bar and arrow keys, ARBA line says ancestor slots in the tree, ARBA heading names the count (4/14 Gen 1-3 ancestors named), and phone opening centers the subject card in the chart window. Red-first tests updated in four suites; screenshots at 390x844 and 1280x900 under docs/agent/state/fix-pedigree-walk-findings-2026-12-15/; state page docs/agent/state/fix-pedigree-walk-findings-2026-12-15.md indexed in docs/README.md; walk findings page carries a fixed line per finding.
+- Ref: npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:chunks PASS; npm run verify:gates PASS; focused 4 suites 113 tests exit 0; browser look at 390 and 1280 shows all four copy/layout fixes and subject card on first screen at 390.
+- Do not repeat: Finding 6 (6G small-print warning) left as walked because it overlaps decision-blank-print-six-generations; no protected file, budget, gate, dependency or AskKim/Pedigree touched.
 ### 2026-12-15 06:40 CST — bo
 
 - Did: Walked Settings and Device Setup at 390x844 and 1280x900 on preview build Zt31DP-N (c42915fa) in a fresh Rabbit workspace (327 records): all six sections in order, measured Device Setup facts, install bar 356x26 at 390 with 0 px growth after tap, backup door, tasks hidden via Hide Module Helper leaving Home/hub/Settings pointers, hidden judge/reports controls; fixed five copy-truth/hidden-control defects red-first: judge checkbox and judge/reports shortcut rows gated on isAppRouteEnabled (10 to 8 shortcuts, 9 with judge on), Identity contact copy names only printed/PDF pedigree use, Device Setup 6 a year to 6 monthly in both lines, ImageCompressionNotice names 960px Max Space Savings; fixed copy verified at 390 and 1280 on local production build.
 - Ref: Tests: 5 red failures before edits, then 62 passed across 4 files; npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:chunks exit 0 (108 chunks, 620 static edges, 0 cycles); final verify:gates exit 0 after rules:load, knowledge:write and plans:index -- --write. Findings docs/agent/findings/KEEPER_WALK_SETTINGS_AND_DEVICE_SETUP_2026-12-15.md with screenshots under docs/agent/findings/settings-device-setup-2026-12-15/ and a docs/README.md row; wire signed bo.
 - Do not repeat: Open findings for Kim: hiding tasks leaves pointers on Home agenda, Rabbit hub cage cards and Settings calendar; Backup, Sync, Install & Shortcuts heading/subtitle still names hidden sync/health modules; desktop install hint says Home screen and Settings install card lacks the shell Install app button; Device Setup says Connect a backup folder while the Hub button says Connect Backup Sync Folder. No protected file, budget or dependency touched; land through npm run land when main is green.
+
 
 ### 2026-12-15 06:33 CST — bo
 

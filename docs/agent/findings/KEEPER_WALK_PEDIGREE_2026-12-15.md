@@ -25,7 +25,11 @@ pan work; at 390 there is no sideways scroll of the page (only scroll inside the
 write-in sheet opens at 3 generations and its Save PDF and the formal pedigree Save PDF both
 download real PDF files.
 
-**What I would ask Kim to look at (all design or copy choices, none fixed):**
+**What I would ask Kim to look at (all design or copy choices, none fixed at the time of the walk):**
+
+**Follow-up, 2026-12-15:** findings 1–5 are fixed; each numbered finding below carries its
+owner-supplied pointer and proof. Finding 6 stays as walked. State page:
+[`docs/agent/state/fix-pedigree-walk-findings-2026-12-15.md`](../state/fix-pedigree-walk-findings-2026-12-15.md).
 
 1. **At 390 the first Pedigree screen is mostly empty dark chart; the subject card is off the
    chart's visible window.** The phone layout deliberately puts the tree above the controls, and
@@ -52,8 +56,15 @@ download real PDF files.
    typing `Flint`/`Hazel` as parents and `Cedar`/`Ivy` as `Flint`'s parents, the heading still says
    `Not eligible for ARBA show registration yet — needs three named generations` while the lines
    under it honestly say `Incomplete 3-gen lineage (4/14 ancestors)` and `10 empty Gen 1–3
-   ancestor slots below`. It is not false (4 of 14 are named), but a keeper who has just named
+   ancestor slots below`. It is not false (4 of 14 are named), but a keeper    who has just named
    three generations may read the heading as ignoring that work.
+   **Fixed (2026-12-15, copy only):** The heading now names the count from
+   `treeAnalysis.subjectKnown3Gen`: `Not eligible for ARBA show registration yet — 4/14 Gen 1–3
+   ancestors named`, matching `Incomplete 3-gen lineage (4/14 ancestors)` below it. Tests in
+   `pedigreeScreenModes.render.test.tsx` and `pedigreeExplorer.render.test.tsx` were updated red
+   first. Seen at 390 and 1280 with Willow, Flint, Hazel, Cedar and Ivy: `4/14 Gen 1–3 ancestors
+   named` above `Incomplete 3-gen lineage (4/14 ancestors)` in
+   `390-pedigree-controls-arba.png` and `1280-pedigree-controls-arba.png`.
 6. **Note — the blank sheet's small-print warning only appears at 6G.** At 3G the modal shows the
    picker sentence `Three generations is what ARBA registration needs, and a fourth is hard to
    hand-write.` and no fit warning, which is right. Choosing `6G` brings the warning `At 6
@@ -197,20 +208,43 @@ needs, and a fourth is hard to hand-write.` and `Include farm / breeder header` 
    scroll plus an inner-chart scroll/drag. Same reason puts the parent-path sentence and ARBA note
    below the tree (one page scroll down; still in the right order). Structural/design question for
    Kim, not changed. See `02-pedigree-390-first-open.png`, `13-pedigree-with-parents-390-chart.png`.
+   **Fixed (2026-12-15):** At phone and tablet widths (below 1024 px) the chart now opens scrolled
+   so the subject card is centered in the chart window; desktop keeps the top-left opening. The
+   helper is `resolveOpeningTreeScroll` in `src/components/pedigree/pedigreeTypes.ts`, called by
+   the opening effect in `usePedigreeScreenBindings.tsx`. Red-first test:
+   `usePedigreeScreenBindings — zoom and keyboard panning > opens a phone-width tree with the
+   subject card in view instead of empty canvas`. Seen at 390 × 844: `scrollTop 95`, the Willow
+   card fully on the first screen; see `390-pedigree-first-open.png` in the follow-up folder.
 2. **Blank Template toolbar at 390 hides Save PDF and Print past the right edge.** Modal at 390:
    toolbar strip `scrollWidth 610`, `clientWidth 348`, `overflow-x auto`; buttons measured at
    x = 303 (`Save Web Page`), x = 446 (`Save PDF`), x = 554 (`Print`) outside the 390 view. Swiping
    the strip sideways reaches them and `Save PDF` downloaded the 3G PDF, so not a dead end; no
    visual hint that the strip scrolls. Layout decision for Kim. See
    `12-blank-template-3gen-390.png`.
+   **Fixed (2026-12-15):** On phone widths the preview toolbar buttons now wrap instead of sitting
+   in a sideways scroll strip (`src/components/print-preview/PreviewToolbar.tsx`); desktop keeps
+   the single row. Seen at 390 × 844: `Save PDF` at x 184–286 and `Print` at x 292–369, both
+   inside the 390 px screen; the strip has `scrollWidth 348` and `clientWidth 348` (no horizontal
+   scroll). Red-first test: `PrintPreviewModal phone toolbar > wraps the toolbar buttons on a
+   phone so Save PDF and Print stay inside the screen`. Screenshot: `390-blank-template.png`.
 3. **Pan hint claims drag at desktop; mouse drag does nothing.** `Pinch to zoom or use +/- buttons
    (20%–200%) · Drag inside chart to pan` shows at 1280 and 390. Touch drag (390), wheel scroll
    and arrow keys pan; mouse drag at 1280 left `scrollLeft`/`scrollTop` at 0. Decide between mouse
    drag support and hint wording; existing test `pedigreeExplorer.render.test.tsx` pins the
    sentence. Not changed.
+   **Fixed (2026-12-15, copy only):** The hint now reads `Pinch to zoom or use +/- buttons
+   (20%–200%) · Pan: drag with one finger on a touch screen, scroll with a mouse wheel or scroll
+   bar, or use the arrow keys`, so it no longer promises mouse drag. Red-first test:
+   `PedigreeScreen > shows one zoom hint beside the chart with the real range`. Seen at 390 and
+   1280: `390-pedigree-first-open.png` and `1280-pedigree-chart-hint.png`.
 4. **Low copy: `ancestor slots below` on phone.** ARBA note line at 390 reads `10 empty Gen 1–3
    ancestor slots below` while the tree is above the controls panel on phone; `below` only holds
    for deeper generations, not page position.
+   **Fixed (2026-12-15, copy only):** The line now says `10 empty Gen 1–3 ancestor slots in the
+   tree`, which is true at both widths. The test
+   `PedigreeScreen ARBA show registration eligibility > names the two parts of the readiness total
+   so 15 and 14 read as one sum` asserts the new words and that `slots below` is gone. Seen at 390
+   and 1280 in `390-pedigree-controls-arba.png` and `1280-pedigree-controls-arba.png`.
 5. **Low copy: ARBA heading after three generations are partly named.** With Willow, Flint, Hazel,
    Cedar and Ivy named (4/14 ancestors), heading still reads `Not eligible for ARBA show
    registration yet — needs three named generations`; detail lines are true (`Incomplete 3-gen
@@ -220,6 +254,8 @@ needs, and a fourth is hard to hand-write.` and `Include farm / breeder header` 
    `At 6 generations this sheet prints at 38% ... The writing lines are very small; choose 3
    generations for more room.` while 6G stays selectable; overlaps existing register row
    `decision-blank-print-six-generations`. See `16-blank-template-6gen-warning-1280.png`.
+   **Not fixed (2026-12-15):** Left as walked; it overlaps the existing register row
+   `decision-blank-print-six-generations` and was outside the fix brief.
 
 ### Screenshots
 

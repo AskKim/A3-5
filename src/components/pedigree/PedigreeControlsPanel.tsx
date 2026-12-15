@@ -406,7 +406,8 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
               />
               <div className="space-y-0.5 min-w-0">
                 <div className="font-semibold text-[var(--workspace-ink)]">
-                  Not eligible for ARBA show registration yet — needs three named generations
+                  Not eligible for ARBA show registration yet — {treeAnalysis.subjectKnown3Gen}/14
+                  {' '}Gen 1–3 ancestors named
                 </div>
                 {/* The heading names ARBA show registration; this sentence says what to type and what still works. */}
                 <div className="text-[11px] text-[var(--workspace-muted)]">
@@ -438,7 +439,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                   {treeAnalysis.missingAncestorSlotCount > 0
                     ? `${treeAnalysis.missingAncestorSlotCount} empty Gen 1–3 ancestor slot${
                         treeAnalysis.missingAncestorSlotCount === 1 ? '' : 's'
-                      } below`
+                      } in the tree`
                     : ''}
                 </div>
               </div>
