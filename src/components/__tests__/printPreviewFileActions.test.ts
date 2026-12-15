@@ -42,14 +42,14 @@ describe('PrintPreviewModal .HTM download & share error surfacing', () => {
     expect(dl.title).toBe('Could Not Download .HTM File');
     expect(dl.detail).toContain('clover-pedigree.htm');
     expect(dl.detail).toContain('QuotaExceededError');
-    expect(dl.detail).toContain('Print / Save PDF');
+    expect(dl.detail).toContain('Save PDF');
 
     const sh = formatPrintPreviewFileError('share', '   ', 'Share target rejected file');
     expect(sh.action).toBe('share');
     expect(sh.title).toBe('Could Not Share .HTM File');
     expect(sh.detail).toContain('document.htm');
     expect(sh.detail).toContain('Share target rejected file');
-    expect(sh.detail).toContain('Download .HTM');
+    expect(sh.detail).toContain('Save Web Page');
 
     const pdfErr = formatPrintPreviewFileError('pdf', 'clover.pdf', new Error('Canvas failed'));
     expect(pdfErr.action).toBe('pdf');
