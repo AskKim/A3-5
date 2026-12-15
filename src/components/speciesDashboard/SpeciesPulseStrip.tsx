@@ -294,11 +294,7 @@ export function SpeciesPulseStrip({
             </button>
             )}
 
-            {isAppRouteEnabled('judge') && (settings.enableJudgeNotebook ||
-              activeData.judgeAssignments.length +
-                activeData.judgeClubs.length +
-                activeData.judgeExpenses.length >
-                0) && (
+            {isAppRouteEnabled('judge') && (
               <button
                 type="button"
                 onClick={() => onNavigate('judge')}
@@ -535,11 +531,7 @@ export function SpeciesPulseStrip({
           </button>
           )}
 
-          {isAppRouteEnabled('judge') && (settings.enableJudgeNotebook ||
-            activeData.judgeAssignments.length +
-              activeData.judgeClubs.length +
-              activeData.judgeExpenses.length >
-              0) && (
+          {isAppRouteEnabled('judge') && (
             <button
               type="button"
               onClick={() => onNavigate('judge')}

@@ -23,7 +23,7 @@ can look at it, and the description is wrong until one of those two things chang
 | Admin → Storage Stress | **No** | The page does not exist in the tree. |
 | Feed & Lot Ledger | Yes | Rabbit Hub → "Feed & Lot Ledger", with sample data loaded. |
 | Client CRM & Deposits | Yes | Rabbit Hub → "Client CRM & Deposits". |
-| Judge's Notebook | Not by hand; yes in the sweep | Its button appears only when the Notebook is switched on in settings. The seeded fixture sets that switch; default settings show no door. |
+| Judge's Notebook | Yes, on a phone width and a desktop width | Rabbit Hub → "Judge's Notebook" under default settings when the `judge` module is on. The screen opens its own activation page with the Enable button. Fixed 2026-12-15 (U5). |
 | Genetics Lab | No | Its button lives only in the empty-species panel, so a workspace with animals has no door. |
 | Calendar | No | Nothing in the app opens the Calendar route, even with its module on. |
 
@@ -36,8 +36,11 @@ can look at it, and the description is wrong until one of those two things chang
    the page is not in this tree and lives only in an unmerged pull request. The page still has no file
    and no commit here, so row U4 keeps the work: land it when a keeper has walked it in a browser and
    there is room under the install ceiling.
-2. **The Judge's Notebook has no door by default.** A keeper who never hunted through settings cannot
-   open it, even when its module is on.
+2. **The Judge's Notebook had no door by default — fixed 2026-12-15 (U5).** The Rabbit Hub (empty
+   species card and pulse strip) now shows the Judge's Notebook door whenever the `judge` module is
+   on, under default settings and with no judging records. Clicking it opens the screen's own
+   activation page with the Enable button. Measured in the audit build with `judge` active in the
+   browser-local override at 390 and 1280: button shown, no sideways scroll, no page error.
 3. **The audit sweep's reach into the Notebook is not written down.** The plan's U2 row says the audit
    run measured `judge`. This run could not reach it on default settings, so the sweep must be doing
    something the row does not name.
@@ -89,11 +92,14 @@ Reached means the screen's own heading rendered in the audit build, with the sam
   Ledger". 390 and 1280: no sideways scroll.
 - `crm` — reached. Rabbit Hub → "Client CRM & Deposits"; screen reads "Rabbit Buyer CRM — Client CRM,
   Waitlist & Deposits". 390 and 1280: no sideways scroll.
-- `judge` — reached by the sweep, not by hand. `src/components/SpeciesDashboardScreen.tsx:826` renders
-  the button only when `settings.enableJudgeNotebook` is on, and `SpeciesPulseStrip.tsx:297` does the
-  same, so default settings show no door. The sweep opens it because
-  `scripts/fixtures/reflow-seed.json` sets `enableJudgeNotebook: true`; that one line is the whole
-  difference, and it is why a manual look on a default profile disagrees with the gate.
+- `judge` — reached through Rabbit Hub under default settings since 2026-12-15 (U5). The empty
+  species card in `src/components/SpeciesDashboardScreen.tsx` and both tiles in
+  `SpeciesPulseStrip.tsx` render the Judge's Notebook door whenever `isAppRouteEnabled('judge')` is
+  on; `settings.enableJudgeNotebook` no longer gates the door. The seeded fixture still sets
+  `enableJudgeNotebook: true`, so the sweep still opens it the same way. Measured in the audit build
+  at 390 and 1280 with default settings: the door is present on the empty and seeded hub, clicking it
+  opens the Judge's Notebook activation page with the Enable button, `scrollWidth = clientWidth` at
+  both widths, no page error.
 - `genetics` — not reached. The door exists only in the empty-species panel, which is the `limit`
   `scripts/reflow-app-routes.ts` already records; a seeded species has none.
 - `calendar` — not reached. No control sets the route (`scripts/reflow-app-routes.ts` `limit`, plan row
