@@ -77,7 +77,7 @@ describe('runDestructiveRestore', () => {
     );
   });
 
-  it('strips backup bookkeeping from the restored settings', async () => {
+  it('strips backup bookkeeping from the restored settings and records the restore', async () => {
     const { deps } = makeDeps();
 
     await runDestructiveRestore(deps, plan, async () => ({ snapshot: snapshotOf(3) }));
@@ -85,7 +85,26 @@ describe('runDestructiveRestore', () => {
     const replaced = (deps.replaceSnapshot as unknown as ReturnType<typeof vi.fn>).mock
       .calls[0][0] as WorkspaceSnapshot;
     expect(replaced.settings.lastBackupMeta).toBeUndefined();
+    expect(replaced.settings.lastRestoreMeta?.restoredAtIso).toEqual(expect.any(String));
+    expect(replaced.settings.lastRestoreMeta?.format).toBeUndefined();
     expect(replaced.settings.defaultSpecies).toBe('Rabbit');
+  });
+
+  it('records the file name and format of a restored backup file', async () => {
+    const { deps } = makeDeps();
+
+    await runDestructiveRestore(
+      deps,
+      { ...plan, restore: { fileName: 'pedigree-archive.zip', format: 'zip' } },
+      async () => ({ snapshot: snapshotOf(3) })
+    );
+
+    const replaced = (deps.replaceSnapshot as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as WorkspaceSnapshot;
+    expect(replaced.settings.lastRestoreMeta).toMatchObject({
+      fileName: 'pedigree-archive.zip',
+      format: 'zip',
+    });
   });
 
   it('returns null and touches nothing when the source has no snapshot', async () => {

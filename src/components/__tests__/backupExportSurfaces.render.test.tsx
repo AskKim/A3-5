@@ -14,7 +14,7 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BUILTIN_NON_NATIVE_EXPORTERS } from '../../domain/exporters/registry';
 import { analyzeWorkspaceDataHealth } from '../../domain/dataHealthCheck';
-import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
+import { makeCompactSampleSnapshot, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { SyncConflictSliceProvider } from '../../hooks/workspaceStore/syncConflictSlice';
 import { VaultSliceProvider } from '../../hooks/workspaceStore/vaultSlice';
 import { SyncStateSliceProvider } from '../../hooks/workspaceStore/syncStateSlice';
@@ -174,6 +174,21 @@ describe('ImportExportHubScreen backup & export workspaces', () => {
       const literal = exporter.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       expect(screen.getAllByText(new RegExp(literal, 'i')).length).toBeGreaterThan(0);
     }
+  });
+
+  it('says there is nothing to export for kindling on a herd with no litters and writes no file', async () => {
+    downloadTextFileMock.mockClear();
+    renderHub({ initialSection: 'exporters', snapshot: makeEmptySnapshot() });
+
+    const card = screen
+      .getByRole('heading', { name: /Kindling & Litter Records Spreadsheet/i })
+      .closest('article');
+    expect(card).not.toBeNull();
+    fireEvent.click(within(card as HTMLElement).getByRole('button', { name: /Export .*\.CSV/i }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('Nothing to export: no litters for Rabbit yet.');
+    expect(downloadTextFileMock).not.toHaveBeenCalled();
   });
 
   it('switches to the system backup workspace and shows the backup status card', () => {
