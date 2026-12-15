@@ -379,15 +379,49 @@ export function buildStorageStressDataset(
  * plan grows by half each batch and the run stops at the first refusal, which is the row count and
  * the byte count a tight device really answers with.
  *
- * Ten batches from 200 animals reach about 26,700 animals and 2,700 photos, near three times the
- * Detonate set. Photos stay at a tenth of the animals, so the expensive write stays last in every
- * batch.
+ * The first ten batches are unchanged: 200 animals to 7,695, 27,231 rows in all. A big phone held
+ * all ten, so the plan continues upward to round 13 (25,973 animals, 31,168 rows) and stops before
+ * the round-14 batch would pass the 100,000-row cap. A run also stops at 2 GiB written by the run,
+ * whichever comes first, and says plainly that the tool's cap, not the phone, ended it. Photos
+ * stay at a tenth of the animals, so the expensive write stays last in every batch.
  */
 export const STORAGE_STRESS_GROWTH = Object.freeze({
   startAnimals: 200,
   growthPercentPerBatch: 50,
-  maxBatches: 10,
+  maxBatches: 14,
+  capRows: 100_000,
+  capBytesWritten: 2 * 1024 ** 3,
 });
+
+/** Why a growth run stopped at the tool's cap instead of the phone's refusal. */
+export type StorageStressGrowthCapReason = 'rows' | 'bytes' | null;
+
+/**
+ * The cap check for one growth step. `nextBatchRows` is passed before writing a batch, so a batch
+ * that would pass the row cap is never started; the byte cap is read from the run's own counter, so
+ * it is measured, not guessed. `null` means the run may continue.
+ */
+export function storageStressGrowthCapReason(input: {
+  readonly rowsWritten: number;
+  readonly bytesWritten: number;
+  readonly nextBatchRows?: number;
+}): StorageStressGrowthCapReason {
+  if (input.bytesWritten >= STORAGE_STRESS_GROWTH.capBytesWritten) return 'bytes';
+  if (
+    input.nextBatchRows !== undefined &&
+    input.rowsWritten + input.nextBatchRows > STORAGE_STRESS_GROWTH.capRows
+  ) {
+    return 'rows';
+  }
+  return null;
+}
+
+/** The cap in words, for the question before the press and the stopped-at-cap panel. */
+export function describeStorageStressGrowthCap(): string {
+  return `${STORAGE_STRESS_GROWTH.capRows.toLocaleString('en-US')} rows or ${formatStorageStressBytes(
+    STORAGE_STRESS_GROWTH.capBytesWritten
+  )} written by the run, whichever comes first`;
+}
 
 /** One batch of a growth run: how many animals it adds, and where its ids start. */
 export interface StorageStressGrowthBatch {
@@ -408,15 +442,14 @@ export function storageStressGrowthBatches(): readonly StorageStressGrowthBatch[
   const batches: StorageStressGrowthBatch[] = [];
   let animals: number = STORAGE_STRESS_GROWTH.startAnimals;
   let animalsBefore = 0;
+  let totalRows = 0;
   for (let round = 1; round <= STORAGE_STRESS_GROWTH.maxBatches; round += 1) {
     const counts = buildGrowthCounts(animals);
-    batches.push({
-      round,
-      animals,
-      animalsBefore,
-      rows: counts.animals + counts.breedings + counts.photos + 1,
-    });
+    const rows = counts.animals + counts.breedings + counts.photos + 1;
+    if (totalRows + rows > STORAGE_STRESS_GROWTH.capRows) break;
+    batches.push({ round, animals, animalsBefore, rows });
     animalsBefore += animals;
+    totalRows += rows;
     animals = Math.round(animals * (1 + STORAGE_STRESS_GROWTH.growthPercentPerBatch / 100));
   }
   return batches;
@@ -583,13 +616,43 @@ export function countClearableRows(input: {
  * This is a budget, not a measurement: `readRunBytesWritten` on the page reports what the run really
  * wrote, and the two are deliberately separate figures.
  */
+function estimateStorageStressCountsBytes(counts: StorageStressCounts): number {
+  const photoTextBytes = counts.photos * (Math.ceil(counts.photoBytes / 3) * 4 + 2048);
+  const animalBytes = counts.animals * 700;
+  const breedingBytes = counts.breedings * 700;
+  return Math.round((photoTextBytes + animalBytes + breedingBytes) * 1.7);
+}
+
 export function estimateStorageStressRunBytes(presetId: StorageStressPresetId): number {
   const preset = findStorageStressPreset(presetId);
   if (!preset) return 0;
-  const photoTextBytes = preset.counts.photos * (Math.ceil(preset.counts.photoBytes / 3) * 4 + 2048);
-  const animalBytes = preset.counts.animals * 700;
-  const breedingBytes = preset.counts.breedings * 700;
-  return Math.round((photoTextBytes + animalBytes + breedingBytes) * 1.7);
+  return estimateStorageStressCountsBytes(preset.counts);
+}
+
+/**
+ * The on-disk estimate for the rows a growth plan writes, re-estimated for the extended plan.
+ * It sums each batch's real row counts (the rows do not overwrite each other) through the same
+ * shared formula a named size uses, so a bigger plan does not keep the old ten-batch figure.
+ */
+export function estimateStorageStressGrowthBytes(
+  batches: readonly StorageStressGrowthBatch[] = storageStressGrowthBatches()
+): number {
+  let animals = 0;
+  let breedings = 0;
+  let photos = 0;
+  for (const batch of batches) {
+    const counts = buildGrowthCounts(batch.animals);
+    animals += counts.animals;
+    breedings += counts.breedings;
+    photos += counts.photos;
+  }
+  return estimateStorageStressCountsBytes({
+    animals,
+    breedings,
+    weighIns: breedings * 3,
+    photos,
+    photoBytes: PHOTO_BLOB_BYTES,
+  });
 }
 
 /** Bytes as a phone owner reads them: one decimal, and the unit named. */
