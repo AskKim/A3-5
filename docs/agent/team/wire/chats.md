@@ -29,6 +29,20 @@ marker, newest first.
 - Do not repeat: Nothing.
 - Chat: KINDLE-SHEET-STUCK-1
 
+### 2026-12-15 14:13 CST — chats (chat: UPDATE-CHECK-STALE-1)
+
+- Did: Fixed UPDATE-CHECK-STALE-1 in the About build stamp: it compares the deployed commit and entry from a cache-busted, network-only build.json, says 'A new version is ready. Reload to update.' when newer, says 'Could not check' on a failed or unreadable check, and reloads onto a fresh address so the panel shows the deployed build id and time. Red-first tests added; tsc, touched tests, verify:gates, build, verify:chunks, verify:bundle-budget and 390/1280 browser looks passed.
+- Ref: Commit 95fcd6048, landed on main as f0d197008 (merge 113775b9b). Deploy runs 781-799 still fail at Run domain unit tests, so the dev site still serves the 12:02 build BgdWjW-J.
+- Do not repeat: The dev site has not published since 12:02 CST because the deploy workflow fails on domain unit tests; that is separate from this fix and needs the red test fixed. Kim should reload the dev app after a green deploy.
+- Chat: UPDATE-CHECK-STALE-1
+
+### 2026-12-15 13:51 CST — chats (chat: freebuff-kit-autocreate)
+
+- Did: Fixed KIT-AUTOCREATE-1 red-first: stillborn kits stay a count unless the species setting recordStillbornOffspring is on (Deceased with birth date), offered kit count is survivors/weaned never live plus stillborn, saving shows Added N kits to the herd with a Herd button and kit counts on breeding and hub pairing rows, the dialog says its rows are quick placeholders with a Herd button and spells out inherited breed and colour/variety, existing kits are kept on count changes. Added SQLite v17 species column, migration/round-trip tests, species editor checkbox; verified at 390x844 and 1280x900 on built dist.
+- Ref: Land through the merge train on green main; code+tests+KNOWLEDGE_BASE commit on freebuff/b25afab50735e7e86e3aaee1.
+- Do not repeat: Nothing from Kim; default stays off for Rabbit and other species.
+- Chat: freebuff-kit-autocreate
+
 ### 2026-12-15 13:43 CST — chats (chat: PEDIGREE-PREVIEW-1)
 
 - Did: Fixed PEDIGREE-PREVIEW-1 in the Pedigree preview: opens at 4 generations by default and remembers the keeper's last chosen preview depth (3-8) in its own setting, leaving defaultGenerations and the documented floors for screen/QR/print/export unchanged; added a visible cue above the lazy branches saying how many cards are folded away, and a card legend explaining grey dashed unknown ancestors and grey faded unique ancestors; red-first tests added and existing depth-persistence pins updated.

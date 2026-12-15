@@ -170,6 +170,7 @@ export function speciesProfilesAsStorageReadsThem(
     ),
     crossbreed: normalizeCrossbreedSettings(profile.crossbreed),
     earNumberUniqueness: normalizeEarNumberUniqueness(profile.earNumberUniqueness),
+    recordStillbornOffspring: profile.recordStillbornOffspring === true,
   }));
 }
 

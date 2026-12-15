@@ -23,7 +23,8 @@ import 'fake-indexeddb/auto';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WorkspaceSnapshot } from '../../domain/models';
-import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
+import { makeCompactSampleSnapshot, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
+import { evaluateSetupState } from '../../domain/onboarding';
 import { setOpfsRootResolverForTest } from '../../storage/opfsStorage';
 import type { WipedStorageRecoveryContext } from '../../storage/opfsStorage';
 import { useWorkspaceStore } from '../useWorkspaceStore';
@@ -54,8 +55,15 @@ function seedSnapshot(): WorkspaceSnapshot {
   return makeCompactSampleSnapshot();
 }
 
-function mountStore(options: { search?: string; adapter?: MemoryStorageAdapter } = {}) {
-  window.history.replaceState({}, '', options.search ? `/?${options.search}` : '/');
+function mountStore(
+  options: { search?: string; pathname?: string; adapter?: MemoryStorageAdapter } = {}
+) {
+  const pathname = options.pathname ?? '/';
+  window.history.replaceState(
+    {},
+    '',
+    options.search ? `${pathname}?${options.search}` : pathname
+  );
   const adapter = options.adapter ?? createMemoryStorageAdapter(seedSnapshot());
   const view = renderHook(() => useWorkspaceStore({ storageAdapter: adapter }));
   return { adapter, view };
@@ -257,6 +265,18 @@ describe('boot-time routing', () => {
     expect(view.result.current.activeSpeciesName).toBe(
       view.result.current.snapshot!.settings.defaultSpecies
     );
+  });
+
+  it('reloads onto /breeding/ with an empty, uncleared first-run workspace and lands on Home', async () => {
+    const { view } = mountStore({
+      pathname: '/breeding/',
+      adapter: createMemoryStorageAdapter(makeEmptySnapshot()),
+    });
+    await booted(view);
+
+    expect(view.result.current.route).toBe('home');
+    expect(evaluateSetupState(view.result.current.snapshot!).needsGettingStarted).toBe(true);
+    expect(window.location.pathname).toBe('/');
   });
 
   it('steps back to the previous route when the browser fires popstate', async () => {
