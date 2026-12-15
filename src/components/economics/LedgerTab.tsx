@@ -36,6 +36,7 @@ import {
   LedgerEntry,
 } from '../../domain/models';
 import type {
+  EconomicsTab,
   LedgerFormDraft,
 } from './ledgerDrafts';
 import {
@@ -49,7 +50,6 @@ type LitterProfitMarginRow = ReturnType<typeof computeLitterProfitMargins>[numbe
 type SpeciesEconomicsSummary = ReturnType<typeof evaluateSpeciesEconomicsSummary>;
 import type { Animal, SpeciesProfile } from '../../domain/models';
 import { SampleDataModuleNote } from '../SampleDataModuleNote';
-type EconomicsTab = 'ledger' | 'processing' | 'youth' | 'mileage';
 type LedgerTypeFilter = 'all' | 'expense' | 'income';
 
 export interface LedgerTabProps {

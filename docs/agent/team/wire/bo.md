@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 06:00 CST — bo
+
+- Did: Moved the one-line economics tab union EconomicsTab from five identical declarations in five files to a single export in src/components/economics/ledgerDrafts.ts, imported by the five existing import type blocks; regenerated KNOWLEDGE_BASE.md, wrote state page docs/agent/state/economics-tab-type-one-declaration-2026-12-15.md and indexed it in docs/README.md.
+- Ref: Declarations 5 to 1 across the five files; source file bytes across the six files 107,264 to 107,084 (-180 B source; build output unchanged at 0 B for keeper base `/` and dev preview base `/A3-5/`), lines 2,685 to 2,687 (+2 from one import line per caller), files to confirm the tab set 5 to 1; no behaviour change and no test moved. npx tsc --noEmit exit 0, npm run build exit 0, npm run verify:chunks exit 0, npm run verify:gates exit 0, focused economics suites 3 files / 26 tests exit 0.
+- Do not repeat: Nothing waits on Kim; land through npm run land when the main tip CI is green.
+
 ### 2026-12-15 05:50 CST — bo (chat: f270000e)
 
 - Did: Ran a keyboard and control-name pass over Herd, the animal record and Tasks at 390x844 and 1280x900 in headless Chromium (keyboard events plus the CDP accessibility tree, not a screen reader): 0 nameless controls, 0 glyph-only names, no skipped or trapped Tab stops, visible outline at every stop; fixed five clear defects red-first: Tasks inline delete-confirm focus loss, photo delete-confirm focus loss, Delete Animal second-step focus loss, care-journal weight error aria-describedby, and animal-editor sex-change error attachment.
