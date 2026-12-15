@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 19:13 CST — bo
+
+- Did: Fixed keeper-walk finding 2 (setup to first animal): the Home 'Register your first animal' button now leaves a one-shot ask in sessionStorage and the herd screen opens the register form on arrival, so setup to typing is one click, not two; the empty-herd door is unchanged for a later visit; entry chunk 380,923 B before and after (+247 B HerdScreen, +88 B HomeSpeciesScreen in the lazy chunks); commit 31b974315; red-first tests in the two render suites; browser re-walk at 390: Finish setup, Register your first animal, type, Save Goat -> 'Re-walk Goat (No ID) saved.'
+- Ref: Nothing; findings 4 and 5 of the same walk are still open for another branch
+- Do not repeat: Kim's re-walk on a keeper build to confirm the one-click path on a phone
+
 ### 2026-12-14 18:38 CST — bo
 
 - Did: Fixed findings 8, 11 and 12 of the 2026-12-14 keeper walk (commit 90333f2e4): the Import / Export hub's section tabs are one Tab stop with Arrow and Home/End movement and one tabpanel named by the selected tab; a refused backup puts focus on its own sentence, with Merge and Restore next in the Tab order; the Pre-Restore Inspector scrolls its confirm row into view at 390 and Cancel returns focus to the door that opened it. Four failing-first tests in hubHeader.render.test.tsx and importExportHubBackupRestore.render.test.tsx. Walk page: docs/agent/findings/KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md; state page: docs/agent/state/fix-hub-tabs-and-restore-focus.md

@@ -310,6 +310,8 @@ export function HerdScreen({
       ask = window.sessionStorage.getItem(FIRST_ANIMAL_DOOR_KEY);
       if (ask !== null) window.sessionStorage.removeItem(FIRST_ANIMAL_DOOR_KEY);
     } catch {
+      // Blocked storage is the answer, not a failure: no ask was written, so this visit is a plain
+      // one and the empty herd keeps its own Register button.
       ask = null;
     }
     if (ask && ask === speciesProfile.name) beginAddAnimal();
