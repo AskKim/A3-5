@@ -42,7 +42,7 @@ page that says it landed. A **measured number** carries the command that printed
 The sweep at [`AUDIT_SWEEP_2026-12-14.md`](./AUDIT_SWEEP_2026-12-14.md) judged every open row on
 `1762f1b55`. Six rows open when this page was written have closed since, so they are listed once
 here with their proof and left out of the table. Two more stale rows are closed in the floor
-register: C2 and C7.
+register: C2 and C7. Two follow-ups are added as open rows at the end of the table.
 
 **Closed since this page was written, checked on `23380296f`:**
 
@@ -110,6 +110,8 @@ judgement of the two must-works in `V3_TAG.md`, with the reason.
 | Store limit | The 23,501-row / 9.0 s / 392 MB reading is desktop only. | Nothing on a phone is promised by it. | No — a limit on a claim, not a defect. |
 | Two-tab leftovers | A care-log entry, a bench entry, an archive/cage write and a parent link still build their row from the tab's own copy, outside the save path. | A stale tab can still revert one field on another tab, with no sentence. | No — rare, one field, and the two must-works never touch it. |
 | V4 barrel gaps | Seven barrel gaps in the engine shape survey. | Nothing a keeper sees. | No — V4 architecture work. |
+| Breed warning | The Add form does not warn when a typed breed is a variety of a breed already in the herd; the 2026-12-14 ruling chose that warning (`2026-12-14-breed-alias-warns-on-the-form-first`, `e427e6403`), and no warning is in `AnimalEditorModal.tsx` or `useAnimalEditorForm.ts` at `23380296f`. | A keeper can still create two breed keys for one breed. | No — the ruling is recorded; the warning is not built. |
+| Herd-chips decision | The decision row `2026-12-14-herd-chips-are-filters-not-a-breakdown` says no selector and no chip membership changes, but `0f209f9a5` added `Adults` and grouped the row as `Sex` / `Age` / `Flags` (`src/components/HerdScreen.tsx:1232-1267`). | A reader of the decision ledger gets the wrong rule for the current chip row. | No — the app's facet grouping is what it does now; the ledger row needs superseding. |
 
 **The biggest still open, plainly.**
 
