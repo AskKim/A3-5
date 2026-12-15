@@ -14,6 +14,7 @@ fails when UI code reaches past a port into storage.
 | --- | --- |
 | `backgroundFreezeCoordinator.ts` | Lets the app pause background work when a phone puts it aside, without every screen knowing how. |
 | `cloudAppFolderSync.ts` | Hands the app the Google Drive / OneDrive folder-sync capability — keep or mirror its workspace in a folder the owner picks — without the screens importing the storage module that implements it. |
+| `databaseLane.ts` | Tells the device card which storage lane the database is on, without the card reaching into the database store. |
 | `deviceCapabilityDetector.ts` | Lets a screen ask what this device can handle, without reaching into the phone-specific code itself. |
 | `diagnostics.ts` | Collects crashes and error messages in one place that both the screens and the crash screen can reach. |
 | `feedTagOcr.ts` | Lets the app read a feed tag number from a photo, without the screens owning the camera work. |
