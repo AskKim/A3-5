@@ -317,7 +317,7 @@ describe('deleteAnimalsBatchAction', () => {
     expect(deps.forgetPhoto).toHaveBeenCalledWith('p1');
     expect(deps.clearSelectedAnimal).toHaveBeenCalledTimes(1);
     expect(deps.notify).toHaveBeenCalledWith(
-      'Doe is gone for good. With it: 1 photo. Kits keep a marker. Backups: Hub → Backups.'
+      'Doe is gone for good. With it: 1 photo. Kits keep a marker. Backups: Hub → System Backup.'
     );
   });
 
@@ -333,7 +333,7 @@ describe('deleteAnimalsBatchAction', () => {
     );
 
     expect(deps.notify).toHaveBeenCalledWith(
-      'Willow, Clover, Ash and 2 more are gone for good. With them: 1 photo. Kits keep a marker. Backups: Hub → Backups.'
+      'Willow, Clover, Ash and 2 more are gone for good. With them: 1 photo. Kits keep a marker. Backups: Hub → System Backup.'
     );
   });
 
@@ -355,7 +355,7 @@ describe('deleteAnimalsBatchAction', () => {
     await deleteAnimalsBatchAction(deps, ['a1']);
 
     expect(deps.notify).toHaveBeenCalledWith(
-      'Doe is gone for good. With it: 2 care logs. Kits keep a marker. Backups: Hub → Backups.'
+      'Doe is gone for good. With it: 2 care logs. Kits keep a marker. Backups: Hub → System Backup.'
     );
   });
 
