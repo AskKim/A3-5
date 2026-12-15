@@ -18,6 +18,24 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 07:44 CST — bo
+
+- Did: Fixed 2026-12-15 Settings and Device Setup keeper-walk findings 1, 2 and 4: hiding tasks now removes the Home agenda/counts/export, Rabbit cage-card task excerpts and Settings calendar task count/export/auto-send/naming while calendar import, destination and alarms stay; Settings section 6 heading, subtitle and library heading are driven by present modules (keeper heading Backup, Install & Shortcuts, body BACKUP, 8 shortcuts) and all six restore/backup instruction occurrences now point at Backup, Install & Shortcuts; Device Setup and Hub both say Connect Backup Folder. Red-first tests added; state page docs/agent/state/fix-keeper-walk-settings-2026-12-15.md indexed in docs/README.md; finding 3 untouched.
+- Ref: Red first 9 failed in 7 files / 126 passed, then focused 8 files / 137 passed; npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:chunks PASS (keeper build base /, 108 chunks, 620 static edges, 0 cycles, largest 372 KiB, precache 128 entries / 4414 KiB); npm run verify:hidden-omission PASS (15 hidden screens absent, 128/132 precache entries, 108/112 chunks); npm run verify:gates PASS after knowledge:write; browser checked at 390x844 and 1280x900 with tasks hidden; no gate, ceiling, count, prompt, deploy file or dependency moved.
+- Do not repeat: Finding 3 (desktop install wording / install-prompt instance) is Kim's call and untouched. + Assign... stays on cage cards because cage assignment belongs to cages. The dynamic heading uses module switches; restore strings pin the keeper heading and keeperSettingsSectionNames.test.ts computes it from MODULE_STATUS so a switch flip flags stale strings. No protected file, prompt, deploy file or dependency touched; land through npm run land when main is green.
+
+### 2026-12-15 07:09 CST — bo
+
+- Did: Fixed keeper walk findings 1-4 in breeding and kindling red-first on freebuff/99614ed565c9d4b141a43f82: code commit 02379da63 updates a litter's own kits on re-save and excludes them from its tattoo check, refuses a kindling date after today with one sentence, prints the empty-date refusal once beside the field, and adds the doe record's Breeding section with Start a breeding, due date and kindling; docs commit 718a20b52 adds state page docs/agent/state/breeding-kindling-fixes-2026-12-15.md with 390/1280 screenshots and marks the four findings rows fixed.
+- Ref: npx tsc --noEmit, npm run build, npm run verify:chunks and npm run verify:gates all PASS with the unchanged bundle budget on the keeper build (base `/`), ceilings and gates unchanged; 102 focused tests pass; checked in browser at 390x844 and 1280x900; merged the latest origin/main (7f0cc5c66) and re-ran the checks before landing through Merge Train.
+- Do not repeat: Nothing blocks; landing waits on the Merge Train and its post-merge CI.
+
+### 2026-12-15 07:04 CST — bo (chat: c4912ab)
+
+- Did: Fixed the stale start page: docs/agent/rules/START_AS_A_NEW_ASSISTANT.md reading order now names docs/agent/rules/AGENT_READING_MAP.md and docs/agent/rules/ASSISTANT_ROUND.md as steps 1-2 and docs/agent/team/DECISIONS.md as step 6, with the old steps 1-9 renumbered 3-12; the three index rows in docs/README.md and docs/agent/README.md now say twelve pages in reading order and name the new entries.
+- Ref: Commit b099c3348 on branch freebuff/c4912ab300e4dac378614203; check:doc-claims PASS, audit:docs --check 0 findings, verify:agent-doc-links PASS, verify:gates PASS; no prompt, gate, ceiling or count touched.
+- Do not repeat: Land only through the Merge Train on a green main tip; nothing waits on Kim.
+- Chat: c4912ab
 
 ### 2026-12-15 06:42 CST — bo
 
