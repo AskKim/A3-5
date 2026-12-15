@@ -452,13 +452,25 @@ describe('sharing a file', () => {
     expect(onFallbackDownload).toHaveBeenCalledWith('too_large');
   });
 
-  it('downloads when the browser cannot share files', async () => {
-    installShareApi({ canShare: false });
+  it('still calls navigator.share when canShare answers false', async () => {
+    const { share, canShare } = installShareApi({ canShare: false });
 
     await expect(
-      shareTextFileOrDownload({ filename: 'herd.csv', content: 'a,b', mimeType: 'text/csv', title: 'Herd' })
-    ).resolves.toBe('downloaded');
-    expect(anchorClick).toHaveBeenCalledTimes(1);
+      shareTextFileOrDownload({
+        filename: 'herd.htm',
+        content: '<html></html>',
+        mimeType: 'text/html',
+        title: 'Herd',
+      })
+    ).resolves.toBe('shared');
+
+    expect(canShare).not.toHaveBeenCalled();
+    expect(share).toHaveBeenCalledTimes(1);
+    const payload = share.mock.calls[0][0] as unknown as { files: File[] };
+    expect(payload.files).toHaveLength(1);
+    expect(payload.files[0].name).toBe('herd.htm');
+    expect(payload.files[0].type).toContain('text/html');
+    expect(anchorClick).not.toHaveBeenCalled();
   });
 
   it('downloads when there is no share API at all', async () => {
@@ -577,20 +589,21 @@ describe('host detection', () => {
     expect(isFileShareAbortError('AbortError')).toBe(false);
   });
 
-  it('offers an .HTM share only where the browser probes the file', () => {
+  it('offers an .HTM share whenever the Share API exists, ignoring a false probe', () => {
     expect(canShareHtmlDocument('herd.htm', true)).toBe(true);
 
     expect(canShareHtmlDocument('herd.htm', false)).toBe(false);
 
-    installShareApi({ canShare: true });
+    const { canShare } = installShareApi({ canShare: false });
     expect(canShareHtmlDocument('herd.htm', false)).toBe(true);
+    expect(canShare).not.toHaveBeenCalled();
 
     installShareApi({
       canShare: () => {
         throw new Error('probe refused');
       },
     });
-    expect(canShareHtmlDocument('herd.htm', false)).toBe(false);
+    expect(canShareHtmlDocument('herd.htm', false)).toBe(true);
   });
 
   it('treats only an AbortError as a cancelled share', () => {
