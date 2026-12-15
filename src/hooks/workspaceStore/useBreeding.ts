@@ -22,6 +22,7 @@ import type {
   WorkspaceTask,
   BreedingRecord,
   LitterWeightMilestone,
+  PalpationResult,
   ServiceFeeDirection,
   UltrasoundResult,
 } from '../../domain/models';
@@ -36,6 +37,7 @@ import {
   generateUuid,
   normalizeCalendarSyncSettings,
   normalizeLitterWeightMilestones,
+  normalizePalpationResult,
   normalizeServiceFeeDirection,
   normalizeUltrasoundResult,
   resolveSpeciesProfile,
@@ -60,6 +62,7 @@ import { runMutation } from './slicePorts';
 
 export type BreedingTaskCheckoffAction = (
   | { kind: 'palpated_positive' }
+  | { kind: 'palpation_recorded'; result: Exclude<PalpationResult, ''>; dateIso?: string }
   | { kind: 'missed'; notes?: string }
   | {
       kind: 'birth_recorded';
@@ -674,6 +677,9 @@ export async function completeBreedingTaskWithOutcomeAction(
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
     if (!currentSnapshot) return false;
+    if (outcome.kind === 'palpation_recorded' && !normalizePalpationResult(outcome.result)) {
+      return false;
+    }
     const ts = deps.nowIsoUtc();
     const ops: SyncOperation[] = [];
     const notify = (message: string) => {
@@ -717,15 +723,29 @@ export async function completeBreedingTaskWithOutcomeAction(
       const dam = currentSnapshot.animals.find((a) => a.id === breeding.damId);
       const { profile: effectiveSp } = resolveEffectiveSpeciesProfileForBreeding(sp, dam, sire);
 
-      if (outcome.kind === 'palpated_positive') {
+      if (outcome.kind === 'palpated_positive' || outcome.kind === 'palpation_recorded') {
+        const palpationResult: PalpationResult =
+          outcome.kind === 'palpation_recorded'
+            ? normalizePalpationResult(outcome.result)
+            : 'Probably pregnant';
+        const palpationDateIso =
+          (outcome.kind === 'palpation_recorded' ? outcome.dateIso : undefined) ||
+          ts.slice(0, 10);
+        const previousResult = normalizePalpationResult(breeding.palpationResult);
         const nextStatus: BreedingRecord['status'] =
-          breeding.status === 'Planned' || breeding.status === 'Bred'
-            ? 'Palpated Positive'
-            : breeding.status;
+          palpationResult === 'Probably pregnant'
+            ? breeding.status === 'Planned' || breeding.status === 'Bred'
+              ? 'Palpated Positive'
+              : breeding.status
+            : breeding.status === 'Palpated Positive'
+              ? 'Bred'
+              : breeding.status;
         const breedingRev = deps.nextEntityRev(breeding.id, breeding._rev);
         const updatedBreeding: BreedingRecord = {
           ...breeding,
           status: nextStatus,
+          palpationResult,
+          palpationDateIso,
           _rev: breedingRev,
           updatedAt: ts,
         };
@@ -743,7 +763,11 @@ export async function completeBreedingTaskWithOutcomeAction(
         );
         await deps.recordOutboxOps(ops);
         await deps.reloadFromAdapter();
-        notify(`Palpation confirmed positive for ${breeding.damName} × ${breeding.sireName}.`);
+        const priorNote =
+          previousResult && previousResult !== palpationResult ? ` (was ${previousResult})` : '';
+        notify(
+          `Palpation for ${breeding.damName} × ${breeding.sireName}: ${palpationResult} on ${palpationDateIso}${priorNote}.`
+        );
         return true;
       }
 

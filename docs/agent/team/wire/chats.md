@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 12:36 CST — chats (chat: PHOTO-ADD-NAME-1)
+
+- Did: Fixed PHOTO-ADD-NAME-1 in the animal editor photo picker: the input's live FileList was cleared while the first photo optimized, so the next photo read undefined.name and rejected unhandled after the save. The handler now snapshots the picked files before any await and catches failures with a plain photo message; the profile gallery snapshots files too and shows a plain message when a photo batch save fails while keeping the animal. Red-first tests cover multi-photo staging, a sparse animal missing breed/species/photo-list fields, and a genuine photo failure; tsc, touched tests, verify:gates, build, and a 390x844 built-app browser check passed.
+- Ref: Land freebuff/cd87086410343f32a57b58ca through the merge train on green main.
+- Do not repeat: Nothing.
+- Chat: PHOTO-ADD-NAME-1
+
 ### 2026-12-15 12:16 CST — chats (chat: freebuff/ee760e643c479f4b955b1022)
 
 - Did: Fixed BENCH-QUEUE-WORKFLOW-1: a Bench queue tap now scrolls the selected rabbit's entry panel into view, the selected row is filled sage with a Selected badge, and a sticky Working on <name> bar with a Queue button keeps the rabbit named and jumps back to the queue. The queue stays at the bottom, tap targets stay 44-56px, and the hidden-cages Animal Walkthrough Queue lane still works.

@@ -262,7 +262,7 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
                           );
                         })
                       }
-                      className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white font-semibold disabled:opacity-60"
+                      className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta-button)] text-white font-semibold disabled:opacity-60"
                     >
                       Confirm Compact to Thumbnails
                     </button>

@@ -788,7 +788,11 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
       visibleCoiByAnimalId: new Map([[oneParentKid.id, sparseCoi]]),
     });
 
-    expect(screen.getByText(/One parent is missing/)).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Inbreeding: 0% only means no shared ancestor was found in the generations this herd records. One parent is missing, so this is not proof they are unrelated.'
+      )
+    ).toBeTruthy();
     expect(screen.queryByText(/Earlier generations are missing/)).toBeNull();
     expect(screen.queryByText(/Parents are missing/)).toBeNull();
   });
@@ -884,13 +888,23 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
     ).toBeTruthy();
   });
 
-  it('says Unknown / Foundation for an animal with no parents', () => {
+  it('says no sire and no dam are recorded yet, and names the way to add them', () => {
     renderView({
       activeAnimal: makeAnimal('a-solo', { name: 'Solo' }),
       offspring: [],
     });
 
-    expect(screen.getAllByText(/Unknown \/ Foundation/)).toHaveLength(2);
+    expect(screen.queryAllByText(/Unknown \/ Foundation/)).toHaveLength(0);
+    expect(
+      screen.getByText(
+        'No sire is recorded yet. One parent is missing — use Edit Details or Pedigree Tree to add or link one.'
+      )
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        'No dam is recorded yet. One parent is missing — use Edit Details or Pedigree Tree to add or link one.'
+      )
+    ).toBeTruthy();
     expect(screen.queryByText(/Recorded Kits/)).not.toBeTruthy();
   });
 

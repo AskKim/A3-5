@@ -9,7 +9,7 @@ import { evaluateSpeciesCagesOccupancy as evaluateSpeciesCagesOccupancy, CageAss
 import { formatSystemTaskTitle as formatSystemTaskTitle } from '../domain/calendarExport';
 import { buildFacilityBoardModel as buildFacilityBoardModel } from '../domain/facilityBoard';
 import { evaluateFeedInventorySummary as evaluateFeedInventorySummary } from '../domain/feedInventory';
-import { SpeciesHubBlockId as SpeciesHubBlockId, BreedingRecord as BreedingRecord, HousingUnitType as HousingUnitType, Animal as Animal, CageLocation as CageLocation, TaskCategory as TaskCategory, TaskPriority as TaskPriority, todayDateIso as todayDateIso, linkedAnimalStatusLabel as linkedAnimalStatusLabel } from '../domain/models';
+import { SpeciesHubBlockId as SpeciesHubBlockId, BreedingRecord as BreedingRecord, HousingUnitType as HousingUnitType, Animal as Animal, CageLocation as CageLocation, TaskCategory as TaskCategory, TaskPriority as TaskPriority, formatReadableDate as formatReadableDate, todayDateIso as todayDateIso, linkedAnimalStatusLabel as linkedAnimalStatusLabel } from '../domain/models';
 import { isBirthCheckTask as isBirthCheckTask, isPalpationTask as isPalpationTask, isWeaningTask as isWeaningTask } from '../domain/taskMaster';
 import { RouteErrorBoundary as RouteErrorBoundary, RouteLoadingFallback as RouteLoadingFallback } from '../utils/lazyRoute';
 import { useAsyncKeyedLock as useAsyncKeyedLock, useAsyncSubmitLock as useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
@@ -193,6 +193,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
   const [heldDoneTasks, setHeldDoneTasks] = useState<Record<string, SpeciesHubBlockDeps['visibleTasks'][number]>>({});
   const [releasedDoneTaskIds, setReleasedDoneTaskIds] = useState<Set<string>>(new Set());
   const [taskNoticeTaskId, setTaskNoticeTaskId] = useState<string | null>(null);
+  const [palpationChoiceTaskId, setPalpationChoiceTaskId] = useState<string | null>(null);
   const heldDoneTasksRef = useRef(heldDoneTasks);
   heldDoneTasksRef.current = heldDoneTasks;
   const taskNotice = useActionNotice({
@@ -218,6 +219,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
     }
     setHeldDoneTasks({});
     setTaskNoticeTaskId(null);
+    setPalpationChoiceTaskId(null);
     taskNotice.dismiss();
   }, [taskFilter, taskViewMode, taskNotice.dismiss]);
   // The row stays until its confirmation has been seen (or dismissed).
@@ -643,6 +645,9 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                           Boolean(linkedBreeding && linkedBreeding.status !== 'Missed') &&
                           (isPalpationTask(t) || isBirthCheckTask(t) || isWeaningTask(t));
                         const isRowBusy = taskToggleLock.isKeyLocked(t.id);
+                        const isPalpation = isPalpationTask(t);
+                        const isPalpationChoiceOpen =
+                          canQuickCheckoff && isPalpation && palpationChoiceTaskId === t.id;
                         const isBirthTrayOpen =
                           canQuickCheckoff &&
                           isBirthCheckTask(t) &&
@@ -729,19 +734,63 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                 checkoff={
                                   canQuickCheckoff && linkedBreeding ? (
                                     <TaskQuickCheckoff
-                                      isPalpation={isPalpationTask(t)}
+                                      isPalpation={isPalpation}
+                                      isPalpationChoiceOpen={isPalpationChoiceOpen}
+                                      currentPalpationResult={linkedBreeding.palpationResult}
+                                      currentPalpationDateIso={linkedBreeding.palpationDateIso}
                                       isWeaning={isWeaningTask(t)}
                                       isBirthTrayOpen={isBirthTrayOpen}
                                       isWeanTrayOpen={isWeanTrayOpen}
                                       birthEventLabel={speciesProfile.birthEventLabel}
                                       disabled={isRowBusy}
-                                      onPalpatedPositive={() =>
-                                        void taskToggleLock.runKeyLocked(t.id, () =>
-                                          store.completeBreedingTaskWithOutcome(t, {
-                                            kind: 'palpated_positive',
-                                          })
+                                      onTogglePalpationChoice={() =>
+                                        setPalpationChoiceTaskId((prev) =>
+                                          prev === t.id ? null : t.id
                                         )
                                       }
+                                      onCancelPalpationChoice={() =>
+                                        setPalpationChoiceTaskId(null)
+                                      }
+                                      onChoosePalpationResult={(result) => {
+                                        void taskToggleLock.runKeyLocked(t.id, async () => {
+                                          const dateIso = todayDateIso();
+                                          const previous = linkedBreeding.palpationResult;
+                                          const res = await store.completeBreedingTaskWithOutcome(t, {
+                                            kind: 'palpation_recorded',
+                                            result,
+                                            dateIso,
+                                            suppressStatusMessage: true,
+                                          });
+                                          if (res !== false) {
+                                            setPalpationChoiceTaskId(null);
+                                            setReleasedDoneTaskIds((prev) => {
+                                              if (!prev.has(t.id)) return prev;
+                                              const next = new Set(prev);
+                                              next.delete(t.id);
+                                              return next;
+                                            });
+                                            setHeldDoneTasks((prev) => ({
+                                              ...prev,
+                                              [t.id]: { ...t, completed: true },
+                                            }));
+                                            setTaskNoticeTaskId(t.id);
+                                            const prior =
+                                              previous && previous !== result
+                                                ? ` (was ${previous})`
+                                                : '';
+                                            taskNotice.showSuccess(
+                                              `Palpation for ${linkedBreeding.damName}: ${result} · ${formatReadableDate(
+                                                dateIso
+                                              )}${prior}.`
+                                            );
+                                          } else {
+                                            setTaskNoticeTaskId(t.id);
+                                            taskNotice.showError(
+                                              `Could not save the palpation for ${linkedBreeding.damName}. Try again.`
+                                            );
+                                          }
+                                        });
+                                      }}
                                       onMissed={() =>
                                         void taskToggleLock.runKeyLocked(t.id, () =>
                                           store.completeBreedingTaskWithOutcome(t, { kind: 'missed' })
@@ -789,6 +838,9 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                   }
                                   if (activeWeanCheckoffTaskId === t.id) {
                                     setActiveWeanCheckoffTaskId(null);
+                                  }
+                                  if (palpationChoiceTaskId === t.id) {
+                                    setPalpationChoiceTaskId(null);
                                   }
                                   store.deleteTask(t.id);
                                 }}

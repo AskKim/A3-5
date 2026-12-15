@@ -1181,7 +1181,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         <button
                           type="button"
                           onClick={() => openImportExportHub("sync")}
-                          className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white text-[11px] font-semibold"
+                          className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold"
                         >
                           Review Cloud Sync
                         </button>
@@ -1318,14 +1318,13 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                     />
                     <div className="min-w-0 space-y-0.5">
                       <div className="font-semibold">
-                        Device Clock Appears Off (
-                        {formatClockSkewHuman(connectivity.clockSkewMs)})
+                        Phone clock is about{' '}
+                        {formatClockSkewHuman(connectivity.clockSkewMs)}
                       </div>
                       <div className="text-[11px] text-[var(--workspace-muted)]">
-                        Multi-worker sync timestamps are automatically
-                        compensated so your edits stay in order, though checking
-                        your device&apos;s Date &amp; Time settings keeps
-                        due-date alerts accurate.
+                        Your edits are still saved in the right order. Set the
+                        phone&apos;s date and time to automatic so due-date
+                        alerts ring on time.
                       </div>
                     </div>
                   </div>

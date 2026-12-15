@@ -319,67 +319,90 @@ export function AnimalPhotoGallery({
   const totalSavingsPct = calculateSavingsPercent(totalOrigBytes, totalStoredBytes);
 
   const processFiles = async (fileList: FileList | File[]) => {
-    await uploadLock.runLocked(async () => {
-    const files = Array.from(fileList).filter(
-      (f) => f.type.startsWith('image/') || /\.(jpe?g|png|webp|avif|gif|bmp|heic|heif)$/i.test(f.name)
-    );
-    if (files.length === 0) {
-      setUploadError('Please choose one or more image files (JPG, PNG, WebP, AVIF, GIF).');
-      return;
-    }
-    if (files.length > MAX_PHOTO_BATCH_COUNT) {
-      setUploadError(
-        `Selected ${files.length} images. To protect mobile browser memory, please add up to ${MAX_PHOTO_BATCH_COUNT} photos per batch.`
-      );
-      return;
-    }
-
-    for (const file of files) {
-      const sizeCheck = validateUploadFileSize(
-        file.name,
-        file.size,
-        MAX_PHOTO_UPLOAD_BYTES,
-        'a photo upload'
-      );
-      if (!sizeCheck.ok) {
-        setUploadError(sizeCheck.error);
-        return;
-      }
-    }
-
-    setUploadError(null);
-    setIsOptimizing(true);
-    const optimizedBatch: OptimizedImagePayload[] = [];
-    const failedNames: string[] = [];
-
+    // Keep the picked files before the input clears its live FileList during the first await.
+    const pickedFiles = Array.from(fileList ?? []).filter((f): f is File => Boolean(f));
     try {
-      for (let i = 0; i < files.length; i++) {
-        setOptimizeStatus(`Optimizing ${i + 1} of ${files.length} (${preset.maxDimension}px)...`);
-        try {
-          const result = await getImageOptimizerPort().optimizeImageFile(files[i], preset.id);
-          optimizedBatch.push(result);
-        } catch {
-          // Recorded in failedNames list shown in gallery upload error.
-          failedNames.push(files[i].name);
-        }
-      }
-
-      if (optimizedBatch.length > 0) {
-        await onAddPhotos(optimizedBatch);
-        if (photos.length + optimizedBatch.length >= 2) {
-          setShowPrimaryPrompt(true);
-        }
-      }
-      if (failedNames.length > 0) {
-        setUploadError(
-          `Could not decode ${failedNames.length} file(s): ${failedNames.slice(0, 3).join(', ')}. Try exporting HEIC/RAW images as JPG or PNG.`
+      await uploadLock.runLocked(async () => {
+        const files = pickedFiles.filter(
+          (f) => f.type.startsWith('image/') || /\.(jpe?g|png|webp|avif|gif|bmp|heic|heif)$/i.test(f.name)
         );
-      }
-    } finally {
+        if (files.length === 0) {
+          setUploadError('Please choose one or more image files (JPG, PNG, WebP, AVIF, GIF).');
+          return;
+        }
+        if (files.length > MAX_PHOTO_BATCH_COUNT) {
+          setUploadError(
+            `Selected ${files.length} images. To protect mobile browser memory, please add up to ${MAX_PHOTO_BATCH_COUNT} photos per batch.`
+          );
+          return;
+        }
+
+        for (const file of files) {
+          const sizeCheck = validateUploadFileSize(
+            file.name,
+            file.size,
+            MAX_PHOTO_UPLOAD_BYTES,
+            'a photo upload'
+          );
+          if (!sizeCheck.ok) {
+            setUploadError(sizeCheck.error);
+            return;
+          }
+        }
+
+        setUploadError(null);
+        setIsOptimizing(true);
+        const optimizedBatch: OptimizedImagePayload[] = [];
+        const failedNames: string[] = [];
+
+        try {
+          for (let i = 0; i < files.length; i++) {
+            setOptimizeStatus(`Optimizing ${i + 1} of ${files.length} (${preset.maxDimension}px)...`);
+            try {
+              const result = await getImageOptimizerPort().optimizeImageFile(files[i], preset.id);
+              optimizedBatch.push(result);
+            } catch {
+              // Recorded in failedNames list shown in gallery upload error.
+              failedNames.push(files[i].name);
+            }
+          }
+
+          if (optimizedBatch.length > 0) {
+            try {
+              await onAddPhotos(optimizedBatch);
+              if (photos.length + optimizedBatch.length >= 2) {
+                setShowPrimaryPrompt(true);
+              }
+            } catch (err) {
+              // The store has already reported the failure; keep the plain message at the control.
+              setUploadError(
+                err instanceof Error && err.message
+                  ? err.message
+                  : 'Could not save the photos. Try again.'
+              );
+              return;
+            }
+          }
+          if (failedNames.length > 0) {
+            setUploadError(
+              `Could not decode ${failedNames.length} file(s): ${failedNames.slice(0, 3).join(', ')}. Try exporting HEIC/RAW images as JPG or PNG.`
+            );
+          }
+        } finally {
+          setIsOptimizing(false);
+          setOptimizeStatus('');
+        }
+      });
+    } catch (err) {
+      // Shown beside the photo controls; the animal page stays open for another try.
       setIsOptimizing(false);
       setOptimizeStatus('');
+      setUploadError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Could not add the photos. Try again.'
+      );
     }
-    });
   };
 
   const commitCaptionIfChanged = async () => {
