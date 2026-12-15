@@ -141,7 +141,7 @@ const PRESET_NOTES: Record<StorageStressPresetId, string> = {
   small: 'Quick check. Safe on any device, and the right place to start.',
   medium: 'A mid-range phone will pause while it writes.',
   large: 'A modern phone may stall. Clear it afterwards.',
-  detonate: 'The largest set, in one go. Expect the app to fail. That is the measurement.',
+  detonate: 'The largest set, in one go. It may stall or fail on a tight phone; that is the measurement.',
 };
 
 interface RunReport {
@@ -349,6 +349,19 @@ function formatBytes(bytes: number | null): string {
   return `${value.toFixed(value >= 10 ? 0 : 1)} ${units[unit]}`;
 }
 
+/**
+ * The browser's whole-site storage estimate change across a Clear, in words. Signed on purpose: the
+ * figure is `usageAfter - usageBefore`, so a rise is not hidden as zero, and it is never called
+ * space the rows returned because deleting rows does not shrink the SQLite image file.
+ */
+function describeEstimateChange(bytes: number | null): string {
+  if (bytes === null || !Number.isFinite(bytes)) {
+    return 'not reported by this browser before and after';
+  }
+  if (bytes === 0) return 'no change in the browser estimate';
+  return `${formatBytes(Math.abs(bytes))} ${bytes > 0 ? 'up' : 'down'} in the browser estimate`;
+}
+
 function formatDuration(ms: number): string {
   if (ms < 1000) return `${Math.max(0, Math.round(ms))} ms`;
   const seconds = ms / 1000;
@@ -368,10 +381,21 @@ function rowsPerSecond(rows: number, elapsedMs: number): number {
   return Math.round(rows / (elapsedMs / 1000));
 }
 
-/** The image bytes a preset promises, or `null` for an id this build does not carry. */
+/** The decoded image bytes a preset promises, or `null` for an id this build does not carry. */
 function presetPhotoBytes(presetId: StorageStressPresetId): number | null {
   const preset = findStorageStressPreset(presetId);
   return preset ? preset.counts.photos * preset.counts.photoBytes : null;
+}
+
+/** The base64 text plus thumbnails one preset stores for its photos, counted the way the estimator does. */
+function storedPhotoTextBytes(counts: StorageStressCounts): number {
+  return counts.photos * (Math.ceil(counts.photoBytes / 3) * 4 + 2048);
+}
+
+/** The stored photo text a preset writes, or `null` for an id this build does not carry. */
+function presetPhotoTextBytes(presetId: StorageStressPresetId): number | null {
+  const preset = findStorageStressPreset(presetId);
+  return preset ? storedPhotoTextBytes(preset.counts) : null;
 }
 
 /** What one button writes, as the button prints it. */
@@ -380,7 +404,9 @@ function describeCounts(counts: StorageStressCounts): string {
     'en-US'
   )} litters · ${counts.weighIns.toLocaleString('en-US')} weigh-ins · ${counts.photos.toLocaleString(
     'en-US'
-  )} photos (${formatBytes(counts.photos * counts.photoBytes)} of image)`;
+  )} photos (${formatBytes(counts.photos * counts.photoBytes)} decoded · ${formatBytes(
+    storedPhotoTextBytes(counts)
+  )} stored as text)`;
 }
 
 function presetTotalRows(presetId: StorageStressPresetId): number {
@@ -486,8 +512,8 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
   const [clearedReport, setClearedReport] = useState<{
     rows: number;
     elapsedMs: number;
-    /** Bytes the browser reported freed, or `null` when it will not say. */
-    freedBytes: number | null;
+    /** Signed change in the browser's whole-site estimate (`usageAfter - usageBefore`), or `null`. */
+    estimateChangeBytes: number | null;
   } | null>(null);
   /** Rows Clear is removing and how many are left, so the panel counts down. */
   const [clearPlanned, setClearPlanned] = useState(0);
@@ -520,6 +546,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
   const showLastNumbers =
     !busy && !numbersDismissed && rowsPlanned > 0 && (report !== null || failure !== null);
   const promisedPhotoBytes = report ? presetPhotoBytes(report.presetId) : null;
+  const promisedPhotoTextBytes = report ? presetPhotoTextBytes(report.presetId) : null;
 
   /**
    * The one open adapter, or a named refusal. Never a silent no-op. The handle comes from the page's
@@ -1014,15 +1041,15 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       // little; the mirror is regenerated on the next write, so it can go.
       await STORAGE_STRESS_STORAGE_PORT.releaseStressCopies().catch(() => undefined);
       const usageAfter = await STORAGE_STRESS_STORAGE_PORT.readUsageBytes().catch(() => null);
-      const freedBytes =
-        usageBefore !== null && usageAfter !== null
-          ? Math.max(0, usageBefore - usageAfter)
-          : null;
+      // Signed on purpose: the whole-site estimate can stay flat or rise while rows are deleted,
+      // because the SQLite image keeps its size until later writes reuse the freed pages.
+      const estimateChangeBytes =
+        usageBefore !== null && usageAfter !== null ? usageAfter - usageBefore : null;
       const elapsed = Date.now() - startedAtRef.current;
       stopTimer(elapsed);
       setRowsWritten(0);
       setClearDone(totalRows);
-      setClearedReport({ rows: removed, elapsedMs: elapsed, freedBytes });
+      setClearedReport({ rows: removed, elapsedMs: elapsed, estimateChangeBytes });
       setPhase('done');
     } catch (error) {
       // Not silent: Clear reports the refused delete on screen like a refused write.
@@ -1514,11 +1541,11 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             Cleared
           </h2>
           <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">
-            Removed {clearedReport.rows.toLocaleString('en-US')} rows and{' '}
-            {clearedReport.freedBytes === null
-              ? 'an amount of space this browser did not report'
-              : formatStorageStressBytes(clearedReport.freedBytes)}{' '}
-            in {formatDuration(clearedReport.elapsedMs)}. Only rows with the{' '}
+            Removed {clearedReport.rows.toLocaleString('en-US')} rows in{' '}
+            {formatDuration(clearedReport.elapsedMs)}. Whole-site browser storage estimate:{' '}
+            {describeEstimateChange(clearedReport.estimateChangeBytes)}. It is the whole browser&apos;s
+            footprint, not the space the rows returned: deleting rows leaves the SQLite file its size
+            until later writes reuse the freed pages. Only rows with the{' '}
             <code className="font-mono">stress-</code> prefix were touched.
           </p>
         </section>
@@ -1566,7 +1593,9 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
               <strong>Bytes written by this run (includes rewrites):</strong>{' '}
               {formatStorageStressBytes(report.bytesWritten)} of database writes.{' '}
               {promisedPhotoBytes !== null
-                ? `That covers the ${formatBytes(promisedPhotoBytes)} of photo text this set writes as image data.`
+                ? `That covers the ${formatBytes(promisedPhotoBytes)} of decoded photo bytes this set writes (about ${formatBytes(
+                    promisedPhotoTextBytes ?? 0
+                  )} as base64 text in the database).`
                 : ''}{' '}
               This is the cost of the rows above on this device, and the figure to compare between
               sizes: it grows with the set, not with the square of it.

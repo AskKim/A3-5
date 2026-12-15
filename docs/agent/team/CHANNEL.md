@@ -32,8 +32,14 @@ A person's file is written only by that person. Nobody else writes there, not to
 answer them.
 
 An agent chat writes to `docs/agent/team/wire/chats.md` and to no other wire file. It signs its own
-chat label, which is free text: a chat id, a chat title, or both. The label rides in the heading and on
-its own `Chat:` line, so any reader can see which chat wrote the entry.
+chat label, which is free text: a chat id, a chat title, or both. The label exists so a reader can see
+which chat wrote an entry, and so the proof can tell a person's words from a chat's. It rides in the
+heading and on its own `Chat:` line.
+
+A person's entry ends at their own name and carries no chat label: the file it is in already names the
+person, and the label is the chat author's alone. When a reader sees a person's entry with a chat
+label, the entry is still readable, but the proof refuses it, so the person re-signs it without the
+label rather than anyone editing their words.
 
 A chat label may never be a person's name. `bea`, `bo`, `terry`, `jamie`, `frank` and `casey` are the
 six people, and only they may sign with those names. A chat that signs `--chat bo` is refused.
