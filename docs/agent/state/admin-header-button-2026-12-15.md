@@ -8,6 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Branch:** `fix/admin-button-in-header-2026-12-15`
 **Base:** `origin/main` at `efaa6fed6`, fetched fresh on 2026-12-15.
 **Code commit:** `9559966a1` — `fix(header): add admin-only Admin button beside Settings`
+**Merged main:** `f0d197008` merged into the branch at `7be43a4c8`
 
 ## PART 1 — FOR HUMANS
 
@@ -131,6 +132,7 @@ Ceiling: **372 KiB = 380,928 B**, keeper build (`base /`, no dev-preview environ
 | --- | --- | ---: | ---: | ---: |
 | Before, fresh `origin/main` `efaa6fed6` | `index-B9ns1gS6.js` | 379,233 B | 1,695 B | — |
 | After this change, keeper build at `9559966a1` (screenshot build `index-D1-qEbBY.js` was the same bytes) | `index-BaFpVi7O.js` | **379,158 B** | **1,770 B** | **−75 B** |
+| After merging fresh `origin/main` `f0d197008` at `7be43a4c8` | `index-DOZosGQg.js` | **379,782 B** | **1,146 B** | +549 B vs fresh base: this job −75 B, other landed chats' main commits +624 B |
 | Admin-on local preview build (not keeper) | `index-BSvvZy4z.js` | 380,349 B | — | +1,191 B over keeper |
 
 The header button wiring in the keeper entry costs **+38 B** (the import plus the stubbed call).
@@ -140,9 +142,16 @@ word at every width) were replaced with one span; that removed about 113 B, so t
 entry change is **−75 B**. The Settings button's button classes, visible words, height, width and
 measured box did not change.
 
-`npm run verify:chunks` on the final keeper build: PASS — 108 chunks, 628 static edges, 0
-distinct cycles, largest code chunk 371 KiB (`index-BaFpVi7O.js`), precache 128 entries /
-4347 KiB, boot 25 chunks / 1209 KiB. No ceiling or budget file changed.
+Fresh `origin/main` moved while this job was running (`efaa6fed6` to `f0d197008`). Merging it into
+the branch at `7be43a4c8` added 624 B of other chats' landed keeper-entry code, so the merged
+tree's keeper entry is **379,782 B** with **1,146 B room** under the unchanged 372 KiB =
+380,928 B ceiling. The merged-tree `dist/` re-check shows the same absence proof: no header
+button tooltip or `AdminHeaderButton` identifier in the entry, no tooltip in any asset, no
+`AdminHeaderButton` chunk, the admin stub applied and `AdminScreen` omitted.
+
+`npm run verify:chunks` on the merged-tree keeper build: PASS — 108 chunks, 628 static edges, 0
+distinct cycles, largest code chunk 371 KiB (`index-DOZosGQg.js`), precache 128 entries /
+4356 KiB, boot 25 chunks / 1212 KiB. No ceiling or budget file changed.
 
 ### Files touched
 
@@ -212,3 +221,5 @@ touch or screen reader was used.
 - `npm run audit:docs -- --check`: OK, 0 findings.
 - `npm run verify:knowledge-base`: PASS after `npm run knowledge:write`.
 - `npm run relock:boot`: PASS (3 locked files match).
+- Post-merge re-run at `7be43a4c8` (`origin/main` `f0d197008`): keeper build, `verify:chunks`,
+  `verify:gates`, `audit:docs -- --check` and the 6 focused test files (152 tests) all pass.
