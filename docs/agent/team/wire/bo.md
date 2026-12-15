@@ -18,6 +18,13 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 05:52 CST — bo (chat: 7455d8b)
+
+- Did: Walked the Pedigree screen as a keeper at 390 × 844 and 1280 × 900 on main tip 4bd14acb: fresh two-animal herd, parent-path sentence above the ARBA note and the editor controls it names, the same screen after parents typed, 5/6/7/8-Gen modes, zoom/pan, no sideways page scroll at 390, 3-gen blank write-in and its PDF/print path, and the 8-generation cap with no 9 offered; no code change; wrote docs/agent/findings/KEEPER_WALK_PEDIGREE_2026-12-15.md and docs/agent/state/keeper-walk-pedigree-2026-12-15.md with 16 screenshots under docs/agent/state/keeper-walk-pedigree-2026-12-15/.
+- Ref: npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:chunks PASS (108 chunks, 620 edges); npm run verify:gates PASS; audit:docs 0 findings; findings-only change; screenshots and findings page name every item for Kim.
+- Do not repeat: Kim's word on six design/copy findings (390 first view empty chart, blank toolbar clipped at 390, desktop mouse drag vs pan hint, below wording, ARBA heading after partial 3-gen data, 6G small-print note); landing through Merge Train.
+- Chat: 7455d8b
+
 ### 2026-12-15 04:53 CST — bo (chat: 2c32a485)
 
 - Did: Added the brief-variety rule (lesson 2): ### Vary what briefs ask for at the top of PART 2 in docs/agent/rules/ASSISTANT_ROUND.md, a one-line pointer in the reply-shape block of docs/agent/rules/AGENT_READING_MAP.md before section 1, and one line in docs/agent/MEMORY_JOGGER.md; added scripts/verify-brief-variety.ts wired as verify:brief-variety in package.json, scripts/gates.json, .github/workflows/ci.yml and scripts/README.md; regenerated KNOWLEDGE_BASE.md; state page docs/agent/state/brief-variety-2026-12-15.md. Lesson 1/11 not done: the lessons page is archived at docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md, holds 9 numbered lessons and no lesson 11.
