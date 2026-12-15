@@ -6,6 +6,7 @@
  * and Clear removes only marked rows.
  */
 
+import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import {
   STORAGE_STRESS_GROWTH,
@@ -25,6 +26,7 @@ import {
   selectStorageStressIds,
   selectStorageStressWorkspace,
   estimateStorageStressGrowthBytes,
+  estimateStorageStressRunBytes,
   storageStressGrowthBatches,
   storageStressGrowthCapReason,
   storageStressGrowthTotalRows,
@@ -109,6 +111,38 @@ describe('storage stress generator', () => {
   it('rejects an id this build does not carry', () => {
     expect(buildStorageStressDataset('huge')).toBeNull();
     expect(findStorageStressPreset('huge')).toBeNull();
+  });
+});
+
+describe('storage stress photo payload', () => {
+  it('writes each photo as 48 KiB of incompressible, distinct bytes, not one shared pattern', () => {
+    const dataset = small()!;
+    const first = dataset.photos[0]!;
+    const second = dataset.photos[1]!;
+    const firstText = first.dataUrl.split(',')[1] ?? '';
+    const secondText = second.dataUrl.split(',')[1] ?? '';
+    expect(Buffer.from(firstText, 'base64').length).toBe(48 * 1024);
+    // A shared pattern would agree almost everywhere; random bytes agree only by chance at the head.
+    let commonPrefix = 0;
+    while (
+      commonPrefix < firstText.length &&
+      commonPrefix < secondText.length &&
+      firstText[commonPrefix] === secondText[commonPrefix]
+    ) {
+      commonPrefix += 1;
+    }
+    expect(commonPrefix).toBeLessThan(64);
+    // gzip of random base64 text stays above 70% of its size; the old repeating pattern was under 1%.
+    const compressed = gzipSync(Buffer.from(firstText, 'utf8'));
+    expect(compressed.length).toBeGreaterThan(firstText.length * 0.7);
+    expect(first.thumbnailDataUrl).not.toBe(second.thumbnailDataUrl);
+  });
+
+  it('estimates the Detonate set at the database image it really stores, not a padded 189 MiB budget', () => {
+    // Measured in desktop Chromium: the saved SQLite image was 112,414,720 bytes (107.2 MiB).
+    const estimate = estimateStorageStressRunBytes('detonate');
+    expect(estimate).toBeGreaterThan(100 * 1024 * 1024);
+    expect(estimate).toBeLessThan(125 * 1024 * 1024);
   });
 });
 
