@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Last-Edited Timestamp:** 2026-12-15
 **Branch:** original finding on `finding-storage-cleared`; 2026-12-15 fix on `fix/first-run-holds-everywhere-2026-12-15`, commit `f7fe64a24`
-**Answer:** **No, the dialog does not lose a keeper's herd.** It is a recovery screen that opens only after the main local database is already empty, missing or unreadable. It deletes nothing. A restore from the OPFS vault backup worked in a real browser and brought back all five rabbits exactly. A full browser storage clear loses every browser-held copy and shows **no recovery dialog**. **Fixed 2026-12-15:** the app now lands on Home and shows Getting Started on every screen after a clear, and that first screen carries one honest sentence saying the records on this device are gone and only an exported backup kept outside the browser can bring them back.
+**Answer:** **No, the dialog does not lose a keeper's herd.** It is a recovery screen that opens only after the main local database is already empty, missing or unreadable. It deletes nothing. A restore from the OPFS vault backup worked in a real browser and brought back all five rabbits exactly. A full browser storage clear loses every browser-held copy and shows **no recovery dialog**. **Fixed 2026-12-15:** the app now lands on Home and shows Getting Started on every screen after a clear, and that first screen carries one honest sentence saying the records on this device are gone and only an exported backup kept outside the browser can bring them back. The same first screen now carries a quiet `Been here before?` door with three answers, an honest backup line, the existing backup-file loader, and a way back to setup that changes nothing.
 
 ## PART 1 — FOR HUMANS
 
@@ -72,6 +72,57 @@ Screenshots (headless Chromium, not phone proof):
 [`1280x900-before-clear-breeding.png`](../state/first-run-holds-2026-12-15/1280x900-before-clear-breeding.png),
 [`1280x900-after-clear-getting-started.png`](../state/first-run-holds-2026-12-15/1280x900-after-clear-getting-started.png).
 Full record: [`docs/agent/state/first-run-holds-2026-12-15.md`](../state/first-run-holds-2026-12-15.md).
+
+### 2026-12-15 follow-up — the welcome-back door (commit `c49f0b36e`)
+
+Kim asked at **13:28–13:30 CST on 2026-12-15**, straight after the clear test, for a way back for a
+keeper whose records vanished that is not `start over`. The first Getting Started screen now has a
+small, quiet, underlined `Been here before?` button in the header, below the intro and above the
+clear notice and wizard card. A keeper who ignores it can set up exactly as before. Measured on the
+keeper build in headless Chromium: at **390 × 844** the button box is `x 12`, `y 228.5`, `height 44`
+(bottom `272.5`); at **1280 × 900** it is `x 251`, `y 184.5`, `height 44` (bottom `228.5`). Both are
+above the fold.
+
+Pressing it opens one calm step headed `Welcome back` with the honest line up front:
+
+> If the browser cleared this site's data, the only copy left is a backup you saved outside the
+> browser.
+
+It asks `What happened?` and offers exactly three answers:
+
+- `I cleared or reset my data by accident` opens `Your browser's backups`. It reads the backups this
+  browser still holds (named OPFS vault files, non-empty rolling IndexedDB snapshots, OPFS
+  cold-store bundles). With copies it says `This browser still holds these backups.` and lists them;
+  with none it says `This browser has no backup to list.` and invents nothing. It offers
+  `Open backup file`.
+- `I have a backup file` opens `Load a backup file` with `Open the backup file you saved. It can be a
+  .ZIP, .JSON or .SQLITE file.` and the existing `Open backup file` loader.
+- `I moved to a new phone` opens `Move to a new phone`, says `A new phone can bring your records
+  across with a backup file. Save the file on the new phone, then open it here.`, and offers the
+  same loader.
+
+Every view carries `I'm new — set me up`. Pressing it returns to the first Getting Started screen
+with the wizard state untouched: nothing saved, wiped, imported or completed. Browser proof at both
+widths typed `Copper Creek` in the name field, opened the door, returned by that exact way back, and
+found `Copper Creek` still in the field with setup incomplete. The first answer showed
+`This browser has no backup to list.` The file answer's `Open backup file` moved to
+`/import-export/`, where the main area read
+`Workspace ready. Choose a file or platform to import your records.` The phone answer and the
+existing backup list are covered by render tests.
+
+Cost: the panel ships inside the existing `GettingStartedScreen` route chunk, which grew from
+**15,746 B to 20,421 B** (**+4,675 B**); the entry chunk is `assets/index-CS44gcg3.js` at
+**379,402 B**, **1,526 B** under the unchanged **380,928 B (372 KiB)** ceiling (the shared graph added
+42 B). The all-modules audit build stays at **138 chunks** (5,294 KiB against the derived 5,633 KiB
+ceiling). No ceiling, budget, gate or deploy file changed. Screenshots (headless Chromium, not phone
+proof):
+[`390x844-first-screen.png`](../state/welcome-back-2026-12-15/390x844-first-screen.png),
+[`390x844-welcome-back.png`](../state/welcome-back-2026-12-15/390x844-welcome-back.png),
+[`390x844-accident-no-backup.png`](../state/welcome-back-2026-12-15/390x844-accident-no-backup.png),
+[`1280x900-first-screen.png`](../state/welcome-back-2026-12-15/1280x900-first-screen.png),
+[`1280x900-welcome-back.png`](../state/welcome-back-2026-12-15/1280x900-welcome-back.png),
+[`1280x900-accident-no-backup.png`](../state/welcome-back-2026-12-15/1280x900-accident-no-backup.png).
+Full record: [`docs/agent/state/welcome-back-2026-12-15.md`](../state/welcome-back-2026-12-15.md).
 
 ### What each button does
 
@@ -226,6 +277,26 @@ We then pressed **Save to Vault** (`saveManualOpfsVaultBackupAction`, `useOpfsVa
 
 **What was reproduced from the dev-session sighting.** The exact dialog `Browser Storage Cleared — Restore Your Herd?` with `(5 prior records)` appears only after the primary database is emptied while the marker and a 5-animal backup survive. No ordinary reload in the code clears the database, so the dev-session sighting points at the sandbox/browser clearing storage (or a pre-2026-12-14 build, when the marker itself supplied the count — the current line 106 reads the count only from a backup). The restore path behind that dialog is real and worked in the browser.
 
-### 5. Bounds kept
+### 5. Welcome-back door (2026-12-15 follow-up, commit `c49f0b36e`)
+
+- **Trigger:** `GettingStartedScreen.tsx` renders the quiet `Been here before?` button in its header
+  between the intro and `FIRST_RUN_CLEAR_NOTICE`; `src/App.tsx` was not edited. `welcomeBackOpen`
+  replaces the wizard card with `WelcomeBackPanel` and returns focus to the trigger on close.
+- **Panel:** `src/components/WelcomeBackPanel.tsx` uses the existing `@app` ports
+  `app/ports/opfsStorage` and `app/ports/storageProtection`, not storage singletons. It lists
+  `listOpfsVaultBackups()`, non-empty `listRollingSnapshotBackups()` and `listOpfsColdBundles()`;
+  each read catches to an empty list. `onOpenBackupLoader` is `finish('import')`, which calls
+  `onComplete({mode:'import'})` and `onOpenImport()` for the existing `/import-export/` loader.
+- **Way back:** `WayBack` calls `setView('question')` and `onBackToSetup()`. No store action, reset or
+  completion runs; `gettingStarted.render.test.tsx` proves typed input survives and `onComplete` is
+  not called.
+- **Room:** the panel is a static import of the already lazy `GettingStartedScreen` route chunk, so
+  it adds 0 B to the entry chunk itself and keeps the all-modules audit chunk count at 138. Entry is
+  `index-CS44gcg3.js` at 379,402 B, 1,526 B under 380,928 B; Getting Started chunk 15,746 → 20,421 B.
+- **Tests:** red-first 3 failed / 11 passed across the two focused files; final focused run 20/20,
+  wider focused run 70/70 across 5 files; tsc, build, `verify:chunks`, `verify:audit-budget --build`,
+  `verify:gates` and `audit:docs -- --check` pass.
+
+### 6. Bounds kept (earlier finding)
 
 No app code, test, config, budget, ceiling, gate or deploy file changed. Nothing was written to `docs/agent/team/wire/` or `docs/agent/team/ask/`. The change is this page, two index rows, and eight screenshots under `docs/screenshots/storage-cleared-2026-12-14/`. Not landed.
