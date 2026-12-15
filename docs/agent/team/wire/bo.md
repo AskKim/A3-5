@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 03:29 CST — bo
+
+- Did: Fixed export destination copy and cold-store keeper wording from the 2026-12-15 cold-store walk (sections 1 and 5): the hub heading is Downloadable System Archives with a plain line naming the browser's Downloads folder, Files → Downloads on a phone and a copy step; every hub export toast says Saved <file> to your browser's Downloads folder; the offload toast and prompt say animals leave the active herd and give Import / Export Hub → Offloaded animals → Restore to Active; the hub button and modal are named Offloaded animals with the path back, browser-storage and site-data-clear note, and visible Download text.
+- Ref: Commit 31ab4995c; state page docs/agent/state/backup-destination-and-cold-store-2026-12-15.md and 12 screenshots at 390x844 and 1280x900; finding page updated; 13 touched test files 318 tests passed, npx tsc --noEmit, npm run build, verify:chunks, verify:gates and audit:docs --check all pass.
+- Do not repeat: Nothing waits on another author; lands when main CI is green. Finding 1 (cold-store animals missing from exports) and finding 3 (stub count) remain open.
+
 ### 2026-12-15 03:01 CST — bo
 
 - Did: Viewed the restore preview in the chat browser at 390x844 and 1280x900: Shows tile with count 1 and with No shows, and the replace warning naming Willow (NZR-504) while keeping the count.
