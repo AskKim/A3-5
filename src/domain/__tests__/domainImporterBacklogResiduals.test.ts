@@ -553,7 +553,7 @@ describe('HerdBoss passes', () => {
     const first = state.resolveOrCreateAncestor('Rabbit', 'OR-900', 'Male', 'New Zealand', 'x');
     const second = state.resolveOrCreateAncestor('Rabbit', 'OR-900', 'Male', 'New Zealand', 'x');
     expect(first).toBe(second);
-    expect(state.animalsById.get(first)?.archived).toBe(true);
+    expect(state.animalsById.get(first)?.archived).toBe(false);
   });
 
   it('routes a photo reference by exact path, suffix, base name and animal hint', () => {

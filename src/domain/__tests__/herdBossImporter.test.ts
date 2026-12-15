@@ -17,7 +17,7 @@ describe('herdBossImporter & AnimalStatus archive detection', () => {
     expect(normalizeAnimalStatus('Not Active')).toBe('Archived');
     expect(normalizeAnimalStatus('Sold')).toBe('Sold');
     expect(normalizeAnimalStatus('Deceased')).toBe('Deceased');
-    expect(normalizeAnimalStatus('Reference Ancestor')).toBe('Retired');
+    expect(normalizeAnimalStatus('Reference Ancestor')).toBe('Active');
 
     expect(isAnimalActive({ status: 'Active' })).toBe(true);
     expect(isAnimalActive({ status: 'Junior' })).toBe(true);
@@ -118,13 +118,14 @@ describe('herdBossImporter & AnimalStatus archive detection', () => {
     expect(state.animalLookup.get('rabbit::ld-7')).toBe('a-legacy');
     expect(state.findAnimalByAnyToken('LD-7', 'Rabbit')?.id).toBe('a-legacy');
 
-    // A sire the file never defines becomes one retired reference ancestor, made once.
+    // A sire the file never defines becomes one Active reference ancestor, made once.
     const ghostId = state.resolveOrCreateAncestor('Rabbit', 'GHOST-9', 'Male', 'Rex', 'self-id');
     expect(ghostId).not.toBe('');
     expect(state.placeholderAncestorsCreated).toBe(1);
     const ghost = state.animalsById.get(ghostId)!;
     expect(ghost.tattoo).toBe('GHOST-9');
-    expect(ghost.status).toBe('Retired');
+    expect(ghost.status).toBe('Active');
+    expect(ghost.archived).toBe(false);
     expect(state.resolveOrCreateAncestor('Rabbit', 'GHOST-9', 'Male', 'Rex', 'self-id')).toBe(
       ghostId
     );
