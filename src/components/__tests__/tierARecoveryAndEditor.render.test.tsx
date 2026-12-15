@@ -133,10 +133,10 @@ describe('WipedStorageRecoveryModal', () => {
     await waitFor(() => expect(onRestoreLatestOpfs).toHaveBeenCalledTimes(1));
   });
 
-  it('shows no prior-record count when the old marker is all that survived', () => {
-    // defect-restore-prompt-stale-count: the prior-use marker outlives cleared site data, so it is
-    // not proof that any record is still readable. With no vault backup and no snapshot, the card
-    // must not print a number taken from that marker.
+  it('does not claim the herd was cleared or count records when only the old marker survived', () => {
+    // The prior-use marker lives in localStorage and outlives cleared site data. With the database
+    // empty and no backup to restore, it cannot support a claim of prior use or a record count. The
+    // card says plainly that the herd could not be found and keeps the upload and start doors.
     render(
       <WipedStorageRecoveryModal
         context={{
@@ -157,10 +157,14 @@ describe('WipedStorageRecoveryModal', () => {
       />
     );
 
-    expect(screen.getByText(/Browser Storage Cleared/i)).toBeTruthy();
-    expect(screen.getByText(/Willow Warrening/)).toBeTruthy();
+    expect(screen.getByText(/could not find your herd/i)).toBeTruthy();
+    expect(screen.queryByText(/Browser Storage Cleared/i)).toBeNull();
+    expect(screen.queryByText(/prior use/i)).toBeNull();
     expect(screen.queryByText(/prior records/i)).toBeNull();
+    expect(screen.queryByText(/Willow Warrening/)).toBeNull();
     expect(screen.queryByText(/20000/)).toBeNull();
+    expect(screen.getByRole('button', { name: /Upload Backup File/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Start Over with an Empty Workspace/i })).toBeTruthy();
   });
 
   it('surfaces a restore failure as an alert instead of silently closing', async () => {

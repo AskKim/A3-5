@@ -357,6 +357,26 @@ describe('AnimalProfileView — the care journal heading counts its entries', ()
 });
 
 describe('AnimalProfileView — header, status and routing actions', () => {
+  it('shows the breeder and owner names recorded on the animal', () => {
+    renderView({
+      activeAnimal: {
+        ...willow,
+        breederName: 'Hazel Grove Rabbitry',
+        ownerName: 'Meadowbrook Farm',
+      } as Animal,
+    });
+
+    expect(screen.getByText('Breeder: Hazel Grove Rabbitry')).toBeTruthy();
+    expect(screen.getByText('Owner: Meadowbrook Farm')).toBeTruthy();
+  });
+
+  it('says when no breeder or owner name is recorded', () => {
+    renderView({ activeAnimal: { ...willow, breederName: '', ownerName: '' } as Animal });
+
+    expect(screen.getByText('Breeder: Not recorded')).toBeTruthy();
+    expect(screen.getByText('Owner: Not recorded')).toBeTruthy();
+  });
+
   it('renders the identity line, the sale listing and the cull/sold detail line', () => {
     renderView({ activeAnimal: { ...willow, culled: true, cullReason: 'Injury' } as Animal });
 
