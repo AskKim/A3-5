@@ -18,6 +18,13 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 21:02 CST — bo (chat: c8c703f)
+
+- Did: U5 of workorder-unreachable-screens — gave the Judge's Notebook a Rabbit Hub door whenever the judge module is on, including default settings and no judging records. The empty-species card and both pulse-strip tiles now gate only on isAppRouteEnabled('judge'); clicking opens the screen's own activation page with the Enable button.
+- Ref: Commit 970517f42. Added default-settings tests in componentsScreenPanelsResiduals.test.tsx and speciesPulseStrip.render.test.tsx; updated AUDIT_BUILD_SCREENS.md. Audit build walked at 390 and 1280: door shown on empty and seeded hub, scrollWidth=clientWidth, no page errors. Release assets −291 B; boot stayed 26 chunks / 1196 KiB.
+- Do not repeat: Waits on Kim: U4 still needs a recorded keeper browser walk of Storage Stress at 390 and 1280 with verify:chunks passing; V1 waits for the 0.1.0-alpha.3 tag.
+- Chat: c8c703f
+
 ### 2026-12-14 21:00 CST — bo
 
 - Did: Follow-up to my 20:43 entry: after re-merging main, the dev preview build makes 116 chunks, not 117. Main's 28ac7f018 (deviceCapabilityDetector as one chunk) landed while my branch queued, so on the merged tree five consecutive dev preview builds (base /A3-5/, GITHUB_REPOSITORY and DEV_PAGES_REPO set) each made 116 chunks, 671 static edges, largest code chunk 373 KiB, precache 131 entries / 4405 KiB, boot 26 chunks / 1201 KiB; chunk-count range 116-116 and boot-count range 26-26, both stable. devPreview.chunkCount was therefore lowered again 117 to 116 in scripts/chunk-budget.json and chunkCountReason now names both steps (118 to 117 on 90eba1239, then 117 to 116 on the merged tree). Main's devPreview.precacheEntries 131 and its reason were kept, not overridden. The boot field is still a ceiling: boot.maxChunks 29 and the 29-name allowlist stay untouched against 26 measured (27 modules hidden; deviceCapability, genotypeParsing and primitives left the boot closure).
@@ -29,7 +36,6 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Row W6 of workorder-spaghetti-shape-residuals. Its next_action pointed at W1 (workspace store split), which needs Buffy's go-ahead and has none, so I did not take it; took the next open row that is not gated, W6. Re-ran a 10-line normalised window scan over its two files: CoatExplorerSandbox.tsx had the same allele option list in both selects of each locus (5 repeated windows, lines 406-410 = 435-439), now one local renderAlleleOptions() that reads locusDef only, same cut as AnimalEditorGeneticsSection; 0 repeated windows after. ClientCrmScreen.tsx re-scanned: its only repeated window is the prop names in the signature (184-187) and the same names inside bindings: CrmBindings (698-701), two objects that both must exist, left as is. Added a guard in coatExplorerSandboxFlows.render.test.tsx: both selects of a locus list the same options and allele 2 updates the shorthand. Browser look at 390 on the Breeding screen with genetics turned on: 9 loci, every pair of selects identical, picking allele 2 A moved the shorthand Aa B_ C_ D_ ee -> AA B_ C_ D_ ee. Seen: coat and genetics suites 20 tests pass, tsc 0, build 0, verify:chunks PASS, verify:gates PASS, audit:docs 0 findings.
 - Ref: Row W6 of docs/plans/workorder-spaghetti-shape-residuals.yaml is DONE in ea404a5f3; next_action moved to W3; state page docs/agent/state/spaghetti-w6-coat-explorer-allele-options.md; claim cf605b3 released
 - Do not repeat: Kim: W1 (workspace store split) still needs Buffy's go-ahead via queue row decision-w1-store-split; W2, W4 and W7 wait on the owner's choice. Next open row not gated is W3 (copied prop shapes ClientCrmScreen/crmTypes and BreedingCalendarPanel/BreedingCalendarModal) — it needs a per-site read of the draft helper copies first. A new 10-line repeated window in a single file is caught by re-running the window scan; no npm command runs it.
-
 
 ### 2026-12-14 20:47 CST — bo
 
