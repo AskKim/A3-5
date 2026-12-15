@@ -10,8 +10,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 Findings 1–7 of the
 [`KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md`](../findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md)
 walk are fixed in code commit `56b6e153e` on branch
-`freebuff/3ab91901d2d3ffaa507fc8a0`. Each fix started with a test that failed first.
-Findings 8, 9, 10, 11 and 14 were left untouched as briefed.
+`freebuff/3ab91901d2d3ffaa507fc8a0`, merged with `origin/main` `41338ace9` in the landing
+commit. Each fix started with a test that failed first. Findings 8, 9, 10, 11 and 14 were left
+untouched as briefed.
 
 1. **Deleting a show asks once and names what would go.** The control now says `Remove` and,
    when the show holds a placement, award, judge, judge note, leg, certificate, certificate
@@ -43,15 +44,18 @@ Findings 8, 9, 10, 11 and 14 were left untouched as briefed.
 ### What I checked
 
 - `npx tsc --noEmit` — exit 0.
-- `npm run build` — exit 0.
-- `npm run verify:chunks` — PASS: 108 chunks, 622 static edges, 0 distinct cycles; largest code
-  chunk 372 KiB (`index-ChIR0dQy.js`); precache 128 entries / 4421 KiB; boot 25 chunks /
-  1206 KiB. Budgets and ceilings were not changed.
+- `npm run build` — exit 0 on the merged tree.
+- `npm run verify:chunks` — PASS on the keeper build at base `/`: 108 chunks, 622 static
+  edges, 0 distinct cycles; largest code chunk 372 KiB (`index-D3teeRkm.js`); precache 128
+  entries / 4422 KiB; boot 25 chunks / 1206 KiB. Budgets and ceilings were not changed.
 - `npm run verify:gates` — PASS after regenerating `KNOWLEDGE_BASE.md`,
   `docs/agent/rules/AGENT_READING_MAP.md` and refreshing the rules receipt.
-- Focused tests, after the fix: 214 passed across 16 files. Red first: findings 1–5 and 7 gave
-  13 failed / 72 passed across 8 files; finding 6 gave 4 failed tests before the allowlist and
-  route work.
+- Focused tests on the merged tree: 215 passed across 16 files. Red first: findings 1–5 and 7
+gave 13 failed / 72 passed across 8 files; finding 6 gave 4 failed tests before the allowlist
+and route work. The merge brought main's new `growth`-follows-`breeding` gate; the pre-existing
+`keeps its neighbours` case now keeps `breeding` on while hiding `healthReference` so its
+Growth Chart assertion still holds, and the conflict in `docs/README.md` kept both index rows
+and in `AnimalEditorModal.tsx` kept main's `shows`/`e-legs` gating beside the refusal alert.
 - Browser look on the local dev server at 390 × 844 and 1280 × 900 with sandbox overrides
   `shows` and `e-legs` active: Shows delete refusal, future-date result refusal beside Event
   Date, Herd E-Legs door with only `e-legs` active, `/shows/` and `/e-legs/` address bar and
@@ -147,9 +151,10 @@ Under [`docs/agent/state/shows-awards-legs-fixes-2026-12-15/`](./shows-awards-le
     `SpeciesShowFieldsGrid` takes optional `showDateError`.
 - **Proof commands:** focused run was
   `npx vitest run <16 changed test files>` (red first 13 failed / 72 passed across 8 files
-  for findings 1–5,7 and 4 failing tests for finding 6; green 214 passed across 16 files);
-  `npx tsc --noEmit` exit 0; `npm run build` exit 0; `npm run verify:chunks` PASS (108 chunks,
-  622 edges, 0 cycles); `npm run verify:gates` PASS.
-- **Next exact step:** merge `origin/main`, commit the wire entry and landed line in that
-  merge commit, run `npm run land`, then record the landed tip in this page and the findings
-  rows.
+  for findings 1–5,7 and 4 failing tests for finding 6; green 215 passed across 16 files on
+  the merged tree with `origin/main` `41338ace9`); `npx tsc --noEmit` exit 0; `npm run build`
+  exit 0; `npm run verify:chunks` PASS on the keeper build at base `/` (108 chunks, 622
+  edges, 0 cycles, largest code chunk 372 KiB, precache 128 entries / 4422 KiB, boot 25
+  chunks / 1206 KiB); `npm run verify:gates` PASS.
+- **Next exact step:** queue the merge commit with the wire entry and LANDED line, then
+  record the landed tip in this page and the findings rows.
