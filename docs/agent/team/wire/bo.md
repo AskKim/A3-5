@@ -24,6 +24,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Red first npx vitest run src/__tests__/serviceWorker.test.ts: 1 failed / 38 passed at line 733 (expected 404 to be 200); after fix 39 passed. Full npx vitest run: 748 files passed, 1 skipped (749); 8067 tests passed, 3 skipped (8070), exit 0. npm run verify:gates on the merged tree: see the landing commit.
 - Do not repeat: Land through the Merge Train with the current main tip; no gate, ceiling, budget or count moved and no unrelated file touched.
 
+### 2026-12-15 11:22 CST — bo
+
+- Did: Job 5 error-message walk: Row 4 (Bench quick add, Settings logo), Row 1-4 findings with 95 messages, 29 with no way out, 27 browser shots at 390x844 and 1280x900, docs README row
+- Ref: Reached every asked failure honestly in a real browser on the production keeper build; source-swept 68 more keeper messages with reasons; no code, gate, ceiling or count changed
+- Do not repeat: Land via Merge Train when origin/main is green; owner decisions on the 8 reached FAILs and 21 raw/jargon source-only FAILs
+
 ### 2026-12-15 11:16 CST — bo
 
 - Did: walked every empty state on the 2026-12-15 production audit build at 390x844 and 1280x900: 32 states across 11 screens, 24 pass and 8 fail, with 66 screenshots; three branches could not be reached and are listed with reasons

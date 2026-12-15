@@ -57,6 +57,12 @@ interface BenchFilterOptions {
   searchQuery?: string;
   /** Exact breed text to walk only, or `''` for every breed. View only: no record changes. */
   breedFilter?: string;
+  /**
+   * When true the Cages module is hidden: stored `cageLocation` values are kept on the records but
+   * ignored for queuing, section filtering, searching and sorting, so the walk runs the non-cage
+   * lane (name/tattoo order) over the same animals.
+   */
+  ignoreCages?: boolean;
 }
 
 export interface BenchBatchEntryDraft {
@@ -122,6 +128,7 @@ export function buildBenchQueue(params: {
   const statusFilter = options.statusFilter || 'housing';
   const query = (options.searchQuery || '').trim().toLowerCase();
   const breedKey = (options.breedFilter || '').trim().toLowerCase();
+  const ignoreCages = Boolean(options.ignoreCages);
 
   // Map species cages by normalized label
   const cageByLabelKey = new Map<string, CageLocation>();
@@ -168,23 +175,27 @@ export function buildBenchQueue(params: {
     if (statusFilter === 'junior_only' && animal.status !== 'Junior') continue;
     if (breedKey && (animal.breed || '').trim().toLowerCase() !== breedKey) continue;
 
-    const rawCageLabel = (animal.cageLocation || '').trim();
+    const rawCageLabel = ignoreCages ? '' : (animal.cageLocation || '').trim();
     const matchedCage = rawCageLabel
       ? cageByLabelKey.get(normalizeCageLabelKey(rawCageLabel)) ?? null
       : null;
 
-    const hasAssignedCage = Boolean(rawCageLabel);
-    const sectionLabel = matchedCage?.section?.trim()
-      ? matchedCage.section.trim()
-      : hasAssignedCage
-        ? 'Other Cages'
-        : 'Unassigned';
+    const hasAssignedCage = ignoreCages ? false : Boolean(rawCageLabel);
+    const sectionLabel = ignoreCages
+      ? ''
+      : matchedCage?.section?.trim()
+        ? matchedCage.section.trim()
+        : hasAssignedCage
+          ? 'Other Cages'
+          : 'Unassigned';
 
-    if (sectionFilter === BENCH_SECTION_UNASSIGNED) {
-      if (hasAssignedCage) continue;
-    } else if (sectionFilter !== BENCH_SECTION_ALL) {
-      if (sectionLabel.toLowerCase() !== sectionFilter.trim().toLowerCase()) {
-        continue;
+    if (!ignoreCages) {
+      if (sectionFilter === BENCH_SECTION_UNASSIGNED) {
+        if (hasAssignedCage) continue;
+      } else if (sectionFilter !== BENCH_SECTION_ALL) {
+        if (sectionLabel.toLowerCase() !== sectionFilter.trim().toLowerCase()) {
+          continue;
+        }
       }
     }
 
@@ -204,7 +215,7 @@ export function buildBenchQueue(params: {
 
     rows.push({
       animal,
-      cage: matchedCage,
+      cage: ignoreCages ? null : matchedCage,
       cageLabel: rawCageLabel,
       sectionLabel,
       hasAssignedCage,
@@ -215,29 +226,31 @@ export function buildBenchQueue(params: {
   }
 
   rows.sort((a, b) => {
-    // 1. Assigned cages before Unassigned
-    if (a.hasAssignedCage !== b.hasAssignedCage) {
-      return a.hasAssignedCage ? -1 : 1;
+    if (!ignoreCages) {
+      // 1. Assigned cages before Unassigned
+      if (a.hasAssignedCage !== b.hasAssignedCage) {
+        return a.hasAssignedCage ? -1 : 1;
+      }
+      // 2. Section natural order (with "Other Cages" after named sections)
+      if (a.sectionLabel !== b.sectionLabel) {
+        if (a.sectionLabel === 'Other Cages') return 1;
+        if (b.sectionLabel === 'Other Cages') return -1;
+        const secCmp = a.sectionLabel.localeCompare(b.sectionLabel, undefined, {
+          numeric: true,
+          sensitivity: 'base',
+        });
+        if (secCmp !== 0) return secCmp;
+      }
+      // 3. Natural numeric cage label order (Hutch R-2 before Hutch R-10)
+      if (a.cageLabel !== b.cageLabel) {
+        const cageCmp = a.cageLabel.localeCompare(b.cageLabel, undefined, {
+          numeric: true,
+          sensitivity: 'base',
+        });
+        if (cageCmp !== 0) return cageCmp;
+      }
     }
-    // 2. Section natural order (with "Other Cages" after named sections)
-    if (a.sectionLabel !== b.sectionLabel) {
-      if (a.sectionLabel === 'Other Cages') return 1;
-      if (b.sectionLabel === 'Other Cages') return -1;
-      const secCmp = a.sectionLabel.localeCompare(b.sectionLabel, undefined, {
-        numeric: true,
-        sensitivity: 'base',
-      });
-      if (secCmp !== 0) return secCmp;
-    }
-    // 3. Natural numeric cage label order (Hutch R-2 before Hutch R-10)
-    if (a.cageLabel !== b.cageLabel) {
-      const cageCmp = a.cageLabel.localeCompare(b.cageLabel, undefined, {
-        numeric: true,
-        sensitivity: 'base',
-      });
-      if (cageCmp !== 0) return cageCmp;
-    }
-    // 4. Animal name & tattoo fallback
+    // 4. Animal name & tattoo order (non-cage lane when cages are hidden)
     return (
       a.animal.name.localeCompare(b.animal.name, undefined, {
         numeric: true,

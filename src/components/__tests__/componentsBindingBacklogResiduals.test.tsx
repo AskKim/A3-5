@@ -45,7 +45,11 @@ import { BackgroundPausedError } from '../../app/ports/backgroundFreezeCoordinat
 import { simulatePairingGenetics } from '../../domain/genetics/pairingSimulation';
 import { calculatePairingCoi } from '../../domain/pedigreeCalculator';
 import { analyzePairingCarrierRisks } from '../../domain/carrierGenetics';
-import { clearSandboxModuleOverrides, setSandboxModuleOverride } from '../../app/moduleHiderIds';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 
 // The folder-sync transport is the one seam a unit test cannot open: the real one asks the browser
 // for a directory picker. Everything else in the module stays real for the other describes here.
@@ -73,7 +77,11 @@ vi.mock('../../utils/webFileActions', async (importOriginal) => {
 });
 
 
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
+});
 
 function geneticsProps(over: Partial<GeneticsBreakdownSectionProps> = {}): GeneticsBreakdownSectionProps {
   return {
@@ -151,6 +159,7 @@ describe('SpeciesPulseStrip backlog arms', () => {
   // keeper build's view, where three chips are the correct number.
   it('shows the four pulse numbers and hides the strip through its own control', () => {
     setSandboxModuleOverride('shows', 'active');
+    setSandboxModuleOverride('cages', 'active');
     try {
       const props = pulseProps({ openTasksCount: 3 });
       render(<SpeciesPulseStrip {...props} />);
@@ -979,10 +988,19 @@ describe('litter outcome modal finished arms', () => {
     );
     render(<LitterOutcomeModal {...harness.result.current} />);
 
-    const line = screen.getByText(/joins the Herd as/i);
+    // While Cages is hidden the sentence drops the cage clause; the stored assignment still applies.
+    let line = screen.getByText(/joins the Herd as/i);
     expect(line.textContent).toContain('Kit');
     expect(line.textContent).toContain('Junior');
     expect(line.textContent).toContain('birth date');
+    expect(line.textContent).not.toMatch(/cage/i);
+    expect(line.textContent).not.toMatch(/hutch/i);
+
+    cleanup();
+    setSandboxModuleOverride('cages', 'active');
+    render(<LitterOutcomeModal {...harness.result.current} />);
+
+    line = screen.getByText(/joins the Herd as/i);
     expect(line.textContent).toContain('dam');
     // A kit takes the dam's cage or pen only when the dam has one, and a goat or sheep has no
     // hutch: the line must not promise a hutch the app never writes.

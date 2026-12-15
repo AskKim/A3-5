@@ -36,6 +36,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import {
   buildWithdrawalByAnimalMap,
   evaluateCageAssignmentCapacityWarning,
@@ -118,6 +119,9 @@ export function BenchScreen({
   onBackToHub,
 }: BenchScreenProps) {
   const { speciesProfile, animals, breedings, cages, careLogs, primaryPhotoByAnimalId } = activeData;
+  // The Cages module owns the walkthrough's cage lane. Hidden, Bench runs its non-cage lane over
+  // the same animals and never reads or writes stored cage locations.
+  const cagesEnabled = isAppRouteEnabled('cages');
   const baseId = useId();
   const weightInputRef = useRef<HTMLInputElement | null>(null);
   const submitLock = useAsyncSubmitLock({ postSettleCooldownMs: 200 });
@@ -176,8 +180,8 @@ export function BenchScreen({
   });
 
   const sections = useMemo(
-    () => extractSpeciesCageSections(cages, speciesProfile.name),
-    [cages, speciesProfile.name]
+    () => (cagesEnabled ? extractSpeciesCageSections(cages, speciesProfile.name) : []),
+    [cagesEnabled, cages, speciesProfile.name]
   );
 
   const sortedCages = useMemo(
@@ -218,9 +222,19 @@ export function BenchScreen({
           sectionFilter,
           statusFilter,
           searchQuery,
+          ignoreCages: !cagesEnabled,
         },
       }),
-    [animals, cages, careLogs, speciesProfile.name, sectionFilter, statusFilter, searchQuery]
+    [
+      animals,
+      cages,
+      careLogs,
+      speciesProfile.name,
+      sectionFilter,
+      statusFilter,
+      searchQuery,
+      cagesEnabled,
+    ]
   );
 
   const queue = useMemo(
@@ -238,23 +252,29 @@ export function BenchScreen({
 
   const unassignedCount = useMemo(
     () =>
-      buildBenchQueue({
-        animals,
-        cages,
-        careLogs,
-        options: {
-          speciesName: speciesProfile.name,
-          sectionFilter: BENCH_SECTION_UNASSIGNED,
-          statusFilter,
-          searchQuery: '',
-        },
-      }).length,
-    [animals, cages, careLogs, speciesProfile.name, statusFilter]
+      cagesEnabled
+        ? buildBenchQueue({
+            animals,
+            cages,
+            careLogs,
+            options: {
+              speciesName: speciesProfile.name,
+              sectionFilter: BENCH_SECTION_UNASSIGNED,
+              statusFilter,
+              searchQuery: '',
+            },
+          }).length
+        : 0,
+    [cagesEnabled, animals, cages, careLogs, speciesProfile.name, statusFilter]
   );
 
   const hasCagesInUse = useMemo(
-    () => sortedCages.length > 0 || queue.some((row) => row.hasAssignedCage) || unassignedCount < queue.length,
-    [sortedCages.length, queue, unassignedCount]
+    () =>
+      cagesEnabled &&
+      (sortedCages.length > 0 ||
+        queue.some((row) => row.hasAssignedCage) ||
+        unassignedCount < queue.length),
+    [cagesEnabled, sortedCages.length, queue, unassignedCount]
   );
 
   const currentIndex = useMemo(() => {
@@ -316,12 +336,12 @@ export function BenchScreen({
   }, [customBcsInput, selectedBcs]);
 
   const cageChanged = useMemo(() => {
-    if (!activeRow) return false;
+    if (!cagesEnabled || !activeRow) return false;
     return targetCageLocation.trim() !== activeRow.cageLabel.trim();
-  }, [activeRow, targetCageLocation]);
+  }, [cagesEnabled, activeRow, targetCageLocation]);
 
   const cageCapacityWarning = useMemo(() => {
-    if (!activeRow || !cageChanged || !targetCageLocation.trim()) return null;
+    if (!cagesEnabled || !activeRow || !cageChanged || !targetCageLocation.trim()) return null;
     return evaluateCageAssignmentCapacityWarning({
       targetCageLabel: targetCageLocation,
       cages,
@@ -332,7 +352,7 @@ export function BenchScreen({
       wasAlreadyOccupyingTargetCage: false,
       willOccupyAfterSave: true,
     });
-  }, [activeRow, cageChanged, targetCageLocation, cages, animals, speciesProfile.name]);
+  }, [cagesEnabled, activeRow, cageChanged, targetCageLocation, cages, animals, speciesProfile.name]);
 
   const hasDraftChanges = Boolean(
     activeRow &&
@@ -406,7 +426,7 @@ export function BenchScreen({
       weightGrams: parsedWeightGrams > 0 ? parsedWeightGrams : undefined,
       bodyConditionScore: effectiveBcs > 0 ? effectiveBcs : undefined,
       nailTrimDone: nailTrimDone || undefined,
-      targetCageLocation: cageChanged ? targetCageLocation.trim() : undefined,
+      targetCageLocation: cagesEnabled && cageChanged ? targetCageLocation.trim() : undefined,
       notes: notesInput.trim() || undefined,
     };
 
@@ -443,7 +463,7 @@ export function BenchScreen({
   const showWeightBlock = focusMode === 'all' || focusMode === 'weight';
   const showBcsBlock = focusMode === 'all' || focusMode === 'bcs';
   const showTrimBlock = focusMode === 'all' || focusMode === 'nail_trim';
-  const showCageBlock = focusMode === 'all' || focusMode === 'cage_move';
+  const showCageBlock = cagesEnabled && (focusMode === 'all' || focusMode === 'cage_move');
 
   return (
     <div className="space-y-5">
@@ -472,7 +492,9 @@ export function BenchScreen({
               <span>Bench · {speciesProfile.name}</span>
             </h1>
             <p className="text-xs text-[var(--workspace-muted)]">
-              Walk down each cage row and log weights, body condition scores, nail trims, or cage moves with auto-advance.
+              {cagesEnabled
+                ? 'Walk down each cage row and log weights, body condition scores, nail trims, or cage moves with auto-advance.'
+                : 'Log weights, body condition scores, and nail trims for each animal with auto-advance.'}
             </p>
           </div>
 
@@ -638,7 +660,7 @@ export function BenchScreen({
         {/* Focus Mode Strip + Auto-Advance Toggle + Progress Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Entry focus mode">
-            {FOCUS_MODES.map((mode) => {
+            {FOCUS_MODES.filter((mode) => mode.id !== 'cage_move' || cagesEnabled).map((mode) => {
               const active = focusMode === mode.id;
               return (
                 <button
@@ -752,8 +774,12 @@ export function BenchScreen({
             statusFilter !== 'housing' ||
             searchQuery.trim() ||
             breedFilter
-              ? 'Try switching back to All Rows & Cages, clearing your search filter, or picking All breeds.'
-              : `Add active or junior ${speciesProfile.name.toLowerCase()} records in the Herd Registry to start sequential cage-side entry.`}
+              ? cagesEnabled
+                ? 'Try switching back to All Rows & Cages, clearing your search filter, or picking All breeds.'
+                : 'Try switching back to All animals, clearing your search filter, or picking All breeds.'
+              : cagesEnabled
+                ? `Add active or junior ${speciesProfile.name.toLowerCase()} records in the Herd Registry to start sequential cage-side entry.`
+                : `Add active or junior ${speciesProfile.name.toLowerCase()} records in the Herd Registry to start sequential animal entry.`}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
             {(sectionFilter !== BENCH_SECTION_ALL ||
@@ -1349,7 +1375,7 @@ export function BenchScreen({
           speciesProfile={speciesProfile}
           animals={animals}
           breedings={breedings}
-          cages={sortedCages}
+          cages={cagesEnabled ? sortedCages : []}
           weightUnit={weightUnit}
           onSaveAnimal={onQuickAddAnimal}
           onCreated={(newId) => {

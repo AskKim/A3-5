@@ -37,6 +37,7 @@ import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
   const forced = new Set([
+    'cages',
     'feed',
     'shows',
     'healthReference',

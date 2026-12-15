@@ -36,6 +36,14 @@ marker, newest first.
 - Do not repeat: Landing through the merge train; nothing blocks Kim.
 - Chat: freebuff/bf055c3cc7fc9d652434268b
 
+### 2026-12-15 11:45 CST — chats (chat: HIDE-CAGES-1)
+
+- Did: Hid the Cages module for V3 (HIDE-CAGES-1): added the route-less cages module id hidden with keep-off row, changelog/admin/crosstalk rows and six build stubs; filtered the hub Cages & Pens block without changing DEFAULT_SPECIES_HUB_BLOCK_ORDER so Upcoming Kindlings & Active Pairings stays first and tasks stay second; gated profile, herd list, search, editor cage fields and over-capacity doors, pulse tile, hub task subtitle and shared cage wording; Bench drops the cage walkthrough, Row / Section, Cage Move and cage copy, ignores stored cage labels and defaults to its Animal Walkthrough Queue; stored cage data, schema, CSV, backup/restore and data health untouched. Red-first suite src/components/__tests__/cagesHiddenModule.render.test.tsx failed 7 of 11 then passed 12 of 12; 21 files 503 tests passed; npx tsc --noEmit exit 0; verify:gates PASS 56 gates; build exit 0; verify:chunks, verify:hidden-omission and verify:hidden-boot PASS; browser look hidden at 390x844 and 1280x900 and active again on the dev server. No hidden-doors gate exists in the repo.
+- Ref: docs/agent/state/hide-cages-1.md, src/components/__tests__/cagesHiddenModule.render.test.tsx, src/app/moduleHiderIds.ts, src/domain/bench.ts, src/components/BenchScreen.tsx
+- Do not repeat: Do not change DEFAULT_SPECIES_HUB_BLOCK_ORDER, schema or stored cage data; no hidden-doors gate exists.
+- Chat: HIDE-CAGES-1
+
+
 ### 2026-12-15 11:10 CST — chats (chat: freebuff/134bc287200326a261467d13)
 
 - Did: Fixed HIDE-CROSSBREED-1: crossbreeding controls and sentences leave keeper screens for V3 (species Crossbreed Naming block, animal editor split and parent-check lines, profile and pedigree HTML/PDF crossbreed names), stored crossbreed data still parses, saves and exports unchanged, with failing-first render tests.

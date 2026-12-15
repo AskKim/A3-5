@@ -121,19 +121,19 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 725 TypeScript/TSX/CSS files, 248,804 lines.
-- **Tests:** 750 test files, 207,276 lines, run by Vitest.
-- **Module split:** 725 non-test modules — 79 reusable framework modules (engine, features, reusable utils) and 646 content-specific modules.
+- **Source files:** 726 TypeScript/TSX/CSS files, 248,989 lines.
+- **Tests:** 751 test files, 207,815 lines, run by Vitest.
+- **Module split:** 726 non-test modules — 79 reusable framework modules (engine, features, reusable utils) and 647 content-specific modules.
 - **npm scripts:** 128 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 301 | 103,276 |
-| `src/domain/` | 170 | 74,451 |
+| `src/components/` | 302 | 103,394 |
+| `src/domain/` | 170 | 74,464 |
 | `src/storage/` | 48 | 22,136 |
 | `src/hooks/` | 67 | 18,240 |
 | `src/engine/` | 43 | 12,667 |
-| `src/app/` | 54 | 6,835 |
+| `src/app/` | 54 | 6,889 |
 | `src/utils/` | 14 | 4,343 |
 | `src/features/` | 22 | 2,644 |
 | `src/App.tsx/` | 1 | 1,575 |
@@ -157,9 +157,9 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Storage adapters (`src/storage/`) | 48 | 6.6% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 67 | 9.2% |
-| UI screens (`src/components/`) | 301 | 41.5% |
+| UI screens (`src/components/`) | 302 | 41.6% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 725 | 100% |
+| **Total** | 726 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1362,8 +1362,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.4` | 13 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.89.0` | 196 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 265 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `^1.89.0` | 197 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 266 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 12 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |

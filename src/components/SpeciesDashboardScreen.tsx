@@ -106,9 +106,10 @@ const SchedulerGantt = lazyNamedRoute<
   ComponentProps<typeof import('./SchedulerGantt')['SchedulerGantt']>
 >(() => import('./SchedulerGantt'), 'SchedulerGantt', 'Scheduler Gantt');
 
-/** Reorderable hub blocks that belong to a module; `tasks` and `cages` are core shell blocks. */
+/** Reorderable hub blocks that belong to a module; `tasks` stays a core shell block. */
 const HUB_BLOCK_MODULE_IDS: Partial<Record<SpeciesHubBlockId, string>> = {
   breedings: 'breeding',
+  cages: 'cages',
   feed: 'feed',
   shows: 'shows',
 };

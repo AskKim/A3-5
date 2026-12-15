@@ -11,6 +11,11 @@
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 import { ReportsScreen } from '../ReportsScreen';
 import { JournalScreen } from '../JournalScreen';
 import { BenchScreen } from '../BenchScreen';
@@ -41,6 +46,8 @@ function selectWithOption(optionText: string): HTMLSelectElement {
 
 afterEach(() => {
   cleanup();
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
   vi.restoreAllMocks();
 });
 
@@ -275,6 +282,7 @@ describe('JournalScreen', () => {
 
 describe('BenchScreen', () => {
   it('renders the cage walk queue and advances it through a commit', async () => {
+    setSandboxModuleOverride('cages', 'active');
     const onCommitEntry = vi.fn(async () => ({ ok: true, animalId: activeData.animals[0].id, summary: ['Weight 4.8 lb'] }));
     render(
       <BenchScreen

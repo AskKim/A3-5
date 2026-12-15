@@ -33,6 +33,7 @@ module, so it stays readable while the module is off.
 | `e-legs` | Kim, 2026-12-13: E-Legs is hidden and the legs an animal earned stay on the animal. The screen returns with legs and judges. One switch owns both the E-Legs screen and the Herd E-Legs button. |
 | `journal` | Kim, 2026-12-12: off by choice for the lean V3 release. Turning it on needs a real door in the same change, or it is a screen with no way in. |
 | `wool` | Kim, 2026-12-15 (WOOL-HIDE-1): "wool has a ton of problems and is a very specialty situation that I'm not qualified to assess if it is even correct." The Wool & Fiber panel and its IAGARB scoring ship hidden until the module is proved right. |
+| `cages` | Kim, 2026-12-15 at 10:37 and 10:46 CST (HIDE-CAGES-1): the Cages module goes into a module and is hidden for V3. The species hub cage block, the animal profile/editor cage fields and the Bench cage walkthrough leave the app; stored cage assignments, backups, CSV import/export and restores stay. |
 | `growth` | Kim, 2026-12-15 10:27 CST (HIDE-GROWTH-1): "I believe growth and survival lab is already in a module and it needs hidden." Growth & Survival Lab ships hidden with its doors and its outcome-dialog milestone card off; stored weights, target curves and milestones stay readable. |
 
 ### Controls held off without a module id
