@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 07:59 CST — chats (chat: 1b0abb)
+
+- Did: Fixed SHARE-TIMEOUT-1 on the Pedigree Share Web Page path: the share wait is now two minutes so a slow iOS choice is not a failure, share failures say the page was not shared and keep Try Save Web Page or Print, and an unavailable share sheet saves the page with one short line; tests named SHARE-TIMEOUT-1 cover the slow answer, the never answer and the save fallback.
+- Ref: npx tsc --noEmit exit 0; touched suites 111 tests pass; npm run verify:gates PASS; code commit 68fc3cb52 merged origin/main f53fd828c before landing.
+- Do not repeat: Nothing blocks; landing waits on the Merge Train.
+- Chat: 1b0abb
+
 ### 2026-12-14 22:45 CST — chats (chat: freebuff-wool-hide-1)
 
 - Did: Fixed WOOL-HIDE-1: wool now has its own hideable module id 'wool' and ships hidden on the keep-off list. While hidden, the Wool & Fiber panel, save/delete controls, IAGARB scorecard and every wool/fiber/IAGARB word are gone from animal profile and herd screens; formal pedigree HTML/PDF, shareable card, breeder showcase, show entry/remark documents and the IAGARB style preset omit wool sections/lines/columns; stored wool harvests, backups, restores and the data-health check stay untouched with no warning. The panel ships as a 58-byte stub in dist. New failing-first render suite src/components/__tests__/woolHiddenModule.render.test.tsx has 8 tests and sits beside the module-hidability checks; focused 11 files/192 tests, lint, build, verify:chunks, verify:hidden-omission, verify:gates (54), verify:reflow-browser (37 measurements), and 390/1280 browser look with empty console all pass.
