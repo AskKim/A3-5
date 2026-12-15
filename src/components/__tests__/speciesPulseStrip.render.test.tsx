@@ -85,6 +85,15 @@ describe('SpeciesPulseStrip shortcut tiles', () => {
     expect(onNavigate).toHaveBeenCalledWith('shows');
   });
 
+  it('shows the judge tile under default settings when its route is on', () => {
+    ENABLED_ROUTES.add('judge');
+    const { onNavigate } = renderStrip();
+    expect(makeSettings().enableJudgeNotebook).toBeFalsy();
+    const judge = screen.getByRole('button', { name: /Judge's Notebook/ });
+    fireEvent.click(judge);
+    expect(onNavigate).toHaveBeenCalledWith('judge');
+  });
+
   it('hides only the tile whose route is off', () => {
     ENABLED_ROUTES.delete('tasks');
     renderStrip();
