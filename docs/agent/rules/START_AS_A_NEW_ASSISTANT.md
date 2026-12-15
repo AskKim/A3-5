@@ -81,6 +81,8 @@ Read in this order, then work:
 11. `docs/agent/team/CROSS_TALK_FINDINGS.md` — how the shared system has failed before, and how to avoid it.
 12. `docs/agent/team/LANDED.md` — what landed and at which commit.
 
+The recap has one rule: when Kim or any teammate asks any assistant for a recap, the answer is a Recap in the shape of [`team/RECAP_TEMPLATE.md`](../team/RECAP_TEMPLATE.md), saved as its own doc artifact before it is sent. Who writes one, when, and where it is kept: [`rules/RECAP.md`](./RECAP.md).
+
 Before you touch memory, restore or anything that quotes a heap, read this block:
 
 - `docs/agent/findings/MEMORY_MAP.md` — what the app holds while it is used: the heap after first paint and after each of eight steps, the data set, the top three consumers, what is safe to reduce, and where a browser reading stops being a device reading.
