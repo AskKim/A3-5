@@ -984,6 +984,10 @@ describe('litter outcome modal finished arms', () => {
     expect(line.textContent).toContain('Junior');
     expect(line.textContent).toContain('birth date');
     expect(line.textContent).toContain('dam');
+    // A kit takes the dam's cage or pen only when the dam has one, and a goat or sheep has no
+    // hutch: the line must not promise a hutch the app never writes.
+    expect(line.textContent).toContain('when one is recorded');
+    expect(line.textContent).not.toMatch(/hutch/i);
   });
 });
 
