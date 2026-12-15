@@ -434,7 +434,7 @@ describe('AnimalProfileView — header, status and routing actions', () => {
     expect(props.store.archiveAnimals).toHaveBeenCalledWith([willow.id], true);
   });
 
-  it('lists a crossbred animal under the species crossbreed name', () => {
+  it('shows the stored breed for a crossbred animal, not a crossbreed name', () => {
     const crossSire = makeAnimal('a-x-sire', { name: 'Cross Sire', sex: 'Male', breed: 'New Zealand' });
     const crossDam = makeAnimal('a-x-dam', { name: 'Cross Dam', sex: 'Female', breed: 'Rex' });
     const crossKid = makeAnimal('a-x-kid', {
@@ -462,7 +462,9 @@ describe('AnimalProfileView — header, status and routing actions', () => {
       speciesProfile: muttProfile,
     });
 
-    expect(screen.getByText(/Mutt - Meat Type/)).toBeTruthy();
+    expect(screen.getByText(/Unknown · New Zealand Red/)).toBeTruthy();
+    expect(screen.queryByText(/Mutt - Meat Type/)).toBeNull();
+    expect(screen.queryByText(/New Zealand x Rex/)).toBeNull();
   });
 
   it('falls back to the inquire label when no asking price is recorded', () => {

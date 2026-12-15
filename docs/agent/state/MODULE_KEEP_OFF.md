@@ -35,6 +35,17 @@ module, so it stays readable while the module is off.
 | `wool` | Kim, 2026-12-15 (WOOL-HIDE-1): "wool has a ton of problems and is a very specialty situation that I'm not qualified to assess if it is even correct." The Wool & Fiber panel and its IAGARB scoring ship hidden until the module is proved right. |
 | `growth` | Kim, 2026-12-15 10:27 CST (HIDE-GROWTH-1): "I believe growth and survival lab is already in a module and it needs hidden." Growth & Survival Lab ships hidden with its doors and its outcome-dialog milestone card off; stored weights, target curves and milestones stay readable. |
 
+### Controls held off without a module id
+
+HIDE-CROSSBREED-1 (Kim, 2026-12-15): crossbreeding is not finished for this release. The
+Crossbreed Naming block, the animal editor split and warning lines, the profile crossbreed name and
+the pedigree/PDF crossbreed name are hidden directly because crossbreeding is not a module of its
+own. Stored crossbreed data stays readable and unchanged.
+
+This note is not a module row: `npm run verify:keep-off` reads the module table above and fails a
+listed id that is not registered in `MODULE_STATUS`. Crossbreeding has no module id, so it is not
+in the module table.
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 ### Defect KOFF-1: a hidden module comes back active with no decision
