@@ -53,6 +53,7 @@ rewritten; a newer report is a new page.
 | [`stock-sheet-12.md`](./state/stock-sheet-12.md) | The state page of the 12-animal tick sheet: the herd screen's new `Tick Sheet (12)` button, the one field list, the naming setting it reads, the browser proof of one page at twelve animals, and the landing that carries it. |
 | [`breeding-tick-sheet.md`](./state/breeding-tick-sheet.md) | The state page of the breeding tick sheet: the Tasks screen's `Breeding Tick Sheet` button and its 35 / 60 day choice, one line per recent breeding with the pair and both dates, the one page-fill rule, the browser proof of one page at 12 and 20 rows and a short list left short, and the landing that carries it. |
 | [`V3_TAG.md`](./V3_TAG.md) | What the V3 tag means now, by Kim's decision of 2026-12-14: the much narrower MVP, the Evans and Everbreed importers backed off for this release, the two things that must work (her own files moved to the next tag with the Evans work), the device bar with its untested patches, the testing to the end, and what is already proved and what is not. |
+| [`TAG_READINESS_2026-12-14.md`](./TAG_READINESS_2026-12-14.md) | One honest page on what the tag rests on, read on `origin/main` `6a825bf74`: the proven claims with their proof, the still-open rows one line each with the cost and the blocks judgement, what is not proven, and what only the owner can decide. |
 
 ### rules/ — the detail behind a one-line rule
 
