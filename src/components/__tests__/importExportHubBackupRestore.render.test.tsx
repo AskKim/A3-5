@@ -478,6 +478,7 @@ describe('restore preview and commit', () => {
     );
     expect(alert.textContent).toMatch(/Update the app, then open the file again\./);
     expect(alert.textContent).toMatch(/Nothing in your workspace was changed\./);
+    expect(alert.textContent).not.toMatch(/could not be read as a backup/);
     // No preview stands, so there is nothing to confirm, and no write was attempted.
     expect(
       screen.queryByRole('region', { name: /Pre-Restore Archive Inspector/i })
