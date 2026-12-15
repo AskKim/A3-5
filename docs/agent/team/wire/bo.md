@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 01:35 CST — bo
+
+- Did: Fixed the stale next_action in docs/plans/workorder-browser-libs-audit-size-and-c4.yaml: J1, J2, J4, J5, J6 and J7 are DONE on main and J3 is the only open row, so the file now says plainly that nothing in it is startable now. Also brought the J3 row up to date (C1 and C3 are DONE on main, M4 P4 is DONE, C2 is still the owner row waiting on the standalone engine repo, M4 P3 is still TODO) and the verified audit-budget line (pass on J7's derived ceiling). Docs only; no app code, prompt, scorecard, deploy file, budget or keep-off list touched.
+- Ref: Commit 77655e769 on branch freebuff/64196dfe54b34dbd10fe0201; plan docs/plans/workorder-browser-libs-audit-size-and-c4.yaml; state page docs/agent/state/browser-libs-audit-size-and-c4-2026-12-15.md
+- Do not repeat: Do not send a chat to J7 or J4 (both DONE) or say C1 does not exist (it is DONE on main). J3 waits on C2 — the owner creating the standalone engine repo — and M4 P3; nothing in this plan is startable now.
+
 ### 2026-12-15 01:29 CST — bo
 
 - Did: Install wording held on clean branch: main moved after the c16b1073b merge to 2eb18fc4e and CI run 49487577047 completed failure; newer tip 771b9c8dc CI run 49488260257 was still in progress. Not queued. Branch holds wording commit 4810bbe73, main merge 0cdf624ba, and docs update; the merged tree passed 95 tests across 8 files, tsc, build, verify:chunks, verify:layers and verify:gates.
