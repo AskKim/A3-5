@@ -8,8 +8,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 **Chat:** Freebuff `f605b31a` (`cf605b3`). **Branch:** `freebuff/f605b31a7dbca16af0c44f17`.
-**Ledger:** `docs/plans/workorder-agent-struggle-ledger.yaml`, row **B2**. **Commit:** the code commit
-that carries this page, named in the ledger row and the wire entry.
+**Ledger:** `docs/plans/workorder-agent-struggle-ledger.yaml`, row **B2**. **Commit:** `311947a3c`
+(the report, the gate and the test); the record commit after it carries this page.
 
 A plan is the first thing a chat reads. Before this row, the freshness gate compared the budget numbers
 it could re-measure and said nothing about the rest: a reader had to open the plan and hunt for the

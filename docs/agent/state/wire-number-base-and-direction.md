@@ -8,8 +8,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 **Chat:** Freebuff `f605b31a` (`cf605b3`). **Branch:** `freebuff/f605b31a7dbca16af0c44f17`.
-**Ledger:** `docs/plans/workorder-agent-struggle-ledger.yaml`, row **C1**. **Commit:** the code commit
-that carries this page, named in the ledger row and the wire entry.
+**Ledger:** `docs/plans/workorder-agent-struggle-ledger.yaml`, row **C1**. **Commit:** `311947a3c`
+(the rule, the gate and the test); the record commit after it carries this page.
 
 A wire entry that says "the entry chunk is 372 KiB" tells a reader nothing they can act on. The keeper
 build and the dev preview have different ceilings, so the same number passes one and fails the other.
