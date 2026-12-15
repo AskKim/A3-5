@@ -264,7 +264,7 @@ export function HerdCareJournal({
             <input
               type="text"
               aria-label="Short summary"
-              placeholder="Short summary (e.g. 12-week cage weight)"
+              placeholder="Short summary (e.g. 12-week weight check)"
               value={logTitle}
               onChange={(e) => setLogTitle(e.target.value)}
               className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"

@@ -10,7 +10,12 @@
  */
 
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 import { BenchScreen } from '../BenchScreen';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import {
@@ -79,8 +84,16 @@ function renderBench(
   return { ...view, onCommitEntry, onOpenAnimal, onBackToHub, activeData, snapshot };
 }
 
+beforeEach(() => {
+  // These cases walk the cage lane, so the Cages module stays on; the hidden lane is covered by
+  // cagesHiddenModule.render.test.tsx.
+  setSandboxModuleOverride('cages', 'active');
+});
+
 afterEach(() => {
   cleanup();
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
   vi.restoreAllMocks();
 });
 

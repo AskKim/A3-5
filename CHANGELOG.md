@@ -68,3 +68,4 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 - Evans .HTM pedigree import is not in this build (`evans-importer` is switched off for now).
 - Wool & fiber harvests and IAGARB scoring is not in this build (`wool` is switched off for now).
 - Growth & Survival Lab is not in this build (`growth` is switched off for now).
+- Cages, pens & the facility board is not in this build (`cages` is switched off for now).

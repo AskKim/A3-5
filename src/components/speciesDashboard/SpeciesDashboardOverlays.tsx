@@ -577,7 +577,7 @@ export function SpeciesDashboardOverlays({ deps }: { deps: SpeciesDashboardOverl
   return (
     <>
       {/* Full-Screen Hutch-Row & Facility Pen Board Modal */}
-      {showFullFacilityBoard && (
+      {isAppRouteEnabled('cages') && showFullFacilityBoard && (
         <FacilityPenBoard
           fullScreen
           onCloseFullScreen={() => setShowFullFacilityBoard(false)}

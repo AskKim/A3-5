@@ -51,7 +51,11 @@ import type { AnimalPhoto } from '../../domain/models/herdRecords';
 import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import type { CapturedIdeaEntry } from '../../domain/suggestionsBacklog';
 import { buildDashboardStoreStub } from './support/dashboardStoreStub';
-import { setSandboxModuleOverride } from '../../app/moduleHiderIds';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 import type { SpeciesDashboardStore } from '../speciesDashboardStoreProps';
 import {
   detectCurrentBrowserCompatibility,
@@ -104,6 +108,8 @@ Object.defineProperty(Element.prototype, 'scrollIntoView', {
 
 afterEach(() => {
   cleanup();
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
   vi.clearAllMocks();
   vi.useRealTimers();
 });
@@ -412,6 +418,7 @@ describe('BenchScreen residuals', () => {
   });
 
   it('filters to the unassigned animals and refocuses the weight field after a commit', async () => {
+    setSandboxModuleOverride('cages', 'active');
     const benchSnapshot = makeEmptySnapshot({
       speciesProfiles: [makeSpeciesProfile('Rabbit')],
       animals: [
