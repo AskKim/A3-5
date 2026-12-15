@@ -76,6 +76,8 @@ describe('Reports Phase 1 — structured fields, migrations, CSV/JSON round-trip
           ultrasoundResult: 'Positive',
           ultrasoundFetalCount: 6,
           ultrasoundProjectedDueIso: '2026-10-10',
+          palpationResult: 'Probably pregnant',
+          palpationDateIso: '2026-09-20',
           notes: 'Checked at day 14',
           createdAt: '2026-09-10T12:00:00.000Z',
           updatedAt: '2026-09-24T12:00:00.000Z',
@@ -134,6 +136,8 @@ describe('Reports Phase 1 — structured fields, migrations, CSV/JSON round-trip
     expect(restored.breedings[0]?.ultrasoundResult).toBe('Positive');
     expect(restored.breedings[0]?.ultrasoundFetalCount).toBe(6);
     expect(restored.breedings[0]?.ultrasoundProjectedDueIso).toBe('2026-10-10');
+    expect(restored.breedings[0]?.palpationResult).toBe('Probably pregnant');
+    expect(restored.breedings[0]?.palpationDateIso).toBe('2026-09-20');
 
     expect(restored.careLogs[0]?.medicationName).toBe('Ivermectin');
     expect(restored.careLogs[0]?.dosage).toBe('0.2 mL');
@@ -173,6 +177,7 @@ describe('Reports Phase 1 — structured fields, migrations, CSV/JSON round-trip
     expect(parsed.animals[0]?.salePriceCents).toBe(0);
     expect(parsed.breedings[0]?.serviceFeeDirection).toBe('none');
     expect(parsed.breedings[0]?.ultrasoundResult).toBe('');
+    expect(parsed.breedings[0]?.palpationResult).toBe('');
     expect(parsed.careLogs[0]?.withdrawalDays).toBe(0);
     expect(parsed.careLogs[0]?.medicationName).toBe('');
   });
