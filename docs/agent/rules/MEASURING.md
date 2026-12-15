@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Measuring — one command per number
 
-**Last-Edited Timestamp:** 2026-12-14
+**Last-Edited Timestamp:** 2026-12-15
 
 ## PART 1 — FOR HUMANS
 
@@ -76,11 +76,11 @@ preview's, `auditBuild.*` is the all-modules build's.
 **A trap in the output itself.** `npm run verify:bundle-budget` prints two kinds of line and both
 contain the word "budget":
 
-As printed on 2026-12-13 (the numbers move; the shape does not):
+As printed on 2026-12-15 (the numbers move; the shape does not):
 
 ```
-[verify:chunks] dev preview budget — 118 chunks, 668 edges, 134 precache entries / 4439 KiB; boot stays 29 chunks and 1213 KiB + 4 KiB allowance
-[verify:chunks] budget — 115 chunks, 642 static edges, largest code chunk 371 KiB ..., precache 130 entries / 4314 KiB ... boot 27 chunks / 1174 KiB
+[verify:chunks] dev preview budget — 118 chunks, 674 edges, 132 precache entries / 4439 KiB; boot stays 29 chunks and 1213 KiB + 4 KiB allowance
+[verify:chunks] budget — 117 chunks, 674 static edges, largest code chunk 373 KiB ..., precache 132 entries / 4397 KiB ... boot 26 chunks / 1200 KiB
 ```
 
 The first line is the **ceiling** block read out of `scripts/chunk-budget.json`. The second is the
