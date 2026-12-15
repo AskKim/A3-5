@@ -72,8 +72,9 @@ vi.mock('../../utils/lazyRoute', async (importOriginal) => {
       label: string
     ) =>
       // The shortcuts dialog is a lazy chunk too, and this suite reads its rows, so it keeps the
-      // real component; only screen routes are stubbed.
-      label === 'Keyboard Shortcuts'
+      // real component; Settings also loads for real so the shell and the screen's own back
+      // control are counted together. Other screen routes stay stubbed.
+      label === 'Keyboard Shortcuts' || label === 'Settings'
         ? actual.lazyNamedRoute(importer, exportName, label)
         : function RouteStub() {
             return <div data-testid="route-stub" data-label={label} />;
@@ -138,8 +139,10 @@ vi.mock('../../hooks/useWorkspaceStore', async (importOriginal) => {
     snapshot,
     activeSpeciesName: speciesProfile.name,
     activeSpeciesData,
-    // The route a shortcut or deep link would have set before its module was hidden.
-    route: mocks.route,
+    // Read live so a case can set `mocks.route` before `render(<App />)` and the shell sees it.
+    get route() {
+      return mocks.route;
+    },
     setRoute: mocks.setRoute,
     pendingCalendarSync: null,
     wipedRecoveryContext: null,
@@ -364,6 +367,27 @@ describe('module gating in the shell', () => {
     render(<App />);
 
     expect(document.querySelector('footer')).not.toBeNull();
+
+    mocks.route = HIDDEN_MODULE_ID;
+  });
+
+  it('shows exactly one back control on Settings: its own Back to All Species, never a shell Back', async () => {
+    mocks.route = 'settings';
+    render(<App />);
+
+    const back = await screen.findByRole('button', { name: 'Back to All Species' });
+    expect(back.getAttribute('data-back-control')).toBe('');
+    expect(document.querySelectorAll('[data-back-control]')).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /^Back(\s|$)/ })).toHaveLength(1);
+
+    // The shell header (the screen has its own `<header>` card, so pick the shell bar by its brand link).
+    const banner = screen.getByRole('link', { name: 'The Free Pedigree Project' }).closest('header') as HTMLElement;
+    expect(within(banner).queryByRole('button', { name: /^Back(\s|$)/ })).toBeNull();
+    // No gap where the shell Back was: the slot stays in place, labeled Settings and marked current.
+    const settings = within(banner).getByRole('button', { name: 'Settings' });
+    expect(settings.getAttribute('aria-current')).toBe('page');
+    expect(settings.textContent).toBe('Settings');
+    expect(settings.className).not.toContain('bg-[var(--workspace-sage)]');
 
     mocks.route = HIDDEN_MODULE_ID;
   });
