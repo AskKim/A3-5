@@ -22,6 +22,11 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminBuildStamp } from '../AdminBuildStamp';
+import {
+  getRecordedClockSkewMs,
+  recordServerDateHeaderSkew,
+  resetConnectivityStateForTests,
+} from '../../storage/storageProtection';
 
 const adminEnabled = vi.fn((): boolean => true);
 
@@ -49,9 +54,29 @@ function jsonResponse(payload: Record<string, unknown>, status = 200): Response 
   });
 }
 
+function datedJsonResponse(payload: Record<string, unknown>, dateMs: number): Response {
+  return new Response(JSON.stringify(payload), {
+    status: 200,
+    headers: {
+      'content-type': 'application/json',
+      date: new Date(dateMs).toUTCString(),
+    },
+  });
+}
+
+function matchingManifest(): Record<string, unknown> {
+  return {
+    entry: `assets/${RUNNING_ENTRY}`,
+    commit: RUNNING_COMMIT,
+    builtAt: '2026-12-15T18:02:01.950Z',
+    dev: false,
+  };
+}
+
 let runningScript: HTMLScriptElement;
 
 beforeEach(() => {
+  resetConnectivityStateForTests();
   adminEnabled.mockReturnValue(true);
   vi.stubEnv('VITE_BUILD_COMMIT', RUNNING_COMMIT);
   runningScript = extractScript();
@@ -60,6 +85,7 @@ beforeEach(() => {
 afterEach(() => {
   runningScript.remove();
   cleanup();
+  resetConnectivityStateForTests();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
@@ -84,6 +110,90 @@ describe('About build stamp — check for update (UPDATE-CHECK-STALE-1)', () => 
     await screen.findByText(/A new version is ready\. Reload to update\./);
     expect(screen.queryByText(/up to date/i)).toBeNull();
     expect(screen.getByRole('button', { name: /reload/i })).toBeTruthy();
+  });
+
+  it('replaces a stale recorded skew with the fresh server date when the check loads', async () => {
+    recordServerDateHeaderSkew(new Date(Date.now() + 26 * 60_000).toUTCString());
+    expect(Math.abs(getRecordedClockSkewMs() ?? 0)).toBeGreaterThan(5 * 60_000);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => datedJsonResponse(matchingManifest(), Date.now()))
+    );
+
+    render(<AdminBuildStamp />);
+
+    await screen.findByText(/up to date/i);
+    expect(Math.abs(getRecordedClockSkewMs() ?? Infinity)).toBeLessThan(5_000);
+  });
+
+  it('does not say up to date on a matching build when the measured clock skew is too large', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => datedJsonResponse(matchingManifest(), Date.now() + 26 * 60_000))
+    );
+
+    render(<AdminBuildStamp />);
+
+    await waitFor(() => {
+      const stamp = screen.getByRole('status', { name: 'Build version' });
+      expect(stamp.textContent).toContain(
+        'The phone clock is off, so this check cannot confirm the app is current.'
+      );
+    });
+    expect(screen.queryByText(/up to date/i)).toBeNull();
+  });
+
+  it('still calls a newer deployed build outdated even when a large skew was recorded', async () => {
+    recordServerDateHeaderSkew(new Date(Date.now() + 26 * 60_000).toUTCString());
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        datedJsonResponse(
+          {
+            entry: `assets/${RUNNING_ENTRY}`,
+            commit: DEPLOYED_COMMIT,
+            builtAt: '2026-12-15T19:43:25.000Z',
+            dev: false,
+          },
+          Date.now() + 26 * 60_000
+        )
+      )
+    );
+
+    render(<AdminBuildStamp />);
+
+    await screen.findByText(/A new version is ready\. Reload to update\./);
+    expect(screen.queryByText(/up to date/i)).toBeNull();
+  });
+
+  it('still reads a matching build as current when the phone clock is near server time', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => datedJsonResponse(matchingManifest(), Date.now()))
+    );
+
+    render(<AdminBuildStamp />);
+
+    await screen.findByText(/up to date/i);
+    expect(Math.abs(getRecordedClockSkewMs() ?? Infinity)).toBeLessThan(5_000);
+  });
+
+  it('re-measures the skew and re-checks when the app returns to the foreground', async () => {
+    let serverDateMs = Date.now() + 26 * 60_000;
+    const fetchMock = vi.fn(async () =>
+      datedJsonResponse(matchingManifest(), serverDateMs)
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<AdminBuildStamp />);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+
+    serverDateMs = Date.now();
+    document.dispatchEvent(new Event('visibilitychange'));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    await screen.findByText(/up to date/i);
+    expect(Math.abs(getRecordedClockSkewMs() ?? Infinity)).toBeLessThan(5_000);
   });
 
   it('asks for a fresh build.json on every check so no cached copy can answer', async () => {

@@ -46,6 +46,7 @@
 import { AlertTriangle, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { isAppRouteEnabled, PEDIGREE_APP_CONFIG } from '../app/ModuleHider';
+import { CLOCK_DRIFT_WARNING_THRESHOLD_MS, recordServerDateHeaderSkew } from '../app/ports/storageProtection';
 import { withFreshReloadMarker } from '../utils/freshShellReload';
 
 type BuildState = 'checking' | 'current' | 'outdated' | 'could-not-check' | 'dev';
@@ -186,6 +187,8 @@ export async function reloadFromNetwork(): Promise<void> {
 
 const SHELL_CLASS =
   'flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border px-3 py-1.5 text-[11px] font-mono tabular-nums';
+const CLOCK_OFF_SENTENCE =
+  'The phone clock is off, so this check cannot confirm the app is current.';
 
 export function AdminBuildStamp() {
   const [state, setState] = useState<BuildState>('checking');
@@ -194,6 +197,7 @@ export function AdminBuildStamp() {
   const [remoteCommit, setRemoteCommit] = useState<string | null>(null);
   const [checkingNow, setCheckingNow] = useState(false);
   const [checkedJustNow, setCheckedJustNow] = useState(false);
+  const [clockOff, setClockOff] = useState(false);
 
   /**
    * Asks `/build.json` what the server serves and settles the stamp on the answer.
@@ -216,6 +220,9 @@ export function AdminBuildStamp() {
         cache: 'no-store',
         signal,
       });
+      const measuredSkew = recordServerDateHeaderSkew(response.headers?.get?.('date'));
+      const measuredClockOff =
+        measuredSkew !== null && Math.abs(measuredSkew) >= CLOCK_DRIFT_WARNING_THRESHOLD_MS;
       if (!response.ok) {
         notFound = response.status === 404;
         throw new Error(`build.json ${response.status}`);
@@ -228,6 +235,7 @@ export function AdminBuildStamp() {
       });
       if (result === 'dev') {
         // The dev server names the commit it serves; there is no deployment to compare against.
+        setClockOff(false);
         setRemoteEntry(null);
         setBuiltAt(formatBuiltAt(manifest.builtAt));
         setRemoteCommit(typeof manifest.commit === 'string' ? manifest.commit.trim() : null);
@@ -236,6 +244,7 @@ export function AdminBuildStamp() {
       }
       if (result === 'could-not-check') {
         // No fresh comparable manifest: say so, and never let an old answer read as current.
+        setClockOff(false);
         setRemoteEntry(null);
         setBuiltAt(null);
         setRemoteCommit(null);
@@ -245,16 +254,19 @@ export function AdminBuildStamp() {
       setRemoteEntry(baseName(manifest.entry) || null);
       setBuiltAt(formatBuiltAt(manifest.builtAt));
       setRemoteCommit(typeof manifest.commit === 'string' ? manifest.commit.trim() : null);
-      setState(result);
-      if (manual) setCheckedJustNow(true);
+      setClockOff(result === 'current' && measuredClockOff);
+      setState(result === 'current' && measuredClockOff ? 'could-not-check' : result);
+      if (manual && !(result === 'current' && measuredClockOff)) setCheckedJustNow(true);
     } catch {
       // An aborted unmount is not an answer. Only a dev server's own 404 (no build by design) is
       // `dev`; every real failure is "Could not check", never "up to date".
       if (signal?.aborted) return;
       if (import.meta.env.DEV && notFound) {
+        setClockOff(false);
         setState('dev');
         return;
       }
+      setClockOff(false);
       setRemoteEntry(null);
       setBuiltAt(null);
       setRemoteCommit(null);
@@ -267,8 +279,22 @@ export function AdminBuildStamp() {
   useEffect(() => {
     if (!isAppRouteEnabled('admin')) return;
     const controller = new AbortController();
+    let lastForegroundAt = 0;
+    const onForeground = () => {
+      if (document.visibilityState === 'hidden') return;
+      const now = Date.now();
+      if (lastForegroundAt !== 0 && now - lastForegroundAt < 10_000) return;
+      lastForegroundAt = now;
+      void runCheck({ signal: controller.signal });
+    };
     void runCheck({ signal: controller.signal });
-    return () => controller.abort();
+    window.addEventListener('focus', onForeground);
+    document.addEventListener('visibilitychange', onForeground);
+    return () => {
+      controller.abort();
+      window.removeEventListener('focus', onForeground);
+      document.removeEventListener('visibilitychange', onForeground);
+    };
   }, []);
 
   if (!isAppRouteEnabled('admin')) return null;
@@ -351,7 +377,11 @@ export function AdminBuildStamp() {
         </>
       ) : null}
       {state === 'current' && <span className="text-[var(--workspace-sage)]">· up to date</span>}
-      {state === 'could-not-check' && <span className="opacity-70">· Could not check</span>}
+      {state === 'could-not-check' && (
+        <span className="opacity-70">
+          · {clockOff ? CLOCK_OFF_SENTENCE : 'Could not check'}
+        </span>
+      )}
       {state === 'checking' && <span className="opacity-70">· checking…</span>}
       {checkedJustNow && state === 'current' && (
         <span className="opacity-70">· checked just now</span>

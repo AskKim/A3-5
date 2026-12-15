@@ -35,9 +35,9 @@ export const BENCH_SECTION_ALL = '__ALL__';
 export const BENCH_SECTION_UNASSIGNED = '__UNASSIGNED__';
 
 /**
- * Standard 1–5 livestock & rabbit Body Condition Score quick-tap presets.
+ * Standard 1–9 Body Condition Score quick-tap presets (1 = thin, 5 = ideal, 9 = obese).
  */
-export const BENCH_BCS_PRESETS: readonly number[] = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
+export const BENCH_BCS_PRESETS: readonly number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 interface BenchRowItem {
   animal: Animal;
@@ -70,7 +70,7 @@ export interface BenchBatchEntryDraft {
   dateIso?: string;
   /** Weight measurement in integer grams; omit or <= 0 to skip logging weight. */
   weightGrams?: number;
-  /** Body Condition Score (e.g. 1-5 or 1-9); omit or <= 0 to skip logging BCS. */
+  /** Body Condition Score on the 1–9 scale; omit or <= 0 to skip logging BCS. */
   bodyConditionScore?: number;
   /** True when nail trim / hoof grooming was performed. */
   nailTrimDone?: boolean;
