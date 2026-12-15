@@ -82,6 +82,22 @@ export function animalInHerdScope(
  */
 export type HerdAgeGroup = 'Kit' | 'Junior' | 'Adult';
 
+export interface HerdAgeBracket {
+  key: HerdAgeGroup;
+  /** Plural label the age dropdown shows for this bracket. */
+  label: string;
+}
+
+/**
+ * Age brackets in dropdown order, oldest first. A future Intermediate bracket slots into this
+ * list between Adults and Juniors; the screen builds its options from this array.
+ */
+export const HERD_AGE_BRACKETS: readonly HerdAgeBracket[] = [
+  { key: 'Adult', label: 'Adults' },
+  { key: 'Junior', label: 'Juniors' },
+  { key: 'Kit', label: 'Kits' },
+];
+
 export function resolveHerdAgeGroup(
   animal: Pick<Animal, 'status' | 'birthDateIso'>,
   speciesProfile?: JuniorAgeProfile | null,
@@ -224,6 +240,10 @@ export interface HerdFilterAndSortInputs {
   sortBy: HerdSortOption;
   /** Exact breed text to scope to, or `''` for every breed. */
   breedFilter?: string;
+  /** Dropdown sex scope: `all` or one sex. */
+  sexFilter?: 'all' | 'Male' | 'Female';
+  /** Dropdown age scope, or absent for every age bracket. */
+  ageFilter?: HerdAgeGroup;
   /** The species' junior-age line and today, so an age chip's rows match its count. */
   speciesProfile?: JuniorAgeProfile | null;
   todayIso?: string;
@@ -243,6 +263,8 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
     filterKey,
     sortBy,
     breedFilter = '',
+    sexFilter = 'all',
+    ageFilter,
     speciesProfile = null,
     todayIso = todayDateIso(),
     hasCarrierFilter,
@@ -257,6 +279,10 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
   const filtered = animals.filter((a) => {
     if (!animalInHerdScope(a, statusFilter)) return false;
     if (breedKey && (a.breed || '').trim().toLowerCase() !== breedKey) return false;
+    if (sexFilter !== 'all' && a.sex !== sexFilter) return false;
+    if (ageFilter && resolveHerdAgeGroup(a, speciesProfile, todayIso) !== ageFilter) {
+      return false;
+    }
     if (filterKey === 'Male' && a.sex !== 'Male') return false;
     if (filterKey === 'Female' && a.sex !== 'Female') return false;
     // The three age chips share one rule with their counts, so no two chips hold one animal and

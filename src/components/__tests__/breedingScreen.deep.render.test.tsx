@@ -222,6 +222,31 @@ describe('BreedingScreen pairing logger', () => {
     ).toBe('none');
   });
 
+  it('confirms a logged pairing beside the log button in the success colour', async () => {
+    const onLogBreeding = vi.fn(async (_params: LogParams): Promise<boolean> => true);
+    renderScreen({ onLogBreeding });
+    fireEvent.change(screen.getByLabelText(`Sire (${profile.maleLabel})`), {
+      target: { value: sire.id },
+    });
+    fireEvent.change(screen.getByLabelText(`Dam (${profile.femaleLabel})`), {
+      target: { value: dam.id },
+    });
+    fireEvent.change(screen.getByLabelText('Breeding Date'), {
+      target: { value: '2026-05-01' },
+    });
+    const logButton = screen.getByRole('button', { name: `Log ${profile.name} Breeding` });
+    fireEvent.click(logButton);
+
+    await waitFor(() => expect(onLogBreeding).toHaveBeenCalledTimes(1));
+    const notice = await screen.findByRole('status');
+    expect(notice.textContent).toContain('Logged');
+    expect(notice.textContent).toContain(sire.name);
+    expect(notice.textContent).toContain(dam.name);
+    expect(notice.getAttribute('data-notice-tone')).toBe('success');
+    expect(notice.className).not.toMatch(/terracotta|danger/);
+    expect(notice.closest('form')?.contains(logButton)).toBe(true);
+  });
+
   it('keeps the notes when the importer refuses to save the pairing', async () => {
     const onLogBreeding = vi.fn(async (_params: LogParams) => false);
     renderScreen({ onLogBreeding });
@@ -518,7 +543,8 @@ describe('BreedingScreen ledger', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Delete breeding record' })[0]);
     // One press only arms the delete; the record is untouched until the confirm press.
     expect(onDeleteBreeding).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm delete breeding record' }));
+    expect(screen.getByRole('alert').textContent).toContain('This cannot be undone.');
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     expect(onDeleteBreeding).toHaveBeenCalledWith(bredRecord.id);
 
     const shift = screen.getByRole('button', { name: /Shift 1 Post-Birth Chore/ });
@@ -526,6 +552,43 @@ describe('BreedingScreen ledger', () => {
     await waitFor(() =>
       expect(onRecalculatePostBirthTasks).toHaveBeenCalledWith(bornRecord.id)
     );
+  });
+
+  it('opens the ledger delete prompt, and Keep or Escape clears it without deleting', () => {
+    const onDeleteBreeding = vi.fn();
+    renderScreen({ onDeleteBreeding });
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Delete breeding record' })[0]);
+    expect(screen.getByRole('alert').textContent).toMatch(
+      /Delete the pairing of .* This cannot be undone\./
+    );
+    expect(screen.getByRole('button', { name: 'Yes, delete' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Keep' }));
+    expect(screen.queryByRole('button', { name: 'Yes, delete' })).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(onDeleteBreeding).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Delete breeding record' })[0]);
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Keep' }), { key: 'Escape' });
+    expect(screen.queryByRole('button', { name: 'Yes, delete' })).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(onDeleteBreeding).not.toHaveBeenCalled();
+  });
+
+  it('only the row whose prompt is open can confirm its own delete', () => {
+    const onDeleteBreeding = vi.fn();
+    renderScreen({ onDeleteBreeding });
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Delete breeding record' })[0]);
+    expect(screen.getAllByRole('button', { name: 'Yes, delete' })).toHaveLength(1);
+
+    // Tapping another row's trash moves the prompt to that row, and its confirm deletes only it.
+    fireEvent.click(screen.getAllByRole('button', { name: 'Delete breeding record' })[0]);
+    expect(screen.getAllByRole('button', { name: 'Yes, delete' })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
+    expect(onDeleteBreeding).toHaveBeenCalledTimes(1);
+    expect(onDeleteBreeding).toHaveBeenCalledWith(bornRecord.id);
   });
 
   it('opens the printable breeding certificate and edits its note', () => {

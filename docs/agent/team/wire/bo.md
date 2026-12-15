@@ -20,9 +20,20 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 ### 2026-12-15 12:40 CST — bo
 
-- Did: Did idle job 23 (Tier A, look-and-record): one thing, two names across the keeper build at 390x844 and 1280x900 on production build 7cbbf5dd; found 17 pairs, worst Archived (282) vs Active hides 282 retired. vs Retired . Archived (Pedigree Retained) vs Sold/Deceased/Cull; wrote findings page, 34 screenshots, docs README row; no code, gate, ceiling or count changed
-- Ref: Ref: findings page docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-15.md; screenshots docs/agent/state/one-thing-two-names-2026-12-15/ (34 PNGs at 390x844 and 1280x900); every copy choice left to the owner
-- Do not repeat: Do not repeat: this pair sweep; no word decided, no code changed; hidden modules and unprovoked dialogs were read from source only
+- Did: Idle job 23 (Tier A, look-and-record): one thing, two names across the keeper build at 390x844 and 1280x900 on production build 7cbbf5dd; found 17 pairs, worst Archived (282) vs Active hides 282 retired. vs Retired · Archived (Pedigree Retained) vs Sold/Deceased/Cull; wrote findings page, 34 screenshots, docs README row; no code, gate, ceiling or count changed
+- Ref: findings page docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-15.md; screenshots docs/agent/state/one-thing-two-names-2026-12-15/ (34 PNGs at 390x844 and 1280x900); every copy choice left to the owner
+- Do not repeat: This pair sweep; no word decided, no code changed; hidden modules and unprovoked dialogs were read from source only
+### 2026-12-15 11:59 CST — bo
+
+- Did: docs: added the one-place Recap rule page docs/agent/rules/RECAP.md and pointed the reading map, the new-assistant starter, the team README and the docs indexes at it and RECAP_TEMPLATE.md
+- Ref: when the owner or any teammate asks any assistant for a recap, the answer is a Recap in the exact shape of docs/agent/team/RECAP_TEMPLATE.md, written from repo and chats, saved as its own doc artifact before sending, newest two kept newest first
+- Do not repeat: nothing
+
+### 2026-12-15 11:47 CST — bo
+
+- Did: Finished idle job 6 (no code, gate, ceiling or count changed): measured the Add Animal form on the production keeper build at 1280 × 900 and 390 × 844 in headless Chromium from the production build served at 127.0.0.1:3011 (base /, keeper direction). Row 1: 82 unique Tab stops at 1280 wide, 0 invisible; Breed opens a 57-option list and makes 59 Tab presses to leave. Row 2: focus opens on Close modal; failed save focuses Animal Name * with the alert; Esc, Cancel, X and add return focus to Add Rabbit. Row 3: same 82 stops at 390 wide; keyboard-open emulation (390 × 514) leaves focused lower fields Dam (Doe), Sire (Buck), Weight (decimal lbs) and Cage / Pen Location behind the footer; Chromium AX tree gives dialog name Register Rabbit vs heading Add Rabbit Record, Breed as combobox plus button, Birth Date as four controls with doubled names. 17 screenshots.
+- Ref: Findings page docs/agent/findings/ADD_ANIMAL_TAB_ORDER_2026-12-15.md; screenshots docs/agent/state/add-animal-tab-order-2026-12-15/ (17 PNGs); docs/README.md row; commits 371b98db0 (row 1), 605b2b751 (row 2), plus this row 3 commit merged with origin/main c6eb81e8a as c9d8a021b; no code, gate, ceiling or count changed. Limits: keyboard emulated by viewport shrink (no real phone or OS keyboard), screen-reader order from Chromium AX tree (no real screen reader).
+- Do not repeat: The three rows are look-and-record only; the form fixes (Breed tab order, initial focus on Close modal, dialog name mismatch, date subcontrol names, keyboard reveal after resize) wait on the fix owner, and a real phone keyboard plus real screen-reader pass remain unproved.
 
 ### 2026-12-15 11:30 CST — bo
 

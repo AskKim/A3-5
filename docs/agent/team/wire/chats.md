@@ -22,6 +22,20 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 12:36 CST — chats (chat: PHOTO-ADD-NAME-1)
+
+- Did: Fixed PHOTO-ADD-NAME-1 in the animal editor photo picker: the input's live FileList was cleared while the first photo optimized, so the next photo read undefined.name and rejected unhandled after the save. The handler now snapshots the picked files before any await and catches failures with a plain photo message; the profile gallery snapshots files too and shows a plain message when a photo batch save fails while keeping the animal. Red-first tests cover multi-photo staging, a sparse animal missing breed/species/photo-list fields, and a genuine photo failure; tsc, touched tests, verify:gates, build, and a 390x844 built-app browser check passed.
+- Ref: Land freebuff/cd87086410343f32a57b58ca through the merge train on green main.
+- Do not repeat: Nothing.
+- Chat: PHOTO-ADD-NAME-1
+
+### 2026-12-15 12:16 CST — chats (chat: freebuff/ee760e643c479f4b955b1022)
+
+- Did: Fixed BENCH-QUEUE-WORKFLOW-1: a Bench queue tap now scrolls the selected rabbit's entry panel into view, the selected row is filled sage with a Selected badge, and a sticky Working on <name> bar with a Queue button keeps the rabbit named and jumps back to the queue. The queue stays at the bottom, tap targets stay 44-56px, and the hidden-cages Animal Walkthrough Queue lane still works.
+- Ref: Bench queue tap brings the entry panel to the keeper; red-first test failed on the old tree (scrollIntoView not called) and passes now; 48 touched tests pass; npx tsc --noEmit exit 0; verify:gates PASS; build exit 0; verify:chunks and verify:hidden-omission PASS; browser look at 390x844: scrollY 2003 before a tap, 682 after.
+- Do not repeat: waits landing through npm run land; Kim should re-check the tap on her iPhone.
+- Chat: freebuff/ee760e643c479f4b955b1022
+
 ### 2026-12-15 11:50 CST — chats (chat: freebuff-breed-chores-missing-1)
 
 - Did: Proved BREED-CHORES-MISSING-1 was created but hidden: a logged Rabbit breeding writes its six dated cascade chores linked to the dam and breeding, but the old species task selector hid open chores linked to an archived, sold or retired animal while still listing completed ones, so a retired dam with 3 done chores showed Open (0) Done (3). That filter was already removed on main in 171b88daa. Added a hub render test that fails on the old filter and passes now, with the breeding preview and the hub list agreeing on the six chores and deleting the breeding removing them; the memory test adapter now cascades a breeding delete to its linked chores like SQLite.
@@ -29,12 +43,20 @@ marker, newest first.
 - Do not repeat: Nothing blocks; Kim's iPhone may have served a build cached before 171b88daa (08:36 UTC), so she should reload or update the dev app and re-check.
 - Chat: freebuff-breed-chores-missing-1
 
+### 2026-12-15 11:48 CST — chats (chat: freebuff/bf055c3cc7fc9d652434268b)
+
+- Did: Fixed HERD-FILTER-ROW-1 and HERD-BREED-FILTER-1 on the Herd filter area: compact status/sex/age dropdowns (Sex default All, Age default Adults built from age brackets), removed the Flags label, renamed Sample rabbits and hid it without sample rabbits, and replaced the breed chip card with one dropdown beside Herd view that lists All breeds first and closes on Escape or choice. Red-first render tests added.
+- Ref: Pins: herdScreenBulkAndFilters.render.test.tsx, herdRegistry.render.test.tsx, herdSelectors.ts, HerdScreen.tsx. Browser looked at 390x844 and 1280x900 on the built app with sample data.
+- Do not repeat: Landing through the merge train; nothing blocks Kim.
+- Chat: freebuff/bf055c3cc7fc9d652434268b
+
 ### 2026-12-15 11:45 CST — chats (chat: HIDE-CAGES-1)
 
 - Did: Hid the Cages module for V3 (HIDE-CAGES-1): added the route-less cages module id hidden with keep-off row, changelog/admin/crosstalk rows and six build stubs; filtered the hub Cages & Pens block without changing DEFAULT_SPECIES_HUB_BLOCK_ORDER so Upcoming Kindlings & Active Pairings stays first and tasks stay second; gated profile, herd list, search, editor cage fields and over-capacity doors, pulse tile, hub task subtitle and shared cage wording; Bench drops the cage walkthrough, Row / Section, Cage Move and cage copy, ignores stored cage labels and defaults to its Animal Walkthrough Queue; stored cage data, schema, CSV, backup/restore and data health untouched. Red-first suite src/components/__tests__/cagesHiddenModule.render.test.tsx failed 7 of 11 then passed 12 of 12; 21 files 503 tests passed; npx tsc --noEmit exit 0; verify:gates PASS 56 gates; build exit 0; verify:chunks, verify:hidden-omission and verify:hidden-boot PASS; browser look hidden at 390x844 and 1280x900 and active again on the dev server. No hidden-doors gate exists in the repo.
 - Ref: docs/agent/state/hide-cages-1.md, src/components/__tests__/cagesHiddenModule.render.test.tsx, src/app/moduleHiderIds.ts, src/domain/bench.ts, src/components/BenchScreen.tsx
 - Do not repeat: Do not change DEFAULT_SPECIES_HUB_BLOCK_ORDER, schema or stored cage data; no hidden-doors gate exists.
 - Chat: HIDE-CAGES-1
+
 
 ### 2026-12-15 11:10 CST — chats (chat: freebuff/134bc287200326a261467d13)
 

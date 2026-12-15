@@ -171,7 +171,7 @@ describe('BenchScreen queue and filters', () => {
 
     fireEvent.click(within(bar).getByRole('button', { name: 'Holland Lop (2)' }));
     expect(document.body.textContent).toMatch(/2 animals/);
-    expect(screen.getByText(/#1 of 2/)).toBeTruthy();
+    expect(screen.getAllByText(/#1 of 2/).length).toBeGreaterThan(0);
     expect(screen.queryByText('Maple')).toBeNull();
 
     fireEvent.click(within(bar).getByRole('button', { name: 'All breeds (3)' }));
@@ -262,7 +262,14 @@ describe('BenchScreen entry drafts', () => {
       notes: 'Bright eyes',
     });
     await waitFor(() => expect(screen.getAllByText('Juniper').length).toBeGreaterThan(0));
-    expect(screen.getByRole('status').textContent).toContain('Logged Maple: Weight 2.2 kg');
+    const notice = screen.getByRole('status');
+    expect(notice.textContent).toContain('Saved');
+    expect(notice.textContent).toContain('Maple');
+    expect(notice.textContent).toContain('Weight 2.2 kg');
+    expect(notice.getAttribute('data-notice-tone')).toBe('success');
+    expect(notice.className).not.toMatch(/terracotta|danger/);
+    const saveButton = await screen.findByRole('button', { name: /Save & Next Cage/ });
+    expect(notice.closest('form')?.contains(saveButton)).toBe(true);
     expect(document.body.textContent).toMatch(/1 \/ 3 logged this session \(33%\)/);
     expect(screen.getAllByText('Weight 2.2 kg').length).toBeGreaterThan(0);
   });
@@ -280,7 +287,12 @@ describe('BenchScreen entry drafts', () => {
   });
 
   it('sends a BCS preset, a custom score and a nail trim', async () => {
-    const { onCommitEntry } = renderBench();
+    const onCommitEntry = vi.fn(async (draft: { animalId: string }) => ({
+      ok: true,
+      animalId: draft.animalId,
+      summary: ['BCS 5', 'Nail Trim'],
+    }));
+    renderBench({ onCommitEntry });
     fireEvent.click(screen.getByRole('button', { name: 'BCS' }));
     const presets = screen.getByRole('group', { name: 'BCS quick presets' });
     fireEvent.click(within(presets).getByRole('button', { name: '5' }));
@@ -295,6 +307,12 @@ describe('BenchScreen entry drafts', () => {
       bodyConditionScore: 5,
       nailTrimDone: true,
     });
+    const notice = screen.getByRole('status');
+    expect(notice.textContent).toContain('Saved');
+    expect(notice.textContent).toContain('Maple');
+    expect(notice.textContent).toContain('Nail Trim');
+    expect(notice.getAttribute('data-notice-tone')).toBe('success');
+    expect(notice.className).not.toMatch(/terracotta|danger/);
   });
 
   it('says the quick presets are the 1–5 scale and Custom is for another scale', () => {
@@ -396,7 +414,39 @@ describe('BenchScreen navigation and failures', () => {
     const row = screen.getAllByText('Willow').at(-1)!.closest('button');
     expect(row).toBeTruthy();
     fireEvent.click(row!);
-    expect(screen.getByText(/#3 of 3/)).toBeTruthy();
+    expect(screen.getAllByText(/#3 of 3/).length).toBeGreaterThan(0);
+  });
+
+  it('brings the tapped rabbit entry into view and marks the row selected', async () => {
+    const scrollIntoView = vi.fn();
+    const original = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView');
+    Object.defineProperty(Element.prototype, 'scrollIntoView', {
+      configurable: true,
+      writable: true,
+      value: scrollIntoView,
+    });
+    try {
+      renderBench();
+      const row = screen.getAllByText('Juniper').at(-1)!.closest('button');
+      expect(row).toBeTruthy();
+
+      fireEvent.click(row!);
+
+      // The entry panel for the tapped rabbit is the thing brought to the keeper, not the page top.
+      await waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
+      const entry = screen.getByRole('region', { name: 'Entry for Juniper' });
+      expect(scrollIntoView.mock.instances[0]).toBe(entry);
+      expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+
+      // The tapped row itself must say it is selected, in the app's own palette.
+      expect(row!.getAttribute('aria-current')).toBe('true');
+      expect(row!.className).toMatch(/bg-\[var\(--workspace-sage\)\]/);
+      expect(within(row!).getByText('Selected')).toBeTruthy();
+      expect(screen.getByTestId('bench-working-on').textContent).toContain('Juniper');
+    } finally {
+      if (original) Object.defineProperty(Element.prototype, 'scrollIntoView', original);
+      else delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+    }
   });
 
   it('keeps the session untouched when the commit is refused', async () => {

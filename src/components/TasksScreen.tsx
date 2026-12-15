@@ -26,7 +26,9 @@ import { countOpenTasks, formatReadableDate, isTaskOpen, linkedAnimalStatusLabel
 import { BreedingTickSheetPrintButton } from './breeding/BreedingTickSheetPrintButton';
 import { NewTaskForm } from './speciesDashboard/NewTaskForm';
 import { SaveFailureNotice } from './SaveFailureNotice';
+import { ActionNotice } from './ActionNotice';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { useActionNotice } from '../utils/useActionNotice';
 
 type TaskFilter = 'open' | 'done' | 'all';
 
@@ -39,7 +41,7 @@ export interface TasksScreenProps {
   onSaveTask: (
     draft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
   ) => Promise<boolean>;
-  onToggleTaskCompleted: (task: WorkspaceTask) => void;
+  onToggleTaskCompleted: (task: WorkspaceTask) => Promise<boolean> | boolean | void;
   onDeleteTask: (taskId: string) => void;
 }
 
@@ -86,6 +88,15 @@ export function TasksScreen({
   const { speciesProfile, tasks, activeAnimals, breedings, herdById } = activeData;
   const todayIso = todayDateIso();
   const [filter, setFilter] = useState<TaskFilter>('open');
+  const [heldDoneTasks, setHeldDoneTasks] = useState<Record<string, WorkspaceTask>>({});
+  const [releasedDoneTaskIds, setReleasedDoneTaskIds] = useState<Set<string>>(new Set());
+  const [noticeTaskId, setNoticeTaskId] = useState<string | null>(null);
+  const heldDoneTasksRef = useRef(heldDoneTasks);
+  heldDoneTasksRef.current = heldDoneTasks;
+  const [busyTaskId, setBusyTaskId] = useState<string | null>(null);
+  const actionNotice = useActionNotice({
+    paused: busyTaskId !== null && busyTaskId === noticeTaskId,
+  });
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const deleteTriggerRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const keepDeleteButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -125,14 +136,107 @@ export function TasksScreen({
   );
   const openCount = countOpenTasks(sorted);
   const doneCount = sorted.length - openCount;
-  const visible = sorted.filter((task) =>
-    filter === 'all' ? true : filter === 'done' ? !isTaskOpen(task) : isTaskOpen(task)
-  );
+  const displayTasks = useMemo(() => {
+    const held = Object.values(heldDoneTasks);
+    if (filter !== 'open') return sorted;
+    const openSorted = sorted.filter((task) => !releasedDoneTaskIds.has(task.id));
+    if (held.length === 0) return openSorted;
+    const sortedIds = new Set(openSorted.map((task) => task.id));
+    return [...openSorted, ...held.filter((task) => !sortedIds.has(task.id))];
+  }, [sorted, heldDoneTasks, releasedDoneTaskIds, filter]);
+  const visible = displayTasks.filter((task) => {
+    if (filter === 'all') return true;
+    if (filter === 'done') return !isTaskOpen(task);
+    return isTaskOpen(task) || Boolean(heldDoneTasks[task.id]);
+  });
+
+  // A filter change re-sorts the list: the held row may leave now.
+  useEffect(() => {
+    const heldIds = Object.keys(heldDoneTasksRef.current);
+    if (heldIds.length > 0) {
+      setReleasedDoneTaskIds((prev) => {
+        const next = new Set(prev);
+        heldIds.forEach((id) => next.add(id));
+        return next;
+      });
+    }
+    setHeldDoneTasks({});
+    setNoticeTaskId(null);
+    actionNotice.dismiss();
+  }, [filter, actionNotice.dismiss]);
+  // The row stays until its confirmation has been seen (or dismissed).
+  useEffect(() => {
+    if (actionNotice.notice || !noticeTaskId) return;
+    setHeldDoneTasks((prev) => {
+      if (!(noticeTaskId in prev)) return prev;
+      const next = { ...prev };
+      delete next[noticeTaskId];
+      return next;
+    });
+    setReleasedDoneTaskIds((prev) => {
+      if (prev.has(noticeTaskId)) return prev;
+      const next = new Set(prev);
+      next.add(noticeTaskId);
+      return next;
+    });
+    setNoticeTaskId(null);
+  }, [actionNotice.notice, noticeTaskId]);
   const linkedStatusFor = (task: WorkspaceTask) =>
     linkedAnimalStatusLabel(task.linkedAnimalId ? herdById.get(task.linkedAnimalId) : undefined);
   const inactiveLinkedOpenCount = sorted.filter(
     (task) => isTaskOpen(task) && Boolean(linkedStatusFor(task))
   ).length;
+
+  const toggleTask = async (task: WorkspaceTask) => {
+    const wasDone = task.completed;
+    setBusyTaskId(task.id);
+    try {
+      const res = await onToggleTaskCompleted(task);
+      if (res === false) {
+        setNoticeTaskId(task.id);
+        actionNotice.showError(
+          `Could not ${wasDone ? 'reopen' : 'mark'} "${task.title}"${wasDone ? '' : ' done'}. It was not saved.`
+        );
+        return;
+      }
+      if (wasDone) {
+        setHeldDoneTasks((prev) => {
+          const next = { ...prev };
+          delete next[task.id];
+          return next;
+        });
+        setReleasedDoneTaskIds((prev) => {
+          if (!prev.has(task.id)) return prev;
+          const next = new Set(prev);
+          next.delete(task.id);
+          return next;
+        });
+        setNoticeTaskId(null);
+        actionNotice.dismiss();
+        return;
+      }
+      setReleasedDoneTaskIds((prev) => {
+        if (!prev.has(task.id)) return prev;
+        const next = new Set(prev);
+        next.delete(task.id);
+        return next;
+      });
+      setHeldDoneTasks((prev) => ({
+        ...prev,
+        [task.id]: { ...task, completed: true },
+      }));
+      setNoticeTaskId(task.id);
+      actionNotice.showSuccess(`Done: ${task.title}.`);
+    } catch {
+      // The store action reports its own persistence failure; this local notice names the row.
+      setNoticeTaskId(task.id);
+      actionNotice.showError(
+        `Could not ${wasDone ? 'reopen' : 'mark'} "${task.title}"${wasDone ? '' : ' done'}. It was not saved.`
+      );
+    } finally {
+      setBusyTaskId(null);
+    }
+  };
 
   const submitTask = (event: React.FormEvent) => {
     event.preventDefault();
@@ -260,14 +364,15 @@ export function TasksScreen({
               : 'No chores here — add one above and it joins the hub board.'}
           </p>
         ) : (
-          visible.map((task) => {
+          visible.map((baseTask) => {
+            const task = heldDoneTasks[baseTask.id] ?? baseTask;
             const linkedStatus = linkedStatusFor(task);
             const statusWord = statusWordFor(task, todayIso);
             return (
             <div key={task.id} className="p-3 sm:px-4 flex flex-wrap items-start gap-2.5">
               <button
                 type="button"
-                onClick={() => onToggleTaskCompleted(task)}
+                onClick={() => void toggleTask(task)}
                 aria-label={`${task.completed ? 'Reopen' : 'Complete'} ${task.title}${
                   statusWord ? ` (${statusWord})` : ''
                 }`}
@@ -292,9 +397,19 @@ export function TasksScreen({
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                   {task.completed && (
-                    <span className="px-1.5 py-0.5 rounded border border-[var(--workspace-border)] bg-[var(--workspace-subtle)] font-semibold text-[var(--workspace-ink)]">
-                      Completed
-                    </span>
+                    <>
+                      <span className="px-1.5 py-0.5 rounded border border-[var(--workspace-border)] bg-[var(--workspace-subtle)] font-semibold text-[var(--workspace-ink)]">
+                        Completed
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => void toggleTask(task)}
+                        aria-label={`Undo ${task.title}`}
+                        className="min-h-[28px] px-1.5 py-0.5 rounded border border-[var(--workspace-border)] bg-[var(--workspace-surface)] font-semibold underline hover:bg-[var(--workspace-subtle)]"
+                      >
+                        Undo
+                      </button>
+                    </>
                   )}
                   <span className={`font-mono ${dueTone(task, todayIso)}`}>
                     {dueLabel(task, todayIso)}
@@ -334,6 +449,10 @@ export function TasksScreen({
                     </span>
                   )}
                 </div>
+                <ActionNotice
+                  notice={noticeTaskId === task.id ? actionNotice.notice : null}
+                  onDismiss={actionNotice.dismiss}
+                />
               </div>
               {pendingDeleteId === task.id ? (
                 <div
