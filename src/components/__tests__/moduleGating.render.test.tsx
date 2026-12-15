@@ -156,7 +156,7 @@ vi.mock('../../hooks/useWorkspaceStore', async (importOriginal) => {
     deviceId: 'test-device',
     syncOperations: [],
     backupSyncStatus: null,
-    backupStatus: { detail: '', headline: '', showDismissibleBanner: false },
+    backupStatus: { detail: '', detailOnHub: '', headline: '', showDismissibleBanner: false },
     cloudSyncState: { circuitBreaker: { tripped: false } },
     importConflictAlert: { conflictedCount: 0, message: '', speciesNames: [] },
   };
@@ -233,6 +233,7 @@ const backupStatus: BackupStatusEvaluation = {
   showDismissibleBanner: false,
   headline: 'Changes since your last backup',
   detail: 'Four days of edits are not in an external file yet.',
+  detailOnHub: 'Four days of edits are not in an external file yet.',
   lastExportLabel: 'ZIP export',
   lastExportRelative: '4 days ago',
   latestChangeLabel: 'Yesterday',

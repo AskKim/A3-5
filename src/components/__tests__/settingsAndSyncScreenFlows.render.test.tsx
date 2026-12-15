@@ -144,6 +144,7 @@ const pendingBackup: BackupStatusEvaluation = {
   showDismissibleBanner: false,
   headline: 'Changes since your last backup',
   detail: 'Four days of edits are not in an external file yet.',
+  detailOnHub: 'Four days of edits are not in an external file yet.',
   lastExportLabel: 'ZIP export',
   lastExportRelative: '4 days ago',
   latestChangeLabel: 'Yesterday',

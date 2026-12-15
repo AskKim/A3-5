@@ -138,8 +138,9 @@ export function HerdListCard({
             <span>Select All Shown ({filteredAnimals.length})</span>
           </label>
           <div className="hidden sm:flex flex-wrap items-center gap-3">
-            <span>Tap any animal row to open its full page</span>
+            <span className="hidden sm:inline">Tap any animal row to open its full page</span>
           </div>
+          <span className="sm:hidden">Tap a row to open</span>
         </div>
 
         <div

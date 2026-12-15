@@ -254,13 +254,21 @@ export function AnimalProfileView({
   const doeBreedings = activeAnimal.sex === 'Female'
     ? breedings.filter((b) => b.damId === activeAnimal.id)
     : [];
+  const factsCoi = visibleCoiByAnimalId.get(activeAnimal.id);
+  const factsCompleteness = factsCoi ? getPedigreeCompletenessSummary(factsCoi) : null;
+  const inbreedingExplanation = factsCompleteness?.isIncompleteZeroOutcross
+    ? activeAnimal.sireId && activeAnimal.damId
+      ? 'Inbreeding: 0% only means no shared ancestor was found in the generations this herd records. Earlier generations are missing, so this is not proof they are unrelated.'
+      : activeAnimal.sireId || activeAnimal.damId
+        ? 'Inbreeding: 0% only means no shared ancestor was found in the generations this herd records. One parent is missing, so this is not proof they are unrelated.'
+        : 'Inbreeding: 0% only means no shared ancestor was found in the generations this herd records. Parents are missing, so this is not proof they are unrelated.'
+    : 'Inbreeding: 0% means the parents are unrelated. A higher number means shared ancestors.';
   return (
     <>
 <div className="space-y-2 sm:space-y-4">
   {/* One shared top row: Back top-left, with the two record moves beside it on a phone. */}
-  <div className="flex flex-wrap items-center gap-2">
+  <div className="flex flex-wrap items-center gap-1 sm:gap-2">
     <BackControl onBack={() => store.setSelectedAnimalId(null)} />
-
       {/* A finished hard cull is final: no restore control, and the line below says which archive it is. */}
       {!(isAnimalArchived(activeAnimal) && cullKind === 'Hard') && (
       <button
@@ -562,10 +570,12 @@ export function AnimalProfileView({
     </div>
   )}
 
-  <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl px-6 pb-6 pt-3 sm:p-6 space-y-6">
-    {/* Header & Cage-Side Print/Tree Actions */}
-    <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 border-b border-[var(--workspace-border)] pb-5">
-      <div className="space-y-0.5 sm:space-y-1">
+  <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 pt-3 sm:p-6 space-y-4 sm:space-y-6">
+    {/* Identity, core facts, and cage-side print/tree actions.
+        On a phone the facts come before the action buttons, so Weight, COI, registration and show
+        legs clear the bottom bar; md: restores the side-by-side header and full row of facts. */}
+    <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 md:gap-4 md:items-start border-b border-[var(--workspace-border)] pb-4 sm:pb-5">
+      <div className="order-1 md:col-start-1 md:row-start-1 space-y-0.5 sm:space-y-1">
         <div className="text-xs text-[var(--workspace-muted)] font-mono">
           {activeAnimal.tattoo || 'UNMARKED'} · {activeAnimal.species} ·{' '}
           {activeAnimal.status}
@@ -634,7 +644,7 @@ export function AnimalProfileView({
         )}
       </div>
 
-      <div className="space-y-2 shrink-0">
+      <div className="order-3 md:order-2 md:col-start-2 md:row-start-1 space-y-2 shrink-0">
         <div className="flex flex-wrap items-center gap-2">
           {photoDoor && (
             <button
@@ -772,11 +782,10 @@ export function AnimalProfileView({
           )}
         </div>
       </div>
-    </div>
 
-    {/* Key Metrics Row */}
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs border-b border-[var(--workspace-border)] pb-5">
-      <div>
+      {/* Key Facts: identity stays first, then all facts, then the record actions on a phone. */}
+      <div className="order-2 md:order-3 md:col-span-2 md:row-start-2 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2 sm:gap-4 text-xs">
+        <div>
         <div className="text-[var(--workspace-muted)]">Weight</div>
         <div className="font-mono text-sm font-semibold tabular-nums mt-0.5">
           {formatWeight(activeAnimal.weightGrams, effectiveWeightUnit)}
@@ -786,40 +795,20 @@ export function AnimalProfileView({
         <div className="text-[var(--workspace-muted)]">
           {showShowBreederTerms ? 'Wright COI' : 'Inbreeding'}
         </div>
-        {(() => {
-          const activeCoi = visibleCoiByAnimalId.get(activeAnimal.id);
-          const comp = activeCoi ? getPedigreeCompletenessSummary(activeCoi) : null;
-          return (
-            <div className="mt-0.5">
-              {showShowBreederTerms && (
-                <>
-                  <div className="font-mono text-sm font-semibold tabular-nums">
-                    {(activeCoi?.coiPercent ?? 0).toFixed(2)}% (
-                    {activeCoi?.risk.label || 'Outcross'})
-                  </div>
-                  {comp && (
-                    <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
-                      {comp.known3Gen}/{comp.max3Gen} 3-gen ({comp.percent3Gen}%)
-                      {comp.isIncompleteZeroOutcross ? ' · incomplete pedigree' : ''}
-                    </div>
-                  )}
-                </>
-              )}
-              {/* A number with no sentence beside it reads as jargon to a first-time keeper, and a
-                  0% over a hole in the pedigree is not the same 0% as a 0% between two known and
-                  unrelated parents: saying so is the difference between a reading and a claim. */}
-              <div className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                {comp?.isIncompleteZeroOutcross
-                  ? activeAnimal.sireId && activeAnimal.damId
-                    ? 'Inbreeding: 0% only means no shared ancestor was found in the generations this herd records. Earlier generations are missing, so this is not proof they are unrelated.'
-                    : activeAnimal.sireId || activeAnimal.damId
-                      ? 'Inbreeding: 0% only means no shared ancestor was found in the generations this herd records. One parent is missing, so this is not proof they are unrelated.'
-                      : 'Inbreeding: 0% only means no shared ancestor was found in the generations this herd records. Parents are missing, so this is not proof they are unrelated.'
-                  : 'Inbreeding: 0% means the parents are unrelated. A higher number means shared ancestors.'}
-              </div>
+        {showShowBreederTerms && (
+          <div className="mt-0.5">
+            <div className="font-mono text-sm font-semibold tabular-nums">
+              {(factsCoi?.coiPercent ?? 0).toFixed(2)}% (
+              {factsCoi?.risk.label || 'Outcross'})
             </div>
-          );
-        })()}
+            {factsCompleteness && (
+              <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
+                {factsCompleteness.known3Gen}/{factsCompleteness.max3Gen} 3-gen ({factsCompleteness.percent3Gen}%)
+                {factsCompleteness.isIncompleteZeroOutcross ? ' · incomplete pedigree' : ''}
+              </div>
+            )}
+          </div>
+        )}
       </div>
       <div>
         <div className="text-[var(--workspace-muted)]">Registration / GC</div>
@@ -844,6 +833,13 @@ export function AnimalProfileView({
             }).legsLabel}
           </div>
         )}
+      </div>
+        {/* A number with no sentence beside it reads as jargon to a first-time keeper, and a
+            0% over a hole in the pedigree is not the same 0% as a 0% between two known and
+            unrelated parents: saying so is the difference between a reading and a claim. */}
+        <div className="col-span-full text-[11px] text-[var(--workspace-muted)]">
+          {inbreedingExplanation}
+        </div>
       </div>
     </div>
 

@@ -29,6 +29,7 @@ const backupStatus: BackupStatusEvaluation = {
   showDismissibleBanner: false,
   headline: 'Backup is up to date',
   detail: 'Your latest changes are in an external backup.',
+  detailOnHub: 'Your latest changes are in an external backup.',
   lastExportLabel: 'ZIP export',
   lastExportRelative: 'today',
   latestChangeLabel: 'Today',
