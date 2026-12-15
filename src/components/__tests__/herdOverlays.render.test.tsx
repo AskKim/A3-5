@@ -275,6 +275,7 @@ function herdOverlayProps(overrides: Partial<HerdOverlaysProps> = {}): HerdOverl
     includeThermalCageCardQr: false,
     migrationModalState: null,
     onDeleteAnimal: vi.fn(),
+    onDismissSampleBeforeAdd: vi.fn(),
     onMigrateAnimalsSpecies: vi.fn(async () => undefined),
     onSaveAnimal: vi.fn(async () => null),
     onUpdateSettings: vi.fn(),

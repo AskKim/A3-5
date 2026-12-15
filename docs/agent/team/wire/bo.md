@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 06:30 CST — bo
+
+- Did: Fixed the two keyboard defects from the 2026-12-15 keyboard pass: the skip link is first in the shell on every published route and now explicitly focuses #main-content, and Escape closes the sample-before-add dialog, leaves the sample records in place and returns focus to Add Rabbit. Moved the skip-link styles to .skip-link in src/index.css, re-pinned the sanctioned src/App.tsx boot hash with npm run relock:boot -- --write, wrote state page docs/agent/state/keyboard-skip-and-escape-2026-12-15.md with six 390x844 and 1280x900 screenshots, and indexed it in docs/README.md.
+- Ref: Red first 11 failed / 43 passed across firstRunDeepLinks and herdRegistry; after fix 75 passed across firstRunDeepLinks, herdRegistry and herdOverlays. npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:chunks PASS on keeper build base / (108 chunks, 620 edges, 0 cycles, largest 372 KiB, entry 380,788 B); npm run verify:gates PASS; npx vitest run on the three changed files exit 0. Real Chromium at 390x844 and 1280x900 on production dist: first Tab is the skip link, Shift+Tab/Tab return, Enter focuses #main-content; sample dialog traps Tab/Shift+Tab, Escape closes it and focus returns to Add Rabbit; 0 page and console errors.
+- Do not repeat: Nothing waits on Kim. Do not change the 21 fields with an accessible name and no visible label: that remains Kim's design call. No prompt, scorecard, deploy pair, budget, gate, block list, AskKim/Pedigree, workorder-*.yaml or new dependency touched; no docs folder restructure. A clean-load baseline already had the skip link first at both widths; this fix makes its focus move explicit and pins the order across every published route.
+
 ### 2026-12-15 06:00 CST — bo
 
 - Did: Moved the one-line economics tab union EconomicsTab from five identical declarations in five files to a single export in src/components/economics/ledgerDrafts.ts, imported by the five existing import type blocks; regenerated KNOWLEDGE_BASE.md, wrote state page docs/agent/state/economics-tab-type-one-declaration-2026-12-15.md and indexed it in docs/README.md.
