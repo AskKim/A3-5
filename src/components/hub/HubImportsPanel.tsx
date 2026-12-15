@@ -173,6 +173,16 @@ export function HubImportsPanel({
     (mode === 'merge' ? mergeButtonRef : replaceButtonRef).current?.focus();
   };
 
+  const droppedAnimals =
+    pendingRestoreInspection?.inspection.replaceImpact?.droppedAnimals ?? [];
+  const droppedAnimalList = droppedAnimals
+    .map((animal) =>
+      animal.registrationNumber
+        ? `${animal.name} (${animal.registrationNumber})`
+        : animal.name
+    )
+    .join(', ');
+
   return (
     <>
 {/* SECTION 02 — IMPORTS (NATIVE SYSTEM FIRST, THEN EXTERNAL PLATFORMS) */}
@@ -619,7 +629,8 @@ export function HubImportsPanel({
                           pendingRestoreInspection.inspection.replaceImpact
                             .currentAnimalsNotInIncoming
                         }{' '}
-                        existing local animal(s) are not in this backup.
+                        existing local animal(s) are not in this backup
+                        {droppedAnimalList ? `: ${droppedAnimalList}` : ''}.
                       </strong>
                     )}{' '}
                     {hasWorkspaceDataToProtect(snapshot) &&

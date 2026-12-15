@@ -24,6 +24,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Code and failing-first tests are in commit 171b88daa. Seven focused test files failed first (7 failed, 121 passed); after the fix 11 focused files passed 202 tests. tsc 0, build 0, verify:chunks PASS, verify:gates PASS, audit:docs --check 0 findings; source maps and browser walks at both widths seen on the dev build.
 - Do not repeat: Landing waits for the main tip CI to finish green; at 02:44 CST run 49499521146 on 4a6f1cc87 was in progress. Nothing waits on Kim.
 
+### 2026-12-15 02:44 CST — bo
+
+- Did: Fixed the two restore-truth defects from the 2026-12-15 cold-store walk: the restore preview now lists Shows with its count or No shows, and the replace warning names each local animal it drops by name and ARBA number where present while keeping the count.
+- Ref: Commits ed1650a88 (Shows tile, landed in 4a6f1cc87) and 1c370fd04 (named drops), with state page docs/agent/state/restore-preview-shows-and-named-drops-2026-12-15.md; failing-first tests, 97 focused tests, tsc, build, verify:chunks, verify:gates and audit:docs --check pass.
+- Do not repeat: Nothing waits on another author; the fix 2 branch lands when main CI is green.
+
 ### 2026-12-15 01:10 CST — bo
 
 - Did: Walked Tasks and reminders end to end at 390x844 and 1280x900 from a fresh workspace (Tasks Walk, Rabbit, Briar and Clover): found and fixed three small defects (sticky Linked animal and due date after save, Settings calendar count/export including an archived-animal chore, Home due alert missing a +N more count), wrote docs/agent/findings/KEEPER_WALK_TASKS_AND_REMINDERS_2026-12-15.md with screenshots in docs/agent/state/, added register rows for the reminder firing promise, archived/sold/deleted linked chores and Tasks status words, and closed plan row C5 with verify:landing-tree proof and scripts/land.mjs corrected to scripts/land.ts.
