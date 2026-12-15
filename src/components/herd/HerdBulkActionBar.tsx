@@ -48,7 +48,7 @@ export function HerdBulkActionBar({
   return (
     <>
   {checkedIds.length > 0 && (
-    <div className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl px-4 py-3 space-y-2.5">
+    <div className="max-sm:order-3 bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl px-4 py-3 space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="text-xs font-semibold font-mono tabular-nums">
           {checkedIds.length} {speciesProfile.name}

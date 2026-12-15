@@ -92,7 +92,7 @@ export function HerdListCard({
   const nothingArchived = statusFilter === 'Archived' && !animals.some(isAnimalArchived);
   return (
     <>
-  <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden">
+  <div className="max-sm:order-4 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden">
     {filteredAnimals.length === 0 ? (
       <div className="p-8 text-center space-y-3">
         <p className="text-sm text-[var(--workspace-muted)]">
@@ -127,7 +127,7 @@ export function HerdListCard({
       </div>
     ) : (
       <>
-        <div className="px-4 py-1 sm:py-2.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/50 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 sm:gap-2 text-xs text-[var(--workspace-muted)]">
+        <div className="max-sm:py-0 px-4 py-1 sm:py-2.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/50 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 sm:gap-2 text-xs text-[var(--workspace-muted)]">
           <label className="inline-flex items-center gap-2.5 cursor-pointer font-medium text-[var(--workspace-ink)]">
             <input
               type="checkbox"
@@ -137,7 +137,7 @@ export function HerdListCard({
             />
             <span>Select All Shown ({filteredAnimals.length})</span>
           </label>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="hidden sm:flex flex-wrap items-center gap-3">
             <span>Tap any animal row to open its full page</span>
           </div>
         </div>
