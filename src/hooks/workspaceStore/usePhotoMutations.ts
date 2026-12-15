@@ -31,6 +31,11 @@ import { runMutation } from './slicePorts';
 
 const NO_BLOB_FIELDS = ['dataUrl', 'thumbnailDataUrl'] as const;
 
+/** The app's one cross-tab notice, also used when a photo conflict stops a save. */
+function notifyOtherTabChanged(deps: PhotoMutationDeps): void {
+  deps.notify('Another tab changed the data.');
+}
+
 export interface PhotoMutationAdapter {
   saveAnimalPhotosBatch(photos: AnimalPhoto[]): Promise<void>;
   saveAnimalPhoto(photo: AnimalPhoto): Promise<void>;
@@ -140,12 +145,21 @@ export async function setPrimaryAnimalPhotoAction(
   animalId: string,
   photoId: string
 ): Promise<void> {
+  const basePhotos = (deps.snapshotRef.current?.animalPhotos ?? []).filter(
+    (p) => p.animalId === animalId
+  );
+  const basePrimary = basePhotos.find((p) => p.isPrimary)?.id ?? null;
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     const ts = deps.nowIsoUtc();
     const targetPhotos = (currentSnapshot.animalPhotos ?? []).filter((p) => p.animalId === animalId);
     if (targetPhotos.length === 0) return;
+    const remotePrimary = targetPhotos.find((p) => p.isPrimary)?.id ?? null;
+    if (basePrimary !== remotePrimary && photoId !== remotePrimary) {
+      notifyOtherTabChanged(deps);
+      return;
+    }
 
     const prevById = new Map(targetPhotos.map((p) => [p.id, p]));
     const updated = targetPhotos.map((p) => ({
@@ -183,11 +197,19 @@ export async function updateAnimalPhotoCaptionAction(
   photoId: string,
   caption: string
 ): Promise<void> {
+  const base = (deps.snapshotRef.current?.animalPhotos ?? []).find((p) => p.id === photoId);
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     const found = (currentSnapshot.animalPhotos ?? []).find((p) => p.id === photoId);
-    if (!found) return;
+    if (!found) {
+      if (base) notifyOtherTabChanged(deps);
+      return;
+    }
+    if (base && found.caption !== base.caption) {
+      if (caption.trim() !== found.caption) notifyOtherTabChanged(deps);
+      return;
+    }
     const ts = deps.nowIsoUtc();
     const nextPhoto: AnimalPhoto = {
       ...found,
