@@ -372,19 +372,27 @@ describe('PedigreeScreen conflict banners', () => {
   });
 });
 
-describe('PedigreeScreen ARBA registration readiness', () => {
+describe('PedigreeScreen ARBA show registration eligibility', () => {
   it('lists the blockers, opens the profile and toggles the flag overlay off', () => {
     const handlers = renderPedigree();
     const statusBanners = screen.getAllByRole('status');
     const arbaBanner = statusBanners.find((node) =>
-      (node.textContent ?? '').includes('ARBA registration readiness')
+      (node.textContent ?? '').includes(
+        'Not eligible for ARBA show registration yet — needs three named generations'
+      )
     );
     if (!arbaBanner) throw new Error('expected the ARBA readiness banner');
-    expect(arbaBanner.textContent).toContain('3-gen');
-    // A rule the keeper did not switch on must not read as an error: the banner carries no danger
-    // colour, and it says what the number is instead of demanding registry data.
+    // A rule the keeper did not switch on must not read as an error: the banner names ARBA show
+    // registration only, carries no danger colour, and lists what to type.
+    expect(arbaBanner.textContent).not.toMatch(/Detected/);
+    expect(arbaBanner.textContent).not.toContain('things to fix');
+    expect(arbaBanner.textContent).toContain(
+      'Type Sire (Buck), Dam (Doe) and their parents back 3 generations.'
+    );
+    expect(arbaBanner.textContent).toContain(
+      'It blocks nothing else: herd records, weights, breedings and backups still work.'
+    );
     expect(arbaBanner.className).not.toContain('workspace-danger');
-    expect(arbaBanner.textContent).toContain('This is information, not an error');
 
     fireEvent.click(within(arbaBanner).getByRole('button', { name: 'Edit Subject Fields' }));
     expect(handlers.onOpenAnimalInHerd).toHaveBeenCalledWith(kit.id);
@@ -416,11 +424,15 @@ describe('PedigreeScreen ARBA registration readiness', () => {
 
     const arbaBanner = screen
       .getAllByRole('status')
-      .find((node) => (node.textContent ?? '').includes('ARBA registration readiness'));
+      .find((node) =>
+        (node.textContent ?? '').includes(
+          'Not eligible for ARBA show registration yet — needs three named generations'
+        )
+      );
     if (!arbaBanner) throw new Error('expected the ARBA readiness banner');
     const text = arbaBanner.textContent ?? '';
     expect(text).not.toContain('nodes not filled');
-    expect(text).toContain('15 things to fix');
+    expect(text).toContain('15 still needed');
     expect(text).toContain('1 recorded animal missing ARBA fields');
     expect(text).toContain('14 empty Gen 1–3 ancestor slots below');
   });

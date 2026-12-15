@@ -6,7 +6,7 @@
  * (`src/domain/__tests__/decoupledContracts.test.ts`).
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   createDesktopBridgeDelegates,
   createPlatformBridge,
@@ -150,6 +150,32 @@ describe('Decoupled Platform Bridge & Desktop Shell Contracts', () => {
     const openRes = await delegates!.openExternalUrl!('https://tauri.app');
     expect(openRes).toBe(true);
     expect(tauriInvocations[3].cmd).toBe('bridge_open_external');
+  });
+
+  it('subscribes to the Tauri back-press event and returns an unsubscribe callback', () => {
+    let onBack: (() => void) | null = null;
+    const unlisten = vi.fn();
+    const host: DesktopHostLike = {
+      __TAURI__: {
+        invoke: async <T = unknown>() => true as T,
+        event: {
+          listen: (event: string, handler: () => void) => {
+            expect(event).toBe('app://back-press');
+            onBack = handler;
+            return Promise.resolve(unlisten);
+          },
+        },
+      },
+    };
+    const delegates = createDesktopBridgeDelegates(host);
+    expect(delegates?.subscribeBackPressed).toBeTruthy();
+
+    const handler = vi.fn();
+    const unsubscribe = delegates!.subscribeBackPressed!(handler);
+    expect(onBack).toBeTruthy();
+    onBack!();
+    expect(handler).toHaveBeenCalledTimes(1);
+    unsubscribe();
   });
 
   it('returns null desktop delegates when running in standard browser host', () => {

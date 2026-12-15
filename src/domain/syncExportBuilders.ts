@@ -101,6 +101,8 @@ export interface PedigreePrintOptions {
   careLogs?: CareLog[];
   /** Optional wool/fiber harvests to summarize fiber yields & IAGARB scores onto pedigrees. */
   woolHarvests?: WoolHarvest[];
+  /** Whether the `wool` module is on; while hidden no wool line, IAGARB panel or wool CSS is printed. */
+  woolModuleVisible?: boolean;
   /** Optional map of ancestor animalId -> portrait data URL used by `family_portrait` layout. */
   ancestorPhotosByAnimalId?: Record<string, string>;
 }
@@ -144,7 +146,13 @@ export function generateFormalPedigreeHtml(
   const herdById = buildSpeciesHerdMap(allAnimals, subject.species);
   const slots = buildPedigreeSlots(subject, herdById, depth, sp);
   const coi = calculateAnimalCoi(subject, herdById);
-  const theme = resolvePedigreePrintTheme(printOptions, settings.customColors);
+  const woolModuleVisible = printOptions?.woolModuleVisible === true;
+  const theme = resolvePedigreePrintTheme(
+    !woolModuleVisible && printOptions?.layoutPreset === 'iagarb_angora'
+      ? { ...printOptions, layoutPreset: 'classic_standard' as const }
+      : printOptions,
+    settings.customColors
+  );
 
   const orientation: PedigreePrintOrientation =
     printOptions?.orientation === 'portrait' ? 'portrait' : 'landscape';
@@ -167,7 +175,7 @@ export function generateFormalPedigreeHtml(
     slotMap.set(`${sl.generation}:${sl.slotIndex}`, sl);
   }
 
-  const woolHarvestList = printOptions?.woolHarvests ?? [];
+  const woolHarvestList = woolModuleVisible ? printOptions?.woolHarvests ?? [] : [];
   const woolSummaryByAnimalId =
     woolHarvestList.length > 0
       ? buildWoolHarvestSummaryByAnimalId(woolHarvestList)
@@ -195,7 +203,7 @@ export function generateFormalPedigreeHtml(
   });
 
   const isFamilyPortrait = theme.layoutPreset === 'family_portrait';
-  const isIagarbAngora = theme.layoutPreset === 'iagarb_angora';
+  const isIagarbAngora = woolModuleVisible && theme.layoutPreset === 'iagarb_angora';
   const ultraCompactMode = depth >= 7;
   const compactMode = depth >= 5 || theme.layoutPreset === 'compact_ledger';
   // The landscape sheet has one Letter page to work with. Below 7 generations it keeps every fact
@@ -465,7 +473,7 @@ export function generateFormalPedigreeHtml(
   .fp-role { font-family: Arial, Helvetica, sans-serif; font-size: 8.5px; text-transform: uppercase; color: ${theme.mutedInkHex}; }
   .fp-name { font-size: 10.5px; font-weight: bold; color: ${theme.inkHex}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .fp-sub { font-size: 9px; color: ${theme.mutedInkHex}; }
-  .iagarb-panel { border: 1.5px solid ${theme.borderHex}; border-radius: 6px; padding: 7px 10px; margin-bottom: 10px; font-family: Arial, Helvetica, sans-serif; background: #ffffff; }
+${woolModuleVisible ? `  .iagarb-panel { border: 1.5px solid ${theme.borderHex}; border-radius: 6px; padding: 7px 10px; margin-bottom: 10px; font-family: Arial, Helvetica, sans-serif; background: #ffffff; }
   .iag-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 10.5px; border-bottom: 1px solid ${theme.cellBorderHex}; padding-bottom: 4px; margin-bottom: 5px; }
   .iag-status { font-weight: bold; color: ${theme.primaryHex}; }
   .iag-stats { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 10px; margin-bottom: 6px; }
@@ -473,10 +481,10 @@ export function generateFormalPedigreeHtml(
   .iag-pos { border: 1px solid ${theme.cellBorderHex}; border-radius: 4px; padding: 3px 5px; text-align: center; }
   .iag-lbl { font-size: 8.5px; color: ${theme.mutedInkHex}; }
   .iag-val { font-size: 10.5px; font-weight: bold; color: ${theme.inkHex}; margin-top: 1px; }
-  .anc-photo-row { display: flex; align-items: flex-start; gap: 6px; }
+` : ''}  .anc-photo-row { display: flex; align-items: flex-start; gap: 6px; }
   .anc-photo { width: 34px; height: 34px; object-fit: cover; border-radius: 4px; border: 1px solid ${theme.cellBorderHex}; flex-shrink: 0; }
-  .wool-line { color: ${theme.primaryHex}; font-family: Arial, Helvetica, sans-serif; font-size: 9px; font-weight: bold; margin-top: 1px; }
-  table.pedigree { width: 100%; border-collapse: collapse; table-layout: fixed; background: #ffffff; }
+${woolModuleVisible ? `  .wool-line { color: ${theme.primaryHex}; font-family: Arial, Helvetica, sans-serif; font-size: 9px; font-weight: bold; margin-top: 1px; }
+` : ''}  table.pedigree { width: 100%; border-collapse: collapse; table-layout: fixed; background: #ffffff; }
   table.pedigree thead { display: table-header-group; }
   table.pedigree tr { break-inside: avoid; page-break-inside: avoid; }
   table.pedigree th { background: #ffffff; color: ${theme.primaryHex}; font-size: ${ultraCompactMode ? '8px' : tightMode ? '9.5px' : '12px'}; padding: ${ultraCompactMode ? '3px' : tightMode ? '4px' : '6px'}; text-align: left; border: ${cellBorderCss}; border-bottom: ${theme.borderStyle === 'minimal_lines' ? '1.5px' : '2px'} solid ${theme.borderHex}; }
@@ -498,7 +506,7 @@ export function generateFormalPedigreeHtml(
     /* A rowspan cell covers many table rows, so an avoid rule on the cell makes the whole chart one
        unbreakable box. Letting the cells break keeps a 4- or 6-generation chart to a few pages. */
     table.pedigree tr, table.pedigree td.cell, table.pedigree td.empty { break-inside: auto; page-break-inside: auto; }
-    :root, html, body, .pedigree-frame, .header, .subject-wrap, .family-strip, .fp-card, .iagarb-panel, .iag-pos, table.pedigree, table.pedigree th, td.cell, td.sire, td.dam, td.empty, .genetics-notice, .footer {
+    :root, html, body, .pedigree-frame, .header, .subject-wrap, .family-strip, .fp-card${woolModuleVisible ? ', .iagarb-panel, .iag-pos' : ''}, table.pedigree, table.pedigree th, td.cell, td.sire, td.dam, td.empty, .genetics-notice, .footer {
       color-scheme: light only !important;
       background: #ffffff !important;
       background-color: #ffffff !important;

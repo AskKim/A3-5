@@ -436,19 +436,19 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         ],
       },
       {
-        id: 'defect-animal-fields-with-no-screen',
-        title: 'Say whether four saved animal fields are shown anywhere',
+        id: 'decision-import-show-fields',
+        title: 'Say whether two importer-only show fields can be removed',
         summary:
-          'The animal editor saves the owner name, the cull kind, the for-sale state and the acquisition cost. No screen a keeper can reach reads any of them back: the cost is read only by the hidden economics and reports screens, and the other three only by storage, import and conflict code. The save succeeds, so nothing tells the keeper the value went nowhere.',
+          'The animal schema, importer merge and backup restore carry `importShowName` and `importShowAward`: two pieces of chart text written before the importer made a ShowEvent. No screen shows them and no CSV, PDF or certificate export writes them. A restored backup keeps both values invisible to the keeper.',
         action:
-          'For each field, say whether a screen shows it, the editor stops collecting it, or it is kept as an export-only value with that said on the form.',
+          'Choose whether to remove both fields from the animal schema, importer merge and backup reader, or to show them on a keeper screen. If you choose removal, say whether restoring an old backup may drop the stored values silently.',
         doneWhen:
-          'npm run verify-field-owners passes with every field either read by a screen or declared with a reason.',
+          'The schema, importer, backup reader and finding page agree on one answer for both fields.',
         tier: 'soft',
-        note: 'Found by the C4 check, scripts/verify-field-owners.ts, on 2026-12-14.',
+        note: 'Found by the 2026-12-15 animal-field audit; no stored data was deleted.',
         evidence: [
-          { path: 'scripts/verify-field-owners.ts', contains: 'ownerName' },
-          { path: 'src/components/herd/AnimalProfileView.tsx', contains: 'cullReason' },
+          { path: 'src/domain/models/herdRecords.ts', contains: 'importShowName' },
+          { path: 'src/domain/workspaceBackupParsing.ts', contains: 'importShowName' },
         ],
       },
     ],

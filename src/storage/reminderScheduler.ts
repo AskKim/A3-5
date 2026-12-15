@@ -18,7 +18,31 @@
  * - The delivered-key ring is capped so `localStorage` cannot grow without bound.
  */
 
+import { detectDesktopShellType, type DesktopHostLike } from '@engine/bridge/desktopBridgeAdapter';
 import { logDiagnosticEvent } from './crashLogger';
+
+interface TauriEventHost {
+  __TAURI_INTERNALS__?: { invoke?: (cmd: string, args?: Record<string, unknown>) => Promise<unknown> };
+  __TAURI__?: {
+    core?: { invoke?: (cmd: string, args?: Record<string, unknown>) => Promise<unknown> };
+    invoke?: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
+  };
+}
+
+/** The shell's notification plugin invoke, or null in a browser or non-Tauri host. */
+function getTauriNotificationInvoke():
+  | ((cmd: string, args?: Record<string, unknown>) => Promise<unknown>)
+  | null {
+  if (typeof window === 'undefined') return null;
+  const host = window as unknown as TauriEventHost;
+  if (detectDesktopShellType(host as unknown as DesktopHostLike) !== 'desktop-tauri') return null;
+  const internals = host.__TAURI_INTERNALS__;
+  if (typeof internals?.invoke === 'function') return internals.invoke.bind(internals);
+  const core = host.__TAURI__?.core;
+  if (typeof core?.invoke === 'function') return core.invoke.bind(core);
+  if (typeof host.__TAURI__?.invoke === 'function') return host.__TAURI__.invoke.bind(host.__TAURI__);
+  return null;
+}
 
 export type ReminderPermissionState = 'unsupported' | 'default' | 'granted' | 'denied';
 
@@ -148,6 +172,20 @@ export function getReminderPermissionState(): ReminderPermissionState {
 
 /** Asks the OS once; an unsupported or already-decided host resolves without prompting. */
 export async function requestReminderPermission(): Promise<ReminderPermissionState> {
+  const shellInvoke = getTauriNotificationInvoke();
+  if (shellInvoke) {
+    try {
+      const alreadyGranted = await shellInvoke('plugin:notification|is_permission_granted');
+      if (alreadyGranted === true) return 'granted';
+      const next = await shellInvoke('plugin:notification|request_permission');
+      if (next === 'granted' || next === 'denied') return next;
+      if (next === 'prompt' || next === 'prompt-with-rationale' || next === 'default') {
+        return 'default';
+      }
+    } catch {
+      // The shell plugin could not answer; fall through to the browser Notification path.
+    }
+  }
   if (typeof Notification === 'undefined') return 'unsupported';
   const current = getReminderPermissionState();
   if (current === 'granted' || current === 'denied') return current;
@@ -232,12 +270,27 @@ function notificationArtwork(): { icon?: string; badge?: string } {
  * Never throws: a browser without notifications, a denied permission, a frozen document or a
  * failing `showNotification` all resolve to a result the caller can log.
  */
+async function resolveShellReminderPermission(
+  shellInvoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>
+): Promise<ReminderPermissionState> {
+  try {
+    const granted = await shellInvoke('plugin:notification|is_permission_granted');
+    if (typeof granted === 'boolean') return granted ? 'granted' : 'default';
+  } catch {
+    // Fall back to the browser Notification permission below.
+  }
+  return getReminderPermissionState();
+}
+
 export async function deliverDueReminders(
   entries: readonly ReminderDeliveryEntry[],
   nowIso: string
 ): Promise<ReminderDeliveryResult> {
   const nowMs = Date.parse(nowIso);
-  const permission = getReminderPermissionState();
+  const shellInvoke = getTauriNotificationInvoke();
+  const permission = shellInvoke
+    ? await resolveShellReminderPermission(shellInvoke)
+    : getReminderPermissionState();
   if (!Number.isFinite(nowMs) || entries.length === 0) {
     return { delivered: [], skipped: 0, permission };
   }
@@ -254,20 +307,29 @@ export async function deliverDueReminders(
     return { delivered: [], skipped: due.length, permission };
   }
 
-  const registration = await serviceWorkerRegistration();
-  if (!registration || typeof registration.showNotification !== 'function') {
+  const registration = shellInvoke ? null : await serviceWorkerRegistration();
+  if (!shellInvoke && (!registration || typeof registration.showNotification !== 'function')) {
     return { delivered: [], skipped: due.length, permission };
   }
 
   const shown: string[] = [];
   for (const entry of due) {
     try {
-      await registration.showNotification(entry.title, {
-        ...notificationArtwork(),
-        body: entry.detail,
-        tag: entry.key,
-        data: { key: entry.key, fireAtIso: entry.fireAtIso },
-      });
+      if (shellInvoke) {
+        await shellInvoke('plugin:notification|notify', {
+          options: {
+            title: entry.title,
+            body: entry.detail,
+          },
+        });
+      } else {
+        await registration!.showNotification(entry.title, {
+          ...notificationArtwork(),
+          body: entry.detail,
+          tag: entry.key,
+          data: { key: entry.key, fireAtIso: entry.fireAtIso },
+        });
+      }
       shown.push(entry.key);
     } catch (err) {
       // One failing notification must not block the rest of the batch — and the reminder that was

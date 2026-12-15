@@ -18,6 +18,11 @@ Allowlisted Rust commands invoked via `invoke(cmd, args)`:
 - `bridge_storage_op`
 - `bridge_open_external`
 
+The fifth hook is the back-press event: the shell emits `app://back-press` to the `main`
+window (tray **Back** item) and `desktopBridgeAdapter.ts` subscribes through
+`window.__TAURI__.event.listen` when the global Tauri API is available. No extra command name is
+added.
+
 ## 3. Security & Atomic Write Invariants
 - Never expose raw filesystem paths, arbitrary shell execution, or unrestricted `ipcRenderer` to the renderer.
 - Validate filenames (basename only, strip path separators) and enforce `https:` / `mailto:` protocol checks in the host process before launching external handlers.

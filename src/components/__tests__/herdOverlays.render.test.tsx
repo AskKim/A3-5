@@ -510,7 +510,8 @@ describe('HerdOverlays — print preview document choice', () => {
     expect(call[6]).toMatchObject({
       shows: activeData.shows,
       careLogs: activeData.careLogs,
-      woolHarvests: activeData.woolHarvests,
+      woolHarvests: [],
+      woolModuleVisible: false,
       ancestorPhotosByAnimalId: undefined,
     });
 

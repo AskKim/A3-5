@@ -14,7 +14,6 @@ import React, { Suspense, useState } from 'react';
 import type { ComponentProps, ComponentType, Dispatch, FormEvent, LazyExoticComponent, SetStateAction } from 'react';
 import { AlertCircle, AlertTriangle, Archive, ArchiveRestore, ArrowLeft, ArrowRightLeft, Award, CheckCircle2, Edit3, FileText, GitFork, Maximize2, Printer, RotateCcw, ShieldAlert, Tag } from 'lucide-react';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
-import { lazyNamedRoute } from '../../utils/lazyRoute';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type {
   Animal,
@@ -69,12 +68,6 @@ import { HerdCareJournal } from './HerdCareJournal';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 
 type WoolHarvestPanelProps = ComponentProps<typeof import('../WoolHarvestPanel')['WoolHarvestPanel']>;
-
-const WoolHarvestPanel = lazyNamedRoute<WoolHarvestPanelProps>(
-  () => import('../WoolHarvestPanel'),
-  'WoolHarvestPanel',
-  'Wool & Fiber Panel'
-);
 
 export interface AnimalProfileViewProps {
   WoolHarvestPanel: LazyExoticComponent<ComponentType<WoolHarvestPanelProps>>;
@@ -590,6 +583,11 @@ export function AnimalProfileView({
           {formatSexForSpecies(activeAnimal.sex, speciesProfile)} ·{' '}
           {resolveCrossbreedBreedName(activeAnimal, [...herdById.values()], speciesProfile)}{' '}
           {activeAnimal.variety} · DOB {formatReadableDate(activeAnimal.birthDateIso)}
+        </p>
+        <p className="text-xs text-[var(--workspace-muted)] pt-0.5">
+          <span>Breeder: {activeAnimal.breederName || 'Not recorded'}</span>
+          {' · '}
+          <span>Owner: {activeAnimal.ownerName || 'Not recorded'}</span>
         </p>
         {isAnimalAvailableForSale(activeAnimal) && (
           <p className="text-xs font-medium text-[var(--workspace-sage)] font-mono tabular-nums pt-0.5 flex flex-wrap items-center gap-1.5">
@@ -1311,15 +1309,17 @@ export function AnimalProfileView({
     />
 
     {/* Wool / Fiber Harvests & IAGARB Angora Evaluation */}
-    <Suspense fallback={null}>
-      <WoolHarvestPanel
-        speciesProfile={speciesProfile}
-        animalId={activeAnimal.id}
-        animalWoolHarvests={activeAnimalWoolHarvests}
-        onSaveWoolHarvest={store.saveWoolHarvest}
-        onDeleteWoolHarvest={store.deleteWoolHarvest}
-      />
-    </Suspense>
+    <ModuleOwned moduleId="wool" label="Wool & Fiber harvests">
+      <Suspense fallback={null}>
+        <WoolHarvestPanel
+          speciesProfile={speciesProfile}
+          animalId={activeAnimal.id}
+          animalWoolHarvests={activeAnimalWoolHarvests}
+          onSaveWoolHarvest={store.saveWoolHarvest}
+          onDeleteWoolHarvest={store.deleteWoolHarvest}
+        />
+      </Suspense>
+    </ModuleOwned>
 
     {activeAnimal.notes && (
       <div className="border-t border-[var(--workspace-border)] pt-4 text-xs text-[var(--workspace-muted)]">
