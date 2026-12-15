@@ -121,7 +121,7 @@ save sends the existing normalized milestones back unchanged.
   build.
 - `npm run verify:changelog-modules`: PASS — 32 hidden modules against 47 registered modules.
 - `npm run build`: exit 0; hidden payload removal removed the OCR payload (6,800 KiB); `dist/growth/`
-  is absent; entry chunk `index-Ysw8oG3K.js` 376.46 kB; precache 127 entries (4362.64 KiB).
+  is absent; entry chunk `index-BJvC0dnq.js` 376.53 kB; precache 127 entries (4362.71 KiB).
 - `npm run verify:chunks`: PASS — 107 chunks, 617 static edges, 0 cycles; largest code chunk 368 KiB;
   precache 127 entries / 4365 KiB; boot 25 chunks / 1202 KiB. Non-failing warnings note the boot
   allowlist and hidden-set notices; no budget or allowlist was changed.
