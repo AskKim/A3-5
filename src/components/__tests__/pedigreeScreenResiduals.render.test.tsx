@@ -350,17 +350,19 @@ describe('PedigreeScreen three-generation drawing', () => {
 });
 
 describe('PedigreeScreen drill trail', () => {
-  it('drills into a sire and walks back along the breadcrumb', async () => {
+  it('drills into a sire and walks back with the shared back control', async () => {
     const handlers = renderPedigree();
 
     fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${sire.name}`) }));
     expect(handlers.onSelectSubject).toHaveBeenCalledWith(sire.id);
 
-    const trail = await screen.findByRole('navigation', { name: 'Pedigree trail' });
-    expect(trail.textContent).toContain(kid.name);
-    fireEvent.click(within(trail).getByRole('button', { name: kid.name }));
-    // The parent owns the subject prop, so the screen asks it to go back to the root animal.
-    expect(handlers.onSelectSubject).toHaveBeenCalledTimes(1);
+    // No trail bar: the shared control at the top-left of the controls panel is the way back.
+    expect(screen.queryByRole('navigation', { name: 'Pedigree trail' })).toBeNull();
+    const back = await screen.findByRole('button', { name: `Back to ${sire.name}` });
+    expect(back.getAttribute('data-back-control')).toBe('');
+    expect(back.className).toContain('min-h-[44px]');
+    fireEvent.click(back);
+    expect(handlers.onSelectSubject).toHaveBeenLastCalledWith(sire.id);
   });
 
   it('opens the subject in the herd from the conflict banner', () => {

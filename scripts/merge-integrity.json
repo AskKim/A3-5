@@ -61,7 +61,8 @@
     "^docs/agent/REMAINING_WORK\\.md$",
     "^src/app/adminPlanRunSummary\\.ts$",
     "^scripts/chunk-budget\\.json$",
-    "^tsconfig\\.tsbuildinfo$"
+    "^tsconfig\\.tsbuildinfo$",
+    "^docs/agent/rules/AGENT_READING_MAP\\.md$"
   ],
   "allowedDrops": [
     {

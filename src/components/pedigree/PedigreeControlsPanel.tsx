@@ -43,6 +43,7 @@ import {
 import { lazyNamedRoute } from '../../utils/lazyRoute';
 
 import { AlleleProvenanceLegend } from './../ColoredGenotypeDisplay';
+import { BackControl } from '../BackControl';
 import { ColorGeneticsNotice } from './../ColorGeneticsNotice';
 
 import { isAppRouteEnabled } from '../../app/ModuleHider';
@@ -68,11 +69,13 @@ export type PedigreeControlsPanelProps = Pick<
   | 'compact'
   | 'conflictsByAnimalId'
   | 'generations'
+  | 'handleJumpToHistoryIndex'
   | 'handleOpenBlankTemplateModal'
   | 'handleOpenPrintModal'
   | 'handleSelectRootFromDropdown'
   | 'hasVisibleGenotypes'
   | 'herdById'
+  | 'historyAnimals'
   | 'isArbaFlagOverlayActive'
   | 'onChangeGenerations'
   | 'onIgnoreConflicts'
@@ -91,7 +94,7 @@ export type PedigreeControlsPanelProps = Pick<
 >;
 
 export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
-  const { animals, coi, compact, conflictsByAnimalId, generations, handleOpenBlankTemplateModal, handleOpenPrintModal, handleSelectRootFromDropdown, hasVisibleGenotypes, herdById, isArbaFlagOverlayActive, onChangeGenerations, onIgnoreConflicts, onOpenAnimalInHerd, onRestoreConflictAlert, onToggleIncludePhotoOnPedigree, printHydrating, settings, slots, speciesProfile, subject, subjectPrimaryPhoto, subjectShowSummary, treeAnalysis, zoom } = props;
+  const { animals, coi, compact, conflictsByAnimalId, generations, handleJumpToHistoryIndex, handleOpenBlankTemplateModal, handleOpenPrintModal, handleSelectRootFromDropdown, hasVisibleGenotypes, herdById, historyAnimals, isArbaFlagOverlayActive, onChangeGenerations, onIgnoreConflicts, onOpenAnimalInHerd, onRestoreConflictAlert, onToggleIncludePhotoOnPedigree, printHydrating, settings, slots, speciesProfile, subject, subjectPrimaryPhoto, subjectShowSummary, treeAnalysis, zoom } = props;
   const drawnGenerations = resolveDrawnPedigreeGenerations(generations);
   const generationOptions: PedigreeGenerationDepth[] = Array.from(
     { length: MAX_DRAWN_PEDIGREE_GENERATIONS - MIN_DRAWN_PEDIGREE_GENERATIONS + 1 },
@@ -118,6 +121,12 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
     <>
       {/* Pedigree Controls Toolbar */}
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-3">
+        {historyAnimals.length > 1 && (
+          <BackControl
+            place={historyAnimals[historyAnimals.length - 2]?.name}
+            onBack={() => handleJumpToHistoryIndex(historyAnimals.length - 2)}
+          />
+        )}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <div>

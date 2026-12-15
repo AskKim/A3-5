@@ -19,7 +19,8 @@
  * keeps the last category and priority.
  */
 
-import { ArrowLeft, CheckCircle2, Circle, ListChecks, Trash2 } from 'lucide-react';
+import { CheckCircle2, Circle, ListChecks, Trash2 } from 'lucide-react';
+import { BackControl } from './BackControl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { countOpenTasks, formatReadableDate, isTaskOpen, linkedAnimalStatusLabel, todayDateIso, type TaskCategory, type TaskPriority, type WorkspaceSettings, type WorkspaceTask } from '../domain/models';
@@ -266,7 +267,8 @@ export function TasksScreen({
 
   return (
     <div className="space-y-5">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header className="space-y-3">
+        <BackControl place={`${speciesProfile.name} Hub`} onBack={onBackToHub} />
         <div className="min-w-0">
           <h1
             id="page-title"
@@ -280,14 +282,6 @@ export function TasksScreen({
             animal.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onBackToHub}
-          className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-          Back to Home
-        </button>
       </header>
 
       {inactiveLinkedOpenCount > 0 && (

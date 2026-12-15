@@ -166,11 +166,77 @@ describe('ExternalImporterPanel', () => {
     );
     // The result card stays on screen where the preview was, until the keeper closes it.
     const receipt = screen.getByRole('status', { name: /Import receipt/i });
-    expect(receipt.textContent).toContain('Rows added: 1');
-    expect(receipt.textContent).toContain('Rows matched: 0');
-    expect(receipt.textContent).toContain('Rows skipped: 0');
+    const receiptText = receipt.textContent?.replace(/\s+/g, ' ') ?? '';
+    expect(receiptText).toContain('Came in: 1 animal row from a 1-row file.');
+    expect(receiptText).toContain('Already in your herd: 0 matched existing animals.');
+    expect(receiptText).toContain('New animal added: 1.');
+    expect(receiptText).toContain('Left out: 0 rows — every row had an animal name or ear tag.');
     fireEvent.click(screen.getByRole('button', { name: /Close Receipt/i }));
     expect(screen.queryByRole('status', { name: /Import receipt/i })).toBeNull();
+  });
+
+  it('reads in keeper order: came in, matched, new, left out, then starter records removed', async () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const incomingA: Animal = {
+      ...snapshot.animals[0],
+      id: 'matched-a',
+      name: 'Matched A',
+      tattoo: 'MA1',
+    };
+    const incomingB: Animal = {
+      ...snapshot.animals[0],
+      id: 'matched-b',
+      name: 'Matched B',
+      tattoo: 'MB1',
+    };
+    const preview = {
+      ...buildPreview([incomingA, incomingB]),
+      matchedExistingAnimalsCount: 2,
+      diagnostics: [
+        {
+          archiveName: 'herd.csv',
+          entryPath: 'herd.csv',
+          classification: 'animals' as const,
+          rowCount: 3,
+          animalsRead: 2,
+          headers: ['Name', 'Species'],
+          matchedColumns: ['Name', 'Species'],
+          unmappedColumns: [],
+        },
+      ],
+    };
+    parseExternalImportMock.mockResolvedValue(preview);
+    const onCommitImport = vi.fn(async () => ({
+      platformName: 'Universal Pedigree / Spreadsheet',
+      animalCount: 0,
+      weightCount: 0,
+      recordCount: 0,
+      sampleRemovedNote:
+        " Removed 34 of the app's own starter Rabbit records (sample data the app added, not your records).",
+    }));
+    const { container } = renderPanel({ snapshot, onCommitImport });
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: {
+        files: [new File(['Name,Species\nMatched A,Rabbit\nMatched B,Rabbit\nRabbit,\n'], 'herd.csv', { type: 'text/csv' })],
+      },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: /Merge 2 Animals/i }));
+    await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
+
+    const receipt = screen.getByRole('status', { name: /Import receipt/i });
+    const text = receipt.textContent?.replace(/\s+/g, ' ') ?? '';
+    const lines = [
+      'Came in: 2 animal rows from a 3-row file.',
+      'Already in your herd: 2 matched existing animals.',
+      'New animals added: 0.',
+      'Left out: 1 row — no animal name or ear tag, so it was skipped.',
+      "Removed 34 of the app's own starter Rabbit records (sample data the app added, not your records).",
+    ];
+    for (const line of lines) expect(text).toContain(line);
+    const positions = lines.map((line) => text.indexOf(line));
+    expect(positions.every((pos) => pos >= 0)).toBe(true);
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
   });
 
   it('opens the app’s own roster CSV under the spreadsheet reader from the 2A door', async () => {

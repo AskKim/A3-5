@@ -484,7 +484,10 @@ describe('AnimalProfileView — header, status and routing actions', () => {
   it('goes back to the herd and toggles archive / restore', () => {
     const props = renderView();
 
-    fireEvent.click(screen.getByRole('button', { name: /Back to Rabbit Herd/ }));
+    const back = screen.getByRole('button', { name: 'Back' });
+    expect(back.getAttribute('data-back-control')).toBe('');
+    expect(back.className).toContain('min-h-[44px]');
+    fireEvent.click(back);
     expect(props.store.setSelectedAnimalId).toHaveBeenCalledWith(null);
 
     fireEvent.click(screen.getByRole('button', { name: /Move to Archived/ }));
