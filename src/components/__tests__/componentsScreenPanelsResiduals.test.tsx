@@ -1339,15 +1339,12 @@ describe('SpeciesDashboardScreen hub backlog', () => {
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
   });
 
-  it('offers the judge launcher and keeps the shows launcher wired', () => {
+  it('offers the judge launcher under default settings when judge is on', () => {
     setSandboxModuleOverride('shows', 'active');
     setSandboxModuleOverride('judge', 'active');
     try {
-      const judgeSnapshot = {
-        ...snapshot,
-        settings: { ...snapshot.settings, enableJudgeNotebook: true },
-      };
-      const { onNavigate } = renderHub({ snapshot: judgeSnapshot });
+      expect(snapshot.settings.enableJudgeNotebook).toBe(false);
+      const { onNavigate } = renderHub();
       const judge = screen.queryByRole('button', { name: /Judge's Notebook/ });
       expect(judge).toBeTruthy();
       if (judge) fireEvent.click(judge);
@@ -1358,13 +1355,10 @@ describe('SpeciesDashboardScreen hub backlog', () => {
     }
   });
 
-  it('offers the judge launcher from the empty-herd card when the notebook is on', () => {
+  it('offers the judge launcher from the empty-herd card under default settings', () => {
     setSandboxModuleOverride('judge', 'active');
     try {
-      const judgeSnapshot = {
-        ...snapshot,
-        settings: { ...snapshot.settings, enableJudgeNotebook: true },
-      };
+      expect(snapshot.settings.enableJudgeNotebook).toBe(false);
       const emptyData = {
         ...activeData,
         animals: [],
@@ -1377,7 +1371,7 @@ describe('SpeciesDashboardScreen hub backlog', () => {
         breedings: [],
         shows: [],
       };
-      const { onNavigate } = renderHub({ activeData: emptyData, snapshot: judgeSnapshot });
+      const { onNavigate } = renderHub({ activeData: emptyData });
       const judge = screen.queryByRole('button', { name: /Judge's Notebook/ });
       expect(judge).toBeTruthy();
       if (judge) fireEvent.click(judge);

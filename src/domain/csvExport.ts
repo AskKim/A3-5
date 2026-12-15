@@ -91,6 +91,55 @@ export function buildCleanCsvExportFileName(
 }
 
 /**
+ * The herd roster's columns, in the order the export writes them. Exported so the importer's
+ * round-trip check reads this one list: a new export column with no importer or stated rebuild
+ * reason must fail that check (CSV-ROUNDTRIP-1).
+ */
+export const HERD_ROSTER_CSV_HEADERS = [
+  'Species',
+  'Tattoo_ID',
+  'Name',
+  'Breed',
+  'Variety',
+  'Sex',
+  'Birth_Date',
+  'Status',
+  'Archived',
+  'Sire',
+  'Sire_Tattoo_ID',
+  'Dam',
+  'Dam_Tattoo_ID',
+  'Weight',
+  'Weight_Grams',
+  'Genotype',
+  'Rufus_Intensity',
+  'Confirmed_Carrier_Of',
+  'Suspected_Carrier_Of',
+  'Cleared_Carrier_Of',
+  'Lineage_Potential_Carriers',
+  'Registration_No',
+  'Grand_Champion_No',
+  'Show_Legs',
+  'Cage_Location',
+  'Breeder',
+  'Owner',
+  'Photo_Count',
+  'Primary_Photo_File',
+  'Needs_Attention',
+  'Notes',
+  'Updated_At_UTC',
+  'Ownership',
+  'Culled',
+  'Cull_Date',
+  'Cull_Reason',
+  'Sold_Date',
+  'Sale_Price',
+  'Buyer',
+  'Deceased_Date',
+  'Death_Cause',
+] as const;
+
+/**
  * Generates an RFC-4180 UTF-8 BOM CSV spreadsheet of animal records (optionally filtered to a species),
  * resolving internal `sireId` / `damId` references into human-readable names and tattoos/ear numbers.
  */
@@ -129,49 +178,7 @@ export function exportAnimalsCsv(
     photosByAnimal.set(p.animalId, arr);
   }
 
-  const headers = [
-    'Species',
-    'Tattoo_ID',
-    'Name',
-    'Breed',
-    'Variety',
-    'Sex',
-    'Birth_Date',
-    'Status',
-    'Archived',
-    'Sire',
-    'Sire_Tattoo_ID',
-    'Dam',
-    'Dam_Tattoo_ID',
-    'Weight',
-    'Weight_Grams',
-    'Genotype',
-    'Rufus_Intensity',
-    'Confirmed_Carrier_Of',
-    'Suspected_Carrier_Of',
-    'Cleared_Carrier_Of',
-    'Lineage_Potential_Carriers',
-    'Registration_No',
-    'Grand_Champion_No',
-    'Show_Legs',
-    'Cage_Location',
-    'Breeder',
-    'Owner',
-    'Photo_Count',
-    'Primary_Photo_File',
-    'Needs_Attention',
-    'Notes',
-    'Updated_At_UTC',
-    'Ownership',
-    'Culled',
-    'Cull_Date',
-    'Cull_Reason',
-    'Sold_Date',
-    'Sale_Price',
-    'Buyer',
-    'Deceased_Date',
-    'Death_Cause',
-  ];
+  const headers = HERD_ROSTER_CSV_HEADERS;
 
   const herdMapsBySpecies = new Map<string, Map<string, Animal>>();
   const getHerdMap = (speciesName: string): Map<string, Animal> => {

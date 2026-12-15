@@ -112,7 +112,7 @@ export function BlankTemplatePrintPreview(props: BlankTemplatePrintPreviewProps)
                 ))}
               </div>
             </div>
-            <p className="w-full text-[var(--workspace-muted)]">
+            <p className="text-[var(--workspace-muted)]">
               Three generations is what ARBA registration needs, and a fourth is hard to
               hand-write.
             </p>

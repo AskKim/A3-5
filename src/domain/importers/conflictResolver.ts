@@ -460,7 +460,9 @@ export function resolveAnimalsWithConflictChoices(
   const resolvedList: Animal[] = importedAnimals.map((inc) => {
     const ex = existingById.get(inc.id);
     if (!ex) {
-      return { ...inc, updatedAt: ts };
+      // The reader may carry the file's own stamp (the roster's Updated_At_UTC). Keep it for a new
+      // animal so the round trip survives the merge; an existing animal is updated now below.
+      return { ...inc, updatedAt: inc.updatedAt || ts };
     }
 
     const sexChoice = selections[makeConflictSelectionKey(ex.id, 'sex')] || 'existing';
