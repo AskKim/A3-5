@@ -649,44 +649,32 @@ describe('HomeSpeciesScreen — empty workspace and calls to action', () => {
   });
 });
 
-describe('HomeSpeciesScreen — phone layout order', () => {
-  it('C17 puts Your Livestock before the marketing block at phone width', () => {
-    stubViewportWidth(390);
-    renderHome();
+describe('HomeSpeciesScreen — livestock order on Home (C17)', () => {
+  for (const width of [390, 1280] as const) {
+    it(`C17 puts Your Livestock before the marketing paragraph and pre-alpha note at ${width} width`, () => {
+      stubViewportWidth(width);
+      renderHome();
 
-    const livestock = screen
-      .getByRole('heading', { name: 'Your Livestock (3)' })
-      .closest('section') as HTMLElement;
-    const hero = screen
-      .getByText('The Free Pedigree Project — Multi-Species Management System')
-      .closest('section') as HTMLElement;
-    const agenda = screen
-      .getByRole('button', { name: /Week Ahead/ })
-      .closest('section') as HTMLElement;
+      const livestock = screen
+        .getByRole('heading', { name: 'Your Livestock (3)' })
+        .closest('section') as HTMLElement;
+      const hero = screen
+        .getByText('The Free Pedigree Project — Multi-Species Management System')
+        .closest('section') as HTMLElement;
+      const agenda = screen
+        .getByRole('button', { name: /Week Ahead/ })
+        .closest('section') as HTMLElement;
 
-    expect(livestock.parentElement?.className).toContain('flex-col');
-    expect(Number(livestock.style.order)).toBeLessThan(Number(hero.style.order));
-    expect(Number(livestock.style.order)).toBeLessThan(Number(agenda.style.order));
-    expect(screen.getByText(/Pre-alpha:/)).toBeTruthy();
-  });
-
-  it('keeps Your Livestock after the marketing block at desktop width', () => {
-    stubViewportWidth(1280);
-    renderHome();
-
-    const livestock = screen
-      .getByRole('heading', { name: 'Your Livestock (3)' })
-      .closest('section') as HTMLElement;
-    const hero = screen
-      .getByText('The Free Pedigree Project — Multi-Species Management System')
-      .closest('section') as HTMLElement;
-    const agenda = screen
-      .getByRole('button', { name: /Week Ahead/ })
-      .closest('section') as HTMLElement;
-
-    expect(Number(hero.style.order)).toBeLessThan(Number(livestock.style.order));
-    expect(Number(agenda.style.order)).toBeLessThan(Number(livestock.style.order));
-  });
+      expect(livestock.parentElement?.className).toContain('flex-col');
+      expect(Number(livestock.style.order)).toBeLessThan(Number(hero.style.order));
+      expect(Number(hero.style.order)).toBeLessThan(Number(agenda.style.order));
+      expect(screen.getByText(/Pre-alpha:/)).toBeTruthy();
+      expect(
+        screen.getByText('The Free Pedigree Project — Multi-Species Management System')
+      ).toBeTruthy();
+      expect(screen.getByRole('button', { name: /Hide strip/i })).toBeTruthy();
+    });
+  }
 });
 
 describe('HomeSpeciesScreen — sample herd door', () => {
