@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 09:57 CST — bo
+
+- Did: Refreshed the stale delete expectation in src/components/__tests__/componentsRoutesAndPanelsTailResiduals.test.tsx after the Shows delete-refusal fix (56b6e153e): the test clicks Remove Spring ARBA Show on a fixture holding a placement, award, judge note, 2 legs, a certificate number, a certificate, a points entry and a show note; SpeciesShowsList correctly refuses that delete and shows one inline role=alert sentence naming every loss, so the test now asserts onDeleteShow is not called and the exact alert sentence; no app code changed.
+- Ref: Test commit 35c22ad4a on freebuff/3ab91901d2d3ffaa507fc8a0; focused file red first at line 124 (1 failed / 11 passed), green after (12 passed); full bun run test on the branch tip 8019 passed / 1 failed (unrelated src/storage/__tests__/photoHydrationAndWorker.test.ts:1033 owned by another chat); npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:gates PASS; no gate, ceiling, budget or dependency moved.
+- Do not repeat: Do not touch src/storage/__tests__/photoHydrationAndWorker.test.ts (another chat owns it). The show delete refusal is intentional: populated shows refuse with the inline sentence, empty shows delete in one press.
+
 ### 2026-12-15 09:45 CST — bo
 
 - Did: Cleared red main at ad351e1b: aligned the iOS standalone share pin in photoHydrationAndWorker.test.ts to SHARE-ANDROID-1 in 54d473ffb (files-only navigator.share, canShare not called, AbortError stays a cancel, real refusal surfaces the iOS Home Screen error; Android share-target path still pinned by webFileActionsBranches and SHARE-ANDROID-1); confirmed the animal-page gating test is right and already fixed on main by 56b6e153e (breeding kept on while healthReference hides, assertion unchanged, no source change); aligned the stale species-shows delete pin in componentsRoutesAndPanelsTailResiduals.test.tsx in d6f6a2c5d (alert and no delete for a show with results, one-press delete for an empty show, no shows source touched); docs state page docs/agent/state/red-main-share-and-growth-2026-12-15.md indexed in docs/README.md in 17a28ae1a.

@@ -41,6 +41,15 @@ untouched as briefed.
    a show dated after today.` appears beside the field and Save refuses; an upcoming show with
    no results still saves.
 
+### Follow-up: stale delete test (2026-12-15)
+
+The landing CI found `componentsRoutesAndPanelsTailResiduals.test.tsx` still expected
+`Remove Spring ARBA Show` to call `onDeleteShow('s1')` on a show that holds results, awards,
+legs, a certificate and notes. The screen correctly refuses that delete now. Test commit
+`35c22ad4a` asserts the inline refusal alert and that `onDeleteShow` is not called. Focused file:
+1 failed / 11 passed before, 12 passed after. Full `bun run test` on the branch tip: 8019 passed
+and 1 failed (`photoHydrationAndWorker.test.ts:1033`, owned by another chat and not touched).
+
 ### What I checked
 
 - `npx tsc --noEmit` — exit 0.
@@ -103,8 +112,8 @@ Under [`docs/agent/state/shows-awards-legs-fixes-2026-12-15/`](./shows-awards-le
   screenshots at 390 × 844 and 1280 × 900 inspected; findings rows marked with the code commit
   and proof; this state page indexed in `docs/README.md`; landed on `main` as `cdc3c0287`
   from queue `queue-1797347156850-b457ee2` at `b457ee23e`.
-- **In flight:** this docs-only update records the landed tip `cdc3c0287` here and on the findings
-  rows, then lands through the Merge Train without touching code or gates.
+- **In flight:** follow-up test refresh `35c22ad4a` and this page's record ride the next landing
+  through the Merge Train; no app code or gate changed.
 - **Waits on whom:** the Merge Train and its post-merge CI. Kim's soft decision rows remain
   open in `src/domain/humanAttentionRegister.ts`: `decision-shows-delete-confirm`,
   `decision-shows-legs-count-rule`, `decision-shows-gc-eligibility-and-copy`,
