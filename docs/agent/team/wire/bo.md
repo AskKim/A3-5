@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 13:20 CST — bo
+
+- Did: Added seven decision-reports-* rows to src/domain/humanAttentionRegister.ts for the 2026-12-15 Reports and Economics keeper walk (findings 7-13): hidden-module report catalogue, ledger modal 4-H/FFA project-book field, mileage export failure alert, processed harvest Scheduled date, Rabbit hub card 4-H naming, generic empty Reports copy, and ProjectsTab one-organisation wording; extended humanAttentionRegisterPage.render.test.tsx to pin each row and its wording.
+- Ref: Register rows only; no defect fixed and no copy changed. Focused register test and verify:human-register green; verify:gates run before landing.
+- Do not repeat: Kim's decisions on the seven decision-reports-* rows; landing through the Merge Train.
+
 ### 2026-12-15 12:40 CST — bo
 
 - Did: Idle job 23 (Tier A, look-and-record): one thing, two names across the keeper build at 390x844 and 1280x900 on production build 7cbbf5dd; found 17 pairs, worst Archived (282) vs Active hides 282 retired. vs Retired · Archived (Pedigree Retained) vs Sold/Deceased/Cull; wrote findings page, 34 screenshots, docs README row; no code, gate, ceiling or count changed
