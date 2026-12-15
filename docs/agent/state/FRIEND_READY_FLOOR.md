@@ -29,14 +29,15 @@ the worst findings of the first-time keeper's walk
 ([`WALK_FIRST_TIME_KEEPER.md`](../reports/WALK_FINDINGS.md)): the dead end on home, the parent fields
 hidden behind a collapsed group, and a red ARBA card on a herd that never asked for ARBA. Each was seen
 in a browser at 390 and 1280 px through `scripts/reachability.ts`, and each closed in the commit that
-landed it. Eight can-wait rows are also closed: the first-run device card, the ARBA wording, the
+landed it. Ten can-wait rows are also closed: the first-run device card, the ARBA wording, the
 Economics sentence, the two herd-chip rows (C2 and C3, fixed by `c79eb9eda` and `0f209f9a5`), the
 kindling-date quick buttons (C7, a misread — the buttons are the labelled Litter Weight-Gain
-Milestones presets), the backup banner (C13, `25880e461`), and the Developer launcher (C14, seen
-working in the 2026-12-14 release walk at 390 and 1280 px).
+Milestones presets), the backup banner (C13, `25880e461`), the Developer launcher (C14, seen
+working in the 2026-12-14 release walk at 390 and 1280 px), and the two `Register First Rabbit` doors
+(C4 and C5, fixed by `020c15f5e` and `5058efa40` and seen in a browser at 390 and 1280 px).
 
 The must list is short on purpose. Each must either misleads a friend about their own records, is a
-dead end they cannot get out of, or was a promise nobody had exercised. Of the 21 can-waits, 13 are real
+dead end they cannot get out of, or was a promise nobody had exercised. Of the 21 can-waits, 11 are real
 and still open: a friend loses seconds there, not trust.
 
 ## PART 2 — FOR AI / DEVELOPERS
@@ -71,7 +72,7 @@ State cell carries the commit and one of two proofs:
 | M9 | Adds a second animal as the first one's parent and finds no parent field: Sire and Dam sat inside "More details (optional) — pedigree, registry numbers and notes", collapsed and 1,048 px down the dialog, and the summary never said "parent" | Animal editor, 390 and 1280 | High | **CLOSED** — fixed by `c822702f4`, landed in this commit. Reachability probe: the `Parents` heading is at y 1061 px at 390 and y 554 at 1280, with 0 of 2 details groups opened | First-time walk row 5 |
 | M10 | A herd of two meets a red "ARBA Registration Blockers Detected (15 3-gen nodes)" card and "Fill the red boxes to clear it": a rule the keeper never switched on, read as a fault | Pedigree, any young herd | High | **CLOSED** — fixed by `a9994c64f`, landed in this commit. Reachability probe: the readiness note is at y 647 at 390 and y 371 at 1280, no `workspace-danger` class, and the text calls it information | First-time walk row 11 |
 
-### Can wait (21 — 8 closed, 13 open)
+### Can wait (21 — 10 closed, 11 open)
 
 Each of these costs a friend seconds, a tap or a sentence that reads wrong. None of them misleads a
 record or strands a friend.
@@ -81,8 +82,8 @@ record or strands a friend.
 | C1 | The first herd row starts ~770 px down; at 844 px tall no animal is on screen | Herd, 390 | Medium | open | W1 |
 | C2 | `Bucks` and `Does` are the sex filters and `Kits` the age filter, with nothing saying the chips are filters | Herd chips | Medium | **CLOSED** by `c79eb9eda` with the `Filter:` label, then by `0f209f9a5` which grouped the row as `Sex` / `Age` / `Flags` facets and added `Adults`; no count changed; seen in the dev build at 390 and 1280 px ([state page](./herd-age-filter-exclusive-2026-12-15.md)) | W2 |
 | C3 | `Juniors (0)` drops to a second line by itself | Herd chips | Low | **CLOSED** by `0f209f9a5`: the age chips are one labelled facet under `Sex` / `Age` / `Flags`; at 390 × 844 the row read `Age Kits (0) Juniors (4) Adults (7)` on one line, also seen at 1280; screenshots `shots-age-chips-390.png` and `shots-age-chips-1280.png` ([state page](./herd-age-filter-exclusive-2026-12-15.md)) | W3 |
-| C4 | `Add Rabbit` and `Register First Rabbit` sit one above the other and open the same form | Herd, empty | Low | open | W4 |
-| C5 | `Register First Rabbit` on the dashboard goes to `/herd/` and stops | Dashboard, empty workspace | Medium | open | W5 |
+| C4 | `Add Rabbit` and `Register First Rabbit` sit one above the other and open the same form | Herd, empty | Low | **CLOSED** by `020c15f5e`: the empty herd has no toolbar `Add Rabbit`, only the empty card's `Register First Rabbit` (`src/components/HerdScreen.tsx:1389`), pinned by `src/components/__tests__/herdScreenBulkAndFilters.render.test.tsx` › `keeps one add door on an empty herd: no toolbar Add button beside Register First` (failed before, passes after). Reachability on the built app at 390 and 1280 px: `Register First Rabbit` found 1 and REACHABLE (y 695 / 509); `Add Rabbit` found 0 at both widths | W4 |
+| C5 | `Register First Rabbit` on the dashboard goes to `/herd/` and stops | Dashboard, empty workspace | Medium | **CLOSED** by `5058efa40`: the dashboard button writes the one-shot `app.firstAnimalDoor.v1` ask before opening the herd, and `HerdScreen` opens the register form on arrival (`src/components/SpeciesDashboardScreen.tsx:769`), pinned by `src/components/__tests__/speciesDashboardHub.render.test.tsx` › `asks the herd for the add form before it opens the herd` (failed before, passes after). Reachability on the built app at 390 and 1280 px: pressing `Register First Rabbit` on `/dashboard/` opened the `Add Rabbit Record` dialog at both widths | W5 |
 | C6 | `Turn on the Economics module…` names a switch that only Admin holds | Breeding, `Initial Status` | Medium | **CLOSED** by this change: the sentence is gone, because economics is hidden in this build and no keeper can reach a switch. The fee controls stay behind the module, and a fee typed before it was hidden still posts | W7 |
 | C7 | `+21d`, `+42d`, `+56d`, `Custom` sit under the date field with nothing saying they set the kindling date | Breeding → Log Kindling | Low | **CLOSED** — stale, not a defect: the date field and its messages end at `src/components/breeding/LitterOutcomeModal.tsx:224-263` with no offset row under it; those buttons are the labelled `Litter Weight-Gain Milestones` card at `:516-574`, and the milestone section is what `+21d` in the test drives | W8 |
 | C8 | The record's own facts start ~430 px down; weight and inbreeding are cut by the bottom bar | Animal page, 390 | Medium | open | W9 |
@@ -105,7 +106,7 @@ record or strands a friend.
 No must is open. M8, M9 and M10 were fixed on a branch, seen in a browser at 390 and 1280 px through
 `scripts/reachability.ts`, and marked closed in the commit that landed them — a local commit is not a
 landing. The other seven musts are closed with the commit or the browser run that closed them, and the
-two unproven proofs are proven at both widths. The 13 open can-waits above stay open on purpose, because
+two unproven proofs are proven at both widths. The 11 open can-waits above stay open on purpose, because
 a friend loses seconds there and no record is wrong afterwards.
 
 ### What this list does not do
