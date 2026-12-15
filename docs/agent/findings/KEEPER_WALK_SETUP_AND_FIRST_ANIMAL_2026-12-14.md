@@ -19,6 +19,14 @@ print-preview and herd files). **The preview is older than `main`:** at the end 
 `b9250f3c4`, five non-merge commits ahead of `d44019fe`, and none of those five changes a setup-flow
 file. The preview is still the build a keeper opens today.
 
+**Update 2026-12-15 — update-check stale-skew request:** request dated 2026-12-15, branch
+`fix/update-check-stale-2026-12-15`, code commit `848378b93`. The build stamp no longer trusts a
+persisted clock-skew reading across reload; it re-measures the server `Date` header on load,
+manual check and foreground return, keeps a matching build from saying “up to date” when the
+measured skew is 5 minutes or more, and shows “The phone clock is off, so this check cannot
+confirm the app is current.” The build comparison itself uses commit and entry, not the clock.
+Full record: [`update-check-stale-2026-12-15.md`](../state/update-check-stale-2026-12-15.md).
+
 **How it was seen.** The cloud browser is Chromium 158 with a Windows user agent. Its window caps at
 720 px outer / 686 px inner height, so the phone-sized view was **390 px wide** (scrollbar hidden so
 the content width was 390) and **686 px tall**. I read document y positions and checked them against
