@@ -30,6 +30,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: All required checks passed on the merged tip; docs README and bo wire conflicts resolved by union; findings and state pages updated to the green-main landing state.
 - Do not repeat: Merge Train landing and post-merge CI; seven decision-herd-* register rows wait for Kim.
 
+### 2026-12-15 10:00 CST — bo
+
+- Did: Idle job 3 Tier A (no code change) on branch job-3-phone-width-pedigree-certificate-preview from red main bafa7ada: measured the Pedigree screen, the formal certificate dialog and the blank-template print preview at 390 x 844 on a fresh production build (sample herd, default subject Cinnamon Hollow Ember NZR-104).
+- Ref: Findings page docs/agent/findings/PHONE_WIDTH_PEDIGREE_CERTIFICATE_PRINT_2026-12-15.md and 7 screenshots under docs/agent/state/phone-width-pedigree-certificate-print-2026-12-15/; defects left OPEN: subject label clips Doe (322 vs 302 px), both dialog titles clip a word (337/323 vs 302 px), tap targets 28-38 px in the page controls, toolbars and 15 chart card buttons; design calls: chart opens on 3 of 15 cards (926 px content in 364 px viewport), preview sheet at 36% (smallest text 2.85-3.75 px on screen); print path is 1 page Letter landscape 792x612 pt for certificate, 3G blank and 6G blank (38% zoom; raw 6G HTML 5 pages); docs/README.md row added.
+- Do not repeat: Main is red at bafa7ada so this branch is left unqueued; do not touch src/storage/__tests__/photoHydrationAndWorker.test.ts or src/components/__tests__/componentsRoutesAndPanelsTailResiduals.test.tsx (owned by other chats); the two dialog title truncations and subject select clipping are open for Kim.
 ### 2026-12-15 09:57 CST — bo
 
 - Did: Refreshed the stale delete expectation in src/components/__tests__/componentsRoutesAndPanelsTailResiduals.test.tsx after the Shows delete-refusal fix (56b6e153e): the test clicks Remove Spring ARBA Show on a fixture holding a placement, award, judge note, 2 legs, a certificate number, a certificate, a points entry and a show note; SpeciesShowsList correctly refuses that delete and shows one inline role=alert sentence naming every loss, so the test now asserts onDeleteShow is not called and the exact alert sentence; no app code changed.

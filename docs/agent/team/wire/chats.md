@@ -29,6 +29,13 @@ marker, newest first.
 - Do not repeat: Do not repeat: no module status, module gating or stored-order migration touched; saved keeper order still wins; HIDE-CAGES-1 remains another chat's work.
 - Chat: freebuff/2fc432367b4e9de1f42f11d6
 
+### 2026-12-15 10:42 CST — chats (chat: BREED-PICKER-1)
+
+- Did: Fixed BREED-PICKER-1 in the Add Rabbit Record dialog: the Breed field now uses a typeable combobox and listbox with a visible arrow button that opens and toggles the list, reopens after a dismiss, closes on Escape and on choosing a breed, filters as the keeper types, and still saves a typed breed that is not on the list; render tests cover the picker and custom-breed save; browser looked at 390x844 and 1280x900 on the built app with the list fully clear of the dialog footer; state unchanged for the breed list and other fields.
+- Ref: Commit 779fcba74; touched tests 30 passed after 6 failed red-first; npx tsc --noEmit exit 0; npm run verify:gates PASS; npm run build exit 0; KNOWLEDGE_BASE.md regenerated; no new dependency, gate or budget moved.
+- Do not repeat: Nothing waits on Kim; the BREED-PICKER-1 fix landed on main as merge b65e40bda.
+- Chat: BREED-PICKER-1
+
 ### 2026-12-15 10:22 CST — chats (chat: freebuff-add-form-scroll-cue-1)
 
 - Did: Fixed ADD-FORM-SCROLL-CUE-1 on the shared dialog shell: DialogScrollBody shows quiet More below / More above pills at the cut edge of a scrolling dialog body and hides them at the ends, AnimalEditorModal and the other long-form shells use it, and useKeyboardInset plus the sheet CSS now fit the visual viewport band above the iOS Safari keyboard (100% of the overlay's padded band, offsetTop padding, focused-field reveal).
