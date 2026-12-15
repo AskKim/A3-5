@@ -12,60 +12,70 @@ from this page alone.
 
 - **Which chat and plan.** The chat that owns this working copy, on its own branch. There is no
   `docs/plans/` file: the job came as a direct request, so the request is the plan. The goal is
-  [`TWO_TABS.md`](../findings/TWO_TABS.md).
-- **What is done.** Saving the same animal in two editor tabs no longer replaces the newer record in
-  silence: a field typed in both stops the save, a plain one-sentence warning keeps the typing, and a
-  **Reload This Animal** button brings in the newer record. Two tabs, one animal, two saves is now a
-  check that fails if that behaviour is removed.
-- **What is in flight.** Nothing in the source. The work is at the commit-and-land step.
-- **What waits on whom.** Waits on nobody, except a real two-window test: the Cloud browser allowed
-  its first tab and blocked the second, so that test is still not done.
-- **The files touched.** The animal-save action, the two domain helpers, the editor warning, three
-  test files, and the two docs pages that described this shape.
-- **The next exact step.** Merge `origin/main`, run `npm run verify:fast`, `npm run build` and
-  `npm run land`, then confirm the commit is on `origin/main` and report the new tip.
+  [`TWO_TABS.md`](../findings/TWO_TABS.md), phone-test defect 4.
+- **What was already true.** The editor path landed on `main` before this run (`604c71fc9`,
+  `f19453a11`): two editor saves on the same animal stop the second one and say so. Driven in two
+  real tabs at 390 on the built app, tab B kept its typing and showed *This animal changed in
+  another tab. Reload to see the newer version, then make your change again. Changed here too:
+  Name.* with **Reload This Animal** and **Overwrite With My Edits**, and the device kept tab A's
+  name.
+- **What this run fixes.** The remaining silent path: a whole-record save that does not come from
+  the editor — the profile's **Mark Attention Resolved** and **Save Inferred Alleles**. It used the
+  tab's copy and replaced whatever the other tab had just saved. The store's save path now compares
+  it with the copy the other tab wrote: a field only the other tab changed is kept, and a field both
+  changed writes nothing and says so in the toast.
+- **What is in flight.** The landing. The code, the six checks and these pages are on the branch.
+- **What waits on whom.** Waits on nobody.
+- **The files touched.** `src/hooks/workspaceStore/useAnimalsCrud.ts`,
+  `src/hooks/__tests__/twoTabsSameAnimal.test.ts`, `docs/agent/findings/TWO_TABS.md`,
+  `docs/agent/PHONE_TEST_LIST.md`, this page.
+- **The next exact step.** `npm run land`, then confirm the commit is on `origin/main` and update
+  the phone list's build line with the landed tip.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-The six fields, stated for a brief.
-
-**Chat and plan.** Chat branch `freebuff/cb4cf399417d8ac36af5d252` in this working copy. No
-`docs/plans/` file: the job arrived as a direct request, and the plan is the request itself. The goal
-is [`TWO_TABS.md`](../findings/TWO_TABS.md): the same animal edited in two tabs must not lose the
+**Chat and plan.** This working copy's chat branch. No `docs/plans/` file: the job arrived as a
+direct request, and the plan is the request itself. The goal is
+[`TWO_TABS.md`](../findings/TWO_TABS.md): the same animal saved in two tabs must not lose the
 earlier save in silence.
 
-**Done.**
+**Done in this run.**
 
-- `src/hooks/__tests__/twoTabsSameAnimal.test.ts`: two tabs, one shared device, one animal. The
-  same-field case must raise the conflict and write nothing; the disjoint case must keep both edits;
-  two different animals must both survive; the informed overwrite must still write.
-- The editor's warning is now the plain sentence plus **Reload This Animal**; typed entries stay.
-- A stale guard for one-click saves was written and measured, then left out: it costs about 189 B in
-  the keeper entry chunk, whose ceiling has 12 B of slack at `b9fe9b5a9` (380,916 B of 380,928 B).
-  This change frees 91 B by shortening the conflict error's message. The guard and its fifth check
-  wait for a lazy split; `TWO_TABS.md` says so.
-- `TWO_TABS.md` rewritten to the current behaviour; `V3_TAG.md` no longer calls it un-ordered, and it
-  names the one-click gap.
-- No stored animal shape change: the comparison uses the existing `_rev` and `updatedAt`.
+- `saveAnimalAction` (`src/hooks/workspaceStore/useAnimalsCrud.ts`) remembers the record this tab had
+  on screen before its pre-write sync (`loadedAnimal`) and uses it as the merge base when a draft
+  carries no `_concurrentBase`. The existing `mergeConcurrentAnimalEdit` then runs unchanged:
+  - a field only the other tab changed is kept, and the toast appends
+    `Merged concurrent updates (<labels>).`;
+  - a field changed in both, on a one-click save, writes nothing and notifies
+    `Not saved. Another tab changed it.`;
+  - the editor path keeps its `ConcurrentEditConflictError`, its inline warning and its two buttons.
+- Six checks in `src/hooks/__tests__/twoTabsSameAnimal.test.ts`; the two new ones fail on the old
+  code (the stale save returned `'shared-1'` and the other tab's rename was gone) and pass now.
+  95 tests green across that file plus `animalsCrud`, `animalsCrudResiduals`, `animalEditor.deep.render`
+  and `animalProfileView.render`.
+- No stored shape change: the comparison uses the existing `_rev` and `updatedAt`.
 
-**In flight.** Nothing in the source. The run is at the commit-and-land stage.
+**Cost, measured.** Keeper entry chunk, base `/`: 380,777 B without the change and 380,923 B with it,
++146 B, against main's 372 KiB ceiling (380,928 B) — 5 B of slack. `verify:chunks` PASS, no ceiling
+raised, no lazy split, no new boot chunk. The first draft cost 284 B and went over by 130 B after
+`main` re-recorded 372; the toast was shortened to fit rather than the ceiling raised.
 
-**Waits on whom.** Waits on nobody for this commit. Two things are still not done and are named for
-the next run: the one-click stale save needs the lazy split above, and a two-window test needs a
-browser that authorises a second tab (the Cloud browser refused the second tab here).
+**Seen in a browser.** Built app, served from `dist/`, Chromium at 390 × 844, two tabs in one
+context:
+- the editor walk above (before and after this change: unchanged, already honest);
+- `Mark Attention Resolved` with no other tab involved still saves and clears the banner (toast
+  `Copper Creek Firestorm (NZR-201) saved.`), so the one-click path did not regress;
+- the one-click *stale* merge/refusal was not driven in a browser: the other tab's commit event
+  reloads the screen before a scripted click lands. It is proven by the two store checks.
 
-**Files touched.**
+**Still not compared, and named.** `addCareLogAction`, `commitBenchEntryAction`,
+`useEntityAdapters` (archive, cage, status writes) and the child row a parent link writes all build
+an animal row from the tab's own snapshot and call `adapter.saveAnimal` directly; they do not pass
+through `saveAnimalAction`. A stale one of those can still revert another tab's field. The next
+step is to give each the same base-and-merge treatment. `TWO_TABS.md` says the same.
 
-- `src/domain/animalConflicts.ts` — a short plain message on the conflict error in place of the
-  technical one the panel no longer shows (it freed bundle bytes).
-- `src/hooks/workspaceStore/useAnimalsCrud.ts` — a comment on the version comparison; no behaviour
-  change.
-- `src/components/AnimalEditorModal.tsx` — plain one-sentence warning, **Reload This Animal**.
-- `src/hooks/__tests__/twoTabsSameAnimal.test.ts` — the four new checks.
-- `src/components/__tests__/animalEditor.deep.render.test.tsx` — expected wording and button name.
-- `src/storage/__tests__/crossTabLockAndReload.test.ts` — the adapter check renamed to say what layer
-  it proves.
-- `docs/agent/findings/TWO_TABS.md`, `docs/agent/V3_TAG.md`, this page.
+**The adapter still stores what it is given.** It is a writer, not a conflict engine; the version
+comparison lives in the store's save.
 
-**Next exact step.** Merge `origin/main`, run `npm run verify:fast`, `npm run build` and
-`npm run land`; then confirm the commit is on `origin/main` and report the new tip.
+**Next exact step.** `npm run land`; then `git fetch origin main` and confirm this branch's commit is
+an ancestor of `origin/main`, and update the phone list's build line with the landed tip.

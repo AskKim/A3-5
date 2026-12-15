@@ -1448,6 +1448,7 @@ export function HerdScreen({
             setQuery,
             settings,
             speciesProfile,
+            statusFilter,
             store,
             toggleChecked,
             toggleSelectAllShown,

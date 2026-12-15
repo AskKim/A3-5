@@ -107,9 +107,9 @@ the next deploy of `main`.
 
 ### Still open, on purpose
 
-- Finding 8: the hub's `role="tab"` set has no arrow keys, no roving Tab and no `tabpanel`. Its own
-  job, as Kim asked.
-- Findings 11 and 12: `Restore / Replace` and the Pre-Restore Inspector still drop focus on
-  `BODY` for a bad backup and on `Cancel`, and the confirming button is just below the fold at 390.
+- Findings 8, 11 and 12: the hub's `role="tab"` set had no arrow keys, no roving Tab and no
+  `tabpanel`; `Restore / Replace` and the Pre-Restore Inspector dropped focus on `BODY` for a bad
+  backup and on `Cancel`, and the confirming button sat just below the fold at 390. **Fixed
+  2026-12-14 in `90333f2e4`** — see [fix-hub-tabs-and-restore-focus.md](./fix-hub-tabs-and-restore-focus.md).
 - The A16 tap loop Kim reported is still not reproduced on the desktop baseline; her phone's build
   version is the next thing that would settle it, and this job did not wait on it.
