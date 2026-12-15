@@ -121,17 +121,17 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 730 TypeScript/TSX/CSS files, 250,190 lines.
-- **Tests:** 755 test files, 208,811 lines, run by Vitest.
+- **Source files:** 730 TypeScript/TSX/CSS files, 250,824 lines.
+- **Tests:** 755 test files, 209,571 lines, run by Vitest.
 - **Module split:** 730 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 649 content-specific modules.
 - **npm scripts:** 128 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 304 | 104,220 |
-| `src/domain/` | 170 | 74,511 |
-| `src/storage/` | 48 | 22,151 |
-| `src/hooks/` | 67 | 18,287 |
+| `src/components/` | 304 | 104,678 |
+| `src/domain/` | 170 | 74,627 |
+| `src/storage/` | 48 | 22,155 |
+| `src/hooks/` | 67 | 18,343 |
 | `src/engine/` | 43 | 12,730 |
 | `src/app/` | 54 | 6,889 |
 | `src/utils/` | 16 | 4,533 |
@@ -230,7 +230,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `dashboard` | Species Dashboard | yes | active | `src/components/routes/dashboard.tsx` | 50 |
 | `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 56 |
 | `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 43 |
-| `breeding` | Breeding Lab | yes | active | `src/components/routes/breeding.tsx` | 45 |
+| `breeding` | Breeding Lab | yes | active | `src/components/routes/breeding.tsx` | 46 |
 | `growth` | Growth & Survival Lab | yes | hidden | `src/components/routes/growth.tsx` | 34 |
 | `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 34 |
 | `tasks` | Tasks | yes | active | `src/components/routes/tasks.tsx` | 41 |
@@ -1363,7 +1363,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.4` | 13 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
 | `lucide-react` | `^1.89.0` | 199 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 269 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `react` | `^19.3.1` | 270 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 12 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |

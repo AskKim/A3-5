@@ -72,7 +72,7 @@ const PAIRS: readonly PairRule[] = [
   { fg: 'placeholder', bg: 'canvas', min: TEXT_MIN, what: 'placeholder text on a page field' },
   { fg: 'terracotta', bg: 'canvas', min: TEXT_MIN, what: 'accent text on the page' },
   { fg: 'terracotta', bg: 'surface', min: TEXT_MIN, what: 'accent text on a card' },
-  { fg: 'terracotta', bg: 'terracotta-tint', min: TEXT_MIN, what: 'accent badge on its tint' },
+  { fg: 'terracotta', bg: 'terracotta-tint', min: TEXT_MIN, what: 'accent badge (+ / 1 / Leg / Not recommended) on its tint' },
   { fg: 'slate', bg: 'canvas', min: TEXT_MIN, what: 'secondary accent text on the page' },
   { fg: 'slate', bg: 'surface', min: TEXT_MIN, what: 'secondary accent text on a card' },
   { fg: 'slate', bg: 'slate-tint', min: TEXT_MIN, what: 'slate label on its tint' },

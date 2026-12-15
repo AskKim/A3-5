@@ -26,6 +26,7 @@ export const breedingRoute = {
       onLogBreeding={(params) => store.logBreedingWithCascade(params)}
       onUpdateOutcome={(existing, patch) => store.updateBreedingOutcome(existing, patch)}
       onSaveImportedBreedings={(records) => store.saveImportedBreedings(records)}
+      onGoToHerd={() => navigate('herd')}
       onRecalculatePostBirthTasks={(breedingId) =>
         store.recalculateBreedingPostBirthTasks(breedingId)
       }

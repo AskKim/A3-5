@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-**The short answer:** at 390 × 844 in the production keeper build, **246 distinct controls are under 44 px** on at least one side (269 occurrences across 22 screen states). The contrast pass found **17 contrast failures** (18 occurrences): 6 ordinary text items and 11 placeholder items below 4.5:1, and 0 icons below 3:1. No code changed during this reading; the follow-up button and placeholder fix is `9cec1c654` (2026-12-15).
+**The short answer:** at 390 × 844 in the production keeper build, **246 distinct controls are under 44 px** on at least one side (269 occurrences across 22 screen states). The contrast pass found **17 contrast failures** (18 occurrences): 6 ordinary text items and 11 placeholder items below 4.5:1, and 0 icons below 3:1. No code changed during this reading; the follow-up button and placeholder fix is `9cec1c654` (2026-12-15), and the badge fix is `5a0fdb01d` (2026-12-15).
 
 The earlier phone-width findings measured tap targets on the Pedigree screen only. This page covers the keeper build whole-app; Pedigree is included and each of its controls is listed once. Hidden modules that the keeper build omits (Shows, E-Legs, Reports, Economics, CRM, Feed, Judge, Genetics, Journal, Calendar, Admin and the rest) are not reachable in this build and are not measured. The audit build would be needed for those.
 
@@ -49,7 +49,7 @@ The earlier phone-width findings measured tap targets on the Pedigree screen onl
 - **Herd** has 17: the row checkboxes and Select All are 24 px high and the search, sort and breed selects are 34–42 px.
 - **Animal editor** has 19: text, date, number and search inputs are 42 px high and the weight unit select is 42 px.
 - **Growth & Survival Lab** has 14: seven chart point buttons are **3.2 × 3.2 px**, plus 24 px checkboxes and 42 px inputs.
-- **Contrast misses:** the white text on the terracotta `Remove sample data — choose a species or all` and `Open Backup Hub` buttons is 3.12:1; the 10 px `+`, `1`, `Leg` and `Not recommended` badges are 4.47:1; all 11 placeholder texts are 4.48:1. The button and placeholder items were fixed on 2026-12-15 in `9cec1c654` (see *Fixed after this reading* below).
+- **Contrast misses:** the white text on the terracotta `Remove sample data — choose a species or all` and `Open Backup Hub` buttons is 3.12:1; the 10 px `+`, `1`, `Leg` and `Not recommended` badges are 4.47:1; all 11 placeholder texts are 4.48:1. The button and placeholder items were fixed on 2026-12-15 in `9cec1c654`, and the four badge items in `5a0fdb01d` (see *Fixed after this reading* below).
 
 ### What already passes
 
@@ -277,18 +277,33 @@ Commit `9cec1c654` fixes the button and placeholder misses below. Before and aft
 | The two icons inside those buttons | `#ffffff` on `#c68163` **3.12:1** | `#ffffff` on `#aa6548` **4.50:1** | Same surface; fixed `9cec1c654` (2026-12-15) |
 | The 11 default placeholders (7 Settings address/contact fields plus the other default-input placeholders below) | `#83877f` on `#172219` **4.48:1** | `#84887f` on `#172219` **4.54:1** | Placeholder token one small step lighter on the dark field (darkening lowers the ratio there); fixed `9cec1c654` (2026-12-15) |
 
-The button surface moves from `#c68163` to `#aa6548` and the placeholder from `#83877f` to `#84887f`. The four `4.47:1` badge items are not part of this fix and remain open. The pinned values are checked by `npm run verify:contrast` and `src/domain/__tests__/themeContrastPins.test.ts`.
+The button surface moves from `#c68163` to `#aa6548` and the placeholder from `#83877f` to `#84887f`. The four `4.47:1` badge items were fixed separately in `5a0fdb01d` (2026-12-15), below. The pinned values are checked by `npm run verify:contrast` and `src/domain/__tests__/themeContrastPins.test.ts`.
+
+#### Badge fix — 2026-12-15 (`5a0fdb01d`)
+
+Commit `5a0fdb01d` fixes the four 10 px terracotta badges left open above. Before and after were measured with the same method — keeper build, headless Chromium, a fresh Rabbit workspace with the sample herd, at **390 × 844** and **1280 × 900**, reading the rendered foreground and ancestor background colours and computing the WCAG relative-luminance ratio. Both widths gave the same numbers, in the default dark theme.
+
+The rule applied is the **4.5:1 normal-text floor** (WCAG 1.4.3 AA): the badges are 10 px, and large text needs 24 px, or 18.66 px at weight 700 or more, so 3:1 does not apply. The smallest change was one step in the dark-theme accent-text mix (`mixHexColor(accentFill, '#FFB899', 0.58)` to `0.59` in `src/engine/primitives/themeColor.ts`), which moves the text from `#c68163` to `#c88265` in the same terracotta hue; the tint background stays `#392919`. The meaning does not change: `+`, `1` and `Leg` are counts, `Not recommended` is a word.
+
+| Badge | Screen | Size / weight | Before | After | Fixed |
+| --- | --- | --- | ---: | ---: | --- |
+| `+` | Animal record — Copper Creek Firestorm | 10 px / 600 | `#c68163` on `#392919` **4.47:1** | `#c88265` on `#392919` **4.54:1** | `5a0fdb01d` (2026-12-15) |
+| `1` | Animal record — Copper Creek Firestorm | 10 px / 600 | `#c68163` on `#392919` **4.47:1** | `#c88265` on `#392919` **4.54:1** | `5a0fdb01d` (2026-12-15) |
+| `Leg` | Animal record — Copper Creek Firestorm | 10 px / 600 | `#c68163` on `#392919` **4.47:1** | `#c88265` on `#392919` **4.54:1** | `5a0fdb01d` (2026-12-15) |
+| `Not recommended` | Import / Export Hub | 10 px / 700 | `#c68163` on `#392919` **4.47:1** | `#c88265` on `#392919` **4.54:1** | `5a0fdb01d` (2026-12-15) |
+
+The four pairs are pinned in `src/domain/__tests__/themeContrastPins.test.ts` through the runtime resolver `resolveThemeCssVariables` (light and dark), and `scripts/verify-contrast.ts` names the badge pair in its `terracotta` on `terracotta-tint` rule; `npm run verify:contrast` PASS (66 pair measurements).
 
 #### Text below 4.5:1
 
 | Screen | Text | Foreground | Background | Ratio | Floor | Size / weight |
 | --- | --- | --- | --- | ---: | ---: | --- |
 | Home — All Species / Settings — all sections open | `Remove sample data — choose a species or all` | #ffffff | #c68163 → #aa6548 | **3.12:1 → 4.50:1** — fixed `9cec1c654` (2026-12-15) | 4.5:1 | 11 px / 600 |
-| Animal record — Copper Creek Firestorm | `+` | #c68163 | #392919 | **4.47:1** | 4.5:1 | 10 px / 600 |
-| Animal record — Copper Creek Firestorm | `1` | #c68163 | #392919 | **4.47:1** | 4.5:1 | 10 px / 600 |
-| Animal record — Copper Creek Firestorm | `Leg` | #c68163 | #392919 | **4.47:1** | 4.5:1 | 10 px / 600 |
+| Animal record — Copper Creek Firestorm | `+` | #c68163 → #c88265 | #392919 | **4.47:1 → 4.54:1** — fixed `5a0fdb01d` (2026-12-15) | 4.5:1 | 10 px / 600 |
+| Animal record — Copper Creek Firestorm | `1` | #c68163 → #c88265 | #392919 | **4.47:1 → 4.54:1** — fixed `5a0fdb01d` (2026-12-15) | 4.5:1 | 10 px / 600 |
+| Animal record — Copper Creek Firestorm | `Leg` | #c68163 → #c88265 | #392919 | **4.47:1 → 4.54:1** — fixed `5a0fdb01d` (2026-12-15) | 4.5:1 | 10 px / 600 |
 | Settings — all sections open | `Open Backup Hub` | #ffffff | #c68163 → #aa6548 | **3.12:1 → 4.50:1** — fixed `9cec1c654` (2026-12-15) | 4.5:1 | 12 px / 600 |
-| Import / Export Hub | `Not recommended` | #c68163 | #392919 | **4.47:1** | 4.5:1 | 10 px / 700 |
+| Import / Export Hub | `Not recommended` | #c68163 → #c88265 | #392919 | **4.47:1 → 4.54:1** — fixed `5a0fdb01d` (2026-12-15) | 4.5:1 | 10 px / 700 |
 
 #### Placeholder text below 4.5:1
 
@@ -337,4 +352,4 @@ These are exempt as inactive controls (WCAG 1.4.3); they are listed so the numbe
 
 - This findings page: `docs/agent/findings/TAP_TARGETS_AND_CONTRAST_2026-12-15.md`.
 - Screenshots: `docs/agent/state/tap-and-contrast-2026-12-15/` (22 PNGs, 390 × 844).
-- No source, test, gate, budget, ceiling or count file changed in this reading. Follow-up fix: `9cec1c654` (2026-12-15), with `src/domain/__tests__/themeContrastPins.test.ts` adding the pinned contrast test.
+- No source, test, gate, budget, ceiling or count file changed in this reading. Follow-up fix: `9cec1c654` (2026-12-15), with `src/domain/__tests__/themeContrastPins.test.ts` adding the pinned contrast test. Badge fix: `5a0fdb01d` (2026-12-15), extending the same test and `scripts/verify-contrast.ts`.

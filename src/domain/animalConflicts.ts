@@ -300,6 +300,7 @@ export function planLitterKitRecords(params: {
   ownerName: string;
   breederName: string;
   birthDateIso: string;
+  weanedDateIso?: string;
   ts: string;
   nextRev: (id: string, rev?: number) => number;
 }): LitterKitPlan {
@@ -317,6 +318,7 @@ export function planLitterKitRecords(params: {
     ownerName,
     breederName,
     birthDateIso,
+    weanedDateIso,
     ts,
     nextRev,
   } = params;
@@ -356,6 +358,7 @@ export function planLitterKitRecords(params: {
           : keepValue(previousKit.tattoo, takenTattoos),
         sex: draftItem?.sex || previousKit.sex,
         birthDateIso: birthDateIso || previousKit.birthDateIso,
+        ...(weanedDateIso ? { weanedDateIso } : {}),
         cageLocation: previousKit.cageLocation || dam?.cageLocation || '',
         updatedAt: ts,
         _rev: kitRev,
@@ -374,6 +377,7 @@ export function planLitterKitRecords(params: {
       status: 'Kit',
       archived: false,
       birthDateIso: birthDateIso || breeding.expectedDueDateIso,
+      ...(weanedDateIso ? { weanedDateIso } : {}),
       weightGrams: 0,
       genotype: [],
       genotypeRaw: '',
