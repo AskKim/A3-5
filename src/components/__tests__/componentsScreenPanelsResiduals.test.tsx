@@ -1499,6 +1499,7 @@ describe('SpeciesDashboardScreen hub backlog', () => {
   });
 
   it('opens the feed ledger from a pen with a linked feedlot inventory', async () => {
+    setSandboxModuleOverride('feed', 'active');
     const cage: CageLocation = {
       id: 'cage-feed',
       species: species.name,
@@ -1514,11 +1515,15 @@ describe('SpeciesDashboardScreen hub backlog', () => {
       createdAt: '2026-01-01T00:00:00.000Z',
       updatedAt: '2026-01-01T00:00:00.000Z',
     };
-    const { onNavigate } = renderHub({ activeData: { ...activeData, cages: [cage] } });
-    fireEvent.click(screen.getByRole('button', { name: 'Board' }));
-    const open = await screen.findByRole('button', { name: 'Open Feed Ledger' });
-    fireEvent.click(open);
-    expect(onNavigate).toHaveBeenCalledWith('feed');
+    try {
+      const { onNavigate } = renderHub({ activeData: { ...activeData, cages: [cage] } });
+      fireEvent.click(screen.getByRole('button', { name: 'Board' }));
+      const open = (await screen.findAllByRole('button', { name: 'Open Feed Ledger' }))[0];
+      fireEvent.click(open);
+      expect(onNavigate).toHaveBeenCalledWith('feed');
+    } finally {
+      setSandboxModuleOverride('feed', null);
+    }
   });
 
   it('mounts the real scheduler gantt in the tasks block', async () => {

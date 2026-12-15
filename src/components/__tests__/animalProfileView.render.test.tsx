@@ -338,16 +338,25 @@ afterEach(() => {
 describe('AnimalProfileView — the care journal heading counts its entries', () => {
   it('counts entries, so an animal that carries a weight does not read as a bare zero', () => {
     // A spreadsheet import stores the weight on the animal and writes no dated entry, so the panel
-    // holds no rows. `Weights, Show Legs & Care Journal (0)` promised a weight count it could not
+    // holds no rows. `Weights & Care Journal (0)` promised a weight count it could not
     // make; the bracket now says what it counts.
     renderView({ activeAnimal: { ...willow, weightGrams: 3742 }, activeAnimalLogs: [] });
 
     expect(
-      screen.getByRole('heading', { name: 'Weights, Show Legs & Care Journal (0 entries)' })
+      screen.getByRole('heading', { name: 'Weights & Care Journal (0 entries)' })
     ).toBeTruthy();
   });
 
   it('names a single entry, not `1 entries`', () => {
+    renderView({ activeAnimalLogs: [makeCareLog('a-willow-log-1')] });
+
+    expect(
+      screen.getByRole('heading', { name: 'Weights & Care Journal (1 entry)' })
+    ).toBeTruthy();
+  });
+
+  it('names show legs in the heading when e-legs is enabled', () => {
+    setSandboxModuleOverride('e-legs', 'active');
     renderView({ activeAnimalLogs: [makeCareLog('a-willow-log-1')] });
 
     expect(
@@ -357,6 +366,13 @@ describe('AnimalProfileView — the care journal heading counts its entries', ()
 });
 
 describe('AnimalProfileView — header, status and routing actions', () => {
+  it('hides the Pedigree Tree door when pedigree is hidden', () => {
+    setSandboxModuleOverride('pedigree', 'hidden');
+    renderView();
+
+    expect(screen.queryByRole('button', { name: /Pedigree Tree/ })).toBeNull();
+  });
+
   it('shows the breeder and owner names recorded on the animal', () => {
     renderView({
       activeAnimal: {

@@ -13,6 +13,7 @@
 import type { FormEvent } from 'react';
 import { Loader2 } from 'lucide-react';
 import { HOUSING_UNIT_TYPES, type HousingUnitType } from '../../domain/models';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 
 export interface CagesNewCageFormProps {
   cageLabel: string;
@@ -73,6 +74,7 @@ export function CagesNewCageForm({
   onSubmit,
   onCancel,
 }: CagesNewCageFormProps) {
+  const feedEnabled = isAppRouteEnabled('feed');
   return (
     <form
       onSubmit={onSubmit}
@@ -126,12 +128,18 @@ export function CagesNewCageForm({
         onClick={onToggleAdvanced}
         className="text-[11px] font-medium text-[var(--workspace-sage)] hover:underline"
       >
-        {showCageAdvancedFields
-          ? 'Hide Feedlot Inventory & Maintenance Schedule'
-          : '+ Link Feedlot Inventory & Recurring Maintenance (Optional)'}
+        {feedEnabled
+          ? showCageAdvancedFields
+            ? 'Hide Feedlot Inventory & Maintenance Schedule'
+            : '+ Link Feedlot Inventory & Recurring Maintenance (Optional)'
+          : showCageAdvancedFields
+            ? 'Hide Recurring Maintenance Schedule'
+            : '+ Recurring Maintenance (Optional)'}
       </button>
       {showCageAdvancedFields && (
         <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2">
+          {feedEnabled && (
+            <>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input
               type="text"
@@ -180,6 +188,8 @@ export function CagesNewCageForm({
               className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums"
             />
           </div>
+            </>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input
               type="text"

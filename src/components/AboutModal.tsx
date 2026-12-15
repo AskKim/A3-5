@@ -180,7 +180,7 @@ export function AboutModal({
               </button>
             )}
 
-            {onOpenDevelopment && (
+            {isAppRouteEnabled('development') && onOpenDevelopment && (
               <button
                 type="button"
                 onClick={() => {

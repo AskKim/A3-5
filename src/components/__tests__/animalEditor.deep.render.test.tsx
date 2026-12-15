@@ -17,7 +17,9 @@ import { makeAnimal, makeSpeciesProfile } from '../../domain/__tests__/testFixtu
 
 // `pedigree-cards` (share card & breeder showcase) is off in the shipped build, so this suite forces
 // it back on to drive the For Sale listing block it owns.
-const { FORCED_MODULES } = vi.hoisted(() => ({ FORCED_MODULES: new Set<string>(['pedigree-cards']) }));
+const { FORCED_MODULES } = vi.hoisted(() => ({
+  FORCED_MODULES: new Set<string>(['pedigree-cards', 'shows', 'e-legs']),
+}));
 
 vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
@@ -207,6 +209,18 @@ describe('AnimalEditorModal listing and identity', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Reference' }));
     expect(screen.queryByRole('checkbox', { name: /Mark Available For Sale/ })).toBeNull();
+  });
+
+  it('hides the Show Legs Won field when shows and e-legs are hidden', () => {
+    FORCED_MODULES.delete('shows');
+    FORCED_MODULES.delete('e-legs');
+    try {
+      renderEditor({ animal: kit });
+      expect(screen.queryByLabelText('Show Legs Won')).toBeNull();
+    } finally {
+      FORCED_MODULES.add('shows');
+      FORCED_MODULES.add('e-legs');
+    }
   });
 
   it('carries registration, identity and parent links into the draft', async () => {

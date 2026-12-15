@@ -93,6 +93,7 @@ export function FacilityPenCard({
   handleSaveEditedCage,
 }: FacilityPenCardProps) {
     const { cage, occupancy, maintenance, feed, unitType, openLinkedTasks } = pen;
+    const feedEnabled = isAppRouteEnabled('feed');
     const isHighlighted = highlightedCageId === cage.id;
     const isEditing = editingCageId === cage.id && editDraft !== null;
     const cageKey = normalizeCageLabelKey(cage.label);
@@ -208,7 +209,7 @@ export function FacilityPenCard({
                 }
               }}
               aria-label={`Edit ${cage.label} pen details`}
-              title="Edit pen, feedlot & maintenance"
+              title={feedEnabled ? 'Edit pen, feedlot & maintenance' : 'Edit pen & maintenance'}
               className="min-h-[32px] min-w-[32px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
             >
               <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -277,7 +278,7 @@ export function FacilityPenCard({
         )}
 
         {/* Feedlot Inventory Link */}
-        {feed.hasFeedLink && (
+        {feedEnabled && feed.hasFeedLink && (
           <div
             className={`rounded-lg border px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] ${
               feed.isLowStock
