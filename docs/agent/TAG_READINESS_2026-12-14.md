@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Tag readiness — one honest page on what the tag rests on
 
-**Tip read:** `origin/main` at `7a003bec9eae83966262b402c4e645272f325deb`, fetched fresh on 2026-12-15
+**Tip read:** `origin/main` at `d1533fa3ad5e939e1b9ce91f7cf2d7a1ac41affb`, fetched fresh on 2026-12-15
 (`git fetch origin main`, then `git rev-parse origin/main`).
 **Last-Edited Timestamp:** 2026-12-15
 
@@ -35,7 +35,7 @@ page that says it landed. A **measured number** carries the command that printed
 | 8 | A keeper is not silently overwritten when the main database is gone. | Browser run from base `7e8735e6a`: database deleted, marker and vault kept, the dialog read `(5 prior records)`, and `Restore Latest OPFS Backup (5 animals)` brought all five back with names and ear tags — `Restored 5 animals & 0 photos from OPFS Vault.` ([`findings/STORAGE_CLEARED_DIALOG.md`](./findings/STORAGE_CLEARED_DIALOG.md)). |
 | 9 | Two tabs no longer lose the same animal in silence. | A second save on a field typed in both tabs writes nothing and says so; the whole-record one-click save is compared too (`993e02db6`, ancestor of the tip, +146 B in the entry chunk). The proof is Node tests, not two real windows ([`findings/TWO_TABS.md`](./findings/TWO_TABS.md)). |
 | 10 | The whole release walk passes. | Seven keeper paths, PASS at 390×844 and 1280×900 on `e09c6fa82` ([`RELEASE_WALK_2026-12-14.md`](./RELEASE_WALK_2026-12-14.md)). |
-| 11 | The keeper build is inside every size ceiling at the measured tip. | Fresh `npm ci`, `npm run build`, `npm run verify:chunks` at `7a003bec9`: entry chunk `index-DhdMJlyH.js` **376,537 B** = 367.71 KiB against 372 KiB (380,928 B) — **4,391 bytes left** (about 4.3 KiB; not under 1 KiB); boot 25 chunks / 1,202 KiB against 29 / 1,213; precache 127 entries / 4,365 KiB against 132 / 4,488; 107 chunks against 112; 617 static edges against 641. `verify:chunks` PASS. |
+| 11 | The keeper build is inside every size ceiling at the measured tip. | `npm run build`, `npm run verify:chunks` at `d1533fa3a` (base `/`, keeper direction): entry chunk `index-9qcZZw68.js` **376,545 B** = 367.72 KiB against 372 KiB (380,928 B) — **4,383 bytes left** (about 4.3 KiB; not under 1 KiB); boot 25 chunks / 1,202 KiB against 29 / 1,213; precache 127 entries / 4,359 KiB against 132 / 4,488; 107 chunks against 112; 616 static edges against 641. `verify:chunks` PASS. |
 
 ### 2. What is open
 
@@ -147,7 +147,7 @@ work). None of the eight is code work.
   of the tip): the Growth & Survival Lab now says under `Multi-Weighed`, `Active Juniors` and
   `Largest Litter Cohort` what each one picks ([state page](./state/row-fix-g-2026-12-14.md)).
 
-**Closed on 2026-12-15, checked on `origin/main` `7a003bec9`:**
+**Closed on 2026-12-15, checked on `origin/main` `d1533fa3a`:**
 
 - **C17, species cards before the marketing on phone — closed 2026-12-15** — fixed by `ce1fa8fcc`
   (ancestor of the tip, checked by `git merge-base --is-ancestor ce1fa8fcc origin/main`, exit 0):
@@ -210,8 +210,13 @@ the tag.
   saw Rabbit 326 / Goat 325; the tag walk, one landing later, saw Rabbit 327 / Goat 326 / Alpaca 358.
   Both walks' arithmetic is right (`653 = 327 + 326`; `1,011 = 327 + 326 + 358`), and
   [`state/fix-sample-count-gap.md`](./state/fix-sample-count-gap.md) records the one-record gap that
-  closed. Also from the walk: **`Explore more` loads every empty species in one press, with no
-  chooser**, and the release walk captured no toast for a sample removal.
+  closed. Also from the walk: the old **`Explore more` press that loaded every empty species in one
+  press with no chooser is fixed (2026-12-15)**. Both sample doors now ask first through one chooser
+  (`Choose a species to load sample data`) and load only the picked species: `Load a sample herd` on
+  an empty workspace, and `Explore more` on a card beside an already-loaded species (the fresh-main
+  `Add Goat sample data` label from the interim one-species press was replaced by this fix). See
+  [`state/explore-more-chooser-2026-12-15.md`](./state/explore-more-chooser-2026-12-15.md). The
+  release walk captured no toast for a sample removal.
 - **A full browser clear loses everything and shows no dialog.** Seen in the browser at base
   `7e8735e6a`: with every store cleared together, the marker goes too, so the app opens as a new
   install with 0 records and no warning ([`findings/STORAGE_CLEARED_DIALOG.md`](./findings/STORAGE_CLEARED_DIALOG.md)).
@@ -226,10 +231,10 @@ the tag.
   examined.
 - **The phone, Safari and Firefox are not covered by either walk.** Every figure on this page is
   Chromium at two widths.
-- **The size margin is 4,391 bytes (about 4.3 KiB).** A fresh `npm ci`, `npm run build`,
-  `npm run verify:chunks` at `origin/main` `7a003bec9eae83966262b402c4e645272f325deb` measured entry
-  `index-DhdMJlyH.js` at **376,537 bytes** against the 372 KiB ceiling (**380,928 bytes**), leaving
-  **4,391 bytes** of room; `stat -c%s dist/assets/index-DhdMJlyH.js` printed `376537`. The room is
+- **The size margin is 4,383 bytes (about 4.3 KiB).** `npm run build` and
+  `npm run verify:chunks` at `origin/main` `d1533fa3ad5e939e1b9ce91f7cf2d7a1ac41affb` measured entry
+  `index-9qcZZw68.js` at **376,545 bytes** against the 372 KiB ceiling (**380,928 bytes**), leaving
+  **4,383 bytes** of room; `stat -c%s dist/assets/index-9qcZZw68.js` printed `376545`. The room is
   not under 1 KiB, but it is small: the next keeper change must find its own room before it can
   land. The ceilings are 372 KiB (keeper) and 373 KiB (dev preview).
 - **Whether the month grid behind one tap meets "on the Breeding page" is a product call**, not a
@@ -261,13 +266,14 @@ the tag.
 
 ```
 git fetch origin +refs/heads/main:refs/remotes/origin/main
-git rev-parse origin/main        # 7a003bec9eae83966262b402c4e645272f325deb
+git rev-parse origin/main        # d1533fa3ad5e939e1b9ce91f7cf2d7a1ac41affb
 git merge-base --is-ancestor <sha> origin/main   # exit 0 = on main
 ```
 
 | Sha | On `main`? | What it is |
 | --- | --- | --- |
-| `7a003bec9` | yes | the tip read by this pass |
+| `d1533fa3a` | yes | the tip read by this pass |
+| `7a003bec9` | yes | the earlier tip read by this pass |
 | `ce1fa8fcc` | yes | C17, species cards before marketing on phone |
 | `b7f2de2c8` | yes | C18, Memo backup note shortened and instruction moved |
 | `c29e01f9a` | yes | C21, Bench, Growth and Memo in the desktop top bar |
@@ -306,45 +312,44 @@ git merge-base --is-ancestor <sha> origin/main   # exit 0 = on main
 | `b97cc27e5`, `23705c4ce` | yes | the two 2026-12-14 entry-ceiling raises |
 | `7e8735e6a` | yes | the base of the storage-cleared browser run |
 
-### The size measurement, on `7a003bec9` (fresh, 2026-12-15)
+### The size measurement, on `d1533fa3a` (fresh, 2026-12-15)
 
-This pass ran `npm ci`, `npm run build` and `npm run verify:chunks` on `origin/main`
-`7a003bec9eae83966262b402c4e645272f325deb` (keeper direction, base `/`).
+This pass ran `npm run build` and `npm run verify:chunks` on `origin/main`
+`d1533fa3ad5e939e1b9ce91f7cf2d7a1ac41affb` (keeper direction, base `/`).
 
 ```
-npm ci                # from the lockfile, no upgrades
 npm run build         # keeper direction: base /, DEV_PAGES_REPO unset
 npm run verify:chunks
-stat -c%s dist/assets/index-DhdMJlyH.js
+stat -c%s dist/assets/index-9qcZZw68.js
 ```
 
 ```
-[verify:chunks] 107 chunks, 617 static edges, 0 distinct cycle(s)
-[verify:chunks] budget — 107 chunks, 617 static edges, largest code chunk 368 KiB (index-DhdMJlyH.js), precache 127 entries / 4365 KiB, data prompts-prose 0 KiB of 352 KiB derived ceiling / 0 KiB precached, boot 25 chunks / 1202 KiB
+[verify:chunks] 107 chunks, 616 static edges, 0 distinct cycle(s)
+[verify:chunks] budget — 107 chunks, 616 static edges, largest code chunk 368 KiB (index-9qcZZw68.js), precache 127 entries / 4359 KiB, data prompts-prose 0 KiB of 352 KiB derived ceiling / 0 KiB precached, boot 25 chunks / 1202 KiB
 [verify:chunks] WARNING — boot closure chunks: 25 is well under the 29 budget — tighten it with --write-budget
 [verify:chunks] WARNING — boot allowlist no longer matches the build; remove: calendarImportSettings, deviceCapability, genotypeParsing, primitives — allowed because 28 module(s) are hidden (...)
 [verify:chunks] PASS — no new circular chunk imports, every bundle budget held.
 ```
 
-`stat -c%s dist/assets/index-DhdMJlyH.js` → `376537` (367.71 KiB). 372 KiB is 380,928 B, so the
-room is **4,391 B** (about 4.3 KiB) — not under 1 KiB, but small enough that the next keeper change
+`stat -c%s dist/assets/index-9qcZZw68.js` → `376545` (367.72 KiB). 372 KiB is 380,928 B, so the
+room is **4,383 B** (about 4.3 KiB) — not under 1 KiB, but small enough that the next keeper change
 must find its own room. This replaces the earlier carried reading at `6a825bf74` (380,920 B, 8 B
-left). The recorded 380,777 B / 151 B in
+left) and the prior fresh reading at `7a003bec9` (376,537 B, 4,391 B left). The recorded 380,777 B / 151 B in
 [`state/entry-chunk-room-2026-12-14.md`](./state/entry-chunk-room-2026-12-14.md) and
 [`state/keeper-build-2026-12-14.md`](./state/keeper-build-2026-12-14.md) is an earlier reading;
-this page records the fresh build at `7a003bec9`.
+this page records the fresh build at `d1533fa3a`.
 
 `scripts/chunk-budget.json` still reads `largestChunkKiB: 372` and `devPreview.largestChunkKiB:
 373`. This run changed no budget, ceiling, gate or deploy file.
 
 ### What this run did and did not do
 
-- It read `origin/main` at `7a003bec9` and checked C17, C18 and C21 against the landed commits by
+- It read `origin/main` at `d1533fa3a` and checked C17, C18 and C21 against the landed commits by
   `git merge-base --is-ancestor`: C17 is closed on `ce1fa8fcc`, C18 on `b7f2de2c8` and C21 on
   `c29e01f9a`, each exit 0. **8 rows remain open**, all owner rows, stated limits or proposals, or
   V4 architecture work.
-- It measured the keeper entry chunk fresh (`npm ci`, `npm run build`, `npm run verify:chunks`) at
-  `7a003bec9`: `index-DhdMJlyH.js` is 376,537 B against 380,928 B, leaving 4,391 B.
+- It measured the keeper entry chunk (`npm run build`, `npm run verify:chunks`, keeper direction,
+  base `/`) at `d1533fa3a`: `index-9qcZZw68.js` is 376,545 B against 380,928 B, leaving 4,383 B.
 - It kept the earlier closes and the C1 re-measurement on the page, and took no screenshot and
   pressed no screen this pass.
 - The proofs are the landed commits and the state pages `docs/agent/state/row-fix-i-2026-12-15.md`
