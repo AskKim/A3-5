@@ -423,6 +423,22 @@ describe('DEF-DEL-INUSE check: delete-counts', () => {
     expect(screen.queryByText(/internal backup/i)).toBeNull();
     expect(screen.queryByText(/we (?:have )?(?:took|made) a backup/i)).toBeNull();
   });
+
+  it('moves focus to Keep it when the delete confirmation step opens', () => {
+    const usage = countAnimalUsage(usedSireSnapshot(), 's1');
+    render(
+      <DeleteAnimalDialog
+        animalName="Bramble"
+        usage={usage}
+        onKeep={() => undefined}
+        onArchive={() => undefined}
+        onDeleteAnyway={() => undefined}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete anyway' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Keep it' }));
+  });
 });
 
 describe('DEF-DEL-INUSE check: delete-keeps-stub', () => {

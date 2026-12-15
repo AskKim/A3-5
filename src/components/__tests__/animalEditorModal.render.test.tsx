@@ -14,6 +14,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AnimalEditorModal } from '../AnimalEditorModal';
+import { AnimalEditorSexAndStatusFields } from '../herd/AnimalEditorSections';
 import type { Animal, CareLog, WorkspaceSnapshot } from '../../domain/models';
 import { addDaysIso, todayDateIso } from '../../domain/models';
 import type { AnimalSaveDraft } from '../../domain/animalConflicts';
@@ -397,5 +398,38 @@ describe('AnimalEditorModal withdrawal hold', () => {
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
     expect(onSave).not.toHaveBeenCalled();
     expect((screen.getByLabelText('Animal Name *') as HTMLInputElement).value).toBe('Willow');
+  });
+});
+
+describe('AnimalEditorSexAndStatusFields', () => {
+  it('ties a sex-change refusal message to the sex group', () => {
+    render(
+      <AnimalEditorSexAndStatusFields
+        baseId="editor"
+        sex="Female"
+        setSex={() => undefined}
+        forcedSex={undefined}
+        speciesProfile={speciesProfile}
+        sexChangeMismatchError="Cannot change sex while offspring are linked."
+        setSubmitGuardError={() => undefined}
+        status="Active"
+        setStatus={() => undefined}
+        setArchived={() => undefined}
+        setForSale={() => undefined}
+        setPendingWithdrawalWarning={() => undefined}
+        setPendingCapacityWarning={() => undefined}
+        soldDateIso=""
+        setSoldDateIso={() => undefined}
+        deceasedDateIso=""
+        setDeceasedDateIso={() => undefined}
+      />
+    );
+
+    const group = screen.getByRole('group', { name: /^Sex/ });
+    const errorId = group.getAttribute('aria-describedby');
+    expect(errorId).toBeTruthy();
+    expect(document.getElementById(errorId!)?.textContent).toContain(
+      'Cannot change sex while offspring are linked.'
+    );
   });
 });
