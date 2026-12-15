@@ -38,6 +38,7 @@ import {
 } from './usePhotoCache';
 
 import { useCallback, useMemo } from 'react';
+import { loadOffThreadWorkerClient, loadSyncAndExports } from './slicePorts';
 
 export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
   const {
@@ -77,7 +78,7 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
         if (!currentSnapshot) return;
         try {
           invalidateSpeciesSelectorCache();
-          const { parseWorkspaceBackupJsonWithStamp } = await import('../../domain/syncAndExports');
+          const { parseWorkspaceBackupJsonWithStamp } = await loadSyncAndExports();
           // A replace owns the whole workspace, so an empty field in the backup must stay empty.
           // Passing the current settings as the fallback lent the old barn's breeder name to the
           // restored one, and the next pedigree or certificate printed a name the backup never held.
@@ -128,7 +129,7 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
         if (!currentSnapshot) return;
         try {
           invalidateSpeciesSelectorCache();
-          const { parseBackupArchiveOffThread } = await import('../../storage/offThreadWorkerClient');
+          const { parseBackupArchiveOffThread } = await loadOffThreadWorkerClient();
           const parsed = await parseBackupArchiveOffThread(
             bytes,
             fileName,

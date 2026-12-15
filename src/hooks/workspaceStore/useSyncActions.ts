@@ -76,7 +76,7 @@ import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import type { SyncConflictEntry } from '../../domain/syncOutbox';
 import type { StorageAdapter } from '../../storage/storageAdapter';
-import type { SliceCorePorts } from './slicePorts';
+import { loadBackupVault, loadSyncAndExports, type SliceCorePorts } from './slicePorts';
 
 export interface SyncActionsDeps extends SliceCorePorts {
   adapterRef: MutableRefObject<StorageAdapter | null>;
@@ -377,10 +377,7 @@ export function useSyncActions(deps: SyncActionsDeps) {
     try {
       const hydrated = await hydrateSnapshotForExport(snapshot);
       const [{ buildVerifiedPreUpgradeJsonBackup }, { formatTimestampedBackupSlug }] =
-        await Promise.all([
-          import('../../domain/backupVault'),
-          import('../../domain/syncAndExports'),
-        ]);
+        await Promise.all([loadBackupVault(), loadSyncAndExports()]);
       const { jsonText, verification } = buildVerifiedPreUpgradeJsonBackup(
         hydrated,
         CURRENT_APP_VERSION
@@ -514,7 +511,7 @@ export function useSyncActions(deps: SyncActionsDeps) {
           invalidateSpeciesSelectorCache();
           const [loaded, { mergeRestoredBundleIntoSnapshot }] = await Promise.all([
             loadOpfsColdBundle(coldKey, freshBase.settings),
-            import('../../domain/backupVault'),
+            loadBackupVault(),
           ]);
           if (!loaded) {
             notify('The offloaded animals could not be loaded or verified.');
