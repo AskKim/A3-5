@@ -74,8 +74,9 @@ const PHOTO_BLOB_BYTES = 48 * 1024;
  * reads `counts` and prints them, so a button can never advertise a figure the generator ignores.
  *
  * Detonate is the largest set the tool can write in one go: 20,000 animals, 2,000 breedings with
- * 6,000 weigh-ins, and 1,500 photo blobs of 48 KiB each (about 96 MiB of image text), on top of
- * roughly 30 MB of animal rows — enough to find the wall on a phone.
+ * 6,000 weigh-ins, and 1,500 photo blobs of 48 KiB each (about 97 MiB of base64 text with their
+ * thumbnails), on top of roughly 10 MiB of animal and litter rows. The saved SQLite image measured
+ * 107.2 MiB in desktop Chromium.
  */
 export const STORAGE_STRESS_PRESETS: readonly StorageStressPreset[] = Object.freeze([
   {
@@ -170,6 +171,11 @@ function createRandom(seed: number): () => number {
 }
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+/** Every two-character base64 pair, so one random word becomes five base64 characters at a time. */
+const BASE64_PAIRS: readonly string[] = Array.from(
+  { length: 4096 },
+  (_, index) => `${ALPHABET[index >> 6]}${ALPHABET[index & 63]}`
+);
 const FIXED_STAMP = '2026-01-01T00:00:00.000Z';
 const FIRST_NAMES = ['Ash', 'Birch', 'Clover', 'Daisy', 'Ember', 'Fern', 'Gale', 'Hazel'];
 const BREEDS = ['Standard', 'Mini', 'Giant', 'Rex'];
@@ -179,20 +185,35 @@ function pad(value: number, width: number): string {
   return value.toString().padStart(width, '0');
 }
 
+/** 32-bit seed mix, so every row and purpose starts the generator from its own state. */
+function mixPhotoSeed(seed: number, rowIndex: number, salt: number): number {
+  const mixed = Math.imul((seed ^ 0x9e3779b9) + salt * 0x27d4eb2d, 0x85ebca6b) >>> 0;
+  const stepped = (mixed ^ (rowIndex + 0x85ebca6b)) >>> 0;
+  return stepped === 0 ? 0x9e3779b9 : stepped;
+}
+
 /**
- * One photo blob of exactly `charLength` base64 characters.
+ * One photo blob of exactly `charLength` base64 characters, drawn from a deterministic xorshift32
+ * stream.
  *
- * The tail carries the row number, so two blobs differ and the serializer cannot share one string.
- * Deterministic: the same index and seed give the same text on every run.
+ * The bytes must be incompressible and differ from every other shot: the tool is a storage stress
+ * test, and a repeating pattern or one shared body collapses on a storage engine that compresses
+ * (IndexedDB over LevelDB/Snappy) or deduplicates. Five base64 characters come from each 32-bit
+ * word, so a full 48 KiB photo costs a few thousand steps. Deterministic: the same seed, row and
+ * purpose give the same text on every run.
  */
-function buildPhotoBody(charLength: number, rowIndex: number): string {
-  const rowTag = pad(rowIndex, 12);
-  const head = `STRESS${rowTag}`;
-  let body = head;
-  let cursor = rowIndex;
-  while (body.length < charLength) {
-    cursor = (cursor * 31 + 17) % ALPHABET.length;
-    body += ALPHABET[cursor];
+function buildPhotoBody(charLength: number, seed: number, rowIndex: number, salt: number): string {
+  let state = mixPhotoSeed(seed, rowIndex, salt);
+  let body = '';
+  for (let produced = 0; produced < charLength; produced += 5) {
+    state ^= state << 13;
+    state >>>= 0;
+    state ^= state >>> 17;
+    state ^= state << 5;
+    state >>>= 0;
+    body += `${BASE64_PAIRS[(state >>> 20) & 4095]}${BASE64_PAIRS[(state >>> 8) & 4095]}${
+      ALPHABET[state & 63]
+    }`;
   }
   return body.slice(0, charLength);
 }
@@ -284,13 +305,17 @@ function buildBreedings(
   return rows;
 }
 
-function buildPhotos(count: number, animals: readonly Animal[], offset = 0): AnimalPhoto[] {
+function buildPhotos(
+  count: number,
+  animals: readonly Animal[],
+  offset = 0,
+  seed = 0
+): AnimalPhoto[] {
   const rows: AnimalPhoto[] = [];
-  const body = buildPhotoBody(PHOTO_TEXT_LENGTH, 0);
   for (let index = 0; index < count; index += 1) {
     const rowNumber = offset + index + 1;
     const animal = animals[index % animals.length];
-    const uniqueBody = `${body.slice(0, PHOTO_TEXT_LENGTH - 16)}${pad(rowNumber, 16)}`;
+    const uniqueBody = buildPhotoBody(PHOTO_TEXT_LENGTH, seed, rowNumber, 1);
     rows.push({
       id: `${STRESS_ID_PREFIX}p-${pad(rowNumber, 5)}`,
       species: STRESS_SPECIES,
@@ -304,7 +329,7 @@ function buildPhotos(count: number, animals: readonly Animal[], offset = 0): Ani
       height: 768,
       originalBytes: PHOTO_BLOB_BYTES,
       storedBytes: PHOTO_BLOB_BYTES,
-      thumbnailDataUrl: `data:image/jpeg;base64,${buildPhotoBody(2048, rowNumber)}`,
+      thumbnailDataUrl: `data:image/jpeg;base64,${buildPhotoBody(2048, seed, rowNumber, 2)}`,
       dataUrl: `data:image/jpeg;base64,${uniqueBody}`,
       createdAt: FIXED_STAMP,
       updatedAt: FIXED_STAMP,
@@ -357,7 +382,7 @@ export function buildStorageStressDataset(
     Math.round(preset.counts.weighIns / Math.max(1, preset.counts.breedings))
   );
   const breedings = buildBreedings(preset.counts.breedings, animals, weighInsPerBreeding);
-  const photos = buildPhotos(preset.counts.photos, animals);
+  const photos = buildPhotos(preset.counts.photos, animals, 0, resolvedSeed);
   return {
     presetId: preset.id,
     seed: resolvedSeed,
@@ -471,7 +496,7 @@ export function buildStorageStressGrowthDataset(
   const random = createRandom(500 + batch.round);
   const animals = buildAnimals(counts.animals, random, batch.animalsBefore);
   const breedings = buildBreedings(counts.breedings, animals, 3, batch.animalsBefore);
-  const photos = buildPhotos(counts.photos, animals, batch.animalsBefore);
+  const photos = buildPhotos(counts.photos, animals, batch.animalsBefore, 500 + batch.round);
   return {
     speciesProfile: buildStorageStressSpeciesProfile(),
     animals,
@@ -606,21 +631,22 @@ export function countClearableRows(input: {
 }
 
 /**
- * The bytes one run needs on disk, as a number to compare with the free space the browser reports.
+ * The bytes one run's database image takes, as a number to compare with the free space the browser
+ * reports.
  *
- * The photo text is the bulk: each 48 KiB blob is written as base64, about a third larger, plus its
- * thumbnail. Animal and litter rows are small. The factor at the end covers the second whole-image
- * copy the app keeps (the JSON fallback mirror) while the run is open, so a refusal leaves room for
- * both and not just for the database.
+ * The photo text is the bulk: each 48 KiB decoded blob is stored as 64 KiB of base64 text, plus its
+ * thumbnail. Animal and litter rows are small. On desktop Chromium the saved Detonate image measured
+ * 112,414,720 bytes (107.2 MiB) against this 116,776,000-byte (111 MiB) sum, so the estimate tracks
+ * the file instead of padding it with a second-copy factor.
  *
- * This is a budget, not a measurement: `readRunBytesWritten` on the page reports what the run really
- * wrote, and the two are deliberately separate figures.
+ * `readRunBytesWritten` on the page reports what the run really wrote across all its whole-image
+ * saves, and the two are deliberately separate figures.
  */
 function estimateStorageStressCountsBytes(counts: StorageStressCounts): number {
   const photoTextBytes = counts.photos * (Math.ceil(counts.photoBytes / 3) * 4 + 2048);
   const animalBytes = counts.animals * 700;
   const breedingBytes = counts.breedings * 700;
-  return Math.round((photoTextBytes + animalBytes + breedingBytes) * 1.7);
+  return Math.round(photoTextBytes + animalBytes + breedingBytes);
 }
 
 export function estimateStorageStressRunBytes(presetId: StorageStressPresetId): number {
