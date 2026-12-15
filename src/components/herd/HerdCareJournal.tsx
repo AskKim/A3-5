@@ -163,13 +163,16 @@ export function HerdCareJournal({
   const journalEntryLabel = `${activeAnimalLogs.length} ${
     activeAnimalLogs.length === 1 ? 'entry' : 'entries'
   }`;
-  const showLegsEnabled = isAppRouteEnabled('shows') || isAppRouteEnabled('e-legs');
+  const showsEnabled = isAppRouteEnabled('shows');
+  const careLogTypes = showsEnabled
+    ? CARE_LOG_TYPES
+    : CARE_LOG_TYPES.filter((type) => type !== 'Show / Leg');
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-semibold">
-            {showLegsEnabled ? 'Weights, Show Legs & Care Journal' : 'Weights & Care Journal'} (
+            {showsEnabled ? 'Weights, Show Legs & Care Journal' : 'Weights & Care Journal'} (
             {journalEntryLabel})
           </h3>
         </div>
@@ -236,7 +239,7 @@ export function HerdCareJournal({
               onChange={(e) => setLogType(e.target.value as CareLogType)}
               className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
             >
-              {CARE_LOG_TYPES.map((t) => (
+              {careLogTypes.map((t) => (
                 <option key={t} value={t}>
                   {t}
                 </option>
@@ -296,7 +299,7 @@ export function HerdCareJournal({
               onChange={(e) => setLogTitle(e.target.value)}
               className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
             />
-            {showLegsEnabled && (
+            {showsEnabled && (
               <div className="flex flex-wrap items-center gap-2 px-2">
                 <button
                   type="button"
@@ -321,7 +324,7 @@ export function HerdCareJournal({
               </div>
             )}
           </div>
-          {showLegsEnabled && (
+          {showsEnabled && (
             <ActionNotice notice={showLegNotice.notice} onDismiss={showLegNotice.dismiss} />
           )}
           <input

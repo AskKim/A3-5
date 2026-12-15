@@ -368,12 +368,21 @@ describe('AnimalProfileView — the care journal heading counts its entries', ()
     ).toBeTruthy();
   });
 
-  it('names show legs in the heading when e-legs is enabled', () => {
-    setSandboxModuleOverride('e-legs', 'active');
+  it('names show legs in the heading when Shows is enabled', () => {
+    setSandboxModuleOverride('shows', 'active');
     renderView({ activeAnimalLogs: [makeCareLog('a-willow-log-1')] });
 
     expect(
       screen.getByRole('heading', { name: 'Weights, Show Legs & Care Journal (1 entry)' })
+    ).toBeTruthy();
+  });
+
+  it('keeps show legs out of the heading when only E-Legs is enabled', () => {
+    setSandboxModuleOverride('e-legs', 'active');
+    renderView({ activeAnimalLogs: [makeCareLog('a-willow-log-1')] });
+
+    expect(
+      screen.getByRole('heading', { name: 'Weights & Care Journal (1 entry)' })
     ).toBeTruthy();
   });
 });
