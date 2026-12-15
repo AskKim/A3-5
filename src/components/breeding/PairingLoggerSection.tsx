@@ -140,6 +140,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
     getSandboxModuleOverrides
   );
   const geneticsOn = isModulePanelOn('genetics');
+  const economicsOn = isModulePanelOn('economics');
   const quickSireBlank = quickSireName.trim() === '';
   const quickDamBlank = quickDamName.trim() === '';
   const hasSire = usingQuickSire ? !quickSireBlank : sireId !== '';
@@ -441,51 +442,53 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4">
-            <div>
-              <label
-                htmlFor={`${baseId}-fee-direction`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-              >
-                Stud / Service Fee (Optional)
-              </label>
-              <select
-                id={`${baseId}-fee-direction`}
-                aria-label="Stud or service fee direction"
-                value={serviceFeeDirection}
-                onChange={(e) => setServiceFeeDirection(e.target.value as ServiceFeeDirection)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
-              >
-                <option value="none">No Stud / Service Fee</option>
-                <option value="earned">Stud Fee Earned (My {speciesProfile.maleLabel})</option>
-                <option value="paid">
-                  Service Fee Paid (Outside {speciesProfile.maleLabel})
-                </option>
-              </select>
-            </div>
-
-            {serviceFeeDirection !== 'none' && (
+          {economicsOn && (
+            <div className="grid grid-cols-1 gap-4">
               <div>
                 <label
-                  htmlFor={`${baseId}-fee-amount`}
+                  htmlFor={`${baseId}-fee-direction`}
                   className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
                 >
-                  Fee Amount ({resolvedCurrency})
+                  Stud / Service Fee (Optional)
                 </label>
-                <input
-                  id={`${baseId}-fee-amount`}
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  placeholder="0.00"
-                  value={serviceFeeInput}
-                  onChange={(e) => setServiceFeeInput(e.target.value)}
-                  onFocus={(e) => e.currentTarget.select()}
-                  className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
-                />
+                <select
+                  id={`${baseId}-fee-direction`}
+                  aria-label="Stud or service fee direction"
+                  value={serviceFeeDirection}
+                  onChange={(e) => setServiceFeeDirection(e.target.value as ServiceFeeDirection)}
+                  className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                >
+                  <option value="none">No Stud / Service Fee</option>
+                  <option value="earned">Stud Fee Earned (My {speciesProfile.maleLabel})</option>
+                  <option value="paid">
+                    Service Fee Paid (Outside {speciesProfile.maleLabel})
+                  </option>
+                </select>
               </div>
-            )}
-          </div>
+
+              {serviceFeeDirection !== 'none' && (
+                <div>
+                  <label
+                    htmlFor={`${baseId}-fee-amount`}
+                    className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                  >
+                    Fee Amount ({resolvedCurrency})
+                  </label>
+                  <input
+                    id={`${baseId}-fee-amount`}
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    placeholder="0.00"
+                    value={serviceFeeInput}
+                    onChange={(e) => setServiceFeeInput(e.target.value)}
+                    onFocus={(e) => e.currentTarget.select()}
+                    className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
+                  />
+                </div>
+              )}
+            </div>
+          )}
 
           <input
             type="text"
