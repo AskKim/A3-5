@@ -545,6 +545,19 @@ describe('SettingsAndSyncScreen logo handling', () => {
 });
 
 describe('SettingsAndSyncScreen calendar connection', () => {
+  it('says plainly that the alarm rings only after import or Google Calendar connection', () => {
+    renderScreen();
+    openSection('Calendar & Alarms');
+
+    expect(
+      screen.getByText(
+        /the app makes a calendar event with an alarm\. The alarm rings only once you import the file or connect Google Calendar\./
+      )
+    ).toBeTruthy();
+    expect(screen.getByLabelText('Calendar event with an alarm')).toBeTruthy();
+    expect(screen.queryByText(/Include alarm notifications/)).toBeNull();
+  });
+
   it('switches the delivery mode and alarm lead times silently', () => {
     const { onUpdateSettings } = renderScreen();
     openSection('Calendar & Alarms');
