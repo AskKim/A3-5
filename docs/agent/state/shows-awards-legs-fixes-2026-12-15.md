@@ -44,9 +44,9 @@ Findings 8, 9, 10, 11 and 14 were left untouched as briefed.
 
 - `npx tsc --noEmit` — exit 0.
 - `npm run build` — exit 0.
-- `npm run verify:chunks` — PASS: 108 chunks, 622 static edges, 0 distinct cycles; largest code
-  chunk 372 KiB (`index-ChIR0dQy.js`); precache 128 entries / 4421 KiB; boot 25 chunks /
-  1206 KiB. Budgets and ceilings were not changed.
+- `npm run verify:chunks` — PASS on the keeper build at base `/`: 108 chunks, 622 static
+  edges, 0 distinct cycles; largest code chunk 372 KiB (`index-DxYZ0A_7.js`); precache 128
+  entries / 4421 KiB; boot 25 chunks / 1206 KiB. Budgets and ceilings were not changed.
 - `npm run verify:gates` — PASS after regenerating `KNOWLEDGE_BASE.md`,
   `docs/agent/rules/AGENT_READING_MAP.md` and refreshing the rules receipt.
 - Focused tests, after the fix: 214 passed across 16 files. Red first: findings 1–5 and 7 gave
@@ -148,8 +148,8 @@ Under [`docs/agent/state/shows-awards-legs-fixes-2026-12-15/`](./shows-awards-le
 - **Proof commands:** focused run was
   `npx vitest run <16 changed test files>` (red first 13 failed / 72 passed across 8 files
   for findings 1–5,7 and 4 failing tests for finding 6; green 214 passed across 16 files);
-  `npx tsc --noEmit` exit 0; `npm run build` exit 0; `npm run verify:chunks` PASS (108 chunks,
-  622 edges, 0 cycles); `npm run verify:gates` PASS.
+  `npx tsc --noEmit` exit 0; `npm run build` exit 0; `npm run verify:chunks` PASS on the keeper build at base `/` (108 chunks,
+  622 edges, 0 cycles, largest code chunk 372 KiB); `npm run verify:gates` PASS.
 - **Next exact step:** merge `origin/main`, commit the wire entry and landed line in that
   merge commit, run `npm run land`, then record the landed tip in this page and the findings
   rows.
