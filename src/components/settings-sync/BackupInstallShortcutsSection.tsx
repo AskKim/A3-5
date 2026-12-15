@@ -70,6 +70,21 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
   const { baseId, canPromptInstall, cloudFoldersEnabled, onOpenHealthReference, onOpenImportExportHub, openAndroidReleases, peerSyncModuleEnabled, promptInstall, smartInstallEnv, snapshot, subunitOpen, toggleSubunit, totalVaultCount } = props;
   const desktopTauriShell = isDesktopTauriShell();
   const [tapLine, setTapLine] = useState<string | null>(null);
+  const shortcutEntries: ReadonlyArray<{ key: string; label: string; route?: string }> = [
+    { key: 'H', label: 'All Species Home', route: 'home' },
+    { key: 'D', label: 'Species Dashboard', route: 'dashboard' },
+    { key: 'R', label: 'Herd Registry', route: 'herd' },
+    { key: 'B', label: 'Breeding Lab', route: 'breeding' },
+    { key: 'P', label: 'Pedigree Explorer', route: 'pedigree' },
+    { key: 'G', label: "Judge's Notebook", route: 'judge' },
+    { key: 'O', label: 'Reports', route: 'reports' },
+    { key: 'I', label: 'Import/Export Hub', route: 'importExport' },
+    { key: 'S', label: 'Settings', route: 'settings' },
+    { key: '?', label: 'Shortcuts Help' },
+  ];
+  const visibleShortcutEntries = shortcutEntries.filter(
+    (entry) => entry.route === undefined || isAppRouteEnabled(entry.route)
+  );
 
   return (
     <>
@@ -96,7 +111,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                     </h2>
                     <span className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">
                       {totalVaultCount} vault snapshot{totalVaultCount === 1 ? '' : 's'}
-                      {smartInstallEnv.kind !== 'hidden' && !desktopTauriShell ? ' · Install available' : ''} · 10 shortcuts
+                      {smartInstallEnv.kind !== 'hidden' && !desktopTauriShell ? ' · Install available' : ''} · {visibleShortcutEntries.length} shortcuts
                     </span>
                   </div>
                   <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
@@ -277,18 +292,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                       </span>
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                      {[
-                        { key: 'H', label: 'All Species Home' },
-                        { key: 'D', label: 'Species Dashboard' },
-                        { key: 'R', label: 'Herd Registry' },
-                        { key: 'B', label: 'Breeding Lab' },
-                        { key: 'P', label: 'Pedigree Explorer' },
-                        { key: 'G', label: "Judge's Notebook" },
-                        { key: 'O', label: 'Reports' },
-                        { key: 'I', label: 'Import/Export Hub' },
-                        { key: 'S', label: 'Settings' },
-                        { key: '?', label: 'Shortcuts Help' },
-                      ].map((item) => (
+                      {visibleShortcutEntries.map((item) => (
                         <div
                           key={item.key}
                           className="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"

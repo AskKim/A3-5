@@ -54,7 +54,7 @@ import { computeZoomAnchor, computeZoomScrollTargets } from '@features/viewport/
 const FounderAndHeritabilityPanel = lazyNamedRoute<
   ComponentProps<typeof import('./../FounderAndHeritabilityPanel')['FounderAndHeritabilityPanel']>
 >(() => import('./../FounderAndHeritabilityPanel'), 'FounderAndHeritabilityPanel', 'Founder Analytics');
-import { clampTreeZoom, resolveOpeningTreeZoom } from './pedigreeTypes';
+import { clampTreeZoom, resolveOpeningTreeScroll, resolveOpeningTreeZoom } from './pedigreeTypes';
 import type { PedigreeScreenProps } from './pedigreeTypes';
 
 /**
@@ -934,28 +934,6 @@ export function usePedigreeScreenBindings({
 
   const prevSubjectIdRef = useRef<string | null>(subject?.id ?? null);
   const hasAutoFittedRef = useRef(false);
-  useEffect(() => {
-    const nextId = subject?.id ?? null;
-    const subjectChanged = prevSubjectIdRef.current !== nextId;
-    if (!nextId) {
-      prevSubjectIdRef.current = null;
-      hasAutoFittedRef.current = false;
-      return;
-    }
-    if (!subjectChanged && hasAutoFittedRef.current) return;
-    prevSubjectIdRef.current = nextId;
-
-    const viewport = viewportRef.current;
-    if (viewport && viewport.clientWidth > 0 && canvasDimsRef.current.width > 0) {
-      hasAutoFittedRef.current = true;
-      const openingZoom = resolveOpeningTreeZoom(viewport.clientWidth, canvasDimsRef.current.width);
-      applyVisualZoomFrame(openingZoom, 0, 0);
-      setZoom(Math.round(openingZoom * 1000) / 1000);
-    } else if (subjectChanged) {
-      applyVisualZoomFrame(1, 0, 0);
-      setZoom(1);
-    }
-  }, [subject?.id, applyVisualZoomFrame]);
 
   const handleFitTreeWidth = () => {
     const viewport = viewportRef.current;
@@ -1163,6 +1141,49 @@ export function usePedigreeScreenBindings({
   ]);
 
   canvasDimsRef.current = { width: canvasWidth, height: canvasHeight };
+
+  useEffect(() => {
+    const nextId = subject?.id ?? null;
+    const subjectChanged = prevSubjectIdRef.current !== nextId;
+    if (!nextId) {
+      prevSubjectIdRef.current = null;
+      hasAutoFittedRef.current = false;
+      return;
+    }
+    if (!subjectChanged && hasAutoFittedRef.current) return;
+    prevSubjectIdRef.current = nextId;
+
+    const viewport = viewportRef.current;
+    if (viewport && viewport.clientWidth > 0 && canvasDimsRef.current.width > 0) {
+      hasAutoFittedRef.current = true;
+      const openingZoom = resolveOpeningTreeZoom(viewport.clientWidth, canvasDimsRef.current.width);
+      const subjectNode = nodeCoords.get('0:0');
+      const openingScroll = resolveOpeningTreeScroll({
+        viewportWidth: viewport.clientWidth,
+        viewportHeight: viewport.clientHeight,
+        canvasWidth,
+        canvasHeight,
+        zoom: openingZoom,
+        subjectX: subjectNode?.x ?? 0,
+        subjectY: subjectNode?.y ?? 0,
+        cardWidth,
+        cardHeight,
+      });
+      applyVisualZoomFrame(openingZoom, openingScroll.scrollLeft, openingScroll.scrollTop);
+      setZoom(Math.round(openingZoom * 1000) / 1000);
+    } else if (subjectChanged) {
+      applyVisualZoomFrame(1, 0, 0);
+      setZoom(1);
+    }
+  }, [
+    subject?.id,
+    applyVisualZoomFrame,
+    nodeCoords,
+    canvasWidth,
+    canvasHeight,
+    cardWidth,
+    cardHeight,
+  ]);
 
   useEffect(() => {
     zoomRef.current = zoom;

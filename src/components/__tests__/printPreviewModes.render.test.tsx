@@ -414,6 +414,27 @@ describe('PrintPreviewModal file doors', () => {
   });
 });
 
+describe('PrintPreviewModal phone toolbar', () => {
+  it('wraps the toolbar buttons on a phone so Save PDF and Print stay inside the screen', () => {
+    render(<ModalHarness modalProps={{ onDownloadPdf: vi.fn(async () => undefined) }} />);
+
+    const savePdf = screen.getByRole('button', { name: 'Save PDF' });
+    const printButton = screen.getByRole('button', { name: 'Print' });
+    const row = savePdf.parentElement as HTMLElement;
+    expect(printButton.parentElement).toBe(row);
+
+    const rowClasses = row.className.split(/\s+/);
+    expect(rowClasses).toContain('flex-wrap');
+    expect(rowClasses).toContain('sm:flex-nowrap');
+    expect(rowClasses).not.toContain('w-max');
+
+    const strip = row.parentElement as HTMLElement;
+    const stripClasses = strip.className.split(/\s+/);
+    expect(stripClasses).not.toContain('overflow-x-auto');
+    expect(stripClasses).toContain('sm:overflow-x-auto');
+  });
+});
+
 describe('PrintPreviewModal copy summary failures', () => {
   it('logs the clipboard error and tells the owner what to use instead', async () => {
     mocks.copyTextWithFallback.mockRejectedValueOnce(new Error('clipboard locked'));

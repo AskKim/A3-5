@@ -158,3 +158,22 @@ describe('first run and the deep-linked routes', () => {
     expect(mocks.setRoute).toHaveBeenCalledWith('home');
   });
 });
+
+describe('shell skip link', () => {
+  for (const routeName of DEEP_LINKABLE_ROUTE_NAMES.filter((name) => isAppRouteEnabled(name))) {
+    it(`is the first Tab stop and focuses main on ${routeName}`, () => {
+      mocks.route = routeName as WorkspaceRoute;
+      const { unmount } = render(<App />);
+      const skip = screen.getByRole('link', { name: 'Skip to main content' });
+      const firstFocusable = document.querySelector(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      expect(firstFocusable).toBe(skip);
+
+      skip.focus();
+      fireEvent.click(skip);
+      expect(document.activeElement).toBe(document.getElementById('main-content'));
+      unmount();
+    });
+  }
+});
