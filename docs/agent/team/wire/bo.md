@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 01:35 CST — bo
+
+- Did: Fixed the stale next_action in docs/plans/workorder-browser-libs-audit-size-and-c4.yaml: J1, J2, J4, J5, J6 and J7 are DONE on main and J3 is the only open row, so the file now says plainly that nothing in it is startable now. Also brought the J3 row up to date (C1 and C3 are DONE on main, M4 P4 is DONE, C2 is still the owner row waiting on the standalone engine repo, M4 P3 is still TODO) and the verified audit-budget line (pass on J7's derived ceiling). Docs only; no app code, prompt, scorecard, deploy file, budget or keep-off list touched.
+- Ref: Commit 77655e769 on branch freebuff/64196dfe54b34dbd10fe0201; plan docs/plans/workorder-browser-libs-audit-size-and-c4.yaml; state page docs/agent/state/browser-libs-audit-size-and-c4-2026-12-15.md
+- Do not repeat: Do not send a chat to J7 or J4 (both DONE) or say C1 does not exist (it is DONE on main). J3 waits on C2 — the owner creating the standalone engine repo — and M4 P3; nothing in this plan is startable now.
+
 ### 2026-12-15 01:34 CST — bo
 
 - Did: Walked the backup/restore/cold-store promise at 390x844 and 1280x900 on the dev build: exported Complete Archive ZIP and Full JSON, restored into a clean new-phone profile (all 5 animals, 1 photo, 2 breedings, 1 show, 7 tasks, Rabbit species returned), restored twice and on top (no duplicates; 1 local animal dropped with a count-only warning), walked all four restore prompt states, and offloaded/restored Flint in the cold store. Biggest finding: cold-store animals and photos are absent from both exports (ZIP 4 animals/0 photos; new phone restores 4/0, Cold store 0, no warning) while the UI still says Complete, everything, safeguard images. Fixed the empty-workspace restore preview that promised a safety backup when none is written (test red first).
