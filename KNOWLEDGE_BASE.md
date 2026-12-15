@@ -121,22 +121,22 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 722 TypeScript/TSX/CSS files, 245,561 lines.
-- **Tests:** 735 test files, 200,683 lines, run by Vitest.
+- **Source files:** 722 TypeScript/TSX/CSS files, 245,711 lines.
+- **Tests:** 735 test files, 200,942 lines, run by Vitest.
 - **Module split:** 722 non-test modules — 78 reusable framework modules (engine, features, reusable utils) and 644 content-specific modules.
 - **npm scripts:** 126 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 300 | 101,627 |
-| `src/domain/` | 170 | 73,640 |
-| `src/storage/` | 48 | 21,923 |
+| `src/components/` | 300 | 101,689 |
+| `src/domain/` | 170 | 73,703 |
+| `src/storage/` | 48 | 21,945 |
 | `src/hooks/` | 67 | 18,121 |
 | `src/engine/` | 42 | 12,567 |
 | `src/app/` | 53 | 6,794 |
 | `src/utils/` | 14 | 4,216 |
 | `src/features/` | 22 | 2,644 |
-| `src/App.tsx/` | 1 | 1,567 |
+| `src/App.tsx/` | 1 | 1,570 |
 | `src/native/` | 1 | 1,300 |
 | `src/index.css/` | 1 | 653 |
 | `src/sw.ts/` | 1 | 396 |
@@ -1573,7 +1573,7 @@ usually a scar.
 | 2026-12-14 | The V3 gate is a friend importing their own herd through the CSV path, using the app for a day without a dead end, and getting their data out and in whole. CSV in and CSV out work fully at V3. The Evans and Everbreed (Hutch) imports move to after V3 and before V4, in a gap to be kept short, and no Evans or Everbreed import is claimed to work until a real export file from that service has been run through it. |
 | 2026-12-13 | The saved database has exactly one owner, `src/storage/databaseStore.ts`, and one save path. Every read and every save of the database image goes through it, and no caller keeps its own copy. The image lives in OPFS under `/db/pedigree_master.sqlite`. Where OPFS or `createWritable` is missing, the same interface writes the same image to the IndexedDB key the app already used, and the device card names the lane in use. A save writes, reads the file back and compares it byte for byte before the app reports it saved; a save that does not hold restores the previous bytes and raises a named error. A reset clears `/db` only and never the OPFS root, `/tmp`, `/backups` or `/cold`. One `storage` change event follows every committed write and every clear. An existing IndexedDB copy is copied into `/db` once and compared byte for byte; the old copy is left in place, unread, until a verified migration has run, and a second open sees the marker and changes nothing. The rule is the lane choice and the one owner; the code depends on both. |
 | 2026-12-13 | The dev preview's `precacheKiB` ceiling in `scripts/chunk-budget.json` rises from 4438 to 4439, and the whole of that KiB is `src/storage/coldStoreMigration.ts`. `vite.config.ts` puts that migrator in the `speciesMigration` chunk on purpose: the chunk is lazy, but it is precached because startup reaches it by `await import()` and an offline start must run the one-time migration. Measured on the deploy's own build (Node 22, `--base /A3-5/`, `DEV_PAGES_REPO` naming this repo): the migrator adds 1,741 bytes of minified code to that chunk and one KiB to the precache total, 4439 against the recorded 4438. The rename itself is net negative and moves no ceiling; `precacheEntries` stays 134, `chunkCount` stays 118 and the boot block is untouched. |
-| 2026-12-13 | The `admin` cluster compiles ON for the owner's dev preview build and OFF for a keeper build: `MODULE_STATUS.admin` in `src/app/moduleHiderIds.ts` is compiled from one repository proof, `isDevPreviewRepo()`, so the dev preview opens Admin (build stamp, queue) and a keeper build has no Admin page, no launcher and no stamp. The Storage Stress page that older notes attached to this cluster is not in the tree: it lives only in an unmerged pull request, so no build here opens it. The dev preview carries a 4 KiB boot allowance, recorded beside its own measured totals in the `devPreview` block of `scripts/chunk-budget.json`, and it never raises a keeper number or the boot chunk count. |
+| 2026-12-13 | The `admin` cluster compiles ON for the owner's dev preview build and OFF for a keeper build: `MODULE_STATUS.admin` in `src/app/moduleHiderIds.ts` is compiled from one repository proof, `isDevPreviewRepo()`, so the dev preview opens Admin (build stamp, queue) and a keeper build has no Admin page, no launcher and no stamp. The Storage Stress page now lives in `src/components/StorageStressPage.tsx` and opens from the Admin room, so the dev preview carries it alongside the build stamp and queue while a keeper build still omits it with the room. The dev preview carries a 4 KiB boot allowance, recorded beside its own measured totals in the `devPreview` block of `scripts/chunk-budget.json`, and it never raises a keeper number or the boot chunk count. |
 | 2026-12-13 | Photos are gated by device tier, never by which browser it is: a weak device keeps fewer or smaller photos and is told why, so the app stays usable on an old barn phone. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
