@@ -85,7 +85,7 @@ describe('binder — printable human-readable species binders & automatic ZIP in
     expect(html).toContain('Cedar Ridge Workspace');
     expect(html).toContain('Breeder B.');
     expect(html).toContain('Kilograms (kg)');
-    expect(html).toContain('inherited from Workspace Settings');
+    expect(html).toContain('inherited from App Settings');
     expect(html).toContain('4.50 kg');
     expect(html).toContain('4 Generations (inherited default)');
     expect(html).toContain('Breeder Truthfulness Acknowledgment &amp; Herd Transfer Certification');

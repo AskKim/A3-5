@@ -99,7 +99,7 @@ describe('ImportCommitSection — the merge button counts only what it will prin
     renderSection({ animals: [makeAnimal('a-import-1'), makeAnimal('a-import-2')] });
 
     const button = screen.getByRole('button', { name: /Merge 2 Animals/ });
-    expect(button.textContent).toBe('Merge 2 Animals Into Workspace');
+    expect(button.textContent).toBe('Merge 2 Animals Into This App');
     expect(button.textContent).not.toMatch(/0 Records/);
   });
 
@@ -111,7 +111,7 @@ describe('ImportCommitSection — the merge button counts only what it will prin
     });
 
     expect(screen.getByRole('button', { name: /Merge 1 Animals/ }).textContent).toBe(
-      'Merge 1 Animals & 3 Records Into Workspace'
+      'Merge 1 Animals & 3 Records Into This App'
     );
   });
 });

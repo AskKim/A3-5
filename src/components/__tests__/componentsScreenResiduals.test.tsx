@@ -259,7 +259,7 @@ describe('GettingStartedScreen residuals', () => {
     const { onComplete } = renderScreen();
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
     fireEvent.click(screen.getByRole('button', { name: /Back/i }));
-    expect(screen.getByText(/Name your workspace/i)).toBeTruthy();
+    expect(screen.getByText(/Name your farm/i)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
     // Step 2 refuses to continue until a species is ticked; pick one if the default has not landed.

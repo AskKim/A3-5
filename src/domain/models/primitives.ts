@@ -169,7 +169,7 @@ export type OwnershipType = 'Owned' | 'Reference' | 'Outside';
 
 /** Ownership options with UI labels. */
 export const OWNERSHIP_TYPES: ReadonlyArray<{ value: OwnershipType; label: string }> = [
-  { value: 'Owned', label: 'Owned in My Workspace' },
+  { value: 'Owned', label: 'Owned in My Farm' },
   { value: 'Reference', label: 'Pedigree Reference' },
   { value: 'Outside', label: 'Outside Stock' },
 ];

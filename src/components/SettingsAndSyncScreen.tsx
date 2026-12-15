@@ -314,7 +314,7 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
               className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-2 hover:opacity-95 shadow-xs transition-opacity"
             >
               <Save className="w-4 h-4" aria-hidden="true" />
-              <span>Save Workspace Preferences</span>
+              <span>Save App Preferences</span>
             </button>
           </div>
         </div>

@@ -108,7 +108,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                     </span>
                   </div>
                   <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
-                    Workspace name, breeder identity, printed pedigree logo, and local contact details
+                    Farm name, breeder identity, printed pedigree logo, and local contact details
                   </p>
                 </div>
                 <span className="inline-flex items-center shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-1">
@@ -131,7 +131,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                         htmlFor={`${baseId}-workspaceName`}
                         className="block text-xs font-semibold text-[var(--workspace-ink)] mb-1"
                       >
-                        Workspace / Farm / Rabbitry Name
+                        Farm / Rabbitry Name
                       </label>
                       <input
                         id={`${baseId}-workspaceName`}
@@ -171,7 +171,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                         {safeBreederLogoDataUrl ? (
                           <img
                             src={safeBreederLogoDataUrl}
-                            alt={`${workspaceName || 'Workspace'} logo`}
+                            alt={`${workspaceName || 'Farm'} logo`}
                             className="h-12 max-w-[120px] w-auto object-contain rounded-xl border border-[var(--workspace-border)] bg-white p-1 shrink-0"
                           />
                         ) : (
@@ -181,10 +181,10 @@ export function IdentitySection(props: IdentitySectionProps) {
                         )}
                         <div className="min-w-0">
                           <div className="text-xs font-semibold text-[var(--workspace-ink)]">
-                            Workspace Logo (Printed Pedigree Header)
+                            Farm Logo (Printed Pedigree Header)
                           </div>
                           <p className="text-[11px] text-[var(--workspace-muted)]">
-                            Optional raster image (PNG/JPG/WebP) printed next to your workspace title on formal pedigrees &amp; PDFs.
+                            Optional raster image (PNG/JPG/WebP) printed next to your farm name on formal pedigrees &amp; PDFs.
                           </p>
                         </div>
                       </div>
@@ -196,7 +196,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                           accept="image/png,image/jpeg,image/webp,image/gif"
                           onChange={handleUploadBreederLogo}
                           className="sr-only"
-                          aria-label="Upload workspace or rabbitry logo"
+                          aria-label="Upload farm or rabbitry logo"
                         />
                         <button
                           type="button"
@@ -211,7 +211,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                           <button
                             type="button"
                             onClick={handleClearBreederLogo}
-                            aria-label="Remove workspace logo"
+                            aria-label="Remove farm logo"
                             className="min-h-[36px] px-2.5 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-danger)]/10 text-xs font-medium text-[var(--workspace-danger)] inline-flex items-center gap-1 transition-colors"
                           >
                             <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -231,7 +231,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                   <div className="p-4 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3.5">
                     <div>
                       <div className="text-xs font-semibold text-[var(--workspace-ink)]">
-                        Workspace Contact &amp; Address Info (Optional)
+                        Contact &amp; Address Info (Optional)
                       </div>
                       <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5 leading-relaxed">
                         Used to populate printed pedigree headers and footers, including exported PDF

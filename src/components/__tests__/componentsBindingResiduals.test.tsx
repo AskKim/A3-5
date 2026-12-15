@@ -610,7 +610,7 @@ describe('useHubBackupActions — restore inspection arms', () => {
 
     // H5: the keeper gets our sentence with the file name, never the thrown parser text.
     expect(params.setImportError).toHaveBeenCalledWith(
-      '"broken.json" could not be read as a backup. Nothing in your workspace was changed. Try that file again, or pick another backup.'
+      '"broken.json" could not be read as a backup. Nothing in your records was changed. Try that file again, or pick another backup.'
     );
     expect(params.setImportError).not.toHaveBeenCalledWith('unreadable file');
     expect(params.setPendingRestoreInspection).not.toHaveBeenCalledWith(
@@ -734,7 +734,7 @@ describe('useHubBackupActions — restore commit arms', () => {
 
     // T7: the refusal is our sentence, so the thrown parser text never reaches a keeper.
     expect(params.setImportError).toHaveBeenCalledWith(
-      '"backup.zip" could not be restored. Nothing in your workspace was changed. Try that file again, or pick another backup.'
+      '"backup.zip" could not be restored. Nothing in your records was changed. Try that file again, or pick another backup.'
     );
     expect(params.setImportError).not.toHaveBeenCalledWith('database locked');
     expect(params.setPendingRestoreInspection).not.toHaveBeenCalledWith(null);

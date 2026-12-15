@@ -87,7 +87,7 @@ export function GeneticsScreen({ activeData, onBackToHub, onOpenBreeding }: Gene
           className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
         >
           <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-          Back to Workspace
+          Back to Home
         </button>
       </header>
 
