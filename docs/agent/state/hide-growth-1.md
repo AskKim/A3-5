@@ -108,7 +108,10 @@ save sends the existing normalized milestones back unchanged.
 ### Checks run
 
 - Failing-first red (before the switch flip): `npx vitest run src/components/__tests__/growthHiddenModule.render.test.tsx` — 2 failed (status `active`; Growth link still rendered).
-- Touched suites: `npx vitest run` on the new suite plus 8 modified suites — 9 files, 166 tests passed.
+- Touched and directly related suites after merging `origin/main` `44b92ea45`: 10 files, 169 tests
+  passed (`growthHiddenModule`, `moduleGating`, `navBars`, `herdBulkActionBar`, `herdRegistry`,
+  `herdScreenBulkAndFilters`, `breedingScreen.deep`, `breedingScreenResiduals`, `routeDoors`,
+  `prerenderCanonical`).
 - Related hidden/route suites: 8 files — 105 tests passed after updating `prerenderCanonical.test.ts`
   (3/3; it had failed because hidden `growth` no longer emits `growth/index.html`).
 - `npx tsc --noEmit`: exit 0.
@@ -118,15 +121,19 @@ save sends the existing normalized milestones back unchanged.
   build.
 - `npm run verify:changelog-modules`: PASS — 32 hidden modules against 47 registered modules.
 - `npm run build`: exit 0; hidden payload removal removed the OCR payload (6,800 KiB); `dist/growth/`
-  is absent; entry chunk `index-CdQD01Vd.js` 376.05 kB.
-- `npm run verify:chunks`: PASS — 107 chunks, 614 static edges, 0 cycles; largest code chunk 368 KiB;
-  precache 127 entries / 4359 KiB; boot 25 chunks / 1202 KiB. Non-failing warnings note the boot
+  is absent; entry chunk `index-Ysw8oG3K.js` 376.46 kB; precache 127 entries (4362.64 KiB).
+- `npm run verify:chunks`: PASS — 107 chunks, 617 static edges, 0 cycles; largest code chunk 368 KiB;
+  precache 127 entries / 4365 KiB; boot 25 chunks / 1202 KiB. Non-failing warnings note the boot
   allowlist and hidden-set notices; no budget or allowlist was changed.
 - `npm run verify:hidden-boot`: PASS — boot 25 chunks / 1202 KiB, 32 hidden modules, no hidden module
   costs first paint.
 - `npm run verify:hidden-omission`: PASS — 16 hidden screens absent from `dist` and the precache
-  (4358 KiB precached, budget 4488); 127/132 precache entries, 107/112 chunks.
-- `npm run verify:gates`: PASS — every gate in this half is green (exit 0).
+  (4365 KiB precached, budget 4488); 127/132 precache entries, 107/112 chunks.
+- `npm run verify:gates`: PASS — every gate in this half is green (exit 0) on the merged tree.
+- Merge with `origin/main` `44b92ea45`: resolved conflicts in `LitterOutcomeModal.tsx` (kept main's
+  `DialogScrollBody` import plus `ModuleOwned`), `docs/agent/team/wire/chats.md` (kept both entries)
+  and regenerated `INDEX.md`; reran `tsc --noEmit`, focused tests, build, post-build gates, browser
+  look and `verify:gates` — all green.
 
 ### Browser look on the built app
 
