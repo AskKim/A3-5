@@ -10,6 +10,7 @@
  * Render guards for `CalendarImportModal`. The modal takes `initialIcsText` so the whole read → match →
  * review path runs without a file picker.
  */
+import { useState } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CalendarImportModal, type CalendarImportApplyRow } from '../CalendarImportModal';
@@ -67,6 +68,55 @@ function renderModal() {
 }
 
 afterEach(cleanup);
+
+/**
+ * The dialog as the Settings section mounts it: a real opener button, and the sample calendar cleared
+ * on close exactly the way `CalendarSection` clears it, so a second open carries no seed.
+ */
+function Harness({ sampleSeed }: { sampleSeed?: string }) {
+  const [open, setOpen] = useState(false);
+  const [seed, setSeed] = useState<string | undefined>(undefined);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setSeed(undefined);
+          setOpen(true);
+        }}
+      >
+        Review a calendar file (.ics)…
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          setSeed(sampleSeed);
+          setOpen(true);
+        }}
+      >
+        Load the sample calendar
+      </button>
+      <CalendarImportModal
+        open={open}
+        onClose={() => {
+          setOpen(false);
+          setSeed(undefined);
+        }}
+        speciesProfiles={profiles}
+        animals={animals}
+        settings={settings}
+        initialIcsText={seed}
+      />
+    </>
+  );
+}
+
+function openFromTheButton() {
+  const opener = screen.getByRole('button', { name: 'Review a calendar file (.ics)…' });
+  opener.focus();
+  fireEvent.click(opener);
+  return opener;
+}
 
 describe('CalendarImportModal', () => {
   const bodyText = () => document.body.textContent || '';
@@ -156,5 +206,88 @@ describe('CalendarImportModal', () => {
     expect(rows[0].dam?.id).toBe('a-doe');
     expect(rows[0].status).toBe('Bred');
     expect(screen.getByRole('status').textContent).toContain('Created 1 breeding record.');
+  });
+
+  it('moves focus into the dialog on open and keeps Tab inside it', async () => {
+    // jsdom has no layout, and the house dialog hook only traps the elements the browser would paint.
+    const rects = vi
+      .spyOn(Element.prototype, 'getClientRects')
+      .mockReturnValue([{ width: 1, height: 1 }] as unknown as DOMRectList);
+    render(<Harness />);
+    const opener = openFromTheButton();
+    const dialog = await screen.findByRole('dialog');
+
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    // The page behind the dialog is inert for a keyboard, not only for a screen reader.
+    expect(opener.hasAttribute('inert')).toBe(true);
+
+    const focusables = Array.from(
+      dialog.querySelectorAll<HTMLElement>('button, input, select, textarea, [tabindex]:not([tabindex="-1"])')
+    ).filter((el) => !el.hasAttribute('disabled'));
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    last.focus();
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(document.activeElement).toBe(first);
+
+    first.focus();
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(last);
+    rects.mockRestore();
+  });
+
+  it('closes on Escape', async () => {
+    const onClose = vi.fn();
+    render(
+      <CalendarImportModal
+        open
+        onClose={onClose}
+        speciesProfiles={profiles}
+        animals={animals}
+        settings={settings}
+        initialIcsText={ICS}
+      />
+    );
+    await screen.findByRole('dialog');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns focus to the button that opened it when it closes', async () => {
+    render(<Harness sampleSeed={ICS} />);
+    const opener = openFromTheButton();
+    await screen.findByRole('dialog');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(opener));
+  });
+
+  it('reopens with a clean review, not the last file\u2019s rows', async () => {
+    render(<Harness sampleSeed={ICS} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Load the sample calendar' }));
+    expect(await screen.findByText(/3 entries/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Review a calendar file (.ics)…' }));
+    await screen.findByRole('dialog');
+    expect(screen.queryByText(/3 entries/)).toBeNull();
+    expect(document.body.textContent).not.toContain('Sample calendar');
+    expect(screen.queryByText(/Nothing matched/)).toBeNull();
+  });
+
+  it('says a file that is not a calendar could not be read, instead of going blank', async () => {
+    render(<Harness />);
+    openFromTheButton();
+    await screen.findByRole('dialog');
+    const input = screen.getByLabelText(/Calendar file \(\.ics\)/) as HTMLInputElement;
+    fireEvent.change(input, {
+      target: {
+        files: [new File(['this file is not a calendar at all'], 'notes-renamed.ics', { type: 'text/calendar' })],
+      },
+    });
+    await waitFor(() => expect(document.body.textContent).toContain('notes-renamed.ics'));
+    expect(document.body.textContent).toContain('no calendar entries');
   });
 });
