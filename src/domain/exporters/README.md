@@ -10,6 +10,7 @@ Pure TypeScript, no DOM and no storage.
 | --- | --- |
 | `exporterTypes.ts` | The rules every export format has to follow. |
 | `registry.ts` | The list of available export formats, so a new one can be added without changing the screens. |
+| `exporterLabels.ts` | The words on an exporter card, and the rule that keeps them true: a heading names no format (the badge shows it), and the button names the file's one extension. |
 
 ## Rules
 

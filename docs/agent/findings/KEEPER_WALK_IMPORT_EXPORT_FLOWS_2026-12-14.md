@@ -316,6 +316,13 @@ herd. The screen reports `6 active · All built-in schemas ready`. The shared sc
   `Formal Pedigree (.HTM / PDF)`, the badge is `.HTM`, and the button is
   `Export Formal Pedigree (.HTM / PDF) (.HTM)`. The export writes `.htm`; PDF comes from the
   browser's print dialog. Better: `Formal Pedigree (.HTM — print to PDF)` with one suffix.
+  **Updated 2026-12-15.** Fixed in `1b8780287`: the heading is `Formal Pedigree`, the badge
+  is `.HTM`, and the button is `Export Formal Pedigree (.HTM)`. The exporter writes `.htm` on the
+  sample herd (`pedigree-nzr-101-5gen-2026-12-15.htm`), and the card no longer names PDF. A
+  "print to PDF" hint is not on the card: that is wording, and it is Kim's call.
+  `src/domain/__tests__/exporterLabelsMatchFiles.test.ts` now runs every exporter and fails a heading
+  that names a format, a badge that disagrees with the file, or a button with two extensions. The
+  other five cards were checked the same way and were already true.
 - **Dates in exporter filenames are UTC while backup names are local.** At 7:54 PM CST on
   Dec 14 the exporter files were named `2026-12-15`; the backup files were named
   `2026-12-14-195032`. A keeper filing both by date sees two different days. Use the local date in

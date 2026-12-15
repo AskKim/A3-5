@@ -170,7 +170,7 @@ describe('ImportExportHubScreen backup & export workspaces', () => {
       'true'
     );
     for (const exporter of BUILTIN_NON_NATIVE_EXPORTERS.slice(0, 3)) {
-      // Names carry punctuation now (“Formal Pedigree (.HTM / PDF)”), so match them literally.
+      // Match each name literally, so a heading that gains punctuation still has to be found.
       const literal = exporter.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       expect(screen.getAllByText(new RegExp(literal, 'i')).length).toBeGreaterThan(0);
     }
@@ -272,15 +272,13 @@ describe('ImportExportHubScreen framework-module gating', () => {
     expect(
       screen.queryAllByRole('heading', { name: /Breed Registry & Show Worksheets/i })
     ).toHaveLength(0);
-    expect(screen.getAllByRole('heading', { name: /Formal Pedigree \(\.HTM \/ PDF\)/i }).length).toBe(1);
+    expect(screen.getAllByRole('heading', { name: /^Formal Pedigree$/i }).length).toBe(1);
     cleanup();
 
     HIDDEN_MODULES.clear();
     HIDDEN_MODULES.add('pedigree-print');
     renderHub();
-    expect(
-      screen.queryAllByRole('heading', { name: /Formal Pedigree \(\.HTM \/ PDF\)/i })
-    ).toHaveLength(0);
+    expect(screen.queryAllByRole('heading', { name: /^Formal Pedigree$/i })).toHaveLength(0);
     expect(screen.getAllByRole('heading', { name: /Herd Roster Spreadsheet/i }).length).toBe(1);
     cleanup();
 
@@ -368,6 +366,8 @@ describe('ImportExportHubScreen framework-module gating', () => {
       screen.getByRole('button', { name: /Restore \/ Replace \(\.JSON \/ \.ZIP\)/i })
     ).toBeTruthy();
     expect(screen.getByRole('button', { name: /Load \.SQLITE File/i })).toBeTruthy();
+    // The roster CSV door belongs to the CSV reader module, so it leaves with it.
+    expect(screen.queryByRole('button', { name: /Import Herd Roster \(\.CSV\)/i })).toBeNull();
     // No external import surface survives its module.
     expect(screen.queryByText(/External Platform Importer/i)).toBeNull();
     expect(screen.queryByText(/Offline Paper & PDF Pedigree Scanner/i)).toBeNull();
