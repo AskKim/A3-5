@@ -29,7 +29,7 @@ import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
 import { downloadTempOpfsExport } from '../../utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { nextPaint } from './paintBeforeWrite';
-import { runMutation } from './slicePorts';
+import { loadSyncAndExports, runMutation } from './slicePorts';
 
 /** The one persistence call migration needs; the store's full `StorageAdapter` satisfies it. */
 interface SpeciesBackupAndMigrationAdapterPort {
@@ -70,7 +70,7 @@ export async function exportTimestampedSpeciesBackupAction(
 ): Promise<void> {
   const snapshot = deps.snapshot;
   if (!snapshot) return;
-  const { buildSpeciesZipBackupFileName } = await import('../../domain/syncAndExports');
+  const { buildSpeciesZipBackupFileName } = await loadSyncAndExports();
   const filename = buildSpeciesZipBackupFileName(
     snapshot.settings.workspaceName,
     speciesName,
