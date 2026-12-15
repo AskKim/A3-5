@@ -88,6 +88,34 @@ describe('the wire keeps one file per author', () => {
     expect(checkWireIndex(root).problems).toEqual([]);
   });
 
+  it('keeps a 649-character Ref line whole, past the old 500-character cut, with no ellipsis', () => {
+    const root = makeWire();
+    const ref = `commit ${'0123456789abcdef'.repeat(41).slice(0, 642)}`;
+    expect(ref.length).toBe(649);
+
+    appendWireEntry({ root, author: 'bea', did: 'recorded a long claim', ref, waits: 'nobody' });
+
+    const bea = read(root, `${WIRE_DIR}/bea.md`);
+    expect(bea).toContain(`- Ref: ${ref}\n`);
+    expect(bea).not.toMatch(/^- Ref: .*…$/m);
+    expect(checkWireIndex(root).problems).toEqual([]);
+  });
+
+  it('keeps long gist and waits lines whole past their old cuts, with no ellipsis', () => {
+    const root = makeWire();
+    const did = `measured ${'one two three '.repeat(180).trim()}`;
+    const waits = `waits on ${'nobody here '.repeat(110).trim()}`;
+    expect(did.length).toBeGreaterThan(2000);
+    expect(waits.length).toBeGreaterThan(1000);
+
+    appendWireEntry({ root, author: 'bea', did, ref: 'commit aaaa1111', waits });
+
+    const bea = read(root, `${WIRE_DIR}/bea.md`);
+    expect(bea).toContain(`- Did: ${did}\n`);
+    expect(bea).toContain(`- Do not repeat: ${waits}\n`);
+    expect(bea).not.toMatch(/^- (?:Did|Do not repeat): .*…$/m);
+  });
+
   it('fails on a hand-edited index and passes again after the helper runs', () => {
     const root = makeWire();
     const indexPath = join(root, WIRE_INDEX_PATH);
