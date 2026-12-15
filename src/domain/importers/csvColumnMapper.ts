@@ -27,6 +27,26 @@ interface CsvTargetFieldOption {
   aliases: string[];
 }
 
+/**
+ * Columns the app's own roster export writes that are derived, not stored, so the importer
+ * recognises the header, deliberately leaves it unmapped, and the app rebuilds its value from the
+ * records it already has. Keyed by `normalizeColumnKey(header)`. Every entry states why.
+ *
+ * `Lineage_Potential_Carriers`: computed from the pedigree by `analyzeAnimalCarrierLineage`, and
+ * the parents travel in the same roster file, so the lineage is recomputed after the merge.
+ * `Photo_Count` and `Primary_Photo_File`: read from the `AnimalPhoto` records, which travel in a
+ * ZIP or backup, not in the roster CSV; storing a count or file name without its photo would be
+ * detached bookkeeping.
+ */
+export const CSV_REBUILT_COLUMN_REASONS: Readonly<Record<string, string>> = {
+  lineagepotentialcarriers:
+    'Computed from the pedigree, not stored — rebuilt from the parents in this file.',
+  photocount:
+    'Read from the photo records, which travel outside the CSV — rebuilt from your photos.',
+  primaryphotofile:
+    'Names a photo record, not animal data — rebuilt from your photos.',
+};
+
 export const CSV_TARGET_FIELD_OPTIONS: readonly CsvTargetFieldOption[] = [
   {
     key: 'name',
@@ -356,6 +376,12 @@ export const CSV_TARGET_FIELD_OPTIONS: readonly CsvTargetFieldOption[] = [
     group: 'details',
     aliases: ['deathcause', 'causeofdeath', 'deathreason'],
   },
+  {
+    key: 'updatedAt',
+    label: 'Updated At (UTC)',
+    group: 'details',
+    aliases: ['updatedatutc', 'updatedat', 'lastupdated'],
+  },
 ];
 
 const ALIAS_TO_FIELD_MAP: Map<string, { field: CsvTargetFieldKey; priority: number }> = (() => {
@@ -399,6 +425,8 @@ export interface CsvTableColumnResolution {
   headersByField: Map<CsvTargetFieldKey, string[]>;
   matchedColumns: string[];
   unmappedColumns: string[];
+  /** Headers the app recognises and rebuilds instead of reading back (CSV-ROUNDTRIP-1). */
+  rebuiltColumns: string[];
   /** The unit the column read as `weight` names in its header, if any. */
   weightUnitHint?: CsvWeightUnitHint;
 }
@@ -451,6 +479,10 @@ export function resolveCsvColumnAssignments(
     if (assignedField === 'weightGrams' && !weightUnitHint) {
       // The target itself is grams, so the reader already reads it as grams.
     }
+    const rebuiltReason =
+      !assignedField && override !== '__ignore__'
+        ? CSV_REBUILT_COLUMN_REASONS[normalizedKey]
+        : undefined;
 
     columns.push({
       header,
@@ -460,6 +492,7 @@ export function resolveCsvColumnAssignments(
       isUserOverride,
       sampleValues,
       ...(weightUnitHint ? { weightUnitHint } : {}),
+      ...(rebuiltReason ? { rebuiltByApp: rebuiltReason } : {}),
     });
 
     if (assignedField) {
@@ -489,7 +522,10 @@ export function resolveCsvColumnAssignments(
   }
 
   const matchedColumns = columns.filter((c) => c.assignedField !== '').map((c) => c.header);
-  const unmappedColumns = columns.filter((c) => c.assignedField === '').map((c) => c.header);
+  const rebuiltColumns = columns.filter((c) => c.rebuiltByApp).map((c) => c.header);
+  const unmappedColumns = columns
+    .filter((c) => c.assignedField === '' && !c.rebuiltByApp)
+    .map((c) => c.header);
   // The first header the keeper left on `weight` decides the unit; a unit column still wins when one
   // is mapped, because the reader asks for it first.
   const weightHeaders = headersByField.get('weight') || [];
@@ -502,6 +538,7 @@ export function resolveCsvColumnAssignments(
     headersByField,
     matchedColumns,
     unmappedColumns,
+    rebuiltColumns,
     ...(weightUnitHint ? { weightUnitHint } : {}),
   };
 }
