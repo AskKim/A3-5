@@ -24,6 +24,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Red-first scratch copies (rule heading renamed, map pointer and jogger line removed) failed 3 problems exit 1; real tree verify:brief-variety PASS exit 0; npx tsc --noEmit exit 0; npm run build exit 0; verify:chunks PASS (108 chunks, 620 edges, 0 cycles); verify:gates PASS; audit:docs -- --check 0 findings; commit d2232d4c4 on branch freebuff/2c32a485ac712d343f17dace; main tip 0cf29a9c8 CI run 49521112780 was in progress when checked.
 - Do not repeat: Main tip CI must turn green before this branch lands through the Merge Train; no app source, prompt, scorecard, deploy file, budget or keep-off list touched.
 - Chat: 2c32a485
+### 2026-12-15 04:39 CST — bo
+
+- Did: Fixed finding 1 of the Tasks and reminders walk: Settings, the alarm tick label and the save and export toasts now say the app makes a calendar event with an alarm and that the alarm rings only once the file is imported or Google Calendar is connected; removed the finished register row copy-reminder-firing-promise, wrote docs/agent/state/fix-reminder-copy-2026-12-15.md, and saved 390x844 and 1280x900 screenshots under docs/agent/state/.
+- Ref: Commits 49cfc5c44 and 0f1cd84c0; 4 focused test files / 98 tests passed after failing first (9 failed); tsc 0, build 0, verify:chunks PASS on the keeper build (base /) at 380,928 B = 372 KiB, verify:gates PASS, audit:docs --check 0 findings.
+- Do not repeat: Landing waits for the main tip CI to finish green; nothing waits on Kim.
 
 ### 2026-12-15 04:29 CST — bo (chat: c4912ab)
 
@@ -31,6 +36,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Red-first scratch copy failed 8 problems (exit 1), real tree npm run verify:wake-cards PASS 1 card (exit 0); npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:chunks PASS on the keeper build base /; npm run verify:gates PASS; npm run audit:docs -- --check 0 findings. Branch freebuff/c4912ab300e4dac378614203.
 - Do not repeat: Nothing waits on Kim; lands through the Merge Train only when main tip 52bde3786 CI is green. No app source, prompt, scorecard, deploy file pair, budget or keep-off list touched.
 - Chat: c4912ab
+
+### 2026-12-15 04:19 CST — bo
+
+- Did: Viewed the cold-store hub at 390x844 and 1280x900, offloaded Flint with one photo and care log, exported the complete ZIP and JSON, and restored each into a clean profile: same id, ARBA-501, Sold status, photo and care log, and Cold store (0) after both. Fixed the hub totals and singular counts found on screen.
+- Ref: commit 85a168838; 8 focused suites / 169 tests, npx tsc --noEmit, npm run build, npm run verify:chunks, npm run verify:gates and npm run audit:docs -- --check all pass; screenshots under docs/agent/state/backup-cold-store-export-2026-12-15/.
+- Do not repeat: do not leave cold-store animals and photos out of the hub totals, and do not write 1 animals or 1 photos; land only after the main tip and its CI are green.
 
 ### 2026-12-15 04:02 CST — bo
 
