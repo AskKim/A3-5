@@ -29,23 +29,7 @@ export interface ViewportMetrics {
   viewportOffsetTop?: number;
 }
 
-const NON_KEYBOARD_INPUT_TYPES = new Set([
-  'button',
-  'checkbox',
-  'color',
-  'date',
-  'datetime-local',
-  'file',
-  'hidden',
-  'image',
-  'month',
-  'radio',
-  'range',
-  'reset',
-  'submit',
-  'time',
-  'week',
-]);
+const TEXT_INPUT_TYPE = /^(text|search|email|number|password|tel|url)$/;
 
 /** True for a control that raises the on-screen keyboard: a text-like field, not a picker. */
 function isKeyboardField(element: Element | null): boolean {
@@ -53,11 +37,7 @@ function isKeyboardField(element: Element | null): boolean {
   if (element.isContentEditable) return true;
   if (element instanceof HTMLTextAreaElement) return !element.readOnly && !element.disabled;
   if (element instanceof HTMLInputElement) {
-    return (
-      !element.readOnly &&
-      !element.disabled &&
-      !NON_KEYBOARD_INPUT_TYPES.has(element.type.toLowerCase())
-    );
+    return !element.readOnly && !element.disabled && TEXT_INPUT_TYPE.test(element.type);
   }
   return false;
 }
@@ -137,13 +117,16 @@ export function useKeyboardInset(): void {
       root.style.setProperty('--kb-inset', `${inset}px`);
       // iOS Safari may scroll the visual viewport down the layout viewport to reveal a field. The
       // overlay uses this offset so a keyboard-open sheet starts at the top of the visible band.
-      if (inset > 0) root.style.setProperty('--kb-offset-top', `${offsetTop}px`);
-      else root.style.removeProperty('--kb-offset-top');
       // `data-kb-open` lets CSS switch a sheet from centred to top-aligned and to fill the visual
       // band; `--kb-inset` still carries the number for the overlay's bottom padding.
-      if (inset > 0) root.dataset.kbOpen = 'true';
-      else delete root.dataset.kbOpen;
-      if (inset > 0) revealFocusedField();
+      if (inset > 0) {
+        root.style.setProperty('--kb-offset-top', `${offsetTop}px`);
+        root.dataset.kbOpen = 'true';
+        revealFocusedField();
+      } else {
+        root.style.removeProperty('--kb-offset-top');
+        delete root.dataset.kbOpen;
+      }
     };
 
     const schedule = (): void => {
@@ -151,11 +134,7 @@ export function useKeyboardInset(): void {
       frame = window.requestAnimationFrame(apply);
     };
 
-    const handleFocusIn = (): void => {
-      schedule();
-    };
-
-    const handleFocusOut = (): void => {
+    const handleFocus = (): void => {
       // A new focus gets one reveal of its own, and losing the last keyboard field drops the
       // inset to zero even when Safari has not restored the viewport numbers yet.
       revealed = null;
@@ -166,16 +145,16 @@ export function useKeyboardInset(): void {
     viewport.addEventListener('resize', schedule);
     viewport.addEventListener('scroll', schedule);
     window.addEventListener('orientationchange', schedule);
-    document.addEventListener('focusin', handleFocusIn);
-    document.addEventListener('focusout', handleFocusOut);
+    document.addEventListener('focusin', handleFocus);
+    document.addEventListener('focusout', handleFocus);
 
     return () => {
       if (frame) window.cancelAnimationFrame(frame);
       viewport.removeEventListener('resize', schedule);
       viewport.removeEventListener('scroll', schedule);
       window.removeEventListener('orientationchange', schedule);
-      document.removeEventListener('focusin', handleFocusIn);
-      document.removeEventListener('focusout', handleFocusOut);
+      document.removeEventListener('focusin', handleFocus);
+      document.removeEventListener('focusout', handleFocus);
       root.style.removeProperty('--kb-inset');
       root.style.removeProperty('--kb-offset-top');
       delete root.dataset.kbOpen;
