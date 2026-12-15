@@ -591,6 +591,11 @@ export function AnimalProfileView({
           {resolveCrossbreedBreedName(activeAnimal, [...herdById.values()], speciesProfile)}{' '}
           {activeAnimal.variety} · DOB {formatReadableDate(activeAnimal.birthDateIso)}
         </p>
+        <p className="text-xs text-[var(--workspace-muted)] pt-0.5">
+          <span>Breeder: {activeAnimal.breederName || 'Not recorded'}</span>
+          {' · '}
+          <span>Owner: {activeAnimal.ownerName || 'Not recorded'}</span>
+        </p>
         {isAnimalAvailableForSale(activeAnimal) && (
           <p className="text-xs font-medium text-[var(--workspace-sage)] font-mono tabular-nums pt-0.5 flex flex-wrap items-center gap-1.5">
             <Tag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
