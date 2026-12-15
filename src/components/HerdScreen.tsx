@@ -1550,6 +1550,7 @@ export function HerdScreen({
             includeThermalCageCardQr,
             migrationModalState,
             onDeleteAnimal,
+            onDismissSampleBeforeAdd: () => setShowSampleBeforeAdd(false),
             onMigrateAnimalsSpecies,
             onSaveAnimal,
             onUpdateSettings,

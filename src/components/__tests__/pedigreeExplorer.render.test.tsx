@@ -296,7 +296,12 @@ describe('PedigreeScreen subject navigation', () => {
 
     const hint = screen.getByText(/Pinch to zoom or use \+\/- buttons/);
     expect(hint.textContent).toContain('20%–200%');
-    expect(hint.textContent).toContain('Drag inside chart to pan');
+    // A mouse press-and-drag does nothing, so the hint names the gestures that pan.
+    expect(hint.textContent).toContain('Pan: drag with one finger on a touch screen');
+    expect(hint.textContent).toContain(
+      'scroll with a mouse wheel or scroll bar, or use the arrow keys'
+    );
+    expect(hint.textContent).not.toContain('Drag inside chart to pan');
     expect(screen.queryByText(/swipe edges to scroll page/)).toBeNull();
   });
 
@@ -499,7 +504,7 @@ describe('PedigreeScreen parent path and ARBA eligibility words', () => {
       .getAllByRole('status')
       .find((node) =>
         (node.textContent ?? '').includes(
-          'Not eligible for ARBA show registration yet — needs three named generations'
+          'Not eligible for ARBA show registration yet — 0/14 Gen 1–3 ancestors named'
         )
       );
     if (!arbaBanner) throw new Error('expected the ARBA show registration banner');

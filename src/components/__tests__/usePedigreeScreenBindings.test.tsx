@@ -132,8 +132,13 @@ function attachViewport(current: PedigreeScreenBindings, width = 480): HTMLDivEl
  * Mounts the hook with a viewport already attached, so the mount-time auto-fit effect — not a later
  * handler — decides the opening zoom. A ref callback runs during commit, before any effect reads it.
  */
-function mountWithViewportWidth(width: number, overrides: Partial<PedigreeScreenProps> = {}) {
+function mountWithViewportWidth(
+  width: number,
+  overrides: Partial<PedigreeScreenProps> = {},
+  height = 844
+) {
   const holder: { current: PedigreeScreenBindings | null } = { current: null };
+  let viewportNode: HTMLDivElement | null = null;
   function Harness(props: PedigreeScreenProps) {
     const current = usePedigreeScreenBindings(props);
     holder.current = current;
@@ -142,16 +147,21 @@ function mountWithViewportWidth(width: number, overrides: Partial<PedigreeScreen
         data-testid={`pedigree-viewport-${width}`}
         ref={(node) => {
           current.viewportRef.current = node;
+          viewportNode = node;
           if (node) {
             Object.defineProperty(node, 'clientWidth', { configurable: true, value: width });
-            Object.defineProperty(node, 'clientHeight', { configurable: true, value: 844 });
+            Object.defineProperty(node, 'clientHeight', { configurable: true, value: height });
           }
         }}
       />
     );
   }
   const rendered = render(<Harness {...buildProps(overrides)} />);
-  return { bindings: holder.current as PedigreeScreenBindings, unmount: rendered.unmount };
+  return {
+    bindings: holder.current as PedigreeScreenBindings,
+    unmount: rendered.unmount,
+    viewport: () => viewportNode,
+  };
 }
 
 afterEach(() => {
@@ -300,6 +310,25 @@ describe('usePedigreeScreenBindings — zoom and keyboard panning', () => {
     expect(fittedToWidth).toBeLessThan(0.5);
     // The change under test: a keeper at 390 px can read a box without zooming first.
     expect(phone.bindings.zoom).toBe(1);
+    phone.unmount();
+  });
+
+  it('opens a phone-width tree with the subject card in view instead of empty canvas', () => {
+    // The chart viewport at 390 × 844 is 473 px tall (56dvh).
+    const phone = mountWithViewportWidth(390, {}, 473);
+    const { bindings } = phone;
+    const subjectNode = bindings.nodeCoords.get('0:0');
+    if (!subjectNode) throw new Error('expected the subject card');
+    const viewport = phone.viewport();
+    if (!viewport) throw new Error('expected the chart viewport');
+
+    // The old opening left scrollTop at 0, so the subject sat off the visible part of the window.
+    expect(viewport.scrollTop).toBeGreaterThan(0);
+    const subjectCenterY = subjectNode.y + bindings.cardHeight / 2;
+    expect(Math.abs(subjectCenterY - (viewport.scrollTop + 473 / 2))).toBeLessThanOrEqual(16);
+    expect(subjectNode.y).toBeGreaterThanOrEqual(viewport.scrollTop);
+    expect(subjectNode.y + bindings.cardHeight).toBeLessThanOrEqual(viewport.scrollTop + 473);
+    expect(viewport.scrollLeft).toBe(0);
     phone.unmount();
   });
 

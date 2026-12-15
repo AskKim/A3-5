@@ -147,6 +147,42 @@ body {
 }
 
 /*
+ * First Tab stop in the shell: hidden until focused, then pinned to the top-left with the same
+ * sage focus ring. Kept in CSS so the entry chunk stays inside its 372 KiB ceiling.
+ */
+.skip-link {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.skip-link:focus {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 50;
+  width: auto;
+  height: auto;
+  padding: 0.5rem 1rem;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  border-radius: 0.75rem;
+  background-color: var(--workspace-sage);
+  color: var(--workspace-on-sage);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  white-space: normal;
+}
+
+/*
  * WCAG 2.2 SC 1.4.11 — a bordered interactive control is identified by its boundary, so that
  * boundary needs 3:1. Dividers, cards and panels keep the softer --workspace-border token.
  * `:not(:hover)` leaves hover styling in charge of its own border colour.
