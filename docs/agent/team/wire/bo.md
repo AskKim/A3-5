@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 20:33 CST — bo
+
+- Did: Fixed the duplicated deviceCapabilityDetector chunk: the 145 B app port (src/app/ports/deviceCapabilityDetector.ts) sat in its own chunk because it re-exported the 11,719 B storage detector while importing databaseStore from storage-sqlite, which imports the detector; moved describeDatabaseLaneForDevice to its own port src/app/ports/databaseLane.ts, so the device-capability port is a pure re-export and the detector ships as one chunk. Dev preview build (base /A3-5/, npm run verify:bundle-budget) fell from 117 chunks / 132 precache entries / 4401 KiB to 116 / 131 / 4401 KiB, boot 26 chunks / 1202 to 1201 KiB, entry 381,622 B to 381,560 B; keeper build (base /, npm run verify:chunks) fell from 110 chunks / 130 entries / 4395 KiB to 109 / 129 / 4395 KiB, boot 26 chunks / 1196 KiB, entry 380,824 B to 380,763 B. Lowered devPreview.precacheEntries 132 to 131 with a reason; no ceiling raised; keeper ceiling 132 unchanged.
+- Ref: commit 28ac7f018; state page docs/agent/state/device-capability-detector-one-chunk-2026-12-15.md; checks: npm run verify:chunks PASS, npm run verify:bundle-budget PASS both directions, 5 device-capability suites 85 tests green, npx tsc --noEmit clean, npm run build exit 0, npm run verify:gates PASS.
+- Do not repeat: Nothing waits on Kim. Do not move describeDatabaseLaneForDevice back into the device-capability port: that rebuilds the storage-sqlite cycle and the second chunk. main tip 3524f1925 was red on CI and the Pages deploy before this landing.
+
 ### 2026-12-14 20:04 CST — bo
 
 - Did: Fixed the red CI unit-test baseline on main (35b29e4c6, 35b5afa0a, 65e35b115): all four verifyHiddenBoot tests failed with ENOENT because commit 16b939aff's fixture assets under scripts/fixtures/hidden-boot-eager/dist/assets/ were ignored by .gitignore dist/ and never committed. Added a narrow .gitignore exception and committed both chunks in 46ae75784; the baseline now runs 7,787 tests with none failed.
