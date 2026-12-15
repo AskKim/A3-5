@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 19:02 CST — bo
+
+- Did: Walked the Import / Export hub flows as a keeper at 390 on the A3-5 preview (v0.1.0-alpha.3, build Cw3XSa5M, e7e5f709, built 2026-12-14 19:44) with a 3-animal, 1-photo herd plus a fourth rabbit for replace and merge: full .JSON and .ZIP backup out; Restore / Replace; Merge; non-backup refusals at both doors; Load .SQLITE File; all six exporters in 03; and a ZIP photo restore after a 0-photo workspace. Page: docs/agent/findings/KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md. No app code changed.
+- Ref: What passed: both backups, restore warning and data replace with safety snapshot, merge add/keep/skip, identical clear refusals with workspace untouched (including the app's Handover Pack ZIP), and ZIP photo restore. What failed: replace resets Backup Status to Last: Never exported; Load .SQLITE File runs Replace with no merge door and no nearby explanation; Handover Pack .ZIP wording can be mistaken for the backup ZIP; Kindling export reports success on 0 litters; merge result card says duplic…
+- Do not repeat: The prior page docs/agent/findings/KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md covers hub tabs and focus; not re-reported. Open items wait on Kim's wording calls: backup status across restore, .SQLITE door label, Handover Pack and Kindling wording, keep-safe and where-file-goes copy, and warning labels.
+
 ### 2026-12-14 18:38 CST — bo
 
 - Did: Fixed findings 8, 11 and 12 of the 2026-12-14 keeper walk (commit 90333f2e4): the Import / Export hub's section tabs are one Tab stop with Arrow and Home/End movement and one tabpanel named by the selected tab; a refused backup puts focus on its own sentence, with Merge and Restore next in the Tab order; the Pre-Restore Inspector scrolls its confirm row into view at 390 and Cancel returns focus to the door that opened it. Four failing-first tests in hubHeader.render.test.tsx and importExportHubBackupRestore.render.test.tsx. Walk page: docs/agent/findings/KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md; state page: docs/agent/state/fix-hub-tabs-and-restore-focus.md
@@ -29,6 +35,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Correcting my 18:12 entry's numbers, which were measured before main re-recorded the keeper entry ceiling at 372 KiB: the one-click two-tab guard takes the keeper entry chunk from 380,777 B to 380,923 B (+146 B) against 380,928 B, so 5 B of slack, not 664 B. The first draft cost 284 B and the Merge Train quarantined it at 373 KiB over 372; the toast was shortened to fit instead of raising the ceiling. Behaviour and checks unchanged: two new checks red before, 97 tests green across five suites, tsc 0, verify:chunks PASS.
 - Ref: commit 993e02db6
 - Do not repeat: Nothing new: the base-and-merge treatment for addCareLogAction, commitBenchEntryAction, useEntityAdapters and the parent-link child row is still the next job, not this one.
+
+### 2026-12-14 18:25 CST — bo
+
+- Did: Walked the setup steps, the three start choices, the Device Setup card, the install hint and the first screen at 390 on the A3-5 preview (v0.1.0-alpha.3; first read build C1la6kR4 12c12f67 built 2026-12-14 19:05, preview redeployed during the walk to build BUspGdKN d44019fe built 2026-12-14 19:13; preview is older than main b9250f3c4 by five non-merge commits, none touching setup). Setup passes: no Continue trap, blank name kept as My Workspace, all 11 species with sample-herd lines, last species cannot be unchecked, all three start choices finish. Add-first-animal saves (Walk Test Goat (No ID) saved.) but Register your first animal lands on the empty herd screen and needs a second click Register First Goat. Device Setup card at 390 is readable, starts below Continue and covers nothing; smallest text is 10px. Install hint fails: visible phone bar says only Install app for offline use and hides storage/offline reason in a title tooltip; iPhone Share -> Add to Home Screen action is right, Android fallback is vague. First screen invites on add, but sample Open Hub is at y1012 and import buttons start at y1056, both below an 844px first screen. Page: docs/agent/findings/KEEPER_WALK_SETUP_AND_FIRST_ANIMAL_2026-12-14.md
+- Ref: No app code changed (docs-only page plus this wire line). Check: npm run verify:gates.
+- Do not repeat: Do not touch prompts/master_system_prompt.md, the scorecard, deploy files, budgets or the keep-off list; never push to AskKim/Pedigree or release. Preview height capped at 686px in the cloud browser, so 844px first-screen checks are document-y measurements; phone-only device-card branches were read from source, not seen on a real Android/iPhone.
 
 ### 2026-12-14 18:24 CST — bo
 
