@@ -443,7 +443,7 @@ export const BROWSER_RUNTIME_SURFACES: Record<
     ],
     nextActions: [
       {
-        label: 'Connect a backup folder',
+        label: 'Connect Backup Folder',
         detail:
           'Direct folder access lets the app write backups straight into a folder you choose.',
       },
