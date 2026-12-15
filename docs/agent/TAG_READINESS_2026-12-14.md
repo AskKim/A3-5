@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Tag readiness — one honest page on what the tag rests on
 
-**Tip read:** `origin/main` at `a659ae94627359d601c86e0b8d66220730026eb7`, fetched fresh on 2026-12-15
+**Tip read:** `origin/main` at `8db4012eb24d1da65fdf863f9feb1cd336b3b36d`, fetched fresh on 2026-12-15
 (`git fetch origin main`, then `git rev-parse origin/main`).
 **Last-Edited Timestamp:** 2026-12-15
 
@@ -43,8 +43,7 @@ The sweep at [`AUDIT_SWEEP_2026-12-14.md`](./AUDIT_SWEEP_2026-12-14.md) judged e
 `1762f1b55`. Six rows open when this page was written have closed since, so they are listed once
 here with their proof and left out of the table. Two more stale rows are closed in the floor
 register: C2 and C7. Two follow-ups are added as open rows at the end of the table. This pass
-closes C11 and the breed warning, leaving **21 open rows**; the herd-chips decision row stays open
-because its amended decision row is not on `main` at `a659ae946`.
+closes C11, the breed warning and the herd-chips decision row, leaving **20 open rows**.
 
 **Closed since this page was written, checked on `23380296f`:**
 
@@ -72,7 +71,7 @@ because its amended decision row is not on `main` at `a659ae946`.
   labelled `Litter Weight-Gain Milestones` card (`LitterOutcomeModal.tsx:516-574`), not under the
   date field (`:224-263`).
 
-**Closed since that check, on `origin/main` `a659ae946`:**
+**Closed since that check, checked on `origin/main` `8db4012eb`:**
 
 - **C11, the pedigree tree at phone width** — fixed by `c1f361c95` (below 1024 px the tree opens at
   `100%` instead of fitting; tablet follow-up `533a4e076`; landed `79b4fff7c`) and `f425e7e26` (at
@@ -85,6 +84,11 @@ because its amended decision row is not on `main` at `a659ae946`.
   (`suggestHerdBreedForTypedVariety` in `src/domain/breedSpelling.ts`), checked by
   `src/components/__tests__/animalEditorBreedDefault.render.test.tsx` and
   `src/domain/__tests__/breedSpelling.test.ts`; Save still stores the typed breed.
+- **Herd-chips decision** — settled by the amended decision row in `docs/decisions/decisions.json`,
+  landed at `e0ef595a8` (ancestor of the tip): `2026-12-14-herd-chips-are-filters-not-a-breakdown`
+  now records that `0f209f9a5` grouped the chips under `Sex`, `Age` and `Flags`, replacing the single
+  `Filter:` label, and that the chips still narrow (proof: `0f209f9a5` and the 2026-12-14 regression
+  walk).
 
 **Closed since the sweep, checked on the tip:**
 
@@ -125,7 +129,6 @@ judgement of the two must-works in `V3_TAG.md`, with the reason.
 | Store limit | The 23,501-row / 9.0 s / 392 MB reading is desktop only. | Nothing on a phone is promised by it. | No — a limit on a claim, not a defect. |
 | Two-tab leftovers | A care-log entry, a bench entry, an archive/cage write and a parent link still build their row from the tab's own copy, outside the save path. | A stale tab can still revert one field on another tab, with no sentence. | No — rare, one field, and the two must-works never touch it. |
 | V4 barrel gaps | Seven barrel gaps in the engine shape survey. | Nothing a keeper sees. | No — V4 architecture work. |
-| Herd-chips decision | The decision row `2026-12-14-herd-chips-are-filters-not-a-breakdown` says no selector and no chip membership changes, but `0f209f9a5` added `Adults` and grouped the row as `Sex` / `Age` / `Flags` (`src/components/HerdScreen.tsx:1232-1267`). | A reader of the decision ledger gets the wrong rule for the current chip row. | No — the app's facet grouping is what it does now; the amended decision row is not on `main` at `a659ae946`, so the row stays open. |
 
 **The biggest still open, plainly.**
 
@@ -190,7 +193,7 @@ the app on a small screen, and this is the screen that fails her first.
 
 ```
 git fetch origin +refs/heads/main:refs/remotes/origin/main
-git rev-parse origin/main        # a659ae94627359d601c86e0b8d66220730026eb7
+git rev-parse origin/main        # 8db4012eb24d1da65fdf863f9feb1cd336b3b36d
 git merge-base --is-ancestor <sha> origin/main   # exit 0 = on main
 ```
 
@@ -214,7 +217,9 @@ git merge-base --is-ancestor <sha> origin/main   # exit 0 = on main
 | `f7751df3f` | yes | the Add-form breed warning (merge of `queue-1797303044413-f7751df3f`) |
 | `c1f361c95`, `533a4e076`, `79b4fff7c` | yes | C11, the tree opens at the drawn size on phone and tablet |
 | `f425e7e26`, `40cda0e88` | yes | C11, the tree is the first block at phone width |
-| `a659ae946` | yes | the tip read by this pass |
+| `a659ae946` | yes | the first tip read by this pass |
+| `e0ef595a8` | yes | the amended herd-chips decision row |
+| `8db4012eb` | yes | the tip read by this pass |
 | `0391d7301`, `31b974315` | yes | the first-screen doors (C5, C17 cost changes) |
 | `b97cc27e5`, `23705c4ce` | yes | the two 2026-12-14 entry-ceiling raises |
 | `7e8735e6a` | yes | the base of the storage-cleared browser run |
@@ -251,13 +256,13 @@ does not edit them.
 
 ### What this run did and did not do
 
-- It read `origin/main` at `a659ae946` and checked every open row against the source and landed
-  commits since `23380296f`. C11 and the breed warning are closed; the herd-chips decision row
-  stays open because its amended row is not on `main` at `a659ae946`.
-- It took no screenshot and pressed no screen; the proofs for C11 and the breed warning are the
-  landed commits, their tests and their state pages.
+- It read `origin/main` at `8db4012eb` and checked every open row against the source and landed
+  commits since `23380296f`. C11, the breed warning and the herd-chips decision row are closed;
+  20 rows remain open.
+- It took no screenshot and pressed no screen; the proofs are the landed commits, their tests, the
+  state pages and the amended decision row.
 - It fixed nothing, opened no work order, added no decision row, and wrote nothing under
   `docs/agent/team/wire/` or `docs/agent/team/ask/`.
-- Docs only: this page. No file under `src/`, no test, and no file under `scripts/`, `public/`,
-  `package*.json`, `vite.config.ts` or `tsconfig*.json` was touched.
+- Docs only: this page and `docs/agent/team/LANDED.md`. No file under `src/`, no test, and no file
+  under `scripts/`, `public/`, `package*.json`, `vite.config.ts` or `tsconfig*.json` was touched.
 - Checks: `npm run audit:docs -- --check` and `npm run verify:gates`, both on the branch tip.
