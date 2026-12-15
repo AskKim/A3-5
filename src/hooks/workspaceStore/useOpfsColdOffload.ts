@@ -82,13 +82,13 @@ export async function offloadAnimalsToColdStoreUnqueued(
   const storage = resolveStorage(deps);
   if (!storage.isOpfsSupported()) {
     deps.notify(
-      'The cold store is not available in this browser. Animals remain in the local Archived tab.'
+      'This browser cannot store offloaded animals. Animals remain in the local Archived tab.'
     );
     return null;
   }
   try {
     deps.notify(
-      `Offloading ${animalIds.length} animal${animalIds.length === 1 ? '' : 's'} to the cold store…`
+      `Offloading ${animalIds.length} animal${animalIds.length === 1 ? '' : 's'}…`
     );
     // Paint the note before hydration and the ZIP write take the main thread.
     await nextPaint();
@@ -113,7 +113,7 @@ export async function offloadAnimalsToColdStoreUnqueued(
 
     await deps.reloadFromAdapter();
     deps.notify(
-      `Offloaded ${built.indexEntry.animalCount} animal${built.indexEntry.animalCount === 1 ? '' : 's'} to the cold store (${built.stubAnimalIds.length} retained as Pedigree Reference stub${built.stubAnimalIds.length === 1 ? '' : 's'}).`
+      `Offloaded ${built.indexEntry.animalCount} animal${built.indexEntry.animalCount === 1 ? '' : 's'} from your herd. To get it back, open Import / Export Hub → Offloaded animals, then press Restore to Active.`
     );
     return {
       archivedCount: built.indexEntry.animalCount,

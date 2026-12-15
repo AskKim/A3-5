@@ -699,9 +699,9 @@ describe('cold store dialog', () => {
       }
     );
 
-    fireEvent.click(await screen.findByRole('button', { name: /Cold store \(1/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /Offloaded animals \(1/i }));
 
-    const dialog = await screen.findByText(/Cold store \(OPFS\)/i);
+    const dialog = await screen.findByText(/The cold store holds animals you offloaded/i);
     expect(dialog).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /Restore as Archived/i }));
@@ -712,7 +712,7 @@ describe('cold store dialog', () => {
     fireEvent.click(screen.getByRole('button', { name: /Download archive-1\.cold\.zip/i }));
     await waitFor(() => expect(onDownloadColdStoreBundle).toHaveBeenCalledWith('archive-1'));
 
-    fireEvent.click(screen.getByRole('button', { name: /Delete cold-store bundle archive-1\.cold\.zip/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Delete offloaded bundle archive-1\.cold\.zip/i }));
     fireEvent.click(await screen.findByRole('button', { name: 'Yes, delete' }));
     await waitFor(() => expect(onDeleteColdStoreBundle).toHaveBeenCalledWith('archive-1'));
   });
@@ -1003,8 +1003,8 @@ describe('archived herd restore modes', () => {
       { coldBundles: [coldBundle('archive-2')], onRestoreColdStoreBundle }
     );
 
-    fireEvent.click(await screen.findByRole('button', { name: /Cold store \(1/i }));
-    await screen.findByText(/Cold store \(OPFS\)/i);
+    fireEvent.click(await screen.findByRole('button', { name: /Offloaded animals \(1/i }));
+    await screen.findByText(/The cold store holds animals you offloaded/i);
     fireEvent.click(screen.getByRole('button', { name: /Restore to Active/i }));
 
     await waitFor(() =>
@@ -1147,8 +1147,8 @@ describe('cold store preferences and fallbacks', () => {
     const onUpdateSettings = vi.fn();
     renderHub({ initialSection: 'backup', onUpdateSettings }, { coldBundles: [coldBundle('archive-3')] });
 
-    fireEvent.click(await screen.findByRole('button', { name: /Cold store \(1/i }));
-    await screen.findByText(/Cold store \(OPFS\)/i);
+    fireEvent.click(await screen.findByRole('button', { name: /Offloaded animals \(1/i }));
+    await screen.findByText(/The cold store holds animals you offloaded/i);
 
     fireEvent.click(
       screen.getByRole('checkbox', { name: /Automatically offload Sold & Deceased animals/i })
@@ -1160,24 +1160,24 @@ describe('cold store preferences and fallbacks', () => {
       )
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Close Cold store dialog/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Close Offloaded animals dialog/i }));
     await waitFor(() =>
-      expect(screen.queryByText(/Cold store \(OPFS\)/i)).toBeNull()
+      expect(screen.queryByText(/The cold store holds animals you offloaded/i)).toBeNull()
     );
   });
 
   it('leaves archive actions inert when the screen was given no handlers', async () => {
     renderHub({ initialSection: 'backup' }, { coldBundles: [coldBundle('archive-4')] });
 
-    fireEvent.click(await screen.findByRole('button', { name: /Cold store \(1/i }));
-    await screen.findByText(/Cold store \(OPFS\)/i);
+    fireEvent.click(await screen.findByRole('button', { name: /Offloaded animals \(1/i }));
+    await screen.findByText(/The cold store holds animals you offloaded/i);
 
     fireEvent.click(screen.getByRole('button', { name: /Restore as Archived/i }));
     fireEvent.click(screen.getByRole('button', { name: /Download archive-4\.cold\.zip/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Delete cold-store bundle archive-4\.cold\.zip/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Delete offloaded bundle archive-4\.cold\.zip/i }));
 
     await waitFor(() =>
-      expect(screen.getByText(/Cold store \(OPFS\)/i)).toBeTruthy()
+      expect(screen.getByText(/The cold store holds animals you offloaded/i)).toBeTruthy()
     );
   });
 });
