@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-14 19:02 CST — chats (chat: herd-age-filter-exclusive)
+
+- Did: Herd chip row now reads as two labelled facets, Sex and Age; the age chips Kits, Juniors and Adults add up to the Active total from one age rule the list shares.
+- Ref: src/components/herd/herdSelectors.ts, src/components/HerdScreen.tsx, the two herd tests and docs/agent/state/herd-age-filter-exclusive-2026-12-15.md.
+- Do not repeat: Nothing; no other chat needs to touch the herd chip row.
+- Chat: herd-age-filter-exclusive
+
 ### 2026-12-14 17:40 CST — chats (chat: freebuff-calendar-sample-guard)
 
 - Did: Fixed the sample-calendar dead end Kim and Bo hit: buildCalendarImportSample now builds nothing without a species code or an animal to match, the import dialog says where to set the code and what it does and does not import, and Settings labels the calendar card Outgoing beside its own import heading.
