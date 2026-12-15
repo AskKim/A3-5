@@ -707,6 +707,23 @@ describe('HerdScreen carrier and genotype surfaces', () => {
   });
 });
 
+describe('HerdScreen first screen at phone width (C1)', () => {
+  it('compacts the spacing above the list at phone width so the first animal row clears the bottom bar', () => {
+    const { container } = renderHerd();
+    const root = container.firstElementChild as HTMLElement;
+    const status = screen.getByLabelText('Herd status');
+    const facetBar = status.parentElement as HTMLElement;
+    const toolbar = facetBar.parentElement as HTMLElement;
+
+    // jsdom has no layout: this is the class contract that puts the first row above the phone's
+    // bottom bar at 390 x 844. The measured browser proof is in `docs/agent/state/row-fix-2026-12-14.md`.
+    expect(root.className).toContain('space-y-3');
+    expect(root.className).toContain('sm:space-y-5');
+    expect(toolbar.className).toContain('gap-2');
+    expect(toolbar.className).toContain('lg:gap-3');
+  });
+});
+
 describe('HerdScreen empty state under the Archived status', () => {
   it('says nothing has been archived yet and offers no register button', () => {
     renderHerd({ animals: [] });

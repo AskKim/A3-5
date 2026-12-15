@@ -55,6 +55,23 @@ describe('ActiveSpeciesSwitcher', () => {
     expect(props.onSelectSpecies).not.toHaveBeenCalledWith(hubOption!.value);
   });
 
+  it('keeps the label and the select on one row at phone width so the screen below starts higher (C1)', () => {
+    renderSwitcher('herd');
+    const label = screen.getByText('Species:');
+    const row = label.parentElement as HTMLElement;
+    const card = row.parentElement as HTMLElement;
+    const select = screen.getByLabelText('Species:');
+
+    // jsdom has no layout: the row may not wrap, and the select may shrink into the width the label
+    // leaves, so the switcher is one row at 390 px. The measured browser proof is in
+    // `docs/agent/state/row-fix-2026-12-14.md`.
+    // The card must not carry `flex-wrap`: the global `.flex-wrap > div.flex` rule would wrap the
+    // row again over the `flex-nowrap` class.
+    expect(card.className).not.toContain('flex-wrap');
+    expect(row.className).toContain('flex-nowrap');
+    expect(select.className).toContain('min-w-0');
+  });
+
   it('stays out of the Admin room and every screen Admin owns', () => {
     for (const route of ['admin', 'prompts', 'suggestions', 'hider-helper', 'workflows'] as const) {
       expect(showsSpeciesSwitcher(route)).toBe(false);
