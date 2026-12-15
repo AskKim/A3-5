@@ -24,7 +24,9 @@ import {
   isStorageStressRowId,
   selectStorageStressIds,
   selectStorageStressWorkspace,
+  estimateStorageStressGrowthBytes,
   storageStressGrowthBatches,
+  storageStressGrowthCapReason,
   storageStressGrowthTotalRows,
 } from '../storageStress';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from './testFixtures';
@@ -197,9 +199,61 @@ describe('storage stress device line', () => {
 });
 
 describe('storage stress growth plan', () => {
-  it('starts at the smallest batch, grows every batch, and stops after its own limit', () => {
+  it('keeps the first ten batches and extends upward until the stated cap', () => {
     const batches = storageStressGrowthBatches();
-    expect(batches).toHaveLength(STORAGE_STRESS_GROWTH.maxBatches);
+    // The first ten schedule entries keep their exact sizes and order, so an earlier refusal
+    // reports the same numbers it reported before the extension.
+    expect(batches.slice(0, 10).map((batch) => [batch.round, batch.animals, batch.rows])).toEqual([
+      [1, 200, 241],
+      [2, 300, 361],
+      [3, 450, 541],
+      [4, 675, 812],
+      [5, 1013, 1216],
+      [6, 1520, 1825],
+      [7, 2280, 2737],
+      [8, 3420, 4105],
+      [9, 5130, 6157],
+      [10, 7695, 9236],
+    ]);
+    expect(batches.reduce((sum, batch) => sum + batch.rows, 0)).toBe(93031);
+    expect(batches).toHaveLength(13);
+    expect(batches[10]).toMatchObject({ round: 11, animals: 11543, rows: 13852 });
+    expect(batches[11]).toMatchObject({ round: 12, animals: 17315, rows: 20780 });
+    expect(batches[12]).toMatchObject({ round: 13, animals: 25973, rows: 31168 });
+    expect(STORAGE_STRESS_GROWTH.capRows).toBe(100000);
+    expect(STORAGE_STRESS_GROWTH.capBytesWritten).toBe(2 * 1024 ** 3);
+    // The next 50% batch would take the total past the 100,000-row cap, so it is not scheduled.
+    const nextAnimals = Math.round((batches[12]?.animals ?? 0) * 1.5);
+    const nextRows = nextAnimals + 2 * Math.round(nextAnimals / 10) + 1;
+    expect(93031 + nextRows).toBeGreaterThan(STORAGE_STRESS_GROWTH.capRows);
+  });
+
+  it('names which cap stops a run, rows or bytes written, or neither', () => {
+    expect(
+      storageStressGrowthCapReason({ rowsWritten: 93031, bytesWritten: 0, nextBatchRows: 46753 })
+    ).toBe('rows');
+    expect(
+      storageStressGrowthCapReason({ rowsWritten: 50000, bytesWritten: 2 * 1024 ** 3 })
+    ).toBe('bytes');
+    expect(storageStressGrowthCapReason({ rowsWritten: 93031, bytesWritten: 0 })).toBeNull();
+    expect(
+      storageStressGrowthCapReason({ rowsWritten: 93031, bytesWritten: 0, nextBatchRows: 46753 })
+    ).toBe('rows');
+  });
+
+  it('estimates the space the extended plan takes on disk sensibly', () => {
+    const estimate = estimateStorageStressGrowthBytes();
+    expect(estimate).toBeGreaterThan(0);
+    // More rows than the old ten-batch plan, and still in a phone-sized range below 2 GiB.
+    expect(estimate).toBeGreaterThan(100 * 1024 * 1024);
+    expect(estimate).toBeLessThan(2 * 1024 ** 3);
+    expect(estimateStorageStressGrowthBytes(storageStressGrowthBatches().slice(0, 2))).toBeLessThan(
+      estimate
+    );
+  });
+
+  it('starts at the smallest batch, grows every batch, and stops before the row cap', () => {
+    const batches = storageStressGrowthBatches();
     expect(batches[0]?.animals).toBe(STORAGE_STRESS_GROWTH.startAnimals);
     expect(batches[0]?.animalsBefore).toBe(0);
     expect(batches[1]?.animals).toBe(300);
@@ -238,6 +292,43 @@ describe('storage stress growth plan', () => {
   it('totals the rows of every batch for the question before the press', () => {
     const total = storageStressGrowthBatches().reduce((sum, batch) => sum + batch.rows, 0);
     expect(storageStressGrowthTotalRows()).toBe(total);
+  });
+
+  it('removes every stress row at the new largest batch and keeps keeper rows', () => {
+    const last = storageStressGrowthBatches().at(-1)!;
+    expect(last).toMatchObject({ round: 13, animals: 25973, rows: 31168 });
+    const sides = (last.rows - last.animals - 1) / 2;
+    const animals = [
+      makeAnimal('keeper-rabbit'),
+      ...Array.from({ length: last.animals }, (_, index) => makeAnimal(`stress-a-${index + 1}`)),
+    ];
+    const breedings = Array.from({ length: sides }, (_, index) => ({
+      id: `stress-b-${index + 1}`,
+      species: STRESS_SPECIES,
+    })) as unknown as Parameters<typeof clearStorageStressRows>[0]['breedings'];
+    const photos = Array.from({ length: sides }, (_, index) => ({
+      id: `stress-p-${index + 1}`,
+      species: STRESS_SPECIES,
+    })) as unknown as NonNullable<Parameters<typeof clearStorageStressRows>[0]['animalPhotos']>;
+    const snapshot = makeEmptySnapshot({
+      animals,
+      breedings,
+      animalPhotos: photos,
+      speciesProfiles: [
+        makeSpeciesProfile('Rabbit'),
+        { ...makeSpeciesProfile(STRESS_SPECIES), id: 'stress-species' },
+      ],
+    });
+    const marked = selectStorageStressIds(snapshot);
+    expect(
+      marked.animalIds.length + marked.breedingIds.length + marked.photoIds.length + marked.profileIds.length
+    ).toBe(last.rows);
+    const cleared = clearStorageStressRows(snapshot);
+    expect(cleared.animals).toHaveLength(1);
+    expect(cleared.animals[0]?.id).toBe('keeper-rabbit');
+    expect(cleared.breedings).toEqual([]);
+    expect(cleared.animalPhotos).toEqual([]);
+    expect(cleared.speciesProfiles.map((row) => row.name)).toEqual(['Rabbit']);
   });
 });
 

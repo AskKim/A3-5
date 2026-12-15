@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 21:23 CST — bo
+
+- Did: Extended Storage Stress Find the edge from 10 batches (largest 7,695 animals / 9,236 rows, 27,231 rows total) to 13 batches (largest 25,973 animals / 31,168 rows, 93,031 rows total), keeping the first ten unchanged. Added the stated cap of 100,000 rows or 2.0 GiB written by the run, whichever comes first, and the panel sentence Stopped at the tool's cap; this phone did not refuse. The question before the press carries the re-estimated plan space; Clear and the Last run crash record still work. A16 result noted: 27,231 rows, 123.2 s, 1.3 GiB written, 170 MB app space, 10 of 10 held.
+- Ref: chat freebuff/83ff5f69b25ef54450234dc5; state page docs/agent/state/storage-stress-edge-cap.md; tests 18 files / 123 passed; npx tsc --noEmit exit 0; npm run build exit 0; verify:chunks PASS (109 chunks, 628 static edges, largest code chunk 372 KiB, keeper direction base /); verify:gates PASS; byte cost +1,308 B in AdminScreen chunk on all-modules build base /.
+- Do not repeat: A16 phone run of Find the edge and Clear time at the new size wait on Kim; cap panel and new largest Clear are pinned by tests, not a desktop write.
+
 ### 2026-12-14 20:47 CST — bo
 
 - Did: Fixed the stale newer-version backup refusal assertion in importExportHubBackupRestore.render.test.tsx. The sentence 25880e461 added names the file, the schema gap and the update step, which is the clearer refusal the walk asked for; the test now pins that sentence, keeps the untouched-workspace and no-write checks, and rejects the old generic wording. Commit d542a177e, state page b3495d098.
