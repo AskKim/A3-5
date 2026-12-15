@@ -87,6 +87,7 @@ interface HerdScreenStorePropsSources {
   snapshot: WorkspaceSnapshot;
   activeSpeciesData: ActiveSpeciesData;
   openPedigree: (animalId: string) => void;
+  openBreeding: (animalId: string) => void;
   requestedWithdrawalFocusNonce: number;
   consumeWithdrawalFocus: () => void;
   openBench: () => void;
@@ -101,6 +102,7 @@ export interface HerdScreenStoreProps {
   snapshot: WorkspaceSnapshot;
   activeData: ActiveSpeciesData;
   onOpenPedigreeForAnimal: (animalId: string) => void;
+  onStartBreedingForAnimal: (animalId: string) => void;
   requestedWithdrawalFocusNonce?: number | undefined;
   onConsumeWithdrawalFocus?: (() => void) | undefined;
   onOpenBench: () => void;
@@ -118,6 +120,7 @@ export function buildHerdScreenProps(
     snapshot,
     activeSpeciesData,
     openPedigree,
+    openBreeding,
     requestedWithdrawalFocusNonce,
     consumeWithdrawalFocus,
     openBench,
@@ -131,6 +134,7 @@ export function buildHerdScreenProps(
     snapshot,
     activeData: activeSpeciesData,
     onOpenPedigreeForAnimal: openPedigree,
+    onStartBreedingForAnimal: openBreeding,
     requestedWithdrawalFocusNonce,
     onConsumeWithdrawalFocus: consumeWithdrawalFocus,
     onOpenBench: openBench,
