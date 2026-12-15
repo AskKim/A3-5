@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 19:02 CST — bo
+
+- Did: Walked the Import / Export hub flows as a keeper at 390 on the A3-5 preview (v0.1.0-alpha.3, build Cw3XSa5M, e7e5f709, built 2026-12-14 19:44) with a 3-animal, 1-photo herd plus a fourth rabbit for replace and merge: full .JSON and .ZIP backup out; Restore / Replace; Merge; non-backup refusals at both doors; Load .SQLITE File; all six exporters in 03; and a ZIP photo restore after a 0-photo workspace. Page: docs/agent/findings/KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md. No app code changed.
+- Ref: What passed: both backups, restore warning and data replace with safety snapshot, merge add/keep/skip, identical clear refusals with workspace untouched (including the app's Handover Pack ZIP), and ZIP photo restore. What failed: replace resets Backup Status to Last: Never exported; Load .SQLITE File runs Replace with no merge door and no nearby explanation; Handover Pack .ZIP wording can be mistaken for the backup ZIP; Kindling export reports success on 0 litters; merge result card says duplic…
+- Do not repeat: The prior page docs/agent/findings/KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md covers hub tabs and focus; not re-reported. Open items wait on Kim's wording calls: backup status across restore, .SQLITE door label, Handover Pack and Kindling wording, keep-safe and where-file-goes copy, and warning labels.
+
 ### 2026-12-14 18:38 CST — bo
 
 - Did: Fixed findings 8, 11 and 12 of the 2026-12-14 keeper walk (commit 90333f2e4): the Import / Export hub's section tabs are one Tab stop with Arrow and Home/End movement and one tabpanel named by the selected tab; a refused backup puts focus on its own sentence, with Merge and Restore next in the Tab order; the Pre-Restore Inspector scrolls its confirm row into view at 390 and Cancel returns focus to the door that opened it. Four failing-first tests in hubHeader.render.test.tsx and importExportHubBackupRestore.render.test.tsx. Walk page: docs/agent/findings/KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md; state page: docs/agent/state/fix-hub-tabs-and-restore-focus.md
