@@ -92,6 +92,7 @@ export interface BreedingScreenProps {
     serviceFeeDirection?: ServiceFeeDirection;
     notes: string;
     autoScheduleChores: boolean;
+    suppressStatusMessage?: boolean;
   }) => Promise<boolean | void> | void;
   onSaveImportedBreedings?: (records: import('../../domain/models').BreedingRecord[]) => Promise<void>;
   onUpdateOutcome: (
@@ -562,9 +563,10 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     return Math.round(parsed * 100);
   };
 
-  const handleLogSubmit = async (e: React.FormEvent) => {
+  const handleLogSubmit = async (e: React.FormEvent): Promise<boolean | null> => {
     e.preventDefault();
-    if (!canSubmitBreeding) return;
+    if (!canSubmitBreeding) return null;
+    let result: boolean | null = null;
     await breedingSubmitLock.runLocked(async () => {
       const ok = await onLogBreeding({
         sire: usingQuickSire ? undefined : selectedSire,
@@ -577,8 +579,13 @@ export function useBreedingBindings(props: BreedingScreenProps) {
         serviceFeeCents: serviceFeeDirection === 'none' ? 0 : parseMoneyToCents(serviceFeeInput),
         notes,
         autoScheduleChores: autoCascade,
+        suppressStatusMessage: true,
       });
-      if (ok === false) return;
+      if (ok === false) {
+        result = false;
+        return;
+      }
+      result = true;
       setNotes('');
       setServiceFeeDirection('none');
       setServiceFeeInput('');
@@ -591,6 +598,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
         if (females.length > 0) setQuickAddDam(false);
       }
     });
+    return result;
   };
 
   const openOutcomeModal = (rec: BreedingRecord) => {

@@ -11,6 +11,8 @@
 
 import { useSyncExternalStore } from 'react';
 import { Loader2, Search, UserPlus } from 'lucide-react';
+import { ActionNotice } from '../ActionNotice';
+import { useActionNotice } from '../../utils/useActionNotice';
 import {
   addDaysIso,
   BreedingStatus,
@@ -143,6 +145,29 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
   const quickDamBlank = quickDamName.trim() === '';
   const hasSire = usingQuickSire ? !quickSireBlank : sireId !== '';
   const hasDam = usingQuickDam ? !quickDamBlank : damId !== '';
+  const selectedSireName =
+    males.find((male) => male.id === sireId)?.name ??
+    (archivedSireSelection?.id === sireId ? archivedSireSelection.name : '');
+  const selectedDamName =
+    females.find((female) => female.id === damId)?.name ??
+    (archivedDamSelection?.id === damId ? archivedDamSelection.name : '');
+  const actionNotice = useActionNotice({ paused: breedingSubmitLock.isSubmitting });
+  const submitPairing = async (event: React.FormEvent) => {
+    const result = await handleLogSubmit(event);
+    if (result === true) {
+      const sireName = usingQuickSire ? quickSireName.trim() : selectedSireName;
+      const damName = usingQuickDam ? quickDamName.trim() : selectedDamName;
+      const cascade =
+        autoCascade && previewTasks.length > 0
+          ? ` and cascaded ${previewTasks.length} chores`
+          : '';
+      actionNotice.showSuccess(`Logged ${sireName} × ${damName}${cascade}.`);
+    } else if (result === false) {
+      actionNotice.showError(
+        `Could not log the ${speciesProfile.name} pairing. Your entries were kept.`
+      );
+    }
+  };
   const choreHint = buildChorePreviewHint({
     hasSire,
     hasDam,
@@ -182,7 +207,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
           )}
         </div>
 
-        <form onSubmit={handleLogSubmit} className="space-y-4">
+        <form onSubmit={submitPairing} className="space-y-4">
           {/* An empty herd is the first thing a new owner meets, so it says so instead of showing
               two pickers with nothing in them. Both parents stay typeable: the quick-add path is
               what creates the first two animals. */}
@@ -508,6 +533,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
               ? `Saving ${speciesProfile.name} Breeding...`
               : `Log ${speciesProfile.name} Breeding`}
           </button>
+          <ActionNotice notice={actionNotice.notice} onDismiss={actionNotice.dismiss} />
         </form>
       </section>
 
