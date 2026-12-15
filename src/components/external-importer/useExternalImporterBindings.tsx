@@ -121,20 +121,42 @@ export function describeExternalImportFailure(
   }
 }
 
-/** What one merge receipt shows: rows added, rows matched and rows skipped. */
+/** What one merge receipt shows, in the order a keeper reads it. */
 export interface ExternalImportReceipt {
   platformName: string;
+  fileRows: number;
+  rowsRead: number;
   rowsAdded: number;
   rowsMatched: number;
   rowsSkipped: number;
+  sampleRemovedNote: string;
+}
+
+function animalTablesReadByRow(preview: PlatformImportPreview) {
+  return preview.diagnostics.filter(
+    (table) => table.classification === 'animals' && typeof table.animalsRead === 'number'
+  );
+}
+
+/** Every data row in the file's animal table; falls back to the animal count when rows are not counted. */
+export function countImportFileRows(preview: PlatformImportPreview): number {
+  const tables = animalTablesReadByRow(preview);
+  return tables.length > 0
+    ? tables.reduce((total, table) => total + table.rowCount, 0)
+    : preview.animals.length;
+}
+
+/** Animal rows the reader took from the file. */
+export function countImportRowsRead(preview: PlatformImportPreview): number {
+  const tables = animalTablesReadByRow(preview);
+  return tables.length > 0
+    ? tables.reduce((total, table) => total + (table.animalsRead ?? 0), 0)
+    : preview.animals.length;
 }
 
 /** Rows in a table that named no animal and were left behind by the reader. */
 export function countSkippedImportRows(preview: PlatformImportPreview): number {
-  return preview.diagnostics.reduce((total, table) => {
-    if (table.classification !== 'animals' || typeof table.animalsRead !== 'number') return total;
-    return total + Math.max(0, table.rowCount - table.animalsRead);
-  }, 0);
+  return Math.max(0, countImportFileRows(preview) - countImportRowsRead(preview));
 }
 
 export type ExternalImporterBindings = ReturnType<typeof useExternalImporterBindings>;
@@ -706,11 +728,14 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
       const applied = summary ?? null;
       setImportReceipt({
         platformName: applied?.platformName?.trim() || preview.platformName,
+        fileRows: countImportFileRows(preview),
+        rowsRead: countImportRowsRead(preview),
         rowsAdded:
           applied?.animalCount ??
           Math.max(0, preview.animals.length - preview.matchedExistingAnimalsCount),
         rowsMatched: preview.matchedExistingAnimalsCount,
         rowsSkipped: countSkippedImportRows(preview),
+        sampleRemovedNote: applied?.sampleRemovedNote?.trim() ?? '',
       });
       setStagedArchives([]);
       setCsvColumnMapping({});
