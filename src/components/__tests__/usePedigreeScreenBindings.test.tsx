@@ -127,6 +127,32 @@ function attachViewport(current: PedigreeScreenBindings, width = 480): HTMLDivEl
   return viewport;
 }
 
+/**
+ * Mounts the hook with a viewport already attached, so the mount-time auto-fit effect — not a later
+ * handler — decides the opening zoom. A ref callback runs during commit, before any effect reads it.
+ */
+function mountWithViewportWidth(width: number, overrides: Partial<PedigreeScreenProps> = {}) {
+  const holder: { current: PedigreeScreenBindings | null } = { current: null };
+  function Harness(props: PedigreeScreenProps) {
+    const current = usePedigreeScreenBindings(props);
+    holder.current = current;
+    return (
+      <div
+        data-testid={`pedigree-viewport-${width}`}
+        ref={(node) => {
+          current.viewportRef.current = node;
+          if (node) {
+            Object.defineProperty(node, 'clientWidth', { configurable: true, value: width });
+            Object.defineProperty(node, 'clientHeight', { configurable: true, value: 844 });
+          }
+        }}
+      />
+    );
+  }
+  const rendered = render(<Harness {...buildProps(overrides)} />);
+  return { bindings: holder.current as PedigreeScreenBindings, unmount: rendered.unmount };
+}
+
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
@@ -264,6 +290,33 @@ describe('usePedigreeScreenBindings — zoom and keyboard panning', () => {
 
     act(() => result.current.applyZoomCentered(1));
     expect(result.current.zoom).toBe(1);
+  });
+
+  it('opens a phone-width tree at the drawn size instead of shrinking it to fit', () => {
+    const phone = mountWithViewportWidth(390);
+    const fittedToWidth = Math.min(1, (390 - 24) / phone.bindings.canvasWidth);
+    // Today's opening for this width is the fitted scale, about a third of the drawn card.
+    expect(fittedToWidth).toBeLessThan(0.5);
+    // The change under test: a keeper at 390 px can read a box without zooming first.
+    expect(phone.bindings.zoom).toBe(1);
+    phone.unmount();
+  });
+
+  it('keeps the fitted view at desktop and tablet widths', () => {
+    const desktop = mountWithViewportWidth(1280);
+    expect(desktop.bindings.zoom).toBeCloseTo(
+      Math.min(1, (1280 - 24) / desktop.bindings.canvasWidth),
+      3
+    );
+    desktop.unmount();
+
+    const tablet = mountWithViewportWidth(900);
+    expect(tablet.bindings.zoom).toBeCloseTo(
+      Math.min(1, (900 - 24) / tablet.bindings.canvasWidth),
+      3
+    );
+    expect(tablet.bindings.zoom).toBeLessThan(1);
+    tablet.unmount();
   });
 
   it('pans and zooms with the keyboard while ignoring modifiers and editable targets', () => {
