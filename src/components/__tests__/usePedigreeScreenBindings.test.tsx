@@ -22,6 +22,7 @@ import {
   usePedigreeScreenBindings,
   type PedigreeScreenBindings,
 } from '../pedigree/usePedigreeScreenBindings';
+import { resolveOpeningTreeZoom } from '../pedigree/pedigreeTypes';
 import type { PedigreeScreenProps } from '../pedigree/pedigreeTypes';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { Animal, AnimalPhoto, PedigreeGenerationDepth } from '../../domain/models';
@@ -302,21 +303,27 @@ describe('usePedigreeScreenBindings — zoom and keyboard panning', () => {
     phone.unmount();
   });
 
-  it('keeps the fitted view at desktop and tablet widths', () => {
+  it('opens a tablet-width tree at the drawn size too', () => {
+    const tablet = mountWithViewportWidth(768);
+    // Fitted to 768 px the same chart would draw its box words at about 8 px.
+    expect(Math.min(1, (768 - 24) / tablet.bindings.canvasWidth)).toBeLessThan(0.9);
+    expect(tablet.bindings.zoom).toBe(1);
+    tablet.unmount();
+  });
+
+  it('keeps the fitted view at desktop widths', () => {
     const desktop = mountWithViewportWidth(1280);
     expect(desktop.bindings.zoom).toBeCloseTo(
       Math.min(1, (1280 - 24) / desktop.bindings.canvasWidth),
       3
     );
     desktop.unmount();
+  });
 
-    const tablet = mountWithViewportWidth(900);
-    expect(tablet.bindings.zoom).toBeCloseTo(
-      Math.min(1, (900 - 24) / tablet.bindings.canvasWidth),
-      3
-    );
-    expect(tablet.bindings.zoom).toBeLessThan(1);
-    tablet.unmount();
+  it('switches from the drawn size to the fitted view at 1024 px', () => {
+    // A canvas wider than any desktop viewport, so the fitted scale is below 1 on both sides of the line.
+    expect(resolveOpeningTreeZoom(1023, 1600)).toBe(1);
+    expect(resolveOpeningTreeZoom(1024, 1600)).toBeCloseTo((1024 - 24) / 1600, 6);
   });
 
   it('pans and zooms with the keyboard while ignoring modifiers and editable targets', () => {
