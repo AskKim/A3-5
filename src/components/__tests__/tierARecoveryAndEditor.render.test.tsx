@@ -484,7 +484,7 @@ describe('ColdStoreModal', () => {
         {...handlers}
       />
     );
-    expect(screen.getByText(/OPFS\) directory access is not supported/i)).toBeTruthy();
+    expect(screen.getByText(/This browser cannot store offloaded animals/i)).toBeTruthy();
     expect((screen.getByRole('checkbox') as HTMLInputElement).disabled).toBe(true);
   });
 
@@ -520,7 +520,7 @@ describe('ColdStoreModal', () => {
       />
     );
 
-    fireEvent.change(screen.getByLabelText(/Search cold store/i), {
+    fireEvent.change(screen.getByLabelText(/Search offloaded animals/i), {
       target: { value: 'bramble' },
     });
     expect(screen.queryByText(/Clover/)).toBeNull();
@@ -538,7 +538,7 @@ describe('ColdStoreModal', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Delete cold-store bundle/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Delete offloaded bundle/i }));
     expect(handlers.onDeleteArchive).not.toHaveBeenCalled();
     expect(screen.getByRole('alert').textContent).toContain('This cannot be undone.');
     fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
