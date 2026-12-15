@@ -117,7 +117,7 @@ import { isAppRouteEnabled } from '../app/ModuleHider';
 import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
-import { DialogShell } from './DialogShell';
+import { DialogScrollBody, DialogShell } from './DialogShell';
 import {
   AnimalEditorRemoteUpdateBanner,
   AnimalEditorIdentityFields,
@@ -1081,7 +1081,7 @@ export function AnimalEditorModal({
           onSubmit={(e) => void handleSubmit(e)}
           className="flex-1 flex flex-col min-h-0"
         >
-          <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-5 scrollbar-themed">
+          <DialogScrollBody className="p-6" contentClassName="space-y-5">
           {remoteUpdatedWhileOpen && initialAnimal && !concurrentConflict && (
 <AnimalEditorRemoteUpdateBanner
               initialAnimal={initialAnimal}
@@ -1695,7 +1695,7 @@ export function AnimalEditorModal({
             </div>
           )}
 
-          </div>
+          </DialogScrollBody>
 
           <div className="shrink-0 border-t border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-6 py-4">
             <div className="flex flex-wrap items-center justify-between gap-3">

@@ -30,6 +30,7 @@ import {
   todayDateIso,
 } from '../../domain/models';
 import {
+  DialogScrollBody,
   DialogShell,
 } from '../DialogShell';
 import {
@@ -125,8 +126,9 @@ export function FeedLedgerBatchModal({
 
             <form
               onSubmit={(e) => void handleSubmitBatch(e)}
-              className="flex-1 overflow-y-auto p-5 space-y-4 scrollbar-themed"
+              className="flex-1 flex flex-col min-h-0"
             >
+              <DialogScrollBody className="p-5" contentClassName="space-y-4">
               {/* Pre-Compression OCR Capture Box */}
               <div className="rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -585,6 +587,7 @@ export function FeedLedgerBatchModal({
                       : 'Add Feed Batch'}
                 </button>
               </div>
+              </DialogScrollBody>
             </form>
           </div>
         </DialogShell>

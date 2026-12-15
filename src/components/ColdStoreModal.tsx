@@ -26,7 +26,7 @@ import { ColdStoreIndexEntry } from '../domain/backupVault';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
-import { DialogShell } from './DialogShell';
+import { DialogScrollBody, DialogShell } from './DialogShell';
 
 interface ColdStoreModalProps {
   isOpen: boolean;
@@ -147,7 +147,7 @@ export function ColdStoreModal({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6 space-y-4 scrollbar-themed">
+        <DialogScrollBody className="p-6" contentClassName="space-y-4">
           <label className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs cursor-pointer">
             <input
               type="checkbox"
@@ -342,7 +342,7 @@ export function ColdStoreModal({
               })}
             </div>
           )}
-        </div>
+        </DialogScrollBody>
       </div>
     </DialogShell>
   );

@@ -538,6 +538,32 @@ label:has(> input[type='checkbox']) {
 
   html[data-kb-open='true'] .kb-overlay {
     align-items: flex-start;
+    /* Start below any Safari visual-viewport scroll so the header is not under the browser bar. */
+    padding-top: calc(
+      max(var(--kb-overlay-pad), env(safe-area-inset-top, 0px)) + var(--kb-offset-top, 0px)
+    );
+  }
+
+  /*
+   * With the keyboard open, a sheet fills the visible band the overlay's padding leaves free. The
+   * fixed 90vh cap left the footer floating well above the keyboard on iOS Safari, because vh does
+   * not shrink when the keyboard opens. The overlay already reserves the inset at the bottom.
+   */
+  html[data-kb-open='true'] .kb-overlay .kb-sheet-70,
+  html[data-kb-open='true'] .kb-overlay .kb-sheet-76,
+  html[data-kb-open='true'] .kb-overlay .kb-sheet-85vh,
+  html[data-kb-open='true'] .kb-overlay .kb-sheet-88,
+  html[data-kb-open='true'] .kb-overlay .kb-sheet-88vh,
+  html[data-kb-open='true'] .kb-overlay .kb-sheet-90vh,
+  html[data-kb-open='true'] .kb-overlay .kb-sheet-92,
+  html[data-kb-open='true'] .kb-overlay .kb-sheet-92vh {
+    max-height: 100%;
+  }
+
+  html[data-kb-open='true'] .kb-overlay .kb-h-88vh,
+  html[data-kb-open='true'] .kb-overlay .kb-h-92 {
+    height: 100%;
+    max-height: 100%;
   }
 
   /* Prevent 1fr CSS Grid tracks from expanding past narrow viewports or card bounds */
