@@ -361,6 +361,78 @@ export function entryProblems(files: AuthorFile[], wireDir: string = WIRE_DIR): 
   return problems;
 }
 
+/**
+ * The day the base-and-direction rule took effect.
+ *
+ * Ledger row C1 landed the rule on 2026-12-15. An entry written before that day is history: it is
+ * listed as legacy so a reader can see what the older numbers were, and it is never failed. From this
+ * day on, an entry that quotes a size names the build it was measured on and the direction it is.
+ * The date is the rule's own date, not a moving window, so the legacy list can only shrink.
+ */
+export const SIZE_BASE_RULE_DATE = '2026-12-15';
+
+/**
+ * A size somebody could act on: `382,028 B`, `372 KiB`, `4,439 KiB`, `12 MB`.
+ *
+ * The unit needs a space before it on purpose: `1B` in prose is a label or a typo, not a measurement,
+ * and a rule that fires on it teaches a chat to write less plainly than it thinks.
+ */
+const SIZE_TOKEN = /\b\d[\d,]*(?:\.\d+)?\s(?:KiB|MiB|KB|MB|bytes|B)\b/g;
+/** The build's address, said with the word base: "base `/`" or "base `/A3-5/`". */
+const BASE_NAMED = /\bbase\b[^.;\n]{0,24}`?\/[\w-]*\/?`?/i;
+/** Which build direction the number belongs to. */
+const DIRECTION_NAMED = /\b(?:keeper|dev[ -]preview|all[ -]modules|audit build)\b/i;
+
+/** What the size rule found: entries that fail it, and entries written before it. */
+export interface WireSizeClaimReport {
+  /** A size quoted from the rule's day on with no base or no direction. These fail the gate. */
+  problems: string[];
+  /** A size quoted before the rule: listed for the reader, never a failure. */
+  legacy: string[];
+}
+
+/**
+ * The wire's base-and-direction rule, applied to the entries one file already holds.
+ *
+ * A number without its base and its direction is not a number a reader can act on: "372 KiB" is the
+ * keeper build's entry chunk, the dev preview's, or neither, and the two have different ceilings. The
+ * rule asks for both in the same entry, because the reader may be looking at one line of it.
+ *
+ * @param entries Entries from `parseEntries`; every entry carries its own file and line
+ * @returns failures for entries dated `SIZE_BASE_RULE_DATE` or later, and the earlier ones as legacy
+ */
+export function sizeClaimReport(entries: readonly WireEntry[]): WireSizeClaimReport {
+  const problems: string[] = [];
+  const legacy: string[] = [];
+  for (const entry of entries) {
+    const body = `${entry.did}\n${entry.ref}\n${entry.noRepeat}`;
+    SIZE_TOKEN.lastIndex = 0;
+    const sizes = [...body.matchAll(SIZE_TOKEN)].map((match) => match[0].trim());
+    if (sizes.length === 0) continue;
+    const at = `${entry.file}:${entry.line} entry "${entry.heading}"`;
+    const written = entry.clock.slice(0, 10);
+    if (written !== '' && written < SIZE_BASE_RULE_DATE) {
+      legacy.push(
+        `${at} predates the base-and-direction rule (from ${SIZE_BASE_RULE_DATE}) and quotes "${sizes[0]}"`
+      );
+      continue;
+    }
+    const hasBase = BASE_NAMED.test(body);
+    const hasDirection = DIRECTION_NAMED.test(body);
+    if (hasBase && hasDirection) continue;
+    const missing =
+      hasBase && !hasDirection
+        ? 'with no direction'
+        : !hasBase && hasDirection
+          ? 'with no base'
+          : 'with no base and no direction';
+    problems.push(
+      `${at} quotes "${sizes[0]}" ${missing} — name the build (base \`/\` or \`/A3-5/\`) and the direction (keeper, dev preview, all modules)`
+    );
+  }
+  return { problems, legacy };
+}
+
 /** The newest entry across every file, or `null` when nobody has written yet. */
 export function newestEntry(files: AuthorFile[]): WireEntry | null {
   let newest: WireEntry | null = null;

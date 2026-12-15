@@ -138,7 +138,7 @@ describe('csvExport — kindling records', () => {
 });
 
 describe('csvExport — the kindling card in the exporter list', () => {
-  it('offers a ready spreadsheet whose payload is the kindling CSV', async () => {
+  it('refuses an empty herd in plain words and produces no file', async () => {
     const { BUILTIN_NON_NATIVE_EXPORTERS } = await import('../exporters/registry');
     const card = BUILTIN_NON_NATIVE_EXPORTERS.find((e) => e.id === 'kindling-records-csv');
     expect(card).toBeDefined();
@@ -148,10 +148,44 @@ describe('csvExport — the kindling card in the exporter list', () => {
     const snapshot = makeEmptySnapshot();
     const exportPayload = card?.exportPayload;
     expect(typeof exportPayload).toBe('function');
+    expect(() => exportPayload!({ snapshot })).toThrow(
+      'Nothing to export: this herd has no litters yet.'
+    );
+    expect(() => exportPayload!({ snapshot, speciesName: 'Rabbit' })).toThrow(
+      'Nothing to export: no litters for Rabbit yet.'
+    );
+  });
+
+  it('offers a ready spreadsheet whose payload is the kindling CSV when a litter exists', async () => {
+    const { BUILTIN_NON_NATIVE_EXPORTERS } = await import('../exporters/registry');
+    const card = BUILTIN_NON_NATIVE_EXPORTERS.find((e) => e.id === 'kindling-records-csv');
+    expect(card).toBeDefined();
+    const snapshot = makeEmptySnapshot({
+      breedings: [
+        {
+          id: 'b1',
+          species: 'Rabbit',
+          sireName: 'Copper Creek Firestorm',
+          damName: 'Copper Creek Crimson Clover',
+          bredDateIso: '2026-04-01',
+          expectedDueDateIso: '2026-05-01',
+          actualBirthDateIso: '',
+          status: 'Bred',
+          liveCount: 0,
+          stillbornCount: 0,
+          fosteredCount: 0,
+          weanedCount: 0,
+          notes: '',
+        } as never,
+      ],
+    });
+    const exportPayload = card?.exportPayload;
+    expect(typeof exportPayload).toBe('function');
     const payload = exportPayload!({ snapshot });
     expect(payload.filename.endsWith('.csv')).toBe(true);
     expect(payload.mimeType).toContain('text/csv');
     expect(payload.content).toContain(BREEDING_CSV_HEADERS);
-    expect(payload.recordCount).toBe(snapshot.breedings.length);
+    expect(payload.content).toContain('Copper Creek Crimson Clover');
+    expect(payload.recordCount).toBe(1);
   });
 });

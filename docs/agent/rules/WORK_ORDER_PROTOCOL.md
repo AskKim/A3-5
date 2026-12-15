@@ -87,6 +87,12 @@ cannot name a command is not a measurement: say which pass produced the figure, 
 and that no command re-runs it. A figure copied from another chat's report with neither a command nor
 a base is treated the same way.
 
+**The gate prints the commands now (ledger row B2).** `npm run verify:plan-freshness` prints one
+`commands <plan> (<n> open row(s)): …` line for every plan with an open row, so a reader can re-run a
+number without reading the plan, and it names an open row that quotes a figure with no command beside
+it by file and line. Both are report lines: a figure the gate cannot re-measure is named, never failed,
+and a young plan whose rows cite no command yet reads `none cited by its open rows` rather than red.
+
 Worked example — one row, before and after:
 
 - Before: `- [TODO] src/components/… | the entry chunk is 372 KiB, so trim it` — a bare count with no

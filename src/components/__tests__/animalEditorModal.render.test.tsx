@@ -185,7 +185,7 @@ describe('AnimalEditorModal permanent delete', () => {
     expect(text).toContain('1 photo');
     expect(text).toContain('1 expense record');
     expect(text).toContain('1 weight or care log');
-    expect(text).toContain('Backups: Hub → Backups.');
+    expect(text).toContain('Backups: Hub → System Backup.');
   });
 
   it('says the delete did not finish while the animal is still a full record', async () => {

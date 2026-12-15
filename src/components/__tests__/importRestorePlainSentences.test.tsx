@@ -19,6 +19,9 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { UniversalPedigreeImporter } from '../../domain/importers/universalPedigreeImporter';
 import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
+import { assertSchemaNotFromFuture } from '../../domain/models/helpers';
+import { parseWorkspaceBackupHeader } from '../../domain/workspaceBackupParsing';
+import { safeUnzipArchive } from '../../engine/primitives/sanitization';
 import { WipedStorageRecoveryModal } from '../WipedStorageRecoveryModal';
 import { describeUnreadableBackup } from '../hub/useHubBackupActions';
 
@@ -142,5 +145,61 @@ describe('the import and restore doors never print parser text', () => {
     expect(preview.warnings).toHaveLength(1);
     expect(preview.warnings[0]).not.toContain('Unexpected token');
     expect(preview.warnings[0]).not.toMatch(/DOCTYPE|SyntaxError|at Object/);
+  });
+});
+
+/** The error the app really throws, caught so the sentence can be read back. */
+function caught(run: () => void): unknown {
+  try {
+    run();
+  } catch (err) {
+    return err;
+  }
+  throw new Error('the app did not refuse that file');
+}
+
+describe('every refused backup file names its own reason', () => {
+  it('names a file written by a newer version, and sends the keeper to the update', () => {
+    const cause = caught(() => assertSchemaNotFromFuture(99, 'backup file'));
+    const text = describeUnreadableBackup('newer.json', '{}', cause);
+
+    expect(text).toContain('was written by a newer version of the app');
+    expect(text).toContain('Update the app');
+    // The file is whole; telling a keeper to try it again or pick another is the wrong next step.
+    expect(text).not.toContain('Try that file again');
+  });
+
+  it('names a file that is not a backup from this app', () => {
+    const cause = caught(() => parseWorkspaceBackupHeader('{"hello":"world"}'));
+    const text = describeUnreadableBackup('notes.json', '{"hello":"world"}', cause);
+
+    expect(text).toContain('is not a backup file from this app');
+    expect(text).toContain('Choose a .JSON, .ZIP or .SQLITE backup');
+  });
+
+  it('names an archive that could not be opened', () => {
+    const cause = caught(() =>
+      safeUnzipArchive(new Uint8Array([1, 2, 3, 4, 5]), { archiveName: 'broken.zip' })
+    );
+    const text = describeUnreadableBackup('broken.zip', null, cause);
+
+    expect(text).toContain('could not be opened as a backup archive');
+    expect(text).toContain('complete .ZIP backup');
+  });
+
+  it('names a vault backup and sends the keeper to the vault', () => {
+    const envelope = JSON.stringify({ format: 'pedigree-vault-backup', snapshot: {} });
+    const cause = caught(() => parseWorkspaceBackupHeader(envelope));
+    const text = describeUnreadableBackup('vault.zip', envelope, cause);
+
+    expect(text).toContain('is a vault backup');
+    expect(text).toContain('Restore it from the backup vault');
+  });
+
+  it('keeps the honest general sentence when the code cannot tell the cause apart', () => {
+    const text = describeUnreadableBackup('mystery.json', null, new Error('something else'));
+
+    expect(text).toContain('could not be read as a backup');
+    expect(text).toContain('Nothing in your workspace was changed');
   });
 });

@@ -245,6 +245,101 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     expect(computeBackupContentFingerprint(deleted)).not.toBe(computeBackupContentFingerprint(first));
   });
 
+  it('sends a keeper to the Import / Export Hub for the .ZIP button, not to Settings', () => {
+    const nowMs = new Date('2026-06-15T12:00:00.000Z').getTime();
+    const snap = makeEmptySnapshot({
+      animals: [makeAnimal('real-1', { updatedAt: '2026-06-14T11:00:00.000Z' })],
+    });
+
+    const never = evaluateBackupStatus(snap, null, nowMs, 0);
+    expect(never.level).toBe('never_backed_up');
+    // The .ZIP button lives on the Import / Export Hub, so the sentence must name that screen
+    // and the button a keeper presses there. Settings has no .ZIP button.
+    expect(never.detail).toContain('Import / Export Hub');
+    expect(never.detail).toContain('Complete Archive (.ZIP)');
+    expect(never.detail).not.toContain('Settings');
+  });
+
+  it('says a backup was restored, not Never exported, after a file restore', () => {
+    const nowMs = new Date('2026-06-15T12:00:00.000Z').getTime();
+    const snap = makeEmptySnapshot({
+      settings: makeSettings({
+        updatedAt: '2026-06-14T10:00:00.000Z',
+        lastRestoreMeta: {
+          restoredAtIso: '2026-06-15T11:55:00.000Z',
+          fileName: 'pedigree-full-backup-2026-06-14-195032.json',
+          format: 'json',
+        },
+      }),
+      animals: [makeAnimal('real-1', { updatedAt: '2026-06-14T11:00:00.000Z' })],
+    });
+
+    const status = evaluateBackupStatus(snap, null, nowMs, 0);
+    expect(status.lastExportLabel).toBe(
+      'Restored from pedigree-full-backup-2026-06-14-195032.json'
+    );
+    expect(status.lastExportLabel).not.toContain('Never exported');
+    expect(status.level).toBe('up_to_date');
+    expect(status.headline).toBe('Backup restored');
+    expect(status.lastExportRelative).toBe('5m ago');
+
+    const edited = makeEmptySnapshot({
+      settings: snap.settings,
+      animals: [
+        makeAnimal('real-1', { name: 'Willow II', updatedAt: '2026-06-15T12:10:00.000Z' }),
+      ],
+    });
+    const pending = evaluateBackupStatus(edited, null, nowMs, 0);
+    expect(pending.level).toBe('changes_pending');
+    expect(pending.headline).toBe('New changes since your last backup');
+    expect(pending.detail).toContain('after your restore');
+  });
+
+  it('uses the restore date and format when the restored file name is not known', () => {
+    const nowMs = new Date('2026-06-15T12:00:00.000Z').getTime();
+    const snap = makeEmptySnapshot({
+      settings: makeSettings({
+        lastRestoreMeta: {
+          restoredAtIso: '2026-06-15T11:55:00.000Z',
+          format: 'zip',
+        },
+      }),
+      animals: [makeAnimal('real-1', { updatedAt: '2026-06-14T11:00:00.000Z' })],
+    });
+
+    const status = evaluateBackupStatus(snap, null, nowMs, 0);
+    expect(status.lastExportLabel).toContain('Restored');
+    expect(status.lastExportLabel).toContain('(.ZIP)');
+    expect(status.lastExportLabel).not.toContain('Never exported');
+    expect(status.level).toBe('up_to_date');
+  });
+
+  it('does not claim an external backup after restoring a local snapshot', () => {
+    const nowMs = new Date('2026-06-15T12:00:00.000Z').getTime();
+    const snap = makeEmptySnapshot({
+      settings: makeSettings({
+        lastRestoreMeta: { restoredAtIso: '2026-06-15T11:55:00.000Z' },
+      }),
+      animals: [makeAnimal('real-1', { updatedAt: '2026-06-14T11:00:00.000Z' })],
+    });
+
+    const status = evaluateBackupStatus(snap, null, nowMs, 0);
+    expect(status.level).toBe('never_backed_up');
+    expect(status.headline).toBe('Restored from a local snapshot');
+    expect(status.detail).toContain('No external backup has been exported yet');
+    expect(status.lastExportLabel).toContain('Restored from local snapshot');
+    expect(status.lastExportLabel).not.toContain('Never exported');
+  });
+
+  it('still says Never exported when there is neither a backup nor a restore', () => {
+    const nowMs = new Date('2026-06-15T12:00:00.000Z').getTime();
+    const snap = makeEmptySnapshot({ animals: [makeAnimal('real-1')] });
+    const status = evaluateBackupStatus(snap, null, nowMs, 0);
+    expect(status.level).toBe('never_backed_up');
+    expect(status.lastExportLabel).toBe('Never exported');
+    expect(status.headline).toBe('No external backup exported yet');
+  });
+
   it('formats readable relative and local timestamps safely', () => {
     const baseMs = new Date('2026-06-15T12:00:00.000Z').getTime();
     expect(formatRelativeBackupAge('2026-06-15T11:59:30.000Z', baseMs)).toBe('just now');
