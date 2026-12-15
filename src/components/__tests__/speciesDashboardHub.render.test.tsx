@@ -805,7 +805,7 @@ describe('SpeciesDashboardScreen empty species', () => {
       },
     });
 
-    expect(screen.getByText(`${species.name} Workspace Hub is Ready`)).toBeTruthy();
+    expect(screen.getByText(`${species.name} Hub is Ready`)).toBeTruthy();
     expect(screen.getAllByText(/Register First/).length).toBeGreaterThan(0);
     fireEvent.click(screen.getAllByRole('button', { name: 'Add sample data' })[0]);
     expect(handlers.seedSpeciesSampleData).toHaveBeenCalledWith(species.name);

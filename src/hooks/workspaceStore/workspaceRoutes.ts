@@ -61,7 +61,7 @@ export const NON_SPECIES_ROUTES = new Set<WorkspaceRoute>([
  */
 export const ROUTE_TITLES: Readonly<Record<WorkspaceRoute, string>> = {
   home: 'All Species',
-  dashboard: 'Species Workspace Hub',
+  dashboard: 'Species Hub',
   herd: 'Herd',
   bench: 'Bench Mode',
   breeding: 'Breeding',

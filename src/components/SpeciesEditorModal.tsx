@@ -375,7 +375,7 @@ export function SpeciesEditorModal({
         (!isEditing || !isSameSpecies(existing, initialProfile?.name))
     );
     if (duplicate) {
-      setErrorMsg(`"${cleanName}" is already configured in your workspace. Choose a distinct name.`);
+      setErrorMsg(`"${cleanName}" is already set up in this app. Choose a distinct name.`);
       return;
     }
 
@@ -797,7 +797,7 @@ export function SpeciesEditorModal({
                 onChange={(e) => setPreferredUnit(e.target.value as WeightUnit | '')}
                 className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
               >
-                <option value="">Use Workspace Default</option>
+                <option value="">Use App Default</option>
                 {WEIGHT_UNIT_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
                     {opt.label}
@@ -1288,7 +1288,7 @@ export function SpeciesEditorModal({
                   <span className="text-[11px] text-[var(--workspace-muted)]">
                     {recordCount > 0
                       ? `Only empty species can be fully removed (${recordCount} record${recordCount === 1 ? '' : 's'} left).`
-                      : 'At least one species must remain in your workspace.'}
+                      : 'At least one species must stay in this app.'}
                   </span>
                 )}
               </div>

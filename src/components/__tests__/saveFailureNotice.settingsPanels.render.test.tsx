@@ -65,9 +65,9 @@ describe('save failure short line — settings and the import/backup/sync/diagno
 
     const line = shortLine();
     expect(line?.textContent).toContain('Not saved.');
-    // In the sticky save bar that holds "Save Workspace Preferences", not at the top of the page.
+    // In the sticky save bar that holds "Save App Preferences", not at the top of the page.
     const saveBar = screen
-      .getByRole('button', { name: /Save Workspace Preferences/ })
+      .getByRole('button', { name: /Save App Preferences/ })
       .closest('.sticky');
     expect(saveBar).not.toBeNull();
     expect(saveBar?.contains(line as HTMLElement)).toBe(true);

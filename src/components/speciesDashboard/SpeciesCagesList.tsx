@@ -128,7 +128,7 @@ export function SpeciesCagesList({
                                     {c.label}
                                   </span>
                                   <span className="text-[var(--workspace-muted)]">
-                                    · {c.section || 'Workspace'} ·
+                                    · {c.section || 'Farm'} ·
                                   </span>
                                   <span
                                     className={`font-mono tabular-nums inline-flex items-center gap-1 ${

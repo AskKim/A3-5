@@ -133,7 +133,7 @@ describe('SpeciesEditorModal creation', () => {
     fireEvent.change(field(/Livestock \/ Species Name/), { target: { value: 'rabbit' } });
     submitForm();
     expect(screen.getByRole('alert').textContent).toMatch(
-      /"rabbit" is already configured in your workspace/
+      /"rabbit" is already set up in this app/
     );
     expect(onSave).not.toHaveBeenCalled();
   });
@@ -353,7 +353,7 @@ describe('SpeciesEditorModal empty-species removal', () => {
       recordCount: 0,
     });
     expect(
-      screen.getByText(/At least one species must remain in your workspace/)
+      screen.getByText(/At least one species must stay in this app/)
     ).toBeTruthy();
   });
 });

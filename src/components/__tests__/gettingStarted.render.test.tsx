@@ -57,7 +57,7 @@ describe('GettingStartedScreen', () => {
     expect(screen.getByLabelText(/^Name$/i)).toBeTruthy();
     expect(screen.queryByText('Workspace Name')).toBeNull();
     expect(screen.queryByText(/1\. Workspace name/)).toBeNull();
-    expect(screen.getByText(/1\. Workspace$/)).toBeTruthy();
+    expect(screen.getByText(/1\. Farm$/)).toBeTruthy();
   });
 
   it('starts with an empty workspace-name field, not a pre-filled sample name', () => {

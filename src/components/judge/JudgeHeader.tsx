@@ -146,7 +146,7 @@ export function JudgeHeader({
 {!isEnabled && (
   <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3">
     <span className="text-[var(--workspace-muted)]">
-      The Judge&apos;s Notebook dashboard shortcut is currently hidden in Workspace Preferences,
+      The Judge&apos;s Notebook dashboard shortcut is currently hidden in App Settings,
       but your existing judging records remain preserved here.
     </span>
     <button

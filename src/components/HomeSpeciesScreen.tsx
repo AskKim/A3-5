@@ -343,15 +343,15 @@ export function HomeSpeciesScreen({
       {/* First-Time Workspace / Farm Name Onboarding Prompt */}
       {showOnboarding && (
         <section
-          aria-label="Set Your Workspace Name"
+          aria-label="Set Your Farm Name"
           className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl p-4 sm:p-5 space-y-3"
         >
           <div className="space-y-1">
             <h2 className="font-display text-lg font-semibold">
-              Welcome — Name Your Workspace
+              Welcome — Name Your Farm
             </h2>
             <p className="text-xs text-[var(--workspace-muted)]">
-              This name appears on your workspace dashboard and printed pedigrees. You can change it
+              This name appears on your dashboard and printed pedigrees. You can change it
               anytime in Settings.
             </p>
           </div>
@@ -363,7 +363,7 @@ export function HomeSpeciesScreen({
             className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
           >
             <label htmlFor={onboardingInputId} className="sr-only">
-              Workspace Name
+              Farm / Rabbitry Name
             </label>
             <input
               id={onboardingInputId}
@@ -379,7 +379,7 @@ export function HomeSpeciesScreen({
                 className="min-h-[42px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Save Workspace Name</span>
+                <span>Save Farm Name</span>
               </button>
             </div>
           </form>
@@ -537,7 +537,7 @@ export function HomeSpeciesScreen({
       {/* Multi-Species Week-Ahead Workspace Agenda (All Added Species) */}
       {tasksEnabled && snapshot.speciesProfiles.length > 0 && (
         <section
-          aria-label="Workspace Agenda — Next 7 Days"
+          aria-label="Week Ahead — Next 7 Days"
           className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden"
           style={{ order: isPhone ? 8 : 7 }}
         >
@@ -550,7 +550,7 @@ export function HomeSpeciesScreen({
             >
               <CalendarDays className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               <span className="text-xs sm:text-sm font-semibold text-[var(--workspace-ink)]">
-                Workspace Agenda &mdash; Next {agendaHorizonDays} Days
+                Week Ahead &mdash; Next {agendaHorizonDays} Days
               </span>
               <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
                 {agenda.items.length === 0

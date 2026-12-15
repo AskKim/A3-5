@@ -1166,7 +1166,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
           id="storage-stress-workspace-title"
           className="font-display text-sm font-bold text-[var(--workspace-ink)]"
         >
-          Workspace: {STRESS_SPECIES}
+          Species: {STRESS_SPECIES}
         </h2>
         <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
           Its own species, created for this purpose. Every row it writes has the id prefix{' '}

@@ -527,8 +527,8 @@ export function HubImportsPanel({
                   {pendingRestoreInspection.inspection.workspaceName} · Mode:{' '}
                   <strong className="text-[var(--workspace-ink)]">
                     {pendingRestoreInspection.mode === 'replace'
-                      ? 'Replace Current Workspace'
-                      : 'Merge Into Current Workspace'}
+                      ? 'Replace Current App Data'
+                      : 'Merge Into Current App Data'}
                   </strong>
                   {pendingRestoreInspection.inspection.isPhotosOnly
                     ? ' · Photos-Only Archive'
@@ -686,8 +686,8 @@ export function HubImportsPanel({
                 {restoreCommitLock.isSubmitting
                   ? 'Applying Restore...'
                   : pendingRestoreInspection.mode === 'replace'
-                  ? 'Confirm & Replace Workspace Data'
-                  : 'Confirm & Merge Into Workspace'}
+                  ? 'Confirm & Replace App Data'
+                  : 'Confirm & Merge Into App Data'}
               </button>
               <button
                 type="button"

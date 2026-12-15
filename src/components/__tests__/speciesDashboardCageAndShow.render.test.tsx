@@ -42,7 +42,11 @@ import type {
   ShowEvent,
   WorkspaceSnapshot,
 } from '../../domain/models';
-import { todayDateIso } from '../../domain/models';
+import {
+  countSpeciesRecordBreakdown,
+  formatSpeciesRecordBreakdown,
+  todayDateIso,
+} from '../../domain/models';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import {
   resetImageOptimizerPort,
@@ -510,6 +514,106 @@ describe('SpeciesDashboardScreen cage location editor', () => {
 });
 
 describe('SpeciesDashboardScreen species settings section', () => {
+  it('puts App Settings before Import / Export Hub on the species settings panel', () => {
+    renderHub({});
+
+    const appSettings = screen.getByRole('button', { name: 'App Settings' });
+    const hub = screen.getByRole('button', { name: 'Import / Export Hub' });
+    expect(
+      appSettings.compareDocumentPosition(hub) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Workspace Settings' })).toBeNull();
+  });
+
+  it('names what each clear button removes in plain words', () => {
+    const realDoe = animalFixture('animal-real-doe', 'Real Doe', '');
+    const realBuck = animalFixture('animal-real-buck', 'Real Buck', '');
+    const realBreeding = {
+      ...snapshot.breedings[0],
+      id: 'breeding-real-1',
+      sireId: realBuck.id,
+      damId: realDoe.id,
+      sireName: realBuck.name,
+      damName: realDoe.name,
+    };
+    const realChore = {
+      ...snapshot.tasks[0],
+      id: 'task-real-1',
+      title: 'Fill hay feeders',
+      linkedAnimalId: realDoe.id,
+      linkedAnimalName: realDoe.name,
+      linkedBreedingId: realBreeding.id,
+    };
+    const realSnapshot: WorkspaceSnapshot = {
+      ...snapshot,
+      animals: [...snapshot.animals, realDoe, realBuck],
+      breedings: [...snapshot.breedings, realBreeding],
+      tasks: [...snapshot.tasks, realChore],
+    };
+    renderHub({
+      snapshot: realSnapshot,
+      activeData: {
+        ...baseActiveData,
+        animals: [...baseActiveData.animals, realDoe, realBuck],
+        activeAnimals: [...baseActiveData.activeAnimals, realDoe, realBuck],
+        herdById: new Map([
+          ...baseActiveData.herdById,
+          [realDoe.id, realDoe],
+          [realBuck.id, realBuck],
+        ]),
+        breedings: [...baseActiveData.breedings, realBreeding],
+        tasks: [...baseActiveData.tasks, realChore],
+      },
+    });
+
+    const clearButton = screen.getByRole('button', {
+      name: 'Clear Non-Testing Data (2 rabbits, 1 breeding, 1 chore)',
+    });
+    expect((clearButton as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(clearButton);
+    expect(
+      screen.getByText(
+        'Recommend Backing Up Before Clearing Non-Testing Data (2 rabbits, 1 breeding, 1 chore)'
+      )
+    ).toBeTruthy();
+  });
+
+  it('labels the sample-data button by kind and explains when it is unavailable', () => {
+    renderHub({});
+    expect(screen.getByRole('button', { name: /^Delete Sample Data \(\d+ rabbits?, / })).toBeTruthy();
+
+    cleanup();
+    const noSampleSnapshot: WorkspaceSnapshot = {
+      ...snapshot,
+      animals: snapshot.animals.filter((a) => a.species !== species.name || !a.id.startsWith('seed-')),
+      breedings: snapshot.breedings.filter((b) => b.species !== species.name),
+      tasks: snapshot.tasks.filter((t) => t.species !== species.name),
+      careLogs: snapshot.careLogs.filter((l) => l.species !== species.name),
+      shows: snapshot.shows.filter((s) => s.species !== species.name),
+      cages: snapshot.cages.filter((c) => c.species !== species.name),
+      animalPhotos: [],
+      feedBatches: [],
+      feedAllocations: [],
+      ledgerEntries: [],
+      processingLogs: [],
+      youthProjectBooks: [],
+      clientContacts: [],
+      waitlistEntries: [],
+      animalReservations: [],
+      woolHarvests: [],
+      mileageLogs: [],
+      journalEntries: [],
+      judgeClubs: [],
+      judgeAssignments: [],
+      judgeExpenses: [],
+    };
+    renderHub({ snapshot: noSampleSnapshot });
+    const unavailable = screen.getByRole('button', {
+      name: 'Delete Sample Data (unavailable: no sample records)',
+    });
+    expect((unavailable as HTMLButtonElement).disabled).toBe(true);
+  });
+
   it('pins the species from the settings row and names itself pinned once it is', () => {
     const { onTogglePinSpecies } = renderHub({});
 
@@ -523,29 +627,33 @@ describe('SpeciesDashboardScreen species settings section', () => {
   });
 
   it('asks before deleting sample records and only confirms through the panel button', () => {
-    const { onDeleteSpeciesTestingData } = renderHub({
-      activeData: { ...baseActiveData, testingRecordCount: 4, totalRecordCount: 4 },
-    });
+    const { onDeleteSpeciesTestingData } = renderHub({});
+    const testingLabel = formatSpeciesRecordBreakdown(
+      countSpeciesRecordBreakdown(snapshot, species.name, 'testing'),
+      species.name
+    );
+    const buttonName = `Delete Sample Data (${testingLabel})`;
+    const panelTitle = `Delete ${testingLabel} of sample data in ${species.name}?`;
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete Testing Data (4)' }));
-    let panel = screen.getByText(`Delete 4 sample/testing records in ${species.name}?`).parentElement;
+    fireEvent.click(screen.getByRole('button', { name: buttonName }));
+    let panel = screen.getByText(panelTitle).parentElement;
     if (!panel) throw new Error('No delete-testing panel');
     expect(panel.textContent).toContain(
       `Real and imported ${species.name} animals, breedings, and photos stay intact.`
     );
 
     fireEvent.click(within(panel).getByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByText(`Delete 4 sample/testing records in ${species.name}?`)).toBeNull();
+    expect(screen.queryByText(panelTitle)).toBeNull();
     expect(onDeleteSpeciesTestingData).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete Testing Data (4)' }));
-    panel = screen.getByText(`Delete 4 sample/testing records in ${species.name}?`).parentElement;
+    fireEvent.click(screen.getByRole('button', { name: buttonName }));
+    panel = screen.getByText(panelTitle).parentElement;
     if (!panel) throw new Error('No delete-testing panel');
     fireEvent.click(
-      within(panel).getByRole('button', { name: `Confirm Delete ${species.name} Testing Data` })
+      within(panel).getByRole('button', { name: `Confirm Delete ${species.name} Sample Data` })
     );
     expect(onDeleteSpeciesTestingData).toHaveBeenCalledWith(species.name);
-    expect(screen.queryByText(`Delete 4 sample/testing records in ${species.name}?`)).toBeNull();
+    expect(screen.queryByText(panelTitle)).toBeNull();
   });
 
   it('offers the safety backup with its own reason before deleting every record', () => {
@@ -603,12 +711,12 @@ describe('SpeciesDashboardScreen species settings section', () => {
     expect((removeButton as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(removeButton);
     expect(
-      screen.getByText(`Remove empty ${species.name} species from your workspace?`)
+      screen.getByText(`Remove empty ${species.name} species from your species list?`)
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: `Confirm Remove ${species.name}` }));
     expect(onDeleteSpecies).toHaveBeenCalledWith(species);
     expect(
-      screen.queryByText(`Remove empty ${species.name} species from your workspace?`)
+      screen.queryByText(`Remove empty ${species.name} species from your species list?`)
     ).toBeNull();
 
     cleanup();
@@ -701,19 +809,21 @@ describe('SpeciesDashboardScreen non-testing clear and facility board', () => {
       },
     });
 
-    const panelTitleText = `Recommend Backing Up Before Clearing 2 Non-Testing ${species.name} Records`;
-    fireEvent.click(screen.getByRole('button', { name: 'Clear Non-Testing Data (2)' }));
+    const panelTitleText = 'Recommend Backing Up Before Clearing Non-Testing Data (2 rabbits)';
+    const buttonName = 'Clear Non-Testing Data (2 rabbits)';
+    fireEvent.click(screen.getByRole('button', { name: buttonName }));
     const panel = screen.getByText(panelTitleText).parentElement;
     if (!panel) throw new Error('No non-testing clear panel');
     expect(panel.textContent).toContain(
       `Removes your real/imported ${species.name} animals, breedings, chores, and photos while keeping starter sample data intact.`
     );
+    expect(panel.textContent).toContain('This removes 2 rabbits.');
 
     fireEvent.click(within(panel).getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByText(panelTitleText)).toBeNull();
     expect(onDeleteSpeciesNonTestingData).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Clear Non-Testing Data (2)' }));
+    fireEvent.click(screen.getByRole('button', { name: buttonName }));
     fireEvent.click(
       screen.getByRole('button', { name: `Download Timestamped ${species.name} Safety Backup` })
     );
