@@ -45,6 +45,8 @@ export function resetGoogleCalendarClientConfiguration(): void {
 
 export const GOOGLE_CALENDAR_SCOPES = [
   'https://www.googleapis.com/auth/calendar.events',
+  // Least read scope that returns every event on every calendar; older grants get it on next consent.
+  'https://www.googleapis.com/auth/calendar.events.readonly',
   'https://www.googleapis.com/auth/calendar.calendarlist.readonly',
 ] as const;
 
@@ -92,6 +94,7 @@ export interface GoogleCalendarOption {
   summary: string;
   primary: boolean;
   timeZone?: string;
+  accessRole?: string;
 }
 
 export interface GoogleCalendarPushResult {
@@ -357,7 +360,9 @@ export function shouldTrySilentGoogleCalendarAuth(): boolean {
 /** The URI Google returns to: this page, without any query string. */
 export function getGoogleCalendarRedirectUri(): string {
   if (typeof window === 'undefined') return '';
-  return `${window.location.origin}${window.location.pathname}`;
+  // A page opened at `/A3-5/index.html` still returns to the registered directory URL `/A3-5/`.
+  const pathname = window.location.pathname.replace(/\/index\.html?$/i, '/');
+  return `${window.location.origin}${pathname}`;
 }
 
 /** Accepts a short-lived access token pasted by the owner (the fallback for a blocked redirect). */
@@ -539,6 +544,29 @@ export async function consumeGoogleCalendarOAuthCallback(): Promise<GoogleCalend
   return { handled: true, user: cachedUser };
 }
 
+/** One fetched event with the start/end values an `.ics` export needs. */
+export interface GoogleCalendarEventRecord {
+  id: string;
+  calendarId: string;
+  calendarSummary: string;
+  summary: string;
+  description?: string;
+  location?: string;
+  allDay: boolean;
+  startDate?: string;
+  endDate?: string;
+  startDateTime?: string;
+  endDateTime?: string;
+  startTimeZone?: string;
+  endTimeZone?: string;
+  htmlLink?: string;
+}
+
+export interface GoogleCalendarDataSnapshot {
+  calendars: GoogleCalendarOption[];
+  events: GoogleCalendarEventRecord[];
+}
+
 /** One calendar event as the read-only preview shows it. */
 export interface GoogleCalendarEventSummary {
   id: string;
@@ -607,4 +635,194 @@ export async function fetchUpcomingGoogleCalendarEvents(params: {
     });
   }
   return events;
+}
+
+async function googleErrorDetail(res: Response): Promise<string> {
+  try {
+    if (typeof res.json !== 'function') return '';
+    const body = (await res.json()) as {
+      error?: { message?: string; errors?: Array<{ reason?: string }> };
+    };
+    const reason = body?.error?.errors?.[0]?.reason || '';
+    const message = body?.error?.message || '';
+    return `${reason} ${message}`.trim();
+  } catch {
+    // A non-JSON error body is reported by status code only.
+    return '';
+  }
+}
+
+async function throwForGoogleError(res: Response, fallbackMessage: string): Promise<never> {
+  if (res.status === 401) {
+    cachedAccessToken = null;
+    throw new Error('GOOGLE_AUTH_EXPIRED');
+  }
+  if (res.status === 403) {
+    const detail = await googleErrorDetail(res);
+    if (/accessNotConfigured|has not been used|not enabled|disabled/i.test(detail)) {
+      throw new Error(
+        'Google Calendar API is not enabled for this project. Enable the Google Calendar API in Google Cloud console, then sign in again.'
+      );
+    }
+    if (/scope|insufficient|permission/i.test(detail)) {
+      throw new Error(
+        'Google Calendar did not grant permission for this read. Sign out and connect again, and allow calendar access.'
+      );
+    }
+    cachedAccessToken = null;
+    throw new Error('GOOGLE_AUTH_EXPIRED');
+  }
+  throw new Error(`${fallbackMessage} (${res.status}).`);
+}
+
+/** Lists every calendar in the connected account's calendar list, following every page token. */
+export async function listGoogleCalendars(accessToken: string): Promise<GoogleCalendarOption[]> {
+  const calendars: GoogleCalendarOption[] = [];
+  const seenTokens = new Set<string>();
+  let pageToken = '';
+  do {
+    const query = new URLSearchParams({ maxResults: '250' });
+    if (pageToken) query.set('pageToken', pageToken);
+    const res = await fetch(
+      `https://www.googleapis.com/calendar/v3/users/me/calendarList?${query.toString()}`,
+      { headers: { Authorization: `Bearer ${accessToken}` } }
+    );
+    calendarClientHooks.onServerDateHeader?.(res.headers?.get?.('date'));
+    if (!res.ok) await throwForGoogleError(res, 'Could not load Google calendars');
+    const json = (await res.json()) as {
+      items?: Array<{
+        id?: string;
+        summary?: string;
+        primary?: boolean;
+        timeZone?: string;
+        accessRole?: string;
+      }>;
+      nextPageToken?: string;
+    };
+    const items = Array.isArray(json.items) ? json.items : [];
+    for (const item of items) {
+      if (typeof item.id !== 'string' || item.id.length === 0) continue;
+      const option: GoogleCalendarOption = {
+        id: item.id,
+        summary: item.summary || (item.primary ? 'Primary Calendar' : item.id),
+        primary: Boolean(item.primary),
+      };
+      if (item.timeZone) option.timeZone = item.timeZone;
+      if (item.accessRole) option.accessRole = item.accessRole;
+      calendars.push(option);
+    }
+    const next = typeof json.nextPageToken === 'string' ? json.nextPageToken.trim() : '';
+    if (!next || seenTokens.has(next)) break;
+    seenTokens.add(next);
+    pageToken = next;
+  } while (pageToken);
+  return calendars;
+}
+
+async function fetchGoogleCalendarEventsForCalendar(params: {
+  accessToken: string;
+  calendar: GoogleCalendarOption;
+  timeMinIso?: string;
+  timeMaxIso?: string;
+}): Promise<GoogleCalendarEventRecord[]> {
+  const events: GoogleCalendarEventRecord[] = [];
+  const seenTokens = new Set<string>();
+  let pageToken = '';
+  const targetId = encodeURIComponent(params.calendar.id || 'primary');
+  do {
+    const query = new URLSearchParams({
+      singleEvents: 'true',
+      orderBy: 'startTime',
+      maxResults: '2500',
+    });
+    if (params.timeMinIso) query.set('timeMin', params.timeMinIso);
+    if (params.timeMaxIso) query.set('timeMax', params.timeMaxIso);
+    if (pageToken) query.set('pageToken', pageToken);
+    const res = await fetch(
+      `https://www.googleapis.com/calendar/v3/calendars/${targetId}/events?${query.toString()}`,
+      { headers: { Authorization: `Bearer ${params.accessToken}` } }
+    );
+    calendarClientHooks.onServerDateHeader?.(res.headers?.get?.('date'));
+    if (!res.ok) {
+      await throwForGoogleError(res, `Could not read events from ${params.calendar.summary}`);
+    }
+    const json = (await res.json()) as {
+      items?: Array<{
+        id?: string;
+        status?: string;
+        summary?: string;
+        description?: string;
+        location?: string;
+        htmlLink?: string;
+        start?: { date?: string; dateTime?: string; timeZone?: string };
+        end?: { date?: string; dateTime?: string; timeZone?: string };
+      }>;
+      nextPageToken?: string;
+    };
+    const items = Array.isArray(json.items) ? json.items : [];
+    for (const item of items) {
+      if (item.status === 'cancelled') continue;
+      if (typeof item.id !== 'string' || item.id.length === 0) continue;
+      const startDate =
+        typeof item.start?.date === 'string' && item.start.date ? item.start.date : undefined;
+      const startDateTime =
+        typeof item.start?.dateTime === 'string' && item.start.dateTime
+          ? item.start.dateTime
+          : undefined;
+      if (!startDate && !startDateTime) continue;
+      const record: GoogleCalendarEventRecord = {
+        id: item.id,
+        calendarId: params.calendar.id,
+        calendarSummary: params.calendar.summary,
+        summary: item.summary || '(no title)',
+        allDay: Boolean(startDate && !startDateTime),
+      };
+      const endDate = typeof item.end?.date === 'string' && item.end.date ? item.end.date : undefined;
+      const endDateTime =
+        typeof item.end?.dateTime === 'string' && item.end.dateTime
+          ? item.end.dateTime
+          : undefined;
+      if (item.description) record.description = item.description;
+      if (item.location) record.location = item.location;
+      if (startDate) record.startDate = startDate;
+      if (endDate) record.endDate = endDate;
+      if (startDateTime) record.startDateTime = startDateTime;
+      if (endDateTime) record.endDateTime = endDateTime;
+      const startTimeZone = item.start?.timeZone || params.calendar.timeZone;
+      const endTimeZone = item.end?.timeZone || params.calendar.timeZone;
+      if (startTimeZone) record.startTimeZone = startTimeZone;
+      if (endTimeZone) record.endTimeZone = endTimeZone;
+      if (item.htmlLink) record.htmlLink = item.htmlLink;
+      events.push(record);
+    }
+    const next = typeof json.nextPageToken === 'string' ? json.nextPageToken.trim() : '';
+    if (!next || seenTokens.has(next)) break;
+    seenTokens.add(next);
+    pageToken = next;
+  } while (pageToken);
+  return events;
+}
+
+/**
+ * Reads every calendar and every event the connected account can list, expanding recurrences into
+ * instances and following every nextPageToken. Nothing is written and nothing is cached.
+ */
+export async function fetchAllGoogleCalendarData(params: {
+  accessToken: string;
+  calendars?: GoogleCalendarOption[];
+  timeMinIso?: string;
+  timeMaxIso?: string;
+}): Promise<GoogleCalendarDataSnapshot> {
+  const calendars = params.calendars ?? (await listGoogleCalendars(params.accessToken));
+  const events: GoogleCalendarEventRecord[] = [];
+  for (const calendar of calendars) {
+    const calendarEvents = await fetchGoogleCalendarEventsForCalendar({
+      accessToken: params.accessToken,
+      calendar,
+      timeMinIso: params.timeMinIso,
+      timeMaxIso: params.timeMaxIso,
+    });
+    events.push(...calendarEvents);
+  }
+  return { calendars, events };
 }

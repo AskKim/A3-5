@@ -80,6 +80,15 @@ change, and the cheap move is to close it and start clean.
 This is not how she treats the assistants, so patience with this thread is no licence for an agent's
 drift.
 
+### Chat hygiene (2026-12-14)
+
+A work chat that is finished and fully covered is archived, not left to sit. An hour or three of sitting
+is fine; past about three hours with nothing left to do, archive it. Archive is restorable, so the bar is
+low. A chat that still holds an open question, an unlanded page or work in flight stays put.
+
+Casey's rule. The reason: a finished chat left open is another place the same work gets re-read or
+re-done, and archiving costs one press because the record survives.
+
 ### Settling a question
 
 Collect data, always as measurable items and never as opinions. When the item is subjective — the front end, wording, the feel of a screen — send agents to crawl and walk it pretending to be different users, then report what each one met. A junior's number is useful; a senior's judgement decides what the number means.

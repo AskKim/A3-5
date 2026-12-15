@@ -85,6 +85,24 @@ describe('useWorkspaceShellEffects', () => {
     expect(deps.setGoogleUserEmail).toHaveBeenCalledWith('keeper@example.com');
   });
 
+  it('reports a sign-in callback error instead of silently dropping it', async () => {
+    vi.mocked(consumeGoogleCalendarOAuthCallback).mockResolvedValueOnce({
+      handled: true,
+      error: 'Google refused the token exchange (400).',
+    });
+    const deps = makeDeps({
+      snapshot: makeEmptySnapshot({
+        settings: makeSettings({ calendarSync: { ...DEFAULT_CALENDAR_SYNC_SETTINGS, deliveryMode: 'google_calendar' } }),
+      }),
+    });
+
+    renderHook(() => useWorkspaceShellEffects(deps));
+
+    await waitFor(() => expect(consumeGoogleCalendarOAuthCallback).toHaveBeenCalledTimes(1));
+    expect(deps.setGoogleAuthConnected).toHaveBeenCalledWith(false);
+    expect(deps.setStatusMessage).toHaveBeenCalledWith('Google refused the token exchange (400).');
+  });
+
   it('leaves the connection untouched when there is no sign-in callback', async () => {
     const deps = makeDeps({
       snapshot: makeEmptySnapshot({
