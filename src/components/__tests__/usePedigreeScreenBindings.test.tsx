@@ -655,13 +655,20 @@ describe('usePedigreeScreenBindings — generations, branches and print', () => 
     expect(result.current.visibleLinkCandidates).toEqual([]);
   });
 
-  it('clamps the layout to each generation depth, five at the floor', () => {
+  it('clamps the layout to each generation depth, three at the floor', () => {
     const shallow = mount({ generations: 3 });
-    expect(shallow.result.current.drawnGenerations).toBe(5);
-    expect(shallow.result.current.compact).toBe(true);
-    expect(shallow.result.current.colWidth).toBe(198);
-    expect(shallow.result.current.branchToggleGutter).toBe(78);
+    expect(shallow.result.current.drawnGenerations).toBe(3);
+    expect(shallow.result.current.compact).toBe(false);
+    expect(shallow.result.current.colWidth).toBe(265);
+    expect(shallow.result.current.branchToggleGutter).toBe(0);
     shallow.unmount();
+
+    const middle = mount({ generations: 4 });
+    expect(middle.result.current.drawnGenerations).toBe(4);
+    expect(middle.result.current.compact).toBe(false);
+    expect(middle.result.current.colWidth).toBe(235);
+    expect(middle.result.current.branchToggleGutter).toBe(78);
+    middle.unmount();
 
     const deep = mount({ generations: 6 });
     expect(deep.result.current.drawnGenerations).toBe(6);

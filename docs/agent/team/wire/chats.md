@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 08:07 CST — chats (chat: freebuff-pedigree-controls-first)
+
+- Did: Fixed PEDIGREE-ORDER-1 and PEDIGREE-GEN-BACK-1 on the Pedigree screen: the controls block (subject picker, COI line, Gen buttons and export buttons) now comes before the chart at phone width as on desktop, and the Gen selector now offers 3 through 8 generations and never hides the drawn generation, so choosing 6 then 3 returns to the 3-generation chart; the five-generation floor clamp and its floor note are gone so three and four draw again. Red-first tests named PEDIGREE-ORDER-1 and PEDIGREE-GEN-BACK-1 in pedigreeExplorer.render.test.tsx; updated the old five-floor pins.
+- Ref: npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:chunks PASS; npm run verify:gates PASS; touched suites 4 files / 80 tests pass and 7 related suites 239 tests pass; looked at 390x844 and 1280x900 on the dev build: at 390 the subject picker, COI line, 3-8 Gen buttons, Export .HTM / Print PDF, Blank Template and parent-path sentence are visible without scrolling and the 473px chart viewport starts below the fold; choosing 6 then 3 keeps 3/4 Gen visible and returns the chart to 3-generation; 1280 keeps controls above the chart; console empty.
+- Do not repeat: Nothing blocks; lands through the Merge Train. No prompt, gate, budget, live-repo or workorder-*.yaml touched.
+- Chat: freebuff-pedigree-controls-first
+
 ### 2026-12-14 22:45 CST — chats (chat: freebuff-wool-hide-1)
 
 - Did: Fixed WOOL-HIDE-1: wool now has its own hideable module id 'wool' and ships hidden on the keep-off list. While hidden, the Wool & Fiber panel, save/delete controls, IAGARB scorecard and every wool/fiber/IAGARB word are gone from animal profile and herd screens; formal pedigree HTML/PDF, shareable card, breeder showcase, show entry/remark documents and the IAGARB style preset omit wool sections/lines/columns; stored wool harvests, backups, restores and the data-health check stay untouched with no warning. The panel ships as a 58-byte stub in dist. New failing-first render suite src/components/__tests__/woolHiddenModule.render.test.tsx has 8 tests and sits beside the module-hidability checks; focused 11 files/192 tests, lint, build, verify:chunks, verify:hidden-omission, verify:gates (54), verify:reflow-browser (37 measurements), and 390/1280 browser look with empty console all pass.
