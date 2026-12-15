@@ -88,15 +88,19 @@ unchanged.
 The shell top bar's Settings button still turns into `Back` on Settings because it lives in the
 boot-locked `src/App.tsx`; re-pinning that lock is an owner decision and is not part of this pass.
 
-### Chunk cost and why `BackControl` rides in the `SaveFailureNotice` chunk
+### Chunk cost and why `BackControl` rides in the `ActionNotice` chunk
 
-`BackControl.tsx` alone in its own chunk made Rolldown add a chunk and ten static edges
-(eight importer edges plus React and icon edges), pushing the dev preview to 681 edges against its
-674 ceiling. In `vite.config.ts` it is grouped with `SaveFailureNotice` (plus `saveFailureScope`,
-which only `SaveFailureNotice` imports): five of the eight screens already import that lazy chunk,
-the arrow is inlined so no icon edge is added, and nothing enters boot. Dev preview: 115 chunks /
-674 static edges (ceiling 674, was 671); keeper: 108 chunks / 631 static edges (ceiling 641, was
-628); boot stays 25 chunks / 1217 KiB dev preview and 25 / 1212 KiB keeper.
+`BackControl.tsx` alone in its own chunk made Rolldown add a chunk and ten static edges (eight
+importer edges plus React and icon edges), pushing the dev preview to 681 edges against its 674
+ceiling. Grouping it with `SaveFailureNotice` alone gave 676 edges once main's later work was
+merged in. In `vite.config.ts` it now rides with the two shared notice components, `ActionNotice`
+and `SaveFailureNotice` (plus `saveFailureScope`, which only `SaveFailureNotice` imports, and
+`useActionNotice`, which only `ActionNotice` imports): every `ActionNotice` importer already loads
+`SaveFailureNotice`, `SaveFailureNotice` already imports the React vendor chunk, and the arrow is
+inlined so no icon edge is added. All four modules are lazy, so nothing enters boot. Measured on
+this tree after merging main `a0df87b16`: dev preview 114 chunks / 669 static edges (ceiling 116 /
+674), keeper 107 chunks / 626 static edges (ceiling 112 / 641), boot 25 chunks / 1217 KiB dev
+preview and 25 / 1212 KiB keeper.
 
 ### Checked in the browser, 2026-12-15
 

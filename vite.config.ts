@@ -1014,15 +1014,17 @@ export default defineConfig(() => {
                 // `BackControl` (NAV-UNIFY-1) is one shared control imported by eight keeper screens.
                 // Left on its own rolldown made it its own chunk and added ten static edges (eight
                 // importers plus the icon and React chunks), pushing the dev preview over its edge
-                // ceiling. It rides in `SaveFailureNotice` instead: five of the eight screens
-                // already import that lazy chunk, it already imports the React vendor chunk, and the
-                // arrow is inlined so no icon edge is added. Three new edges, no new chunk, no boot
-                // byte (SaveFailureNotice is lazy).
-                name: 'SaveFailureNotice',
-                // `saveFailureScope` has `SaveFailureNotice` as its only importer, so it rides along
-                // (as it did when left automatic) and does not split into a chunk of its own.
-                test: /[\\/]src[\\/]components[\\/](?:BackControl|SaveFailureNotice)\.tsx$|[\\/]src[\\/]components[\\/]saveFailureScope\.ts$/,
-                includeDependenciesRecursively: false,
+                // ceiling once the tree also carries main's later work. It rides with the two shared
+                // notice components instead: `ActionNotice` and `SaveFailureNotice` are both lazy
+                // shared notices, their importers overlap almost completely (every `ActionNotice`
+                // importer already loads `SaveFailureNotice`), and `SaveFailureNotice` already
+                // imports the React vendor chunk. `saveFailureScope` has `SaveFailureNotice` as its
+                // only importer and rides along so it does not split into a chunk of its own. The
+                // arrow is inlined so no icon edge is added for `BackControl`. Net effect: one fewer
+                // chunk and fewer static edges than the tree had before the back control, no boot
+                // byte (all four modules are lazy).
+                name: 'ActionNotice',
+                test: /[\\/]src[\\/]components[\\/](?:ActionNotice|BackControl|SaveFailureNotice)\.tsx$|[\\/]src[\\/]components[\\/]saveFailureScope\.ts$|[\\/]src[\\/]utils[\\/]useActionNotice\.ts$/,                includeDependenciesRecursively: false,
                 priority: 13,
               },
               {
