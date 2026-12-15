@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 19:48 CST — bo
+
+- Did: Fixed keeper-walk finding 5 (the sample and import first screens): the sample banner now carries one door, 'Open {species} herd', at y 243, and the import hub brings the chosen section into view so 'Merge (.JSON / .ZIP)' sits at y 392, both measured at 390 x 844 (innerHeight 844 read back); before: sample had only 'Remove sample data' at 243 with 'Open Hub' at 997, import's first door was at 1155; commit 0391d7301; red-first tests in the Home and hub render suites; entry chunk 380,907 B before and after (+379 B SampleDataNotice, +127 B ImportExportHubScreen, +29 B HomeSpeciesScreen); one new label 'Open {species} herd' is a proposal for Kim
+- Ref: Nothing; finding 4 (install hint wording) stays open and is Kim's call
+- Do not repeat: Kim's word on the new sample-banner label, and a re-walk on a keeper build
+
 ### 2026-12-14 19:32 CST — bo
 
 - Did: Fixed keeper-walk finding 2 (setup to first animal): the Home 'Register your first animal' button now leaves a one-shot ask in sessionStorage and the herd screen opens the register form on arrival, so setup to typing is one click, not two; the empty-herd door is unchanged for a later visit; entry chunk 380,923 B before and after (+247 B HerdScreen, +88 B HomeSpeciesScreen in the lazy chunks); commit 31b974315; red-first tests in the two render suites; browser re-walk at 390: Finish setup, Register your first animal, type, Save Goat -> 'Re-walk Goat (No ID) saved.'
