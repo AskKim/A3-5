@@ -90,6 +90,7 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
             mode,
             incoming,
             safetyNote: 'Pre-JSON-replace safety snapshot',
+            restore: { format: 'json' },
             warnings: parsed.readWarnings,
           });
           if (!installed) return;
@@ -167,6 +168,7 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
             mode,
             incoming: parsed.snapshot,
             safetyNote: 'Pre-archive-replace safety snapshot',
+            restore: { fileName, format: parsed.sourceFormat },
             warnings: parsed.readWarnings,
           });
           if (!installed) return;

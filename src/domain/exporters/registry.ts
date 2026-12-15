@@ -167,6 +167,16 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
       const { snapshot, speciesName } = context;
       const scopedSpecies = speciesName?.trim() || undefined;
+      const litterCount = snapshot.breedings.filter(
+        (b) => !scopedSpecies || isSameSpecies(b.species, scopedSpecies)
+      ).length;
+      if (litterCount === 0) {
+        throw new Error(
+          scopedSpecies
+            ? `Nothing to export: no litters for ${scopedSpecies} yet.`
+            : 'Nothing to export: this herd has no litters yet.'
+        );
+      }
       const content = exportBreedingsCsv(snapshot.breedings, scopedSpecies);
       const filename = `${sanitizeFileSlug(
         snapshot.settings.workspaceName,
@@ -177,7 +187,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
         filename,
         mimeType: 'text/csv;charset=utf-8',
         content,
-        recordCount: content.split('\r\n').length - 1,
+        recordCount: litterCount,
         summary: `Exported the kindling history to ${filename}.`,
         warnings: [],
       };

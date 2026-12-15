@@ -372,7 +372,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
                 {backupStatus.detail}
               </p>
               <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
-                Last export: {backupStatus.lastExportLabel} · Latest change:{' '}
+                Last backup: {backupStatus.lastExportLabel} · Latest change:{' '}
                 {backupStatus.latestChangeLabel} · {totalVaultCount} local vault snapshot
                 {totalVaultCount === 1 ? '' : 's'}
               </div>

@@ -22,9 +22,12 @@ import {
   applyImportConflictAttentionFlags,
   describeImportConflictCard,
 } from '../../domain/animalConflicts';
-import { hasWorkspaceDataToProtect } from '../../domain/backupStatus';
+import {
+  buildRestoreMeta,
+  hasWorkspaceDataToProtect,
+  stripRestoredBackupBookkeeping,
+} from '../../domain/backupStatus';
 import { resolveSpeciesProfile } from '../../domain/models/helpers';
-import { stripRestoredBackupBookkeeping } from './restoreOrchestrator';
 
 type BackupImportMode = 'merge' | 'replace';
 
@@ -82,6 +85,8 @@ export async function installImportedSnapshot(
     mode: BackupImportMode;
     incoming: WorkspaceSnapshot;
     safetyNote: string;
+    /** File name and format of the backup file, when the restore came from a file. */
+    restore?: { fileName?: string; format?: 'zip' | 'sqlite' | 'json' };
     /** What the file held that could not be read as written, already worded for the keeper. */
     warnings?: readonly string[];
   }
@@ -144,7 +149,7 @@ export async function installImportedSnapshot(
     const skippedNote = describeSkippedImportedAnimals(skippedReplace.length);
     const flagRes = applyImportConflictAttentionFlags(identifiableReplace);
     const nextSnapshot: WorkspaceSnapshot = withSpeciesHubs({
-      ...stripRestoredBackupBookkeeping(params.incoming),
+      ...stripRestoredBackupBookkeeping(params.incoming, buildRestoreMeta(params.restore)),
       animals: flagRes.animals,
     });
     await ports.replaceSnapshot(nextSnapshot);
