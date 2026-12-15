@@ -60,6 +60,15 @@ export function settingsAsStorageReadsThem(settings: WorkspaceSettings): Workspa
       s.defaultGenerations === 4 || s.defaultGenerations === 5 || s.defaultGenerations === 6
         ? s.defaultGenerations
         : 3,
+    pedigreePreviewGenerations:
+      s.pedigreePreviewGenerations === 3 ||
+      s.pedigreePreviewGenerations === 4 ||
+      s.pedigreePreviewGenerations === 5 ||
+      s.pedigreePreviewGenerations === 6 ||
+      s.pedigreePreviewGenerations === 7 ||
+      s.pedigreePreviewGenerations === 8
+        ? s.pedigreePreviewGenerations
+        : undefined,
     themeMode: s.themeMode === 'dark' ? 'dark' : 'light',
     customColors: s.customColors ?? {},
     imageOptimizationPreset:

@@ -294,6 +294,8 @@ export interface WorkspaceSettings {
   defaultSpecies: string;
   pinnedLandingSpecies: string;
   defaultGenerations: DefaultPedigreeGenerations;
+  /** Last on-screen Pedigree preview depth chosen by the keeper; absent opens at four. */
+  pedigreePreviewGenerations?: PedigreeGenerationDepth;
   themeMode: 'light' | 'dark';
   customColors?: CustomThemeColors;
   imageOptimizationPreset?: ImageOptimizationPresetId;
