@@ -94,7 +94,7 @@ describe('EconomicsLedgerScreen', () => {
         onLoadFullReceiptPhoto={vi.fn(async () => null)}
       />
     );
-    expect(screen.getByText(/Economics, Yields/)).toBeTruthy();
+    expect(screen.getByText('Rabbit Economics & Yields')).toBeTruthy();
     // The category breakdown only renders when the ledger holds an expense; the sample workspace
     // has none, so this checks the ledger tab's always-on summary strip instead.
     expect(screen.getByText(/Receipt Photos/)).toBeTruthy();
