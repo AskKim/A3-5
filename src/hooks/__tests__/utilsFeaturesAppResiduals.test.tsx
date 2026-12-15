@@ -707,7 +707,7 @@ describe('googleCalendarClient', () => {
     stubLocation('https://app.test/Pedigree/?state=cpcal_x&error=access_denied');
     await expect(consumeGoogleCalendarOAuthCallback()).resolves.toEqual({
       handled: true,
-      error: 'Google sign-in was refused (access_denied).',
+      error: 'Google sign-in was cancelled. Press Connect to try again.',
     });
 
     window.sessionStorage.setItem(
@@ -717,7 +717,7 @@ describe('googleCalendarClient', () => {
     stubLocation('https://app.test/Pedigree/?state=cpcal_x&code=abc');
     await expect(consumeGoogleCalendarOAuthCallback()).resolves.toEqual({
       handled: true,
-      error: 'The Google sign-in response did not match this device.',
+      error: 'The Google sign-in response did not match this device. Press Connect to try again.',
     });
   });
 
@@ -726,7 +726,7 @@ describe('googleCalendarClient', () => {
     stubLocation('https://app.test/Pedigree/?state=cpcal_x&code=abc');
     await expect(consumeGoogleCalendarOAuthCallback()).resolves.toEqual({
       handled: true,
-      error: 'The saved Google sign-in request could not be read.',
+      error: 'The saved Google sign-in request could not be read. Press Connect to try again.',
     });
   });
 
