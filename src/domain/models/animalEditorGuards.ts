@@ -38,6 +38,33 @@ export function missingIdentityMessage(name: string, tattoo: string): string | n
     : 'Enter a name for this animal before saving. An ear tattoo is optional and can be added later.';
 }
 
+/** Plain-words refusal for a Grand Champion number when no show with a judge is recorded. */
+export const GRAND_CHAMPION_NEEDS_SHOW_MESSAGE =
+  'Record a show with a judge before adding a Grand Champion number.';
+
+/** Plain-words refusal for GC Eligible legs when no show with a judge is recorded. */
+export const GC_ELIGIBLE_NEEDS_SHOW_MESSAGE =
+  'Record a show with a judge before claiming GC Eligible.';
+
+/** Refuses a newly entered Grand Champion number without a recorded show that has a judge. */
+export function grandChampionEntryMessage(
+  grandChampionNumber: string,
+  hasShowWithJudge: boolean
+): string | null {
+  if (grandChampionNumber.trim().length === 0 || hasShowWithJudge) return null;
+  return GRAND_CHAMPION_NEEDS_SHOW_MESSAGE;
+}
+
+/** Refuses a newly claimed three-leg GC Eligible count without a recorded show that has a judge. */
+export function showLegsEntryMessage(
+  legsInput: string,
+  hasShowWithJudge: boolean
+): string | null {
+  const legs = Number(legsInput);
+  if (!Number.isFinite(legs) || legs < 3) return null;
+  return hasShowWithJudge ? null : GC_ELIGIBLE_NEEDS_SHOW_MESSAGE;
+}
+
 /** The duplicate-tattoo warning: allowed, but the breeder confirms and sees whose number it is. */
 export function duplicateTattooMessage(tattoo: string, peerName: string): string {
   const id = tattoo.trim();

@@ -19,8 +19,9 @@ The four cases Kim ruled on today:
 - **Legs** stays a field on the animal — how many legs were earned, and which show each leg came from.
   It is not a module of its own.
 - **The button that goes nowhere** becomes a stub module that owns that button. No button may sit in a
-  screen with no owning module. Done: the herd screen's E-Legs control is owned by the hidden stub
-  module `leg-entry`, so it is gone while the module is off and returns with it.
+  screen with no owning module. Done: the herd screen's E-Legs control is owned by the hidden module
+  `e-legs`, the same switch that owns the E-Legs screen, so one switch brings back both and the
+  button is gone while the module is off.
 
 Kim's own example is money: the acquisition cost collects and saves, and no reachable screen shows it,
 because the Economics module is off. The answer is not to guess: because economics is hidden on purpose,
@@ -51,8 +52,8 @@ tags the whole route DOM, and hiding the module removes the route.
 | Genetics and carrier records | `AnimalEditorModal` section | `genetics` (hidden) | homed | already `ModuleOwned moduleId="genetics"` |
 | Pedigree card print | `AnimalEditorModal` | `pedigree-cards` (hidden) | homed | already `isAppRouteEnabled('pedigree-cards')` |
 | Show list, show results, task link | `ShowsScreen` and the hub's shows block | `shows` (**hidden now**) | **was floating**: the hub card still printed show counts with the module off | the card leaves with the module; the route screen is stubbed by the build |
-| E-Legs button on the herd screen | `HerdScreen` | `leg-entry` (hidden stub module) | **was floating**: it opened a screen that has no address of its own | owned by the stub module, `ModuleOwned` + a build stub; gone while hidden, back when it returns |
-| Leg entry, leg certificates | `ELegsScreen`, route `e-legs` | `e-legs` (active) | unchanged | not part of today's ruling |
+| E-Legs button on the herd screen | `HerdScreen` | `e-legs` (hidden) | **was floating**: one switch was not enough because a separate `leg-entry` stub owned the button | owned by `e-legs`, `ModuleOwned` + a build stub; gone while hidden, back with the screen when it returns |
+| Leg entry, leg certificates | `ELegsScreen`, route `e-legs` | `e-legs` (hidden) | unchanged | owned by `e-legs` |
 
 ### Open, with the reason
 
@@ -70,7 +71,7 @@ tags the whole route DOM, and hiding the module removes the route.
 
 - `src/components/__tests__/hiddenModuleFieldHomes.render.test.tsx` — the acquisition cost input is
   absent while `economics` is hidden and present when it is active; `shows` is hidden with its hub
-  card; the herd leg button is absent while `leg-entry` is hidden and returns when it is turned on;
-  `tasks` keeps an active module with a page. The two money cases failed before the fix.
-- `src/components/__tests__/moduleGating.render.test.tsx` — `leg-entry` is declared as a module with no
-  screen of its own, so a new route-less module cannot slip in unnamed.
+  card; the herd leg button is absent while `e-legs` is hidden and opens E-Legs when only `e-legs`
+  is on; `tasks` keeps an active module with a page. The two money cases failed before the fix.
+- `src/components/__tests__/moduleGating.render.test.tsx` — route-less modules are declared with no
+  screen of their own, so a new route-less module cannot slip in unnamed.

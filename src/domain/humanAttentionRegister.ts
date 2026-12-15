@@ -492,7 +492,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
         evidence: [
           { path: 'src/components/HerdScreen.tsx', contains: 'LegEntryButton' },
-          { path: 'src/components/ELegsScreen.tsx', contains: "setUploadShowId(enteredShow?.id ?? sortedShows[0]?.id ?? '');" },
+          { path: 'src/components/ELegsScreen.tsx', contains: 'Enter this animal in a show before adding a certificate.' },
           { path: 'docs/agent/findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-elegs-door-and-certificate-entry' },
         ],
       },

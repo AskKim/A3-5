@@ -440,7 +440,6 @@ const SHELL_ROUTE_IDS = ['home', 'settings', 'development', 'prompts', 'suggesti
 const NON_ROUTE_MODULE_IDS = [
   // A stub module with no screen of its own: it owns the herd screen's E-Legs button
   // (`docs/agent/rules/MODULE_FIELD_HOMES.md`, Kim's ruling of 2026-12-13).
-  'leg-entry',
   'healthReference',
   'binder',
   'qr-codes',

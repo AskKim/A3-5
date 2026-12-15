@@ -234,7 +234,7 @@ describe('Care log writes', () => {
     expect(snapshot?.careLogs).toHaveLength(1);
     const storedAnimal = snapshot?.animals.find((a) => a.id === 'animal-1');
     expect(storedAnimal?.weightGrams).toBe(3400);
-    expect(storedAnimal?.legsCount).toBe(3);
+    expect(storedAnimal?.legsCount).toBe(2);
     expect(view.result.current.statusMessage).toBe('Weight Check logged.');
   });
 

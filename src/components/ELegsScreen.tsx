@@ -157,6 +157,16 @@ export function ELegsScreen({
     [shows]
   );
 
+  const enteredShowsFor = useCallback(
+    (animalId: string) =>
+      sortedShows.filter(
+        (show) =>
+          (show.enteredAnimalIds ?? []).includes(animalId) ||
+          (show.results ?? []).some((result) => result.animalId === animalId)
+      ),
+    [sortedShows]
+  );
+
   const rows = useMemo(
     () =>
       buildLegRows(animals, shows, careLogs).sort(
@@ -208,11 +218,12 @@ export function ELegsScreen({
   };
 
   const openUpload = (row: LegRow) => {
+    const enteredShows = enteredShowsFor(row.animal.id);
+    if (enteredShows.length === 0) return;
     setUploadAnimalId(row.animal.id);
     setPendingCertificates([]);
     setUploadError(null);
-    const enteredShow = sortedShows.find((show) => show.enteredAnimalIds.includes(row.animal.id));
-    setUploadShowId(enteredShow?.id ?? sortedShows[0]?.id ?? '');
+    setUploadShowId(enteredShows[0].id);
   };
 
   const closeUpload = () => {
@@ -221,7 +232,8 @@ export function ELegsScreen({
     setUploadError(null);
   };
 
-  const uploadShow = sortedShows.find((show) => show.id === uploadShowId);
+  const uploadShows = uploadAnimalId ? enteredShowsFor(uploadAnimalId) : [];
+  const uploadShow = uploadShows.find((show) => show.id === uploadShowId);
 
   const remainingSlots = (() => {
     if (!uploadShow || !uploadAnimalId) return 0;
@@ -469,15 +481,22 @@ export function ELegsScreen({
                     ))
                   )}
                   {vaultViewsOpen && (
-                    <button
-                      type="button"
-                      onClick={() => openUpload(row)}
-                      disabled={sortedShows.length === 0}
-                      className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
-                    >
-                      <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-                      Add certificate
-                    </button>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => openUpload(row)}
+                        disabled={enteredShowsFor(row.animal.id).length === 0}
+                        className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
+                      >
+                        <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                        Add certificate
+                      </button>
+                      {enteredShowsFor(row.animal.id).length === 0 && (
+                        <p className="text-[11px] text-[var(--workspace-muted)]">
+                          Enter this animal in a show before adding a certificate.
+                        </p>
+                      )}
+                    </div>
                   )}
                 </div>
 
@@ -561,7 +580,7 @@ export function ELegsScreen({
               onChange={(event) => setUploadShowId(event.target.value)}
               className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
             >
-              {sortedShows.map((show) => (
+              {uploadShows.map((show) => (
                 <option key={show.id} value={show.id}>
                   {show.name}
                   {show.eventDateIso ? ` — ${formatReadableDate(show.eventDateIso)}` : ''}

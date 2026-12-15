@@ -20,6 +20,8 @@ export const DEEP_LINKABLE_ROUTE_NAMES = [
   'breeding',
   'growth',
   'tasks',
+  'shows',
+  'e-legs',
   'pedigree',
   'economics',
   'reports',

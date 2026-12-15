@@ -302,4 +302,54 @@ describe('ELegsScreen leg ledger', () => {
     renderELegs({ animals: [] });
     expect(screen.getByText(new RegExp(`No animals yet for ${species.name}`))).toBeTruthy();
   });
+
+  it('offers only shows the animal is entered in when adding a certificate', async () => {
+    setImageOptimizerPort(fakeOptimizer());
+    setSandboxModuleOverride('e-legs', 'active');
+    const animal = animalFixture('animal-cert-entered', 'Pip');
+    const enteredShow = showFixture({
+      id: 'show-entered',
+      name: 'Entered Show',
+      enteredAnimalIds: [animal.id],
+    });
+    const otherShow = showFixture({
+      id: 'show-other',
+      name: 'Other Show',
+      enteredAnimalIds: ['someone-else'],
+    });
+    const { onSaveShow } = renderELegs({ animals: [animal], shows: [enteredShow, otherShow] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add certificate' }));
+    const select = screen.getByLabelText('Show') as HTMLSelectElement;
+    expect(Array.from(select.querySelectorAll('option')).map((option) => option.value)).toEqual([
+      'show-entered',
+    ]);
+
+    fireEvent.change(screen.getByLabelText('Certificate photos'), {
+      target: { files: [new File(['cert'], 'cert.png', { type: 'image/png' })] },
+    });
+    await screen.findByRole('button', { name: 'Remove' });
+    fireEvent.click(screen.getByRole('button', { name: 'Save certificate' }));
+
+    await waitFor(() => expect(onSaveShow).toHaveBeenCalledTimes(1));
+    const draft = onSaveShow.mock.calls[0][0];
+    expect(draft.id).toBe('show-entered');
+    expect(draft.enteredAnimalIds).toEqual([animal.id]);
+  });
+
+  it('does not let an animal in no show add a certificate', () => {
+    setSandboxModuleOverride('e-legs', 'active');
+    const animal = animalFixture('animal-cert-none', 'Pip');
+    const otherShow = showFixture({
+      id: 'show-other',
+      name: 'Other Show',
+      enteredAnimalIds: ['someone-else'],
+    });
+    renderELegs({ animals: [animal], shows: [otherShow] });
+
+    const button = screen.getByRole('button', { name: 'Add certificate' }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    expect(screen.getByText('Enter this animal in a show before adding a certificate.')).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Add an E-Leg certificate' })).toBeNull();
+  });
 });

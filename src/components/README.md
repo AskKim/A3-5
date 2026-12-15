@@ -104,7 +104,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `herd/AnimalProfileView.tsx` | The full animal profile page — header and actions, vital cards, genetics, pedigree, photos, care journal, shows and sales panels. |
 | `herd/HerdOverlays.tsx` | Every overlay the herd page opens: the sample-data question, the animal editor, cold store, print preview, species migration, wool harvests and the E-Leg lightbox. |
 | `AnimalEditorModal.tsx` | Add/edit one animal, with species-matched sire and dam pickers. |
-| `herd/LegEntryButton.tsx` | The E-Legs button on the herd screen; the whole surface of the hidden stub module `leg-entry`, so the build stubs it out while the module is off. |
+| `herd/LegEntryButton.tsx` | The E-Legs button on the herd screen; owned by the hidden `e-legs` module, so the build stubs it out while the module is off. |
 | `hub/PrintableReportsButton.tsx` | The `Printable Reports` door on the Import / Export Hub; the `reports` module's button on a screen that stays, so `MODULE_MOUNTED_PANELS.reports` stubs it out while the module is hidden. |
 | `herd/AnimalEditorSections.tsx` | The animal editor's form sections — identity and the duplicate-tattoo guard, sex/status and ownership, the sold, loss and cull details, the for-sale showcase block and the lineage parents; presentational, with every value, setter, ref and guard condition owned by the modal. |
 | `animalEditor/AnimalEditorPhotoSection.tsx` | The animal editor's photo strip — the file input, the staged-count and compression-savings line, the error banner and the removable staged thumbnails; presentational, with the staged photos, optimizer busy flag and input ref owned by the modal. |

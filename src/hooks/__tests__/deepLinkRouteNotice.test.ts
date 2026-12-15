@@ -48,8 +48,7 @@ describe('explainUnavailableRouteHint', () => {
 describe('routeHintFromPathname', () => {
   it('names a real screen that has no published page of its own', () => {
     expect(routeHintFromPathname('/admin/', '/')).toBe('admin');
-    expect(routeHintFromPathname('/tasks', '/')).toBe('tasks');
-    expect(routeHintFromPathname('/A3-5/shows/', '/A3-5/')).toBe('shows');
+    expect(routeHintFromPathname('/judge', '/')).toBe('judge');
   });
 
   it('stays quiet for the landing page, a foreign segment and a nested path', () => {
@@ -111,20 +110,28 @@ describe('the startup notice follows the screen that opened', () => {
     expect(setStatusMessage).not.toHaveBeenCalled();
   });
 
-  it('explains a shipped `?route=shows` link that cannot be opened on its own', async () => {
-    // Every screen this build ships is on the deep-link allowlist, so the case turns the Shows
-    // module on through the app's own switch: a shipped screen outside the allowlist is the state a
-    // returning module brings back. `reports` covers the other sentence below, because this build
-    // ships it switched off.
+  it('opens `?route=shows` without a refused-link banner now that Shows has its own address', async () => {
     setSandboxModuleOverride('shows', 'active');
     try {
-      const { setStatusMessage } = mountBootAt('/?route=shows');
+      const { setRoute, setStatusMessage } = mountBootAt('/?route=shows');
 
-      await waitFor(() => expect(setStatusMessage).toHaveBeenCalled());
-      expect(setStatusMessage.mock.calls[0][0]).toContain('Shows & Events');
-      expect(setStatusMessage.mock.calls[0][0]).toContain('cannot be opened from a link alone');
+      await waitFor(() => expect(setRoute).toHaveBeenCalledWith('shows'));
+      expect(setStatusMessage).not.toHaveBeenCalled();
     } finally {
       setSandboxModuleOverride('shows', null);
+    }
+  });
+
+  it('explains a shipped screen that is not on the deep-link allowlist', async () => {
+    setSandboxModuleOverride('crm', 'active');
+    try {
+      const { setStatusMessage } = mountBootAt('/?route=crm');
+
+      await waitFor(() => expect(setStatusMessage).toHaveBeenCalled());
+      expect(setStatusMessage.mock.calls[0][0]).toContain('Client CRM');
+      expect(setStatusMessage.mock.calls[0][0]).toContain('cannot be opened from a link alone');
+    } finally {
+      setSandboxModuleOverride('crm', null);
     }
   });
 
