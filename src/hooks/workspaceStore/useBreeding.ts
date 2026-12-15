@@ -1051,6 +1051,21 @@ export interface Breeding {
 }
 
 export function useBreeding(deps: BreedingDeps): Breeding {
+  const writeDeps = [
+    deps.enqueueStoreMutation,
+    deps.snapshot,
+    deps.snapshotRef,
+    deps.adapter,
+    deps.deviceId,
+    deps.nextEntityRev,
+    deps.recordOutboxOps,
+    deps.reloadFromAdapter,
+    deps.notify,
+    deps.reportPersistenceFailure,
+    deps.nowIsoUtc,
+    deps.allocateNextLogicalCounter,
+  ];
+
   const logBreedingWithCascade = useCallback(
     (params: LogBreedingParams) => logBreedingAction(deps, params),
     [deps.enqueueStoreMutation, deps.snapshot, deps.snapshotRef, deps.activeSpeciesName, deps.adapter, deps.deviceId, deps.recordOutboxOps, deps.reloadFromAdapter, deps.notify, deps.reportPersistenceFailure, deps.isOnline, deps.setPendingCalendarSync, deps.nowIsoUtc, deps.allocateNextLogicalCounter]
@@ -1059,18 +1074,18 @@ export function useBreeding(deps: BreedingDeps): Breeding {
   const updateBreedingOutcome = useCallback(
     (existing: BreedingRecord, patch: BreedingOutcomePatch) =>
       updateBreedingOutcomeAction(deps, existing, patch),
-    [deps.enqueueStoreMutation, deps.snapshot, deps.snapshotRef, deps.adapter, deps.deviceId, deps.nextEntityRev, deps.recordOutboxOps, deps.reloadFromAdapter, deps.notify, deps.reportPersistenceFailure, deps.nowIsoUtc, deps.allocateNextLogicalCounter]
+    writeDeps
   );
 
   const recalculateBreedingPostBirthTasks = useCallback(
     (breedingId: string) => recalculateBreedingPostBirthTasksAction(deps, breedingId),
-    [deps.enqueueStoreMutation, deps.snapshot, deps.snapshotRef, deps.adapter, deps.deviceId, deps.nextEntityRev, deps.recordOutboxOps, deps.reloadFromAdapter, deps.notify, deps.reportPersistenceFailure, deps.nowIsoUtc, deps.allocateNextLogicalCounter]
+    writeDeps
   );
 
   const completeBreedingTaskWithOutcome = useCallback(
     (task: WorkspaceTask, outcome: BreedingTaskCheckoffAction) =>
       completeBreedingTaskWithOutcomeAction(deps, task, outcome),
-    [deps.enqueueStoreMutation, deps.snapshot, deps.snapshotRef, deps.adapter, deps.deviceId, deps.nextEntityRev, deps.recordOutboxOps, deps.reloadFromAdapter, deps.notify, deps.reportPersistenceFailure, deps.nowIsoUtc, deps.allocateNextLogicalCounter]
+    writeDeps
   );
 
   const deleteBreeding = useCallback((id: string) => deleteBreedingAction(deps, id), [
