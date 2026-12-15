@@ -38,12 +38,16 @@ export function PrimaryNav({
   return (
     <nav
       aria-label="Primary Navigation"
-      className="hidden md:flex items-center md:gap-2.5 lg:gap-5 text-xs lg:text-sm font-medium shrink-0"
+      className="hidden md:flex items-center md:gap-2.5 xl:gap-5 text-xs lg:text-sm font-medium shrink-0"
     >
       {PRIMARY_NAV_ITEMS.filter(([id]) => isAppRouteEnabled(id)).map(([id, label, shortcut]) => {
         const active = activeRoute === id;
-        // Growth and Memo only fit from lg (1024 px); at md they would clip the header's right side.
-        const responsiveClass = id === ROUTES.growth || id === ROUTES.memo ? 'hidden lg:inline-block' : '';
+        // Bench, Growth and Memo only fit from xl (1280 px). At 1024 the Manual Offline pill grows
+        // the right zone to 391 px, so the five original links stay alone with the 10 px gap.
+        const responsiveClass =
+          id === ROUTES.bench || id === ROUTES.growth || id === ROUTES.memo
+            ? 'hidden xl:inline-block'
+            : '';
         return (
           <a
             key={id}

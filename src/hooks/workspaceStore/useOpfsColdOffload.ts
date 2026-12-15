@@ -20,14 +20,14 @@ import { useCallback } from 'react';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { isOpfsSupported, saveOpfsColdBundle } from '../../storage/opfsStorage';
 import { nextPaint } from './paintBeforeWrite';
-import { runMutation } from './slicePorts';
+import { loadBackupVault, runMutation } from './slicePorts';
 
 type BackupVaultModule = typeof import('../../domain/backupVault');
 type ColdBundle = ReturnType<BackupVaultModule['buildColdStoreBundle']>;
 type ColdBundleBuilder = BackupVaultModule['buildColdStoreBundle'];
 
 async function loadBundleBuilder(): Promise<ColdBundleBuilder> {
-  const mod = await import('../../domain/backupVault');
+  const mod = await loadBackupVault();
   return mod.buildColdStoreBundle;
 }
 

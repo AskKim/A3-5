@@ -36,7 +36,15 @@ import { sanitizeSpeciesMemo } from '../../domain/speciesMemo';
 import { downloadTempOpfsExport } from '../../utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { BackupExportFormat } from './useBackupReminderActions';
-import { loadSyncAndExports, runMutation, type SliceCorePorts } from './slicePorts';
+import {
+  loadOffThreadWorkerClient,
+  loadOnboarding,
+  loadSampleData,
+  loadSpeciesMigration,
+  loadSyncAndExports,
+  runMutation,
+  type SliceCorePorts,
+} from './slicePorts';
 import { clearPhotoCache, forgetPhoto } from './usePhotoCache';
 
 type PhotoCacheRef = Parameters<typeof forgetPhoto>[0];
@@ -105,9 +113,7 @@ export async function exportTimestampedSpeciesBackupAction(
     reason
   );
   const hydrated = await deps.hydrateSnapshotForExport(deps.snapshot, speciesName);
-  const { buildCompleteBackupZipToOpfsTmpOffThread } = await import(
-    '../../storage/offThreadWorkerClient'
-  );
+  const { buildCompleteBackupZipToOpfsTmpOffThread } = await loadOffThreadWorkerClient();
   const archive = await buildCompleteBackupZipToOpfsTmpOffThread(hydrated, speciesName, {
     backupScope: 'species',
     backupReason: reason,
@@ -151,7 +157,7 @@ export async function migrateAnimalsSpeciesAction(
       );
       // Paint the note before the migration takes the main thread.
       await nextPaint();
-      const { migrateAnimalsToSpecies } = await import('../../domain/speciesMigration');
+      const { migrateAnimalsToSpecies } = await loadSpeciesMigration();
       const result = migrateAnimalsToSpecies(
         currentSnapshot,
         animalIds,
@@ -203,7 +209,7 @@ async function seedSpeciesSampleDataAction(
     const existingProfile = currentSnapshot.speciesProfiles.find((sp) =>
       isSameSpecies(sp.name, speciesName)
     );
-    const { buildSampleDataForSpecies } = await import('../../domain/sampleData');
+    const { buildSampleDataForSpecies } = await loadSampleData();
     const bundle = buildSampleDataForSpecies(speciesName, existingProfile);
     if (!bundle) {
       deps.notify(`No predefined testing dataset found for ${speciesName}.`);
@@ -276,7 +282,7 @@ export async function seedAllPredefinedSpeciesAction(deps: SpeciesDataActionsDep
             dismissedTaskGroupKeys: {},
           }
         : undefined;
-      const { buildFullPredefinedSampleSnapshot } = await import('../../domain/sampleData');
+      const { buildFullPredefinedSampleSnapshot } = await loadSampleData();
       const full = buildFullPredefinedSampleSnapshot(cleanedSettings, undefined, {
         includeFeed: isAppRouteEnabled('feed'),
       });
@@ -318,7 +324,7 @@ export async function deleteSpeciesTestingDataAction(
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
-    const { purgeSpeciesTestingDataPure } = await import('../../domain/sampleData');
+    const { purgeSpeciesTestingDataPure } = await loadSampleData();
     const {
       nextSnapshot,
       removedAnimals,
@@ -358,7 +364,7 @@ export async function deleteSpeciesNonTestingDataAction(
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
-    const { purgeSpeciesNonTestingDataPure } = await import('../../domain/sampleData');
+    const { purgeSpeciesNonTestingDataPure } = await loadSampleData();
     const { nextSnapshot, removedAnimals, removedTotalRecords, removedAnimalIds } =
       purgeSpeciesNonTestingDataPure(currentSnapshot, speciesName);
     if (removedTotalRecords === 0) {
@@ -388,7 +394,7 @@ export async function deleteAllSpeciesRecordsAction(
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
-    const { purgeAllSpeciesRecordsPure } = await import('../../domain/sampleData');
+    const { purgeAllSpeciesRecordsPure } = await loadSampleData();
     const { nextSnapshot, removedAnimals, removedTotalRecords, removedAnimalIds } =
       purgeAllSpeciesRecordsPure(currentSnapshot, speciesName);
     if (removedTotalRecords === 0) {
@@ -470,7 +476,7 @@ async function restoreFactoryDefaultsAction(deps: SpeciesDataActionsDeps): Promi
       if (currentSnapshot) {
         await deps.saveSafetyRollingBackup(currentSnapshot);
       }
-      const { buildFullPredefinedSampleSnapshot } = await import('../../domain/sampleData');
+      const { buildFullPredefinedSampleSnapshot } = await loadSampleData();
       const factorySnapshot = buildFullPredefinedSampleSnapshot();
       await deps.adapterRef.current!.replaceSnapshot(factorySnapshot);
       clearPhotoCache(deps.photoCacheRef);
@@ -505,7 +511,7 @@ export async function addSampleDataForSpeciesAction(
       deps.notify('Choose at least one species before loading sample data.');
       return;
     }
-    const { buildSampleDataForSpecies } = await import('../../domain/sampleData');
+    const { buildSampleDataForSpecies } = await loadSampleData();
     // One species per turn of the event loop: loading all eleven in a single task freezes a
     // throttled phone for most of a second, and the busy state would never paint.
     const bundles: NonNullable<ReturnType<typeof buildSampleDataForSpecies>>[] = [];
@@ -588,8 +594,8 @@ export async function removeAllSampleDataAction(deps: SpeciesDataActionsDeps): P
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
-    const { collectSampleSpeciesNames } = await import('../../domain/onboarding');
-    const { purgeSpeciesTestingDataPure } = await import('../../domain/sampleData');
+    const { collectSampleSpeciesNames } = await loadOnboarding();
+    const { purgeSpeciesTestingDataPure } = await loadSampleData();
     const speciesNames = collectSampleSpeciesNames(currentSnapshot);
     let nextSnapshot = currentSnapshot;
     const removedAnimalIds = new Set<string>();
@@ -660,8 +666,7 @@ export async function completeGettingStartedAction(
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     try {
-      const { buildSetupCompletionPatch, selectPresetSpeciesProfiles } =
-        await import('../../domain/onboarding');
+      const { buildSetupCompletionPatch, selectPresetSpeciesProfiles } = await loadOnboarding();
       const ts = deps.nowIsoUtc();
       const settings: WorkspaceSettings = {
         ...currentSnapshot.settings,
@@ -683,7 +688,7 @@ export async function completeGettingStartedAction(
       };
 
       if (choice.mode === 'sample') {
-        const { buildSampleDataForSpecies } = await import('../../domain/sampleData');
+        const { buildSampleDataForSpecies } = await loadSampleData();
         // One species per turn of the event loop: all eleven in a single task is a several-hundred
         // millisecond freeze on a throttled phone, and the "Saving…" state would never paint.
         const bundles: NonNullable<ReturnType<typeof buildSampleDataForSpecies>>[] = [];

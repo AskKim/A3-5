@@ -29,15 +29,16 @@ the worst findings of the first-time keeper's walk
 ([`WALK_FIRST_TIME_KEEPER.md`](../reports/WALK_FINDINGS.md)): the dead end on home, the parent fields
 hidden behind a collapsed group, and a red ARBA card on a herd that never asked for ARBA. Each was seen
 in a browser at 390 and 1280 px through `scripts/reachability.ts`, and each closed in the commit that
-landed it. Ten can-wait rows are also closed: the first-run device card, the ARBA wording, the
+landed it. Eleven can-wait rows are also closed: the first-run device card, the ARBA wording, the
 Economics sentence, the two herd-chip rows (C2 and C3, fixed by `c79eb9eda` and `0f209f9a5`), the
 kindling-date quick buttons (C7, a misread — the buttons are the labelled Litter Weight-Gain
 Milestones presets), the backup banner (C13, `25880e461`), the Developer launcher (C14, seen
-working in the 2026-12-14 release walk at 390 and 1280 px), and the two `Register First Rabbit` doors
-(C4 and C5, fixed by `020c15f5e` and `5058efa40` and seen in a browser at 390 and 1280 px).
+working in the 2026-12-14 release walk at 390 and 1280 px), the two `Register First Rabbit` doors
+(C4 and C5, fixed by `020c15f5e` and `5058efa40` and seen in a browser at 390 and 1280 px), and the
+show-leg checkbox note (C10, fixed by `f57495f1a` and seen in a browser at 390 and 1280 px).
 
 The must list is short on purpose. Each must either misleads a friend about their own records, is a
-dead end they cannot get out of, or was a promise nobody had exercised. Of the 21 can-waits, 11 are real
+dead end they cannot get out of, or was a promise nobody had exercised. Of the 21 can-waits, 10 are real
 and still open: a friend loses seconds there, not trust.
 
 ## PART 2 — FOR AI / DEVELOPERS
@@ -72,7 +73,7 @@ State cell carries the commit and one of two proofs:
 | M9 | Adds a second animal as the first one's parent and finds no parent field: Sire and Dam sat inside "More details (optional) — pedigree, registry numbers and notes", collapsed and 1,048 px down the dialog, and the summary never said "parent" | Animal editor, 390 and 1280 | High | **CLOSED** — fixed by `c822702f4`, landed in this commit. Reachability probe: the `Parents` heading is at y 1061 px at 390 and y 554 at 1280, with 0 of 2 details groups opened | First-time walk row 5 |
 | M10 | A herd of two meets a red "ARBA Registration Blockers Detected (15 3-gen nodes)" card and "Fill the red boxes to clear it": a rule the keeper never switched on, read as a fault | Pedigree, any young herd | High | **CLOSED** — fixed by `a9994c64f`, landed in this commit. Reachability probe: the readiness note is at y 647 at 390 and y 371 at 1280, no `workspace-danger` class, and the text calls it information | First-time walk row 11 |
 
-### Can wait (21 — 10 closed, 11 open)
+### Can wait (21 — 11 closed, 10 open)
 
 Each of these costs a friend seconds, a tap or a sentence that reads wrong. None of them misleads a
 record or strands a friend.
@@ -88,7 +89,7 @@ record or strands a friend.
 | C7 | `+21d`, `+42d`, `+56d`, `Custom` sit under the date field with nothing saying they set the kindling date | Breeding → Log Kindling | Low | **CLOSED** — stale, not a defect: the date field and its messages end at `src/components/breeding/LitterOutcomeModal.tsx:224-263` with no offset row under it; those buttons are the labelled `Litter Weight-Gain Milestones` card at `:516-574`, and the milestone section is what `+21d` in the test drives | W8 |
 | C8 | The record's own facts start ~430 px down; weight and inbreeding are cut by the bottom bar | Animal page, 390 | Medium | open | W9 |
 | C9 | The wool panel asks for IAGARB scores on a New Zealand Red | Animal page below the care log | Low | open | W11 |
-| C10 | `Earned Official Show Leg (+1 leg)` sits beside `Save Entry` with no sign whether it also saves | Animal page → Log Weight / Care | Low | open | W12 |
+| C10 | `Earned Official Show Leg (+1 leg)` sits beside `Save Entry` with no sign whether it also saves | Animal page → Log Weight / Care | Low | **CLOSED** by `f57495f1a`: the show-leg checkbox now reads `Earned Official Show Leg (+1 leg) — saved with this entry`, saved by the same `Save Entry` press (`showLegEarned: logShowLeg`), pinned by `src/components/__tests__/herdRegistry.render.test.tsx` › `HerdScreen animal page care log` › `says on the show-leg checkbox that the leg saves with the entry` (failed before, passes after); seen in a browser at 390 and 1280 px on the sample rabbit `Copper Creek Blaze`, the checkbox reading `saved with this entry` above `Cancel` and `Save Entry` with no sideways scroll | W12 |
 | C11 | The tree is below the fold; the chart starts at `Fit 31%` | Pedigree, 390 | Medium | open | W14 |
 | C12 | `ARBA Registration Blockers Detected (15 3-gen nodes)` reads as an error on any young herd | Pedigree, no parents | Medium | **CLOSED** — tracked as M10, fixed by `a9994c64f`: the card is a neutral readiness note that says it is information about the tree, not an error | W15 |
 | C13 | The banner sends a friend to `Settings → Backups & Import` for the `.ZIP`, which lives in the hub — and prints that line on the hub itself | Backup banner, every screen | Medium | **CLOSED** by `25880e461`: `src/domain/backupStatus.ts:456,480` now names `Import / Export Hub → Complete Archive (.ZIP)`; checked by `src/domain/__tests__/backupStatus.test.ts`; seen at 390 px on the banner and hub ([state page](./fix-backup-directions-2026-12-14.md)) | W16 |
@@ -106,7 +107,7 @@ record or strands a friend.
 No must is open. M8, M9 and M10 were fixed on a branch, seen in a browser at 390 and 1280 px through
 `scripts/reachability.ts`, and marked closed in the commit that landed them — a local commit is not a
 landing. The other seven musts are closed with the commit or the browser run that closed them, and the
-two unproven proofs are proven at both widths. The 11 open can-waits above stay open on purpose, because
+two unproven proofs are proven at both widths. The 10 open can-waits above stay open on purpose, because
 a friend loses seconds there and no record is wrong afterwards.
 
 ### What this list does not do
