@@ -155,6 +155,54 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/*
+ * Square icon-only buttons in the top header: the Admin button beside Settings and the
+ * keyboard-shortcuts help button. One shared rule keeps their outline, radius, size and hover
+ * treatment identical to each other and to Settings while keeping the duplicate utility strings
+ * out of the entry chunk. Admin is 44 px on phones and 38 px from sm; help is 44 px at both
+ * sizes and hidden on phones by the button's own hidden / sm:inline-flex utilities.
+ */
+.header-admin-button,
+.header-icon-button {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--workspace-border);
+  border-radius: 0.75rem;
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color,
+    fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 0.15s;
+}
+
+@media (min-width: 40rem) {
+  .header-admin-button {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+.header-admin-button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.header-icon-button {
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.header-admin-button:not(:hover),
+.header-icon-button:not(:hover) {
+  border-color: var(--workspace-control-border);
+}
+
+.header-admin-button:hover,
+.header-icon-button:hover {
+  background-color: var(--workspace-subtle);
+}
+
 :focus-visible {
   outline: 2px solid var(--workspace-sage);
   outline-offset: 2px;

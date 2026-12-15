@@ -38,6 +38,7 @@ import { DEFAULT_WORKSPACE_NAME, evaluateSampleSizeBudget } from '../domain/onbo
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 import { isAppRouteEnabled } from '../app/ModuleHider';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
+import { WelcomeBackPanel } from './WelcomeBackPanel';
 
 export interface GettingStartedChoice {
   workspaceName: string;
@@ -88,6 +89,9 @@ export function GettingStartedScreen({
   onOpenSettings,
 }: GettingStartedScreenProps) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [welcomeBackOpen, setWelcomeBackOpen] = useState(false);
+  const welcomeBackTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const welcomeBackWasOpenRef = useRef(false);
   const [workspaceName, setWorkspaceName] = useState('');
   const [selected, setSelected] = useState<string[]>(() => {
     const rabbit = snapshot.speciesProfiles.find((sp) => speciesKey(sp.name) === 'rabbit');
@@ -192,6 +196,14 @@ export function GettingStartedScreen({
     if (step > 1) sectionRef.current?.scrollIntoView({ block: 'start' });
   }, [step]);
 
+  // Returning from the welcome-back step puts focus back on the helper that opened it.
+  useEffect(() => {
+    if (welcomeBackWasOpenRef.current && !welcomeBackOpen) {
+      welcomeBackTriggerRef.current?.focus({ preventScroll: true });
+    }
+    welcomeBackWasOpenRef.current = welcomeBackOpen;
+  }, [welcomeBackOpen]);
+
   const selectedEstimates = selected
     .map((name) => estimates?.[speciesKey(name)])
     .filter((estimate): estimate is SampleEstimate => Boolean(estimate));
@@ -277,6 +289,8 @@ export function GettingStartedScreen({
     banner.focus();
   };
 
+  const closeWelcomeBack = () => setWelcomeBackOpen(false);
+
   const stepHeading = step === 1 ? 'Name your farm' : step === 2 ? 'Choose your species' : 'Choose how to start';
   return (
     <section
@@ -299,6 +313,18 @@ export function GettingStartedScreen({
           Everything stays on this device. Nothing is uploaded, and no account is needed. Three short
           steps and the app is ready.
         </p>
+        {!welcomeBackOpen && (
+          <button
+            ref={welcomeBackTriggerRef}
+            type="button"
+            data-welcome-back-trigger=""
+            aria-controls="welcome-back-panel"
+            onClick={() => setWelcomeBackOpen(true)}
+            className="min-h-[44px] inline-flex items-center text-xs font-semibold underline underline-offset-2 text-[var(--workspace-sage)]"
+          >
+            Been here before?
+          </button>
+        )}
         <p
           data-first-run-clear-notice=""
           className="text-xs leading-relaxed text-[var(--workspace-ink)] bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-xl px-3 py-2 max-w-2xl"
@@ -332,6 +358,14 @@ export function GettingStartedScreen({
         </ol>
       </header>
 
+      {welcomeBackOpen ? (
+        <WelcomeBackPanel
+          onBackToSetup={closeWelcomeBack}
+          onOpenBackupLoader={() => void finish('import')}
+          errorMessage={errorMessage}
+          busy={busy}
+        />
+      ) : (
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-6 space-y-4">
         <h2 ref={headingRef} tabIndex={-1} className="font-display text-lg font-semibold focus:outline-none">
           {stepHeading}
@@ -593,6 +627,7 @@ export function GettingStartedScreen({
           </div>
         )}
       </div>
+      )}
 
       {deviceCapability && (
         <DeviceCapabilityCard

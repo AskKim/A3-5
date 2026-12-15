@@ -45,6 +45,7 @@ import { getDefaultPedigreeBridge } from "@app/pedigreeAppWiring";
 import { PlatformBridgeProvider } from "@app/PlatformBridgeContext";
 import type { IPlatformBridge } from "@engine/bridge";
 import { AsyncErrorToastHost } from "./components/AsyncErrorToastHost";
+import { AdminHeaderButton } from "./components/AdminHeaderButton";
 import { DevBuildBanner } from "./components/DevBuildBanner";
 import { PrimaryNav } from "./components/PrimaryNav";
 import { MobileBottomNav } from "./components/MobileBottomNav";
@@ -708,6 +709,8 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     isIos,
   );
 
+  const settingsOpen = route === ROUTES.settings;
+  const settingsLabel = settingsOpen ? "Back" : "Settings";
   const shellModalDeps: AppShellModalDeps = {
     activeSpeciesName,
     calendarModuleEnabled,
@@ -824,41 +827,36 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               title="Keyboard shortcuts help (?)"
               aria-label="Keyboard shortcuts help"
               aria-keyshortcuts="?"
-              className="hidden sm:inline-flex min-h-[44px] min-w-[44px] sm:min-h-[44px] sm:min-w-[44px] rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] items-center justify-center transition-colors text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
+              className="hidden sm:inline-flex header-icon-button p-1 text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
             >
-              <HelpCircle className="w-4 h-4" aria-hidden="true" />
+              <HelpCircle className="w-4 h-4" />
             </button>
+
+            <AdminHeaderButton onOpen={setRoute} />
 
             <button
               type="button"
               onClick={() => {
                 // Step back through the route stack, so Settings returns where the keeper came from
                 // (Home included) instead of always landing on the Species Workspace Hub.
-                if (route === ROUTES.settings) {
+                if (settingsOpen) {
                   store.goBack();
                   return;
                 }
                 setRoute(ROUTES.settings);
               }}
-              aria-current={route === ROUTES.settings ? "page" : undefined}
+              aria-current={settingsOpen ? "page" : undefined}
               aria-keyshortcuts="s"
-              title={
-                route === ROUTES.settings ? "Back" : "Settings (Shortcut: S)"
-              }
-              aria-label={route === ROUTES.settings ? "Back" : "Settings"}
+              title={settingsOpen ? "Back" : "Settings (Shortcut: S)"}
+              aria-label={settingsLabel}
               className={`min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 ${
-                route === ROUTES.settings
+                settingsOpen
                   ? "bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]"
                   : "border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]"
               }`}
             >
-              <Settings className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span className="sm:hidden">
-                {route === ROUTES.settings ? "Back" : "Settings"}
-              </span>
-              <span className="hidden sm:inline">
-                {route === ROUTES.settings ? "Back" : "Settings"}
-              </span>
+              <Settings className="w-3.5 h-3.5 shrink-0" />
+              {settingsLabel}
             </button>
           </div>
         </header>

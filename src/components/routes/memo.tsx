@@ -20,7 +20,7 @@ const SpeciesMemoScreen = lazyNamedRoute<
 export const memoRoute = {
   id: 'memo',
   label: 'Memo Pad',
-  render: ({ store, activeSpeciesData, navigate }: RouteRenderContext) => (
+  render: ({ store, activeSpeciesData, navigate, openHubDoor }: RouteRenderContext) => (
     <SpeciesMemoScreen
       speciesProfile={activeSpeciesData.speciesProfile}
       onSaveMemo={store.saveSpeciesMemo}
@@ -28,6 +28,7 @@ export const memoRoute = {
       // The journal module owns this door: while it is hidden the memo header shows no journal
       // button, and the memo screen itself keeps rendering it only when the prop is present.
       onOpenJournal={isAppRouteEnabled('journal') ? () => navigate('journal') : undefined}
+      onOpenBackupHub={openHubDoor ? () => openHubDoor('backup') : undefined}
     />
   ),
 } as const satisfies RouteView;

@@ -161,8 +161,14 @@ describe('hidden module stubs', () => {
     ]);
   });
 
-  it('follows an owner: a child of a hidden module stubs nothing of its own', () => {
-    expect(hiddenBuildStubs(['admin'])).toEqual([]);
+  it('follows an owner: hiding admin stubs its header button and no child panel of its own', () => {
+    expect(hiddenBuildStubs(['admin'])).toEqual([
+      {
+        moduleId: 'admin',
+        modulePath: 'src/components/AdminHeaderButton',
+        exportName: 'AdminHeaderButton',
+      },
+    ]);
   });
 
   it('resolves a declared stub to a real file without its extension', () => {
@@ -190,6 +196,9 @@ describe('hidden module stubs', () => {
       'BinderOptionsPanel',
       'HelpDocumentationModal',
       'HubSyncPanel',
+      // The header Admin button is a door on the shell, so the keeper build stubs it out of the
+      // entry chunk with the hidden `admin` module while the lazy Admin screen is omitted too.
+      'AdminHeaderButton',
       'CoatExplorerSandbox',
       'PairingComparisonMatrix',
       'GeneticsBreakdownSection',

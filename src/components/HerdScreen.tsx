@@ -50,6 +50,7 @@ import { bindHerdScreenActions } from './herdScreenStoreProps';
 import type { HerdScreenStore } from './herdScreenStoreProps';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { AnimalProfileView } from './herd/AnimalProfileView';
+import type { ShowLegRecordResult } from './herd/HerdCareJournal';
 import { LegEntryButton } from './herd/LegEntryButton';
 import { HerdBulkActionBar } from './herd/HerdBulkActionBar';
 import { isModulePanelOn } from '../app/moduleHiderIds';
@@ -85,6 +86,7 @@ import {
   addDaysIso,
   Animal,
   WorkspaceSnapshot,
+  CareLog,
   CareLogType,
   getSpeciesIdentifierLabels,
   getWeightInputMeta,
@@ -666,7 +668,6 @@ export function HerdScreen({
   const [logTitle, setLogTitle] = useState('');
   const [logDateIso, setLogDateIso] = useState(todayDateIso());
   const [logWeightInput, setLogWeightInput] = useState('');
-  const [logShowLeg, setLogShowLeg] = useState(false);
   const [logNotes, setLogNotes] = useState('');
   const [logMedicationName, setLogMedicationName] = useState('');
   const [logDosage, setLogDosage] = useState('');
@@ -983,7 +984,6 @@ export function HerdScreen({
     setLogDateIso(todayDateIso());
     setLogTitle('');
     setLogWeightInput('');
-    setLogShowLeg(false);
     setLogNotes('');
     setLogMedicationName('');
     setLogDosage('');
@@ -1028,7 +1028,7 @@ export function HerdScreen({
         type: logType,
         title: logTitle.trim() || logType,
         weightGrams: Number.isFinite(parsedWeight) && parsedWeight > 0 ? parsedWeight : 0,
-        showLegEarned: logShowLeg,
+        showLegEarned: false,
         medicationName: logType === 'Health / Vet' ? logMedicationName.trim() : '',
         dosage: logType === 'Health / Vet' ? logDosage.trim() : '',
         administrationRoute: logType === 'Health / Vet' ? logAdministrationRoute.trim() : '',
@@ -1046,6 +1046,50 @@ export function HerdScreen({
         setShowLogForm(false);
       }
     });
+  };
+
+  const recordShowLeg = async (): Promise<ShowLegRecordResult> => {
+    if (!activeAnimal) {
+      return { ok: false, reason: 'No animal is open. The leg was not added.' };
+    }
+    if (!activeAnimal.breed.trim()) {
+      return {
+        ok: false,
+        reason: `${activeAnimal.name} has no breed recorded, so the leg was not added.`,
+      };
+    }
+    const dateIso = todayDateIso();
+    const saved = await store.addCareLog({
+      species: speciesProfile.name,
+      animalId: activeAnimal.id,
+      dateIso,
+      type: 'Show / Leg',
+      title: `Show leg — ${activeAnimal.name}`,
+      weightGrams: 0,
+      showLegEarned: true,
+      notes: '',
+    });
+    if (!saved) {
+      return { ok: false, reason: 'Storage refused the save. The leg was not added.' };
+    }
+    const pendingLog: CareLog = {
+      id: 'pending-show-leg',
+      species: speciesProfile.name,
+      animalId: activeAnimal.id,
+      dateIso,
+      type: 'Show / Leg',
+      title: `Show leg — ${activeAnimal.name}`,
+      weightGrams: 0,
+      showLegEarned: true,
+      notes: '',
+      createdAt: '',
+      updatedAt: '',
+    };
+    const legCount = computeAnimalShowSummary(activeAnimal, shows, [
+      ...activeAnimalLogs,
+      pendingLog,
+    ]).effectiveLegs;
+    return { ok: true, legCount };
   };
 
   const openFormalPedigreePreview = (subject: Animal) => {
@@ -1190,7 +1234,7 @@ export function HerdScreen({
             logFecalEggCount,
             logMedicationName,
             logNotes,
-            logShowLeg,
+            onRecordShowLeg: recordShowLeg,
             logTitle,
             logType,
             logUltrasoundFetalCount,
@@ -1220,7 +1264,6 @@ export function HerdScreen({
             setLogFecalEggCount,
             setLogMedicationName,
             setLogNotes,
-            setLogShowLeg,
             setLogTitle,
             setLogType,
             setLogUltrasoundFetalCount,
