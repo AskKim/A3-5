@@ -11,7 +11,7 @@ An empty state is what a screen or panel shows when it has nothing to list. A go
 
 I changed no code, no gate, no ceiling and no count. This is a look-and-record job.
 
-**The count so far:** 13 empty states on 5 screens. 1 fails.
+**The count so far:** 15 empty states on 6 screens. 1 fails.
 
 ### Herd
 
@@ -65,6 +65,15 @@ Reached on a fresh Rabbit-only workspace with the `shows` module override on, Sh
 
 **Not reached:** the Show editor's archived-only picker would say `No active rabbit animals to pick. Tick Include Sold / Deceased / Archived stock above to show archived animals.` After I archived Juniper and opened `Add Show`, she still appeared in the Show String picker and the Include checkbox stayed hidden. `ShowsScreen` passes the full `animals` list as `activeAnimals` (`src/components/ShowsScreen.tsx:713`), so the archived-only branch cannot be reached and an archived animal is offered as active. Evidence: [390](../state/empty-states-2026-12-15/not-reached-shows-archived-picker-390.png) · [1280](../state/empty-states-2026-12-15/not-reached-shows-archived-picker-1280.png).
 
+### Legs
+
+Reached on a fresh Rabbit-only workspace with the `e-legs` module override on, E-Legs. E-Legs is hidden in the keeper build. The second state has one saved Doe (`Juniper`, `ESW-001`) with no show entry.
+
+| # | State and how I reached it | Exact words on screen | Verdict | Screenshots |
+| --- | --- | --- | --- | --- |
+| 14 | Empty herd: fresh workspace, E-Legs. | `No animals yet for Rabbit. Add one in the herd first.` | **Pass.** Names the species, the cause and the Herd route. | [390](../state/empty-states-2026-12-15/16-legs-empty-herd-390.png) · [1280](../state/empty-states-2026-12-15/16-legs-empty-herd-1280.png) |
+| 15 | Leg row with no judge, no certificate number and no stored certificate: one Doe saved, no show entry. | `Judges: none yet` · `Certificates: none yet` · `No E-Leg certificates stored.` · `Enter this animal in a show before adding a certificate.` (with disabled `Add certificate`) | **Pass.** Each empty field says so, and the disabled add button says why it is disabled. | [390](../state/empty-states-2026-12-15/17-legs-row-no-data-390.png) · [1280](../state/empty-states-2026-12-15/17-legs-row-no-data-1280.png) |
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 ### Method
@@ -77,7 +86,7 @@ Reached on a fresh Rabbit-only workspace with the `shows` module override on, Sh
 - Module overrides: browser-local `pedigree.dev.moduleStatusOverrides.v1` set to `shows`, `e-legs`, `reports`, `economics`, `admin` active. Settings also turns `calendar` active. Economics turns `youth-4h-books` active and leaves `youth-ffa-books` hidden.
 - Navigation: client-side `history.pushState({pedigreeRoute: r}, '', pathname)` plus a `popstate` event. Full reloads on hidden routes were avoided because they can trip the startup crash-loop guard.
 - One Doe is saved through the real Add Rabbit form for states that need a record. No fixture or direct store write is used.
-- Source anchors: `src/components/herd/HerdListCard.tsx` (empty herd, filter and search copy), `src/components/HerdScreen.tsx` (status select and filter chips), `src/components/herd/HerdCareJournal.tsx` (care journal), `src/components/herd/AnimalProfileView.tsx` (breeding panel and `Unknown / Foundation` parent slots), `src/components/breeding/PairingLoggerSection.tsx` (empty-herd note and chore hint), `src/domain/taskMaster.ts` (the always-on weaning chore that makes the no-milestones hint unreachable), `src/components/breeding/BreedingLedgerSection.tsx` (ledger empty and filtered copy), `src/components/speciesDashboard/SpeciesShowsList.tsx` (empty shows list), `src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx` (show-string picker), `src/components/ShowsScreen.tsx:713` (passes all animals as active).
+- Source anchors: `src/components/herd/HerdListCard.tsx` (empty herd, filter and search copy), `src/components/HerdScreen.tsx` (status select and filter chips), `src/components/herd/HerdCareJournal.tsx` (care journal), `src/components/herd/AnimalProfileView.tsx` (breeding panel and `Unknown / Foundation` parent slots), `src/components/breeding/PairingLoggerSection.tsx` (empty-herd note and chore hint), `src/domain/taskMaster.ts` (the always-on weaning chore that makes the no-milestones hint unreachable), `src/components/breeding/BreedingLedgerSection.tsx` (ledger empty and filtered copy), `src/components/speciesDashboard/SpeciesShowsList.tsx` (empty shows list), `src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx` (show-string picker), `src/components/ShowsScreen.tsx:713` (passes all animals as active), `src/components/ELegsScreen.tsx` (empty herd, empty row fields, certificate instruction).
 
 ### Counts
 
@@ -88,4 +97,5 @@ Reached on a fresh Rabbit-only workspace with the `shows` module override on, Sh
 | Breeding | 2 | 2 | 0 |
 | Kindling | 2 | 2 | 0 |
 | Shows | 2 | 2 | 0 |
-| **Total so far** | **13** | **12** | **1** |
+| Legs | 2 | 2 | 0 |
+| **Total so far** | **15** | **14** | **1** |
