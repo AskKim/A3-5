@@ -157,6 +157,7 @@ function everyFieldBreeding(): BreedingRecord {
     stillbornCount: 1,
     fosteredCount: 2,
     weanedCount: 5,
+    weanedDateIso: '2026-05-20',
     offspringCreated: true,
     status: 'Weaned',
     serviceFeeCents: 4500,
@@ -165,6 +166,8 @@ function everyFieldBreeding(): BreedingRecord {
     ultrasoundResult: 'Positive',
     ultrasoundFetalCount: 7,
     ultrasoundProjectedDueIso: '2026-02-11',
+    palpationResult: 'Unsure',
+    palpationDateIso: '2026-01-20',
     litterWeightMilestones: [
       {
         id: 'lwm-1',

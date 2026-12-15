@@ -18,6 +18,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 12:40 CST — bo
+
+- Did: Idle job 23 (Tier A, look-and-record): one thing, two names across the keeper build at 390x844 and 1280x900 on production build 7cbbf5dd; found 17 pairs, worst Archived (282) vs Active hides 282 retired. vs Retired · Archived (Pedigree Retained) vs Sold/Deceased/Cull; wrote findings page, 34 screenshots, docs README row; no code, gate, ceiling or count changed
+- Ref: findings page docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-15.md; screenshots docs/agent/state/one-thing-two-names-2026-12-15/ (34 PNGs at 390x844 and 1280x900); every copy choice left to the owner
+- Do not repeat: This pair sweep; no word decided, no code changed; hidden modules and unprovoked dialogs were read from source only
 ### 2026-12-15 11:59 CST — bo
 
 - Did: docs: added the one-place Recap rule page docs/agent/rules/RECAP.md and pointed the reading map, the new-assistant starter, the team README and the docs indexes at it and RECAP_TEMPLATE.md

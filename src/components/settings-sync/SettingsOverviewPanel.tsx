@@ -383,7 +383,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
             <button
               type="button"
               onClick={() => onOpenImportExportHub('backup')}
-              className="min-h-[42px] px-4 py-2 rounded-xl bg-[var(--workspace-terracotta)] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 hover:opacity-95"
+              className="min-h-[42px] px-4 py-2 rounded-xl bg-[var(--workspace-terracotta-button)] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 hover:opacity-95"
             >
               <ArrowLeftRight className="w-4 h-4" aria-hidden="true" />
               Open Backup Hub

@@ -22,12 +22,26 @@ marker, newest first.
 
 <!-- wire:entries -->
 
-### 2026-12-15 13:06 CST — chats (chat: BREED-PICKER-IOS-1)
+### 2026-12-15 13:14 CST — chats (chat: BREED-PICKER-IOS-1)
 
 - Did: Fixed BREED-PICKER-IOS-1: the shared Breed picker on Add Rabbit Record and Bench Quick Add opens from the arrow without focusing the text box, caps at five rows with its own scroll, opens upward when it cannot fit below, stays clear of the dialog footer, keeps the list in view when a keyboard is up, and keeps typed custom-breed save and Escape. Red-first tests added; browser looked at 390x844 with a 300px simulated keyboard inset on both dialogs: five 44px rows visible, list clear of footer, arrow tap left focus off the input.
 - Ref: Lands through the Merge Train on green main; no data shape, breed list, gate or budget changed.
 - Do not repeat: Nothing blocks; Kim should re-check the arrow, the list and the footer on her iPhone Safari.
 - Chat: BREED-PICKER-IOS-1
+
+### 2026-12-15 13:03 CST — chats (chat: KINDLE-DIALOG-2)
+
+- Did: Correction to the earlier KINDLE-DIALOG-2 note after merging main: main had already used SQLite schema v15 for palpation, so this branch ships SQLITE_SCHEMA_VERSION 16 and its v15-to-v16 migration adds weaned_date_iso; a v15 fixture test proves the column is added without losing data.
+- Ref: Touched suites 8 files / 132 tests pass on the merged tree; tsc, verify:gates, preflight:lint, gen-preflight, build and verify:bundle-budget PASS. Final 390x844 look on bundle index-BeVpNFdj.js: 4 ultrasound fields 288px wide with no overlap, 24x24 checkbox in a 78px row, editable Weaning Date, no fee, no milestones.
+- Do not repeat: Landing through npm run land.
+- Chat: KINDLE-DIALOG-2
+
+### 2026-12-15 12:55 CST — chats (chat: KINDLE-DIALOG-2)
+
+- Did: Fixed KINDLE-DIALOG-2 in the Update Kindling dialog: added editable Weaning Date with a before-kindling check and stored weanedDateIso; stacked Ultrasound Confirmation fields in one column at phone width; moved Stud / Service Fee to the pairing logger and kept a stored fee when an outcome save omits it; made the herd checkbox a full-width glove-friendly row; numeric fields select their whole value on focus; confirmed Litter Weight-Gain Milestones is hidden by HIDE-GROWTH-1.
+- Ref: Touched suites 7 files / 123 tests pass; npx tsc --noEmit exit 0; npm run verify:gates PASS; preflight:lint, gen-preflight, build and verify:bundle-budget PASS; browser looked at 390x844 and 1280x900 on the built app with Ultrasound open. No state page; onboarding samples left only in the chat browser.
+- Do not repeat: Landing through the merge train; additive schema v15 column weaned_date_iso keeps existing data; Kim should reload the dev app and re-check on her iPhone Safari.
+- Chat: KINDLE-DIALOG-2
 
 ### 2026-12-15 12:36 CST — chats (chat: PHOTO-ADD-NAME-1)
 

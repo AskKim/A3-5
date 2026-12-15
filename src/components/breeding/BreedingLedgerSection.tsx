@@ -163,8 +163,16 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                         {b.ultrasoundResult
                           ? ` · Scan: ${b.ultrasoundResult}${b.ultrasoundFetalCount ? ` (${b.ultrasoundFetalCount})` : ''}`
                           : ''}
+                        {b.palpationResult
+                          ? ` · Palpation: ${b.palpationResult}${
+                              b.palpationDateIso ? ` (${formatReadableDate(b.palpationDateIso)})` : ''
+                            }`
+                          : ''}
                         {b.actualBirthDateIso
                           ? ` · ${speciesProfile.birthEventLabel}: ${formatReadableDate(b.actualBirthDateIso)}`
+                          : ''}
+                        {b.weanedDateIso
+                          ? ` · Weaned: ${formatReadableDate(b.weanedDateIso)}`
                           : ''}
                         {b.liveCount > 0 || b.stillbornCount > 0
                           ? ` · ${b.liveCount} live / ${b.stillbornCount} stillborn / ${b.weanedCount} weaned`

@@ -264,7 +264,7 @@ export function EconomicsHeaderBar({
     <Scale className="w-4 h-4" aria-hidden="true" />
     Meat &amp; Pelt Yields ({processingLogs.length})
     {procSummary.overdueScheduledLogs.length > 0 && (
-      <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta)] text-white text-[10px] font-bold">
+      <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-button)] text-white text-[10px] font-bold">
         {procSummary.overdueScheduledLogs.length} due
       </span>
     )}

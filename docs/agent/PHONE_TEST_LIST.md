@@ -41,6 +41,27 @@ cancel the other pass.
 installed app, and the other way round. That depends on the phone and the browser, so do not assume
 either way. Step 1B asks you to write down what you see.
 
+### Short chain on the Galaxy A16 — 2026-12-15
+
+**Done.** Kim ran the short chain on the Galaxy A16 on 2026-12-15 and reported it fully done:
+
+- ☑ Open the app
+- ☑ Add a sire and a dam
+- ☑ Log a breeding
+- ☑ Read Bred and Due on the calendar
+- ☑ Add kits with both parents
+- ☑ Check a kit's pedigree
+- ☑ Close and reopen the app
+- ☑ Confirm it all survived
+
+State for this pass (A or B): not recorded. Browser: not recorded. The build: not recorded.
+Time taken: not recorded.
+
+This is not a Storage Stress pass: the short chain did not run steps 1A to 10 below, so the four
+pass boxes and every step box on this page stay empty. On the iPhone 15 a different set of checks
+ran on 2026-12-15 after the overnight patch made it stable; the detail is Bea's record and is not in
+the repo yet, so no iPhone box is ticked.
+
 ### Write this down first
 
 Phone and browser: iPhone · Safari / Android · Chrome: ....................
