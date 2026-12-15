@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 18:58 CST — bo
+
+- Did: hidden-builds: every hidden build now runs verify:hidden-boot, the rule moved to scripts/hidden-boot-closure.ts, and src/domain/__tests__/verifyHiddenBoot.test.ts drives it on scripts/fixtures/hidden-boot-eager/ so an eager import is named instead of remembered. The first full run turned stub-shapes red and named ics-calendar in pedigreeAppWiring (68 KiB), so buildPedigreeTasksIcsFeed moved to src/app/pedigreeTasksIcsFeed.ts, the boot wiring no longer imports @features/ics-calendar and its MODULE_SHARED_CODE row is gone. After the fix all three hidden builds PASS with their own boot line (base /), keeper verify:hidden-boot PASS (26 boot chunks / 1189 KiB, 31 hidden modules), tsc 0, fixture test 4 passed, alpha3ModularWiring 9 passed, audit:docs 0 findings.
+- Ref: C3 of docs/plans/workorder-agent-struggle-ledger.yaml, commit 16b939aff; state page docs/agent/state/hidden-boot-eager-fixture.md
+- Do not repeat: Kim: nothing for this row. Next open row of this plan is C1, then B2; C5 belongs to the chat that owns the Merge Train. Do not add an ics-calendar boot allowlist entry: the eager import is gone, so an entry would be stale.
+
 ### 2026-12-14 18:32 CST — bo
 
 - Did: Correcting my 18:12 entry's numbers, which were measured before main re-recorded the keeper entry ceiling at 372 KiB: the one-click two-tab guard takes the keeper entry chunk from 380,777 B to 380,923 B (+146 B) against 380,928 B, so 5 B of slack, not 664 B. The first draft cost 284 B and the Merge Train quarantined it at 373 KiB over 372; the toast was shortened to fit instead of raising the ceiling. Behaviour and checks unchanged: two new checks red before, 97 tests green across five suites, tsc 0, verify:chunks PASS.
