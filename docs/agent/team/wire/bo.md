@@ -24,13 +24,23 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Finding docs/agent/findings/ANIMAL_FIELDS_WITH_NO_SCREEN_2026-12-15.md; scripts/verify-field-owners.ts, scripts/README.md, src/components/herd/AnimalProfileView.tsx, src/components/__tests__/animalProfileView.render.test.tsx, src/domain/humanAttentionRegister.ts, docs/README.md, KNOWLEDGE_BASE.md; branch freebuff/f6e1b03d26c55a9dc75e563c; commit follows this entry; no state page because nothing landed.
 - Do not repeat: Kim: decide decision-import-show-fields (remove importShowName/importShowAward or show them; old backup restore currently keeps them invisible, removal would drop them silently) and decision-keeper-money-visibility (purchaseCostCents stays behind hidden economics). Branch waits on a green main tip before Merge Train.
 
+### 2026-12-14 22:12 CST — bo
+
+- Did: Checked Storage Stress Detonate against Kim's A16 report and ran it on desktop Chromium 159 with a fresh profile: Detonate wrote 23,501 real rows in 5.0-18.2 s, the OPFS /db SQLite image was 112,414,720 B (107.21 MiB) while navigator.storage.estimate() read 108.76 MiB, and after Clear the file was still 112,414,720 B (estimate unchanged at 0 B on the first run, 648 KiB down after the fix). The 1,500 photos were one 4-character repeating base64 pattern (RgxARGxA...), identical in the first 65,520 of 65,536 characters; 32 MiB of it compressed to 84 KiB in IndexedDB. Fixed the generator to emit deterministic incompressible random bytes at 48 KiB per photo, dropped the 1.7x pad from the estimate (Detonate now 111 MiB), and made Clear's line say it is a whole-site estimate change, not space returned. Wrote docs/agent/findings/STORAGE_STRESS_DETONATE_WHAT_IT_PROVES_2026-12-15.md with the four numbers, four hypotheses answered and the verdict, plus README rows.
+- Ref: Branch freebuff/24f845e9c2bb266b34a7ce70; finding docs/agent/findings/STORAGE_STRESS_DETONATE_WHAT_IT_PROVES_2026-12-15.md; code src/domain/storageStress.ts and src/components/StorageStressPage.tsx; tests storageStress.test.ts and storageStressPage.finish/safety/edge.test.tsx (11 Storage Stress suites, 67 tests); tsc 0; build 0; verify:chunks PASS; verify:gates PASS; audit:docs 0 findings.
+- Do not repeat: Kim: the A16 has not been re-run on this build; Detonate now really stores ~107 MiB of incompressible text, so a phone re-run is the next proof. Clear still does not shrink the SQLite file (deleted rows free pages inside it); a VACUUM/repack on Clear is a separate decision and was not made. Do not describe Clear's freed figure as space returned or read 189 MiB as the set's size (107.2 MiB file, 121 MiB written).
+
+### 2026-12-14 22:06 CST — bo
+
+- Did: Final U4 wire entry: the previous entry's heading carried a chat suffix, which the plain-text proof reads as neither a roster person nor the chats author. This entry is signed as bo without the suffix; the U4 walk and proof are unchanged.
+- Ref: Commit dfc706454, landed as merge cc52f53d7; state page docs/agent/state/storage-stress-u4-walk-2026-12-15.md; focused 65 tests, verify:gates and verify:bundle-budget both directions PASS.
+- Do not repeat: Waits on Kim: V1 waits for the 0.1.0-alpha.3 tag; no code change in this entry.
+
 ### 2026-12-14 21:56 CST — bo
 
 - Did: Fixed the marker-only restore card: when only the stale localStorage prior-use marker survived and the database is empty with no backup, WipedStorageRecoveryModal now says 'Could Not Find Your Herd' and 'No herd records or backup were found in this browser. Upload an exported backup file, or choose how to start below.' It no longer says Browser Storage Cleared, claims prior use, names a workspace from the marker or prints a count, and keeps upload, start-over and sample doors. A real backup, rolling snapshot or cold bundle still shows the clear prompt and restore route with its own count. Red first on the updated test; after: seven suites 113 tests pass, tsc 0, build 0, verify:chunks PASS, verify:gates PASS. Cloud-browser proof at preview with only the marker left: sqlite_files 0 rows, no OPFS backup, dialog text as above; screenshots docs/screenshots/wiped-prompt-stale-marker-before.png and -after.png.
 - Ref: State page docs/agent/state/fix-restore-prompt-marker-only-2026-12-15.md; branch freebuff/f6e1b03d26c55a9dc75e563c; findings STALE_RECORD_COUNT_PROMPT.md and STORAGE_CLEARED_DIALOG.md updated; real backup test still shows 12 prior records.
 - Do not repeat: Nothing waits on Kim. Optional later: phone-width look at the marker-only card.
-
->>>>>>> de7e475bb (fix(recovery): stop the marker-only card claiming the herd was cleared)
 
 ### 2026-12-14 21:48 CST — bo (chat: c8c703f)
 
