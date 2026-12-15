@@ -11,11 +11,11 @@ Excludes `*.test.ts*` and `__tests__/` files.
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 16
 - **Content-Specific Modules:** 654 (89.0%)
-  - Domain Engines (`src/domain/`): 171
+  - Domain Engines (`src/domain/`): 172
   - App Composition & Configs (`src/app/`): 55
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
-  - State Store Hook (`src/hooks/`): 68
+  - State Store Hook (`src/hooks/`): 67
   - UI Screens & Modals (`src/components/`): 306
   - Root Entry & Styles (`src/`): 5
 
@@ -134,7 +134,7 @@ npx tsx scripts/list-modules.ts --check
 
 ## 2. Content-Specific Modules (654)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (171)
+### Domain Engines & Compatibility Facades (`src/domain/`) (172)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -156,6 +156,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/bootEntryLocks.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/breederShowcase.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/breedingCalendar.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/breedingPairingEdit.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/breedingTickSheetPrint.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/breedSpelling.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/calendarExport.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -429,7 +430,7 @@ npx tsx scripts/list-modules.ts --check
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (68)
+### Content-Specific State Controller Hook (`src/hooks/`) (67)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -439,7 +440,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/useWorkspaceStore.ts` | Content-specific Zustand/React workspace state store orchestrating species isolation, breeding chore cascades, and persistence. |
 | `src/hooks/workspaceStore/backupImportController.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/backupReminder.ts` | Content-specific application state hook. |
-| `src/hooks/workspaceStore/breedingPairingEdit.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/collectionActionDeps.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/collectionBackupImportActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/collectionClientRegisterActions.ts` | Content-specific application state hook. |

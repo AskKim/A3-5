@@ -986,3 +986,6 @@ export {
   generateThermalCageCardHtml,
 } from './syncAndExports/thermalCageCard';
 export type { ThermalCageCardOptions } from './syncAndExports/thermalCageCard';
+
+// Shares this lazy chunk's existing chunk edges for the breeding pairing-edit write.
+export { default } from './breedingPairingEdit';

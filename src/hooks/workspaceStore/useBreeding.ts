@@ -61,7 +61,7 @@ import {
 } from '../../domain/syncOutbox';
 import { downloadTextFile } from '../../utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
-import { runMutation } from './slicePorts';
+import { loadSyncAndExports, runMutation } from './slicePorts';
 
 export type BreedingTaskCheckoffAction = (
   | { kind: 'palpated_positive' }
@@ -135,20 +135,6 @@ interface LogBreedingParams {
   suppressStatusMessage?: boolean;
 }
 
-export interface UpdateBreedingPairingParams {
-  sire?: Animal;
-  quickSireName?: string;
-  dam?: Animal;
-  quickDamName?: string;
-  bredDateIso: string;
-  status: BreedingRecord['status'];
-  serviceFeeCents?: number;
-  serviceFeeDirection?: ServiceFeeDirection;
-  notes: string;
-  autoScheduleChores: boolean;
-  suppressStatusMessage?: boolean;
-}
-
 interface BreedingOutcomePatch {
   status: BreedingRecord['status'];
   actualBirthDateIso: string;
@@ -178,7 +164,7 @@ export async function logBreedingAction(
   params: LogBreedingParams
 ): Promise<boolean> {
   if (params.editBreeding) {
-    const { default: editPairing } = await import('./breedingPairingEdit');
+    const { default: editPairing } = await loadSyncAndExports();
     return editPairing(deps, params.editBreeding, params);
   }
   return runMutation(deps, async () => {

@@ -7,27 +7,59 @@
  *
  * Loaded on demand from `useBreeding` so pairing-edit code stays out of the entry chunk.
  */
-import type { Animal, BreedingRecord, WorkspaceTask } from '../../domain/models';
+import type { Animal, BreedingRecord, WorkspaceSnapshot, WorkspaceTask } from './models';
 import {
   addDaysIso,
   createEmptyAnimal,
   generateUuid,
   normalizeServiceFeeDirection,
-  nowIsoUtc,
   resolveSpeciesProfile,
-} from '../../domain/models';
+} from './models';
 import {
   generateCascadedTasksForBreeding,
   resolveEffectiveSpeciesProfileForBreeding,
-} from '../../domain/taskMaster';
-import { buildSpeciesHerdMap, calculatePairingCoi } from '../../domain/pedigreeCalculator';
+} from './taskMaster';
+import { buildSpeciesHerdMap, calculatePairingCoi } from './pedigreeCalculator';
 import {
   createOutboxOperation,
   diffEntityFieldsToOperations,
   type SyncOperation,
-} from '../../domain/syncOutbox';
-import { runMutation } from './slicePorts';
-import type { BreedingDeps, UpdateBreedingPairingParams } from './useBreeding';
+} from './syncOutbox';
+
+export interface UpdateBreedingPairingParams {
+  sire?: Animal;
+  quickSireName?: string;
+  dam?: Animal;
+  quickDamName?: string;
+  bredDateIso: string;
+  status: BreedingRecord['status'];
+  serviceFeeCents?: number;
+  serviceFeeDirection?: BreedingRecord['serviceFeeDirection'];
+  notes: string;
+  autoScheduleChores: boolean;
+  suppressStatusMessage?: boolean;
+}
+
+interface BreedingPairingEditDeps {
+  snapshot: WorkspaceSnapshot | null;
+  snapshotRef: { current: WorkspaceSnapshot | null };
+  activeSpeciesName: string;
+  enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
+  adapter: {
+    saveAnimalsBatch(animals: Animal[]): Promise<void>;
+    saveBreeding(breeding: BreedingRecord): Promise<void>;
+    saveTasksBatch(tasks: WorkspaceTask[]): Promise<void>;
+    deleteTasksBatch(taskIds: string[]): Promise<void>;
+  };
+  deviceId: string;
+  nextEntityRev: (entityUuid: string, currentRev?: number) => number;
+  allocateNextLogicalCounter: () => number;
+  nowIsoUtc: () => string;
+  recordOutboxOps: (operations: SyncOperation[]) => Promise<void>;
+  reloadFromAdapter: () => Promise<void>;
+  notify: (message: string) => void;
+  reportPersistenceFailure: (action: string, error: unknown) => void;
+}
 
 /**
  * A stable identity for a cascaded chore across title edits: its category plus the label before the
@@ -54,7 +86,7 @@ function reconcileBreedingLinkedTasks(args: {
   tasks: WorkspaceTask[];
   breedingId: string;
   desiredTasks: WorkspaceTask[];
-  timestampIso?: string;
+  timestampIso: string;
   createMissing: boolean;
   shiftDays?: number;
 }): {
@@ -67,7 +99,7 @@ function reconcileBreedingLinkedTasks(args: {
     tasks,
     breedingId,
     desiredTasks,
-    timestampIso = nowIsoUtc(),
+    timestampIso,
     createMissing,
     shiftDays = 0,
   } = args;
@@ -161,11 +193,11 @@ function reconcileBreedingLinkedTasks(args: {
  * chores shifted in place. Never creates a second breeding record and never duplicates a chore.
  */
 export default async function updateBreedingPairingAction(
-  deps: BreedingDeps,
+  deps: BreedingPairingEditDeps,
   existing: BreedingRecord,
   params: UpdateBreedingPairingParams
 ): Promise<boolean> {
-  return runMutation(deps, async () => {
+  return deps.enqueueStoreMutation(async () => {
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
     if (!currentSnapshot) return false;
     const stored = currentSnapshot.breedings.find((b) => b.id === existing.id) ?? existing;

@@ -121,7 +121,7 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 735 TypeScript/TSX/CSS files, 253,215 lines.
+- **Source files:** 735 TypeScript/TSX/CSS files, 253,236 lines.
 - **Tests:** 759 test files, 211,870 lines, run by Vitest.
 - **Module split:** 735 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 654 content-specific modules.
 - **npm scripts:** 128 declared in `package.json`.
@@ -129,9 +129,9 @@ claim to be current.
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 306 | 105,709 |
-| `src/domain/` | 171 | 75,255 |
+| `src/domain/` | 172 | 75,649 |
 | `src/storage/` | 48 | 22,173 |
-| `src/hooks/` | 68 | 18,817 |
+| `src/hooks/` | 67 | 18,444 |
 | `src/engine/` | 43 | 12,746 |
 | `src/app/` | 55 | 7,047 |
 | `src/utils/` | 16 | 4,533 |
@@ -152,11 +152,11 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 43 | 5.9% |
 | Non-content features (`src/features/`) | 22 | 3.0% |
 | Reusable utilities (`src/utils/`) | 16 | 2.2% |
-| Domain engines (`src/domain/`) | 171 | 23.3% |
+| Domain engines (`src/domain/`) | 172 | 23.4% |
 | App composition (`src/app/`) | 55 | 7.5% |
 | Storage adapters (`src/storage/`) | 48 | 6.5% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 68 | 9.3% |
+| State hooks (`src/hooks/`) | 67 | 9.1% |
 | UI screens (`src/components/`) | 306 | 41.6% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
 | **Total** | 735 | 100% |
@@ -289,7 +289,7 @@ directly instead of going through a facade.
 **The store.** `src/hooks/useWorkspaceStore.ts` is the one public state surface — a flat object of
 state plus actions with **205 frozen keys**, checked by `verify:contract` against
 `src/hooks/__tests__/storeContract.keys.json` and documented in `docs/contracts/store-contract.md`.
-Its internals are 64 modules under `src/hooks/workspaceStore/`, split by concern rather
+Its internals are 63 modules under `src/hooks/workspaceStore/`, split by concern rather
 than by feature: pure policy (`backupReminder`, `photoCacheBudget`, `speciesSelectors`), controllers
 (`entityCrudController`, `backupImportController`, `restoreOrchestrator`), ports and slice plumbing
 (`slicePorts`, `storePorts`, `collectionActionDeps`), context slices (`syncStateSlice`,
