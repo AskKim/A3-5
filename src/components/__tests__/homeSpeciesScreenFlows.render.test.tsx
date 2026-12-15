@@ -449,6 +449,20 @@ describe('HomeSpeciesScreen — card alerts', () => {
     expect(handlers.onIgnoreTaskAlerts).toHaveBeenCalledWith(['t-rabbit']);
   });
 
+  it('says how many due chores the card alert leaves out', () => {
+    const snapshot = baseSnapshot({
+      tasks: [
+        makeTask({ id: 't-rabbit', species: 'Rabbit', title: 'Feed the herd' }),
+        makeTask({ id: 't-rabbit-2', species: 'Rabbit', title: 'Clean bottles' }),
+        makeTask({ id: 't-rabbit-3', species: 'Rabbit', title: 'Check hay' }),
+      ],
+    });
+    renderHome({ snapshot });
+    const card = cardFor('Rabbit');
+    expect(within(card).getByText('3 Due / Overdue Tasks')).toBeTruthy();
+    expect(within(card).getByText(/\+1 more/)).toBeTruthy();
+  });
+
   it('takes its chore count and due-task alert off home with the tasks module', () => {
     HIDDEN_MODULES.add('tasks');
     renderHome();
