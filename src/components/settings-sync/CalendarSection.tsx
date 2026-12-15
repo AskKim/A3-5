@@ -150,7 +150,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                   </div>
                   <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
                     Outgoing only: the app makes a calendar event with an alarm. The alarm rings only
-                    after you import the file or connect Google Calendar.
+                    once you import the file or connect Google Calendar.
                   </p>
                 </div>
                 <span className="inline-flex items-center shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-1">

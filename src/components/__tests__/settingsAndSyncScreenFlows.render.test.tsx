@@ -551,7 +551,7 @@ describe('SettingsAndSyncScreen calendar connection', () => {
 
     expect(
       screen.getByText(
-        /the app makes a calendar event with an alarm\. The alarm rings only after you import the file or connect Google Calendar\./
+        /the app makes a calendar event with an alarm\. The alarm rings only once you import the file or connect Google Calendar\./
       )
     ).toBeTruthy();
     expect(screen.getByLabelText('Calendar event with an alarm')).toBeTruthy();
