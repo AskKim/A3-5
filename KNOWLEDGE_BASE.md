@@ -121,14 +121,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 731 TypeScript/TSX/CSS files, 252,094 lines.
-- **Tests:** 757 test files, 211,248 lines, run by Vitest.
+- **Source files:** 731 TypeScript/TSX/CSS files, 252,119 lines.
+- **Tests:** 757 test files, 211,263 lines, run by Vitest.
 - **Module split:** 731 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 650 content-specific modules.
 - **npm scripts:** 128 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 304 | 105,182 |
+| `src/components/` | 304 | 105,207 |
 | `src/domain/` | 171 | 75,255 |
 | `src/storage/` | 48 | 22,173 |
 | `src/hooks/` | 67 | 18,424 |
@@ -241,7 +241,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `economics` | Economics & 4-H Ledger | yes | hidden | `src/components/routes/economics.tsx` | 43 |
 | `crm` | Client CRM & Waitlist | no | hidden | `src/components/routes/crm.tsx` | 43 |
 | `reports` | Reports | yes | hidden | `src/components/routes/reports.tsx` | 35 |
-| `memo` | Memo Pad | yes | active | `src/components/routes/memo.tsx` | 34 |
+| `memo` | Memo Pad | yes | active | `src/components/routes/memo.tsx` | 35 |
 | `journal` | Personal Journal | yes | hidden | `src/components/routes/journal.tsx` | 37 |
 | `judge` | Judge's Notebook | no | hidden | `src/components/routes/judge.tsx` | 40 |
 | `importExport` | Import / Export Hub | yes | active | `src/components/routes/importExport.tsx` | 89 |
