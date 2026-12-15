@@ -66,11 +66,6 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
         'The hub panel is stubbed out of the release, but the delta outbox and the All Species Gantt keep driving the protocol facades, so that code stays for the store and the scheduler.',
       keptBy: ['src/components/SchedulerGantt.tsx', 'src/domain/syncOutbox.ts'],
     },
-    'ics-calendar': {
-      reason:
-        'The boot wiring imports the .ics builder for its task-to-feed adapter (`buildPedigreeTasksIcsFeed` in `pedigreeAppWiring.ts`), so the code stays when the calendar card is hidden; the feed breeding and the scheduler ship comes from `calendarExport.ts`, not from this module. The confirmation modal is the only owned surface.',
-      keptBy: ['src/app/pedigreeAppWiring.ts'],
-    },
     healthReference: {
       reason:
         'The reminder and wiki-source engine is read by the shell’s vet-document banner, so only the modal can leave.',
