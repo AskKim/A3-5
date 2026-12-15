@@ -1445,7 +1445,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
           <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">
             {edgeReport.batchesDone.toLocaleString('en-US')} of{' '}
             {edgeBatches.length.toLocaleString('en-US')} batches written in{' '}
-            {formatSeconds(edgeReport.elapsedMs)}. Bytes written by this run:{' '}
+            {formatSeconds(edgeReport.elapsedMs)}. Bytes written by this run (includes rewrites):{' '}
             {formatStorageStressBytes(edgeReport.bytesWritten)}. Space this app uses in this
             browser:{' '}
             {edgeReport.bytesOnDisk === null
@@ -1563,7 +1563,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
                 : `${formatBytes(report.bytesOnDisk)} from navigator.storage.estimate(). It is the whole site's footprint, not this set's, and it can stay flat or go down between sizes.`}
             </li>
             <li>
-              <strong>Bytes written by this run:</strong>{' '}
+              <strong>Bytes written by this run (includes rewrites):</strong>{' '}
               {formatStorageStressBytes(report.bytesWritten)} of database writes.{' '}
               {promisedPhotoBytes !== null
                 ? `That covers the ${formatBytes(promisedPhotoBytes)} of photo text this set writes as image data.`
