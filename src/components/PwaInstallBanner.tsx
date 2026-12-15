@@ -88,7 +88,7 @@ export function PwaInstallBanner({
           </button>
         ) : (
           <span className="flex-1 min-w-0 truncate text-[11px]" title={hint}>
-            {isIos ? 'Share → Add to Home Screen' : 'Install from your browser menu'}
+            {isIos ? 'Share → Add to Home Screen' : 'Menu → Install app'}
           </span>
         )}
         <button

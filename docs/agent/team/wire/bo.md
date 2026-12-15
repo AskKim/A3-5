@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 21:37 CST — bo
+
+- Did: Fixed the install reminder hiding on Android without a prompt: showInstallReminder required canPromptInstall // isIos, so Android browsers that never fired beforeinstallprompt got no reminder or fallback. Added isAndroidBrowser() (excludes Android WebViews and in-app browsers) and shouldShowInstallReminder(...) in src/storage/storageProtection.ts, called from src/App.tsx; changed the compact non-iOS fallback from 'Install from your browser menu' (31 chars) to 'Menu → Install app' (18 chars). iPhone, Android with a prompt, native/installed and desktop states unchanged. Red-first tests: 3 failed before, 50 passed across pwaInstallBanner and storageProtection; install and guide suites 165 tests across 6 files green; tsc clean; build exit 0; verify:chunks PASS (109 chunks, 628 edges, 129 entries / 4404 KiB, boot 26 / 1197 KiB, largest 372 KiB); verify:gates PASS; budgets untouched, no new module or dependency. Browser check at 390x844 with UA switched: Android no prompt shows 18-char fallback in 366x26 row; desktop no prompt hidden; iPhone shows Share → Add to Home Screen; synthetic beforeinstallprompt shows Install app for offline use. Not a real phone; no real browser prompt/menu.
+- Ref: commit 279c849a5; state page docs/agent/state/install-hint-android-fallback-2026-12-15.md; finding 4 note in docs/agent/findings/KEEPER_WALK_SETUP_AND_FIRST_ANIMAL_2026-12-14.md. The named wording options page docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md was absent from main, so the note was placed in finding 4 and the state page.
+- Do not repeat: Nothing waits on Kim. Keep the fallback 18 chars and the bar single-line; do not include WebView or in-app browsers in the Android gate. If the wording options page lands, add a link back to this fix.
+
 ### 2026-12-14 21:23 CST — bo
 
 - Did: Extended Storage Stress Find the edge from 10 batches (largest 7,695 animals / 9,236 rows, 27,231 rows total) to 13 batches (largest 25,973 animals / 31,168 rows, 93,031 rows total), keeping the first ten unchanged. Added the stated cap of 100,000 rows or 2.0 GiB written by the run, whichever comes first, and the panel sentence Stopped at the tool's cap; this phone did not refuse. The question before the press carries the re-estimated plan space; Clear and the Last run crash record still work. A16 result noted: 27,231 rows, 123.2 s, 1.3 GiB written, 170 MB app space, 10 of 10 held.
