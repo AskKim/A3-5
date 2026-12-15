@@ -21,7 +21,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 ### 2026-12-15 04:06 CST — bo
 
 - Did: Fixed finding 1 of the Tasks and reminders walk: Settings, the alarm tick label and the save and export toasts now say the app makes a calendar event with an alarm and that the alarm rings only once the file is imported or Google Calendar is connected; removed the finished register row copy-reminder-firing-promise, wrote docs/agent/state/fix-reminder-copy-2026-12-15.md, and saved 390x844 and 1280x900 screenshots under docs/agent/state/.
-- Ref: Commits 49cfc5c44 and 0f1cd84c0; 4 focused test files / 98 tests passed after failing first (9 failed); tsc 0, build 0, verify:chunks PASS at 380,928 B = 372 KiB, verify:gates PASS, audit:docs --check 0 findings.
+- Ref: Commits 49cfc5c44 and 0f1cd84c0; 4 focused test files / 98 tests passed after failing first (9 failed); tsc 0, build 0, verify:chunks PASS on the keeper build (base `/`) at 380,928 B = 372 KiB, verify:gates PASS, audit:docs --check 0 findings.
 - Do not repeat: Landing waits for the main tip CI to finish green; nothing waits on Kim.
 
 ### 2026-12-15 03:33 CST — bo
