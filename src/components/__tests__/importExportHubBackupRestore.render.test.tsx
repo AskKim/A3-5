@@ -16,7 +16,10 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
-import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
+import {
+  makeCompactSampleSnapshot,
+  makeEmptySnapshot,
+} from '../../domain/__tests__/testFixtures';
 import { SyncConflictSliceProvider } from '../../hooks/workspaceStore/syncConflictSlice';
 import { VaultSliceProvider } from '../../hooks/workspaceStore/vaultSlice';
 import { SyncStateSliceProvider } from '../../hooks/workspaceStore/syncStateSlice';
@@ -457,6 +460,32 @@ describe('restore preview and commit', () => {
     );
 
     await waitFor(() => expect(onImportJson).toHaveBeenCalledWith(expect.any(String), 'replace'));
+  });
+
+  it('does not promise a safety backup when the workspace is empty', async () => {
+    const onImportJson = vi.fn(async () => undefined);
+    inspectionOverride = {
+      ...inspection,
+      fileName: 'new-phone-backup.json',
+      replaceImpact: {
+        currentAnimalCount: 0,
+        currentPhotoCount: 0,
+        netAnimalDelta: 5,
+        currentAnimalsNotInIncoming: 0,
+      },
+    };
+    renderHub({ initialSection: 'imports', onImportJson, snapshot: makeEmptySnapshot() });
+
+    const file = new File(['{"animals":[],"settings":{}}'], 'new-phone-backup.json', {
+      type: 'application/json',
+    });
+    const inputs = document.querySelectorAll('input[type="file"]');
+    fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
+
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    expect(region.textContent).toMatch(/Replace Current Workspace/);
+    expect(region.textContent).not.toMatch(/A safety backup of your current workspace is saved first/);
+    expect(onImportJson).not.toHaveBeenCalled();
   });
 
   it('refuses a backup it cannot read, in the app\u2019s own words, before anything is written', async () => {

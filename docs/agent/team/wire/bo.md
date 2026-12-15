@@ -18,11 +18,23 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 01:10 CST — bo
+
+- Did: Walked Tasks and reminders end to end at 390x844 and 1280x900 from a fresh workspace (Tasks Walk, Rabbit, Briar and Clover): found and fixed three small defects (sticky Linked animal and due date after save, Settings calendar count/export including an archived-animal chore, Home due alert missing a +N more count), wrote docs/agent/findings/KEEPER_WALK_TASKS_AND_REMINDERS_2026-12-15.md with screenshots in docs/agent/state/, added register rows for the reminder firing promise, archived/sold/deleted linked chores and Tasks status words, and closed plan row C5 with verify:landing-tree proof and scripts/land.mjs corrected to scripts/land.ts.
+- Ref: commits f149179a0 (sticky link reset), c9f104753 (archived-animal export filter), 9b8dc7b79 (Home +N more); findings page, register rows, plan row and screenshots in this commit; guard commit 89d401322.
+- Do not repeat: Main was red at 6b74200a3 on adminWorkflowsCatalog and src/app function coverage (86.82% against 87%); re-check before queueing. Reminder firing copy, archived-linked chore hiding and Tasks status words wait on Kim's word; do not silent-fix copy. verify:landing-tree refuses downloaded .ics files; keep them out of commits.
+
 ### 2026-12-15 01:35 CST — bo
 
 - Did: Fixed the stale next_action in docs/plans/workorder-browser-libs-audit-size-and-c4.yaml: J1, J2, J4, J5, J6 and J7 are DONE on main and J3 is the only open row, so the file now says plainly that nothing in it is startable now. Also brought the J3 row up to date (C1 and C3 are DONE on main, M4 P4 is DONE, C2 is still the owner row waiting on the standalone engine repo, M4 P3 is still TODO) and the verified audit-budget line (pass on J7's derived ceiling). Docs only; no app code, prompt, scorecard, deploy file, budget or keep-off list touched.
 - Ref: Commit 77655e769 on branch freebuff/64196dfe54b34dbd10fe0201; plan docs/plans/workorder-browser-libs-audit-size-and-c4.yaml; state page docs/agent/state/browser-libs-audit-size-and-c4-2026-12-15.md
 - Do not repeat: Do not send a chat to J7 or J4 (both DONE) or say C1 does not exist (it is DONE on main). J3 waits on C2 — the owner creating the standalone engine repo — and M4 P3; nothing in this plan is startable now.
+
+### 2026-12-15 01:34 CST — bo
+
+- Did: Walked the backup/restore/cold-store promise at 390x844 and 1280x900 on the dev build: exported Complete Archive ZIP and Full JSON, restored into a clean new-phone profile (all 5 animals, 1 photo, 2 breedings, 1 show, 7 tasks, Rabbit species returned), restored twice and on top (no duplicates; 1 local animal dropped with a count-only warning), walked all four restore prompt states, and offloaded/restored Flint in the cold store. Biggest finding: cold-store animals and photos are absent from both exports (ZIP 4 animals/0 photos; new phone restores 4/0, Cold store 0, no warning) while the UI still says Complete, everything, safeguard images. Fixed the empty-workspace restore preview that promised a safety backup when none is written (test red first).
+- Ref: Commit 8357c21af (fix) and cc2b2436e (walk page + screenshots) on branch freebuff/24f845e9c2bb266b34a7ce70; findings page docs/agent/findings/KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15.md; 38 focused tests pass, tsc 0, build 0, verify:chunks PASS.
+- Do not repeat: Cold-store bundles missing from exported backups is an open finding for a later fix or Kim decision; findings 2-9 in the walk page wait on fixes. Landing this branch once main is green.
 
 ### 2026-12-15 01:29 CST — bo
 
