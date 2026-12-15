@@ -12,7 +12,7 @@
  */
 import React, { Suspense, useState } from 'react';
 import type { ComponentProps, ComponentType, Dispatch, FormEvent, LazyExoticComponent, SetStateAction } from 'react';
-import { AlertCircle, AlertTriangle, Archive, ArchiveRestore, ArrowLeft, ArrowRightLeft, Award, CheckCircle2, Edit3, FileText, GitFork, Printer, RotateCcw, ShieldAlert, Tag } from 'lucide-react';
+import { AlertCircle, AlertTriangle, Archive, ArchiveRestore, ArrowLeft, ArrowRightLeft, Award, CheckCircle2, Edit3, FileText, GitFork, Maximize2, Printer, RotateCcw, ShieldAlert, Tag } from 'lucide-react';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { lazyNamedRoute } from '../../utils/lazyRoute';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
@@ -248,6 +248,11 @@ export function AnimalProfileView({
   const cullKind = getCullKind(activeAnimal);
   // On unless a keeper turns it off in Settings; off keeps the plain inbreeding sentence only.
   const showShowBreederTerms = settings.showShowBreederTerms !== false;
+  // The gallery sits below the metrics: at 390 wide its own Inspect button was 1,142 px down, off
+  // the first screen. This door in the header opens the same full-size viewer on the primary photo.
+  const [inspectPhotoRequest, setInspectPhotoRequest] = useState<{ photoId: string; token: number } | null>(null);
+  const profilePhotos = photosByAnimalId.get(activeAnimal.id) || [];
+  const photoDoor = primaryPhotoByAnimalId.get(activeAnimal.id) ?? profilePhotos[0] ?? null;
   return (
     <>
 <div className="space-y-4">
@@ -631,6 +636,22 @@ export function AnimalProfileView({
 
       <div className="space-y-2 shrink-0">
         <div className="flex flex-wrap items-center gap-2">
+          {photoDoor && (
+            <button
+              type="button"
+              onClick={() =>
+                setInspectPhotoRequest((prev) => ({
+                  photoId: photoDoor.id,
+                  token: (prev?.token ?? 0) + 1,
+                }))
+              }
+              aria-label="Inspect photo full size"
+              className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
+              View photo
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onOpenPedigreeForAnimal(activeAnimal.id)}
@@ -835,6 +856,7 @@ export function AnimalProfileView({
         store.updateAnimalPhotoCaption(photoId, caption)
       }
       onDeletePhoto={(photoId) => store.deleteAnimalPhoto(photoId)}
+      inspectRequest={inspectPhotoRequest}
     />
 
     {/* Direct Lineage Links (Sire, Dam, Offspring) */}

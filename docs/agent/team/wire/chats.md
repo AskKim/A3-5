@@ -22,6 +22,20 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-14 17:40 CST — chats (chat: freebuff-calendar-sample-guard)
+
+- Did: Fixed the sample-calendar dead end Kim and Bo hit: buildCalendarImportSample now builds nothing without a species code or an animal to match, the import dialog says where to set the code and what it does and does not import, and Settings labels the calendar card Outgoing beside its own import heading.
+- Ref: State page docs/agent/state/calendar-import-sample-guard.md; tests for the no-code and empty-herd sample cases; matching rules, the no-code mode and the chore linking untouched.
+- Do not repeat: Landing through the merge train; no other chat is blocked, and the wire plain-text proof test beside this belongs to another chat and was not touched.
+- Chat: freebuff-calendar-sample-guard
+
+### 2026-12-14 17:25 CST — chats (chat: b3e8d40e8eb690ad93302099)
+
+- Did: Added the factory reset Kim asked for: one shared action with a button on Settings and a button on Storage Stress. It deletes every IndexedDB database on the origin, every OPFS folder (database, cold store, vault and rolling backups, tmp), localStorage, sessionStorage, all caches and the service worker's cached build, then reloads to the first-run screen. It goes straight to the raw stores so a database that will not open cannot refuse the clean-up, and a store that survives is named instead of claiming a reset. The confirm step needs the typed phrase ERASE EVERYTHING and offers a backup download first. Not the Development screen's restoreFactoryDefaults, which is untouched.
+- Ref: State page docs/agent/state/factory-reset-everywhere.md. Wipe test: npx vitest run src/storage/__tests__/factoryWipe.test.ts (stores empty, next load first-run, refused delete named). Panel test: src/components/__tests__/factoryResetPanel.test.tsx. Headless Chromium proof: npm run proof:factory-reset, seven PASS lines on the built dist (detonation survives a reload, the real Settings button and phrase erase it, the app opens on the first-run heading, no detonated marker survives). npm run verif…
+- Do not repeat: Do not repeat: restoreFactoryDefaults in useSpeciesDataSources is the sample-herd restore, not this; leave it alone. Admin is a hidden module, so the Storage Stress button has only a render test and has not been seen in a browser. The service worker delete branch is not in the Chromium proof (the harness serves dist/ from a stripped base path with workers blocked).
+- Chat: b3e8d40e8eb690ad93302099
+
 ### 2026-12-14 17:01 CST — chats (chat: freebuff-breeding-tick-sheet)
 
 - Did: Landed the breeding tick sheet: commit 54a8c1de6, merged as dcce97bef, main tip dcce97bef; gates green on the landed tree.

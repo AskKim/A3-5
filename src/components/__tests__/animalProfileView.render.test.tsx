@@ -608,6 +608,25 @@ describe('AnimalProfileView — print and edit actions', () => {
       screen.queryByRole('checkbox', { name: /Print primary photo/ })
     ).not.toBeTruthy();
   });
+
+  // The photo itself sits below the metrics row: at 390 wide its own tap target was 1,142 px down
+  // (scripts/reachability.ts, 2026-12-14), so a phone keeper never saw it. The door in the header
+  // is measured at 390 by that probe; this case holds the door's name and what it opens, and its
+  // name is its own, so the gallery's own Inspect button cannot stand in for it.
+  it('offers a named photo door in the header that opens the photo full size', () => {
+    renderView();
+
+    const door = screen.getByRole('button', { name: 'Inspect photo full size' });
+    fireEvent.click(door);
+
+    expect(screen.getByRole('dialog', { name: 'Willow photo viewer' })).toBeTruthy();
+  });
+
+  it('offers no photo door when the animal has no photo', () => {
+    renderView({ photosByAnimalId: new Map(), primaryPhotoByAnimalId: new Map() });
+
+    expect(screen.queryByRole('button', { name: 'Inspect photo full size' })).toBeNull();
+  });
 });
 
 describe('AnimalProfileView — metrics, lineage and shows', () => {
