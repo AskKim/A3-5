@@ -77,9 +77,9 @@ quick-link grid and footer.
 - Green: the same suite — **11 tests passed**; `coldStoreKeeperWords.test.ts` — **1 test passed**;
   `npx tsc --noEmit` — exit 0.
 - `npm run build` — exit 0.
-- `npm run verify:bundle-budget` — PASS in both directions. Keeper entry
-  `assets/index-DAp7_6Ii.js` is **378,058 B** against the unchanged **380,928 B** ceiling:
-  **2,870 B room**. No ceiling or budget was raised.
+- `npm run verify:bundle-budget` — PASS in both directions after merging `origin/main`
+  `c133ae9aa`. Keeper entry `assets/index-DPFHjHyD.js` is **379,233 B** against the unchanged
+  **380,928 B** ceiling: **1,695 B room**. No ceiling or budget was raised.
 - `npm run verify:gates` — PASS on the tree after this page was added.
 - `npm run audit:docs -- --check` — 0 findings.
 
