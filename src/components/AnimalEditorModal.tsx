@@ -22,7 +22,10 @@ import { AnimalEditorGeneticsSection } from './animalEditor/AnimalEditorGenetics
 import { AnimalEditorSpeciesFields } from './animalEditor/AnimalEditorSpeciesFields';
 import { DeleteAnimalDialog } from './animalEditor/DeleteAnimalDialog';
 import { countAnimalUsage, type AnimalUsage } from '../domain/animalUsage';
-import { resolveHerdBreedSpelling } from '../domain/breedSpelling';
+import {
+  resolveHerdBreedSpelling,
+  suggestHerdBreedForTypedVariety,
+} from '../domain/breedSpelling';
 import type { WorkspaceSnapshot } from '../domain/models';
 import { ModuleOwned } from './ModuleOwned';
 import {
@@ -563,6 +566,12 @@ export function AnimalEditorModal({
     );
   }, [draftAnimalId, breed, sireId, damId, speciesAnimals, crossbreedSettings.pedigreeDepth]);
   const crossbreedNote = formatCrossbreedSummary(crossbreedSummary);
+
+  // The Add form only: warn before saving when the typed breed is a variety of a herd breed.
+  // The keeper can still save what they typed; resolveHerdBreedSpelling below keeps that text.
+  const breedSpellingSuggestion = isEditing
+    ? null
+    : suggestHerdBreedForTypedVariety(speciesAnimals, breed);
 
   const parentCrossbreedWarnings = useMemo(() => {
     const warnings = new Map<string, string>();
@@ -1212,6 +1221,7 @@ export function AnimalEditorModal({
             cageLocation={cageLocation}
             setCageLocation={setCageLocation}
             crossbreedNote={crossbreedNote}
+            breedSpellingSuggestion={breedSpellingSuggestion}
             setPendingCapacityWarning={setPendingCapacityWarning}
           />
 

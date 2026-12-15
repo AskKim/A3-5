@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-14 20:52 CST — chats (chat: freebuff-setup-finish-1)
+
+- Did: Fixed SETUP-FINISH-1: Safari 26 WebKit bug 302733 made FileSystemWritableFileStream.write() write a TypedArray view's whole backing buffer, so a 508 KiB database image split into 256 KiB chunks landed about twice its size and failed the byte check. opfsStream now copies each chunk to an exact-size array before write; added a red-first test. The error banner now renders while the Getting Started wizard is open, and the wizard keeps a sticky 'Not saved. Open the warning.' line at the button. Measured in Chromium: emulated WebKit view bug reproduced the exact 520192-byte failure; with the fix setup closes and the 520192-byte file verifies. Reflow 37 measurements PASS, tsc 0 errors, gates green, keeper entry 380,855 B (73 B under 372 KiB), dev preview budget PASS. Relocked boot entry hash.
+- Ref: Land the commit through npm run land; update docs/agent/state if wanted.
+- Do not repeat: Could not run the installed iOS 26 phone here; Kim should confirm Finish setup persists and the banner stays on the installed copy.
+- Chat: freebuff-setup-finish-1
+
 ### 2026-12-14 20:15 CST — chats (chat: import-receipt-and-door-fixes)
 
 - Did: Fixed IMPORT-RECEIPT-1 and IMPORT-DOOR-1: the import merge now leaves a dismissible result card at the review panel with rows added/matched/skipped, the duplicate-row sentence says plainly that the rows already exist in the herd, and the app's own roster CSV has a native door in 2A while other platforms' spreadsheets stay in 2B with clear copy.
