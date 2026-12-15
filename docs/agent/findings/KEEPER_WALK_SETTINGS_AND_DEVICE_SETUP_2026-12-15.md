@@ -348,6 +348,17 @@ After the edits:
 - `src/components/__tests__/settingsAndSyncScreenFlows.render.test.tsx`
 - Generated: `KNOWLEDGE_BASE.md`, `docs/agent/state/REMAINING_WORK.md` (from the proof run; no plan YAML touched).
 
-### Final proof and landing
+### Final proof on the merged tree
 
-_To be filled by the final proof run and landing step._
+The walk and fixes commit is `244c7005e`. The branch was merged with `origin/main` at `62b18768d`
+(merge commit `7b9e2f8b3`) and the proof repeated:
+
+- `npx vitest run src/components/__tests__/DeviceCapabilityCard.test.tsx src/components/__tests__/settingsAndSyncScreenFlows.render.test.tsx src/components/__tests__/desktopTauriInstallPrompts.render.test.tsx src/components/__tests__/healthAndSettingsPanels.render.test.tsx` → exit **0**; 4 files, 62 tests passed.
+- `npx tsc --noEmit` → exit **0**.
+- `npm run build` → exit **0**; Vite 8.4.2, PWA precache 128 entries / 4,410.72 KiB.
+- `npm run verify:chunks` → exit **0**; 108 chunks, 620 static edges, 0 cycles, largest code chunk 372 KiB, boot 25 chunks / 1,203 KiB.
+- `npm run verify:gates` → exit **0**; every gate in this half green (`verify:coverage` is not run by this command).
+- `npm run rules:load`, `npm run knowledge:write`, `npm run plans:index -- --write` and `npm run wire:index` → exit **0** each; `KNOWLEDGE_BASE.md`, `docs/agent/state/REMAINING_WORK.md` and `docs/agent/team/wire/INDEX.md` are generated, and the wire entry is signed `bo`.
+
+Landing uses `npm run land` only when `origin/main`'s CI is green; the landing result is recorded on the
+wire.
