@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 23:17 CST — bo
+
+- Did: Landed the pedigree wording branch and carried Kim's memory jogger question to Bea. PedigreeControlsPanel shows the parent path sentence above the ARBA note (Herd → the animal → Edit → Parents → Sire (Buck) / Dam (Doe) → Save Rabbit), plus the new ARBA heading, sub-line and count; red-first tests 42/42. Fixed the red main tip: build-windows-installer.yml was missing from the generated admin workflow catalog; ran npm run workflows:write to add its row (adminWorkflowsCatalog.test 5/5). Ask question appended by the helper as bo in docs/agent/team/ask/bo.md at 2026-12-14 23:11 CST, no claim added. Checks: verify:plans, verify:ask, verify:ask-index, verify:wire, verify:gates, audit:docs --check; tsc, build, chunks and focused tests pass.
+- Ref: Ref: wording code/tests c493b5015; rows DONE c753388b5; plan removal 5dbff3f63; ask entry 702d262ee; red fix b97db321f; branch freebuff/f6e1b03d26c55a9dc75e563c; lands through Merge Train.
+- Do not repeat: Do not repeat: waits on Bea for the jogger question and on Kim for the wording review; no app code, prompt, scorecard, deploy, budget or keep-off list touched.
+
 ### 2026-12-14 23:07 CST — bo
 
 - Did: Held pedigree wording branch-only after re-checking main: origin/main tip 82538b50c is red (Deploy to GitHub Pages run 49467424449 completed failure at 2026-12-15T05:03:04Z; latest completed main CI run 020c15f5e succeeded earlier at 04:57:37Z). Branch freebuff/f6e1b03d26c55a9dc75e563c is clean and includes main 82538b50c at 601fd838d; code/tests c493b5015; rows DONE with evidence c753388b5; finished plan removed and claim released 5dbff3f63; wire 3a02cb1d3. Final merged-tree checks: pedigreeScreenModes.render.test.tsx 22/22 and pedigreeExplorer.render.test.tsx 20/20 (42 tests); npx tsc --noEmit exit 0; npm run build exit 0; verify:chunks PASS (108 chunks, 618 static edges, 0 cycles, largest code chunk 371 KiB, precache 128 entries / 4397 KiB, boot 25 chunks / 1197 KiB); verify:gates PASS.
