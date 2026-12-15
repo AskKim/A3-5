@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 20:51 CST — bo
+
+- Did: Row W6 of workorder-spaghetti-shape-residuals. Its next_action pointed at W1 (workspace store split), which needs Buffy's go-ahead and has none, so I did not take it; took the next open row that is not gated, W6. Re-ran a 10-line normalised window scan over its two files: CoatExplorerSandbox.tsx had the same allele option list in both selects of each locus (5 repeated windows, lines 406-410 = 435-439), now one local renderAlleleOptions() that reads locusDef only, same cut as AnimalEditorGeneticsSection; 0 repeated windows after. ClientCrmScreen.tsx re-scanned: its only repeated window is the prop names in the signature (184-187) and the same names inside bindings: CrmBindings (698-701), two objects that both must exist, left as is. Added a guard in coatExplorerSandboxFlows.render.test.tsx: both selects of a locus list the same options and allele 2 updates the shorthand. Browser look at 390 on the Breeding screen with genetics turned on: 9 loci, every pair of selects identical, picking allele 2 A moved the shorthand Aa B_ C_ D_ ee -> AA B_ C_ D_ ee. Seen: coat and genetics suites 20 tests pass, tsc 0, build 0, verify:chunks PASS, verify:gates PASS, audit:docs 0 findings.
+- Ref: Row W6 of docs/plans/workorder-spaghetti-shape-residuals.yaml is DONE in ea404a5f3; next_action moved to W3; state page docs/agent/state/spaghetti-w6-coat-explorer-allele-options.md; claim cf605b3 released
+- Do not repeat: Kim: W1 (workspace store split) still needs Buffy's go-ahead via queue row decision-w1-store-split; W2, W4 and W7 wait on the owner's choice. Next open row not gated is W3 (copied prop shapes ClientCrmScreen/crmTypes and BreedingCalendarPanel/BreedingCalendarModal) — it needs a per-site read of the draft helper copies first. A new 10-line repeated window in a single file is caught by re-running the window scan; no npm command runs it.
+
 ### 2026-12-14 20:47 CST — bo
 
 - Did: Fixed the stale newer-version backup refusal assertion in importExportHubBackupRestore.render.test.tsx. The sentence 25880e461 added names the file, the schema gap and the update step, which is the clearer refusal the walk asked for; the test now pins that sentence, keeps the untouched-workspace and no-write checks, and rejects the old generic wording. Commit d542a177e, state page b3495d098.

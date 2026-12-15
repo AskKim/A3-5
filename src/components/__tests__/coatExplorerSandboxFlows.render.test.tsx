@@ -120,6 +120,25 @@ describe('CoatExplorerSandbox single genotype', () => {
     expect(screen.getByLabelText('Hypothetical Rabbit Genotype Agouti allele 1')).toBeTruthy();
   });
 
+  it('offers the same allele options in both selects of a locus and applies either pick', () => {
+    renderSandbox();
+
+    const allele1 = screen.getByLabelText(
+      'Hypothetical Rabbit Genotype Agouti allele 1'
+    ) as HTMLSelectElement;
+    const allele2 = screen.getByLabelText(
+      'Hypothetical Rabbit Genotype Agouti allele 2'
+    ) as HTMLSelectElement;
+    const options = (select: HTMLSelectElement) =>
+      Array.from(select.options).map((option) => option.value);
+
+    expect(options(allele2)).toEqual(options(allele1));
+    expect(options(allele1)).toContain('a');
+
+    fireEvent.change(allele2, { target: { value: 'a' } });
+    expect(singleInput().value.split(' ')[0].endsWith('a')).toBe(true);
+  });
+
   it('seeds the genotype from a herd animal', () => {
     renderSandbox();
 
