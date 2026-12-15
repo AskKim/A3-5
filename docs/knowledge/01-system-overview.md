@@ -105,7 +105,7 @@ claim to be current.
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
-- **V5–V6 (Open Public Alpha):** Build-time `MODULE_STATUS` hiding keeps unfinished modules/tables out of the release; **Alpha Preview Import** (Everbreed/Hutch, Evans) pulls core fields with an unmissable notice that unmapped fields are left behind until Beta.
+- **V5–V6 (Open Public Alpha):** Build-time `MODULE_STATUS` hiding keeps unfinished modules/tables out of the release; the **Alpha Preview Import** for Everbreed/Hutch and Evans (core fields only; unmapped fields left behind until Beta) is a planned guardrail, not a shipped import: the Evans chart reader ships hidden, has only run on an invented sample, and the work sits after V3 and before V4.
 - **Beta (Schema Lock):** Forward-compatible database schema freeze, full lossless import preservation, and post-V4 bolt-on extensibility (`CONTRIBUTING_VISION.md`).
 - **Canonical `/grill-me` specs:** `docs/PRODUCT_CHARTER.md`, `docs/specs/BARN_UX_SPEC.md`, `docs/specs/LOSSLESS_IMPORTS_SPEC.md`, `docs/specs/BACKUP_RECOVERY_SPEC.md`, `docs/specs/ALPHA_TO_BETA_SPEC.md`, `docs/specs/SPECIES_AND_SHARING_SPEC.md`, `docs/CONTRIBUTING_VISION.md`.
 
