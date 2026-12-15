@@ -155,7 +155,9 @@ describe('saveTaskAction', () => {
 
     expect(downloadTextFileMock).toHaveBeenCalledTimes(1);
     expect(downloadTextFileMock.mock.calls[0]?.[2]).toBe('text/calendar');
-    expect(notices.join(' ')).toContain('Exported to calendar (.ICS).');
+    expect(notices.join(' ')).toContain(
+      'Exported to calendar (.ICS) with an alarm. The alarm rings only after you import the file or connect Google Calendar.'
+    );
   });
 
   it('leaves an existing chore alone and respects a disabled auto-add setting', async () => {

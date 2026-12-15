@@ -437,7 +437,7 @@ describe('chore save and calendar export residuals', () => {
 
     expect(downloadTextFile).toHaveBeenCalledTimes(1);
     expect(h.notify).toHaveBeenCalledWith(
-      expect.stringContaining('Exported to calendar (.ICS).')
+      expect.stringContaining('Exported to calendar (.ICS) with an alarm.')
     );
   });
 
