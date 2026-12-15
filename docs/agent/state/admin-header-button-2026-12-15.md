@@ -13,7 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 (`fix(header): share header icon-button outline in CSS to fit dev boot`).
 **Merged main:** `f0d197008` at `7be43a4c8`; `c05eef42c` at `6d969211f`; `8de7475e9` at
 `d329374b2` (fetched fresh again after the first queue was quarantined for the dev-preview boot
-budget).
+budget); `43532b485` at `deb2d8289`.
 
 ## PART 1 — FOR HUMANS
 
@@ -54,13 +54,14 @@ it is not just hidden by CSS — the whole component is stubbed out at build tim
   (`id: admin`, `modulePath: src/components/AdminHeaderButton`, `exportName: AdminHeaderButton`)
   and records `AdminScreen` as omitted.
 - No `AdminHeaderButton` chunk is emitted. On the final merged-tree keeper build
-  (`index-Cw4J72r0.js`, 379,726 B, built at `d329374b2` from code commit `049d2b936`), the header
+  (`index-C6VOI1fh.js`, 379,729 B, built at `deb2d8289` from code commit `049d2b936`), the header
   button's unique tooltip string `Admin — modules` is absent from the keeper entry chunk and
   from **every** keeper asset file; the `AdminHeaderButton` identifier is absent from the entry
   chunk. (The path name exists only in the module-omission metadata table, which is how the build
   knows what to stub; no button markup, label, tooltip or component code is present.)
-- The keeper build loaded in the browser for the off screenshots (`index-Cw4J72r0.js`) at
-  390 × 844 and 1280 × 900 had no header Admin button: `header[aria-label="Admin"]` was absent
+- The keeper build loaded in the browser for the off screenshots (`index-Cw4J72r0.js`, final
+  merged rebuild `index-C6VOI1fh.js`, same 379,729 B class of output) at 390 × 844 and 1280 × 900
+  had no header Admin button: `header[aria-label="Admin"]` was absent
   and the header's HTML did not contain `aria-label="Admin"`.
 
 The admin-on build used for the on screenshots (`GITHUB_REPOSITORY=AskKim/A3-5
@@ -152,7 +153,8 @@ Keeper entry measurements (entry file hash moves with the compiled commit; bytes
 | Before, fresh `origin/main` `efaa6fed6` | `index-B9ns1gS6.js` | 379,233 B | 1,695 B | starting size |
 | First branch build at `9559966a1` | `index-BaFpVi7O.js` | 379,158 B | 1,770 B | **−75 B** vs its starting size |
 | Merged `f0d197008` build before byte-fit | `index-DOZosGQg.js` | 379,782 B | 1,146 B | other chats' main code +624 B |
-| **Final merged tree at code commit `049d2b936`** (built at `d329374b2`, main `8de7475e9`) | `index-Cw4J72r0.js` | **379,726 B** | **1,202 B** | under the unchanged ceiling; other chats' later landings account for the growth, while every header change here is byte-negative |
+| Final merged tree at code commit `049d2b936` (built at `d329374b2`, main `8de7475e9`) | `index-Cw4J72r0.js` | 379,726 B | 1,202 B | under the unchanged ceiling; other chats' later landings account for the growth, while every header change here is byte-negative |
+| **Final merged tree after main `43532b485` at `deb2d8289`** | `index-C6VOI1fh.js` | **379,729 B** | **1,199 B** | under the unchanged ceiling; one more main merge added 3 B |
 | Admin-on local preview build (not keeper) | `index-DZ4pgHAO.js` | 380,684 B | — | +958 B over final keeper |
 
 Fresh `origin/main` moved several times while this job was running: `efaa6fed6` → `f0d197008`
@@ -181,16 +183,16 @@ found the room in CSS instead of raising the ceiling:
 
 Final checks on the merged tree at `d329374b2` / code commit `049d2b936`:
 
-- Keeper entry **379,726 B**, **1,202 B room** under the unchanged 380,928 B ceiling; branch
+- Keeper entry **379,729 B**, **1,199 B room** under the unchanged 380,928 B ceiling; branch
   first build was **−75 B** vs the 379,233 B starting size and all later header edits only
   reduced bytes.
-- `npm run verify:chunks` keeper: PASS — 108 chunks, 628 static edges, 0 distinct cycles, largest
-  code chunk 371 KiB (`index-Cw4J72r0.js`), precache 128 entries / 4361 KiB, boot 25 chunks /
+- `npm run verify:chunks` keeper: PASS — 108 chunks, 629 static edges, 0 distinct cycles, largest
+  code chunk 371 KiB (`index-C6VOI1fh.js`), precache 128 entries / 4363 KiB, boot 25 chunks /
   1212 KiB.
 - `npm run verify:bundle-budget`: PASS in **both** directions. Dev preview: 115 chunks,
-  671 edges, largest 372 KiB (`index-BnMM2sgn.js`), precache 130 entries / 4368 KiB, boot
+  672 edges, largest 372 KiB (`index-BJCI5QF3.js`), precache 130 entries / 4369 KiB, boot
   25 chunks / **1217 KiB** (inside the unchanged 1213 + 4 KiB ceiling). Keeper: 108 chunks,
-  628 edges, largest 371 KiB, precache 128 entries / 4361 KiB, boot 25 chunks / 1212 KiB.
+  629 edges, largest 371 KiB, precache 128 entries / 4363 KiB, boot 25 chunks / 1212 KiB.
 - Final merged-tree `dist/` absence proof: no header button tooltip or `AdminHeaderButton`
   identifier in the entry, no `Admin — modules` string in any asset, no `AdminHeaderButton`
   chunk, the admin stub applied (`dist/hidden-omitted.json`) and `AdminScreen` omitted.
@@ -247,7 +249,7 @@ The keeper and admin-on builds were served by the chat's Vite preview server on 
 opened in the cloud browser at `https://pv-76ea3e02d5a6-agent37-7818228d-26c7-4020-860d-03eb9d88a72f.freebuff.site/`.
 Admin-on loaded `index-DZ4pgHAO.js` with environment `GITHUB_REPOSITORY=AskKim/A3-5` and
 `DEV_PAGES_REPO=AskKim/A3-5`; the keeper off shots loaded `index-Cw4J72r0.js` without those
-variables. Both were reset through `?emergency_reset=true` → `Launch Fresh App` so the service
+variables (the final merged rebuild is `index-C6VOI1fh.js`, same 379,729 B). Both were reset through `?emergency_reset=true` → `Launch Fresh App` so the service
 worker served the current build. Browser `getBoundingClientRect`, `getComputedStyle` and a real
 Playwright click produced the layout and style numbers above; screenshots were captured with
 `page.screenshot` at 390 × 844 and 1280 × 900. The saved sample workspace was open on Home for
@@ -257,11 +259,11 @@ both builds. No phone, touch or screen reader was used.
 
 - `npx tsc --noEmit`: exit 0.
 - Focused tests (6 files): 154 passed on the final merged tree.
-- `npm run build` (keeper): exit 0; entry `index-Cw4J72r0.js`, 379,726 B; absence proof re-checked
-  on this `dist/`.
+- `npm run build` (keeper): exit 0; entry `index-C6VOI1fh.js`, 379,729 B; absence proof
+  re-checked on this `dist/`.
 - `npm run verify:a11y-targets`: PASS (1261 controls scanned, 141 icon-only, all >= 24px).
-- `npm run verify:chunks`: PASS on the final merged tree (108 chunks, 628 edges, 0 cycles,
-  largest 371 KiB (`index-Cw4J72r0.js`), precache 128 entries / 4361 KiB, boot 25 chunks /
+- `npm run verify:chunks`: PASS on the final merged tree (108 chunks, 629 edges, 0 cycles,
+  largest 371 KiB (`index-C6VOI1fh.js`), precache 128 entries / 4363 KiB, boot 25 chunks /
   1212 KiB).
 - `npm run verify:bundle-budget`: PASS for both the dev preview (base `/A3-5/`, boot 1217 KiB
   under its unchanged 1213 + 4 KiB ceiling) and the keeper (base `/`, boot 1212 KiB).
