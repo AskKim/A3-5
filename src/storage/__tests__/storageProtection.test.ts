@@ -151,14 +151,14 @@ describe('clock skew', () => {
   });
 
   it('formats a skew for the banner', () => {
-    expect(formatClockSkewHuman(null)).toBe('0 min');
-    expect(formatClockSkewHuman(undefined)).toBe('0 min');
-    expect(formatClockSkewHuman(Number.NaN)).toBe('0 min');
-    expect(formatClockSkewHuman(-30_000)).toBe('1 min ahead of server time');
-    expect(formatClockSkewHuman(120_000)).toBe('2 min behind server time');
-    expect(formatClockSkewHuman(-5 * 60_000)).toBe('5 min ahead of server time');
-    expect(formatClockSkewHuman(150 * 60_000)).toBe('2.5 hr behind server time');
-    expect(formatClockSkewHuman(120 * 60_000)).toBe('2 hr behind server time');
+    expect(formatClockSkewHuman(null)).toBe('0 minutes');
+    expect(formatClockSkewHuman(undefined)).toBe('0 minutes');
+    expect(formatClockSkewHuman(Number.NaN)).toBe('0 minutes');
+    expect(formatClockSkewHuman(-30_000)).toBe('1 minute ahead');
+    expect(formatClockSkewHuman(120_000)).toBe('2 minutes off');
+    expect(formatClockSkewHuman(-5 * 60_000)).toBe('5 minutes ahead');
+    expect(formatClockSkewHuman(150 * 60_000)).toBe('2.5 hours off');
+    expect(formatClockSkewHuman(120 * 60_000)).toBe('2 hours off');
   });
 });
 

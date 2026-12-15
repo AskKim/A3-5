@@ -51,7 +51,7 @@ describe('Stage B storage & network resilience (IMP-023)', () => {
       expect(Math.abs(snap.clockSkewMs ?? 0)).toBeGreaterThanOrEqual(
         CLOCK_DRIFT_WARNING_THRESHOLD_MS
       );
-      expect(formatClockSkewHuman(snap.clockSkewMs)).toContain('15 min behind server time');
+      expect(formatClockSkewHuman(snap.clockSkewMs)).toContain('15 minutes off');
 
       const adjustedMs = Date.parse(getAdjustedNowIsoUtc());
       expect(Math.abs(adjustedMs - (Date.now() + 15 * 60_000))).toBeLessThan(2000);

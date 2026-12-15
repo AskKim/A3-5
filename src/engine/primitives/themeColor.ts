@@ -64,8 +64,10 @@ export interface SemanticCssVariableTokenNames {
   primaryTint: string;
   accentFill: string;
   accentOnFill: string;
+  accentButton: string;
   accentText: string;
   accentTint: string;
+  placeholder: string;
   secondary: string;
   secondaryTint: string;
   danger: string;
@@ -87,8 +89,10 @@ export function buildPrefixedTokenNames(prefix = '--app'): SemanticCssVariableTo
     primaryTint: `${cleanPrefix}-primary-tint`,
     accentFill: `${cleanPrefix}-accent-fill`,
     accentOnFill: `${cleanPrefix}-accent-on-fill`,
+    accentButton: `${cleanPrefix}-accent-button`,
     accentText: `${cleanPrefix}-accent-text`,
     accentTint: `${cleanPrefix}-accent-tint`,
+    placeholder: `${cleanPrefix}-placeholder`,
     secondary: `${cleanPrefix}-secondary`,
     secondaryTint: `${cleanPrefix}-secondary-tint`,
     danger: `${cleanPrefix}-danger`,
@@ -138,6 +142,57 @@ export function computeRelativeLuminance(hex: string): number {
     return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+const WHITE_INK = '#FFFFFF';
+const READABLE_TEXT_MIN = 4.5;
+
+/** WCAG contrast ratio between two opaque hex colours, lighter over darker. */
+function contrastRatioBetween(a: string, b: string): number {
+  const [lighter, darker] = [computeRelativeLuminance(a), computeRelativeLuminance(b)].sort(
+    (x, y) => y - x
+  );
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+/**
+ * Smallest step from the accent text colour toward the darker accent fill that keeps white button
+ * labels and icons at 4.5:1. When the accent text already carries white, the button keeps its hue.
+ */
+function readableAccentButton(accentText: string, accentFill: string): string {
+  if (contrastRatioBetween(WHITE_INK, accentText) >= READABLE_TEXT_MIN) return accentText;
+  let low = 0;
+  let high = 1;
+  for (let i = 0; i < 24; i += 1) {
+    const mid = (low + high) / 2;
+    if (contrastRatioBetween(WHITE_INK, mixHexColor(accentText, accentFill, mid)) >= READABLE_TEXT_MIN) {
+      high = mid;
+    } else {
+      low = mid;
+    }
+  }
+  return mixHexColor(accentText, accentFill, high);
+}
+
+/**
+ * Smallest ink mix over the surface that keeps placeholder text readable on both the card and page
+ * backgrounds, so the placeholder colour cannot fall below 4.5:1 on either field surface.
+ */
+function readablePlaceholder(surface: string, ink: string, canvas: string): string {
+  const passes = (color: string): boolean =>
+    contrastRatioBetween(color, surface) >= READABLE_TEXT_MIN &&
+    contrastRatioBetween(color, canvas) >= READABLE_TEXT_MIN;
+  let low = 0;
+  let high = 1;
+  for (let i = 0; i < 24; i += 1) {
+    const mid = (low + high) / 2;
+    if (passes(mixHexColor(surface, ink, mid))) {
+      high = mid;
+    } else {
+      low = mid;
+    }
+  }
+  return mixHexColor(surface, ink, high);
 }
 
 /**
@@ -223,6 +278,8 @@ export function resolveSemanticThemeCssVariables(
       computeRelativeLuminance(accentFill) < 0.22
         ? mixHexColor(accentFill, '#FFB899', 0.58)
         : accentFill;
+    const accentButton = readableAccentButton(accentText, accentFill);
+    const placeholder = readablePlaceholder(surface, ink, canvas);
 
     return {
       [tokens.canvas]: canvas,
@@ -237,8 +294,10 @@ export function resolveSemanticThemeCssVariables(
       [tokens.primaryTint]: mixHexColor(surface, primary, 0.2),
       [tokens.accentFill]: accentFill,
       [tokens.accentOnFill]: pickReadableContrastInk(accentFill),
+      [tokens.accentButton]: accentButton,
       [tokens.accentText]: accentText,
       [tokens.accentTint]: mixHexColor(surface, accentFill, 0.35),
+      [tokens.placeholder]: placeholder,
       [tokens.secondary]: merged.darkSecondary,
       [tokens.secondaryTint]: mixHexColor(surface, merged.darkSecondary, 0.22),
       [tokens.danger]: '#F28B82',
@@ -263,6 +322,8 @@ export function resolveSemanticThemeCssVariables(
     computeRelativeLuminance(accentFill) > 0.45
       ? mixHexColor(accentFill, '#5C220E', 0.45)
       : accentFill;
+  const accentButton = readableAccentButton(accentText, accentFill);
+  const placeholder = readablePlaceholder(surface, ink, canvas);
 
   return {
     [tokens.canvas]: canvas,
@@ -277,8 +338,10 @@ export function resolveSemanticThemeCssVariables(
     [tokens.primaryTint]: mixHexColor(surface, primary, 0.16),
     [tokens.accentFill]: accentFill,
     [tokens.accentOnFill]: pickReadableContrastInk(accentFill),
+    [tokens.accentButton]: accentButton,
     [tokens.accentText]: accentText,
     [tokens.accentTint]: mixHexColor(surface, accentFill, 0.16),
+    [tokens.placeholder]: placeholder,
     [tokens.secondary]: merged.lightSecondary,
     [tokens.secondaryTint]: mixHexColor(surface, merged.lightSecondary, 0.15),
     [tokens.danger]: '#B5382B',

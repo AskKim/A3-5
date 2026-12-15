@@ -18,6 +18,7 @@ import type {
   CullKind,
   GenotypeAllelePair,
   OwnershipType,
+  PalpationResult,
   RufusLevel,
   ServiceFeeDirection,
   TaskCategory,
@@ -240,6 +241,10 @@ export interface BreedingRecord {
   ultrasoundResult?: UltrasoundResult;
   ultrasoundFetalCount?: number;
   ultrasoundProjectedDueIso?: string;
+  /** Palpation-by-feel result recorded against this pairing, if any. */
+  palpationResult?: PalpationResult;
+  /** Calendar date the palpation result was recorded (YYYY-MM-DD). */
+  palpationDateIso?: string;
   litterWeightMilestones?: LitterWeightMilestone[];
   notes: string;
   _rev?: number;

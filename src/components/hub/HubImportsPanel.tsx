@@ -294,7 +294,7 @@ export function HubImportsPanel({
                     );
                   }
                 }}
-                className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta)] text-white text-[11px] font-semibold"
+                className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold"
               >
                 Proceed with Restore
               </button>
@@ -676,7 +676,7 @@ export function HubImportsPanel({
                 onClick={() => void handleConfirmPendingRestore()}
                 className={`min-h-[42px] sm:min-h-[38px] px-4 py-1.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-60 ${
                   pendingRestoreInspection.mode === 'replace'
-                    ? 'bg-[var(--workspace-terracotta)] text-white'
+                    ? 'bg-[var(--workspace-terracotta-button)] text-white'
                     : 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
                 }`}
               >
