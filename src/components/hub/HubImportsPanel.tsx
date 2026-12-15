@@ -24,6 +24,7 @@ import { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDete
 import { ExternalImporterPanel } from '../ExternalImporterPanel';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 import { PedigreeOcrScannerPanel } from '../PedigreeOcrScannerPanel';
+import { useEffect, useRef } from 'react';
 import type { Dispatch, FormEvent, RefObject, SetStateAction } from 'react';
 import type { DeviceCapabilityTierNumber, TierStoragePolicy } from '../../engine/primitives/deviceCapabilityProfile';
 
@@ -130,6 +131,38 @@ export function HubImportsPanel({
   sqliteFileRef,
   stagedOcrPreview,
 }: HubImportsPanelProps) {
+  // A refused file leaves the reason under the keeper's keyboard: the alert takes focus, so the next
+  // Tab reaches the Merge and Restore doors instead of jumping back to the top of the page. Focusing
+  // only on a change keeps a section switch from stealing focus.
+  const importAlertRef = useRef<HTMLDivElement | null>(null);
+  const lastImportErrorRef = useRef<string | null>(importError);
+  useEffect(() => {
+    if (importError && importError !== lastImportErrorRef.current) {
+      importAlertRef.current?.focus();
+    }
+    lastImportErrorRef.current = importError;
+  }, [importError]);
+
+  // The preview's confirm row sits below the fold at 390: bring it into view when the preview opens,
+  // so the keeper can act without hunting for it. The words and the order do not change.
+  const confirmRowRef = useRef<HTMLDivElement | null>(null);
+  const hadInspectionRef = useRef(Boolean(pendingRestoreInspection));
+  useEffect(() => {
+    if (pendingRestoreInspection && !hadInspectionRef.current) {
+      confirmRowRef.current?.scrollIntoView?.({ block: 'center' });
+    }
+    hadInspectionRef.current = Boolean(pendingRestoreInspection);
+  }, [pendingRestoreInspection]);
+
+  // Cancel sends focus back to the door that opened the preview.
+  const mergeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const replaceButtonRef = useRef<HTMLButtonElement | null>(null);
+  const cancelInspection = () => {
+    const mode = pendingRestoreInspection?.mode;
+    setPendingRestoreInspection(null);
+    (mode === 'merge' ? mergeButtonRef : replaceButtonRef).current?.focus();
+  };
+
   return (
     <>
 {/* SECTION 02 — IMPORTS (NATIVE SYSTEM FIRST, THEN EXTERNAL PLATFORMS) */}
@@ -160,7 +193,9 @@ export function HubImportsPanel({
 
       {importError && (
         <div
+          ref={importAlertRef}
           role="alert"
+          tabIndex={-1}
           className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs text-[var(--workspace-ink)] font-medium"
         >
           {importError}
@@ -263,6 +298,7 @@ export function HubImportsPanel({
             }}
           />
           <button
+            ref={mergeButtonRef}
             type="button"
             disabled={restoreInspectBusy || restoreCommitLock.isSubmitting}
             onClick={() => mergeFileRef.current?.click()}
@@ -283,6 +319,7 @@ export function HubImportsPanel({
             }}
           />
           <button
+            ref={replaceButtonRef}
             type="button"
             disabled={restoreInspectBusy || restoreCommitLock.isSubmitting}
             onClick={() => replaceFileRef.current?.click()}
@@ -562,7 +599,7 @@ export function HubImportsPanel({
                 </div>
               )}
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div ref={confirmRowRef} className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 disabled={restoreCommitLock.isSubmitting}
@@ -586,7 +623,7 @@ export function HubImportsPanel({
               <button
                 type="button"
                 disabled={restoreCommitLock.isSubmitting}
-                onClick={() => setPendingRestoreInspection(null)}
+                onClick={cancelInspection}
                 className="min-h-[42px] sm:min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px]"
               >
                 Cancel
