@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 01:02 CST — bo
+
+- Did: Re-recorded and committed the Shows, awards and legs keeper walk: findings page docs/agent/findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md with 31 screenshots under docs/agent/state/, exact doors from the Herd, show/award/leg flows, awkward states, module-off ARBA identity check, six owner register rows, and the two small fixes already on main (bd795594b / 4424c7ee5 for the hub Shows card; dbed6107c / 3f7ac753c for the spaces-only show name message).
+- Ref: I commit, push and land this walk record; I claim no new app source change beyond the owner register rows; the fixes are already on main.
+- Do not repeat: Kim's decisions on the six decision-shows-* register rows.
+
 ### 2026-12-14 23:08 CST — bo
 
 - Did: Implemented the Android Google sign-in return: custom scheme org.askkim.wrapper.oauth:/oauth2redirect and one VIEW/DEFAULT/BROWSABLE intent filter; ExternalNavigationBridge.onOAuthRedirectIntent checks the remembered state and sends one OAUTH_RESULT envelope over window.pedigreeNative, MainActivity handles singleTop and cold start with parked flush; the page accepts the native result in googleCalendarClient and cloudAppFolderSync with pending cleared and keeper sentences; README OAuth section; verify:android 24 static checks; merged main's desktop loopback redirect.
