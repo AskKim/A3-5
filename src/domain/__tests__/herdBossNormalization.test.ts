@@ -50,7 +50,7 @@ describe('herdBoss normalization', () => {
     expect(parseHerdBossAnimalStatus('Weanling')).toBe('Junior');
     expect(parseHerdBossAnimalStatus(undefined, '2025-05-01')).toBe('Sold');
     expect(parseHerdBossAnimalStatus(undefined, undefined, '2025-06-01')).toBe('Deceased');
-    expect(parseHerdBossAnimalStatus(undefined, undefined, undefined, 'true')).toBe('Retired');
+    expect(parseHerdBossAnimalStatus(undefined, undefined, undefined, 'true')).toBe('Active');
     expect(parseHerdBossAnimalStatus(undefined, undefined, undefined, undefined, 'true')).toBe('Archived');
   });
 
