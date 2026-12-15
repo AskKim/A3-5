@@ -1,4 +1,4 @@
-# Install wording — candidates (a) + (b) + (c) committed and queued
+# Install wording — candidates (a) + (b) + (c) committed on a clean branch
 
 **Last-Edited Timestamp:** 2026-12-15
 
@@ -9,7 +9,8 @@ implemented on a clean branch on 2026-12-15: the phone bar is shorter, the tap l
 without making the bar taller, and the Device Setup card matches it. Installing helps a browser keep
 the herd and works offline; an exported backup is the only promise. Nothing in the changed install
 strings or their hover titles uses a banned word. `main` CI went green at `c16b1073b`, `main` was
-merged, and the work is queued through the Merge Train.
+merged and checked, then `main` moved to `2eb18fc4e` and its CI failed; the work stays committed on
+the clean branch and is not queued.
 
 At 390 the compact bar stayed **26 px** high before and after the tap line; at 1280 the wide banner
 stayed **44.66 px** high before and after the tap line. It did not grow by even one pixel. Nothing
@@ -143,7 +144,9 @@ banner 44.66 px before and after the tap line at 1280.
   (`Test, Typecheck & Build`), so the work was first committed on the clean branch. `main` then
   moved to `c16b1073b` and CI run `49485134312` completed success. I merged `main` into the branch,
   kept both sides of `docs/agent/team/wire/bo.md`, regenerated `INDEX.md`, `AGENT_READING_MAP.md`,
-  `MODULES.md` and `KNOWLEDGE_BASE.md`, and re-ran every check above.
+  `MODULES.md` and `KNOWLEDGE_BASE.md`, and re-ran every check above. Then `main` moved again to
+  `2eb18fc4e`, whose CI run `49487577047` completed failure; the newer tip `771b9c8dc` had CI still
+  in progress. I did not queue while `main` was not green.
 - No budget, dependency, prompt, scorecard, deploy file, keep-off list or boot-entry file was
   changed.
 
@@ -169,4 +172,5 @@ banner 44.66 px before and after the tap line at 1280.
 
 ### Next exact step
 
-Queued through the Merge Train on a green `main`; nothing waits on Kim.
+Wait for `main` CI green, merge `main`, resolve any wire collision and rebuild `INDEX.md`, then land
+through the Merge Train. Nothing waits on Kim.

@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 01:29 CST — bo
+
+- Did: Install wording held on clean branch: main moved after the c16b1073b merge to 2eb18fc4e and CI run 49487577047 completed failure; newer tip 771b9c8dc CI run 49488260257 was still in progress. Not queued. Branch holds wording commit 4810bbe73, main merge 0cdf624ba, and docs update; the merged tree passed 95 tests across 8 files, tsc, build, verify:chunks, verify:layers and verify:gates.
+- Ref: State page docs/agent/state/install-wording-2026-12-15.md and options page docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md updated; docs/README.md row updated; no budget, dependency, prompt, scorecard, deploy file or keep-off list touched.
+- Do not repeat: Landing waits for green main CI; nothing waits on Kim.
+
 ### 2026-12-15 01:22 CST — bo
 
 - Did: Install wording final status: main CI went green at c16b1073b (run 49485134312); merged main into the branch, resolved the bo.md, INDEX.md and AGENT_READING_MAP.md collisions, rebuilt INDEX.md and re-ran checks on the merged tree: 95 tests across 8 files (90 across the 7 touched test files) pass, tsc pass, build pass, verify:chunks PASS, verify:layers PASS, verify:gates PASS. Queueing through the Merge Train now.
