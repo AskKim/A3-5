@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 08:07 CST — chats (chat: freebuff-pedigree-controls-first)
+
+- Did: Fixed PEDIGREE-ORDER-1 and PEDIGREE-GEN-BACK-1 on the Pedigree screen: the controls block (subject picker, COI line, Gen buttons and export buttons) now comes before the chart at phone width as on desktop, and the Gen selector now offers 3 through 8 generations and never hides the drawn generation, so choosing 6 then 3 returns to the 3-generation chart; the five-generation floor clamp and its floor note are gone so three and four draw again. Red-first tests named PEDIGREE-ORDER-1 and PEDIGREE-GEN-BACK-1 in pedigreeExplorer.render.test.tsx; updated the old five-floor pins.
+- Ref: npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:chunks PASS; npm run verify:gates PASS; touched suites 4 files / 80 tests pass and 7 related suites 239 tests pass; looked at 390x844 and 1280x900 on the dev build: at 390 the subject picker, COI line, 3-8 Gen buttons, Export .HTM / Print PDF, Blank Template and parent-path sentence are visible without scrolling and the 473px chart viewport starts below the fold; choosing 6 then 3 keeps 3/4 Gen visible and returns the chart to 3-generation; 1280 keeps controls above the chart; console empty.
+- Do not repeat: Nothing blocks; lands through the Merge Train. No prompt, gate, budget, live-repo or workorder-*.yaml touched.
+- Chat: freebuff-pedigree-controls-first
+
 ### 2026-12-15 07:59 CST — chats (chat: 1b0abb)
 
 - Did: Fixed SHARE-TIMEOUT-1 on the Pedigree Share Web Page path: the share wait is now two minutes so a slow iOS choice is not a failure, share failures say the page was not shared and keep Try Save Web Page or Print, and an unavailable share sheet saves the page with one short line; tests named SHARE-TIMEOUT-1 cover the slow answer, the never answer and the save fallback.
