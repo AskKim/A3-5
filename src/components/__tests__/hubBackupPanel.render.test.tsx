@@ -68,4 +68,13 @@ describe('HubBackupPanel', () => {
     expect(container.querySelector('#hub-section-backup')).toBeNull();
     expect(screen.queryByRole('button', { name: /Timestamped Full Backup/ })).toBeNull();
   });
+
+  it('says Memo Pad notes are in .ZIP, .JSON and .SQLITE backups and other apps may not show them', () => {
+    renderHub({ section: 'backup' });
+    const note = screen.getByText(/Species Memo Pad notes are included/);
+    expect(note.textContent).toContain('.ZIP, .JSON, and .SQLITE backups');
+    expect(note.textContent).toContain(
+      'most other pedigree or livestock apps will not import or display these notes'
+    );
+  });
 });

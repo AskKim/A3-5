@@ -550,13 +550,7 @@ export function SpeciesMemoScreen({
 
       <aside className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)]/70 px-4 py-3 flex items-start gap-2.5 text-xs text-[var(--workspace-muted)]">
         <Info className="w-4 h-4 shrink-0 mt-0.5 text-[var(--workspace-muted)]" aria-hidden="true" />
-        <p className="leading-relaxed">
-          <span className="font-medium text-[var(--workspace-ink)]">Backups &amp; Portability:</span>{' '}
-          Your {speciesProfile.name} Memo Pad contents are automatically included whenever you
-          create a backup here (.ZIP, .JSON, or .SQLITE). Because per-species scratch pads are a
-          feature specific to this app, most other pedigree or livestock apps will not import or
-          display these memo notes if you load a backup into another program.
-        </p>
+        <p className="leading-relaxed">Included in your backups.</p>
       </aside>
     </div>
   );
