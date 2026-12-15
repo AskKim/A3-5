@@ -50,6 +50,7 @@ export const PEDIGREE_SQLITE_SCHEMA = `
     target_weight_curve_json TEXT NOT NULL DEFAULT '[]',
     crossbreed_json TEXT NOT NULL DEFAULT '{}',
     ear_number_uniqueness TEXT NOT NULL DEFAULT 'Sex',
+    record_stillborn_offspring INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
   );

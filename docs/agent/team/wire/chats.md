@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 13:51 CST — chats (chat: freebuff-kit-autocreate)
+
+- Did: Fixed KIT-AUTOCREATE-1 red-first: stillborn kits stay a count unless the species setting recordStillbornOffspring is on (Deceased with birth date), offered kit count is survivors/weaned never live plus stillborn, saving shows Added N kits to the herd with a Herd button and kit counts on breeding and hub pairing rows, the dialog says its rows are quick placeholders with a Herd button and spells out inherited breed and colour/variety, existing kits are kept on count changes. Added SQLite v17 species column, migration/round-trip tests, species editor checkbox; verified at 390x844 and 1280x900 on built dist.
+- Ref: Land through the merge train on green main; code+tests+KNOWLEDGE_BASE commit on freebuff/b25afab50735e7e86e3aaee1.
+- Do not repeat: Nothing from Kim; default stays off for Rabbit and other species.
+- Chat: freebuff-kit-autocreate
+
 ### 2026-12-15 13:43 CST — chats (chat: PEDIGREE-PREVIEW-1)
 
 - Did: Fixed PEDIGREE-PREVIEW-1 in the Pedigree preview: opens at 4 generations by default and remembers the keeper's last chosen preview depth (3-8) in its own setting, leaving defaultGenerations and the documented floors for screen/QR/print/export unchanged; added a visible cue above the lazy branches saying how many cards are folded away, and a card legend explaining grey dashed unknown ancestors and grey faded unique ancestors; red-first tests added and existing depth-persistence pins updated.
