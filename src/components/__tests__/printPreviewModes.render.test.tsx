@@ -297,7 +297,7 @@ describe('PrintPreviewModal share sheet', () => {
     mocks.shareTextFileOrDownload.mockReturnValue(share.promise);
     render(<ModalHarness />);
 
-    const shareButton = screen.getByRole('button', { name: 'Share .HTM' });
+    const shareButton = screen.getByRole('button', { name: 'Share Web Page' });
     expect((shareButton as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(shareButton);
 
@@ -312,7 +312,7 @@ describe('PrintPreviewModal share sheet', () => {
     await act(async () => {
       share.resolve({ ok: true });
     });
-    expect(await screen.findByRole('button', { name: 'Share .HTM' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Share Web Page' })).toBeTruthy();
   });
 
   // F10-2, as a keeper walks it: the browser offers a share sheet, `navigator.share()` never settles,
@@ -328,15 +328,15 @@ describe('PrintPreviewModal share sheet', () => {
     mocks.shareTextFileOrDownload.mockReturnValue(share.promise);
     render(<ModalHarness modalProps={{ onDownloadPdf: vi.fn(async () => undefined) }} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Share .HTM' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Share Web Page' }));
     await act(async () => undefined);
 
     expect(screen.getByRole('button', { name: 'Sharing...' })).toBeTruthy();
     expect(
-      (screen.getByRole('button', { name: 'Download .HTM' }) as HTMLButtonElement).disabled
+      (screen.getByRole('button', { name: 'Save Web Page' }) as HTMLButtonElement).disabled
     ).toBe(true);
     expect(
-      (screen.getByRole('button', { name: 'Download .PDF' }) as HTMLButtonElement).disabled
+      (screen.getByRole('button', { name: 'Save PDF' }) as HTMLButtonElement).disabled
     ).toBe(true);
 
     // The share promise is still pending here: nothing the keeper did made it settle.
@@ -344,19 +344,19 @@ describe('PrintPreviewModal share sheet', () => {
       vi.advanceTimersByTime(60_000);
     });
 
-    expect(screen.getByRole('button', { name: 'Share .HTM' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Share Web Page' })).toBeTruthy();
     expect(
-      (screen.getByRole('button', { name: 'Download .HTM' }) as HTMLButtonElement).disabled
+      (screen.getByRole('button', { name: 'Save Web Page' }) as HTMLButtonElement).disabled
     ).toBe(false);
     expect(
-      (screen.getByRole('button', { name: 'Download .PDF' }) as HTMLButtonElement).disabled
+      (screen.getByRole('button', { name: 'Save PDF' }) as HTMLButtonElement).disabled
     ).toBe(false);
 
     const alert = screen.getByRole('alert');
     expect(alert.textContent).toContain('Could Not Share .HTM File');
     expect(alert.textContent).toContain('willow.htm');
     expect(alert.textContent).toContain('did not answer');
-    expect(alert.textContent).toContain('Download .HTM');
+    expect(alert.textContent).toContain('Save Web Page');
   });
 
   it('reports a refused share with the file name and a way forward', async () => {
@@ -364,12 +364,12 @@ describe('PrintPreviewModal share sheet', () => {
     mocks.shareTextFileOrDownload.mockRejectedValueOnce(new Error('share sheet unavailable'));
     render(<ModalHarness />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Share .HTM' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Share Web Page' }));
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Could Not Share .HTM File');
     expect(alert.textContent).toContain('Sharing "willow.htm" failed');
-    expect(alert.textContent).toContain('Try Download .HTM or Print / Save PDF');
+    expect(alert.textContent).toContain('Try Save Web Page or Print');
     expect(logDiagnosticEvent).toHaveBeenCalledWith(
       expect.objectContaining({ level: 'error', details: { action: 'share', filename: 'willow.htm' } })
     );
@@ -381,9 +381,36 @@ describe('PrintPreviewModal share sheet', () => {
   it('keeps the share control disabled and explains why when the shell cannot share', () => {
     render(<ModalHarness />);
 
-    const shareButton = screen.getByRole('button', { name: 'Share .HTM' }) as HTMLButtonElement;
+    const shareButton = screen.getByRole('button', { name: 'Share Web Page' }) as HTMLButtonElement;
     expect(shareButton.disabled).toBe(true);
     expect(shareButton.getAttribute('title')).toContain('Native file sharing is unavailable');
+  });
+});
+
+describe('PrintPreviewModal file doors', () => {
+  it('names one clear door for each action on the web page and the PDF', () => {
+    render(<ModalHarness modalProps={{ onDownloadPdf: vi.fn(async () => undefined) }} />);
+    const dialog = screen.getByRole('dialog', { name: 'Pedigree Preview' });
+    const doorNames = [
+      'Share .HTM',
+      'Download .HTM',
+      'Download .PDF',
+      'Print / Save PDF',
+      'Share Web Page',
+      'Save Web Page',
+      'Save PDF',
+      'Print',
+    ];
+    const doors = within(dialog)
+      .getAllByRole('button')
+      .map((button) => (button.textContent ?? '').replace(/\s+/g, ' ').trim())
+      .filter((name) => doorNames.includes(name));
+
+    expect(doors).toEqual(['Share Web Page', 'Save Web Page', 'Save PDF', 'Print']);
+    expect(screen.queryByRole('button', { name: 'Share .HTM' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Download .HTM' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Download .PDF' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Print / Save PDF' })).toBeNull();
   });
 });
 
@@ -396,7 +423,7 @@ describe('PrintPreviewModal copy summary failures', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Could Not Copy Summary');
-    expect(alert.textContent).toContain('clipboard locked Use Download .HTM or Print / Save PDF');
+    expect(alert.textContent).toContain('clipboard locked Use Save Web Page or Print');
     expect(logDiagnosticEvent).toHaveBeenCalledWith(
       expect.objectContaining({
         level: 'warn',
@@ -496,7 +523,7 @@ describe('PrintPreviewModal printed stage', () => {
       .mockImplementation(() => window.dispatchEvent(new Event('beforeprint')));
     render(<ModalHarness htmlContent={UNSAFE_HTML} />);
 
-    fireEvent.click(screen.getByRole('button', { name: /Print \/ Save PDF/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Print' }));
 
     const stage = document.querySelector('#workspace-print-stage') as HTMLElement;
     expect(stage).not.toBeNull();
@@ -525,7 +552,7 @@ describe('PrintPreviewModal printed stage', () => {
     mocks.state.nativeBridge = true;
     render(<ModalHarness />);
 
-    fireEvent.click(screen.getByRole('button', { name: /Print \/ Save PDF/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Print' }));
 
     expect(mocks.printDocument).toHaveBeenCalledWith(
       expect.objectContaining({ title: 'Willow Docs', orientation: 'landscape' })
@@ -533,7 +560,7 @@ describe('PrintPreviewModal printed stage', () => {
     expect(document.querySelector('#workspace-print-stage')).not.toBeNull();
 
     mocks.state.printDispatched = false;
-    fireEvent.click(screen.getByRole('button', { name: /Print \/ Save PDF/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Print' }));
     expect((await screen.findByRole('status')).textContent).toContain(
       'Native print could not be started'
     );
@@ -545,7 +572,7 @@ describe('PrintPreviewModal printed stage', () => {
     vi.spyOn(window, 'print').mockImplementation(() => undefined);
     render(<ModalHarness />);
 
-    fireEvent.click(screen.getByRole('button', { name: /Print \/ Save PDF/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Print' }));
     expect(document.querySelector('#workspace-print-stage')).not.toBeNull();
 
     act(() => {
@@ -566,10 +593,10 @@ describe('PrintPreviewModal printed stage', () => {
     });
     render(<ModalHarness />);
 
-    fireEvent.click(screen.getByRole('button', { name: /Print \/ Save PDF/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Print' }));
     expect(screen.getByRole('status').textContent).toContain('blocked the print dialog');
 
-    fireEvent.click(screen.getByRole('button', { name: /Print \/ Save PDF/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Print' }));
     expect(screen.getByRole('status').textContent).toContain('blocked the print dialog');
   });
 });
@@ -737,7 +764,7 @@ describe('PrintPreviewModal guards and cleanup', () => {
     );
     render(<ModalHarness htmlContent={ENTITY_HTML} />);
 
-    fireEvent.click(screen.getByRole('button', { name: /Print \/ Save PDF/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Print' }));
 
     const stage = document.querySelector('#workspace-print-stage') as HTMLElement;
     const link = stage.querySelector('a') as HTMLAnchorElement;
@@ -751,7 +778,7 @@ describe('PrintPreviewModal guards and cleanup', () => {
     );
     render(<ModalHarness />);
 
-    fireEvent.click(screen.getByRole('button', { name: /Print \/ Save PDF/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Print' }));
     window.dispatchEvent(new Event('afterprint'));
     window.dispatchEvent(new Event('afterprint'));
 
@@ -765,7 +792,7 @@ describe('PrintPreviewModal guards and cleanup', () => {
     );
     const view = render(<ModalHarness />);
 
-    fireEvent.click(screen.getByRole('button', { name: /Print \/ Save PDF/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Print' }));
     expect(document.querySelector('#workspace-print-stage')).not.toBeNull();
 
     view.unmount();
@@ -861,7 +888,7 @@ describe('PrintPreviewModal guards and cleanup', () => {
     });
     render(<ModalHarness />);
 
-    fireEvent.click(screen.getByRole('button', { name: /Print \/ Save PDF/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Print' }));
     const dismiss = screen.getAllByRole('button', { name: 'Dismiss print notice' });
     expect(dismiss.length).toBeGreaterThan(1);
 
@@ -874,7 +901,7 @@ describe('PrintPreviewModal guards and cleanup', () => {
     mocks.downloadTextFile.mockReturnValue(download.promise);
     render(<ModalHarness />);
 
-    const button = screen.getByRole('button', { name: /Download \.HTM/ });
+    const button = screen.getByRole('button', { name: /Save Web Page/ });
     fireEvent.click(button);
     fireEvent.click(button);
 
@@ -883,7 +910,7 @@ describe('PrintPreviewModal guards and cleanup', () => {
     await act(async () => {
       download.resolve(undefined);
     });
-    expect(await screen.findByRole('button', { name: /Download \.HTM/ })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /Save Web Page/ })).toBeTruthy();
   });
 
   it('ignores a logo picker that was dismissed without a file', () => {
