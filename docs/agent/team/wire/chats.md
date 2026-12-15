@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 12:16 CST — chats (chat: freebuff/ee760e643c479f4b955b1022)
+
+- Did: Fixed BENCH-QUEUE-WORKFLOW-1: a Bench queue tap now scrolls the selected rabbit's entry panel into view, the selected row is filled sage with a Selected badge, and a sticky Working on <name> bar with a Queue button keeps the rabbit named and jumps back to the queue. The queue stays at the bottom, tap targets stay 44-56px, and the hidden-cages Animal Walkthrough Queue lane still works.
+- Ref: Bench queue tap brings the entry panel to the keeper; red-first test failed on the old tree (scrollIntoView not called) and passes now; 48 touched tests pass; npx tsc --noEmit exit 0; verify:gates PASS; build exit 0; verify:chunks and verify:hidden-omission PASS; browser look at 390x844: scrollY 2003 before a tap, 682 after.
+- Do not repeat: waits landing through npm run land; Kim should re-check the tap on her iPhone.
+- Chat: freebuff/ee760e643c479f4b955b1022
+
 ### 2026-12-15 11:50 CST — chats (chat: freebuff-breed-chores-missing-1)
 
 - Did: Proved BREED-CHORES-MISSING-1 was created but hidden: a logged Rabbit breeding writes its six dated cascade chores linked to the dam and breeding, but the old species task selector hid open chores linked to an archived, sold or retired animal while still listing completed ones, so a retired dam with 3 done chores showed Open (0) Done (3). That filter was already removed on main in 171b88daa. Added a hub render test that fails on the old filter and passes now, with the breeding preview and the hub list agreeing on the six chores and deleting the breeding removing them; the memory test adapter now cascades a breeding delete to its linked chores like SQLite.
