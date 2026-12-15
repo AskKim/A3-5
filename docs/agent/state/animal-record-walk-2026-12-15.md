@@ -43,10 +43,11 @@ checked.
 [`docs/agent/state/animal-record-walk-2026-12-15/`](./animal-record-walk-2026-12-15/), named in
 the findings page.
 
-**Checks:** focused test red first exit 1 (1 failed / 3 passed) then exit 0 (4 passed);
-`npx tsc --noEmit` exit 0; `npm run build` exit 0 (entry 380.78 kB, precache 128 entries /
-4410.98 KiB); `npm run verify:chunks` PASS (108 chunks, 620 static edges, 0 cycles, largest code
-chunk 372 KiB, boot 25 chunks / 1203 KiB); `npm run verify:gates` PASS.
+**Checks** (re-run on the merged tree `a280a06cb`): focused test red first exit 1 (1 failed /
+3 passed) then exit 0 (4 passed); `npx tsc --noEmit` exit 0; `npm run build` exit 0 (entry
+380.78 kB, precache 128 entries / 4412.38 KiB); `npm run verify:chunks` PASS (108 chunks, 620
+static edges, 0 cycles, largest code chunk 372 KiB, boot 25 chunks / 1204 KiB);
+`npm run verify:gates` PASS.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -54,7 +55,8 @@ chunk 372 KiB, boot 25 chunks / 1203 KiB); `npm run verify:gates` PASS.
 
 - **Chat and plan:** chat `cf6c49a4867b35d088d193cd`, branch
   `freebuff/cf6c49a4867b35d088d193cd`; ad-hoc AR keeper walk (no plan file). Started on `main`
-  `62b187687`; merged `origin/main` `a87e5766d` in `fd03e5b16`; copy fix `c2c73cac5`.
+  `62b187687`; merged `origin/main` `a87e5766d` in `fd03e5b16` (walk tree), then `origin/main`
+  `7f0cc5c66` in `a280a06cb` (final tree; checks re-run); copy fix `c2c73cac5`.
 - **Done:** walked add → save → open record → edit → save at 390 × 844 and 1280 × 900 on the
   production build (`http://127.0.0.1:3015`, no dev banner); fixed the blank-save sentence and
   its red-first test; captured 34 screenshots and the JSON measurements; wrote the dated findings

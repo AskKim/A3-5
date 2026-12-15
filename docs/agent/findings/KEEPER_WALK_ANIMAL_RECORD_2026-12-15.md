@@ -178,7 +178,9 @@ The 1280 × 900 set:
 ### Method and build
 
 - Branch `freebuff/cf6c49a4867b35d088d193cd`, cut from `main` `62b187687`; walked on the merged
-  tree `fd03e5b16` (`origin/main` `a87e5766d` plus the copy fix `c2c73cac5`).
+  tree `fd03e5b16` (`origin/main` `a87e5766d` plus the copy fix `c2c73cac5`). The branch was then
+  merged with `origin/main` `7f0cc5c66` in `a280a06cb`; no file on the walked screens changed
+  between `a87e5766d` and `7f0cc5c66`, and the required checks below were re-run on `a280a06cb`.
 - Build: `npm run build` (keeper base `/`), served from `dist/` on a local static SPA server at
   `http://127.0.0.1:3015`; no dev banner (`devBanner: false`). The browser was Playwright 1.65.2's
   bundled headless Chromium with the extracted Ubuntu libraries (this rootless host).
@@ -261,8 +263,8 @@ The 1280 × 900 set:
 | `npx vitest run src/components/herd/__tests__/editorValidation.test.ts` (red first) | 1 | 1 failed / 3 passed on the old refusal sentence |
 | same focused suite after the fix | 0 | 4 passed |
 | `npx tsc --noEmit` | 0 | pass |
-| `npm run build` | 0 | pass; entry `index-BbuubY19.js` 380.78 kB, precache 128 entries / 4410.98 KiB |
-| `npm run verify:chunks` | 0 | PASS — 108 chunks, 620 static edges, 0 cycles, largest code chunk 372 KiB, precache 128 entries / 4413 KiB, boot 25 chunks / 1203 KiB |
+| `npm run build` | 0 | pass; entry `index-B8UFqaNA.js` 380.78 kB, precache 128 entries / 4412.38 KiB |
+| `npm run verify:chunks` | 0 | PASS — 108 chunks, 620 static edges, 0 cycles, largest code chunk 372 KiB (`index-B8UFqaNA.js`), precache 128 entries / 4415 KiB, boot 25 chunks / 1204 KiB |
 | `npm run verify:gates` | 0 | PASS — every gate in this half is green |
 
 Landing state is recorded in the wire entry for this walk.
