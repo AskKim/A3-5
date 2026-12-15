@@ -537,6 +537,8 @@ export function createPedigreeImportState(
         buyerName?: string;
         deceasedDateIso?: string;
         deathCause?: string;
+        /** The file's own `Updated_At_UTC` stamp, when it carried a valid one. */
+        updatedAt?: string;
         /** Record data the export writes and this importer reads back. */
         confirmedCarrierOf?: string[];
         suspectedCarrierOf?: string[];
@@ -627,6 +629,9 @@ export function createPedigreeImportState(
               existing.clearedCarrierOf = meta.clearedCarrierOf;
             }
             if (existing.sex === 'Unknown' && meta.sex !== 'Unknown') existing.sex = meta.sex;
+            if (meta.updatedAt && (!existing.updatedAt || meta.updatedAt > existing.updatedAt)) {
+              existing.updatedAt = meta.updatedAt;
+            }
             if (markAsRealSubject) resolvedRealAnimalIds.add(existing.id);
             return existing;
           }
@@ -701,7 +706,8 @@ export function createPedigreeImportState(
         damId: '',
         notes: meta.notes,
         createdAt: preexisting?.animal.createdAt || ts,
-        updatedAt: ts,
+        // A roster round trip keeps the file's own stamp when it had one; other formats stamp now.
+        updatedAt: meta.updatedAt || ts,
       };
       animalsById.set(finalId, created);
       if (markAsRealSubject || preexisting) {

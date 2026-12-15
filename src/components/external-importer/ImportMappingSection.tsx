@@ -47,15 +47,29 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
           {/* Interactive Spreadsheet Column-Mapping Preview (Non-HerdBoss CSV/TSV) */}
           {preview.csvTables && preview.csvTables.length > 0 && (() => {
             const totalCols = preview.csvTables.reduce((sum, t) => sum + t.columns.length, 0);
-            const unmappedCols = preview.csvTables.reduce(
-              (sum, t) => sum + t.columns.filter((c) => !c.assignedField).length,
+            const rebuiltCols = preview.csvTables.reduce(
+              (sum, t) => sum + t.columns.filter((c) => c.rebuiltByApp).length,
               0
             );
-            const matchedCols = totalCols - unmappedCols;
+            const unmappedCols = preview.csvTables.reduce(
+              (sum, t) => sum + t.columns.filter((c) => !c.assignedField && !c.rebuiltByApp).length,
+              0
+            );
+            const dataCols = totalCols - rebuiltCols;
+            const matchedCols = dataCols - unmappedCols;
             const unmappedNames = Array.from(
               new Set(
                 preview.csvTables.flatMap((t) =>
-                  t.columns.filter((c) => !c.assignedField).map((c) => c.header)
+                  t.columns
+                    .filter((c) => !c.assignedField && !c.rebuiltByApp)
+                    .map((c) => c.header)
+                )
+              )
+            );
+            const rebuiltNames = Array.from(
+              new Set(
+                preview.csvTables.flatMap((t) =>
+                  t.columns.filter((c) => c.rebuiltByApp).map((c) => c.header)
                 )
               )
             );
@@ -82,14 +96,16 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                     <div className="space-y-0.5">
                       <div className="font-semibold text-[var(--workspace-ink)]">
                         {unmappedCols > 0
-                          ? `We matched ${matchedCols} of ${totalCols} columns — map the remaining ${unmappedCols}`
-                          : `We matched all ${matchedCols} spreadsheet columns`}
+                          ? `We matched ${matchedCols} of ${dataCols} columns — map the remaining ${unmappedCols}`
+                          : rebuiltCols > 0
+                            ? `We matched all ${matchedCols} data columns — ${rebuiltCols} rebuilt by the app`
+                            : `We matched all ${matchedCols} spreadsheet columns`}
                       </div>
                       <p className="text-[11px] text-[var(--workspace-muted)]">
                         Adjust any column mapping below before merging. Sample cell values are shown
                         for each header.
                       </p>
-                      {(weightHint || unmappedNames.length > 0) && (
+                      {(weightHint || unmappedNames.length > 0 || rebuiltNames.length > 0) && (
                         <p className="text-[11px] text-[var(--workspace-muted)]">
                           {weightHint
                             ? `Reading “${weightHint.header}” as ${
@@ -102,6 +118,9 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                             : ''}
                           {unmappedNames.length > 0
                             ? `${weightHint ? ' ' : ''}Not imported: ${unmappedNames.join(', ')}.`
+                            : ''}
+                          {rebuiltNames.length > 0
+                            ? `${weightHint || unmappedNames.length > 0 ? ' ' : ''}Rebuilt by the app: ${rebuiltNames.join(', ')}.`
                             : ''}
                         </p>
                       )}
@@ -122,8 +141,8 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                 <div className="space-y-3">
                   {preview.csvTables.map((table) => {
                     const sortedCols = [...table.columns].sort((a, b) => {
-                      const aUnmapped = a.assignedField ? 1 : 0;
-                      const bUnmapped = b.assignedField ? 1 : 0;
+                      const aUnmapped = a.assignedField || a.rebuiltByApp ? 1 : 0;
+                      const bUnmapped = b.assignedField || b.rebuiltByApp ? 1 : 0;
                       return aUnmapped - bUnmapped;
                     });
                     return (
@@ -146,17 +165,20 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                           {sortedCols.map((col, colIdx) => {
                             const selectId = `${baseId}-colmap-${table.entryPath}-${colIdx}`;
                             const isMapped = Boolean(col.assignedField);
+                            const isRebuilt = Boolean(col.rebuiltByApp && !isMapped);
                             return (
                               <div
                                 key={`${table.entryPath}::${col.header}`}
                                 className={`px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
-                                  !isMapped ? 'bg-[var(--workspace-terracotta-tint)]/40' : ''
+                                  !isMapped && !isRebuilt
+                                    ? 'bg-[var(--workspace-terracotta-tint)]/40'
+                                    : ''
                                 }`}
                               >
                                 <div className="min-w-0 flex-1 space-y-0.5">
                                   <div className="flex flex-wrap items-center gap-1.5">
                                     <label
-                                      htmlFor={selectId}
+                                      htmlFor={isRebuilt ? undefined : selectId}
                                       className="font-mono font-semibold text-[var(--workspace-ink)] truncate"
                                     >
                                       {col.header}
@@ -165,14 +187,18 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                                       className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
                                         isMapped
                                           ? 'bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] border border-[var(--workspace-sage)]/40'
-                                          : 'bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] border border-[var(--workspace-terracotta)]/50'
+                                          : isRebuilt
+                                            ? 'bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] border border-[var(--workspace-border)]'
+                                            : 'bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] border border-[var(--workspace-terracotta)]/50'
                                       }`}
                                     >
                                       {isMapped
                                         ? col.isUserOverride
                                           ? 'Custom Map'
                                           : 'Matched'
-                                        : 'Unmapped'}
+                                        : isRebuilt
+                                          ? 'Rebuilt by the app'
+                                          : 'Unmapped'}
                                     </span>
                                   </div>
                                   <div className="text-[11px] text-[var(--workspace-muted)] truncate">
@@ -182,42 +208,48 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                                   </div>
                                 </div>
 
-                                <select
-                                  id={selectId}
-                                  value={col.assignedField}
-                                  onChange={(e) =>
-                                    handleCsvColumnSelectionChange(
-                                      table.entryPath,
-                                      col.header,
-                                      col.autoMatchedField,
-                                      e.target.value
-                                    )
-                                  }
-                                  className="sm:w-60 min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
-                                >
-                                  <option value="">-- Ignore / Do not import --</option>
-                                  <optgroup label="Animal Identity">
-                                    {identityOptions.map((opt) => (
-                                      <option key={opt.key} value={opt.key}>
-                                        {opt.label}
-                                      </option>
-                                    ))}
-                                  </optgroup>
-                                  <optgroup label="Parentage & Pedigree">
-                                    {pedigreeOptions.map((opt) => (
-                                      <option key={opt.key} value={opt.key}>
-                                        {opt.label}
-                                      </option>
-                                    ))}
-                                  </optgroup>
-                                  <optgroup label="Weight, Registry & Details">
-                                    {detailOptions.map((opt) => (
-                                      <option key={opt.key} value={opt.key}>
-                                        {opt.label}
-                                      </option>
-                                    ))}
-                                  </optgroup>
-                                </select>
+                                {isRebuilt ? (
+                                  <p className="sm:w-60 text-[11px] text-[var(--workspace-muted)]">
+                                    {col.rebuiltByApp}
+                                  </p>
+                                ) : (
+                                  <select
+                                    id={selectId}
+                                    value={col.assignedField}
+                                    onChange={(e) =>
+                                      handleCsvColumnSelectionChange(
+                                        table.entryPath,
+                                        col.header,
+                                        col.autoMatchedField,
+                                        e.target.value
+                                      )
+                                    }
+                                    className="sm:w-60 min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
+                                  >
+                                    <option value="">-- Ignore / Do not import --</option>
+                                    <optgroup label="Animal Identity">
+                                      {identityOptions.map((opt) => (
+                                        <option key={opt.key} value={opt.key}>
+                                          {opt.label}
+                                        </option>
+                                      ))}
+                                    </optgroup>
+                                    <optgroup label="Parentage & Pedigree">
+                                      {pedigreeOptions.map((opt) => (
+                                        <option key={opt.key} value={opt.key}>
+                                          {opt.label}
+                                        </option>
+                                      ))}
+                                    </optgroup>
+                                    <optgroup label="Weight, Registry & Details">
+                                      {detailOptions.map((opt) => (
+                                        <option key={opt.key} value={opt.key}>
+                                          {opt.label}
+                                        </option>
+                                      ))}
+                                    </optgroup>
+                                  </select>
+                                )}
                               </div>
                             );
                           })}
