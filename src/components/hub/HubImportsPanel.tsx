@@ -25,6 +25,7 @@ import { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDete
 import { ExternalImporterPanel } from '../ExternalImporterPanel';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 import { PedigreeOcrScannerPanel } from '../PedigreeOcrScannerPanel';
+import { countLabel } from './HubHeader';
 import { useEffect, useRef } from 'react';
 import type { Dispatch, FormEvent, RefObject, SetStateAction } from 'react';
 import type { DeviceCapabilityTierNumber, TierStoragePolicy } from '../../engine/primitives/deviceCapabilityProfile';
@@ -599,7 +600,8 @@ export function HubImportsPanel({
                 <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono tabular-nums">
                   {pendingRestoreInspection.inspection.speciesBreakdown.map((sp) => (
                     <span key={sp.species}>
-                      {sp.species}: {sp.animalCount} animals, {sp.photoCount} photos (
+                      {sp.species}: {countLabel(sp.animalCount, 'animal')},{' '}
+                      {countLabel(sp.photoCount, 'photo')} (
                       {formatByteSizePure(sp.photoBytes)})
                     </span>
                   ))}
@@ -615,9 +617,11 @@ export function HubImportsPanel({
                   </div>
                   <p className="text-[var(--workspace-muted)]">
                     Current workspace (
-                    {pendingRestoreInspection.inspection.replaceImpact.currentAnimalCount}{' '}
-                    animals) &rarr; Incoming (
-                    {pendingRestoreInspection.inspection.animalCount} animals, net{' '}
+                    {countLabel(
+                      pendingRestoreInspection.inspection.replaceImpact.currentAnimalCount,
+                      'animal'
+                    )}) &rarr; Incoming (
+                    {countLabel(pendingRestoreInspection.inspection.animalCount, 'animal')}, net{' '}
                     {pendingRestoreInspection.inspection.replaceImpact.netAnimalDelta >= 0
                       ? `+${pendingRestoreInspection.inspection.replaceImpact.netAnimalDelta}`
                       : pendingRestoreInspection.inspection.replaceImpact.netAnimalDelta}

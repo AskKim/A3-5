@@ -35,6 +35,20 @@ describe('the complete-archive saved line (BIND-1)', () => {
     );
   });
 
+  it('uses singular words for one animal and one photo file', () => {
+    const line = buildCompleteArchiveSavedLine({
+      ...BASE,
+      animalCount: 1,
+      photoCount: 1,
+      binderCount: 0,
+      binderExportEnabled: false,
+    });
+
+    expect(line).toBe(
+      'Saved pedigree-archive-2026-12-14-0617.zip (1 animal · 1 photo file · 412 KiB).'
+    );
+  });
+
   it('keeps today’s wording for a single binder file', () => {
     const line = buildCompleteArchiveSavedLine({
       ...BASE,

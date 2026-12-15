@@ -9,7 +9,8 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { countLabel } from '../hub/HubHeader';
-import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
+import type { ColdStoreIndexEntry } from '../../domain/backupVault';
+import { makeCompactSampleSnapshot, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { renderHub } from './support/hubFixture';
 
 // The jump bar's Sync / Multi-Device tab ships hidden with `p2p-sync` and `cloud-sync`; this suite
@@ -123,6 +124,33 @@ describe('HubHeader telemetry wording', () => {
     expect(valueLine?.className).toContain('break-words');
     expect(valueLine?.className ?? '').not.toContain('truncate');
     expect(container.textContent ?? '').not.toMatch(/\b1 (animals|breedings|photos|snapshots|chores)\b/);
+  });
+
+  it('counts cold-store animals and photos in the telemetry and says one animal, not 1 animals', () => {
+    const bundle: ColdStoreIndexEntry = {
+      coldKey: 'cold-key-1',
+      fileName: 'cold.zip',
+      createdAtIso: '2026-12-15T09:48:08.672Z',
+      schemaVersion: 6,
+      byteSize: 4200,
+      checksumSha256: 'checksum',
+      speciesSummary: ['Rabbit'],
+      animalCount: 1,
+      photoCount: 1,
+      careLogCount: 1,
+      animals: [],
+    };
+    const { container } = renderHub({
+      coldStoreBundles: [bundle],
+      props: { snapshot: makeEmptySnapshot() },
+    });
+    const text = container.textContent ?? '';
+    expect(text).toContain('1 animal · 0 breedings');
+    expect(text).toContain('1 cold-store animal');
+    expect(text).toContain('1 photo');
+    expect(text).toContain('1 cold-store photo · preserved in .ZIP & full .JSON');
+    expect(text).not.toMatch(/\b1 (animals|photos)\b/);
+    expect(screen.getByRole('button', { name: 'Cold store (1 · 1 animal)' })).toBeTruthy();
   });
 
   it('keeps the section hints whole beside their labels', () => {
