@@ -43,7 +43,6 @@ import {
   isAnimalAvailableForSale,
   isSameSpecies,
   normalizeCurrencyCode,
-  nowIsoUtc,
   resolveSpeciesProfile,
   resolveSpeciesWeightUnit,
   todayDateIso,
@@ -119,13 +118,13 @@ function sanitizeShowcaseFileSlug(raw: string | undefined, fallback: string): st
 export function buildBreederShowcaseFileName(
   workspaceName: string | undefined,
   speciesName?: string,
-  dateIso: string = nowIsoUtc().slice(0, 10)
+  dateIso: string = todayDateIso()
 ): string {
   const workspaceSlug = sanitizeShowcaseFileSlug(workspaceName, 'breeder');
   const spSlug = speciesName?.trim()
     ? `-${sanitizeShowcaseFileSlug(speciesName, 'stock')}`
     : '';
-  const dateSlug = /^\d{4}-\d{2}-\d{2}$/.test(dateIso) ? dateIso : nowIsoUtc().slice(0, 10);
+  const dateSlug = /^\d{4}-\d{2}-\d{2}$/.test(dateIso) ? dateIso : todayDateIso();
   return `${workspaceSlug}${spSlug}-for-sale-showcase-${dateSlug}.html`;
 }
 
