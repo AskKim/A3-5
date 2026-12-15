@@ -261,11 +261,21 @@ function emptyEntry(): Omit<WireEntry, 'file' | 'line' | 'heading'> {
   return { clock: '', author: null, writtenAuthor: '', signatureChat: '', chat: '', did: '', ref: '', noRepeat: '' };
 }
 
-/** One line, for a field or an index cell: newlines flatten and a pipe cannot break the table. */
-export function oneLine(text: string, max = 200): string {
+/** Flatten to one line; a pipe cannot break a Markdown table cell. */
+function flattenLine(text: string): string {
   const flattened = text.replace(/\s*\n\s*/g, ' ').replace(/\s+/g, ' ').trim();
-  const plain = flattened.replace(/\|/g, '/').replace(/`/g, '');
+  return flattened.replace(/\|/g, '/').replace(/`/g, '');
+}
+
+/** One line, for an index cell: the table needs a short gist, so this is the one cap kept. */
+export function oneLine(text: string, max = 200): string {
+  const plain = flattenLine(text);
   return plain.length <= max ? plain : `${plain.slice(0, max - 1).trimEnd()}…`;
+}
+
+/** One wire entry field, flattened to one line and never shortened: a record loses no words. */
+export function entryLine(text: string): string {
+  return flattenLine(text);
 }
 
 /**
@@ -541,9 +551,9 @@ export function appendWireEntry(request: AppendRequest): { file: string; count: 
     '',
     `### ${centralStamp(request.at)} — ${author}${chatLabel === '' ? '' : ` (chat: ${chatLabel})`}`,
     '',
-    `- Did: ${oneLine(request.did, 2000)}`,
-    `- Ref: ${oneLine(request.ref, 500)}`,
-    `- Do not repeat: ${oneLine(request.waits, 1000)}`,
+    `- Did: ${entryLine(request.did)}`,
+    `- Ref: ${entryLine(request.ref)}`,
+    `- Do not repeat: ${entryLine(request.waits)}`,
     ...(chatLabel === '' ? [] : [`- Chat: ${chatLabel}`]),
   ];
   lines.splice(marker + 1, 0, ...block);
