@@ -82,6 +82,51 @@ describe('GettingStartedScreen', () => {
     );
   });
 
+  it('puts the Been here before? helper above the wizard card', () => {
+    renderScreen();
+    const trigger = screen.getByRole('button', { name: 'Been here before?' });
+    const card = screen.getByRole('heading', { name: 'Name your workspace' }).closest('div');
+
+    expect(trigger.closest('header')).toBeTruthy();
+    expect(card).toBeTruthy();
+    expect(
+      trigger.compareDocumentPosition(card as Node) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
+  it('opens the welcome-back step and returns to first run with nothing changed', async () => {
+    const { onComplete } = renderScreen();
+    fireEvent.change(screen.getByLabelText(/^Name$/i), {
+      target: { value: 'Copper Creek' },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Been here before?' }));
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: "I'm new — set me up" }));
+
+    expect(await screen.findByRole('heading', { name: 'Name your workspace' })).toBeTruthy();
+    expect((screen.getByLabelText(/^Name$/i) as HTMLInputElement).value).toBe('Copper Creek');
+    expect(onComplete).not.toHaveBeenCalled();
+  });
+
+  it('reaches the backup-file loader from the file answer', async () => {
+    const onOpenImport = vi.fn();
+    const { onComplete } = renderScreen({ onOpenImport });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Been here before?' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'I have a backup file' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open backup file' }));
+
+    await waitFor(() =>
+      expect(onComplete).toHaveBeenCalledWith({
+        workspaceName: 'My Workspace',
+        speciesNames: ['Rabbit'],
+        mode: 'import',
+      })
+    );
+    expect(onOpenImport).toHaveBeenCalledTimes(1);
+  });
+
   // DEFECT "STEP OPENS AT THE BOTTOM": on a phone, pressing Continue at the bottom of the
   // species step left the page at its maximum scroll, so the next step's own header sat above
   // the viewport. The wizard must bring the next step in from its top, not from wherever the
