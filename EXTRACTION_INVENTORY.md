@@ -726,7 +726,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 ---
 
-## 3. `src/app/` File-by-File Inventory (52 Non-Test Files — All `pedigree-domain`)
+## 3. `src/app/` File-by-File Inventory (53 Non-Test Files — All `pedigree-domain`)
 
 - `src/app/index.ts` — `pedigree-domain` — Application layer barrel export.
 - `src/app/activeNavParent.ts` — `pedigree-domain` — `ACTIVE_NAV_PARENT` and `resolveActiveNavRoute`: the one nested-route → nav-button map both navigation bars read so a parent stays lit.
@@ -767,6 +767,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/app/ports/opfsStorage.ts` — `pedigree-domain` — OPFS cold store/vault storage capability port for the developer console, import hub and backup vault (IMP-156).
 - `src/app/ports/cloudAppFolderSync.ts` — `pedigree-domain` — Pass-through port exposing the cloud app-folder sync capability to the app layer (IMP-457).
 - `src/app/ports/deviceCapabilityDetector.ts` — `pedigree-domain` — Device capability detection capability port for the developer console, import hub and diagnostics panel (IMP-156).
+- `src/app/ports/databaseLane.ts` — `pedigree-domain` — Database lane capability port for the device capability card, keeping its `databaseStore` edge out of the components.
 - `src/app/ports/backgroundFreezeCoordinator.ts` — `pedigree-domain` — Background job freeze/resume capability port for the developer console and import hub (IMP-156).
 - `src/app/ports/pwaUpdateManager.ts` — `pedigree-domain` — PWA update lifecycle capability port for the developer console (IMP-156).
 - `src/app/ports/storageProbes.ts` — `pedigree-domain` — Storage probe/quota measurement capability port for the developer console (IMP-156).
