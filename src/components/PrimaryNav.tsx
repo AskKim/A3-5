@@ -18,8 +18,11 @@ const PRIMARY_NAV_ITEMS = [
   [ROUTES.home, 'All Species', 'h'],
   [ROUTES.dashboard, 'Dashboard', 'd'],
   [ROUTES.herd, 'Herd', 'r'],
+  [ROUTES.bench, 'Bench', 'k'],
   [ROUTES.breeding, 'Breeding', 'b'],
+  [ROUTES.growth, 'Growth', null],
   [ROUTES.pedigree, 'Pedigree', 'p'],
+  [ROUTES.memo, 'Memo', null],
   [ROUTES.reports, 'Reports', 'o'],
 ] as const;
 
@@ -39,6 +42,8 @@ export function PrimaryNav({
     >
       {PRIMARY_NAV_ITEMS.filter(([id]) => isAppRouteEnabled(id)).map(([id, label, shortcut]) => {
         const active = activeRoute === id;
+        // Growth and Memo only fit from lg (1024 px); at md they would clip the header's right side.
+        const responsiveClass = id === ROUTES.growth || id === ROUTES.memo ? 'hidden lg:inline-block' : '';
         return (
           <a
             key={id}
@@ -57,9 +62,9 @@ export function PrimaryNav({
               onNavigate(id);
             }}
             aria-current={active ? 'page' : undefined}
-            aria-keyshortcuts={shortcut}
-            title={`${label} (Shortcut: ${shortcut.toUpperCase()})`}
-            className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${
+            aria-keyshortcuts={shortcut ?? undefined}
+            title={shortcut ? `${label} (Shortcut: ${shortcut.toUpperCase()})` : label}
+            className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${responsiveClass} ${
               active
                 ? 'border-[var(--workspace-sage)] text-[var(--workspace-ink)] font-semibold'
                 : 'border-transparent text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
