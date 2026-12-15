@@ -520,7 +520,7 @@ export function AnimalPhotoGallery({
           type="button"
           disabled={isOptimizing}
           onClick={() => fileInputRef.current?.click()}
-          className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-50 inline-flex items-center gap-1.5 whitespace-nowrap"
+          className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-50 inline-flex items-center gap-1.5 whitespace-nowrap"
         >
           <Camera className="w-3.5 h-3.5" aria-hidden="true" />
           {isOptimizing ? optimizeStatus || 'Optimizing...' : '+ Add Photos'}
