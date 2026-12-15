@@ -21,7 +21,7 @@ describe('the animal form refuses what a rabbit cannot be', () => {
 
   it('names the blank fields instead of a silent no-op', () => {
     expect(missingIdentityMessage('', '')).toBe(
-      'Enter a name for this animal before saving. Name and tattoo are required.'
+      'Enter a name for this animal before saving. An ear tattoo is optional and can be added later.'
     );
     expect(missingIdentityMessage('   ', 'T-1')).toBe('Enter a name for this animal before saving.');
     expect(missingIdentityMessage('Copper Creek Ruby Rose', '')).toBeNull();
