@@ -640,6 +640,22 @@ describe('HerdScreen animal page care log', () => {
     expect(message.closest('[role="status"]')).toBeTruthy();
   });
 
+  it('says beside the show-leg button that pressing saves the leg now and leaving it alone adds no leg (C10)', () => {
+    renderHerd({ selectedAnimalId: 'a-doe' });
+    openLogForm();
+
+    const showLeg = screen.getByRole('button', { name: /Earned Official Show Leg/ });
+    const noteId = showLeg.getAttribute('aria-describedby');
+    expect(noteId).toBe('show-leg-save-note');
+    const note = document.getElementById(noteId ?? '');
+    expect(note).toBeTruthy();
+    expect(note?.parentElement?.contains(showLeg)).toBe(true);
+    expect(note?.textContent).toContain('Saves the leg now as its own entry.');
+    expect(note?.textContent).toContain(
+      'Save Entry saves the form; leaving this alone adds no leg.'
+    );
+  });
+
   it('says why a show leg was not added when storage refuses the save', async () => {
     const harness = renderHerd({ selectedAnimalId: 'a-doe' });
     harness.onAddCareLog.mockResolvedValueOnce(false);
