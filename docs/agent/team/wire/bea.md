@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 22:47 CST — bea
+
+- Did: CAL-UNPREFIXED-1: Kim's unprefixed calendar titles Bred - a x b and Due - a x b now settle their species from the two herd animals when both match and agree on one species; a name that matches nothing or a pair reaching two species stays skipped with a plain reason. The prefixed path is unchanged, non-pairing titles stay skipped, and the review now reads as a plain summary of what was read and why each kind stayed skipped when there are no pairing rows. State page docs/agent/state/calendar-import-unprefixed.md.
+- Ref: Commit 24cd2fcab on freebuff/894c73df839025de17610022; failing-first CAL-UNPREFIXED-1 tests red before the change; calendar import suite 10 files / 119 tests green, tsc clean, build exit 0, verify:gates green, looked at review at 390 and 1280.
+- Do not repeat: Nothing waits on another chat; Google sign-in and OAuth setup, the calendar export side and the other importers were not touched. Kim: retry her real export through Settings calendar file import.
+
 ### 2026-12-14 22:19 CST — bea
 
 - Did: Fixed the missing rule in docs/agent/team/CHANNEL.md under Who writes where: a person's wire entry ends at their own name and carries no chat label, because the file already names the person and the label is the chat author's alone. The section now says why the label exists (so a reader can see which chat wrote an entry, and so the proof can tell a person's words from a chat's) and what a reader does on seeing a person's entry with a label: the entry is still readable, but the proof refuses it, so the person re-signs without the label and nobody edits their words. This stops the mistake behind bo's 2026-12-14 21:48 CST entry signed with (chat: c8c703f), which took a whole extra entry to re-sign.
