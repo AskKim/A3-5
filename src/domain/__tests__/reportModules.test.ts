@@ -127,7 +127,36 @@ describe('extracted report modules', () => {
     expect(generated.summaryMetrics).toEqual(direct.summaryMetrics);
     expect(generated.emptyMessage).toBe(
       direct.emptyMessage ||
-        `No ${profile.name.toLowerCase()} records matched this report.`
+        'This report has nothing to list yet. Add rabbit records in the workspace, then check this report again.'
+    );
+  });
+
+  it('says the herd is empty and names the way to add the first record', () => {
+    const emptySnap = makeEmptySnapshot({
+      settings: makeSettings(),
+      speciesProfiles: [profile],
+    });
+    const report = generateSpeciesReport(emptySnap, 'Rabbit', 'roster-report', {
+      referenceDateIso: REFERENCE,
+    });
+    expect(report.rows).toHaveLength(0);
+    expect(report.emptyMessage).toBe(
+      'The rabbit herd is empty. Use Register First Rabbit in Herd to add the first record.'
+    );
+  });
+
+  it('says a report has nothing to list yet when the herd has animals but no rows', () => {
+    const soloSnap = makeEmptySnapshot({
+      settings: makeSettings(),
+      speciesProfiles: [profile],
+      animals: [makeAnimal('r1', { species: 'Rabbit', name: 'Apollo', sex: 'Male' })],
+    });
+    const report = generateSpeciesReport(soloSnap, 'Rabbit', 'breeding-history-report', {
+      referenceDateIso: REFERENCE,
+    });
+    expect(report.rows).toHaveLength(0);
+    expect(report.emptyMessage).toBe(
+      'This report has nothing to list yet. Add rabbit records in the workspace, then check this report again.'
     );
   });
 

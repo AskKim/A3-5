@@ -171,7 +171,7 @@ describe('BenchScreen queue and filters', () => {
 
     fireEvent.click(within(bar).getByRole('button', { name: 'Holland Lop (2)' }));
     expect(document.body.textContent).toMatch(/2 animals/);
-    expect(screen.getByText(/#1 of 2/)).toBeTruthy();
+    expect(screen.getAllByText(/#1 of 2/).length).toBeGreaterThan(0);
     expect(screen.queryByText('Maple')).toBeNull();
 
     fireEvent.click(within(bar).getByRole('button', { name: 'All breeds (3)' }));
@@ -414,7 +414,39 @@ describe('BenchScreen navigation and failures', () => {
     const row = screen.getAllByText('Willow').at(-1)!.closest('button');
     expect(row).toBeTruthy();
     fireEvent.click(row!);
-    expect(screen.getByText(/#3 of 3/)).toBeTruthy();
+    expect(screen.getAllByText(/#3 of 3/).length).toBeGreaterThan(0);
+  });
+
+  it('brings the tapped rabbit entry into view and marks the row selected', async () => {
+    const scrollIntoView = vi.fn();
+    const original = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView');
+    Object.defineProperty(Element.prototype, 'scrollIntoView', {
+      configurable: true,
+      writable: true,
+      value: scrollIntoView,
+    });
+    try {
+      renderBench();
+      const row = screen.getAllByText('Juniper').at(-1)!.closest('button');
+      expect(row).toBeTruthy();
+
+      fireEvent.click(row!);
+
+      // The entry panel for the tapped rabbit is the thing brought to the keeper, not the page top.
+      await waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
+      const entry = screen.getByRole('region', { name: 'Entry for Juniper' });
+      expect(scrollIntoView.mock.instances[0]).toBe(entry);
+      expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+
+      // The tapped row itself must say it is selected, in the app's own palette.
+      expect(row!.getAttribute('aria-current')).toBe('true');
+      expect(row!.className).toMatch(/bg-\[var\(--workspace-sage\)\]/);
+      expect(within(row!).getByText('Selected')).toBeTruthy();
+      expect(screen.getByTestId('bench-working-on').textContent).toContain('Juniper');
+    } finally {
+      if (original) Object.defineProperty(Element.prototype, 'scrollIntoView', original);
+      else delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+    }
   });
 
   it('keeps the session untouched when the commit is refused', async () => {

@@ -10,6 +10,7 @@
  */
 
 import { FileText, Loader2, RefreshCw, Search, Trash2, X } from 'lucide-react';
+import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import {
   BREEDING_STATUSES,
@@ -181,16 +182,6 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 max-w-full">
-                      {pendingDeleteBreedingId === b.id && (
-                        <p
-                          role="alert"
-                          className="basis-full sm:basis-auto sm:max-w-[280px] text-[11px] text-[var(--workspace-danger)] font-medium leading-snug"
-                        >
-                          Delete the pairing of {b.damName} and {b.sireName} bred{' '}
-                          {formatReadableDate(b.bredDateIso)}? Its linked post-birth chores are removed
-                          too. This cannot be undone.
-                        </p>
-                      )}
                       {onRecalculatePostBirthTasks &&
                         (stalePostBirthByBreedingId.get(b.id) ?? 0) > 0 && (
                           <button
@@ -230,34 +221,27 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                         <FileText className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                         Breeding Cert
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (pendingDeleteBreedingId === b.id) {
+                      {pendingDeleteBreedingId === b.id ? (
+                        <ConfirmDeletePrompt
+                          message={`Delete the pairing of ${b.damName} and ${b.sireName} bred ${formatReadableDate(b.bredDateIso)}? Its linked post-birth chores are removed too. This cannot be undone.`}
+                          onConfirm={() => {
+                            if (pendingDeleteBreedingId !== b.id) return;
                             setPendingDeleteBreedingId(null);
                             onDeleteBreeding(b.id);
-                            return;
-                          }
-                          setPendingDeleteBreedingId(b.id);
-                        }}
-                        aria-label={
-                          pendingDeleteBreedingId === b.id
-                            ? 'Confirm delete breeding record'
-                            : 'Delete breeding record'
-                        }
-                        title={
-                          pendingDeleteBreedingId === b.id
-                            ? 'Press again to delete this breeding record'
-                            : 'Delete breeding record'
-                        }
-                        className={`min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] px-2 rounded-lg flex items-center justify-center ${
-                          pendingDeleteBreedingId === b.id
-                            ? 'text-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] text-[10px] font-semibold'
-                            : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)]'
-                        }`}
-                      >
-                        {pendingDeleteBreedingId === b.id ? 'Confirm' : <Trash2 className="w-4 h-4" />}
-                      </button>
+                          }}
+                          onCancel={() => setPendingDeleteBreedingId(null)}
+                        />
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setPendingDeleteBreedingId(b.id)}
+                          aria-label="Delete breeding record"
+                          title="Delete breeding record"
+                          className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] px-2 rounded-lg flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)]"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 );
