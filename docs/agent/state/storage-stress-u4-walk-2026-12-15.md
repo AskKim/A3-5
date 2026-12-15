@@ -113,9 +113,10 @@ this plan is open.
     tests passed.
   - `npx tsc --noEmit` exit 0.
   - `npm run build` exit 0; `npm run verify:chunks` PASS: 109 chunks, 628 static edges, 0 distinct
-    cycles, largest code chunk 372 KiB, precache 129 entries / 4404 KiB, boot 26 chunks / 1196 KiB.
-    The two warnings are the boot closure under budget and the boot allowlist naming 27 hidden
-    modules; both are allowed on this tree.
+    cycles, largest code chunk 372 KiB, precache 129 entries / 4404 KiB, boot 26 chunks / 1197 KiB on
+    the final merged tree (the walk build `be4d6ccbe` measured 1196 KiB; main's install hint added
+    1 KiB). The two warnings are the boot closure under budget and the boot allowlist naming 27
+    hidden modules; both are allowed on this tree.
   - `npm run verify:hidden-omission` exit 0.
   - `npm run verify:decisions` PASS; `npm run verify:dev-preview-admin` PASS; `npm run
     check:doc-claims` PASS (1090 sources); `npm run verify:gates` PASS; `npm run
@@ -125,7 +126,7 @@ this plan is open.
   - No budget, gate, floor or allowlist changed.
 - Byte cost: U4 itself changed no page behaviour; the merged tree carries main's Find the edge cap
   and the `(includes rewrites)` wording. Release numbers stayed 109 chunks / 628 static edges /
-  372 KiB / 129 precache entries / 26 boot chunks. The merged tree had one red test:
+  372 KiB / 129 precache entries / 26 boot chunks (1197 KiB on the final merged tree). The merged tree had one red test:
   `storageStressPage.edge.test.tsx` still expected the old `Bytes written by this run:` label; it now
   expects `(includes rewrites)`.
 - What is left: U4 is closed. V1 waits for the `0.1.0-alpha.3` tag; it is the only open row.

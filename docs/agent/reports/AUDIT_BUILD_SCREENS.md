@@ -92,7 +92,8 @@ The 2026-12-15 keeper browser walk ran on the audit build of the merged tree
   `{"omitted":[],"auditBuild":true,"stubs":[]}` and `dist/build.json` read `commit=be4d6ccb`,
   `appVersion=0.1.0-alpha.3`; served with `npx vite preview --port 4173`. The release build at the
   same tip passed `npm run build` and `npm run verify:chunks`: 109 chunks, 628 static edges, largest
-  code chunk 372 KiB, precache 129 entries / 4404 KiB, boot 26 chunks / 1196 KiB.
+  code chunk 372 KiB, precache 129 entries / 4404 KiB, boot 26 chunks / 1197 KiB on the final
+  merged tree (the walk build measured 1196 KiB).
 - Browser: Chromium headless via Playwright, service workers blocked, fresh contexts at 390 × 844
   and 1280 × 900, empty workspace after setup, runtime override `{"admin":"active"}` under
   `pedigree.dev.moduleStatusOverrides.v1`. Door: `s` → Settings → Admin → Storage Stress. No page
