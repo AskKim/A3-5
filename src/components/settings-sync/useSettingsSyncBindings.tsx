@@ -44,6 +44,7 @@ import {
 } from '../../domain/imageOptimizationSpec';
 import {
   CalendarSyncSettings,
+  isAnimalArchived,
   normalizeCalendarAlarmList,
   normalizeCalendarSyncSettings,
   normalizeCurrencyCode,
@@ -362,7 +363,12 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     }
   };
 
-  const openDatedTasks = selectOpenTasks(snapshot.tasks, { requireRealDueDate: true });
+  const archivedAnimalIds = new Set(
+    snapshot.animals.filter(isAnimalArchived).map((animal) => animal.id)
+  );
+  const openDatedTasks = selectOpenTasks(snapshot.tasks, { requireRealDueDate: true }).filter(
+    (task) => !task.linkedAnimalId || !archivedAnimalIds.has(task.linkedAnimalId)
+  );
 
   // Collapsible subunit state: only top_overview is open by default
   const [subunitOpen, setSubunitOpen] = useState<Record<SettingsSubunitId, boolean>>(
