@@ -597,7 +597,6 @@ export async function deleteRollingSnapshotBackup(key: string): Promise<boolean>
 
 // Manual Offline Mode Toggle & Timed Connectivity Probe
 const MANUAL_OFFLINE_STORAGE_KEY = scopeStorageKey('pedigree_manual_offline_v1');
-const CLOCK_SKEW_STORAGE_KEY = scopeStorageKey('pedigree_clock_skew_ms_v1');
 /** Skew above this is surfaced to the user as a clock warning. */
 export const CLOCK_DRIFT_WARNING_THRESHOLD_MS = 5 * 60_000; // 5 minutes
 
@@ -632,25 +631,13 @@ function readPersistedManualOffline(): boolean {
   }
 }
 
-function readPersistedClockSkewMs(): number | null {
-  try {
-    const ls = getSafeLocalStorage();
-    if (!ls) return null;
-    const raw = ls.getItem(CLOCK_SKEW_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = Number(raw);
-    return Number.isFinite(parsed) ? parsed : null;
-  } catch {
-    // Capability probe: blocked localStorage returns null last-sync timestamp.
-    return null;
-  }
-}
-
 let manualOfflineState: boolean = readPersistedManualOffline();
 let probeStatusState: ConnectivityStatusSnapshot['probeStatus'] = 'idle';
 let probeDetailState = '';
 let lastProbeAtIsoState: string | null = null;
-let clockSkewMsState: number | null = readPersistedClockSkewMs();
+// A reload starts with no trusted skew: the old persisted reading could be stale after a clock
+// change or a long sleep. The next server Date header measures it fresh.
+let clockSkewMsState: number | null = null;
 setCoreClockSkewMs(clockSkewMsState);
 const connectivityListeners = new Set<() => void>();
 let browserConnectivityHooksAttached = false;
@@ -712,14 +699,6 @@ export function recordServerDateHeaderSkew(
   const skewMs = parsedServerMs - localNowMs;
   clockSkewMsState = skewMs;
   setCoreClockSkewMs(skewMs);
-  try {
-    const ls = getSafeLocalStorage();
-    if (ls) {
-      ls.setItem(CLOCK_SKEW_STORAGE_KEY, String(Math.round(skewMs)));
-    }
-  } catch {
-    // Non-fatal in private browsing
-  }
   notifyConnectivityListeners();
   return skewMs;
 }
@@ -790,7 +769,6 @@ export function resetConnectivityStateForTests(): void {
     const ls = getSafeLocalStorage();
     if (ls) {
       ls.removeItem(MANUAL_OFFLINE_STORAGE_KEY);
-      ls.removeItem(CLOCK_SKEW_STORAGE_KEY);
     }
   } catch {
     // Ignore
