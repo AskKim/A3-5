@@ -99,6 +99,18 @@ export function WipedStorageRecoveryModal({
   const priorWorkspaceName =
     context.sentinel?.workspaceName || latest?.workspaceName || 'Your Workspace';
   /**
+   * A prior-use marker alone is a stale localStorage note, not proof that this browser holds a herd.
+   * When no backup can be restored, the card says plainly that the herd was not found. It makes no
+   * claim that storage was cleared and prints no count it cannot back from a real backup.
+   */
+  const hasRecoverableBackup =
+    Boolean(latest) ||
+    nonEmptyRollingBackups.length > 0 ||
+    context.opfsColdCount > 0 ||
+    coldStoreBundles.length > 0;
+  const isMarkerOnly =
+    !isCorruptedSqlite && context.reason === 'sentinel' && !hasRecoverableBackup;
+  /**
    * The count beside "evidence of prior use" comes only from a backup this card can actually restore.
    * The prior-use marker outlives cleared site data, so it says a workspace existed and nothing about
    * records that survived. With every store empty, the card names no count instead of a stale one.
@@ -244,7 +256,9 @@ export function WipedStorageRecoveryModal({
             <h2 id="wiped-recovery-title" className="font-display text-lg font-semibold">
               {isCorruptedSqlite
                 ? 'Local Database Corrupted — Choose a Recovery Option'
-                : 'Browser Storage Cleared — Restore Your Herd?'}
+                : isMarkerOnly
+                  ? 'Could Not Find Your Herd'
+                  : 'Browser Storage Cleared — Restore Your Herd?'}
             </h2>
             <p className="text-xs text-[var(--workspace-muted)]">
               {isCorruptedSqlite ? (
@@ -253,6 +267,11 @@ export function WipedStorageRecoveryModal({
                   {context.corruptionError ? ` (${context.corruptionError})` : ''}. Automatic
                   starter seeding was paused so your stored backups or recovery options are not
                   silently overwritten.
+                </>
+              ) : isMarkerOnly ? (
+                <>
+                  No herd records or backup were found in this browser. Upload an exported backup
+                  file, or choose how to start below.
                 </>
               ) : (
                 <>

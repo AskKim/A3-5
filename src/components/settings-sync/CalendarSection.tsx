@@ -49,6 +49,7 @@ import {
   type CalendarImportSettings,
 } from '../../domain/calendarImportSettings';
 
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
 
 export type CalendarSectionProps = Pick<
@@ -102,6 +103,7 @@ export type CalendarSectionProps = Pick<
 export function CalendarSection(props: CalendarSectionProps) {
   const { activeSpeciesName, applyGoogleTokenDraft, baseId, calendarImport, calendarImportEvents, calendarImportNotice, calendarImportOpen, calendarImportSample, calendarSync, connectGoogleCalendarNow, downloadGoogleCalendarIcs, googleAuthConnected, googleCalendarNotice, googleCalendars, googleEvents, googleEventsBusy, googleEventsError, googleSyncBusy, googleTokenDraft, googleUserEmail, importGoogleCalendarEvents, onDisconnectGoogleCalendar, onCreateCalendarBreedings, onExportTasksToCalendar, onRefreshGoogleCalendars, onUpdateSettings, openCalendarImport, openDatedTasks, readUpcomingGoogleEvents, reviewGoogleCalendarEvents, selectedAlarmOffsets, setCalendarImportEvents, setCalendarImportOpen, setCalendarImportSample, setGoogleTokenDraft, shippedGoogleClientId, snapshot, speciesProfiles, startSampleCalendarImport, subunitOpen, toggleAlarmOffset, toggleSubunit, updateCalendarImport, updateCalendarSync } = props;
 
+  const tasksEnabled = isAppRouteEnabled('tasks');
   // The species the herd actually holds: a workspace keeps every preset in its profiles, so the
   // profiles alone would never look like one species and the picker would never pre-pick.
   const herdSpeciesNames = Array.from(
@@ -149,8 +151,8 @@ export function CalendarSection(props: CalendarSectionProps) {
                     </span>
                   </div>
                   <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
-                    Outgoing only: sends task reminders to Google Calendar, desktop apps, or offline
-                    .ICS files. Nothing in this section reads a calendar back in.
+                    Outgoing only: the app makes a calendar event with an alarm. The alarm rings only
+                    once you import the file or connect Google Calendar.
                   </p>
                 </div>
                 <span className="inline-flex items-center shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-1">
@@ -615,7 +617,8 @@ export function CalendarSection(props: CalendarSectionProps) {
                     )}
                   </div>
 
-                  {/* Automatic Task Dispatch Toggles */}
+                  {/* Automatic Task Dispatch Toggles (task records belong to the tasks module) */}
+                  {tasksEnabled && (
                   <div className="p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3 text-xs">
                     <label className="flex items-start gap-2.5 cursor-pointer">
                       <input
@@ -660,6 +663,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                       </label>
                     </div>
                   </div>
+                  )}
 
                   {/* Time & Multi-Alarm Lead Times */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -695,7 +699,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                           className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
                         />
                         <Bell className="w-3.5 h-3.5 text-[var(--workspace-terracotta)]" aria-hidden="true" />
-                        <span>Include alarm notifications</span>
+                        <span>Calendar event with an alarm</span>
                       </label>
 
                       <div
@@ -735,6 +739,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                   </div>
 
                   {/* Task Naming & Live Preview */}
+                  {tasksEnabled && (
                   <div className="p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs">
                     <div className="font-semibold text-[var(--workspace-ink)]">
                       Task Naming Conventions
@@ -811,9 +816,10 @@ export function CalendarSection(props: CalendarSectionProps) {
                       })()}
                     </div>
                   </div>
+                  )}
 
                   {/* Bulk Export Tasks Button */}
-                  {onExportTasksToCalendar && (
+                  {tasksEnabled && onExportTasksToCalendar && (
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--workspace-border)]">
                       <span className="text-[11px] text-[var(--workspace-muted)]">
                         {openDatedTasks.length} open dated {openDatedTasks.length === 1 ? 'task' : 'tasks'} available

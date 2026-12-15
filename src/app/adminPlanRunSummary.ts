@@ -21,17 +21,17 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 17,
+  totalPlans: 16,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 0,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 17,
+  freePlans: 16,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 10,
+  notBlocked: 9,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 0,
+  finishedToday: 1,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -104,9 +104,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Make Google sign-in return to the Android app, so a keeper can connect their own Google account from the APK.",
     targetRelease: null,
     blockedByMilestone: false,
-    openSteps: 7,
-    claimedBy: null,
-    claimState: "free",
+    openSteps: 1,
+    claimedBy: "c24f845",
+    claimState: "quiet",
   },
   {
     name: "workorder-browser-libs-audit-size-and-c4",
@@ -122,7 +122,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain, storage, hook…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 46,
+    openSteps: 45,
     claimedBy: null,
     claimState: "free",
   },
@@ -131,7 +131,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "A chat quoting a bundle number names the direction it came from, and the keeper ceilings are measured somewhere a landing cannot pass a red one.",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 2,
+    openSteps: 1,
     claimedBy: null,
     claimState: "free",
   },
@@ -141,15 +141,6 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 3,
-    claimedBy: null,
-    claimState: "free",
-  },
-  {
-    name: "workorder-pedigree-parent-path-and-arba-wording",
-    title: "An empty pedigree says where a parent is set, and the ARBA blocker heading says what it blocks instead of reading as an error.",
-    targetRelease: null,
-    blockedByMilestone: false,
-    openSteps: 2,
     claimedBy: null,
     claimState: "free",
   },
@@ -185,9 +176,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Build a Tauri v2 Windows installer (.exe / .msi / portable zip) in desktop-wrapper/ that serves the existing built PWA unchanged, in three phases.",
     targetRelease: null,
     blockedByMilestone: false,
-    openSteps: 16,
-    claimedBy: null,
-    claimState: "free",
+    openSteps: 11,
+    claimedBy: "c6b38ff",
+    claimState: "quiet",
   },
   ],
 } as const satisfies {

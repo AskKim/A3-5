@@ -156,6 +156,7 @@ interface HerdScreenProps {
   snapshot: WorkspaceSnapshot;
   activeData: ActiveSpeciesData;
   onOpenPedigreeForAnimal: (animalId: string) => void;
+  onStartBreedingForAnimal?: ((animalId: string) => void) | undefined;
   requestedWithdrawalFocusNonce?: number | undefined;
   onConsumeWithdrawalFocus?: (() => void) | undefined;
   onOpenBench: () => void;
@@ -169,6 +170,7 @@ export function HerdScreen({
   snapshot,
   activeData,
   onOpenPedigreeForAnimal,
+  onStartBreedingForAnimal,
   requestedWithdrawalFocusNonce = 0,
   onConsumeWithdrawalFocus,
   onOpenBench,
@@ -201,6 +203,7 @@ export function HerdScreen({
     conflictsByAnimalId,
     conflictedAnimalCount,
     coiByAnimalId,
+    breedings,
     cages,
     careLogs,
     shows,
@@ -1135,7 +1138,9 @@ export function HerdScreen({
             onIgnoreConflicts,
             onOpenHealthReference,
             onOpenPedigreeForAnimal,
+            onStartBreedingForAnimal,
             onRestoreConflictAlert,
+            breedings,
             onSaveAnimal,
             onToggleIncludePhotoOnPedigree,
             openBirthCertificatePreview,
@@ -1550,6 +1555,7 @@ export function HerdScreen({
             includeThermalCageCardQr,
             migrationModalState,
             onDeleteAnimal,
+            onDismissSampleBeforeAdd: () => setShowSampleBeforeAdd(false),
             onMigrateAnimalsSpecies,
             onSaveAnimal,
             onUpdateSettings,

@@ -380,12 +380,16 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
           );
         })()}
 
+        <p className="text-[11px] text-[var(--workspace-muted)] sm:text-xs">
+          Set an animal's own parents in Herd → the animal → Edit → Parents → Sire ({speciesProfile.maleLabel}) / Dam ({speciesProfile.femaleLabel}) → Save {speciesProfile.name} (above "More details (optional) — genetics, registry numbers and notes"); a logged breeding fills the parents of the kits it creates at kindling, never the adult's own.
+        </p>
+
         {/*
-          ARBA registration readiness, as information. It used to be a red "Blockers Detected"
-          card on any young herd: a rule the keeper had not switched on, read as an error about
-          records that were correct, with "Fill the red boxes to clear it" as a demand for registry
-          data nobody had asked to keep. The check still shows when the ARBA flags are on, and it is
-          now a plain note about an empty tree.
+          ARBA show registration eligibility, as information. It used to be a red "Blockers
+          Detected" card on any young herd: a rule the keeper had not switched on, read as an error
+          about records that were correct, with "Fill the red boxes to clear it" as a demand for
+          registry data nobody had asked to keep. The check still shows when the ARBA flags are on,
+          and it is now a plain note that names what ARBA show registration needs.
         */}
         {settings.showShowBreederTerms !== false &&
           isArbaFlagOverlayActive &&
@@ -402,14 +406,12 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
               />
               <div className="space-y-0.5 min-w-0">
                 <div className="font-semibold text-[var(--workspace-ink)]">
-                  ARBA registration readiness — {treeAnalysis.blockingNodeCount}{' '}
-                  {treeAnalysis.blockingNodeCount === 1 ? 'thing' : 'things'} to fix in the 3-gen
-                  tree
+                  Not eligible for ARBA show registration yet — {treeAnalysis.subjectKnown3Gen}/14
+                  {' '}Gen 1–3 ancestors named
                 </div>
-                {/* The heading names ARBA; this sentence says what the number means, not what to do. */}
+                {/* The heading names ARBA show registration; this sentence says what to type and what still works. */}
                 <div className="text-[11px] text-[var(--workspace-muted)]">
-                  ARBA asks for a full three-generation tree before it registers a litter. This is
-                  information, not an error: it fills as you record parents.
+                  Type Sire ({speciesProfile.maleLabel}), Dam ({speciesProfile.femaleLabel}) and their parents back 3 generations. It blocks nothing else: herd records, weights, breedings and backups still work.
                 </div>
                 {treeAnalysis.subjectRegistration?.isBlocking && (
                   <div className="text-[11px] text-[var(--workspace-ink)] font-medium">
@@ -424,6 +426,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                   parts instead of calling all of the total unfilled nodes.
                 */}
                 <div className="text-[11px] text-[var(--workspace-muted)]">
+                  {treeAnalysis.blockingNodeCount} still needed:{' '}
                   {treeAnalysis.blockingAnimalNodeCount > 0
                     ? `${treeAnalysis.blockingAnimalNodeCount} recorded ${
                         treeAnalysis.blockingAnimalNodeCount === 1 ? 'animal' : 'animals'
@@ -436,7 +439,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                   {treeAnalysis.missingAncestorSlotCount > 0
                     ? `${treeAnalysis.missingAncestorSlotCount} empty Gen 1–3 ancestor slot${
                         treeAnalysis.missingAncestorSlotCount === 1 ? '' : 's'
-                      } below`
+                      } in the tree`
                     : ''}
                 </div>
               </div>

@@ -160,6 +160,7 @@ export function UnifiedBackupVaultPanel({
             <Archive className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             <span>
               Offloaded animals ({coldBundlesCount}
+
               {archivedAnimalsCount > 0
                 ? ` · ${archivedAnimalsCount} animal${archivedAnimalsCount === 1 ? '' : 's'}`
                 : ''})
@@ -312,7 +313,7 @@ export function UnifiedBackupVaultPanel({
                     className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50"
                   >
                     <FolderSync className="w-3.5 h-3.5" aria-hidden="true" />
-                    Connect Backup Sync Folder
+                    Connect Backup Folder
                   </button>
                 )
               )
@@ -324,7 +325,7 @@ export function UnifiedBackupVaultPanel({
                 className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap opacity-55 cursor-not-allowed"
               >
                 <FolderSync className="w-3.5 h-3.5" aria-hidden="true" />
-                Connect Backup Sync Folder
+                Connect Backup Folder
               </button>
             )}
           </div>

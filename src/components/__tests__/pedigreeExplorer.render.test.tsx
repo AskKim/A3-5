@@ -19,6 +19,7 @@ import { PedigreeScreen } from '../PedigreeScreen';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import { isAnimalArchived } from '../../domain/models';
 import type { Animal, PedigreeGenerationDepth } from '../../domain/models';
+import type { CoiAnalysis } from '../../domain/pedigreeCalculator';
 import { makeCompactSampleSnapshot, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 
@@ -86,7 +87,7 @@ const herdById = new Map(herd.map((animal) => [animal.id, animal]));
 const speciesAnimals: ActiveSpeciesData = activeDataFrom(
   makeEmptySnapshot({ speciesProfiles: [speciesProfile], animals: herd }),
   speciesProfile.name
-);;
+);
 
 function renderPedigree(options?: {
   activeData?: ActiveSpeciesData;
@@ -295,7 +296,12 @@ describe('PedigreeScreen subject navigation', () => {
 
     const hint = screen.getByText(/Pinch to zoom or use \+\/- buttons/);
     expect(hint.textContent).toContain('20%–200%');
-    expect(hint.textContent).toContain('Drag inside chart to pan');
+    // A mouse press-and-drag does nothing, so the hint names the gestures that pan.
+    expect(hint.textContent).toContain('Pan: drag with one finger on a touch screen');
+    expect(hint.textContent).toContain(
+      'scroll with a mouse wheel or scroll bar, or use the arrow keys'
+    );
+    expect(hint.textContent).not.toContain('Drag inside chart to pan');
     expect(screen.queryByText(/swipe edges to scroll page/)).toBeNull();
   });
 
@@ -456,6 +462,54 @@ describe('PedigreeScreen exports and empty state', () => {
       screen.getByRole('dialog', {
         name: new RegExp(`^Blank 3-Generation Pedigree Template — ${speciesProfile.name}$`),
       })
+    ).toBeTruthy();
+  });
+});
+
+describe('PedigreeScreen parent path and ARBA eligibility words', () => {
+  it('names the parent path above the ARBA heading for two animals with no parents', () => {
+    const doe = animalFrom(templates[0], { id: 'ped-doe', name: 'Hazel', sex: 'Female' });
+    const buck = animalFrom(templates[1], { id: 'ped-buck', name: 'Atlas', sex: 'Male' });
+    const sparseCoi: CoiAnalysis = {
+      coiFraction: 0,
+      coiPercent: 0,
+      risk: { code: 'OUTCROSS', label: 'Outcross', guidance: '' },
+      sharedAncestors: [],
+      knownAncestorsIn3Gen: 0,
+      knownAncestorsIn4Gen: 0,
+      hasPedigreeCycle: false,
+    };
+    const pairData = activeDataFrom(
+      makeEmptySnapshot({ speciesProfiles: [speciesProfile], animals: [doe, buck] }),
+      speciesProfile.name,
+      { coiByAnimalId: new Map([[doe.id, sparseCoi]]) }
+    );
+
+    renderPedigree({ activeData: pairData, selectedSubjectId: doe.id });
+
+    expect(document.body.textContent).toContain('Unknown');
+    const pathSentence = screen.getByText(/Set an animal's own parents in Herd/);
+    expect(pathSentence.textContent).toContain(
+      'Herd → the animal → Edit → Parents → Sire (Buck) / Dam (Doe) → Save Rabbit'
+    );
+    expect(pathSentence.textContent).toContain(
+      '"More details (optional) — genetics, registry numbers and notes"'
+    );
+    expect(pathSentence.textContent).toContain(
+      "a logged breeding fills the parents of the kits it creates at kindling, never the adult's own."
+    );
+    expect(screen.getByText(/Incomplete pedigree \(0\/14 3-gen ancestors recorded\)/)).toBeTruthy();
+    expect(document.body.textContent).toContain('0.00% reflects missing ancestry');
+    const arbaBanner = screen
+      .getAllByRole('status')
+      .find((node) =>
+        (node.textContent ?? '').includes(
+          'Not eligible for ARBA show registration yet — 0/14 Gen 1–3 ancestors named'
+        )
+      );
+    if (!arbaBanner) throw new Error('expected the ARBA show registration banner');
+    expect(
+      pathSentence.compareDocumentPosition(arbaBanner) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
   });
 });

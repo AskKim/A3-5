@@ -37,9 +37,17 @@ import {
   HelpCircle,
   Smartphone,
 } from 'lucide-react';
+import { useState } from 'react';
 
 import { isAppRouteEnabled } from '@app/ModuleHider';
+import { isDesktopTauriShell } from '@engine/bridge/desktopBridgeAdapter';
+import {
+  ANDROID_INSTALL_MENU_LINE,
+  ANDROID_INSTALL_PROMPT_LINE,
+  InstallTapNotice,
+} from '../InstallTapNotice';
 
+import { buildBackupInstallShortcutsLabels } from './settingsSyncTypes';
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
 
 export type BackupInstallShortcutsSectionProps = Pick<
@@ -61,6 +69,35 @@ export type BackupInstallShortcutsSectionProps = Pick<
 
 export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSectionProps) {
   const { baseId, canPromptInstall, cloudFoldersEnabled, onOpenHealthReference, onOpenImportExportHub, openAndroidReleases, peerSyncModuleEnabled, promptInstall, smartInstallEnv, snapshot, subunitOpen, toggleSubunit, totalVaultCount } = props;
+  const desktopTauriShell = isDesktopTauriShell();
+  const [tapLine, setTapLine] = useState<string | null>(null);
+  const shortcutEntries: ReadonlyArray<{ key: string; label: string; route?: string }> = [
+    { key: 'H', label: 'All Species Home', route: 'home' },
+    { key: 'D', label: 'Species Dashboard', route: 'dashboard' },
+    { key: 'R', label: 'Herd Registry', route: 'herd' },
+    { key: 'B', label: 'Breeding Lab', route: 'breeding' },
+    { key: 'P', label: 'Pedigree Explorer', route: 'pedigree' },
+    { key: 'G', label: "Judge's Notebook", route: 'judge' },
+    { key: 'O', label: 'Reports', route: 'reports' },
+    { key: 'I', label: 'Import/Export Hub', route: 'importExport' },
+    { key: 'S', label: 'Settings', route: 'settings' },
+    { key: '?', label: 'Shortcuts Help' },
+  ];
+  const visibleShortcutEntries = shortcutEntries.filter(
+    (entry) => entry.route === undefined || isAppRouteEnabled(entry.route)
+  );
+  const hasBackupHub = Boolean(onOpenImportExportHub);
+  const hasSync = peerSyncModuleEnabled || cloudFoldersEnabled;
+  const hasInstall = smartInstallEnv.kind !== 'hidden' && !desktopTauriShell;
+  const hasShortcuts = visibleShortcutEntries.length > 0;
+  const hasHealth = isAppRouteEnabled('healthReference') && Boolean(onOpenHealthReference);
+  const sectionLabels = buildBackupInstallShortcutsLabels({
+    hasBackupHub,
+    hasSync,
+    hasInstall,
+    hasShortcuts,
+    hasHealth,
+  });
 
   return (
     <>
@@ -83,15 +120,15 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                       className="font-display text-lg font-bold text-[var(--workspace-ink)] flex items-center gap-2"
                     >
                       <FolderSync className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-                      <span>Backup, Sync, Install &amp; Shortcuts</span>
+                      <span>{sectionLabels.heading}</span>
                     </h2>
                     <span className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">
                       {totalVaultCount} backup snapshot{totalVaultCount === 1 ? '' : 's'}
-                      {smartInstallEnv.kind !== 'hidden' ? ' · Install available' : ''} · 10 shortcuts
+                      {hasInstall ? ' · Install available' : ''} · {visibleShortcutEntries.length} shortcuts
                     </span>
                   </div>
                   <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
-                    Multi-device transfer status, offline Home Screen setup, and keyboard shortcuts
+                    {sectionLabels.subtitle}
                   </p>
                 </div>
                 <span className="inline-flex items-center shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-1">
@@ -108,11 +145,12 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                   id={`${baseId}-panel-backup_install_shortcuts`}
                   className="space-y-5 pt-4 border-t border-[var(--workspace-border)]"
                 >
-                  {/* Subsection A: Backup, Sync & Health Library */}
+                  {/* Subsection A: Backup / Sync / Health library, named only for present modules */}
+                  {sectionLabels.libraryHeading && (
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--workspace-muted)]">
-                        Backup, Sync &amp; Health Library
+                        {sectionLabels.libraryHeading}
                       </h3>
                       <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                         {totalVaultCount} local backup snapshot{totalVaultCount === 1 ? '' : 's'}
@@ -160,44 +198,40 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                       )}
                     </div>
                   </div>
+                  )}
 
                   {/* Subsection B: Smart Home Screen Install Card */}
-                  {smartInstallEnv.kind !== 'hidden' && (
+                  {hasInstall && (
                     <div className="pt-4 border-t border-[var(--workspace-border)] space-y-3 text-xs">
                       <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--workspace-muted)]">
-                        Offline App Installation
+                        Install app
                       </h3>
 
                       <div className="p-4 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2 font-semibold text-[var(--workspace-ink)]">
                             <Smartphone className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-                            <span>Install App to Home Screen (Offline Mode)</span>
+                            <span>Install app to Home Screen</span>
                           </div>
                           {smartInstallEnv.kind === 'chromium' && canPromptInstall && (
                             <button
                               type="button"
-                              onClick={() => void promptInstall()}
+                              onClick={() => {
+                                setTapLine(ANDROID_INSTALL_PROMPT_LINE);
+                                void promptInstall();
+                              }}
                               className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap hover:opacity-95 shadow-2xs"
                             >
-                              Install App Now
+                              Install app
                             </button>
                           )}
                         </div>
 
                         {smartInstallEnv.kind === 'chromium' && (
                           <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
-                            {canPromptInstall ? (
-                              <>
-                                Your Chromium browser supports direct one-tap offline installation. Tap{' '}
-                                <strong>Install App Now</strong> above for full-screen workspace mode and elevated storage protection.
-                              </>
-                            ) : (
-                              <>
-                                Use your browser address bar install icon or menu ({'\u22EE'}) &rarr;{' '}
-                                <strong>Install App</strong> / <strong>Add to Home screen</strong> so Pedigree works reliably in Airplane Mode.
-                              </>
-                            )}
+                            {canPromptInstall
+                              ? ANDROID_INSTALL_PROMPT_LINE
+                              : ANDROID_INSTALL_MENU_LINE}
                           </p>
                         )}
 
@@ -210,7 +244,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                               <ol className="list-decimal list-inside space-y-1 leading-relaxed">
                                 <li>Tap the <strong className="text-[var(--workspace-ink)]">Share</strong> icon in the Safari toolbar.</li>
                                 <li>Scroll and choose <strong className="text-[var(--workspace-ink)]">Add to Home Screen</strong>.</li>
-                                <li>Launch from your Home Screen to prevent iOS 7-day storage purges.</li>
+                                <li>Open it from the Home Screen icon. It works offline and helps Safari keep your herd.</li>
                               </ol>
                             ) : (
                               <ol className="list-decimal list-inside space-y-1 leading-relaxed">
@@ -226,6 +260,10 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                             <div className="font-semibold text-[var(--workspace-ink)]">{smartInstallEnv.reason}</div>
                             <p>{smartInstallEnv.suggestion}</p>
                           </div>
+                        )}
+
+                        {tapLine && (
+                          <InstallTapNotice line={tapLine} onDismiss={() => setTapLine(null)} />
                         )}
 
                         {smartInstallEnv.isAndroid && (
@@ -269,18 +307,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                       </span>
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                      {[
-                        { key: 'H', label: 'All Species Home' },
-                        { key: 'D', label: 'Species Dashboard' },
-                        { key: 'R', label: 'Herd Registry' },
-                        { key: 'B', label: 'Breeding Lab' },
-                        { key: 'P', label: 'Pedigree Explorer' },
-                        { key: 'G', label: "Judge's Notebook" },
-                        { key: 'O', label: 'Reports' },
-                        { key: 'I', label: 'Import/Export Hub' },
-                        { key: 'S', label: 'Settings' },
-                        { key: '?', label: 'Shortcuts Help' },
-                      ].map((item) => (
+                      {visibleShortcutEntries.map((item) => (
                         <div
                           key={item.key}
                           className="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"

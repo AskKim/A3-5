@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
-import { renderHook, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { consumeCloudOAuthPkceCallback } from '../../storage/cloudAppFolderSync';
+import type { NativeOAuthRedirectResult } from '../../app/ports/oauthRedirect';
+import { pedigreeBridge } from '../../native/pedigreeBridge';
 import {
   useCloudOAuthCallbackEffect,
   type CloudOAuthCallbackDeps,
@@ -26,6 +28,47 @@ describe('useCloudOAuthCallbackEffect', () => {
   beforeEach(() => {
     vi.mocked(consumeCloudOAuthPkceCallback).mockReset();
     vi.mocked(consumeCloudOAuthPkceCallback).mockResolvedValue({ handled: false });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('finishes an OAuth result delivered by the Android wrapper bridge', async () => {
+    const emitRef: { current: ((result: NativeOAuthRedirectResult) => void) | null } = {
+      current: null,
+    };
+    vi.spyOn(pedigreeBridge, 'onOAuthResult').mockImplementation((listener) => {
+      emitRef.current = listener;
+      return () => {
+        emitRef.current = null;
+      };
+    });
+    vi.mocked(consumeCloudOAuthPkceCallback).mockResolvedValueOnce({
+      handled: true,
+      provider: 'google_drive',
+    });
+    const deps = makeDeps();
+
+    renderHook(() => useCloudOAuthCallbackEffect(deps));
+    await waitFor(() => expect(consumeCloudOAuthPkceCallback).toHaveBeenCalledTimes(1));
+
+    act(() => {
+      emitRef.current?.({ outcome: 'code', code: 'auth-code', state: 'cpcloud_1' });
+    });
+
+    await waitFor(() =>
+      expect(consumeCloudOAuthPkceCallback).toHaveBeenCalledWith({
+        outcome: 'code',
+        code: 'auth-code',
+        state: 'cpcloud_1',
+      })
+    );
+    await waitFor(() =>
+      expect(deps.notify).toHaveBeenCalledWith(
+        'Connected Google Drive AppFolder (memory-only OAuth token).'
+      )
+    );
   });
 
   it('refreshes the cloud-sync state and names the connected folder', async () => {

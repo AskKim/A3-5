@@ -42,6 +42,7 @@ function usageRows(usage: AnimalUsage): Array<{ label: string; value: number }> 
     { label: 'Care records', value: usage.careRecords },
     { label: 'Expense records', value: usage.ledgerEntries },
     { label: 'Photos', value: usage.photos },
+    { label: 'Open chores', value: usage.openTasks },
   ];
   return [...rows, ...extras.filter((row) => row.value > 0)];
 }
@@ -65,11 +66,13 @@ export const DeleteAnimalDialog: React.FC<DeleteAnimalDialogProps> = ({
           Delete {animalName} for good? Take your own backup now if you want this record back, from
           Hub → System Backup. A deletion is permanent: the record, its photos, its weights and its care
           logs go. Its breeding history is cut down to a marker that keeps the name, the id and the
-          registration number, so the offspring and the breeding rows still link to their parent.
+          registration number, so the offspring and the breeding rows still link to their parent. Open
+          chores stay in Tasks, marked Archived.
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            autoFocus
             disabled={busy}
             onClick={onKeep}
             className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
@@ -125,6 +128,7 @@ export const DeleteAnimalDialog: React.FC<DeleteAnimalDialogProps> = ({
       </div>
       <p className="text-[11px] text-[var(--workspace-muted)]">
         Archive keeps every record and every pedigree intact, and you can restore it from Archived.
+        Open chores stay in Tasks, marked Archived.
       </p>
       <div>
         <button

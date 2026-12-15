@@ -177,8 +177,8 @@ export function buildSpeciesBaseData(
   const herdById = buildSpeciesHerdMap(animals, speciesProfile.name);
   const cages = selectSpeciesCages(snapshot.cages, speciesProfile.name);
   const breedings = selectSpeciesBreedings(snapshot.breedings, speciesProfile.name);
-  // Archived animals stay in storage for pedigrees but do not generate active incomplete tasks
-  const tasks = selectSpeciesTasks(snapshot.tasks, speciesProfile.name, archivedAnimals);
+  // Chores linked to sold or archived animals stay listed so the keeper can still close them.
+  const tasks = selectSpeciesTasks(snapshot.tasks, speciesProfile.name);
   const careLogs = selectSpeciesCareLogs(snapshot.careLogs, speciesProfile.name);
   const { animalPhotos, photosByAnimalId, primaryPhotoByAnimalId } = selectSpeciesPhotoIndex(
     snapshot.animalPhotos ?? [],

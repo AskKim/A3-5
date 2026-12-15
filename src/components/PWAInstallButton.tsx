@@ -10,9 +10,15 @@
 
 import { Download, Smartphone, WifiOff, X } from 'lucide-react';
 import { useState } from 'react';
+import { isDesktopTauriShell } from '@engine/bridge/desktopBridgeAdapter';
 import { useInstallPromptPort } from '../app/ports/installPrompt';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
+import {
+  ANDROID_INSTALL_PROMPT_LINE,
+  IPHONE_INSTALL_LINE,
+  InstallTapNotice,
+} from './InstallTapNotice';
 
 export function PWAInstallButton({
   variant = 'header',
@@ -21,30 +27,37 @@ export function PWAInstallButton({
 }) {
   const { canPromptInstall, isInstalled, isIos, promptInstall } = useInstallPromptPort();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
+  const [tapLine, setTapLine] = useState<string | null>(null);
   const iosDialogRef = useAccessibleDialog({
     isOpen: showIOSGuide,
     onClose: () => setShowIOSGuide(false),
   });
 
-  if (isInstalled) {
+  if (isInstalled || isDesktopTauriShell()) {
     return null;
   }
 
   if (canPromptInstall) {
     return (
-      <button
-        type="button"
-        onClick={() => void promptInstall()}
-        title="Install Pedigree for offline workspace use"
-        className={
-          variant === 'header'
-            ? 'min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 transition-opacity inline-flex items-center gap-1.5 whitespace-nowrap shrink-0'
-            : 'min-h-[40px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 transition-opacity inline-flex items-center justify-center gap-1.5 whitespace-nowrap'
-        }
-      >
-        <Download className="w-3.5 h-3.5" aria-hidden="true" />
-        Install App
-      </button>
+      <>
+        <button
+          type="button"
+          onClick={() => {
+            setTapLine(ANDROID_INSTALL_PROMPT_LINE);
+            void promptInstall();
+          }}
+          title={ANDROID_INSTALL_PROMPT_LINE}
+          className={
+            variant === 'header'
+              ? 'min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 transition-opacity inline-flex items-center gap-1.5 whitespace-nowrap shrink-0'
+              : 'min-h-[40px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 transition-opacity inline-flex items-center justify-center gap-1.5 whitespace-nowrap'
+          }
+        >
+          <Download className="w-3.5 h-3.5" aria-hidden="true" />
+          Install app
+        </button>
+        {tapLine && <InstallTapNotice line={tapLine} onDismiss={() => setTapLine(null)} />}
+      </>
     );
   }
 
@@ -61,19 +74,19 @@ export function PWAInstallButton({
           }
         >
           <Smartphone className="w-3.5 h-3.5" aria-hidden="true" />
-          Install on iOS
+          Install app on iPhone / iPad
         </button>
 
         {showIOSGuide && (
           <DialogShell
             dialogRef={iosDialogRef}
-            ariaLabel="Install on iPhone or iPad"
+            ariaLabel="Install app on iPhone / iPad"
             className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
           >
             <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-sm p-6 space-y-4 shadow-xl">
               <div className="flex items-start justify-between gap-2">
                 <h3 className="font-display text-lg font-semibold text-[var(--workspace-ink)]">
-                  Install on iPhone / iPad
+                  Install app on iPhone / iPad
                 </h3>
                 <button
                   type="button"
@@ -84,6 +97,9 @@ export function PWAInstallButton({
                   <X className="w-4 h-4" />
                 </button>
               </div>
+              <p className="text-xs text-[var(--workspace-muted)] leading-relaxed">
+                {IPHONE_INSTALL_LINE}
+              </p>
               <ol className="text-xs text-[var(--workspace-muted)] space-y-2 list-decimal list-inside leading-relaxed">
                 <li>
                   Tap the <strong className="text-[var(--workspace-ink)]">Share</strong> button in the
@@ -94,8 +110,8 @@ export function PWAInstallButton({
                   <strong className="text-[var(--workspace-ink)]">Add to Home Screen</strong>.
                 </li>
                 <li>
-                  Open <strong className="text-[var(--workspace-ink)]">Pedigree</strong> from your home
-                  screen to use it in the workspace with zero cell signal.
+                  Open it from the Home Screen icon. It works offline and helps Safari keep your
+                  herd.
                 </li>
               </ol>
               <button

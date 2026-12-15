@@ -76,6 +76,7 @@ describe('buildHerdScreenProps', () => {
     const store = buildHerdStoreStub(snapshot);
     const activeData = buildActiveData(snapshot);
     const openPedigree = vi.fn();
+    const openBreeding = vi.fn();
     const consumeWithdrawalFocus = vi.fn();
     const openBench = vi.fn();
     const openELegs = vi.fn();
@@ -85,6 +86,7 @@ describe('buildHerdScreenProps', () => {
       snapshot,
       activeSpeciesData: activeData,
       openPedigree,
+      openBreeding,
       requestedWithdrawalFocusNonce: 7,
       consumeWithdrawalFocus,
       openBench,
@@ -97,6 +99,7 @@ describe('buildHerdScreenProps', () => {
     expect(props.snapshot).toBe(snapshot);
     expect(props.activeData).toBe(activeData);
     expect(props.onOpenPedigreeForAnimal).toBe(openPedigree);
+    expect(props.onStartBreedingForAnimal).toBe(openBreeding);
     expect(props.requestedWithdrawalFocusNonce).toBe(7);
     expect(props.onConsumeWithdrawalFocus).toBe(consumeWithdrawalFocus);
     expect(props.onOpenBench).toBe(openBench);
@@ -112,6 +115,7 @@ describe('buildHerdScreenProps', () => {
         'onOpenELegs',
         'onOpenHealthReference',
         'onOpenPedigreeForAnimal',
+        'onStartBreedingForAnimal',
         'requestedWithdrawalFocusNonce',
         'snapshot',
         'store',
@@ -129,6 +133,7 @@ describe('buildHerdScreenProps', () => {
       snapshot,
       activeSpeciesData: buildActiveData(snapshot),
       openPedigree: vi.fn(),
+      openBreeding: vi.fn(),
       requestedWithdrawalFocusNonce: 0,
       consumeWithdrawalFocus: vi.fn(),
       openBench: vi.fn(),

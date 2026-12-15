@@ -567,13 +567,14 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
 
   it('offers connect when unconfigured and a disabled reason when unsupported', () => {
     const handlers = renderVault({ backupSyncStatus: syncStatus({ configured: false }) });
-    fireEvent.click(screen.getByRole('button', { name: /Connect Backup Sync Folder/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Connect Backup Folder/ }));
     expect(handlers.onConnectBackupSync).toHaveBeenCalled();
 
     cleanup();
     renderVault({ backupSyncStatus: syncStatus({ supported: false, configured: false }) });
-    const disabled = screen.getByRole('button', { name: /Connect Backup Sync Folder/ });
+    const disabled = screen.getByRole('button', { name: /Connect Backup Folder/ });
     expect(disabled).toHaveProperty('disabled', true);
+    expect(screen.queryByRole('button', { name: /Connect Backup Sync Folder/ })).toBeNull();
   });
 
   it('opens the cold store modal while a prune warning is present', () => {

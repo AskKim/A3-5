@@ -18,6 +18,10 @@ browser-local override `{"judge":"active"}`, default settings and the sample her
 had no Judge's Notebook button on the empty card and no tile in the pulse strip. A desktop shortcut
 `G` could open the route, but a phone keeper has no visible door.
 
+**Final re-check (2026-12-15, later run):** the source fix below stays shape (a); see
+`docs/agent/state/unreachable-u5-2026-12-15.md` and its 6 screenshots under
+`docs/agent/state/unreachable-u5-2026-12-15/` for the re-walk on `4bd14acb` and the shape decision.
+
 **What changed:** the Rabbit Hub door now depends only on `isAppRouteEnabled('judge')`. The empty
 species card in `SpeciesDashboardScreen` and both tiles in `SpeciesPulseStrip` show the Judge's
 Notebook button whenever the judge module is on, even with default settings and no judging records.

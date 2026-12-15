@@ -319,6 +319,34 @@ describe('SpeciesDashboardScreen module blocks', () => {
 });
 
 describe('SpeciesDashboardScreen chore list', () => {
+  it('keeps a chore linked to a sold animal and marks the animal Sold', () => {
+    const soldAnimal = {
+      ...dam,
+      id: 'sold-clover',
+      name: 'Clover',
+      status: 'Sold' as const,
+      archived: true,
+    };
+    const soldTask = task({
+      id: 'task-clover',
+      title: 'Clover health check',
+      linkedAnimalId: 'sold-clover',
+      linkedAnimalName: 'Clover',
+    });
+    renderHub({
+      activeData: {
+        ...baseActiveData,
+        herdById: new Map([...baseActiveData.herdById, ['sold-clover', soldAnimal]]),
+        tasks: [soldTask],
+      },
+    });
+
+    expect(screen.getByRole('button', { name: 'Open (1)' })).toBeTruthy();
+    const row = document.getElementById('pedigree-task-task-clover');
+    expect(row?.textContent).toContain('Clover health check');
+    expect(row?.textContent).toContain('Sold');
+  });
+
   it('toggles, filters, exports and deletes chores from the list rows', async () => {
     const handlers = renderHub();
 
@@ -393,6 +421,36 @@ describe('SpeciesDashboardScreen chore list', () => {
       )
     );
     await waitFor(() => expect(screen.queryByLabelText('Chore title')).toBeNull());
+  });
+
+  it('starts the next chore with no linked animal and today as its due date', async () => {
+    const handlers = renderHub({ activeData: { ...baseActiveData, tasks: [] } });
+    const animal = baseActiveData.activeAnimals[0]!;
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Chore' }));
+    fireEvent.change(screen.getByLabelText('Chore title'), {
+      target: { value: 'Trim nails' },
+    });
+    fireEvent.change(screen.getByLabelText('Chore due date'), {
+      target: { value: '2099-01-02' },
+    });
+    fireEvent.change(screen.getByLabelText('Linked animal'), {
+      target: { value: animal.id },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Chore' }));
+
+    await waitFor(() =>
+      expect(handlers.saveTask).toHaveBeenCalledWith(
+        expect.objectContaining({ linkedAnimalId: animal.id, dueDateIso: '2099-01-02' })
+      )
+    );
+    await waitFor(() => expect(screen.queryByLabelText('Chore title')).toBeNull());
+    fireEvent.click(screen.getByRole('button', { name: 'Add Chore' }));
+
+    expect((screen.getByLabelText('Linked animal') as HTMLSelectElement).value).toBe('');
+    expect((screen.getByLabelText('Chore due date') as HTMLInputElement).value).toBe(
+      todayDateIso()
+    );
   });
 
   it('jumps to a highlighted chore from the calendar and clears the highlight', async () => {

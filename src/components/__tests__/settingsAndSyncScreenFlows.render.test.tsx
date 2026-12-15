@@ -74,12 +74,13 @@ const optimizerState = vi.hoisted(() => ({
 // The health library and both sync modules are switched off in the shipped build; this case
 // exercises their Settings launchers and notices next to the others, so they are forced on here.
 const FORCED_ON = new Set(['healthReference', 'p2p-sync', 'cloud-sync']);
+const FORCED_OFF = new Set<string>();
 vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
   return {
     ...actual,
     isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
-      FORCED_ON.has(id) ? true : actual.isModuleEnabled(config, id),
+      FORCED_OFF.has(id) ? false : FORCED_ON.has(id) ? true : actual.isModuleEnabled(config, id),
   };
 });
 
@@ -151,6 +152,7 @@ const pendingBackup: BackupStatusEvaluation = {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  FORCED_OFF.clear();
   // A sandbox override is browser-local state: clear it so one test cannot switch a module on for the next.
   clearSandboxModuleOverrides();
   resetSandboxModuleOverridesCache();
@@ -337,6 +339,42 @@ describe('SettingsAndSyncScreen preference flows', () => {
     renderScreen({ opfsSupported: true });
     expect(screen.getByText('SQLite + local files')).toBeTruthy();
   });
+
+  it('states only the real uses of contact details and the real export scope', () => {
+    renderScreen();
+    openSection('Farm & Identity');
+
+    const text = document.body.textContent ?? '';
+    expect(text).toContain(
+      'Used to populate printed pedigree headers and footers, including exported PDF pedigrees.'
+    );
+    expect(text).not.toMatch(/weather forecasts|BRC|buyer stock catalogs/i);
+    expect(text).toContain('Appears only on documents you explicitly export.');
+  });
+
+  it('names the compact preset by the label its select shows', () => {
+    renderScreen();
+    openSection('Storage & Photos');
+
+    const notice = screen
+      .getAllByRole('alert')
+      .find((element) => /Low-Power Device/.test(element.textContent ?? ''));
+    expect(notice?.textContent ?? '').toContain('960px · Max Space Savings');
+    expect(notice?.textContent ?? '').not.toContain('Compact · 960px');
+  });
+
+  it('hides the Judge\'s Notebook checkbox while the judge module is hidden and shows it when active', () => {
+    renderScreen();
+    openSection('Species & Units');
+    expect(screen.queryByText(/Enable The Judge's Notebook/)).toBeNull();
+    cleanup();
+
+    setSandboxModuleOverride('judge', 'active');
+    resetSandboxModuleOverridesCache();
+    renderScreen();
+    openSection('Species & Units');
+    expect(screen.getByText(/Enable The Judge's Notebook/)).toBeTruthy();
+  });
 });
 
 describe('SettingsAndSyncScreen backup, install and launchers', () => {
@@ -431,24 +469,36 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
     await waitFor(() => expect(onResetAndRetryCloudSync).toHaveBeenCalledTimes(1));
   });
 
-  it('offers the one-tap install when the browser can prompt', async () => {
+  it('offers the one-tap install with the exact Android prompt line and no banned wording', async () => {
+    const bannedWords =
+      /\b(?:protect\w*|safe\w*|immune|guarantee\w*|prevent\w*|lock\w*|elevated|always)\b|zero cell signal/i;
     renderScreen();
     openSection('Backup & Shortcuts');
 
+    const heading = screen.getByRole('heading', { name: 'Install app' });
+    expect(heading).toBeTruthy();
+    expect(screen.getByText('Install app to Home Screen')).toBeTruthy();
     expect(screen.getByText('Keyboard Navigation Shortcuts')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Install App Now' }));
+    const section = heading.closest('section');
+    expect(section?.textContent ?? '').not.toMatch(bannedWords);
+    fireEvent.click(screen.getByRole('button', { name: 'Install app' }));
     await waitFor(() => expect(pwaState.promptInstall).toHaveBeenCalledTimes(1));
+    expect(screen.getByRole('status').textContent).toContain(
+      'Installing the app adds it to your Home screen and helps this browser keep your herd. It also works offline. The browser can still clear its storage, so keep an exported backup.'
+    );
   });
 
-  it('explains the address-bar route when the prompt is unavailable', () => {
+  it('explains the browser-menu route when the prompt is unavailable', () => {
     pwaState.canPromptInstall = false;
     renderScreen();
     openSection('Backup & Shortcuts');
 
-    expect(screen.queryByRole('button', { name: 'Install App Now' })).toBeNull();
-    const hint = screen.getByText(/Use your browser address bar install icon/);
-    expect(hint.textContent).toContain('\u22EE');
-    expect(hint.textContent).not.toContain('&vellip;');
+    expect(screen.queryByRole('button', { name: 'Install app' })).toBeNull();
+    expect(
+      screen.getByText(
+        'Open the browser menu and choose Install app (or Add to Home screen → Install). Installing helps Chrome keep your herd and works offline. The browser can still clear its storage, so keep an exported backup.'
+      )
+    ).toBeTruthy();
   });
 
   it('hides the install card once the app is installed', () => {
@@ -456,7 +506,52 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
     renderScreen();
     openSection('Backup & Shortcuts');
 
-    expect(screen.queryByText('Install App to Home Screen (Offline Mode)')).toBeNull();
+    expect(screen.queryByText('Install app to Home Screen')).toBeNull();
+  });
+
+  it('lists only shortcuts whose screens are enabled, with an honest count', () => {
+    renderScreen({ onOpenImportExportHub: vi.fn(), onOpenHealthReference: vi.fn() });
+    openSection('Backup & Shortcuts');
+
+    const section = screen
+      .getByRole('heading', { name: /Backup, Sync, Install & Shortcuts/ })
+      .closest('section') as HTMLElement;
+    expect(within(section).getByRole('heading', { name: 'Backup, Sync & Health Library' })).toBeTruthy();
+    expect(section.textContent).toContain('8 shortcuts');
+    expect(within(section).queryByText("Judge's Notebook")).toBeNull();
+    expect(within(section).queryByText('Reports')).toBeNull();
+    cleanup();
+
+    setSandboxModuleOverride('judge', 'active');
+    resetSandboxModuleOverridesCache();
+    renderScreen({ onOpenImportExportHub: vi.fn(), onOpenHealthReference: vi.fn() });
+    openSection('Backup & Shortcuts');
+
+    const activeSection = screen
+      .getByRole('heading', { name: /Backup, Sync, Install & Shortcuts/ })
+      .closest('section') as HTMLElement;
+    expect(activeSection.textContent).toContain('9 shortcuts');
+    expect(within(activeSection).getByText("Judge's Notebook")).toBeTruthy();
+    expect(within(activeSection).queryByText('Reports')).toBeNull();
+  });
+
+  it('names only the modules present in section 6 headings and subtitle', () => {
+    FORCED_OFF.add('p2p-sync');
+    FORCED_OFF.add('cloud-sync');
+    FORCED_OFF.add('healthReference');
+    renderScreen({ onOpenImportExportHub: vi.fn(), onOpenHealthReference: vi.fn() });
+    openSection('Backup & Shortcuts');
+
+    const heading = screen.getByRole('heading', { name: 'Backup, Install & Shortcuts' });
+    const section = heading.closest('section') as HTMLElement;
+    expect(screen.queryByText(/Backup, Sync, Install & Shortcuts/)).toBeNull();
+    expect(within(section).getByRole('heading', { name: 'Backup' })).toBeTruthy();
+    expect(section.textContent).not.toContain('Multi-device transfer status');
+    expect(section.textContent).not.toContain('Backup, Sync & Health Library');
+    expect(within(section).queryByRole('button', { name: /Health Wikis & Vet PDFs/ })).toBeNull();
+    expect(section.textContent).toContain(
+      'Backup hub, offline Home Screen setup, and keyboard shortcuts'
+    );
   });
 });
 
@@ -533,6 +628,19 @@ describe('SettingsAndSyncScreen logo handling', () => {
 });
 
 describe('SettingsAndSyncScreen calendar connection', () => {
+  it('says plainly that the alarm rings only after import or Google Calendar connection', () => {
+    renderScreen();
+    openSection('Calendar & Alarms');
+
+    expect(
+      screen.getByText(
+        /the app makes a calendar event with an alarm\. The alarm rings only once you import the file or connect Google Calendar\./
+      )
+    ).toBeTruthy();
+    expect(screen.getByLabelText('Calendar event with an alarm')).toBeTruthy();
+    expect(screen.queryByText(/Include alarm notifications/)).toBeNull();
+  });
+
   it('switches the delivery mode and alarm lead times silently', () => {
     const { onUpdateSettings } = renderScreen();
     openSection('Calendar & Alarms');
@@ -552,6 +660,41 @@ describe('SettingsAndSyncScreen calendar connection', () => {
     expect(lastPatch.calendarSync.alarmMinutesBeforeList).toContain(15);
   });
 
+  it('counts and exports open dated tasks even when their linked animal is archived', () => {
+    const base = snapshotWith();
+    const archived = base.animals.find((animal) => animal.archived === true)!;
+    const template = base.tasks[0]!;
+    const activeTask = {
+      ...template,
+      id: 'active-dated',
+      dueDateIso: '2099-01-02',
+      linkedAnimalId: '',
+      linkedAnimalName: '',
+      completed: false,
+    };
+    const archivedLinkedTask = {
+      ...template,
+      id: 'archived-linked-dated',
+      dueDateIso: '2099-01-03',
+      linkedAnimalId: archived.id,
+      linkedAnimalName: archived.name,
+      completed: false,
+    };
+    const onExportTasksToCalendar = vi.fn(() => 1);
+    renderScreen({
+      snapshot: { ...base, tasks: [activeTask, archivedLinkedTask] },
+      onExportTasksToCalendar,
+    });
+    openSection('Calendar & Alarms');
+
+    expect(screen.getByText('2 open dated tasks available')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Export 2 Open Tasks (.ICS)' }));
+    expect(onExportTasksToCalendar).toHaveBeenCalledWith(
+      [activeTask, archivedLinkedTask],
+      'open-pedigree-tasks'
+    );
+  });
+
   it('refuses a task export while no open dated tasks exist', () => {
     const onExportTasksToCalendar = vi.fn(() => 0);
     const snapshot = snapshotWith();
@@ -566,6 +709,20 @@ describe('SettingsAndSyncScreen calendar connection', () => {
       (screen.getByRole('button', { name: /Export 0 Open Tasks \(\.ICS\)/ }) as HTMLButtonElement)
         .disabled
     ).toBe(true);
+  });
+
+  it('keeps calendar import but hides the task-only controls when tasks is hidden', () => {
+    setSandboxModuleOverride('tasks', 'hidden');
+    resetSandboxModuleOverridesCache();
+    renderScreen({ onExportTasksToCalendar: vi.fn() });
+    openSection('Calendar & Alarms');
+
+    expect(screen.getByText('Calendar import — incoming')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Review a calendar file/ })).toBeTruthy();
+    expect(screen.queryByText(/open dated tasks? available/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /Export .*Open Tasks/ })).toBeNull();
+    expect(screen.queryByLabelText('Automatically send newly added tasks to calendar')).toBeNull();
+    expect(screen.queryByText('Task Naming Conventions')).toBeNull();
   });
 
   it('keeps Connect disabled without a client id, then forwards the configured one', async () => {

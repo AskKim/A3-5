@@ -150,34 +150,22 @@ export function selectSpeciesBreedings(
 
 /**
  * Active-species tasks, incomplete before completed, then priority, then due date.
- * Tasks linked to an archived animal are hidden unless already completed.
+ * A chore linked to a sold, archived or deleted animal stays listed so the keeper can still
+ * close it; the row marks that animal Sold or Archived instead of hiding the chore.
  */
 export function selectSpeciesTasks(
   rows: readonly WorkspaceTask[] | undefined,
-  speciesName: string,
-  archivedAnimals: readonly Animal[]
+  speciesName: string
 ): WorkspaceTask[] {
-  const archivedIds = new Set(archivedAnimals.map((a) => a.id));
-  const extraKey = collectionRevKey(archivedAnimals);
-  return memoizeByCollectionRev(
-    'tasks',
-    speciesName,
-    rows,
-    (list) =>
-      list
-        .filter(
-          (t) =>
-            isSameSpecies(t.species, speciesName) &&
-            // Archived animals stay in storage for pedigrees but do not generate active incomplete tasks
-            (!t.linkedAnimalId || !archivedIds.has(t.linkedAnimalId) || t.completed)
-        )
-        .sort((a, b) => {
-          if (a.completed !== b.completed) return a.completed ? 1 : -1;
-          const pDiff = taskPriorityRank(a.priority) - taskPriorityRank(b.priority);
-          if (pDiff !== 0) return pDiff;
-          return (a.dueDateIso || '9999-99-99').localeCompare(b.dueDateIso || '9999-99-99');
-        }),
-    extraKey
+  return memoizeByCollectionRev('tasks', speciesName, rows, (list) =>
+    list
+      .filter((t) => isSameSpecies(t.species, speciesName))
+      .sort((a, b) => {
+        if (a.completed !== b.completed) return a.completed ? 1 : -1;
+        const pDiff = taskPriorityRank(a.priority) - taskPriorityRank(b.priority);
+        if (pDiff !== 0) return pDiff;
+        return (a.dueDateIso || '9999-99-99').localeCompare(b.dueDateIso || '9999-99-99');
+      })
   );
 }
 

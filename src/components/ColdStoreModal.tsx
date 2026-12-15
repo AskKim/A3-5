@@ -177,7 +177,7 @@ export function ColdStoreModal({
                 <input
                   type="search"
                   aria-label="Search offloaded animals"
-                  placeholder="Search by animal name, tattoo, breed, buyer, or status..."
+                  placeholder="Search by animal name, ID, breed, buyer, or status..."
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
@@ -281,6 +281,7 @@ export function ColdStoreModal({
                               className="min-h-[38px] min-w-[38px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
                             >
                               <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Download</span>
                             </button>
                             <button
                               type="button"

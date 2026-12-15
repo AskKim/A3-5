@@ -16,10 +16,15 @@ import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 
 import {
   findLitterOffspringTattooConflicts,
   isOverrideConfirmationValid,
+  listBreedingLitterKits,
   LitterOffspringDraft,
 } from '../../domain/animalConflicts';
 
-import { dueBeforeBredError, kindlingBeforeBreedingError } from '../../domain/models/breedingDateRules';
+import {
+  dueBeforeBredError,
+  kindlingAfterTodayError,
+  kindlingBeforeBreedingError,
+} from '../../domain/models/breedingDateRules';
 
 import { formatSystemTaskTitle } from '../../domain/calendarExport';
 
@@ -248,6 +253,24 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     setLedgerStatusFilter('all');
   });
 
+  // A doe's record hands her here so the keeper does not pick her again from the dropdown.
+  useEffect(() => {
+    if (!preselectedGrowthAnimalIds || preselectedGrowthAnimalIds.length !== 1) return;
+    const target = herdById.get(preselectedGrowthAnimalIds[0]);
+    if (target && target.sex === 'Female') {
+      if (!females.some((f) => f.id === target.id)) setIncludeArchivedParents(true);
+      setQuickAddDam(false);
+      setDamId(target.id);
+      if (
+        loggerSectionRef.current &&
+        typeof loggerSectionRef.current.scrollIntoView === 'function'
+      ) {
+        loggerSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+    onConsumePreselectedGrowthAnimalIds?.();
+  }, [preselectedGrowthAnimalIds, herdById, females, onConsumePreselectedGrowthAnimalIds]);
+
   const filteredBreedings = useMemo(() => {
     const q = ledgerQuery.trim().toLowerCase();
     return breedings.filter((b) => {
@@ -352,14 +375,25 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     [speciesProfile.name]
   );
 
+  const existingLitterKitCount = useMemo(
+    () => (editingRecord ? listBreedingLitterKits(editingRecord, animals).length : 0),
+    [editingRecord, animals]
+  );
+
   const litterTattooConflicts = useMemo(() => {
     if (outOffspringDrafts.length === 0) return [];
+    // The litter's own kit records are being updated, not duplicated, so they are not clashes.
+    const ownKitIds = new Set(
+      editingRecord ? listBreedingLitterKits(editingRecord, animals).map((a) => a.id) : []
+    );
+    const existingAnimals =
+      ownKitIds.size > 0 ? animals.filter((a) => !ownKitIds.has(a.id)) : animals;
     return findLitterOffspringTattooConflicts(
       outOffspringDrafts,
       speciesProfile.name,
-      animals
+      existingAnimals
     );
-  }, [outOffspringDrafts, speciesProfile.name, animals]);
+  }, [outOffspringDrafts, speciesProfile.name, animals, editingRecord]);
 
   const hasLitterTattooConflict = litterTattooConflicts.length > 0;
   const isLitterOverrideConfirmed = isOverrideConfirmationValid(outOverrideInput);
@@ -568,7 +602,8 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     setOutStillborn(String(rec.stillbornCount || 0));
     setOutFostered(String(rec.fosteredCount || 0));
     setOutWeaned(String(rec.weanedCount || 0));
-    setOutRegisterCount('0');
+    const existingKits = listBreedingLitterKits(rec, animals);
+    setOutRegisterCount(existingKits.length > 0 ? String(existingKits.length) : '0');
     const feeDir = normalizeServiceFeeDirection(rec.serviceFeeDirection);
     setOutFeeDirection(feeDir);
     setOutFeeInput(
@@ -596,7 +631,15 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     );
     setOutNotes(rec.notes || '');
     setOutAddKitsToHerd(true);
-    setOutOffspringDrafts([]);
+    // A kindled litter reopens with its own kit records already in the review rows.
+    setOutOffspringDrafts(
+      existingKits.map((kit, idx) => ({
+        index: idx,
+        name: kit.name,
+        tattoo: kit.tattoo,
+        sex: kit.sex,
+      }))
+    );
     setOutOverrideInput('');
     setOutConflictError(null);
     setOutShiftPostBirthTasks(true);
@@ -625,12 +668,21 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     }
     const dam = herdById.get(editingRecord.damId);
     const tatPrefix = (dam?.tattoo || speciesProfile.name.slice(0, 3).toUpperCase()).slice(0, 6);
+    const existingKits = listBreedingLitterKits(editingRecord, animals);
     setOutOffspringDrafts((prev) => {
       const next: LitterOffspringDraft[] = [];
       for (let i = 1; i <= parsed; i++) {
         const existingRow = prev[i - 1];
+        const savedKit = existingKits[i - 1];
         if (existingRow) {
           next.push({ ...existingRow, index: i - 1 });
+        } else if (savedKit) {
+          next.push({
+            index: i - 1,
+            name: savedKit.name,
+            tattoo: savedKit.tattoo,
+            sex: savedKit.sex,
+          });
         } else {
           next.push({
             index: i - 1,
@@ -669,6 +721,12 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     const kindlingDateError = kindlingBeforeBreedingError(editingRecord.bredDateIso, outBirthIso);
     if (kindlingDateError) {
       setOutConflictError(kindlingDateError);
+      return;
+    }
+    // A kindling cannot be dated after today: that would invent a future birth date for the kits.
+    const kindlingFutureError = kindlingAfterTodayError(outBirthIso, todayDateIso());
+    if (kindlingFutureError) {
+      setOutConflictError(kindlingFutureError);
       return;
     }
     const projectedDueError = dueBeforeBredError(
@@ -806,6 +864,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     outAddKitsToHerd,
     setAddKitsToHerd,
     outBirthIso,
+    outExistingLitterKitCount: existingLitterKitCount,
     outConflictError,
     outFeeDirection,
     outFeeInput,

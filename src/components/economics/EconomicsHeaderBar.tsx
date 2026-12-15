@@ -30,6 +30,7 @@ import {
   YouthProjectBook,
 } from '../../domain/models';
 import type {
+  EconomicsTab,
   LedgerFormDraft,
   ProcessingFormDraft,
   YouthProjectFormDraft,
@@ -44,7 +45,6 @@ import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades'
 
 import type { Dispatch, SetStateAction } from 'react';
 import type { SpeciesProfile } from '../../domain/models';
-type EconomicsTab = 'ledger' | 'processing' | 'youth' | 'mileage';
 
 type ProcessingSummary = ReturnType<typeof evaluateProcessingSummary>;
 

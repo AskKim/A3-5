@@ -72,6 +72,59 @@ export function createDefaultSubunitOpenMap(): Record<SettingsSubunitId, boolean
   };
 }
 
+export interface BackupInstallShortcutsLabelFlags {
+  hasBackupHub: boolean;
+  hasSync: boolean;
+  hasInstall: boolean;
+  hasShortcuts: boolean;
+  hasHealth: boolean;
+}
+
+function joinAmpersand(parts: string[]): string {
+  if (parts.length <= 1) return parts[0] ?? '';
+  if (parts.length === 2) return `${parts[0]} & ${parts[1]}`;
+  return `${parts.slice(0, -1).join(', ')} & ${parts[parts.length - 1]}`;
+}
+
+function joinAnd(parts: string[]): string {
+  if (parts.length <= 1) return parts[0] ?? '';
+  if (parts.length === 2) return `${parts[0]} and ${parts[1]}`;
+  return `${parts.slice(0, -1).join(', ')}, and ${parts[parts.length - 1]}`;
+}
+
+/**
+ * Names the Backup/Install/Shortcuts section from the parts this build actually shows, so a hidden
+ * module is never advertised by the heading, subtitle or library heading. Kept pure so the keeper
+ * Settings section-name test can read the keeper heading without a DOM.
+ */
+export function buildBackupInstallShortcutsLabels(
+  flags: BackupInstallShortcutsLabelFlags
+): { heading: string; subtitle: string; libraryHeading: string } {
+  const headingParts = [
+    flags.hasBackupHub ? 'Backup' : '',
+    flags.hasSync ? 'Sync' : '',
+    flags.hasInstall ? 'Install' : '',
+    flags.hasShortcuts ? 'Shortcuts' : '',
+  ].filter(Boolean);
+  const libraryParts = [
+    flags.hasBackupHub ? 'Backup' : '',
+    flags.hasSync ? 'Sync' : '',
+    flags.hasHealth ? 'Health Library' : '',
+  ].filter(Boolean);
+  const subtitleParts = [
+    flags.hasBackupHub ? 'Backup hub' : '',
+    flags.hasSync ? 'multi-device transfer status' : '',
+    flags.hasInstall ? 'offline Home Screen setup' : '',
+    flags.hasShortcuts ? 'keyboard shortcuts' : '',
+  ].filter(Boolean);
+
+  return {
+    heading: joinAmpersand(headingParts),
+    subtitle: joinAnd(subtitleParts),
+    libraryHeading: joinAmpersand(libraryParts),
+  };
+}
+
 export const WEIGHT_UNIT_LABELS: Record<WeightUnit, string> = {
   lbs_oz: 'lbs & oz',
   lbs_oz_hash: 'lb#oz (7#6)',

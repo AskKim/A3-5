@@ -26,6 +26,7 @@ import {
   isFileShareAbortError,
   isInstalledIosPwa,
   resetWebFileConfiguration,
+  SHARE_SHEET_MAX_FILE_BYTES,
   shareBinaryFileOrDownload,
   shareTextFileOrDownload,
   shouldBypassOpfsForIosGesture,
@@ -425,6 +426,30 @@ describe('sharing a file', () => {
       })
     );
     expect(anchorClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('downloads and reports too_large when the share sheet rejects a file over its size limit', async () => {
+    const onFallbackDownload = vi.fn();
+    installShareApi({
+      share: async () => {
+        const err = new Error('Permission denied');
+        err.name = 'NotAllowedError';
+        throw err;
+      },
+    });
+
+    await expect(
+      shareBinaryFileOrDownload({
+        filename: 'giant-pedigree.htm',
+        bytes: new Uint8Array(SHARE_SHEET_MAX_FILE_BYTES + 1),
+        mimeType: 'text/html',
+        title: 'Pedigree',
+        onFallbackDownload,
+      })
+    ).resolves.toBe('downloaded');
+
+    expect(anchorClick).toHaveBeenCalledTimes(1);
+    expect(onFallbackDownload).toHaveBeenCalledWith('too_large');
   });
 
   it('downloads when the browser cannot share files', async () => {

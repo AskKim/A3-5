@@ -750,6 +750,23 @@ describe('HerdScreen sample data', () => {
     await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy(), { timeout: 5_000 });
   });
 
+  it('closes the sample question on Escape and returns focus to Add Rabbit', async () => {
+    const view = renderHerd({ logs: [], roster: [seedDoe] });
+    const addButton = screen.getByRole('button', { name: /Add Rabbit/ });
+    addButton.focus();
+    fireEvent.click(addButton);
+    const dialog = screen.getByRole('dialog', { name: /Sample rabbit data is still here/ });
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: /Sample rabbit data is still here/ })).toBeNull()
+    );
+    await waitFor(() => expect(document.activeElement).toBe(addButton));
+    expect(view.onDeleteSpeciesTestingData).not.toHaveBeenCalled();
+  });
+
   it('locks the page and marks the herd inert while the sample question is open', async () => {
     let releaseDelete!: () => void;
     const deleteGate = new Promise<void>((resolve) => {

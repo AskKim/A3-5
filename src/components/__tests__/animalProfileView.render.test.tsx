@@ -31,7 +31,7 @@ import {
 import type { AnimalCarrierLineageAnalysis } from '../../domain/carrierGenetics';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import type { CoiAnalysis } from '../../domain/pedigreeCalculator';
-import type { Animal, AnimalPhoto, ShowEvent } from '../../domain/models';
+import type { Animal, AnimalPhoto, BreedingRecord, ShowEvent } from '../../domain/models';
 import {
   makeAnimal,
   makeEmptySnapshot,
@@ -357,6 +357,26 @@ describe('AnimalProfileView — the care journal heading counts its entries', ()
 });
 
 describe('AnimalProfileView — header, status and routing actions', () => {
+  it('shows the breeder and owner names recorded on the animal', () => {
+    renderView({
+      activeAnimal: {
+        ...willow,
+        breederName: 'Hazel Grove Rabbitry',
+        ownerName: 'Meadowbrook Farm',
+      } as Animal,
+    });
+
+    expect(screen.getByText('Breeder: Hazel Grove Rabbitry')).toBeTruthy();
+    expect(screen.getByText('Owner: Meadowbrook Farm')).toBeTruthy();
+  });
+
+  it('says when no breeder or owner name is recorded', () => {
+    renderView({ activeAnimal: { ...willow, breederName: '', ownerName: '' } as Animal });
+
+    expect(screen.getByText('Breeder: Not recorded')).toBeTruthy();
+    expect(screen.getByText('Owner: Not recorded')).toBeTruthy();
+  });
+
   it('renders the identity line, the sale listing and the cull/sold detail line', () => {
     renderView({ activeAnimal: { ...willow, culled: true, cullReason: 'Injury' } as Animal });
 
@@ -697,6 +717,45 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
     expect(props.store.setSelectedAnimalId).toHaveBeenCalledWith(kid.id);
   });
 
+  it('names earlier generations, not missing parents, when both parents are recorded', () => {
+    // A kit from a logged litter carries both parents and a sparse 3-generation pedigree. Saying
+    // "Parents are missing" beside the named Sire and Dam under it contradicts the same screen.
+    const sparseCoi: CoiAnalysis = {
+      ...coi,
+      coiPercent: 0,
+      knownAncestorsIn3Gen: 2,
+      knownAncestorsIn4Gen: 2,
+      hasPedigreeCycle: false,
+    };
+    renderView({
+      activeAnimal: kid,
+      offspring: [],
+      visibleCoiByAnimalId: new Map([[kid.id, sparseCoi]]),
+    });
+
+    expect(screen.getByText(/Earlier generations are missing/)).toBeTruthy();
+    expect(screen.queryByText(/Parents are missing/)).toBeNull();
+  });
+
+  it('still says parents are missing when an animal has no parents recorded', () => {
+    const sparseCoi: CoiAnalysis = {
+      ...coi,
+      coiPercent: 0,
+      knownAncestorsIn3Gen: 0,
+      knownAncestorsIn4Gen: 0,
+      hasPedigreeCycle: false,
+    };
+    const solo = makeAnimal('a-solo-coi', { name: 'Solo' });
+    renderView({
+      activeAnimal: solo,
+      offspring: [],
+      visibleCoiByAnimalId: new Map([[solo.id, sparseCoi]]),
+    });
+
+    expect(screen.getByText(/Parents are missing/)).toBeTruthy();
+    expect(screen.queryByText(/Earlier generations are missing/)).toBeNull();
+  });
+
   it('says Unknown / Foundation for an animal with no parents', () => {
     renderView({
       activeAnimal: makeAnimal('a-solo', { name: 'Solo' }),
@@ -847,5 +906,55 @@ describe('AnimalProfileView — genetics and notes', () => {
     cleanup();
     renderView({ activeAnimal: { ...willow, notes: '' } as Animal });
     expect(screen.queryByText(/Calm and easy to handle\./)).not.toBeTruthy();
+  });
+});
+
+describe('AnimalProfileView — the doe breeding door', () => {
+  const breedingRecord = {
+    id: 'breed-1',
+    species: 'Rabbit',
+    sireId: sire.id,
+    damId: willow.id,
+    sireName: sire.name,
+    damName: willow.name,
+    bredDateIso: '2026-03-01',
+    expectedDueDateIso: '2026-04-01',
+    actualBirthDateIso: '',
+    projectedCoiPercent: 0,
+    liveCount: 0,
+    stillbornCount: 0,
+    fosteredCount: 0,
+    weanedCount: 0,
+    offspringCreated: false,
+    status: 'Bred',
+    notes: '',
+    createdAt: TS,
+    updatedAt: TS,
+  } as BreedingRecord;
+
+  it('starts a breeding from the doe record and names her due date and kindling', () => {
+    const onStartBreedingForAnimal = vi.fn();
+    renderView({ breedings: [breedingRecord], onStartBreedingForAnimal });
+    fireEvent.click(screen.getByRole('button', { name: /Start a breeding/i }));
+    expect(onStartBreedingForAnimal).toHaveBeenCalledWith(willow.id);
+    expect(screen.getByText(/Bred Mar 1, 2026/)).toBeTruthy();
+    expect(screen.getByText(/Due Apr 1, 2026/)).toBeTruthy();
+    expect(screen.getByText(/Kindling:/)).toBeTruthy();
+  });
+
+  it('shows the kindling date on her record after the litter arrives', () => {
+    renderView({
+      breedings: [
+        {
+          ...breedingRecord,
+          status: 'Born',
+          actualBirthDateIso: '2026-04-02',
+          liveCount: 4,
+        } as BreedingRecord,
+      ],
+      onStartBreedingForAnimal: vi.fn(),
+    });
+    expect(screen.getByText(/Kindled/)).toBeTruthy();
+    expect(screen.getByText(/Kindling: Apr 2, 2026/)).toBeTruthy();
   });
 });

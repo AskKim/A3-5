@@ -110,7 +110,7 @@ const SchedulerGantt = lazyNamedRoute<
 const HUB_BLOCK_MODULE_IDS: Partial<Record<SpeciesHubBlockId, string>> = {
   breedings: 'breeding',
   feed: 'feed',
-  shows: 'judge',
+  shows: 'shows',
 };
 
 const EMPTY_WITHDRAWAL_MAP = new Map<string, AnimalWithdrawalEvaluation>();
@@ -555,6 +555,8 @@ export function SpeciesDashboardScreen({
       });
       if (saved !== false) {
         setTaskTitle('');
+        setTaskAnimalId('');
+        setTaskDueIso(today);
         setShowNewTaskForm(false);
       }
     });

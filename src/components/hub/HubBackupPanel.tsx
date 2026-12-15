@@ -136,6 +136,10 @@ export function HubBackupPanel({
   sqliteExportLock,
   zipExportBusy,
 }: HubBackupPanelProps) {
+  // Cold-store bundles hold photos the active workspace no longer carries, so the folder archive
+  // counts them and stays available while only cold-store photos exist.
+  const coldStorePhotoCount = coldStoreBundles.reduce((acc, b) => acc + (b.photoCount || 0), 0);
+  const totalArchivePhotos = allPhotos.length + coldStorePhotoCount;
   return (
     <>
 {/* SECTION 01 — SYSTEM BACKUP                                          */}
@@ -289,8 +293,17 @@ export function HubBackupPanel({
 
     {/* Downloadable Redundant Full-System Archives */}
     <div className="space-y-3">
-      <div className="text-xs font-semibold text-[var(--workspace-muted)]">
-        Downloadable System Archives (Off-Device Storage)
+      <div className="space-y-1">
+        <div className="text-xs font-semibold text-[var(--workspace-muted)]">
+          Downloadable System Archives
+        </div>
+        <p
+          id={`${baseId}-download-destination`}
+          className="text-[11px] text-[var(--workspace-muted)]"
+        >
+          Each file goes to your browser&apos;s Downloads folder. On a phone, open Files → Downloads
+          to find it. Copy the file to another device or drive for a copy off this phone.
+        </p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -301,8 +314,8 @@ export function HubBackupPanel({
           onClick={() => void handleDownloadCompleteZip()}
           title={
             binderExportEnabled
-              ? 'Includes database JSON, records CSV, organized animal photos, and printable Binder .HTM per species'
-              : 'Includes database JSON, records CSV, and organized animal photos'
+              ? 'Includes database JSON (with offloaded animals), records CSV, organized animal photos (with offloaded photos), and printable Binder .HTM per species'
+              : 'Includes database JSON (with offloaded animals), records CSV, and organized animal photos (with offloaded photos)'
           }
           className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
         >
@@ -366,16 +379,16 @@ export function HubBackupPanel({
         <button
           type="button"
           disabled={
-            allPhotos.length === 0 ||
+            totalArchivePhotos === 0 ||
             zipExportBusy !== null ||
             archiveExportLock.isSubmitting
           }
           aria-busy={zipExportBusy === 'photos'}
           onClick={() => void handleDownloadPhotosOnlyZip()}
           title={
-            allPhotos.length === 0
+            totalArchivePhotos === 0
               ? 'Add photos to any animal first to export a photo folder archive'
-              : 'Download all animal images organized into species & animal folders (.ZIP)'
+              : 'Download all animal images, including offloaded photos, organized into species & animal folders (.ZIP)'
           }
           className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
         >
@@ -383,7 +396,7 @@ export function HubBackupPanel({
           <span>
             {zipExportBusy === 'photos'
               ? 'Packaging Photos (.ZIP)...'
-              : `Photos Folder Archive (${allPhotos.length}) (.ZIP)`}
+              : `Photos Folder Archive (${totalArchivePhotos}) (.ZIP)`}
           </span>
         </button>
 
