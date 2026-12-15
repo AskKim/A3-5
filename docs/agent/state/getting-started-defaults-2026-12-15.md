@@ -8,9 +8,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 **Author:** Casey. **Branch:** `fix/getting-started-accept-default-2026-12-15`, cut from fresh
-`origin/main` `a0df87b16` (which includes the welcome-back merge `e78ab37c4`).
-**Code commit:** `57622b115`. **Status:** branch work and proof done; landing is recorded on
-`docs/agent/team/LANDED.md` by the merge train. No ceiling, budget, gate or deploy file changed.
+`origin/main` `a0df87b16` (which includes the welcome-back merge `e78ab37c4`), merged with fresh
+`origin/main` `f0a48f41d` in `ed421c8d7`. **Code commit:** `57622b115`. **Status:** branch work and
+proof done on the merged tree; landing is recorded on `docs/agent/team/LANDED.md` by the merge
+train. No ceiling, budget, gate or deploy file changed.
 
 ### The request
 
@@ -114,7 +115,7 @@ Screenshots under `docs/agent/state/getting-started-defaults-2026-12-15/`:
   372 KiB (`index-CqTIb-TI.js`), precache 128 entries / 4,371 KiB, boot 25 chunks / 1,212 KiB.
 - `npm run verify:bundle-budget`: PASS for both keeper (base `/`) and dev preview (base `/A3-5/`).
 - `npm run verify:audit-budget -- --build`: PASS — all-modules build 137 chunks, 5,310 KiB against
-  the derived 5,651 KiB ceiling (340.6 KiB spare).
+  the derived 5,651 KiB ceiling (340.3 KiB spare).
 - `npm run verify:gates`: PASS after `npm run knowledge:write` refreshed the generated inventory.
 - `npm run audit:docs -- --check`: PASS.
 - `npm run verify:wire` and `npm run verify:wire-index`: run after the wire entry (see landing
@@ -122,19 +123,21 @@ Screenshots under `docs/agent/state/getting-started-defaults-2026-12-15/`:
 
 ### Room
 
-Keeper build, base `/`, on the fresh branch and merged tree. The entry chunk stays at
-**380,092 B** (**371.18 KiB**): before `index-BOlaeqxM.js` 380,092 B, after `index-CqTIb-TI.js`
-380,092 B. The unchanged ceiling is **380,928 B (372 KiB)**, so the measured room is **836 B**
-before and **836 B** after; this fix adds **0 B** to the entry chunk. (The earlier 891 B headroom
-was measured before another landed main change added 55 B to the entry.)
+Keeper build, base `/`, on the merged tree. The entry chunk is **379,713 B** (**370.81 KiB**):
+before this fix on the branch base `a0df87b16` it was `index-BOlaeqxM.js` 380,092 B; after merging
+fresh `origin/main` `f0a48f41d` it is `index-JVjkMvvn.js` 379,713 B. The unchanged ceiling is
+**380,928 B (372 KiB)**, so the measured room is **836 B** before and **1,215 B** after; this fix
+adds **0 B** to the entry chunk, and fresh main's own changes account for the 379 B difference. (The
+earlier 891 B headroom was measured before other landed main changes moved the entry.)
 
 The Getting Started route chunk moves from **21,382 B** (`GettingStartedScreen-Hd0u4zYQ.js`) to
-**22,092 B** (`GettingStartedScreen-2zmd47Ip.js`): **+710 B**, all inside the existing lazy route
+**22,092 B** (`GettingStartedScreen-Bh9RGM89.js`): **+710 B**, all inside the existing lazy route
 chunk, with no new chunk.
 
-- Chunk count stays **108** and static edges stay **630**; boot stays **25 chunks / 1,212 KiB**.
-- Precache stays at **128 entries**; the Vite build reports 4,368.36 KiB after (4,367.64 KiB before,
-  **+0.72 KiB**); `verify:chunks` reports 4,371 KiB after.
+- Chunk count stays **108** and static edges stay **630**; boot stays **25 chunks / 1,212 KiB** and
+  largest code chunk is 371 KiB (`index-JVjkMvvn.js`).
+- Precache stays at **128 entries**; `verify:chunks` reports 4,371 KiB on the merged tree (the Vite
+  build reports 4,368.77 KiB).
 - No ceiling, budget, gate or deploy file was changed.
 
 ### What waits, and next exact step
