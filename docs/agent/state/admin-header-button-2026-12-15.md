@@ -10,10 +10,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Code commits:** `9559966a1` (`fix(header): add admin-only Admin button beside Settings`),
 `501d4055c` (`fix(header): fit Admin button inside both bundle ceilings`), `8485340ea`
 (`fix(header): state the hit area on icon-only header buttons`), `049d2b936`
-(`fix(header): share header icon-button outline in CSS to fit dev boot`).
+(`fix(header): share header icon-button outline in CSS to fit dev boot`), `c50f00108`
+(`fix(header): drop redundant icon props and Settings span for boot room`).
 **Merged main:** `f0d197008` at `7be43a4c8`; `c05eef42c` at `6d969211f`; `8de7475e9` at
 `d329374b2` (fetched fresh again after the first queue was quarantined for the dev-preview boot
-budget); `43532b485` at `deb2d8289`.
+budget); `43532b485` at `deb2d8289`; `a0df87b16` at `61aa4c732`.
 
 ## PART 1 — FOR HUMANS
 
@@ -54,7 +55,7 @@ it is not just hidden by CSS — the whole component is stubbed out at build tim
   (`id: admin`, `modulePath: src/components/AdminHeaderButton`, `exportName: AdminHeaderButton`)
   and records `AdminScreen` as omitted.
 - No `AdminHeaderButton` chunk is emitted. On the final merged-tree keeper build
-  (`index-C6VOI1fh.js`, 379,729 B, built at `deb2d8289` from code commit `049d2b936`), the header
+  (`index-DR9doz5P.js`, 379,713 B, built at `61aa4c732` from code commit `c50f00108`), the header
   button's unique tooltip string `Admin — modules` is absent from the keeper entry chunk and
   from **every** keeper asset file; the `AdminHeaderButton` identifier is absent from the entry
   chunk. (The path name exists only in the module-omission metadata table, which is how the build
@@ -154,7 +155,8 @@ Keeper entry measurements (entry file hash moves with the compiled commit; bytes
 | First branch build at `9559966a1` | `index-BaFpVi7O.js` | 379,158 B | 1,770 B | **−75 B** vs its starting size |
 | Merged `f0d197008` build before byte-fit | `index-DOZosGQg.js` | 379,782 B | 1,146 B | other chats' main code +624 B |
 | Final merged tree at code commit `049d2b936` (built at `d329374b2`, main `8de7475e9`) | `index-Cw4J72r0.js` | 379,726 B | 1,202 B | under the unchanged ceiling; other chats' later landings account for the growth, while every header change here is byte-negative |
-| **Final merged tree after main `43532b485` at `deb2d8289`** | `index-C6VOI1fh.js` | **379,729 B** | **1,199 B** | under the unchanged ceiling; one more main merge added 3 B |
+| Merged tree after main `43532b485` at `deb2d8289` | `index-C6VOI1fh.js` | 379,729 B | 1,199 B | under the unchanged ceiling |
+| **Final merged tree after main `a0df87b16` at `61aa4c732`** | `index-DR9doz5P.js` | **379,713 B** | **1,215 B** | under the unchanged ceiling; latest header savings (redundant icon `aria-hidden` props and Settings span removed) freed 67 B of boot room |
 | Admin-on local preview build (not keeper) | `index-DZ4pgHAO.js` | 380,684 B | — | +958 B over final keeper |
 
 Fresh `origin/main` moved several times while this job was running: `efaa6fed6` → `f0d197008`
@@ -176,23 +178,26 @@ found the room in CSS instead of raising the ceiling:
 - `p-1` is the stated hit-area token `verify:a11y-targets` reads on icon-only controls; the fixed
   square sizes are unchanged. The icon's explicit `aria-hidden="true"` prop was dropped because
   Lucide already emits it by default; the measured DOM still has `aria-hidden="true"`.
-- The Settings button's two duplicate identical label spans became one, its route check and
-  label (`settingsOpen`, `settingsLabel`) are derived once instead of repeated, and the first
-  pass also shortened the tooltip to unique `Admin — modules`. Visible words, classes and boxes
-  did not change.
+- The Settings button's route check and label (`settingsOpen`, `settingsLabel`) are derived
+  once instead of repeated; its duplicate identical label spans were reduced and then the span
+  wrapper was removed entirely (the label renders as a direct text child). The first pass also
+  shortened the tooltip to unique `Admin — modules`. Visible words, classes and boxes did not
+  change.
 
 Final checks on the merged tree at `d329374b2` / code commit `049d2b936`:
 
-- Keeper entry **379,729 B**, **1,199 B room** under the unchanged 380,928 B ceiling; branch
+- Keeper entry **379,713 B**, **1,215 B room** under the unchanged 380,928 B ceiling; branch
   first build was **−75 B** vs the 379,233 B starting size and all later header edits only
-  reduced bytes.
-- `npm run verify:chunks` keeper: PASS — 108 chunks, 629 static edges, 0 distinct cycles, largest
-  code chunk 371 KiB (`index-C6VOI1fh.js`), precache 128 entries / 4363 KiB, boot 25 chunks /
+  reduced bytes. Latest room: removing the explicit `aria-hidden` prop from the Settings and
+  Help Lucide icons (their rendered DOM still has `aria-hidden="true"` by Lucide default) and
+  rendering the Settings label directly without a span freed 67 B of boot room.
+- `npm run verify:chunks` keeper: PASS — 108 chunks, 630 static edges, 0 distinct cycles, largest
+  code chunk 371 KiB (`index-DR9doz5P.js`), precache 128 entries / 4371 KiB, boot 25 chunks /
   1212 KiB.
 - `npm run verify:bundle-budget`: PASS in **both** directions. Dev preview: 115 chunks,
-  672 edges, largest 372 KiB (`index-BJCI5QF3.js`), precache 130 entries / 4369 KiB, boot
+  673 edges, largest 372 KiB (`index-Beplm417.js`), precache 130 entries / 4377 KiB, boot
   25 chunks / **1217 KiB** (inside the unchanged 1213 + 4 KiB ceiling). Keeper: 108 chunks,
-  629 edges, largest 371 KiB, precache 128 entries / 4363 KiB, boot 25 chunks / 1212 KiB.
+  630 edges, largest 371 KiB, precache 128 entries / 4371 KiB, boot 25 chunks / 1212 KiB.
 - Final merged-tree `dist/` absence proof: no header button tooltip or `AdminHeaderButton`
   identifier in the entry, no `Admin — modules` string in any asset, no `AdminHeaderButton`
   chunk, the admin stub applied (`dist/hidden-omitted.json`) and `AdminScreen` omitted.
@@ -200,8 +205,8 @@ Final checks on the merged tree at `d329374b2` / code commit `049d2b936`:
 ### Files touched
 
 - `src/components/AdminHeaderButton.tsx` (new)
-- `src/App.tsx` (import, header placement, one-span Settings label, `settingsOpen`/`settingsLabel`,
-  Help button shared CSS hook)
+- `src/App.tsx` (import, header placement, Settings label and route derived once, Help button
+  shared CSS hook, redundant icon `aria-hidden` props removed)
 - `src/index.css` (`.header-admin-button` / `.header-icon-button` shared rule)
 - `src/app/moduleHiderIds.ts` (`MODULE_MOUNTED_PANELS.admin` stub)
 - `src/app/adminModuleReference.ts` (admin hide note)
@@ -259,11 +264,11 @@ both builds. No phone, touch or screen reader was used.
 
 - `npx tsc --noEmit`: exit 0.
 - Focused tests (6 files): 154 passed on the final merged tree.
-- `npm run build` (keeper): exit 0; entry `index-C6VOI1fh.js`, 379,729 B; absence proof
+- `npm run build` (keeper): exit 0; entry `index-DR9doz5P.js`, 379,713 B; absence proof
   re-checked on this `dist/`.
 - `npm run verify:a11y-targets`: PASS (1261 controls scanned, 141 icon-only, all >= 24px).
-- `npm run verify:chunks`: PASS on the final merged tree (108 chunks, 629 edges, 0 cycles,
-  largest 371 KiB (`index-C6VOI1fh.js`), precache 128 entries / 4363 KiB, boot 25 chunks /
+- `npm run verify:chunks`: PASS on the final merged tree (108 chunks, 630 edges, 0 cycles,
+  largest 371 KiB (`index-DR9doz5P.js`), precache 128 entries / 4371 KiB, boot 25 chunks /
   1212 KiB).
 - `npm run verify:bundle-budget`: PASS for both the dev preview (base `/A3-5/`, boot 1217 KiB
   under its unchanged 1213 + 4 KiB ceiling) and the keeper (base `/`, boot 1212 KiB).
