@@ -957,6 +957,28 @@ export function isIosBrowser(): boolean {
   return isTraditionalIos || isIpadOsDesktopUa;
 }
 
+/** True for an Android browser with a menu install path, excluding WebViews and in-app browsers. */
+export function isAndroidBrowser(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  if (!/android/i.test(ua)) return false;
+  if (/;\s*wv\)/i.test(ua)) return false;
+  return !/\b(FBAN|FBAV|FB_IAB|Instagram|Line|MicroMessenger|Twitter|Snapchat|TikTok|BytedanceWebview|Pinterest)\b/i.test(
+    ua
+  );
+}
+
+/** True when the shell should show the install reminder; Android with no prompt still gets the menu route. */
+export function shouldShowInstallReminder(
+  hasNativeBridge: boolean,
+  isInstalled: boolean,
+  canPromptInstall: boolean,
+  isIos: boolean,
+  isAndroid = isAndroidBrowser()
+): boolean {
+  return !hasNativeBridge && !isInstalled && (canPromptInstall || isIos || isAndroid);
+}
+
 /** True when running as an installed standalone PWA. */
 export function isStandalonePwa(): boolean {
   if (typeof window === 'undefined') return false;
