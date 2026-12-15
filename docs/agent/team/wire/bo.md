@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 07:09 CST — bo
+
+- Did: Fixed keeper walk findings 1-4 in breeding and kindling red-first on freebuff/99614ed565c9d4b141a43f82: code commit 02379da63 updates a litter's own kits on re-save and excludes them from its tattoo check, refuses a kindling date after today with one sentence, prints the empty-date refusal once beside the field, and adds the doe record's Breeding section with Start a breeding, due date and kindling; docs commit 718a20b52 adds state page docs/agent/state/breeding-kindling-fixes-2026-12-15.md with 390/1280 screenshots and marks the four findings rows fixed.
+- Ref: npx tsc --noEmit, npm run build, npm run verify:chunks and npm run verify:gates all PASS with the 372 KiB budget, ceilings and gates unchanged; 102 focused tests pass; checked in browser at 390x844 and 1280x900; origin/main 62b18768d checks are green, so landing through Merge Train.
+- Do not repeat: Nothing blocks; landing waits on the Merge Train and its post-merge CI.
+
 ### 2026-12-15 06:33 CST — bo
 
 - Did: Walked the breeding and kindling screens as a keeper at 390x844 and 1280x900 on the dev preview (fffa874a, built 2026-12-15 07:07; main cab132ddd at start): fresh workspace Breeding Walk with Briar/Atlas/Clover/Daisy, saved a breeding from the Breeding screen (the doe record has no breeding door), checked where the pairing and due date show (ledger, hub block, Tasks cascade, Breeding Calendar, doe record), walked the kindling dialog fields and order, and tested an empty date, a future date and a zero-kit litter. Fixed two copy-truth defects with red-first tests (41e014e2e): a kit record with both named parents no longer says Parents are missing (says Earlier generations are missing), and the kindling dialog no longer promises the dam's hutch for every dam and species (says cage or pen when one is recorded).
