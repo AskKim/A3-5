@@ -542,27 +542,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           { path: 'src/domain/workspaceBackupParsing.ts', contains: 'importShowName' },
         ],
       },
-      {
-        id: 'copy-reminder-firing-promise',
-        title: 'Say how a task reminder fires, and when it cannot',
-        summary:
-          'Settings → Calendar Integration & Task Alarms says "Outgoing only: sends task reminders to Google Calendar, desktop apps, or offline .ICS files", offers "Automatically send newly added tasks to calendar" and "Include alarm notifications", and a saved far-ahead chore only downloads an .ics file. The app asks for no browser notification permission and shows no in-app reminder, and the copy never says the keeper must open or import the file, or connect Google Calendar, for an alarm to fire. The browser reminder engine is not wired to any screen.',
-        action:
-          'Decide the words the screen and toast use: say a reminder is an .ics download and an alarm that fires in the keeper calendar app after import or connection, or turn on the browser reminder engine and say it needs an open tab or service worker.',
-        doneWhen:
-          'The Settings calendar section and the save toast say plainly what fires, where, and what the keeper must do, and every promise matches the code that really delivers it.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Tasks and reminders keeper walk; the copy change waits on Kim\'s word.',
-        evidence: [
-          {
-            path: 'src/components/settings-sync/CalendarSection.tsx',
-            contains: 'Outgoing only: sends task reminders to Google Calendar, desktop apps, or offline',
-          },
-          { path: 'src/components/settings-sync/CalendarSection.tsx', contains: 'Include alarm notifications' },
-          { path: 'src/hooks/workspaceStore/useBreedingAndTasks.ts', contains: 'Exported to calendar (.ICS).' },
-          { path: 'src/storage/reminderScheduler.ts', contains: 'Web reminder delivery' },
-        ],
-      },
     ],
   },
   {

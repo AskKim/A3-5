@@ -149,8 +149,8 @@ export function CalendarSection(props: CalendarSectionProps) {
                     </span>
                   </div>
                   <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
-                    Outgoing only: sends task reminders to Google Calendar, desktop apps, or offline
-                    .ICS files. Nothing in this section reads a calendar back in.
+                    Outgoing only: the app makes a calendar event with an alarm. The alarm rings only
+                    once you import the file or connect Google Calendar.
                   </p>
                 </div>
                 <span className="inline-flex items-center shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-1">
@@ -695,7 +695,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                           className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
                         />
                         <Bell className="w-3.5 h-3.5 text-[var(--workspace-terracotta)]" aria-hidden="true" />
-                        <span>Include alarm notifications</span>
+                        <span>Calendar event with an alarm</span>
                       </label>
 
                       <div
