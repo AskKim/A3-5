@@ -82,17 +82,43 @@ describe('installImportedSnapshot', () => {
     expect(calls[1]).toBe('safety:Pre-test safety snapshot');
   });
 
-  it('strips backup bookkeeping from the installed settings', async () => {
+  it('strips backup bookkeeping from the installed settings and records the restore', async () => {
     const incoming = snapshotWith([makeAnimal('b1')]);
     incoming.settings.lastBackupMeta = { exportedAt: 'x' } as never;
+    incoming.settings.lastRestoreMeta = {
+      restoredAtIso: '2020-01-01T00:00:00.000Z',
+      format: 'zip',
+    };
     incoming.settings.backupReminderSnoozedUntilMs = 123;
     const { ports, replaced } = makePorts();
 
-    await installImportedSnapshot(ports, { mode: 'replace', incoming, safetyNote: 'note' });
+    await installImportedSnapshot(ports, {
+      mode: 'replace',
+      incoming,
+      safetyNote: 'note',
+      restore: { fileName: 'herd.zip', format: 'zip' },
+    });
 
     expect(replaced[0].settings.lastBackupMeta).toBeUndefined();
     expect(replaced[0].settings.backupReminderSnoozedUntilMs).toBeUndefined();
+    expect(replaced[0].settings.lastRestoreMeta).toMatchObject({
+      fileName: 'herd.zip',
+      format: 'zip',
+    });
+    expect(replaced[0].settings.lastRestoreMeta?.restoredAtIso).not.toBe(
+      '2020-01-01T00:00:00.000Z'
+    );
     expect(replaced[0].settings.workspaceName).toBe(incoming.settings.workspaceName);
+  });
+
+  it('does not record a restore when it merges into the workspace', async () => {
+    const { ports, replaced } = makePorts();
+    await installImportedSnapshot(ports, {
+      mode: 'merge',
+      incoming: snapshotWith([makeAnimal('a2')]),
+      safetyNote: 'note',
+    });
+    expect(replaced[0].settings.lastRestoreMeta).toBeUndefined();
   });
 
   it('skips the safety snapshot when the live workspace is empty', async () => {

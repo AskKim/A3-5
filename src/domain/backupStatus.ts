@@ -30,6 +30,41 @@ export interface LastBackupMeta {
   contentFingerprint?: string;
 }
 
+/** What the keeper restored last, so the status never says "Never exported" after a restore. */
+export interface LastRestoreMeta {
+  restoredAtIso: string;
+  fileName?: string;
+  format?: 'zip' | 'sqlite' | 'json';
+}
+
+/** Stamps a restore; the file name and format stay off when the app does not know them. */
+export function buildRestoreMeta(source?: {
+  fileName?: string;
+  format?: 'zip' | 'sqlite' | 'json';
+}): LastRestoreMeta {
+  return {
+    restoredAtIso: new Date(nowEpochMs()).toISOString(),
+    ...(source?.fileName ? { fileName: source.fileName } : {}),
+    ...(source?.format ? { format: source.format } : {}),
+  };
+}
+
+/** Strips the old backup and reminder bookkeeping and records the restore that replaced it. */
+export function stripRestoredBackupBookkeeping(
+  snapshot: WorkspaceSnapshot,
+  restore?: LastRestoreMeta
+): WorkspaceSnapshot {
+  return {
+    ...snapshot,
+    settings: {
+      ...snapshot.settings,
+      lastBackupMeta: undefined,
+      lastRestoreMeta: restore,
+      backupReminderSnoozedUntilMs: undefined,
+    },
+  };
+}
+
 type BackupHealthLevel =
   | 'up_to_date'
   | 'changes_pending'
@@ -218,6 +253,7 @@ const BOOKKEEPING_KEYS = new Set(['updatedAt', 'createdAt', '_rev']);
 /** Settings fields that move on their own (the reminder bookkeeping) and must not count as data. */
 const SETTINGS_BOOKKEEPING_KEYS = new Set([
   'lastBackupMeta',
+  'lastRestoreMeta',
   'backupReminderSnoozedUntilMs',
   'updatedAt',
 ]);
@@ -357,26 +393,53 @@ export function evaluateBackupStatus(
 
   const exportMs = lastBackup ? new Date(lastBackup.exportedAtIso).getTime() : NaN;
   const hasValidLastBackup = Boolean(lastBackup && !Number.isNaN(exportMs));
+  const restoreMeta = snapshot.settings.lastRestoreMeta;
+  const restoreMs = restoreMeta ? new Date(restoreMeta.restoredAtIso).getTime() : NaN;
+  const hasValidRestore = Boolean(
+    !hasValidLastBackup && restoreMeta && !Number.isNaN(restoreMs)
+  );
+  const restoredFromFile = Boolean(
+    hasValidRestore && (restoreMeta!.fileName || restoreMeta!.format)
+  );
+  const referenceMs = hasValidLastBackup ? exportMs : hasValidRestore ? restoreMs : NaN;
 
-  const ageDays = hasValidLastBackup
-    ? Math.max(0, (nowMs - exportMs) / (1000 * 60 * 60 * 24))
+  const ageDays = Number.isFinite(referenceMs)
+    ? Math.max(0, (nowMs - referenceMs) / (1000 * 60 * 60 * 24))
     : null;
 
   // The export's own settings write lands seconds after `exportedAtIso`, so only a record newer
   // than the export plus `BACKUP_EXPORT_GRACE_MS` counts as a pending change. When the backup
   // carries a content fingerprint, that wins: equal data means no banner, whatever the clock says.
-  const hasChangesSinceBackup = Boolean(
-    hasValidLastBackup &&
-      (lastBackup!.contentFingerprint
-        ? lastBackup!.contentFingerprint !== computeBackupContentFingerprint(snapshot)
-        : recordIsNewerThanExport(latestRecordUpdatedAt, lastBackup!.exportedAtIso, nowMs))
-  );
+  const hasChangesSinceBackup =
+    Boolean(
+      hasValidLastBackup &&
+        (lastBackup!.contentFingerprint
+          ? lastBackup!.contentFingerprint !== computeBackupContentFingerprint(snapshot)
+          : recordIsNewerThanExport(latestRecordUpdatedAt, lastBackup!.exportedAtIso, nowMs))
+    ) ||
+    Boolean(
+      hasValidRestore &&
+        restoredFromFile &&
+        recordIsNewerThanExport(latestRecordUpdatedAt, restoreMeta!.restoredAtIso, nowMs)
+    );
+
+  const restoreLabel = hasValidRestore
+    ? restoreMeta!.fileName
+      ? `Restored from ${restoreMeta!.fileName}`
+      : restoreMeta!.format
+      ? `Restored ${formatLocalDateTimeReadable(restoreMeta!.restoredAtIso)} (.${restoreMeta!.format.toUpperCase()})`
+      : `Restored from local snapshot ${formatLocalDateTimeReadable(restoreMeta!.restoredAtIso)}`
+    : '';
 
   const lastExportLabel = hasValidLastBackup
     ? `${formatLocalDateTimeReadable(lastBackup!.exportedAtIso)} (.${lastBackup!.format.toUpperCase()})`
+    : hasValidRestore
+    ? restoreLabel
     : 'Never exported';
   const lastExportRelative = hasValidLastBackup
     ? formatRelativeBackupAge(lastBackup!.exportedAtIso, nowMs)
+    : hasValidRestore
+    ? formatRelativeBackupAge(restoreMeta!.restoredAtIso, nowMs)
     : '';
 
   let level: BackupHealthLevel = 'up_to_date';
@@ -385,7 +448,32 @@ export function evaluateBackupStatus(
     ? `Your latest workspace edits are covered by your ${lastExportLabel} export.`
     : 'No local backup file has been saved yet.';
 
-  if (!hasValidLastBackup) {
+  if (hasValidRestore) {
+    if (!restoredFromFile) {
+      level = 'never_backed_up';
+      headline = 'Restored from a local snapshot';
+      detail =
+        'No external backup has been exported yet. Download a complete .ZIP backup (Settings → Backup, Sync, Install & Shortcuts) to safeguard your records, SQLite database, and images.';
+    } else if (hasChangesSinceBackup && ageDays !== null && ageDays >= overdueDaysThreshold) {
+      level = 'overdue';
+      const wholeDays = Math.floor(ageDays);
+      headline = `Backup is ${wholeDays} day${wholeDays === 1 ? '' : 's'} old with new edits`;
+      detail = `Your backup was restored ${wholeDays} day${wholeDays === 1 ? '' : 's'} ago, and records were updated ${latestChangeLabel}.`;
+    } else if (hasChangesSinceBackup) {
+      level = 'changes_pending';
+      headline = 'New changes since your last backup';
+      detail = `Records updated ${latestChangeLabel} after your restore.`;
+    } else if (ageDays !== null && ageDays >= overdueDaysThreshold) {
+      level = 'overdue';
+      const wholeDays = Math.floor(ageDays);
+      headline = `Restored backup is ${wholeDays} day${wholeDays === 1 ? '' : 's'} old`;
+      detail = 'Download a fresh .ZIP snapshot periodically for extra peace of mind.';
+    } else {
+      level = 'up_to_date';
+      headline = 'Backup restored';
+      detail = `Your workspace matches the backup restored ${formatLocalDateTimeReadable(restoreMeta!.restoredAtIso)}.`;
+    }
+  } else if (!hasValidLastBackup) {
     level = 'never_backed_up';
     headline = 'No external backup exported yet';
     detail =
