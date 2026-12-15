@@ -51,9 +51,16 @@ Search** button.
 
 - `npx vitest run src/components/__tests__/herdScreenBulkAndFilters.render.test.tsx` — 27/27 pass.
 - `npx tsc --noEmit` — clean.
-- Size: `npm run build` then `npm run verify:chunks` — PASS, largest code chunk `index-CV6USeLR.js`
-  380,777 B = 371.85 KiB against the 372 KiB (380,928 B) ceiling, 151 B of room left. No budget,
-  ceiling or gate file was touched.
+- Size: the change does not reach the keeper entry chunk. `npm run build` then `npm run verify:chunks`
+  — PASS. The entry chunk is `index-V84Xtwc_.js`, 380,777 B = 371.85 KiB, unchanged (same bytes as a
+  build of `origin/main` sources), so the 151 B against the 372 KiB ceiling is still there. The bytes
+  land in the lazy herd route chunk, `HerdScreen-sxKo_9N-.js`, 131,240 B against 131,092 B on the same
+  build with `origin/main`'s two files — 148 B. Precache 130 entries / 4,380 KiB of 4,488 KiB; boot 26
+  chunks / 1,189 KiB of 1,213. No budget, ceiling or gate file was touched.
+- `npm run verify:gates` — PASS (54 gates). It was red first on `audit:docs` (this page needed its
+  `docs/README.md` row, now added), `verify:knowledge-base` (its line counts follow the source, so
+  `npm run knowledge:write` re-recorded them) and `verify:agent-config` (no rules receipt in a fresh
+  sandbox: `npm run rules:load`).
 
 ### The look
 
