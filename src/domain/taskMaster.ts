@@ -405,6 +405,11 @@ export function isBirthCheckTask(task: Pick<WorkspaceTask, 'category' | 'linkedB
   return Boolean(task.linkedBreedingId) && task.category === 'Birth Check';
 }
 
+/** Returns true when a task is a breeding-linked Weaning checkoff task. */
+export function isWeaningTask(task: Pick<WorkspaceTask, 'category' | 'linkedBreedingId'>): boolean {
+  return Boolean(task.linkedBreedingId) && task.category === 'Weaning';
+}
+
 /**
  * Returns uncompleted downstream nestbox, birth-check, weaning, rebreed, and before/after-birth
  * milestone tasks linked to `breedingId` that should be cleared when a breeding is marked `Missed`/Open.

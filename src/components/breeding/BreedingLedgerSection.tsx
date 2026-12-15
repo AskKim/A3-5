@@ -11,6 +11,7 @@
 
 import { FileText, Loader2, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
+import { listBreedingLitterKits } from '../../domain/animalConflicts';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import {
   BREEDING_STATUSES,
@@ -24,6 +25,8 @@ import type { BreedingBindings } from './useBreedingBindings';
 
 export type BreedingLedgerSectionProps = Pick<
   BreedingBindings,
+  | 'addWeanedKitsToHerd'
+  | 'animals'
   | 'bredDateIso'
   | 'breedingVirtual'
   | 'breedings'
@@ -45,11 +48,13 @@ export type BreedingLedgerSectionProps = Pick<
   | 'speciesProfile'
   | 'stalePostBirthByBreedingId'
   | 'status'
+  | 'weanedKitBusyId'
+  | 'weanedKitsResultByBreedingId'
   | 'windowedBreedings'
->;
+> & { onGoToHerd?: () => void };
 
 export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
-  const { bredDateIso, breedingVirtual, breedings, filteredBreedings, ledgerQuery, ledgerStatusFilter, notes, onDeleteBreeding, onRecalculatePostBirthTasks, openOutcomeModal, pendingDeleteBreedingId, recalcTasksLock, resolvedCurrency, serviceFeeDirection, setBreedingCertPreview, setLedgerQuery, setLedgerStatusFilter, setPendingDeleteBreedingId, speciesProfile, stalePostBirthByBreedingId, status, windowedBreedings } = props;
+  const { addWeanedKitsToHerd, animals, bredDateIso, breedingVirtual, breedings, filteredBreedings, ledgerQuery, ledgerStatusFilter, notes, onDeleteBreeding, onGoToHerd, onRecalculatePostBirthTasks, openOutcomeModal, pendingDeleteBreedingId, recalcTasksLock, resolvedCurrency, serviceFeeDirection, setBreedingCertPreview, setLedgerQuery, setLedgerStatusFilter, setPendingDeleteBreedingId, speciesProfile, stalePostBirthByBreedingId, status, weanedKitBusyId, weanedKitsResultByBreedingId, windowedBreedings } = props;
   return (
     <>
     {/* Species Breeding & Litter History Ledger */}
@@ -142,6 +147,10 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
             <div className="divide-y divide-[var(--workspace-border)]">
               {windowedBreedings.map((b, localIdx) => {
                 const rowIndex = breedingVirtual.windowRange.startIndex + localIdx;
+                const existingKits = listBreedingLitterKits(b, animals);
+                const weanedTarget = Math.min(16, Math.max(0, Math.round(b.weanedCount || 0)));
+                const missingKits = Math.max(0, weanedTarget - existingKits.length);
+                const weanedResult = weanedKitsResultByBreedingId[b.id];
                 return (
                   <div
                     key={b.id}
@@ -171,11 +180,14 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                         {b.actualBirthDateIso
                           ? ` · ${speciesProfile.birthEventLabel}: ${formatReadableDate(b.actualBirthDateIso)}`
                           : ''}
-                        {b.weanedDateIso
-                          ? ` · Weaned: ${formatReadableDate(b.weanedDateIso)}`
-                          : ''}
-                        {b.liveCount > 0 || b.stillbornCount > 0
+                        {b.liveCount > 0 ||
+                        b.stillbornCount > 0 ||
+                        b.weanedCount > 0 ||
+                        Boolean(b.weanedDateIso)
                           ? ` · ${b.liveCount} live / ${b.stillbornCount} stillborn / ${b.weanedCount} weaned`
+                          : ''}
+                        {b.weanedDateIso
+                          ? ` · Weaned ${formatReadableDate(b.weanedDateIso)}`
                           : ''}
                         {(b.serviceFeeCents ?? 0) > 0 &&
                         b.serviceFeeDirection &&
@@ -184,6 +196,53 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                           : ''}
                       </div>
                       {b.notes && <div className="text-xs text-[var(--workspace-muted)]">{b.notes}</div>}
+                      {b.weanedCount > 0 && (
+                        <div className="space-y-2 pt-1">
+                          {existingKits.length > 0 && (
+                            <div className="text-[11px] text-[var(--workspace-muted)]">
+                              {existingKits.length} kit record{existingKits.length === 1 ? '' : 's'}{' '}
+                              already in the herd
+                              {existingKits.length > weanedTarget
+                                ? ' — kept, nothing deleted'
+                                : ''}
+                              .
+                            </div>
+                          )}
+                          {missingKits > 0 && (
+                            <button
+                              type="button"
+                              disabled={weanedKitBusyId === b.id}
+                              onClick={() => void addWeanedKitsToHerd(b)}
+                              className="min-h-[44px] max-w-full px-3.5 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
+                            >
+                              {weanedKitBusyId === b.id && (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                              )}
+                              Add weaned kits to the herd
+                            </button>
+                          )}
+                          {weanedResult && (
+                            <div
+                              role="status"
+                              className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-sage)]/50 bg-[var(--workspace-sage-tint)] px-3 py-2 text-xs text-[var(--workspace-ink)]"
+                            >
+                              <span>
+                                Added {weanedResult.added} weaned kit
+                                {weanedResult.added === 1 ? '' : 's'} to the herd.
+                              </span>
+                              {onGoToHerd && (
+                                <button
+                                  type="button"
+                                  onClick={onGoToHerd}
+                                  className="min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-surface)] text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 whitespace-nowrap"
+                                >
+                                  Go to the Herd page
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 max-w-full">
