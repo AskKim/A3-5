@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 04:19 CST — bo
+
+- Did: Viewed the cold-store hub at 390x844 and 1280x900, offloaded Flint with one photo and care log, exported the complete ZIP and JSON, and restored each into a clean profile: same id, ARBA-501, Sold status, photo and care log, and Cold store (0) after both. Fixed the hub totals and singular counts found on screen.
+- Ref: Ref: commit 85a168838; 8 focused suites / 169 tests, npx tsc --noEmit, npm run build, npm run verify:chunks, npm run verify:gates and npm run audit:docs -- --check all pass; screenshots under docs/agent/state/backup-cold-store-export-2026-12-15/.
+- Do not repeat: Do not repeat: do not leave cold-store animals and photos out of the hub totals, and do not write 1 animals or 1 photos; land only after the main tip and its CI are green.
+
 ### 2026-12-15 03:01 CST — bo
 
 - Did: Viewed the restore preview in the chat browser at 390x844 and 1280x900: Shows tile with count 1 and with No shows, and the replace warning naming Willow (NZR-504) while keeping the count.
