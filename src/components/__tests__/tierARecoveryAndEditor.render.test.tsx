@@ -133,6 +133,36 @@ describe('WipedStorageRecoveryModal', () => {
     await waitFor(() => expect(onRestoreLatestOpfs).toHaveBeenCalledTimes(1));
   });
 
+  it('shows no prior-record count when the old marker is all that survived', () => {
+    // defect-restore-prompt-stale-count: the prior-use marker outlives cleared site data, so it is
+    // not proof that any record is still readable. With no vault backup and no snapshot, the card
+    // must not print a number taken from that marker.
+    render(
+      <WipedStorageRecoveryModal
+        context={{
+          detected: true,
+          reason: 'sentinel',
+          sentinel: {
+            workspaceName: 'Willow Warrening',
+            animalCount: 20000,
+            nonTestingCount: 20000,
+            lastSeenIso: '2026-11-27T00:00:00.000Z',
+          },
+          latestOpfsBackup: null,
+          opfsBackupsCount: 0,
+          opfsColdCount: 0,
+          rollingBackupsCount: 0,
+        }}
+        {...baseProps}
+      />
+    );
+
+    expect(screen.getByText(/Browser Storage Cleared/i)).toBeTruthy();
+    expect(screen.getByText(/Willow Warrening/)).toBeTruthy();
+    expect(screen.queryByText(/prior records/i)).toBeNull();
+    expect(screen.queryByText(/20000/)).toBeNull();
+  });
+
   it('surfaces a restore failure as an alert instead of silently closing', async () => {
     const onRestoreLatestOpfs = vi.fn(async () => {
       throw new Error('Checksum mismatch on vault envelope');

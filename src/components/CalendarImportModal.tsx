@@ -23,6 +23,10 @@
  * The dialog never touches storage itself. Writing the pairings is an injected callback prop
  * (`onCreateBreedings`), and only rows the keeper confirmed are handed to it — a suggestion nobody
  * confirmed can never become a record. Without that prop the review stays read-only.
+ *
+ * The header states the scope: only a title shaped like `RAB - bred Buck x Dam` becomes a breeding
+ * record, and a dated title that is not a pairing (a chore, a vet visit) is left unread and never
+ * becomes a task. `notice` is the one-off sentence a caller shows when there is nothing to review.
  */
 import { useEffect, useMemo, useState } from 'react';
 import type {
@@ -101,6 +105,11 @@ interface CalendarImportModalProps {
    * skipped by the write, so an import never doubles one the keeper already has.
    */
   tasks?: WorkspaceTask[];
+  /**
+   * A sentence to show at the top when there is nothing to review yet — the Settings sample in a
+   * workspace that cannot match anything names the missing species code and where to set it.
+   */
+  notice?: string;
 }
 
 interface ManualPick {
@@ -124,6 +133,7 @@ export function CalendarImportModal({
   initialEvents,
   onCreateBreedings,
   tasks = [],
+  notice,
 }: CalendarImportModalProps) {
   // One matcher for both sources: a VEVENT and a fetched account entry become the same review row,
   // so a spelling the `.ics` path understands is understood here too.
@@ -376,8 +386,10 @@ export function CalendarImportModal({
               Import from a calendar file
             </h2>
             <p className="text-[11px] text-[var(--workspace-muted)] mt-1 leading-relaxed">
-              Entries look like <code>RAB - bred Buck x Dam</code>. Nothing is written to your records
-              here — this is the review of what matched.
+              Only titles shaped like <code>RAB - bred Buck x Dam</code> can become breeding records.
+              Other dated titles — chores such as <code>Palpation Check: …</code>, vet visits — stay
+              unread for now and are not imported as tasks. Nothing is written to your records here:
+              this is the review of what matched.
             </p>
           </div>
           <button
@@ -388,6 +400,15 @@ export function CalendarImportModal({
             Close
           </button>
         </div>
+
+        {notice && (
+          <p
+            role="status"
+            className="rounded-xl border border-[var(--workspace-terracotta)]/40 bg-[var(--workspace-canvas)] p-3 text-[11px] leading-relaxed text-[var(--workspace-ink)]"
+          >
+            {notice}
+          </p>
+        )}
 
         <label className="block text-[11px] font-semibold text-[var(--workspace-ink)]" htmlFor="calendar-import-file">
           Calendar file (.ics)

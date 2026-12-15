@@ -57,6 +57,7 @@ export type CalendarSectionProps = Pick<
   | 'baseId'
   | 'calendarImport'
   | 'calendarImportEvents'
+  | 'calendarImportNotice'
   | 'calendarImportOpen'
   | 'calendarImportSample'
   | 'calendarSync'
@@ -95,7 +96,7 @@ export type CalendarSectionProps = Pick<
 >;
 
 export function CalendarSection(props: CalendarSectionProps) {
-  const { activeSpeciesName, applyGoogleTokenDraft, baseId, calendarImport, calendarImportEvents, calendarImportOpen, calendarImportSample, calendarSync, connectGoogleCalendarNow, googleAuthConnected, googleCalendars, googleEvents, googleEventsBusy, googleEventsError, googleSyncBusy, googleTokenDraft, googleUserEmail, onDisconnectGoogleCalendar, onCreateCalendarBreedings, onExportTasksToCalendar, onRefreshGoogleCalendars, onUpdateSettings, openCalendarImport, openDatedTasks, readUpcomingGoogleEvents, reviewGoogleCalendarEvents, selectedAlarmOffsets, setCalendarImportEvents, setCalendarImportOpen, setCalendarImportSample, setGoogleTokenDraft, shippedGoogleClientId, snapshot, speciesProfiles, startSampleCalendarImport, subunitOpen, toggleAlarmOffset, toggleSubunit, updateCalendarImport, updateCalendarSync } = props;
+  const { activeSpeciesName, applyGoogleTokenDraft, baseId, calendarImport, calendarImportEvents, calendarImportNotice, calendarImportOpen, calendarImportSample, calendarSync, connectGoogleCalendarNow, googleAuthConnected, googleCalendars, googleEvents, googleEventsBusy, googleEventsError, googleSyncBusy, googleTokenDraft, googleUserEmail, onDisconnectGoogleCalendar, onCreateCalendarBreedings, onExportTasksToCalendar, onRefreshGoogleCalendars, onUpdateSettings, openCalendarImport, openDatedTasks, readUpcomingGoogleEvents, reviewGoogleCalendarEvents, selectedAlarmOffsets, setCalendarImportEvents, setCalendarImportOpen, setCalendarImportSample, setGoogleTokenDraft, shippedGoogleClientId, snapshot, speciesProfiles, startSampleCalendarImport, subunitOpen, toggleAlarmOffset, toggleSubunit, updateCalendarImport, updateCalendarSync } = props;
 
   // The species the herd actually holds: a workspace keeps every preset in its profiles, so the
   // profiles alone would never look like one species and the picker would never pre-pick.
@@ -132,6 +133,9 @@ export function CalendarSection(props: CalendarSectionProps) {
                     >
                       <CalendarPlus className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                       <span>Calendar Integration &amp; Task Alarms</span>
+                      <span className="font-mono text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]">
+                        Outgoing
+                      </span>
                     </h2>
                     <span className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">
                       {calendarSync.reminderTimeLocal} ·{' '}
@@ -141,7 +145,8 @@ export function CalendarSection(props: CalendarSectionProps) {
                     </span>
                   </div>
                   <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
-                    Sync task reminders to Google Calendar, desktop apps, or offline .ICS files
+                    Outgoing only: sends task reminders to Google Calendar, desktop apps, or offline
+                    .ICS files. Nothing in this section reads a calendar back in.
                   </p>
                 </div>
                 <span className="inline-flex items-center shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-1">
@@ -210,10 +215,26 @@ export function CalendarSection(props: CalendarSectionProps) {
                         </label>
                       ))}
                     </div>
+                  </div>
 
-                    <div className="mt-2 p-3.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2.5">
+                  {/* Reading a calendar back in is its own job, with its own heading: the card above
+                      only sends chores out, and a keeper looking for the import found it there. */}
+                  <div className="p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs">
+                    <div className="font-semibold text-[var(--workspace-ink)]">
+                      Calendar import &mdash; incoming
+                    </div>
+                    <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+                      Reads pairings from a calendar file into your herd. Only titles shaped like{' '}
+                      <code>RAB - bred Buck x Dam</code> become breeding records; other dated titles,
+                      such as chores and vet visits, stay unread for now.
+                    </p>
+                    <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+                      To get a file out of Google Calendar: open Google Calendar settings → Export and
+                      download the zip of .ics files. Google Tasks are not in that zip.
+                    </p>
+                    <div className="space-y-2">
                       <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">
-                        Calendar import matching
+                        Matching
                       </div>
                       <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
                         Each species code is set on its own species page, beside the name. This is only
@@ -309,7 +330,8 @@ export function CalendarSection(props: CalendarSectionProps) {
                           Loads a small sample calendar built from your own herd — one pairing that
                           matches, one misspelt name, one entry under an unknown code and one that is
                           not a pairing — so you can walk the whole review without a file. Nothing is
-                          saved.
+                          saved. It needs an animal in the herd and a species code assigned, so it can
+                          match something.
                         </p>
                         <button
                           type="button"
@@ -328,6 +350,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                         setCalendarImportSample(undefined);
                         setCalendarImportEvents(undefined);
                       }}
+                      notice={calendarImportNotice}
                       speciesProfiles={speciesProfiles}
                       animals={snapshot.animals}
                       settings={calendarImport}
