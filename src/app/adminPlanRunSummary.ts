@@ -149,7 +149,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "An empty pedigree says where a parent is set, and the ARBA blocker heading says what it blocks instead of reading as an error.",
     targetRelease: null,
     blockedByMilestone: false,
-    openSteps: 2,
+    openSteps: 0,
     claimedBy: "cf6e1b0",
     claimState: "claimed",
   },
