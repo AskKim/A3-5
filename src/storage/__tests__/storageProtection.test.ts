@@ -34,6 +34,7 @@ import {
   getConnectivitySnapshot,
   getEffectiveOnlineStatus,
   getRecordedClockSkewMs,
+  isAndroidBrowser,
   isIosBrowser,
   isStandalonePwa,
   listRollingSnapshotBackups,
@@ -319,6 +320,26 @@ describe('install state detection', () => {
     expect(isIosBrowser()).toBe(true);
     setNavigatorPlatform('MacIntel', 0);
     expect(isIosBrowser()).toBe(false);
+  });
+
+  it('detects an Android browser but not WebViews or in-app browsers', () => {
+    setNavigatorUserAgent(
+      'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'
+    );
+    expect(isAndroidBrowser()).toBe(true);
+
+    setNavigatorUserAgent(
+      'Mozilla/5.0 (Linux; Android 14; Pixel 8; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36'
+    );
+    expect(isAndroidBrowser()).toBe(false);
+
+    setNavigatorUserAgent(
+      'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 FBAN/FB4A'
+    );
+    expect(isAndroidBrowser()).toBe(false);
+
+    setNavigatorUserAgent('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36');
+    expect(isAndroidBrowser()).toBe(false);
   });
 
   it('reads the legacy standalone flag and the display-mode query', () => {
