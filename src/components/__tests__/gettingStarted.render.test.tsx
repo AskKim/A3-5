@@ -9,6 +9,11 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildEmptyShellSnapshot } from '../../domain/models';
+import type { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
+import {
+  detectCurrentBrowserCompatibility,
+  detectCurrentDeviceCapability,
+} from '../../storage/deviceCapabilityDetector';
 import {
   FIRST_RUN_CLEAR_NOTICE,
   GettingStartedScreen,
@@ -25,6 +30,7 @@ function renderScreen(
     onComplete?: CompleteFn & ReturnType<typeof vi.fn>;
     onOpenImport?: () => void;
     errorMessage?: string | null;
+    deviceCapability?: DeviceCapabilityController;
   } = {}
 ) {
   const onComplete: CompleteFn & ReturnType<typeof vi.fn> =
@@ -34,11 +40,35 @@ function renderScreen(
     <GettingStartedScreen
       snapshot={buildEmptyShellSnapshot()}
       errorMessage={overrides.errorMessage}
+      deviceCapability={overrides.deviceCapability}
       onComplete={onComplete}
       onOpenImport={onOpenImport}
     />
   );
   return { onComplete, onOpenImport };
+}
+
+function capabilityWithBudget(maxRecommendedRecords: number): DeviceCapabilityController {
+  const assessment = detectCurrentDeviceCapability();
+  return {
+    assessment: {
+      ...assessment,
+      tier: 1,
+      definition: { ...assessment.definition, maxRecommendedRecords, tier: 1 },
+    },
+    browserCompatibility: detectCurrentBrowserCompatibility(assessment),
+    homeDismissed: false,
+    settingsDismissed: false,
+    homeVisible: true,
+    settingsVisible: true,
+    canCloseOnHome: true,
+    canCloseInSettings: true,
+    dismissOnHome: vi.fn(),
+    reopenOnHome: vi.fn(),
+    dismissInSettings: vi.fn(),
+    reopenInSettings: vi.fn(),
+    refreshDetection: vi.fn(),
+  };
 }
 
 beforeEach(() => {
@@ -310,5 +340,174 @@ describe('GettingStartedScreen', () => {
       })
     );
     expect(onOpenImport).toHaveBeenCalledTimes(1);
+  });
+
+  // The measured browser proof for these controls being above the fold at 390 × 844 is in
+  // `docs/agent/state/getting-started-defaults-2026-12-15.md`. jsdom has no layout, so here the
+  // control must sit in the card's heading row and before every optional input.
+  it('puts an accept-default control at the top of each card at 390 × 844 before the optional choices', async () => {
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 844 });
+    renderScreen();
+
+    const explanationOne = screen.getByText(STEP_ONE_EXPLANATION);
+    const acceptOne = screen.getByRole('button', { name: 'Use My Workspace' });
+    const nameInput = screen.getByLabelText(/^Name$/i);
+    expect(acceptOne.parentElement).toBe(explanationOne.parentElement);
+    expect(acceptOne.compareDocumentPosition(nameInput) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    fireEvent.click(acceptOne);
+    const headingTwo = await screen.findByRole('heading', { name: 'Choose your species' });
+    const acceptTwo = screen.getByRole('button', { name: 'Use Rabbit' });
+    const firstSpecies = screen.getByRole('checkbox', { name: /Rabbit/i });
+    expect(acceptTwo.parentElement).toBe(headingTwo.parentElement);
+    expect(acceptTwo.compareDocumentPosition(firstSpecies) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    fireEvent.click(acceptTwo);
+    const headingThree = await screen.findByRole('heading', { name: 'Choose how to start' });
+    await waitFor(() =>
+      expect((screen.getByRole('button', { name: /Finish setup/i }) as HTMLButtonElement).disabled).toBe(false)
+    );
+    const acceptThree = screen.getByRole('button', { name: 'Use sample herd' });
+    const firstMode = screen.getByRole('radio', { name: /Explore with a sample herd/i });
+    expect(acceptThree.parentElement).toBe(headingThree.parentElement);
+    expect(acceptThree.compareDocumentPosition(firstMode) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('accepting the Farm default uses My Workspace and leaves the other cards as they were', async () => {
+    const { onComplete } = renderScreen();
+    fireEvent.change(screen.getByLabelText(/^Name$/i), { target: { value: 'Copper Creek' } });
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Goat/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    fireEvent.click(screen.getByRole('radio', { name: /Add your first animal/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
+    expect(screen.getByText(STEP_ONE_EXPLANATION)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Use My Workspace' }));
+    expect(screen.getByRole('heading', { name: 'Choose your species' })).toBeTruthy();
+    expect((screen.getByRole('checkbox', { name: /Rabbit/i }) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole('checkbox', { name: /Goat/i }) as HTMLInputElement).checked).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    expect((screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked).toBe(true);
+    await waitFor(() =>
+      expect((screen.getByRole('button', { name: /Finish setup/i }) as HTMLButtonElement).disabled).toBe(false)
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Finish setup/i }));
+    await waitFor(() =>
+      expect(onComplete).toHaveBeenCalledWith({
+        workspaceName: 'My Workspace',
+        speciesNames: ['Rabbit', 'Goat'],
+        mode: 'empty',
+      })
+    );
+  });
+
+  it('accepting the Species default uses only Rabbit and leaves the other cards as they were', async () => {
+    const { onComplete } = renderScreen();
+    fireEvent.change(screen.getByLabelText(/^Name$/i), { target: { value: 'Copper Creek' } });
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Rabbit/i }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Goat/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    fireEvent.click(screen.getByRole('radio', { name: /Add your first animal/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
+    expect(screen.getByRole('heading', { name: 'Choose your species' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Use Rabbit' }));
+    expect(screen.getByRole('heading', { name: 'Choose how to start' })).toBeTruthy();
+    expect((screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
+    expect((screen.getByRole('checkbox', { name: /Rabbit/i }) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole('checkbox', { name: /Goat/i }) as HTMLInputElement).checked).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
+    expect((screen.getByLabelText(/^Name$/i) as HTMLInputElement).value).toBe('Copper Creek');
+
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    await waitFor(() =>
+      expect((screen.getByRole('button', { name: /Finish setup/i }) as HTMLButtonElement).disabled).toBe(false)
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Finish setup/i }));
+    await waitFor(() =>
+      expect(onComplete).toHaveBeenCalledWith({
+        workspaceName: 'Copper Creek',
+        speciesNames: ['Rabbit'],
+        mode: 'empty',
+      })
+    );
+  });
+
+  it('accepting the Records default uses the sample herd and leaves the other cards as they were', async () => {
+    const { onComplete } = renderScreen();
+    fireEvent.change(screen.getByLabelText(/^Name$/i), { target: { value: 'Copper Creek' } });
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Goat/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    await waitFor(() =>
+      expect((screen.getByRole('button', { name: /Finish setup/i }) as HTMLButtonElement).disabled).toBe(false)
+    );
+    fireEvent.click(screen.getByRole('radio', { name: /Add your first animal/i }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Use sample herd' }));
+    await waitFor(() =>
+      expect(onComplete).toHaveBeenCalledWith({
+        workspaceName: 'Copper Creek',
+        speciesNames: ['Rabbit', 'Goat'],
+        mode: 'sample',
+      })
+    );
+  });
+
+  it('keeps every optional choice on each card after its default is accepted', async () => {
+    const { onComplete } = renderScreen();
+    const profiles = buildEmptyShellSnapshot().speciesProfiles;
+    expect(profiles.length).toBeGreaterThan(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Use My Workspace' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
+    const nameInput = screen.getByLabelText(/^Name$/i) as HTMLInputElement;
+    expect(nameInput.disabled).toBe(false);
+    fireEvent.change(nameInput, { target: { value: 'Maple Hill' } });
+    expect(nameInput.value).toBe('Maple Hill');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Use My Workspace' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Use Rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
+    const checkboxes = screen.getAllByRole('checkbox') as HTMLInputElement[];
+    expect(checkboxes).toHaveLength(profiles.length);
+    expect(checkboxes.every((box) => !box.disabled)).toBe(true);
+    const goat = screen.getByRole('checkbox', { name: /Goat/i }) as HTMLInputElement;
+    fireEvent.click(goat);
+    expect(goat.checked).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    await waitFor(() =>
+      expect((screen.getByRole('button', { name: /Finish setup/i }) as HTMLButtonElement).disabled).toBe(false)
+    );
+    const radios = screen.getAllByRole('radio') as HTMLInputElement[];
+    expect(radios).toHaveLength(3);
+    expect(radios.every((radio) => !radio.disabled)).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Use sample herd' }));
+    await waitFor(() => expect(onComplete).toHaveBeenCalled());
+    expect(screen.getAllByRole('radio')).toHaveLength(3);
+    const importRadio = screen.getByRole('radio', { name: /Import my records/i }) as HTMLInputElement;
+    fireEvent.click(importRadio);
+    expect(importRadio.checked).toBe(true);
+  });
+
+  it('names the empty workspace default when the device cannot hold the sample herd', async () => {
+    renderScreen({ deviceCapability: capabilityWithBudget(100) });
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    await waitFor(() => expect(screen.getByText(/sample herd is about/i)).toBeTruthy());
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Use empty workspace' })).toBeTruthy()
+    );
+    expect(screen.queryByRole('button', { name: 'Use sample herd' })).toBeNull();
+    expect((screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked).toBe(true);
   });
 });
