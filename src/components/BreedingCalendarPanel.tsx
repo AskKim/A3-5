@@ -56,7 +56,7 @@ import {
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { getEventToneClasses, MonthGrid } from './calendar/MonthGrid';
 
-interface BreedingCalendarPanelProps {
+export interface BreedingCalendarPanelProps {
   speciesProfile: SpeciesProfile;
   breedings: BreedingRecord[];
   tasks: WorkspaceTask[];
