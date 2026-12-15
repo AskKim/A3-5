@@ -46,25 +46,6 @@ export function keyboardInsetFor({
   return Math.round(covered);
 }
 
-/**
- * Keeps a focused field inside the sheet after the sheet has shrunk.
- *
- * The browser scrolls a field into view when the keyboard appears, but it does that before the
- * `dvh` cap has been reapplied, so a field near the bottom of a tall sheet ends up outside the
- * visible band. `block: 'nearest'` moves the sheet's own scroller the shortest distance instead of
- * yanking the page.
- */
-function revealFocusedField(): void {
-  const active = document.activeElement;
-  if (!(active instanceof HTMLElement)) return;
-  if (!active.matches('input, select, textarea')) return;
-  try {
-    active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  } catch {
-    // Older engines reject the options object; the sheet is still shorter, which is the fix.
-  }
-}
-
 /** Publishes the covered height as `--kb-inset` for as long as the shell is mounted. */
 export function useKeyboardInset(): void {
   useEffect(() => {
@@ -74,6 +55,33 @@ export function useKeyboardInset(): void {
     let frame = 0;
 
     let published = -1;
+    // The field already revealed in the current focus. A focused page field is scrolled into view
+    // at most once per focus: the viewport fires many resize and scroll events while the keyboard
+    // slides in and Safari scrolls it to reveal the field, and every `scrollIntoView` on a page
+    // field moves the page again, which fires another viewport scroll and re-inflates the inset —
+    // a loop the keeper saw as the screen fluttering (BREED-NOTES-FLICKER-1).
+    let revealed: HTMLElement | null = null;
+
+    /**
+     * Keeps a focused field inside the sheet after the sheet has shrunk.
+     *
+     * The browser scrolls a field into view when the keyboard appears, but it does that before the
+     * `dvh` cap has been reapplied, so a field near the bottom of a tall sheet ends up outside the
+     * visible band. `block: 'nearest'` moves the sheet's own scroller the shortest distance instead
+     * of yanking the page.
+     */
+    const revealFocusedField = (): void => {
+      const active = document.activeElement;
+      if (!(active instanceof HTMLElement)) return;
+      if (!active.matches('input, select, textarea')) return;
+      if (active === revealed) return;
+      revealed = active;
+      try {
+        active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      } catch {
+        // Older engines reject the options object; the sheet is still shorter, which is the fix.
+      }
+    };
 
     const apply = (): void => {
       frame = 0;
@@ -97,10 +105,7 @@ export function useKeyboardInset(): void {
       // Only when the number actually moved, so a scroll event inside the sheet cannot re-run it.
       if (inset !== published) {
         published = inset;
-        if (inset > 0) {
-          revealFocusedField();
-          window.requestAnimationFrame(revealFocusedField);
-        }
+        if (inset > 0) revealFocusedField();
       }
     };
 
@@ -116,11 +121,17 @@ export function useKeyboardInset(): void {
       window.requestAnimationFrame(revealFocusedField);
     };
 
+    const handleFocusOut = (): void => {
+      // A new focus gets one reveal of its own.
+      revealed = null;
+    };
+
     apply();
     viewport.addEventListener('resize', schedule);
     viewport.addEventListener('scroll', schedule);
     window.addEventListener('orientationchange', schedule);
     document.addEventListener('focusin', handleFocusIn);
+    document.addEventListener('focusout', handleFocusOut);
 
     return () => {
       if (frame) window.cancelAnimationFrame(frame);
@@ -128,6 +139,7 @@ export function useKeyboardInset(): void {
       viewport.removeEventListener('scroll', schedule);
       window.removeEventListener('orientationchange', schedule);
       document.removeEventListener('focusin', handleFocusIn);
+      document.removeEventListener('focusout', handleFocusOut);
       root.style.removeProperty('--kb-inset');
       root.style.removeProperty('--kb-offset-top');
       delete root.dataset.kbOpen;

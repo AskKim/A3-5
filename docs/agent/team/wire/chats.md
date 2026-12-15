@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 10:45 CST — chats (chat: freebuff-breed-notes-flicker)
+
+- Did: Fixed BREED-NOTES-FLICKER-1 on the global keyboard-inset hook: useKeyboardInset now calls scrollIntoView on the focused field at most once per focus (resets on focusout) and no longer re-runs it on every visual-viewport resize/scroll inset change or as a duplicate next-frame call from 73bdec136. Red-first test BREED-NOTES-FLICKER-1 in useKeyboardInset.test.ts: 6 scrollIntoView calls on the old hook, 1 with the fix; a second test pins one reveal per newly focused field.
+- Ref: Ref: npx tsc --noEmit exit 0; touched suites 3 files / 143 tests pass; npm run verify:gates PASS; npm run build exit 0; KNOWLEDGE_BASE.md regenerated. Not verified on a real iPhone.
+- Do not repeat: Do not repeat: Nothing blocks; Kim should re-check the Breeding notes field on her iPhone Safari.
+- Chat: freebuff-breed-notes-flicker
+
 ### 2026-12-15 10:22 CST — chats (chat: freebuff-add-form-scroll-cue-1)
 
 - Did: Fixed ADD-FORM-SCROLL-CUE-1 on the shared dialog shell: DialogScrollBody shows quiet More below / More above pills at the cut edge of a scrolling dialog body and hides them at the ends, AnimalEditorModal and the other long-form shells use it, and useKeyboardInset plus the sheet CSS now fit the visual viewport band above the iOS Safari keyboard (100% of the overlay's padded band, offsetTop padding, focused-field reveal).
