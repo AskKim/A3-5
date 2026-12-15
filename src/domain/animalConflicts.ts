@@ -24,7 +24,10 @@ import {
   Animal,
   AnimalConflictKind,
   BiologicalSex,
+  BreedingRecord,
   EarNumberUniquenessLevel,
+  applyAnimalNamePrefix,
+  generateUuid,
   isSameSpecies,
   normalizeEarNumberUniqueness,
   normalizeIgnoredConflicts,
@@ -235,6 +238,164 @@ export function findAllSpeciesDuplicateTattooPeers(params: {
  * Validates bulk litter offspring drafts against existing animals of the same species/sex
  * AND against other babies in the same litter batch.
  */
+/** The note written on every kit a litter registers, so the same litter can be found again. */
+export function buildLitterNotes(sireName: string, damName: string): string {
+  return `Auto-registered from ${sireName} × ${damName} litter.`;
+}
+
+/**
+ * Finds the kit animals an existing breeding record already created. Reopening a kindled litter
+ * updates these records instead of creating a second set. A different litter from the same pair is
+ * told apart by its birth date.
+ */
+export function listBreedingLitterKits(
+  breeding: Pick<
+    BreedingRecord,
+    'sireId' | 'damId' | 'sireName' | 'damName' | 'actualBirthDateIso' | 'offspringCreated'
+  >,
+  animals: Animal[],
+  birthDateOverride?: string
+): Animal[] {
+  const marker = buildLitterNotes(breeding.sireName, breeding.damName);
+  const pairKits = animals.filter(
+    (a) =>
+      a.id !== breeding.sireId &&
+      a.id !== breeding.damId &&
+      a.sireId === breeding.sireId &&
+      a.damId === breeding.damId
+  );
+  if (pairKits.length === 0) return [];
+  const marked = pairKits.filter((a) => (a.notes || '').startsWith(marker));
+  const candidates = marked.length > 0 ? marked : pairKits;
+  const dates = [breeding.actualBirthDateIso, birthDateOverride]
+    .filter((d): d is string => Boolean(d && /^\d{4}-\d{2}-\d{2}/.test(d)))
+    .map((d) => d.slice(0, 10));
+  if (dates.length > 0) {
+    return candidates.filter((a) => dates.includes((a.birthDateIso || '').slice(0, 10)));
+  }
+  return breeding.offspringCreated ? candidates : [];
+}
+
+export interface LitterKitPlan {
+  kits: Animal[];
+  createdCount: number;
+  updatedCount: number;
+}
+
+/**
+ * Builds the kit records for a litter outcome: update a litter's own existing kits on a save
+ * again, create only the missing ones, and never return the same kit twice.
+ */
+export function planLitterKitRecords(params: {
+  breeding: BreedingRecord;
+  existingKits: Animal[];
+  drafts?: Array<Pick<LitterOffspringDraft, 'name' | 'tattoo' | 'sex'>>;
+  effectiveCount: number;
+  animals: Animal[];
+  speciesName: string;
+  offspringLabel: string;
+  defaultAnimalPrefix?: string | undefined;
+  dam?: Animal;
+  sire?: Animal;
+  ownerName: string;
+  breederName: string;
+  birthDateIso: string;
+  ts: string;
+  nextRev: (id: string, rev?: number) => number;
+}): LitterKitPlan {
+  const {
+    breeding,
+    existingKits,
+    drafts,
+    effectiveCount,
+    animals,
+    speciesName,
+    offspringLabel,
+    defaultAnimalPrefix,
+    dam,
+    sire,
+    ownerName,
+    breederName,
+    birthDateIso,
+    ts,
+    nextRev,
+  } = params;
+  const kits: Animal[] = [];
+  let createdCount = 0;
+  let updatedCount = 0;
+  if (effectiveCount <= 0) return { kits, createdCount, updatedCount };
+  const takenNames = new Set(animals.map((a) => a.name.trim().toLowerCase()));
+  const takenTattoos = new Set(animals.map((a) => a.tattoo.trim().toLowerCase()));
+  const freeValue = (base: string, taken: Set<string>): string => {
+    let value = base;
+    for (let n = 2; taken.has(value.trim().toLowerCase()); n++) value = `${base}-${n}`;
+    taken.add(value.trim().toLowerCase());
+    return value;
+  };
+  const keepValue = (value: string, taken: Set<string>): string => {
+    taken.add(value.toLowerCase());
+    return value;
+  };
+  for (let i = 1; i <= effectiveCount; i++) {
+    const draftItem = drafts?.[i - 1];
+    const fallbackTattoo = `${(dam?.tattoo || speciesName.slice(0, 3).toUpperCase()).slice(0, 6)}-K${i}`;
+    const fallbackName = applyAnimalNamePrefix(
+      `${breeding.damName} ${offspringLabel} #${i}`,
+      defaultAnimalPrefix
+    );
+    const typedName = draftItem?.name?.trim() || '';
+    const typedTattoo = draftItem?.tattoo?.trim() || '';
+    const previousKit = existingKits[i - 1];
+    if (previousKit) {
+      const kitRev = nextRev(previousKit.id, previousKit._rev);
+      kits.push({
+        ...previousKit,
+        name: typedName ? keepValue(typedName, takenNames) : keepValue(previousKit.name, takenNames),
+        tattoo: typedTattoo
+          ? keepValue(typedTattoo, takenTattoos)
+          : keepValue(previousKit.tattoo, takenTattoos),
+        sex: draftItem?.sex || previousKit.sex,
+        birthDateIso: birthDateIso || previousKit.birthDateIso,
+        cageLocation: previousKit.cageLocation || dam?.cageLocation || '',
+        updatedAt: ts,
+        _rev: kitRev,
+      });
+      updatedCount += 1;
+      continue;
+    }
+    kits.push({
+      id: generateUuid(),
+      tattoo: typedTattoo ? keepValue(typedTattoo, takenTattoos) : freeValue(fallbackTattoo, takenTattoos),
+      name: typedName ? keepValue(typedName, takenNames) : freeValue(fallbackName, takenNames),
+      species: speciesName,
+      breed: dam?.breed || sire?.breed || '',
+      variety: dam?.variety || sire?.variety || '',
+      sex: draftItem?.sex || (i % 2 === 0 ? 'Male' : 'Female'),
+      status: 'Kit',
+      archived: false,
+      birthDateIso: birthDateIso || breeding.expectedDueDateIso,
+      weightGrams: 0,
+      genotype: [],
+      genotypeRaw: '',
+      registrationNumber: '',
+      grandChampionNumber: '',
+      legsCount: 0,
+      cageLocation: dam?.cageLocation || '',
+      breederName,
+      ownerName,
+      ownershipType: 'Owned',
+      sireId: breeding.sireId,
+      damId: breeding.damId,
+      notes: buildLitterNotes(breeding.sireName, breeding.damName),
+      _rev: 1,
+      createdAt: ts,
+      updatedAt: ts,
+    });
+    createdCount += 1;
+  }
+  return { kits, createdCount, updatedCount };
+}
+
 export function findLitterOffspringTattooConflicts(
   drafts: LitterOffspringDraft[],
   species: string,

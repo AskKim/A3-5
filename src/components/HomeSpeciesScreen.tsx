@@ -511,7 +511,7 @@ export function HomeSpeciesScreen({
       </section>
 
       {/* Multi-Species Week-Ahead Workspace Agenda (All Added Species) */}
-      {snapshot.speciesProfiles.length > 0 && (
+      {tasksEnabled && snapshot.speciesProfiles.length > 0 && (
         <section
           aria-label="Workspace Agenda — Next 7 Days"
           className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden"

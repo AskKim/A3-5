@@ -157,6 +157,9 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   // Calendar output is one module: hiding `ics-calendar` removes the integration & alarms subunit,
   // its jump link, the hand-off button and the cloud-side surfaces that only feed it.
   const calendarModuleEnabled = isAppRouteEnabled('ics-calendar');
+  // Open task counts and calendar task export point at `tasks` records; hide them with it while
+  // the calendar's own import, destination and alarm controls stay active.
+  const tasksEnabled = isAppRouteEnabled('tasks');
   // The calendar review hands only the keeper's confirmed rows here. The shared writer saves the
   // animal a title names, then goes through the store's own cascade: the calendar entry's date is the
   // bred date, the title's verb is the status, the species profile's gestation sets the due date, and
@@ -362,7 +365,9 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     }
   };
 
-  const openDatedTasks = selectOpenTasks(snapshot.tasks, { requireRealDueDate: true });
+  const openDatedTasks = tasksEnabled
+    ? selectOpenTasks(snapshot.tasks, { requireRealDueDate: true })
+    : [];
 
   // Collapsible subunit state: only top_overview is open by default
   const [subunitOpen, setSubunitOpen] = useState<Record<SettingsSubunitId, boolean>>(

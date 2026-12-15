@@ -90,8 +90,8 @@ directly. "390" and "1280" are what remained visible on the shared surfaces at e
 | `backup-vault` | `Test Hide` | Home backup wording and Settings backup/export card remain; E-Leg Vault is the `e-legs` read-only summary | Same | — | Open: hide note keeps native JSON/ZIP/SQLite backup and restore as disaster recovery; only the hub local-vault panel and telemetry tile leave. |
 | `ics-calendar` | `Test Hide` | Settings header `appearance, calendar alerts, storage, and quick links` | Same | `78630d092` Settings copy gate | — |
 | `ocr-parser` | `shipped hidden` | Nothing; scanner door gated | Nothing | — | — |
-| `p2p-sync` | `shipped hidden` | Settings section 6 `Backup, Sync, Install & Shortcuts`, `Multi-device transfer status`, `BACKUP, SYNC & HEALTH LIBRARY` | Same | — | Open: prior keeper walk finding 2; changing the heading changes copy quoted in five restore/backup instruction strings. |
-| `cloud-sync` | `shipped hidden` | Same Settings section 6 copy; quota alert already gated | Same | — | Same reason as `p2p-sync`. |
+| `p2p-sync` | `shipped hidden` | Settings section 6 `Backup, Sync, Install & Shortcuts`, `Multi-device transfer status`, `BACKUP, SYNC & HEALTH LIBRARY` at sweep time | Same at sweep time | Fixed on `origin/main` by `715f70dfd` (merged before landing; not this branch's fix) | None after the merge: the section headings/subtitle now name only present modules and restore strings point at `Backup, Install & Shortcuts`. |
+| `cloud-sync` | `shipped hidden` | Same Settings section 6 copy at sweep time; quota alert already gated | Same at sweep time | Fixed on `origin/main` by `715f70dfd` (merged before landing; not this branch's fix) | None after the merge. |
 | `dashboard` | `Test Hide` | Home species card `Open Hub`; alert buttons `Inspect Cages` and `Do Tasks` still open the dashboard route | Same | — | Open: Home is shared content and needs a fallback route decision when `dashboard` is hidden (architecture). |
 | `herd` | `Test Hide` | Home `Open Rabbit herd`; species alert doors `View Herd` and `Review` | Same | `78630d092` Home sample-door and alert-door gates | — |
 | `bench` | `Test Hide` | Herd toolbar `Bench` | Same | `78630d092` HerdScreen gate | — |
@@ -110,7 +110,7 @@ directly. "390" and "1280" are what remained visible on the shared surfaces at e
 | `e-legs` | `shipped hidden` | Same care-journal heading and checkbox; E-Leg writer/viewer already gated | Same | `78630d092` same `shows or e-legs` gate | Same read-only summary and vault-count ruling. |
 | `leg-entry` | `shipped hidden` | Nothing; inline leg-entry button already `ModuleOwned` | Nothing | — | — |
 | `calendar` | `shipped hidden` | Nothing; route, Settings subunit and pulse cards gated | Nothing | — | — |
-| `healthReference` | `shipped hidden` | Settings section 6 heading copy names Health Library; Health Wikis buttons already gated | Same | — | Same Settings section 6 heading reason as `p2p-sync`. |
+| `healthReference` | `shipped hidden` | Settings section 6 heading copy named Health Library at sweep time; Health Wikis buttons already gated | Same at sweep time | Fixed on `origin/main` by `715f70dfd` (merged before landing; not this branch's fix) | None after the merge. |
 | `binder` | `shipped hidden` | Nothing; hub binder door gated | Nothing | — | — |
 | `qr-codes` | `shipped hidden` | Rabbit hub Cages header copy `QR cage cards` | Same | `78630d092` SpeciesCagesHeader copy gate | — |
 | `youth-4h-books` | `shipped hidden` | Nothing; hub books card gated | Nothing | — | — |
@@ -166,13 +166,15 @@ one per fixed shared surface.
     [`rabbit-hub-new-location-feed-hidden-1280.png`](./hidden-module-surface-sweep-2026-12-15/rabbit-hub-new-location-feed-hidden-1280.png).
 - `npx tsc --noEmit` — exit 0.
 - `npm run build` — PASS, keeper build base `/`.
-- `npm run verify:chunks` — PASS, keeper build base `/`: 108 chunks, 620 static edges, 0 cycles;
-  largest code chunk 372 KiB; precache 128 entries / 4414 KiB; boot 25 chunks / 1203 KiB; no
+- On the merged tree with `origin/main`: `npx vitest run` on 15 focused files — **15 files
+  passed, 308 tests passed**.
+- `npm run verify:chunks` — PASS, keeper build base `/`: 108 chunks, 621 static edges, 0 cycles;
+  largest code chunk 372 KiB; precache 128 entries / 4421 KiB; boot 25 chunks / 1205 KiB; no
   budget moved.
 - `npm run verify:hidden-omission` — PASS: 15 hidden screens absent from `dist` and precache;
-  4414 KiB precached (budget 4488); 128/132 precache entries, 108/112 chunks.
-- `npm run verify:gates` — PASS, 56 of 56 gates on the checked tree (see the landed tip in the
-  final report).
+  4421 KiB precached (budget 4488); 128/132 precache entries, 108/112 chunks.
+- `npm run verify:gates` — PASS on the merged tree (56 gates; see the landed tip in the final
+  report).
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -196,6 +198,7 @@ one per fixed shared surface.
   unchanged. The one-sentence reason is in Part 1 under "Durable check".
 - **Open code paths.** `HomeSpeciesScreen.tsx` still calls `onOpenSpecies(sp.name, 'dashboard')`
   from the species-card hub/alerts (needs a fallback route decision); `AnimalProfileView.tsx` keeps
-  `.HTM / PDF` by `pedigree-print`'s hide note; Settings section 6 copy in
-  `BackupInstallShortcutsSection.tsx` / restore instructions is unchanged; `feed`/`shows`/`e-legs`
-  read-only summaries stay per the 2026-12-15 legs ruling.
+  `.HTM / PDF` by `pedigree-print`'s hide note; `feed`/`shows`/`e-legs` read-only summaries stay per
+  the 2026-12-15 legs ruling. The Settings section 6 copy seen during the sweep was fixed upstream
+  by `715f70dfd` and is no longer open on the landed tree; the `tasks` pointers (skipped here) landed
+  in that same upstream work.

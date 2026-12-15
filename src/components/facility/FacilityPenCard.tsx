@@ -369,7 +369,7 @@ export function FacilityPenCard({
         )}
 
         {/* Open Linked Tasks Summary */}
-        {openLinkedTasks.length > 0 && (
+        {isAppRouteEnabled('tasks') && openLinkedTasks.length > 0 && (
           <div className="text-[11px] text-[var(--workspace-muted)] flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
             <span className="font-mono font-semibold text-[var(--workspace-ink)] whitespace-nowrap">
               {openLinkedTasks.length} open task{openLinkedTasks.length === 1 ? '' : 's'}:

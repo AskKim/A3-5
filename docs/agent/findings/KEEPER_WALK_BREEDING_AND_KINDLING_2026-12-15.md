@@ -18,7 +18,7 @@ tests; everything else below is a finding for Kim.
 
 ### Findings, most important first
 
-1. **Open — the doe's record has no door to start a breeding or see her breeding.**
+1. **Fixed `02379da63` — the doe's record now has a door to start a breeding and see her breeding.**
    Screen: Herd → animal record (Briar), at 390 and 1280. The record offers `Pedigree Tree`,
    `.HTM / PDF`, `Birth Cert`, `Edit`, `+ Add Photos`, `Growth Chart`, `Log Weight / Care` — and
    nothing about breeding or kindling. There is no `Log breeding` / `Start a breeding` control,
@@ -28,8 +28,7 @@ tests; everything else below is a finding for Kim.
    `Recorded Kits (4): Briar Kit #1 (BW-001-K1) · …` under `Direct Lineage`, but still names no
    breeding, due date, kindling date, or litter. The brief's first step, "open a doe's record,
    start a breeding", cannot be done from the record.
-2. **Open — reopening an already-kindled litter and pressing `Save Outcome` creates a second set
-   of kits.** Screens: `Update Kindling: Briar × Atlas` and Herd, at 390 (the code path has no
+2. **Fixed `02379da63` — reopening an already-kindled litter and pressing `Save Outcome` updates its kits, not a second set.** Screens: `Update Kindling: Briar × Atlas` and Herd, at 390 (the code path has no
    width branch). Briar × Atlas was kindled with 4 live kits; Herd showed `Active (6)` with four
    kits. I opened `Log Kindling / Counts` again and pressed `Save Outcome` without changing a
    field. The modal closed with the toast `Litter updated & 4 kit records created.` and Herd grew
@@ -41,7 +40,7 @@ tests; everything else below is a finding for Kim.
    litter, saving showed `Duplicate Ear Tattoo / ID detected for same sex within Rabbit` for Rows
    #1–#4, each matching the same litter's own kit (`Briar Kit #1 (BW-001-K1)` and so on), with
    `Type override to allow duplicate Ear Tattoo / ID(s)` as the only way past it.
-3. **Open — a future kindling date is saved with only a warning, never refused.**
+3. **Fixed `02379da63` — a future kindling date is refused with one plain sentence.**
    Screens: `Update Kindling` modal, `Rabbit Breeding & Kindling Ledger`, Herd and the kit record,
    at 390 and 1280. With today 2026-12-15 and the expected kindling at 2027-01-15, I typed
    `2027-01-25` (41 days after today). The only response was a status line,
@@ -51,7 +50,7 @@ tests; everything else below is a finding for Kim.
    0 stillborn / 0 weaned`; and four kit records were created with `DOB Jan 25, 2027`, a future
    birth date. The app already refuses a kindling before the bred date
    (`Kindling cannot come before the breeding date.`); it has no guard against a date after today.
-4. **Open — the empty-date refusal prints the same sentence three times.**
+4. **Fixed `02379da63` — the empty-date refusal prints once, beside the field.**
    Screen: `Update Kindling` modal, at 390 and 1280. Clicking `Save Outcome` with `Kindled`, Live
    Born `4` and an empty `Actual Kindling Date` leaves the modal open and shows
    `Pick the actual kindling date before saving.` three times: the muted helper already under the
@@ -254,14 +253,14 @@ Method: cloud browser Playwright against `https://askkim.github.io/A3-5/` at 390
 
 | Step | Result | What I did and what the app said |
 | --- | --- | --- |
-| Doe record door | Finding 1 | Herd → `Briar`; record controls `Back to Rabbit Herd`, `Move to Archived`, `Move Species`, `Pedigree Tree`, `.HTM / PDF`, `Birth Cert`, `Edit`, `+ Add Photos`, `Growth Chart`, `Log Weight / Care`; no breeding control or due line |
+| Doe record door | Fixed `02379da63` (was Finding 1) | Herd → `Briar`; record controls `Back to Rabbit Herd`, `Move to Archived`, `Move Species`, `Pedigree Tree`, `.HTM / PDF`, `Birth Cert`, `Edit`, `+ Add Photos`, `Growth Chart`, `Log Weight / Care`; no breeding control or due line |
 | Start and save breeding | Pass; sticky form Finding 7 | `Breeding` → `Atlas (BW-002)` × `Briar (BW-001)`; date default `2026-12-15`; status default `Bred`; six preview chores; toast `Logged Atlas × Briar and cascaded 6 chores.`; ledger `Briar × Atlas · Bred · COI 0.00%` / `Bred Dec 15, 2026 · Due Jan 15, 2027`; parents kept after save, cleared on reload |
 | Where it is listed | Pass | Ledger row; hub `Upcoming Kindlings & Active Pairings` (`Expected Kindling: Jan 15, 2027`); pulse `Kindlings 1 active`; Tasks six dated chores; calendar `Bred: 1`, Dec 15 `Bred`, Dec 29 `Palp`; Home `Gestations 1`, agenda empty |
 | Kindling fields and order | Pass | `Update Kindling: Briar × Atlas`: Status, Actual Kindling Date (blank), Live Born, Stillborn, Fostered, Weaned, folded Ultrasound, Fee, Milestones, `Add these kits to the herd as animals`, kit drafts, notes, `Breeding Cert` / `Cancel` / `Save Outcome` |
-| Empty date | Finding 4 | Refused; `Pick the actual kindling date before saving.` × 3 (muted helper, date-cell alert, draft-block alert); zero-kit confirmation came first when counts were 0/0 |
-| Future date | Finding 3 | `2027-01-25` accepted with only status `Jan 25, 2027 is 10 days after the due date (Jan 15, 2027).`; saved; toast `Litter updated & 4 kit records created (shifted 3 post-birth chores to 2027-01-25).`; kits `DOB Jan 25, 2027` |
+| Empty date | Fixed `02379da63` (was Finding 4) | Refused; `Pick the actual kindling date before saving.` × 3 (muted helper, date-cell alert, draft-block alert); zero-kit confirmation came first when counts were 0/0 |
+| Future date | Fixed `02379da63` (was Finding 3) | `2027-01-25` accepted with only status `Jan 25, 2027 is 10 days after the due date (Jan 15, 2027).`; saved; toast `Litter updated & 4 kit records created (shifted 3 post-birth chores to 2027-01-25).`; kits `DOB Jan 25, 2027` |
 | Litter with no kits | Pass with Finding 6 | `0 live and 0 stillborn means no kits at all. Is that what happened?` / `Nothing has been saved yet. It will be recorded as Kindled with 0 live and 0 stillborn. If that is wrong, go back and type the counts.`; buttons `Go back and fix the counts`, `Yes, no kits — save it`; confirmed save closed; ledger hid counts |
-| Reopen and save | Finding 2 | Reopen `Log Kindling / Counts` on a kindled 4-kit litter → `Save Outcome` → toast `Litter updated & 4 kit records created.`; Herd `Active (10)`, `Briar Kit #1-2` … `#4-2`; changing count to 0 then 4 shows duplicate IDs against the litter's own kits |
+| Reopen and save | Fixed `02379da63` (was Finding 2) | Reopen `Log Kindling / Counts` on a kindled 4-kit litter → `Save Outcome` → toast `Litter updated & 4 kit records created.`; Herd `Active (10)`, `Briar Kit #1-2` … `#4-2`; changing count to 0 then 4 shows duplicate IDs against the litter's own kits |
 | Widths | Pass except Finding 5 | 390: count inputs 73 px wide, Fostered input 22 px lower; 1280: one row aligned; no sideways page scroll at either width |
 
 ### Fixed findings and their proof
@@ -291,6 +290,49 @@ Method: cloud browser Playwright against `https://askkim.github.io/A3-5/` at 390
      `src/hooks/workspaceStore/useBreeding.ts` and the `Cage / Pen Location` field.
    - **Browser look:** local dev build at 390 and 1280 in the kindling modal with one live kit
      (`390-27-fix-kit-join-copy.png`, `1280-17-fix-kit-join-copy.png`).
+
+3. **Doe record breeding door — commit `02379da63`.**
+   - **Failing-first tests:** `animalProfileView.render.test.tsx` (breedings section, due/kindling
+     dates, `Start a breeding` / `Open breeding` callbacks) and `herdScreenStoreProps.test.ts`
+     (`openBreeding` mapping); the new cases failed before the props and section existed.
+   - **Fix:** `AnimalProfileView.tsx` renders the `Breeding` section when a doe has pairings;
+     `HerdScreen.tsx`, `herdScreenStoreProps.ts` and `routes/herd.tsx` wire `Start a breeding` to
+     Breeding with `preselectedGrowthAnimalIds`; `useBreedingBindings.tsx` consumes that key to
+     preselect the dam.
+   - **Browser look:** `breeding-kindling-fixes-2026-12-15/390-01-doe-record-breeding-door.png`,
+     `390-02-breeding-dam-preselected.png`, `390-07-doe-record-due-kindling.png`,
+     `1280-01-doe-record-due-kindling.png`.
+
+4. **Re-saving a kindled litter updates its kits — commit `02379da63`.**
+   - **Failing-first tests:** `breeding.test.ts` (`updates the existing kit records on a second
+     outcome save instead of creating a second set`) failed with 8 animals and 4 extra kit
+     records; `breedingScreen.deep.render.test.tsx` failed on the reopened prefill and copy.
+   - **Fix:** `listBreedingLitterKits` and `planLitterKitRecords` in
+     `src/domain/animalConflicts.ts`; `updateBreedingOutcomeAction` in
+     `src/hooks/workspaceStore/useBreeding.ts` updates existing kits and reports `updated`;
+     `useBreedingBindings.tsx` prefills and excludes the litter's own kits from the tattoo check.
+   - **Browser look:** `breeding-kindling-fixes-2026-12-15/390-05-reopened-kindled-litter.png`,
+     `390-06-herd-after-resave.png`, `1280-02-reopened-kindled-litter.png`,
+     `1280-05-herd-after-resave.png`.
+
+5. **Future kindling date refused — commit `02379da63`.**
+   - **Failing-first tests:** `breedingDateValidation.test.ts` (`kindlingAfterTodayError` returns
+     the plain sentence after today and null on/before today) and `breeding.test.ts` (`refuses a
+     kindling date after today and writes no kits or chores`) failed before the guard existed.
+   - **Fix:** `KINDLING_FUTURE_MESSAGE` and `kindlingAfterTodayError` in
+     `src/domain/models/breedingDateRules.ts`; enforced in `submitOutcome` and shown once in
+     `LitterOutcomeModal.tsx`.
+   - **Browser look:** `breeding-kindling-fixes-2026-12-15/390-03-future-date-refused.png`,
+     `1280-03-future-date-refused.png`.
+
+6. **Empty-date message printed once — commit `02379da63`.**
+   - **Failing-first tests:** `breedingDateValidation.test.ts` and
+     `breedingScreen.deep.render.test.tsx` (`prints the empty-date sentence once beside the field`)
+     failed with three copies and no `aria-invalid`.
+   - **Fix:** `LitterOutcomeModal.tsx` keeps one date-field message with `aria-invalid` and
+     `aria-describedby`, and suppresses the duplicate draft-block alert for the date messages.
+   - **Browser look:** `breeding-kindling-fixes-2026-12-15/390-04-empty-date-once.png`,
+     `1280-04-empty-date-once.png`.
 
 ### Code paths behind the open findings
 

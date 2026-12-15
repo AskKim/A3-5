@@ -218,6 +218,16 @@ describe('FacilityPenCard', () => {
     expect(screen.queryByLabelText('Print QR cage cards for R-1')).toBeNull();
   });
 
+  it('drops the task line while tasks is hidden, keeping the pen card and cage assign control', () => {
+    HIDDEN_MODULES.add('tasks');
+    renderCard();
+    expect(screen.getByText('R-1')).toBeTruthy();
+    expect(screen.queryByText(/open task/)).toBeNull();
+    expect(screen.queryByText('Weigh Willow')).toBeNull();
+    // Assigning an animal to a cage belongs to the cages surface, not to tasks.
+    expect(screen.getByLabelText('Assign animal to R-1')).toBeTruthy();
+  });
+
   it('prints a plain card from the cage-cards button while qr-codes is hidden', () => {
     FORCED_MODULES.add('cage-cards');
     HIDDEN_MODULES.add('qr-codes');

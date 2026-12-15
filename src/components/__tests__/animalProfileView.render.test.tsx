@@ -31,7 +31,7 @@ import {
 import type { AnimalCarrierLineageAnalysis } from '../../domain/carrierGenetics';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import type { CoiAnalysis } from '../../domain/pedigreeCalculator';
-import type { Animal, AnimalPhoto, ShowEvent } from '../../domain/models';
+import type { Animal, AnimalPhoto, BreedingRecord, ShowEvent } from '../../domain/models';
 import {
   makeAnimal,
   makeEmptySnapshot,
@@ -922,5 +922,55 @@ describe('AnimalProfileView — genetics and notes', () => {
     cleanup();
     renderView({ activeAnimal: { ...willow, notes: '' } as Animal });
     expect(screen.queryByText(/Calm and easy to handle\./)).not.toBeTruthy();
+  });
+});
+
+describe('AnimalProfileView — the doe breeding door', () => {
+  const breedingRecord = {
+    id: 'breed-1',
+    species: 'Rabbit',
+    sireId: sire.id,
+    damId: willow.id,
+    sireName: sire.name,
+    damName: willow.name,
+    bredDateIso: '2026-03-01',
+    expectedDueDateIso: '2026-04-01',
+    actualBirthDateIso: '',
+    projectedCoiPercent: 0,
+    liveCount: 0,
+    stillbornCount: 0,
+    fosteredCount: 0,
+    weanedCount: 0,
+    offspringCreated: false,
+    status: 'Bred',
+    notes: '',
+    createdAt: TS,
+    updatedAt: TS,
+  } as BreedingRecord;
+
+  it('starts a breeding from the doe record and names her due date and kindling', () => {
+    const onStartBreedingForAnimal = vi.fn();
+    renderView({ breedings: [breedingRecord], onStartBreedingForAnimal });
+    fireEvent.click(screen.getByRole('button', { name: /Start a breeding/i }));
+    expect(onStartBreedingForAnimal).toHaveBeenCalledWith(willow.id);
+    expect(screen.getByText(/Bred Mar 1, 2026/)).toBeTruthy();
+    expect(screen.getByText(/Due Apr 1, 2026/)).toBeTruthy();
+    expect(screen.getByText(/Kindling:/)).toBeTruthy();
+  });
+
+  it('shows the kindling date on her record after the litter arrives', () => {
+    renderView({
+      breedings: [
+        {
+          ...breedingRecord,
+          status: 'Born',
+          actualBirthDateIso: '2026-04-02',
+          liveCount: 4,
+        } as BreedingRecord,
+      ],
+      onStartBreedingForAnimal: vi.fn(),
+    });
+    expect(screen.getByText(/Kindled/)).toBeTruthy();
+    expect(screen.getByText(/Kindling: Apr 2, 2026/)).toBeTruthy();
   });
 });

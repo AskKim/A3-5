@@ -114,8 +114,8 @@ describe('SettingsAndSyncScreen', () => {
       configurable: true,
     });
     try {
-      renderSettings();
-      fireEvent.click(screen.getByRole('button', { name: /Backup, Sync, Install/i }));
+      renderSettings({ onOpenImportExportHub: vi.fn() });
+      fireEvent.click(screen.getByRole('button', { name: /Backup, Install/i }));
 
       const apk = screen.getByRole('button', { name: /Android APK — not ready/ }) as HTMLButtonElement;
       expect(apk.disabled).toBe(true);

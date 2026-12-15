@@ -18,6 +18,9 @@ export const KINDLING_BEFORE_BREEDING_MESSAGE = 'Kindling cannot come before the
 /** Shown under a due date that falls before its bred date. */
 export const DUE_BEFORE_BRED_MESSAGE = 'Due date cannot come before the bred date.';
 
+/** Shown under a kindling date that falls after today. */
+export const KINDLING_FUTURE_MESSAGE = 'Kindling cannot come after today.';
+
 /** True when both are `YYYY-MM-DD` and `earlier` falls on a calendar day before `later`. */
 export function isIsoDateBefore(earlier: string, later: string): boolean {
   if (!earlier || !later) return false;
@@ -35,4 +38,9 @@ export function kindlingBeforeBreedingError(bredIso: string, birthIso: string): 
 /** The refusal sentence for a due date, or `null` when the date is possible. */
 export function dueBeforeBredError(bredIso: string, dueIso: string): string | null {
   return isIsoDateBefore(dueIso, bredIso) ? DUE_BEFORE_BRED_MESSAGE : null;
+}
+
+/** The refusal sentence for a kindling dated after today, or `null` when it is possible. */
+export function kindlingAfterTodayError(birthIso: string, todayIso: string): string | null {
+  return isIsoDateBefore(todayIso, birthIso) ? KINDLING_FUTURE_MESSAGE : null;
 }

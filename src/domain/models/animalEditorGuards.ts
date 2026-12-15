@@ -26,15 +26,16 @@ export function futureBirthDateMessage(birthDateIso: string, todayIso: string): 
 }
 
 /**
- * Why an empty identity pair cannot save. Only the name is a wall; naming the tattoo too is what
- * the owner asked for when both are blank, so a breeder sees both fields named at once.
+ * Why an empty name cannot save. Only the name is a wall; when both identity fields are blank,
+ * the sentence names the tattoo too and says plainly that it is optional, so a breeder sees both
+ * fields at once without being told the tattoo is required.
  */
 export function missingIdentityMessage(name: string, tattoo: string): string | null {
   const hasName = name.trim().length > 0;
   if (hasName) return null;
   return tattoo.trim().length > 0
     ? 'Enter a name for this animal before saving.'
-    : 'Enter a name for this animal before saving. Name and tattoo are required.';
+    : 'Enter a name for this animal before saving. An ear tattoo is optional and can be added later.';
 }
 
 /** The duplicate-tattoo warning: allowed, but the breeder confirms and sees whose number it is. */
