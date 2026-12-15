@@ -1563,7 +1563,7 @@ usually a scar.
 
 | Date | Decision |
 | --- | --- |
-| 2026-12-14 | The herd chips `Bucks` / `Does` / `Kits` / `Juniors` are filters, not a breakdown. They keep their counts and their overlap, one `Filter:` label marks the row, and `Active (n)` and `Viewing x-y of n` stay the only totals. No selector and no chip membership changes. |
+| 2026-12-14 | The herd chips `Bucks` / `Does` / `Kits` / `Juniors` are filters, not a breakdown. They keep their counts and their overlap, and `Active (n)` and `Viewing x-y of n` stay the only totals. No selector and no chip membership changes. `0f209f9a5` grouped the chips under `Sex`, `Age` and `Flags`, and that grouping replaces the single `Filter:` label, because the groups name what each chip narrows and the chips still narrow; the proof is `0f209f9a5` and the 2026-12-14 regression walk (`docs/agent/REGRESSION_WALK_2026-12-14.md`). |
 | 2026-12-14 | The breed-spelling fix takes the small door for now: the Add form warns when a typed breed is a variety of a breed already in the herd (`New Zealand Red` beside `New Zealand`) instead of merging the two. An alias table stays a later path, taken once real records show the herd's spellings. |
 | 2026-12-14 | The import merge button prints no zero and names no total the write will not honour. Its `& N Records` clause shows only when the file brings breedings or care rows, and weights are not named on it until the preview can count them honestly. |
 | 2026-12-14 | The readiness number on the pedigree chart says what it counts: it reads `15 things to fix in the 3-gen tree`, the same words the readiness card uses, and never a bare `ARBA Reg (15)` that only a tooltip explains. |
