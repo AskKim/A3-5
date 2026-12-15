@@ -3,8 +3,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Tag readiness — one honest page on what the tag rests on
 
-**Tip read:** `origin/main` at `6a825bf74f6c47e9ae2a8a98a7329aef229e0eda`, fetched fresh on 2026-12-15
-(`git fetch origin main`, then `git rev-parse origin/main`).
+**Tip read:** `origin/main` at `23380296fbf5dcaea5f60548f1102196964587a7`, fetched fresh on 2026-12-15
+(`git fetch origin +refs/heads/main:refs/remotes/origin/main`, then `git rev-parse origin/main`).
 **Last-Edited Timestamp:** 2026-12-15
 
 ## PART 1 — FOR HUMANS
@@ -35,20 +35,48 @@ page that says it landed. A **measured number** carries the command that printed
 | 8 | A keeper is not silently overwritten when the main database is gone. | Browser run from base `7e8735e6a`: database deleted, marker and vault kept, the dialog read `(5 prior records)`, and `Restore Latest OPFS Backup (5 animals)` brought all five back with names and ear tags — `Restored 5 animals & 0 photos from OPFS Vault.` ([`findings/STORAGE_CLEARED_DIALOG.md`](./findings/STORAGE_CLEARED_DIALOG.md)). |
 | 9 | Two tabs no longer lose the same animal in silence. | A second save on a field typed in both tabs writes nothing and says so; the whole-record one-click save is compared too (`993e02db6`, ancestor of the tip, +146 B in the entry chunk). The proof is Node tests, not two real windows ([`findings/TWO_TABS.md`](./findings/TWO_TABS.md)). |
 | 10 | The whole release walk passes. | Seven keeper paths, PASS at 390×844 and 1280×900 on `e09c6fa82` ([`RELEASE_WALK_2026-12-14.md`](./RELEASE_WALK_2026-12-14.md)). |
-| 11 | The keeper build is inside every size ceiling at this tip. | `npm ci`, `npm run build`, `npm run verify:chunks` at `6a825bf74`: entry chunk `index-NqNb761E.js` 380,920 B = 371.99 KiB against 372 KiB (380,928 B) — **8 bytes left**; boot 26 chunks / 1,195 KiB against 29 / 1,213; precache 130 entries / 4,391 KiB against 132 / 4,488; 110 chunks against 112; 631 static edges against 641. `verify:chunks` PASS. |
+| 11 | The keeper build is inside every size ceiling at the measured tip. | `npm ci`, `npm run build`, `npm run verify:chunks` at `6a825bf74`: entry chunk `index-NqNb761E.js` 380,920 B = 371.99 KiB against 372 KiB (380,928 B) — **8 bytes left**; boot 26 chunks / 1,195 KiB against 29 / 1,213; precache 130 entries / 4,391 KiB against 132 / 4,488; 110 chunks against 112; 631 static edges against 641. `verify:chunks` PASS. |
 
 ### 2. What is open
 
 The sweep at [`AUDIT_SWEEP_2026-12-14.md`](./AUDIT_SWEEP_2026-12-14.md) judged every open row on
-`1762f1b55`. Five of its rows have closed since, so they are listed once here and then left out.
+`1762f1b55`. Six rows open when this page was written have closed since, so they are listed once
+here with their proof and left out of the table. Two more stale rows are closed in the floor
+register: C2 and C7.
+
+**Closed since this page was written, checked on `23380296f`:**
+
+- **C3, the herd age-chip row** — fixed by `0f209f9a5` (ancestor): the row is grouped `Sex` / `Age` /
+  `Flags`, with `Age Kits (0) Juniors (4) Adults (7)` on one line at 390 and 1280 px
+  ([state page](./state/herd-age-filter-exclusive-2026-12-15.md)).
+- **C13, the backup banner's directions** — fixed by `25880e461` (ancestor): it now names
+  `Import / Export Hub → Complete Archive (.ZIP)` (`src/domain/backupStatus.ts:456,480`), checked by
+  `src/domain/__tests__/backupStatus.test.ts`.
+- **C14, `Developer` under Quick Launchers** — proved in a browser at 390 and 1280 px in
+  [`RELEASE_WALK_2026-12-14.md`](./RELEASE_WALK_2026-12-14.md) step 7 (tip `e09c6fa82`, landed
+  `1beac618c`): Settings → Developer → Open All Sections → Enable Manual Offline Mode.
+- **Three screens, the owner register row** — `decision-three-open-screens-without-a-page` is deleted
+  from `src/domain/humanAttentionRegister.ts`; the work landed in `05e4a3b15` and `cc1c9ad12` (both
+  ancestors).
+- **Restore refusal** — fixed by `25880e461` (ancestor): `describeUnreadableBackup` now names a newer
+  version, an older version, a wrong file, a damaged archive and a vault envelope
+  (`src/components/hub/backupSentences.ts:87-108`), proved by `importRestorePlainSentences.test.tsx`.
+- **Breed spelling** — ruled on 2026-12-14 in `docs/decisions/decisions.json`
+  (`2026-12-14-breed-alias-warns-on-the-form-first`, landed `e427e6403`): Option C, the Add form
+  warns when a typed breed is a variety of a breed already in the herd; an alias table comes later.
+  The warning itself is not in the source at this tip.
+- **Floor register hygiene** — C2 now records `c79eb9eda` and `0f209f9a5` as its proof; C7 was a
+  misread and is closed without a fix, since the `+21d` / `+42d` / `+56d` / `Custom` controls are the
+  labelled `Litter Weight-Gain Milestones` card (`LitterOutcomeModal.tsx:516-574`), not under the
+  date field (`:224-263`).
 
 **Closed since the sweep, checked on the tip:**
 
 - **F10-6, the four print doors** — fixed by `27a21fc59` (ancestor). The doors now read
   `Share Web Page`, `Save Web Page`, `Save PDF` and `Print`
   (`src/components/print-preview/PreviewToolbar.tsx:168,192,212`).
-- **C2, the herd chip row** — fixed by the one word `Filter:` (`src/components/HerdScreen.tsx:1200`).
-  No count changed.
+- **C2, the herd chip row** — fixed by `c79eb9eda`, then relabelled as `Sex` / `Age` / `Flags` facets
+  by `0f209f9a5` (`src/components/HerdScreen.tsx:1232-1267`). No count changed.
 - **The two-tab whole-record save** — closed at the store's save path (`993e02db6`).
 - **The restore prompt's stale count** — the owner row was deleted from
   `src/domain/humanAttentionRegister.ts`, and the count now comes only from a real backup
@@ -62,45 +90,33 @@ judgement of the two must-works in `V3_TAG.md`, with the reason.
 | Row | What it is | The cost to a keeper | Blocks the tag? |
 | --- | --- | --- | --- |
 | C1 | The first herd row starts about 770 px down at phone width. | The herd they just built is not on a 844 px screen. | No — scrolling reaches it, and no must-work depends on it. |
-| C3 | `Juniors (0)` wraps to a line of its own. | The last chip reads as if it belongs to something else. | No — a shape, not a wrong word or a wrong number. |
 | C4 | `Add Rabbit` and `Register First Rabbit` sit together and open the same form. | One wasted press on the first day. | No — both doors work. |
-| C5 | `Register First Rabbit` on the dashboard goes to the herd and stops. | The very first action takes two presses and one guess. | No — the second button is on the screen it opens. |
+| C5 | `Register First Rabbit` on the dashboard goes to the herd and stops. | On the dashboard, an empty-workspace keeper takes two presses and one guess. | No — the second button is on the screen it opens. |
 | C8 | An animal's own facts start about 430 px down; weight and inbreeding are cut by the bottom bar. | The two numbers a keeper opens the page for are below the fold. | No — they are one scroll away and correct. |
 | C9 | The wool panel asks for fleece weights and IAGARB scores on a New Zealand Red. | A keeper answers questions about a breed they do not keep. | No — it asks, it does not refuse. |
 | C10 | `Earned Official Show Leg (+1 leg)` sits in the care form with nothing saying it saves with the entry. | One guess while logging a weight. | No — the entry saves either way. |
 | C11 | The pedigree tree opens auto-fitted, so at 390 it is too small to read, and it sits below the banner, the picker, the inbreeding line, six chips and two buttons. | The keeper must zoom before reading one box, on the screen that exists to show ancestry. | No — a reading cost, and no must-work uses the tree. |
-| C13 | The backup banner sends a keeper to Settings for a `.ZIP` button that lives in the Import / Export hub. | One search in the wrong room, at the moment they try to protect new records. | No — but see the first of the two biggest below. |
-| C14 | `Developer` under Quick Launchers is wired but nobody has pressed it since the wiring; the last walk saw nothing happen. | If it is still dead, one dead button in Settings. | No — nothing a keeper needs is behind it. |
 | C15 | `Select Livestock Herd` stacks over the setup card. | Two titles for one screen on day one. | No — both are readable. |
-| C17 | A marketing line, the pre-alpha note and a stats strip all come before `Your Livestock`. | The thing they came to do is below the fold on the home screen. | No — the herd is one scroll or one tab away. |
+| C17 | A marketing line, the pre-alpha note and a stats strip all come before `Your Livestock`. | The species cards sit below the fold; the sample, import and first-animal doors are now above them. | No — the herd is one scroll or one tab away. |
 | C18 | A six-line backups paragraph sits above a one-line memo. | Reading time on every memo visit. | No — words only. |
 | C19 | `Multi-Weighed`, `Active Juniors`, `Largest Litter Cohort` carry no explanation. | Three buttons a keeper learns by pressing. | No — each one works. |
 | C20 | Body condition offers `1`–`5` and, under them, `Custom (e.g. 1–9)`. | Two scales in one control, one wasted tap. | No — the saved value is right either way. |
 | C21 | Bench, Growth, Memo and Import / Export are not in the top bar. | A desktop keeper finds them only by remembering a card. | No — the cards are reachable from the hub. |
-| Money | The acquisition cost saves and appears on no screen, because economics is off. | A keeper types a figure and never sees it again. | No — it is a silent extra, not a lost record; the wording is Kim's. |
-| Four fields | Owner name, cull kind, for-sale state and cost save and are read back by no screen a keeper can reach. | The same silence on four fields. | No — each needs a yes or a no from Kim, not code. |
+| Money | The acquisition-cost field is hidden behind the hidden economics module; a stored cost is read by no screen a keeper can reach. | No keeper types a cost today; a stored value cannot be read back. | No — the field is hidden with economics, not a lost record; where money shows is Kim's call. |
+| Four fields | Owner name, cull kind, for-sale state and cost save and are read back by no screen a keeper can reach; the cost and for-sale inputs are now hidden with their modules. | The same silence on four fields. | No — each needs a yes or a no from Kim, not code. |
 | Six generations | A blank write-in sheet prints at 49% portrait and 37% landscape at six generations. | Small, faint writing on paper. | No — the sheet prints. |
-| Three screens | `decision-three-open-screens-without-a-page` still sits in the register, but its work landed (`05e4a3b15`, `cc1c9ad12`, both ancestors). | Nothing: the row shows finished work as open. | No — it is a record error, not an app fault. |
-| Restore refusal | A refused backup file still names no reason ([`findings/RESTORE_ONTO_A_WORKSPACE.md`](./findings/RESTORE_ONTO_A_WORKSPACE.md)). | The keeper cannot tell a wrong file from a damaged one, and may start over. | No — but see the two biggest below. |
-| Breed spelling | `New Zealand` and `New Zealand Red` are still two breeds; Option A, B or C is Kim's. | Two spellings of one breed in one herd. | No — the default is fixed (F10-4), and a save folds the herd's spelling. |
 | Memory reductions | The reductions in [`findings/MEMORY_MAP.md`](./findings/MEMORY_MAP.md) are recommendations, not orders. | Nothing today; the heap readings are desktop readings. | No — they are proposals. |
 | Durability limit | One path stops and says so when an image cannot be read (stated limit, not a defect). | A photo is refused, with a sentence. | No — it is a stated limit. |
 | Store limit | The 23,501-row / 9.0 s / 392 MB reading is desktop only. | Nothing on a phone is promised by it. | No — a limit on a claim, not a defect. |
 | Two-tab leftovers | A care-log entry, a bench entry, an archive/cage write and a parent link still build their row from the tab's own copy, outside the save path. | A stale tab can still revert one field on another tab, with no sentence. | No — rare, one field, and the two must-works never touch it. |
 | V4 barrel gaps | Seven barrel gaps in the engine shape survey. | Nothing a keeper sees. | No — V4 architecture work. |
 
-**The two biggest, plainly.**
+**The biggest still open, plainly.**
 
-1. **The backup path (C13 and the refusal that names no reason).** This is the only open cluster that
-   can cost a keeper the whole herd. The one copy that survives a full browser clear is the file the
-   keeper saves *outside* the browser, and the app sends them to Settings for a button that lives in
-   the hub, then says nothing at all when it refuses their file. It does not block the two
-   must-works — CSV in and the breeding read-back do not use that door — but no tag copy may tell a
-   keeper they are backed up unless the same words say: save the file outside the browser.
-2. **C11, the pedigree at phone width.** It is the worst thing a keeper meets in normal use: the tree
-   opens fitted, and at 390 px the fit is too small to read one box, on the screen whose only job is
-   ancestry. It blocks nothing — the record is right and the zoom button works — but the owner reads
-   the app on a small screen, and this is the screen that fails her first.
+**C11, the pedigree at phone width.** It is the worst thing a keeper meets in normal use: the tree
+opens fitted, and at 390 px the fit is too small to read one box, on the screen whose only job is
+ancestry. It blocks nothing — the record is right and the zoom button works — but the owner reads
+the app on a small screen, and this is the screen that fails her first.
 
 ### 3. What is not proven
 
@@ -143,15 +159,12 @@ judgement of the two must-works in `V3_TAG.md`, with the reason.
 - **The live deploy.** `AskKim/Pedigree` is the live repo; its `release` branch serves the site and
   agents have no write rights there. Nothing on this page touches it.
 - **The device bar.** Whether to tag with no phone pass recorded is Kim's call, not an agent's.
-- **Money.** Where a cost shows, if it shows at all (`decision-keeper-money-visibility`).
+- **Money.** Where a cost shows, if it shows at all; the acquisition-cost field is now hidden with
+  economics (`decision-keeper-money-visibility`).
 - **Four saved fields.** Owner name, cull kind, for-sale state and cost: a yes or a no each
   (`defect-animal-fields-with-no-screen`).
 - **The six-generation blank sheet.** Whether six generations stays a choice
   (`decision-blank-print-six-generations`).
-- **The stale register row.** `decision-three-open-screens-without-a-page` holds work that has landed;
-  deleting it is a housekeeping call. This page does not change it.
-- **The breed spelling.** `New Zealand` against `New Zealand Red`: Option A, B or C
-  ([`findings/BREED_SPELLING_F10-4.md`](./findings/BREED_SPELLING_F10-4.md)).
 - **The memory reductions.** The safe ones and the ones needing a word are recommendations
   ([`findings/MEMORY_MAP.md`](./findings/MEMORY_MAP.md)).
 
@@ -160,8 +173,8 @@ judgement of the two must-works in `V3_TAG.md`, with the reason.
 ### The tip, and the ancestry of every named commit
 
 ```
-git fetch origin main
-git rev-parse origin/main        # 6a825bf74f6c47e9ae2a8a98a7329aef229e0eda
+git fetch origin +refs/heads/main:refs/remotes/origin/main
+git rev-parse origin/main        # 23380296fbf5dcaea5f60548f1102196964587a7
 git merge-base --is-ancestor <sha> origin/main   # exit 0 = on main
 ```
 
@@ -177,10 +190,19 @@ git merge-base --is-ancestor <sha> origin/main   # exit 0 = on main
 | `27a21fc59` | yes | F10-6, the four print doors |
 | `993e02db6` | yes | the one-click two-tab guard |
 | `05e4a3b15`, `cc1c9ad12` | yes | the three-screens row's work |
+| `0f209f9a5` | yes | C3, the herd age chips as labelled facets |
+| `25880e461` | yes | C13 and the restore refusal reasons |
+| `c79eb9eda` | yes | C2's first label fix |
+| `18e46672d` | yes | M3, the acquisition-cost field hidden with economics |
+| `e427e6403` | yes | the breed-spelling ruling row |
+| `0391d7301`, `31b974315` | yes | the first-screen doors (C5, C17 cost changes) |
 | `b97cc27e5`, `23705c4ce` | yes | the two 2026-12-14 entry-ceiling raises |
 | `7e8735e6a` | yes | the base of the storage-cleared browser run |
 
-### The size measurement, this run
+### The size measurement, on `6a825bf74` (carried)
+
+This reregister did not rebuild or re-measure; the reading below is the page's measurement at
+`6a825bf74`.
 
 ```
 npm ci                # from the lockfile, no upgrades
@@ -216,6 +238,9 @@ does not edit them.
   the sweep carried it, with the reason a re-look was not possible in this sandbox.
 - It fixed nothing, opened no work order, added no decision row, and wrote nothing under
   `docs/agent/team/wire/` or `docs/agent/team/ask/`.
-- Docs only: this page and two index rows. No file under `src/`, `scripts/`, `public/`,
+- Docs and register only: this page, `FRIEND_READY_FLOOR.md`,
+  `findings/RESTORE_ONTO_A_WORKSPACE.md`, `findings/BREED_SPELLING_F10-4.md`, one owner row deleted
+  from `src/domain/humanAttentionRegister.ts`, and its generated two line-count lines in
+  `KNOWLEDGE_BASE.md`. No other file under `src/`, no test, and no file under `scripts/`, `public/`,
   `package*.json`, `vite.config.ts` or `tsconfig*.json` was touched.
 - Checks: `npm run audit:docs -- --check` and `npm run verify:gates`, both on the branch tip.
