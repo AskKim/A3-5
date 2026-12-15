@@ -104,7 +104,11 @@ const mocks = vi.hoisted(() => {
     printDocument,
     canShareHtmlDocument: vi.fn(() => false),
     downloadTextFile: vi.fn(async (): Promise<void> => undefined),
-    shareTextFileOrDownload: vi.fn(async (): Promise<{ ok: boolean }> => ({ ok: true })),
+    shareTextFileOrDownload: vi.fn(
+      async (_params?: {
+        onFallbackDownload?: (reason: string) => void;
+      }): Promise<{ ok: boolean }> => ({ ok: true })
+    ),
     copyTextWithFallback: vi.fn(
       async (): Promise<'clipboard' | 'execCommand' | 'unsupported'> => 'clipboard'
     ),
@@ -307,12 +311,29 @@ describe('PrintPreviewModal share sheet', () => {
       content: BASE_HTML,
       mimeType: 'text/html',
       title: 'Pedigree Preview',
+      onFallbackDownload: expect.any(Function),
     });
 
     await act(async () => {
       share.resolve({ ok: true });
     });
     expect(await screen.findByRole('button', { name: 'Share Web Page' })).toBeTruthy();
+  });
+
+  it('says why the page downloaded when it is too large to share', async () => {
+    mocks.canShareHtmlDocument.mockReturnValue(true);
+    mocks.shareTextFileOrDownload.mockImplementationOnce(async (params) => {
+      params?.onFallbackDownload?.('too_large');
+      return { ok: true };
+    });
+    render(<ModalHarness />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Share Web Page' }));
+
+    const status = await screen.findByRole('status');
+    expect(status.textContent).toContain('"willow.htm" is larger than 50 MB');
+    expect(status.textContent).toContain('downloaded instead of sharing');
+    expect(screen.getByRole('button', { name: 'Share Web Page' })).toBeTruthy();
   });
 
   // F10-2, as a keeper walks it: the browser offers a share sheet, `navigator.share()` never settles,

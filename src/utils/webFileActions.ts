@@ -117,6 +117,15 @@ function emitDiagnostic(entry: {
 /** What happened when a file was handed to the share sheet. */
 export type FileShareOutcome = 'shared' | 'downloaded' | 'cancelled';
 
+/** Why a share request fell back to a normal download. */
+export type ShareDownloadFallbackReason = 'too_large' | 'unavailable' | 'failed';
+
+/**
+ * Chromium's Web Share limit: one request shares at most 50 MiB of files in total. Safari can
+ * share larger files, so this limit explains a failed share; it does not block trying a share.
+ */
+export const SHARE_SHEET_MAX_FILE_BYTES = 50 * 1024 * 1024;
+
 /** True when running as an installed iOS web app. */
 export function isInstalledIosPwa(): boolean {
   const isIos = activeWebFileRuntime.isIosBrowser ?? defaultIsIosBrowser;
@@ -518,12 +527,37 @@ export async function downloadTextFile(
   await triggerBlobDownloadWithOpfsScratchpad(filename, content, mimeType);
 }
 
+function classifyShareDownloadFallback(
+  shareBlob: Blob,
+  result: WebShareFileAttempt
+): ShareDownloadFallbackReason {
+  if (result.status === 'unavailable') {
+    return 'unavailable';
+  }
+  if (shareBlob.size > SHARE_SHEET_MAX_FILE_BYTES) {
+    if (result.status === 'unsupported') {
+      return 'too_large';
+    }
+    if (result.status === 'error') {
+      const err = result.error;
+      const name =
+        err && typeof err === 'object' ? (err as { name?: unknown }).name : undefined;
+      const message = err instanceof Error ? err.message : typeof err === 'string' ? err : '';
+      if (name === 'NotAllowedError' || /too large|file size|size limit/i.test(message)) {
+        return 'too_large';
+      }
+    }
+  }
+  return 'failed';
+}
+
 async function sharePayloadOrDownload(params: {
   filename: string;
   payload: string | Uint8Array;
   mimeType: string;
   title: string;
   text?: string;
+  onFallbackDownload?: (reason: ShareDownloadFallbackReason) => void;
 }): Promise<FileShareOutcome> {
   const { filename, payload, mimeType } = params;
   if (activeWebFileBridge.isNativeWrapper()) {
@@ -547,6 +581,7 @@ async function sharePayloadOrDownload(params: {
     if (!saveRes.ok) {
       throw new Error(saveRes.error || `Native export failed for "${filename}".`);
     }
+    params.onFallbackDownload?.('failed');
     return 'downloaded';
   }
 
@@ -563,6 +598,7 @@ async function sharePayloadOrDownload(params: {
       );
     }
     await triggerBlobDownloadWithOpfsScratchpad(filename, payload, mimeType);
+    params.onFallbackDownload?.('unavailable');
     return 'downloaded';
   }
 
@@ -600,7 +636,9 @@ async function sharePayloadOrDownload(params: {
     );
   }
 
+  const fallbackReason = classifyShareDownloadFallback(shareBlob, shareResult);
   await triggerBlobDownloadWithOpfsScratchpad(filename, payload, mimeType);
+  params.onFallbackDownload?.(fallbackReason);
   return 'downloaded';
 }
 
@@ -611,6 +649,7 @@ export async function shareTextFileOrDownload(params: {
   mimeType: string;
   title: string;
   text?: string;
+  onFallbackDownload?: (reason: ShareDownloadFallbackReason) => void;
 }): Promise<FileShareOutcome> {
   return sharePayloadOrDownload({
     filename: params.filename,
@@ -618,6 +657,7 @@ export async function shareTextFileOrDownload(params: {
     mimeType: params.mimeType,
     title: params.title,
     text: params.text,
+    onFallbackDownload: params.onFallbackDownload,
   });
 }
 
@@ -637,6 +677,7 @@ export async function shareBinaryFileOrDownload(params: {
   mimeType: string;
   title: string;
   text?: string;
+  onFallbackDownload?: (reason: ShareDownloadFallbackReason) => void;
 }): Promise<FileShareOutcome> {
   return sharePayloadOrDownload({
     filename: params.filename,
@@ -644,6 +685,7 @@ export async function shareBinaryFileOrDownload(params: {
     mimeType: params.mimeType,
     title: params.title,
     text: params.text,
+    onFallbackDownload: params.onFallbackDownload,
   });
 }
 

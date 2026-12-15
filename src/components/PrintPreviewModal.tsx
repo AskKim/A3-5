@@ -44,6 +44,7 @@ import { ModuleBadge } from './ModuleBadgeInspector';
 import {
   canShareHtmlDocument,
   downloadTextFile,
+  SHARE_SHEET_MAX_FILE_BYTES,
   shareTextFileOrDownload,
 } from '../utils/webFileActions';
 import { BinderOptionsPanel } from './print-preview/BinderOptionsPanel';
@@ -230,6 +231,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
   const [printFitDepth, setPrintFitDepth] = useState<number | null>(null);
   const [fileActionBusy, setFileActionBusy] = useState<PrintPreviewFileActionKind | null>(null);
   const [fileActionError, setFileActionError] = useState<PrintPreviewFileError | null>(null);
+  const [shareFallbackNotice, setShareFallbackNotice] = useState<string | null>(null);
   const [logoUploading, setLogoUploading] = useState(false);
   const [copiedSummary, setCopiedSummary] = useState(false);
   const logoInputRef = useRef<HTMLInputElement | null>(null);
@@ -544,6 +546,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
       isMounted: () => isMountedRef.current,
       onBeforeStart: () => {
         dismissFileActionError();
+        setShareFallbackNotice(null);
         setFileActionBusy(action);
       },
       onError: (formatted, toastId) => {
@@ -638,6 +641,15 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
           content: htmlContent,
           mimeType: 'text/html',
           title,
+          onFallbackDownload: (reason) => {
+            if (reason !== 'too_large' || !isMountedRef.current) return;
+            const limitMb = Math.round(SHARE_SHEET_MAX_FILE_BYTES / (1024 * 1024));
+            const safeName = filename.trim();
+            const label = safeName ? `"${safeName}"` : 'This page';
+            setShareFallbackNotice(
+              `${label} is larger than ${limitMb} MB, so it downloaded instead of sharing.`
+            );
+          },
         }),
         SHARE_ANSWER_TIMEOUT_MS
       )
@@ -917,6 +929,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
     logoInputRef,
     logoUploading,
     printBlockedMessage,
+    shareFallbackNotice,
     printFitNotice: printFitNote
       ? printFitNote
       : printFitScale !== null && printFitScale < MIN_READABLE_BLANK_PRINT_SCALE
