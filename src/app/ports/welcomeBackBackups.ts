@@ -35,6 +35,7 @@ async function openOpfsDirectory(name: string): Promise<FileSystemDirectoryHandl
     const root = await storage.getDirectory();
     return await root.getDirectoryHandle(name, { create: false });
   } catch {
+    // Missing or blocked OPFS is an empty backup list, not an error for the keeper.
     return null;
   }
 }
@@ -48,6 +49,7 @@ async function readOpfsJson(
     const file = await handle.getFile();
     return JSON.parse(await file.text()) as unknown;
   } catch {
+    // A missing or unreadable index is handled by the directory fallback, never a guessed list.
     return null;
   }
 }
