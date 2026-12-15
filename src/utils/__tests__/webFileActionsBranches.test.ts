@@ -312,6 +312,79 @@ describe('sharing a file', () => {
     expect(anchorClick).not.toHaveBeenCalled();
   });
 
+  it('shares the same non-empty bytes that Save Web Page writes after OPFS temp cleanup', async () => {
+    const filename = 'pedigree-NZR-104-6gen.htm';
+    const content =
+      '<!doctype html><html><body><table><tr><td>NZR-104</td></tr></table></body></html>';
+
+    const entries = new Map<string, { bytes: Uint8Array; deleted: boolean }>();
+    let nextId = 0;
+    const makeBackedFile = (name: string, bytes: Uint8Array, entry: { deleted: boolean }) => {
+      const copy = new Uint8Array(new ArrayBuffer(bytes.byteLength));
+      copy.set(bytes);
+      const base = new File([copy], name, { type: 'text/html' });
+      return new Proxy(base, {
+        get(target, prop) {
+          if (prop === 'size') return entry.deleted ? 0 : target.size;
+          if (prop === 'text') return async () => (entry.deleted ? '' : target.text());
+          if (prop === 'arrayBuffer') {
+            return async () => (entry.deleted ? new ArrayBuffer(0) : target.arrayBuffer());
+          }
+          const value = Reflect.get(target, prop, target);
+          return typeof value === 'function' ? value.bind(target) : value;
+        },
+      });
+    };
+    const opfs: NonNullable<OpfsHooks> = {
+      isSupported: () => true,
+      markActive: vi.fn(),
+      unmarkActive: vi.fn(),
+      remove: vi.fn(async (fileName: string) => {
+        const entry = entries.get(fileName);
+        if (entry) entry.deleted = true;
+      }),
+      write: vi.fn(async (_prefix, payload, ext) => {
+        const fileName = `tmp-${++nextId}.${ext}`;
+        const bytes =
+          typeof payload === 'string' ? new TextEncoder().encode(payload) : payload;
+        entries.set(fileName, { bytes: new Uint8Array(bytes), deleted: false });
+        return { fileName };
+      }),
+      readAsBlob: vi.fn(async (fileName: string) => {
+        const entry = entries.get(fileName);
+        if (!entry) return null;
+        return makeBackedFile(filename, entry.bytes, entry);
+      }),
+      writeStreamed: vi.fn(async () => null),
+    };
+    configureWebFileRuntime({ opfsTemp: opfs });
+
+    const savedBlobs: Blob[] = [];
+    createObjectURL.mockImplementation((blob: Blob) => {
+      savedBlobs.push(blob);
+      return 'blob:saved';
+    });
+
+    await downloadTextFile(filename, content, 'text/html');
+    const savedBlob = savedBlobs[0];
+    expect(savedBlob).toBeDefined();
+    expect(savedBlob.size).toBeGreaterThan(0);
+    expect(await savedBlob.text()).toBe(content);
+
+    const { share } = installShareApi();
+    await expect(
+      shareTextFileOrDownload({ filename, content, mimeType: 'text/html', title: 'Pedigree' })
+    ).resolves.toBe('shared');
+
+    const sharedFile = (share.mock.calls[0][0] as unknown as { files: File[] }).files[0];
+    expect(sharedFile.name).toBe(filename);
+    expect(sharedFile.size).toBeGreaterThan(0);
+    expect(sharedFile.size).toBe(savedBlob.size);
+    expect(await sharedFile.text()).toBe(content);
+    expect(await savedBlob.text()).toBe(content);
+    expect(opfs.write).toHaveBeenCalledTimes(1);
+  });
+
   it('reports a cancelled share without downloading', async () => {
     const abort = new Error('cancelled');
     abort.name = 'AbortError';
