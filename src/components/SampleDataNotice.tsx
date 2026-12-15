@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: The sample-data strip: how much sample data is in the workspace, one click to
- * load a sample herd, and one click to remove every sample record.
+ * add the next empty species' sample herd, and one click to remove every sample record.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Sample data notice (`SampleDataNotice`), shared by Home and Settings.
@@ -88,7 +88,9 @@ export function SampleDataNotice({
   const setup = useMemo(() => evaluateSetupState(snapshot), [snapshot]);
 
   /**
-   * Species that have a profile but no sample records yet — the only thing "Explore more" can add.
+   * Species that have a profile but no sample records yet, in profile order. One press loads only
+   * the first of them, and the button names it, so a keeper is never given sample herds they did
+   * not ask for.
    *
    * Computed at render instead of inside the click so the button is not offered when there is
    * nothing left to load: pressing it there ended in "Choose at least one species", an error with
@@ -149,6 +151,7 @@ export function SampleDataNotice({
 
   if (setup.sampleRecordCount > 0) {
     const speciesCount = setup.sampleSpeciesNames.length;
+    const nextMissingSpecies = missingSampleSpecies[0];
     return (
       <section
         aria-label="Sample data"
@@ -169,19 +172,19 @@ export function SampleDataNotice({
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {onLoadSampleData && missingSampleSpecies.length > 0 && (
+            {onLoadSampleData && nextMissingSpecies && (
               <button
                 type="button"
                 disabled={busy}
                 onClick={() =>
                   void run(
-                    () => onLoadSampleData(missingSampleSpecies),
-                    loadNote(missingSampleSpecies.length)
+                    () => onLoadSampleData([nextMissingSpecies]),
+                    loadNote(1)
                   )
                 }
                 className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
               >
-                {busy && busyNote ? 'Loading…' : 'Explore more'}
+                {busy && busyNote ? 'Loading…' : `Add ${nextMissingSpecies} sample data`}
               </button>
             )}
             {canRemove && (
