@@ -28,7 +28,10 @@ import type {
 } from '../../domain/models';
 import {
   listBreedingLitterKits,
+  listBreedingStillbornRecords,
   planLitterKitRecords,
+  planLitterStillbornRecords,
+  survivorCountForLitter,
   type LitterOffspringDraft,
 } from '../../domain/animalConflicts';
 import {
@@ -380,23 +383,20 @@ export async function updateBreedingOutcomeAction(
     try {
       let createdAny = existing.offspringCreated;
       const requestedDrafts = patch.offspringDrafts;
-      // The live kit count is the ceiling: a stillborn kit never becomes an animal, and a count
-      // field that drifted must not invent one or drop the whole litter.
-      const liveCeiling = Math.max(0, Math.round(Number(patch.liveCount) || 0));
-      const weanedCeiling = Math.max(0, Math.round(Number(patch.weanedCount) || 0));
-      const fromWeanedCount = patch.registerWeanedKitCount !== undefined;
+      // The survivor count is the ceiling: a stillborn kit never becomes an animal, and a count
+      // field that drifted must not invent one or drop the whole litter. Once a weaned count is
+      // entered it names the survivors, so that count caps creation too.
+      const survivorCeiling = survivorCountForLitter(patch.liveCount, patch.weanedCount);
       const askedFor = requestedDrafts
         ? requestedDrafts.length
-        : Math.max(
-            0,
-            fromWeanedCount ? patch.registerWeanedKitCount ?? 0 : patch.registerJuniorCount
-          );
-      const effectiveCount = Math.min(
-        16,
-        fromWeanedCount ? weanedCeiling : liveCeiling,
-        askedFor
-      );
+        : Math.max(0, patch.registerWeanedKitCount ?? patch.registerJuniorCount);
+      const effectiveCount = Math.min(16, survivorCeiling, askedFor);
       const existingKits = listBreedingLitterKits(
+        existing,
+        currentSnapshot.animals,
+        patch.actualBirthDateIso
+      );
+      const existingStillborn = listBreedingStillbornRecords(
         existing,
         currentSnapshot.animals,
         patch.actualBirthDateIso
@@ -424,10 +424,30 @@ export async function updateBreedingOutcomeAction(
       });
       const createdCount = plan.createdCount;
       const updatedCount = plan.updatedCount;
-      if (plan.kits.length > 0) {
-        await deps.adapter.saveAnimalsBatch(plan.kits);
-        const previousById = new Map(existingKits.map((kit) => [kit.id, kit]));
-        for (const kit of plan.kits) {
+      const stillbornPlan = sp.recordStillbornOffspring
+        ? planLitterStillbornRecords({
+            breeding: existing,
+            existingStillborn,
+            stillbornCount: patch.stillbornCount,
+            animals: currentSnapshot.animals,
+            speciesName: sp.name,
+            offspringLabel: sp.offspringLabel,
+            defaultAnimalPrefix: sp.defaultAnimalPrefix,
+            dam,
+            sire,
+            ownerName: currentSnapshot.settings.workspaceName || '',
+            breederName: currentSnapshot.settings.breederName || dam?.breederName || '',
+            birthDateIso: patch.actualBirthDateIso,
+            ts,
+          })
+        : { kits: [], createdCount: 0 };
+      const allKits = [...plan.kits, ...stillbornPlan.kits];
+      if (allKits.length > 0) {
+        await deps.adapter.saveAnimalsBatch(allKits);
+        const previousById = new Map(
+          [...existingKits, ...existingStillborn].map((kit) => [kit.id, kit])
+        );
+        for (const kit of allKits) {
           ops.push(
             ...diffEntityFieldsToOperations({
               entityType: 'animal',
@@ -440,7 +460,7 @@ export async function updateBreedingOutcomeAction(
             })
           );
         }
-        createdAny = createdAny || createdCount > 0 || updatedCount > 0;
+        createdAny = createdAny || createdCount > 0 || updatedCount > 0 || stillbornPlan.createdCount > 0;
       }
 
       const breedingRev = deps.nextEntityRev(existing.id, existing._rev);
@@ -588,6 +608,11 @@ export async function updateBreedingOutcomeAction(
       }
       if (updatedCount > 0) {
         kitParts.push(`${updatedCount} ${kitWord} record${updatedCount === 1 ? '' : 's'} updated`);
+      }
+      if (stillbornPlan.createdCount > 0) {
+        kitParts.push(
+          `${stillbornPlan.createdCount} stillborn record${stillbornPlan.createdCount === 1 ? '' : 's'} created`
+        );
       }
       const baseMsg =
         kitParts.length > 0 ? `Litter updated & ${kitParts.join(', ')}` : 'Litter outcome saved';

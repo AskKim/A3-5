@@ -257,7 +257,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
                   type="button"
                   onClick={handleOpenAboutTrigger}
                   className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors shadow-2xs"
-                  title="About The Free Pedigree Project (Version, License & Architecture)"
+                  title="About The Free Pedigree Project (version, licence and where your records stay)"
                 >
                   <Info className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                   <span>About</span>

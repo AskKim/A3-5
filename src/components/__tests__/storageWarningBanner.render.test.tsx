@@ -73,4 +73,16 @@ describe('the storage warning banner', () => {
     fireEvent.click(screen.getByRole('button', { name: /Dismiss the storage warning/i }));
     expect(screen.queryByRole('alert')).toBeNull();
   });
+
+  it('starts below the 56 px header instead of covering it', () => {
+    render(<StorageWarningBanner />);
+    act(() => reportStorageWarning('write-refused', STORAGE_WARNING_TEXT['write-refused']));
+
+    const alert = screen.getByRole('alert');
+    expect(alert.className).toContain('fixed');
+    expect(alert.className).toContain(
+      'top-[calc(3.5rem_+_env(safe-area-inset-top,0px))]'
+    );
+    expect(alert.className).not.toMatch(/\btop-2\b/);
+  });
 });

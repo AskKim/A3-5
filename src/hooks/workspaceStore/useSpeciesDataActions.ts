@@ -28,6 +28,7 @@ import {
   type WorkspaceSettings,
   type WorkspaceSnapshot,
 } from '../../domain/models';
+import { resolveOpeningPreviewGenerations } from '../../domain/pedigreeDepthRules';
 import { nextPaint } from './paintBeforeWrite';
 import type { SpeciesBackupReason } from '../../domain/syncAndExports';
 import type { SpeciesMigrationOptions, SpeciesMigrationResult } from '../../domain/speciesMigration';
@@ -483,7 +484,9 @@ async function restoreFactoryDefaultsAction(deps: SpeciesDataActionsDeps): Promi
       await deps.clearLocalSyncAndBackupReminderState();
       deps.setSelectedAnimalId(null);
       deps.setPedigreeAnimalId(null);
-      deps.setPedigreeGenerations(factorySnapshot.settings.defaultGenerations);
+      deps.setPedigreeGenerations(
+        resolveOpeningPreviewGenerations(factorySnapshot.settings.pedigreePreviewGenerations)
+      );
       deps.setActiveSpeciesName(factorySnapshot.settings.defaultSpecies || 'Rabbit');
       deps.setRoute('home');
       await deps.reloadFromAdapter();

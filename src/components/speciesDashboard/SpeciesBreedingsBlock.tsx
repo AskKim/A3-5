@@ -14,9 +14,11 @@ import { GripVertical, Loader2, RefreshCw } from 'lucide-react';
 import {
   formatBreedingStatusForSpecies,
   formatReadableDate,
+  type Animal,
   type BreedingRecord,
   type SpeciesProfile,
 } from '../../domain/models';
+import { listBreedingLitterKits } from '../../domain/animalConflicts';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 
@@ -26,6 +28,7 @@ export interface SpeciesBreedingsBlockProps {
   cardClass: string;
   index: number;
   speciesProfile: SpeciesProfile;
+  animals: Animal[];
   activeGestations: BreedingRecord[];
   hasAnyBreedings: boolean;
   stalePostBirthByBreedingId: Map<string, number>;
@@ -41,6 +44,7 @@ export function SpeciesBreedingsBlock({
   cardClass,
   index,
   speciesProfile,
+  animals,
   activeGestations,
   hasAnyBreedings,
   stalePostBirthByBreedingId,
@@ -99,6 +103,7 @@ export function SpeciesBreedingsBlock({
           <div className="divide-y divide-[var(--workspace-border)]">
           {activeGestations.map((b) => {
             const staleCount = stalePostBirthByBreedingId.get(b.id) ?? 0;
+            const kitCount = listBreedingLitterKits(b, animals).length;
             return (
               <div key={b.id} className="py-3.5 first:pt-1 last:pb-1 space-y-1.5">
                 <div className="flex items-center justify-between gap-3">
@@ -122,6 +127,9 @@ export function SpeciesBreedingsBlock({
                         )}`}
                     {b.liveCount > 0
                       ? ` · ${b.liveCount} live ${speciesProfile.offspringLabel}s`
+                      : ''}
+                    {kitCount > 0
+                      ? ` · ${kitCount} ${speciesProfile.offspringLabel.toLowerCase()}s in the herd`
                       : ''}
                     {b.palpationResult
                       ? ` · Palpation: ${b.palpationResult}${
