@@ -8,6 +8,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Chat:** Freebuff, chat folder `76ea3e02d5a6ef96ebe83198`.
 **Branch:** `fix/device-words-and-memo-2026-12-15`, cut from fresh `origin/main` `0ed1689d3` (2026-12-15).
 **Code commit:** `451587a24` (`fix(clock,memo): say this device, and put the memo above its backup note`).
+**Docs commit:** `ec5f96e1b` (`docs(clock,memo): record device wording, memo order and C18 closure`).
+**Fresh main merged:** `8337803af` at merge `74005367a` (after the docs commit).
 **Clock item:** `CLOCK-WORD-DEVICE-1`, handed over by Bea.
 **Memo item:** C18 in `docs/agent/AUDIT_SWEEP_2026-12-14.md`.
 
@@ -136,6 +138,7 @@ file was touched.
 | --- | --- | --- | --- | --- |
 | Fresh `origin/main` `0ed1689d3` (before) | `index-BQRO6EH7.js` | 379,477 B | 1,451 B | — |
 | Branch code commit `451587a24` (after) | `index-BMtMP0qs.js` | 379,473 B | **1,455 B** | **−4 B** |
+| Merged tree after fresh main `8337803af` at merge `74005367a` | `index-MK869ZyH.js` | 379,473 B | **1,455 B** | **−4 B** |
 
 The new banner title and body add a few bytes. To keep the clock wording byte-neutral or
 smaller inside the boot-locked `src/App.tsx`, the title is rendered as one concatenated
@@ -143,9 +146,10 @@ string expression instead of a JSX children array with a separate space node, an
 decorative icons (`Clock` in the banner and `WifiOff` in the connectivity status) use the
 boolean JSX form `aria-hidden` instead of `aria-hidden="true"`. Both still render
 `aria-hidden="true"`; rendered text, layout and logic are unchanged. The net keeper entry is
-**4 B smaller**. `npm run verify:chunks` on the build PASS: 107 chunks, 626 static edges, 0
-cycles, 371 KiB largest code chunk (`index-BMtMP0qs.js`), boot 25 chunks / 1212 KiB, precache
-128 entries / 4388 KiB.
+**4 B smaller**. `npm run verify:chunks` on the branch build PASS: 107 chunks, 626 static
+edges, 0 cycles, 371 KiB largest code chunk (`index-BMtMP0qs.js`), boot 25 chunks / 1212 KiB,
+precache 128 entries / 4388 KiB; on the merged tree after fresh main `8337803af` the same
+counts hold with entry `index-MK869ZyH.js` at 379,473 B (1,455 B room).
 
 ### Docs rows updated
 
@@ -163,12 +167,16 @@ cycles, 371 KiB largest code chunk (`index-BMtMP0qs.js`), boot 25 chunks / 1212 
   follow-up wording change.
 - No wire entry was written on this job, as instructed.
 
-### Checks after docs edits
+### Checks after docs edits and the fresh-main merge
 
-- `npm run audit:docs -- --check`: see `after-checks.txt`.
-- `npm run verify:gates`: see `after-checks.txt`.
-- `npm run verify:landing-tree`: see `after-checks.txt`.
-- `npm run verify:bundle-budget`: see `after-checks.txt`.
+- `npm run audit:docs -- --check`: EXIT 0, 0 findings.
+- `npm run verify:landing-tree`: EXIT 0, PASS.
+- `npm run verify:gates`: EXIT 0, PASS.
+- `npm run verify:bundle-budget`: EXIT 0, PASS in both directions (dev preview and keeper).
+- After merging fresh main `8337803af` at `74005367a`: `npx tsc --noEmit` EXIT 0, focused
+  tests 30/30 passed, `npm run relock:boot` PASS (3 locked files), `npm run build` EXIT 0,
+  `npm run verify:chunks` PASS (entry 379,473 B). Full logs: `after-checks.txt`,
+  `final-checks.txt` and `merged-checks.txt` in this folder.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
