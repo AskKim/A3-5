@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 19:35 CST — bo
+
+- Did: C1 and B2 of the struggle ledger. verify:wire now fails an entry that quotes a size without its base and its direction, and prints the entries written before the rule as LEGACY lines (28 on this wire, 20 shown); the rule is sizeClaimReport in scripts/lib/teamWire.ts with SIZE_BASE_RULE_DATE 2026-12-15 and six tests. verify:plan-freshness now prints one commands line per open plan (17 plans, 191 rows) and names an open row that quotes a figure with no command beside it by file and line, both as report lines. Seen: a scratch wire copy with one bad entry failed naming bo.md:21 and exited 1; a scratch plan row was named at plan-scratch-bare-figure.yaml:4 and the gate still exited 0; the real wire PASSes with 7 author files and 107 entries; the real plans PASS; tsc 0; audit:docs 0 findings.
+- Ref: C1 and B2 of docs/plans/workorder-agent-struggle-ledger.yaml, commit 311947a3c; state pages docs/agent/state/wire-number-base-and-direction.md and docs/agent/state/plan-freshness-commands.md
+- Do not repeat: Kim: nothing for these rows. C5 stays with the Merge Train chat; C2 is deferred to alpha.4. Do not add a baseline file for the wire rule: the cutoff date is the baseline. Do not turn the bare-figure note into a failure.
+
 ### 2026-12-14 19:32 CST — bo
 
 - Did: Fixed keeper-walk findings 2 and 6 (Kindling part) in 64237bed2: empty Kindling herd refused with no file; Backup Status records restore source

@@ -245,6 +245,21 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     expect(computeBackupContentFingerprint(deleted)).not.toBe(computeBackupContentFingerprint(first));
   });
 
+  it('sends a keeper to the Import / Export Hub for the .ZIP button, not to Settings', () => {
+    const nowMs = new Date('2026-06-15T12:00:00.000Z').getTime();
+    const snap = makeEmptySnapshot({
+      animals: [makeAnimal('real-1', { updatedAt: '2026-06-14T11:00:00.000Z' })],
+    });
+
+    const never = evaluateBackupStatus(snap, null, nowMs, 0);
+    expect(never.level).toBe('never_backed_up');
+    // The .ZIP button lives on the Import / Export Hub, so the sentence must name that screen
+    // and the button a keeper presses there. Settings has no .ZIP button.
+    expect(never.detail).toContain('Import / Export Hub');
+    expect(never.detail).toContain('Complete Archive (.ZIP)');
+    expect(never.detail).not.toContain('Settings');
+  });
+
   it('says a backup was restored, not Never exported, after a file restore', () => {
     const nowMs = new Date('2026-06-15T12:00:00.000Z').getTime();
     const snap = makeEmptySnapshot({

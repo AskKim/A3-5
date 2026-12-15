@@ -2,6 +2,7 @@
 
 1. Write what you measured, never what you assume.
 2. Read the last day of entries before you touch a gate, the budget or `main`.
+3. A number says which build it came from: its base and its direction.
 
 ## PART 1 — FOR HUMANS
 
@@ -31,6 +32,12 @@ two files, newest first, exactly as written.
 - **Entry shape:** `### YYYY-MM-DD HH:MM CST|CDT — <author>`, then the wire's own three fields —
   `Did:` (the gist, with the number or command), `Ref:` (the commit, chat or plan it claims) and
   `Do not repeat:` (what the next one must not redo, and what waits on whom).
+- **A number names its base and its direction (ledger row C1):** an entry that quotes a size —
+  `382,028 B`, `372 KiB`, `4,439 KiB` — says which build it was measured on (`base \`/\`` or
+  `base \`/A3-5/\``) and which direction it is (`keeper`, `dev preview`, `all modules`). A size with
+  neither is not a number a reader can act on: the keeper and the dev preview have different ceilings.
+  The rule starts at `2026-12-15`; an entry written before it is printed as a `LEGACY` line by the
+  gate, so the older numbers stay visible and history nobody can edit is never failed.
 - **Gates:** `npm run verify:wire` judges the entries and their plain text; `npm run verify:wire-index`
   fails when [`wire/INDEX.md`](./wire/INDEX.md) no longer matches the files, naming that file and the
   fix, `npm run wire:index`.
