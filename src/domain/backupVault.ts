@@ -133,6 +133,8 @@ export {
   extractColdIndexMetadataOnly,
   unpackColdStoreBundle,
   mergeRestoredBundleIntoSnapshot,
+  mergeColdStoreBundlesIntoExportSnapshot,
+  reconcileRestoredColdStoreFlags,
 } from './backupVaultMerge';
 export type {
   ColdStoreIndexEntry,

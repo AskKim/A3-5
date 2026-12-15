@@ -25,6 +25,8 @@ import {
 import {
   getAdjustedNowIsoUtc,
 } from '../../storage/storageProtection';
+import { listOpfsColdBundles } from '../../storage/opfsStorage';
+import { reconcileRestoredColdStoreFlags } from '../../domain/backupVault';
 import {
   BackupImportPorts,
   installImportedSnapshot,
@@ -38,6 +40,19 @@ import {
 } from './usePhotoCache';
 
 import { useCallback, useMemo } from 'react';
+
+/**
+ * Cold-store keys present on this device. A restored animal whose bundle is absent is released
+ * into the herd instead of staying a stub that can never load its records.
+ */
+async function localColdStoreKeys(): Promise<Set<string>> {
+  try {
+    const entries = await listOpfsColdBundles();
+    return new Set(entries.map((entry) => entry.coldKey));
+  } catch {
+    return new Set();
+  }
+}
 
 export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
   const {
@@ -85,7 +100,10 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
             jsonText,
             mode === 'replace' ? buildEmptyFallbackSettings() : currentSnapshot.settings
           );
-          const incoming = parsed.snapshot;
+          const incoming = reconcileRestoredColdStoreFlags(
+            parsed.snapshot,
+            await localColdStoreKeys()
+          ).snapshot;
           const installed = await installImportedSnapshot(backupImportPorts, {
             mode,
             incoming,
@@ -164,9 +182,13 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
             return;
           }
 
+          const incoming = reconcileRestoredColdStoreFlags(
+            parsed.snapshot,
+            await localColdStoreKeys()
+          ).snapshot;
           const installed = await installImportedSnapshot(backupImportPorts, {
             mode,
-            incoming: parsed.snapshot,
+            incoming,
             safetyNote: 'Pre-archive-replace safety snapshot',
             restore: { fileName, format: parsed.sourceFormat },
             warnings: parsed.readWarnings,

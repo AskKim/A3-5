@@ -539,17 +539,17 @@ export function buildCompleteBackupZipFiles(
           : []),
         '',
         'Contents:',
-        '- pedigree-backup.json: Complete herd, lineage, breeding, chore, care log, and species memo pad database.',
+        '- pedigree-backup.json: Complete herd, lineage, breeding, chore, care log, show, and species memo pad database, including cold-store animals with their photos, care logs and cold-store flag.',
         '- records/animals.csv: The herd roster as a spreadsheet (UTF-8 CSV), readable without this app.',
         ...(binderCount > 0
           ? [
               '- binder/*.htm: Complete human-readable Printable Binder per species (pedigrees, health, litters, shows, kinship, photos, and signature page).',
             ]
           : []),
-        '- photos/: Standard viewable image files organized by species and animal.',
+        '- photos/: Standard viewable image files organized by species and animal, including cold-store photos.',
         '- photos/manifest.json: Index linking every image file to its animal UUID, tattoo, cover flag, and caption.',
         '',
-        'To restore or merge everything back into The Free Pedigree Project on any phone or PC:',
+        'To restore or merge everything back into The Free Pedigree Project on any phone or PC (a cold-store animal lands in the herd when its cold-store bundle is not on that phone):',
         'Open Settings -> Backup, Sync, Install & Shortcuts -> Open Backup & Export Hub -> Restore / Replace (.JSON / .ZIP).',
       ].join('\n')
     ),
@@ -964,17 +964,17 @@ export async function streamCompleteBackupZipArchive(
         : []),
       '',
       'Contents:',
-      '- pedigree-backup.json: Complete herd, lineage, breeding, chore, care log, and species memo pad database.',
+      '- pedigree-backup.json: Complete herd, lineage, breeding, chore, care log, show, and species memo pad database, including cold-store animals with their photos, care logs and cold-store flag.',
       '- records/animals.csv: The herd roster as a spreadsheet (UTF-8 CSV), readable without this app.',
       ...(binderCount > 0
         ? [
             '- binder/*.htm: Complete human-readable Printable Binder per species (pedigrees, health, litters, shows, kinship, photos, and signature page).',
           ]
         : []),
-      '- photos/: Standard viewable image files organized by species and animal.',
+      '- photos/: Standard viewable image files organized by species and animal, including cold-store photos.',
       '- photos/manifest.json: Index linking every image file to its animal UUID, tattoo, cover flag, and caption.',
       '',
-      'To restore or merge everything back into The Free Pedigree Project on any phone or PC:',
+      'To restore or merge everything back into The Free Pedigree Project on any phone or PC (a cold-store animal lands in the herd when its cold-store bundle is not on that phone):',
       'Open Settings -> Backup, Sync, Install & Shortcuts -> Open Backup & Export Hub -> Restore / Replace (.JSON / .ZIP).',
     ].join('\n');
     await pushTextToZipDeflate(zip, 'README.txt', readme, flushChunks);
