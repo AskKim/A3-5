@@ -63,6 +63,13 @@ describe('routeHintFromPathname', () => {
 function mountBootAt(url: string) {
   window.history.replaceState({}, '', url);
   const snapshot = makeEmptySnapshot();
+  // f7fe64a24 holds every unfinished first-run workspace on Home, so mark setup complete here:
+  // these cases pin the deep-link route and notice after setup, not the first-run hold.
+  snapshot.settings = {
+    ...snapshot.settings,
+    setupCompletedAt: '2026-12-02T05:00:00.000Z',
+    workspaceNameOnboarded: true,
+  };
   const adapter = {
     engineName: 'sqlite-wasm',
     initialize: vi.fn(async () => snapshot),

@@ -330,11 +330,12 @@ describe('filterAndSortHerdAnimals', () => {
       ['a-kin', ['a-kin']],
       ['p-3', ['a-junior']],
       ['blue', ['a-junior']],
-      ['s-1', ['a-kin']],
       ['new zealand', ['a-doe', 'a-buck', 'a-junior', 'a-kin']],
     ] as const) {
       expect(ids(filterAndSortHerdAnimals(filterInputs({ query })))).toEqual([...expected]);
     }
+    // HIDE-CAGES-1 (b7933d269): cage locations are not indexed while cages are hidden.
+    expect(ids(filterAndSortHerdAnimals(filterInputs({ query: 's-1' })))).toEqual([]);
     expect(filterAndSortHerdAnimals(filterInputs({ query: 'zzz' }))).toEqual([]);
   });
 

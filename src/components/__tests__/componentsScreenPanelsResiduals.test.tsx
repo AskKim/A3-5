@@ -1018,6 +1018,11 @@ describe('SpeciesDashboardScreen hub backlog', () => {
   const species = snapshot.speciesProfiles[0];
   const activeData = activeDataFrom(snapshot, species.name);
 
+  // HIDE-CAGES-1 (b7933d269): the cage surfaces are hidden in the shipped build; these hub cases
+  // cover them while the module is switched on, the same way the other module switches are forced.
+  beforeEach(() => setSandboxModuleOverride('cages', 'active'));
+  afterEach(() => setSandboxModuleOverride('cages', null));
+
   function renderHub(
     overrides: {
       activeData?: typeof activeData;

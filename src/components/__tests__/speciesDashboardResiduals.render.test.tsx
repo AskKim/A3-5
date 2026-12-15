@@ -20,7 +20,7 @@
  */
 
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
 import { buildDashboardStoreStub } from './support/dashboardStoreStub';
 import type { SpeciesDashboardStore } from '../speciesDashboardStoreProps';
@@ -28,6 +28,7 @@ import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades'
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import type { CageLocation, WorkspaceSnapshot } from '../../domain/models';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
+import { setSandboxModuleOverride } from '../../app/moduleHiderIds';
 
 // The card printers are behind the `qr-codes` and `cage-cards` screens, which the shipped build can
 // hide; these cases exercise the buttons, so the switches are forced on here.
@@ -136,10 +137,15 @@ function renderHub(options: {
 
 afterEach(() => {
   cleanup();
+  setSandboxModuleOverride('cages', null);
   vi.clearAllMocks();
 });
 
 describe('species dashboard residual cage cards', () => {
+  // HIDE-CAGES-1 (b7933d269): the cage surfaces are hidden in the shipped build; these cases
+  // exercise the card printers with the cages module switched on.
+  beforeEach(() => setSandboxModuleOverride('cages', 'active'));
+
   it('prints the all-housed QR sheet from the cages header', async () => {
     renderHub({ activeData: housedData() });
 

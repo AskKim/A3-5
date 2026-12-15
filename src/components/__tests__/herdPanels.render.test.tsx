@@ -69,19 +69,20 @@ function renderHerd(selectedAnimalId: string | null = null) {
 afterEach(() => cleanup());
 
 describe('herd list card', () => {
-  it('renders one row per animal with tattoo, cage and withdrawal note', () => {
+  it('renders one row per animal with tattoo and withdrawal note', () => {
     renderHerd();
     expect(screen.getByText('Willow')).toBeTruthy();
     expect(screen.getByText('Cedar')).toBeTruthy();
     expect(screen.getByText('A-9')).toBeTruthy();
-    expect(screen.getByText(/R-2/)).toBeTruthy();
+    // HIDE-CAGES-1 (b7933d269): cage locations stay out of the row while cages are hidden.
+    expect(screen.queryByText(/R-2/)).toBeNull();
     expect(screen.getByText(/Withdrawal:/)).toBeTruthy();
   });
 
   it('shows the taught empty state when nothing matches', () => {
     renderHerd();
     fireEvent.change(
-      screen.getByLabelText('Search Rabbit by name, Ear Tattoo, breed, variety, or cage'),
+      screen.getByLabelText('Search Rabbit by name, Ear Tattoo, breed, variety'),
       {
       target: { value: 'zzz-no-such-animal' },
     });
