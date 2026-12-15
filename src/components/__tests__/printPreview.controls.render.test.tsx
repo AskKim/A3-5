@@ -502,7 +502,7 @@ describe('PrintPreviewModal file actions', () => {
     );
     render(<ModalHarness />);
 
-    fireEvent.click(screen.getByRole('button', { name: /Download \.HTM/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Web Page/ }));
     expect(await screen.findByText('Saving...')).toBeTruthy();
     expect((screen.getByRole('button', { name: /Saving/ }) as HTMLButtonElement).disabled).toBe(
       true
@@ -511,10 +511,10 @@ describe('PrintPreviewModal file actions', () => {
     await act(async () => {
       resolveDownload();
     });
-    expect(await screen.findByRole('button', { name: /Download \.HTM/ })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /Save Web Page/ })).toBeTruthy();
 
     mocks.downloadTextFile.mockRejectedValueOnce(new Error('disk is full'));
-    fireEvent.click(screen.getByRole('button', { name: /Download \.HTM/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Web Page/ }));
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Could Not Download .HTM File');
     expect(alert.textContent).toContain('disk is full');
@@ -531,9 +531,9 @@ describe('PrintPreviewModal file actions', () => {
 
     const abortError = Object.assign(new Error('cancelled'), { name: 'AbortError' });
     mocks.downloadTextFile.mockRejectedValueOnce(abortError);
-    fireEvent.click(screen.getByRole('button', { name: /Download \.HTM/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Web Page/ }));
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: /Download \.HTM/ })).toBeTruthy()
+      expect(screen.getByRole('button', { name: /Save Web Page/ })).toBeTruthy()
     );
     expect(screen.queryByRole('alert')).toBeNull();
   });
@@ -548,7 +548,7 @@ describe('PrintPreviewModal file actions', () => {
     );
     render(<ModalHarness modalProps={{ onDownloadPdf }} />);
 
-    fireEvent.click(screen.getByRole('button', { name: /Download \.PDF/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Save PDF/ }));
     expect(await screen.findByText('Building PDF...')).toBeTruthy();
     expect(
       (screen.getByRole('button', { name: /Building PDF/ }) as HTMLButtonElement).disabled
@@ -591,7 +591,7 @@ describe('PrintPreviewModal file actions', () => {
     });
     render(<ModalHarness />);
 
-    fireEvent.click(screen.getByRole('button', { name: /Print \/ Save PDF/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Print' }));
     expect((await screen.findByRole('status')).textContent).toContain(
       'blocked the print dialog'
     );
@@ -603,7 +603,7 @@ describe('PrintPreviewModal file actions', () => {
     mocks.state.printDispatched = false;
     render(<ModalHarness />);
 
-    fireEvent.click(screen.getByRole('button', { name: /Print \/ Save PDF/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Print' }));
     expect((await screen.findByRole('status')).textContent).toContain(
       'Native print could not be started'
     );
@@ -761,7 +761,7 @@ describe('PrintPreviewModal — summary copy rejection', () => {
     expect(await screen.findByText('Could Not Copy Summary')).toBeTruthy();
     const alert = screen.getByRole('alert');
     expect(alert.textContent).toContain('Clipboard permission denied');
-    expect(alert.textContent).toContain('Use Download .HTM or Print / Save PDF instead.');
+    expect(alert.textContent).toContain('Use Save Web Page or Print instead.');
     expect(screen.queryByText('Copied Summary')).toBeNull();
     expect(logDiagnosticEvent).toHaveBeenCalledWith(
       expect.objectContaining({
