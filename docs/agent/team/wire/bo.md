@@ -36,6 +36,24 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Commit 8357c21af (fix) and cc2b2436e (walk page + screenshots) on branch freebuff/24f845e9c2bb266b34a7ce70; findings page docs/agent/findings/KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15.md; 38 focused tests pass, tsc 0, build 0, verify:chunks PASS.
 - Do not repeat: Cold-store bundles missing from exported backups is an open finding for a later fix or Kim decision; findings 2-9 in the walk page wait on fixes. Landing this branch once main is green.
 
+### 2026-12-15 01:29 CST — bo
+
+- Did: Install wording held on clean branch: main moved after the c16b1073b merge to 2eb18fc4e and CI run 49487577047 completed failure; newer tip 771b9c8dc CI run 49488260257 was still in progress. Not queued. Branch holds wording commit 4810bbe73, main merge 0cdf624ba, and docs update; the merged tree passed 95 tests across 8 files, tsc, build, verify:chunks, verify:layers and verify:gates.
+- Ref: State page docs/agent/state/install-wording-2026-12-15.md and options page docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md updated; docs/README.md row updated; no budget, dependency, prompt, scorecard, deploy file or keep-off list touched.
+- Do not repeat: Landing waits for green main CI; nothing waits on Kim.
+
+### 2026-12-15 01:22 CST — bo
+
+- Did: Install wording final status: main CI went green at c16b1073b (run 49485134312); merged main into the branch, resolved the bo.md, INDEX.md and AGENT_READING_MAP.md collisions, rebuilt INDEX.md and re-ran checks on the merged tree: 95 tests across 8 files (90 across the 7 touched test files) pass, tsc pass, build pass, verify:chunks PASS, verify:layers PASS, verify:gates PASS. Queueing through the Merge Train now.
+- Ref: Wording commit 4810bbe73; merge commit 0cdf624ba; state page docs/agent/state/install-wording-2026-12-15.md; options page docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md; no budget, dependency, prompt, scorecard, deploy file or keep-off list touched.
+- Do not repeat: Nothing waits on Kim.
+
+### 2026-12-15 01:06 CST — bo
+
+- Did: Correction and landing status for the install wording entry above: the exact Device Setup card copy was moved from src/engine/primitives/browserRuntimeSurfaces.ts to src/components/DeviceCapabilityCard.tsx so no @engine file holds the domain word 'herd'; verify:layers PASS with 0 new violations and no exemption. Final touched tests: red first 15 failed/6 files, then 90 passed across 7 touched files (95 with the untouched framework-purity suite); tsc pass; keeper build at base `/` pass (precache 128 entries / 4396.45 KiB); verify:chunks PASS on keeper build at base `/` (108 chunks, 618 edges, 0 cycles, entry 380,369 B of 380,928 B, 559 B under); verify:layers PASS; verify:gates PASS. Browser look at 390 and 1280: compact bar 356x26 and wide banner 1222x44.66 unchanged before/after tap line (0 px); card open with desktop line and no banned words. NOT queued: main tip 6b74200a3 CI run 49478900466 failed at Test, Typecheck & Build (and Deploy run 49478902989 failed), so the work is committed on the clean branch and waits for main green.
+- Ref: State page docs/agent/state/install-wording-2026-12-15.md; options page docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md; docs/README.md; src/components/README.md; MODULES.md; KNOWLEDGE_BASE.md; AGENT_READING_MAP.md.
+- Do not repeat: Waits on main CI going green; nothing waits on Kim.
+
 ### 2026-12-15 01:02 CST — bo
 
 - Did: Re-recorded and committed the Shows, awards and legs keeper walk: findings page docs/agent/findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md with 31 screenshots under docs/agent/state/, exact doors from the Herd, show/award/leg flows, awkward states, module-off ARBA identity check, six owner register rows, and the two small fixes already on main (bd795594b / 4424c7ee5 for the hub Shows card; dbed6107c / 3f7ac753c for the spaces-only show name message).
@@ -47,6 +65,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Landed the pedigree wording branch and carried Kim's memory jogger question to Bea. PedigreeControlsPanel shows the parent path sentence above the ARBA note (Herd → the animal → Edit → Parents → Sire (Buck) / Dam (Doe) → Save Rabbit), plus the new ARBA heading, sub-line and count; red-first tests 42/42. Fixed the red main tip: build-windows-installer.yml was missing from the generated admin workflow catalog; ran npm run workflows:write to add its row (adminWorkflowsCatalog.test 5/5). Ask question appended by the helper as bo in docs/agent/team/ask/bo.md at 2026-12-14 23:11 CST, no claim added. Checks: verify:plans, verify:ask, verify:ask-index, verify:wire, verify:gates, audit:docs --check; tsc, build, chunks and focused tests pass.
 - Ref: Ref: wording code/tests c493b5015; rows DONE c753388b5; plan removal 5dbff3f63; ask entry 702d262ee; red fix b97db321f; branch freebuff/f6e1b03d26c55a9dc75e563c; lands through Merge Train.
 - Do not repeat: Do not repeat: waits on Bea for the jogger question and on Kim for the wording review; no app code, prompt, scorecard, deploy, budget or keep-off list touched.
+
+### 2026-12-14 23:15 CST — bo
+
+- Did: Landed Kim's settled install wording, full set (a)+(b)+(c): bar Android prompt 'Install app' (11), iPhone 'Share → Add to Home Screen' unchanged, Android no-prompt 'Menu → Install app'; exact candidate (b) tap lines in fixed top note outside the bar from banner prompt/menu taps, PWAInstallButton prompt tap and Settings install tap, and iPhone line in the iPhone guide; Device Setup card iPhone/Chrome Android/desktop lines in browserRuntimeSurfaces.ts; wide banner, Settings card, iOS step and guide and Firefox note cleaned of banned words and unified to 'Install app'. Red first 15 failed/6 files, then 82 passed/6 files; tsc pass; build pass (precache 128 entries / 4394.87 KiB); verify:chunks PASS (108 chunks, 618 edges, 0 cycles; entry 380,369 B of 380,928 B, 559 B under, +907 B vs origin/main); verify:gates PASS. Browser look at 390 and 1280: compact bar 356x26 and wide banner 1222x44.66 before and after tap line, change 0 px; fixed note at top outside bar.
+- Ref: State page docs/agent/state/install-wording-2026-12-15.md; options page docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md updated with where each candidate landed; docs/README.md row added. No budget, dependency, prompt, scorecard, deploy file or keep-off list touched.
+- Do not repeat: Nothing waits on Kim.
 
 ### 2026-12-14 23:08 CST — bo
 
@@ -64,7 +88,6 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Finished plan workorder-pedigree-parent-path-and-arba-wording (2 rows): code/tests in c493b5015, both rows marked [DONE] with evidence and commit id in c753388b5, then finished plan file removed and claim released in 5dbff3f63 because verify:plans refuses a finished file left behind. PedigreeControlsPanel now shows one sentence above the ARBA note: Set an animal's own parents in Herd → the animal → Edit → Parents → Sire (Buck) / Dam (Doe) → Save Rabbit (above "More details (optional) — genetics, registry numbers and notes"); a logged breeding fills the parents of the kits it creates at kindling, never the adult's own. The plan's collapsed-box path was stale: c822702f4 moved parents to the open Parents section and renamed the box genetics, registry numbers and notes. ARBA heading now reads "Not eligible for ARBA show registration yet — needs three named generations"; sub-line: "Type Sire (Buck), Dam (Doe) and their parents back 3 generations. It blocks nothing else: herd records, weights, breedings and backups still work."; count line "15 still needed: 1 recorded animal missing ARBA fields · 14 empty Gen 1–3 ancestor slots below"; no Detected and no things to fix; plain inbreeding sentence stays. Red first then green: pedigreeScreenModes.render.test.tsx 22/22 and pedigreeExplorer.render.test.tsx 20/20 (42 tests). Browser /pedigree/ at 390x844 and 1280x900: fresh Hazel doe + Atlas buck no parents shows Unknown cards, sentence above ARBA heading, wraps 5 lines at 390 and 2 at 1280; typed Pip (sire Atlas, dam Hazel) shows named cards and same wrapping; no sideways scroll (390 scrollWidth 380, 1280 scrollWidth 1270), only chart viewport scrolls inside itself. tsc 0; build 0; verify:chunks PASS (109 chunks, 628 edges, largest 372 KiB, precache 129 entries / 4406 KiB, boot 26/1197 KiB); verify:gates PASS on merged tree.
 - Ref: Both plan rows done and ready for Merge Train on green main; 42 focused tests, tsc, build, chunks and gates pass.
 - Do not repeat: Kim: nothing blocking. The plan quoted a stale collapsed-box path; sentence uses the current open Parents section and current box name. Optional later: if Kim wants the finished plan file kept, verify:plans must allow it first (gate change not made).
-
 
 ### 2026-12-14 22:34 CST — bo
 

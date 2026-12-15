@@ -431,24 +431,36 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
     await waitFor(() => expect(onResetAndRetryCloudSync).toHaveBeenCalledTimes(1));
   });
 
-  it('offers the one-tap install when the browser can prompt', async () => {
+  it('offers the one-tap install with the exact Android prompt line and no banned wording', async () => {
+    const bannedWords =
+      /\b(?:protect\w*|safe\w*|immune|guarantee\w*|prevent\w*|lock\w*|elevated|always)\b|zero cell signal/i;
     renderScreen();
     openSection('Backup & Shortcuts');
 
+    const heading = screen.getByRole('heading', { name: 'Install app' });
+    expect(heading).toBeTruthy();
+    expect(screen.getByText('Install app to Home Screen')).toBeTruthy();
     expect(screen.getByText('Keyboard Navigation Shortcuts')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Install App Now' }));
+    const section = heading.closest('section');
+    expect(section?.textContent ?? '').not.toMatch(bannedWords);
+    fireEvent.click(screen.getByRole('button', { name: 'Install app' }));
     await waitFor(() => expect(pwaState.promptInstall).toHaveBeenCalledTimes(1));
+    expect(screen.getByRole('status').textContent).toContain(
+      'Installing the app adds it to your Home screen and helps this browser keep your herd. It also works offline. The browser can still clear its storage, so keep an exported backup.'
+    );
   });
 
-  it('explains the address-bar route when the prompt is unavailable', () => {
+  it('explains the browser-menu route when the prompt is unavailable', () => {
     pwaState.canPromptInstall = false;
     renderScreen();
     openSection('Backup & Shortcuts');
 
-    expect(screen.queryByRole('button', { name: 'Install App Now' })).toBeNull();
-    const hint = screen.getByText(/Use your browser address bar install icon/);
-    expect(hint.textContent).toContain('\u22EE');
-    expect(hint.textContent).not.toContain('&vellip;');
+    expect(screen.queryByRole('button', { name: 'Install app' })).toBeNull();
+    expect(
+      screen.getByText(
+        'Open the browser menu and choose Install app (or Add to Home screen → Install). Installing helps Chrome keep your herd and works offline. The browser can still clear its storage, so keep an exported backup.'
+      )
+    ).toBeTruthy();
   });
 
   it('hides the install card once the app is installed', () => {
@@ -456,7 +468,7 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
     renderScreen();
     openSection('Backup & Shortcuts');
 
-    expect(screen.queryByText('Install App to Home Screen (Offline Mode)')).toBeNull();
+    expect(screen.queryByText('Install app to Home Screen')).toBeNull();
   });
 });
 

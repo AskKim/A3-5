@@ -25,6 +25,13 @@ const basePort = (over: Partial<InstallPromptPort> = {}): InstallPromptPort => (
 const renderWithPort = (ui: ReactElement, port: InstallPromptPort) =>
   render(<InstallPromptPortProvider value={port}>{ui}</InstallPromptPortProvider>);
 
+const IPHONE_LINE =
+  'Tap Share, then Add to Home Screen. Opening from the icon helps Safari keep your herd; Safari clears site data for a tab it has not seen for about 7 days. It also works offline. Safari can still clear its storage, so keep an exported backup.';
+const ANDROID_PROMPT_LINE =
+  'Installing the app adds it to your Home screen and helps this browser keep your herd. It also works offline. The browser can still clear its storage, so keep an exported backup.';
+const BANNED_WORDS =
+  /\b(?:protect\w*|safe\w*|immune|guarantee\w*|prevent\w*|lock\w*|elevated|always)\b|zero cell signal/i;
+
 afterEach(cleanup);
 
 describe('PWAInstallButton — the iOS guide', () => {
@@ -32,10 +39,14 @@ describe('PWAInstallButton — the iOS guide', () => {
     renderWithPort(<PWAInstallButton />, basePort({ isIos: true }));
 
     expect(screen.queryByRole('dialog')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /install on ios/i }));
+    fireEvent.click(screen.getByRole('button', { name: /install app on iphone \/ ipad/i }));
 
-    expect(screen.getByRole('dialog', { name: /install on iphone or ipad/i })).toBeTruthy();
-    expect(screen.getByText(/add to home screen/i)).toBeTruthy();
+    const dialog = screen.getByRole('dialog', { name: /install app on iphone \/ ipad/i });
+    expect(dialog.textContent).toContain(IPHONE_LINE);
+    expect(dialog.textContent).toContain(
+      'Open it from the Home Screen icon. It works offline and helps Safari keep your herd.'
+    );
+    expect(dialog.innerHTML).not.toMatch(BANNED_WORDS);
 
     fireEvent.click(screen.getByRole('button', { name: /^done$/i }));
 
@@ -45,7 +56,7 @@ describe('PWAInstallButton — the iOS guide', () => {
   it('closes the instructions from the X in the corner', () => {
     renderWithPort(<PWAInstallButton />, basePort({ isIos: true }));
 
-    fireEvent.click(screen.getByRole('button', { name: /install on ios/i }));
+    fireEvent.click(screen.getByRole('button', { name: /install app on iphone \/ ipad/i }));
     fireEvent.click(screen.getByRole('button', { name: /close install instructions/i }));
 
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -54,8 +65,10 @@ describe('PWAInstallButton — the iOS guide', () => {
   it('closes the instructions on Escape, the dialog hook’s own close path', () => {
     renderWithPort(<PWAInstallButton />, basePort({ isIos: true }));
 
-    fireEvent.click(screen.getByRole('button', { name: /install on ios/i }));
-    expect(screen.getByRole('dialog', { name: /install on iphone or ipad/i })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /install app on iphone \/ ipad/i }));
+    expect(
+      screen.getByRole('dialog', { name: /install app on iphone \/ ipad/i })
+    ).toBeTruthy();
 
     fireEvent.keyDown(document, { key: 'Escape' });
 
@@ -70,10 +83,12 @@ describe('PWAInstallButton — the iOS guide', () => {
 
   it('renders the same install offer as a card', () => {
     const port = basePort({ canPromptInstall: true });
-    renderWithPort(<PWAInstallButton variant="card" />, port);
+    const { container } = renderWithPort(<PWAInstallButton variant="card" />, port);
 
-    fireEvent.click(screen.getByRole('button', { name: /install app/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Install app' }));
 
     expect(port.promptInstall).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('status').textContent).toContain(ANDROID_PROMPT_LINE);
+    expect(container.innerHTML).not.toMatch(BANNED_WORDS);
   });
 });

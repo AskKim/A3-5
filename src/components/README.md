@@ -83,7 +83,8 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `PrimaryNav.tsx` | The desktop primary navigation: real anchors, filtered once, and the parent route lit for a nested screen. |
 | `MobileBottomNav.tsx` | The phone bottom bar: one grid track per rendered button, safe-area and 44px targets from the shell CSS, parent lit for a nested screen. |
 | `PWAInstallButton.tsx` | The install offer and the offline banner. |
-| `PwaInstallBanner.tsx` | The shell's install offer: one line on a phone, the full sentence at `sm` and up, and the one persisted dismissal flag. |
+| `PwaInstallBanner.tsx` | The shell's install offer: one line on a phone, the full line at `sm` and up, the tap note outside the bar, and the one persisted dismissal flag. |
+| `InstallTapNotice.tsx` | The exact install tap lines and the fixed note that shows one outside the bar without adding height. |
 | `WipedStorageRecoveryModal.tsx` | Detecting browser-cleared storage and offering recovery instead of an empty barn. |
 | `AboutModal.tsx` | What the app is, and the statement that records stay on the device. |
 | `HelpDocumentationModal.tsx` | In-app help: one honest sentence that the guides are still being written, and no guide content. The `documentation` module owns this file and ships hidden, so a release build stubs it out and no door opens it. |

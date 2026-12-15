@@ -4,9 +4,9 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * The install offer: one line on a phone, the full sentence at `sm` and up, one dismissal that
- * survives a reload.
+ * survives a reload, and the tap line that carries the reason without growing the bar.
  */
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   PwaInstallBanner,
@@ -14,6 +14,22 @@ import {
   rememberInstallOfferDismissed,
 } from '../PwaInstallBanner';
 import { shouldShowInstallReminder } from '../../storage/storageProtection';
+
+const ANDROID_PROMPT_LINE =
+  'Installing the app adds it to your Home screen and helps this browser keep your herd. It also works offline. The browser can still clear its storage, so keep an exported backup.';
+const IPHONE_LINE =
+  'Tap Share, then Add to Home Screen. Opening from the icon helps Safari keep your herd; Safari clears site data for a tab it has not seen for about 7 days. It also works offline. Safari can still clear its storage, so keep an exported backup.';
+const ANDROID_MENU_LINE =
+  'Open the browser menu and choose Install app (or Add to Home screen → Install). Installing helps Chrome keep your herd and works offline. The browser can still clear its storage, so keep an exported backup.';
+const BANNED_WORDS =
+  /\b(?:protect\w*|safe\w*|immune|guarantee\w*|prevent\w*|lock\w*|elevated|always)\b|zero cell signal/i;
+
+function expectNoBannedWording(root: HTMLElement): void {
+  expect(root.innerHTML).not.toMatch(BANNED_WORDS);
+  for (const element of root.querySelectorAll('[title]')) {
+    expect(element.getAttribute('title') ?? '').not.toMatch(BANNED_WORDS);
+  }
+}
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -29,30 +45,43 @@ describe('PwaInstallBanner — one line on a phone', () => {
     expect(container.innerHTML).toBe('');
   });
 
-  it('mounts a compact row for phones and the full sentence from sm up', () => {
+  it('mounts a compact row with Install app and the full line from sm up', () => {
     const { container } = render(
       <PwaInstallBanner visible isIos={false} canPromptInstall onInstall={vi.fn()} />
     );
-    const compact = container.querySelector('.sm\\:hidden');
-    const wide = container.querySelector('.hidden.sm\\:flex');
+    const compact = container.querySelector('.sm\\:hidden') as HTMLElement | null;
+    const wide = container.querySelector('.hidden.sm\\:flex') as HTMLElement | null;
     expect(compact).toBeTruthy();
     expect(wide).toBeTruthy();
-    expect(compact?.textContent).toContain('Install app for offline use');
-    expect(compact?.textContent).not.toContain('Install Offline Workspace PWA:');
-    expect(wide?.textContent).toContain('Install Offline Workspace PWA:');
+    const compactInstall = within(compact as HTMLElement).getByRole('button', {
+      name: 'Install app',
+    });
+    expect(compactInstall.textContent).toBe('Install app');
+    expect(compactInstall.textContent).toHaveLength(11);
+    expect(compact?.textContent).not.toContain('Install app for offline use');
+    expect(compactInstall.getAttribute('title')).toBe(ANDROID_PROMPT_LINE);
+    expect(wide?.textContent).toContain(ANDROID_PROMPT_LINE);
+    expect(wide?.textContent).not.toContain('Install Offline Workspace PWA:');
     // One install control and one dismiss control at each width.
     expect(container.querySelectorAll('button')).toHaveLength(4);
+    expectNoBannedWording(container);
   });
 
-  it('installs from the compact row without dismissing', () => {
+  it('shows the tap line on tap without growing the bar and still calls onInstall', () => {
     const onInstall = vi.fn();
     const { container } = render(
       <PwaInstallBanner visible isIos={false} canPromptInstall onInstall={onInstall} />
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Install app for offline use' }));
+    const compact = container.querySelector('.sm\\:hidden') as HTMLElement;
+    fireEvent.click(within(compact).getByRole('button', { name: 'Install app' }));
     expect(onInstall).toHaveBeenCalledTimes(1);
+    const notice = screen.getByRole('status');
+    expect(notice.textContent).toContain(ANDROID_PROMPT_LINE);
+    expect(notice.className).toContain('fixed');
+    expect(compact.contains(notice)).toBe(false);
     expect(isInstallOfferDismissed()).toBe(false);
     expect(container.querySelectorAll('.sm\\:hidden').length).toBe(1);
+    expectNoBannedWording(container);
   });
 
   it('dismisses from the compact row and remembers it across a reload', () => {
@@ -67,17 +96,22 @@ describe('PwaInstallBanner — one line on a phone', () => {
     expect(container.innerHTML).toBe('');
   });
 
-  it('keeps the iOS Share hint on the wide sentence and names it on the phone', () => {
+  it('keeps Share → Add to Home Screen on iPhone and uses the iPhone line and title', () => {
     const { container } = render(
       <PwaInstallBanner visible isIos canPromptInstall={false} onInstall={vi.fn()} />
     );
-    expect(screen.getByText('Share → Add to Home Screen')).toBeTruthy();
-    expect(container.textContent).toContain('Add to Home Screen');
+    const compact = container.querySelector('.sm\\:hidden') as HTMLElement;
+    const wide = container.querySelector('.hidden.sm\\:flex') as HTMLElement;
+    const share = screen.getByText('Share → Add to Home Screen');
+    expect(share.getAttribute('title')).toBe(IPHONE_LINE);
+    expect(compact.textContent).toContain('Share → Add to Home Screen');
+    expect(wide.textContent).toContain(IPHONE_LINE);
     // No install button exists on iOS, where the browser offers no prompt.
     expect(screen.queryByRole('button', { name: /install app/i })).toBeNull();
+    expectNoBannedWording(container);
   });
 
-  it('shows the Android menu fallback without a prompt and keeps desktop hidden', () => {
+  it('shows the Android menu fallback and its exact tap line without a prompt', () => {
     const androidVisible = shouldShowInstallReminder(false, false, false, false, true);
     const desktopVisible = shouldShowInstallReminder(false, false, false, false, false);
     expect(androidVisible).toBe(true);
@@ -85,16 +119,32 @@ describe('PwaInstallBanner — one line on a phone', () => {
     expect(shouldShowInstallReminder(true, false, false, false, true)).toBe(false);
     expect(shouldShowInstallReminder(false, true, false, false, true)).toBe(false);
 
+    const onInstall = vi.fn();
     const android = render(
       <PwaInstallBanner
         visible={androidVisible}
         isIos={false}
         canPromptInstall={false}
-        onInstall={vi.fn()}
+        onInstall={onInstall}
       />
     );
-    expect(screen.getByText('Menu → Install app')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /install app/i })).toBeNull();
+    const fallback = screen.getByRole('button', { name: 'Menu → Install app' });
+    expect(fallback.textContent).toBe('Menu → Install app');
+    expect(fallback.textContent).toHaveLength(18);
+    expect(fallback.textContent!.length).toBeLessThanOrEqual(
+      'Install from your browser menu'.length
+    );
+    expect(fallback.className).toContain('truncate');
+    expect(fallback.getAttribute('title')).toBe(ANDROID_MENU_LINE);
+    const wide = android.container.querySelector('.hidden.sm\\:flex') as HTMLElement;
+    expect(wide.textContent).toContain(ANDROID_MENU_LINE);
+    expect(screen.queryByRole('button', { name: 'Install app' })).toBeNull();
+    fireEvent.click(fallback);
+    expect(onInstall).not.toHaveBeenCalled();
+    const notice = screen.getByRole('status');
+    expect(notice.textContent).toContain(ANDROID_MENU_LINE);
+    expect(notice.className).toContain('fixed');
+    expectNoBannedWording(android.container);
     cleanup();
 
     const desktop = render(
@@ -106,21 +156,6 @@ describe('PwaInstallBanner — one line on a phone', () => {
       />
     );
     expect(desktop.container.innerHTML).toBe('');
-  });
-
-  it('keeps the Android fallback wording no longer than the old menu line', () => {
-    const { container } = render(
-      <PwaInstallBanner visible isIos={false} canPromptInstall={false} onInstall={vi.fn()} />
-    );
-    const fallback = screen.getByText('Menu → Install app');
-    const compact = container.querySelector('.sm\\:hidden');
-    expect(fallback.textContent).toBe('Menu → Install app');
-    expect(fallback.textContent).toHaveLength(18);
-    expect(fallback.textContent!.length).toBeLessThanOrEqual(
-      'Install from your browser menu'.length
-    );
-    expect(compact?.textContent).toContain('Menu → Install app');
-    expect(fallback.className).toContain('truncate');
   });
 
   it('survives a storage failure without throwing', () => {
