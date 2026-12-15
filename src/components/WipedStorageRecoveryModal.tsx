@@ -98,11 +98,12 @@ export function WipedStorageRecoveryModal({
     context.reason === 'corrupted_sqlite' || Boolean(context.corruptionError);
   const priorWorkspaceName =
     context.sentinel?.workspaceName || latest?.workspaceName || 'Your Workspace';
-  const priorAnimalCount =
-    context.sentinel?.animalCount ??
-    latest?.animalCount ??
-    nonEmptyRollingBackups[0]?.animalCount ??
-    0;
+  /**
+   * The count beside "evidence of prior use" comes only from a backup this card can actually restore.
+   * The prior-use marker outlives cleared site data, so it says a workspace existed and nothing about
+   * records that survived. With every store empty, the card names no count instead of a stale one.
+   */
+  const priorAnimalCount = latest?.animalCount ?? nonEmptyRollingBackups[0]?.animalCount ?? 0;
 
   const handleRestoreOpfs = async () => {
     setErrorMsg(null);
