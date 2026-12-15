@@ -111,11 +111,11 @@ found `Copper Creek` still in the field with setup incomplete. The first answer 
 existing backup list are covered by render tests.
 
 Cost: the panel ships inside the existing `GettingStartedScreen` route chunk, which grew from
-**14,295 B to 21,382 B** (**+7,087 B**); the entry chunk is `assets/index-CbQ_t9S1.js` at
-**379,833 B**, **1,095 B** under the unchanged **380,928 B (372 KiB)** ceiling and the same size as
-merged `main`'s entry (0 B added to entry). Chunk count stays **108**, static edges go from **628 to
-629** (+1), boot stays **25 chunks / 1,212 KiB**, precache stays **128 entries** (4,361 → 4,368 KiB).
-The all-modules audit build is **137 chunks** (5,307 KiB against the 5,648 KiB derived ceiling,
+**14,295 B to 21,382 B** (**+7,087 B**); the entry chunk is `assets/index-eugvFPx2.js` at
+**380,037 B**, **891 B** under the unchanged **380,928 B (372 KiB)** ceiling; the panel adds 0 B of
+entry code (it rides in the Getting Started route chunk). Chunk count stays **108**, static edges
+measure **630**, boot stays **25 chunks / 1,212 KiB**, precache stays **128 entries / 4,370 KiB**.
+The all-modules audit build is **137 chunks** (5,309 KiB against the 5,650 KiB derived ceiling,
 340.6 KiB spare). No ceiling, budget, gate or deploy file changed;
 `verify:bundle-budget` passes for both keeper and dev preview. Screenshots (headless Chromium, not phone
 proof):
@@ -298,8 +298,8 @@ We then pressed **Save to Vault** (`saveManualOpfsVaultBackupAction`, `useOpfsVa
 - **Room:** the panel is a static import of the already lazy `GettingStartedScreen` route chunk, so
   it adds 0 B to the entry chunk itself and keeps the all-modules audit build at 137 chunks under
   its ceiling. Entry is
-  `index-CbQ_t9S1.js` at 379,833 B (same size as merged main), 1,095 B under 380,928 B; Getting
-  Started chunk 14,295 → 21,382 B; 108 chunks, 629 edges (+1), boot 25 / 1,212 KiB unchanged.
+  `index-eugvFPx2.js` at 380,037 B, 891 B under 380,928 B; Getting Started chunk 14,295 → 21,382 B;
+  108 chunks, 630 edges, boot 25 / 1,212 KiB unchanged.
 - **Tests:** red-first 3 failed / 11 passed across the two focused files; final focused run 20/20,
   wider focused run 70/70 across 5 files; tsc, build, `verify:chunks`, `verify:audit-budget --build`,
   `verify:gates` and `audit:docs -- --check` pass.

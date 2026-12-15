@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 **Author:** Casey. **Branch:** `fix/welcome-back-door-2026-12-15`, cut from fresh
-`origin/main` `da2251dd4`, merged with fresh `origin/main` `c05eef42c` in `2ae371917`.
+`origin/main` `da2251dd4`, merged with fresh `origin/main` through `43532b485` in `1c7f10b4e`.
 **Code commit:** `c49f0b36e`. **Status:** branch work and proof done; landing is recorded on
 `docs/agent/team/LANDED.md` by the merge train. No ceiling, budget, gate or deploy file changed.
 
@@ -130,13 +130,13 @@ Screenshots under `docs/agent/state/welcome-back-2026-12-15/`:
   `sqliteRestoreAndBootRouting.test.tsx` (19).
 - `npx tsc --noEmit`: exit 0.
 - `npm run build`: exit 0.
-- `npm run verify:chunks`: PASS — 108 chunks, 629 static edges, 0 cycles, largest code chunk 371 KiB
-  (`index-CbQ_t9S1.js`), precache 128 entries / 4,368 KiB, boot 25 chunks / 1,212 KiB.
+- `npm run verify:chunks`: PASS — 108 chunks, 630 static edges, 0 cycles, largest code chunk 372 KiB
+  (`index-eugvFPx2.js`), precache 128 entries / 4,370 KiB, boot 25 chunks / 1,212 KiB.
 - `npm run verify:bundle-budget`: PASS — both the keeper (base `/`) and dev preview (base `/A3-5/`)
   directions stay under every ceiling; the dev preview static-edge count is under 674.
 - `npm run verify:gates`: PASS.
-- `npm run verify:audit-budget -- --build`: PASS — all-modules build 137 chunks, 5,307 KiB against
-  the derived 5,648 KiB ceiling (340.6 KiB spare). No new chunk was added to the release build; the
+- `npm run verify:audit-budget -- --build`: PASS — all-modules build 137 chunks, 5,309 KiB against
+  the derived 5,650 KiB ceiling (340.6 KiB spare). No new chunk was added to the release build; the
   panel rides in the existing Getting Started route chunk.
 - `npm run audit:docs -- --check`: PASS.
 - `npm run verify:wire` and `npm run verify:wire-index`: run after the wire entry (see landing
@@ -144,20 +144,20 @@ Screenshots under `docs/agent/state/welcome-back-2026-12-15/`:
 
 ### Room
 
-Keeper build, base `/`, on the merged tree. The entry chunk is `dist/assets/index-CbQ_t9S1.js` at
-**379,833 B** (**370.93 KiB**), with **1,095 B room** under the unchanged **380,928 B (372 KiB)**
-ceiling. That is the same size as merged `main`'s entry (`379,833 B`).
+Keeper build, base `/`, on the merged tree. The entry chunk is `dist/assets/index-eugvFPx2.js` at
+**380,037 B** (**371.13 KiB**), with **891 B room** under the unchanged **380,928 B (372 KiB)**
+ceiling. That is the same size as merged `main`'s entry (`380,037 B`).
 
 Cost of this door:
 
 - The panel itself is **0 B** in the entry chunk. It ships in the existing
   `GettingStartedScreen` route chunk, which grew from **14,295 B to 21,382 B** (**+7,087 B**) and
   loads only when the Getting Started screen is already loading.
-- Precache stays at **128 entries**; its size grows from **4,361 KiB to 4,368 KiB** (**+7 KiB**).
-- Static edges go from **628 to 629** (**+1**), chunk count stays **108**, and the boot closure stays
-  **25 chunks / 1,212 KiB**. No ceiling or budget file was changed; both keeper and dev preview pass
+- Precache stays at **128 entries**; it measures **4,370 KiB**.
+- Static edges measure **630**, chunk count stays **108**, and the boot closure stays **25 chunks /
+  1,212 KiB**. No ceiling or budget file was changed; both keeper and dev preview pass
   `verify:bundle-budget`.
-- The all-modules audit build is **137 chunks** (5,307 KiB against the 5,648 KiB derived ceiling,
+- The all-modules audit build is **137 chunks** (5,309 KiB against the 5,650 KiB derived ceiling,
   340.6 KiB spare), so the audit-build chunk ceiling is not crossed.
 
 ### What waits, and next exact step
@@ -207,7 +207,7 @@ Cost of this door:
 - **Chunking.** The panel is a static import of `GettingStartedScreen`, which is already a lazy
   route chunk. The new port deliberately avoids importing `src/storage/opfsStorage` (which would
   split a new `opfsStorage` chunk and add boot/precache bytes); it reads the two small index JSON
-  files instead. Entry size is unchanged at 379,833 B, chunk count stays 108, and the all-modules
+  files instead. Entry size is unchanged at 380,037 B, chunk count stays 108, and the all-modules
   audit build is 137 chunks under its ceiling.
 - **Test shape.** `welcomeBack.render.test.tsx` injects `loadBackups` so the list is deterministic
   and no storage is read; `gettingStarted.render.test.tsx` proves DOM order above the card, typed
