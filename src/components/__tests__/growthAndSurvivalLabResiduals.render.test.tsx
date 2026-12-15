@@ -274,7 +274,7 @@ describe('GrowthAndSurvivalLab residuals', () => {
     );
   });
 
-  it('says what each quick selection preset picks (C19)', () => {
+  it('says what each quick selection preset and the sex filter pick (C19)', () => {
     renderLab();
 
     const help = screen.getByText(/Multi-Weighed: up to 6 animals/);
@@ -286,6 +286,9 @@ describe('GrowthAndSurvivalLab residuals', () => {
     );
     expect(help.textContent).toContain(
       'Largest Litter Cohort: the biggest group with the same dam and birth date, up to 8.'
+    );
+    expect(help.textContent).toContain(
+      'All Sexes shows every animal; choose Buck or Doe to narrow the list.'
     );
   });
 
