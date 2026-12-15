@@ -23,8 +23,10 @@ file. The preview is still the build a keeper opens today.
 `fix/update-check-stale-2026-12-15`, code commit `848378b93`. The build stamp no longer trusts a
 persisted clock-skew reading across reload; it re-measures the server `Date` header on load,
 manual check and foreground return, keeps a matching build from saying “up to date” when the
-measured skew is 5 minutes or more, and shows “The phone clock is off, so this check cannot
+measured skew is 5 minutes or more, and shows “This device's clock is off, so this check cannot
 confirm the app is current.” The build comparison itself uses commit and entry, not the clock.
+Wording updated by `451587a24` (`CLOCK-WORD-DEVICE-1`; see
+[`device-words-and-memo-2026-12-15.md`](../state/device-words-and-memo-2026-12-15.md)).
 Full record: [`update-check-stale-2026-12-15.md`](../state/update-check-stale-2026-12-15.md).
 
 **How it was seen.** The cloud browser is Chromium 158 with a Windows user agent. Its window caps at

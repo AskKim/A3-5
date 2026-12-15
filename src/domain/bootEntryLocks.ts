@@ -22,6 +22,6 @@ export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
   // longer turns into a green Back on Settings, so the screen's shared Back to All Species is the
   // one way back. 69,572 -> 69,380 bytes.
   // The lock itself is unchanged — same three files, still enforced; only the bytes moved.
-  'src/App.tsx': 'aabb3d23044ed815363d167e44500daae13863029f7209dcc0c1d47e3fd89f14',
+  'src/App.tsx': '7a8b2101cf7b24d780a4ca700d9f08680c33afb47b5e3bdc70e0f2b5350b1c9a',
   'index.html': 'ad0d834cb2b4cc05c23554e939322a468e8d460613b459c817b7cd716e705b83',
 };

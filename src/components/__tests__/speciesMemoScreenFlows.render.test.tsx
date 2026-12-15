@@ -247,20 +247,27 @@ describe('SpeciesMemoScreen navigation and preview', () => {
     ).toBeTruthy();
   });
 
-  it('keeps the memo backup note to two lines above the pad and offers the Backup Hub door', () => {
-    const { onOpenBackupHub } = renderMemo();
-    const notes = screen.getByLabelText('Rabbit Memo Pad Notes');
+  it('puts the one-line memo before the short backup note and offers the Backup Hub door', () => {
+    const { onOpenBackupHub } = renderMemo({
+      speciesProfile: { ...species, memoText: 'Feed at dusk' },
+    });
+    const notes = screen.getByLabelText('Rabbit Memo Pad Notes') as HTMLTextAreaElement;
+    expect(notes.value).toBe('Feed at dusk');
     const aside = document.querySelector('aside');
     expect(aside).toBeTruthy();
+    const editorSection = notes.closest('section');
+    expect(editorSection).toBeTruthy();
+    expect(document.body.textContent).not.toContain('Backups & Portability');
+    expect(document.body.textContent).not.toContain('most other pedigree or livestock apps');
+    expect(document.body.textContent).not.toContain('per-species scratch pads');
+    expect(editorSection!.compareDocumentPosition(aside!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(notes.compareDocumentPosition(aside!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const note = aside!.querySelector('p');
     expect(note?.className).toContain('line-clamp-2');
     const copy = aside!.textContent?.replace(/\s+/g, ' ').trim() ?? '';
     expect(copy.length).toBeLessThanOrEqual(90);
     expect(copy).toContain('Notes are saved on this device.');
     expect(copy).toContain('Keep your own backup copy');
-    expect(copy).not.toContain('most other pedigree or livestock apps');
-    expect(copy).not.toContain('per-species scratch pads');
-    expect(aside!.compareDocumentPosition(notes) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(within(aside!).getByRole('button', { name: 'Open Backup Hub' }));
     expect(onOpenBackupHub).toHaveBeenCalledTimes(1);
   });
