@@ -73,7 +73,7 @@ export function HerdBulkActionBar({
             className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Printer className="w-3.5 h-3.5" aria-hidden="true" />
-            Tick Sheet (12)
+            Tick Sheet (up to 12)
           </button>
 
           {store.openGrowthCompareForAnimals && (

@@ -73,7 +73,8 @@ describe('HerdBulkActionBar', () => {
 
   it('opens the tick sheet for the selection', () => {
     const spy = renderBar();
-    fireEvent.click(screen.getByRole('button', { name: /Tick Sheet \(12\)/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Tick Sheet \(up to 12\)/ }));
+    expect(screen.queryByRole('button', { name: /Tick Sheet \(12\)/ })).toBeNull();
     expect(spy.openStockSheetPreview).toHaveBeenCalled();
     expect(spy.openBatchPrintPreview).not.toHaveBeenCalled();
   });
