@@ -14,7 +14,7 @@ import type { Database } from 'sql.js';
 import { assertSchemaNotFromFuture } from '../domain/models';
 import { PEDIGREE_SQLITE_SCHEMA } from './sqliteSchema';
 
-export const SQLITE_SCHEMA_VERSION = 14;
+export const SQLITE_SCHEMA_VERSION = 15;
 
 /** Tables the migration-failure rescue streams out, in this order, when no snapshot can be read. */
 const SALVAGE_TABLE_NAMES = ['animals', 'species_profiles'] as const;
@@ -71,6 +71,7 @@ const ALTER_STATEMENTS: readonly string[] = [
     'ALTER TABLE breedings ADD COLUMN ultrasound_fetal_count INTEGER NOT NULL DEFAULT 0;',
     "ALTER TABLE breedings ADD COLUMN ultrasound_projected_due_iso TEXT NOT NULL DEFAULT '';",
     "ALTER TABLE breedings ADD COLUMN litter_weight_milestones_json TEXT NOT NULL DEFAULT '[]';",
+    "ALTER TABLE breedings ADD COLUMN weaned_date_iso TEXT NOT NULL DEFAULT '';",
     "ALTER TABLE care_logs ADD COLUMN medication_name TEXT NOT NULL DEFAULT '';",
     "ALTER TABLE care_logs ADD COLUMN dosage TEXT NOT NULL DEFAULT '';",
     "ALTER TABLE care_logs ADD COLUMN administration_route TEXT NOT NULL DEFAULT '';",

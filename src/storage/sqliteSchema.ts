@@ -160,6 +160,7 @@ export const PEDIGREE_SQLITE_SCHEMA = `
     stillborn_count INTEGER NOT NULL,
     fostered_count INTEGER NOT NULL,
     weaned_count INTEGER NOT NULL,
+    weaned_date_iso TEXT NOT NULL DEFAULT '',
     offspring_created INTEGER NOT NULL,
     status TEXT NOT NULL,
     service_fee_cents INTEGER NOT NULL DEFAULT 0,
