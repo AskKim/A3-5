@@ -92,11 +92,13 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
 
             <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
               <div className="text-[var(--workspace-muted)]">Weights &amp; Care Logs</div>
+              {/* A spreadsheet's weights arrive on the animals and add no care row, so the big number
+                  counts the weights the preview holds; the care rows have their own number below. */}
               <div className="font-mono text-lg font-semibold tabular-nums mt-0.5">
-                {preview.careLogs.length}
+                {preview.animals.filter((animal) => animal.weightGrams > 0).length}
               </div>
               <div className="text-[11px] text-[var(--workspace-muted)]">
-                {preview.tasks.length} scheduled chores
+                {preview.careLogs.length} care logs · {preview.tasks.length} scheduled chores
               </div>
             </div>
 
