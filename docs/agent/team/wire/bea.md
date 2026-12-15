@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 00:20 CST — bea
+
+- Did: Added docs/agent/rules/ASSISTANT_ROUND.md and a one-line pointer in AGENTS.md §7: an AR: brief drops the whole owner-facing block and closes with DONE/OPEN/NEED lines; a WO: brief writes the work-order file and replies with only ALIGNED, the work-order name and complete; every other brief, including every brief from Kim, keeps the full block, and the wire entry and state page stay required. docs/decisions/decisions.json left alone because docs/decisions has no README asking for a row.
+- Ref: Commit f92583421; audit:docs -- --check PASS, verify:agent-config PASS, verify:rule-duplication PASS, verify:agent-doc-links PASS, verify:wire PASS, verify:wire-index PASS, verify:decisions PASS, verify:gates PASS.
+- Do not repeat: Do not restate the rule in AGENTS.md; point at the page. prompts/**, the other rule pages, CHANNEL.md and the wire helpers were not touched. Removed this job's temporary docs/plans/workorder-assistant-round.yaml. Nothing waits on another chat.
+
 ### 2026-12-14 23:06 CST — bea
 
 - Did: CAL-UNPREFIXED-1 second pass on Kim's real 469-entry export: ran it through the reader without copying it into the repo. After the parser fix 54 pairings are ready and 415 stay skipped (412 not a pairing, 3 species not settled by a ? placeholder). A date or note before Bred/Due now still reads as a pairing when one x splits two names; a capital X already counts; Box titles are no longer misread as an unassigned species code and stay skipped; strict missing-name and two-species skipping is unchanged. State page updated with counts and stand-in names only.

@@ -140,6 +140,7 @@ What the walks found: [WALK_FINDINGS.md](./agent/reports/WALK_FINDINGS.md).
 | [`LANDING.md`](./agent/rules/LANDING.md) | How a landing works now and what the train really runs: `npm run land` enqueues a `queue-*` branch, the single-writer Merge Train merges it, runs its four checks and fast-forwards `main`, what a quarantine means, and the merge-integrity drop defect with the five legs of its guard. |
 | [`PLAN_LIFECYCLE.md`](./agent/rules/PLAN_LIFECYCLE.md) | Plan-claim lifetimes, parent/child claims, labels and reconcile. |
 | [`WORK_ORDER_PROTOCOL.md`](./agent/rules/WORK_ORDER_PROTOCOL.md) | The startup `PLANS:` check, handoff YAML schema, decision-ledger milestone, resume and clear rules. |
+| [`ASSISTANT_ROUND.md`](./agent/rules/ASSISTANT_ROUND.md) | The `AR:` and `WO:` assistant-round reply shapes: when the owner-facing block is dropped and how a `WO:` round replies. |
 | [`HIDE_MODULE.md`](./agent/rules/HIDE_MODULE.md) | The 4-part `hide-module` system (runtime filter, Vite screen/panel stubber, payload pruner, changelog sync) vs `hider-helper`. |
 | [`fixtures/import-samples/README.md`](./fixtures/import-samples/README.md) | The import samples: each file with where it came from, the sentence that none of them has ever come out of Evans Software or Everbreed, and defect FX-1 with the check that keeps the label (`npm run verify:fixtures`). |
 | [`agent/RESTORE_ONTO_A_WORKSPACE.md`](./agent/findings/RESTORE_ONTO_A_WORKSPACE.md) | What the app says before a restore writes anything when the phone already has a workspace: the merge mode with its new-and-matched counts, the replace mode that names the local animals not in the backup and promises a safety backup first, and the refusal sentence — with the check for each, the false "half a backup" sentence this job fixed, and the open gap that a refusal still names no reason. |
@@ -303,6 +304,7 @@ one deletes a rule's explanation.
 - [`WHAT_AN_ASSISTANT_CAN_DO.md`](./agent/rules/WHAT_AN_ASSISTANT_CAN_DO.md) — What an assistant can do without spending agent hours: read the whole repo, commit files to a branch through the GitHub app, open the preview in a cloud browser and read or click it — with what none of the three buys (a write to `main`, the live deploy, the owner's answer).
 - [`WORKER_UPDATE.md`](./agent/rules/WORKER_UPDATE.md) — `npm run check:worker-update`: builds two versions, serves the first, then the second at the same address, and says whether a reload picks the new build up, whether the old one stays in the cache, which build opens the deep links offline, and what a first visit does when the worker cannot install. Not in the gates, and why.
 - [`WORK_ORDER_PROTOCOL.md`](./agent/rules/WORK_ORDER_PROTOCOL.md) — The startup `PLANS:` check, handoff YAML schema, decision-ledger milestone, resume and clear rules.
+- [`ASSISTANT_ROUND.md`](./agent/rules/ASSISTANT_ROUND.md) — The `AR:` and `WO:` assistant-round reply shapes: when the owner-facing block is dropped and how a `WO:` round replies.
 
 #### `findings/` — one page per area, proved and kept
 
