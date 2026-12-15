@@ -686,18 +686,19 @@ export function getAdjustedNowIsoUtc(): string {
   return nowIsoUtc();
 }
 
-/** Human-readable skew such as `+2m 10s`. */
+/** Human-readable skew such as `26 minutes off` or `5 minutes ahead`. */
 export function formatClockSkewHuman(skewMs: number | null | undefined): string {
   if (skewMs === null || skewMs === undefined || !Number.isFinite(skewMs)) {
-    return '0 min';
+    return '0 minutes';
   }
   const absMins = Math.round(Math.abs(skewMs) / 60_000);
-  const direction = skewMs > 0 ? 'behind server time' : 'ahead of server time';
+  const direction = skewMs > 0 ? 'off' : 'ahead';
   if (absMins >= 120) {
     const hours = (absMins / 60).toFixed(1).replace(/\.0$/, '');
-    return `${hours} hr ${direction}`;
+    return `${hours} hours ${direction}`;
   }
-  return `${Math.max(1, absMins)} min ${direction}`;
+  const mins = Math.max(1, absMins);
+  return `${mins} ${mins === 1 ? 'minute' : 'minutes'} ${direction}`;
 }
 
 /** Records skew from an HTTP Date header and forwards it to the domain clock. */
