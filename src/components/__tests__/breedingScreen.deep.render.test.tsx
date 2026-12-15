@@ -546,6 +546,8 @@ describe('BreedingScreen ledger', () => {
 
 describe('BreedingScreen litter outcome modal', () => {
   it('saves counts, ultrasound, fee, milestones and junior drafts', async () => {
+    // Milestones feed the Growth lab; turn growth on in this test to drive its card (HIDE-GROWTH-1).
+    setSandboxModuleOverride('growth', 'active');
     const onUpdateOutcome = vi.fn(
       async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
     );
@@ -793,7 +795,19 @@ describe('BreedingScreen litter outcome modal', () => {
 });
 
 describe('BreedingScreen growth route and calendar modal', () => {
+  it('hides the Growth & Survival Lab button while growth ships hidden and shows it when active', () => {
+    const onOpenGrowthLab = vi.fn();
+    renderScreen({ onOpenGrowthLab });
+    expect(screen.queryByRole('button', { name: /Growth & Survival Lab/i })).toBeNull();
+    cleanup();
+
+    setSandboxModuleOverride('growth', 'active');
+    renderScreen({ onOpenGrowthLab });
+    expect(screen.getByRole('button', { name: /Growth & Survival Lab/i })).toBeTruthy();
+  });
+
   it('navigates to the Growth & Survival Lab page via the action button', () => {
+    setSandboxModuleOverride('growth', 'active');
     const onOpenGrowthLab = vi.fn();
     renderScreen({ onOpenGrowthLab });
     fireEvent.click(screen.getByRole('button', { name: /Growth & Survival Lab/i }));

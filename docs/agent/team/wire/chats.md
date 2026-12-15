@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 10:47 CST — chats (chat: freebuff-d62f695698d92410e03bd206)
+
+- Did: Hid the Growth & Survival Lab for this release: set growth to hidden in MODULE_STATUS, wrapped the Growth-owned Litter Weight-Gain Milestones card in ModuleOwned growth, added the keep-off row (HIDE-GROWTH-1), updated the changelog, admin reference, module overlap list, walk floor, hidden-build scenario and tests; stored milestones stay readable and survive an outcome save. Built and looked at 390x844 and 1280x900: no Growth door, no console errors.
+- Ref: State page docs/agent/state/hide-growth-1.md; failing-first suite src/components/__tests__/growthHiddenModule.render.test.tsx; keep-off, module-hidability, changelog-modules, tsc, build, chunks, hidden-boot and hidden-omission all PASS.
+- Do not repeat: Land this branch through the merge train (npm run land) on green main; no dependency or budget moved.
+- Chat: freebuff-d62f695698d92410e03bd206
+
 ### 2026-12-15 08:48 CST — chats (chat: freebuff-share-android-1)
 
 - Did: Fixed SHARE-ANDROID-1 on the Pedigree Share Web Page path: when navigator.share and navigator.canShare exist, the share sheet is always tried even if canShare answers false for the .htm file (Android Chrome), a cancel stays a cancel, and a real error saves the page with a clear line that it was not shared, so it was saved instead; tests named SHARE-ANDROID-1 fail before the fix and pass after, and the phone-width browser look shows the fallback line under the toolbar.

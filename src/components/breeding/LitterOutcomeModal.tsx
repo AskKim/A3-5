@@ -36,6 +36,7 @@ import {
 } from '../../domain/models';
 
 import { DialogShell } from '../DialogShell';
+import { ModuleOwned } from '../ModuleOwned';
 
 import type { BreedingBindings } from './useBreedingBindings';
 import { juniorAgeMonthsForSpecies } from '../../domain/models/helpers';
@@ -535,7 +536,9 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
             )}
           </div>
 
-          {/* Litter Weight-Gain Milestones (3-week, 6-week, 8-week / Weaning) */}
+          {/* Litter Weight-Gain Milestones (3-week, 6-week, 8-week / Weaning) — Growth owns this
+              data collection: hidden, the dialog stops collecting milestones for the lab. */}
+          <ModuleOwned moduleId="growth" label="Litter Weight-Gain Milestones">
           <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="font-semibold text-[var(--workspace-ink)]">
@@ -725,6 +728,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
               </div>
             )}
           </div>
+          </ModuleOwned>
 
           <div className="space-y-2.5 text-xs">
             <div>

@@ -30,6 +30,11 @@ import {
   makeSpeciesProfile,
 } from '../../domain/__tests__/testFixtures';
 import { activeDataFrom } from './activeSpeciesDataFixture';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 
 const TS = '2026-01-15T12:00:00.000Z';
 const profile = makeSpeciesProfile('Rabbit');
@@ -112,6 +117,8 @@ function openOutcome() {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
 });
 
 describe('BreedingScreen residual pairing paths', () => {
@@ -250,7 +257,50 @@ describe('BreedingScreen residual pairing paths', () => {
 });
 
 describe('BreedingScreen residual litter outcome paths', () => {
+  it('hides the Growth-owned weigh-in milestones card while growth ships hidden and keeps saved milestones', async () => {
+    const savedGrams = parseWeightInputToGrams('1.50', weightUnit);
+    const saved: LitterWeightMilestone = {
+      id: 'm-hidden-21',
+      ageDays: 21,
+      label: '3-Week Check',
+      liveCount: 7,
+      totalWeightGrams: savedGrams,
+      avgWeightGrams: Math.round(savedGrams / 7),
+    };
+    const onUpdateOutcome = vi.fn(
+      async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
+    );
+    renderScreen({
+      activeData: makeActiveData({
+        breedings: [
+          makeBreeding({
+            id: 'br-hidden-milestones',
+            status: 'Born',
+            actualBirthDateIso: '2026-04-02',
+            liveCount: 7,
+            litterWeightMilestones: [saved],
+          }),
+        ],
+      }),
+      onUpdateOutcome,
+    });
+    openOutcome();
+    expect(screen.queryByText(/Litter Weight-Gain Milestones/)).toBeNull();
+    expect(screen.queryByRole('button', { name: '+21d' })).toBeNull();
+
+    // Saving another outcome field does not drop the stored Growth milestone.
+    fireEvent.click(screen.getByRole('button', { name: 'Save Outcome' }));
+    await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
+    expect(onUpdateOutcome.mock.calls[0][1].litterWeightMilestones?.[0]).toMatchObject({
+      ageDays: 21,
+      label: '3-Week Check',
+      totalWeightGrams: savedGrams,
+    });
+  });
+
   it('reopens saved weigh-in milestones with their age, label and weight', async () => {
+    // Milestones feed the Growth lab; turn growth on in this test to drive its card (HIDE-GROWTH-1).
+    setSandboxModuleOverride('growth', 'active');
     const savedGrams = parseWeightInputToGrams('1.50', weightUnit);
     const saved: LitterWeightMilestone = {
       id: 'm-21',
@@ -298,6 +348,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
   });
 
   it('adds a custom milestone, removes a blank one, and drops the incomplete row on save', async () => {
+    setSandboxModuleOverride('growth', 'active');
     const onUpdateOutcome = vi.fn(
       async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
     );
