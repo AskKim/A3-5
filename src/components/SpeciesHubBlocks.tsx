@@ -110,6 +110,7 @@ export interface SpeciesHubBlockDeps {
   highlightedCageId: SpeciesDashboardScreenProps['store']['highlightedCageId'];
   highlightedTaskId: SpeciesDashboardScreenProps['store']['highlightedTaskId'];
   onDismissSyncConflict: () => Promise<void>;
+  onEditBreeding: (breedingId: string) => void;
   onExportTaskToCalendar: ReturnType<typeof bindSpeciesDashboardActions>['onExportTaskToCalendar'];
   onMoveHubBlock: ReturnType<typeof bindSpeciesDashboardActions>['onMoveHubBlock'];
   onNavigate: SpeciesDashboardScreenProps['onNavigate'];
@@ -288,6 +289,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
       highlightedCageId,
       highlightedTaskId,
       onDismissSyncConflict,
+      onEditBreeding,
       onExportTaskToCalendar,
       onMoveHubBlock,
       onNavigate,
@@ -988,6 +990,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                   hasAnyBreedings={breedings.length > 0}
                   stalePostBirthByBreedingId={stalePostBirthByBreedingId}
                   isRecalculating={(breedingId) => breedingRecalcLock.isKeyLocked(breedingId)}
+                  onEditBreeding={onEditBreeding}
                   onRecalculatePostBirth={(breedingId) =>
                     void breedingRecalcLock.runKeyLocked(breedingId, () =>
                       store.recalculateBreedingPostBirthTasks(breedingId)

@@ -254,6 +254,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   const [pedigreeAnimalId, setPedigreeAnimalId] = useState<string | null>(null);
   const [pedigreeGenerations, setPedigreeGenerations] = useState<PedigreeGenerationDepth>(3);
   const [preselectedGrowthAnimalIds, setPreselectedGrowthAnimalIds] = useState<string[] | null>(null);
+  const [preselectedBreedingId, setPreselectedBreedingId] = useState<string | null>(null);
   const [highlightedTaskId, setHighlightedTaskId] = useState<string | null>(null);
   const [highlightedCageId, setHighlightedCageId] = useState<string | null>(null);
   const [googleUserEmail, setGoogleUserEmail] = useState<string | null>(null);
@@ -1003,6 +1004,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
 
   const {
     logBreedingWithCascade,
+    updateBreedingPairing,
     updateBreedingOutcome,
     saveImportedBreedings,
     recalculateBreedingPostBirthTasks,
@@ -1500,6 +1502,8 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     saveSpeciesMemo,
     preselectedGrowthAnimalIds,
     setPreselectedGrowthAnimalIds,
+    preselectedBreedingId,
+    setPreselectedBreedingId,
     openGrowthCompareForAnimals: (animalIds: string[]) => {
       setPreselectedGrowthAnimalIds(animalIds.length > 0 ? animalIds : null);
       setRoute('growth');
@@ -1535,6 +1539,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     deleteCage,
     assignAnimalToCage,
     logBreedingWithCascade,
+    updateBreedingPairing,
     updateBreedingOutcome,
     saveImportedBreedings,
     recalculateBreedingPostBirthTasks,

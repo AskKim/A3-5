@@ -75,6 +75,7 @@ store may gain a wiring call and a key, never a body.
 | `useAnimalsCrud.ts` | Create, update, archive, delete (single and batch), species migration, conflict dismissal. |
 | `usePhotoMutations.ts` | Add optimized photos, set primary, retitle, delete, and photo-storage maintenance. |
 | `useBreeding.ts` | Log breeding with chore cascade, outcomes, recalculations, deletion. |
+| `breedingPairingEdit.ts` | Edit an existing pairing: update the same record, recompute due date and COI, and reconcile pending linked chores without duplicates. Loaded on demand from `useBreeding`. |
 | `useSpeciesProfileActions.ts` | Save a species profile; a rename moves every species-addressed record in one snapshot replace. |
 | `useReservationSale.ts` | Complete a reservation sale: ledger, animal, waitlist and reservation in one slot. |
 | `storeNoticeActions.ts` | Clear/dismiss banner state and locate herd conflicts; the closures behind the return literal. |

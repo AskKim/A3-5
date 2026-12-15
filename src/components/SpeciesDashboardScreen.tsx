@@ -921,6 +921,10 @@ export function SpeciesDashboardScreen({
     highlightedCageId,
     highlightedTaskId,
     onDismissSyncConflict,
+    onEditBreeding: (breedingId: string) => {
+      store.setPreselectedBreedingId(breedingId);
+      onNavigate('breeding');
+    },
     onExportTaskToCalendar,
     onMoveHubBlock,
     onNavigate,

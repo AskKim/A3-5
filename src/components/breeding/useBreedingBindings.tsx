@@ -79,6 +79,20 @@ import { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmi
 
 import { useVirtualWindow } from '../../utils/useVirtualWindow';
 
+export interface BreedingPairingSubmitParams {
+  sire?: Animal;
+  quickSireName?: string;
+  dam?: Animal;
+  quickDamName?: string;
+  bredDateIso: string;
+  status: BreedingStatus;
+  serviceFeeCents?: number;
+  serviceFeeDirection?: ServiceFeeDirection;
+  notes: string;
+  autoScheduleChores: boolean;
+  suppressStatusMessage?: boolean;
+}
+
 export interface BreedingScreenProps {
   activeData: ActiveSpeciesData;
   settings?: WorkspaceSettings;
@@ -95,6 +109,10 @@ export interface BreedingScreenProps {
     autoScheduleChores: boolean;
     suppressStatusMessage?: boolean;
   }) => Promise<boolean | void> | void;
+  onUpdatePairing?: (
+    existing: BreedingRecord,
+    params: BreedingPairingSubmitParams
+  ) => Promise<boolean | void> | void;
   onSaveImportedBreedings?: (records: import('../../domain/models').BreedingRecord[]) => Promise<void>;
   onUpdateOutcome: (
     existing: BreedingRecord,
@@ -125,6 +143,8 @@ export interface BreedingScreenProps {
   onDeleteBreeding: (id: string) => void;
   preselectedGrowthAnimalIds?: string[] | null;
   onConsumePreselectedGrowthAnimalIds?: () => void;
+  preselectedBreedingId?: string | null;
+  onConsumePreselectedBreedingId?: () => void;
   onSaveTargetWeightCurve?: (
     speciesId: string,
     curve: TargetWeightPoint[]
@@ -143,6 +163,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     activeData,
     settings,
     onLogBreeding,
+    onUpdatePairing,
     onUpdateOutcome,
     onRecalculatePostBirthTasks,
     onDeleteBreeding,
@@ -151,11 +172,18 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     onSaveImportedBreedings,
     onSaveTargetWeightCurve,
     onUpdateSettings,
+    preselectedBreedingId,
+    onConsumePreselectedBreedingId,
   } = props;
 
   const { speciesProfile, animals, herdById, breedings, tasks, shows } = activeData;
   const baseId = useId();
   const loggerSectionRef = useRef<HTMLElement | null>(null);
+  const [editingPairingId, setEditingPairingId] = useState<string | null>(null);
+  const editingPairing = useMemo(
+    () => (editingPairingId ? breedings.find((b) => b.id === editingPairingId) ?? null : null),
+    [breedings, editingPairingId]
+  );
   const [includeArchivedParents, setIncludeArchivedParents] = useState(false);
   const [ledgerQuery, setLedgerQuery] = useState('');
   const [ledgerStatusFilter, setLedgerStatusFilter] = useState<'all' | BreedingStatus>('all');
@@ -236,18 +264,19 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     if (sireId && !males.some((m) => m.id === sireId) && !archivedSireSelection) {
       setSireId('');
     }
-    if (males.length === 0) {
+    if (males.length === 0 && !sireId) {
       setQuickAddSire(true);
     }
     if (damId && !females.some((f) => f.id === damId) && !archivedDamSelection) {
       setDamId('');
     }
-    if (females.length === 0) {
+    if (females.length === 0 && !damId) {
       setQuickAddDam(true);
     }
   }, [males, females, sireId, damId, archivedSireSelection, archivedDamSelection]);
 
   useSpeciesReset(speciesProfile.name, () => {
+    setEditingPairingId(null);
     setSireId('');
     setDamId('');
     setQuickAddSire(males.length === 0);
@@ -275,6 +304,74 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     }
     onConsumePreselectedGrowthAnimalIds?.();
   }, [preselectedGrowthAnimalIds, herdById, females, onConsumePreselectedGrowthAnimalIds]);
+
+  const loadPairingIntoLogger = useCallback((rec: BreedingRecord) => {
+    setEditingPairingId(rec.id);
+    setQuickAddSire(false);
+    setQuickSireName('');
+    setSireId(rec.sireId);
+    setQuickAddDam(false);
+    setQuickDamName('');
+    setDamId(rec.damId);
+    setBredDateIso(rec.bredDateIso);
+    setStatus(rec.status);
+    setServiceFeeDirection(normalizeServiceFeeDirection(rec.serviceFeeDirection));
+    setServiceFeeInput(
+      rec.serviceFeeCents && rec.serviceFeeCents > 0
+        ? (rec.serviceFeeCents / 100).toFixed(2)
+        : ''
+    );
+    setNotes(rec.notes || '');
+    setAutoCascade(true);
+  }, []);
+
+  const cancelEditPairing = useCallback(() => {
+    setEditingPairingId(null);
+    setSireId('');
+    setDamId('');
+    setQuickAddSire(males.length === 0);
+    setQuickSireName('');
+    setQuickAddDam(females.length === 0);
+    setQuickDamName('');
+    setBredDateIso(todayDateIso());
+    setStatus('Bred');
+    setServiceFeeDirection('none');
+    setServiceFeeInput('');
+    setNotes('');
+    setAutoCascade(true);
+  }, [males.length, females.length]);
+
+  const consumedPreselectedBreedingRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!preselectedBreedingId) {
+      consumedPreselectedBreedingRef.current = null;
+      return;
+    }
+    if (consumedPreselectedBreedingRef.current === preselectedBreedingId) return;
+    consumedPreselectedBreedingRef.current = preselectedBreedingId;
+    const target = breedings.find((b) => b.id === preselectedBreedingId);
+    if (target) {
+      loadPairingIntoLogger(target);
+      if (
+        loggerSectionRef.current &&
+        typeof loggerSectionRef.current.scrollIntoView === 'function'
+      ) {
+        loggerSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+    onConsumePreselectedBreedingId?.();
+  }, [
+    preselectedBreedingId,
+    breedings,
+    loadPairingIntoLogger,
+    onConsumePreselectedBreedingId,
+  ]);
+
+  useEffect(() => {
+    if (editingPairingId && !breedings.some((b) => b.id === editingPairingId)) {
+      setEditingPairingId(null);
+    }
+  }, [breedings, editingPairingId]);
 
   const filteredBreedings = useMemo(() => {
     const q = ledgerQuery.trim().toLowerCase();
@@ -446,8 +543,8 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   const hasLitterTattooConflict = litterTattooConflicts.length > 0;
   const isLitterOverrideConfirmed = isOverrideConfirmationValid(outOverrideInput);
 
-  const usingQuickSire = quickAddSire || males.length === 0;
-  const usingQuickDam = quickAddDam || females.length === 0;
+  const usingQuickSire = quickAddSire || (males.length === 0 && !sireId);
+  const usingQuickDam = quickAddDam || (females.length === 0 && !damId);
 
   const selectedSire = !usingQuickSire && sireId ? herdById.get(sireId) : undefined;
   const selectedDam = !usingQuickDam && damId ? herdById.get(damId) : undefined;
@@ -520,7 +617,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
       damName: effectiveDam.name,
       bredDateIso,
       expectedDueDateIso: addDaysIso(bredDateIso, effectiveProfile.gestationDays),
-      actualBirthDateIso: '',
+      actualBirthDateIso: editingPairing?.actualBirthDateIso ?? '',
       projectedCoiPercent: coiAnalysis?.coiPercent ?? 0,
       liveCount: 0,
       stillbornCount: 0,
@@ -550,6 +647,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     coiAnalysis,
     status,
     settings,
+    editingPairing,
   ]);
 
   const stalePostBirthByBreedingId = useMemo(() => {
@@ -615,7 +713,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     if (!canSubmitBreeding) return null;
     let result: boolean | null = null;
     await breedingSubmitLock.runLocked(async () => {
-      const ok = await onLogBreeding({
+      const params: BreedingPairingSubmitParams = {
         sire: usingQuickSire ? undefined : selectedSire,
         quickSireName: usingQuickSire ? quickSireName.trim() : undefined,
         dam: usingQuickDam ? undefined : selectedDam,
@@ -627,7 +725,17 @@ export function useBreedingBindings(props: BreedingScreenProps) {
         notes,
         autoScheduleChores: autoCascade,
         suppressStatusMessage: true,
-      });
+      };
+      if (editingPairing) {
+        if (!onUpdatePairing) {
+          result = false;
+          return;
+        }
+        const updated = await onUpdatePairing(editingPairing, params);
+        result = updated === false ? false : true;
+        return;
+      }
+      const ok = await onLogBreeding(params);
       if (ok === false) {
         result = false;
         return;
@@ -891,6 +999,9 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     coiAnalysis,
     damId,
     damProvenance,
+    cancelEditPairing,
+    editingPairing,
+    editingPairingId,
     editingRecord,
     effectiveWeightUnit,
     females,
