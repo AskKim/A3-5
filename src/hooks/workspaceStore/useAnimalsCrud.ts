@@ -39,6 +39,7 @@ import {
 import { diffEntityFieldsToOperations, type SyncOperation } from '../../domain/syncOutbox';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
 import { runMutation } from './slicePorts';
+import { syncStaleAndReload } from './useSnapshotReload';
 
 /** The adapter methods animal mutations use. */
 export interface AnimalsCrudAdapter {
@@ -92,12 +93,7 @@ export async function saveAnimalAction(
     // newer record on the device is merged with what this tab changed, never replaced by it.
     const base =
       _concurrentBase ?? deps.snapshotRef.current?.animals.find((a) => a.id === cleanDraft.id);
-    if (adapter.syncFromPersistedStorageIfStale) {
-      const synced = await adapter.syncFromPersistedStorageIfStale().catch(() => false);
-      if (synced) {
-        await deps.reloadFromAdapterSilently();
-      }
-    }
+    await syncStaleAndReload(adapter, deps.reloadFromAdapterSilently);
     const latestSnapshot = deps.snapshotRef.current ?? deps.fallbackSnapshot;
     const previous = cleanDraft.id
       ? latestSnapshot?.animals.find((a) => a.id === cleanDraft.id)
