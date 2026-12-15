@@ -24,6 +24,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Commit 77655e769 on branch freebuff/64196dfe54b34dbd10fe0201; plan docs/plans/workorder-browser-libs-audit-size-and-c4.yaml; state page docs/agent/state/browser-libs-audit-size-and-c4-2026-12-15.md
 - Do not repeat: Do not send a chat to J7 or J4 (both DONE) or say C1 does not exist (it is DONE on main). J3 waits on C2 — the owner creating the standalone engine repo — and M4 P3; nothing in this plan is startable now.
 
+### 2026-12-15 01:34 CST — bo
+
+- Did: Walked the backup/restore/cold-store promise at 390x844 and 1280x900 on the dev build: exported Complete Archive ZIP and Full JSON, restored into a clean new-phone profile (all 5 animals, 1 photo, 2 breedings, 1 show, 7 tasks, Rabbit species returned), restored twice and on top (no duplicates; 1 local animal dropped with a count-only warning), walked all four restore prompt states, and offloaded/restored Flint in the cold store. Biggest finding: cold-store animals and photos are absent from both exports (ZIP 4 animals/0 photos; new phone restores 4/0, Cold store 0, no warning) while the UI still says Complete, everything, safeguard images. Fixed the empty-workspace restore preview that promised a safety backup when none is written (test red first).
+- Ref: Commit 8357c21af (fix) and cc2b2436e (walk page + screenshots) on branch freebuff/24f845e9c2bb266b34a7ce70; findings page docs/agent/findings/KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15.md; 38 focused tests pass, tsc 0, build 0, verify:chunks PASS.
+- Do not repeat: Cold-store bundles missing from exported backups is an open finding for a later fix or Kim decision; findings 2-9 in the walk page wait on fixes. Landing this branch once main is green.
+
 ### 2026-12-15 01:02 CST — bo
 
 - Did: Re-recorded and committed the Shows, awards and legs keeper walk: findings page docs/agent/findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md with 31 screenshots under docs/agent/state/, exact doors from the Herd, show/award/leg flows, awkward states, module-off ARBA identity check, six owner register rows, and the two small fixes already on main (bd795594b / 4424c7ee5 for the hub Shows card; dbed6107c / 3f7ac753c for the spaces-only show name message).
