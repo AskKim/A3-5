@@ -844,10 +844,11 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 
 ---
 
-## 5. `src/utils/` File-by-File Inventory (15 Non-Test Files — All `extractable-ui-util`)
+## 5. `src/utils/` File-by-File Inventory (16 Non-Test Files — All `extractable-ui-util`)
 
-### 5.1 Reusable UI & Runtime Utilities (`extractable-ui-util` — 15 files)
+### 5.1 Reusable UI & Runtime Utilities (`extractable-ui-util` — 16 files)
 - `src/utils/canvasUtils.ts` — `extractable-ui-util` — Pure browser `<canvas>` / `OffscreenCanvas` GPU memory release and safe pixel-area clamping helpers.
+- `src/utils/comboboxListPlacement.ts` — `extractable-ui-util` — Pure dropdown-list placement geometry: five-row height cap, below/above choice, and clamping to the visible band above a dialog footer.
 - `src/utils/comboboxNav.ts` — `extractable-ui-util` — Pure keyboard navigation state helper for accessible comboboxes.
 - `src/utils/es2018Shims.ts` — `extractable-ui-util` — Minimal ES2018 browser compatibility shims (`globalThis`, `allSettled`, `fromEntries`, `flat`/`flatMap`, `Blob` readers).
 - `src/utils/freshShellReload.ts` — `extractable-ui-util` — Pure marker and message names for the one stale-shell recovery reload (`?fresh=` address marker, session key, worker precache request/ack) shared by the route loader, the worker and the update manager (IMP-618).

@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 13:06 CST — chats (chat: BREED-PICKER-IOS-1)
+
+- Did: Fixed BREED-PICKER-IOS-1: the shared Breed picker on Add Rabbit Record and Bench Quick Add opens from the arrow without focusing the text box, caps at five rows with its own scroll, opens upward when it cannot fit below, stays clear of the dialog footer, keeps the list in view when a keyboard is up, and keeps typed custom-breed save and Escape. Red-first tests added; browser looked at 390x844 with a 300px simulated keyboard inset on both dialogs: five 44px rows visible, list clear of footer, arrow tap left focus off the input.
+- Ref: Lands through the Merge Train on green main; no data shape, breed list, gate or budget changed.
+- Do not repeat: Nothing blocks; Kim should re-check the arrow, the list and the footer on her iPhone Safari.
+- Chat: BREED-PICKER-IOS-1
+
 ### 2026-12-15 12:36 CST — chats (chat: PHOTO-ADD-NAME-1)
 
 - Did: Fixed PHOTO-ADD-NAME-1 in the animal editor photo picker: the input's live FileList was cleared while the first photo optimized, so the next photo read undefined.name and rejected unhandled after the save. The handler now snapshots the picked files before any await and catches failures with a plain photo message; the profile gallery snapshots files too and shows a plain message when a photo batch save fails while keeping the animal. Red-first tests cover multi-photo staging, a sparse animal missing breed/species/photo-list fields, and a genuine photo failure; tsc, touched tests, verify:gates, build, and a 390x844 built-app browser check passed.
