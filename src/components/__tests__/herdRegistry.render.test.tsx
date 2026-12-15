@@ -788,6 +788,31 @@ describe('HerdScreen animal page care log', () => {
     );
   });
 
+  it('names the 1–9 body condition scale, shows its end meanings and labels a stored score on it', () => {
+    renderHerd({
+      selectedAnimalId: 'a-doe',
+      logs: [
+        makeLog('log-bcs', 'a-doe', {
+          type: 'Health Score / BCS',
+          title: 'Condition check',
+          dateIso: '2026-11-10',
+          weightGrams: 0,
+          bodyConditionScore: 7.5,
+        }),
+      ],
+    });
+    openLogForm();
+    fireEvent.change(screen.getByLabelText('Care or weight log entry type'), {
+      target: { value: 'Health Score / BCS' },
+    });
+    const input = screen.getByLabelText('Body condition score');
+    expect(input.getAttribute('placeholder')).toMatch(/1–9/);
+    expect(input.getAttribute('placeholder')).not.toMatch(/1–5/);
+    expect(screen.getByText(/1–9 scale: 1 = thin, 5 = ideal, 9 = obese/)).toBeTruthy();
+    expect(screen.queryByText(/1–5/)).toBeNull();
+    expect(screen.getByText(/BCS 7\.5\/9/)).toBeTruthy();
+  });
+
   it('records a palpation finding with its offspring estimate', async () => {
     const harness = renderHerd({ selectedAnimalId: 'a-doe' });
     openLogForm();

@@ -1037,13 +1037,13 @@ export function BenchScreen({
                     <span className="text-[11px] text-[var(--workspace-muted)] font-mono">
                       Latest:{' '}
                       {activeRow.latestBcs > 0
-                        ? `${activeRow.latestBcs} (${formatReadableDate(activeRow.latestBcsDateIso)})`
+                        ? `${activeRow.latestBcs}/9 (${formatReadableDate(activeRow.latestBcsDateIso)})`
                         : 'None'}
                     </span>
                   </div>
 
                   <p className="text-[11px] text-[var(--workspace-muted)]">
-                    Tap a 1–5 score, or type another scale in Custom.
+                    1–9 scale: 1 = thin, 5 = ideal, 9 = obese
                   </p>
 
                   <div className="grid grid-cols-5 sm:grid-cols-9 gap-1.5" role="group" aria-label="BCS quick presets">
@@ -1075,7 +1075,7 @@ export function BenchScreen({
                       htmlFor={`${baseId}-custom-bcs`}
                       className="text-[11px] text-[var(--workspace-muted)] whitespace-nowrap"
                     >
-                      Custom (e.g. 1–9):
+                      Custom (1–9):
                     </label>
                     <input
                       id={`${baseId}-custom-bcs`}
@@ -1404,7 +1404,7 @@ export function BenchScreen({
                         {hasCagesInUse ? `${row.sectionLabel} · ` : ''}
                         {formatSexForSpecies(row.animal.sex, speciesProfile)} ·{' '}
                         {formatWeight(row.animal.weightGrams, weightUnit)}
-                        {row.latestBcs > 0 ? ` · BCS ${row.latestBcs}` : ''}
+                        {row.latestBcs > 0 ? ` · BCS ${row.latestBcs}/9` : ''}
                       </div>
                     </div>
                   </div>
