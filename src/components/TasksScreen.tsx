@@ -112,6 +112,8 @@ export function TasksScreen({
       });
       if (saved !== false) {
         setTaskTitle('');
+        setTaskAnimalId('');
+        setTaskDueIso(todayDateIso());
         setShowForm(false);
       }
     });
