@@ -7,7 +7,7 @@
  * removal calls the action the screen passed in.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SampleDataNudges } from '../SampleDataNudges';
@@ -285,10 +285,12 @@ describe('SampleDataNotice removal menu', () => {
       />
     );
     fireEvent.click(screen.getByRole('button', { name: 'Load a sample herd' }));
+    expect(onLoadSampleData).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Rabbit' }));
 
     expect(screen.getByRole('button', { name: 'Loading…' })).toBeTruthy();
     expect(screen.getByRole('status').textContent).toMatch(
-      /Loading sample herds for 2 species\. This can take a few seconds on a phone/
+      /Loading sample herd for 1 species\. This can take a few seconds on a phone/
     );
     release();
     await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
@@ -302,7 +304,8 @@ describe('SampleDataNotice removal menu', () => {
   });
 });
 
-describe('SampleDataNotice adds one species per press', () => {
+describe('SampleDataNotice sample chooser', () => {
+  const chooser = () => screen.getByRole('group', { name: 'Choose a species to load sample data' });
   const twoEmptySpecies = makeEmptySnapshot({
     speciesProfiles: [
       makeSpeciesProfile('Rabbit'),
@@ -314,22 +317,56 @@ describe('SampleDataNotice adds one species per press', () => {
       makeAnimal('seed-rabbit-2', { species: 'Rabbit' }),
     ],
   });
+  const allEmptySpecies = makeEmptySnapshot({
+    speciesProfiles: [
+      makeSpeciesProfile('Rabbit'),
+      makeSpeciesProfile('Goat'),
+      makeSpeciesProfile('Alpaca'),
+    ],
+  });
 
-  it('names the next empty species on the button and loads only that species', () => {
+  it('asks which species before loading when the workspace has no samples', () => {
     const onLoadSampleData = vi.fn();
+    render(
+      <SampleDataNotice snapshot={allEmptySpecies} onLoadSampleData={onLoadSampleData} />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Load a sample herd' }));
+
+    expect(onLoadSampleData).not.toHaveBeenCalled();
+    expect(within(chooser()).getByRole('button', { name: 'Rabbit' })).toBeTruthy();
+    expect(within(chooser()).getByRole('button', { name: 'Goat' })).toBeTruthy();
+    expect(within(chooser()).getByRole('button', { name: 'Alpaca' })).toBeTruthy();
+  });
+
+  it('loads only the picked species from the chooser', async () => {
+    let release: () => void = () => undefined;
+    const onLoadSampleData = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        })
+    );
     render(
       <SampleDataNotice snapshot={twoEmptySpecies} onLoadSampleData={onLoadSampleData} />
     );
 
-    const addGoat = screen.getByRole('button', { name: 'Add Goat sample data' });
-    expect(screen.queryByRole('button', { name: 'Explore more' })).toBeNull();
-    fireEvent.click(addGoat);
+    fireEvent.click(screen.getByRole('button', { name: 'Explore more' }));
+    expect(onLoadSampleData).not.toHaveBeenCalled();
+    expect(within(chooser()).queryByRole('button', { name: 'Rabbit' })).toBeNull();
+    fireEvent.click(within(chooser()).getByRole('button', { name: 'Goat' }));
 
     expect(onLoadSampleData).toHaveBeenCalledTimes(1);
     expect(onLoadSampleData).toHaveBeenCalledWith(['Goat']);
+    expect(screen.getByRole('button', { name: 'Loading…' })).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toMatch(
+      /Loading sample herd for 1 species\. This can take a few seconds on a phone/
+    );
+    release();
+    await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
   });
 
-  it('keeps the count and the remove rows in step after two presses', async () => {
+  it('keeps the count and the remove rows in step after two picks', async () => {
     const addedRecords: Record<string, number> = { Goat: 3, Alpaca: 4 };
     function StatefulNotice() {
       const [snap, setSnap] = useState(twoEmptySpecies);
@@ -357,17 +394,19 @@ describe('SampleDataNotice adds one species per press', () => {
     render(<StatefulNotice />);
 
     expect(screen.getByText(/Sample data: 2 records across 1 species/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Add Goat sample data' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Explore more' }));
+    fireEvent.click(within(chooser()).getByRole('button', { name: 'Goat' }));
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Add Alpaca sample data' })).toBeTruthy()
+      expect(screen.getByText(/Sample data: 5 records across 2 species/)).toBeTruthy()
     );
-    expect(screen.getByText(/Sample data: 5 records across 2 species/)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Add Alpaca sample data' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Explore more' }));
+    expect(within(chooser()).queryByRole('button', { name: 'Goat' })).toBeNull();
+    fireEvent.click(within(chooser()).getByRole('button', { name: 'Alpaca' }));
     await waitFor(() =>
-      expect(screen.queryByRole('button', { name: /^Add .+ sample data$/ })).toBeNull()
+      expect(screen.getByText(/Sample data: 9 records across 3 species/)).toBeTruthy()
     );
-    expect(screen.getByText(/Sample data: 9 records across 3 species/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Explore more' })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: /choose a species or all/i }));
     const items = screen.getAllByRole('menuitem').map((item) => item.textContent ?? '');
