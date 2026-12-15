@@ -1204,7 +1204,7 @@ export function HerdScreen({
     typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '';
 
   return (
-    <div className="space-y-0.5 sm:space-y-5">
+    <div className="space-y-0.5 sm:space-y-5 max-sm:-mt-[18px] max-sm:flex max-sm:flex-col max-sm:gap-0.5 max-sm:space-y-0">
       {/* Dedicated Single Animal Profile View */}
       {activeAnimal ? (
         <AnimalProfileView
@@ -1296,8 +1296,8 @@ export function HerdScreen({
       ) : (
         /* Species-Isolated Herd List View with Multi-Select */
         <>
-          <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center justify-between gap-0.5 lg:gap-3">
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 min-w-[220px]">
+          <div className="max-sm:contents flex flex-col lg:flex-row lg:flex-wrap lg:items-center justify-between gap-0.5 lg:gap-3">
+            <div className="max-sm:order-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 min-w-[220px]">
               {/* The desktop row has free space beside this field, so it grows there; the
                   placeholder itself stays short enough for the 356 px phone field. */}
               <div className="relative flex-1 min-w-[220px] max-w-md lg:max-w-lg">
@@ -1330,7 +1330,7 @@ export function HerdScreen({
               </div>
             </div>
 
-            <div className="w-full lg:order-3 flex flex-wrap items-center gap-1 p-0.5 sm:p-1 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
+            <div className="max-sm:order-2 max-sm:gap-y-0.5 max-sm:p-0 w-full lg:order-3 flex flex-wrap items-center gap-1 p-0.5 sm:p-1 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
                 <label htmlFor="herd-status-select" className="sr-only">
                   Herd status
                 </label>
@@ -1339,7 +1339,7 @@ export function HerdScreen({
                   aria-label="Herd status"
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value as HerdStatusFilter)}
-                  className="min-h-[32px] px-2 py-0.5 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-[11px] font-medium shrink-0 tabular-nums"
+                  className="min-h-[32px] max-sm:min-h-[44px] px-2 py-0.5 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-[11px] font-medium shrink-0 tabular-nums"
                 >
                   <option value="Active">Active ({activeCount})</option>
                   {cullCount > 0 || statusFilter === 'Cull' ? (
@@ -1356,7 +1356,7 @@ export function HerdScreen({
                   onChange={(e) =>
                     setSexFilter(e.target.value as 'all' | 'Male' | 'Female')
                   }
-                  className="min-h-[32px] max-w-full px-2 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] font-medium shrink-0"
+                  className="min-h-[32px] max-sm:min-h-[44px] max-w-full px-2 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] font-medium shrink-0"
                 >
                   <option value="all">All</option>
                   <option value="Male">{`${speciesProfile.maleLabel}s (${maleCount})`}</option>
@@ -1367,7 +1367,7 @@ export function HerdScreen({
                   aria-label="Age"
                   value={ageFilter}
                   onChange={(e) => setAgeFilter(e.target.value as HerdAgeGroup)}
-                  className="min-h-[32px] max-w-full px-2 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] font-medium shrink-0"
+                  className="min-h-[32px] max-sm:min-h-[44px] max-w-full px-2 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] font-medium shrink-0"
                 >
                   {HERD_AGE_BRACKETS.map((bracket) => (
                     <option key={bracket.key} value={bracket.key}>
@@ -1417,7 +1417,7 @@ export function HerdScreen({
                 ))}
             </div>
 
-            <div className="lg:order-2 flex flex-wrap items-center gap-1 sm:gap-2 max-w-full">
+            <div className="max-sm:order-6 lg:order-2 flex flex-wrap items-center gap-1 sm:gap-2 max-w-full">
               <label htmlFor="herd-sort-select" className="sr-only">
                 Sort Herd Records
               </label>
@@ -1598,7 +1598,7 @@ export function HerdScreen({
           <SaveFailureNotice scope="settings" />
 
           {hiddenFromActiveLabel && (
-            <p className="text-[11px] text-[var(--workspace-muted)] px-0.5" data-testid="herd-active-hint">
+            <p className="max-sm:order-5 text-[11px] text-[var(--workspace-muted)] px-0.5" data-testid="herd-active-hint">
               {hiddenFromActiveLabel}
             </p>
           )}

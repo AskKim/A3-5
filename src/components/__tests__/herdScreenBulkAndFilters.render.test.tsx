@@ -850,6 +850,39 @@ describe('HerdScreen first screen at phone width (C1)', () => {
   });
 });
 
+describe('HERD-FIRST-ROW-FAR-1 first herd row at phone width', () => {
+  it('puts the herd list before the sort and view controls at phone width and collapses the list header', () => {
+    const { container } = renderHerd();
+    const root = container.firstElementChild as HTMLElement;
+    const status = screen.getByLabelText('Herd status');
+    const facetBar = status.parentElement as HTMLElement;
+    const toolbar = facetBar.parentElement as HTMLElement;
+    const sortRow = screen.getByLabelText('Sort herd list').parentElement as HTMLElement;
+    const region = screen.getByRole('region', { name: 'Rabbit herd list' });
+    const listCard = region.parentElement as HTMLElement;
+    const listHeader = region.previousElementSibling as HTMLElement;
+    const helperLine = screen.getByText('Tap any animal row to open its full page');
+    const hint = screen.getByTestId('herd-active-hint');
+
+    // jsdom has no layout: this pins the phone-only order and compact header that move the first
+    // animal row into the top third at 390 x 844. The measured browser proof for
+    // HERD-FIRST-ROW-FAR-1: first row button y 505 before, y 280 after.
+    expect(root.className).toContain('max-sm:flex');
+    expect(root.className).toContain('max-sm:flex-col');
+    expect(toolbar.className).toContain('max-sm:contents');
+    expect(listCard.className).toContain('max-sm:order-4');
+    expect(hint.className).toContain('max-sm:order-5');
+    expect(sortRow.className).toContain('max-sm:order-6');
+    expect(listHeader.className).toContain('max-sm:py-0');
+    expect(helperLine.parentElement?.className).toContain('hidden');
+    expect(helperLine.parentElement?.className).toContain('sm:flex');
+    // Every filter-row control stays at the 44 px touch floor.
+    expect(status.className).toContain('min-h-[44px]');
+    expect(screen.getByLabelText('Sex').className).toContain('min-h-[44px]');
+    expect(screen.getByLabelText('Age').className).toContain('min-h-[44px]');
+  });
+});
+
 describe('HerdScreen empty state under the Archived status', () => {
   it('says nothing has been archived yet and offers no register button', () => {
     renderHerd({ animals: [] });

@@ -266,10 +266,9 @@ export function AnimalProfileView({
   return (
     <>
 <div className="space-y-2 sm:space-y-4">
-  <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+  {/* One shared top row: Back top-left, with the two record moves beside it on a phone. */}
+  <div className="flex flex-wrap items-center gap-1 sm:gap-2">
     <BackControl onBack={() => store.setSelectedAnimalId(null)} />
-
-    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
       {/* A finished hard cull is final: no restore control, and the line below says which archive it is. */}
       {!(isAnimalArchived(activeAnimal) && cullKind === 'Hard') && (
       <button
@@ -280,7 +279,7 @@ export function AnimalProfileView({
             store.archiveAnimals([activeAnimal.id], !isAnimalArchived(activeAnimal))
           )
         }
-        className={`min-h-[40px] px-2 sm:px-3.5 py-2 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-55 ${
+        className={`min-h-[44px] px-2.5 py-2 rounded-xl border text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap disabled:opacity-55 ${
           isAnimalArchived(activeAnimal)
             ? 'border-[var(--workspace-sage)] text-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]'
             : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)]'
@@ -314,12 +313,11 @@ export function AnimalProfileView({
         onClick={() =>
           setMigrationModalState({ mode: 'single', animalIds: [activeAnimal.id] })
         }
-        className="min-h-[40px] px-2 sm:px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+        className="min-h-[44px] px-2.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
       >
         <ArrowRightLeft className="w-3.5 h-3.5" aria-hidden="true" />
         Move Species
       </button>
-    </div>
   </div>
 
   {/* The save line for this animal's record, and for the archive/restore control above it. */}
@@ -572,12 +570,12 @@ export function AnimalProfileView({
     </div>
   )}
 
-  <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-6 space-y-4 sm:space-y-6">
+  <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 pt-3 sm:p-6 space-y-4 sm:space-y-6">
     {/* Identity, core facts, and cage-side print/tree actions.
         On a phone the facts come before the action buttons, so Weight, COI, registration and show
         legs clear the bottom bar; md: restores the side-by-side header and full row of facts. */}
     <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 md:gap-4 md:items-start border-b border-[var(--workspace-border)] pb-4 sm:pb-5">
-      <div className="order-1 md:col-start-1 md:row-start-1 space-y-1">
+      <div className="order-1 md:col-start-1 md:row-start-1 space-y-0.5 sm:space-y-1">
         <div className="text-xs text-[var(--workspace-muted)] font-mono">
           {activeAnimal.tattoo || 'UNMARKED'} · {activeAnimal.species} ·{' '}
           {activeAnimal.status}
@@ -658,7 +656,7 @@ export function AnimalProfileView({
                 }))
               }
               aria-label="Inspect photo full size"
-              className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
               View photo
@@ -668,7 +666,7 @@ export function AnimalProfileView({
             <button
               type="button"
               onClick={() => onOpenPedigreeForAnimal(activeAnimal.id)}
-              className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <GitFork className="w-3.5 h-3.5" aria-hidden="true" />
               Pedigree Tree
@@ -697,7 +695,7 @@ export function AnimalProfileView({
                 ),
               })
             }
-            className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Printer className="w-3.5 h-3.5" aria-hidden="true" />
             Cage Card
@@ -706,7 +704,7 @@ export function AnimalProfileView({
           <button
             type="button"
             onClick={() => openFormalPedigreePreview(activeAnimal)}
-            className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <FileText className="w-3.5 h-3.5" aria-hidden="true" />
             .HTM / PDF
@@ -715,7 +713,7 @@ export function AnimalProfileView({
             type="button"
             onClick={() => openBirthCertificatePreview(activeAnimal)}
             title="Print keepsake Birth Certificate (omits breeder contact & sale pricing)"
-            className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Award className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             Birth Cert
@@ -734,7 +732,7 @@ export function AnimalProfileView({
                   isShowcase: true,
                 })
               }
-              className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]/60 text-xs font-semibold hover:brightness-105 inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]/60 text-xs font-semibold hover:brightness-105 inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <Tag className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
               Showcase
@@ -752,7 +750,7 @@ export function AnimalProfileView({
                 void store.archiveAnimals([activeAnimal.id], true);
               }}
               title="Terminal cull: archives this animal and keeps its cull record for the pedigree tree"
-              className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)]/60 text-xs font-semibold text-[var(--workspace-terracotta)] hover:brightness-105 inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)]/60 text-xs font-semibold text-[var(--workspace-terracotta)] hover:brightness-105 inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <Archive className="w-3.5 h-3.5" aria-hidden="true" />
               {confirmFinishHardCull ? `Confirm — archive ${activeAnimal.name}?` : 'Finish hard cull'}
@@ -764,7 +762,7 @@ export function AnimalProfileView({
               setEditingAnimal(activeAnimal);
               setShowAnimalModal(true);
             }}
-            className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[44px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
             Edit
