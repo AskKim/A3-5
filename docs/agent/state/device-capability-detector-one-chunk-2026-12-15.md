@@ -72,6 +72,12 @@ build and `deviceCapabilityDetector-BXF4RhjP.js` (11,719 B) in the keeper build.
 `databaseLane-*` chunk; `boot-map.json` puts `src/app/ports/databaseLane.ts` inside
 `DeviceCapabilityCard-Cw8bKKi8.js`.
 
+After merging `origin/main` `797e6bb1f` into the branch (`43a9241d2`), the counts and entry chunks
+are the same and the size totals moved with main's other changes: dev preview 116 chunks, 671 edges,
+131 entries / 4405 KiB, boot 26 chunks / 1201 KiB, entry 381,560 B (`index-CHuN1Yjh.js`); keeper 109
+chunks, 628 edges, 129 entries / 4400 KiB, boot 26 chunks / 1196 KiB, entry 380,763 B
+(`index-BpAqrcC7.js`).
+
 ### Record update
 
 `scripts/chunk-budget.json` lowers `devPreview.precacheEntries` from 132 to 131 with a fresh
