@@ -18,6 +18,13 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 08:14 CST — bo (chat: c475da6)
+
+- Did: Fixed animal-record walk findings 1 and 2 in commit 89fe8a338: every notice now gets a fresh statusMessageId so an identical save toast restarts its five-second timer, and the animal editor form scrolls its fields in an inner pane with the Cancel / Save Rabbit footer pinned inside the form; red-first tests in workspaceShellEffects.test.tsx (1 failed / 11 passed, then 12 passed) and animalEditor.render.test.tsx (1 failed / 4 passed, then 5 passed); browser check on a production build at 390x844 and 1280x900 with before/after screenshots under docs/agent/state/save-fix-2026-12-15/ (Save Rabbit visible on open at both widths; at 390 the toast was still up 5,204 ms after the add when the edit saved 1,684 ms after it, and gone 5,601 ms after the edit).
+- Ref: code commit 89fe8a338; docs state page docs/agent/state/save-fix-2026-12-15.md, findings rows 1 and 2 marked fixed on docs/agent/findings/KEEPER_WALK_ANIMAL_RECORD_2026-12-15.md, docs/README.md row, 4 screenshots; checks: focused vitest 17 passed, npx tsc --noEmit exit 0, npm run build exit 0, npm run verify:chunks PASS on the keeper build (base `/`, direction keeper: 108 chunks, 621 static edges, 0 cycles, largest code chunk 372 KiB, precache 128 entries / 4420 KiB, boot 25 chunks / 1205 KiB), npm run verify:gates PASS; origin/main f53fd828c merged before queueing; landed through the Merge Train.
+- Do not repeat: Do not repeat: Do not reopen animal-record findings 1 and 2; do not touch findings 3-6 (weight vs journal, Weight (decimal lbs) vs lbs / oz, jargon, Owner default) - they stay with Kim. Nothing waits on Kim for these two fixes; landing waits on the Merge Train.
+- Chat: c475da6
+
 ### 2026-12-15 07:53 CST — bo
 
 - Did: Walked the animal record as a keeper at 390x844 and 1280x900 on a local production build (fresh workspaces Animal Record Walk 390 and 1280, Rabbit only, empty start): added Juniper ARW-001, saved, opened her record, edited cage Hutch H-01 to Hutch H-02, saved again; measured fields, Save below the fold (784 px internal scroll at 390; 82 px and clipped footer at 1280), blank-save alert, optional details, weight vs empty care journal, and toast timing. Fixed one copy-truth defect red-first: the blank Save message said Name and tattoo are required while only the name is required and the tattoo is optional; it now says An ear tattoo is optional and can be added later. Name-only Solo saved (No ID).
