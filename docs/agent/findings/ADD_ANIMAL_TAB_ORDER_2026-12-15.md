@@ -9,7 +9,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **The short answer so far (Row 1):** the form has **82 unique Tab stops** at 1280 × 900. Every stop is visible when focused and none is off-screen, zero-size or inside a hidden panel. One problem is out of order: focusing the `Breed` field opens the breed list and puts all **57 breed option buttons** into the Tab order, so a keyboard user presses Tab **59 times** to get from `Breed` to `Variety / Color`.
 
-Rows 2 and 3 are added below as they are measured.
+**Row 2 — focus after an action:** no keyboard user is stranded. Closing the add form by Escape, Cancel or the X returns focus to `Add Rabbit` (or `Register First Rabbit` on an empty herd). A failed save puts focus on the `Animal Name *` box, with the error attached to that field. After adding an animal, focus returns to `Add Rabbit`, and the next Tab reaches `Select All Shown (12)`. One problem: the `Register Rabbit` dialog opens with focus on `Close modal` (the X), not `Animal Name *`; a keyboard user who starts typing types nothing, and Enter or Space on the focused X closes the empty dialog. The focus ring is visible when the dialog was opened by keyboard.
+
+Row 3 is added below when measured.
 
 ### How this was checked
 
@@ -17,6 +19,7 @@ Rows 2 and 3 are added below as they are measured.
 - **Browser:** real headless Chromium 159.0.8154.6 through Playwright 1.65.2, viewport **1280 × 900**. No axe or other library was used, and no dependency was added.
 - **Workspace:** a fresh Rabbit workspace with the sample herd: the wizard listed 11 species checkboxes, Rabbit was ticked, sample mode seeded 327 sample records (11 active rows shown on Herd), then Herd → `Add Rabbit` → the sample-before-add dialog → `Keep both` → the `Register Rabbit` dialog.
 - **Tab walk:** press Tab repeatedly from the initial focus until the same control repeats. The walk closed its cycle at stop 82, which repeats stop 0 (`Close modal`). The 82 unique stops are listed in Part 2. At each stop the script recorded the focused tag, type, visible label or accessible name, bounding box, computed visibility, closed-`<details>` ancestry, scroll container, `:focus-visible`, outline and top element at the centre point.
+- **Row 2 method:** the same production build, browser and 1280 × 900 viewport. Two fresh profiles: a sample Rabbit workspace (327 sample records) and an empty Rabbit workspace. Focus was read from `document.activeElement` after opening, closing, a blank save and a successful save; a keyboard-only pass reached `Add Rabbit` with 24 real Tab presses and opened it with Enter. The add form used the sample flow (`Add Rabbit` → `Keep both`) on the sample workspace.
 - **Not proved in this row:** phone width and an on-screen keyboard (Row 3), a real screen reader (only the Chromium accessibility tree is measured in Row 3), and the audit build with the hidden modules turned on.
 
 ### The one tab-order defect in Row 1
@@ -136,7 +139,38 @@ Cycle: 82 unique stops; stop 82 repeats stop 0. `Close modal` is the programmati
 - Hidden file input: `input[type=file]` with `display: none`, 0 × 0, class `hidden` — not a Tab stop.
 - Invisible, zero-size, off-screen or hidden-panel stops in the Tab cycle: **0**.
 
-### Row 1 screenshots
+### Row 2 — focus after an action (1280 × 900)
+
+#### Where focus lands
+
+| Action | Where focus lands | Visible ring? | Stranded? |
+| --- | --- | --- | --- |
+| Open `Add Rabbit` with sample records (sample-before-add dialog) | Button `Remove 327 sample records, then add` | Yes when opened by keyboard (2 px sage); no when opened by mouse click | No — Tab reaches `Keep both`; Escape returns to `Add Rabbit` |
+| Open the form (`Add Rabbit` → `Keep both`, or `Register First Rabbit` on empty herd) | Button `Close modal` (the header X), not `Animal Name *` | Yes when opened by keyboard; no when opened by mouse click | No — one Tab reaches `Animal Name *` |
+| Close the form with Escape | `Add Rabbit` (`Register First Rabbit` on the empty herd) | Yes — solid 2 px sage | No |
+| Close the form with Cancel or the X (keyboard Enter) | `Add Rabbit` | Yes — solid 2 px sage | No |
+| Close the sample-before-add dialog with Escape | `Add Rabbit` | Yes — solid 2 px sage | No |
+| Failed save: click `Save Rabbit` on the blank form | `Animal Name *` input, inside the still-open dialog | Yes — solid 2 px sage | No — focus is on the field to fix |
+| Add an animal: name filled, click `Save Rabbit` | `Add Rabbit` | No ring after a pointer click; focus is on the visible button | No — the next Tab reaches `Select All Shown (12)` |
+
+#### Row 2 findings
+
+- **R2-1 — the add form opens with focus on `Close modal`, not `Animal Name *`.** Form: `Add Rabbit Record` dialog (`role="dialog"` accessible name `Register Rabbit`). The header X button named `Close modal` receives initial focus because `useAccessibleDialog` focuses the first visible focusable in the dialog. A keyboard user who starts typing a name gets no text; pressing Enter or Space on the focused X runs `requestClose` and closes an empty form with no warning. A screen-reader user hears `Close modal` first instead of the form heading or `Animal Name *`. Not stranded: one Tab reaches `Animal Name *`. The visible ring appears when the dialog was opened by keyboard.
+- **R2-2 — focus returns without a ring after a pointer close/add.** Form: Herd and `Register Rabbit`. Closing the form by clicking Cancel or the X, and saving an animal by clicking `Save Rabbit`, put focus back on `Add Rabbit` with `:focus-visible` false and no outline, because the last input was a pointer. The focus position is correct; only the ring is absent after a pointer action. Keyboard Escape/Cancel paths keep the 2 px sage ring.
+
+#### What passes in Row 2
+
+- **Failed save:** the blank `Save Rabbit` press keeps the dialog open, focuses `_r_3_-name` (`Animal Name *`) with the 2 px sage outline, sets `aria-invalid="true"` and `aria-describedby="_r_3_-name-error"`, and shows the `role="alert"` text: `Enter a name for this animal before saving. An ear tattoo is optional and can be added later.` The screen-reader user hears the refusal with the field.
+- **Close returns the opener:** Escape, keyboard Cancel and keyboard X all return focus to `Add Rabbit` with the visible ring; on the empty herd Escape returns focus to `Register First Rabbit` with the visible ring. Opening the dialog from `Add Rabbit` then `Keep both` does not lose the opener when the sample dialog closes.
+- **After adding an animal:** with `Animal Name *` set to `Tab Order Test Rabbit 2026-12-15` and `Save Rabbit` clicked, the dialog closes, the toast reads `Tab Order Test Rabbit 2026-12-15 (No ID) saved.` and has a `Dismiss` button, the herd chip reads `Active (12)`, the animal name is in the page text, and focus is on `Add Rabbit`. The next Tab lands on the `Select All Shown (12)` checkbox with the 2 px sage outline.
+
+#### Row 2 source anchors
+
+- `src/utils/useAccessibleDialog.ts` — initial focus picks the first visible focusable in the container; cleanup restores `previouslyFocused` in a `requestAnimationFrame` if it is still connected.
+- `src/components/AnimalEditorModal.tsx` `handleSubmit` — `missingIdentityMessage(name, tattoo)` sets `nameFieldError`, clears `submitGuardError` and calls `nameInputRef.current?.focus()`.
+- `src/components/herd/HerdOverlays.tsx` — the sample-before-add dialog is a `DialogShell` with `useAccessibleDialog`; its first button is `Remove … sample records, then add`, the second `Keep both`.
+
+### Row 1 and Row 2 screenshots
 
 All in [`docs/agent/state/add-animal-tab-order-2026-12-15/`](../state/add-animal-tab-order-2026-12-15/):
 
@@ -145,3 +179,8 @@ All in [`docs/agent/state/add-animal-tab-order-2026-12-15/`](../state/add-animal
 - `row1-breed-list-open-1280.png` — `Breed` focused with the `Breed options` listbox open over the fields below.
 - `row1-details-open-1280.png` — both optional panels opened.
 - `row1-add-form-after-tab-walk-1280.png` — form at the end of the Tab cycle.
+- `row2-sample-dialog-open-1280.png` — `Sample rabbit data is still here` dialog with focus on `Remove 327 sample records, then add`.
+- `row2-form-open-focus-1280.png` — form just opened, focus on `Close modal`.
+- `row2-after-form-escape-1280.png` — form closed by Escape, focus back on `Add Rabbit`.
+- `row2-failed-save-1280.png` — blank `Save Rabbit`: focus on `Animal Name *` with the error line below it.
+- `row2-after-add-animal-1280.png` — after save: toast, `Active (12)`, focus on `Add Rabbit`.
