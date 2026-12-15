@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 11:22 CST — bo
+
+- Did: Job 5 error-message walk: Row 4 (Bench quick add, Settings logo), Row 1-4 findings with 95 messages, 29 with no way out, 27 browser shots at 390x844 and 1280x900, docs README row
+- Ref: Reached every asked failure honestly in a real browser on the production keeper build; source-swept 68 more keeper messages with reasons; no code, gate, ceiling or count changed
+- Do not repeat: Land via Merge Train when origin/main is green; owner decisions on the 8 reached FAILs and 21 raw/jargon source-only FAILs
+
 ### 2026-12-15 10:32 CST — bo
 
 - Did: Merged green origin/main through 00d960ce8 (after 16b14adab and f75345121) onto freebuff/63a7bba1870a84040050725e, keeping main's photoHydrationAndWorker.test.ts, componentsRoutesAndPanelsTailResiduals.test.tsx and speciesDashboard/SpeciesShowsList.tsx untouched. On merged tip 6fa01d1ab: npx tsc --noEmit exit 0; npm run build exit 0 on the keeper build base (direction keeper, precache 128 entries); npm run verify:chunks PASS (108 chunks, 622 static edges, 0 cycles); npm run verify:gates PASS; full bun run test 8050 passed across 746 files. Landing through the Merge Train.
