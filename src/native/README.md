@@ -15,7 +15,7 @@ check that keeps the shells in step are § 3 of
 
 | File | Owns |
 | --- | --- |
-| `pedigreeBridge.ts` | The bridge surface (`window.AndroidBridge` / `window.pedigreeNative`): request/reply envelopes, the back-navigation stack, native print hand-off, backup-vault delegation and file-import delivery, all dispatched into the app ports. |
+| `pedigreeBridge.ts` | The bridge surface (`window.AndroidBridge` / `window.pedigreeNative`): request/reply envelopes, the back-navigation stack, native print hand-off, backup-vault delegation, file-import delivery and the Android OAuth redirect result (`OAUTH_RESULT`), all dispatched into the app ports. |
 
 `pedigreeBridge.test.ts` exercises the bridge with a fake native object; it is a test, so the README
 gate does not require it to be listed as a module.

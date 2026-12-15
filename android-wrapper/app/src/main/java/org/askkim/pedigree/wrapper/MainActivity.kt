@@ -92,6 +92,7 @@ class MainActivity : AppCompatActivity() {
     private var consecutiveRenderCrashCount: Int = 0
     private var isActivityResumed: Boolean = false
     private var pendingRendererRemount: Boolean = false
+    private var oauthRedirectIntentHandled: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -134,7 +135,7 @@ class MainActivity : AppCompatActivity() {
             activity = this,
             webViewProvider = { webView }
         )
-        externalNavigationBridge = ExternalNavigationBridge(this, diagnosticBuffer)
+        externalNavigationBridge = ExternalNavigationBridge(this, diagnosticBuffer) { raw -> deliverToPage(raw) }
         reminderScheduleBridge = ReminderScheduleBridge(applicationContext, diagnosticBuffer)
         incomingFileBridge = IncomingFileBridge(diagnosticBuffer) { raw -> deliverToPage(raw) }.apply {
             streamOpener = { uri -> contentResolver.openInputStream(uri) }
@@ -156,12 +157,19 @@ class MainActivity : AppCompatActivity() {
             // Cold launch from a link or share sheet: parked until the page posts its first message.
             incomingFileBridge.handleIntent(intent)
         }
+        // A cold launch that begins with the OAuth redirect parks its result until the page is ready.
+        oauthRedirectIntentHandled = savedInstanceState?.getBoolean(KEY_OAUTH_REDIRECT_HANDLED, false) ?: false
+        if (!oauthRedirectIntentHandled && externalNavigationBridge.onOAuthRedirectIntent(intent)) {
+            oauthRedirectIntentHandled = true
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        externalNavigationBridge.onOAuthRedirectIntent(intent)
+        if (externalNavigationBridge.onOAuthRedirectIntent(intent)) {
+            oauthRedirectIntentHandled = true
+        }
         handleDiagnosticsShortcutIntent(intent)
         incomingFileBridge.handleIntent(intent)
         resolveShortcutRoute(intent)?.let { route ->
@@ -457,8 +465,9 @@ class MainActivity : AppCompatActivity() {
                 return@addWebMessageListener
             }
             currentReplyProxy = replyProxy
-            // The page is alive and can receive messages: release a parked incoming file.
+            // The page is alive and can receive messages: release parked native results.
             incomingFileBridge.flushPending()
+            externalNavigationBridge.flushPending()
             when (message.type) {
                 WebMessageCompat.TYPE_STRING -> {
                     val raw = message.data ?: return@addWebMessageListener
@@ -854,6 +863,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_OAUTH_REDIRECT_HANDLED, oauthRedirectIntentHandled)
         webView?.saveState(outState)
     }
 
@@ -937,6 +947,7 @@ class MainActivity : AppCompatActivity() {
         private val BRIDGE_OBJECT_NAME = BuildConfig.BRIDGE_OBJECT_NAME
         private val ACTION_OPEN_DIAGNOSTICS = BuildConfig.ACTION_OPEN_DIAGNOSTICS
         private const val ACTION_OPEN_ROUTE = "org.askkim.pedigree.wrapper.OPEN_ROUTE"
+        private const val KEY_OAUTH_REDIRECT_HANDLED = "oauth_redirect_handled"
 
         /** Mirrors `DEEP_LINKABLE_ROUTE_NAMES` in `src/domain/deepLinkRoutes.ts`; keep the two lists in step. */
         private val DEEP_LINKABLE_ROUTES = setOf(

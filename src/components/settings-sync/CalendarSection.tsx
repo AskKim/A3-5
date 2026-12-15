@@ -228,9 +228,10 @@ export function CalendarSection(props: CalendarSectionProps) {
                       Calendar import &mdash; incoming
                     </div>
                     <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
-                      Reads pairings from a calendar file into your herd. Only titles shaped like{' '}
-                      <code>RAB - bred Buck x Dam</code> become breeding records; other dated titles,
-                      such as chores and vet visits, stay unread for now.
+                      Reads pairings from a calendar file into your herd. Pairing titles like{' '}
+                      <code>RAB - bred Buck x Dam</code>, <code>Bred - Buck x Dam</code> or{' '}
+                      <code>Due - Buck x Dam</code> become breeding records; other dated titles, such as
+                      chores and vet visits, stay unread for now.
                     </p>
                     <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
                       To get a file out of Google Calendar: open Google Calendar settings → Export and
@@ -293,8 +294,9 @@ export function CalendarSection(props: CalendarSectionProps) {
                             </span>
                             <span className="text-[var(--workspace-muted)] block mt-0.5 leading-relaxed">
                               Entries like <code>Bred - Daisy x Buck</code> or{' '}
-                              <code>Due - Daisy x Buck</code>. The first word is read as the pairing
-                              verb, and every entry belongs to the species you pick here.
+                              <code>Due - Daisy x Buck</code>. The species is settled from the two
+                              animals when both are in your herd; the species you pick here is used
+                              when a name is missing from the herd.
                             </span>
                           </span>
                         </label>

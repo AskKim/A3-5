@@ -18,6 +18,7 @@ import React, { useCallback, useId, useMemo, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { isModulePanelOn } from '../app/moduleHiderIds';
 import { DialogShell } from './DialogShell';
 import { PrintPreviewModal } from './PrintPreviewModal';
 import { SpeciesShowsHeader } from './speciesDashboard/SpeciesShowsHeader';
@@ -93,6 +94,7 @@ export function ShowsScreen({
   onDeleteShow,
 }: ShowsScreenProps) {
   const baseId = useId();
+  const woolModuleVisible = isModulePanelOn('wool');
   const [showEditorOpen, setShowEditorOpen] = useState(false);
   const [editingShowId, setEditingShowId] = useState<string | null>(null);
   const showSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
@@ -111,6 +113,7 @@ export function ShowsScreen({
   const [showIncludeArchivedEntries, setShowIncludeArchivedEntries] = useState(false);
   const [showPhotoBusyAnimalId, setShowPhotoBusyAnimalId] = useState<string | null>(null);
   const [showPhotoError, setShowPhotoError] = useState<string | null>(null);
+  const [showFormError, setShowFormError] = useState<string | null>(null);
   const [eLegLightbox, setELegLightbox] = useState<{
     imageUrl: string;
     title: string;
@@ -136,6 +139,7 @@ export function ShowsScreen({
   const closeShowEditor = useCallback(() => {
     setPendingShowWithdrawalWarning(null);
     setShowPhotoError(null);
+    setShowFormError(null);
     setShowEditorOpen(false);
   }, []);
 
@@ -163,6 +167,7 @@ export function ShowsScreen({
     setShowResultsByAnimalId({});
     setShowIncludeArchivedEntries(false);
     setShowPhotoError(null);
+    setShowFormError(null);
     setPendingShowWithdrawalWarning(null);
     setShowEditorOpen(true);
   };
@@ -192,6 +197,7 @@ export function ShowsScreen({
     setShowResultsByAnimalId(resultMap);
     setShowIncludeArchivedEntries(hasArchived);
     setShowPhotoError(null);
+    setShowFormError(null);
     setPendingShowWithdrawalWarning(null);
     setShowEditorOpen(true);
   };
@@ -238,6 +244,7 @@ export function ShowsScreen({
       secretaryEmail: showDocPreview.secretaryEmail,
       entryFeePerAnimal: showDocPreview.entryFeePerAnimal,
       defaultEnterFurWool: showDocPreview.includeFurWool,
+      woolModuleVisible,
     };
     if (showDocPreview.kind === 'entry_form') {
       return {
@@ -279,6 +286,7 @@ export function ShowsScreen({
           division: showDocPreview.division,
           exhibitorName: showDocPreview.exhibitorName || settings.breederName || settings.workspaceName,
           includeExistingJudgeNotes: true,
+          woolModuleVisible,
         }
       ),
       mailtoUrl: undefined,
@@ -290,7 +298,7 @@ export function ShowsScreen({
         entryOpts
       ),
     };
-  }, [showDocPreview, animals, speciesProfile, settings]);
+  }, [showDocPreview, animals, speciesProfile, settings, woolModuleVisible]);
 
 
   const updateAnimalShowResult = (
@@ -375,8 +383,21 @@ export function ShowsScreen({
     }
   };
 
+  const validateShowDraft = (): boolean => {
+    if (!showName.trim()) {
+      setShowFormError('Add a show name to save.');
+      return false;
+    }
+    if (!showDateIso) {
+      setShowFormError('Pick the show date first.');
+      return false;
+    }
+    setShowFormError(null);
+    return true;
+  };
+
   const executeSaveShow = async () => {
-    if (!showName.trim() || !showDateIso) return;
+    if (!validateShowDraft()) return;
     setPendingShowWithdrawalWarning(null);
     await showSubmitLock.runLocked(async () => {
       const enteredIds = showAnimalIds.slice(0, 50);
@@ -411,7 +432,7 @@ export function ShowsScreen({
 
   const submitShow = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!showName.trim() || !showDateIso) return;
+    if (!validateShowDraft()) return;
     const enteredAnimals = showAnimalIds
       .map((id) => herdById.get(id))
       .filter((a): a is Animal => Boolean(a));
@@ -576,18 +597,20 @@ export function ShowsScreen({
                       className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs w-20"
                     />
                   </label>
-                  <label className="inline-flex items-center gap-1.5 min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={showDocPreview.includeFurWool}
-                      onChange={(e) =>
-                        setShowDocPreview((prev) =>
-                          prev ? { ...prev, includeFurWool: e.target.checked } : prev
-                        )
-                      }
-                    />
-                    <span>Enter Fur / Wool</span>
-                  </label>
+                  {woolModuleVisible && (
+                    <label className="inline-flex items-center gap-1.5 min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={showDocPreview.includeFurWool}
+                        onChange={(e) =>
+                          setShowDocPreview((prev) =>
+                            prev ? { ...prev, includeFurWool: e.target.checked } : prev
+                          )
+                        }
+                      />
+                      <span>Enter Fur / Wool</span>
+                    </label>
+                  )}
                 </>
               ) : (
                 <label className="flex flex-col gap-0.5">
@@ -637,6 +660,11 @@ export function ShowsScreen({
             />
 
             <div className="p-5 overflow-y-auto space-y-4 text-xs flex-1 scrollbar-themed">
+              {showFormError && (
+                <p role="alert" className="text-[11px] font-semibold text-[var(--workspace-danger)]">
+                  {showFormError}
+                </p>
+              )}
               <SpeciesShowFieldsGrid
                 baseId={baseId}
                 showName={showName}

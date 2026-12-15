@@ -277,6 +277,57 @@ describe('CalendarImportModal', () => {
     expect(screen.queryByText(/Nothing matched/)).toBeNull();
   });
 
+  it('reads Kim\u2019s unprefixed Bred and Due titles, and keeps the unmatched one skipped', () => {
+    render(
+      <CalendarImportModal
+        open
+        onClose={vi.fn()}
+        speciesProfiles={profiles}
+        animals={animals}
+        settings={settings}
+        initialEvents={[
+          { id: 'k-bred', summary: 'Bred - Copper Creek Buck x Daisy', dateIso: '2026-12-03' },
+          { id: 'k-due', summary: 'Due - Copper Creek Buck x Daisy', dateIso: '2027-01-03' },
+          { id: 'k-skip', summary: 'Bred - Copper Creek Buck x Dasey', dateIso: '2026-12-05' },
+        ]}
+      />
+    );
+    expect(document.body.textContent).toContain('2 matched');
+    expect(document.body.textContent).toContain('2 ready');
+    fireEvent.click(screen.getByLabelText(/Show every calendar entry/));
+    expect(document.body.textContent).toContain('Bred - Copper Creek Buck x Dasey');
+    expect(document.body.textContent).toContain('Add a species code at the start');
+  });
+
+  it('says what was read and why each kind stayed skipped when no pairing rows exist', () => {
+    render(
+      <CalendarImportModal
+        open
+        onClose={vi.fn()}
+        speciesProfiles={profiles}
+        animals={animals}
+        settings={settings}
+        initialEvents={[
+          { id: 'k-skip', summary: 'Bred - Copper Creek Buck x Dasey', dateIso: '2026-12-05' },
+          { id: 'k-1', summary: 'T057 - Kindled (Jake)', dateIso: '2026-12-06' },
+          { id: 'k-2', summary: 'T057 - Due (Jake)', dateIso: '2026-12-07' },
+          { id: 'k-3', summary: 'Rabbit Show - Neosho, MO', dateIso: '2026-12-08' },
+          { id: 'k-4', summary: 'Show - Danville, IN (Double)', dateIso: '2026-12-09' },
+        ]}
+      />
+    );
+    const text = document.body.textContent || '';
+    expect(text).toContain('Read 5 entries in Google Calendar — no breeding pairings ready.');
+    expect(text).toContain('4 titles are not a pairing');
+    expect(text).toContain('1 pairing title names an animal that is not in your herd');
+    expect(text).not.toContain('0 matched');
+    expect(text).not.toContain('Nothing matched');
+    // The tick still reveals every entry and its own reason.
+    fireEvent.click(screen.getByLabelText(/Show every calendar entry/));
+    expect(document.body.textContent).toContain('T057 - Kindled (Jake)');
+    expect(document.body.textContent).toContain('Dasey');
+  });
+
   it('says a file that is not a calendar could not be read, instead of going blank', async () => {
     render(<Harness />);
     openFromTheButton();

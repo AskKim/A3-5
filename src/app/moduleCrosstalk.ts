@@ -126,4 +126,7 @@ export const MODULE_TALKS_TO: Readonly<Record<AppModuleId, readonly AppModuleId[
   // ── Content: the youth book feature packs, slices of the economics screen ───────────────────
   'youth-4h-books': ['economics', 'herd'],
   'youth-ffa-books': ['economics', 'herd'],
+  // The wool panel is mounted by the herd screen and its harvest lines feed pedigree and show
+  // documents; while hidden those surfaces omit it.
+  wool: ['herd', 'pedigree', 'shows'],
 });

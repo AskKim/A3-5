@@ -110,10 +110,15 @@ const SchedulerGantt = lazyNamedRoute<
 const HUB_BLOCK_MODULE_IDS: Partial<Record<SpeciesHubBlockId, string>> = {
   breedings: 'breeding',
   feed: 'feed',
-  shows: 'judge',
+  shows: 'shows',
 };
 
 const EMPTY_WITHDRAWAL_MAP = new Map<string, AnimalWithdrawalEvaluation>();
+/**
+ * The one-shot ask the herd screen reads when it opens, shared with the Home first-animal door.
+ * It is removed as it is read, so the register form opens once and a later visit keeps its own door.
+ */
+const FIRST_ANIMAL_DOOR_KEY = 'app.firstAnimalDoor.v1';
 export const EMPTY_SYNC_CONFLICTS: SyncConflictEntry[] = [];
 export const NO_CONFLICT_REVIEW = async () => {};
 
@@ -759,7 +764,14 @@ export function SpeciesDashboardScreen({
             {isAppRouteEnabled('herd') && (
             <button
               type="button"
-              onClick={() => onNavigate('herd')}
+              onClick={() => {
+                try {
+                  window.sessionStorage.setItem(FIRST_ANIMAL_DOOR_KEY, speciesProfile.name);
+                } catch {
+                  // Blocked storage: the herd opens as before and keeps its own Register button.
+                }
+                onNavigate('herd');
+              }}
               className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
             >
               Register First {speciesProfile.name}

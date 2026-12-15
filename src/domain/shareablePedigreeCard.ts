@@ -89,6 +89,7 @@ export function generateShareablePedigreeCardHtml(
   const coi = calculateAnimalCoi(subject, herdById);
   const theme = resolvePedigreePrintTheme(options, settings.customColors);
 
+  const woolModuleVisible = options?.woolModuleVisible === true;
   const showWeights = options?.showWeights ?? true;
   const arbaLbsOzDotNotation = Boolean(options?.arbaLbsOzDotNotation);
   const showGenotypes = options?.showGenotypes ?? false;
@@ -130,7 +131,7 @@ export function generateShareablePedigreeCardHtml(
       })
     : '';
 
-  const woolHarvestList = options?.woolHarvests ?? [];
+  const woolHarvestList = woolModuleVisible ? options?.woolHarvests ?? [] : [];
   const woolByAnimalId =
     woolHarvestList.length > 0
       ? buildWoolHarvestSummaryByAnimalId(woolHarvestList)

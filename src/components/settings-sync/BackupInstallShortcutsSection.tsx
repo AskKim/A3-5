@@ -39,6 +39,7 @@ import {
 } from 'lucide-react';
 
 import { isAppRouteEnabled } from '@app/ModuleHider';
+import { isDesktopTauriShell } from '@engine/bridge/desktopBridgeAdapter';
 
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
 
@@ -61,6 +62,7 @@ export type BackupInstallShortcutsSectionProps = Pick<
 
 export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSectionProps) {
   const { baseId, canPromptInstall, cloudFoldersEnabled, onOpenHealthReference, onOpenImportExportHub, openAndroidReleases, peerSyncModuleEnabled, promptInstall, smartInstallEnv, snapshot, subunitOpen, toggleSubunit, totalVaultCount } = props;
+  const desktopTauriShell = isDesktopTauriShell();
 
   return (
     <>
@@ -87,7 +89,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                     </h2>
                     <span className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">
                       {totalVaultCount} vault snapshot{totalVaultCount === 1 ? '' : 's'}
-                      {smartInstallEnv.kind !== 'hidden' ? ' · Install available' : ''} · 10 shortcuts
+                      {smartInstallEnv.kind !== 'hidden' && !desktopTauriShell ? ' · Install available' : ''} · 10 shortcuts
                     </span>
                   </div>
                   <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
@@ -162,7 +164,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                   </div>
 
                   {/* Subsection B: Smart Home Screen Install Card */}
-                  {smartInstallEnv.kind !== 'hidden' && (
+                  {smartInstallEnv.kind !== 'hidden' && !desktopTauriShell && (
                     <div className="pt-4 border-t border-[var(--workspace-border)] space-y-3 text-xs">
                       <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--workspace-muted)]">
                         Offline App Installation

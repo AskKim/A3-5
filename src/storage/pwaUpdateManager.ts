@@ -13,6 +13,7 @@
  */
 
 import { useEffect, useState } from 'react';
+import { isDesktopTauriShell } from '@engine/bridge/desktopBridgeAdapter';
 import { CURRENT_BACKUP_SCHEMA_VERSION } from '../domain/models';
 import {
   CURRENT_APP_VERSION,
@@ -406,6 +407,15 @@ export async function purgePrecacheCaches(): Promise<number> {
 export function initPwaUpdater(registerSWImpl: RegisterSwFn): void {
   if (initialized) return;
   initialized = true;
+
+  // The Windows Tauri shell serves its embedded dist/ from the shell's own protocol, where a
+  // service worker cannot own the shell's assets. Do not register the worker there: the shell's
+  // own updater is the update path in that build. Browser builds keep the worker path unchanged.
+  if (isDesktopTauriShell()) {
+    triggerSwUpdate = null;
+    waitingRegistration = null;
+    return;
+  }
 
   attachControllerChangeReloadGuard();
 

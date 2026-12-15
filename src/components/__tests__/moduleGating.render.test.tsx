@@ -446,6 +446,7 @@ const NON_ROUTE_MODULE_IDS = [
   'qr-codes',
   'youth-4h-books',
   'youth-ffa-books',
+  'wool',
 ];
 
 function readWorkspaceRoutes(): string[] {

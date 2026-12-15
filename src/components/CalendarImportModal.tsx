@@ -24,9 +24,11 @@
  * (`onCreateBreedings`), and only rows the keeper confirmed are handed to it — a suggestion nobody
  * confirmed can never become a record. Without that prop the review stays read-only.
  *
- * The header states the scope: only a title shaped like `RAB - bred Buck x Dam` becomes a breeding
- * record, and a dated title that is not a pairing (a chore, a vet visit) is left unread and never
- * becomes a task. `notice` is the one-off sentence a caller shows when there is nothing to review.
+ * The header states the scope: only a pairing title shaped like `RAB - bred Buck x Dam` or
+ * `Bred - Buck x Dam` becomes a breeding record, and a dated title that is not a pairing (a chore, a
+ * vet visit) is left unread and never becomes a task. When no row can become a pairing, the summary
+ * says what was read and why each kind of title stayed skipped, in plain words. `notice` is the
+ * one-off sentence a caller shows when there is nothing to review.
  */
 import { useEffect, useMemo, useState } from 'react';
 import type {
@@ -267,6 +269,68 @@ export function CalendarImportModal({
   }));
   const skippedRows = plan.skipped;
 
+  // With no pairing rows the old "0 matched · 0 ready · N skipped" line read like the app had
+  // failed. Say what was read and why each kind of title stayed behind instead (CAL-UNPREFIXED-1).
+  const noPairingSummaryLines: string[] = [];
+  if (pendingRows.length === 0 && rows.length > 0) {
+    const counts = {
+      notPairing: 0,
+      speciesNotSettled: 0,
+      twoSpecies: 0,
+      codeUnassigned: 0,
+      animalUnmatched: 0,
+      skippedByYou: 0,
+      other: 0,
+    };
+    for (const row of rows) {
+      if (row.status === 'unparsed') counts.notPairing += 1;
+      else if (row.status === 'species-unknown') {
+        if (row.skipKind === 'two-species') counts.twoSpecies += 1;
+        else if (row.skipKind === 'code-unassigned' || row.speciesCode) counts.codeUnassigned += 1;
+        else counts.speciesNotSettled += 1;
+      } else if (row.status === 'animal-unmatched') counts.animalUnmatched += 1;
+      else if (row.status === 'matched') {
+        if (choices[row.eventId] === 'skip') counts.skippedByYou += 1;
+        else counts.other += 1;
+      }
+    }
+    if (counts.notPairing > 0) {
+      noPairingSummaryLines.push(
+        `${counts.notPairing} ${counts.notPairing === 1 ? 'title is' : 'titles are'} not a pairing (chores, shows and notes) and stay skipped.`
+      );
+    }
+    if (counts.speciesNotSettled > 0) {
+      noPairingSummaryLines.push(
+        `${counts.speciesNotSettled} pairing ${counts.speciesNotSettled === 1 ? 'title names' : 'titles name'} an animal that is not in your herd, so the species could not be read from the title; ${counts.speciesNotSettled === 1 ? 'it stays' : 'they stay'} skipped.`
+      );
+    }
+    if (counts.twoSpecies > 0) {
+      noPairingSummaryLines.push(
+        `${counts.twoSpecies} pairing ${counts.twoSpecies === 1 ? 'title names' : 'titles name'} animals from two species, so ${counts.twoSpecies === 1 ? 'it stays' : 'they stay'} skipped — add a species code to the title.`
+      );
+    }
+    if (counts.codeUnassigned > 0) {
+      noPairingSummaryLines.push(
+        `${counts.codeUnassigned} ${counts.codeUnassigned === 1 ? 'title uses' : 'titles use'} a species code that is not assigned yet; ${counts.codeUnassigned === 1 ? 'it stays' : 'they stay'} skipped.`
+      );
+    }
+    if (counts.animalUnmatched > 0) {
+      noPairingSummaryLines.push(
+        `${counts.animalUnmatched} ${counts.animalUnmatched === 1 ? 'title names' : 'titles name'} a species, but the herd does not match both animals; ${counts.animalUnmatched === 1 ? 'it stays' : 'they stay'} skipped.`
+      );
+    }
+    if (counts.skippedByYou > 0) {
+      noPairingSummaryLines.push(
+        `${counts.skippedByYou} ${counts.skippedByYou === 1 ? 'entry you marked' : 'entries you marked'} Skip.`
+      );
+    }
+    if (counts.other > 0) {
+      noPairingSummaryLines.push(
+        `${counts.other} ${counts.other === 1 ? 'entry could' : 'entries could'} not be saved as a pairing and ${counts.other === 1 ? 'stays' : 'stay'} skipped.`
+      );
+    }
+  }
+
   // The chores each pairing implies, split into the ones it adds and the ones the keeper already has.
   // The dates come from the same generator the Breeding page uses, so the review cannot promise a
   // chore the write would not make.
@@ -386,10 +450,11 @@ export function CalendarImportModal({
               Import from a calendar file
             </h2>
             <p className="text-[11px] text-[var(--workspace-muted)] mt-1 leading-relaxed">
-              Only titles shaped like <code>RAB - bred Buck x Dam</code> can become breeding records.
-              Other dated titles — chores such as <code>Palpation Check: …</code>, vet visits — stay
-              unread for now and are not imported as tasks. Nothing is written to your records here:
-              this is the review of what matched.
+              Only pairing titles, like <code>RAB - bred Buck x Dam</code> or{' '}
+              <code>Bred - Buck x Dam</code>, can become breeding records. Other dated titles — chores
+              such as <code>Palpation Check: …</code>, vet visits — stay unread for now and are not
+              imported as tasks. Nothing is written to your records here: this is the review of what
+              matched.
             </p>
           </div>
           <button
@@ -431,21 +496,30 @@ export function CalendarImportModal({
 
         {rows.length > 0 && (
           <div className="space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--workspace-muted)]">
-              <span>
-                {rows.length} entr{rows.length === 1 ? 'y' : 'ies'}
-                {fileName ? ` in ${fileName}` : ''} · {matchedCount} matched · {pendingRows.length} ready ·{' '}
-                {skippedRows.length} skipped
-              </span>
-              <label className="inline-flex items-center gap-1.5">
-                <input
-                  type="checkbox"
-                  checked={showAll}
-                  onChange={(event) => setShowAll(event.target.checked)}
-                  className="w-4 h-4 accent-[var(--workspace-sage)]"
-                />
-                Show every calendar entry
-              </label>
+            <div className="space-y-1 text-[11px] text-[var(--workspace-muted)]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  {pendingRows.length === 0
+                    ? `Read ${rows.length} entr${rows.length === 1 ? 'y' : 'ies'}${fileName ? ` in ${fileName}` : ''} — no breeding pairings ready.`
+                    : `${rows.length} entr${rows.length === 1 ? 'y' : 'ies'}${fileName ? ` in ${fileName}` : ''} · ${matchedCount} matched · ${pendingRows.length} ready · ${skippedRows.length} skipped`}
+                </span>
+                <label className="inline-flex items-center gap-1.5">
+                  <input
+                    type="checkbox"
+                    checked={showAll}
+                    onChange={(event) => setShowAll(event.target.checked)}
+                    className="w-4 h-4 accent-[var(--workspace-sage)]"
+                  />
+                  Show every calendar entry
+                </label>
+              </div>
+              {noPairingSummaryLines.length > 0 && (
+                <div className="space-y-0.5">
+                  {noPairingSummaryLines.map((line) => (
+                    <p key={line}>{line}</p>
+                  ))}
+                </div>
+              )}
             </div>
 
             <ul className="space-y-2">
@@ -592,7 +666,7 @@ export function CalendarImportModal({
 
             {!showAll && visibleRows.length === 0 && (
               <p className="text-[11px] text-[var(--workspace-muted)]">
-                Nothing matched. Tick “Show every calendar entry” to see what the file contained.
+                Tick “Show every calendar entry” to see each title and its reason.
               </p>
             )}
 

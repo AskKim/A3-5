@@ -22,6 +22,10 @@ import type { SyncOperation } from '../../domain/syncOutbox';
 import { resolveThemeCssVariables } from '../../domain/themePalette';
 import { setCurrentDiagnosticRoute } from '../../storage/crashLogger';
 import { syncThemeColorMeta } from '../../storage/themeColorSync';
+import {
+  subscribeOAuthRedirect,
+  type NativeOAuthRedirectResult,
+} from '../../app/ports/oauthRedirect';
 import type { WorkspaceRoute } from './workspaceRoutes';
 
 export interface WorkspaceShellEffectsDeps {
@@ -79,29 +83,35 @@ export function useWorkspaceShellEffects(deps: WorkspaceShellEffectsDeps): void 
     let cancelled = false;
     // No-Firebase sign-in: this page is either coming back from Google's consent screen (finish the
     // PKCE exchange, which leaves the token in memory) or not, in which case there is nothing to do.
+    // The Android wrapper delivers that result through the OAuth redirect port instead of a URL.
     // A silent retry that Google refused is not an error: the next press of Connect opens the screen.
-    void import('../../app/pedigreeCalendarClient')
-      .then(async ({ consumeGoogleCalendarOAuthCallback }) => {
-        const result = await consumeGoogleCalendarOAuthCallback();
-        if (cancelled || !result.handled) return;
-        if (result.needsInteraction) {
-          setStatusMessage('Google Calendar: reconnect');
-          return;
-        }
-        if (result.error) {
-          setGoogleAuthConnected(false);
-          setStatusMessage(result.error);
-          return;
-        }
-        if (!result.user) return;
-        setGoogleAuthConnected(true);
-        setGoogleUserEmail(result.user.email || result.user.displayName || 'Google Account');
-      })
-      .catch(() => {
-        // Deliberately silent: no callback in the URL is the normal case, not an error.
-      });
+    const finish = (nativeResult?: NativeOAuthRedirectResult) => {
+      void import('../../app/pedigreeCalendarClient')
+        .then(async ({ consumeGoogleCalendarOAuthCallback }) => {
+          const result = await consumeGoogleCalendarOAuthCallback(nativeResult);
+          if (cancelled || !result.handled) return;
+          if (result.needsInteraction) {
+            setStatusMessage('Google Calendar: reconnect');
+            return;
+          }
+          if (result.error) {
+            setGoogleAuthConnected(false);
+            setStatusMessage(result.error);
+            return;
+          }
+          if (!result.user) return;
+          setGoogleAuthConnected(true);
+          setGoogleUserEmail(result.user.email || result.user.displayName || 'Google Account');
+        })
+        .catch(() => {
+          // Deliberately silent: no callback in the URL is the normal case, not an error.
+        });
+    };
+    finish();
+    const stopOAuth = subscribeOAuthRedirect(finish);
     return () => {
       cancelled = true;
+      stopOAuth();
     };
   }, [calendarDeliveryMode, setGoogleAuthConnected, setGoogleUserEmail, setStatusMessage]);
 
