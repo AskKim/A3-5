@@ -29,6 +29,12 @@ marker, newest first.
 - Do not repeat: Claims corrected to match the code: the Google token is kept in memory only (not stored), weather can send a place or coordinates to Open-Meteo when enabled, and cloud folder sync is hidden in this build. Kim still needs to paste the privacy URL into Google's OAuth consent screen; no live repo, deploy workflow or Google console settings were touched.
 - Chat: privacy-and-data-map
 
+### 2026-12-15 15:32 CST — chats (chat: freebuff/e4af52e3cf4f90dbb5e4a4b9)
+
+- Did: Fixed SETUP-HEADING-STACK-1 on Getting Started step 1: removed the second display heading "Name your farm" and put one plain sentence under the page heading: "Name your farm so it appears on your dashboard and printed pedigrees, and you can change it any time in Settings." Added red-first tests for the single heading and the explanation line; steps, order, fields and saving unchanged.
+- Ref: Land SETUP-HEADING-STACK-1 through the merge train; tsc, touched tests, verify:gates and build green, verify:chunks PASS; browser look at 390x844 and 1280x900.
+- Do not repeat: Nothing.
+- Chat: freebuff/e4af52e3cf4f90dbb5e4a4b9
 ### 2026-12-15 15:24 CST — chats (chat: show-leg-saves-1)
 
 - Did: Edit Details now gates both Show Legs Won and Grand Champion # on the Shows module alone. Both fields are absent while Shows is hidden even with E-Legs on, and present and saving as before when Shows is on. Stored leg counts and Grand Champion numbers are untouched and stay readable on the profile; its read-only Show Legs / GC and Show Honors summary were not changed. Replaced the old shows-and-e-legs test with red-first tests for both fields hidden with Shows off and present and saving with Shows on.

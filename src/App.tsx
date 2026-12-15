@@ -710,7 +710,6 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   );
 
   const settingsOpen = route === ROUTES.settings;
-  const settingsLabel = settingsOpen ? "Back" : "Settings";
   const shellModalDeps: AppShellModalDeps = {
     activeSpeciesName,
     calendarModuleEnabled,
@@ -834,29 +833,21 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
             <AdminHeaderButton onOpen={setRoute} />
 
+            {/* Settings stays labeled Settings on its own page, marked as the current page. It no
+                longer flips into a green Back control: the Settings screen's one way back is its
+                own shared Back to All Species at the top-left of the screen's top bar. Keeping the
+                slot filled means the header keeps its three zones with no gap. */}
             <button
               type="button"
-              onClick={() => {
-                // Step back through the route stack, so Settings returns where the keeper came from
-                // (Home included) instead of always landing on the Species Workspace Hub.
-                if (settingsOpen) {
-                  store.goBack();
-                  return;
-                }
-                setRoute(ROUTES.settings);
-              }}
+              onClick={() => setRoute(ROUTES.settings)}
               aria-current={settingsOpen ? "page" : undefined}
               aria-keyshortcuts="s"
-              title={settingsOpen ? "Back" : "Settings (Shortcut: S)"}
-              aria-label={settingsLabel}
-              className={`min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 ${
-                settingsOpen
-                  ? "bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]"
-                  : "border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]"
-              }`}
+              title="Settings (Shortcut: S)"
+              aria-label="Settings"
+              className="min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]"
             >
-              <Settings className="w-3.5 h-3.5 shrink-0" />
-              {settingsLabel}
+              <Settings className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              Settings
             </button>
           </div>
         </header>

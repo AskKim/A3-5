@@ -605,8 +605,8 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   }, [activeBridge, isLoading]);
 
   // Priority 0 LIFO route step-back handler (modals register at priority >= 5 so they unwind first).
-  // Exposed as `goBack` too, so the shell's Back control unwinds the same stack the phone's back
-  // gesture uses instead of hard-coding a destination screen.
+  // Exposed as `goBack` too, so any caller can unwind the same stack the phone's back gesture uses
+  // instead of hard-coding a destination screen.
   const stepBack = useCallback((): boolean => {
     if (route === 'home') {
       routeHistoryRef.current = ['home'];
