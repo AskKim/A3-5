@@ -7,7 +7,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Author:** Casey
 **Branch:** `fix/admin-button-in-header-2026-12-15`
 **Base:** `origin/main` at `efaa6fed6`, fetched fresh on 2026-12-15.
-**Code commit:** `9559966a1` — `fix(header): add admin-only Admin button beside Settings`
+**Code commits:** `9559966a1` — `fix(header): add admin-only Admin button beside Settings`;
+`501d4055c` — `fix(header): fit Admin button inside both bundle ceilings`;
+`8485340ea` — `fix(header): state the hit area on icon-only header buttons`
 **Merged main:** `f0d197008` merged into the branch at `7be43a4c8`
 
 ## PART 1 — FOR HUMANS
@@ -27,9 +29,11 @@ between.
 - It is **square** and matches Settings as one set: **44 × 44 px** on phones, **38 × 38 px** from
   `sm` up (the same height as Settings at each width), `rounded-xl`, 1 px border in the same
   `--workspace-border` colour, same icon colour, `w-3.5 h-3.5` icon at the same 2 px stroke
-  weight, and the same `hover:bg-[var(--workspace-subtle)]` hover treatment.
-- Its accessible name is **`Admin`**. Its tooltip (the `title` attribute) is
-  `Admin — modules and operator tools`.
+  weight, and the same `hover:bg-[var(--workspace-subtle)]` hover treatment. Its icon is the
+  same `ShieldCheck` used by the existing Settings Admin door. Its fixed `size-11 sm:size-[38px]`
+  square carries `p-1` so the a11y-targets gate reads a stated hit-area token; the padding leaves
+  the rendered box and icon position unchanged.
+- Its accessible name is **`Admin`**. Its tooltip (the `title` attribute) is **`Admin — modules`**.
 - One press opens Admin directly. On the Admin screen, `Back to Settings` is unchanged.
 - The button is the only new door; the Admin screen did not gain another button.
 
@@ -44,27 +48,29 @@ it is not just hidden by CSS — the whole component is stubbed out at build tim
 - The keeper build's `dist/hidden-omitted.json` records the applied stub
   (`id: admin`, `modulePath: src/components/AdminHeaderButton`, `exportName: AdminHeaderButton`)
   and records `AdminScreen` as omitted.
-- No `AdminHeaderButton` chunk is emitted. The header button's unique tooltip string
-  `Admin — modules and operator tools` is absent from the keeper entry chunk and from **every**
-  keeper asset file, and the component identifier is absent from the keeper entry chunk. (The
-  path name exists only in the module-omission metadata table, which is how the build knows what
-  to stub; no button markup, label, tooltip or component code is present.)
-- The keeper build loaded in the browser for the off screenshots (`index-D1-qEbBY.js`) at
-  390 × 844 and 1280 × 900 had no header Admin button: `header[aria-label="Admin"]` was absent
-  and the header's HTML did not contain `aria-label="Admin"`. The rebuilt keeper at code commit
-  `9559966a1` (`index-BaFpVi7O.js`, same 379,158 B) was checked the same way in `dist/`.
+- No `AdminHeaderButton` chunk is emitted. On the keeper build at code commit `8485340ea`
+  (`index-DOtBsEF-.js`, 379,670 B), the header button's unique tooltip string
+  `Admin — modules` is absent from the keeper entry chunk and from **every** keeper asset file;
+  the `AdminHeaderButton` identifier is absent from the entry chunk. (The path name exists only in
+  the module-omission metadata table, which is how the build knows what to stub; no button markup,
+  label, tooltip or component code is present.)
+- The keeper build loaded in the browser for the off screenshots (`index-DfQcMvEz.js`, same
+  379,666 B) at 390 × 844 and 1280 × 900 had no header Admin button:
+  `header[aria-label="Admin"]` was absent and the header's HTML did not contain
+  `aria-label="Admin"`.
 
-The local admin-on build used for the screenshots (`GITHUB_REPOSITORY=AskKim/A3-5
-DEV_PAGES_REPO=AskKim/A3-5 npm run build`, entry `index-BSvvZy4z.js`, 380,349 B) does carry the
-button in the entry chunk, as the owner's build intends. The Pages deploy is red on unrelated
-screen tests, so the admin-on build is a local build only and was **not** verified as deployed.
+The admin-on build used for the screenshots and measurements (`GITHUB_REPOSITORY=AskKim/A3-5
+DEV_PAGES_REPO=AskKim/A3-5 npm run build`, entry `index-C-jscU9c.js`, 380,760 B, built before the
+`p-1` hit-area token that leaves the rendered boxes unchanged) does carry the
+button in the entry chunk, as the owner's dev-preview build intends. The Pages deploy is red on
+unrelated screen tests, so the admin-on build was a local build only and was **not** verified as
+deployed.
 
 ### Measured layout at both widths (admin on and admin off)
 
 Measured on the built app in the cloud browser (Chromium 158 on Windows), Home screen with the
-sample workspace, using the same window sizes as the screenshots. The cloud browser's scrollbar
-takes 10 px off the content width at these measurements (header 380 px wide at 390 and 1270 px
-at 1280).
+sample workspace, at the screenshot sizes. The cloud browser's scrollbar takes 10 px off the
+content width at these measurements (header 380 px wide at 390 and 1270 px at 1280).
 
 | Build | Width | Header | Title / brand | Nav (visible links) | Right zone | Admin button | Settings button | Row overflow |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -83,9 +89,13 @@ Settings.
 Computed styles on the admin-on build matched at both widths: Admin and Settings each had
 `border-radius: 12px`, 1 px border in `rgb(120, 125, 116)`, text/icon colour `rgb(239, 236, 228)`,
 icon stroke width `2px`, and hover background `rgb(40, 50, 41)`. Admin's `svg` classes were
-`w-3.5 h-3.5 shrink-0`, the same as Settings' icon. Pressing Admin at both widths opened the
-Admin screen: page title `Admin — The Free Pedigree Project`, heading `Admin`, and one
-`Back to Settings` button.
+`w-3.5 h-3.5 shrink-0` with stroke `2`, the same as Settings' icon, and the icon still carries
+`aria-hidden="true"` (from Lucide's default). Admin uses `display: grid` with `place-items-center`
+to centre its single icon in the fixed square; Settings uses flex to lay out icon plus text. The
+rendered boxes are identical in height and the icon is centred. Admin's `aria-label` is `Admin`,
+its `title` is `Admin — modules`, and its next element sibling is the Settings button. Pressing
+Admin at both widths opened the Admin screen: page title `Admin — The Free Pedigree Project`,
+heading `Admin`, and one `Back to Settings` button.
 
 ### Screenshots
 
@@ -107,13 +117,14 @@ touch, or screen reader was used in this job.
 
 - Added in place to `src/components/__tests__/moduleGating.render.test.tsx`:
   - `shows the header Admin button only while admin is active, and pressing it opens Admin` —
-    renders the full `<App />`, confirms no header Admin button while `admin` is hidden, forces
-    `admin` on through the existing module test fixture, checks the tooltip, presses the button
-    and asserts the shell route setter is called with `admin`.
+    renders `<App />`, confirms no header Admin button while `admin` is hidden, forces `admin`
+    on through the existing module test fixture, checks the tooltip `Admin — modules`, presses
+    the button and asserts the shell route setter is called with `admin`.
   - `keeps the header Admin button beside Settings as one set at 390 x 844 and 1280 x 900` —
     at both widths checks the button is Settings' immediate next sibling to the left, shares
-    Settings' height, radius, border, hover and 3.5 px icon size, and that the brand and right
-    zone keep their shrink/nowrap protection.
+    Settings' `rounded-xl`, border and hover tokens, matches its 44/38 px height (`size-11
+    sm:size-[38px]` against Settings' `min-h-[44px] sm:min-h-[38px]`) and 3.5 px icon size, and
+    that the brand and right zone keep their shrink/nowrap protection.
 - Updated in place in `src/app/__tests__/hiddenOmissionPlan.test.ts`: the exact keeper stub list
   now includes `AdminHeaderButton`, and the admin-owner stub case expects the
   `AdminHeaderButton` stub. No test was deleted.
@@ -124,51 +135,74 @@ touch, or screen reader was used in this job.
 - Focused run: 6 files, **152 tests passed** (`moduleGating`, `hiddenOmissionPlan`,
   `adminModuleReference`, `navBars`, `adminBuildStamp`, `settingsAndSyncScreenFlows`).
 
-### Entry-chunk room
+### Entry-chunk room, and fitting the dev-preview boot ceiling
 
-Ceiling: **372 KiB = 380,928 B**, keeper build (`base /`, no dev-preview environment), unchanged.
+Ceilings are unchanged: keeper entry **372 KiB = 380,928 B**; dev-preview boot **1213 KiB +
+4 KiB allowance = 1217 KiB**. No file in `scripts/chunk-budget.json` or any ceiling was edited.
 
-| Build | Entry file | Bytes | Room under 380,928 B | Change |
+| Build | Entry file | Bytes | Keeper room under 380,928 B | Change |
 | --- | --- | ---: | ---: | ---: |
 | Before, fresh `origin/main` `efaa6fed6` | `index-B9ns1gS6.js` | 379,233 B | 1,695 B | — |
-| After this change, keeper build at `9559966a1` (screenshot build `index-D1-qEbBY.js` was the same bytes) | `index-BaFpVi7O.js` | **379,158 B** | **1,770 B** | **−75 B** |
-| After merging fresh `origin/main` `f0d197008` at `7be43a4c8` | `index-DOZosGQg.js` | **379,782 B** | **1,146 B** | +549 B vs fresh base: this job −75 B, other landed chats' main commits +624 B |
-| Admin-on local preview build (not keeper) | `index-BSvvZy4z.js` | 380,349 B | — | +1,191 B over keeper |
+| First branch build at `9559966a1` (superseded) | `index-BaFpVi7O.js` | 379,158 B | 1,770 B | −75 B |
+| After merging fresh `origin/main` `f0d197008` at `7be43a4c8`, before byte-fit (superseded) | `index-DOZosGQg.js` | 379,782 B | 1,146 B | +549 B vs fresh base: this job −75 B, other chats' main commits +624 B |
+| **Final at `8485340ea`** (after the `501d4055c` byte-fit and the `p-1` hit-area token) | `index-DOtBsEF-.js` | **379,670 B** | **1,258 B** | **+437 B vs fresh base: this job −187 B, other chats' main commits +624 B** |
+| Admin-on local preview build (not keeper) | `index-C-jscU9c.js` | 380,760 B | — | +1,094 B over final keeper |
 
-The header button wiring in the keeper entry costs **+38 B** (the import plus the stubbed call).
-To keep the keeper entry **at or below its starting size**, the Settings button's two duplicate
-label spans (`sm:hidden` and `hidden sm:inline`, both carrying the identical `Back`/`Settings`
-word at every width) were replaced with one span; that removed about 113 B, so the net keeper
-entry change is **−75 B**. The Settings button's button classes, visible words, height, width and
-measured box did not change.
+Fresh `origin/main` moved while this job was running (`efaa6fed6` to `f0d197008`). Its extra
+landed code added 624 B to the keeper entry. The first merged-tree build was also 1,246,415 B in
+the dev-preview boot closure, **207 B over** the unchanged 1217 KiB (1,246,208 B) ceiling;
+`npm run verify:bundle-budget` failed that direction, so the tree had to find its own room
+rather than raise a budget. The byte-fit commit `501d4055c` freed it, and `8485340ea` added the `p-1` hit-area token the a11y
+gate requires (fixed square boxes unchanged), all inside the header and the new button:
 
-Fresh `origin/main` moved while this job was running (`efaa6fed6` to `f0d197008`). Merging it into
-the branch at `7be43a4c8` added 624 B of other chats' landed keeper-entry code, so the merged
-tree's keeper entry is **379,782 B** with **1,146 B room** under the unchanged 372 KiB =
-380,928 B ceiling. The merged-tree `dist/` re-check shows the same absence proof: no header
-button tooltip or `AdminHeaderButton` identifier in the entry, no tooltip in any asset, no
+- The Admin button uses `size-11 sm:size-[38px] p-1 grid place-items-center` instead of four
+  min-h/min-w tokens plus `px-2.5 inline-flex`; the computed box is still 44 × 44 px on phones
+  and 38 × 38 px from `sm` up.
+- Its tooltip is the shorter unique string `Admin — modules` (the earlier `Open Admin` wording
+  collided with the Settings screen's existing door label in a lazy chunk, so it was replaced
+  with a unique proof marker as well as a shorter one).
+- The icon's explicit `aria-hidden="true"` prop was removed because Lucide's `Icon` already
+  emits `aria-hidden="true"` when no accessibility prop is passed; the measured DOM still had
+  `aria-hidden="true"`.
+- The header keyboard-help button's all-width `min-h-[44px] min-w-[44px] sm:min-h-[44px]
+  sm:min-w-[44px]` box became `size-11 p-1` (identical 44 × 44 px on both widths; hidden on
+  phones).
+- The Settings button's two duplicate identical label spans became one, and its route check and
+  label (`settingsOpen`, `settingsLabel`) are derived once instead of repeated six times. Its
+  visible words, classes and measured boxes did not change.
+
+After the byte-fit and the `p-1` hit-area token the final keeper build is **379,670 B**,
+**1,258 B room** under 380,928 B, **187 B below its starting size** on the fresh base (and 112 B
+below the earlier merged build).
+The dev-preview direction measures **1217 KiB** of boot (exactly inside its unchanged
+1213 + 4 KiB ceiling), keeper boot 1212 KiB, and `npm run verify:bundle-budget` passes **both**
+directions. The final keeper `dist/` re-check shows the absence proof: no header button tooltip
+or `AdminHeaderButton` identifier in the entry, no `Admin — modules` string in any asset, no
 `AdminHeaderButton` chunk, the admin stub applied and `AdminScreen` omitted.
 
-`npm run verify:chunks` on the merged-tree keeper build: PASS — 108 chunks, 628 static edges, 0
-distinct cycles, largest code chunk 371 KiB (`index-DOZosGQg.js`), precache 128 entries /
-4356 KiB, boot 25 chunks / 1212 KiB. No ceiling or budget file changed.
+`npm run verify:chunks` on the final keeper build: PASS — 108 chunks, 628 static edges, 0
+distinct cycles, largest code chunk 371 KiB (`index-DOtBsEF-.js`), precache 128 entries /
+4356 KiB, boot 25 chunks / 1212 KiB.
 
 ### Files touched
 
 - `src/components/AdminHeaderButton.tsx` (new)
-- `src/App.tsx` (import, header placement, one-span Settings label)
+- `src/App.tsx` (import, header placement, one-span Settings label, `settingsOpen`/`settingsLabel`,
+  Help button `size-11 p-1`)
 - `src/app/moduleHiderIds.ts` (`MODULE_MOUNTED_PANELS.admin` stub)
 - `src/app/adminModuleReference.ts` (admin hide note)
 - `src/components/README.md`
 - `src/app/__tests__/hiddenOmissionPlan.test.ts`
 - `src/components/__tests__/moduleGating.render.test.tsx`
 - `src/domain/bootEntryLocks.ts` and `EXTRACTION_INVENTORY.md` (re-pinned after the sanctioned
-  `src/App.tsx` edit)
+  `src/App.tsx` edits)
 - `docs/agent/state/admin-header-button-2026-12-15.md` (this page)
 - `docs/agent/state/admin-header-button-2026-12-15/*.png` (4 screenshots)
 - `docs/README.md`
 
-No import-preview, device-card, clock-banner, budget or ceiling file was touched.
+No import-preview, device-card, clock-banner, bottom-fixed notice/toast/dialog, budget or ceiling
+file was touched. The bottom-fixed items left OPEN by earlier jobs stay OPEN and were not taken
+in this job.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -191,35 +225,36 @@ and none of the component's icon, class strings, label or tooltip. In the dev-pr
 the plugin leaves the component in the graph, and its code is bundled in the entry chunk as shown
 in the entry table above. `AdminScreen` stays omitted by the route stub as before.
 
-Because `src/App.tsx` is boot-locked, `npm run relock:boot -- --write` was run after the edit; it
-updated the `src/App.tsx` hash in `src/domain/bootEntryLocks.ts` and the matching line in
+Because `src/App.tsx` is boot-locked, `npm run relock:boot -- --write` was run after each edit;
+it updated the `src/App.tsx` hash in `src/domain/bootEntryLocks.ts` and the matching line in
 `EXTRACTION_INVENTORY.md`. `npm run relock:boot` without `--write` then passes.
 
 ### Screenshot and measurement method
 
 The keeper and admin-on builds were served by the chat's Vite preview server on port 3021 and
 opened in the cloud browser at `https://pv-76ea3e02d5a6-agent37-7818228d-26c7-4020-860d-03eb9d88a72f.freebuff.site/`.
-Admin-on loaded `index-BSvvZy4z.js` with environment `GITHUB_REPOSITORY=AskKim/A3-5` and
-`DEV_PAGES_REPO=AskKim/A3-5`; the keeper loaded `index-D1-qEbBY.js` without those variables
-(the rebuilt keeper at code commit `9559966a1` is `index-BaFpVi7O.js`, same 379,158 B, and was
-checked with the same dist/ grep, omission manifest and stub proof).
-Browser `getBoundingClientRect`, `getComputedStyle`, `document.elementFromPoint` and a real
-Playwright click produced the layout and style numbers above; screenshots were captured with
-`page.screenshot` at 390 × 844 and 1280 × 900. The admin-on build had a sample workspace open
-after completing the wizard; the keeper build loaded the same saved workspace. No phone,
-touch or screen reader was used.
+Admin-on loaded `index-C-jscU9c.js` with environment `GITHUB_REPOSITORY=AskKim/A3-5` and
+`DEV_PAGES_REPO=AskKim/A3-5`; the keeper off shots loaded `index-DfQcMvEz.js` without those
+variables. Both were reset through `?emergency_reset=true` → `Launch Fresh App` so the service
+worker served the current build. Browser `getBoundingClientRect`, `getComputedStyle`,
+`document.elementFromPoint` and a real Playwright click produced the layout and style numbers
+above; screenshots were captured with `page.screenshot` at 390 × 844 and 1280 × 900. The saved
+sample workspace was open on Home for both builds. No phone, touch or screen reader was used.
 
 ### Checks
 
 - `npx tsc --noEmit`: exit 0.
-- `npm run build` (keeper, at code commit `9559966a1`): exit 0; entry `index-BaFpVi7O.js`,
-  379,158 B.
-- `npm run verify:chunks`: PASS.
+- Focused tests (6 files): 152 passed after the final code edits.
+- `npm run build` (keeper, at `8485340ea`): exit 0; entry `index-DOtBsEF-.js`, 379,670 B.
+- `npm run verify:a11y-targets`: PASS (1261 controls scanned, 141 icon-only, all >= 24px).
+- `npm run verify:chunks`: PASS (108 chunks, 628 edges, 0 cycles, largest 371 KiB, precache 128
+  entries / 4356 KiB, boot 25 chunks / 1212 KiB).
+- `npm run verify:bundle-budget`: PASS for both the dev preview (base `/A3-5/`, boot 1217 KiB
+  under its unchanged 1213 + 4 KiB ceiling) and the keeper (base `/`, boot 1212 KiB).
 - `npm run verify:dev-preview-admin`: PASS.
-- Focused tests (6 files): 152 passed.
+- `npm run relock:boot`: PASS (3 locked files match).
 - `npm run verify:gates`: PASS.
 - `npm run audit:docs -- --check`: OK, 0 findings.
 - `npm run verify:knowledge-base`: PASS after `npm run knowledge:write`.
-- `npm run relock:boot`: PASS (3 locked files match).
-- Post-merge re-run at `7be43a4c8` (`origin/main` `f0d197008`): keeper build, `verify:chunks`,
-  `verify:gates`, `audit:docs -- --check` and the 6 focused test files (152 tests) all pass.
+- `npm run verify:landing-tree`, `npm run verify:merge-integrity`, `npm run preflight:lint` and
+  gen-preflight: PASS; no landing-tree, merge-integrity or preflight files changed here.
