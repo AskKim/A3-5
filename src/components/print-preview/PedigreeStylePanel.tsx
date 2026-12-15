@@ -17,6 +17,7 @@ import {
   PedigreeLayoutPresetId,
 } from '../../domain/pedigreePrintStyles';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
+import { isModulePanelOn } from '../../app/moduleHiderIds';
 import { ModuleOwned } from '../ModuleOwned';
 import type { PrintPreviewBindings } from './printPreviewTypes';
 
@@ -79,19 +80,29 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
   // format alone, so a switch cannot leave a format button that has no module behind it.
   const pedigreeCardsEnabled = isAppRouteEnabled('pedigree-cards');
 
+  const woolModuleVisible = isModulePanelOn('wool');
+  const layoutPresets = woolModuleVisible
+    ? PEDIGREE_LAYOUT_PRESETS
+    : PEDIGREE_LAYOUT_PRESETS.filter((layout) => layout.id !== 'iagarb_angora');
+  const quickStylePresets = woolModuleVisible
+    ? PEDIGREE_QUICK_STYLE_PRESETS
+    : PEDIGREE_QUICK_STYLE_PRESETS.filter((preset) => preset.layoutPreset !== 'iagarb_angora');
+  const effectiveLayoutPreset =
+    !woolModuleVisible && pedigreePrintOptions.layoutPreset === 'iagarb_angora'
+      ? 'classic_standard'
+      : (pedigreePrintOptions.layoutPreset ?? 'classic_standard');
+
   const open = userOpen ?? isWide;
   const isCardMode = pedigreeDocMode === 'shareable_card';
   const orientationLabel =
     (pedigreePrintOptions.orientation ?? 'landscape') === 'landscape' ? 'Landscape' : 'Portrait';
   const layoutLabel =
-    PEDIGREE_LAYOUT_PRESETS.find(
-      (layout) => layout.id === (pedigreePrintOptions.layoutPreset ?? 'classic_standard')
-    )?.label ?? 'Classic Standard';
-  const activePreset = PEDIGREE_QUICK_STYLE_PRESETS.find(
+    layoutPresets.find((layout) => layout.id === effectiveLayoutPreset)?.label ?? 'Classic Standard';
+  const activePreset = quickStylePresets.find(
     (qp) =>
       (pedigreePrintOptions.colorPreset ?? 'classic_sage') === qp.colorPreset &&
       (pedigreePrintOptions.borderStyle ?? 'classic_rule') === qp.borderStyle &&
-      (pedigreePrintOptions.layoutPreset ?? 'classic_standard') === qp.layoutPreset
+      effectiveLayoutPreset === qp.layoutPreset
   );
   const activePresetLabel = activePreset?.label ?? 'Custom Style';
   // A preset often names its own layout, so print that name once instead of twice.
@@ -272,7 +283,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                 <span className="text-[11px] font-medium text-[var(--workspace-muted)]">Layout:</span>
                 <select
                   aria-label="Pedigree layout preset"
-                  value={pedigreePrintOptions.layoutPreset ?? 'classic_standard'}
+                  value={effectiveLayoutPreset}
                   onChange={(e) =>
                     onChangePedigreePrintOptions({
                       ...pedigreePrintOptions,
@@ -281,7 +292,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                   }
                   className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium"
                 >
-                  {PEDIGREE_LAYOUT_PRESETS.map((layoutSpec) => (
+                  {layoutPresets.map((layoutSpec) => (
                     <option key={layoutSpec.id} value={layoutSpec.id}>
                       {layoutSpec.label}
                     </option>
@@ -291,11 +302,11 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
             )}
 
             <div className="inline-flex flex-wrap items-center gap-1">
-              {PEDIGREE_QUICK_STYLE_PRESETS.map((qp) => {
+              {quickStylePresets.map((qp) => {
                 const isActive =
                   (pedigreePrintOptions.colorPreset ?? 'classic_sage') === qp.colorPreset &&
                   (pedigreePrintOptions.borderStyle ?? 'classic_rule') === qp.borderStyle &&
-                  (pedigreePrintOptions.layoutPreset ?? 'classic_standard') === qp.layoutPreset;
+                  effectiveLayoutPreset === qp.layoutPreset;
                 return (
                   <button
                     key={qp.id}

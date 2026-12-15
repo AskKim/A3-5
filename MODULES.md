@@ -5,14 +5,14 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 722
-- **Reusable Framework (non-content-specific):** 78 (10.8%)
-  - Engine Foundation (`src/engine/`): 42
+- **Total Non-Test Source Modules:** 724
+- **Reusable Framework (non-content-specific):** 79 (10.9%)
+  - Engine Foundation (`src/engine/`): 43
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 14
-- **Content-Specific Modules:** 644 (89.2%)
+- **Content-Specific Modules:** 645 (89.1%)
   - Domain Engines (`src/domain/`): 170
-  - App Composition & Configs (`src/app/`): 53
+  - App Composition & Configs (`src/app/`): 54
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 67
@@ -32,15 +32,16 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (78)
+## 1. Reusable Framework / Non-Content-Specific Modules (79)
 
-### Engine Foundation (`src/engine/`, `@engine/*`) (42)
+### Engine Foundation (`src/engine/`, `@engine/*`) (43)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
 | `src/engine/binaryEncoding.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/bridge/desktopBridgeAdapter.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/bridge/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
+| `src/engine/bridge/nativeOAuth.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/bridge/platformBridge.interface.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/bridge/platformBridge.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/codecs/archiveAndCsvUtils.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
@@ -129,7 +130,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (644)
+## 2. Content-Specific Modules (645)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (170)
 
@@ -306,7 +307,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/woolFiber.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceBackupParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (53)
+### Application Composition & Configs (`src/app/`, `@app/*`) (54)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -345,6 +346,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/ports/incomingFile.tsx` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/installPrompt.tsx` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/localSyncChannels.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/ports/oauthRedirect.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/offThreadWorkerClient.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/opfsStorage.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/p2pLanChannel.ts` | Application-level species/domain configuration or dependency-injection wiring. |

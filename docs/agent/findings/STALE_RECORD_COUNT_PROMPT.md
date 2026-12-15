@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The restore prompt counts records that are not there
 
-**Last-Edited Timestamp:** 2026-12-14
+**Last-Edited Timestamp:** 2026-12-15
 
 ## PART 1 — FOR HUMANS
 
@@ -18,11 +18,13 @@ read. A keeper who reads "20000 prior records" believes a herd is waiting on the
 **To see it:** Settings → Admin → Storage Stress → Detonate, then clear site data in the browser, then
 reload.
 
-**Fixed 2026-12-14.** The card now takes its count only from a backup it can restore: the latest OPFS
-vault backup, or a non-empty rolling snapshot. When both are empty it names the workspace and says
-nothing about prior records. The owner row was closed with the fix, and the check is the test
-`shows no prior-record count when the old marker is all that survived` in
-`src/components/__tests__/tierARecoveryAndEditor.render.test.tsx`.
+**Fixed 2026-12-14, completed 2026-12-15.** The card takes its count only from a backup it can
+restore: the latest OPFS vault backup, or a non-empty rolling snapshot. When the old marker is all
+that survived, it now says plainly **"Could Not Find Your Herd"** and **"No herd records or backup
+were found in this browser. Upload an exported backup file, or choose how to start below."** It no
+longer says storage was cleared, claims prior use, names a workspace from the marker, or prints a
+count. The check is `does not claim the herd was cleared or count records when only the old marker
+survived` in `src/components/__tests__/tierARecoveryAndEditor.render.test.tsx`.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -48,23 +50,20 @@ card described records from before the wipe beside storage that was empty.
 - **Exists:** `detectReturningUserWipedStorage` returns `detected: false` when there is no marker or
   when the marker counts only sample rows, so a fresh install gets no prompt and no count. Rule 5 on
   that path — the absence of data is not damage — is enforced.
-- **Did not exist (fixed 2026-12-14, see below):** a check that the marker is backed by something a
-  restore could read. With the marker present and every store empty, the card printed the marker's
-  count.
-- **Where a guard would go:** `npm run verify:human-register` types the owner row only. The row
-  `defect-restore-prompt-stale-count` in `src/domain/humanAttentionRegister.ts` is tier `soft`, so it
-  gates nothing, and its `evidence` entry asserts only that the words "prior records" are still on the
-  page. No gate fails today.
-- **Since:** the marker-first line is unchanged since the oldest commit that carries it,
-  `1345ef9c2` (2026-11-27). Nothing has touched it since.
+- **Fixed 2026-12-14:** a check that the marker is backed by something a restore could read. With the
+  marker present and every store empty, the card no longer prints the marker's count.
+- **Fixed 2026-12-15:** the marker-only card no longer claims storage was cleared or prior use. When
+  `reason === 'sentinel'` and no OPFS backup, OPFS cold bundle or non-empty rolling snapshot exists,
+  it shows the plain "Could Not Find Your Herd" line and keeps only the upload and start doors.
 
 ### What the fix does
 
-`priorAnimalCount` in `src/components/WipedStorageRecoveryModal.tsx` now reads
-`latest?.animalCount ?? nonEmptyRollingBackups[0]?.animalCount ?? 0`. The marker term is gone: the
-marker still decides whether the prompt appears and supplies the workspace name, but it never supplies
-a number. A cleared site with an empty store therefore asks "Restore Your Herd?" with no count, and a
-real vault backup or rolling snapshot still names its own count.
+`priorAnimalCount` in `src/components/WipedStorageRecoveryModal.tsx` reads
+`latest?.animalCount ?? nonEmptyRollingBackups[0]?.animalCount ?? 0`. The marker term is gone, and the
+marker supplies no workspace name on the marker-only card either. `isMarkerOnly` selects a plain
+heading and body when `context.reason === 'sentinel'` and no backup, cold bundle or non-empty rolling
+snapshot exists. A real vault backup, rolling snapshot or cold bundle still gets the clear cleared-
+storage prompt and its restore button, with the count taken from that backup.
 
 ### What a fix had to satisfy
 

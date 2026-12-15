@@ -628,6 +628,17 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'No route of its own: a slice of the economics screen, gated where the 4-H books tab, list and New Book button are drawn. With it off, FFA books are neither listed nor created; 4-H books are unaffected.',
   },
+  wool: {
+    id: 'wool',
+    title: 'Wool & fiber harvests',
+    summary:
+      'Wool and fiber harvest records with prime and grade weights, 90-day yield and IAGARB 7-position scoring on the animal profile.',
+    suite: 'src/components/__tests__/woolHiddenModule.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'No route: while hidden the animal-profile panel and its save/delete controls are stubbed out of the build and do not mount, the IAGARB layout leaves the pedigree print panel, and wool lines, sections and Fur/Wool document columns are omitted. Stored wool records, backups and restores stay untouched.',
+  },
 };
 
 /** How each hide effect reads in the chart, and what it means. */

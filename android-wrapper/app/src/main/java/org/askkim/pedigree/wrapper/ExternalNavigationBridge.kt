@@ -30,8 +30,12 @@ import java.util.Locale
  */
 class ExternalNavigationBridge(
     private val activity: AppCompatActivity,
-    private val diagnosticBuffer: DiagnosticRingBuffer? = null
+    private val diagnosticBuffer: DiagnosticRingBuffer? = null,
+    /** Returns true when the envelope reached the page; false keeps it parked. */
+    private val deliver: (String) -> Boolean = { false }
 ) {
+    private var pendingOAuthState: String? = null
+    private var pendingOAuthEnvelope: String? = null
     /**
      * Handles WebView navigation requests. Returns `true` if handled/blocked natively,
      * or `false` if the WebView should proceed loading the same-origin app URL.
@@ -118,12 +122,111 @@ class ExternalNavigationBridge(
     }
 
     /**
-     * Extension hook for future public-release Google Calendar / Firebase OAuth redirect intents
-     * delivered to `MainActivity.onNewIntent`. Active v1 signing defers Calendar OAuth.
+     * Reads an OAuth redirect intent delivered to `MainActivity` (Chrome Custom Tabs return).
+     *
+     * Only this wrapper's redirect URI is accepted. The returned `state` must equal the state
+     * captured from the authorize URL this wrapper opened; a mismatch never forwards the code.
+     * No token exchange happens here: the page holds the PKCE verifier and finishes the exchange.
+     * Returns true when an OAuth redirect was recognized and queued for the page.
      */
-    fun onOAuthRedirectIntent(@Suppress("UNUSED_PARAMETER") intent: Intent?) {
-        // Intentionally deferred in v1: future public release can forward verified OAuth redirect
-        // results back to the PWA bridge here.
+    fun onOAuthRedirectIntent(intent: Intent?): Boolean {
+        if (intent == null || intent.action != Intent.ACTION_VIEW) return false
+        val data: Uri = intent.data ?: return false
+        if (!isOAuthRedirectUri(data)) return false
+
+        val returnedState = data.getQueryParameter("state")?.trim().orEmpty()
+        val providerError = data.getQueryParameter("error")?.trim().orEmpty()
+        val code = data.getQueryParameter("code")?.trim().orEmpty()
+        val expectedState = pendingOAuthState
+        pendingOAuthState = null
+
+        val payload = JSONObject()
+        val safeState = returnedState.take(MAX_OAUTH_STATE_CHARS)
+        when {
+            returnedState.length > MAX_OAUTH_STATE_CHARS ||
+                providerError.length > MAX_OAUTH_ERROR_CHARS ||
+                code.length > MAX_OAUTH_CODE_CHARS -> {
+                payload.put("outcome", "error")
+                payload.put("error", "invalid_response")
+                recordOAuthOutcome("invalid_response")
+            }
+            expectedState == null -> {
+                // Cold start after the process lost the authorize request: nothing to verify.
+                payload.put("outcome", "error")
+                payload.put("error", "sign_in_expired")
+                recordOAuthOutcome("sign_in_expired")
+            }
+            returnedState.isEmpty() || returnedState != expectedState -> {
+                payload.put("outcome", "error")
+                payload.put("error", "state_mismatch")
+                recordOAuthOutcome("state_mismatch")
+            }
+            providerError == "access_denied" -> {
+                payload.put("outcome", "cancelled")
+                payload.put("error", "access_denied")
+                payload.put("state", safeState)
+                recordOAuthOutcome("cancelled")
+            }
+            providerError.isNotEmpty() -> {
+                payload.put("outcome", "error")
+                payload.put("error", sanitizeOAuthError(providerError))
+                payload.put("state", safeState)
+                recordOAuthOutcome("provider_error")
+            }
+            code.isEmpty() -> {
+                payload.put("outcome", "error")
+                payload.put("error", "missing_code")
+                payload.put("state", safeState)
+                recordOAuthOutcome("missing_code")
+            }
+            else -> {
+                payload.put("outcome", "code")
+                payload.put("code", code)
+                payload.put("state", safeState)
+                recordOAuthOutcome("code")
+            }
+        }
+
+        pendingOAuthEnvelope = JSONObject().apply {
+            put("type", "OAUTH_RESULT")
+            put("payload", payload)
+        }.toString()
+        flushPending()
+        return true
+    }
+
+    /** Releases a parked OAuth result once the page can receive it; otherwise it stays parked. */
+    fun flushPending() {
+        val envelope = pendingOAuthEnvelope ?: return
+        if (deliver(envelope)) {
+            pendingOAuthEnvelope = null
+        }
+    }
+
+    private fun rememberOAuthRequest(uri: Uri) {
+        val state = uri.getQueryParameter("state")?.trim().orEmpty()
+        pendingOAuthState = if (state.isEmpty() || state.length > MAX_OAUTH_STATE_CHARS) null else state
+    }
+
+    private fun isOAuthRedirectUri(uri: Uri): Boolean {
+        val scheme = uri.scheme?.lowercase(Locale.US) ?: return false
+        val path = uri.path ?: return false
+        return scheme == OAUTH_REDIRECT_SCHEME &&
+            uri.host.isNullOrEmpty() &&
+            path == OAUTH_REDIRECT_PATH
+    }
+
+    private fun sanitizeOAuthError(raw: String): String {
+        val cleaned = raw.lowercase(Locale.US).filter { it.isLetterOrDigit() || it == '_' || it == '-' }
+        return if (cleaned.isEmpty()) "oauth_error" else cleaned.take(MAX_OAUTH_ERROR_CHARS)
+    }
+
+    private fun recordOAuthOutcome(outcome: String) {
+        diagnosticBuffer?.record(
+            if (outcome == "code") DiagnosticRingBuffer.LEVEL_INFO else DiagnosticRingBuffer.LEVEL_WARN,
+            "OAUTH_REDIRECT_RESULT",
+            "OAuth redirect result: $outcome"
+        )
     }
 
     /**
@@ -133,6 +236,9 @@ class ExternalNavigationBridge(
     fun openHttpsExternalSafely(uri: Uri, purpose: String = PURPOSE_EXTERNAL) {
         if (uri.scheme?.lowercase(Locale.US) != "https") return
         val isOAuth = isOAuthPurpose(purpose) || isOAuthUri(uri)
+        if (isOAuth) {
+            rememberOAuthRequest(uri)
+        }
         val sanitized = DiagnosticRingBuffer.sanitizeUrl(uri.toString())
         diagnosticBuffer?.record(
             DiagnosticRingBuffer.LEVEL_INFO,
@@ -203,5 +309,11 @@ class ExternalNavigationBridge(
     companion object {
         private const val PURPOSE_EXTERNAL = "external"
         private const val PURPOSE_OAUTH = "oauth"
+        const val OAUTH_REDIRECT_SCHEME = "org.askkim.wrapper.oauth"
+        const val OAUTH_REDIRECT_PATH = "/oauth2redirect"
+        const val OAUTH_REDIRECT_URI = "org.askkim.wrapper.oauth:/oauth2redirect"
+        private const val MAX_OAUTH_STATE_CHARS = 256
+        private const val MAX_OAUTH_CODE_CHARS = 2048
+        private const val MAX_OAUTH_ERROR_CHARS = 64
     }
 }

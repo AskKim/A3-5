@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The keep-off list — modules that may not quietly come back
 
-**Last-Edited Timestamp:** 2026-12-14
+**Last-Edited Timestamp:** 2026-12-15
 
 ## PART 1 — FOR HUMANS
 
@@ -33,6 +33,7 @@ module, so it stays readable while the module is off.
 | `e-legs` | Kim, 2026-12-13: E-Legs is hidden and the legs an animal earned stay on the animal. The screen returns with legs and judges. |
 | `leg-entry` | Kim, 2026-12-13: the stub module that owns the herd leg button. It returns when the legs screens return. |
 | `journal` | Kim, 2026-12-12: off by choice for the lean V3 release. Turning it on needs a real door in the same change, or it is a screen with no way in. |
+| `wool` | Kim, 2026-12-15 (WOOL-HIDE-1): "wool has a ton of problems and is a very specialty situation that I'm not qualified to assess if it is even correct." The Wool & Fiber panel and its IAGARB scoring ship hidden until the module is proved right. |
 
 ## PART 2 — FOR AI / DEVELOPERS
 

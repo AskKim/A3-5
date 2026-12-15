@@ -23,7 +23,19 @@ Just like the Android and Apple wrappers, the desktop wrapper does not replace o
   - `openExternal`: System default browser launch via OS desktop shell service (`https:` / `mailto:` only).
   - `onBackPressed`: Optional desktop back-navigation hook dispatched through `PlatformBridge.dispatchBackPress()`.
 
-### 3. Zero-Domain-Logic Boundary Rules
+### 3. Windows shell (Phase 1)
+
+- **Served app:** the shell serves `dist/` built with `npm run build -- --base=/`. `dist/` is embedded at build time, so launch needs no dev server and no network fetch.
+- **Five bridge hooks:** `bridge_export_binary`, `bridge_print_document`, `bridge_storage_op`, `bridge_open_external` and the tray **Back** hook (`app://back-press`). See [`BRIDGE_CONTRACT.md`](./BRIDGE_CONTRACT.md).
+- **OAuth configuration:** the shell injects one loopback redirect URI, `http://127.0.0.1:45871/oauth/callback`. The owner must add that exact URI to the existing Google Cloud OAuth client before Google sign-in can return to the Windows app. The app uses one redirect-URI provider per client file; a browser build still uses its own page URI.
+- **Storage:** Option A stays in place — SQLite WASM + OPFS in WebView2.
+- **Installer targets:** NSIS `.exe`, `.msi` and a portable zip, built by the manual `build-windows-installer.yml` workflow. It uploads artifacts and never publishes.
+
+### Printing on Windows — Phase 1 limit
+
+WebView2 does not print a hidden document the way a browser tab does. `bridge_print_document` therefore opens a **visible print window** with the document at A4 (portrait or landscape) and calls the Windows system print dialog from that window. Silent background printing and "all print previews" are **not** claimed. The A4 measurement on one real print preview (pedigree, certificate or barn task list) is still open and must be recorded on a real Windows machine before the shell claims every print preview works.
+
+### 4. Zero-Domain-Logic Boundary Rules
 - **Framework Separation:** Zero domain-specific references inside desktop wrapper scaffolding.
 - **Strict IPC Decoupling:** Desktop host scripts handle only window management, IPC message routing, and file system bytes.
 - **No Domain Duplication:** All business logic, calculations, and UI rendering remain strictly in the React PWA (`src/`).

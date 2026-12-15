@@ -159,6 +159,25 @@ describe('ShowsScreen show editor', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
+  it('says to add a show name when the name is only spaces, instead of saving silently', async () => {
+    const animal = animalFixture('animal-whitespace-name', 'Rosie');
+    const { onSaveShow } = renderShows({ animals: [animal] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Show' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
+    fireEvent.change(within(dialog).getByLabelText('Show Name *'), {
+      target: { value: '   ' },
+    });
+    tickAnimalCheckbox('Rosie');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'BOB' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
+
+    const alert = await within(dialog).findByRole('alert');
+    expect(alert.textContent).toContain('Add a show name to save.');
+    expect(onSaveShow).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog', { name: 'Add Show & Results' })).toBeTruthy();
+  });
+
   it('warns when a withdrawal hold overlaps the show date and saves anyway on confirmation', async () => {
     const animal = animalFixture('animal-withdrawal', 'Hazel');
     const { onSaveShow } = renderShows({
