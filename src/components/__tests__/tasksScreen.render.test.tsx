@@ -16,13 +16,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TasksScreen } from '../TasksScreen';
 import { todayDateIso } from '../../domain/models';
 import { activeDataFrom } from './activeSpeciesDataFixture';
-import { makeCompactSampleSnapshot, makeSettings } from '../../domain/__tests__/testFixtures';
-import type { WorkspaceTask } from '../../domain/models';
+import {
+  makeAnimal,
+  makeCompactSampleSnapshot,
+  makeSettings,
+} from '../../domain/__tests__/testFixtures';
+import type { WorkspaceSnapshot, WorkspaceTask } from '../../domain/models';
 
 afterEach(cleanup);
 
-function renderScreen(overrides: { tasks?: WorkspaceTask[] } = {}) {
-  const snapshot = makeCompactSampleSnapshot();
+function renderScreen(overrides: { tasks?: WorkspaceTask[]; snapshot?: WorkspaceSnapshot } = {}) {
+  const snapshot = overrides.snapshot ?? makeCompactSampleSnapshot();
   const activeData = overrides.tasks
     ? activeDataFrom(snapshot, undefined, { tasks: overrides.tasks })
     : activeDataFrom(snapshot);
@@ -128,6 +132,35 @@ describe('Tasks screen', () => {
     expect(draft).toMatchObject({ title: 'Weigh the litter', species: 'Rabbit', completed: false });
     // The form closes once the store accepts the draft.
     await within(document.body).findByRole('button', { name: /Add a chore/i });
+  });
+
+  it('keeps a chore linked to a sold animal listed and marks the animal Sold', () => {
+    const snapshot = makeCompactSampleSnapshot({
+      animals: [
+        makeAnimal('clover-sold', {
+          species: 'Rabbit',
+          name: 'Clover',
+          tattoo: 'TW-002',
+          status: 'Sold',
+          archived: true,
+        }),
+      ],
+    });
+    renderScreen({
+      snapshot,
+      tasks: [
+        task({
+          id: 'clover-health',
+          title: 'Clover health check',
+          linkedAnimalId: 'clover-sold',
+          linkedAnimalName: 'Clover',
+        }),
+      ],
+    });
+
+    expect(screen.getByText('Clover health check')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Clover' })).toBeTruthy();
+    expect(screen.getByText('Sold')).toBeTruthy();
   });
 
   it('starts the next chore with no linked animal and today as its due date', async () => {

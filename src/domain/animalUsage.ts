@@ -23,10 +23,12 @@
  *   - `ledgerEntries` — money entries that name this animal (`linkedAnimalId`). The ledger can link an
  *     entry to one animal from the Economics screen, so this is a real count and not a guess; a herd
  *     with no linked entries shows no row at all rather than a false zero.
+ *   - `openTasks` — incomplete chores linked to the animal. They stay in Tasks, marked Sold or
+ *     Archived, so the count tells the keeper what stays behind instead of hiding them.
  */
 
 import type { Animal, WorkspaceSnapshot } from './models';
-import { isAnimalArchived } from './models';
+import { isAnimalArchived, selectOpenTasks } from './models';
 
 /** Every place one animal is used, as an exact count per row. */
 export interface AnimalUsage {
@@ -39,6 +41,7 @@ export interface AnimalUsage {
   careRecords: number;
   photos: number;
   ledgerEntries: number;
+  openTasks: number;
 }
 
 /** What a dialog shows before it has a real count: all zero, never shown to a keeper. */
@@ -52,6 +55,7 @@ export const EMPTY_ANIMAL_USAGE: AnimalUsage = {
   careRecords: 0,
   photos: 0,
   ledgerEntries: 0,
+  openTasks: 0,
 };
 
 /** Every animal below this one in a pedigree, at any depth, each counted once. */
@@ -109,5 +113,6 @@ export function countAnimalUsage(
     careRecords: careLogs.length,
     photos: (snapshot.animalPhotos ?? []).filter((photo) => photo.animalId === animalId).length,
     ledgerEntries: (snapshot.ledgerEntries ?? []).filter((e) => e.linkedAnimalId === animalId).length,
+    openTasks: selectOpenTasks(snapshot.tasks ?? []).filter((t) => t.linkedAnimalId === animalId).length,
   };
 }

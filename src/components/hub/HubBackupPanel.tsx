@@ -136,6 +136,10 @@ export function HubBackupPanel({
   sqliteExportLock,
   zipExportBusy,
 }: HubBackupPanelProps) {
+  // Cold-store bundles hold photos the active workspace no longer carries, so the folder archive
+  // counts them and stays available while only cold-store photos exist.
+  const coldStorePhotoCount = coldStoreBundles.reduce((acc, b) => acc + (b.photoCount || 0), 0);
+  const totalArchivePhotos = allPhotos.length + coldStorePhotoCount;
   return (
     <>
 {/* SECTION 01 — SYSTEM BACKUP                                          */}
@@ -310,8 +314,8 @@ export function HubBackupPanel({
           onClick={() => void handleDownloadCompleteZip()}
           title={
             binderExportEnabled
-              ? 'Includes database JSON, records CSV, organized animal photos, and printable Binder .HTM per species'
-              : 'Includes database JSON, records CSV, and organized animal photos'
+              ? 'Includes database JSON (with cold-store animals), records CSV, organized animal photos (with cold-store photos), and printable Binder .HTM per species'
+              : 'Includes database JSON (with cold-store animals), records CSV, and organized animal photos (with cold-store photos)'
           }
           className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
         >
@@ -375,16 +379,16 @@ export function HubBackupPanel({
         <button
           type="button"
           disabled={
-            allPhotos.length === 0 ||
+            totalArchivePhotos === 0 ||
             zipExportBusy !== null ||
             archiveExportLock.isSubmitting
           }
           aria-busy={zipExportBusy === 'photos'}
           onClick={() => void handleDownloadPhotosOnlyZip()}
           title={
-            allPhotos.length === 0
+            totalArchivePhotos === 0
               ? 'Add photos to any animal first to export a photo folder archive'
-              : 'Download all animal images organized into species & animal folders (.ZIP)'
+              : 'Download all animal images, including cold-store photos, organized into species & animal folders (.ZIP)'
           }
           className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
         >
@@ -392,7 +396,7 @@ export function HubBackupPanel({
           <span>
             {zipExportBusy === 'photos'
               ? 'Packaging Photos (.ZIP)...'
-              : `Photos Folder Archive (${allPhotos.length}) (.ZIP)`}
+              : `Photos Folder Archive (${totalArchivePhotos}) (.ZIP)`}
           </span>
         </button>
 

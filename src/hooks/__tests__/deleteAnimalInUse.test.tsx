@@ -354,6 +354,56 @@ describe('DEF-DEL-INUSE check: delete-counts', () => {
     cleanup();
   });
 
+  it('counts linked open chores, says they stay in Tasks, and reports them in the toast', async () => {
+    const base = usedSireSnapshot();
+    const withChore: WorkspaceSnapshot = {
+      ...base,
+      tasks: [
+        {
+          id: 't1',
+          species: 'Rabbit',
+          title: 'Bramble health check',
+          category: 'Health',
+          priority: 'Normal',
+          dueDateIso: '2026-03-05',
+          startDateIso: '',
+          linkedAnimalId: 's1',
+          linkedAnimalName: 'Bramble',
+          linkedBreedingId: '',
+          completed: false,
+          createdAt: '2026-01-01T00:00:00.000Z',
+          updatedAt: '2026-01-01T00:00:00.000Z',
+        },
+      ],
+    };
+    const usage = countAnimalUsage(withChore, 's1');
+    expect(usage.openTasks).toBe(1);
+
+    render(
+      <DeleteAnimalDialog
+        animalName="Bramble"
+        usage={usage}
+        onKeep={() => undefined}
+        onArchive={() => undefined}
+        onDeleteAnyway={() => undefined}
+      />
+    );
+    expect(screen.getByText('Open chores: 1')).toBeTruthy();
+    expect(screen.getByText(/open chores stay in Tasks, marked Archived/i)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete anyway' }));
+    expect(screen.getByRole('alert').textContent).toMatch(
+      /open chores stay in Tasks, marked Archived/i
+    );
+    cleanup();
+
+    const { deps } = harness(withChore);
+    await deleteAnimalsBatchAction(deps, ['s1']);
+    expect(deps.notify).toHaveBeenCalledWith(
+      expect.stringContaining('1 open chore stays in Tasks, marked Archived.')
+    );
+  });
+
   it('asks for the keeper’s own backup on the delete step and never mentions an internal one', () => {
     const usage = countAnimalUsage(usedSireSnapshot(), 's1');
     render(

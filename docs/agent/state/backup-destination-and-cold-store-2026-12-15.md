@@ -104,7 +104,7 @@ wrapped on word boundaries. Screenshots are in
 
 ### Proof
 
-- Touched suites: 13 focused files, 318 tests passed (see the wire entry for the command list).
+- Touched suites: 13 focused files, 318 tests passed before the main merge; after merging `main`, the same 13 plus main's `backupColdStoreExport.test.ts` and `backupImportController.test.ts` passed 15 files / 331 tests.
 - `npx tsc --noEmit`: exit 0.
 - `npm run build`: exit 0.
 - `npm run verify:chunks`: PASS.
@@ -122,4 +122,7 @@ opened. Each screenshot is at 390 × 844 or 1280 × 900 as named in Part 1.
 
 - Branch: `freebuff/d22dbb5a3ea1db88b1d9cc19`
 - Landing commit: `31ab4995c`
+- Merged `main` on 2026-12-15 also brought the cold-store export fix for finding 1 (state page
+  `docs/agent/state/backup-cold-store-export-2026-12-15.md`); the export toasts keep that fix's
+  unreadable-cold-store note beside the Downloads wording.
 - Finding page updated: `docs/agent/findings/KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15.md`
