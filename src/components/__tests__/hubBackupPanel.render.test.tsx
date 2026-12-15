@@ -69,12 +69,15 @@ describe('HubBackupPanel', () => {
     expect(screen.queryByRole('button', { name: /Timestamped Full Backup/ })).toBeNull();
   });
 
-  it('says Memo Pad notes are in .ZIP, .JSON and .SQLITE backups and other apps may not show them', () => {
+  it('keeps every Memo Pad backup fact in System Backup', () => {
     renderHub({ section: 'backup' });
-    const note = screen.getByText(/Species Memo Pad notes are included/);
-    expect(note.textContent).toContain('.ZIP, .JSON, and .SQLITE backups');
+    const note = screen.getByText(/Species Memo Pad notes are automatically included/);
+    expect(note.textContent).toContain('whenever you create a backup');
+    expect(note.textContent).toContain('.ZIP, .JSON, and .SQLITE');
+    expect(note.textContent).toContain('per-species scratch pads are specific to this app');
     expect(note.textContent).toContain(
       'most other pedigree or livestock apps will not import or display these notes'
     );
+    expect(note.textContent).toContain('load a backup into another program');
   });
 });
