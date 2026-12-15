@@ -83,7 +83,7 @@ describe('storage stress page when a run ends', () => {
     // The site figure is named as the whole site's footprint, and the run's own cost has its own line.
     expect(screen.getByText(/Space this app uses in this browser:/)).toBeTruthy();
     expect(screen.getByText(/whole site's footprint, not this set's/)).toBeTruthy();
-    expect(screen.getByText(/Bytes written by this run:/)).toBeTruthy();
+    expect(screen.getByText(/Bytes written by this run \(includes rewrites\):/)).toBeTruthy();
     expect(screen.getByText(/That covers the 1\.4 MiB of photo text this set writes/)).toBeTruthy();
     // And what the row figure counts.
     expect(screen.getByText(/its weigh-ins travel inside it/)).toBeTruthy();
