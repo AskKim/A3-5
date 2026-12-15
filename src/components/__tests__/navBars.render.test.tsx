@@ -6,17 +6,19 @@
  * The two navigation bars: the phone bar's track count follows the buttons that actually render, and
  * a nested screen (`/growth/`) keeps its parent button (Breeding) marked as the current page.
  */
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MobileBottomNav } from '../MobileBottomNav';
 import { PrimaryNav } from '../PrimaryNav';
 import { isAppRouteEnabled } from '@app/ModuleHider';
+import { routeHrefFor } from '../../domain/routePaths';
 
 afterEach(cleanup);
 
 const enabledCount = ['home', 'dashboard', 'herd', 'breeding', 'pedigree', 'reports'].filter((id) =>
   isAppRouteEnabled(id)
 ).length;
+const addedDesktopCount = ['bench', 'growth', 'memo'].filter((id) => isAppRouteEnabled(id)).length;
 
 describe('nav bars — one track per rendered button', () => {
   it('sizes the phone bar from its buttons, not from a fixed count', () => {
@@ -35,8 +37,38 @@ describe('nav bars — one track per rendered button', () => {
   it('keeps the desktop nav as links and never a fixed track class', () => {
     render(<PrimaryNav route="herd" onNavigate={vi.fn()} />);
     const nav = screen.getByRole('navigation', { name: 'Primary Navigation' });
-    expect(within(nav).getAllByRole('link')).toHaveLength(enabledCount);
+    expect(within(nav).getAllByRole('link')).toHaveLength(enabledCount + addedDesktopCount);
     expect(within(nav).queryByRole('button')).toBeNull();
+  });
+
+  it('gives desktop keepers top-bar doors to Bench, Growth and Memo, leaving the phone bar alone (C21)', () => {
+    const onNavigate = vi.fn();
+    const { unmount } = render(<PrimaryNav route="home" onNavigate={onNavigate} />);
+    const desktop = screen.getByRole('navigation', { name: 'Primary Navigation' });
+
+    for (const [label, id] of [
+      ['Bench', 'bench'],
+      ['Growth', 'growth'],
+      ['Memo', 'memo'],
+    ] as const) {
+      const link = within(desktop).getByRole('link', { name: label });
+      expect(link.getAttribute('href')).toBe(routeHrefFor(id, import.meta.env.BASE_URL));
+      fireEvent.click(link);
+      expect(onNavigate).toHaveBeenCalledWith(id);
+    }
+    // Import / Export stays out of the top bar: its Settings quick launcher is already a direct
+    // door, and a fourth link clips the header at 1024 px.
+    expect(within(desktop).queryByRole('link', { name: /Import \/ Export/i })).toBeNull();
+    unmount();
+
+    render(<MobileBottomNav route="growth" onNavigate={vi.fn()} />);
+    const phone = screen.getByRole('navigation', { name: 'Mobile Bottom Navigation' });
+    expect(
+      within(phone)
+        .getAllByRole('button')
+        .map((button) => button.textContent?.replace(/\s+/g, ' ').trim())
+    ).toEqual(['All Species', 'Dashboard', 'Herd', 'Breeding', 'Pedigree']);
+    expect(within(phone).queryByRole('button', { name: /^(Bench|Growth|Memo)$/ })).toBeNull();
   });
 });
 
