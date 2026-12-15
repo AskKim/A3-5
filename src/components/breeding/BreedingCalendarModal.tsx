@@ -12,7 +12,7 @@ import { CalendarDays, X } from 'lucide-react';
 import { useId } from 'react';
 import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
 import { BreedingCalendarPanel, type BreedingCalendarPanelProps } from '../BreedingCalendarPanel';
-import { DialogShell } from '../DialogShell';
+import { DialogScrollBody, DialogShell } from '../DialogShell';
 
 /**
  * The modal adds its open/close pair to exactly the props it hands the panel; the Pick keeps the
@@ -48,9 +48,9 @@ export function BreedingCalendarModal({
       dialogRef={dialogRef}
       ariaLabelledBy={titleId}
       onBackdropDismiss={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-5"
+      className="fixed inset-0 kb-overlay z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
     >
-      <div className="w-full max-w-5xl max-h-[90vh] flex flex-col rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] shadow-2xl overflow-hidden">
+      <div className="w-full max-w-5xl kb-sheet-90vh flex flex-col rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] shadow-2xl overflow-hidden">
         <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-surface)]">
           <div className="flex items-center gap-2 min-w-0">
             <CalendarDays
@@ -74,7 +74,7 @@ export function BreedingCalendarModal({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-3 sm:p-5 scrollbar-themed">
+        <DialogScrollBody className="p-3 sm:p-5">
           <BreedingCalendarPanel
             speciesProfile={speciesProfile}
             breedings={breedings}
@@ -85,7 +85,7 @@ export function BreedingCalendarModal({
             onUpdateSettings={onUpdateSettings}
             showHeading={false}
           />
-        </div>
+        </DialogScrollBody>
       </div>
     </DialogShell>
   );

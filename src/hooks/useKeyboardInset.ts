@@ -77,20 +77,30 @@ export function useKeyboardInset(): void {
 
     const apply = (): void => {
       frame = 0;
+      const rawOffsetTop = viewport.offsetTop;
+      const offsetTop =
+        Number.isFinite(rawOffsetTop) && rawOffsetTop > 0 ? Math.round(rawOffsetTop) : 0;
       const inset = keyboardInsetFor({
         layoutHeight: window.innerHeight,
         viewportHeight: viewport.height,
         viewportOffsetTop: viewport.offsetTop,
       });
       root.style.setProperty('--kb-inset', `${inset}px`);
-      // `data-kb-open` lets CSS switch a sheet from centred to top-aligned, which no length value
-      // on its own can express; `--kb-inset` still carries the number for the paddings and caps.
+      // iOS Safari may scroll the visual viewport down the layout viewport to reveal a field. The
+      // overlay uses this offset so a keyboard-open sheet starts at the top of the visible band.
+      if (inset > 0) root.style.setProperty('--kb-offset-top', `${offsetTop}px`);
+      else root.style.removeProperty('--kb-offset-top');
+      // `data-kb-open` lets CSS switch a sheet from centred to top-aligned and to fill the visual
+      // band; `--kb-inset` still carries the number for the overlay's bottom padding.
       if (inset > 0) root.dataset.kbOpen = 'true';
       else delete root.dataset.kbOpen;
       // Only when the number actually moved, so a scroll event inside the sheet cannot re-run it.
       if (inset !== published) {
         published = inset;
-        if (inset > 0) revealFocusedField();
+        if (inset > 0) {
+          revealFocusedField();
+          window.requestAnimationFrame(revealFocusedField);
+        }
       }
     };
 
@@ -99,17 +109,27 @@ export function useKeyboardInset(): void {
       frame = window.requestAnimationFrame(apply);
     };
 
+    const handleFocusIn = (event: FocusEvent): void => {
+      if (root.dataset.kbOpen !== 'true') return;
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      window.requestAnimationFrame(revealFocusedField);
+    };
+
     apply();
     viewport.addEventListener('resize', schedule);
     viewport.addEventListener('scroll', schedule);
     window.addEventListener('orientationchange', schedule);
+    document.addEventListener('focusin', handleFocusIn);
 
     return () => {
       if (frame) window.cancelAnimationFrame(frame);
       viewport.removeEventListener('resize', schedule);
       viewport.removeEventListener('scroll', schedule);
       window.removeEventListener('orientationchange', schedule);
+      document.removeEventListener('focusin', handleFocusIn);
       root.style.removeProperty('--kb-inset');
+      root.style.removeProperty('--kb-offset-top');
       delete root.dataset.kbOpen;
     };
   }, []);

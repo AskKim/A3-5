@@ -35,7 +35,7 @@ import {
   UltrasoundResult,
 } from '../../domain/models';
 
-import { DialogShell } from '../DialogShell';
+import { DialogScrollBody, DialogShell } from '../DialogShell';
 
 import type { BreedingBindings } from './useBreedingBindings';
 import { juniorAgeMonthsForSpecies } from '../../domain/models/helpers';
@@ -215,7 +215,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-6 space-y-4 scrollbar-themed">
+          <DialogScrollBody className="p-6" contentClassName="space-y-4">
 
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
@@ -1000,7 +1000,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
               </button>
             </div>
           </div>
-          </div>
+          </DialogScrollBody>
         </form>
       </DialogShell>
     )}
