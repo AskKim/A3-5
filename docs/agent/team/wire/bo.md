@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 19:22 CST — bo
+
+- Did: Re-read the Storage Stress phone list against the build the preview serves, made 2026-12-15 01:05 GMT from tip 6a825bf7 (entry index-CHZUE22G.js), and merged the earlier step-8 flip from another chat: its ccf92ccb7 covers the one-click save, and 73944561a gives that save a stale tab's pre-write copy as its merge base. Every row is safe; the page names both commits and the served build.
+- Ref: Step 8's mark, its bad-looks block and the build paragraphs in docs/agent/PHONE_TEST_LIST.md only; no step's actions, no app code, no keep-off list.
+- Do not repeat: Kim's run on the two phones; a step that shows defect 1, 2, 3 or 4 means an older build is on the phone.
+
 ### 2026-12-14 19:02 CST — bo
 
 - Did: Walked the Import / Export hub flows as a keeper at 390 on the A3-5 preview (v0.1.0-alpha.3, build Cw3XSa5M, e7e5f709, built 2026-12-14 19:44) with a 3-animal, 1-photo herd plus a fourth rabbit for replace and merge: full .JSON and .ZIP backup out; Restore / Replace; Merge; non-backup refusals at both doors; Load .SQLITE File; all six exporters in 03; and a ZIP photo restore after a 0-photo workspace. Page: docs/agent/findings/KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md. No app code changed.
