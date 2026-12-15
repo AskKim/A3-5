@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 05:44 CST — bo
+
+- Did: Corrected the three stale plan files from the 2026-12-15 staleness audit, docs only. coverage-repo-sweep-3: S9 marked [DONE] with 2162d57a8, its test and the 390/1280 browser restore in bea.md:326-331; added a line and fixed next_action saying the eight split rows S1b-S8b stay [TODO] on purpose (56376e501, merged 9139299ff) and naming the 37 real open [TODO] rows in M3-M8 (H1-H5, C1-C9, E1-E7, F1-F5, X1-X5, A1-A6). keeper-budget-direction: K1 marked [DONE] with f956384f0, verify-bundle-budget.ts:77-81 and :181, merge-train.ts:229, ci.yml:291 and :314 and BUDGET_DIRECTIONS.md; K2 left [TODO] for the one owner line still undecided (keep the added keeper-direction build in train and CI, or change a keeper ceiling with a stated reason; no ruling is recorded). windows-installer: rows 1, 3, 4, 7, 10 and 11, verified: and next_action updated for run 49501968556 on main 4ded958a8 and its three artifacts; row 11 [DONE], runtime rows 3/4/7/10 and owner OAuth row 6 stay open. Updated docs/agent/findings/PLAN_STALENESS_2026-12-15.md and regenerated docs/agent/state/REMAINING_WORK.md.
+- Ref: commit on branch freebuff/00c5efca03885d742fe3d7a6; evidence 2162d57a8, 56376e501, 9139299ff, f956384f0, run 49501968556 on main 4ded958a8; verify:plans, verify:plan-freshness, audit:docs -- --check and verify:gates pass.
+- Do not repeat: Do not fix the eight split rows S1b-S8b in workorder-coverage-repo-sweep-3: they stay [TODO] on purpose. K2 waits on Kim's one-line ruling; the Windows runtime rows wait on opening the built shell on Windows.
+
 ### 2026-12-15 05:34 CST — bo
 
 - Did: Re-checked U5 (Judge's Notebook default door) on main 4bd14acb: kept shape (a) because the hub door is gated by isAppRouteEnabled('judge') so no keeper build shows a door for the hidden module; walked the audit build with default settings and judge active at 390x844 and 1280x900, found the empty/seeded hub door and the activation page, no sideways scroll or page errors, and saved 6 screenshots under docs/agent/state/unreachable-u5-2026-12-15/.
