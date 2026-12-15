@@ -84,8 +84,8 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
             </button>
           </div>
 
-          <div className="min-w-0 w-full overflow-x-auto sm:w-auto sm:flex-1">
-          <div className="ml-auto flex w-max items-center gap-1.5">
+          <div className="min-w-0 w-full sm:w-auto sm:flex-1 sm:overflow-x-auto">
+          <div className="ml-auto flex flex-wrap justify-end sm:w-max sm:flex-nowrap items-center gap-1.5">
             {onToggleIncludePrimaryPhoto && (
               <label
                 title="Override whether the primary animal photo appears in this print/export without changing global Settings"

@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **16 open plan files, 122 open rows (68 `[DONE]`, 4 `[OWNER]`), 2 claimed, 0 quiet** of 16 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **16 open plan files, 122 open rows (68 `[DONE]`, 4 `[OWNER]`), 0 claimed, 2 quiet** of 16 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -73,16 +73,16 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 1. Holds
 
-2 plan files are held by a live claim: `workorder-android-sign-in-return` by `c24f845`, `workorder-windows-installer` by `c6b38ff`. No claim is quiet, so every other open plan is free to claim.
+No plan file carries a live `claimed_by:` on this tip. 2 quiet claims are scored free: `workorder-android-sign-in-return` (`c24f845`), `workorder-windows-installer` (`c6b38ff`).
 
 ## 2. Open plans
 
-**16 plan files are open: 10 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 14 are free to claim and 2 hold a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**16 plan files are open: 10 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 14 are free to claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
 | `workorder-agent-struggle-ledger` | 1 (9 `[DONE]`) | Turn the eight failures the shared record already names into rows somebody can pick up — one number measured one way, numbers in plans that… | free |
-| `workorder-android-sign-in-return` | 1 (6 `[DONE]`) | Make Google sign-in return to the Android app, so a keeper can connect their own Google account from the APK. | claimed by `c24f845` |
+| `workorder-android-sign-in-return` | 1 (6 `[DONE]`) | Make Google sign-in return to the Android app, so a keeper can connect their own Google account from the APK. | quiet claim `c24f845`, scored free |
 | `workorder-browser-libs-audit-size-and-c4` | 1 (6 `[DONE]`) | Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and… | free |
 | `workorder-coverage-repo-sweep-3` | 45 (18 `[DONE]`) | Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain,… | free |
 | `workorder-keeper-budget-direction` | 1 (1 `[DONE]`) | A chat quoting a bundle number names the direction it came from, and the keeper ceilings are measured somewhere a landing cannot pass a red… | free |
@@ -90,7 +90,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | `workorder-spaghetti-shape-residuals` | 4 (3 `[DONE]`) | Record which shape findings a gate can prove and which need an owner, so the next run repeats only the safe kind. | free |
 | `workorder-test-signals-and-fixtures` | 27 | Every test that waits on visible text after a write waits on the signal that write produces, and every test data set can be exported and… | free |
 | `workorder-unreachable-screens` | 1 (8 `[DONE]`) | Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, land or retract… | free |
-| `workorder-windows-installer` | 11 (5 `[DONE]`, 1 `[OWNER]`) | Build a Tauri v2 Windows installer (.exe / .msi / portable zip) in desktop-wrapper/ that serves the existing built PWA unchanged, in three… | claimed by `c6b38ff` |
+| `workorder-windows-installer` | 11 (5 `[DONE]`, 1 `[OWNER]`) | Build a Tauri v2 Windows installer (.exe / .msi / portable zip) in desktop-wrapper/ that serves the existing built PWA unchanged, in three… | quiet claim `c6b38ff`, scored free |
 | `handoff-opfs-sahpool-hardening` | 3 (3 `[DONE]`) | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
 | `handoff-v4-barrel-and-import-cleanup` | 7 | Complete V4 M2 mechanical import, barrel, protocol-split, and build-path cleanup so `@engine/*`, `@features/*`, and `@utils/*` have zero… | free |
 | `handoff-v4-boot-lock-shims-and-cutover` | 1 (3 `[DONE]`, 2 `[OWNER]`) | Preserve all 5 boot-locked relative import targets in `src/main.tsx` and `src/App.tsx` via verified 1-line shims… | free, 2 `[OWNER]` row(s) |
@@ -107,7 +107,7 @@ counted above and are not listed in the table.
 
 ## 3. Quiet claims
 
-A quiet claim is a claim whose heartbeat is older than the 8-hour window, so `verify:plans` scores it free and `claim` will adopt it. No claim is quiet on this tip.
+A quiet claim is a claim whose heartbeat is older than the 8-hour window, so `verify:plans` scores it free and `claim` will adopt it. On this tip: `workorder-android-sign-in-return` (`c24f845`), `workorder-windows-installer` (`c6b38ff`).
 
 <!-- generated:remaining-work:queue:end -->
 

@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 06:31 CST — bo
+
+- Did: Fixed 2026-12-15 Pedigree keeper-walk findings 1-5 in src/components/pedigree and src/components/print-preview/PreviewToolbar: phone preview toolbar wraps so Save PDF and Print stay on screen at 390, pan hint names one-finger touch drag plus mouse wheel/scroll bar and arrow keys, ARBA line says ancestor slots in the tree, ARBA heading names the count (4/14 Gen 1-3 ancestors named), and phone opening centers the subject card in the chart window. Red-first tests updated in four suites; screenshots at 390x844 and 1280x900 under docs/agent/state/fix-pedigree-walk-findings-2026-12-15/; state page docs/agent/state/fix-pedigree-walk-findings-2026-12-15.md indexed in docs/README.md; walk findings page carries a fixed line per finding.
+- Ref: npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:chunks PASS; npm run verify:gates PASS; focused 4 suites 113 tests exit 0; browser look at 390 and 1280 shows all four copy/layout fixes and subject card on first screen at 390.
+- Do not repeat: Finding 6 (6G small-print warning) left as walked because it overlaps decision-blank-print-six-generations; no protected file, budget, gate, dependency or AskKim/Pedigree touched.
+
 ### 2026-12-15 06:00 CST — bo
 
 - Did: Moved the one-line economics tab union EconomicsTab from five identical declarations in five files to a single export in src/components/economics/ledgerDrafts.ts, imported by the five existing import type blocks; regenerated KNOWLEDGE_BASE.md, wrote state page docs/agent/state/economics-tab-type-one-declaration-2026-12-15.md and indexed it in docs/README.md.
