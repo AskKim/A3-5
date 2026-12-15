@@ -162,6 +162,11 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                         {b.ultrasoundResult
                           ? ` · Scan: ${b.ultrasoundResult}${b.ultrasoundFetalCount ? ` (${b.ultrasoundFetalCount})` : ''}`
                           : ''}
+                        {b.palpationResult
+                          ? ` · Palpation: ${b.palpationResult}${
+                              b.palpationDateIso ? ` (${formatReadableDate(b.palpationDateIso)})` : ''
+                            }`
+                          : ''}
                         {b.actualBirthDateIso
                           ? ` · ${speciesProfile.birthEventLabel}: ${formatReadableDate(b.actualBirthDateIso)}`
                           : ''}
