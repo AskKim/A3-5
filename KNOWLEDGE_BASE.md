@@ -121,17 +121,17 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 728 TypeScript/TSX/CSS files, 249,557 lines.
-- **Tests:** 752 test files, 208,049 lines, run by Vitest.
+- **Source files:** 728 TypeScript/TSX/CSS files, 249,970 lines.
+- **Tests:** 752 test files, 208,461 lines, run by Vitest.
 - **Module split:** 728 non-test modules — 80 reusable framework modules (engine, features, reusable utils) and 648 content-specific modules.
 - **npm scripts:** 128 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 303 | 103,816 |
-| `src/domain/` | 170 | 74,464 |
-| `src/storage/` | 48 | 22,136 |
-| `src/hooks/` | 67 | 18,258 |
+| `src/components/` | 303 | 104,144 |
+| `src/domain/` | 170 | 74,480 |
+| `src/storage/` | 48 | 22,144 |
+| `src/hooks/` | 67 | 18,319 |
 | `src/engine/` | 43 | 12,667 |
 | `src/app/` | 54 | 6,889 |
 | `src/utils/` | 15 | 4,471 |
@@ -230,7 +230,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `dashboard` | Species Dashboard | yes | active | `src/components/routes/dashboard.tsx` | 50 |
 | `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 56 |
 | `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 43 |
-| `breeding` | Breeding Lab | yes | active | `src/components/routes/breeding.tsx` | 45 |
+| `breeding` | Breeding Lab | yes | active | `src/components/routes/breeding.tsx` | 46 |
 | `growth` | Growth & Survival Lab | yes | hidden | `src/components/routes/growth.tsx` | 34 |
 | `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 34 |
 | `tasks` | Tasks | yes | active | `src/components/routes/tasks.tsx` | 41 |

@@ -136,6 +136,19 @@ const birthCheckTask = task({
   category: 'Birth Check',
   linkedBreedingId: breeding.id,
 });
+const weanedBreeding: BreedingRecord = {
+  ...breeding,
+  id: 'breed-wean-test',
+  status: 'Born',
+  actualBirthDateIso: '2026-11-15',
+  liveCount: 4,
+};
+const weaningTask = task({
+  id: 'task-wean',
+  title: 'Wean kits: first litter',
+  category: 'Weaning',
+  linkedBreedingId: weanedBreeding.id,
+});
 const overdueTask = task({
   id: 'task-overdue',
   title: 'Scrub water bottles',
@@ -592,6 +605,89 @@ describe('SpeciesDashboardScreen breeding chore shortcuts', () => {
 
     expect(within(birthRow).queryByLabelText(/^Live Born/)).toBeNull();
     expect(handlers.completeBreedingTaskWithOutcome).not.toHaveBeenCalled();
+  });
+
+  it('asks for a weaning date and count and accepts zero weaned on purpose', async () => {
+    const handlers = renderHub({
+      activeData: {
+        ...baseActiveData,
+        breedings: [weanedBreeding],
+        tasks: [weaningTask],
+      },
+    });
+    handlers.completeBreedingTaskWithOutcome.mockResolvedValue(true);
+
+    const weanRow = document.getElementById(`pedigree-task-${weaningTask.id}`);
+    if (!weanRow) throw new Error('weaning row missing');
+
+    const weanButton = within(weanRow).getByRole('button', { name: 'Record Weaning' });
+    fireEvent.click(weanButton);
+    expect(weanButton.getAttribute('aria-expanded')).toBe('true');
+
+    const dateInput = within(weanRow).getByLabelText('Weaning Date') as HTMLInputElement;
+    expect(dateInput.value).toBe(todayDateIso());
+    const countInput = within(weanRow).getByLabelText('Weaned (kits)') as HTMLInputElement;
+    expect(countInput.value).toBe('0');
+    fireEvent.change(countInput, { target: { value: '0' } });
+    fireEvent.click(within(weanRow).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(handlers.completeBreedingTaskWithOutcome).toHaveBeenCalledWith(
+        weaningTask,
+        expect.objectContaining({
+          kind: 'weaned',
+          weaningDateIso: todayDateIso(),
+          weanedCount: 0,
+          suppressStatusMessage: true,
+        })
+      )
+    );
+
+    expect(within(weanRow).queryByLabelText('Weaned (kits)')).toBeNull();
+    expect(within(weanRow).getByRole('button', { name: /^Mark / }).getAttribute('aria-pressed')).toBe(
+      'true'
+    );
+    expect(weanRow.textContent).toContain('Done');
+    const notice = await within(weanRow).findByRole('status');
+    expect(notice.textContent).toContain('Saved 0 weaned');
+    expect(notice.textContent).toContain(weanedBreeding.damName);
+    expect(notice.getAttribute('data-notice-tone')).toBe('success');
+  });
+
+  it('saves a positive weaned count with the chosen weaning date', async () => {
+    const handlers = renderHub({
+      activeData: {
+        ...baseActiveData,
+        breedings: [weanedBreeding],
+        tasks: [weaningTask],
+      },
+    });
+    handlers.completeBreedingTaskWithOutcome.mockResolvedValue(true);
+
+    const weanRow = document.getElementById(`pedigree-task-${weaningTask.id}`);
+    if (!weanRow) throw new Error('weaning row missing');
+    fireEvent.click(within(weanRow).getByRole('button', { name: 'Record Weaning' }));
+    fireEvent.change(within(weanRow).getByLabelText('Weaning Date'), {
+      target: { value: '2026-12-14' },
+    });
+    fireEvent.change(within(weanRow).getByLabelText('Weaned (kits)'), {
+      target: { value: '5' },
+    });
+    fireEvent.click(within(weanRow).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(handlers.completeBreedingTaskWithOutcome).toHaveBeenCalledWith(
+        weaningTask,
+        expect.objectContaining({
+          kind: 'weaned',
+          weaningDateIso: '2026-12-14',
+          weanedCount: 5,
+          suppressStatusMessage: true,
+        })
+      )
+    );
+    const notice = await within(weanRow).findByRole('status');
+    expect(notice.textContent).toContain('Saved 5 weaned');
   });
 });
 

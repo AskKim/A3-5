@@ -70,6 +70,12 @@ export type BreedingTaskCheckoffAction = (
       shiftPostBirthTasks?: boolean;
       notes?: string;
     }
+  | {
+      kind: 'weaned';
+      weaningDateIso: string;
+      weanedCount: number;
+      notes?: string;
+    }
 ) & {
   /** The screen shows its own placed notice, so the page-wide banner stays quiet. */
   suppressStatusMessage?: boolean;
@@ -129,6 +135,7 @@ interface BreedingOutcomePatch {
   stillbornCount: number;
   fosteredCount: number;
   weanedCount: number;
+  weanedDateIso?: string;
   serviceFeeCents?: number;
   serviceFeeDirection?: ServiceFeeDirection;
   ultrasoundDateIso?: string;
@@ -138,6 +145,8 @@ interface BreedingOutcomePatch {
   litterWeightMilestones?: LitterWeightMilestone[];
   notes: string;
   registerJuniorCount: number;
+  /** Total weaned kit records to hold, added from the weaning count rather than the live count. */
+  registerWeanedKitCount?: number;
   offspringDrafts?: Array<Pick<LitterOffspringDraft, 'name' | 'tattoo' | 'sex'>>;
   shiftPostBirthTasksToActualDate?: boolean;
 }
@@ -371,10 +380,19 @@ export async function updateBreedingOutcomeAction(
       // The live kit count is the ceiling: a stillborn kit never becomes an animal, and a count
       // field that drifted must not invent one or drop the whole litter.
       const liveCeiling = Math.max(0, Math.round(Number(patch.liveCount) || 0));
+      const weanedCeiling = Math.max(0, Math.round(Number(patch.weanedCount) || 0));
+      const fromWeanedCount = patch.registerWeanedKitCount !== undefined;
       const askedFor = requestedDrafts
         ? requestedDrafts.length
-        : Math.max(0, patch.registerJuniorCount);
-      const effectiveCount = Math.min(16, liveCeiling, askedFor);
+        : Math.max(
+            0,
+            fromWeanedCount ? patch.registerWeanedKitCount ?? 0 : patch.registerJuniorCount
+          );
+      const effectiveCount = Math.min(
+        16,
+        fromWeanedCount ? weanedCeiling : liveCeiling,
+        askedFor
+      );
       const existingKits = listBreedingLitterKits(
         existing,
         currentSnapshot.animals,
@@ -394,6 +412,10 @@ export async function updateBreedingOutcomeAction(
         ownerName: currentSnapshot.settings.workspaceName || '',
         breederName: currentSnapshot.settings.breederName || dam?.breederName || '',
         birthDateIso: patch.actualBirthDateIso,
+        weanedDateIso:
+          patch.weanedDateIso !== undefined
+            ? patch.weanedDateIso
+            : existing.weanedDateIso || '',
         ts,
         nextRev: deps.nextEntityRev,
       });
@@ -427,6 +449,10 @@ export async function updateBreedingOutcomeAction(
         stillbornCount: patch.stillbornCount,
         fosteredCount: patch.fosteredCount,
         weanedCount: patch.weanedCount,
+        weanedDateIso:
+          patch.weanedDateIso !== undefined
+            ? patch.weanedDateIso
+            : existing.weanedDateIso || '',
         offspringCreated: createdAny,
         serviceFeeCents:
           patch.serviceFeeCents !== undefined
@@ -776,6 +802,41 @@ export async function completeBreedingTaskWithOutcomeAction(
             ? `Marked ${breeding.damName} × ${breeding.sireName} Missed and cleared ${pendingCleanup.length} pending chore${pendingCleanup.length === 1 ? '' : 's'}.`
             : `Marked ${breeding.damName} × ${breeding.sireName} Missed.`
         );
+        return true;
+      }
+
+      if (outcome.kind === 'weaned') {
+        const breedingRev = deps.nextEntityRev(breeding.id, breeding._rev);
+        const nextNotes = outcome.notes?.trim()
+          ? [breeding.notes, outcome.notes.trim()].filter(Boolean).join(' · ')
+          : breeding.notes;
+        const weanedCount = Math.max(0, Math.round(Number(outcome.weanedCount) || 0));
+        const weanedDateIso =
+          outcome.weaningDateIso || breeding.weanedDateIso || breeding.actualBirthDateIso || '';
+        const updatedBreeding: BreedingRecord = {
+          ...breeding,
+          status: 'Weaned',
+          weanedCount,
+          weanedDateIso,
+          notes: nextNotes,
+          _rev: breedingRev,
+          updatedAt: ts,
+        };
+        await deps.adapter.saveBreeding(updatedBreeding);
+        ops.push(
+          ...diffEntityFieldsToOperations({
+            entityType: 'breeding',
+            previous: breeding,
+            next: updatedBreeding,
+            deviceId: deps.deviceId,
+            nextCounter: deps.allocateNextLogicalCounter,
+            timestamp: ts,
+            recordRev: breedingRev,
+          })
+        );
+        await deps.recordOutboxOps(ops);
+        await deps.reloadFromAdapter();
+        notify(`Logged ${weanedCount} weaned for ${breeding.damName}.`);
         return true;
       }
 

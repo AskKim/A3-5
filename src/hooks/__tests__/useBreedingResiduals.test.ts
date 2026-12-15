@@ -288,6 +288,176 @@ describe('updateBreedingOutcomeAction — drafts and fees', () => {
   });
 });
 
+describe('weaning outcomes and weaned kits', () => {
+  const weaningTask = () =>
+    task({ id: 't-wean', title: 'Wean kits: Doe (× Buck)', category: 'Weaning' });
+
+  it('records a weaned outcome with zero on purpose and marks the breeding weaned', async () => {
+    const { deps, adapter } = makeDeps({
+      breedings: [
+        breeding({ status: 'Born', actualBirthDateIso: '2026-01-29', liveCount: 4 }),
+      ],
+    });
+
+    const ok = await completeBreedingTaskWithOutcomeAction(deps, weaningTask(), {
+      kind: 'weaned',
+      weaningDateIso: '2026-03-15',
+      weanedCount: 0,
+      suppressStatusMessage: true,
+    });
+
+    expect(ok).toBe(true);
+    const saved = savedBreeding(adapter);
+    expect(saved.status).toBe('Weaned');
+    expect(saved.weanedCount).toBe(0);
+    expect(saved.weanedDateIso).toBe('2026-03-15');
+    const completed = (adapter.saveTask as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0] as WorkspaceTask;
+    expect(completed.completed).toBe(true);
+    expect(adapter.saveAnimalsBatch).not.toHaveBeenCalled();
+  });
+
+  it('records a positive weaned count and date on the breeding', async () => {
+    const { deps, adapter } = makeDeps({
+      breedings: [
+        breeding({ status: 'Born', actualBirthDateIso: '2026-01-29', liveCount: 4 }),
+      ],
+    });
+
+    await completeBreedingTaskWithOutcomeAction(deps, weaningTask(), {
+      kind: 'weaned',
+      weaningDateIso: '2026-03-16',
+      weanedCount: 3,
+    });
+
+    const saved = savedBreeding(adapter);
+    expect(saved.weanedCount).toBe(3);
+    expect(saved.weanedDateIso).toBe('2026-03-16');
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('3 weaned'));
+  });
+
+  it('creates weaned kits linked to dam and sire with birth and weaning dates, never stillborn kits', async () => {
+    const existing = breeding({
+      status: 'Weaned',
+      actualBirthDateIso: '2026-01-29',
+      liveCount: 4,
+      stillbornCount: 2,
+      weanedCount: 3,
+      weanedDateIso: '2026-03-15',
+    });
+    const { deps, adapter } = makeDeps({ breedings: [existing] });
+
+    const ok = await updateBreedingOutcomeAction(deps, existing, {
+      status: 'Weaned',
+      actualBirthDateIso: '2026-01-29',
+      liveCount: 4,
+      stillbornCount: 2,
+      fosteredCount: 0,
+      weanedCount: 3,
+      weanedDateIso: '2026-03-15',
+      notes: '',
+      registerJuniorCount: 0,
+      registerWeanedKitCount: 3,
+    });
+
+    expect(ok).toBe(true);
+    const kits = (adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as Animal[];
+    expect(kits).toHaveLength(3);
+    for (const kit of kits) {
+      expect(kit.sireId).toBe('s1');
+      expect(kit.damId).toBe('d1');
+      expect(kit.birthDateIso).toBe('2026-01-29');
+      expect(kit.weanedDateIso).toBe('2026-03-15');
+      expect(kit.status).toBe('Kit');
+    }
+    const saved = savedBreeding(adapter);
+    expect(saved.weanedCount).toBe(3);
+    expect(saved.weanedDateIso).toBe('2026-03-15');
+    expect(saved.offspringCreated).toBe(true);
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('3 kit records created'));
+  });
+
+  it('keeps the kits a keeper already made when the weaned count changes', async () => {
+    const existingKits = [1, 2].map(
+      (n) =>
+        ({
+          id: `kit-${n}`,
+          tattoo: `D1-K${n}`,
+          name: `Doe Kit #${n}`,
+          species: 'Rabbit',
+          breed: '',
+          variety: '',
+          sex: n === 2 ? 'Male' : 'Female',
+          status: 'Kit',
+          archived: false,
+          birthDateIso: '2026-01-29',
+          weightGrams: 0,
+          genotype: [],
+          genotypeRaw: '',
+          registrationNumber: '',
+          grandChampionNumber: '',
+          legsCount: 0,
+          cageLocation: '',
+          breederName: 'Kim',
+          ownerName: 'Workspace',
+          sireId: 's1',
+          damId: 'd1',
+          notes: 'Auto-registered from Buck × Doe litter.',
+          _rev: 1,
+          createdAt: '2026-01-20T10:00:00.000Z',
+          updatedAt: '2026-01-20T10:00:00.000Z',
+        }) as Animal
+    );
+    const base = {
+      status: 'Weaned' as const,
+      actualBirthDateIso: '2026-01-29',
+      liveCount: 4,
+      stillbornCount: 0,
+      fosteredCount: 0,
+      weanedDateIso: '2026-03-15',
+      notes: '',
+      registerJuniorCount: 0,
+    };
+    const existing = breeding({
+      ...base,
+      weanedCount: 4,
+      offspringCreated: true,
+    });
+    const { deps, adapter } = makeDeps({
+      animals: [sire, dam, ...existingKits],
+      breedings: [existing],
+    });
+
+    const ok = await updateBreedingOutcomeAction(deps, existing, {
+      ...base,
+      weanedCount: 4,
+      registerWeanedKitCount: 4,
+    });
+
+    expect(ok).toBe(true);
+    const savedKits = (adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as Animal[];
+    expect(savedKits).toHaveLength(4);
+    expect(savedKits.slice(0, 2).map((kit) => kit.id)).toEqual(['kit-1', 'kit-2']);
+    expect(savedKits.filter((kit) => !['kit-1', 'kit-2'].includes(kit.id))).toHaveLength(2);
+
+    // A later lower count updates only what it names and never deletes the keeper's animals.
+    const second = makeDeps({
+      animals: [sire, dam, ...existingKits],
+      breedings: [existing],
+    });
+    await updateBreedingOutcomeAction(second.deps, existing, {
+      ...base,
+      weanedCount: 1,
+      registerWeanedKitCount: 1,
+    });
+    const kept = (second.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as Animal[];
+    expect(kept).toHaveLength(1);
+    expect(kept[0].id).toBe('kit-1');
+  });
+});
+
 describe('completeBreedingTaskWithOutcomeAction — birth variants', () => {
   it('records a birth with a fostered count and no chore shift when the keeper opts out', async () => {
     const { deps, adapter } = makeDeps();

@@ -591,6 +591,149 @@ describe('BreedingScreen ledger', () => {
     expect(onDeleteBreeding).toHaveBeenCalledWith(bornRecord.id);
   });
 
+  it('shows the saved weaned count and weaning date on the breeding row', () => {
+    const weanedRecord = makeBreeding({
+      id: 'br-weaned',
+      status: 'Weaned',
+      actualBirthDateIso: '2026-04-02',
+      liveCount: 5,
+      stillbornCount: 1,
+      weanedCount: 4,
+      weanedDateIso: '2026-06-01',
+    });
+    renderScreen({ activeData: makeActiveData({ breedings: [weanedRecord] }) });
+
+    expect(screen.getByText(/5 live \/ 1 stillborn \/ 4 weaned/)).toBeTruthy();
+    expect(screen.getByText(/Weaned Jun 1, 2026/)).toBeTruthy();
+  });
+
+  it('adds the weaned kits to the herd from the breeding row and links to the Herd page', async () => {
+    const weanedRecord = makeBreeding({
+      id: 'br-weaned',
+      status: 'Weaned',
+      actualBirthDateIso: '2026-04-02',
+      liveCount: 5,
+      stillbornCount: 1,
+      weanedCount: 4,
+      weanedDateIso: '2026-06-01',
+    });
+    const onUpdateOutcome = vi.fn(
+      async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
+    );
+    const onGoToHerd = vi.fn();
+    renderScreen({
+      activeData: makeActiveData({ breedings: [weanedRecord] }),
+      onUpdateOutcome,
+      onGoToHerd,
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add weaned kits to the herd' }));
+
+    await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
+    const [record, patch] = onUpdateOutcome.mock.calls[0];
+    expect(record.id).toBe(weanedRecord.id);
+    expect(patch).toMatchObject({
+      status: 'Weaned',
+      actualBirthDateIso: '2026-04-02',
+      weanedCount: 4,
+      weanedDateIso: '2026-06-01',
+      registerWeanedKitCount: 4,
+    });
+
+    const notice = await screen.findByRole('status');
+    expect(notice.textContent).toContain('Added 4 weaned kits');
+    fireEvent.click(screen.getByRole('button', { name: 'Go to the Herd page' }));
+    expect(onGoToHerd).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows existing kits and never offers a delete when the weaned count changed later', () => {
+    const existingKits = [1, 2].map(
+      (n) =>
+        ({
+          id: `kit-${n}`,
+          tattoo: `WL2-K${n}`,
+          name: `Willow Kit #${n}`,
+          species: profile.name,
+          sex: n === 2 ? 'Male' : 'Female',
+          status: 'Kit',
+          birthDateIso: '2026-04-02',
+          sireId: sire.id,
+          damId: dam.id,
+          notes: 'Auto-registered from Clover × Willow litter.',
+          cageLocation: '',
+          breederName: '',
+          ownerName: '',
+          createdAt: TS,
+          updatedAt: TS,
+        }) as Animal
+    );
+    const kindledKits = makeBreeding({
+      id: 'br-kits',
+      status: 'Weaned',
+      actualBirthDateIso: '2026-04-02',
+      liveCount: 4,
+      weanedCount: 2,
+      weanedDateIso: '2026-06-01',
+      offspringCreated: true,
+    });
+    renderScreen({
+      activeData: makeActiveData({
+        animals: [sire, dam, ...existingKits],
+        breedings: [kindledKits],
+      }),
+    });
+
+    expect(screen.getByText(/2 kit records already in the herd/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Add weaned kits to the herd' })).toBeNull();
+  });
+
+  it('offers to add the missing kits when more were weaned after some already exist', async () => {
+    const existingKits = [1].map(
+      (n) =>
+        ({
+          id: `kit-${n}`,
+          tattoo: `WL2-K${n}`,
+          name: `Willow Kit #${n}`,
+          species: profile.name,
+          sex: 'Female',
+          status: 'Kit',
+          birthDateIso: '2026-04-02',
+          sireId: sire.id,
+          damId: dam.id,
+          notes: 'Auto-registered from Clover × Willow litter.',
+          cageLocation: '',
+          breederName: '',
+          ownerName: '',
+          createdAt: TS,
+          updatedAt: TS,
+        }) as Animal
+    );
+    const weanedRecord = makeBreeding({
+      id: 'br-more',
+      status: 'Weaned',
+      actualBirthDateIso: '2026-04-02',
+      liveCount: 4,
+      weanedCount: 4,
+      weanedDateIso: '2026-06-01',
+      offspringCreated: true,
+    });
+    const onUpdateOutcome = vi.fn(
+      async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
+    );
+    renderScreen({
+      activeData: makeActiveData({
+        animals: [sire, dam, ...existingKits],
+        breedings: [weanedRecord],
+      }),
+      onUpdateOutcome,
+    });
+
+    expect(screen.getByText(/1 kit record already in the herd/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Add weaned kits to the herd' }));
+    await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
+    expect(onUpdateOutcome.mock.calls[0][1]).toMatchObject({ registerWeanedKitCount: 4 });
+  });
+
   it('opens the printable breeding certificate and edits its note', () => {
     renderScreen();
     fireEvent.click(screen.getAllByRole('button', { name: /Breeding Cert/ })[0]);

@@ -495,6 +495,7 @@ export function mapSqliteAnimalRow(
     ),
     needsFixLater: Number(r.needs_fix_later) === 1 ? true : undefined,
     birthDateIso: String(r.birth_date_iso),
+    weanedDateIso: r.weaned_date_iso ? String(r.weaned_date_iso) : undefined,
     weightGrams: sanitizeNonNeg(r.weight_grams, 0),
     genotype: toSafeArray(
       safeParseJson(
@@ -620,6 +621,7 @@ export function mapBreedingRow(
     stillbornCount: ctx.finiteNonNeg(r.stillborn_count, 0),
     fosteredCount: ctx.finiteNonNeg(r.fostered_count, 0),
     weanedCount: ctx.finiteNonNeg(r.weaned_count, 0),
+    weanedDateIso: String(r.weaned_date_iso || ''),
     offspringCreated: Number(r.offspring_created) === 1,
     status: normalizeSqliteBreedingStatus(r.status),
     serviceFeeCents: ctx.finiteNonNeg(r.service_fee_cents, 0),
