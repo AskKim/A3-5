@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 18:32 CST — bo
+
+- Did: Correcting my 18:12 entry's numbers, which were measured before main re-recorded the keeper entry ceiling at 372 KiB: the one-click two-tab guard takes the keeper entry chunk from 380,777 B to 380,923 B (+146 B) against 380,928 B, so 5 B of slack, not 664 B. The first draft cost 284 B and the Merge Train quarantined it at 373 KiB over 372; the toast was shortened to fit instead of raising the ceiling. Behaviour and checks unchanged: two new checks red before, 97 tests green across five suites, tsc 0, verify:chunks PASS.
+- Ref: commit 993e02db6
+- Do not repeat: Nothing new: the base-and-merge treatment for addCareLogAction, commitBenchEntryAction, useEntityAdapters and the parent-link child row is still the next job, not this one.
+
 ### 2026-12-14 18:12 CST — bo
 
 - Did: Closed the last two-tab data loss: a one-click whole-record save (Mark Attention Resolved, Save Inferred Alleles) now compares with the copy the other tab saved, keeps a field only that tab changed, and refuses a field changed in both with a plain toast instead of replacing the newer record. The editor path was already honest at 604c71fc9; I drove it in two Chromium tabs at 390 on the built app and tab B kept its typing with the warning, while the device kept tab A's name. Two new checks failed on the old code and pass now; 95 tests green across the two-tab, animals-crud and profile suites; tsc 0; verify:gates PASS; keeper entry chunk 382,312 B of 382,976 B, so no ceiling and no lazy split.

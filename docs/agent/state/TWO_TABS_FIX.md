@@ -55,8 +55,10 @@ earlier save in silence.
   and `animalProfileView.render`.
 - No stored shape change: the comparison uses the existing `_rev` and `updatedAt`.
 
-**Cost, measured.** Keeper entry chunk `index-Cw9XC1p0.js` 382,312 B; ceiling 374 KiB (382,976 B);
-664 B of slack. The change cost 284 B. No ceiling raised, no lazy split, no new boot chunk.
+**Cost, measured.** Keeper entry chunk, base `/`: 380,777 B without the change and 380,923 B with it,
++146 B, against main's 372 KiB ceiling (380,928 B) — 5 B of slack. `verify:chunks` PASS, no ceiling
+raised, no lazy split, no new boot chunk. The first draft cost 284 B and went over by 130 B after
+`main` re-recorded 372; the toast was shortened to fit rather than the ceiling raised.
 
 **Seen in a browser.** Built app, served from `dist/`, Chromium at 390 × 844, two tabs in one
 context:

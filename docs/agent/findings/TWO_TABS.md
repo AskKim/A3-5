@@ -146,8 +146,8 @@ replaced the newer record and nobody was asked. That is now closed in `saveAnima
 the tab had on screen before the sync is the base, the same three-way merge runs, a disjoint field
 is kept, and a field changed in both refuses the write and words it in the toast.
 
-- Cost: the keeper entry chunk went 382,028 B → 382,312 B (+284 B) with 664 B of slack left under
-the 374 KiB ceiling. No ceiling was raised and no lazy split was needed.
+- Cost: the keeper entry chunk goes 380,777 B → 380,923 B (+146 B) under the 372 KiB ceiling, with
+  5 B of slack. No ceiling was raised and no lazy split was needed.
 - Checks: the two one-click cases named above. Remove the base and the first one fails on the lost
 rename, not on a style difference.
 
