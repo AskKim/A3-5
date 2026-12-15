@@ -920,7 +920,9 @@ export function AnimalProfileView({
                   </>
                 ) : (
                   <div className="text-sm text-[var(--workspace-muted)] italic mt-0.5">
-                    Unknown / Foundation
+                    {isSire
+                      ? 'No sire is recorded yet. One parent is missing — use Edit Details or Pedigree Tree to add or link one.'
+                      : 'No dam is recorded yet. One parent is missing — use Edit Details or Pedigree Tree to add or link one.'}
                   </div>
                 )}
               </div>

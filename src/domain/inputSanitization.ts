@@ -212,6 +212,8 @@ const ALLOWED_SYNC_FIELDS_BY_ENTITY: Record<SyncEntityType, ReadonlySet<string>>
     'ultrasoundResult',
     'ultrasoundFetalCount',
     'ultrasoundProjectedDueIso',
+    'palpationResult',
+    'palpationDateIso',
     'notes',
     '_rev',
   ]),

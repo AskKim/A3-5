@@ -589,6 +589,64 @@ describe('completeBreedingTaskWithOutcomeAction', () => {
     expect(saved._rev).toBe(2);
   });
 
+  it('saves a palpation result with its date and promotes Probably pregnant', async () => {
+    const deps = makeDeps();
+    const ok = await completeBreedingTaskWithOutcomeAction(deps, task(), {
+      kind: 'palpation_recorded',
+      result: 'Probably pregnant',
+      dateIso: '2026-12-15',
+    });
+    expect(ok).toBe(true);
+    const saved = (deps.adapter.saveBreeding as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as BreedingRecord;
+    expect(saved.palpationResult).toBe('Probably pregnant');
+    expect(saved.palpationDateIso).toBe('2026-12-15');
+    expect(saved.status).toBe('Palpated Positive');
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('Probably pregnant'));
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('2026-12-15'));
+  });
+
+  it('saves Probably not without marking the pairing Missed', async () => {
+    const deps = makeDeps();
+    const ok = await completeBreedingTaskWithOutcomeAction(deps, task(), {
+      kind: 'palpation_recorded',
+      result: 'Probably not',
+      dateIso: '2026-12-15',
+    });
+    expect(ok).toBe(true);
+    const saved = (deps.adapter.saveBreeding as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as BreedingRecord;
+    expect(saved.palpationResult).toBe('Probably not');
+    expect(saved.palpationDateIso).toBe('2026-12-15');
+    expect(saved.status).toBe('Bred');
+    expect(deps.adapter.deleteTasksBatch).not.toHaveBeenCalled();
+  });
+
+  it('names the old and new value when a palpation result is changed', async () => {
+    const deps = makeDeps({
+      breedings: [
+        breeding({
+          status: 'Palpated Positive',
+          palpationResult: 'Probably pregnant',
+          palpationDateIso: '2026-12-10',
+        }),
+      ],
+    });
+    const ok = await completeBreedingTaskWithOutcomeAction(deps, task(), {
+      kind: 'palpation_recorded',
+      result: 'Unsure',
+      dateIso: '2026-12-15',
+    });
+    expect(ok).toBe(true);
+    const saved = (deps.adapter.saveBreeding as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as BreedingRecord;
+    expect(saved.palpationResult).toBe('Unsure');
+    expect(saved.palpationDateIso).toBe('2026-12-15');
+    expect(saved.status).toBe('Bred');
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('Unsure'));
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('was Probably pregnant'));
+  });
+
   it('records a birth, keeps the completed chore out of the shift set and reports counts', async () => {
     const deps = makeDeps({ tasks: [task()] });
     const ok = await completeBreedingTaskWithOutcomeAction(deps, task(), {

@@ -168,6 +168,8 @@ export const PEDIGREE_SQLITE_SCHEMA = `
     ultrasound_result TEXT NOT NULL DEFAULT '',
     ultrasound_fetal_count INTEGER NOT NULL DEFAULT 0,
     ultrasound_projected_due_iso TEXT NOT NULL DEFAULT '',
+    palpation_date_iso TEXT NOT NULL DEFAULT '',
+    palpation_result TEXT NOT NULL DEFAULT '',
     litter_weight_milestones_json TEXT NOT NULL DEFAULT '[]',
     notes TEXT NOT NULL,
     created_at TEXT NOT NULL,

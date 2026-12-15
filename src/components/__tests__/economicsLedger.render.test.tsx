@@ -463,9 +463,9 @@ describe('EconomicsLedgerScreen youth project tab', () => {
     const harness = renderEconomics({ youthProjectBooks: [] });
     fireEvent.click(screen.getByRole('tab', { name: /4-H \/ FFA Project Books/ }));
 
-    expect(screen.getByText(/No 4-H or FFA Project Record Books Yet/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: /New 4-H \/ FFA Book/ })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /New 4-H \/ FFA Book/ }));
+    expect(screen.getByText(/No 4-H \/ FFA Project Record Books Yet/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /New Project Book/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /New Project Book/ }));
 
     fireEvent.change(screen.getByLabelText('Project Title *'), { target: { value: '  ' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save Project Book' }));

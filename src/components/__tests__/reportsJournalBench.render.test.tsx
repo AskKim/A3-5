@@ -121,6 +121,27 @@ describe('ReportsScreen', () => {
     expect((screen.getByLabelText('From Date') as HTMLInputElement).value).toBe('');
   });
 
+  it('says the herd is empty in an empty report table and names the way to add a record', () => {
+    const empty = makeEmptySnapshot({
+      settings: makeSettings(),
+      speciesProfiles: [makeSpeciesProfile('Rabbit')],
+    });
+    render(
+      <ReportsScreen
+        snapshot={empty}
+        activeSpeciesName="Rabbit"
+        speciesProfiles={empty.speciesProfiles}
+      />
+    );
+
+    fireEvent.click(screen.getAllByText('Rabbit Roster Report')[0]);
+    expect(
+      screen.getByText(
+        'The rabbit herd is empty. Use Register First Rabbit in Herd to add the first record.'
+      )
+    ).toBeTruthy();
+  });
+
   it('says so when no catalog entry matches, and restores the whole list', () => {
     render(
       <ReportsScreen

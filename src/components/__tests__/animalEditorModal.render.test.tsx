@@ -136,6 +136,27 @@ function fileOf(name: string, bytes: number): File {
   return file;
 }
 
+/**
+ * Pick files the way a real browser does: the input's FileList is live, so clearing
+ * `input.value = ''` after the change event empties it while the optimizer is still running.
+ */
+function chooseLiveFiles(input: HTMLInputElement, files: File[]) {
+  Object.defineProperty(input, 'files', {
+    configurable: true,
+    get: () => files,
+  });
+  const valueDescriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+  Object.defineProperty(input, 'value', {
+    configurable: true,
+    get: () => '',
+    set: (next: string) => {
+      files.length = 0;
+      valueDescriptor?.set?.call(input, next);
+    },
+  });
+  fireEvent.change(input);
+}
+
 describe('AnimalEditorModal permanent delete', () => {
   function renderDeleteProbe(onDelete: () => Promise<boolean>, read: () => Animal[]) {
     const onClose = vi.fn();
@@ -259,6 +280,38 @@ describe('AnimalEditorModal breed picker', () => {
 });
 
 describe('AnimalEditorModal photos', () => {
+  it('stages and saves every picked photo when the browser clears the file input', async () => {
+    optimizer.optimizeImageFile.mockImplementation(async (file: File) => optimizedPhoto(file.name));
+    const { onSave, view } = renderEditor({ animal: doe });
+
+    chooseLiveFiles(photoInput(view), [fileOf('willow-a.jpg', 400_000), fileOf('willow-b.jpg', 400_000)]);
+
+    await screen.findByText(/Staged 2 photos/, {}, { timeout: 5_000 });
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    const pending = onSave.mock.calls[0][1] as OptimizedImagePayload[];
+    expect(pending.map((photo) => photo.originalFileName)).toEqual(['willow-a.jpg', 'willow-b.jpg']);
+  });
+
+  it('adds a photo to an animal whose breed, species and photo list fields are missing', async () => {
+    optimizer.optimizeImageFile.mockImplementation(async (file: File) => optimizedPhoto(file.name));
+    const sparseAnimal = { ...doe } as Record<string, unknown>;
+    delete sparseAnimal.breed;
+    delete sparseAnimal.variety;
+    delete sparseAnimal.species;
+    const { onSave, view } = renderEditor({ animal: sparseAnimal as unknown as Animal });
+
+    chooseLiveFiles(photoInput(view), [fileOf('sparse-a.jpg', 400_000), fileOf('sparse-b.jpg', 400_000)]);
+
+    await screen.findByText(/Staged 2 photos/, {}, { timeout: 5_000 });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0].species).toBe('Rabbit');
+    expect(onSave.mock.calls[0][1] as OptimizedImagePayload[]).toHaveLength(2);
+  });
+
   it('stages the optimized photos, reports the savings and removes one again', async () => {
     optimizer.optimizeImageFile.mockImplementation(async (file: File) => optimizedPhoto(file.name));
     const { onSave, view } = renderEditor({ animal: doe });
@@ -334,6 +387,27 @@ describe('AnimalEditorModal save failures', () => {
     expect(alert.textContent).toContain('Storage quota exceeded');
     expect((screen.getByLabelText('Animal Name *') as HTMLInputElement).value).toBe('Willow II');
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('keeps the staged photo and the animal when a photo save fails', async () => {
+    optimizer.optimizeImageFile.mockImplementation(async (file: File) => optimizedPhoto(file.name));
+    const { onSave, onClose, view } = renderEditor({
+      animal: doe,
+      save: { kind: 'throws', error: new Error('Storage quota exceeded') },
+    });
+    fireEvent.change(photoInput(view), {
+      target: { files: [fileOf('willow.jpg', 400_000)] },
+    });
+    await screen.findByText(/Staged 1 photo/, {}, { timeout: 5_000 });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('Storage quota exceeded');
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByText(/Staged 1 photo/)).toBeTruthy();
+    expect((screen.getByLabelText('Animal Name *') as HTMLInputElement).value).toBe('Willow');
   });
 
   it('explains a failed browser-storage write when the store returns null', async () => {

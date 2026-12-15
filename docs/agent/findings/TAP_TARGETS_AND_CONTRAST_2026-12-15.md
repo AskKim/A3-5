@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-**The short answer:** at 390 × 844 in the production keeper build, **246 distinct controls are under 44 px** on at least one side (269 occurrences across 22 screen states). The contrast pass found **17 contrast failures** (18 occurrences): 6 ordinary text items and 11 placeholder items below 4.5:1, and 0 icons below 3:1. No code changed.
+**The short answer:** at 390 × 844 in the production keeper build, **246 distinct controls are under 44 px** on at least one side (269 occurrences across 22 screen states). The contrast pass found **17 contrast failures** (18 occurrences): 6 ordinary text items and 11 placeholder items below 4.5:1, and 0 icons below 3:1. No code changed during this reading; the follow-up button and placeholder fix is `9cec1c654` (2026-12-15).
 
 The earlier phone-width findings measured tap targets on the Pedigree screen only. This page covers the keeper build whole-app; Pedigree is included and each of its controls is listed once. Hidden modules that the keeper build omits (Shows, E-Legs, Reports, Economics, CRM, Feed, Judge, Genetics, Journal, Calendar, Admin and the rest) are not reachable in this build and are not measured. The audit build would be needed for those.
 
@@ -49,7 +49,7 @@ The earlier phone-width findings measured tap targets on the Pedigree screen onl
 - **Herd** has 17: the row checkboxes and Select All are 24 px high and the search, sort and breed selects are 34–42 px.
 - **Animal editor** has 19: text, date, number and search inputs are 42 px high and the weight unit select is 42 px.
 - **Growth & Survival Lab** has 14: seven chart point buttons are **3.2 × 3.2 px**, plus 24 px checkboxes and 42 px inputs.
-- **Contrast misses:** the white text on the terracotta `Remove sample data — choose a species or all` and `Open Backup Hub` buttons is 3.12:1; the 10 px `+`, `1`, `Leg` and `Not recommended` badges are 4.47:1; all 11 placeholder texts are 4.48:1.
+- **Contrast misses:** the white text on the terracotta `Remove sample data — choose a species or all` and `Open Backup Hub` buttons is 3.12:1; the 10 px `+`, `1`, `Leg` and `Not recommended` badges are 4.47:1; all 11 placeholder texts are 4.48:1. The button and placeholder items were fixed on 2026-12-15 in `9cec1c654` (see *Fixed after this reading* below).
 
 ### What already passes
 
@@ -267,38 +267,50 @@ Screens with no enabled control under 44 px: Getting Started steps 1–3, the sa
 
 Ratios are computed from the rendered colours. Floor is 4.5:1 for normal text (and placeholder text) and 3:1 for large text or icons. Colours are the final composited sRGB values.
 
+### Fixed after this reading — 2026-12-15 (`9cec1c654`)
+
+Commit `9cec1c654` fixes the button and placeholder misses below. Before and after were measured with the same method as this reading — keeper build, headless Chromium, a fresh Rabbit workspace with the sample herd, at **390 × 844** and **1280 × 900**, reading the rendered foreground and ancestor background colours and computing the WCAG relative-luminance ratio. Both widths gave the same numbers.
+
+| Fixed item | Before | After | Colour change and state |
+| --- | ---: | ---: | --- |
+| White labels on `Remove sample data — choose a species or all` and `Open Backup Hub` | `#ffffff` on `#c68163` **3.12:1** | `#ffffff` on `#aa6548` **4.50:1** | Terracotta button surface one shade deeper, same hue; fixed `9cec1c654` (2026-12-15) |
+| The two icons inside those buttons | `#ffffff` on `#c68163` **3.12:1** | `#ffffff` on `#aa6548` **4.50:1** | Same surface; fixed `9cec1c654` (2026-12-15) |
+| The 11 default placeholders (7 Settings address/contact fields plus the other default-input placeholders below) | `#83877f` on `#172219` **4.48:1** | `#84887f` on `#172219` **4.54:1** | Placeholder token one small step lighter on the dark field (darkening lowers the ratio there); fixed `9cec1c654` (2026-12-15) |
+
+The button surface moves from `#c68163` to `#aa6548` and the placeholder from `#83877f` to `#84887f`. The four `4.47:1` badge items are not part of this fix and remain open. The pinned values are checked by `npm run verify:contrast` and `src/domain/__tests__/themeContrastPins.test.ts`.
+
 #### Text below 4.5:1
 
 | Screen | Text | Foreground | Background | Ratio | Floor | Size / weight |
 | --- | --- | --- | --- | ---: | ---: | --- |
-| Home — All Species / Settings — all sections open | `Remove sample data — choose a species or all` | #ffffff | #c68163 | **3.12:1** | 4.5:1 | 11 px / 600 |
+| Home — All Species / Settings — all sections open | `Remove sample data — choose a species or all` | #ffffff | #c68163 → #aa6548 | **3.12:1 → 4.50:1** — fixed `9cec1c654` (2026-12-15) | 4.5:1 | 11 px / 600 |
 | Animal record — Copper Creek Firestorm | `+` | #c68163 | #392919 | **4.47:1** | 4.5:1 | 10 px / 600 |
 | Animal record — Copper Creek Firestorm | `1` | #c68163 | #392919 | **4.47:1** | 4.5:1 | 10 px / 600 |
 | Animal record — Copper Creek Firestorm | `Leg` | #c68163 | #392919 | **4.47:1** | 4.5:1 | 10 px / 600 |
-| Settings — all sections open | `Open Backup Hub` | #ffffff | #c68163 | **3.12:1** | 4.5:1 | 12 px / 600 |
+| Settings — all sections open | `Open Backup Hub` | #ffffff | #c68163 → #aa6548 | **3.12:1 → 4.50:1** — fixed `9cec1c654` (2026-12-15) | 4.5:1 | 12 px / 600 |
 | Import / Export Hub | `Not recommended` | #c68163 | #392919 | **4.47:1** | 4.5:1 | 10 px / 700 |
 
 #### Placeholder text below 4.5:1
 
 | Screen | Placeholder | Foreground | Background | Ratio | Floor |
 | --- | --- | --- | --- | ---: | ---: |
-| Herd — list | `Name, ID, breed…` | #83877f | #172219 | **4.48:1** | 4.5:1 |
-| Bench — quick updates | `e.g. 10.25` | #83877f | #172219 | **4.48:1** | 4.5:1 |
-| Bench — quick updates | `Optional` | #83877f | #172219 | **4.48:1** | 4.5:1 |
-| Growth & Survival Lab | `Filter by name, tattoo or breed` | #83877f | #172219 | **4.48:1** | 4.5:1 |
-| Settings — all sections open | `e.g. 1420 Meadow Lane` | #83877f | #172219 | **4.48:1** | 4.5:1 |
-| Settings — all sections open | `e.g. Willamette Valley, OR` | #83877f | #172219 | **4.48:1** | 4.5:1 |
-| Settings — all sections open | `e.g. 97301` | #83877f | #172219 | **4.48:1** | 4.5:1 |
-| Settings — all sections open | `e.g. USA / UK` | #83877f | #172219 | **4.48:1** | 4.5:1 |
-| Settings — all sections open | `(555) 123-4567` | #83877f | #172219 | **4.48:1** | 4.5:1 |
-| Settings — all sections open | `breeder@example.com` | #83877f | #172219 | **4.48:1** | 4.5:1 |
-| Settings — all sections open | `https://myrabbitry.github.io` | #83877f | #172219 | **4.48:1** | 4.5:1 |
+| Herd — list | `Name, ID, breed…` | #83877f → #84887f | #172219 | **4.48:1 → 4.54:1** — fixed `9cec1c654` (2026-12-15) | 4.5:1 |
+| Bench — quick updates | `e.g. 10.25` | #83877f → #84887f | #172219 | **4.48:1 → 4.54:1** — fixed `9cec1c654` (2026-12-15) | 4.5:1 |
+| Bench — quick updates | `Optional` | #83877f → #84887f | #172219 | **4.48:1 → 4.54:1** — fixed `9cec1c654` (2026-12-15) | 4.5:1 |
+| Growth & Survival Lab | `Filter by name, tattoo or breed` | #83877f → #84887f | #172219 | **4.48:1 → 4.54:1** — fixed `9cec1c654` (2026-12-15) | 4.5:1 |
+| Settings — all sections open | `e.g. 1420 Meadow Lane` | #83877f → #84887f | #172219 | **4.48:1 → 4.54:1** — fixed `9cec1c654` (2026-12-15) | 4.5:1 |
+| Settings — all sections open | `e.g. Willamette Valley, OR` | #83877f → #84887f | #172219 | **4.48:1 → 4.54:1** — fixed `9cec1c654` (2026-12-15) | 4.5:1 |
+| Settings — all sections open | `e.g. 97301` | #83877f → #84887f | #172219 | **4.48:1 → 4.54:1** — fixed `9cec1c654` (2026-12-15) | 4.5:1 |
+| Settings — all sections open | `e.g. USA / UK` | #83877f → #84887f | #172219 | **4.48:1 → 4.54:1** — fixed `9cec1c654` (2026-12-15) | 4.5:1 |
+| Settings — all sections open | `(555) 123-4567` | #83877f → #84887f | #172219 | **4.48:1 → 4.54:1** — fixed `9cec1c654` (2026-12-15) | 4.5:1 |
+| Settings — all sections open | `breeder@example.com` | #83877f → #84887f | #172219 | **4.48:1 → 4.54:1** — fixed `9cec1c654` (2026-12-15) | 4.5:1 |
+| Settings — all sections open | `https://myrabbitry.github.io` | #83877f → #84887f | #172219 | **4.48:1 → 4.54:1** — fixed `9cec1c654` (2026-12-15) | 4.5:1 |
 
 #### Icons below 3:1
 
 None. Every enabled icon measured passed 3:1.
 
-Two enabled icons sit between 3:1 and 4.5:1: the icon inside `Remove sample data — choose a species or all` (Home and Settings) and the icon inside `Open Backup Hub` (Settings), both `#ffffff` on `#c68163` at **3.12:1**. They pass the 3:1 non-text icon floor but not the 4.5:1 normal-text floor; the button labels on the same fills already fail at 4.5:1.
+Before the 2026-12-15 fix, two enabled icons sat between 3:1 and 4.5:1: the icon inside `Remove sample data — choose a species or all` (Home and Settings) and the icon inside `Open Backup Hub` (Settings), both `#ffffff` on `#c68163` at **3.12:1**. They passed the 3:1 non-text icon floor but not the 4.5:1 normal-text floor, like the labels on the same fills. With the fixed surface (`#aa6548`) both icons now measure **4.50:1**; fixed `9cec1c654` (2026-12-15).
 
 #### Disabled controls, not counted
 
@@ -325,4 +337,4 @@ These are exempt as inactive controls (WCAG 1.4.3); they are listed so the numbe
 
 - This findings page: `docs/agent/findings/TAP_TARGETS_AND_CONTRAST_2026-12-15.md`.
 - Screenshots: `docs/agent/state/tap-and-contrast-2026-12-15/` (22 PNGs, 390 × 844).
-- No source, test, gate, budget, ceiling or count file changed.
+- No source, test, gate, budget, ceiling or count file changed in this reading. Follow-up fix: `9cec1c654` (2026-12-15), with `src/domain/__tests__/themeContrastPins.test.ts` adding the pinned contrast test.
