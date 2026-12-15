@@ -319,6 +319,34 @@ describe('SpeciesDashboardScreen module blocks', () => {
 });
 
 describe('SpeciesDashboardScreen chore list', () => {
+  it('keeps a chore linked to a sold animal and marks the animal Sold', () => {
+    const soldAnimal = {
+      ...dam,
+      id: 'sold-clover',
+      name: 'Clover',
+      status: 'Sold' as const,
+      archived: true,
+    };
+    const soldTask = task({
+      id: 'task-clover',
+      title: 'Clover health check',
+      linkedAnimalId: 'sold-clover',
+      linkedAnimalName: 'Clover',
+    });
+    renderHub({
+      activeData: {
+        ...baseActiveData,
+        herdById: new Map([...baseActiveData.herdById, ['sold-clover', soldAnimal]]),
+        tasks: [soldTask],
+      },
+    });
+
+    expect(screen.getByRole('button', { name: 'Open (1)' })).toBeTruthy();
+    const row = document.getElementById('pedigree-task-task-clover');
+    expect(row?.textContent).toContain('Clover health check');
+    expect(row?.textContent).toContain('Sold');
+  });
+
   it('toggles, filters, exports and deletes chores from the list rows', async () => {
     const handlers = renderHub();
 

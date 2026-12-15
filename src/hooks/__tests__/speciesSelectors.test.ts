@@ -142,16 +142,22 @@ describe('selectSpeciesTasks', () => {
       linkedAnimalId: opts.animalId,
     }) as WorkspaceTask;
 
-  it('drops incomplete tasks for archived animals but keeps completed ones', () => {
-    const archived = [{ ...animal('a', 'Ada', 1), status: 'Archived' as const }] as Animal[];
+  it('keeps open tasks for archived and sold animals so the keeper can still close them', () => {
+    const inactive = [
+      { ...animal('a', 'Ada', 1), status: 'Archived' as const },
+      { ...animal('b', 'Bella', 1), status: 'Sold' as const, archived: true },
+    ] as Animal[];
     const rows = [
-      task('open', { animalId: 'a' }),
+      task('open-archived', { animalId: 'a' }),
+      task('open-sold', { animalId: 'b' }),
       task('done', { animalId: 'a', completed: true }),
       task('free'),
     ];
-    expect(selectSpeciesTasks(rows, 'Sheep', archived).map((t) => t.id).sort()).toEqual([
+    expect(selectSpeciesTasks(rows, 'Sheep').map((t) => t.id).sort()).toEqual([
       'done',
       'free',
+      'open-archived',
+      'open-sold',
     ]);
   });
 
@@ -161,7 +167,7 @@ describe('selectSpeciesTasks', () => {
       task('high', { priority: 'High' }),
       task('done', { completed: true, priority: 'High' }),
     ];
-    expect(selectSpeciesTasks(rows, 'Sheep', []).map((t) => t.id)).toEqual([
+    expect(selectSpeciesTasks(rows, 'Sheep').map((t) => t.id)).toEqual([
       'high',
       'low',
       'done',
