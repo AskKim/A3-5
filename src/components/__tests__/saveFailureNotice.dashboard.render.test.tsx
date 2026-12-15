@@ -17,7 +17,11 @@ import { activeDataFrom } from './activeSpeciesDataFixture';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import type { SpeciesHubBlockId } from '../../domain/models';
 import { clearSaveFailureNotice, recordSaveFailure } from '../../app/saveFailureNoticeStore';
-import { setSandboxModuleOverride } from '../../app/moduleHiderIds';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 
 const baseSnapshot = makeCompactSampleSnapshot();
 const species = baseSnapshot.speciesProfiles[0];
@@ -52,9 +56,9 @@ function renderHub() {
 
 afterEach(() => {
   act(() => clearSaveFailureNotice());
-  // HIDE-CAGES-1 (b7933d269): the hutch card is behind the hidden cages module, so switch it on.
-  setSandboxModuleOverride('cages', null);
   cleanup();
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
   vi.clearAllMocks();
 });
 

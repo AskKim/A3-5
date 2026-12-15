@@ -149,7 +149,7 @@ export function ImportCommitSection(props: ImportCommitSectionProps) {
                   importAndOptimizePhotos && preview.stagedPhotos.length > 0
                     ? `, ${preview.stagedPhotos.length} Optimized Photos`
                     : ''
-                }${fileRecordCount > 0 ? ` & ${fileRecordCount} Records` : ''} Into Workspace`}
+                }${fileRecordCount > 0 ? ` & ${fileRecordCount} Records` : ''} Into This App`}
           </button>
     </>
   );

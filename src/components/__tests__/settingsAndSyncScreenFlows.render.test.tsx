@@ -211,13 +211,47 @@ function openSection(name: string) {
 }
 
 describe('SettingsAndSyncScreen preference flows', () => {
+  it('uses plain app-wide words instead of workspace labels', () => {
+    renderScreen();
+    expect(screen.getByText('App Configuration & Master Preferences')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Save App Preferences' })).toBeTruthy();
+    expect(screen.queryByText('Workspace Configuration & Master Preferences')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Save Workspace Preferences' })).toBeNull();
+
+    openSection('Farm & Identity');
+    expect(screen.getByLabelText('Farm / Rabbitry Name')).toBeTruthy();
+    expect(screen.getByText('Farm Logo (Printed Pedigree Header)')).toBeTruthy();
+    expect(screen.getByText('Contact & Address Info (Optional)')).toBeTruthy();
+    expect(screen.queryByLabelText('Workspace / Farm / Rabbitry Name')).toBeNull();
+
+    openSection('Appearance');
+    expect(screen.getByText('Theme Palette Presets')).toBeTruthy();
+    expect(screen.queryByText('Workspace Palette Presets')).toBeNull();
+  });
+
+  it('flattens the species settings and moves display options to their own homes', () => {
+    renderScreen();
+    expect(screen.getByText('Species & Pedigree Standards')).toBeTruthy();
+    expect(screen.queryByText('Species, Workspace & Pedigree Standards')).toBeNull();
+
+    openSection('Species & Units');
+    expect(screen.queryByText('Species & Startup Workspace')).toBeNull();
+    expect(screen.queryByText(/Show condensed 4-square summary strip/)).toBeNull();
+    expect(screen.queryByText(/Show show-breeder terms/)).toBeNull();
+    expect(screen.getByText('Units, Currency & Pedigree Standards')).toBeTruthy();
+
+    openSection('Appearance');
+    expect(screen.getByText(/Show condensed 4-square summary strip/)).toBeTruthy();
+    expect(screen.getByText(/Show show-breeder terms/)).toBeTruthy();
+  });
+
   it('opens every section at once and collapses back to the default', () => {
     renderScreen();
 
     expect(screen.getByRole('button', { name: /Open All \(6 closed\)/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Open All \(6 closed\)/ }));
     expect(screen.getByRole('button', { name: 'Collapse All' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Save Workspace Preferences' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Save App Preferences' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Collapse All' }));
     expect(screen.getByRole('button', { name: /Open All \(6 closed\)/ })).toBeTruthy();
@@ -241,7 +275,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Kilograms (Metric)' }));
     fireEvent.click(screen.getByRole('button', { name: '6 Gen' }));
     fireEvent.change(screen.getByLabelText('Report Currency'), { target: { value: 'EUR' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save Workspace Preferences' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save App Preferences' }));
 
     expect(onUpdateSettings).toHaveBeenCalledTimes(1);
     const patch = onUpdateSettings.mock.calls[0][0] as Record<string, unknown>;
@@ -254,17 +288,17 @@ describe('SettingsAndSyncScreen preference flows', () => {
     const { onUpdateSettings } = renderScreen();
     openSection('Farm & Identity');
 
-    const nameInput = screen.getByLabelText('Workspace / Farm / Rabbitry Name');
+    const nameInput = screen.getByLabelText('Farm / Rabbitry Name');
     fireEvent.change(nameInput, { target: { value: '   ' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save Workspace Preferences' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save App Preferences' }));
 
     const patch = onUpdateSettings.mock.calls[0][0] as Record<string, unknown>;
     expect(patch.workspaceName).toBe('My Workspace');
     expect(patch.workspaceNameOnboarded).toBe(true);
-    expect(screen.getByText('Workspace preferences saved successfully.')).toBeTruthy();
+    expect(screen.getByText('Preferences saved successfully.')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss confirmation' }));
-    expect(screen.queryByText('Workspace preferences saved successfully.')).toBeNull();
+    expect(screen.queryByText('Preferences saved successfully.')).toBeNull();
   });
 
   it('removes optional contact fields by sending undefined instead of empty strings', () => {
@@ -272,7 +306,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
     openSection('Farm & Identity');
 
     fireEvent.change(screen.getByLabelText(/Breeder Name/), { target: { value: 'Ada Lane' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save Workspace Preferences' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save App Preferences' }));
 
     const patch = onUpdateSettings.mock.calls[0][0] as Record<string, unknown>;
     expect(patch.breederName).toBe('Ada Lane');
@@ -320,7 +354,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
     const alternative = options.find((option) => (option as HTMLOptionElement).value !== 'balanced');
     if (!alternative) throw new Error('the preset list offers no alternative to balanced');
     fireEvent.change(preset, { target: { value: (alternative as HTMLOptionElement).value } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save Workspace Preferences' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save App Preferences' }));
 
     const patch = onUpdateSettings.mock.calls[0][0] as Record<string, unknown>;
     expect(patch.imageOptimizationPreset).toBe((alternative as HTMLOptionElement).value);
@@ -577,7 +611,7 @@ describe('SettingsAndSyncScreen logo handling', () => {
     openSection('Farm & Identity');
 
     const file = new File([new Uint8Array([1, 2, 3])], 'herd-logo.png', { type: 'image/png' });
-    fireEvent.change(screen.getByLabelText('Upload workspace or rabbitry logo'), {
+    fireEvent.change(screen.getByLabelText('Upload farm or rabbitry logo'), {
       target: { files: [file] },
     });
 
@@ -588,7 +622,7 @@ describe('SettingsAndSyncScreen logo handling', () => {
       )
     );
     expect(optimizerState.optimizeImageFile).toHaveBeenCalledWith(file, 'compact');
-    expect(screen.getByText('Workspace logo uploaded and saved.')).toBeTruthy();
+    expect(screen.getByText('Logo uploaded and saved.')).toBeTruthy();
   });
 
   it('reports an optimizer failure beside the upload control', async () => {
@@ -597,7 +631,7 @@ describe('SettingsAndSyncScreen logo handling', () => {
     openSection('Farm & Identity');
     const optimizerCalls = optimizerState.optimizeImageFile.mock.calls.length;
 
-    fireEvent.change(screen.getByLabelText('Upload workspace or rabbitry logo'), {
+    fireEvent.change(screen.getByLabelText('Upload farm or rabbitry logo'), {
       target: { files: [new File([new Uint8Array([1])], 'huge.png', { type: 'image/png' })] },
     });
 
@@ -617,7 +651,7 @@ describe('SettingsAndSyncScreen logo handling', () => {
     renderScreen();
     openSection('Farm & Identity');
 
-    fireEvent.change(screen.getByLabelText('Upload workspace or rabbitry logo'), {
+    fireEvent.change(screen.getByLabelText('Upload farm or rabbitry logo'), {
       target: { files: [new File([new Uint8Array([1])], 'x.svg', { type: 'image/svg+xml' })] },
     });
 
@@ -633,13 +667,13 @@ describe('SettingsAndSyncScreen logo handling', () => {
     openSection('Farm & Identity');
 
     expect(screen.getByAltText(/logo$/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Remove workspace logo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove farm logo' }));
 
     expect(onUpdateSettings).toHaveBeenCalledWith(
       { breederLogoDataUrl: undefined },
       { silent: true }
     );
-    expect(screen.getByText('Workspace logo removed.')).toBeTruthy();
+    expect(screen.getByText('Logo removed.')).toBeTruthy();
   });
 });
 

@@ -623,7 +623,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
       if (isMountedRef.current) {
         setFileActionError({
           action: 'download',
-          title: 'Could Not Load Workspace Logo',
+          title: 'Could Not Load Farm Logo',
           detail:
             err instanceof Error
               ? err.message

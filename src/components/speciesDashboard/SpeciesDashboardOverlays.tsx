@@ -17,6 +17,10 @@ import { SpeciesEditorModal } from '../SpeciesEditorModal';
 import { SpeciesMigrationModal } from '../SpeciesMigrationModal';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { Animal, ShowEvent } from '../../domain/models';
+import {
+  countSpeciesRecordBreakdown,
+  formatSpeciesRecordBreakdown,
+} from '../../domain/speciesRecordBreakdown';
 
 import type { BatchPrintOptions } from '../../domain/batchPrint';
 import type { BinderOptions } from '../../domain/syncAndExports';
@@ -207,6 +211,19 @@ export function SpeciesDashboardSettingsSection({
     totalRecordCount,
   hubIsEmpty,
   } = deps;
+  const testingBreakdown = countSpeciesRecordBreakdown(snapshot, speciesProfile.name, 'testing');
+  const nonTestingBreakdown = countSpeciesRecordBreakdown(
+    snapshot,
+    speciesProfile.name,
+    'non-testing'
+  );
+  const testingBreakdownLabel = formatSpeciesRecordBreakdown(testingBreakdown, speciesProfile.name);
+  const nonTestingBreakdownLabel = formatSpeciesRecordBreakdown(
+    nonTestingBreakdown,
+    speciesProfile.name
+  );
+  const hasTestingData = testingBreakdown.total > 0;
+  const hasNonTestingData = nonTestingBreakdown.total > 0;
   return (
     <section
       aria-label={`${speciesProfile.name} Settings`}
@@ -228,12 +245,20 @@ export function SpeciesDashboardSettingsSection({
             )}
           </div>
           <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
-            Startup pin, testing dataset toggles, schedule configuration, and safe per-species
+            Startup pin, sample data toggles, schedule configuration, and safe per-species
             backups
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenSettings}
+            className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <Settings className="w-3.5 h-3.5" aria-hidden="true" />
+            App Settings
+          </button>
           {onOpenImportExportHub && (
             <button
               type="button"
@@ -244,14 +269,6 @@ export function SpeciesDashboardSettingsSection({
               Import / Export Hub
             </button>
           )}
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
-          >
-            <Settings className="w-3.5 h-3.5" aria-hidden="true" />
-            Workspace Settings
-          </button>
         </div>
       </div>
 
@@ -281,16 +298,28 @@ export function SpeciesDashboardSettingsSection({
           Edit {speciesProfile.name} Schedule, Weight Unit &amp; Milestones
         </button>
 
-        {testingRecordCount > 0 ? (
-          <button
-            type="button"
-            onClick={() => setHubDeleteConfirm('testing')}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
-          >
-            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-            Delete Testing Data ({testingRecordCount})
-          </button>
-        ) : hubIsEmpty ? null : (
+        <button
+          type="button"
+          disabled={!hasTestingData}
+          onClick={() => setHubDeleteConfirm('testing')}
+          title={
+            hasTestingData
+              ? 'Removes only sample records. Your own records stay.'
+              : `Unavailable: ${speciesProfile.name} has no sample records to delete.`
+          }
+          className={`min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap ${
+            hasTestingData
+              ? 'text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)]'
+              : 'text-[var(--workspace-muted)] disabled:opacity-55 disabled:pointer-events-none'
+          }`}
+        >
+          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+          {hasTestingData
+            ? `Delete Sample Data (${testingBreakdownLabel})`
+            : 'Delete Sample Data (unavailable: no sample records)'}
+        </button>
+
+        {!hasTestingData && !hubIsEmpty && (
           // A species with nothing logged yet shows the hub's empty state, which carries the one
           // "Add sample data" button; a second one here would name the same action twice on one screen.
           <button
@@ -342,16 +371,26 @@ export function SpeciesDashboardSettingsSection({
           </button>
         )}
 
-        {nonTestingCount > 0 && (
-          <button
-            type="button"
-            onClick={() => setHubDeleteConfirm('non-testing')}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
-          >
-            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-            Clear Non-Testing Data ({nonTestingCount})
-          </button>
-        )}
+        <button
+          type="button"
+          disabled={!hasNonTestingData}
+          onClick={() => setHubDeleteConfirm('non-testing')}
+          title={
+            hasNonTestingData
+              ? 'Removes your own and imported records. Sample records stay.'
+              : `Unavailable: ${speciesProfile.name} has no records of your own to clear yet.`
+          }
+          className={`min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap ${
+            hasNonTestingData
+              ? 'text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-subtle)]'
+              : 'text-[var(--workspace-muted)] disabled:opacity-55 disabled:pointer-events-none'
+          }`}
+        >
+          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+          {hasNonTestingData
+            ? `Clear Non-Testing Data (${nonTestingBreakdownLabel})`
+            : 'Clear Non-Testing Data (unavailable: no records of your own)'}
+        </button>
 
         {totalRecordCount > 0 ? (
           <button
@@ -379,7 +418,7 @@ export function SpeciesDashboardSettingsSection({
         {totalRecordCount > 0
           ? `Note: Only empty species can be fully removed. Delete or migrate all ${totalRecordCount} ${speciesProfile.name} record${totalRecordCount === 1 ? '' : 's'} first if you want to remove this species.`
           : existingSpeciesNames.length <= 1
-          ? `Note: Only empty species can be fully removed, and at least one species must remain in your workspace.`
+          ? `Note: Only empty species can be fully removed, and at least one species must remain in this app.`
           : `Note: Only empty species can be fully removed. ${speciesProfile.name} currently has 0 records, so you can remove it now (and add it back anytime).`}
       </p>
 
@@ -387,20 +426,20 @@ export function SpeciesDashboardSettingsSection({
         <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-danger)]/60 space-y-3 text-xs">
           <div className="font-semibold text-[var(--workspace-ink)]">
             {hubDeleteConfirm === 'testing'
-              ? `Delete ${testingRecordCount} sample/testing records in ${speciesProfile.name}?`
+              ? `Delete ${testingBreakdownLabel} of sample data in ${speciesProfile.name}?`
               : hubDeleteConfirm === 'non-testing'
-              ? `Recommend Backing Up Before Clearing ${nonTestingCount} Non-Testing ${speciesProfile.name} Records`
+              ? `Recommend Backing Up Before Clearing Non-Testing Data (${nonTestingBreakdownLabel})`
               : hubDeleteConfirm === 'remove-species'
-              ? `Remove empty ${speciesProfile.name} species from your workspace?`
+              ? `Remove empty ${speciesProfile.name} species from your species list?`
               : `Recommend Backing Up Before Deleting All ${totalRecordCount} ${speciesProfile.name} Records`}
           </div>
           <p className="text-[var(--workspace-muted)]">
             {hubDeleteConfirm === 'testing'
-              ? `Real and imported ${speciesProfile.name} animals, breedings, and photos stay intact. This cannot be undone.`
+              ? `Removes ${testingBreakdownLabel} of sample data only. Real and imported ${speciesProfile.name} animals, breedings, and photos stay intact. This cannot be undone.`
               : hubDeleteConfirm === 'non-testing'
-              ? `Removes your real/imported ${speciesProfile.name} animals, breedings, chores, and photos while keeping starter sample data intact. Download a timestamped safety backup first so prior daily backups are never overwritten — after that, this cannot be undone.`
+              ? `This removes ${nonTestingBreakdownLabel}. Removes your real/imported ${speciesProfile.name} animals, breedings, chores, and photos while keeping starter sample data intact. Download a timestamped safety backup first so prior daily backups are never overwritten — after that, this cannot be undone.`
               : hubDeleteConfirm === 'remove-species'
-              ? `${speciesProfile.name} has 0 records left. Removing it deletes this empty species hub and its schedule settings from your workspace list. This cannot be undone.`
+              ? `${speciesProfile.name} has 0 records left. Removing it deletes this empty species hub and its schedule settings from your species list. This cannot be undone.`
               : `Download a timestamped safety backup first so prior backups are not overwritten if something needs recovery later. After that, this cannot be undone. Other species stay untouched.`}
           </p>
           <div className="flex flex-wrap items-center gap-2">
@@ -438,7 +477,7 @@ export function SpeciesDashboardSettingsSection({
               className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-xs font-semibold whitespace-nowrap"
             >
               {hubDeleteConfirm === 'testing'
-                ? `Confirm Delete ${speciesProfile.name} Testing Data`
+                ? `Confirm Delete ${speciesProfile.name} Sample Data`
                 : hubDeleteConfirm === 'non-testing'
                 ? `Confirm Clear ${speciesProfile.name} Non-Testing Data`
                 : hubDeleteConfirm === 'remove-species'
@@ -511,7 +550,7 @@ export function SpeciesDashboardSettingsSection({
           moduleBadgeId="binder"
           headerNotice={
             <p className="text-[11px] text-[var(--workspace-muted)]">
-              White-paper ink-safe layout &middot; Unset species preferences automatically inherit global Workspace Settings ({settings.workspaceName || 'Pedigree'}).
+              White-paper ink-safe layout &middot; Unset species preferences automatically inherit global App Settings ({settings.workspaceName || 'Pedigree'}).
             </p>
           }
           onClose={() => setShowBinderPreview(false)}

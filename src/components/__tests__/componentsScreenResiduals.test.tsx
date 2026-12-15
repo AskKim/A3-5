@@ -259,7 +259,7 @@ describe('GettingStartedScreen residuals', () => {
     const { onComplete } = renderScreen();
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
     fireEvent.click(screen.getByRole('button', { name: /Back/i }));
-    expect(screen.getByText(/Name your workspace/i)).toBeTruthy();
+    expect(screen.getByText(/Name your farm/i)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
     // Step 2 refuses to continue until a species is ticked; pick one if the default has not landed.
@@ -466,7 +466,9 @@ describe('BenchScreen residuals', () => {
     fireEvent.submit(document.querySelector('form') as HTMLFormElement);
     // The commit port is the signal that the write finished; the placed notice is read after it.
     await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(document.body.textContent).toMatch(/Saved Weight 2\.2 kg for Juniper\./));
+    await waitFor(() =>
+      expect(document.body.textContent).toMatch(/Saved Weight 2\.2 kg for Juniper\./)
+    );
   });
 });
 

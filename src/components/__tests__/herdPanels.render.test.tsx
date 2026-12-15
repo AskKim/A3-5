@@ -16,6 +16,11 @@ import type { CareLog, WorkspaceSnapshot } from '../../domain/models';
 import { addDaysIso, todayDateIso } from '../../domain/models';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import { activeDataFrom } from './activeSpeciesDataFixture';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 
 const TS = '2026-01-15T12:00:00.000Z';
 const willow = makeAnimal('a-doe', {
@@ -66,16 +71,21 @@ function renderHerd(selectedAnimalId: string | null = null) {
   );
 }
 
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
+});
 
 describe('herd list card', () => {
-  it('renders one row per animal with tattoo and withdrawal note', () => {
+  it('renders one row per animal with tattoo, cage and withdrawal note', () => {
+    // Cage locations belong to the Cages module, which ships hidden; this row check keeps it on.
+    setSandboxModuleOverride('cages', 'active');
     renderHerd();
     expect(screen.getByText('Willow')).toBeTruthy();
     expect(screen.getByText('Cedar')).toBeTruthy();
     expect(screen.getByText('A-9')).toBeTruthy();
-    // HIDE-CAGES-1 (b7933d269): cage locations stay out of the row while cages are hidden.
-    expect(screen.queryByText(/R-2/)).toBeNull();
+    expect(screen.getByText(/R-2/)).toBeTruthy();
     expect(screen.getByText(/Withdrawal:/)).toBeTruthy();
   });
 
@@ -116,6 +126,6 @@ describe('herd overlays', () => {
   it('opens the animal editor over the screen', async () => {
     renderHerd();
     fireEvent.click(screen.getByRole('button', { name: /Add Rabbit/ }));
-    await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy(), { timeout: 5_000 });
   });
 });

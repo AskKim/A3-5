@@ -58,7 +58,11 @@ import { DESTRUCTIVE_CONFIRM_PHRASES } from '../../domain/developmentGuardrails'
 import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
 import type { SpeciesDashboardStore } from '../speciesDashboardStoreProps';
 import { buildDashboardStoreStub } from './support/dashboardStoreStub';
-import { setSandboxModuleOverride } from '../../app/moduleHiderIds';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import {
@@ -113,6 +117,8 @@ const PIXEL =
 
 afterEach(() => {
   cleanup();
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
 });
 
 describe('SampleDataNotice residuals', () => {
@@ -1128,6 +1134,7 @@ describe('SpeciesDashboardScreen hub backlog', () => {
   });
 
   it('adds and cancels a location through the cage form', async () => {
+    setSandboxModuleOverride('cages', 'active');
     const { store } = renderHub();
     const add = screen.getByRole('button', { name: /Add Location/ });
     fireEvent.click(add);
@@ -1148,6 +1155,7 @@ describe('SpeciesDashboardScreen hub backlog', () => {
   });
 
   it('switches the housing view between the board and the list', () => {
+    setSandboxModuleOverride('cages', 'active');
     renderHub();
     const section = document.getElementById('species-cages-block');
     expect(section).toBeTruthy();
@@ -1190,6 +1198,7 @@ describe('SpeciesDashboardScreen hub backlog', () => {
   });
 
   it('prints cards for the housed pens and offers no print on an empty facility', () => {
+    setSandboxModuleOverride('cages', 'active');
     setSandboxModuleOverride('qr-codes', 'active');
     try {
       renderHub();
@@ -1218,6 +1227,7 @@ describe('SpeciesDashboardScreen hub backlog', () => {
   });
 
   it('refuses a blank location and saves a filled one', async () => {
+    setSandboxModuleOverride('cages', 'active');
     const { store } = renderHub();
     fireEvent.click(screen.getByRole('button', { name: /Add Location/ }));
     const label = screen.getByLabelText('Cage or pen label');
@@ -1231,6 +1241,7 @@ describe('SpeciesDashboardScreen hub backlog', () => {
   });
 
   it('edits a cage from the list and saves the new label', async () => {
+    setSandboxModuleOverride('cages', 'active');
     const { store } = renderHub();
     const section = document.getElementById('species-cages-block') as HTMLElement;
     fireEvent.click(within(section).getByRole('button', { name: 'List' }));
@@ -1243,6 +1254,7 @@ describe('SpeciesDashboardScreen hub backlog', () => {
   });
 
   it('warns before an over-capacity assign, assigns anyway, then unassigns', async () => {
+    setSandboxModuleOverride('cages', 'active');
     const { store } = renderHub();
     const section = document.getElementById('species-cages-block') as HTMLElement;
     fireEvent.click(within(section).getByRole('button', { name: 'List' }));
@@ -1319,6 +1331,7 @@ describe('SpeciesDashboardScreen hub backlog', () => {
   });
 
   it('keeps the pending assign confirm in step with an edit and an unassign', async () => {
+    setSandboxModuleOverride('cages', 'active');
     const { store } = renderHub();
     const section = document.getElementById('species-cages-block') as HTMLElement;
     fireEvent.click(within(section).getByRole('button', { name: 'List' }));
@@ -1390,6 +1403,7 @@ describe('SpeciesDashboardScreen hub backlog', () => {
   });
 
   it('clears a highlighted pen and opens the feed ledger from the board', () => {
+    setSandboxModuleOverride('cages', 'active');
     Object.defineProperty(Element.prototype, 'scrollIntoView', {
       configurable: true,
       value: vi.fn(),
@@ -1507,6 +1521,7 @@ describe('SpeciesDashboardScreen hub backlog', () => {
   });
 
   it('opens the feed ledger from a pen with a linked feedlot inventory', async () => {
+    setSandboxModuleOverride('cages', 'active');
     setSandboxModuleOverride('feed', 'active');
     const cage: CageLocation = {
       id: 'cage-feed',

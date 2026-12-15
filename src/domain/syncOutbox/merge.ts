@@ -136,7 +136,7 @@ function labelForEntity(
     const jx = (snapshot.judgeExpenses ?? []).find((x) => x.id === uuid);
     return jx ? `${jx.description} (${jx.dateIso})` : uuid;
   }
-  if (type === 'settings') return 'Workspace Settings';
+  if (type === 'settings') return 'App Settings';
   return uuid;
 }
 

@@ -71,7 +71,7 @@ describe('SpeciesDashboardScreen', () => {
         onOpenHealthReference={vi.fn()}
       />
     );
-    expect(screen.getByText(new RegExp(`${speciesName} Workspace Hub|${speciesName} Hub`))).toBeTruthy();
+    expect(screen.getByText(new RegExp(`${speciesName} Hub Modules`))).toBeTruthy();
   });
 });
 

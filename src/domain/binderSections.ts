@@ -361,7 +361,7 @@ export function buildBinderCoverPageHtml(ctx: BinderSectionContext): string {
             <dl class="kv-list">
               <div><dt>Workspace / Rabbitry Name</dt><dd>${escapeHtml(workspaceTitle)}</dd></div>
               <div><dt>Owner / Breeder</dt><dd>${escapeHtml(breederTitle)}</dd></div>
-              <div><dt>Weight Display Unit</dt><dd>${escapeHtml(formatUnitLabel(effectiveUnit))} <span class="muted">(${unitInherited ? 'inherited from Workspace Settings' : `${escapeHtml(sp.name)} override`})</span></dd></div>
+              <div><dt>Weight Display Unit</dt><dd>${escapeHtml(formatUnitLabel(effectiveUnit))} <span class="muted">(${unitInherited ? 'inherited from App Settings' : `${escapeHtml(sp.name)} override`})</span></dd></div>
               <div><dt>Pedigree Chart Depth</dt><dd class="mono">${options.generations} Generations${options.generations === settings.defaultGenerations ? ' (inherited default)' : ''}</dd></div>
               <div><dt>Terminology</dt><dd>${escapeHtml(sp.maleLabel)} / ${escapeHtml(sp.femaleLabel)} / ${escapeHtml(sp.offspringLabel)} (${escapeHtml(sp.birthEventLabel)})</dd></div>
               <div><dt>Cycle Defaults</dt><dd class="mono">${sp.gestationDays}d gestation &middot; ${sp.weanDaysAfterBirth}d wean &middot; ${sp.rebreedDaysAfterBirth}d rebreed</dd></div>

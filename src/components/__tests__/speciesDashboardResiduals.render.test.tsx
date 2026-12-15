@@ -28,10 +28,14 @@ import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades'
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import type { CageLocation, WorkspaceSnapshot } from '../../domain/models';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
-import { setSandboxModuleOverride } from '../../app/moduleHiderIds';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 
-// The card printers are behind the `qr-codes` and `cage-cards` screens, which the shipped build can
-// hide; these cases exercise the buttons, so the switches are forced on here.
+// The card printers sit in the Cages block and are behind the `qr-codes` and `cage-cards` screens,
+// which the shipped build can hide; these cases exercise the buttons, so the switches are forced on here.
 vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
   const forced = new Set(['qr-codes', 'cage-cards']);
@@ -137,14 +141,15 @@ function renderHub(options: {
 
 afterEach(() => {
   cleanup();
-  setSandboxModuleOverride('cages', null);
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
   vi.clearAllMocks();
 });
 
 describe('species dashboard residual cage cards', () => {
-  // HIDE-CAGES-1 (b7933d269): the cage surfaces are hidden in the shipped build; these cases
-  // exercise the card printers with the cages module switched on.
-  beforeEach(() => setSandboxModuleOverride('cages', 'active'));
+  beforeEach(() => {
+    setSandboxModuleOverride('cages', 'active');
+  });
 
   it('prints the all-housed QR sheet from the cages header', async () => {
     renderHub({ activeData: housedData() });
