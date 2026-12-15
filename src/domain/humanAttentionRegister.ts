@@ -436,6 +436,97 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         ],
       },
       {
+        id: 'decision-shows-delete-confirm',
+        title: 'Decide how deleting a show asks first and says what goes',
+        summary:
+          'On Shows & Events the trash icon has no visible label and no confirmation. One click deletes the show, its awards, judge notes and show-earned legs, and the only notice is “Show removed.” The 2026-12-15 keeper walk lost a BOB award, a judge and a show leg this way and was never told what the delete would take.',
+        action:
+          'Say whether deleting a show must ask for confirmation, name everything it will remove (awards, judge notes, show legs, certificates), or be undoable.',
+        doneWhen: 'The Shows list either asks and names what goes with the show, or the finding page records that one-click delete is accepted.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
+        evidence: [
+          { path: 'src/components/speciesDashboard/SpeciesShowsList.tsx', contains: 'onDeleteShow(s.id)' },
+          { path: 'docs/agent/findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-delete-confirm' },
+        ],
+      },
+      {
+        id: 'decision-shows-legs-count-rule',
+        title: 'Settle the leg count rule and the double count between Show Results and E-Legs',
+        summary:
+          'E-Legs says legs are “the highest of the imported count, show legs and logged legs”, but the store increments Animal.legsCount for a care-log leg and applies another delta for a show result leg, so the max sees an additive field. One leg dated Dec 20 with the same judge and cert, entered on a show result and logged in E-Legs, showed 2/3 legs to GC. Care-log legs also never count as judges or certificate numbers.',
+        action:
+          'Decide whether a leg logged in Show Results and via Log a leg is one leg or two, whether care-log legs count for judges, and which field/rule computes the displayed leg count; then make the store and the E-Legs sentence agree.',
+        doneWhen: 'One documented rule decides the count and both screens show the same number for one leg recorded both ways.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
+        evidence: [
+          { path: 'src/domain/showResults.ts', contains: 'const effectiveLegs = Math.max(' },
+          { path: 'docs/agent/findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-legs-count-rule' },
+        ],
+      },
+      {
+        id: 'decision-shows-gc-eligibility-and-copy',
+        title: 'Settle what earns Grand Champion status and what the award words mean',
+        summary:
+          'Typing 3 in Show Legs Won with Shows: 0 and no judge gave “GC Eligible (3/3)” and “100% toward 3-leg GC”; the code checks effectiveLegs >= 3 and collects distinct judges without requiring them. Setting Grand Champion # to GC-20418 with 0 shows and 1 leg gave “Grand Champion #GC-20418 (1 leg)” while E-Legs counted 0 at 3 legs or more, and the GCH award toggle alone is treated as Grand Champion. The seven award codes (BOB, BOS, BIS, GCH, BOV, BOSV, RIS) are never expanded and the intro names only four.',
+        action:
+          'State the real GC rule (legs, distinct judges, ARBA GC number), whether Show Legs Won or Grand Champion # may create champion status without a show, and the award/certificate wording; then change the rule and copy together.',
+        doneWhen: 'The rule is written down, the screens agree on who is GC Eligible, and every award code is named where a keeper reads it.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
+        evidence: [
+          { path: 'src/domain/showResults.ts', contains: 'const isEligible = !isGrandChampion && effectiveLegs >= GC_LEG_TARGET;' },
+          { path: 'docs/agent/findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-gc-eligibility-and-copy' },
+        ],
+      },
+      {
+        id: 'decision-shows-elegs-door-and-certificate-entry',
+        title: 'Decide who owns the herd E-Legs door and whether a certificate may enter an animal in a show',
+        summary:
+          'Turning on e-legs alone leaves the Herd with no E-Legs button; the button lives behind the separate hidden leg-entry stub. Separately, E-Legs Add certificate defaults to sortedShows[0] when the animal is not entered in any show, says “slots left for this animal at this show”, and saving the photo silently adds the animal to the show string.',
+        action:
+          'Decide whether the Herd E-Legs button belongs to e-legs (or leg-entry remains a separate switch), and whether Add certificate may pick an unentered show or must offer only entered shows (or say it will enter the animal).',
+        doneWhen: 'A keeper who turns on the E-Legs module can reach it from the Herd, and the certificate form either refuses unentered shows or states the entry change.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
+        evidence: [
+          { path: 'src/components/HerdScreen.tsx', contains: 'LegEntryButton' },
+          { path: 'src/components/ELegsScreen.tsx', contains: "setUploadShowId(enteredShow?.id ?? sortedShows[0]?.id ?? '');" },
+          { path: 'docs/agent/findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-elegs-door-and-certificate-entry' },
+        ],
+      },
+      {
+        id: 'decision-shows-module-routes-address',
+        title: 'Decide whether Shows and E-Legs screens should change the address bar',
+        summary:
+          'The Shows & Events screen keeps the URL /dashboard/ and E-Legs keeps /herd/, so reloading E-Legs opened the Herd and a keeper cannot bookmark either screen.',
+        action:
+          'Say whether shows and e-legs should be deep-linkable routes with their own address (or accepted as in-place screens that return to the parent on reload).',
+        doneWhen: 'The route behaviour is recorded, and if addressable, both screens survive a reload at their own address.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
+        evidence: [
+          { path: 'src/components/routes/shows.tsx', contains: "id: 'shows'" },
+          { path: 'docs/agent/findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-module-routes-address' },
+        ],
+      },
+      {
+        id: 'decision-shows-identity-field-placement',
+        title: 'Decide where the ARBA registration and Grand Champion numbers belong in the animal editor',
+        summary:
+          'The ARBA registration number is identity and survives hidden modules on the profile and in exports, but in the editor it sits inside a collapsed “More details (optional) — genetics, registry numbers and notes” section under the generic label “Registration #”, beside Grand Champion #.',
+        action:
+          'Say whether registration and Grand Champion numbers belong at the top of the animal editor as identity fields (with ARBA wording) or stay in the optional details section, and confirm the labels.',
+        doneWhen: 'The editor placement and labels are agreed and the findings page records the choice.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
+        evidence: [
+          { path: 'src/components/herd/AnimalProfileView.tsx', contains: 'Registration / GC' },
+          { path: 'docs/agent/findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-identity-field-placement' },
+        ],
+      },
+      {
         id: 'decision-import-show-fields',
         title: 'Say whether two importer-only show fields can be removed',
         summary:

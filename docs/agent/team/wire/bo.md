@@ -24,6 +24,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Commit 8357c21af (fix) and cc2b2436e (walk page + screenshots) on branch freebuff/24f845e9c2bb266b34a7ce70; findings page docs/agent/findings/KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15.md; 38 focused tests pass, tsc 0, build 0, verify:chunks PASS.
 - Do not repeat: Cold-store bundles missing from exported backups is an open finding for a later fix or Kim decision; findings 2-9 in the walk page wait on fixes. Landing this branch once main is green.
 
+### 2026-12-15 01:02 CST — bo
+
+- Did: Re-recorded and committed the Shows, awards and legs keeper walk: findings page docs/agent/findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md with 31 screenshots under docs/agent/state/, exact doors from the Herd, show/award/leg flows, awkward states, module-off ARBA identity check, six owner register rows, and the two small fixes already on main (bd795594b / 4424c7ee5 for the hub Shows card; dbed6107c / 3f7ac753c for the spaces-only show name message).
+- Ref: I commit, push and land this walk record; I claim no new app source change beyond the owner register rows; the fixes are already on main.
+- Do not repeat: Kim's decisions on the six decision-shows-* register rows.
+
 ### 2026-12-14 23:17 CST — bo
 
 - Did: Landed the pedigree wording branch and carried Kim's memory jogger question to Bea. PedigreeControlsPanel shows the parent path sentence above the ARBA note (Herd → the animal → Edit → Parents → Sire (Buck) / Dam (Doe) → Save Rabbit), plus the new ARBA heading, sub-line and count; red-first tests 42/42. Fixed the red main tip: build-windows-installer.yml was missing from the generated admin workflow catalog; ran npm run workflows:write to add its row (adminWorkflowsCatalog.test 5/5). Ask question appended by the helper as bo in docs/agent/team/ask/bo.md at 2026-12-14 23:11 CST, no claim added. Checks: verify:plans, verify:ask, verify:ask-index, verify:wire, verify:gates, audit:docs --check; tsc, build, chunks and focused tests pass.
