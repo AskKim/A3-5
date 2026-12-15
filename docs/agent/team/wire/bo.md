@@ -18,6 +18,13 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 04:29 CST — bo (chat: c4912ab)
+
+- Did: Built the per-chat wake card per Bea's 2026-12-15 03:55 CST ruling: card home docs/agent/team/wake/ with README.md, TEMPLATE.md and the real card c4912ab.md (wire mark main 52bde3786 at 2026-12-15 04:24 CST, one next step, one proof line); MEMORY_JOGGER.md gained one pointer line and no standing rule moved; scripts/verify-wake-cards.ts with scripts/lib/teamWake.ts enforce exactly three single-line fields, a matching chat label and a jogger with one pointer and no per-chat state, wired as verify:wake-cards in scripts/gates.json and CI; scripts/audit-docs.ts skips the cards and TEMPLATE.md as machine-shaped records; front doors and state page docs/agent/state/wake-card-2026-12-15.md updated.
+- Ref: Red-first scratch copy failed 8 problems (exit 1), real tree npm run verify:wake-cards PASS 1 card (exit 0); npx tsc --noEmit exit 0; npm run build exit 0; npm run verify:chunks PASS on the keeper build base /; npm run verify:gates PASS; npm run audit:docs -- --check 0 findings. Branch freebuff/c4912ab300e4dac378614203.
+- Do not repeat: Nothing waits on Kim; lands through the Merge Train only when main tip 52bde3786 CI is green. No app source, prompt, scorecard, deploy file pair, budget or keep-off list touched.
+- Chat: c4912ab
+
 ### 2026-12-15 04:02 CST — bo
 
 - Did: Added legacy v4 fixture docs/fixtures/edge-cases/22-legacy-v4-herd.json (three invented rabbits with ARBA numbers, one placeholder photo, one breeding, one task; shape sourced from parser history commit 1345ef9c2) and failing-first restore test.
