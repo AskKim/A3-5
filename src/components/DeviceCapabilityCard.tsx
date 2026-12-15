@@ -327,7 +327,7 @@ export function DeviceCapabilityCard({
             {definition.workloadProfile}
           </p>
           <p className="text-[10px] text-[var(--workspace-muted)] leading-snug">
-            Backups kept for you: {tierPolicy.monthlyCap} a year, {tierPolicy.manualCap} you save
+            Backups kept for you: {tierPolicy.monthlyCap} monthly, {tierPolicy.manualCap} you save
             yourself, {tierPolicy.rollingIdbCap} recent copies in this browser
             {tierPolicy.dehydrateMirrorPhotos ? ', some with small photos' : ''}.
           </p>
@@ -647,7 +647,7 @@ export function DeviceCapabilityCard({
                   <p className="text-[10px] font-mono text-[var(--workspace-muted)] leading-snug">
                     {(() => {
                       const p = getTierStoragePolicy(item.tier);
-                      return `Backups kept: ${p.monthlyCap} a year · ${p.manualCap} you save yourself · ${p.rollingIdbCap} recent copies in this browser${p.dehydrateMirrorPhotos ? ' · some with small photos' : ''}`;
+                      return `Backups kept: ${p.monthlyCap} monthly · ${p.manualCap} you save yourself · ${p.rollingIdbCap} recent copies in this browser${p.dehydrateMirrorPhotos ? ' · some with small photos' : ''}`;
                     })()}
                   </p>
                 </div>

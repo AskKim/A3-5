@@ -337,4 +337,23 @@ describe('DeviceCapabilityCard', () => {
     );
     expect(text()).not.toMatch(bannedWords);
   });
+
+  it('calls the backup cap monthly, not yearly', () => {
+    render(
+      <DeviceCapabilityCard
+        location="settings"
+        controller={makeController(3)}
+        settings={buildEmptyFallbackSettings()}
+        totalWorkspaceRecords={5}
+      />,
+    );
+
+    expect(document.body.textContent ?? '').toContain(
+      'Backups kept for you: 6 monthly, 12 you save yourself, 3 recent copies in this browser, some with small photos.',
+    );
+    expect(document.body.textContent ?? '').not.toContain('6 a year');
+    fireEvent.click(screen.getByText('See All 5 Tiers'));
+    expect(document.body.textContent ?? '').not.toContain('a year');
+    expect(document.body.textContent ?? '').toContain('Backups kept: 6 monthly');
+  });
 });

@@ -30,7 +30,7 @@ export function ImageCompressionNotice({ className = '' }: ImageCompressionNotic
         </div>
         <p className="font-medium text-[var(--workspace-ink)]">
           If any device sharing or viewing your workspace data is older or low-memory, choose the
-          smallest compressed preset (<strong>Compact · 960px</strong>) you can tolerate — oversized
+          smallest compressed preset (<strong>960px · Max Space Savings</strong>) you can tolerate — oversized
           photos can quickly fill browser storage or trigger mobile out-of-memory crashes.
         </p>
       </div>

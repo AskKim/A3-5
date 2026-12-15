@@ -337,6 +337,42 @@ describe('SettingsAndSyncScreen preference flows', () => {
     renderScreen({ opfsSupported: true });
     expect(screen.getByText('SQLite + OPFS Vault')).toBeTruthy();
   });
+
+  it('states only the real uses of contact details and the real export scope', () => {
+    renderScreen();
+    openSection('Farm & Identity');
+
+    const text = document.body.textContent ?? '';
+    expect(text).toContain(
+      'Used to populate printed pedigree headers and footers, including exported PDF pedigrees.'
+    );
+    expect(text).not.toMatch(/weather forecasts|BRC|buyer stock catalogs/i);
+    expect(text).toContain('Appears only on documents you explicitly export.');
+  });
+
+  it('names the compact preset by the label its select shows', () => {
+    renderScreen();
+    openSection('Storage & Photos');
+
+    const notice = screen
+      .getAllByRole('alert')
+      .find((element) => /Low-Power Device/.test(element.textContent ?? ''));
+    expect(notice?.textContent ?? '').toContain('960px · Max Space Savings');
+    expect(notice?.textContent ?? '').not.toContain('Compact · 960px');
+  });
+
+  it('hides the Judge\'s Notebook checkbox while the judge module is hidden and shows it when active', () => {
+    renderScreen();
+    openSection('Species & Units');
+    expect(screen.queryByText(/Enable The Judge's Notebook/)).toBeNull();
+    cleanup();
+
+    setSandboxModuleOverride('judge', 'active');
+    resetSandboxModuleOverridesCache();
+    renderScreen();
+    openSection('Species & Units');
+    expect(screen.getByText(/Enable The Judge's Notebook/)).toBeTruthy();
+  });
 });
 
 describe('SettingsAndSyncScreen backup, install and launchers', () => {
@@ -469,6 +505,31 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
     openSection('Backup & Shortcuts');
 
     expect(screen.queryByText('Install app to Home Screen')).toBeNull();
+  });
+
+  it('lists only shortcuts whose screens are enabled, with an honest count', () => {
+    renderScreen();
+    openSection('Backup & Shortcuts');
+
+    const section = screen
+      .getByRole('heading', { name: /Backup, Sync, Install & Shortcuts/ })
+      .closest('section') as HTMLElement;
+    expect(section.textContent).toContain('8 shortcuts');
+    expect(within(section).queryByText("Judge's Notebook")).toBeNull();
+    expect(within(section).queryByText('Reports')).toBeNull();
+    cleanup();
+
+    setSandboxModuleOverride('judge', 'active');
+    resetSandboxModuleOverridesCache();
+    renderScreen();
+    openSection('Backup & Shortcuts');
+
+    const activeSection = screen
+      .getByRole('heading', { name: /Backup, Sync, Install & Shortcuts/ })
+      .closest('section') as HTMLElement;
+    expect(activeSection.textContent).toContain('9 shortcuts');
+    expect(within(activeSection).getByText("Judge's Notebook")).toBeTruthy();
+    expect(within(activeSection).queryByText('Reports')).toBeNull();
   });
 });
 
