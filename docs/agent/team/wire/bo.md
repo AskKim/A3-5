@@ -20,7 +20,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 ### 2026-12-15 10:02 CST — bo
 
-- Did: Merged green origin/main 16b14adab (then f75345121) onto freebuff/63a7bba1870a84040050725e, keeping main's photoHydrationAndWorker.test.ts, componentsRoutesAndPanelsTailResiduals.test.tsx and speciesDashboard/SpeciesShowsList.tsx untouched. On merged tip: npx tsc --noEmit exit 0; npm run build exit 0 (precache 128 entries / 4420.41 KiB); npm run verify:chunks PASS (108 chunks, 622 static edges, 0 cycles); npm run verify:gates PASS; full bun run test 8025 passed across 744 files. Landing through the Merge Train.
+- Did: Merged green origin/main 16b14adab (then f75345121) onto freebuff/63a7bba1870a84040050725e, keeping main's photoHydrationAndWorker.test.ts, componentsRoutesAndPanelsTailResiduals.test.tsx and speciesDashboard/SpeciesShowsList.tsx untouched. On merged tip: npx tsc --noEmit exit 0; npm run build exit 0 on the keeper build (base `/`, direction keeper: precache 128 entries / 4420.41 KiB); npm run verify:chunks PASS (108 chunks, 622 static edges, 0 cycles); npm run verify:gates PASS; full bun run test 8025 passed across 744 files. Landing through the Merge Train.
 - Ref: All required checks passed on the merged tip; docs README and bo wire conflicts resolved by union; findings and state pages updated to the green-main landing state.
 - Do not repeat: Merge Train landing and post-merge CI; seven decision-herd-* register rows wait for Kim.
 
