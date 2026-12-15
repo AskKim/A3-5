@@ -101,6 +101,7 @@ describe('useKeyboardInset', () => {
   afterEach(() => {
     document.documentElement.style.removeProperty('--kb-inset');
     document.documentElement.style.removeProperty('--kb-offset-top');
+    delete document.documentElement.dataset.kbOpen;
     Reflect.deleteProperty(window, 'visualViewport');
   });
 
@@ -208,6 +209,64 @@ describe('useKeyboardInset', () => {
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
     input.remove();
     unmount();
+  });
+
+  it('KINDLE-SHEET-STUCK-1 drops the inset to zero when the field loses focus even if Safari leaves the viewport numbers stale', async () => {
+    const input = document.createElement('input');
+    document.body.append(input);
+    input.focus();
+    viewport.height = 504;
+    viewport.offsetTop = 40;
+    const { unmount } = renderHook(() => useKeyboardInset());
+    const root = document.documentElement;
+    expect(root.style.getPropertyValue('--kb-inset')).toBe('300px');
+    expect(root.style.getPropertyValue('--kb-offset-top')).toBe('40px');
+    expect(root.dataset.kbOpen).toBe('true');
+
+    // Closing the keyboard blurs the field. Safari can leave visualViewport at its keyboard-open
+    // height or offset without firing a resize, so focusout must clear the inset itself.
+    input.blur();
+    await nextFrame();
+    expect(root.style.getPropertyValue('--kb-inset')).toBe('0px');
+    expect(root.style.getPropertyValue('--kb-offset-top')).toBe('');
+    expect(root.dataset.kbOpen).toBeUndefined();
+
+    unmount();
+    input.remove();
+  });
+
+  it('KINDLE-SHEET-STUCK-1 does not treat a checkbox or a select as an open keyboard', async () => {
+    const input = document.createElement('input');
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    const select = document.createElement('select');
+    document.body.append(input, checkbox, select);
+    viewport.height = 544;
+    viewport.offsetTop = 0;
+    const { unmount } = renderHook(() => useKeyboardInset());
+    const root = document.documentElement;
+
+    input.focus();
+    await nextFrame();
+    expect(root.style.getPropertyValue('--kb-inset')).toBe('300px');
+
+    checkbox.focus();
+    await nextFrame();
+    expect(root.style.getPropertyValue('--kb-inset')).toBe('0px');
+    expect(root.dataset.kbOpen).toBeUndefined();
+
+    input.focus();
+    await nextFrame();
+    expect(root.style.getPropertyValue('--kb-inset')).toBe('300px');
+
+    select.focus();
+    await nextFrame();
+    expect(root.style.getPropertyValue('--kb-inset')).toBe('0px');
+
+    unmount();
+    input.remove();
+    checkbox.remove();
+    select.remove();
   });
 
   it('reveals each newly focused field once while the keyboard stays open', async () => {
