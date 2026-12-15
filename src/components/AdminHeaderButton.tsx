@@ -22,17 +22,15 @@ export interface AdminHeaderButtonProps {
   readonly onOpen: (route: 'admin') => void;
 }
 
-export function AdminHeaderButton({ onOpen }: AdminHeaderButtonProps) {
-  if (!isAppRouteEnabled('admin')) return null;
-  return (
+export const AdminHeaderButton = ({ onOpen }: AdminHeaderButtonProps) =>
+  isAppRouteEnabled('admin') ? (
     <button
       type="button"
       onClick={() => onOpen('admin')}
-      title="Admin — modules and operator tools"
+      title="Admin — modules"
       aria-label="Admin"
-      className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] px-2.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] transition-colors shrink-0 inline-flex items-center justify-center"
+      className="size-11 sm:size-[38px] grid place-items-center rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] transition-colors shrink-0"
     >
-      <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+      <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
     </button>
-  );
-}
+  ) : null;

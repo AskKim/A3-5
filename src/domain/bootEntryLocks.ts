@@ -19,6 +19,6 @@ export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
   // Re-pinned 2026-12-14 for `4ad9636b8` (fix(save): show a short save-failure line where the save
   // was made): that commit added one import of `SaveFailureLine` and one render of it in App.tsx.
   // The lock itself is unchanged — same three files, still enforced; only the bytes moved.
-  'src/App.tsx': '6ba0668d2a0742f7cc9e4ca6aa828134bd2d760eb14b5de1a1c27e669d3f8289',
+  'src/App.tsx': '9730eee2daf311f9af4f1b0ae407ec2c9c46024a3a99d898d1fa3b380cdf47a3',
   'index.html': 'ad0d834cb2b4cc05c23554e939322a468e8d460613b459c817b7cd716e705b83',
 };

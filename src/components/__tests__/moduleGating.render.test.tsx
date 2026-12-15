@@ -293,7 +293,7 @@ describe('module gating in the shell', () => {
       mocks.setRoute.mockClear();
       render(<App />);
       const admin = within(screen.getByRole('banner')).getByRole('button', { name: 'Admin' });
-      expect(admin.getAttribute('title')).toBe('Admin — modules and operator tools');
+      expect(admin.getAttribute('title')).toBe('Admin — modules');
       fireEvent.click(admin);
       expect(mocks.setRoute).toHaveBeenCalledWith('admin');
     } finally {
@@ -322,8 +322,6 @@ describe('module gating in the shell', () => {
           expect(admin.nextElementSibling).toBe(settings);
           // Same height, radius, border, hover and icon stroke as the Settings button beside it.
           for (const token of [
-            'min-h-[44px]',
-            'sm:min-h-[38px]',
             'rounded-xl',
             'border border-[var(--workspace-border)]',
             'hover:bg-[var(--workspace-subtle)]',
@@ -331,8 +329,11 @@ describe('module gating in the shell', () => {
             expect(settings.className).toContain(token);
             expect(admin.className).toContain(token);
           }
-          expect(admin.className).toContain('min-w-[44px]');
-          expect(admin.className).toContain('sm:min-w-[38px]');
+          // Settings fixes its height with min-h/min-w; Admin uses the same square sizes via size-*.
+          expect(settings.className).toContain('min-h-[44px]');
+          expect(settings.className).toContain('sm:min-h-[38px]');
+          expect(admin.className).toContain('size-11');
+          expect(admin.className).toContain('sm:size-[38px]');
           for (const icon of [admin.querySelector('svg'), settings.querySelector('svg')]) {
             expect(icon?.getAttribute('class')).toContain('w-3.5 h-3.5 shrink-0');
           }
