@@ -68,10 +68,13 @@ after the sync, add a conflict check only where the pre-sync does not cover it:
 | Step | Entry file | Bytes | Room under 372 KiB (380,928 B) |
 | --- | --- | --- | --- |
 | Before (fresh `origin/main` `cdc3c0287`, keeper base `/`) | `index-2tQNbsUD.js` | 380,329 B | 599 B |
-| After (this branch, keeper base `/`) | `index-Dmn5P01x.js` | 380,840 B | 88 B |
+| This branch before merging main (keeper base `/`) | `index-Dmn5P01x.js` | 380,840 B | 88 B |
+| After merging current `origin/main` `6d5207a49` (keeper base `/`) | `index-BnzQGVPY.js` | 380,915 B | 13 B |
 
-The fix costs 511 B. Fresh `main` had already used 700 B of the earlier room, so the keeper ceiling
-has 88 B left. No ceiling, budget, gate or deploy file was changed.
+The fix costs 511 B. Fresh `main` had already used 700 B of the earlier room, and the other
+commits on `main` that arrived before the merge used another 75 B, so the merged tree has 13 B
+under the keeper ceiling. The dev preview direction (base `/A3-5/`, 373 KiB ceiling) also passed,
+with `index-CScf7p4l.js` at 373 KiB. No ceiling, budget, gate or deploy file was changed.
 
 ### Files touched
 

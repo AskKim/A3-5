@@ -10,8 +10,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 Findings 1–7 of the
 [`KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md`](../findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md)
 walk are fixed in code commit `56b6e153e` on branch
-`freebuff/3ab91901d2d3ffaa507fc8a0`, merged with `origin/main` `41338ace9` in the landing
-commit. Each fix started with a test that failed first. Findings 8, 9, 10, 11 and 14 were left
+`freebuff/3ab91901d2d3ffaa507fc8a0`, merged with `origin/main` `41338ace9` and then `ad351e1b0` before landing, and landed
+on `main` as `cdc3c0287`. Each fix started with a test that failed first. Findings 8, 9, 10, 11 and 14 were left
 untouched as briefed.
 
 1. **Deleting a show asks once and names what would go.** The control now says `Remove` and,
@@ -46,8 +46,8 @@ untouched as briefed.
 - `npx tsc --noEmit` — exit 0.
 - `npm run build` — exit 0 on the merged tree.
 - `npm run verify:chunks` — PASS on the keeper build at base `/`: 108 chunks, 622 static
-  edges, 0 distinct cycles; largest code chunk 372 KiB (`index-D3teeRkm.js`); precache 128
-  entries / 4422 KiB; boot 25 chunks / 1206 KiB. Budgets and ceilings were not changed.
+  edges, 0 distinct cycles; largest code chunk 372 KiB (`index-CPv3Gf_m.js`); precache 128
+  entries / 4422 KiB; boot 25 chunks / 1205 KiB. Budgets and ceilings were not changed.
 - `npm run verify:gates` — PASS after regenerating `KNOWLEDGE_BASE.md`,
   `docs/agent/rules/AGENT_READING_MAP.md` and refreshing the rules receipt.
 - Focused tests on the merged tree: 215 passed across 16 files. Red first: findings 1–5 and 7
@@ -101,9 +101,10 @@ Under [`docs/agent/state/shows-awards-legs-fixes-2026-12-15/`](./shows-awards-le
   entry and `docs/agent/team/LANDED.md` line.
 - **Done:** implemented findings 1–7 red-first; generated ledgers and rules receipt refreshed;
   screenshots at 390 × 844 and 1280 × 900 inspected; findings rows marked with the code commit
-  and proof; this state page indexed in `docs/README.md`.
-- **In flight:** merge `origin/main` right before queueing and run `npm run land`; record the
-  landed tip here and on the findings rows after the Merge Train reports it.
+  and proof; this state page indexed in `docs/README.md`; landed on `main` as `cdc3c0287`
+  from queue `queue-1797347156850-b457ee2` at `b457ee23e`.
+- **In flight:** this docs-only update records the landed tip `cdc3c0287` here and on the findings
+  rows, then lands through the Merge Train without touching code or gates.
 - **Waits on whom:** the Merge Train and its post-merge CI. Kim's soft decision rows remain
   open in `src/domain/humanAttentionRegister.ts`: `decision-shows-delete-confirm`,
   `decision-shows-legs-count-rule`, `decision-shows-gc-eligibility-and-copy`,
@@ -152,9 +153,9 @@ Under [`docs/agent/state/shows-awards-legs-fixes-2026-12-15/`](./shows-awards-le
 - **Proof commands:** focused run was
   `npx vitest run <16 changed test files>` (red first 13 failed / 72 passed across 8 files
   for findings 1–5,7 and 4 failing tests for finding 6; green 215 passed across 16 files on
-  the merged tree with `origin/main` `41338ace9`); `npx tsc --noEmit` exit 0; `npm run build`
+  the merged tree (`origin/main` `41338ace9`, then `ad351e1b0`); landed `cdc3c0287`); `npx tsc --noEmit` exit 0; `npm run build`
   exit 0; `npm run verify:chunks` PASS on the keeper build at base `/` (108 chunks, 622
   edges, 0 cycles, largest code chunk 372 KiB, precache 128 entries / 4422 KiB, boot 25
-  chunks / 1206 KiB); `npm run verify:gates` PASS.
-- **Next exact step:** queue the merge commit with the wire entry and LANDED line, then
-  record the landed tip in this page and the findings rows.
+  chunks / 1205 KiB); `npm run verify:gates` PASS; landed tip `cdc3c0287` on `main`.
+- **Next exact step:** merge `origin/main` and queue this docs-only landed-tip update; no
+  further code step remains for findings 1–7.
