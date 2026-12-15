@@ -34,6 +34,7 @@ import { SettingsOverviewPanel } from './settings-sync/SettingsOverviewPanel';
 import { IdentitySection } from './settings-sync/IdentitySection';
 import { SpeciesStandardsSection } from './settings-sync/SpeciesStandardsSection';
 import { StorageMemorySection } from './settings-sync/StorageMemorySection';
+import { FactoryResetPanel } from './FactoryResetPanel';
 import { AppearanceSection } from './settings-sync/AppearanceSection';
 import { CalendarSection } from './settings-sync/CalendarSection';
 import {
@@ -261,6 +262,11 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
                 SUBUNIT 5: Device Storage, Photos & Memory (Default: Collapsed)
                ----------------------------------------------------------------------- */}
             <StorageMemorySection {...bindings} />
+
+            {/* The factory reset: wipe every store in this browser, then open the first-run screen.
+                One shared action, also on the Storage Stress page; it is not the developer
+                console's sample-herd restore. */}
+            <FactoryResetPanel snapshot={snapshot} testId="settings-factory-reset" />
           </div>
 
           {/* =========================================================================

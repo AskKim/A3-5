@@ -28,8 +28,8 @@ merge train.
 `Kits` counts them again, so the herd double counts. That was wrong, and it was proved
 wrong against the code: `Bucks` and `Does` are the app's sex words, the chips are filters
 that overlap on purpose, each chip's count uses its own list's rule, and no screen adds the
-three. The real and smaller defect was reading the row at phone width, and
-`fix/kit-double-count` fixes it with one `Filter:` label and no count change. The sweep page
+three. The real and smaller defect was reading the row at phone width, and it is fixed on
+`main` (branch `fix/kit-double-count`) with one `Filter:` label and no count change. The sweep page
 now says that in its one-line answer and in its C2 row.
 
 **What waits on whom.** Nothing on this branch. The owner's own rows that the sweep found still open wait on her word, not on

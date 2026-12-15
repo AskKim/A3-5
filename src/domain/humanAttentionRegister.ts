@@ -451,21 +451,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         ],
       },
       {
-        id: 'defect-restore-prompt-stale-count',
-        title: 'The restore prompt counts records that are not there',
-        summary:
-          'With the site data cleared but the diagnostics log still on the device, the recovery card offers “Restore Your Herd? (20000 prior records)” while sqlite_files is 0 and OPFS holds no backup. The number comes from the old log, so the card reads as data loss that has already happened.',
-        action:
-          'Say whether the prompt reads its count from the storage a restore would actually read, or says nothing about prior records when no backup is present.',
-        doneWhen:
-          'A cleared site with an old diagnostics log either offers no restore, or names only the records a real backup holds.',
-        tier: 'soft',
-        note: 'Seen on 2026-12-13 with cleared browser data and the diagnostics log intact.',
-        evidence: [
-          { path: 'src/components/WipedStorageRecoveryModal.tsx', contains: 'prior records' },
-        ],
-      },
-      {
         id: 'defect-animal-fields-with-no-screen',
         title: 'Say whether four saved animal fields are shown anywhere',
         summary:

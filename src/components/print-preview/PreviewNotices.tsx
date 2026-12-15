@@ -145,8 +145,8 @@ export function PreviewNotices(props: PreviewNoticesProps) {
                 onClick={handleShareHtm}
                 title={
                   canShareHtml
-                    ? 'Share .HTM file using native share sheet'
-                    : 'Native file sharing is unavailable in this browser — use Download .HTM instead.'
+                    ? 'Share the .HTM web page using native share sheet'
+                    : 'Native file sharing is unavailable in this browser — use Save Web Page instead.'
                 }
                 className={`min-h-[34px] px-3 py-1 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap ${
                   canShareHtml && fileActionBusy === null
@@ -159,7 +159,7 @@ export function PreviewNotices(props: PreviewNoticesProps) {
                 ) : (
                   <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
                 )}
-                {fileActionBusy === 'share' ? 'Sharing...' : 'Share .HTM'}
+                {fileActionBusy === 'share' ? 'Sharing...' : 'Share Web Page'}
               </button>
               <button
                 type="button"
@@ -175,11 +175,11 @@ export function PreviewNotices(props: PreviewNoticesProps) {
                 ) : (
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 )}
-                {fileActionBusy === 'download' ? 'Saving...' : 'Download .HTM'}
+                {fileActionBusy === 'download' ? 'Saving...' : 'Save Web Page'}
               </button>
               {!canShareHtml && (
                 <span className="text-[11px] text-[var(--workspace-muted)]">
-                  (Share unavailable here — use Download .HTM)
+                  (Share unavailable here — use Save Web Page)
                 </span>
               )}
               <button

@@ -72,6 +72,7 @@ import {
   type StorageStressAdapterPort,
 } from '../app/ports/storageStress';
 import { downloadTextFile } from '../utils/webFileActions';
+import { FactoryResetPanel } from './FactoryResetPanel';
 // Plain content, edited by the owner: the outside storage tools this page only links to.
 import STORAGE_STRESS_SITES_RAW from '../app/adminDocs/storageStressSites.json?raw';
 
@@ -1056,6 +1057,10 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
           <span>Back to Admin</span>
         </button>
       </header>
+
+      {/* A stressed device is exactly where a keeper needs the one clean start: the same shared
+          action as the Settings page, never a second wipe. */}
+      <FactoryResetPanel snapshot={snapshot} testId="storage-stress-factory-reset" />
 
       {lastRun ? (
         <section
