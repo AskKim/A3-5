@@ -326,6 +326,7 @@ export function AnimalEditorSexAndStatusFields({
               <div
                 role="group"
                 aria-labelledby={`${baseId}-sex-label`}
+                aria-describedby={sexChangeMismatchError ? `${baseId}-sex-error` : undefined}
                 className="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
               >
                 {(
@@ -360,7 +361,11 @@ export function AnimalEditorSexAndStatusFields({
                 })}
               </div>
               {sexChangeMismatchError && (
-                <p role="alert" className="text-[11px] text-[var(--workspace-danger)] font-medium mt-1">
+                <p
+                  id={`${baseId}-sex-error`}
+                  role="alert"
+                  className="text-[11px] text-[var(--workspace-danger)] font-medium mt-1"
+                >
                   {sexChangeMismatchError}
                 </p>
               )}

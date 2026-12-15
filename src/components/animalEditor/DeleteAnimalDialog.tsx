@@ -72,6 +72,7 @@ export const DeleteAnimalDialog: React.FC<DeleteAnimalDialogProps> = ({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            autoFocus
             disabled={busy}
             onClick={onKeep}
             className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"

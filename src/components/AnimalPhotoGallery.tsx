@@ -103,6 +103,10 @@ export function AnimalPhotoGallery({
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const deletePhotoButtonRef = useRef<HTMLButtonElement | null>(null);
+  const cancelDeletePhotoButtonRef = useRef<HTMLButtonElement | null>(null);
+  const addPhotosButtonRef = useRef<HTMLButtonElement | null>(null);
+  const restoreDeletePhotoFocusRef = useRef(false);
   const [lightboxOpen, setLightboxOpen] = useState<boolean>(false);
   const [captionDraft, setCaptionDraft] = useState<string>('');
   const [captionSavedPulse, setCaptionSavedPulse] = useState<boolean>(false);
@@ -134,6 +138,22 @@ export function AnimalPhotoGallery({
     isOpen: Boolean(lightboxOpen && activePhoto),
     onClose: () => setLightboxOpen(false),
   });
+
+  // The photo delete confirmation replaces the Delete photo button in place: move focus to Cancel
+  // while it is open, and put it back on the Delete photo button (or Add Photos if the last photo
+  // is gone) when the confirmation closes.
+  useEffect(() => {
+    if (confirmDeleteId) {
+      cancelDeletePhotoButtonRef.current?.focus();
+      return;
+    }
+    if (!restoreDeletePhotoFocusRef.current) return;
+    restoreDeletePhotoFocusRef.current = false;
+    const target = deletePhotoButtonRef.current?.isConnected
+      ? deletePhotoButtonRef.current
+      : addPhotosButtonRef.current;
+    target?.focus({ preventScroll: true });
+  }, [confirmDeleteId]);
 
   const captionPulseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hydratedUrlsRef = useRef<Record<string, string>>({});
@@ -414,6 +434,7 @@ export function AnimalPhotoGallery({
         err instanceof Error && err.message ? err.message : 'Could not delete photo.'
       );
     } finally {
+      restoreDeletePhotoFocusRef.current = true;
       setConfirmDeleteId(null);
     }
   };
@@ -472,6 +493,7 @@ export function AnimalPhotoGallery({
         </div>
 
         <button
+          ref={addPhotosButtonRef}
           type="button"
           disabled={isOptimizing}
           onClick={() => fileInputRef.current?.click()}
@@ -652,7 +674,15 @@ export function AnimalPhotoGallery({
                   </span>
 
                   {confirmDeleteId === activePhoto.id ? (
-                    <div className="flex flex-wrap items-center justify-end gap-1">
+                    <div
+                      onKeyDown={(event) => {
+                        if (event.key !== 'Escape') return;
+                        event.stopPropagation();
+                        restoreDeletePhotoFocusRef.current = true;
+                        setConfirmDeleteId(null);
+                      }}
+                      className="flex flex-wrap items-center justify-end gap-1"
+                    >
                       <span role="alert" className="text-[11px] text-[var(--workspace-danger)] w-full text-right">
                         Delete this photo? This cannot be undone.
                       </span>
@@ -664,8 +694,12 @@ export function AnimalPhotoGallery({
                         Yes, delete
                       </button>
                       <button
+                        ref={cancelDeletePhotoButtonRef}
                         type="button"
-                        onClick={() => setConfirmDeleteId(null)}
+                        onClick={() => {
+                          restoreDeletePhotoFocusRef.current = true;
+                          setConfirmDeleteId(null);
+                        }}
                         className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] text-[11px]"
                       >
                         Cancel
@@ -673,6 +707,7 @@ export function AnimalPhotoGallery({
                     </div>
                   ) : (
                     <button
+                      ref={deletePhotoButtonRef}
                       type="button"
                       onClick={() => setConfirmDeleteId(activePhoto.id)}
                       aria-label="Delete photo"

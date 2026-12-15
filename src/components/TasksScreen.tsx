@@ -20,7 +20,7 @@
  */
 
 import { ArrowLeft, CheckCircle2, Circle, ListChecks, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { countOpenTasks, formatReadableDate, isTaskOpen, linkedAnimalStatusLabel, todayDateIso, type TaskCategory, type TaskPriority, type WorkspaceSettings, type WorkspaceTask } from '../domain/models';
 import { BreedingTickSheetPrintButton } from './breeding/BreedingTickSheetPrintButton';
@@ -87,6 +87,24 @@ export function TasksScreen({
   const todayIso = todayDateIso();
   const [filter, setFilter] = useState<TaskFilter>('open');
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const deleteTriggerRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const keepDeleteButtonRef = useRef<HTMLButtonElement | null>(null);
+  const taskListRef = useRef<HTMLElement | null>(null);
+  const returnFocusTaskIdRef = useRef<string | null>(null);
+
+  // Deleting swaps the row's Delete button for its inline confirmation: keep focus inside the
+  // confirmation while it is open, and return it to the Delete button when the keeper backs out.
+  useEffect(() => {
+    if (pendingDeleteId) {
+      keepDeleteButtonRef.current?.focus();
+      return;
+    }
+    const returnToTaskId = returnFocusTaskIdRef.current;
+    if (returnToTaskId) {
+      returnFocusTaskIdRef.current = null;
+      deleteTriggerRefs.current.get(returnToTaskId)?.focus();
+    }
+  }, [pendingDeleteId]);
   const [showForm, setShowForm] = useState(false);
   // A ref-based lock, so a same-frame double tap cannot add the same chore twice.
   const submitLock = useAsyncSubmitLock();
@@ -230,6 +248,8 @@ export function TasksScreen({
       <SaveFailureNotice scope="tasks" />
 
       <section
+        ref={taskListRef}
+        tabIndex={-1}
         aria-label="Task list"
         className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl divide-y divide-[var(--workspace-border)]"
       >
@@ -316,7 +336,15 @@ export function TasksScreen({
                 </div>
               </div>
               {pendingDeleteId === task.id ? (
-                <div className="basis-full flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-danger)]/60 bg-[var(--workspace-terracotta-tint)]/40 p-2">
+                <div
+                  onKeyDown={(event) => {
+                    if (event.key !== 'Escape') return;
+                    event.stopPropagation();
+                    returnFocusTaskIdRef.current = task.id;
+                    setPendingDeleteId(null);
+                  }}
+                  className="basis-full flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-danger)]/60 bg-[var(--workspace-terracotta-tint)]/40 p-2"
+                >
                   <span
                     role="alert"
                     className="flex-1 min-w-[180px] text-[11px] font-medium text-[var(--workspace-danger)]"
@@ -328,14 +356,19 @@ export function TasksScreen({
                     onClick={() => {
                       setPendingDeleteId(null);
                       onDeleteTask(task.id);
+                      taskListRef.current?.focus();
                     }}
                     className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold"
                   >
                     Yes, delete
                   </button>
                   <button
+                    ref={keepDeleteButtonRef}
                     type="button"
-                    onClick={() => setPendingDeleteId(null)}
+                    onClick={() => {
+                      returnFocusTaskIdRef.current = task.id;
+                      setPendingDeleteId(null);
+                    }}
                     className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px]"
                   >
                     Keep
@@ -343,6 +376,10 @@ export function TasksScreen({
                 </div>
               ) : (
                 <button
+                  ref={(element) => {
+                    if (element) deleteTriggerRefs.current.set(task.id, element);
+                    else deleteTriggerRefs.current.delete(task.id);
+                  }}
                   type="button"
                   onClick={() => setPendingDeleteId(task.id)}
                   aria-label={`Delete ${task.title}`}

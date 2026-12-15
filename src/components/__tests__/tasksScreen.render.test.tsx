@@ -103,6 +103,31 @@ describe('Tasks screen', () => {
     expect(onDeleteTask).toHaveBeenCalledWith('open-1');
   });
 
+  it('moves focus into the delete confirmation, and back to Delete on Keep or Escape', () => {
+    renderScreen({ tasks: [task({ id: 'open-1', title: 'Fill water bottles' })] });
+
+    const openConfirm = () => {
+      const deleteButton = screen.getByRole('button', { name: /Delete Fill water bottles/i });
+      deleteButton.focus();
+      fireEvent.click(deleteButton);
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Keep' }));
+      return deleteButton;
+    };
+
+    const deleteButton = openConfirm();
+    fireEvent.click(screen.getByRole('button', { name: 'Keep' }));
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: /Delete Fill water bottles/i })
+    );
+    expect(deleteButton).toBeTruthy();
+
+    openConfirm();
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Keep' }), { key: 'Escape' });
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: /Delete Fill water bottles/i })
+    );
+  });
+
   it('adds one chore when the save is fired twice in the same frame', async () => {
     const { onSaveTask } = renderScreen({ tasks: [] });
 

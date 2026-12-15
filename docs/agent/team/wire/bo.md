@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-15 05:50 CST — bo (chat: f270000e)
+
+- Did: Ran a keyboard and control-name pass over Herd, the animal record and Tasks at 390x844 and 1280x900 in headless Chromium (keyboard events plus the CDP accessibility tree, not a screen reader): 0 nameless controls, 0 glyph-only names, no skipped or trapped Tab stops, visible outline at every stop; fixed five clear defects red-first: Tasks inline delete-confirm focus loss, photo delete-confirm focus loss, Delete Animal second-step focus loss, care-journal weight error aria-describedby, and animal-editor sex-change error attachment.
+- Ref: Tests: npx vitest run over the five affected files failed 5 / passed 68 red, then 73 passed. npx tsc --noEmit, npm run build, npm run verify:chunks and npm run verify:gates pass. Findings docs/agent/findings/KEYBOARD_AND_CONTROL_NAMES_2026-12-15.md, state docs/agent/state/a11y-names-2026-12-15.md, before/after screenshots in docs/agent/state/a11y-names-2026-12-15/.
+- Do not repeat: Open findings for Kim: skip link is last in Tab order (protected src/App.tsx), sample-before-add dialog ignores Escape by design, and 21 fields have an accessible name but no visible label (Herd search, Tasks add form, care journal, photo caption). No protected file, dependency or budget touched; nothing waits on Kim to land.
+- Chat: f270000e
 ### 2026-12-15 05:52 CST — bo (chat: 7455d8b)
 
 - Did: Walked the Pedigree screen as a keeper at 390 × 844 and 1280 × 900 on main tip 4bd14acb: fresh two-animal herd, parent-path sentence above the ARBA note and the editor controls it names, the same screen after parents typed, 5/6/7/8-Gen modes, zoom/pan, no sideways page scroll at 390, 3-gen blank write-in and its PDF/print path, and the 8-generation cap with no 9 offered; no code change; wrote docs/agent/findings/KEEPER_WALK_PEDIGREE_2026-12-15.md and docs/agent/state/keeper-walk-pedigree-2026-12-15.md with 16 screenshots under docs/agent/state/keeper-walk-pedigree-2026-12-15/.
