@@ -65,11 +65,9 @@ by Clear.
 
 ### Tonight's four known defects
 
-Four defects were being fixed in the app. Three are fixed in the build the link serves today, so the
-steps that touch them are `safe`. The fourth, the two-tab late save, is in no build yet, so step 8
-still says `wait` in the table below. A `wait` step is not forbidden: run it if you have time, and if
-it shows the bad behaviour it is a known defect, not a new find. Write it down, say which number it
-is, and do not spend your evening on it.
+All four defects are fixed in the build the link serves today, so every step that touches one is
+`safe`. That includes step 8, the two-tab late save: the build made from `ccf92ccb7` warns the second
+tab instead of replacing the first tab's edit.
 
 1. **A weight typed in kg reads back as lb.** Step 10.
 2. **An export loses the carrier flags, so they drop on a round trip.** Step 5.
@@ -77,12 +75,11 @@ is, and do not spend your evening on it.
 4. **Two tabs on the same animal lose the earlier save without a word.** Step 8.
 
 The build the public preview serves today was made on 2026-12-14 at 23:27 GMT, from tip
-`1762f1b55`. Three of the four fixes are in it: a weight in kg reads back in kg, an import of rows the
-phone already has says so, and the carrier columns survive a backup out and back. The fourth fix,
-the two-tab late save, is in no build yet.
+`1762f1b55`, and holds the weight, the duplicate-import and the carrier-column fixes. The build made
+from `ccf92ccb7` adds the last two-tab path, a one-click save on the profile.
 
-Ten rows are safe on the build the link serves today: 1A, 1B, 2, 3, 4, 5, 6, 7, 9 and 10. One row
-waits for the last fix: 8. The marks hold in both states, the browser and the installed app.
+All eleven rows are safe on the build the link serves from `ccf92ccb7`: 1A, 1B, 2, 3, 4, 5, 6, 7, 8,
+9 and 10. The marks hold in both states, the browser and the installed app.
 
 Read this before you start:
 
@@ -96,7 +93,7 @@ Read this before you start:
 | 5. A carrier flag out and back, then the bloat export | `A` + `B` | **yes, it replaces the workspace** | yes, to keep the file safe | `safe` |
 | 6. Clear the marked rows | `A` + `B` | yes, deletes the stress rows | no | `safe` |
 | 7. Airplane mode | `A` + `B` | no | no | `safe` |
-| 8. Two tabs | `A` + `B` | yes, one of the two saves wins | no | `wait` — defect 4 |
+| 8. Two tabs | `A` + `B` | yes, the later save keeps your typing and says so | no | `safe` |
 | 9. The same file in twice | `A` + `B` | **yes, it replaces the workspace** | no | `safe` |
 | 10. A weight in kg | `A` + `B` | yes, adds a weight | no | `safe` |
 
@@ -441,8 +438,8 @@ Reload, with no network: ................................................
 
 ### Step 8 — The same animal, in two tabs
 
-Today the app has no way to warn you here, and that is defect 4. This step records what happens, so
-Kim can compare it with the fixed build later.
+Defect 4 is fixed: the app warns you here instead of losing the first tab's save. This step checks
+the fix on the phone.
 
 **What to press**
 
@@ -456,14 +453,15 @@ Kim can compare it with the fixed build later.
 **What should happen**
 
 - The second tab shows `Tab One` a moment later, with no reload.
-- Then the two saves: today the later one wins and nothing warns you (that is defect 4). After
-a fixed build the app should warn you, or keep both versions.
+- Then the two saves: the first tab's name stays, and the second tab says the animal changed in
+  another tab. Your typed name is still in the form.
 
 **What bad looks like** (known defect 4)
 
-Today the earlier save is lost without a word: both tabs end on the later save, and nothing asks you
-which one you meant. This is known, and the fix is in no build yet. Do not try to prove the fix. Write
-down which of the two happened: the later save kept silently, or a warning, or both versions kept.
+The second tab saves without a word and the first tab's name is gone. That was defect 4, and a build
+with the fix does not do it: the second tab shows *This animal changed in another tab. Reload to see
+the newer version, then make your change again. Your typed entries are kept.* with **Reload This
+Animal** and **Overwrite With My Edits**. Write down which of the two you saw.
 
 **If it does not, write down**
 
@@ -601,10 +599,9 @@ find about that state, not a flaky step: the browser and the installed app can k
 storage, so the same workspace is not promised across them. The list assumes neither answer; 1B and
 the tick boxes ask the keeper to write down what she sees.
 
-The `safe` and `wait` marks apply in both states and did not change with this split. They were
-re-read on 2026-12-14 against the build the public preview serves, made at 23:27 GMT from tip
-`1762f1b55`: three of the four fixes are in it, so steps 5, 9 and 10 are `safe`, and step 8 still
-waits for the two-tab fix, which is in no build yet.
+The `safe` marks apply in both states and did not change with this split. They were re-read on
+2026-12-14 against the build the public preview serves from `ccf92ccb7`: all four fixes are in it, so
+every row from 1A to 10 is `safe`.
 
 No installed-state pass has been walked: every walk behind this page drove one browser on one
 device, so the split is a correction to the instructions, not a measured result.
@@ -639,20 +636,17 @@ They exist in the page and in the test; the first phone that refuses shows them 
 | 5 | That a carrier flag survives the app's own whole-workspace backup out and back, and that the bloat export and the restore door take a large file on this phone. | `Timestamped Full Backup (.JSON)`, the rabbit's `Confirmed Carrier Of`, then `Restore / Replace (.JSON / .ZIP)` and `Pre-Restore Inspector`. 5B is `Export the bloat workspace`, as `FRIEND_TEST_KIT.md` step 7 words it. |
 | 6 | Clear removes exactly the marked rows and the space comes back. | The `Cleared` panel and `countClearableRows`. |
 | 7 | The service worker serves the app shell offline, after a reload. | Same check as `PRE_RELEASE_DEVICE_VERIFICATION.md` Phase 4. |
-| 8 | Two tabs on the same animal: the second tab catches up, the later save wins silently. | `docs/agent/TWO_TABS.md`, which pins the mechanism in Node tests and has never been driven in two real windows. |
+| 8 | Two tabs on the same animal: the second tab catches up; a second save on the same field stops and says so, and a one-click save keeps the other tab's change. | `docs/agent/findings/TWO_TABS.md`, which pins the mechanism in Node tests and was driven in two tabs of Chromium at 390 on 2026-12-14. |
 | 9 | That an import of rows the phone already has says something, instead of doing nothing quietly. | Defect 3, the import path; the step is the clean case because step 6 leaves the phone empty first. |
 | 10 | That a weight typed in kilograms reads back in kilograms, on the same screen and in the header. | Defect 1, the weight unit path; `Settings` → `Species & Units` → `Default Weight Display Unit` → `Kilograms (Metric)` → `Save Workspace Preferences` sets the workspace unit, the box label `Weight (kg)` follows it, and the read-back is the journal line and the page header. |
 
 ### The `Safe before tonight's fixes?` column
 
-Four defects were being fixed in another chat on 2026-12-14: a weight typed in kg read back as lb, an
-export that drops carrier flags, a duplicate-only import that says nothing, and two tabs that lose the
-earlier save. The build the public preview serves today, made at 23:27 GMT from tip `1762f1b55`, has
-the first three, so steps 5, 9 and 10 are `safe` and only step 8 is `wait`.
-
-`wait` does not mean "do not run it". It means "if it shows the bad behaviour, it is known": Kim's
-evening must not produce a false find. Step 8 carries that mark because the two-tab fix is in no build
-yet; every other row is safe on the build the link serves today. The marks hold in both states.
+Four defects were fixed on 2026-12-14: a weight typed in kg read back as lb, an export that drops
+carrier flags, a duplicate-only import that says nothing, and two tabs that lose the earlier save. The
+build from `1762f1b55` holds the first three and the editor's two-tab warning; `ccf92ccb7` closes the
+last path, a one-click save on the profile. All eleven rows are `safe` on the build the link serves
+from `ccf92ccb7`. The marks hold in both states.
 
 Steps 9 and 10 are new and sit at the end for one reason: numbers 1 to 8 were already referred to by
 number. Neither step changes another step's actions, and no safe step was removed. The only edit to an
