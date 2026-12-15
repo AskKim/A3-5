@@ -9,7 +9,7 @@
  * bench auto-advance queue actually run.
  */
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ReportsScreen } from '../ReportsScreen';
 import { JournalScreen } from '../JournalScreen';
@@ -17,6 +17,7 @@ import { BenchScreen } from '../BenchScreen';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import { downloadTextFile } from '../../utils/webFileActions';
 import { activeDataFrom } from './activeSpeciesDataFixture';
+import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 
 vi.mock('../../utils/webFileActions', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../utils/webFileActions')>()),
@@ -53,7 +54,8 @@ describe('ReportsScreen', () => {
       />
     );
 
-    expect(document.body.textContent).toMatch(/28 reports · Unit:/);
+    expect(document.body.textContent).toMatch(/28 reports · Unit: lbs \/ oz/);
+    expect(document.body.textContent).not.toContain('lbs_oz');
     expect(screen.getAllByText('Rabbit Roster Report').length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole('button', { name: 'Goat' }));
@@ -163,6 +165,51 @@ describe('ReportsScreen', () => {
     expect(filename).toMatch(/\.csv$/);
     expect(mime).toBe('text/csv');
     expect(contents).toContain('Ear Tattoo / ID');
+  });
+
+  it('says so when a CSV download fails, and clears the warning on a later attempt', async () => {
+    vi.mocked(downloadTextFile).mockRejectedValueOnce(new Error('disk full'));
+    render(
+      <ReportsScreen
+        snapshot={snapshot}
+        activeSpeciesName={speciesName}
+        speciesProfiles={snapshot.speciesProfiles}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Download CSV/ }));
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('Could not download CSV');
+    expect(alert.textContent).toContain('disk full');
+
+    fireEvent.click(screen.getByRole('button', { name: /Download CSV/ }));
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+  });
+
+  it('says CSV and Print match the active row search instead of claiming all rows', () => {
+    const small = makeEmptySnapshot({
+      settings: makeSettings(),
+      speciesProfiles: [makeSpeciesProfile('Rabbit')],
+      animals: [
+        makeAnimal('r1', { species: 'Rabbit', name: 'Atlas', sex: 'Male', status: 'Active' }),
+        makeAnimal('r2', { species: 'Rabbit', name: 'Ruby', sex: 'Female', status: 'Active' }),
+      ],
+    });
+    render(
+      <ReportsScreen
+        snapshot={small}
+        activeSpeciesName="Rabbit"
+        speciesProfiles={small.speciesProfiles}
+      />
+    );
+
+    expect(screen.getByText(/CSV & Print include all rows/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Search report rows'), {
+      target: { value: 'Atlas' },
+    });
+    expect(screen.getByLabelText('Search report rows')).toBeTruthy();
+    expect(screen.getByText(/CSV & Print match this search/)).toBeTruthy();
+    expect(screen.queryByText(/CSV & Print include all rows/)).toBeNull();
   });
 
   it('opens an animal from a report row and reports a row search with no hits', () => {

@@ -44,6 +44,7 @@ import {
   isAnimalAvailableForBreeding,
   isSameSpecies,
   SpeciesProfile,
+  WEIGHT_UNIT_OPTIONS,
 } from '../domain/models';
 import { buildReportCatalogForSpecies, ReportIconKey } from '../domain/reportCatalog';
 import {
@@ -99,6 +100,7 @@ export function ReportsScreen({
   const [dateToIso, setDateToIso] = useState<string>('');
   const [subjectAnimalId, setSubjectAnimalId] = useState<string>('');
   const [tableSearch, setTableSearch] = useState<string>('');
+  const [csvError, setCsvError] = useState<string | null>(null);
   const [printPreview, setPrintPreview] = useState<{
     title: string;
     filename: string;
@@ -241,17 +243,20 @@ export function ReportsScreen({
 
   const handleSelectSpecies = (name: string) => {
     setSelectedSpeciesName(name);
+    setCsvError(null);
     onSelectSpecies?.(name);
   };
 
   const handleSelectReport = (reportId: string) => {
     setSelectedReportId(reportId);
     setTableSearch('');
+    setCsvError(null);
     setMobileView('preview');
   };
 
   const handleDownloadCsv = async () => {
     if (!activeReport) return;
+    setCsvError(null);
     const reportForExport =
       tableSearch.trim() && displayedRows.length !== activeReport.rows.length
         ? { ...activeReport, rows: displayedRows }
@@ -260,8 +265,10 @@ export function ReportsScreen({
     const filename = buildReportFileName(reportForExport, 'csv', snapshot.settings.workspaceName);
     try {
       await downloadTextFile(filename, csv, 'text/csv');
-    } catch {
-      // Error surfaced cleanly without unhandled rejection
+    } catch (error) {
+      // The visible alert below is the error report; the failed download must not fail silently.
+      const detail = error instanceof Error && error.message.trim() ? `: ${error.message.trim()}` : '.';
+      setCsvError(`Could not download CSV${detail}`);
     }
   };
 
@@ -304,6 +311,15 @@ export function ReportsScreen({
     setDateToIso(dateFromIso);
   };
 
+  const rawWeightUnit = activeReport?.weightUnit || 'lbs_oz';
+  const weightUnitShortLabel =
+    WEIGHT_UNIT_OPTIONS.find((option) => option.value === rawWeightUnit)?.shortLabel ??
+    rawWeightUnit;
+  const exportScopeNote =
+    activeReport && tableSearch.trim() && displayedRows.length !== activeReport.rows.length
+      ? 'CSV & Print match this search'
+      : 'CSV & Print include all rows';
+
   return (
     <div className="space-y-4">
       {/* Screen Header & Added Species Switcher */}
@@ -324,7 +340,7 @@ export function ReportsScreen({
                   <span className="font-mono tabular-nums">{catalogEntries.length}</span>{' '}
                   <span>reports</span>
                   <span aria-hidden="true"> &middot; </span>
-                  <span>Unit: {activeReport?.weightUnit || 'lbs_oz'}</span>
+                  <span>Unit: {weightUnitShortLabel}</span>
                 </>
               ) : (
                 <>No species added yet &middot; Add a species in Settings to run reports</>
@@ -481,6 +497,22 @@ export function ReportsScreen({
           </div>
         )}
       </header>
+
+      {csvError && (
+        <div
+          role="alert"
+          className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs flex flex-wrap items-center justify-between gap-2"
+        >
+          <span className="font-medium">{csvError}</span>
+          <button
+            type="button"
+            onClick={() => setCsvError(null)}
+            className="min-h-[32px] px-3 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-semibold hover:bg-[var(--workspace-subtle)]"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {/* Main Split Workspace (Desktop) / Switchable Catalog <-> Preview (Mobile) */}
       {selectedSpeciesProfile && activeReport ? (
@@ -847,7 +879,7 @@ export function ReportsScreen({
                     <span className="font-mono tabular-nums font-medium">
                       {displayedRows.length}
                     </span>{' '}
-                    rows (CSV &amp; Print include all rows)
+                    rows ({exportScopeNote})
                   </span>
                   {reportVirtual.windowRange.startIndex > 0 && (
                     <button
