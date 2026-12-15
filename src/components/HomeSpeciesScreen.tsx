@@ -402,6 +402,8 @@ export function HomeSpeciesScreen({
         onRemoveAllSampleData={onRemoveAllSampleData}
         onRemoveSpeciesSampleData={onRemoveSpeciesSampleData}
         onLoadSampleData={onLoadSampleData}
+        // The sample herd's own door, on the first screen: the species card's Open Hub is below it.
+        onOpenSpecies={(speciesName) => onOpenSpecies(speciesName, 'herd')}
       />
 
       <SampleDataNudges

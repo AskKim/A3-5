@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 19:52 CST — bo
+
+- Did: Fixed keeper-walk finding 5 (the sample and import first screens): the sample banner now carries one door, 'Open {species} herd', at y 243, and the import hub brings the chosen section into view so 'Merge (.JSON / .ZIP)' sits at y 392, both measured at 390 x 844 (innerHeight 844 read back); before: sample had only 'Remove sample data' at 243 with 'Open Hub' at 997, import's first door was at 1155; commit 0391d7301; red-first tests in the Home and hub render suites; entry chunk 380,907 B before and after (+379 B SampleDataNotice, +127 B ImportExportHubScreen, +29 B HomeSpeciesScreen); one new label 'Open {species} herd' is a proposal for Kim
+- Ref: Nothing; finding 4 (install hint wording) stays open and is Kim's call
+- Do not repeat: Kim's word on the new sample-banner label, and a re-walk on a keeper build
+
 ### 2026-12-14 19:35 CST — bo
 
 - Did: C1 and B2 of the struggle ledger. verify:wire now fails an entry that quotes a size without its base and its direction, and prints the entries written before the rule as LEGACY lines (28 on this wire, 20 shown); the rule is sizeClaimReport in scripts/lib/teamWire.ts with SIZE_BASE_RULE_DATE 2026-12-15 and six tests. verify:plan-freshness now prints one commands line per open plan (17 plans, 191 rows) and names an open row that quotes a figure with no command beside it by file and line, both as report lines. Seen: a scratch wire copy with one bad entry failed naming bo.md:21 and exited 1; a scratch plan row was named at plan-scratch-bare-figure.yaml:4 and the gate still exited 0; the real wire PASSes with 7 author files and 107 entries; the real plans PASS; tsc 0; audit:docs 0 findings.
