@@ -87,6 +87,11 @@ function speciesKey(name: string): string {
   return name.trim().toLowerCase();
 }
 
+function defaultSpeciesNames(profiles: WorkspaceSnapshot['speciesProfiles']): string[] {
+  const rabbit = profiles.find((sp) => speciesKey(sp.name) === 'rabbit');
+  return [rabbit?.name ?? profiles[0]?.name ?? 'Rabbit'];
+}
+
 export function GettingStartedScreen({
   snapshot,
   errorMessage,
@@ -101,10 +106,9 @@ export function GettingStartedScreen({
   const welcomeBackTriggerRef = useRef<HTMLButtonElement | null>(null);
   const welcomeBackWasOpenRef = useRef(false);
   const [workspaceName, setWorkspaceName] = useState('');
-  const [selected, setSelected] = useState<string[]>(() => {
-    const rabbit = snapshot.speciesProfiles.find((sp) => speciesKey(sp.name) === 'rabbit');
-    return [rabbit?.name ?? snapshot.speciesProfiles[0]?.name ?? 'Rabbit'];
-  });
+  const [selected, setSelected] = useState<string[]>(() =>
+    defaultSpeciesNames(snapshot.speciesProfiles)
+  );
   // Kim's ruling of 2026-12-14 (`docs/agent/team/DECISIONS.md`): encourage the starter herd, because a
   // keeper must test with the sample before their own animals go in. So the sample is the card that
   // opens selected and the card marked Recommended. A device that cannot hold the sample falls back
@@ -243,6 +247,22 @@ export function GettingStartedScreen({
     if (sampleUnmeasurable) setMode((prev) => (prev === 'sample' ? 'empty' : prev));
   }, [sampleUnmeasurable]);
 
+  // Each card offers its default above the fold. The words name the default choice so a keeper sees
+  // what the control accepts; when the sample cannot fit this device, the default is the empty
+  // workspace and the control says so instead of silently choosing it.
+  const defaultMode: 'sample' | 'empty' =
+    sampleOverBudget || sampleUnmeasurable ? 'empty' : 'sample';
+  const acceptDefaultLabel =
+    step === 1
+      ? `Use ${DEFAULT_WORKSPACE_NAME}`
+      : step === 2
+        ? `Use ${defaultSpeciesNames(profiles)[0]}`
+        : defaultMode === 'empty'
+          ? 'Use empty workspace'
+          : 'Use sample herd';
+  const acceptDefaultDisabled =
+    busy || (step === 3 && (estimatesPending || selected.length === 0));
+
   const toggleSpecies = (name: string) => {
     setSelected((prev) => {
       const key = speciesKey(name);
@@ -288,6 +308,26 @@ export function GettingStartedScreen({
     } finally {
       setBusy(false);
     }
+  };
+
+  const acceptCardDefault = () => {
+    if (busy) return;
+    if (step === 1) {
+      // Accept the default name and move on; the species and start cards are untouched.
+      setWorkspaceName('');
+      setStep(2);
+      return;
+    }
+    if (step === 2) {
+      // Accept the default species and move on; the farm name and start mode are untouched.
+      setSelected(defaultSpeciesNames(profiles));
+      setStep(3);
+      return;
+    }
+    if (estimatesPending || selected.length === 0) return;
+    // Accept the default start mode and finish; the farm name and species are untouched.
+    setMode(defaultMode);
+    void finish(defaultMode);
   };
 
   const openSaveFailureWarning = () => {
@@ -380,15 +420,33 @@ export function GettingStartedScreen({
         />
       ) : (
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-6 space-y-4">
-        {step > 1 && (
-          <h2 ref={headingRef} tabIndex={-1} className="font-display text-lg font-semibold focus:outline-none">
-            {stepHeading}
-          </h2>
-        )}
+        <div className="flex items-start justify-between gap-2">
+          {step > 1 ? (
+            <h2
+              ref={headingRef}
+              tabIndex={-1}
+              className="font-display text-lg font-semibold focus:outline-none min-w-0"
+            >
+              {stepHeading}
+            </h2>
+          ) : (
+            <p className="text-xs text-[var(--workspace-muted)] min-w-0">
+              {STEP_ONE_EXPLANATION}
+            </p>
+          )}
+          <button
+            type="button"
+            data-accept-default=""
+            onClick={acceptCardDefault}
+            disabled={acceptDefaultDisabled}
+            className="shrink-0 max-w-[55%] min-h-[44px] inline-flex items-center justify-center rounded-xl border border-[var(--workspace-border)] px-2.5 py-1.5 text-[11px] font-semibold leading-tight text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
+          >
+            {acceptDefaultLabel}
+          </button>
+        </div>
 
         {step === 1 && (
           <div className="space-y-3">
-            <p className="text-xs text-[var(--workspace-muted)]">{STEP_ONE_EXPLANATION}</p>
             <label htmlFor={nameInputId} className="block text-xs font-semibold">
               Name
             </label>

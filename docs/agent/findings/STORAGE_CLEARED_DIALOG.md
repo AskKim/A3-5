@@ -127,6 +127,51 @@ proof):
 [`1280x900-accident-no-backup.png`](../state/welcome-back-2026-12-15/1280x900-accident-no-backup.png).
 Full record: [`docs/agent/state/welcome-back-2026-12-15.md`](../state/welcome-back-2026-12-15.md).
 
+### 2026-12-15 follow-up — accept each Getting Started card's default (commit `57622b115`)
+
+Kim asked on **2026-12-15** that each Getting Started card offer a way to accept its default from
+above the fold, preferably at the top right of the card, so a keeper who is happy with the defaults
+does not have to read and scroll the whole list while optional choices stay visible below.
+
+Before: at 390 × 844 the bottom `Continue` on `Choose your species` sat at **y 1232.5** and the
+bottom `Finish setup` on `Choose how to start` sat at **y 844.28**, both below the 844 fold; at
+1280 × 900 the Species `Continue` sat at **y 1161**, below the 900 fold. The Farm `Continue` was
+above the fold at both widths (y 611 and y 539.5).
+
+After: each card has a top-right 44 px control, measured at **y 402.5** at 390 × 844 and **y 347**
+at 1280 × 900, before every optional input:
+
+- `Name your farm` → `Use My Workspace`: sets the name to the default `My Workspace` (clears a typed
+  name) and moves to Species; species and start mode stay as they were.
+- `Choose your species` → `Use Rabbit`: resets to the default Rabbit only and moves to Records; farm
+  name and start mode stay as they were.
+- `Choose how to start` → `Use sample herd`: sets the sample-herd default and finishes setup; farm
+  name and species stay as they were. When the sample cannot fit this device, the control reads
+  `Use empty workspace`; while the sample count is pending it is disabled.
+
+Every optional choice stays: the name field, all 11 species checkboxes, and all three start-mode
+radios. Browser proof at both widths typed `Copper Creek`, pressed `Use My Workspace`, went Back and
+found the name field empty; chose Goat only, pressed `Use Rabbit`, went Back and found Rabbit checked
+and Goat unchecked; chose the empty mode, pressed `Use sample herd`, and landed on `/` with
+`My Workspace — All Species` and `Workspace ready — sample herds loaded for Rabbit.` Render tests
+were red first (6 failed / 14 passed) then green (20/20); tsc, build, `verify:chunks`,
+`verify:bundle-budget`, `verify:gates`, `verify:audit-budget -- --build` and `audit:docs -- --check`
+pass. On the final merged tree the entry chunk is **379,718 B** (`index-D1OLEa5Q.js`), 1,210 B under
+the unchanged 380,928 B ceiling, 0 B added by this fix (it was 380,092 B on the branch base before
+fresh main's own changes); the Getting Started route chunk grows from **21,382 B** on the branch base
+to **22,171 B** on the final merged tree (our accept-default code adds 710 B; fresh main's
+SETUP-HEADING-STACK-1 change accounts for the rest). No ceiling, budget, gate or deploy file
+changed. The after layout keeps main's one page heading on step 1, with `Use My Workspace` beside the
+step 1 explanation sentence rather than under a second `Name your farm` heading. Headless Chromium at
+390 × 844 and 1280 × 900, **not phone proof**:
+[`390x844-farm.png`](../state/getting-started-defaults-2026-12-15/390x844-farm.png),
+[`390x844-species.png`](../state/getting-started-defaults-2026-12-15/390x844-species.png),
+[`390x844-records.png`](../state/getting-started-defaults-2026-12-15/390x844-records.png),
+[`1280x900-farm.png`](../state/getting-started-defaults-2026-12-15/1280x900-farm.png),
+[`1280x900-species.png`](../state/getting-started-defaults-2026-12-15/1280x900-species.png),
+[`1280x900-records.png`](../state/getting-started-defaults-2026-12-15/1280x900-records.png).
+Full record: [`docs/agent/state/getting-started-defaults-2026-12-15.md`](../state/getting-started-defaults-2026-12-15.md).
+
 ### What each button does
 
 - **Restore Latest OPFS Backup (N animals)** puts the saved vault copy back over the empty database. It is a real restore; we saw it work.
