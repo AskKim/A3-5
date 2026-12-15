@@ -105,6 +105,7 @@ describe('startGoogleCalendarOAuthRedirect', () => {
 
     const scope = target.searchParams.get('scope') || '';
     expect(scope).toContain('https://www.googleapis.com/auth/calendar.events');
+    expect(scope).toContain('https://www.googleapis.com/auth/calendar.events.readonly');
     expect(scope).toContain('https://www.googleapis.com/auth/calendar.calendarlist.readonly');
 
     const pending = JSON.parse(window.sessionStorage.getItem(PENDING_KEY) || '{}');

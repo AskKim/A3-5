@@ -34,6 +34,10 @@ export function ImportCommitSection(props: ImportCommitSectionProps) {
 
   if (!preview) return null;
 
+  // Breedings and care rows in the file. A weight is not one of them, so they only get a clause
+  // when the file brings at least one: a zero here reads as if nothing is coming.
+  const fileRecordCount = preview.breedings.length + preview.careLogs.length;
+
   return (
     <>
           {/* Privacy-Safe ZIP Manifest & Column Header QA Inspector */}
@@ -130,7 +134,7 @@ export function ImportCommitSection(props: ImportCommitSectionProps) {
                   importAndOptimizePhotos && preview.stagedPhotos.length > 0
                     ? `, ${preview.stagedPhotos.length} Optimized Photos`
                     : ''
-                } & ${preview.breedings.length + preview.careLogs.length} Records Into Workspace`}
+                }${fileRecordCount > 0 ? ` & ${fileRecordCount} Records` : ''} Into Workspace`}
           </button>
     </>
   );
