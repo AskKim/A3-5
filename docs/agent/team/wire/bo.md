@@ -21,7 +21,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 ### 2026-12-15 07:09 CST — bo
 
 - Did: Fixed keeper walk findings 1-4 in breeding and kindling red-first on freebuff/99614ed565c9d4b141a43f82: code commit 02379da63 updates a litter's own kits on re-save and excludes them from its tattoo check, refuses a kindling date after today with one sentence, prints the empty-date refusal once beside the field, and adds the doe record's Breeding section with Start a breeding, due date and kindling; docs commit 718a20b52 adds state page docs/agent/state/breeding-kindling-fixes-2026-12-15.md with 390/1280 screenshots and marks the four findings rows fixed.
-- Ref: npx tsc --noEmit, npm run build, npm run verify:chunks and npm run verify:gates all PASS with the 372 KiB budget, ceilings and gates unchanged; 102 focused tests pass; checked in browser at 390x844 and 1280x900; origin/main 62b18768d checks are green, so landing through Merge Train.
+- Ref: npx tsc --noEmit, npm run build, npm run verify:chunks and npm run verify:gates all PASS with the unchanged bundle budget on the keeper build (base `/`), ceilings and gates unchanged; 102 focused tests pass; checked in browser at 390x844 and 1280x900; merged origin/main 82019acdc and re-ran the checks before landing through Merge Train.
 - Do not repeat: Nothing blocks; landing waits on the Merge Train and its post-merge CI.
 
 ### 2026-12-15 07:04 CST — bo (chat: c4912ab)
