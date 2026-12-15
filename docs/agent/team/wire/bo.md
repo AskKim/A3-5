@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-14 19:48 CST — bo
+
+- Did: Settled the dev preview precache count: it is 132, not the 134 the devPreview block recorded and not 133. Lowered devPreview.precacheEntries 134 to 132 in scripts/chunk-budget.json with a precacheEntriesReason, left precacheKiB at 4439 and raised nothing. Rebuilt 8bd4b97f5 (the commit that wrote 134) and it makes 134 entries, so the record was true then; rebuilt origin/main 084655997 and it makes 132. Two entries left: import-export/index.html, excluded by 2a23169d9, and one net entry from the chunk set moving (hidden modules out, new lazy chunks in, deviceCapabilityDetector now two chunks). MEASURING.md's printed ceiling line now shows 132; state page docs/agent/state/precache-count-132-2026-12-15.md.
+- Ref: Commit a765c42af. Proof: npm run verify:bundle-budget dev preview 132 entries / 4397 KiB of the 134 / 4439 ceiling before the edit and of the 132 / 4439 ceiling after, keeper 130 / 4391 of 132 / 4488 both times; npm run build prints precache 130 entries; npx tsc --noEmit clean; npm run verify:gates PASS. No gate, allowlist, prompt, scorecard, deploy file or keep-off entry touched.
+- Do not repeat: Kim: nothing from her for this landing. Two things recorded and not fixed: the build emits deviceCapabilityDetector as two chunks and both are precached; the devPreview chunkCount record (118 against 117 measured) and boot record (29 against 26) still carry slack and were left alone.
+
 ### 2026-12-14 19:22 CST — bo
 
 - Did: Re-read the Storage Stress phone list against the build the preview serves, made 2026-12-15 01:05 GMT from tip 6a825bf7 (entry index-CHZUE22G.js), and merged the earlier step-8 flip from another chat: its ccf92ccb7 covers the one-click save, and 73944561a gives that save a stale tab's pre-write copy as its merge base. Every row is safe; the page names both commits and the served build.
