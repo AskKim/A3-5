@@ -18,12 +18,12 @@ step 1 has. The words, the step order and the three start choices are unchanged.
 reaches a saved record: **Finish setup** → **Register your first animal** → name → **Save Rabbit** →
 `Wizard Walk Rabbit (No ID) saved.` and `Viewing 1–1 of 1`.
 
-The second reported break — wrong header spacing at phone width — did not happen on the current
-`origin/main`. At 390 px the top bar is 56 px tall, the wordmark starts at x 12 and is 143 × 44 px, the
-**Settings** button ends at x 378 and is 91 × 44 px, and both sit 12 px from the screen edge. The
-wizard header starts 20 px below the bar. Nothing overlaps and **Settings** is pressable. At 1280 px
-the same bar is 56 px tall with 24 px gutters, the wordmark at x 24, the primary navigation at x 450
-and **Settings** at x 1147. No fix was made for this break.
+The earlier report's phone-header item was checked on `25d6a97dc` and did not reproduce. At 390 px
+the top bar is 56 px tall, the wordmark starts at x 12 and is 143 × 44 px, the **Settings** button ends
+at x 378 and is 91 × 44 px, and both sit 12 px from the screen edge. The wizard header starts 20 px
+below the bar. Nothing overlaps and **Settings** is pressable. At 1280 px the same bar is 56 px tall
+with 24 px gutters, the wordmark at x 24, the primary navigation at x 450 and **Settings** at x 1147.
+It is closed as not reproduced, not fixed. A later walk can reopen it if it shows on a real phone.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -32,7 +32,7 @@ and **Settings** at x 1147. No fix was made for this break.
 The earlier walk page is
 [`KEEPER_WALK_SETUP_AND_FIRST_ANIMAL_2026-12-14.md`](../findings/KEEPER_WALK_SETUP_AND_FIRST_ANIMAL_2026-12-14.md)
 (Bo, 2026-12-14). It records the step 2 **Continue** as a long scroll down and suggests a sticky action
-row as optional polish; it does not name a header-spacing defect. `git ls-remote --heads origin` has no
+row as optional polish. `git ls-remote --heads origin` has no
 branch with `wizard` or `getting-started` in its name, so there was no report branch to read. Both
 breaks were judged directly on `origin/main` `25d6a97dc`.
 
@@ -65,14 +65,15 @@ heading node: `headingRef.current?.focus()` is a no-op when the same `<h2>` alre
 page kept the previous step's scroll position. At 1280 × 900 the same walk opened step 3 at `scrollY`
 0, header 76, title 101, **Finish setup** 567; the break was phone-only.
 
-### Break 2 — not reproduced
+### Break 2 — checked on `25d6a97dc`, closed as not reproduced
 
 At 390 × 844 the shell header measured 56 px tall, wordmark x 12, y 6, 143 × 44, **Settings** x 287,
 y 6, 91 × 44, with 12 px left and right gutters. The wizard header started at y 76, the title at 101,
 the step list at 229 and the card at 265. At 1280 × 900 the header was 56 px tall, wordmark x 24,
 166 × 44, primary navigation x 450, 384 × 30, **Settings** x 1147, 99 × 38, with 24 px gutters. No
 overlap, no clipping and no unreachable control. The last phone-header fixes are `671a16e5e` (the
-wordmark's 44 px tap area) and `bb541e994` (the phone header controls); this run changed neither.
+wordmark's 44 px tap area) and `bb541e994` (the phone header controls); this run changed neither. It is
+closed as not reproduced, not fixed; a later walk can reopen it if it shows on a real phone.
 
 ### The fix
 
@@ -124,8 +125,9 @@ was touched. The change is in the lazy Getting Started chunk, so the entry chunk
 ### What this does not prove
 
 - No real Android or iPhone, no touch tap, no on-screen keyboard and no screen reader.
-- Break 2 was not reproduced, so it has no fix and no red test; the measurements above are the
-  evidence that the phone header is correct on this tip.
+- Break 2 was checked on `25d6a97dc` and did not reproduce, so it has no fix and no red test; the
+  measurements above are the evidence that the phone header is correct on this tip. It is closed as
+  not reproduced, not fixed; a later walk can reopen it if it shows on a real phone.
 - `verify:coverage` is CI-owned and was not run locally.
 
 ### Branch
