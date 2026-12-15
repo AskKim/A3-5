@@ -394,6 +394,36 @@ describe('SpeciesDashboardScreen chore list', () => {
     expect(handlers.deleteTask).toHaveBeenCalledWith(doneTask.id);
   });
 
+  it('shows a ticked chore done in place with a near-tick confirmation before it leaves the open list', async () => {
+    const handlers = renderHub();
+    handlers.toggleTaskCompleted.mockResolvedValue(true);
+
+    const row = document.getElementById(`pedigree-task-${overdueTask.id}`);
+    if (!row) throw new Error('overdue row missing');
+    fireEvent.click(within(row).getByRole('button', { name: /^Complete / }));
+
+    await waitFor(() => expect(handlers.toggleTaskCompleted).toHaveBeenCalledWith(overdueTask));
+    await waitFor(() =>
+      expect(within(row).getByRole('button', { name: /^Mark / }).getAttribute('aria-pressed')).toBe(
+        'true'
+      )
+    );
+    expect(row.textContent).toContain('Done');
+    expect(within(row).getByRole('button', { name: new RegExp(`Undo ${overdueTask.title}`) })).toBeTruthy();
+    const notice = within(row).getByRole('status');
+    expect(notice.textContent).toContain('Done');
+    expect(notice.textContent).toContain(overdueTask.title);
+    expect(notice.getAttribute('data-notice-tone')).toBe('success');
+    expect(notice.className).not.toMatch(/terracotta|danger/);
+
+    // A filter change re-sorts the list, so the held row may leave the open list now.
+    fireEvent.click(screen.getByRole('button', { name: /^Done \(/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Open \(/ }));
+    await waitFor(() =>
+      expect(document.getElementById(`pedigree-task-${overdueTask.id}`)).toBeNull()
+    );
+  });
+
   it('takes the chore calendar buttons away with the ics-calendar module', () => {
     HIDDEN_MODULES.add('ics-calendar');
     renderHub();
@@ -504,6 +534,7 @@ describe('SpeciesDashboardScreen breeding chore shortcuts', () => {
 
   it('opens the inline birth tray and submits the litter counts', async () => {
     const handlers = renderHub();
+    handlers.completeBreedingTaskWithOutcome.mockResolvedValue(true);
 
     const birthRow = document.getElementById(`pedigree-task-${birthCheckTask.id}`);
     if (!birthRow) throw new Error('birth-check row missing');
@@ -535,7 +566,18 @@ describe('SpeciesDashboardScreen breeding chore shortcuts', () => {
       )
     );
 
-    expect(trayButton.getAttribute('aria-expanded')).toBe('false');
+    expect(within(birthRow).queryByLabelText(/^Live Born/)).toBeNull();
+    expect(within(birthRow).getByRole('button', { name: /^Mark / }).getAttribute('aria-pressed')).toBe(
+      'true'
+    );
+    expect(birthRow.textContent).toContain('Done');
+    const notice = await within(birthRow).findByRole('status');
+    expect(notice.textContent).toContain('Saved');
+    expect(notice.textContent).toContain('6 live');
+    expect(notice.textContent).toContain('1 stillborn');
+    expect(notice.textContent).toContain(breeding.damName);
+    expect(notice.getAttribute('data-notice-tone')).toBe('success');
+    expect(notice.className).not.toMatch(/terracotta|danger/);
   });
 
   it('closes the birth tray without recording when cancelled', () => {

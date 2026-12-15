@@ -69,7 +69,9 @@ import {
 } from '../domain/models';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { useActionNotice } from '../utils/useActionNotice';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
+import { ActionNotice } from './ActionNotice';
 import { BenchQuickAddModal } from './bench/BenchQuickAddModal';
 import { listHerdBreeds } from './herd/herdSelectors';
 
@@ -121,6 +123,7 @@ export function BenchScreen({
   const baseId = useId();
   const weightInputRef = useRef<HTMLInputElement | null>(null);
   const submitLock = useAsyncSubmitLock({ postSettleCooldownMs: 200 });
+  const actionNotice = useActionNotice({ paused: submitLock.isSubmitting });
 
   const weightUnit = useMemo(
     () => resolveSpeciesWeightUnit(speciesProfile, settings),
@@ -147,10 +150,6 @@ export function BenchScreen({
   // Session progress & active bench cursor
   const [activeAnimalId, setActiveAnimalId] = useState<string | null>(null);
   const [loggedSessionMap, setLoggedSessionMap] = useState<Record<string, string[]>>({});
-  const [lastSavedBanner, setLastSavedBanner] = useState<{
-    animalName: string;
-    summary: string[];
-  } | null>(null);
 
   // Per-animal bench input draft
   const [weightInput, setWeightInput] = useState<string>('');
@@ -172,7 +171,7 @@ export function BenchScreen({
     setBreedFilter('');
     setActiveAnimalId(null);
     setLoggedSessionMap({});
-    setLastSavedBanner(null);
+    actionNotice.dismiss();
   });
 
   const sections = useMemo(
@@ -412,17 +411,30 @@ export function BenchScreen({
 
     const locked = await submitLock.runLocked(() => onCommitEntry(draft));
     const result = locked.skipped ? null : locked.value;
-    if (!result || !result.ok) return;
+    if (!result) return;
+    if (!result.ok) {
+      actionNotice.showError(
+        `Could not save the Bench entry for ${currentAnimalName}. Nothing was logged.`
+      );
+      return;
+    }
 
     setLoggedSessionMap((prev) => {
       const existing = prev[currentAnimalId] || [];
       const merged = Array.from(new Set([...existing, ...result.summary]));
       return { ...prev, [currentAnimalId]: merged };
     });
-    setLastSavedBanner({
-      animalName: currentAnimalName,
-      summary: result.summary,
-    });
+    const summaryText =
+      result.summary.length > 0
+        ? result.summary
+            .map((part) =>
+              part === 'Weight' && draft.weightGrams
+                ? `Weight ${formatWeight(draft.weightGrams, weightUnit)}`
+                : part
+            )
+            .join(' · ')
+        : 'entry';
+    actionNotice.showSuccess(`Saved ${summaryText} for ${currentAnimalName}.`);
 
     if (advanceAfter && nextTargetAnimalId) {
       setActiveAnimalId(nextTargetAnimalId);
@@ -505,7 +517,7 @@ export function BenchScreen({
                 type="button"
                 onClick={() => {
                   setLoggedSessionMap({});
-                  setLastSavedBanner(null);
+                  actionNotice.dismiss();
                 }}
                 title="Clear green session checkmarks (saved records remain untouched)"
                 className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
@@ -717,29 +729,6 @@ export function BenchScreen({
           </div>
         </div>
       </section>
-
-      {/* Brief Last-Saved Confirmation Strip */}
-      {lastSavedBanner && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-xl px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2"
-        >
-          <span className="inline-flex items-center gap-2 font-medium">
-            <CheckCircle2 className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-            <span>
-              Logged <strong>{lastSavedBanner.animalName}</strong>: {lastSavedBanner.summary.join(' · ')}
-            </span>
-          </span>
-          <button
-            type="button"
-            onClick={() => setLastSavedBanner(null)}
-            className="text-[11px] underline text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
 
       {/* Empty Queue State */}
       {!activeRow || !activeAnimal ? (
@@ -1255,6 +1244,7 @@ export function BenchScreen({
                 </button>
               </div>
             </div>
+            <ActionNotice notice={actionNotice.notice} onDismiss={actionNotice.dismiss} />
           </form>
         </section>
       )}

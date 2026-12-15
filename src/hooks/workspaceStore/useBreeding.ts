@@ -58,7 +58,7 @@ import { downloadTextFile } from '../../utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { runMutation } from './slicePorts';
 
-export type BreedingTaskCheckoffAction =
+export type BreedingTaskCheckoffAction = (
   | { kind: 'palpated_positive' }
   | { kind: 'missed'; notes?: string }
   | {
@@ -69,7 +69,11 @@ export type BreedingTaskCheckoffAction =
       fosteredCount?: number;
       shiftPostBirthTasks?: boolean;
       notes?: string;
-    };
+    }
+) & {
+  /** The screen shows its own placed notice, so the page-wide banner stays quiet. */
+  suppressStatusMessage?: boolean;
+};
 
 export interface BreedingAdapter {
   saveAnimalsBatch(animals: Animal[]): Promise<void>;
@@ -114,6 +118,8 @@ interface LogBreedingParams {
    * import turns this on, so a chore the keeper already has is linked, never doubled.
    */
   dedupeCascadedTasks?: boolean;
+  /** The screen shows its own placed notice, so the page-wide banner stays quiet. */
+  suppressStatusMessage?: boolean;
 }
 
 interface BreedingOutcomePatch {
@@ -326,13 +332,15 @@ export async function logBreedingAction(
           ? ` Added ${newlyCreatedParents.map((p) => p.name).join(' & ')} (Needs Attention).`
           : '';
 
-      deps.notify(
-        (taskCount > 0
-          ? calendarResultMsg
-            ? `Logged ${resolvedSire.name} × ${resolvedDam.name}, cascaded ${taskCount} chores${calendarResultMsg}`
-            : `Logged ${resolvedSire.name} × ${resolvedDam.name} and cascaded ${taskCount} chores.`
-          : `Logged pairing ${resolvedSire.name} × ${resolvedDam.name}.`) + quickAddNote
-      );
+      if (!params.suppressStatusMessage) {
+        deps.notify(
+          (taskCount > 0
+            ? calendarResultMsg
+              ? `Logged ${resolvedSire.name} × ${resolvedDam.name}, cascaded ${taskCount} chores${calendarResultMsg}`
+              : `Logged ${resolvedSire.name} × ${resolvedDam.name} and cascaded ${taskCount} chores.`
+            : `Logged pairing ${resolvedSire.name} × ${resolvedDam.name}.`) + quickAddNote
+        );
+      }
       return true;
     } catch (err) {
       deps.reportPersistenceFailure('save breeding record', err);
@@ -642,6 +650,9 @@ export async function completeBreedingTaskWithOutcomeAction(
     if (!currentSnapshot) return false;
     const ts = deps.nowIsoUtc();
     const ops: SyncOperation[] = [];
+    const notify = (message: string) => {
+      if (!outcome.suppressStatusMessage) deps.notify(message);
+    };
 
     try {
       const taskRev = deps.nextEntityRev(task.id, task._rev);
@@ -671,7 +682,7 @@ export async function completeBreedingTaskWithOutcomeAction(
       if (!breeding) {
         await deps.recordOutboxOps(ops);
         await deps.reloadFromAdapter();
-        deps.notify('Chore marked complete.');
+        notify('Chore marked complete.');
         return true;
       }
 
@@ -706,7 +717,7 @@ export async function completeBreedingTaskWithOutcomeAction(
         );
         await deps.recordOutboxOps(ops);
         await deps.reloadFromAdapter();
-        deps.notify(`Palpation confirmed positive for ${breeding.damName} × ${breeding.sireName}.`);
+        notify(`Palpation confirmed positive for ${breeding.damName} × ${breeding.sireName}.`);
         return true;
       }
 
@@ -760,7 +771,7 @@ export async function completeBreedingTaskWithOutcomeAction(
         }
         await deps.recordOutboxOps(ops);
         await deps.reloadFromAdapter();
-        deps.notify(
+        notify(
           pendingCleanup.length > 0
             ? `Marked ${breeding.damName} × ${breeding.sireName} Missed and cleared ${pendingCleanup.length} pending chore${pendingCleanup.length === 1 ? '' : 's'}.`
             : `Marked ${breeding.damName} × ${breeding.sireName} Missed.`
@@ -839,7 +850,7 @@ export async function completeBreedingTaskWithOutcomeAction(
 
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
-      deps.notify(
+      notify(
         `Logged ${updatedBreeding.liveCount} live / ${updatedBreeding.stillbornCount} stillborn for ${breeding.damName}` +
           (shiftedCount > 0
             ? ` & shifted ${shiftedCount} post-birth chore${shiftedCount === 1 ? '' : 's'}.`

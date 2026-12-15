@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 725
-- **Reusable Framework (non-content-specific):** 79 (10.9%)
+- **Total Non-Test Source Modules:** 727
+- **Reusable Framework (non-content-specific):** 80 (11.0%)
   - Engine Foundation (`src/engine/`): 43
   - Non-Content Features (`src/features/`): 22
-  - Reusable Utilities (`src/utils/`): 14
-- **Content-Specific Modules:** 646 (89.1%)
+  - Reusable Utilities (`src/utils/`): 15
+- **Content-Specific Modules:** 647 (89.0%)
   - Domain Engines (`src/domain/`): 170
   - App Composition & Configs (`src/app/`): 54
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 67
-  - UI Screens & Modals (`src/components/`): 301
+  - UI Screens & Modals (`src/components/`): 302
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -32,7 +32,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (79)
+## 1. Reusable Framework / Non-Content-Specific Modules (80)
 
 ### Engine Foundation (`src/engine/`, `@engine/*`) (43)
 
@@ -109,7 +109,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/features/reminders/reminderSchedule.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/viewport/zoomFocalPoint.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 
-### Reusable Content-Free UI & Runtime Utilities (`src/utils/`) (14)
+### Reusable Content-Free UI & Runtime Utilities (`src/utils/`) (15)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -122,6 +122,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/utils/perfTiming.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/staleShell.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/useAccessibleDialog.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
+| `src/utils/useActionNotice.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/useAsyncSubmitLock.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/useSpeciesReset.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/useVirtualWindow.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
@@ -130,7 +131,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (646)
+## 2. Content-Specific Modules (647)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (170)
 
@@ -497,11 +498,12 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (301)
+### Content-Specific UI Screens & Modals (`src/components/`) (302)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
 | `src/components/AboutModal.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/ActionNotice.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ActiveSpeciesSwitcher.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/AdminBuildStamp.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/AdminScreen.tsx` | Content-specific React screen, panel, or modal component. |
