@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Last-Edited Timestamp:** 2026-12-15
 **Branch:** `fix/bcs-old-scores-2026-12-15`
-**Base:** fresh `origin/main` at `0ed1689d3` (landed merge `6b8823d24`)
+**Base:** fresh `origin/main` at `0ed1689d3` (landed merge `6b8823d24`); merged fresh `origin/main` `8337803af` before landing
 **Finding row:** C22 in [`FRIEND_READY_FLOOR.md`](./FRIEND_READY_FLOOR.md) (beside C20, the body-condition two-scale row)
 
 ## PART 1 — FOR HUMANS
@@ -64,7 +64,7 @@ Checked and not a score display: pedigree `.HTM` / PDF and binder do not print a
 
 ### After browser proof (built app, 390 × 844 and 1280 × 900)
 
-Built app served fresh on the chat preview at 390 × 844 and 1280 × 900 with the new bundle (screenshots on `index-DDmtPeJj.js`; the final keeper build `index-DwqMOOKv.js`, 379,526 B, was rechecked after clearing the SW cache and showed the same old/new readings persisted). To load old data the same way a keeper would, the workspace backup was restored with one untagged `Health Score / BCS` log (score `3`, title `Body Condition Score (3)`, no `bodyConditionScale`):
+Built app served fresh on the chat preview at 390 × 844 and 1280 × 900 with the new bundle (screenshots on `index-DDmtPeJj.js`; the final keeper build, 379,526 B, was rechecked after clearing the SW cache and showed the same old/new readings persisted). To load old data the same way a keeper would, the workspace backup was restored with one untagged `Health Score / BCS` log (score `3`, title `Body Condition Score (3)`, no `bodyConditionScale`):
 
 - **Old score loaded:** animal record showed `Body Condition Score (3/5)` / `Nov 10, 2026 · Health Score / BCS · BCS 3/5`, with the quiet line `Saved on the old 1–5 scale. Enter a new score to move it to 1–9.`; Bench showed `Latest: 3/5 (Nov 10, 2026)` with the quiet line and queue row `Doe · 10 lb 8 oz · BCS 3/5`. No screen showed `3/9` for it.
 - **New score saved through the animal record form:** entered `7` on `Dec 15, 2026` with summary `Current 1–9 condition check`; record then showed the new row as `Dec 15, 2026 · Health Score / BCS · BCS 7/9` beside the untouched old `Nov 10, 2026 · Health Score / BCS · BCS 3/5` row with its quiet line; Bench showed `Latest: 7/9 (Dec 15, 2026)` and queue row `Doe · 10 lb 8 oz · BCS 7/9`, with no quiet line beside the new latest score.
@@ -93,7 +93,7 @@ Before any source change, the new/modified tests were run and failed: **8 files,
 
 ### Room
 
-Keeper entry before: **379,477 B** (1,451 B room under the existing ceiling). After: **379,526 B** (`dist/assets/index-DwqMOOKv.js`), growth **+49 B**, remaining room **1,402 B**. No ceiling, budget, gate or deploy file was touched. `verify:chunks`, `verify:bundle-budget`, `verify:dual-audience`, `verify:agent-doc-links` and `verify:licence` all pass.
+Keeper entry before: **379,477 B** (1,451 B room under the existing ceiling). After: **379,526 B** (final merged keeper build `dist/assets/index-XRHfVV9k.js`), growth **+49 B**, remaining room **1,402 B**. No ceiling, budget, gate or deploy file was touched. `verify:chunks`, `verify:bundle-budget`, `verify:dual-audience`, `verify:agent-doc-links` and `verify:licence` all pass.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -113,5 +113,5 @@ Keeper entry before: **379,477 B** (1,451 B room under the existing ceiling). Af
 ### Proof commands
 
 - Red-first targeted vitest run: `RED_EXIT:1`, `Test Files 8 failed (8)`, `Tests 16 failed | 136 passed (152)` (one file had an extra test added before the final run).
-- Green targeted run: all 9 files / 157 tests passed (the 8 red-first files plus `reportsPhase1.test.ts`); `npx tsc --noEmit` exit 0; `npm run build` exit 0.
+- Green targeted run: all 9 files / 158 tests passed on the merged tree (the 8 red-first files plus `reportsPhase1.test.ts`); `npx tsc --noEmit` exit 0; `npm run build` exit 0.
 - Browser proof run on the built app at `https://pv-9d193ec95c1d-agent37-7c2b582a-2777-4cce-bad2-77f8fc281b9c.freebuff.site` after clearing the old service worker cache and loading the new bundle.
