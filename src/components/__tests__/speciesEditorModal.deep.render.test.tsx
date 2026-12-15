@@ -237,6 +237,20 @@ describe('SpeciesEditorModal editing', () => {
     expect(field(/Livestock \/ Species Name/).disabled).toBe(true);
   });
 
+  it('keeps stillborn records off by default for Rabbit and saves the species opt-in', async () => {
+    const rabbit = makeSpeciesProfile('Rabbit');
+    const { onSave } = renderModal({ initialProfile: rabbit, existingNames: ['Rabbit', 'Sheep'] });
+    const checkbox = screen.getByRole('checkbox', {
+      name: /Create a record for each stillborn kit/i,
+    }) as HTMLInputElement;
+    expect(checkbox.checked).toBe(false);
+
+    fireEvent.click(checkbox);
+    submitForm();
+    await vi.waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0].recordStillbornOffspring).toBe(true);
+  });
+
   it('keeps the modal open when the save is refused', async () => {
     const onSave = vi.fn(async (_profile: SaveProfile): Promise<boolean> => false);
     const { onClose } = renderModal({ onSave });
