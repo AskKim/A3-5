@@ -73,6 +73,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
     herdById,
     idLabels,
     includeArchivedParents,
+    kindlingKitsResultByBreedingId,
     ledgerQuery,
     ledgerStatusFilter,
     litterTattooConflicts,
@@ -90,6 +91,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
     outConflictError,
     outExistingLitterKitCount,
     outFostered,
+    outKitInheritance,
     outLive,
     outMilestones,
     outNotes,
@@ -324,6 +326,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
         breedingVirtual={breedingVirtual}
         breedings={breedings}
         filteredBreedings={filteredBreedings}
+        kindlingKitsResultByBreedingId={kindlingKitsResultByBreedingId}
         ledgerQuery={ledgerQuery}
         ledgerStatusFilter={ledgerStatusFilter}
         notes={notes}
@@ -355,10 +358,12 @@ export function BreedingScreen(props: BreedingScreenProps) {
         idLabels={idLabels}
         litterTattooConflicts={litterTattooConflicts}
         notes={notes}
+        onGoToHerd={props.onGoToHerd}
         outBirthIso={outBirthIso}
         outConflictError={outConflictError}
         outExistingLitterKitCount={outExistingLitterKitCount}
         outFostered={outFostered}
+        outKitInheritance={outKitInheritance}
         outLive={outLive}
         outMilestones={outMilestones}
         outNotes={outNotes}

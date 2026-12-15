@@ -133,7 +133,7 @@ describe('SpeciesEditorModal creation', () => {
     fireEvent.change(field(/Livestock \/ Species Name/), { target: { value: 'rabbit' } });
     submitForm();
     expect(screen.getByRole('alert').textContent).toMatch(
-      /"rabbit" is already configured in your workspace/
+      /"rabbit" is already set up in this app/
     );
     expect(onSave).not.toHaveBeenCalled();
   });
@@ -235,6 +235,20 @@ describe('SpeciesEditorModal editing', () => {
       existingNames: ['Rabbit', 'Sheep'],
     });
     expect(field(/Livestock \/ Species Name/).disabled).toBe(true);
+  });
+
+  it('keeps stillborn records off by default for Rabbit and saves the species opt-in', async () => {
+    const rabbit = makeSpeciesProfile('Rabbit');
+    const { onSave } = renderModal({ initialProfile: rabbit, existingNames: ['Rabbit', 'Sheep'] });
+    const checkbox = screen.getByRole('checkbox', {
+      name: /Create a record for each stillborn kit/i,
+    }) as HTMLInputElement;
+    expect(checkbox.checked).toBe(false);
+
+    fireEvent.click(checkbox);
+    submitForm();
+    await vi.waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0].recordStillbornOffspring).toBe(true);
   });
 
   it('keeps the modal open when the save is refused', async () => {
@@ -353,7 +367,7 @@ describe('SpeciesEditorModal empty-species removal', () => {
       recordCount: 0,
     });
     expect(
-      screen.getByText(/At least one species must remain in your workspace/)
+      screen.getByText(/At least one species must stay in this app/)
     ).toBeTruthy();
   });
 });

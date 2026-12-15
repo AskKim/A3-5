@@ -986,6 +986,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                   cardClass={cardClass}
                   index={index}
                   speciesProfile={speciesProfile}
+                  animals={animals}
                   activeGestations={activeGestations}
                   hasAnyBreedings={breedings.length > 0}
                   stalePostBirthByBreedingId={stalePostBirthByBreedingId}

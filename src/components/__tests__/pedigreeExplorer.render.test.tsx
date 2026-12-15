@@ -358,6 +358,24 @@ describe('PedigreeScreen subject navigation', () => {
 });
 
 describe('PedigreeScreen lazy Gen 4+ branches', () => {
+  it('PEDIGREE-PREVIEW-1 warns before folded generations load and says how many are folded away', () => {
+    renderPedigree({ generations: 6 });
+
+    const cue = screen.getByText(/More generations load on demand/);
+    expect(cue.textContent).toContain('112 cards are folded away in 8 branches');
+    expect(cue.textContent).toContain('Tap a + button to load them');
+  });
+
+  it('PEDIGREE-PREVIEW-1 labels the grey cards so they read as design', () => {
+    renderPedigree({ generations: 6 });
+
+    const legend = screen.getByRole('note', { name: 'Pedigree card legend' });
+    expect(legend.textContent).toContain('Unknown ancestor');
+    expect(legend.textContent).toContain('no parent recorded yet');
+    expect(legend.textContent).toContain('Dimmed unique ancestor');
+    expect(legend.textContent).toContain('spotlight repeated linebred ancestors');
+  });
+
   it('probes the Gen-3 ancestors and expands their branch on demand', async () => {
     const handlers = renderPedigree({ generations: 4 });
 

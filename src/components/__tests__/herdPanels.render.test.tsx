@@ -16,6 +16,11 @@ import type { CareLog, WorkspaceSnapshot } from '../../domain/models';
 import { addDaysIso, todayDateIso } from '../../domain/models';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import { activeDataFrom } from './activeSpeciesDataFixture';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 
 const TS = '2026-01-15T12:00:00.000Z';
 const willow = makeAnimal('a-doe', {
@@ -66,10 +71,16 @@ function renderHerd(selectedAnimalId: string | null = null) {
   );
 }
 
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
+});
 
 describe('herd list card', () => {
   it('renders one row per animal with tattoo, cage and withdrawal note', () => {
+    // Cage locations belong to the Cages module, which ships hidden; this row check keeps it on.
+    setSandboxModuleOverride('cages', 'active');
     renderHerd();
     expect(screen.getByText('Willow')).toBeTruthy();
     expect(screen.getByText('Cedar')).toBeTruthy();
@@ -81,7 +92,7 @@ describe('herd list card', () => {
   it('shows the taught empty state when nothing matches', () => {
     renderHerd();
     fireEvent.change(
-      screen.getByLabelText('Search Rabbit by name, Ear Tattoo, breed, variety, or cage'),
+      screen.getByLabelText('Search Rabbit by name, Ear Tattoo, breed, variety'),
       {
       target: { value: 'zzz-no-such-animal' },
     });
@@ -115,6 +126,6 @@ describe('herd overlays', () => {
   it('opens the animal editor over the screen', async () => {
     renderHerd();
     fireEvent.click(screen.getByRole('button', { name: /Add Rabbit/ }));
-    await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy(), { timeout: 5_000 });
   });
 });

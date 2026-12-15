@@ -14,9 +14,11 @@ import { GripVertical, Loader2, Pencil, RefreshCw } from 'lucide-react';
 import {
   formatBreedingStatusForSpecies,
   formatReadableDate,
+  type Animal,
   type BreedingRecord,
   type SpeciesProfile,
 } from '../../domain/models';
+import { listBreedingLitterKits } from '../../domain/animalConflicts';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 
@@ -26,6 +28,7 @@ export interface SpeciesBreedingsBlockProps {
   cardClass: string;
   index: number;
   speciesProfile: SpeciesProfile;
+  animals: Animal[];
   activeGestations: BreedingRecord[];
   hasAnyBreedings: boolean;
   stalePostBirthByBreedingId: Map<string, number>;
@@ -42,6 +45,7 @@ export function SpeciesBreedingsBlock({
   cardClass,
   index,
   speciesProfile,
+  animals,
   activeGestations,
   hasAnyBreedings,
   stalePostBirthByBreedingId,
@@ -102,6 +106,7 @@ export function SpeciesBreedingsBlock({
           {activeGestations.map((b) => {
             const staleCount = stalePostBirthByBreedingId.get(b.id) ?? 0;
             const pairingLabel = formatPairingLabel(b.damName, b.sireName);
+            const kitCount = listBreedingLitterKits(b, animals).length;
             return (
               <div key={b.id} className="py-3.5 first:pt-1 last:pb-1 space-y-1.5">
                 <button
@@ -128,6 +133,9 @@ export function SpeciesBreedingsBlock({
                         )}`}
                     {b.liveCount > 0
                       ? ` · ${b.liveCount} live ${speciesProfile.offspringLabel}s`
+                      : ''}
+                    {kitCount > 0
+                      ? ` · ${kitCount} ${speciesProfile.offspringLabel.toLowerCase()}s in the herd`
                       : ''}
                     {b.palpationResult
                       ? ` · Palpation: ${b.palpationResult}${

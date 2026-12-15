@@ -132,19 +132,43 @@ describe('browser history guards', () => {
 });
 
 describe('pedigree depth persistence', () => {
-  it('persists a depth of six or fewer and leaves seven to the current view', async () => {
-    const { view } = await bootStore();
-
-    await act(async () => {
-      view.result.current.setPedigreeGenerations(5);
+  it('PEDIGREE-PREVIEW-1 opens at four, remembers the chosen preview depth, and leaves the document default alone', async () => {
+    const base = makeCompactSampleSnapshot();
+    const adapter = createMemoryStorageAdapter({
+      ...base,
+      settings: { ...base.settings, defaultGenerations: 6 },
     });
-    await waitFor(() => expect(view.result.current.snapshot!.settings.defaultGenerations).toBe(5));
+    const view = renderHook(() => useWorkspaceStore({ storageAdapter: adapter }));
+    await waitFor(() => expect(view.result.current.isLoading).toBe(false), { timeout: 10_000 });
+
+    expect(view.result.current.pedigreeGenerations).toBe(4);
 
     await act(async () => {
       view.result.current.setPedigreeGenerations(7);
     });
-    await waitFor(() => expect(view.result.current.pedigreeGenerations).toBe(7));
-    expect(view.result.current.snapshot!.settings.defaultGenerations).toBe(5);
+    await waitFor(() =>
+      expect(view.result.current.snapshot!.settings.pedigreePreviewGenerations).toBe(7)
+    );
+    expect(view.result.current.snapshot!.settings.defaultGenerations).toBe(6);
+
+    await act(async () => {
+      view.result.current.setPedigreeGenerations(4);
+    });
+    await waitFor(() =>
+      expect(view.result.current.snapshot!.settings.pedigreePreviewGenerations).toBe(4)
+    );
+  });
+
+  it('opens at the keeper\'s last chosen preview depth when the workspace remembers one', async () => {
+    const base = makeCompactSampleSnapshot();
+    const adapter = createMemoryStorageAdapter({
+      ...base,
+      settings: { ...base.settings, pedigreePreviewGenerations: 7 },
+    });
+    const view = renderHook(() => useWorkspaceStore({ storageAdapter: adapter }));
+    await waitFor(() => expect(view.result.current.isLoading).toBe(false), { timeout: 10_000 });
+
+    expect(view.result.current.pedigreeGenerations).toBe(7);
   });
 });
 

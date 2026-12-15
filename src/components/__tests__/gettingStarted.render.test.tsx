@@ -9,7 +9,11 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildEmptyShellSnapshot } from '../../domain/models';
-import { GettingStartedScreen, type GettingStartedChoice } from '../GettingStartedScreen';
+import {
+  FIRST_RUN_CLEAR_NOTICE,
+  GettingStartedScreen,
+  type GettingStartedChoice,
+} from '../GettingStartedScreen';
 
 type CompleteFn = (choice: GettingStartedChoice) => void | Promise<void>;
 
@@ -57,7 +61,7 @@ describe('GettingStartedScreen', () => {
     expect(screen.getByLabelText(/^Name$/i)).toBeTruthy();
     expect(screen.queryByText('Workspace Name')).toBeNull();
     expect(screen.queryByText(/1\. Workspace name/)).toBeNull();
-    expect(screen.getByText(/1\. Workspace$/)).toBeTruthy();
+    expect(screen.getByText(/1\. Farm$/)).toBeTruthy();
   });
 
   it('starts with an empty workspace-name field, not a pre-filled sample name', () => {
@@ -65,6 +69,17 @@ describe('GettingStartedScreen', () => {
     const input = screen.getByLabelText(/^Name$/i) as HTMLInputElement;
     expect(input.value).toBe('');
     expect(screen.queryByDisplayValue('Copper Creek')).toBeNull();
+  });
+
+  it('says once on the first screen what a browser clear means and never promises a backup exists', () => {
+    renderScreen();
+    expect(screen.getAllByText(FIRST_RUN_CLEAR_NOTICE)).toHaveLength(1);
+    expect(FIRST_RUN_CLEAR_NOTICE).toContain(
+      "your records on this device are gone"
+    );
+    expect(FIRST_RUN_CLEAR_NOTICE).toContain(
+      "only from a backup you exported and saved outside this browser"
+    );
   });
 
   // DEFECT "STEP OPENS AT THE BOTTOM": on a phone, pressing Continue at the bottom of the

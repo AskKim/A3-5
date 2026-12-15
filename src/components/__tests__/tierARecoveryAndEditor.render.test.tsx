@@ -164,7 +164,7 @@ describe('WipedStorageRecoveryModal', () => {
     expect(screen.queryByText(/Willow Warrening/)).toBeNull();
     expect(screen.queryByText(/20000/)).toBeNull();
     expect(screen.getByRole('button', { name: /Upload Backup File/i })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Start Over with an Empty Workspace/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Start Over with an Empty App/i })).toBeTruthy();
   });
 
   it('surfaces a restore failure as an alert instead of silently closing', async () => {
@@ -276,7 +276,7 @@ describe('WipedStorageRecoveryModal', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Start Over with an Empty Workspace/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Start Over with an Empty App/i }));
     expect(onStartOverEmpty).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: /Confirm Start Over Empty/i }));
     await waitFor(() => expect(onStartOverEmpty).toHaveBeenCalledTimes(1));
@@ -439,7 +439,7 @@ describe('WipedStorageRecoveryModal', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Start Over with an Empty Workspace/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Start Over with an Empty App/i }));
     fireEvent.click(screen.getByRole('button', { name: /Confirm Start Over Empty/i }));
 
     await waitFor(() =>

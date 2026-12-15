@@ -26,7 +26,7 @@ import type {
   SpeciesProfile,
 } from '../../domain/models';
 import { formatReadableDate, todayDateIso } from '../../domain/models';
-import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
+import { makeAnimal, makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 
 // `feed`, `shows` and `healthReference` are switched off in the shipped build; these cases exercise
 // the cards they add to the hub, so the module switches are forced on here.
@@ -263,6 +263,39 @@ describe('SpeciesDashboardScreen module blocks', () => {
       `Reorder ${species.name} Feed & Lot Ledger block`,
       'Reorder Shows & Events block',
     ]);
+  });
+
+  it('shows the kit count on the hub pairing row', () => {
+    const kindledAtHub: BreedingRecord = {
+      ...breeding,
+      id: 'breed-kits-hub',
+      status: 'Born',
+      actualBirthDateIso: '2026-11-15',
+      liveCount: 4,
+      offspringCreated: true,
+    };
+    const kits = [1, 2, 3, 4].map((n) =>
+      makeAnimal(`hub-kit-${n}`, {
+        name: `Hub Kit #${n}`,
+        tattoo: `HK-${n}`,
+        species: species.name,
+        status: 'Kit',
+        birthDateIso: '2026-11-15',
+        sireId: sire.id,
+        damId: dam.id,
+        notes: `Auto-registered from ${sire.name} × ${dam.name} litter.`,
+      })
+    );
+    renderHub({
+      activeData: {
+        ...baseActiveData,
+        animals: [...baseActiveData.animals, ...kits],
+        herdById: new Map([...baseActiveData.herdById, ...kits.map((kit) => [kit.id, kit] as const)]),
+        breedings: [kindledAtHub],
+      },
+    });
+
+    expect(screen.getByText(/4 kits in the herd/)).toBeTruthy();
   });
 
   it('renders blocks in the stored order and exposes the arrow reorder controls', () => {
@@ -805,7 +838,7 @@ describe('SpeciesDashboardScreen empty species', () => {
       },
     });
 
-    expect(screen.getByText(`${species.name} Workspace Hub is Ready`)).toBeTruthy();
+    expect(screen.getByText(`${species.name} Hub is Ready`)).toBeTruthy();
     expect(screen.getAllByText(/Register First/).length).toBeGreaterThan(0);
     fireEvent.click(screen.getAllByRole('button', { name: 'Add sample data' })[0]);
     expect(handlers.seedSpeciesSampleData).toHaveBeenCalledWith(species.name);

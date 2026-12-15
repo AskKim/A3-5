@@ -5,13 +5,13 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 731
+- **Total Non-Test Source Modules:** 732
 - **Reusable Framework (non-content-specific):** 81 (11.1%)
   - Engine Foundation (`src/engine/`): 43
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 16
-- **Content-Specific Modules:** 650 (88.9%)
-  - Domain Engines (`src/domain/`): 170
+- **Content-Specific Modules:** 651 (88.9%)
+  - Domain Engines (`src/domain/`): 171
   - App Composition & Configs (`src/app/`): 54
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
@@ -132,9 +132,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (650)
+## 2. Content-Specific Modules (651)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (170)
+### Domain Engines & Compatibility Facades (`src/domain/`) (171)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -288,6 +288,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/snapshotChecksum.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/speciesMemo.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/speciesMigration.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/speciesRecordBreakdown.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/stockSheetPrint.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/storageStress.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/suggestionsBacklog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

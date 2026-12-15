@@ -422,10 +422,10 @@ describe('restore preview and commit', () => {
     fireEvent.change(firstFileInput(), { target: { files: [file] } });
 
     const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
-    expect(region.textContent).toMatch(/Merge Into Current Workspace/);
+    expect(region.textContent).toMatch(/Merge Into Current App Data/);
     expect(region.textContent).toMatch(/Will add/);
 
-    fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into Workspace/i }));
+    fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into App Data/i }));
 
     await waitFor(() => expect(onImportJson).toHaveBeenCalledWith(expect.any(String), 'merge'));
     expect((await screen.findByRole('status')).textContent).toMatch(/Merged JSON backup/);
@@ -485,14 +485,14 @@ describe('restore preview and commit', () => {
     fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
 
     const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
-    expect(region.textContent).toMatch(/Replace Current Workspace/);
+    expect(region.textContent).toMatch(/Replace Current App Data/);
     expect(region.textContent).toMatch(/6\s+existing local animal\(s\) are not in this backup/);
     expect(region.textContent).toMatch(/A safety backup of your current workspace is saved first/);
     // Nothing is written before the keeper presses the confirm button.
     expect(onImportJson).not.toHaveBeenCalled();
 
     fireEvent.click(
-      within(region).getByRole('button', { name: /Confirm & Replace Workspace Data/i })
+      within(region).getByRole('button', { name: /Confirm & Replace App Data/i })
     );
 
     await waitFor(() => expect(onImportJson).toHaveBeenCalledWith(expect.any(String), 'replace'));
@@ -552,7 +552,7 @@ describe('restore preview and commit', () => {
     fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
 
     const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
-    expect(region.textContent).toMatch(/Replace Current Workspace/);
+    expect(region.textContent).toMatch(/Replace Current App Data/);
     expect(region.textContent).not.toMatch(/A safety backup of your current workspace is saved first/);
     expect(onImportJson).not.toHaveBeenCalled();
   });
@@ -575,7 +575,7 @@ describe('restore preview and commit', () => {
       /"future-backup\.json" was written by a newer version of the app \(schema v99; this build reads up to v6\)\./
     );
     expect(alert.textContent).toMatch(/Update the app, then open the file again\./);
-    expect(alert.textContent).toMatch(/Nothing in your workspace was changed\./);
+    expect(alert.textContent).toMatch(/Nothing in your records was changed\./);
     expect(alert.textContent).not.toMatch(/could not be read as a backup/);
     // No preview stands, so there is nothing to confirm, and no write was attempted.
     expect(
@@ -599,7 +599,7 @@ describe('restore preview and commit', () => {
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toMatch(/"old-backup\.json" was written by an older version of the app/);
     expect(alert.textContent).toMatch(/no upgrade path/);
-    expect(alert.textContent).toMatch(/Nothing in your workspace was changed\./);
+    expect(alert.textContent).toMatch(/Nothing in your records was changed\./);
     expect(alert.textContent).toMatch(/Pick another backup\./);
     expect(alert.textContent).not.toMatch(/could not be read as a backup/);
     expect(onImportJson).not.toHaveBeenCalled();
@@ -650,7 +650,7 @@ describe('restore preview and commit', () => {
         name: /Pre-Restore Archive Inspector/i,
       });
       const confirm = within(region).getByRole('button', {
-        name: /Confirm & Replace Workspace Data/i,
+        name: /Confirm & Replace App Data/i,
       });
       // The confirm row is scrolled into view when the preview opens: at 390 it sat below the fold.
       await waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
@@ -704,7 +704,7 @@ describe('restore preview and commit', () => {
     fireEvent.change(firstFileInput(), { target: { files: [file] } });
 
     const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
-    fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into Workspace/i }));
+    fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into App Data/i }));
 
     // The note must be committed while the write is still pending: this assertion runs before the
     // import promise resolves, so a note that only appears afterwards would fail it.
@@ -728,7 +728,7 @@ describe('restore preview and commit', () => {
 
     const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
     const replaceButton = within(region).queryByRole('button', {
-      name: /Confirm & Replace Workspace Data/i,
+      name: /Confirm & Replace App Data/i,
     });
     if (replaceButton) {
       fireEvent.click(replaceButton);
@@ -736,7 +736,7 @@ describe('restore preview and commit', () => {
         expect(onImportBackupArchive).toHaveBeenCalledWith(expect.any(Uint8Array), 'pedigree-archive.zip', 'replace')
       );
     } else {
-      fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into Workspace/i }));
+      fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into App Data/i }));
       await waitFor(() =>
         expect(onImportBackupArchive).toHaveBeenCalledWith(expect.any(Uint8Array), 'pedigree-archive.zip', 'merge')
       );
@@ -763,7 +763,7 @@ describe('restore preview and commit', () => {
     fireEvent.click(screen.getByRole('button', { name: /Decrypt & Inspect/i }));
 
     const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
-    fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into Workspace/i }));
+    fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into App Data/i }));
 
     await waitFor(() => expect(onImportJson).toHaveBeenCalledWith(plaintext, 'merge'));
     expect((await screen.findByRole('status')).textContent).toMatch(/Merged JSON backup/);
@@ -797,7 +797,7 @@ describe('restore preview and commit', () => {
 
     const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
     expect(region.textContent).toMatch(/Photos-Only Archive/i);
-    fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into Workspace/i }));
+    fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into App Data/i }));
 
     await waitFor(() =>
       expect(onImportBackupArchive).toHaveBeenCalledWith(
@@ -827,7 +827,7 @@ describe('restore preview and commit', () => {
 
     const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
     expect(region.textContent).toMatch(/herd\.sqlite/);
-    fireEvent.click(within(region).getByRole('button', { name: /Confirm & Replace Workspace Data/i }));
+    fireEvent.click(within(region).getByRole('button', { name: /Confirm & Replace App Data/i }));
 
     await waitFor(() => expect(onImportSqliteBytes).toHaveBeenCalledWith(sqliteBytes));
     expect((await screen.findByRole('status')).textContent).toMatch(/Restored SQLite database/);

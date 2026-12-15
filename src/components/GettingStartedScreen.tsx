@@ -65,7 +65,14 @@ interface SampleEstimate {
 // DEFECT "DUPLICATE LABEL": step 1 repeated the field's own words — the step read "Workspace name"
 // and the input under the "Name your workspace" heading was labelled "Workspace Name" as well. The
 // step now names the stage and the field keeps the shortest honest label, so no word is printed twice.
-const STEP_LABELS = ['Workspace', 'Species', 'Records'] as const;
+const STEP_LABELS = ['Farm', 'Species', 'Records'] as const;
+
+/**
+ * The one plain sentence a keeper sees on the first screen when their browser data has been
+ * cleared. It never promises recovery and never claims a backup exists.
+ */
+export const FIRST_RUN_CLEAR_NOTICE =
+  "If the browser cleared this site's data, your records on this device are gone, and you can load them back only from a backup you exported and saved outside this browser.";
 
 function speciesKey(name: string): string {
   return name.trim().toLowerCase();
@@ -270,7 +277,7 @@ export function GettingStartedScreen({
     banner.focus();
   };
 
-  const stepHeading = step === 1 ? 'Name your workspace' : step === 2 ? 'Choose your species' : 'Choose how to start';
+  const stepHeading = step === 1 ? 'Name your farm' : step === 2 ? 'Choose your species' : 'Choose how to start';
   return (
     <section
       ref={sectionRef}
@@ -290,7 +297,13 @@ export function GettingStartedScreen({
         </h1>
         <p className="text-xs text-[var(--workspace-muted)] max-w-2xl">
           Everything stays on this device. Nothing is uploaded, and no account is needed. Three short
-          steps and your workspace is ready.
+          steps and the app is ready.
+        </p>
+        <p
+          data-first-run-clear-notice=""
+          className="text-xs leading-relaxed text-[var(--workspace-ink)] bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-xl px-3 py-2 max-w-2xl"
+        >
+          {FIRST_RUN_CLEAR_NOTICE}
         </p>
         <p className="sr-only" aria-live="polite">
           {`Step ${step} of 3. ${step - 1} done.`}
@@ -351,7 +364,7 @@ export function GettingStartedScreen({
         {step === 2 && (
           <div className="space-y-3">
             <p className="text-xs text-[var(--workspace-muted)]">
-              Pick every species you keep. Only the species you choose stay in your workspace, and
+              Pick every species you keep. Only the species you choose stay in this app, and
               each row shows the sample herd you can explore if you ask for one.
             </p>
             <ul className="divide-y divide-[var(--workspace-border)]/70 rounded-xl border border-[var(--workspace-border)] overflow-hidden">
@@ -561,7 +574,7 @@ export function GettingStartedScreen({
           >
             {mode === 'sample'
               ? `Saving ${sampleAnimals.toLocaleString()} animals and ${sampleRecords.toLocaleString()} records. This can take a few seconds on a phone — keep this screen open.`
-              : 'Saving your workspace. This can take a few seconds on a phone — keep this screen open.'}
+              : 'Saving your records. This can take a few seconds on a phone — keep this screen open.'}
           </p>
         )}
         {errorMessage && (

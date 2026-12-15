@@ -32,10 +32,10 @@ import {
   Animal,
   WorkspaceSnapshot,
   isSameSpecies,
-  normalizeDefaultPedigreeGenerations,
   normalizeFeedPurgeWindowDays,
   PedigreeGenerationDepth,
 } from '../domain/models';
+import { PEDIGREE_PREVIEW_DEFAULT_GENERATIONS } from '../domain/pedigreeDepthRules';
 
 import { PEDIGREE_APP_CONFIG } from '../app/ModuleHider';
 import { clearSaveFailureNotice, recordSaveFailure } from '../app/saveFailureNoticeStore';
@@ -252,7 +252,9 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   activeSpeciesNameRef.current = activeSpeciesName;
   const [selectedAnimalId, setSelectedAnimalId] = useState<string | null>(null);
   const [pedigreeAnimalId, setPedigreeAnimalId] = useState<string | null>(null);
-  const [pedigreeGenerations, setPedigreeGenerations] = useState<PedigreeGenerationDepth>(3);
+  const [pedigreeGenerations, setPedigreeGenerations] = useState<PedigreeGenerationDepth>(
+    PEDIGREE_PREVIEW_DEFAULT_GENERATIONS
+  );
   const [preselectedGrowthAnimalIds, setPreselectedGrowthAnimalIds] = useState<string[] | null>(null);
   const [preselectedBreedingId, setPreselectedBreedingId] = useState<string | null>(null);
   const [highlightedTaskId, setHighlightedTaskId] = useState<string | null>(null);
@@ -1364,11 +1366,8 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   const handleSetPedigreeGenerations = useCallback(
     (gen: PedigreeGenerationDepth) => {
       setPedigreeGenerations(gen);
-      if (snapshot && gen <= 6) {
-        const persistedDepth = normalizeDefaultPedigreeGenerations(gen);
-        if (snapshot.settings.defaultGenerations !== persistedDepth) {
-          void updateSettings({ defaultGenerations: persistedDepth }, { silent: true });
-        }
+      if (snapshot && snapshot.settings.pedigreePreviewGenerations !== gen) {
+        void updateSettings({ pedigreePreviewGenerations: gen }, { silent: true });
       }
     },
     [snapshot, updateSettings]

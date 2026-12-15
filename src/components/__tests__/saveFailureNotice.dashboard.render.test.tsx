@@ -17,6 +17,11 @@ import { activeDataFrom } from './activeSpeciesDataFixture';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import type { SpeciesHubBlockId } from '../../domain/models';
 import { clearSaveFailureNotice, recordSaveFailure } from '../../app/saveFailureNoticeStore';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 
 const baseSnapshot = makeCompactSampleSnapshot();
 const species = baseSnapshot.speciesProfiles[0];
@@ -52,10 +57,13 @@ function renderHub() {
 afterEach(() => {
   act(() => clearSaveFailureNotice());
   cleanup();
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
   vi.clearAllMocks();
 });
 
 it('species dashboard: a failed hutch save shows the short line by the hutch controls and a later save clears it', () => {
+  setSandboxModuleOverride('cages', 'active');
   renderHub();
   const cagesSection = document.getElementById('species-cages-block');
   expect(cagesSection).not.toBeNull();

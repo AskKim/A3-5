@@ -130,11 +130,11 @@ describe('HomeSpeciesScreen', () => {
   it('names the workspace on first run', () => {
     const { onSaveWorkspaceName } = renderHome();
 
-    expect(screen.getByText('Welcome — Name Your Workspace')).toBeTruthy();
+    expect(screen.getByText('Welcome — Name Your Farm')).toBeTruthy();
     fireEvent.change(screen.getByPlaceholderText(/Copper Creek/i), {
       target: { value: 'Willow Bend Warren' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Save Workspace Name' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Farm Name' }));
     expect(onSaveWorkspaceName).toHaveBeenCalledWith('Willow Bend Warren');
   });
 

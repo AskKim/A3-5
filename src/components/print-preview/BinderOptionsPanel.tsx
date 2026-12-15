@@ -42,7 +42,7 @@ export function BinderOptionsPanel(props: BinderOptionsPanelProps) {
                       : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                   }`}
                 >
-                  Workspace Colors (White Paper)
+                  Farm Colors (White Paper)
                 </button>
                 <button
                   type="button"

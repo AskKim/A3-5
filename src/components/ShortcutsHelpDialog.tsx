@@ -41,7 +41,7 @@ const SHORTCUT_HELP_ENTRIES: ReadonlyArray<{
   { key: 'G', label: "The Judge's Notebook", desc: 'Optional show judge schedule, bids, contracts, club directory & travel expenses', route: 'judge' },
   { key: 'O', label: 'Reports', desc: 'Reports, printable herd rosters & inventory summaries', route: 'reports' },
   { key: 'I', label: 'Import / Export Hub', desc: 'System backups, native restores, sync & external exporters', route: 'importExport' },
-  { key: 'S', label: 'Settings', desc: 'Workspace preferences, calendar sync, appearance & diagnostics', route: 'settings' },
+  { key: 'S', label: 'Settings', desc: 'App preferences, calendar sync, appearance & diagnostics', route: 'settings' },
   { key: '?', label: 'Shortcuts Help', desc: 'Open this quick keyboard reference' },
   { key: 'Tab / Esc', label: 'Dialog Controls', desc: 'Cycle controls inside modals or press Esc to close' },
 ];
