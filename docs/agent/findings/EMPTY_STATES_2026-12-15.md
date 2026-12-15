@@ -11,7 +11,7 @@ An empty state is what a screen or panel shows when it has nothing to list. A go
 
 I changed no code, no gate, no ceiling and no count. This is a look-and-record job.
 
-**The count so far:** 20 empty states on 8 screens. 2 fail.
+**The count so far:** 27 empty states on 9 screens. 7 fail.
 
 ### Herd
 
@@ -95,6 +95,22 @@ Reached on a fresh Rabbit-only workspace with the `reports` module override on, 
 
 **Not reached:** the zero-species branch in `ReportsScreen` (`No species added yet…`) cannot be reached from the UI because the last species cannot be removed; the species editor refuses with `At least one species must remain in your workspace.` It is not counted.
 
+### Economics
+
+Reached on a fresh Rabbit-only workspace with `reports`, `economics` and `admin` module overrides on, plus `youth-4h-books` on and `youth-ffa-books` left hidden. Economics, Reports and the youth book modules are hidden in the keeper build. One ledger entry (`Pellets 50 lb`, expense `$45.50`) is saved for the ledger filter state and remains in the later screenshots.
+
+| # | State and how I reached it | Exact words on screen | Verdict | Screenshots |
+| --- | --- | --- | --- | --- |
+| 21 | Ledger empty: fresh workspace, Economics, `Expenses, Receipts & P&L (0)`. | `No ledger entries match the current filter. Record bedding, vet bills, equipment, show entries, or sales with compressed receipt photos.` + `This module has no sample data. The sample herd fills Herd, Breeding, Tasks and Shows only, so this screen starts empty.` + `Add First Ledger Entry` | **Fail.** Blames a filter that was never set. The card also offers `Add First Ledger Entry` and the sample-data note, but the first sentence gives the wrong reason. | [390](../state/empty-states-2026-12-15/23-economics-ledger-empty-390.png) · [1280](../state/empty-states-2026-12-15/23-economics-ledger-empty-1280.png) |
+| 22 | Ledger filter no match: one entry saved, ledger search `zzz`. | `No ledger entries match the current filter. Record bedding, vet bills, equipment, show entries, or sales with compressed receipt photos.` + `Clear` + `Add First Ledger Entry` | **Pass.** Names the filter, and `Clear` and the search clear control are on screen. (The card still says `Add First Ledger Entry` while one entry exists behind the filter.) | [390](../state/empty-states-2026-12-15/24-economics-ledger-filter-no-match-390.png) · [1280](../state/empty-states-2026-12-15/24-economics-ledger-filter-no-match-1280.png) |
+| 23 | Per Litter margins empty: `Automated Net Profit & Loss Margins`, `Per Litter (0)`. | `No breeding / litter records found for this species and date window yet.` | **Fail.** Names the species and date window, but gives no next step: nothing says to log a breeding or where the date window is. | [390](../state/empty-states-2026-12-15/25-economics-margins-litter-empty-390.png) · [1280](../state/empty-states-2026-12-15/25-economics-margins-litter-empty-1280.png) |
+| 24 | Per Animal margins empty: `Per Animal (0)`. | `No individual animals have financial revenue or expenses in this window yet.` | **Fail.** Names the window, but gives no next step: nothing says to link a ledger entry to an animal or record a sale or purchase. | [390](../state/empty-states-2026-12-15/26-economics-margins-animal-empty-390.png) · [1280](../state/empty-states-2026-12-15/26-economics-margins-animal-empty-1280.png) |
+| 25 | Processing tab empty: `Meat & Pelt Yields (0)`. | `No meat or pelt processing logs recorded for Rabbit yet. Track scheduled butcher dates, live vs. dressed carcass yields, and pelt grades.` + `Schedule or Log Harvest` | **Pass.** Names the cause and the action button. | [390](../state/empty-states-2026-12-15/27-economics-processing-empty-390.png) · [1280](../state/empty-states-2026-12-15/27-economics-processing-empty-1280.png) |
+| 26 | Youth books tab empty with only 4-H active: `4-H / FFA Project Books (0)`. | `No 4-H or FFA Project Record Books Yet` + `Create Youth Project Book`, while the header button and tab also read `4-H / FFA` and `4-H / FFA Project Books (0)` | **Fail.** The FFA module is hidden, yet the empty card, tab and header button name FFA. It also gives the create button, but the copy promises a module the keeper cannot open. | [390](../state/empty-states-2026-12-15/28-economics-youth-books-empty-390.png) · [1280](../state/empty-states-2026-12-15/28-economics-youth-books-empty-1280.png) |
+| 27 | Mileage tab empty: `Mileage & Tax Log (0)` on a fresh log. | `No mileage logs match the current filter. Track show travel, vet runs, feed pickups, and deliveries for IRS Schedule F / C tax deduction documentation.` + `Log First Business Trip` | **Fail.** Blames a filter that was never set. The `Log First Business Trip` button is present, but the first sentence gives the wrong reason. | [390](../state/empty-states-2026-12-15/29-economics-mileage-empty-390.png) · [1280](../state/empty-states-2026-12-15/29-economics-mileage-empty-1280.png) |
+
+**Not counted:** zero-value metric tiles (for example `PROCESSED HEAD 0`, `PELTS SAVED 0`, `DEDUCTIBLE TRIPS 0 / 0`) are counts, not empty-state sentences.
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 ### Method
@@ -107,7 +123,7 @@ Reached on a fresh Rabbit-only workspace with the `reports` module override on, 
 - Module overrides: browser-local `pedigree.dev.moduleStatusOverrides.v1` set to `shows`, `e-legs`, `reports`, `economics`, `admin` active. Settings also turns `calendar` active. Economics turns `youth-4h-books` active and leaves `youth-ffa-books` hidden.
 - Navigation: client-side `history.pushState({pedigreeRoute: r}, '', pathname)` plus a `popstate` event. Full reloads on hidden routes were avoided because they can trip the startup crash-loop guard.
 - One Doe is saved through the real Add Rabbit form for states that need a record. No fixture or direct store write is used.
-- Source anchors: `src/components/herd/HerdListCard.tsx` (empty herd, filter and search copy), `src/components/HerdScreen.tsx` (status select and filter chips), `src/components/herd/HerdCareJournal.tsx` (care journal), `src/components/herd/AnimalProfileView.tsx` (breeding panel and `Unknown / Foundation` parent slots), `src/components/breeding/PairingLoggerSection.tsx` (empty-herd note and chore hint), `src/domain/taskMaster.ts` (the always-on weaning chore that makes the no-milestones hint unreachable), `src/components/breeding/BreedingLedgerSection.tsx` (ledger empty and filtered copy), `src/components/speciesDashboard/SpeciesShowsList.tsx` (empty shows list), `src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx` (show-string picker), `src/components/ShowsScreen.tsx:713` (passes all animals as active), `src/components/ELegsScreen.tsx` (empty herd, empty row fields, certificate instruction), `src/components/TasksScreen.tsx` (empty list and Done filter), `src/components/ReportsScreen.tsx` (generic table empty, catalogue search, row search), `src/domain/reportGenerators.ts` (generic `No {species} records matched this report.`), `src/components/SpeciesEditorModal.tsx` (last species cannot be removed).
+- Source anchors: `src/components/herd/HerdListCard.tsx` (empty herd, filter and search copy), `src/components/HerdScreen.tsx` (status select and filter chips), `src/components/herd/HerdCareJournal.tsx` (care journal), `src/components/herd/AnimalProfileView.tsx` (breeding panel and `Unknown / Foundation` parent slots), `src/components/breeding/PairingLoggerSection.tsx` (empty-herd note and chore hint), `src/domain/taskMaster.ts` (the always-on weaning chore that makes the no-milestones hint unreachable), `src/components/breeding/BreedingLedgerSection.tsx` (ledger empty and filtered copy), `src/components/speciesDashboard/SpeciesShowsList.tsx` (empty shows list), `src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx` (show-string picker), `src/components/ShowsScreen.tsx:713` (passes all animals as active), `src/components/ELegsScreen.tsx` (empty herd, empty row fields, certificate instruction), `src/components/TasksScreen.tsx` (empty list and Done filter), `src/components/ReportsScreen.tsx` (generic table empty, catalogue search, row search), `src/domain/reportGenerators.ts` (generic `No {species} records matched this report.`), `src/components/SpeciesEditorModal.tsx` (last species cannot be removed), `src/components/economics/LedgerTab.tsx` (ledger empty, filter, Per Litter and Per Animal margins), `src/components/economics/ProcessingTab.tsx` (processing empty), `src/components/economics/ProjectsTab.tsx` (youth books empty and FFA copy), `src/components/MileageTaxPanel.tsx` (mileage empty).
 
 ### Counts
 
@@ -121,4 +137,5 @@ Reached on a fresh Rabbit-only workspace with the `reports` module override on, 
 | Legs | 2 | 2 | 0 |
 | Tasks | 2 | 2 | 0 |
 | Reports | 3 | 2 | 1 |
-| **Total so far** | **20** | **18** | **2** |
+| Economics | 7 | 2 | 5 |
+| **Total so far** | **27** | **20** | **7** |
