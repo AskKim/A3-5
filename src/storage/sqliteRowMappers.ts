@@ -39,6 +39,7 @@ import {
   LedgerEntry,
   MileageLog,
   normalizeEarNumberUniqueness,
+  normalizeRecordStillbornOffspring,
   normalizeAnimalStatus,
   normalizeBreedScheduleOverrides,
   normalizeCrossbreedSettings,
@@ -431,6 +432,7 @@ export function mapSpeciesProfileRow(
       )
     ),
     earNumberUniqueness: normalizeEarNumberUniqueness(r.ear_number_uniqueness),
+    recordStillbornOffspring: normalizeRecordStillbornOffspring(r.record_stillborn_offspring),
     createdAt: String(r.created_at),
     updatedAt: String(r.updated_at),
   };

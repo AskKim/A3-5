@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 13:51 CST — chats (chat: freebuff-kit-autocreate)
+
+- Did: Fixed KIT-AUTOCREATE-1 red-first: stillborn kits stay a count unless the species setting recordStillbornOffspring is on (Deceased with birth date), offered kit count is survivors/weaned never live plus stillborn, saving shows Added N kits to the herd with a Herd button and kit counts on breeding and hub pairing rows, the dialog says its rows are quick placeholders with a Herd button and spells out inherited breed and colour/variety, existing kits are kept on count changes. Added SQLite v17 species column, migration/round-trip tests, species editor checkbox; verified at 390x844 and 1280x900 on built dist.
+- Ref: Land through the merge train on green main; code+tests+KNOWLEDGE_BASE commit on freebuff/b25afab50735e7e86e3aaee1.
+- Do not repeat: Nothing from Kim; default stays off for Rabbit and other species.
+- Chat: freebuff-kit-autocreate
+
 ### 2026-12-15 13:03 CST — chats (chat: KINDLE-DIALOG-2)
 
 - Did: Correction to the earlier KINDLE-DIALOG-2 note after merging main: main had already used SQLite schema v15 for palpation, so this branch ships SQLITE_SCHEMA_VERSION 16 and its v15-to-v16 migration adds weaned_date_iso; a v15 fixture test proves the column is added without losing data.

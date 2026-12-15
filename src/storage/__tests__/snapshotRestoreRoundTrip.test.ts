@@ -131,6 +131,21 @@ describe('snapshot round trip through the restore check', () => {
     ).toBe(false);
   });
 
+  it('keeps the stillborn record setting through SQLite', () => {
+    db = new SQL.Database();
+    db.run(PEDIGREE_SQLITE_SCHEMA);
+    const loaded = buildFullPredefinedSampleSnapshot() as WorkspaceSnapshot;
+    const base = loaded.speciesProfiles[0];
+    if (!base) throw new Error('sample has no species profile');
+    const target = { ...base, recordStillbornOffspring: true };
+    upsertSettingsRow(db, loaded.settings);
+    for (const row of loaded.speciesProfiles) upsertSpeciesRow(db, row);
+    upsertSpeciesRow(db, target);
+    const committed = readSnapshotFromDatabase(db, undefined, { safeParseJson });
+    const read = committed.speciesProfiles.find((sp) => sp.id === target.id);
+    expect(read?.recordStillbornOffspring).toBe(true);
+  });
+
   it('keeps a breeding palpation result and date through SQLite', () => {
     db = new SQL.Database();
     db.run(PEDIGREE_SQLITE_SCHEMA);

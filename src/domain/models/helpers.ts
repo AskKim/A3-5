@@ -849,6 +849,7 @@ export function resolveSpeciesProfile(
     maleLabel: 'Male',
     femaleLabel: 'Female',
     offspringLabel: 'Offspring',
+    recordStillbornOffspring: false,
     exampleBreeds: [],
     milestones: [
       {
