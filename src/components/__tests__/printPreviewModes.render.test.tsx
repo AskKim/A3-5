@@ -53,6 +53,10 @@ const UNSAFE_HTML =
 const LOGO_URL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==';
 
+type ShareTextFileParams = Parameters<
+  (typeof import('../../utils/webFileActions'))['shareTextFileOrDownload']
+>[0];
+
 const mocks = vi.hoisted(() => {
   const state: { shellType: PlatformShellType; nativeBridge: boolean; printDispatched: boolean } = {
     shellType: 'web-browser',
@@ -105,9 +109,7 @@ const mocks = vi.hoisted(() => {
     canShareHtmlDocument: vi.fn(() => false),
     downloadTextFile: vi.fn(async (): Promise<void> => undefined),
     shareTextFileOrDownload: vi.fn(
-      async (_params?: {
-        onFallbackDownload?: (reason: string) => void;
-      }): Promise<{ ok: boolean }> => ({ ok: true })
+      async (_params?: ShareTextFileParams): Promise<{ ok: boolean }> => ({ ok: true })
     ),
     copyTextWithFallback: vi.fn(
       async (): Promise<'clipboard' | 'execCommand' | 'unsupported'> => 'clipboard'
@@ -290,6 +292,8 @@ afterEach(() => {
   cleanup();
   resetDiagnosticsPort();
   resetImageOptimizerPort();
+  Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
+  Object.defineProperty(navigator, 'canShare', { value: undefined, configurable: true });
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
@@ -482,6 +486,57 @@ describe('PrintPreviewModal share sheet', () => {
     expect(status.textContent).toContain('was not shared, so it was saved instead');
     expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.getByRole('button', { name: 'Share Web Page' })).toBeTruthy();
+  });
+
+  // Android Chrome can answer false to navigator.canShare({ files }) for an .htm file yet still
+  // open its share sheet. The share attempt must run anyway; if it is refused, the page is saved
+  // and the keeper sees one clear line saying it was not shared (SHARE-ANDROID-1).
+  it('SHARE-ANDROID-1 calls navigator.share when canShare says false, then saves and says so', async () => {
+    const share = vi.fn(async (..._args: unknown[]) => {
+      throw new Error('share sheet refused');
+    });
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true });
+    Object.defineProperty(navigator, 'canShare', { value: vi.fn(() => false), configurable: true });
+    const anchorClick = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
+    const originalCreate = Object.getOwnPropertyDescriptor(URL, 'createObjectURL');
+    const originalRevoke = Object.getOwnPropertyDescriptor(URL, 'revokeObjectURL');
+    Object.defineProperty(URL, 'createObjectURL', {
+      value: vi.fn(() => 'blob:mock-url'),
+      configurable: true,
+    });
+    Object.defineProperty(URL, 'revokeObjectURL', { value: vi.fn(), configurable: true });
+    try {
+      const actual = await vi.importActual<typeof import('../../utils/webFileActions')>(
+        '../../utils/webFileActions'
+      );
+      mocks.canShareHtmlDocument.mockReturnValue(true);
+      mocks.shareTextFileOrDownload.mockImplementationOnce(async (params) => {
+        await actual.shareTextFileOrDownload(params!);
+        return { ok: true };
+      });
+      render(<ModalHarness />);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Share Web Page' }));
+
+      const status = await screen.findByRole('status');
+      expect(share).toHaveBeenCalledTimes(1);
+      const payload = share.mock.calls[0][0] as unknown as { files: File[] };
+      expect(payload.files).toHaveLength(1);
+      expect(payload.files[0].name).toBe('willow.htm');
+      expect(payload.files[0].type).toContain('text/html');
+      expect(anchorClick).toHaveBeenCalledTimes(1);
+      expect(status.textContent).toContain(
+        '"willow.htm" was not shared, so it was saved instead.'
+      );
+      expect(status.textContent).not.toMatch(/was shared|shared successfully/i);
+    } finally {
+      if (originalCreate) Object.defineProperty(URL, 'createObjectURL', originalCreate);
+      else Reflect.deleteProperty(URL, 'createObjectURL');
+      if (originalRevoke) Object.defineProperty(URL, 'revokeObjectURL', originalRevoke);
+      else Reflect.deleteProperty(URL, 'revokeObjectURL');
+    }
   });
 });
 
