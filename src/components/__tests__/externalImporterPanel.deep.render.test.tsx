@@ -800,9 +800,9 @@ describe('ExternalImporterPanel conflict resolver', () => {
 
     const collapseToggle = screen.getByRole('button', { expanded: true });
     fireEvent.click(collapseToggle);
-    expect(screen.queryByText('Current in Workspace')).toBeNull();
+    expect(screen.queryByText('Current in App')).toBeNull();
     fireEvent.click(collapseToggle);
-    expect(screen.getAllByText('Current in Workspace').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Current in App').length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animals/ }));
 
