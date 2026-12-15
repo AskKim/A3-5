@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 16:06 CST — chats (chat: freebuff/e0873527661b7a5a2f81f4ef)
+
+- Did: Fixed C8 / ANIMAL-FACTS-FAR-1 on the animal record at 390x844: Back and the two move buttons now share one 44 px top row, the phone profile card top padding and identity gaps tightened, and the header/add-photo buttons meet 44 px. On the built keeper app with the sample herd, name heading y 301 to 227 and identifying facts block y 281 to 209 (h 98 to 92), metrics y 536 to 466; red-first test in animalProfileView.render.test.tsx.
+- Ref: Landed through the merge train in this commit.
+- Do not repeat: Nothing from Kim; pending merge-train landing only.
+- Chat: freebuff/e0873527661b7a5a2f81f4ef
+
 ### 2026-12-15 15:32 CST — chats (chat: freebuff/e4af52e3cf4f90dbb5e4a4b9)
 
 - Did: Fixed SETUP-HEADING-STACK-1 on Getting Started step 1: removed the second display heading "Name your farm" and put one plain sentence under the page heading: "Name your farm so it appears on your dashboard and printed pedigrees, and you can change it any time in Settings." Added red-first tests for the single heading and the explanation line; steps, order, fields and saving unchanged.

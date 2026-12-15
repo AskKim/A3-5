@@ -500,6 +500,37 @@ describe('AnimalProfileView — header, status and routing actions', () => {
     expect(archived.store.archiveAnimals).toHaveBeenCalledWith([willow.id], false);
   });
 
+  it('keeps Back and the two record moves on one 44 px row above the identifying facts', () => {
+    renderView();
+
+    const back = screen.getByRole('button', { name: 'Back' });
+    const archive = screen.getByRole('button', { name: /Move to Archived/ });
+    const move = screen.getByRole('button', { name: /Move Species/ });
+    const facts = screen.getByRole('heading', { name: 'Willow' }).parentElement!;
+
+    // One row: Back stays top-left and both moves sit beside it, not on a second stacked line.
+    expect(back.parentElement).not.toBeNull();
+    expect(archive.parentElement).toBe(back.parentElement);
+    expect(move.parentElement).toBe(back.parentElement);
+    expect(back.parentElement!.className).toContain('flex-wrap');
+    expect(back.parentElement!.className).not.toContain('justify-between');
+
+    // The top row comes before the identity facts, and every top action is at least 44 px tall.
+    expect(back.compareDocumentPosition(facts) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    for (const button of [
+      back,
+      archive,
+      move,
+      screen.getByRole('button', { name: /Pedigree Tree/ }),
+      screen.getByRole('button', { name: /\.HTM \/ PDF/ }),
+      screen.getByRole('button', { name: /Birth Cert/ }),
+      screen.getByRole('button', { name: /^Edit$/ }),
+      screen.getByRole('button', { name: 'Inspect photo full size' }),
+    ]) {
+      expect(button.className).toContain('min-h-[44px]');
+    }
+  });
+
   it('opens the species migration modal for this one animal', () => {
     const props = renderView();
 
