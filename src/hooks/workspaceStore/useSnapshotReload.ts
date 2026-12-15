@@ -28,6 +28,7 @@ import {
   type PedigreeGenerationDepth,
   type WorkspaceSnapshot,
 } from '../../domain/models';
+import { resolveOpeningPreviewGenerations } from '../../domain/pedigreeDepthRules';
 import type { SyncConflictEntry, SyncOperation } from '../../domain/syncOutbox';
 import { registerFreezeLifecycleListener } from '../../storage/backgroundFreezeCoordinator';
 import {
@@ -183,7 +184,9 @@ export function useSnapshotReload(deps: SnapshotReloadDeps): SnapshotReload {
     loadedPedigreeArchiveKeysRef.current.clear();
     snapshotRef.current = fresh;
     setSnapshot(fresh);
-    setPedigreeGenerations(fresh.settings.defaultGenerations);
+    setPedigreeGenerations(
+      resolveOpeningPreviewGenerations(fresh.settings.pedigreePreviewGenerations)
+    );
     rebuildMaxRevIndex(freshOps);
     if (syncOperationsHydratedRef.current) {
       syncOperationsRef.current = freshOps;
