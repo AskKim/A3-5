@@ -263,4 +263,4 @@ Newest first. A landing is proven by ancestry and by no `failed-*` branch, never
 
 3. `npm run land`.
 
-4. The new `main` tip is the proof. A `failed-*` branch is a quarantine: name the gate and stop. Never retry, force, or rewrite it. The cleanup workflow deletes only a `failed-*` branch proved fully merged into current `origin/main`; all others stay.
+4. The new `main` tip is the proof. A `failed-*` branch is a quarantine: name the gate and stop. Never retry, force, or rewrite it. The cleanup workflow deletes a `failed-*` branch when all its changes are already on current `origin/main` (an ancestor, or a patch-equivalent or merge-only branch whose `git cherry` shows no `+` line); any branch with a `+` line, a fetch or ref error, the two named branches or a recent one stays.

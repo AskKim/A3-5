@@ -83,10 +83,11 @@ state-page routine below and landings 2 and 3 followed it.
 
 ### Left on purpose
 
-- `failed-1797273259663-fe72ef4` and `failed-1797273726749-0cebd1e` are quarantined branches. They
-  hold the two tries that lost on `LANDED.md`. At that landing the rule was that they are kept and
-  never deleted or reused; since 2026-12-16 the cleanup workflow deletes only a `failed-*` branch
-  proved fully merged into current `origin/main`, and these two stay.
+- `failed-1797273259663-fe72ef4` and `failed-1797273726749-0cebd1e` were quarantined branches. They
+  held the two tries that lost on `LANDED.md`. At that landing the rule was that they are kept and
+  never deleted or reused; since 2026-12-16 the cleanup workflow deletes a `failed-*` branch when
+  all its changes are already on current `origin/main` (including a patch-equivalent or merge-only
+  branch with no `+` line in `git cherry`), and the 2026-12-16 18:06 UTC cleanup run removed both.
 - No wire entry was written for these landings. The wire roster is closed (`bea`, `bo`, `terry`,
   `jamie`, `frank`, `casey`) and this chat's name is not on it, so the `LANDED.md` lines carry the
   record until Kim says which name to use.
