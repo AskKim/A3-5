@@ -4,7 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # State page — close decision-row pointer OPEN list, 2026-12-16
 
 **Last-Edited Timestamp:** 2026-12-16
-**Branch:** `proof/decision-rows-close-open-2026-12-16`, cut from fresh `origin/main` `6187a5e0cdc3dbbf782aa3445bea179ee473707a` and re-merged with fresh `origin/main` `6653d009b452b66db915cb20f8f8e792e28f90b3` before pushing
+**Branch:** `proof/decision-rows-close-open-2026-12-16`, cut from fresh `origin/main` `6187a5e0cdc3dbbf782aa3445bea179ee473707a` and re-merged with fresh `origin/main` `6653d009b452b66db915cb20f8f8e792e28f90b3` and `7ff1c8c4927f3a75028f24a54073516ce06a11ff` before pushing
 **Chat and plan:** this seat's chat; no plan file — Casey's brief for Kim governs.
 
 ## PART 1 — FOR HUMANS
@@ -78,10 +78,10 @@ records, archives, the landing log, the live decision ledger or earlier state pa
 
 This branch waits to land through the merge train. It is cut from fresh `origin/main`
 `6187a5e0cdc3dbbf782aa3445bea179ee473707a` and merged with fresh `origin/main`
-`6653d009b452b66db915cb20f8f8e792e28f90b3`; the merged ledger passes `npm run verify:decisions`
-with 105 rows. Merge fresh `origin/main` again before pushing the queue branch. `npm run land` is
-not used because its push authentication fails in a cloud shell; push the queue branch with the
-connected GitHub push and watch the merge train.
+`6653d009b452b66db915cb20f8f8e792e28f90b3` and `7ff1c8c4927f3a75028f24a54073516ce06a11ff`;
+the merged ledger passes `npm run verify:decisions` with 105 rows. Merge fresh `origin/main` again
+before pushing the queue branch. `npm run land` is not used because its push authentication fails
+in a cloud shell; push the queue branch with the connected GitHub push and watch the merge train.
 
 ### What waits on whom
 
