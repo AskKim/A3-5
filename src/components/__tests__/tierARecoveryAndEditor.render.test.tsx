@@ -668,7 +668,9 @@ describe('AnimalEditorModal', () => {
     renderEditor({ initialAnimal: animal });
 
     expect(screen.getByRole('dialog', { name: `Edit ${animal.name}` })).toBeTruthy();
-    expect(screen.getByRole('button', { name: `Save ${animal.species}` })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: `Save this ${animal.species.toLowerCase()}` })
+    ).toBeTruthy();
   });
 
   it('submits the prefilled animal instead of discarding the edit', async () => {
@@ -677,7 +679,9 @@ describe('AnimalEditorModal', () => {
     const animal = snapshot.animals[0];
     renderEditor({ initialAnimal: animal, onSave });
 
-    fireEvent.click(screen.getByRole('button', { name: `Save ${animal.species}` }));
+    fireEvent.click(
+      screen.getByRole('button', { name: `Save this ${animal.species.toLowerCase()}` })
+    );
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     expect(onSave.mock.calls[0][0].id).toBe(animal.id);
   });
