@@ -8,6 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Branch:** `check/messy-fixes-2026-12-16`
 **Base:** `origin/main` at `d21529d81` (fresh main at commit time `4149e5cfa`, headings still old)
 **Defects:** MESSY-1, MESSY-4 and MESSY-6 in [`docs/agent/findings/MESSY_DATA_2026-12-16.md`](../findings/MESSY_DATA_2026-12-16.md)
+**Follow-up:** [`messy-1-6-followup-2026-12-16.md`](./messy-1-6-followup-2026-12-16.md) records the later fresh-main check after `6cd288c4e`, where MESSY-1 and MESSY-6 passed at both widths.
 
 ## PART 1 — FOR HUMANS
 
