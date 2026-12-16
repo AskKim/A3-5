@@ -172,6 +172,20 @@ export function calendarImportDateWindowPreset(
   };
 }
 
+/** True when a non-empty date is not a real calendar day. */
+export function isCalendarImportDateUnreadable(dateIso: string): boolean {
+  const trimmed = dateIso.trim();
+  if (!trimmed) return false;
+  return parseIsoDateParts(calendarImportDayIso(trimmed)) === null;
+}
+
+/** Counts entries that carry a non-empty date that is not a real calendar day. */
+export function countCalendarImportEventsWithUnreadableDate(
+  events: readonly CalendarImportEventInput[]
+): number {
+  return events.filter((event) => isCalendarImportDateUnreadable(event.dateIso)).length;
+}
+
 /** True only for a valid dated entry inside both inclusive window edges. */
 export function isCalendarImportDateInWindow(
   dateIso: string,
