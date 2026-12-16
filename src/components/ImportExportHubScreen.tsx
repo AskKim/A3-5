@@ -170,6 +170,8 @@ interface ImportExportHubScreenProps {
   saveCalendarAnimal?: WorkspaceStore['saveAnimal'] | undefined;
   /** The store's breeding cascade, so a confirmed row lands as a breeding record. */
   writeCalendarBreeding?: WorkspaceStore['logBreedingWithCascade'] | undefined;
+  /** The store's task delete, for the review's Clear outdated tasks button. */
+  deleteCalendarTask?: WorkspaceStore['deleteTask'] | undefined;
 }
 
 export function ImportExportHubScreen({
@@ -201,6 +203,7 @@ export function ImportExportHubScreen({
   onRemoveAllSampleData,
   saveCalendarAnimal,
   writeCalendarBreeding,
+  deleteCalendarTask,
 }: ImportExportHubScreenProps) {
   const {
     syncConflicts: syncConflictsProp,
@@ -853,6 +856,7 @@ export function ImportExportHubScreen({
         settings={normalizeCalendarImportSettings(snapshot.settings.calendarImport)}
         onCreateBreedings={createCalendarBreedings}
         tasks={snapshot.tasks}
+        onDeleteTask={deleteCalendarTask}
       />
     </div>
   );

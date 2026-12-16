@@ -35,6 +35,7 @@ export type ImportExportHubStore = Pick<
   | 'buildLocalDeltaJsonPayload'
   | 'deleteColdStoreBundle'
   | 'deleteRollingIdbBackupByKey'
+  | 'deleteTask'
   | 'deviceId'
   | 'downloadColdStoreBundle'
   | 'downloadOpfsVaultBackupByKey'
@@ -114,5 +115,6 @@ export function buildImportExportHubStoreProps(
     onRemoveAllSampleData: () => store.removeAllSampleData(),
     saveCalendarAnimal: store.saveAnimal,
     writeCalendarBreeding: store.logBreedingWithCascade,
+    deleteCalendarTask: store.deleteTask,
   };
 }

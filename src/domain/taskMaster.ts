@@ -271,6 +271,23 @@ export function findCoveringTask(
 }
 
 /**
+ * Open tasks whose due date is before today, whether the import created them or the keeper did.
+ * Completed tasks, tasks due today or later, and tasks with no date are kept.
+ */
+export function selectOutdatedTasks(
+  tasks: readonly WorkspaceTask[],
+  todayIso: string
+): WorkspaceTask[] {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(todayIso)) return [];
+  return tasks.filter(
+    (task) =>
+      !task.completed &&
+      /^\d{4}-\d{2}-\d{2}$/.test(task.dueDateIso || '') &&
+      task.dueDateIso < todayIso
+  );
+}
+
+/**
  * Returns the `AFTER_BIRTH` days offset if `task` corresponds to an `AFTER_BIRTH` milestone
  * rule, Weaning chore, or Rebreed readiness check on `effectiveProfile`, otherwise `null`.
  */

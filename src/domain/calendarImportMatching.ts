@@ -35,6 +35,7 @@
  * a "show everything" control; nothing here decides what is created.
  */
 import type { Animal, BreedingStatus, SpeciesProfile } from './models';
+import { todayDateIso } from './models';
 import {
   calendarImportFallbackSpecies,
   normalizeCalendarImportSettings,
@@ -85,6 +86,82 @@ export interface CalendarImportEventInput {
   summary: string;
   dateIso: string;
   allDay?: boolean;
+}
+
+/** The inclusive calendar-day window an import brings into the review. */
+export interface CalendarImportDateWindow {
+  fromIso: string;
+  toIso: string;
+}
+
+export type CalendarImportDateWindowPreset = 'recent' | 'wider';
+
+function padIsoPart(value: number, length: number): string {
+  return String(value).padStart(length, '0');
+}
+
+function parseIsoDateParts(dateIso: string): [number, number, number] | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateIso);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const check = new Date(Date.UTC(year, month - 1, day));
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() !== month - 1 ||
+    check.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return [year, month, day];
+}
+
+/** Moves an ISO calendar day by whole months, clamping the day to the target month. */
+export function shiftIsoDateByMonths(dateIso: string, months: number): string {
+  const parts = parseIsoDateParts(dateIso);
+  if (!parts) return '';
+  const [year, month, day] = parts;
+  const targetIndex = year * 12 + (month - 1) + months;
+  const targetYear = Math.floor(targetIndex / 12);
+  const targetMonth = ((targetIndex % 12) + 12) % 12;
+  const daysInTargetMonth = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate();
+  return `${padIsoPart(targetYear, 4)}-${padIsoPart(targetMonth + 1, 2)}-${padIsoPart(
+    Math.min(day, daysInTargetMonth),
+    2
+  )}`;
+}
+
+/** The recent default (4 back, 3 ahead) and the wider preset (12 back, 3 ahead). */
+export function calendarImportDateWindowPreset(
+  preset: CalendarImportDateWindowPreset,
+  referenceIso: string = todayDateIso()
+): CalendarImportDateWindow {
+  const monthsBack = preset === 'wider' ? 12 : 4;
+  return {
+    fromIso: shiftIsoDateByMonths(referenceIso, -monthsBack),
+    toIso: shiftIsoDateByMonths(referenceIso, 3),
+  };
+}
+
+/** True only for a valid dated entry inside both inclusive window edges. */
+export function isCalendarImportDateInWindow(
+  dateIso: string,
+  dateWindow: CalendarImportDateWindow
+): boolean {
+  if (!parseIsoDateParts(dateIso)) return false;
+  if (dateWindow.fromIso && dateIso < dateWindow.fromIso) return false;
+  if (dateWindow.toIso && dateIso > dateWindow.toIso) return false;
+  return true;
+}
+
+/** Counts the entries the window left out, including entries with no date. */
+export function countCalendarImportEventsLeftOut(
+  events: readonly CalendarImportEventInput[],
+  dateWindow: CalendarImportDateWindow
+): number {
+  return events.filter((event) => !isCalendarImportDateInWindow(event.dateIso, dateWindow)).length;
 }
 
 export interface CalendarEventTitleParts {
@@ -373,6 +450,7 @@ export function matchCalendarEvents(params: {
   speciesProfiles: SpeciesProfile[];
   animals: Animal[];
   settings?: unknown;
+  dateWindow?: CalendarImportDateWindow;
 }): CalendarImportRow[] {
   const settings = normalizeCalendarImportSettings(params.settings);
   const speciesNames = params.speciesProfiles.map((profile) => profile.name);
@@ -393,6 +471,9 @@ export function matchCalendarEvents(params: {
   const rows: CalendarImportRow[] = [];
 
   params.events.forEach((event, index) => {
+    if (params.dateWindow && !isCalendarImportDateInWindow(event.dateIso, params.dateWindow)) {
+      return;
+    }
     const base: CalendarImportRow = {
       eventId: event.eventId || `event-${index}`,
       summary: event.summary,
