@@ -7,8 +7,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-This is the look-and-record walk for idle-work job 9. It is a report only: no app code and no copy
-was changed.
+This is the look-and-record walk for idle-work job 9. It began as a report only: no app code and
+no copy was changed by the walk. **MESSY-1 is now fixed** in commit `503c905a4` (2026-12-16), with
+old and new recorded below; MESSY-2 to MESSY-6 remain recorded defects with no fix yet.
 
 Eight deliberately bad files were put through the real Import doors at **390 × 844** on the live
 preview `https://askkim.github.io/A3-5/`. Fresh workspace, first-run setup with the **Rabbit sample
@@ -50,7 +51,7 @@ files were re-walked on `b4c1ef55`; every screenshot linked below is from that b
 | Input file | What a keeper sees | Right or wrong | Defect id |
 | --- | --- | --- | --- |
 | [`duplicate-tags.csv`](../../fixtures/import-samples/messy-2026-12-16/duplicate-tags.csv) | Review: `Isolated Species Detected: Cat` and `"Cat" isn't in your configured species yet...`. Warning: `Two animals have the ear tag DUP-7, so both were kept — check which one you meant.` After Merge: toast `+1 custom species (Cat)`; Hub `295 animals · 3 breedings`, `2 species · 7 chores`; Herd opens on Cat, `Toms (1)` / `Queens (1)`, with `Dup One` (`DUP-7`, Queen) and `Dup Two` (`DUP-7`, Tom), both `New Zealand Red`. The 293 sample Rabbit records are still there. | Right that both were kept and the shared tag was named. **Wrong species**: the two rabbits became Cat, their sex labels changed to Queen/Tom, and the Rabbit sample herd was not replaced. | **MESSY-2** |
-| [`same-name-no-tag.csv`](../../fixtures/import-samples/messy-2026-12-16/same-name-no-tag.csv) | Review: `Animals & Ancestors 1`, `Merge 1 Animals Into This App`, no warning. Receipt: `Came in: 2 animal rows from a 2-row file.` / `New animal added: 1.` / `Left out: 0 rows — every row had an animal name or ear tag.` Herd: `Active (1)`, one `Echo`. | **Wrong.** Two different untagged Echo rows were merged into one animal in silence, and the receipt says nothing was left out. | **MESSY-1** |
+| [`same-name-no-tag.csv`](../../fixtures/import-samples/messy-2026-12-16/same-name-no-tag.csv) | **Before fix (`b4c1ef55`):** Review: `Animals & Ancestors 1`, `Merge 1 Animals Into This App`, no warning. Receipt: `Came in: 2 animal rows from a 2-row file.` / `New animal added: 1.` / `Left out: 0 rows — every row had an animal name or ear tag.` Herd: `Active (1)`, one `Echo`. **After fix (`503c905a4`, tests only; preview still old):** two animals named `Echo` arrive with their own ids, notes and dates; warning and receipt say `Two rows shared the name Echo with no ear tag, so both were kept.`; receipt says `New animals added: 2.` and `Left out: 0 rows — every row had an animal name or ear tag.` | **Was wrong (MESSY-1); fixed in `503c905a4`.** Two different untagged Echo rows are no longer merged in silence, and the receipt now tells the truth. | **MESSY-1 — fixed in `503c905a4`** |
 | [`blank-name.csv`](../../fixtures/import-samples/messy-2026-12-16/blank-name.csv) | Review warning: `In "blank-name.csv", 1 rows named no animal and were skipped.` Receipt: `Came in: 1 animal row from a 2-row file.` / `New animal added: 1.` / `Left out: 1 row — no animal name or ear tag, so it was skipped.` Herd: `BLANK-1` (named after its tag), Doe. | **Right data.** Tag-only row named after its tag; blank row skipped and counted. The `1 rows` wording is already recorded in `walk-rows-2-and-4-at-tip-2026-12-15.md`; not re-filed. | — (wording note already on record) |
 | [`mixed-dates.csv`](../../fixtures/import-samples/messy-2026-12-16/mixed-dates.csv) | Warning: `In "mixed-dates.csv", 2 birth dates could be day or month first and were read month first.` Herd has 3 animals. Profiles: `Date One` `12/03/2024` → `DOB Dec 3, 2024`; `Date Two` `2024-03-12` → `DOB Mar 12, 2024`; `Date Three` `3/12/24` → `DOB Mar 12, 2024`. | **Right with warning.** The ambiguous dates were read month-first and the file warning says so; no silent guess. | — |
 | [`number-as-word.csv`](../../fixtures/import-samples/messy-2026-12-16/number-as-word.csv) | Review: all 5 columns mapped, no warning. Receipt: `New animal added: 1.` Herd: `Number Sex` / `NUM-1` / `Unknown · New Zealand Red · Active`; `Bucks (0)`, `Does (0)`. | **Wrong.** The Sex cell `3` was stored as `Unknown` with no warning or refusal. | **MESSY-5** |
@@ -75,7 +76,25 @@ it into the first and then tells the keeper every row was accounted for. That is
 import result: one animal is lost and the count says nothing is missing. The second row's notes and
 birth date are dropped as well.
 
-**Screenshots:** [`02-same-name-no-tag-review-390.png`](../state/messy-data-2026-12-16/02-same-name-no-tag-review-390.png),
+**Fixed 2026-12-16 in commit `503c905a4`.** A name alone is no longer an identity between two
+untagged rows in one import. Both Echo rows get their own animal ids and keep their own notes and
+birth dates. The review warning and the receipt both say
+`Two rows shared the name Echo with no ear tag, so both were kept.` The receipt now reads
+`Came in: 2 animal rows from a 2-row file.` / `New animals added: 2.` / the shared-name line /
+`Left out: 0 rows — every row had an animal name or ear tag.` Rows that share a real ear tag are
+unchanged: the `DUP-7` shared-tag warning and both animals still behave as recorded under MESSY-2.
+
+**Red-first test:** `src/domain/__tests__/messyDataSameNameNoTag.test.ts` reads the exact fixture
+`same-name-no-tag.csv`. On the old code it failed with
+`AssertionError: expected [ Array(1) ] to have a length of 2 but got 1`; with the fix both Echo
+animals arrive and the file's two tests pass. `externalImporterPanel.render.test.tsx` pins the
+receipt lines.
+
+**Browser re-walk and screenshot:** not made. The live preview `https://askkim.github.io/A3-5/`
+still served the old build `b4c1ef55` (`build.json` checked after the fix commit), so no fixed-build
+screenshot is claimed.
+
+**Screenshots (before fix, preview `b4c1ef55`):** [`02-same-name-no-tag-review-390.png`](../state/messy-data-2026-12-16/02-same-name-no-tag-review-390.png),
 [`02-same-name-no-tag-after-390.png`](../state/messy-data-2026-12-16/02-same-name-no-tag-after-390.png),
 [`02-same-name-no-tag-herd-390.png`](../state/messy-data-2026-12-16/02-same-name-no-tag-herd-390.png).
 
@@ -203,7 +222,9 @@ severity compared with the silent drops above because nothing was written.
   calendar export. The browser runs Chromium at 390 × 844.
 - Editing column mappings by hand after the review appears.
 - Every calendar client's `.ics` encoding; only the six invented defects in the fixture.
-- Any fix for MESSY-1 to MESSY-6. No code, copy, gate, ceiling or budget was changed by this job.
+- Fixes for MESSY-2 to MESSY-6. MESSY-1 is fixed by commit `503c905a4`; its browser re-walk waits
+  for a preview build with that fix. No code, copy, gate, ceiling or budget was changed by the
+  original job 9 walk.
 
 ### Screenshots (all 390 × 844, live preview `b4c1ef55`)
 
@@ -216,6 +237,8 @@ All files are in [`docs/agent/state/messy-data-2026-12-16/`](../state/messy-data
 - `same-name-no-tag.csv`: [`02-same-name-no-tag-review-390.png`](../state/messy-data-2026-12-16/02-same-name-no-tag-review-390.png),
   [`02-same-name-no-tag-after-390.png`](../state/messy-data-2026-12-16/02-same-name-no-tag-after-390.png),
   [`02-same-name-no-tag-herd-390.png`](../state/messy-data-2026-12-16/02-same-name-no-tag-herd-390.png)
+  (all three are the old `b4c1ef55` result; no post-fix screenshot because the preview still served
+  that old build when the fix was committed)
 - `blank-name.csv`: [`03-blank-name-review-390.png`](../state/messy-data-2026-12-16/03-blank-name-review-390.png),
   [`03-blank-name-after-390.png`](../state/messy-data-2026-12-16/03-blank-name-after-390.png),
   [`03-blank-name-herd-390.png`](../state/messy-data-2026-12-16/03-blank-name-herd-390.png)
@@ -240,12 +263,12 @@ All files are in [`docs/agent/state/messy-data-2026-12-16/`](../state/messy-data
 
 ### Next job it revealed
 
-Fix MESSY-1 and MESSY-2 first, each with a failing check before the fix: an untagged same-name
-collision must keep both animals or refuse with a clear count, and species detection must not read
-`cat` out of an ordinary filename. Then the calendar reader: unclosed/no-summary VEVENTs must be
-counted or named (MESSY-3), timed `DTSTART` must use its calendar day for bred/due dates and chores
-(MESSY-4), and an impossible date must be named as unreadable (MESSY-6). MESSY-5 needs a decision
-on whether a bad sex value is refused or warned-and-`Unknown`.
+MESSY-1 is fixed in commit `503c905a4` (both untagged Echo rows arrive and the receipt warns).
+Fix MESSY-2 next, with a failing check before the fix: species detection must not read `cat` out of
+an ordinary filename. Then the calendar reader: unclosed/no-summary VEVENTs must be counted or named
+(MESSY-3), timed `DTSTART` must use its calendar day for bred/due dates and chores (MESSY-4), and an
+impossible date must be named as unreadable (MESSY-6). MESSY-5 needs a decision on whether a bad sex
+value is refused or warned-and-`Unknown`.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -276,7 +299,7 @@ no SUMMARY (`cal-no-summary`), and unclosed (`cal-unclosed`).
 
 | Defect | Input evidence | Why it happens | Where |
 | --- | --- | --- | --- |
-| MESSY-1 | `same-name-no-tag.csv` rows 2–3 | `resolveOrInsertAnimal` builds `lookupCandidates` from `[meta.tattoo, meta.registrationNumber, meta.name]` and calls `registerToken(species, meta.name, finalId)`. The second `Echo` hits the name lookup; `tagTokens` is empty, so the duplicate-tag branch (`isSameAnimalSighting` / `tagCollisions`) is skipped. The existing animal only fills blanks, then returns it. Both rows had a name, so the `rowsNamedNobody` skip count stays `0`. | `src/domain/importers/pedigreeImportEngine.ts` (`resolveOrInsertAnimal`, `registerToken`); `src/domain/importers/csvPedigreeImporter.ts` (`rowsNamedNobody` count) |
+| MESSY-1 | `same-name-no-tag.csv` rows 2–3 | **Old cause (fixed in `503c905a4`):** `resolveOrInsertAnimal` built `lookupCandidates` from `[meta.tattoo, meta.registrationNumber, meta.name]` and called `registerToken(species, meta.name, finalId)`. The second `Echo` hit the name lookup; `tagTokens` was empty, so the duplicate-tag branch (`isSameAnimalSighting` / `tagCollisions`) was skipped, and the existing animal only filled blanks. **Fix:** two untagged rows that match by name now take the collision path, record `untaggedNameCollisions`, and the second row gets its own deterministic id (`seedBase::seedHint`) instead of merging; `buildPedigreeImportPreview` emits the shared-name warning and `ExternalImporterPanel` renders `sameNameNotes` on the receipt. Tag and registration-number matches keep the old rules. A single incoming untagged row still matches a unique untagged workspace animal by name through `findPreexistingAnimalMatch`, as the existing test requires. | `src/domain/importers/pedigreeImportEngine.ts` (`resolveOrInsertAnimal`, `registerToken`, `buildPedigreeImportPreview`, `mergePedigreeImportPreviews`); `src/domain/importers/importerTypes.ts` (`UntaggedNameCollision`, `describeUntaggedNameCollision`); `src/components/external-importer/useExternalImporterBindings.tsx`; `src/components/ExternalImporterPanel.tsx` |
 | MESSY-2 | `duplicate-tags.csv` filename | `detectSpeciesFromText` forms `combined = fileName + rawText.slice(0, 2500)` in lowercase and loops `PREDEFINED_SPECIES_PRESETS` with `combined.includes(preset.name.toLowerCase())` **before** the Rabbit-breed regex and the `fallbackSpeciesName`. `Cat` is a preset; `duplicate-tags.csv` contains the substring `cat` inside `duplicate`. The CSV has no Species column, so `ensureSpecies` falls into this function; the detected `Cat` becomes the species for both rows, so the Rabbit sample-purge path is not the one used. | `src/domain/importers/pedigreeImportEngine.ts` (`detectSpeciesFromText`, `ensureSpecies`); `src/domain/models/speciesPresets.ts` (`PREDEFINED_SPECIES_PRESETS`) |
 | MESSY-3 | `calendar-defects.ics` UIDs `cal-no-summary`, `cal-unclosed` | `parseIcsEvents` only pushes an event inside `flush()` when `title` is non-empty, and only calls `flush()` on `END:VEVENT`. No SUMMARY means no push; no `END:VEVENT` means the event is never flushed at EOF. The dialog builds its rows from `parseIcsEvents`, so those entries are not in `sourceEvents`, are absent from `rows.length`/`leftOutCount`, and `Show every calendar entry` has nothing to show for them. | `src/features/ics-calendar/icsReader.ts` (`parseIcsEvents`, `flush`); `src/components/CalendarImportModal.tsx` (`eventsFromIcs`, `rows`, `leftOutCount`) |
 | MESSY-4 | `calendar-defects.ics` UID `cal-timed-match`, `DTSTART:20261222T143000Z` | `normalizeIcsDate` accepts the date-time and returns `startIso = 2026-12-22T14:30:00Z`; `isCalendarImportDateInWindow` accepts its day part for window filtering and `matchCalendarEvents` passes `row.dateIso` through unchanged. `resolveCalendarImportPlan` sets `bredDateIso = row.dateIso` for `dateKind === 'bred'`; `addDaysIso` splits the string on `-`, turns `22T14:30:00Z` into `NaN`, and returns `''`. `expectedDueDateIso` becomes `''`; `generateCascadedTasksForBreeding` then computes no milestone/weaning/rebreed due dates, so no chores are planned or written. | `src/features/ics-calendar/icsReader.ts` (`normalizeIcsDate`); `src/domain/calendarImportMatching.ts` (`isCalendarImportDateInWindow`, `matchCalendarEvents`); `src/domain/calendarImportApply.ts` (`resolveCalendarImportPlan`); `src/domain/models/helpers.ts` (`addDaysIso`); `src/components/CalendarImportModal.tsx` (`taskPlans`); `src/domain/taskMaster.ts` (`generateCascadedTasksForBreeding`) |
@@ -318,3 +341,28 @@ no SUMMARY (`cal-no-summary`), and unclosed (`cal-unclosed`).
   screenshots. No `src/` file, test, prompt, scorecard, deploy file, budget, ceiling, keep-off list
   or `AskKim/Pedigree` file was changed.
 - Build and wire checks are recorded in the final handoff for this branch.
+
+### MESSY-1 fix record (2026-12-16)
+
+- Fix commit: `503c905a4` (`fix(import): keep untagged same-name animals apart`) on branch
+  `walk/messy-data-2026-12-16`.
+- Code changed: `src/domain/importers/pedigreeImportEngine.ts`,
+  `src/domain/importers/importerTypes.ts`, `src/components/external-importer/useExternalImporterBindings.tsx`,
+  `src/components/ExternalImporterPanel.tsx`.
+- Tests: `src/domain/__tests__/messyDataSameNameNoTag.test.ts` (exact fixture; red before fix, pass
+  after) and `src/components/__tests__/externalImporterPanel.render.test.tsx` (receipt lines).
+- Local checks for this fix: `npx tsc --noEmit` PASS; focused Vitest suites (7 files, 95 tests)
+  PASS; `npm run verify:gates` PASS; `npm run audit:docs -- --check` PASS;
+  `npm run verify:bundle-budget` PASS (dev preview and keeper); `npm run verify:fixtures` PASS;
+  `npm run wire:index` and `npm run verify:wire-index` PASS; `KNOWLEDGE_BASE.md` was regenerated with
+  `npm run knowledge:write`.
+- `npm run verify:test-baseline` FAIL: 3 red tests are not on `docs/agent/known-red-tests.json` and
+  also fail on a clean `origin/main` `81c95cd02` checkout — `tierARecoveryAndEditor.render.test.tsx`
+  `AnimalEditorModal opens in edit mode for the selected animal`, `AnimalEditorModal submits the
+  prefilled animal instead of discarding the edit`, and `modularLayerArchitecture.test.ts`
+  `enforces immutable boot-entry SHA-256 lock checksums for src/main.tsx, src/App.tsx, and index.html`
+  (`src/App.tsx` mismatch). This fix did not touch their files or tests; main is being cleared by
+  another chat.
+- Preview/browser: skipped because live preview `build.json` still reports old commit `b4c1ef55`;
+  the fixed import is not claimed as seen in a browser.
+- MESSY-2 to MESSY-6 were not changed by this fix.
