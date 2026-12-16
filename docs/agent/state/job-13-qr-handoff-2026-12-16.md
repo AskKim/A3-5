@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Chat:** Freebuff (this chat)
 **Branch:** `job-13-qr-handoff`
 **Base:** fresh `origin/main` at `11d57db238726788d189c5d000b06bce0378dc2c` (`11d57db23`), fetched 2026-12-16;
-**Merge base:** fresh `origin/main` at `17cf3c13d` (green 12/12) merged into the branch before queueing, resolving `docs/README.md`, `docs/agent/team/wire/bo.md` and `INDEX.md` by keeping both sides and rebuilding the index
+**Merge bases:** fresh `origin/main` at `17cf3c13d` (green 12/12) merged before the first queue; after quarantine, `origin/main` `d4e760e19` merged into the branch keeping both sides of `docs/README.md`, `docs/agent/team/wire/bo.md` and `INDEX.md` and rebuilding the index; `d4e760e19` is red (`Test, Typecheck & Build` and `build` failed), so the branch is held unlanded
 **Findings page:** [`../findings/QR_HANDOFF_2026-12-16.md`](../findings/QR_HANDOFF_2026-12-16.md)
 **Images:** [`./job-13-qr-handoff-2026-12-16/`](./job-13-qr-handoff-2026-12-16/)
 
@@ -106,8 +106,16 @@ phone shows.* Look and record only — **no code, copy, gate, ceiling, count or 
   `Test, Typecheck & Build` (run 49762182324, job 153299567739).
 - **Commits:** `66ab73187` (findings, state, 20 images, README rows), `245402c17` (wire entry
   `bo` + rebuilt `INDEX.md`), `9fe75f210` (base/direction wording in the wire entry), `0f128a76f`
-  (merge fresh green `origin/main` `17cf3c13d`, both README rows and bo wire entries kept), plus
-  this final state-page update.
-- **Landing:** queued through the Merge Train with `npm run land` only after a fresh
-  `git fetch origin main`; `origin/main` was green at queued base `17cf3c13d` (12/12 checks
-  `success`). The landed merge commit is on `origin/main`; the wire entry records the landing.
+  (merge fresh green `origin/main` `17cf3c13d`, both README rows and bo wire entries kept),
+  `ef33a2db6` (merge-base and landing notes), `a3d66decd` (merge `origin/main` `d4e760e19`
+  keeping both sides and rebuilding the index after quarantine), plus this hold record.
+- **Landing:** **not landed — held on branch `job-13-qr-handoff`.** The first queue
+  `queue-1797415219629-ef33a2d` (at `ef33a2d`) was pushed after a fresh fetch on green
+  `origin/main` `17cf3c13d` (12/12 checks `success`) and was quarantined by the Merge Train for
+  conflicts in `docs/README.md`, `docs/agent/team/wire/bo.md` and `docs/agent/team/wire/INDEX.md`
+  as main advanced to `d4e760e19` (`failed-1797415219629-ef33a2d` preserved). Kept both sides,
+  rebuilt the index, merged `d4e760e19` (`a3d66decd`), then took a fresh fetch and checked
+  `origin/main`: `d4e760e19` is red (12 checks: 8 `success`, `build` failure in Deploy to GitHub
+  Pages run 49770540479 step 5 `Run domain unit tests` with 5 failing test files, and
+  `Test, Typecheck & Build` failure; deploy skipped). Per the landing rule (train only on green
+  main) the second queue was NOT made; the branch is left ready and unlanded.
