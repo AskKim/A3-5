@@ -7,11 +7,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **This is one of two lessons logs.** Bea is writing hers in
 `docs/agent/LESSONS_BEA_2026-12-13.md`. The two are merged into one log later, so each lesson keeps its
-own voice and neither is edited into the other.
+own voice and neither is edited into the other. Lesson 8 was replaced on 2026-12-16.
 
 ## PART 1 — FOR HUMANS
 
-Nine things I got wrong on 2026-12-13, written down so I stop repeating them. Each one is a rule for how
+Nine lessons, written down so I stop repeating them. Each one is a rule for how
 to run the agents, not a note about the repo. The cost is what it cost that day, in plain terms; the last
 line of each lesson says how to notice the same shape coming.
 
@@ -78,16 +78,21 @@ question for Kim.
 then the question disappears.
 **How to notice next time.** A question whose answer would be "we cannot show that" is a missing tool.
 
-### 8. Some fields are recovery keys, and they outrank the layout
-**What happened.** The ARBA registration number was treated as a field like any other, and it is not:
-it is how a rabbit is found again after a pedigree is lost.
-**What it cost.** Nothing was lost, but the risk was real: a hideable module could have taken it off.
-**The rule.** The registration number and the Grand Champion number are core identity — the same weight
-as the name, or more. They must never belong to a hideable module, must never be dropped by backup,
-export, restore or migration, and hiding them may only remove the row on screen, never the data. Any
-future move of these two fields needs a proof that every path still carries them.
-**How to notice next time.** Ask of a field: if this were gone, could the animal still be found? If no,
-it is identity, not layout.
+### 8. Results go to the wire through a chat; prose goes in the chat box, for free
+**What happened.** A lot of what was said about the work — the running commentary and the little
+exchanges — was written in agent turns, which spend hours and tokens. The durable results already have
+a home: the repo wire and the state page, written by the chat that did the work. The loose talk has a
+home too: the Dev chat box artifact, which costs nothing.
+**What it cost.** Time and hours spent on words no future chat will ever read.
+**The rule.** When work finishes, the chat that did it writes the result to the wire in the repo, with
+the proof and one entry signed `bo`. Anything that is commentary, banter or half-formed thinking goes
+in the chat box artifact. Do not spend agent hours on prose. Email is a way to wake a teammate. It is
+not a last-ditch option; it is a tool to use. When you cannot solve something another way, or a
+teammate is not answering on the wire or the ask line for any reason, send the wake email. A team left
+asleep too long becomes a real problem.
+**How to notice next time.** If a paragraph would not change what the next chat does, it belongs in the
+chat box, not in a brief and not in a turn. If a teammate is not answering on the wire or the ask line
+and the work is stuck, send the wake email instead of waiting for the team to wake on its own.
 
 ### 9. If it is only in my notes, nobody has it — not even my own agents
 **What happened.** Kim had to ask "what did you do with that". The answer was in a chat, not in the repo.
