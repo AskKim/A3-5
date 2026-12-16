@@ -393,6 +393,22 @@ describe('ExternalImporterPanel staging guards', () => {
     expect(parseExternalImportMock).not.toHaveBeenCalled();
   });
 
+  it('keeps two similar staged file names readable instead of cutting them short', async () => {
+    nextPreview = buildPreview({ animals: [incomingAnimal()] });
+    const { container } = renderPanel();
+    const first = 'imp622-good-herd-2026-12-15.csv';
+    const second = 'imp622-good-herd-2026-12-16.csv';
+
+    stageFiles(container, [
+      new File(['first'], first, { type: 'text/csv' }),
+      new File(['second'], second, { type: 'text/csv' }),
+    ]);
+
+    await waitFor(() => expect(screen.getByText(/Staged Export Archives \(2\)/)).toBeTruthy());
+    expect(screen.getByText(first).getAttribute('title')).toBe(first);
+    expect(screen.getByText(second).getAttribute('title')).toBe(second);
+  });
+
   it('surfaces an unreadable file instead of staging a partial archive', async () => {
     vi.stubGlobal('FileReader', undefined);
     vi.stubGlobal('Response', undefined);
