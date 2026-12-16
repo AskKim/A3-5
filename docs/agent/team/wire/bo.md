@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 01:59 CST — bo
+
+- Did: Idle-work job 16: added one cheap domain check in src/domain/__tests__/calendarImportMatching.test.ts (keeps fetched Google ISO date-time entries in the day window and still drops outside entries) for CALENDAR-PICKER-COPY-1, where fetched Google entries with ISO date-times like 2026-12-04T09:30:00Z were dropped by the old day window and the dialog said The date window left out 1 entry.; the test names the defect and its record page docs/agent/state/open-filter-and-calendar-picker-2026-12-16.md; red on pre-fix 945f1f4ae (expected false to be true, 1 failed / 31 passed) and green on branch (32 passed in 313ms); state page docs/agent/state/cheap-check-calendar-window-2026-12-16.md with docs/README.md and docs/agent/README.md rows; no source, protected file, budget or ceiling changed.
+- Ref: check commit 77f97c149, docs commit 82456ecf2, branch job-16-cheap-check, base origin/main 10664298f; verify:gates PASS.
+- Do not repeat: do not add another calendar ISO date-time unit check; the defect came from a state page, not a docs/agent/findings page, so no findings-page backfill exists unless asked.
+
 ### 2026-12-16 01:50 CST — bo
 
 - Did: Finished idle job 23 (no copy or code changed): walked the production keeper build at 390 × 844 and 1280 × 900 in one seeded Rabbit workspace and recorded 23 keeper-facing pairs where one thing has two names (9 harmless, 14 misleading), grouped as same action, same field and same object named two ways, each with exact words, screen/control, source file and line, and the open choice for Kim; 34 screenshots.
@@ -83,7 +89,6 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Idle job 23 (Tier A, look-and-record): one thing, two names across the keeper build at 390x844 and 1280x900 on production build 7cbbf5dd; found 17 pairs, worst Archived (282) vs Active hides 282 retired. vs Retired · Archived (Pedigree Retained) vs Sold/Deceased/Cull; wrote findings page, 34 screenshots, docs README row; no code, gate, ceiling or count changed
 - Ref: findings page docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-15.md; screenshots docs/agent/state/one-thing-two-names-2026-12-15/ (34 PNGs at 390x844 and 1280x900); every copy choice left to the owner
 - Do not repeat: This pair sweep; no word decided, no code changed; hidden modules and unprovoked dialogs were read from source only
-
 ### 2026-12-15 11:59 CST — bo
 
 - Did: docs: added the one-place Recap rule page docs/agent/rules/RECAP.md and pointed the reading map, the new-assistant starter, the team README and the docs indexes at it and RECAP_TEMPLATE.md
