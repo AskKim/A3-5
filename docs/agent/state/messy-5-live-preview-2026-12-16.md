@@ -110,4 +110,5 @@ No wire entry was signed.
 - **Checks:** `npm run audit:docs -- --check`, `npm run verify:agent-doc-links`,
   `npm run check:doc-claims`, `npm run verify:gates`, and `git diff --check` run on this branch.
 - **Pointer follow-up (2026-12-16):** `docs/agent/TAG_READINESS_2026-12-14.md` pointer lines `↳ 2` and `↳ 5` and the base-audit OPEN items note now record MESSY-5 fixed in `8d7e279a4` (landed `8adb18b61`) and walked on live build `8adb18b6` at both widths, with audit history and verdicts unchanged.
+- **TAG_READINESS tip refresh (2026-12-16):** checked fresh `origin/main` `a89c85ef7`; all 129 backticked commits and 40 linked state pages are on `main`; the header now names this tip and the MESSY-data fixes and live walks, row 11's newest measured keeper build is `d2f73f963` (`index-BuXpJ-qX.js`, 378,394 B), and verdicts are unchanged.
 - **Next exact step:** none. The live preview shows MESSY-5 working at both widths.
