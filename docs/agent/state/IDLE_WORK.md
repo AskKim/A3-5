@@ -137,7 +137,7 @@ No formatting sweep, no rename for taste, no dependency upgrade, no mass edit ac
 
 ## Where things live
 
-29. The data dictionary: every field, which module owns it, where it is stored. Done when the file exists and one seam from job 11 is easier to see against it.
+29. **Done 2026-12-16.** The data dictionary: every field, which module owns it, where it is stored. Done when the file exists and one seam from job 11 is easier to see against it. Proved by `docs/agent/findings/DATA_DICTIONARY_2026-12-16.md` and its state page `docs/agent/state/DATA_DICTIONARY_2026-12-16.md` on fresh `origin/main` `a43235e35`: 628 field rows across 23 SQLite tables (schema v18, 465 columns), including JSON keys, type-only fields and 24 browser-store keys (652 rows total), with keeper names, owning module or `NONE`, SQLite table and column, backup/CSV/restore/migration survival and screens spot-checked in the live preview at 390 × 844; prior flags re-checked — 7 orphans (unchanged), 300 hidden-module field rows, 13 rows over 7 stored fields dropped on restore, 410 rows with no CSV (earlier note said 412), 28 rows with no SQLite column or never written; `SEAM-11-1` legs and `SEAM-11-2` Grand Champion number from job 11 each shown against the table with `herd` named as one owner; docs-only checks pass.
 
 ## Durability — the app must never half-write
 
