@@ -162,3 +162,36 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     [`extra-mixed-dates-receipt-1280.png`](../../screenshots/messy-2-3-live-2026-12-16/extra-mixed-dates-receipt-1280.png)
 - **Checks:** docs checks recorded in the landing handoff for this branch. No prompt, scorecard,
   deploy file, budget, ceiling, keep-off list or `AskKim/Pedigree` file was touched.
+
+## Follow-up — MESSY-3 390×844 503 re-check (2026-12-16)
+
+- **Live build:** `build.json` before and after both re-walks read
+  `entry: assets/index-WStSQ5C-.js`, `commit: 043ca745`, `builtAt: 2026-12-16T18:34:52.705Z`,
+  `dev: false`. Each re-walk loaded `assets/index-WStSQ5C-.js` with HTTP 200.
+- **Walk 1 (18:41:38.802Z–18:41:46.202Z):** fresh context at 390×844, org `Messy 3 Recheck 1`,
+  sample mode, `calendar-defects.ics` through `Review a Calendar (.ICS) File` and
+  `#calendar-import-file`. Review read `The date window left out no entries.` and
+  `6 entries in calendar-defects.ics · 3 matched · 3 ready · 3 skipped`; the bad-date row now
+  reads `Skipped Bred - Firestorm x Tansy — This calendar entry has a date that could not be read,
+  so there is nothing to save.` After `Create 3 pairings`, the receipt read
+  `Created 3 breeding records. 3 entries skipped.` (this is the MESSY-6 fix now on live; no verdict
+  change). Console errors: none. Page errors: none. Failed responses: none. Failed requests: none.
+  Walk 1 logged two console warnings (count).
+- **Walk 2 (18:41:56.516Z–18:42:03.575Z):** fresh context at 390×844, org `Messy 3 Recheck 2`,
+  sample mode, same fixture and flow. Same review counts and wording, and the same
+  `Created 3 breeding records. 3 entries skipped.` Console errors: none. Page errors: none. Failed
+  responses: none. Failed requests: none. The two console warnings were both
+  `Service Worker registration blocked by Playwright` (from our service-worker block). The network
+  log had no response with status 400 or higher; `assets/index-WStSQ5C-.js` and `build.json` both
+  returned 200.
+- **503 result:** the 503 did not come back. It was seen once on the earlier `f354143f` /
+  `index-DTzKmmMa.js` walk at 390×844, and was not reproduced on either re-walk on `043ca745` /
+  `index-WStSQ5C-.js` at 18:41:38Z or 18:41:56Z. The earlier log recorded only the console text, not
+  the failed request URL, so I cannot name the request from that walk. Both re-walk network logs
+  show no failed request.
+- **Screenshots:**
+  [`m3-recheck-run1-review-390.png`](../../screenshots/messy-2-3-live-2026-12-16/m3-recheck-run1-review-390.png),
+  [`m3-recheck-run1-created-390.png`](../../screenshots/messy-2-3-live-2026-12-16/m3-recheck-run1-created-390.png),
+  [`m3-recheck-run2-review-390.png`](../../screenshots/messy-2-3-live-2026-12-16/m3-recheck-run2-review-390.png),
+  [`m3-recheck-run2-created-390.png`](../../screenshots/messy-2-3-live-2026-12-16/m3-recheck-run2-created-390.png).
+- **No edits:** no `TAG_READINESS` edit, no verdict change and no wire entry.
