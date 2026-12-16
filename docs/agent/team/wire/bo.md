@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 01:28 CST — bo
+
+- Did: Cleared the red reflow gate at origin/main 10664298f: verify:reflow-browser failed with 27 title mismatches (All Species instead of each requested route at 320, 360 and 640 widths), not overflow, because first-run now holds Getting Started on every route and lands on Home after Finish setup; fixed scripts/verify-reflow-browser.ts to request the route again after setup, keeping all assertions and routes; same build then passed 30 measurements. Added docs/agent/state/reflow-red-2026-12-16.md with before/after.
+- Ref: Commit 8548193e9 on fix/reflow-red-2026-12-16; branch base 10664298f; local before exit 1 with 27 problems, after exit 0 with PASS 30 measurements; landing through Merge Train.
+- Do not repeat: Do not revert to reading the route without re-requesting it after first-run setup, and do not weaken the title or overflow assertions or drop routes from the sweep; the development in-app route still times out on seed in this sandbox and is reported as not measured.
+
 ### 2026-12-15 14:04 CST — bo
 
 - Did: Synced docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md with origin/main da2251dd4 (merge commit 17cfcfab2) before landing: main commit 248542b6b moved the install tap note in-flow under the header and swapped it in for the bar, so the current-words tap row, risk 2, settled-parts (b) and Part 2 now quote InstallTapNotice.tsx lines 14-19 and 31 (in-flow, no fixed z-[60]), PwaInstallBanner.tsx lines 88-90, 104, 110 and 117, and updated line numbers; no code changed.
