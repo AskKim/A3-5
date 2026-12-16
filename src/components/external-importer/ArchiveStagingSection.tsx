@@ -28,6 +28,7 @@ export type ArchiveStagingSectionProps = Pick<
   | 'stagedArchives'
   | 'setStagedArchives'
   | 'setParseError'
+  | 'emptyFilesNotice'
   | 'templateNotice'
   | 'setCsvColumnMapping'
   | 'fileInputRef'
@@ -40,7 +41,7 @@ export type ArchiveStagingSectionProps = Pick<
   | 'handleDownloadStarterCsvTemplate'
 >;
 export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
-  const { externalOcrPreview, onClearExternalOcrPreview, platformImporters, setSelectedPlatformId, setConflictSelections, stagedArchives, setStagedArchives, setParseError, templateNotice, setCsvColumnMapping, fileInputRef, activePlatformId, importer, handleStageFiles, isParsingArchive, preview, effectiveParseError, handleDownloadStarterCsvTemplate } = props;
+  const { externalOcrPreview, onClearExternalOcrPreview, platformImporters, setSelectedPlatformId, setConflictSelections, stagedArchives, setStagedArchives, setParseError, emptyFilesNotice, templateNotice, setCsvColumnMapping, fileInputRef, activePlatformId, importer, handleStageFiles, isParsingArchive, preview, effectiveParseError, handleDownloadStarterCsvTemplate } = props;
 
   // The button names the format the selected reader takes: only the HerdBoss reader stages export
   // archives, so a ZIP word there, and the table word on the reader that takes single files.
@@ -185,6 +186,16 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
           </div>
         )}
       </div>
+
+      {emptyFilesNotice && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/60 text-xs font-medium text-[var(--workspace-ink)]"
+        >
+          {emptyFilesNotice}
+        </div>
+      )}
 
       {isParsingArchive && (
         <div
