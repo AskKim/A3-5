@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 04:31 CST — bo
+
+- Did: Fixed the red main d4e760e19 caused by the paired-save landing: the memory test adapter's save* Proxy advertised saveCareLogWithAnimal and saveBreedingWithTasks but threw on both, which failed the breeding cascade, care-log and workspace tests, and the task-calendar test's webFileActions mock lacked downloadTextFile that slicePorts now exports. Implemented both paired writes in the memory adapter, pointed the refused care-log test at the single write it now makes, and added the missing mock exports; no product assertion, budget or ceiling changed.
+- Ref: Commit 1872f6c71 on branch fix/main-red-d4e760e; no source behaviour change.
+- Do not repeat: Do not rely on the memory adapter Proxy to invent optional paired-save methods: add explicit handlers when a new save*With* method is added to StorageAdapter; keep webFileActions mocks complete when slicePorts imports a new helper.
+
 ### 2026-12-16 04:06 CST — bo
 
 - Did: Logged decision row 2026-12-16-counts-name-what-they-leave-out in docs/decisions/decisions.json (row 93, level rule, active): a count or summary sentence on a report or screen must name what it leaves out; the Reports roster is active-only by design and its header now says so in the Herd screen's own words, with the proof at docs/agent/state/fix-reports-roster-active-only-2026-12-16.md; KNOWLEDGE_BASE.md regenerated.
@@ -35,6 +41,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Fixed the Reports roster header on branch fix/reports-roster-active-only: in a Rabbit workspace with 2 active and 1 retired rabbits, Rabbit Only · Inventory · Filter: All · 2 rows read as every animal while the roster lists active only; the report catalogue says Full roster summary of active rabbit animals, its metric says Active Rabbit, and no decision register row asks for every animal. The header now reads Rabbit Only · Inventory · Sex & Age: All · Active (2) · Active hides 1 retired. · 2 rows in the Herd screen's own words from one shared describeAnimalsHiddenFromActive helper used by HerdScreen and rosterReport; every row and count unchanged, no filter control added, printed report header matches. Red-first render test in reportsJournalBench.render.test.tsx failed on expected '...Filter: All...' not to match /Filter:\s*All/ (1 failed / 15 passed) then passed (1 passed / 15 skipped); 7 focused files 165 passed, tsc --noEmit exit 0, build/chunks/hidden-omission pass, verify:gates PASS; browser look at 1280x900 and 390x844 on the audit build read Active (11) · Active hides 282 retired. · 11 rows with clean wrap at phone width; state page, README row and two screenshots added.
 - Ref: Branch fix/reports-roster-active-only, base origin/main c865f7b4c; red test e14bee780, fix aa16f449d, docs e02a4f518; findings docs/agent/findings/COUNTS_AFTER_STRESS_2026-12-16.md; state docs/agent/state/fix-reports-roster-active-only-2026-12-16.md and its two screenshots; no gate, ceiling, budget or keep-off change.
 - Do not repeat: Do not re-open the roster active-only question as a bug: the roster is active-only by its own description and Active Rabbit metric, and Filter: All now reads Sex & Age: All; keep Herd and Reports scope words in the one helper; Bo or Kim decision open on whether to log a decision row for the roster wording (none exists today).
+### 2026-12-16 03:51 CST — bo
+
+- Did: Made the delete and restore sentences tell the truth: a delete moves the animal to Archived and clears its details, Restore to Active Herd brings the row back without them, delete counts name cleared weights and still-linked breeding records, and restore toasts show Active and Archived counts. Branch fix/delete-words-tell-the-truth, commit c0243aa70, red-first render and count tests pass.
+- Ref: commit c0243aa70
+- Do not repeat: Do not add a deleted_at column or change delete/restore behavior to make these sentences true; the deleted animal's Archived row and its restore remain Kim's product decision (JOB_10_DELETE_RESTORE_COUNTS_2026-12-16.md).
 
 ### 2026-12-16 03:20 CST — bo
 

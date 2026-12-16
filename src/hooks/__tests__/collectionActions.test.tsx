@@ -1153,7 +1153,9 @@ describe('collection backup imports', () => {
 
     await h.actions.importJsonBackup('{}', 'replace');
 
-    expect(h.notify).toHaveBeenCalledWith('Restored 2 animals & 1 photo from JSON backup.');
+    expect(h.notify).toHaveBeenCalledWith(
+      'Restored 2 animals (2 active, 0 archived) & 1 photo from JSON backup.'
+    );
   });
 
   it('does not lend the current workspace settings to a replace restore', async () => {
@@ -1272,7 +1274,9 @@ describe('collection backup imports', () => {
 
     await h.actions.importBackupArchiveBytes(new Uint8Array([1]), 'herd.zip', 'replace');
 
-    expect(h.notify).toHaveBeenCalledWith('Restored 2 animals & 3 photos from ZIP backup.');
+    expect(h.notify).toHaveBeenCalledWith(
+      'Restored 2 animals (2 active, 0 archived) & 3 photos from ZIP backup.'
+    );
   });
 
   it('reports the merge counts for a full archive merge', async () => {

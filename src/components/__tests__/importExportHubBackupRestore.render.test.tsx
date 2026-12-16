@@ -170,6 +170,8 @@ const inspection: PreRestoreArchiveInspection = {
   healthIssueCount: 1,
   replaceImpact: {
     currentAnimalCount: 12,
+    currentActiveAnimalCount: 10,
+    currentArchivedAnimalCount: 2,
     currentPhotoCount: 5,
     netAnimalDelta: 0,
     currentAnimalsNotInIncoming: 0,
@@ -443,6 +445,8 @@ describe('restore preview and commit', () => {
       speciesBreakdown: [{ species: 'Rabbit', animalCount: 1, photoCount: 1, photoBytes: 1331 }],
       replaceImpact: {
         currentAnimalCount: 0,
+        currentActiveAnimalCount: 0,
+        currentArchivedAnimalCount: 0,
         currentPhotoCount: 0,
         netAnimalDelta: 1,
         currentAnimalsNotInIncoming: 0,
@@ -459,7 +463,9 @@ describe('restore preview and commit', () => {
 
     const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
     expect(region.textContent).toContain('Rabbit: 1 animal, 1 photo');
-    expect(region.textContent).toMatch(/Current workspace \(0 animals\) → Incoming \(1 animal, net \+1\)/);
+    expect(region.textContent).toMatch(
+      /Current workspace \(0 animals: 0 active, 0 archived\) → Incoming \(1 animal: 1 active, 0 archived, net \+1\)/
+    );
     expect(region.textContent).not.toMatch(/\b1 (animals|photos)\b/);
   });
 
@@ -470,6 +476,8 @@ describe('restore preview and commit', () => {
       fileName: 'old-phone-backup.json',
       replaceImpact: {
         currentAnimalCount: 18,
+        currentActiveAnimalCount: 14,
+        currentArchivedAnimalCount: 4,
         currentPhotoCount: 7,
         netAnimalDelta: -6,
         currentAnimalsNotInIncoming: 6,
@@ -505,6 +513,8 @@ describe('restore preview and commit', () => {
       fileName: 'old-phone-backup.json',
       replaceImpact: {
         currentAnimalCount: 7,
+        currentActiveAnimalCount: 6,
+        currentArchivedAnimalCount: 1,
         currentPhotoCount: 5,
         netAnimalDelta: -2,
         currentAnimalsNotInIncoming: 2,
@@ -537,6 +547,8 @@ describe('restore preview and commit', () => {
       fileName: 'new-phone-backup.json',
       replaceImpact: {
         currentAnimalCount: 0,
+        currentActiveAnimalCount: 0,
+        currentArchivedAnimalCount: 0,
         currentPhotoCount: 0,
         netAnimalDelta: 5,
         currentAnimalsNotInIncoming: 0,
@@ -709,7 +721,9 @@ describe('restore preview and commit', () => {
     // The note must be committed while the write is still pending: this assertion runs before the
     // import promise resolves, so a note that only appears afterwards would fail it.
     const note = await screen.findByRole('status');
-    expect(note.textContent).toMatch(/Restoring [\d,]+ animals from "pedigree-backup\.json"/);
+    expect(note.textContent).toMatch(
+      /Restoring [\d,]+ animals \(10 active, 2 archived\) from "pedigree-backup\.json"/
+    );
     release();
     await waitFor(() => expect(onImportJson).toHaveBeenCalledTimes(1));
   });
