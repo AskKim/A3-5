@@ -340,6 +340,9 @@ function importCsvPedigreeEntryPass1(
     // counts become one sentence per file naming the file.
     let blankedDates = 0;
     let guessedDates = 0;
+    // A non-empty Sex cell the reader cannot match is kept as Unknown (like a bad weight or date),
+    // but the keeper is told in one sentence per file so it is never a silent guess.
+    let unreadableSexValues = 0;
     /** Rows that carried a name or a tag, so the preview can say whether a review list exists. */
     let animalsRead = 0;
     /** Rows that named nobody and were left behind, so the counts are not short by stealth. A
@@ -360,7 +363,11 @@ function importCsvPedigreeEntryPass1(
 
       const breed = pickField(row, 'breed');
       const variety = pickField(row, 'variety');
-      const sex = normalizeSexLoose(pickField(row, 'sex'));
+      const sexCell = pickField(row, 'sex');
+      const sex = normalizeSexLoose(sexCell);
+      if (sexCell && sex === 'Unknown' && sexCell.toLowerCase() !== 'unknown') {
+        unreadableSexValues++;
+      }
       const dobCell = pickField(row, 'birthDateIso');
       const birthDateIso = normalizeFlexibleDateIso(dobCell);
       if (dobCell && !birthDateIso) blankedDates++;
@@ -490,6 +497,13 @@ function importCsvPedigreeEntryPass1(
       const both = blankedDates > 0 && guessedDates > 0;
       warnings.push(
         `In "${entry.baseName}", ${both ? `${blanked}, and ${order}` : blankedDates > 0 ? blanked : order}.`
+      );
+    }
+
+    if (unreadableSexValues > 0) {
+      const was = unreadableSexValues === 1 ? 'was' : 'were';
+      warnings.push(
+        `In "${entry.baseName}", ${unreadableSexValues} sex value${unreadableSexValues === 1 ? '' : 's'} could not be read and ${was} saved as Unknown.`
       );
     }
   } catch {
