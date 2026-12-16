@@ -20,8 +20,8 @@ Everything GitHub runs or reads for this repository. For architecture, rollout r
 | `workflows/build-android-apk.yml` | Runs `npm test` + `npm run verify:gates`, builds root PWA, packages debug/release Android APKs. |
 | `workflows/deploy-pages.yml` | **LIVE / OFF-LIMITS:** Manual-only (`workflow_dispatch`) Bun-only GitHub Pages publisher, plus `workflow_call` for the one dev publish step. |
 | `workflows/release.yml` | **LIVE / OFF-LIMITS:** Manual/tag dual PWA + Android release bundler with PreFlight wart gate. |
-| `workflows/promote-to-pedigree.yml` | Manual cross-repo `main` promotion (`dry_run: true` + `create_backups: true` defaults; uses `PEDIGREE_PROMOTE_TOKEN` or `DEV_REPO_PUSH_TOKEN`, optional `PROMOTE_TARGET_REPO`). |
-| `workflows/push-to-dev-repo.yml` | Reusable (`workflow_call` + `workflow_dispatch`) dev-repo launcher: resolves or auto-creates a dev repo and pushes `main` to it (`dry_run: true` default). |
+| `workflows/promote-to-pedigree.yml` | Manual cross-repo `main` promotion (`dry_run: true` + `create_backups: true` defaults; uses `PEDIGREE_PROMOTE_TOKEN` or `DEV_REPO_PUSH_TOKEN`, optional `PROMOTE_TARGET_REPO`); after a successful push it keeps the two newest backups per repo and deletes older ones with the same prefix. |
+| `workflows/push-to-dev-repo.yml` | Reusable (`workflow_call` + `workflow_dispatch`) dev-repo launcher: resolves or auto-creates a dev repo and pushes `main` to it (`dry_run: true` default); after a successful push it keeps the two newest backups on the dev repo and deletes older ones with the same prefix. |
 | `workflows/ai-studio-1-launch-dev-repo.yml` | Manual lean (<1,000 files) snapshot push to a reusable AI Studio dev repo (`dry_run: true` default). |
 | `workflows/ai-studio-2-sync-back-pr.yml` | Manual runtime-only sync PR back from an AI Studio dev repo; `anchor: snapshot` (default) roots the PR branch at the original `main` commit for a true 3-way merge (optional `source_sha` override), `anchor: latest` roots it at the current `main` tip. |
 | `workflows/repo-ops.yml` | Weekly Sunday health (auto-detected Pages URL & workflow mode), build hygiene, build determinism (`prompts-manifest.json,build.json` ignored), and security-data sweep. |
@@ -34,6 +34,7 @@ Everything GitHub runs or reads for this repository. For architecture, rollout r
 - **Unwired templates for reuse/derived apps:** `reusable-archive-snapshot.yml`, `reusable-branch-promote.yml`, `reusable-community-ops.yml`, `reusable-doc-generators.yml`, `reusable-docs-sync.yml`, `reusable-pii-scrub.yml`, `reusable-release.yml`, `reusable-repo-transfer.yml`, `reusable-triage-engine.yml`.
 
 ## Rules
+- **Backup branches keep two.** `promote-to-pedigree.yml` (prefix `backup/pre-promote`) and `push-to-dev-repo.yml` (prefix `backup/pre-dev-sync`) prune only after a successful push, keep the two newest timestamped backups per repo and delete older ones with their own prefix by REST API; a failed listing skips pruning and says so in the step summary.
 - **Local equivalents first.** `npm run verify` is the single local command; CI runs the same scripts. A new gate is added to `scripts/gates.json` and wired into `ci.yml`.
 - **Not every gate needs its own step.** The naming step calls `verify:cold-store` and `verify:engine-name` on purpose, so they need no step of their own.
 - **Live plumbing is off-limits.** `deploy-pages.yml` and `release.yml` must not be modified without an explicit owner request; `npm run verify:pages-publication` guards `deploy-pages.yml` and the one dev publish call in `land-queue.yml`.

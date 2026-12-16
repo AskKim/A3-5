@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-16 13:10 CST — chats (chat: freebuff/360276f78ed48d84e3cca0f4)
+
+- Did: Pruned old backup branches in promote-to-pedigree.yml and push-to-dev-repo.yml: after a successful push only, each repo where a backup was created is listed by REST API, branches matching that workflow's own prefix with the timestamp shape are sorted oldest to newest, the two newest are kept and older ones deleted; listing failure skips pruning and is noted in the step summary; docs and workflow headers updated and adminWorkflows regenerated.
+- Ref: Branch freebuff/360276f78ed48d84e3cca0f4 on origin/main 5c70bc126; files .github/workflows/promote-to-pedigree.yml, .github/workflows/push-to-dev-repo.yml, .github/WORKFLOWS_GUIDE.md, .github/README.md, docs/WORKFLOW_DEPLOYMENT.md, src/app/adminWorkflows.ts; checks: actionlint 1.7.12 with shellcheck 0.10.0 --severity=warning PASS, tsc --noEmit PASS, adminWorkflowsCatalog/verifyDecisions/verifyStructure 17 tests PASS, verify:gates PASS, build PASS, verify:bundle-budget PASS both directions.
+- Do not repeat: No branch was deleted by hand and neither workflow was run; no prompt, scorecard, deploy file, budget, ceiling, keep-off list, AskKim/Pedigree file, export/, import/, upload/ or old/ changed; failed-* cleanup stays with its own chat.
+- Chat: freebuff/360276f78ed48d84e3cca0f4
+
 ### 2026-12-15 16:06 CST — chats (chat: freebuff/e0873527661b7a5a2f81f4ef)
 
 - Did: Fixed C8 / ANIMAL-FACTS-FAR-1 on the animal record at 390x844: Back and the two move buttons now share one 44 px top row, the phone profile card top padding and identity gaps tightened, and the header/add-photo buttons meet 44 px. On the built keeper app with the sample herd, name heading y 301 to 227 and identifying facts block y 281 to 209 (h 98 to 92), metrics y 536 to 466; red-first test in animalProfileView.render.test.tsx.

@@ -76,7 +76,7 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     file: '.github/workflows/promote-to-pedigree.yml',
     name: 'Promote Main to Pedigree',
     group: 'Release & distribution',
-    humans: 'Safely promotes `main` from a source repo into a target repo\'s `main` (replacing its contents). Previews changes (`dry_run: true`) and creates timestamped backup branches on both repos (`create_backups: true`) by default. Never touches `release`.',
+    humans: 'Safely promotes `main` from a source repo into a target repo\'s `main` (replacing its contents). Previews changes (`dry_run: true`) and creates timestamped backup branches on both repos (`create_backups: true`) by default. After a successful push it keeps the two newest backups per repo and deletes older ones with the same prefix. Never touches `release`.',
   },
   {
     file: '.github/workflows/release.yml',
@@ -124,7 +124,7 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     file: '.github/workflows/push-to-dev-repo.yml',
     name: 'Push Main to Dev Repo',
     group: 'Repository ops & promotion',
-    humans: 'Copies this repository\'s `main` branch into a Dev repository. If no dev repo is assigned or it doesn\'t exist yet, it creates one automatically (`dry_run: true` and `create_backup: true` by default so you can preview diffs safely first).',
+    humans: 'Copies this repository\'s `main` branch into a Dev repository. If no dev repo is assigned or it doesn\'t exist yet, it creates one automatically (`dry_run: true` and `create_backup: true` by default so you can preview diffs safely first). After a successful push it keeps the two newest backups on the dev repo and deletes older ones with the same prefix.',
   },
   {
     file: '.github/workflows/repo-ops.yml',
