@@ -23,6 +23,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Kim's two memory fixes: created per-assistant scratch to-do files in AskKim/Misc at todo/bo.md, todo/bea.md, todo/casey.md and todo/README.md (Misc commit 3c6e8f4; each file owned by that assistant, append a dated task, tick with [x] when done or dropped, header carries the sanitize note and says the repos and the wire hold the record of truth; only bo has a first entry today), asked bea and casey on the ask line what they would change, and added one line each to docs/agent/MEMORY_JOGGER.md and docs/agent/rules/WORKING_TOGETHER.md that docs/agent/state/REMAINING_WORK.md and docs/agent/state/IDLE_WORK.md exist, their contents need not be memorised, and every poll checks both when there is no assigned work; docs/agent/rules/START_AS_A_NEW_ASSISTANT.md already names both pages so it is unchanged.
 - Ref: Branch docs/scratch-todo-and-idle-pages-2026-12-16 from fresh origin/main 364b3d434; state page docs/agent/state/scratch-todo-and-idle-pages-2026-12-16.md and docs/README.md row; docs only, no code, test, prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree changed.
 - Do not repeat: Waits on bea and casey's answers on the ask line; landing waits on the Merge Train and a fresh origin/main tip whose checks are all successful.
+### 2026-12-16 08:22 CST — bo
+
+- Did: Added an OPEN, no-decision-needed-today note about the QR module to docs/agent/findings/QR_HANDOFF_2026-12-16.md and the qr-codes row in src/app/adminModuleReference.ts, and added the soft owner-register row decision-qr-module-scope in src/domain/humanAttentionRegister.ts: the share card QR decodes to a local address with no pedigree and opens nothing on a buyer phone (card words landed 7c470ae21), with three scope questions for Kim (share card QR at all; PEDIGREE_QR_GENERATIONS = 3 applies or retired; pedigree QR reachable in keeper build); qr-codes is not in the V3 tag and nothing blocks it.
+- Ref: branch docs/qr-open-questions-2026-12-16 on fresh origin/main 832e0e3bc
+- Do not repeat: waits on Kim when the QR module is next worked on; no decision needed today.
 
 ### 2026-12-16 08:09 CST — bo
 
