@@ -11,11 +11,11 @@ A Recap is titled `Dev — Recap (YYYY-MM-DD)`, the dates it covers. The word Qu
 
 Keep this template, the newest Recap and the one before it. When a third is written, the oldest goes. First in, first out.
 
-The seven sections below are the whole shape. Do not add an eighth.
+The nine sections below are the whole shape. Do not add a tenth.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-Copy the block below into a new page, fill it in, and keep the seven sections in this order.
+Copy the block below into a new page, fill it in, and keep the nine sections in this order.
 
 ### The title line
 
@@ -67,3 +67,23 @@ Three groups, never one long list.
 
 What was running, what it was on, and what is first in line next. If the account hit a limit, say when
 it resets.
+
+### 8. Timer and watcher check
+
+Proof the timer system is alive. Each assistant, at recap time, writes what its own timers are set to,
+from its own watcher list, and when each last fired. If any timer is off, missing, or its next fire is
+in the past, say so plainly at the top of this section. Do not read or write another assistant's
+timers; each assistant checks only its own.
+
+One line each:
+
+- Wire poll. State, cron, next fire, and the time of the last poll marker.
+- Evening recap and start-page recheck. State and next fire.
+- Chat watchers. How many are waiting, and on which chats.
+- App watchers. How many are on, and the last time each fired.
+
+### 9. Where I was cold
+
+Files from the reading schedule that I found I was not warm on: got wrong in the recall test, had
+drifted in memory, or had not opened in a long time. One line each: the file, and what I had wrong or
+forgot. If the reading schedule is not running yet, say so.

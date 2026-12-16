@@ -376,16 +376,21 @@ with the economics module (`e72752fe8`), like the other money fields.
   land. The ceilings are 372 KiB (keeper) and 373 KiB (dev preview). Old reading on `d1533fa3a`
   was 376,545 bytes / 4,383 bytes of room.
   **Pointer (2026-12-16):** row 11's newer base `4601742cf` is on `main`, but later landings `2947cb347`, `42b29e2ca`, `e0716be9c`, `4f6ff68a7`, `68b4e1574`, `09369cbbe`, `d2107dbe9`, `dc5d8197e`, `7bda9070d` and `cc882c356` touched build inputs; no fresh build was run in this audit.
+  **Pointer (2026-12-16, consistency check):** newer measured readings are in row 11 and PART 2:
+  at `d2f73f963` entry `index-BuXpJ-qX.js` is **378,394 B** with **2,534 bytes left**; at
+  `7ff1c8c49` entry `index-D5HdPG7y.js` is **378,366 B** with **2,562 bytes left**. The 1,406 B
+  margin above is the older `b8559e5a2` / `4601742cf` reading.
 - **Whether the month grid behind one tap meets "on the Breeding page" is a product call**, not a
-  proven fact; the release walk records it as a note, not a break. Kim's reading of that bar is marked
-  unconfirmed in `V3_TAG.md`.
+  proven fact; the release walk records it as a note, not a break. `V3_TAG.md` records Kim's
+  2026-12-14 line that the calendar bar is the month grid on the Breeding page; it does not mark
+  that reading unconfirmed.
 - **Not in the files:** whether a keeper expects a dated weight list; what a real Everbreed or Evans
   export carries in its weight column; whether the tax wording on the hidden economics screens is
   settled.
 - **Not proven and not walked, on purpose:** the Evans and Everbreed importers, the hidden Calendar
   screen (module keep-off; the Breeding month grid in proof rows 5 and 10 is a different screen),
-  and the twelve keep-off modules. They are outside the tag.
-  **Pointer (2026-12-16):** the fresh count is eleven keep-off modules, not twelve: `2782073b4` removed `evans-importer`; `docs/agent/state/MODULE_KEEP_OFF.md` has 11 rows and `V3_TAG.md` was corrected at `b928d77e3`. The page's own words above are kept as written.
+  and the eleven keep-off modules. They are outside the tag.
+  **Pointer (2026-12-16):** the fresh count is eleven keep-off modules: `2782073b4` removed `evans-importer`; `docs/agent/state/MODULE_KEEP_OFF.md` has 11 rows and `V3_TAG.md` was corrected at `b928d77e3`. The line read "twelve" when written; corrected to eleven on 2026-12-16.
 
 ### 4. What only the owner can decide
 
@@ -541,7 +546,7 @@ only and changed no budget, ceiling, gate or deploy file.
 
 ### What the 2026-12-16 tip refresh did
 
-- Rechecked all 114 commit shas and all 36 linked state pages named on this page on fresh
+- Rechecked all 115 commit shas and all 36 linked state pages named on this page on fresh
   `origin/main` `75aa2570c`; every sha is an ancestor of `main` and every linked page is present
   on `main`.
 - Updated the header, the PART 2 tip block, the ancestry table (new dated `75aa2570c` row plus
