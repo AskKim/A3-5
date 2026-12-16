@@ -101,11 +101,12 @@ describe('SpeciesShowsList', () => {
     const props = showsProps();
     render(<SpeciesShowsList {...props} />);
 
-    expect(screen.getByText('2 Legs')).toBeTruthy();
+    expect(screen.getByText('Show total: 2 legs')).toBeTruthy();
     expect(screen.getByText('1 E-Leg Vault')).toBeTruthy();
     expect(screen.getByText('BOS')).toBeTruthy();
     expect(screen.getByText('BOB')).toBeTruthy();
-    expect(screen.getByText('+2 Legs')).toBeTruthy();
+    expect(screen.getByText('+2 legs')).toBeTruthy();
+    expect(screen.getByText('2 legs')).toBeTruthy();
     expect(screen.getByText(/Bring the carrier/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Entry Form' }));

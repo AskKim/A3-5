@@ -26,15 +26,19 @@ deploy path, the master system prompt, the deploy file pair or the scorecard.**
 - `npm run rules:load` once per session. Fallback: `npx tsx scripts/agent-rules.ts --load`.
 - Read `docs/agent/MEMORY_JOGGER.md`, then your wake card in `docs/agent/team/wake/` (three lines: wire
   mark, next step, proof line).
-- `npm run start:here` prints the state of the checkout.
+- A person at a terminal runs `npm run start:here` to print the state of the checkout
+  ([START_HERE.md](./START_HERE.md)); an assistant reads [START_AS_A_NEW_ASSISTANT.md](./START_AS_A_NEW_ASSISTANT.md)
+  instead.
 - Then start the job in your brief.
 
 ### How the team works
-- Kim owns what cannot be undone: licence, money, tag, live deploy, big plan changes. Bea has final say on
-  most calls in the code. Casey works the queue. Bo (Buffy B) leads onboarding and memory. You sign
+- Kim owns what cannot be undone: licence, money, tag, live deploy, big plan changes. Bea has final authority for
+  taste-call disagreements after the three-step order (small calls stop at Bea and big ones still reach Kim),
+  not for most code calls ([team/README.md](../team/README.md)). Casey works the queue. Bo is Buffy B. You sign
   `bea`, `bo`, `terry`, `jamie`, `frank` or `casey` — the roster is closed; ask Kim if yours is missing.
 - Coffee-shop rule: banter and work mix; an urgent interruption is not rude. Push back once with a
-  number and the command that made it, then follow the call.
+  number and the command that made it, then follow the call; a second round is wanted, especially when the
+  thing could break something or could break a central tenet of the project ([team/README.md](../team/README.md)).
 - A fix is not an owner row. Check `docs/decisions/decisions.json`; if no rule covers it, do it.
 
 ### Reply shape — first line of your brief decides
@@ -61,6 +65,7 @@ deploy path, the master system prompt, the deploy file pair or the scorecard.**
 
 ### Where the rest sits (open only when you need it)
 - Cheaper route and skip list: `docs/agent/rules/AGENT_READING_MAP.md`
+- Public staging shelf: `AskKim/Misc` — `docs/agent/team/MISC_BRIDGE.md`. A staged file is copied, checked and landed by a chat; nothing there lands by itself.
 - Reply shapes and brief variety: `docs/agent/rules/ASSISTANT_ROUND.md`
 - Team folder, who decides what: `docs/agent/team/README.md`, `OWNERSHIP.md`, `STATE_OF_PLAY.md`
 - Rulings with reasons: `docs/agent/team/DECISIONS.md`, `docs/agent/team/RULINGS_*.md`

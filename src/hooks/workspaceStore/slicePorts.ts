@@ -18,7 +18,25 @@
  * and `slicePorts.test.ts` keep the interface, the key list and the slice deps in step.
  */
 import type { WorkspaceSnapshot } from '../../domain/models';
+import {
+  addDaysIso,
+  createEmptyAnimal,
+  generateUuid,
+  normalizeCalendarSyncSettings,
+  normalizeServiceFeeDirection,
+  resolveSpeciesProfile,
+} from '../../domain/models';
+import {
+  findCoveringTask,
+  generateCascadedTasksForBreeding,
+  resolveEffectiveSpeciesProfileForBreeding,
+} from '../../domain/taskMaster';
+import { buildSpeciesHerdMap, calculatePairingCoi } from '../../domain/pedigreeCalculator';
+import { buildIcsCalendarForTasks } from '../../domain/calendarExport';
+import { downloadTextFile } from '../../utils/webFileActions';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { SyncOperation } from '../../domain/syncOutbox';
+import type { SnapshotWritePatch } from './snapshotWritePatch';
 
 /** Capabilities every slice shares. */
 export interface SliceCorePorts {
@@ -29,7 +47,7 @@ export interface SliceCorePorts {
   allocateNextLogicalCounter: () => number;
   nowIsoUtc: () => string;
   recordOutboxOps: (operations: SyncOperation[]) => Promise<void>;
-  reloadFromAdapter: () => Promise<void>;
+  reloadFromAdapter: (patch?: SnapshotWritePatch) => Promise<void>;
   notify: (message: string) => void;
   reportPersistenceFailure: (action: string, error: unknown) => void;
 }
@@ -86,6 +104,28 @@ export function runMutation<T>(
 ): Promise<T> {
   return ports.enqueueStoreMutation(task);
 }
+
+/**
+ * Helpers handed to the lazy pairing-save chunk through the entry chunk.
+ * Keeping the object here means the lazy chunk imports one already-loaded module instead of
+ * adding a static edge to each boot chunk it calls.
+ */
+export const logBreedingExternalRuntime = {
+  addDaysIso,
+  buildIcsCalendarForTasks,
+  buildSpeciesHerdMap,
+  calculatePairingCoi,
+  createEmptyAnimal,
+  downloadTextFile,
+  findCoveringTask,
+  generateCascadedTasksForBreeding,
+  generateUuid,
+  isAppRouteEnabled,
+  normalizeCalendarSyncSettings,
+  normalizeServiceFeeDirection,
+  resolveEffectiveSpeciesProfileForBreeding,
+  resolveSpeciesProfile,
+};
 
 /** Builds the shared bundle. Identity-returning so callers can `useMemo` it without a wrapper. */
 export function createSliceCorePorts(config: SliceCorePorts): SliceCorePorts {

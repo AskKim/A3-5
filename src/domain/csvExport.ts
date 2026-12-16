@@ -25,6 +25,7 @@ import {
 } from './carrierGenetics';
 import { formatGenotypeArray } from './geneticsEngine';
 import { buildSpeciesHerdMap } from './pedigreeCalculator';
+import { formatGrandChampionNumber } from './grandChampionLabel';
 import { slugifySegment } from '@engine/primitives/sanitization';
 import { CSV_UTF8_BOM, escapeCsvCell } from '@engine/codecs/textFormats';
 import {
@@ -243,7 +244,7 @@ export function exportAnimalsCsv(
       clearedText,
       lineageText,
       a.registrationNumber,
-      a.grandChampionNumber,
+      formatGrandChampionNumber(a.grandChampionNumber),
       a.legsCount,
       a.cageLocation,
       a.breederName,

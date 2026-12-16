@@ -27,6 +27,7 @@ import { ComponentProps } from 'react';
 import { isModulePanelOn } from '../../app/moduleHiderIds';
 import { formatCompactCarrierDisclosure } from '../../domain/carrierGenetics';
 import { buildShowHonorParts } from '../../domain/grandChampionLabel';
+import { formatLegCount } from '../../domain/showResults';
 
 import {
   Animal,
@@ -203,14 +204,19 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                         subjectShowSummary.eLegAttachments.length > 0) && (
                         <div className="text-[11px] font-mono text-[var(--workspace-sage)] font-medium">
                           Show Honors:{' '}
-                          {
-                            // One GC token per line: a stored `GC-NZR-201` prints as `GC #NZR-201`,
-                            // never as `GC #GC-NZR-201`.
-                            buildShowHonorParts({
+                          {(() => {
+                            // One stored GC form and one leg-count form, from the one display owners.
+                            const honorLabel = buildShowHonorParts({
                               grandChampionNumber: subject.grandChampionNumber,
                               shortLabel: subjectShowSummary.gcProgress.shortLabel,
-                            }).legsLabel
-                          }
+                            }).legsLabel;
+                            const legLabel = formatLegCount(subjectShowSummary.effectiveLegs);
+                            const legPart =
+                              subjectShowSummary.effectiveLegs > 0 && !honorLabel.includes(legLabel)
+                                ? ` · ${legLabel}`
+                                : '';
+                            return `${honorLabel}${legPart}`;
+                          })()}
                           {subjectShowSummary.awardsSummaryText
                             ? ` · ${subjectShowSummary.awardsSummaryText}`
                             : ''}

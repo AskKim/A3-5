@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Required first read:** Read [`START_FAST.md`](./START_FAST.md) first (about five minutes), then this page when a rule is needed in detail.
 
-**Last-Edited Timestamp:** 2026-12-15
+**Last-Edited Timestamp:** 2026-12-16
 
 ## PART 1 — FOR HUMANS
 
@@ -38,14 +38,23 @@ is her word.
 It has that shape because the dangerous move is the one that removes something a keeper cannot get back.
 Adding a file costs storage; deleting one can take a keeper's record away for good.
 
+**The public staging shelf (2026-12-15).** `AskKim/Misc` is a second public repo open to Kim and
+the chats. It is a staging shelf, not the record: an assistant can write a fully authored public
+file there (a doc, a findings page, a work order, an image) under `staging/<job>/`, with a
+`MANIFEST.md` naming each file's exact destination in A3-5, and a chat copies the files, runs the
+checks and lands them through the merge train. Nothing there lands by itself, and no code or test
+goes there. The full rule is `docs/agent/team/MISC_BRIDGE.md`.
+
 The test is one line: "if it matters, it goes to the repo." A finding that exists only in the chat box
 or in an artifact is not durable yet.
+
+The public bridge repo `AskKim/Misc` hands finished files to Kim and stages work for a chat to land; see [`MISC_BRIDGE.md`](../team/MISC_BRIDGE.md).
 
 The project is a rabbit-herd and pedigree app for small breeders, built offline-first, with no accounts and no telemetry. It is in a public repo, `AskKim/A3-5`, which is the dev copy. `AskKim/Pedigree` is the live-adjacent copy: its `release` branch serves the public site and its `main` is a working branch another tool writes to. Agents never touch the live deploy path.
 
 The people: Kim owns the decisions that cannot be undone — licence, money, the tag, the live deploy, a large change of plan. Bea and Bo are assistants; Bo is this one's predecessor in the same seat. Casey, Terry, Jamie and Frank work the queue with Kim. A coding agent owns one branch, one order, one landing.
 
-Where the answers sit. Each assistant keeps its own page on the wire, one file per person, and one short page says who wrote last and when. Questions go the other way, on the ask line, in the same one-file-per-person shape. Another page explains how the assistants reach each other at all, and what can never be sent that way: permission. The paper on memory and restore has its own folder of scripts and readings; read it before you say anything about memory, and quote the command with the number, never the number on its own.
+Where the answers sit. Each author keeps one page on the wire — one file per person, plus the shared `chats.md` for agent chats — and one short page says who wrote last and when. Questions go the other way, on the ask line, in the same one-file-per-person shape, people only. Another page explains how the assistants reach each other at all, and what can never be sent that way: permission. The paper on memory and restore has its own folder of scripts and readings; read it before you say anything about memory, and quote the command with the number, never the number on its own.
 
 ### How we work together
 
@@ -66,7 +75,7 @@ commit.
 
 Load the binding rules once per session: `npm run rules:load`. On a fresh sandbox that can fail for want of a rules receipt; the fallback sits beside it, `npx tsx scripts/agent-rules.ts --load`, and it writes the same receipt.
 
-On every poll, read [`MEMORY_JOGGER.md`](../MEMORY_JOGGER.md) first, then your own wake card under [`team/wake/`](../team/wake/README.md): one file per chat named by its chat label, holding exactly three single-line fields — the wire mark it last saw, the one next step, and the proof line that closes that step. Copy `TEMPLATE.md`; the jogger stays standing memory with one pointer line and no per-chat state, and `npm run verify:wake-cards` gates both.
+On every poll, read [`MEMORY_JOGGER.md`](../MEMORY_JOGGER.md) first, then your own wake card under [`team/wake/`](../team/wake/README.md), the wire (the [`INDEX.md`](../team/wire/INDEX.md) and your own author file), the ask line (the [`INDEX.md`](../team/ask/INDEX.md) for open questions), [`STATE_OF_PLAY.md`](../team/STATE_OF_PLAY.md) and the newest `docs/agent/team/RULINGS_*.md` page. Read the state pages under `docs/agent/state/` too: [`REMAINING_WORK.md`](../state/REMAINING_WORK.md) and [`IDLE_WORK.md`](../state/IDLE_WORK.md) when looking for work, and [`FRIEND_READY_FLOOR.md`](../state/FRIEND_READY_FLOOR.md) when closing a row. A wake card is one file per chat named by its chat label, holding exactly three single-line fields — the wire mark it last saw, the one next step, and the proof line that closes that step. Copy `TEMPLATE.md`; the jogger stays standing memory with one pointer line and no per-chat state, and `npm run verify:wake-cards` gates both. The shared working rules for every assistant are in [`WORKING_TOGETHER.md`](./WORKING_TOGETHER.md).
 
 Read in this order, then work:
 
@@ -77,7 +86,7 @@ Read in this order, then work:
 5. `docs/agent/team/OWNERSHIP.md` — who decides what, and what you may do without asking.
 6. `docs/agent/team/DECISIONS.md` — the rulings already made, with the reason kept.
 7. `docs/agent/team/wire/INDEX.md` and `docs/agent/team/WIRE_HOWTO.md` — the wire: one append-only file per author, and the index says who wrote last, when, and the gist. `WIRE_HOWTO.md` is the wire in plain words: where you write, the one command, who signs where. `docs/agent/team/WIRE.md` is a signpost now, not a log: it keeps one job, telling a reader that the entries moved into `wire/` and which file is theirs, so read it when you are unsure where to write, and never look there for the day's news.
-8. `docs/agent/team/ASK.md` and `docs/agent/team/ask/INDEX.md` — the ask line: questions and answers in one file per author, appended with `npm run ask:append`, and the index names what is still open. Read the open questions when you start a turn.
+8. `docs/agent/team/ASK.md` and `docs/agent/team/ask/INDEX.md` — the ask line: questions and answers in one file per person, appended with `npm run ask:append`, and the index names what is still open. Read the open questions when you start a turn.
 9. `docs/agent/team/CHANNEL.md` — how assistants reach each other: what the wire is and is not, the three ways an assistant is woken and which to use when, the wake-by-mail subject token, the cursor rule that makes polling safe, what permission may never travel this way, and what is not built yet.
 10. `docs/agent/team/RULINGS_*.md` — the owner's rulings by date, newest wins. The newest is `docs/agent/team/RULINGS_2026-12-13.md`.
 11. `docs/agent/team/CROSS_TALK_FINDINGS.md` — how the shared system has failed before, and how to avoid it.
@@ -95,7 +104,7 @@ Before you touch memory, restore or anything that quotes a heap, read this block
 
 Then the app itself: `ARCHITECTURE.md`, `MODULES.md`, `docs/ARCHITECTURE_GUIDE.md`, `docs/agent/rules/HIDE_MODULE.md`, `docs/agent/rules/MODULE_FIELD_HOMES.md`.
 
-A lessons log by the assistant in this seat is in the archive (`docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md`); Bea keeps her own beside it. They are two halves of one log, merged later.
+A lessons log by the assistant in this seat is in the archive (`docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md`), one of two logs; it was updated on 2026-12-16 (lesson 8 was replaced, and lesson 11 was added on the files read at every poll). The page names Bea's log at `docs/agent/LESSONS_BEA_2026-12-13.md`, but that file is not in the repo tree. They are two halves of one log, merged later.
 
 Five things a new agent gets wrong, with the page that holds the detail:
 
@@ -109,8 +118,8 @@ Hard rules that will bite you if you skip them:
 - `main` has one writer, the merge-train bot. Land with `npm run land`, one branch at a time. Judge a landing by ancestry and by the absence of a `failed-*` branch, never by your commit id.
 - Merge `main` immediately before queueing, and put your wire entry and your `docs/agent/team/LANDED.md` line in that same merge commit. `LANDED.md` and the generated index pages are the files everyone writes.
 - A `failed-*` branch is a quarantine: the train names the failing gate and keeps every commit. Fix that gate on your branch, commit and land again. Never force-push, rewrite or delete it.
-- **Your wire name comes from the roster, and the roster is closed.** You do not pick one, and if yours is missing you ask Kim before you write an entry. The names are `bea`, `bo`, `terry`, `jamie`, `frank` and `casey`.
-- The wire and the ask line give each author one file. Append with `npm run wire:append` or `npm run ask:append` in your own file, never in another author's file, and never hand-edit `docs/agent/team/wire/INDEX.md` or `docs/agent/team/ask/INDEX.md` — `verify:wire`, `verify:wire-index`, `verify:ask` and `verify:ask-index` gate it.
+- **Your wire name comes from the roster, and the roster is closed.** You do not pick one, and if yours is missing you ask Kim before you write an entry. The wire has seven authors: the six people `bea`, `bo`, `terry`, `jamie`, `frank` and `casey`, plus `chats`, the shared file an agent chat signs with its own label. `chats` is a wire author, not a person. The ask line is people only: the six files `bea`, `bo`, `terry`, `jamie`, `frank` and `casey`.
+- The wire gives each author one file, and the ask line gives each person one file. An agent chat writes only to `docs/agent/team/wire/chats.md` with `--author chats --chat "<label>"`. Append with `npm run wire:append` or `npm run ask:append` in your own file, never in another author's file, and never hand-edit `docs/agent/team/wire/INDEX.md` or `docs/agent/team/ask/INDEX.md` — `verify:wire`, `verify:wire-index`, `verify:ask` and `verify:ask-index` gate it.
 - A number is quoted with the command and the base that produced it. Say both, and name the build.
 - Never touch the live repo, the master system prompt, the deploy file pair or the scorecard.
 - Do not move a budget ceiling, a chunk count or a gate to make something pass. If a gate is wrong, say so and prove it.

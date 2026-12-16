@@ -1472,6 +1472,15 @@
       "where": "desktop-wrapper/README.md"
     },
     {
+      "id": "2026-12-16-show-legs-and-gc-display-owner",
+      "decidedOn": "2026-12-16",
+      "decision": "SEAM-11-1: every screen or output that shows show legs reads `formatLegCount(computeAnimalShowSummary(animal, shows, careLogs).effectiveLegs)` from `src/domain/showResults.ts` and prints it in one form (`3 legs`, `1 leg`). Per-result deltas keep `+1 leg` and show totals keep `Show total: N legs` as clearly labelled subsets; no stored count changes. SEAM-11-2: every screen or output that shows a Grand Champion number reads `formatGrandChampionNumber(Animal.grandChampionNumber)` from `src/domain/grandChampionLabel.ts` and prints the trimmed stored form unchanged (`GC-NZR-201`).",
+      "why": "The 2026-12-16 module seam walk found one rabbit record showing legs as `3`, `3/3 legs`, `+1 Leg`, `2 Legs` and `Show_Legs=3`, and its GC number as `GC-NZR-201`, `GC #NZR-201`, `Grand Champion #GC-NZR-201` and `GC: NZR-201`. No earlier decision named a display owner for either field, so these are the owners the code already implies: the show summary effective-legs calculation and the stored `Animal.grandChampionNumber`. The red-first tests are `SEAM-11-1` and `SEAM-11-2` in `src/components/__tests__/moduleSeams.render.test.tsx`; existing `showResults`, `grandChampionLabel`, `pdfExporter`, record, Shows and E-Legs expectations were updated to the one form without changing stored values.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/domain/showResults.ts"
+    },
+    {
       "id": "2026-12-15-hide-crossbreed-1",
       "decidedOn": "2026-12-15",
       "decision": "HIDE-CROSSBREED-1: all crossbreeding controls and sentences leave the keeper screens for V3. The Crossbreed Naming block, the animal editor split and parent-check lines, the profile crossbreed name and the pedigree HTML/PDF crossbreed name are hidden directly without a new module id, because crossbreeding is not a module of its own and its settings are shared by staying screens and stored records. Stored crossbreed fields and fractions still parse, round-trip and export unchanged; no schema change, no migration and no deletion of the crossbreed deduction code.",
@@ -1479,6 +1488,96 @@
       "level": "rule",
       "status": "active",
       "where": "src/domain/crossbreedFractions.ts"
+    },
+    {
+      "id": "2026-12-16-counts-name-what-they-leave-out",
+      "decidedOn": "2026-12-16",
+      "decision": "A count or summary sentence on a report or screen must name what it leaves out. The Reports roster lists active animals only by design, and its header now says so in the Herd screen's own words beside the row count (`Active (N)` and, when animals are left out, `Active hides N retired.`), while the Sex & Age filter reads `Sex & Age: All` instead of `Filter: All`. The proof is `docs/agent/state/fix-reports-roster-active-only-2026-12-16.md`.",
+      "why": "In a Rabbit workspace with 2 active and 1 retired rabbit, the roster header read `Filter: All · 2 rows` while the retired rabbit was left out and nothing on the page said why. The roster is active-only by the report's own description and its `Active Rabbit` metric, so the words were wrong, not the rows. Bo accepted the fix on 2026-12-16 and asked for the rule to be kept.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/domain/reportGenerators/reports/rosterReports.ts"
+    },
+    {
+      "id": "2026-12-16-seam-11-1-legs-owner-herd",
+      "decidedOn": "2026-12-16",
+      "decision": "`SEAM-11-1` has one owner: `herd` owns the displayed leg count through `Animal.legsCount` (`animals.legs_count`). Legs stay a field on the animal, not a module. `ShowAnimalResult.legsEarned` (`shows`) and `CareLog.showLegEarned` (`e-legs`) are source records, not second owners; one documented count rule must make every screen and CSV show the same number.",
+      "why": "Job 11 found one rabbit showing `+1`, `2` and `3` legs across Shows, E-Legs, the record, Edit, Pedigree and CSV because three stored fields competed as totals. Kim accepted the data dictionary and ruled on 2026-12-16 that `herd` owns both seams and legs stay a field on the animal, as `docs/agent/rules/MODULE_FIELD_HOMES.md` already says.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/agent/findings/DATA_DICTIONARY_2026-12-16.md"
+    },
+    {
+      "id": "2026-12-16-seam-11-2-grand-champion-owner-herd",
+      "decidedOn": "2026-12-16",
+      "decision": "`SEAM-11-2` has one owner: `herd` owns the Grand Champion number through `Animal.grandChampionNumber` (`animals.grand_champion_number`). The record shows it as identity and never hides it when `shows` or `e-legs` are off; one shared display helper and one format print it across every screen and CSV.",
+      "why": "Job 11 found the same value printed as `GC-NZR-201`, `GC #NZR-201`, `Grand Champion #GC-NZR-201`, `GC: NZR-201` and `GC #` on one record. The dictionary shows one stored field behind all of them, `src/domain/grandChampionLabel.ts` is the existing formatter, and Kim accepted `herd` as the one owner and one shared display format on 2026-12-16.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/agent/findings/DATA_DICTIONARY_2026-12-16.md"
+    },
+    {
+      "id": "2026-12-16-orphan-crossbreed-owned-by-shell",
+      "decidedOn": "2026-12-16",
+      "decision": "The former orphan field `SpeciesProfile.crossbreed` (`species_profiles.crossbreed_json`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE`. The stored field stays and is listed as a removal candidate while HIDE-CROSSBREED-1 hides its controls.",
+      "why": "Kim's 2026-12-16 decision assigns every orphan field to the module that already owns its table and says a written field with no screen or export reader stays in place as a removal candidate for a later job.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/agent/findings/DATA_DICTIONARY_2026-12-16.md"
+    },
+    {
+      "id": "2026-12-16-orphan-crossbreed-naming-owned-by-shell",
+      "decidedOn": "2026-12-16",
+      "decision": "The former orphan key `SpeciesProfile.crossbreed.naming` (`species_profiles.crossbreed_json.naming`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE` and is kept as a removal candidate.",
+      "why": "Kim's 2026-12-16 decision assigns every orphan field to the module that already owns its table and keeps an unread stored field as a removal candidate for a later job.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/agent/findings/DATA_DICTIONARY_2026-12-16.md"
+    },
+    {
+      "id": "2026-12-16-orphan-crossbreed-mutt-breed-owned-by-shell",
+      "decidedOn": "2026-12-16",
+      "decision": "The former orphan key `SpeciesProfile.crossbreed.muttBreed` (`species_profiles.crossbreed_json.muttBreed`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE` and is kept as a removal candidate.",
+      "why": "Kim's 2026-12-16 decision assigns every orphan field to the module that already owns its table and keeps an unread stored field as a removal candidate for a later job.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/agent/findings/DATA_DICTIONARY_2026-12-16.md"
+    },
+    {
+      "id": "2026-12-16-orphan-crossbreed-auto-promote-owned-by-shell",
+      "decidedOn": "2026-12-16",
+      "decision": "The former orphan key `SpeciesProfile.crossbreed.autoPromote` (`species_profiles.crossbreed_json.autoPromote`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE` and is kept as a removal candidate.",
+      "why": "Kim's 2026-12-16 decision assigns every orphan field to the module that already owns its table and keeps an unread stored field as a removal candidate for a later job.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/agent/findings/DATA_DICTIONARY_2026-12-16.md"
+    },
+    {
+      "id": "2026-12-16-orphan-crossbreed-pedigree-depth-owned-by-shell",
+      "decidedOn": "2026-12-16",
+      "decision": "The former orphan key `SpeciesProfile.crossbreed.pedigreeDepth` (`species_profiles.crossbreed_json.pedigreeDepth`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE` and is kept as a removal candidate.",
+      "why": "Kim's 2026-12-16 decision assigns every orphan field to the module that already owns its table and keeps an unread stored field as a removal candidate for a later job.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/agent/findings/DATA_DICTIONARY_2026-12-16.md"
+    },
+    {
+      "id": "2026-12-16-orphan-animal-weaned-date-owned-by-herd",
+      "decidedOn": "2026-12-16",
+      "decision": "The former orphan field `Animal.weanedDateIso` (`animals.weaned_date_iso`) belongs to `herd`, the module that owns the `animals` table; it is no longer `NONE`. The weaning outcome writes it, no screen or export reads it, so it stays and is listed as a removal candidate.",
+      "why": "Kim's 2026-12-16 decision assigns every orphan field to the module that already owns its table and says a written field with no screen or export reader is not removed now.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/agent/findings/DATA_DICTIONARY_2026-12-16.md"
+    },
+    {
+      "id": "2026-12-16-orphan-litter-milestone-notes-owned-by-breeding",
+      "decidedOn": "2026-12-16",
+      "decision": "The former orphan field `LitterWeightMilestone.notes` (`breedings.litter_weight_milestones_json[].notes`) belongs to `breeding`, the module that owns the `breedings` table; it is no longer `NONE`. Litter-weigh-in normalization writes or preserves it, no screen or export reads it, so it stays and is listed as a removal candidate.",
+      "why": "Kim's 2026-12-16 decision assigns every orphan field to the module that already owns its table and says a written field with no screen or export reader is not removed now.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/agent/findings/DATA_DICTIONARY_2026-12-16.md"
     }
   ]
 }

@@ -11,6 +11,8 @@ One screen of the things a fresh assistant must never forget. Each line names th
 
 Read this first on every poll, then [`START_AS_A_NEW_ASSISTANT.md`](./rules/START_AS_A_NEW_ASSISTANT.md) once, which is the long version of all of it.
 
+The shared working rules every assistant reads on every poll: [`WORKING_TOGETHER.md`](./rules/WORKING_TOGETHER.md)
+
 - The chat-box artifact is a channel, not a document: a chat costs hours, an artifact does not. `docs/agent/rules/OFF_HOURS.md`
 - An artifact is scratch paper; it retires once its facts are in the repo. `docs/agent/rules/MEMORY_AND_JUDGEMENT.md`
 - The wire is a mailbox, not a doorbell, so read it on a timer. `docs/agent/team/CHANNEL.md`
@@ -22,6 +24,7 @@ Read this first on every poll, then [`START_AS_A_NEW_ASSISTANT.md`](./rules/STAR
 - Briefs vary the shape of work they ask for; never every brief a findings page. `docs/agent/rules/ASSISTANT_ROUND.md`
 - Never claim a step was verified unless a deterministic check did it. `docs/agent/team/DECISIONS.md`
 - Where the running state lives: `docs/agent/state/`, and `docs/agent/state/REMAINING_WORK.md` is the queue index.
+- Nightly upkeep runs at 09:17 UTC and reports by a GitHub issue labelled `nightly-upkeep`; what to do when one arrives: `docs/agent/rules/NIGHTLY_UPKEEP.md`
 - Your per-chat wake card (wire mark, next step, proof line): `docs/agent/team/wake/`, one file per chat; read it after this page. [`team/wake/`](./team/wake/README.md)
 
 The rules that bind are `AGENTS.md`, `GEMINI.md` and `prompts/master_system_prompt.md`; load them with `npm run rules:load`.

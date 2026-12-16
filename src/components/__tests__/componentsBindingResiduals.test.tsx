@@ -204,6 +204,8 @@ const inspection = {
   fileName: 'backup.zip',
   sourceFormat: 'zip',
   animalCount: 2,
+  activeAnimalCount: 2,
+  archivedAnimalCount: 0,
 } as unknown as PreRestoreArchiveInspection;
 
 const heavyGate = (requiresConfirmation: boolean) => ({

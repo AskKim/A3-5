@@ -15,6 +15,7 @@ import { useEffect, useState } from 'react';
 import { Award, HeartPulse, Loader2, Plus, Trash2, TrendingUp } from 'lucide-react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import type { Animal, CareLog, CareLogType, UltrasoundResult } from '../../domain/models';
+import { formatLegCount } from '../../domain/showResults';
 import { ActionNotice } from '../ActionNotice';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 import {
@@ -157,7 +158,7 @@ export function HerdCareJournal({
     if (result.value.ok) {
       const count = result.value.legCount;
       showLegNotice.showSuccess(
-        `Show leg recorded. ${activeAnimal.name} now has ${count} ${count === 1 ? 'leg' : 'legs'}.`
+        `Show leg recorded. ${activeAnimal.name} now has ${formatLegCount(count)}.`
       );
     } else {
       showLegNotice.showError(result.value.reason);
@@ -325,7 +326,7 @@ export function HerdCareJournal({
                   <span>Earned Official Show Leg (+1 leg)</span>
                 </button>
                 <span className="text-[11px] font-medium tabular-nums text-[var(--workspace-muted)]">
-                  {currentLegCount} {currentLegCount === 1 ? 'leg' : 'legs'} now
+                  {formatLegCount(currentLegCount)} now
                 </span>
                 <p
                   id="show-leg-save-note"
@@ -573,7 +574,7 @@ export function HerdCareJournal({
                     )}
                     {log.showLegEarned && (
                       <span className="text-[var(--workspace-terracotta)] ml-2 font-semibold">
-                        +1 Leg
+                        +{formatLegCount(1)}
                       </span>
                     )}
                   </div>

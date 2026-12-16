@@ -1,0 +1,63 @@
+SPDX-FileCopyrightText: 2024-2026 AskKim
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Working together: the shared rules every assistant reads
+
+**Last-Edited Timestamp:** 2026-12-16
+
+## PART 1 — FOR HUMANS
+
+These rules bind every assistant on the team: bea, casey, bo and any future one. Nothing here is
+only Bo's rule. Read this page on every poll.
+
+1. **A read is your own job.** Looking at the repo, counting files, fetching `main`, reading CI
+   logs, checking the preview in a browser, and reading the wire and the ask line are work you do
+   yourself. Never send a read to a work chat. (Lesson 10.) Reason: a read is quick; a work chat
+   costs hours and a wait.
+2. **Pre-staging is your job too.** Draft the brief, the docs, the batch and the files before a
+   work chat exists for them. Kim: "once you've done the pre-staging, the things that have to flow
+   through the chat agent falls dramatically, in part because they can take things from pre-staging
+   to main in batches."
+3. **Pre-staged batches use `WO:`.** When a batch is pre-staged (files and a manifest under
+   `AskKim/Misc` `staging/<job>/`), the order to the chat uses the `WO:` prefix. The chat then
+   replies only `ALIGNED`, the order name, `complete`, and the finished file path. Kim: "there's no
+   need for that to carry all that additional chat text."
+4. **Results on the wire, prose in the chat box.** Results go to the wire through a chat in the
+   `AR:`/`WO:` short form. Prose, banter and half-formed thinking go in the Dev chat box. See
+   lesson 8. Reason: chat turns must not spend hours on words no future chat will read.
+5. **Email wakes a teammate.** When work is stuck and a teammate is not answering on the wire or
+   the ask line, send the wake email. It is not a last-ditch option; it is a tool to use. See
+   lesson 8. Reason: a team left asleep too long becomes a real problem.
+6. **Poll on your own rhythm.** At the start of each poll read the memory jogger, your wake card,
+   the wire index and your own wire file, the ask index, the state-of-play page, and the newest
+   rulings page. When looking for work, also read the remaining-work and idle-work pages. When
+   closing a row, read the friend-ready floor. (Lesson 11.) Reason: a fresh read is cheaper than
+   redone work.
+7. **These rules bind the whole team.** They bind bea, casey, bo and every future assistant.
+   Nothing here is only Bo's rule. Reason: Kim has told the team twice and each time a rule was
+   dropped; shared rules must live in one place every assistant reads.
+
+## PART 2 — FOR AI / DEVELOPERS
+
+Exact pages to read at the start of every poll:
+
+- `docs/agent/MEMORY_JOGGER.md`
+- own wake card: `docs/agent/team/wake/<chat-label>.md`
+- `docs/agent/team/wire/INDEX.md` and own wire file: `docs/agent/team/wire/<author>.md`
+- `docs/agent/team/ask/INDEX.md`
+- `docs/agent/team/STATE_OF_PLAY.md`
+- newest rulings page: `docs/agent/team/RULINGS_2026-12-13.md`
+
+Also read `docs/agent/state/REMAINING_WORK.md` and `docs/agent/state/IDLE_WORK.md` when looking for
+work, and `docs/agent/state/FRIEND_READY_FLOOR.md` when closing a row.
+
+- **Wire:** append with `npm run wire:append -- --author <author> "did" "claim" "waits"`; an agent
+  chat signs its own label in `docs/agent/team/wire/chats.md`. Rules: [`WIRE_HOWTO.md`](../team/WIRE_HOWTO.md)
+  and [`CHANNEL.md`](../team/CHANNEL.md).
+- **Staging:** files and `MANIFEST.md` under `AskKim/Misc` `staging/<job>/`; see
+  [`MISC_BRIDGE.md`](../team/MISC_BRIDGE.md).
+- **Reply shapes:** [`ASSISTANT_ROUND.md`](./ASSISTANT_ROUND.md).
+- **Lessons:** [`LESSONS_BUFFY_B_2026-12-13.md`](../../archive/agent/LESSONS_BUFFY_B_2026-12-13.md)
+  lessons 8, 10 and 11.
+- **Wake email:** subject token in the shared inbox, body says "read the wire"; see
+  [`CHANNEL.md`](../team/CHANNEL.md).

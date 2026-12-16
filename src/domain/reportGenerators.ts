@@ -178,6 +178,7 @@ export function generateSpeciesReport(
     speciesName: speciesProfile.name,
     speciesAdded: true,
     audienceFilter: filter,
+    scopeNote: built.scopeNote,
     generatedAtDateIso: referenceDateIso,
     weightUnit,
     currencyCode,

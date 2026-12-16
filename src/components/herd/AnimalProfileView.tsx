@@ -56,13 +56,13 @@ import {
 } from '../../domain/genetics/alleleInference';
 import type { CoiAnalysis } from '../../domain/pedigreeCalculator';
 import { getPedigreeCompletenessSummary } from '../../domain/pedigreeCalculator';
-import { computeAnimalShowSummary } from '../../domain/showResults';
+import { computeAnimalShowSummary, formatLegCount } from '../../domain/showResults';
 import type { AnimalSaveDraft } from '../../domain/animalConflicts';
 import { buildBreederShowcaseFileName } from '../../domain/breederShowcase';
 import { generateThermalCageCardHtml } from '../../domain/syncAndExports/thermalCageCard';
 import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
-import { buildShowHonorParts } from '../../domain/grandChampionLabel';
+import { buildShowHonorParts, formatGrandChampionNumber } from '../../domain/grandChampionLabel';
 import { AnimalPhotoGallery } from '../AnimalPhotoGallery';
 import { ColorGeneticsNotice } from '../ColorGeneticsNotice';
 import { ColoredGenotypeDisplay } from '../ColoredGenotypeDisplay';
@@ -303,8 +303,8 @@ export function AnimalProfileView({
           {cullKind === 'Hard'
             ? 'This animal is archived after a hard cull. It is finished and cannot return to breeding.'
             : cullKind === 'Soft'
-            ? 'This animal is archived after a soft cull. It was marked for sale, so its record can be restored.'
-            : 'This animal is archived. Its record can be restored to the herd.'}
+            ? 'This animal is archived after a soft cull. It was marked for sale, so Restore to Active Herd moves it back to the Active herd.'
+            : 'This animal is archived. Restore to Active Herd moves it back to the Active herd. A deleted animal comes back without its cleared details.'}
         </p>
       )}
 
@@ -814,19 +814,19 @@ export function AnimalProfileView({
         <div className="text-[var(--workspace-muted)]">Registration / GC</div>
         <div className="font-mono text-sm font-semibold mt-0.5 truncate">
           {activeAnimal.registrationNumber || 'Unregistered'}
-          {activeAnimal.grandChampionNumber
-            ? ` · ${activeAnimal.grandChampionNumber}`
+          {formatGrandChampionNumber(activeAnimal.grandChampionNumber)
+            ? ` · ${formatGrandChampionNumber(activeAnimal.grandChampionNumber)}`
             : ''}
         </div>
       </div>
       <div>
         <div className="text-[var(--workspace-muted)]">Show Legs / GC</div>
         <div className="font-mono text-sm font-semibold tabular-nums mt-0.5">
-          {activeAnimalShowSummary?.effectiveLegs ?? activeAnimal.legsCount}
+          {formatLegCount(activeAnimalShowSummary?.effectiveLegs ?? activeAnimal.legsCount)}
         </div>
         {activeAnimalShowSummary && (
           <div className="text-[11px] font-mono text-[var(--workspace-sage)] truncate">
-            {/* One GC token per line: a stored `GC-NZR-201` prints as `GC #NZR-201`. */}
+            {/* One stored GC form and one leg-count form, from the one display owners. */}
             {buildShowHonorParts({
               grandChampionNumber: activeAnimal.grandChampionNumber,
               shortLabel: activeAnimalShowSummary.gcProgress.shortLabel,
@@ -1080,8 +1080,7 @@ export function AnimalProfileView({
                       ))}
                       {(entry.result?.legsEarned ?? 0) > 0 && (
                         <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] font-mono font-semibold text-[10px]">
-                          +{entry.result!.legsEarned} Leg
-                          {entry.result!.legsEarned === 1 ? '' : 's'}
+                          +{formatLegCount(entry.result!.legsEarned)}
                         </span>
                       )}
                       {(entry.result?.pointsEarned ?? 0) > 0 && (

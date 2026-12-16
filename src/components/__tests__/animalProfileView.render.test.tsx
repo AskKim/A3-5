@@ -1013,7 +1013,7 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
     expect(screen.getByText(/Show Honors, GC Progress & E-Leg Certificates/)).toBeTruthy();
     expect(screen.getByText(/Spring Show/)).toBeTruthy();
     expect(screen.getByText(/Judge: Judge Ada/)).toBeTruthy();
-    expect(screen.getByText(/\+2 Legs/)).toBeTruthy();
+    expect(screen.getByText(/\+2 legs/)).toBeTruthy();
     expect(screen.getByText(/E-Leg Certificates \(1\)/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /Leg certificate/ }));
@@ -1033,7 +1033,7 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
     // The read stays: the summary, the awards and the vault count are on the page.
     expect(screen.getByText(/Show Honors, GC Progress & E-Leg Certificates/)).toBeTruthy();
     expect(screen.getByText(/Spring Show/)).toBeTruthy();
-    expect(screen.getByText(/\+2 Legs/)).toBeTruthy();
+    expect(screen.getByText(/\+2 legs/)).toBeTruthy();
     expect(screen.getByText(/E-Leg Certificates \(1\)/)).toBeTruthy();
     // The write/open affordance is gone with its module.
     expect(screen.queryByRole('button', { name: /Leg certificate/ })).toBeNull();

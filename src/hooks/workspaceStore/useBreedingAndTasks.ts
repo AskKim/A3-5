@@ -41,6 +41,12 @@ import {
 export interface BreedingStoragePort {
   saveAnimalsBatch(animals: BreedingAnimalsBatch): Promise<void>;
   saveBreeding(breeding: BreedingRecordRow): Promise<void>;
+  saveBreedingWithTasks?(
+    breeding: BreedingRecordRow,
+    animals: BreedingAnimalsBatch,
+    tasks: WorkspaceTask[],
+    mirrorSnapshot?: WorkspaceSnapshot
+  ): Promise<void>;
   saveTasksBatch(tasks: WorkspaceTask[]): Promise<void>;
   saveTask(task: WorkspaceTask): Promise<void>;
   deleteTasksBatch(taskIds: string[]): Promise<void>;
@@ -267,17 +273,26 @@ export function useBreedingAndTasks(deps: BreedingAndTasksDeps): BreedingAndTask
   );
 
   // Stable adapter facade so the breeding callbacks keep their identity across renders.
-  const breedingAdapter = useMemo<BreedingAdapter>(
-    () => ({
+  const breedingAdapter = useMemo<BreedingAdapter>(() => {
+    const current = adapterRef.current;
+    return {
       saveAnimalsBatch: (animals) => adapterRef.current!.saveAnimalsBatch(animals),
       saveBreeding: (breeding) => adapterRef.current!.saveBreeding(breeding),
+      saveBreedingWithTasks: current?.saveBreedingWithTasks
+        ? (breeding, animals, tasks, mirrorSnapshot) =>
+            adapterRef.current!.saveBreedingWithTasks!(
+              breeding,
+              animals,
+              tasks,
+              mirrorSnapshot
+            )
+        : undefined,
       saveTasksBatch: (tasks) => adapterRef.current!.saveTasksBatch(tasks),
       saveTask: (task) => adapterRef.current!.saveTask(task),
       deleteTasksBatch: (taskIds) => adapterRef.current!.deleteTasksBatch(taskIds),
       deleteBreeding: (breedingId) => adapterRef.current!.deleteBreeding(breedingId),
-    }),
-    [adapterRef]
-  );
+    };
+  }, [adapterRef]);
 
   const {
     logBreedingWithCascade,
