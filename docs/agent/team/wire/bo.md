@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 09:01 CST — bo
+
+- Did: Built the nightly upkeep job: .github/workflows/nightly-upkeep.yml runs daily at 09:17 UTC (03:17 CST / 04:17 CDT, overnight so the report waits for Bo, after the Monday 06:00 and 09:00 slots, off the hour) and by workflow_dispatch; scripts/nightly-upkeep.ts runs knowledge:write into one PR branch nightly-upkeep/refresh, checks one rotating 28-day slice of docs/agent/rules and docs/agent/state with check:doc-claims and verify:agent-doc-links, tracks unreferenced screenshots with a 1-day grace in backup/nightly-upkeep-state and drops them only in a PR, runs the two light doc gates on the result, and files one issue labelled nightly-upkeep only when there is something to say; rule page docs/agent/rules/NIGHTLY_UPKEEP.md, state page docs/agent/state/nightly-upkeep-2026-12-16.md, one line in docs/agent/MEMORY_JOGGER.md, rows in docs/README.md, workflow registered in .github/structure.txt and src/app/adminWorkflows.ts; one-time cleanup at c2f32db0c with backup branch backup/screenshots-before-cleanup-2026-12-16 noted; the workflow never pushes main and uses only the default token.
+- Ref: Branch ci/nightly-upkeep-2026-12-16 on fresh origin/main c2f32db0c; no code, prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree file changed.
+- Do not repeat: Bo reads any nightly-upkeep issue; quiet nights file none; checks: verify:agent-doc-links, verify:agent-config, audit:docs -- --check, verify:gates, verify:wire-index, verify:structure, workflows:write, knowledge:write then verify:knowledge-base, tsc --noEmit, oxlint and actionlint 1.7.12 all PASS.
+
 ### 2026-12-16 09:00 CST — bo
 
 - Did: Cleared red main c2f32db0c: the Deploy to GitHub Pages build job failed in Run domain unit tests on pairingEditFlow.render.test.tsx with unhandled ReferenceError: window is not defined at refreshVaultAndColdStoreAction src/hooks/workspaceStore/useStorageStatus.ts:82 — an unawaited vault/cold-store refresh resolved after the store unmounted and called React setState in a torn-down jsdom; useStorageStatus now guards refreshVaultAndColdStoreAction with its mounted ref; the screenshot cleanup did not cause it. Added a red-first test in syncActionsResiduals.test.ts that failed on unmodified main (expected vi.fn() not called, called 1 times with [{key: vault.zip}]) and passes now.
