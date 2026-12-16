@@ -36,6 +36,16 @@ only Bo's rule. Read this page on every poll.
 7. **These rules bind the whole team.** They bind bea, casey, bo and every future assistant.
    Nothing here is only Bo's rule. Reason: Kim has told the team twice and each time a rule was
    dropped; shared rules must live in one place every assistant reads.
+8. **Push your branch to origin before a turn ends.** A branch in a local clone is not kept.
+   Two pieces of real work reached no origin branch because a chat stopped with its commits
+   only in its own clone: a file-name cut-short fix on `fix/import-file-name-2026-12-15`
+   and two superseded decision rows. Reason: a stopped chat cannot push later; an unpushed
+   branch is not a landing either (`AGENTS.md` §8).
+9. **A turn's own summary is not proof.** Two stopped chats ended on sentences that read as
+   progress with nothing landed. The diff and the last command output are the proof.
+   Reason: a chat's account of its turn can claim progress that never reached the repo.
+   (See also: never claim a step was verified unless a deterministic check did it,
+   `docs/agent/MEMORY_JOGGER.md`.)
 
 ## PART 2 — FOR AI / DEVELOPERS
 

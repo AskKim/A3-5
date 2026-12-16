@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 08:44 CST — bo
+
+- Did: Added two shared rules to docs/agent/rules/WORKING_TOGETHER.md — push your branch to origin before a turn ends, and a turn's own summary is not proof — and fixed docs/agent/MEMORY_JOGGER.md so it names npm run rules:load with the fallback npx tsx scripts/agent-rules.ts --load when the first fails on a fresh sandbox with no rules receipt; both commands checked on a fresh tree without node_modules (npm run rules:load exit 127, npx tsx exit 0); the daily model limit and reset time are left for a separate job.
+- Ref: Branch docs/rules-from-casey-2026-12-16 from fresh origin/main c2f32db0c; docs only; no code, test, prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree changed; checks verify:agent-doc-links, verify:agent-config, audit:docs -- --check, verify:gates, wire:index, verify:wire-index, knowledge:write and verify:knowledge-base.
+- Do not repeat: No matching rule existed in WORKING_TOGETHER.md or nearby except AGENTS.md §8 (an unpushed branch is not a landing), which rule 8 points to and does not duplicate; no state page is required for this doc job; daily model limit and reset time are left open for a separate job.
+
 ### 2026-12-16 08:24 CST — bo
 
 - Did: Cut backup branch backup/screenshots-before-cleanup-2026-12-16 at a2bed0189cd2ec8a38f7f032ddbb933c55a43291 from fresh origin/main before any deletion, recounted 1,948 tracked images on that tip (1,509 referenced by path or file name in repo text, 439 referenced nowhere), deleted 437 unreferenced images in one commit with all 437 dropped paths in the commit message, and kept five emptied folders with .gitkeep. verify:android failed after the first deletion because fastlane/metadata/android/en-US/images/phoneScreenshots held 0 PNGs and Play wants 1-8, so 1_en-US.png and 2_en-US.png were restored from the backup branch. State page docs/agent/state/screenshot-cleanup-2026-12-16.md records counts before and after, the backup branch and commit, and the folders; no docs restructured or moved.

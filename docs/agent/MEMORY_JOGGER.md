@@ -26,4 +26,4 @@ The shared working rules every assistant reads on every poll: [`WORKING_TOGETHER
 - Where the running state lives: `docs/agent/state/`, and `docs/agent/state/REMAINING_WORK.md` is the queue index.
 - Your per-chat wake card (wire mark, next step, proof line): `docs/agent/team/wake/`, one file per chat; read it after this page. [`team/wake/`](./team/wake/README.md)
 
-The rules that bind are `AGENTS.md`, `GEMINI.md` and `prompts/master_system_prompt.md`; load them with `npm run rules:load`.
+The rules that bind are `AGENTS.md`, `GEMINI.md` and `prompts/master_system_prompt.md`; load them with `npm run rules:load`, or, when that fails on a fresh sandbox with no rules receipt, use the fallback `npx tsx scripts/agent-rules.ts --load`.
