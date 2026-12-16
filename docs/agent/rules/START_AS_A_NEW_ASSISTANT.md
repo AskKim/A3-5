@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Required first read:** Read [`START_FAST.md`](./START_FAST.md) first (about five minutes), then this page when a rule is needed in detail.
 
-**Last-Edited Timestamp:** 2026-12-15
+**Last-Edited Timestamp:** 2026-12-16
 
 ## PART 1 — FOR HUMANS
 
@@ -49,6 +49,13 @@ The test is one line: "if it matters, it goes to the repo." A finding that exist
 or in an artifact is not durable yet.
 
 The public bridge repo `AskKim/Misc` hands finished files to Kim and stages work for a chat to land; see [`MISC_BRIDGE.md`](../team/MISC_BRIDGE.md).
+
+**Recovery logs (2026-12-16).** Each assistant has a recovery log in the public `AskKim/Misc` repo:
+`logs/<your name>/`, one folder each for `bo`, `bea` and `casey`, with up to four weekly files named
+by ISO week. The log is append-only and recovery-only: never read it on a poll. Open the newest file
+only when a fact seems missing, or something stayed in a chat and never reached the repo. It is not
+the record of truth; the repos are. The rule and the append method are in `AskKim/Misc`
+`logs/README.md`.
 
 The project is a rabbit-herd and pedigree app for small breeders, built offline-first, with no accounts and no telemetry. It is in a public repo, `AskKim/A3-5`, which is the dev copy. `AskKim/Pedigree` is the live-adjacent copy: its `release` branch serves the public site and its `main` is a working branch another tool writes to. Agents never touch the live deploy path.
 

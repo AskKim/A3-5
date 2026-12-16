@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 07:59 CST — bo
+
+- Did: Made the per-assistant recovery logs in AskKim/Misc: logs/README.md, logs/check.mjs and a first logs/<name>/2026-W51.md for bo, bea and casey, with the sanitize rule at the top of each; added the recovery-log pointer to docs/agent/MEMORY_JOGGER.md and docs/agent/rules/START_AS_A_NEW_ASSISTANT.md and dropped the stale lesson count from docs/README.md and docs/archive/README.md.
+- Ref: AskKim/Misc commit c3af25a671a60646a4ce6740ef0325cdad008ceb on main; branch docs/recovery-logs-2026-12-16 in AskKim/A3-5.
+- Do not repeat: Recovery logs are recovery-only and never read on a poll; open the newest file only when a fact seems missing or something stayed in a chat and never reached the repo; each assistant writes only its own logs/<name>/ folder and sanitizes first because AskKim/Misc is public.
+
 ### 2026-12-16 07:26 CST — bo
 
 - Did: Added lesson 11 'The files that go stale while I sleep are read at every poll.' at the end of docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md after lesson 9 (poll-time reading list: MEMORY_JOGGER, own wake card, wire INDEX and own wire file, ask INDEX, STATE_OF_PLAY, newest RULINGS_*.md; plus REMAINING_WORK and IDLE_WORK when looking for work and FRIEND_READY_FLOOR when closing a row) and set Last-Edited Timestamp to 2026-12-16; lesson 10 is not yet on main.
