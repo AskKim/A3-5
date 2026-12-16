@@ -88,7 +88,16 @@ const readLastBackupMeta = (v: unknown): WorkspaceSettings['lastBackupMeta'] => 
   const format = readBackupFormat(v.format);
   if (!exportedAtIso || !format) return undefined;
   const fileName = typeof v.fileName === 'string' ? sanitizeSingleLineText(v.fileName, 260) : '';
-  return { exportedAtIso, format, ...(fileName ? { fileName } : {}) };
+  const contentFingerprint =
+    typeof v.contentFingerprint === 'string'
+      ? sanitizeSingleLineText(v.contentFingerprint, 128)
+      : '';
+  return {
+    exportedAtIso,
+    format,
+    ...(fileName ? { fileName } : {}),
+    ...(contentFingerprint ? { contentFingerprint } : {}),
+  };
 };
 
 /** Validates `lastRestoreMeta` from a backup file; optional keys stay absent when unknown. */

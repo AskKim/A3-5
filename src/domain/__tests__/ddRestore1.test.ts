@@ -25,6 +25,7 @@ import {
   type WorkspaceTask,
 } from '../models';
 import { exportWorkspaceBackupJson, parseWorkspaceBackupJson } from '../syncAndExports';
+import type { LastBackupMeta } from '../backupStatus';
 import { makeAnimal } from './testFixtures';
 
 const TS = '2026-12-16T12:00:00.000Z';
@@ -39,6 +40,7 @@ const RESTORE_META = {
   fileName: 'restore-2026-12-02.json',
   format: 'zip' as const,
 };
+const BACKUP_FINGERPRINT = 'content-fp-dd-restore-1';
 
 function fixtureSnapshot(): {
   snapshot: WorkspaceSnapshot;
@@ -98,6 +100,22 @@ describe('DD-RESTORE-1 — restore keeps every stored field', () => {
   it('DD-RESTORE-1 restore keeps WorkspaceSettings.lastBackupMeta', () => {
     const { snapshot } = fixtureSnapshot();
     expect(restore(snapshot).settings.lastBackupMeta).toEqual(BACKUP_META);
+  });
+
+  it('DD-RESTORE-1 restore keeps WorkspaceSettings.lastBackupMeta.contentFingerprint', () => {
+    const { snapshot } = fixtureSnapshot();
+    const metaWithFingerprint: LastBackupMeta = {
+      ...BACKUP_META,
+      contentFingerprint: BACKUP_FINGERPRINT,
+    };
+    const withFingerprint: WorkspaceSnapshot = {
+      ...snapshot,
+      settings: {
+        ...snapshot.settings,
+        lastBackupMeta: metaWithFingerprint,
+      },
+    };
+    expect(restore(withFingerprint).settings.lastBackupMeta).toEqual(metaWithFingerprint);
   });
 
   it('DD-RESTORE-1 restore keeps WorkspaceSettings.lastRestoreMeta', () => {
