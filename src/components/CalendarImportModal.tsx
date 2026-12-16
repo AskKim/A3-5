@@ -42,7 +42,6 @@ import { addDaysIso, resolveSpeciesProfile, todayDateIso } from '../domain/model
 import {
   calendarImportDateWindowPreset,
   countCalendarImportEventsLeftOut,
-  countCalendarImportEventsWithUnreadableDate,
   matchCalendarEvents,
   type CalendarImportDateWindow,
   type CalendarImportEventInput,
@@ -291,24 +290,10 @@ export function CalendarImportModal({
     () => countCalendarImportEventsLeftOut(sourceEvents, dateWindow),
     [sourceEvents, dateWindow]
   );
-  const unreadableDateCount = useMemo(
-    () => countCalendarImportEventsWithUnreadableDate(sourceEvents),
-    [sourceEvents]
-  );
-  const windowLeftOutCount = Math.max(0, leftOutCount - unreadableDateCount);
-  const leftOutMessage = [
-    windowLeftOutCount === 0
+  const leftOutMessage =
+    leftOutCount === 0
       ? 'The date window left out no entries.'
-      : `The date window left out ${windowLeftOutCount} ${windowLeftOutCount === 1 ? 'entry' : 'entries'}.`,
-    ...(unreadableDateCount > 0
-      ? [
-          unreadableDateCount === 1
-            ? '1 entry has a date that could not be read.'
-            : `${unreadableDateCount} entries have dates that could not be read.`,
-          unreadableDateCount === 1 ? 'It was left out.' : 'They were left out.',
-        ]
-      : []),
-  ].join(' ');
+      : `The date window left out ${leftOutCount} ${leftOutCount === 1 ? 'entry' : 'entries'}.`;
   const outdatedTasks = useMemo(() => selectOutdatedTasks(tasks, today), [tasks, today]);
   const outdatedLabel = `${outdatedTasks.length} outdated ${outdatedTasks.length === 1 ? 'task' : 'tasks'}`;
 
