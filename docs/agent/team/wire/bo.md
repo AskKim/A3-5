@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 04:38 CST — bo
+
+- Did: Idle job 18: fixed a cut-short JSON backup in the real archive worker path on branch check/untested-area-2026-12-16. The worker reply dropped the thrown error class, so the client rebuilt a plain Error and the restore door said could not be read as a backup instead of is only half a backup: it starts like one and stops partway. The worker failure reply now carries errorName and the client rebuilds a SyntaxError; red-first checks in archiveAndImportWorker.test.ts and importRestorePlainSentences.test.tsx failed first (expected undefined to be 'SyntaxError'; expected Error: Unexpected end of JSON input to be an instance of SyntaxError) and pass after (23 passed across the two files). Findings docs/agent/findings/UNTESTED_AREA_BACKUP_RESTORE_2026-12-16.md, README row, IDLE_WORK job 18 marked done; tsc exit 0, audit:docs 0 findings, verify:bundle-budget PASS in both directions, verify:gates PASS.
+- Ref: One untested backup-restore path is now pinned: a cut-short JSON backup through the real archive worker keeps its SyntaxError and gets the half-a-backup sentence; no gate, ceiling, budget, prompt, scorecard, deploy file or keep-off list changed.
+- Do not repeat: Main is red at d4e760e19 (six failing tests cleared by another chat); the branch is committed and not landed until a fresh fetch shows a green tip for the Merge Train.
+
 ### 2026-12-16 03:54 CST — bo
 
 - Did: Corrects the earlier 03:42 entry for branch fix/reports-roster-active-only: the roster scope sentence is NOT in a shared models/helpers.ts helper. The first queue queue-1797414403257-eebf6d6 was quarantined by verify:bundle-budget: the helper added 343 B to the boot closure (offThreadWorkerClient chunk) and put the dev preview boot at 1218 KiB over its 1217 KiB budget. The roster report now builds the same Herd words Active (2) · Active hides 1 retired. in its own local function inside reports/rosterReports.ts (lazy report chunk), HerdScreen.tsx and models/helpers.ts are unchanged from 17cf3c13d, rows and counts unchanged, and verify:bundle-budget now passes in both directions (dev preview base /A3-5/ and keeper base /); tsc exit 0 and focused reportsJournalBench plus herdRegistry 59 tests pass.

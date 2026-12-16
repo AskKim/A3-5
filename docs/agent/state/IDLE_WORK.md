@@ -105,7 +105,7 @@ No formatting sweep, no rename for taste, no dependency upgrade, no mass edit ac
 
 17. Repeat questions an agent asked that a file should have answered. Done when each question has a file, and `AGENTS.md` links it.
 
-18. One untested area given a deterministic check, with a failing case first. Done when the check fails before the fix and passes after.
+18. **Done 2026-12-16.** One untested area given a deterministic check, with a failing case first. Done when the check fails before the fix and passes after. Proved by `docs/agent/findings/UNTESTED_AREA_BACKUP_RESTORE_2026-12-16.md`: a cut-short JSON backup restored through the real archive worker lost its `SyntaxError` class across the worker reply, so the keeper read `could not be read as a backup` instead of `is only half a backup: it starts like one and stops partway`. The worker now sends `errorName` and the client rebuilds a `SyntaxError`. The checks are `names a cut-short JSON backup SyntaxError in the failure reply so the keeper is told it is half a backup` in `src/storage/__tests__/archiveAndImportWorker.test.ts` and `keeps a cut-short backup that failed in the worker a SyntaxError, so the keeper reads the half-a-backup sentence` in `src/components/__tests__/importRestorePlainSentences.test.tsx`; both failed first (`expected undefined to be 'SyntaxError'`; `expected Error: Unexpected end of JSON input to be an instance of SyntaxError`) and pass after (23 passed across the two files).
 
 19. The defect list swept for anything marked done without a check. Done when each one says whether a keeper could still hit it.
 
