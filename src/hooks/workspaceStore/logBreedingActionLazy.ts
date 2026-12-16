@@ -24,28 +24,7 @@ import {
   logBreedingExternalRuntime,
   runMutation,
 } from './slicePorts';
-import type { BreedingDeps } from './useBreeding';
-
-export interface LogBreedingParams {
-  sire?: Animal;
-  quickSireName?: string;
-  dam?: Animal;
-  quickDamName?: string;
-  bredDateIso: string;
-  status: BreedingRecord['status'];
-  serviceFeeCents?: number;
-  serviceFeeDirection?: ServiceFeeDirection;
-  notes: string;
-  autoScheduleChores: boolean;
-  editBreeding?: BreedingRecord;
-  /**
-   * Skip a cascaded chore an existing task already covers (same animal, same day). The calendar
-   * import turns this on, so a chore the keeper already has is linked, never doubled.
-   */
-  dedupeCascadedTasks?: boolean;
-  /** The screen shows its own placed notice, so the page-wide banner stays quiet. */
-  suppressStatusMessage?: boolean;
-}
+import type { BreedingDeps, LogBreedingParams } from './useBreeding';
 
 export async function logBreedingAction(
   deps: BreedingDeps,

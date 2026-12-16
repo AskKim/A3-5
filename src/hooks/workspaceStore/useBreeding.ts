@@ -53,7 +53,6 @@ import {
   type SyncOperation,
 } from '../../domain/syncOutbox';
 import { runMutation } from './slicePorts';
-import type { LogBreedingParams } from './logBreedingActionLazy';
 
 export type BreedingTaskCheckoffAction = (
   | { kind: 'palpated_positive' }
@@ -78,6 +77,27 @@ export type BreedingTaskCheckoffAction = (
   /** The screen shows its own placed notice, so the page-wide banner stays quiet. */
   suppressStatusMessage?: boolean;
 };
+
+export interface LogBreedingParams {
+  sire?: Animal;
+  quickSireName?: string;
+  dam?: Animal;
+  quickDamName?: string;
+  bredDateIso: string;
+  status: BreedingRecord['status'];
+  serviceFeeCents?: number;
+  serviceFeeDirection?: ServiceFeeDirection;
+  notes: string;
+  autoScheduleChores: boolean;
+  editBreeding?: BreedingRecord;
+  /**
+   * Skip a cascaded chore an existing task already covers (same animal, same day). The calendar
+   * import turns this on, so a chore the keeper already has is linked, never doubled.
+   */
+  dedupeCascadedTasks?: boolean;
+  /** The screen shows its own placed notice, so the page-wide banner stays quiet. */
+  suppressStatusMessage?: boolean;
+}
 
 export interface BreedingAdapter {
   saveAnimalsBatch(animals: Animal[]): Promise<void>;
