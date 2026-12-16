@@ -11,7 +11,7 @@
  * `ReportBody`, so `buildReportBody`'s one-line-per-case dispatch is untouched.
  */
 import { ReportRow } from '../reportTypes';
-import { formatReadableDate, formatSexForSpecies, formatWeight, isAnimalActive, isAnimalNonAdult, normalizeOwnershipType } from '../../models';
+import { describeAnimalsHiddenFromActive, formatReadableDate, formatSexForSpecies, formatWeight, isAnimalActive, isAnimalNonAdult, normalizeOwnershipType } from '../../models';
 import { formatAnimalRef, formatStageLabel } from '../reportHelpers';
 import type { ReportBody, ReportBodyHelpers, ReportContext } from '../reportContext';
 
@@ -26,6 +26,11 @@ export function rosterReport(ctx: ReportContext, helpers: ReportBodyHelpers): Re
     (a) => !isAnimalNonAdult(a, speciesProfile, referenceDateIso)
   ).length;
   const nonAdultCount = roster.length - adultCount;
+  // The roster lists the working herd only. Name that scope and what it hides in the Herd
+  // screen's own words, so `Filter: All` cannot read as every animal in the species.
+  const activeCount = speciesAnimals.filter((a) => isAnimalActive(a)).length;
+  const hiddenFromActive = describeAnimalsHiddenFromActive(speciesAnimals);
+  const scopeNote = [`Active (${activeCount})`, hiddenFromActive].filter(Boolean).join(' · ');
 
   const rows: ReportRow[] = roster.map((a) => {
     const flags: string[] = [];
@@ -75,6 +80,7 @@ export function rosterReport(ctx: ReportContext, helpers: ReportBodyHelpers): Re
       { label: 'Adults', value: String(adultCount) },
       { label: 'Non-Adults', value: String(nonAdultCount) },
     ],
+    scopeNote,
   };
 }
 

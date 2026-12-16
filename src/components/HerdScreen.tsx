@@ -92,6 +92,7 @@ import {
   getSpeciesIdentifierLabels,
   getWeightInputMeta,
   countSpeciesTestingRecords,
+  describeAnimalsHiddenFromActive,
   isSampleRecordAnimal,
   isAnimalAvailableForSale,
   parseWeightInputToGrams,
@@ -697,9 +698,6 @@ export function HerdScreen({
     cullCount,
     forSaleCount,
     archivedCount,
-    retiredCount,
-    soldCount,
-    deceasedCount,
     needsAttentionCount,
     needsFixCount,
     withdrawalCount,
@@ -717,23 +715,10 @@ export function HerdScreen({
 
   // The Active scope is the working herd, so it says what it leaves out instead of only counting
   // what it keeps. Empty when nothing is hidden, and only printed while Active is selected.
-  const hiddenFromActiveLabel = useMemo(() => {
-    if (statusFilter !== 'Active') return '';
-    // Archived also counts retired, sold and deceased records; the rest are records set to the
-    // Archived herd status or marked archived, which the sentence below must name too.
-    const archivedOnlyCount = Math.max(
-      0,
-      archivedCount - retiredCount - soldCount - deceasedCount
-    );
-    const parts = [
-      retiredCount ? `${retiredCount} retired` : '',
-      archivedOnlyCount ? `${archivedOnlyCount} archived` : '',
-      cullCount ? `${cullCount} cull-pending` : '',
-      soldCount ? `${soldCount} sold` : '',
-      deceasedCount ? `${deceasedCount} deceased` : '',
-    ].filter(Boolean);
-    return parts.length > 0 ? `Active hides ${parts.join(', ')}.` : '';
-  }, [statusFilter, archivedCount, retiredCount, cullCount, soldCount, deceasedCount]);
+  const hiddenFromActiveLabel = useMemo(
+    () => (statusFilter === 'Active' ? describeAnimalsHiddenFromActive(animals) : ''),
+    [statusFilter, animals]
+  );
 
   const speciesGeneticsSpec = useMemo(
     () => getGeneticsSpecForSpecies(speciesProfile.name),
