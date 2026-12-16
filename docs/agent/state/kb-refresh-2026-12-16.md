@@ -32,7 +32,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 2 — FOR AI / DEVELOPERS
 
 **Branch and base.** `freebuff/4effa6a4f8f0f4203f608929`, based on fresh `origin/main` fetched
-2026-12-16 and merged again immediately before queueing. No plan file and no claim; direct docs job.
+2026-12-16 and merged fresh `origin/main` `7ff1c8c49` immediately before queueing. No plan file and no claim; direct docs job.
 
 **Measured facts used for the edits (all on this tree).**
 
@@ -65,11 +65,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `todo/` and `logs/`, the free-time pages, the `rules:load` fallback and Casey's shared rules 8–9.
 - Generator: `scripts/knowledge-base.ts` changed only in the `vitest` dependency purpose, replacing
   the stale "336 suites" count with "the suite under `src/**/__tests__`". `npm run knowledge:write`
-  wrote 1791 lines, 10 chapters and 103 decisions. `npm run regen:agent-config` wrote the one stale
+  wrote 1791 lines, 10 chapters and 105 decisions. `npm run regen:agent-config` wrote the one stale
   generated file (`docs/agent/rules/AGENT_READING_MAP.md`) after the KB size changed.
 
 **Checks on the branch tree.** `npm run knowledge:write` and
-`npm run verify:knowledge-base` PASS (10 chapters, 27 dependencies, 25 routes and 103 decisions
+`npm run verify:knowledge-base` PASS (10 chapters, 27 dependencies, 25 routes and 105 decisions
 rendered and synced); `npm run verify:agent-doc-links` PASS; `npm run verify:agent-config` PASS;
 `npm run audit:docs -- --check` PASS (0 findings); `npm run verify:gates` PASS; `npm run verify:wire-index`
 PASS after `npm run wire:index`. `npm run check:doc-claims` was not required by this brief and was
