@@ -24,6 +24,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Branch job-22-one-among-2000; findings docs/agent/findings/ONE_ANIMAL_AMONG_2000_2026-12-16.md, state docs/agent/state/one-animal-among-2000-2026-12-16.md, 46 screenshots under docs/agent/state/one-animal-among-2000-2026-12-16/, docs/README.md rows; no keeper-facing word, code, gate, ceiling or count changed.
 - Do not repeat: The three wording rows stay open for Kim (decision-herd-search-copy, ONE_THING_TWO_NAMES pair 5 and the Herd search hint); do not redo the job 22 walk.
 
+### 2026-12-16 01:59 CST — bo
+
+- Did: Idle-work job 16: added one cheap domain check in src/domain/__tests__/calendarImportMatching.test.ts (keeps fetched Google ISO date-time entries in the day window and still drops outside entries) for CALENDAR-PICKER-COPY-1, where fetched Google entries with ISO date-times like 2026-12-04T09:30:00Z were dropped by the old day window and the dialog said The date window left out 1 entry.; the test names the defect and its record page docs/agent/state/open-filter-and-calendar-picker-2026-12-16.md; red on pre-fix 945f1f4ae (expected false to be true, 1 failed / 31 passed) and green on branch (32 passed in 313ms); state page docs/agent/state/cheap-check-calendar-window-2026-12-16.md with docs/README.md and docs/agent/README.md rows; no source, protected file, budget or ceiling changed.
+- Ref: check commit 77f97c149, docs commit 82456ecf2, branch job-16-cheap-check, base origin/main 10664298f; verify:gates PASS.
+- Do not repeat: do not add another calendar ISO date-time unit check; the defect came from a state page, not a docs/agent/findings page, so no findings-page backfill exists unless asked.
+
 ### 2026-12-16 01:33 CST — bo
 
 - Did: Job 29 data dictionary page docs/agent/state/DATA_DICTIONARY_2026-12-16.md (source-checked on 10664298f): every field of all 23 SQLite tables (465 columns, schema v18), every nested JSON key, type-only fields and browser stores, with where stored, owning module, hidden-module state, and backup/restore/CSV status; flags 7 no-owner rows (SpeciesProfile.crossbreed + 4 keys, LitterWeightMilestone.notes, Animal.weanedDateIso), 300 hidden-module-owned rows, 7 stored fields dropped on restore (settings, species, task), and 3 Animal type-only fields with no SQLite column; job 11 seam show legs shown against Animal.legsCount, ShowAnimalResult.legsEarned and CareLog.showLegEarned.
@@ -45,7 +51,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 ### 2026-12-16 01:19 CST — bo
 
 - Did: Copied the staged Windows work-order rebuild bundle from AskKim/Misc staging/windows-workorder-rebuild-2026-12-15 per its MANIFEST.md: replaced docs/plans/workorder-windows-installer.yaml, added docs/agent/findings/WINDOWS_SHELL_FRESH_EYES_2026-12-15.md, and made the five doc edits (docs/README.md row, Phase 1 state page truth and rebuilt-order note, START_FAST.md staging-shelf line, START_AS_A_NEW_ASSISTANT.md staging-shelf paragraph, LANDING.md cloud-push sentence). Docs only; no code, test, workflow, budget, ceiling, prompt, scorecard or deploy file touched.
-- Ref: branch docs/windows-order-rebuild-2026-12-16; content commit f049d571c; merged origin/main 27e64038b before landing; landing through the Merge Train.
+- Ref: branch docs/windows-order-rebuild-2026-12-16 at 9e1d3540c (content commit f049d571c), merged origin/main 27e64038b, landed on main in 8d08b65bd through the Merge Train queue queue-1797407946847-9e1d354; docs-only.
 - Do not repeat: Do not re-run the bundle copy or re-edit those doc lines; the work order rebuild is Bo-s from the AskKim/Misc staging shelf.
 
 ### 2026-12-16 01:17 CST — bo
