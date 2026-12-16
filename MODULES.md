@@ -5,17 +5,17 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 735
+- **Total Non-Test Source Modules:** 736
 - **Reusable Framework (non-content-specific):** 81 (11.0%)
   - Engine Foundation (`src/engine/`): 43
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 16
-- **Content-Specific Modules:** 654 (89.0%)
+- **Content-Specific Modules:** 655 (89.0%)
   - Domain Engines (`src/domain/`): 171
   - App Composition & Configs (`src/app/`): 55
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
-  - State Store Hook (`src/hooks/`): 68
+  - State Store Hook (`src/hooks/`): 69
   - UI Screens & Modals (`src/components/`): 306
   - Root Entry & Styles (`src/`): 5
 
@@ -132,7 +132,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (654)
+## 2. Content-Specific Modules (655)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (171)
 
@@ -429,7 +429,7 @@ npx tsx scripts/list-modules.ts --check
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (68)
+### Content-Specific State Controller Hook (`src/hooks/`) (69)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -448,6 +448,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/collectionLogActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/deepLinkRouteNotice.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/entityCrudController.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/logBreedingActionLazy.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/paintBeforeWrite.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/photoCacheBudget.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/restoreOrchestrator.ts` | Content-specific application state hook. |

@@ -58,7 +58,7 @@ store may gain a wiring call and a key, never a body.
 | --- | --- |
 | `storeFacades.ts` | Nine `Pick` facades over the store (shell, animal, photo, backup, sync, species, calendar, husbandry, data) plus a compile-time proof that together they cover every key. |
 | `storePorts.ts` | `createStorePorts()` — the React-free bundle of write queue, monotonic revision allocation, logical counter and snapshot ref that the mutation slices and non-component callers share. |
-| `slicePorts.ts` | The bundle every slice is wired with (queue, snapshot ref, device id, revision and counter allocation, clock, outbox, reload, notify, failure reporting), built once per render, plus the restore bundle (safety backup, cache clear, snapshot replace, sync-state clear, vault refresh) the rolling and OPFS restore paths share; `SLICE_CORE_PORT_KEYS` / `SLICE_RESTORE_PORT_KEYS` and `slicePorts.test.ts` keep interfaces, key lists and slice deps in step. |
+| `slicePorts.ts` | The bundle every slice is wired with (queue, snapshot ref, device id, revision and counter allocation, clock, outbox, reload, notify, failure reporting), built once per render, plus the restore bundle (safety backup, cache clear, snapshot replace, sync-state clear, vault refresh) the rolling and OPFS restore paths share and `logBreedingExternalRuntime`, the helper bridge the lazy pairing-save chunk imports through the entry chunk; `SLICE_CORE_PORT_KEYS` / `SLICE_RESTORE_PORT_KEYS` and `slicePorts.test.ts` keep interfaces, key lists and slice deps in step. |
 
 ### Context slices
 
@@ -75,6 +75,7 @@ store may gain a wiring call and a key, never a body.
 | `useAnimalsCrud.ts` | Create, update, archive, delete (single and batch), species migration, conflict dismissal. |
 | `usePhotoMutations.ts` | Add optimized photos, set primary, retitle, delete, and photo-storage maintenance. |
 | `useBreeding.ts` | Log breeding with chore cascade, outcomes, recalculations, deletion. |
+| `logBreedingActionLazy.ts` | Lazy pairing-save body (`logBreedingAction`, quick parents, cascaded chores and calendar hand-off), loaded on first pairing save so it stays outside the boot closure. |
 | `useSpeciesProfileActions.ts` | Save a species profile; a rename moves every species-addressed record in one snapshot replace. |
 | `useReservationSale.ts` | Complete a reservation sale: ledger, animal, waitlist and reservation in one slot. |
 | `storeNoticeActions.ts` | Clear/dismiss banner state and locate herd conflicts; the closures behind the return literal. |

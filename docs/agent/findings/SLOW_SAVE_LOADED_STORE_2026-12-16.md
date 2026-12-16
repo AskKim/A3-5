@@ -74,6 +74,11 @@ toast.
    write made the database stale; otherwise it falls back to the fresh database read. The
    rolling backup and fallback mirror still run on the same interval with the same snapshot
    shape, but no longer re-read every table inside the save.
+4. **Pairing save body in one lazy chunk.** `logBreedingAction` moved from `useBreeding.ts` to
+   `logBreedingActionLazy.ts`; `useBreeding.ts` keeps the same exported async wrapper and
+   `await import('./logBreedingActionLazy')` on the first pairing save. `slicePorts.ts` exports
+   `logBreedingExternalRuntime` so the lazy chunk imports one already-loaded entry module instead
+   of adding a static edge to each boot chunk. No saved row, message or fallback changed.
 
 No memory ceiling, storage budget, entry-chunk limit, keep-off file or prompt was changed.
 
@@ -107,13 +112,16 @@ single-image write/verify design; no such decision is needed for this fix.
 
 - `src/hooks/workspaceStore/snapshotWritePatch.ts` — `SnapshotWritePatch` type and ordered
   upsert helper.
+- `src/hooks/workspaceStore/logBreedingActionLazy.ts` — lazy pairing-save body loaded on the
+  first pairing save, keeping it out of the boot closure.
 - `src/hooks/workspaceStore/useCareLogActions.ts`, `useBreeding.ts`,
   `useBreedingAndTasks.ts`, `useSnapshotReload.ts`, `slicePorts.ts` — bundle write, patch
-  reload, epoch de-duplication, adapter facade pass-through.
+  reload, epoch de-duplication, adapter facade pass-through, and the
+  `logBreedingExternalRuntime` helper bridge for the lazy chunk.
 - `src/storage/storageAdapter.ts`, `webSqliteEntityWrites.ts`, `webSqliteAdapter.ts` — optional
   bundle methods and mirror-snapshot hand-off.
-- `docs/knowledge/02-frontend.md` — `src/hooks/workspaceStore/` module count 63 -> 64 for the
-  new helper module.
+- `docs/knowledge/02-frontend.md` — `src/hooks/workspaceStore/` module count 63 -> 65 for the
+  new helper and lazy pairing modules.
 
 ### Landing status and the budget gate
 
@@ -123,31 +131,40 @@ single-image write/verify design; no such decision is needed for this fix.
   wire entries were kept, `npm run wire:index` rebuilt the index, and `origin/main` `e214935f9`
   was checked green (12/12 checks) before the single re-queue.
 - Second queue (`queue-1797412307526-d70df01`, commit `d70df0142`) merged cleanly and failed the
-  dev-preview bundle budget: boot closure `1219 KiB` exceeds the `1217 KiB` budget (boot max `1213`
-  plus `4 KiB` allowance). Base `origin/main` `e214935f9` measured boot closure `1217 KiB`
-  (`1,245,964 B`, 244 B of slack). On the same build direction this fix added `1,347 B` to the
-  entry chunk `index` (`380,583 B` -> `381,930 B`) and `729 B` to `storage-sqlite` (`163,989 B`
-  -> `164,718 B`), `2,076 B` of boot-closure growth.
-- A compaction commit `7bda9070d` simplified the patch helper and reload code with no behaviour
-  change: the entry chunk is `381,930 B` (`373 KiB`, under the `373 KiB` entry ceiling) and
-  `storage-sqlite` is `164,718 B`; boot closure is still `1219 KiB`, over by about `1.8 KiB` raw
-  bytes (`1,248,040 B` measured against `1,246,208 B`). `npx tsc --noEmit` and the focused tests
-  were re-run after that compaction; the browser numbers above were measured on `d2107dbe` before
-  it. The branch is not landed on `main`.
-- **Decision needed from Kim:** the fix adds about `2 KiB` of boot-resident save/store code and
-  the dev-preview boot ceiling has only `244 B` of slack. Raising the boot ceiling or allowance is
-  forbidden for this job. The options are (a) Kim approves a small budget change for the
-  dev-preview boot closure, or (b) Kim approves a lazy-chunk/precache split so the save bundle
-  methods or patch helper leave the boot closure (the dev-preview chunk count has 2 spare chunks
-  and precache has 1 spare entry, but boot chunk count has no spare entry).
+  dev-preview bundle budget: boot closure `1219 KiB` exceeded the `1217 KiB` budget (boot max
+  `1213` plus `4 KiB` allowance). Base `origin/main` `e214935f9` measured boot closure `1217 KiB`
+  (`1,245,964 B`); on the same build direction this fix had added `1,347 B` to entry (`380,583 B`
+  -> `381,930 B`) and `729 B` to `storage-sqlite` (`163,989 B` -> `164,718 B`), `2,076 B` of
+  boot-closure growth.
+- **Lazy split resolution (no ceiling change).** The pairing save body moved to
+  `logBreedingActionLazy.ts` and is reached through `await import()` from the same
+  `logBreedingAction` wrapper. `slicePorts.ts`'s `logBreedingExternalRuntime` bridge keeps the
+  lazy chunk on one static edge (to the entry chunk) instead of five. Final dev-preview budget
+  (`npm run verify:bundle-budget`): boot closure **`1,245,126 B` = 1216 KiB against 1217 KiB**
+  (`1213 KiB` + `4 KiB` allowance, 1,082 B raw slack); entry chunk `index-wpRbukpi.js`
+  **`379,017 B` against `380,928 B`** (372 KiB ceiling, 1,911 B under); `storage-sqlite`
+  `164,718 B`; **115 chunks** against `116`; **131 precache entries** against `131`
+  (`4,400 KiB` against `4,439 KiB`); **673 static edges** against `674`; boot 25 chunks against
+  `29`; largest code chunk `371 KiB` against `373 KiB`. Keeper direction passed too: boot
+  `1211 KiB` against `1213 KiB`, entry `377,991 B`, 108 chunks, 129 precache entries, 630 edges,
+  largest `370 KiB`. All ceilings stayed unchanged; no check, message or guard was deleted.
+- Final tip on `fix/slow-save-loaded-store` after the lazy split: `npx tsc --noEmit` exit 0;
+  focused vitest run 10 files / **154 tests passed**; `npm run verify:bundle-budget` PASS for
+  dev preview and keeper; dev-preview `verify:chunks` PASS; `verify:precache` does not exist as
+  a script (precache counts are reported by `verify:chunks` / `verify:bundle-budget`).
+- Browser numbers remain the measured after runs on `d2107dbe`: the lazy split changed only
+  where the pairing body loads, not its writes, rows or toast words.
 
 ### Checks run
 
 - `npx tsc --noEmit` exit 0.
-- Focused vitest run: 5 files, 62 tests passed (re-run 4 files / 54 tests after compaction).
+- Focused vitest run: 10 files, 154 tests passed; earlier pre-compaction proof 5 files / 62 tests.
 - `npm run build:audit` exit 0; after stamp `assets/index-BufnD04y.js` contains `d2107dbe`;
   before stamp `assets/index-BILQDf38.js` came from `fc3e775c`.
 - Browser proof via Playwright on the preview build at 3027 with OPFS-write and long-task
   instrumentation; both saves on one loaded workspace with the same 252,055,552-byte image.
-- `npm run verify:bundle-budget` exit 1: dev-preview boot closure `1219 KiB` against `1217 KiB`
-  (entry chunk `373 KiB` under its `373 KiB` ceiling).
+- `npm run verify:bundle-budget` final: PASS for dev preview (boot 1216 KiB / 1217 KiB) and
+  keeper (boot 1211 KiB / 1213 KiB). Dev-preview `GITHUB_REPOSITORY=AskKim/A3-5
+  DEV_PAGES_REPO=AskKim/A3-5 npm run verify:chunks`: PASS (115 chunks, 673 edges, precache 131
+  entries, largest 371 KiB). `verify:precache` script not present; precache is checked inside
+  `verify:chunks`.
