@@ -210,4 +210,5 @@ the same way when `qr-codes` is turned on.
   state page for results.
 - Landing: `origin/main` at `11d57db23` had 12/12 GitHub checks `success` (including
   `Test, Typecheck & Build`, run 49762182324 / job 153299567739) when checked on 2026-12-16
-  03:37 CST. See the state page for the merge-train record.
+  03:37 CST. The walk base moved to `17cf3c13d` when fresh `origin/main` was merged before
+  queueing; it was green 12/12 at that fetch too. See the state page for the merge-train record.

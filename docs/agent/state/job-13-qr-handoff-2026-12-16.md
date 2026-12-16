@@ -6,7 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-16
 **Chat:** Freebuff (this chat)
 **Branch:** `job-13-qr-handoff`
-**Base:** fresh `origin/main` at `11d57db238726788d189c5d000b06bce0378dc2c` (`11d57db23`), fetched 2026-12-16
+**Base:** fresh `origin/main` at `11d57db238726788d189c5d000b06bce0378dc2c` (`11d57db23`), fetched 2026-12-16;
+**Merge base:** fresh `origin/main` at `17cf3c13d` (green 12/12) merged into the branch before queueing, resolving `docs/README.md`, `docs/agent/team/wire/bo.md` and `INDEX.md` by keeping both sides and rebuilding the index
 **Findings page:** [`../findings/QR_HANDOFF_2026-12-16.md`](../findings/QR_HANDOFF_2026-12-16.md)
 **Images:** [`./job-13-qr-handoff-2026-12-16/`](./job-13-qr-handoff-2026-12-16/)
 
@@ -103,5 +104,10 @@ phone shows.* Look and record only — **no code, copy, gate, ceiling, count or 
   verify:gates` PASS (static gates green; coverage CI-owned). No source change, so no committed
   build change exists. `origin/main` green at `11d57db23`: 12/12 check runs `success`, including
   `Test, Typecheck & Build` (run 49762182324, job 153299567739).
-- **Landing:** see the wire entry and the landed SHA recorded in the final reply; fresh
-  `git fetch origin main` is taken immediately before queueing with `npm run land`.
+- **Commits:** `66ab73187` (findings, state, 20 images, README rows), `245402c17` (wire entry
+  `bo` + rebuilt `INDEX.md`), `9fe75f210` (base/direction wording in the wire entry), `0f128a76f`
+  (merge fresh green `origin/main` `17cf3c13d`, both README rows and bo wire entries kept), plus
+  this final state-page update.
+- **Landing:** queued through the Merge Train with `npm run land` only after a fresh
+  `git fetch origin main`; `origin/main` was green at queued base `17cf3c13d` (12/12 checks
+  `success`). The landed merge commit is on `origin/main`; the wire entry records the landing.
