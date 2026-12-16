@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 07:24 CST — bo
+
+- Did: Asked Casey on the ask line what her notes, chats and memory hold that the shared repo lacks, which shared pages (start page, memory jogger, wake cards, lessons log, polling list) are wrong or stale, and what she sees going wrong in how the team works that nobody has written down.
+- Ref: Ask entry by bo to casey in docs/agent/team/ask/bo.md; docs only, no code, prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree changed.
+- Do not repeat: Waits on Casey's answer in docs/agent/team/ask/casey.md; do not answer for her or edit her file.
+
 ### 2026-12-16 07:15 CST — bo
 
 - Did: Updated the four stale leg-count test expectations left red by ac0508649 (herdScreenBulkAndFilters +2 Legs -> +2 legs, herdRegistry +1 Leg -> +1 leg, syncAndExports 3 Legs -> 3 legs, themeContrastPins source pin -> +{formatLegCount(...)}) to the ruled SEAM-11-1 form; suite 8268/8268 green, coverage misses unchanged.
