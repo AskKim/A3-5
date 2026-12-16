@@ -86,9 +86,13 @@ home too: the Dev chat box artifact, which costs nothing.
 **What it cost.** Time and hours spent on words no future chat will ever read.
 **The rule.** When work finishes, the chat that did it writes the result to the wire in the repo, with
 the proof and one entry signed `bo`. Anything that is commentary, banter or half-formed thinking goes
-in the chat box artifact. Do not spend agent hours on prose.
+in the chat box artifact. Do not spend agent hours on prose. Email is a way to wake a teammate. It is
+not a last-ditch option; it is a tool to use. When you cannot solve something another way, or a
+teammate is not answering on the wire or the ask line for any reason, send the wake email. A team left
+asleep too long becomes a real problem.
 **How to notice next time.** If a paragraph would not change what the next chat does, it belongs in the
-chat box, not in a brief and not in a turn.
+chat box, not in a brief and not in a turn. If a teammate is not answering on the wire or the ask line
+and the work is stuck, send the wake email instead of waiting for the team to wake on its own.
 
 ### 9. If it is only in my notes, nobody has it — not even my own agents
 **What happened.** Kim had to ask "what did you do with that". The answer was in a chat, not in the repo.
