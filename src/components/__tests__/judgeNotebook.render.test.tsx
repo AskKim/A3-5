@@ -241,32 +241,39 @@ describe('JudgeNotebookScreen activation and overview', () => {
   });
 
   it('filters the show pipeline by search, bid, contract and timeframe', () => {
-    renderJudge();
-    const search = screen.getByLabelText('Search shows and bids');
+    // The fixture show is dated 2026-12-15; pin the clock so "upcoming" does not turn past at UTC midnight.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-15T12:00:00.000Z'));
+    try {
+      renderJudge();
+      const search = screen.getByLabelText('Search shows and bids');
 
-    fireEvent.change(search, { target: { value: 'harvest' } });
-    expect(screen.queryByText('Tri-County Spring')).toBeNull();
-    expect(screen.getAllByText(/Autumn Harvest/).length).toBe(2);
+      fireEvent.change(search, { target: { value: 'harvest' } });
+      expect(screen.queryByText('Tri-County Spring')).toBeNull();
+      expect(screen.getAllByText(/Autumn Harvest/).length).toBe(2);
 
-    fireEvent.change(search, { target: { value: '' } });
-    fireEvent.change(screen.getByLabelText('Filter by bid status'), {
-      target: { value: 'Bid Submitted' },
-    });
-    expect(screen.getByText('Tri-County Spring')).toBeTruthy();
-    expect(screen.queryByText('Autumn Harvest Show')).toBeNull();
+      fireEvent.change(search, { target: { value: '' } });
+      fireEvent.change(screen.getByLabelText('Filter by bid status'), {
+        target: { value: 'Bid Submitted' },
+      });
+      expect(screen.getByText('Tri-County Spring')).toBeTruthy();
+      expect(screen.queryByText('Autumn Harvest Show')).toBeNull();
 
-    fireEvent.change(screen.getByLabelText('Filter by bid status'), { target: { value: 'all' } });
-    fireEvent.change(screen.getByLabelText('Filter by contract status'), {
-      target: { value: 'Sent to Club' },
-    });
-    expect(screen.queryByText('Autumn Harvest Show')).toBeNull();
+      fireEvent.change(screen.getByLabelText('Filter by bid status'), { target: { value: 'all' } });
+      fireEvent.change(screen.getByLabelText('Filter by contract status'), {
+        target: { value: 'Sent to Club' },
+      });
+      expect(screen.queryByText('Autumn Harvest Show')).toBeNull();
 
-    fireEvent.change(screen.getByLabelText('Filter by contract status'), { target: { value: 'all' } });
-    fireEvent.change(screen.getByLabelText('Filter by timeframe'), {
-      target: { value: 'upcoming' },
-    });
-    expect(screen.getByText('Tri-County Spring')).toBeTruthy();
-    expect(screen.queryByText('Autumn Harvest Show')).toBeNull();
+      fireEvent.change(screen.getByLabelText('Filter by contract status'), { target: { value: 'all' } });
+      fireEvent.change(screen.getByLabelText('Filter by timeframe'), {
+        target: { value: 'upcoming' },
+      });
+      expect(screen.getByText('Tri-County Spring')).toBeTruthy();
+      expect(screen.queryByText('Autumn Harvest Show')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('validates, saves and edits a show assignment', async () => {
