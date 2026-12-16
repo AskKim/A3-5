@@ -41,7 +41,8 @@ These files live in the repo on purpose. An assistant's own notes are private to
 
 - The public staging bridge is [`MISC_BRIDGE.md`](./MISC_BRIDGE.md): `AskKim/Misc` shelves public,
   fully authored work for a chat to copy, check and land; it is not the record and nothing there
-  lands by itself. Kim's own records, real herd files and keeper-supplied backups go to
+  lands by itself. Living docs and ideas go in `AskKim/Docs`; files waiting to land go in
+  `AskKim/Misc` `staging/<job>/`; neither belongs in A3-5's load-bearing docs. Kim's own records, real herd files and keeper-supplied backups go to
   `AskKim/pedigree-private` instead, under the private-repo rule in
   [`START_AS_A_NEW_ASSISTANT.md`](../rules/START_AS_A_NEW_ASSISTANT.md) ("In is free, out is her
   word"), and the public cleaning rule still applies.

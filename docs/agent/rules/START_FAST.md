@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # A3-5 — First five minutes
 
-**Last-Edited Timestamp:** 2026-12-15
+**Last-Edited Timestamp:** 2026-12-16
 
 ## PART 1 — FOR HUMANS
 
@@ -66,6 +66,7 @@ deploy path, the master system prompt, the deploy file pair or the scorecard.**
 ### Where the rest sits (open only when you need it)
 - Cheaper route and skip list: `docs/agent/rules/AGENT_READING_MAP.md`
 - Public staging shelf: `AskKim/Misc` — `docs/agent/team/MISC_BRIDGE.md`. A staged file is copied, checked and landed by a chat; nothing there lands by itself.
+- Living docs and ideas: `AskKim/Docs`. Waiting-to-land files: `AskKim/Misc` `staging/<job>/`. Neither belongs in A3-5's load-bearing docs.
 - Reply shapes and brief variety: `docs/agent/rules/ASSISTANT_ROUND.md`
 - Team folder, who decides what: `docs/agent/team/README.md`, `OWNERSHIP.md`, `STATE_OF_PLAY.md`
 - Rulings with reasons: `docs/agent/team/DECISIONS.md`, `docs/agent/team/RULINGS_*.md`

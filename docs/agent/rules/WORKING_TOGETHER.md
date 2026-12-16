@@ -56,6 +56,7 @@ work, and `docs/agent/state/FRIEND_READY_FLOOR.md` when closing a row.
   and [`CHANNEL.md`](../team/CHANNEL.md).
 - **Staging:** files and `MANIFEST.md` under `AskKim/Misc` `staging/<job>/`; see
   [`MISC_BRIDGE.md`](../team/MISC_BRIDGE.md).
+- **Living docs:** living docs and ideas go in `AskKim/Docs`; files waiting to land go in `AskKim/Misc` `staging/<job>/`; neither belongs in A3-5's load-bearing docs.
 - **Reply shapes:** [`ASSISTANT_ROUND.md`](./ASSISTANT_ROUND.md).
 - **Lessons:** [`LESSONS_BUFFY_B_2026-12-13.md`](../../archive/agent/LESSONS_BUFFY_B_2026-12-13.md)
   lessons 8, 10 and 11.

@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 08:40 CST — bo
+
+- Did: Pointed A3-5 docs to AskKim/Docs for living, non-load-bearing docs and ideas, kept AskKim/Misc staging/<job>/ for files waiting to land, and asked Bea and Casey on the ask line (Bea: which file is her page of Kim's prose explaining upcoming modules, and what keeps it in awareness).
+- Ref: Ref: branch docs/point-to-docs-repo-2026-12-16 on fresh origin/main 076b09b47; docs only; no prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree file changed.
+- Do not repeat: Do not repeat: Living docs and ideas go in AskKim/Docs, not Misc staging or A3-5 load-bearing docs; staging stays for files waiting to land; waits on Bea's answer in docs/agent/team/ask/bea.md.
+
 ### 2026-12-16 08:22 CST — bo
 
 - Did: Added an OPEN, no-decision-needed-today note about the QR module to docs/agent/findings/QR_HANDOFF_2026-12-16.md and the qr-codes row in src/app/adminModuleReference.ts, and added the soft owner-register row decision-qr-module-scope in src/domain/humanAttentionRegister.ts: the share card QR decodes to a local address with no pedigree and opens nothing on a buyer phone (card words landed 7c470ae21), with three scope questions for Kim (share card QR at all; PEDIGREE_QR_GENERATIONS = 3 applies or retired; pedigree QR reachable in keeper build); qr-codes is not in the V3 tag and nothing blocks it.
