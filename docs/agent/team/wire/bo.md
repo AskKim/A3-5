@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 03:00 CST — bo
+
+- Did: Cut the two loaded-store saves on branch fix/slow-save-loaded-store from about 8.4 s to 3.2-3.4 s on the same 252,055,552-byte workspace image: one verified bundle write per save (care log + animal weight; breeding + quick parents + chores), patched open snapshot with duplicate-change skip, and rolling mirror reusing the updated snapshot instead of a full row loop; Save Entry 8,369 -> 3,448 ms and Log Rabbit Breeding 8,374 -> 3,237 ms, largest long task 1,197 -> 257 ms, same rows and success words; red-first test 2 failed -> 2 passed, tsc clean, audit build browser proof; findings page docs/agent/findings/SLOW_SAVE_LOADED_STORE_2026-12-16.md and docs/README row.
+- Ref: commit 5c9221a2c on branch fix/slow-save-loaded-store (code commit d2107dbe9, merged origin/main ac7290b7c); findings page docs/agent/findings/SLOW_SAVE_LOADED_STORE_2026-12-16.md
+- Do not repeat: do not make one save issue two full-image writes or a full workspace re-read for a known patch; do not rebuild the rolling mirror by re-reading every table when the updated snapshot is already in hand; no memory ceiling, budget, entry-chunk limit, prompt, scorecard, deploy file or keep-off list changed.
+
 ### 2026-12-16 02:15 CST — bo
 
 - Did: Idle job 8 look-and-record at 390x844 on fresh main 10664298f audit build (all modules, dev preview, base `/`) assets/index-CdbpkXMJ.js: walked the keeper path with the network cut after load (no stalls; offline reload works at / and /import-export/) and with storage loaded via the app's own Storage Stress Find the edge (stopped at its 2.0 GiB cap, 41,083 rows, 269 MiB of an 11.0 GiB quota, so not actually near full); saw two slow saves — breeding about 9.5 s, weigh-in about 8.0 s — both saved with visible saving labels, no errors and no lost typing.
