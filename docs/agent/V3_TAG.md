@@ -101,7 +101,7 @@ plus the destructive tests and the database tests. *Kim's word.*
   the device, and all nine hold. *Team history.* With Manual App Offline Mode on, five network paths
   still leave. That is a code read, not a seen screen.
 
-- **Held by a decision.** The ten modules on the keep-off list stay hidden and off. Of those ten, five are
+- **Held by a decision.** The eleven modules on the keep-off list stay hidden and off. Of those eleven, five are
   the ones the live row `2026-12-14-five-hidden-modules-are-not-a-bundle` speaks for: they are not a
   bundle, and one may return on its own with its own proof. *Decision row, held by
   `npm run verify:keep-off`.* The list is in [`MODULE_KEEP_OFF.md`](./state/MODULE_KEEP_OFF.md). Do not

@@ -7,9 +7,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Chat:** Freebuff (this chat)
 **Branch:** `fix/import-receipt-wording-2026-12-15`, cut from `origin/main` at
 `8de7475e92c98d9210f5dd7118ec61f1c41ed491` (fetched fresh on 2026-12-15).
-**Next step:** rebase onto current `origin/main`, commit, run `npm run land`, then confirm ancestry
-with `git merge-base --is-ancestor <commit> origin/main`. The fix and proof are complete; no owner
-question is open.
+**Landed:** `d3edc0d9a` (`fix(import): state the herd CSV receipt in keeper order`) on `main`, by
+merge `f0704d8bf` (`Merge remote-tracking branch 'origin/queue-1797370616908-d3edc0d'`; parents
+`290f23fbb` and `d3edc0d9a`). `git merge-base --is-ancestor d3edc0d9a origin/main` exits 0. The fix
+and proof are complete; no owner question is open.
 
 ## PART 1 — FOR HUMANS
 
