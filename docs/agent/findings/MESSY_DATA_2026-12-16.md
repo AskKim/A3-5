@@ -215,21 +215,47 @@ keeper loses the due date and every chore the import exists to create.
 [`08-calendar-defects-after-create-390.png`](../state/messy-data-2026-12-16/08-calendar-defects-after-create-390.png),
 [`08-calendar-defects-breeding-390.png`](../state/messy-data-2026-12-16/08-calendar-defects-breeding-390.png).
 
-#### MESSY-5 — A number in the Sex cell silently becomes Unknown
+#### MESSY-5 — A number in the Sex cell silently becomes Unknown — Fixed in `1ea3a4af5`
 
 **Input file attached:** [`number-as-word.csv`](../../fixtures/import-samples/messy-2026-12-16/number-as-word.csv)
 (`Sex` = `3`).
 
-**What the keeper sees.** All 5 columns map; no warning appears before or after Merge. The receipt
-says `Came in: 1 animal row from a 1-row file.` / `New animal added: 1.` / `Left out: 0 rows`.
-Herd shows `Number Sex` / `NUM-1` / `Unknown · New Zealand Red · Active`; the filters show
-`Bucks (0)` and `Does (0)`.
+**Old (walked at `b4c1ef55` on 2026-12-16).** All 5 columns map; no warning appears before or after
+Merge. The receipt says `Came in: 1 animal row from a 1-row file.` / `New animal added: 1.` /
+`Left out: 0 rows`. Herd shows `Number Sex` / `NUM-1` / `Unknown · New Zealand Red · Active`; the
+filters show `Bucks (0)` and `Does (0)`.
 
-**Why it is wrong.** A number where a sex word belongs is not a sex the app can read, but it
-stores a different value (`Unknown`) without telling the keeper. A keeper can miss that the sex
+**Why it was wrong.** A number where a sex word belongs is not a sex the app can read, but it
+stored a different value (`Unknown`) without telling the keeper. A keeper could miss that the sex
 was guessed away, which matters for breeding pickers and sex-filtered lists.
 
-**Screenshots:** [`05-number-as-word-review-390.png`](../state/messy-data-2026-12-16/05-number-as-word-review-390.png),
+**New (fixed, commit `1ea3a4af5`).** The row is kept, because one unreadable cell is not a bad
+animal: the name, tag, breed and birth date are still real records. The reader now counts every
+non-empty Sex cell that matches no known sex word and is not a plain `Unknown`, and adds one
+sentence naming the file, the count and an example value:
+`In "number-as-word.csv", 1 sex value could not be read (for example "3") and was saved as Unknown.`
+The same sentence shows on the review, in the toast and on the Import receipt card. Recognised
+words (`Doe`, `Buck`, `Female`, `Male`, `M`, `F` and the other words the reader already knows),
+an explicit `Unknown` and a blank Sex cell stay warning-free. The red-first regression tests are
+`importMessyFiles.test.ts` > `MESSY-5 warns when a sex value cannot be read and keeps the animal as
+Unknown` (failed on unmodified main with `expected [] to include 'In "number-as-word.csv", 1 sex
+value …'`) and `externalImporterPanel.render.test.tsx` > `shows the unreadable-sex warning on the
+receipt after merge (MESSY-5)` (the receipt card had no warning line). Both pass after the fix,
+and no existing test was weakened or removed.
+
+**Browser check (build `1ea3a4af`, 390 × 844).** On the built preview (`assets/index-CXXcNjOg.js`,
+`commit: 1ea3a4af`, `dev: false`) after first-run Rabbit sample setup, `number-as-word.csv` through
+the External Platform Importer reviewed as `All 5 columns are mapped.` with the warning
+`In "number-as-word.csv", 1 sex value could not be read (for example "3") and was saved as Unknown.`
+After `Merge 1 Animals Into This App`, the receipt read `Came in: 1 animal row from a 1-row file.` /
+`New animal added: 1.` / `Left out: 0 rows — every row had an animal name or ear tag.` and carried
+the same sex warning. Herd read `Number Sex` / `NUM-1` / `Unknown · New Zealand Red · Active`.
+
+**Fixed screenshots:**
+[`review-390.png`](../state/messy-5-sex-warning-2026-12-16/review-390.png),
+[`receipt-390.png`](../state/messy-5-sex-warning-2026-12-16/receipt-390.png),
+[`herd-390.png`](../state/messy-5-sex-warning-2026-12-16/herd-390.png).
+**Old screenshots (build `b4c1ef55`):** [`05-number-as-word-review-390.png`](../state/messy-data-2026-12-16/05-number-as-word-review-390.png),
 [`05-number-as-word-after-390.png`](../state/messy-data-2026-12-16/05-number-as-word-after-390.png),
 [`05-number-as-word-herd-390.png`](../state/messy-data-2026-12-16/05-number-as-word-herd-390.png).
 
@@ -347,7 +373,7 @@ no SUMMARY (`cal-no-summary`), and unclosed (`cal-unclosed`).
 | MESSY-2 (fixed in `68b4e1574`) | `duplicate-tags.csv` filename | `detectSpeciesFromText` formed `combined = fileName + rawText.slice(0, 2500)` in lowercase and looped `PREDEFINED_SPECIES_PRESETS` with `combined.includes(preset.name.toLowerCase())` **before** the Rabbit-breed regex and the `fallbackSpeciesName`. `Cat` is a preset; `duplicate-tags.csv` contains the substring `cat` inside `duplicate`. The CSV has no Species column, so `ensureSpecies` fell into this function; the detected `Cat` became the species for both rows. Fixed by ignoring the filename in `detectSpeciesFromText` (`_fileName` is accepted for callers but never read), so the keeper's `Rabbit` default is used and `Cat` is not created. | `src/domain/importers/pedigreeImportEngine.ts` (`detectSpeciesFromText`, `ensureSpecies`); `src/domain/models/speciesPresets.ts` (`PREDEFINED_SPECIES_PRESETS`) |
 | MESSY-3 (fixed in `091aee692`) | `calendar-defects.ics` UIDs `cal-no-summary`, `cal-unclosed` | Old: `parseIcsEvents` only pushed an event inside `flush()` when `title` was non-empty, and only called `flush()` on `END:VEVENT`. No SUMMARY meant no push; no `END:VEVENT` meant the event was never flushed at EOF. The dialog built its rows from `parseIcsEvents`, so those entries were not in `sourceEvents`, were absent from `rows.length`/`leftOutCount`, and `Show every calendar entry` had nothing to show for them. Fixed: `parseIcsEntries` keeps untitled VEVENTs as `untitled` entries and flushes an unclosed VEVENT at the next `BEGIN:VEVENT` or end of file; the modal maps an untitled entry to a skipped row with `skipReason`, `matchCalendarEvents` gives it `skipKind: 'missing-title'`, and `resolveCalendarImportPlan` uses `This calendar entry has no title, so there is nothing to save.` `parseIcsEvents` still returns only titled events. | `src/features/ics-calendar/icsReader.ts` (`parseIcsEntries`, `parseIcsEvents`, `flush`); `src/domain/calendarImportMatching.ts` (`matchCalendarEvents`, `CalendarImportEventInput.skipReason`); `src/domain/calendarImportApply.ts` (`resolveCalendarImportPlan`); `src/components/CalendarImportModal.tsx` (`eventsFromIcs`, `rows`, `leftOutCount`, `rowLabel`) |
 | MESSY-4 | `calendar-defects.ics` UID `cal-timed-match`, `DTSTART:20261222T143000Z` | `normalizeIcsDate` accepts the date-time and returns `startIso = 2026-12-22T14:30:00Z`; `isCalendarImportDateInWindow` accepts its day part for window filtering and `matchCalendarEvents` passes `row.dateIso` through unchanged. `resolveCalendarImportPlan` sets `bredDateIso = row.dateIso` for `dateKind === 'bred'`; `addDaysIso` splits the string on `-`, turns `22T14:30:00Z` into `NaN`, and returns `''`. `expectedDueDateIso` becomes `''`; `generateCascadedTasksForBreeding` then computes no milestone/weaning/rebreed due dates, so no chores are planned or written. | `src/features/ics-calendar/icsReader.ts` (`normalizeIcsDate`); `src/domain/calendarImportMatching.ts` (`isCalendarImportDateInWindow`, `matchCalendarEvents`); `src/domain/calendarImportApply.ts` (`resolveCalendarImportPlan`); `src/domain/models/helpers.ts` (`addDaysIso`); `src/components/CalendarImportModal.tsx` (`taskPlans`); `src/domain/taskMaster.ts` (`generateCascadedTasksForBreeding`) |
-| MESSY-5 | `number-as-word.csv` `Sex=3` | The CSV importer passes the raw sex cell through `normalizeSexLoose`. Its male/female regexes do not match `3`, so it returns the `Unknown` fallback. The CSV warning path has no branch for an unrecognised sex string, so the review and receipt say nothing. | `src/domain/importers/csvPedigreeImporter.ts` (row sex read / warnings); `src/domain/importers/pedigreeImportEngine.ts` (`normalizeSexLoose`) |
+| MESSY-5 (fixed in `1ea3a4af5`) | `number-as-word.csv` `Sex=3` | Old: the CSV importer passed the raw sex cell through `normalizeSexLoose`. Its male/female regexes did not match `3`, so it returned the `Unknown` fallback, and the CSV warning path had no branch for an unrecognised sex string. Fixed: `isUnreadableSexCell` in `pedigreeImportEngine.ts` flags a non-empty cell that is neither a known sex word nor a plain Unknown; the CSV reader counts those cells and adds one sentence naming the file, count and example value, and the receipt card now carries `preview.warnings`. | `src/domain/importers/csvPedigreeImporter.ts` (`unreadableSexValues`, warning); `src/domain/importers/pedigreeImportEngine.ts` (`normalizeSexLoose`, `isUnreadableSexCell`); `src/components/external-importer/useExternalImporterBindings.tsx` (`ExternalImportReceipt.warnings`); `src/components/ExternalImporterPanel.tsx` (receipt warning lines) |
 | MESSY-6 | `calendar-defects.ics` UID `cal-bad-date`, `DTSTART;VALUE=DATE:20261232` | `normalizeIcsDate` accepts any 8 digits as `YYYY-MM-DD` without checking that the day exists, returning `2026-12-32`. `isCalendarImportDateInWindow` then calls `parseIsoDateParts`, which rejects the impossible date, so `countCalendarImportEventsLeftOut` counts it. The dialog's single left-out sentence says `The date window left out 1 entry.` even though the date is invalid rather than outside the window. | `src/features/ics-calendar/icsReader.ts` (`normalizeIcsDate`); `src/domain/calendarImportMatching.ts` (`parseIsoDateParts`, `isCalendarImportDateInWindow`, `countCalendarImportEventsLeftOut`); `src/components/CalendarImportModal.tsx` (`leftOutMessage`) |
 
 ### Existing coverage checked, not repeated as new defects
