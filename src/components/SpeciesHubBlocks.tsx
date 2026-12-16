@@ -10,7 +10,7 @@ import { formatSystemTaskTitle as formatSystemTaskTitle } from '../domain/calend
 import { buildFacilityBoardModel as buildFacilityBoardModel } from '../domain/facilityBoard';
 import { evaluateFeedInventorySummary as evaluateFeedInventorySummary } from '../domain/feedInventory';
 import { SpeciesHubBlockId as SpeciesHubBlockId, BreedingRecord as BreedingRecord, HousingUnitType as HousingUnitType, Animal as Animal, CageLocation as CageLocation, TaskCategory as TaskCategory, TaskPriority as TaskPriority, formatReadableDate as formatReadableDate, todayDateIso as todayDateIso, linkedAnimalStatusLabel as linkedAnimalStatusLabel } from '../domain/models';
-import { isBirthCheckTask as isBirthCheckTask, isPalpationTask as isPalpationTask, isWeaningTask as isWeaningTask } from '../domain/taskMaster';
+import { isBirthCheckTask as isBirthCheckTask, isPalpationTask as isPalpationTask, isWeaningTask as isWeaningTask, selectOutdatedTasks as selectOutdatedTasks } from '../domain/taskMaster';
 import { RouteErrorBoundary as RouteErrorBoundary, RouteLoadingFallback as RouteLoadingFallback } from '../utils/lazyRoute';
 import { useAsyncKeyedLock as useAsyncKeyedLock, useAsyncSubmitLock as useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { FacilityPenBoard as FacilityPenBoard } from './FacilityPenBoard';
@@ -190,7 +190,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
   const visibleBlockIds = blockIds.filter(
     (blockId) => blockId !== 'tasks' || isAppRouteEnabled('tasks')
   );
-  const { taskFilter, taskViewMode, taskToggleLock, visibleTasks } = deps;
+  const { taskFilter, taskViewMode, taskToggleLock, visibleTasks, tasks, today, store } = deps;
   const [heldDoneTasks, setHeldDoneTasks] = useState<Record<string, SpeciesHubBlockDeps['visibleTasks'][number]>>({});
   const [releasedDoneTaskIds, setReleasedDoneTaskIds] = useState<Set<string>>(new Set());
   const [taskNoticeTaskId, setTaskNoticeTaskId] = useState<string | null>(null);
@@ -200,6 +200,28 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
   const taskNotice = useActionNotice({
     paused: taskNoticeTaskId ? taskToggleLock.isKeyLocked(taskNoticeTaskId) : false,
   });
+  const [clearOutdatedConfirmOpen, setClearOutdatedConfirmOpen] = useState(false);
+  const [clearOutdatedBusy, setClearOutdatedBusy] = useState(false);
+  const [clearOutdatedMessage, setClearOutdatedMessage] = useState('');
+  const outdatedTasks = useMemo(() => selectOutdatedTasks(tasks, today), [tasks, today]);
+  const outdatedLabel = `${outdatedTasks.length} outdated ${outdatedTasks.length === 1 ? 'task' : 'tasks'}`;
+  const clearOutdatedTasks = async () => {
+    if (outdatedTasks.length === 0 || clearOutdatedBusy) return;
+    setClearOutdatedBusy(true);
+    setClearOutdatedMessage('');
+    try {
+      for (const task of outdatedTasks) {
+        await store.deleteTask(task.id);
+      }
+      setClearOutdatedMessage(`Cleared ${outdatedLabel}.`);
+    } catch {
+      // The clear button reports the failure in its own line; no store notice is duplicated here.
+      setClearOutdatedMessage('Could not clear all outdated tasks. Try again.');
+    } finally {
+      setClearOutdatedBusy(false);
+      setClearOutdatedConfirmOpen(false);
+    }
+  };
   const displayTasks = useMemo(() => {
     const held = Object.values(heldDoneTasks);
     if (taskFilter !== 'open') return visibleTasks;
@@ -351,7 +373,6 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
       shows,
       speciesProfile,
       stalePostBirthByBreedingId,
-      store,
       submitCage,
       submitTask,
       syncConflicts,
@@ -361,12 +382,10 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
       taskDueIso,
       taskFilter,
       taskPriority,
-      tasks,
       taskSubmitLock,
       taskTitle,
       taskToggleLock,
       taskViewMode,
-      today,
       visibleTasks,
     } = deps;
             const isFirst = index === 0;
@@ -527,6 +546,14 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                         speciesProfile={speciesProfile}
                         settings={settings}
                       />
+                      <button
+                        type="button"
+                        onClick={() => setClearOutdatedConfirmOpen(true)}
+                        disabled={outdatedTasks.length === 0 || clearOutdatedBusy}
+                        className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold text-[var(--workspace-ink)] whitespace-nowrap disabled:opacity-50"
+                      >
+                        Clear outdated tasks
+                      </button>
                       {taskViewMode === 'list' && (
                         <div className="flex items-center p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
                           <button
@@ -567,6 +594,42 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                       </button>
                     </div>
                   </div>
+
+                  {clearOutdatedConfirmOpen && (
+                    <div
+                      role="group"
+                      aria-label="Confirm clear outdated tasks"
+                      className="rounded-xl border border-[var(--workspace-terracotta)]/40 bg-[var(--workspace-canvas)] p-3 space-y-2"
+                    >
+                      <p className="text-xs text-[var(--workspace-ink)]">
+                        {`Clear ${outdatedLabel}? ${outdatedTasks.length === 1 ? 'It' : 'They'} will be deleted.`}
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => void clearOutdatedTasks()}
+                          disabled={clearOutdatedBusy}
+                          className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-xs font-semibold disabled:opacity-60"
+                        >
+                          {clearOutdatedBusy
+                            ? 'Clearing…'
+                            : `Clear ${outdatedTasks.length} ${outdatedTasks.length === 1 ? 'task' : 'tasks'}`}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setClearOutdatedConfirmOpen(false)}
+                          className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold"
+                        >
+                          Keep tasks
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                  {clearOutdatedMessage && (
+                    <p className="text-xs font-semibold text-[var(--workspace-ink)]">
+                      {clearOutdatedMessage}
+                    </p>
+                  )}
 
                   {showNewTaskForm && (
                     <NewTaskForm

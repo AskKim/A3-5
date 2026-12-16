@@ -14,7 +14,9 @@
 import { describe, expect, it } from 'vitest';
 import { createEmptyAnimal, PREDEFINED_SPECIES_PRESETS, type SpeciesProfile } from '../models';
 import {
+  calendarImportDateWindowPreset,
   calendarTitleBreedingStatus,
+  countCalendarImportEventsLeftOut,
   matchCalendarEvents,
   parseCalendarEventTitle,
 } from '../calendarImportMatching';
@@ -356,6 +358,40 @@ describe('CAL-UNPREFIXED-1 — real-export title shapes with stand-in names', ()
     const row = runStandIn('Box - Clover #2 x Bright Star 3');
     expect(row.status).toBe('unparsed');
     expect(row.skipKind).toBe('not-a-pairing');
+  });
+});
+
+describe('calendar import date window', () => {
+  it('builds the default 4-month back / 3-month ahead and the wider 12-month back / 3-month ahead windows', () => {
+    expect(calendarImportDateWindowPreset('recent', '2026-12-16')).toEqual({
+      fromIso: '2026-08-16',
+      toIso: '2027-03-16',
+    });
+    expect(calendarImportDateWindowPreset('wider', '2026-12-16')).toEqual({
+      fromIso: '2025-12-16',
+      toIso: '2027-03-16',
+    });
+  });
+
+  it('keeps entries on both edges and inside, leaves out outside and no-date entries, and counts them', () => {
+    const dateWindow = { fromIso: '2026-08-16', toIso: '2027-03-16' };
+    const events = [
+      { eventId: 'before', summary: 'RAB - bred Copper Creek Buck x Daisy', dateIso: '2026-08-15' },
+      { eventId: 'from-edge', summary: 'RAB - bred Copper Creek Buck x Daisy', dateIso: '2026-08-16' },
+      { eventId: 'inside', summary: 'RAB - bred Copper Creek Buck x Daisy', dateIso: '2026-12-16' },
+      { eventId: 'to-edge', summary: 'RAB - bred Copper Creek Buck x Daisy', dateIso: '2027-03-16' },
+      { eventId: 'after', summary: 'RAB - bred Copper Creek Buck x Daisy', dateIso: '2027-03-17' },
+      { eventId: 'no-date', summary: 'RAB - bred Copper Creek Buck x Daisy', dateIso: '' },
+    ];
+    const rows = matchCalendarEvents({
+      events,
+      speciesProfiles: profiles,
+      animals,
+      settings,
+      dateWindow,
+    });
+    expect(rows.map((row) => row.eventId)).toEqual(['from-edge', 'inside', 'to-edge']);
+    expect(countCalendarImportEventsLeftOut(events, dateWindow)).toBe(3);
   });
 });
 

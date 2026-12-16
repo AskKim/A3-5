@@ -30,7 +30,7 @@
  * says what was read and why each kind of title stayed skipped, in plain words. `notice` is the
  * one-off sentence a caller shows when there is nothing to review.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type {
   Animal,
   BreedingRecord,
@@ -38,9 +38,13 @@ import type {
   SpeciesProfile,
   WorkspaceTask,
 } from '../domain/models';
-import { addDaysIso, resolveSpeciesProfile } from '../domain/models';
+import { addDaysIso, resolveSpeciesProfile, todayDateIso } from '../domain/models';
 import {
+  calendarImportDateWindowPreset,
+  countCalendarImportEventsLeftOut,
   matchCalendarEvents,
+  type CalendarImportDateWindow,
+  type CalendarImportEventInput,
   type CalendarImportRow,
 } from '../domain/calendarImportMatching';
 import {
@@ -51,6 +55,7 @@ import {
 } from '../domain/calendarImportApply';
 import {
   planCalendarImportTasks,
+  selectOutdatedTasks,
   type CalendarImportTaskPlan,
 } from '../domain/calendarImportTasks';
 import type { CalendarImportSettings } from '../domain/calendarImportSettings';
@@ -84,6 +89,8 @@ export interface CalendarImportApplyRow {
   status: BreedingStatus;
 }
 
+const ICS_READ_TIMEOUT_MS = 30_000;
+
 interface CalendarImportModalProps {
   open: boolean;
   onClose: () => void;
@@ -107,6 +114,10 @@ interface CalendarImportModalProps {
    * skipped by the write, so an import never doubles one the keeper already has.
    */
   tasks?: WorkspaceTask[];
+  /** The calendar day used for the default window and the outdated-task count; tests pin it. */
+  todayIso?: string;
+  /** Deletes one outdated task from the import review's clear button. */
+  onDeleteTask?: (taskId: string) => Promise<void> | void;
   /**
    * A sentence to show at the top when there is nothing to review yet — the Settings sample in a
    * workspace that cannot match anything names the missing species code and where to set it.
@@ -135,37 +146,40 @@ export function CalendarImportModal({
   initialEvents,
   onCreateBreedings,
   tasks = [],
+  todayIso,
+  onDeleteTask,
   notice,
 }: CalendarImportModalProps) {
-  // One matcher for both sources: a VEVENT and a fetched account entry become the same review row,
+  const today = todayIso ?? todayDateIso();
+  // One parser for both sources: a VEVENT and a fetched account entry become the same review row,
   // so a spelling the `.ics` path understands is understood here too.
-  const rowsFromEvents = (events: CalendarImportSourceEvent[]): CalendarImportRow[] =>
-    matchCalendarEvents({
-      events: events.map((event, index) => ({
-        eventId: event.id || `event-${index}`,
-        summary: event.summary,
-        dateIso: event.dateIso,
-        allDay: event.allDay ?? false,
-      })),
-      speciesProfiles,
-      animals,
-      settings,
-    });
+  const eventsFromSource = (events: CalendarImportSourceEvent[]): CalendarImportEventInput[] =>
+    events.map((event, index) => ({
+      eventId: event.id || `event-${index}`,
+      summary: event.summary,
+      dateIso: event.dateIso,
+      allDay: event.allDay ?? false,
+    }));
 
-  const rowsFor = (text: string): CalendarImportRow[] =>
-    rowsFromEvents(
-      parseIcsEvents(text).map((event, index) => ({
-        id: event.uid || `event-${index}`,
-        summary: event.summary,
-        dateIso: event.startIso,
-        allDay: event.allDay,
-      }))
-    );
+  const eventsFromIcs = (text: string): CalendarImportEventInput[] =>
+    parseIcsEvents(text).map((event, index) => ({
+      eventId: event.uid || `event-${index}`,
+      summary: event.summary,
+      dateIso: event.startIso,
+      allDay: event.allDay,
+    }));
 
   const seedLabel = initialIcsText ? 'Sample calendar' : initialEvents ? 'Google Calendar' : '';
 
-  const [rows, setRows] = useState<CalendarImportRow[]>(() =>
-    initialIcsText ? rowsFor(initialIcsText) : initialEvents ? rowsFromEvents(initialEvents) : []
+  const [sourceEvents, setSourceEvents] = useState<CalendarImportEventInput[]>(() =>
+    initialIcsText
+      ? eventsFromIcs(initialIcsText)
+      : initialEvents
+        ? eventsFromSource(initialEvents)
+        : []
+  );
+  const [dateWindow, setDateWindow] = useState<CalendarImportDateWindow>(() =>
+    calendarImportDateWindowPreset('recent', today)
   );
   const [fileName, setFileName] = useState(seedLabel);
   const [showAll, setShowAll] = useState(false);
@@ -173,6 +187,24 @@ export function CalendarImportModal({
   const [choices, setChoices] = useState<Record<string, CalendarImportRowChoice>>({});
   const [applyBusy, setApplyBusy] = useState(false);
   const [applyMessage, setApplyMessage] = useState('');
+  const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
+  const [clearBusy, setClearBusy] = useState(false);
+  const [clearMessage, setClearMessage] = useState('');
+  const [readBusy, setReadBusy] = useState<string | null>(null);
+  const [readError, setReadError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const readRequestId = useRef(0);
+  const rows = useMemo(
+    () =>
+      matchCalendarEvents({
+        events: sourceEvents,
+        speciesProfiles,
+        animals,
+        settings,
+        dateWindow,
+      }),
+    [sourceEvents, speciesProfiles, animals, settings, dateWindow]
+  );
 
   // A caller can reopen the dialog with a different built-in calendar (the Settings sample): seeding it
   // on open is what makes "load the sample" work more than once, since this component stays mounted.
@@ -181,18 +213,24 @@ export function CalendarImportModal({
   useEffect(() => {
     if (!open) return;
     const seeded = Boolean(initialIcsText || initialEvents);
-    setRows(
-      !seeded ? [] : initialIcsText ? rowsFor(initialIcsText) : rowsFromEvents(initialEvents ?? [])
+    setSourceEvents(
+      !seeded ? [] : initialIcsText ? eventsFromIcs(initialIcsText) : eventsFromSource(initialEvents ?? [])
     );
+    setDateWindow(calendarImportDateWindowPreset('recent', today));
     setFileName(seeded ? (initialIcsText ? 'Sample calendar' : 'Google Calendar') : '');
     setPicks({});
     setChoices({});
     setShowAll(false);
     setApplyMessage('');
-    // rowsFor/rowsFromEvents close over animals/settings; re-seeding on every render of those would
-    // wipe manual picks.
+    setClearConfirmOpen(false);
+    setClearMessage('');
+    readRequestId.current += 1;
+    setReadBusy(null);
+    setReadError(null);
+    // eventsFromIcs/eventsFromSource close over animals/settings; re-seeding on every render of those
+    // would wipe manual picks.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, initialIcsText, initialEvents]);
+  }, [open, initialIcsText, initialEvents, today]);
 
   // Focus into the dialog, a real Tab trap, Escape, the inert page behind it, and focus back to the
   // button that opened it — all from the house dialog hook, so this dialog behaves like the others.
@@ -229,6 +267,42 @@ export function CalendarImportModal({
   const visibleRows = showAll
     ? rows
     : rows.filter((row) => rowMatched(row) || rowChoice(row) === 'create');
+  const recentWindow = useMemo(
+    () => calendarImportDateWindowPreset('recent', today),
+    [today]
+  );
+  const widerWindow = useMemo(
+    () => calendarImportDateWindowPreset('wider', today),
+    [today]
+  );
+  const leftOutCount = useMemo(
+    () => countCalendarImportEventsLeftOut(sourceEvents, dateWindow),
+    [sourceEvents, dateWindow]
+  );
+  const leftOutMessage =
+    leftOutCount === 0
+      ? 'The date window left out no entries.'
+      : `The date window left out ${leftOutCount} ${leftOutCount === 1 ? 'entry' : 'entries'}.`;
+  const outdatedTasks = useMemo(() => selectOutdatedTasks(tasks, today), [tasks, today]);
+  const outdatedLabel = `${outdatedTasks.length} outdated ${outdatedTasks.length === 1 ? 'task' : 'tasks'}`;
+
+  const clearOutdatedTasks = async () => {
+    if (!onDeleteTask || outdatedTasks.length === 0 || clearBusy) return;
+    setClearBusy(true);
+    setClearMessage('');
+    try {
+      for (const task of outdatedTasks) {
+        await onDeleteTask(task.id);
+      }
+      setClearMessage(`Cleared ${outdatedLabel}.`);
+    } catch {
+      // The clear button reports the failure in its own line; no store notice is duplicated here.
+      setClearMessage('Could not clear all outdated tasks. Try again.');
+    } finally {
+      setClearBusy(false);
+      setClearConfirmOpen(false);
+    }
+  };
 
   // The keeper's three answers become pairings and a named skip list. A row with no species, no date,
   // or an answer whose animals do not resolve is reported rather than silently left out.
@@ -251,8 +325,9 @@ export function CalendarImportModal({
         ),
         animals,
         speciesProfiles,
+        dateWindow,
       }),
-    [rows, choices, picks, animals, speciesProfiles]
+    [rows, choices, picks, animals, speciesProfiles, dateWindow]
   );
 
   // What a write would create: each pairing, with a herd animal where the keeper chose one and the
@@ -375,7 +450,7 @@ export function CalendarImportModal({
       const created = await onCreateBreedings(pendingRows);
       if (created >= pendingRows.length) {
         const applied = new Set(pendingRows.map((row) => row.eventId));
-        setRows((current) => current.filter((row) => !applied.has(row.eventId)));
+        setSourceEvents((current) => current.filter((event) => !applied.has(event.eventId)));
         setPicks((current) => {
           const next = { ...current };
           applied.forEach((eventId) => delete next[eventId]);
@@ -411,13 +486,40 @@ export function CalendarImportModal({
 
   const readFile = async (file: File | undefined) => {
     if (!file) return;
-    const text = await file.text();
+    const requestId = ++readRequestId.current;
     setFileName(file.name);
+    setReadBusy(file.name);
+    setReadError(null);
     setPicks({});
     setChoices({});
-    setRows(
-      rowsFor(text)
-    );
+    setClearMessage('');
+    setSourceEvents([]);
+    let timedOut = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const text = await Promise.race([
+        file.text(),
+        new Promise<never>((_resolve, reject) => {
+          timer = setTimeout(() => {
+            timedOut = true;
+            reject(new Error('Calendar file read timed out'));
+          }, ICS_READ_TIMEOUT_MS);
+        }),
+      ]);
+      if (requestId !== readRequestId.current) return;
+      setSourceEvents(eventsFromIcs(text));
+    } catch {
+      // The read failure is shown in this dialog's own readError line, never silently dropped.
+      if (requestId !== readRequestId.current) return;
+      setReadError(
+        timedOut
+          ? `“${file.name}” took too long to read. Choose the calendar file again.`
+          : `Could not read “${file.name}”. Choose another calendar file, or check that this one is a .ics export.`
+      );
+    } finally {
+      if (timer !== undefined) clearTimeout(timer);
+      if (requestId === readRequestId.current) setReadBusy(null);
+    }
   };
 
   const setPick = (row: CalendarImportRow, side: 'sireId' | 'damId', value: string) => {
@@ -475,22 +577,168 @@ export function CalendarImportModal({
           </p>
         )}
 
-        <label className="block text-[11px] font-semibold text-[var(--workspace-ink)]" htmlFor="calendar-import-file">
-          Calendar file (.ics)
-        </label>
-        <input
-          id="calendar-import-file"
-          type="file"
-          accept=".ics,text/calendar"
-          onChange={(event) => void readFile(event.target.files?.[0])}
-          className="block w-full text-xs"
-        />
+        <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-2.5">
+          <div>
+            <h3 className="text-xs font-semibold text-[var(--workspace-ink)]">Date window</h3>
+            <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+              Only entries dated from {dateWindow.fromIso || 'the first date'} to{' '}
+              {dateWindow.toIso || 'the last date'} come into the review. Entries outside the window,
+              and entries with no date, are left out.
+            </p>
+          </div>
+          <div role="group" aria-label="Date window presets" className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              aria-pressed={
+                dateWindow.fromIso === recentWindow.fromIso &&
+                dateWindow.toIso === recentWindow.toIso
+              }
+              onClick={() => setDateWindow(recentWindow)}
+              className="min-h-[36px] px-3 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold text-[var(--workspace-ink)]"
+            >
+              Recent: 4 months back, 3 months ahead
+            </button>
+            <button
+              type="button"
+              aria-pressed={
+                dateWindow.fromIso === widerWindow.fromIso &&
+                dateWindow.toIso === widerWindow.toIso
+              }
+              onClick={() => setDateWindow(widerWindow)}
+              className="min-h-[36px] px-3 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold text-[var(--workspace-ink)]"
+            >
+              Wider: 12 months back, 3 months ahead
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <label className="text-[11px] font-semibold text-[var(--workspace-muted)]">
+              From date
+              <input
+                type="date"
+                value={dateWindow.fromIso}
+                onChange={(event) =>
+                  setDateWindow((current) => ({ ...current, fromIso: event.target.value }))
+                }
+                className="mt-1 w-full min-h-[36px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs text-[var(--workspace-ink)]"
+              />
+            </label>
+            <label className="text-[11px] font-semibold text-[var(--workspace-muted)]">
+              To date
+              <input
+                type="date"
+                value={dateWindow.toIso}
+                onChange={(event) =>
+                  setDateWindow((current) => ({ ...current, toIso: event.target.value }))
+                }
+                className="mt-1 w-full min-h-[36px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs text-[var(--workspace-ink)]"
+              />
+            </label>
+          </div>
+          {sourceEvents.length > 0 && (
+            <p className="text-[11px] font-semibold text-[var(--workspace-ink)]">{leftOutMessage}</p>
+          )}
+          <div className="rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-2.5 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[11px] text-[var(--workspace-muted)]">
+                {outdatedTasks.length === 0
+                  ? 'No outdated open tasks (due before today).'
+                  : `${outdatedLabel} due before today.`}
+              </p>
+              <button
+                type="button"
+                onClick={() => setClearConfirmOpen(true)}
+                disabled={outdatedTasks.length === 0 || !onDeleteTask || clearBusy}
+                className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold text-[var(--workspace-ink)] disabled:opacity-50"
+              >
+                Clear outdated tasks
+              </button>
+            </div>
+            {clearConfirmOpen && (
+              <div
+                role="group"
+                aria-label="Confirm clear outdated tasks"
+                className="rounded-lg border border-[var(--workspace-terracotta)]/40 bg-[var(--workspace-canvas)] p-2 space-y-2"
+              >
+                <p className="text-[11px] text-[var(--workspace-ink)]">
+                  {`Clear ${outdatedLabel}? ${outdatedTasks.length === 1 ? 'It' : 'They'} will be deleted.`}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void clearOutdatedTasks()}
+                    disabled={clearBusy}
+                    className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-xs font-semibold disabled:opacity-60"
+                  >
+                    {clearBusy ? 'Clearing…' : `Clear ${outdatedTasks.length} ${outdatedTasks.length === 1 ? 'task' : 'tasks'}`}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setClearConfirmOpen(false)}
+                    className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold"
+                  >
+                    Keep tasks
+                  </button>
+                </div>
+              </div>
+            )}
+            {clearMessage && (
+              <p className="text-[11px] font-semibold text-[var(--workspace-ink)]">{clearMessage}</p>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <label htmlFor="calendar-import-file" className="sr-only">
+            Calendar file (.ics)
+          </label>
+          <input
+            ref={fileInputRef}
+            id="calendar-import-file"
+            type="file"
+            accept=".ics,text/calendar"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = '';
+              void readFile(file);
+            }}
+            className="sr-only"
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={Boolean(readBusy)}
+            className="inline-flex items-center min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
+          >
+            Choose calendar file
+          </button>
+          <span className="text-[11px] text-[var(--workspace-muted)]">
+            Pick a .ics export from your calendar app.
+          </span>
+        </div>
+
+        {readBusy && (
+          <p role="status" className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+            {`Reading ${readBusy}… This can take a moment for a large calendar.`}
+          </p>
+        )}
+
+        {readError && (
+          <p role="alert" className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+            {readError}
+          </p>
+        )}
 
         {/* A chosen file that holds no readable entry says so: the count line below only exists
             when there is something to count, and a blank panel reads as a file that was ignored. */}
-        {fileName && rows.length === 0 && (
+        {fileName && !readBusy && !readError && sourceEvents.length === 0 && rows.length === 0 && (
           <p role="status" className="text-[11px] font-semibold text-[var(--workspace-ink)]">
             {`“${fileName}” has no calendar entries that could be read. Choose another calendar file, or check that this one is a .ics export.`}
+          </p>
+        )}
+
+        {fileName && !readBusy && !readError && sourceEvents.length > 0 && rows.length === 0 && (
+          <p role="status" className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+            {`No entries in “${fileName}” are inside the date window. Widen the dates to review them.`}
           </p>
         )}
 

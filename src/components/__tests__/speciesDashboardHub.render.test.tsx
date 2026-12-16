@@ -406,6 +406,25 @@ describe('SpeciesDashboardScreen chore list', () => {
     expect(row?.textContent).toContain('Sold');
   });
 
+  it('asks with the count and clears every open outdated task from the Master Task List, imported or not', async () => {
+    const manualOutdated = task({
+      id: 'task-outdated-manual',
+      title: 'Replace nestbox bedding',
+      dueDateIso: '2020-01-02',
+    });
+    const handlers = renderHub({
+      activeData: { ...hubActiveData, tasks: [...hubTasks, manualOutdated] },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear outdated tasks' }));
+    expect(document.body.textContent).toContain('Clear 2 outdated tasks? They will be deleted.');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear 2 tasks' }));
+    await waitFor(() => expect(handlers.deleteTask).toHaveBeenCalledTimes(2));
+    expect(handlers.deleteTask.mock.calls.map((call) => call[0]).sort()).toEqual(
+      [overdueTask.id, manualOutdated.id].sort()
+    );
+  });
+
   it('toggles, filters, exports and deletes chores from the list rows', async () => {
     const handlers = renderHub();
 
