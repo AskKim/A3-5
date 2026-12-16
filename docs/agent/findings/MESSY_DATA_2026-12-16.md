@@ -79,28 +79,51 @@ birth date are dropped as well.
 [`02-same-name-no-tag-after-390.png`](../state/messy-data-2026-12-16/02-same-name-no-tag-after-390.png),
 [`02-same-name-no-tag-herd-390.png`](../state/messy-data-2026-12-16/02-same-name-no-tag-herd-390.png).
 
-#### MESSY-2 — A filename with "cat" inside "duplicate" turns Rabbit rows into Cat
+#### MESSY-2 — A filename with "cat" inside "duplicate" turns Rabbit rows into Cat — Fixed in `68b4e1574`
 
 **Input file attached:** [`duplicate-tags.csv`](../../fixtures/import-samples/messy-2026-12-16/duplicate-tags.csv)
 (the rows name `New Zealand Red`; they say nothing about a cat).
 
-**What the keeper sees.** The review says `Isolated Species Detected: Cat` and
+**Old (walked at `b4c1ef55` on 2026-12-16).** The review said `Isolated Species Detected: Cat` and
 `"Cat" isn't in your configured species yet. Review or customize gestation & terminology below—it
-will be added to the top of your Home page automatically.` The duplicate-tag warning is right:
+will be added to the top of your Home page automatically.` The duplicate-tag warning was right:
 `Two animals have the ear tag DUP-7, so both were kept — check which one you meant.` After Merge,
-the toast says `+1 custom species (Cat)`, Hub reads `295 animals · 3 breedings` and
-`2 species · 7 chores`, and Herd opens on Cat with `Toms (1)`, `Queens (1)`, and rows `Dup One`
+the toast said `+1 custom species (Cat)`, Hub read `295 animals · 3 breedings` and
+`2 species · 7 chores`, and Herd opened on Cat with `Toms (1)`, `Queens (1)`, and rows `Dup One`
 (`DUP-7`, Queen · New Zealand Red) and `Dup Two` (`DUP-7`, Tom · New Zealand Red). The 293 sample
-Rabbit records are still there.
+Rabbit records were still there.
 
-**Why it is wrong.** The app guessed the species from the **filename**: `duplicate-tags.csv`
-contains the letters `cat` inside `duplicate`. So two rabbits were filed under Cat, got Cat's sex
-words (Queen/Tom), did not replace the Rabbit sample herd, and created a second species. The
-duplicate-tag part itself worked as intended (both kept, warning shown), but the species guess
-silently corrupts every row. The preview does show Cat, but a keeper who trusts the default Rabbit
-choice has no reason to expect a substring of `duplicate` to change the species.
+**Why it was wrong.** The app guessed the species from the **filename**: `duplicate-tags.csv`
+contains the letters `cat` inside `duplicate`. `detectSpeciesFromText` built its hint from
+`fileName + rawText`, so two rabbits were filed under Cat, got Cat's sex words (Queen/Tom), did not
+replace the Rabbit sample herd, and created a second species. The duplicate-tag part itself worked
+as intended (both kept, warning shown), but the species guess silently corrupted every row.
 
-**Screenshots:** [`01-duplicate-tags-review-390.png`](../state/messy-data-2026-12-16/01-duplicate-tags-review-390.png),
+**New (fixed, commit `68b4e1574`).** The universal reader parses `duplicate-tags.csv` with the
+keeper's default species `Rabbit` as two kept animals: `Dup One` (`DUP-7`, Female · New Zealand
+Red) and `Dup Two` (`DUP-7`, Male · New Zealand Red), both in species `Rabbit`, with the Rabbit sex
+labels `Doe` and `Buck` unchanged. The review no longer detects Cat and creates no custom species.
+The `DUP-7` warning is still exactly `Two animals have the ear tag DUP-7, so both were kept — check
+which one you meant.` The red-first regression test is
+`importMessyFiles.test.ts` > `MESSY-2 a filename containing cat does not set the species`; it
+failed on the old code with `expected [ 'Cat', 'Cat' ] to deeply equal [ 'Rabbit', 'Rabbit' ]` and
+passes after the fix. `detectSpeciesFromText` no longer reads the filename; the species comes from
+the file's Species column or the keeper's default species choice.
+
+**Browser check (build `68b4e157`, 390 × 844).** On the built preview (`assets/index-Chld2Cob.js`,
+`commit: 68b4e157`, `dev: false`) after first-run Rabbit sample setup, `duplicate-tags.csv` through
+the External Platform Importer reviewed as `Isolated Species Detected: Rabbit` with
+`Sample data will be replaced: importing Rabbit will replace 327 sample Rabbit records (293 sample
+animals plus 34 other sample records) with the 2 Rabbit animals from this file.` and the warning
+`Two animals have the ear tag DUP-7, so both were kept — check which one you meant.` After
+`Merge 2 Animals Into This App`, the toast named `2 new animals` and kept the `DUP-7` warning; the
+Hub read `2 animals · 0 breedings` and `1 species · 0 chores`. Herd read `Species: Rabbit`,
+`Bucks (1)`, `Does (1)`, with `Dup One` (`DUP-7`, `Doe · New Zealand Red · Active`) and `Dup Two`
+(`DUP-7`, `Buck · New Zealand Red · Active`). No console errors.
+
+**Fixed screenshots:** [`09-duplicate-tags-fixed-review-390.png`](../state/messy-data-2026-12-16/09-duplicate-tags-fixed-review-390.png),
+[`10-duplicate-tags-fixed-herd-390.png`](../state/messy-data-2026-12-16/10-duplicate-tags-fixed-herd-390.png).
+**Old screenshots (build `b4c1ef55`):** [`01-duplicate-tags-review-390.png`](../state/messy-data-2026-12-16/01-duplicate-tags-review-390.png),
 [`01-duplicate-tags-after-390.png`](../state/messy-data-2026-12-16/01-duplicate-tags-after-390.png),
 [`01-duplicate-tags-herd-390.png`](../state/messy-data-2026-12-16/01-duplicate-tags-herd-390.png).
 
@@ -277,7 +300,7 @@ no SUMMARY (`cal-no-summary`), and unclosed (`cal-unclosed`).
 | Defect | Input evidence | Why it happens | Where |
 | --- | --- | --- | --- |
 | MESSY-1 | `same-name-no-tag.csv` rows 2–3 | `resolveOrInsertAnimal` builds `lookupCandidates` from `[meta.tattoo, meta.registrationNumber, meta.name]` and calls `registerToken(species, meta.name, finalId)`. The second `Echo` hits the name lookup; `tagTokens` is empty, so the duplicate-tag branch (`isSameAnimalSighting` / `tagCollisions`) is skipped. The existing animal only fills blanks, then returns it. Both rows had a name, so the `rowsNamedNobody` skip count stays `0`. | `src/domain/importers/pedigreeImportEngine.ts` (`resolveOrInsertAnimal`, `registerToken`); `src/domain/importers/csvPedigreeImporter.ts` (`rowsNamedNobody` count) |
-| MESSY-2 | `duplicate-tags.csv` filename | `detectSpeciesFromText` forms `combined = fileName + rawText.slice(0, 2500)` in lowercase and loops `PREDEFINED_SPECIES_PRESETS` with `combined.includes(preset.name.toLowerCase())` **before** the Rabbit-breed regex and the `fallbackSpeciesName`. `Cat` is a preset; `duplicate-tags.csv` contains the substring `cat` inside `duplicate`. The CSV has no Species column, so `ensureSpecies` falls into this function; the detected `Cat` becomes the species for both rows, so the Rabbit sample-purge path is not the one used. | `src/domain/importers/pedigreeImportEngine.ts` (`detectSpeciesFromText`, `ensureSpecies`); `src/domain/models/speciesPresets.ts` (`PREDEFINED_SPECIES_PRESETS`) |
+| MESSY-2 (fixed in `68b4e1574`) | `duplicate-tags.csv` filename | `detectSpeciesFromText` formed `combined = fileName + rawText.slice(0, 2500)` in lowercase and looped `PREDEFINED_SPECIES_PRESETS` with `combined.includes(preset.name.toLowerCase())` **before** the Rabbit-breed regex and the `fallbackSpeciesName`. `Cat` is a preset; `duplicate-tags.csv` contains the substring `cat` inside `duplicate`. The CSV has no Species column, so `ensureSpecies` fell into this function; the detected `Cat` became the species for both rows. Fixed by ignoring the filename in `detectSpeciesFromText` (`_fileName` is accepted for callers but never read), so the keeper's `Rabbit` default is used and `Cat` is not created. | `src/domain/importers/pedigreeImportEngine.ts` (`detectSpeciesFromText`, `ensureSpecies`); `src/domain/models/speciesPresets.ts` (`PREDEFINED_SPECIES_PRESETS`) |
 | MESSY-3 | `calendar-defects.ics` UIDs `cal-no-summary`, `cal-unclosed` | `parseIcsEvents` only pushes an event inside `flush()` when `title` is non-empty, and only calls `flush()` on `END:VEVENT`. No SUMMARY means no push; no `END:VEVENT` means the event is never flushed at EOF. The dialog builds its rows from `parseIcsEvents`, so those entries are not in `sourceEvents`, are absent from `rows.length`/`leftOutCount`, and `Show every calendar entry` has nothing to show for them. | `src/features/ics-calendar/icsReader.ts` (`parseIcsEvents`, `flush`); `src/components/CalendarImportModal.tsx` (`eventsFromIcs`, `rows`, `leftOutCount`) |
 | MESSY-4 | `calendar-defects.ics` UID `cal-timed-match`, `DTSTART:20261222T143000Z` | `normalizeIcsDate` accepts the date-time and returns `startIso = 2026-12-22T14:30:00Z`; `isCalendarImportDateInWindow` accepts its day part for window filtering and `matchCalendarEvents` passes `row.dateIso` through unchanged. `resolveCalendarImportPlan` sets `bredDateIso = row.dateIso` for `dateKind === 'bred'`; `addDaysIso` splits the string on `-`, turns `22T14:30:00Z` into `NaN`, and returns `''`. `expectedDueDateIso` becomes `''`; `generateCascadedTasksForBreeding` then computes no milestone/weaning/rebreed due dates, so no chores are planned or written. | `src/features/ics-calendar/icsReader.ts` (`normalizeIcsDate`); `src/domain/calendarImportMatching.ts` (`isCalendarImportDateInWindow`, `matchCalendarEvents`); `src/domain/calendarImportApply.ts` (`resolveCalendarImportPlan`); `src/domain/models/helpers.ts` (`addDaysIso`); `src/components/CalendarImportModal.tsx` (`taskPlans`); `src/domain/taskMaster.ts` (`generateCascadedTasksForBreeding`) |
 | MESSY-5 | `number-as-word.csv` `Sex=3` | The CSV importer passes the raw sex cell through `normalizeSexLoose`. Its male/female regexes do not match `3`, so it returns the `Unknown` fallback. The CSV warning path has no branch for an unrecognised sex string, so the review and receipt say nothing. | `src/domain/importers/csvPedigreeImporter.ts` (row sex read / warnings); `src/domain/importers/pedigreeImportEngine.ts` (`normalizeSexLoose`) |
