@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Measuring — one command per number
 
-**Last-Edited Timestamp:** 2026-12-15
+**Last-Edited Timestamp:** 2026-12-16
 
 ## PART 1 — FOR HUMANS
 
@@ -126,6 +126,14 @@ the command and the line to read for each of the three directions:
 the growth, and that commit carries the measured number, the base it was measured on, the direction it
 moved and the reason. It is never re-recorded quietly. Raising a ceiling is Kim's decision alone.
 Ruling: `docs/agent/team/RULINGS_2026-12-13.md` § Ceilings.
+
+**Hidden modules and the derived all-modules ceiling.** A hidden-module cut is not a way to buy
+audit room: the derived all-modules ceiling (`AUDIT_ALLOWANCE_KIB` over the release total) ends
+that line of work, and the 2,007 KiB of dev-only weight (711 KiB of prompt prose, the Admin
+cluster, the hidden content screens) is not a target until a real size problem names it. A hidden
+module is cut when a keeper-facing reason says so, not to make a build number smaller (answer to
+Bea's ask: `docs/agent/team/ask/bo.md` 2026-12-14 06:22 CST; question
+`docs/agent/team/ask/bea.md` 2026-12-14 04:00 CST).
 
 ### Rows that needed a fix before they could run
 
