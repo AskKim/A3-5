@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 06:17 CST — bo
+
+- Did: Cleared red main at 81c95cd02: updated the two stale tierA editor tests to the SR-3 accessible name 'Save this rabbit' and re-pinned the App.tsx boot-entry lock hash after the SR aria-label edit; regenerated KNOWLEDGE_BASE.md.
+- Ref: commit a904f3d74 on freebuff/a7012aa51e20e1778e91bcc3, on top of origin/main 81c95cd02; CI run 49789906352 job 153394511161.
+- Do not repeat: Coverage stays masked-red on src/components, src/app and src/utils thresholds; the three failing tests did not cause it, and no threshold was lowered.
+
 ### 2026-12-16 05:33 CST — bo
 
 - Did: Fixed screen-reader defects SR-1 to SR-7 from idle job 20 on branch walk/screen-reader-flow-2026-12-16: weight unit option accessible names now use WEIGHT_UNIT_OPTIONS full labels (Pounds & Oz, Pounds # Oz (7#6), Decimal Pounds, Kilograms (Metric), Grams (Metric)) while visible labels stay short; Birth Date is a group of Birth month, Birth day, Birth year fields plus a Choose a birth date button with no doubled names; Add dialog is named Add Rabbit Record and its button Save Rabbit has accessible name Save this rabbit; Weight field for lb#oz and lbs / oz reads Weight in pounds and ounces; Herd row buttons read Open <animal name> with avatar initial aria-hidden; status notice Dismiss button reads Dismiss save notice; Expected Kindling missed button reads Mark expected kindling as missed or false. Added red-first render tests for each name, updated existing queries, updated docs/agent/findings/SCREEN_READER_FLOW_2026-12-16.md with old to new names. Checks: tsc exit 0; 9 focused files 216 tests pass; verify:gates PASS; audit:docs -- --check 0 findings; verify:bundle-budget PASS both directions; verify:reflow-browser PASS 30 link-openable route measurements (in-app routes not measured: development timed out, hidden modules listed).
