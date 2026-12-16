@@ -126,22 +126,24 @@ import {
   AnimalEditorLineageParents,
 } from './herd/AnimalEditorSections';
 
-/** H4: the one line a keeper reads after a permanent delete. Short, exact, and never a rollback claim. */
-function describeDeletedAnimal(name: string, usage: AnimalUsage | null): string {
-  const parts: string[] = [];
-  const add = (count: number, one: string, many: string) => {
-    if (count > 0) parts.push(`${count} ${count === 1 ? one : many}`);
+/** H4: the one line a keeper reads after a delete. Short, exact, and never a rollback claim. */
+function describeDeletedAnimal(name: string, usage: AnimalUsage | null, weightGrams: number): string {
+  const cleared: string[] = [];
+  const linked: string[] = [];
+  const add = (target: string[], count: number, one: string, many: string) => {
+    if (count > 0) target.push(`${count} ${count === 1 ? one : many}`);
   };
-  add(usage?.breedingRecords ?? 0, 'breeding record', 'breeding records');
-  add(usage?.photos ?? 0, 'photo', 'photos');
-  add(usage?.ledgerEntries ?? 0, 'expense record', 'expense records');
-  add(usage?.careRecords ?? 0, 'weight or care log', 'weights and care logs');
-  add(
-    (usage?.activePedigrees ?? 0) + (usage?.archivedPedigrees ?? 0),
-    'animal below it',
-    'animals below it'
-  );
-  return `${name} is gone for good.${parts.length > 0 ? ` Changed with it: ${parts.join(', ')}.` : ' No other record was linked to it.'} Animals below it keep a parent marker. Backups: Hub → System Backup.`;
+  add(cleared, usage?.photos ?? 0, 'photo', 'photos');
+  add(cleared, usage?.careRecords ?? 0, 'care log', 'care logs');
+  add(cleared, weightGrams > 0 ? 1 : 0, 'weight', 'weights');
+  add(linked, usage?.breedingRecords ?? 0, 'breeding record', 'breeding records');
+  add(linked, usage?.ledgerEntries ?? 0, 'expense record', 'expense records');
+  const descendants = (usage?.activePedigrees ?? 0) + (usage?.archivedPedigrees ?? 0);
+  const below =
+    descendants > 0
+      ? ` ${descendants} animal${descendants === 1 ? '' : 's'} below it keep${descendants === 1 ? 's' : ''} a parent marker.`
+      : '';
+  return `${name} moved to Archived. Cleared with it: ${cleared.join(', ') || 'none'}. Still linked to its marker: ${linked.join(', ') || 'none'}. Restore to Active Herd brings the row back, but cleared details stay cleared.${below} Backups: Hub → System Backup.`;
 }
 
 interface AnimalEditorModalProps {
@@ -1701,7 +1703,7 @@ export function AnimalEditorModal({
                       const label = initialAnimal.name || 'That animal';
                       setDeletedNotice(
                         finished
-                          ? describeDeletedAnimal(label, usage)
+                          ? describeDeletedAnimal(label, usage, initialAnimal.weightGrams ?? 0)
                           : `The delete did not finish. ${label} may still be in the herd. Check the herd list and try again.`
                       );
                     });

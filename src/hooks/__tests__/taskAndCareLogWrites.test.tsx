@@ -261,8 +261,8 @@ describe('Care log writes', () => {
 
   it('reports a refused care-log write without adding the entry', async () => {
     const { view, adapter } = await bootStore({ animals: [makeAnimal('animal-1')] });
-    const original = adapter.saveCareLog;
-    adapter.saveCareLog = async () => {
+    const original = adapter.saveCareLogWithAnimal;
+    adapter.saveCareLogWithAnimal = async () => {
       throw new Error('write failed');
     };
 
@@ -280,7 +280,7 @@ describe('Care log writes', () => {
       });
     });
 
-    adapter.saveCareLog = original;
+    adapter.saveCareLogWithAnimal = original;
     expect(ok).toBe(false);
     expect(view.result.current.snapshot?.careLogs).toHaveLength(0);
     expect(view.result.current.errorMessage).toBe(

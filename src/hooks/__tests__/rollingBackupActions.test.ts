@@ -70,7 +70,9 @@ describe('restoreRollingBackupAction', () => {
       'syncState',
       'clearWiped',
     ]);
-    expect(deps.notify).toHaveBeenCalledWith('Restored rolling snapshot (5 animals).');
+    expect(deps.notify).toHaveBeenCalledWith(
+      'Restored rolling snapshot: 5 animals (5 active, 0 archived).'
+    );
   });
 
   it('strips backup bookkeeping but keeps the selected species', async () => {
