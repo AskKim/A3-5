@@ -52,6 +52,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - **No extra files with no mention:** all 370 PNGs are accounted for. The 60 `release-walk-at-tip-2026-12-16/` files are named by 30 base names with both `-390.png` and `-1280.png` widths. The 24 `csv-review-one-button-2026-12-16/` files are named in the findings page.
 - **No missing images or broken paths:** all 370 files are PNGs, with no nested subfolders. Every named path resolves on disk.
 
+### Follow-up — 2026-12-16
+
+The six README rows named in the audit now include their screenshot folder paths in both `docs/README.md` and `docs/agent/README.md`. No existing words or links were removed; only the paths were added. The rest of the OPEN list stays as written: the three folders with findings pages instead of state pages and the one state page that names no individual image paths remain unchanged. No screenshot, other page, `TAG_READINESS` or verdict changed.
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 - **Method:** ran on fresh `origin/main` `4ee4778410833003cce04e77c9efb14af67eb380`. Selected the 17 folders under `docs/screenshots/` with `2026-12-16` in the name. Counted every file recursively. Extracted Markdown links and folder-prefixed paths from each matching state or findings page, expanded the `release-walk-at-tip-2026-12-16` `{width}` pattern to 390 and 1280, and checked every target on disk. Checked `docs/README.md` and `docs/agent/README.md` for a row for each matching page, and recorded whether that row contains the folder path.
