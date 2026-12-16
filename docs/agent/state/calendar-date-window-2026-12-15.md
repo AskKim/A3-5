@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Job:** ICS-DATE-WINDOW-1, ICS-PICKER-LOOKS-DEAD-1
 **Branch:** `fix/calendar-window-2026-12-15`
 **Base:** fresh `origin/main` at `91ac9ebb3`; `origin/main` merged before landing
-**Result:** PASS — row 1 landed on `main` as `bc1ddba4d`; row 2 is committed on the branch and queued for the Merge Train. No wire entry was written or signed. Title-shape matching is untouched.
+**Result:** PASS — row 1 landed on `main` as `bc1ddba4d`; row 2 landed on `main` as `1c0f0cc79`. No wire entry was written or signed. Title-shape matching is untouched.
 
 ## PART 1 — FOR HUMANS
 
@@ -143,7 +143,8 @@ Room after the final merge (no ceiling, budget or gate file raised):
   the removal commit `0b8864a85` was cherry-picked with `origin/main` merged on a row-1-only branch.
   Row 1 landed on `main` in merge `bc1ddba4d` (queue `queue-1797386000000-cf8f14162`).
 - Row 2 code commit `42b29e2ca` sits after row 1 on `fix/calendar-window-2026-12-15`, with `origin/main`
-  merged before its own queue push so row 1 landed first.
+  merged before its own queue push so row 1 landed first. After one conflict in `docs/agent/README.md`
+  and a fresh `origin/main` merge (`ea8989797`), row 2 landed on `main` in merge `1c0f0cc79`.
 - Follow-up: `npm run land` could not push from this shell because no GitHub credentials are exposed
   there; the queue refs were pushed with `cloud_git` and the Merge Train reported
   `Landed on main as bc1ddba`.
