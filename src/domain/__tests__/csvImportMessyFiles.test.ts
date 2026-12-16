@@ -257,4 +257,42 @@ describe('a keeper file that is not shaped like our sample file', () => {
     expect(preview.animals[0].breed).toBe('Snuffle');
     expect(preview.speciesDetected.sort()).toEqual(['Goat', 'Rabbit']);
   });
+
+  it('keeps an animal with an unreadable Sex cell as Unknown and names the file in one warning (MESSY-5)', () => {
+    const preview = parseOne(
+      'number-as-word.csv',
+      ['Name,Tattoo,Sex,Breed,DOB', 'Number Sex,NUM-1,3,New Zealand Red,2023-10-05'].join('\n')
+    );
+    expect(preview.animals).toHaveLength(1);
+    expect(preview.animals[0].name).toBe('Number Sex');
+    expect(preview.animals[0].sex).toBe('Unknown');
+    expect(preview.warnings).toContain(
+      'In "number-as-word.csv", 1 sex value could not be read and was saved as Unknown.'
+    );
+  });
+
+  it('counts unreadable Sex cells and leaves blank or already-Unknown cells quiet (MESSY-5)', () => {
+    const preview = parseOne(
+      'bad-sexes.csv',
+      [
+        'Name,Tattoo,Sex',
+        'One,T-1,3',
+        'Two,T-2,nonsense',
+        'Three,T-3,Unknown',
+        'Four,T-4,',
+        'Five,T-5,Doe',
+      ].join('\n')
+    );
+    expect(preview.animals.map((a) => a.sex)).toEqual([
+      'Unknown',
+      'Unknown',
+      'Unknown',
+      'Unknown',
+      'Female',
+    ]);
+    expect(preview.warnings).toContain(
+      'In "bad-sexes.csv", 2 sex values could not be read and were saved as Unknown.'
+    );
+    expect(preview.warnings.filter((w) => /sex value/.test(w))).toHaveLength(1);
+  });
 });
