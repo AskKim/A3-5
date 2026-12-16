@@ -44,7 +44,15 @@ beforeEach(() => {
   setSandboxModuleOverride('economics', 'active');
 });
 
-afterEach(() => {
+afterEach(async () => {
+  // The real store fires unawaited work (startup probes, reload after delete). Let those chains
+  // settle while the jsdom environment is still alive; a late setState after teardown throws
+  // `ReferenceError: window is not defined` and fails the file even when every test passed.
+  for (let tick = 0; tick < 4; tick += 1) {
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+  }
   cleanup();
   setOpfsRootResolverForTest(null);
   clearSandboxModuleOverrides();
@@ -223,6 +231,11 @@ describe('PAIRING-EDIT-1 — edit a pairing from the hub', () => {
       expect(after.breedings).toHaveLength(0);
       expect(after.tasks.some((t) => t.linkedBreedingId === breeding.id)).toBe(false);
     });
+    // Wait for the store's reload after the delete to land before the file can tear down, so its
+    // outbox write and error path cannot run against a closed environment.
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Delete breeding record' })).toBeNull()
+    );
   });
 
   it('shows a visible Edit control on the hub row beside the existing post-birth chore action', () => {

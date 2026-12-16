@@ -51,10 +51,11 @@ interface StorageStatus {
 }
 
 export async function refreshStorageStatusAction(
-  deps: Pick<StorageStatusDeps, 'setStorageStatus'>
+  deps: Pick<StorageStatusDeps, 'setStorageStatus'>,
+  isMounted: () => boolean = () => true
 ): Promise<StorageProtectionStatus> {
   const status = await checkStorageStatus();
-  deps.setStorageStatus(status);
+  if (isMounted()) deps.setStorageStatus(status);
   return status;
 }
 
@@ -124,7 +125,7 @@ export function useStorageStatus(deps: StorageStatusDeps): StorageStatus {
   }, []);
 
   const refreshStorageStatus = useCallback(
-    () => refreshStorageStatusAction({ setStorageStatus }),
+    () => refreshStorageStatusAction({ setStorageStatus }, () => isMountedRef.current),
     [setStorageStatus]
   );
 
