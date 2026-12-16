@@ -78,7 +78,7 @@ to repair that gate on your branch, commit, and land again.
 
 #### PART 2 — FOR AI / DEVELOPERS
 
-The ruleset `Main` blocks direct pushes, so the only writer of `main` is `askkim-merge-train[bot]`.
+The ruleset `Main` blocks direct pushes, so the only writer of `main` is `askkim-merge-train[bot]`. In a cloud chat the shell has no GitHub credentials, so `npm run land` cannot push its branch and the train never sees it: push the branch through the connected GitHub push and the merge train lands it.
 The pieces:
 
 - **`npm run land`** (`scripts/land.ts`) refuses a dirty tree and a tree carrying `<<<<<<<` markers,
