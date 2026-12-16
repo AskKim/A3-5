@@ -11,9 +11,8 @@
  * schema (CSV spreadsheets, Printable Binders, Report DTO JSON, .ICS calendars, and future HerdBoss /
  * Kintracs / Registry CSV schemas) registers in one declarative structure with zero UI rewrite.
  *
- * There is no Evans exporter. The Evans `.HTM` the app reads is a pedigree chart that vendor prints;
- * this registry writes only the formats listed below, and an Evans export is a converter nobody has
- * built, so nothing here may be named as one.
+ * There is no Evans exporter or reader. Real Evans exports are `.XPEDX` flat files, and a reader and
+ * exporter for them are still post-V3 work; this registry writes only the formats listed below.
  *
  * CROSS-PLATFORM MIGRATION GUARDRAIL:
  * 100% pure TypeScript with zero browser DOM (`window`, `document`, `File`, `Blob`) dependencies.

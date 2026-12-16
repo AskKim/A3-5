@@ -289,7 +289,7 @@ one of these; a component doing maths inline is a rule violation.
 | `onboarding.ts` | `evaluateSetupState()` — decides whether Getting Started owns the screen | Settings/species |
 | `routePaths.ts`, `deepLinkRoutes.ts` | Route ↔ path mapping, the `?route=` allowlist, canonical slug rules | — |
 | `formatTags.ts`, `namingPolicy.ts`, `inputSanitization.ts`, `imageOptimizationSpec.ts`, `themePalette.ts`, `importedAnimalCompleteness.ts`, `supportBundle.ts`, `shareTargetInbox.ts`/`shareTargetIntake.ts` | Identifier labels, name prefixes, text limits/escaping, photo presets, per-species colours, what an imported record still lacks, diagnostic archive, OS share-sheet inbox | Various |
-| `importers/` | `registry.ts` (HerdBoss two-file, Evans `.HTM`, universal CSV/JSON/HTM), `csvColumnMapper`, `csvStarterTemplate`, `conflictResolver`, `pdfScanExtractor`, `pedigreeOcrParser` (15-slot 3-gen draft) | Import files |
+| `importers/` | `registry.ts` (HerdBoss two-file, spreadsheet/JSON), `csvColumnMapper`, `csvStarterTemplate`, `conflictResolver`, `pdfScanExtractor`, `pedigreeOcrParser` (15-slot 3-gen draft); no Evans reader, and a `.XPEDX` reader/exporter are post-V3 work | Import files |
 | `exporters/`, `reportGenerators/`, `reportCatalog.ts`, `pdf/` | Writer side of the hub, report packs, dependency-free PDF assembly | Snapshot |
 | `improvementRegistry` / `bootEntryLocks.ts` | Registry of protected invariants and the SHA-256 boot-file locks | — |
 
@@ -383,7 +383,7 @@ Active: `csv-importer`, `csv-exporter`, `pedigree-print`, `backup-vault`, `ics-c
 `admin`, `prompts`, `suggestions`, `hider-helper`, `hide-module`, `workflows`, `dashboard`, `herd`,
 `bench`, `breeding`, `growth`, `pedigree`, `memo`, `tasks`, `shows`, `e-legs`.
 
-Hidden: `herdboss`, `evans-importer`, `pedigree-cards`, `cage-cards`, `binder-export`, `report-dto`,
+Hidden: `herdboss`, `pedigree-cards`, `cage-cards`, `binder-export`, `report-dto`,
 `ocr-parser`, `p2p-sync`, `cloud-sync`, `feed`, `economics`, `crm`, `reports`, `journal`, `judge`,
 `genetics`, `calendar`, `healthReference`, `binder`, `qr-codes`, `youth-4h-books`, `youth-ffa-books`.
 

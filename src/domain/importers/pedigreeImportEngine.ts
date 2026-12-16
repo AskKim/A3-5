@@ -2,17 +2,15 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: the scaffolding both spreadsheet and Evans-chart imports share — the working
+ * PART 1 — FOR HUMANS: the scaffolding the spreadsheet/JSON pedigree import shares — the working
  * import state, the parent-link bookkeeping and the preview the importer panel shows.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Shared engine for the pedigree importers (`src/domain/importers/pedigreeImportEngine.ts`).
+ * Shared engine for the pedigree importer (`src/domain/importers/pedigreeImportEngine.ts`).
  *
- * The format-specific readers live in their own modules so a hidden format can leave the build:
- * `csvPedigreeImporter.ts` owns the CSV/TSV/pipe and JSON reader, `evansPedigreeImporter.ts` owns the
- * Evans `.HTM` chart reader. Anything both of them need — the mutable import state, the resolved
- * genotype parsing, the ancestor cell parser and `buildPedigreeImportPreview` — stays here, so a stub
- * can drop one reader without breaking the other.
+ * `csvPedigreeImporter.ts` owns the CSV/TSV/pipe and JSON reader. The mutable import state, the
+ * resolved genotype parsing, the ancestor cell parser and `buildPedigreeImportPreview` live here so
+ * a stub can drop the reader module without breaking the preview shape.
  *
  * CROSS-PLATFORM MIGRATION GUARDRAIL: 100% pure TypeScript, zero DOM dependencies.
  */
@@ -84,7 +82,7 @@ export interface ParsedCellMeta {
   isUnknown: boolean;
 }
 
-/** Labels that introduce a named show on an Evans chart, e.g. `Show: MAC 2024` or `Show Wins: …`. */
+/** Labels that introduce a named show on a pedigree chart, e.g. `Show: MAC 2024` or `Show Wins: …`. */
 const SHOW_LABEL_RE = /^(?:show\s*(?:wins?|results?)?|legs?\s*(?:at|from)|wins?\s*:?\s*show)\s*:\s*(.+)$/i;
 
 /**
@@ -242,7 +240,7 @@ export function parseAncestorTextLines(
         }
       }
 
-      // Evans writes one `Breed & Variety: New Zealand, Broken Red` line; read both halves instead of
+      // A chart may write one `Breed & Variety: New Zealand, Broken Red` line; read both halves instead of
       // letting the whole line become the breed.
       const breedMatch =
         tok.match(/^breed\s*(?:&|and)\s*variety\s*:?\s*(.+)$/i) ??
@@ -834,7 +832,7 @@ export function buildPedigreeImportPreview(
     if (binaryUnsupportedNames.length > 0) {
       const sample = binaryUnsupportedNames.slice(0, 4).join(', ');
       warnings.push(
-        `Skipped unsupported file(s) (${sample}). Save Excel sheets as CSV; export Evans, Kintracs or ZooEasy pedigrees as .HTM or CSV.`
+        `Skipped unsupported file(s) (${sample}). Save Excel sheets as CSV; export other programs' pedigrees as CSV.`
       );
     }
 
@@ -962,9 +960,8 @@ export function buildPedigreeImportPreview(
 /**
  * Folds a second pedigree preview into the first.
  *
- * The importer panel hands the Evans `.HTM` half of a mixed drop to its own reader, so the two
- * previews it gets back describe one import and have to read as one: rows are unioned by id, names
- * are unioned, counts are summed and the two diagnostic reports sit one after the other.
+ * Two previews from one drop have to read as one: rows are unioned by id, names are unioned, counts
+ * are summed and the two diagnostic reports sit one after the other.
  */
 export function mergePedigreeImportPreviews(
   base: PlatformImportPreview,
@@ -975,11 +972,9 @@ export function mergePedigreeImportPreviews(
     return [...left, ...right.filter((row) => !seen.has(row.id))];
   };
   /**
-   * The same animal can arrive from two readers of one mixed drop — a table row and a chart entry that
-   * share a tattoo — and both derive the same id. Dropping the second copy would also drop the chart's
-   * sire/dam links and any field only the chart carries, so the surviving record fills its blanks from
-   * the duplicate while keeping the importer it came from first (the panel's own selection) for any
-   * value both records set.
+   * The same animal can arrive from two files of one drop that share a tattoo, and both derive the
+   * same id. Dropping the second copy would also drop any field only the second file carries, so the
+   * surviving record fills its blanks from the duplicate while keeping the value both records set.
    */
   const mergeSameAnimal = (base: Animal, extra: Animal): Animal => ({
     ...base,

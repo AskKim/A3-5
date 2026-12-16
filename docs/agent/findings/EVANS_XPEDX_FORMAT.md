@@ -33,9 +33,10 @@ Two things an import from this file does bring across:
 
 A colour saved as typed words is kept exactly as the keeper typed it. Kim, 2026-12-14: "most of us wind up typing broken red Etc the prefix on it because doing it correctly through their app is a real pain in the ass... and if you type it in you don't get the genetics Tree on them." So a typed colour on the Evans side means no genetics tree came across with it. The app must not read `Broken Red` as Red with a modifier, and must not fill a colour from a guess.
 
-What a keeper should not expect yet: the app does not read this file. No reader is built, and this page
-records the shape only. The app's own Evans path today reads a printed HTML chart, which is a different
-file with a different shape. One is not the other.
+What a keeper should not expect yet: the app does not read this file. No `.XPEDX` reader or exporter is
+built, and this page records the shape only. There is no Evans `.HTM` chart reader either: the hidden
+one was removed on 2026-12-15, and a `.XPEDX` reader and exporter remain post-V3 work. The `.XPEDX`
+flat file is a different format from an HTML chart.
 
 The reason this page exists: the shape used to live in one person's notes. A note in a chat is lost when
 the chat closes. This page is in the repository, so the next person starts from a measurement.
@@ -47,7 +48,7 @@ Kim's rule of 2026-12-14 still holds: her personal data never goes in the reposi
 
 Measured 2026-12-14 on 111 real `.XPEDX` files from Kim's own Evans export: every animal record in every
 file checked, 2,668 animal records in all. Nothing here was read out of a vendor document. Nothing here is
-inferred from the app's existing HTML chart reader.
+inferred from any HTML chart reader.
 
 The slot numbers were decoded by matching two real exports against their own printed PDFs: `_B19_.XPEDX`
 against `_B19_.PDF`, and `_2M_.XPEDX` against `_2M_.PDF`. Those PDFs state the ear number, the registered
@@ -59,8 +60,8 @@ when. Every slot below was seen on both sides of that match, or counted across a
 - A `.XPEDX` file sits next to a printed pedigree PDF. Kim's export held 132 PDFs and 111 `.XPEDX` files, so
   the two do not pair one to one.
 
-- The content is plain HTML comments and separated text. It is not HTML markup. Do not route it to the
-  chart reader.
+- The content is plain HTML comments and separated text. It is not HTML markup. Do not route it to an
+  HTML chart reader.
 
 - The field separator is the ASCII group separator, `0x1D`.
 
@@ -206,11 +207,10 @@ is wrong on the first keeper who is not Kim.
 
 ### What this page does not claim
 
-- No reader exists. `evans-importer` is still `hidden` in `src/app/moduleHiderIds.ts`, and
-  `npm run verify:keep-off` keeps it off.
-
-- The app's today path, `src/domain/importers/evansPedigreeImporter.ts`, reads a printed HTML chart. That is a
-  different format and this page does not describe it.
+- No Evans reader or exporter exists today. The hidden `.HTM` chart reader was removed on 2026-12-15
+  (Bea's ruling: it had only run on an invented sample and no real `.HTM` file exists), so
+  `evans-importer` is no longer a module id. A `.XPEDX` reader and exporter remain post-V3 work, and
+  this page describes the shape only.
 
 - The invented sample at `docs/fixtures/import-samples/evans-flat-file-sample.XPEDX` reproduces this skeleton:
   the separators, the line order, the sections, the three record letters and 47 fields per record. Its values

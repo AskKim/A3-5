@@ -280,17 +280,6 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'Both directions leave together — the HerdBoss entry in the Source Platform selector and the HerdBoss Transfer Tables card leave the hub, and its reader is stubbed out of the build at the next build, taking the four-table parsing files with it. The transfer-table exporter descriptor stays in the shared exporters registry, where the hub still lists it.',
   },
-  'evans-importer': {
-    id: 'evans-importer',
-    title: 'Evans pedigree importer',
-    summary:
-      'Parses .HTM and .HTML pedigree chart pages into animals with Sire, Dam and grandparent links. The reader ships hidden, has only run on an invented sample, and no real Evans file has been run through it.',
-    suite: 'src/domain/__tests__/resilienceAndUniversalImport.test.ts',
-    evidence: 'untested',
-    hideEffect: 'launcher',
-    hideNote:
-      'The Evans entry leaves the Source Platform selector; the spreadsheet/JSON importer stays and refuses .HTM files rather than importing them through the wrong module. The shared importer panel is stubbed only once every importer module is hidden.',
-  },
   'pedigree-print': {
     id: 'pedigree-print',
     title: 'Formal pedigree certificate',
