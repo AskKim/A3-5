@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 01:59 CST — bo
+
+- Did: Idle-work job 16: added one cheap domain check in src/domain/__tests__/calendarImportMatching.test.ts (keeps fetched Google ISO date-time entries in the day window and still drops outside entries) for CALENDAR-PICKER-COPY-1, where fetched Google entries with ISO date-times like 2026-12-04T09:30:00Z were dropped by the old day window and the dialog said The date window left out 1 entry.; the test names the defect and its record page docs/agent/state/open-filter-and-calendar-picker-2026-12-16.md; red on pre-fix 945f1f4ae (expected false to be true, 1 failed / 31 passed) and green on branch (32 passed in 313ms); state page docs/agent/state/cheap-check-calendar-window-2026-12-16.md with docs/README.md and docs/agent/README.md rows; no source, protected file, budget or ceiling changed.
+- Ref: check commit 77f97c149, docs commit 82456ecf2, branch job-16-cheap-check, base origin/main 10664298f; verify:gates PASS.
+- Do not repeat: do not add another calendar ISO date-time unit check; the defect came from a state page, not a docs/agent/findings page, so no findings-page backfill exists unless asked.
+
 ### 2026-12-15 14:04 CST — bo
 
 - Did: Synced docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md with origin/main da2251dd4 (merge commit 17cfcfab2) before landing: main commit 248542b6b moved the install tap note in-flow under the header and swapped it in for the bar, so the current-words tap row, risk 2, settled-parts (b) and Part 2 now quote InstallTapNotice.tsx lines 14-19 and 31 (in-flow, no fixed z-[60]), PwaInstallBanner.tsx lines 88-90, 104, 110 and 117, and updated line numbers; no code changed.
