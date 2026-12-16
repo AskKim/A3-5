@@ -63,11 +63,12 @@ export const DeleteAnimalDialog: React.FC<DeleteAnimalDialogProps> = ({
     return (
       <div className="flex-1 min-w-0 space-y-2">
         <p role="alert" className="text-xs text-[var(--workspace-danger)] font-medium leading-relaxed">
-          Delete {animalName} for good? Take your own backup now if you want this record back, from
-          Hub → System Backup. A deletion is permanent: the record, its photos, its weights and its care
-          logs go. Its breeding history is cut down to a marker that keeps the name, the id and the
-          registration number, so the offspring and the breeding rows still link to their parent. Open
-          chores stay in Tasks, marked Archived.
+          Delete {animalName}? Take your own backup now if you want the whole record back, from
+          Hub → System Backup. Delete moves {animalName} to Archived and clears its details: its
+          photos, its weights, its care logs, its notes and its cage go. Press Restore to Active Herd to
+          bring the row back without them. Its breeding history stays linked to a marker that keeps
+          the name, the id and the registration number, so the offspring and the breeding rows still
+          link to their parent. Open chores stay in Tasks, marked Archived.
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <button

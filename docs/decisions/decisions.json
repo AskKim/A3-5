@@ -1488,6 +1488,15 @@
       "level": "rule",
       "status": "active",
       "where": "src/domain/crossbreedFractions.ts"
+    },
+    {
+      "id": "2026-12-16-counts-name-what-they-leave-out",
+      "decidedOn": "2026-12-16",
+      "decision": "A count or summary sentence on a report or screen must name what it leaves out. The Reports roster lists active animals only by design, and its header now says so in the Herd screen's own words beside the row count (`Active (N)` and, when animals are left out, `Active hides N retired.`), while the Sex & Age filter reads `Sex & Age: All` instead of `Filter: All`. The proof is `docs/agent/state/fix-reports-roster-active-only-2026-12-16.md`.",
+      "why": "In a Rabbit workspace with 2 active and 1 retired rabbit, the roster header read `Filter: All · 2 rows` while the retired rabbit was left out and nothing on the page said why. The roster is active-only by the report's own description and its `Active Rabbit` metric, so the words were wrong, not the rows. Bo accepted the fix on 2026-12-16 and asked for the rule to be kept.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/domain/reportGenerators/reports/rosterReports.ts"
     }
   ]
 }

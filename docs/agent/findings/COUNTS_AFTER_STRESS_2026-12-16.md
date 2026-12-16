@@ -177,6 +177,10 @@ was present here, and the app generates ordinary ids for keeper records.
 - **Reports roster wording:** `Filter: All · 2 rows` on a species with 3 rabbits reads as all
   rabbits, but `rosterReport` shows active animals only (Keeper Three, Retired, is not listed). Decide
   whether the label should say Active only or the roster should include the non-active statuses.
+  **Answered 2026-12-16:** `docs/agent/state/fix-reports-roster-active-only-2026-12-16.md` §
+  *Which side was wrong* / § *The new words* — the roster is active-only by its own description
+  and metric, and the header now names the scope (`Sex & Age: All · Active (2) · Active hides 1
+  retired.`).
 - **One vocabulary for what each total counts:** `363 saved records` (Home, Storage) vs
   `300 (300 active)` (hub) vs `360` (hub Delete All) vs `361` (Storage Stress Clear). The sums are
   right; the words do not name what they include. Decide whether Home and Settings should say

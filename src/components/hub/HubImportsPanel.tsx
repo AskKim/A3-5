@@ -620,8 +620,12 @@ export function HubImportsPanel({
                     {countLabel(
                       pendingRestoreInspection.inspection.replaceImpact.currentAnimalCount,
                       'animal'
-                    )}) &rarr; Incoming (
-                    {countLabel(pendingRestoreInspection.inspection.animalCount, 'animal')}, net{' '}
+                    )}: {pendingRestoreInspection.inspection.replaceImpact.currentActiveAnimalCount} active,{' '}
+                    {pendingRestoreInspection.inspection.replaceImpact.currentArchivedAnimalCount} archived)
+                    &rarr; Incoming (
+                    {countLabel(pendingRestoreInspection.inspection.animalCount, 'animal')}:{' '}
+                    {pendingRestoreInspection.inspection.activeAnimalCount} active,{' '}
+                    {pendingRestoreInspection.inspection.archivedAnimalCount} archived, net{' '}
                     {pendingRestoreInspection.inspection.replaceImpact.netAnimalDelta >= 0
                       ? `+${pendingRestoreInspection.inspection.replaceImpact.netAnimalDelta}`
                       : pendingRestoreInspection.inspection.replaceImpact.netAnimalDelta}

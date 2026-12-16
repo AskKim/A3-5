@@ -149,6 +149,10 @@ row — and then re-sweep the 2026-12-16 landings.
   the keeper-walk heading reads `Not eligible for ARBA show registration yet — 4/14 Gen 1–3
   ancestors named`. The gap is the chart button alone.
 
+**Answered 2026-12-16:** fixed in `docs/agent/state/fix-arba-reg-badge-wording-2026-12-16.md`
+§ *What changed* — the badge now reads `<count> things to fix in the 3-gen tree`, with the test at
+`pedigreeScreenModes.render.test.tsx:465`; commit `29566336e` on main.
+
 ### Checks run
 
 - `npx vitest run` on 21 focused files: 15 files / 176 tests passed, then 6 files / 104 tests
