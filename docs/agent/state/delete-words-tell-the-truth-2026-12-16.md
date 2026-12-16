@@ -10,7 +10,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 Words only, on branch `fix/delete-words-tell-the-truth` from fresh `origin/main` `17cf3c13d`
 (green: all 12 check runs `completed` / `success`). The first queue was quarantined because
 `main` advanced to `d4e760e19` and the merge conflicted in `docs/README.md`, wire `bo.md` and wire
-`INDEX.md`; merged fresh `d4e760e19`, kept both sides, rebuilt the wire index and queued once more.
+`INDEX.md`; merged fresh `d4e760e19`, kept both sides and rebuilt the wire index. The retry was not queued:
+`origin/main` at `d4e760e19` was red (`build` and `Test, Typecheck & Build` failed on unrelated
+workspace store tests), and the branch waits for a green main before queueing.
 
 - The delete dialog, the editor delete notice and the Herd delete toast no longer say `for good`
   or `A deletion is permanent`. They say the animal moves to Archived, that `Restore to Active Herd`
