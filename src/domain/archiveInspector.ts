@@ -67,6 +67,8 @@ export interface PreRestoreArchiveInspection {
   healthIssueCount: number;
   replaceImpact: {
     currentAnimalCount: number;
+    currentActiveAnimalCount: number;
+    currentArchivedAnimalCount: number;
     currentPhotoCount: number;
     netAnimalDelta: number;
     currentAnimalsNotInIncoming: number;
@@ -198,8 +200,13 @@ export function inspectSnapshotBeforeRestorePure(
       });
     }
 
+    const currentArchivedAnimalCount = current.animals.filter((animal) =>
+      isAnimalArchived(animal)
+    ).length;
     replaceImpact = {
       currentAnimalCount: current.animals.length,
+      currentActiveAnimalCount: current.animals.length - currentArchivedAnimalCount,
+      currentArchivedAnimalCount,
       currentPhotoCount: (current.animalPhotos ?? []).length,
       netAnimalDelta: incoming.animals.length - current.animals.length,
       currentAnimalsNotInIncoming: animalImpact.currentOnlyCount,

@@ -15,7 +15,7 @@
  * meaningful.
  */
 import { useCallback } from 'react';
-import type { WorkspaceSnapshot } from '../../domain/models';
+import { formatAnimalCountsByHerd, type WorkspaceSnapshot } from '../../domain/models';
 import {
   deleteRollingSnapshotBackup,
   loadRollingSnapshotBackup,
@@ -75,7 +75,7 @@ async function restoreRollingBackupUnqueued(
       verifyRowCounts: true,
       verifyChecksum: true,
       successMessage: ({ snapshot }) =>
-        `Restored rolling snapshot (${snapshot.animals.length} animals).`,
+        `Restored rolling snapshot: ${formatAnimalCountsByHerd(snapshot.animals)}.`,
     },
     async () => {
       const snap = await resolveStorage(deps).loadRollingSnapshotBackup(key);

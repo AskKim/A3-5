@@ -370,7 +370,7 @@ export async function archiveAnimalsAction(
       deps.notify(
         archived
           ? `Moved ${animalIds.length} animal${animalIds.length === 1 ? '' : 's'} to Archived (retained for pedigrees).${choreNote}`
-          : `Restored ${animalIds.length} animal${animalIds.length === 1 ? '' : 's'} back to Active herd.`
+          : `Moved ${animalIds.length} animal${animalIds.length === 1 ? '' : 's'} back to Active herd. Details cleared by a delete stay cleared.`
       );
     } catch (err) {
       deps.reportPersistenceFailure(archived ? 'archive animal(s)' : 'restore animal(s)', err);
@@ -410,7 +410,7 @@ function buildAnimalStub(animal: Animal, nowIso: string, rev: number): Animal {
  * Delete animals: safety copy first, then the breeding links cleared, then a pedigree stub left in
  * place of each record (DEF-DEL-INUSE). A failed safety copy stops the delete before any record moves.
  */
-/** What a bulk delete says: what is gone, what went with it, what stays, where the backups are. */
+/** What a bulk delete says: what moved, what cleared, what still links, what stays, where backups are. */
 export function describeDeletedAnimals(
   snap: WorkspaceSnapshot,
   doomed: readonly Animal[],
@@ -424,18 +424,36 @@ export function describeDeletedAnimals(
       : one
         ? names[0]
         : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
-  const counts: Array<[number, string]> = [
-    [(snap.breedings ?? []).filter((b) => ids.has(b.sireId) || ids.has(b.damId)).length, 'pairing'],
-    [(snap.animalPhotos ?? []).filter((p) => ids.has(p.animalId)).length, 'photo'],
+  const countText = (count: number, oneLabel: string, manyLabel: string) =>
+    count > 0 ? `${count} ${count === 1 ? oneLabel : manyLabel}` : '';
+  const clearedCounts: Array<[number, string, string]> = [
+    [
+      doomed.filter((a) => ids.has(a.id) && (a.weightGrams ?? 0) > 0).length,
+      'weight',
+      'weights',
+    ],
+    [(snap.animalPhotos ?? []).filter((p) => ids.has(p.animalId)).length, 'photo', 'photos'],
+    [(snap.careLogs ?? []).filter((l) => ids.has(l.animalId)).length, 'care log', 'care logs'],
+  ];
+  const linkedCounts: Array<[number, string, string]> = [
+    [
+      (snap.breedings ?? []).filter((b) => ids.has(b.sireId) || ids.has(b.damId)).length,
+      'breeding record',
+      'breeding records',
+    ],
     [
       (snap.ledgerEntries ?? []).filter((e) => !!e.linkedAnimalId && ids.has(e.linkedAnimalId)).length,
-      'expense',
+      'expense record',
+      'expense records',
     ],
-    [(snap.careLogs ?? []).filter((l) => ids.has(l.animalId)).length, 'care log'],
   ];
-  const changed = counts
-    .filter(([n]) => n > 0)
-    .map(([n, label]) => `${n} ${label}${n === 1 ? '' : 's'}`)
+  const cleared = clearedCounts
+    .map(([count, oneLabel, manyLabel]) => countText(count, oneLabel, manyLabel))
+    .filter(Boolean)
+    .join(', ');
+  const linked = linkedCounts
+    .map(([count, oneLabel, manyLabel]) => countText(count, oneLabel, manyLabel))
+    .filter(Boolean)
     .join(', ');
   const openChores = selectOpenTasks(snap.tasks ?? []).filter(
     (task) => Boolean(task.linkedAnimalId) && ids.has(task.linkedAnimalId)
@@ -446,7 +464,7 @@ export function describeDeletedAnimals(
           openChores === 1 ? 'stays' : 'stay'
         } in Tasks, marked Archived.`
       : '';
-  return `${list} ${one ? 'is' : 'are'} gone for good. With ${one ? 'it' : 'them'}: ${changed || 'none'}.${choreNote} Kits keep a marker. Backups: Hub → System Backup.`;
+  return `${list} moved to Archived. Restore to Active Herd brings ${one ? 'it' : 'them'} back without ${one ? 'its' : 'their'} cleared details. Cleared with ${one ? 'it' : 'them'}: ${cleared || 'none'}. Linked to ${one ? 'it' : 'them'}: ${linked || 'none'}.${choreNote} Kits keep a marker. Backups: Hub → System Backup.`;
 }
 
 export async function deleteAnimalsBatchAction(

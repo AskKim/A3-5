@@ -298,6 +298,30 @@ describe('archiveAnimalsAction', () => {
 });
 
 describe('deleteAnimalsBatchAction', () => {
+  it('names the cleared weights and the still-linked breeding record in the delete toast', async () => {
+    const { deps } = makeDeps({
+      snapshotRef: {
+        current: {
+          animals: [
+            animal({ id: 'a1', name: 'Clover', weightGrams: 2325 }),
+            animal({ id: 'a2', name: 'Hazel', weightGrams: 2240 }),
+          ],
+          breedings: [{ id: 'b1', sireId: 'a1', damId: 'other' }],
+          animalPhotos: [],
+          careLogs: [],
+          tasks: [],
+          settings: {},
+        } as unknown as WorkspaceSnapshot,
+      },
+    });
+
+    await deleteAnimalsBatchAction(deps, ['a1', 'a2']);
+
+    expect(deps.notify).toHaveBeenCalledWith(
+      'Clover and Hazel moved to Archived. Restore to Active Herd brings them back without their cleared details. Cleared with them: 2 weights. Linked to them: 1 breeding record. Kits keep a marker. Backups: Hub → System Backup.'
+    );
+  });
+
   it('takes a safety snapshot, keeps the offspring link on the stub and forgets photos', async () => {
     const child = animal({ id: 'a2', sireId: 'a1', damId: '' });
     const { deps, calls } = makeDeps({
@@ -317,7 +341,7 @@ describe('deleteAnimalsBatchAction', () => {
     expect(deps.forgetPhoto).toHaveBeenCalledWith('p1');
     expect(deps.clearSelectedAnimal).toHaveBeenCalledTimes(1);
     expect(deps.notify).toHaveBeenCalledWith(
-      'Doe is gone for good. With it: 1 photo. Kits keep a marker. Backups: Hub → System Backup.'
+      'Doe moved to Archived. Restore to Active Herd brings it back without its cleared details. Cleared with it: 1 photo. Linked to it: none. Kits keep a marker. Backups: Hub → System Backup.'
     );
   });
 
@@ -333,7 +357,7 @@ describe('deleteAnimalsBatchAction', () => {
     );
 
     expect(deps.notify).toHaveBeenCalledWith(
-      'Willow, Clover, Ash and 2 more are gone for good. With them: 1 photo. Kits keep a marker. Backups: Hub → System Backup.'
+      'Willow, Clover, Ash and 2 more moved to Archived. Restore to Active Herd brings them back without their cleared details. Cleared with them: 1 photo. Linked to them: none. Kits keep a marker. Backups: Hub → System Backup.'
     );
   });
 
@@ -355,7 +379,7 @@ describe('deleteAnimalsBatchAction', () => {
     await deleteAnimalsBatchAction(deps, ['a1']);
 
     expect(deps.notify).toHaveBeenCalledWith(
-      'Doe is gone for good. With it: 2 care logs. Kits keep a marker. Backups: Hub → System Backup.'
+      'Doe moved to Archived. Restore to Active Herd brings it back without its cleared details. Cleared with it: 2 care logs. Linked to it: none. Kits keep a marker. Backups: Hub → System Backup.'
     );
   });
 
@@ -398,7 +422,7 @@ describe('deleteAnimalsBatchAction', () => {
     expect(deps.notify).toHaveBeenCalledWith(
       'Delete failed. Some may remain.'
     );
-    expect(deps.notify).not.toHaveBeenCalledWith(expect.stringContaining('gone for good'));
+    expect(deps.notify).not.toHaveBeenCalledWith(expect.stringContaining('moved to Archived'));
   });
 
   it('reports a failure without pretending the delete succeeded', async () => {
@@ -416,7 +440,7 @@ describe('deleteAnimalsBatchAction', () => {
     expect(deps.notify).toHaveBeenCalledWith(
       'Delete failed. Some may remain.'
     );
-    expect(deps.notify).not.toHaveBeenCalledWith(expect.stringContaining('gone for good'));
+    expect(deps.notify).not.toHaveBeenCalledWith(expect.stringContaining('moved to Archived'));
   });
 });
 

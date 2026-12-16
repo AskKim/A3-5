@@ -20,7 +20,7 @@
 import { useCallback } from 'react';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import type { VaultBackupMetadata } from '../../domain/backupVault';
-import type { WorkspaceSnapshot } from '../../domain/models';
+import { formatAnimalCountsByHerd, type WorkspaceSnapshot } from '../../domain/models';
 import {
   deleteOpfsVaultBackup,
   isOpfsSupported,
@@ -182,14 +182,12 @@ export async function restoreOpfsVaultBackupUnqueued(
         deps.setActiveSpeciesName(payload.migrated.snapshot.settings.defaultSpecies || 'Rabbit'),
       busyLoadingMessage: 'Restoring from local backup…',
       busyMessage: (payload) => {
-        const n = payload.migrated.snapshot.animals.length;
-        return `Restoring ${n} animal${n === 1 ? '' : 's'} from local backup…`;
+        return `Restoring ${formatAnimalCountsByHerd(payload.migrated.snapshot.animals)} from local backup…`;
       },
       successMessage: (payload) => {
         const migrated = payload.migrated;
-        const animals = migrated.snapshot.animals.length;
         const photos = (migrated.snapshot.animalPhotos ?? []).length;
-        return `Restored ${animals} animal${animals === 1 ? '' : 's'} & ${photos} photo${photos === 1 ? '' : 's'} from local backup${formatRestoreMigrationNote(
+        return `Restored ${formatAnimalCountsByHerd(migrated.snapshot.animals)} & ${photos} photo${photos === 1 ? '' : 's'} from local backup${formatRestoreMigrationNote(
           migrated.migratedFromVersion,
           migrated.schemaVersion
         )}.`;

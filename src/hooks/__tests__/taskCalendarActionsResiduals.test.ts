@@ -43,6 +43,8 @@ const pushTasksToGoogleCalendar = vi.fn(async (..._args: unknown[]) => ({
 
 vi.mock('../../utils/webFileActions', () => ({
   copyTextWithFallback: (text: string) => copyTextWithFallback(text),
+  downloadTextFile: vi.fn(async () => undefined),
+  shareTextFileOrDownload: vi.fn(async () => 'shared'),
 }));
 
 vi.mock('../../app/ModuleHider', async (importOriginal) => {
