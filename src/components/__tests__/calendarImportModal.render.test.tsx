@@ -11,7 +11,7 @@
  * review path runs without a file picker.
  */
 import { useState } from 'react';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CalendarImportModal, type CalendarImportApplyRow } from '../CalendarImportModal';
 import { createEmptyAnimal, type SpeciesProfile, type WorkspaceTask } from '../../domain/models';
@@ -414,6 +414,36 @@ describe('CalendarImportModal', () => {
       'outdated-imported',
       'outdated-manual',
     ]);
+  });
+
+  it('gives the picker a real Choose calendar file button', async () => {
+    render(<Harness />);
+    openFromTheButton();
+    await screen.findByRole('dialog');
+    expect(screen.getByRole('button', { name: 'Choose calendar file' })).toBeTruthy();
+  });
+
+  it('shows a busy line from the moment a file is picked until the review shows', async () => {
+    render(<Harness />);
+    openFromTheButton();
+    await screen.findByRole('dialog');
+    let resolveText: ((text: string) => void) | undefined;
+    const file = new File([''], 'long-export.ics', { type: 'text/calendar' });
+    Object.defineProperty(file, 'text', {
+      value: () =>
+        new Promise<string>((resolve) => {
+          resolveText = resolve;
+        }),
+    });
+    const input = screen.getByLabelText(/Calendar file \(\.ics\)/) as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [file] } });
+    expect(screen.getByText(/Reading long-export\.ics/)).toBeTruthy();
+    expect(screen.queryByText(/no calendar entries/)).toBeNull();
+    await act(async () => {
+      resolveText?.(ICS);
+    });
+    await waitFor(() => expect(document.body.textContent).toContain('3 entries'));
+    expect(screen.queryByText(/Reading long-export\.ics/)).toBeNull();
   });
 
   it('says a file that is not a calendar could not be read, instead of going blank', async () => {

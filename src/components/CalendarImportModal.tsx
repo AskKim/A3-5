@@ -30,7 +30,7 @@
  * says what was read and why each kind of title stayed skipped, in plain words. `notice` is the
  * one-off sentence a caller shows when there is nothing to review.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type {
   Animal,
   BreedingRecord,
@@ -88,6 +88,8 @@ export interface CalendarImportApplyRow {
   /** `Bred` when the title says bred; `Planned` when it names a pairing without saying it happened. */
   status: BreedingStatus;
 }
+
+const ICS_READ_TIMEOUT_MS = 30_000;
 
 interface CalendarImportModalProps {
   open: boolean;
@@ -188,6 +190,10 @@ export function CalendarImportModal({
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
   const [clearBusy, setClearBusy] = useState(false);
   const [clearMessage, setClearMessage] = useState('');
+  const [readBusy, setReadBusy] = useState<string | null>(null);
+  const [readError, setReadError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const readRequestId = useRef(0);
   const rows = useMemo(
     () =>
       matchCalendarEvents({
@@ -218,6 +224,9 @@ export function CalendarImportModal({
     setApplyMessage('');
     setClearConfirmOpen(false);
     setClearMessage('');
+    readRequestId.current += 1;
+    setReadBusy(null);
+    setReadError(null);
     // eventsFromIcs/eventsFromSource close over animals/settings; re-seeding on every render of those
     // would wipe manual picks.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -477,12 +486,40 @@ export function CalendarImportModal({
 
   const readFile = async (file: File | undefined) => {
     if (!file) return;
-    const text = await file.text();
+    const requestId = ++readRequestId.current;
     setFileName(file.name);
+    setReadBusy(file.name);
+    setReadError(null);
     setPicks({});
     setChoices({});
     setClearMessage('');
-    setSourceEvents(eventsFromIcs(text));
+    setSourceEvents([]);
+    let timedOut = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const text = await Promise.race([
+        file.text(),
+        new Promise<never>((_resolve, reject) => {
+          timer = setTimeout(() => {
+            timedOut = true;
+            reject(new Error('Calendar file read timed out'));
+          }, ICS_READ_TIMEOUT_MS);
+        }),
+      ]);
+      if (requestId !== readRequestId.current) return;
+      setSourceEvents(eventsFromIcs(text));
+    } catch {
+      // The read failure is shown in this dialog's own readError line, never silently dropped.
+      if (requestId !== readRequestId.current) return;
+      setReadError(
+        timedOut
+          ? `“${file.name}” took too long to read. Choose the calendar file again.`
+          : `Could not read “${file.name}”. Choose another calendar file, or check that this one is a .ics export.`
+      );
+    } finally {
+      if (timer !== undefined) clearTimeout(timer);
+      if (requestId === readRequestId.current) setReadBusy(null);
+    }
   };
 
   const setPick = (row: CalendarImportRow, side: 'sireId' | 'damId', value: string) => {
@@ -650,26 +687,56 @@ export function CalendarImportModal({
           </div>
         </div>
 
-        <label className="block text-[11px] font-semibold text-[var(--workspace-ink)]" htmlFor="calendar-import-file">
-          Calendar file (.ics)
-        </label>
-        <input
-          id="calendar-import-file"
-          type="file"
-          accept=".ics,text/calendar"
-          onChange={(event) => void readFile(event.target.files?.[0])}
-          className="block w-full text-xs"
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <label htmlFor="calendar-import-file" className="sr-only">
+            Calendar file (.ics)
+          </label>
+          <input
+            ref={fileInputRef}
+            id="calendar-import-file"
+            type="file"
+            accept=".ics,text/calendar"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = '';
+              void readFile(file);
+            }}
+            className="sr-only"
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={Boolean(readBusy)}
+            className="inline-flex items-center min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
+          >
+            Choose calendar file
+          </button>
+          <span className="text-[11px] text-[var(--workspace-muted)]">
+            Pick a .ics export from your calendar app.
+          </span>
+        </div>
+
+        {readBusy && (
+          <p role="status" className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+            {`Reading ${readBusy}… This can take a moment for a large calendar.`}
+          </p>
+        )}
+
+        {readError && (
+          <p role="alert" className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+            {readError}
+          </p>
+        )}
 
         {/* A chosen file that holds no readable entry says so: the count line below only exists
             when there is something to count, and a blank panel reads as a file that was ignored. */}
-        {fileName && sourceEvents.length === 0 && rows.length === 0 && (
+        {fileName && !readBusy && !readError && sourceEvents.length === 0 && rows.length === 0 && (
           <p role="status" className="text-[11px] font-semibold text-[var(--workspace-ink)]">
             {`“${fileName}” has no calendar entries that could be read. Choose another calendar file, or check that this one is a .ics export.`}
           </p>
         )}
 
-        {fileName && sourceEvents.length > 0 && rows.length === 0 && (
+        {fileName && !readBusy && !readError && sourceEvents.length > 0 && rows.length === 0 && (
           <p role="status" className="text-[11px] font-semibold text-[var(--workspace-ink)]">
             {`No entries in “${fileName}” are inside the date window. Widen the dates to review them.`}
           </p>
