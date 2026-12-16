@@ -118,9 +118,12 @@ single-reload handshake. `verify:indexability` fails if the soft-404 wiring disa
 
 #### Crawl surface and hosting
 
-`scripts/prerender.ts` writes a real page for each deep-linkable screen the build emits. `src/domain/deepLinkRoutes.ts` holds **13 deep-linkable names**
-(`dashboard`, `herd`, `bench`, `breeding`, `pedigree`, `economics`, `reports`, `memo`, `journal`,
-`importExport`, `settings`); the module hider prunes `economics`, `reports` and `journal` in this build, so **ten screen pages** are emitted, and `tasks` is one of them, plus the landing page and the legacy `/importExport/` alias. The allowlist is narrow on purpose: a screen that needs a selected record is not deep-linkable. Pages carry self-referential canonicals, a
+`scripts/prerender.ts` writes a real page for each deep-linkable screen the build emits. `src/domain/deepLinkRoutes.ts` holds **14 deep-linkable names**
+(`dashboard`, `herd`, `bench`, `breeding`, `growth`, `tasks`, `shows`, `pedigree`, `economics`,
+`reports`, `memo`, `journal`, `importExport`, `settings`); the module hider prunes a hidden screen's
+page in this build, so only deep-linkable screens that are not hidden are emitted, plus the landing
+page and the legacy `/importExport/` alias. The allowlist is narrow on purpose: a screen that needs a
+selected record is not deep-linkable. Pages carry self-referential canonicals, a
 no-JS content floor, anchors, `WebPage`/`BreadcrumbList`/`WebApplication` JSON-LD with unique `@id`s,
 and a not-found page that names the address and never redirects. `verify:indexability` checks all of it against `dist/`, and
 `verify:site-identity --base` checks the subpath build's canonicals, sitemap and 404. `robots.txt`,

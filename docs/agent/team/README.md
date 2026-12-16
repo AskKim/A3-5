@@ -36,12 +36,16 @@ These files live in the repo on purpose. An assistant's own notes are private to
 - `main` has one writer, the merge-train bot. The GitHub Merge button does not work here. Land with `npm run land`, one branch at a time.
 
 - Judge a landing by ancestry and by the absence of a `failed-*` branch, never by your commit id matching.
+- A `failed-*` branch is kept until the cleanup workflow proves its tip fully merged into current `origin/main`; all unmerged branches, including the two named ones, stay. The cleanup workflow writes one rolling issue with the kept-unmerged list.
 
 - The live repo is `AskKim/Pedigree`. Agents are read-only there, and live deploy is manual.
 
 - The public staging bridge is [`MISC_BRIDGE.md`](./MISC_BRIDGE.md): `AskKim/Misc` shelves public,
   fully authored work for a chat to copy, check and land; it is not the record and nothing there
-  lands by itself. Kim's own records, real herd files and keeper-supplied backups go to
+  lands by itself. Living docs and ideas go in `AskKim/buffy`; files waiting to land go in
+  `AskKim/Misc` `staging/<job>/`; scratch pads are `AskKim/Misc` `todo/<assistant>.md` and
+  recovery-only logs are `AskKim/Misc` `logs/<assistant>/`; neither belongs in A3-5's load-bearing
+  docs. Kim's own records, real herd files and keeper-supplied backups go to
   `AskKim/pedigree-private` instead, under the private-repo rule in
   [`START_AS_A_NEW_ASSISTANT.md`](../rules/START_AS_A_NEW_ASSISTANT.md) ("In is free, out is her
   word"), and the public cleaning rule still applies.

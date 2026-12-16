@@ -23,7 +23,7 @@ longer splits anything and a documented runtime requirement the default environm
 
 **What it did not do.** It did not test on a real phone, did not run the Android Gradle build (the SDK
 is several gigabytes and not installed here), did not sign in anywhere (there is no account), and did
-not exercise every form and modal in every screen. It walked the twenty routes and the onboarding flow
+not exercise every form and modal in every screen. It walked every route and the onboarding flow
 in a real browser, not every interaction. The checks that need those environments are named below.
 
 ### PART 2 — FOR AI / DEVELOPERS
@@ -142,6 +142,6 @@ instead. Detail belongs in `docs/`, which is exactly what the repository's own b
 
 **Not checked, stated plainly.** No pixel-level render (missing Chromium libraries, no root), no Android
 APK build, no iOS/macOS or desktop launch, no physical device, no signed-in third-party calendar/cloud
-flow (there is no account), no exhaustive click-through of all twenty routes, and no accessibility
+flow (there is no account), no exhaustive click-through of every route, and no accessibility
 audit beyond the repository's static target/reflow gates. Those remain the owner's device checks in
 `src/domain/humanAttentionRegister.ts` and the pre-release sweep.

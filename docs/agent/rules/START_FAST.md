@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # A3-5 — First five minutes
 
-**Last-Edited Timestamp:** 2026-12-15
+**Last-Edited Timestamp:** 2026-12-16
 
 ## PART 1 — FOR HUMANS
 
@@ -51,7 +51,7 @@ deploy path, the master system prompt, the deploy file pair or the scorecard.**
 - `main` has one writer, the merge-train bot. Land with `npm run land`, one branch at a time. Judge a
   landing by ancestry, never by your commit id.
 - Merge `main` right before queueing. Put your wire entry and `LANDED.md` line in that merge commit.
-- A `failed-*` branch is a quarantine. Never force-push, rewrite or delete it.
+- A `failed-*` branch is a quarantine. The cleanup workflow deletes only a `failed-*` branch proved fully merged into current `origin/main`; keep all others, and never force-push or rewrite one.
 - A number is quoted with the command and the base that made it. Say both.
 - Never move a ceiling, a chunk count or a gate to make something pass. If a gate is wrong, prove it and
   say so.
@@ -66,6 +66,7 @@ deploy path, the master system prompt, the deploy file pair or the scorecard.**
 ### Where the rest sits (open only when you need it)
 - Cheaper route and skip list: `docs/agent/rules/AGENT_READING_MAP.md`
 - Public staging shelf: `AskKim/Misc` — `docs/agent/team/MISC_BRIDGE.md`. A staged file is copied, checked and landed by a chat; nothing there lands by itself.
+- Living docs and ideas: `AskKim/buffy`. Waiting-to-land files: `AskKim/Misc` `staging/<job>/`. Scratch to-dos and recovery logs: `AskKim/Misc` `todo/` and `logs/`. Neither belongs in A3-5's load-bearing docs.
 - Reply shapes and brief variety: `docs/agent/rules/ASSISTANT_ROUND.md`
 - Team folder, who decides what: `docs/agent/team/README.md`, `OWNERSHIP.md`, `STATE_OF_PLAY.md`
 - Rulings with reasons: `docs/agent/team/DECISIONS.md`, `docs/agent/team/RULINGS_*.md`
