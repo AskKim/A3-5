@@ -30,6 +30,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Commit 8548193e9 on fix/reflow-red-2026-12-16; branch base 10664298f; local before exit 1 with 27 problems, after exit 0 with PASS 30 measurements; landing through Merge Train.
 - Do not repeat: Do not revert to reading the route without re-requesting it after first-run setup, and do not weaken the title or overflow assertions or drop routes from the sweep; the development in-app route still times out on seed in this sandbox and is reported as not measured.
 
+### 2026-12-16 01:19 CST — bo
+
+- Did: Copied the staged Windows work-order rebuild bundle from AskKim/Misc staging/windows-workorder-rebuild-2026-12-15 per its MANIFEST.md: replaced docs/plans/workorder-windows-installer.yaml, added docs/agent/findings/WINDOWS_SHELL_FRESH_EYES_2026-12-15.md, and made the five doc edits (docs/README.md row, Phase 1 state page truth and rebuilt-order note, START_FAST.md staging-shelf line, START_AS_A_NEW_ASSISTANT.md staging-shelf paragraph, LANDING.md cloud-push sentence). Docs only; no code, test, workflow, budget, ceiling, prompt, scorecard or deploy file touched.
+- Ref: branch docs/windows-order-rebuild-2026-12-16; content commit f049d571c; merged origin/main 27e64038b before landing; landing through the Merge Train.
+- Do not repeat: Do not re-run the bundle copy or re-edit those doc lines; the work order rebuild is Bo-s from the AskKim/Misc staging shelf.
+
 ### 2026-12-16 01:16 CST — bo
 
 - Did: Updated docs/agent/team/MISC_BRIDGE.md to document the AskKim/Misc bridge: what it is, the kim/ folder and staging/<job>/MANIFEST.md, the manifest row shape (exact bridge source path, exact A3-5 destination path, small edits written out), and the exact three-class rule (use for finished untested files; neutral when the chat must read the repo anyway; never for code, tests, layout, gates, locks, App.tsx, merge-train runs, deploy files, ceilings, or anything private or from a keeper); added one-sentence pointers in docs/agent/team/CHANNEL.md and docs/agent/rules/START_AS_A_NEW_ASSISTANT.md; added state page docs/agent/state/misc-bridge-2026-12-16.md; no code changed.
