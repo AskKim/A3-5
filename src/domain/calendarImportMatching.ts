@@ -150,9 +150,11 @@ export function isCalendarImportDateInWindow(
   dateIso: string,
   dateWindow: CalendarImportDateWindow
 ): boolean {
-  if (!parseIsoDateParts(dateIso)) return false;
-  if (dateWindow.fromIso && dateIso < dateWindow.fromIso) return false;
-  if (dateWindow.toIso && dateIso > dateWindow.toIso) return false;
+  // Fetched Google entries and timed .ics events carry an ISO date-time; the window is by day.
+  const dayIso = /^(\d{4}-\d{2}-\d{2})(?:T|$)/.exec(dateIso)?.[1] ?? dateIso;
+  if (!parseIsoDateParts(dayIso)) return false;
+  if (dateWindow.fromIso && dayIso < dateWindow.fromIso) return false;
+  if (dateWindow.toIso && dayIso > dateWindow.toIso) return false;
   return true;
 }
 
