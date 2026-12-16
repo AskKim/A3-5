@@ -48,6 +48,8 @@ goes there. The full rule is `docs/agent/team/MISC_BRIDGE.md`.
 The test is one line: "if it matters, it goes to the repo." A finding that exists only in the chat box
 or in an artifact is not durable yet.
 
+The public bridge repo `AskKim/Misc` hands finished files to Kim and stages work for a chat to land; see [`MISC_BRIDGE.md`](../team/MISC_BRIDGE.md).
+
 The project is a rabbit-herd and pedigree app for small breeders, built offline-first, with no accounts and no telemetry. It is in a public repo, `AskKim/A3-5`, which is the dev copy. `AskKim/Pedigree` is the live-adjacent copy: its `release` branch serves the public site and its `main` is a working branch another tool writes to. Agents never touch the live deploy path.
 
 The people: Kim owns the decisions that cannot be undone — licence, money, the tag, the live deploy, a large change of plan. Bea and Bo are assistants; Bo is this one's predecessor in the same seat. Casey, Terry, Jamie and Frank work the queue with Kim. A coding agent owns one branch, one order, one landing.
