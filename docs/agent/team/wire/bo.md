@@ -18,6 +18,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 01:33 CST — bo
+
+- Did: Job 29 data dictionary page docs/agent/state/DATA_DICTIONARY_2026-12-16.md (source-checked on 10664298f): every field of all 23 SQLite tables (465 columns, schema v18), every nested JSON key, type-only fields and browser stores, with where stored, owning module, hidden-module state, and backup/restore/CSV status; flags 7 no-owner rows (SpeciesProfile.crossbreed + 4 keys, LitterWeightMilestone.notes, Animal.weanedDateIso), 300 hidden-module-owned rows, 7 stored fields dropped on restore (settings, species, task), and 3 Animal type-only fields with no SQLite column; job 11 seam show legs shown against Animal.legsCount, ShowAnimalResult.legsEarned and CareLog.showLegEarned.
+- Ref: Source-checked rows against sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts, model types, syncAndExports.ts, workspaceBackupParsing.ts, the CSV writers and MODULE_STATUS; verify:field-owners PASS (37 fields: 31 read / 6 declared / 0 neither); no app code, gate, ceiling or count changed; docs/README.md row added.
+- Do not repeat: Bo/Kim decisions: owner of SpeciesProfile.crossbreed + 4 keys while HIDE-CROSSBREED-1 holds; LitterWeightMilestone.notes, Animal.weanedDateIso and ShowAnimalResult import fields; the 7 restore gaps in workspaceBackupParsing.ts; whether Animal.deletedAtIso/importShowName/importShowAward need a SQLite column.
+
+### 2026-12-16 01:28 CST — bo
+
+- Did: Cleared the red reflow gate at origin/main 10664298f: verify:reflow-browser failed with 27 title mismatches (All Species instead of each requested route at 320, 360 and 640 widths), not overflow, because first-run now holds Getting Started on every route and lands on Home after Finish setup; fixed scripts/verify-reflow-browser.ts to request the route again after setup, keeping all assertions and routes; same build then passed 30 measurements. Added docs/agent/state/reflow-red-2026-12-16.md with before/after.
+- Ref: Commit 8548193e9 on fix/reflow-red-2026-12-16; branch base 10664298f; local before exit 1 with 27 problems, after exit 0 with PASS 30 measurements; landing through Merge Train.
+- Do not repeat: Do not revert to reading the route without re-requesting it after first-run setup, and do not weaken the title or overflow assertions or drop routes from the sweep; the development in-app route still times out on seed in this sandbox and is reported as not measured.
+
 ### 2026-12-16 01:22 CST — bo
 
 - Did: recorded idle job 22 checks on branch job-22-one-among-2000: npm run audit:docs -- --check PASS (0 findings, 4144 files, 69 READMEs) and npm run verify:gates PASS (static half); origin/main at 10664298f is red because CI Test, Typecheck & Build step 54 "Verify every screen reflows at 400% and 200% zoom" failed (run 49712005183 job 153138113496) while the other main checks passed; per the job rule the branch is left unlanded with findings commit b3692d3b2, wire commit 9526b22f8, findings docs/agent/findings/ONE_ANIMAL_AMONG_2000_2026-12-16.md, state docs/agent/state/one-animal-among-2000-2026-12-16.md and 46 screenshots
@@ -29,6 +41,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: did idle job 22 on fresh origin/main 10664298f at 390x844 and 1280x900: seeded a 2,000-animal Rabbit herd from the first 2,000 rows of scratch/bulk-3000.csv through the app importer and fallback record, then found Bulk Rabbit 1500 by tag R-1500, name Bulk Rabbit 1500, tattoo r-1500 and registration REG-B-1500; all four found the right animal as the first row (Viewing 1–1 of 1) in 2 taps plus typing from cold open and 3 taps to the record, at 1.86–2.10 s by eye from browser launch to row on screen (95–162 ms first keystroke to row); keystrokes 16 by name, 6 by tag or tattoo, 10 by registration; tag and tattoo are one stored field (animal.tattoo) so there are two identifier routes plus registration, not three; no-result line No rabbit records match this filter. with Clear Search “zzz-no-such-rabbit”; no pause over half a second (worst 225.5 ms for the 18-keystroke no-match term at 1280, 0 long tasks, 0 frame gaps over 500 ms, widest gap 16.8 ms); no route failed; findings docs/agent/findings/ONE_ANIMAL_AMONG_2000_2026-12-16.md, state docs/agent/state/one-animal-among-2000-2026-12-16.md and 46 fresh screenshots under docs/agent/state/one-animal-among-2000-2026-12-16/; keeper build assets/index-B49vioCb.js sha256 5a1efdd386ad
 - Ref: commit b3692d3b2c on branch job-22-one-among-2000 based on 10664298f; docs, state page, screenshots and wire only; no code, gate, ceiling, count or keeper-facing word changed; the open wording rows decision-herd-search-copy and ONE_THING_TWO_NAMES pair 5 are left as found
 - Do not repeat: do not count tag and tattoo as separate fields or expect three distinct identifier routes; decision-herd-search-copy and ONE_THING_TWO_NAMES pair 5 stay open for Kim; this walk fixed nothing
+
+### 2026-12-16 01:16 CST — bo
+
+- Did: Updated docs/agent/team/MISC_BRIDGE.md to document the AskKim/Misc bridge: what it is, the kim/ folder and staging/<job>/MANIFEST.md, the manifest row shape (exact bridge source path, exact A3-5 destination path, small edits written out), and the exact three-class rule (use for finished untested files; neutral when the chat must read the repo anyway; never for code, tests, layout, gates, locks, App.tsx, merge-train runs, deploy files, ceilings, or anything private or from a keeper); added one-sentence pointers in docs/agent/team/CHANNEL.md and docs/agent/rules/START_AS_A_NEW_ASSISTANT.md; added state page docs/agent/state/misc-bridge-2026-12-16.md; no code changed.
+- Ref: branch docs/misc-bridge-2026-12-16; commits 771346290, 0fde3de6f, 90e8a6618, aeee8df92; proof verify:agent-doc-links, audit:docs -- --check, verify:wire, verify:wire-index and verify:gates on the branch tip.
+- Do not repeat: origin/main 10664298f is red (CI workflow failure), so the branch is pushed and not landed; land through the Merge Train when main is green; no code, prompt, gate, lock, budget, ceiling or deploy file touched.
 
 ### 2026-12-15 14:04 CST — bo
 
