@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 01:19 CST — bo
+
+- Did: Copied the staged Windows work-order rebuild bundle from AskKim/Misc staging/windows-workorder-rebuild-2026-12-15 per its MANIFEST.md: replaced docs/plans/workorder-windows-installer.yaml, added docs/agent/findings/WINDOWS_SHELL_FRESH_EYES_2026-12-15.md, and made the five doc edits (docs/README.md row, Phase 1 state page truth and rebuilt-order note, START_FAST.md staging-shelf line, START_AS_A_NEW_ASSISTANT.md staging-shelf paragraph, LANDING.md cloud-push sentence). Docs only; no code, test, workflow, budget, ceiling, prompt, scorecard or deploy file touched.
+- Ref: branch docs/windows-order-rebuild-2026-12-16 on origin/main 10664298f; content commit f049d571c; origin/main is red on Test, Typecheck & Build step Verify every screen reflows at 400% and 200% zoom, so the branch is pushed and not landed.
+- Do not repeat: Do not re-run the bundle copy or re-edit those doc lines; the work order rebuild is Bo-s from the AskKim/Misc staging shelf and the Merge Train needs origin/main green before it can land.
+
 ### 2026-12-15 14:04 CST — bo
 
 - Did: Synced docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md with origin/main da2251dd4 (merge commit 17cfcfab2) before landing: main commit 248542b6b moved the install tap note in-flow under the header and swapped it in for the bar, so the current-words tap row, risk 2, settled-parts (b) and Part 2 now quote InstallTapNotice.tsx lines 14-19 and 31 (in-flow, no fixed z-[60]), PwaInstallBanner.tsx lines 88-90, 104, 110 and 117, and updated line numbers; no code changed.
