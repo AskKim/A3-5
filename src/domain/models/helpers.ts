@@ -418,41 +418,6 @@ export function isAnimalActive(
 }
 
 /**
- * The sentence the Herd screen and the Reports roster print beside Active, naming what the Active
- * scope leaves out. Every record outside Active is counted once: retired, archived-status or
- * archived flag, cull-pending, sold and deceased. Empty when Active hides nothing.
- */
-export function describeAnimalsHiddenFromActive(
-  animals: ReadonlyArray<
-    Partial<Pick<Animal, 'archived' | 'status' | 'culled' | 'cullKind'>>
-  >
-): string {
-  let retired = 0;
-  let archivedOnly = 0;
-  let cullPending = 0;
-  let sold = 0;
-  let deceased = 0;
-  for (const a of animals) {
-    if (isAnimalArchived(a)) {
-      if (a.status === 'Retired') retired++;
-      else if (a.status === 'Sold') sold++;
-      else if (a.status === 'Deceased') deceased++;
-      else archivedOnly++;
-    } else if (isAnimalCullPending(a)) {
-      cullPending++;
-    }
-  }
-  const parts = [
-    retired ? `${retired} retired` : '',
-    archivedOnly ? `${archivedOnly} archived` : '',
-    cullPending ? `${cullPending} cull-pending` : '',
-    sold ? `${sold} sold` : '',
-    deceased ? `${deceased} deceased` : '',
-  ].filter(Boolean);
-  return parts.length > 0 ? `Active hides ${parts.join(', ')}.` : '';
-}
-
-/**
  * Whether an archived record may come back to the herd. A finished sale can, because the record is
  * the animal's own history and a buyer may return it; a finished hard cull cannot, because the
  * animal was terminated and must never re-enter breeding stock.

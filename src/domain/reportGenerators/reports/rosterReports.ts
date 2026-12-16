@@ -11,9 +11,44 @@
  * `ReportBody`, so `buildReportBody`'s one-line-per-case dispatch is untouched.
  */
 import { ReportRow } from '../reportTypes';
-import { describeAnimalsHiddenFromActive, formatReadableDate, formatSexForSpecies, formatWeight, isAnimalActive, isAnimalNonAdult, normalizeOwnershipType } from '../../models';
+import { formatReadableDate, formatSexForSpecies, formatWeight, isAnimalActive, isAnimalArchived, isAnimalCullPending, isAnimalNonAdult, normalizeOwnershipType, type Animal } from '../../models';
 import { formatAnimalRef, formatStageLabel } from '../reportHelpers';
 import type { ReportBody, ReportBodyHelpers, ReportContext } from '../reportContext';
+
+/**
+ * The Herd screen's `Active hides …` sentence, repeated here so the roster header names what the
+ * active-only roster leaves out in the same words. It stays out of `models/helpers.ts`: that module
+ * is in the boot closure, and the 343 B it added put the dev preview 1 KiB over its boot budget.
+ */
+function describeAnimalsHiddenFromActive(
+  animals: ReadonlyArray<
+    Partial<Pick<Animal, 'archived' | 'status' | 'culled' | 'cullKind'>>
+  >
+): string {
+  let retired = 0;
+  let archivedOnly = 0;
+  let cullPending = 0;
+  let sold = 0;
+  let deceased = 0;
+  for (const a of animals) {
+    if (isAnimalArchived(a)) {
+      if (a.status === 'Retired') retired++;
+      else if (a.status === 'Sold') sold++;
+      else if (a.status === 'Deceased') deceased++;
+      else archivedOnly++;
+    } else if (isAnimalCullPending(a)) {
+      cullPending++;
+    }
+  }
+  const parts = [
+    retired ? `${retired} retired` : '',
+    archivedOnly ? `${archivedOnly} archived` : '',
+    cullPending ? `${cullPending} cull-pending` : '',
+    sold ? `${sold} sold` : '',
+    deceased ? `${deceased} deceased` : '',
+  ].filter(Boolean);
+  return parts.length > 0 ? `Active hides ${parts.join(', ')}.` : '';
+}
 
 export function rosterReport(ctx: ReportContext, helpers: ReportBodyHelpers): ReportBody {
   const { speciesProfile, filter, referenceDateIso, weightUnit, idShortLabel, speciesAnimals } = ctx;
