@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 07:37 CST — bo
+
+- Did: Second look on DD-RESTORE-1: confirmed all 7 parsed fields are assigned into the snapshot and the 4 keeper fields land in restored workspaces, while lastBackupMeta, lastRestoreMeta and backupReminderSnoozedUntilMs remain cleared or replaced by stripRestoredBackupBookkeeping; JSON, ZIP/archive, OPFS vault, rolling, cold-store and SQLite restore paths checked; export writes every restored field; ARBA registration and Grand Champion numbers checked through backup, export, restore, schema/species migration and CSV with runtime spot-checks; reverting the parser made all 7 red-first tests fail (7 failed / 1 passed); merged fresh origin/main 88b3ee713 and verify:test-baseline passed 8277 tests with no failures; found one missed key, lastBackupMeta.contentFingerprint, fixed in commit 1cf75ff61 with a red-first test that failed expected undefined to be content-fp-dd-restore-1.
+- Ref: Commit 1cf75ff61 on top of merge 147ab59a2 (origin/main 88b3ee713); docs updated in DATA_DICTIONARY_2026-12-16.md and docs/agent/state/dd-restore-1-2026-12-16.md; latest focused tests 65 passed, tsc clean; no schema, stored shape, budget, ceiling or protected file changed.
+- Do not repeat: Keep stripRestoredBackupBookkeeping clearing lastBackupMeta, lastRestoreMeta and backupReminderSnoozedUntilMs on every replace restore, including contentFingerprint inside lastBackupMeta; the reader accepts those keys so parsing keeps the stored shape, and a real restore still writes fresh restore meta.
+
 ### 2026-12-16 07:19 CST — bo
 
 - Did: Fixed DD-RESTORE-1 in src/domain/workspaceBackupParsing.ts: restore now parses WorkspaceSettings showShowBreederTerms, lastBackupMeta, lastRestoreMeta and backupReminderSnoozedUntilMs, SpeciesProfile juniorAgeMonths and earNumberUniqueness, and WorkspaceTask startDateIso; red-first tests in src/domain/__tests__/ddRestore1.test.ts failed 7 of 8 on the unchanged parser and pass 15/15 with backupFieldRoundTrip and arbaIdentityFields; real restore at 390x844 on preview build 347d4259 confirmed the four keeper fields and both recovery keys ARBA-7654321 and GC-NZR-201 landed, while the three bookkeeping fields parse back and are still deliberately cleared or replaced by stripRestoredBackupBookkeeping; updated the data dictionary old/new rows and state page docs/agent/state/dd-restore-1-2026-12-16.md with 5 screenshots.
@@ -29,7 +35,6 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Updated the four stale leg-count test expectations left red by ac0508649 (herdScreenBulkAndFilters +2 Legs -> +2 legs, herdRegistry +1 Leg -> +1 leg, syncAndExports 3 Legs -> 3 legs, themeContrastPins source pin -> +{formatLegCount(...)}) to the ruled SEAM-11-1 form; suite 8268/8268 green, coverage misses unchanged.
 - Ref: chat freebuff/ca976624c5d058d4a781f9d8 on top of ac0508649.
 - Do not repeat: Do not re-add capitalized +1 Leg / +2 Legs / 3 Legs expectations; the 2026-12-16 display-owner decision fixed one lowercase form. Never list these in known-red-tests or raise thresholds.
->>>>>>> 88b3ee7136ef6f4e66f171c9d57f86b1d0d0bbcc
 
 ### 2026-12-16 06:19 CST — bo
 
