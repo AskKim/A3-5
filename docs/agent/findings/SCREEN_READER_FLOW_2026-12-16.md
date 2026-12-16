@@ -33,6 +33,24 @@ options and repeated row actions are included; landmarks and containers are not.
   Add dialog's name, the Breed field split into two controls, the toast's `Dismiss` button,
   and `Missed / False` (SR-2 to SR-7).
 
+### Fixed names — old name to new name (owner decisions, 2026-12-16)
+
+The walk capture below is the before record. AR re-scoped SR-4 from the Breed split to the
+weight field, and this fix pass changed these accessible names:
+
+| Defect | Old accessible name | New accessible name |
+| --- | --- | --- |
+| SR-1 Weight unit options | `lbs / oz`, `lb#oz`, `lbs`, `kg`, `g` | `Pounds & Oz`, `Pounds # Oz (7#6)`, `Decimal Pounds`, `Kilograms (Metric)`, `Grams (Metric)` (visible labels stay short, including `g` and `kg`) |
+| SR-2 Birth Date | `Date "Birth Date"`; spinbuttons `Month Month`, `Day Day`, `Year Year`; button `Show date picker Show date picker` | group `Birth Date`; fields `Birth month`, `Birth day`, `Birth year`; button `Choose a birth date` |
+| SR-3 Add dialog | dialog `Register Rabbit`; submit button `Save Rabbit` | dialog `Add Rabbit Record`; submit button `Save this rabbit` (visible `Save Rabbit`) |
+| SR-4 Weight field (`lb#oz` / `lbs / oz`) | `Weight (lb#oz or decimal lbs)` / `Weight (decimal lbs)` | `Weight in pounds and ounces` |
+| SR-5 Herd row button | `C Cinnamon Hollow Ember NZR-104 …` | `Open Cinnamon Hollow Ember` (avatar initial hidden from the tree) |
+| SR-6 Toast dismiss | `Dismiss` | `Dismiss save notice` (visible `Dismiss`) |
+| SR-7 Expected Kindling Check missed | `Missed / False` | `Mark expected kindling as missed or false` (visible `Missed / False`) |
+
+Red-first render tests were added for each of the seven names, failed before the source
+changes, and pass after them.
+
 ### Worst cases first, in plain words
 
 1. **SR-1 — The weight unit list reads as letters and symbols.** Screen: Add Rabbit Record
@@ -54,12 +72,13 @@ options and repeated row actions are included; landmarks and containers are not.
    heading says `Add Rabbit Record`, and the dialog name is `Register Rabbit`. A keeper hears
    two different names for the same form. Clear name: `Add Rabbit Record`.
 
-4. **SR-4 — Breed is read as two controls for one field.** Screen: Add Rabbit Record form,
-   Breed. The tree says `combobox "Breed"` then `button "Open Breed options"` (changing to
-   `Close Breed options` when open), then `listbox "Breed options"` and 57 breed option
-   buttons. The option names themselves are clear (`American` through `Mutt - Wool Type`).
-   Clear change: one labelled combobox with the list opened from the field, or a toggle
-   named `Show breed list` / `Hide breed list`.
+4. **SR-4 — Weight field names read as symbols (owner ruling; Breed split is separate).**
+   Screen: Add Rabbit Record form, Weight. The field reads `Weight (lb#oz or decimal lbs)` or
+   `Weight (decimal lbs)`, and `lb#oz` reads as pound-hash-ounce. AR's 2026-12-16 ruling sets
+   SR-4 to the weight field: old `Weight (lb#oz or decimal lbs)` / `Weight (decimal lbs)` ->
+   new `Weight in pounds and ounces` for `lb#oz` and `lbs / oz`. The walk also recorded the
+   Breed field split into `combobox "Breed"` plus `button "Open Breed options"`; that split
+   is outside SR-4 after the ruling and stays open.
 
 5. **SR-5 — Every Herd row button starts with a letter from the avatar.** Screen: Herd list
    rows and Herd after save. A screen reader says

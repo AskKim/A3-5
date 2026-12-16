@@ -696,6 +696,22 @@ describe('SpeciesDashboardScreen breeding chore shortcuts', () => {
     );
   });
 
+  it('names the expected-kindling missed button with its action and subject (SR-7)', async () => {
+    const handlers = renderHub();
+    const birthRow = document.getElementById(`pedigree-task-${birthCheckTask.id}`);
+    if (!birthRow) throw new Error('birth-check row missing');
+
+    const missed = within(birthRow).getByRole('button', {
+      name: `Mark expected ${species.birthEventLabel.toLowerCase()} as missed or false`,
+    });
+    fireEvent.click(missed);
+    await waitFor(() =>
+      expect(handlers.completeBreedingTaskWithOutcome).toHaveBeenCalledWith(birthCheckTask, {
+        kind: 'missed',
+      })
+    );
+  });
+
   it('opens the inline birth tray and submits the litter counts', async () => {
     const handlers = renderHub();
     handlers.completeBreedingTaskWithOutcome.mockResolvedValue(true);
