@@ -435,15 +435,13 @@ export async function parseExternalImportOffThread(
   platformId: string,
   inputs: RawArchiveInput[],
   existingSnapshot: WorkspaceSnapshot,
-  options: ImporterRunOptions,
-  chartPlatformId?: string
+  options: ImporterRunOptions
 ): Promise<PlatformImportPreview> {
   const lightSnapshot = buildImporterWorkerSnapshot(existingSnapshot);
   const workerPromise = runInWorker<PlatformImportPreview>((id) => ({
     id,
     kind: 'parseExternalImport',
     platformId,
-    ...(chartPlatformId ? { chartPlatformId } : {}),
     inputs,
     existingSnapshot: lightSnapshot,
     options,
@@ -452,8 +450,8 @@ export async function parseExternalImportOffThread(
     return workerPromise;
   }
   await yieldToUiFrame();
-  const { runExternalImportParse } = await import('../domain/importers/pedigreeImportRouting');
-  return runExternalImportParse(platformId, inputs, lightSnapshot, options, chartPlatformId);
+  const { getPlatformImporterById } = await import('../domain/importers/registry');
+  return getPlatformImporterById(platformId).parse(inputs, lightSnapshot, options);
 }
 
 /** Builds the diagnostic support bundle off the main thread. */

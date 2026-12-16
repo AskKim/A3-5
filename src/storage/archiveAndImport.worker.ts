@@ -9,7 +9,7 @@
  * Large External Pedigree Parsing, and Diagnostic Support Bundle Packaging.
  *
  * Keeps mobile Chrome/Safari UI threads responsive when compressing hundreds of
- * photos or unpacking multi-thousand-record CSV/HTM/JSON pedigree archives.
+ * photos or unpacking multi-thousand-record CSV/JSON pedigree archives.
  */
 
 import '../utils/es2018Shims';
@@ -25,7 +25,7 @@ import {
   StreamingZipArchiveSummary,
 } from '../domain/backupArchive';
 import type { ImporterRunOptions, RawArchiveInput } from '../domain/importers/importerTypes';
-import { runExternalImportParse } from '../domain/importers/pedigreeImportRouting';
+import { getPlatformImporterById } from '../domain/importers/registry';
 import {
   type WorkspaceSnapshot,
   type WorkspaceSettings,
@@ -100,8 +100,6 @@ export type ArchiveWorkerRequest = (
       id: string;
       kind: 'parseExternalImport';
       platformId: string;
-      /** Set when the selected panel may also be carrying Evans `.HTM` charts inside the drop. */
-      chartPlatformId?: string;
       inputs: RawArchiveInput[];
       existingSnapshot: WorkspaceSnapshot;
       options: ImporterRunOptions;
@@ -251,12 +249,10 @@ async function handleWorkerRequest(req: ArchiveWorkerRequest): Promise<void> {
     }
 
     if (req.kind === 'parseExternalImport') {
-      const result = runExternalImportParse(
-        req.platformId,
+      const result = getPlatformImporterById(req.platformId).parse(
         req.inputs,
         req.existingSnapshot,
-        req.options,
-        req.chartPlatformId
+        req.options
       );
       workerScope.postMessage({ id: req.id, ok: true, result });
       return;

@@ -117,8 +117,9 @@ A run works from this page and stops where it says unconfirmed.
   run waits on them.
 - **No Evans and no Everbreed import is promised for this release.** The row is
   `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3`, `level: rule`, `status: active`, in
-  `docs/decisions/decisions.json`. `evans-importer` stays on the keep-off list, and `npm run verify:keep-off`
-  fails if it or any other listed module comes back on.
+  `docs/decisions/decisions.json`. The hidden `.HTM` reader was removed on 2026-12-15, so `evans-importer` is no
+  longer a module id or on the keep-off list; `npm run verify:keep-off` still fails if any listed module comes
+  back on, and a `.XPEDX` reader and exporter remain post-V3 work.
 - **The calendar line is the month grid on the Breeding page,** per Kim on 2026-12-14, and it is a bar.
   Test the grid there. The Calendar screen is not this line and stays hidden and off.
 - **A quoted figure carries its command and base** ([`MEASURING.md`](./rules/MEASURING.md)). The 392 MB

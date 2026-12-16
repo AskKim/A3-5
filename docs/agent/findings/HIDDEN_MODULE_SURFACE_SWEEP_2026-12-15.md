@@ -5,6 +5,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Last-Edited Timestamp:** 2026-12-15
 
+**Update, 2026-12-15:** after this sweep, Bea ruled the hidden Evans `.HTM` reader removed; the
+`evans-importer` module id and its row were deleted, leaving 46 non-`tasks` ids.
+
 ## PART 1 — FOR HUMANS
 
 A module that is switched off must cost nothing on screen: no record, door, count, button,

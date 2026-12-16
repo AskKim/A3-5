@@ -2,18 +2,16 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: rebuilds every `out/import-audit-*` repro file and prints what the shipped
- * importers make of each, so a fixing run can compare before and after without the audit chat's
+ * PART 1 — FOR HUMANS: rebuilds the surviving `out/import-audit-*` CSV and backup repro files and
+ * prints what the shipped importers make of each, so a fixing run can compare before and after without the audit chat's
  * folder. The audit chat's own files are not reachable from another chat, so they are rebuilt here.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Rebuilds the two T1 files (`out/import-audit-duplicate-tag-herd.csv`,
- * `out/import-audit-keeper-csv-awkward.csv`) and the T2–T5 files:
+ * `out/import-audit-keeper-csv-awkward.csv`) and the surviving T2/T4/T5/T8 files:
  *   T2 `out/import-audit-long-name-backup.zip` — one animal whose name is 195 characters.
- *   T3 `out/import-audit-truncated-chart.htm` — a 7-animal Evans chart cut to 60% of its bytes.
  *   T4 `out/import-audit-bad-dates.csv` — `2025-02-30`, a date cut at `2023-01`, and `04/01/2024`.
  *   T5 `out/import-audit-csv-with-photo.zip` — one CSV row and `photos/IMG_2043_C-9.jpg`.
- *   T6 `out/import-audit-evans-no-name.htm` — the 7-animal chart whose subject cell lost its Name line.
  *   T8 `out/import-audit-no-name-or-tag.csv` — only Colour, Age and Notes.
  *
  * Run: npx tsx out/import-audit-repro.ts
@@ -23,7 +21,6 @@ import path from 'node:path';
 import { strToU8, zipSync } from 'fflate';
 import { buildCompleteBackupZipArchive, parseBackupArchiveInput } from '../src/domain/backupArchive';
 import { exportAnimalsCsv } from '../src/domain/csvExport';
-import { EvansPedigreeImporter } from '../src/domain/importers/evansPedigreeImporter';
 import { UniversalPedigreeImporter } from '../src/domain/importers/universalPedigreeImporter';
 import { makeAnimal, makeEmptySnapshot, makeSettings } from '../src/domain/__tests__/testFixtures';
 
@@ -76,68 +73,6 @@ const restoredName = restored.kind === 'full_snapshot' ? restored.snapshot.anima
 console.log(
   `SHELF import-audit-long-name-backup.zip — name stored ${LONG_NAME.length} chars, restored ${restoredName.length} chars, ` +
     `same ${restoredName === LONG_NAME}, warnings ${JSON.stringify(restored.kind === 'full_snapshot' ? restored.readWarnings : [])}`
-);
-
-// ---- T3: a chart cut short ---------------------------------------------------------------------
-const SEVEN_ANIMAL_CHART = `<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
-<html>
-<head>
-<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
-<title>Pedigree - Copper (CP-1)</title>
-</head>
-<body bgcolor="#FFFFFF">
-<div align="center"><b>Evans Software Pedigree</b></div>
-<div>Name: Copper</div>
-<div>Ear Tag: CP-1</div>
-<div>Breed &amp; Variety: New Zealand, Broken Red</div>
-<div>Sex: Doe</div>
-<div>DOB: 03/15/2024</div>
-<table border="1" cellspacing="0" cellpadding="2">
-<tr>
-<td rowspan="4" valign="top">Name: Copper<br>Ear Tag: CP-1<br>Sex: Doe<br>DOB: 03/15/2024</td>
-<td rowspan="2" valign="top">Name: Oak King<br>Ear Tag: OK-01</td>
-<td valign="top">Name: Senior Sire<br>Ear Tag: SS-01</td>
-</tr>
-<tr><td valign="top">Name: Senior Dam<br>Ear Tag: SD-01</td></tr>
-<tr>
-<td rowspan="2" valign="top">Name: Valley Queen<br>Ear Tag: VQ-02</td>
-<td valign="top">Name: Maternal Grandsire<br>Ear Tag: MS-01</td>
-</tr>
-<tr><td valign="top">Name: Maternal Granddam<br>Ear Tag: MD-01</td></tr>
-</table>
-</body>
-</html>`;
-const wholeChartBytes = encoder.encode(SEVEN_ANIMAL_CHART);
-const truncatedChartBytes = wholeChartBytes.slice(0, Math.floor(wholeChartBytes.length * 0.6));
-fs.writeFileSync(path.join(outDir, 'import-audit-truncated-chart.htm'), truncatedChartBytes);
-const chartPreview = EvansPedigreeImporter.parse(
-  [{ fileName: 'import-audit-truncated-chart.htm', bytes: truncatedChartBytes }],
-  makeEmptySnapshot(),
-  { fallbackSpeciesName: 'Rabbit' }
-);
-const chartSubject = chartPreview.animals[0];
-console.log(
-  `SHELF import-audit-truncated-chart.htm — ${wholeChartBytes.length} bytes cut to ${truncatedChartBytes.length}, ` +
-    `${chartPreview.animals.length} animal(s), sire ${JSON.stringify(chartSubject?.sireId ?? '')}, ` +
-    `dam ${JSON.stringify(chartSubject?.damId ?? '')}, warnings ${JSON.stringify(chartPreview.warnings)}`
-);
-
-// ---- T6: a subject cell that copies a field heading ------------------------------------------
-const NO_NAME_CHART = SEVEN_ANIMAL_CHART.replace(
-  '<td rowspan="4" valign="top">Name: Copper<br>Ear Tag: CP-1<br>Sex: Doe<br>DOB: 03/15/2024</td>',
-  '<td rowspan="4" valign="top">Ear Tag: CP-1<br>Sex: Doe<br>DOB: 03/15/2024</td>'
-);
-fs.writeFileSync(path.join(outDir, 'import-audit-evans-no-name.htm'), NO_NAME_CHART);
-const noNamePreview = EvansPedigreeImporter.parse(
-  [{ fileName: 'import-audit-evans-no-name.htm', bytes: encoder.encode(NO_NAME_CHART) }],
-  makeEmptySnapshot(),
-  { fallbackSpeciesName: 'Rabbit' }
-);
-const noNameSubject = noNamePreview.animals[0];
-console.log(
-  `SHELF import-audit-evans-no-name.htm — ${noNamePreview.animals.length} animal(s): first ` +
-    `name ${JSON.stringify(noNameSubject?.name)} tag ${JSON.stringify(noNameSubject?.tattoo)}, ` +
-    `warnings ${JSON.stringify(noNamePreview.warnings)}`
 );
 
 // ---- T4: birth dates the reader cannot take as written -----------------------------------------

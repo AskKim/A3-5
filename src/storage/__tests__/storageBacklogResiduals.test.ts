@@ -67,16 +67,22 @@ const archiveStub = vi.hoisted(() => ({
 const supportBundleStub = vi.hoisted(() => ({
   buildSupportBundleZipArchive: vi.fn(async () => ({ bytes: new Uint8Array([7]), byteSize: 1 })),
 }));
-const importRoutingStub = vi.hoisted(() => ({
-  runExternalImportParse: vi.fn(async () => ({ preview: true })),
-}));
+const registryStub = vi.hoisted(() => {
+  const parse = vi.fn(async () => ({ preview: true }));
+  return {
+    parse,
+    getPlatformImporterById: vi.fn(() => ({ parse })),
+  };
+});
 const archiveInspectorStub = vi.hoisted(() => ({
   inspectParsedArchiveBeforeRestorePure: vi.fn(() => ({ inspection: true })),
 }));
 
 vi.mock('../../domain/backupArchive', () => archiveStub);
 vi.mock('../../domain/supportBundle', () => supportBundleStub);
-vi.mock('../../domain/importers/pedigreeImportRouting', () => importRoutingStub);
+vi.mock('../../domain/importers/registry', () => ({
+  getPlatformImporterById: registryStub.getPlatformImporterById,
+}));
 vi.mock('../../domain/archiveInspector', () => archiveInspectorStub);
 
 import {
@@ -836,7 +842,8 @@ describe('the worker client falls back to the main thread for every job kind', (
     archiveStub.streamCompleteBackupZipArchive.mockClear();
     archiveStub.streamPhotosOnlyZipArchive.mockClear();
     supportBundleStub.buildSupportBundleZipArchive.mockClear();
-    importRoutingStub.runExternalImportParse.mockClear();
+    registryStub.getPlatformImporterById.mockClear();
+    registryStub.parse.mockClear();
     archiveInspectorStub.inspectParsedArchiveBeforeRestorePure.mockClear();
   });
 
@@ -864,7 +871,8 @@ describe('the worker client falls back to the main thread for every job kind', (
     await expect(
       parseExternalImportOffThread('herdboss', [], buildEmptyShellSnapshot(), {} as never)
     ).resolves.toEqual({ preview: true });
-    expect(importRoutingStub.runExternalImportParse).toHaveBeenCalled();
+    expect(registryStub.getPlatformImporterById).toHaveBeenCalledWith('herdboss');
+    expect(registryStub.parse).toHaveBeenCalled();
   });
 
   it('builds a support bundle and inspects an archive inline', async () => {
@@ -1476,7 +1484,8 @@ describe('the worker client covers the photos-only OPFS job and its fallbacks', 
     archiveStub.streamPhotosOnlyZipArchive.mockClear();
     archiveStub.buildCompleteBackupZipArchive.mockClear();
     archiveStub.buildPhotosOnlyZipArchive.mockClear();
-    importRoutingStub.runExternalImportParse.mockClear();
+    registryStub.getPlatformImporterById.mockClear();
+    registryStub.parse.mockClear();
     supportBundleStub.buildSupportBundleZipArchive.mockClear();
   });
 
@@ -1519,20 +1528,6 @@ describe('the worker client covers the photos-only OPFS job and its fallbacks', 
 
     await buildPhotosOnlyZipOffThread(snapshot, 'Rabbit');
     expect(archiveStub.buildPhotosOnlyZipArchive).toHaveBeenCalledWith(snapshot, 'Rabbit');
-  });
-
-  it('passes the chart platform through the inline external import', async () => {
-    vi.stubGlobal('Worker', undefined);
-
-    await parseExternalImportOffThread('herdboss', [], buildEmptyShellSnapshot(), {} as never, 'chart-1');
-
-    expect(importRoutingStub.runExternalImportParse).toHaveBeenCalledWith(
-      'herdboss',
-      [],
-      expect.anything(),
-      {},
-      'chart-1'
-    );
   });
 
   it('builds the support bundle inline when no worker exists', async () => {

@@ -17,6 +17,8 @@ A read-only survey of the word "Evans" in A3-5 on fresh `origin/main` `8b8230183
 
 The full report lives in the `AskKim/Misc` repository at `staging/evans-naming-audit-2026-12-15/REPORT.md` (public repo, counts and code paths only) and is not durable yet. This page is the durable half.
 
+**Update, 2026-12-15 — the `.HTM` reader was removed, not renamed.** Bea ruled that the hidden Evans `.HTM` reader be removed because it was hidden, had only ever run on an invented sample, and no real Evans `.HTM` file exists anywhere; real Evans exports are `.XPEDX` flat files. The reader, its `evans-importer` module id and build stubs, its chart routing, invented `.HTM` sample and chart-only tests are deleted. A `.XPEDX` reader and exporter remain post-V3 work.
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 The 11 stale claims and the fixes: `src/domain/models.ts:15` and `src/domain/syncAndExports.ts:9` now name the app's own formal pedigree print and say there is no Evans Software exporter; `src/app/adminModuleReference.ts:286` now says the reader ships hidden, has only run on an invented sample and no real Evans file has been run through it, and its `evidence` is set to `untested` (the invented-sample suite stays named); `src/domain/importers/herdBossSecondaryAndPhotos.ts:752,760` now name the existing `Spreadsheet & JSON Pedigree Importer`; `KNOWLEDGE_BASE.md:166,712` and their sources `docs/knowledge/01-system-overview.md:108` and `docs/knowledge/04-domain-engines.md:157` now state the imports are planned post-V3/pre-V4 work, the Evans chart reader ships hidden, has only run on an invented sample, and no import is claimed. The archived sweep ledger and wire note are unchanged as dated history and are named in the Misc report.
