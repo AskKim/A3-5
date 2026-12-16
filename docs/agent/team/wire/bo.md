@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 07:15 CST — bo
+
+- Did: Updated the four stale leg-count test expectations left red by ac0508649 (herdScreenBulkAndFilters +2 Legs -> +2 legs, herdRegistry +1 Leg -> +1 leg, syncAndExports 3 Legs -> 3 legs, themeContrastPins source pin -> +{formatLegCount(...)}) to the ruled SEAM-11-1 form; suite 8268/8268 green, coverage misses unchanged.
+- Ref: chat freebuff/ca976624c5d058d4a781f9d8 on top of ac0508649.
+- Do not repeat: Do not re-add capitalized +1 Leg / +2 Legs / 3 Legs expectations; the 2026-12-16 display-owner decision fixed one lowercase form. Never list these in known-red-tests or raise thresholds.
+
 ### 2026-12-16 07:01 CST — bo
 
 - Did: Replaced lesson 8 in docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md with the new lesson 'Results go to the wire through a chat; prose goes in the chat box, for free.' and removed the old recovery-keys lesson with no pointer line kept; updated Last-Edited Timestamp to 2026-12-16 and the opening lines to say lesson 8 was replaced on 2026-12-16. Docs only: no code, test, screen copy, scorecard, deploy, budget, ceiling, keep-off list, AskKim/Pedigree, master prompt or docs/decisions/decisions.json change.
