@@ -35,10 +35,12 @@ active. Branch `job-12-counts-agree`. No app code, copy or data outside the test
   **0 photos**, and the Storage Stress species was gone from Home, Herd and Reports. Clear took only
   its own rows.
 
-**What waits on Bo or Kim:** the Reports `Filter: All` wording on an active-only roster; one
-vocabulary for records vs animals and the 360 vs 361 species-row difference on Home, hub and
-Storage Stress; whether synthetic stress animals should keep generated `legsCount` (1/3 legs beside
-Shows: 0).
+**What waits on Bo or Kim:** one vocabulary for records vs animals and the 360 vs 361 species-row
+difference on Home, hub and Storage Stress; whether synthetic stress animals should keep generated
+`legsCount` (1/3 legs beside Shows: 0). **Answered 2026-12-16:** the Reports `Filter: All` wording
+on an active-only roster is fixed in
+[`fix-reports-roster-active-only-2026-12-16.md`](./fix-reports-roster-active-only-2026-12-16.md)
+§ *Which side was wrong* / § *The new words*.
 
 **Next job revealed:** idle-work job 13 (the QR handoff), still open.
 

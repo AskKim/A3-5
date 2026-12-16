@@ -25,7 +25,9 @@ check.* Look and record only — **no code, copy, gate, ceiling, count or keeper
   `ARBA Reg (15)`. On `fc3e775c1`, `PedigreeCanvas.tsx:193` still renders `ARBA Reg (15)`; no test
   checks the badge wording, and `pedigreeScreenModes.render.test.tsx:392` asserts the readiness
   banner omits `things to fix`. The readiness card and its heading were fixed separately; only the
-  chart button is wrong.
+  chart button is wrong. **Answered 2026-12-16:** fixed in
+  `docs/agent/state/fix-arba-reg-badge-wording-2026-12-16.md` § *What changed* (test at
+  `pedigreeScreenModes.render.test.tsx:465`, commit `29566336e` on main).
 - **6 closed with no check, code handled:** install tap note in page flow; sample-data removal row
   affordance; offline-readiness docs count; Windows workflow `NODE_ENV` scope; marker-only
   wiped-storage card (`isMarkerOnly`); the stale `2026-12-14-herd-chips-are-filters-not-a-breakdown`
