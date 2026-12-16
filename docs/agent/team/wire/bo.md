@@ -29,16 +29,23 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Branch docs/start-page-refresh-2026-12-16 merged fresh origin/main a2bed0189; docs only; LANDED.md line; no code, test, prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree changed.
 - Do not repeat: Do not put lesson 10 on the start page until it is on main; Bea's lessons log is still absent. Checks on the merged tree: verify:agent-doc-links, verify:agent-config, audit:docs -- --check, verify:gates and verify:wire-index PASS.
 
-### 2026-12-16 06:29 CST — bo
+### 2026-12-16 07:51 CST — bo
 
-- Did: Fixed MESSY-2 from docs/agent/findings/MESSY_DATA_2026-12-16.md on branch fix/messy-2-filename-species-2026-12-16: detectSpeciesFromText no longer reads the file name (duplicate-tags.csv no longer matches Cat inside duplicate), so duplicate-tags.csv imports as Rabbit with Doe/Buck labels, keeps both DUP-7 animals and the shared-tag warning; red-first test importMessyFiles.test.ts > MESSY-2 a filename containing cat does not set the species failed with Cat then passed; findings updated with old and new, browser check at 390x844 on built preview commit 68b4e157 and two screenshots.
-- Ref: Commits 68b4e1574 (fix and test) and 7c479548c (findings and screenshots) on branch fix/messy-2-filename-species-2026-12-16; no prompt, scorecard, deploy, budget, ceiling, keep-off or AskKim/Pedigree file changed.
-- Do not repeat: origin/main is red at d7b3cb9ba (Test, Typecheck & Build), so this branch waits for a green main tip before landing through the Merge Train; MESSY-3 to MESSY-6 stay open as recorded.
+- Did: Added the shared working rules in docs/agent/rules/WORKING_TOGETHER.md: seven rules with the reason for each (reads are your own job; pre-staging; WO: for pre-staged batches in AskKim/Misc staging/<job>/; wire results and Dev chat-box prose; wake email; the exact poll list; binds bea, casey, bo and future assistants), one pointer line each in docs/agent/MEMORY_JOGGER.md and docs/agent/rules/START_AS_A_NEW_ASSISTANT.md, and docs/README.md rows for the rule page and state page docs/agent/state/shared-working-rules-2026-12-16.md; lessons 10 and 11 were read from their branches because fresh main has only lessons 1-9.
+- Ref: Branch docs/shared-working-rules-2026-12-16 on fresh origin/main b82d8f957; verify:agent-doc-links PASS, verify:agent-config PASS, audit:docs -- --check 0 findings, verify:knowledge-base PASS, verify:gates PASS, verify:wire-index PASS; docs only, no code, prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree changed.
+- Do not repeat: Shared rules live in WORKING_TOGETHER.md and the jogger and start page point to it only; the landing waits on the Merge Train and a fresh merge of origin/main.
+
 ### 2026-12-16 07:26 CST — bo
 
 - Did: Added lesson 11 'The files that go stale while I sleep are read at every poll.' at the end of docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md after lesson 9 (poll-time reading list: MEMORY_JOGGER, own wake card, wire INDEX and own wire file, ask INDEX, STATE_OF_PLAY, newest RULINGS_*.md; plus REMAINING_WORK and IDLE_WORK when looking for work and FRIEND_READY_FLOOR when closing a row) and set Last-Edited Timestamp to 2026-12-16; lesson 10 is not yet on main.
 - Ref: Branch docs/lesson-11-poll-files-2026-12-16 from fresh origin/main ac0508649; lesson 11 name only paths that exist on the fresh tree; checks on the branch: verify:agent-doc-links PASS, verify:agent-config PASS, audit:docs -- --check 0 findings, verify:gates PASS, knowledge:write no change; no other file changed.
 - Do not repeat: Lesson 11 is read at the start of each polling cycle or wake, not every turn; landing waits for a fresh origin/main tip whose checks are all successful; do not change lessons 1 to 10 and do not touch docs/decisions/decisions.json.
+
+### 2026-12-16 06:29 CST — bo
+
+- Did: Fixed MESSY-2 from docs/agent/findings/MESSY_DATA_2026-12-16.md on branch fix/messy-2-filename-species-2026-12-16: detectSpeciesFromText no longer reads the file name (duplicate-tags.csv no longer matches Cat inside duplicate), so duplicate-tags.csv imports as Rabbit with Doe/Buck labels, keeps both DUP-7 animals and the shared-tag warning; red-first test importMessyFiles.test.ts > MESSY-2 a filename containing cat does not set the species failed with Cat then passed; findings updated with old and new, browser check at 390x844 on built preview commit 68b4e157 and two screenshots.
+- Ref: Commits 68b4e1574 (fix and test) and 7c479548c (findings and screenshots) on branch fix/messy-2-filename-species-2026-12-16; no prompt, scorecard, deploy, budget, ceiling, keep-off or AskKim/Pedigree file changed.
+- Do not repeat: origin/main is red at d7b3cb9ba (Test, Typecheck & Build), so this branch waits for a green main tip before landing through the Merge Train; MESSY-3 to MESSY-6 stay open as recorded.
 
 ### 2026-12-16 07:24 CST — bo
 
