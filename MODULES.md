@@ -5,13 +5,13 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 736
+- **Total Non-Test Source Modules:** 734
 - **Reusable Framework (non-content-specific):** 81 (11.0%)
   - Engine Foundation (`src/engine/`): 43
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 16
-- **Content-Specific Modules:** 655 (89.0%)
-  - Domain Engines (`src/domain/`): 173
+- **Content-Specific Modules:** 653 (89.0%)
+  - Domain Engines (`src/domain/`): 171
   - App Composition & Configs (`src/app/`): 55
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
@@ -132,9 +132,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (655)
+## 2. Content-Specific Modules (653)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (173)
+### Domain Engines & Compatibility Facades (`src/domain/`) (171)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -203,7 +203,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/importers/csvColumnMapper.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/csvPedigreeImporter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/csvStarterTemplate.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/importers/evansPedigreeImporter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/herdBossImporter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/herdBossNormalization.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/herdBossRunState.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -213,7 +212,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/importers/kindlingCsvImport.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/pdfScanExtractor.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/pedigreeImportEngine.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/importers/pedigreeImportRouting.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/pedigreeOcrLayoutAndPreview.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/pedigreeOcrParser.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/registry.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

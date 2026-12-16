@@ -32,7 +32,6 @@ const { HIDDEN_MODULES, FORCED_ENABLED, DEFAULT_FORCED } = vi.hoisted(() => {
     'p2p-sync',
     'cloud-sync',
     'herdboss',
-    'evans-importer',
     'report-dto',
     'binder-export',
     'pedigree-cards',
@@ -41,9 +40,8 @@ const { HIDDEN_MODULES, FORCED_ENABLED, DEFAULT_FORCED } = vi.hoisted(() => {
     DEFAULT_FORCED,
     HIDDEN_MODULES: new Set<string>(),
     // Switched off in the shipped build, so this suite forces them back on to test the surfaces they
-    // add: the shared sync panel, the HerdBoss transfer bundle, the Evans .HTM import option, the
-    // JSON report export and the share card / breeder showcase cards. A hidden-id assertion does not
-    // belong in this file.
+    // add: the shared sync panel, the HerdBoss transfer bundle, the JSON report export and the share
+    // card / breeder showcase cards. A hidden-id assertion does not belong in this file.
     FORCED_ENABLED: new Set<string>(DEFAULT_FORCED),
   };
 });
@@ -366,7 +364,6 @@ describe('ImportExportHubScreen framework-module gating', () => {
     for (const moduleId of [
       'herdboss',
       'csv-importer',
-      'evans-importer',
       'csv-exporter',
       'pedigree-print',
       'pedigree-cards',
@@ -444,7 +441,7 @@ describe('ImportExportHubScreen framework-module gating', () => {
     cleanup();
 
     HIDDEN_MODULES.clear();
-    for (const moduleId of ['csv-importer', 'herdboss', 'evans-importer']) {
+    for (const moduleId of ['csv-importer', 'herdboss']) {
       HIDDEN_MODULES.add(moduleId);
     }
     renderHub({ initialSection: 'imports' });
@@ -453,7 +450,7 @@ describe('ImportExportHubScreen framework-module gating', () => {
     expect(screen.queryByText(/Offline Paper & PDF Pedigree Scanner/i)).toBeNull();
   });
 
-  it('offers one external importer per active module, HerdBoss and Evans apart from spreadsheets', () => {
+  it('offers one external importer per active module, HerdBoss apart from spreadsheets', () => {
     HIDDEN_MODULES.add('herdboss');
     renderHub({ initialSection: 'imports' });
     expect(
@@ -463,22 +460,7 @@ describe('ImportExportHubScreen framework-module gating', () => {
     ).toBeNull();
     expect(
       within(screen.getByRole('combobox', { name: /Source Platform/i })).getAllByRole('option', {
-        name: /Evans Software Pedigree/i,
-      }).length
-    ).toBe(1);
-    cleanup();
-
-    HIDDEN_MODULES.clear();
-    HIDDEN_MODULES.add('evans-importer');
-    renderHub({ initialSection: 'imports' });
-    expect(
-      within(screen.getByRole('combobox', { name: /Source Platform/i })).queryByRole('option', {
-        name: /Evans Software Pedigree/i,
-      })
-    ).toBeNull();
-    expect(
-      within(screen.getByRole('combobox', { name: /Source Platform/i })).getAllByRole('option', {
-        name: /HerdBoss/i,
+        name: /Spreadsheet & JSON/i,
       }).length
     ).toBe(1);
     cleanup();
@@ -492,6 +474,11 @@ describe('ImportExportHubScreen framework-module gating', () => {
       })
     ).toBeNull();
     // HerdBoss import keeps working without the spreadsheet importer module.
+    expect(
+      within(screen.getByRole('combobox', { name: /Source Platform/i })).getAllByRole('option', {
+        name: /HerdBoss/i,
+      }).length
+    ).toBe(1);
     expect(screen.getAllByText(/External Platform Importer/i).length).toBeGreaterThan(0);
   });
 });

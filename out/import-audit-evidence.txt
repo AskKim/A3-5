@@ -5,9 +5,7 @@ SHELF import-audit-keeper-workspace.zip — 3 animals (F-1 sire, D-1 dam, C-9 ch
 SHELF import-audit-duplicate-tag-herd.csv — 2 rows with tag C-9. Import gives 1 animal(s), warnings [].
 SHELF import-audit-keeper-csv-awkward.csv — the app's own export of 6 animals. Re-import gives 5, warnings [].
 SHELF import-audit-long-name-backup.zip — one animal, name 195 chars stored. Restore gives 140 chars, ends "AAAAAA".
-SHELF import-audit-truncated-chart.htm — a 7-animal chart cut to 60% of its bytes. Import gives 1 animal(s), warnings [].
 SHELF import-audit-csv-with-photo.zip — one CSV row and one .jpg named IMG_2043_C-9.jpg. Import gives 1 animal(s), 0 photo(s), 0 deferred, warnings [].
-SHELF import-audit-evans-no-name.htm — subject cell has an ear tag but no name. Import gives 7 animals; first name "Ear Tag: CP-1" tag "CP-1".
 SHELF import-audit-messy-herd.csv — 9 rows incl. blank name, emoji, duplicate tag, punctuation tag, three date shapes, an impossible date, an empty row, and a parent with no row. Import gives 9 animals, warnings [].
   kept: "Daisy 🌿"/"D-1"/2024-03-15 | "BLANK-1"/"BLANK-1"/2024-04-01 | "Comet"/"C-9"/2025-01-31 | "///"/"///"/(no date) | "Ghost Kit"/"GHOST-1"/(no date) | "Firestorm"/"F-1"/2023-01-31 | "Daisy"/""/(no date) | "Ghost Buck"/""/(no date) | "Ghost Doe"/""/(no date)
 SHELF import-audit-everbreed-animals.csv — Everbreed's own headers, sire and dam by name. Import gives 4 animals, warnings []; names ["Daisy 🌿","Firestorm","Comet","Daisy"].

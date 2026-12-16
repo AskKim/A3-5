@@ -46,7 +46,6 @@ export const MODULE_TALKS_TO: Readonly<Record<AppModuleId, readonly AppModuleId[
   // ── Framework: the import / export hub and its format families ──────────────────────────────
   herdboss: ['importExport'],
   'csv-importer': ['importExport'],
-  'evans-importer': ['importExport'],
   'csv-exporter': ['importExport', 'herd'],
   'pedigree-print': ['importExport', 'pedigree', 'herd'],
   'pedigree-cards': ['importExport', 'pedigree'],
@@ -65,7 +64,6 @@ export const MODULE_TALKS_TO: Readonly<Record<AppModuleId, readonly AppModuleId[
   importExport: [
     'herdboss',
     'csv-importer',
-    'evans-importer',
     'csv-exporter',
     'pedigree-print',
     'pedigree-cards',

@@ -7,25 +7,23 @@
  *
  * Central External Platform Importer Registry (`src/domain/importers/registry.ts`).
  *
- * Designed so every additional livestock/pedigree platform we add (Evans Software, Kintracs,
- * Hutch, Livestocked, CattleMax, etc.) registers cleanly in one array with zero UI rewrite.
+ * Designed so every additional livestock/pedigree platform we add (Kintracs, Hutch, Livestocked,
+ * CattleMax, etc.) registers cleanly in one array with zero UI rewrite.
  *
- * Evans `.HTM` charts and spreadsheet/JSON tables are separate entries over one shared parser, so the
- * app module registry can hide a broken or half-finished format without taking its sibling with it.
+ * HerdBoss exports and spreadsheet/JSON tables are separate entries, so the app module registry can
+ * hide one format without taking its sibling with it. An Evans `.XPEDX` reader is post-V3 work.
  */
 
 import { createGenericImporterRegistry } from '@engine/primitives/genericRegistries';
 import { HerdBossImporter } from './herdBossImporter';
 import { PlatformImporter } from './importerTypes';
 import { UniversalPedigreeImporter } from './csvPedigreeImporter';
-import { EvansPedigreeImporter } from './evansPedigreeImporter';
 
 export const PLATFORM_IMPORTERS: PlatformImporter[] = [
   HerdBossImporter,
   // The spreadsheet/JSON reader stays first: the panel opens on the platform listed first, and most
-  // keepers bring a spreadsheet. The Evans `.HTM` reader sits beside it in the same selector.
+  // keepers bring a spreadsheet.
   UniversalPedigreeImporter,
-  EvansPedigreeImporter,
   // A hidden module's reader is stubbed to `() => null` at build time, so an entry with no id is
   // dropped here; otherwise `getById` would fall back to it and hand a function back as an importer.
 ].filter((importer) => typeof importer.id === 'string');
