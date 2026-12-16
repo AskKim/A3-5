@@ -127,6 +127,9 @@ entries in 237 ms and 219 ms).
 - The background update checks still failed offline in the console (`version.json`, `status.json`,
   `build.json`), with no visible message. The tunnel's blocked Cloudflare beacon appeared only on
   online reload and is not an app fault.
+- **Slow saves were closed on 2026-12-16:** the two Run 2 saves (8–9.5 s) are fixed in
+  `docs/agent/findings/SLOW_SAVE_LOADED_STORE_2026-12-16.md` § *What changed* — same workspace
+  image, `Save Entry` 3,448 ms and `Log Rabbit Breeding` 3,237 ms.
 
 ### Screenshot files
 

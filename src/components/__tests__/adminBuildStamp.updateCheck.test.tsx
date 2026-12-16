@@ -224,6 +224,30 @@ describe('About build stamp — check for update (UPDATE-CHECK-STALE-1)', () => 
     expect(fetchMock.mock.calls[1]?.[1]).toMatchObject({ cache: 'no-store' });
   });
 
+  it('says it could not check while offline, never up to date, when the worker answers from its cache', async () => {
+    vi.stubGlobal('navigator', { onLine: false });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => jsonResponse(matchingManifest()))
+    );
+
+    render(<AdminBuildStamp />);
+
+    const stamp = await screen.findByRole('status', { name: 'Build version' });
+    await waitFor(() => {
+      expect(stamp.textContent).toContain('Could not check while offline.');
+    });
+    expect(stamp.textContent).toContain('The app is using the copy already installed.');
+    expect(stamp.textContent).toContain('Connect to the internet and check again.');
+    expect(stamp.textContent).not.toMatch(/up to date/i);
+
+    fireEvent.click(screen.getByRole('button', { name: /check for update/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /check for update/i })).toBeTruthy();
+    });
+    expect(stamp.textContent).not.toMatch(/up to date|checked just now/i);
+  });
+
   it('says Could not check, never up to date, when the manifest has no comparable build', async () => {
     vi.stubGlobal(
       'fetch',

@@ -103,7 +103,7 @@ No formatting sweep, no rename for taste, no dependency upgrade, no mass edit ac
 
 16. One cheap check that would have caught a defect found this week. Done when the check exists and fails on the old code.
 
-17. Repeat questions an agent asked that a file should have answered. Done when each question has a file, and `AGENTS.md` links it.
+17. **Done 2026-12-16.** Repeat questions an agent asked that a file should have answered. Done when each question has a file, and `AGENTS.md` links it. Proved by `docs/agent/state/repeat-questions-2026-12-16.md`: ten repeat questions from the ask files, wire and state/findings pages, each with its answering file and heading — nine were missing only a link or pointer (the wake-card shape in `docs/agent/team/wake/README.md`, wire sign-off in `docs/agent/team/WIRE_HOWTO.md` § Who signs where, ceiling re-record and number base in `docs/agent/rules/MEASURING.md`, hidden field homes in `docs/agent/rules/MODULE_FIELD_HOMES.md`, the keep-off list in `docs/agent/state/MODULE_KEEP_OFF.md`, and the job 12 roster, job 8 slow-save and job 19 ARBA badge questions answered by later fix pages), and one added a dated answer paragraph to `docs/agent/rules/MEASURING.md` (hidden modules are not cut for audit room; the 2,007 KiB dev-only weight is not a target). `AGENTS.md` §1 links the page and the standing answer files; docs only.
 
 18. One untested area given a deterministic check, with a failing case first. Done when the check fails before the fix and passes after.
 
@@ -111,7 +111,7 @@ No formatting sweep, no rename for taste, no dependency upgrade, no mass edit ac
 
 ## Disability and touch
 
-20. Screen reader on, one flow walked. Done when every control that reads as a number, a letter or nothing is named.
+20. **Done 2026-12-16.** Screen reader on, one flow walked. Done when every control that reads as a number, a letter or nothing is named. Proved by `docs/agent/findings/SCREEN_READER_FLOW_2026-12-16.md` and its 10 screenshots in `docs/agent/state/screen-reader-flow-2026-12-16/` on live preview build `e60b7ec8` (`assets/index-Ds7I8yup.js`, built 2026-12-16T10:41:54.836Z), walked at 390 × 844 on fresh `origin/main` `d4e760e19`: Species Hub → Herd → Add Rabbit → sample-before-add dialog → Add Rabbit Record (both optional panels and Breed list open) → saved `Screen Reader Walk` (`Active (12)`); 310 control occurrences, 0 number-only controls, 0 empty control names, 2 letter-only weight unit options (`g`, `kg`), 7 defects `SR-1` to `SR-7` with proposed names; docs and screenshots only.
 
 21. Tap targets and contrast at phone width. Done when every control a thumb would miss is named with its size.
 

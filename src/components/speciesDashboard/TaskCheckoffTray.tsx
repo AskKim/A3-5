@@ -160,6 +160,7 @@ export function TaskQuickCheckoff({
               type="button"
               disabled={disabled}
               onClick={onMissed}
+              aria-label={`Mark expected ${birthEventLabel.toLowerCase()} as missed or false`}
               className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-xs font-medium text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />

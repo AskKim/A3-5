@@ -215,6 +215,7 @@ export function HerdListCard({
                   <button
                     type="button"
                     onClick={() => store.setSelectedAnimalId(a.id)}
+                    aria-label={`Open ${a.name}`}
                     // `flex-wrap`: at 320px the weight column would leave the name about five
                     // characters wide, so it drops to its own line there. The row, the tap target
                     // and the badge line are unchanged.
@@ -231,7 +232,7 @@ export function HerdListCard({
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <span className={`font-display text-sm font-semibold ${sexColor}`}>
+                          <span aria-hidden="true" className={`font-display text-sm font-semibold ${sexColor}`}>
                             {(a.name || '?').charAt(0).toUpperCase()}
                           </span>
                         )}
