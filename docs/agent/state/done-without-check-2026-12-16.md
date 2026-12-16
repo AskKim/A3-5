@@ -58,10 +58,10 @@ check.* Look and record only — **no code, copy, gate, ceiling, count or keeper
 
 - `npx vitest run` on 21 focused files — 15 files / 176 tests passed, then 6 files / 104 tests
   passed (both exit 0).
-- `npx vitest run src/hooks/__tests__/pauseReportingAndHeapCeiling.test.tsx src/hooks/__tests__/persistenceFailureReporting.test.tsx` — result below.
+- `npx vitest run src/hooks/__tests__/pauseReportingAndHeapCeiling.test.tsx src/hooks/__tests__/persistenceFailureReporting.test.tsx` — PASS (2 files / 9 tests).
 - `npm run verify:contrast` — PASS (66 pairs, lowest 3.11:1).
-- `npm run audit:docs -- --check` — result below.
-- `npm run verify:gates` — result below.
+- `npm run audit:docs -- --check` — PASS (4,151 files scanned, 69 READMEs, 0 findings).
+- `npm run verify:gates` — PASS (every gate in this half is green; coverage floor not run by this command).
 
 ### Landing
 
