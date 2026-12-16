@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 06:17 CST — bo
+
+- Did: Cleared red main at 81c95cd02: updated the two stale tierA editor tests to the SR-3 accessible name 'Save this rabbit' and re-pinned the App.tsx boot-entry lock hash after the SR aria-label edit; regenerated KNOWLEDGE_BASE.md.
+- Ref: commit a904f3d74 on freebuff/a7012aa51e20e1778e91bcc3, on top of origin/main 81c95cd02; CI run 49789906352 job 153394511161.
+- Do not repeat: Coverage stays masked-red on src/components, src/app and src/utils thresholds; the three failing tests did not cause it, and no threshold was lowered.
+
 ### 2026-12-16 04:28 CST — bo
 
 - Did: Idle-work job 17 (docs only): wrote docs/agent/state/repeat-questions-2026-12-16.md with ten real repeat questions from the ask files, wire and state/findings pages, each with its answering file and heading in the asker's words — nine were answered already and got only a link or pointer (docs/agent/team/wake/README.md, docs/agent/team/WIRE_HOWTO.md, docs/agent/rules/MEASURING.md, docs/agent/rules/MODULE_FIELD_HOMES.md, docs/agent/state/MODULE_KEEP_OFF.md, plus the job 12 roster wording, job 8 slow-save and job 19 ARBA badge questions answered by later fix pages), and one added a dated answer paragraph to docs/agent/rules/MEASURING.md (no hidden-module cut for audit room; the dev-only weight named in that ask is not a target). AGENTS.md §1 now has a Repeat Questions bullet linking the page and the standing answer files, with matching prose trims so AGENTS.md stays under its size-check line; npm run regen:agent-config updated the size tables; docs/README row added; IDLE_WORK job 17 marked done with its proof line. Docs only: no code, test, screen copy, scorecard, deploy, budget, ceiling, keep-off list, AskKim/Pedigree or master-prompt change; no ceiling raised.
