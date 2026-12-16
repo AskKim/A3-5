@@ -16,7 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   logs, free-time pages, the rules:load fallback and Casey's two shared rules); one `bo` wire entry
   and this state page.
 - **What is in flight:** branch `freebuff/4effa6a4f8f0f4203f608929` merged fresh `origin/main`
-  `6cd288c4e` and resolved the `docs/README.md` row conflict (after earlier `bo.md`/`wire/INDEX.md`
+  `d2f73f963` and resolved the `docs/README.md` row conflict (after earlier `bo.md`/`wire/INDEX.md`
   conflicts were resolved keeping both sides); it is queued through the Merge Train.
 - **What waits on whom:** the Merge Train landing. Nothing waits on Kim. The daily-limit findings
   page exists only on the unlanded branch `docs/daily-model-limit-2026-12-16` (`8940c4225`), and no
@@ -35,7 +35,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 2 — FOR AI / DEVELOPERS
 
 **Branch and base.** `freebuff/4effa6a4f8f0f4203f608929`, based on fresh `origin/main` fetched
-2026-12-16 and merged fresh `origin/main` `6cd288c4e`. The docs repo rename to `AskKim/buffy` is in
+2026-12-16 and merged fresh `origin/main` `d2f73f963`. The docs repo rename to `AskKim/buffy` is in
 commit `a1df5e1c0`. The first queue attempt (`queue-1797438636762-bfe9dd1`) was quarantined on
 conflicts in `docs/README.md` and `docs/agent/MEMORY_JOGGER.md`; those conflicts are resolved on
 this merged tree and the branch is queued through the Merge Train. No plan file and no claim; direct
