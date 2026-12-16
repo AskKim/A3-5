@@ -6,7 +6,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-15
 **Author:** Casey
 **Branch:** `fix/audit-tail-2026-12-15`
-**Base:** `origin/main` at `dab4ad789bf431bb0b38ce42382a23b657e66695`, fetched fresh on 2026-12-15.
+**Base:** `origin/main` at `dab4ad789bf431bb0b38ce42382a23b657e66695`, fetched fresh on 2026-12-15;
+the branch then merged `origin/main` at `3c367f33b29d1ff6ead607cb773aaa1892fbf99b` (documentation only)
+before landing.
 
 ## PART 1 — FOR HUMANS
 
