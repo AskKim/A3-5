@@ -398,6 +398,44 @@ describe('useStorageStatus controls', () => {
     expect(setStorageStatus).toHaveBeenCalled();
   });
 
+  it('drops a storage-status refresh that settles after unmount', async () => {
+    let releaseStatus!: (value: StorageProtectionStatus) => void;
+    hoisted.checkStorageStatus.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          releaseStatus = resolve;
+        })
+    );
+    const setStorageStatus = vi.fn();
+    const { result, unmount } = renderHook(() =>
+      useStorageStatus({
+        setStorageStatus,
+        setOpfsVaultBackups: vi.fn(),
+        setRollingBackups: vi.fn(),
+        setColdStoreBundles: vi.fn(),
+        setBackupSyncStatus: vi.fn(),
+        setPruneSyncWarning: vi.fn(),
+        notify: vi.fn(),
+      })
+    );
+
+    const pending = result.current.refreshStorageStatus();
+    unmount();
+    releaseStatus({
+      supported: true,
+      persisted: false,
+      usageBytes: 0,
+      quotaBytes: 1,
+      percentUsed: 0,
+      checkedAtIso: '2026-01-01T00:00:00.000Z',
+      isNativeWrapper: false,
+      nativeContainerInfo: null,
+    });
+    await pending;
+
+    expect(setStorageStatus).not.toHaveBeenCalled();
+  });
+
   it('drops a vault and cold-store refresh that settles after unmount', async () => {
     // A store unmounted while the vault listing is in flight used to apply the late result into
     // state; in jsdom the environment can be gone by then, so React threw `window is not defined`.
