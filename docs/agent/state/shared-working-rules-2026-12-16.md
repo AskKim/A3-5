@@ -25,10 +25,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 (fetched 2026-12-16). No plan file and no claim; this is a direct docs job.
 
 **Rule page.** `docs/agent/rules/WORKING_TOGETHER.md` holds the seven shared working rules with the
-reason for each, plus the exact poll list and links. It links lessons 8, 10 and 11; the fresh tree
-has lesson 8 in `docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md`, while lessons 10 and 11 are on
-the branches `freebuff/b6331b9bc16907b3592bbfae` and `docs/lesson-11-poll-files-2026-12-16` and
-were read from there.
+reason for each, plus the exact poll list and links. It links lessons 8, 10 and 11 in
+`docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md`; lesson 8 and lesson 11 are on `main`, and lesson
+10 was read from branch `freebuff/b6331b9bc16907b3592bbfae` because it was not on `main` yet.
 
 **Pointers.** `docs/agent/MEMORY_JOGGER.md` and `docs/agent/rules/START_AS_A_NEW_ASSISTANT.md` each
 gain one short line pointing at the rule page; the rules are not copied into them.

@@ -24,6 +24,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Branch docs/shared-working-rules-2026-12-16 on fresh origin/main b82d8f957; verify:agent-doc-links PASS, verify:agent-config PASS, audit:docs -- --check 0 findings, verify:knowledge-base PASS, verify:gates PASS, verify:wire-index PASS; docs only, no code, prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree changed.
 - Do not repeat: Shared rules live in WORKING_TOGETHER.md and the jogger and start page point to it only; the landing waits on the Merge Train and a fresh merge of origin/main.
 
+### 2026-12-16 07:26 CST — bo
+
+- Did: Added lesson 11 'The files that go stale while I sleep are read at every poll.' at the end of docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md after lesson 9 (poll-time reading list: MEMORY_JOGGER, own wake card, wire INDEX and own wire file, ask INDEX, STATE_OF_PLAY, newest RULINGS_*.md; plus REMAINING_WORK and IDLE_WORK when looking for work and FRIEND_READY_FLOOR when closing a row) and set Last-Edited Timestamp to 2026-12-16; lesson 10 is not yet on main.
+- Ref: Branch docs/lesson-11-poll-files-2026-12-16 from fresh origin/main ac0508649; lesson 11 name only paths that exist on the fresh tree; checks on the branch: verify:agent-doc-links PASS, verify:agent-config PASS, audit:docs -- --check 0 findings, verify:gates PASS, knowledge:write no change; no other file changed.
+- Do not repeat: Lesson 11 is read at the start of each polling cycle or wake, not every turn; landing waits for a fresh origin/main tip whose checks are all successful; do not change lessons 1 to 10 and do not touch docs/decisions/decisions.json.
+
 ### 2026-12-16 07:24 CST — bo
 
 - Did: Asked Casey on the ask line what her notes, chats and memory hold that the shared repo lacks, which shared pages (start page, memory jogger, wake cards, lessons log, polling list) are wrong or stale, and what she sees going wrong in how the team works that nobody has written down.
