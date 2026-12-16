@@ -15,6 +15,7 @@ import type { CollectionActionsDeps } from './collectionActionDeps';
 
 import {
   buildEmptyFallbackSettings,
+  formatAnimalCountsByHerd,
 } from '../../domain/models';
 
 import {
@@ -98,7 +99,7 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
           const alertSuffix = installed.alertMessage ? ` ${installed.alertMessage}` : '';
           if (mode === 'replace') {
             notify(
-              `Restored ${installed.snapshot.animals.length} animal${installed.snapshot.animals.length === 1 ? '' : 's'} & ${installed.snapshot.animalPhotos.length} photo${installed.snapshot.animalPhotos.length === 1 ? '' : 's'} from JSON backup.${alertSuffix}`
+              `Restored ${formatAnimalCountsByHerd(installed.snapshot.animals)} & ${installed.snapshot.animalPhotos.length} photo${installed.snapshot.animalPhotos.length === 1 ? '' : 's'} from JSON backup.${alertSuffix}`
             );
           } else {
             notify(
@@ -184,7 +185,7 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
             // A one-photo or one-animal backup is common, so the sentence must not say
             // "1 animals".
             notify(
-              `Restored ${parsed.snapshot.animals.length} animal${parsed.snapshot.animals.length === 1 ? '' : 's'} & ${parsed.photosReconstructed} photo${parsed.photosReconstructed === 1 ? '' : 's'} from ${parsed.sourceFormat.toUpperCase()} backup.${alertSuffix}`
+              `Restored ${formatAnimalCountsByHerd(parsed.snapshot.animals)} & ${parsed.photosReconstructed} photo${parsed.photosReconstructed === 1 ? '' : 's'} from ${parsed.sourceFormat.toUpperCase()} backup.${alertSuffix}`
             );
           } else {
             logDiagnosticEvent({

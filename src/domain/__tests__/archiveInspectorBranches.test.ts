@@ -167,6 +167,8 @@ describe('archiveInspector — the full snapshot', () => {
 
     expect(inspection.replaceImpact).toEqual({
       currentAnimalCount: 2,
+      currentActiveAnimalCount: 2,
+      currentArchivedAnimalCount: 0,
       currentPhotoCount: 1,
       netAnimalDelta: 1,
       currentAnimalsNotInIncoming: 1,
