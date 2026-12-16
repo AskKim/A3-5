@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 15:11 CST — casey
+
+- Did: docs and proofs after 14:05: row 6 proof notes the keeper build hides the cage field so cage clearing cannot be exercised; readiness header refreshed to 2f9c2766f (133 shas, 43 state pages, 9 findings pages); CSV one-button fresh-eyes (six states, both widths) and live proof on build 2f9c2766 landed, and rows 1 and 3 point at the live walk; tag gates checked at f8333a83b (56 gates, 764 test files / 8,305 tests, bundle 2,534 B under ceiling); flaky 2B render test fixed test-only and full suite now 8,306 tests pass.
+- Ref: this landing; state pages tag-readiness-tip-refresh-2026-12-16.md, csv-review-one-button-fresh-eyes-2026-12-16.md, csv-review-one-button-live-2026-12-16.md, tag-gates-at-tip-2026-12-16.md, flaky-2b-test-2026-12-16.md; chat box rev 210; room figure on keeper build, base /.
+- Do not repeat: Do not add a known-red row for the 2B test, because that list is empty and can only shrink; do not cite the live proof without naming live build 2f9c2766.
+
 ### 2026-12-16 14:05 CST — casey
 
 - Did: docs and checks on fresh main across 2026-12-16: fresh-eyes walks for all six messy-data cases (MESSY-1 to MESSY-6) at 390 and 1280, each on a fresh local build; applied Bea's row 6 ruling to TAG_READINESS and walked it again; re-checked the 390 503 (not reproduced in two walks); reconciled older 5 and 2 calendar figures to the current 6-entry wording; checked TAG_READINESS counts against main; sent Bea's CSV review one-button ruling to a code fix.
