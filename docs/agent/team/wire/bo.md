@@ -30,6 +30,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: check commit 77f97c149, docs commit 82456ecf2, branch job-16-cheap-check, base origin/main 10664298f; verify:gates PASS.
 - Do not repeat: do not add another calendar ISO date-time unit check; the defect came from a state page, not a docs/agent/findings page, so no findings-page backfill exists unless asked.
 
+### 2026-12-16 01:50 CST — bo
+
+- Did: Finished idle job 23 (no copy or code changed): walked the production keeper build at 390 × 844 and 1280 × 900 in one seeded Rabbit workspace and recorded 23 keeper-facing pairs where one thing has two names (9 harmless, 14 misleading), grouped as same action, same field and same object named two ways, each with exact words, screen/control, source file and line, and the open choice for Kim; 34 screenshots.
+- Ref: Findings page docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-16.md; state page docs/agent/state/one-thing-two-names-2026-12-16.md; screenshots docs/agent/state/one-thing-two-names-2026-12-16/ (34 PNGs); docs/README.md rows; branch job-23-one-thing-two-names cut from red origin/main 90ff630dd (CI run 49615610669 job Test, Typecheck & Build failed; Deploy to GitHub Pages run 49616069891 job build failed); verify:agent-doc-links PASS (1671 links, 318 files, 215 fragments); verify:gates PASS; branch pushed, not landed.
+- Do not repeat: No copy or code change; every wording choice is Kim's and left open. Do not land through the Merge Train until origin/main is green; the worst three are Archived/Retired/Cull, Weight decimal lbs vs lbs/oz, and Kindling/Litter/Kits/Offspring.
+
 ### 2026-12-16 01:33 CST — bo
 
 - Did: Job 29 data dictionary page docs/agent/state/DATA_DICTIONARY_2026-12-16.md (source-checked on 10664298f): every field of all 23 SQLite tables (465 columns, schema v18), every nested JSON key, type-only fields and browser stores, with where stored, owning module, hidden-module state, and backup/restore/CSV status; flags 7 no-owner rows (SpeciesProfile.crossbreed + 4 keys, LitterWeightMilestone.notes, Animal.weanedDateIso), 300 hidden-module-owned rows, 7 stored fields dropped on restore (settings, species, task), and 3 Animal type-only fields with no SQLite column; job 11 seam show legs shown against Animal.legsCount, ShowAnimalResult.legsEarned and CareLog.showLegEarned.
