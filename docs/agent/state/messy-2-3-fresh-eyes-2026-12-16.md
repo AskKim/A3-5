@@ -16,6 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   fresh `origin/main` `76de8508c` and walked MESSY-2 (`duplicate-tags.csv`) and MESSY-3
   (`calendar-defects.ics`) at 390 × 844 and 1280 × 900. Each walk started from its own fresh
   Rabbit sample herd in a fresh browser context.
+- **2026-12-16 reconciliation:** [`messy-2-3-live-preview-2026-12-16.md`](./messy-2-3-live-preview-2026-12-16.md) now marks its older PART 1 and PART 2 MESSY-3 figures as superseded by the Follow-up section in commit `50a318279`.
 - **Build:** `npm run build` passed. `dist/build.json` read
   `entry: assets/index-DtK69-lU.js`, `appVersion: 0.1.0-alpha.3`,
   `builtAt: 2026-12-16T18:54:26.466Z`, `commit: 76de8508`, `dev: false`; entry size
