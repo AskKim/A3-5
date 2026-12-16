@@ -102,6 +102,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `1 title is not a pairing (chores, shows and notes) and stay skipped.`, `Create 0 pairings`, and
   both skipped lines remained. All six VEVENTs were accounted for: five in-window rows plus the one
   unreadable date; no entry silently disappeared.
+- **Superseded:** The older MESSY-3 figures in this PART 1 are kept as history; the Follow-up section below has the current figures.
 - **Page errors:** no page errors on either walk at either width. MESSY-2 and the extra CSV walks
   had no console errors. MESSY-3 at 1280 × 900 had no console errors. MESSY-3 at 390 × 844 logged
   two console errors: `Failed to load resource: the server responded with a status of 503 ()`; all
@@ -137,6 +138,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `The date window left out no entries. 1 entry has a date that could not be read. It was left out.`,
   `Entry with no title` on `2026-12-23`, recovered `Bred - Firestorm x Tansy` on `2026-12-24`, and
   `Created 3 breeding records. 2 entries skipped.`
+- **Superseded:** The older MESSY-3 figures in this PART 2 are kept as history; the Follow-up section below has the current figures.
 - **Screenshots (390 × 844 and 1280 × 900):**
   - [`m2-review-390.png`](../../screenshots/messy-2-3-live-2026-12-16/m2-review-390.png),
     [`m2-review-1280.png`](../../screenshots/messy-2-3-live-2026-12-16/m2-review-1280.png)
