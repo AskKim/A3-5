@@ -111,7 +111,7 @@ No formatting sweep, no rename for taste, no dependency upgrade, no mass edit ac
 
 ## Disability and touch
 
-20. Screen reader on, one flow walked. Done when every control that reads as a number, a letter or nothing is named.
+20. **Done 2026-12-16.** Screen reader on, one flow walked. Done when every control that reads as a number, a letter or nothing is named. Proved by `docs/agent/findings/SCREEN_READER_FLOW_2026-12-16.md` and its 10 screenshots in `docs/agent/state/screen-reader-flow-2026-12-16/` on live preview build `e60b7ec8` (`assets/index-Ds7I8yup.js`, built 2026-12-16T10:41:54.836Z), walked at 390 × 844 on fresh `origin/main` `d4e760e19`: Species Hub → Herd → Add Rabbit → sample-before-add dialog → Add Rabbit Record (both optional panels and Breed list open) → saved `Screen Reader Walk` (`Active (12)`); 310 control occurrences, 0 number-only controls, 0 empty control names, 2 letter-only weight unit options (`g`, `kg`), 7 defects `SR-1` to `SR-7` with proposed names; docs and screenshots only.
 
 21. Tap targets and contrast at phone width. Done when every control a thumb would miss is named with its size.
 
