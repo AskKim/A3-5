@@ -808,6 +808,28 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           },
         ],
       },
+      {
+        id: 'decision-quarantine-branch-pile',
+        title: 'Decide what to do with the failed-* quarantine branches',
+        summary:
+          'On 2026-12-16 there were 349 failed-* branches on origin: 281 already fully merged into origin/main, 68 not ancestors (62 with a unique patch not on main, 6 merge-only/patch-equivalent), and 344 distinct tips. Nothing was deleted. Four options are written up in docs/agent/findings/QUARANTINE_BRANCH_PILE_2026-12-16.md: keep as is; delete the merged ones only; delete all failed-* older than N days; or change the queue to clean up future failed attempts. Two unique-work branches have no superseding evidence found and stay untouched: failed-1797174786868-2df7169 (hands-off list gate, not on main) and failed-1797425408934-022acf1 (lesson 8 recovery-keys decision row). The 62 unique-work branches and the 6 merge-only ones must not be swept into a delete-all choice.',
+        action:
+          'Choose one of the four options. Recommendation: delete the merged ones only now (the 281 branches already fully merged into origin/main), then change the queue later to clean up future failed attempts after a short grace period. No branch is deleted, renamed or pruned until you choose.',
+        doneWhen:
+          'You choose an option and the findings page records it; until then no failed-* branch is deleted, renamed or pruned.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-16 quarantine branch pile findings; nothing was deleted.',
+        evidence: [
+          {
+            path: 'docs/agent/findings/QUARANTINE_BRANCH_PILE_2026-12-16.md',
+            contains: 'This page is facts and safe options only.',
+          },
+          {
+            path: 'scripts/merge-train.ts',
+            contains: 'function failedBranchName(queueBranch: string)',
+          },
+        ],
+      },
     ],
   },
   {
