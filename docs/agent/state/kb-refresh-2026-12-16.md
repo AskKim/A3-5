@@ -15,13 +15,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   in the morning facts (`AskKim/buffy` living docs, `AskKim/Misc` `todo/` pads and weekly recovery
   logs, free-time pages, the rules:load fallback and Casey's two shared rules); one `bo` wire entry
   and this state page.
-- **What is in flight:** branch `freebuff/4effa6a4f8f0f4203f608929` is pushed to `origin`; it is not
-  queued for landing. At decision time the newest `origin/main` tip `799aa9f99` had checks in progress,
-  not all successful (no check had failed).
-- **What waits on whom:** landing waits on a newest `origin/main` tip whose checks are all successful.
-  Nothing waits on Kim. The daily-limit findings page exists only on the unlanded branch
-  `docs/daily-model-limit-2026-12-16` (`8940c4225`), and no quarantine findings page exists yet on
-  `main` or on any remote branch; both were left alone rather than copied or invented.
+- **What is in flight:** branch `freebuff/4effa6a4f8f0f4203f608929` merged fresh `origin/main`
+  `75aa2570c` after a first queue attempt (`queue-1797438636762-bfe9dd1`) was quarantined on conflicts
+  in `docs/README.md` and `docs/agent/MEMORY_JOGGER.md`; those conflicts are resolved and the branch
+  is queued for the Merge Train again.
+- **What waits on whom:** the Merge Train landing. Nothing waits on Kim. The daily-limit findings
+  page exists only on the unlanded branch `docs/daily-model-limit-2026-12-16` (`8940c4225`), and no
+  quarantine findings page exists yet on `main` or on any remote branch; both were left alone rather
+  than copied or invented.
 - **Files touched:** `KNOWLEDGE_BASE.md`, `scripts/knowledge-base.ts`, six chapters under
   `docs/knowledge/`, `docs/README.md`, `docs/agent/MEMORY_JOGGER.md`, `docs/agent/README.md`,
   `docs/agent/rules/AGENT_READING_MAP.md`, `docs/agent/rules/START_AS_A_NEW_ASSISTANT.md`,
@@ -30,15 +31,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `docs/agent/team/MISC_BRIDGE.md`, `docs/agent/team/README.md`, `docs/archive/README.md`,
   `docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md`, this page, `docs/agent/team/LANDED.md`,
   `docs/agent/team/wire/bo.md` and `docs/agent/team/wire/INDEX.md`.
-- **Next exact step:** when the newest `origin/main` tip's checks are all successful, merge
-  `origin/main`, run the checks, queue through the Merge Train and report the landed tip.
+- **Next exact step:** confirm the branch is an ancestor of `origin/main` and report the landed tip.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
 **Branch and base.** `freebuff/4effa6a4f8f0f4203f608929`, based on fresh `origin/main` fetched
-2026-12-16 and merged fresh `origin/main` `ddfc3b6f7`; the branch is pushed to `origin`. It is not
-queued for landing: at decision time the newest `origin/main` tip `799aa9f99` had checks in progress,
-not all successful. No plan file and no claim; direct docs job.
+2026-12-16 and merged fresh `origin/main` `75aa2570c`. The docs repo rename to `AskKim/buffy` is in
+commit `a1df5e1c0`. The first queue attempt (`queue-1797438636762-bfe9dd1`) was
+quarantined on conflicts in `docs/README.md` and `docs/agent/MEMORY_JOGGER.md`, resolved on this
+merged tree and queued again. No plan file and no claim; direct docs job.
 
 **Measured facts used for the edits (all on this tree).**
 
@@ -64,6 +65,9 @@ not all successful. No plan file and no claim; direct docs job.
   true and was not changed.
 - Archive paths: the old `docs/agent/...` paths in `docs/archive/README.md` were changed to their
   current folders (`reports/`, `rules/`, and `state/` where unchanged).
+- Rename: every written docs repo path in the touched pages and rows, the state page, the LANDED
+  bullet and the existing `bo` wire entry now reads `AskKim/buffy`; no old name remains in tracked
+  files.
 - Docs hygiene: removed the duplicate `OFF_HOURS.md` row in `docs/README.md`; added the KB state
   page row; updated the `kim/` history note in the two `misc-bridge` rows; updated `MISC_BRIDGE.md`,
   `CHANNEL.md`, `START_AS_A_NEW_ASSISTANT.md`, `START_FAST.md`, `MEMORY_JOGGER.md`,
