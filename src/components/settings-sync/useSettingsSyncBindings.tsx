@@ -562,7 +562,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     });
   };
 
-  const triggerSavedFeedback = (msg = 'Workspace preferences saved successfully.') => {
+  const triggerSavedFeedback = (msg = 'Preferences saved successfully.') => {
     if (saveNoticeTimerRef.current !== null) {
       window.clearTimeout(saveNoticeTimerRef.current);
     }
@@ -619,7 +619,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
       }
       setBreederLogoDataUrl(nextUrl);
       onUpdateSettings({ breederLogoDataUrl: nextUrl }, { silent: true });
-      triggerSavedFeedback('Workspace logo uploaded and saved.');
+      triggerSavedFeedback('Logo uploaded and saved.');
     } catch (err) {
       // Reported beside the upload control, which is where the owner retries from.
       setLogoError(err instanceof Error ? err.message : 'Could not optimize logo image.');
@@ -632,7 +632,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setLogoError(null);
     setBreederLogoDataUrl('');
     onUpdateSettings({ breederLogoDataUrl: undefined }, { silent: true });
-    triggerSavedFeedback('Workspace logo removed.');
+    triggerSavedFeedback('Logo removed.');
   };
 
   const colorPickersForMode: Array<{

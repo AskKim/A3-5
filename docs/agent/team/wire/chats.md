@@ -22,6 +22,110 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-15 16:06 CST — chats (chat: freebuff/e0873527661b7a5a2f81f4ef)
+
+- Did: Fixed C8 / ANIMAL-FACTS-FAR-1 on the animal record at 390x844: Back and the two move buttons now share one 44 px top row, the phone profile card top padding and identity gaps tightened, and the header/add-photo buttons meet 44 px. On the built keeper app with the sample herd, name heading y 301 to 227 and identifying facts block y 281 to 209 (h 98 to 92), metrics y 536 to 466; red-first test in animalProfileView.render.test.tsx.
+- Ref: Landed through the merge train in this commit.
+- Do not repeat: Nothing from Kim; pending merge-train landing only.
+- Chat: freebuff/e0873527661b7a5a2f81f4ef
+
+### 2026-12-15 15:52 CST — chats (chat: privacy-and-data-map)
+
+- Did: Added public/privacy.html (privacy policy and data map) served at /A3-5/privacy.html, with quiet Privacy and data map links near the bottom of Settings and inside the About panel using the base-aware static path; added docs/PRIVACY_AND_DATA_MAP.md, its docs index row, and a red-first render test.
+- Ref: Touched public/privacy.html, src/components/SettingsAndSyncScreen.tsx, src/components/AboutModal.tsx, src/domain/routePaths.ts, vite.config.ts (privacy.html excluded from precache), docs/PRIVACY_AND_DATA_MAP.md, docs/README.md, KNOWLEDGE_BASE.md and src/components/__tests__/privacyLinks.render.test.tsx; checks planned on this tree: tsc, touched tests, verify:gates, build, verify:chunks, verify:bundle-budget, verify:hidden-omission, verify:site-identity, verify:indexability, and a 390x844 built-app look through Settings.
+- Do not repeat: Claims corrected to match the code: the Google token is kept in memory only (not stored), weather can send a place or coordinates to Open-Meteo when enabled, and cloud folder sync is hidden in this build. Kim still needs to paste the privacy URL into Google's OAuth consent screen; no live repo, deploy workflow or Google console settings were touched.
+- Chat: privacy-and-data-map
+
+### 2026-12-15 15:32 CST — chats (chat: freebuff/e4af52e3cf4f90dbb5e4a4b9)
+
+- Did: Fixed SETUP-HEADING-STACK-1 on Getting Started step 1: removed the second display heading "Name your farm" and put one plain sentence under the page heading: "Name your farm so it appears on your dashboard and printed pedigrees, and you can change it any time in Settings." Added red-first tests for the single heading and the explanation line; steps, order, fields and saving unchanged.
+- Ref: Land SETUP-HEADING-STACK-1 through the merge train; tsc, touched tests, verify:gates and build green, verify:chunks PASS; browser look at 390x844 and 1280x900.
+- Do not repeat: Nothing.
+- Chat: freebuff/e4af52e3cf4f90dbb5e4a4b9
+### 2026-12-15 15:24 CST — chats (chat: show-leg-saves-1)
+
+- Did: Edit Details now gates both Show Legs Won and Grand Champion # on the Shows module alone. Both fields are absent while Shows is hidden even with E-Legs on, and present and saving as before when Shows is on. Stored leg counts and Grand Champion numbers are untouched and stay readable on the profile; its read-only Show Legs / GC and Show Honors summary were not changed. Replaced the old shows-and-e-legs test with red-first tests for both fields hidden with Shows off and present and saving with Shows on.
+- Ref: Touched src/components/AnimalEditorModal.tsx and animalEditor.deep.render.test.tsx; keeper build at base /, no new setting, no gate or budget file changed.
+- Do not repeat: No decision needed.
+- Chat: show-leg-saves-1
+
+### 2026-12-15 15:12 CST — chats (chat: show-leg-saves-1)
+
+- Did: Follow-up on SHOW-LEG-SAVES-1: the care panel's Earned Official Show Leg button, its N legs now count, the Show Legs heading text and the Show / Leg care-log type now follow the Shows module only. With Shows hidden they are absent even when E-Legs is on; stored +1 Leg care rows stay. Added red-first tests in herdRegistry and animalProfileView for Shows hidden with E-Legs on, Shows alone on with a tap that saves, and the heading; fixed the same panel only. Audit found Show Legs Won and Grand Champion # inputs in Edit Details still show while Shows is hidden; not fixed to keep scope.
+- Ref: Touched src/components/herd/HerdCareJournal.tsx, herdRegistry.render.test.tsx, animalProfileView.render.test.tsx, FRIEND_READY_FLOOR.md and KNOWLEDGE_BASE.md; keeper build at base /, no chunk budget moved, no gate or budget file changed.
+- Do not repeat: No decision needed; AnimalEditorModal show-only fields still wait for a separate change.
+- Chat: show-leg-saves-1
+
+### 2026-12-15 14:57 CST — chats (chat: show-leg-saves-1)
+
+- Did: Reworked C10 for SHOW-LEG-SAVES-1: the care panel now has a 44 px tall Earned Official Show Leg (+1 leg) button with the current leg count beside it. A tap saves one Show / Leg entry, shows the shared ActionNotice with the new count for its 6 s minimum, refuses in the same place with the reason and 'The leg was not added.' when the animal has no breed or storage refuses, and disables while saving so a double tap adds one leg. Red-first tests cover saved, refused, missing-breed and double-tap; seen on the built app at 390x844 and 1280px with Shows and E-Legs switched on by local override.
+- Ref: Touched src/components/herd/HerdCareJournal.tsx, AnimalProfileView.tsx, HerdScreen.tsx, two render tests, KNOWLEDGE_BASE.md and FRIEND_READY_FLOOR C10; keeper build at base `/`, entry chunk stays 371 KiB, no gate or budget file changed.
+- Do not repeat: A3-5 hides Shows and E-Legs by default, so Kim should say whether this button should be visible in the keeper build; no other chat needs to touch the care panel.
+- Chat: show-leg-saves-1
+
+### 2026-12-15 14:18 CST — chats (chat: KINDLE-SHEET-STUCK-1)
+
+- Did: Fixed KINDLE-SHEET-STUCK-1 on the Update Kindling sheet: useKeyboardInset now drops --kb-inset and data-kb-open to zero on focusout when no text field has focus, even when iOS Safari leaves visualViewport at its keyboard-open height or offset, and ignores checkbox/select/date pickers; the sheet returns to its resting position instead of staying raised with a dark gap. Added the overlay home-indicator padding with the keyboard down and kept the 8px keyboard gap. Red-first tests in useKeyboardInset.test.ts failed 2 before the fix and pass after; browser looked at 390x844 on the built app with a simulated 300px keyboard going to 0 while the sheet was open, including a scroll, a tap between kit rows and the expanded kit rows; npm run verify:gates green; npm run build green.
+- Ref: Land freebuff/090225c5af3c14523e081ec9 through the merge train.
+- Do not repeat: Nothing.
+- Chat: KINDLE-SHEET-STUCK-1
+
+### 2026-12-15 14:19 CST — chats (chat: BENCH-SAVE-NEXT-1)
+
+- Did: Fixed BENCH-SAVE-NEXT-1: the Bench save notice now sits beside the Save & Next Cage button in the entry panel, reads 'Saved <animal>. Next: <animal>.' or 'Saved <animal>. Queue finished.' on the last animal, and on failure shows '<animal> was not saved. Your entries are still here.' beside the button with the draft intact; the keyboard form submit uses the same notice. Red-first tests added in benchScreenFlows.render.test.tsx.
+- Ref: Branch freebuff/6536efeca6cb74699f05d34e; focused suites 56 tests pass, npx tsc --noEmit exit 0, npm run build exit 0, browser look on built dist at 390x844 and 1280x900 with the Rabbit sample queue saved two entries and showed the placed notice in view without scrolling.
+- Do not repeat: No decision needed; nothing from Kim. The keeper build hides the Cages module so the built button reads Save & Next Animal; the cage variant uses the same notice path.
+- Chat: BENCH-SAVE-NEXT-1
+
+### 2026-12-15 14:13 CST — chats (chat: UPDATE-CHECK-STALE-1)
+
+- Did: Fixed UPDATE-CHECK-STALE-1 in the About build stamp: it compares the deployed commit and entry from a cache-busted, network-only build.json, says 'A new version is ready. Reload to update.' when newer, says 'Could not check' on a failed or unreadable check, and reloads onto a fresh address so the panel shows the deployed build id and time. Red-first tests added; tsc, touched tests, verify:gates, build, verify:chunks, verify:bundle-budget and 390/1280 browser looks passed.
+- Ref: Commit 95fcd6048, landed on main as f0d197008 (merge 113775b9b). Deploy runs 781-799 still fail at Run domain unit tests, so the dev site still serves the 12:02 build BgdWjW-J.
+- Do not repeat: The dev site has not published since 12:02 CST because the deploy workflow fails on domain unit tests; that is separate from this fix and needs the red test fixed. Kim should reload the dev app after a green deploy.
+- Chat: UPDATE-CHECK-STALE-1
+
+### 2026-12-15 13:51 CST — chats (chat: freebuff-kit-autocreate)
+
+- Did: Fixed KIT-AUTOCREATE-1 red-first: stillborn kits stay a count unless the species setting recordStillbornOffspring is on (Deceased with birth date), offered kit count is survivors/weaned never live plus stillborn, saving shows Added N kits to the herd with a Herd button and kit counts on breeding and hub pairing rows, the dialog says its rows are quick placeholders with a Herd button and spells out inherited breed and colour/variety, existing kits are kept on count changes. Added SQLite v17 species column, migration/round-trip tests, species editor checkbox; verified at 390x844 and 1280x900 on built dist.
+- Ref: Land through the merge train on green main; code+tests+KNOWLEDGE_BASE commit on freebuff/b25afab50735e7e86e3aaee1.
+- Do not repeat: Nothing from Kim; default stays off for Rabbit and other species.
+- Chat: freebuff-kit-autocreate
+
+### 2026-12-15 13:43 CST — chats (chat: PEDIGREE-PREVIEW-1)
+
+- Did: Fixed PEDIGREE-PREVIEW-1 in the Pedigree preview: opens at 4 generations by default and remembers the keeper's last chosen preview depth (3-8) in its own setting, leaving defaultGenerations and the documented floors for screen/QR/print/export unchanged; added a visible cue above the lazy branches saying how many cards are folded away, and a card legend explaining grey dashed unknown ancestors and grey faded unique ancestors; red-first tests added and existing depth-persistence pins updated.
+- Ref: Touched suites 12 files / 155 tests pass; npx tsc --noEmit exit 0; npm run verify:gates PASS 56 gates; npm run build exit 0; verify:chunks and verify:bundle-budget PASS; local Chromium look on built dist at 390x844 and 1280x900: 390 opened at 4 Gen with 15/31 cards, cue read 'More generations load on demand — 16 cards are folded away in 8 branches. Tap a + button to load them.', legend visible, choosing 6 Gen showed 112 cards folded away and reload reopened at 6 Gen, console empty.
+- Do not repeat: Nothing blocks; Kim should reload the dev app on her iPhone and re-check the pedigree preview. Port 3010 was held by another chat, so the built preview ran on 3011 with local Chromium. Scratch scripts, profile and screenshots removed; no state page.
+- Chat: PEDIGREE-PREVIEW-1
+
+### 2026-12-15 13:14 CST — chats (chat: BREED-PICKER-IOS-1)
+
+- Did: Fixed BREED-PICKER-IOS-1: the shared Breed picker on Add Rabbit Record and Bench Quick Add opens from the arrow without focusing the text box, caps at five rows with its own scroll, opens upward when it cannot fit below, stays clear of the dialog footer, keeps the list in view when a keyboard is up, and keeps typed custom-breed save and Escape. Red-first tests added; browser looked at 390x844 with a 300px simulated keyboard inset on both dialogs: five 44px rows visible, list clear of footer, arrow tap left focus off the input.
+- Ref: Lands through the Merge Train on green main; no data shape, breed list, gate or budget changed.
+- Do not repeat: Nothing blocks; Kim should re-check the arrow, the list and the footer on her iPhone Safari.
+- Chat: BREED-PICKER-IOS-1
+
+### 2026-12-15 13:03 CST — chats (chat: KINDLE-DIALOG-2)
+
+- Did: Correction to the earlier KINDLE-DIALOG-2 note after merging main: main had already used SQLite schema v15 for palpation, so this branch ships SQLITE_SCHEMA_VERSION 16 and its v15-to-v16 migration adds weaned_date_iso; a v15 fixture test proves the column is added without losing data.
+- Ref: Touched suites 8 files / 132 tests pass on the merged tree; tsc, verify:gates, preflight:lint, gen-preflight, build and verify:bundle-budget PASS. Final 390x844 look on bundle index-BeVpNFdj.js: 4 ultrasound fields 288px wide with no overlap, 24x24 checkbox in a 78px row, editable Weaning Date, no fee, no milestones.
+- Do not repeat: Landing through npm run land.
+- Chat: KINDLE-DIALOG-2
+
+### 2026-12-15 12:55 CST — chats (chat: KINDLE-DIALOG-2)
+
+- Did: Fixed KINDLE-DIALOG-2 in the Update Kindling dialog: added editable Weaning Date with a before-kindling check and stored weanedDateIso; stacked Ultrasound Confirmation fields in one column at phone width; moved Stud / Service Fee to the pairing logger and kept a stored fee when an outcome save omits it; made the herd checkbox a full-width glove-friendly row; numeric fields select their whole value on focus; confirmed Litter Weight-Gain Milestones is hidden by HIDE-GROWTH-1.
+- Ref: Touched suites 7 files / 123 tests pass; npx tsc --noEmit exit 0; npm run verify:gates PASS; preflight:lint, gen-preflight, build and verify:bundle-budget PASS; browser looked at 390x844 and 1280x900 on the built app with Ultrasound open. No state page; onboarding samples left only in the chat browser.
+- Do not repeat: Landing through the merge train; additive schema v15 column weaned_date_iso keeps existing data; Kim should reload the dev app and re-check on her iPhone Safari.
+- Chat: KINDLE-DIALOG-2
+
+### 2026-12-15 12:36 CST — chats (chat: PHOTO-ADD-NAME-1)
+
+- Did: Fixed PHOTO-ADD-NAME-1 in the animal editor photo picker: the input's live FileList was cleared while the first photo optimized, so the next photo read undefined.name and rejected unhandled after the save. The handler now snapshots the picked files before any await and catches failures with a plain photo message; the profile gallery snapshots files too and shows a plain message when a photo batch save fails while keeping the animal. Red-first tests cover multi-photo staging, a sparse animal missing breed/species/photo-list fields, and a genuine photo failure; tsc, touched tests, verify:gates, build, and a 390x844 built-app browser check passed.
+- Ref: Land freebuff/cd87086410343f32a57b58ca through the merge train on green main.
+- Do not repeat: Nothing.
+- Chat: PHOTO-ADD-NAME-1
+
 ### 2026-12-15 12:16 CST — chats (chat: freebuff/ee760e643c479f4b955b1022)
 
 - Did: Fixed BENCH-QUEUE-WORKFLOW-1: a Bench queue tap now scrolls the selected rabbit's entry panel into view, the selected row is filled sage with a Selected badge, and a sticky Working on <name> bar with a Queue button keeps the rabbit named and jumps back to the queue. The queue stays at the bottom, tap targets stay 44-56px, and the hidden-cages Animal Walkthrough Queue lane still works.

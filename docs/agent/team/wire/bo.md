@@ -24,6 +24,66 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Findings page docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-16.md; state page docs/agent/state/one-thing-two-names-2026-12-16.md; screenshots docs/agent/state/one-thing-two-names-2026-12-16/ (34 PNGs); docs/README.md rows; branch job-23-one-thing-two-names cut from red origin/main 90ff630dd (CI run 49615610669 job Test, Typecheck & Build failed; Deploy to GitHub Pages run 49616069891 job build failed); verify:agent-doc-links PASS (1671 links, 318 files, 215 fragments); verify:gates PASS; branch pushed, not landed.
 - Do not repeat: No copy or code change; every wording choice is Kim's and left open. Do not land through the Merge Train until origin/main is green; the worst three are Archived/Retired/Cull, Weight decimal lbs vs lbs/oz, and Kindling/Litter/Kits/Offspring.
 
+### 2026-12-16 01:33 CST — bo
+
+- Did: Job 29 data dictionary page docs/agent/state/DATA_DICTIONARY_2026-12-16.md (source-checked on 10664298f): every field of all 23 SQLite tables (465 columns, schema v18), every nested JSON key, type-only fields and browser stores, with where stored, owning module, hidden-module state, and backup/restore/CSV status; flags 7 no-owner rows (SpeciesProfile.crossbreed + 4 keys, LitterWeightMilestone.notes, Animal.weanedDateIso), 300 hidden-module-owned rows, 7 stored fields dropped on restore (settings, species, task), and 3 Animal type-only fields with no SQLite column; job 11 seam show legs shown against Animal.legsCount, ShowAnimalResult.legsEarned and CareLog.showLegEarned.
+- Ref: Source-checked rows against sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts, model types, syncAndExports.ts, workspaceBackupParsing.ts, the CSV writers and MODULE_STATUS; verify:field-owners PASS (37 fields: 31 read / 6 declared / 0 neither); no app code, gate, ceiling or count changed; docs/README.md row added.
+- Do not repeat: Bo/Kim decisions: owner of SpeciesProfile.crossbreed + 4 keys while HIDE-CROSSBREED-1 holds; LitterWeightMilestone.notes, Animal.weanedDateIso and ShowAnimalResult import fields; the 7 restore gaps in workspaceBackupParsing.ts; whether Animal.deletedAtIso/importShowName/importShowAward need a SQLite column.
+
+### 2026-12-16 01:28 CST — bo
+
+- Did: Cleared the red reflow gate at origin/main 10664298f: verify:reflow-browser failed with 27 title mismatches (All Species instead of each requested route at 320, 360 and 640 widths), not overflow, because first-run now holds Getting Started on every route and lands on Home after Finish setup; fixed scripts/verify-reflow-browser.ts to request the route again after setup, keeping all assertions and routes; same build then passed 30 measurements. Added docs/agent/state/reflow-red-2026-12-16.md with before/after.
+- Ref: Commit 8548193e9 on fix/reflow-red-2026-12-16; branch base 10664298f; local before exit 1 with 27 problems, after exit 0 with PASS 30 measurements; landing through Merge Train.
+- Do not repeat: Do not revert to reading the route without re-requesting it after first-run setup, and do not weaken the title or overflow assertions or drop routes from the sweep; the development in-app route still times out on seed in this sandbox and is reported as not measured.
+
+### 2026-12-16 01:19 CST — bo
+
+- Did: Copied the staged Windows work-order rebuild bundle from AskKim/Misc staging/windows-workorder-rebuild-2026-12-15 per its MANIFEST.md: replaced docs/plans/workorder-windows-installer.yaml, added docs/agent/findings/WINDOWS_SHELL_FRESH_EYES_2026-12-15.md, and made the five doc edits (docs/README.md row, Phase 1 state page truth and rebuilt-order note, START_FAST.md staging-shelf line, START_AS_A_NEW_ASSISTANT.md staging-shelf paragraph, LANDING.md cloud-push sentence). Docs only; no code, test, workflow, budget, ceiling, prompt, scorecard or deploy file touched.
+- Ref: branch docs/windows-order-rebuild-2026-12-16 at 9e1d3540c (content commit f049d571c), merged origin/main 27e64038b, landed on main in 8d08b65bd through the Merge Train queue queue-1797407946847-9e1d354; docs-only.
+- Do not repeat: Do not re-run the bundle copy or re-edit those doc lines; the work order rebuild is Bo-s from the AskKim/Misc staging shelf.
+
+### 2026-12-16 01:16 CST — bo
+
+- Did: Updated docs/agent/team/MISC_BRIDGE.md to document the AskKim/Misc bridge: what it is, the kim/ folder and staging/<job>/MANIFEST.md, the manifest row shape (exact bridge source path, exact A3-5 destination path, small edits written out), and the exact three-class rule (use for finished untested files; neutral when the chat must read the repo anyway; never for code, tests, layout, gates, locks, App.tsx, merge-train runs, deploy files, ceilings, or anything private or from a keeper); added one-sentence pointers in docs/agent/team/CHANNEL.md and docs/agent/rules/START_AS_A_NEW_ASSISTANT.md; added state page docs/agent/state/misc-bridge-2026-12-16.md; no code changed.
+- Ref: branch docs/misc-bridge-2026-12-16; commits 771346290, 0fde3de6f, 90e8a6618, aeee8df92; proof verify:agent-doc-links, audit:docs -- --check, verify:wire, verify:wire-index and verify:gates on the branch tip.
+- Do not repeat: origin/main 10664298f is red (CI workflow failure), so the branch is pushed and not landed; land through the Merge Train when main is green; no code, prompt, gate, lock, budget, ceiling or deploy file touched.
+
+### 2026-12-15 14:04 CST — bo
+
+- Did: Synced docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md with origin/main da2251dd4 (merge commit 17cfcfab2) before landing: main commit 248542b6b moved the install tap note in-flow under the header and swapped it in for the bar, so the current-words tap row, risk 2, settled-parts (b) and Part 2 now quote InstallTapNotice.tsx lines 14-19 and 31 (in-flow, no fixed z-[60]), PwaInstallBanner.tsx lines 88-90, 104, 110 and 117, and updated line numbers; no code changed.
+- Ref: chat freebuff/d0bf3f3267f641e25107b552; merged origin/main da2251dd4 into the branch (no rebase per landing rule); commit 928248f61 plus this sync commit; verify:gates and audit:docs -- --check run on the branch tip before landing.
+- Do not repeat: No wording choice changed; the three candidates and keeper-facing strings are untouched; this page only.
+
+### 2026-12-15 14:03 CST — bo
+
+- Did: Landed row 1 of idle-work job 2 (zoom reflow walk): Pedigree at 390×844 and 200% browser zoom on local production keeper build ee4666dc. Wrote docs/agent/findings/ZOOM_REFLOW_2026-12-15.md with 32 named findings rows for every clipped, colliding or off-screen control and text line (exact words, where it sits, screenshots), 69 PNGs under docs/agent/state/zoom-reflow-2026-12-15/, and a docs/README.md row; rebased on origin/main da2251dd. Rows 2 and 3 are not started; no code, gate, ceiling, count or copy changed.
+- Ref: docs/agent/findings/ZOOM_REFLOW_2026-12-15.md; 69 PNGs under docs/agent/state/zoom-reflow-2026-12-15/; landing follows via Merge Train on origin/main da2251dd
+- Do not repeat: Do not repeat row 1; rows 2 (certificate and print preview at 200%) and 3 (400% on the same screens) remain.
+
+### 2026-12-15 13:44 CST — bo
+
+- Did: Updated the stale install-hint wording options findings page from source on main 3b3ffe9e7: risk 1 now says the Android no-prompt bar is live via App.tsx:704 calling shouldShowInstallReminder and storageProtection.ts:973-980 including isAndroid = isAndroidBrowser() at line 978 (commit 279c849a5); the current-words rows and risks 2 and 3 quote the live bar lines, the candidate (b) titles from InstallTapNotice.tsx lines 13-18 through title={hint} in PwaInstallBanner.tsx lines 100, 106 and 113, the fixed tap note, the Device Setup card copy and the Settings copy; the settled-parts section records the bar line Install app on Android with iPhone keeping Share → Add to Home Screen, Kim delegated the pick and Bo's call took the full set in commit 4810bbe73; the three candidates stay unchanged and Kim decides the words.
+- Ref: chat freebuff/d0bf3f3267f641e25107b552; findings page docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md; docs-only, no code, gate, ceiling, count or keeper-facing string changed; commit to be landed through the Merge Train.
+- Do not repeat: No wording choice changed; the three candidates stay as written and keeper-facing text is untouched; this page only.
+
+### 2026-12-15 13:20 CST — bo
+
+- Did: Added seven decision-reports-* rows to src/domain/humanAttentionRegister.ts for the 2026-12-15 Reports and Economics keeper walk (findings 7-13): hidden-module report catalogue, ledger modal 4-H/FFA project-book field, mileage export failure alert, processed harvest Scheduled date, Rabbit hub card 4-H naming, generic empty Reports copy, and ProjectsTab one-organisation wording; extended humanAttentionRegisterPage.render.test.tsx to pin each row and its wording.
+- Ref: Register rows only; no defect fixed and no copy changed. Focused register test and verify:human-register green; verify:gates run before landing.
+- Do not repeat: Kim's decisions on the seven decision-reports-* rows; landing through the Merge Train.
+
+### 2026-12-15 13:15 CST — bo
+
+- Did: Idle job 7 row 1 (Tier A, look-and-record): walked only the import flow as a first-time keeper at 390x844 on the production keeper build 9f03f3e9 (base origin/main 7c8ccdfcd) in the preview browser, from an empty Rabbit workspace: Getting Started -> Import my records -> Hub 2B -> Download Starter CSV Template -> picked that downloaded file -> review -> Merge 3 Animals Into Workspace; 11 stopping points worst first with exact words, novice guess vs truth and 11 screenshots; no code, copy, gate, ceiling or count changed
+- Ref: Findings page docs/agent/findings/NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-15.md; screenshots docs/agent/state/new-keeper-first-ten-minutes-2026-12-15/ (11 PNGs at 390x844); worst: the app's own sample template imports 3 example rabbits as real Active animals with the overwrite-or-delete note truncated on screen; docs README row added; import flow only, so add/breed/weigh/print/export are not walked
+- Do not repeat: Remaining five flows of job 7 wait for other rows/chats; every copy or behaviour fix for these 11 findings waits on the owner; no code changed here
+
+### 2026-12-15 12:40 CST — bo
+
+- Did: Idle job 23 (Tier A, look-and-record): one thing, two names across the keeper build at 390x844 and 1280x900 on production build 7cbbf5dd; found 17 pairs, worst Archived (282) vs Active hides 282 retired. vs Retired · Archived (Pedigree Retained) vs Sold/Deceased/Cull; wrote findings page, 34 screenshots, docs README row; no code, gate, ceiling or count changed
+- Ref: findings page docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-15.md; screenshots docs/agent/state/one-thing-two-names-2026-12-15/ (34 PNGs at 390x844 and 1280x900); every copy choice left to the owner
+- Do not repeat: This pair sweep; no word decided, no code changed; hidden modules and unprovoked dialogs were read from source only
+
 ### 2026-12-15 11:59 CST — bo
 
 - Did: docs: added the one-place Recap rule page docs/agent/rules/RECAP.md and pointed the reading map, the new-assistant starter, the team README and the docs indexes at it and RECAP_TEMPLATE.md

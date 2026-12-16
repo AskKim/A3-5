@@ -72,8 +72,9 @@ vi.mock('../../utils/lazyRoute', async (importOriginal) => {
       label: string
     ) =>
       // The shortcuts dialog is a lazy chunk too, and this suite reads its rows, so it keeps the
-      // real component; only screen routes are stubbed.
-      label === 'Keyboard Shortcuts'
+      // real component; Settings also loads for real so the shell and the screen's own back
+      // control are counted together. Other screen routes stay stubbed.
+      label === 'Keyboard Shortcuts' || label === 'Settings'
         ? actual.lazyNamedRoute(importer, exportName, label)
         : function RouteStub() {
             return <div data-testid="route-stub" data-label={label} />;
@@ -138,8 +139,10 @@ vi.mock('../../hooks/useWorkspaceStore', async (importOriginal) => {
     snapshot,
     activeSpeciesName: speciesProfile.name,
     activeSpeciesData,
-    // The route a shortcut or deep link would have set before its module was hidden.
-    route: mocks.route,
+    // Read live so a case can set `mocks.route` before `render(<App />)` and the shell sees it.
+    get route() {
+      return mocks.route;
+    },
     setRoute: mocks.setRoute,
     pendingCalendarSync: null,
     wipedRecoveryContext: null,
@@ -153,7 +156,7 @@ vi.mock('../../hooks/useWorkspaceStore', async (importOriginal) => {
     deviceId: 'test-device',
     syncOperations: [],
     backupSyncStatus: null,
-    backupStatus: { detail: '', headline: '', showDismissibleBanner: false },
+    backupStatus: { detail: '', detailOnHub: '', headline: '', showDismissibleBanner: false },
     cloudSyncState: { circuitBreaker: { tripped: false } },
     importConflictAlert: { conflictedCount: 0, message: '', speciesNames: [] },
   };
@@ -230,6 +233,7 @@ const backupStatus: BackupStatusEvaluation = {
   showDismissibleBanner: false,
   headline: 'Changes since your last backup',
   detail: 'Four days of edits are not in an external file yet.',
+  detailOnHub: 'Four days of edits are not in an external file yet.',
   lastExportLabel: 'ZIP export',
   lastExportRelative: '4 days ago',
   latestChangeLabel: 'Yesterday',
@@ -281,6 +285,80 @@ describe('module gating in the shell', () => {
     expect(mocks.setRoute).not.toHaveBeenCalledWith(HIDDEN_MODULE_ID);
   });
 
+  it('shows the header Admin button only while admin is active, and pressing it opens Admin', () => {
+    render(<App />);
+    expect(
+      within(screen.getByRole('banner')).queryByRole('button', { name: 'Admin' })
+    ).toBeNull();
+    cleanup();
+
+    FORCED_ENABLED.add('admin');
+    try {
+      mocks.setRoute.mockClear();
+      render(<App />);
+      const admin = within(screen.getByRole('banner')).getByRole('button', { name: 'Admin' });
+      expect(admin.getAttribute('title')).toBe('Admin — modules');
+      fireEvent.click(admin);
+      expect(mocks.setRoute).toHaveBeenCalledWith('admin');
+    } finally {
+      FORCED_ENABLED.delete('admin');
+    }
+  });
+
+  it('keeps the header Admin button beside Settings as one set at 390 x 844 and 1280 x 900', () => {
+    FORCED_ENABLED.add('admin');
+    try {
+      for (const [width, height] of [
+        [390, 844],
+        [1280, 900],
+      ] as const) {
+        const originalWidth = window.innerWidth;
+        const originalHeight = window.innerHeight;
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+        Object.defineProperty(window, 'innerHeight', { configurable: true, value: height });
+        try {
+          render(<App />);
+          const header = screen.getByRole('banner');
+          const admin = within(header).getByRole('button', { name: 'Admin' });
+          const settings = within(header).getByRole('button', { name: 'Settings' });
+
+          // Immediately to the left of Settings: the next sibling in the header's right zone.
+          expect(admin.nextElementSibling).toBe(settings);
+          // Settings keeps its Tailwind outline tokens; Admin uses the shared header CSS class
+          // that carries the same 44/38 px square, radius, border, hover and transition.
+          for (const token of [
+            'rounded-xl',
+            'border border-[var(--workspace-border)]',
+            'hover:bg-[var(--workspace-subtle)]',
+            'min-h-[44px]',
+            'sm:min-h-[38px]',
+          ]) {
+            expect(settings.className).toContain(token);
+          }
+          expect(admin.className).toContain('header-admin-button');
+          expect(admin.className).toContain('p-1');
+          for (const icon of [admin.querySelector('svg'), settings.querySelector('svg')]) {
+            expect(icon?.getAttribute('class')).toContain('w-3.5 h-3.5 shrink-0');
+          }
+
+          // The rest of the header row keeps its shrink protection and single-line title.
+          const brand = within(header).getByRole('link', { name: 'The Free Pedigree Project' });
+          expect(brand.className).toContain('shrink-0');
+          expect(brand.className).toContain('whitespace-nowrap');
+          expect(header.className).toContain('flex items-center justify-between');
+          expect(settings.parentElement?.className).toContain('shrink-0');
+          expect(settings.parentElement?.className).not.toContain('flex-wrap');
+        } finally {
+          Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth });
+          Object.defineProperty(window, 'innerHeight', { configurable: true, value: originalHeight });
+          cleanup();
+        }
+      }
+    } finally {
+      FORCED_ENABLED.delete('admin');
+    }
+  });
+
   it('keeps the keyboard-hint footer on an administrative route too', () => {
     // The footer is shell chrome, not page content: it used to disappear on Settings, Import / Export
     // and four more administrative screens, so the frame changed shape between pages for no gain.
@@ -290,6 +368,27 @@ describe('module gating in the shell', () => {
     render(<App />);
 
     expect(document.querySelector('footer')).not.toBeNull();
+
+    mocks.route = HIDDEN_MODULE_ID;
+  });
+
+  it('shows exactly one back control on Settings: its own Back to All Species, never a shell Back', async () => {
+    mocks.route = 'settings';
+    render(<App />);
+
+    const back = await screen.findByRole('button', { name: 'Back to All Species' });
+    expect(back.getAttribute('data-back-control')).toBe('');
+    expect(document.querySelectorAll('[data-back-control]')).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /^Back(\s|$)/ })).toHaveLength(1);
+
+    // The shell header (the screen has its own `<header>` card, so pick the shell bar by its brand link).
+    const banner = screen.getByRole('link', { name: 'The Free Pedigree Project' }).closest('header') as HTMLElement;
+    expect(within(banner).queryByRole('button', { name: /^Back(\s|$)/ })).toBeNull();
+    // No gap where the shell Back was: the slot stays in place, labeled Settings and marked current.
+    const settings = within(banner).getByRole('button', { name: 'Settings' });
+    expect(settings.getAttribute('aria-current')).toBe('page');
+    expect(settings.textContent).toBe('Settings');
+    expect(settings.className).not.toContain('bg-[var(--workspace-sage)]');
 
     mocks.route = HIDDEN_MODULE_ID;
   });

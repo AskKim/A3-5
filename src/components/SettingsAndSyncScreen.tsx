@@ -43,9 +43,11 @@ import {
   withSpeciesCalendarCode,
 } from '../domain/calendarImportSettings';
 import { BackupInstallShortcutsSection } from './settings-sync/BackupInstallShortcutsSection';
+import { staticFileHrefFor } from '@domain/routePaths';
 
 export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
   const bindings = useSettingsSyncBindings(props);
+  const privacyHref = staticFileHrefFor('privacy.html', import.meta.env.BASE_URL || '/');
   const {
     googleTokenDraft,
     setGoogleTokenDraft,
@@ -218,7 +220,7 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
               <button
                 type="button"
                 onClick={() => onOpenImportExportHub('sync')}
-                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white text-[11px] font-semibold"
+                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold"
               >
                 Review Sync in Hub
               </button>
@@ -314,11 +316,20 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
               className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-2 hover:opacity-95 shadow-xs transition-opacity"
             >
               <Save className="w-4 h-4" aria-hidden="true" />
-              <span>Save Workspace Preferences</span>
+              <span>Save App Preferences</span>
             </button>
           </div>
         </div>
       </form>
+
+      <footer className="pt-1 text-center">
+        <a
+          href={privacyHref}
+          className="text-[11px] text-[var(--workspace-muted)] underline underline-offset-2 hover:text-[var(--workspace-ink)]"
+        >
+          Privacy and data map
+        </a>
+      </footer>
 
       {/* Custom Species Editor Modal */}
       {showCustomSpeciesModal && (

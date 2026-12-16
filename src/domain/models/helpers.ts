@@ -497,7 +497,9 @@ export function normalizeAnimalStatus(
     if (/\b(?:sold|sale|transferred|marketed)\b/.test(s)) {
       return 'Sold';
     }
-    if (/\b(?:ref|reference|ancestor|pedigree|retired|historical|external)\b/.test(s)) {
+    // Only the explicit retired word is a Retired status. Reference, ancestor, pedigree,
+    // historical and external describe where a record came from, not a keeper's status choice.
+    if (/\bretired\b/.test(s)) {
       return 'Retired';
     }
     if (/\b(?:archived|inactive|not active|non-active|gone|pet)\b/.test(s)) {
@@ -849,6 +851,7 @@ export function resolveSpeciesProfile(
     maleLabel: 'Male',
     femaleLabel: 'Female',
     offspringLabel: 'Offspring',
+    recordStillbornOffspring: false,
     exampleBreeds: [],
     milestones: [
       {
@@ -1283,6 +1286,19 @@ export function countSpeciesTestingRecords(
     judgeAssignments +
     judgeExpenses
   );
+}
+
+/**
+ * Counts the unedited sample animals for `speciesName` — the animal part of
+ * `countSpeciesTestingRecords`, so a sentence can say how many records are animals.
+ */
+export function countSpeciesTestingAnimals(
+  snapshot: WorkspaceSnapshot,
+  speciesName: string
+): number {
+  return snapshot.animals.filter(
+    (a) => isSameSpecies(a.species, speciesName) && isSampleRecordAnimal(a)
+  ).length;
 }
 
 /**

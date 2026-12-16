@@ -115,6 +115,7 @@ describe('resolveStartupLanding — a link that names a pen or a chore', () => {
   const snapshot = makeEmptySnapshot({
     speciesProfiles: [{ name: 'Sheep' } as never],
   });
+  snapshot.settings = { ...snapshot.settings, setupCompletedAt: '2026-01-01T00:00:00.000Z' };
 
   it('says the scanned animal was not found while still opening the named species herd', () => {
     const landing = resolveStartupLanding(

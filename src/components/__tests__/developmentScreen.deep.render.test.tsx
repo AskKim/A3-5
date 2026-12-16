@@ -558,7 +558,7 @@ describe('DevelopmentScreen runtime workspaces', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Seed Sample Testing Data' }));
     await waitFor(() => expect(onSeedAllSpecies).toHaveBeenCalledTimes(1));
     expect(
-      screen.getByText('Seeded sample testing animals across predefined species.')
+      await screen.findByText('Seeded sample testing animals across predefined species.')
     ).toBeTruthy();
   });
 });

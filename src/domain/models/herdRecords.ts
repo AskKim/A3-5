@@ -18,6 +18,7 @@ import type {
   CullKind,
   GenotypeAllelePair,
   OwnershipType,
+  PalpationResult,
   RufusLevel,
   ServiceFeeDirection,
   TaskCategory,
@@ -49,6 +50,8 @@ export interface Animal {
    */
   needsFixLater?: boolean;
   birthDateIso: string; // YYYY-MM-DD or ""
+  /** The day this animal was weaned, when its litter recorded one. */
+  weanedDateIso?: string; // YYYY-MM-DD or ""
   weightGrams: number;
   genotype: GenotypeAllelePair[];
   genotypeRaw: string;
@@ -232,6 +235,7 @@ export interface BreedingRecord {
   stillbornCount: number;
   fosteredCount: number;
   weanedCount: number;
+  weanedDateIso?: string; // YYYY-MM-DD or ""
   offspringCreated: boolean;
   status: BreedingStatus;
   serviceFeeCents?: number;
@@ -240,6 +244,10 @@ export interface BreedingRecord {
   ultrasoundResult?: UltrasoundResult;
   ultrasoundFetalCount?: number;
   ultrasoundProjectedDueIso?: string;
+  /** Palpation-by-feel result recorded against this pairing, if any. */
+  palpationResult?: PalpationResult;
+  /** Calendar date the palpation result was recorded (YYYY-MM-DD). */
+  palpationDateIso?: string;
   litterWeightMilestones?: LitterWeightMilestone[];
   notes: string;
   _rev?: number;
@@ -285,6 +293,8 @@ export interface CareLog {
   withdrawalDays?: number;
   withdrawalClearDateIso?: string;
   bodyConditionScore?: number;
+  /** Scale for `bodyConditionScore`: 9 for new entries; absent on old entries (read as 1–5). */
+  bodyConditionScale?: 5 | 9;
   famachaScore?: number;
   fecalEggCount?: number;
   ultrasoundResult?: UltrasoundResult;

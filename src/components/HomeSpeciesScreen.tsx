@@ -32,7 +32,7 @@ import {
   StickyNote,
   X,
 } from 'lucide-react';
-import React, { useEffect, useId, useMemo, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
 import {
   buildWithdrawalByAnimalMap,
   evaluateSpeciesActiveWithdrawalsAlert,
@@ -68,29 +68,6 @@ import type { ImportExportHubSection } from './ImportExportHubScreen';
  * later visit to an empty herd keeps its own Register button (keeper walk finding 2, 2026-12-14).
  */
 const FIRST_ANIMAL_DOOR_KEY = 'app.firstAnimalDoor.v1';
-
-const PHONE_QUERY = '(max-width: 767px)';
-
-/**
- * True below the desktop breakpoint (768 px). Home puts the species cards first on a phone, ahead
- * of the marketing block, pre-alpha note, stats strip and agenda (C17); desktop keeps its order.
- */
-function usePhoneLayout(): boolean {
-  const [isPhone, setIsPhone] = useState<boolean>(() =>
-    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-      ? window.matchMedia(PHONE_QUERY).matches
-      : false
-  );
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const query = window.matchMedia(PHONE_QUERY);
-    const onChange = (event: MediaQueryListEvent) => setIsPhone(event.matches);
-    setIsPhone(query.matches);
-    query.addEventListener?.('change', onChange);
-    return () => query.removeEventListener?.('change', onChange);
-  }, []);
-  return isPhone;
-}
 
 interface HomeSpeciesScreenProps {
   snapshot: WorkspaceSnapshot;
@@ -151,7 +128,6 @@ export function HomeSpeciesScreen({
   // The first-run prompt starts empty: a pre-filled "Copper Creek" read like the app had already
   // named the workspace for the keeper.
   const [onboardingWorkspaceName, setOnboardingWorkspaceName] = useState<string>('');
-  const isPhone = usePhoneLayout();
 
   const onboardingInputId = useId();
   const today = todayDateIso();
@@ -343,15 +319,15 @@ export function HomeSpeciesScreen({
       {/* First-Time Workspace / Farm Name Onboarding Prompt */}
       {showOnboarding && (
         <section
-          aria-label="Set Your Workspace Name"
+          aria-label="Set Your Farm Name"
           className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl p-4 sm:p-5 space-y-3"
         >
           <div className="space-y-1">
             <h2 className="font-display text-lg font-semibold">
-              Welcome — Name Your Workspace
+              Welcome — Name Your Farm
             </h2>
             <p className="text-xs text-[var(--workspace-muted)]">
-              This name appears on your workspace dashboard and printed pedigrees. You can change it
+              This name appears on your dashboard and printed pedigrees. You can change it
               anytime in Settings.
             </p>
           </div>
@@ -363,7 +339,7 @@ export function HomeSpeciesScreen({
             className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
           >
             <label htmlFor={onboardingInputId} className="sr-only">
-              Workspace Name
+              Farm / Rabbitry Name
             </label>
             <input
               id={onboardingInputId}
@@ -379,7 +355,7 @@ export function HomeSpeciesScreen({
                 className="min-h-[42px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Save Workspace Name</span>
+                <span>Save Farm Name</span>
               </button>
             </div>
           </form>
@@ -447,8 +423,8 @@ export function HomeSpeciesScreen({
         />
       )}
 
-      {/* Workspace Hero Header */}
-      <section className="space-y-3.5" style={{ order: isPhone ? 7 : 6 }}>
+      {/* Workspace Hero Header. It sits after Your Livestock on every width (C17). */}
+      <section className="space-y-3.5" style={{ order: 7 }}>
         <div className="space-y-1.5 max-w-2xl">
           <div className="space-y-0.5">
             <p className="text-xs text-[var(--workspace-muted)]">
@@ -537,9 +513,9 @@ export function HomeSpeciesScreen({
       {/* Multi-Species Week-Ahead Workspace Agenda (All Added Species) */}
       {tasksEnabled && snapshot.speciesProfiles.length > 0 && (
         <section
-          aria-label="Workspace Agenda — Next 7 Days"
+          aria-label="Week Ahead — Next 7 Days"
           className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden"
-          style={{ order: isPhone ? 8 : 7 }}
+          style={{ order: 8 }}
         >
           <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2">
             <button
@@ -550,7 +526,7 @@ export function HomeSpeciesScreen({
             >
               <CalendarDays className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               <span className="text-xs sm:text-sm font-semibold text-[var(--workspace-ink)]">
-                Workspace Agenda &mdash; Next {agendaHorizonDays} Days
+                Week Ahead &mdash; Next {agendaHorizonDays} Days
               </span>
               <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
                 {agenda.items.length === 0
@@ -708,9 +684,10 @@ export function HomeSpeciesScreen({
         </section>
       )}
 
-      {/* Reorderable Species Hub Cards Grid. On a phone this block moves ahead of the hero and
-          agenda (order 6) so the species cards stay on the first screen; desktop keeps it last. */}
-      <section className="space-y-3" style={{ order: isPhone ? 6 : 8 }}>
+      {/* Reorderable Species Hub Cards Grid. It sits ahead of the hero and agenda (order 6) on
+          every width so the keeper's own herd comes before the marketing paragraph, pre-alpha note
+          and stats strip (C17); both blocks and the strip stay on the screen below it. */}
+      <section className="space-y-3" style={{ order: 6 }}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-xl font-semibold">
             Your Livestock ({snapshot.speciesProfiles.length})

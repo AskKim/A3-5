@@ -111,6 +111,9 @@ export function ProjectsTab({
   const visibleProjectSummaries = projectSummaries.filter((summary) =>
     summary.project.organization === '4-H' ? youth4hEnabled : youthFfaEnabled
   );
+  const youthBooksLabel = [youth4hEnabled ? '4-H' : null, youthFfaEnabled ? 'FFA' : null]
+    .filter((org): org is '4-H' | 'FFA' => org !== null)
+    .join(' / ');
   const newBookOrganization = youth4hEnabled ? '4-H' : 'FFA';
 
   return (
@@ -122,10 +125,10 @@ export function ProjectsTab({
       <section className="bg-[var(--workspace-surface)] border border-dashed border-[var(--workspace-border)] rounded-2xl p-8 text-center space-y-3">
         <Award className="w-8 h-8 mx-auto text-[var(--workspace-sage)]" aria-hidden="true" />
         <h2 className="text-sm font-bold text-[var(--workspace-ink)]">
-          No 4-H or FFA Project Record Books Yet
+          No {youthBooksLabel} Project Record Books Yet
         </h2>
         <p className="text-xs text-[var(--workspace-muted)] max-w-lg mx-auto">
-          Create a youth livestock project book to track enrolled {speciesProfile.name} stock,
+          Create a {youthBooksLabel} youth livestock project book to track enrolled {speciesProfile.name} stock,
           ration &amp; feed logs, project-linked income/expenses, inventory changes, and print
           an official completion report for county fair or SAE advisor sign-off.
         </p>
@@ -141,7 +144,7 @@ export function ProjectsTab({
           className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
-          Create Youth Project Book
+          Create {youthBooksLabel} Project Book
         </button>
       </section>
     ) : (

@@ -161,8 +161,14 @@ describe('hidden module stubs', () => {
     ]);
   });
 
-  it('follows an owner: a child of a hidden module stubs nothing of its own', () => {
-    expect(hiddenBuildStubs(['admin'])).toEqual([]);
+  it('follows an owner: hiding admin stubs its header button and no child panel of its own', () => {
+    expect(hiddenBuildStubs(['admin'])).toEqual([
+      {
+        moduleId: 'admin',
+        modulePath: 'src/components/AdminHeaderButton',
+        exportName: 'AdminHeaderButton',
+      },
+    ]);
   });
 
   it('resolves a declared stub to a real file without its extension', () => {
@@ -183,13 +189,13 @@ describe('hidden module stubs', () => {
     expect(hiddenBuildStubs(HIDDEN_MODULE_IDS).map((stub) => stub.exportName)).toEqual([
       'PedigreeOcrScannerPanel',
       'HerdBossImporter',
-      // Kim, 2026-12-14: `evans-importer` is hidden until a real Evans export proves the import, so
-      // the reader leaves the shipped build with HerdBoss. Its code, tests and sample stay.
-      'EvansPedigreeImporter',
       'HealthReferenceModal',
       'BinderOptionsPanel',
       'HelpDocumentationModal',
       'HubSyncPanel',
+      // The header Admin button is a door on the shell, so the keeper build stubs it out of the
+      // entry chunk with the hidden `admin` module while the lazy Admin screen is omitted too.
+      'AdminHeaderButton',
       'CoatExplorerSandbox',
       'PairingComparisonMatrix',
       'GeneticsBreakdownSection',
@@ -290,7 +296,7 @@ describe('conditional and lazy module stubs', () => {
   });
 
   it('stubs the shared importer panel once every importer is hidden', () => {
-    expect(stubPaths(['csv-importer', 'herdboss', 'evans-importer'])).toContain(
+    expect(stubPaths(['csv-importer', 'herdboss'])).toContain(
       'src/components/ExternalImporterPanel'
     );
   });

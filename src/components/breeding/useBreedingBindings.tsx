@@ -18,12 +18,14 @@ import {
   isOverrideConfirmationValid,
   listBreedingLitterKits,
   LitterOffspringDraft,
+  survivorCountForLitter,
 } from '../../domain/animalConflicts';
 
 import {
   dueBeforeBredError,
   kindlingAfterTodayError,
   kindlingBeforeBreedingError,
+  weaningBeforeKindlingError,
 } from '../../domain/models/breedingDateRules';
 
 import { formatSystemTaskTitle } from '../../domain/calendarExport';
@@ -78,6 +80,20 @@ import { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmi
 
 import { useVirtualWindow } from '../../utils/useVirtualWindow';
 
+export interface BreedingPairingSubmitParams {
+  sire?: Animal;
+  quickSireName?: string;
+  dam?: Animal;
+  quickDamName?: string;
+  bredDateIso: string;
+  status: BreedingStatus;
+  serviceFeeCents?: number;
+  serviceFeeDirection?: ServiceFeeDirection;
+  notes: string;
+  autoScheduleChores: boolean;
+  suppressStatusMessage?: boolean;
+}
+
 export interface BreedingScreenProps {
   activeData: ActiveSpeciesData;
   settings?: WorkspaceSettings;
@@ -93,6 +109,7 @@ export interface BreedingScreenProps {
     notes: string;
     autoScheduleChores: boolean;
     suppressStatusMessage?: boolean;
+    editBreeding?: BreedingRecord;
   }) => Promise<boolean | void> | void;
   onSaveImportedBreedings?: (records: import('../../domain/models').BreedingRecord[]) => Promise<void>;
   onUpdateOutcome: (
@@ -104,6 +121,7 @@ export interface BreedingScreenProps {
       stillbornCount: number;
       fosteredCount: number;
       weanedCount: number;
+      weanedDateIso?: string;
       serviceFeeCents?: number;
       serviceFeeDirection?: ServiceFeeDirection;
       ultrasoundDateIso?: string;
@@ -113,10 +131,12 @@ export interface BreedingScreenProps {
       litterWeightMilestones?: LitterWeightMilestone[];
       notes: string;
       registerJuniorCount: number;
+      registerWeanedKitCount?: number;
       offspringDrafts?: Array<Pick<LitterOffspringDraft, 'name' | 'tattoo' | 'sex'>>;
       shiftPostBirthTasksToActualDate?: boolean;
     }
   ) => Promise<boolean | void> | void;
+  onGoToHerd?: () => void;
   onRecalculatePostBirthTasks?: (breedingId: string) => Promise<boolean | void> | void;
   onDeleteBreeding: (id: string) => void;
   preselectedGrowthAnimalIds?: string[] | null;
@@ -132,12 +152,45 @@ export interface BreedingScreenProps {
   ) => Promise<void> | void;
 }
 
+/**
+ * Explains the inheritance the litter creator already applies: breed from the dam then the sire,
+ * colour / variety from the dam then the sire.
+ */
+function describeKitInheritance(dam?: Animal, sire?: Animal, offspringLabel = 'Kit'): string {
+  const young = (offspringLabel || 'kit').trim().toLowerCase() || 'kit';
+  const damBreed = (dam?.breed || '').trim();
+  const sireBreed = (sire?.breed || '').trim();
+  const damVariety = (dam?.variety || '').trim();
+  const sireVariety = (sire?.variety || '').trim();
+  const breedPart = damBreed
+    ? `breed from the dam (${damBreed})`
+    : sireBreed
+      ? `breed from the sire (${sireBreed})`
+      : '';
+  const varietyPart = damVariety
+    ? `colour / variety from the dam (${damVariety})`
+    : sireVariety
+      ? `colour / variety from the sire (${sireVariety})`
+      : '';
+  if (breedPart && varietyPart) {
+    return `Each ${young} inherits ${breedPart} and ${varietyPart}.`;
+  }
+  if (breedPart) {
+    return `Each ${young} inherits ${breedPart}. No colour / variety is recorded on the parents yet.`;
+  }
+  if (varietyPart) {
+    return `Each ${young} inherits ${varietyPart}. No breed is recorded on the parents yet.`;
+  }
+  return `No breed or colour / variety is recorded on the parents yet — finish these on the Herd page.`;
+}
+
 export type BreedingBindings = ReturnType<typeof useBreedingBindings>;
 
 export function useBreedingBindings(props: BreedingScreenProps) {
   const {
     activeData,
     settings,
+    onGoToHerd,
     onLogBreeding,
     onUpdateOutcome,
     onRecalculatePostBirthTasks,
@@ -152,6 +205,11 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   const { speciesProfile, animals, herdById, breedings, tasks, shows } = activeData;
   const baseId = useId();
   const loggerSectionRef = useRef<HTMLElement | null>(null);
+  const [editingPairingId, setEditingPairingId] = useState<string | null>(null);
+  const editingPairing = useMemo(
+    () => (editingPairingId ? breedings.find((b) => b.id === editingPairingId) ?? null : null),
+    [breedings, editingPairingId]
+  );
   const [includeArchivedParents, setIncludeArchivedParents] = useState(false);
   const [ledgerQuery, setLedgerQuery] = useState('');
   const [ledgerStatusFilter, setLedgerStatusFilter] = useState<'all' | BreedingStatus>('all');
@@ -232,18 +290,19 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     if (sireId && !males.some((m) => m.id === sireId) && !archivedSireSelection) {
       setSireId('');
     }
-    if (males.length === 0) {
+    if (males.length === 0 && !sireId) {
       setQuickAddSire(true);
     }
     if (damId && !females.some((f) => f.id === damId) && !archivedDamSelection) {
       setDamId('');
     }
-    if (females.length === 0) {
+    if (females.length === 0 && !damId) {
       setQuickAddDam(true);
     }
   }, [males, females, sireId, damId, archivedSireSelection, archivedDamSelection]);
 
   useSpeciesReset(speciesProfile.name, () => {
+    setEditingPairingId(null);
     setSireId('');
     setDamId('');
     setQuickAddSire(males.length === 0);
@@ -271,6 +330,69 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     }
     onConsumePreselectedGrowthAnimalIds?.();
   }, [preselectedGrowthAnimalIds, herdById, females, onConsumePreselectedGrowthAnimalIds]);
+
+  const loadPairingIntoLogger = useCallback((rec: BreedingRecord) => {
+    setEditingPairingId(rec.id);
+    setQuickAddSire(false);
+    setQuickSireName('');
+    setSireId(rec.sireId);
+    setQuickAddDam(false);
+    setQuickDamName('');
+    setDamId(rec.damId);
+    setBredDateIso(rec.bredDateIso);
+    setStatus(rec.status);
+    setServiceFeeDirection(normalizeServiceFeeDirection(rec.serviceFeeDirection));
+    setServiceFeeInput(
+      rec.serviceFeeCents && rec.serviceFeeCents > 0
+        ? (rec.serviceFeeCents / 100).toFixed(2)
+        : ''
+    );
+    setNotes(rec.notes || '');
+    setAutoCascade(true);
+  }, []);
+
+  const cancelEditPairing = useCallback(() => {
+    setEditingPairingId(null);
+    setSireId('');
+    setDamId('');
+    setQuickAddSire(males.length === 0);
+    setQuickSireName('');
+    setQuickAddDam(females.length === 0);
+    setQuickDamName('');
+    setBredDateIso(todayDateIso());
+    setStatus('Bred');
+    setServiceFeeDirection('none');
+    setServiceFeeInput('');
+    setNotes('');
+    setAutoCascade(true);
+  }, [males.length, females.length]);
+
+  const consumedPreselectedBreedingRef = useRef(false);
+  useEffect(() => {
+    if (consumedPreselectedBreedingRef.current) return;
+    consumedPreselectedBreedingRef.current = true;
+    let targetId: string | null = null;
+    try {
+      targetId = window.sessionStorage.getItem('pedigree:edit-pairing');
+      if (targetId) window.sessionStorage.removeItem('pedigree:edit-pairing');
+    } catch {
+      // Blocked storage: no pairing target; the breeding page opens at the top as before.
+      targetId = null;
+    }
+    if (!targetId) return;
+    const target = breedings.find((b) => b.id === targetId);
+    if (!target) return;
+    loadPairingIntoLogger(target);
+    if (loggerSectionRef.current && typeof loggerSectionRef.current.scrollIntoView === 'function') {
+      loggerSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [breedings, loadPairingIntoLogger]);
+
+  useEffect(() => {
+    if (editingPairingId && !breedings.some((b) => b.id === editingPairingId)) {
+      setEditingPairingId(null);
+    }
+  }, [breedings, editingPairingId]);
 
   const filteredBreedings = useMemo(() => {
     const q = ledgerQuery.trim().toLowerCase();
@@ -331,11 +453,10 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   const [outStillborn, setOutStillborn] = useState('0');
   const [outFostered, setOutFostered] = useState('0');
   const [outWeaned, setOutWeaned] = useState('0');
+  const [outWeanedDateIso, setOutWeanedDateIso] = useState('');
   const [outRegisterCount, setOutRegisterCount] = useState('0');
   // On by default: a kindling of live kits should leave kits in the herd without a second number.
   const [outAddKitsToHerd, setOutAddKitsToHerd] = useState(true);
-  const [outFeeDirection, setOutFeeDirection] = useState<ServiceFeeDirection>('none');
-  const [outFeeInput, setOutFeeInput] = useState('');
   const [outUltrasoundDateIso, setOutUltrasoundDateIso] = useState('');
   const [outUltrasoundResult, setOutUltrasoundResult] = useState<UltrasoundResult>('');
   const [outUltrasoundFetalCount, setOutUltrasoundFetalCount] = useState('');
@@ -355,6 +476,13 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   const [outOverrideInput, setOutOverrideInput] = useState('');
   const [outConflictError, setOutConflictError] = useState<string | null>(null);
   const [outShiftPostBirthTasks, setOutShiftPostBirthTasks] = useState(true);
+  const [weanedKitBusyId, setWeanedKitBusyId] = useState<string | null>(null);
+  const [weanedKitsResultByBreedingId, setWeanedKitsResultByBreedingId] = useState<
+    Record<string, { added: number; existingBefore: number }>
+  >({});
+  const [kindlingKitsResultByBreedingId, setKindlingKitsResultByBreedingId] = useState<
+    Record<string, { added: number; existingBefore: number }>
+  >({});
   const breedingSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 300 });
   const recalcTasksLock = useAsyncKeyedLock();
 
@@ -381,6 +509,53 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     [editingRecord, animals]
   );
 
+  const outKitInheritance = useMemo(() => {
+    if (!editingRecord) return '';
+    const dam = herdById.get(editingRecord.damId);
+    const sire = herdById.get(editingRecord.sireId);
+    return describeKitInheritance(dam, sire, speciesProfile.offspringLabel);
+  }, [editingRecord, herdById, speciesProfile.offspringLabel]);
+
+  const addWeanedKitsToHerd = useCallback(
+    async (rec: BreedingRecord) => {
+      const existingKits = listBreedingLitterKits(rec, animals);
+      const target = Math.min(16, Math.max(0, Math.round(rec.weanedCount || 0)));
+      if (target <= existingKits.length) return;
+      setWeanedKitBusyId(rec.id);
+      try {
+        const ok = await onUpdateOutcome(rec, {
+          status: rec.status,
+          actualBirthDateIso: rec.actualBirthDateIso,
+          liveCount: rec.liveCount,
+          stillbornCount: rec.stillbornCount,
+          fosteredCount: rec.fosteredCount,
+          weanedCount: rec.weanedCount,
+          weanedDateIso: rec.weanedDateIso || '',
+          serviceFeeCents: rec.serviceFeeCents,
+          serviceFeeDirection: rec.serviceFeeDirection,
+          ultrasoundDateIso: rec.ultrasoundDateIso,
+          ultrasoundResult: rec.ultrasoundResult,
+          ultrasoundFetalCount: rec.ultrasoundFetalCount,
+          ultrasoundProjectedDueIso: rec.ultrasoundProjectedDueIso,
+          litterWeightMilestones: rec.litterWeightMilestones,
+          notes: rec.notes,
+          registerJuniorCount: 0,
+          registerWeanedKitCount: target,
+          shiftPostBirthTasksToActualDate: false,
+        });
+        if (ok !== false) {
+          setWeanedKitsResultByBreedingId((prev) => ({
+            ...prev,
+            [rec.id]: { added: target - existingKits.length, existingBefore: existingKits.length },
+          }));
+        }
+      } finally {
+        setWeanedKitBusyId(null);
+      }
+    },
+    [animals, onUpdateOutcome]
+  );
+
   const litterTattooConflicts = useMemo(() => {
     if (outOffspringDrafts.length === 0) return [];
     // The litter's own kit records are being updated, not duplicated, so they are not clashes.
@@ -399,8 +574,8 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   const hasLitterTattooConflict = litterTattooConflicts.length > 0;
   const isLitterOverrideConfirmed = isOverrideConfirmationValid(outOverrideInput);
 
-  const usingQuickSire = quickAddSire || males.length === 0;
-  const usingQuickDam = quickAddDam || females.length === 0;
+  const usingQuickSire = quickAddSire || (males.length === 0 && !sireId);
+  const usingQuickDam = quickAddDam || (females.length === 0 && !damId);
 
   const selectedSire = !usingQuickSire && sireId ? herdById.get(sireId) : undefined;
   const selectedDam = !usingQuickDam && damId ? herdById.get(damId) : undefined;
@@ -473,7 +648,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
       damName: effectiveDam.name,
       bredDateIso,
       expectedDueDateIso: addDaysIso(bredDateIso, effectiveProfile.gestationDays),
-      actualBirthDateIso: '',
+      actualBirthDateIso: editingPairing?.actualBirthDateIso ?? '',
       projectedCoiPercent: coiAnalysis?.coiPercent ?? 0,
       liveCount: 0,
       stillbornCount: 0,
@@ -503,6 +678,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     coiAnalysis,
     status,
     settings,
+    editingPairing,
   ]);
 
   const stalePostBirthByBreedingId = useMemo(() => {
@@ -568,7 +744,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     if (!canSubmitBreeding) return null;
     let result: boolean | null = null;
     await breedingSubmitLock.runLocked(async () => {
-      const ok = await onLogBreeding({
+      const params: BreedingPairingSubmitParams = {
         sire: usingQuickSire ? undefined : selectedSire,
         quickSireName: usingQuickSire ? quickSireName.trim() : undefined,
         dam: usingQuickDam ? undefined : selectedDam,
@@ -580,7 +756,13 @@ export function useBreedingBindings(props: BreedingScreenProps) {
         notes,
         autoScheduleChores: autoCascade,
         suppressStatusMessage: true,
-      });
+      };
+      if (editingPairing) {
+        const updated = await onLogBreeding({ ...params, editBreeding: editingPairing });
+        result = updated === false ? false : true;
+        return;
+      }
+      const ok = await onLogBreeding(params);
       if (ok === false) {
         result = false;
         return;
@@ -601,6 +783,44 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     return result;
   };
 
+  const buildLitterDraftRows = (
+    rec: BreedingRecord,
+    rawValue: string,
+    prev: LitterOffspringDraft[],
+    existingKits: Animal[]
+  ): LitterOffspringDraft[] => {
+    const parsed = Math.min(16, Math.max(0, Math.round(Number(rawValue) || 0)));
+    if (parsed === 0) return [];
+    const dam = herdById.get(rec.damId);
+    const tatPrefix = (dam?.tattoo || speciesProfile.name.slice(0, 3).toUpperCase()).slice(0, 6);
+    const next: LitterOffspringDraft[] = [];
+    for (let i = 1; i <= parsed; i++) {
+      const existingRow = prev[i - 1];
+      const savedKit = existingKits[i - 1];
+      if (existingRow) {
+        next.push({ ...existingRow, index: i - 1 });
+      } else if (savedKit) {
+        next.push({
+          index: i - 1,
+          name: savedKit.name,
+          tattoo: savedKit.tattoo,
+          sex: savedKit.sex,
+        });
+      } else {
+        next.push({
+          index: i - 1,
+          name: applyAnimalNamePrefix(
+            `${rec.damName} ${speciesProfile.offspringLabel} #${i}`,
+            speciesProfile.defaultAnimalPrefix
+          ),
+          tattoo: `${tatPrefix}-K${i}`,
+          sex: i % 2 === 0 ? 'Male' : 'Female',
+        });
+      }
+    }
+    return next;
+  };
+
   const openOutcomeModal = (rec: BreedingRecord) => {
     setEditingRecord(rec);
     setOutStatus(rec.status === 'Bred' || rec.status === 'Palpated Positive' ? 'Born' : rec.status);
@@ -610,13 +830,10 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     setOutStillborn(String(rec.stillbornCount || 0));
     setOutFostered(String(rec.fosteredCount || 0));
     setOutWeaned(String(rec.weanedCount || 0));
+    setOutWeanedDateIso(rec.weanedDateIso || '');
     const existingKits = listBreedingLitterKits(rec, animals);
-    setOutRegisterCount(existingKits.length > 0 ? String(existingKits.length) : '0');
-    const feeDir = normalizeServiceFeeDirection(rec.serviceFeeDirection);
-    setOutFeeDirection(feeDir);
-    setOutFeeInput(
-      rec.serviceFeeCents && rec.serviceFeeCents > 0 ? (rec.serviceFeeCents / 100).toFixed(2) : ''
-    );
+    const offeredKits = survivorCountForLitter(rec.liveCount, rec.weanedCount);
+    setOutRegisterCount(String(offeredKits));
     setOutUltrasoundDateIso(rec.ultrasoundDateIso || '');
     setOutUltrasoundResult(normalizeUltrasoundResult(rec.ultrasoundResult));
     setOutUltrasoundFetalCount(
@@ -639,30 +856,42 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     );
     setOutNotes(rec.notes || '');
     setOutAddKitsToHerd(true);
-    // A kindled litter reopens with its own kit records already in the review rows.
-    setOutOffspringDrafts(
-      existingKits.map((kit, idx) => ({
-        index: idx,
-        name: kit.name,
-        tattoo: kit.tattoo,
-        sex: kit.sex,
-      }))
-    );
+    // A kindled litter reopens with its own kit records already in the review rows, plus blank rows
+    // for any kits the survivors need that do not exist yet.
+    setOutOffspringDrafts(buildLitterDraftRows(rec, String(offeredKits), [], existingKits));
     setOutOverrideInput('');
     setOutConflictError(null);
     setOutShiftPostBirthTasks(true);
   };
 
-  /** Live-born input that also keeps the kit records in step with the count while the box is on. */
+  /** Live-born input that also keeps the kit records in step with the survivor count. */
   const syncOutLiveAndDrafts = (rawValue: string) => {
     setOutLive(rawValue);
-    if (outAddKitsToHerd) syncOffspringDraftCount(rawValue);
+    if (outAddKitsToHerd) {
+      syncOffspringDraftCount(
+        String(survivorCountForLitter(Number(rawValue) || 0, Number(outWeaned) || 0))
+      );
+    }
   };
 
-  /** The checkbox: on means as many kit records as live kits; off keeps the counts only. */
+  /** Weaned input: once entered it names the survivors, so the offered kits follow it. */
+  const syncOutWeanedAndDrafts = (rawValue: string) => {
+    setOutWeaned(rawValue);
+    if (outAddKitsToHerd) {
+      syncOffspringDraftCount(
+        String(survivorCountForLitter(Number(outLive) || 0, Number(rawValue) || 0))
+      );
+    }
+  };
+
+  /** The checkbox: on offers one kit per survivor; off keeps the counts only. */
   const setAddKitsToHerd = (next: boolean) => {
     setOutAddKitsToHerd(next);
-    syncOffspringDraftCount(next ? outLive : '0');
+    syncOffspringDraftCount(
+      next
+        ? String(survivorCountForLitter(Number(outLive) || 0, Number(outWeaned) || 0))
+        : '0'
+    );
   };
 
   const syncOffspringDraftCount = (rawValue: string) => {
@@ -674,37 +903,10 @@ export function useBreedingBindings(props: BreedingScreenProps) {
       setOutOverrideInput('');
       return;
     }
-    const dam = herdById.get(editingRecord.damId);
-    const tatPrefix = (dam?.tattoo || speciesProfile.name.slice(0, 3).toUpperCase()).slice(0, 6);
     const existingKits = listBreedingLitterKits(editingRecord, animals);
-    setOutOffspringDrafts((prev) => {
-      const next: LitterOffspringDraft[] = [];
-      for (let i = 1; i <= parsed; i++) {
-        const existingRow = prev[i - 1];
-        const savedKit = existingKits[i - 1];
-        if (existingRow) {
-          next.push({ ...existingRow, index: i - 1 });
-        } else if (savedKit) {
-          next.push({
-            index: i - 1,
-            name: savedKit.name,
-            tattoo: savedKit.tattoo,
-            sex: savedKit.sex,
-          });
-        } else {
-          next.push({
-            index: i - 1,
-            name: applyAnimalNamePrefix(
-              `${editingRecord.damName} ${speciesProfile.offspringLabel} #${i}`,
-              speciesProfile.defaultAnimalPrefix
-            ),
-            tattoo: `${tatPrefix}-K${i}`,
-            sex: i % 2 === 0 ? 'Male' : 'Female',
-          });
-        }
-      }
-      return next;
-    });
+    setOutOffspringDrafts((prev) =>
+      buildLitterDraftRows(editingRecord, rawValue, prev, existingKits)
+    );
   };
 
   const submitOutcome = async (e: React.FormEvent) => {
@@ -745,11 +947,19 @@ export function useBreedingBindings(props: BreedingScreenProps) {
       setOutConflictError(projectedDueError);
       return;
     }
+    const weaningDateError = weaningBeforeKindlingError(outBirthIso, outWeanedDateIso);
+    if (weaningDateError) {
+      setOutConflictError(weaningDateError);
+      return;
+    }
     await outcomeSubmitLock.runLocked(async () => {
-      // The ticked box means one animal per live kit. The register field is a display of that
-      // count, so it can no longer say 0 while the box is on and leave a saved litter empty.
-      const liveKits = Math.min(16, Math.max(0, Math.round(Number(outLive) || 0)));
-      const regCount = outAddKitsToHerd ? liveKits : 0;
+      // The ticked box means one animal per survivor (weaned count when entered, otherwise live).
+      // Stillborn young never become animals here unless the species setting opts in on the store side.
+      const survivorKits = Math.min(
+        16,
+        survivorCountForLitter(Number(outLive) || 0, Number(outWeaned) || 0)
+      );
+      const regCount = outAddKitsToHerd ? survivorKits : 0;
       const normalizedOutMilestones: LitterWeightMilestone[] = outMilestones
         .map((row): LitterWeightMilestone | null => {
           const ageDays = Number(row.ageDaysInput);
@@ -786,8 +996,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
         stillbornCount: Math.max(0, Number(outStillborn) || 0),
         fosteredCount: Number(outFostered) || 0,
         weanedCount: Math.max(0, Number(outWeaned) || 0),
-        serviceFeeDirection: outFeeDirection,
-        serviceFeeCents: outFeeDirection === 'none' ? 0 : parseMoneyToCents(outFeeInput),
+        weanedDateIso: outWeanedDateIso,
         ultrasoundDateIso: outUltrasoundDateIso,
         ultrasoundResult: outUltrasoundResult,
         ultrasoundFetalCount: Math.max(0, Math.round(Number(outUltrasoundFetalCount) || 0)),
@@ -810,7 +1019,16 @@ export function useBreedingBindings(props: BreedingScreenProps) {
         );
         return;
       }
+      const addedKits = Math.max(0, regCount - existingLitterKitCount);
+      const savedBreedingId = editingRecord.id;
+      const existingBefore = existingLitterKitCount;
       setEditingRecord(null);
+      if (addedKits > 0) {
+        setKindlingKitsResultByBreedingId((prev) => ({
+          ...prev,
+          [savedBreedingId]: { added: addedKits, existingBefore },
+        }));
+      }
     });
   };
 
@@ -829,6 +1047,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
 
   return {
     activeData,
+    addWeanedKitsToHerd,
     animals,
     archivedCount,
     autoCascade,
@@ -843,6 +1062,9 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     coiAnalysis,
     damId,
     damProvenance,
+    cancelEditPairing,
+    editingPairing,
+    editingPairingId,
     editingRecord,
     effectiveWeightUnit,
     females,
@@ -854,6 +1076,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     herdById,
     idLabels,
     includeArchivedParents,
+    kindlingKitsResultByBreedingId,
     ledgerQuery,
     ledgerStatusFilter,
     litterTattooConflicts,
@@ -862,6 +1085,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     notes,
     onConsumePreselectedGrowthAnimalIds,
     onDeleteBreeding,
+    onGoToHerd,
     onLogBreeding,
     onRecalculatePostBirthTasks,
     onSaveImportedBreedings,
@@ -873,9 +1097,8 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     setAddKitsToHerd,
     outBirthIso,
     outExistingLitterKitCount: existingLitterKitCount,
+    outKitInheritance,
     outConflictError,
-    outFeeDirection,
-    outFeeInput,
     outFostered,
     outLive,
     outMilestones,
@@ -891,6 +1114,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     outUltrasoundProjectedDueIso,
     outUltrasoundResult,
     outWeaned,
+    outWeanedDateIso,
     outcomeDialogRef,
     outcomeMissedCleanupCount,
     outcomeStalePostBirth,
@@ -918,8 +1142,6 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     setNotes,
     setOutBirthIso,
     setOutConflictError,
-    setOutFeeDirection,
-    setOutFeeInput,
     setOutFostered,
     setOutLive: syncOutLiveAndDrafts,
     setOutMilestones,
@@ -933,7 +1155,8 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     setOutUltrasoundFetalCount,
     setOutUltrasoundProjectedDueIso,
     setOutUltrasoundResult,
-    setOutWeaned,
+    setOutWeaned: syncOutWeanedAndDrafts,
+    setOutWeanedDateIso,
     setPendingDeleteBreedingId,
     setQuickAddDam,
     setQuickAddSire,
@@ -957,6 +1180,8 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     tasks,
     usingQuickDam,
     usingQuickSire,
+    weanedKitBusyId,
+    weanedKitsResultByBreedingId,
     weightInputMeta,
     windowedBreedings,
   };

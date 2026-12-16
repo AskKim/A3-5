@@ -56,7 +56,6 @@
 export const FRAMEWORK_MODULE_IDS = [
   'herdboss',
   'csv-importer',
-  'evans-importer',
   'csv-exporter',
   'pedigree-print',
   'pedigree-cards',
@@ -141,11 +140,6 @@ export type AppModuleStatus = 'active' | 'hidden';
 export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Object.freeze({
   herdboss: 'hidden',
   'csv-importer': 'active',
-  // Kim, 2026-12-14: at V3 the keeper build must not offer an import we cannot prove, and no real
-  // Evans export has been run through this reader yet. The Evans import returns after V3, when a real
-  // export proves it (`docs/agent/team/STATE_OF_PLAY.md`). The reader, its tests and its sample stay
-  // in the tree; only the word changes.
-  'evans-importer': 'hidden',
   'csv-exporter': 'active',
   'pedigree-print': 'active',
   'pedigree-cards': 'hidden',
@@ -323,26 +317,18 @@ export const MODULE_BUILD_STUBS: Readonly<
       exportName: 'HerdBossImporter',
     },
   ],
-  // The importer panel is one mount for three formats; it leaves only when no importer is left, or
-  // hiding the spreadsheet reader alone would take HerdBoss and Evans with it. The second row is the
-  // reader itself: the spreadsheet/JSON half of the pedigree parser lives in its own module, so this
-  // id can drop it without the Evans half.
+  // The importer panel is one mount for both remaining formats; it leaves only when no importer is
+  // left, so hiding the spreadsheet reader alone does not take HerdBoss with it. The second row is
+  // the spreadsheet/JSON reader itself, owned by this id alone.
   'csv-importer': [
     {
       modulePath: 'src/components/ExternalImporterPanel',
       exportName: 'ExternalImporterPanel',
-      whenAllHidden: ['herdboss', 'evans-importer'],
+      whenAllHidden: ['herdboss'],
     },
     {
       modulePath: 'src/domain/importers/csvPedigreeImporter',
       exportName: 'UniversalPedigreeImporter',
-    },
-  ],
-  // The other half of the same parser: the Evans `.HTM` chart reader, owned by this id alone.
-  'evans-importer': [
-    {
-      modulePath: 'src/domain/importers/evansPedigreeImporter',
-      exportName: 'EvansPedigreeImporter',
     },
   ],
   // Likewise the exporters section renders every format from one shared registry.
@@ -407,6 +393,14 @@ export const MODULE_BUILD_STUBS: Readonly<
 export const MODULE_MOUNTED_PANELS: Readonly<
   Partial<Record<AppModuleId, readonly HiddenBuildStubSpec[]>>
 > = Object.freeze({
+  // The header's Admin button is a door on a staying screen (the shell), so it leaves the keeper
+  // build and the entry chunk with the `admin` module; the lazy Admin screen is omitted separately.
+  admin: [
+    {
+      modulePath: 'src/components/AdminHeaderButton',
+      exportName: 'AdminHeaderButton',
+    },
+  ],
   genetics: [
     {
       modulePath: 'src/components/CoatExplorerSandbox',

@@ -14,7 +14,6 @@
  */
 
 import {
-  ArrowLeft,
   Bold,
   BookOpen,
   Calendar,
@@ -32,6 +31,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
+import { BackControl } from './BackControl';
 import { formatReadableDate, SpeciesProfile, todayDateIso } from '../domain/models';
 import {
   applyMemoFormatAction,
@@ -53,6 +53,7 @@ interface SpeciesMemoScreenProps {
   ) => Promise<void> | void;
   onBackToHub: () => void;
   onOpenJournal?: () => void;
+  onOpenBackupHub?: () => void;
 }
 
 function renderInlineTokens(tokens: MemoInlineToken[]) {
@@ -80,6 +81,7 @@ export function SpeciesMemoScreen({
   onSaveMemo,
   onBackToHub,
   onOpenJournal,
+  onOpenBackupHub,
 }: SpeciesMemoScreenProps) {
   const persistedMemo = sanitizeSpeciesMemo(speciesProfile.memoText ?? '');
   const [draft, setDraft] = useState<string>(persistedMemo);
@@ -212,17 +214,13 @@ export function SpeciesMemoScreen({
       <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1 min-w-0">
-            <button
-              type="button"
-              onClick={() => {
+            <BackControl
+              place={`${speciesProfile.name} Hub`}
+              onBack={() => {
                 flushSaveNow(true);
                 onBackToHub();
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] transition-colors min-h-[24px] px-1 -mx-1"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              Back to {speciesProfile.name} Hub
-            </button>
+            />
             <h1
               id="page-title"
               className="font-display text-2xl sm:text-3xl font-semibold tracking-tight"
@@ -548,10 +546,31 @@ export function SpeciesMemoScreen({
         </div>
       </section>
 
-      <aside className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)]/70 px-4 py-3 flex items-start gap-2.5 text-xs text-[var(--workspace-muted)]">
+      <aside className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)]/70 px-4 py-2.5 flex items-start gap-2.5 text-xs text-[var(--workspace-muted)]">
         <Info className="w-4 h-4 shrink-0 mt-0.5 text-[var(--workspace-muted)]" aria-hidden="true" />
-        <p className="leading-relaxed">Included in your backups.</p>
+        <p className="leading-relaxed line-clamp-2">
+          Notes are saved on this device. Keep your own backup copy
+          {onOpenBackupHub ? (
+            <>
+              {': '}
+              <button
+                type="button"
+                onClick={() => {
+                  flushSaveNow(true);
+                  onOpenBackupHub();
+                }}
+                className="font-semibold text-[var(--workspace-sage)] underline underline-offset-2 hover:opacity-80"
+              >
+                Open Backup Hub
+              </button>
+              .
+            </>
+          ) : (
+            '.'
+          )}
+        </p>
       </aside>
+
     </div>
   );
 }

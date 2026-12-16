@@ -61,7 +61,7 @@ export const NON_SPECIES_ROUTES = new Set<WorkspaceRoute>([
  */
 export const ROUTE_TITLES: Readonly<Record<WorkspaceRoute, string>> = {
   home: 'All Species',
-  dashboard: 'Species Workspace Hub',
+  dashboard: 'Species Hub',
   herd: 'Herd',
   bench: 'Bench Mode',
   breeding: 'Breeding',
@@ -104,19 +104,29 @@ export const SHELL_HEADING_ROUTES: ReadonlySet<WorkspaceRoute> = new Set<Workspa
 /**
  * Which screen the first-run wizard owns.
  *
- * DEFECT "WIZARD SWALLOWS DEEP LINKS": the shell used to mount `GettingStartedScreen` on every route
- * but Import/Export until a workspace existed, so `/herd/`, `/breeding/` and every other deep link
- * opened on "Welcome to The Free Pedigree Project" and the visitor never saw the page asked for. The
- * wizard lives at the root now; every other route renders its own screen and heading and shows
- * `EmptyWorkspaceNotice`. Kept beside the route vocabulary — not in a module of its own — so the
- * workspaceStore module count stays where the knowledge base says it is.
+ * First run holds every screen. Until setup is finished, the shell lands on Home and mounts
+ * `GettingStartedScreen`, whatever route was open — including a reload straight onto `/breeding/`,
+ * `/herd/` or `/pedigree/`. One rule decides this; screens do not add their own first-run checks.
+ * Kept beside the route vocabulary — not in a module of its own — so the workspaceStore module
+ * count stays where the knowledge base says it is.
  */
 export const FIRST_RUN_WIZARD_ROUTE: WorkspaceRoute = 'home';
 
-/** True only on the landing page while the workspace still needs its first run. */
+/** True on every route while the workspace still needs its first run. */
 export function shouldShowFirstRunWizard(
-  route: WorkspaceRoute,
+  _route: WorkspaceRoute,
   needsGettingStarted: boolean
 ): boolean {
-  return needsGettingStarted && route === FIRST_RUN_WIZARD_ROUTE;
+  return needsGettingStarted;
+}
+
+/**
+ * The landing route for a start-up snapshot: Home while first run is unfinished, otherwise the
+ * route the launch asked for. Uses the same rule as the shell so boot and render cannot disagree.
+ */
+export function firstRunLandingRoute(
+  route: WorkspaceRoute,
+  needsGettingStarted: boolean
+): WorkspaceRoute {
+  return shouldShowFirstRunWizard(route, needsGettingStarted) ? FIRST_RUN_WIZARD_ROUTE : route;
 }

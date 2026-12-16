@@ -337,7 +337,11 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
           // and says so, and the weights a spreadsheet stores on the animals get their own number.
           const gained = countPlatformImportGained(currentSnapshot, finalSnapshot);
           notify(
-            `${describePlatformImportComplete(preview.platformName, gained)}${photoSummary}${newSpSummary}.${removedSampleNote}${
+            `${describePlatformImportComplete(
+              preview.platformName,
+              gained,
+              preview.matchedExistingAnimalsCount
+            )}${photoSummary}${newSpSummary}.${removedSampleNote}${
               warningNote && ` ${warningNote}`
             }${
               flagRes.alertMessage ? ` ${flagRes.alertMessage}` : ''
@@ -348,6 +352,7 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
             animalCount: gained.animals,
             weightCount: gained.weights,
             recordCount: countPlatformImportAddedRecords(currentSnapshot, finalSnapshot),
+            sampleRemovedNote: removedSampleNote,
           };
         } catch (err) {
           reportPersistenceFailure(`import ${preview.platformName} data`, err);

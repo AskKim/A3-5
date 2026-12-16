@@ -16,7 +16,6 @@
 import {
   AlertTriangle,
   Archive,
-  ArrowLeft,
   Check,
   CheckCircle2,
   ChevronLeft,
@@ -37,6 +36,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { BackControl } from './BackControl';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import {
   buildWithdrawalByAnimalMap,
@@ -75,6 +75,7 @@ import { useActionNotice } from '../utils/useActionNotice';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
 import { ActionNotice } from './ActionNotice';
 import { BenchQuickAddModal } from './bench/BenchQuickAddModal';
+import { OLD_BODY_CONDITION_NOTE } from '../domain/bodyConditionScale';
 import { listHerdBreeds } from './herd/herdSelectors';
 
 interface BenchScreenProps {
@@ -430,8 +431,14 @@ export function BenchScreen({
       loggedAnimalIds: projectedLoggedIds,
       preferUnlogged: true,
     });
-    const nextTargetAnimalId =
-      queue.length > 1 && nextIndex !== currentIndex ? queue[nextIndex]?.animal.id ?? null : null;
+    const queueFinishedAfterSave = queue.every((row) =>
+      projectedLoggedIds.has(row.animal.id)
+    );
+    const nextTargetAnimal =
+      !queueFinishedAfterSave && queue.length > 1 && nextIndex !== currentIndex
+        ? queue[nextIndex] ?? null
+        : null;
+    const nextTargetAnimalId = nextTargetAnimal?.animal.id ?? null;
 
     const draft: BenchBatchEntryDraft = {
       animalId: currentAnimalId,
@@ -448,7 +455,7 @@ export function BenchScreen({
     if (!result) return;
     if (!result.ok) {
       actionNotice.showError(
-        `Could not save the Bench entry for ${currentAnimalName}. Nothing was logged.`
+        `Could not save ${currentAnimalName}. ${currentAnimalName} was not saved. Your entries are still here.`
       );
       return;
     }
@@ -458,17 +465,15 @@ export function BenchScreen({
       const merged = Array.from(new Set([...existing, ...result.summary]));
       return { ...prev, [currentAnimalId]: merged };
     });
-    const summaryText =
-      result.summary.length > 0
-        ? result.summary
-            .map((part) =>
-              part === 'Weight' && draft.weightGrams
-                ? `Weight ${formatWeight(draft.weightGrams, weightUnit)}`
-                : part
-            )
-            .join(' · ')
-        : 'entry';
-    actionNotice.showSuccess(`Saved ${summaryText} for ${currentAnimalName}.`);
+    if (!advanceAfter) {
+      actionNotice.showSuccess(`Saved ${currentAnimalName}.`);
+    } else if (queueFinishedAfterSave || !nextTargetAnimal) {
+      actionNotice.showSuccess(`Saved ${currentAnimalName}. Queue finished.`);
+    } else {
+      actionNotice.showSuccess(
+        `Saved ${currentAnimalName}. Next: ${nextTargetAnimal.animal.name}.`
+      );
+    }
 
     if (advanceAfter && nextTargetAnimalId) {
       setActiveAnimalId(nextTargetAnimalId);
@@ -498,14 +503,7 @@ export function BenchScreen({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={onBackToHub}
-                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{speciesProfile.name} Hub</span>
-              </button>
+              <BackControl place={`${speciesProfile.name} Hub`} onBack={onBackToHub} />
               <span className="text-[11px] font-mono uppercase tracking-wide px-2 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-semibold">
                 Quick Updates
               </span>
@@ -802,13 +800,6 @@ export function BenchScreen({
                 Reset Bench Filters
               </button>
             )}
-            <button
-              type="button"
-              onClick={onBackToHub}
-              className="min-h-[40px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
-            >
-              Back to {speciesProfile.name} Hub
-            </button>
           </div>
         </section>
       ) : (
@@ -1033,13 +1024,19 @@ export function BenchScreen({
                     <span className="text-[11px] text-[var(--workspace-muted)] font-mono">
                       Latest:{' '}
                       {activeRow.latestBcs > 0
-                        ? `${activeRow.latestBcs} (${formatReadableDate(activeRow.latestBcsDateIso)})`
+                        ? `${activeRow.latestBcs}/${activeRow.latestBcsScale} (${formatReadableDate(activeRow.latestBcsDateIso)})`
                         : 'None'}
                     </span>
                   </div>
 
+                  {activeRow.latestBcs > 0 && activeRow.latestBcsScale === 5 && (
+                    <p className="text-[11px] text-[var(--workspace-muted)] leading-snug">
+                      {OLD_BODY_CONDITION_NOTE}
+                    </p>
+                  )}
+
                   <p className="text-[11px] text-[var(--workspace-muted)]">
-                    Tap a 1–5 score, or type another scale in Custom.
+                    1–9 scale: 1 = thin, 5 = ideal, 9 = obese
                   </p>
 
                   <div className="grid grid-cols-5 sm:grid-cols-9 gap-1.5" role="group" aria-label="BCS quick presets">
@@ -1071,7 +1068,7 @@ export function BenchScreen({
                       htmlFor={`${baseId}-custom-bcs`}
                       className="text-[11px] text-[var(--workspace-muted)] whitespace-nowrap"
                     >
-                      Custom (e.g. 1–9):
+                      Custom (1–9):
                     </label>
                     <input
                       id={`${baseId}-custom-bcs`}
@@ -1308,9 +1305,13 @@ export function BenchScreen({
                     </>
                   )}
                 </button>
+                <ActionNotice
+                  notice={actionNotice.notice}
+                  onDismiss={actionNotice.dismiss}
+                  className="w-full"
+                />
               </div>
             </div>
-            <ActionNotice notice={actionNotice.notice} onDismiss={actionNotice.dismiss} />
           </form>
         </section>
       )}
@@ -1396,7 +1397,7 @@ export function BenchScreen({
                         {hasCagesInUse ? `${row.sectionLabel} · ` : ''}
                         {formatSexForSpecies(row.animal.sex, speciesProfile)} ·{' '}
                         {formatWeight(row.animal.weightGrams, weightUnit)}
-                        {row.latestBcs > 0 ? ` · BCS ${row.latestBcs}` : ''}
+                        {row.latestBcs > 0 ? ` · BCS ${row.latestBcs}/${row.latestBcsScale}` : ''}
                       </div>
                     </div>
                   </div>

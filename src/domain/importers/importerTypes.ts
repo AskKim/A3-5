@@ -216,6 +216,8 @@ export interface PlatformImportApplySummary {
    */
   readonly weightCount: number;
   readonly recordCount: number;
+  /** Sentence naming app starter records the write removed, not the keeper's records. */
+  readonly sampleRemovedNote?: string;
 }
 
 export interface PlatformImportPreview {

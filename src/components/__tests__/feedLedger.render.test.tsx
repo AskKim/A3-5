@@ -491,7 +491,7 @@ describe('FeedLedgerScreen allocations', () => {
       expect(screen.getByRole('button', { name: 'Save Feed Allocation' })).toBeTruthy()
     );
     fireEvent.change(screen.getByLabelText('Target Type'), { target: { value: 'general' } });
-    fireEvent.change(screen.getByLabelText('Workspace Group / Section Label'), {
+    fireEvent.change(screen.getByLabelText('Group / Section Label'), {
       target: { value: 'Growout Row B' },
     });
     fireEvent.change(screen.getByLabelText('Quantity *'), { target: { value: '6.01' } });

@@ -336,17 +336,19 @@ describe('PedigreeScreen subject navigation', () => {
     expect(screen.queryByText(/swipe edges to scroll page/)).toBeNull();
   });
 
-  it('drills into an ancestor, shows the trail and steps back through it', () => {
+  it('drills into an ancestor and steps back with the shared back control', () => {
     const handlers = renderPedigree();
 
     fireEvent.click(screen.getByRole('button', { name: sire.name }));
     expect(handlers.onSelectSubject).toHaveBeenCalledWith(sire.id);
 
-    const trail = screen.getByRole('navigation', { name: 'Pedigree trail' });
-    expect(within(trail).getByRole('button', { name: kit.name })).toBeTruthy();
-    expect(within(trail).getByRole('button', { name: sire.name })).toBeTruthy();
+    // No trail bar below the chart: the shared control on the top bar names where it goes.
+    expect(screen.queryByRole('navigation', { name: 'Pedigree trail' })).toBeNull();
+    const back = screen.getByRole('button', { name: `Back to ${sire.name}` });
+    expect(back.getAttribute('data-back-control')).toBe('');
+    expect(back.className).toContain('min-h-[44px]');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    fireEvent.click(back);
     expect(handlers.onSelectSubject).toHaveBeenCalledWith(sire.id);
   });
 
@@ -358,6 +360,24 @@ describe('PedigreeScreen subject navigation', () => {
 });
 
 describe('PedigreeScreen lazy Gen 4+ branches', () => {
+  it('PEDIGREE-PREVIEW-1 warns before folded generations load and says how many are folded away', () => {
+    renderPedigree({ generations: 6 });
+
+    const cue = screen.getByText(/More generations load on demand/);
+    expect(cue.textContent).toContain('112 cards are folded away in 8 branches');
+    expect(cue.textContent).toContain('Tap a + button to load them');
+  });
+
+  it('PEDIGREE-PREVIEW-1 labels the grey cards so they read as design', () => {
+    renderPedigree({ generations: 6 });
+
+    const legend = screen.getByRole('note', { name: 'Pedigree card legend' });
+    expect(legend.textContent).toContain('Unknown ancestor');
+    expect(legend.textContent).toContain('no parent recorded yet');
+    expect(legend.textContent).toContain('Dimmed unique ancestor');
+    expect(legend.textContent).toContain('spotlight repeated linebred ancestors');
+  });
+
   it('probes the Gen-3 ancestors and expands their branch on demand', async () => {
     const handlers = renderPedigree({ generations: 4 });
 

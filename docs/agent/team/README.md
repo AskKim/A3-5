@@ -17,6 +17,9 @@ This folder holds six short files so a teammate can pick up the work without rea
 - `CHANNEL.md` — how assistants reach each other: the wire, the three ways to wake one, the mail
   recipe, the cursor rule, and what permission may never travel this way.
 
+- `MISC_BRIDGE.md` — the public staging bridge `AskKim/Misc` beside the private repo: what it is, its
+  folders, the three classes of job, the public-only limits and the chat-side lift-and-check rule.
+
 - `ASK.md` — the ask line's signpost: questions and answers live in `ask/`, one file per author, with a
   generated index. `npm run ask:append` writes one entry.
 
@@ -35,6 +38,13 @@ These files live in the repo on purpose. An assistant's own notes are private to
 - Judge a landing by ancestry and by the absence of a `failed-*` branch, never by your commit id matching.
 
 - The live repo is `AskKim/Pedigree`. Agents are read-only there, and live deploy is manual.
+
+- The public staging bridge is [`MISC_BRIDGE.md`](./MISC_BRIDGE.md): `AskKim/Misc` shelves public,
+  fully authored work for a chat to copy, check and land; it is not the record and nothing there
+  lands by itself. Kim's own records, real herd files and keeper-supplied backups go to
+  `AskKim/pedigree-private` instead, under the private-repo rule in
+  [`START_AS_A_NEW_ASSISTANT.md`](../rules/START_AS_A_NEW_ASSISTANT.md) ("In is free, out is her
+  word"), and the public cleaning rule still applies.
 
 - Docs pages need both halves and an entry in `docs/README.md`, or `audit:docs` fails the landing.
 

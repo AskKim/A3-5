@@ -287,7 +287,7 @@ export function FeedLedgerAllocationsTab({
                 {allocTargetType === 'general' && (
                   <label className="block space-y-1">
                     <span className="text-xs font-medium text-[var(--workspace-muted)]">
-                      Workspace Group / Section Label
+                      Group / Section Label
                     </span>
                     <input
                       type="text"

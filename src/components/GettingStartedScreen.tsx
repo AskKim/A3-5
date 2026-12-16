@@ -38,6 +38,7 @@ import { DEFAULT_WORKSPACE_NAME, evaluateSampleSizeBudget } from '../domain/onbo
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 import { isAppRouteEnabled } from '../app/ModuleHider';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
+import { WelcomeBackPanel } from './WelcomeBackPanel';
 
 export interface GettingStartedChoice {
   workspaceName: string;
@@ -65,10 +66,30 @@ interface SampleEstimate {
 // DEFECT "DUPLICATE LABEL": step 1 repeated the field's own words — the step read "Workspace name"
 // and the input under the "Name your workspace" heading was labelled "Workspace Name" as well. The
 // step now names the stage and the field keeps the shortest honest label, so no word is printed twice.
-const STEP_LABELS = ['Workspace', 'Species', 'Records'] as const;
+const STEP_LABELS = ['Farm', 'Species', 'Records'] as const;
+
+/**
+ * The one plain sentence a keeper sees on the first screen when their browser data has been
+ * cleared. It never promises recovery and never claims a backup exists.
+ */
+export const FIRST_RUN_CLEAR_NOTICE =
+  "If the browser cleared this site's data, your records on this device are gone, and you can load them back only from a backup you exported and saved outside this browser.";
+
+/**
+ * The one plain sentence under the step 1 heading. It says what the step asks for (a name for the
+ * farm) and why (it appears on the dashboard and printed pedigrees), using only what the Name field
+ * and its helper text support.
+ */
+export const STEP_ONE_EXPLANATION =
+  'Name your farm so it appears on your dashboard and printed pedigrees, and you can change it any time in Settings.';
 
 function speciesKey(name: string): string {
   return name.trim().toLowerCase();
+}
+
+function defaultSpeciesNames(profiles: WorkspaceSnapshot['speciesProfiles']): string[] {
+  const rabbit = profiles.find((sp) => speciesKey(sp.name) === 'rabbit');
+  return [rabbit?.name ?? profiles[0]?.name ?? 'Rabbit'];
 }
 
 export function GettingStartedScreen({
@@ -81,11 +102,13 @@ export function GettingStartedScreen({
   onOpenSettings,
 }: GettingStartedScreenProps) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [welcomeBackOpen, setWelcomeBackOpen] = useState(false);
+  const welcomeBackTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const welcomeBackWasOpenRef = useRef(false);
   const [workspaceName, setWorkspaceName] = useState('');
-  const [selected, setSelected] = useState<string[]>(() => {
-    const rabbit = snapshot.speciesProfiles.find((sp) => speciesKey(sp.name) === 'rabbit');
-    return [rabbit?.name ?? snapshot.speciesProfiles[0]?.name ?? 'Rabbit'];
-  });
+  const [selected, setSelected] = useState<string[]>(() =>
+    defaultSpeciesNames(snapshot.speciesProfiles)
+  );
   // Kim's ruling of 2026-12-14 (`docs/agent/team/DECISIONS.md`): encourage the starter herd, because a
   // keeper must test with the sample before their own animals go in. So the sample is the card that
   // opens selected and the card marked Recommended. A device that cannot hold the sample falls back
@@ -185,6 +208,14 @@ export function GettingStartedScreen({
     if (step > 1) sectionRef.current?.scrollIntoView({ block: 'start' });
   }, [step]);
 
+  // Returning from the welcome-back step puts focus back on the helper that opened it.
+  useEffect(() => {
+    if (welcomeBackWasOpenRef.current && !welcomeBackOpen) {
+      welcomeBackTriggerRef.current?.focus({ preventScroll: true });
+    }
+    welcomeBackWasOpenRef.current = welcomeBackOpen;
+  }, [welcomeBackOpen]);
+
   const selectedEstimates = selected
     .map((name) => estimates?.[speciesKey(name)])
     .filter((estimate): estimate is SampleEstimate => Boolean(estimate));
@@ -215,6 +246,22 @@ export function GettingStartedScreen({
   useEffect(() => {
     if (sampleUnmeasurable) setMode((prev) => (prev === 'sample' ? 'empty' : prev));
   }, [sampleUnmeasurable]);
+
+  // Each card offers its default above the fold. The words name the default choice so a keeper sees
+  // what the control accepts; when the sample cannot fit this device, the default is the empty
+  // workspace and the control says so instead of silently choosing it.
+  const defaultMode: 'sample' | 'empty' =
+    sampleOverBudget || sampleUnmeasurable ? 'empty' : 'sample';
+  const acceptDefaultLabel =
+    step === 1
+      ? `Use ${DEFAULT_WORKSPACE_NAME}`
+      : step === 2
+        ? `Use ${defaultSpeciesNames(profiles)[0]}`
+        : defaultMode === 'empty'
+          ? 'Use empty workspace'
+          : 'Use sample herd';
+  const acceptDefaultDisabled =
+    busy || (step === 3 && (estimatesPending || selected.length === 0));
 
   const toggleSpecies = (name: string) => {
     setSelected((prev) => {
@@ -263,6 +310,26 @@ export function GettingStartedScreen({
     }
   };
 
+  const acceptCardDefault = () => {
+    if (busy) return;
+    if (step === 1) {
+      // Accept the default name and move on; the species and start cards are untouched.
+      setWorkspaceName('');
+      setStep(2);
+      return;
+    }
+    if (step === 2) {
+      // Accept the default species and move on; the farm name and start mode are untouched.
+      setSelected(defaultSpeciesNames(profiles));
+      setStep(3);
+      return;
+    }
+    if (estimatesPending || selected.length === 0) return;
+    // Accept the default start mode and finish; the farm name and species are untouched.
+    setMode(defaultMode);
+    void finish(defaultMode);
+  };
+
   const openSaveFailureWarning = () => {
     const banner = document.querySelector<HTMLElement>('[data-save-failure-banner]');
     if (!banner) return;
@@ -270,7 +337,12 @@ export function GettingStartedScreen({
     banner.focus();
   };
 
-  const stepHeading = step === 1 ? 'Name your workspace' : step === 2 ? 'Choose your species' : 'Choose how to start';
+  const closeWelcomeBack = () => setWelcomeBackOpen(false);
+
+  // SETUP-HEADING-STACK-1: step 1 used to stack a second display heading ("Name your farm") under
+  // the page heading before the first field. Step 1 keeps the one page heading and explains the
+  // step in one plain sentence above the Name field; steps 2 and 3 keep their own step headings.
+  const stepHeading = step === 2 ? 'Choose your species' : 'Choose how to start';
   return (
     <section
       ref={sectionRef}
@@ -284,13 +356,33 @@ export function GettingStartedScreen({
         <h1
           id="page-title"
           data-getting-started-heading
+          ref={step === 1 ? headingRef : undefined}
+          tabIndex={step === 1 ? -1 : undefined}
           className="font-display text-2xl sm:text-3xl font-semibold"
         >
           Welcome to The Free Pedigree Project
         </h1>
         <p className="text-xs text-[var(--workspace-muted)] max-w-2xl">
           Everything stays on this device. Nothing is uploaded, and no account is needed. Three short
-          steps and your workspace is ready.
+          steps and the app is ready.
+        </p>
+        {!welcomeBackOpen && (
+          <button
+            ref={welcomeBackTriggerRef}
+            type="button"
+            data-welcome-back-trigger=""
+            aria-controls="welcome-back-panel"
+            onClick={() => setWelcomeBackOpen(true)}
+            className="min-h-[44px] inline-flex items-center text-xs font-semibold underline underline-offset-2 text-[var(--workspace-sage)]"
+          >
+            Been here before?
+          </button>
+        )}
+        <p
+          data-first-run-clear-notice=""
+          className="text-xs leading-relaxed text-[var(--workspace-ink)] bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-xl px-3 py-2 max-w-2xl"
+        >
+          {FIRST_RUN_CLEAR_NOTICE}
         </p>
         <p className="sr-only" aria-live="polite">
           {`Step ${step} of 3. ${step - 1} done.`}
@@ -319,17 +411,42 @@ export function GettingStartedScreen({
         </ol>
       </header>
 
+      {welcomeBackOpen ? (
+        <WelcomeBackPanel
+          onBackToSetup={closeWelcomeBack}
+          onOpenBackupLoader={() => void finish('import')}
+          errorMessage={errorMessage}
+          busy={busy}
+        />
+      ) : (
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-6 space-y-4">
-        <h2 ref={headingRef} tabIndex={-1} className="font-display text-lg font-semibold focus:outline-none">
-          {stepHeading}
-        </h2>
+        <div className="flex items-start justify-between gap-2">
+          {step > 1 ? (
+            <h2
+              ref={headingRef}
+              tabIndex={-1}
+              className="font-display text-lg font-semibold focus:outline-none min-w-0"
+            >
+              {stepHeading}
+            </h2>
+          ) : (
+            <p className="text-xs text-[var(--workspace-muted)] min-w-0">
+              {STEP_ONE_EXPLANATION}
+            </p>
+          )}
+          <button
+            type="button"
+            data-accept-default=""
+            onClick={acceptCardDefault}
+            disabled={acceptDefaultDisabled}
+            className="shrink-0 max-w-[55%] min-h-[44px] inline-flex items-center justify-center rounded-xl border border-[var(--workspace-border)] px-2.5 py-1.5 text-[11px] font-semibold leading-tight text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
+          >
+            {acceptDefaultLabel}
+          </button>
+        </div>
 
         {step === 1 && (
           <div className="space-y-3">
-            <p className="text-xs text-[var(--workspace-muted)]">
-              This name appears on your dashboard and on printed pedigrees. You can change it any
-              time in Settings.
-            </p>
             <label htmlFor={nameInputId} className="block text-xs font-semibold">
               Name
             </label>
@@ -351,7 +468,7 @@ export function GettingStartedScreen({
         {step === 2 && (
           <div className="space-y-3">
             <p className="text-xs text-[var(--workspace-muted)]">
-              Pick every species you keep. Only the species you choose stay in your workspace, and
+              Pick every species you keep. Only the species you choose stay in this app, and
               each row shows the sample herd you can explore if you ask for one.
             </p>
             <ul className="divide-y divide-[var(--workspace-border)]/70 rounded-xl border border-[var(--workspace-border)] overflow-hidden">
@@ -561,7 +678,7 @@ export function GettingStartedScreen({
           >
             {mode === 'sample'
               ? `Saving ${sampleAnimals.toLocaleString()} animals and ${sampleRecords.toLocaleString()} records. This can take a few seconds on a phone — keep this screen open.`
-              : 'Saving your workspace. This can take a few seconds on a phone — keep this screen open.'}
+              : 'Saving your records. This can take a few seconds on a phone — keep this screen open.'}
           </p>
         )}
         {errorMessage && (
@@ -580,6 +697,7 @@ export function GettingStartedScreen({
           </div>
         )}
       </div>
+      )}
 
       {deviceCapability && (
         <DeviceCapabilityCard

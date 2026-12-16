@@ -157,6 +157,18 @@ async function handleSharedFiles(request: Request): Promise<void> {
 self.addEventListener('fetch', (event) => {
   const fetchEvent = event as ServiceWorkerFetchEventLike;
   const { request } = fetchEvent;
+  // UPDATE-CHECK-STALE-1: the deployed build manifest is always answered by the origin, never by
+  // a copy this worker or the cache already holds. A stale copy would let an old page call itself
+  // up to date.
+  const url = new URL(request.url);
+  if (
+    request.method === 'GET' &&
+    url.origin === self.location.origin &&
+    /\/build\.json$/.test(url.pathname)
+  ) {
+    fetchEvent.respondWith(fetch(request, { cache: 'no-store' }));
+    return;
+  }
   // A non-POST is not a share: the manifest declares `method: POST`, so anything else is somebody
   // else's request and is left to the network untouched. Silent by decision, not by default.
   if (request.method !== 'POST') return;
@@ -183,7 +195,12 @@ cleanupOutdatedCaches();
 // `index.html` is exactly the soft-404 the crawl audit recorded; this handler restricts the shell
 // to the landing path and the prerendered screens, and answers everything else with
 // `404.html` and a 404 status.
-const NAVIGATION_DENYLIST = [/^\/api\//, /\/version\.json$/, /\/status\.json$/];
+const NAVIGATION_DENYLIST = [
+  /^\/api\//,
+  /\/version\.json$/,
+  /\/status\.json$/,
+  /\/build\.json$/,
+];
 
 /**
  * The screens this build emits a page for, baked in at build time.

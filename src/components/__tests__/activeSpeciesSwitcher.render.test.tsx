@@ -71,7 +71,7 @@ describe('ActiveSpeciesSwitcher', () => {
     expect(card.className).not.toContain('flex-wrap');
     expect(row.className).toContain('flex-nowrap');
     expect(select.className).toContain('min-w-0');
-    expect(card.className).toContain('py-1');
+    expect(card.className).toContain('py-0');
     expect(card.className).toContain('sm:py-2.5');
   });
 

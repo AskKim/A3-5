@@ -231,7 +231,7 @@ export function DestructiveResetLab({
                       !isDestructiveActionConfirmationValid('purge_opfs_tmp', tmpPurgePhrase)
                     }
                     onClick={() => void handlePurgeTmpAction()}
-                    className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white font-semibold disabled:opacity-40 inline-flex items-center gap-1"
+                    className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta-button)] text-white font-semibold disabled:opacity-40 inline-flex items-center gap-1"
                   >
                     <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     Purge /tmp
@@ -276,7 +276,7 @@ export function DestructiveResetLab({
                       !isDestructiveActionConfirmationValid('clear_sync_outbox', syncResetPhrase)
                     }
                     onClick={() => void handleClearSyncOutboxAction()}
-                    className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white font-semibold disabled:opacity-40 inline-flex items-center gap-1"
+                    className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta-button)] text-white font-semibold disabled:opacity-40 inline-flex items-center gap-1"
                   >
                     <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                     Reset Sync Outbox

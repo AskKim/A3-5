@@ -91,6 +91,7 @@ function everyFieldAnimal(): Animal {
     ignoredConflicts: ['parent_sex_mismatch'],
     needsFixLater: true,
     birthDateIso: '2024-02-29',
+    weanedDateIso: '2024-06-01',
     weightGrams: 3210,
     genotype: [{ locus: 'C', allele1: 'C', allele2: 'c' }],
     genotypeRaw: 'C/c',
@@ -157,6 +158,7 @@ function everyFieldBreeding(): BreedingRecord {
     stillbornCount: 1,
     fosteredCount: 2,
     weanedCount: 5,
+    weanedDateIso: '2026-04-02',
     offspringCreated: true,
     status: 'Weaned',
     serviceFeeCents: 4500,
@@ -165,6 +167,8 @@ function everyFieldBreeding(): BreedingRecord {
     ultrasoundResult: 'Positive',
     ultrasoundFetalCount: 7,
     ultrasoundProjectedDueIso: '2026-02-11',
+    palpationResult: 'Unsure',
+    palpationDateIso: '2026-01-20',
     litterWeightMilestones: [
       {
         id: 'lwm-1',

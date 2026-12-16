@@ -693,6 +693,9 @@ export default defineConfig(() => {
           globIgnores: [
             'screenshots/**',
             'social-card.png',
+            // The static privacy page is opened online from Settings and About; it is not a screen
+            // the offline app boots, so keeping it out of the precache leaves the install budget unchanged.
+            'privacy.html',
             // iOS launch plates: the system fetches one of them while the installed app starts, the
             // app itself never does, so precaching nine plate-sized PNGs would cost the install
             // budget for a picture the service worker can never serve anything from.
@@ -996,6 +999,36 @@ export default defineConfig(() => {
                 test: /[\\/]src[\\/]domain[\\/](syncAndExports|syncExportBuilders|backupVault|backupVaultMerge)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
+              },
+              {
+                // The shared typeable pickers, their placement helper and the species breed table
+                // the Breed picker offers: one module graph shared by the herd animal editor, Bench
+                // Quick Add and the parent picker. Left alone rolldown made each new shared module
+                // its own chunk (`BreedPicker` and `arbaBreeds`), pushing the audit build two chunks
+                // over its ceiling; grouping them with the combobox utility chunk the picker
+                // already imports keeps one lazy chunk for the combobox behaviour, with no boot
+                // chunk added and no new static edge for BenchScreen.
+                name: 'comboboxNav',
+                test: /[\\/]src[\\/](?:utils[\\/](?:comboboxNav|comboboxListPlacement)\.ts|components[\\/](?:BreedPicker|SearchableParentPicker)\.tsx|domain[\\/]arbaBreeds\.ts)$/,
+                includeDependenciesRecursively: false,
+                priority: 13,
+              },
+              {
+                // `BackControl` (NAV-UNIFY-1) is one shared control imported by eight keeper screens.
+                // Left on its own rolldown made it its own chunk and added ten static edges (eight
+                // importers plus the icon and React chunks), pushing the dev preview over its edge
+                // ceiling once the tree also carries main's later work. It rides with the two shared
+                // notice components instead: `ActionNotice` and `SaveFailureNotice` are both lazy
+                // shared notices, their importers overlap almost completely (every `ActionNotice`
+                // importer already loads `SaveFailureNotice`), and `SaveFailureNotice` already
+                // imports the React vendor chunk. `saveFailureScope` has `SaveFailureNotice` as its
+                // only importer and rides along so it does not split into a chunk of its own. The
+                // arrow is inlined so no icon edge is added for `BackControl`. Net effect: one fewer
+                // chunk and fewer static edges than the tree had before the back control, no boot
+                // byte (all four modules are lazy).
+                name: 'ActionNotice',
+                test: /[\\/]src[\\/]components[\\/](?:ActionNotice|BackControl|SaveFailureNotice)\.tsx$|[\\/]src[\\/]components[\\/]saveFailureScope\.ts$|[\\/]src[\\/]utils[\\/]useActionNotice\.ts$/,                includeDependenciesRecursively: false,
+                priority: 13,
               },
               {
                 // The sample herd, its purge tool and the database health analyzer: lazy-only code.

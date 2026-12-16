@@ -797,10 +797,10 @@ describe('HerdScreen first screen at phone width (C1)', () => {
 
     // jsdom has no layout: this is the class contract that puts a two-line first row above the
     // phone's bottom bar at 390 x 844. The measured browser proof is in
-    // `docs/agent/state/row-fix-2026-12-14.md`.
-    expect(root.className).toContain('space-y-1');
+    // `docs/agent/state/first-screen-crowding-2026-12-15.md`.
+    expect(root.className).toContain('space-y-0.5');
     expect(root.className).toContain('sm:space-y-5');
-    expect(toolbar.className).toContain('gap-1');
+    expect(toolbar.className).toContain('gap-0.5');
     expect(toolbar.className).toContain('lg:gap-3');
     expect(facetBar.className).toContain('p-0.5');
     expect(facetBar.className).toContain('sm:p-1');
@@ -809,6 +809,77 @@ describe('HerdScreen first screen at phone width (C1)', () => {
     expect(listHeader.className).toContain('py-1');
     expect(listHeader.className).toContain('sm:py-2.5');
     expect(listHeader.className).toContain('gap-y-0.5');
+    const longHint = screen.getByText('Tap any animal row to open its full page');
+    const shortHint = screen.getByText('Tap a row to open');
+    expect(longHint.className).toContain('hidden');
+    expect(longHint.className).toContain('sm:inline');
+    expect(shortHint.className).toContain('sm:hidden');
+  });
+
+  it('keeps the status select, sex/age filters, chips and search working after the phone fit', () => {
+    renderHerd();
+
+    const status = screen.getByLabelText('Herd status');
+    fireEvent.change(status, { target: { value: 'Archived' } });
+    expect(rowNames()).toEqual(['Hazel']);
+    fireEvent.change(status, { target: { value: 'Active' } });
+    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Sage']);
+
+    const sex = screen.getByLabelText('Sex');
+    fireEvent.change(sex, { target: { value: 'Male' } });
+    expect(rowNames()).toEqual(['Cedar']);
+    fireEvent.change(sex, { target: { value: 'all' } });
+
+    const age = screen.getByLabelText('Age');
+    fireEvent.change(age, { target: { value: 'Junior' } });
+    expect(rowNames()).toEqual(['Pip', 'Clover']);
+    fireEvent.change(age, { target: { value: 'Adult' } });
+    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Sage']);
+
+    const forSale = screen.getByRole('button', { name: 'For Sale (1)' });
+    fireEvent.click(forSale);
+    expect(rowNames()).toEqual(['Willow']);
+    fireEvent.click(forSale);
+    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Sage']);
+
+    const search = screen.getByLabelText('Search Rabbit by name, Ear Tattoo, breed, variety');
+    fireEvent.change(search, { target: { value: 'Willow' } });
+    expect(rowNames()).toEqual(['Willow']);
+    fireEvent.change(search, { target: { value: '' } });
+    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Sage']);
+  });
+});
+
+describe('HERD-FIRST-ROW-FAR-1 first herd row at phone width', () => {
+  it('puts the herd list before the sort and view controls at phone width and collapses the list header', () => {
+    const { container } = renderHerd();
+    const root = container.firstElementChild as HTMLElement;
+    const status = screen.getByLabelText('Herd status');
+    const facetBar = status.parentElement as HTMLElement;
+    const toolbar = facetBar.parentElement as HTMLElement;
+    const sortRow = screen.getByLabelText('Sort herd list').parentElement as HTMLElement;
+    const region = screen.getByRole('region', { name: 'Rabbit herd list' });
+    const listCard = region.parentElement as HTMLElement;
+    const listHeader = region.previousElementSibling as HTMLElement;
+    const helperLine = screen.getByText('Tap any animal row to open its full page');
+    const hint = screen.getByTestId('herd-active-hint');
+
+    // jsdom has no layout: this pins the phone-only order and compact header that move the first
+    // animal row into the top third at 390 x 844. The measured browser proof for
+    // HERD-FIRST-ROW-FAR-1: first row button y 505 before, y 280 after.
+    expect(root.className).toContain('max-sm:flex');
+    expect(root.className).toContain('max-sm:flex-col');
+    expect(toolbar.className).toContain('max-sm:contents');
+    expect(listCard.className).toContain('max-sm:order-4');
+    expect(hint.className).toContain('max-sm:order-5');
+    expect(sortRow.className).toContain('max-sm:order-6');
+    expect(listHeader.className).toContain('max-sm:py-0');
+    expect(helperLine.parentElement?.className).toContain('hidden');
+    expect(helperLine.parentElement?.className).toContain('sm:flex');
+    // Every filter-row control stays at the 44 px touch floor.
+    expect(status.className).toContain('min-h-[44px]');
+    expect(screen.getByLabelText('Sex').className).toContain('min-h-[44px]');
+    expect(screen.getByLabelText('Age').className).toContain('min-h-[44px]');
   });
 });
 

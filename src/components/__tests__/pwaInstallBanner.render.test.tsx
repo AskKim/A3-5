@@ -67,7 +67,7 @@ describe('PwaInstallBanner — one line on a phone', () => {
     expectNoBannedWording(container);
   });
 
-  it('shows the tap line on tap without growing the bar and still calls onInstall', () => {
+  it('replaces the bar with the in-flow tap line on tap and still calls onInstall', () => {
     const onInstall = vi.fn();
     const { container } = render(
       <PwaInstallBanner visible isIos={false} canPromptInstall onInstall={onInstall} />
@@ -77,10 +77,12 @@ describe('PwaInstallBanner — one line on a phone', () => {
     expect(onInstall).toHaveBeenCalledTimes(1);
     const notice = screen.getByRole('status');
     expect(notice.textContent).toContain(ANDROID_PROMPT_LINE);
-    expect(notice.className).toContain('fixed');
-    expect(compact.contains(notice)).toBe(false);
+    // The note stays in the page flow under the header and replaces the bar; never two install panels.
+    expect(notice.className).not.toMatch(/\b(?:fixed|absolute|sticky)\b/);
+    expect(notice.className).not.toMatch(/(?:^|\s)(?:top-|inset-|z-\[)/);
+    expect(screen.queryByRole('button', { name: 'Install app' })).toBeNull();
+    expect(container.querySelectorAll('.sm\\:hidden').length).toBe(0);
     expect(isInstallOfferDismissed()).toBe(false);
-    expect(container.querySelectorAll('.sm\\:hidden').length).toBe(1);
     expectNoBannedWording(container);
   });
 
@@ -143,7 +145,8 @@ describe('PwaInstallBanner — one line on a phone', () => {
     expect(onInstall).not.toHaveBeenCalled();
     const notice = screen.getByRole('status');
     expect(notice.textContent).toContain(ANDROID_MENU_LINE);
-    expect(notice.className).toContain('fixed');
+    expect(notice.className).not.toMatch(/\b(?:fixed|absolute|sticky)\b/);
+    expect(screen.queryByRole('button', { name: 'Menu → Install app' })).toBeNull();
     expectNoBannedWording(android.container);
     cleanup();
 

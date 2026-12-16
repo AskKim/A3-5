@@ -16,10 +16,12 @@ import { useActionNotice } from '../../utils/useActionNotice';
 import {
   addDaysIso,
   BreedingStatus,
+  formatBreedingStatusForSpecies,
   formatReadableDate,
   isAnimalArchived,
   ServiceFeeDirection,
 } from '../../domain/models';
+import { formatPairingLabel } from '../../domain/pairingLabel';
 
 import { SearchableParentPicker } from '../SearchableParentPicker';
 import {
@@ -27,7 +29,6 @@ import {
   isModulePanelOn,
   subscribeSandboxModuleOverrides,
 } from '../../app/moduleHiderIds';
-import { isAppRouteEnabled } from '../../app/ModuleHider';
 
 import type { BreedingBindings } from './useBreedingBindings';
 
@@ -41,7 +42,9 @@ export type PairingLoggerSectionProps = Pick<
   | 'bredDateIso'
   | 'breedingSubmitLock'
   | 'canSubmitBreeding'
+  | 'cancelEditPairing'
   | 'damId'
+  | 'editingPairing'
   | 'females'
   | 'handleLogSubmit'
   | 'includeArchivedParents'
@@ -128,19 +131,16 @@ function buildChorePreviewHint(args: {
 }
 
 export function PairingLoggerSection(props: PairingLoggerSectionProps) {
-  const { archivedCount, archivedDamSelection, archivedSireSelection, autoCascade, baseId, bredDateIso, breedingSubmitLock, canSubmitBreeding, damId, females, geneticsPanelOn, handleLogSubmit, includeArchivedParents, loggerSectionRef, males, notes, previewTasks, quickDamName, quickSireName, resolvedCurrency, resolvedSchedule, serviceFeeDirection, serviceFeeInput, setAutoCascade, setBredDateIso, setDamId, setIncludeArchivedParents, setNotes, setQuickAddDam, setQuickAddSire, setQuickDamName, setQuickSireName, setServiceFeeDirection, setServiceFeeInput, setSireId, setStatus, sireId, speciesProfile, status, tasks, usingQuickDam, usingQuickSire } = props;
-  // A browser sandbox override must re-word the subtitle and re-gate the fee block live; one
-  // subscription here covers both checks below, the same way `ModuleOwned` does it.
+  const { archivedCount, archivedDamSelection, archivedSireSelection, autoCascade, baseId, bredDateIso, breedingSubmitLock, canSubmitBreeding, cancelEditPairing, damId, editingPairing, females, geneticsPanelOn, handleLogSubmit, includeArchivedParents, loggerSectionRef, males, notes, previewTasks, quickDamName, quickSireName, resolvedCurrency, resolvedSchedule, serviceFeeDirection, serviceFeeInput, setAutoCascade, setBredDateIso, setDamId, setIncludeArchivedParents, setNotes, setQuickAddDam, setQuickAddSire, setQuickDamName, setQuickSireName, setServiceFeeDirection, setServiceFeeInput, setSireId, setStatus, sireId, speciesProfile, status, tasks, usingQuickDam, usingQuickSire } = props;
+  // A browser sandbox override must re-gate the genetics panel live; one subscription here covers
+  // the check below, the same way `ModuleOwned` does it.
   useSyncExternalStore(
     subscribeSandboxModuleOverrides,
     getSandboxModuleOverrides,
     getSandboxModuleOverrides
   );
   const geneticsOn = isModulePanelOn('genetics');
-  // Surface gate only: the direction and amount stay in the bindings hook, so a fee typed before
-  // the module was hidden is still in the submit payload. No copy names the switch, because a
-  // keeper cannot reach it.
-  const economicsOn = isAppRouteEnabled('economics');
+  const economicsOn = isModulePanelOn('economics');
   const quickSireBlank = quickSireName.trim() === '';
   const quickDamBlank = quickDamName.trim() === '';
   const hasSire = usingQuickSire ? !quickSireBlank : sireId !== '';
@@ -153,21 +153,33 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
     (archivedDamSelection?.id === damId ? archivedDamSelection.name : '');
   const actionNotice = useActionNotice({ paused: breedingSubmitLock.isSubmitting });
   const submitPairing = async (event: React.FormEvent) => {
+    const wasEditing = Boolean(editingPairing);
     const result = await handleLogSubmit(event);
     if (result === true) {
       const sireName = usingQuickSire ? quickSireName.trim() : selectedSireName;
       const damName = usingQuickDam ? quickDamName.trim() : selectedDamName;
-      const cascade =
-        autoCascade && previewTasks.length > 0
-          ? ` and cascaded ${previewTasks.length} chores`
-          : '';
-      actionNotice.showSuccess(`Logged ${sireName} × ${damName}${cascade}.`);
+      if (wasEditing) {
+        actionNotice.showSuccess(`Updated ${sireName} × ${damName}.`);
+      } else {
+        const cascade =
+          autoCascade && previewTasks.length > 0
+            ? ` and cascaded ${previewTasks.length} chores`
+            : '';
+        actionNotice.showSuccess(`Logged ${sireName} × ${damName}${cascade}.`);
+      }
     } else if (result === false) {
       actionNotice.showError(
-        `Could not log the ${speciesProfile.name} pairing. Your entries were kept.`
+        wasEditing
+          ? `Could not update the ${speciesProfile.name} pairing. Your entries were kept.`
+          : `Could not log the ${speciesProfile.name} pairing. Your entries were kept.`
       );
     }
   };
+  const loggerStatuses: BreedingStatus[] = ['Bred', 'Planned', 'Palpated Positive'];
+  const statusChoices: BreedingStatus[] =
+    editingPairing && !loggerStatuses.includes(editingPairing.status)
+      ? [...loggerStatuses, editingPairing.status]
+      : loggerStatuses;
   const choreHint = buildChorePreviewHint({
     hasSire,
     hasDam,
@@ -208,6 +220,23 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
         </div>
 
         <form onSubmit={submitPairing} className="space-y-4">
+          {editingPairing && (
+            <div className="flex flex-wrap items-start justify-between gap-2 rounded-xl border border-[var(--workspace-sage)]/50 bg-[var(--workspace-sage-tint)] px-3 py-2 text-xs text-[var(--workspace-ink)]">
+              <span>
+                <strong className="font-semibold">Editing this pairing.</strong>{' '}
+                {formatPairingLabel(editingPairing.damName, editingPairing.sireName)} · bred{' '}
+                {formatReadableDate(editingPairing.bredDateIso)}. Chores linked to it shift with
+                the date.
+              </span>
+              <button
+                type="button"
+                onClick={cancelEditPairing}
+                className="min-h-[38px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
+              >
+                Cancel edit
+              </button>
+            </div>
+          )}
           {/* An empty herd is the first thing a new owner meets, so it says so instead of showing
               two pickers with nothing in them. Both parents stay typeable: the quick-add path is
               what creates the first two animals. */}
@@ -398,59 +427,66 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                 onChange={(e) => setStatus(e.target.value as BreedingStatus)}
                 className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
               >
-                <option value="Bred">Bred Today / Confirmed Fall-Offs</option>
-                <option value="Planned">Planned Pairing</option>
-                <option value="Palpated Positive">Palpated / Confirmed Pregnant</option>
+                {statusChoices.map((st) => (
+                  <option key={st} value={st}>
+                    {st === 'Bred'
+                      ? 'Bred Today / Confirmed Fall-Offs'
+                      : st === 'Planned'
+                        ? 'Planned Pairing'
+                        : st === 'Palpated Positive'
+                          ? 'Palpated / Confirmed Pregnant'
+                          : formatBreedingStatusForSpecies(st, speciesProfile)}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
 
           {economicsOn && (
             <div className="grid grid-cols-1 gap-4">
-              <>
+              <div>
+                <label
+                  htmlFor={`${baseId}-fee-direction`}
+                  className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                >
+                  Stud / Service Fee (Optional)
+                </label>
+                <select
+                  id={`${baseId}-fee-direction`}
+                  aria-label="Stud or service fee direction"
+                  value={serviceFeeDirection}
+                  onChange={(e) => setServiceFeeDirection(e.target.value as ServiceFeeDirection)}
+                  className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                >
+                  <option value="none">No Stud / Service Fee</option>
+                  <option value="earned">Stud Fee Earned (My {speciesProfile.maleLabel})</option>
+                  <option value="paid">
+                    Service Fee Paid (Outside {speciesProfile.maleLabel})
+                  </option>
+                </select>
+              </div>
+
+              {serviceFeeDirection !== 'none' && (
                 <div>
                   <label
-                    htmlFor={`${baseId}-fee-direction`}
+                    htmlFor={`${baseId}-fee-amount`}
                     className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
                   >
-                    Stud / Service Fee (Optional)
+                    Fee Amount ({resolvedCurrency})
                   </label>
-                  <select
-                    id={`${baseId}-fee-direction`}
-                    aria-label="Stud or service fee direction"
-                    value={serviceFeeDirection}
-                    onChange={(e) => setServiceFeeDirection(e.target.value as ServiceFeeDirection)}
-                    className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
-                  >
-                    <option value="none">No Stud / Service Fee</option>
-                    <option value="earned">Stud Fee Earned (My {speciesProfile.maleLabel})</option>
-                    <option value="paid">
-                      Service Fee Paid (Outside {speciesProfile.maleLabel})
-                    </option>
-                  </select>
+                  <input
+                    id={`${baseId}-fee-amount`}
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    placeholder="0.00"
+                    value={serviceFeeInput}
+                    onChange={(e) => setServiceFeeInput(e.target.value)}
+                    onFocus={(e) => e.currentTarget.select()}
+                    className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
+                  />
                 </div>
-
-                {serviceFeeDirection !== 'none' && (
-                  <div>
-                    <label
-                      htmlFor={`${baseId}-fee-amount`}
-                      className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-                    >
-                      Fee Amount ({resolvedCurrency})
-                    </label>
-                    <input
-                      id={`${baseId}-fee-amount`}
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      placeholder="0.00"
-                      value={serviceFeeInput}
-                      onChange={(e) => setServiceFeeInput(e.target.value)}
-                      className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
-                    />
-                  </div>
-                )}
-              </>
+              )}
             </div>
           )}
 
@@ -531,7 +567,9 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
             )}
             {breedingSubmitLock.isSubmitting
               ? `Saving ${speciesProfile.name} Breeding...`
-              : `Log ${speciesProfile.name} Breeding`}
+              : editingPairing
+                ? 'Save Pairing Changes'
+                : `Log ${speciesProfile.name} Breeding`}
           </button>
           <ActionNotice notice={actionNotice.notice} onDismiss={actionNotice.dismiss} />
         </form>

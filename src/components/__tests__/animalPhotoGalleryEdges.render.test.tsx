@@ -223,6 +223,19 @@ describe('AnimalPhotoGallery — upload guards', () => {
     ]);
   });
 
+  it('shows a plain message when saving the optimized photo fails and keeps the animal page', async () => {
+    const onAddPhotos = vi.fn(async () => {
+      throw new Error('Storage quota exceeded');
+    });
+    const { input } = renderGallery({ onAddPhotos });
+
+    chooseFiles(input, [imageFile('first.jpg')]);
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('Storage quota exceeded');
+    expect(screen.getByText('Animal Photos (1)')).toBeTruthy();
+  });
+
   it('accepts a dropped image the same way as the file picker', async () => {
     const onAddPhotos = vi.fn(async () => undefined);
     const { container } = renderGallery({ onAddPhotos });

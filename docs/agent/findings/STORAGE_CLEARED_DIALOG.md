@@ -4,8 +4,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # The "Browser Storage Cleared — Restore Your Herd?" dialog
 
 **Last-Edited Timestamp:** 2026-12-15
-**Branch:** `finding-storage-cleared` (not landed)
-**Answer:** **No, the dialog does not lose a keeper's herd.** It is a recovery screen that opens only after the main local database is already empty, missing or unreadable. It deletes nothing. A restore from the OPFS vault backup worked in a real browser and brought back all five rabbits exactly. A full browser storage clear loses everything and shows **no dialog at all** — the app opens like a new install. That silent first-run is the real gap.
+**Branch:** original finding on `finding-storage-cleared`; 2026-12-15 fix on `fix/first-run-holds-everywhere-2026-12-15`, commit `f7fe64a24`
+**Answer:** **No, the dialog does not lose a keeper's herd.** It is a recovery screen that opens only after the main local database is already empty, missing or unreadable. It deletes nothing. A restore from the OPFS vault backup worked in a real browser and brought back all five rabbits exactly. A full browser storage clear loses every browser-held copy and shows **no recovery dialog**. **Fixed 2026-12-15:** the app now lands on Home and shows Getting Started on every screen after a clear, and that first screen carries one honest sentence saying the records on this device are gone and only an exported backup kept outside the browser can bring them back. The same first screen now carries a quiet `Been here before?` door with three answers, an honest backup line, the existing backup-file loader, and a way back to setup that changes nothing.
 
 ## PART 1 — FOR HUMANS
 
@@ -14,6 +14,163 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 The dialog is not what took the five rabbits. It is what the app shows **after** the main local database was already emptied or damaged. The app's own code never clears the herd on a reload, update, restart, crash or full disk.
 
 We built the app, made a herd of five real rabbits, deleted the main database the way a browser clear would, and reloaded. The dialog appeared and said `(5 prior records)`. We pressed **Restore Latest OPFS Backup (5 animals)**. All five rabbits came back, with the same names and ear tags (`Flint NZR-501`, `Juniper NZR-502`, `Clover NZR-503`, `Kit 1 NZR-504`, `Kit 2 NZR-505`). The app said: `Restored 5 animals & 0 photos from OPFS Vault.`
+
+### 2026-12-15 finding — first run holds every screen and says what a clear means (commit `f7fe64a24`)
+
+Kim found this trap on Chrome on Android at 13:23–13:26 CST: clearing site data from the address
+bar while sitting on Breeding removed the animals, but Getting Started blocked only Home, so the
+keeper could keep using an empty workspace and see `This workspace is empty` instead of a word about
+the clear. Her report came from a **Cricket Icon 5** screenshot; the screenshots linked below are
+headless Chromium at 390 × 844 and 1280 × 900 and are **not phone proof**.
+
+**The gate rule.** `shouldShowFirstRunWizard(_route, needsGettingStarted)` in
+`src/hooks/workspaceStore/workspaceRoutes.ts` returns `needsGettingStarted` for every route;
+`firstRunLandingRoute` returns `home`; `resolveStartupLanding` in
+`src/hooks/workspaceStore/useStartupHydration.ts` applies it on boot. One rule, no per-screen checks.
+A reload straight onto `/breeding/`, `/herd/` or `/pedigree/` with an empty, uncleared first-run
+workspace lands on `/` and shows Getting Started. `src/App.tsx` was not edited.
+
+**The sentence.** `FIRST_RUN_CLEAR_NOTICE` in `src/components/GettingStartedScreen.tsx` is shown
+once on the Getting Started header:
+
+> If the browser cleared this site's data, your records on this device are gone, and you can load
+> them back only from a backup you exported and saved outside this browser.
+
+It begins with **If** so a fresh installer is not told their data was wiped, and it never claims a
+backup exists or promises recovery the app cannot do.
+
+**What survives a browser clear (measured).** Keeper build `assets/index-Drz0C5B3.js` (base `/`) in
+headless Chromium, one fresh context per width. Loaded the Rabbit sample (293 animals, 1 photo, 327
+sample records), saved a manual vault snapshot via **Import / Export Hub → Backup → Save Snapshot
+Now** (`Saved backup snapshot (293 animals, 1 photo · 15.3 KB).`, `Local Backups (4)`), opened
+Breeding (`/breeding/`), and cleared the whole origin with CDP
+`Storage.clearDataForOrigin({origin, storageTypes:'all'})` (the browser engine's whole-origin clear,
+not the Android Chrome UI and not the app's nuclear clear), then reloaded. Before: OPFS held the
+database 520,192 B, manual vault zip 15,716 B (390) / 15,721 B (1280) and vault index 571 B;
+IndexedDB held 3 rolling snapshots and 2 local sqlite files; localStorage held the `breeding` route,
+the manual backup meta, the sentinel and the old update/device stamps. After: **animals none** (boot
+log reset to two fresh empty boots, `rowCount:0`), **photos none**, **in-browser backups none** (OPFS
+only a fresh 323,584 B empty database; rolling snapshots 0; local sqlite files 1; sync outbox 0),
+**saved state none** (old route, backup meta, logical counter and device id gone; URL `/`, heading
+`Welcome to The Free Pedigree Project`), **update stamp reset** (prior-use sentinel gone; fresh
+`initializeFreshEmptyShell` epoch 1). The exact sentence was visible once; 0 dialogs, 0
+empty-workspace notice, 0 recovery-dialog words, 0 console/page errors. **Crash recovery can find
+none of it:** with the sentinel, OPFS `/backups`, `/cold` and rolling snapshots all gone,
+`detectReturningUserWipedStorage()` returns false and no recovery card appears. Only a backup
+exported outside the browser can restore the herd. The sample sentinel also had `nonTestingCount: 0`
+(sample-only records), but it is gone after the clear regardless.
+
+**Real Chrome on Android is still open.** That clear was not reproduced on a phone; a person on the
+Cricket Icon 5 should clear site data from Chrome while on Breeding, reload/reopen, record what
+lands, whether the sentence shows once, whether any animals/photos/local backups remain, whether a
+recovery dialog appears, and whether importing an exported `.ZIP`/`.JSON` restores the herd. Do not
+claim a phone result until someone does that.
+
+Screenshots (headless Chromium, not phone proof):
+[`390x844-before-clear-breeding.png`](../state/first-run-holds-2026-12-15/390x844-before-clear-breeding.png),
+[`390x844-after-clear-getting-started.png`](../state/first-run-holds-2026-12-15/390x844-after-clear-getting-started.png),
+[`1280x900-before-clear-breeding.png`](../state/first-run-holds-2026-12-15/1280x900-before-clear-breeding.png),
+[`1280x900-after-clear-getting-started.png`](../state/first-run-holds-2026-12-15/1280x900-after-clear-getting-started.png).
+Full record: [`docs/agent/state/first-run-holds-2026-12-15.md`](../state/first-run-holds-2026-12-15.md).
+
+### 2026-12-15 follow-up — the welcome-back door (commit `c49f0b36e`)
+
+Kim asked at **13:28–13:30 CST on 2026-12-15**, straight after the clear test, for a way back for a
+keeper whose records vanished that is not `start over`. The first Getting Started screen now has a
+small, quiet, underlined `Been here before?` button in the header, below the intro and above the
+clear notice and wizard card. A keeper who ignores it can set up exactly as before. Measured on the
+keeper build in headless Chromium: at **390 × 844** the button box is `x 12`, `y 212.5`, `height 44`
+(bottom `256.5`); at **1280 × 900** it is `x 251`, `y 168.5`, `height 44` (bottom `212.5`). Both are
+above the fold.
+
+Pressing it opens one calm step headed `Welcome back` with the honest line up front:
+
+> If the browser cleared this site's data, the only copy left is a backup you saved outside the
+> browser.
+
+It asks `What happened?` and offers exactly three answers:
+
+- `I cleared or reset my data by accident` opens `Your browser's backups`. It reads the backups this
+  browser still holds (named OPFS vault files, non-empty rolling IndexedDB snapshots, OPFS
+  cold-store bundles). With copies it says `This browser still holds these backups.` and lists them;
+  with none it says `This browser has no backup to list.` and invents nothing. It offers
+  `Open backup file`.
+- `I have a backup file` opens `Load a backup file` with `Open the backup file you saved. It can be a
+  .ZIP, .JSON or .SQLITE file.` and the existing `Open backup file` loader.
+- `I moved to a new phone` opens `Move to a new phone`, says `A new phone can bring your records
+  across with a backup file. Save the file on the new phone, then open it here.`, and offers the
+  same loader.
+
+Every view carries `I'm new — set me up`. Pressing it returns to the first Getting Started screen
+with the wizard state untouched: nothing saved, wiped, imported or completed. Browser proof at both
+widths typed `Copper Creek` in the name field, opened the door, returned by that exact way back, and
+found `Copper Creek` still in the field with setup incomplete. The first answer showed
+`This browser has no backup to list.` The file answer's `Open backup file` moved to
+`/import-export/`, where the main area read
+`Workspace ready. Choose a file or platform to import your records.` The phone answer and the
+existing backup list are covered by render tests.
+
+Cost: the panel ships inside the existing `GettingStartedScreen` route chunk, which grew from
+**14,295 B to 21,382 B** (**+7,087 B**); the entry chunk is `assets/index-eugvFPx2.js` at
+**380,037 B**, **891 B** under the unchanged **380,928 B (372 KiB)** ceiling; the panel adds 0 B of
+entry code (it rides in the Getting Started route chunk). Chunk count stays **108**, static edges
+measure **630**, boot stays **25 chunks / 1,212 KiB**, precache stays **128 entries / 4,370 KiB**.
+The all-modules audit build is **137 chunks** (5,309 KiB against the 5,650 KiB derived ceiling,
+340.6 KiB spare). No ceiling, budget, gate or deploy file changed;
+`verify:bundle-budget` passes for both keeper and dev preview. Screenshots (headless Chromium, not phone
+proof):
+[`390x844-first-screen.png`](../state/welcome-back-2026-12-15/390x844-first-screen.png),
+[`390x844-welcome-back.png`](../state/welcome-back-2026-12-15/390x844-welcome-back.png),
+[`390x844-accident-no-backup.png`](../state/welcome-back-2026-12-15/390x844-accident-no-backup.png),
+[`1280x900-first-screen.png`](../state/welcome-back-2026-12-15/1280x900-first-screen.png),
+[`1280x900-welcome-back.png`](../state/welcome-back-2026-12-15/1280x900-welcome-back.png),
+[`1280x900-accident-no-backup.png`](../state/welcome-back-2026-12-15/1280x900-accident-no-backup.png).
+Full record: [`docs/agent/state/welcome-back-2026-12-15.md`](../state/welcome-back-2026-12-15.md).
+
+### 2026-12-15 follow-up — accept each Getting Started card's default (commit `57622b115`)
+
+Kim asked on **2026-12-15** that each Getting Started card offer a way to accept its default from
+above the fold, preferably at the top right of the card, so a keeper who is happy with the defaults
+does not have to read and scroll the whole list while optional choices stay visible below.
+
+Before: at 390 × 844 the bottom `Continue` on `Choose your species` sat at **y 1232.5** and the
+bottom `Finish setup` on `Choose how to start` sat at **y 844.28**, both below the 844 fold; at
+1280 × 900 the Species `Continue` sat at **y 1161**, below the 900 fold. The Farm `Continue` was
+above the fold at both widths (y 611 and y 539.5).
+
+After: each card has a top-right 44 px control, measured at **y 402.5** at 390 × 844 and **y 347**
+at 1280 × 900, before every optional input:
+
+- `Name your farm` → `Use My Workspace`: sets the name to the default `My Workspace` (clears a typed
+  name) and moves to Species; species and start mode stay as they were.
+- `Choose your species` → `Use Rabbit`: resets to the default Rabbit only and moves to Records; farm
+  name and start mode stay as they were.
+- `Choose how to start` → `Use sample herd`: sets the sample-herd default and finishes setup; farm
+  name and species stay as they were. When the sample cannot fit this device, the control reads
+  `Use empty workspace`; while the sample count is pending it is disabled.
+
+Every optional choice stays: the name field, all 11 species checkboxes, and all three start-mode
+radios. Browser proof at both widths typed `Copper Creek`, pressed `Use My Workspace`, went Back and
+found the name field empty; chose Goat only, pressed `Use Rabbit`, went Back and found Rabbit checked
+and Goat unchecked; chose the empty mode, pressed `Use sample herd`, and landed on `/` with
+`My Workspace — All Species` and `Workspace ready — sample herds loaded for Rabbit.` Render tests
+were red first (6 failed / 14 passed) then green (20/20); tsc, build, `verify:chunks`,
+`verify:bundle-budget`, `verify:gates`, `verify:audit-budget -- --build` and `audit:docs -- --check`
+pass. On the final merged tree the entry chunk is **379,718 B** (`index-D1OLEa5Q.js`), 1,210 B under
+the unchanged 380,928 B ceiling, 0 B added by this fix (it was 380,092 B on the branch base before
+fresh main's own changes); the Getting Started route chunk grows from **21,382 B** on the branch base
+to **22,171 B** on the final merged tree (our accept-default code adds 710 B; fresh main's
+SETUP-HEADING-STACK-1 change accounts for the rest). No ceiling, budget, gate or deploy file
+changed. The after layout keeps main's one page heading on step 1, with `Use My Workspace` beside the
+step 1 explanation sentence rather than under a second `Name your farm` heading. Headless Chromium at
+390 × 844 and 1280 × 900, **not phone proof**:
+[`390x844-farm.png`](../state/getting-started-defaults-2026-12-15/390x844-farm.png),
+[`390x844-species.png`](../state/getting-started-defaults-2026-12-15/390x844-species.png),
+[`390x844-records.png`](../state/getting-started-defaults-2026-12-15/390x844-records.png),
+[`1280x900-farm.png`](../state/getting-started-defaults-2026-12-15/1280x900-farm.png),
+[`1280x900-species.png`](../state/getting-started-defaults-2026-12-15/1280x900-species.png),
+[`1280x900-records.png`](../state/getting-started-defaults-2026-12-15/1280x900-records.png).
+Full record: [`docs/agent/state/getting-started-defaults-2026-12-15.md`](../state/getting-started-defaults-2026-12-15.md).
 
 ### What each button does
 
@@ -25,7 +182,7 @@ We built the app, made a herd of five real rabbits, deleted the main database th
 
 ### Can this happen without the keeper doing anything wrong?
 
-- **Normal browser "clear site data" / delete site data:** the browser clears the database, the backups and the little "prior use" marker together. The dialog does **not** appear. The app opens on the first-run **Getting Started** screen with 0 records and **no message** that records were cleared. We saw this in the browser. This is the real silent loss, and only a backup export kept outside the browser can recover from it.
+- **Normal browser "clear site data" / delete site data:** the browser clears the database, the backups and the little "prior use" marker together. The dialog does **not** appear. The app opens on the first-run **Getting Started** screen with 0 records. Before the 2026-12-15 fix it showed no message and Getting Started held only Home; the fix now holds every screen and shows one plain clear sentence on that first screen (above). Only a backup export kept outside the browser can recover the records.
 - **Browser eviction on a phone (iOS 7-day rule, low storage):** WebKit deletes all of the site's storage together. On iOS, an installed Home Screen app escapes the 7-day rule but not storage-pressure eviction. If everything goes together, no dialog, silent first-run. If the main database goes while the marker survives, the dialog appears.
 - **Phone restart:** no. Storage survives a restart.
 - **Full disk:** no automatic wipe. The save fails and says the quota was reached; only scratch files in `/tmp` are cleared, then one retry. The old database image is kept.
@@ -40,7 +197,7 @@ We deleted all browser storage except the marker and reloaded. The same dialog a
 
 **The dialog does not block the tag.** It deletes nothing, and restore from a surviving vault backup worked. **The tag should know about two limits:**
 
-1. A full browser storage clear shows a fresh **Getting Started** screen with no warning. The only copy that survives that is an exported backup file the keeper keeps outside the browser.
+1. A full browser storage clear loses every browser-held copy and opens a fresh **Getting Started** screen on Home; since 2026-12-15 that screen says once that records on this device are gone and shows on every route. The only copy that survives a full clear is an exported backup file the keeper keeps outside the browser.
    **What a keeper should do:** download a backup and keep it outside the browser. Open **Import / Export Hub → Backup** and press **Complete Archive (.ZIP)** or **Timestamped Full Backup (.JSON)**, then save the file in Files, Drive or another app. **Save to Vault** and **Save Snapshot to Vault Now** save only inside this browser, so they do not survive a full browser clear. If the Getting Started screen appears after a browser clear, open **Import / Export Hub** and import that backup file to bring the herd back. Installing the app to the Home Screen (**Install App**, or **Install on iOS**) also helps the phone keep its storage, but it is not a backup.
 2. The automatic OPFS vault backup is monthly. In our test it ran right after the first rabbit was saved and held **1 animal** while the herd had **5**. The rolling IndexedDB copy kept up, but it lives in the same browser storage as the database. A restore from the monthly OPFS copy alone can therefore bring back fewer animals than the keeper had.
    **What a keeper should do:** do not rely on the automatic monthly copy alone. After a big change, press **Save to Vault** on the banner or open **Import / Export Hub → Backup** and press **Save Snapshot to Vault Now** to make a fresh copy in this browser. For a copy that also survives a full browser clear, press **Complete Archive (.ZIP)** or **Timestamped Full Backup (.JSON)** and keep that file outside the browser.
@@ -168,6 +325,30 @@ We then pressed **Save to Vault** (`saveManualOpfsVaultBackupAction`, `useOpfsVa
 
 **What was reproduced from the dev-session sighting.** The exact dialog `Browser Storage Cleared — Restore Your Herd?` with `(5 prior records)` appears only after the primary database is emptied while the marker and a 5-animal backup survive. No ordinary reload in the code clears the database, so the dev-session sighting points at the sandbox/browser clearing storage (or a pre-2026-12-14 build, when the marker itself supplied the count — the current line 106 reads the count only from a backup). The restore path behind that dialog is real and worked in the browser.
 
-### 5. Bounds kept
+### 5. Welcome-back door (2026-12-15 follow-up, commit `c49f0b36e`)
+
+- **Trigger:** `GettingStartedScreen.tsx` renders the quiet `Been here before?` button in its header
+  between the intro and `FIRST_RUN_CLEAR_NOTICE`; `src/App.tsx` was not edited. `welcomeBackOpen`
+  replaces the wizard card with `WelcomeBackPanel` and returns focus to the trigger on close.
+- **Panel:** `src/components/WelcomeBackPanel.tsx` gets its backup summary from the new `@app` port
+  `src/app/ports/welcomeBackBackups.ts`, which reads the OPFS vault and cold-store index JSON files
+  directly and calls `listRollingSnapshotBackups()` through `app/ports/storageProtection`. It never
+  imports a storage singleton, catches every read to an empty list, and falls back to naming the
+  `.vault.zip` / `.cold.zip` files when an index is missing. `onOpenBackupLoader` is
+  `finish('import')`, which calls `onComplete({mode:'import'})` and `onOpenImport()` for the existing
+  `/import-export/` loader.
+- **Way back:** `WayBack` calls `setView('question')` and `onBackToSetup()`. No store action, reset or
+  completion runs; `gettingStarted.render.test.tsx` proves typed input survives and `onComplete` is
+  not called.
+- **Room:** the panel is a static import of the already lazy `GettingStartedScreen` route chunk, so
+  it adds 0 B to the entry chunk itself and keeps the all-modules audit build at 137 chunks under
+  its ceiling. Entry is
+  `index-eugvFPx2.js` at 380,037 B, 891 B under 380,928 B; Getting Started chunk 14,295 → 21,382 B;
+  108 chunks, 630 edges, boot 25 / 1,212 KiB unchanged.
+- **Tests:** red-first 3 failed / 11 passed across the two focused files; final focused run 20/20,
+  wider focused run 70/70 across 5 files; tsc, build, `verify:chunks`, `verify:audit-budget --build`,
+  `verify:gates` and `audit:docs -- --check` pass.
+
+### 6. Bounds kept (earlier finding)
 
 No app code, test, config, budget, ceiling, gate or deploy file changed. Nothing was written to `docs/agent/team/wire/` or `docs/agent/team/ask/`. The change is this page, two index rows, and eight screenshots under `docs/screenshots/storage-cleared-2026-12-14/`. Not landed.

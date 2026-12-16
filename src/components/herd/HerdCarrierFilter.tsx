@@ -32,7 +32,7 @@ export function HerdCarrierFilter({
   filteredAnimals,
 }: HerdCarrierFilterProps) {
   return (
-            <div className="flex flex-wrap items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs">
+            <div className="max-sm:order-3 flex flex-wrap items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs">
               <span className="font-medium text-[var(--workspace-muted)] shrink-0">
                 Carrier Finder:
               </span>

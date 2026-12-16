@@ -259,7 +259,7 @@ describe('GettingStartedScreen residuals', () => {
     const { onComplete } = renderScreen();
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
     fireEvent.click(screen.getByRole('button', { name: /Back/i }));
-    expect(screen.getByText(/Name your workspace/i)).toBeTruthy();
+    expect(screen.getByText(/Name your farm/i)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
     // Step 2 refuses to continue until a species is ticked; pick one if the default has not landed.
@@ -464,9 +464,11 @@ describe('BenchScreen residuals', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Weights' }));
     fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '2.2' } });
     fireEvent.submit(document.querySelector('form') as HTMLFormElement);
-    // The commit port is the signal that the write finished; the banner is read after it.
+    // The commit port is the signal that the write finished; the placed notice is read after it.
     await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(document.body.textContent).toMatch(/Logged/));
+    await waitFor(() =>
+      expect(document.body.textContent).toMatch(/Saved Juniper\. Next: Maple\./)
+    );
   });
 });
 
@@ -714,7 +716,7 @@ describe('EconomicsLedgerScreen residuals', () => {
     const withBook: typeof activeData = { ...activeData, youthProjectBooks: [book] };
     setSandboxModuleOverride('youth-4h-books', 'active');
     renderLedger({ activeData: withBook });
-    fireEvent.click(screen.getByRole('tab', { name: /4-H \/ FFA Project Books/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /4-H Project Books/i }));
     expect(document.body.textContent).toMatch(/Meat Pen 2026/);
 
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }));

@@ -85,10 +85,10 @@ describe('IdentitySection', () => {
     expect(screen.getByText('My Workspace')).toBeTruthy();
     expect(
       screen.getByText(
-        'Workspace name, breeder identity, printed pedigree logo, and local contact details'
+        'Farm name, breeder identity, printed pedigree logo, and local contact details'
       )
     ).toBeTruthy();
-    expect(screen.queryByLabelText('Workspace / Farm / Rabbitry Name')).toBeNull();
+    expect(screen.queryByLabelText('Farm / Rabbitry Name')).toBeNull();
 
     const toggle = screen.getByRole('button', { name: /Farm & Breeder Identity/ });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
@@ -106,21 +106,21 @@ describe('IdentitySection', () => {
 
     expect(screen.getByText('Copper Creek Rabbitry · Ada Lane · Logo set')).toBeTruthy();
     expect(screen.getByAltText('Copper Creek Rabbitry logo')).toBeTruthy();
-    expect(screen.getByText('Workspace Logo (Printed Pedigree Header)')).toBeTruthy();
+    expect(screen.getByText('Farm Logo (Printed Pedigree Header)')).toBeTruthy();
     expect(
       screen.getByText(
-        'Optional raster image (PNG/JPG/WebP) printed next to your workspace title on formal pedigrees & PDFs.'
+        'Optional raster image (PNG/JPG/WebP) printed next to your farm name on formal pedigrees & PDFs.'
       )
     ).toBeTruthy();
     expect(
       screen.getByText('Your name or kennel name, as it should print on the certificate.')
     ).toBeTruthy();
 
-    const input = screen.getByLabelText('Upload workspace or rabbitry logo') as HTMLInputElement;
+    const input = screen.getByLabelText('Upload farm or rabbitry logo') as HTMLInputElement;
     const clickSpy = vi.spyOn(input, 'click').mockImplementation(() => {});
     fireEvent.click(screen.getByRole('button', { name: 'Change Logo' }));
     expect(clickSpy).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('button', { name: 'Remove workspace logo' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Remove farm logo' })).toBeTruthy();
   });
 
   it('names the saved logo image "Workspace logo" when the workspace name is blank', () => {
@@ -130,7 +130,7 @@ describe('IdentitySection', () => {
       safeBreederLogoDataUrl: 'data:image/png;base64,AAAA',
     });
 
-    expect(screen.getByAltText('Workspace logo')).toBeTruthy();
+    expect(screen.getByAltText('Farm logo')).toBeTruthy();
     expect(screen.getByText('My Workspace · Logo set')).toBeTruthy();
   });
 
@@ -169,7 +169,7 @@ describe('IdentitySection', () => {
     expect(screen.getByText(/Appears only on documents you explicitly export\./)).toBeTruthy();
 
     const fields: Array<[string, string, ReturnType<typeof vi.fn>]> = [
-      ['Workspace / Farm / Rabbitry Name', 'Cedar Ridge Rabbitry', setWorkspaceName],
+      ['Farm / Rabbitry Name', 'Cedar Ridge Rabbitry', setWorkspaceName],
       ['Breeder Name (for Pedigrees)', 'Ada Lane', setBreederName],
       ['Street Address', '1420 Meadow Lane', setBreederAddress],
       ['City / State / Region', 'Willamette Valley, OR', setBreederLocation],
@@ -200,7 +200,7 @@ describe('IdentitySection', () => {
     expect(upload.disabled).toBe(true);
     expect(screen.getByRole('alert').textContent).toBe('That image is too big.');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Remove workspace logo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove farm logo' }));
     expect(handleClearBreederLogo).toHaveBeenCalledTimes(1);
   });
 });

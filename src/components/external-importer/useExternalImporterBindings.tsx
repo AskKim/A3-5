@@ -121,20 +121,42 @@ export function describeExternalImportFailure(
   }
 }
 
-/** What one merge receipt shows: rows added, rows matched and rows skipped. */
+/** What one merge receipt shows, in the order a keeper reads it. */
 export interface ExternalImportReceipt {
   platformName: string;
+  fileRows: number;
+  rowsRead: number;
   rowsAdded: number;
   rowsMatched: number;
   rowsSkipped: number;
+  sampleRemovedNote: string;
+}
+
+function animalTablesReadByRow(preview: PlatformImportPreview) {
+  return preview.diagnostics.filter(
+    (table) => table.classification === 'animals' && typeof table.animalsRead === 'number'
+  );
+}
+
+/** Every data row in the file's animal table; falls back to the animal count when rows are not counted. */
+export function countImportFileRows(preview: PlatformImportPreview): number {
+  const tables = animalTablesReadByRow(preview);
+  return tables.length > 0
+    ? tables.reduce((total, table) => total + table.rowCount, 0)
+    : preview.animals.length;
+}
+
+/** Animal rows the reader took from the file. */
+export function countImportRowsRead(preview: PlatformImportPreview): number {
+  const tables = animalTablesReadByRow(preview);
+  return tables.length > 0
+    ? tables.reduce((total, table) => total + (table.animalsRead ?? 0), 0)
+    : preview.animals.length;
 }
 
 /** Rows in a table that named no animal and were left behind by the reader. */
 export function countSkippedImportRows(preview: PlatformImportPreview): number {
-  return preview.diagnostics.reduce((total, table) => {
-    if (table.classification !== 'animals' || typeof table.animalsRead !== 'number') return total;
-    return total + Math.max(0, table.rowCount - table.animalsRead);
-  }, 0);
+  return Math.max(0, countImportFileRows(preview) - countImportRowsRead(preview));
 }
 
 export type ExternalImporterBindings = ReturnType<typeof useExternalImporterBindings>;
@@ -172,6 +194,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
 
   const [stagedArchives, setStagedArchives] = useState<RawArchiveInput[]>([]);
   const [parseError, setParseError] = useState<string | null>(null);
+  const [emptyFilesNotice, setEmptyFilesNotice] = useState<string | null>(null);
   const [templateNotice, setTemplateNotice] = useState<string | null>(null);
   const [csvColumnMapping, setCsvColumnMapping] = useState<
     Record<string, CsvColumnMappingSelection>
@@ -199,13 +222,6 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     ? selectedPlatformId
     : fallbackPlatformId;
   const importer = getPlatformImporterById(activePlatformId);
-  // An Evans `.HTM` chart dropped here — or carried inside a dropped `.ZIP` — belongs to the Evans
-  // reader, and that reader can only take it when its module ships; a hidden Evans module leaves the
-  // spreadsheet reader's warning in place.
-  const canRouteEvansCharts =
-    importer.id === 'universal-pedigree' &&
-    (availablePlatformIds ? availablePlatformIds.includes('evans-pedigree') : true);
-
   useEffect(() => {
     if (snapshot.settings.imageOptimizationPreset) {
       setImportPreset(snapshot.settings.imageOptimizationPreset);
@@ -318,13 +334,29 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
   ) => {
     if (!fileList || fileList.length === 0) return;
     setParseError(null);
+    setEmptyFilesNotice(null);
     // A file picked for this importer is a new attempt: the restore door's refusal, if one is on
     // screen, belongs to the attempt that raised it and goes now.
     props.onImportAttempted?.();
     let stagedFileName = '';
     try {
+      const pickedFiles = Array.from(fileList);
+      const emptyFiles = pickedFiles.filter((f) => f.size === 0);
+      const readableFiles = pickedFiles.filter((f) => f.size > 0);
+      const quotedEmptyNames = emptyFiles.map((f) => `"${f.name}"`);
+      const emptyNamesText =
+        quotedEmptyNames.length <= 2
+          ? quotedEmptyNames.join(' and ')
+          : `${quotedEmptyNames.slice(0, -1).join(', ')} and ${quotedEmptyNames[quotedEmptyNames.length - 1]}`;
+      if (readableFiles.length === 0) {
+        setParseError(
+          `The ${emptyFiles.length === 1 ? 'file' : 'files'} you picked (${emptyNamesText}) ${emptyFiles.length === 1 ? 'is' : 'are'} empty, so pick a file with data instead.`
+        );
+        return;
+      }
+
       const stagedCount = options?.replaceStaged ? 0 : stagedArchives.length;
-      if (stagedCount + fileList.length > MAX_EXTERNAL_IMPORT_FILES) {
+      if (stagedCount + readableFiles.length > MAX_EXTERNAL_IMPORT_FILES) {
         setParseError(
           `You can stage up to ${MAX_EXTERNAL_IMPORT_FILES} import files at once to protect mobile memory.`
         );
@@ -334,8 +366,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
       let cumulativeBytes = options?.replaceStaged
         ? 0
         : stagedArchives.reduce((sum, item) => sum + item.bytes.byteLength, 0);
-      for (let i = 0; i < fileList.length; i++) {
-        const f = fileList[i];
+      for (const f of readableFiles) {
         const isZip = f.name.toLowerCase().endsWith('.zip');
         const check = validateUploadFileSize(
           f.name,
@@ -357,8 +388,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
       }
 
       const additions: RawArchiveInput[] = [];
-      for (let i = 0; i < fileList.length; i++) {
-        const f = fileList[i];
+      for (const f of readableFiles) {
         stagedFileName = f.name;
         const buf = await readBlobAsArrayBuffer(f);
         additions.push({
@@ -376,6 +406,11 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
         }
         return next;
       });
+      if (emptyFiles.length > 0) {
+        setEmptyFilesNotice(
+          `Left out ${emptyNamesText} because ${emptyFiles.length === 1 ? 'it is' : 'they are'} empty. The other file${readableFiles.length === 1 ? ' is' : 's are'} ready to review.`
+        );
+      }
     } catch (err: unknown) {
       // The staging tray's error line shows this; it is the app's own sentence, never the reader's.
       setParseError(describeExternalImportFailure('stage', stagedFileName, err));
@@ -422,6 +457,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
       setArchivePreview(null);
       setPreviewParseError(null);
       setIsParsingArchive(false);
+      setEmptyFilesNotice(null);
       return;
     }
 
@@ -437,16 +473,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
         Object.keys(csvColumnMapping).length > 0 ? csvColumnMapping : undefined,
       createPlaceholderAncestorsForUnlinked: createPlaceholdersForUnlinked,
     };
-    // A mixed drop stays one import: the selected reader takes the table half, and the parser routes
-    // any Evans `.HTM` chart — standalone or inside a `.ZIP` — to the Evans reader and folds the two
-    // previews together so the review queue lists both.
-    void parseExternalImportOffThread(
-      importer.id,
-      stagedArchives,
-      snapshot,
-      runOptions,
-      canRouteEvansCharts ? 'evans-pedigree' : undefined
-    )
+    void parseExternalImportOffThread(importer.id, stagedArchives, snapshot, runOptions)
       .then((parsed) => {
         if (cancelled || parseRequestSeqRef.current !== reqId) return;
         setArchivePreview(parsed);
@@ -477,7 +504,6 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
   }, [
     stagedArchives,
     importer.id,
-    canRouteEvansCharts,
     snapshot,
     fallbackSpecies,
     customSpeciesOverrides,
@@ -706,11 +732,14 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
       const applied = summary ?? null;
       setImportReceipt({
         platformName: applied?.platformName?.trim() || preview.platformName,
+        fileRows: countImportFileRows(preview),
+        rowsRead: countImportRowsRead(preview),
         rowsAdded:
           applied?.animalCount ??
           Math.max(0, preview.animals.length - preview.matchedExistingAnimalsCount),
         rowsMatched: preview.matchedExistingAnimalsCount,
         rowsSkipped: countSkippedImportRows(preview),
+        sampleRemovedNote: applied?.sampleRemovedNote?.trim() ?? '',
       });
       setStagedArchives([]);
       setCsvColumnMapping({});
@@ -776,6 +805,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     setStagedArchives,
     parseError,
     setParseError,
+    emptyFilesNotice,
     templateNotice,
     setTemplateNotice,
     csvColumnMapping,

@@ -169,7 +169,7 @@ export type OwnershipType = 'Owned' | 'Reference' | 'Outside';
 
 /** Ownership options with UI labels. */
 export const OWNERSHIP_TYPES: ReadonlyArray<{ value: OwnershipType; label: string }> = [
-  { value: 'Owned', label: 'Owned in My Workspace' },
+  { value: 'Owned', label: 'Owned in My Farm' },
   { value: 'Reference', label: 'Pedigree Reference' },
   { value: 'Outside', label: 'Outside Stock' },
 ];
@@ -220,6 +220,29 @@ export function normalizeUltrasoundResult(raw: unknown): UltrasoundResult {
   if (clean === 'inconclusive' || clean === 'recheck') {
     return 'Inconclusive';
   }
+  return '';
+}
+
+/** Palpation (pregnancy by feel) outcome recorded on a breeding. */
+export type PalpationResult = '' | 'Probably pregnant' | 'Probably not' | 'Unsure';
+
+/** Palpation outcomes the keeper can choose, in the order shown. */
+export const PALPATION_RESULTS: ReadonlyArray<{
+  value: Exclude<PalpationResult, ''>;
+  label: string;
+}> = [
+  { value: 'Probably pregnant', label: 'Probably pregnant' },
+  { value: 'Probably not', label: 'Probably not' },
+  { value: 'Unsure', label: 'Unsure' },
+];
+
+/** Coerces stored or imported palpation answers to a supported result, else '' when absent. */
+export function normalizePalpationResult(raw: unknown): PalpationResult {
+  if (typeof raw !== 'string') return '';
+  const clean = raw.trim().toLowerCase().replace(/[_-]+/g, ' ');
+  if (clean === 'probably pregnant' || clean === 'probable pregnant') return 'Probably pregnant';
+  if (clean === 'probably not' || clean === 'probably not pregnant') return 'Probably not';
+  if (clean === 'unsure' || clean === 'uncertain') return 'Unsure';
   return '';
 }
 

@@ -10,13 +10,15 @@
  * state is the ultrasound disclosure's open flag, derived from the record it opens on.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type FocusEvent } from 'react';
 import { AlertTriangle, ChevronDown, FileText, Loader2, Plus, Trash2, X } from 'lucide-react';
 import {
   dueBeforeBredError,
   kindlingAfterTodayError,
   kindlingBeforeBreedingError,
+  weaningBeforeKindlingError,
 } from '../../domain/models/breedingDateRules';
+import { survivorCountForLitter } from '../../domain/animalConflicts';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import {
   BiologicalSex,
@@ -29,7 +31,6 @@ import {
   normalizeUltrasoundResult,
   parseWeightInputToGrams,
   pluralizeSpeciesLabel,
-  ServiceFeeDirection,
   todayDateIso,
   ULTRASOUND_RESULTS,
   UltrasoundResult,
@@ -54,10 +55,10 @@ export type LitterOutcomeModalProps = Pick<
   | 'notes'
   | 'outBirthIso'
   | 'outConflictError'
+  | 'onGoToHerd'
   | 'outExistingLitterKitCount'
-  | 'outFeeDirection'
-  | 'outFeeInput'
   | 'outFostered'
+  | 'outKitInheritance'
   | 'outLive'
   | 'outAddKitsToHerd'
   | 'setAddKitsToHerd'
@@ -74,16 +75,14 @@ export type LitterOutcomeModalProps = Pick<
   | 'outUltrasoundProjectedDueIso'
   | 'outUltrasoundResult'
   | 'outWeaned'
+  | 'outWeanedDateIso'
   | 'outcomeDialogRef'
   | 'outcomeMissedCleanupCount'
   | 'outcomeStalePostBirth'
   | 'outcomeSubmitLock'
-  | 'resolvedCurrency'
   | 'setBreedingCertPreview'
   | 'setOutBirthIso'
   | 'setOutConflictError'
-  | 'setOutFeeDirection'
-  | 'setOutFeeInput'
   | 'setOutFostered'
   | 'setOutLive'
   | 'setOutMilestones'
@@ -98,6 +97,7 @@ export type LitterOutcomeModalProps = Pick<
   | 'setOutUltrasoundProjectedDueIso'
   | 'setOutUltrasoundResult'
   | 'setOutWeaned'
+  | 'setOutWeanedDateIso'
   | 'speciesProfile'
   | 'status'
   | 'submitOutcome'
@@ -106,7 +106,11 @@ export type LitterOutcomeModalProps = Pick<
 >;
 
 export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
-  const { outAddKitsToHerd, setAddKitsToHerd, baseId, closeOutcomeModal, editingRecord, effectiveWeightUnit, hasLitterTattooConflict, idLabels, litterTattooConflicts, notes, outBirthIso, outConflictError, outExistingLitterKitCount, outFeeDirection, outFeeInput, outFostered, outLive, outMilestones, outNotes, outOffspringDrafts, outOverrideInput, outRegisterCount, outShiftPostBirthTasks, outStatus, outStillborn, outUltrasoundDateIso, outUltrasoundFetalCount, outUltrasoundProjectedDueIso, outUltrasoundResult, outWeaned, outcomeDialogRef, outcomeMissedCleanupCount, outcomeStalePostBirth, outcomeSubmitLock, resolvedCurrency, setBreedingCertPreview, setOutBirthIso, setOutConflictError, setOutFeeDirection, setOutFeeInput, setOutFostered, setOutLive, setOutMilestones, setOutNotes, setOutOffspringDrafts, setOutOverrideInput, setOutShiftPostBirthTasks, setOutStatus, setOutStillborn, setOutUltrasoundDateIso, setOutUltrasoundFetalCount, setOutUltrasoundProjectedDueIso, setOutUltrasoundResult, setOutWeaned, speciesProfile, status, submitOutcome, syncOffspringDraftCount, weightInputMeta } = props;
+  const { onGoToHerd, outAddKitsToHerd, setAddKitsToHerd, baseId, closeOutcomeModal, editingRecord, effectiveWeightUnit, hasLitterTattooConflict, idLabels, litterTattooConflicts, notes, outBirthIso, outConflictError, outExistingLitterKitCount, outFostered, outKitInheritance, outLive, outMilestones, outNotes, outOffspringDrafts, outOverrideInput, outRegisterCount, outShiftPostBirthTasks, outStatus, outStillborn, outUltrasoundDateIso, outUltrasoundFetalCount, outUltrasoundProjectedDueIso, outUltrasoundResult, outWeaned, outWeanedDateIso, outcomeDialogRef, outcomeMissedCleanupCount, outcomeStalePostBirth, outcomeSubmitLock, setBreedingCertPreview, setOutBirthIso, setOutConflictError, setOutFostered, setOutLive, setOutMilestones, setOutNotes, setOutOffspringDrafts, setOutOverrideInput, setOutShiftPostBirthTasks, setOutStatus, setOutStillborn, setOutUltrasoundDateIso, setOutUltrasoundFetalCount, setOutUltrasoundProjectedDueIso, setOutUltrasoundResult, setOutWeaned, setOutWeanedDateIso, speciesProfile, status, submitOutcome, syncOffspringDraftCount, weightInputMeta } = props;
+  // A numeric box should let the keeper type straight over the old number on a tap.
+  const selectAllOnFocus = (event: FocusEvent<HTMLInputElement>) => {
+    event.currentTarget.select();
+  };
   // The counts are animals, not grams: each label names the species' own word for its young
   // (Kit for a rabbit), so no field can be read as a weight.
   const young = pluralizeSpeciesLabel(speciesProfile.offspringLabel).toLowerCase();
@@ -142,9 +146,14 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
       (emptyBirthDateMessage && outConflictError === emptyBirthDateMessage)
   );
   const usDueDateMessage = dueBeforeBredError(bredDateIso, outUltrasoundProjectedDueIso);
-  const liveKitsForCopy = Math.max(0, Math.round(Number(outLive) || 0));
-  const keptKitsForCopy = Math.min(outExistingLitterKitCount, liveKitsForCopy);
-  const addedKitsForCopy = Math.max(0, liveKitsForCopy - outExistingLitterKitCount);
+  const weaningDateMessage = weaningBeforeKindlingError(outBirthIso, outWeanedDateIso);
+  const weaningDateErrorId = `${baseId}-out-weaned-date-error`;
+  const offeredKitsForCopy = Math.min(
+    16,
+    survivorCountForLitter(Number(outLive) || 0, Number(outWeaned) || 0)
+  );
+  const keptKitsForCopy = Math.min(outExistingLitterKitCount, offeredKitsForCopy);
+  const addedKitsForCopy = Math.max(0, offeredKitsForCopy - outExistingLitterKitCount);
   const birthDateErrorId = `${baseId}-out-birth-error`;
   const usDueErrorId = `${baseId}-out-us-due-error`;
   const ultrasoundPanelId = `${baseId}-out-us-panel`;
@@ -289,6 +298,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 outConflictError !== emptyBirthDateMessage &&
                 outConflictError !== kindlingDateMessage &&
                 outConflictError !== kindlingFutureMessage &&
+                outConflictError !== weaningDateMessage &&
                 !(outOffspringDrafts.length > 0 && hasLitterTattooConflict) && (
                   <p
                     role="alert"
@@ -297,6 +307,35 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                     {outConflictError}
                   </p>
                 )}
+            </div>
+            <div className="col-span-2 min-w-0 sm:col-span-1">
+              <label
+                htmlFor={`${baseId}-out-weaned-date`}
+                className="block text-[var(--workspace-muted)] mb-1"
+              >
+                Weaning Date
+              </label>
+              <input
+                id={`${baseId}-out-weaned-date`}
+                type="date"
+                value={outWeanedDateIso}
+                onChange={(e) => {
+                  setOutWeanedDateIso(e.target.value);
+                  setOutConflictError(null);
+                }}
+                aria-invalid={weaningDateMessage ? true : undefined}
+                aria-describedby={weaningDateMessage ? weaningDateErrorId : undefined}
+                className="w-full min-w-0 min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
+              />
+              {weaningDateMessage && (
+                <p
+                  id={weaningDateErrorId}
+                  role="alert"
+                  className="mt-1 text-[11px] font-semibold text-[var(--workspace-danger)]"
+                >
+                  {weaningDateMessage}
+                </p>
+              )}
             </div>
           </div>
 
@@ -344,6 +383,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 min={0}
                 value={outLive}
                 onChange={(e) => setOutLive(e.target.value)}
+                onFocus={selectAllOnFocus}
                 className="w-full min-h-[40px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
               />
             </div>
@@ -360,6 +400,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 min={0}
                 value={outStillborn}
                 onChange={(e) => setOutStillborn(e.target.value)}
+                onFocus={selectAllOnFocus}
                 className="w-full min-h-[40px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
               />
             </div>
@@ -376,6 +417,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 inputMode="numeric"
                 value={outFostered}
                 onChange={(e) => setOutFostered(e.target.value)}
+                onFocus={selectAllOnFocus}
                 className="w-full min-h-[40px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
               />
             </div>
@@ -392,6 +434,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 min={0}
                 value={outWeaned}
                 onChange={(e) => setOutWeaned(e.target.value)}
+                onFocus={selectAllOnFocus}
                 className="w-full min-h-[40px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
               />
             </div>
@@ -413,8 +456,8 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 aria-hidden="true"
               />
             </button>
-            <div id={ultrasoundPanelId} hidden={!ultrasoundOpen} className="grid grid-cols-2 gap-2.5">
-              <div>
+            <div id={ultrasoundPanelId} hidden={!ultrasoundOpen} className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <div className="min-w-0">
                 <label
                   htmlFor={`${baseId}-out-us-date`}
                   className="block text-[var(--workspace-muted)] mb-1"
@@ -426,10 +469,10 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                   type="date"
                   value={outUltrasoundDateIso}
                   onChange={(e) => setOutUltrasoundDateIso(e.target.value)}
-                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
+                  className="w-full min-w-0 min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
                 />
               </div>
-              <div>
+              <div className="min-w-0">
                 <label
                   htmlFor={`${baseId}-out-us-result`}
                   className="block text-[var(--workspace-muted)] mb-1"
@@ -440,7 +483,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                   id={`${baseId}-out-us-result`}
                   value={outUltrasoundResult}
                   onChange={(e) => setOutUltrasoundResult(e.target.value as UltrasoundResult)}
-                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
+                  className="w-full min-w-0 min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
                 >
                   {ULTRASOUND_RESULTS.map((opt) => (
                     <option key={opt.value || 'none'} value={opt.value}>
@@ -449,7 +492,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                   ))}
                 </select>
               </div>
-              <div>
+              <div className="min-w-0">
                 <label
                   htmlFor={`${baseId}-out-us-fetal`}
                   className="block text-[var(--workspace-muted)] mb-1"
@@ -464,10 +507,11 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                   placeholder="Optional"
                   value={outUltrasoundFetalCount}
                   onChange={(e) => setOutUltrasoundFetalCount(e.target.value)}
-                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
+                  onFocus={selectAllOnFocus}
+                  className="w-full min-w-0 min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
                 />
               </div>
-              <div>
+              <div className="min-w-0">
                 <label
                   htmlFor={`${baseId}-out-us-due`}
                   className="block text-[var(--workspace-muted)] mb-1"
@@ -481,7 +525,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                   onChange={(e) => setOutUltrasoundProjectedDueIso(e.target.value)}
                   aria-invalid={usDueDateMessage ? true : undefined}
                   aria-describedby={usDueDateMessage ? usDueErrorId : undefined}
-                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
+                  className="w-full min-w-0 min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
                 />
                 {usDueDateMessage && (
                   <p
@@ -494,47 +538,6 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 )}
               </div>
             </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2.5 text-xs">
-            <div>
-              <label
-                htmlFor={`${baseId}-out-fee-dir`}
-                className="block text-[var(--workspace-muted)] mb-1"
-              >
-                Stud / Service Fee
-              </label>
-              <select
-                id={`${baseId}-out-fee-dir`}
-                value={outFeeDirection}
-                onChange={(e) => setOutFeeDirection(e.target.value as ServiceFeeDirection)}
-                className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
-              >
-                <option value="none">No Service Fee</option>
-                <option value="earned">Earned (Stud Income)</option>
-                <option value="paid">Paid (Outside Service)</option>
-              </select>
-            </div>
-            {outFeeDirection !== 'none' && (
-              <div>
-                <label
-                  htmlFor={`${baseId}-out-fee-amount`}
-                  className="block text-[var(--workspace-muted)] mb-1"
-                >
-                  Amount ({resolvedCurrency})
-                </label>
-                <input
-                  id={`${baseId}-out-fee-amount`}
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  placeholder="0.00"
-                  value={outFeeInput}
-                  onChange={(e) => setOutFeeInput(e.target.value)}
-                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
-                />
-              </div>
-            )}
           </div>
 
           {/* Litter Weight-Gain Milestones (3-week, 6-week, 8-week / Weaning) — Growth owns this
@@ -635,6 +638,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                               )
                             );
                           }}
+                          onFocus={selectAllOnFocus}
                           className="col-span-2 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
                         />
                         <input
@@ -665,6 +669,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                               )
                             );
                           }}
+                          onFocus={selectAllOnFocus}
                           className="col-span-2 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
                         />
                         <input
@@ -682,6 +687,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                               )
                             );
                           }}
+                          onFocus={selectAllOnFocus}
                           className="col-span-3 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
                         />
                         <button
@@ -734,14 +740,14 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
           <div className="space-y-2.5 text-xs">
             <div>
               {/* No second number to read: the box says in words what the save will create. */}
-              <label className="flex items-start gap-2.5 cursor-pointer">
+              <label className="flex w-full min-h-[56px] items-center gap-3 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-4 py-4 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={outAddKitsToHerd}
                   onChange={(e) => setAddKitsToHerd(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 accent-[var(--workspace-sage)] rounded"
+                  className="h-6 w-6 shrink-0 accent-[var(--workspace-sage)] rounded"
                 />
-                <span className="text-[var(--workspace-ink)]">
+                <span className="text-base font-semibold leading-snug text-[var(--workspace-ink)]">
                   {outExistingLitterKitCount > 0
                     ? 'Keep these kits in the herd as animals'
                     : 'Add these kits to the herd as animals'}
@@ -755,13 +761,19 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                       : addedKitsForCopy > 0
                         ? `${keptKitsForCopy} kit record${keptKitsForCopy === 1 ? '' : 's'} in your herd will be updated and ${addedKitsForCopy} added.`
                         : `${keptKitsForCopy} kit record${keptKitsForCopy === 1 ? '' : 's'} in your herd will be updated.`
-                    : `${liveKitsForCopy} kit record${
-                        liveKitsForCopy === 1 ? '' : 's'
+                    : `${offeredKitsForCopy} kit record${
+                        offeredKitsForCopy === 1 ? '' : 's'
                       } will be added to your herd.`
                   : outExistingLitterKitCount > 0
                     ? 'No animal records will be changed. The counts are kept on the litter.'
                     : 'No animal records will be added. The counts are kept on the litter.'}
               </p>
+              {outExistingLitterKitCount > 0 && (
+                <p className="mt-1 text-[11px] text-[var(--workspace-muted)]">
+                  {outExistingLitterKitCount} kit record{outExistingLitterKitCount === 1 ? '' : 's'}{' '}
+                  already in the herd — kept, nothing deleted.
+                </p>
+              )}
             </div>
 
             {outOffspringDrafts.length > 0 && (
@@ -769,6 +781,27 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 <div className="font-semibold text-[var(--workspace-ink)]">
                   Review {speciesProfile.offspringLabel} Names, {idLabels.shortLabel}s &amp; Sex
                 </div>
+                <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+                  These are quick placeholder {pluralizeSpeciesLabel(speciesProfile.offspringLabel).toLowerCase()}.
+                  Finish names, breeds, colours and details on the Herd page.
+                </p>
+                {outKitInheritance && (
+                  <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+                    {outKitInheritance}
+                  </p>
+                )}
+                {onGoToHerd && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeOutcomeModal();
+                      onGoToHerd();
+                    }}
+                    className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)]"
+                  >
+                    Go to the Herd page
+                  </button>
+                )}
                 <div className="space-y-2 max-h-56 overflow-y-auto pr-0.5 scrollbar-themed">
                   {outOffspringDrafts.map((row, idx) => {
                     const rowConflict = litterTattooConflicts.find((c) => c.rowIndex === idx);
@@ -914,7 +947,8 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 {outConflictError &&
                   outConflictError !== emptyBirthDateMessage &&
                   outConflictError !== kindlingDateMessage &&
-                  outConflictError !== kindlingFutureMessage && (
+                  outConflictError !== kindlingFutureMessage &&
+                  outConflictError !== weaningDateMessage && (
                   <div
                     role="alert"
                     className="text-[11px] font-semibold text-[var(--workspace-danger)]"

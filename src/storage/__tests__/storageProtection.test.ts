@@ -127,13 +127,13 @@ describe('clock skew', () => {
     expect(getRecordedClockSkewMs()).toBeNull();
   });
 
-  it('records the skew, persists it and shifts the adjusted clock forward', () => {
+  it('records the skew and shifts the adjusted clock forward without storing a stale reading', () => {
     const localNow = Date.parse('2026-12-02T12:00:00.000Z');
     const skew = recordServerDateHeaderSkew('Wed, 02 Dec 2026 12:02:00 GMT', localNow);
 
     expect(skew).toBe(120_000);
     expect(getRecordedClockSkewMs()).toBe(120_000);
-    expect(window.localStorage.getItem('pedigree_clock_skew_ms_v1')).toBe('120000');
+    expect(window.localStorage.getItem('pedigree_clock_skew_ms_v1')).toBeNull();
 
     const adjusted = getAdjustedNowMs();
     expect(Math.abs(adjusted - (Date.now() + 120_000))).toBeLessThan(2_000);
@@ -150,15 +150,27 @@ describe('clock skew', () => {
     expect(CLOCK_DRIFT_WARNING_THRESHOLD_MS).toBe(300_000);
   });
 
+  it('does not trust a persisted skew after a reload', async () => {
+    window.localStorage.setItem('pedigree_clock_skew_ms_v1', '1560000');
+    vi.resetModules();
+    const fresh = await import('../storageProtection');
+    try {
+      expect(fresh.getRecordedClockSkewMs()).toBeNull();
+    } finally {
+      fresh.resetConnectivityStateForTests();
+      window.localStorage.removeItem('pedigree_clock_skew_ms_v1');
+    }
+  });
+
   it('formats a skew for the banner', () => {
-    expect(formatClockSkewHuman(null)).toBe('0 min');
-    expect(formatClockSkewHuman(undefined)).toBe('0 min');
-    expect(formatClockSkewHuman(Number.NaN)).toBe('0 min');
-    expect(formatClockSkewHuman(-30_000)).toBe('1 min ahead of server time');
-    expect(formatClockSkewHuman(120_000)).toBe('2 min behind server time');
-    expect(formatClockSkewHuman(-5 * 60_000)).toBe('5 min ahead of server time');
-    expect(formatClockSkewHuman(150 * 60_000)).toBe('2.5 hr behind server time');
-    expect(formatClockSkewHuman(120 * 60_000)).toBe('2 hr behind server time');
+    expect(formatClockSkewHuman(null)).toBe('0 minutes');
+    expect(formatClockSkewHuman(undefined)).toBe('0 minutes');
+    expect(formatClockSkewHuman(Number.NaN)).toBe('0 minutes');
+    expect(formatClockSkewHuman(-30_000)).toBe('1 minute ahead');
+    expect(formatClockSkewHuman(120_000)).toBe('2 minutes off');
+    expect(formatClockSkewHuman(-5 * 60_000)).toBe('5 minutes ahead');
+    expect(formatClockSkewHuman(150 * 60_000)).toBe('2.5 hours off');
+    expect(formatClockSkewHuman(120 * 60_000)).toBe('2 hours off');
   });
 });
 

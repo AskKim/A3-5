@@ -74,6 +74,16 @@ export function routeHrefFor(name: string, base = '/'): string {
 }
 
 /**
+ * Absolute path of a static file copied from `public/` under the deployment base, e.g.
+ * `staticFileHrefFor('privacy.html', '/A3-5/')` -> `/A3-5/privacy.html`.
+ */
+export function staticFileHrefFor(fileName: string, base = '/'): string {
+  const normalizedBase = normalizeRouteBase(base);
+  const clean = (fileName ?? '').trim().replace(/^\/+/, '');
+  return `${normalizedBase}${clean}`;
+}
+
+/**
  * The screen a path names, or null when it is the landing page or not a prerendered path.
  *
  * Only a single trailing segment counts: `/herd/` is the herd page, while `/herd/animal-1` and

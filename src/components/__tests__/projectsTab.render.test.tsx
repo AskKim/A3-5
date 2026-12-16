@@ -46,7 +46,7 @@ describe('ProjectsTab', () => {
   it('opens the project editor', () => {
     renderEconomics();
     fireEvent.click(screen.getByRole('tab', { name: /4-H \/ FFA Project Books/ }));
-    fireEvent.click(screen.getByRole('button', { name: /New 4-H \/ FFA Book/ }));
+    fireEvent.click(screen.getByRole('button', { name: /New Project Book/ }));
     expect(screen.getByLabelText('Close youth project modal')).toBeTruthy();
   });
 

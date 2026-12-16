@@ -32,9 +32,15 @@ export function purgeImportedSpeciesSamplesPure(
     if (result.removedTotalRecords === 0) continue;
     next = result.nextSnapshot;
     const n = result.removedTotalRecords;
-    parts.push(`${n} sample ${speciesName} record${n === 1 ? '' : 's'}`);
+    parts.push(`${n} of the app's own starter ${speciesName} record${n === 1 ? '' : 's'}`);
   }
-  return { snapshot: next, note: parts.length > 0 ? ` Removed ${parts.join(', ')}.` : '' };
+  return {
+    snapshot: next,
+    note:
+      parts.length > 0
+        ? ` Removed ${parts.join(', ')} (sample data the app added, not your records).`
+        : '',
+  };
 }
 
 /**

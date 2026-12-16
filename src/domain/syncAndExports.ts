@@ -6,7 +6,8 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Multi-Device Conflict-Free Merge Engine & Open Export Serializers
- * (.json, .csv, Evans .HTM Pedigrees, Thermal Labels, and PDF-Ready Snapshots).
+ * (.json, .csv, this app's own formal pedigree print (.HTM), Thermal Labels, and PDF-Ready
+ * Snapshots). That print is this app's document; there is no Evans Software exporter.
  *
  * CROSS-PLATFORM MIGRATION GUARDRAIL:
  * 100% pure TypeScript string/JSON/HTML builders with zero browser DOM (`window`, `document`)
@@ -437,8 +438,27 @@ function countOf(count: number, one: string, many: string): string {
  */
 export function describePlatformImportComplete(
   platformName: string,
-  gained: PlatformImportGained
+  gained: PlatformImportGained,
+  matchedExisting = 0
 ): string {
+  if (gained.animals === 0 && matchedExisting > 0) {
+    const extra: string[] = [];
+    if (gained.parentLinks > 0) {
+      extra.push(countOf(gained.parentLinks, 'parent link', 'parent links'));
+    }
+    if (gained.weights > 0) {
+      extra.push(`${countOf(gained.weights, 'weight', 'weights')} saved on the animals`);
+    }
+    if (gained.breedings > 0) extra.push(countOf(gained.breedings, 'breeding', 'breedings'));
+    if (gained.careJournalEntries > 0) {
+      extra.push(countOf(gained.careJournalEntries, 'care journal entry', 'care journal entries'));
+    }
+    return (
+      `${platformName} import complete: ${countOf(matchedExisting, 'row', 'rows')} ` +
+      `matched to animals already in your herd; no new animals added` +
+      `${extra.length > 0 ? `; ${extra.join(', ')}` : ''}`
+    );
+  }
   return (
     `${platformName} import complete: ${countOf(gained.animals, 'new animal', 'new animals')} ` +
     `(${countOf(gained.parentLinks, 'parent link', 'parent links')}), ` +
@@ -986,3 +1006,6 @@ export {
   generateThermalCageCardHtml,
 } from './syncAndExports/thermalCageCard';
 export type { ThermalCageCardOptions } from './syncAndExports/thermalCageCard';
+
+// Shares this lazy chunk's existing chunk edges for the breeding pairing-edit write.
+export { default } from './breedingPairingEdit';

@@ -225,7 +225,7 @@ export function CloudAppFolderSyncPanel({
               type="button"
               disabled={cloudSyncBusy || !connectivity.isEffectivelyOnline || !hasToken}
               onClick={() => void handleResetAndRetry()}
-              className="min-h-[40px] sm:min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-terracotta)] text-white text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-55"
+              className="min-h-[40px] sm:min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-55"
             >
               {cloudSyncBusy ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />

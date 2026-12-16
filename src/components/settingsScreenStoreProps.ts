@@ -46,7 +46,7 @@ export type SettingsScreenStore = WorkspaceStoreShellFacade &
   WorkspaceStoreSyncFacade &
   // The calendar review's confirmed rows become breedings through the store's own cascade writer, so
   // the due date is the species profile's rule and no second copy of it lives in the dialog.
-  Pick<WorkspaceStore, 'logBreedingWithCascade' | 'saveAnimal'>;
+  Pick<WorkspaceStore, 'deleteTask' | 'logBreedingWithCascade' | 'saveAnimal'>;
 
 /** The store, the snapshot the shell already holds, and the shell's own callbacks. */
 interface SettingsScreenStorePropsSources {
@@ -104,6 +104,7 @@ export function buildSettingsScreenProps(
     onExportTasksToCalendar: calendarModuleEnabled ? store.exportTasksToCalendar : undefined,
     writeCalendarBreeding: calendarModuleEnabled ? store.logBreedingWithCascade : undefined,
     saveCalendarAnimal: calendarModuleEnabled ? store.saveAnimal : undefined,
+    deleteCalendarTask: calendarModuleEnabled ? store.deleteTask : undefined,
     googleAuthConnected: store.googleAuthConnected,
     googleUserEmail: store.googleUserEmail,
     googleCalendars: store.googleCalendars,

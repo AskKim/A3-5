@@ -147,7 +147,11 @@ export async function saveAnimalAction(
       id: animalId,
       tattoo: cleanDraft.tattoo.trim(),
       name: cleanDraft.name.trim(),
-      archived: Boolean(cleanDraft.archived),
+      // A save that does not carry a status keeps the stored one; a new row starts Active. Only
+      // an explicit keeper edit (or a draft that names a status) can move it to Retired/Archived/
+      // Sold/Deceased/Culled.
+      status: cleanDraft.status || previous?.status || 'Active',
+      archived: cleanDraft.archived ?? previous?.archived ?? false,
       needsAttention: Boolean(cleanDraft.needsAttention),
       ignoredConflicts: resolvedIgnored,
       genotype: parsedGeno,

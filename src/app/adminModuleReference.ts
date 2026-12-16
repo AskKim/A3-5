@@ -42,7 +42,8 @@ import type { AppModuleRegistration, ModuleCategory, ModuleStatus } from '@engin
  * What backs a module, as far as this repo can show.
  *
  * - `tested` — a suite in the repo drives it; `suite` names the file.
- * - `untested` — the code ships and is reachable, but no suite drives it.
+ * - `untested` — the code exists, but no evidence proves it works on real input; `suite`, when
+ *   named, covers an invented sample.
  * - `nothing` — no implementation behind the id at all; it exists only in the hide list.
  */
 type ModuleEvidence = 'tested' | 'untested' | 'nothing';
@@ -115,7 +116,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — hiding it removes the page, its Settings launcher, and the Prompts Directory and Suggestion Backlog it owns, plus the Module reference page it hosts. The change lands at the next build.',
+      'Route id — hiding it removes the page, the header Admin button, its Settings launcher, and the Prompts Directory and Suggestion Backlog it owns, plus the Module reference page it hosts. The change lands at the next build.',
   },
   development: {
     id: 'development',
@@ -278,17 +279,6 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideEffect: 'launcher',
     hideNote:
       'Both directions leave together — the HerdBoss entry in the Source Platform selector and the HerdBoss Transfer Tables card leave the hub, and its reader is stubbed out of the build at the next build, taking the four-table parsing files with it. The transfer-table exporter descriptor stays in the shared exporters registry, where the hub still lists it.',
-  },
-  'evans-importer': {
-    id: 'evans-importer',
-    title: 'Evans pedigree importer',
-    summary:
-      'Reads Evans Software / ARBA .HTM and .HTML pedigree charts into animals with Sire, Dam and grandparent links.',
-    suite: 'src/domain/__tests__/resilienceAndUniversalImport.test.ts',
-    evidence: 'tested',
-    hideEffect: 'launcher',
-    hideNote:
-      'The Evans entry leaves the Source Platform selector; the spreadsheet/JSON importer stays and refuses .HTM files rather than importing them through the wrong module. The shared importer panel is stubbed only once every importer module is hidden.',
   },
   'pedigree-print': {
     id: 'pedigree-print',

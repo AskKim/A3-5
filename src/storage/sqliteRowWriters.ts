@@ -37,6 +37,7 @@ import {
   MileageLog,
   normalizeBreedScheduleOverrides,
   normalizeCrossbreedSettings,
+  normalizeRecordStillbornOffspring,
   normalizeCalendarSyncSettings,
   normalizeClientKind,
   normalizeCurrencyCode,
@@ -49,6 +50,7 @@ import {
   normalizeLitterWeightMilestones,
   normalizeMileageTripPurpose,
   normalizeOwnershipType,
+  normalizePalpationResult,
   normalizePeltGrade,
   normalizePreferredContactMethod,
   normalizeProcessingStatus,
@@ -113,6 +115,7 @@ export function upsertSettingsRow(db: Database, s: WorkspaceSettings): void {
     dismissedMemoAlertSignatures: s.dismissedMemoAlertSignatures ?? {},
     speciesHubBlockOrder: s.speciesHubBlockOrder ?? {},
     speciesHerdView: s.speciesHerdView ?? {},
+    pedigreePreviewGenerations: s.pedigreePreviewGenerations ?? undefined,
     includePhotoOnPedigree: s.includePhotoOnPedigree ?? false,
     breederLogoDataUrl: s.breederLogoDataUrl
       ? sanitizeSafeRasterImageDataUrl(s.breederLogoDataUrl) || undefined
@@ -165,8 +168,8 @@ export function upsertSettingsRow(db: Database, s: WorkspaceSettings): void {
 export function upsertSpeciesRow(db: Database, sp: SpeciesProfile): void {
   db.run(
     `INSERT OR REPLACE INTO species_profiles
-     (id, name, sort_order, default_animal_prefix, preferred_unit, memo_text, memo_updated_at, gestation_days, rebreed_days_after_birth, wean_days_after_birth, maturity_days, junior_age_months, birth_event_label, male_label, female_label, offspring_label, example_breeds_json, milestones_json, breed_overrides_json, target_weight_curve_json, crossbreed_json, ear_number_uniqueness, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     (id, name, sort_order, default_animal_prefix, preferred_unit, memo_text, memo_updated_at, gestation_days, rebreed_days_after_birth, wean_days_after_birth, maturity_days, junior_age_months, birth_event_label, male_label, female_label, offspring_label, example_breeds_json, milestones_json, breed_overrides_json, target_weight_curve_json, crossbreed_json, ear_number_uniqueness, record_stillborn_offspring, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       sp.id,
       sp.name,
@@ -191,6 +194,7 @@ export function upsertSpeciesRow(db: Database, sp: SpeciesProfile): void {
       JSON.stringify(normalizeTargetWeightCurve(sp.targetWeightCurve)),
       JSON.stringify(normalizeCrossbreedSettings(sp.crossbreed)),
       sp.earNumberUniqueness || 'Sex',
+      normalizeRecordStillbornOffspring(sp.recordStillbornOffspring) ? 1 : 0,
       sp.createdAt,
       sp.updatedAt,
     ]
@@ -205,8 +209,8 @@ export function upsertAnimalRow(db: Database, a: Animal): void {
   );
   db.run(
     `INSERT OR REPLACE INTO animals
-     (id, tattoo, name, species, breed, variety, sex, status, archived, needs_attention, ignored_conflicts_json, needs_fix_later, birth_date_iso, weight_grams, genotype_json, genotype_raw, rufus_level, suspected_carrier_of_json, confirmed_carrier_of_json, cleared_carrier_of_json, registration_number, grand_champion_number, legs_count, cage_location, breeder_name, owner_name, ownership_type, culled, cull_kind, cull_date_iso, cull_reason, deceased_date_iso, death_cause, sold_date_iso, sale_price_cents, purchase_cost_cents, buyer_name, for_sale, asking_price_cents, sale_notes, sire_id, dam_id, notes, offloaded_cold_key, offloaded_at_iso, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     (id, tattoo, name, species, breed, variety, sex, status, archived, needs_attention, ignored_conflicts_json, needs_fix_later, birth_date_iso, weaned_date_iso, weight_grams, genotype_json, genotype_raw, rufus_level, suspected_carrier_of_json, confirmed_carrier_of_json, cleared_carrier_of_json, registration_number, grand_champion_number, legs_count, cage_location, breeder_name, owner_name, ownership_type, culled, cull_kind, cull_date_iso, cull_reason, deceased_date_iso, death_cause, sold_date_iso, sale_price_cents, purchase_cost_cents, buyer_name, for_sale, asking_price_cents, sale_notes, sire_id, dam_id, notes, offloaded_cold_key, offloaded_at_iso, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       a.id,
       a.tattoo,
@@ -221,6 +225,7 @@ export function upsertAnimalRow(db: Database, a: Animal): void {
       JSON.stringify(normalizeIgnoredConflicts(a.ignoredConflicts)),
       a.needsFixLater ? 1 : 0,
       a.birthDateIso,
+      a.weanedDateIso || '',
       a.weightGrams,
       JSON.stringify(a.genotype),
       a.genotypeRaw,
@@ -344,8 +349,8 @@ export function upsertCageRow(db: Database, c: CageLocation): void {
 export function upsertBreedingRow(db: Database, b: BreedingRecord): void {
   db.run(
     `INSERT OR REPLACE INTO breedings
-     (id, species, sire_id, dam_id, sire_name, dam_name, bred_date_iso, expected_due_date_iso, actual_birth_date_iso, projected_coi_percent, live_count, stillborn_count, fostered_count, weaned_count, offspring_created, status, service_fee_cents, service_fee_direction, ultrasound_date_iso, ultrasound_result, ultrasound_fetal_count, ultrasound_projected_due_iso, litter_weight_milestones_json, notes, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     (id, species, sire_id, dam_id, sire_name, dam_name, bred_date_iso, expected_due_date_iso, actual_birth_date_iso, projected_coi_percent, live_count, stillborn_count, fostered_count, weaned_count, weaned_date_iso, offspring_created, status, service_fee_cents, service_fee_direction, ultrasound_date_iso, ultrasound_result, ultrasound_fetal_count, ultrasound_projected_due_iso, palpation_date_iso, palpation_result, litter_weight_milestones_json, notes, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       b.id,
       b.species,
@@ -361,6 +366,7 @@ export function upsertBreedingRow(db: Database, b: BreedingRecord): void {
       b.stillbornCount,
       b.fosteredCount,
       b.weanedCount,
+      b.weanedDateIso || '',
       b.offspringCreated ? 1 : 0,
       b.status,
       b.serviceFeeCents && b.serviceFeeCents > 0 ? Math.round(b.serviceFeeCents) : 0,
@@ -371,6 +377,8 @@ export function upsertBreedingRow(db: Database, b: BreedingRecord): void {
         ? Math.round(b.ultrasoundFetalCount)
         : 0,
       b.ultrasoundProjectedDueIso || '',
+      b.palpationDateIso || '',
+      normalizePalpationResult(b.palpationResult),
       JSON.stringify(normalizeLitterWeightMilestones(b.litterWeightMilestones)),
       b.notes,
       b.createdAt,
@@ -405,8 +413,8 @@ export function upsertTaskRow(db: Database, t: WorkspaceTask): void {
 export function upsertCareLogRow(db: Database, l: CareLog): void {
   db.run(
     `INSERT OR REPLACE INTO care_logs
-     (id, species, animal_id, date_iso, type, title, weight_grams, show_leg_earned, medication_name, dosage, administration_route, withdrawal_days, withdrawal_clear_date_iso, body_condition_score, famacha_score, fecal_egg_count, ultrasound_result, ultrasound_fetal_count, notes, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     (id, species, animal_id, date_iso, type, title, weight_grams, show_leg_earned, medication_name, dosage, administration_route, withdrawal_days, withdrawal_clear_date_iso, body_condition_score, body_condition_scale, famacha_score, fecal_egg_count, ultrasound_result, ultrasound_fetal_count, notes, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       l.id,
       l.species,
@@ -422,6 +430,7 @@ export function upsertCareLogRow(db: Database, l: CareLog): void {
       l.withdrawalDays && l.withdrawalDays > 0 ? Math.round(l.withdrawalDays) : 0,
       l.withdrawalClearDateIso || '',
       l.bodyConditionScore && l.bodyConditionScore > 0 ? Number(l.bodyConditionScore) : 0,
+      l.bodyConditionScale === 9 || l.bodyConditionScale === 5 ? l.bodyConditionScale : 0,
       l.famachaScore && l.famachaScore > 0 ? Math.round(l.famachaScore) : 0,
       l.fecalEggCount && l.fecalEggCount > 0 ? Math.round(l.fecalEggCount) : 0,
       normalizeUltrasoundResult(l.ultrasoundResult),

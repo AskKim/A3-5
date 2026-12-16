@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest';
 import type { BreedingRecord, WorkspaceTask } from '../models';
 import { addDaysIso } from '../models';
 import { findCoveringTask } from '../taskMaster';
-import { planCalendarImportTasks } from '../calendarImportTasks';
+import { planCalendarImportTasks, selectOutdatedTasks } from '../calendarImportTasks';
 import { makeSpeciesProfile } from './testFixtures';
 
 const profile = makeSpeciesProfile('Rabbit');
@@ -91,6 +91,23 @@ describe('planCalendarImportTasks', () => {
       existingTasks: [chore({ dueDateIso: '2027-06-01' })],
     });
     expect(plan.linked).toHaveLength(0);
+  });
+});
+
+describe('selectOutdatedTasks', () => {
+  it('selects only open tasks due before today, imported or not', () => {
+    const tasks = [
+      chore({ id: 'old-imported', dueDateIso: '2026-12-15', completed: false, linkedBreedingId: 'b1' }),
+      chore({ id: 'old-manual', dueDateIso: '2026-11-01', completed: false, linkedBreedingId: '' }),
+      chore({ id: 'due-today', dueDateIso: '2026-12-16', completed: false }),
+      chore({ id: 'future', dueDateIso: '2026-12-17', completed: false }),
+      chore({ id: 'old-done', dueDateIso: '2026-11-01', completed: true }),
+      chore({ id: 'no-date', dueDateIso: '', completed: false }),
+    ];
+    expect(selectOutdatedTasks(tasks, '2026-12-16').map((task) => task.id)).toEqual([
+      'old-imported',
+      'old-manual',
+    ]);
   });
 });
 

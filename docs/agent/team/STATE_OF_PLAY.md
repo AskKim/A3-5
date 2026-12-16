@@ -32,12 +32,12 @@ Kim's decision, in her words:
   [`docs/plans/workorder-mvp-transfer-importers-and-photos.yaml`](../../plans/workorder-mvp-transfer-importers-and-photos.yaml)
   waited for `0.1.0-alpha.3`, and `ROADMAP.md` and `docs/specs/ALPHA_TO_BETA_SPEC.md` put the Alpha Preview
   Import at V5-V6. Both now read post-V3 and pre-V4.
-- **The keeper build.** `evans-importer` is `hidden` in `src/app/moduleHiderIds.ts`, because at V3 the
-  keeper build must not offer an import we cannot prove. It is also on the keep-off list in
-  [`MODULE_KEEP_OFF.md`](../state/MODULE_KEEP_OFF.md), and `npm run verify:keep-off` fails if it is active
-  again, so a later run cannot switch it back on without a decision. Its reader, its tests and its
-  sample stay in the tree. D1 of [`FIRST_TEN_MINUTES_WALK.md`](../reports/WALK_FINDINGS.md) (the Evans
-  chart has no importer in this build) is true again on purpose, and it is not a regression.
+- **The keeper build.** The hidden Evans `.HTM` chart reader was removed on 2026-12-15 by Bea's
+  ruling: it was hidden, had only ever run on an invented sample, and no real Evans `.HTM` file exists
+  anywhere; real Evans exports are `.XPEDX` flat files. Its module id, stubs, chart routing, invented
+  `.HTM` sample and chart-only tests are gone, and `evans-importer` is no longer on the keep-off list
+  in [`MODULE_KEEP_OFF.md`](../state/MODULE_KEEP_OFF.md) because the module no longer exists. A
+  `.XPEDX` reader and exporter remain post-V3 work.
 
 No Evans or Everbreed import is claimed to work until a real export file from that service has been
 run through it. The sample files under `docs/fixtures/import-samples/` are ours, not a keeper's real
@@ -47,25 +47,24 @@ export, so they cannot carry that claim.
 
 | Export | What it must be | Who can supply it | State |
 | --- | --- | --- | --- |
-| Evans | Evans Software Services' own export: their XML export (File → Data Management → Export Data as XML File, the HerdMaster option), their single-animal pedigree export (HTML), and a printed pedigree as a PDF, plus whether photos are carried. | Kim's own Evans program, 2026-12-14: 132 printed pedigree PDFs and 111 flat `.XPEDX` files. | The flat file's shape is measured and written down: [`EVANS_XPEDX_FORMAT.md`](../findings/EVANS_XPEDX_FORMAT.md). The HTML single-animal export and the XML export are still wanted. The Evans importer stays marked unproven, because no reader has run on a real file. |
+| Evans | Evans Software Services' own export: their XML export (File → Data Management → Export Data as XML File, the HerdMaster option), their single-animal pedigree export (HTML), and a printed pedigree as a PDF, plus whether photos are carried. | Kim's own Evans program, 2026-12-14: 132 printed pedigree PDFs and 111 flat `.XPEDX` files. | The flat file's shape is measured and written down: [`EVANS_XPEDX_FORMAT.md`](../findings/EVANS_XPEDX_FORMAT.md). A `.XPEDX` reader and exporter remain post-V3 work; the hidden `.HTM` reader was removed on 2026-12-15. No Evans import is claimed to work. |
 | Everbreed / Hutch | Everbreed's own export, as three separate things: the full backup exactly as the app makes it (whole, not hand-picked), a single-animal export (the flat file a seller sends a buyer), and a printed pedigree as a PDF, plus how animal photos come out. Their own pages say a keeper gets a per-page CSV download, so photos are the open question. | Everbreed, `support@everbreed.com`. Asked 2026-12-14 05:52, followed up twice in the same thread. | No reply yet. The Everbreed importer stays marked unproven. |
 
 Kim's real Evans export arrived on 2026-12-14, and the Evans sample-data ban is lifted with it. The flat
 `.XPEDX` file's shape is now known from real exports: 111 files, 2,668 animal records, 47 fields each, four
-generations flattened into the records. The reader is still not built. The HTML chart reader in the app is a
-different format, and this file is not that one. The shape is written down in
+generations flattened into the records. The reader and exporter are still not built; the hidden `.HTM`
+chart reader was removed on 2026-12-15. The shape is written down in
 [`EVANS_XPEDX_FORMAT.md`](../findings/EVANS_XPEDX_FORMAT.md), so it does not live only in one person's notes.
 
 **What her own file proves.** Kim's own Evans data, exported by her own Evans program, counts as a real
-Evans export. It proves only the shapes it contains: if it holds no single-animal HTML pedigree, that
-path still waits on a vendor sample or a keeper's file. Her personal data never goes in the repo; a copy
-with names and ear numbers replaced does, and the page says which columns were changed. Kim set this
-rule on 2026-12-14.
+Evans export. It proves only the `.XPEDX` shape it contains; a reader and exporter for that shape remain
+post-V3 work. Her personal data never goes in the repo; a copy with names and ear numbers replaced does,
+and the page says which columns were changed. Kim set this rule on 2026-12-14.
 
 Both vendors are slow by nature, and a slow reply is expected and accepted. Nothing is claimed
 working in the meantime.
 
-The samples under `docs/fixtures/import-samples/` are ours: four files we wrote by hand on 2026-12-14,
+The samples under `docs/fixtures/import-samples/` are ours: three files we wrote by hand on 2026-12-14,
 never exported by Evans Software or Everbreed. Their folder's
 [`README.md`](../../fixtures/import-samples/README.md) lists each one and where it came from. They prove
 the readers parse a shape we wrote. They prove nothing about a keeper's real export. Do not copy one in

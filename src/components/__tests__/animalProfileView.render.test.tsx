@@ -257,7 +257,7 @@ function buildProps(overrides: Partial<AnimalProfileViewProps> = {}): AnimalProf
     logFecalEggCount: '',
     logMedicationName: '',
     logNotes: '',
-    logShowLeg: false,
+    onRecordShowLeg: vi.fn(async () => ({ ok: true as const, legCount: 1 })),
     logTitle: '',
     logType: 'Health / Vet',
     logUltrasoundFetalCount: '',
@@ -285,7 +285,6 @@ function buildProps(overrides: Partial<AnimalProfileViewProps> = {}): AnimalProf
     setLogFecalEggCount: vi.fn(),
     setLogMedicationName: vi.fn(),
     setLogNotes: vi.fn(),
-    setLogShowLeg: vi.fn(),
     setLogTitle: vi.fn(),
     setLogType: vi.fn(),
     setLogUltrasoundFetalCount: vi.fn(),
@@ -369,12 +368,21 @@ describe('AnimalProfileView — the care journal heading counts its entries', ()
     ).toBeTruthy();
   });
 
-  it('names show legs in the heading when e-legs is enabled', () => {
-    setSandboxModuleOverride('e-legs', 'active');
+  it('names show legs in the heading when Shows is enabled', () => {
+    setSandboxModuleOverride('shows', 'active');
     renderView({ activeAnimalLogs: [makeCareLog('a-willow-log-1')] });
 
     expect(
       screen.getByRole('heading', { name: 'Weights, Show Legs & Care Journal (1 entry)' })
+    ).toBeTruthy();
+  });
+
+  it('keeps show legs out of the heading when only E-Legs is enabled', () => {
+    setSandboxModuleOverride('e-legs', 'active');
+    renderView({ activeAnimalLogs: [makeCareLog('a-willow-log-1')] });
+
+    expect(
+      screen.getByRole('heading', { name: 'Weights & Care Journal (1 entry)' })
     ).toBeTruthy();
   });
 });
@@ -476,7 +484,10 @@ describe('AnimalProfileView — header, status and routing actions', () => {
   it('goes back to the herd and toggles archive / restore', () => {
     const props = renderView();
 
-    fireEvent.click(screen.getByRole('button', { name: /Back to Rabbit Herd/ }));
+    const back = screen.getByRole('button', { name: 'Back' });
+    expect(back.getAttribute('data-back-control')).toBe('');
+    expect(back.className).toContain('min-h-[44px]');
+    fireEvent.click(back);
     expect(props.store.setSelectedAnimalId).toHaveBeenCalledWith(null);
 
     fireEvent.click(screen.getByRole('button', { name: /Move to Archived/ }));
@@ -487,6 +498,37 @@ describe('AnimalProfileView — header, status and routing actions', () => {
     expect(screen.getByRole('button', { name: /Restore to Active Herd/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Restore to Active Herd/ }));
     expect(archived.store.archiveAnimals).toHaveBeenCalledWith([willow.id], false);
+  });
+
+  it('keeps Back and the two record moves on one 44 px row above the identifying facts', () => {
+    renderView();
+
+    const back = screen.getByRole('button', { name: 'Back' });
+    const archive = screen.getByRole('button', { name: /Move to Archived/ });
+    const move = screen.getByRole('button', { name: /Move Species/ });
+    const facts = screen.getByRole('heading', { name: 'Willow' }).parentElement!;
+
+    // One row: Back stays top-left and both moves sit beside it, not on a second stacked line.
+    expect(back.parentElement).not.toBeNull();
+    expect(archive.parentElement).toBe(back.parentElement);
+    expect(move.parentElement).toBe(back.parentElement);
+    expect(back.parentElement!.className).toContain('flex-wrap');
+    expect(back.parentElement!.className).not.toContain('justify-between');
+
+    // The top row comes before the identity facts, and every top action is at least 44 px tall.
+    expect(back.compareDocumentPosition(facts) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    for (const button of [
+      back,
+      archive,
+      move,
+      screen.getByRole('button', { name: /Pedigree Tree/ }),
+      screen.getByRole('button', { name: /\.HTM \/ PDF/ }),
+      screen.getByRole('button', { name: /Birth Cert/ }),
+      screen.getByRole('button', { name: /^Edit$/ }),
+      screen.getByRole('button', { name: 'Inspect photo full size' }),
+    ]) {
+      expect(button.className).toContain('min-h-[44px]');
+    }
   });
 
   it('opens the species migration modal for this one animal', () => {
@@ -703,6 +745,56 @@ describe('AnimalProfileView — print and edit actions', () => {
   });
 });
 
+describe('AnimalProfileView — phone first screen (C8)', () => {
+  it('orders identity, then all core facts, then record actions so facts clear the bottom bar at 390 x 844', () => {
+    const props = renderAtPhoneWidth();
+    const heading = screen.getByRole('heading', { name: 'Willow' });
+    const identity = heading.closest('.order-1') as HTMLElement | null;
+    const coi = screen.getByText('Wright COI');
+    const facts = coi.closest('.order-2') as HTMLElement | null;
+    const edit = screen.getByRole('button', { name: 'Edit' });
+    const actions = edit.closest('.order-3') as HTMLElement | null;
+
+    // jsdom has no layout: this is the class contract that puts the record's own facts before its
+    // action buttons on a phone, with tighter card padding, so all facts sit above the bottom bar.
+    expect(identity).not.toBeNull();
+    expect(facts).not.toBeNull();
+    expect(actions).not.toBeNull();
+    expect(facts!.className).toContain('md:order-3');
+    expect(actions!.className).toContain('md:order-2');
+    expect(facts!.textContent).toContain('Weight');
+    expect(facts!.textContent).toContain('Wright COI');
+    expect(facts!.textContent).toContain('Registration / GC');
+    expect(facts!.textContent).toContain('Show Legs / GC');
+    const note = screen.getByText(/^Inbreeding:/);
+    expect(facts!.contains(note)).toBe(true);
+    expect(note.className).toContain('col-span-full');
+
+    // Every control and fact present before the change is still rendered and wired.
+    for (const name of ['Back', 'Move to Archived', 'Move Species', 'Pedigree Tree', 'Birth Cert', 'Edit']) {
+      expect(screen.getByRole('button', { name })).toBeTruthy();
+    }
+    expect(facts!.textContent).toContain('4,000 g');
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    expect(props.setEditingAnimal).toHaveBeenCalledWith(willow);
+    expect(props.setShowAnimalModal).toHaveBeenCalledWith(true);
+
+    // Phone padding and tighter top row keep the facts high; sm: and md: restore desktop spacing.
+    const root = heading.closest('.space-y-2') as HTMLElement | null;
+    expect(root).not.toBeNull();
+    expect(root!.className).toContain('sm:space-y-4');
+    const move = screen.getByRole('button', { name: /Move to Archived/ });
+    expect(move.className).toContain('min-h-[44px]');
+    let card: HTMLElement | null = facts!.parentElement;
+    while (card && !card.className.includes('sm:p-6')) card = card.parentElement;
+    expect(card).not.toBeNull();
+    expect(card!.className).toContain('p-4');
+    const wrapper = facts!.parentElement as HTMLElement;
+    expect(wrapper.className).toContain('md:grid-cols-[minmax(0,1fr)_auto]');
+    expect(wrapper.className).toContain('border-b');
+  });
+});
+
 describe('AnimalProfileView — metrics, lineage and shows', () => {
   it('renders COI completeness, registration and show-leg totals', () => {
     renderView({ visibleCoiByAnimalId: new Map([[willow.id, coi]]) });
@@ -788,7 +880,11 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
       visibleCoiByAnimalId: new Map([[oneParentKid.id, sparseCoi]]),
     });
 
-    expect(screen.getByText(/One parent is missing/)).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Inbreeding: 0% only means no shared ancestor was found in the generations this herd records. One parent is missing, so this is not proof they are unrelated.'
+      )
+    ).toBeTruthy();
     expect(screen.queryByText(/Earlier generations are missing/)).toBeNull();
     expect(screen.queryByText(/Parents are missing/)).toBeNull();
   });
@@ -884,13 +980,23 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
     ).toBeTruthy();
   });
 
-  it('says Unknown / Foundation for an animal with no parents', () => {
+  it('says no sire and no dam are recorded yet, and names the way to add them', () => {
     renderView({
       activeAnimal: makeAnimal('a-solo', { name: 'Solo' }),
       offspring: [],
     });
 
-    expect(screen.getAllByText(/Unknown \/ Foundation/)).toHaveLength(2);
+    expect(screen.queryAllByText(/Unknown \/ Foundation/)).toHaveLength(0);
+    expect(
+      screen.getByText(
+        'No sire is recorded yet. One parent is missing — use Edit Details or Pedigree Tree to add or link one.'
+      )
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        'No dam is recorded yet. One parent is missing — use Edit Details or Pedigree Tree to add or link one.'
+      )
+    ).toBeTruthy();
     expect(screen.queryByText(/Recorded Kits/)).not.toBeTruthy();
   });
 

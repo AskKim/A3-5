@@ -121,25 +121,25 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 728 TypeScript/TSX/CSS files, 249,551 lines.
-- **Tests:** 752 test files, 208,011 lines, run by Vitest.
-- **Module split:** 728 non-test modules — 80 reusable framework modules (engine, features, reusable utils) and 648 content-specific modules.
+- **Source files:** 734 TypeScript/TSX/CSS files, 253,173 lines.
+- **Tests:** 757 test files, 212,453 lines, run by Vitest.
+- **Module split:** 734 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 653 content-specific modules.
 - **npm scripts:** 128 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 303 | 103,810 |
-| `src/domain/` | 170 | 74,464 |
-| `src/storage/` | 48 | 22,136 |
-| `src/hooks/` | 67 | 18,258 |
-| `src/engine/` | 43 | 12,667 |
-| `src/app/` | 54 | 6,889 |
-| `src/utils/` | 15 | 4,471 |
+| `src/components/` | 306 | 106,146 |
+| `src/domain/` | 171 | 75,208 |
+| `src/storage/` | 48 | 22,150 |
+| `src/hooks/` | 67 | 18,449 |
+| `src/engine/` | 43 | 12,744 |
+| `src/app/` | 55 | 7,017 |
+| `src/utils/` | 16 | 4,533 |
 | `src/features/` | 22 | 2,644 |
-| `src/App.tsx/` | 1 | 1,575 |
+| `src/App.tsx/` | 1 | 1,563 |
 | `src/native/` | 1 | 1,413 |
-| `src/index.css/` | 1 | 715 |
-| `src/sw.ts/` | 1 | 396 |
+| `src/index.css/` | 1 | 780 |
+| `src/sw.ts/` | 1 | 413 |
 | `src/main.tsx/` | 1 | 88 |
 | `src/virtualModules.d.ts/` | 1 | 25 |
 
@@ -151,19 +151,19 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | --- | --- | --- |
 | Engine foundation (`src/engine/`) | 43 | 5.9% |
 | Non-content features (`src/features/`) | 22 | 3.0% |
-| Reusable utilities (`src/utils/`) | 15 | 2.1% |
-| Domain engines (`src/domain/`) | 170 | 23.4% |
-| App composition (`src/app/`) | 54 | 7.4% |
-| Storage adapters (`src/storage/`) | 48 | 6.6% |
+| Reusable utilities (`src/utils/`) | 16 | 2.2% |
+| Domain engines (`src/domain/`) | 171 | 23.3% |
+| App composition (`src/app/`) | 55 | 7.5% |
+| Storage adapters (`src/storage/`) | 48 | 6.5% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 67 | 9.2% |
-| UI screens (`src/components/`) | 303 | 41.6% |
+| State hooks (`src/hooks/`) | 67 | 9.1% |
+| UI screens (`src/components/`) | 306 | 41.7% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 728 | 100% |
+| **Total** | 734 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
-- **V5–V6 (Open Public Alpha):** Build-time `MODULE_STATUS` hiding keeps unfinished modules/tables out of the release; **Alpha Preview Import** (Everbreed/Hutch, Evans) pulls core fields with an unmissable notice that unmapped fields are left behind until Beta.
+- **V5–V6 (Open Public Alpha):** Build-time `MODULE_STATUS` hiding keeps unfinished modules/tables out of the release; the **Alpha Preview Import** for Everbreed/Hutch and Evans (core fields only; unmapped fields left behind until Beta) is a planned guardrail, not a shipped import: the hidden Evans `.HTM` chart reader was removed on 2026-12-15, a `.XPEDX` reader and exporter remain post-V3 work, and the Everbreed/Hutch work sits after V3 and before V4.
 - **Beta (Schema Lock):** Forward-compatible database schema freeze, full lossless import preservation, and post-V4 bolt-on extensibility (`CONTRIBUTING_VISION.md`).
 - **Canonical `/grill-me` specs:** `docs/PRODUCT_CHARTER.md`, `docs/specs/BARN_UX_SPEC.md`, `docs/specs/LOSSLESS_IMPORTS_SPEC.md`, `docs/specs/BACKUP_RECOVERY_SPEC.md`, `docs/specs/ALPHA_TO_BETA_SPEC.md`, `docs/specs/SPECIES_AND_SHARING_SPEC.md`, `docs/CONTRIBUTING_VISION.md`.
 
@@ -230,7 +230,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `dashboard` | Species Dashboard | yes | active | `src/components/routes/dashboard.tsx` | 50 |
 | `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 56 |
 | `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 43 |
-| `breeding` | Breeding Lab | yes | active | `src/components/routes/breeding.tsx` | 45 |
+| `breeding` | Breeding Lab | yes | active | `src/components/routes/breeding.tsx` | 46 |
 | `growth` | Growth & Survival Lab | yes | hidden | `src/components/routes/growth.tsx` | 34 |
 | `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 34 |
 | `tasks` | Tasks | yes | active | `src/components/routes/tasks.tsx` | 41 |
@@ -241,7 +241,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `economics` | Economics & 4-H Ledger | yes | hidden | `src/components/routes/economics.tsx` | 43 |
 | `crm` | Client CRM & Waitlist | no | hidden | `src/components/routes/crm.tsx` | 43 |
 | `reports` | Reports | yes | hidden | `src/components/routes/reports.tsx` | 35 |
-| `memo` | Memo Pad | yes | active | `src/components/routes/memo.tsx` | 34 |
+| `memo` | Memo Pad | yes | active | `src/components/routes/memo.tsx` | 35 |
 | `journal` | Personal Journal | yes | hidden | `src/components/routes/journal.tsx` | 37 |
 | `judge` | Judge's Notebook | no | hidden | `src/components/routes/judge.tsx` | 40 |
 | `importExport` | Import / Export Hub | yes | active | `src/components/routes/importExport.tsx` | 89 |
@@ -678,7 +678,7 @@ messages) and `planClaims.ts` (claim files and holds), `humanAttentionRegister.t
 may do outside a development build) and `themePalette.ts` (per-species colour tokens).
 
 **Import and export registries.** `src/domain/importers/registry.ts` registers `PLATFORM_IMPORTERS`
-(HerdBoss two-file export, Evans `.HTM`, and a universal CSV/JSON/HTM importer) through
+(HerdBoss two-file export and a spreadsheet/JSON importer) through
 `@engine/primitives/genericRegistries`; `csvColumnMapper.ts` and `csvStarterTemplate.ts` drive the
 interactive column mapper; `conflictResolver.ts` stages conflicts; `pdfScanExtractor.ts` and
 `pedigreeOcrParser.ts` turn a scanned PDF/photo into an editable 15-slot three-generation draft.
@@ -709,7 +709,7 @@ record the long-form reasoning for the decisions that needed it.
 - Fostering & outcross (`BARN_UX_SPEC.md`): separate `geneticDamId` (pedigree lineage) from foster/nursing assignment so 1-to-1 fosters extend to multi-doe splits without schema breakage; leave mixed-breed/outcross labels open so they do not conflict with 3-generation breeding-up rules.
 - Real-Breeder Data Rule (`SPECIES_AND_SHARING_SPEC.md`): never invent schemas or workflows for unchampioned species (next after rabbits: Goats, Cavies) or specialized modules (Wool, Commercial Production) without real breeder sample records.
 - Sharing, QR & carrier printing (`SPECIES_AND_SHARING_SPEC.md`): support (1) importable 3-generation ARBA-class pedigree QR (prioritizing carrier/genetic-risk flags ahead of 4th-generation expansion), (2) view-only cage-card QR (never triggers import; optional breeder-prefix summary), and (3) full single-animal export with an `includePhotos` toggle. Store carrier/genetic-defect flags on the record, but never force them onto printed/registration pedigrees.
-- Alpha Preview Import (`ALPHA_TO_BETA_SPEC.md`): in Public Alpha mode, Everbreed/Hutch and Evans core-only import paths must show a non-dismissable-by-accident notice that only core fields are imported and unmapped fields are not yet retained until Beta.
+- Alpha Preview Import (`ALPHA_TO_BETA_SPEC.md`): when the post-V3, pre-V4 Everbreed/Hutch and Evans core-only import paths are built, each must show a non-dismissable-by-accident notice that only core fields are imported and unmapped fields are not yet retained until Beta. Neither import ships today: the hidden Evans `.HTM` chart reader was removed on 2026-12-15, a `.XPEDX` reader and exporter remain post-V3 work, and no real Evans file has been run through a reader.
 
 ---
 
@@ -1269,7 +1269,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:human-register` | `tsx scripts/verify-human-register.ts` |
 | `npm run verify:merge-integrity` | `tsx scripts/verify-merge-integrity.ts` |
 | `npm run verify:audit-budget` | `tsx scripts/verify-audit-budget.ts` |
-| `npm run verify:import-field-label` | `vitest run src/domain/__tests__/evansFieldLabelNotName.test.ts` |
+| `npm run verify:import-field-label` | `vitest run src/domain/__tests__/pedigreeCellMeta.test.ts` |
 | `npm run verify:import-plain-sentences` | `vitest run src/components/__tests__/importRestorePlainSentences.test.tsx` |
 | `npm run verify:import-empty-review` | `vitest run src/domain/__tests__/csvNoNameColumnSentence.test.ts` |
 | `npm run verify:hidden-boot` | `tsx scripts/verify-hidden-boot.ts` |
@@ -1363,7 +1363,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.4` | 13 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
 | `lucide-react` | `^1.89.0` | 198 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 267 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `react` | `^19.3.1` | 270 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 12 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |

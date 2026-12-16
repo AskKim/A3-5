@@ -45,6 +45,7 @@ import { getDefaultPedigreeBridge } from "@app/pedigreeAppWiring";
 import { PlatformBridgeProvider } from "@app/PlatformBridgeContext";
 import type { IPlatformBridge } from "@engine/bridge";
 import { AsyncErrorToastHost } from "./components/AsyncErrorToastHost";
+import { AdminHeaderButton } from "./components/AdminHeaderButton";
 import { DevBuildBanner } from "./components/DevBuildBanner";
 import { PrimaryNav } from "./components/PrimaryNav";
 import { MobileBottomNav } from "./components/MobileBottomNav";
@@ -708,6 +709,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     isIos,
   );
 
+  const settingsOpen = route === ROUTES.settings;
   const shellModalDeps: AppShellModalDeps = {
     activeSpeciesName,
     calendarModuleEnabled,
@@ -790,7 +792,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 }
                 className="hidden lg:inline-flex items-center gap-1.5 text-xs font-medium text-[var(--workspace-sage)] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] hover:opacity-90"
               >
-                <WifiOff className="w-3.5 h-3.5" aria-hidden="true" />
+                <WifiOff className="w-3.5 h-3.5" aria-hidden />
                 {connectivity.reason === "manual_offline"
                   ? "Manual Offline — work saved here"
                   : connectivity.reason === "captive_or_unreachable"
@@ -824,41 +826,28 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               title="Keyboard shortcuts help (?)"
               aria-label="Keyboard shortcuts help"
               aria-keyshortcuts="?"
-              className="hidden sm:inline-flex min-h-[44px] min-w-[44px] sm:min-h-[44px] sm:min-w-[44px] rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] items-center justify-center transition-colors text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
+              className="hidden sm:inline-flex header-icon-button p-1 text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
             >
-              <HelpCircle className="w-4 h-4" aria-hidden="true" />
+              <HelpCircle className="w-4 h-4" />
             </button>
 
+            <AdminHeaderButton onOpen={setRoute} />
+
+            {/* Settings stays labeled Settings on its own page, marked as the current page. It no
+                longer flips into a green Back control: the Settings screen's one way back is its
+                own shared Back to All Species at the top-left of the screen's top bar. Keeping the
+                slot filled means the header keeps its three zones with no gap. */}
             <button
               type="button"
-              onClick={() => {
-                // Step back through the route stack, so Settings returns where the keeper came from
-                // (Home included) instead of always landing on the Species Workspace Hub.
-                if (route === ROUTES.settings) {
-                  store.goBack();
-                  return;
-                }
-                setRoute(ROUTES.settings);
-              }}
-              aria-current={route === ROUTES.settings ? "page" : undefined}
+              onClick={() => setRoute(ROUTES.settings)}
+              aria-current={settingsOpen ? "page" : undefined}
               aria-keyshortcuts="s"
-              title={
-                route === ROUTES.settings ? "Back" : "Settings (Shortcut: S)"
-              }
-              aria-label={route === ROUTES.settings ? "Back" : "Settings"}
-              className={`min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 ${
-                route === ROUTES.settings
-                  ? "bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]"
-                  : "border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]"
-              }`}
+              title="Settings (Shortcut: S)"
+              aria-label="Settings"
+              className="min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]"
             >
               <Settings className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span className="sm:hidden">
-                {route === ROUTES.settings ? "Back" : "Settings"}
-              </span>
-              <span className="hidden sm:inline">
-                {route === ROUTES.settings ? "Back" : "Settings"}
-              </span>
+              Settings
             </button>
           </div>
         </header>
@@ -1181,7 +1170,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         <button
                           type="button"
                           onClick={() => openImportExportHub("sync")}
-                          className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white text-[11px] font-semibold"
+                          className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold"
                         >
                           Review Cloud Sync
                         </button>
@@ -1314,18 +1303,17 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   <div className="flex items-start gap-2 min-w-0 flex-1">
                     <Clock
                       className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
-                      aria-hidden="true"
+                      aria-hidden
                     />
                     <div className="min-w-0 space-y-0.5">
                       <div className="font-semibold">
-                        Device Clock Appears Off (
-                        {formatClockSkewHuman(connectivity.clockSkewMs)})
+                        {`This device's clock is about ` +
+                          formatClockSkewHuman(connectivity.clockSkewMs)}
                       </div>
                       <div className="text-[11px] text-[var(--workspace-muted)]">
-                        Multi-worker sync timestamps are automatically
-                        compensated so your edits stay in order, though checking
-                        your device&apos;s Date &amp; Time settings keeps
-                        due-date alerts accurate.
+                        Your edits are still saved in the right order. Set this
+                        device&apos;s date and time to automatic so due-date
+                        alerts ring on time.
                       </div>
                     </div>
                   </div>

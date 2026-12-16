@@ -50,6 +50,7 @@ import { bindHerdScreenActions } from './herdScreenStoreProps';
 import type { HerdScreenStore } from './herdScreenStoreProps';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { AnimalProfileView } from './herd/AnimalProfileView';
+import type { ShowLegRecordResult } from './herd/HerdCareJournal';
 import { LegEntryButton } from './herd/LegEntryButton';
 import { HerdBulkActionBar } from './herd/HerdBulkActionBar';
 import { isModulePanelOn } from '../app/moduleHiderIds';
@@ -62,6 +63,7 @@ import { HerdOverlays } from './herd/HerdOverlays';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { useVirtualWindow } from '../utils/useVirtualWindow';
 import { evaluateSetupState } from '../domain/onboarding';
+import { NEW_BODY_CONDITION_SCALE } from '../domain/bodyConditionScale';
 
 import {
   AnimalWithdrawalEvaluation,
@@ -85,6 +87,7 @@ import {
   addDaysIso,
   Animal,
   WorkspaceSnapshot,
+  CareLog,
   CareLogType,
   getSpeciesIdentifierLabels,
   getWeightInputMeta,
@@ -666,7 +669,6 @@ export function HerdScreen({
   const [logTitle, setLogTitle] = useState('');
   const [logDateIso, setLogDateIso] = useState(todayDateIso());
   const [logWeightInput, setLogWeightInput] = useState('');
-  const [logShowLeg, setLogShowLeg] = useState(false);
   const [logNotes, setLogNotes] = useState('');
   const [logMedicationName, setLogMedicationName] = useState('');
   const [logDosage, setLogDosage] = useState('');
@@ -983,7 +985,6 @@ export function HerdScreen({
     setLogDateIso(todayDateIso());
     setLogTitle('');
     setLogWeightInput('');
-    setLogShowLeg(false);
     setLogNotes('');
     setLogMedicationName('');
     setLogDosage('');
@@ -1028,13 +1029,14 @@ export function HerdScreen({
         type: logType,
         title: logTitle.trim() || logType,
         weightGrams: Number.isFinite(parsedWeight) && parsedWeight > 0 ? parsedWeight : 0,
-        showLegEarned: logShowLeg,
+        showLegEarned: false,
         medicationName: logType === 'Health / Vet' ? logMedicationName.trim() : '',
         dosage: logType === 'Health / Vet' ? logDosage.trim() : '',
         administrationRoute: logType === 'Health / Vet' ? logAdministrationRoute.trim() : '',
         withdrawalDays,
         withdrawalClearDateIso,
         bodyConditionScore: isHealthScore ? safeNonNegNumber(logBodyConditionScore, false, 20) : 0,
+        bodyConditionScale: isHealthScore ? NEW_BODY_CONDITION_SCALE : undefined,
         famachaScore: isHealthScore ? safeNonNegNumber(logFamachaScore, true, 5) : 0,
         fecalEggCount: isHealthScore ? safeNonNegNumber(logFecalEggCount, true, 1_000_000) : 0,
         ultrasoundResult: isScan ? logUltrasoundResult : '',
@@ -1046,6 +1048,50 @@ export function HerdScreen({
         setShowLogForm(false);
       }
     });
+  };
+
+  const recordShowLeg = async (): Promise<ShowLegRecordResult> => {
+    if (!activeAnimal) {
+      return { ok: false, reason: 'No animal is open. The leg was not added.' };
+    }
+    if (!activeAnimal.breed.trim()) {
+      return {
+        ok: false,
+        reason: `${activeAnimal.name} has no breed recorded, so the leg was not added.`,
+      };
+    }
+    const dateIso = todayDateIso();
+    const saved = await store.addCareLog({
+      species: speciesProfile.name,
+      animalId: activeAnimal.id,
+      dateIso,
+      type: 'Show / Leg',
+      title: `Show leg — ${activeAnimal.name}`,
+      weightGrams: 0,
+      showLegEarned: true,
+      notes: '',
+    });
+    if (!saved) {
+      return { ok: false, reason: 'Storage refused the save. The leg was not added.' };
+    }
+    const pendingLog: CareLog = {
+      id: 'pending-show-leg',
+      species: speciesProfile.name,
+      animalId: activeAnimal.id,
+      dateIso,
+      type: 'Show / Leg',
+      title: `Show leg — ${activeAnimal.name}`,
+      weightGrams: 0,
+      showLegEarned: true,
+      notes: '',
+      createdAt: '',
+      updatedAt: '',
+    };
+    const legCount = computeAnimalShowSummary(activeAnimal, shows, [
+      ...activeAnimalLogs,
+      pendingLog,
+    ]).effectiveLegs;
+    return { ok: true, legCount };
   };
 
   const openFormalPedigreePreview = (subject: Animal) => {
@@ -1160,7 +1206,7 @@ export function HerdScreen({
     typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '';
 
   return (
-    <div className="space-y-1 sm:space-y-5">
+    <div className="space-y-0.5 sm:space-y-5 max-sm:-mt-[18px] max-sm:flex max-sm:flex-col max-sm:gap-0.5 max-sm:space-y-0">
       {/* Dedicated Single Animal Profile View */}
       {activeAnimal ? (
         <AnimalProfileView
@@ -1190,7 +1236,7 @@ export function HerdScreen({
             logFecalEggCount,
             logMedicationName,
             logNotes,
-            logShowLeg,
+            onRecordShowLeg: recordShowLeg,
             logTitle,
             logType,
             logUltrasoundFetalCount,
@@ -1220,7 +1266,6 @@ export function HerdScreen({
             setLogFecalEggCount,
             setLogMedicationName,
             setLogNotes,
-            setLogShowLeg,
             setLogTitle,
             setLogType,
             setLogUltrasoundFetalCount,
@@ -1253,8 +1298,8 @@ export function HerdScreen({
       ) : (
         /* Species-Isolated Herd List View with Multi-Select */
         <>
-          <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center justify-between gap-1 lg:gap-3">
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 min-w-[220px]">
+          <div className="max-sm:contents flex flex-col lg:flex-row lg:flex-wrap lg:items-center justify-between gap-0.5 lg:gap-3">
+            <div className="max-sm:order-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 min-w-[220px]">
               {/* The desktop row has free space beside this field, so it grows there; the
                   placeholder itself stays short enough for the 356 px phone field. */}
               <div className="relative flex-1 min-w-[220px] max-w-md lg:max-w-lg">
@@ -1287,7 +1332,7 @@ export function HerdScreen({
               </div>
             </div>
 
-            <div className="w-full lg:order-3 flex flex-wrap items-center gap-1 p-0.5 sm:p-1 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
+            <div className="max-sm:order-2 max-sm:gap-y-0.5 max-sm:p-0 w-full lg:order-3 flex flex-wrap items-center gap-1 p-0.5 sm:p-1 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
                 <label htmlFor="herd-status-select" className="sr-only">
                   Herd status
                 </label>
@@ -1296,7 +1341,7 @@ export function HerdScreen({
                   aria-label="Herd status"
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value as HerdStatusFilter)}
-                  className="min-h-[32px] px-2 py-0.5 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-[11px] font-medium shrink-0 tabular-nums"
+                  className="min-h-[32px] max-sm:min-h-[44px] px-2 py-0.5 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-[11px] font-medium shrink-0 tabular-nums"
                 >
                   <option value="Active">Active ({activeCount})</option>
                   {cullCount > 0 || statusFilter === 'Cull' ? (
@@ -1313,7 +1358,7 @@ export function HerdScreen({
                   onChange={(e) =>
                     setSexFilter(e.target.value as 'all' | 'Male' | 'Female')
                   }
-                  className="min-h-[32px] max-w-full px-2 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] font-medium shrink-0"
+                  className="min-h-[32px] max-sm:min-h-[44px] max-w-full px-2 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] font-medium shrink-0"
                 >
                   <option value="all">All</option>
                   <option value="Male">{`${speciesProfile.maleLabel}s (${maleCount})`}</option>
@@ -1324,7 +1369,7 @@ export function HerdScreen({
                   aria-label="Age"
                   value={ageFilter}
                   onChange={(e) => setAgeFilter(e.target.value as HerdAgeGroup)}
-                  className="min-h-[32px] max-w-full px-2 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] font-medium shrink-0"
+                  className="min-h-[32px] max-sm:min-h-[44px] max-w-full px-2 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] font-medium shrink-0"
                 >
                   {HERD_AGE_BRACKETS.map((bracket) => (
                     <option key={bracket.key} value={bracket.key}>
@@ -1374,7 +1419,7 @@ export function HerdScreen({
                 ))}
             </div>
 
-            <div className="lg:order-2 flex flex-wrap items-center gap-1 sm:gap-2 max-w-full">
+            <div className="max-sm:order-6 lg:order-2 flex flex-wrap items-center gap-1 sm:gap-2 max-w-full">
               <label htmlFor="herd-sort-select" className="sr-only">
                 Sort Herd Records
               </label>
@@ -1555,7 +1600,7 @@ export function HerdScreen({
           <SaveFailureNotice scope="settings" />
 
           {hiddenFromActiveLabel && (
-            <p className="text-[11px] text-[var(--workspace-muted)] px-0.5" data-testid="herd-active-hint">
+            <p className="max-sm:order-5 text-[11px] text-[var(--workspace-muted)] px-0.5" data-testid="herd-active-hint">
               {hiddenFromActiveLabel}
             </p>
           )}

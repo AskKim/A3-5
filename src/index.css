@@ -17,6 +17,16 @@
 @source not "./**/__tests__/**";
 @custom-variant dark (&:where(.dark, .dark *));
 
+@layer base {
+  /* Placeholder text uses a pinned token instead of Tailwind's 50% currentColor, which measured
+     4.48:1 on the dark field surface — under the 4.5:1 text floor. */
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--workspace-placeholder);
+    opacity: 1;
+  }
+}
+
 @theme {
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -73,6 +83,8 @@
   --workspace-sage-tint: #dcebd9;
   --workspace-accent-fill: #8c3f20;
   --workspace-accent-on-fill: #fff8f0;
+  --workspace-terracotta-button: #8c3f20;
+  --workspace-placeholder: #6f6962;
   /* 4.65:1 on terracotta-tint badge text, 4.88:1 on canvas — measured by verify:contrast. */
   --workspace-terracotta: #a64826;
   --workspace-terracotta-tint: #f5e1d5;
@@ -105,6 +117,8 @@
   --workspace-sage-tint: #1f3927;
   --workspace-accent-fill: #783519;
   --workspace-accent-on-fill: #fff8f0;
+  --workspace-terracotta-button: #aa6548;
+  --workspace-placeholder: #84887f;
   --workspace-terracotta: #e89572;
   --workspace-terracotta-tint: #38251c;
   --workspace-slate: #88c0e6;
@@ -139,6 +153,54 @@ body {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Square icon-only buttons in the top header: the Admin button beside Settings and the
+ * keyboard-shortcuts help button. One shared rule keeps their outline, radius, size and hover
+ * treatment identical to each other and to Settings while keeping the duplicate utility strings
+ * out of the entry chunk. Admin is 44 px on phones and 38 px from sm; help is 44 px at both
+ * sizes and hidden on phones by the button's own hidden / sm:inline-flex utilities.
+ */
+.header-admin-button,
+.header-icon-button {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--workspace-border);
+  border-radius: 0.75rem;
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color,
+    fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 0.15s;
+}
+
+@media (min-width: 40rem) {
+  .header-admin-button {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+.header-admin-button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.header-icon-button {
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.header-admin-button:not(:hover),
+.header-icon-button:not(:hover) {
+  border-color: var(--workspace-control-border);
+}
+
+.header-admin-button:hover,
+.header-icon-button:hover {
+  background-color: var(--workspace-subtle);
 }
 
 :focus-visible {
@@ -518,9 +580,10 @@ label:has(> input[type='checkbox']) {
    */
   .kb-overlay {
     --kb-overlay-pad: 0.5rem;
+    /* With the keyboard down, keep the sheet clear of the home indicator (the phone's bottom bar). */
     padding: max(var(--kb-overlay-pad), env(safe-area-inset-top, 0px))
       max(var(--kb-overlay-pad), env(safe-area-inset-right, 0px))
-      calc(var(--kb-overlay-pad) + var(--kb-inset, 0px))
+      max(var(--kb-overlay-pad), env(safe-area-inset-bottom, 0px))
       max(var(--kb-overlay-pad), env(safe-area-inset-left, 0px));
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -542,6 +605,8 @@ label:has(> input[type='checkbox']) {
     padding-top: calc(
       max(var(--kb-overlay-pad), env(safe-area-inset-top, 0px)) + var(--kb-offset-top, 0px)
     );
+    /* Sit just above the keyboard: the keyboard already covers the home-indicator strip. */
+    padding-bottom: calc(var(--kb-overlay-pad) + var(--kb-inset, 0px));
   }
 
   /*

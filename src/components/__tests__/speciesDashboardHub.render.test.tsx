@@ -25,8 +25,8 @@ import type {
   BreedingRecord,
   SpeciesProfile,
 } from '../../domain/models';
-import { todayDateIso } from '../../domain/models';
-import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
+import { formatReadableDate, todayDateIso } from '../../domain/models';
+import { makeAnimal, makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 
 // `feed`, `shows` and `healthReference` are switched off in the shipped build; these cases exercise
 // the cards they add to the hub, so the module switches are forced on here.
@@ -135,6 +135,19 @@ const birthCheckTask = task({
   title: 'Birth check scan',
   category: 'Birth Check',
   linkedBreedingId: breeding.id,
+});
+const weanedBreeding: BreedingRecord = {
+  ...breeding,
+  id: 'breed-wean-test',
+  status: 'Born',
+  actualBirthDateIso: '2026-11-15',
+  liveCount: 4,
+};
+const weaningTask = task({
+  id: 'task-wean',
+  title: 'Wean kits: first litter',
+  category: 'Weaning',
+  linkedBreedingId: weanedBreeding.id,
 });
 const overdueTask = task({
   id: 'task-overdue',
@@ -252,6 +265,39 @@ describe('SpeciesDashboardScreen module blocks', () => {
     ]);
   });
 
+  it('shows the kit count on the hub pairing row', () => {
+    const kindledAtHub: BreedingRecord = {
+      ...breeding,
+      id: 'breed-kits-hub',
+      status: 'Born',
+      actualBirthDateIso: '2026-11-15',
+      liveCount: 4,
+      offspringCreated: true,
+    };
+    const kits = [1, 2, 3, 4].map((n) =>
+      makeAnimal(`hub-kit-${n}`, {
+        name: `Hub Kit #${n}`,
+        tattoo: `HK-${n}`,
+        species: species.name,
+        status: 'Kit',
+        birthDateIso: '2026-11-15',
+        sireId: sire.id,
+        damId: dam.id,
+        notes: `Auto-registered from ${sire.name} × ${dam.name} litter.`,
+      })
+    );
+    renderHub({
+      activeData: {
+        ...baseActiveData,
+        animals: [...baseActiveData.animals, ...kits],
+        herdById: new Map([...baseActiveData.herdById, ...kits.map((kit) => [kit.id, kit] as const)]),
+        breedings: [kindledAtHub],
+      },
+    });
+
+    expect(screen.getByText(/4 kits in the herd/)).toBeTruthy();
+  });
+
   it('renders blocks in the stored order and exposes the arrow reorder controls', () => {
     const handlers = renderHub({
       settings: {
@@ -358,6 +404,25 @@ describe('SpeciesDashboardScreen chore list', () => {
     const row = document.getElementById('pedigree-task-task-clover');
     expect(row?.textContent).toContain('Clover health check');
     expect(row?.textContent).toContain('Sold');
+  });
+
+  it('asks with the count and clears every open outdated task from the Master Task List, imported or not', async () => {
+    const manualOutdated = task({
+      id: 'task-outdated-manual',
+      title: 'Replace nestbox bedding',
+      dueDateIso: '2020-01-02',
+    });
+    const handlers = renderHub({
+      activeData: { ...hubActiveData, tasks: [...hubTasks, manualOutdated] },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear outdated tasks' }));
+    expect(document.body.textContent).toContain('Clear 2 outdated tasks? They will be deleted.');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear 2 tasks' }));
+    await waitFor(() => expect(handlers.deleteTask).toHaveBeenCalledTimes(2));
+    expect(handlers.deleteTask.mock.calls.map((call) => call[0]).sort()).toEqual(
+      [overdueTask.id, manualOutdated.id].sort()
+    );
   });
 
   it('toggles, filters, exports and deletes chores from the list rows', async () => {
@@ -512,18 +577,116 @@ describe('SpeciesDashboardScreen chore list', () => {
 });
 
 describe('SpeciesDashboardScreen breeding chore shortcuts', () => {
-  it('records palpation outcomes straight from the chore row', async () => {
+  it('asks for a palpation result instead of completing the chore silently', () => {
     const handlers = renderHub();
 
     const palpationRow = document.getElementById(`pedigree-task-${palpationTask.id}`);
     if (!palpationRow) throw new Error('palpation row missing');
 
-    fireEvent.click(within(palpationRow).getByRole('button', { name: 'Palpated +' }));
+    fireEvent.click(within(palpationRow).getByRole('button', { name: 'Palpate' }));
+
+    expect(handlers.completeBreedingTaskWithOutcome).not.toHaveBeenCalled();
+    const choice = within(palpationRow).getByRole('group', { name: 'Palpation result' });
+    expect(within(choice).getByRole('button', { name: 'Probably pregnant' })).toBeTruthy();
+    expect(within(choice).getByRole('button', { name: 'Probably not' })).toBeTruthy();
+    expect(within(choice).getByRole('button', { name: 'Unsure' })).toBeTruthy();
+    expect(within(choice).getByRole('button', { name: 'Cancel' })).toBeTruthy();
+    expect(within(choice).getByRole('button', { name: 'Dismiss' })).toBeTruthy();
+  });
+
+  it('saves the chosen palpation result with the date and keeps the row done with Undo', async () => {
+    const handlers = renderHub();
+    handlers.completeBreedingTaskWithOutcome.mockResolvedValue(true);
+
+    const palpationRow = document.getElementById(`pedigree-task-${palpationTask.id}`);
+    if (!palpationRow) throw new Error('palpation row missing');
+
+    fireEvent.click(within(palpationRow).getByRole('button', { name: 'Palpate' }));
+    fireEvent.click(within(palpationRow).getByRole('button', { name: 'Probably pregnant' }));
+
     await waitFor(() =>
       expect(handlers.completeBreedingTaskWithOutcome).toHaveBeenCalledWith(palpationTask, {
-        kind: 'palpated_positive',
+        kind: 'palpation_recorded',
+        result: 'Probably pregnant',
+        dateIso: todayDateIso(),
+        suppressStatusMessage: true,
       })
     );
+
+    await waitFor(() =>
+      expect(within(palpationRow).getByRole('button', { name: /^Mark / }).getAttribute('aria-pressed')).toBe(
+        'true'
+      )
+    );
+    expect(within(palpationRow).queryByRole('group', { name: 'Palpation result' })).toBeNull();
+    expect(palpationRow.textContent).toContain('Done');
+    expect(
+      within(palpationRow).getByRole('button', { name: new RegExp(`Undo ${palpationTask.title}`) })
+    ).toBeTruthy();
+    const notice = await within(palpationRow).findByRole('status');
+    expect(notice.textContent).toContain('Probably pregnant');
+    expect(notice.textContent).toContain(formatReadableDate(todayDateIso()));
+    expect(notice.getAttribute('data-notice-tone')).toBe('success');
+  });
+
+  it('leaves the chore open when the palpation choice is cancelled', () => {
+    const handlers = renderHub();
+
+    const palpationRow = document.getElementById(`pedigree-task-${palpationTask.id}`);
+    if (!palpationRow) throw new Error('palpation row missing');
+
+    fireEvent.click(within(palpationRow).getByRole('button', { name: 'Palpate' }));
+    fireEvent.click(within(palpationRow).getByRole('button', { name: 'Cancel' }));
+
+    expect(within(palpationRow).queryByRole('group', { name: 'Palpation result' })).toBeNull();
+    expect(handlers.completeBreedingTaskWithOutcome).not.toHaveBeenCalled();
+    expect(palpationRow.textContent).not.toContain('Done');
+    expect(
+      within(palpationRow).getByRole('button', { name: /^Complete / }).getAttribute('aria-pressed')
+    ).toBe('false');
+  });
+
+  it('shows an existing palpation result and lets the keeper change it', async () => {
+    const handlers = renderHub({
+      activeData: {
+        ...hubActiveData,
+        breedings: [
+          { ...breeding, palpationResult: 'Probably pregnant', palpationDateIso: '2026-12-10' },
+        ],
+      },
+    });
+    handlers.completeBreedingTaskWithOutcome.mockResolvedValue(true);
+
+    const breedingsSection = blockSection(/Upcoming .* & Active Pairings/);
+    expect(breedingsSection.textContent).toContain('Probably pregnant');
+    expect(breedingsSection.textContent).toContain(formatReadableDate('2026-12-10'));
+
+    const palpationRow = document.getElementById(`pedigree-task-${palpationTask.id}`);
+    if (!palpationRow) throw new Error('palpation row missing');
+    expect(palpationRow.textContent).toContain('Probably pregnant');
+
+    fireEvent.click(within(palpationRow).getByRole('button', { name: 'Palpate' }));
+    const choice = within(palpationRow).getByRole('group', { name: 'Palpation result' });
+    expect(choice.textContent).toContain('Probably pregnant');
+    fireEvent.click(within(choice).getByRole('button', { name: 'Probably not' }));
+
+    await waitFor(() =>
+      expect(handlers.completeBreedingTaskWithOutcome).toHaveBeenCalledWith(palpationTask, {
+        kind: 'palpation_recorded',
+        result: 'Probably not',
+        dateIso: todayDateIso(),
+        suppressStatusMessage: true,
+      })
+    );
+    const notice = await within(palpationRow).findByRole('status');
+    expect(notice.textContent).toContain('Probably not');
+    expect(notice.textContent).toContain('was Probably pregnant');
+  });
+
+  it('records a missed pairing from the palpation row', async () => {
+    const handlers = renderHub();
+    const palpationRow = document.getElementById(`pedigree-task-${palpationTask.id}`);
+    if (!palpationRow) throw new Error('palpation row missing');
 
     fireEvent.click(within(palpationRow).getByRole('button', { name: 'Missed / Open' }));
     await waitFor(() =>
@@ -593,6 +756,89 @@ describe('SpeciesDashboardScreen breeding chore shortcuts', () => {
     expect(within(birthRow).queryByLabelText(/^Live Born/)).toBeNull();
     expect(handlers.completeBreedingTaskWithOutcome).not.toHaveBeenCalled();
   });
+
+  it('asks for a weaning date and count and accepts zero weaned on purpose', async () => {
+    const handlers = renderHub({
+      activeData: {
+        ...baseActiveData,
+        breedings: [weanedBreeding],
+        tasks: [weaningTask],
+      },
+    });
+    handlers.completeBreedingTaskWithOutcome.mockResolvedValue(true);
+
+    const weanRow = document.getElementById(`pedigree-task-${weaningTask.id}`);
+    if (!weanRow) throw new Error('weaning row missing');
+
+    const weanButton = within(weanRow).getByRole('button', { name: 'Record Weaning' });
+    fireEvent.click(weanButton);
+    expect(weanButton.getAttribute('aria-expanded')).toBe('true');
+
+    const dateInput = within(weanRow).getByLabelText('Weaning Date') as HTMLInputElement;
+    expect(dateInput.value).toBe(todayDateIso());
+    const countInput = within(weanRow).getByLabelText('Weaned (kits)') as HTMLInputElement;
+    expect(countInput.value).toBe('0');
+    fireEvent.change(countInput, { target: { value: '0' } });
+    fireEvent.click(within(weanRow).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(handlers.completeBreedingTaskWithOutcome).toHaveBeenCalledWith(
+        weaningTask,
+        expect.objectContaining({
+          kind: 'weaned',
+          weaningDateIso: todayDateIso(),
+          weanedCount: 0,
+          suppressStatusMessage: true,
+        })
+      )
+    );
+
+    expect(within(weanRow).queryByLabelText('Weaned (kits)')).toBeNull();
+    expect(within(weanRow).getByRole('button', { name: /^Mark / }).getAttribute('aria-pressed')).toBe(
+      'true'
+    );
+    expect(weanRow.textContent).toContain('Done');
+    const notice = await within(weanRow).findByRole('status');
+    expect(notice.textContent).toContain('Saved 0 weaned');
+    expect(notice.textContent).toContain(weanedBreeding.damName);
+    expect(notice.getAttribute('data-notice-tone')).toBe('success');
+  });
+
+  it('saves a positive weaned count with the chosen weaning date', async () => {
+    const handlers = renderHub({
+      activeData: {
+        ...baseActiveData,
+        breedings: [weanedBreeding],
+        tasks: [weaningTask],
+      },
+    });
+    handlers.completeBreedingTaskWithOutcome.mockResolvedValue(true);
+
+    const weanRow = document.getElementById(`pedigree-task-${weaningTask.id}`);
+    if (!weanRow) throw new Error('weaning row missing');
+    fireEvent.click(within(weanRow).getByRole('button', { name: 'Record Weaning' }));
+    fireEvent.change(within(weanRow).getByLabelText('Weaning Date'), {
+      target: { value: '2026-12-14' },
+    });
+    fireEvent.change(within(weanRow).getByLabelText('Weaned (kits)'), {
+      target: { value: '5' },
+    });
+    fireEvent.click(within(weanRow).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(handlers.completeBreedingTaskWithOutcome).toHaveBeenCalledWith(
+        weaningTask,
+        expect.objectContaining({
+          kind: 'weaned',
+          weaningDateIso: '2026-12-14',
+          weanedCount: 5,
+          suppressStatusMessage: true,
+        })
+      )
+    );
+    const notice = await within(weanRow).findByRole('status');
+    expect(notice.textContent).toContain('Saved 5 weaned');
+  });
 });
 
 describe('SpeciesDashboardScreen empty species', () => {
@@ -611,7 +857,7 @@ describe('SpeciesDashboardScreen empty species', () => {
       },
     });
 
-    expect(screen.getByText(`${species.name} Workspace Hub is Ready`)).toBeTruthy();
+    expect(screen.getByText(`${species.name} Hub is Ready`)).toBeTruthy();
     expect(screen.getAllByText(/Register First/).length).toBeGreaterThan(0);
     fireEvent.click(screen.getAllByRole('button', { name: 'Add sample data' })[0]);
     expect(handlers.seedSpeciesSampleData).toHaveBeenCalledWith(species.name);

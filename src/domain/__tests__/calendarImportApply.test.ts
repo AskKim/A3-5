@@ -219,6 +219,28 @@ describe('calendar import from .ics text to saved pairings', () => {
     });
   });
 
+  it('leaves out a row outside the selected date window in the apply layer too', () => {
+    const rows = matchCalendarEvents({
+      events: parseIcsEvents(ICS).map((event, index) => ({
+        eventId: event.uid || `event-${index}`,
+        summary: event.summary,
+        dateIso: event.startIso,
+        allDay: event.allDay,
+      })),
+      speciesProfiles: [makeSpeciesProfile('Rabbit')],
+      animals,
+      settings,
+    });
+    const plan = resolveCalendarImportPlan({
+      rows,
+      animals,
+      speciesProfiles: [makeSpeciesProfile('Rabbit')],
+      dateWindow: { fromIso: '2026-12-05', toIso: '2026-12-12' },
+    });
+    expect(plan.pairings.map((pairing) => pairing.eventId)).toEqual(['e-new']);
+    expect(plan.skipped.find((row) => row.eventId === 'e-herd')?.reason).toContain('date window');
+  });
+
   it('reads the status from the title, not from the write site', () => {
     expect(calendarTitleBreedingStatus('RAB - bred Buck x Dam')).toBe('Bred');
     expect(calendarTitleBreedingStatus('RAB - bread Buck x Dam')).toBe('Bred');

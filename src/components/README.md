@@ -52,12 +52,14 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | File | Owns |
 | --- | --- |
 | `HomeSpeciesScreen.tsx` | The landing screen: name the barn on first use, then pick a species. |
-| `GettingStartedScreen.tsx` | The three-step first run: workspace name, species kept, then empty workspace, sample herd or import. The root page only; a deep-linked page shows the empty-workspace notice instead. |
+| `GettingStartedScreen.tsx` | The three-step first run: workspace name, species kept, then empty workspace, sample herd or import. The root page only; a deep-linked page shows the empty-workspace notice instead. A small `Been here before?` helper opens the welcome-back step. Each card has a top-right accept-default control naming its default (`Use My Workspace`, `Use Rabbit`, `Use sample herd`, or `Use empty workspace` when the sample cannot fit); all optional choices stay visible below. |
+| `WelcomeBackPanel.tsx` | The welcome-back step inside the Getting Started route chunk: asks what happened, names the backups this browser still holds, opens the existing backup-file loader, and carries `I'm new — set me up` back to first run without changing anything. |
 | `EmptyWorkspaceNotice.tsx` | The card a deep-linked page shows before the workspace has records: it says the page is empty and gives one button back to Getting Started. |
 | `SampleDataNotice.tsx` | The sample-data strip shared by Home and Settings: counts, one "Explore more" button (or "Load a sample herd" on an empty workspace) that opens a short chooser naming the species with no records and loads only the species the keeper picks, and one "Remove sample data — choose a species or all" drop-down with an option per added species plus Remove all. While a load or removal runs it says what it is doing and how long it may take, and the buttons read Loading… / Removing… until it settles. |
 | `SampleDataNudges.tsx` | The gentle sample-data reminder: names species with real records beside samples on Home, and warns before an export that sample animals are included — dismissible, never a block. |
 | `SampleDataModuleNote.tsx` | The one line a module hidden by the MVP cut shows in its empty state: this module has no sample data, because the herd fills Herd, Breeding, Tasks and Shows only. Shared so ten screens cannot drift into ten wordings (decision `2026-12-12-hidden-modules-stay-empty-with-a-note`). |
 | `RouteHeading.tsx` | Renders the single page `<h1>` for the routes whose screens have no heading of their own, and drives the route title/focus chrome. |
+| `BackControl.tsx` | The one way back on every keeper-facing sub-screen: a 44 px control at the top-left of the screen's top bar, labeled `Back` or `Back to <Place>` by the one label rule (`backControlLabel`). |
 | `SpeciesDashboardScreen.tsx` | The at-a-glance hub for one species: pregnancies, today's chores, what needs attention. |
 | `GeneticsScreen.tsx` | The Genetics Lab: carrier status across the herd, the coat sandbox and predicted pairing outcomes. |
 | `TasksScreen.tsx` | The task list: open chores first, add, tick off, delete, and open the animal a chore belongs to. |
@@ -84,8 +86,8 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `PrimaryNav.tsx` | The desktop primary navigation: real anchors, filtered once, and the parent route lit for a nested screen. |
 | `MobileBottomNav.tsx` | The phone bottom bar: one grid track per rendered button, safe-area and 44px targets from the shell CSS, parent lit for a nested screen. |
 | `PWAInstallButton.tsx` | The install offer and the offline banner. |
-| `PwaInstallBanner.tsx` | The shell's install offer: one line on a phone, the full line at `sm` and up, the tap note outside the bar, and the one persisted dismissal flag. |
-| `InstallTapNotice.tsx` | The exact install tap lines and the fixed note that shows one outside the bar without adding height. |
+| `PwaInstallBanner.tsx` | The shell's install offer: one line on a phone, the full line at `sm` and up, the in-flow tap note that replaces the bar while it shows, and the one persisted dismissal flag. |
+| `InstallTapNotice.tsx` | The exact install tap lines and the in-flow note that takes the bar's place under the header, never covering it. |
 | `WipedStorageRecoveryModal.tsx` | Detecting browser-cleared storage and offering recovery instead of an empty barn. |
 | `AboutModal.tsx` | What the app is, and the statement that records stay on the device. |
 | `HelpDocumentationModal.tsx` | In-app help: one honest sentence that the guides are still being written, and no guide content. The `documentation` module owns this file and ships hidden, so a release build stubs it out and no door opens it. |
@@ -111,7 +113,8 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `animalEditor/AnimalEditorPhotoSection.tsx` | The animal editor's photo strip — the file input, the staged-count and compression-savings line, the error banner and the removable staged thumbnails; presentational, with the staged photos, optimizer busy flag and input ref owned by the modal. |
 | `animalEditor/AnimalEditorOffloadPrompt.tsx` | The OPFS `/cold` offload prompt shown after a Sold/Deceased save — keep in the Archived tab, or compress photos and care logs into a cold-store bundle; presentational, driven by the modal's prompt and offload call. |
 | `animalEditor/DeleteAnimalDialog.tsx` | The screen before a delete: the animal's exact use counts, Keep it, Archive it as the recommended choice, and Delete anyway small and last; the delete step asks for the keeper's own backup and names what the marker keeps (name, id, registration, offspring and breeding links) and what is lost (record, photos, weights, breeding history). Presentational, the modal owns the write. |
-| `animalEditor/AnimalEditorSpeciesFields.tsx` | The animal editor's species identity fields — breed with the species breed datalist and variety, plus the Cages module's cage/pen field while `cages` is on; presentational, with the form state and occupancy evaluation in the modal. |
+| `animalEditor/AnimalEditorSpeciesFields.tsx` | The animal editor's species identity fields — the shared Breed picker and variety, plus the Cages module's cage/pen field while `cages` is on; presentational, with the form state and occupancy evaluation in the modal. |
+| `BreedPicker.tsx` | The typeable Breed combobox shared by Add Rabbit Record and Bench Quick Add: arrow opens without focusing the input, the list caps at five rows with its own scroll, opens upward when it cannot fit below, and stays clear of the dialog footer. |
 | `animalEditor/AnimalEditorCageField.tsx` | The Cages module's cage/pen assignment field in the animal editor — label, cage suggestion list and live occupancy/capacity reading; mounted by `AnimalEditorSpeciesFields` only while `cages` is on, and stubbed out of the keeper build while hidden. |
 
 | `animalEditor/AnimalEditorGeneticsSection.tsx` | The animal editor's genetics body — species genotype field, locus builder and variety-preset staging, rufus intensity, and the hidden-trait carrier disclosures with clearance proofs; presentational, with every value, setter and handler owned by the modal. |
@@ -213,6 +216,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `diagnostics/DiagnosticsDatabaseHealthCard.tsx` | Diagnostics card: self-service health scan and non-destructive repair. |
 | `diagnostics/DiagnosticsCacheRecoveryCard.tsx` | Diagnostics card: connection reset and corrupted-cache recovery with its phrase gate. |
 | `PromptsDirectoryScreen.tsx` | The prompt inventory and what each prompt is for. |
+| `AdminHeaderButton.tsx` | The square Admin button immediately left of Settings in the top header: same height, radius, border and hover as Settings, one press opens Admin, plain tooltip. Admin-owned; the keeper build stubs it out of the entry chunk. |
 | `AdminBuildStamp.tsx` | The admin-owned stamp at the top of Settings: the version, the running build's reference and, when `/build.json` names a different entry chunk, an "Outdated copy" line with a Reload. Hidden with the `admin` module. |
 | `LostAndFoundPage.tsx` | The owner's pre-release look at the screens, dialogs and error states nobody sees for months: one row each, a link or a Show me panel that renders the real component, a Mark as seen control, and a 30-day summary. Drawn inside the Admin chunk; the seen log is the browser's own copy plus `src/domain/adminSeenLog.json`. |
 | `MarkdownLite.tsx` | A small dependency-free Markdown renderer (headings, lists, tables, fenced code, quotes, inline bold/code/links) for the Admin operator pages, so they read as formatted text rather than raw source. |
@@ -351,7 +355,6 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `pedigree/usePedigreeScreenBindings.tsx` | Every hook, handler, memo, probe, ref and lock behind the pedigree explorer, returned as typed bindings the panels take a slice of. |
 | `pedigree/PedigreeControlsPanel.tsx` | The pedigree controls toolbar: subject picker, 3–8 generation depth, zoom, export entries, the conflict alert, the retained soft warning and the ARBA readiness banner. |
 | `pedigree/PedigreeCanvas.tsx` | The pinch-to-zoom Bezier chart itself: node cards, genotype and flag overlays, connector paths, branch expanders, loading skeletons and the subject card. |
-| `pedigree/PedigreeBreadcrumb.tsx` | The back button and trail of previously explored pedigree subjects. |
 | `pedigree/PedigreeOffspringStrip.tsx` | The quick jump strip of the subject's offspring, with their sex and tattoo. |
 | `pedigree/PedigreeFounderAnalytics.tsx` | The lazily loaded founder-contribution and heritability panel, behind its own route error boundary. |
 | `pedigree/PedigreeLinkParentDialog.tsx` | The assign-parent dialog: candidate list, archived toggle, search, inline create form and footer. |

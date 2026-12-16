@@ -72,7 +72,7 @@ const SCENARIOS: readonly Scenario[] = [
     id: 'stub-shapes',
     label:
       'healthReference, ics-calendar and every importer (lazy modals stubbed and the shared importer panel stubbed once its whole family is off)',
-    hide: ['healthReference', 'ics-calendar', 'csv-importer', 'herdboss', 'evans-importer'],
+    hide: ['healthReference', 'ics-calendar', 'csv-importer', 'herdboss'],
   },
 ];
 

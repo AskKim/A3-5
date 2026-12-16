@@ -67,9 +67,12 @@ const PAIRS: readonly PairRule[] = [
   { fg: 'sage', bg: 'sage-tint', min: TEXT_MIN, what: 'sage label on its tint' },
   { fg: 'on-sage', bg: 'sage', min: TEXT_MIN, what: 'text on a filled primary button' },
   { fg: 'accent-on-fill', bg: 'accent-fill', min: TEXT_MIN, what: 'text on a filled accent button' },
+  { fg: '#ffffff', bg: 'terracotta-button', min: TEXT_MIN, what: 'white text and icon on a filled terracotta button' },
+  { fg: 'placeholder', bg: 'surface', min: TEXT_MIN, what: 'placeholder text on a field' },
+  { fg: 'placeholder', bg: 'canvas', min: TEXT_MIN, what: 'placeholder text on a page field' },
   { fg: 'terracotta', bg: 'canvas', min: TEXT_MIN, what: 'accent text on the page' },
   { fg: 'terracotta', bg: 'surface', min: TEXT_MIN, what: 'accent text on a card' },
-  { fg: 'terracotta', bg: 'terracotta-tint', min: TEXT_MIN, what: 'accent badge on its tint' },
+  { fg: 'terracotta', bg: 'terracotta-tint', min: TEXT_MIN, what: 'accent badge (+ / 1 / Leg / Not recommended) on its tint' },
   { fg: 'slate', bg: 'canvas', min: TEXT_MIN, what: 'secondary accent text on the page' },
   { fg: 'slate', bg: 'surface', min: TEXT_MIN, what: 'secondary accent text on a card' },
   { fg: 'slate', bg: 'slate-tint', min: TEXT_MIN, what: 'slate label on its tint' },
@@ -156,14 +159,15 @@ if (css === '') {
     );
   }
 
+  const isHex = (value: string): boolean => /^#[0-9a-fA-F]{6}$/.test(value);
   for (const { mode, tokens } of themes) {
     if (tokens.size === 0) continue;
     for (const pair of PAIRS) {
-      const fg = tokens.get(pair.fg);
+      const fg = isHex(pair.fg) ? pair.fg : tokens.get(pair.fg);
       const bg = tokens.get(pair.bg);
       if (!fg || !bg) {
         fail(
-          `\`${mode}\` does not define ${!fg ? `\`--workspace-${pair.fg}\`` : `\`--workspace-${pair.bg}\``} — the pair "${pair.what}" cannot be measured.`
+          `\`${mode}\` does not define ${!fg ? `\`${isHex(pair.fg) ? pair.fg : `--workspace-${pair.fg}`}\`` : `\`--workspace-${pair.bg}\``} — the pair "${pair.what}" cannot be measured.`
         );
         continue;
       }
