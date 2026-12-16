@@ -121,17 +121,17 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 736 TypeScript/TSX/CSS files, 253,681 lines.
-- **Tests:** 758 test files, 212,842 lines, run by Vitest.
+- **Source files:** 736 TypeScript/TSX/CSS files, 253,731 lines.
+- **Tests:** 758 test files, 212,986 lines, run by Vitest.
 - **Module split:** 736 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 655 content-specific modules.
 - **npm scripts:** 128 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 306 | 106,272 |
-| `src/domain/` | 171 | 75,254 |
+| `src/components/` | 306 | 106,279 |
+| `src/domain/` | 171 | 75,280 |
 | `src/storage/` | 48 | 22,233 |
-| `src/hooks/` | 69 | 18,701 |
+| `src/hooks/` | 69 | 18,718 |
 | `src/engine/` | 43 | 12,744 |
 | `src/app/` | 55 | 7,017 |
 | `src/utils/` | 16 | 4,533 |
@@ -1563,10 +1563,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 92 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 93 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-16 | A count or summary sentence on a report or screen must name what it leaves out. The Reports roster lists active animals only by design, and its header now says so in the Herd screen's own words beside the row count (`Active (N)` and, when animals are left out, `Active hides N retired.`), while the Sex & Age filter reads `Sex & Age: All` instead of `Filter: All`. The proof is `docs/agent/state/fix-reports-roster-active-only-2026-12-16.md`. |
 | 2026-12-15 | HIDE-CROSSBREED-1: all crossbreeding controls and sentences leave the keeper screens for V3. The Crossbreed Naming block, the animal editor split and parent-check lines, the profile crossbreed name and the pedigree HTML/PDF crossbreed name are hidden directly without a new module id, because crossbreeding is not a module of its own and its settings are shared by staying screens and stored records. Stored crossbreed fields and fractions still parse, round-trip and export unchanged; no schema change, no migration and no deletion of the crossbreed deduction code. |
 | 2026-12-15 | The Windows installer is a thin Tauri v2 shell in desktop-wrapper/ that serves the existing dist/ built with `npm run build -- --base=/`, keeps Option A storage (SQLite WASM + OPFS in WebView2), and sends OAuth through the system browser with a loopback redirect URI the owner registers. Manual windows-latest workflow_dispatch builds upload the three targets and publish nothing. |
 | 2026-12-14 | The herd chips `Bucks` / `Does` / `Kits` / `Juniors` are filters, not a breakdown. They keep their counts and their overlap, and `Active (n)` and `Viewing x-y of n` stay the only totals. No selector and no chip membership changes. `0f209f9a5` grouped the chips under `Sex`, `Age` and `Flags`, and that grouping replaces the single `Filter:` label, because the groups name what each chip narrows and the chips still narrow; the proof is `0f209f9a5` and the 2026-12-14 regression walk (`docs/agent/REGRESSION_WALK_2026-12-14.md`). |
@@ -1578,7 +1579,6 @@ usually a scar.
 | 2026-12-14 | Feed, Client CRM, Judge's Notebook, Genetics Lab and Calendar stay `hidden` for now, by Kim's decision. They are not a bundle, and nothing requires them to return together. They are intertwined, so bringing one back alone will be messy and will need its own proof, and returning them one at a time or several at once is a choice, not a rule. |
 | 2026-12-14 | The V3 gate is a friend importing their own herd through the CSV path, using the app for a day without a dead end, and getting their data out and in whole. CSV in and CSV out work fully at V3. The Evans and Everbreed (Hutch) imports move to after V3 and before V4, in a gap to be kept short, and no Evans or Everbreed import is claimed to work until a real export file from that service has been run through it. |
 | 2026-12-13 | The saved database has exactly one owner, `src/storage/databaseStore.ts`, and one save path. Every read and every save of the database image goes through it, and no caller keeps its own copy. The image lives in OPFS under `/db/pedigree_master.sqlite`. Where OPFS or `createWritable` is missing, the same interface writes the same image to the IndexedDB key the app already used, and the device card names the lane in use. A save writes, reads the file back and compares it byte for byte before the app reports it saved; a save that does not hold restores the previous bytes and raises a named error. A reset clears `/db` only and never the OPFS root, `/tmp`, `/backups` or `/cold`. One `storage` change event follows every committed write and every clear. An existing IndexedDB copy is copied into `/db` once and compared byte for byte; the old copy is left in place, unread, until a verified migration has run, and a second open sees the marker and changes nothing. The rule is the lane choice and the one owner; the code depends on both. |
-| 2026-12-13 | The dev preview's `precacheKiB` ceiling in `scripts/chunk-budget.json` rises from 4438 to 4439, and the whole of that KiB is `src/storage/coldStoreMigration.ts`. `vite.config.ts` puts that migrator in the `speciesMigration` chunk on purpose: the chunk is lazy, but it is precached because startup reaches it by `await import()` and an offline start must run the one-time migration. Measured on the deploy's own build (Node 22, `--base /A3-5/`, `DEV_PAGES_REPO` naming this repo): the migrator adds 1,741 bytes of minified code to that chunk and one KiB to the precache total, 4439 against the recorded 4438. The rename itself is net negative and moves no ceiling; `precacheEntries` stays 134, `chunkCount` stays 118 and the boot block is untouched. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

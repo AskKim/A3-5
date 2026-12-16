@@ -203,11 +203,12 @@ describe('AnimalEditorModal permanent delete', () => {
 
     await waitFor(() => expect(screen.getByRole('status')).toBeTruthy());
     const text = screen.getByRole('status').textContent ?? '';
-    expect(text).toContain(`${doe.name} is gone for good.`);
+    expect(text).toContain(`${doe.name} moved to Archived.`);
+    expect(text).not.toMatch(/gone for good|permanent/i);
     expect(text).toContain('1 breeding record');
     expect(text).toContain('1 photo');
     expect(text).toContain('1 expense record');
-    expect(text).toContain('1 weight or care log');
+    expect(text).toContain('1 care log');
     expect(text).toContain('Backups: Hub → System Backup.');
   });
 

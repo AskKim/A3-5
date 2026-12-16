@@ -490,7 +490,7 @@ describe('AnimalEditorModal guards', () => {
     expect(spies.onDelete).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Delete anyway' }));
     // The second screen asks again; still nothing is deleted.
-    expect(screen.getByText(/Delete .* for good\?/)).toBeTruthy();
+    expect(screen.getByText(/^Delete Clover\?/)).toBeTruthy();
     expect(spies.onDelete).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Delete anyway' }));
 
@@ -499,7 +499,7 @@ describe('AnimalEditorModal guards', () => {
     ));
     // H4: the editor stays open to say which animal went, and the keeper closes it.
     expect(spies.onClose).not.toHaveBeenCalled();
-    expect(screen.getByText(/is gone for good/)).toBeTruthy();
+    expect(screen.getByText(/moved to Archived/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(spies.onClose).toHaveBeenCalledTimes(1);
   });
