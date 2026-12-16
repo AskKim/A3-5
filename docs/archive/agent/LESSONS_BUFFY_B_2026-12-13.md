@@ -102,3 +102,17 @@ by the briefs and the wire. Every brief opens by naming the file the agent must 
 anything. A ruling that arrives mid-conversation goes to the repo the same hour, not at the end of the
 day. If a page is drafted but unlanded, say so out loud: "not durable yet".
 **How to notice next time.** If the answer needs my memory to be understood, it is not written down.
+
+### 11. The files that go stale while I sleep are read at every poll
+**What happened.** A fresh chat reads the start page once and then works from memory. Memory does not
+last a day. The pages that change while a chat is idle were read once and never again.
+**What it cost.** Stale facts, redone work, and a chat that did not know a ruling had changed.
+**The rule.** At the start of every polling cycle or wake, before deciding what to do, read the short
+list: `docs/agent/MEMORY_JOGGER.md`, your own wake card under `docs/agent/team/wake/`,
+`docs/agent/team/wire/INDEX.md` and your own wire file, `docs/agent/team/ask/INDEX.md`,
+`docs/agent/team/STATE_OF_PLAY.md`, and the newest `docs/agent/team/RULINGS_*.md` page. When looking
+for work, also `docs/agent/state/REMAINING_WORK.md` and `docs/agent/state/IDLE_WORK.md`. When closing
+a row, `docs/agent/state/FRIEND_READY_FLOOR.md`. Inside one turn they do not change, so once per poll
+is enough. A fresh read is cheaper than a redone job.
+**How to notice next time.** If you are about to act on something you remember rather than something
+you read this poll, read it first.

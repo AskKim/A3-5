@@ -23,6 +23,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Fixed MESSY-2 from docs/agent/findings/MESSY_DATA_2026-12-16.md on branch fix/messy-2-filename-species-2026-12-16: detectSpeciesFromText no longer reads the file name (duplicate-tags.csv no longer matches Cat inside duplicate), so duplicate-tags.csv imports as Rabbit with Doe/Buck labels, keeps both DUP-7 animals and the shared-tag warning; red-first test importMessyFiles.test.ts > MESSY-2 a filename containing cat does not set the species failed with Cat then passed; findings updated with old and new, browser check at 390x844 on built preview commit 68b4e157 and two screenshots.
 - Ref: Commits 68b4e1574 (fix and test) and 7c479548c (findings and screenshots) on branch fix/messy-2-filename-species-2026-12-16; no prompt, scorecard, deploy, budget, ceiling, keep-off or AskKim/Pedigree file changed.
 - Do not repeat: origin/main is red at d7b3cb9ba (Test, Typecheck & Build), so this branch waits for a green main tip before landing through the Merge Train; MESSY-3 to MESSY-6 stay open as recorded.
+### 2026-12-16 07:26 CST — bo
+
+- Did: Added lesson 11 'The files that go stale while I sleep are read at every poll.' at the end of docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md after lesson 9 (poll-time reading list: MEMORY_JOGGER, own wake card, wire INDEX and own wire file, ask INDEX, STATE_OF_PLAY, newest RULINGS_*.md; plus REMAINING_WORK and IDLE_WORK when looking for work and FRIEND_READY_FLOOR when closing a row) and set Last-Edited Timestamp to 2026-12-16; lesson 10 is not yet on main.
+- Ref: Branch docs/lesson-11-poll-files-2026-12-16 from fresh origin/main ac0508649; lesson 11 name only paths that exist on the fresh tree; checks on the branch: verify:agent-doc-links PASS, verify:agent-config PASS, audit:docs -- --check 0 findings, verify:gates PASS, knowledge:write no change; no other file changed.
+- Do not repeat: Lesson 11 is read at the start of each polling cycle or wake, not every turn; landing waits for a fresh origin/main tip whose checks are all successful; do not change lessons 1 to 10 and do not touch docs/decisions/decisions.json.
+
 ### 2026-12-16 07:24 CST — bo
 
 - Did: Asked Casey on the ask line what her notes, chats and memory hold that the shared repo lacks, which shared pages (start page, memory jogger, wake cards, lessons log, polling list) are wrong or stale, and what she sees going wrong in how the team works that nobody has written down.
