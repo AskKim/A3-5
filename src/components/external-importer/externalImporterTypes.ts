@@ -42,4 +42,9 @@ export interface ExternalImporterPanelProps {
    * the herd gained; `null` means the store reported no counts, so the sentence stays general.
    */
   onImportCommitted?: (summary: PlatformImportApplySummary | null) => void;
+  /**
+   * Whether the staged file is the app's own Herd Records Spreadsheet, so the hub can hide the 2B
+   * other-platforms lines for that review.
+   */
+  onOwnExportChange?: (isOwnExport: boolean) => void;
 }

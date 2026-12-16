@@ -26,7 +26,7 @@ import { ExternalImporterPanel } from '../ExternalImporterPanel';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 import { PedigreeOcrScannerPanel } from '../PedigreeOcrScannerPanel';
 import { countLabel } from './HubHeader';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Dispatch, FormEvent, RefObject, SetStateAction } from 'react';
 import type { DeviceCapabilityTierNumber, TierStoragePolicy } from '../../engine/primitives/deviceCapabilityProfile';
 
@@ -144,6 +144,7 @@ export function HubImportsPanel({
   // A refused file leaves the reason under the keeper's keyboard: the alert takes focus, so the next
   // Tab reaches the Merge and Restore doors instead of jumping back to the top of the page. Focusing
   // only on a change keeps a section switch from stealing focus.
+  const [ownExportStaged, setOwnExportStaged] = useState(false);
   const importAlertRef = useRef<HTMLDivElement | null>(null);
   const lastImportErrorRef = useRef<string | null>(importError);
   useEffect(() => {
@@ -710,17 +711,19 @@ export function HubImportsPanel({
     {/* Part 2B: External Format Importers & Paper OCR Scanner */}
     {(ocrScannerEnabled || importerPanelEnabled) && (
     <div className="space-y-4">
-      <div className="px-1">
-        <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--workspace-terracotta)]">
-          {ocrScannerEnabled
-            ? '2B · Other Platform Spreadsheets, JSON & Paper / PDF Scanner'
-            : '2B · Other Platform Spreadsheets & JSON'}
+      {!ownExportStaged && (
+        <div className="px-1">
+          <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--workspace-terracotta)]">
+            {ocrScannerEnabled
+              ? '2B · Other Platform Spreadsheets, JSON & Paper / PDF Scanner'
+              : '2B · Other Platform Spreadsheets & JSON'}
+          </div>
+          <p className="text-xs text-[var(--workspace-muted)] mt-1">
+            Other programs’ spreadsheets and JSON pedigrees. The app’s own Herd Records Spreadsheet
+            (<span className="font-mono">.CSV</span>) is imported in <strong>2A</strong> above.
+          </p>
         </div>
-        <p className="text-xs text-[var(--workspace-muted)] mt-1">
-          Other programs’ spreadsheets and JSON pedigrees. The app’s own Herd Records Spreadsheet
-          (<span className="font-mono">.CSV</span>) is imported in <strong>2A</strong> above.
-        </p>
-      </div>
+      )}
       {ocrScannerEnabled && (
       <PedigreeOcrScannerPanel
         snapshot={snapshot}
@@ -750,6 +753,7 @@ export function HubImportsPanel({
         onCommitImport={onApplyPlatformImport}
         onImportAttempted={onExternalImportAttempted}
         onImportCommitted={onExternalImportCommitted}
+        onOwnExportChange={setOwnExportStaged}
       />
       )}
     </div>
