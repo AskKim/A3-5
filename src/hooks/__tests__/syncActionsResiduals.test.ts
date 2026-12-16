@@ -397,6 +397,45 @@ describe('useStorageStatus controls', () => {
     expect(hoisted.requestPersistentStorage).toHaveBeenCalledTimes(1);
     expect(setStorageStatus).toHaveBeenCalled();
   });
+
+  it('drops a vault and cold-store refresh that settles after unmount', async () => {
+    // A store unmounted while the vault listing is in flight used to apply the late result into
+    // state; in jsdom the environment can be gone by then, so React threw `window is not defined`.
+    let releaseVaults!: (value: { key: string }[]) => void;
+    hoisted.listOpfsVaultBackups.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          releaseVaults = resolve;
+        })
+    );
+    const setOpfsVaultBackups = vi.fn();
+    const setRollingBackups = vi.fn();
+    const setColdStoreBundles = vi.fn();
+    const setBackupSyncStatus = vi.fn();
+    const setPruneSyncWarning = vi.fn();
+    const { result, unmount } = renderHook(() =>
+      useStorageStatus({
+        setStorageStatus: vi.fn(),
+        setOpfsVaultBackups,
+        setRollingBackups,
+        setColdStoreBundles,
+        setBackupSyncStatus,
+        setPruneSyncWarning,
+        notify: vi.fn(),
+      })
+    );
+
+    const pending = result.current.refreshVaultAndColdStore();
+    unmount();
+    releaseVaults([{ key: 'vault.zip' }]);
+    await pending;
+
+    expect(setOpfsVaultBackups).not.toHaveBeenCalled();
+    expect(setRollingBackups).not.toHaveBeenCalled();
+    expect(setColdStoreBundles).not.toHaveBeenCalled();
+    expect(setBackupSyncStatus).not.toHaveBeenCalled();
+    expect(setPruneSyncWarning).not.toHaveBeenCalled();
+  });
 });
 
 describe('the context slices refuse to be read outside their provider', () => {
