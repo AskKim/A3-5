@@ -62,6 +62,11 @@ export function ExternalImporterPanel(props: ExternalImporterPanelProps) {
             {importReceipt.rowsAdded === 1 ? 'New animal added' : 'New animals added'}:{' '}
             {importReceipt.rowsAdded}.
           </p>
+          {importReceipt.sameNameNotes.map((note, index) => (
+            <p key={`${note}-${index}`} className="text-[var(--workspace-ink)]">
+              {note}
+            </p>
+          ))}
           <p className="text-[var(--workspace-muted)]">
             Left out: {importReceipt.rowsSkipped} row{importReceipt.rowsSkipped === 1 ? '' : 's'}{' '}
             —{' '}

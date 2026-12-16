@@ -220,6 +220,22 @@ export interface PlatformImportApplySummary {
   readonly sampleRemovedNote?: string;
 }
 
+/** Two or more untagged rows shared a name; each row was kept as its own animal. */
+export interface UntaggedNameCollision {
+  species: string;
+  name: string;
+  count: number;
+}
+
+/** The plain sentence shown on the review and the receipt for one shared untagged name. */
+export function describeUntaggedNameCollision(
+  group: Pick<UntaggedNameCollision, 'name' | 'count'>
+): string {
+  return group.count === 2
+    ? `Two rows shared the name ${group.name} with no ear tag, so both were kept.`
+    : `${group.count} rows shared the name ${group.name} with no ear tag, so all were kept.`;
+}
+
 export interface PlatformImportPreview {
   platformId: string;
   platformName: string;
@@ -234,6 +250,8 @@ export interface PlatformImportPreview {
   deferredManifestRowCount: number;
   animalsWithMultipleImagesCount: number;
   warnings: string[];
+  /** Untagged rows that shared a name; absent when no name was shared. */
+  untaggedNameCollisions?: UntaggedNameCollision[];
   speciesDetected: string[];
   newSpeciesProfiles: SpeciesProfile[];
   animals: Animal[];

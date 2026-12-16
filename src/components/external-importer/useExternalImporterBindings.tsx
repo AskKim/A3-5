@@ -38,6 +38,7 @@ import {
 import {
   CsvColumnMappingSelection,
   CustomSpeciesImportOverride,
+  describeUntaggedNameCollision,
   PlatformImportPreview,
   RawArchiveInput,
 } from '../../domain/importers/importerTypes';
@@ -129,6 +130,7 @@ export interface ExternalImportReceipt {
   rowsAdded: number;
   rowsMatched: number;
   rowsSkipped: number;
+  sameNameNotes: string[];
   sampleRemovedNote: string;
 }
 
@@ -739,6 +741,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
           Math.max(0, preview.animals.length - preview.matchedExistingAnimalsCount),
         rowsMatched: preview.matchedExistingAnimalsCount,
         rowsSkipped: countSkippedImportRows(preview),
+        sameNameNotes: (preview.untaggedNameCollisions ?? []).map(describeUntaggedNameCollision),
         sampleRemovedNote: applied?.sampleRemovedNote?.trim() ?? '',
       });
       setStagedArchives([]);

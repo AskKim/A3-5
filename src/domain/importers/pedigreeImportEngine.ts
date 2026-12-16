@@ -44,13 +44,15 @@ import {
   PreexistingAnimalMatch,
 } from './conflictResolver';
 import type { CsvTableColumnResolution } from './csvColumnMapper';
-import type {
-  CsvTableMappingSummary,
-  CustomSpeciesImportOverride,
-  DetectedTableDiagnostic,
-  ImporterRunOptions,
-  PlatformImportPreview,
-  UnresolvedParentLink,
+import {
+  describeUntaggedNameCollision,
+  type CsvTableMappingSummary,
+  type CustomSpeciesImportOverride,
+  type DetectedTableDiagnostic,
+  type ImporterRunOptions,
+  type PlatformImportPreview,
+  type UntaggedNameCollision,
+  type UnresolvedParentLink,
 } from './importerTypes';
 
 export function deterministicEntityId(prefix: string, species: string, seed: string): string {
@@ -451,6 +453,8 @@ export function createPedigreeImportState(
      * keeper reads one sentence about the tag and not a line for every row that carried it.
      */
     const tagCollisions = new Map<string, { tag: string; count: number }>();
+    /** Untagged rows that share a name, keyed by species and lowercase name. */
+    const untaggedNameCollisions = new Map<string, UntaggedNameCollision>();
 
     const pendingCsvParentRows: PendingCsvParentRow[] = [];
 
@@ -576,6 +580,8 @@ export function createPedigreeImportState(
         return true;
       };
 
+      const nameClean = (meta.name || '').trim().toLowerCase();
+      let untaggedNameCollision = false;
       for (const tok of lookupCandidates) {
         const hitId = animalLookup.get(`${spLower}::${tok}`);
         if (hitId) {
@@ -588,6 +594,24 @@ export function createPedigreeImportState(
               const key = `${spLower}::${tag.toLowerCase()}`;
               const seen = tagCollisions.get(key);
               tagCollisions.set(key, { tag, count: (seen?.count ?? 1) + 1 });
+              continue;
+            }
+            // A name alone is not an identity: two untagged rows that share a name are two
+            // animals. Keep both and tell the keeper once per name. Rows with a tag or
+            // registration number keep the existing shared-tag and second-sighting rules.
+            const existingHasTag = Boolean(
+              (existing.tattoo || '').trim() || (existing.registrationNumber || '').trim()
+            );
+            if (nameClean && tok === nameClean && tagTokens.size === 0 && !existingHasTag) {
+              untaggedNameCollision = true;
+              const collisionName = (existing.name || meta.name).trim();
+              const key = `${spLower}::${collisionName.toLowerCase()}`;
+              const seen = untaggedNameCollisions.get(key);
+              untaggedNameCollisions.set(key, {
+                species,
+                name: collisionName,
+                count: (seen?.count ?? 1) + 1,
+              });
               continue;
             }
             if (!existing.tattoo && meta.tattoo) existing.tattoo = meta.tattoo;
@@ -639,14 +663,16 @@ export function createPedigreeImportState(
 
       const seedBase = meta.tattoo || meta.registrationNumber || meta.name || seedHint;
       let detId = deterministicEntityId('univ', species, seedBase);
-      let preexisting = findPreexistingAnimalMatch(existingSnapshot.animals, {
-        species,
-        candidateDeterministicId: detId,
-        tattoo: meta.tattoo,
-        registrationNumber: meta.registrationNumber,
-        name: meta.name,
-        birthDateIso: meta.birthDateIso,
-      });
+      let preexisting = untaggedNameCollision
+        ? null
+        : findPreexistingAnimalMatch(existingSnapshot.animals, {
+            species,
+            candidateDeterministicId: detId,
+            tattoo: meta.tattoo,
+            registrationNumber: meta.registrationNumber,
+            name: meta.name,
+            birthDateIso: meta.birthDateIso,
+          });
 
       // The id is built from the tag, so a second animal on a tag this import already holds would
       // take the first animal's id and replace it — the defect a keeper saw as a lost animal. That
@@ -753,6 +779,7 @@ export function createPedigreeImportState(
     matchedExistingByAnimalId,
     animalLookup,
     tagCollisions,
+    untaggedNameCollisions,
     resolvedRealAnimalIds,
     registerToken,
     csvTables,
@@ -825,7 +852,7 @@ export function buildPedigreeImportPreview(
 ): PlatformImportPreview {
       const {
     binaryUnsupportedNames, warnings, animalsById, matchedExistingByAnimalId, tagCollisions,
-    workingSpeciesProfiles, diagnostics, parentLinksResolved,
+    untaggedNameCollisions, workingSpeciesProfiles, diagnostics, parentLinksResolved,
     speciesDetectedSet, newSpeciesProfiles, placeholderAncestorsCreated,
     csvTables, unresolvedParentLinks, showHintsByAnimalId,
   } = state;
@@ -864,6 +891,9 @@ export function buildPedigreeImportPreview(
           ? `Two animals have the ear tag ${tag}, so both were kept — check which one you meant.`
           : `${count} animals have the ear tag ${tag}, so all were kept — check which one you meant.`
       );
+    }
+    for (const group of untaggedNameCollisions.values()) {
+      warnings.push(describeUntaggedNameCollision(group));
     }
 
     const allKnownAnimalsById = new Map<string, Animal>();
@@ -939,6 +969,9 @@ export function buildPedigreeImportPreview(
       speciesDetected: Array.from(speciesDetectedSet),
       newSpeciesProfiles,
       animals: Array.from(animalsById.values()),
+      ...(untaggedNameCollisions.size > 0
+        ? { untaggedNameCollisions: Array.from(untaggedNameCollisions.values()) }
+        : {}),
       matchedExistingAnimalsCount: matchedExistingByAnimalId.size,
       conflicts,
       parentLinksResolved,
@@ -1025,6 +1058,15 @@ export function mergePedigreeImportPreviews(
       conflictsByAnimal.set(conflict.animalId, conflict);
     }
   }
+  const untaggedNameCollisions = new Map<string, UntaggedNameCollision>();
+  for (const group of [
+    ...(base.untaggedNameCollisions ?? []),
+    ...(extra.untaggedNameCollisions ?? []),
+  ]) {
+    const key = `${group.species.trim().toLowerCase()}::${group.name.trim().toLowerCase()}`;
+    const seen = untaggedNameCollisions.get(key);
+    untaggedNameCollisions.set(key, seen ? { ...seen, count: seen.count + group.count } : group);
+  }
 
   return {
     platformId: base.platformId,
@@ -1043,6 +1085,9 @@ export function mergePedigreeImportPreviews(
     animalsWithMultipleImagesCount:
       base.animalsWithMultipleImagesCount + extra.animalsWithMultipleImagesCount,
     warnings: [...base.warnings, ...extra.warnings],
+    ...(untaggedNameCollisions.size > 0
+      ? { untaggedNameCollisions: Array.from(untaggedNameCollisions.values()) }
+      : {}),
     speciesDetected: Array.from(new Set([...base.speciesDetected, ...extra.speciesDetected])),
     newSpeciesProfiles: profilesByName(base.newSpeciesProfiles, extra.newSpeciesProfiles),
     animals: mergedAnimals(base.animals, extra.animals),

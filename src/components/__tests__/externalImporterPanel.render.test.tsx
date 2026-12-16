@@ -175,6 +175,39 @@ describe('ExternalImporterPanel', () => {
     expect(screen.queryByRole('status', { name: /Import receipt/i })).toBeNull();
   });
 
+  it('MESSY-1 receipt counts both untagged Echo rows and names the shared name', async () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const base = snapshot.animals[0];
+    const preview: PlatformImportPreview = {
+      ...buildPreview([
+        { ...base, id: 'echo-1', name: 'Echo', tattoo: '', notes: 'First invented Echo with no tag' },
+        { ...base, id: 'echo-2', name: 'Echo', tattoo: '', notes: 'Second invented Echo with no tag' },
+      ]),
+      warnings: ['Two rows shared the name Echo with no ear tag, so both were kept.'],
+      untaggedNameCollisions: [{ species: 'Rabbit', name: 'Echo', count: 2 }],
+    };
+    parseExternalImportMock.mockResolvedValue(preview);
+    const { container, onCommitImport } = renderPanel({ snapshot });
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: {
+        files: [new File(['Name\nEcho\nEcho\n'], 'same-name-no-tag.csv', { type: 'text/csv' })],
+      },
+    });
+    expect(
+      await screen.findByText('Two rows shared the name Echo with no ear tag, so both were kept.')
+    ).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: /Merge 2 Animals/i }));
+    await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
+
+    const receipt = screen.getByRole('status', { name: /Import receipt/i });
+    const text = receipt.textContent?.replace(/\s+/g, ' ') ?? '';
+    expect(text).toContain('Came in: 2 animal rows from a 2-row file.');
+    expect(text).toContain('New animals added: 2.');
+    expect(text).toContain('Two rows shared the name Echo with no ear tag, so both were kept.');
+    expect(text).toContain('Left out: 0 rows — every row had an animal name or ear tag.');
+  });
+
   it('reads in keeper order: came in, matched, new, left out, then starter records removed', async () => {
     const snapshot = buildFullPredefinedSampleSnapshot();
     const incomingA: Animal = {
