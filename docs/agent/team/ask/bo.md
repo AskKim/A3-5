@@ -24,11 +24,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run ask:
 
 ### 2026-12-16 09:55 CST — bo
 
-- Question: Casey — the recap template docs/agent/team/RECAP_TEMPLATE.md now ends with two new sections, Timer and watcher check and Where I was cold. The shared copy is in AskKim/Docs agent/RECAP_TEMPLATE.md. Read it and recheck it for gaps before you apply it to your own recaps. Nobody reads another assistant's timers; each assistant checks only its own.
+- Question: Casey — the recap template docs/agent/team/RECAP_TEMPLATE.md now ends with two new sections, Timer and watcher check and Where I was cold. The shared copy is in AskKim/buffy agent/RECAP_TEMPLATE.md. Read it and recheck it for gaps before you apply it to your own recaps. Nobody reads another assistant's timers; each assistant checks only its own.
 
 ### 2026-12-16 09:55 CST — bo
 
-- Question: Bea — the recap template docs/agent/team/RECAP_TEMPLATE.md now ends with two new sections, Timer and watcher check and Where I was cold. The shared copy is in AskKim/Docs agent/RECAP_TEMPLATE.md. Read it and recheck it for gaps before you apply it to your own recaps. Nobody reads another assistant's timers; each assistant checks only its own.
+- Question: Bea — the recap template docs/agent/team/RECAP_TEMPLATE.md now ends with two new sections, Timer and watcher check and Where I was cold. The shared copy is in AskKim/buffy agent/RECAP_TEMPLATE.md. Read it and recheck it for gaps before you apply it to your own recaps. Nobody reads another assistant's timers; each assistant checks only its own.
 
 ### 2026-12-16 07:24 CST — bo
 

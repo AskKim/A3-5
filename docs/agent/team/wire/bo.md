@@ -20,7 +20,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 ### 2026-12-16 09:59 CST — bo
 
-- Did: Added two sections at the end of docs/agent/team/RECAP_TEMPLATE.md: 8 Timer and watcher check and 9 Where I was cold, matching the shared copy in AskKim/Docs agent/RECAP_TEMPLATE.md; added one line to docs/agent/MEMORY_JOGGER.md pointing to the lessons log docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md; posted one ask each from bo to bea and bo to casey in docs/agent/team/ask/bo.md and rebuilt the ask index; docs/README.md left unchanged because both changed pages already have rows there.
+- Did: Added two sections at the end of docs/agent/team/RECAP_TEMPLATE.md: 8 Timer and watcher check and 9 Where I was cold, matching the shared copy in AskKim/buffy agent/RECAP_TEMPLATE.md; added one line to docs/agent/MEMORY_JOGGER.md pointing to the lessons log docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md; posted one ask each from bo to bea and bo to casey in docs/agent/team/ask/bo.md and rebuilt the ask index; docs/README.md left unchanged because both changed pages already have rows there.
 - Ref: Commit cecd6c7e9 on branch freebuff/da5983e813b39022c5d693cc based on origin/main 7938bb84a; checks: verify:agent-doc-links PASS, verify:agent-config PASS, audit:docs -- --check 0 findings, verify:gates PASS, verify:wire-index PASS, verify:knowledge-base PASS, verify:ask PASS, verify:ask-index PASS, ask:index PASS.
 - Do not repeat: Newest origin/main tip 7938bb84a still had build and Analyze checks in progress at push time, so branch pushed to origin and not queued through the Merge Train; nobody reads another assistant's timers, each assistant checks only its own.
 
