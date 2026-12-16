@@ -33,7 +33,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 ### 2026-12-16 01:19 CST — bo
 
 - Did: Copied the staged Windows work-order rebuild bundle from AskKim/Misc staging/windows-workorder-rebuild-2026-12-15 per its MANIFEST.md: replaced docs/plans/workorder-windows-installer.yaml, added docs/agent/findings/WINDOWS_SHELL_FRESH_EYES_2026-12-15.md, and made the five doc edits (docs/README.md row, Phase 1 state page truth and rebuilt-order note, START_FAST.md staging-shelf line, START_AS_A_NEW_ASSISTANT.md staging-shelf paragraph, LANDING.md cloud-push sentence). Docs only; no code, test, workflow, budget, ceiling, prompt, scorecard or deploy file touched.
-- Ref: branch docs/windows-order-rebuild-2026-12-16; content commit f049d571c; merged origin/main 27e64038b before landing; landing through the Merge Train.
+- Ref: branch docs/windows-order-rebuild-2026-12-16 at 9e1d3540c (content commit f049d571c), merged origin/main 27e64038b, landed on main in 8d08b65bd through the Merge Train queue queue-1797407946847-9e1d354; docs-only.
 - Do not repeat: Do not re-run the bundle copy or re-edit those doc lines; the work order rebuild is Bo-s from the AskKim/Misc staging shelf.
 
 ### 2026-12-16 01:16 CST — bo
