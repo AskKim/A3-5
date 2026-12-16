@@ -177,6 +177,32 @@ describe('ReportsScreen', () => {
     expect(screen.queryByRole('button', { name: /Reset$/ })).toBeNull();
   });
 
+  it('names the roster as Active (2) hiding 1 retired instead of claiming Filter: All', () => {
+    const small = makeEmptySnapshot({
+      settings: makeSettings(),
+      speciesProfiles: [makeSpeciesProfile('Rabbit')],
+      animals: [
+        makeAnimal('r1', { species: 'Rabbit', name: 'Keeper One', sex: 'Male', status: 'Active' }),
+        makeAnimal('r2', { species: 'Rabbit', name: 'Keeper Two', sex: 'Female', status: 'Active' }),
+        makeAnimal('r3', { species: 'Rabbit', name: 'Keeper Three', sex: 'Female', status: 'Retired' }),
+      ],
+    });
+    render(
+      <ReportsScreen
+        snapshot={small}
+        activeSpeciesName="Rabbit"
+        speciesProfiles={small.speciesProfiles}
+      />
+    );
+
+    const text = document.body.textContent ?? '';
+    expect(text).not.toMatch(/Filter:\s*All/);
+    expect(text).toMatch(/Sex & Age:\s*All/);
+    expect(text).toContain('Active (2)');
+    expect(text).toContain('Active hides 1 retired.');
+    expect(text).toMatch(/2 rows/);
+  });
+
   it('downloads the active report as a CSV file', async () => {
     render(
       <ReportsScreen

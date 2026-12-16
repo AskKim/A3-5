@@ -69,6 +69,8 @@ export interface GeneratedReport {
   speciesName: string;
   speciesAdded: boolean;
   audienceFilter: ReportAudienceFilter;
+  /** Scope words printed beside the filter and count when the report lists part of the herd. */
+  scopeNote?: string;
   generatedAtDateIso: string;
   weightUnit: WeightUnit;
   currencyCode: string;

@@ -636,7 +636,13 @@ export function ReportsScreen({
                   <span aria-hidden="true"> &middot; </span>
                   <span>{activeReport.category}</span>
                   <span aria-hidden="true"> &middot; </span>
-                  <span>Filter: {activeReport.audienceFilter}</span>
+                  <span>Sex &amp; Age: {activeReport.audienceFilter}</span>
+                  {activeReport.scopeNote && (
+                    <>
+                      <span aria-hidden="true"> &middot; </span>
+                      <span>{activeReport.scopeNote}</span>
+                    </>
+                  )}
                   <span aria-hidden="true"> &middot; </span>
                   <span className="font-mono tabular-nums">
                     {displayedRows.length} row{displayedRows.length === 1 ? '' : 's'}
