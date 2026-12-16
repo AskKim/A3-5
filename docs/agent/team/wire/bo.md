@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 11:09 CST — bo
+
+- Did: Recorded Kim's three 2026-12-16 decisions: added rule 8 to docs/agent/rules/WORKING_TOGETHER.md (a file stays in AskKim/A3-5 only if the app's build, a check or a poll needs it there; other team material belongs in AskKim/buffy, the docs repo renamed from AskKim/Docs today), with one line in docs/agent/MEMORY_JOGGER.md; added decision rows 2026-12-16-dev-repo-keeps-only-what-the-build-check-or-poll-reads, 2026-12-16-team-prose-in-buffy-wire-and-ask-move-later and 2026-12-16-live-repo-fetches-recent-assistant-files to docs/decisions/decisions.json and the plain-words entries to docs/agent/team/DECISIONS.md; no file moved and AskKim/buffy not touched; rebuilt wire index and generated indexes.
+- Ref: Decision rows and rule 8 recorded in the repo; docs only.
+- Do not repeat: The wire and ask move to AskKim/buffy is a plan, not done today; live-repo assistants fetch recent files from A3-5 and buffy; no human-attention row added because these three are decided.
+
 ### 2026-12-16 09:28 CST — bo
 
 - Did: Follow-up on the quarantine findings: added open owner-register row decision-quarantine-branch-pile in src/domain/humanAttentionRegister.ts with the four options, the recommendation (delete merged ones only now; change the queue later to clean up future failed attempts), that nothing was deleted, and that the 62 unique-work branches and the 6 merge-only ones must not be swept into a delete-all choice; named failed-1797174786868-2df7169 (hands-off list gate, not on main) and failed-1797425408934-022acf1 (lesson 8 recovery-keys decision row) in the findings option table and state page; pushed branch docs/quarantine-branch-pile-2026-12-16 and merged fresh origin/main 9840f0112 keeping both sides of docs/README.md and docs/agent/team/wire/bo.md and rebuilding wire/INDEX.md.

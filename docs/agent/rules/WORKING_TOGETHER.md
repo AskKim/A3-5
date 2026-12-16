@@ -37,12 +37,17 @@ only Bo's rule. Read this page on every poll.
 7. **These rules bind the whole team.** They bind bea, casey, bo and every future assistant.
    Nothing here is only Bo's rule. Reason: Kim has told the team twice and each time a rule was
    dropped; shared rules must live in one place every assistant reads.
-8. **Push your branch to origin before a turn ends.** A branch in a local clone is not kept.
+8. **A file stays on dev only if the app's build, a check, or a poll needs it there.** Everything
+   else that is team material — living docs, ideas, the recap template, audit reports and prose —
+   belongs in `AskKim/buffy`, the docs repo renamed to `AskKim/buffy` on 2026-12-16, and a file
+   left in `AskKim/A3-5` has to be justified by what actually reads it. Reason: a file on dev
+   with no reader is work the team syncs for nothing.
+9. **Push your branch to origin before a turn ends.** A branch in a local clone is not kept.
    Two pieces of real work reached no origin branch because a chat stopped with its commits
    only in its own clone: a file-name cut-short fix on `fix/import-file-name-2026-12-15`
    and two superseded decision rows. Reason: a stopped chat cannot push later; an unpushed
    branch is not a landing either (`AGENTS.md` §8).
-9. **A turn's own summary is not proof.** Two stopped chats ended on sentences that read as
+10. **A turn's own summary is not proof.** Two stopped chats ended on sentences that read as
    progress with nothing landed. The diff and the last command output are the proof.
    Reason: a chat's account of its turn can claim progress that never reached the repo.
    (See also: never claim a step was verified unless a deterministic check did it,
