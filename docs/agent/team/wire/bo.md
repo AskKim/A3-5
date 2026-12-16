@@ -18,6 +18,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 01:59 CST — bo
+
+- Did: Idle-work job 16: added one cheap domain check in src/domain/__tests__/calendarImportMatching.test.ts (keeps fetched Google ISO date-time entries in the day window and still drops outside entries) for CALENDAR-PICKER-COPY-1, where fetched Google entries with ISO date-times like 2026-12-04T09:30:00Z were dropped by the old day window and the dialog said The date window left out 1 entry.; the test names the defect and its record page docs/agent/state/open-filter-and-calendar-picker-2026-12-16.md; red on pre-fix 945f1f4ae (expected false to be true, 1 failed / 31 passed) and green on branch (32 passed in 313ms); state page docs/agent/state/cheap-check-calendar-window-2026-12-16.md with docs/README.md and docs/agent/README.md rows; no source, protected file, budget or ceiling changed.
+- Ref: check commit 77f97c149, docs commit 82456ecf2, branch job-16-cheap-check, base origin/main 10664298f; verify:gates PASS.
+- Do not repeat: do not add another calendar ISO date-time unit check; the defect came from a state page, not a docs/agent/findings page, so no findings-page backfill exists unless asked.
 ### 2026-12-16 01:33 CST — bo
 
 - Did: Job 29 data dictionary page docs/agent/state/DATA_DICTIONARY_2026-12-16.md (source-checked on 10664298f): every field of all 23 SQLite tables (465 columns, schema v18), every nested JSON key, type-only fields and browser stores, with where stored, owning module, hidden-module state, and backup/restore/CSV status; flags 7 no-owner rows (SpeciesProfile.crossbreed + 4 keys, LitterWeightMilestone.notes, Animal.weanedDateIso), 300 hidden-module-owned rows, 7 stored fields dropped on restore (settings, species, task), and 3 Animal type-only fields with no SQLite column; job 11 seam show legs shown against Animal.legsCount, ShowAnimalResult.legsEarned and CareLog.showLegEarned.
