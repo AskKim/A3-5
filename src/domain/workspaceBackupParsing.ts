@@ -17,7 +17,7 @@ import { assertSchemaNotFromBefore } from './models';
 import { reconcileCarrierTraitLists } from './carrierGenetics';
 import { formatTagMatches } from './formatTags';
 import { formatGenotypeArray, parseGenotypeString } from './geneticsEngine';
-import { Animal, AnimalPhoto, AnimalReservation, JournalEntry, WorkspaceSettings, WorkspaceTask, BreedingRecord, BreedingStatus, CageLocation, CareLog, CareLogType, ClientContact, assertSchemaNotFromFuture, FeedAllocation, FeedAllocationTargetType, FeedBatch, generateUuid, isAnimalArchived, JudgeAssignment, JudgeClubContact, JudgeExpense, LedgerEntry, MileageLog, readDeclaredSchemaVersion, millisToDateIso, normalizeAnimalStatus, normalizeBiologicalSex, normalizeBreedScheduleOverrides, normalizeCalendarSyncSettings, normalizeCrossbreedSettings, normalizeSpeciesHerdView, normalizeClientKind, normalizeCullKind, normalizeCurrencyCode, normalizeFeedPurgeWindowDays, normalizeHousingUnitType, normalizeIgnoredConflicts, normalizeLedgerCategory, normalizeLedgerEntryType, normalizeLitterWeightMilestones, normalizeOwnershipType, normalizePalpationResult, normalizePeltGrade, normalizePreferredContactMethod, normalizeProcessingStatus, normalizeRecordStillbornOffspring, normalizeReservationStatus, normalizeRufusLevel, normalizeServiceFeeDirection, normalizeTargetWeightCurve, normalizeUltrasoundResult, normalizeWaitlistIntent, normalizeWaitlistStatus, normalizeWeatherForecastSettings, normalizeWeightUnit, normalizeYouthOrgType, normalizeYouthProjectFeedLogs, nowIsoUtc, PREDEFINED_SPECIES_PRESETS, ProcessingLog, YouthProjectBook, ShowEvent, SpeciesProfile, TaskCategory, TaskPriority, todayDateIso, WaitlistEntry, WoolHarvest } from './models';
+import { Animal, AnimalPhoto, AnimalReservation, JournalEntry, WorkspaceSettings, WorkspaceTask, BreedingRecord, BreedingStatus, CageLocation, CareLog, CareLogType, ClientContact, assertSchemaNotFromFuture, FeedAllocation, FeedAllocationTargetType, FeedBatch, generateUuid, isAnimalArchived, JudgeAssignment, JudgeClubContact, JudgeExpense, LedgerEntry, MileageLog, readDeclaredSchemaVersion, millisToDateIso, normalizeAnimalStatus, normalizeBiologicalSex, normalizeBreedScheduleOverrides, normalizeCalendarSyncSettings, normalizeCrossbreedSettings, normalizeSpeciesHerdView, normalizeClientKind, normalizeCullKind, normalizeCurrencyCode, normalizeEarNumberUniqueness, normalizeFeedPurgeWindowDays, normalizeHousingUnitType, normalizeIgnoredConflicts, normalizeLedgerCategory, normalizeLedgerEntryType, normalizeLitterWeightMilestones, normalizeOwnershipType, normalizePalpationResult, normalizePeltGrade, normalizePreferredContactMethod, normalizeProcessingStatus, normalizeRecordStillbornOffspring, normalizeReservationStatus, normalizeRufusLevel, normalizeServiceFeeDirection, normalizeTargetWeightCurve, normalizeUltrasoundResult, normalizeWaitlistIntent, normalizeWaitlistStatus, normalizeWeatherForecastSettings, normalizeWeightUnit, normalizeYouthOrgType, normalizeYouthProjectFeedLogs, nowIsoUtc, PREDEFINED_SPECIES_PRESETS, ProcessingLog, YouthProjectBook, ShowEvent, SpeciesProfile, TaskCategory, TaskPriority, todayDateIso, WaitlistEntry, WoolHarvest } from './models';
 
 import { normalizeCalendarImportSettings } from './calendarImportSettings';import { normalizeJournalEntry } from './journal';
 import { normalizeJudgeAssignment, normalizeJudgeClubContact, normalizeJudgeExpense } from './judgeNotebook';
@@ -75,6 +75,36 @@ const validIsoDateOrBlank = (v: unknown): string => {
  */
 const stampOrFileStamp = (v: unknown, fileStamp: string): string =>
   typeof v === 'string' && v.trim() ? v.trim() : fileStamp;
+
+/** Reads a backup format tag only when it is one the app writes. */
+const readBackupFormat = (v: unknown): 'zip' | 'sqlite' | 'json' | undefined =>
+  v === 'zip' || v === 'sqlite' || v === 'json' ? v : undefined;
+
+/** Validates `lastBackupMeta` from a backup file; an invalid shape is ignored, not invented. */
+const readLastBackupMeta = (v: unknown): WorkspaceSettings['lastBackupMeta'] => {
+  if (!isObj(v)) return undefined;
+  const exportedAtIso =
+    typeof v.exportedAtIso === 'string' ? sanitizeSingleLineText(v.exportedAtIso, 64) : '';
+  const format = readBackupFormat(v.format);
+  if (!exportedAtIso || !format) return undefined;
+  const fileName = typeof v.fileName === 'string' ? sanitizeSingleLineText(v.fileName, 260) : '';
+  return { exportedAtIso, format, ...(fileName ? { fileName } : {}) };
+};
+
+/** Validates `lastRestoreMeta` from a backup file; optional keys stay absent when unknown. */
+const readLastRestoreMeta = (v: unknown): WorkspaceSettings['lastRestoreMeta'] => {
+  if (!isObj(v)) return undefined;
+  const restoredAtIso =
+    typeof v.restoredAtIso === 'string' ? sanitizeSingleLineText(v.restoredAtIso, 64) : '';
+  if (!restoredAtIso) return undefined;
+  const fileName = typeof v.fileName === 'string' ? sanitizeSingleLineText(v.fileName, 260) : '';
+  const format = readBackupFormat(v.format);
+  return {
+    restoredAtIso,
+    ...(fileName ? { fileName } : {}),
+    ...(format ? { format } : {}),
+  };
+};
 
 
 /**
@@ -308,6 +338,19 @@ export function parseWorkspaceBackupSettings(
       typeof rawSettings.enableJudgeNotebook === 'boolean'
         ? rawSettings.enableJudgeNotebook
         : fallbackSettings.enableJudgeNotebook ?? false,
+    showShowBreederTerms:
+      typeof rawSettings.showShowBreederTerms === 'boolean'
+        ? rawSettings.showShowBreederTerms
+        : fallbackSettings.showShowBreederTerms ?? true,
+    lastBackupMeta:
+      readLastBackupMeta(rawSettings.lastBackupMeta) ?? fallbackSettings.lastBackupMeta,
+    lastRestoreMeta:
+      readLastRestoreMeta(rawSettings.lastRestoreMeta) ?? fallbackSettings.lastRestoreMeta,
+    backupReminderSnoozedUntilMs:
+      typeof rawSettings.backupReminderSnoozedUntilMs === 'number' &&
+      Number.isFinite(rawSettings.backupReminderSnoozedUntilMs)
+        ? rawSettings.backupReminderSnoozedUntilMs
+        : fallbackSettings.backupReminderSnoozedUntilMs,
     updatedAt: sanitizeSingleLineText(rawSettings.updatedAt || ts, 64) || ts,
   };
 
@@ -331,6 +374,7 @@ export function parseWorkspaceBackupSpeciesProfiles(
       ? rawSpeciesList
           .map((item: Record<string, unknown>, idx: number) => {
             const maturity = finiteNonNeg(item.maturityDays, 0);
+            const juniorAgeMonths = finiteNonNeg(item.juniorAgeMonths, 0);
             return {
               id: safeId(item.id),
               name: sanitizeSingleLineText(item.name, 100) || 'Rabbit',
@@ -350,6 +394,7 @@ export function parseWorkspaceBackupSpeciesProfiles(
               rebreedDaysAfterBirth: finiteNonNeg(item.rebreedDaysAfterBirth, 28),
               weanDaysAfterBirth: finiteNonNeg(item.weanDaysAfterBirth, 42),
               maturityDays: maturity > 0 ? maturity : undefined,
+              juniorAgeMonths: juniorAgeMonths > 0 ? juniorAgeMonths : undefined,
               birthEventLabel: sanitizeSingleLineText(item.birthEventLabel, 80) || 'Kindling',
               maleLabel: sanitizeSingleLineText(item.maleLabel, 80) || 'Buck',
               femaleLabel: sanitizeSingleLineText(item.femaleLabel, 80) || 'Doe',
@@ -391,6 +436,7 @@ export function parseWorkspaceBackupSpeciesProfiles(
               ),
               targetWeightCurve: normalizeTargetWeightCurve(item.targetWeightCurve),
               crossbreed: normalizeCrossbreedSettings(item.crossbreed),
+              earNumberUniqueness: normalizeEarNumberUniqueness(item.earNumberUniqueness),
               recordStillbornOffspring: normalizeRecordStillbornOffspring(
                 item.recordStillbornOffspring
               ),
@@ -691,12 +737,14 @@ export function parseWorkspaceBackupHerdRecords(
         animalById.get(linkedAnimalId)?.species ||
         settings.defaultSpecies ||
         'Rabbit';
+      const startDateIso = validIsoDateOrBlank(t.startDateIso);
       return {
         id: safeId(t.id),
         species: inferredSpecies,
         title: sanitizeSingleLineText(t.title, 200) || 'Chore',
         category: (t.category as TaskCategory) || 'Care',
         priority: (t.priority as TaskPriority) || 'Normal',
+        ...(startDateIso ? { startDateIso } : {}),
         dueDateIso:
           (typeof t.dueDateIso === 'string' && t.dueDateIso) ||
           millisToDateIso(finiteNonNeg(t.dueDateMillis, 0)),
