@@ -1625,6 +1625,15 @@
       "level": "rule",
       "status": "active",
       "where": "docs/agent/team/DECISIONS.md"
+    },
+    {
+      "id": "2026-12-16-recovery-keys-are-core-identity",
+      "decidedOn": "2026-12-16",
+      "decision": "ARBA registration number and Grand Champion number are core identity for a rabbit, on the same level as the name. The registration number is a recovery key: with it ARBA can find a lost pedigree months later, and a Grand Champion number can sometimes be found from it. Neither field may belong to a module a keeper can hide, and neither may be dropped by backup, export, restore or migration. Hiding one removes only the row on screen, never the stored value. Any future change that moves either field needs a proof that every one of those paths still carries it.",
+      "why": "Lesson 8 of docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md (Some fields are recovery keys, and they outrank the layout): the ARBA registration number had been treated as a field like any other, and a hideable module could have taken it off. Kim said on 2026-12-16 that lesson 8 belongs in the decision lock log. The 2026-12-16 data dictionary (docs/agent/findings/DATA_DICTIONARY_2026-12-16.md) records registrationNumber in animals.registration_number and grandChampionNumber in animals.grand_champion_number, both owned by the active herd module and carried by backup, restore and CSV.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md"
     }
   ]
 }
