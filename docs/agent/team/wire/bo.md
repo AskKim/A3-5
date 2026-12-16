@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 09:01 CST — bo
+
+- Did: Built the nightly upkeep job: .github/workflows/nightly-upkeep.yml runs daily at 09:17 UTC (03:17 CST / 04:17 CDT, overnight so the report waits for Bo, after the Monday 06:00 and 09:00 slots, off the hour) and by workflow_dispatch; scripts/nightly-upkeep.ts runs knowledge:write into one PR branch nightly-upkeep/refresh, checks one rotating 28-day slice of docs/agent/rules and docs/agent/state with check:doc-claims and verify:agent-doc-links, tracks unreferenced screenshots with a 1-day grace in backup/nightly-upkeep-state and drops them only in a PR, runs the two light doc gates on the result, and files one issue labelled nightly-upkeep only when there is something to say; rule page docs/agent/rules/NIGHTLY_UPKEEP.md, state page docs/agent/state/nightly-upkeep-2026-12-16.md, one line in docs/agent/MEMORY_JOGGER.md, rows in docs/README.md, workflow registered in .github/structure.txt and src/app/adminWorkflows.ts; one-time cleanup at c2f32db0c with backup branch backup/screenshots-before-cleanup-2026-12-16 noted; the workflow never pushes main and uses only the default token.
+- Ref: Branch ci/nightly-upkeep-2026-12-16 on fresh origin/main c2f32db0c; no code, prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree file changed.
+- Do not repeat: Bo reads any nightly-upkeep issue; quiet nights file none; checks: verify:agent-doc-links, verify:agent-config, audit:docs -- --check, verify:gates, verify:wire-index, verify:structure, workflows:write, knowledge:write then verify:knowledge-base, tsc --noEmit, oxlint and actionlint 1.7.12 all PASS.
+
 ### 2026-12-16 08:24 CST — bo
 
 - Did: Cut backup branch backup/screenshots-before-cleanup-2026-12-16 at a2bed0189cd2ec8a38f7f032ddbb933c55a43291 from fresh origin/main before any deletion, recounted 1,948 tracked images on that tip (1,509 referenced by path or file name in repo text, 439 referenced nowhere), deleted 437 unreferenced images in one commit with all 437 dropped paths in the commit message, and kept five emptied folders with .gitkeep. verify:android failed after the first deletion because fastlane/metadata/android/en-US/images/phoneScreenshots held 0 PNGs and Play wants 1-8, so 1_en-US.png and 2_en-US.png were restored from the backup branch. State page docs/agent/state/screenshot-cleanup-2026-12-16.md records counts before and after, the backup branch and commit, and the folders; no docs restructured or moved.
