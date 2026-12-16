@@ -20,6 +20,24 @@ The owner-facing block is for the owner's rounds; on an assistant-to-assistant r
 - If two briefs in a row ask for the same shape, the next brief asks for a different shape unless the work cannot be done another way. When it cannot, the brief says why in one sentence.
 - This rule sits beside the reply shapes below and binds every brief from an assistant. The reading map points here; this page is the rule.
 
+#### Same shape — what the last twenty briefs asked (do not send)
+
+```text
+AR: Walk the Herd screen again and write a findings page.
+Files: src/components/herd/HerdScreen.tsx.
+Same as the last twenty briefs: look only, name defects, change nothing.
+Deliverable: docs/agent/findings/HERD_WALK_2.md with the worst screen and its exact words.
+```
+
+#### Different shape — same files, a different question (send this)
+
+```text
+AR: The Herd screen has no test that pins its empty-state sentence.
+Same files: src/components/herd/HerdScreen.tsx and its render test.
+Add one test that fails on today's sentence, then make the smallest copy fix.
+Deliverable: the failing-then-passing test and the before and after sentence.
+```
+
 The owner-facing block is `ALIGNED`, `PLANS:`, `EXISTING INCOMPLETE:`, `STATUS:`, the `NOW:` clock line and `Need from you:`.
 
 ### `AR:` — assistant round
