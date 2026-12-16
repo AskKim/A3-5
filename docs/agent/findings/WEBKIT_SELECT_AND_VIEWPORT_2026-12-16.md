@@ -29,7 +29,8 @@ and the app stylesheet and markup; no new screenshots were taken.
 not an app CSS rule asking for a light background. Every dark-mode token and every cited select
 class asks for a dark fill and light ink; Firefox 159.0 paints those same controls dark with light
 text. What the app does **not** do is turn off native select appearance (`appearance: none` is
-nowhere in the stylesheet) or declare a dark `color-scheme` outside print. WebKit 27.2 therefore
+nowhere in `src/index.css`, and no `select` rule sets `appearance`) or declare a dark `color-scheme`
+outside print. WebKit 27.2 therefore
 draws its native select chrome pale while the select's text still inherits the dark theme's light
 ink, giving low contrast. This was read from screenshots and source, not from WebKit's inspector.
 
@@ -38,8 +39,8 @@ ink, giving low contrast. This was read from screenshots and source, not from We
 | Screen pair (Firefox / WebKit) | Select visible | Firefox 159.0 | WebKit 27.2 |
 | --- | --- | --- | --- |
 | [`firefox-02-own-csv-review-top.png`](../../screenshots/browser-engines-firefox-webkit-2026-12-16/firefox-02-own-csv-review-top.png) / [`webkit-02-own-csv-review-top.png`](../../screenshots/browser-engines-firefox-webkit-2026-12-16/webkit-02-own-csv-review-top.png) | Source Platform | Dark fill, light text | Pale fill, very low-contrast light text |
-| [`firefox-04-own-csv-receipt.png`](../../screenshots/browser-engines-firefox-webkit-2026-12-16/firefox-04-own-csv-receipt.png) / [`webkit-04-own-csv-receipt.png`](../../screenshots/browser-engines-firefox-webkit-2026-12-16/webkit-04-own-csv-receipt.png) | Export Species Scope; Pedigree Depth | Dark fill, light text | Pale fill, low-contrast light text |
-| [`firefox-07-delete-stage-1.png`](../../screenshots/browser-engines-firefox-webkit-2026-12-16/firefox-07-delete-stage-1.png) / [`webkit-07-delete-stage-1.png`](../../screenshots/browser-engines-firefox-webkit-2026-12-16/webkit-07-delete-stage-1.png) | Edit Cedar: Herd Status; Weight unit | Dark fill, light text | Pale fill with faint white value (`Active`, `lbs`) |
+| [`firefox-04-own-csv-receipt.png`](../../screenshots/browser-engines-firefox-webkit-2026-12-16/firefox-04-own-csv-receipt.png) / [`webkit-04-own-csv-receipt.png`](../../screenshots/browser-engines-firefox-webkit-2026-12-16/webkit-04-own-csv-receipt.png) | Source Platform and Default Species (Firefox crop); Export Species Scope and Pedigree Depth (WebKit crop) | Dark fill, light text | Pale fill, low-contrast light text |
+| [`firefox-07-delete-stage-1.png`](../../screenshots/browser-engines-firefox-webkit-2026-12-16/firefox-07-delete-stage-1.png) / [`webkit-07-delete-stage-1.png`](../../screenshots/browser-engines-firefox-webkit-2026-12-16/webkit-07-delete-stage-1.png) | Edit Cedar: Herd Status; Weight unit | Dark fill, light text | Pale fill with faint white value (`Active`, `lbs / oz`) |
 | [`firefox-08-archived-profile-with-delete-toast.png`](../../screenshots/browser-engines-firefox-webkit-2026-12-16/firefox-08-archived-profile-with-delete-toast.png) / [`webkit-08-archived-profile-with-delete-toast.png`](../../screenshots/browser-engines-firefox-webkit-2026-12-16/webkit-08-archived-profile-with-delete-toast.png) | Profile Species | Dark fill, light text | Pale fill with faint light `Rabbit` |
 | [`firefox-09-restored-profile-with-toast.png`](../../screenshots/browser-engines-firefox-webkit-2026-12-16/firefox-09-restored-profile-with-toast.png) / [`webkit-09-restored-profile-with-toast.png`](../../screenshots/browser-engines-firefox-webkit-2026-12-16/webkit-09-restored-profile-with-toast.png) | Species switcher | Dark fill, light text | Pale fill, very low-contrast light text |
 
@@ -110,8 +111,11 @@ No `color-scheme` is set there or in `.dark`.
 button,input,select,optgroup,textarea{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}
 ```
 
-That is `color: inherit` and a transparent background only; it does not set `appearance: none` and
-does not set a select text color. The compiled utility classes used by the markup are:
+That is `color: inherit` and a transparent background only; it does not set `appearance: none` on
+selects and does not set a select text color. The compiled CSS does contain `appearance:none` on
+`::-webkit-search-cancel-button` and `::-webkit-search-decoration` (from
+`src/components/SearchableParentPicker.tsx:215`), and Tailwind preflight sets `appearance:button` on
+buttons. The compiled utility classes used by the markup are:
 
 ```css
 .bg-\[var\(--workspace-canvas\)\]{background-color:var(--workspace-canvas)}
@@ -153,7 +157,7 @@ textarea[class*='var(--workspace-border)']:not(:hover),
   /* … */
 ```
 
-  There is no dark `color-scheme` rule and no CSS `appearance` declaration in `src/` (other
+  There is no dark `color-scheme` rule and no `appearance` declaration in `src/index.css` (other
   `color-scheme: light only` occurrences are in generated print/export documents, not the app UI).
   There are no CSS rules for `option`, and no `<option>` in `src/` has a `className` or inline
   `style`.
@@ -273,7 +277,10 @@ change.
   source files did not change through `d72d4b8f9`):
   `button,input,select,optgroup,textarea{...color:inherit;...background-color:#0000;border-radius:0}`.
   Compiled background utilities map to `background-color:var(--workspace-canvas|surface|accent-fill)`;
-  the compiled CSS has no `color-scheme` except the print rule.
+  the compiled CSS has no `color-scheme` except the print rule. It does contain `appearance:none` on
+  `::-webkit-search-cancel-button` and `::-webkit-search-decoration` (from
+  `src/components/SearchableParentPicker.tsx:215`), and Tailwind preflight sets `appearance:button` on
+  buttons; no `select` rule sets `appearance`.
 - 150 `<select` tags exist under `src/components`, `src/App.tsx` and `src/features`; no `<option>`
   has `className` or inline `style`. Representative classes are quoted in PART 1.
 - `index.html:19` carries `interactive-widget=resizes-content`; `index.html` is pinned by
@@ -345,3 +352,5 @@ verdict changed.
      `firefox-04-own-csv-receipt.png` (that file shows `Source Platform` and `Default Species`
      dark); `firefox-05-calendar-review.png` shows `Export Species Scope` dark behind the modal,
      so the Firefox claim holds from the 05 pair.
+
+**Wording fixes — 2026-12-16:** the two wording fixes above (compiled `appearance` wording; screenshot table rows 04 and 07) landed in this commit.
