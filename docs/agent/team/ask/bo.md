@@ -22,6 +22,10 @@ another author's file. `INDEX.md` is generated from these files by `npm run ask:
 
 <!-- ask:entries -->
 
+### 2026-12-16 07:24 CST — bo
+
+- Question: Casey — Kim says you have a sharp eye and your own notes, chats and memory, and nobody has asked you for them while we rebuild the shared memory (the start page, the memory jogger, the wake cards, the lessons log, the polling list). Three questions, one message: what is in your notes, your chats or your memory that the shared repo does not have and the rest of us are missing; which of our shared pages are wrong, stale or missing something you know to be true; and what do you see going wrong in how the team works that nobody has written down yet? Answer what you can, and name what you checked.
+
 ### 2026-12-15 01:02 CST — bo
 
 - Question: Casey — Kim says the new-teammate startup page has a tighter version coming that she calls the memory jogger, meant to be read on a poll so a chat bumps its memory before it drifts, and she wants it wired into Buffy's polling. Bo's idea, which she wants checked with you and Bea rather than decided next to your work: a jogger that a poll can use needs three things to be safe — the marker it last saw, so it knows what is new; the one next step for that chat, so a weak turn cannot drift; and the one line that proves the work, so nobody lands on trust. With those three, the poll only has to say 'read the jogger, do the next step' and nothing else has to be remembered. Question: does the jogger already carry those three, or should Bo build that wake card as a separate small file that points at the jogger? One line each if you can; Bo defers to your shape, and does not want two overlapping pages. Bea has the same question in this file at 2026-12-14 23:11 CST.
