@@ -8,15 +8,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ### Last checked against `main` — 2026-12-16
 
 Checked on fresh `origin/main`
-`b818e8eae82eecfc2789d0ebb5f4ba1353dfd9ab` (`git fetch origin main`, then
+`2f9c2766f2868a010560dbacbab744aca075c795` (`git fetch origin main`, then
 `git rev-parse origin/main`): every commit and state page named below was rechecked on that tip by
 ancestry and presence on `main`. Since the earlier `75aa2570c` check, all six messy-data fixes are
 on `main` (`93e65e2e6` for MESSY-1 and MESSY-6, `7a9b9cde9` for MESSY-4 and `8d7e279a4` for
-MESSY-5, plus `68b4e1574` for MESSY-2 and `091aee692` for MESSY-3 earlier), and the live preview
-was walked at build commits `982ac448`, `a6209417` and `8adb18b6`. The newest keeper size reading in
-row 11 is at `d2f73f963` (entry `index-BuXpJ-qX.js`, 378,394 B); the earlier reading at `7ff1c8c49`
-is `index-D5HdPG7y.js`, 378,366 B. PART 2 records these readings; the last full truth audit is
-[`state/tag-readiness-truth-2026-12-15.md`](./state/tag-readiness-truth-2026-12-15.md).
+MESSY-5, plus `68b4e1574` for MESSY-2 and `091aee692` for MESSY-3 earlier), the live preview was
+walked at build commits `982ac448`, `a6209417` and `8adb18b6`, and the CSV review one-button fix,
+row 6 wording and proof, the fresh-eyes walks and the reconciliations have landed. The newest keeper
+size reading in row 11 is at `6da6b5985` (entry `index-ymHARH9j.js`, 378,394 B, built 2026-12-16);
+older readings at `d2f73f963` (`index-BuXpJ-qX.js`, 378,394 B) and `7ff1c8c49`
+(`index-D5HdPG7y.js`, 378,366 B) remain in row 11. PART 2 records these readings; the last full
+truth audit is [`state/tag-readiness-truth-2026-12-15.md`](./state/tag-readiness-truth-2026-12-15.md).
 
 ## PART 1 — FOR HUMANS
 
@@ -49,8 +51,8 @@ page that says it landed. A **measured number** carries the command that printed
 | 8 | A keeper is not silently overwritten when the main database is gone. | Browser run from base `7e8735e6a`: database deleted, marker and vault kept, the dialog read `(5 prior records)`, and `Restore Latest OPFS Backup (5 animals)` brought all five back with names and ear tags — `Restored 5 animals & 0 photos from OPFS Vault.` ([`findings/STORAGE_CLEARED_DIALOG.md`](./findings/STORAGE_CLEARED_DIALOG.md)). Later the count was fixed to read only a real backup (`1be8715ff`, landed `a9380b8df`; [state page](./state/fix-restore-prompt-stale-count.md)): `WipedStorageRecoveryModal.tsx:118` computes `priorAnimalCount` from the latest/rolling backup and `:280` renders it. **Rerun at the current tip, PASS:** release walk row 8 on fresh main `4601742cf` (keeper build `assets/index-CbfIbzpW.js`, 379,522 B) at 390×844 and 1280×900 — fresh workspace `Walk Herd` imported 5 animals from `willow-lane-rabbits.csv`; `Save Snapshot Now` toast `Saved backup snapshot (5 animals, 0 photos · 2.2 KB).`; cleared IndexedDB and removed OPFS `/db` while keeping the marker and OPFS `/backups`; card heading `Browser Storage Cleared — Restore Your Herd?`, body `The primary local database appears empty, but evidence of prior use was detected for Walk Herd (5 prior records). Sample herds were paused so nothing is overwritten.`, box `Latest Local Backup Available` / `Manual Backup · ... · 5 animals · 0 photos · 2.2 KB`; button `Restore Latest Local Backup (5 animals)` (current wording; old proof said `Restore Latest OPFS Backup`) → dialog closed, toast `Restored from a local snapshot` and `Restored 5 animals & 0 photos from local backup.`, Herd `Active (5)`, `Archived (0)`, `Bucks (2)`, `Does (3)`, `Viewing 1–5 of 5`. **Post-count-fix look:** marker forced to `animalCount: 20000` with the real 5-animal vault kept still read `Walk Herd (5 prior records)` and never `20000`. **Marker-only stale-count look:** marker `20000` with `/backups`, `/cold`, `/db` and IndexedDB removed showed `Could Not Find Your Herd` / `No herd records or backup were found in this browser. Upload an exported backup file, or choose how to start below.` with no `Browser Storage Cleared`, no `prior use`, no workspace name, no `20000` and no prior-records count; buttons `Upload Backup File (.JSON / .ZIP / .SQLITE)`, `Start Over with an Empty App`, `Reload Sample Data` (marker-only fix `693e09841` already on main); 0 console/page errors ([state page](./state/release-walk-at-tip-2026-12-15.md)). **Walked again at the current tip:** release walk path 6 on fresh main `ddfc3b6f7` (keeper build `assets/index-BUTE0TMs.js`, 378,366 B) at 390×844 and 1280×900, PASS — fresh workspace `Walk Herd` imported 5 animals from `willow-lane-rabbits.csv`; `Save Snapshot Now` toast `Saved backup snapshot (5 animals, 0 photos · 2.2 KB).`; OPFS before clear had `/db/pedigree_master.sqlite`, `/backups/vault-index.json`, monthly vault and manual vault; cleared IndexedDB via CDP and removed OPFS `/db` while keeping marker `{"workspaceName":"Walk Herd","animalCount":5,...}` and `/backups`; reloaded `/` and card read `Browser Storage Cleared — Restore Your Herd?`, body `The primary local database appears empty, but evidence of prior use was detected for Walk Herd (5 prior records). Sample herds were paused so nothing is overwritten.`, box `Latest Local Backup Available` / `Manual Backup · 12/16/2026, 4:04:04 PM · 5 animals · 0 photos · 2.2 KB` (1280 `4:04:55 PM`), button `Restore Latest Local Backup (5 animals)`; clicked it: toast `Restored from a local snapshot` and `Restored 5 animals (5 active, 0 archived) & 0 photos from local backup.`, Herd `Active (5)`, `Archived (0)`, `Bucks (2)`, `Does (3)`, `Viewing 1–5 of 5`; 0 console/page errors ([state page](./state/release-walk-at-tip-2026-12-16.md)). |
 | 9 | Two tabs no longer lose the same animal in silence. | A second save on a field typed in both tabs writes nothing and says so; the whole-record one-click save is compared too (`993e02db6`, ancestor of the tip, +146 B in the entry chunk). Also walked in two real browser tabs at 390 × 844 on keeper build `2d06dfbb1` (2026-12-15): the weight conflict kept the typed `6.50` and said `This animal changed in another tab.` / `Changed here too: Weight.`, and the care-log notes and photo paths kept their values with `Another tab changed the data.` (the photo guard `62380b558` is on the tip; [state page](./state/two-tab-real-windows-2026-12-15.md)). The Node checks are in `twoTabsSameAnimal.test.ts`, `twoTabsPhotos.test.tsx` and `twoTabsLeftovers.test.tsx`; [`findings/TWO_TABS.md`](./findings/TWO_TABS.md) records that `ac21514e9` guarded the care-log, Bench, archive and cage writes, with four checks in `src/hooks/__tests__/twoTabsLeftovers.test.tsx`. |
 | 10 | The whole release walk passes. | Seven keeper paths, PASS at 390×844 and 1280×900 on `e09c6fa82` ([`RELEASE_WALK_2026-12-14.md`](./RELEASE_WALK_2026-12-14.md)). No full seven-path walk exists on `b8559e5a2`; on 2026-12-15 the V3 bar reproof re-proved CSV in/out and Breeding Calendar read-back on `3ec5f52e9` (proof commit `a494ca57a`, landed `e8427cc85`; [state page](./state/v3-bar-reproof-2026-12-15.md)). An earlier full walk passed at both widths on `4601742cf` (keeper build `assets/index-CbfIbzpW.js`, 379,522 B), 0 console/page errors, with fresh delete/restore row 6, OPFS restore row 8 and C11 measurements ([state page](./state/release-walk-at-tip-2026-12-15.md)). **Newest full walk:** all seven keeper paths, PASS at 390×844 and 1280×900 on fresh main `ddfc3b6f7` (keeper build `assets/index-BUTE0TMs.js`, 378,366 B, 2,562 B left under the 372 KiB ceiling), 0 console/page errors — CSV import (5 animals, 6 parent links, 5 weights, pens in exported CSV), CSV export (1,408 B, 41 columns, 5 rows) and clean re-import, breeding logged and read back in December 2026 and January 2027 month grid, delete/restore (current wording `Cedar moved to Archived...`; restored Active with weight cleared `Unweighed`), ZIP backup out and back into empty `Second Walk`, storage-cleared restore card (`5 prior records`, `Restore Latest Local Backup (5 animals)`), and two-tab weight conflict (`This animal changed in another tab.` / `Changed here too: Weight.`, typed `6.50` kept, reload gives `5.25` / `5 lb 4 oz`) ([state page](./state/release-walk-at-tip-2026-12-16.md)). |
-| 11 | The keeper build is inside every size ceiling at the measured tip. | `npm run build` at fresh `origin/main` `d2f73f963` (base `/`, keeper direction, 2026-12-16) measured entry `index-BuXpJ-qX.js` **378,394 B** = 369.53 KiB against 372 KiB (380,928 B) — **2,534 bytes left** (about 2.5 KiB) ([state page](./state/messy-1-6-followup-2026-12-16.md)); that page did not record new chunk counts. Older reading: `npm run build`, `npm run verify:chunks` at fresh `origin/main` `7ff1c8c49`: entry chunk `index-D5HdPG7y.js` **378,366 B** = 369.50 KiB — **2,562 bytes left**; boot 25 chunks / 1,212 KiB against 29 / 1,213; precache 128 entries / 4,395 KiB against 132 / 4,488; 108 chunks against 112; 630 static edges against 641; `verify:chunks` PASS, warning names 28 hidden modules; `verify:bundle-budget` also PASS both directions. Old reading at `4601742cf` was `index-CbfIbzpW.js` 379,522 B, 1,406 B left, 25 / 1,212, 128 entries / 4,381 KiB, 107 chunks and 629 edges; older reading at `b8559e5a2` was `index-C87Itivv.js` 379,522 B, 1,406 B left, 25 / 1,212, 129 entries / 4,389 KiB, 108 chunks and 629 edges; older reading on `d1533fa3a` was 376,545 B, 4,383 B left, 25 / 1,202, 127 / 4,359, 107 chunks and 616 edges. |
-| ↳ 11 | | **Pointer (2026-12-16):** newest named proof base `4601742cf` is on `main`. Later source landings changed build and chunk inputs: `2947cb347`, `42b29e2ca`, `e0716be9c`, `091aee692`, `4f6ff68a7`, `68b4e1574`, `09369cbbe`, `c0243aa70`, `aa16f449d`, `0fb77bcf3`, `d2107dbe9`, `dc5d8197e`, `7bda9070d`, `cc882c356`; the calendar-window state page measured keeper 107 chunks, 629 edges, 128 precache entries / 4,390 KiB, boot 25 / 1,212 KiB, and the slow-save proof records entry 379,017 B after the lazy split. No fresh build was run in this audit. |
+| 11 | The keeper build is inside every size ceiling at the measured tip. | Newest reading (2026-12-16): fresh `origin/main` `6da6b5985` (keeper direction, base `/`, built `2026-12-16T19:33:24.675Z`) measured entry `index-ymHARH9j.js` **378,394 B** = 369.53 KiB against 372 KiB (380,928 B) — **2,534 bytes left** (about 2.5 KiB) ([state page](./state/messy-1-4-6-fresh-eyes-2026-12-16.md)); that page did not record new chunk counts. Older reading: `npm run build` at fresh `origin/main` `d2f73f963` (base `/`, keeper direction, 2026-12-16) measured entry `index-BuXpJ-qX.js` **378,394 B** = 369.53 KiB against 372 KiB (380,928 B) — **2,534 bytes left** (about 2.5 KiB) ([state page](./state/messy-1-6-followup-2026-12-16.md)); that page did not record new chunk counts. Older reading: `npm run build`, `npm run verify:chunks` at fresh `origin/main` `7ff1c8c49`: entry chunk `index-D5HdPG7y.js` **378,366 B** = 369.50 KiB — **2,562 bytes left**; boot 25 chunks / 1,212 KiB against 29 / 1,213; precache 128 entries / 4,395 KiB against 132 / 4,488; 108 chunks against 112; 630 static edges against 641; `verify:chunks` PASS, warning names 28 hidden modules; `verify:bundle-budget` also PASS both directions. Old reading at `4601742cf` was `index-CbfIbzpW.js` 379,522 B, 1,406 B left, 25 / 1,212, 128 entries / 4,381 KiB, 107 chunks and 629 edges; older reading at `b8559e5a2` was `index-C87Itivv.js` 379,522 B, 1,406 B left, 25 / 1,212, 129 entries / 4,389 KiB, 108 chunks and 629 edges; older reading on `d1533fa3a` was 376,545 B, 4,383 B left, 25 / 1,202, 127 / 4,359, 107 chunks and 616 edges. |
+| ↳ 11 | | **Pointer (2026-12-16):** newest named proof base `4601742cf` is on `main`. Later source landings changed build and chunk inputs: `2947cb347`, `42b29e2ca`, `e0716be9c`, `091aee692`, `4f6ff68a7`, `68b4e1574`, `09369cbbe`, `c0243aa70`, `aa16f449d`, `0fb77bcf3`, `d2107dbe9`, `dc5d8197e`, `7bda9070d`, `cc882c356`; the calendar-window state page measured keeper 107 chunks, 629 edges, 128 precache entries / 4,390 KiB, boot 25 / 1,212 KiB, and the slow-save proof records entry 379,017 B after the lazy split. No fresh build was run in this audit. **Pointer (2026-12-16, tip refresh):** newest measured readings are in row 11: at `6da6b5985` (built `2026-12-16T19:33:24.675Z`) entry `index-ymHARH9j.js` is **378,394 B** with **2,534 bytes left**; `d2f73f963` (`index-BuXpJ-qX.js`, 378,394 B) and `7ff1c8c49` (`index-D5HdPG7y.js`, 378,366 B, **2,562 bytes left**) remain as history; budget ceilings are unchanged. |
 
 ### 2. What is open
 
@@ -380,6 +382,11 @@ with the economics module (`e72752fe8`), like the other money fields.
   at `d2f73f963` entry `index-BuXpJ-qX.js` is **378,394 B** with **2,534 bytes left**; at
   `7ff1c8c49` entry `index-D5HdPG7y.js` is **378,366 B** with **2,562 bytes left**. The 1,406 B
   margin above is the older `b8559e5a2` / `4601742cf` reading.
+  **Pointer (2026-12-16, tip refresh):** the newest measured reading in row 11 and PART 2 is at
+  `6da6b5985` (built `2026-12-16T19:33:24.675Z`): entry `index-ymHARH9j.js` is **378,394 B** =
+  369.53 KiB against the 372 KiB (380,928 B) keeper ceiling, with **2,534 bytes left**; the
+  `d2f73f963` / `index-BuXpJ-qX.js` reading is also 378,394 B / 2,534 bytes left, and the
+  `7ff1c8c49` / `index-D5HdPG7y.js` reading is 378,366 B / 2,562 bytes left.
 - **Whether the month grid behind one tap meets "on the Breeding page" is a product call**, not a
   proven fact; the release walk records it as a note, not a break. `V3_TAG.md` records Kim's
   2026-12-14 line that the calendar bar is the month grid on the Breeding page; it does not mark
@@ -418,17 +425,20 @@ with the economics module (`e72752fe8`), like the other money fields.
 
 ```
 git fetch origin +refs/heads/main:refs/remotes/origin/main
-git rev-parse origin/main        # a89c85ef7aaa37f49da3ad90a52ca98e6bb6446a
+git rev-parse origin/main        # 2f9c2766f2868a010560dbacbab744aca075c795
 git merge-base --is-ancestor <sha> origin/main   # exit 0 = on main
 ```
 
-Every sha in this table returned exit 0 on 2026-12-16 at `a89c85ef7`. All 129 backticked commit
-shas cited on this page and all 40 linked state pages were also rechecked on that tip. Older rows
+Every sha in this table returned exit 0 on 2026-12-16 at `2f9c2766f`. All 133 backticked commit
+shas cited on this page, all 43 linked state pages and all 9 linked findings pages were also
+rechecked on that tip; every relative link resolves. Older rows
 are kept so the history of each proof stays readable; the newest proof for each row is named in
 PART 1.
 
 | Sha | On `main`? | What it is |
 | --- | --- | --- |
+| `2f9c2766f` | yes | 2026-12-16 fresh tip checked by this refresh (includes the CSV review one-button fix, row 6 wording and proof, fresh-eyes walks and reconciliations) |
+| `6da6b5985` | yes | fresh tip built by the MESSY-1/4/6 fresh-eyes walk; keeper entry `index-ymHARH9j.js`, 378,394 B, built `2026-12-16T19:33:24.675Z` |
 | `a89c85ef7` | yes | 2026-12-16 fresh tip checked by this refresh (includes the MESSY-5 pointer update) |
 | `d2f73f963` | yes | fresh tip built and measured by the MESSY-1/6 follow-up; keeper entry `index-BuXpJ-qX.js`, 378,394 B |
 | `8adb18b61` | yes | landing merge of the MESSY-5 fix (`8d7e279a4`) and live-preview proof |
@@ -437,7 +447,7 @@ PART 1.
 | `a62094174` | yes | live-preview build commit named in the header (`index-DpDAR39x.js`) |
 | `75aa2570c` | yes | 2026-12-16 fresh tip checked by the earlier refresh (includes the 2026-12-16 release-walk landing) |
 | `eb497beb6` | yes | landing merge of the 2026-12-16 release walk |
-| `7ff1c8c49` | yes | fresh tip measured by the newest row 11 size reading; keeper entry `index-D5HdPG7y.js` |
+| `7ff1c8c49` | yes | fresh tip measured by an earlier row 11 size reading; keeper entry `index-D5HdPG7y.js` |
 | `ddfc3b6f7` | yes | fresh tip built and walked by the 2026-12-16 release walk; keeper entry `index-BUTE0TMs.js` |
 | `4601742cf` | yes | fresh tip built and walked by the release walk; keeper entry `index-CbfIbzpW.js` |
 | `693e09841` | yes | marker-only recovery card plain heading, no stale cleared/prior-use claim |
@@ -515,11 +525,13 @@ PART 1.
 
 ### The size measurement, newest reading in row 11 (2026-12-16)
 
-The newest measured keeper build in row 11 is at fresh `origin/main` `d2f73f963` (keeper direction,
-base `/`, 2026-12-16): `npm run build` measured entry `index-BuXpJ-qX.js` **378,394 B** = 369.53 KiB
-against 372 KiB (380,928 B) — **2,534 bytes left** (about 2.5 KiB) ([state
-page](./state/messy-1-6-followup-2026-12-16.md)); that page did not record new chunk counts. The
-previous measured reading at fresh `origin/main` `7ff1c8c49` was entry `index-D5HdPG7y.js`
+The newest measured keeper build in row 11 is at fresh `origin/main` `6da6b5985` (keeper direction,
+base `/`, 2026-12-16, built `2026-12-16T19:33:24.675Z`): `npm run build` measured entry
+`index-ymHARH9j.js` **378,394 B** = 369.53 KiB against 372 KiB (380,928 B) — **2,534 bytes left**
+(about 2.5 KiB) ([state page](./state/messy-1-4-6-fresh-eyes-2026-12-16.md)); that page did not
+record new chunk counts. The earlier measured reading at fresh `origin/main` `d2f73f963` also
+measured entry `index-BuXpJ-qX.js` **378,394 B** = 369.53 KiB, **2,534 bytes left**, and the
+earlier reading at fresh `origin/main` `7ff1c8c49` was entry `index-D5HdPG7y.js`
 **378,366 B** = 369.50 KiB, **2,562 bytes left**, with boot 25 chunks / 1,212 KiB against 29 / 1,213;
 precache 128 entries / 4,395 KiB against 132 / 4,488; 108 chunks against 112; 630 static edges
 against 641; `npm run verify:chunks` PASS, warning names 28 hidden modules; `npm run
