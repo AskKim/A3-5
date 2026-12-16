@@ -8,7 +8,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 Words only, on branch `fix/delete-words-tell-the-truth` from fresh `origin/main` `17cf3c13d`
-(green: all 12 check runs `completed` / `success`):
+(green: all 12 check runs `completed` / `success`). The first queue was quarantined because
+`main` advanced to `d4e760e19` and the merge conflicted in `docs/README.md`, wire `bo.md` and wire
+`INDEX.md`; merged fresh `d4e760e19`, kept both sides, rebuilt the wire index and queued once more.
 
 - The delete dialog, the editor delete notice and the Herd delete toast no longer say `for good`
   or `A deletion is permanent`. They say the animal moves to Archived, that `Restore to Active Herd`
@@ -49,8 +51,9 @@ delete marker in SQLite)?
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-- **Branch and base:** `fix/delete-words-tell-the-truth` from `origin/main` `17cf3c13d`; code and
-  tests commit `c0243aa70`.
+- **Branch and base:** `fix/delete-words-tell-the-truth` from `origin/main` `17cf3c13d`, merged
+  fresh `origin/main` `d4e760e19` after the first queue quarantined for the three docs conflicts;
+  code and tests commit `c0243aa70`.
 - **Copy sources changed:** `src/components/animalEditor/DeleteAnimalDialog.tsx`,
   `src/components/AnimalEditorModal.tsx` (`describeDeletedAnimal`), `src/hooks/workspaceStore/useAnimalsCrud.ts`
   (`archiveAnimalsAction`, `describeDeletedAnimals`), `src/hooks/workspaceStore/useOpfsVaultActions.ts`,

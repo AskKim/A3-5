@@ -1250,11 +1250,18 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     };
   }
 
-  protected async withLockedWrite(reason: string, mutate: () => void): Promise<void> {
+  protected async withLockedWrite(
+    reason: string,
+    mutate: () => void,
+    mirrorSnapshot?: WorkspaceSnapshot
+  ): Promise<void> {
     return withCrossTabLock(DB_WRITE_LOCK_NAME, async () => {
-      await this.syncFromPersistedStorageIfStaleLocked();
+      const synced = await this.syncFromPersistedStorageIfStaleLocked();
       mutate();
-      await this.persistToDiskLocked(undefined, reason);
+      // A caller that already holds the post-write snapshot saves the rolling mirror from it
+      // instead of re-reading every table. If another tab had just written, the passed copy may
+      // be stale, so fall back to the fresh database read.
+      await this.persistToDiskLocked(synced ? undefined : mirrorSnapshot, reason);
     });
   }
 
