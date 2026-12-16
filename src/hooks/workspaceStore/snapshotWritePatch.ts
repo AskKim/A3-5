@@ -36,7 +36,6 @@ function upsertInOrder<T extends { id: string }>(
   incoming: readonly T[],
   compare: (left: T, right: T) => number
 ): T[] {
-  if (incoming.length === 0) return rows as T[];
   const next = [...rows];
   for (const row of incoming) {
     const existingIndex = next.findIndex((candidate) => candidate.id === row.id);
@@ -55,28 +54,30 @@ export function applySnapshotWritePatch(
   snapshot: WorkspaceSnapshot,
   patch: SnapshotWritePatch
 ): WorkspaceSnapshot {
-  return {
-    ...snapshot,
-    animals: patch.animals?.length
-      ? upsertInOrder(snapshot.animals, patch.animals, (a, b) =>
-          binaryCompare(a.name || '', b.name || '')
-        )
-      : snapshot.animals,
-    careLogs: patch.careLogs?.length
-      ? upsertInOrder(snapshot.careLogs, patch.careLogs, (a, b) =>
-          binaryCompare(b.dateIso || '', a.dateIso || '')
-        )
-      : snapshot.careLogs,
-    breedings: patch.breedings?.length
-      ? upsertInOrder(snapshot.breedings, patch.breedings, (a, b) =>
-          binaryCompare(b.bredDateIso || '', a.bredDateIso || '')
-        )
-      : snapshot.breedings,
-    tasks: patch.tasks?.length
-      ? upsertInOrder(snapshot.tasks, patch.tasks, (a, b) => {
-          if (a.completed !== b.completed) return a.completed ? 1 : -1;
-          return binaryCompare(a.dueDateIso || '', b.dueDateIso || '');
-        })
-      : snapshot.tasks,
-  };
+  const next = { ...snapshot };
+  if (patch.animals?.length) {
+    next.animals = upsertInOrder(snapshot.animals, patch.animals, (a, b) =>
+      binaryCompare(a.name || '', b.name || '')
+    );
+  }
+  if (patch.careLogs?.length) {
+    next.careLogs = upsertInOrder(snapshot.careLogs, patch.careLogs, (a, b) =>
+      binaryCompare(b.dateIso || '', a.dateIso || '')
+    );
+  }
+  if (patch.breedings?.length) {
+    next.breedings = upsertInOrder(snapshot.breedings, patch.breedings, (a, b) =>
+      binaryCompare(b.bredDateIso || '', a.bredDateIso || '')
+    );
+  }
+  if (patch.tasks?.length) {
+    next.tasks = upsertInOrder(snapshot.tasks, patch.tasks, (a, b) =>
+      a.completed === b.completed
+        ? binaryCompare(a.dueDateIso || '', b.dueDateIso || '')
+        : a.completed
+          ? 1
+          : -1
+    );
+  }
+  return next;
 }

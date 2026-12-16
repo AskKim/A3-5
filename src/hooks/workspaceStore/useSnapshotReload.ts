@@ -169,29 +169,15 @@ export function useSnapshotReload(deps: SnapshotReloadDeps): SnapshotReload {
 
   const reloadFromAdapter = useCallback(async (patch?: SnapshotWritePatch) => {
     const current = snapshotRef.current;
-    if (patch && current) {
-      const fresh = applySnapshotWritePatch(current, patch);
-      pedigreeAncestorCacheRef.current.clear();
-      loadedPedigreeArchiveKeysRef.current.clear();
-      snapshotRef.current = fresh;
-      setSnapshot(fresh);
-      lastAppliedDatabaseEpochRef.current = Math.max(
-        lastAppliedDatabaseEpochRef.current,
-        latestDatabaseEpochRef.current
-      );
-      void refreshStorageStatus();
-      void refreshVaultAndColdStore();
-      return;
-    }
-    const fresh = await adapterRef.current!.loadSnapshot({ lightweightPhotos: true });
+    const fresh =
+      patch && current
+        ? applySnapshotWritePatch(current, patch)
+        : await adapterRef.current!.loadSnapshot({ lightweightPhotos: true });
     pedigreeAncestorCacheRef.current.clear();
     loadedPedigreeArchiveKeysRef.current.clear();
     snapshotRef.current = fresh;
     setSnapshot(fresh);
-    lastAppliedDatabaseEpochRef.current = Math.max(
-      lastAppliedDatabaseEpochRef.current,
-      latestDatabaseEpochRef.current
-    );
+    lastAppliedDatabaseEpochRef.current = latestDatabaseEpochRef.current;
     void refreshStorageStatus();
     void refreshVaultAndColdStore();
   }, [
@@ -217,10 +203,7 @@ export function useSnapshotReload(deps: SnapshotReloadDeps): SnapshotReload {
     loadedPedigreeArchiveKeysRef.current.clear();
     snapshotRef.current = fresh;
     setSnapshot(fresh);
-    lastAppliedDatabaseEpochRef.current = Math.max(
-      lastAppliedDatabaseEpochRef.current,
-      latestDatabaseEpochRef.current
-    );
+    lastAppliedDatabaseEpochRef.current = latestDatabaseEpochRef.current;
     setPedigreeGenerations(
       resolveOpeningPreviewGenerations(fresh.settings.pedigreePreviewGenerations)
     );
@@ -286,10 +269,6 @@ export function useSnapshotReload(deps: SnapshotReloadDeps): SnapshotReload {
       void enqueueStoreMutation(async () => {
         if (event.epoch <= lastAppliedDatabaseEpochRef.current) return;
         await reloadFromAdapterSilently();
-        lastAppliedDatabaseEpochRef.current = Math.max(
-          lastAppliedDatabaseEpochRef.current,
-          latestDatabaseEpochRef.current
-        );
       });
     });
   }, [isLoading, enqueueStoreMutation, reloadFromAdapterSilently]);
