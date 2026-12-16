@@ -442,6 +442,29 @@ describe('PedigreeScreen ARBA show registration eligibility', () => {
     expect(text).toContain('14 empty Gen 1–3 ancestor slots in the tree');
     expect(text).not.toContain('slots below');
   });
+
+  it('names what the chart badge count counts and never shows bare ARBA Reg (15)', () => {
+    // Decision 2026-12-14-arba-reg-badge-names-the-thing: the chart badge reads the
+    // sentence about how many things to fix, with the real count, and never bare
+    // `ARBA Reg (15)`. Pine Row Thistle has 1 recorded animal missing ARBA fields plus
+    // 14 empty Gen 1–3 ancestor slots, so the badge reads 15.
+    const thistle = animalFrom(templates[0], {
+      id: 'mode-thistle-badge',
+      name: 'Pine Row Thistle',
+      sex: 'Female',
+      variety: '',
+      birthDateIso: '',
+    });
+    const thistleData = activeDataFrom(
+      makeEmptySnapshot({ speciesProfiles: [speciesProfile], animals: [thistle] }),
+      speciesProfile.name
+    );
+    renderPedigree({ activeData: thistleData, selectedSubjectId: thistle.id });
+
+    const regToggle = screen.getByRole('button', { name: /ARBA Reg|things to fix/ });
+    expect(regToggle.textContent).toBe('15 things to fix in the 3-gen tree');
+    expect(screen.queryByRole('button', { name: /ARBA Reg \(15\)/ })).toBeNull();
+  });
 });
 
 describe('PedigreeScreen export preferences and honours', () => {
