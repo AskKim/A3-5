@@ -11,6 +11,8 @@ One screen of the things a fresh assistant must never forget. Each line names th
 
 Read this first on every poll, then [`START_AS_A_NEW_ASSISTANT.md`](./rules/START_AS_A_NEW_ASSISTANT.md) once, which is the long version of all of it.
 
+The shared working rules every assistant reads on every poll: [`WORKING_TOGETHER.md`](./rules/WORKING_TOGETHER.md)
+
 - The chat-box artifact is a channel, not a document: a chat costs hours, an artifact does not. `docs/agent/rules/OFF_HOURS.md`
 - An artifact is scratch paper; it retires once its facts are in the repo. `docs/agent/rules/MEMORY_AND_JUDGEMENT.md`
 - The wire is a mailbox, not a doorbell, so read it on a timer. `docs/agent/team/CHANNEL.md`

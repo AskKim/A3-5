@@ -7,6 +7,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
+### OPEN — no decision needed today
+
+The QR module (`qr-codes`) is not in the V3 tag, so nothing here blocks the tag or needs a decision
+today. The share card prints a QR that decodes to a local address and carries no pedigree data, so
+it opens nothing on a buyer’s phone: onboarding, a five-second not-found banner, or a browser error.
+The card words now say this honestly (landed `7c470ae21`). Three open scope questions for Kim, to
+settle when the QR module is next worked on:
+
+- (a) should the share card print a QR at all;
+- (b) should `PEDIGREE_QR_GENERATIONS = 3` apply to the share card or be retired;
+- (c) should the pedigree QR be reachable in the keeper build.
+
 Idle job 13 of `docs/agent/state/IDLE_WORK.md`: "The QR handoff: what a buyer receives and what the
 importing phone shows. Done when the file says what arrives, what is missing, and at what
 generation count it stops."
