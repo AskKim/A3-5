@@ -60,23 +60,34 @@ The Deploy to GitHub Pages failures had **two independent causes**, not one:
 
 ### Proof on the branch
 
-- Full `bun run test` on this branch: PASS — 762 test files passed (762), 8274 tests passed
-  (8274), duration 237.04 s. The one baseline failure is gone and no other test failed.
+- Full `bun run test` on this branch merged with fresh main `b8559e5a2` (tree `7089185cd`):
+  PASS — 762 test files passed (762), 8274 tests passed (8274), duration 236.04 s (also 237.04 s
+  before merging `b8559e5a2`, which added docs and screenshots only). The one baseline failure is
+  gone and no other test failed.
 - Deploy-env build (`BASE_PATH=/A3-5/ NODE_ENV=production GITHUB_PAGES=true
   GITHUB_REPOSITORY=AskKim/A3-5 DEV_PAGES_REPO=AskKim/A3-5
   VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID=... bun run build --base="$BASE_PATH" && bun run
   verify:chunks`): PASS — 115 chunks, 672 static edges, 131 precache entries / 4395 KiB, boot 25
-  chunks / 1217 KiB, boot bytes 1,246,074 B vs 1,246,208 B cap.
+  chunks / 1217 KiB, boot bytes 1,246,074 B vs 1,246,208 B cap (local entry `index-CLf1gTG5.js`).
 - `bun run verify:bundle-budget`: PASS — dev preview 1217 KiB boot, keeper 1212 KiB boot (book
   ceiling unchanged).
 - `bun run lint:code`: PASS, 0 errors (842 existing warnings).
 - `bun run verify:engine`: PASS. `bun run verify:extraction`: PASS (52 files / 656 tests).
-- `bun run verify:gates`, `bun run audit:docs -- --check`: recorded after the state page is indexed.
+- `bun run verify:gates`: PASS on the merged tree. `bun run audit:docs -- --check`: PASS — 3963
+  files scanned, 69 READMEs, 0 findings.
 
 ### Landing and deploy watch
 
-The branch lands through the merge train. The Deploy to GitHub Pages run for the landed commit and
-the refreshed `build.json` entry/commit are recorded here once the run finishes.
+- Merge train: enqueued as `queue-1797382435354-7089185`; merge train run `49687765998` completed
+  **success** and merged the branch to `main` as merge commit **`ee7190f7b`** (parents `b8559e5a2`
+  and `7089185cd`). The queue branch was deleted by the train after landing.
+- Deploy to GitHub Pages run **`49688153036`** on `ee7190f7b` finished **completed / success**
+  (guard, build and deploy jobs all success).
+- Live preview after that run: `https://askkim.github.io/A3-5/build.json` serves entry
+  **`assets/index-BRzrgM-Z.js`**, commit **`ee7190f7`** (`ee7190f7b`), appVersion
+  `0.1.0-alpha.3`, builtAt `2026-12-16T00:59:46.724Z`, `dev: false`; the page HTML also names
+  `assets/index-BRzrgM-Z.js`. Before this job the live manifest served
+  `assets/index-D2rcbpu9.js`, commit `0aa97198`, builtAt `2026-12-15T23:34:22.344Z`.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -116,6 +127,10 @@ the refreshed `build.json` entry/commit are recorded here once the run finishes.
 - After fix with the deploy env: boot sum 1,246,074 B (134 B under cap), 25 boot chunks / 1217 KiB,
   `verify:chunks` PASS; `verify:bundle-budget` PASS both directions (dev preview 1217 KiB, keeper
   1212 KiB).
+
+**Landing record:** merge train run `49687765998` success; `main` merge `ee7190f7b`; Deploy to
+GitHub Pages run `49688153036` success on `ee7190f7b`; live `build.json` entry
+`assets/index-BRzrgM-Z.js` at commit `ee7190f7`, builtAt `2026-12-16T00:59:46.724Z`.
 
 **State page bookkeeping:** rows added to `docs/README.md` and `docs/agent/README.md`. No wire
 entry or signature was made for this job.
