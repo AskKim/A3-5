@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 05:24 CST — bo
+
+- Did: Fixed red main 512ed119d: the three failing tests in componentsBindingResiduals.test.tsx > useHubBackupActions restore commit arms were a stale fixture, not code. Commit c0243aa70 added Active/Archived counts to the restore note in useHubBackupActions.ts but the test fixture behind an as-unknown cast had only animalCount, so pending.inspection.activeAnimalCount.toLocaleString() threw; added activeAnimalCount: 2 and archivedAnimalCount: 0 to the fixture, regenerated KNOWLEDGE_BASE.md, focused file 74/74 pass, full verify:test-baseline PASS (8257 tests, none failed), verify:gates PASS, audit:docs/verify:agent-config/verify:agent-doc-links/verify:human-register PASS.
+- Ref: Branch fix/main-red-512ed119 cut from origin/main 5083bc545; only the test fixture and regenerated KNOWLEDGE_BASE.md changed; no test assertion, gate, budget or ceiling changed.
+- Do not repeat: No open item; know that PreRestoreArchiveInspection fixtures behind casts hide new required fields.
+
 ### 2026-12-16 04:28 CST — bo
 
 - Did: Fixed the share card QR honesty wording on branch fix/share-card-qr-words (base origin/main d4e760e19): the card label under the QR now reads App link instead of Profile, the QR aria-label says it is a link into the app on the device that made this card, and the card adds The QR code is a link into the app on the device that made this card. It is not a copy of the pedigree. This .HTML file carries the pedigree. The Exporters screen note now says the QR link only opens the profile in the app on the device that made the card and the .HTML file carries the pedigree, and the schema field reads Optional App Link QR (no pedigree); red-first test in syncAndExports.test.ts failed on the old words then passed, 5 focused files 62 passed, tsc exit 0, verify:bundle-budget PASS, verify:reflow-browser PASS; 6 screenshots at 390x844 and 1280x900
