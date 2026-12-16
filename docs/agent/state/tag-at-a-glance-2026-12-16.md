@@ -23,7 +23,7 @@ Each line is a claim on the readiness page. The row and date are its proof.
   ([release walk state page](./release-walk-at-tip-2026-12-16.md); CSV review live proof
   [state page](./csv-review-one-button-live-2026-12-16.md)).
 - **A messy keeper spreadsheet no longer breaks the import.** All six messy-data fixes, MESSY-1 to
-  MESSY-6, are on main. Row 2, 2026-12-16
+  MESSY-6, are on main (readiness header and row 2 pointer). Row 2, 2026-12-16
   ([MESSY-5 live proof state page](./messy-5-live-preview-2026-12-16.md)).
 - **The receipt after an import tells the truth, and says nothing new on a second import.** Row 3,
   2026-12-16 ([live proof state page](./csv-review-one-button-live-2026-12-16.md)).
@@ -57,9 +57,9 @@ Each line names the readiness place it waits on.
   [PHONE_TEST_LIST.md](../PHONE_TEST_LIST.md); [V3_TAG](../V3_TAG.md) "The device bar".
 - **The iPhone 15 checks are not in the repo.** Bea holds the detail. One fixed crash is not a
   proven data-loss pass. Waits on: readiness page section 3, first bullet; V3_TAG "The device bar".
-- **A real Chrome-on-Android clear and restore is not reproduced.** Seen on a Cricket Icon 5
-  screenshot. Waits on: readiness page section 3, the bullet "A full browser clear loses every
-  browser-held copy; no recovery dialog appears".
+- **A real Chrome-on-Android clear is still not reproduced.** Seen on a Cricket Icon 5 screenshot.
+  Waits on: readiness page section 3, the bullet "A full browser clear loses every browser-held
+  copy; no recovery dialog appears".
 - **Other browsers are not covered.** Readiness page section 3: "The phone, Safari and Firefox are
   not covered by either walk. Every figure on this page is Chromium at two widths."
 - **On phones, only the herd CSV has been through a full export → re-upload → read-back loop.**
@@ -86,7 +86,8 @@ Words from the readiness page and V3_TAG only. No agent can decide these.
   write rights there (readiness page section 4, "The live deploy").
 - **Import show fields.** Remove them or show them (readiness open row "Import show fields";
   section 4).
-- **For-sale control.** Where marking an animal for sale belongs while `pedigree-cards` is hidden
+- **For-sale control.** Whether marking an animal for sale belongs to a staying module or screen
+  while `pedigree-cards` is hidden, and what the Herd should show while the only control lives there
   (readiness open row "For-sale control"; section 4).
 - **Six generations.** Whether the six-generation blank sheet stays a choice (readiness open row
   "Six generations"; section 4).
@@ -104,7 +105,7 @@ Words from the readiness page and V3_TAG only. No agent can decide these.
 - **Money.** "a component of the breeding itself, nothing to do with the litter" (readiness page
   section 2 and section 4, 2026-12-15 14:08 CST).
 - **Her own records.** "I have some records in my files." Her records are Evans files. They are not
-  a   bar for this tag; they load in the next one, with Evans (V3_TAG "What must work for the tag").
+  a bar for this tag; they load in the next one, with Evans (V3_TAG "What must work for the tag").
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -183,4 +184,7 @@ deleted.
 
 **Text note.** The "Her own records" line has an extra space: `a   bar for this tag` (three spaces
 between `a` and `bar`). Not changed here.
+
+**Follow-up fix.** The Chrome-on-Android line, the row 2 pointer, the for-sale line and the stray
+spacing were fixed in this commit (2026-12-16).
 
