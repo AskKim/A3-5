@@ -351,6 +351,48 @@ describe('ExternalImporterPanel staging guards', () => {
     await waitFor(() => expect(downloadTextFileMock).toHaveBeenCalledTimes(1));
   });
 
+  it('stages the readable file when an empty file is picked beside it and names the empty file plainly', async () => {
+    nextPreview = buildPreview({ animals: [incomingAnimal()] });
+    const { container } = renderPanel();
+
+    stageFiles(container, [
+      new File(['Name,Species\nBramble,Rabbit\n'], 'herd.csv', { type: 'text/csv' }),
+      new File([], 'blank.csv', { type: 'text/csv' }),
+    ]);
+
+    await waitFor(() => expect(screen.getByText(/Staged Export Archives \(1\)/)).toBeTruthy());
+    expect(
+      await screen.findByText(
+        'Left out "blank.csv" because it is empty. The other file is ready to review.'
+      )
+    ).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(await screen.findByRole('button', { name: /Merge 1 Animals/i })).toBeTruthy();
+    const call = parseExternalImportMock.mock.calls.at(-1);
+    const archives = call?.[1] ?? [];
+    expect(archives).toHaveLength(1);
+    expect(archives[0].fileName).toBe('herd.csv');
+  });
+
+  it('refuses a drop where every picked file is empty and stages nothing', async () => {
+    const { container } = renderPanel();
+
+    stageFiles(container, [
+      new File([], 'blank.csv', { type: 'text/csv' }),
+      new File([], 'also-empty.csv', { type: 'text/csv' }),
+    ]);
+
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toBe(
+        'The files you picked ("blank.csv" and "also-empty.csv") are empty, so pick a file with data instead.'
+      )
+    );
+    expect(screen.getByRole('alert').textContent).not.toMatch(/Could not read|cannot be imported|crash/i);
+    expect(screen.queryByText(/Staged Export Archives/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Merge / })).toBeNull();
+    expect(parseExternalImportMock).not.toHaveBeenCalled();
+  });
+
   it('surfaces an unreadable file instead of staging a partial archive', async () => {
     vi.stubGlobal('FileReader', undefined);
     vi.stubGlobal('Response', undefined);
