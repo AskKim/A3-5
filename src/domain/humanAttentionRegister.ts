@@ -93,7 +93,7 @@ export interface HumanRegisterSection {
  * Day the register was last reconciled with the repo, shown to the reader as a stamp. Nothing gates
  * on it — the evidence anchors, not a calendar, are what keep the page honest.
  */
-export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-15';
+export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-16';
 
 export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.freeze([
   {
@@ -783,6 +783,28 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           {
             path: 'docs/agent/findings/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
             contains: 'ProjectsTab one-organisation wording',
+          },
+        ],
+      },
+      {
+        id: 'decision-qr-module-scope',
+        title: 'Settle three QR module scope questions when the QR module is next worked on',
+        summary:
+          'The share card prints a QR that decodes to a local address and carries no pedigree data, so it opens nothing on a buyer’s phone: onboarding, a five-second not-found banner, or a browser error. The card words now say this honestly (landed 7c470ae21). The QR module is not in the V3 tag, so nothing here blocks the tag or needs a decision today.',
+        action:
+          'Answer three questions when the QR module is next worked on: (a) should the share card print a QR at all; (b) should PEDIGREE_QR_GENERATIONS = 3 apply to the share card or be retired; (c) should the pedigree QR be reachable in the keeper build.',
+        doneWhen:
+          'The three scope questions have recorded answers and the share card and keeper reach follow them.',
+        tier: 'soft',
+        note: 'OPEN — no decision needed today; waits on Kim, not urgent.',
+        evidence: [
+          {
+            path: 'docs/agent/findings/QR_HANDOFF_2026-12-16.md',
+            contains: 'OPEN — no decision needed today',
+          },
+          {
+            path: 'src/domain/shareablePedigreeCard.ts',
+            contains: 'The QR code is a link into the app on the device that made this card.',
           },
         ],
       },

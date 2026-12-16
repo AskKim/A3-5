@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 08:22 CST — bo
+
+- Did: Added an OPEN, no-decision-needed-today note about the QR module to docs/agent/findings/QR_HANDOFF_2026-12-16.md and the qr-codes row in src/app/adminModuleReference.ts, and added the soft owner-register row decision-qr-module-scope in src/domain/humanAttentionRegister.ts: the share card QR decodes to a local address with no pedigree and opens nothing on a buyer phone (card words landed 7c470ae21), with three scope questions for Kim (share card QR at all; PEDIGREE_QR_GENERATIONS = 3 applies or retired; pedigree QR reachable in keeper build); qr-codes is not in the V3 tag and nothing blocks it.
+- Ref: branch docs/qr-open-questions-2026-12-16 on fresh origin/main 832e0e3bc
+- Do not repeat: waits on Kim when the QR module is next worked on; no decision needed today.
+
 ### 2026-12-16 08:09 CST — bo
 
 - Did: Refreshed docs/agent/rules/START_AS_A_NEW_ASSISTANT.md on fresh origin/main a2bed0189: the hard-rules roster now names seven wire authors — six people bea, bo, terry, jamie, frank and casey plus chats, a wire author that is not a person — and the ask line names the six people only; the poll paragraph now matches lesson 11 (jogger, wake card, wire, ask line, STATE_OF_PLAY, newest RULINGS, and the state pages for queue, idle and floor work); the lessons paragraph names docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md as one of two logs, records the 2026-12-16 lesson 8 replacement and lesson 11 addition, and says Bea's docs/agent/LESSONS_BEA_2026-12-13.md is not in the repo tree; fixed the wire-and-ask one-file wording and the ask reading-order line.
