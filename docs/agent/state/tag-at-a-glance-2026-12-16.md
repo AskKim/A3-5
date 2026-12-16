@@ -118,3 +118,69 @@ Words from the readiness page and V3_TAG only. No agent can decide these.
 - **Files changed:** this page, `docs/README.md` and `docs/agent/README.md`. No `TAG_READINESS`, app
   code, test, gate, budget, decision, deploy file or wire entry changed.
 
+### Independent check — 2026-12-16
+
+Read-only fresh-eyes check on fresh `origin/main`
+`b009393d11e17a3a5ceddda70136af1b0abc3592` (`b009393d1`). The claims above were not edited. The
+page's recorded tip `4ee477841` is an ancestor of this fresh main (`git merge-base --is-ancestor`
+exit 0).
+
+**Links.** All 18 links on the page (9 unique targets) resolve on fresh `origin/main`:
+`../TAG_READINESS_2026-12-14.md`, `../V3_TAG.md`, `../PHONE_TEST_LIST.md`,
+`./release-walk-at-tip-2026-12-16.md`, `./csv-review-one-button-live-2026-12-16.md`,
+`./messy-5-live-preview-2026-12-16.md`, `./delete-restore-fresh-eyes-2026-12-16.md`,
+`./two-tab-real-windows-2026-12-15.md` and `./messy-1-4-6-fresh-eyes-2026-12-16.md`. No link has a
+`#fragment`.
+
+**Lines that match their row or section.** No mismatch found for rows 1, 3, 4, 5, 7, 8, 9 and 10,
+or for the "What is not proven yet" lines on the Storage Stress boxes, the iPhone 15 checks, other
+browsers, the herd CSV phone loop, the two desktop-browser tabs, the vault backup, the out-of-tag
+items and the "Not in the files" list. Row 9's date `2026-12-15` matches row 9 and its cited walk
+(`2d06dfbb1`); the 2026-12-16 release walk also passed a two-tab weight conflict, but the page does
+not claim that for row 9. Row 6's cage caveat matches the cited fresh-eyes page ("cage field hidden
+in the keeper build so clearing a set cage was not exercised"). The "What waits on Kim herself" and
+"Settled" lines match readiness section 4 and `V3_TAG` (one dropped part is listed below).
+
+**Mismatches found (reported, not fixed):**
+
+- **Row 6 line drops "weight entries" and a condition.** Page: "A deleted animal comes back Active
+  with its identity and links. Weight, care logs, notes, cage, owner and breeder stay cleared." Row
+  6: "A deleted animal comes back Active with its identity and links: name, ear tag, sex, breed,
+  date of birth, registration number (if one was entered), breeding history, open chores, and kit and
+  parent links. Weight, weight entries, care logs, notes, cage, owner and breeder stay cleared." The
+  page drops `weight entries` from the cleared list, and the short "identity and links" omits the
+  itemized list and the `(if one was entered)` condition on registration number.
+- **Row 11 line drops the "at the measured tip" qualifier and the chunk caveat.** Page: "The keeper
+  build is inside every size ceiling. Entry 378,394 B, 2,534 B left under 372 KiB." Row 11 says "The
+  keeper build is inside every size ceiling at the measured tip." and notes of the cited newest
+  reading page `messy-1-4-6-fresh-eyes-2026-12-16.md`: "that page did not record new chunk counts."
+  That page records only the entry size at `6da6b5985`; the `verify:chunks` PASS over all ceilings in
+  row 11 is the older `7ff1c8c49` reading. The size pointer is the right page for the newest entry
+  reading, and 378,394 B with 2,534 B left matches row 11.
+- **Chrome-on-Android line adds "restore".** Page: "A real Chrome-on-Android clear and restore is
+  not reproduced. Seen on a Cricket Icon 5 screenshot." Readiness section 3 says only: "a real
+  Chrome-on-Android clear was still not reproduced (seen on a Cricket Icon 5 screenshot)". The word
+  `restore` is not in that readiness line.
+- **Row 2 citation covers MESSY-5 only.** Page: "All six messy-data fixes, MESSY-1 to MESSY-6, are on
+  main. Row 2, 2026-12-16 ([MESSY-5 live proof state page](./messy-5-live-preview-2026-12-16.md))."
+  The linked page walks MESSY-5 only; the "all six ... on main" sentence is the readiness header and
+  row 2 pointer. The claim itself matches.
+- **For-sale open question drops its second half.** Page: "Where marking an animal for sale belongs
+  while `pedigree-cards` is hidden (readiness open row "For-sale control"; section 4)." Readiness
+  section 4: "Whether marking an animal for sale belongs to a staying module or screen while
+  `pedigree-cards` is hidden, and what the Herd should show while the only control lives there". The
+  page drops "what the Herd should show".
+
+**"Not in the files" lines are true.** The dated weight list, Everbreed or Evans weight column and
+hidden-economics tax wording line is readiness section 3's own "Not in the files" bullet (quoted
+word for word); `V3_TAG` does not state them. For the old branch to delete: neither
+`TAG_READINESS_2026-12-14.md` nor `V3_TAG.md` names one, and no repo docs page names an old branch
+waiting on Kim's delete. The only branch-delete items in the repo are the settled automatic
+`failed-*` cleanup (`docs/agent/state/failed-branch-cleanup-2026-12-16.md`,
+`docs/agent/findings/QUARANTINE_BRANCH_PILE_2026-12-16.md`, Kim's option 2), whose two named
+branches `failed-1797174786868-2df7169` and `failed-1797425408934-022acf1` are always kept, not
+deleted.
+
+**Text note.** The "Her own records" line has an extra space: `a   bar for this tag` (three spaces
+between `a` and `bar`). Not changed here.
+
