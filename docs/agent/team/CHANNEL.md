@@ -191,5 +191,5 @@ The channel, as landed:
   live deploy, a tag, or a master-prompt edit. Only the owner grants those.
 - **Handing finished files or staged work:** the public bridge repo `AskKim/Misc` and its
   `staging/<job>/MANIFEST.md` folder are described in [`MISC_BRIDGE.md`](./MISC_BRIDGE.md). Living
-  docs and ideas go in `AskKim/Docs`; files waiting to land go in `AskKim/Misc` `staging/<job>/`.
+  docs and ideas go in `AskKim/buffy`; files waiting to land go in `AskKim/Misc` `staging/<job>/`.
   Scratch to-dos and recovery logs live in `AskKim/Misc` `todo/` and `logs/`.

@@ -41,7 +41,7 @@ These files live in the repo on purpose. An assistant's own notes are private to
 
 - The public staging bridge is [`MISC_BRIDGE.md`](./MISC_BRIDGE.md): `AskKim/Misc` shelves public,
   fully authored work for a chat to copy, check and land; it is not the record and nothing there
-  lands by itself. Living docs and ideas go in `AskKim/Docs`; files waiting to land go in
+  lands by itself. Living docs and ideas go in `AskKim/buffy`; files waiting to land go in
   `AskKim/Misc` `staging/<job>/`; scratch pads are `AskKim/Misc` `todo/<assistant>.md` and
   recovery-only logs are `AskKim/Misc` `logs/<assistant>/`; neither belongs in A3-5's load-bearing
   docs. Kim's own records, real herd files and keeper-supplied backups go to

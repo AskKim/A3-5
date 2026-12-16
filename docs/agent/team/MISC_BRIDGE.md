@@ -15,8 +15,8 @@ lands by itself, and `AskKim/A3-5` is still the record of truth. A chat can read
 to it through GitHub without adding the repo to its project.
 
 Living, non-load-bearing docs - explanations of upcoming modules in Kim's words, vision notes and
-ideas - go in the separate public repo `AskKim/Docs`, not here and not in A3-5's load-bearing docs.
-Every assistant may add and edit pages in `AskKim/Docs` directly with its own GitHub tools,
+ideas - go in the separate public repo `AskKim/buffy`, not here and not in A3-5's load-bearing docs.
+Every assistant may add and edit pages in `AskKim/buffy` directly with its own GitHub tools,
 signed with its own name. The old `kim/` folder is gone.
 
 ### Its folders
@@ -39,7 +39,7 @@ signed with its own name. The old `kim/` folder is gone.
 - **Use the bridge for finished, untested files waiting to land.** This covers findings, wording
   sheets, images, a manifest, a decision record and a full work order — work an assistant can author
   completely with no testing. Living docs and ideas are not bridge jobs: they go directly in
-  `AskKim/Docs`. The chat does no exploring and no writing; it reads one manifest, copies the files,
+  `AskKim/buffy`. The chat does no exploring and no writing; it reads one manifest, copies the files,
   applies the written edits, runs the checks and lands.
 - **It is neutral when the chat must read the repo anyway.** This is a file that is trivial to write
   but where the chat still has to read the repo to place it, or a one-line string change inside a
@@ -68,7 +68,7 @@ staged file as tested.
 
 - `AskKim/A3-5` — the public record of truth; code and docs land here only through the merge train on
   protected `main`.
-- `AskKim/Docs` — the public home for living, non-load-bearing docs and ideas; every assistant may
+- `AskKim/buffy` — the public home for living, non-load-bearing docs and ideas; every assistant may
   edit it directly with its own GitHub tools.
 - `AskKim/Misc` — the public staging shelf for files waiting to land that a chat copies in, checks
   and lands; nothing here lands by itself.
@@ -86,7 +86,7 @@ Build caches are not tracked: `tsconfig.tsbuildinfo` is TypeScript build debris,
 
 - **Repo:** `AskKim/Misc`, public. A chat does not need `Misc` added to its project to read or write
   it through GitHub.
-- **Living docs:** `AskKim/Docs`, public, holds living, non-load-bearing docs and ideas; each
+- **Living docs:** `AskKim/buffy`, public, holds living, non-load-bearing docs and ideas; each
   assistant edits it directly with its own GitHub tools and signs with its own name.
 - **Job staging:** `staging/<job>/` holds one job's files waiting to land; `staging/<job>/MANIFEST.md`
   is the job's manifest. `staging/README.md` states the same rule.
@@ -132,7 +132,7 @@ the checks and lands. If an edit needs a decision, testing or a rewrite, the job
 ### Data-path shelves
 
 - `AskKim/A3-5` — public record of truth; one writer, the merge-train bot.
-- `AskKim/Docs` — public home for living, non-load-bearing docs and ideas; assistants edit it directly.
+- `AskKim/buffy` — public home for living, non-load-bearing docs and ideas; assistants edit it directly.
 - `AskKim/Misc` — public staging shelf for files waiting to land; files copied, tested and landed by a chat.
 - `AskKim/pedigree-private` — private shelf for Kim's records, real herd files and keeper-supplied
   backups.

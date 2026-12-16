@@ -45,16 +45,16 @@ file there (a findings page, a work order, an image) under `staging/<job>/`, wit
 checks and lands them through the merge train. Nothing there lands by itself, and no code or test
 goes there. The full rule is `docs/agent/team/MISC_BRIDGE.md`.
 
-**Living docs and ideas (2026-12-16).** `AskKim/Docs` is a public repo for living, non-load-bearing
+**Living docs and ideas (2026-12-16).** `AskKim/buffy` is a public repo for living, non-load-bearing
 docs: explanations of upcoming modules in Kim's words, vision notes and ideas. Every assistant may
 add and edit pages there with its own GitHub tools, signed with its own name. Living docs and
-ideas go in `AskKim/Docs`; files waiting to land go in `AskKim/Misc` `staging/<job>/`; neither
+ideas go in `AskKim/buffy`; files waiting to land go in `AskKim/Misc` `staging/<job>/`; neither
 belongs in A3-5's load-bearing docs. Rules, findings and decisions stay in A3-5.
 
 The test is one line: "if it matters, it goes to the repo." A finding that exists only in the chat box
 or in an artifact is not durable yet.
 
-The public bridge repo `AskKim/Misc` stages work for a chat to land; living docs and ideas go in `AskKim/Docs`; see [`MISC_BRIDGE.md`](../team/MISC_BRIDGE.md).
+The public bridge repo `AskKim/Misc` stages work for a chat to land; living docs and ideas go in `AskKim/buffy`; see [`MISC_BRIDGE.md`](../team/MISC_BRIDGE.md).
 
 **Recovery logs (2026-12-16).** Each assistant has a recovery log in the public `AskKim/Misc` repo:
 `logs/<your name>/`, one folder each for `bo`, `bea` and `casey`, with up to four weekly files named

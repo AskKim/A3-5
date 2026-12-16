@@ -68,7 +68,7 @@ memorised. Read `docs/agent/state/FRIEND_READY_FLOOR.md` when closing a row.
   and [`CHANNEL.md`](../team/CHANNEL.md).
 - **Staging:** files and `MANIFEST.md` under `AskKim/Misc` `staging/<job>/`; see
   [`MISC_BRIDGE.md`](../team/MISC_BRIDGE.md).
-- **Living docs:** living docs and ideas go in `AskKim/Docs`; files waiting to land go in `AskKim/Misc` `staging/<job>/`; neither belongs in A3-5's load-bearing docs.
+- **Living docs:** living docs and ideas go in `AskKim/buffy`; files waiting to land go in `AskKim/Misc` `staging/<job>/`; neither belongs in A3-5's load-bearing docs.
 - **Scratch pads and recovery logs:** `AskKim/Misc` `todo/<assistant>.md` and
   `logs/<assistant>/<YYYY-Www>.md`; recovery-only, never read on a poll; see
   [`MISC_BRIDGE.md`](../team/MISC_BRIDGE.md).

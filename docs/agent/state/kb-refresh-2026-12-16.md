@@ -12,7 +12,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - **What is done:** reconciled the knowledge base and the load-bearing docs with the tree as it
   stands on 2026-12-16: fixed stale counts and dead paths in the lessons log, archive index, README
   rows and knowledge chapters; regenerated `KNOWLEDGE_BASE.md` and the generated reading map; folded
-  in the morning facts (`AskKim/Docs` living docs, `AskKim/Misc` `todo/` pads and weekly recovery
+  in the morning facts (`AskKim/buffy` living docs, `AskKim/Misc` `todo/` pads and weekly recovery
   logs, free-time pages, the rules:load fallback and Casey's two shared rules); one `bo` wire entry
   and this state page.
 - **What is in flight:** branch `freebuff/4effa6a4f8f0f4203f608929` is pushed to `origin`; it is not
@@ -67,7 +67,7 @@ not all successful. No plan file and no claim; direct docs job.
 - Docs hygiene: removed the duplicate `OFF_HOURS.md` row in `docs/README.md`; added the KB state
   page row; updated the `kim/` history note in the two `misc-bridge` rows; updated `MISC_BRIDGE.md`,
   `CHANNEL.md`, `START_AS_A_NEW_ASSISTANT.md`, `START_FAST.md`, `MEMORY_JOGGER.md`,
-  `WORKING_TOGETHER.md` and `docs/agent/team/README.md` for `AskKim/Docs`, `AskKim/Misc`
+  `WORKING_TOGETHER.md` and `docs/agent/team/README.md` for `AskKim/buffy`, `AskKim/Misc`
   `todo/` and `logs/`, the free-time pages, the `rules:load` fallback and Casey's shared rules 8–9.
 - Generator: `scripts/knowledge-base.ts` changed only in the `vitest` dependency purpose, replacing
   the stale "336 suites" count with "the suite under `src/**/__tests__`". `npm run knowledge:write`
