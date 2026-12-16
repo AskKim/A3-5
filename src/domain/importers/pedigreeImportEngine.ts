@@ -335,10 +335,12 @@ export function normalizeSexLoose(raw: string | undefined, fallback: BiologicalS
 
 export function detectSpeciesFromText(
   rawText: string,
-  fileName: string,
+  _fileName: string,
   fallbackSpecies: string
 ): string {
-  const combined = `${fileName} ${rawText.slice(0, 2500)}`.toLowerCase();
+  // The filename is accepted for existing callers but never read (MESSY-2): a species word
+  // inside a filename, such as "cat" inside "duplicate-tags.csv", must not pick the species.
+  const combined = rawText.slice(0, 2500).toLowerCase();
   for (const preset of PREDEFINED_SPECIES_PRESETS) {
     const pLower = preset.name.toLowerCase();
     if (combined.includes(pLower)) return preset.name;

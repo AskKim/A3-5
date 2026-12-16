@@ -1,0 +1,32 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//The Free Pedigree Project//messy-data-2026-12-16//EN
+BEGIN:VEVENT
+UID:cal-folded-match
+SUMMARY:Bred - Copper Creek Firestorm x Copper Creek Rabbitry 
+ Tansy
+DTSTART;VALUE=DATE:20261220
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-timed-match
+SUMMARY:Bred - Firestorm x Ember Cross
+DTSTART:20261222T143000Z
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-escaped-text
+SUMMARY:Vet visit\, hoof trim\; Dec 20
+DTSTART;VALUE=DATE:20261221
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-bad-date
+SUMMARY:Bred - Firestorm x Tansy
+DTSTART;VALUE=DATE:20261232
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-no-summary
+DTSTART;VALUE=DATE:20261223
+END:VEVENT
+BEGIN:VEVENT
+UID:cal-unclosed
+SUMMARY:Bred - Firestorm x Tansy
+DTSTART;VALUE=DATE:20261224
