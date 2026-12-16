@@ -52,6 +52,7 @@ export type CalendarImportRowStatus =
 /** The plain kind of skip, so a file with no pairings can say why each kind stayed behind. */
 export type CalendarImportSkipKind =
   | 'not-a-pairing'
+  | 'missing-title'
   | 'species-not-settled'
   | 'two-species'
   | 'code-unassigned'
@@ -86,6 +87,8 @@ export interface CalendarImportEventInput {
   summary: string;
   dateIso: string;
   allDay?: boolean;
+  /** Plain reason an entry cannot be read at all (a calendar entry with no title); it still gets a row. */
+  skipReason?: string;
 }
 
 /** The inclusive calendar-day window an import brings into the review. */
@@ -494,6 +497,16 @@ export function matchCalendarEvents(params: {
       status: 'unparsed',
       note: '',
     };
+
+    if (event.skipReason) {
+      rows.push({
+        ...base,
+        status: 'unparsed',
+        skipKind: 'missing-title',
+        note: event.skipReason,
+      });
+      return;
+    }
 
     // The first word may be the verb rather than a code — `Bred - Daisy x Buck` is how a keeper's own
     // calendar reads. A recognised code, when the title has one, still decides the species.
