@@ -94,11 +94,12 @@ Documentation only; no app source, test, budget, ceiling, gate or deploy file ch
   preview host; walked at 390 × 844 and 1280 × 900 in one preview workspace with the Rabbit sample
   herd accepted.
 - No red-first test was needed because no code was fixed. No app test was added or changed.
-- `npm run build` — exit 0; keeper entry `dist/assets/index-DVlyMpdX.js` is **379,522 B**.
-- `npm run audit:docs -- --check` — OK, 3,912 files scanned, 69 README(s), 0 finding(s), exit 0.
+- `npm run build` — exit 0; keeper entry `dist/assets/index-CAZBN0dw.js` is **379,522 B** on the
+  merged tree (same size as fresh main's `index-DVlyMpdX.js`).
+- `npm run audit:docs -- --check` — OK, 3,962 files scanned, 69 README(s), 0 finding(s), exit 0.
 - `npm run verify:gates` — PASS, exit 0.
 - `npm run verify:chunks` — PASS, 108 chunks, 629 static edges, 0 cycles, largest code chunk
-  371 KiB (`index-DVlyMpdX.js`), precache 129 entries / 4389 KiB, boot 25 chunks / 1212 KiB,
+  371 KiB (`index-CAZBN0dw.js`), precache 129 entries / 4389 KiB, boot 25 chunks / 1212 KiB,
   exit 0.
 - `npm run verify:bundle-budget` — PASS in both directions (dev preview base `/A3-5/` and keeper
   base `/`), exit 0.
