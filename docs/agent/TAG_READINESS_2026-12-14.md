@@ -8,13 +8,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ### Last checked against `main` — 2026-12-16
 
 Checked on fresh `origin/main`
-`2f9c2766f2868a010560dbacbab744aca075c795` (`git fetch origin main`, then
+`4ee4778410833003cce04e77c9efb14af67eb380` (`git fetch origin main`, then
 `git rev-parse origin/main`): every commit and state page named below was rechecked on that tip by
-ancestry and presence on `main`. Since the earlier `75aa2570c` check, all six messy-data fixes are
-on `main` (`93e65e2e6` for MESSY-1 and MESSY-6, `7a9b9cde9` for MESSY-4 and `8d7e279a4` for
-MESSY-5, plus `68b4e1574` for MESSY-2 and `091aee692` for MESSY-3 earlier), the live preview was
-walked at build commits `982ac448`, `a6209417` and `8adb18b6`, and the CSV review one-button fix,
-row 6 wording and proof, the fresh-eyes walks and the reconciliations have landed. The newest keeper
+ancestry and presence on `main`. Since the earlier `2f9c2766f` check, the live-proof lines on rows
+1 and 3 landed (`a9a1337d0`, landed `8fac4f5f7`), the 2B lines test fix landed (`1909ebfbe`, test
+files only), and the tag-gates fresh-check report and re-check, the independent review and the
+Casey wire entry landed as docs only. The newest keeper
 size reading in row 11 is at `6da6b5985` (entry `index-ymHARH9j.js`, 378,394 B, built 2026-12-16);
 older readings at `d2f73f963` (`index-BuXpJ-qX.js`, 378,394 B) and `7ff1c8c49`
 (`index-D5HdPG7y.js`, 378,366 B) remain in row 11. PART 2 records these readings; the last full
@@ -425,12 +424,12 @@ with the economics module (`e72752fe8`), like the other money fields.
 
 ```
 git fetch origin +refs/heads/main:refs/remotes/origin/main
-git rev-parse origin/main        # 2f9c2766f2868a010560dbacbab744aca075c795
+git rev-parse origin/main        # 4ee4778410833003cce04e77c9efb14af67eb380
 git merge-base --is-ancestor <sha> origin/main   # exit 0 = on main
 ```
 
-Every sha in this table returned exit 0 on 2026-12-16 at `2f9c2766f`. All 133 backticked commit
-shas cited on this page, all 43 linked state pages and all 9 linked findings pages were also
+Every sha in this table returned exit 0 on 2026-12-16 at `4ee477841`. All 137 backticked commit
+shas cited on this page, all 44 linked state pages and all 9 linked findings pages were also
 rechecked on that tip; every relative link resolves. Older rows
 are kept so the history of each proof stays readable; the newest proof for each row is named in
 PART 1.
