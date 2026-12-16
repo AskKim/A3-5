@@ -94,7 +94,7 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     file: '.github/workflows/cleanup-failed-branches.yml',
     name: 'Cleanup Failed Queue Branches',
     group: 'Repository ops & promotion',
-    humans: 'Weekly dry-run audit and manual cleanup of failed Merge Train (`failed-*`) branches, keeping anything newer than the grace period or with unlanded commits.',
+    humans: 'Scheduled and manual cleanup of Merge Train (`failed-*`) quarantine branches. A branch is deleted ONLY when its tip is proved fully merged into the current `origin/main` (fresh fetch, ancestor check, and no unlanded patch in `git cherry`) and it is older than the grace period. Unmerged branches, the two named protected branches and every other prefix stay. Each run reports a short summary and updates one rolling GitHub issue with the unmerged list.',
   },
   {
     file: '.github/workflows/export_repo_to_md.yml',
