@@ -14,15 +14,16 @@ export interface SpeciesShowsListProps {
   onOpenShowDocumentPreview: (show: ShowEvent, kind: 'entry_form' | 'remark_cards') => void;
   onDeleteShow: (showId: string) => void;
   herdById: Map<string, Animal>;
+  careLogs?: CareLog[];
   onOpenELegLightbox: (lightbox: { imageUrl: string; title: string; subtitle?: string }) => void;
   onOpenAnimal: (animalId: string) => void;
 }
 
 import { useState } from 'react';
 import { Edit3, FileText, Printer, Trash2 } from 'lucide-react';
-import type { Animal, ShowEvent } from '../../domain/models';
+import type { Animal, CareLog, ShowEvent } from '../../domain/models';
 import { formatReadableDate } from '../../domain/models';
-import { mergeEnteredAnimalIdsWithResults } from '../../domain/showResults';
+import { computeAnimalShowSummary, formatLegCount, mergeEnteredAnimalIdsWithResults } from '../../domain/showResults';
 
 /** One plain sentence naming every typed record a show delete would lose, or null when it holds none. */
 export function showDeleteLossMessage(show: ShowEvent): string | null {
@@ -66,6 +67,7 @@ export function SpeciesShowsList({
   onOpenShowDocumentPreview,
   onDeleteShow,
   herdById,
+  careLogs = [],
   onOpenAnimal,
   onOpenELegLightbox,
 }: SpeciesShowsListProps) {
@@ -107,7 +109,7 @@ export function SpeciesShowsList({
                                 <span className="text-sm font-semibold">{s.name}</span>
                                 {totalLegsInShow > 0 && (
                                   <span className="px-1.5 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-mono text-[10px] font-semibold">
-                                    {totalLegsInShow} Leg{totalLegsInShow === 1 ? '' : 's'}
+                                    Show total: {formatLegCount(totalLegsInShow)}
                                   </span>
                                 )}
                                 {totalELegsInShow > 0 && (
@@ -191,6 +193,9 @@ export function SpeciesShowsList({
                                 const animal = herdById.get(animalId);
                                 const res = resultsByAnimal.get(animalId);
                                 if (!animal && !res) return null;
+                                const currentLegs = animal
+                                  ? computeAnimalShowSummary(animal, shows, careLogs).effectiveLegs
+                                  : null;
                                 return (
                                   <div
                                     key={animalId}
@@ -207,6 +212,11 @@ export function SpeciesShowsList({
                                           : 'Unknown Animal'}
                                       </button>
                                       <div className="flex flex-wrap items-center gap-1.5">
+                                        {currentLegs !== null && (
+                                          <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-mono font-semibold text-[10px]">
+                                            {formatLegCount(currentLegs)}
+                                          </span>
+                                        )}
                                         {res?.classPlacement && (
                                           <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-medium text-[10.5px]">
                                             {res.classPlacement}
@@ -222,7 +232,7 @@ export function SpeciesShowsList({
                                         ))}
                                         {(res?.legsEarned ?? 0) > 0 && (
                                           <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] font-mono font-semibold text-[10px]">
-                                            +{res!.legsEarned} Leg{res!.legsEarned === 1 ? '' : 's'}
+                                            +{formatLegCount(res!.legsEarned)}
                                           </span>
                                         )}
                                         {(res?.pointsEarned ?? 0) > 0 && (

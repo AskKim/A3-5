@@ -40,7 +40,8 @@ import {
 import { describeDocumentDepth, resolveDocumentPedigreeDepth } from './pedigreeDepthRules';
 import { resolvePedigreePrintTheme } from './pedigreePrintStyles';
 import { buildAnimalProfileDeepLink, renderQrSvg } from './qrCode';
-import { computeAnimalShowSummary } from './showResults';
+import { computeAnimalShowSummary, formatLegCount } from './showResults';
+import { formatGrandChampionNumber } from './grandChampionLabel';
 import type { PedigreePrintOptions } from './syncAndExports';
 import {
   AnimalWoolSummary,
@@ -170,8 +171,10 @@ export function generateShareablePedigreeCardHtml(
         : '';
     const honors = [
       a.registrationNumber ? `Reg ${escapeSafeHtml(a.registrationNumber)}` : '',
-      a.grandChampionNumber ? `GC ${escapeSafeHtml(a.grandChampionNumber)}` : '',
-      ancLegs > 0 ? `${ancLegs} Leg${ancLegs === 1 ? '' : 's'}` : '',
+      formatGrandChampionNumber(a.grandChampionNumber)
+        ? escapeSafeHtml(formatGrandChampionNumber(a.grandChampionNumber))
+        : '',
+      ancLegs > 0 ? escapeSafeHtml(formatLegCount(ancLegs)) : '',
       ancShow?.awardsSummaryText ? escapeSafeHtml(ancShow.awardsSummaryText) : '',
       !compact && ancWoolCompact ? escapeSafeHtml(ancWoolCompact) : '',
     ].filter(Boolean);
@@ -230,13 +233,13 @@ export function generateShareablePedigreeCardHtml(
     options?.shows ?? [],
     options?.careLogs ?? []
   );
-  if (subject.grandChampionNumber) {
-    badges.push(`<span class="badge accent">GC: ${escapeSafeHtml(subject.grandChampionNumber)}</span>`);
+  if (formatGrandChampionNumber(subject.grandChampionNumber)) {
+    badges.push(
+      `<span class="badge accent">${escapeSafeHtml(formatGrandChampionNumber(subject.grandChampionNumber))}</span>`
+    );
   }
   if (subjShow.effectiveLegs > 0) {
-    badges.push(
-      `<span class="badge accent">${subjShow.effectiveLegs} ${subjShow.effectiveLegs === 1 ? 'Leg' : 'Legs'}</span>`
-    );
+    badges.push(`<span class="badge accent">${escapeSafeHtml(formatLegCount(subjShow.effectiveLegs))}</span>`);
   }
   if (subjShow.gcProgress.isEligible) {
     badges.push('<span class="badge accent">GC Eligible</span>');
@@ -245,7 +248,7 @@ export function generateShareablePedigreeCardHtml(
     subjShow.effectiveLegs === 0 &&
     !subjShow.gcProgress.isGrandChampion
   ) {
-    badges.push(`<span class="badge accent">0/${subjShow.gcProgress.legsTarget} legs</span>`);
+    badges.push(`<span class="badge accent">${escapeSafeHtml(formatLegCount(subjShow.effectiveLegs))}</span>`);
   }
   if (subjShow.awardsSummaryText) {
     badges.push(`<span class="badge accent">${escapeSafeHtml(subjShow.awardsSummaryText)}</span>`);

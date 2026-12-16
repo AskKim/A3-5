@@ -166,13 +166,13 @@ describe('the subject line carries the animal\'s own GC number', () => {
       />
     );
     const line = view.container.querySelector('.text-\\[11px\\].font-mono')?.textContent ?? '';
-    expect(line).toBe('GC: NZR-307');
+    expect(line).toBe('GC-NZR-307');
     cleanup();
   });
 
   it('adds no row at all when the animal has no GC number', () => {
     const plain = renderScreen();
-    expect(plain.container.textContent ?? '').not.toContain('GC: ');
+    expect(plain.container.textContent ?? '').not.toContain('GC-NZR-307');
     cleanup();
   });
 });

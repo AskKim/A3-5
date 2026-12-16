@@ -39,6 +39,7 @@ import {
 } from '../domain/models';
 import {
   computeAnimalShowSummary,
+  formatLegCount,
   MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT,
   type AnimalELegVaultItem,
 } from '../domain/showResults';
@@ -395,7 +396,7 @@ export function ELegsScreen({
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="px-1.5 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-mono text-[10px] font-semibold">
-                      {row.effectiveLegs}/{row.legsTarget} legs
+                      {formatLegCount(row.effectiveLegs)}
                     </span>
                     <button
                       type="button"

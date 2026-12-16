@@ -64,6 +64,7 @@ import {
 } from '../grandChampionLabel';
 import {
   computeAnimalShowSummary,
+  formatLegCount,
 } from '../showResults';
 import type {
   PedigreePrintOrientation,
@@ -195,7 +196,11 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
     (subjShow.effectiveLegs > 0 || subjShow.showsEntered > 0 || subjectHonors.grandChampionNumber) &&
     subjectHonors.legsField
   ) {
-    subjectFields.push(subjectHonors.legsField);
+    const honorWithLegs =
+      subjShow.effectiveLegs > 0 && !subjectHonors.legsLabel.includes(formatLegCount(subjShow.effectiveLegs))
+        ? `${subjectHonors.legsLabel} · ${formatLegCount(subjShow.effectiveLegs)}`
+        : subjectHonors.legsLabel;
+    subjectFields.push(`Legs / GC: ${honorWithLegs}`);
   }
   if (subjShow.awardsSummaryText) {
     subjectFields.push(`Show Wins: ${subjShow.awardsSummaryText}`);
@@ -858,10 +863,8 @@ function renderPedigreeAncestorTable(
       const ancLegs = ancShowSummary ? ancShowSummary.effectiveLegs : animal.legsCount;
       const regParts = [
         animal.registrationNumber ? `Reg: ${animal.registrationNumber}` : '',
-        animal.grandChampionNumber
-          ? `GC: ${formatGrandChampionNumber(animal.grandChampionNumber)}`
-          : '',
-        ancLegs > 0 ? `Legs: ${ancLegs}` : '',
+        formatGrandChampionNumber(animal.grandChampionNumber),
+        ancLegs > 0 ? formatLegCount(ancLegs) : '',
         ancShowSummary?.awardsSummaryText ? ancShowSummary.awardsSummaryText : '',
       ].filter(Boolean);
       const ancWool = woolSummaryByAnimalId.get(animal.id);
