@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 01:50 CST — bo
+
+- Did: Finished idle job 23 (no copy or code changed): walked the production keeper build at 390 × 844 and 1280 × 900 in one seeded Rabbit workspace and recorded 23 keeper-facing pairs where one thing has two names (9 harmless, 14 misleading), grouped as same action, same field and same object named two ways, each with exact words, screen/control, source file and line, and the open choice for Kim; 34 screenshots.
+- Ref: Findings page docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-16.md; state page docs/agent/state/one-thing-two-names-2026-12-16.md; screenshots docs/agent/state/one-thing-two-names-2026-12-16/ (34 PNGs); docs/README.md rows; branch job-23-one-thing-two-names cut from red origin/main 90ff630dd (CI run 49615610669 job Test, Typecheck & Build failed; Deploy to GitHub Pages run 49616069891 job build failed); verify:agent-doc-links PASS (1671 links, 318 files, 215 fragments); verify:gates PASS; branch pushed, not landed.
+- Do not repeat: No copy or code change; every wording choice is Kim's and left open. Do not land through the Merge Train until origin/main is green; the worst three are Archived/Retired/Cull, Weight decimal lbs vs lbs/oz, and Kindling/Litter/Kits/Offspring.
+
 ### 2026-12-15 11:59 CST — bo
 
 - Did: docs: added the one-place Recap rule page docs/agent/rules/RECAP.md and pointed the reading map, the new-assistant starter, the team README and the docs indexes at it and RECAP_TEMPLATE.md
