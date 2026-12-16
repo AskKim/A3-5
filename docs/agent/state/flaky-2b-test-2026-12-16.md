@@ -60,6 +60,17 @@ Changed only `src/components/__tests__/hubImportsPanel.render.test.tsx`:
 | Full suite (`npx vitest run`) | **764 files passed, 8,306 tests passed**, 242.66 s, exit 0 |
 | `npx tsc --noEmit` | exit 0 |
 
+### Independent review — 2026-12-16
+
+Reviewed fresh `origin/main` `1909ebfbe` read-only on code. Checked commit `2d2a2ee75` and merge `1909ebfbe` against its first parent: both show the same five files and `+144 / -3`; the merge adds no other code change.
+
+- **Own-file wait:** the two 2B assertions moved from synchronous checks to `waitFor` with the same `queryByText` null matchers. The file has no `setTimeout`, `setInterval`, `sleep`, timeout option, delay or timer advance. No assertion was removed or weakened. The test still checks the own-file badge, no `External Platform Importer` heading, no other-programs summary and no `one press` wording.
+- **Other-program test:** it finds the 2B HerdBoss input (`accept=".zip,.csv,.tsv,.json"`), stages `other-program.csv` with `Name,Species\nClover,Rabbit\n`, waits for `Remove other-program.csv`, then checks the `External Platform Importer` heading, the 2B heading and the 2B description are shown, and the own-file badge is absent. It proves the lines are shown for another program's CSV.
+- **Runs on fresh `origin/main` `1909ebfbe`:** `hubImportsPanel.render.test.tsx` alone, 5 runs: **5 passed, 0 failed**. CSV/importer set once: **52 files passed, 581 tests passed**.
+- **Finding:** nothing is off. The fix is test-only, and the added wait tests the 2B lines themselves.
+
+This review added only this section. No code, test, README, verdict or `TAG_READINESS` changed; no wire entry was signed.
+
 ### Files touched and scope
 
 This page, the test file `src/components/__tests__/hubImportsPanel.render.test.tsx`, the two README index rows, and the generated `KNOWLEDGE_BASE.md` test line count (`214,680` → `214,741` lines). No app code changed. `docs/agent/known-red-tests.json` stays empty. `docs/agent/TAG_READINESS_2026-12-14.md` was not edited and no verdict was changed. No wire entry was signed.
