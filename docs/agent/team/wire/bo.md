@@ -30,6 +30,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: chat freebuff/ca976624c5d058d4a781f9d8 on top of ac0508649.
 - Do not repeat: Do not re-add capitalized +1 Leg / +2 Legs / 3 Legs expectations; the 2026-12-16 display-owner decision fixed one lowercase form. Never list these in known-red-tests or raise thresholds.
 
+### 2026-12-16 07:01 CST — bo
+
+- Did: Replaced lesson 8 in docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md with the new lesson 'Results go to the wire through a chat; prose goes in the chat box, for free.' and removed the old recovery-keys lesson with no pointer line kept; updated Last-Edited Timestamp to 2026-12-16 and the opening lines to say lesson 8 was replaced on 2026-12-16. Docs only: no code, test, screen copy, scorecard, deploy, budget, ceiling, keep-off list, AskKim/Pedigree, master prompt or docs/decisions/decisions.json change.
+- Ref: Commit on branch docs/lesson-8-wire-chatbox-2026-12-16 cut from origin/main ac0508649; checks on the branch tree: verify:agent-doc-links, verify:agent-config, audit:docs -- --check, verify:gates, verify:wire-index PASS.
+- Do not repeat: Do not put the old recovery-keys lesson back or add a pointer to it in the lessons file; it lives in the decision log, owned by another chat. Prose and commentary go in the Dev chat box artifact; durable results go to the wire.
+
 ### 2026-12-16 06:19 CST — bo
 
 - Did: Recorded Kim's 2026-12-16 data dictionary decisions on branch docs/data-dictionary-2026-12-16: added 9 decision rows to docs/decisions/decisions.json (SEAM-11-1 legs and SEAM-11-2 Grand Champion number owned by herd; 7 former orphan rows assigned to the module that owns their table: shell for the five SpeciesProfile.crossbreed rows, herd for Animal.weanedDateIso, breeding for LitterWeightMilestone.notes), updated docs/agent/findings/DATA_DICTIONARY_2026-12-16.md and its README row (0 NONE rows now, earlier 7; 8 removal candidates kept; _rev/deletedAtIso/import fields recorded internal, not keeper data; lastBackupMeta accepting loses or invents nothing while stripRestoredBackupBookkeeping clears it and writes fresh lastRestoreMeta; defect DD-RESTORE-1 names the 7 stored fields / 13 restore omissions and says ARBA registration and Grand Champion numbers must never be dropped; corrected earlier brief 412 to 410 no-CSV and six to 28 non-SQLite/never-written), and refreshed IDLE_WORK job 29 proof plus generated KNOWLEDGE_BASE.md and AGENT_READING_MAP.md.
