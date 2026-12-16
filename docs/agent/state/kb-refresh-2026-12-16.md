@@ -16,7 +16,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   logs, free-time pages, the rules:load fallback and Casey's two shared rules); one `bo` wire entry
   and this state page.
 - **What is in flight:** branch `freebuff/4effa6a4f8f0f4203f608929` merged fresh `origin/main`
-  `d2f73f963` and resolved the `docs/README.md` row conflict (after earlier `bo.md`/`wire/INDEX.md`
+  `893274294` and resolved the `docs/agent/rules/WORKING_TOGETHER.md` conflict keeping main's new rule
+  8 and our rules 9–10 (after earlier `docs/README.md`, `MEMORY_JOGGER.md` and `bo.md`/`wire/INDEX.md`
   conflicts were resolved keeping both sides); it is queued through the Merge Train.
 - **What waits on whom:** the Merge Train landing. Nothing waits on Kim. The daily-limit findings
   page exists only on the unlanded branch `docs/daily-model-limit-2026-12-16` (`8940c4225`), and no
@@ -35,7 +36,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 2 — FOR AI / DEVELOPERS
 
 **Branch and base.** `freebuff/4effa6a4f8f0f4203f608929`, based on fresh `origin/main` fetched
-2026-12-16 and merged fresh `origin/main` `d2f73f963`. The docs repo rename to `AskKim/buffy` is in
+2026-12-16 and merged fresh `origin/main` `893274294`. The docs repo rename to `AskKim/buffy` is in
 commit `a1df5e1c0`. The first queue attempt (`queue-1797438636762-bfe9dd1`) was quarantined on
 conflicts in `docs/README.md` and `docs/agent/MEMORY_JOGGER.md`; those conflicts are resolved on
 this merged tree and the branch is queued through the Merge Train. No plan file and no claim; direct
@@ -66,13 +67,13 @@ docs job.
 - Archive paths: the old `docs/agent/...` paths in `docs/archive/README.md` were changed to their
   current folders (`reports/`, `rules/`, and `state/` where unchanged).
 - Rename: every written docs repo path in the touched pages and rows, the state page, the LANDED
-  bullet and the existing `bo` wire entry now reads `AskKim/buffy`; no old name remains in tracked
-  files.
+  bullet and the existing `bo` wire entry now reads `AskKim/buffy`; no old name remains in the
+  files this job touched.
 - Docs hygiene: removed the duplicate `OFF_HOURS.md` row in `docs/README.md`; added the KB state
   page row; updated the `kim/` history note in the two `misc-bridge` rows; updated `MISC_BRIDGE.md`,
   `CHANNEL.md`, `START_AS_A_NEW_ASSISTANT.md`, `START_FAST.md`, `MEMORY_JOGGER.md`,
   `WORKING_TOGETHER.md` and `docs/agent/team/README.md` for `AskKim/buffy`, `AskKim/Misc`
-  `todo/` and `logs/`, the free-time pages, the `rules:load` fallback and Casey's shared rules 8–9.
+  `todo/` and `logs/`, the free-time pages, the `rules:load` fallback and Casey's shared rules 9–10.
 - Generator: `scripts/knowledge-base.ts` changed only in the `vitest` dependency purpose, replacing
   the stale "336 suites" count with "the suite under `src/**/__tests__`". `npm run knowledge:write`
   wrote 1791 lines, 10 chapters and 105 decisions. `npm run regen:agent-config` wrote the one stale
