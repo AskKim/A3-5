@@ -30,6 +30,7 @@ import {
   calendarImportDayIso,
   calendarTitleBreedingStatus,
   isCalendarImportDateInWindow,
+  isCalendarImportDateUnreadable,
   normalizeAnimalQueryKey,
   type CalendarImportDateWindow,
   type CalendarImportRow,
@@ -136,7 +137,12 @@ export function resolveCalendarImportPlan(params: {
     const skip = (reason: string) =>
       plan.skipped.push({ eventId: row.eventId, summary: row.summary, reason });
 
-    if (params.dateWindow && !isCalendarImportDateInWindow(row.dateIso, params.dateWindow)) {
+    if (isCalendarImportDateUnreadable(row.dateIso)) {
+      skip('The date in this entry could not be read, so there is no bred date to save.');
+      continue;
+    }
+    const entryDateIso = calendarImportDayIso(row.dateIso);
+    if (params.dateWindow && !isCalendarImportDateInWindow(entryDateIso, params.dateWindow)) {
       skip('Outside the selected date window.');
       continue;
     }
@@ -152,7 +158,6 @@ export function resolveCalendarImportPlan(params: {
       );
       continue;
     }
-    const entryDateIso = calendarImportDayIso(row.dateIso);
     if (!entryDateIso) {
       skip('The entry carries no date, so there is no bred date to save.');
       continue;
