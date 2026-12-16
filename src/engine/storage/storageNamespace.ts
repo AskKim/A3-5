@@ -19,8 +19,7 @@ export interface StorageNamespaceOptions {
 }
 
 function readRuntimeBaseUrl(): string {
-  const metaEnv = (import.meta as unknown as { env?: { BASE_URL?: unknown } })?.env;
-  return typeof metaEnv?.BASE_URL === 'string' ? metaEnv.BASE_URL : '/';
+  return import.meta.env.BASE_URL || '/';
 }
 
 export function normalizeBaseUrlSlug(rawBaseUrl?: string): string {
