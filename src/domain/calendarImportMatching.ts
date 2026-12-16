@@ -148,13 +148,33 @@ export function calendarImportDateWindowPreset(
   };
 }
 
+/** The calendar-day part of an ISO date or date-time (`YYYY-MM-DD`); the input when no day can be read. */
+export function calendarImportDateDay(dateIso: string): string {
+  const trimmed = dateIso.trim();
+  return /^(\d{4}-\d{2}-\d{2})(?:T|$)/.exec(trimmed)?.[1] ?? trimmed;
+}
+
+/** True when a non-empty date is not a real calendar day. */
+export function isCalendarImportDateUnreadable(dateIso: string): boolean {
+  const trimmed = dateIso.trim();
+  if (!trimmed) return false;
+  return parseIsoDateParts(calendarImportDateDay(trimmed)) === null;
+}
+
+/** Counts entries that carry a non-empty date that is not a real calendar day. */
+export function countCalendarImportEventsWithUnreadableDate(
+  events: readonly CalendarImportEventInput[]
+): number {
+  return events.filter((event) => isCalendarImportDateUnreadable(event.dateIso)).length;
+}
+
 /** True only for a valid dated entry inside both inclusive window edges. */
 export function isCalendarImportDateInWindow(
   dateIso: string,
   dateWindow: CalendarImportDateWindow
 ): boolean {
   // Fetched Google entries and timed .ics events carry an ISO date-time; the window is by day.
-  const dayIso = /^(\d{4}-\d{2}-\d{2})(?:T|$)/.exec(dateIso)?.[1] ?? dateIso;
+  const dayIso = calendarImportDateDay(dateIso);
   if (!parseIsoDateParts(dayIso)) return false;
   if (dateWindow.fromIso && dayIso < dateWindow.fromIso) return false;
   if (dateWindow.toIso && dayIso > dateWindow.toIso) return false;
@@ -482,7 +502,7 @@ export function matchCalendarEvents(params: {
     const base: CalendarImportRow = {
       eventId: event.eventId || `event-${index}`,
       summary: event.summary,
-      dateIso: event.dateIso,
+      dateIso: calendarImportDateDay(event.dateIso),
       dateKind: calendarTitleDateKind(event.summary),
       allDay: Boolean(event.allDay),
       speciesCode: '',

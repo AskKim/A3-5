@@ -27,8 +27,10 @@
 import type { Animal, BreedingStatus, SpeciesProfile } from './models';
 import { addDaysIso, resolveSpeciesProfile } from './models';
 import {
+  calendarImportDateDay,
   calendarTitleBreedingStatus,
   isCalendarImportDateInWindow,
+  isCalendarImportDateUnreadable,
   normalizeAnimalQueryKey,
   type CalendarImportDateWindow,
   type CalendarImportRow,
@@ -135,7 +137,12 @@ export function resolveCalendarImportPlan(params: {
     const skip = (reason: string) =>
       plan.skipped.push({ eventId: row.eventId, summary: row.summary, reason });
 
-    if (params.dateWindow && !isCalendarImportDateInWindow(row.dateIso, params.dateWindow)) {
+    if (isCalendarImportDateUnreadable(row.dateIso)) {
+      skip('The date in this entry could not be read, so there is no bred date to save.');
+      continue;
+    }
+    const dateIso = calendarImportDateDay(row.dateIso);
+    if (params.dateWindow && !isCalendarImportDateInWindow(dateIso, params.dateWindow)) {
       skip('Outside the selected date window.');
       continue;
     }
@@ -151,7 +158,7 @@ export function resolveCalendarImportPlan(params: {
       );
       continue;
     }
-    if (!row.dateIso) {
+    if (!dateIso) {
       skip('The entry carries no date, so there is no bred date to save.');
       continue;
     }
@@ -203,12 +210,12 @@ export function resolveCalendarImportPlan(params: {
       params.speciesProfiles ?? []
     ).gestationDays;
     const bredDateIso =
-      row.dateKind === 'due' ? addDaysIso(row.dateIso, -gestationDays) : row.dateIso;
+      row.dateKind === 'due' ? addDaysIso(dateIso, -gestationDays) : dateIso;
 
     plan.pairings.push({
       eventId: row.eventId,
       speciesName: row.speciesName,
-      entryDateIso: row.dateIso,
+      entryDateIso: dateIso,
       dateKind: row.dateKind,
       bredDateIso,
       status: calendarTitleBreedingStatus(row.summary),

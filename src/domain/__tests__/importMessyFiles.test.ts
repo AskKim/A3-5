@@ -280,6 +280,33 @@ describe('a messy sample file whose name hides a species word (MESSY-2)', () => 
   });
 });
 
+describe('a messy sample file with two untagged animals of one name (MESSY-1)', () => {
+  const messyDir = path.join(process.cwd(), 'docs/fixtures/import-samples/messy-2026-12-16');
+  const sameNameCsv = fs.readFileSync(path.join(messyDir, 'same-name-no-tag.csv'));
+
+  it('MESSY-1 keeps both untagged Echo rows as two animals and counts both', () => {
+    const preview = UniversalPedigreeImporter.parse(
+      [{ fileName: 'same-name-no-tag.csv', bytes: new Uint8Array(sameNameCsv) }],
+      makeEmptySnapshot(),
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+
+    expect(preview.animals).toHaveLength(2);
+    expect(preview.animals.map((animal) => animal.name)).toEqual(['Echo', 'Echo']);
+    expect(new Set(preview.animals.map((animal) => animal.id)).size).toBe(2);
+    expect(preview.animals.map((animal) => animal.notes)).toEqual([
+      'First invented Echo with no tag',
+      'Second invented Echo with no tag',
+    ]);
+    expect(preview.animals.map((animal) => animal.birthDateIso)).toEqual([
+      '2023-06-01',
+      '2023-07-02',
+    ]);
+    expect(preview.matchedExistingAnimalsCount).toBe(0);
+    expect(preview.diagnostics[0]).toMatchObject({ rowCount: 2, animalsRead: 2 });
+  });
+});
+
 describe('a photo comes back whole', () => {
   const digest = (dataUrl: string): string =>
     createHash('sha256').update(Buffer.from(dataUrl.split(',')[1], 'base64')).digest('hex');
