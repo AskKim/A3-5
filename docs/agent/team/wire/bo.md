@@ -24,11 +24,19 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: commit a88db34c4 on branch walk/screen-reader-flow-2026-12-16 stacked on 481f9fb49 and 664e38922; base origin/main d4e760e19; landing merges newest origin/main before the Merge Train; no prompts, scorecard, deploy, budget, ceiling, keep-off list or AskKim/Pedigree file touched.
 - Do not repeat: Do not re-open SR-1 to SR-7 wording decisions; SR-4 is the weight field per AR ruling, so the Breed combobox/toggle split stays outside SR-4 and open; keep the custom Birth Date field names one per field with no doubled labels.
 
+
 ### 2026-12-16 05:24 CST — bo
 
 - Did: Fixed red main 512ed119d: the three failing tests in componentsBindingResiduals.test.tsx > useHubBackupActions restore commit arms were a stale fixture, not code. Commit c0243aa70 added Active/Archived counts to the restore note in useHubBackupActions.ts but the test fixture behind an as-unknown cast had only animalCount, so pending.inspection.activeAnimalCount.toLocaleString() threw; added activeAnimalCount: 2 and archivedAnimalCount: 0 to the fixture, regenerated KNOWLEDGE_BASE.md, focused file 74/74 pass, full verify:test-baseline PASS (8257 tests, none failed), verify:gates PASS, audit:docs/verify:agent-config/verify:agent-doc-links/verify:human-register PASS.
 - Ref: Branch fix/main-red-512ed119 cut from origin/main 5083bc545; only the test fixture and regenerated KNOWLEDGE_BASE.md changed; no test assertion, gate, budget or ceiling changed.
 - Do not repeat: No open item; know that PreRestoreArchiveInspection fixtures behind casts hide new required fields.
+
+
+### 2026-12-16 05:06 CST — bo
+
+- Did: Fixed OFFLINE-1 on Settings: with the network cut, Check for update no longer says 'up to date · checked just now'. The build stamp now has an offline state that makes no build.json request and trusts no cached manifest when navigator.onLine is false, and shows 'Could not check while offline. The app is using the copy already installed. Connect to the internet and check again.' Online the same Check for update still shows up to date and checked just now for a real network answer. Red-first test in src/components/__tests__/adminBuildStamp.updateCheck.test.tsx failed on the old words (expected 'Could not check while offline.', received '... · up to date') and passes with 27 focused tests. Browser look at 390x844 and 1280x900 online and offline: four screenshots and browser-check.json under docs/agent/state/update-check-offline-words-2026-12-16/. tsc, verify:gates, audit:docs, verify:bundle-budget and verify:reflow-browser all pass.
+- Ref: commit 23a89fa5e and eb1a365d1 on branch freebuff/da136aa1002d21a636675e70 from fresh origin/main 512ed119d; state page docs/agent/state/update-check-offline-words-2026-12-16.md, screenshots docs/agent/state/update-check-offline-words-2026-12-16/, docs/README.md row; no ceiling, budget, gate, prompt, scorecard, deploy file or keep-off list changed.
+- Do not repeat: Do not let the build stamp claim up to date or checked just now while navigator.onLine is false, and do not make a build.json request offline; OFFLINE-2 (Startup Recovery Guard offline way out) and OFFLINE-3 (Install app offline gives no words) stay open and are not fixed here.
 
 ### 2026-12-16 05:00 CST — bo
 
