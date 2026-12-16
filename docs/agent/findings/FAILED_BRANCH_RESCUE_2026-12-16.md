@@ -57,6 +57,8 @@ check); the patch no longer applies to current main, and redoing it needs a deci
 refusals belong now. The other two carry the same work plus only scratch `out/` screenshots and a
 deleted plan file.
 
+**Waiting on Bo and Bea:** the 3 `Needs a call` branches wait on Bo and Bea: `failed-1797117143000-baf844964` adds one shared due-date check for every due date (refuses a due date before a recorded kindling and a missing breeding date in the kindling and breeding dialogs) — smallest question: should main adopt that shared due-date check?; `failed-1797117374000-a75228519` carries the same check plus two scratch `out/` screenshots and a note that the kindling dialog stays open and some fields could not be reached — smallest question: do you want the check, and is the open dialog with unreachable fields a defect to fix?; `failed-1797117766000-a75228519` carries the same check plus two plan lines recording the ultrasound due-date sentence at both widths — smallest question: do you want the check, and should the ultrasound due-date sentence be recorded in the walk plan?
+
 **No branch was deleted, renamed or pruned by this job. The cleanup workflow was not run by this
 job.** `.github/workflows/cleanup-failed-branches.yml`, the cleanup scripts, the never-delete rule
 pages and `decision-quarantine-branch-pile` were not edited by this job.
