@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 06:38 CST — bo
+
+- Did: Added decision row 2026-12-16-recovery-keys-are-core-identity to docs/decisions/decisions.json (row 94, level rule, active) for Kim's ruling that lesson 8 of docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md belongs in the decision lock log: ARBA registration number and Grand Champion number are core identity for a rabbit on the same level as the name; the registration number is a recovery key that lets ARBA find a lost pedigree months later and can sometimes find a Grand Champion number; neither field may belong to a module a keeper can hide or be dropped by backup, export, restore or migration; hiding one removes only the row on screen, never the stored value; any future change that moves either field needs proof that every one of those paths still carries it. Points at lesson 8 and records the 2026-12-16 data dictionary finding (registrationNumber in animals.registration_number and grandChampionNumber in animals.grand_champion_number, both owned by the active herd module and carried by backup, restore and CSV). Also Part 1 landed branch docs/lessons-enforced-2026-12-16 at 4cd1bee0c through the Merge Train as c270fb31d after merging origin/main 9a01f1888 and keeping both sides of the docs/README.md, wire/bo.md and wire/INDEX.md conflicts.
+- Ref: Landed Part 1 at c270fb31d and logged decision row 2026-12-16-recovery-keys-are-core-identity; docs only, no code, prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree changed.
+- Do not repeat: Do not move registrationNumber or grandChampionNumber into a hideable module or let backup, export, restore or migration drop them; hiding one may remove only the on-screen row; any future move of either field needs proof that every path still carries both.
+
 ### 2026-12-16 06:17 CST — bo
 
 - Did: Cleared red main at 81c95cd02: updated the two stale tierA editor tests to the SR-3 accessible name 'Save this rabbit' and re-pinned the App.tsx boot-entry lock hash after the SR aria-label edit; regenerated KNOWLEDGE_BASE.md.
