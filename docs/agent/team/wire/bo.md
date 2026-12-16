@@ -18,17 +18,29 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 08:09 CST — bo
+
+- Did: Refreshed docs/agent/rules/START_AS_A_NEW_ASSISTANT.md on fresh origin/main a2bed0189: the hard-rules roster now names seven wire authors — six people bea, bo, terry, jamie, frank and casey plus chats, a wire author that is not a person — and the ask line names the six people only; the poll paragraph now matches lesson 11 (jogger, wake card, wire, ask line, STATE_OF_PLAY, newest RULINGS, and the state pages for queue, idle and floor work); the lessons paragraph names docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md as one of two logs, records the 2026-12-16 lesson 8 replacement and lesson 11 addition, and says Bea's docs/agent/LESSONS_BEA_2026-12-13.md is not in the repo tree; fixed the wire-and-ask one-file wording and the ask reading-order line.
+- Ref: Branch docs/start-page-refresh-2026-12-16 merged fresh origin/main a2bed0189; docs only; LANDED.md line; no code, test, prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree changed.
+- Do not repeat: Do not put lesson 10 on the start page until it is on main; Bea's lessons log is still absent. Checks on the merged tree: verify:agent-doc-links, verify:agent-config, audit:docs -- --check, verify:gates and verify:wire-index PASS.
+
+### 2026-12-16 07:51 CST — bo
+
+- Did: Added the shared working rules in docs/agent/rules/WORKING_TOGETHER.md: seven rules with the reason for each (reads are your own job; pre-staging; WO: for pre-staged batches in AskKim/Misc staging/<job>/; wire results and Dev chat-box prose; wake email; the exact poll list; binds bea, casey, bo and future assistants), one pointer line each in docs/agent/MEMORY_JOGGER.md and docs/agent/rules/START_AS_A_NEW_ASSISTANT.md, and docs/README.md rows for the rule page and state page docs/agent/state/shared-working-rules-2026-12-16.md; lessons 10 and 11 were read from their branches because fresh main has only lessons 1-9.
+- Ref: Branch docs/shared-working-rules-2026-12-16 on fresh origin/main b82d8f957; verify:agent-doc-links PASS, verify:agent-config PASS, audit:docs -- --check 0 findings, verify:knowledge-base PASS, verify:gates PASS, verify:wire-index PASS; docs only, no code, prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree changed.
+- Do not repeat: Shared rules live in WORKING_TOGETHER.md and the jogger and start page point to it only; the landing waits on the Merge Train and a fresh merge of origin/main.
+
 ### 2026-12-16 07:37 CST — bo
 
 - Did: Second look on DD-RESTORE-1: confirmed all 7 parsed fields are assigned into the snapshot and the 4 keeper fields land in restored workspaces, while lastBackupMeta, lastRestoreMeta and backupReminderSnoozedUntilMs remain cleared or replaced by stripRestoredBackupBookkeeping; JSON, ZIP, OPFS vault, rolling, cold-store and SQLite restore paths checked; export writes every restored field; ARBA registration and Grand Champion numbers checked through backup, export, restore, schema/species migration and CSV with runtime spot-checks; reverting the parser made all 7 red-first tests fail (7 failed / 1 passed); merged fresh origin/main 88b3ee713 and verify:test-baseline passed 8277 tests with no failures; found one missed key, lastBackupMeta.contentFingerprint, fixed in commit 1cf75ff61 with a red-first test that failed expected undefined to be content-fp-dd-restore-1.
 - Ref: Commit 1cf75ff61 on top of merge 147ab59a2 (origin/main 88b3ee713); docs updated in DATA_DICTIONARY_2026-12-16.md and docs/agent/state/dd-restore-1-2026-12-16.md; latest focused tests 65 passed, tsc clean; no schema, stored shape, budget, ceiling or protected file changed.
 - Do not repeat: Keep stripRestoredBackupBookkeeping clearing lastBackupMeta, lastRestoreMeta and backupReminderSnoozedUntilMs on every replace restore, including contentFingerprint inside lastBackupMeta; the reader accepts those keys so parsing keeps the stored shape, and a real restore still writes fresh restore meta.
 
-### 2026-12-16 08:09 CST — bo
+### 2026-12-16 07:26 CST — bo
 
-- Did: Refreshed docs/agent/rules/START_AS_A_NEW_ASSISTANT.md on fresh origin/main a2bed0189: the hard-rules roster now names seven wire authors — six people bea, bo, terry, jamie, frank and casey plus chats, a wire author that is not a person — and the ask line names the six people only; the poll paragraph now matches lesson 11 (jogger, wake card, wire, ask line, STATE_OF_PLAY, newest RULINGS, and the state pages for queue, idle and floor work); the lessons paragraph names docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md as one of two logs, records the 2026-12-16 lesson 8 replacement and lesson 11 addition, and says Bea's docs/agent/LESSONS_BEA_2026-12-13.md is not in the repo tree; fixed the wire-and-ask one-file wording and the ask reading-order line.
-- Ref: Branch docs/start-page-refresh-2026-12-16 merged fresh origin/main a2bed0189; docs only; LANDED.md line; no code, test, prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree changed.
-- Do not repeat: Do not put lesson 10 on the start page until it is on main; Bea's lessons log is still absent. Checks on the merged tree: verify:agent-doc-links, verify:agent-config, audit:docs -- --check, verify:gates and verify:wire-index PASS.
+- Did: Added lesson 11 'The files that go stale while I sleep are read at every poll.' at the end of docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md after lesson 9 (poll-time reading list: MEMORY_JOGGER, own wake card, wire INDEX and own wire file, ask INDEX, STATE_OF_PLAY, newest RULINGS_*.md; plus REMAINING_WORK and IDLE_WORK when looking for work and FRIEND_READY_FLOOR when closing a row) and set Last-Edited Timestamp to 2026-12-16; lesson 10 is not yet on main.
+- Ref: Branch docs/lesson-11-poll-files-2026-12-16 from fresh origin/main ac0508649; lesson 11 name only paths that exist on the fresh tree; checks on the branch: verify:agent-doc-links PASS, verify:agent-config PASS, audit:docs -- --check 0 findings, verify:gates PASS, knowledge:write no change; no other file changed.
+- Do not repeat: Lesson 11 is read at the start of each polling cycle or wake, not every turn; landing waits for a fresh origin/main tip whose checks are all successful; do not change lessons 1 to 10 and do not touch docs/decisions/decisions.json.
 
 ### 2026-12-16 06:29 CST — bo
 
@@ -36,22 +48,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Commits 68b4e1574 (fix and test) and 7c479548c (findings and screenshots) on branch fix/messy-2-filename-species-2026-12-16; no prompt, scorecard, deploy, budget, ceiling, keep-off or AskKim/Pedigree file changed.
 - Do not repeat: origin/main is red at d7b3cb9ba (Test, Typecheck & Build), so this branch waits for a green main tip before landing through the Merge Train; MESSY-3 to MESSY-6 stay open as recorded.
 
-### 2026-12-16 07:26 CST — bo
-
-- Did: Added lesson 11 'The files that go stale while I sleep are read at every poll.' at the end of docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md after lesson 9 (poll-time reading list: MEMORY_JOGGER, own wake card, wire INDEX and own wire file, ask INDEX, STATE_OF_PLAY, newest RULINGS_*.md; plus REMAINING_WORK and IDLE_WORK when looking for work and FRIEND_READY_FLOOR when closing a row) and set Last-Edited Timestamp to 2026-12-16; lesson 10 is not yet on main.
-- Ref: Branch docs/lesson-11-poll-files-2026-12-16 from fresh origin/main ac0508649; lesson 11 name only paths that exist on the fresh tree; checks on the branch: verify:agent-doc-links PASS, verify:agent-config PASS, audit:docs -- --check 0 findings, verify:gates PASS, knowledge:write no change; no other file changed.
-- Do not repeat: Lesson 11 is read at the start of each polling cycle or wake, not every turn; landing waits for a fresh origin/main tip whose checks are all successful; do not change lessons 1 to 10 and do not touch docs/decisions/decisions.json.
 ### 2026-12-16 07:24 CST — bo
 
 - Did: Asked Casey on the ask line what her notes, chats and memory hold that the shared repo lacks, which shared pages (start page, memory jogger, wake cards, lessons log, polling list) are wrong or stale, and what she sees going wrong in how the team works that nobody has written down.
 - Ref: Ask entry by bo to casey in docs/agent/team/ask/bo.md; docs only, no code, prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree changed.
 - Do not repeat: Waits on Casey's answer in docs/agent/team/ask/casey.md; do not answer for her or edit her file.
-
-### 2026-12-16 07:19 CST — bo
-
-- Did: Fixed DD-RESTORE-1 in src/domain/workspaceBackupParsing.ts: restore now parses WorkspaceSettings showShowBreederTerms, lastBackupMeta, lastRestoreMeta and backupReminderSnoozedUntilMs, SpeciesProfile juniorAgeMonths and earNumberUniqueness, and WorkspaceTask startDateIso; red-first tests in src/domain/__tests__/ddRestore1.test.ts failed 7 of 8 on the unchanged parser and pass 15/15 with backupFieldRoundTrip and arbaIdentityFields; real restore at 390x844 on preview build 347d4259 confirmed the four keeper fields and both recovery keys ARBA-7654321 and GC-NZR-201 landed, while the three bookkeeping fields parse back and are still deliberately cleared or replaced by stripRestoredBackupBookkeeping; updated the data dictionary old/new rows and state page docs/agent/state/dd-restore-1-2026-12-16.md with 5 screenshots.
-- Ref: Code commits c12d249bb (tests) and 347d42592 (fix) on freebuff/d3111cc142fa1318e337b90e; dictionary DD-RESTORE-1 marked fixed with 347d42592; checks tsc, focused tests, verify:test-baseline PASS 8273, verify:gates PASS, audit:docs 0 findings, verify:bundle-budget PASS both directions, verify:wire-index PASS; no schema, stored shape, budget, ceiling or protected file changed.
-- Do not repeat: Do not remove stripRestoredBackupBookkeeping's clear/replace of lastBackupMeta, lastRestoreMeta and backupReminderSnoozedUntilMs: the parser accepts those fields now, and a real restore must still write a fresh lastRestoreMeta and not show an old backup date as current; no open question for this defect.
 
 ### 2026-12-16 07:15 CST — bo
 
