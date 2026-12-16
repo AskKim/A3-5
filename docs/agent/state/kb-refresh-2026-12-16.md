@@ -32,7 +32,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 2 — FOR AI / DEVELOPERS
 
 **Branch and base.** `freebuff/4effa6a4f8f0f4203f608929`, based on fresh `origin/main` fetched
-2026-12-16 and merged fresh `origin/main` `7ff1c8c49` immediately before queueing. No plan file and no claim; direct docs job.
+2026-12-16 and merged fresh `origin/main` `ddfc3b6f7` immediately before queueing. No plan file and no claim; direct docs job.
 
 **Measured facts used for the edits (all on this tree).**
 
