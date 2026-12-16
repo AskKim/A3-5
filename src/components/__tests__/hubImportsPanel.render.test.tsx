@@ -121,6 +121,39 @@ function ownRosterPreview(): PlatformImportPreview {
   };
 }
 
+function otherProgramPreview(): PlatformImportPreview {
+  return {
+    ...ownRosterPreview(),
+    archiveNames: ['other-program.csv'],
+    csvTables: [
+      {
+        archiveName: 'other-program.csv',
+        entryPath: 'other-program.csv',
+        rowCount: 1,
+        columns: [
+          {
+            header: 'Name',
+            normalizedKey: 'name',
+            assignedField: 'name',
+            autoMatchedField: 'name',
+            isUserOverride: false,
+            sampleValues: ['Clover'],
+          },
+          {
+            header: 'Species',
+            normalizedKey: 'species',
+            assignedField: 'species',
+            autoMatchedField: 'species',
+            isUserOverride: false,
+            sampleValues: ['Rabbit'],
+          },
+        ],
+      },
+    ],
+    schemaDiagnosticReport: 'other-program.csv · 1 row · headers: Name, Species',
+  };
+}
+
 describe('HubImportsPanel', () => {
   it('keeps the native import entries, including the app’s own roster CSV door', () => {
     renderHub({ section: 'imports' });
@@ -202,12 +235,40 @@ describe('HubImportsPanel', () => {
     await waitFor(() =>
       expect(screen.getByRole('heading', { name: 'Herd Records Spreadsheet Review' })).toBeTruthy()
     );
+    await waitFor(() =>
+      expect(screen.queryByText(/2B · Other Platform Spreadsheets/i)).toBeNull()
+    );
+    await waitFor(() =>
+      expect(screen.queryByText(/Other programs’ spreadsheets and JSON pedigrees/i)).toBeNull()
+    );
     expect(screen.getByText("This app's own CSV")).toBeTruthy();
     expect(screen.queryByText('External Platform Importer')).toBeNull();
     expect(screen.queryByText(/Imports other programs’ spreadsheets/i)).toBeNull();
-    expect(screen.queryByText(/2B · Other Platform Spreadsheets/i)).toBeNull();
-    expect(screen.queryByText(/Other programs’ spreadsheets and JSON pedigrees/i)).toBeNull();
     expect(screen.queryByText(/one press/i)).toBeNull();
+  });
+
+  it('shows the 2B lines when the staged file is another program’s CSV', async () => {
+    parseExternalImportMock.fn.mockClear();
+    parseExternalImportMock.fn.mockResolvedValue(otherProgramPreview());
+    renderHub({ section: 'imports' });
+    const externalCsvInput = fileInputs().find(
+      (input) => input.accept === '.zip,.csv,.tsv,.json'
+    );
+    expect(externalCsvInput).toBeTruthy();
+    fireEvent.change(externalCsvInput as HTMLInputElement, {
+      target: {
+        files: [
+          new File(['Name,Species\nClover,Rabbit\n'], 'other-program.csv', { type: 'text/csv' }),
+        ],
+      },
+    });
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Remove other-program.csv' })).toBeTruthy()
+    );
+    expect(screen.getByRole('heading', { name: 'External Platform Importer' })).toBeTruthy();
+    expect(screen.getByText(/2B · Other Platform Spreadsheets/i)).toBeTruthy();
+    expect(screen.getByText(/Other programs’ spreadsheets and JSON pedigrees/i)).toBeTruthy();
+    expect(screen.queryByText("This app's own CSV")).toBeNull();
   });
 
   it('stays out of the way when another section is active', () => {
