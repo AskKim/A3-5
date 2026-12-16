@@ -125,6 +125,13 @@ export interface StorageAdapter {
 
   /** Upserts or deletes a BreedingRecord. The batch forms are one write for the whole list. */
   saveBreeding(breeding: BreedingRecord): Promise<void>;
+  /** Optional: one verified write for a pairing with its new quick parents and cascaded chores. */
+  saveBreedingWithTasks?(
+    breeding: BreedingRecord,
+    animals: Animal[],
+    tasks: WorkspaceTask[],
+    mirrorSnapshot?: WorkspaceSnapshot
+  ): Promise<void>;
   deleteBreeding(id: string): Promise<void>;
   saveBreedingsBatch?(breedings: BreedingRecord[]): Promise<void>;
   deleteBreedingsBatch?(ids: string[]): Promise<void>;
@@ -137,6 +144,12 @@ export interface StorageAdapter {
 
   /** Upserts or deletes CareLog entries (single or transactional batch). */
   saveCareLog(log: CareLog): Promise<void>;
+  /** Optional: one verified write for a care log and its updated animal weight. */
+  saveCareLogWithAnimal?(
+    log: CareLog,
+    animal?: Animal,
+    mirrorSnapshot?: WorkspaceSnapshot
+  ): Promise<void>;
   saveCareLogsBatch?(logs: CareLog[]): Promise<void>;
   deleteCareLog(id: string): Promise<void>;
 

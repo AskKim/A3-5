@@ -26,6 +26,7 @@ import {
 } from '../../domain/syncOutbox';
 import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
 import { runMutation } from './slicePorts';
+import { applySnapshotWritePatch, type SnapshotWritePatch } from './snapshotWritePatch';
 
 /**
  * The four persistence calls these actions need. Narrow on purpose: the store passes its full
@@ -34,6 +35,12 @@ import { runMutation } from './slicePorts';
 export interface CareLogAdapterPort {
   saveCareLog(log: CareLog): Promise<void>;
   saveCareLogsBatch?(logs: CareLog[]): Promise<void>;
+  /** Optional: one verified write for a care log and the animal weight it changes. */
+  saveCareLogWithAnimal?(
+    log: CareLog,
+    animal?: Animal,
+    mirrorSnapshot?: WorkspaceSnapshot
+  ): Promise<void>;
   saveAnimal(animal: Animal): Promise<void>;
   deleteCareLog(id: string): Promise<void>;
 }
@@ -56,7 +63,7 @@ export interface CareLogActionDeps {
   nextEntityRev: (entityUuid: string, currentRev?: number) => number;
   allocateNextLogicalCounter: () => number;
   recordOutboxOps: (operations: SyncOperation[]) => Promise<void>;
-  reloadFromAdapter: () => Promise<void>;
+  reloadFromAdapter: (patch?: SnapshotWritePatch) => Promise<void>;
   notify: (message: string) => void;
   reportPersistenceFailure: (action: string, error: unknown) => void;
 }
@@ -78,7 +85,34 @@ export async function addCareLogAction(
       updatedAt: ts,
     };
     try {
-      await adapter.saveCareLog(log);
+      const animal = currentSnapshot.animals.find((a) => a.id === draft.animalId);
+      let nextAnimal: Animal | undefined;
+      if (animal && draft.weightGrams > 0) {
+        const animalRev = deps.nextEntityRev(animal.id, animal._rev);
+        // A logged show leg stays in its CareLog only: `computeAnimalShowSummary` is the one rule
+        // that counts it beside show results, so `Animal.legsCount` is never incremented here.
+        nextAnimal = {
+          ...animal,
+          weightGrams: draft.weightGrams,
+          _rev: animalRev,
+          updatedAt: ts,
+        };
+      }
+
+      const patch: SnapshotWritePatch = nextAnimal
+        ? { careLogs: [log], animals: [nextAnimal] }
+        : { careLogs: [log] };
+      if (nextAnimal && adapter.saveCareLogWithAnimal) {
+        await adapter.saveCareLogWithAnimal(
+          log,
+          nextAnimal,
+          applySnapshotWritePatch(currentSnapshot, patch)
+        );
+      } else {
+        await adapter.saveCareLog(log);
+        if (nextAnimal) await adapter.saveAnimal(nextAnimal);
+      }
+
       const ops: SyncOperation[] = diffEntityFieldsToOperations({
         entityType: 'careLog',
         previous: undefined,
@@ -89,18 +123,7 @@ export async function addCareLogAction(
         recordRev: 1,
       });
 
-      const animal = currentSnapshot.animals.find((a) => a.id === draft.animalId);
-      if (animal && draft.weightGrams > 0) {
-        const animalRev = deps.nextEntityRev(animal.id, animal._rev);
-        // A logged show leg stays in its CareLog only: `computeAnimalShowSummary` is the one rule
-        // that counts it beside show results, so `Animal.legsCount` is never incremented here.
-        const nextAnimal: Animal = {
-          ...animal,
-          weightGrams: draft.weightGrams,
-          _rev: animalRev,
-          updatedAt: ts,
-        };
-        await adapter.saveAnimal(nextAnimal);
+      if (animal && nextAnimal) {
         ops.push(
           ...diffEntityFieldsToOperations({
             entityType: 'animal',
@@ -109,13 +132,13 @@ export async function addCareLogAction(
             deviceId: deps.deviceId,
             nextCounter: deps.allocateNextLogicalCounter,
             timestamp: ts,
-            recordRev: animalRev,
+            recordRev: nextAnimal._rev ?? 1,
           })
         );
       }
 
       await deps.recordOutboxOps(ops);
-      await deps.reloadFromAdapter();
+      await deps.reloadFromAdapter(patch);
       deps.notify(`${draft.type} logged.`);
       return true;
     } catch (err) {
