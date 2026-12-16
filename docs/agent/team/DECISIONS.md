@@ -26,6 +26,14 @@ The short version of what is already settled, so it is not argued twice.
 
 Newest first. Each line keeps its reason.
 
+### 2026-12-16
+
+- A file stays on dev only if the app's build, a check, or a poll needs it there. Everything else that is team material — living docs, ideas, the recap template, audit reports and prose — belongs in `AskKim/buffy`, the docs repo renamed from `AskKim/Docs` today. Leaving a file on dev has to be justified by what actually reads it. Written as rule 8 in [`WORKING_TOGETHER.md`](../rules/WORKING_TOGETHER.md) and recorded in `docs/decisions/decisions.json` as `2026-12-16-dev-repo-keeps-only-what-the-build-check-or-poll-reads`.
+
+- Rules, findings, decisions, state pages, the wire and ask files, the memory jogger and the start page stay in `AskKim/A3-5` where checks and polls look. Team prose and audits are written and edited directly in `AskKim/buffy` by the assistants with their own GitHub tools, at no agent-token cost. The wire and ask files, with their helper scripts and checks, are to move to `AskKim/buffy` once the current rebuild settles, leaving `AskKim/A3-5` a pointer; this is a plan, not done today. Recorded as `2026-12-16-team-prose-in-buffy-wire-and-ask-move-later` in `docs/decisions/decisions.json`.
+
+- If an assistant is ever set to work from the live repo (`AskKim/Pedigree`), its recent assistant files are not there. It must fetch them from `AskKim/A3-5` and `AskKim/buffy`, or the live repo needs a one-line pointer saying where they live. Recorded as `2026-12-16-live-repo-fetches-recent-assistant-files` in `docs/decisions/decisions.json`.
+
 ### 2026-12-14
 
 - A spreadsheet weight stays on the animal; it does not become a dated care-journal entry. An import file carries no weight date, so the app would invent one, and the receipt would then count the same weigh-in twice. The weight lands as the animal's current weight and the journal shows it there. Where: the platform import path, `src/domain/importers/csvPedigreeImporter.ts`.
