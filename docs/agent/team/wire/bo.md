@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 09:00 CST — bo
+
+- Did: Cleared red main c2f32db0c: the Deploy to GitHub Pages build job failed in Run domain unit tests on pairingEditFlow.render.test.tsx with unhandled ReferenceError: window is not defined at refreshVaultAndColdStoreAction src/hooks/workspaceStore/useStorageStatus.ts:82 — an unawaited vault/cold-store refresh resolved after the store unmounted and called React setState in a torn-down jsdom; useStorageStatus now guards refreshVaultAndColdStoreAction with its mounted ref; the screenshot cleanup did not cause it. Added a red-first test in syncActionsResiduals.test.ts that failed on unmodified main (expected vi.fn() not called, called 1 times with [{key: vault.zip}]) and passes now.
+- Ref: Commit cc882c356 on branch freebuff/9eb727c7a820cf558ed67fcd based on origin/main c2f32db0c; no prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree file changed.
+- Do not repeat: No assertion, budget or ceiling was weakened; the late vault/cold-store refresh must not set state after unmount.
+
 ### 2026-12-16 08:24 CST — bo
 
 - Did: Cut backup branch backup/screenshots-before-cleanup-2026-12-16 at a2bed0189cd2ec8a38f7f032ddbb933c55a43291 from fresh origin/main before any deletion, recounted 1,948 tracked images on that tip (1,509 referenced by path or file name in repo text, 439 referenced nowhere), deleted 437 unreferenced images in one commit with all 437 dropped paths in the commit message, and kept five emptied folders with .gitkeep. verify:android failed after the first deletion because fastlane/metadata/android/en-US/images/phoneScreenshots held 0 PNGs and Play wants 1-8, so 1_en-US.png and 2_en-US.png were restored from the backup branch. State page docs/agent/state/screenshot-cleanup-2026-12-16.md records counts before and after, the backup branch and commit, and the folders; no docs restructured or moved.
