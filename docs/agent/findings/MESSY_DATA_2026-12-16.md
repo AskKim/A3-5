@@ -253,7 +253,7 @@ was guessed away, which matters for breeding pickers and sex-filtered lists.
 [`05-number-as-word-after-390.png`](../state/messy-data-2026-12-16/05-number-as-word-after-390.png),
 [`05-number-as-word-herd-390.png`](../state/messy-data-2026-12-16/05-number-as-word-herd-390.png).
 
-#### MESSY-6 — An impossible calendar date is called "date window left out"
+#### MESSY-6 — An impossible calendar date is called "date window left out" — Fixed in `f126c708f`
 
 **Input file attached:** [`calendar-defects.ics`](../../fixtures/import-samples/messy-2026-12-16/calendar-defects.ics),
 UID `cal-bad-date`, `SUMMARY:Bred - Firestorm x Tansy`,
@@ -267,6 +267,32 @@ so widening the window will not bring the row back.
 is at least honest that one entry was left out, but it names the wrong reason, so a keeper who
 widens the dates sees nothing change and gets no clue that the date itself could not be read. Low
 severity compared with the silent drops above because nothing was written.
+
+**New (fixed, commit `f126c708f`).** An unreadable date is now a skipped row with the plain reason
+`This calendar entry has a date that could not be read, so there is nothing to save.` It is listed
+in the review and the skipped list, and it is not counted as left out by the date window; real
+out-of-window entries still count. `matchCalendarEvents` and `resolveCalendarImportPlan` in
+`src/domain/calendarImportMatching.ts` and `src/domain/calendarImportApply.ts` carry
+`skipKind: 'unreadable-date'` and the shared reason, `countCalendarImportEventsLeftOut` excludes
+unreadable dates, and `CalendarImportModal` counts the skip kind. On `calendar-defects.ics` with
+the Rabbit sample herd the review now reads
+`6 entries in calendar-defects.ics · 3 matched · 3 ready · 3 skipped` and
+`The date window left out no entries.`, and the skipped list names
+`Skipped Bred - Firestorm x Tansy — This calendar entry has a date that could not be read, so there
+is nothing to save.` Red-first tests
+`src/domain/__tests__/calendarImportMessy6.test.ts` and
+`src/components/__tests__/calendarImportMessy6.render.test.tsx` failed on unmodified main (the
+review still showed `5 entries ... 2 skipped` and `The date window left out 1 entry.`, and the
+left-out count was 2 instead of 1) and pass after the fix. Existing MESSY-3 counts in
+`calendarImportModal.render.test.tsx` were updated to the fixed review totals; no test was deleted
+or weakened. The MESSY-4 timed entry remains `2026-12-22` with its six chores. State page:
+[`../state/messy-6-impossible-calendar-date-2026-12-16.md`](../state/messy-6-impossible-calendar-date-2026-12-16.md).
+Browser check on the fixed build at 390 × 844 and 1280 × 900 showed the counts, the
+`2026-12-32` row with its reason, and the skipped list; screenshots:
+[`messy-6-review-counts-390.png`](../state/messy-6-impossible-calendar-date-2026-12-16/messy-6-review-counts-390.png),
+[`messy-6-bad-date-row-390.png`](../state/messy-6-impossible-calendar-date-2026-12-16/messy-6-bad-date-row-390.png),
+[`messy-6-skipped-list-390.png`](../state/messy-6-impossible-calendar-date-2026-12-16/messy-6-skipped-list-390.png),
+[`messy-6-review-counts-1280.png`](../state/messy-6-impossible-calendar-date-2026-12-16/messy-6-review-counts-1280.png).
 
 ### Wording notes that are already on record (not re-filed)
 
