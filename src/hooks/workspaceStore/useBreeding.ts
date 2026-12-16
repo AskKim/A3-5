@@ -53,6 +53,7 @@ import {
   resolveEffectiveSpeciesProfileForBreeding,
 } from '../../domain/taskMaster';
 import { buildSpeciesHerdMap, calculatePairingCoi } from '../../domain/pedigreeCalculator';
+import { applySnapshotWritePatch, type SnapshotWritePatch } from './snapshotWritePatch';
 import { buildIcsCalendarForTasks } from '../../domain/calendarExport';
 import {
   createOutboxOperation,
@@ -90,6 +91,13 @@ export type BreedingTaskCheckoffAction = (
 export interface BreedingAdapter {
   saveAnimalsBatch(animals: Animal[]): Promise<void>;
   saveBreeding(breeding: BreedingRecord): Promise<void>;
+  /** Optional: one verified write for the pairing, its new quick parents and its cascaded chores. */
+  saveBreedingWithTasks?(
+    breeding: BreedingRecord,
+    animals: Animal[],
+    tasks: WorkspaceTask[],
+    mirrorSnapshot?: WorkspaceSnapshot
+  ): Promise<void>;
   saveTasksBatch(tasks: WorkspaceTask[]): Promise<void>;
   saveTask(task: WorkspaceTask): Promise<void>;
   deleteTasksBatch(taskIds: string[]): Promise<void>;
@@ -107,7 +115,7 @@ export interface BreedingDeps {
   allocateNextLogicalCounter: () => number;
   nowIsoUtc: () => string;
   recordOutboxOps: (operations: SyncOperation[]) => Promise<void>;
-  reloadFromAdapter: () => Promise<void>;
+  reloadFromAdapter: (patch?: SnapshotWritePatch) => Promise<void>;
   notify: (message: string) => void;
   reportPersistenceFailure: (action: string, error: unknown) => void;
   isOnline: () => boolean;
@@ -239,37 +247,6 @@ export async function logBreedingAction(
     };
 
     try {
-      const ops: SyncOperation[] = [];
-      if (newlyCreatedParents.length > 0) {
-        await deps.adapter.saveAnimalsBatch(newlyCreatedParents);
-        for (const created of newlyCreatedParents) {
-          ops.push(
-            ...diffEntityFieldsToOperations({
-              entityType: 'animal',
-              previous: undefined,
-              next: created,
-              deviceId: deps.deviceId,
-              nextCounter: deps.allocateNextLogicalCounter,
-              timestamp: ts,
-              recordRev: 1,
-            })
-          );
-        }
-      }
-
-      await deps.adapter.saveBreeding(breeding);
-      ops.push(
-        ...diffEntityFieldsToOperations({
-          entityType: 'breeding',
-          previous: undefined,
-          next: breeding,
-          deviceId: deps.deviceId,
-          nextCounter: deps.allocateNextLogicalCounter,
-          timestamp: ts,
-          recordRev: 1,
-        })
-      );
-
       let cascaded: WorkspaceTask[] = [];
       let taskCount = 0;
       if (params.autoScheduleChores) {
@@ -282,24 +259,69 @@ export async function logBreedingAction(
           cascaded = cascaded.filter((task) => !findCoveringTask(task, existingTasks));
         }
         taskCount = cascaded.length;
-        if (cascaded.length > 0) await deps.adapter.saveTasksBatch(cascaded);
-        for (const t of cascaded) {
-          ops.push(
-            ...diffEntityFieldsToOperations({
-              entityType: 'task',
-              previous: undefined,
-              next: t,
-              deviceId: deps.deviceId,
-              nextCounter: deps.allocateNextLogicalCounter,
-              timestamp: ts,
-              recordRev: 1,
-            })
-          );
+      }
+
+      const patch: SnapshotWritePatch = {
+        animals: newlyCreatedParents,
+        breedings: [breeding],
+        tasks: cascaded,
+      };
+      if (deps.adapter.saveBreedingWithTasks) {
+        await deps.adapter.saveBreedingWithTasks(
+          breeding,
+          newlyCreatedParents,
+          cascaded,
+          applySnapshotWritePatch(currentSnapshot, patch)
+        );
+      } else {
+        if (newlyCreatedParents.length > 0) {
+          await deps.adapter.saveAnimalsBatch(newlyCreatedParents);
         }
+        await deps.adapter.saveBreeding(breeding);
+        if (cascaded.length > 0) await deps.adapter.saveTasksBatch(cascaded);
+      }
+
+      const ops: SyncOperation[] = [];
+      for (const created of newlyCreatedParents) {
+        ops.push(
+          ...diffEntityFieldsToOperations({
+            entityType: 'animal',
+            previous: undefined,
+            next: created,
+            deviceId: deps.deviceId,
+            nextCounter: deps.allocateNextLogicalCounter,
+            timestamp: ts,
+            recordRev: 1,
+          })
+        );
+      }
+      ops.push(
+        ...diffEntityFieldsToOperations({
+          entityType: 'breeding',
+          previous: undefined,
+          next: breeding,
+          deviceId: deps.deviceId,
+          nextCounter: deps.allocateNextLogicalCounter,
+          timestamp: ts,
+          recordRev: 1,
+        })
+      );
+      for (const t of cascaded) {
+        ops.push(
+          ...diffEntityFieldsToOperations({
+            entityType: 'task',
+            previous: undefined,
+            next: t,
+            deviceId: deps.deviceId,
+            nextCounter: deps.allocateNextLogicalCounter,
+            timestamp: ts,
+            recordRev: 1,
+          })
+        );
       }
 
       await deps.recordOutboxOps(ops);
-      await deps.reloadFromAdapter();
+      await deps.reloadFromAdapter(patch);
 
       let calendarResultMsg = '';
       const calConfig = normalizeCalendarSyncSettings(currentSnapshot.settings.calendarSync);

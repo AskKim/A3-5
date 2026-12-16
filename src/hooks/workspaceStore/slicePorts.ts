@@ -19,6 +19,7 @@
  */
 import type { WorkspaceSnapshot } from '../../domain/models';
 import type { SyncOperation } from '../../domain/syncOutbox';
+import type { SnapshotWritePatch } from './snapshotWritePatch';
 
 /** Capabilities every slice shares. */
 export interface SliceCorePorts {
@@ -29,7 +30,7 @@ export interface SliceCorePorts {
   allocateNextLogicalCounter: () => number;
   nowIsoUtc: () => string;
   recordOutboxOps: (operations: SyncOperation[]) => Promise<void>;
-  reloadFromAdapter: () => Promise<void>;
+  reloadFromAdapter: (patch?: SnapshotWritePatch) => Promise<void>;
   notify: (message: string) => void;
   reportPersistenceFailure: (action: string, error: unknown) => void;
 }

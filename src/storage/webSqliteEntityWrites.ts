@@ -68,6 +68,7 @@ import {
 } from './sqliteRowWriters';
 import {
   deleteRowsForIds,
+  runSqliteTransaction,
   writeRowsInTransaction,
 } from './sqliteMutationHelpers';
 
@@ -76,7 +77,11 @@ export abstract class WebSqliteEntityWrites {
   protected abstract db: Database | null;
   protected abstract fallbackSnapshot: WorkspaceSnapshot | null;
 
-  protected abstract withLockedWrite(reason: string, mutate: () => void): Promise<void>;
+  protected abstract withLockedWrite(
+    reason: string,
+    mutate: () => void,
+    mirrorSnapshot?: WorkspaceSnapshot
+  ): Promise<void>;
 
   private upsertFallbackList<T extends { id: string }>(
     list: T[] | undefined,
@@ -331,6 +336,37 @@ export abstract class WebSqliteEntityWrites {
   }
 
   /**
+   * One verified write for a pairing with its new quick parents and cascaded chores. The same
+   * rows are written in one transaction, so a paired save exports and writes the database image
+   * once instead of once per table.
+   */
+  async saveBreedingWithTasks(
+    breeding: BreedingRecord,
+    animals: Animal[],
+    tasks: WorkspaceTask[],
+    mirrorSnapshot?: WorkspaceSnapshot
+  ): Promise<void> {
+    await this.withLockedWrite(
+      'saveBreedingWithTasks',
+      () => {
+        if (this.db) {
+          runSqliteTransaction(this.db, (txDb) => {
+            for (const animal of animals) upsertAnimalRow(txDb, animal);
+            upsertBreedingRow(txDb, breeding);
+            for (const task of tasks) upsertTaskRow(txDb, task);
+          });
+        } else if (this.fallbackSnapshot) {
+          const snap = this.fallbackSnapshot;
+          if (animals.length > 0) snap.animals = this.upsertFallbackList(snap.animals, animals);
+          snap.breedings = this.upsertFallbackList(snap.breedings, [breeding]);
+          if (tasks.length > 0) snap.tasks = this.upsertFallbackList(snap.tasks, tasks);
+        }
+      },
+      mirrorSnapshot
+    );
+  }
+
+  /**
    * One write for a list of litters. The stress page needs it: a per-row loop exported and wrote the
    * whole database once per row, which is the square of the row count on disk.
    */
@@ -413,6 +449,33 @@ export abstract class WebSqliteEntityWrites {
     await this.saveEntity('saveCareLog', log, upsertCareLogRow, (snap, l) => {
       snap.careLogs = this.upsertFallbackList(snap.careLogs, [l]);
     });
+  }
+
+  /**
+   * One verified write for a care log and the animal weight it changes. The same two rows are
+   * written in one transaction, so the save exports and writes the database image once.
+   */
+  async saveCareLogWithAnimal(
+    log: CareLog,
+    animal?: Animal,
+    mirrorSnapshot?: WorkspaceSnapshot
+  ): Promise<void> {
+    await this.withLockedWrite(
+      'saveCareLogWithAnimal',
+      () => {
+        if (this.db) {
+          runSqliteTransaction(this.db, (txDb) => {
+            upsertCareLogRow(txDb, log);
+            if (animal) upsertAnimalRow(txDb, animal);
+          });
+        } else if (this.fallbackSnapshot) {
+          const snap = this.fallbackSnapshot;
+          snap.careLogs = this.upsertFallbackList(snap.careLogs, [log]);
+          if (animal) snap.animals = this.upsertFallbackList(snap.animals, [animal]);
+        }
+      },
+      mirrorSnapshot
+    );
   }
 
   async saveCareLogsBatch(logs: CareLog[]): Promise<void> {
