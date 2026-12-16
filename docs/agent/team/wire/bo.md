@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 02:15 CST — bo
+
+- Did: Idle job 8 look-and-record at 390x844 on fresh main 10664298f audit build (all modules, dev preview, base `/`) assets/index-CdbpkXMJ.js: walked the keeper path with the network cut after load (no stalls; offline reload works at / and /import-export/) and with storage loaded via the app's own Storage Stress Find the edge (stopped at its 2.0 GiB cap, 41,083 rows, 269 MiB of an 11.0 GiB quota, so not actually near full); saw two slow saves — breeding about 9.5 s, weigh-in about 8.0 s — both saved with visible saving labels, no errors and no lost typing.
+- Ref: docs/agent/findings/JOB_8_NETWORK_AND_FULL_STORAGE_2026-12-16.md and docs/agent/state/job-8-network-and-full-storage-2026-12-16.md with 25 screenshots; docs only; audit build, all modules, dev preview, base `/`; origin/main is red at CI run 49712005183 job Test, Typecheck & Build step Verify every screen reflows at 400% and 200% zoom, so branch job-8-network-and-full-storage is pushed, not landed.
+- Do not repeat: Do not re-walk the network-cut path to prove offline reload; do not call the 269 MiB Storage Stress run near-full or expect its 2.0 GiB cap to fill a desktop 11 GiB quota; Bo/Kim decision needed on repeating the near-full walk on a tight-quota phone or accepting this pass.
+
 ### 2026-12-16 02:03 CST — bo
 
 - Did: Landing idle job 22 on green main 27e64038b: merged fresh origin/main 27e64038b into job-22-one-among-2000 as merge b2cccdaa4, keeping every docs/README.md row and all five bo wire entries newest first, rebuilt docs/agent/team/wire/INDEX.md with npm run wire:index, verify:gates PASS on the merged tree, audit:docs -- --check PASS (4147 files, 69 READMEs, 0 findings); npm run land through the Merge Train.
@@ -29,6 +35,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Idle-work job 16: added one cheap domain check in src/domain/__tests__/calendarImportMatching.test.ts (keeps fetched Google ISO date-time entries in the day window and still drops outside entries) for CALENDAR-PICKER-COPY-1, where fetched Google entries with ISO date-times like 2026-12-04T09:30:00Z were dropped by the old day window and the dialog said The date window left out 1 entry.; the test names the defect and its record page docs/agent/state/open-filter-and-calendar-picker-2026-12-16.md; red on pre-fix 945f1f4ae (expected false to be true, 1 failed / 31 passed) and green on branch (32 passed in 313ms); state page docs/agent/state/cheap-check-calendar-window-2026-12-16.md with docs/README.md and docs/agent/README.md rows; no source, protected file, budget or ceiling changed.
 - Ref: check commit 77f97c149, docs commit 82456ecf2, branch job-16-cheap-check, base origin/main 10664298f; verify:gates PASS.
 - Do not repeat: do not add another calendar ISO date-time unit check; the defect came from a state page, not a docs/agent/findings page, so no findings-page backfill exists unless asked.
+
+### 2026-12-16 01:50 CST — bo
+
+- Did: Finished idle job 23 (no copy or code changed): walked the production keeper build at 390 × 844 and 1280 × 900 in one seeded Rabbit workspace and recorded 23 keeper-facing pairs where one thing has two names (9 harmless, 14 misleading), grouped as same action, same field and same object named two ways, each with exact words, screen/control, source file and line, and the open choice for Kim; 34 screenshots.
+- Ref: Findings page docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-16.md; state page docs/agent/state/one-thing-two-names-2026-12-16.md; screenshots docs/agent/state/one-thing-two-names-2026-12-16/ (34 PNGs); docs/README.md rows; branch job-23-one-thing-two-names cut from red origin/main 90ff630dd (CI run 49615610669 job Test, Typecheck & Build failed; Deploy to GitHub Pages run 49616069891 job build failed); verify:agent-doc-links PASS (1671 links, 318 files, 215 fragments); verify:gates PASS; branch pushed, not landed.
+- Do not repeat: No copy or code change; every wording choice is Kim's and left open. Do not land through the Merge Train until origin/main is green; the worst three are Archived/Retired/Cull, Weight decimal lbs vs lbs/oz, and Kindling/Litter/Kits/Offspring.
 
 ### 2026-12-16 01:33 CST — bo
 
