@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 09:38 CST — bo
+
+- Did: Follow-up on red main: CI on 6187a5e0c (which already held the first guard) failed Deploy to GitHub Pages build in Run domain unit tests again, now at useWorkspaceStore.ts:272 via reportPersistenceFailure from useBreeding.ts:815: pairingEditFlow.render.test.tsx ended while deleteBreedingAction was in flight, so its error path set React state after jsdom teardown; the test now waits for the store reload to remove the deleted row, afterEach flushes pending chains before cleanup, and refreshStorageStatus is guarded with the mounted ref like refreshVaultAndColdStore; red-first test in syncActionsResiduals.test.ts failed on unmodified tree (expected setStorageStatus not called, called 1 times).
+- Ref: Commit a7de93d65 on branch freebuff/9eb727c7a820cf558ed67fcd merged with origin/main 6653d009b; one prior bo entry cc882c356 covers the first guard; no assertion, budget, ceiling, prompt, scorecard, deploy file, keep-off list or AskKim/Pedigree file changed.
+- Do not repeat: No assertion weakened; the pairing flow store must settle before jsdom teardown.
+
 ### 2026-12-16 09:01 CST — bo
 
 - Did: Built the nightly upkeep job: .github/workflows/nightly-upkeep.yml runs daily at 09:17 UTC (03:17 CST / 04:17 CDT, overnight so the report waits for Bo, after the Monday 06:00 and 09:00 slots, off the hour) and by workflow_dispatch; scripts/nightly-upkeep.ts runs knowledge:write into one PR branch nightly-upkeep/refresh, checks one rotating 28-day slice of docs/agent/rules and docs/agent/state with check:doc-claims and verify:agent-doc-links, tracks unreferenced screenshots with a 1-day grace in backup/nightly-upkeep-state and drops them only in a PR, runs the two light doc gates on the result, and files one issue labelled nightly-upkeep only when there is something to say; rule page docs/agent/rules/NIGHTLY_UPKEEP.md, state page docs/agent/state/nightly-upkeep-2026-12-16.md, one line in docs/agent/MEMORY_JOGGER.md, rows in docs/README.md, workflow registered in .github/structure.txt and src/app/adminWorkflows.ts; one-time cleanup at c2f32db0c with backup branch backup/screenshots-before-cleanup-2026-12-16 noted; the workflow never pushes main and uses only the default token.
