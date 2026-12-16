@@ -368,7 +368,9 @@ with the economics module (`e72752fe8`), like the other money fields.
   `docs/screenshots/two-tab-real-windows-2026-12-15/`. These are desktop cloud-browser tabs with a
   Windows user agent, not a real phone.
 - **The phone, Safari and Firefox are not covered by either walk.** Every figure on this page is
-  Chromium at two widths.
+  Chromium at two widths. Desktop Firefox 159.0 and WebKit 27.2 evidence is on
+  [the desktop browsers state page](./state/browser-engines-firefox-webkit-2026-12-16.md); those are
+  desktop engines and do not close any phone row.
 - **The size margin is 1,406 bytes (about 1.4 KiB).** `npm run build` and
   `npm run verify:chunks` at `origin/main` `b8559e5a267116b0a6e7e6e636eaca75c607f61d` measured entry
   `index-C87Itivv.js` at **379,522 bytes** against the 372 KiB ceiling (**380,928 bytes**), leaving

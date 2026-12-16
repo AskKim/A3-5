@@ -228,8 +228,8 @@ and docs; no test or script asserts the meta key. Its known dependents are:
 - **No other engine or test depends on the key:** Firefox 159.0 produced no console message in the
   walk; WebKit warns and ignores it; the hook and its tests run independently of the key.
 
-**Safe or needs a decision?** This needs a decision for Bea if the warning is worth removing;
-neither action is an emergency. **Keeping it is safe now:** it preserves the intended native
+**Safe or needs a decision?** This needed a decision from Bea; she ruled Option 1 on 2026-12-16
+(keep it; see §4). **Keeping it is safe now:** it preserves the intended native
 keyboard resize on engines that honor it, the WebKit warning is non-fatal console noise seen only
 in the desktop Playwright WebKit walk, and the hook already covers browsers that ignore the key.
 **Removing it is not a no-risk cleanup:** it edits boot-locked `index.html`, needs `relock:boot`
@@ -237,9 +237,9 @@ and its gate, and would change keyboard behavior on Android Chromium unless the 
 to cover it on a real phone. Removing it would silence the WebKit message; keeping it leaves the
 message as a known, harmless WebKit 27.2 warning.
 
-### 3. Options for Bea (nothing here was done)
+### 3. Options for Bea (now ruled — see §4)
 
-**All options are for Bea to rule on. No app code, test, verdict or readiness line was changed.**
+**Bea ruled on 2026-12-16 (17:02 CST): Option 1 for both. No option is open now. No app code, test or verdict was changed.**
 
 #### Selects
 
@@ -255,6 +255,27 @@ message as a known, harmless WebKit 27.2 warning.
 | --- | --- | --- | --- |
 | **1. Keep `interactive-widget=resizes-content`** | Leave `index.html` and the boot lock untouched; keep the WebKit warning as known console noise. | Nothing now; mention in the WebKit walk state page as a known non-fatal message. | WebKit 27.2 still logs the message 3 times on the fresh walk; no functional failure observed. |
 | **2. Remove the key** | Drop `interactive-widget=resizes-content` from `index.html`; rely on `useKeyboardInset` for keyboard insets. | Bea's ruling; edit `index.html`; run `npm run relock:boot -- --write` and the boot/architecture gates; verify on real Android Chrome and iOS Safari that keyboard-open sheets still keep the focused field visible. | Silences the WebKit warning, but changes native keyboard resize on Chromium Android and touches a boot-locked file; not safe as a blind cleanup. |
+
+### 4. Bea's ruling — 2026-12-16 17:02 CST
+
+**Applied on fresh `origin/main` `3b62146c2`.** Both options are resolved. This change edits docs only:
+this findings note and one pointer at `TAG_READINESS_2026-12-14.md` line 370.
+
+- **Selects — Option 1 (resolved): keep as is and record it as a WebKit 27.2 desktop rendering
+  limit.** Reason: the tag is close, and shared select styling is not touched now. No select rule,
+  theme token or component was changed. **Left to recheck on a real phone / real Safari after the
+  tag:** the pale native selects and faint values on real Safari (macOS) or an iPhone. WebKit 27.2
+  on Linux is a desktop engine; it does not prove iOS Safari and does not close any phone row.
+- **Viewport key — Option 1 (resolved): keep `interactive-widget=resizes-content`.** `index.html`
+  and its boot lock in `src/domain/bootEntryLocks.ts` stay untouched. Reason: the warning is
+  known, harmless console noise on engines that ignore the key, and the keyboard hook
+  (`src/hooks/useKeyboardInset.ts`) already covers those engines. **Left to recheck on a real
+  phone after the tag:** that the focused field stays visible when the keyboard opens (Android
+  Chrome and iPhone Safari). This ruling does not close any phone row.
+
+**Scope reminder.** The evidence here is desktop Firefox 159.0 and desktop WebKit 27.2 only. These
+are desktop engines and do not close any phone, Safari or Firefox row on
+`TAG_READINESS_2026-12-14.md`.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -292,9 +313,19 @@ change.
   tag. `useKeyboardInset` tests cover `visualViewport` math and `--kb-inset`; `scripts/verify-boot-shims.ts:49`
   lists `src/hooks/useKeyboardInset.ts` as a boot-shim import target.
 
-**Readiness anchor (unchanged).** `TAG_READINESS_2026-12-14.md:28-29` defines the bar; `:370-371`
-states: `**The phone, Safari and Firefox are not covered by either walk.** Every figure on this page
-is Chromium at two widths.` This note does not alter that page, the bar, or any proven row.
+**Readiness anchor (pointer added 2026-12-16; wording unchanged).** `TAG_READINESS_2026-12-14.md:28-29`
+defines the bar; `:370-371` states: `**The phone, Safari and Firefox are not covered by either walk.** Every figure on this page
+is Chromium at two widths.` Line 370 now carries one added pointer to
+`docs/agent/state/browser-engines-firefox-webkit-2026-12-16.md` and says plainly those are desktop
+engines and do not close any phone row. The original sentence, the bar and every proven row are
+unchanged.
+
+**Ruling applied (2026-12-16 17:02 CST).** Bea ruled Option 1 for both options: keep selects as is
+and record a WebKit 27.2 desktop rendering limit (tag is close; shared select styling not touched
+now; recheck on real Safari or iPhone after the tag); keep `interactive-widget=resizes-content`
+(`index.html` and boot lock untouched; known harmless console noise on engines that ignore it; the
+keyboard hook already covers them). Neither ruling closes a phone row; both are desktop-engine
+findings only.
 
 ### Independent check — 2026-12-16
 
@@ -354,3 +385,5 @@ verdict changed.
      so the Firefox claim holds from the 05 pair.
 
 **Wording fixes — 2026-12-16:** the two wording fixes above (compiled `appearance` wording; screenshot table rows 04 and 07) landed in this commit.
+
+**Ruling recorded — 2026-12-16:** Bea's 17:02 CST ruling (Option 1 for selects; Option 1 for the viewport key) is recorded in §4 and in the PART 2 ruling paragraph; the readiness pointer at line 370 landed in this commit.
