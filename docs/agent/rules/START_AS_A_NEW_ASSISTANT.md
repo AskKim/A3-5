@@ -75,7 +75,7 @@ commit.
 
 Load the binding rules once per session: `npm run rules:load`. On a fresh sandbox that can fail for want of a rules receipt; the fallback sits beside it, `npx tsx scripts/agent-rules.ts --load`, and it writes the same receipt.
 
-On every poll, read [`MEMORY_JOGGER.md`](../MEMORY_JOGGER.md) first, then your own wake card under [`team/wake/`](../team/wake/README.md), the wire (the [`INDEX.md`](../team/wire/INDEX.md) and your own author file), the ask line (the [`INDEX.md`](../team/ask/INDEX.md) for open questions) and the state pages under `docs/agent/state/` (the queue index is [`REMAINING_WORK.md`](../state/REMAINING_WORK.md)). A wake card is one file per chat named by its chat label, holding exactly three single-line fields — the wire mark it last saw, the one next step, and the proof line that closes that step. Copy `TEMPLATE.md`; the jogger stays standing memory with one pointer line and no per-chat state, and `npm run verify:wake-cards` gates both.
+On every poll, read [`MEMORY_JOGGER.md`](../MEMORY_JOGGER.md) first, then your own wake card under [`team/wake/`](../team/wake/README.md), the wire (the [`INDEX.md`](../team/wire/INDEX.md) and your own author file), the ask line (the [`INDEX.md`](../team/ask/INDEX.md) for open questions), [`STATE_OF_PLAY.md`](../team/STATE_OF_PLAY.md) and the newest `docs/agent/team/RULINGS_*.md` page. Read the state pages under `docs/agent/state/` too: [`REMAINING_WORK.md`](../state/REMAINING_WORK.md) and [`IDLE_WORK.md`](../state/IDLE_WORK.md) when looking for work, and [`FRIEND_READY_FLOOR.md`](../state/FRIEND_READY_FLOOR.md) when closing a row. A wake card is one file per chat named by its chat label, holding exactly three single-line fields — the wire mark it last saw, the one next step, and the proof line that closes that step. Copy `TEMPLATE.md`; the jogger stays standing memory with one pointer line and no per-chat state, and `npm run verify:wake-cards` gates both.
 
 Read in this order, then work:
 
@@ -104,7 +104,7 @@ Before you touch memory, restore or anything that quotes a heap, read this block
 
 Then the app itself: `ARCHITECTURE.md`, `MODULES.md`, `docs/ARCHITECTURE_GUIDE.md`, `docs/agent/rules/HIDE_MODULE.md`, `docs/agent/rules/MODULE_FIELD_HOMES.md`.
 
-A lessons log by the assistant in this seat is in the archive (`docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md`), one of two logs; it holds nine lessons and lesson 8 was replaced on 2026-12-16. The page names Bea's log at `docs/agent/LESSONS_BEA_2026-12-13.md`, but that file is not in the repo tree. They are two halves of one log, merged later.
+A lessons log by the assistant in this seat is in the archive (`docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md`), one of two logs; it was updated on 2026-12-16 (lesson 8 was replaced, and lesson 11 was added on the files read at every poll). The page names Bea's log at `docs/agent/LESSONS_BEA_2026-12-13.md`, but that file is not in the repo tree. They are two halves of one log, merged later.
 
 Five things a new agent gets wrong, with the page that holds the detail:
 
