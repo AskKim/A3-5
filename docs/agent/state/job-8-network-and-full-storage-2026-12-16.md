@@ -68,4 +68,7 @@ weigh-in, log a breeding, open the calendar, export one document (CSV).
   stops at 2.0 GiB written / 41,083 rows, only about 2.4% of quota), or whether to accept the loaded
   storage pass as the job's record.
 - Whether the two 8–9.5-second saves on a 41,074-row workspace should become a defect/owner row for
-  a later fix.
+  a later fix. **Answered 2026-12-16:** fixed in
+  `docs/agent/findings/SLOW_SAVE_LOADED_STORE_2026-12-16.md` § *Before and after, same loaded store,
+  click to success toast* / § *What changed* — `Save Entry` 8,369 -> 3,448 ms, `Log Rabbit Breeding`
+  8,374 -> 3,237 ms, commit `5c9221a2c` on main, no ceiling changed.

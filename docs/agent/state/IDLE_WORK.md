@@ -103,7 +103,7 @@ No formatting sweep, no rename for taste, no dependency upgrade, no mass edit ac
 
 16. One cheap check that would have caught a defect found this week. Done when the check exists and fails on the old code.
 
-17. Repeat questions an agent asked that a file should have answered. Done when each question has a file, and `AGENTS.md` links it.
+17. **Done 2026-12-16.** Repeat questions an agent asked that a file should have answered. Done when each question has a file, and `AGENTS.md` links it. Proved by `docs/agent/state/repeat-questions-2026-12-16.md`: ten repeat questions from the ask files, wire and state/findings pages, each with its answering file and heading — nine were missing only a link or pointer (the wake-card shape in `docs/agent/team/wake/README.md`, wire sign-off in `docs/agent/team/WIRE_HOWTO.md` § Who signs where, ceiling re-record and number base in `docs/agent/rules/MEASURING.md`, hidden field homes in `docs/agent/rules/MODULE_FIELD_HOMES.md`, the keep-off list in `docs/agent/state/MODULE_KEEP_OFF.md`, and the job 12 roster, job 8 slow-save and job 19 ARBA badge questions answered by later fix pages), and one added a dated answer paragraph to `docs/agent/rules/MEASURING.md` (hidden modules are not cut for audit room; the 2,007 KiB dev-only weight is not a target). `AGENTS.md` §1 links the page and the standing answer files; docs only.
 
 18. One untested area given a deterministic check, with a failing case first. Done when the check fails before the fix and passes after.
 
