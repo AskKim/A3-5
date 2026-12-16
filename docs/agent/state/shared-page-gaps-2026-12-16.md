@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Last-Edited Timestamp:** 2026-12-16
 **Job:** SHARED-PAGE-GAPS-2026-12-16
-**Branch:** `proof/shared-page-gaps-2026-12-16`, cut from fresh `origin/main` `799aa9f99f45acb44ac34daa956fed47dd08cb1b`
+**Branch:** `proof/shared-page-gaps-2026-12-16`, cut from fresh `origin/main` `799aa9f99f45acb44ac34daa956fed47dd08cb1b` and merged with fresh `origin/main` `3eda570f149b4463cdbdfb679b38b374493fbe2c` before queueing
 **Chat and plan:** this seat's chat; no plan file — Casey's brief for Kim governs.
 
 ## PART 1 — FOR HUMANS
