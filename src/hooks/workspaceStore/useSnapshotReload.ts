@@ -21,7 +21,14 @@
  * 3. Both reload paths are serialized through `enqueueStoreMutation` by their callers; nothing here
  *    writes to the adapter, so a reload can never race a save.
  */
-import { useCallback, useEffect, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  type Dispatch,
+  type MutableRefObject,
+  type SetStateAction,
+} from 'react';
 import {
   isSameSpecies,
   type Animal,
@@ -44,6 +51,7 @@ import type { BoundedPhotoDataCache } from '../../storage/photoHydration';
 import type { StorageAdapter } from '../../storage/storageAdapter';
 import { clearPhotoCache } from './usePhotoCache';
 import { subscribeDatabaseChange } from '../../storage/databaseChange';
+import { applySnapshotWritePatch, type SnapshotWritePatch } from './snapshotWritePatch';
 
 /** The four pieces of selection a reload has to re-validate against the fresh snapshot. */
 export interface ReloadSelections {
@@ -81,7 +89,7 @@ export interface SnapshotReloadDeps {
 }
 
 export interface SnapshotReload {
-  reloadFromAdapter: () => Promise<void>;
+  reloadFromAdapter: (patch?: SnapshotWritePatch) => Promise<void>;
   reloadFromAdapterSilently: () => Promise<void>;
 }
 
@@ -153,12 +161,23 @@ export function useSnapshotReload(deps: SnapshotReloadDeps): SnapshotReload {
     notify,
   } = deps;
 
-  const reloadFromAdapter = useCallback(async () => {
-    const fresh = await adapterRef.current!.loadSnapshot({ lightweightPhotos: true });
+  // The highest change epoch this workspace has heard about, and the highest one already reflected
+  // in the open snapshot. A save that patches the snapshot itself clears its own change event so
+  // the listener does not re-read the whole database a second and third time.
+  const latestDatabaseEpochRef = useRef(0);
+  const lastAppliedDatabaseEpochRef = useRef(0);
+
+  const reloadFromAdapter = useCallback(async (patch?: SnapshotWritePatch) => {
+    const current = snapshotRef.current;
+    const fresh =
+      patch && current
+        ? applySnapshotWritePatch(current, patch)
+        : await adapterRef.current!.loadSnapshot({ lightweightPhotos: true });
     pedigreeAncestorCacheRef.current.clear();
     loadedPedigreeArchiveKeysRef.current.clear();
     snapshotRef.current = fresh;
     setSnapshot(fresh);
+    lastAppliedDatabaseEpochRef.current = latestDatabaseEpochRef.current;
     void refreshStorageStatus();
     void refreshVaultAndColdStore();
   }, [
@@ -184,6 +203,7 @@ export function useSnapshotReload(deps: SnapshotReloadDeps): SnapshotReload {
     loadedPedigreeArchiveKeysRef.current.clear();
     snapshotRef.current = fresh;
     setSnapshot(fresh);
+    lastAppliedDatabaseEpochRef.current = latestDatabaseEpochRef.current;
     setPedigreeGenerations(
       resolveOpeningPreviewGenerations(fresh.settings.pedigreePreviewGenerations)
     );
@@ -242,8 +262,14 @@ export function useSnapshotReload(deps: SnapshotReloadDeps): SnapshotReload {
   // page cannot show different rows and no reload is needed.
   useEffect(() => {
     if (isLoading) return;
-    return subscribeDatabaseChange(() => {
-      void enqueueStoreMutation(() => reloadFromAdapterSilently());
+    return subscribeDatabaseChange((event) => {
+      if (event.epoch > latestDatabaseEpochRef.current) {
+        latestDatabaseEpochRef.current = event.epoch;
+      }
+      void enqueueStoreMutation(async () => {
+        if (event.epoch <= lastAppliedDatabaseEpochRef.current) return;
+        await reloadFromAdapterSilently();
+      });
     });
   }, [isLoading, enqueueStoreMutation, reloadFromAdapterSilently]);
 

@@ -12,8 +12,8 @@
  * baseline presets (`New Zealand Red -> A_ B_ C_ D_ ee ww`, etc.) when editing Rabbits.
  */
 
-import { AlertCircle, AlertTriangle, Loader2, ShieldAlert, X } from 'lucide-react';
-import React, { useId, useMemo, useRef, useState } from 'react';
+import { AlertCircle, AlertTriangle, CalendarDays, Loader2, ShieldAlert, X } from 'lucide-react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useAnimalEditorForm } from './animalEditor/useAnimalEditorForm';
 import { EarNumberCollisionDialog } from './animalEditor/EarNumberCollisionDialog';
 import { AnimalEditorOffloadPrompt } from './animalEditor/AnimalEditorOffloadPrompt';
@@ -126,22 +126,49 @@ import {
   AnimalEditorLineageParents,
 } from './herd/AnimalEditorSections';
 
-/** H4: the one line a keeper reads after a permanent delete. Short, exact, and never a rollback claim. */
-function describeDeletedAnimal(name: string, usage: AnimalUsage | null): string {
-  const parts: string[] = [];
-  const add = (count: number, one: string, many: string) => {
-    if (count > 0) parts.push(`${count} ${count === 1 ? one : many}`);
+function splitIsoDateParts(value: string): { month: string; day: string; year: string } {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return { month: '', day: '', year: '' };
+  return { year: match[1], month: match[2], day: match[3] };
+}
+
+function joinIsoDateParts(parts: { month: string; day: string; year: string }): string {
+  const month = parts.month.trim();
+  const day = parts.day.trim();
+  const year = parts.year.trim();
+  if (!/^\d{4}$/.test(year) || !/^\d{1,2}$/.test(month) || !/^\d{1,2}$/.test(day)) return '';
+  const mm = month.padStart(2, '0');
+  const dd = day.padStart(2, '0');
+  const parsed = new Date(`${year}-${mm}-${dd}T00:00:00Z`);
+  if (
+    Number.isNaN(parsed.getTime()) ||
+    parsed.getUTCFullYear() !== Number(year) ||
+    parsed.getUTCMonth() + 1 !== Number(mm) ||
+    parsed.getUTCDate() !== Number(dd)
+  ) {
+    return '';
+  }
+  return `${year}-${mm}-${dd}`;
+}
+
+/** H4: the one line a keeper reads after a delete. Short, exact, and never a rollback claim. */
+function describeDeletedAnimal(name: string, usage: AnimalUsage | null, weightGrams: number): string {
+  const cleared: string[] = [];
+  const linked: string[] = [];
+  const add = (target: string[], count: number, one: string, many: string) => {
+    if (count > 0) target.push(`${count} ${count === 1 ? one : many}`);
   };
-  add(usage?.breedingRecords ?? 0, 'breeding record', 'breeding records');
-  add(usage?.photos ?? 0, 'photo', 'photos');
-  add(usage?.ledgerEntries ?? 0, 'expense record', 'expense records');
-  add(usage?.careRecords ?? 0, 'weight or care log', 'weights and care logs');
-  add(
-    (usage?.activePedigrees ?? 0) + (usage?.archivedPedigrees ?? 0),
-    'animal below it',
-    'animals below it'
-  );
-  return `${name} is gone for good.${parts.length > 0 ? ` Changed with it: ${parts.join(', ')}.` : ' No other record was linked to it.'} Animals below it keep a parent marker. Backups: Hub → System Backup.`;
+  add(cleared, usage?.photos ?? 0, 'photo', 'photos');
+  add(cleared, usage?.careRecords ?? 0, 'care log', 'care logs');
+  add(cleared, weightGrams > 0 ? 1 : 0, 'weight', 'weights');
+  add(linked, usage?.breedingRecords ?? 0, 'breeding record', 'breeding records');
+  add(linked, usage?.ledgerEntries ?? 0, 'expense record', 'expense records');
+  const descendants = (usage?.activePedigrees ?? 0) + (usage?.archivedPedigrees ?? 0);
+  const below =
+    descendants > 0
+      ? ` ${descendants} animal${descendants === 1 ? '' : 's'} below it keep${descendants === 1 ? 's' : ''} a parent marker.`
+      : '';
+  return `${name} moved to Archived. Cleared with it: ${cleared.join(', ') || 'none'}. Still linked to its marker: ${linked.join(', ') || 'none'}. Restore to Active Herd brings the row back, but cleared details stay cleared.${below} Backups: Hub → System Backup.`;
 }
 
 interface AnimalEditorModalProps {
@@ -265,6 +292,36 @@ export function AnimalEditorModal({
   // because a record typed from a scale that reads kilograms should not need a Settings trip first.
   const [weightUnit, setWeightUnit] = useState<WeightUnit>(preferredUnit);
   const weightMeta = getWeightInputMeta(weightUnit);
+  const weightFieldLabel =
+    weightUnit === 'lbs_oz' || weightUnit === 'lbs_oz_hash'
+      ? 'Weight in pounds and ounces'
+      : undefined;
+  const [birthDateParts, setBirthDateParts] = useState(() => splitIsoDateParts(birthDateIso));
+  const lastEmittedBirthDateIsoRef = useRef(birthDateIso);
+  const birthPickerInputRef = useRef<HTMLInputElement | null>(null);
+  useEffect(() => {
+    if (birthDateIso === lastEmittedBirthDateIsoRef.current) return;
+    lastEmittedBirthDateIsoRef.current = birthDateIso;
+    setBirthDateParts(splitIsoDateParts(birthDateIso));
+  }, [birthDateIso]);
+  const handleBirthDatePartChange = (part: 'month' | 'day' | 'year', value: string) => {
+    const next = { ...birthDateParts, [part]: value.replace(/[^\d]/g, '') };
+    setBirthDateParts(next);
+    const iso = joinIsoDateParts(next);
+    lastEmittedBirthDateIsoRef.current = iso;
+    setBirthDateIso(iso);
+    setBirthFieldError(null);
+  };
+  const openBirthDatePicker = () => {
+    const picker = birthPickerInputRef.current;
+    if (!picker) return;
+    const pickerWithSupport = picker as HTMLInputElement & { showPicker?: () => void };
+    if (typeof pickerWithSupport.showPicker === 'function') {
+      pickerWithSupport.showPicker();
+    } else {
+      picker.focus();
+    }
+  };
   const showsEnabled = isAppRouteEnabled('shows');
   const idLabels = getSpeciesIdentifierLabels(speciesProfile.name);
   const resolvedCurrency = normalizeCurrencyCode(currencyCode, 'USD');
@@ -992,7 +1049,9 @@ export function AnimalEditorModal({
     <>
     <DialogShell
       dialogRef={dialogRef}
-      ariaLabel={isEditing ? `Edit ${initialAnimal?.name}` : `Register ${speciesProfile.name}`}
+      ariaLabel={
+        isEditing ? `Edit ${initialAnimal?.name}` : `Add ${speciesProfile.name} Record`
+      }
       className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
     >
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-90vh flex flex-col overflow-hidden">
@@ -1225,33 +1284,90 @@ export function AnimalEditorModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label
-                htmlFor={`${baseId}-birth-date`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-              >
-                Birth Date
-              </label>
-              <input
-                id={`${baseId}-birth-date`}
-                type="date"
-                value={birthDateIso}
-                onChange={(e) => {
-                  setBirthDateIso(e.target.value);
-                  setBirthFieldError(null);
-                }}
-                aria-invalid={birthFieldError ? true : undefined}
-                aria-describedby={birthFieldError ? `${baseId}-birth-date-error` : undefined}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
-              />
-              {birthFieldError && (
-                <p
-                  id={`${baseId}-birth-date-error`}
-                  role="alert"
-                  className="mt-1 text-[11px] font-medium text-[var(--workspace-terracotta)]"
+              <div role="group" aria-labelledby={`${baseId}-birth-date-label`}>
+                <span
+                  id={`${baseId}-birth-date-label`}
+                  className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
                 >
-                  {birthFieldError}
-                </p>
-              )}
+                  Birth Date
+                </span>
+                <div className="flex items-center w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono focus-within:ring-2 focus-within:ring-[var(--workspace-sage)]/40">
+                  <input
+                    id={`${baseId}-birth-date`}
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={2}
+                    placeholder="mm"
+                    aria-label="Birth month"
+                    value={birthDateParts.month}
+                    onChange={(e) => handleBirthDatePartChange('month', e.target.value)}
+                    aria-invalid={birthFieldError ? true : undefined}
+                    aria-describedby={birthFieldError ? `${baseId}-birth-date-error` : undefined}
+                    className="w-[2.5ch] bg-transparent text-center outline-none"
+                  />
+                  <span aria-hidden="true" className="px-0.5 text-[var(--workspace-muted)]">
+                    /
+                  </span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={2}
+                    placeholder="dd"
+                    aria-label="Birth day"
+                    value={birthDateParts.day}
+                    onChange={(e) => handleBirthDatePartChange('day', e.target.value)}
+                    aria-invalid={birthFieldError ? true : undefined}
+                    aria-describedby={birthFieldError ? `${baseId}-birth-date-error` : undefined}
+                    className="w-[2.5ch] bg-transparent text-center outline-none"
+                  />
+                  <span aria-hidden="true" className="px-0.5 text-[var(--workspace-muted)]">
+                    /
+                  </span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={4}
+                    placeholder="yyyy"
+                    aria-label="Birth year"
+                    value={birthDateParts.year}
+                    onChange={(e) => handleBirthDatePartChange('year', e.target.value)}
+                    aria-invalid={birthFieldError ? true : undefined}
+                    aria-describedby={birthFieldError ? `${baseId}-birth-date-error` : undefined}
+                    className="w-[4.5ch] bg-transparent outline-none"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Choose a birth date"
+                    onClick={openBirthDatePicker}
+                    className="ml-auto min-h-[32px] min-w-[32px] -my-1 -mr-1 flex items-center justify-center rounded-md hover:bg-[var(--workspace-subtle)]"
+                  >
+                    <CalendarDays className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+                <input
+                  ref={birthPickerInputRef}
+                  type="date"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  value={birthDateIso}
+                  onChange={(e) => {
+                    lastEmittedBirthDateIsoRef.current = e.target.value;
+                    setBirthDateIso(e.target.value);
+                    setBirthDateParts(splitIsoDateParts(e.target.value));
+                    setBirthFieldError(null);
+                  }}
+                  className="sr-only"
+                />
+                {birthFieldError && (
+                  <p
+                    id={`${baseId}-birth-date-error`}
+                    role="alert"
+                    className="mt-1 text-[11px] font-medium text-[var(--workspace-terracotta)]"
+                  >
+                    {birthFieldError}
+                  </p>
+                )}
+              </div>
             </div>
 
             <div>
@@ -1267,6 +1383,7 @@ export function AnimalEditorModal({
                   type="number"
                   step="0.01"
                   min="0"
+                  aria-label={weightFieldLabel}
                   placeholder={weightMeta.placeholder}
                   value={weightInput}
                   onChange={(e) => setWeightInput(e.target.value)}
@@ -1287,7 +1404,7 @@ export function AnimalEditorModal({
                   className="min-h-[42px] px-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs shrink-0"
                 >
                   {WEIGHT_UNIT_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
+                    <option key={option.value} value={option.value} aria-label={option.label}>
                       {option.shortLabel}
                     </option>
                   ))}
@@ -1701,7 +1818,7 @@ export function AnimalEditorModal({
                       const label = initialAnimal.name || 'That animal';
                       setDeletedNotice(
                         finished
-                          ? describeDeletedAnimal(label, usage)
+                          ? describeDeletedAnimal(label, usage, initialAnimal.weightGrams ?? 0)
                           : `The delete did not finish. ${label} may still be in the herd. Check the herd list and try again.`
                       );
                     });
@@ -1760,6 +1877,7 @@ export function AnimalEditorModal({
                 type="submit"
                 disabled={submitLock.isSubmitting}
                 aria-busy={submitLock.isSubmitting}
+                aria-label={`Save this ${speciesProfile.name.toLowerCase()}`}
                 className="min-h-[42px] px-5 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
               >
                 {submitLock.isSubmitting && (

@@ -56,6 +56,8 @@ export interface ReportBody {
   rows: ReportRow[];
   summaryMetrics: ReportSummaryMetric[];
   emptyMessage?: string;
+  /** Scope words a keeper sees beside the count, e.g. the roster's `Active (2) · Active hides 1 retired.`. */
+  scopeNote?: string;
 }
 
 

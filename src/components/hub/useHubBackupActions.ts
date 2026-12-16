@@ -641,7 +641,7 @@ export function useHubBackupActions({
       const pending = pendingRestoreInspection;
       setImportError(null);
       setImportFeedback(
-        `Restoring ${pending.inspection.animalCount.toLocaleString()} animals from "${pending.inspection.fileName}". This can take a few seconds on a phone — keep this screen open.`
+        `Restoring ${pending.inspection.animalCount.toLocaleString()} animal${pending.inspection.animalCount === 1 ? '' : 's'} (${pending.inspection.activeAnimalCount.toLocaleString()} active, ${pending.inspection.archivedAnimalCount.toLocaleString()} archived) from "${pending.inspection.fileName}". This can take a few seconds on a phone — keep this screen open.`
       );
       // One paint before the restore write, so the note is on screen while it runs.
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));

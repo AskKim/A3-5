@@ -115,6 +115,12 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     humans: 'Processes `npm run land` queue branches one at a time, runs checks, and safely advances `main` (or parks broken changes on a `failed-*` branch). When a landing moves `main`, it then publishes the dev GitHub Pages site.',
   },
   {
+    file: '.github/workflows/nightly-upkeep.yml',
+    name: 'Nightly Upkeep',
+    group: 'Repository ops & promotion',
+    humans: 'Runs once a night on the newest `main`: refreshes the knowledge base into a pull request, checks one rotating slice of the agent docs for stale facts and dead links, lists unreferenced screenshots and drops only ones listed unreferenced on two runs at least a day apart through a pull request, and writes one GitHub issue labelled `nightly-upkeep` when there is something to say. It never pushes to `main` and never makes a check red on `main`.',
+  },
+  {
     file: '.github/workflows/push-to-dev-repo.yml',
     name: 'Push Main to Dev Repo',
     group: 'Repository ops & promotion',

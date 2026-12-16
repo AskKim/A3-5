@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Last-Edited Timestamp:** 2026-12-15
 **Job:** DECISION-ROWS-SUPERSEDE-1
-**Branch:** `proof/decision-rows-supersede-2026-12-15`, cut from fresh `origin/main` `543c476d6f5c045bac688414343612bdf1e9d0ca`
+**Branch:** `proof/decision-rows-supersede-2026-12-15`, cut from fresh `origin/main` `543c476d6f5c045bac688414343612bdf1e9d0ca` and re-merged with fresh `origin/main` `79eaaa8bfedda538f4b87f3a935b84b9e6dcff5c` before landing
 **Chat and plan:** this seat's chat; no plan file — Bea's ruling in the job brief is the authority.
 
 ## PART 1 — FOR HUMANS
@@ -93,8 +93,12 @@ the live row by `supersededBy`.
 
 ### In flight
 
-This branch waits to land through the merge train. The base is fresh `origin/main`
-`543c476d6f5c045bac688414343612bdf1e9d0ca`; merge fresh `origin/main` again before queueing.
+This branch waits to land through the merge train. It is merged with fresh `origin/main`
+`79eaaa8bfedda538f4b87f3a935b84b9e6dcff5c`; the merged ledger passes `npm run verify:decisions`
+with 105 rows: the 94-row base after this job's two additions, plus 11 new `2026-12-16` rows that
+landed on main while the job was stopped. No row from main was dropped or changed, and the two old
+rows here changed only in `status` and `supersededBy`. Merge fresh `origin/main` again before
+queueing.
 
 ### What waits on whom
 

@@ -40,6 +40,7 @@ import {
   UTF8_BOM,
 } from '../csvExport';
 import { formatGenotypeArray } from '../geneticsEngine';
+import { formatGrandChampionNumber } from '../grandChampionLabel';
 import {
   Animal,
   formatSexForSpecies,
@@ -310,13 +311,13 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     description:
       'Lightweight standalone mobile-first HTML summary card with COI badge, honors, 3-generation tree, and optional collapsible Gen 4–8 lineage.',
     compatibilityNote:
-      'Zero external scripts or fonts; embeds optional portrait, workspace logo, and scannable QR profile badge.',
+      'Zero external scripts or fonts; embeds optional portrait, workspace logo, and a QR link that only opens the profile in the app on the device that made the card. This .HTML file carries the pedigree.',
     schemaFields: [
       'Hero Portrait & Honors',
       'Wright COI Badge',
       '3-Gen Visual Grid',
       'Collapsible Gen 4–8 Ancestry',
-      'Optional Profile QR',
+      'Optional App Link QR (no pedigree)',
     ],
     exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
       const { snapshot, animalId, generations, appBaseUrl } = context;
@@ -658,7 +659,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
           a.genotypeRaw || formatGenotypeArray(a.genotype),
           a.rufusLevel || '',
           a.registrationNumber,
-          a.grandChampionNumber,
+          formatGrandChampionNumber(a.grandChampionNumber),
           a.legsCount,
           a.cageLocation,
           a.breederName,
@@ -931,7 +932,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
           a.birthDateIso,
           formatWeight(a.weightGrams, unit),
           a.registrationNumber,
-          a.grandChampionNumber,
+          formatGrandChampionNumber(a.grandChampionNumber),
           a.legsCount,
           sire?.name || '',
           sire?.tattoo || '',

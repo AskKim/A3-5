@@ -583,7 +583,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'No route: the QR buttons leave the species hub and facility board, batch print loses its QR toggle and its QR Cards (8-Up) layout, and a cage card prints without its QR block; the cards themselves, the QR codec and the deep-link payload stay.',
+      'No route: the QR buttons leave the species hub and facility board, batch print loses its QR toggle and its QR Cards (8-Up) layout, and a cage card prints without its QR block; the cards themselves, the QR codec and the deep-link payload stay. OPEN — no decision needed today: the share card QR decodes to a local address with no pedigree and opens nothing on a buyer’s phone (card words fixed in 7c470ae21); qr-codes is not in the V3 tag. Three scope questions wait for Kim when qr-codes is next worked on: keep the share card QR, apply or retire PEDIGREE_QR_GENERATIONS = 3, and whether the pedigree QR is reachable in the keeper build.',
   },
   'youth-4h-books': {
     id: 'youth-4h-books',

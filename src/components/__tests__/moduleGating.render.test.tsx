@@ -45,7 +45,7 @@ const { HIDDEN_MODULES, FORCED_ENABLED, mocks } = vi.hoisted(() => ({
    * `active` direction of a module the release now leaves out (the binder, for one).
    */
   FORCED_ENABLED: new Set<string>(),
-  mocks: { route: 'breeding', setRoute: vi.fn() },
+  mocks: { route: 'breeding', setRoute: vi.fn(), statusMessage: '', clearStatusMessage: vi.fn() },
 }));
 
 const HIDDEN_MODULE_ID = 'breeding';
@@ -159,6 +159,10 @@ vi.mock('../../hooks/useWorkspaceStore', async (importOriginal) => {
     backupStatus: { detail: '', detailOnHub: '', headline: '', showDismissibleBanner: false },
     cloudSyncState: { circuitBreaker: { tripped: false } },
     importConflictAlert: { conflictedCount: 0, message: '', speciesNames: [] },
+    get statusMessage() {
+      return mocks.statusMessage;
+    },
+    clearStatusMessage: mocks.clearStatusMessage,
   };
   const noopCache = new Map<PropertyKey, () => void>();
   const store = new Proxy(values, {
@@ -268,10 +272,12 @@ beforeEach(() => {
   HIDDEN_MODULES.clear();
   HIDDEN_MODULES.add(HIDDEN_MODULE_ID);
   mocks.route = HIDDEN_MODULE_ID;
+  mocks.statusMessage = '';
 });
 
 afterEach(() => {
   cleanup();
+  mocks.statusMessage = '';
   vi.clearAllMocks();
 });
 
@@ -283,6 +289,16 @@ describe('module gating in the shell', () => {
     expect(screen.getAllByTestId('route-stub')).toHaveLength(1);
     expect(mocks.setRoute).toHaveBeenCalledWith('home');
     expect(mocks.setRoute).not.toHaveBeenCalledWith(HIDDEN_MODULE_ID);
+  });
+
+  it('names the status banner dismiss button for what it dismisses (SR-6)', () => {
+    mocks.statusMessage = 'Screen Reader Walk saved.';
+    render(<App />);
+
+    const dismiss = screen.getByRole('button', { name: 'Dismiss save notice' });
+    expect(dismiss.textContent).toBe('Dismiss');
+    fireEvent.click(dismiss);
+    expect(mocks.clearStatusMessage).toHaveBeenCalledTimes(1);
   });
 
   it('shows the header Admin button only while admin is active, and pressing it opens Admin', () => {

@@ -47,6 +47,7 @@ import {
   WorkspaceSettings,
 } from '../domain/models';
 import {
+  computeAnimalShowSummary,
   MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT,
   mergeEnteredAnimalIdsWithResults,
   normalizeShowResults,
@@ -96,6 +97,16 @@ export function ShowsScreen({
 }: ShowsScreenProps) {
   const baseId = useId();
   const woolModuleVisible = isModulePanelOn('wool');
+  const legCountByAnimalId = useMemo(
+    () =>
+      new Map(
+        animals.map((animal) => [
+          animal.id,
+          computeAnimalShowSummary(animal, shows, careLogs).effectiveLegs,
+        ])
+      ),
+    [animals, shows, careLogs]
+  );
   const [showEditorOpen, setShowEditorOpen] = useState(false);
   const [editingShowId, setEditingShowId] = useState<string | null>(null);
   const showSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
@@ -506,6 +517,7 @@ export function ShowsScreen({
           onOpenShowDocumentPreview={openShowDocumentPreview}
           onDeleteShow={onDeleteShow}
           herdById={herdById}
+          careLogs={careLogs}
           onOpenELegLightbox={setELegLightbox}
           onOpenAnimal={onOpenAnimal}
         />
@@ -721,6 +733,7 @@ export function ShowsScreen({
                 showName={showName}
                 showPhotoBusyAnimalId={showPhotoBusyAnimalId}
                 showAnimalIds={showAnimalIds}
+                legCountByAnimalId={legCountByAnimalId}
                 setShowAnimalIds={setShowAnimalIds}
                 showResultsByAnimalId={showResultsByAnimalId}
                 herdById={herdById}

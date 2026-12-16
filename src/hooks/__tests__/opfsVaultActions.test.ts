@@ -220,12 +220,36 @@ describe('restoreOpfsVaultBackupAction', () => {
       'notify:Restoring from local backup…',
       'safety',
       'cache',
-      'notify:Restoring 3 animals from local backup…',
+      'notify:Restoring 3 animals (3 active, 0 archived) from local backup…',
       'replace',
       'syncState',
       'reload',
     ]);
-    expect(notify.mock.calls.at(-1)![0]).toBe('Restored 3 animals & 1 photo from local backup.');
+    expect(notify.mock.calls.at(-1)![0]).toBe(
+      'Restored 3 animals (3 active, 0 archived) & 1 photo from local backup.'
+    );
+  });
+
+  it('says how many restored animals are active and how many are archived', async () => {
+    const port = makePort();
+    const mixed = snapshotOf(5);
+    mixed.animals = [
+      { id: 'a1' },
+      { id: 'a2' },
+      { id: 'a3' },
+      { id: 'a4', status: 'Archived' },
+      { id: 'a5', status: 'Archived' },
+    ] as typeof mixed.animals;
+    port.loadOpfsVaultBackup = vi.fn(async () => ({
+      migrated: { snapshot: mixed },
+    })) as unknown as OpfsVaultStoragePort['loadOpfsVaultBackup'];
+    const { deps, notify } = makeDeps({ storage: port });
+
+    await restoreOpfsVaultBackupAction(deps, 'k');
+
+    expect(notify.mock.calls.at(-1)![0]).toBe(
+      'Restored 5 animals (3 active, 2 archived) & 1 photo from local backup.'
+    );
   });
 
   it('replaces with cleaned settings and points the app at the restored species', async () => {
@@ -254,7 +278,7 @@ describe('restoreOpfsVaultBackupAction', () => {
     await restoreOpfsVaultBackupAction(deps, 'k');
 
     expect(notify.mock.calls.at(-1)![0]).toBe(
-      'Restored 1 animal & 1 photo from local backup (migrated v1 → v4).'
+      'Restored 1 animal (1 active, 0 archived) & 1 photo from local backup (migrated v1 → v4).'
     );
   });
 

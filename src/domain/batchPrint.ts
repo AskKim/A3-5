@@ -21,6 +21,8 @@
 
 import { formatCompactCarrierDisclosure } from './carrierGenetics';
 import { formatGenotypeArray } from './geneticsEngine';
+import { formatGrandChampionNumber } from './grandChampionLabel';
+import { formatLegCount } from './showResults';
 import {
   escapeSafeHtml,
   sanitizeSafeRasterImageDataUrl,
@@ -361,8 +363,8 @@ function buildCompact3GenTableHtml(params: {
     }
     if (a.registrationNumber && gen <= 2) {
       detailBits.push(`Reg ${escapeHtml(a.registrationNumber)}`);
-    } else if (a.grandChampionNumber && gen <= 2) {
-      detailBits.push(`GC ${escapeHtml(a.grandChampionNumber)}`);
+    } else if (formatGrandChampionNumber(a.grandChampionNumber) && gen <= 2) {
+      detailBits.push(escapeHtml(formatGrandChampionNumber(a.grandChampionNumber)));
     }
 
     const carrierLine =
@@ -473,8 +475,10 @@ function buildCageCardsDocument(params: {
 
           const regBits = [
             animal.registrationNumber ? `Reg: ${escapeHtml(animal.registrationNumber)}` : '',
-            animal.grandChampionNumber ? `GC: ${escapeHtml(animal.grandChampionNumber)}` : '',
-            animal.legsCount > 0 ? `Legs: ${animal.legsCount}` : '',
+            formatGrandChampionNumber(animal.grandChampionNumber)
+              ? escapeHtml(formatGrandChampionNumber(animal.grandChampionNumber))
+              : '',
+            animal.legsCount > 0 ? escapeHtml(formatLegCount(animal.legsCount)) : '',
           ].filter(Boolean);
 
           const bottomMonoBits = [
@@ -654,8 +658,10 @@ function buildStackedPedigreesDocument(params: {
         ].filter(Boolean);
         const regParts = [
           a.registrationNumber ? `Reg: ${escapeHtml(a.registrationNumber)}` : '',
-          a.grandChampionNumber ? `GC: ${escapeHtml(a.grandChampionNumber)}` : '',
-          a.legsCount > 0 ? `Legs: ${a.legsCount}` : '',
+          formatGrandChampionNumber(a.grandChampionNumber)
+            ? escapeHtml(formatGrandChampionNumber(a.grandChampionNumber))
+            : '',
+          a.legsCount > 0 ? escapeHtml(formatLegCount(a.legsCount)) : '',
         ].filter(Boolean);
 
         return `<td rowspan="${rowspan}" class="cell ${slotIdx % 2 === 0 ? 'sire' : 'dam'}">
@@ -716,8 +722,8 @@ function buildStackedPedigreesDocument(params: {
             <div><strong>DOB:</strong> ${escapeHtml(formatReadableDate(subject.birthDateIso))}</div>
             ${options.showWeights ? `<div><strong>Weight:</strong> ${escapeHtml(formatWeight(subject.weightGrams, weightUnit))}</div>` : ''}
             ${subject.registrationNumber ? `<div><strong>Reg #:</strong> ${escapeHtml(subject.registrationNumber)}</div>` : ''}
-            ${subject.grandChampionNumber ? `<div><strong>GC #:</strong> ${escapeHtml(subject.grandChampionNumber)}</div>` : ''}
-            ${subject.legsCount > 0 ? `<div><strong>Legs:</strong> ${subject.legsCount}</div>` : ''}
+            ${formatGrandChampionNumber(subject.grandChampionNumber) ? `<div><strong>Grand Champion:</strong> ${escapeHtml(formatGrandChampionNumber(subject.grandChampionNumber))}</div>` : ''}
+            ${subject.legsCount > 0 ? `<div><strong>Legs:</strong> ${escapeHtml(formatLegCount(subject.legsCount))}</div>` : ''}
             ${subject.rufusLevel ? `<div><strong>Rufus Intensity:</strong> ${escapeHtml(subject.rufusLevel)}</div>` : ''}
             ${options.showGenotypes && subjectGeno ? `<div><strong>Genotype:</strong> <code>${escapeHtml(subjectGeno)}</code></div>` : ''}
             ${subjectCarriers ? `<div><strong>Carrier Disclosures:</strong> ${escapeHtml(subjectCarriers)}</div>` : ''}
@@ -845,8 +851,10 @@ function buildMiniPedigree4UpDocument(params: {
             subject.birthDateIso ? `DOB ${escapeHtml(formatReadableDate(subject.birthDateIso))}` : '',
             weightText ? escapeHtml(weightText) : '',
             subject.registrationNumber ? `Reg ${escapeHtml(subject.registrationNumber)}` : '',
-            subject.grandChampionNumber ? `GC ${escapeHtml(subject.grandChampionNumber)}` : '',
-            subject.legsCount > 0 ? `${subject.legsCount} Leg${subject.legsCount === 1 ? '' : 's'}` : '',
+            formatGrandChampionNumber(subject.grandChampionNumber)
+              ? escapeHtml(formatGrandChampionNumber(subject.grandChampionNumber))
+              : '',
+            subject.legsCount > 0 ? escapeHtml(formatLegCount(subject.legsCount)) : '',
           ].filter(Boolean);
 
           const subjectGeno = options.showGenotypes
@@ -1039,8 +1047,8 @@ function buildPhotoCards4x6Document(params: {
                   ${weightText ? `<div><strong>Weight:</strong> ${escapeHtml(weightText)}</div>` : ''}
                   ${subject.cageLocation ? `<div><strong>Cage/Pen:</strong> ${escapeHtml(subject.cageLocation)}</div>` : ''}
                   ${subject.registrationNumber ? `<div><strong>Reg #:</strong> ${escapeHtml(subject.registrationNumber)}</div>` : ''}
-                  ${subject.grandChampionNumber ? `<div><strong>GC #:</strong> ${escapeHtml(subject.grandChampionNumber)}</div>` : ''}
-                  ${subject.legsCount > 0 ? `<div><strong>Show Legs:</strong> ${subject.legsCount}</div>` : ''}
+                  ${formatGrandChampionNumber(subject.grandChampionNumber) ? `<div><strong>Grand Champion:</strong> ${escapeHtml(formatGrandChampionNumber(subject.grandChampionNumber))}</div>` : ''}
+                  ${subject.legsCount > 0 ? `<div><strong>Show Legs:</strong> ${escapeHtml(formatLegCount(subject.legsCount))}</div>` : ''}
                 </div>
                 ${options.showGenotypes && subjectGeno ? `<div class="photo4x6-geno"><strong>Genotype:</strong> ${escapeHtml(subjectGeno)}</div>` : ''}
                 ${carrierText ? `<div class="photo4x6-carrier">${escapeHtml(carrierText)}</div>` : ''}

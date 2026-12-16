@@ -36,6 +36,7 @@ import {
   buildShareablePedigreeCardFileName,
   generateShareablePedigreeCardHtml,
 } from '../shareablePedigreeCard';
+import { BUILTIN_NON_NATIVE_EXPORTERS } from '../exporters/registry';
 import { diffSnapshotsToSyncOperations, mergeDeltaOperations } from '../syncOutbox';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from './testFixtures';
 
@@ -656,10 +657,50 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(cardHtml).toContain('Anchor G5');
     expect(cardHtml).toContain('3.14'); // 62 oz = 3 lb 14 oz
     expect(cardHtml).toContain('Reg: R-9910');
-    expect(cardHtml).toContain('3 Legs');
+    expect(cardHtml).toContain('3 legs');
     expect(cardHtml).toContain('class="qr-svg"');
     expect(cardHtml).not.toContain('<script>alert(1)</script>');
     expect(cardHtml).toContain('Daisy &lt;script&gt;alert(1)&lt;/script&gt;');
+  });
+
+  it('says the share card QR is only a link on this device and the .HTML file carries the pedigree', () => {
+    const sire = makeAnimal('s1', { name: 'Sire Alpha', sex: 'Male', tattoo: 'S1' });
+    const subject = makeAnimal('sub', {
+      name: 'Willow',
+      sex: 'Female',
+      tattoo: 'WLW-1',
+      sireId: 's1',
+    });
+    const cardHtml = generateShareablePedigreeCardHtml(
+      subject,
+      [sire, subject],
+      [makeSpeciesProfile('Rabbit')],
+      makeSettings({ workspaceName: 'Meadowbrook Rabbitry' }),
+      3,
+      undefined,
+      {
+        includeQrCode: true,
+        appBaseUrl: 'https://pedigree.example.org/',
+      }
+    );
+
+    expect(cardHtml).toContain(
+      'The QR code is a link into the app on the device that made this card. It is not a copy of the pedigree. This .HTML file carries the pedigree.'
+    );
+    expect(cardHtml).toContain('<div class="qr-label">App link</div>');
+    expect(cardHtml).not.toContain('<div class="qr-label">Profile</div>');
+    expect(cardHtml).toContain(
+      'aria-label="QR code for Willow: a link into the app on the device that made this card"'
+    );
+    expect(cardHtml).not.toContain('QR code to open');
+
+    const exporter = BUILTIN_NON_NATIVE_EXPORTERS.find(
+      (item) => item.id === 'shareable-pedigree-card'
+    );
+    expect(exporter?.compatibilityNote).toContain('This .HTML file carries the pedigree.');
+    expect(exporter?.compatibilityNote).not.toContain('scannable QR profile badge');
+    expect(exporter?.schemaFields).toContain('Optional App Link QR (no pedigree)');
+    expect(exporter?.schemaFields).not.toContain('Optional Profile QR');
   });
 
   it('preserves SpeciesProfile.targetWeightCurve and BreedingRecord.litterWeightMilestones across JSON backup & merge', () => {

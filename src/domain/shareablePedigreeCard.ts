@@ -40,7 +40,8 @@ import {
 import { describeDocumentDepth, resolveDocumentPedigreeDepth } from './pedigreeDepthRules';
 import { resolvePedigreePrintTheme } from './pedigreePrintStyles';
 import { buildAnimalProfileDeepLink, renderQrSvg } from './qrCode';
-import { computeAnimalShowSummary } from './showResults';
+import { computeAnimalShowSummary, formatLegCount } from './showResults';
+import { formatGrandChampionNumber } from './grandChampionLabel';
 import type { PedigreePrintOptions } from './syncAndExports';
 import {
   AnimalWoolSummary,
@@ -51,9 +52,9 @@ import {
 import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
 export interface ShareablePedigreeCardOptions extends PedigreePrintOptions {
-  /** Optional PWA base URL used to embed a scannable QR profile link when desired. */
+  /** Optional PWA base URL used to embed a QR link into the app on this device when desired. */
   appBaseUrl?: string;
-  /** Embed a scannable QR profile badge when `appBaseUrl` is provided (default: false). */
+  /** Embed a QR link into the app on this device when `appBaseUrl` is provided (default: false). */
   includeQrCode?: boolean;
 }
 
@@ -126,7 +127,7 @@ export function generateShareablePedigreeCardHtml(
     ? renderQrSvg(qrUrl, {
         sizePx: 64,
         quietZone: 2,
-        ariaLabel: `QR code to open ${subject.name || subject.tattoo || 'animal'} profile`,
+        ariaLabel: `QR code for ${subject.name || subject.tattoo || 'animal'}: a link into the app on the device that made this card`,
         className: 'qr-svg',
       })
     : '';
@@ -170,8 +171,10 @@ export function generateShareablePedigreeCardHtml(
         : '';
     const honors = [
       a.registrationNumber ? `Reg ${escapeSafeHtml(a.registrationNumber)}` : '',
-      a.grandChampionNumber ? `GC ${escapeSafeHtml(a.grandChampionNumber)}` : '',
-      ancLegs > 0 ? `${ancLegs} Leg${ancLegs === 1 ? '' : 's'}` : '',
+      formatGrandChampionNumber(a.grandChampionNumber)
+        ? escapeSafeHtml(formatGrandChampionNumber(a.grandChampionNumber))
+        : '',
+      ancLegs > 0 ? escapeSafeHtml(formatLegCount(ancLegs)) : '',
       ancShow?.awardsSummaryText ? escapeSafeHtml(ancShow.awardsSummaryText) : '',
       !compact && ancWoolCompact ? escapeSafeHtml(ancWoolCompact) : '',
     ].filter(Boolean);
@@ -230,13 +233,13 @@ export function generateShareablePedigreeCardHtml(
     options?.shows ?? [],
     options?.careLogs ?? []
   );
-  if (subject.grandChampionNumber) {
-    badges.push(`<span class="badge accent">GC: ${escapeSafeHtml(subject.grandChampionNumber)}</span>`);
+  if (formatGrandChampionNumber(subject.grandChampionNumber)) {
+    badges.push(
+      `<span class="badge accent">${escapeSafeHtml(formatGrandChampionNumber(subject.grandChampionNumber))}</span>`
+    );
   }
   if (subjShow.effectiveLegs > 0) {
-    badges.push(
-      `<span class="badge accent">${subjShow.effectiveLegs} ${subjShow.effectiveLegs === 1 ? 'Leg' : 'Legs'}</span>`
-    );
+    badges.push(`<span class="badge accent">${escapeSafeHtml(formatLegCount(subjShow.effectiveLegs))}</span>`);
   }
   if (subjShow.gcProgress.isEligible) {
     badges.push('<span class="badge accent">GC Eligible</span>');
@@ -245,7 +248,7 @@ export function generateShareablePedigreeCardHtml(
     subjShow.effectiveLegs === 0 &&
     !subjShow.gcProgress.isGrandChampion
   ) {
-    badges.push(`<span class="badge accent">0/${subjShow.gcProgress.legsTarget} legs</span>`);
+    badges.push(`<span class="badge accent">${escapeSafeHtml(formatLegCount(subjShow.effectiveLegs))}</span>`);
   }
   if (subjShow.awardsSummaryText) {
     badges.push(`<span class="badge accent">${escapeSafeHtml(subjShow.awardsSummaryText)}</span>`);
@@ -278,6 +281,7 @@ export function generateShareablePedigreeCardHtml(
   .qr-wrap { flex-shrink: 0; border: 1px solid ${theme.cellBorderHex}; padding: 3px; border-radius: 6px; text-align: center; background: #ffffff; }
   .qr-svg { display: block; width: 64px; height: 64px; }
   .qr-label { font-size: 8px; font-family: ui-monospace, monospace; text-transform: uppercase; color: ${theme.mutedInkHex}; margin-top: 2px; }
+  .qr-note { margin: 0 0 10px 0; font-size: 10px; color: ${theme.mutedInkHex}; }
   .section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: ${theme.primaryHex}; font-weight: 700; margin: 12px 0 6px 0; }
   .tree-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
   .col { display: flex; flex-direction: column; gap: 6px; justify-content: space-around; }
@@ -338,10 +342,16 @@ export function generateShareablePedigreeCardHtml(
       </div>
       ${
         qrSvg
-          ? `<div class="qr-wrap" data-qr-url="${escapeSafeHtml(qrUrl)}">${qrSvg}<div class="qr-label">Profile</div></div>`
+          ? `<div class="qr-wrap" data-qr-url="${escapeSafeHtml(qrUrl)}">${qrSvg}<div class="qr-label">App link</div></div>`
           : ''
       }
     </section>
+
+    ${
+      qrSvg
+        ? `<p class="qr-note">The QR code is a link into the app on the device that made this card. It is not a copy of the pedigree. This .HTML file carries the pedigree.</p>`
+        : ''
+    }
 
     <div class="section-title">3-Generation Lineage Summary</div>
     <section class="tree-grid" aria-label="3-Generation Lineage Summary">

@@ -56,7 +56,7 @@ import {
   resolvePedigreePrintTheme,
 } from './pedigreePrintStyles';
 import { buildShowHonorParts, formatGrandChampionNumber } from './grandChampionLabel';
-import { computeAnimalShowSummary } from './showResults';
+import { computeAnimalShowSummary, formatLegCount } from './showResults';
 import {
   AnimalWoolSummary,
   buildWoolHarvestSummaryByAnimalId,
@@ -255,10 +255,10 @@ export function generateFormalPedigreeHtml(
     const ancLegs = ancShowSummary ? ancShowSummary.effectiveLegs : a.legsCount;
     const regParts = [
       a.registrationNumber ? `Reg: ${escapeHtml(a.registrationNumber)}` : '',
-      a.grandChampionNumber
-        ? `GC: ${escapeHtml(formatGrandChampionNumber(a.grandChampionNumber))}`
+      formatGrandChampionNumber(a.grandChampionNumber)
+        ? escapeHtml(formatGrandChampionNumber(a.grandChampionNumber))
         : '',
-      ancLegs > 0 ? `Legs: ${ancLegs}` : '',
+      ancLegs > 0 ? escapeHtml(formatLegCount(ancLegs)) : '',
       ancShowSummary?.awardsSummaryText ? escapeHtml(ancShowSummary.awardsSummaryText) : '',
     ].filter(Boolean);
 
@@ -493,7 +493,11 @@ export function generateFormalPedigreeHtml(
             (legDisplay > 0 || subjShow.showsEntered > 0 || subjectHonors.grandChampionNumber) &&
             subjectHonors.legsLabel
           ) {
-            parts.push(`<div><strong>Legs / GC:</strong> ${escapeHtml(subjectHonors.legsLabel)}</div>`);
+            const honorWithLegs =
+              legDisplay > 0 && !subjectHonors.legsLabel.includes(formatLegCount(legDisplay))
+                ? `${subjectHonors.legsLabel} · ${formatLegCount(legDisplay)}`
+                : subjectHonors.legsLabel;
+            parts.push(`<div><strong>Legs / GC:</strong> ${escapeHtml(honorWithLegs)}</div>`);
           }
           if (subjShow.awardsSummaryText) {
             parts.push(`<div><strong>Show Wins:</strong> ${escapeHtml(subjShow.awardsSummaryText)}</div>`);
