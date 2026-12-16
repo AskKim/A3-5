@@ -188,6 +188,13 @@ export function calendarImportDateWindowPreset(
   };
 }
 
+/** Counts entries that carry a non-empty date that is not a real calendar day. */
+export function countCalendarImportEventsWithUnreadableDate(
+  events: readonly CalendarImportEventInput[]
+): number {
+  return events.filter((event) => isCalendarImportDateUnreadable(event.dateIso)).length;
+}
+
 /** True only for a valid dated entry inside both inclusive window edges. */
 export function isCalendarImportDateInWindow(
   dateIso: string,

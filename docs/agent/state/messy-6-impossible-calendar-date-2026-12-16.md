@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-16
 **Chat:** `freebuff/b6b0894e892c2bb018c61707`
 **Branch:** `freebuff/b6b0894e892c2bb018c61707`
-**Base:** `origin/main` at `eb497beb6`; the branch also carries the landed MESSY-3 and MESSY-4 merges (`d21529d81`)
+**Base:** `origin/main` at `eb497beb6`; the branch also carries the landed MESSY-3 and MESSY-4 merges (`d21529d81`) and merged fresh `origin/main` `6cd288c4e` (which carried MESSY-1 and an earlier MESSY-6 landing `93e65e2e6`)
 **Defect:** MESSY-6 in [`docs/agent/findings/MESSY_DATA_2026-12-16.md`](../findings/MESSY_DATA_2026-12-16.md)
 **Fix commit:** `f126c708f`
 

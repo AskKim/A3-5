@@ -142,7 +142,8 @@ export function resolveCalendarImportPlan(params: {
       skip(CALENDAR_IMPORT_UNREADABLE_DATE_REASON);
       continue;
     }
-    if (params.dateWindow && !isCalendarImportDateInWindow(row.dateIso, params.dateWindow)) {
+    const entryDateIso = calendarImportDayIso(row.dateIso);
+    if (params.dateWindow && !isCalendarImportDateInWindow(entryDateIso, params.dateWindow)) {
       skip('Outside the selected date window.');
       continue;
     }
@@ -158,7 +159,6 @@ export function resolveCalendarImportPlan(params: {
       );
       continue;
     }
-    const entryDateIso = calendarImportDayIso(row.dateIso);
     if (!entryDateIso) {
       skip('The entry carries no date, so there is no bred date to save.');
       continue;
