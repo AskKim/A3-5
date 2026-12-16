@@ -8,6 +8,46 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Branch:** `check/tag-gates-at-tip-2026-12-16`
 **Checked tip:** `f8333a83bf8293fce73b75fca32ee3a552585dc5` (`f8333a83b`), fresh `origin/main` on a clean checkout
 **Scope:** report only. No code, budgets, decisions, `TAG_READINESS`, screenshots or verdict were changed.
+**Current re-check tip:** `1909ebfbeb4ec5a9c844ff3cc6056f95498b1a79` (`1909ebfbe`), fresh `origin/main` on a clean checkout. See "Re-checked at tip" below; the earlier run at `f8333a83b` is kept as history.
+
+## Re-checked at tip — 2026-12-16
+
+**Checked tip:** `1909ebfbeb4ec5a9c844ff3cc6056f95498b1a79` (`1909ebfbe`), fresh `origin/main` on a clean checkout, branch `check/tag-gates-recheck-2026-12-16`. This tip includes the 2B test fix `1909ebfbe` and the live-proof lines on rows 1 and 3 `8fac4f5f7`.
+
+**Result: all checks are green at `1909ebfbe`.** No gate failed, no test failed, and no new red test appeared. The earlier run at `f8333a83b` remains below as history.
+
+| Check | Command | Result | What it reported |
+| --- | --- | --- | --- |
+| Static gates | `npm run verify:gates` | PASS (exit 0) | `[verify:gates] PASS — every gate in this half is green.` The list in `scripts/gates.json` holds 56 entries. The coverage floor is not run by this command; the test suite was run separately below. |
+| Docs audit | `npm run audit:docs -- --check` | PASS (exit 0) | 4,483 files scanned, 70 READMEs, 0 findings; all checks OK, including 448 pages with both halves. |
+| Agent doc links | `npm run verify:agent-doc-links` | PASS (exit 0) | 3,016 Markdown links across 442 files and 216 `#fragment` targets resolve. |
+| Doc claims | `npm run check:doc-claims` | PASS (exit 0) | 1,322 sources read; every claimed path, `npm run` name, `?route=` value and page is backed by the tree. |
+| Wire entries | `npm run verify:wire` | PASS (exit 0) | 7 author files, 315 entries; newest 2026-12-16 14:05 CST by casey. Legacy warnings named older entries that predate the base-and-direction rule; none failed. |
+| Wire index | `npm run verify:wire-index` | PASS (exit 0) | `INDEX.md` matches 7 author files holding 315 entries. |
+| Chunk budget | `npm run verify:chunks` | PASS (exit 0) | Keeper: 108 chunks, 630 static edges, 0 cycles, largest code chunk 370 KiB (`index-Duf1LIeE.js`), precache 128 entries / 4,397 KiB, boot 25 chunks / 1,212 KiB. Warnings: boot closure 25 is under 29; four allowlisted names differ because 28 modules are hidden. Every bundle budget held. |
+| Bundle budget, both directions | `npm run verify:bundle-budget` | PASS (exit 0) | Dev preview and keeper are both under their ceilings. Keeper matches `verify:chunks` above; dev preview passed too. |
+| Production build | `npm run build` | PASS (exit 0) | 2,775 modules transformed; entry `assets/index-Duf1LIeE.js`, 378,394 B (Vite printed 378.39 kB); built in 2.68s. |
+| Test suite | `npm test` | PASS (exit 0) | 764 test files passed; 8,306 tests passed; 0 failed; 0 skipped. |
+
+### Test suite and known red tests
+
+- `npm test` (`vitest run`) finished with exit 0:
+  `Test Files  764 passed (764)`, `Tests  8306 passed (8306)`, and no failed or skipped lines.
+- `docs/agent/known-red-tests.json` holds `"tests": []`. Nothing is recorded there as known red. Because no test failed, there is nothing to compare and no new red test.
+- Duration: `325.93s` (tests 53%, environment 29%, import 11%, setup 3%, transform 3%).
+
+### Production build and ceiling
+
+- Entry bundle: `assets/index-Duf1LIeE.js`, **378,394 bytes** (369.53 KiB; Vite printed `378.39 kB`).
+- `dist/build.json` after the checks:
+  `{"entry":"assets/index-Duf1LIeE.js","appVersion":"0.1.0-alpha.3","builtAt":"2026-12-16T21:09:51.164Z","commit":"1909ebfb","dev":false}`.
+- Keeper ceiling: 372 KiB = **380,928 bytes** in `scripts/chunk-budget.json`; headroom is **2,534 bytes** (about 2.5 KiB). Dev preview ceiling: 373 KiB.
+- Chunk ceilings: 112 chunks, 641 static edges, 132 precache entries, 4,488 KiB precache, 29 boot chunks, 1,213 KiB boot. Measured keeper: 108 chunks, 630 edges, 128 entries / 4,397 KiB, 25 boot chunks / 1,212 KiB. Every count is under its ceiling.
+- `npm run verify:bundle-budget` also passed its dev preview build: 115 chunks, 673 static edges, largest code chunk 371 KiB (`index-0Xd-bS1W.js`), precache 130 entries / 4,403 KiB, data prompts-prose 308 KiB of 352 KiB / 308 KiB precached, boot 25 chunks / 1,217 KiB.
+
+### Scope of the re-check
+
+This re-check changed only this state page. No code, tests, budgets, decisions, `TAG_READINESS`, screenshots, verdict or wire entry changed.
 
 ## PART 1 — FOR HUMANS
 
