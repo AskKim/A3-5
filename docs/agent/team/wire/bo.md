@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 01:22 CST — bo
+
+- Did: recorded idle job 22 checks on branch job-22-one-among-2000: npm run audit:docs -- --check PASS (0 findings, 4144 files, 69 READMEs) and npm run verify:gates PASS (static half); origin/main at 10664298f is red because CI Test, Typecheck & Build step 54 "Verify every screen reflows at 400% and 200% zoom" failed (run 49712005183 job 153138113496) while the other main checks passed; per the job rule the branch is left unlanded with findings commit b3692d3b2, wire commit 9526b22f8, findings docs/agent/findings/ONE_ANIMAL_AMONG_2000_2026-12-16.md, state docs/agent/state/one-animal-among-2000-2026-12-16.md and 46 screenshots
+- Ref: branch job-22-one-among-2000; no npm run land call made; no code, gate, ceiling, count or keeper-facing word changed
+- Do not repeat: do not land job 22 until main at 10664298f is green on the reflow gate or main advances green; do not redo the walk, the findings and screenshots are complete on the branch
+
 ### 2026-12-16 01:17 CST — bo
 
 - Did: did idle job 22 on fresh origin/main 10664298f at 390x844 and 1280x900: seeded a 2,000-animal Rabbit herd from the first 2,000 rows of scratch/bulk-3000.csv through the app importer and fallback record, then found Bulk Rabbit 1500 by tag R-1500, name Bulk Rabbit 1500, tattoo r-1500 and registration REG-B-1500; all four found the right animal as the first row (Viewing 1–1 of 1) in 2 taps plus typing from cold open and 3 taps to the record, at 1.86–2.10 s by eye from browser launch to row on screen (95–162 ms first keystroke to row); keystrokes 16 by name, 6 by tag or tattoo, 10 by registration; tag and tattoo are one stored field (animal.tattoo) so there are two identifier routes plus registration, not three; no-result line No rabbit records match this filter. with Clear Search “zzz-no-such-rabbit”; no pause over half a second (worst 225.5 ms for the 18-keystroke no-match term at 1280, 0 long tasks, 0 frame gaps over 500 ms, widest gap 16.8 ms); no route failed; findings docs/agent/findings/ONE_ANIMAL_AMONG_2000_2026-12-16.md, state docs/agent/state/one-animal-among-2000-2026-12-16.md and 46 fresh screenshots under docs/agent/state/one-animal-among-2000-2026-12-16/; keeper build assets/index-B49vioCb.js sha256 5a1efdd386ad
