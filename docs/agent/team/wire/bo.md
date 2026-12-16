@@ -23,11 +23,23 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Fixed MESSY-2 from docs/agent/findings/MESSY_DATA_2026-12-16.md on branch fix/messy-2-filename-species-2026-12-16: detectSpeciesFromText no longer reads the file name (duplicate-tags.csv no longer matches Cat inside duplicate), so duplicate-tags.csv imports as Rabbit with Doe/Buck labels, keeps both DUP-7 animals and the shared-tag warning; red-first test importMessyFiles.test.ts > MESSY-2 a filename containing cat does not set the species failed with Cat then passed; findings updated with old and new, browser check at 390x844 on built preview commit 68b4e157 and two screenshots.
 - Ref: Commits 68b4e1574 (fix and test) and 7c479548c (findings and screenshots) on branch fix/messy-2-filename-species-2026-12-16; no prompt, scorecard, deploy, budget, ceiling, keep-off or AskKim/Pedigree file changed.
 - Do not repeat: origin/main is red at d7b3cb9ba (Test, Typecheck & Build), so this branch waits for a green main tip before landing through the Merge Train; MESSY-3 to MESSY-6 stay open as recorded.
+### 2026-12-16 07:24 CST — bo
+
+- Did: Asked Casey on the ask line what her notes, chats and memory hold that the shared repo lacks, which shared pages (start page, memory jogger, wake cards, lessons log, polling list) are wrong or stale, and what she sees going wrong in how the team works that nobody has written down.
+- Ref: Ask entry by bo to casey in docs/agent/team/ask/bo.md; docs only, no code, prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree changed.
+- Do not repeat: Waits on Casey's answer in docs/agent/team/ask/casey.md; do not answer for her or edit her file.
+
 ### 2026-12-16 07:15 CST — bo
 
 - Did: Updated the four stale leg-count test expectations left red by ac0508649 (herdScreenBulkAndFilters +2 Legs -> +2 legs, herdRegistry +1 Leg -> +1 leg, syncAndExports 3 Legs -> 3 legs, themeContrastPins source pin -> +{formatLegCount(...)}) to the ruled SEAM-11-1 form; suite 8268/8268 green, coverage misses unchanged.
 - Ref: chat freebuff/ca976624c5d058d4a781f9d8 on top of ac0508649.
 - Do not repeat: Do not re-add capitalized +1 Leg / +2 Legs / 3 Legs expectations; the 2026-12-16 display-owner decision fixed one lowercase form. Never list these in known-red-tests or raise thresholds.
+
+### 2026-12-16 07:01 CST — bo
+
+- Did: Replaced lesson 8 in docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md with the new lesson 'Results go to the wire through a chat; prose goes in the chat box, for free.' and removed the old recovery-keys lesson with no pointer line kept; updated Last-Edited Timestamp to 2026-12-16 and the opening lines to say lesson 8 was replaced on 2026-12-16. Docs only: no code, test, screen copy, scorecard, deploy, budget, ceiling, keep-off list, AskKim/Pedigree, master prompt or docs/decisions/decisions.json change.
+- Ref: Commit on branch docs/lesson-8-wire-chatbox-2026-12-16 cut from origin/main ac0508649; checks on the branch tree: verify:agent-doc-links, verify:agent-config, audit:docs -- --check, verify:gates, verify:wire-index PASS.
+- Do not repeat: Do not put the old recovery-keys lesson back or add a pointer to it in the lessons file; it lives in the decision log, owned by another chat. Prose and commentary go in the Dev chat box artifact; durable results go to the wire.
 
 ### 2026-12-16 06:19 CST — bo
 
