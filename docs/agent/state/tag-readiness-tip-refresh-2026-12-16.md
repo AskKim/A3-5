@@ -89,3 +89,36 @@ tip `b8559e5a2` in its header, PART 2 tip block and size section. I refreshed th
   dated section. No code, tests, budget, gates, deploy file, other row, verdict or wire entry.
 - **Checks:** `git diff --check`, `npm run audit:docs -- --check`, `npm run verify:agent-doc-links`,
   `npm run check:doc-claims`, `npm run verify:decisions`, `npm run verify:gates` — all pass.
+
+## Dated section — 2026-12-16 header refresh at `4ee477841`
+
+### FOR HUMANS
+
+- **Header:** refreshed `Last checked against main — 2026-12-16` from previous check tip
+  `2f9c2766f2868a010560dbacbab744aca075c795` (`2f9c2766f`) to new tip
+  `4ee4778410833003cce04e77c9efb14af67eb380` (`4ee477841`), keeping the date. The paragraph now
+  records what changed since `2f9c2766f`: the live-proof lines on rows 1 and 3 (`a9a1337d0`,
+  landed `8fac4f5f7`), the 2B lines test fix (`1909ebfbe`, test files only), and the docs-only
+  tag-gates fresh-check report and re-check, independent review and Casey wire entry.
+- **Ancestry and links:** all 137 backticked commit shas named on `TAG_READINESS` are ancestors of
+  fresh `origin/main` `4ee477841`; all 44 linked state pages and all 9 linked findings pages
+  resolve on fresh main; every relative link resolves.
+- **Counts:** updated the plain PART 2 counts from 133 shas / 43 state pages / 9 findings pages to
+  137 / 44 / 9. Earlier counts stay in older history.
+- **Untouched:** no verdict, proof text, row wording or size reading changed. Docs only.
+
+### FOR AI / DEVELOPERS
+
+- **Previous check tip:** `2f9c2766f2868a010560dbacbab744aca075c795` (`2f9c2766f`).
+- **New check tip:** `4ee4778410833003cce04e77c9efb14af67eb380` (`4ee477841`), fetched 2026-12-16;
+  branch `check/tag-readiness-tip-refresh-2026-12-16`.
+- **Commit check:** all 137 unique backticked 7–40 character hex tokens in `TAG_READINESS` return
+  exit 0 for `git merge-base --is-ancestor <sha> origin/main`.
+- **Link check:** 44 linked state pages, 9 linked findings pages and 72 unique relative Markdown
+  links resolve in the tree and exist in `origin/main`; `npm run verify:agent-doc-links` passes.
+- **Files changed:** `docs/agent/TAG_READINESS_2026-12-14.md` (header tip, paragraph of changes
+  since the last check, PART 2 tip and counts) and this dated section. No code, verdict, proof
+  text, row wording, size reading, budget, gate or wire entry changed.
+- **Checks:** `git diff --check`, `npm run audit:docs -- --check`, `npm run verify:agent-doc-links`,
+  `npm run check:doc-claims`, `npm run verify:wire`, `npm run verify:wire-index`,
+  `npm run verify:gates` — pass.
