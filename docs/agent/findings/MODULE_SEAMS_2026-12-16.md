@@ -7,6 +7,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Job:** idle-work job 11 (Tier A, look and record only; no code, copy or data changed).
 
+**Follow-up 2026-12-16:** `SEAM-11-1` and `SEAM-11-2` are **fixed** in commit `e711e53bc`
+(branch `walk/module-seams-2026-12-16`), with `45f438012` grouping `grandChampionLabel` in
+`domain-foundations` so the one GC helper adds no static edge or boot chunk; the other seven
+seams stay as recorded here.
+
 ## PART 1 — FOR HUMANS
 
 ### The short answer
@@ -100,7 +105,8 @@ only.
 
 ### The disagreeing seams, worst first
 
-Each defect gets an id here and nothing else; no code or copy was changed.
+Each defect gets an id here. `SEAM-11-1` and `SEAM-11-2` were fixed in `e711e53bc`; the other
+seven seams remain recorded only.
 
 #### `SEAM-11-1` — one rabbit, three “legs” numbers (worst)
 
@@ -138,6 +144,51 @@ Each defect gets an id here and nothing else; no code or copy was changed.
 - **Existing record:** owner register row at `src/domain/humanAttentionRegister.ts:440`
   (`Settle the leg count rule and the double count between Show Results and E-Legs`). This animal
   is the concrete screen proof.
+- **Fixed in `e711e53bc` — one owner, one form.** No stored value or count changed. All show-leg
+  displays read `formatLegCount(computeAnimalShowSummary(animal, shows, careLogs).effectiveLegs)`
+  from `src/domain/showResults.ts`; the display-owner decision is
+  `2026-12-16-show-legs-and-gc-display-owner` in `docs/decisions/decisions.json`.
+
+  | Surface (390 and 1280) | Old words | New words |
+  | --- | --- | --- |
+  | Shows card | `2 Legs` | `Show total: 2 legs` |
+  | Shows animal badge (new) | (none) | `3 legs` |
+  | Shows result delta | `+1 Leg` | `+1 leg` |
+  | Record `Show Legs / GC` | `3` | `3 legs` |
+  | Record Show Honors pill | `Grand Champion #GC-NZR-201 (3 legs)` | `Grand Champion GC-NZR-201 (3 legs)` |
+  | Record result delta | `+1 Leg` | `+1 leg` |
+  | E-Legs row badge | `3/3 legs` | `3 legs` |
+  | E-Legs progress | `2/3 legs to GC` | `2 legs to GC` |
+  | Pedigree Show Honors | `GC #NZR-201 · BOB · BOV` | `GC-NZR-201 · 3 legs · BOB · BOV` |
+  | Reports GC Progress | `2/3 legs` | `2 legs` |
+  | Reports Show Legs | `2` / `3` | `2 legs` / `3 legs` |
+  | CSV `Show_Legs` | `3` | `3` (numeric column unchanged) |
+
+  - **Red-first test:** `SEAM-11-1` in `src/components/__tests__/moduleSeams.render.test.tsx`
+    failed on the old tree (`Tests 3 failed (3)` with the `SEAM-11-1` record/Shows and E-Legs/
+    Pedigree cases failing).
+  - **Passing output:** `npx vitest run src/components/__tests__/moduleSeams.render.test.tsx`
+    → `Test Files 1 passed (1)`, `Tests 3 passed (3)`.
+  - **Browser check:** record `Show Legs / GC` `3 legs`; Shows `Show total: 2 legs` and Firestorm
+    badge `3 legs`; E-Legs `Grand Champion GC-NZR-201 (3 legs)` and row badge `3 legs`; Pedigree
+    `Show Honors: GC-NZR-201 · 3 legs · BOB · BOV`; no `x/3 legs`, `2 Legs` or `+1 Leg` remains on
+    the checked screens.
+  - **New screenshots:** [`19-fixed-record-390.png`](../state/module-seams-2026-12-16/19-fixed-record-390.png),
+    [`19-fixed-record-1280.png`](../state/module-seams-2026-12-16/19-fixed-record-1280.png),
+    [`20-fixed-record-showhonors-390.png`](../state/module-seams-2026-12-16/20-fixed-record-showhonors-390.png),
+    [`20-fixed-record-showhonors-1280.png`](../state/module-seams-2026-12-16/20-fixed-record-showhonors-1280.png),
+    [`21-fixed-shows-390.png`](../state/module-seams-2026-12-16/21-fixed-shows-390.png),
+    [`21-fixed-shows-1280.png`](../state/module-seams-2026-12-16/21-fixed-shows-1280.png),
+    [`22-fixed-elegs-390.png`](../state/module-seams-2026-12-16/22-fixed-elegs-390.png),
+    [`22-fixed-elegs-1280.png`](../state/module-seams-2026-12-16/22-fixed-elegs-1280.png),
+    [`23-fixed-pedigree-390.png`](../state/module-seams-2026-12-16/23-fixed-pedigree-390.png),
+    [`23-fixed-pedigree-1280.png`](../state/module-seams-2026-12-16/23-fixed-pedigree-1280.png),
+    [`24-fixed-reports-roster-390.png`](../state/module-seams-2026-12-16/24-fixed-reports-roster-390.png),
+    [`24-fixed-reports-roster-1280.png`](../state/module-seams-2026-12-16/24-fixed-reports-roster-1280.png),
+    [`25-fixed-reports-idxref-390.png`](../state/module-seams-2026-12-16/25-fixed-reports-idxref-390.png),
+    [`25-fixed-reports-idxref-1280.png`](../state/module-seams-2026-12-16/25-fixed-reports-idxref-1280.png),
+    [`26-fixed-reports-male-390.png`](../state/module-seams-2026-12-16/26-fixed-reports-male-390.png),
+    [`26-fixed-reports-male-1280.png`](../state/module-seams-2026-12-16/26-fixed-reports-male-1280.png).
 
 #### `SEAM-11-2` — Grand Champion number has two forms on one card, four across screens
 
@@ -168,6 +219,43 @@ Each defect gets an id here and nothing else; no code or copy was changed.
   [`06-edit-1280.png`](../state/module-seams-2026-12-16/06-edit-1280.png),
   [`12-reports-idxref-1280.png`](../state/module-seams-2026-12-16/12-reports-idxref-1280.png),
   [`15-reports-idlabels-1280.png`](../state/module-seams-2026-12-16/15-reports-idlabels-1280.png).
+- **Fixed in `e711e53bc` — stored form is the display form.** The owner is the one helper
+  `formatGrandChampionNumber(Animal.grandChampionNumber)` in `src/domain/grandChampionLabel.ts`;
+  the decision is `2026-12-16-show-legs-and-gc-display-owner` in `docs/decisions/decisions.json`.
+  No stored value changed; `GC-NZR-201` stays `GC-NZR-201` everywhere.
+
+  | Surface (390 and 1280) | Old words | New words |
+  | --- | --- | --- |
+  | Record `Registration / GC` | `REG-NZR-9201 · GC-NZR-201` | `REG-NZR-9201 · GC-NZR-201` |
+  | Record `Show Legs / GC` | `GC #NZR-201` | `GC-NZR-201` |
+  | Record Show Honors pill | `Grand Champion #GC-NZR-201 (3 legs)` | `Grand Champion GC-NZR-201 (3 legs)` |
+  | E-Legs card | `Grand Champion #GC-NZR-201 (3 legs)` | `Grand Champion GC-NZR-201 (3 legs)` |
+  | Pedigree banner | `Show Honors: GC #NZR-201 · BOB · BOV` | `Show Honors: GC-NZR-201 · 3 legs · BOB · BOV` |
+  | Pedigree chart header | `GC: NZR-201` | `GC-NZR-201` |
+  | Reports ID Cross-Reference `GC #` | `GC-NZR-201` | `GC-NZR-201` |
+  | Reports GC Progress | `GC #GC-NZR-201` / `GC #G-901` | `GC-NZR-201` / `G-901` |
+  | CSV `Grand_Champion_No` | `GC-NZR-201` | `GC-NZR-201` |
+
+  - **Red-first test:** `SEAM-11-2` in `src/components/__tests__/moduleSeams.render.test.tsx`
+    failed on the old tree (record cell text `Show Legs / GC3GC #NZR-201`, expected `GC-NZR-201`).
+  - **Passing output:** `npx vitest run src/components/__tests__/moduleSeams.render.test.tsx`
+    → `Test Files 1 passed (1)`, `Tests 3 passed (3)`.
+  - **Browser check:** record `Registration / GC` `REG-NZR-9201 · GC-NZR-201` and `Show Legs / GC`
+    `3 legs` / `GC-NZR-201`; E-Legs `Grand Champion GC-NZR-201 (3 legs)`; Pedigree banner
+    `Show Honors: GC-NZR-201 · 3 legs · BOB · BOV` and chart `GC-NZR-201`; Reports ID Xref
+    `GC-NZR-201`; no `GC #NZR-201`, `Grand Champion #GC-NZR-201` or `GC: NZR-201` remains on the
+    checked screens. `verify:bundle-budget` passes in both directions after `45f438012` (115 chunks,
+    673 static edges, boot 25 chunks / 1217 KiB; keeper 108 chunks, 630 static edges).
+  - **New screenshots:** [`19-fixed-record-390.png`](../state/module-seams-2026-12-16/19-fixed-record-390.png),
+    [`19-fixed-record-1280.png`](../state/module-seams-2026-12-16/19-fixed-record-1280.png),
+    [`20-fixed-record-showhonors-390.png`](../state/module-seams-2026-12-16/20-fixed-record-showhonors-390.png),
+    [`20-fixed-record-showhonors-1280.png`](../state/module-seams-2026-12-16/20-fixed-record-showhonors-1280.png),
+    [`22-fixed-elegs-390.png`](../state/module-seams-2026-12-16/22-fixed-elegs-390.png),
+    [`22-fixed-elegs-1280.png`](../state/module-seams-2026-12-16/22-fixed-elegs-1280.png),
+    [`23-fixed-pedigree-390.png`](../state/module-seams-2026-12-16/23-fixed-pedigree-390.png),
+    [`23-fixed-pedigree-1280.png`](../state/module-seams-2026-12-16/23-fixed-pedigree-1280.png),
+    [`25-fixed-reports-idxref-390.png`](../state/module-seams-2026-12-16/25-fixed-reports-idxref-390.png),
+    [`25-fixed-reports-idxref-1280.png`](../state/module-seams-2026-12-16/25-fixed-reports-idxref-1280.png).
 
 #### `SEAM-11-3` — breed and variety merged on Herd and the record header, split elsewhere, breed dropped on Pedigree
 
@@ -347,9 +435,10 @@ parent names and tattoos all agree across the screens that show them.
 
 ### Screenshots
 
-All 34 PNGs are in
+All 50 PNGs are in
 [`docs/agent/state/module-seams-2026-12-16/`](../state/module-seams-2026-12-16/), 390 × 844 and
-1280 × 900 unless noted.
+1280 × 900 unless noted. The original 34 walk captures stay; the 16 new `19-fixed` to `26-fixed`
+PNGs show the fixed `SEAM-11-1`/`SEAM-11-2` screens at both widths.
 
 - 390 × 844 set: [Herd list](../state/module-seams-2026-12-16/01-herd-390.png), [record top](../state/module-seams-2026-12-16/02-record-390-top.png), [record lineage](../state/module-seams-2026-12-16/03-record-390-lineage.png), [record Show Honors](../state/module-seams-2026-12-16/04-record-390-showhonors.png), [record journal](../state/module-seams-2026-12-16/05-record-390-journal.png), [Edit](../state/module-seams-2026-12-16/06-edit-390.png), [Breeding ledger](../state/module-seams-2026-12-16/07-breeding-390-ledger.png), [Tasks](../state/module-seams-2026-12-16/08-tasks-390.png), [Shows](../state/module-seams-2026-12-16/09-shows-390.png), [E-Legs](../state/module-seams-2026-12-16/10-elegs-390.png), [Roster report](../state/module-seams-2026-12-16/11-reports-roster-390.png), [ID Cross-Reference](../state/module-seams-2026-12-16/12-reports-idxref-390.png), [Weight Gain report](../state/module-seams-2026-12-16/13-reports-weightgain-390.png), [Breeding History report](../state/module-seams-2026-12-16/14-reports-breedinghistory-390.png), [ID Tags report](../state/module-seams-2026-12-16/15-reports-idlabels-390.png), [Import/Export CSV button](../state/module-seams-2026-12-16/16-import-export-390.png), [Pedigree](../state/module-seams-2026-12-16/17-pedigree-390.png), [Pedigree card](../state/module-seams-2026-12-16/18-pedigree-card-390.png).
 - 1280 × 900 set: [Herd list](../state/module-seams-2026-12-16/01-herd-1280.png), [record top](../state/module-seams-2026-12-16/02-record-1280-top.png), [record Show Honors](../state/module-seams-2026-12-16/04-record-1280-showhonors.png), [Edit](../state/module-seams-2026-12-16/06-edit-1280.png), [Breeding ledger](../state/module-seams-2026-12-16/07-breeding-1280-ledger.png), [Tasks](../state/module-seams-2026-12-16/08-tasks-1280.png), [Shows](../state/module-seams-2026-12-16/09-shows-1280.png), [E-Legs](../state/module-seams-2026-12-16/10-elegs-1280.png), [Roster report](../state/module-seams-2026-12-16/11-reports-roster-1280.png), [ID Cross-Reference](../state/module-seams-2026-12-16/12-reports-idxref-1280.png), [Weight Gain report](../state/module-seams-2026-12-16/13-reports-weightgain-1280.png), [Breeding History report](../state/module-seams-2026-12-16/14-reports-breedinghistory-1280.png), [ID Tags report](../state/module-seams-2026-12-16/15-reports-idlabels-1280.png), [Import/Export CSV button](../state/module-seams-2026-12-16/16-import-export-1280.png), [Pedigree](../state/module-seams-2026-12-16/17-pedigree-1280.png), [Pedigree card](../state/module-seams-2026-12-16/18-pedigree-card-1280.png).
@@ -410,9 +499,11 @@ All 34 PNGs are in
   `src/components/breeding/PairingLoggerSection.tsx:162,168` (sire × dam);
   `src/domain/csvExport.ts:121-123` (`Grand_Champion_No`, `Show_Legs`, `Cage_Location`);
   `src/domain/humanAttentionRegister.ts:440` (open leg-count register row).
-- **Docs-only change:** this findings page, 34 screenshots under
+- **Walk change:** this findings page, 34 original screenshots under
   `docs/agent/state/module-seams-2026-12-16/`, one `docs/README.md` row, job 11 marked done in
-  `docs/agent/state/IDLE_WORK.md`, and one `bo` wire entry. No source, test, gate, ceiling, budget,
-  prompt, scorecard, deploy file, keep-off list or `AskKim/Pedigree` changed.
+  `docs/agent/state/IDLE_WORK.md`, and one `bo` wire entry. The follow-up fix `e711e53bc` changed
+  source, tests and one decision row; this docs update adds the 16 fixed-screen PNGs and the
+  old/new notes above. No gate, ceiling, budget, prompt, scorecard, deploy file, keep-off list or
+  `AskKim/Pedigree` changed.
 - **Next job revealed:** idle-work job 13 (the QR handoff), still open; the leg-count rule stays
   open in the owner register until Bo or Kim decides.
