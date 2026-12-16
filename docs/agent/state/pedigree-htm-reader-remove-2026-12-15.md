@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-15
 **Job:** PEDIGREE-HTM-READER-REMOVE-1
 **Branch:** `refactor/pedigree-htm-reader-remove-2026-12-15`
-**Base:** fresh `origin/main` at `3c367f33b` (previous BCS schema-upgrade proof landed there)
+**Base:** fresh `origin/main` at `3c367f33b`; merged fresh `origin/main` at `91ac9ebb3` before landing (includes `6e1876e66` judge fixture date pin)
 **Result:** PASS — the hidden Evans `.HTM` reader is deleted from source, build wiring, tests, fixtures and active docs. The CSV/TSV/pipe/JSON path still runs through `pedigreeImportEngine.ts` and `csvPedigreeImporter.ts`. No wire entry was signed.
 
 ## PART 1 — FOR HUMANS
@@ -93,23 +93,24 @@ expects zero Evans stubs.
   `package.json` now points that script at `src/domain/__tests__/pedigreeCellMeta.test.ts`, and the
   surviving shared-parser field-heading guard (`Ear Tag: CP-1` must not become an animal name) moved
   there. `npm run verify:import-field-label` passes 4 tests.
-- **`bun run test`:** 756 of 757 files passed (8,235 tests). The one failure is the pre-existing
-  date-dependent `src/components/__tests__/judgeNotebook.render.test.tsx` —
-  `filters the show pipeline by search, bid, contract and timeframe` (line 268): its fixture show is
-  dated `2026-12-15` and the run is on `2026-12-16`, so the `upcoming` filter correctly hides it.
-  That file is untouched by this job and was not fixed here.
+- **`bun run test`:** 757/757 files passed (8,236 tests) on the merged tip. The first run on
+  `3c367f33b` had one pre-existing date-dependent failure in
+  `src/components/__tests__/judgeNotebook.render.test.tsx` —
+  `filters the show pipeline by search, bid, contract and timeframe` (line 268): its fixture show was
+  dated `2026-12-15` and the run was on `2026-12-16`, so the `upcoming` filter hid it. That file was
+  untouched here; `origin/main`'s `6e1876e66` pinned the fixture date and the merged run is green.
 
 ### Room and bytes freed
 
-Measured with a clean base worktree at `3c367f33b` and the final uncommitted tree, both built with
-`npm run build` (keeper build, base `/`):
+Measured with a clean detached worktree of `origin/main` `91ac9ebb3` (the tip merged into the branch
+before landing) and the merged branch build, both built with `npm run build` (keeper build, base `/`):
 
 | Measure | Before | After | Change |
 | --- | --- | --- | --- |
-| Entry chunk | `index-DoEqlTYn.js` 379,522 B | `index-Cn32Kjoy.js` 379,522 B | 0 B |
+| Entry chunk | `index-BtU6yeso.js` 379,522 B | `index-VIvjhYHw.js` 379,522 B | 0 B |
 | Entry room (limit 372 KiB = 380,928 B) | 1,406 B | 1,406 B | 0 B |
-| Total JS assets | 3,632,141 B | 3,623,951 B | **8,190 B freed** |
-| Precache | 129 entries / 4,386.90 KiB | 128 entries / 4,378.90 KiB | **1 entry, 8.00 KiB freed** |
+| Total JS assets | 3,631,849 B | 3,623,659 B | **8,190 B freed** |
+| Precache | 129 entries / 4,386.61 KiB | 128 entries / 4,378.61 KiB | **1 entry, 8.00 KiB freed** |
 
 The 8,190 B freed came from deleting the `pedigreeImportRouting` chunk (−791 B), shrunk
 `archiveAndImport.worker` (−3,871 B), `registry` (−3,073 B), `ImportExportHubScreen` (−215 B),
@@ -218,4 +219,7 @@ fixture samples, the trimmed CSV/backup cases in `out/import-audit-repro.ts`, `s
 - `git grep -n -E "evansPedigreeImporter|pedigreeImportRouting|evans-importer|evans-copper-cp-1" EXTRACTION_INVENTORY.md KNOWLEDGE_BASE.md MODULES.md` → no output.
 - Build byte comparison used a detached worktree of `3c367f33b` with the shared `node_modules`
   symlinked; `.tmp-base-build` was removed after measurement.
-- No wire entry was written or signed.
+- First queue push `queue-1797383023219-2782073` was quarantined as `failed-1797383023219-2782073`
+  on conflicts in `docs/README.md` and `docs/agent/README.md`. `origin/main` `91ac9ebb3` was merged
+  into the branch (merge commit `cb18a5cc2`); both index rows were kept and the fresh tree passed the
+  full suite and gates. No wire entry was written or signed.
