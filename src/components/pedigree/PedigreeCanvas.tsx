@@ -190,7 +190,9 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                     : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:bg-[var(--workspace-subtle)]'
                 }`}
               >
-                ARBA Reg{showRegistrationFlags && treeAnalysis.blockingNodeCount > 0 ? ` (${treeAnalysis.blockingNodeCount})` : ''}
+                {showRegistrationFlags && treeAnalysis.blockingNodeCount > 0
+                  ? `${treeAnalysis.blockingNodeCount} ${treeAnalysis.blockingNodeCount === 1 ? 'thing' : 'things'} to fix in the 3-gen tree`
+                  : 'ARBA Reg'}
               </button>
             )}
 
