@@ -39,8 +39,9 @@
  *
  * States: `current` (running commit and entry match the server's manifest), `outdated` (a different
  * commit or entry is deployed, so a reload applies a newer build), `could-not-check` (no fresh
- * answer from the deploy), `dev` (no manifest on a dev server, by design), `checking` (request in
- * flight).
+ * answer from the deploy), `offline` (the device has no network, so no answer can be tried and the
+ * app is using the copy already installed), `dev` (no manifest on a dev server, by design),
+ * `checking` (request in flight).
  */
 
 import { AlertTriangle, RefreshCw, ShieldCheck } from 'lucide-react';
@@ -49,7 +50,7 @@ import { isAppRouteEnabled, PEDIGREE_APP_CONFIG } from '../app/ModuleHider';
 import { CLOCK_DRIFT_WARNING_THRESHOLD_MS, recordServerDateHeaderSkew } from '../app/ports/storageProtection';
 import { withFreshReloadMarker } from '../utils/freshShellReload';
 
-type BuildState = 'checking' | 'current' | 'outdated' | 'could-not-check' | 'dev';
+type BuildState = 'checking' | 'current' | 'outdated' | 'could-not-check' | 'offline' | 'dev';
 
 export type BuildCheckResult = 'current' | 'outdated' | 'could-not-check' | 'dev';
 
@@ -189,6 +190,12 @@ const SHELL_CLASS =
   'flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border px-3 py-1.5 text-[11px] font-mono tabular-nums';
 const CLOCK_OFF_SENTENCE =
   'This device\'s clock is off, so this check cannot confirm the app is current.';
+const OFFLINE_SENTENCE =
+  'Could not check while offline. The app is using the copy already installed. Connect to the internet and check again.';
+
+function isOfflineNow(): boolean {
+  return typeof navigator !== 'undefined' && navigator.onLine === false;
+}
 
 export function AdminBuildStamp() {
   const [state, setState] = useState<BuildState>('checking');
@@ -214,12 +221,29 @@ export function AdminBuildStamp() {
       setCheckedJustNow(false);
     }
     let notFound = false;
+    const settleOffline = () => {
+      setClockOff(false);
+      setRemoteEntry(null);
+      setBuiltAt(null);
+      setRemoteCommit(null);
+      setState('offline');
+    };
     try {
+      // OFF-LINE_UPDATE_CHECK: with no network there is nothing to ask, and a cached manifest
+      // cannot prove the copy is current. Say so instead of claiming up to date.
+      if (isOfflineNow()) {
+        settleOffline();
+        return;
+      }
       const response = await fetch(buildJsonCheckUrl(), {
         method: 'GET',
         cache: 'no-store',
         signal,
       });
+      if (isOfflineNow()) {
+        settleOffline();
+        return;
+      }
       const measuredSkew = recordServerDateHeaderSkew(response.headers?.get?.('date'));
       const measuredClockOff =
         measuredSkew !== null && Math.abs(measuredSkew) >= CLOCK_DRIFT_WARNING_THRESHOLD_MS;
@@ -264,6 +288,10 @@ export function AdminBuildStamp() {
       if (import.meta.env.DEV && notFound) {
         setClockOff(false);
         setState('dev');
+        return;
+      }
+      if (isOfflineNow()) {
+        settleOffline();
         return;
       }
       setClockOff(false);
@@ -381,6 +409,9 @@ export function AdminBuildStamp() {
         <span className="opacity-70">
           · {clockOff ? CLOCK_OFF_SENTENCE : 'Could not check'}
         </span>
+      )}
+      {state === 'offline' && (
+        <span className="opacity-70">· {OFFLINE_SENTENCE}</span>
       )}
       {state === 'checking' && <span className="opacity-70">· checking…</span>}
       {checkedJustNow && state === 'current' && (

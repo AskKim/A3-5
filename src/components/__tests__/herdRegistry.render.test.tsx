@@ -515,6 +515,26 @@ describe('HerdScreen registry list', () => {
     expect(subtitle?.getAttribute('title')).toMatch(/^Doe · New Zealand Red · Active/);
   });
 
+  it('starts each row button with Open and the animal name, not the avatar letter (SR-5)', () => {
+    const longName = 'Cinnamon Hollow Ember';
+    renderHerd({
+      roster: [
+        makeAnimal('a-long', {
+          name: longName,
+          sex: 'Female',
+          status: 'Active',
+          breed: 'New Zealand',
+          variety: 'Red',
+        }),
+      ],
+    });
+
+    const row = screen.getByRole('button', { name: 'Open Cinnamon Hollow Ember' });
+    expect(row.textContent).toContain(longName);
+    const initial = within(row).getByText('C');
+    expect(initial.getAttribute('aria-hidden')).toBe('true');
+  });
+
   it('selects all shown rows and completes a two-step batch delete', () => {
     renderHerd();
 
@@ -989,7 +1009,7 @@ describe('HerdScreen sample data', () => {
   it('names the grouped controls in the Add dialog once each', async () => {
     renderHerd({ logs: [], roster: [ownDoe] });
     fireEvent.click(screen.getByRole('button', { name: /Add Rabbit/ }));
-    const dialog = await screen.findByRole('dialog', { name: /Register Rabbit/ }, { timeout: 5_000 });
+    const dialog = await screen.findByRole('dialog', { name: /Add Rabbit Record/ }, { timeout: 5_000 });
     const sex = within(dialog).getByRole('group', { name: 'Sex' });
     const ownership = within(dialog).getByRole('group', { name: 'Ownership Classification' });
     // The visible label is the group's name; a second aria-label would say it twice.
@@ -1096,7 +1116,7 @@ describe('HerdScreen first-animal door', () => {
     renderHerd({ logs: [], roster: [] });
 
     expect(
-      await screen.findByRole('dialog', { name: /Register Rabbit/ }, { timeout: 5_000 })
+      await screen.findByRole('dialog', { name: /Add Rabbit Record/ }, { timeout: 5_000 })
     ).toBeTruthy();
     // One ask, one opening: a later visit to the empty herd keeps its own Register button.
     expect(window.sessionStorage.getItem('app.firstAnimalDoor.v1')).toBeNull();
@@ -1108,7 +1128,7 @@ describe('HerdScreen first-animal door', () => {
     renderHerd({ logs: [], roster: [] });
 
     expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
-    expect(screen.queryByRole('dialog', { name: /Register Rabbit/ })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: /Add Rabbit Record/ })).toBeNull();
   });
 
   it('leaves the herd count and list unchanged when the register form opens and closes without saving', async () => {
@@ -1124,9 +1144,9 @@ describe('HerdScreen first-animal door', () => {
     expect(rowNames()).toEqual([]);
 
     fireEvent.click(screen.getByRole('button', { name: 'Register First Rabbit' }));
-    const dialog = await screen.findByRole('dialog', { name: /Register Rabbit/ }, { timeout: 5_000 });
+    const dialog = await screen.findByRole('dialog', { name: /Add Rabbit Record/ }, { timeout: 5_000 });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: /Register Rabbit/ })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: /Add Rabbit Record/ })).toBeNull());
 
     expect(selectedStatus()).toBe('Active (0)');
     expect(screen.getByText('No rabbit in your herd yet. Add the first one to start.')).toBeTruthy();

@@ -545,11 +545,15 @@ describe('AnimalEditorModal residual arms', () => {
 
   it('edits the birth date and the weight', () => {
     renderEditor(editorDoe);
-    const birth = screen.getByLabelText('Birth Date') as HTMLInputElement;
-    fireEvent.change(birth, { target: { value: '2025-01-02' } });
-    expect(birth.value).toBe('2025-01-02');
+    const month = screen.getByLabelText('Birth month') as HTMLInputElement;
+    const day = screen.getByLabelText('Birth day') as HTMLInputElement;
+    const year = screen.getByLabelText('Birth year') as HTMLInputElement;
+    fireEvent.change(month, { target: { value: '01' } });
+    fireEvent.change(day, { target: { value: '02' } });
+    fireEvent.change(year, { target: { value: '2025' } });
+    expect([month.value, day.value, year.value]).toEqual(['01', '02', '2025']);
 
-    const weight = screen.getByLabelText(/Weight \(/) as HTMLInputElement;
+    const weight = screen.getByLabelText('Weight in pounds and ounces') as HTMLInputElement;
     fireEvent.change(weight, { target: { value: '4.5' } });
     expect(weight.value).toBe('4.5');
   });

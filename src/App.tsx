@@ -1391,6 +1391,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   <button
                     type="button"
                     onClick={store.clearStatusMessage}
+                    aria-label="Dismiss save notice"
                     className="underline text-[11px] shrink-0"
                   >
                     Dismiss
