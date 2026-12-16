@@ -42,7 +42,6 @@ import { addDaysIso, resolveSpeciesProfile, todayDateIso } from '../domain/model
 import {
   calendarImportDateWindowPreset,
   countCalendarImportEventsLeftOut,
-  countCalendarImportEventsWithUnreadableDate,
   matchCalendarEvents,
   type CalendarImportDateWindow,
   type CalendarImportEventInput,
@@ -291,24 +290,10 @@ export function CalendarImportModal({
     () => countCalendarImportEventsLeftOut(sourceEvents, dateWindow),
     [sourceEvents, dateWindow]
   );
-  const unreadableDateCount = useMemo(
-    () => countCalendarImportEventsWithUnreadableDate(sourceEvents),
-    [sourceEvents]
-  );
-  const windowLeftOutCount = Math.max(0, leftOutCount - unreadableDateCount);
-  const leftOutMessage = [
-    windowLeftOutCount === 0
+  const leftOutMessage =
+    leftOutCount === 0
       ? 'The date window left out no entries.'
-      : `The date window left out ${windowLeftOutCount} ${windowLeftOutCount === 1 ? 'entry' : 'entries'}.`,
-    ...(unreadableDateCount > 0
-      ? [
-          unreadableDateCount === 1
-            ? '1 entry has a date that could not be read.'
-            : `${unreadableDateCount} entries have dates that could not be read.`,
-          unreadableDateCount === 1 ? 'It was left out.' : 'They were left out.',
-        ]
-      : []),
-  ].join(' ');
+      : `The date window left out ${leftOutCount} ${leftOutCount === 1 ? 'entry' : 'entries'}.`;
   const outdatedTasks = useMemo(() => selectOutdatedTasks(tasks, today), [tasks, today]);
   const outdatedLabel = `${outdatedTasks.length} outdated ${outdatedTasks.length === 1 ? 'task' : 'tasks'}`;
 
@@ -376,6 +361,7 @@ export function CalendarImportModal({
   if (pendingRows.length === 0 && rows.length > 0) {
     const counts = {
       missingTitle: 0,
+      unreadableDate: 0,
       notPairing: 0,
       speciesNotSettled: 0,
       twoSpecies: 0,
@@ -387,6 +373,7 @@ export function CalendarImportModal({
     for (const row of rows) {
       if (row.status === 'unparsed') {
         if (row.skipKind === 'missing-title') counts.missingTitle += 1;
+        else if (row.skipKind === 'unreadable-date') counts.unreadableDate += 1;
         else counts.notPairing += 1;
       } else if (row.status === 'species-unknown') {
         if (row.skipKind === 'two-species') counts.twoSpecies += 1;
@@ -401,6 +388,11 @@ export function CalendarImportModal({
     if (counts.missingTitle > 0) {
       noPairingSummaryLines.push(
         `${counts.missingTitle} calendar ${counts.missingTitle === 1 ? 'entry has' : 'entries have'} no title and ${counts.missingTitle === 1 ? 'stays' : 'stay'} skipped.`
+      );
+    }
+    if (counts.unreadableDate > 0) {
+      noPairingSummaryLines.push(
+        `${counts.unreadableDate} calendar ${counts.unreadableDate === 1 ? 'entry has' : 'entries have'} a date that could not be read and ${counts.unreadableDate === 1 ? 'stays' : 'stay'} skipped.`
       );
     }
     if (counts.notPairing > 0) {
