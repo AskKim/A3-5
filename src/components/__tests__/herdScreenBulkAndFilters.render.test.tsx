@@ -594,7 +594,7 @@ describe('HerdScreen animal-page show honors', () => {
     expect(screen.getByText(/ARBA/)).toBeTruthy();
     expect(screen.getByText('1st of 6')).toBeTruthy();
     expect(screen.getByText('BOB')).toBeTruthy();
-    expect(screen.getByText('+2 Legs')).toBeTruthy();
+    expect(screen.getByText('+2 legs')).toBeTruthy();
     expect(screen.getByText('12 pts')).toBeTruthy();
     expect(screen.getByText(/Judge: M\. Okafor/)).toBeTruthy();
     expect(screen.getByText(/Cert #LC-0912/)).toBeTruthy();

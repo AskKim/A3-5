@@ -13,6 +13,7 @@
 import { ReportRow } from '../reportTypes';
 import { formatReadableDate, formatSexForSpecies, formatWeight, isAnimalActive, isAnimalArchived, isAnimalCullPending, isAnimalNonAdult, normalizeOwnershipType, type Animal } from '../../models';
 import { formatAnimalRef, formatStageLabel } from '../reportHelpers';
+import { formatGrandChampionNumber } from '../../grandChampionLabel';
 import type { ReportBody, ReportBodyHelpers, ReportContext } from '../reportContext';
 
 /**
@@ -149,7 +150,7 @@ export function labelReport(ctx: ReportContext, helpers: ReportBodyHelpers): Rep
         sire: formatAnimalRef(sire),
         dam: formatAnimalRef(dam),
         regNo: a.registrationNumber || '—',
-        gcNo: a.grandChampionNumber || '—',
+        gcNo: formatGrandChampionNumber(a.grandChampionNumber) || '—',
       },
     };
   });

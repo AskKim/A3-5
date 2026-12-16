@@ -37,7 +37,8 @@ import {
   todayDateIso,
 } from './models';
 import { buildSpeciesHerdMap } from './pedigreeCalculator';
-import { mergeEnteredAnimalIdsWithResults } from './showResults';
+import { formatGrandChampionNumber } from './grandChampionLabel';
+import { formatLegCount, mergeEnteredAnimalIdsWithResults } from './showResults';
 
 import { slugifySegment } from './inputSanitization';
 import {
@@ -187,14 +188,14 @@ function formatAchievementBadge(
   showLegCountFromLogs: number
 ): string | undefined {
   const parts: string[] = [];
-  if (animal.grandChampionNumber.trim()) {
-    parts.push(`GC #${animal.grandChampionNumber.trim()}`);
+  if (formatGrandChampionNumber(animal.grandChampionNumber)) {
+    parts.push(formatGrandChampionNumber(animal.grandChampionNumber));
   }
   const effectiveLegs = Math.max(animal.legsCount || 0, showLegCountFromLogs);
-  if (effectiveLegs >= 3 && !animal.grandChampionNumber.trim()) {
-    parts.push(`Grand Champion Eligible (${effectiveLegs} Legs)`);
+  if (effectiveLegs >= 3 && !formatGrandChampionNumber(animal.grandChampionNumber)) {
+    parts.push(`Grand Champion Eligible (${formatLegCount(effectiveLegs)})`);
   } else if (effectiveLegs > 0) {
-    parts.push(`${effectiveLegs} Show Leg${effectiveLegs === 1 ? '' : 's'}`);
+    parts.push(formatLegCount(effectiveLegs));
   }
   if (parts.length === 0) return undefined;
   return parts.join(' · ');

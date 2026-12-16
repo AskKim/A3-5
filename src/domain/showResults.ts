@@ -19,6 +19,7 @@ import {
   sanitizeSafeRasterImageDataUrl,
   sanitizeSingleLineText,
 } from './inputSanitization';
+import { formatGrandChampionNumber } from './grandChampionLabel';
 import {
   Animal,
   CareLog,
@@ -33,6 +34,15 @@ import {
 
 /** Legs needed for a Grand Champion certificate. */
 const GC_LEG_TARGET = 3;
+
+/**
+ * One display form for an animal's leg count on every screen: `3 legs`, `1 leg`. The count itself
+ * always comes from `computeAnimalShowSummary(...).effectiveLegs`, the one owner (`SEAM-11-1`).
+ */
+export function formatLegCount(count: number): string {
+  const n = Number.isFinite(count) ? Math.max(0, Math.round(count)) : 0;
+  return `${n} leg${n === 1 ? '' : 's'}`;
+}
 
 /** One plain sentence for a show whose results are dated after today. */
 export const SHOW_RESULTS_FUTURE_DATE_MESSAGE =
@@ -405,7 +415,7 @@ export function computeAnimalShowSummary(
     totalCareLogLegs
   );
 
-  const gcNumber = (animal.grandChampionNumber || '').trim();
+  const gcNumber = formatGrandChampionNumber(animal.grandChampionNumber);
   const isGrandChampion = Boolean(gcNumber) || awardCounts.GCH > 0;
   const isEligible = !isGrandChampion && effectiveLegs >= GC_LEG_TARGET;
   const progressPercent = isGrandChampion
@@ -414,18 +424,19 @@ export function computeAnimalShowSummary(
 
   let statusLabel: string;
   let shortLabel: string;
+  const legCountLabel = formatLegCount(effectiveLegs);
   if (gcNumber) {
-    statusLabel = `Grand Champion #${gcNumber} (${effectiveLegs} leg${effectiveLegs === 1 ? '' : 's'})`;
-    shortLabel = `GC #${gcNumber}`;
+    statusLabel = `Grand Champion ${gcNumber} (${legCountLabel})`;
+    shortLabel = gcNumber;
   } else if (awardCounts.GCH > 0) {
-    statusLabel = `Grand Champion Win (${effectiveLegs} leg${effectiveLegs === 1 ? '' : 's'})`;
-    shortLabel = `GCH (${effectiveLegs} leg${effectiveLegs === 1 ? '' : 's'})`;
+    statusLabel = `Grand Champion Win (${legCountLabel})`;
+    shortLabel = `GCH (${legCountLabel})`;
   } else if (effectiveLegs >= GC_LEG_TARGET) {
-    statusLabel = `GC Eligible (${effectiveLegs}/${GC_LEG_TARGET} legs${legJudges.size > 0 ? ` · ${legJudges.size} judge${legJudges.size === 1 ? '' : 's'}` : ''})`;
-    shortLabel = `GC Eligible (${effectiveLegs}/3)`;
+    statusLabel = `GC Eligible (${legCountLabel}${legJudges.size > 0 ? ` · ${legJudges.size} judge${legJudges.size === 1 ? '' : 's'}` : ''})`;
+    shortLabel = `GC Eligible (${legCountLabel})`;
   } else {
-    statusLabel = `${effectiveLegs}/${GC_LEG_TARGET} legs to GC${legJudges.size > 0 ? ` (${legJudges.size} judge${legJudges.size === 1 ? '' : 's'})` : ''}`;
-    shortLabel = `${effectiveLegs}/${GC_LEG_TARGET} legs`;
+    statusLabel = `${legCountLabel} to GC${legJudges.size > 0 ? ` (${legJudges.size} judge${legJudges.size === 1 ? '' : 's'})` : ''}`;
+    shortLabel = legCountLabel;
   }
 
   const awardsSummaryText = formatAwardCountsText(awardCounts);
@@ -433,11 +444,12 @@ export function computeAnimalShowSummary(
 
   const honorParts: string[] = [];
   if (gcNumber) {
-    honorParts.push(`GC #${gcNumber}`);
+    honorParts.push(gcNumber);
+    if (effectiveLegs > 0) honorParts.push(legCountLabel);
   } else if (isEligible) {
-    honorParts.push(`GC Eligible (${effectiveLegs}/3 Legs)`);
+    honorParts.push(`GC Eligible (${legCountLabel})`);
   } else if (effectiveLegs > 0) {
-    honorParts.push(`${effectiveLegs}/3 Legs to GC`);
+    honorParts.push(`${legCountLabel} to GC`);
   }
   if (awardsSummaryText) {
     honorParts.push(awardsSummaryText);

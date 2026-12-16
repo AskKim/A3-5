@@ -62,7 +62,7 @@ describe('theme contrast pins', () => {
     expect(animalRecord).toContain(
       'bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] font-mono font-semibold text-[10px]'
     );
-    expect(animalRecord).toContain('+{entry.result!.legsEarned} Leg');
+    expect(animalRecord).toContain('+{formatLegCount(entry.result!.legsEarned)}');
     const hubBackup = fs.readFileSync(path.resolve('src/components/hub/HubBackupPanel.tsx'), 'utf8');
     expect(hubBackup).toContain(
       'bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] border border-[var(--workspace-terracotta)]/50'

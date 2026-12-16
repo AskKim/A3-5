@@ -160,7 +160,7 @@ describe('ELegsScreen leg ledger', () => {
     });
 
     expect(screen.getByRole('heading', { name: `E-Legs — ${species.name}` })).toBeTruthy();
-    expect(screen.getByText('2/3 legs')).toBeTruthy();
+    expect(screen.getByText('2 legs')).toBeTruthy();
     expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('2');
   });
 

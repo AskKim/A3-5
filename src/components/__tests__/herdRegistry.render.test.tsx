@@ -607,7 +607,7 @@ describe('HerdScreen animal page care log', () => {
     expect(screen.getByText(/Active Medication Withdrawal/)).toBeTruthy();
     expect(screen.getAllByText(/Oxytetracycline/).length).toBeGreaterThan(0);
     expect(screen.getByLabelText(/Weight trend chart from/)).toBeTruthy();
-    expect(screen.getByText('+1 Leg')).toBeTruthy();
+    expect(screen.getByText('+1 leg')).toBeTruthy();
     expect(screen.getByText('Respiratory check')).toBeTruthy();
     expect(screen.getByText(/via SubQ/)).toBeTruthy();
   });
