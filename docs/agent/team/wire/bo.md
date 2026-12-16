@@ -30,6 +30,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Commit 8548193e9 on fix/reflow-red-2026-12-16; branch base 10664298f; local before exit 1 with 27 problems, after exit 0 with PASS 30 measurements; landing through Merge Train.
 - Do not repeat: Do not revert to reading the route without re-requesting it after first-run setup, and do not weaken the title or overflow assertions or drop routes from the sweep; the development in-app route still times out on seed in this sandbox and is reported as not measured.
 
+### 2026-12-16 01:16 CST — bo
+
+- Did: Updated docs/agent/team/MISC_BRIDGE.md to document the AskKim/Misc bridge: what it is, the kim/ folder and staging/<job>/MANIFEST.md, the manifest row shape (exact bridge source path, exact A3-5 destination path, small edits written out), and the exact three-class rule (use for finished untested files; neutral when the chat must read the repo anyway; never for code, tests, layout, gates, locks, App.tsx, merge-train runs, deploy files, ceilings, or anything private or from a keeper); added one-sentence pointers in docs/agent/team/CHANNEL.md and docs/agent/rules/START_AS_A_NEW_ASSISTANT.md; added state page docs/agent/state/misc-bridge-2026-12-16.md; no code changed.
+- Ref: branch docs/misc-bridge-2026-12-16; commits 771346290, 0fde3de6f, 90e8a6618, aeee8df92; proof verify:agent-doc-links, audit:docs -- --check, verify:wire, verify:wire-index and verify:gates on the branch tip.
+- Do not repeat: origin/main 10664298f is red (CI workflow failure), so the branch is pushed and not landed; land through the Merge Train when main is green; no code, prompt, gate, lock, budget, ceiling or deploy file touched.
+
 ### 2026-12-15 14:04 CST — bo
 
 - Did: Synced docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md with origin/main da2251dd4 (merge commit 17cfcfab2) before landing: main commit 248542b6b moved the install tap note in-flow under the header and swapped it in for the bar, so the current-words tap row, risk 2, settled-parts (b) and Part 2 now quote InstallTapNotice.tsx lines 14-19 and 31 (in-flow, no fixed z-[60]), PwaInstallBanner.tsx lines 88-90, 104, 110 and 117, and updated line numbers; no code changed.
