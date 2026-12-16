@@ -1199,7 +1199,8 @@
       "decision": "The Wool / Fiber and IAGARB panel stays on every animal page of every breed for now; gating it by species or breed waits until wool has its own module id in `src/app/moduleHiderIds.ts`.",
       "why": "No wool module exists to hide — no id in `MODULE_STATUS` or either module list, and no wool row in `MODULES.md` — so the panel cannot be switched off today, and the owner is content for wool entries to show across all rabbit breeds until a cleanup pass gives wool its own switch.",
       "level": "soft",
-      "status": "active",
+      "status": "superseded",
+      "supersededBy": "2026-12-15-wool-panel-moves-into-wool-module",
       "where": "src/components/herd/AnimalProfileView.tsx"
     },
     {
@@ -1459,7 +1460,8 @@
       "decision": "The herd chips `Bucks` / `Does` / `Kits` / `Juniors` are filters, not a breakdown. They keep their counts and their overlap, and `Active (n)` and `Viewing x-y of n` stay the only totals. No selector and no chip membership changes. `0f209f9a5` grouped the chips under `Sex`, `Age` and `Flags`, and that grouping replaces the single `Filter:` label, because the groups name what each chip narrows and the chips still narrow; the proof is `0f209f9a5` and the 2026-12-14 regression walk (`docs/agent/REGRESSION_WALK_2026-12-14.md`).",
       "why": "At phone width the row wraps and `Kits (3)` lands under `Does (3)`, so a keeper can read the young as a fourth pile and add it to the other two, while the counts are the species' own sex and age words and were never wrong. Casey's decision, 2026-12-14, keeping Kim's ruling that the words are the defect and not the numbers; the measurements are in `docs/agent/state/fix-kit-double-count-2026-12-14.md`.",
       "level": "rule",
-      "status": "active",
+      "status": "superseded",
+      "supersededBy": "2026-12-15-herd-compact-selects-replace-chips",
       "where": "src/components/HerdScreen.tsx"
     },
     {
@@ -1479,6 +1481,24 @@
       "level": "rule",
       "status": "active",
       "where": "src/domain/crossbreedFractions.ts"
+    },
+    {
+      "id": "2026-12-15-wool-panel-moves-into-wool-module",
+      "decidedOn": "2026-12-15",
+      "decision": "The Wool & Fiber harvest and IAGARB panel moved into its own `wool` module, which ships `hidden` in `MODULE_STATUS`, and the animal profile wraps `WoolHarvestPanel` in `ModuleOwned moduleId=\"wool\"`. This supersedes `2026-12-12-wool-panel-stays-global-until-its-own-module`: Kim's own choice on 2026-12-15 (WOOL-HIDE-1) put Wool and Fiber in its own ships-off module, so the panel is no longer global.",
+      "why": "Kim's choice on 2026-12-15 (WOOL-HIDE-1) gave wool its own hidden module; in her words, \"wool has a ton of problems and is a very specialty situation that I'm not qualified to assess if it is even correct.\" The old row's premise that no wool module existed is no longer true, so the panel belongs to `wool` and leaves the keeper build while the module is off.",
+      "level": "soft",
+      "status": "active",
+      "where": "src/app/moduleHiderIds.ts"
+    },
+    {
+      "id": "2026-12-15-herd-compact-selects-replace-chips",
+      "decidedOn": "2026-12-15",
+      "decision": "The compact selects replaced the herd chips in `adc939376`, so `2026-12-14-herd-chips-are-filters-not-a-breakdown` describes a screen that is gone; this row supersedes it.",
+      "why": "`adc939376` (2026-12-15) replaced the Herd status, sex and age chips with compact dropdowns and turned the breed chip card into a breed dropdown in `src/components/HerdScreen.tsx`; the chip row the old rule described no longer exists in that shape.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/components/HerdScreen.tsx"
     }
   ]
 }

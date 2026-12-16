@@ -369,6 +369,7 @@ one deletes a rule's explanation.
 - [`V3_BAR_RECHECK_2026-12-14.md`](./agent/V3_BAR_RECHECK_2026-12-14.md) — report-only recheck of the two narrow V3 bar items on `origin/main` `5058efa402aacd6b6760f75420b340e292c046f8`, built and walked in preview Chromium 158 at 390×844 and 1280×900: CSV import MET (5 animals, 6 parent links, 5 weights, true Herd counts), calendar read-back MET (December `Bred: 1`, January 2027 `Due: 1`), with the exact preview/button/toast words, the 17 screenshots, the `.ics` export limit (6 chores, no standalone Bred event), and the missing real-phone pass.
 
 - [`plan-staleness-2026-12-15.md`](./agent/state/plan-staleness-2026-12-15.md) — The state page of the 2026-12-15 plan staleness audit: the briefing's pedigree plan was already DONE and deleted on `main`, and three of the ten remaining work order files are stale; evidence is in the findings page.
+- [`decision-rows-supersede-2026-12-15.md`](./agent/state/decision-rows-supersede-2026-12-15.md) — The state page of DECISION-ROWS-SUPERSEDE-1: two new rows dated 2026-12-15 supersede the stale wool-global row (Kim's WOOL-HIDE-1 choice put Wool & Fiber in the hidden `wool` module inside `ModuleOwned`) and the herd-chips row (`adc939376` replaced the chips with compact selects); old-row wording kept, old-row pages listed in OPEN because a pointer swap would make their sentences wrong, sources and files touched recorded.
 
 #### `rules/` — the detail behind a one-line rule
 
