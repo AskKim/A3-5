@@ -25,7 +25,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 0,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 16,
+  freePlans: 15,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
@@ -173,12 +173,12 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   },
   {
     name: "workorder-windows-installer",
-    title: "Build a Tauri v2 Windows installer (.exe / .msi / portable zip) in desktop-wrapper/ that serves the existing built PWA unchanged, in three phases.",
+    title: "Ship the Tauri v2 Windows shell as a working Windows app: fix the Phase 1 defects so sign-in, printing and saving work inside the shell, prove the …",
     targetRelease: null,
     blockedByMilestone: false,
-    openSteps: 11,
-    claimedBy: "c6b38ff",
-    claimState: "quiet",
+    openSteps: 12,
+    claimedBy: null,
+    claimState: "orphan-claim",
   },
   ],
 } as const satisfies {
