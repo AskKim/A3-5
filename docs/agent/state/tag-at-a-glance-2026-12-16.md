@@ -31,8 +31,10 @@ Each line is a claim on the readiness page. The row and date are its proof.
   ([release walk state page](./release-walk-at-tip-2026-12-16.md)).
 - **A breeding reads back out of the month grid on the Breeding page.** Row 5, 2026-12-16
   ([release walk state page](./release-walk-at-tip-2026-12-16.md)).
-- **A deleted animal comes back Active with its identity and links. Weight, care logs, notes, cage,
-  owner and breeder stay cleared.** Row 6, 2026-12-16
+- **A deleted animal comes back Active with its identity and links: name, ear tag, sex, breed, date
+  of birth, registration number (if one was entered), breeding history, open chores, and kit and
+  parent links. Weight, weight entries, care logs, notes, cage, owner and breeder stay cleared.**
+  Row 6, 2026-12-16
   ([delete and restore state page](./delete-restore-fresh-eyes-2026-12-16.md); that page notes the
   keeper build hides the cage field, so cage clearing was not exercised).
 - **A backup goes out and comes back into an empty workspace.** Row 7, 2026-12-16
@@ -44,9 +46,10 @@ Each line is a claim on the readiness page. The row and date are its proof.
 - **The whole release walk passes: seven keeper paths at 390×844 and 1280×900, 0 console or page
   errors.** Row 10, 2026-12-16
   ([release walk state page](./release-walk-at-tip-2026-12-16.md)).
-- **The keeper build is inside every size ceiling.** Entry 378,394 B, 2,534 B left under 372 KiB.
-  Row 11, 2026-12-16
-  ([size reading state page](./messy-1-4-6-fresh-eyes-2026-12-16.md)).
+- **The keeper build is inside every size ceiling at the measured tip.** Entry 378,394 B, 2,534 B
+  left under 372 KiB. Row 11, 2026-12-16
+  ([size reading state page](./messy-1-4-6-fresh-eyes-2026-12-16.md); that page did not record new
+  chunk counts).
 
 ## What is not proven yet on real phones or real browsers
 
@@ -120,6 +123,8 @@ Words from the readiness page and V3_TAG only. No agent can decide these.
   code, test, gate, budget, decision, deploy file or wire entry changed.
 
 ### Independent check — 2026-12-16
+
+**Closed (2026-12-16):** the row 6 and row 11 lines now match readiness rows 6 and 11, and the check is closed.
 
 Read-only fresh-eyes check on fresh `origin/main`
 `b009393d11e17a3a5ceddda70136af1b0abc3592` (`b009393d1`). The claims above were not edited. The
