@@ -18,11 +18,17 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 10:51 CST — bo
+
+- Did: Fixed MESSY-4 from docs/agent/findings/MESSY_DATA_2026-12-16.md on branch freebuff/8efc79d940aae0b29156e50e: calendarImportDayIso now converts a timed .ics entry to the keeper's local calendar day (floating time keeps its written day, all-day unchanged), matchCalendarEvents stores that day on the row and uses it for the window check, and resolveCalendarImportPlan uses it for bred and due dates; red-first test src/domain/__tests__/calendarImportMessy4.test.ts failed on unmodified main with expected 2026-12-22T14:30:00Z to be 2026-12-22 and expected 2026-12-22T14:30:00 to be 2026-12-22, then passed; built preview commit 7a9b9cde assets/index-CVJOcOXT.js at 390x844 after Rabbit sample setup with calendar-defects.ics showed the timed row Bred - Firestorm x Ember Cross on 2026-12-22 with Adds 6 chores, Hub 6 breedings and 25 chores, ledger Bred Dec 22, 2026 Due Jan 22, 2027, and all six Ember Cross chores in Tasks, with three screenshots under docs/agent/state/messy-4-timed-calendar-entry-2026-12-16
+- Ref: Commit 7a9b9cde9 on branch freebuff/8efc79d940aae0b29156e50e based on origin/main ea6e931f7; state page docs/agent/state/messy-4-timed-calendar-entry-2026-12-16.md, findings update, docs/README.md and docs/agent/README.md rows, rebuilt wire index; checks: tsc exit 0, focused 6 files 78 passed, verify:test-baseline PASS 8286 tests none failed, verify:gates PASS, audit:docs -- --check 0 findings, verify:wire-index PASS, build PASS
+- Do not repeat: MESSY-6 impossible date called date window left out stays open; all-day path unchanged; no prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree file changed
+
 ### 2026-12-16 10:49 CST — bo
 
 - Did: Fixed MESSY-5 from docs/agent/findings/MESSY_DATA_2026-12-16.md on branch freebuff/0b7b38448c6638cd3bd5a21d: a non-empty Sex cell that matches no known sex word is kept as Unknown and now adds one plain warning on the review, toast and Import receipt card (In "number-as-word.csv", 1 sex value could not be read (for example "3") and was saved as Unknown.); recognised sex words, explicit Unknown and blank cells stay warning-free; red-first fixture test failed with expected [] to include the warning and receipt test failed with no warning line, both pass with 15 focused files 194 tests; built preview commit 1ea3a4af assets/index-CXXcNjOg.js at 390x844 after Rabbit sample setup showed the review warning, receipt warning and herd row Number Sex NUM-1 Unknown New Zealand Red Active, with three screenshots under docs/agent/state/messy-5-sex-warning-2026-12-16
-- Ref: Commit 1ea3a4af5 on branch freebuff/0b7b38448c6638cd3bd5a21d over origin/main 75aa2570c; state page docs/agent/state/messy-5-sex-warning-2026-12-16.md, findings update, docs/README.md and docs/agent/README.md rows, rebuilt wire index; checks: tsc exit 0, focused 15 files 194 passed, verify:test-baseline PASS, verify:gates PASS, audit:docs -- --check 0 findings, verify:wire-index PASS, build PASS
-- Do not repeat: MESSY-1, MESSY-4 and MESSY-6 stay open; no prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree file changed
+- Ref: Commit 1ea3a4af5 on branch freebuff/0b7b38448c6638cd3bd5a21d over origin/main 75aa2570c, merged with main d21529d81; state page docs/agent/state/messy-5-sex-warning-2026-12-16.md, findings update, docs/README.md and docs/agent/README.md rows, rebuilt wire index; checks: tsc exit 0, focused 15 files 194 passed, verify:test-baseline PASS, verify:gates PASS, audit:docs -- --check 0 findings, verify:wire-index PASS, build PASS
+- Do not repeat: MESSY-1 and MESSY-6 stay open; MESSY-4 landed separately in d21529d81; no prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree file changed
 
 ### 2026-12-16 09:39 CST — bo
 

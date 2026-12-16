@@ -121,6 +121,30 @@ function parseIsoDateParts(dateIso: string): [number, number, number] | null {
   return [year, month, day];
 }
 
+/**
+ * The keeper's calendar day for an entry date.
+ *
+ * A plain `YYYY-MM-DD` is already a day. A floating date-time (`2026-12-03T09:00:00`) states local
+ * wall-clock time, so its written day is the keeper's day. A date-time with `Z` or an offset is a
+ * real instant, so it is read in the keeper's own timezone — the same local-day rule `todayDateIso`
+ * uses — before the day is taken. A breeding date is stored as `YYYY-MM-DD`, never a timestamp.
+ */
+export function calendarImportDayIso(dateIso: string): string {
+  const value = (dateIso || '').trim();
+  const match =
+    /^(\d{4}-\d{2}-\d{2})(?:T\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?)?$/.exec(value);
+  if (!match) return value;
+  const day = match[1];
+  const zone = match[2];
+  if (!zone) return day;
+  const instant = new Date(value);
+  if (Number.isNaN(instant.getTime())) return day;
+  const year = instant.getFullYear();
+  const month = String(instant.getMonth() + 1).padStart(2, '0');
+  const date = String(instant.getDate()).padStart(2, '0');
+  return `${year}-${month}-${date}`;
+}
+
 /** Moves an ISO calendar day by whole months, clamping the day to the target month. */
 export function shiftIsoDateByMonths(dateIso: string, months: number): string {
   const parts = parseIsoDateParts(dateIso);
@@ -153,8 +177,9 @@ export function isCalendarImportDateInWindow(
   dateIso: string,
   dateWindow: CalendarImportDateWindow
 ): boolean {
-  // Fetched Google entries and timed .ics events carry an ISO date-time; the window is by day.
-  const dayIso = /^(\d{4}-\d{2}-\d{2})(?:T|$)/.exec(dateIso)?.[1] ?? dateIso;
+  // Fetched Google entries and timed .ics events carry an ISO date-time; the window is by the
+  // keeper's calendar day, the same day the pairing will save.
+  const dayIso = calendarImportDayIso(dateIso);
   if (!parseIsoDateParts(dayIso)) return false;
   if (dateWindow.fromIso && dayIso < dateWindow.fromIso) return false;
   if (dateWindow.toIso && dayIso > dateWindow.toIso) return false;
@@ -476,13 +501,14 @@ export function matchCalendarEvents(params: {
   const rows: CalendarImportRow[] = [];
 
   params.events.forEach((event, index) => {
-    if (params.dateWindow && !isCalendarImportDateInWindow(event.dateIso, params.dateWindow)) {
+    const dayIso = calendarImportDayIso(event.dateIso);
+    if (params.dateWindow && !isCalendarImportDateInWindow(dayIso, params.dateWindow)) {
       return;
     }
     const base: CalendarImportRow = {
       eventId: event.eventId || `event-${index}`,
       summary: event.summary,
-      dateIso: event.dateIso,
+      dateIso: dayIso,
       dateKind: calendarTitleDateKind(event.summary),
       allDay: Boolean(event.allDay),
       speciesCode: '',

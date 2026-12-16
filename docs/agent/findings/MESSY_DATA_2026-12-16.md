@@ -193,7 +193,7 @@ manifest 403 and Cloudflare beacon CSP lines.
 **Old screenshots (build `b4c1ef55`):** [`08-calendar-defects-review-390.png`](../state/messy-data-2026-12-16/08-calendar-defects-review-390.png),
 [`08-calendar-defects-show-all-390.png`](../state/messy-data-2026-12-16/08-calendar-defects-show-all-390.png).
 
-#### MESSY-4 — A timed UTC calendar entry saves its timestamp as the bred date and loses the due date and chores
+#### MESSY-4 — A timed UTC calendar entry saves its timestamp as the bred date and loses the due date and chores — Fixed in `7a9b9cde9`
 
 **Input file attached:** [`calendar-defects.ics`](../../fixtures/import-samples/messy-2026-12-16/calendar-defects.ics),
 UID `cal-timed-match`, `SUMMARY:Bred - Firestorm x Ember Cross`,
@@ -211,9 +211,29 @@ the whole timestamp as the bred date. With a date-time in the bred date, the due
 worked out, so the pairing shows `Due Unset` and none of its six reminders are scheduled. The
 keeper loses the due date and every chore the import exists to create.
 
-**Screenshots:** [`08-calendar-defects-review-390.png`](../state/messy-data-2026-12-16/08-calendar-defects-review-390.png),
+**New (fixed, commit `7a9b9cde9`).** A timed entry now saves the keeper's calendar day as the bred
+ date, never the whole timestamp: a zoned date-time such as `20261222T143000Z` is read in the
+ keeper's own timezone (the same local-day rule `todayDateIso()` already uses), a floating
+ date-time keeps its written day, and an all-day entry is unchanged. `calendarImportDayIso` in
+ `src/domain/calendarImportMatching.ts` performs that conversion for the review row and the window
+ check, and `resolveCalendarImportPlan` in `src/domain/calendarImportApply.ts` converts the row
+ date again before computing a bred or due date. On `calendar-defects.ics` with the Rabbit sample
+ herd, the timed row now reads `Bred - Firestorm x Ember Cross` on `2026-12-22` with
+ `Adds 6 chores: ...` (Jan 5 through Mar 5, 2027). After `Create 3 pairings` (MESSY-3 also fixed),
+ the Hub reads `6 breedings` and `25 chores` (7 + 18), the ledger reads
+ `Copper Creek Rabbitry Ember Cross × Copper Creek Firestorm` / `Bred Dec 22, 2026 · Due Jan 22,
+ 2027`, and Tasks lists all six Ember Cross chores. The red-first test is
+ `src/domain/__tests__/calendarImportMessy4.test.ts`; it failed on unmodified main with
+ `expected '2026-12-22T14:30:00Z' to be '2026-12-22'` and passes after the fix. MESSY-6 is
+ untouched.
+
+**Old screenshots:** [`08-calendar-defects-review-390.png`](../state/messy-data-2026-12-16/08-calendar-defects-review-390.png),
 [`08-calendar-defects-after-create-390.png`](../state/messy-data-2026-12-16/08-calendar-defects-after-create-390.png),
 [`08-calendar-defects-breeding-390.png`](../state/messy-data-2026-12-16/08-calendar-defects-breeding-390.png).
+**Fixed screenshots:**
+[`messy-4-review-390.png`](../state/messy-4-timed-calendar-entry-2026-12-16/messy-4-review-390.png),
+[`messy-4-ledger-390.png`](../state/messy-4-timed-calendar-entry-2026-12-16/messy-4-ledger-390.png),
+[`messy-4-chores-390.png`](../state/messy-4-timed-calendar-entry-2026-12-16/messy-4-chores-390.png).
 
 #### MESSY-5 — A number in the Sex cell silently becomes Unknown — Fixed in `1ea3a4af5`
 
