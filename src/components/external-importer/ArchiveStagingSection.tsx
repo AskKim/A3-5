@@ -43,13 +43,11 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
   const { externalOcrPreview, onClearExternalOcrPreview, platformImporters, setSelectedPlatformId, setConflictSelections, stagedArchives, setStagedArchives, setParseError, templateNotice, setCsvColumnMapping, fileInputRef, activePlatformId, importer, handleStageFiles, isParsingArchive, preview, effectiveParseError, handleDownloadStarterCsvTemplate } = props;
 
   // The button names the format the selected reader takes: only the HerdBoss reader stages export
-  // archives, so a ZIP word there, and the chart/table word on the readers that take single files.
+  // archives, so a ZIP word there, and the table word on the reader that takes single files.
   const fileButtonLabel =
     stagedArchives.length === 0
       ? importer.id === 'herdboss'
         ? 'Select HerdBoss .ZIP File(s) (1 or Both)'
-        : importer.id === 'evans-pedigree'
-        ? 'Select Evans .HTM / .HTML File(s)'
         : 'Select CSV / JSON / .ZIP File(s)'
       : importer.id === 'herdboss'
       ? `Add Companion .ZIP (#${stagedArchives.length + 1})`

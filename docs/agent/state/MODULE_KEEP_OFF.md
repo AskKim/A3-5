@@ -23,7 +23,6 @@ module, so it stays readable while the module is off.
 
 | Module | Why it stays off |
 | --- | --- |
-| `evans-importer` | Kim, 2026-12-14: no real Evans export has been run through the reader, and an import is not promised on bluffed data. It returns after V3, when a real export proves it. |
 | `feed` | Decision `2026-12-14-five-hidden-modules-are-not-a-bundle`: Feed stays off for now, by Kim's decision. The five are not a bundle and nothing requires them to return together; they are intertwined, so Feed returning alone will be messy and needs its own proof. |
 | `crm` | Same decision `2026-12-14-five-hidden-modules-are-not-a-bundle`: Client CRM stays off for now, by Kim's decision. It is not bundled with the other four, and it may return on its own with its own proof. |
 | `judge` | Same decision `2026-12-14-five-hidden-modules-are-not-a-bundle`: Judge's Notebook stays off for now, by Kim's decision. It is not bundled with the other four, and it may return on its own with its own proof. |
@@ -35,6 +34,10 @@ module, so it stays readable while the module is off.
 | `wool` | Kim, 2026-12-15 (WOOL-HIDE-1): "wool has a ton of problems and is a very specialty situation that I'm not qualified to assess if it is even correct." The Wool & Fiber panel and its IAGARB scoring ship hidden until the module is proved right. |
 | `cages` | Kim, 2026-12-15 at 10:37 and 10:46 CST (HIDE-CAGES-1): the Cages module goes into a module and is hidden for V3. The species hub cage block, the animal profile/editor cage fields and the Bench cage walkthrough leave the app; stored cage assignments, backups, CSV import/export and restores stay. |
 | `growth` | Kim, 2026-12-15 10:27 CST (HIDE-GROWTH-1): "I believe growth and survival lab is already in a module and it needs hidden." Growth & Survival Lab ships hidden with its doors and its outcome-dialog milestone card off; stored weights, target curves and milestones stay readable. |
+
+`evans-importer` was on this list from 2026-12-14 until 2026-12-15, when Bea ordered the hidden Evans
+`.HTM` reader removed rather than renamed. It is no longer a registered module, so its row is gone; a
+`.XPEDX` reader and exporter remain post-V3 work.
 
 ### Controls held off without a module id
 

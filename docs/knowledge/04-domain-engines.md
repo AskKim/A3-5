@@ -123,7 +123,7 @@ messages) and `planClaims.ts` (claim files and holds), `humanAttentionRegister.t
 may do outside a development build) and `themePalette.ts` (per-species colour tokens).
 
 **Import and export registries.** `src/domain/importers/registry.ts` registers `PLATFORM_IMPORTERS`
-(HerdBoss two-file export, Evans `.HTM`, and a universal CSV/JSON/HTM importer) through
+(HerdBoss two-file export and a spreadsheet/JSON importer) through
 `@engine/primitives/genericRegistries`; `csvColumnMapper.ts` and `csvStarterTemplate.ts` drive the
 interactive column mapper; `conflictResolver.ts` stages conflicts; `pdfScanExtractor.ts` and
 `pedigreeOcrParser.ts` turn a scanned PDF/photo into an editable 15-slot three-generation draft.
@@ -154,4 +154,4 @@ record the long-form reasoning for the decisions that needed it.
 - Fostering & outcross (`BARN_UX_SPEC.md`): separate `geneticDamId` (pedigree lineage) from foster/nursing assignment so 1-to-1 fosters extend to multi-doe splits without schema breakage; leave mixed-breed/outcross labels open so they do not conflict with 3-generation breeding-up rules.
 - Real-Breeder Data Rule (`SPECIES_AND_SHARING_SPEC.md`): never invent schemas or workflows for unchampioned species (next after rabbits: Goats, Cavies) or specialized modules (Wool, Commercial Production) without real breeder sample records.
 - Sharing, QR & carrier printing (`SPECIES_AND_SHARING_SPEC.md`): support (1) importable 3-generation ARBA-class pedigree QR (prioritizing carrier/genetic-risk flags ahead of 4th-generation expansion), (2) view-only cage-card QR (never triggers import; optional breeder-prefix summary), and (3) full single-animal export with an `includePhotos` toggle. Store carrier/genetic-defect flags on the record, but never force them onto printed/registration pedigrees.
-- Alpha Preview Import (`ALPHA_TO_BETA_SPEC.md`): when the post-V3, pre-V4 Everbreed/Hutch and Evans core-only import paths are built, each must show a non-dismissable-by-accident notice that only core fields are imported and unmapped fields are not yet retained until Beta. Neither import ships today: the Evans chart reader is hidden, has only run on an invented sample, and no real Evans file has been run through it.
+- Alpha Preview Import (`ALPHA_TO_BETA_SPEC.md`): when the post-V3, pre-V4 Everbreed/Hutch and Evans core-only import paths are built, each must show a non-dismissable-by-accident notice that only core fields are imported and unmapped fields are not yet retained until Beta. Neither import ships today: the hidden Evans `.HTM` chart reader was removed on 2026-12-15, a `.XPEDX` reader and exporter remain post-V3 work, and no real Evans file has been run through a reader.

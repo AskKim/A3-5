@@ -121,19 +121,19 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 736 TypeScript/TSX/CSS files, 253,454 lines.
-- **Tests:** 762 test files, 213,160 lines, run by Vitest.
-- **Module split:** 736 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 655 content-specific modules.
+- **Source files:** 734 TypeScript/TSX/CSS files, 252,708 lines.
+- **Tests:** 757 test files, 212,192 lines, run by Vitest.
+- **Module split:** 734 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 653 content-specific modules.
 - **npm scripts:** 128 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 306 | 105,811 |
-| `src/domain/` | 173 | 75,785 |
-| `src/storage/` | 48 | 22,156 |
+| `src/components/` | 306 | 105,791 |
+| `src/domain/` | 171 | 75,097 |
+| `src/storage/` | 48 | 22,150 |
 | `src/hooks/` | 67 | 18,449 |
-| `src/engine/` | 43 | 12,746 |
-| `src/app/` | 55 | 7,048 |
+| `src/engine/` | 43 | 12,745 |
+| `src/app/` | 55 | 7,017 |
 | `src/utils/` | 16 | 4,533 |
 | `src/features/` | 22 | 2,644 |
 | `src/App.tsx/` | 1 | 1,563 |
@@ -149,21 +149,21 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`src/engine/`) | 43 | 5.8% |
+| Engine foundation (`src/engine/`) | 43 | 5.9% |
 | Non-content features (`src/features/`) | 22 | 3.0% |
 | Reusable utilities (`src/utils/`) | 16 | 2.2% |
-| Domain engines (`src/domain/`) | 173 | 23.5% |
+| Domain engines (`src/domain/`) | 171 | 23.3% |
 | App composition (`src/app/`) | 55 | 7.5% |
 | Storage adapters (`src/storage/`) | 48 | 6.5% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 67 | 9.1% |
-| UI screens (`src/components/`) | 306 | 41.6% |
+| UI screens (`src/components/`) | 306 | 41.7% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 736 | 100% |
+| **Total** | 734 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
-- **V5–V6 (Open Public Alpha):** Build-time `MODULE_STATUS` hiding keeps unfinished modules/tables out of the release; the **Alpha Preview Import** for Everbreed/Hutch and Evans (core fields only; unmapped fields left behind until Beta) is a planned guardrail, not a shipped import: the Evans chart reader ships hidden, has only run on an invented sample, and the work sits after V3 and before V4.
+- **V5–V6 (Open Public Alpha):** Build-time `MODULE_STATUS` hiding keeps unfinished modules/tables out of the release; the **Alpha Preview Import** for Everbreed/Hutch and Evans (core fields only; unmapped fields left behind until Beta) is a planned guardrail, not a shipped import: the hidden Evans `.HTM` chart reader was removed on 2026-12-15, a `.XPEDX` reader and exporter remain post-V3 work, and the Everbreed/Hutch work sits after V3 and before V4.
 - **Beta (Schema Lock):** Forward-compatible database schema freeze, full lossless import preservation, and post-V4 bolt-on extensibility (`CONTRIBUTING_VISION.md`).
 - **Canonical `/grill-me` specs:** `docs/PRODUCT_CHARTER.md`, `docs/specs/BARN_UX_SPEC.md`, `docs/specs/LOSSLESS_IMPORTS_SPEC.md`, `docs/specs/BACKUP_RECOVERY_SPEC.md`, `docs/specs/ALPHA_TO_BETA_SPEC.md`, `docs/specs/SPECIES_AND_SHARING_SPEC.md`, `docs/CONTRIBUTING_VISION.md`.
 
@@ -678,7 +678,7 @@ messages) and `planClaims.ts` (claim files and holds), `humanAttentionRegister.t
 may do outside a development build) and `themePalette.ts` (per-species colour tokens).
 
 **Import and export registries.** `src/domain/importers/registry.ts` registers `PLATFORM_IMPORTERS`
-(HerdBoss two-file export, Evans `.HTM`, and a universal CSV/JSON/HTM importer) through
+(HerdBoss two-file export and a spreadsheet/JSON importer) through
 `@engine/primitives/genericRegistries`; `csvColumnMapper.ts` and `csvStarterTemplate.ts` drive the
 interactive column mapper; `conflictResolver.ts` stages conflicts; `pdfScanExtractor.ts` and
 `pedigreeOcrParser.ts` turn a scanned PDF/photo into an editable 15-slot three-generation draft.
@@ -709,7 +709,7 @@ record the long-form reasoning for the decisions that needed it.
 - Fostering & outcross (`BARN_UX_SPEC.md`): separate `geneticDamId` (pedigree lineage) from foster/nursing assignment so 1-to-1 fosters extend to multi-doe splits without schema breakage; leave mixed-breed/outcross labels open so they do not conflict with 3-generation breeding-up rules.
 - Real-Breeder Data Rule (`SPECIES_AND_SHARING_SPEC.md`): never invent schemas or workflows for unchampioned species (next after rabbits: Goats, Cavies) or specialized modules (Wool, Commercial Production) without real breeder sample records.
 - Sharing, QR & carrier printing (`SPECIES_AND_SHARING_SPEC.md`): support (1) importable 3-generation ARBA-class pedigree QR (prioritizing carrier/genetic-risk flags ahead of 4th-generation expansion), (2) view-only cage-card QR (never triggers import; optional breeder-prefix summary), and (3) full single-animal export with an `includePhotos` toggle. Store carrier/genetic-defect flags on the record, but never force them onto printed/registration pedigrees.
-- Alpha Preview Import (`ALPHA_TO_BETA_SPEC.md`): when the post-V3, pre-V4 Everbreed/Hutch and Evans core-only import paths are built, each must show a non-dismissable-by-accident notice that only core fields are imported and unmapped fields are not yet retained until Beta. Neither import ships today: the Evans chart reader is hidden, has only run on an invented sample, and no real Evans file has been run through it.
+- Alpha Preview Import (`ALPHA_TO_BETA_SPEC.md`): when the post-V3, pre-V4 Everbreed/Hutch and Evans core-only import paths are built, each must show a non-dismissable-by-accident notice that only core fields are imported and unmapped fields are not yet retained until Beta. Neither import ships today: the hidden Evans `.HTM` chart reader was removed on 2026-12-15, a `.XPEDX` reader and exporter remain post-V3 work, and no real Evans file has been run through a reader.
 
 ---
 
@@ -1269,7 +1269,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:human-register` | `tsx scripts/verify-human-register.ts` |
 | `npm run verify:merge-integrity` | `tsx scripts/verify-merge-integrity.ts` |
 | `npm run verify:audit-budget` | `tsx scripts/verify-audit-budget.ts` |
-| `npm run verify:import-field-label` | `vitest run src/domain/__tests__/evansFieldLabelNotName.test.ts` |
+| `npm run verify:import-field-label` | `vitest run src/domain/__tests__/pedigreeCellMeta.test.ts` |
 | `npm run verify:import-plain-sentences` | `vitest run src/components/__tests__/importRestorePlainSentences.test.tsx` |
 | `npm run verify:import-empty-review` | `vitest run src/domain/__tests__/csvNoNameColumnSentence.test.ts` |
 | `npm run verify:hidden-boot` | `tsx scripts/verify-hidden-boot.ts` |
