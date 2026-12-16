@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 14:05 CST — casey
+
+- Did: docs and checks on fresh main across 2026-12-16: fresh-eyes walks for all six messy-data cases (MESSY-1 to MESSY-6) at 390 and 1280, each on a fresh local build; applied Bea's row 6 ruling to TAG_READINESS and walked it again; re-checked the 390 503 (not reproduced in two walks); reconciled older 5 and 2 calendar figures to the current 6-entry wording; checked TAG_READINESS counts against main; sent Bea's CSV review one-button ruling to a code fix.
+- Ref: this landing; verify:agent-doc-links, audit:docs --check, verify:gates green; state pages and findings on main.
+- Do not repeat: older calendar figures of 5 entries and 2 skipped belong to earlier builds; fresh main shows 6 entries, 3 matched, 3 ready, 3 skipped, with the unreadable 2026-12-32 date listed as a skipped row; cage clearing was not exercised because the keeper build hides Cage / Pen Location.
+
 ### 2026-12-15 16:36 CST — casey
 
 - Did: Final merged tree for fix/first-screen-crowding-2026-12-15 after merging fresh origin/main 15ddf3ece in 64bf8dbf5; new main was docs plus one herdRegistry test and changed no layout source. Re-checked final tree: 84/84 focused tests across activeSpeciesSwitcher, herdScreenBulkAndFilters and animalProfileView (124/124 across those 3 plus herdRegistry), npx tsc --noEmit exit 0, npm run build exit 0, verify:gates PASS, verify:chunks PASS (keeper 107 chunks, 626 edges, 0 cycles, 371 KiB largest code, precache 128 / 4,388 KiB), verify:bundle-budget PASS both directions, audit:docs -- --check 0 findings, verify:wire and verify:wire-index PASS.
