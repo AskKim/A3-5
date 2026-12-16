@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 07:15 CST — bo
+
+- Did: Updated the four stale leg-count test expectations left red by ac0508649 (herdScreenBulkAndFilters +2 Legs -> +2 legs, herdRegistry +1 Leg -> +1 leg, syncAndExports 3 Legs -> 3 legs, themeContrastPins source pin -> +{formatLegCount(...)}) to the ruled SEAM-11-1 form; suite 8268/8268 green, coverage misses unchanged.
+- Ref: chat freebuff/ca976624c5d058d4a781f9d8 on top of ac0508649.
+- Do not repeat: Do not re-add capitalized +1 Leg / +2 Legs / 3 Legs expectations; the 2026-12-16 display-owner decision fixed one lowercase form. Never list these in known-red-tests or raise thresholds.
+
 ### 2026-12-16 06:19 CST — bo
 
 - Did: Recorded Kim's 2026-12-16 data dictionary decisions on branch docs/data-dictionary-2026-12-16: added 9 decision rows to docs/decisions/decisions.json (SEAM-11-1 legs and SEAM-11-2 Grand Champion number owned by herd; 7 former orphan rows assigned to the module that owns their table: shell for the five SpeciesProfile.crossbreed rows, herd for Animal.weanedDateIso, breeding for LitterWeightMilestone.notes), updated docs/agent/findings/DATA_DICTIONARY_2026-12-16.md and its README row (0 NONE rows now, earlier 7; 8 removal candidates kept; _rev/deletedAtIso/import fields recorded internal, not keeper data; lastBackupMeta accepting loses or invents nothing while stripRestoredBackupBookkeeping clears it and writes fresh lastRestoreMeta; defect DD-RESTORE-1 names the 7 stored fields / 13 restore omissions and says ARBA registration and Grand Champion numbers must never be dropped; corrected earlier brief 412 to 410 no-CSV and six to 28 non-SQLite/never-written), and refreshed IDLE_WORK job 29 proof plus generated KNOWLEDGE_BASE.md and AGENT_READING_MAP.md.

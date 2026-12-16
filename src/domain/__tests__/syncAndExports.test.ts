@@ -657,7 +657,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(cardHtml).toContain('Anchor G5');
     expect(cardHtml).toContain('3.14'); // 62 oz = 3 lb 14 oz
     expect(cardHtml).toContain('Reg: R-9910');
-    expect(cardHtml).toContain('3 Legs');
+    expect(cardHtml).toContain('3 legs');
     expect(cardHtml).toContain('class="qr-svg"');
     expect(cardHtml).not.toContain('<script>alert(1)</script>');
     expect(cardHtml).toContain('Daisy &lt;script&gt;alert(1)&lt;/script&gt;');
