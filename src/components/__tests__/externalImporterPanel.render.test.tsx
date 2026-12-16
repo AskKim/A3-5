@@ -239,6 +239,32 @@ describe('ExternalImporterPanel', () => {
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
   });
 
+  it('shows the unreadable-sex warning on the receipt after merge (MESSY-5)', async () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const incoming: Animal = {
+      ...snapshot.animals[0],
+      id: 'incoming-sex-1',
+      name: 'Number Sex',
+      tattoo: 'NUM-1',
+      sex: 'Unknown',
+    };
+    const warning =
+      'In "number-as-word.csv", 1 sex value could not be read (for example "3") and was saved as Unknown.';
+    parseExternalImportMock.mockResolvedValue({ ...buildPreview([incoming]), warnings: [warning] });
+
+    const { container } = renderPanel({ snapshot });
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: {
+        files: [new File(['Name,Tattoo,Sex\nNumber Sex,NUM-1,3\n'], 'number-as-word.csv', { type: 'text/csv' })],
+      },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: /Merge 1 Animals/i }));
+    await waitFor(() => expect(screen.getByRole('status', { name: /Import receipt/i })).toBeTruthy());
+
+    const receipt = screen.getByRole('status', { name: /Import receipt/i });
+    expect(receipt.textContent).toContain(warning);
+  });
+
   it('opens the app’s own roster CSV under the spreadsheet reader from the 2A door', async () => {
     const snapshot = buildFullPredefinedSampleSnapshot();
     const incoming: Animal = {

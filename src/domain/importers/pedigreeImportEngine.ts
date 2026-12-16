@@ -333,6 +333,17 @@ export function normalizeSexLoose(raw: string | undefined, fallback: BiologicalS
   return fallback;
 }
 
+/**
+ * True when a sex cell carries text that is neither a known sex word nor a plain Unknown. A blank
+ * cell or an explicit Unknown is the keeper's own choice and is not reported (MESSY-5).
+ */
+export function isUnreadableSexCell(raw: string | undefined): boolean {
+  const s = (raw || '').trim();
+  if (!s) return false;
+  if (/^(?:unknown|unisex|unsexed|unspecified|not\s+known|n\/?a|none|-|—|\?)$/i.test(s)) return false;
+  return normalizeSexLoose(s) === 'Unknown';
+}
+
 export function detectSpeciesFromText(
   rawText: string,
   _fileName: string,

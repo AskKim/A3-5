@@ -74,6 +74,11 @@ export function ExternalImporterPanel(props: ExternalImporterPanelProps) {
           {importReceipt.sampleRemovedNote && (
             <p className="text-[var(--workspace-muted)]">{importReceipt.sampleRemovedNote}</p>
           )}
+          {importReceipt.warnings.map((warning, index) => (
+            <p key={index} className="text-[var(--workspace-terracotta)] font-medium">
+              {warning}
+            </p>
+          ))}
           <button
             type="button"
             onClick={dismissImportReceipt}

@@ -280,6 +280,64 @@ describe('a messy sample file whose name hides a species word (MESSY-2)', () => 
   });
 });
 
+describe('a number where a sex word belongs (MESSY-5)', () => {
+  const messyDir = path.join(process.cwd(), 'docs/fixtures/import-samples/messy-2026-12-16');
+  const numberAsWordCsv = fs.readFileSync(path.join(messyDir, 'number-as-word.csv'));
+
+  it('MESSY-5 warns when a sex value cannot be read and keeps the animal as Unknown', () => {
+    const preview = UniversalPedigreeImporter.parse(
+      [{ fileName: 'number-as-word.csv', bytes: new Uint8Array(numberAsWordCsv) }],
+      makeEmptySnapshot(),
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+
+    expect(preview.animals).toHaveLength(1);
+    expect(preview.animals[0].name).toBe('Number Sex');
+    expect(preview.animals[0].tattoo).toBe('NUM-1');
+    expect(preview.animals[0].sex).toBe('Unknown');
+    expect(preview.warnings).toContain(
+      'In "number-as-word.csv", 1 sex value could not be read (for example "3") and was saved as Unknown.'
+    );
+  });
+
+  it('MESSY-5 keeps recognised sex words and an explicit Unknown without a warning', () => {
+    const preview = UniversalPedigreeImporter.parse(
+      [
+        {
+          fileName: 'sex-words.csv',
+          bytes: new TextEncoder().encode(
+            [
+              'Name,Sex',
+              'Doe One,Doe',
+              'Buck One,Buck',
+              'Female One,Female',
+              'Male One,Male',
+              'M One,M',
+              'F One,F',
+              'Unknown One,Unknown',
+              'Blank One,',
+            ].join('\n')
+          ),
+        },
+      ],
+      makeEmptySnapshot(),
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+
+    expect(preview.animals.map((animal) => animal.sex)).toEqual([
+      'Female',
+      'Male',
+      'Female',
+      'Male',
+      'Male',
+      'Female',
+      'Unknown',
+      'Unknown',
+    ]);
+    expect(preview.warnings.join(' ')).not.toMatch(/sex value/);
+  });
+});
+
 describe('a photo comes back whole', () => {
   const digest = (dataUrl: string): string =>
     createHash('sha256').update(Buffer.from(dataUrl.split(',')[1], 'base64')).digest('hex');

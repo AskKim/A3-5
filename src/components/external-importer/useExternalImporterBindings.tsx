@@ -130,6 +130,7 @@ export interface ExternalImportReceipt {
   rowsMatched: number;
   rowsSkipped: number;
   sampleRemovedNote: string;
+  warnings: string[];
 }
 
 function animalTablesReadByRow(preview: PlatformImportPreview) {
@@ -740,6 +741,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
         rowsMatched: preview.matchedExistingAnimalsCount,
         rowsSkipped: countSkippedImportRows(preview),
         sampleRemovedNote: applied?.sampleRemovedNote?.trim() ?? '',
+        warnings: preview.warnings,
       });
       setStagedArchives([]);
       setCsvColumnMapping({});

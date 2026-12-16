@@ -52,6 +52,7 @@ import {
   buildPedigreeImportPreview,
   createPedigreeImportState,
   deterministicEntityId,
+  isUnreadableSexCell,
   normalizeSexLoose,
   parseAncestorTextLines,
   type PedigreeImportState,
@@ -340,6 +341,9 @@ function importCsvPedigreeEntryPass1(
     // counts become one sentence per file naming the file.
     let blankedDates = 0;
     let guessedDates = 0;
+    /** Sex cells the reader could not understand, so the keeper is told they became Unknown. */
+    let unreadableSexValues = 0;
+    let unreadableSexSample = '';
     /** Rows that carried a name or a tag, so the preview can say whether a review list exists. */
     let animalsRead = 0;
     /** Rows that named nobody and were left behind, so the counts are not short by stealth. A
@@ -360,7 +364,12 @@ function importCsvPedigreeEntryPass1(
 
       const breed = pickField(row, 'breed');
       const variety = pickField(row, 'variety');
-      const sex = normalizeSexLoose(pickField(row, 'sex'));
+      const sexRaw = pickField(row, 'sex');
+      if (isUnreadableSexCell(sexRaw)) {
+        unreadableSexValues++;
+        if (!unreadableSexSample) unreadableSexSample = sanitizeSingleLineText(sexRaw, 40);
+      }
+      const sex = normalizeSexLoose(sexRaw);
       const dobCell = pickField(row, 'birthDateIso');
       const birthDateIso = normalizeFlexibleDateIso(dobCell);
       if (dobCell && !birthDateIso) blankedDates++;
@@ -480,6 +489,12 @@ function importCsvPedigreeEntryPass1(
     if (rowsNamedNobody > 0 && (hasNameOrTagColumn || animalsRead > 0)) {
       warnings.push(
         `In "${entry.baseName}", ${rowsNamedNobody} rows named no animal and were skipped.`
+      );
+    }
+
+    if (unreadableSexValues > 0) {
+      warnings.push(
+        `In "${entry.baseName}", ${unreadableSexValues} sex value${unreadableSexValues === 1 ? '' : 's'} could not be read (for example "${unreadableSexSample}") and ${unreadableSexValues === 1 ? 'was' : 'were'} saved as Unknown.`
       );
     }
 
