@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 05:00 CST — bo
+
+- Did: Walked idle job 20 screen-reader flow at 390x844 on live preview build e60b7ec8 (assets/index-Ds7I8yup.js), fresh origin/main d4e760e19: Rabbit sample setup -> Species Hub -> Herd -> Add Rabbit -> Keep both -> Add Rabbit Record (both optional panels and Breed list open) -> Save Rabbit (Screen Reader Walk, Active 12); checked 310 control occurrences in CDP accessibility tree, found 0 number-only controls, 0 empty control names, 2 letter-only weight unit options (g, kg), and recorded 7 defects SR-1 to SR-7 (weight unit abbreviations, duplicated Birth Date subcontrols, Register Rabbit vs Add Rabbit Record, split Breed field, Herd row avatar initial, toast Dismiss, Missed / False); wrote docs/agent/findings/SCREEN_READER_FLOW_2026-12-16.md with 10 screenshots under docs/agent/state/screen-reader-flow-2026-12-16/, docs/README.md row, and marked job 20 done in docs/agent/state/IDLE_WORK.md; docs and screenshots only, no code or copy changed.
+- Ref: commit 481f9fb49 on branch walk/screen-reader-flow-2026-12-16 cut from fresh origin/main d4e760e19; walk build e60b7ec8 (assets/index-Ds7I8yup.js); 10 screenshots at 390x844; docs and screenshots only, no prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree file touched.
+- Do not repeat: needs Kim's wording decision on SR-1 to SR-7; landing waits on a fresh origin/main tip whose checks are all successful, otherwise keep branch walk/screen-reader-flow-2026-12-16.
+
 ### 2026-12-16 03:54 CST — bo
 
 - Did: Corrects the earlier 03:42 entry for branch fix/reports-roster-active-only: the roster scope sentence is NOT in a shared models/helpers.ts helper. The first queue queue-1797414403257-eebf6d6 was quarantined by verify:bundle-budget: the helper added 343 B to the boot closure (offThreadWorkerClient chunk) and put the dev preview boot at 1218 KiB over its 1217 KiB budget. The roster report now builds the same Herd words Active (2) · Active hides 1 retired. in its own local function inside reports/rosterReports.ts (lazy report chunk), HerdScreen.tsx and models/helpers.ts are unchanged from 17cf3c13d, rows and counts unchanged, and verify:bundle-budget now passes in both directions (dev preview base /A3-5/ and keeper base /); tsc exit 0 and focused reportsJournalBench plus herdRegistry 59 tests pass.
