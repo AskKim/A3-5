@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 04:06 CST — bo
+
+- Did: Logged decision row 2026-12-16-counts-name-what-they-leave-out in docs/decisions/decisions.json (row 93, level rule, active): a count or summary sentence on a report or screen must name what it leaves out; the Reports roster is active-only by design and its header now says so in the Herd screen's own words, with the proof at docs/agent/state/fix-reports-roster-active-only-2026-12-16.md; KNOWLEDGE_BASE.md regenerated.
+- Ref: Commit f809b9e1e on branch docs/reports-roster-decision-row; decision row 2026-12-16-counts-name-what-they-leave-out; proof docs/agent/state/fix-reports-roster-active-only-2026-12-16.md; docs only, no code, budget or ceiling changed.
+- Do not repeat: Do not rewrite the row or move the rule out of the register; the roster stays active-only and every count or summary sentence keeps naming what it leaves out.
+
 ### 2026-12-16 03:54 CST — bo
 
 - Did: Corrects the earlier 03:42 entry for branch fix/reports-roster-active-only: the roster scope sentence is NOT in a shared models/helpers.ts helper. The first queue queue-1797414403257-eebf6d6 was quarantined by verify:bundle-budget: the helper added 343 B to the boot closure (offThreadWorkerClient chunk) and put the dev preview boot at 1218 KiB over its 1217 KiB budget. The roster report now builds the same Herd words Active (2) · Active hides 1 retired. in its own local function inside reports/rosterReports.ts (lazy report chunk), HerdScreen.tsx and models/helpers.ts are unchanged from 17cf3c13d, rows and counts unchanged, and verify:bundle-budget now passes in both directions (dev preview base /A3-5/ and keeper base /); tsc exit 0 and focused reportsJournalBench plus herdRegistry 59 tests pass.
