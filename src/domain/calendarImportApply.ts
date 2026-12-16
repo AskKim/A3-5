@@ -142,7 +142,9 @@ export function resolveCalendarImportPlan(params: {
     if (!row.speciesName) {
       skip(
         row.status === 'unparsed'
-          ? 'This title is not a pairing, so there is nothing to save.'
+          ? row.skipKind === 'missing-title'
+            ? 'This calendar entry has no title, so there is nothing to save.'
+            : 'This title is not a pairing, so there is nothing to save.'
           : row.speciesCode
             ? `Code ${row.speciesCode} is not assigned to a species yet.`
             : row.note || 'The species for this title could not be settled from the herd.'
