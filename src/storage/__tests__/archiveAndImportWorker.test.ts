@@ -297,4 +297,19 @@ describe('archiveAndImport worker message kinds', () => {
     expect(reply.message.error.length).toBeGreaterThan(0);
     expect(reply.transfer).toBeUndefined();
   });
+
+  it('names a cut-short JSON backup SyntaxError in the failure reply so the keeper is told it is half a backup', async () => {
+    const cutShort = new TextEncoder().encode('{"animals":[{"id":"a1"');
+    const reply = await send({
+      id: 'cut-short-json',
+      kind: 'inspectBackupArchive',
+      bytes: cutShort,
+      fileName: 'cut-short.json',
+      currentSnapshot: snapshot,
+    });
+    expect(reply.message.ok).toBe(false);
+    if (reply.message.ok) throw new Error('expected a failure reply');
+    expect(reply.message.errorName).toBe('SyntaxError');
+    expect(reply.message.error).toMatch(/JSON/i);
+  });
 }, 60_000);

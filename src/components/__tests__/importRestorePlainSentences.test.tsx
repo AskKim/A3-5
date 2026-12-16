@@ -24,6 +24,10 @@ import { parseWorkspaceBackupHeader } from '../../domain/workspaceBackupParsing'
 import { safeUnzipArchive } from '../../engine/primitives/sanitization';
 import { WipedStorageRecoveryModal } from '../WipedStorageRecoveryModal';
 import { describeUnreadableBackup } from '../hub/useHubBackupActions';
+import {
+  inspectBackupArchiveOffThread,
+  resetArchiveWorkerForTests,
+} from '../../storage/offThreadWorkerClient';
 
 afterEach(() => {
   cleanup();
@@ -201,5 +205,48 @@ describe('every refused backup file names its own reason', () => {
 
     expect(text).toContain('could not be read as a backup');
     expect(text).toContain('Nothing in your records was changed');
+  });
+
+  it('keeps a cut-short backup that failed in the worker a SyntaxError, so the keeper reads the half-a-backup sentence', async () => {
+    class CutShortInspectWorker {
+      onmessage: ((event: MessageEvent) => void) | null = null;
+      onerror: ((event: ErrorEvent) => void) | null = null;
+      postMessage(request: { id: string }): void {
+        queueMicrotask(() => {
+          this.onmessage?.({
+            data: {
+              id: request.id,
+              ok: false,
+              error: 'Unexpected end of JSON input',
+              errorName: 'SyntaxError',
+            },
+          } as MessageEvent);
+        });
+      }
+      terminate(): void {}
+    }
+    vi.stubGlobal('Worker', CutShortInspectWorker);
+    resetArchiveWorkerForTests();
+    try {
+      const text = '{"animals":[{"id":"a1"';
+      const error = await inspectBackupArchiveOffThread(
+        new TextEncoder().encode(text),
+        'cut-short.json',
+        makeEmptySnapshot()
+      ).then(
+        () => {
+          throw new Error('expected the worker to refuse the cut-short file');
+        },
+        (err: unknown) => err
+      );
+
+      expect(error).toBeInstanceOf(SyntaxError);
+      const sentence = describeUnreadableBackup('cut-short.json', text, error);
+      expect(sentence).toContain('"cut-short.json" is only half a backup');
+      expect(sentence).toContain('starts like one and stops partway');
+    } finally {
+      vi.unstubAllGlobals();
+      resetArchiveWorkerForTests();
+    }
   });
 });
