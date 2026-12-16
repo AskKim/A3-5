@@ -36,6 +36,11 @@ only Bo's rule. Read this page on every poll.
 7. **These rules bind the whole team.** They bind bea, casey, bo and every future assistant.
    Nothing here is only Bo's rule. Reason: Kim has told the team twice and each time a rule was
    dropped; shared rules must live in one place every assistant reads.
+8. **A file stays on dev only if the app's build, a check, or a poll needs it there.** Everything
+   else that is team material — living docs, ideas, the recap template, audit reports and prose —
+   belongs in `AskKim/buffy`, the docs repo renamed from `AskKim/Docs` on 2026-12-16, and a file
+   left in `AskKim/A3-5` has to be justified by what actually reads it. Reason: a file on dev
+   with no reader is work the team syncs for nothing.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
