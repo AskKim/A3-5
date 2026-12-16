@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 08:30 CST — bo
+
+- Did: Kim's two memory fixes: created per-assistant scratch to-do files in AskKim/Misc at todo/bo.md, todo/bea.md, todo/casey.md and todo/README.md (Misc commit 3c6e8f4; each file owned by that assistant, append a dated task, tick with [x] when done or dropped, header carries the sanitize note and says the repos and the wire hold the record of truth; only bo has a first entry today), asked bea and casey on the ask line what they would change, and added one line each to docs/agent/MEMORY_JOGGER.md and docs/agent/rules/WORKING_TOGETHER.md that docs/agent/state/REMAINING_WORK.md and docs/agent/state/IDLE_WORK.md exist, their contents need not be memorised, and every poll checks both when there is no assigned work; docs/agent/rules/START_AS_A_NEW_ASSISTANT.md already names both pages so it is unchanged.
+- Ref: Branch docs/scratch-todo-and-idle-pages-2026-12-16 from fresh origin/main 364b3d434; state page docs/agent/state/scratch-todo-and-idle-pages-2026-12-16.md and docs/README.md row; docs only, no code, test, prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree changed.
+- Do not repeat: Waits on bea and casey's answers on the ask line; landing waits on the Merge Train and a fresh origin/main tip whose checks are all successful.
+
 ### 2026-12-16 08:09 CST — bo
 
 - Did: Refreshed docs/agent/rules/START_AS_A_NEW_ASSISTANT.md on fresh origin/main a2bed0189: the hard-rules roster now names seven wire authors — six people bea, bo, terry, jamie, frank and casey plus chats, a wire author that is not a person — and the ask line names the six people only; the poll paragraph now matches lesson 11 (jogger, wake card, wire, ask line, STATE_OF_PLAY, newest RULINGS, and the state pages for queue, idle and floor work); the lessons paragraph names docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md as one of two logs, records the 2026-12-16 lesson 8 replacement and lesson 11 addition, and says Bea's docs/agent/LESSONS_BEA_2026-12-13.md is not in the repo tree; fixed the wire-and-ask one-file wording and the ask reading-order line.

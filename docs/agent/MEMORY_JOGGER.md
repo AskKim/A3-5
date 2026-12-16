@@ -24,6 +24,7 @@ The shared working rules every assistant reads on every poll: [`WORKING_TOGETHER
 - Briefs vary the shape of work they ask for; never every brief a findings page. `docs/agent/rules/ASSISTANT_ROUND.md`
 - Never claim a step was verified unless a deterministic check did it. `docs/agent/team/DECISIONS.md`
 - Where the running state lives: `docs/agent/state/`, and `docs/agent/state/REMAINING_WORK.md` is the queue index.
+- The two free-time pages are `docs/agent/state/REMAINING_WORK.md` and `docs/agent/state/IDLE_WORK.md`: their contents need not be memorised, but every poll checks both when there is no assigned work.
 - Your per-chat wake card (wire mark, next step, proof line): `docs/agent/team/wake/`, one file per chat; read it after this page. [`team/wake/`](./team/wake/README.md)
 
 The rules that bind are `AGENTS.md`, `GEMINI.md` and `prompts/master_system_prompt.md`; load them with `npm run rules:load`.

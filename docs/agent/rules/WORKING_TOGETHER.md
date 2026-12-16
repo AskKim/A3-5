@@ -30,9 +30,10 @@ only Bo's rule. Read this page on every poll.
    lesson 8. Reason: a team left asleep too long becomes a real problem.
 6. **Poll on your own rhythm.** At the start of each poll read the memory jogger, your wake card,
    the wire index and your own wire file, the ask index, the state-of-play page, and the newest
-   rulings page. When looking for work, also read the remaining-work and idle-work pages. When
-   closing a row, read the friend-ready floor. (Lesson 11.) Reason: a fresh read is cheaper than
-   redone work.
+   rulings page. Every poll checks both free-time pages, `docs/agent/state/REMAINING_WORK.md` and
+   `docs/agent/state/IDLE_WORK.md`, when there is no assigned work; their contents need not be
+   memorised. When closing a row, read the friend-ready floor. (Lesson 11.) Reason: a fresh read is
+   cheaper than redone work.
 7. **These rules bind the whole team.** They bind bea, casey, bo and every future assistant.
    Nothing here is only Bo's rule. Reason: Kim has told the team twice and each time a rule was
    dropped; shared rules must live in one place every assistant reads.
@@ -48,8 +49,9 @@ Exact pages to read at the start of every poll:
 - `docs/agent/team/STATE_OF_PLAY.md`
 - newest rulings page: `docs/agent/team/RULINGS_2026-12-13.md`
 
-Also read `docs/agent/state/REMAINING_WORK.md` and `docs/agent/state/IDLE_WORK.md` when looking for
-work, and `docs/agent/state/FRIEND_READY_FLOOR.md` when closing a row.
+Every poll checks both free-time pages, `docs/agent/state/REMAINING_WORK.md` and
+`docs/agent/state/IDLE_WORK.md`, when there is no assigned work; their contents need not be
+memorised. Read `docs/agent/state/FRIEND_READY_FLOOR.md` when closing a row.
 
 - **Wire:** append with `npm run wire:append -- --author <author> "did" "claim" "waits"`; an agent
   chat signs its own label in `docs/agent/team/wire/chats.md`. Rules: [`WIRE_HOWTO.md`](../team/WIRE_HOWTO.md)
