@@ -24,6 +24,7 @@ import {
 } from './alerts';
 import { formatCompactCarrierDisclosure } from './carrierGenetics';
 import { formatGenotypeArray } from './geneticsEngine';
+import { formatGrandChampionNumber } from './grandChampionLabel';
 import {
   escapeSafeHtml,
   sanitizePlainText,
@@ -59,7 +60,7 @@ import {
   resolvePedigreePrintTheme,
 } from './pedigreePrintStyles';
 import { renderQrSvg } from './qrCode';
-import { computeAnimalShowSummary } from './showResults';
+import { computeAnimalShowSummary, formatLegCount } from './showResults';
 import { buildWoolHarvestSummaryByAnimalId, formatWoolWeightSummary } from './woolFiber';
 import type { AnimalWoolSummary } from './woolFiber';
 import { renderHtmlDocument } from '@engine/render/htmlDocument';
@@ -193,7 +194,9 @@ function formatAncestorLine(slot: PedigreeSlot | undefined): string {
   const bits = [anc.name];
   if (anc.tattoo) bits.push(`#${anc.tattoo}`);
   if (anc.variety) bits.push(anc.variety);
-  if (anc.grandChampionNumber) bits.push(`GC ${anc.grandChampionNumber}`);
+  if (formatGrandChampionNumber(anc.grandChampionNumber)) {
+    bits.push(formatGrandChampionNumber(anc.grandChampionNumber));
+  }
   return bits.join(' · ');
 }
 
@@ -381,9 +384,11 @@ export function buildBreederShowcaseResult(
     );
     const honors: string[] = [];
     if (animal.registrationNumber) honors.push(`Reg ${animal.registrationNumber}`);
-    if (animal.grandChampionNumber) honors.push(`GC ${animal.grandChampionNumber}`);
+    if (formatGrandChampionNumber(animal.grandChampionNumber)) {
+      honors.push(formatGrandChampionNumber(animal.grandChampionNumber));
+    }
     if (showSummary.effectiveLegs > 0) {
-      honors.push(`${showSummary.effectiveLegs} Leg${showSummary.effectiveLegs === 1 ? '' : 's'}`);
+      honors.push(formatLegCount(showSummary.effectiveLegs));
     }
     if (showSummary.awardsSummaryText) honors.push(showSummary.awardsSummaryText);
 

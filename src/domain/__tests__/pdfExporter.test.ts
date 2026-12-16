@@ -338,9 +338,9 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
     );
 
     expect(pdfText).toContain('Reg: ARBA-GC-7788');
-    expect(pdfText).toContain('GC: 901');
-    expect(pdfText).not.toContain('GC: GC');
-    expect(pdfText).toContain('Legs: 3');
+    expect(pdfText).toContain('GC-901');
+    expect(pdfText).not.toContain('GC #GC-');
+    expect(pdfText).toContain('3 legs');
   });
 
   it('drops the lowest-priority ancestor fact first and never lets the block cross the border', () => {
@@ -395,7 +395,8 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
     const html = generateFormalPedigreeHtml(subject, [subject], profiles, settings, 3);
     expect(html).not.toContain('GC #GC-');
     expect(html).not.toContain('GC #:</strong> GC-');
-    expect(html).toContain('GC #4421');
+    expect(html).toContain('GC-4421');
+    expect(html).not.toContain('GC #4421');
 
     const pdfText = bytesToLatin1(
       buildPedigreePdfBytes({
@@ -407,7 +408,8 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
       })
     );
     expect(pdfText).not.toContain('GC #: GC-');
-    expect(pdfText).toContain('GC #4421');
+    expect(pdfText).toContain('GC-4421');
+    expect(pdfText).not.toContain('GC #4421');
   });
 
   it('prints an HTML document as selectable vector text and paginates a long one', () => {

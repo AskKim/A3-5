@@ -13,7 +13,8 @@
 import { ReportRow, ReportSummaryMetric } from '../reportTypes';
 import { formatCurrencyCents, formatReadableDate, formatSexForSpecies, formatWeight, isAnimalActive, isAnimalNonAdult, normalizeOwnershipType } from '../../models';
 import { createSpeciesCoiEvaluator } from '../../pedigreeCalculator';
-import { computeAnimalShowSummary } from '../../showResults';
+import { computeAnimalShowSummary, formatLegCount } from '../../showResults';
+import { formatGrandChampionNumber } from '../../grandChampionLabel';
 import { diffDaysIso, isIsoWithinRange, formatAnimalRef, formatStageLabel } from '../reportHelpers';
 import type { ReportColumn } from '../reportTypes';
 import type { ReportBody, ReportBodyHelpers, ReportContext } from '../reportContext';
@@ -148,12 +149,12 @@ export function maleReport(ctx: ReportContext, helpers: ReportBodyHelpers): Repo
         weight: formatWeight(m.weightGrams, weightUnit),
         breedings: siredBreedings.length,
         liveOffspring: siredOffspring,
-        legs: showSummary.effectiveLegs,
+        legs: formatLegCount(showSummary.effectiveLegs),
         showWins: showSummary.awardsSummaryText || '—',
         showPoints: showSummary.totalPoints > 0 ? showSummary.totalPoints : 0,
         gcProgress: showSummary.gcProgress.shortLabel,
         regNo: m.registrationNumber || '—',
-        gcNo: m.grandChampionNumber || '—',
+        gcNo: formatGrandChampionNumber(m.grandChampionNumber) || '—',
         status: m.status,
       },
     };
@@ -180,7 +181,7 @@ export function maleReport(ctx: ReportContext, helpers: ReportBodyHelpers): Repo
       { label: 'Active Owned Males', value: String(activeOwned) },
       ...(showColumns
         ? [
-            { label: 'Combined Show Legs', value: String(totalLegs) },
+            { label: 'Combined Show Legs', value: formatLegCount(totalLegs) },
             {
               label: 'GC / Eligible Males',
               value: String(gcOrEligibleCount),
@@ -254,12 +255,12 @@ export function femaleReport(ctx: ReportContext, helpers: ReportBodyHelpers): Re
         births: birthCount,
         liveOffspring,
         weaned: weanedOffspring,
-        legs: showSummary.effectiveLegs,
+        legs: formatLegCount(showSummary.effectiveLegs),
         showWins: showSummary.awardsSummaryText || '—',
         showPoints: showSummary.totalPoints > 0 ? showSummary.totalPoints : 0,
         gcProgress: showSummary.gcProgress.shortLabel,
         regNo: f.registrationNumber || '—',
-        gcNo: f.grandChampionNumber || '—',
+        gcNo: formatGrandChampionNumber(f.grandChampionNumber) || '—',
         status: f.status,
       },
     };
@@ -289,7 +290,7 @@ export function femaleReport(ctx: ReportContext, helpers: ReportBodyHelpers): Re
       { label: `Total ${offspringPlural} Weaned`, value: String(totalWeaned) },
       ...(showColumns
         ? [
-            { label: 'Combined Show Legs', value: String(totalLegs) },
+            { label: 'Combined Show Legs', value: formatLegCount(totalLegs) },
             {
               label: 'GC / Eligible Females',
               value: String(gcOrEligibleCount),
@@ -388,7 +389,7 @@ export function idMarkCrossrefReport(ctx: ReportContext, helpers: ReportBodyHelp
     cells: {
       primaryId: a.tattoo || 'Unmarked',
       regNo: a.registrationNumber || '—',
-      gcNo: a.grandChampionNumber || '—',
+      gcNo: formatGrandChampionNumber(a.grandChampionNumber) || '—',
       name: a.name,
       sex: formatSexForSpecies(a.sex, speciesProfile),
       breedVariety: [a.breed, a.variety].filter(Boolean).join(' · ') || '—',
