@@ -379,6 +379,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `external-importer/ImportCommitSection.tsx` | The ZIP manifest inspector and the merge button with its running progress. |
 | `external-importer/useExternalImporterBindings.tsx` | Every hook, parser call, staged-archive state, lock and handler behind the importer, returned as typed bindings the sections take a slice of. |
 | `external-importer/externalImporterTypes.ts` | The importer's props contract. |
+| `external-importer/ownHerdRosterExport.ts` | Shared detector for the app's own Herd Records Spreadsheet preview, used by the review header, the 2B lines and the own-export block. |
 | `importExport/ExportersSection.tsx` | Hub section 03: the exporter grid and its category icons. |
 | `economics/ledgerDrafts.ts` | The economics ledger's draft types and pure record/form conversions. |
 | `economics/EconomicsHeaderBar.tsx` | The economics header bar and its four section tabs, with the per-section action cluster and the dismissable action notice. |

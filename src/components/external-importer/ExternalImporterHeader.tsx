@@ -15,9 +15,9 @@ import type {
 export type ExternalImporterHeaderProps = Pick<
   ExternalImporterBindings,
   | 'importer'
->;
+> & { isOwnExport?: boolean };
 export function ExternalImporterHeader(props: ExternalImporterHeaderProps) {
-  const { importer } = props;
+  const { importer, isOwnExport = false } = props;
 
   return (
     <>
@@ -25,15 +25,17 @@ export function ExternalImporterHeader(props: ExternalImporterHeaderProps) {
         <div>
           <div className="inline-flex items-center gap-2">
             <h2 className="font-display text-xl font-semibold">
-              External Platform Importer
+              {isOwnExport ? 'Herd Records Spreadsheet Review' : 'External Platform Importer'}
             </h2>
             <span className="px-2 py-0.5 rounded-md bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-[11px] font-semibold">
-              {importer.badge}
+              {isOwnExport ? "This app's own CSV" : importer.badge}
             </span>
           </div>
-          <p className="text-xs text-[var(--workspace-muted)] mt-1">
-            {importer.summary}
-          </p>
+          {!isOwnExport && (
+            <p className="text-xs text-[var(--workspace-muted)] mt-1">
+              {importer.summary}
+            </p>
+          )}
         </div>
         <FolderUp className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
       </div>
