@@ -6,12 +6,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-16
 
 **This is one of two lessons logs.** Bea is writing hers in
-`docs/agent/LESSONS_BEA_2026-12-13.md`. The two are merged into one log later, so each lesson keeps its
-own voice and neither is edited into the other. Lesson 8 was replaced on 2026-12-16.
+`LESSONS_BEA_2026-12-13.md` (not in the repo tree). The two are merged into one log later, so each
+lesson keeps its own voice and neither is edited into the other. Lesson 8 was replaced on 2026-12-16.
 
 ## PART 1 — FOR HUMANS
 
-Nine lessons, written down so I stop repeating them. Each one is a rule for how
+Ten lessons (numbered 1–9 and 11), written down so I stop repeating them. Each one is a rule for how
 to run the agents, not a note about the repo. The cost is what it cost that day, in plain terms; the last
 line of each lesson says how to notice the same shape coming.
 
