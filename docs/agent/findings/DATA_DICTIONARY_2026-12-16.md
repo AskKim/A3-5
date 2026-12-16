@@ -5,34 +5,34 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Last-Edited Timestamp:** 2026-12-16
 
-**Job:** idle-work job 29. Source-checked on fresh `origin/main` `a43235e35` (branch `docs/data-dictionary-2026-12-16`). Look-and-record only: no app code, test, copy, gate, ceiling, budget, prompt, scorecard, deploy file, keep-off list or `AskKim/Pedigree` file changed.
+**Job:** idle-work job 29. Source-checked on fresh `origin/main` `a43235e35` (branch `docs/data-dictionary-2026-12-16`). Look-and-record only: no app code, test, copy, gate, ceiling, budget, prompt, scorecard, deploy file, keep-off list or `AskKim/Pedigree` file changed. Kim accepted the dictionary on 2026-12-16 and gave the ownership, restore, internal-field and count decisions recorded below; the 9 decision rows live in `docs/decisions/decisions.json`.
 
 ## PART 1 — FOR HUMANS
 
-This is the reference map of everything the app stores. Every SQLite column, every field inside a JSON column, every type-only field the models carry, and every browser-storage key beside SQLite gets one row. Each row gives the stored field name, the keeper-facing name, the owning module (or `NONE`), the SQLite table and column (or why there is none), whether the value survives backup, CSV export, restore and schema migration, and the screens that show it.
+This is the reference map of everything the app stores. Every SQLite column, every field inside a JSON column, every type-only field the models carry, and every browser-storage key beside SQLite gets one row. Each row gives the stored field name, the keeper-facing name, the owning module, the SQLite table and column (or why there is none), whether the value survives backup, CSV export, restore and schema migration, and the screens that show it.
 
 ### The numbers
 
 - **628 field rows** in the main table: 464 named SQLite column fields, 136 fields inside JSON columns, 26 fields with no SQLite column, and 2 show-result fields dropped before storage. The 465th SQLite column is the `workspace_settings.extra_settings_json` container; its keys are the rows listed under WorkspaceSettings. Add the **24 browser-store keys** in the appendix for **652 stored rows** in total.
 - **23 SQLite tables and 465 columns** in `src/storage/sqliteSchema.ts`; schema version **18** (`SQLITE_SCHEMA_VERSION` in `src/storage/webSqliteSchema.ts`).
 - **190 fields export to CSV; 410 are marked `CSV: no`; 438 of 628 have no CSV output** when the 28 fields with no store / never written are counted too. The JSON backup is the complete workspace export.
-- **7 orphan fields have no owning module** (`NONE`); **300 field rows are owned by a hidden module** (plus 6 browser-store keys = 306 hidden rows); **13 rows over 7 stored fields are dropped on restore**; **28 rows have no SQLite column or are never written**. All earlier numbers are compared below.
+- **0 orphan fields have no owning module (`NONE`)** now; Kim's 2026-12-16 decision assigned the 7 former orphan rows to the module that owns their table. **300 field rows are owned by a hidden module** (plus 6 browser-store keys = 306 hidden rows); **13 rows over 7 stored fields are dropped on restore** (defect `DD-RESTORE-1`, not fixed here); **28 rows have no SQLite column or are never written** and are recorded as internal, not keeper data. All earlier numbers are compared below.
 
 ### Earlier flags, re-checked against current code
 
 | Earlier flag | Stands now | What the code and table say |
 | --- | --- | --- |
-| 7 fields with no owning module | **7 — unchanged** | `SpeciesProfile.crossbreed` plus its 4 keys (`naming`, `muttBreed`, `autoPromote`, `pedigreeDepth`), `LitterWeightMilestone.notes`, `Animal.weanedDateIso`. No screen reads or edits them; crossbreed controls were removed by HIDE-CROSSBREED-1. |
+| 7 fields with no owning module | **0 now — earlier 7** | Kim's 2026-12-16 decision assigned the 7 former orphan rows to the module that owns their table: `SpeciesProfile.crossbreed` and its 4 keys (`naming`, `muttBreed`, `autoPromote`, `pedigreeDepth`) to `shell (active)`; `Animal.weanedDateIso` to `herd (active)`; `LitterWeightMilestone.notes` to `breeding (active)`. All 7 are kept and listed as removal candidates because no screen or export reads them. |
 | About 300 rows owned by a hidden module | **300 field rows — unchanged** (306 with the 6 browser-store keys) | Every field row with `Yes — hidden now`; the landed state page also says 300. One further field, `CareLog.showLegEarned`, is `Partly` hidden: the E-Legs checkbox is hidden while the `+1 Leg` readout stays in Herd. |
-| 7 stored fields and 13 rows missing from restore | **7 stored fields / 13 rows — unchanged** | `parseWorkspaceBackupSettings` omits `showShowBreederTerms`, `lastBackupMeta` (3 keys), `lastRestoreMeta` (3 keys), `backupReminderSnoozedUntilMs`; `parseWorkspaceBackupSpeciesProfiles` omits `juniorAgeMonths`, `earNumberUniqueness`; task parsing omits `startDateIso`. Confirmed in `src/domain/workspaceBackupParsing.ts` at `a43235e35`. |
-| 412 rows with no CSV | **410 rows marked `CSV: no`**; 438 of 628 including fields with no store | The landed state page says 410. The earlier 412 is not reproduced: 190 fields export to CSV, 410 rows explicitly say `CSV: no`, and 28 more are never stored or never written. |
-| Six fields not in SQLite | **28 rows (26 with no SQLite column + 2 never written); 5 non-system fields** | 23 `_rev` rows (one per table) + 3 Animal type-only fields (`deletedAtIso`, `importShowName`, `importShowAward`) have no column; 2 `ShowAnimalResult` import fields are dropped by `normalizeShowResults`. The landed state page already counted 28; an earlier six does not match current code. |
+| 7 stored fields and 13 rows missing from restore | **7 stored fields / 13 rows — unchanged; defect `DD-RESTORE-1`** | `parseWorkspaceBackupSettings` omits `showShowBreederTerms`, `lastBackupMeta` (container + 3 keys), `lastRestoreMeta` (container + 3 keys), `backupReminderSnoozedUntilMs`; `parseWorkspaceBackupSpeciesProfiles` omits `juniorAgeMonths`, `earNumberUniqueness`; task parsing omits `startDateIso`. Confirmed in `src/domain/workspaceBackupParsing.ts` at `a43235e35`; exact list below. Not fixed here. `Animal.registrationNumber` and `Animal.grandChampionNumber` survive restore and must never be dropped. |
+| 412 rows with no CSV | **410 rows marked `CSV: no`**; 438 of 628 including fields with no store | **The earlier brief was wrong: it said 412.** The accepted count is 410 (also the landed state page): 190 fields export to CSV, 410 rows explicitly say `CSV: no`, and 28 more are never stored or never written. |
+| Six fields not in SQLite | **28 rows (26 with no SQLite column + 2 never written); 5 non-system fields** | **The earlier brief was wrong: it said six.** Current code has 23 `_rev` rows (one per table) + 3 Animal type-only fields (`deletedAtIso`, `importShowName`, `importShowAward`) with no column; 2 `ShowAnimalResult` import fields are dropped by `normalizeShowResults`. The accepted count is 28 (also the landed state page). All are recorded as internal, not keeper data. |
 
 ### How to read a row
 
 - **Stored field** is the code property name (camelCase), grouped under its record type. **SQLite table.column** is the exact `table.column` or JSON path.
 - **Keeper label** uses the exact visible wording where a screen or the browser walk gave one (for example `Registration / GC`, `Show Legs / GC`, `Ear Tattoo / Tag ID`, `Weight (decimal lbs)`); fields with no keeper screen say `No keeper label`, and fields only in hidden modules use a plain name from the field code. The label is not a new product name.
-- **Owning module** follows `docs/agent/rules/MODULE_FIELD_HOMES.md`: a field belongs to the module that displays it. Status comes from `MODULE_STATUS` in `src/app/moduleHiderIds.ts` (`active` or `hidden`). `shell` is a shared app screen, `storage (no hider module)` is the one-owner persistence layer, and `NONE` is a true orphan with no screen or feature owner.
+- **Owning module** follows `docs/agent/rules/MODULE_FIELD_HOMES.md`: a field belongs to the module that displays it. Status comes from `MODULE_STATUS` in `src/app/moduleHiderIds.ts` (`active` or `hidden`). `shell` is a shared app screen and `storage (no hider module)` is the one-owner persistence layer. After Kim's 2026-12-16 decision the 7 former orphan rows belong to the module that owns their table, so there are **no `NONE` rows** now.
 - **Backup** means the JSON workspace backup carries it. **Export** means a keeper CSV export writes it; the JSON backup always carries stored records even when CSV is `no`. **Restore** means `workspaceBackupParsing.ts` reads it back; a `NO` entry names the omission. **Migration** means the field survives `applySchemaMigrations` in `src/storage/webSqliteSchema.ts`: schema v18 only adds missing columns with `ALTER TABLE ... ADD COLUMN` inside a transaction and moves the old settings primary key; it never rebuilds or drops table rows. JSON keys ride inside their preserved column. A type-only field with no column cannot survive a database migration.
 - **Screens** names the keeper screen and route, or says `No keeper screen (module hidden)` and names the screen that shows it when that module is active. Hidden-module screen names come from source components and routes; the live keeper browser check could not open them because the module is off. `CSV` and `Reports` are not screens here; they appear in the Export column.
 
@@ -61,7 +61,7 @@ Taken from `docs/agent/findings/MODULE_SEAMS_2026-12-16.md` on branch `walk/modu
 | `ShowAnimalResult.legsEarned` | `shows.results_json[].legsEarned` | `shows (hidden)` | stored in JSON column, backed up, restored, migrated; no CSV | Shows results editor when active; Animal record `Show Honors` `+1 Leg`; E-Legs when active |
 | `CareLog.showLegEarned` | `care_logs.show_leg_earned` | `shows / e-legs (hidden)` — input gated; readout in herd | stored, backed up, restored, migrated; no CSV | Animal record care journal `+1 Leg` readout; E-Legs checkbox when active |
 
-Job 11 found one rabbit showing `+1`, `2` and `3` legs across Shows, show badge, record, E-Legs, Edit, Pedigree and CSV; the owner register row `decision-shows-legs-count-rule` (`src/domain/humanAttentionRegister.ts:440`) is still open. The table shows why: the idea is stored in three owners (`herd`, `shows`, `shows / e-legs`), and `computeAnimalShowSummary` takes the max of three sources while the store also adds deltas to `Animal.legsCount`. **The one owner should be `herd`**: `Animal.legsCount` (`animals.legs_count`) is the one canonical displayed count and the only one CSV `Show_Legs` prints, consistent with Kim's ruling in `MODULE_FIELD_HOMES.md` that legs stay a field on the animal and are not a module of their own. `shows` owns the source show result record and `e-legs` owns the leg-entry control, but neither should publish a second total or a second display owner; one documented rule must write/read that single count everywhere, and the Shows badge/Pedigree must show the same number. No code or copy changed here.
+Job 11 found one rabbit showing `+1`, `2` and `3` legs across Shows, show badge, record, E-Legs, Edit, Pedigree and CSV. The table shows why: the idea is stored in three owners (`herd`, `shows`, `shows / e-legs`), and `computeAnimalShowSummary` takes the max of three sources while the store also adds deltas to `Animal.legsCount`. **Kim accepted `herd` as the one owner on 2026-12-16** (decision `2026-12-16-seam-11-1-legs-owner-herd`): `Animal.legsCount` (`animals.legs_count`) is the canonical displayed count and the only one CSV `Show_Legs` prints, consistent with Kim's ruling in `MODULE_FIELD_HOMES.md` that legs stay a field on the animal and are not a module of their own. `shows` owns the source show result record and `e-legs` owns the leg-entry control, but neither may publish a second total or second display owner; one documented rule must write/read that single count everywhere, and the Shows badge/Pedigree must show the same number. No code or copy changed here.
 
 #### `SEAM-11-2` — Grand Champion number: one stored field, one owner and one display form
 
@@ -69,15 +69,72 @@ Job 11 found one rabbit showing `+1`, `2` and `3` legs across Shows, show badge,
 | --- | --- | --- | --- | --- |
 | `Animal.grandChampionNumber` | `animals.grand_champion_number` | **`herd (active)`** | stored, backed up, restored, migrated; CSV `Grand_Champion_No` | Animal record `Registration / GC` (`GC-NZR-201`), `Show Legs / GC` (`GC #NZR-201`), `Show Honors` pill (`Grand Champion #GC-NZR-201 (3 legs)`); Edit Rabbit `Grand Champion #` (input hidden while shows hidden); Shows / E-Legs / Pedigree / Reports (hidden) when active; CSV |
 
-Job 11 found the same stored value printed as `GC-NZR-201`, `GC #NZR-201`, `Grand Champion #GC-NZR-201`, `GC: NZR-201` and `GC #` across one record card, E-Legs, Edit, Pedigree, Reports and CSV. The dictionary has only one field behind all of them: `Animal.grandChampionNumber` (`animals.grand_champion_number`), owned by **`herd (active)`**. It is an identity field: it is stored, backed up, restored, migrated and exported, never hidden with `shows`/`e-legs` on the record, and the owner register row `decision-shows-identity-field-placement` (`src/domain/humanAttentionRegister.ts:500`) is still open. **The one owner should be `herd`**, with one shared display helper and one format across every screen and CSV (the existing `src/domain/grandChampionLabel.ts` is the natural single formatter). No second store, no copy, no code changed here.
+Job 11 found the same stored value printed as `GC-NZR-201`, `GC #NZR-201`, `Grand Champion #GC-NZR-201`, `GC: NZR-201` and `GC #` across one record card, E-Legs, Edit, Pedigree, Reports and CSV. The dictionary has only one field behind all of them: `Animal.grandChampionNumber` (`animals.grand_champion_number`), owned by **`herd (active)`**. Kim accepted `herd` as the one owner and one shared display format on 2026-12-16 (decision `2026-12-16-seam-11-2-grand-champion-owner-herd`). It is an identity field: it is stored, backed up, restored, migrated and exported, and it is never hidden with `shows`/`e-legs` on the record. The existing `src/domain/grandChampionLabel.ts` is the natural single formatter for every screen and CSV. No second store, no copy, no code changed here.
 
-### Decisions still open for Bo / Kim
+### Internal fields — not keeper data (Kim's decision, 2026-12-16)
 
-1. **Owner of the 7 orphan rows**: `SpeciesProfile.crossbreed` and four keys while HIDE-CROSSBREED-1 holds; `LitterWeightMilestone.notes`; `Animal.weanedDateIso` (remove, wire to a screen, or declare a reader).
-2. **Show-result leftovers**: `ShowAnimalResult.importShowName` / `importShowAward` are on the type and in the restore normalizer but dropped before storage and shown nowhere; `ShowAnimalResult.awardNotes` is stored but no screen reads it. Remove or wire to Shows.
-3. **Restore gaps**: fix the 7 stored fields / 13 rows omitted by `workspaceBackupParsing.ts` (`showShowBreederTerms`, `lastBackupMeta` keys, `lastRestoreMeta` keys, `backupReminderSnoozedUntilMs`, `juniorAgeMonths`, `earNumberUniqueness`, task `startDateIso`).
-4. **Type-only Animal fields**: `deletedAtIso`, `importShowName`, `importShowAward` have no SQLite column and are lost on reload; decide add column or keep out (ties to `decision-import-show-fields`).
-5. **Seam owners**: confirm `herd` as the one owner for both `SEAM-11-1` and `SEAM-11-2`; the leg-count rule and the identity placement/label decisions remain open in Kim's register.
+These fields are recorded as internal, not keeper data. They are not promises to show, export or keep as keeper-facing values:
+
+- **`_rev`** on every stored record type (23 rows, one per SQLite table) — internal revision marker; no SQLite column; JSON only.
+- **`Animal.deletedAtIso`** — internal delete tombstone; no SQLite column; kept in memory and backup JSON only.
+- **`Animal.importShowName` and `Animal.importShowAward`** — importer-only chart text; no SQLite column; kept in memory and backup JSON only; no screen or export reads them.
+- **`ShowAnimalResult.importShowName` and `ShowAnimalResult.importShowAward`** — internal importer fields dropped by `normalizeShowResults` before storage; never written to SQLite or backup.
+
+These 28 rows (26 with no SQLite column + 2 never written) are the accepted "28 non-SQLite or never-written rows" count. The earlier brief's "six" was wrong.
+
+### `lastBackupMeta` — what accepting it would do (parser unchanged)
+
+`lastBackupMeta` is backup bookkeeping: `{ exportedAtIso, format, fileName? }`. The backup JSON already carries the exact object through `settings` in `exportWorkspaceBackupJson` (`src/domain/syncAndExports.ts`), so accepting it in `parseWorkspaceBackupSettings` would **not lose and would not invent** values if the shape is validated: `exportedAtIso` stays a timestamp string, `format` stays `zip` / `sqlite` / `json`, and optional `fileName` stays as written. Every restore path currently calls `stripRestoredBackupBookkeeping` (`src/domain/backupStatus.ts`), which deliberately sets `lastBackupMeta: undefined` and writes a fresh `lastRestoreMeta` from the actual restore file. So accepting the field is safe only while that clear remains: without it, an old backup date could appear as this device's last backup and invent a claim that the restored workspace was just backed up. The parser is unchanged in this branch; this note is for the separate restore job.
+
+### Removal candidates for a later job — kept, not removed
+
+These fields are written or preserved, read by no screen and no export, and stay in place per Kim's 2026-12-16 decision. No field is removed in this branch.
+
+| Field | Store | Owner now | Why a removal candidate |
+| --- | --- | --- | --- |
+| `SpeciesProfile.crossbreed` | `species_profiles.crossbreed_json` | `shell (active)` | Crossbreed controls are hidden by HIDE-CROSSBREED-1; no screen or export reads the stored object. |
+| `SpeciesProfile.crossbreed.naming` | `species_profiles.crossbreed_json.naming` | `shell (active)` | Stored and normalized only; controls hidden; no screen or export reads it. |
+| `SpeciesProfile.crossbreed.muttBreed` | `species_profiles.crossbreed_json.muttBreed` | `shell (active)` | Stored in the same hidden crossbreed object; no screen or export reads it. |
+| `SpeciesProfile.crossbreed.autoPromote` | `species_profiles.crossbreed_json.autoPromote` | `shell (active)` | Stored in the same hidden crossbreed object; no screen or export reads it. |
+| `SpeciesProfile.crossbreed.pedigreeDepth` | `species_profiles.crossbreed_json.pedigreeDepth` | `shell (active)` | Stored in the same hidden crossbreed object; no screen or export reads it. |
+| `Animal.weanedDateIso` | `animals.weaned_date_iso` | `herd (active)` | Written by the weaning outcome; no screen or export reads the animal's own date. |
+| `LitterWeightMilestone.notes` | `breedings.litter_weight_milestones_json[].notes` | `breeding (active)` | Written/preserved by litter-weigh-in normalization; no screen or export reads it. |
+| `ShowAnimalResult.awardNotes` | `shows.results_json[].awardNotes` | `shows (hidden)` | Written by the pedigree importer and preserved by `normalizeShowResults`; no screen read found in code and no CSV export. |
+
+### Defect `DD-RESTORE-1` — restore drops 7 stored fields (13 rows)
+
+**Rule from Kim, 2026-12-16:** a field that holds keeper data must survive restore. The ARBA registration number and the Grand Champion number must never be dropped. Both currently survive restore (`Animal.registrationNumber` and `Animal.grandChampionNumber` in `parseWorkspaceBackupAnimal`, `src/domain/workspaceBackupParsing.ts`), and the field table marks them `yes`.
+
+This defect is recorded, not fixed in this branch; Kim will send a separate job to fix it. Exact omitted fields:
+
+| Record | Exact stored field | Store and count | Parser that omits it |
+| --- | --- | --- | --- |
+| `WorkspaceSettings` | `showShowBreederTerms` | `workspace_settings.extra_settings_json.showShowBreederTerms` (1 row) | `parseWorkspaceBackupSettings` |
+| `WorkspaceSettings` | `lastBackupMeta` object and its `exportedAtIso`, `format`, `fileName` keys | `workspace_settings.extra_settings_json.lastBackupMeta` (4 rows: container + 3 keys) | `parseWorkspaceBackupSettings` |
+| `WorkspaceSettings` | `lastRestoreMeta` object and its `restoredAtIso`, `fileName`, `format` keys | `workspace_settings.extra_settings_json.lastRestoreMeta` (4 rows: container + 3 keys) | `parseWorkspaceBackupSettings` |
+| `WorkspaceSettings` | `backupReminderSnoozedUntilMs` | `workspace_settings.extra_settings_json.backupReminderSnoozedUntilMs` (1 row) | `parseWorkspaceBackupSettings` |
+| `SpeciesProfile` | `juniorAgeMonths` | `species_profiles.junior_age_months` (1 row) | `parseWorkspaceBackupSpeciesProfiles` |
+| `SpeciesProfile` | `earNumberUniqueness` | `species_profiles.ear_number_uniqueness` (1 row) | `parseWorkspaceBackupSpeciesProfiles` |
+| `WorkspaceTask` | `startDateIso` | `workspace_tasks.start_date_iso` (1 row) | `workspaceBackupParsing.ts` task mapping |
+| **Total** | **7 stored fields** | **13 rows** | |
+
+### Kim's decisions recorded 2026-12-16
+
+The 9 decision rows are in `docs/decisions/decisions.json`:
+
+1. `2026-12-16-seam-11-1-legs-owner-herd` — `SEAM-11-1`: `herd` owns `Animal.legsCount` (`animals.legs_count`); legs stay a field on the animal, not a module.
+2. `2026-12-16-seam-11-2-grand-champion-owner-herd` — `SEAM-11-2`: `herd` owns `Animal.grandChampionNumber` (`animals.grand_champion_number`); one shared display format.
+3. `2026-12-16-orphan-crossbreed-owned-by-shell` — `SpeciesProfile.crossbreed` assigned to `shell`.
+4. `2026-12-16-orphan-crossbreed-naming-owned-by-shell` — `naming` key assigned to `shell`.
+5. `2026-12-16-orphan-crossbreed-mutt-breed-owned-by-shell` — `muttBreed` key assigned to `shell`.
+6. `2026-12-16-orphan-crossbreed-auto-promote-owned-by-shell` — `autoPromote` key assigned to `shell`.
+7. `2026-12-16-orphan-crossbreed-pedigree-depth-owned-by-shell` — `pedigreeDepth` key assigned to `shell`.
+8. `2026-12-16-orphan-animal-weaned-date-owned-by-herd` — `Animal.weanedDateIso` assigned to `herd`.
+9. `2026-12-16-orphan-litter-milestone-notes-owned-by-breeding` — `LitterWeightMilestone.notes` assigned to `breeding`.
+
+Counts accepted: 410 rows with `CSV: no` and 28 non-SQLite or never-written rows; the earlier brief was wrong on 412 and six, and both are corrected above.
+
+Older owner-register rows still open in `src/domain/humanAttentionRegister.ts`: `decision-shows-legs-count-rule` (leg count and judge rule details), `decision-shows-identity-field-placement` (editor placement and labels) and `decision-import-show-fields` (later removal vs display choice for importer-only fields). This branch records Kim's decisions without editing app code or the owner register.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -94,11 +151,11 @@ Job 11 found the same stored value printed as `GC-NZR-201`, `GC #NZR-201`, `Gran
 ### Counts and flags
 
 - Field rows: **628** = 464 single-column rows + 136 JSON-path rows + 26 no-SQLite-column rows + 2 never-written rows; the `extra_settings_json` container column is described by its keys; plus 24 browser keys = **652 rows**.
-- Orphans (`NONE`): **7** — same seven as the prior state page.
+- Orphans (`NONE`): **0 now**; the 7 former orphan rows were assigned to their table owners by Kim's 2026-12-16 decision (earlier count 7).
 - Hidden-module-owned (`Yes — hidden now`): **300 field rows** (plus 6 browser keys = 306 rows); one `Partly` row (`CareLog.showLegEarned`).
-- Restore omissions: **13 rows over 7 stored fields** — list in PART 1.
-- CSV: **190 yes / 410 no / 28 never stored or no column** (total 628).
-- No SQLite column or never written: **28 rows** = 23 `_rev` + 3 Animal type-only + 2 ShowAnimalResult import fields.
+- Restore omissions: **13 rows over 7 stored fields** — defect `DD-RESTORE-1`, exact list in PART 1; not fixed here.
+- CSV: **190 yes / 410 no / 28 never stored or no column** (total 628). The earlier brief's 412 was wrong.
+- No SQLite column or never written: **28 rows** = 23 `_rev` + 3 Animal type-only + 2 ShowAnimalResult import fields; recorded as internal, not keeper data. The earlier brief's six was wrong.
 - Tables/columns: **23 / 465**, schema v18. Hidden module statuses from `MODULE_STATUS`: `growth`, `feed`, `economics`, `crm`, `reports`, `journal`, `judge`, `genetics`, `shows`, `e-legs`, `calendar`, `healthReference`, `binder`, `qr-codes`, `youth-4h-books`, `youth-ffa-books`, `wool`, `cages`, `documentation`, `cloud-sync`, `p2p-sync`, `admin` (dev/audit only), and other build-only ids per `MODULE_STATUS`; active include `home`, `settings`, `dashboard`, `herd`, `bench`, `breeding`, `pedigree`, `memo`, `tasks`, `importExport`, etc.
 
 ### Full field table
@@ -150,7 +207,7 @@ Type `WorkspaceSettings`; mapper `mapSettingsRow`; writer `upsertSettingsRow`. 1
 | `lastBackupMeta` | Last backup | backup-vault (active) | `workspace_settings.extra_settings_json.lastBackupMeta` | yes | no | NO — parser omits it | yes — JSON inside SQLite column | Import / Export Hub (`/import-export/`) backup status; Settings backup card |
 | `lastRestoreMeta` | Last restore | backup-vault (active) | `workspace_settings.extra_settings_json.lastRestoreMeta` | yes | no | NO — parser omits it | yes — JSON inside SQLite column | Import / Export Hub (`/import-export/`) restore status |
 | `backupReminderSnoozedUntilMs` | Backup reminder snoozed until | backup-vault (active) | `workspace_settings.extra_settings_json.backupReminderSnoozedUntilMs` | yes | no | NO — parser omits it | yes — JSON inside SQLite column | Home backup reminder banner; Import / Export Hub (`/import-export/`) |
-| `_rev` | No keeper label (system) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (system field) |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
 | `updatedAt` | No keeper label (system) | storage (no hider module) | `workspace_settings.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
 ### CustomThemeColors — f
@@ -249,10 +306,10 @@ Type `SpeciesProfile`; mapper `mapSpeciesProfileRow`; writer `upsertSpeciesRow`.
 | `milestones` | Milestones | shell (active) | `species_profiles.milestones_json` | yes | no | yes | yes — SQLite column (schema v18) | Species editor modal; Breeding (`/breeding/`) and Tasks (`/tasks/`) schedules |
 | `breedOverrides` | Breed schedule overrides | shell (active) | `species_profiles.breed_overrides_json` | yes | no | yes | yes — SQLite column (schema v18) | Species editor modal; Breeding (`/breeding/`) and Tasks (`/tasks/`) schedules |
 | `targetWeightCurve` | Target weight curve | shell (active) | `species_profiles.target_weight_curve_json` | yes | no | yes | yes — SQLite column (schema v18) | Species editor modal; Growth Lab (`/growth/`, hidden) when active |
-| `crossbreed` | No keeper label (orphan — controls removed) | NONE | `species_profiles.crossbreed_json` | yes | no | yes | yes — SQLite column (schema v18) | No screen shows it — crossbreed controls removed by HIDE-CROSSBREED-1 (orphan) |
+| `crossbreed` | No keeper label (controls removed) | shell (active) | `species_profiles.crossbreed_json` | yes | no | yes | yes — SQLite column (schema v18) | No screen shows it — crossbreed controls removed by HIDE-CROSSBREED-1; removal candidate |
 | `earNumberUniqueness` | Ear number uniqueness | shell (active) | `species_profiles.ear_number_uniqueness` | yes | no | NO — parser omits it | yes — SQLite column (schema v18) | Settings → Species & Pedigree Standards; Species editor modal; species header |
 | `recordStillbornOffspring` | Record stillborn offspring | shell (active) | `species_profiles.record_stillborn_offspring` | yes | no | yes | yes — SQLite column (schema v18) | Settings → Species & Pedigree Standards; Species editor modal; species header |
-| `_rev` | No keeper label (system) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (system field) |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
 | `createdAt` | No keeper label (system) | storage (no hider module) | `species_profiles.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 | `updatedAt` | No keeper label (system) | storage (no hider module) | `species_profiles.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
@@ -291,10 +348,10 @@ Type `SpeciesProfile`; mapper `mapSpeciesProfileRow`; writer `upsertSpeciesRow`.
 
 | Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `naming` | No keeper label (orphan — controls removed) | NONE | `species_profiles.crossbreed_json.naming` | yes | no | yes | yes — JSON inside SQLite column | No screen shows it — crossbreed controls removed by HIDE-CROSSBREED-1 (orphan) |
-| `muttBreed` | No keeper label (orphan — controls removed) | NONE | `species_profiles.crossbreed_json.muttBreed` | yes | no | yes | yes — JSON inside SQLite column | No screen shows it — crossbreed controls removed by HIDE-CROSSBREED-1 (orphan) |
-| `autoPromote` | No keeper label (orphan — controls removed) | NONE | `species_profiles.crossbreed_json.autoPromote` | yes | no | yes | yes — JSON inside SQLite column | No screen shows it — crossbreed controls removed by HIDE-CROSSBREED-1 (orphan) |
-| `pedigreeDepth` | No keeper label (orphan — controls removed) | NONE | `species_profiles.crossbreed_json.pedigreeDepth` | yes | no | yes | yes — JSON inside SQLite column | No screen shows it — crossbreed controls removed by HIDE-CROSSBREED-1 (orphan) |
+| `naming` | No keeper label (controls removed) | shell (active) | `species_profiles.crossbreed_json.naming` | yes | no | yes | yes — JSON inside SQLite column | No screen shows it — crossbreed controls removed by HIDE-CROSSBREED-1; removal candidate |
+| `muttBreed` | No keeper label (controls removed) | shell (active) | `species_profiles.crossbreed_json.muttBreed` | yes | no | yes | yes — JSON inside SQLite column | No screen shows it — crossbreed controls removed by HIDE-CROSSBREED-1; removal candidate |
+| `autoPromote` | No keeper label (controls removed) | shell (active) | `species_profiles.crossbreed_json.autoPromote` | yes | no | yes | yes — JSON inside SQLite column | No screen shows it — crossbreed controls removed by HIDE-CROSSBREED-1; removal candidate |
+| `pedigreeDepth` | No keeper label (controls removed) | shell (active) | `species_profiles.crossbreed_json.pedigreeDepth` | yes | no | yes | yes — JSON inside SQLite column | No screen shows it — crossbreed controls removed by HIDE-CROSSBREED-1; removal candidate |
 
 ### Animal — table `animals`
 
@@ -311,12 +368,12 @@ Type `Animal` (`src/domain/models/herdRecords.ts`); mapper `mapSqliteAnimalRow`;
 | `sex` | Sex | herd (active) | `animals.sex` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Herd (`/herd/`) filters/row; Animal record; Edit Rabbit; breeding pickers; CSV |
 | `status` | Herd Status | herd (active) | `animals.status` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Herd (`/herd/`) filters; Animal record; Edit Rabbit; Reports (hidden) when active; CSV |
 | `archived` | Archived / Non-Active (Retain for Pedigrees Only) | herd (active) | `animals.archived` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Herd (`/herd/`) Archived tab/filter; Animal record; Edit Rabbit toggle; CSV |
-| `deletedAtIso` | No keeper label (delete tombstone) | herd (active) | No SQLite column (type only) | yes | no | yes (parser keeps in memory; not persisted to SQLite) | no — no SQLite column | No keeper screen (delete tombstone only; not in SQLite) |
+| `deletedAtIso` | No keeper label (internal — not keeper data; delete tombstone) | herd (active) | No SQLite column (type only) | yes | no | yes (parser keeps in memory; not persisted to SQLite) | no — no SQLite column | No keeper screen (internal delete tombstone; not keeper data) |
 | `needsAttention` | Needs Attention (Review / Complete Record) | herd (active) | `animals.needs_attention` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Herd (`/herd/`) badge; Animal record banner; Edit Rabbit toggle; Home review reminder; CSV |
 | `ignoredConflicts` | Ignored conflicts / warnings | herd (active) | `animals.ignored_conflicts_json` | yes | no | yes | yes — SQLite column (schema v18) | Animal record soft-warning line / Re-enable Alert; Edit conflict action |
 | `needsFixLater` | Ear # to fix | herd (active) | `animals.needs_fix_later` | yes | no | yes | yes — SQLite column (schema v18) | Herd (`/herd/`) "Ear # to fix" badge; Edit Rabbit Add anyway |
 | `birthDateIso` | Birth Date | herd (active) | `animals.birth_date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Herd (`/herd/`) row; Animal record; Edit Rabbit; Pedigree; Reports (hidden) when active; CSV |
-| `weanedDateIso` | No keeper label (orphan — no screen reads it) | NONE | `animals.weaned_date_iso` | yes | no | yes | yes — SQLite column (schema v18) | No screen reads it (orphan) |
+| `weanedDateIso` | No keeper label (no screen reads it) | herd (active) | `animals.weaned_date_iso` | yes | no | yes | yes — SQLite column (schema v18) | No screen reads it — written by the weaning outcome; removal candidate |
 | `weightGrams` | Weight | herd (active) | `animals.weight_grams` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Herd (`/herd/`) row; Animal record Weight; Edit Rabbit; Reports Weight Gain (hidden) when active; Pedigree; CSV |
 | `genotype` | Genotype | genetics (hidden) | `animals.genotype_json` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (genetics hidden); Animal record genetics panel and Edit Rabbit genetics when active; CSV |
 | `genotypeRaw` | Genotype (raw) | genetics (hidden) | `animals.genotype_raw` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (genetics hidden); Edit Rabbit genetics section when active; CSV |
@@ -347,11 +404,11 @@ Type `Animal` (`src/domain/models/herdRecords.ts`); mapper `mapSqliteAnimalRow`;
 | `sireId` | Sire (Buck) | herd (active) | `animals.sire_id` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Animal record Direct Lineage; Edit Rabbit Parents; Pedigree; Breeding; CSV (as parent name) |
 | `damId` | Dam (Doe) | herd (active) | `animals.dam_id` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Animal record Direct Lineage; Edit Rabbit Parents; Pedigree; Breeding; CSV (as parent name) |
 | `notes` | Animal Notes | herd (active) | `animals.notes` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Animal record Notes; Edit Rabbit Animal Notes; CSV |
-| `importShowName` | No keeper label (importer only) | csv-importer (active) | No SQLite column (type only) | yes | no | yes (parser keeps in memory; not persisted to SQLite) | no — no SQLite column | No keeper screen (importer only; not in SQLite) |
-| `importShowAward` | No keeper label (importer only) | csv-importer (active) | No SQLite column (type only) | yes | no | yes (parser keeps in memory; not persisted to SQLite) | no — no SQLite column | No keeper screen (importer only; not in SQLite) |
+| `importShowName` | No keeper label (internal — not keeper data; importer only) | csv-importer (active) | No SQLite column (type only) | yes | no | yes (parser keeps in memory; not persisted to SQLite) | no — no SQLite column | No keeper screen (internal importer field; not in SQLite) |
+| `importShowAward` | No keeper label (internal — not keeper data; importer only) | csv-importer (active) | No SQLite column (type only) | yes | no | yes (parser keeps in memory; not persisted to SQLite) | no — no SQLite column | No keeper screen (internal importer field; not in SQLite) |
 | `offloadedColdKey` | Cold-store key | herd (active) | `animals.offloaded_cold_key` | yes | no | yes | yes — SQLite column (schema v18) | Animal record cold-store stub; archived offload flow |
 | `offloadedAtIso` | Offloaded date | herd (active) | `animals.offloaded_at_iso` | yes | no | yes | yes — SQLite column (schema v18) | Animal record cold-store stub date; archived offload flow |
-| `_rev` | No keeper label (system) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (system field) |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
 | `createdAt` | No keeper label (system) | storage (no hider module) | `animals.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 | `updatedAt` | No keeper label (system) | storage (no hider module) | `animals.updated_at` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
@@ -375,7 +432,7 @@ Type `AnimalPhoto`; mapper `mapAnimalPhotoRow`; writer `upsertAnimalPhotoRow`. 1
 | `storedBytes` | Stored size (bytes) | herd (active) | `animal_photos.stored_bytes` | yes | no | yes | yes — SQLite column (schema v18) | Animal record (`/herd/`) Animal Photos gallery / + Add Photos |
 | `thumbnailDataUrl` | Photo thumbnail | herd (active) | `animal_photos.thumbnail_data_url` | yes | no | yes | yes — SQLite column (schema v18) | Animal record (`/herd/`) Animal Photos gallery / + Add Photos |
 | `dataUrl` | Photo image | herd (active) | `animal_photos.data_url` | yes | no | yes | yes — SQLite column (schema v18) | Animal record (`/herd/`) Animal Photos gallery / + Add Photos |
-| `_rev` | No keeper label (system) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (system field) |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
 | `createdAt` | No keeper label (system) | storage (no hider module) | `animal_photos.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 | `updatedAt` | No keeper label (system) | storage (no hider module) | `animal_photos.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
@@ -400,7 +457,7 @@ Type `CageLocation`; mapper `mapCageRow`; writer `upsertCageRow`. 17 columns; Ca
 | `maintenanceIntervalDays` | Maintenance interval (days) | cages (hidden) | `cages.maintenance_interval_days` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (cages hidden); Cages hub panels and Edit Rabbit Cage / Pen Location when active |
 | `maintenanceTaskLabel` | Maintenance task label | cages (hidden) | `cages.maintenance_task_label` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (cages hidden); Cages hub panels and Edit Rabbit Cage / Pen Location when active |
 | `lastMaintenanceDateIso` | Last maintenance date | cages (hidden) | `cages.last_maintenance_date_iso` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (cages hidden); Cages hub panels and Edit Rabbit Cage / Pen Location when active |
-| `_rev` | No keeper label (system) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (system field) |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
 | `createdAt` | No keeper label (system) | storage (no hider module) | `cages.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 | `updatedAt` | No keeper label (system) | storage (no hider module) | `cages.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
@@ -437,7 +494,7 @@ Type `BreedingRecord`; mapper `mapBreedingRow`; writer `upsertBreedingRow`. 29 c
 | `palpationDateIso` | Palpation date | breeding (active) | `breedings.palpation_date_iso` | yes | no | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
 | `litterWeightMilestones` | Litter weight milestones | breeding (active) | `breedings.litter_weight_milestones_json` | yes | no | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
 | `notes` | Notes | breeding (active) | `breedings.notes` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
-| `_rev` | No keeper label (system) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (system field) |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
 | `createdAt` | No keeper label (system) | storage (no hider module) | `breedings.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 | `updatedAt` | No keeper label (system) | storage (no hider module) | `breedings.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
@@ -452,7 +509,7 @@ Type `BreedingRecord`; mapper `mapBreedingRow`; writer `upsertBreedingRow`. 29 c
 | `liveCount` | Live | breeding (active) | `breedings.litter_weight_milestones_json[].liveCount` | yes | no | yes | yes — JSON inside SQLite column | Breeding (`/breeding/`) outcome dialog (Log Kindling / Counts) |
 | `totalWeightGrams` | Total weight | breeding (active) | `breedings.litter_weight_milestones_json[].totalWeightGrams` | yes | no | yes | yes — JSON inside SQLite column | Breeding (`/breeding/`) outcome dialog (Log Kindling / Counts) |
 | `avgWeightGrams` | Average weight | breeding (active) | `breedings.litter_weight_milestones_json[].avgWeightGrams` | yes | no | yes | yes — JSON inside SQLite column | Breeding (`/breeding/`) outcome dialog (Log Kindling / Counts) |
-| `notes` | No keeper label (orphan — no screen reads it) | NONE | `breedings.litter_weight_milestones_json[].notes` | yes | no | yes | yes — JSON inside SQLite column | No screen reads it (orphan) |
+| `notes` | No keeper label (no screen reads it) | breeding (active) | `breedings.litter_weight_milestones_json[].notes` | yes | no | yes | yes — JSON inside SQLite column | No screen reads it — written/preserved in litter weigh-ins; removal candidate |
 
 ### WorkspaceTask — table `workspace_tasks`
 
@@ -471,7 +528,7 @@ Type `WorkspaceTask`; mapper `mapTaskRow`; writer `upsertTaskRow`. 13 columns; `
 | `linkedAnimalName` | Animal | tasks (active) | `workspace_tasks.linked_animal_name` | yes | no | yes | yes — SQLite column (schema v18) | Tasks (`/tasks/`) row linked-animal line |
 | `linkedBreedingId` | Linked breeding | tasks (active) | `workspace_tasks.linked_breeding_id` | yes | no | yes | yes — SQLite column (schema v18) | Tasks (`/tasks/`) list/editor |
 | `completed` | Done | tasks (active) | `workspace_tasks.completed` | yes | no | yes | yes — SQLite column (schema v18) | Tasks (`/tasks/`) Done filter and tick-off control |
-| `_rev` | No keeper label (system) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (system field) |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
 | `createdAt` | No keeper label (system) | storage (no hider module) | `workspace_tasks.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 | `updatedAt` | No keeper label (system) | storage (no hider module) | `workspace_tasks.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
@@ -501,7 +558,7 @@ Type `CareLog`; mapper `mapCareLogRow`; writer `upsertCareLogRow`. 22 columns; `
 | `ultrasoundResult` | Ultrasound result | herd (active) | `care_logs.ultrasound_result` | yes | no | yes | yes — SQLite column (schema v18) | Animal record Weights & Care Journal; Log Weight / Care form (Ultrasound) |
 | `ultrasoundFetalCount` | Ultrasound fetal count | herd (active) | `care_logs.ultrasound_fetal_count` | yes | no | yes | yes — SQLite column (schema v18) | Animal record Weights & Care Journal; Log Weight / Care form (Ultrasound) |
 | `notes` | Optional notes | herd (active) | `care_logs.notes` | yes | no | yes | yes — SQLite column (schema v18) | Animal record Weights & Care Journal entry; Log Weight / Care form Optional notes |
-| `_rev` | No keeper label (system) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (system field) |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
 | `createdAt` | No keeper label (system) | storage (no hider module) | `care_logs.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 | `updatedAt` | No keeper label (system) | storage (no hider module) | `care_logs.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
@@ -521,7 +578,7 @@ Type `ShowEvent`; mapper `mapShowRow`; writer `upsertShowRow`. 12 columns; `resu
 | `enteredAnimalIds` | Entered animals | shows (hidden) | `shows.entered_animal_ids_json` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (shows hidden); Shows (`/shows/`) when active; Animal record Show Honors and Pedigree Show Honors summary |
 | `results` | Results | shows (hidden) | `shows.results_json` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (shows hidden); Shows (`/shows/`) when active; Animal record Show Honors and Pedigree Show Honors summary |
 | `notes` | Animal Notes | shows (hidden) | `shows.notes` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (shows hidden); Shows (`/shows/`) when active; Animal record Show Honors and Pedigree Show Honors summary |
-| `_rev` | No keeper label (system) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (system field) |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
 | `createdAt` | No keeper label (system) | storage (no hider module) | `shows.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 | `updatedAt` | No keeper label (system) | storage (no hider module) | `shows.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
@@ -538,9 +595,9 @@ Type `ShowEvent`; mapper `mapShowRow`; writer `upsertShowRow`. 12 columns; `resu
 | `pointsEarned` | Points earned | shows (hidden) | `shows.results_json[].pointsEarned` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (shows hidden); Shows (`/shows/`) results editor when active; Animal record Show Honors; E-Legs (`/e-legs/`) when active; Pedigree Show Honors |
 | `legCertificateNumber` | Leg certificate # | shows (hidden) | `shows.results_json[].legCertificateNumber` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (shows hidden); Shows (`/shows/`) results editor when active; Animal record Show Honors; E-Legs (`/e-legs/`) when active; Pedigree Show Honors |
 | `eLegAttachments` | E-Leg attachments | shows (hidden) | `shows.results_json[].eLegAttachments` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (shows hidden); Shows (`/shows/`) results editor when active; Animal record Show Honors; E-Legs (`/e-legs/`) when active; Pedigree Show Honors |
-| `importShowName` | No keeper label (dropped before storage) | shows (hidden) | Not stored — `normalizeShowResults` drops it | no | no | no — dropped by normalizeShowResults | no — never written | No keeper screen (dropped by normalizeShowResults before storage) |
-| `importShowAward` | No keeper label (dropped before storage) | shows (hidden) | Not stored — `normalizeShowResults` drops it | no | no | no — dropped by normalizeShowResults | no — never written | No keeper screen (dropped by normalizeShowResults before storage) |
-| `awardNotes` | No keeper label (no screen reads it) | shows (hidden) | `shows.results_json[].awardNotes` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (shows hidden); no screen read found in code |
+| `importShowName` | No keeper label (internal — not keeper data; dropped before storage) | shows (hidden) | Not stored — `normalizeShowResults` drops it | no | no | no — dropped by normalizeShowResults | no — never written | No keeper screen (internal importer field; dropped before storage) |
+| `importShowAward` | No keeper label (internal — not keeper data; dropped before storage) | shows (hidden) | Not stored — `normalizeShowResults` drops it | no | no | no — dropped by normalizeShowResults | no — never written | No keeper screen (internal importer field; dropped before storage) |
+| `awardNotes` | No keeper label (no screen reads it) | shows (hidden) | `shows.results_json[].awardNotes` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (shows hidden); no screen read found in code; written by importer; removal candidate |
 
 ### ShowELegAttachment — f
 
@@ -593,7 +650,7 @@ Type `FeedBatch`; mapper `mapFeedBatchRow`; writer `upsertFeedBatchRow`. 32 colu
 | `ocrManualOverride` | OCR manual override | feed (hidden) | `feed_batches.ocr_manual_override` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
 | `recallFlagged` | Recall flagged | feed (hidden) | `feed_batches.recall_flagged` | yes | yes — CSV (as recall status) | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
 | `recallNote` | Recall note | feed (hidden) | `feed_batches.recall_note` | yes | yes — CSV (as recall status) | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
-| `_rev` | No keeper label (system) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (system field) |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
 | `createdAt` | No keeper label (system) | storage (no hider module) | `feed_batches.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 | `updatedAt` | No keeper label (system) | storage (no hider module) | `feed_batches.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
@@ -613,7 +670,7 @@ Type `FeedAllocation`; mapper `mapFeedAllocationRow`; writer `upsertFeedAllocati
 | `quantity` | Quantity | feed (hidden) | `feed_allocations.quantity` | yes | no — feed CSV prints allocation count only | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger Allocations tab when active; Cages and animal feed panels when active |
 | `unit` | Unit | feed (hidden) | `feed_allocations.unit` | yes | no — feed CSV prints allocation count only | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger Allocations tab when active; Cages and animal feed panels when active |
 | `notes` | Animal Notes | feed (hidden) | `feed_allocations.notes` | yes | no — feed CSV prints allocation count only | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger Allocations tab when active; Cages and animal feed panels when active |
-| `_rev` | No keeper label (system) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (system field) |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
 | `createdAt` | No keeper label (system) | storage (no hider module) | `feed_allocations.created_at` | yes | no — feed CSV prints allocation count only | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 | `updatedAt` | No keeper label (system) | storage (no hider module) | `feed_allocations.updated_at` | yes | no — feed CSV prints allocation count only | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
@@ -640,7 +697,7 @@ Type `LedgerEntry`; mapper `mapLedgerEntryRow`; writer `upsertLedgerEntryRow`. 1
 | `receiptPhotoMimeType` | Receipt photo MIME type | economics (hidden) | `ledger_entries.receipt_photo_mime_type` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics (`/economics/`) ledger when active; CSV when active |
 | `receiptPhotoBytes` | Receipt photo size (bytes) | economics (hidden) | `ledger_entries.receipt_photo_bytes` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics (`/economics/`) ledger when active; CSV when active |
 | `notes` | Animal Notes | economics (hidden) | `ledger_entries.notes` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics (`/economics/`) ledger when active; CSV when active |
-| `_rev` | No keeper label (system) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (system field) |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
 | `createdAt` | No keeper label (system) | storage (no hider module) | `ledger_entries.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 | `updatedAt` | No keeper label (system) | storage (no hider module) | `ledger_entries.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
@@ -669,7 +726,7 @@ Type `ProcessingLog`; mapper `mapProcessingLogRow`; writer `upsertProcessingLogR
 | `meatValueCents` | Meat value | economics (hidden) | `processing_logs.meat_value_cents` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Processing Log tab when active; CSV when active |
 | `peltValueCents` | Pelt value | economics (hidden) | `processing_logs.pelt_value_cents` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Processing Log tab when active; CSV when active |
 | `notes` | Animal Notes | economics (hidden) | `processing_logs.notes` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Processing Log tab when active; CSV when active |
-| `_rev` | No keeper label (system) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (system field) |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
 | `createdAt` | No keeper label (system) | storage (no hider module) | `processing_logs.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 | `updatedAt` | No keeper label (system) | storage (no hider module) | `processing_logs.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
@@ -698,7 +755,7 @@ Type `YouthProjectBook`; mapper `mapYouthProjectBookRow`; writer `upsertYouthPro
 | `goalsAndReflection` | Goals and reflection | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.goals_and_reflection` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
 | `showAndCommunityNotes` | Show and community notes | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.show_and_community_notes` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
 | `notes` | Animal Notes | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.notes` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
-| `_rev` | No keeper label (system) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (system field) |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
 | `createdAt` | No keeper label (system) | storage (no hider module) | `youth_project_books.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 | `updatedAt` | No keeper label (system) | storage (no hider module) | `youth_project_books.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
@@ -733,7 +790,7 @@ Type `ClientContact`; mapper `mapClientContactRow`; writer `upsertClientContactR
 | `shippingAddress` | Shipping Address | crm (hidden) | `client_contacts.shipping_address` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Clients tab when active; CSV when active |
 | `tags` | Tags | crm (hidden) | `client_contacts.tags_json` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Clients tab when active; CSV when active |
 | `notes` | Animal Notes | crm (hidden) | `client_contacts.notes` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Clients tab when active; CSV when active |
-| `_rev` | No keeper label (system) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (system field) |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
 | `createdAt` | No keeper label (system) | storage (no hider module) | `client_contacts.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 | `updatedAt` | No keeper label (system) | storage (no hider module) | `client_contacts.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
@@ -760,7 +817,7 @@ Type `WaitlistEntry`; mapper `mapWaitlistEntryRow`; writer `upsertWaitlistEntryR
 | `lastContactedDateIso` | Last Contacted Date | crm (hidden) | `waitlist_entries.last_contacted_date_iso` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Waitlist tab when active; CSV when active |
 | `maxBudgetCents` | Max Budget (cents) | crm (hidden) | `waitlist_entries.max_budget_cents` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Waitlist tab when active; CSV when active |
 | `notes` | Animal Notes | crm (hidden) | `waitlist_entries.notes` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Waitlist tab when active; CSV when active |
-| `_rev` | No keeper label (system) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (system field) |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
 | `createdAt` | No keeper label (system) | storage (no hider module) | `waitlist_entries.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 | `updatedAt` | No keeper label (system) | storage (no hider module) | `waitlist_entries.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
@@ -796,7 +853,7 @@ Type `AnimalReservation`; mapper `mapAnimalReservationRow`; writer `upsertAnimal
 | `termsSummary` | Terms Summary | crm (hidden) | `animal_reservations.terms_summary` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
 | `healthGuaranteeNotes` | Health Guarantee Notes | crm (hidden) | `animal_reservations.health_guarantee_notes` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
 | `notes` | Notes | crm (hidden) | `animal_reservations.notes` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
-| `_rev` | No keeper label (system) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (system field) |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
 | `createdAt` | No keeper label (system) | storage (no hider module) | `animal_reservations.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 | `updatedAt` | No keeper label (system) | storage (no hider module) | `animal_reservations.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
@@ -818,7 +875,7 @@ Type `WoolHarvest`; mapper `mapWoolHarvestRow`; writer `upsertWoolHarvestRow`. 1
 | `iagarbScore` | IAGARB scorecard | wool (hidden) | `wool_harvests.iagarb_score_json` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (wool hidden); Animal record Wool & Fiber panel when active |
 | `witnessedBy` | Witnessed by | wool (hidden) | `wool_harvests.witnessed_by` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (wool hidden); Animal record Wool & Fiber panel when active |
 | `notes` | Animal Notes | wool (hidden) | `wool_harvests.notes` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (wool hidden); Animal record Wool & Fiber panel when active |
-| `_rev` | No keeper label (system) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (system field) |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
 | `createdAt` | No keeper label (system) | storage (no hider module) | `wool_harvests.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 | `updatedAt` | No keeper label (system) | storage (no hider module) | `wool_harvests.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
@@ -860,7 +917,7 @@ Type `MileageLog`; mapper `mapMileageLogRow`; writer `upsertMileageLogRow`. 19 c
 | `vehicleLabel` | Vehicle | economics (hidden) | `mileage_logs.vehicle_label` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Mileage & Tax Log tab when active; CSV when active |
 | `taxDeductible` | Tax deductible | economics (hidden) | `mileage_logs.tax_deductible` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Mileage & Tax Log tab when active; CSV when active |
 | `notes` | Animal Notes | economics (hidden) | `mileage_logs.notes` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Mileage & Tax Log tab when active; CSV when active |
-| `_rev` | No keeper label (system) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (system field) |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
 | `createdAt` | No keeper label (system) | storage (no hider module) | `mileage_logs.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 | `updatedAt` | No keeper label (system) | storage (no hider module) | `mileage_logs.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
@@ -880,7 +937,7 @@ Type `JournalEntry`; mapper `mapJournalEntryRow`; writer `upsertJournalEntryRow`
 | `tags` | Tags | journal (hidden) | `journal_entries.tags_json` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (journal hidden); Journal (`/journal/`) when active; CSV when active |
 | `pinned` | Pinned | journal (hidden) | `journal_entries.pinned` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (journal hidden); Journal (`/journal/`) when active; CSV when active |
 | `linkedAnimalIds` | Linked animals | journal (hidden) | `journal_entries.linked_animal_ids_json` | yes | yes — CSV (as linked animal names) | yes | yes — SQLite column (schema v18) | No keeper screen (journal hidden); Journal (`/journal/`) when active; CSV when active |
-| `_rev` | No keeper label (system) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (system field) |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
 | `createdAt` | No keeper label (system) | storage (no hider module) | `journal_entries.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 | `updatedAt` | No keeper label (system) | storage (no hider module) | `journal_entries.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
@@ -901,7 +958,7 @@ Type `JudgeClubContact`; mapper `mapJudgeClubRow`; writer `upsertJudgeClubRow`. 
 | `cityState` | City / state | judge (hidden) | `judge_clubs.city_state` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Clubs tab when active |
 | `venueName` | Venue name | judge (hidden) | `judge_clubs.venue_name` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Clubs tab when active |
 | `notes` | Notes | judge (hidden) | `judge_clubs.notes` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Clubs tab when active |
-| `_rev` | No keeper label (system) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (system field) |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
 | `createdAt` | No keeper label (system) | storage (no hider module) | `judge_clubs.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 | `updatedAt` | No keeper label (system) | storage (no hider module) | `judge_clubs.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
@@ -940,7 +997,7 @@ Type `JudgeAssignment`; mapper `mapJudgeAssignmentRow`; writer `upsertJudgeAssig
 | `feePaidDateIso` | Fee paid date | judge (hidden) | `judge_assignments.fee_paid_date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
 | `contractTermsSummary` | Contract terms summary | judge (hidden) | `judge_assignments.contract_terms_summary` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
 | `notes` | Notes | judge (hidden) | `judge_assignments.notes` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
-| `_rev` | No keeper label (system) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (system field) |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
 | `createdAt` | No keeper label (system) | storage (no hider module) | `judge_assignments.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 | `updatedAt` | No keeper label (system) | storage (no hider module) | `judge_assignments.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
@@ -963,7 +1020,7 @@ Type `JudgeExpense`; mapper `mapJudgeExpenseRow`; writer `upsertJudgeExpenseRow`
 | `reimbursedDateIso` | Reimbursed date | judge (hidden) | `judge_expenses.reimbursed_date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Expenses tab when active; CSV when active |
 | `taxDeductible` | Tax deductible | judge (hidden) | `judge_expenses.tax_deductible` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Expenses tab when active; CSV when active |
 | `notes` | Notes | judge (hidden) | `judge_expenses.notes` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Expenses tab when active; CSV when active |
-| `_rev` | No keeper label (system) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (system field) |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
 | `createdAt` | No keeper label (system) | storage (no hider module) | `judge_expenses.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 | `updatedAt` | No keeper label (system) | storage (no hider module) | `judge_expenses.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
