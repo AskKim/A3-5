@@ -38,6 +38,13 @@ is her word.
 It has that shape because the dangerous move is the one that removes something a keeper cannot get back.
 Adding a file costs storage; deleting one can take a keeper's record away for good.
 
+**The public staging shelf (2026-12-15).** `AskKim/Misc` is a second public repo open to Kim and
+the chats. It is a staging shelf, not the record: an assistant can write a fully authored public
+file there (a doc, a findings page, a work order, an image) under `staging/<job>/`, with a
+`MANIFEST.md` naming each file's exact destination in A3-5, and a chat copies the files, runs the
+checks and lands them through the merge train. Nothing there lands by itself, and no code or test
+goes there. The full rule is `docs/agent/team/MISC_BRIDGE.md`.
+
 The test is one line: "if it matters, it goes to the repo." A finding that exists only in the chat box
 or in an artifact is not durable yet.
 
