@@ -24,6 +24,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Commit 1cf75ff61 on top of merge 147ab59a2 (origin/main 88b3ee713); docs updated in DATA_DICTIONARY_2026-12-16.md and docs/agent/state/dd-restore-1-2026-12-16.md; latest focused tests 65 passed, tsc clean; no schema, stored shape, budget, ceiling or protected file changed.
 - Do not repeat: Keep stripRestoredBackupBookkeeping clearing lastBackupMeta, lastRestoreMeta and backupReminderSnoozedUntilMs on every replace restore, including contentFingerprint inside lastBackupMeta; the reader accepts those keys so parsing keeps the stored shape, and a real restore still writes fresh restore meta.
 
+### 2026-12-16 07:24 CST — bo
+
+- Did: Asked Casey on the ask line what her notes, chats and memory hold that the shared repo lacks, which shared pages (start page, memory jogger, wake cards, lessons log, polling list) are wrong or stale, and what she sees going wrong in how the team works that nobody has written down.
+- Ref: Ask entry by bo to casey in docs/agent/team/ask/bo.md; docs only, no code, prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree changed.
+- Do not repeat: Waits on Casey's answer in docs/agent/team/ask/casey.md; do not answer for her or edit her file.
+
 ### 2026-12-16 07:19 CST — bo
 
 - Did: Fixed DD-RESTORE-1 in src/domain/workspaceBackupParsing.ts: restore now parses WorkspaceSettings showShowBreederTerms, lastBackupMeta, lastRestoreMeta and backupReminderSnoozedUntilMs, SpeciesProfile juniorAgeMonths and earNumberUniqueness, and WorkspaceTask startDateIso; red-first tests in src/domain/__tests__/ddRestore1.test.ts failed 7 of 8 on the unchanged parser and pass 15/15 with backupFieldRoundTrip and arbaIdentityFields; real restore at 390x844 on preview build 347d4259 confirmed the four keeper fields and both recovery keys ARBA-7654321 and GC-NZR-201 landed, while the three bookkeeping fields parse back and are still deliberately cleared or replaced by stripRestoredBackupBookkeeping; updated the data dictionary old/new rows and state page docs/agent/state/dd-restore-1-2026-12-16.md with 5 screenshots.
