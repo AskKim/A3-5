@@ -23,6 +23,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Fixed MESSY-2 from docs/agent/findings/MESSY_DATA_2026-12-16.md on branch fix/messy-2-filename-species-2026-12-16: detectSpeciesFromText no longer reads the file name (duplicate-tags.csv no longer matches Cat inside duplicate), so duplicate-tags.csv imports as Rabbit with Doe/Buck labels, keeps both DUP-7 animals and the shared-tag warning; red-first test importMessyFiles.test.ts > MESSY-2 a filename containing cat does not set the species failed with Cat then passed; findings updated with old and new, browser check at 390x844 on built preview commit 68b4e157 and two screenshots.
 - Ref: Commits 68b4e1574 (fix and test) and 7c479548c (findings and screenshots) on branch fix/messy-2-filename-species-2026-12-16; no prompt, scorecard, deploy, budget, ceiling, keep-off or AskKim/Pedigree file changed.
 - Do not repeat: origin/main is red at d7b3cb9ba (Test, Typecheck & Build), so this branch waits for a green main tip before landing through the Merge Train; MESSY-3 to MESSY-6 stay open as recorded.
+### 2026-12-16 06:17 CST — bo
+
+- Did: Cleared red main at 81c95cd02: updated the two stale tierA editor tests to the SR-3 accessible name 'Save this rabbit' and re-pinned the App.tsx boot-entry lock hash after the SR aria-label edit; regenerated KNOWLEDGE_BASE.md.
+- Ref: commit a904f3d74 on freebuff/a7012aa51e20e1778e91bcc3, on top of origin/main 81c95cd02; CI run 49789906352 job 153394511161.
+- Do not repeat: Coverage stays masked-red on src/components, src/app and src/utils thresholds; the three failing tests did not cause it, and no threshold was lowered.
 
 ### 2026-12-16 04:28 CST — bo
 
