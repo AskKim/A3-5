@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 09:59 CST — bo
+
+- Did: Added two sections at the end of docs/agent/team/RECAP_TEMPLATE.md: 8 Timer and watcher check and 9 Where I was cold, matching the shared copy in AskKim/Docs agent/RECAP_TEMPLATE.md; added one line to docs/agent/MEMORY_JOGGER.md pointing to the lessons log docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md; posted one ask each from bo to bea and bo to casey in docs/agent/team/ask/bo.md and rebuilt the ask index; docs/README.md left unchanged because both changed pages already have rows there.
+- Ref: Commit cecd6c7e9 on branch freebuff/da5983e813b39022c5d693cc based on origin/main 7938bb84a; checks: verify:agent-doc-links PASS, verify:agent-config PASS, audit:docs -- --check 0 findings, verify:gates PASS, verify:wire-index PASS, verify:knowledge-base PASS, verify:ask PASS, verify:ask-index PASS, ask:index PASS.
+- Do not repeat: Newest origin/main tip 7938bb84a still had build and Analyze checks in progress at push time, so branch pushed to origin and not queued through the Merge Train; nobody reads another assistant's timers, each assistant checks only its own.
+
 ### 2026-12-16 09:39 CST — bo
 
 - Did: Fixed MESSY-3 from docs/agent/findings/MESSY_DATA_2026-12-16.md on branch freebuff/18e3c4695fbbcb62366c80c2: parseIcsEntries now keeps a VEVENT with no SUMMARY as an untitled review row with skipKind missing-title and the reason This calendar entry has no title, so there is nothing to save., flushes an unclosed VEVENT at the next BEGIN:VEVENT or EOF, and parseIcsEvents still returns only titled events; red-first modal test failed on 3 entries in calendar-defects.ics with 2 matched 2 ready 1 skipped instead of 5 entries 3 matched 3 ready 2 skipped, parser test failed with next instead of unclosed-then-next next, both pass now with 5 calendar files 76 tests; built preview commit 091aee69 assets/index-BxXEKRnK.js at 390x844 after Rabbit sample setup showed 5 entries in calendar-defects.ics 3 matched 3 ready 2 skipped, five rows with Show every calendar entry, Entry with no title on 2026-12-23 skipped with reason, and recovered Bred - Firestorm x Tansy on 2026-12-24 with 6 chores, with three screenshots under docs/agent/state/messy-3-calendar-entries-2026-12-16
