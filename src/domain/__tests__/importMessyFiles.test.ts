@@ -24,6 +24,8 @@ import {
   partitionIdentifiableImportedAnimals,
 } from '../importedAnimalCompleteness';
 import { exportWorkspaceBackupJson, parseWorkspaceBackupJsonWithStamp } from '../syncAndExports';
+import { UniversalPedigreeImporter } from '../importers/universalPedigreeImporter';
+import { detectSpeciesFromText } from '../importers/pedigreeImportEngine';
 import { makeAnimal, makeEmptySnapshot, makeSettings } from './testFixtures';
 
 const fixtureDir = path.join(process.cwd(), 'docs/fixtures/edge-cases');
@@ -246,6 +248,35 @@ describe('a merge over a barn that is already newer', () => {
     expect(landed?.animals.find((a) => a.id === 'a3')?.breed).toBe('New Zealand Red');
     expect(result?.merged?.breedsFolded).toBe(1);
     expect(result?.mergeSuffix).toBe(', 1 breed spelling folded');
+  });
+});
+
+describe('a messy sample file whose name hides a species word (MESSY-2)', () => {
+  const messyDir = path.join(process.cwd(), 'docs/fixtures/import-samples/messy-2026-12-16');
+  const duplicateTagsCsv = fs.readFileSync(path.join(messyDir, 'duplicate-tags.csv'));
+
+  it('MESSY-2 a filename containing cat does not set the species', () => {
+    const preview = UniversalPedigreeImporter.parse(
+      [{ fileName: 'duplicate-tags.csv', bytes: new Uint8Array(duplicateTagsCsv) }],
+      makeEmptySnapshot(),
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+
+    expect(preview.animals).toHaveLength(2);
+    expect(preview.animals.map((animal) => animal.name)).toEqual(['Dup One', 'Dup Two']);
+    expect(preview.animals.map((animal) => animal.tattoo)).toEqual(['DUP-7', 'DUP-7']);
+    expect(preview.animals.map((animal) => animal.species)).toEqual(['Rabbit', 'Rabbit']);
+    expect(preview.animals.map((animal) => animal.breed)).toEqual([
+      'New Zealand Red',
+      'New Zealand Red',
+    ]);
+    expect(preview.animals.map((animal) => animal.sex)).toEqual(['Female', 'Male']);
+    expect(preview.speciesDetected).toEqual(['Rabbit']);
+    expect(preview.newSpeciesProfiles).toEqual([]);
+    expect(preview.warnings).toContain(
+      'Two animals have the ear tag DUP-7, so both were kept — check which one you meant.'
+    );
+    expect(detectSpeciesFromText('', 'duplicate-tags.csv', 'Rabbit')).toBe('Rabbit');
   });
 });
 
