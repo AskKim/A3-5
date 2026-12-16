@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 02:03 CST — bo
+
+- Did: Landing idle job 22 on green main 27e64038b: merged fresh origin/main 27e64038b into job-22-one-among-2000 as merge b2cccdaa4, keeping every docs/README.md row and all five bo wire entries newest first, rebuilt docs/agent/team/wire/INDEX.md with npm run wire:index, verify:gates PASS on the merged tree, audit:docs -- --check PASS (4147 files, 69 READMEs, 0 findings); npm run land through the Merge Train.
+- Ref: Branch job-22-one-among-2000; findings docs/agent/findings/ONE_ANIMAL_AMONG_2000_2026-12-16.md, state docs/agent/state/one-animal-among-2000-2026-12-16.md, 46 screenshots under docs/agent/state/one-animal-among-2000-2026-12-16/, docs/README.md rows; no keeper-facing word, code, gate, ceiling or count changed.
+- Do not repeat: The three wording rows stay open for Kim (decision-herd-search-copy, ONE_THING_TWO_NAMES pair 5 and the Herd search hint); do not redo the job 22 walk.
+
 ### 2026-12-16 01:33 CST — bo
 
 - Did: Job 29 data dictionary page docs/agent/state/DATA_DICTIONARY_2026-12-16.md (source-checked on 10664298f): every field of all 23 SQLite tables (465 columns, schema v18), every nested JSON key, type-only fields and browser stores, with where stored, owning module, hidden-module state, and backup/restore/CSV status; flags 7 no-owner rows (SpeciesProfile.crossbreed + 4 keys, LitterWeightMilestone.notes, Animal.weanedDateIso), 300 hidden-module-owned rows, 7 stored fields dropped on restore (settings, species, task), and 3 Animal type-only fields with no SQLite column; job 11 seam show legs shown against Animal.legsCount, ShowAnimalResult.legsEarned and CareLog.showLegEarned.
