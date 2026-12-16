@@ -167,7 +167,7 @@ with a plain skip reason; `matchCalendarEvents` reports it as `unparsed` with
 `skipKind: 'missing-title'`; `resolveCalendarImportPlan` uses the reason
 `This calendar entry has no title, so there is nothing to save.` The unclosed `cal-unclosed`
 entry is recovered and matched on `2026-12-24` with its 6 chores. On `calendar-defects.ics` with
-the Rabbit sample herd the review now reads
+the Rabbit sample herd the review at that build read
 `5 entries in calendar-defects.ics · 3 matched · 3 ready · 2 skipped` and
 `The date window left out 1 entry.` (the impossible date, MESSY-6, unchanged), and lists all five
 in-window rows: the folded, timed and recovered unclosed pairings, the escaped-text skip, and
@@ -197,6 +197,16 @@ at the bottom named both `Skipped Vet visit, hoof trim; Dec 20 — This title is
 there is nothing to save.` and `Skipped Entry with no title — This calendar entry has no title, so
 there is nothing to save.` No page errors; the two console errors were the known preview-tunnel
 manifest 403 and Cloudflare beacon CSP lines.
+
+**Later-build note (fresh main, 2026-12-16).** The `5 entries in calendar-defects.ics · 3 matched ·
+3 ready · 2 skipped` and `The date window left out 1 entry.` figures in the fix and browser-check
+paragraphs above were recorded at commit `091aee692` / build `091aee69`, before MESSY-6 was fixed
+in `f126c708f`. On fresh main the review reads
+`6 entries in calendar-defects.ics · 3 matched · 3 ready · 3 skipped` and
+`The date window left out no entries.`, lists `2026-12-32` as a skipped row with the reason
+`This calendar entry has a date that could not be read, so there is nothing to save.`, and
+`Create 3 pairings` reports `Created 3 breeding records. 3 entries skipped.` See the MESSY-6
+section below and [`../state/messy-1-4-6-fresh-eyes-2026-12-16.md`](../state/messy-1-4-6-fresh-eyes-2026-12-16.md).
 
 **Fixed screenshots:**
 [`messy-3-review-counts-390.png`](../state/messy-3-calendar-entries-2026-12-16/messy-3-review-counts-390.png),
@@ -236,8 +246,17 @@ keeper loses the due date and every chore the import exists to create.
  `Copper Creek Rabbitry Ember Cross × Copper Creek Firestorm` / `Bred Dec 22, 2026 · Due Jan 22,
  2027`, and Tasks lists all six Ember Cross chores. The red-first test is
  `src/domain/__tests__/calendarImportMessy4.test.ts`; it failed on unmodified main with
- `expected '2026-12-22T14:30:00Z' to be '2026-12-22'` and passes after the fix. MESSY-6 is
- untouched.
+ `expected '2026-12-22T14:30:00Z' to be '2026-12-22'` and passes after the fix. MESSY-6 was
+ untouched by this fix and was later fixed in `f126c708f` (see the MESSY-6 section below).
+
+**Later-build note (fresh main, 2026-12-16).** On fresh main the same review reads
+`6 entries in calendar-defects.ics · 3 matched · 3 ready · 3 skipped` and
+`The date window left out no entries.`, and `Create 3 pairings` reports
+`Created 3 breeding records. 3 entries skipped.` Older builds recorded
+`5 entries in calendar-defects.ics · 3 matched · 3 ready · 2 skipped` and
+`Created 3 breeding records. 2 entries skipped.` The timed row `2026-12-22` with six chores,
+the ledger `Bred Dec 22, 2026 · Due Jan 22, 2027`, and Hub `6 breedings` / `25 chores` match
+this fix; see [`../state/messy-1-4-6-fresh-eyes-2026-12-16.md`](../state/messy-1-4-6-fresh-eyes-2026-12-16.md).
 
 **Old screenshots:** [`08-calendar-defects-review-390.png`](../state/messy-data-2026-12-16/08-calendar-defects-review-390.png),
 [`08-calendar-defects-after-create-390.png`](../state/messy-data-2026-12-16/08-calendar-defects-after-create-390.png),
@@ -331,6 +350,11 @@ Browser check on the fixed build at 390 × 844 and 1280 × 900 showed the counts
 [`messy-6-bad-date-row-390.png`](../state/messy-6-impossible-calendar-date-2026-12-16/messy-6-bad-date-row-390.png),
 [`messy-6-skipped-list-390.png`](../state/messy-6-impossible-calendar-date-2026-12-16/messy-6-skipped-list-390.png),
 [`messy-6-review-counts-1280.png`](../state/messy-6-impossible-calendar-date-2026-12-16/messy-6-review-counts-1280.png).
+
+**Fresh-main check (2026-12-16).** The same `6 entries in calendar-defects.ics · 3 matched · 3
+ready · 3 skipped`, `The date window left out no entries.`, `2026-12-32` skipped row and reason,
+and `Created 3 breeding records. 3 entries skipped.` were seen at 390 × 844 and 1280 × 900 in
+[`../state/messy-1-4-6-fresh-eyes-2026-12-16.md`](../state/messy-1-4-6-fresh-eyes-2026-12-16.md).
 
 ### Wording notes that are already on record (not re-filed)
 
