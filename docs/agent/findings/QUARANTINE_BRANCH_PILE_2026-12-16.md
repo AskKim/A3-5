@@ -10,6 +10,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **This page is facts and safe options only. Kim has not decided anything. No branch was deleted,
 renamed or pruned, and no cleanup workflow was run.**
 
+**Open decision for Kim:** owner-register row `decision-quarantine-branch-pile` in
+`src/domain/humanAttentionRegister.ts` (Admin owner queue), with the four options and the same
+recommendation.
+
 **Looked at:** 2026-12-16 15:03 UTC (09:03 CST), right after
 `git fetch origin 'refs/heads/*:refs/remotes/origin/*' --prune`. `origin/main` was at
 `c2f32db0c0cf32b35cb671bec6e899ce78be5d14` (`c2f32db0c`), which was red in a build check (a render
@@ -214,8 +218,10 @@ dispatch, `scripts/merge-train.ts`). Push-trigger skips: `.github/workflows/ci.y
 
 **Files changed.** This findings page, its state page
 `docs/agent/state/quarantine-branch-pile-2026-12-16.md`, two `docs/README.md` rows, one `bo` wire
-entry and the rebuilt `docs/agent/team/wire/INDEX.md`. Docs only: no code, test, prompt, scorecard,
-deploy file, budget, ceiling, keep-off list, `AskKim/Pedigree` path or branch ref changed.
+entry, the rebuilt `docs/agent/team/wire/INDEX.md`, and the follow-up owner-register row
+`decision-quarantine-branch-pile` in `src/domain/humanAttentionRegister.ts`. No other code, test,
+prompt, scorecard, deploy file, budget, ceiling, keep-off list, `AskKim/Pedigree` path or branch
+ref changed. No branch was deleted, renamed or pruned.
 
 **Checks.** Required docs checks (`verify:agent-doc-links`, `verify:agent-config`,
 `audit:docs -- --check`, `verify:gates`, `verify:wire-index`, `verify:knowledge-base`) were run on
