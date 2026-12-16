@@ -40,6 +40,7 @@ import {
   UTF8_BOM,
 } from '../csvExport';
 import { formatGenotypeArray } from '../geneticsEngine';
+import { formatGrandChampionNumber } from '../grandChampionLabel';
 import {
   Animal,
   formatSexForSpecies,
@@ -658,7 +659,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
           a.genotypeRaw || formatGenotypeArray(a.genotype),
           a.rufusLevel || '',
           a.registrationNumber,
-          a.grandChampionNumber,
+          formatGrandChampionNumber(a.grandChampionNumber),
           a.legsCount,
           a.cageLocation,
           a.breederName,
@@ -931,7 +932,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
           a.birthDateIso,
           formatWeight(a.weightGrams, unit),
           a.registrationNumber,
-          a.grandChampionNumber,
+          formatGrandChampionNumber(a.grandChampionNumber),
           a.legsCount,
           sire?.name || '',
           sire?.tattoo || '',

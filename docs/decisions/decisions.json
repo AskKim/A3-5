@@ -1472,6 +1472,15 @@
       "where": "desktop-wrapper/README.md"
     },
     {
+      "id": "2026-12-16-show-legs-and-gc-display-owner",
+      "decidedOn": "2026-12-16",
+      "decision": "SEAM-11-1: every screen or output that shows show legs reads `formatLegCount(computeAnimalShowSummary(animal, shows, careLogs).effectiveLegs)` from `src/domain/showResults.ts` and prints it in one form (`3 legs`, `1 leg`). Per-result deltas keep `+1 leg` and show totals keep `Show total: N legs` as clearly labelled subsets; no stored count changes. SEAM-11-2: every screen or output that shows a Grand Champion number reads `formatGrandChampionNumber(Animal.grandChampionNumber)` from `src/domain/grandChampionLabel.ts` and prints the trimmed stored form unchanged (`GC-NZR-201`).",
+      "why": "The 2026-12-16 module seam walk found one rabbit record showing legs as `3`, `3/3 legs`, `+1 Leg`, `2 Legs` and `Show_Legs=3`, and its GC number as `GC-NZR-201`, `GC #NZR-201`, `Grand Champion #GC-NZR-201` and `GC: NZR-201`. No earlier decision named a display owner for either field, so these are the owners the code already implies: the show summary effective-legs calculation and the stored `Animal.grandChampionNumber`. The red-first tests are `SEAM-11-1` and `SEAM-11-2` in `src/components/__tests__/moduleSeams.render.test.tsx`; existing `showResults`, `grandChampionLabel`, `pdfExporter`, record, Shows and E-Legs expectations were updated to the one form without changing stored values.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/domain/showResults.ts"
+    },
+    {
       "id": "2026-12-15-hide-crossbreed-1",
       "decidedOn": "2026-12-15",
       "decision": "HIDE-CROSSBREED-1: all crossbreeding controls and sentences leave the keeper screens for V3. The Crossbreed Naming block, the animal editor split and parent-check lines, the profile crossbreed name and the pedigree HTML/PDF crossbreed name are hidden directly without a new module id, because crossbreeding is not a module of its own and its settings are shared by staying screens and stored records. Stored crossbreed fields and fractions still parse, round-trip and export unchanged; no schema change, no migration and no deletion of the crossbreed deduction code.",

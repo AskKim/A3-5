@@ -45,7 +45,8 @@ import {
   getPedigreeCompletenessSummary,
 } from './pedigreeCalculator';
 import type { PedigreeSlot } from './pedigreeCalculator';
-import { computeAnimalShowSummary } from './showResults';
+import { computeAnimalShowSummary, formatLegCount } from './showResults';
+import { formatGrandChampionNumber } from './grandChampionLabel';
 import { sanitizeSpeciesMemo } from './speciesMemo';
 import { escapeSafeHtml, sanitizeSafeRasterImageDataUrl } from './inputSanitization';
 /** Color PS paper mode: workspace accents on white paper, or pure black ink. */
@@ -201,8 +202,10 @@ function renderPedigreeTableHtml(
     ].filter(Boolean);
     const regParts = [
       a.registrationNumber ? `Reg: ${escapeHtml(a.registrationNumber)}` : '',
-      a.grandChampionNumber ? `GC: ${escapeHtml(a.grandChampionNumber)}` : '',
-      a.legsCount > 0 ? `Legs: ${a.legsCount}` : '',
+      formatGrandChampionNumber(a.grandChampionNumber)
+        ? escapeHtml(formatGrandChampionNumber(a.grandChampionNumber))
+        : '',
+      a.legsCount > 0 ? escapeHtml(formatLegCount(a.legsCount)) : '',
     ].filter(Boolean);
 
     return `<td rowspan="${rowspan}" class="ped-cell ${idx % 2 === 0 ? 'ped-sire' : 'ped-dam'}">
@@ -301,8 +304,8 @@ function renderPedigreeTableHtml(
         <div><strong>DOB:</strong> ${escapeHtml(formatReadableDate(subject.birthDateIso))}</div>
         <div><strong>Weight:</strong> ${escapeHtml(formatWeight(subject.weightGrams, effectiveUnit))}</div>
         <div><strong>Reg #:</strong> <span class="mono">${escapeHtml(subject.registrationNumber || 'Unregistered')}</span></div>
-        ${subject.grandChampionNumber ? `<div><strong>GC #:</strong> <span class="mono">${escapeHtml(subject.grandChampionNumber)}</span></div>` : ''}
-        ${subject.legsCount > 0 ? `<div><strong>Legs:</strong> <span class="mono">${subject.legsCount}</span></div>` : ''}
+        ${formatGrandChampionNumber(subject.grandChampionNumber) ? `<div><strong>Grand Champion:</strong> <span class="mono">${escapeHtml(formatGrandChampionNumber(subject.grandChampionNumber))}</span></div>` : ''}
+        ${subject.legsCount > 0 ? `<div><strong>Legs:</strong> <span class="mono">${escapeHtml(formatLegCount(subject.legsCount))}</span></div>` : ''}
         ${subject.rufusLevel ? `<div><strong>Rufus Intensity:</strong> ${escapeHtml(subject.rufusLevel)}</div>` : ''}
         ${subjectGeno ? `<div><strong>Genotype:</strong> <code class="mono">${escapeHtml(subjectGeno)}</code></div>` : ''}
         ${subjectCarriers ? `<div><strong>Carrier Disclosures:</strong> ${escapeHtml(subjectCarriers)}</div>` : ''}
@@ -656,7 +659,7 @@ export function buildBinderAnimalDossiersHtml(ctx: BinderSectionContext): string
               <div><dt>Registered Name</dt><dd><strong>${escapeHtml(animal.name)}</strong></dd></div>
               <div><dt>${escapeHtml(idLabels.fieldLabel)}</dt><dd class="mono">${escapeHtml(animal.tattoo || 'Unmarked')}</dd></div>
               <div><dt>Registration Number</dt><dd class="mono">${escapeHtml(animal.registrationNumber || 'Unregistered')}</dd></div>
-              <div><dt>Grand Champion (GC) #</dt><dd class="mono">${escapeHtml(animal.grandChampionNumber || 'None')}</dd></div>
+              <div><dt>Grand Champion (GC) #</dt><dd class="mono">${escapeHtml(formatGrandChampionNumber(animal.grandChampionNumber) || 'None')}</dd></div>
               <div><dt>Show Legs / GC Progress</dt><dd class="mono">${escapeHtml(animalShowSummary.gcProgress.statusLabel)}</dd></div>
               <div><dt>Species &amp; Breed</dt><dd>${escapeHtml(sp.name)} &mdash; ${escapeHtml(animal.breed || 'Unspecified')}</dd></div>
               <div><dt>Variety / Color</dt><dd>${escapeHtml(animal.variety || 'Unspecified')}</dd></div>
@@ -905,7 +908,7 @@ export function buildBinderAnimalDossiersHtml(ctx: BinderSectionContext): string
                 </div>
                 <div class="sheet-meta-right">
                   <div><strong>Reg #:</strong> <span class="mono">${escapeHtml(animal.registrationNumber || 'Unregistered')}</span></div>
-                  <div><strong>GC #:</strong> <span class="mono">${escapeHtml(animal.grandChampionNumber || '—')}</span> &middot; <strong>Legs:</strong> <span class="mono">${animalShowSummary.effectiveLegs}</span></div>
+                  <div><strong>Grand Champion:</strong> <span class="mono">${escapeHtml(formatGrandChampionNumber(animal.grandChampionNumber) || '—')}</span> &middot; <strong>Legs:</strong> <span class="mono">${escapeHtml(formatLegCount(animalShowSummary.effectiveLegs))}</span></div>
                 </div>
               </div>
 

@@ -244,7 +244,7 @@ describe('showResults — structured placements, awards, GC progress & E-Leg vau
 
     const sireSummary = computeAnimalShowSummary(sire, shows, []);
     expect(sireSummary.gcProgress.isGrandChampion).toBe(true);
-    expect(sireSummary.gcProgress.shortLabel).toBe('GC #GC-4421');
+    expect(sireSummary.gcProgress.shortLabel).toBe('GC-4421');
   });
 
   it('feeds show results into Evans .HTM, Shareable Card, Offline PDF, Binder, and Male/Female reports', () => {
@@ -345,10 +345,11 @@ describe('showResults — structured placements, awards, GC progress & E-Leg vau
       shows: [show],
       careLogs: [],
     });
-    expect(evansHtml).toContain('1/3 legs');
+    expect(evansHtml).toContain('Legs / GC:</strong> 1 leg');
+    expect(evansHtml).not.toContain('/3 legs');
     expect(evansHtml).toContain('RIS · BOV');
-    expect(evansHtml).toContain('GC: G-901');
-    expect(evansHtml).toContain('Legs: 2');
+    expect(evansHtml).toContain('G-901');
+    expect(evansHtml).toContain('2 legs');
 
     // 2. Shareable Pedigree Card
     const cardHtml = generateShareablePedigreeCardHtml(kit, [sire, doe, kit], profiles, settings, 3, undefined, {
@@ -356,7 +357,7 @@ describe('showResults — structured placements, awards, GC progress & E-Leg vau
       careLogs: [],
     });
     expect(cardHtml).toContain('RIS · BOV');
-    expect(cardHtml).toContain('GC G-901');
+    expect(cardHtml).toContain('G-901');
 
     // 3. Offline PDF 1.4 Pedigree
     const pdfBytes = buildPedigreePdfBytes({
@@ -383,14 +384,14 @@ describe('showResults — structured placements, awards, GC progress & E-Leg vau
     const apolloRow = maleReport.rows.find((r) => r.cells.name === 'Apollo');
     expect(apolloRow?.cells.showWins).toContain('BOB');
     expect(apolloRow?.cells.showPoints).toBe(22);
-    expect(apolloRow?.cells.gcProgress).toBe('GC #G-901');
+    expect(apolloRow?.cells.gcProgress).toBe('G-901');
     expect(apolloRow?.highlightTone).toBe('success');
 
     const femaleReport = generateSpeciesReport(snap, 'Rabbit', 'female-report', { showsModuleVisible: true });
     const cloverRow = femaleReport.rows.find((r) => r.cells.name === 'Clover');
     expect(cloverRow?.cells.showWins).toContain('BOS');
     expect(cloverRow?.cells.showPoints).toBe(18);
-    expect(cloverRow?.cells.gcProgress).toBe('2/3 legs');
+    expect(cloverRow?.cells.gcProgress).toBe('2 legs');
   });
 
   it('preserves structured show results through JSON backup round-trip and species migration splits', () => {
