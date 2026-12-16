@@ -38,6 +38,7 @@ fails when UI code reaches past a port into storage.
 | `storageProtection.ts` | Asks the browser to keep the app data, notices when you go offline, and tracks whether the app is installed. |
 | `vetDocsFolder.ts` | Points the app at your folder of vet documents, and remembers those files are not in the backup. |
 | `weatherForecast.ts` | Fetches a short weather forecast only when you let it, and stays quiet while you are offline. |
+| `welcomeBackBackups.ts` | Names the backups this browser still holds for the welcome-back door, without importing the storage singleton or inventing a list. |
 | `webSqliteMaintenance.ts` | Runs upkeep on the local database, such as compacting it, from outside the screens. |
 
 ## Rules

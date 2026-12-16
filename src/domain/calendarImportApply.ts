@@ -28,7 +28,9 @@ import type { Animal, BreedingStatus, SpeciesProfile } from './models';
 import { addDaysIso, resolveSpeciesProfile } from './models';
 import {
   calendarTitleBreedingStatus,
+  isCalendarImportDateInWindow,
   normalizeAnimalQueryKey,
+  type CalendarImportDateWindow,
   type CalendarImportRow,
 } from './calendarImportMatching';
 
@@ -124,6 +126,8 @@ export function resolveCalendarImportPlan(params: {
   animals: Animal[];
   /** The species profiles, so a `Due` entry can be worked back by that species' gestation. */
   speciesProfiles?: SpeciesProfile[] | undefined;
+  /** The same inclusive window the matcher used, enforced again so no outside row can apply. */
+  dateWindow?: CalendarImportDateWindow | undefined;
 }): CalendarImportPlan {
   const plan: CalendarImportPlan = { pairings: [], skipped: [] };
 
@@ -131,6 +135,10 @@ export function resolveCalendarImportPlan(params: {
     const skip = (reason: string) =>
       plan.skipped.push({ eventId: row.eventId, summary: row.summary, reason });
 
+    if (params.dateWindow && !isCalendarImportDateInWindow(row.dateIso, params.dateWindow)) {
+      skip('Outside the selected date window.');
+      continue;
+    }
     if (!row.speciesName) {
       skip(
         row.status === 'unparsed'

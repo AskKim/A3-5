@@ -22,6 +22,7 @@ import {
   BreedScheduleOverride,
   BreedingRecord,
   generateUuid,
+  isTaskOpen,
   MilestoneRelativeTo,
   normalizeBreedScheduleOverrides,
   nowIsoUtc,
@@ -271,6 +272,23 @@ export function findCoveringTask(
 }
 
 /**
+ * Open tasks whose due date is before today, whether the import created them or the keeper did.
+ * Completed tasks, tasks due today or later, and tasks with no date are kept.
+ */
+export function selectOutdatedTasks(
+  tasks: readonly WorkspaceTask[],
+  todayIso: string
+): WorkspaceTask[] {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(todayIso)) return [];
+  return tasks.filter(
+    (task) =>
+      isTaskOpen(task) &&
+      /^\d{4}-\d{2}-\d{2}$/.test(task.dueDateIso || '') &&
+      task.dueDateIso < todayIso
+  );
+}
+
+/**
  * Returns the `AFTER_BIRTH` days offset if `task` corresponds to an `AFTER_BIRTH` milestone
  * rule, Weaning chore, or Rebreed readiness check on `effectiveProfile`, otherwise `null`.
  */
@@ -403,6 +421,11 @@ export function isPalpationTask(task: Pick<WorkspaceTask, 'category' | 'linkedBr
 /** Returns true when a task is a breeding-linked Birth Check checkoff task. */
 export function isBirthCheckTask(task: Pick<WorkspaceTask, 'category' | 'linkedBreedingId'>): boolean {
   return Boolean(task.linkedBreedingId) && task.category === 'Birth Check';
+}
+
+/** Returns true when a task is a breeding-linked Weaning checkoff task. */
+export function isWeaningTask(task: Pick<WorkspaceTask, 'category' | 'linkedBreedingId'>): boolean {
+  return Boolean(task.linkedBreedingId) && task.category === 'Weaning';
 }
 
 /**

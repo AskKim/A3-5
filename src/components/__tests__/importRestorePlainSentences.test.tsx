@@ -129,7 +129,7 @@ describe('the import and restore doors never print parser text', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Start Over with an Empty Workspace/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Start Over with an Empty App/i }));
     fireEvent.click(screen.getByRole('button', { name: /Confirm Start Over Empty/i }));
     await waitFor(() => expect(alertText()).not.toBe(''));
     expect(alertText()).not.toContain('prior-use flag');
@@ -200,6 +200,6 @@ describe('every refused backup file names its own reason', () => {
     const text = describeUnreadableBackup('mystery.json', null, new Error('something else'));
 
     expect(text).toContain('could not be read as a backup');
-    expect(text).toContain('Nothing in your workspace was changed');
+    expect(text).toContain('Nothing in your records was changed');
   });
 });

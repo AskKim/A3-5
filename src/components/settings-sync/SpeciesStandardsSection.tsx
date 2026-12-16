@@ -29,8 +29,6 @@
 
 import { ChevronDown, ChevronUp, Plus, Sparkles } from 'lucide-react';
 
-import { isAppRouteEnabled } from '../../app/ModuleHider';
-
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
 import { WEIGHT_UNIT_LABELS } from './settingsSyncTypes';
 
@@ -40,29 +38,23 @@ export type SpeciesStandardsSectionProps = Pick<
   | 'currencyCode'
   | 'defaultGenerations'
   | 'defaultSpecies'
-  | 'enableJudgeNotebook'
   | 'includePhotoOnPedigree'
-  | 'setShowShowBreederTerms'
-  | 'showShowBreederTerms'
   | 'pinnedLandingSpecies'
   | 'preferredUnit'
   | 'setCurrencyCode'
   | 'setDefaultGenerations'
   | 'setDefaultSpecies'
-  | 'setEnableJudgeNotebook'
   | 'setIncludePhotoOnPedigree'
   | 'setPinnedLandingSpecies'
   | 'setPreferredUnit'
   | 'setShowCustomSpeciesModal'
-  | 'setShowHomeSummaryGrid'
-  | 'showHomeSummaryGrid'
   | 'speciesProfiles'
   | 'subunitOpen'
   | 'toggleSubunit'
 >;
 
 export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
-  const { baseId, currencyCode, defaultGenerations, defaultSpecies, enableJudgeNotebook, includePhotoOnPedigree, pinnedLandingSpecies, preferredUnit, setCurrencyCode, setDefaultGenerations, setDefaultSpecies, setEnableJudgeNotebook, setIncludePhotoOnPedigree, setPinnedLandingSpecies, setPreferredUnit, setShowCustomSpeciesModal, setShowHomeSummaryGrid, setShowShowBreederTerms, showHomeSummaryGrid, showShowBreederTerms, speciesProfiles, subunitOpen, toggleSubunit } = props;
+  const { baseId, currencyCode, defaultGenerations, defaultSpecies, includePhotoOnPedigree, pinnedLandingSpecies, preferredUnit, setCurrencyCode, setDefaultGenerations, setDefaultSpecies, setIncludePhotoOnPedigree, setPinnedLandingSpecies, setPreferredUnit, setShowCustomSpeciesModal, speciesProfiles, subunitOpen, toggleSubunit } = props;
 
   return (
     <>
@@ -85,7 +77,7 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
                       className="font-display text-lg font-bold text-[var(--workspace-ink)] flex items-center gap-2"
                     >
                       <Sparkles className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-                      <span>Species, Workspace &amp; Pedigree Standards</span>
+                      <span>Species &amp; Pedigree Standards</span>
                     </h2>
                     <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                       {defaultSpecies} · {WEIGHT_UNIT_LABELS[preferredUnit]} · {currencyCode} ·{' '}
@@ -93,7 +85,7 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
                     </span>
                   </div>
                   <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
-                    Primary species, startup landing, view options, weight units, currency, and chart depth
+                    Primary species, startup landing page, weight units, currency, and pedigree depth
                   </p>
                 </div>
                 <span className="inline-flex items-center shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-1">
@@ -110,12 +102,9 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
                   id={`${baseId}-panel-species_standards`}
                   className="space-y-5 pt-4 border-t border-[var(--workspace-border)]"
                 >
-                  {/* Subsection A: Species & Startup Workspace */}
+                  {/* Flat species and startup settings */}
                   <div className="space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--workspace-muted)]">
-                        Species &amp; Startup Workspace
-                      </h3>
+                    <div className="flex flex-wrap items-center justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => setShowCustomSpeciesModal(true)}
@@ -161,10 +150,10 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
                           onChange={(e) => setPinnedLandingSpecies(e.target.value)}
                           className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
                         >
-                          <option value="">All-Species Workspace Home Page (Summary Cards)</option>
+                          <option value="">All-Species Home Page (Summary Cards)</option>
                           {speciesProfiles.map((sp) => (
                             <option key={sp.id} value={sp.name}>
-                              Open Directly Inside {sp.name} Workspace Hub
+                              Open Directly Inside {sp.name} Hub
                             </option>
                           ))}
                         </select>
@@ -186,35 +175,6 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
                           </span>
                         ))}
                       </div>
-                    </div>
-
-                    {/* Workspace View Options */}
-                    <div className="space-y-2.5 text-xs">
-                      <label className="flex items-center gap-2.5 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={showHomeSummaryGrid}
-                          onChange={(e) => setShowHomeSummaryGrid(e.target.checked)}
-                          className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
-                        />
-                        <span className="text-[var(--workspace-ink)]">
-                          Show condensed 4-square summary strip on Home and Species pages
-                        </span>
-                      </label>
-
-                      {isAppRouteEnabled('judge') && (
-                        <label className="flex items-center gap-2.5 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={enableJudgeNotebook}
-                            onChange={(e) => setEnableJudgeNotebook(e.target.checked)}
-                            className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
-                          />
-                          <span className="text-[var(--workspace-ink)]">
-                            Enable The Judge&apos;s Notebook (show judge bids, contracts, club directory &amp; travel expenses module)
-                          </span>
-                        </label>
-                      )}
                     </div>
                   </div>
 
@@ -319,27 +279,6 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
                       </label>
                     </div>
 
-                    {/* Developer: hide the show-breeder words a pet keeper does not use. */}
-                    <div className="pt-2 border-t border-[var(--workspace-border)] text-xs space-y-1">
-                      <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
-                        Developer
-                      </div>
-                      <label className="flex items-center gap-2.5 cursor-pointer flex-wrap">
-                        <input
-                          type="checkbox"
-                          checked={showShowBreederTerms !== false}
-                          onChange={(e) => setShowShowBreederTerms(e.target.checked)}
-                          className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
-                        />
-                        <span className="text-[var(--workspace-ink)]">
-                          Show show-breeder terms (ARBA)
-                        </span>
-                      </label>
-                      <p className="text-[11px] text-[var(--workspace-muted)]">
-                        Off hides the inbreeding percentage, its band and the registration-blocker banner.
-                        The animal page still explains inbreeding in plain words.
-                      </p>
-                    </div>
                   </div>
                 </div>
               )}

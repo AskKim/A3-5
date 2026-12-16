@@ -10,6 +10,9 @@
  */
 
 import { FileText, Loader2, RefreshCw, Search, Trash2, X } from 'lucide-react';
+import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
+import { ModuleOwned } from '../ModuleOwned';
+import { listBreedingLitterKits } from '../../domain/animalConflicts';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import {
   BREEDING_STATUSES,
@@ -23,10 +26,13 @@ import type { BreedingBindings } from './useBreedingBindings';
 
 export type BreedingLedgerSectionProps = Pick<
   BreedingBindings,
+  | 'addWeanedKitsToHerd'
+  | 'animals'
   | 'bredDateIso'
   | 'breedingVirtual'
   | 'breedings'
   | 'filteredBreedings'
+  | 'kindlingKitsResultByBreedingId'
   | 'ledgerQuery'
   | 'ledgerStatusFilter'
   | 'notes'
@@ -44,11 +50,13 @@ export type BreedingLedgerSectionProps = Pick<
   | 'speciesProfile'
   | 'stalePostBirthByBreedingId'
   | 'status'
+  | 'weanedKitBusyId'
+  | 'weanedKitsResultByBreedingId'
   | 'windowedBreedings'
->;
+> & { onGoToHerd?: () => void };
 
 export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
-  const { bredDateIso, breedingVirtual, breedings, filteredBreedings, ledgerQuery, ledgerStatusFilter, notes, onDeleteBreeding, onRecalculatePostBirthTasks, openOutcomeModal, pendingDeleteBreedingId, recalcTasksLock, resolvedCurrency, serviceFeeDirection, setBreedingCertPreview, setLedgerQuery, setLedgerStatusFilter, setPendingDeleteBreedingId, speciesProfile, stalePostBirthByBreedingId, status, windowedBreedings } = props;
+  const { addWeanedKitsToHerd, animals, bredDateIso, breedingVirtual, breedings, filteredBreedings, kindlingKitsResultByBreedingId, ledgerQuery, ledgerStatusFilter, notes, onDeleteBreeding, onGoToHerd, onRecalculatePostBirthTasks, openOutcomeModal, pendingDeleteBreedingId, recalcTasksLock, resolvedCurrency, serviceFeeDirection, setBreedingCertPreview, setLedgerQuery, setLedgerStatusFilter, setPendingDeleteBreedingId, speciesProfile, stalePostBirthByBreedingId, status, weanedKitBusyId, weanedKitsResultByBreedingId, windowedBreedings } = props;
   return (
     <>
     {/* Species Breeding & Litter History Ledger */}
@@ -141,6 +149,11 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
             <div className="divide-y divide-[var(--workspace-border)]">
               {windowedBreedings.map((b, localIdx) => {
                 const rowIndex = breedingVirtual.windowRange.startIndex + localIdx;
+                const existingKits = listBreedingLitterKits(b, animals);
+                const weanedTarget = Math.min(16, Math.max(0, Math.round(b.weanedCount || 0)));
+                const missingKits = Math.max(0, weanedTarget - existingKits.length);
+                const weanedResult = weanedKitsResultByBreedingId[b.id];
+                const kindlingResult = kindlingKitsResultByBreedingId[b.id];
                 return (
                   <div
                     key={b.id}
@@ -162,32 +175,105 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                         {b.ultrasoundResult
                           ? ` · Scan: ${b.ultrasoundResult}${b.ultrasoundFetalCount ? ` (${b.ultrasoundFetalCount})` : ''}`
                           : ''}
+                        {b.palpationResult
+                          ? ` · Palpation: ${b.palpationResult}${
+                              b.palpationDateIso ? ` (${formatReadableDate(b.palpationDateIso)})` : ''
+                            }`
+                          : ''}
                         {b.actualBirthDateIso
                           ? ` · ${speciesProfile.birthEventLabel}: ${formatReadableDate(b.actualBirthDateIso)}`
                           : ''}
-                        {b.liveCount > 0 || b.stillbornCount > 0
+                        {b.liveCount > 0 ||
+                        b.stillbornCount > 0 ||
+                        b.weanedCount > 0 ||
+                        Boolean(b.weanedDateIso)
                           ? ` · ${b.liveCount} live / ${b.stillbornCount} stillborn / ${b.weanedCount} weaned`
                           : ''}
-                        {(b.serviceFeeCents ?? 0) > 0 &&
-                        b.serviceFeeDirection &&
-                        b.serviceFeeDirection !== 'none'
-                          ? ` · Fee ${b.serviceFeeDirection}: ${formatCurrencyCents(b.serviceFeeCents, resolvedCurrency)}`
+                        {existingKits.length > 0
+                          ? ` · ${existingKits.length} kit${existingKits.length === 1 ? '' : 's'} in the herd`
                           : ''}
+                        {b.weanedDateIso
+                          ? ` · Weaned ${formatReadableDate(b.weanedDateIso)}`
+                          : ''}
+                        <ModuleOwned moduleId="economics" label="Stud / Service Fee">
+                          {(b.serviceFeeCents ?? 0) > 0 &&
+                          b.serviceFeeDirection &&
+                          b.serviceFeeDirection !== 'none'
+                            ? ` · Fee ${b.serviceFeeDirection}: ${formatCurrencyCents(b.serviceFeeCents, resolvedCurrency)}`
+                            : ''}
+                        </ModuleOwned>
                       </div>
                       {b.notes && <div className="text-xs text-[var(--workspace-muted)]">{b.notes}</div>}
+                      {kindlingResult && (
+                        <div
+                          role="status"
+                          className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-sage)]/50 bg-[var(--workspace-sage-tint)] px-3 py-2 text-xs text-[var(--workspace-ink)]"
+                        >
+                          <span>
+                            Added {kindlingResult.added} kit
+                            {kindlingResult.added === 1 ? '' : 's'} to the herd.
+                          </span>
+                          {onGoToHerd && (
+                            <button
+                              type="button"
+                              onClick={onGoToHerd}
+                              className="min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-surface)] text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 whitespace-nowrap"
+                            >
+                              Go to the Herd page
+                            </button>
+                          )}
+                        </div>
+                      )}
+                      {b.weanedCount > 0 && (
+                        <div className="space-y-2 pt-1">
+                          {existingKits.length > 0 && (
+                            <div className="text-[11px] text-[var(--workspace-muted)]">
+                              {existingKits.length} kit record{existingKits.length === 1 ? '' : 's'}{' '}
+                              already in the herd
+                              {existingKits.length > weanedTarget
+                                ? ' — kept, nothing deleted'
+                                : ''}
+                              .
+                            </div>
+                          )}
+                          {missingKits > 0 && (
+                            <button
+                              type="button"
+                              disabled={weanedKitBusyId === b.id}
+                              onClick={() => void addWeanedKitsToHerd(b)}
+                              className="min-h-[44px] max-w-full px-3.5 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
+                            >
+                              {weanedKitBusyId === b.id && (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                              )}
+                              Add weaned kits to the herd
+                            </button>
+                          )}
+                          {weanedResult && (
+                            <div
+                              role="status"
+                              className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-sage)]/50 bg-[var(--workspace-sage-tint)] px-3 py-2 text-xs text-[var(--workspace-ink)]"
+                            >
+                              <span>
+                                Added {weanedResult.added} weaned kit
+                                {weanedResult.added === 1 ? '' : 's'} to the herd.
+                              </span>
+                              {onGoToHerd && (
+                                <button
+                                  type="button"
+                                  onClick={onGoToHerd}
+                                  className="min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-surface)] text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 whitespace-nowrap"
+                                >
+                                  Go to the Herd page
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 max-w-full">
-                      {pendingDeleteBreedingId === b.id && (
-                        <p
-                          role="alert"
-                          className="basis-full sm:basis-auto sm:max-w-[280px] text-[11px] text-[var(--workspace-danger)] font-medium leading-snug"
-                        >
-                          Delete the pairing of {b.damName} and {b.sireName} bred{' '}
-                          {formatReadableDate(b.bredDateIso)}? Its linked post-birth chores are removed
-                          too. This cannot be undone.
-                        </p>
-                      )}
                       {onRecalculatePostBirthTasks &&
                         (stalePostBirthByBreedingId.get(b.id) ?? 0) > 0 && (
                           <button
@@ -227,34 +313,27 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                         <FileText className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                         Breeding Cert
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (pendingDeleteBreedingId === b.id) {
+                      {pendingDeleteBreedingId === b.id ? (
+                        <ConfirmDeletePrompt
+                          message={`Delete the pairing of ${b.damName} and ${b.sireName} bred ${formatReadableDate(b.bredDateIso)}? Its linked post-birth chores are removed too. This cannot be undone.`}
+                          onConfirm={() => {
+                            if (pendingDeleteBreedingId !== b.id) return;
                             setPendingDeleteBreedingId(null);
                             onDeleteBreeding(b.id);
-                            return;
-                          }
-                          setPendingDeleteBreedingId(b.id);
-                        }}
-                        aria-label={
-                          pendingDeleteBreedingId === b.id
-                            ? 'Confirm delete breeding record'
-                            : 'Delete breeding record'
-                        }
-                        title={
-                          pendingDeleteBreedingId === b.id
-                            ? 'Press again to delete this breeding record'
-                            : 'Delete breeding record'
-                        }
-                        className={`min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] px-2 rounded-lg flex items-center justify-center ${
-                          pendingDeleteBreedingId === b.id
-                            ? 'text-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] text-[10px] font-semibold'
-                            : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)]'
-                        }`}
-                      >
-                        {pendingDeleteBreedingId === b.id ? 'Confirm' : <Trash2 className="w-4 h-4" />}
-                      </button>
+                          }}
+                          onCancel={() => setPendingDeleteBreedingId(null)}
+                        />
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setPendingDeleteBreedingId(b.id)}
+                          aria-label="Delete breeding record"
+                          title="Delete breeding record"
+                          className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] px-2 rounded-lg flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)]"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 );

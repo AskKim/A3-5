@@ -11,10 +11,10 @@
  * review path runs without a file picker.
  */
 import { useState } from 'react';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CalendarImportModal, type CalendarImportApplyRow } from '../CalendarImportModal';
-import { createEmptyAnimal, type SpeciesProfile } from '../../domain/models';
+import { createEmptyAnimal, type SpeciesProfile, type WorkspaceTask } from '../../domain/models';
 import { makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 
 const profiles: SpeciesProfile[] = [makeSpeciesProfile('Rabbit')];
@@ -326,6 +326,124 @@ describe('CalendarImportModal', () => {
     fireEvent.click(screen.getByLabelText(/Show every calendar entry/));
     expect(document.body.textContent).toContain('T057 - Kindled (Jake)');
     expect(document.body.textContent).toContain('Dasey');
+  });
+
+  it('defaults to 4 months back and 3 months ahead, shows the left-out count, and leaves outside and no-date entries out', () => {
+    render(
+      <CalendarImportModal
+        open
+        onClose={vi.fn()}
+        speciesProfiles={profiles}
+        animals={animals}
+        settings={settings}
+        todayIso="2026-12-16"
+        initialEvents={[
+          { id: 'before', summary: 'RAB - bred Copper Creek Buck x Daisy', dateIso: '2026-08-15' },
+          { id: 'from-edge', summary: 'RAB - bred Copper Creek Buck x Daisy', dateIso: '2026-08-16' },
+          { id: 'to-edge', summary: 'RAB - bred Copper Creek Buck x Daisy', dateIso: '2027-03-16' },
+          { id: 'after', summary: 'RAB - bred Copper Creek Buck x Daisy', dateIso: '2027-03-17' },
+          { id: 'no-date', summary: 'RAB - bred Copper Creek Buck x Daisy', dateIso: '' },
+        ]}
+      />
+    );
+    expect((screen.getByLabelText('From date') as HTMLInputElement).value).toBe('2026-08-16');
+    expect((screen.getByLabelText('To date') as HTMLInputElement).value).toBe('2027-03-16');
+    expect(document.body.textContent).toContain('The date window left out 3 entries.');
+    expect(document.body.textContent).toContain('2 entries');
+    fireEvent.click(screen.getByLabelText(/Show every calendar entry/));
+    expect(document.querySelectorAll('[aria-label^="Decision for"]').length).toBe(2);
+  });
+
+  it('offers a wider 12-month back / 3-month ahead preset and free dates', () => {
+    render(
+      <CalendarImportModal
+        open
+        onClose={vi.fn()}
+        speciesProfiles={profiles}
+        animals={animals}
+        settings={settings}
+        todayIso="2026-12-16"
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Wider: 12 months back, 3 months ahead/ }));
+    expect((screen.getByLabelText('From date') as HTMLInputElement).value).toBe('2025-12-16');
+    expect((screen.getByLabelText('To date') as HTMLInputElement).value).toBe('2027-03-16');
+    fireEvent.change(screen.getByLabelText('From date'), { target: { value: '2026-01-02' } });
+    expect((screen.getByLabelText('From date') as HTMLInputElement).value).toBe('2026-01-02');
+  });
+
+  it('asks with the count and clears every open outdated task from the review, imported or not', async () => {
+    const onDeleteTask = vi.fn(async (_taskId: string) => undefined);
+    const baseTask = (overrides: Partial<WorkspaceTask> & Pick<WorkspaceTask, 'id'>): WorkspaceTask => ({
+      species: 'Rabbit',
+      title: 'Scrub water bottles',
+      category: 'Care',
+      priority: 'Normal',
+      dueDateIso: '2026-12-01',
+      linkedAnimalId: '',
+      linkedAnimalName: '',
+      linkedBreedingId: '',
+      completed: false,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+      ...overrides,
+    });
+    render(
+      <CalendarImportModal
+        open
+        onClose={vi.fn()}
+        speciesProfiles={profiles}
+        animals={animals}
+        settings={settings}
+        todayIso="2026-12-16"
+        tasks={[
+          baseTask({ id: 'outdated-imported', dueDateIso: '2026-08-01', linkedBreedingId: 'b1' }),
+          baseTask({ id: 'outdated-manual', dueDateIso: '2026-12-15' }),
+          baseTask({ id: 'outdated-done', dueDateIso: '2026-11-01', completed: true }),
+          baseTask({ id: 'due-today', dueDateIso: '2026-12-16' }),
+          baseTask({ id: 'future', dueDateIso: '2026-12-17' }),
+        ]}
+        onDeleteTask={onDeleteTask}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Clear outdated tasks' }));
+    expect(document.body.textContent).toContain('Clear 2 outdated tasks? They will be deleted.');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear 2 tasks' }));
+    await waitFor(() => expect(onDeleteTask).toHaveBeenCalledTimes(2));
+    expect(onDeleteTask.mock.calls.map((call) => call[0]).sort()).toEqual([
+      'outdated-imported',
+      'outdated-manual',
+    ]);
+  });
+
+  it('gives the picker a real Choose calendar file button', async () => {
+    render(<Harness />);
+    openFromTheButton();
+    await screen.findByRole('dialog');
+    expect(screen.getByRole('button', { name: 'Choose calendar file' })).toBeTruthy();
+  });
+
+  it('shows a busy line from the moment a file is picked until the review shows', async () => {
+    render(<Harness />);
+    openFromTheButton();
+    await screen.findByRole('dialog');
+    let resolveText: ((text: string) => void) | undefined;
+    const file = new File([''], 'long-export.ics', { type: 'text/calendar' });
+    Object.defineProperty(file, 'text', {
+      value: () =>
+        new Promise<string>((resolve) => {
+          resolveText = resolve;
+        }),
+    });
+    const input = screen.getByLabelText(/Calendar file \(\.ics\)/) as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [file] } });
+    expect(screen.getByText(/Reading long-export\.ics/)).toBeTruthy();
+    expect(screen.queryByText(/no calendar entries/)).toBeNull();
+    await act(async () => {
+      resolveText?.(ICS);
+    });
+    await waitFor(() => expect(document.body.textContent).toContain('3 entries'));
+    expect(screen.queryByText(/Reading long-export\.ics/)).toBeNull();
   });
 
   it('says a file that is not a calendar could not be read, instead of going blank', async () => {

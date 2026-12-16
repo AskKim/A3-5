@@ -499,6 +499,18 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
     expect(pdfText).toContain('/Count 2');
     expect(pdfText).toContain('Sheet 1 of 2');
     expect(pdfText).toContain('Sheet 2 of 2');
+    // PRINT-SHEET-HEADER-1: both sheets carry the same full subject header block.
+    expect(pdfText.match(/Name: Gen 0 Animal 1/g)).toHaveLength(2);
+    expect(pdfText.match(/Tattoo\/ID:/g)).toHaveLength(2);
+    expect(pdfText.match(/Breed & Variety:/g)).toHaveLength(2);
+    expect(pdfText.match(/DOB:/g)).toHaveLength(2);
+    expect(pdfText.match(/Weight:/g)).toHaveLength(2);
+    // The two-page warning sits in the header, before the sheet label.
+    expect(pdfText).toContain('This pedigree is 2 pages. You need both pages.');
+    expect(pdfText).toContain('the other half of this pedigree.');
+    expect(pdfText.indexOf('This pedigree is 2 pages. You need both pages.')).toBeLessThan(
+      pdfText.indexOf('Sheet 1 of 2')
+    );
     expect(pdfText).not.toContain('...');
     // The long name wraps onto a second line, so every word is present rather than one string.
     for (const word of 'Whispering Pines Meadowlark Grandsire of the Seventh Hour'.split(' ')) {
@@ -515,6 +527,35 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
           name.split(' ').every((word) => pdfText.includes(word))
       )
     ).toBe(true);
+  });
+
+  it('keeps a one-sheet pedigree free of any two-page warning', () => {
+    const profiles = [makeSpeciesProfile('Rabbit')];
+    const settings = makeSettings({ workspaceName: 'Three Gen', defaultGenerations: 3 });
+    const sire = makeAnimal('three-sire', { name: 'Three Sire', sex: 'Male' });
+    const dam = makeAnimal('three-dam', { name: 'Three Dam', sex: 'Female' });
+    const subject = makeAnimal('three-subject', {
+      name: 'Three Subject',
+      sex: 'Female',
+      sireId: sire.id,
+      damId: dam.id,
+    });
+    const pdfText = bytesToLatin1(
+      buildPedigreePdfBytes({
+        subject,
+        allAnimals: [subject, sire, dam],
+        speciesProfiles: profiles,
+        settings,
+        generations: 3,
+        printOptions: { orientation: 'landscape' },
+      })
+    );
+    expect(pdfText).toContain('/Count 1');
+    expect(pdfText).not.toContain('This pedigree is');
+    expect(pdfText).not.toContain('You need both pages');
+    expect(pdfText).not.toContain('the other half of this pedigree');
+    expect(pdfText).not.toContain('Page 1/1');
+    expect(pdfText.match(/Name: Three Subject/g)).toHaveLength(1);
   });
 
   it('prints the breeding certificate as the two-box certificate, not a flat list of labels', () => {

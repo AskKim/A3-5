@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: The leftover arms of the importer layer: the show and ancestor line parsers,
- * the merge of two previews from one mixed drop, the OCR weight and slot parsers, the Evans chart
- * reader and the HerdBoss pass helpers (lookup tokens, cages, synthesized ancestors, image routing,
+ * the merge of two previews from one mixed drop, the OCR weight and slot parsers and the HerdBoss
+ * pass helpers (lookup tokens, cages, synthesized ancestors, image routing,
  * cages/weights/treatments/breedings/notes/shows tables).
  * PART 2 — FOR AI / DEVELOPERS:
  *
@@ -34,7 +34,6 @@ import {
   buildPlatformImportPreviewFromOcrDrafts,
   parsePedigreeOcrResult,
 } from '../importers/pedigreeOcrLayoutAndPreview';
-import { EvansPedigreeImporter } from '../importers/evansPedigreeImporter';
 import { HerdBossImporter } from '../importers/herdBossImporter';
 import { prepareHerdBossImport } from '../importers/herdBossRunState';
 import type { PlatformImportPreview } from '../importers/importerTypes';
@@ -428,44 +427,6 @@ describe('OCR page parsing and draft preview', () => {
   });
 });
 
-describe('Evans chart importer', () => {
-  const chart = (body: string) =>
-    `<html><head><title>Pedigree</title></head><body>${body}</body></html>`;
-
-  it('reads a chart with its subject and both parents', () => {
-    const preview = EvansPedigreeImporter.parse(
-      [
-        {
-          fileName: 'copper.htm',
-          bytes: strToU8(
-            chart(
-              '<div>Name: Copper</div><div>Ear Tag: OR-101</div><div>Sex: Doe</div>' +
-                '<table><tr><td rowspan="2">Name: Copper<br>Ear Tag: OR-101<br>Sex: Doe</td>' +
-                '<td>Name: Oak King<br>Ear Tag: OK-1</td></tr>' +
-                '<tr><td>Name: Valley Queen<br>Ear Tag: VQ-1</td></tr></table>'
-            )
-          ),
-        },
-      ],
-      makeEmptySnapshot(),
-      { fallbackSpeciesName: 'Rabbit' }
-    );
-    expect(preview.animals.length).toBeGreaterThanOrEqual(1);
-    expect(preview.animals.some((animal) => animal.name === 'Copper')).toBe(true);
-    expect(preview.diagnostics.some((d) => d.entryPath === 'copper.htm')).toBe(true);
-  });
-
-  it('warns and imports nothing from a file that is not a chart', () => {
-    const preview = EvansPedigreeImporter.parse(
-      [{ fileName: 'notes.txt', bytes: strToU8('just a note') }],
-      makeEmptySnapshot(),
-      { fallbackSpeciesName: 'Rabbit' }
-    );
-    expect(preview.animals).toHaveLength(0);
-    expect(preview.warnings.length).toBeGreaterThan(0);
-  });
-});
-
 describe('HerdBoss passes', () => {
   // Each row is written from its cells so the count matches the header exactly: a row that carries
   // more cells than the header is now refused by line (IMP-624), and this fixture was two cells over.
@@ -553,7 +514,7 @@ describe('HerdBoss passes', () => {
     const first = state.resolveOrCreateAncestor('Rabbit', 'OR-900', 'Male', 'New Zealand', 'x');
     const second = state.resolveOrCreateAncestor('Rabbit', 'OR-900', 'Male', 'New Zealand', 'x');
     expect(first).toBe(second);
-    expect(state.animalsById.get(first)?.archived).toBe(true);
+    expect(state.animalsById.get(first)?.archived).toBe(false);
   });
 
   it('routes a photo reference by exact path, suffix, base name and animal hint', () => {

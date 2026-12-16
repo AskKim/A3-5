@@ -1,0 +1,85 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Pins the terracotta button, badge and placeholder contrast so a later colour edit cannot drop them below 4.5:1.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * The sample-data chooser reading measured white on the terracotta button at 3.12:1 and the default
+ * placeholder on the dark field at 4.48:1. The tap-target and contrast pass of 2026-12-15 measured
+ * the 10 px terracotta badges (+ / 1 / Leg / Not recommended) at 4.47:1 on their tint. These tokens
+ * are the fixed surfaces behind those controls; this test checks both themes through the same
+ * resolver the app uses at runtime.
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { computeRelativeLuminance } from '@engine/primitives/themeColor';
+import { resolveThemeCssVariables } from '../themePalette';
+
+function contrastRatio(a: string, b: string): number {
+  const [lighter, darker] = [computeRelativeLuminance(a), computeRelativeLuminance(b)].sort(
+    (x, y) => y - x
+  );
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+describe('theme contrast pins', () => {
+  it('keeps white button text and icons on terracotta at 4.5:1 or more in both themes', () => {
+    const light = resolveThemeCssVariables('light');
+    const dark = resolveThemeCssVariables('dark');
+
+    expect(light['--workspace-terracotta-button']).toBe('#8C3F20');
+    expect(dark['--workspace-terracotta-button']).toBe('#AA6548');
+    expect(contrastRatio('#FFFFFF', light['--workspace-terracotta-button'])).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio('#FFFFFF', dark['--workspace-terracotta-button'])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('keeps placeholder text at 4.5:1 or more on surface and canvas in both themes', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const vars = resolveThemeCssVariables(mode);
+      const placeholder = vars['--workspace-placeholder'];
+      expect(placeholder).toBe(mode === 'light' ? '#6F6962' : '#84887F');
+      expect(contrastRatio(placeholder, vars['--workspace-surface'])).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(placeholder, vars['--workspace-canvas'])).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('keeps the terracotta badges (+ / 1 / Leg / Not recommended) at 4.5:1 or more on their tint in both themes', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const vars = resolveThemeCssVariables(mode);
+      expect(vars['--workspace-terracotta']).toBe(mode === 'light' ? '#8C3F20' : '#C88265');
+      expect(vars['--workspace-terracotta-tint']).toBe(mode === 'light' ? '#E8D8CB' : '#392919');
+      expect(
+        contrastRatio(vars['--workspace-terracotta'], vars['--workspace-terracotta-tint'])
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('routes the + / 1 / Leg and Not recommended badges through the pinned terracotta pair', () => {
+    const animalRecord = fs.readFileSync(path.resolve('src/components/herd/AnimalProfileView.tsx'), 'utf8');
+    expect(animalRecord).toContain(
+      'bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] font-mono font-semibold text-[10px]'
+    );
+    expect(animalRecord).toContain('+{entry.result!.legsEarned} Leg');
+    const hubBackup = fs.readFileSync(path.resolve('src/components/hub/HubBackupPanel.tsx'), 'utf8');
+    expect(hubBackup).toContain(
+      'bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] border border-[var(--workspace-terracotta)]/50'
+    );
+    expect(hubBackup).toContain('Not recommended');
+  });
+
+  it('routes the named buttons and default placeholders through the pinned tokens', () => {
+    const css = fs.readFileSync(path.resolve('src/index.css'), 'utf8');
+    expect(css).toMatch(/input::placeholder,[\s\S]*?color:\s*var\(--workspace-placeholder\)/);
+    for (const file of [
+      'src/components/SampleDataNotice.tsx',
+      'src/components/settings-sync/SettingsOverviewPanel.tsx',
+    ]) {
+      const source = fs.readFileSync(path.resolve(file), 'utf8');
+      expect(source).toContain('bg-[var(--workspace-terracotta-button)] text-white');
+      expect(source).not.toContain('bg-[var(--workspace-terracotta)] text-white');
+    }
+  });
+});

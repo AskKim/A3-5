@@ -265,6 +265,7 @@ export function AnimalEditorModal({
   // because a record typed from a scale that reads kilograms should not need a Settings trip first.
   const [weightUnit, setWeightUnit] = useState<WeightUnit>(preferredUnit);
   const weightMeta = getWeightInputMeta(weightUnit);
+  const showsEnabled = isAppRouteEnabled('shows');
   const idLabels = getSpeciesIdentifierLabels(speciesProfile.name);
   const resolvedCurrency = normalizeCurrencyCode(currencyCode, 'USD');
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -404,20 +405,24 @@ export function AnimalEditorModal({
   const dialogRef = useAccessibleDialog({ isOpen: true, onClose: requestClose });
 
   const handleSelectModalPhotos = async (files: FileList | null) => {
-    if (!files || files.length === 0) return;
+    // The file input clears its live FileList right after this call, so keep the chosen files
+    // before the first await; otherwise the next loop pass reads `undefined.name`.
+    const selectedFiles = Array.from(files ?? []).filter((file): file is File => Boolean(file));
+    if (selectedFiles.length === 0) return;
     setIsOptimizingPhotos(true);
     setPhotoError(null);
     try {
       const next: OptimizedImagePayload[] = [];
       const failures: string[] = [];
-      const countToProcess = Math.min(files.length, MAX_PHOTO_BATCH_COUNT);
-      if (files.length > MAX_PHOTO_BATCH_COUNT) {
+      const countToProcess = Math.min(selectedFiles.length, MAX_PHOTO_BATCH_COUNT);
+      if (selectedFiles.length > MAX_PHOTO_BATCH_COUNT) {
         failures.push(
-          `Selected ${files.length} photos; processing the first ${MAX_PHOTO_BATCH_COUNT} per batch.`
+          `Selected ${selectedFiles.length} photos; processing the first ${MAX_PHOTO_BATCH_COUNT} per batch.`
         );
       }
       for (let i = 0; i < countToProcess; i++) {
-        const file = files[i];
+        const file = selectedFiles[i];
+        if (!file) continue;
         const sizeCheck = validateUploadFileSize(
           file.name,
           file.size,
@@ -444,6 +449,13 @@ export function AnimalEditorModal({
       if (failures.length > 0) {
         setPhotoError(failures[0]);
       }
+    } catch (err) {
+      // Shown beside the photo controls; the animal stays open for another try.
+      setPhotoError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Could not prepare the selected photos. Try again.'
+      );
     } finally {
       setIsOptimizingPhotos(false);
     }
@@ -1283,7 +1295,7 @@ export function AnimalEditorModal({
               </div>
             </div>
 
-            {(isAppRouteEnabled('shows') || isAppRouteEnabled('e-legs')) && (
+            {showsEnabled && (
               <div>
                 <label
                   htmlFor={`${baseId}-legs`}
@@ -1401,6 +1413,7 @@ export function AnimalEditorModal({
                 className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
               />
             </div>
+            {showsEnabled && (
             <div>
               <label
                 htmlFor={`${baseId}-gc`}
@@ -1430,6 +1443,7 @@ export function AnimalEditorModal({
                 </p>
               )}
             </div>
+            )}
             <div>
               <label
                 htmlFor={`${baseId}-breeder`}
@@ -1655,7 +1669,10 @@ export function AnimalEditorModal({
 
           </DialogScrollBody>
 
-          <div className="shrink-0 border-t border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-6 py-4">
+          <div
+            data-dialog-footer=""
+            className="shrink-0 border-t border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-6 py-4"
+          >
             <div className="flex flex-wrap items-center justify-between gap-3">
             {isEditing && onDelete ? (
               confirmDelete && initialAnimal ? (

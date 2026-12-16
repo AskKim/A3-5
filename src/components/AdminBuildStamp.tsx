@@ -18,11 +18,17 @@
  *   would call a fresh build stale whenever that chunk's hash changed.
  * - The deployed build comes from `/build.json`, which `buildManifestPlugin()` in `vite.config.ts`
  *   writes on every production build with the entry file name it actually emitted.
- * - The two are compared over the network with `cache: 'no-store'`. `build.json` is deliberately
- *   outside the Workbox precache glob, so unlike `index.html` it cannot be answered from the
- *   installed service worker's cache — a cached answer would make a stale copy claim to be current.
- * - A manifest with no entry is never called "current": the copy is not compared, and the stamp says
- *   so. Claiming current without a comparison is how an old copy talks about itself.
+ * - The two are compared over the network with `cache: 'no-store'` and a one-time query string on
+ *   every check, so neither the installed worker nor the browser cache can answer with an older
+ *   copy of `build.json` (UPDATE-CHECK-STALE-1). `build.json` is outside the Workbox precache glob,
+ *   and `src/sw.ts` answers it from the network only.
+ * - Both the commit and the entry chunk are compared. Many fixes change a lazy chunk without
+ *   changing the entry file name; comparing only the entry let a newer deploy read as current.
+ * - A manifest with no entry or commit, a failed or blocked request, or a running commit the reader
+ *   cannot know all settle as `could-not-check` and show "Could not check". Claiming current without
+ *   a comparison is how an old copy talks about itself.
+ * - The Reload action clears the old worker and caches and opens a fresh address, so the deployed
+ *   build id and build time load into the panel after the reload.
  *
  * Dev server, where there is no build to report: `/build.json` is 404 by design (the manifest
  * plugin only emits it on a production build), so there is no manifest to compare and no entry
@@ -31,19 +37,23 @@
  * The reference beside it is the dev module path (`/src/main.tsx`), which `buildReference` renders
  * as `dev`, so the line never prints a path that looks like a build id.
  *
- * States: `current` (same entry file as the server's manifest), `outdated` (a different entry file
- * is deployed, so a reload will pick up a newer copy), `uncomparable` (a manifest without an entry),
- * `dev` (no manifest on a dev server, by design), `unknown` (no manifest and not a dev server),
- * `checking` (the request is in flight).
+ * States: `current` (running commit and entry match the server's manifest), `outdated` (a different
+ * commit or entry is deployed, so a reload applies a newer build), `could-not-check` (no fresh
+ * answer from the deploy), `dev` (no manifest on a dev server, by design), `checking` (request in
+ * flight).
  */
 
 import { AlertTriangle, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { isAppRouteEnabled, PEDIGREE_APP_CONFIG } from '../app/ModuleHider';
+import { CLOCK_DRIFT_WARNING_THRESHOLD_MS, recordServerDateHeaderSkew } from '../app/ports/storageProtection';
+import { withFreshReloadMarker } from '../utils/freshShellReload';
 
-type BuildState = 'checking' | 'current' | 'outdated' | 'uncomparable' | 'unknown' | 'dev';
+type BuildState = 'checking' | 'current' | 'outdated' | 'could-not-check' | 'dev';
 
-interface BuildManifest {
+export type BuildCheckResult = 'current' | 'outdated' | 'could-not-check' | 'dev';
+
+export interface BuildManifest {
   readonly entry?: unknown;
   readonly builtAt?: unknown;
   /** The commit the served copy came from — the dev server answers with one too. */
@@ -52,8 +62,51 @@ interface BuildManifest {
   readonly dev?: unknown;
 }
 
-/** The commit compiled into this bundle, used whenever `/build.json` cannot be read. */
-const COMPILED_COMMIT = import.meta.env.VITE_BUILD_COMMIT || 'unknown';
+/** The commit compiled into this bundle, read at check time so tests can drive it. */
+export function runningBuildCommit(): string {
+  const stamped = import.meta.env.VITE_BUILD_COMMIT;
+  return typeof stamped === 'string' && stamped.trim().length > 0 ? stamped.trim() : 'unknown';
+}
+
+function baseName(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  return (value.trim().split('/').pop() ?? '').split('?')[0];
+}
+
+/**
+ * Compares the deployed manifest with the running copy. Both the commit and the entry chunk must
+ * match and be known before the copy may say `current`; a missing field, an unknown running commit
+ * or a manifest that cannot be read is `could-not-check`, never a guess.
+ */
+export function compareBuildManifest(
+  manifest: BuildManifest | null | undefined,
+  running: { entry: string; commit: string }
+): BuildCheckResult {
+  if (!manifest || typeof manifest !== 'object') return 'could-not-check';
+  if (manifest.dev === true) return 'dev';
+  const deployedEntry = baseName(manifest.entry);
+  const deployedCommit = typeof manifest.commit === 'string' ? manifest.commit.trim() : '';
+  const runningEntry = baseName(running.entry);
+  const runningCommit = running.commit.trim();
+  const known = (value: string) => value.length > 0 && value !== 'unknown';
+  if (!deployedEntry || !known(deployedCommit) || !known(runningCommit)) return 'could-not-check';
+  if (deployedCommit !== runningCommit) return 'outdated';
+  if (!runningEntry) return 'could-not-check';
+  if (deployedEntry !== runningEntry) return 'outdated';
+  return 'current';
+}
+
+let buildCheckSequence = 0;
+
+/** A one-time address for the deployed manifest, so no cache can answer with its old copy. */
+export function buildJsonCheckUrl(
+  stampMs: number = Date.now(),
+  baseUrl: string = import.meta.env.BASE_URL || '/'
+): string {
+  const base = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+  buildCheckSequence += 1;
+  return `${base}build.json?_=${stampMs}-${buildCheckSequence}`;
+}
 
 /**
  * The module file this component lives in — the last-resort reference when the document names no entry.
@@ -69,7 +122,7 @@ export const RUNNING_BUILD_ENTRY = (import.meta.url.split('/').pop() ?? '').spli
 /** The entry module the document booted from, e.g. `index-DYPudGxk.js`. */
 export function runningBuildEntry(doc: Document | undefined = globalThis.document): string {
   const src = doc?.querySelector('script[type="module"][src]')?.getAttribute('src') ?? '';
-  const file = src.split('/').pop() ?? '';
+  const file = (src.split('/').pop() ?? '').split('?')[0];
   return file || RUNNING_BUILD_ENTRY;
 }
 
@@ -98,12 +151,15 @@ function formatBuiltAt(value: unknown): string | null {
 }
 
 /**
- * Drops the copies a reload would otherwise keep serving, then reloads the page.
+ * Drops the copies a reload would otherwise keep serving, then opens a fresh address.
  *
  * A plain `location.reload()` is not enough for an out-of-date PWA: the installed service worker
- * answers the navigation from its precache, so the browser reloads straight back into the build it
- * was told to leave. Unregistering the worker and deleting its caches makes the next load fetch the
- * deployed `index.html` and its entry chunk from the network.
+ * answers the navigation from its precache, and the browser HTTP cache can hold `index.html` for
+ * minutes. Unregistering the worker and deleting its caches removes the old copy; the `?fresh=`
+ * marker gives the next load a new address that the old worker and HTTP cache cannot answer, so
+ * the deployed `index.html`, entry chunk and `build.json` load. The new build's worker installs on
+ * that load and takes control on install, so the About panel then shows the deployed build id and
+ * time.
  */
 export async function reloadFromNetwork(): Promise<void> {
   try {
@@ -114,11 +170,25 @@ export async function reloadFromNetwork(): Promise<void> {
   } catch {
     // Storage may be unavailable (private mode, denied permission): reload anyway.
   }
-  window.location.reload();
+  try {
+    const href = typeof window !== 'undefined' ? window.location?.href : '';
+    const replace = typeof window !== 'undefined' ? window.location?.replace : undefined;
+    if (href && typeof replace === 'function') {
+      replace.call(window.location, withFreshReloadMarker(href, Date.now()));
+      return;
+    }
+  } catch {
+    // A malformed address or a blocked navigation falls back to a plain reload.
+  }
+  if (typeof window !== 'undefined' && window.location?.reload) {
+    window.location.reload();
+  }
 }
 
 const SHELL_CLASS =
   'flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border px-3 py-1.5 text-[11px] font-mono tabular-nums';
+const CLOCK_OFF_SENTENCE =
+  'This device\'s clock is off, so this check cannot confirm the app is current.';
 
 export function AdminBuildStamp() {
   const [state, setState] = useState<BuildState>('checking');
@@ -127,6 +197,7 @@ export function AdminBuildStamp() {
   const [remoteCommit, setRemoteCommit] = useState<string | null>(null);
   const [checkingNow, setCheckingNow] = useState(false);
   const [checkedJustNow, setCheckedJustNow] = useState(false);
+  const [clockOff, setClockOff] = useState(false);
 
   /**
    * Asks `/build.json` what the server serves and settles the stamp on the answer.
@@ -142,32 +213,64 @@ export function AdminBuildStamp() {
       setCheckingNow(true);
       setCheckedJustNow(false);
     }
+    let notFound = false;
     try {
-      const response = await fetch(`${import.meta.env.BASE_URL}build.json`, {
+      const response = await fetch(buildJsonCheckUrl(), {
+        method: 'GET',
         cache: 'no-store',
         signal,
       });
-      if (!response.ok) throw new Error(`build.json ${response.status}`);
+      const measuredSkew = recordServerDateHeaderSkew(response.headers?.get?.('date'));
+      const measuredClockOff =
+        measuredSkew !== null && Math.abs(measuredSkew) >= CLOCK_DRIFT_WARNING_THRESHOLD_MS;
+      if (!response.ok) {
+        notFound = response.status === 404;
+        throw new Error(`build.json ${response.status}`);
+      }
       const manifest = (await response.json()) as BuildManifest;
       if (signal?.aborted) return;
-      const entry = typeof manifest.entry === 'string' ? manifest.entry : '';
-      const entryFile = entry.split('/').pop() ?? '';
-      setRemoteEntry(entryFile || null);
-      setBuiltAt(formatBuiltAt(manifest.builtAt));
-      setRemoteCommit(typeof manifest.commit === 'string' ? manifest.commit : null);
-      if (manifest.dev === true) {
+      const result = compareBuildManifest(manifest, {
+        entry: runningBuildEntry(),
+        commit: runningBuildCommit(),
+      });
+      if (result === 'dev') {
         // The dev server names the commit it serves; there is no deployment to compare against.
+        setClockOff(false);
+        setRemoteEntry(null);
+        setBuiltAt(formatBuiltAt(manifest.builtAt));
+        setRemoteCommit(typeof manifest.commit === 'string' ? manifest.commit.trim() : null);
         setState('dev');
         return;
       }
-      const running = runningBuildEntry();
-      // A manifest with no entry cannot be compared; "current" without a comparison would be a guess.
-      setState(entryFile ? (entryFile === running ? 'current' : 'outdated') : 'uncomparable');
-      if (manual) setCheckedJustNow(true);
+      if (result === 'could-not-check') {
+        // No fresh comparable manifest: say so, and never let an old answer read as current.
+        setClockOff(false);
+        setRemoteEntry(null);
+        setBuiltAt(null);
+        setRemoteCommit(null);
+        setState('could-not-check');
+        return;
+      }
+      setRemoteEntry(baseName(manifest.entry) || null);
+      setBuiltAt(formatBuiltAt(manifest.builtAt));
+      setRemoteCommit(typeof manifest.commit === 'string' ? manifest.commit.trim() : null);
+      setClockOff(result === 'current' && measuredClockOff);
+      setState(result === 'current' && measuredClockOff ? 'could-not-check' : result);
+      if (manual && !(result === 'current' && measuredClockOff)) setCheckedJustNow(true);
     } catch {
-      // An aborted unmount is not an answer. A dev server has no `/build.json` by design, so it says
-      // "dev"; a real server that lost its manifest is "unknown" rather than a guessed build.
-      if (!signal?.aborted) setState(import.meta.env.DEV ? 'dev' : 'unknown');
+      // An aborted unmount is not an answer. Only a dev server's own 404 (no build by design) is
+      // `dev`; every real failure is "Could not check", never "up to date".
+      if (signal?.aborted) return;
+      if (import.meta.env.DEV && notFound) {
+        setClockOff(false);
+        setState('dev');
+        return;
+      }
+      setClockOff(false);
+      setRemoteEntry(null);
+      setBuiltAt(null);
+      setRemoteCommit(null);
+      setState('could-not-check');
     } finally {
       if (manual) setCheckingNow(false);
     }
@@ -176,21 +279,39 @@ export function AdminBuildStamp() {
   useEffect(() => {
     if (!isAppRouteEnabled('admin')) return;
     const controller = new AbortController();
+    let lastForegroundAt = 0;
+    const onForeground = () => {
+      if (document.visibilityState === 'hidden') return;
+      const now = Date.now();
+      if (lastForegroundAt !== 0 && now - lastForegroundAt < 10_000) return;
+      lastForegroundAt = now;
+      void runCheck({ signal: controller.signal });
+    };
     void runCheck({ signal: controller.signal });
-    return () => controller.abort();
+    window.addEventListener('focus', onForeground);
+    document.addEventListener('visibilitychange', onForeground);
+    return () => {
+      controller.abort();
+      window.removeEventListener('focus', onForeground);
+      document.removeEventListener('visibilitychange', onForeground);
+    };
   }, []);
 
   if (!isAppRouteEnabled('admin')) return null;
 
   const appVersion = PEDIGREE_APP_CONFIG.metadata.appVersion;
-  const commit = remoteCommit ?? COMPILED_COMMIT;
   // A dev server is not a deployment: it has a commit and a start time, not an entry hash. It is
   // labelled in the same bar as every other state, so the panel never swaps design under the
   // keeper — the earlier separate dev card used to flash over this one on the way in.
-  const isDevServer = state === 'dev' || (state === 'unknown' && import.meta.env.DEV);
-  const running = isDevServer ? `${commit}-dev` : buildReference(runningBuildEntry());
+  const isDevServer = state === 'dev';
+  const runningEntryFile = runningBuildEntry();
+  const runningCommit = runningBuildCommit();
+  const runningRef = isDevServer
+    ? `${remoteCommit ?? runningCommit}-dev`
+    : buildReference(runningEntryFile);
 
   if (state === 'outdated') {
+    const serverRef = remoteEntry ? buildReference(remoteEntry) : 'newer';
     return (
       <section
         role="status"
@@ -200,8 +321,12 @@ export function AdminBuildStamp() {
         <span className="inline-flex items-center gap-1.5">
           <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>
-            Outdated copy — running build {running}, the server now serves{' '}
-            {remoteEntry ? buildReference(remoteEntry) : 'a newer build'}. Reload to update.
+            <strong>A new version is ready. Reload to update.</strong>{' '}
+            <span className="opacity-80">
+              Running build {runningRef} ({runningCommit}). Server build {serverRef}
+              {remoteCommit ? ` (${remoteCommit})` : ''}
+              {builtAt ? `, built ${builtAt}` : ''}.
+            </span>
           </span>
         </span>
         <span className="inline-flex flex-wrap items-center gap-1.5">
@@ -240,9 +365,9 @@ export function AdminBuildStamp() {
       <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-[var(--workspace-sage)]" aria-hidden="true" />
       <span className="font-semibold text-[var(--workspace-ink)]">v{appVersion}</span>
       <span aria-hidden="true">·</span>
-      <span>build {running}</span>
+      <span>build {runningRef}</span>
       <span aria-hidden="true">·</span>
-      <span>{isDevServer ? 'dev server, not a deployed build' : commit}</span>
+      <span>{isDevServer ? 'dev server, not a deployed build' : runningCommit}</span>
       {builtAt ? (
         <>
           <span aria-hidden="true">·</span>
@@ -252,8 +377,11 @@ export function AdminBuildStamp() {
         </>
       ) : null}
       {state === 'current' && <span className="text-[var(--workspace-sage)]">· up to date</span>}
-      {state === 'uncomparable' && <span className="opacity-70">· no build manifest to check against</span>}
-      {state === 'unknown' && <span className="opacity-70">· no build manifest to check against</span>}
+      {state === 'could-not-check' && (
+        <span className="opacity-70">
+          · {clockOff ? CLOCK_OFF_SENTENCE : 'Could not check'}
+        </span>
+      )}
       {state === 'checking' && <span className="opacity-70">· checking…</span>}
       {checkedJustNow && state === 'current' && (
         <span className="opacity-70">· checked just now</span>

@@ -298,6 +298,110 @@ describe('BreedingScreen residual litter outcome paths', () => {
     });
   });
 
+  it('shows the saved weaning date and saves a correction from the dialog', async () => {
+    const onUpdateOutcome = vi.fn(
+      async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
+    );
+    renderScreen({
+      activeData: makeActiveData({
+        breedings: [
+          makeBreeding({
+            id: 'br-weaned',
+            status: 'Weaned',
+            actualBirthDateIso: '2026-04-02',
+            liveCount: 5,
+            weanedCount: 5,
+            weanedDateIso: '2026-05-14',
+          }),
+        ],
+      }),
+      onUpdateOutcome,
+    });
+    const dialog = openOutcome();
+    const weaningDate = within(dialog).getByLabelText('Weaning Date') as HTMLInputElement;
+    expect(weaningDate.value).toBe('2026-05-14');
+    fireEvent.change(weaningDate, { target: { value: '2026-05-20' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Outcome' }));
+    await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
+    expect(onUpdateOutcome.mock.calls[0][1].weanedDateIso).toBe('2026-05-20');
+  });
+
+  it('refuses a weaning date before the kindling date', async () => {
+    const onUpdateOutcome = vi.fn(
+      async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
+    );
+    renderScreen({
+      activeData: makeActiveData({
+        breedings: [
+          makeBreeding({
+            id: 'br-weaned-before',
+            status: 'Weaned',
+            actualBirthDateIso: '2026-04-02',
+            liveCount: 5,
+            weanedCount: 5,
+          }),
+        ],
+      }),
+      onUpdateOutcome,
+    });
+    const dialog = openOutcome();
+    fireEvent.change(within(dialog).getByLabelText('Weaning Date'), {
+      target: { value: '2026-04-01' },
+    });
+    expect(
+      within(dialog).getAllByText('Weaning cannot come before the kindling date.')
+    ).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Save Outcome' }));
+    await waitFor(() => expect(onUpdateOutcome).not.toHaveBeenCalled());
+  });
+
+  it('leaves a stored stud / service fee out of the kindling dialog and its save', async () => {
+    const onUpdateOutcome = vi.fn(
+      async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
+    );
+    renderScreen({
+      activeData: makeActiveData({
+        breedings: [
+          makeBreeding({
+            id: 'br-fee',
+            serviceFeeCents: 2500,
+            serviceFeeDirection: 'paid',
+          }),
+        ],
+      }),
+      onUpdateOutcome,
+    });
+    const dialog = openOutcome();
+    expect(within(dialog).queryByText(/Stud \/ Service Fee/)).toBeNull();
+    expect(within(dialog).queryByText(/^Amount \(/)).toBeNull();
+    fireEvent.change(within(dialog).getByLabelText(`Actual ${profile.birthEventLabel} Date`), {
+      target: { value: '2026-04-02' },
+    });
+    fireEvent.change(within(dialog).getByLabelText(/^Live Born/), { target: { value: '2' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Outcome' }));
+    await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
+    const patch = onUpdateOutcome.mock.calls[0][1];
+    expect(patch.serviceFeeDirection).toBeUndefined();
+    expect(patch.serviceFeeCents).toBeUndefined();
+  });
+
+  it('selects the whole value of every kit count and the fetal count on focus', () => {
+    renderScreen();
+    const dialog = openOutcome();
+    for (const label of [/^Live Born/, /^Stillborn/, /^Fostered/, /^Weaned/]) {
+      const input = within(dialog).getByLabelText(label) as HTMLInputElement;
+      const selectSpy = vi.spyOn(input, 'select');
+      fireEvent.focus(input);
+      expect(selectSpy, String(label)).toHaveBeenCalledTimes(1);
+      selectSpy.mockRestore();
+    }
+    fireEvent.click(within(dialog).getByRole('button', { name: /Ultrasound Confirmation/ }));
+    const fetal = within(dialog).getByLabelText('Est. Fetal Count') as HTMLInputElement;
+    const fetalSelect = vi.spyOn(fetal, 'select');
+    fireEvent.focus(fetal);
+    expect(fetalSelect).toHaveBeenCalledTimes(1);
+  });
+
   it('reopens saved weigh-in milestones with their age, label and weight', async () => {
     // Milestones feed the Growth lab; turn growth on in this test to drive its card (HIDE-GROWTH-1).
     setSandboxModuleOverride('growth', 'active');

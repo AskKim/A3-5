@@ -749,7 +749,7 @@ if (entryParseErrors.length > 0) {
 if (animalsById.size === 0 && breedings.length === 0 && careLogs.length === 0 && stagedPhotos.length === 0) {
       if (deferredMediaSampleNames.some((n) => /\.(?:xlsx?|docx?|pdf|sqlite3?|db)$/i.test(n))) {
         warnings.push(
-          'Detected binary spreadsheet, document, or database files (.xlsx, .xls, .pdf, .docx, or .sqlite) with no CSV/JSON animal tables. Export your herd as CSV/UTF-8 CSV or switch to the "Universal Pedigree / Evans .HTM / Spreadsheets" importer.'
+          'Detected binary spreadsheet, document, or database files (.xlsx, .xls, .pdf, .docx, or .sqlite) with no CSV/JSON animal tables. Export your herd as CSV/UTF-8 CSV or switch to the "Spreadsheet & JSON Pedigree Importer".'
         );
       } else if (imageArchiveEntries.length > 0 || deferredMediaCount > 0 || deferredManifestRowCount > 0) {
         warnings.push(
@@ -757,7 +757,7 @@ if (animalsById.size === 0 && breedings.length === 0 && careLogs.length === 0 &&
         );
       } else {
         warnings.push(
-          'No animal, breeding, or care rows matched yet. Expand "Inspect ZIP Manifest & Columns" below and copy the schema report if your HerdBoss export uses custom filenames or try "Universal Pedigree / Evans .HTM / Spreadsheets".'
+          'No animal, breeding, or care rows matched yet. Expand "Inspect ZIP Manifest & Columns" below and copy the schema report if your HerdBoss export uses custom filenames or try "Spreadsheet & JSON Pedigree Importer".'
         );
       }
     } else if (missingPhotoZipRefsCount > 0 && imageArchiveEntries.length === 0) {

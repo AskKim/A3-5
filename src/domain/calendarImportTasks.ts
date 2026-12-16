@@ -34,6 +34,8 @@ export interface CalendarImportTaskPlan {
   linked: CalendarImportLinkedTask[];
 }
 
+export { selectOutdatedTasks } from './taskMaster';
+
 /** Splits the chores a breeding implies into the ones to add and the ones already there. */
 export function planCalendarImportTasks(params: {
   breeding: BreedingRecord;

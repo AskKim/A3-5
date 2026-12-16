@@ -382,7 +382,7 @@ describe('WipedStorageRecoveryModal backlog arms', () => {
 
   it('confirms the empty and sample resets, then reports a reset failure', async () => {
     const handlers = renderWiped();
-    fireEvent.click(screen.getByRole('button', { name: 'Start Over with an Empty Workspace' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start Over with an Empty App' }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm Start Over Empty' }));
     await waitFor(() => expect(handlers.onStartOverEmpty).toHaveBeenCalled());
 
@@ -400,7 +400,7 @@ describe('WipedStorageRecoveryModal backlog arms', () => {
         throw 'bad';
       }),
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Start Over with an Empty Workspace' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start Over with an Empty App' }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm Start Over Empty' }));
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toContain(

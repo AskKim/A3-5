@@ -77,6 +77,18 @@ describe('Tasks screen', () => {
     expect(screen.queryByText('Fill water bottles')).toBeNull();
   });
 
+  it('puts the shared Back to Rabbit Hub control at the top-left above the heading', () => {
+    const { onBackToHub } = renderScreen();
+    const back = screen.getByRole('button', { name: 'Back to Rabbit Hub' });
+    expect(back.getAttribute('data-back-control')).toBe('');
+    expect(back.className).toContain('min-h-[44px]');
+    const heading = screen.getByRole('heading', { level: 1, name: /Tasks — Rabbit/i });
+    expect(back.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Back to Home/ })).toBeNull();
+    fireEvent.click(back);
+    expect(onBackToHub).toHaveBeenCalledTimes(1);
+  });
+
   it('ticks, deletes and opens the animal a chore belongs to through its props', () => {
     const first = task({ id: 'open-1', title: 'Fill water bottles' });
     const linked = task({

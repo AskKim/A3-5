@@ -207,7 +207,7 @@ export function EconomicsHeaderBar({
         className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5"
       >
         <Plus className="w-4 h-4" aria-hidden="true" />
-        New 4-H / FFA Book
+        New Project Book
       </button>
     )}
   </div>
@@ -264,7 +264,7 @@ export function EconomicsHeaderBar({
     <Scale className="w-4 h-4" aria-hidden="true" />
     Meat &amp; Pelt Yields ({processingLogs.length})
     {procSummary.overdueScheduledLogs.length > 0 && (
-      <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta)] text-white text-[10px] font-bold">
+      <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-button)] text-white text-[10px] font-bold">
         {procSummary.overdueScheduledLogs.length} due
       </span>
     )}
@@ -283,7 +283,7 @@ export function EconomicsHeaderBar({
     }`}
   >
     <GraduationCap className="w-4 h-4" aria-hidden="true" />
-    4-H / FFA Project Books ({visibleYouthBooks.length})
+    {youthBooksLabel} Project Books ({visibleYouthBooks.length})
   </button>
   )}
 

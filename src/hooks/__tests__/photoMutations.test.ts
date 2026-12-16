@@ -7,6 +7,7 @@ import {
   updateAnimalPhotoCaptionAction,
   type PhotoMutationDeps,
 } from '../workspaceStore/usePhotoMutations';
+import { selectSpeciesPhotoIndex } from '../workspaceStore/speciesSelectors';
 
 const animal = { id: 'a1', name: 'Doe', species: 'Rabbit' } as Animal;
 
@@ -114,6 +115,42 @@ describe('addOptimizedAnimalPhotosAction', () => {
     const { deps } = makeDeps();
     await expect(addOptimizedAnimalPhotosAction(deps, animal, [])).resolves.toBe(0);
     expect(deps.enqueueStoreMutation).not.toHaveBeenCalled();
+  });
+
+  it('adds and shows a photo for an animal with no breed and a snapshot with no photo list', async () => {
+    const { deps } = makeDeps();
+    const sparseAnimal = { id: 'a1', name: 'Doe', species: 'Rabbit' } as Animal;
+    deps.snapshotRef.current = {
+      animals: [sparseAnimal],
+      settings: {},
+    } as unknown as WorkspaceSnapshot;
+    (deps.reloadFromAdapter as unknown as ReturnType<typeof vi.fn>).mockImplementation(async () => {
+      const saved = (deps.adapter.saveAnimalPhotosBatch as unknown as ReturnType<typeof vi.fn>).mock
+        .calls[0][0] as AnimalPhoto[];
+      deps.snapshotRef.current = {
+        animals: [sparseAnimal],
+        animalPhotos: saved,
+        settings: {},
+      } as unknown as WorkspaceSnapshot;
+    });
+
+    const total = await addOptimizedAnimalPhotosAction(deps, sparseAnimal, [payload()]);
+
+    expect(total).toBe(1);
+    const index = selectSpeciesPhotoIndex(deps.snapshotRef.current?.animalPhotos ?? [], 'Rabbit');
+    expect(index.photosByAnimalId.get('a1')).toHaveLength(1);
+  });
+
+  it('adds a photo without reading a missing species or breed field', async () => {
+    const { deps } = makeDeps();
+    const sparseAnimal = { id: 'a1', name: 'Doe' } as Animal;
+    deps.snapshotRef.current = {
+      animals: [sparseAnimal],
+      settings: {},
+    } as unknown as WorkspaceSnapshot;
+
+    await expect(addOptimizedAnimalPhotosAction(deps, sparseAnimal, [payload()])).resolves.toBe(1);
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('Doe'));
   });
 
   it('reports and rethrows a failed photo write', async () => {

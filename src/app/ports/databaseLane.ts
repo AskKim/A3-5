@@ -9,7 +9,7 @@
  * The database store stays in `src/storage/databaseStore`; the app layer owns that edge, so UI
  * components depend on this contract instead of importing a storage singleton directly.
  */
-import { describeDatabaseLane, getDatabaseLane } from '../../storage/databaseStore';
+import { getDatabaseLane } from '../../storage/databaseStore';
 
 /**
  * The one line a device card shows for the database lane the app is on, in plain words.
@@ -18,5 +18,8 @@ import { describeDatabaseLane, getDatabaseLane } from '../../storage/databaseSto
  * the same door it already uses for the rest of the device facts.
  */
 export function describeDatabaseLaneForDevice(): string {
-  return describeDatabaseLane(getDatabaseLane());
+  const lane = getDatabaseLane();
+  if (lane === 'opfs') return "saved in this browser's private file store (/db)";
+  if (lane === 'indexeddb') return "saved in this browser's built-in database (IndexedDB)";
+  return 'not opened yet';
 }

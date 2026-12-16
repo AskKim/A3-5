@@ -433,7 +433,7 @@ export function WipedStorageRecoveryModal({
                   type="button"
                   disabled={busyAction !== null}
                   onClick={() => void handleReset(confirmReset)}
-                  className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-terracotta)] text-white text-xs font-semibold disabled:opacity-50"
+                  className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-xs font-semibold disabled:opacity-50"
                 >
                   {busyAction === 'fresh'
                     ? 'Initializing...'
@@ -460,7 +460,7 @@ export function WipedStorageRecoveryModal({
                 onClick={() => setConfirmReset('empty')}
                 className="w-full min-h-[42px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
               >
-                Start Over with an Empty Workspace
+                Start Over with an Empty App
               </button>
               <button
                 type="button"

@@ -49,6 +49,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `scheduler.ts` | The barn timeline and priority ordering of upcoming jobs. |
 | `taskMaster.ts` | The master task list and chore chaining when a chore completes. |
 | `bench.ts` | The fast-entry queue behind the bench screen. |
+| `bodyConditionScale.ts` | Body-condition score scale labels: new scores 1–9, old untagged scores 1–5, the quiet old-scale note, and formatting that never renumbers a stored value. |
 | `animalConflicts.ts` | Import clashes — duplicate tattoos, contradictory records — flagged instead of overwritten. |
 | `animalUsage.ts` | Every place an animal is used — breedings, pedigrees, litters, shows, care records, photos — counted exactly before a delete, plus the stub left in its place so no pedigree breaks. |
 | `crossbreedFractions.ts` | The crossbreed split and the pedigree window — how much of an animal is one breed, when the outside ancestor drops off the three-generation pedigree, and which parent pairs the crossbreed rule refuses with a warning. |
@@ -85,6 +86,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `syncAndExports.ts` | Multi-device merging and the export formats. |
 | `syncExportBuilders.ts` | Pure HTML formal pedigree and blank-template export builders extracted from `syncAndExports.ts`. |
 | `syncOutbox.ts` | The pending-change queue and field-level collision settlement. |
+| `breedingPairingEdit.ts` | Edit an existing pairing: update the same record, recompute due date and COI, and reconcile pending linked chores without duplicates. Loaded on demand through the existing `syncAndExports` chunk. |
 | `syncOutbox/conflictTypes.ts` | The recorded collision row — the interface `merge.ts` names without importing the barrel that re-exports it. |
 | `syncOutbox/diffing.ts` | The diff-envelope builder — per-field operations with their own logical counters, extracted from the outbox module. |
 | `syncConflictExpiry.ts` | When old sync conflicts leave the review log. |
@@ -150,6 +152,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `sampleData.ts` | Example animals for trying the app safely. |
 | `sampleDataPurge.ts` | Pure species-scoped purge helpers (`seed-*`, non-testing, or all records) extracted from `sampleData.ts`; a sample purge also clears a kept animal's sample sire/dam links and reports the count. |
 | `sampleDataNudges.ts` | Pure sample-data nudge evaluation: which species hold real records beside sample animals, the workspace sample-animal count, and a dismissal key that changes when the counts do. |
+| `speciesRecordBreakdown.ts` | Plain-word per-kind counts of a species' records for the clear-data buttons, loaded with the species dashboard so the wording stays out of the entry bundle. |
 | `arbaBreeds.ts` | ARBA breed and variety seed data (53 rabbit, 13 cavy) with the four mutt types, `Broken <base>` offers, and a warn-only Broken-from-solid-parents predicate. |
 | `milestones.ts` | Release milestones and what each must deliver. |
 | `storageStress.ts` | The deterministic Admin storage-stress generator: four named sizes of animal, breeding, weigh-in and photo rows, the growing batches of `Find the edge` (thirteen sizes from 200 to 25,973 animals, 93,031 rows in all, capped at 100,000 rows or 2 GiB written by the run; each batch's ids continue where the last stopped), the `stress-` marker that Clear trusts, the safety count that refuses a species holding keeper rows, and the failure naming used on screen. |

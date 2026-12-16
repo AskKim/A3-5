@@ -18,11 +18,58 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
-### 2026-12-16 01:21 CST — bo
+### 2026-12-16 01:29 CST — bo
 
-- Did: Job 29 data dictionary page docs/agent/state/DATA_DICTIONARY_2026-12-16.md (source-checked on fb5c2963d): every field of all 23 SQLite tables (459 columns), every nested JSON key, type-only fields and browser stores, with where stored, owning module, hidden-module state, and backup/restore/CSV status; flags 6 no-owner rows, 302 hidden-module-owned rows, 7 stored fields dropped on restore, and 3 Animal type-only fields with no SQLite column; job 11 seam show legs shown against Animal.legsCount, ShowAnimalResult.legsEarned and CareLog.showLegEarned.
-- Ref: Source-checked rows against sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts, model types, syncAndExports.ts, workspaceBackupParsing.ts, the CSV writers and MODULE_STATUS; verify:field-owners used as the starting map (PASS, 31 read / 6 declared / 0 neither); no app code, gate, ceiling or count changed; docs/README.md row added.
-- Do not repeat: Bo/Kim decisions: owner of SpeciesProfile.crossbreed + 4 keys while HIDE-CROSSBREED-1 holds; LitterWeightMilestone.notes and ShowAnimalResult import fields; the 7 restore gaps in workspaceBackupParsing.ts; whether Animal.deletedAtIso/importShowName/importShowAward need a SQLite column.
+- Did: Job 29 data dictionary page docs/agent/state/DATA_DICTIONARY_2026-12-16.md (source-checked on 10664298f): every field of all 23 SQLite tables (465 columns, schema v18), every nested JSON key, type-only fields and browser stores, with where stored, owning module, hidden-module state, and backup/restore/CSV status; flags 7 no-owner rows (SpeciesProfile.crossbreed + 4 keys, LitterWeightMilestone.notes, Animal.weanedDateIso), 300 hidden-module-owned rows, 7 stored fields dropped on restore (settings, species, task), and 3 Animal type-only fields with no SQLite column; job 11 seam show legs shown against Animal.legsCount, ShowAnimalResult.legsEarned and CareLog.showLegEarned.
+- Ref: Source-checked rows against sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts, model types, syncAndExports.ts, workspaceBackupParsing.ts, the CSV writers and MODULE_STATUS; verify:field-owners PASS (37 fields: 31 read / 6 declared / 0 neither); no app code, gate, ceiling or count changed; docs/README.md row added.
+- Do not repeat: Bo/Kim decisions: owner of SpeciesProfile.crossbreed + 4 keys while HIDE-CROSSBREED-1 holds; LitterWeightMilestone.notes, Animal.weanedDateIso and ShowAnimalResult import fields; the 7 restore gaps in workspaceBackupParsing.ts; whether Animal.deletedAtIso/importShowName/importShowAward need a SQLite column.
+
+### 2026-12-15 14:04 CST — bo
+
+- Did: Synced docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md with origin/main da2251dd4 (merge commit 17cfcfab2) before landing: main commit 248542b6b moved the install tap note in-flow under the header and swapped it in for the bar, so the current-words tap row, risk 2, settled-parts (b) and Part 2 now quote InstallTapNotice.tsx lines 14-19 and 31 (in-flow, no fixed z-[60]), PwaInstallBanner.tsx lines 88-90, 104, 110 and 117, and updated line numbers; no code changed.
+- Ref: chat freebuff/d0bf3f3267f641e25107b552; merged origin/main da2251dd4 into the branch (no rebase per landing rule); commit 928248f61 plus this sync commit; verify:gates and audit:docs -- --check run on the branch tip before landing.
+- Do not repeat: No wording choice changed; the three candidates and keeper-facing strings are untouched; this page only.
+
+### 2026-12-15 14:03 CST — bo
+
+- Did: Landed row 1 of idle-work job 2 (zoom reflow walk): Pedigree at 390×844 and 200% browser zoom on local production keeper build ee4666dc. Wrote docs/agent/findings/ZOOM_REFLOW_2026-12-15.md with 32 named findings rows for every clipped, colliding or off-screen control and text line (exact words, where it sits, screenshots), 69 PNGs under docs/agent/state/zoom-reflow-2026-12-15/, and a docs/README.md row; rebased on origin/main da2251dd. Rows 2 and 3 are not started; no code, gate, ceiling, count or copy changed.
+- Ref: docs/agent/findings/ZOOM_REFLOW_2026-12-15.md; 69 PNGs under docs/agent/state/zoom-reflow-2026-12-15/; landing follows via Merge Train on origin/main da2251dd
+- Do not repeat: Do not repeat row 1; rows 2 (certificate and print preview at 200%) and 3 (400% on the same screens) remain.
+
+### 2026-12-15 13:44 CST — bo
+
+- Did: Updated the stale install-hint wording options findings page from source on main 3b3ffe9e7: risk 1 now says the Android no-prompt bar is live via App.tsx:704 calling shouldShowInstallReminder and storageProtection.ts:973-980 including isAndroid = isAndroidBrowser() at line 978 (commit 279c849a5); the current-words rows and risks 2 and 3 quote the live bar lines, the candidate (b) titles from InstallTapNotice.tsx lines 13-18 through title={hint} in PwaInstallBanner.tsx lines 100, 106 and 113, the fixed tap note, the Device Setup card copy and the Settings copy; the settled-parts section records the bar line Install app on Android with iPhone keeping Share → Add to Home Screen, Kim delegated the pick and Bo's call took the full set in commit 4810bbe73; the three candidates stay unchanged and Kim decides the words.
+- Ref: chat freebuff/d0bf3f3267f641e25107b552; findings page docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md; docs-only, no code, gate, ceiling, count or keeper-facing string changed; commit to be landed through the Merge Train.
+- Do not repeat: No wording choice changed; the three candidates stay as written and keeper-facing text is untouched; this page only.
+
+### 2026-12-15 13:20 CST — bo
+
+- Did: Added seven decision-reports-* rows to src/domain/humanAttentionRegister.ts for the 2026-12-15 Reports and Economics keeper walk (findings 7-13): hidden-module report catalogue, ledger modal 4-H/FFA project-book field, mileage export failure alert, processed harvest Scheduled date, Rabbit hub card 4-H naming, generic empty Reports copy, and ProjectsTab one-organisation wording; extended humanAttentionRegisterPage.render.test.tsx to pin each row and its wording.
+- Ref: Register rows only; no defect fixed and no copy changed. Focused register test and verify:human-register green; verify:gates run before landing.
+- Do not repeat: Kim's decisions on the seven decision-reports-* rows; landing through the Merge Train.
+
+### 2026-12-15 13:15 CST — bo
+
+- Did: Idle job 7 row 1 (Tier A, look-and-record): walked only the import flow as a first-time keeper at 390x844 on the production keeper build 9f03f3e9 (base origin/main 7c8ccdfcd) in the preview browser, from an empty Rabbit workspace: Getting Started -> Import my records -> Hub 2B -> Download Starter CSV Template -> picked that downloaded file -> review -> Merge 3 Animals Into Workspace; 11 stopping points worst first with exact words, novice guess vs truth and 11 screenshots; no code, copy, gate, ceiling or count changed
+- Ref: Findings page docs/agent/findings/NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-15.md; screenshots docs/agent/state/new-keeper-first-ten-minutes-2026-12-15/ (11 PNGs at 390x844); worst: the app's own sample template imports 3 example rabbits as real Active animals with the overwrite-or-delete note truncated on screen; docs README row added; import flow only, so add/breed/weigh/print/export are not walked
+- Do not repeat: Remaining five flows of job 7 wait for other rows/chats; every copy or behaviour fix for these 11 findings waits on the owner; no code changed here
+
+### 2026-12-15 12:40 CST — bo
+
+- Did: Idle job 23 (Tier A, look-and-record): one thing, two names across the keeper build at 390x844 and 1280x900 on production build 7cbbf5dd; found 17 pairs, worst Archived (282) vs Active hides 282 retired. vs Retired · Archived (Pedigree Retained) vs Sold/Deceased/Cull; wrote findings page, 34 screenshots, docs README row; no code, gate, ceiling or count changed
+- Ref: findings page docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-15.md; screenshots docs/agent/state/one-thing-two-names-2026-12-15/ (34 PNGs at 390x844 and 1280x900); every copy choice left to the owner
+- Do not repeat: This pair sweep; no word decided, no code changed; hidden modules and unprovoked dialogs were read from source only
+### 2026-12-15 11:59 CST — bo
+
+- Did: docs: added the one-place Recap rule page docs/agent/rules/RECAP.md and pointed the reading map, the new-assistant starter, the team README and the docs indexes at it and RECAP_TEMPLATE.md
+- Ref: when the owner or any teammate asks any assistant for a recap, the answer is a Recap in the exact shape of docs/agent/team/RECAP_TEMPLATE.md, written from repo and chats, saved as its own doc artifact before sending, newest two kept newest first
+- Do not repeat: nothing
+
+### 2026-12-15 11:47 CST — bo
+
+- Did: Finished idle job 6 (no code, gate, ceiling or count changed): measured the Add Animal form on the production keeper build at 1280 × 900 and 390 × 844 in headless Chromium from the production build served at 127.0.0.1:3011 (base /, keeper direction). Row 1: 82 unique Tab stops at 1280 wide, 0 invisible; Breed opens a 57-option list and makes 59 Tab presses to leave. Row 2: focus opens on Close modal; failed save focuses Animal Name * with the alert; Esc, Cancel, X and add return focus to Add Rabbit. Row 3: same 82 stops at 390 wide; keyboard-open emulation (390 × 514) leaves focused lower fields Dam (Doe), Sire (Buck), Weight (decimal lbs) and Cage / Pen Location behind the footer; Chromium AX tree gives dialog name Register Rabbit vs heading Add Rabbit Record, Breed as combobox plus button, Birth Date as four controls with doubled names. 17 screenshots.
+- Ref: Findings page docs/agent/findings/ADD_ANIMAL_TAB_ORDER_2026-12-15.md; screenshots docs/agent/state/add-animal-tab-order-2026-12-15/ (17 PNGs); docs/README.md row; commits 371b98db0 (row 1), 605b2b751 (row 2), plus this row 3 commit merged with origin/main c6eb81e8a as c9d8a021b; no code, gate, ceiling or count changed. Limits: keyboard emulated by viewport shrink (no real phone or OS keyboard), screen-reader order from Chromium AX tree (no real screen reader).
+- Do not repeat: The three rows are look-and-record only; the form fixes (Breed tab order, initial focus on Close modal, dialog name mismatch, date subcontrol names, keyboard reveal after resize) wait on the fix owner, and a real phone keyboard plus real screen-reader pass remain unproved.
 
 ### 2026-12-15 11:30 CST — bo
 

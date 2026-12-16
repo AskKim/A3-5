@@ -22,12 +22,16 @@ import type {
   WorkspaceTask,
   BreedingRecord,
   LitterWeightMilestone,
+  PalpationResult,
   ServiceFeeDirection,
   UltrasoundResult,
 } from '../../domain/models';
 import {
   listBreedingLitterKits,
+  listBreedingStillbornRecords,
   planLitterKitRecords,
+  planLitterStillbornRecords,
+  survivorCountForLitter,
   type LitterOffspringDraft,
 } from '../../domain/animalConflicts';
 import {
@@ -36,6 +40,7 @@ import {
   generateUuid,
   normalizeCalendarSyncSettings,
   normalizeLitterWeightMilestones,
+  normalizePalpationResult,
   normalizeServiceFeeDirection,
   normalizeUltrasoundResult,
   resolveSpeciesProfile,
@@ -56,10 +61,11 @@ import {
 } from '../../domain/syncOutbox';
 import { downloadTextFile } from '../../utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
-import { runMutation } from './slicePorts';
+import { loadSyncAndExports, runMutation } from './slicePorts';
 
-export type BreedingTaskCheckoffAction =
+export type BreedingTaskCheckoffAction = (
   | { kind: 'palpated_positive' }
+  | { kind: 'palpation_recorded'; result: Exclude<PalpationResult, ''>; dateIso?: string }
   | { kind: 'missed'; notes?: string }
   | {
       kind: 'birth_recorded';
@@ -69,7 +75,17 @@ export type BreedingTaskCheckoffAction =
       fosteredCount?: number;
       shiftPostBirthTasks?: boolean;
       notes?: string;
-    };
+    }
+  | {
+      kind: 'weaned';
+      weaningDateIso: string;
+      weanedCount: number;
+      notes?: string;
+    }
+) & {
+  /** The screen shows its own placed notice, so the page-wide banner stays quiet. */
+  suppressStatusMessage?: boolean;
+};
 
 export interface BreedingAdapter {
   saveAnimalsBatch(animals: Animal[]): Promise<void>;
@@ -109,11 +125,14 @@ interface LogBreedingParams {
   serviceFeeDirection?: ServiceFeeDirection;
   notes: string;
   autoScheduleChores: boolean;
+  editBreeding?: BreedingRecord;
   /**
    * Skip a cascaded chore an existing task already covers (same animal, same day). The calendar
    * import turns this on, so a chore the keeper already has is linked, never doubled.
    */
   dedupeCascadedTasks?: boolean;
+  /** The screen shows its own placed notice, so the page-wide banner stays quiet. */
+  suppressStatusMessage?: boolean;
 }
 
 interface BreedingOutcomePatch {
@@ -123,6 +142,7 @@ interface BreedingOutcomePatch {
   stillbornCount: number;
   fosteredCount: number;
   weanedCount: number;
+  weanedDateIso?: string;
   serviceFeeCents?: number;
   serviceFeeDirection?: ServiceFeeDirection;
   ultrasoundDateIso?: string;
@@ -132,6 +152,8 @@ interface BreedingOutcomePatch {
   litterWeightMilestones?: LitterWeightMilestone[];
   notes: string;
   registerJuniorCount: number;
+  /** Total weaned kit records to hold, added from the weaning count rather than the live count. */
+  registerWeanedKitCount?: number;
   offspringDrafts?: Array<Pick<LitterOffspringDraft, 'name' | 'tattoo' | 'sex'>>;
   shiftPostBirthTasksToActualDate?: boolean;
 }
@@ -141,6 +163,10 @@ export async function logBreedingAction(
   deps: BreedingDeps,
   params: LogBreedingParams
 ): Promise<boolean> {
+  if (params.editBreeding) {
+    const { default: editPairing } = await loadSyncAndExports();
+    return editPairing(deps, params.editBreeding, params);
+  }
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
     if (!currentSnapshot) return false;
@@ -326,13 +352,15 @@ export async function logBreedingAction(
           ? ` Added ${newlyCreatedParents.map((p) => p.name).join(' & ')} (Needs Attention).`
           : '';
 
-      deps.notify(
-        (taskCount > 0
-          ? calendarResultMsg
-            ? `Logged ${resolvedSire.name} × ${resolvedDam.name}, cascaded ${taskCount} chores${calendarResultMsg}`
-            : `Logged ${resolvedSire.name} × ${resolvedDam.name} and cascaded ${taskCount} chores.`
-          : `Logged pairing ${resolvedSire.name} × ${resolvedDam.name}.`) + quickAddNote
-      );
+      if (!params.suppressStatusMessage) {
+        deps.notify(
+          (taskCount > 0
+            ? calendarResultMsg
+              ? `Logged ${resolvedSire.name} × ${resolvedDam.name}, cascaded ${taskCount} chores${calendarResultMsg}`
+              : `Logged ${resolvedSire.name} × ${resolvedDam.name} and cascaded ${taskCount} chores.`
+            : `Logged pairing ${resolvedSire.name} × ${resolvedDam.name}.`) + quickAddNote
+        );
+      }
       return true;
     } catch (err) {
       deps.reportPersistenceFailure('save breeding record', err);
@@ -360,14 +388,20 @@ export async function updateBreedingOutcomeAction(
     try {
       let createdAny = existing.offspringCreated;
       const requestedDrafts = patch.offspringDrafts;
-      // The live kit count is the ceiling: a stillborn kit never becomes an animal, and a count
-      // field that drifted must not invent one or drop the whole litter.
-      const liveCeiling = Math.max(0, Math.round(Number(patch.liveCount) || 0));
+      // The survivor count is the ceiling: a stillborn kit never becomes an animal, and a count
+      // field that drifted must not invent one or drop the whole litter. Once a weaned count is
+      // entered it names the survivors, so that count caps creation too.
+      const survivorCeiling = survivorCountForLitter(patch.liveCount, patch.weanedCount);
       const askedFor = requestedDrafts
         ? requestedDrafts.length
-        : Math.max(0, patch.registerJuniorCount);
-      const effectiveCount = Math.min(16, liveCeiling, askedFor);
+        : Math.max(0, patch.registerWeanedKitCount ?? patch.registerJuniorCount);
+      const effectiveCount = Math.min(16, survivorCeiling, askedFor);
       const existingKits = listBreedingLitterKits(
+        existing,
+        currentSnapshot.animals,
+        patch.actualBirthDateIso
+      );
+      const existingStillborn = listBreedingStillbornRecords(
         existing,
         currentSnapshot.animals,
         patch.actualBirthDateIso
@@ -386,15 +420,39 @@ export async function updateBreedingOutcomeAction(
         ownerName: currentSnapshot.settings.workspaceName || '',
         breederName: currentSnapshot.settings.breederName || dam?.breederName || '',
         birthDateIso: patch.actualBirthDateIso,
+        weanedDateIso:
+          patch.weanedDateIso !== undefined
+            ? patch.weanedDateIso
+            : existing.weanedDateIso || '',
         ts,
         nextRev: deps.nextEntityRev,
       });
       const createdCount = plan.createdCount;
       const updatedCount = plan.updatedCount;
-      if (plan.kits.length > 0) {
-        await deps.adapter.saveAnimalsBatch(plan.kits);
-        const previousById = new Map(existingKits.map((kit) => [kit.id, kit]));
-        for (const kit of plan.kits) {
+      const stillbornPlan = sp.recordStillbornOffspring
+        ? planLitterStillbornRecords({
+            breeding: existing,
+            existingStillborn,
+            stillbornCount: patch.stillbornCount,
+            animals: currentSnapshot.animals,
+            speciesName: sp.name,
+            offspringLabel: sp.offspringLabel,
+            defaultAnimalPrefix: sp.defaultAnimalPrefix,
+            dam,
+            sire,
+            ownerName: currentSnapshot.settings.workspaceName || '',
+            breederName: currentSnapshot.settings.breederName || dam?.breederName || '',
+            birthDateIso: patch.actualBirthDateIso,
+            ts,
+          })
+        : { kits: [], createdCount: 0 };
+      const allKits = [...plan.kits, ...stillbornPlan.kits];
+      if (allKits.length > 0) {
+        await deps.adapter.saveAnimalsBatch(allKits);
+        const previousById = new Map(
+          [...existingKits, ...existingStillborn].map((kit) => [kit.id, kit])
+        );
+        for (const kit of allKits) {
           ops.push(
             ...diffEntityFieldsToOperations({
               entityType: 'animal',
@@ -407,7 +465,7 @@ export async function updateBreedingOutcomeAction(
             })
           );
         }
-        createdAny = createdAny || createdCount > 0 || updatedCount > 0;
+        createdAny = createdAny || createdCount > 0 || updatedCount > 0 || stillbornPlan.createdCount > 0;
       }
 
       const breedingRev = deps.nextEntityRev(existing.id, existing._rev);
@@ -419,6 +477,10 @@ export async function updateBreedingOutcomeAction(
         stillbornCount: patch.stillbornCount,
         fosteredCount: patch.fosteredCount,
         weanedCount: patch.weanedCount,
+        weanedDateIso:
+          patch.weanedDateIso !== undefined
+            ? patch.weanedDateIso
+            : existing.weanedDateIso || '',
         offspringCreated: createdAny,
         serviceFeeCents:
           patch.serviceFeeCents !== undefined
@@ -552,6 +614,11 @@ export async function updateBreedingOutcomeAction(
       if (updatedCount > 0) {
         kitParts.push(`${updatedCount} ${kitWord} record${updatedCount === 1 ? '' : 's'} updated`);
       }
+      if (stillbornPlan.createdCount > 0) {
+        kitParts.push(
+          `${stillbornPlan.createdCount} stillborn record${stillbornPlan.createdCount === 1 ? '' : 's'} created`
+        );
+      }
       const baseMsg =
         kitParts.length > 0 ? `Litter updated & ${kitParts.join(', ')}` : 'Litter outcome saved';
       deps.notify(extraNotes.length > 0 ? `${baseMsg} (${extraNotes.join('; ')}).` : `${baseMsg}.`);
@@ -640,8 +707,14 @@ export async function completeBreedingTaskWithOutcomeAction(
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
     if (!currentSnapshot) return false;
+    if (outcome.kind === 'palpation_recorded' && !normalizePalpationResult(outcome.result)) {
+      return false;
+    }
     const ts = deps.nowIsoUtc();
     const ops: SyncOperation[] = [];
+    const notify = (message: string) => {
+      if (!outcome.suppressStatusMessage) deps.notify(message);
+    };
 
     try {
       const taskRev = deps.nextEntityRev(task.id, task._rev);
@@ -671,7 +744,7 @@ export async function completeBreedingTaskWithOutcomeAction(
       if (!breeding) {
         await deps.recordOutboxOps(ops);
         await deps.reloadFromAdapter();
-        deps.notify('Chore marked complete.');
+        notify('Chore marked complete.');
         return true;
       }
 
@@ -680,15 +753,29 @@ export async function completeBreedingTaskWithOutcomeAction(
       const dam = currentSnapshot.animals.find((a) => a.id === breeding.damId);
       const { profile: effectiveSp } = resolveEffectiveSpeciesProfileForBreeding(sp, dam, sire);
 
-      if (outcome.kind === 'palpated_positive') {
+      if (outcome.kind === 'palpated_positive' || outcome.kind === 'palpation_recorded') {
+        const palpationResult: PalpationResult =
+          outcome.kind === 'palpation_recorded'
+            ? normalizePalpationResult(outcome.result)
+            : 'Probably pregnant';
+        const palpationDateIso =
+          (outcome.kind === 'palpation_recorded' ? outcome.dateIso : undefined) ||
+          ts.slice(0, 10);
+        const previousResult = normalizePalpationResult(breeding.palpationResult);
         const nextStatus: BreedingRecord['status'] =
-          breeding.status === 'Planned' || breeding.status === 'Bred'
-            ? 'Palpated Positive'
-            : breeding.status;
+          palpationResult === 'Probably pregnant'
+            ? breeding.status === 'Planned' || breeding.status === 'Bred'
+              ? 'Palpated Positive'
+              : breeding.status
+            : breeding.status === 'Palpated Positive'
+              ? 'Bred'
+              : breeding.status;
         const breedingRev = deps.nextEntityRev(breeding.id, breeding._rev);
         const updatedBreeding: BreedingRecord = {
           ...breeding,
           status: nextStatus,
+          palpationResult,
+          palpationDateIso,
           _rev: breedingRev,
           updatedAt: ts,
         };
@@ -706,7 +793,11 @@ export async function completeBreedingTaskWithOutcomeAction(
         );
         await deps.recordOutboxOps(ops);
         await deps.reloadFromAdapter();
-        deps.notify(`Palpation confirmed positive for ${breeding.damName} × ${breeding.sireName}.`);
+        const priorNote =
+          previousResult && previousResult !== palpationResult ? ` (was ${previousResult})` : '';
+        notify(
+          `Palpation for ${breeding.damName} × ${breeding.sireName}: ${palpationResult} on ${palpationDateIso}${priorNote}.`
+        );
         return true;
       }
 
@@ -760,11 +851,46 @@ export async function completeBreedingTaskWithOutcomeAction(
         }
         await deps.recordOutboxOps(ops);
         await deps.reloadFromAdapter();
-        deps.notify(
+        notify(
           pendingCleanup.length > 0
             ? `Marked ${breeding.damName} × ${breeding.sireName} Missed and cleared ${pendingCleanup.length} pending chore${pendingCleanup.length === 1 ? '' : 's'}.`
             : `Marked ${breeding.damName} × ${breeding.sireName} Missed.`
         );
+        return true;
+      }
+
+      if (outcome.kind === 'weaned') {
+        const breedingRev = deps.nextEntityRev(breeding.id, breeding._rev);
+        const nextNotes = outcome.notes?.trim()
+          ? [breeding.notes, outcome.notes.trim()].filter(Boolean).join(' · ')
+          : breeding.notes;
+        const weanedCount = Math.max(0, Math.round(Number(outcome.weanedCount) || 0));
+        const weanedDateIso =
+          outcome.weaningDateIso || breeding.weanedDateIso || breeding.actualBirthDateIso || '';
+        const updatedBreeding: BreedingRecord = {
+          ...breeding,
+          status: 'Weaned',
+          weanedCount,
+          weanedDateIso,
+          notes: nextNotes,
+          _rev: breedingRev,
+          updatedAt: ts,
+        };
+        await deps.adapter.saveBreeding(updatedBreeding);
+        ops.push(
+          ...diffEntityFieldsToOperations({
+            entityType: 'breeding',
+            previous: breeding,
+            next: updatedBreeding,
+            deviceId: deps.deviceId,
+            nextCounter: deps.allocateNextLogicalCounter,
+            timestamp: ts,
+            recordRev: breedingRev,
+          })
+        );
+        await deps.recordOutboxOps(ops);
+        await deps.reloadFromAdapter();
+        notify(`Logged ${weanedCount} weaned for ${breeding.damName}.`);
         return true;
       }
 
@@ -839,7 +965,7 @@ export async function completeBreedingTaskWithOutcomeAction(
 
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
-      deps.notify(
+      notify(
         `Logged ${updatedBreeding.liveCount} live / ${updatedBreeding.stillbornCount} stillborn for ${breeding.damName}` +
           (shiftedCount > 0
             ? ` & shifted ${shiftedCount} post-birth chore${shiftedCount === 1 ? '' : 's'}.`
@@ -911,6 +1037,21 @@ export interface Breeding {
 }
 
 export function useBreeding(deps: BreedingDeps): Breeding {
+  const writeDeps = [
+    deps.enqueueStoreMutation,
+    deps.snapshot,
+    deps.snapshotRef,
+    deps.adapter,
+    deps.deviceId,
+    deps.nextEntityRev,
+    deps.recordOutboxOps,
+    deps.reloadFromAdapter,
+    deps.notify,
+    deps.reportPersistenceFailure,
+    deps.nowIsoUtc,
+    deps.allocateNextLogicalCounter,
+  ];
+
   const logBreedingWithCascade = useCallback(
     (params: LogBreedingParams) => logBreedingAction(deps, params),
     [deps.enqueueStoreMutation, deps.snapshot, deps.snapshotRef, deps.activeSpeciesName, deps.adapter, deps.deviceId, deps.recordOutboxOps, deps.reloadFromAdapter, deps.notify, deps.reportPersistenceFailure, deps.isOnline, deps.setPendingCalendarSync, deps.nowIsoUtc, deps.allocateNextLogicalCounter]
@@ -919,18 +1060,18 @@ export function useBreeding(deps: BreedingDeps): Breeding {
   const updateBreedingOutcome = useCallback(
     (existing: BreedingRecord, patch: BreedingOutcomePatch) =>
       updateBreedingOutcomeAction(deps, existing, patch),
-    [deps.enqueueStoreMutation, deps.snapshot, deps.snapshotRef, deps.adapter, deps.deviceId, deps.nextEntityRev, deps.recordOutboxOps, deps.reloadFromAdapter, deps.notify, deps.reportPersistenceFailure, deps.nowIsoUtc, deps.allocateNextLogicalCounter]
+    writeDeps
   );
 
   const recalculateBreedingPostBirthTasks = useCallback(
     (breedingId: string) => recalculateBreedingPostBirthTasksAction(deps, breedingId),
-    [deps.enqueueStoreMutation, deps.snapshot, deps.snapshotRef, deps.adapter, deps.deviceId, deps.nextEntityRev, deps.recordOutboxOps, deps.reloadFromAdapter, deps.notify, deps.reportPersistenceFailure, deps.nowIsoUtc, deps.allocateNextLogicalCounter]
+    writeDeps
   );
 
   const completeBreedingTaskWithOutcome = useCallback(
     (task: WorkspaceTask, outcome: BreedingTaskCheckoffAction) =>
       completeBreedingTaskWithOutcomeAction(deps, task, outcome),
-    [deps.enqueueStoreMutation, deps.snapshot, deps.snapshotRef, deps.adapter, deps.deviceId, deps.nextEntityRev, deps.recordOutboxOps, deps.reloadFromAdapter, deps.notify, deps.reportPersistenceFailure, deps.nowIsoUtc, deps.allocateNextLogicalCounter]
+    writeDeps
   );
 
   const deleteBreeding = useCallback((id: string) => deleteBreedingAction(deps, id), [

@@ -264,7 +264,7 @@ export function SampleDataNotice({
                 aria-expanded={menuOpen}
                 aria-controls="sample-data-removal-menu"
                 onClick={() => setMenuOpen((open) => !open)}
-                className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta)] text-white text-[11px] font-semibold hover:opacity-95 disabled:opacity-50 inline-flex items-center gap-1.5"
+                className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold hover:opacity-95 disabled:opacity-50 inline-flex items-center gap-1.5"
               >
                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                 Remove sample data — choose a species or all
@@ -358,7 +358,7 @@ export function SampleDataNotice({
                     )
                   )
                 }
-                className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-terracotta)] text-white text-xs font-semibold disabled:opacity-50"
+                className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-xs font-semibold disabled:opacity-50"
               >
                 {busy
                   ? 'Removing…'

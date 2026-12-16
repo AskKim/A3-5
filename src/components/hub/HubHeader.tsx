@@ -9,8 +9,7 @@
  * owns every handler, lock and piece of state; this module renders the same element tree in the
  * same order and keeps the same guards and formatting.
  */
-import { ArrowLeft, Settings } from 'lucide-react';
-
+import { BackControl } from '../BackControl';
 import { ModuleOwned } from '../ModuleOwned';
 import { PrintableReportsButton } from './PrintableReportsButton';
 import type { BackupStatusEvaluation } from '../../domain/backupStatus';
@@ -107,6 +106,7 @@ export function HubHeader({
     <>
 {/* Page Header & Quick Route Controls */}
 <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-4">
+  <BackControl place="Settings" onBack={onOpenSettings} />
   <div className="flex flex-wrap items-start justify-between gap-4">
     <div className="space-y-1.5 min-w-0 max-w-2xl">
       <p className="text-xs text-[var(--workspace-muted)] font-mono">
@@ -119,7 +119,7 @@ export function HubHeader({
         Import / Export Hub
       </h1>
       <p className="text-xs sm:text-sm text-[var(--workspace-muted)] leading-relaxed">
-        Collaborate across multiple devices with zero-cloud sync, safeguard your workspace with
+        Collaborate across multiple devices with zero-cloud sync, safeguard your records with
         redundant system backups, restore or import pedigree files, and export open formats.
       </p>
     </div>
@@ -132,22 +132,13 @@ export function HubHeader({
           <PrintableReportsButton onOpen={onOpenReports} />
         </ModuleOwned>
       )}
-      <button
-        type="button"
-        onClick={onOpenSettings}
-        className="min-h-[44px] sm:min-h-[38px] max-w-full px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
-      >
-        <ArrowLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-        <Settings className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-        <span>Workspace Settings</span>
-      </button>
     </div>
   </div>
 
   {/* Live Telemetry Summary Strip */}
   <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
     <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-      <div className="text-[11px] text-[var(--workspace-muted)]">Workspace Records</div>
+      <div className="text-[11px] text-[var(--workspace-muted)]">All Records</div>
       <div className="font-mono font-semibold tabular-nums mt-0.5 break-words">
         {countLabel(totalAnimalCount, 'animal')} ·{' '}
         {countLabel(snapshot.breedings.length, 'breeding')}

@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Dev — What the V3 Tag Means Now
 
-**Kim's decision:** 2026-12-14 · **Last-Edited Timestamp:** 2026-12-14
+**Kim's decision:** 2026-12-14 · **Last-Edited Timestamp:** 2026-12-15
 
 ## PART 1 — FOR HUMANS
 
@@ -48,10 +48,25 @@ that it does.
 The PWA has run on a Samsung Galaxy A16 and an iPhone 15 since 2026-12-13. *Team history; the tree holds
 no dated page for that run.*
 
-The data loss and the database failures seen then must be gone.
+The data loss and the database failures seen then must be gone. The bar is unchanged.
 
-Patches for those failures went out. They have **not been retested on the phones today**. *Kim's word,
-with team history for the patch record.* A desktop run is not that retest.
+On 2026-12-15 Kim ran the short chain on the Galaxy A16 and reported it fully done: open the app, add
+a sire and a dam, log a breeding, read Bred and Due on the calendar, add kits with both parents, check
+a kit's pedigree, close and reopen the app, and confirm it all survived. *Kim's word.* Separately, a
+different set of checks ran on the iPhone 15 on 2026-12-15 after the overnight patch made it stable.
+Kim gave one detail at 12:44 CST on 2026-12-15: the most recent iPhone 15 crash was a failed
+automatic backup, and that is now fixed. She handed the rest of those checks to Bea, so the rest of
+the iPhone 15 detail lives in Bea's record and is not in the repo yet, and no other iPhone 15 check
+is named here. One fixed crash is not a proven data-loss pass on the iPhone 15. *Kim's word for the
+run, the fixed crash and the handoff; detail from Bea not in the tree.*
+
+Where the bar stands: the Galaxy A16 short chain proves the app opened and that the chain's records
+survived a close and reopen on that phone. It does not prove the database failures seen on
+2026-12-13 are gone on either phone, because the short chain did not run the Storage Stress steps in
+[`PHONE_TEST_LIST.md`](./PHONE_TEST_LIST.md). It does not prove the data-loss failure is gone on the
+iPhone 15: one fixed failed automatic backup is not a data-loss pass, and the rest of the iPhone 15
+checks are detailed only in Bea's record, not in the repo. The bar is not met on this record, a
+desktop run is not a phone, and the tag call stays Kim's.
 
 ### The testing to the end
 
@@ -86,7 +101,7 @@ plus the destructive tests and the database tests. *Kim's word.*
   the device, and all nine hold. *Team history.* With Manual App Offline Mode on, five network paths
   still leave. That is a code read, not a seen screen.
 
-- **Held by a decision.** The ten modules on the keep-off list stay hidden and off. Of those ten, five are
+- **Held by a decision.** The eleven modules on the keep-off list stay hidden and off. Of those eleven, five are
   the ones the live row `2026-12-14-five-hidden-modules-are-not-a-bundle` speaks for: they are not a
   bundle, and one may return on its own with its own proof. *Decision row, held by
   `npm run verify:keep-off`.* The list is in [`MODULE_KEEP_OFF.md`](./state/MODULE_KEEP_OFF.md). Do not
@@ -102,8 +117,9 @@ A run works from this page and stops where it says unconfirmed.
   run waits on them.
 - **No Evans and no Everbreed import is promised for this release.** The row is
   `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3`, `level: rule`, `status: active`, in
-  `docs/decisions/decisions.json`. `evans-importer` stays on the keep-off list, and `npm run verify:keep-off`
-  fails if it or any other listed module comes back on.
+  `docs/decisions/decisions.json`. The hidden `.HTM` reader was removed on 2026-12-15, so `evans-importer` is no
+  longer a module id or on the keep-off list; `npm run verify:keep-off` still fails if any listed module comes
+  back on, and a `.XPEDX` reader and exporter remain post-V3 work.
 - **The calendar line is the month grid on the Breeding page,** per Kim on 2026-12-14, and it is a bar.
   Test the grid there. The Calendar screen is not this line and stays hidden and off.
 - **A quoted figure carries its command and base** ([`MEASURING.md`](./rules/MEASURING.md)). The 392 MB
@@ -113,6 +129,12 @@ A run works from this page and stops where it says unconfirmed.
   a target or compare them with another run until a command exists.
 - **The wording line is not a pass.** The save-failure notice shows, and that is proved. "Not saved.
   Open the warning." is unconfirmed wording, so no page may say Kim approved it.
-- **The device test is not done.** Patches are out for the 2026-12-13 data-loss and database failures and
-  have not been retested on the phones. Until both phones are tested again, no run may call the device
-  bar met, and a desktop browser is not a phone.
+- **The device test is not done.** On 2026-12-15 Kim ran the short chain on the Galaxy A16 and reported
+  it fully done, and a different set of checks ran on the iPhone 15 after the overnight patch made it
+  stable. Kim said at 12:44 CST on 2026-12-15 that the most recent iPhone 15 crash was a failed
+  automatic backup, now fixed, and she handed the rest of those checks to Bea; that detail is Bea's
+  record and is not in the repo yet. One fixed crash is not a proven data-loss pass on the iPhone 15.
+  The short chain did not run
+  the database (Storage Stress) steps, and no repo record proves the 2026-12-13 data-loss or database
+  failures gone on both phones. Until that is recorded, no run may call the device bar met, and a
+  desktop browser is not a phone.

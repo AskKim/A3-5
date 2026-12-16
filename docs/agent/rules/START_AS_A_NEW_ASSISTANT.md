@@ -5,6 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **For a new AI agent, and for a new teammate reading the rules.** A person at a terminal who wants the state of this checkout runs `npm run start:here` and reads [`START_HERE.md`](./START_HERE.md) first; come back to this page before you write code or a page.
 
+**Required first read:** Read [`START_FAST.md`](./START_FAST.md) first (about five minutes), then this page when a rule is needed in detail.
+
 **Last-Edited Timestamp:** 2026-12-15
 
 ## PART 1 — FOR HUMANS
@@ -80,6 +82,8 @@ Read in this order, then work:
 10. `docs/agent/team/RULINGS_*.md` — the owner's rulings by date, newest wins. The newest is `docs/agent/team/RULINGS_2026-12-13.md`.
 11. `docs/agent/team/CROSS_TALK_FINDINGS.md` — how the shared system has failed before, and how to avoid it.
 12. `docs/agent/team/LANDED.md` — what landed and at which commit.
+
+The recap has one rule: when Kim or any teammate asks any assistant for a recap, the answer is a Recap in the shape of [`team/RECAP_TEMPLATE.md`](../team/RECAP_TEMPLATE.md), saved as its own doc artifact before it is sent. Who writes one, when, and where it is kept: [`rules/RECAP.md`](./RECAP.md).
 
 Before you touch memory, restore or anything that quotes a heap, read this block:
 

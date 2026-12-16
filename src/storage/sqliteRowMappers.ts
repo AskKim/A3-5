@@ -39,6 +39,7 @@ import {
   LedgerEntry,
   MileageLog,
   normalizeEarNumberUniqueness,
+  normalizeRecordStillbornOffspring,
   normalizeAnimalStatus,
   normalizeBreedScheduleOverrides,
   normalizeCrossbreedSettings,
@@ -57,6 +58,7 @@ import {
   normalizeMileageTripPurpose,
   normalizeCullKind,
   normalizeOwnershipType,
+  normalizePalpationResult,
   normalizePeltGrade,
   normalizePreferredContactMethod,
   normalizeProcessingStatus,
@@ -235,6 +237,16 @@ export function mapSettingsRow(
   const rawGen = Number(sRow.default_generations);
   const parsedGen: 3 | 4 | 5 | 6 =
     rawGen === 4 || rawGen === 5 || rawGen === 6 ? rawGen : 3;
+  const rawPreviewGen = Number(extraSettings.pedigreePreviewGenerations);
+  const parsedPreviewGen: WorkspaceSettings['pedigreePreviewGenerations'] =
+    rawPreviewGen === 3 ||
+    rawPreviewGen === 4 ||
+    rawPreviewGen === 5 ||
+    rawPreviewGen === 6 ||
+    rawPreviewGen === 7 ||
+    rawPreviewGen === 8
+      ? rawPreviewGen
+      : undefined;
 
   return {
     id: String(sRow.id),
@@ -245,6 +257,7 @@ export function mapSettingsRow(
     defaultSpecies: String(sRow.default_species || 'Rabbit'),
     pinnedLandingSpecies: String(sRow.pinned_landing_species ?? ''),
     defaultGenerations: parsedGen,
+    ...(parsedPreviewGen !== undefined ? { pedigreePreviewGenerations: parsedPreviewGen } : {}),
     themeMode: sRow.theme_mode === 'dark' ? 'dark' : 'light',
     customColors: sRow.custom_colors_json
       ? ctx.safeParseJson(
@@ -430,6 +443,7 @@ export function mapSpeciesProfileRow(
       )
     ),
     earNumberUniqueness: normalizeEarNumberUniqueness(r.ear_number_uniqueness),
+    recordStillbornOffspring: normalizeRecordStillbornOffspring(r.record_stillborn_offspring),
     createdAt: String(r.created_at),
     updatedAt: String(r.updated_at),
   };
@@ -495,6 +509,7 @@ export function mapSqliteAnimalRow(
     ),
     needsFixLater: Number(r.needs_fix_later) === 1 ? true : undefined,
     birthDateIso: String(r.birth_date_iso),
+    weanedDateIso: r.weaned_date_iso ? String(r.weaned_date_iso) : undefined,
     weightGrams: sanitizeNonNeg(r.weight_grams, 0),
     genotype: toSafeArray(
       safeParseJson(
@@ -620,6 +635,7 @@ export function mapBreedingRow(
     stillbornCount: ctx.finiteNonNeg(r.stillborn_count, 0),
     fosteredCount: ctx.finiteNonNeg(r.fostered_count, 0),
     weanedCount: ctx.finiteNonNeg(r.weaned_count, 0),
+    weanedDateIso: String(r.weaned_date_iso || ''),
     offspringCreated: Number(r.offspring_created) === 1,
     status: normalizeSqliteBreedingStatus(r.status),
     serviceFeeCents: ctx.finiteNonNeg(r.service_fee_cents, 0),
@@ -628,6 +644,8 @@ export function mapBreedingRow(
     ultrasoundResult: normalizeUltrasoundResult(r.ultrasound_result),
     ultrasoundFetalCount: ctx.finiteNonNeg(r.ultrasound_fetal_count, 0),
     ultrasoundProjectedDueIso: String(r.ultrasound_projected_due_iso || ''),
+    palpationDateIso: String(r.palpation_date_iso || ''),
+    palpationResult: normalizePalpationResult(r.palpation_result),
     litterWeightMilestones: normalizeLitterWeightMilestones(
       ctx.safeArray(
         ctx.safeParseJson(
@@ -664,6 +682,7 @@ export function mapTaskRow(r: Record<string, unknown>): WorkspaceTask {
 }
 
 export function mapCareLogRow(r: Record<string, unknown>, ctx: SqliteRowMapperContext): CareLog {
+  const bcsScale = Number(r.body_condition_scale);
   return {
     id: String(r.id),
     species: String(r.species),
@@ -679,6 +698,7 @@ export function mapCareLogRow(r: Record<string, unknown>, ctx: SqliteRowMapperCo
     withdrawalDays: ctx.finiteNonNeg(r.withdrawal_days, 0),
     withdrawalClearDateIso: String(r.withdrawal_clear_date_iso || ''),
     bodyConditionScore: ctx.finiteNonNeg(r.body_condition_score, 0),
+    ...(bcsScale === 9 || bcsScale === 5 ? { bodyConditionScale: bcsScale as 5 | 9 } : {}),
     famachaScore: ctx.finiteNonNeg(r.famacha_score, 0),
     fecalEggCount: ctx.finiteNonNeg(r.fecal_egg_count, 0),
     ultrasoundResult: normalizeUltrasoundResult(r.ultrasound_result),

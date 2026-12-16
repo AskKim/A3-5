@@ -648,6 +648,7 @@ export function GrowthAndSurvivalLab({
               <div className="flex flex-wrap gap-1.5">
                 <button
                   type="button"
+                  aria-describedby="growth-filter-help"
                   onClick={() => applyPresetSelection('multi')}
                   className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
                 >
@@ -655,6 +656,7 @@ export function GrowthAndSurvivalLab({
                 </button>
                 <button
                   type="button"
+                  aria-describedby="growth-filter-help"
                   onClick={() => applyPresetSelection('juniors')}
                   className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
                 >
@@ -662,16 +664,22 @@ export function GrowthAndSurvivalLab({
                 </button>
                 <button
                   type="button"
+                  aria-describedby="growth-filter-help"
                   onClick={() => applyPresetSelection('littermates')}
                   className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
                 >
                   Largest Litter Cohort
                 </button>
               </div>
-              <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+              <p
+                id="growth-filter-help"
+                className="text-[11px] leading-relaxed text-[var(--workspace-muted)]"
+              >
                 Multi-Weighed: up to 6 animals with two or more weight logs. Active Juniors: up to 6
                 animals with Junior status that are not archived. Largest Litter Cohort: the biggest
-                group with the same dam and birth date, up to 8.
+                group with the same dam and birth date, up to 8.{' '}
+                All Sexes shows every animal; choose {speciesProfile.maleLabel} or{' '}
+                {speciesProfile.femaleLabel} to narrow the list.
               </p>
 
               <div className="flex gap-2">
@@ -691,6 +699,7 @@ export function GrowthAndSurvivalLab({
                 </div>
                 <select
                   aria-label="Filter comparison candidates by sex"
+                  aria-describedby="growth-filter-help"
                   value={animalSexFilter}
                   onChange={(e) =>
                     setAnimalSexFilter(e.target.value as 'all' | 'Male' | 'Female')
@@ -979,7 +988,7 @@ export function GrowthAndSurvivalLab({
                 {cohortBenchmarkOn && chartModel.cohortCurve.length > 0 && (
                   <span className="inline-flex items-center gap-1.5">
                     <span className="w-4 border-t-2 border-dotted border-[var(--workspace-muted)]" />
-                    Workspace Cohort Avg
+                    Farm Cohort Avg
                   </span>
                 )}
                 {showTargetCurve && chartModel.targetCurve.length > 0 && chartMode === 'weight' && (

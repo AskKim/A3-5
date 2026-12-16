@@ -23,7 +23,9 @@ export const benchRoute = {
     <BenchScreen
       activeData={activeSpeciesData}
       settings={snapshot.settings}
-      onCommitEntry={store.commitBenchEntry}
+      onCommitEntry={(draft) =>
+        store.commitBenchEntry(draft, { suppressStatusMessage: true })
+      }
       onOpenAnimal={(animalId) => {
         store.setSelectedAnimalId(animalId);
         navigate('herd');

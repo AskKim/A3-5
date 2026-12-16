@@ -104,11 +104,11 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
     items: [
       {
         id: 'release-human-testing',
-        title: 'Exercise the 40 module surfaces yourself',
+        title: 'Exercise the 47 module surfaces yourself',
         summary:
-          'The chart marks 40 modules as automated-tested, and not one has been through human testing yet — the suites are the only evidence so far.',
+          'The chart marks 47 modules as automated-tested, and not one has been through human testing yet — the suites are the only evidence so far.',
         action:
-          'Use each surface on real data far enough to import, export, save and print where that is its job. The list is in the Admin module chart, split 21 framework and 19 content.',
+          'Use each surface on real data far enough to import, export, save and print where that is its job. The list is in the Admin module chart, split 22 framework and 25 content.',
         doneWhen: 'You are willing to say each surface behaved correctly, with the date recorded.',
         tier: 'soft',
         evidence: [{ path: 'src/domain/milestones.ts', contains: 'automated-tested-modules' }],
@@ -389,21 +389,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         plan: 'docs/plans/workorder-spaghetti-shape-residuals.yaml',
       },
       {
-        id: 'decision-keeper-money-visibility',
-        title: 'Say whether a keeper can see money in the app',
-        summary:
-          'The only cost field a keeper can reach is the acquisition cost, and it sits two taps away in a collapsed section of the animal editor. The figure saves, and then appears on no screen: economics is switched off in this build and Settings has no switch that turns it on. A keeper who enters what an animal cost cannot read it back.',
-        action:
-          'Choose the shape: bring the economics screen back, show the acquisition cost and a running total on the animal page, or say cost is stored only for an export and keep it out of the app.',
-        doneWhen: 'The chosen shape is written down, and every screen a keeper can reach matches it.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-13 keeper walk, row 13 of docs/agent/reports/WALK_FINDINGS.md.',
-        evidence: [
-          { path: 'src/app/moduleHiderIds.ts', contains: "economics: 'hidden'" },
-          { path: 'docs/agent/reports/WALK_FINDINGS.md', contains: 'appears nowhere else' },
-        ],
-      },
-      {
         id: 'decision-first-run-device-card',
         title: 'Say what a brand-new keeper reads first',
         summary:
@@ -652,6 +637,153 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         evidence: [
           { path: 'src/domain/backupStatus.ts', contains: 'No external backup exported yet' },
           { path: 'docs/agent/findings/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-backup-alert-above-list' },
+        ],
+      },
+      {
+        id: 'decision-reports-catalogue-hidden-modules',
+        title: 'Decide whether Reports filters the catalogue by hidden modules',
+        summary:
+          'On the Reports catalogue at 390 and 1280, with `economics`, `crm`, `youth-4h-books`, `youth-ffa-books` and `calendar` hidden, the catalogue still counts and lists Economics & P&L, Meat & Pelt Yield, 4-H / FFA Youth Project Books, Buyer Waitlist, Reservations and the Calendar entries. The hidden youth report opens and says only “No rabbit records matched this report.”, and the Male Report card still says it includes show summaries while show columns are hidden.',
+        action:
+          'Decide whether Reports filters the 28-report catalogue by module switches or keeps it whole, and reword report descriptions that name hidden data such as the Male Report show summaries.',
+        doneWhen:
+          'The Reports catalogue and its descriptions agree with the module switches, and the findings page records the policy.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-15 Reports and Economics keeper walk.',
+        evidence: [
+          { path: 'src/domain/reportCatalog.ts', contains: 'buildReportCatalogForSpecies' },
+          {
+            path: 'docs/agent/findings/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
+            contains: 'Reports catalogue hidden-module policy',
+          },
+        ],
+      },
+      {
+        id: 'decision-reports-ledger-project-book-field',
+        title: 'Decide whether the ledger modal still offers a hidden 4-H / FFA project-book field',
+        summary:
+          'On Economics → Add Expense / Income at 390, with both youth modules off the ledger entry modal still shows “Link 4-H / FFA Project Book (optional)” with only None in the select. It also lists every saved project book without filtering by `youth-4h-books` or `youth-ffa-books`, so a book from a hidden organisation would still be offered.',
+        action:
+          'Decide whether the modal hides the project-book field when both youth modules are off, and whether its options are filtered by the active youth organisation.',
+        doneWhen:
+          'The ledger entry modal shows only the active youth organisations’ books, or hides the field when neither youth module is on.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-15 Reports and Economics keeper walk.',
+        evidence: [
+          {
+            path: 'src/components/economics/EconomicsModals.tsx',
+            contains: 'Link 4-H / FFA Project Book (optional)',
+          },
+          {
+            path: 'docs/agent/findings/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
+            contains: 'Ledger modal project-book field',
+          },
+        ],
+      },
+      {
+        id: 'decision-reports-mileage-export-error-presentation',
+        title: 'Decide how a failed Mileage tax export tells the keeper',
+        summary:
+          'On Economics → Mileage & Tax Log at 390, a failed Export Tax CSV raises the global “Background Task Did Not Finish / Error: … — Open Diagnostics” alert instead of an inline action notice like the ledger and processing exports. `MileageTaxPanel.tsx` does not wrap `handleExportCsv` in a local error handler.',
+        action:
+          'Decide whether the failed export uses the screen’s inline action notice or the diagnostics alert is the documented behaviour, and choose the failure copy.',
+        doneWhen:
+          'A failed Mileage CSV export either shows an inline action notice in wording you chose or the findings page records that the diagnostics alert is accepted.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-15 Reports and Economics keeper walk.',
+        evidence: [
+          {
+            path: 'src/components/MileageTaxPanel.tsx',
+            contains: 'const handleExportCsv = async () =>',
+          },
+          {
+            path: 'docs/agent/findings/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
+            contains: 'Mileage export error presentation',
+          },
+        ],
+      },
+      {
+        id: 'decision-reports-processed-harvest-scheduled-date',
+        title: 'Decide how a processed harvest shows its Scheduled date',
+        summary:
+          'On Economics → Meat & Pelt Yields at 390 and 1280, the Holiday fryer batch saved as Processed with Harvested Dec 12, 2026 also shows Scheduled: Dec 15, 2026 because the scheduled date defaults to today. The harvest data is stored, but the extra line reads like a future appointment.',
+        action:
+          'Decide whether a processed harvest hides the Scheduled line or the scheduled date default is required or blanked.',
+        doneWhen:
+          'A processed harvest row no longer shows a later Scheduled date, or the findings page records the chosen data rule.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-15 Reports and Economics keeper walk.',
+        evidence: [
+          {
+            path: 'src/components/economics/ProcessingTab.tsx',
+            contains: 'Scheduled: {formatReadableDate(log.scheduledDateIso)}',
+          },
+          {
+            path: 'docs/agent/findings/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
+            contains: 'Processed-harvest scheduled date',
+          },
+        ],
+      },
+      {
+        id: 'decision-reports-hub-card-hidden-module-naming',
+        title: 'Decide whether the Rabbit hub card names 4-H while the youth modules are hidden',
+        summary:
+          'On the Rabbit hub at 390 and 1280, the Economics card still reads “Economics & 4-H Ledger” and counts “0 4-H” while the youth modules are hidden (observed as “Economics & 4-H Ledger · 4 ledger · 1 yield · 0 4-H”).',
+        action:
+          'Decide whether the hub card’s 4-H word and count are gated on `youth-4h-books` and `youth-ffa-books`.',
+        doneWhen: 'The Rabbit hub card names or counts 4-H only when a youth module is on.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-15 Reports and Economics keeper walk.',
+        evidence: [
+          {
+            path: 'src/components/speciesDashboard/SpeciesPulseStrip.tsx',
+            contains: 'Economics &amp; 4-H Ledger',
+          },
+          {
+            path: 'docs/agent/findings/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
+            contains: 'Hub card hidden-module naming',
+          },
+        ],
+      },
+      {
+        id: 'decision-reports-empty-copy',
+        title: 'Decide the empty sentence Reports shows for each report',
+        summary:
+          'On Reports → Roster with no animals at 390 and 1280, and on a hidden-module Youth report, the screen says “No rabbit records matched this report.” even when the empty cause is no animals, no data of that report type, or a module that is not enabled.',
+        action:
+          'Decide whether each report gets its own empty copy or module-aware empty copy instead of the generic sentence.',
+        doneWhen:
+          'Empty Reports say why they are empty in wording you chose, or the findings page records that the generic sentence is accepted.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-15 Reports and Economics keeper walk.',
+        evidence: [
+          { path: 'src/domain/reportGenerators.ts', contains: 'built.emptyMessage ||' },
+          {
+            path: 'docs/agent/findings/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
+            contains: 'Empty Reports wording',
+          },
+        ],
+      },
+      {
+        id: 'decision-reports-projects-tab-youth-wording',
+        title: 'Decide the ProjectsTab words when only one youth organisation is on',
+        summary:
+          'On Economics → Projects, with only one youth organisation on, ProjectsTab names both organisations in its empty heading (“No 4-H or FFA Project Record Books Yet”) and its button (“New 4-H / FFA Book”).',
+        action:
+          'Decide whether the empty heading and the button name only the active youth organisation.',
+        doneWhen:
+          'The ProjectsTab heading and button name only the youth organisation whose switch is on.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-15 Reports and Economics keeper walk.',
+        evidence: [
+          {
+            path: 'src/components/economics/ProjectsTab.tsx',
+            contains: 'No {youthBooksLabel} Project Record Books Yet',
+          },
+          {
+            path: 'docs/agent/findings/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
+            contains: 'ProjectsTab one-organisation wording',
+          },
         ],
       },
     ],

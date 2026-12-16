@@ -12,7 +12,7 @@
  * 1. System Backup — redundant local OPFS/IDB vault snapshots, off-app sync folder,
  *    pre-upgrade verification, and downloadable full/records-only archives (.ZIP/.JSON/.SQLITE).
  * 2. Imports — Native system restore/merge and zero-cloud peer delta sync first,
- *    followed by external format importers (HerdBoss, Evans .HTM, CSV, JSON).
+ *    followed by external format importers (HerdBoss, CSV, JSON).
  * 3. Exporters — Extensible registry of non-native format exporters (.CSV, formal pedigree .HTM,
  *    Printable Binder .HTM, Normalized Report DTO .JSON, .ICS Calendar) ready
  *    for future external platform schemas.
@@ -103,12 +103,11 @@ export const EXPORTER_MODULE_IDS: Readonly<Record<string, string>> = Object.free
 
 /**
  * Registered external importers, in the order the panel offers them. HerdBoss imports and exports
- * the same transfer tables, so both directions sit behind its one module; Evans `.HTM` charts are
- * their own importer because the spreadsheet/JSON importer ships without them.
+ * the same transfer tables, so both directions sit behind its one module; the spreadsheet/JSON
+ * importer ships separately so it can be hidden on its own.
  */
 const IMPORTER_MODULE_FLAGS: ReadonlyArray<{ importerId: string; moduleId: string }> = Object.freeze([
   { importerId: 'herdboss', moduleId: 'herdboss' },
-  { importerId: 'evans-pedigree', moduleId: 'evans-importer' },
   { importerId: 'universal-pedigree', moduleId: 'csv-importer' },
 ]);
 
@@ -170,6 +169,8 @@ interface ImportExportHubScreenProps {
   saveCalendarAnimal?: WorkspaceStore['saveAnimal'] | undefined;
   /** The store's breeding cascade, so a confirmed row lands as a breeding record. */
   writeCalendarBreeding?: WorkspaceStore['logBreedingWithCascade'] | undefined;
+  /** The store's task delete, for the review's Clear outdated tasks button. */
+  deleteCalendarTask?: WorkspaceStore['deleteTask'] | undefined;
 }
 
 export function ImportExportHubScreen({
@@ -201,6 +202,7 @@ export function ImportExportHubScreen({
   onRemoveAllSampleData,
   saveCalendarAnimal,
   writeCalendarBreeding,
+  deleteCalendarTask,
 }: ImportExportHubScreenProps) {
   const {
     syncConflicts: syncConflictsProp,
@@ -853,6 +855,7 @@ export function ImportExportHubScreen({
         settings={normalizeCalendarImportSettings(snapshot.settings.calendarImport)}
         onCreateBreedings={createCalendarBreedings}
         tasks={snapshot.tasks}
+        onDeleteTask={deleteCalendarTask}
       />
     </div>
   );

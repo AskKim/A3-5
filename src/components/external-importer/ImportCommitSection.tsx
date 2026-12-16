@@ -37,6 +37,20 @@ export function ImportCommitSection(props: ImportCommitSectionProps) {
   // Breedings and care rows in the file. A weight is not one of them, so they only get a clause
   // when the file brings at least one: a zero here reads as if nothing is coming.
   const fileRecordCount = preview.breedings.length + preview.careLogs.length;
+  const fileTypes = Array.from(
+    new Set(
+      preview.archiveNames
+        .map((name) => {
+          const base = name.split('/').pop() ?? name;
+          const dot = base.lastIndexOf('.');
+          return dot > 0 ? base.slice(dot + 1).toUpperCase() : '';
+        })
+        .filter(Boolean)
+    )
+  );
+  const fileTypeLabel = fileTypes.length > 0 ? fileTypes.join(' / ') : 'Import';
+  const fileLabel = fileTypeLabel.includes('/') ? 'files' : 'file';
+  const tableCount = preview.diagnostics.length;
 
   return (
     <>
@@ -49,7 +63,8 @@ export function ImportCommitSection(props: ImportCommitSectionProps) {
               className="w-full px-3.5 py-2.5 text-xs font-medium flex items-center justify-between hover:bg-[var(--workspace-subtle)] transition-colors"
             >
               <span>
-                Inspect ZIP Manifest &amp; Detected Columns ({preview.diagnostics.length} tables)
+                Inspect {fileTypeLabel} {fileLabel} &amp; detected columns ({tableCount} table
+                {tableCount === 1 ? '' : 's'})
               </span>
               {showDiagnostics ? (
                 <ChevronUp className="w-4 h-4 text-[var(--workspace-muted)]" />
@@ -134,7 +149,7 @@ export function ImportCommitSection(props: ImportCommitSectionProps) {
                   importAndOptimizePhotos && preview.stagedPhotos.length > 0
                     ? `, ${preview.stagedPhotos.length} Optimized Photos`
                     : ''
-                }${fileRecordCount > 0 ? ` & ${fileRecordCount} Records` : ''} Into Workspace`}
+                }${fileRecordCount > 0 ? ` & ${fileRecordCount} Records` : ''} Into This App`}
           </button>
     </>
   );

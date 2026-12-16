@@ -25,7 +25,7 @@ import { useExternalImporterBindings } from './external-importer/useExternalImpo
 
 export function ExternalImporterPanel(props: ExternalImporterPanelProps) {
   const bindings = useExternalImporterBindings(props);
-  const { importer, baseId, platformImporters, setSelectedPlatformId, fallbackSpecies, setFallbackSpecies, speciesMenuOpen, setSpeciesMenuOpen, setIsFilteringSpecies, speciesActiveIndex, setSpeciesActiveIndex, setCsvColumnMapping, speciesComboRef, speciesInputRef, speciesOptionRefs, activePlatformId, speciesDisplayOptions, externalOcrPreview, onClearExternalOcrPreview, setConflictSelections, stagedArchives, setStagedArchives, setParseError, templateNotice, fileInputRef, handleStageFiles, isParsingArchive, preview, effectiveParseError, handleDownloadStarterCsvTemplate, snapshot, deviceCapabilityAssessment, csvColumnMapping, createPlaceholdersForUnlinked, setCreatePlaceholdersForUnlinked, importAndOptimizePhotos, importPreset, setImportPreset, previewDataIntegritySummary, handleCsvColumnSelectionChange, conflictSelections, expandedConflictIds, setExpandedConflictIds, archiveOverrides, setArchiveOverrides, showImportLifecycleList, setShowImportLifecycleList, setImportAndOptimizePhotos, photoProgress, notePhotoFilenames, setNotePhotoFilenames, rawStagedPhotoBytes, totalContradictingFieldsCount, updateCustomSpeciesField, setFieldChoice, setAllChoicesForAnimal, setAllChoicesBulk, showDiagnostics, setShowDiagnostics, copiedReport, manualCopyDiagnostic, isImporting, handleCopyDiagnostic, handleCommit, hasImportableRecords, importReceipt, dismissImportReceipt } = bindings;
+  const { importer, baseId, platformImporters, setSelectedPlatformId, fallbackSpecies, setFallbackSpecies, speciesMenuOpen, setSpeciesMenuOpen, setIsFilteringSpecies, speciesActiveIndex, setSpeciesActiveIndex, setCsvColumnMapping, speciesComboRef, speciesInputRef, speciesOptionRefs, activePlatformId, speciesDisplayOptions, externalOcrPreview, onClearExternalOcrPreview, setConflictSelections, stagedArchives, setStagedArchives, setParseError, emptyFilesNotice, templateNotice, fileInputRef, handleStageFiles, isParsingArchive, preview, effectiveParseError, handleDownloadStarterCsvTemplate, snapshot, deviceCapabilityAssessment, csvColumnMapping, createPlaceholdersForUnlinked, setCreatePlaceholdersForUnlinked, importAndOptimizePhotos, importPreset, setImportPreset, previewDataIntegritySummary, handleCsvColumnSelectionChange, conflictSelections, expandedConflictIds, setExpandedConflictIds, archiveOverrides, setArchiveOverrides, showImportLifecycleList, setShowImportLifecycleList, setImportAndOptimizePhotos, photoProgress, notePhotoFilenames, setNotePhotoFilenames, rawStagedPhotoBytes, totalContradictingFieldsCount, updateCustomSpeciesField, setFieldChoice, setAllChoicesForAnimal, setAllChoicesBulk, showDiagnostics, setShowDiagnostics, copiedReport, manualCopyDiagnostic, isImporting, handleCopyDiagnostic, handleCommit, hasImportableRecords, importReceipt, dismissImportReceipt } = bindings;
 
   return (
     <section
@@ -36,7 +36,7 @@ export function ExternalImporterPanel(props: ExternalImporterPanelProps) {
 
       <PlatformSpeciesSelector baseId={baseId} platformImporters={platformImporters} setSelectedPlatformId={setSelectedPlatformId} fallbackSpecies={fallbackSpecies} setFallbackSpecies={setFallbackSpecies} speciesMenuOpen={speciesMenuOpen} setSpeciesMenuOpen={setSpeciesMenuOpen} setIsFilteringSpecies={setIsFilteringSpecies} speciesActiveIndex={speciesActiveIndex} setSpeciesActiveIndex={setSpeciesActiveIndex} setCsvColumnMapping={setCsvColumnMapping} speciesComboRef={speciesComboRef} speciesInputRef={speciesInputRef} speciesOptionRefs={speciesOptionRefs} activePlatformId={activePlatformId} importer={importer} speciesDisplayOptions={speciesDisplayOptions} />
 
-      <ArchiveStagingSection externalOcrPreview={externalOcrPreview} onClearExternalOcrPreview={onClearExternalOcrPreview} platformImporters={platformImporters} setSelectedPlatformId={setSelectedPlatformId} setConflictSelections={setConflictSelections} stagedArchives={stagedArchives} setStagedArchives={setStagedArchives} setParseError={setParseError} templateNotice={templateNotice} setCsvColumnMapping={setCsvColumnMapping} fileInputRef={fileInputRef} activePlatformId={activePlatformId} importer={importer} handleStageFiles={handleStageFiles} isParsingArchive={isParsingArchive} preview={preview} effectiveParseError={effectiveParseError} handleDownloadStarterCsvTemplate={handleDownloadStarterCsvTemplate} />
+      <ArchiveStagingSection externalOcrPreview={externalOcrPreview} onClearExternalOcrPreview={onClearExternalOcrPreview} platformImporters={platformImporters} setSelectedPlatformId={setSelectedPlatformId} setConflictSelections={setConflictSelections} stagedArchives={stagedArchives} setStagedArchives={setStagedArchives} setParseError={setParseError} emptyFilesNotice={emptyFilesNotice} templateNotice={templateNotice} setCsvColumnMapping={setCsvColumnMapping} fileInputRef={fileInputRef} activePlatformId={activePlatformId} importer={importer} handleStageFiles={handleStageFiles} isParsingArchive={isParsingArchive} preview={preview} effectiveParseError={effectiveParseError} handleDownloadStarterCsvTemplate={handleDownloadStarterCsvTemplate} />
 
       <ImportPreviewSection snapshot={snapshot} deviceCapabilityAssessment={deviceCapabilityAssessment} baseId={baseId} conflictSelections={conflictSelections} expandedConflictIds={expandedConflictIds} setExpandedConflictIds={setExpandedConflictIds} archiveOverrides={archiveOverrides} setArchiveOverrides={setArchiveOverrides} showImportLifecycleList={showImportLifecycleList} setShowImportLifecycleList={setShowImportLifecycleList} csvColumnMapping={csvColumnMapping} setCsvColumnMapping={setCsvColumnMapping} createPlaceholdersForUnlinked={createPlaceholdersForUnlinked} setCreatePlaceholdersForUnlinked={setCreatePlaceholdersForUnlinked} showDiagnostics={showDiagnostics} setShowDiagnostics={setShowDiagnostics} copiedReport={copiedReport} manualCopyDiagnostic={manualCopyDiagnostic} isImporting={isImporting} importAndOptimizePhotos={importAndOptimizePhotos} setImportAndOptimizePhotos={setImportAndOptimizePhotos} importPreset={importPreset} setImportPreset={setImportPreset} photoProgress={photoProgress} notePhotoFilenames={notePhotoFilenames} setNotePhotoFilenames={setNotePhotoFilenames} preview={preview} rawStagedPhotoBytes={rawStagedPhotoBytes} totalContradictingFieldsCount={totalContradictingFieldsCount} previewDataIntegritySummary={previewDataIntegritySummary} updateCustomSpeciesField={updateCustomSpeciesField} setFieldChoice={setFieldChoice} setAllChoicesForAnimal={setAllChoicesForAnimal} setAllChoicesBulk={setAllChoicesBulk} handleCopyDiagnostic={handleCopyDiagnostic} handleCsvColumnSelectionChange={handleCsvColumnSelectionChange} handleCommit={handleCommit} hasImportableRecords={hasImportableRecords} />
 
@@ -50,14 +50,29 @@ export function ExternalImporterPanel(props: ExternalImporterPanelProps) {
           <div className="font-semibold text-[var(--workspace-ink)]">
             Import receipt — {importReceipt.platformName}
           </div>
-          <p className="font-mono tabular-nums text-[var(--workspace-ink)]">
-            Rows added: {importReceipt.rowsAdded} · Rows matched: {importReceipt.rowsMatched} ·
-            Rows skipped: {importReceipt.rowsSkipped}
+          <p className="text-[var(--workspace-ink)]">
+            Came in: {importReceipt.rowsRead} animal row{importReceipt.rowsRead === 1 ? '' : 's'}
+            {' '}from a {importReceipt.fileRows}-row file.
           </p>
-          {importReceipt.rowsAdded === 0 && importReceipt.rowsMatched > 0 && (
-            <p className="text-[var(--workspace-muted)]">
-              Every row in this file already exists in your herd.
-            </p>
+          <p className="text-[var(--workspace-ink)]">
+            Already in your herd: {importReceipt.rowsMatched} matched existing animal
+            {importReceipt.rowsMatched === 1 ? '' : 's'}.
+          </p>
+          <p className="text-[var(--workspace-ink)]">
+            {importReceipt.rowsAdded === 1 ? 'New animal added' : 'New animals added'}:{' '}
+            {importReceipt.rowsAdded}.
+          </p>
+          <p className="text-[var(--workspace-muted)]">
+            Left out: {importReceipt.rowsSkipped} row{importReceipt.rowsSkipped === 1 ? '' : 's'}{' '}
+            —{' '}
+            {importReceipt.rowsSkipped === 0
+              ? 'every row had an animal name or ear tag.'
+              : importReceipt.rowsSkipped === 1
+                ? 'no animal name or ear tag, so it was skipped.'
+                : 'no animal name or ear tag, so they were skipped.'}
+          </p>
+          {importReceipt.sampleRemovedNote && (
+            <p className="text-[var(--workspace-muted)]">{importReceipt.sampleRemovedNote}</p>
           )}
           <button
             type="button"

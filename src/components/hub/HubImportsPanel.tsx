@@ -294,7 +294,7 @@ export function HubImportsPanel({
                     );
                   }
                 }}
-                className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta)] text-white text-[11px] font-semibold"
+                className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold"
               >
                 Proceed with Restore
               </button>
@@ -527,8 +527,8 @@ export function HubImportsPanel({
                   {pendingRestoreInspection.inspection.workspaceName} · Mode:{' '}
                   <strong className="text-[var(--workspace-ink)]">
                     {pendingRestoreInspection.mode === 'replace'
-                      ? 'Replace Current Workspace'
-                      : 'Merge Into Current Workspace'}
+                      ? 'Replace Current App Data'
+                      : 'Merge Into Current App Data'}
                   </strong>
                   {pendingRestoreInspection.inspection.isPhotosOnly
                     ? ' · Photos-Only Archive'
@@ -676,7 +676,7 @@ export function HubImportsPanel({
                 onClick={() => void handleConfirmPendingRestore()}
                 className={`min-h-[42px] sm:min-h-[38px] px-4 py-1.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-60 ${
                   pendingRestoreInspection.mode === 'replace'
-                    ? 'bg-[var(--workspace-terracotta)] text-white'
+                    ? 'bg-[var(--workspace-terracotta-button)] text-white'
                     : 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
                 }`}
               >
@@ -686,8 +686,8 @@ export function HubImportsPanel({
                 {restoreCommitLock.isSubmitting
                   ? 'Applying Restore...'
                   : pendingRestoreInspection.mode === 'replace'
-                  ? 'Confirm & Replace Workspace Data'
-                  : 'Confirm & Merge Into Workspace'}
+                  ? 'Confirm & Replace App Data'
+                  : 'Confirm & Merge Into App Data'}
               </button>
               <button
                 type="button"

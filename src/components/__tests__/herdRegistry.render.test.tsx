@@ -307,14 +307,67 @@ describe('HerdScreen registry list', () => {
     expect(screen.getByText(/Not a herd boundary/)).toBeTruthy();
     expect((screen.getByLabelText('Herd breed view') as HTMLSelectElement).value).toBe('by-breed');
     // The counts follow the Active scope, so they match the rows the list can show.
-    expect(screen.getByRole('button', { name: 'Holland Lop (1)' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'New Zealand (3)' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Holland Lop (1)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'All breeds (4)' }));
+    expect(screen.getByRole('option', { name: 'Holland Lop (1)' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'New Zealand (3)' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('option', { name: 'Holland Lop (1)' }));
     expect(rowNames()).toEqual(['Lop Doe']);
 
     // The breed column stays the first order: Holland Lop, then the New Zealand animals by name.
+    fireEvent.click(screen.getByRole('button', { name: 'Holland Lop (1)' }));
+    fireEvent.click(screen.getByRole('option', { name: 'All breeds (4)' }));
+    expect(rowNames()).toEqual(['Lop Doe', 'Cedar', 'Willow']);
+  });
+
+  it('HERD-BREED-FILTER-1: uses one breed dropdown beside Herd view that closes on Escape and on a choice', () => {
+    const lop = makeAnimal('a-lop', {
+      name: 'Lop Doe',
+      sex: 'Female',
+      status: 'Active',
+      tattoo: 'L-7',
+      breed: 'Holland Lop',
+      birthDateIso: '2025-02-02',
+    });
+    renderHerd({
+      roster: [willow, cedar, pip, hazel, lop],
+      settings: { speciesHerdView: { Rabbit: 'by-breed' } },
+    });
+
+    expect(screen.getByText(/Not a herd boundary/)).toBeTruthy();
+    const trigger = screen.getByRole('button', { name: 'All breeds (4)' });
+    const viewSelect = screen.getByLabelText('Herd breed view');
+    expect(viewSelect.parentElement?.contains(trigger)).toBe(true);
+    expect(screen.queryByRole('listbox', { name: 'Breed filter' })).toBeNull();
+
+    fireEvent.click(trigger);
+    const listbox = screen.getByRole('listbox', { name: 'Breed filter' });
+    expect(
+      within(listbox)
+        .getAllByRole('option')
+        .map((option) => option.textContent)
+    ).toEqual(['All breeds (4)', 'Holland Lop (1)', 'New Zealand (3)']);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('listbox', { name: 'Breed filter' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'All breeds (4)' })).toBeTruthy();
+
     fireEvent.click(screen.getByRole('button', { name: 'All breeds (4)' }));
-    expect(rowNames()).toEqual(['Lop Doe', 'Cedar', 'Pip', 'Willow']);
+    fireEvent.click(
+      within(screen.getByRole('listbox', { name: 'Breed filter' })).getByRole('option', {
+        name: 'Holland Lop (1)',
+      })
+    );
+    expect(screen.queryByRole('listbox', { name: 'Breed filter' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Holland Lop (1)' })).toBeTruthy();
+    expect(rowNames()).toEqual(['Lop Doe']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Holland Lop (1)' }));
+    fireEvent.click(
+      within(screen.getByRole('listbox', { name: 'Breed filter' })).getByRole('option', {
+        name: 'All breeds (4)',
+      })
+    );
+    expect(rowNames()).toEqual(['Lop Doe', 'Cedar', 'Willow']);
   });
 
   it('saves the breed view for this species only when the keeper changes it', () => {
@@ -340,7 +393,7 @@ describe('HerdScreen registry list', () => {
     );
 
     expect((screen.getByLabelText('Herd status') as HTMLSelectElement).value).toBe('Active');
-    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Pip']);
+    expect(rowNames()).toEqual(['Willow', 'Cedar']);
 
     fireEvent.change(search, { target: { value: 'ced' } });
     expect(rowNames()).toEqual(['Cedar']);
@@ -349,10 +402,12 @@ describe('HerdScreen registry list', () => {
     fireEvent.change(search, { target: { value: 'a-9' } });
     expect(rowNames()).toEqual(['Willow']);
 
+    fireEvent.change(screen.getByLabelText('Age'), { target: { value: 'Junior' } });
     fireEvent.change(search, { target: { value: 'blue' } });
     expect(rowNames()).toEqual(['Pip']);
 
     // Hazel is archived, so she is reached through the status, not the Active list.
+    fireEvent.change(screen.getByLabelText('Age'), { target: { value: 'Adult' } });
     fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Archived' } });
     fireEvent.change(search, { target: { value: 'r-4' } });
     expect(rowNames()).toEqual(['Hazel']);
@@ -371,31 +426,37 @@ describe('HerdScreen registry list', () => {
 
     expect(screen.getByText(/No rabbit records match this filter/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Clear Search “nobody”/ }));
-    expect(rowNames()).toHaveLength(3);
+    expect(rowNames()).toHaveLength(2);
   });
 
-  it('scopes the category tabs to the chosen status, including For Sale and Withdrawal', () => {
+  it('scopes the category choices to the chosen status, including For Sale and Withdrawal', () => {
     renderHerd();
     const status = screen.getByLabelText('Herd status');
+    const sex = screen.getByLabelText('Sex');
+    const age = screen.getByLabelText('Age');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Does (2)' }));
-    expect(rowNames()).toEqual(['Willow', 'Pip']);
+    fireEvent.change(sex, { target: { value: 'Female' } });
+    expect(rowNames()).toEqual(['Willow']);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Juniors (1)' }));
+    fireEvent.change(age, { target: { value: 'Junior' } });
     expect(rowNames()).toEqual(['Pip']);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Juniors (1)' }));
-    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Pip']);
+    fireEvent.change(age, { target: { value: 'Adult' } });
+    expect(rowNames()).toEqual(['Willow']);
+
+    fireEvent.change(sex, { target: { value: 'all' } });
+    expect(rowNames()).toEqual(['Willow', 'Cedar']);
 
     fireEvent.change(status, { target: { value: 'Archived' } });
     expect(rowNames()).toEqual(['Hazel']);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Does (1)' }));
+    fireEvent.change(sex, { target: { value: 'Female' } });
     expect(rowNames()).toEqual(['Hazel']);
 
     fireEvent.change(status, { target: { value: 'Active' } });
-    expect(rowNames()).toEqual(['Willow', 'Pip']);
+    expect(rowNames()).toEqual(['Willow']);
 
+    fireEvent.change(sex, { target: { value: 'all' } });
     fireEvent.click(screen.getByRole('button', { name: 'For Sale (1)' }));
     expect(rowNames()).toEqual(['Willow']);
     expect(screen.getByRole('button', { name: /For-Sale Catalog \(1\)/ })).toBeTruthy();
@@ -407,7 +468,7 @@ describe('HerdScreen registry list', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Withdrawal (2)' }));
-    expect(rowNames()).toHaveLength(3);
+    expect(rowNames()).toHaveLength(2);
   });
 
   it('sorts by name, tattoo and newest birth date', () => {
@@ -415,13 +476,13 @@ describe('HerdScreen registry list', () => {
     const sort = screen.getByLabelText('Sort herd list');
 
     fireEvent.change(sort, { target: { value: 'name' } });
-    expect(rowNames()).toEqual(['Cedar', 'Pip', 'Willow']);
+    expect(rowNames()).toEqual(['Cedar', 'Willow']);
 
     fireEvent.change(sort, { target: { value: 'tattoo' } });
-    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Pip']);
+    expect(rowNames()).toEqual(['Willow', 'Cedar']);
 
     fireEvent.change(sort, { target: { value: 'newest_dob' } });
-    expect(rowNames()).toEqual(['Pip', 'Willow', 'Cedar']);
+    expect(rowNames()).toEqual(['Willow', 'Cedar']);
 
     fireEvent.change(sort, { target: { value: 'withdrawal_soonest' } });
     expect(rowNames().slice(0, 2)).toEqual(['Cedar', 'Willow']);
@@ -457,21 +518,21 @@ describe('HerdScreen registry list', () => {
   it('selects all shown rows and completes a two-step batch delete', () => {
     renderHerd();
 
-    fireEvent.click(screen.getByLabelText(/Select All Shown \(3\)/));
-    expect(screen.getByText('3 Rabbits selected')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText(/Select All Shown \(2\)/));
+    expect(screen.getByText('2 Rabbits selected')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete Selected' }));
-    expect(screen.getByRole('button', { name: 'Confirm Delete (3)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Confirm Delete (2)' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByRole('button', { name: 'Confirm Delete (3)' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Confirm Delete (2)' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Delete Selected' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete Selected' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm Delete (3)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm Delete (2)' }));
 
-    expect(screen.queryByText('3 Rabbits selected')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Confirm Delete (3)' })).toBeNull();
+    expect(screen.queryByText('2 Rabbits selected')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Confirm Delete (2)' })).toBeNull();
   });
 
   it('hides the Bench entry, growth compare and animal growth chart when their modules are hidden', () => {
@@ -522,7 +583,7 @@ describe('HerdScreen animal page care log', () => {
   it('renders the animal page with its withdrawal banner, care history and weight trend', () => {
     renderHerd({ selectedAnimalId: 'a-doe' });
 
-    expect(screen.getByRole('button', { name: /Back to Rabbit Herd/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Back' }).getAttribute('data-back-control')).toBe('');
     expect(screen.getByText(/Active Medication Withdrawal/)).toBeTruthy();
     expect(screen.getAllByText(/Oxytetracycline/).length).toBeGreaterThan(0);
     expect(screen.getByLabelText(/Weight trend chart from/)).toBeTruthy();
@@ -531,22 +592,127 @@ describe('HerdScreen animal page care log', () => {
     expect(screen.getByText(/via SubQ/)).toBeTruthy();
   });
 
-  it('hides the show-leg checkbox and names the journal for weights when shows and e-legs are hidden', () => {
+  it('hides the show-leg button, count and type when shows and e-legs are hidden', () => {
     HIDDEN_MODULES.add('shows');
     HIDDEN_MODULES.add('e-legs');
     renderHerd({ selectedAnimalId: 'a-doe' });
 
     expect(screen.getByRole('heading', { name: /Weights & Care Journal \(/ })).toBeTruthy();
     openLogForm();
-    expect(screen.queryByRole('checkbox', { name: /Earned Official Show Leg/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Earned Official Show Leg/ })).toBeNull();
+    expect(screen.queryByText(/\d+ legs? now/)).toBeNull();
+    expect(screen.queryByRole('option', { name: 'Show / Leg' })).toBeNull();
   });
 
-  it('says on the show-leg checkbox that the leg saves with the entry', () => {
+  it('hides the show-leg button and count when Shows is hidden even if E-Legs is on', () => {
+    HIDDEN_MODULES.add('shows');
+    renderHerd({ selectedAnimalId: 'a-doe' });
+
+    expect(screen.getByRole('heading', { name: /Weights & Care Journal \(/ })).toBeTruthy();
+    openLogForm();
+    expect(screen.queryByRole('button', { name: /Earned Official Show Leg/ })).toBeNull();
+    expect(screen.queryByText(/\d+ legs? now/)).toBeNull();
+  });
+
+  it('records a show leg from the care panel when only Shows is on and says the new count beside the button', async () => {
+    HIDDEN_MODULES.add('e-legs');
+    const harness = renderHerd({ selectedAnimalId: 'a-doe' });
+    openLogForm();
+
+    expect(screen.getByRole('option', { name: 'Show / Leg' })).toBeTruthy();
+    expect(screen.getByText('1 leg now')).toBeTruthy();
+    const showLeg = screen.getByRole('button', { name: /Earned Official Show Leg \(\+1 leg\)/ });
+    expect(showLeg.className).toMatch(/min-h-\[44px\]/);
+    fireEvent.click(showLeg);
+
+    await waitFor(() => expect(harness.onAddCareLog).toHaveBeenCalledTimes(1));
+    expect(harness.onAddCareLog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        species: 'Rabbit',
+        animalId: 'a-doe',
+        type: 'Show / Leg',
+        title: 'Show leg — Willow',
+        weightGrams: 0,
+        showLegEarned: true,
+      })
+    );
+    const message = await screen.findByText(/Show leg recorded\. Willow now has 2 legs\./);
+    expect(message.closest('[role="status"]')).toBeTruthy();
+  });
+
+  it('says beside the show-leg button that pressing saves the leg now and leaving it alone adds no leg (C10)', () => {
     renderHerd({ selectedAnimalId: 'a-doe' });
     openLogForm();
 
-    const showLeg = screen.getByRole('checkbox', { name: /Earned Official Show Leg/ });
-    expect(showLeg.closest('label')?.textContent).toMatch(/saved with this entry/i);
+    const showLeg = screen.getByRole('button', { name: /Earned Official Show Leg/ });
+    const noteId = showLeg.getAttribute('aria-describedby');
+    expect(noteId).toBe('show-leg-save-note');
+    const note = document.getElementById(noteId ?? '');
+    expect(note).toBeTruthy();
+    expect(note?.parentElement?.contains(showLeg)).toBe(true);
+    expect(note?.textContent).toContain('Saves the leg now as its own entry.');
+    expect(note?.textContent).toContain(
+      'Save Entry saves the form; leaving this alone adds no leg.'
+    );
+  });
+
+  it('says why a show leg was not added when storage refuses the save', async () => {
+    const harness = renderHerd({ selectedAnimalId: 'a-doe' });
+    harness.onAddCareLog.mockResolvedValueOnce(false);
+    openLogForm();
+
+    fireEvent.click(screen.getByRole('button', { name: /Earned Official Show Leg/ }));
+
+    await waitFor(() => expect(harness.onAddCareLog).toHaveBeenCalledTimes(1));
+    const message = await screen.findByText(/Storage refused the save\. The leg was not added\./);
+    expect(message.closest('[role="alert"]')).toBeTruthy();
+    expect(screen.getByText('1 leg now')).toBeTruthy();
+  });
+
+  it('refuses a show leg with a plain reason when the animal has no breed recorded', async () => {
+    const breedless = makeAnimal('a-breedless', {
+      name: 'Dough',
+      sex: 'Female',
+      status: 'Active',
+      tattoo: 'D-1',
+      breed: '',
+    });
+    const harness = renderHerd({ selectedAnimalId: 'a-breedless', roster: [breedless], logs: [] });
+    openLogForm();
+
+    fireEvent.click(screen.getByRole('button', { name: /Earned Official Show Leg/ }));
+
+    const message = await screen.findByText(
+      /Dough has no breed recorded, so the leg was not added\./
+    );
+    expect(message.closest('[role="alert"]')).toBeTruthy();
+    expect(harness.onAddCareLog).not.toHaveBeenCalled();
+  });
+
+  it('disables the show-leg button while saving so a double tap adds only one leg', async () => {
+    const harness = renderHerd({ selectedAnimalId: 'a-doe' });
+    let release!: (value: boolean) => void;
+    const pending = new Promise<boolean>((resolve) => {
+      release = resolve;
+    });
+    harness.onAddCareLog.mockImplementationOnce(() => pending);
+    openLogForm();
+
+    const showLeg = screen.getByRole('button', {
+      name: /Earned Official Show Leg/,
+    }) as HTMLButtonElement;
+    fireEvent.click(showLeg);
+    await waitFor(() => expect(showLeg.disabled).toBe(true));
+    fireEvent.click(showLeg);
+    fireEvent.click(showLeg);
+    expect(harness.onAddCareLog).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      release(true);
+      await pending;
+    });
+    await waitFor(() => expect(showLeg.disabled).toBe(false));
+    expect(screen.getByText(/Show leg recorded\. Willow now has 2 legs\./)).toBeTruthy();
   });
 
   it('records a weight check with the parsed weight and closes the form', async () => {
@@ -556,7 +722,6 @@ describe('HerdScreen animal page care log', () => {
     fireEvent.change(weightLabel(), { target: { value: '1800' } });
     fireEvent.change(screen.getByLabelText('Short summary'), { target: { value: 'Week 8' } });
     fireEvent.change(screen.getByLabelText('Optional notes'), { target: { value: 'steady' } });
-    fireEvent.click(screen.getByRole('checkbox', { name: /Earned Official Show Leg/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
 
     await waitFor(() => expect(harness.onAddCareLog).toHaveBeenCalledTimes(1));
@@ -568,7 +733,7 @@ describe('HerdScreen animal page care log', () => {
         type: 'Weight Check',
         title: 'Week 8',
         weightGrams: parseWeightInputToGrams('1800', unit),
-        showLegEarned: true,
+        showLegEarned: false,
         notes: 'steady',
         medicationName: '',
         ultrasoundResult: '',
@@ -631,12 +796,84 @@ describe('HerdScreen animal page care log', () => {
       expect.objectContaining({
         type: 'Health Score / BCS',
         bodyConditionScore: 7.5,
+        bodyConditionScale: 9,
         famachaScore: 5,
         fecalEggCount: 1200,
         ultrasoundResult: '',
         ultrasoundFetalCount: 0,
       })
     );
+  });
+
+  it('names the 1–9 body condition scale, shows its end meanings and labels a stored score on it', () => {
+    renderHerd({
+      selectedAnimalId: 'a-doe',
+      logs: [
+        makeLog('log-bcs', 'a-doe', {
+          type: 'Health Score / BCS',
+          title: 'Condition check',
+          dateIso: '2026-11-10',
+          weightGrams: 0,
+          bodyConditionScore: 7.5,
+          bodyConditionScale: 9,
+        }),
+      ],
+    });
+    openLogForm();
+    fireEvent.change(screen.getByLabelText('Care or weight log entry type'), {
+      target: { value: 'Health Score / BCS' },
+    });
+    const input = screen.getByLabelText('Body condition score');
+    expect(input.getAttribute('placeholder')).toMatch(/1–9/);
+    expect(input.getAttribute('placeholder')).not.toMatch(/1–5/);
+    expect(screen.getByText(/1–9 scale: 1 = thin, 5 = ideal, 9 = obese/)).toBeTruthy();
+    expect(screen.queryByText(/1–5/)).toBeNull();
+    expect(screen.getByText(/BCS 7\.5\/9/)).toBeTruthy();
+    expect(screen.queryByText(/Saved on the old 1–5 scale/)).toBeNull();
+  });
+
+  it('labels an old untagged 3 as 3/5 with the quiet line and leaves the stored value alone', () => {
+    const oldLog = makeLog('log-old-bcs', 'a-doe', {
+      type: 'Health Score / BCS',
+      title: 'Body Condition Score (3)',
+      dateIso: '2026-11-10',
+      weightGrams: 0,
+      bodyConditionScore: 3,
+    });
+    renderHerd({ selectedAnimalId: 'a-doe', logs: [oldLog] });
+    expect(screen.getByText('Body Condition Score (3/5)')).toBeTruthy();
+    expect(screen.getByText(/BCS 3\/5/)).toBeTruthy();
+    expect(screen.queryByText(/BCS 3\/9/)).toBeNull();
+    expect(
+      screen.getByText('Saved on the old 1–5 scale. Enter a new score to move it to 1–9.')
+    ).toBeTruthy();
+    expect(oldLog.bodyConditionScore).toBe(3);
+    expect(oldLog.bodyConditionScale).toBeUndefined();
+  });
+
+  it('saves a new record score as 7 on 1–9 while an old 3 stays 3/5', async () => {
+    const oldLog = makeLog('log-old-bcs', 'a-doe', {
+      type: 'Health Score / BCS',
+      title: 'Body Condition Score (3)',
+      dateIso: '2026-11-10',
+      weightGrams: 0,
+      bodyConditionScore: 3,
+    });
+    const harness = renderHerd({ selectedAnimalId: 'a-doe', logs: [oldLog] });
+    openLogForm();
+    fireEvent.change(screen.getByLabelText('Care or weight log entry type'), {
+      target: { value: 'Health Score / BCS' },
+    });
+    fireEvent.change(screen.getByLabelText('Body condition score'), { target: { value: '7' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
+    await waitFor(() => expect(harness.onAddCareLog).toHaveBeenCalledTimes(1));
+    expect(harness.onAddCareLog).toHaveBeenCalledWith(
+      expect.objectContaining({ bodyConditionScore: 7, bodyConditionScale: 9 })
+    );
+    expect(oldLog.bodyConditionScore).toBe(3);
+    expect(oldLog.bodyConditionScale).toBeUndefined();
+    expect(screen.getByText(/BCS 3\/5/)).toBeTruthy();
+    expect(screen.queryByText(/BCS 3\/9/)).toBeNull();
   });
 
   it('records a palpation finding with its offspring estimate', async () => {
@@ -745,7 +982,7 @@ describe('HerdScreen sample data', () => {
   it('marks sample rows with a chip and filters the herd down to them', () => {
     renderHerd({ logs: [], roster: [ownDoe, seedDoe] });
     expect(screen.getAllByText('Sample').length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Sample' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sample rabbits' }));
     expect(rowNames()).toEqual(['Sample Willow']);
   });
 
@@ -773,8 +1010,8 @@ describe('HerdScreen sample data', () => {
     });
     renderHerd({ logs: [], roster: [editedSeed] });
     expect(screen.queryByTitle('This animal belongs to the built-in sample herd')).toBeNull();
-    // No untouched sample animal is left, so the Sample filter has nothing to offer and is not shown.
-    expect(screen.queryByRole('button', { name: 'Sample' })).toBeNull();
+    // No untouched sample animal is left, so the Sample rabbits filter has nothing to offer and is not shown.
+    expect(screen.queryByRole('button', { name: 'Sample rabbits' })).toBeNull();
   });
 
   it('opens the archived ancestors only after the active herd in a sample-only workspace', () => {
@@ -872,6 +1109,31 @@ describe('HerdScreen first-animal door', () => {
 
     expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
     expect(screen.queryByRole('dialog', { name: /Register Rabbit/ })).toBeNull();
+  });
+
+  it('leaves the herd count and list unchanged when the register form opens and closes without saving', async () => {
+    window.sessionStorage.clear();
+    const harness = renderHerd({ logs: [], roster: [] });
+    const selectedStatus = () => {
+      const select = screen.getByLabelText('Herd status') as HTMLSelectElement;
+      return select.options[select.selectedIndex]?.textContent ?? '';
+    };
+
+    expect(selectedStatus()).toBe('Active (0)');
+    expect(screen.getByText('No rabbit in your herd yet. Add the first one to start.')).toBeTruthy();
+    expect(rowNames()).toEqual([]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Register First Rabbit' }));
+    const dialog = await screen.findByRole('dialog', { name: /Register Rabbit/ }, { timeout: 5_000 });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: /Register Rabbit/ })).toBeNull());
+
+    expect(selectedStatus()).toBe('Active (0)');
+    expect(screen.getByText('No rabbit in your herd yet. Add the first one to start.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Add Rabbit/ })).toBeNull();
+    expect(rowNames()).toEqual([]);
+    expect(harness.onSaveAnimal).not.toHaveBeenCalled();
   });
 });
 

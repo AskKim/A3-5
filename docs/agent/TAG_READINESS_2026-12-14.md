@@ -3,9 +3,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Tag readiness — one honest page on what the tag rests on
 
-**Tip read:** `origin/main` at `d1533fa3ad5e939e1b9ce91f7cf2d7a1ac41affb`, fetched fresh on 2026-12-15
-(`git fetch origin main`, then `git rev-parse origin/main`).
-**Last-Edited Timestamp:** 2026-12-15
+**Last-Edited Timestamp:** 2026-12-16
+
+### Last checked against `main` — 2026-12-16
+
+Checked on fresh `origin/main`
+`b8559e5a267116b0a6e7e6e636eaca75c607f61d` (`git fetch origin main`, then
+`git rev-parse origin/main`): every row, proof citation, relative link and movable number below was
+rechecked on that tip. The keeper build measured on this tip is in PART 2 and in
+[`state/tag-readiness-truth-2026-12-15.md`](./state/tag-readiness-truth-2026-12-15.md).
 
 ## PART 1 — FOR HUMANS
 
@@ -25,56 +31,68 @@ page that says it landed. A **measured number** carries the command that printed
 
 | # | The claim | The proof |
 | --- | --- | --- |
-| 1 | The CSV import lands the animals, the parent links, the weights and the pens. | Tag walk step 2, PASS at 390×844 and 1280×900 on `84e9bb3a6`: toast `…import complete: 5 new animals (6 parent links), 5 weights saved on the animals, 0 breedings, 0 care journal entries.`, hub `6 animals · 0 breedings`, herd `Active (6)`, `Bucks (2)`, `Does (4)`, `Viewing 1–6 of 6`. Release walk step 2 repeats it, PASS at both widths on `e09c6fa82`. |
-| 2 | A messy keeper spreadsheet no longer breaks the import. | Seventeen file shapes were put through both readers; IMP-621 (a quote inside a note swallowed the file) is fixed, and IMP-622–625 are fixed, each with its check ([`findings/CSV_IMPORT_EDGE_CASES.md`](./findings/CSV_IMPORT_EDGE_CASES.md)). The two refusal and success messages (IMP-619, IMP-620) are fixed with them. |
-| 3 | The receipt after an import tells the truth, and says nothing new on a second import. | F10-7, landed at `e09c6fa82` (ancestor of the tip). The toast counts what the herd gained; the hub line reads `Import worked: 5 animals and 5 weights added…`. The counting now sits in `src/domain/syncAndExports.ts` with 7 new tests ([`state/entry-chunk-room-2026-12-14.md`](./state/entry-chunk-room-2026-12-14.md)). |
-| 4 | CSV out writes a real file. | 2026-12-13 keeper walk: `Herd Records Spreadsheet (.CSV)` downloaded `willow-bend-rabbitry-export-2026-12-13.csv` ([`reports/WALK_FINDINGS.md`](./reports/WALK_FINDINGS.md)). The button is on the tip at `src/components/hub/HubBackupPanel.tsx:354`. No 2026-12-14 walk pressed it. |
-| 5 | A breeding reads back out of the month grid. | Tag walk step 3, PASS at both widths: `Logged Juniper × Maple and cascaded 6 chores.`; December `Bred: 1` with the pill `Bred` on the 14th; **Next month** → January 2027, `Due: 1`, `aria-label` `Thu, 14 January 2027, 1 event`. Release walk step 3 repeats it, PASS at both widths. |
-| 6 | A deleted animal comes back whole. | Release walk step 4, PASS at both widths: `Cedar is gone for good…`, counts `Active (5)` / `Archived (1)`, then `Restored 1 animal back to Active herd.` and `Active (6)`. |
-| 7 | A backup goes out and comes back into an empty workspace. | Release walk step 5, PASS at both widths: `Saved pedigree-archive-2026-12-14-221840.zip (6 animals · 0 photo files · 4.7 KB).`; a second, empty workspace read `Animals 6 (6 active / 0 arch)` and then `Restored archive "backup-export.zip".` |
-| 8 | A keeper is not silently overwritten when the main database is gone. | Browser run from base `7e8735e6a`: database deleted, marker and vault kept, the dialog read `(5 prior records)`, and `Restore Latest OPFS Backup (5 animals)` brought all five back with names and ear tags — `Restored 5 animals & 0 photos from OPFS Vault.` ([`findings/STORAGE_CLEARED_DIALOG.md`](./findings/STORAGE_CLEARED_DIALOG.md)). |
-| 9 | Two tabs no longer lose the same animal in silence. | A second save on a field typed in both tabs writes nothing and says so; the whole-record one-click save is compared too (`993e02db6`, ancestor of the tip, +146 B in the entry chunk). The proof is Node tests, not two real windows ([`findings/TWO_TABS.md`](./findings/TWO_TABS.md)). |
-| 10 | The whole release walk passes. | Seven keeper paths, PASS at 390×844 and 1280×900 on `e09c6fa82` ([`RELEASE_WALK_2026-12-14.md`](./RELEASE_WALK_2026-12-14.md)). |
-| 11 | The keeper build is inside every size ceiling at the measured tip. | `npm run build`, `npm run verify:chunks` at `d1533fa3a` (base `/`, keeper direction): entry chunk `index-9qcZZw68.js` **376,545 B** = 367.72 KiB against 372 KiB (380,928 B) — **4,383 bytes left** (about 4.3 KiB; not under 1 KiB); boot 25 chunks / 1,202 KiB against 29 / 1,213; precache 127 entries / 4,359 KiB against 132 / 4,488; 107 chunks against 112; 616 static edges against 641. `verify:chunks` PASS. |
+| 1 | The CSV import lands the animals, the parent links, the weights and the pens. | Tag walk step 2, PASS at 390×844 and 1280×900 on `84e9bb3a6`: toast `…import complete: 5 new animals (6 parent links), 5 weights saved on the animals, 0 breedings, 0 care journal entries.`, hub `6 animals · 0 breedings`, herd `Active (6)`, `Bucks (2)`, `Does (4)`, `Viewing 1–6 of 6`. Release walk step 2 repeats it, PASS at both widths on `e09c6fa82`. V3 bar reproof 2026-12-15 on fresh main `3ec5f52e9` local build `assets/index-l11fCUVb.js` (live preview was older at `0aa97198`): mixed CSV with sample herd 4 read, 2 matched, 2 new, 1 skipped (receipt also `Removed 325 of the app's own starter Rabbit records`), empty workspace 4 read, 0 matched, 4 new, 1 skipped; exported 41-column, 4-row CSV re-imported 4 read, 0 matched, 4 new, 0 skipped, at 390×844 and 1280×900 ([state page](./state/v3-bar-reproof-2026-12-15.md)). Newest proof: reproof commit `a494ca57a`, landed `e8427cc85` (ancestors of the tip). **Walked again at the current tip:** release walk step 2 on fresh main `4601742cf` (keeper build `assets/index-CbfIbzpW.js`, 379,522 B) at 390×844 and 1280×900, PASS — preview `Staged Files (1):`, `Merge 5 Animals Into This App`; toasts `Import worked: 5 animals and 5 weights added from Spreadsheet & JSON Pedigree Importer.` and `Spreadsheet & JSON Pedigree Importer import complete: 5 new animals (6 parent links), 5 weights saved on the animals, 0 breedings, 0 care journal entries.`; Herd `Active (6)`, `Bucks (2)`, `Does (4)`, `Viewing 1–6 of 6`; 0 console/page errors ([state page](./state/release-walk-at-tip-2026-12-15.md)). |
+| 2 | A messy keeper spreadsheet no longer breaks the import. | Seventeen file shapes were put through both readers; IMP-621 (a quote inside a note swallowed the file) is fixed, and IMP-622–625 are fixed, each with its check ([`findings/CSV_IMPORT_EDGE_CASES.md`](./findings/CSV_IMPORT_EDGE_CASES.md)). The two refusal and success messages (IMP-619, IMP-620) are fixed with them. **Walked at the current tip:** fresh main `12be65e18` keeper build `assets/index-UH7OnEiy.js` (379,555 B), 2026-12-16, 390×844 and 1280×900: `walk24-messy-herd.csv` alone (602 B, BOM + CRLF, 9 columns, 7 data rows, mixed-case/spaced header, unknown column) PASS both widths — preview `Staged Files (1):`, `Animals & Ancestors 5`, `Weights & Care Logs 4`, `Not imported: favourite 🥕.`, `6 rows · 9 columns: 8 mapped, 1 not imported`; warnings named row 5 long-row refusal, `1 rows named no animal`, impossible date blanked + ambiguous date month-first, and 3 animals sharing tag `BR-1` kept; merge `Merge 5 Animals Into This App`; receipt `Came in: 5 animal rows from a 6-row file.` / `Already in your herd: 0 matched existing animals.` / `New animals added: 5.` / `Left out: 1 row — no animal name or ear tag, so it was skipped.`; toast `Import worked: 5 animals and 4 weights added from Spreadsheet & JSON Pedigree Importer.`; Herd `Active (5)`, `Archived (0)`, `Bucks (2)`, `Does (3)`, `Viewing 1–5 of 5`, with tag-only `BR-2` named correctly, inch-mark note `5" pipe`, quoted note kept, and `Long Row` / `BR-3` absent. Stray unclosed quote refused with plain sentence (`Could not read "walk24-stray-quote.csv" as a table...`), Merge 0 disabled, herd 0. IMP-619 stale restore refusal cleared on CSV pick at both widths. **IMP-622 UI staging defect fixed and proved on a screen:** dropping a good file with a zero-byte file stages the readable files, offers Merge, and shows on the review `Left out "imp622-empty.csv" because it is empty. The other file is ready to review.`; a drop where every file is empty is refused with `The file you picked ("imp622-empty.csv") is empty, so pick a file with data instead.` and stages nothing; a single good file alone is unchanged. Proved by new tests in `src/components/__tests__/externalImporterPanel.deep.render.test.tsx` ([fix state page](./state/fix-imp-622-2026-12-15.md)) and walked on fresh main `945f1f4ae` keeper build `assets/index-C9eI0JJV.js` (379,555 B) at 390×844 and 1280×900: mixed review showed `Staged Files (1):`, `Animals & Ancestors 2`, `Weights & Care Logs 2`, `Merge 2 Animals Into This App`; merge receipt `Came in: 2 animal rows from a 2-row file.` / `New animals added: 2.`; herd `Active (2)`, `Bucks (1)`, `Does (1)`, `Viewing 1–2 of 2` with `Bramble` and `Clover`; all-empty refusal staged nothing, offered no Merge and left herd `Active (2)`; single good file alone showed `Merge 2 Animals Into This App` ([browser state page](./state/prove-imp-622-2026-12-15.md), 14 screenshots). |
+| 3 | The receipt after an import tells the truth, and says nothing new on a second import. | F10-7 landed in merge `80caa568d` (`23705c4ce`; ancestors of the tip) — not at `e09c6fa82`, which is the later release walk's tip. The toast counts what the herd gained; the hub line reads `Import worked: 5 animals and 5 weights added…` (`src/components/hub/HubImportsPanel.tsx:85-103`). The counting sits in `src/domain/syncAndExports.ts` (`countPlatformImportGained`, `describePlatformImportComplete`); `src/domain/__tests__/platformImportGained.test.ts` held 7 tests at the move and now has 8 ([`state/entry-chunk-room-2026-12-14.md`](./state/entry-chunk-room-2026-12-14.md)). Later receipt fixes: `523620bc8` kept the merge receipt on screen and `d3edc0d9a` reworded the herd CSV receipt in keeper order (`Came in: 4 animal rows from a 5-row file.` etc.), walked at 390×844 and 1280×900 with 0 page errors ([`state/import-receipt-wording-2026-12-15.md`](./state/import-receipt-wording-2026-12-15.md)); that page's header still says not landed although `d3edc0d9a` is on main. **Walked again at the current tip:** release walk step 2 on fresh main `4601742cf` (keeper build `assets/index-CbfIbzpW.js`) repeated the receipt at both widths: `Import worked: 5 animals and 5 weights added from Spreadsheet & JSON Pedigree Importer.` and `Spreadsheet & JSON Pedigree Importer import complete: 5 new animals (6 parent links), 5 weights saved on the animals, 0 breedings, 0 care journal entries.` ([state page](./state/release-walk-at-tip-2026-12-15.md)). |
+| 4 | CSV out writes a real file. | 2026-12-13 keeper walk: `Herd Records Spreadsheet (.CSV)` downloaded `willow-bend-rabbitry-export-2026-12-13.csv` ([`reports/WALK_FINDINGS.md`](./reports/WALK_FINDINGS.md)). The button is on the tip at `src/components/hub/HubBackupPanel.tsx:381`. 2026-12-15 V3 bar reproof pressed it at 390×844 and 1280×900: `pedigree-export-2026-12-15.csv`, 1,079 B, 41 columns, 4 data rows, re-imported into a clean workspace 4 read / 0 matched / 4 new / 0 skipped; proof commit `a494ca57a`, landed `e8427cc85` ([state page](./state/v3-bar-reproof-2026-12-15.md)). No 2026-12-14 walk pressed it; the 2026-12-15 reproof did. **Walked at the current tip:** fresh main `12be65e18` keeper build `assets/index-UH7OnEiy.js` (379,555 B), 2026-12-16, 390×844 and 1280×900: 4-animal source workspace exported `walk-herd-export-2026-12-16.csv`, **1,127 B**, **41 columns**, **4 data rows** (UTF-8 BOM, CRLF); file existed and opened with Python's `csv.reader`; toast `Saved walk-herd-export-2026-12-16.csv to your browser's Downloads folder — 4 animal row(s) as a spreadsheet...`; re-imported into a clean workspace through `Import Herd Roster (.CSV)`: review `Staged Files (1):`, `Animals & Ancestors 4`, `Merge 4 Animals Into This App`; receipt `Came in: 4 animal rows from a 4-row file.` / `Already in your herd: 0 matched existing animals.` / `New animals added: 4.` / `Left out: 0 rows — every row had an animal name or ear tag.`; Herd `Active (4)`, `Archived (0)`, `Bucks (2)`, `Does (2)`, `Viewing 1–4 of 4`. Compared with 2026-12-15 `pedigree-export-2026-12-15.csv` (1,079 B, 41 columns, 4 rows): columns and rows match; +48 B because the fresh 4-animal fixture had different DOB, weight and note values and current `Updated_At_UTC` timestamps, and the filename prefix `walk-herd` comes from organization `Walk Herd`, not a format change; 0 console/page errors ([state page](./state/walk-rows-2-and-4-at-tip-2026-12-15.md)). |
+| 5 | A breeding reads back out of the month grid. | Tag walk step 3, PASS at both widths: `Logged Juniper × Maple and cascaded 6 chores.`; December `Bred: 1` with the pill `Bred` on the 14th; **Next month** → January 2027, `Due: 1`, `aria-label` `Thu, 14 January 2027, 1 event`. Release walk step 3 repeats it, PASS at both widths. V3 bar reproof 2026-12-15 on fresh main `3ec5f52e9` local build `assets/index-l11fCUVb.js` (live preview was older at `0aa97198`): loaded `v3-readback.ics` (5 entries, `3 matched · 3 ready · 2 skipped`) → `Created 3 breeding records. 2 entries skipped.`; Breeding Calendar December 2026 `Bred: 3` and January 2027 `Due: 3`, identical counts and day cells before and after reload at 390×844 and 1280×900 ([state page](./state/v3-bar-reproof-2026-12-15.md)). Newest proof: reproof commit `a494ca57a`, landed `e8427cc85` (ancestors of the tip). **Walked again at the current tip:** release walk step 3 on fresh main `4601742cf` (keeper build `assets/index-CbfIbzpW.js`) at 390×844 and 1280×900, PASS — `Logged Juniper × Maple and cascaded 6 chores.`; December `Month Events: 2`, `Bred: 1`, `Due: 0`; day 14 aria-label `Mon, 14 December 2026, 1 event`; selected-day aside `Bred: Maple × Juniper` / `Status: Bred` (at 390 the cell pill reads only `Bred`; at 1280 the cell reads `Bred: Maple × Juniper`); Next month January 2027 `Due: 1`, `Bred: 0`; day 14 aria-label `Thu, 14 January 2027, 1 event`; selected-day aside `Due (Kindling): Maple × Juniper` / `Gestation 31d · Kindling check and kit count` (at 390 the cell pill reads only `Due`; at 1280 `Due (Kindling): Maple × Juniper`); 0 console/page errors ([state page](./state/release-walk-at-tip-2026-12-15.md)). |
+| 6 | A deleted animal comes back whole. | Release walk step 4 on `e09c6fa82`, PASS at both widths: `Cedar is gone for good…`, counts `Active (5)` / `Archived (1)`, then `Restored 1 animal back to Active herd.` and `Active (6)`. **Rerun at the current tip, PASS:** release walk step 4 on fresh main `4601742cf` (keeper build `assets/index-CbfIbzpW.js`, 379,522 B) at 390×844 and 1280×900 — toast `Cedar is gone for good. With it: none. Kits keep a marker. Backups: Hub → System Backup.`; counts `Active (5)`, `Archived (1)`; Archived list `Cedar` / `CED-4` / `· Archived`, `Archived (1)`, `Viewing 1–1 of 1`; `Restore to Active Herd` toast `Restored 1 animal back to Active herd.`; back in Herd with Active selected: `Active (6)`, `Archived (0)`, `Bucks (2)`, `Does (4)`, `Viewing 1–6 of 6`; 0 console/page errors ([state page](./state/release-walk-at-tip-2026-12-15.md)). |
+| 7 | A backup goes out and comes back into an empty workspace. | Release walk step 5 on `e09c6fa82`, PASS at both widths: `Saved pedigree-archive-2026-12-14-221840.zip (6 animals · 0 photo files · 4.7 KB).`; a second, empty workspace read `Animals 6 (6 active / 0 arch)` and then `Restored archive "backup-export.zip".` Newer supplementary proof: the BCS schema proof on `3ec5f52e9` took a full JSON backup into a clean workspace and found `careLogs` and `animals` identical; state-page commit `92d40d360`, landed `3c367f33b` ([state page](./state/bcs-schema-upgrade-2026-12-15.md)). **Rerun at the current tip, PASS:** release walk step 5 on fresh main `4601742cf` (keeper build `assets/index-CbfIbzpW.js`, 379,522 B) at 390×844 and 1280×900 — export 390 `pedigree-archive-2026-12-16-013510.zip`, 4,911 B; 1280 `pedigree-archive-2026-12-16-013543.zip`, 4,897 B; toast `Saved pedigree-archive-2026-12-16-013510.zip to your browser's Downloads folder (6 animals · 0 photo files · 4.8 KB).`; second empty workspace `Second Walk` landed on `/import-export/` from `Finish and open Import` with `Workspace ready. Choose a file or platform to import your records.`; inspector `Pre-Restore Inspector: release-archive-390.zip`, `Animals 6 (6 active / 0 arch)`, `Breedings / Chores 1 / 6`, `Replace Impact Summary: Current workspace (0 animals) → Incoming (6 animals, net +6)`; clicked `Confirm & Replace App Data`; screen showed `Restored archive "release-archive-390.zip".` and `Restored 6 animals & 0 photos from ZIP backup.`; hub `All Records 6 animals · 1 breeding`, `1 species · 6 chores`; Herd `Active (6)`, `Viewing 1–6 of 6`; 0 console/page errors in both contexts ([state page](./state/release-walk-at-tip-2026-12-15.md)). |
+| 8 | A keeper is not silently overwritten when the main database is gone. | Browser run from base `7e8735e6a`: database deleted, marker and vault kept, the dialog read `(5 prior records)`, and `Restore Latest OPFS Backup (5 animals)` brought all five back with names and ear tags — `Restored 5 animals & 0 photos from OPFS Vault.` ([`findings/STORAGE_CLEARED_DIALOG.md`](./findings/STORAGE_CLEARED_DIALOG.md)). Later the count was fixed to read only a real backup (`1be8715ff`, landed `a9380b8df`; [state page](./state/fix-restore-prompt-stale-count.md)): `WipedStorageRecoveryModal.tsx:118` computes `priorAnimalCount` from the latest/rolling backup and `:280` renders it. **Rerun at the current tip, PASS:** release walk row 8 on fresh main `4601742cf` (keeper build `assets/index-CbfIbzpW.js`, 379,522 B) at 390×844 and 1280×900 — fresh workspace `Walk Herd` imported 5 animals from `willow-lane-rabbits.csv`; `Save Snapshot Now` toast `Saved backup snapshot (5 animals, 0 photos · 2.2 KB).`; cleared IndexedDB and removed OPFS `/db` while keeping the marker and OPFS `/backups`; card heading `Browser Storage Cleared — Restore Your Herd?`, body `The primary local database appears empty, but evidence of prior use was detected for Walk Herd (5 prior records). Sample herds were paused so nothing is overwritten.`, box `Latest Local Backup Available` / `Manual Backup · ... · 5 animals · 0 photos · 2.2 KB`; button `Restore Latest Local Backup (5 animals)` (current wording; old proof said `Restore Latest OPFS Backup`) → dialog closed, toast `Restored from a local snapshot` and `Restored 5 animals & 0 photos from local backup.`, Herd `Active (5)`, `Archived (0)`, `Bucks (2)`, `Does (3)`, `Viewing 1–5 of 5`. **Post-count-fix look:** marker forced to `animalCount: 20000` with the real 5-animal vault kept still read `Walk Herd (5 prior records)` and never `20000`. **Marker-only stale-count look:** marker `20000` with `/backups`, `/cold`, `/db` and IndexedDB removed showed `Could Not Find Your Herd` / `No herd records or backup were found in this browser. Upload an exported backup file, or choose how to start below.` with no `Browser Storage Cleared`, no `prior use`, no workspace name, no `20000` and no prior-records count; buttons `Upload Backup File (.JSON / .ZIP / .SQLITE)`, `Start Over with an Empty App`, `Reload Sample Data` (marker-only fix `693e09841` already on main); 0 console/page errors ([state page](./state/release-walk-at-tip-2026-12-15.md)). |
+| 9 | Two tabs no longer lose the same animal in silence. | A second save on a field typed in both tabs writes nothing and says so; the whole-record one-click save is compared too (`993e02db6`, ancestor of the tip, +146 B in the entry chunk). Also walked in two real browser tabs at 390 × 844 on keeper build `2d06dfbb1` (2026-12-15): the weight conflict kept the typed `6.50` and said `This animal changed in another tab.` / `Changed here too: Weight.`, and the care-log notes and photo paths kept their values with `Another tab changed the data.` (the photo guard `62380b558` is on the tip; [state page](./state/two-tab-real-windows-2026-12-15.md)). The Node checks are in `twoTabsSameAnimal.test.ts`, `twoTabsPhotos.test.tsx` and `twoTabsLeftovers.test.tsx`; [`findings/TWO_TABS.md`](./findings/TWO_TABS.md) still carries a stale paragraph saying care-log, Bench, archive and cage writes are not compared, which `ac21514e9` has since guarded. |
+| 10 | The whole release walk passes. | Seven keeper paths, PASS at 390×844 and 1280×900 on `e09c6fa82` ([`RELEASE_WALK_2026-12-14.md`](./RELEASE_WALK_2026-12-14.md)). No full seven-path walk exists on `b8559e5a2`; on 2026-12-15 the V3 bar reproof re-proved CSV in/out and Breeding Calendar read-back on `3ec5f52e9` (proof commit `a494ca57a`, landed `e8427cc85`; [state page](./state/v3-bar-reproof-2026-12-15.md)). **Newest full walk:** all seven keeper paths, PASS at 390×844 and 1280×900 on fresh main `4601742cf` (keeper build `assets/index-CbfIbzpW.js`, 379,522 B), 0 console/page errors, with fresh delete/restore row 6, OPFS restore row 8 and C11 measurements ([state page](./state/release-walk-at-tip-2026-12-15.md)). |
+| 11 | The keeper build is inside every size ceiling at the measured tip. | `npm run build`, `npm run verify:chunks` at `4601742cf` (base `/`, keeper direction): entry chunk `index-CbfIbzpW.js` **379,522 B** = 370.63 KiB against 372 KiB (380,928 B) — **1,406 bytes left** (about 1.4 KiB; not under 1 KiB); boot 25 chunks / 1,212 KiB against 29 / 1,213; precache 128 entries / 4,381 KiB against 132 / 4,488; 107 chunks against 112; 629 static edges against 641. `verify:chunks` PASS, warning names 28 hidden modules. Old reading at `b8559e5a2` was `index-C87Itivv.js` 379,522 B, 1,406 B left, 25 / 1,212, 129 entries / 4,389 KiB, 108 chunks and 629 edges; older reading on `d1533fa3a` was 376,545 B, 4,383 B left, 25 / 1,202, 127 / 4,359, 107 chunks and 616 edges. |
 
 ### 2. What is open
 
 The sweep at [`AUDIT_SWEEP_2026-12-14.md`](./AUDIT_SWEEP_2026-12-14.md) judged every open row on
-`1762f1b55`. Six rows open when this page was written have closed since, so they are listed once
-here with their proof and left out of the table. Two more stale rows are closed in the floor
-register: C2 and C7. Two follow-ups are added as open rows at the end of the table. An earlier
-pass closed C20, C8 and C9 and added the Offline bar words owner row. On 2026-12-15 the night
-pass closed C1, C4, C5, C10 and the two-tab leftovers, the morning pass closed C15 and C19, and this
-pass closed C17, C18 and C21; every close names its commit and date. **8 open rows** remain in the
-table: four owner rows (Money, Four fields, Six generations, Offline bar words), three stated limits
-or proposals (Memory reductions, Durability limit, Store limit), and V4 barrel gaps (V4 architecture
-work). None of the eight is code work.
+`1762f1b55`. Rows open when this page was written have closed since and are listed once here with
+their proof and left out of the table; the Four fields row closed on `3c78e346c` and its remaining
+owner questions are split below. Two stale rows are closed in the floor register: C2 and C7.
+Follow-ups added since are in the table. An earlier pass closed C20, C8 and C9 and added the
+Offline bar words owner row. On 2026-12-15 the night pass closed C1, C4, C5, C10 and the two-tab
+leftovers, the morning pass closed C15 and C19, and a later pass closed C17, C18 and C21; every
+close names its commit and date. **8 open rows** remain in the table: four owner rows (Import show
+fields, For-sale control, Six generations, Offline bar words), three stated limits or proposals
+(Memory reductions, Durability limit, Store limit), and V4 barrel gaps (V4 architecture work).
+None of the eight is an open code defect; they wait on a word from Kim, are stated limits or
+proposals, or are V4 architecture work.
 
 **Closed since this page was written, checked on `23380296f`:**
 
-- **C3, the herd age-chip row** — fixed by `0f209f9a5` (ancestor): the row is grouped `Sex` / `Age` /
-  `Flags`, with `Age Kits (0) Juniors (4) Adults (7)` on one line at 390 and 1280 px
-  ([state page](./state/herd-age-filter-exclusive-2026-12-15.md)).
+- **C3, the herd age-chip row** — fixed by `0f209f9a5` (ancestor) as labelled chips, then
+  superseded by `adc939376` (ancestor): the chip row is now three compact selects —
+  `herd-status-select`, `herd-sex-select` (`All`, `Bucks (N)`, `Does (N)`) and `herd-age-select`
+  (`Kits (N)`, `Juniors (N)`, `Adults (N)`) at `src/components/HerdScreen.tsx:1340,1355,1368`;
+  measured at 390 and 1280 px on `dab4ad789` ([state page](./state/audit-tail-2026-12-15.md); earlier
+  chip record [herd-age-filter-exclusive](./state/herd-age-filter-exclusive-2026-12-15.md)).
 - **C13, the backup banner's directions** — fixed by `25880e461` (ancestor): it now names
-  `Import / Export Hub → Complete Archive (.ZIP)` (`src/domain/backupStatus.ts:456,480`), checked by
-  `src/domain/__tests__/backupStatus.test.ts`.
+  `Complete Archive (.ZIP)` and, away from the hub, `Import / Export Hub → Complete Archive (.ZIP)`
+  (`src/domain/backupStatus.ts:404-405`), checked by `src/domain/__tests__/backupStatus.test.ts`
+  ([state page](./state/fix-backup-directions-2026-12-14.md)).
 - **C14, `Developer` under Quick Launchers** — proved in a browser at 390 and 1280 px in
   [`RELEASE_WALK_2026-12-14.md`](./RELEASE_WALK_2026-12-14.md) step 7 (tip `e09c6fa82`, landed
-  `1beac618c`): Settings → Developer → Open All Sections → Enable Manual Offline Mode.
+  `1beac618c`): Settings → Developer → Open All Sections → Enable Manual Offline Mode. Newest
+  measurement on keeper build `dab4ad789`: the `Developer` button
+  (`SettingsOverviewPanel.tsx:225-235`, `onClick` `onOpenDevelopment` at `:228`; module active at
+  `moduleHiderIds.ts:172`) opens the Development console and leaves the URL at `/settings/` at both
+  widths; no code changed ([state page](./state/audit-tail-2026-12-15.md)).
 - **Three screens, the owner register row** — `decision-three-open-screens-without-a-page` is deleted
   from `src/domain/humanAttentionRegister.ts`; the work landed in `05e4a3b15` and `cc1c9ad12` (both
   ancestors).
 - **Restore refusal** — fixed by `25880e461` (ancestor): `describeUnreadableBackup` now names a newer
   version, an older version, a wrong file, a damaged archive and a vault envelope
-  (`src/components/hub/backupSentences.ts:87-108`), proved by `importRestorePlainSentences.test.tsx`.
+  (`src/components/hub/backupSentences.ts:87-108`), proved by
+  `src/components/__tests__/importRestorePlainSentences.test.tsx`.
 - **Breed spelling** — ruled on 2026-12-14 in `docs/decisions/decisions.json`
   (`2026-12-14-breed-alias-warns-on-the-form-first`, landed `e427e6403`): Option C, the Add form
   warns when a typed breed is a variety of a breed already in the herd; an alias table comes later.
-  The warning itself is not in the source at this tip.
-- **Floor register hygiene** — C2 now records `c79eb9eda` and `0f209f9a5` as its proof; C7 was a
-  misread and is closed without a fix, since the `+21d` / `+42d` / `+56d` / `Custom` controls are the
-  labelled `Litter Weight-Gain Milestones` card (`LitterOutcomeModal.tsx:516-574`), not under the
-  date field (`:224-263`).
+  The warning itself landed later at `f7751df3f` (see **Breed warning** below).
+- **Floor register hygiene** — C2 records `c79eb9eda` and `0f209f9a5` as its earlier proof (the UI
+  is now compact selects, `adc939376`, recorded below); C7 was a misread and is closed without a
+  fix, since the `+21d` / `+42d` / `+56d` / `Custom` controls are the labelled
+  `Litter Weight-Gain Milestones` card
+  (`src/components/breeding/LitterOutcomeModal.tsx:543-578`), not under the date field (`:229-330`).
 
 **Closed since that check, checked on `origin/main` `8db4012eb`:**
 
@@ -83,108 +101,175 @@ work). None of the eight is code work.
   phone width the tree is the first block and the controls follow it; 640 px line `40cda0e88`): at
   390 × 844 the chart card starts at 184 px and the tree viewport at 422 px, and the opening zoom is
   `100%` instead of `35%` ([fit state page](./state/fix-pedigree-phone-fit-2026-12-14.md),
-  [order state page](./state/fix-pedigree-order-2026-12-14.md)).
-- **Breed warning** — fixed by `f7751df3f` (merge of `queue-1797303044413-f7751df3f`): the Add form
-  shows `Did you mean New Zealand? Saving keeps New Zealand Red as typed.` under the Breed box
-  (`suggestHerdBreedForTypedVariety` in `src/domain/breedSpelling.ts`), checked by
+  [order state page](./state/fix-pedigree-order-2026-12-14.md)). **Measured again at tip `4601742cf`**
+  (keeper build `assets/index-CbfIbzpW.js`, 379,522 B; Rabbit sample; subject `Cinnamon Hollow
+  Ember (NZR-104) — Doe`; zoom `100%`; toast dismissed): `29fc6d91c` put the controls before the
+  chart on phone and added 3–8 generation chips, so the old phone reading is stale. At 390 × 844
+  the Species bar is 76–116, controls 136–492, chart card 508–1361 (toolbar 509–700, zoom hint
+  746–809, tree viewport 887–1360; no offspring strip rendered for this subject); old reading was
+  Species bar 76–164, chart card 184–896, toolbar 185–376, hint 376–422, viewport 422–895, controls
+  912–1219, offspring strip 1235–1295. At 1280 × 900 the Species bar is 76–136, controls 156–348,
+  chart card 364–1097, toolbar 365–416, hint 445–475, viewport 502–1096; old reading was controls
+  156–304, chart card 320–997, viewport 401–995. Opening zoom stays `100%` at both widths
+  ([state page](./state/release-walk-at-tip-2026-12-15.md)).
+- **Breed warning** — fixed by `f7751df3f` (a direct commit, not a merge): the Add form shows
+  `Did you mean New Zealand? Saving keeps New Zealand Red as typed.` under the Breed box
+  (`src/components/animalEditor/AnimalEditorSpeciesFields.tsx:99`; `suggestHerdBreedForTypedVariety`
+  in `src/domain/breedSpelling.ts:51`), checked by
   `src/components/__tests__/animalEditorBreedDefault.render.test.tsx` and
   `src/domain/__tests__/breedSpelling.test.ts`; Save still stores the typed breed.
-- **Herd-chips decision** — settled by the amended decision row in `docs/decisions/decisions.json`,
-  landed at `e0ef595a8` (ancestor of the tip): `2026-12-14-herd-chips-are-filters-not-a-breakdown`
-  now records that `0f209f9a5` grouped the chips under `Sex`, `Age` and `Flags`, replacing the single
-  `Filter:` label, and that the chips still narrow (proof: `0f209f9a5` and the 2026-12-14 regression
-  walk).
+- **Herd-chips decision** — the amended row in `docs/decisions/decisions.json`, landed at
+  `e0ef595a8` (ancestor of the tip), records that `0f209f9a5` grouped chips under `Sex`, `Age` and
+  `Flags` and that they still narrow. That UI description is now stale: `adc939376` replaced the
+  chip row with compact selects (`HerdScreen.tsx:1340,1355,1368`; measured in
+  [audit-tail](./state/audit-tail-2026-12-15.md)). The decision row is still active and describes a
+  row that no longer exists in that shape.
 
-**Closed since that check, checked on `origin/main` `5976bf302`:**
+**Closed since that check; proofs updated to the 2026-12-15 landings:**
 
-- **C20, the Bench body-condition control** — fixed by `5976bf302` (ancestor of the tip; landed
-  from branch `fix/next-open-row-b`): the Bench card now reads
-  `Tap a 1–5 score, or type another scale in Custom.` above the same 1–5 quick buttons and the same
-  `Custom (e.g. 1–9):` box ([state page](./state/row-fix-b-2026-12-14.md); landing entry in
-  [`team/LANDED.md`](./team/LANDED.md)).
-- **C8, weight and inbreeding cut by the bottom bar** — **not reproduced** on `5976bf302`, not
-  fixed: another chat measured the sample animal page at 390 × 844 and found `Weight` and
-  `Wright COI` both start at y 550, the `Inbreeding:` sentence ends at y 683, and the bottom bar
-  starts at y 789, so both numbers are on the first screen. The measurement is kept here so a
-  later walk can reopen the row if it shows on a real phone.
-- **C9, the wool panel on a New Zealand Red** — settled by the existing decision
-  `2026-12-12-wool-panel-stays-global-until-its-own-module` (`status: "active"`,
-  `docs/decisions/decisions.json`): the Wool / Fiber and IAGARB panel stays on every animal page of
-  every breed until wool has its own module id. The app is right as it stands.
+- **C20, the Bench body-condition control — closed 2026-12-15** — superseded the old `5976bf302`
+  1–5 quick-buttons fix: `a625acb27` put Bench and the animal record on one 1–9 scale
+  (`1–9 scale: 1 = thin, 5 = ideal, 9 = obese`; presets `1`–`9`; `Custom (1–9):` at
+  `BenchScreen.tsx:1039,1042,1071` and `BENCH_BCS_PRESETS` at `src/domain/bench.ts:45`), and
+  `09ee0df91` labels old untagged 1–5 scores on their own `/5` scale. Newest measured proof: keeper
+  build `dab4ad789`, both widths, nine presets and old `/5` rows
+  ([audit-tail state page](./state/audit-tail-2026-12-15.md)). Freshest old-scores/schema proof: a
+  real schema-v17 workspace upgraded in place to v18 on `3ec5f52e9`, every old row kept its value
+  and now reads on `/5`, and a new `7/9` survived backup → clean workspace; state-page commit
+  `92d40d360`, landed `3c367f33b` ([state page](./state/bcs-schema-upgrade-2026-12-15.md)).
+- **C8, weight and inbreeding cut by the bottom bar — closed 2026-12-15** — the earlier
+  "not reproduced on `5976bf302`" note is superseded: fixed by `af8029573` and `2ef67af49`
+  (ancestors of the tip). On the merged tree at 390 × 844 the identity sits at 345–437 and all core
+  facts run 445–625 — Weight and Wright COI start at 445, the inbreeding line ends at 625 — 163 px
+  above the phone bottom bar at 788; all four facts stay in one row on desktop
+  ([state page](./state/first-screen-crowding-2026-12-15.md)).
+- **C9, the wool panel on a New Zealand Red — not reachable on the keeper build** — the
+  2026-12-12 decision `2026-12-12-wool-panel-stays-global-until-its-own-module` is still active,
+  but its premise that no wool module exists is stale: `wool` is now a hidden module
+  (`src/app/moduleHiderIds.ts:212`), and the panel is wrapped in `ModuleOwned moduleId="wool"` at
+  `src/components/herd/AnimalProfileView.tsx:1376`. Measured on the keeper build at 390 and 1280
+  px: no wool panel on the New Zealand Red page
+  ([state page](./state/audit-tail-2026-12-15.md)). If wool is ever unhidden, the missing
+  breed/species gate still needs fixing.
 
 **Closed on 2026-12-15, checked on `origin/main` `bafa7ada0`:**
 
-- **C1, the first herd row under the phone bottom bar — closed 2026-12-15** — fixed by `a081c803f` (ancestor of the
-  tip). Re-measured on `origin/main` `a7a5843b1` at 390 × 844 in headless Chromium 159 with touch
-  emulation, the backup banner showing, and `Willow Bend Copper Creek Firestorm` as the first
-  animal (two lines: 40 px span, 20 px line height): the row runs 660–772 and the bottom bar
-  starts at 788, a **16 px gap** (16.4 px measured). On base `19e375ded` the same row ran 762–874,
-  a **−86 px gap** (−85.6 px measured). The state page records the same pair
-  ([state page](./state/row-fix-2026-12-14.md)).
-- **C4, `Add Rabbit` beside `Register First Rabbit` on an empty herd — closed 2026-12-15** — fixed by `020c15f5e`
-  (ancestor of the tip): the empty herd has one add door, the card's `Register First Rabbit`,
-  and no duplicate toolbar `Add Rabbit`; the empty `Archived` view keeps its toolbar button
-  ([state page](./state/row-fix-d-2026-12-14.md)).
+- **C1, the first herd row under the phone bottom bar — closed 2026-12-15** — fixed by
+  `a081c803f`, then tightened by `ae70a828d` and `2ef67af49` (all ancestors of the tip). Newest
+  measured on the merged tree at 390 × 844: the first animal row runs 398–507 against the bottom
+  bar at 788, **281 px of clear space**; the list now sits above the sort and herd-view row on
+  phones ([state page](./state/first-screen-crowding-2026-12-15.md)). Earlier 2026-12-14
+  measurements (`a081c803f`: row 660–772, 16 px gap) are superseded.
+- **C4, `Add Rabbit` beside `Register First Rabbit` on an empty herd — closed 2026-12-15** — fixed by
+  `689b7bbd1`, landed in merge `020c15f5e` (ancestors of the tip): the empty herd has one add door,
+  the card's `Register First Rabbit`, and no duplicate toolbar `Add Rabbit`; the empty `Archived`
+  view keeps its toolbar button. Freshest walk at 390 × 844 and 1280 × 900 on fresh `af221978c`
+  confirmed one reachable door and no `Add Rabbit`
+  ([state page](./state/first-animal-doors-2026-12-15.md); earlier
+  [row-fix-d](./state/row-fix-d-2026-12-14.md)).
 - **C5, the dashboard `Register First Rabbit` opened an empty herd with no form — closed 2026-12-15** — fixed by
-  `5058efa40` (ancestor of the tip): the dashboard button writes the one-shot first-animal ask
-  before it opens the herd, so the add form opens on arrival
-  ([state page](./state/row-fix-e-2026-12-14.md)).
-- **C10, the show-leg checkbox wording — closed 2026-12-15** — fixed by `f34b8d58e` (ancestor of the tip): the
-  checkbox now reads `Earned Official Show Leg (+1 leg) — saved with this entry`
-  ([state page](./state/row-fix-c-2026-12-14.md)).
+  `d1378667a`, landed in merge `5058efa40` (ancestors of the tip): the dashboard button writes the
+  one-shot first-animal ask before it opens the herd, so the add form opens on arrival. Freshest
+  walk at both widths pressed the dashboard door and opened `Add Rabbit Record`
+  ([state page](./state/first-animal-doors-2026-12-15.md); earlier
+  [row-fix-e](./state/row-fix-e-2026-12-14.md)).
+- **C10, the show-leg control wording — closed 2026-12-15** — the old checkbox fixed by
+  `f34b8d58e` was replaced by a 44 px button `Earned Official Show Leg (+1 leg)` at `14598d3bf`
+  (ancestor), now with the note `Saves the leg now as its own entry. Save Entry saves the form;
+  leaving this alone adds no leg.` added at `a0dc65e73` (ancestor). Current code
+  `src/components/herd/HerdCareJournal.tsx:307-337`. `d8a029a28` hides the control when Shows is
+  off; `shows` is hidden on main, so the button is not rendered in the keeper build until Shows is
+  on (walked on the audit build with module overrides;
+  [state page](./state/unexplained-controls-2026-12-15.md)).
 - **Two-tab leftovers — closed 2026-12-15** — fixed by `ac21514e9` (ancestor of the tip) for the four paths it
   covers: a stale care-log, Bench, archive or cage save no longer builds its row from the old tab
   copy and reverts a field another tab saved, and the open tab says `Another tab changed the data.`
   ([state page](./state/two-tab-2026-12-14.md); four tests in
-  `src/hooks/__tests__/twoTabsLeftovers.test.tsx`). The separate `AnimalPhoto` rows were not
-  examined; photo caption, primary-cover and delete changes remain last-wins with no conflict
-  check, a bigger job, with no new row opened for them.
+  `src/hooks/__tests__/twoTabsLeftovers.test.tsx`). The separate `AnimalPhoto` rows are covered
+  too: the two-tab photo guard landed on 2026-12-15 in `62380b558` (ancestor of the tip; three
+  tests in `src/hooks/__tests__/twoTabsPhotos.test.tsx`,
+  [state page](./state/two-tab-photos-2026-12-14.md)), and two real tabs walked on `2d06dfbb1`
+  show the caption, primary-cover and delete paths keep the other tab's change or say
+  `Another tab changed the data.` ([state page](./state/two-tab-real-windows-2026-12-15.md)). The
+  older `findings/TWO_TABS.md` paragraph still saying care-log, Bench, archive and cage writes
+  are not compared is stale after `ac21514e9`; the tests are the current proof.
 - **C15, `Select Livestock Herd` over Getting Started — closed 2026-12-15** — fixed by
-  `a7a5843b1` (ancestor of the tip): the Herd tab no longer opens the species picker over Getting
-  Started step 1; after setup the picker works as before
-  ([state page](./state/row-fix-f-2026-12-14.md)).
-- **C19, the three quick-selection presets — closed 2026-12-15** — fixed by `6d5207a49` (ancestor
-  of the tip): the Growth & Survival Lab now says under `Multi-Weighed`, `Active Juniors` and
-  `Largest Litter Cohort` what each one picks ([state page](./state/row-fix-g-2026-12-14.md)).
+  `293b5d681`, landed in merge `a7a5843b1` (ancestors of the tip): `ShellModals.tsx:109-112`
+  computes the Getting Started state and closes the picker; pressing `Herd` or `r` during setup at
+  390 and 1280 px gives 0 dialogs, and the picker opens after setup
+  (`shellModals.render.test.tsx` › `keeps the species picker off the Getting Started screen
+  (C15)`, 1/1). Newest proof
+  [home-first-screen](./state/home-first-screen-2026-12-15.md); earlier
+  [row-fix-f](./state/row-fix-f-2026-12-14.md).
+- **C19, the Growth quick-selection presets and sex filter — closed 2026-12-15** — fixed first by
+  `6d5207a49` (preset explanations) and latest by `a0dc65e73` (ancestor): the paragraph adds
+  `All Sexes shows every animal; choose Buck or Doe to narrow the list.` and each preset and the
+  sex select point at it (`src/components/GrowthAndSurvivalLab.tsx:651-681`). `growth` is hidden on
+  main (`moduleHiderIds.ts:182`), so the screen is not in the keeper build; the walk used the
+  audit build with module overrides
+  ([state page](./state/unexplained-controls-2026-12-15.md)).
 
 **Closed on 2026-12-15, checked on `origin/main` `d1533fa3a`:**
 
-- **C17, species cards before the marketing on phone — closed 2026-12-15** — fixed by `ce1fa8fcc`
-  (ancestor of the tip, checked by `git merge-base --is-ancestor ce1fa8fcc origin/main`, exit 0):
-  at phone width `Your Livestock` now sits before the hero, pre-alpha note, stats strip and agenda;
-  the first species card starts at y 353 instead of y 901 on a 390 × 844 screen, and the desktop
-  order is unchanged. No C17 state page exists under `docs/agent/state/`, so the commit alone is
-  cited; `ce1fa8fcc` changed the Home species screen, its test and the generated counts.
+- **C17, species cards before the marketing — closed 2026-12-15** — the earlier phone-only fix
+  `ce1fa8fcc` is superseded by `0aaa0863d` (ancestor): `Your Livestock` now sits before the
+  marketing hero/pre-alpha/stats/agenda at **both** widths. Measured on fresh main at 390 × 844:
+  `Your Livestock` stays at y 449; at 1280 × 900 it moved y 1172 → 843, ahead of the hero; red-first
+  render tests at both widths ([state page](./state/home-first-screen-2026-12-15.md)).
 - **C18, the backups paragraph on the Memo screen — closed 2026-12-15** — fixed by `b7f2de2c8`
-  (ancestor of the tip, checked by `git merge-base --is-ancestor b7f2de2c8 origin/main`, exit 0):
-  the Memo screen now reads `Included in your backups.` and the longer instruction moved to the
-  System Backup section of the backup screen ([state page](./state/row-fix-i-2026-12-15.md)).
+  and `f81d5d8aa` (the long paragraph moved to the backup screen), then finished by `451587a24`
+  (ancestor of the tip, checked by `git merge-base --is-ancestor 451587a24 origin/main`, exit 0):
+  on fresh main the screen had the short aside `Notes are saved on this device. Keep your own
+  backup copy: Open Backup Hub.`; it now sits below the memo editor with the door unchanged
+  ([state page](./state/device-words-and-memo-2026-12-15.md); earlier record
+  [row-fix-i](./state/row-fix-i-2026-12-15.md)).
 - **C21, Bench, Growth and Memo in the desktop top bar — closed 2026-12-15** — fixed by `c29e01f9a`
-  (ancestor of the tip, checked by `git merge-base --is-ancestor c29e01f9a origin/main`, exit 0):
-  the desktop top bar now has links to `Bench`, `Growth` and `Memo`; `Import / Export` stays in
-  Settings and was left out of the bar ([state page](./state/row-fix-h-2026-12-14.md)).
+  and tightened by `552e2bc1d` (ancestors): `Bench`, `Growth` and `Memo` only fit from 1280
+  (`hidden xl:inline-block`, `PrimaryNav.tsx:48-49`); at 1280 the bar shows `All Species`,
+  `Dashboard`, `Herd`, `Bench`, `Breeding`, `Pedigree`, `Memo` — `Growth` is absent because
+  `moduleHiderIds.ts:182` hides it, `Reports` is hidden, and `Import / Export` was deliberately left
+  with its Settings quick launcher and All Species door. Measured at 390 and 1280 on keeper build
+  `dab4ad789`; `Bench` x628 and `Memo` x855 at 1280; mobile nav unchanged
+  ([state page](./state/audit-tail-2026-12-15.md); earlier
+  [row-fix-h](./state/row-fix-h-2026-12-14.md)).
 
 **Closed since the sweep, checked on the tip:**
 
 - **F10-6, the four print doors** — fixed by `27a21fc59` (ancestor). The doors now read
   `Share Web Page`, `Save Web Page`, `Save PDF` and `Print`
-  (`src/components/print-preview/PreviewToolbar.tsx:168,192,212`).
-- **C2, the herd chip row** — fixed by `c79eb9eda`, then relabelled as `Sex` / `Age` / `Flags` facets
-  by `0f209f9a5` (`src/components/HerdScreen.tsx:1232-1267`). No count changed.
+  (`src/components/print-preview/PreviewToolbar.tsx:169,193,213,292`),
+  ([state page](./state/fix-f10-6-doors-2026-12-14.md)).
+- **C2, the herd filter row** — fixed by `c79eb9eda`, relabelled chip facets by `0f209f9a5`, then
+  superseded by `adc939376`: compact selects for status, sex and age at
+  `src/components/HerdScreen.tsx:1335-1379` (options carry the same counts; no count changed);
+  measured at 390 and 1280 on keeper build `dab4ad789`
+  ([state page](./state/audit-tail-2026-12-15.md)).
 - **The two-tab whole-record save** — closed at the store's save path (`993e02db6`).
 - **The restore prompt's stale count** — the owner row was deleted from
-  `src/domain/humanAttentionRegister.ts`, and the count now comes only from a real backup
-  (`src/components/WipedStorageRecoveryModal.tsx:106`).
-- **The Archived list that spoke as an empty herd** — fixed in `src/components/herd/HerdListCard.tsx`,
-  which now reads the chosen status.
+  `src/domain/humanAttentionRegister.ts`, and the count now comes only from a real backup:
+  `priorAnimalCount` at `src/components/WipedStorageRecoveryModal.tsx:118`, rendered at `:280`;
+  fixed by `1be8715ff`, landed `a9380b8df`
+  ([state page](./state/fix-restore-prompt-stale-count.md)). The post-fix cleared-site card look is
+  now verified in the release walk at tip `4601742cf`
+  ([state page](./state/release-walk-at-tip-2026-12-15.md)).
+- **The Archived list that spoke as an empty herd** — fixed by `8fff1ebda` (ancestor) in
+  `src/components/herd/HerdListCard.tsx:92,100-104`, which reads the chosen status and says
+  `No rabbit has been archived yet...`; record
+  [state page](./state/fix-archived-empty-2026-12-14.md).
+- **Four fields, the field audit row** — closed by `3c78e346c` (ancestor): the old
+  `defect-animal-fields-with-no-screen` is deleted from the register; `ownerName` and `breederName`
+  now show in the profile header (`src/components/herd/AnimalProfileView.tsx:600-602`) and
+  `cullKind`/`forSale` were already shown via their helpers (`:585,604`); `purchaseCostCents` stays
+  hidden with economics and is settled. The remaining owner questions are the two replacement rows
+  below ([findings page](./findings/ANIMAL_FIELDS_WITH_NO_SCREEN_2026-12-15.md)).
 
 **Still open, one line each.** "Cost" is what a keeper loses or must guess. "Blocks?" is this page's
 judgement of the two must-works in `V3_TAG.md`, with the reason.
 
 | Row | What it is | The cost to a keeper | Blocks the tag? |
 | --- | --- | --- | --- |
-| Money | The acquisition-cost field is hidden behind the hidden economics module; a stored cost is read by no screen a keeper can reach. | No keeper types a cost today; a stored value cannot be read back. | No — the field is hidden with economics, not a lost record; where money shows is Kim's call. |
-| Four fields | Owner name, cull kind, for-sale state and cost save and are read back by no screen a keeper can reach; the cost and for-sale inputs are now hidden with their modules. | The same silence on four fields. | No — each needs a yes or a no from Kim, not code. |
+| Import show fields | `importShowName` and `importShowAward` are stored by the schema, importer merge and backup restore, shown by no screen and written by no CSV/PDF export; a restored backup keeps both values invisible (`decision-import-show-fields`). | Two restored strings stay invisible; removing them would make an old backup drop them. | No — Kim's yes/no on remove or show; no stored data deleted. |
+| For-sale control | `forSale` saves and reads back (`Listed For Sale` on the profile, chip/list helpers), but the only control to set it, `Mark Available For Sale`, is inside the hidden `pedigree-cards` module; a keeper cannot create that state (`decision-herd-for-sale-control-owner`). | A keeper sees a for-sale state they cannot set in the keeper build. | No — owner decision on where sale marking belongs; readback works. |
 | Six generations | A blank write-in sheet prints at 49% portrait and 37% landscape at six generations. | Small, faint writing on paper. | No — the sheet prints. |
 | Memory reductions | The reductions in [`findings/MEMORY_MAP.md`](./findings/MEMORY_MAP.md) are recommendations, not orders. | Nothing today; the heap readings are desktop readings. | No — they are proposals. |
 | Durability limit | One path stops and says so when an image cannot be read (stated limit, not a defect). | A photo is refused, with a sentence. | No — it is a stated limit. |
@@ -194,67 +279,116 @@ judgement of the two must-works in `V3_TAG.md`, with the reason.
 
 **What is left, plainly.**
 
-Eight rows remain open, and none is a code defect. Four wait on Kim: Money, Four fields, Six
-generations and Offline bar words. Three are stated limits or proposals: Memory reductions,
-Durability limit and Store limit. One is V4 architecture work: V4 barrel gaps. No open row blocks
-the tag.
+Eight rows remain open, and none is an open code defect. Four wait on Kim: Import show fields,
+For-sale control, Six generations and Offline bar words. Three are stated limits or proposals:
+Memory reductions, Durability limit and Store limit. One is V4 architecture work: V4 barrel gaps.
+No open row blocks the tag.
+
+**Money is settled.** Kim answered on 2026-12-15 14:08 CST: `Stud / Service Fee` is "a component of
+the breeding itself, nothing to do with the litter". It sits on the Breeding screen and is hidden
+with the economics module (`e72752fe8`), like the other money fields.
 
 ### 3. What is not proven
 
-- **No real-phone pass is recorded today.** The four tick boxes in
-  [`PHONE_TEST_LIST.md`](./PHONE_TEST_LIST.md) are empty. `V3_TAG.md` says the patches for the
-  2026-12-13 data-loss and database failures went out and were not retested on the phones. Both
-  2026-12-14 walks are desktop Chromium 159 on Linux. **The device bar in `V3_TAG.md` is therefore
-  not met, and a desktop browser is not a phone.**
-- **The sample-data counts moved between the two walks and no page explains why.** The release walk
-  saw Rabbit 326 / Goat 325; the tag walk, one landing later, saw Rabbit 327 / Goat 326 / Alpaca 358.
-  Both walks' arithmetic is right (`653 = 327 + 326`; `1,011 = 327 + 326 + 358`), and
-  [`state/fix-sample-count-gap.md`](./state/fix-sample-count-gap.md) records the one-record gap that
-  closed. Also from the walk: the old **`Explore more` press that loaded every empty species in one
+- **The Galaxy A16 short chain is done; the iPhone 15 checks are not in the repo.** On 2026-12-15
+  Kim ran the short chain on the Galaxy A16 and reported it fully done: open the app, add a sire and a
+  dam, log a breeding, read Bred and Due on the calendar, add kits with both parents, check a kit's
+  pedigree, close and reopen the app, and confirm it all survived. *Kim's word.* Separately, a
+  different set of checks ran on the iPhone 15 on 2026-12-15 after the overnight patch made it stable.
+  Kim gave one detail at 12:44 CST on 2026-12-15: the most recent iPhone 15 crash was a failed
+  automatic backup, and that is now fixed. The rest of those checks were handed to Bea, so their
+  detail is Bea's record and is not in the repo yet, and no other iPhone 15 check is named here. One
+  fixed crash is not a proven data-loss pass on the iPhone 15. The four Storage Stress pass boxes in
+  [`PHONE_TEST_LIST.md`](./PHONE_TEST_LIST.md) stay unticked, because the short chain did not run that
+  list; build, state and time were not recorded. **The device bar in `V3_TAG.md` is therefore partly
+  met at most: the A16 short chain shows the chain's records survived close and reopen on that phone,
+  while the database failures and the iPhone 15 side are not proven in the repo. A desktop browser is
+  not a phone.** Both 2026-12-14 walks are desktop Chromium 159 on Linux.
+- **On the phones, only the herd CSV has been through a full export → re-upload → read-back
+  loop.** On 2026-12-15 12:44 CST Kim said the full round trip — export a file, re-upload it, read
+  it back — has only been done with the herd CSV; no other export or backup file has been through
+  that loop by her. She said plainly that she is not saying she will do it this cycle; it is a note,
+  not a job or a commitment. The repo does hold desktop browser loops: herd CSV export → clean
+  re-import on `3ec5f52e9` (`a494ca57a`, landed `e8427cc85`;
+  [state page](./state/v3-bar-reproof-2026-12-15.md)), the `.zip` archive in release walk step 5 on
+  `e09c6fa82`, and a full JSON backup → clean workspace on `3ec5f52e9` with `animals` and `careLogs`
+  identical (`92d40d360`, landed `3c367f33b`;
+  [state page](./state/bcs-schema-upgrade-2026-12-15.md)); no phone loop other than the herd CSV is
+  proven. *Kim's word* for the phone note. No keeper-facing defect falls out; no open row is added.
+- **The sample-data counts moved between the two walks; the gap is recorded and closed.** The
+  release walk saw Rabbit 326 / Goat 325; the tag walk, one landing later, saw Rabbit 327 / Goat
+  326 / Alpaca 358. Both walks' arithmetic is right (`653 = 327 + 326`; `1,011 = 327 + 326 + 358`),
+  and [`state/fix-sample-count-gap.md`](./state/fix-sample-count-gap.md) records that the old
+  `Explore more` door dropped Goat's sample photo (326 offered, 325 arrived; Alpaca 358 offered,
+  356 arrived) and that the fix writes every sample row. Also from the walk: the old **`Explore more` press that loaded every empty species in one
   press with no chooser is fixed (2026-12-15)**. Both sample doors now ask first through one chooser
   (`Choose a species to load sample data`) and load only the picked species: `Load a sample herd` on
   an empty workspace, and `Explore more` on a card beside an already-loaded species (the fresh-main
   `Add Goat sample data` label from the interim one-species press was replaced by this fix). See
   [`state/explore-more-chooser-2026-12-15.md`](./state/explore-more-chooser-2026-12-15.md). The
   release walk captured no toast for a sample removal.
-- **A full browser clear loses everything and shows no dialog.** Seen in the browser at base
-  `7e8735e6a`: with every store cleared together, the marker goes too, so the app opens as a new
-  install with 0 records and no warning ([`findings/STORAGE_CLEARED_DIALOG.md`](./findings/STORAGE_CLEARED_DIALOG.md)).
-  Only an exported file kept outside the browser recovers it.
+- **A full browser clear loses every browser-held copy; no recovery dialog appears.** Seen in the
+  browser at base `7e8735e6a`: with every store cleared together, the marker goes too. Since
+  2026-12-15 (`f7fe64a24`, ancestor) the app instead lands on Home/Getting Started on every screen
+  after a clear, with one honest sentence that the device's records are gone and an exported backup
+  kept outside the browser is needed, plus a `Been here before?` door; a real Chrome-on-Android
+  clear was still not reproduced (seen on a Cricket Icon 5 screenshot)
+  ([`findings/STORAGE_CLEARED_DIALOG.md`](./findings/STORAGE_CLEARED_DIALOG.md)).
 - **The automatic vault backup is stale by design.** In the same run the monthly OPFS copy held
   **1 animal while the herd had 5**, because it ran right after the first save and does not run again
   for 30 days (`useIdleMaintenance.ts:106-118`). The rolling copy kept up, but it lives in the same
   browser storage as the database.
-- **Two tabs were proven in Node tests, not in two real windows**; the care-log, Bench,
-  archive and cage writes are now covered by the same tests, while the separate `AnimalPhoto`
-  caption, primary-cover and delete changes remain last-wins with no conflict check and were not
-  examined.
+- **Two tabs were walked in two real windows on 2026-12-15, at 390 × 844, on keeper build
+  `2d06dfbb1`** (`origin/main` `2d06dfbb19aa1978e083a46a27ad07e4e238cf73`, entry
+  `index-BEpy-hFc.js`, 376,545 B). On one workspace, one animal and three photos: the weight edited
+  in both tabs kept `6.50` and said `This animal changed in another tab.` / `Changed here too:
+  Weight.`; two care-log journal notes (`Care Note A`, `Care Note B`) and two care-log weight
+  entries both survived; a photo caption saved in one tab appeared in the other with `Another tab
+  changed the data.` and the later save said the same to the first tab; the photo cover choice did
+  the same; a delete in one tab while the other typed `Caption B edit` removed the photo in both,
+  told the other tab `Another tab changed the data.`, and left `Animal Photos (2)`. No case silently
+  overwrote or lost a value. **The photo caption, primary-cover and delete paths are covered on
+  the landed tree:** the guard landed on 2026-12-15 in `62380b558` (ancestor of the tip; tests in
+  `src/hooks/__tests__/twoTabsPhotos.test.tsx`). The care-log, Bench, archive and cage writes are
+  fixed by `ac21514e9` and covered by `src/hooks/__tests__/twoTabsLeftovers.test.tsx`
+  ([state page](./state/two-tab-2026-12-14.md)). Proof:
+  [state page](./state/two-tab-real-windows-2026-12-15.md) and 12 screenshots under
+  `docs/screenshots/two-tab-real-windows-2026-12-15/`. These are desktop cloud-browser tabs with a
+  Windows user agent, not a real phone.
 - **The phone, Safari and Firefox are not covered by either walk.** Every figure on this page is
   Chromium at two widths.
-- **The size margin is 4,383 bytes (about 4.3 KiB).** `npm run build` and
-  `npm run verify:chunks` at `origin/main` `d1533fa3ad5e939e1b9ce91f7cf2d7a1ac41affb` measured entry
-  `index-9qcZZw68.js` at **376,545 bytes** against the 372 KiB ceiling (**380,928 bytes**), leaving
-  **4,383 bytes** of room; `stat -c%s dist/assets/index-9qcZZw68.js` printed `376545`. The room is
+- **The size margin is 1,406 bytes (about 1.4 KiB).** `npm run build` and
+  `npm run verify:chunks` at `origin/main` `b8559e5a267116b0a6e7e6e636eaca75c607f61d` measured entry
+  `index-C87Itivv.js` at **379,522 bytes** against the 372 KiB ceiling (**380,928 bytes**), leaving
+  **1,406 bytes** of room; `stat -c%s dist/assets/index-C87Itivv.js` printed `379522`. The room is
   not under 1 KiB, but it is small: the next keeper change must find its own room before it can
-  land. The ceilings are 372 KiB (keeper) and 373 KiB (dev preview).
+  land. The ceilings are 372 KiB (keeper) and 373 KiB (dev preview). Old reading on `d1533fa3a`
+  was 376,545 bytes / 4,383 bytes of room.
 - **Whether the month grid behind one tap meets "on the Breeding page" is a product call**, not a
   proven fact; the release walk records it as a note, not a break. Kim's reading of that bar is marked
   unconfirmed in `V3_TAG.md`.
 - **Not in the files:** whether a keeper expects a dated weight list; what a real Everbreed or Evans
-  export carries in its weight column; whether the tax/Money wording is settled.
-- **Not proven and not walked, on purpose:** the Evans and Everbreed importers, the Calendar screen,
-  and the ten keep-off modules. They are outside the tag.
+  export carries in its weight column; whether the tax wording on the hidden economics screens is
+  settled.
+- **Not proven and not walked, on purpose:** the Evans and Everbreed importers, the hidden Calendar
+  screen (module keep-off; the Breeding month grid in proof rows 5 and 10 is a different screen),
+  and the twelve keep-off modules. They are outside the tag.
 
 ### 4. What only the owner can decide
 
 - **The tag itself.** No agent creates or pushes a release tag, and no run may call the tag made.
 - **The live deploy.** `AskKim/Pedigree` is the live repo; its `release` branch serves the site and
   agents have no write rights there. Nothing on this page touches it.
-- **The device bar.** Whether to tag with no phone pass recorded is Kim's call, not an agent's.
-- **Money.** Where a cost shows, if it shows at all; the acquisition-cost field is now hidden with
-  economics (`decision-keeper-money-visibility`).
-- **Four saved fields.** Owner name, cull kind, for-sale state and cost: a yes or a no each
-  (`defect-animal-fields-with-no-screen`).
+- **The device bar.** Whether to tag now, with the Galaxy A16 short chain done on 2026-12-15 and the iPhone 15 checks detailed only in Bea's record (not in the repo yet), is Kim's call, not an agent's.
+- **Money (settled).** Kim answered on 2026-12-15 14:08 CST: `Stud / Service Fee` is "a component
+  of the breeding itself, nothing to do with the litter". It sits on the Breeding screen and is
+  hidden with the economics module (`e72752fe8`); the open money row is closed.
+- **Import-only show fields.** Whether `importShowName` and `importShowAward` are removed from the
+  schema/importer/backup reader or shown on a screen, and whether an old backup may drop them
+  (`decision-import-show-fields`). Owner/breeder/cull kind now show; cost is settled with economics.
+- **For-sale control.** Whether marking an animal for sale belongs to a staying module or screen
+  while `pedigree-cards` is hidden, and what the Herd should show while the only control lives
+  there (`decision-herd-for-sale-control-owner`).
 - **The six-generation blank sheet.** Whether six generations stays a choice
   (`decision-blank-print-six-generations`).
 - **The memory reductions.** The safe ones and the ones needing a word are recommendations
@@ -266,19 +400,54 @@ the tag.
 
 ```
 git fetch origin +refs/heads/main:refs/remotes/origin/main
-git rev-parse origin/main        # d1533fa3ad5e939e1b9ce91f7cf2d7a1ac41affb
+git rev-parse origin/main        # b8559e5a267116b0a6e7e6e636eaca75c607f61d
 git merge-base --is-ancestor <sha> origin/main   # exit 0 = on main
 ```
 
+Every sha in this table returned exit 0 on 2026-12-16 at `b8559e5a2`. Older rows are kept so the
+history of each proof stays readable; the newest proof for each row is named in PART 1.
+
 | Sha | On `main`? | What it is |
 | --- | --- | --- |
-| `d1533fa3a` | yes | the tip read by this pass |
+| `4601742cf` | yes | fresh tip built and walked by the release walk; keeper entry `index-CbfIbzpW.js` |
+| `693e09841` | yes | marker-only recovery card plain heading, no stale cleared/prior-use claim |
+| `29fc6d91c` | yes | C11 controls before chart on phone and 3–8 generation depth chips |
+| `b8559e5a2` | yes | the tip checked, built and measured by the truth pass |
+| `e8427cc85` | yes | landing merge of the V3 bar reproof and readiness proof update (`a494ca57a`) |
+| `a494ca57a` | yes | V3 bar reproof commit and readiness proof update |
+| `3c367f33b` | yes | landing merge of the BCS schema proof (`92d40d360`) |
+| `92d40d360` | yes | commit adding the BCS schema upgrade proof state page |
+| `3ec5f52e9` | yes | fresh-main build walked by the V3 bar reproof and BCS schema proof |
+| `3c78e346c` | yes | Four fields audit fix: owner/breeder on profile, register row closed |
+| `74e757e7b` | yes | 2026-12-15 Herd keeper walk and its open owner rows |
+| `adc939376` | yes | C2/C3 compact status, sex and age selects |
+| `a625acb27` | yes | C20 single 1–9 body-condition scale |
+| `09ee0df91` | yes | BCS old untagged `/5` labels and SQLite schema v18 |
+| `af8029573` | yes | C8 animal record facts into the phone top third |
+| `ae70a828d`, `2ef67af49` | yes | C1 herd list above sort controls and phone spacing |
+| `0aaa0863d` | yes | C17 Your Livestock before the marketing hero at both widths |
+| `14598d3bf`, `d8a029a28` | yes | C10 show-leg button and hidden-Shows gate |
+| `a0dc65e73` | yes | C10 save note and C19 All Sexes sentence |
+| `293b5d681` | yes | C15 Getting Started picker guard |
+| `552e2bc1d` | yes | C21 Bench/Growth/Memo links only from 1280 |
+| `d3edc0d9a`, `523620bc8` | yes | herd CSV receipt wording and receipt kept on screen |
+| `1be8715ff` | yes | restore-prompt count reads only a real backup |
+| `a9380b8df` | yes | landing merge of `1be8715ff` |
+| `f7fe64a24` | yes | first-run holds every screen after a clear |
+| `8fff1ebda` | yes | empty Archived list sentence and controls |
+| `f81d5d8aa` | yes | C18 Memo paragraph move |
+| `451587a24` | yes | C18 aside below the memo editor |
+| `e72752fe8` | yes | Stud / Service Fee hidden with economics |
+| `80caa568d` | yes | F10-7 landing merge (`23705c4ce`) |
+| `2d06dfbb1` | yes | the tip read and built for the two-tab real-window walk |
+| `62380b558` | yes | the two-tab photo caption and primary guard |
+| `d1533fa3a` | yes | the tip read by the earlier closing pass |
 | `7a003bec9` | yes | the earlier tip read by this pass |
-| `ce1fa8fcc` | yes | C17, species cards before marketing on phone |
+| `ce1fa8fcc` | yes | earlier phone-only C17 fix (superseded by `0aaa0863d`) |
 | `b7f2de2c8` | yes | C18, Memo backup note shortened and instruction moved |
-| `c29e01f9a` | yes | C21, Bench, Growth and Memo in the desktop top bar |
+| `c29e01f9a` | yes | C21, Bench, Growth and Memo added to the desktop top bar |
 | `84e9bb3a6` | yes | the tag walk's tip |
-| `e09c6fa82` | yes | the release walk's tip, and F10-7 |
+| `e09c6fa82` | yes | the release walk's tip |
 | `1762f1b55` | yes | the audit sweep's tip |
 | `1aa753f32` | yes | F10-2, `Share .HTM` timeout |
 | `dfc0e6aed` | yes | F10-3, the Settings section name |
@@ -287,76 +456,94 @@ git merge-base --is-ancestor <sha> origin/main   # exit 0 = on main
 | `27a21fc59` | yes | F10-6, the four print doors |
 | `993e02db6` | yes | the one-click two-tab guard |
 | `05e4a3b15`, `cc1c9ad12` | yes | the three-screens row's work |
-| `0f209f9a5` | yes | C3, the herd age chips as labelled facets |
+| `0f209f9a5` | yes | C3/C2 earlier herd age chips as labelled facets (superseded by `adc939376`) |
 | `25880e461` | yes | C13 and the restore refusal reasons |
 | `c79eb9eda` | yes | C2's first label fix |
 | `18e46672d` | yes | M3, the acquisition-cost field hidden with economics |
 | `e427e6403` | yes | the breed-spelling ruling row |
-| `f7751df3f` | yes | the Add-form breed warning (merge of `queue-1797303044413-f7751df3f`) |
+| `f7751df3f` | yes | the Add-form breed warning (direct commit) |
 | `c1f361c95`, `533a4e076`, `79b4fff7c` | yes | C11, the tree opens at the drawn size on phone and tablet |
 | `f425e7e26`, `40cda0e88` | yes | C11, the tree is the first block at phone width |
 | `a659ae946` | yes | the first tip read by this pass |
 | `e0ef595a8` | yes | the amended herd-chips decision row |
 | `8db4012eb` | yes | the prior tip read by this pass |
-| `5976bf302` | yes | the tip read by the earlier pass, and C20 (merge of `queue-1797306618790-796e18f`) |
+| `5976bf302` | yes | the tip read by the earlier pass, and older C20 fix (superseded) |
 | `a081c803f` | yes | C1, the first herd row clears the phone bottom bar |
-| `f34b8d58e` | yes | C10, the show-leg checkbox says it saves with the entry |
+| `f34b8d58e` | yes | C10 earlier show-leg checkbox wording (superseded by `14598d3bf`) |
 | `ac21514e9` | yes | the two-tab leftovers fix (four queued writes) |
 | `e2ad10555` | yes | the earlier tip read by this pass |
-| `020c15f5e` | yes | C4, one add door on an empty herd |
-| `5058efa40` | yes | C5, the dashboard's Register First door opens the form |
-| `a7a5843b1` | yes | C15, the Getting Started picker fix; the earlier tip read |
-| `6d5207a49` | yes | C19, the three quick-selection presets are explained |
+| `020c15f5e` | yes | C4 landing merge (`689b7bbd1`), one add door on an empty herd |
+| `689b7bbd1` | yes | C4 commit, one add door on an empty herd |
+| `5058efa40` | yes | C5 landing merge (`d1378667a`), dashboard Register First door opens the form |
+| `d1378667a` | yes | C5 commit, dashboard Register First door opens the form |
+| `a7a5843b1` | yes | C15 landing merge (`293b5d681`); the earlier tip read |
+| `6d5207a49` | yes | C19 earlier quick-selection preset explanations (extended by `a0dc65e73`) |
 | `bafa7ada0` | yes | the earlier tip read by this pass |
 | `0391d7301`, `31b974315` | yes | the first-screen doors (C5, C17 cost changes) |
-| `b97cc27e5`, `23705c4ce` | yes | the two 2026-12-14 entry-ceiling raises |
+| `b97cc27e5`, `23705c4ce` | yes | the two 2026-12-14 entry-ceiling raises / F10-7 branch tip |
 | `7e8735e6a` | yes | the base of the storage-cleared browser run |
 
-### The size measurement, on `d1533fa3a` (fresh, 2026-12-15)
+### The size measurement, on `b8559e5a2` (fresh, 2026-12-16)
 
 This pass ran `npm run build` and `npm run verify:chunks` on `origin/main`
-`d1533fa3ad5e939e1b9ce91f7cf2d7a1ac41affb` (keeper direction, base `/`).
+`b8559e5a267116b0a6e7e6e636eaca75c607f61d` (keeper direction, base `/`).
 
 ```
 npm run build         # keeper direction: base /, DEV_PAGES_REPO unset
 npm run verify:chunks
-stat -c%s dist/assets/index-9qcZZw68.js
+stat -c%s dist/assets/index-C87Itivv.js
 ```
 
 ```
-[verify:chunks] 107 chunks, 616 static edges, 0 distinct cycle(s)
-[verify:chunks] budget — 107 chunks, 616 static edges, largest code chunk 368 KiB (index-9qcZZw68.js), precache 127 entries / 4359 KiB, data prompts-prose 0 KiB of 352 KiB derived ceiling / 0 KiB precached, boot 25 chunks / 1202 KiB
+[verify:chunks] 108 chunks, 629 static edges, 0 distinct cycle(s)
+[verify:chunks] budget — 108 chunks, 629 static edges, largest code chunk 371 KiB (index-C87Itivv.js), precache 129 entries / 4389 KiB, data prompts-prose 0 KiB of 352 KiB derived ceiling / 0 KiB precached, boot 25 chunks / 1212 KiB
 [verify:chunks] WARNING — boot closure chunks: 25 is well under the 29 budget — tighten it with --write-budget
-[verify:chunks] WARNING — boot allowlist no longer matches the build; remove: calendarImportSettings, deviceCapability, genotypeParsing, primitives — allowed because 28 module(s) are hidden (...)
+[verify:chunks] WARNING — boot allowlist no longer matches the build; remove: calendarImportSettings, deviceCapability, genotypeParsing, primitives — allowed because 29 module(s) are hidden (...)
 [verify:chunks] PASS — no new circular chunk imports, every bundle budget held.
 ```
 
-`stat -c%s dist/assets/index-9qcZZw68.js` → `376545` (367.72 KiB). 372 KiB is 380,928 B, so the
-room is **4,383 B** (about 4.3 KiB) — not under 1 KiB, but small enough that the next keeper change
-must find its own room. This replaces the earlier carried reading at `6a825bf74` (380,920 B, 8 B
-left) and the prior fresh reading at `7a003bec9` (376,537 B, 4,391 B left). The recorded 380,777 B / 151 B in
+`stat -c%s dist/assets/index-C87Itivv.js` → `379522` (370.63 KiB). 372 KiB is 380,928 B, so the
+room is **1,406 B** (about 1.4 KiB) — not under 1 KiB, but small enough that the next keeper change
+must find its own room. This replaces the earlier reading at `d1533fa3a` (376,545 B, 4,383 B
+left) and the older carried readings (`6a825bf74` 380,920 B, 8 B left; `7a003bec9` 376,537 B,
+4,391 B left). The recorded 380,777 B / 151 B in
 [`state/entry-chunk-room-2026-12-14.md`](./state/entry-chunk-room-2026-12-14.md) and
 [`state/keeper-build-2026-12-14.md`](./state/keeper-build-2026-12-14.md) is an earlier reading;
-this page records the fresh build at `d1533fa3a`.
+this page records the fresh build at `b8559e5a2`.
 
 `scripts/chunk-budget.json` still reads `largestChunkKiB: 372` and `devPreview.largestChunkKiB:
-373`. This run changed no budget, ceiling, gate or deploy file.
+373`; its other ceilings are 112 chunks / 641 static edges / 132 precache entries / 4,488 KiB
+precache / 29 boot chunks / 1,213 KiB boot. This run changed no budget, ceiling, gate or deploy
+file.
 
 ### What this run did and did not do
 
-- It read `origin/main` at `d1533fa3a` and checked C17, C18 and C21 against the landed commits by
-  `git merge-base --is-ancestor`: C17 is closed on `ce1fa8fcc`, C18 on `b7f2de2c8` and C21 on
-  `c29e01f9a`, each exit 0. **8 rows remain open**, all owner rows, stated limits or proposals, or
-  V4 architecture work.
-- It measured the keeper entry chunk (`npm run build`, `npm run verify:chunks`, keeper direction,
-  base `/`) at `d1533fa3a`: `index-9qcZZw68.js` is 376,545 B against 380,928 B, leaving 4,383 B.
-- It kept the earlier closes and the C1 re-measurement on the page, and took no screenshot and
-  pressed no screen this pass.
-- The proofs are the landed commits and the state pages `docs/agent/state/row-fix-i-2026-12-15.md`
-  and `docs/agent/state/row-fix-h-2026-12-14.md`; C17 has no state page and is cited by commit alone.
-- It fixed nothing, changed no wording, opened no work order, added no decision row, and wrote
-  nothing under `docs/agent/team/wire/` or `docs/agent/team/ask/`.
-- Docs only: this page. No file under `src/`, no test, and no file under `scripts/`, `public/`,
-  `package*.json`, `vite.config.ts` or `tsconfig*.json` was touched.
-- Checks: `npm run verify:gates`, `npm run audit:docs -- --check` and `npm run check:doc-claims`,
-  all on the branch tip.
+- It read `origin/main` at `b8559e5a2` (2026-12-16) and rechecked every row, claim, cited sha,
+  relative link and file/line reference against the tree and history. Every sha cited on this page
+  exists and returns exit 0 for `git merge-base --is-ancestor <sha> origin/main`; the table above
+  names them. **8 rows remain open**, all owner rows, stated limits/proposals or V4 architecture
+  work; none is an open code defect.
+- It measured the keeper entry chunk at `b8559e5a2` (`npm run build`, `npm run verify:chunks`,
+  keeper direction, base `/`): `index-C87Itivv.js` is 379,522 B against 380,928 B, leaving 1,406 B.
+- It corrected stale numbers and proofs: CSV/calendar reproof (`a494ca57a`, landed `e8427cc85`),
+  BCS old-scores/schema proof (`09ee0df91`, `92d40d360`/`3c367f33b`), C1/C8 latest merged-tree
+  measurements, C17 both-width fix, C3/C2 selects, C10 button/hidden Shows, C20 two-scale, C21
+  top-bar hiding, Four fields closure and the two replacement owner rows, F10-7 landing merge,
+  import receipt wording, restore-prompt line numbers, build size and module counts.
+- It kept earlier historical proofs where no newer proof exists (rows 6 and 7 release-walk steps,
+  row 8 OPFS restore, row 9 two-tab real windows on `2d06dfbb1`, row 10 whole release walk on
+  `e09c6fa82`) and said so on the row.
+- It pressed no screen and took no screenshot. The proofs are the landed commits, tests and state
+  pages named; the full per-row audit is
+  [`state/tag-readiness-truth-2026-12-15.md`](./state/tag-readiness-truth-2026-12-15.md).
+- It fixed nothing, changed no wording in the app, opened no work order, added no decision row, and
+  wrote nothing under `docs/agent/team/wire/` or `docs/agent/team/ask/`.
+- Docs only: this page, the new state page, and the two docs index rows. No source, test, budget,
+  ceiling, gate or deploy file was edited for this pass.
+- Checks: `npm run audit:docs -- --check`, `npm run verify:gates`,
+  `npm run verify:agent-doc-links` and `npm run check:doc-claims` on the branch tip; results are
+  recorded in the state page.
+- Historical note: on 2026-12-15 the two-tab walk ran on `2d06dfbb1` in two real browser tabs at
+  390 × 844 and wrote 12 screenshots under
+  `docs/screenshots/two-tab-real-windows-2026-12-15/`
+  ([state page](./state/two-tab-real-windows-2026-12-15.md)).

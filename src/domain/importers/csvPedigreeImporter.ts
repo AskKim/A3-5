@@ -10,8 +10,7 @@
  *
  * Owns everything only this format needs — the multi-generation column table, the row mapper, the
  * two-pass parent-link resolver and the JSON tree walk — so `MODULE_BUILD_STUBS` can redirect this
- * module and take the reader out of the app and worker bundles while `evansPedigreeImporter.ts` keeps
- * its own.
+ * module and take the reader out of the app and worker bundles.
  *
  * CROSS-PLATFORM MIGRATION GUARDRAIL: 100% pure TypeScript, zero DOM dependencies.
  */
@@ -742,7 +741,7 @@ function parseTablePedigreeFiles(
       /<(?:html|table|tr|td)\b/i.test(trimmed.slice(0, 1200))
     ) {
       state.warnings.push(
-        `Skipped "${entry.baseName}": this importer reads spreadsheets and JSON, not Evans .HTM pedigrees.`
+        `Skipped "${entry.baseName}": this importer reads spreadsheets and JSON, not .HTM/.HTML pedigree charts.`
       );
       continue;
     }
@@ -774,7 +773,7 @@ function parseTablePedigreeFiles(
 }
 
 /**
- * Spreadsheets (CSV/TSV/pipe), generic JSON trees and ZIP bundles — never Evans `.HTM` charts.
+ * Spreadsheets (CSV/TSV/pipe), generic JSON trees and ZIP bundles — never `.HTM` chart pages.
  */
 export const UniversalPedigreeImporter: PlatformImporter = {
   ...UNIVERSAL_IMPORTER_META,

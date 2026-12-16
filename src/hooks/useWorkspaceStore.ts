@@ -32,10 +32,10 @@ import {
   Animal,
   WorkspaceSnapshot,
   isSameSpecies,
-  normalizeDefaultPedigreeGenerations,
   normalizeFeedPurgeWindowDays,
   PedigreeGenerationDepth,
 } from '../domain/models';
+import { PEDIGREE_PREVIEW_DEFAULT_GENERATIONS } from '../domain/pedigreeDepthRules';
 
 import { PEDIGREE_APP_CONFIG } from '../app/ModuleHider';
 import { clearSaveFailureNotice, recordSaveFailure } from '../app/saveFailureNoticeStore';
@@ -252,7 +252,9 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   activeSpeciesNameRef.current = activeSpeciesName;
   const [selectedAnimalId, setSelectedAnimalId] = useState<string | null>(null);
   const [pedigreeAnimalId, setPedigreeAnimalId] = useState<string | null>(null);
-  const [pedigreeGenerations, setPedigreeGenerations] = useState<PedigreeGenerationDepth>(3);
+  const [pedigreeGenerations, setPedigreeGenerations] = useState<PedigreeGenerationDepth>(
+    PEDIGREE_PREVIEW_DEFAULT_GENERATIONS
+  );
   const [preselectedGrowthAnimalIds, setPreselectedGrowthAnimalIds] = useState<string[] | null>(null);
   const [highlightedTaskId, setHighlightedTaskId] = useState<string | null>(null);
   const [highlightedCageId, setHighlightedCageId] = useState<string | null>(null);
@@ -603,8 +605,8 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   }, [activeBridge, isLoading]);
 
   // Priority 0 LIFO route step-back handler (modals register at priority >= 5 so they unwind first).
-  // Exposed as `goBack` too, so the shell's Back control unwinds the same stack the phone's back
-  // gesture uses instead of hard-coding a destination screen.
+  // Exposed as `goBack` too, so any caller can unwind the same stack the phone's back gesture uses
+  // instead of hard-coding a destination screen.
   const stepBack = useCallback((): boolean => {
     if (route === 'home') {
       routeHistoryRef.current = ['home'];
@@ -1362,11 +1364,8 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   const handleSetPedigreeGenerations = useCallback(
     (gen: PedigreeGenerationDepth) => {
       setPedigreeGenerations(gen);
-      if (snapshot && gen <= 6) {
-        const persistedDepth = normalizeDefaultPedigreeGenerations(gen);
-        if (snapshot.settings.defaultGenerations !== persistedDepth) {
-          void updateSettings({ defaultGenerations: persistedDepth }, { silent: true });
-        }
+      if (snapshot && snapshot.settings.pedigreePreviewGenerations !== gen) {
+        void updateSettings({ pedigreePreviewGenerations: gen }, { silent: true });
       }
     },
     [snapshot, updateSettings]

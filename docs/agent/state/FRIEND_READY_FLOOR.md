@@ -29,16 +29,24 @@ the worst findings of the first-time keeper's walk
 ([`WALK_FIRST_TIME_KEEPER.md`](../reports/WALK_FINDINGS.md)): the dead end on home, the parent fields
 hidden behind a collapsed group, and a red ARBA card on a herd that never asked for ARBA. Each was seen
 in a browser at 390 and 1280 px through `scripts/reachability.ts`, and each closed in the commit that
-landed it. Eleven can-wait rows are also closed: the first-run device card, the ARBA wording, the
+landed it. Fourteen can-wait rows are also closed: the first-run device card, the ARBA wording, the
 Economics sentence, the two herd-chip rows (C2 and C3, fixed by `c79eb9eda` and `0f209f9a5`), the
 kindling-date quick buttons (C7, a misread — the buttons are the labelled Litter Weight-Gain
 Milestones presets), the backup banner (C13, `25880e461`), the Developer launcher (C14, seen
 working in the 2026-12-14 release walk at 390 and 1280 px), the two `Register First Rabbit` doors
-(C4 and C5, fixed by `020c15f5e` and `5058efa40` and seen in a browser at 390 and 1280 px), and the
-show-leg checkbox note (C10, fixed by `f57495f1a` and seen in a browser at 390 and 1280 px).
+(C4 and C5, fixed by `020c15f5e` and `5058efa40` and seen in a browser at 390 and 1280 px), the
+show-leg button note (C10, first worded by `f57495f1a` and reworked for SHOW-LEG-SAVES-1 with the
+count, saved/refused notice and double-tap guard, seen in a browser at 390 × 844 and 1280 px), the
+body-condition two-scale row (C20, fixed by this commit: one 1–9 scale with `1 = thin,
+5 = ideal, 9 = obese` on Bench and the animal record, seen in a browser at 390 × 844 and
+1280 × 900), the old-score scale-tag row (C22, fixed by this commit (BCS-OLD-SCORES-1): old
+untagged scores read `BCS 3/5` with a quiet line, new scores read `BCS 7/9`, stored numbers
+untouched, seen in a browser at 390 × 844 and 1280 × 900), and the record facts far down the animal page (C8, fixed by this commit, seen in a
+browser at 390 × 844 and 1280 × 900: name y 301 → 227 and identifying facts y 281 → 209 at 390, with
+every top/header action button 44 px tall and reachable).
 
 The must list is short on purpose. Each must either misleads a friend about their own records, is a
-dead end they cannot get out of, or was a promise nobody had exercised. Of the 21 can-waits, 10 are real
+dead end they cannot get out of, or was a promise nobody had exercised. Of the 22 can-waits, 8 are real
 and still open: a friend loses seconds there, not trust.
 
 ## PART 2 — FOR AI / DEVELOPERS
@@ -73,7 +81,7 @@ State cell carries the commit and one of two proofs:
 | M9 | Adds a second animal as the first one's parent and finds no parent field: Sire and Dam sat inside "More details (optional) — pedigree, registry numbers and notes", collapsed and 1,048 px down the dialog, and the summary never said "parent" | Animal editor, 390 and 1280 | High | **CLOSED** — fixed by `c822702f4`, landed in this commit. Reachability probe: the `Parents` heading is at y 1061 px at 390 and y 554 at 1280, with 0 of 2 details groups opened | First-time walk row 5 |
 | M10 | A herd of two meets a red "ARBA Registration Blockers Detected (15 3-gen nodes)" card and "Fill the red boxes to clear it": a rule the keeper never switched on, read as a fault | Pedigree, any young herd | High | **CLOSED** — fixed by `a9994c64f`, landed in this commit. Reachability probe: the readiness note is at y 647 at 390 and y 371 at 1280, no `workspace-danger` class, and the text calls it information | First-time walk row 11 |
 
-### Can wait (21 — 11 closed, 10 open)
+### Can wait (22 — 14 closed, 8 open)
 
 Each of these costs a friend seconds, a tap or a sentence that reads wrong. None of them misleads a
 record or strands a friend.
@@ -87,9 +95,9 @@ record or strands a friend.
 | C5 | `Register First Rabbit` on the dashboard goes to `/herd/` and stops | Dashboard, empty workspace | Medium | **CLOSED** by `5058efa40`: the dashboard button writes the one-shot `app.firstAnimalDoor.v1` ask before opening the herd, and `HerdScreen` opens the register form on arrival (`src/components/SpeciesDashboardScreen.tsx:769`), pinned by `src/components/__tests__/speciesDashboardHub.render.test.tsx` › `asks the herd for the add form before it opens the herd` (failed before, passes after). Reachability on the built app at 390 and 1280 px: pressing `Register First Rabbit` on `/dashboard/` opened the `Add Rabbit Record` dialog at both widths | W5 |
 | C6 | `Turn on the Economics module…` names a switch that only Admin holds | Breeding, `Initial Status` | Medium | **CLOSED** by this change: the sentence is gone, because economics is hidden in this build and no keeper can reach a switch. The fee controls stay behind the module, and a fee typed before it was hidden still posts | W7 |
 | C7 | `+21d`, `+42d`, `+56d`, `Custom` sit under the date field with nothing saying they set the kindling date | Breeding → Log Kindling | Low | **CLOSED** — stale, not a defect: the date field and its messages end at `src/components/breeding/LitterOutcomeModal.tsx:224-263` with no offset row under it; those buttons are the labelled `Litter Weight-Gain Milestones` card at `:516-574`, and the milestone section is what `+21d` in the test drives | W8 |
-| C8 | The record's own facts start ~430 px down; weight and inbreeding are cut by the bottom bar | Animal page, 390 | Medium | open | W9 |
+| C8 | The record's own facts start ~430 px down; weight and inbreeding are cut by the bottom bar | Animal page, 390 | Medium | **CLOSED** by this commit: the top row puts the shared `Back` and the two move buttons on one 44 px line, the profile card's phone top padding drops to 12 px and the identity gaps tighten; on the built app at 390 × 844 with the sample herd `Copper Creek Firestorm`, the name heading moved from y 301 to y 227 and the identifying-facts block from y 281 (height 98) to y 209 (height 92), so the tattoo/status line, name, and sex/breed/DOB line end at y 280 inside the top third (844 / 3 = 281), and the metrics block moved from y 536 to y 466; at 1280 × 900 the name is at y 261 and facts at y 241; red-first test `keeps Back and the two record moves on one 44 px row above the identifying facts` in `src/components/__tests__/animalProfileView.render.test.tsx`; every top/header action button is 44 px tall and reachable | W9 |
 | C9 | The wool panel asks for IAGARB scores on a New Zealand Red | Animal page below the care log | Low | open | W11 |
-| C10 | `Earned Official Show Leg (+1 leg)` sits beside `Save Entry` with no sign whether it also saves | Animal page → Log Weight / Care | Low | **CLOSED** by `f57495f1a`: the show-leg checkbox now reads `Earned Official Show Leg (+1 leg) — saved with this entry`, saved by the same `Save Entry` press (`showLegEarned: logShowLeg`), pinned by `src/components/__tests__/herdRegistry.render.test.tsx` › `HerdScreen animal page care log` › `says on the show-leg checkbox that the leg saves with the entry` (failed before, passes after); seen in a browser at 390 and 1280 px on the sample rabbit `Copper Creek Blaze`, the checkbox reading `saved with this entry` above `Cancel` and `Save Entry` with no sideways scroll | W12 |
+| C10 | `Earned Official Show Leg (+1 leg)` sits beside `Save Entry` with no sign whether it also saves | Animal page → Log Weight / Care | Low | **CLOSED** by `f57495f1a`, reworked for SHOW-LEG-SAVES-1: the care panel now carries the 44 px tall `Earned Official Show Leg (+1 leg)` button with `N legs now` beside it. One tap records a `Show / Leg` entry, shows the shared `ActionNotice` `Show leg recorded. <name> now has <N> legs.` for its 6 s minimum, refuses in the same place with the reason and `The leg was not added.` when the animal has no breed or storage refuses, and disables while saving so a double tap adds one leg; red-first tests in `src/components/__tests__/herdRegistry.render.test.tsx` cover the saved, refused, missing-breed and double-tap cases; the button, count, heading text and `Show / Leg` care type follow Shows only, so they hide when Shows is off even if E-Legs is on while stored `+1 Leg` rows stay, proved in `herdRegistry.render.test.tsx` and `animalProfileView.render.test.tsx`; seen in the built app at 390 × 844 and 1280 px on `Copper Creek Ruby Rose` (count 1 → 2, notice beside the button, no sideways scroll) | W12 |
 | C11 | The tree is below the fold; the chart starts at `Fit 31%` | Pedigree, 390 | Medium | open | W14 |
 | C12 | `ARBA Registration Blockers Detected (15 3-gen nodes)` reads as an error on any young herd | Pedigree, no parents | Medium | **CLOSED** — tracked as M10, fixed by `a9994c64f`: the card is a neutral readiness note that says it is information about the tree, not an error | W15 |
 | C13 | The banner sends a friend to `Settings → Backups & Import` for the `.ZIP`, which lives in the hub — and prints that line on the hub itself | Backup banner, every screen | Medium | **CLOSED** by `25880e461`: `src/domain/backupStatus.ts:456,480` now names `Import / Export Hub → Complete Archive (.ZIP)`; checked by `src/domain/__tests__/backupStatus.test.ts`; seen at 390 px on the banner and hub ([state page](./fix-backup-directions-2026-12-14.md)) | W16 |
@@ -97,17 +105,18 @@ record or strands a friend.
 | C15 | `Select Livestock Herd` opens over the setup card, so two headings stack | Setup, step 1 | Medium | open | W20 |
 | C16 | The first read on a desktop was `Tier 5 · ~8 GB browser RAM · 4 CPU threads · 3586 MB` | Setup, 1280 | Medium | **CLOSED** by `2ad0df8db`: the card leads with plain words and keeps the measured numbers under `Measured here` | W21; register row `decision-first-run-device-card` |
 | C17 | The marketing paragraph, the pre-alpha warning and the stats strip all come before `Your Livestock` | Home, landed | Low | open | W22 |
-| C18 | A six-line `Backups & Portability` paragraph sits above a one-line memo | Memo | Low | open | W23 |
+| C18 | A six-line `Backups & Portability` paragraph sits above a one-line memo | Memo | Low | **CLOSED** by `451587a24`: the long paragraph was already gone on fresh main; the short aside `Notes are saved on this device. Keep your own backup copy: Open Backup Hub.` now sits below the memo editor and its door still lands `/import-export/` on `01 · System Backup`; red-first test failed on the ordering assertion then 30/30 focused passed, browser at 390 × 844 and 1280 × 900 ([state page](./device-words-and-memo-2026-12-15.md)) | W23 |
 | C19 | `Multi-Weighed`, `Active Juniors`, `Largest Litter Cohort`, `All Sexes` carry no explanation | Growth & Survival Lab (module hidden by HIDE-GROWTH-1, 2026-12-15) | Low | moot while hidden | W24 |
-| C20 | Body condition offers `1`–`5` and `Custom (e.g. 1–9)` under them: two scales in one control | Bench | Low | open | W25 |
+| C20 | Body condition offers `1`–`5` and `Custom (e.g. 1–9)` under them: two scales in one control | Bench | Low | **CLOSED** by this commit (BODY-CONDITION-TWO-SCALES-1): one 1–9 scale on Bench and the animal record, with `1–9 scale: 1 = thin, 5 = ideal, 9 = obese` beside the input, quick buttons 1–9 and stored scores shown on their own scale (`x/9` for new scores; `x/5` for old untagged scores by C22); red-first tests in `benchScreenFlows.render.test.tsx` and `herdRegistry.render.test.tsx`; seen in the built app at 390 × 844 and 1280 × 900 | W25 |
 | C21 | Bench, Memo and Import / Export are not in the top bar (Growth is hidden by HIDE-GROWTH-1, 2026-12-15) | Top navigation, 1280 | Low | open | W26 |
+| C22 | Body-condition scores saved before the two-scale change read back on the wrong scale: an old 3 showed as 3/9 | Animal record, Bench latest and queue row, reports/export | High | **CLOSED** by this commit (BCS-OLD-SCORES-1): each care-log score carries its own scale tag (new entries 9; untagged old entries read as 5); every display labels `BCS 3/5` or `BCS 7/9` (report rows `3.5/5` / `7.0/9`, averages split by scale); an old editable score shows `Saved on the old 1–5 scale. Enter a new score to move it to 1–9.`; stored numbers are never converted or rewritten; SQLite schema v18 adds `body_condition_scale` with default 0; red-first tests in `herdRegistry.render.test.tsx`, `benchScreenFlows.render.test.tsx`, `bench.test.ts`, `careAndBreedingWritesResiduals.test.ts`, `reportGenerators.test.ts`, `bcsOldScores.test.ts`, `snapshotRestoreRoundTrip.test.ts`, `schemaMigrations.test.ts`; seen in the built app at 390 × 844 and 1280 × 900 (old imported untagged 3 reads 3/5, new 7 reads 7/9, reload persists both; [state page](./bcs-old-scores-2026-12-15.md)) | BCS-OLD-SCORES-1 |
 
 ### What is left before the tag
 
 No must is open. M8, M9 and M10 were fixed on a branch, seen in a browser at 390 and 1280 px through
 `scripts/reachability.ts`, and marked closed in the commit that landed them — a local commit is not a
 landing. The other seven musts are closed with the commit or the browser run that closed them, and the
-two unproven proofs are proven at both widths. The 10 open can-waits above stay open on purpose, because
+two unproven proofs are proven at both widths. The 8 open can-waits above stay open on purpose, because
 a friend loses seconds there and no record is wrong afterwards.
 
 ### What this list does not do

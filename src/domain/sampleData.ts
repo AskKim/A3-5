@@ -1527,6 +1527,7 @@ export function buildFullPredefinedSampleSnapshot(
     defaultSpecies: existingSettings?.defaultSpecies || 'Rabbit',
     pinnedLandingSpecies: existingSettings?.pinnedLandingSpecies ?? '',
     defaultGenerations: existingSettings?.defaultGenerations || 3,
+    pedigreePreviewGenerations: existingSettings?.pedigreePreviewGenerations,
     themeMode: existingSettings?.themeMode || 'dark',
     customColors: existingSettings?.customColors,
     imageOptimizationPreset: existingSettings?.imageOptimizationPreset || 'balanced',

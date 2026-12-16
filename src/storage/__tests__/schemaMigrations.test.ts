@@ -64,6 +64,10 @@ const LEGACY_FIXTURES: Record<number, number> = {
   11: 0,
   12: 0,
   13: 0,
+  14: 0,
+  15: 0,
+  16: 0,
+  17: 0,
 };
 
 let SQL: SqlJsStatic;
@@ -161,7 +165,7 @@ function declaredDefault(ddl: string): string | number | null {
 
 describe('forward-only SQLite migration matrix', () => {
   it('has a legacy fixture for every version the app has ever stamped', () => {
-    expect(SQLITE_SCHEMA_VERSION).toBe(14);
+    expect(SQLITE_SCHEMA_VERSION).toBe(18);
     for (let version = 0; version < SQLITE_SCHEMA_VERSION; version += 1) {
       expect(
         LEGACY_FIXTURES[version],
@@ -232,6 +236,38 @@ describe('forward-only SQLite migration matrix', () => {
       }
     });
   }
+
+  it('adds the body condition scale column to a v17 database that predates it', () => {
+    const db = new SQL.Database();
+    try {
+      db.run(PEDIGREE_SQLITE_SCHEMA);
+      db.run('ALTER TABLE care_logs DROP COLUMN body_condition_scale;');
+      db.run('PRAGMA user_version = 17;');
+      expect(tableColumns(db, 'care_logs')).not.toContain('body_condition_scale');
+
+      expect(applySchemaMigrations(db)).toBe(true);
+      expect(tableColumns(db, 'care_logs')).toContain('body_condition_scale');
+      expect(readSqliteUserVersion(db)).toBe(SQLITE_SCHEMA_VERSION);
+    } finally {
+      db.close();
+    }
+  });
+
+  it('adds the weaning date column to a v15 database that predates it', () => {
+    const db = new SQL.Database();
+    try {
+      db.run(PEDIGREE_SQLITE_SCHEMA);
+      db.run('ALTER TABLE breedings DROP COLUMN weaned_date_iso;');
+      db.run('PRAGMA user_version = 15;');
+      expect(tableColumns(db, 'breedings')).not.toContain('weaned_date_iso');
+
+      expect(applySchemaMigrations(db)).toBe(true);
+      expect(tableColumns(db, 'breedings')).toContain('weaned_date_iso');
+      expect(readSqliteUserVersion(db)).toBe(SQLITE_SCHEMA_VERSION);
+    } finally {
+      db.close();
+    }
+  });
 
   it('never downgrades a database stamped by a newer build', () => {
     const db = new SQL.Database();

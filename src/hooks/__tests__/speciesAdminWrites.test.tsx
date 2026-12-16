@@ -80,7 +80,7 @@ describe('Removing a species profile', () => {
 
     expect(view.result.current.snapshot?.speciesProfiles).toHaveLength(1);
     expect(view.result.current.statusMessage).toBe(
-      'At least one species must remain in your workspace.'
+      'At least one species must stay in this app.'
     );
   });
 

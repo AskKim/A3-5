@@ -50,6 +50,7 @@ export function TaskRowHeader({
                                             ? `Mark ${displayTitle} open`
                                             : `Complete ${displayTitle}`
                                         }
+                                        aria-pressed={task.completed}
                                         className="min-h-[40px] min-w-[40px] -ml-2 rounded-lg flex items-center justify-center text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] shrink-0 disabled:opacity-60"
                                       >
                                         {task.completed ? (
@@ -117,6 +118,20 @@ export function TaskRowHeader({
                                               <span className="px-1.5 py-0.5 rounded border border-[var(--workspace-border)] bg-[var(--workspace-subtle)] font-semibold">
                                                 {linkedAnimalStatus}
                                               </span>
+                                            </>
+                                          )}
+                                          {task.completed && (
+                                            <>
+                                              <span aria-hidden="true">·</span>
+                                              <span className="font-semibold text-[var(--workspace-sage)]">Done</span>
+                                              <button
+                                                type="button"
+                                                onClick={onToggleComplete}
+                                                aria-label={`Undo ${displayTitle}`}
+                                                className="min-h-[32px] px-1.5 rounded border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold underline hover:bg-[var(--workspace-subtle)]"
+                                              >
+                                                Undo
+                                              </button>
                                             </>
                                           )}
                                           {isHighlighted && (

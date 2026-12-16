@@ -17,6 +17,11 @@
 
 import { isCageOccupyingAnimal, normalizeCageLabelKey } from './alerts';
 import {
+  BodyConditionScale,
+  NEW_BODY_CONDITION_SCALE,
+  resolveBodyConditionScale,
+} from './bodyConditionScale';
+import {
   Animal,
   CageLocation,
   CareLog,
@@ -35,9 +40,9 @@ export const BENCH_SECTION_ALL = '__ALL__';
 export const BENCH_SECTION_UNASSIGNED = '__UNASSIGNED__';
 
 /**
- * Standard 1–5 livestock & rabbit Body Condition Score quick-tap presets.
+ * Standard 1–9 Body Condition Score quick-tap presets (1 = thin, 5 = ideal, 9 = obese).
  */
-export const BENCH_BCS_PRESETS: readonly number[] = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
+export const BENCH_BCS_PRESETS: readonly number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 interface BenchRowItem {
   animal: Animal;
@@ -46,6 +51,7 @@ interface BenchRowItem {
   sectionLabel: string;
   hasAssignedCage: boolean;
   latestBcs: number;
+  latestBcsScale: BodyConditionScale;
   latestBcsDateIso: string;
   latestNailTrimDateIso: string;
 }
@@ -70,7 +76,7 @@ export interface BenchBatchEntryDraft {
   dateIso?: string;
   /** Weight measurement in integer grams; omit or <= 0 to skip logging weight. */
   weightGrams?: number;
-  /** Body Condition Score (e.g. 1-5 or 1-9); omit or <= 0 to skip logging BCS. */
+  /** Body Condition Score on the 1–9 scale; omit or <= 0 to skip logging BCS. */
   bodyConditionScore?: number;
   /** True when nail trim / hoof grooming was performed. */
   nailTrimDone?: boolean;
@@ -141,7 +147,10 @@ export function buildBenchQueue(params: {
   }
 
   // Single O(L) pass to gather latest BCS & latest Grooming & Hoof date per animal
-  const latestBcsByAnimal = new Map<string, { score: number; dateIso: string }>();
+  const latestBcsByAnimal = new Map<
+    string,
+    { score: number; dateIso: string; scale: BodyConditionScale }
+  >();
   const latestTrimByAnimal = new Map<string, string>();
 
   for (const log of careLogs) {
@@ -154,6 +163,7 @@ export function buildBenchQueue(params: {
         latestBcsByAnimal.set(log.animalId, {
           score: log.bodyConditionScore,
           dateIso: logDate,
+          scale: resolveBodyConditionScale(log),
         });
       }
     }
@@ -220,6 +230,7 @@ export function buildBenchQueue(params: {
       sectionLabel,
       hasAssignedCage,
       latestBcs: latestBcs?.score ?? 0,
+      latestBcsScale: latestBcs?.scale ?? NEW_BODY_CONDITION_SCALE,
       latestBcsDateIso: latestBcs?.dateIso ?? '',
       latestNailTrimDateIso: latestTrim,
     });
@@ -332,16 +343,17 @@ export function buildBenchCommitPlan(
       animalId: animal.id,
       dateIso,
       type: 'Health Score / BCS',
-      title: `Body Condition Score (${validBcs})`,
+      title: `Body Condition Score (${validBcs}/${NEW_BODY_CONDITION_SCALE})`,
       weightGrams: 0,
       showLegEarned: false,
       bodyConditionScore: validBcs,
+      bodyConditionScale: NEW_BODY_CONDITION_SCALE,
       notes: cleanNotes,
       _rev: 1,
       createdAt: timestampIso,
       updatedAt: timestampIso,
     });
-    summaryParts.push(`BCS ${validBcs}`);
+    summaryParts.push(`BCS ${validBcs}/${NEW_BODY_CONDITION_SCALE}`);
   }
 
   if (nailTrimDone) {

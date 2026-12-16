@@ -45,6 +45,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
   const geneticsPanelOn = isModulePanelOn('genetics');
   const {
     activeData,
+    addWeanedKitsToHerd,
     animals,
     archivedCount,
     autoCascade,
@@ -55,10 +56,12 @@ export function BreedingScreen(props: BreedingScreenProps) {
     breedingVirtual,
     breedings,
     canSubmitBreeding,
+    cancelEditPairing,
     closeOutcomeModal,
     coiAnalysis,
     damId,
     damProvenance,
+    editingPairing,
     editingRecord,
     effectiveWeightUnit,
     females,
@@ -70,6 +73,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
     herdById,
     idLabels,
     includeArchivedParents,
+    kindlingKitsResultByBreedingId,
     ledgerQuery,
     ledgerStatusFilter,
     litterTattooConflicts,
@@ -86,9 +90,8 @@ export function BreedingScreen(props: BreedingScreenProps) {
     outBirthIso,
     outConflictError,
     outExistingLitterKitCount,
-    outFeeDirection,
-    outFeeInput,
     outFostered,
+    outKitInheritance,
     outLive,
     outMilestones,
     outNotes,
@@ -105,6 +108,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
     outUltrasoundProjectedDueIso,
     outUltrasoundResult,
     outWeaned,
+    outWeanedDateIso,
     outcomeDialogRef,
     outcomeMissedCleanupCount,
     outcomeStalePostBirth,
@@ -131,8 +135,6 @@ export function BreedingScreen(props: BreedingScreenProps) {
     setNotes,
     setOutBirthIso,
     setOutConflictError,
-    setOutFeeDirection,
-    setOutFeeInput,
     setOutFostered,
     setOutLive,
     setOutMilestones,
@@ -147,6 +149,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
     setOutUltrasoundProjectedDueIso,
     setOutUltrasoundResult,
     setOutWeaned,
+    setOutWeanedDateIso,
     setPendingDeleteBreedingId,
     setQuickAddDam,
     setQuickAddSire,
@@ -168,6 +171,8 @@ export function BreedingScreen(props: BreedingScreenProps) {
     tasks,
     usingQuickDam,
     usingQuickSire,
+    weanedKitBusyId,
+    weanedKitsResultByBreedingId,
     weightInputMeta,
     windowedBreedings,
     archivedSireSelection,
@@ -215,7 +220,9 @@ export function BreedingScreen(props: BreedingScreenProps) {
         bredDateIso={bredDateIso}
         breedingSubmitLock={breedingSubmitLock}
         canSubmitBreeding={canSubmitBreeding}
+        cancelEditPairing={cancelEditPairing}
         damId={damId}
+        editingPairing={editingPairing}
         females={females}
         geneticsPanelOn={geneticsPanelOn}
         handleLogSubmit={handleLogSubmit}
@@ -313,14 +320,18 @@ export function BreedingScreen(props: BreedingScreenProps) {
         onUpdateSettings={onUpdateSettings}
       />
       <BreedingLedgerSection
+        addWeanedKitsToHerd={addWeanedKitsToHerd}
+        animals={animals}
         bredDateIso={bredDateIso}
         breedingVirtual={breedingVirtual}
         breedings={breedings}
         filteredBreedings={filteredBreedings}
+        kindlingKitsResultByBreedingId={kindlingKitsResultByBreedingId}
         ledgerQuery={ledgerQuery}
         ledgerStatusFilter={ledgerStatusFilter}
         notes={notes}
         onDeleteBreeding={onDeleteBreeding}
+        onGoToHerd={props.onGoToHerd}
         onRecalculatePostBirthTasks={onRecalculatePostBirthTasks}
         openOutcomeModal={openOutcomeModal}
         pendingDeleteBreedingId={pendingDeleteBreedingId}
@@ -334,6 +345,8 @@ export function BreedingScreen(props: BreedingScreenProps) {
         speciesProfile={speciesProfile}
         stalePostBirthByBreedingId={stalePostBirthByBreedingId}
         status={status}
+        weanedKitBusyId={weanedKitBusyId}
+        weanedKitsResultByBreedingId={weanedKitsResultByBreedingId}
         windowedBreedings={windowedBreedings}
       />
       <LitterOutcomeModal
@@ -345,12 +358,12 @@ export function BreedingScreen(props: BreedingScreenProps) {
         idLabels={idLabels}
         litterTattooConflicts={litterTattooConflicts}
         notes={notes}
+        onGoToHerd={props.onGoToHerd}
         outBirthIso={outBirthIso}
         outConflictError={outConflictError}
         outExistingLitterKitCount={outExistingLitterKitCount}
-        outFeeDirection={outFeeDirection}
-        outFeeInput={outFeeInput}
         outFostered={outFostered}
+        outKitInheritance={outKitInheritance}
         outLive={outLive}
         outMilestones={outMilestones}
         outNotes={outNotes}
@@ -367,16 +380,14 @@ export function BreedingScreen(props: BreedingScreenProps) {
         outUltrasoundProjectedDueIso={outUltrasoundProjectedDueIso}
         outUltrasoundResult={outUltrasoundResult}
         outWeaned={outWeaned}
+        outWeanedDateIso={outWeanedDateIso}
         outcomeDialogRef={outcomeDialogRef}
         outcomeMissedCleanupCount={outcomeMissedCleanupCount}
         outcomeStalePostBirth={outcomeStalePostBirth}
         outcomeSubmitLock={outcomeSubmitLock}
-        resolvedCurrency={resolvedCurrency}
         setBreedingCertPreview={setBreedingCertPreview}
         setOutBirthIso={setOutBirthIso}
         setOutConflictError={setOutConflictError}
-        setOutFeeDirection={setOutFeeDirection}
-        setOutFeeInput={setOutFeeInput}
         setOutFostered={setOutFostered}
         setOutLive={setOutLive}
         setOutMilestones={setOutMilestones}
@@ -391,6 +402,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
         setOutUltrasoundProjectedDueIso={setOutUltrasoundProjectedDueIso}
         setOutUltrasoundResult={setOutUltrasoundResult}
         setOutWeaned={setOutWeaned}
+        setOutWeanedDateIso={setOutWeanedDateIso}
         speciesProfile={speciesProfile}
         status={status}
         submitOutcome={submitOutcome}

@@ -363,7 +363,7 @@ describe('PrintPreviewModal option rails', () => {
     const onUpdateBreederLogo = vi.fn();
     render(<ModalHarness modalProps={{ onUpdateBreederLogo }} />);
 
-    expect(screen.getByRole('button', { name: 'Upload Workspace Logo' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Upload Farm Logo' })).toBeTruthy();
     const fileInput = screen.getByLabelText(
       'Upload breeder logo for pedigree header'
     ) as HTMLInputElement;
@@ -386,7 +386,7 @@ describe('PrintPreviewModal option rails', () => {
       target: { files: [new File(['bad'], 'logo.svg', { type: 'image/svg+xml' })] },
     });
 
-    expect(await screen.findByText('Could Not Load Workspace Logo')).toBeTruthy();
+    expect(await screen.findByText('Could Not Load Farm Logo')).toBeTruthy();
     expect(screen.getByRole('alert').textContent).toContain('Unsupported logo image');
 
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss file export error' }));
@@ -402,9 +402,9 @@ describe('PrintPreviewModal option rails', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Remove workspace logo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove farm logo' }));
     expect(onUpdateBreederLogo).toHaveBeenCalledWith(undefined);
-    expect(screen.getByRole('button', { name: 'Upload Workspace Logo' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Upload Farm Logo' })).toBeTruthy();
   });
 
   it('switches the binder colour mode, archive scope, depth and sections', () => {

@@ -3,9 +3,25 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The phone's date and time zone
 
-**Last-Edited Timestamp:** 2026-12-14
+**Last-Edited Timestamp:** 2026-12-15
 
 ## PART 1 — FOR HUMANS
+
+**Update 2026-12-15 — “Check for update” stale-skew request:** request dated 2026-12-15, branch
+`fix/update-check-stale-2026-12-15`, code commit `848378b93`. The persisted clock-skew reading is
+no longer saved or trusted across a reload; the Admin build stamp measures a fresh server `Date`
+header on load, manual check and foreground return (one check per 10 seconds, no polling), and a
+measured skew of 5 minutes or more shows “This device's clock is off, so this check cannot confirm
+the app is current.” instead of “up to date”. The build stamp compares commit and entry, not the
+clock, so skew did not make an old build read current on this tree. Full record:
+[`update-check-stale-2026-12-15.md`](../state/update-check-stale-2026-12-15.md).
+
+**Update 2026-12-15 — `CLOCK-WORD-DEVICE-1` wording:** branch
+`fix/device-words-and-memo-2026-12-15`, code commit `451587a24`. The clock banner now says
+`This device's clock is about 26 minutes off` and `Set this device's date and time to automatic so
+due-date alerts ring on time.` The Admin build stamp says `This device's clock is off, so this
+check cannot confirm the app is current.` Full record:
+[`device-words-and-memo-2026-12-15.md`](../state/device-words-and-memo-2026-12-15.md).
 
 A keeper's phone can be set to another time zone, or to the wrong date. This page lists every date in
 the app that moves when that happens, and every date that stays put.
@@ -75,12 +91,19 @@ device zone, because it is an instant. This rule is pinned by the checks
 
 `nowEpochMs()` adds `coreClockSkewMs` to `Date.now()`. That skew is recorded by
 `setCoreClockSkewMs` from `src/storage/storageProtection.ts`, which reads it off an HTTP `Date`
-header through the release gate, and it is re-applied inside the archive and import worker. So:
+header (the release manifest checks, the Admin build-stamp check, a connectivity probe, cloud sync
+and Google Calendar responses), and it is re-applied inside the archive and import worker. A
+reload starts with no trusted skew; the next server `Date` header measures it fresh. So:
 
 - a phone with a wrong clock and no successful network response writes wrong stamps, and every
   recorded skew of 0 makes no difference;
 
-- a phone that has seen a server date writes stamps corrected by that difference;
+- a phone that has seen a server date writes stamps corrected by that difference, and a reload
+  does not carry an old saved skew forward;
+
+- a measured skew of 5 minutes or more makes the Admin update check say
+  “This device's clock is off, so this check cannot confirm the app is current.” instead of
+  “up to date”; a newer deployed build still shows “A new version is ready. Reload to update.”;
 
 - the zone is never part of a stamp: stamps are UTC, always.
 
@@ -105,5 +128,7 @@ passes the same value down.
 - A date typed into an `<input type="date">` is the phone's own picker; this page says nothing about
   how a particular browser renders it.
 
-- Nothing here changes behaviour. It is a list of what moves, so a later job can decide what to do
-  about it.
+- The 2026-12-15 skew update did change one behaviour: the persisted skew is gone and the Admin
+  build stamp re-measures and guards “up to date”; see the update line at the top and
+  [`update-check-stale-2026-12-15.md`](../state/update-check-stale-2026-12-15.md). The zone table
+  above is otherwise still the measurement from 2026-12-14.

@@ -224,6 +224,8 @@ export interface SettingsAndSyncScreenProps {
    * is off, and the review is then read-only.
    */
   saveCalendarAnimal?: WorkspaceStore['saveAnimal'];
+  /** Deletes one task from the calendar review's Clear outdated tasks button. */
+  deleteCalendarTask?: WorkspaceStore['deleteTask'];
   googleAuthConnected?: boolean;
   googleUserEmail?: string | null;
   googleCalendars?: GoogleCalendarOption[];

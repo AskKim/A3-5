@@ -599,10 +599,56 @@ describe('reportGenerators (Phase 3)', () => {
 
     const healthScore = generateSpeciesReport(snapshot, 'Goat', 'health-score-report');
     expect(healthScore.rows).toHaveLength(1);
-    expect(healthScore.rows[0].cells.bcs).toBe('3.5');
+    expect(healthScore.rows[0].cells.bcs).toBe('3.5/5');
     expect(healthScore.rows[0].cells.famacha).toBe('4 / 5');
     expect(healthScore.rows[0].cells.fec).toBe('1200 EPG');
     expect(healthScore.rows[0].highlightTone).toBe('danger');
+    expect(healthScore.summaryMetrics).toContainEqual(
+      expect.objectContaining({ label: 'Average BCS (1–5)', value: '3.50/5' })
+    );
+  });
+
+  it('shows each scale on report rows, average metrics, CSV and print HTML', () => {
+    const snapshot = buildMultiSpeciesTestSnapshot();
+    const goatDoe = snapshot.animals.find((a) => a.species === 'Goat' && a.sex === 'Female');
+    if (!goatDoe) throw new Error('fixture has no goat doe');
+    snapshot.careLogs.push({
+      id: 'cl-bcs-new',
+      species: 'Goat',
+      animalId: goatDoe.id,
+      dateIso: '2026-10-26',
+      type: 'Health Score / BCS',
+      title: 'Body Condition Score (7/9)',
+      weightGrams: 0,
+      showLegEarned: false,
+      bodyConditionScore: 7,
+      bodyConditionScale: 9,
+      famachaScore: 2,
+      fecalEggCount: 100,
+      notes: '',
+      createdAt: TS,
+      updatedAt: TS,
+    });
+
+    const health = generateSpeciesReport(snapshot, 'Goat', 'health-score-report');
+    const oldRow = health.rows.find((r) => r.id === 'cl-bcs-1');
+    const newRow = health.rows.find((r) => r.id === 'cl-bcs-new');
+    expect(oldRow?.cells.bcs).toBe('3.5/5');
+    expect(newRow?.cells.bcs).toBe('7.0/9');
+    expect(health.summaryMetrics).toContainEqual(
+      expect.objectContaining({ label: 'Average BCS (1–5)', value: '3.50/5' })
+    );
+    expect(health.summaryMetrics).toContainEqual(
+      expect.objectContaining({ label: 'Average BCS (1–9)', value: '7.00/9' })
+    );
+    const csv = exportReportToCsv(health);
+    expect(csv).toContain('3.5/5');
+    expect(csv).toContain('7.0/9');
+    const html = buildPrintableReportHtml(health, snapshot.settings);
+    expect(html).toContain('Average BCS (1–5)');
+    expect(html).toContain('Average BCS (1–9)');
+    expect(html).toContain('3.5/5');
+    expect(html).toContain('7.0/9');
   });
 
   it('handles ultrasound calendars, mortality ages, culls, missing IDs, ownership splits, and breed-with COI screening', () => {

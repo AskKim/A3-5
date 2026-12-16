@@ -2,25 +2,20 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Two import shapes a keeper actually receives — a pedigree spreadsheet that
- * arrived inside a folder of archives, and an Evans chart whose page has no subject box at all —
- * still produce a named animal instead of an empty preview.
+ * PART 1 — FOR HUMANS: A pedigree spreadsheet that arrived inside a folder of archives still
+ * produces a named animal instead of an empty preview.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * `src/domain/__tests__/universalPedigreeImporterResiduals.test.ts` (IMP-601)
  *
  * `universalPedigreeImporterFlows.test.ts` and `resilienceAndUniversalImport.test.ts` cover the
- * flat/CSV/JSON happy paths and the labelled ancestor blocks; this suite covers the arms they leave
- * dark: the nested `.zip` payload and the degenerate Evans table with neither a subject column nor
- * subject text. Assertions are the animals a keeper reads back, never internals.
+ * flat/CSV/JSON happy paths; this suite covers the arms they leave dark: the nested `.zip` payload
+ * and the bounded JSON tree. Assertions are the animals a keeper reads back, never internals.
  */
 
 import { describe, expect, it } from 'vitest';
 import { strToU8, zipSync } from 'fflate';
-import {
-  EvansPedigreeImporter,
-  UniversalPedigreeImporter,
-} from '../importers/universalPedigreeImporter';
+import { UniversalPedigreeImporter } from '../importers/universalPedigreeImporter';
 import { makeEmptySnapshot } from './testFixtures';
 
 function encodeUtf8(str: string): Uint8Array {
@@ -74,48 +69,6 @@ describe('UniversalPedigreeImporter — nested archives', () => {
     expect(preview.animals).toHaveLength(1);
     expect(preview.animals[0].name).toBe('Inner Doe');
     expect(preview.animals[0].sex).toBe('Female');
-  });
-});
-
-describe('EvansPedigreeImporter — a chart with no subject cell', () => {
-  it('names the subject from the page title when there is neither a subject column nor subject text', () => {
-    const html = [
-      '<html><head><title>Pedigree - Copper Hollow</title></head><body><table>',
-      '<tr><td>Sire Name<br/>Tattoo: SN-1</td><td>Grandsire<br/>Tattoo: G-1</td></tr>',
-      '<tr><td>Dam Name<br/>Tattoo: DM-1</td><td>Granddam<br/>Tattoo: G-2</td></tr>',
-      '</table></body></html>',
-    ].join('');
-
-    const preview = EvansPedigreeImporter.parse(
-      [file('copper-hollow.htm', html)],
-      makeEmptySnapshot(),
-      { fallbackSpeciesName: 'Rabbit' }
-    );
-
-    // The title names the subject, so the page never becomes an empty import.
-    expect(preview.animals).toHaveLength(1);
-    expect(preview.animals[0].name).toContain('Copper Hollow');
-    // No sex is written on the page, so none is invented for the record.
-    expect(preview.animals[0].sex).toBe('Unknown');
-  });
-
-  it('invents nobody from a subject-less chart that carries no title either', () => {
-    const html = [
-      '<html><body><table>',
-      '<tr><td>Sire Two<br/>Tattoo: S2-1</td><td>Grandsire Two<br/>Tattoo: G2-1</td></tr>',
-      '<tr><td>Dam Two<br/>Tattoo: D2-1</td><td>Granddam Two<br/>Tattoo: G2-2</td></tr>',
-      '</table></body></html>',
-    ].join('');
-
-    const preview = EvansPedigreeImporter.parse(
-      [file('willow-creek-chart.htm', html)],
-      makeEmptySnapshot(),
-      { fallbackSpeciesName: 'Rabbit' }
-    );
-
-    // A page with neither a subject cell nor a title is reported as empty, not filled with
-    // placeholder animals a keeper would have to delete again.
-    expect(preview.animals).toHaveLength(0);
   });
 });
 

@@ -164,9 +164,10 @@ export function HubBackupPanel({
           .JSON and .ZIP archives can be restored; the .CSV is the same records in a spreadsheet.
         </p>
         <p className="text-xs text-[var(--workspace-muted)]">
-          Species Memo Pad notes are included in your .ZIP, .JSON, and .SQLITE backups. Because
-          per-species notes are specific to this app, most other pedigree or livestock apps will
-          not import or display these notes if you load a backup into another program.
+          Species Memo Pad notes are automatically included whenever you create a backup in .ZIP,
+          .JSON, and .SQLITE formats. Because per-species scratch pads are specific to this app, most
+          other pedigree or livestock apps will not import or display these notes if you load a
+          backup into another program.
         </p>
       </div>
       <ShieldCheck className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
@@ -201,7 +202,7 @@ export function HubBackupPanel({
             </span>
           )}
         </div>
-        <p className="text-[11px] text-[var(--workspace-muted)]">{backupStatus.detail}</p>
+        <p className="text-[11px] text-[var(--workspace-muted)]">{backupStatus.detailOnHub}</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono text-[var(--workspace-muted)] pt-0.5">
           <span>Last backup: {backupStatus.lastExportLabel}</span>
           <span>Latest change: {backupStatus.latestChangeLabel}</span>
@@ -495,7 +496,7 @@ export function HubBackupPanel({
                   void handleDownloadPhotosOnlyZip(true);
                 }
               }}
-              className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta)] text-white text-[11px] font-semibold disabled:opacity-60"
+              className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold disabled:opacity-60"
             >
               Try .ZIP Export Anyway
             </button>

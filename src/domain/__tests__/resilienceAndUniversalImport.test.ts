@@ -8,10 +8,7 @@ import {
 } from '@engine/codecs/archiveAndCsvUtils';
 import { resolveCsvColumnAssignments } from '../importers/csvColumnMapper';
 import { buildStarterCsvTemplate } from '../importers/csvStarterTemplate';
-import {
-  EvansPedigreeImporter,
-  UniversalPedigreeImporter,
-} from '../importers/universalPedigreeImporter';
+import { UniversalPedigreeImporter } from '../importers/universalPedigreeImporter';
 import { WorkspaceSnapshot } from '../models';
 import { buildSpeciesHerdMap, calculateAnimalCoi } from '../pedigreeCalculator';
 import { buildPdfReadyWorkspaceSnapshot, parseWorkspaceBackupJson } from '../syncAndExports';
@@ -246,109 +243,6 @@ describe('Encoding decoder, delimited parser, flexible date & weight normalizati
 });
 
 describe('UniversalPedigreeImporter — heterogeneous system imports & graceful failure', () => {
-  it('imports an Evans Software .HTM rowspan pedigree chart with Sire/Dam/Grandparent links', () => {
-    const evansHtml = `
-      <!doctype html>
-      <html>
-        <head><title>Pedigree - Meadowbrook Apollo (MA-10)</title></head>
-        <body>
-          <div>Breed &amp; Variety: New Zealand, Broken Red</div>
-          <table>
-            <tr>
-              <td rowspan="4">Meadowbrook Apollo<br/>Ear: MA-10<br/>DOB: 2024-03-15<br/>Wt: 9 lb 4 oz</td>
-              <td rowspan="2">Oak King<br/>Tattoo: OK-01<br/>Red</td>
-              <td>Senior Sire<br/>Tattoo: SS-01</td>
-            </tr>
-            <tr>
-              <td>Senior Dam<br/>Tattoo: SD-01</td>
-            </tr>
-            <tr>
-              <td rowspan="2">Valley Queen<br/>Tattoo: VQ-02<br/>White</td>
-              <td>Maternal Grandsire<br/>Tattoo: MS-01</td>
-            </tr>
-            <tr>
-              <td>Maternal Granddam<br/>Tattoo: MD-01</td>
-            </tr>
-          </table>
-        </body>
-      </html>
-    `;
-
-    const snapshot = makeEmptySnapshot();
-    const preview = EvansPedigreeImporter.parse(
-      [{ fileName: 'apollo-evans-pedigree.htm', bytes: encodeUtf8(evansHtml) }],
-      snapshot,
-      { fallbackSpeciesName: 'Rabbit' }
-    );
-
-    expect(preview.animals.length).toBeGreaterThanOrEqual(7);
-    expect(preview.parentLinksResolved).toBeGreaterThanOrEqual(6);
-
-    const apollo = preview.animals.find((a) => a.tattoo === 'MA-10');
-    const oak = preview.animals.find((a) => a.tattoo === 'OK-01');
-    const queen = preview.animals.find((a) => a.tattoo === 'VQ-02');
-    expect(apollo).toBeDefined();
-    expect(apollo?.sireId).toBe(oak?.id);
-    expect(apollo?.damId).toBe(queen?.id);
-    expect(oak?.sireId).toBeDefined();
-    expect(oak?.damId).toBeDefined();
-  });
-
-  it('keeps Evans charts out of the spreadsheet importer and tables out of the Evans importer', () => {
-    const evansHtml = `
-      <html><body><table>
-        <tr>
-          <td rowspan="2">Split Subject<br/>Tattoo: SP-1<br/>DOB: 2024-01-02</td>
-          <td>Split Sire<br/>Tattoo: SP-2</td>
-        </tr>
-        <tr><td>Split Dam<br/>Tattoo: SP-3</td></tr>
-      </table></body></html>
-    `;
-    const csv = 'Name,Ear Tag,Sex\nSplit Kit,SK-9,Doe';
-
-    const tables = UniversalPedigreeImporter.parse(
-      [{ fileName: 'split.htm', bytes: encodeUtf8(evansHtml) }],
-      makeEmptySnapshot(),
-      { fallbackSpeciesName: 'Rabbit' }
-    );
-    expect(tables.animals).toHaveLength(0);
-    expect(tables.warnings.some((w) => w.includes('Evans .HTM pedigrees'))).toBe(true);
-
-    const evans = EvansPedigreeImporter.parse(
-      [{ fileName: 'split.csv', bytes: encodeUtf8(csv) }],
-      makeEmptySnapshot(),
-      { fallbackSpeciesName: 'Rabbit' }
-    );
-    expect(evans.animals).toHaveLength(0);
-    expect(evans.warnings.some((w) => w.includes('Evans importer reads .HTM/.HTML'))).toBe(true);
-  });
-
-  it('decodes an escaped entity once, so escaped markup stays text and never becomes a tag', () => {
-    // `&amp;lt;b&amp;gt;` is the *text* `<b>` in a legacy export. Decoding `&amp;` first used to turn
-    // it into real markup in a single pass; the single-pass order keeps it text.
-    const html = `
-      <html><head><title>Pedigree - Escaped Buck (EB-1)</title></head><body>
-      <table>
-        <tr>
-          <td rowspan="2">Escaped &amp;lt;b&amp;gt;Buck<br/>Ear: EB-1<br/>DOB: 2024-03-15</td>
-          <td>Sire Name<br/>Tattoo: SS-1</td>
-        </tr>
-        <tr><td>Dam Name<br/>Tattoo: SD-1</td></tr>
-      </table></body></html>
-    `;
-
-    const preview = EvansPedigreeImporter.parse(
-      [{ fileName: 'escaped-names.htm', bytes: encodeUtf8(html) }],
-      makeEmptySnapshot(),
-      { fallbackSpeciesName: 'Rabbit' }
-    );
-
-    const subject = preview.animals.find((a) => a.tattoo === 'EB-1');
-    expect(subject).toBeDefined();
-    expect(subject?.name).toContain('Buck');
-    expect(subject?.name || '').not.toContain('<b>');
-  });
-
   it('imports a flat multi-generation CSV spreadsheet with Gen 1-3 ancestor columns', () => {
     const csv = [
       'Name,Ear Tag,Sex,Breed,DOB,Weight,Sire,Dam,PGS,PGD,MGS,MGD',

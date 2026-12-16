@@ -406,7 +406,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                     }
                     className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                   />
-                  <span>Show Workspace Logo</span>
+                  <span>Show Farm Logo</span>
                 </label>
                 {onUpdateBreederLogo && (
                   <>
@@ -428,7 +428,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                           breederLogoDataUrl: '',
                         });
                       }}
-                      aria-label="Remove workspace logo"
+                      aria-label="Remove farm logo"
                       className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] hover:bg-[var(--workspace-danger)]/10 text-[11px] font-medium text-[var(--workspace-danger)] whitespace-nowrap"
                     >
                       Clear Logo
@@ -445,7 +445,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                   className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-                  {logoUploading ? 'Loading Logo...' : 'Upload Workspace Logo'}
+                  {logoUploading ? 'Loading Logo...' : 'Upload Farm Logo'}
                 </button>
               )
             )}

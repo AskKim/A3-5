@@ -207,7 +207,7 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
                   setQuotaWarningGate(null);
                   void handleBuildBundle(share, true, true);
                 }}
-                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white text-[11px] font-semibold"
+                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold"
               >
                 Continue Despite Low Quota
               </button>
@@ -250,7 +250,7 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
                   setPendingHeavyBundleAttemptShare(null);
                   void handleBuildBundle(share, true);
                 }}
-                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white text-[11px] font-semibold"
+                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold"
               >
                 Try .ZIP Bundle Anyway
               </button>

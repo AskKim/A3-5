@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Last-Edited Timestamp:** 2026-12-16
 
-Idle-work job 29. Built from source on `origin/main` at `fb5c2963d` (branch `job-29-data-dictionary`).
+Idle-work job 29. Built from source on `origin/main` at `10664298f` (branch `job-29-data-dictionary`).
 Look-and-record only: no app code, gate, ceiling, budget or count changed.
 
 ## PART 1 — FOR HUMANS
@@ -14,7 +14,7 @@ This page is the map of what the app saves. Every field in the local SQLite data
 
 ### The numbers
 
-- **23 SQLite tables and 459 columns** in `src/storage/sqliteSchema.ts` (schema version `SQLITE_SCHEMA_VERSION = 14` in `src/storage/webSqliteSchema.ts`).
+- **23 SQLite tables and 465 columns** in `src/storage/sqliteSchema.ts` (schema version `SQLITE_SCHEMA_VERSION = 18` in `src/storage/webSqliteSchema.ts`).
 - **One database image:** OPFS `/db/pedigree_master.sqlite` on browsers with OPFS; the same image under `pedigree_master.sqlite` in IndexedDB (`pedigree_local_db`) when OPFS is not usable. `src/storage/databaseStore.ts` is the single owner of the image.
 - **One JSON backup** (`src/domain/syncAndExports.ts`, `exportWorkspaceBackupJson`) writes every record array, plus settings and species profiles. `src/domain/workspaceBackupParsing.ts` reads it back on restore.
 - **How the tables were checked:** every table and column was read from `sqliteSchema.ts`, every record type from `src/domain/models/*.ts`, and every mapper and writer from `sqliteRowMappers.ts` and `sqliteRowWriters.ts`. Every stored column is written by its `upsert*Row` and read by its `map*Row` except the type-only fields named below.
@@ -32,6 +32,7 @@ This page is the map of what the app saves. Every field in the local SQLite data
 
 - `SpeciesProfile.crossbreed` and its four keys (`naming`, `muttBreed`, `autoPromote`, `pedigreeDepth`). The crossbreed controls were removed by HIDE-CROSSBREED-1 (`docs/agent/state/crossbreed-hide-1.md`); the values stay in `species_profiles.crossbreed_json` and round-trip, but no screen shows or edits them. Checked `src/components/SpeciesEditorModal.tsx`, `src/domain/crossbreedFractions.ts` (no caller in `src/components` or `src/hooks`) and the storage readers.
 - `LitterWeightMilestone.notes` inside `breedings.litter_weight_milestones_json[]`. The outcome dialog saves id, age, label, live count and weights; no screen reads `notes`, and `normalizeLitterWeightMilestones` is its only reader. Checked `src/components/breeding/useBreedingBindings.tsx`, `src/components/growth/**` and `src/domain/growthAnalytics.ts`.
+- `Animal.weanedDateIso` (`animals.weaned_date_iso`). The column is stored, mapped, written and restored, but no screen reads or sets it: a grep of `src/components` and `src/hooks` finds it only in `useBreeding` for `BreedingRecord.weanedDateIso`, not for Animal. It appears only in `src/domain/inputSanitization.ts`, `src/domain/animalConflicts.ts`, `src/domain/workspaceBackupParsing.ts` and the storage mapper/writer. The breeding weaning date the keeper sees on the breeding screen is `BreedingRecord.weanedDateIso`.
 - `ShowAnimalResult.importShowName` and `ShowAnimalResult.importShowAward`. They sit on the type and in the restore normalizer, but `normalizeShowResults` never writes them into `shows.results_json` and no screen reads them. Checked `src/domain/showResults.ts` and `src/components/speciesDashboard/SpeciesShowResultsEditor.tsx`.
 - The system fields (`id`, `createdAt`, `updatedAt`, `_rev`) are owned by the storage layer, not by any keeper module. They are not defects; they are listed so the count is honest.
 
@@ -52,7 +53,6 @@ This page is the map of what the app saves. Every field in the local SQLite data
 | `judge` | All JudgeClubContact, JudgeAssignment and JudgeExpense fields |
 | `cages` | All CageLocation fields except the five feed keys |
 | `pedigree-cards` | The Animal editor controls for `forSale`, `askingPriceCents` and `saleNotes` (profile display stays in herd) |
-| `evans-importer` | Animal `importShowName` and `importShowAward` (importer-only, no SQLite column) |
 
 **3. Missing from backup, export or restore.**
 
@@ -91,16 +91,16 @@ What the dictionary makes easier: before, finding this seam meant reading three 
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-### Sources read (commit `fb5c2963d` on `origin/main`)
+### Sources read (commit `10664298f` on `origin/main`)
 
-- `src/storage/sqliteSchema.ts` (23 tables, 459 columns), `src/storage/webSqliteSchema.ts` (`SQLITE_SCHEMA_VERSION = 14`), `src/storage/databaseStore.ts` (OPFS `/db/pedigree_master.sqlite` / IndexedDB fallback).
+- `src/storage/sqliteSchema.ts` (23 tables, 465 columns), `src/storage/webSqliteSchema.ts` (`SQLITE_SCHEMA_VERSION = 18`), `src/storage/databaseStore.ts` (OPFS `/db/pedigree_master.sqlite` / IndexedDB fallback).
 - `src/storage/sqliteRowMappers.ts` and `src/storage/sqliteRowWriters.ts`: every `map*Row` / `upsert*Row` pair was read; the only missing fields are the type-only ones named below and `_rev` on every record.
 - `src/domain/models/herdRecords.ts`, `settingsAndSpecies.ts`, `ledgerAndModules.ts`, `clientRecords.ts`, `src/domain/calendarImportSettings.ts`, `src/domain/themePalette.ts`.
 - Backup export: `src/domain/syncAndExports.ts` (`exportWorkspaceBackupJson`, `generateWorkspaceBackupJsonChunks`). Restore: `src/domain/workspaceBackupParsing.ts` and the normalizers it calls (`normalizeShowResults`, `normalizeLitterWeightMilestones`, `normalizeYouthProjectFeedLogs`, `normalizeIagarbScorecard`, `normalizeWoolHarvest`, `normalizeMileageLog`, `normalizeJournalEntry`, `normalizeJudge*`, `normalizeRecordStamps`).
 - Exports: `src/domain/csvExport.ts`, `src/domain/feedInventory.ts`, `src/domain/economicsLedger.ts`, `src/domain/clientCrm.ts`, `src/domain/mileageTaxLog.ts`, `src/domain/journal.ts`, `src/domain/judgeNotebook.ts`.
 - Modules: `src/app/moduleHiderIds.ts` (`MODULE_STATUS`), `docs/agent/rules/MODULE_FIELD_HOMES.md`.
 - Field-owner gate: `npm run verify:field-owners` → PASS, 37 editor-saved fields: 31 read by a screen, 6 declared (`_concurrentBase`, `_forceConcurrentOverwrite`, `suspectedCarrierOf`, `confirmedCarrierOf`, `clearedCarrierOf`, `purchaseCostCents`), 0 neither. That gate covers only the fields the animal editor saves; this page covers all stored fields.
-- Record counts: `workspace_settings` has 13 columns, `species_profiles` 24, `animals` 47, `animal_photos` 16, `cages` 17, `breedings` 26, `workspace_tasks` 13, `care_logs` 21, `shows` 12, `feed_batches` 32, `feed_allocations` 12, `ledger_entries` 19, `processing_logs` 21, `youth_project_books` 21, `client_contacts` 14, `waitlist_entries` 19, `animal_reservations` 28, `wool_harvests` 14, `mileage_logs` 19, `journal_entries` 12, `judge_clubs` 13, `judge_assignments` 31, `judge_expenses` 15 = 459.
+- Record counts: `workspace_settings` has 13 columns, `species_profiles` 25, `animals` 48, `animal_photos` 16, `cages` 17, `breedings` 29, `workspace_tasks` 13, `care_logs` 22, `shows` 12, `feed_batches` 32, `feed_allocations` 12, `ledger_entries` 19, `processing_logs` 21, `youth_project_books` 21, `client_contacts` 14, `waitlist_entries` 19, `animal_reservations` 28, `wool_harvests` 14, `mileage_logs` 19, `journal_entries` 12, `judge_clubs` 13, `judge_assignments` 31, `judge_expenses` 15 = 465.
 
 ### WorkspaceSettings — table `workspace_settings`
 
@@ -116,6 +116,7 @@ Type: `src/domain/models/settingsAndSpecies.ts` (`WorkspaceSettings`); mapper `m
 | `defaultSpecies` | `workspace_settings.default_species` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
 | `pinnedLandingSpecies` | `workspace_settings.pinned_landing_species` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
 | `defaultGenerations` | `workspace_settings.default_generations` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
+| `pedigreePreviewGenerations` | `workspace_settings.extra_settings_json.pedigreePreviewGenerations` | pedigree (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
 | `themeMode` | `workspace_settings.theme_mode` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
 | `customColors` | `workspace_settings.custom_colors_json` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
 | `imageOptimizationPreset` | `workspace_settings.image_optimization_preset` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
@@ -229,7 +230,7 @@ Not read back by `parseWorkspaceBackupSettings`; read by `src/domain/backupStatu
 
 ### SpeciesProfile — table `species_profiles`
 
-Type: `src/domain/models/settingsAndSpecies.ts` (`SpeciesProfile`); mapper `mapSpeciesProfileRow`; writer `upsertSpeciesRow`. Columns 24; JSON columns: `example_breeds_json`, `milestones_json`, `breed_overrides_json`, `target_weight_curve_json`, `crossbreed_json`.
+Type: `src/domain/models/settingsAndSpecies.ts` (`SpeciesProfile`); mapper `mapSpeciesProfileRow`; writer `upsertSpeciesRow`. Columns 25; JSON columns: `example_breeds_json`, `milestones_json`, `breed_overrides_json`, `target_weight_curve_json`, `crossbreed_json`.
 
 | Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
 | --- | --- | --- | --- | --- |
@@ -255,6 +256,7 @@ Type: `src/domain/models/settingsAndSpecies.ts` (`SpeciesProfile`); mapper `mapS
 | `targetWeightCurve` | `species_profiles.target_weight_curve_json` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
 | `crossbreed` | `species_profiles.crossbreed_json` | None found — see flags | n/a — no screen | Backup: yes · Restore: yes · CSV: no |
 | `earNumberUniqueness` | `species_profiles.ear_number_uniqueness` | shell (active) | No — active module | Backup: yes · Restore: NO — parser omits it · CSV: no |
+| `recordStillbornOffspring` | `species_profiles.record_stillborn_offspring` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
 | `_rev` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | storage (no hider module) | No — storage layer | Not stored — SQLite has no _rev column |
 | `createdAt` | `species_profiles.created_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
 | `updatedAt` | `species_profiles.updated_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
@@ -303,7 +305,7 @@ Controls removed by HIDE-CROSSBREED-1 (`docs/agent/state/crossbreed-hide-1.md`);
 
 ### Animal — table `animals`
 
-Type: `src/domain/models/herdRecords.ts` (`Animal`, 51 fields incl. 3 type-only + `_rev`); mapper `mapSqliteAnimalRow`; writer `upsertAnimalRow`. 47 columns; no `weaned_date_iso`, no `deleted_at_iso` and no import-show columns.
+Type: `src/domain/models/herdRecords.ts` (`Animal`, 52 fields incl. 3 type-only + `_rev`); mapper `mapSqliteAnimalRow`; writer `upsertAnimalRow`. 48 columns; no `deleted_at_iso` and no import-show columns.
 
 | Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
 | --- | --- | --- | --- | --- |
@@ -321,6 +323,7 @@ Type: `src/domain/models/herdRecords.ts` (`Animal`, 51 fields incl. 3 type-only 
 | `ignoredConflicts` | `animals.ignored_conflicts_json` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
 | `needsFixLater` | `animals.needs_fix_later` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
 | `birthDateIso` | `animals.birth_date_iso` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
+| `weanedDateIso` | `animals.weaned_date_iso` | None found — see flags | n/a — no screen | Backup: yes · Restore: yes · CSV: no |
 | `weightGrams` | `animals.weight_grams` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
 | `genotype` | `animals.genotype_json` | genetics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
 | `genotypeRaw` | `animals.genotype_raw` | genetics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
@@ -351,8 +354,8 @@ Type: `src/domain/models/herdRecords.ts` (`Animal`, 51 fields incl. 3 type-only 
 | `sireId` | `animals.sire_id` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
 | `damId` | `animals.dam_id` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
 | `notes` | `animals.notes` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `importShowName` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | evans-importer (hidden) | Yes — hidden now | Not in SQLite — importer and backup parser only; no CSV |
-| `importShowAward` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | evans-importer (hidden) | Yes — hidden now | Not in SQLite — importer and backup parser only; no CSV |
+| `importShowName` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | csv-importer (active) | No — active module | Not in SQLite — importer and backup parser only; no CSV |
+| `importShowAward` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | csv-importer (active) | No — active module | Not in SQLite — importer and backup parser only; no CSV |
 | `offloadedColdKey` | `animals.offloaded_cold_key` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
 | `offloadedAtIso` | `animals.offloaded_at_iso` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
 | `_rev` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | storage (no hider module) | No — storage layer | Not stored — SQLite has no _rev column |
@@ -410,7 +413,7 @@ Type: `src/domain/models/herdRecords.ts` (`CageLocation`); mapper `mapCageRow`; 
 
 ### BreedingRecord — table `breedings`
 
-Type: `src/domain/models/herdRecords.ts` (`BreedingRecord`); mapper `mapBreedingRow`; writer `upsertBreedingRow`. 26 columns. Breeding CSV writes 12 fields (`BREEDING_CSV_HEADERS` in `src/domain/csvExport.ts`).
+Type: `src/domain/models/herdRecords.ts` (`BreedingRecord`); mapper `mapBreedingRow`; writer `upsertBreedingRow`. 29 columns. Breeding CSV writes 12 fields (`BREEDING_CSV_HEADERS` in `src/domain/csvExport.ts`).
 
 | Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
 | --- | --- | --- | --- | --- |
@@ -428,6 +431,7 @@ Type: `src/domain/models/herdRecords.ts` (`BreedingRecord`); mapper `mapBreeding
 | `stillbornCount` | `breedings.stillborn_count` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
 | `fosteredCount` | `breedings.fostered_count` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
 | `weanedCount` | `breedings.weaned_count` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
+| `weanedDateIso` | `breedings.weaned_date_iso` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
 | `offspringCreated` | `breedings.offspring_created` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
 | `status` | `breedings.status` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
 | `serviceFeeCents` | `breedings.service_fee_cents` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
@@ -436,6 +440,8 @@ Type: `src/domain/models/herdRecords.ts` (`BreedingRecord`); mapper `mapBreeding
 | `ultrasoundResult` | `breedings.ultrasound_result` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
 | `ultrasoundFetalCount` | `breedings.ultrasound_fetal_count` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
 | `ultrasoundProjectedDueIso` | `breedings.ultrasound_projected_due_iso` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
+| `palpationResult` | `breedings.palpation_result` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
+| `palpationDateIso` | `breedings.palpation_date_iso` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
 | `litterWeightMilestones` | `breedings.litter_weight_milestones_json` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
 | `notes` | `breedings.notes` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
 | `_rev` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | storage (no hider module) | No — storage layer | Not stored — SQLite has no _rev column |
@@ -480,7 +486,7 @@ Type: `src/domain/models/herdRecords.ts` (`WorkspaceTask`); mapper `mapTaskRow`;
 
 ### CareLog — table `care_logs`
 
-Type: `src/domain/models/herdRecords.ts` (`CareLog`); mapper `mapCareLogRow`; writer `upsertCareLogRow`. 21 columns. The show-leg checkbox and header text are gated by `isAppRouteEnabled('shows') || isAppRouteEnabled('e-legs')` (`HerdCareJournal.tsx:139,272`).
+Type: `src/domain/models/herdRecords.ts` (`CareLog`); mapper `mapCareLogRow`; writer `upsertCareLogRow`. 22 columns. The show-leg checkbox and header text are gated by `isAppRouteEnabled('shows') || isAppRouteEnabled('e-legs')` (`HerdCareJournal.tsx:139,272`).
 
 | Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
 | --- | --- | --- | --- | --- |
@@ -498,6 +504,7 @@ Type: `src/domain/models/herdRecords.ts` (`CareLog`); mapper `mapCareLogRow`; wr
 | `withdrawalDays` | `care_logs.withdrawal_days` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
 | `withdrawalClearDateIso` | `care_logs.withdrawal_clear_date_iso` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
 | `bodyConditionScore` | `care_logs.body_condition_score` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
+| `bodyConditionScale` | `care_logs.body_condition_scale` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
 | `famachaScore` | `care_logs.famacha_score` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
 | `fecalEggCount` | `care_logs.fecal_egg_count` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
 | `ultrasoundResult` | `care_logs.ultrasound_result` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
@@ -1004,17 +1011,18 @@ These keys are outside the SQLite image. They were found by grep in `src/**` (te
 
 ### Flag list with counts
 
-- Fields with no module owner: **6** — SpeciesProfile.crossbreed, SpeciesCrossbreedSettings.naming, SpeciesCrossbreedSettings.muttBreed, SpeciesCrossbreedSettings.autoPromote, SpeciesCrossbreedSettings.pedigreeDepth, LitterWeightMilestone.notes.
-- Rows owned by a hidden module: **302** (every row with `Yes — hidden now`; the hidden module table in PART 1 groups them by module).
+- Fields with no module owner: **7** — SpeciesProfile.crossbreed, SpeciesCrossbreedSettings.naming, SpeciesCrossbreedSettings.muttBreed, SpeciesCrossbreedSettings.autoPromote, SpeciesCrossbreedSettings.pedigreeDepth, LitterWeightMilestone.notes, Animal.weanedDateIso.
+- Rows owned by a hidden module: **300** (every row with `Yes — hidden now`; the hidden module table in PART 1 groups them by module).
 - Stored fields dropped on restore: **13** rows — 7 stored fields (lastBackupMeta and lastRestoreMeta expand into 3 keys each): WorkspaceSettings.showShowBreederTerms, WorkspaceSettings.lastBackupMeta, WorkspaceSettings.lastRestoreMeta, WorkspaceSettings.backupReminderSnoozedUntilMs, lastBackupMeta.exportedAtIso, lastBackupMeta.format, lastBackupMeta.fileName, lastRestoreMeta.restoredAtIso, lastRestoreMeta.fileName, lastRestoreMeta.format, SpeciesProfile.juniorAgeMonths, SpeciesProfile.earNumberUniqueness, WorkspaceTask.startDateIso.
 - Fields with no SQLite column or never written: **28** — WorkspaceSettings._rev, SpeciesProfile._rev, Animal.deletedAtIso, Animal.importShowName, Animal.importShowAward, Animal._rev, AnimalPhoto._rev, CageLocation._rev, BreedingRecord._rev, WorkspaceTask._rev, CareLog._rev, ShowEvent._rev, ShowAnimalResult.importShowName, ShowAnimalResult.importShowAward, FeedBatch._rev, FeedAllocation._rev, LedgerEntry._rev, ProcessingLog._rev, YouthProjectBook._rev, ClientContact._rev, WaitlistEntry._rev, AnimalReservation._rev, WoolHarvest._rev, MileageLog._rev, JournalEntry._rev, JudgeClubContact._rev, JudgeAssignment._rev, JudgeExpense._rev.
-- Rows with no CSV export (JSON backup still carries them): **403** of the table rows.
+- Rows with no CSV export (JSON backup still carries them): **410** of the table rows.
 
 ### What was checked and what is open
 
 - Checked every column in `sqliteSchema.ts` against its `map*Row` and `upsert*Row`: every column is mapped and written; the only gaps are the type-only fields listed above and `_rev` on every record.
 - Checked the backup writer (`exportWorkspaceBackupJson`) and parser (`workspaceBackupParsing.ts`) field by field: the restore missing list is the 7 stored fields named in PART 1. `parseWorkspaceBackupSettings` omits `showShowBreederTerms`, `lastBackupMeta`, `lastRestoreMeta`, `backupReminderSnoozedUntilMs`; `parseWorkspaceBackupSpeciesProfiles` omits `juniorAgeMonths`, `earNumberUniqueness`; task parsing omits `startDateIso`.
 - Checked the SQLite writer for type-only fields: `Animal.deletedAtIso`, `Animal.importShowName`, `Animal.importShowAward` have no column; the importer and delete stub set them in memory, and a backup that contains them restores into the in-memory snapshot but the SQLite writer cannot keep them in `animals`. `ShowAnimalResult.importShowName` / `importShowAward` are dropped by `normalizeShowResults` before any store sees them. This is recorded as a flagged gap; the fix is a decision for Bo / Kim, not changed here.
-- Checked `MODULE_STATUS` (`src/app/moduleHiderIds.ts`) for the hide state of every owner id on 2026-12-16: hidden = `herdboss`, `evans-importer`, `pedigree-cards`, `cage-cards`, `binder-export`, `report-dto`, `ocr-parser`, `p2p-sync`, `cloud-sync`, `admin`, `documentation`, `growth`, `feed`, `economics`, `crm`, `reports`, `journal`, `judge`, `genetics`, `shows`, `e-legs`, `calendar`, `healthReference`, `binder`, `qr-codes`, `youth-4h-books`, `youth-ffa-books`, `wool`, `cages`.
-- Open for Bo / Kim: (1) who owns `SpeciesProfile.crossbreed` and its four keys while HIDE-CROSSBREED-1 is in force; (2) whether `LitterWeightMilestone.notes` and `ShowAnimalResult.importShowName` / `importShowAward` should be removed or given a screen; (3) whether the 7 restore gaps should be fixed in the parser; (4) whether `Animal.deletedAtIso` / `importShowName` / `importShowAward` need a column or should stay out of SQLite.
+- Re-checked after `origin/main` moved to `10664298f` (schema v18): the six added columns (`species_profiles.record_stillborn_offspring`, `animals.weaned_date_iso`, `breedings.weaned_date_iso`, `breedings.palpation_result`, `breedings.palpation_date_iso`, `care_logs.body_condition_scale`) and the extra key `pedigreePreviewGenerations` are mapped, written, backed up and restored. `evans-importer` was removed from `MODULE_STATUS`; its two Animal import-show rows now name `csv-importer (active)`. `Animal.weanedDateIso` has no screen reader (flagged as no owner).
+- Checked `MODULE_STATUS` (`src/app/moduleHiderIds.ts`) for the hide state of every owner id on 2026-12-16: hidden = `herdboss`, `pedigree-cards`, `cage-cards`, `binder-export`, `report-dto`, `ocr-parser`, `p2p-sync`, `cloud-sync`, `admin`, `documentation`, `growth`, `feed`, `economics`, `crm`, `reports`, `journal`, `judge`, `genetics`, `shows`, `e-legs`, `calendar`, `healthReference`, `binder`, `qr-codes`, `youth-4h-books`, `youth-ffa-books`, `wool`, `cages`.
+- Open for Bo / Kim: (1) who owns `SpeciesProfile.crossbreed` and its four keys while HIDE-CROSSBREED-1 is in force; (2) whether `LitterWeightMilestone.notes`, `Animal.weanedDateIso` and `ShowAnimalResult.importShowName` / `importShowAward` should be removed, wired to a screen, or given a column; (3) whether the 7 restore gaps should be fixed in the parser; (4) whether `Animal.deletedAtIso` / `importShowName` / `importShowAward` need a column or should stay out of SQLite.
 

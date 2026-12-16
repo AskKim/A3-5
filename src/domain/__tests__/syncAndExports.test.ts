@@ -177,7 +177,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(restored.animals.find((a) => a.id === 'b2')?.needsAttention).toBe(false);
   });
 
-  it('generates valid Evans .HTM pedigrees for 5-gen (32 rows) and 6-gen (64 rows)', () => {
+  it('generates valid Evans .HTM pedigrees for 5-gen (one sheet) and 6-gen (two 32-row sheets)', () => {
     const sire = makeAnimal('s1', { name: 'Sire Alpha', sex: 'Male', tattoo: 'S1' });
     const dam = makeAnimal('d1', { name: 'Dam Beta', sex: 'Female', tattoo: 'D1' });
     const subj = makeAnimal('sub', {
@@ -200,6 +200,8 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(html5).not.toContain('6th Generation (Gen 6)');
     expect(html5).toContain('Champion &lt;Red&gt;');
     expect(html5).toContain('rowspan="16"');
+    expect(html5).not.toContain('This pedigree is');
+    expect(html5).not.toContain('Sheet 1 of');
 
     const html6 = generateFormalPedigreeHtml(
       subj,
@@ -210,7 +212,12 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     );
     expect(html6).toContain('Official 6-Generation Rabbit Pedigree Certificate');
     expect(html6).toContain('6th Generation (Gen 6)');
-    expect(html6).toContain('rowspan="32"');
+    expect(html6).not.toContain('Parents (Gen 1)');
+    expect(html6).toContain('Sheet 1 of 2');
+    expect(html6).toContain('Sheet 2 of 2');
+    expect(html6).toContain('This pedigree is 2 pages. You need both pages.');
+    expect(html6).toContain('Page 2 of 2 — the other half of this pedigree.');
+    expect(html6).toContain('rowspan="16"');
   });
 
   it('escapes commas and quotes properly when exporting RFC-4180 CSV', () => {

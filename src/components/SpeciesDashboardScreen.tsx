@@ -380,9 +380,13 @@ export function SpeciesDashboardScreen({
   const [quickLiveCount, setQuickLiveCount] = useState('0');
   const [quickStillbornCount, setQuickStillbornCount] = useState('0');
   const [quickShiftPostBirth, setQuickShiftPostBirth] = useState(true);
+  const [activeWeanCheckoffTaskId, setActiveWeanCheckoffTaskId] = useState<string | null>(null);
+  const [quickWeanDateIso, setQuickWeanDateIso] = useState(today);
+  const [quickWeanedCount, setQuickWeanedCount] = useState('0');
 
   useSpeciesReset(speciesProfile.name, () => {
     setActiveBirthCheckoffTaskId(null);
+    setActiveWeanCheckoffTaskId(null);
     setShowFullFacilityBoard(false);
     setCageCardPrintState(null);
   });
@@ -753,7 +757,7 @@ export function SpeciesDashboardScreen({
       <div className="space-y-6">
         <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-8 text-center space-y-4">
           <h2 className="font-display text-2xl font-semibold">
-            {speciesProfile.name} Workspace Hub is Ready
+            {speciesProfile.name} Hub is Ready
           </h2>
           <p className="text-sm text-[var(--workspace-muted)] max-w-lg mx-auto">
             No {speciesProfile.name.toLowerCase()} records are logged yet. Register your first{' '}
@@ -871,6 +875,7 @@ export function SpeciesDashboardScreen({
 
     const hubBlockDeps: SpeciesHubBlockDeps = {
     activeBirthCheckoffTaskId,
+    activeWeanCheckoffTaskId,
     activeData,
     activeGestations,
     animals,
@@ -916,6 +921,14 @@ export function SpeciesDashboardScreen({
     highlightedCageId,
     highlightedTaskId,
     onDismissSyncConflict,
+    onEditBreeding: (breedingId: string) => {
+      try {
+        window.sessionStorage.setItem('pedigree:edit-pairing', breedingId);
+      } catch {
+        // Blocked storage: open the breeding page without a preselected row.
+      }
+      onNavigate('breeding');
+    },
     onExportTaskToCalendar,
     onMoveHubBlock,
     onNavigate,
@@ -930,8 +943,11 @@ export function SpeciesDashboardScreen({
     quickLiveCount,
     quickShiftPostBirth,
     quickStillbornCount,
+    quickWeanDateIso,
+    quickWeanedCount,
     SchedulerGantt,
     setActiveBirthCheckoffTaskId,
+    setActiveWeanCheckoffTaskId,
     setCageCapacity,
     setCageDailyRationNote,
     setCageFeedLotName,
@@ -955,6 +971,8 @@ export function SpeciesDashboardScreen({
     setQuickLiveCount,
     setQuickShiftPostBirth,
     setQuickStillbornCount,
+    setQuickWeanDateIso,
+    setQuickWeanedCount,
     setShowCageAdvancedFields,
     setShowFullFacilityBoard,
     setShowNewCageForm,
@@ -1026,7 +1044,7 @@ return (
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-base sm:text-lg font-semibold">
-            {speciesProfile.name} Workspace Modules
+            {speciesProfile.name} Hub Modules
           </h2>
           <span className="text-xs text-[var(--workspace-muted)]">
             Use ↑ ↓ arrows (or drag a block) to sort
