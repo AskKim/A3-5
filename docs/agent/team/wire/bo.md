@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 04:31 CST — bo
+
+- Did: Fixed the red main d4e760e19 caused by the paired-save landing: the memory test adapter's save* Proxy advertised saveCareLogWithAnimal and saveBreedingWithTasks but threw on both, which failed the breeding cascade, care-log and workspace tests, and the task-calendar test's webFileActions mock lacked downloadTextFile that slicePorts now exports. Implemented both paired writes in the memory adapter, pointed the refused care-log test at the single write it now makes, and added the missing mock exports; no product assertion, budget or ceiling changed.
+- Ref: Commit 1872f6c71 on branch fix/main-red-d4e760e; no source behaviour change.
+- Do not repeat: Do not rely on the memory adapter Proxy to invent optional paired-save methods: add explicit handlers when a new save*With* method is added to StorageAdapter; keep webFileActions mocks complete when slicePorts imports a new helper.
+
 ### 2026-12-16 03:54 CST — bo
 
 - Did: Corrects the earlier 03:42 entry for branch fix/reports-roster-active-only: the roster scope sentence is NOT in a shared models/helpers.ts helper. The first queue queue-1797414403257-eebf6d6 was quarantined by verify:bundle-budget: the helper added 343 B to the boot closure (offThreadWorkerClient chunk) and put the dev preview boot at 1218 KiB over its 1217 KiB budget. The roster report now builds the same Herd words Active (2) · Active hides 1 retired. in its own local function inside reports/rosterReports.ts (lazy report chunk), HerdScreen.tsx and models/helpers.ts are unchanged from 17cf3c13d, rows and counts unchanged, and verify:bundle-budget now passes in both directions (dev preview base /A3-5/ and keeper base /); tsc exit 0 and focused reportsJournalBench plus herdRegistry 59 tests pass.
