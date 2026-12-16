@@ -98,7 +98,7 @@ ceiling, budget, gate or deploy file was changed.
    files · 4.8 KB).` (1280 repeats with its filename). A second browser context onboarded an empty
    workspace `Second Walk`; its third step button read `Finish and open Import`, and it landed on
    `/import-export/` with `Workspace ready. Choose a file or platform to import your records.`
-   Uploaded the saved archive copy (`release-archive-390.zip` / `release-archive-1280.zip`) through
+   Uploaded the saved ZIP copy (`release-archive-390.zip` / `release-archive-1280.zip`) through
    the second file input accepting `.json,.zip`. The inspector read `Pre-Restore Inspector:
    release-archive-390.zip` (1280: `release-archive-1280.zip`), `Animals 6 (6 active / 0 arch)`,
    `Breedings / Chores 1 / 6`, `Shows: No shows`, `Integrity Checks: 0 dup · 0 sex · 0 health`,
