@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 04:28 CST — bo
+
+- Did: Fixed the share card QR honesty wording on branch fix/share-card-qr-words (base origin/main d4e760e19): the card label under the QR now reads App link instead of Profile, the QR aria-label says it is a link into the app on the device that made this card, and the card adds The QR code is a link into the app on the device that made this card. It is not a copy of the pedigree. This .HTML file carries the pedigree. The Exporters screen note now says the QR link only opens the profile in the app on the device that made the card and the .HTML file carries the pedigree, and the schema field reads Optional App Link QR (no pedigree); red-first test in syncAndExports.test.ts failed on the old words then passed, 5 focused files 62 passed, tsc exit 0, verify:bundle-budget PASS, verify:reflow-browser PASS; 6 screenshots at 390x844 and 1280x900
+- Ref: Share card QR words are true: QR is only a device-local app link and the .HTML file carries the pedigree; QR kept, depth and PEDIGREE_QR_GENERATIONS and settings unchanged
+- Do not repeat: origin/main d4e760e19 is red (Test, Typecheck & Build and build failed in job 13 record), so branch fix/share-card-qr-words is committed and waiting for a green main tip before landing; the decision row 2026-12-16-counts-name-what-they-leave-out named in the task is not present on this base and docs/agent/decisions/decisions.json does not exist
+
 ### 2026-12-16 03:54 CST — bo
 
 - Did: Corrects the earlier 03:42 entry for branch fix/reports-roster-active-only: the roster scope sentence is NOT in a shared models/helpers.ts helper. The first queue queue-1797414403257-eebf6d6 was quarantined by verify:bundle-budget: the helper added 343 B to the boot closure (offThreadWorkerClient chunk) and put the dev preview boot at 1218 KiB over its 1217 KiB budget. The roster report now builds the same Herd words Active (2) · Active hides 1 retired. in its own local function inside reports/rosterReports.ts (lazy report chunk), HerdScreen.tsx and models/helpers.ts are unchanged from 17cf3c13d, rows and counts unchanged, and verify:bundle-budget now passes in both directions (dev preview base /A3-5/ and keeper base /); tsc exit 0 and focused reportsJournalBench plus herdRegistry 59 tests pass.
