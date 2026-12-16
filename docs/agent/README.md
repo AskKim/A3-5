@@ -31,6 +31,7 @@ rewritten; a newer report is a new page.
 
 | Page | What it holds |
 | --- | --- |
+| [`stale-proof-flags-2026-12-16.md`](./state/stale-proof-flags-2026-12-16.md) | STALE-PROOF-FLAGS-1: corrected stale sentences in `TAG_READINESS_2026-12-14.md` (rows 3 and 9 and the Two-tab leftovers bullet) and the cited truth page's old stale-page note; both cited pages were already right on fresh main; docs only. |
 | [`import-file-name-cut-short-2026-12-15.md`](./state/import-file-name-cut-short-2026-12-15.md) | IMPORT-FILE-NAME-CUT-SHORT-1: staged-file row wraps the full name with `title` (no `truncate`), so two same-prefix files are readable at 390×844 (row 65 px, name 107×48 px) and 1280×900 (row 47 px, name 211×16 px); Merge 44 px high and reachable at both widths; red-first test then 38/38; 4 screenshots, TAG_READINESS row 2 updated. |
 | [`standing-check-costs-2026-12-16.md`](./state/standing-check-costs-2026-12-16.md) | Idle job 15: standing check costs measured on this machine (`verify:coverage` 223.47 s, `verify:merge-integrity` 90.06 s, `verify:reflow-browser` 56.22 s; `verify:gates` 127.76 s), the dated evidence, the proposal and the green main tip `ed12a6ca1`. |
 | [`cheap-check-calendar-window-2026-12-16.md`](./state/cheap-check-calendar-window-2026-12-16.md) | Idle-work job 16: a cheap domain check in `calendarImportMatching.test.ts` for `CALENDAR-PICKER-COPY-1` (fetched Google ISO date-times rejected by the old day window), red on pre-fix `945f1f4ae` and green on current main; defect and record page named in the test comment. |
