@@ -18,6 +18,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 01:33 CST — bo
+
+- Did: Job 29 data dictionary page docs/agent/state/DATA_DICTIONARY_2026-12-16.md (source-checked on 10664298f): every field of all 23 SQLite tables (465 columns, schema v18), every nested JSON key, type-only fields and browser stores, with where stored, owning module, hidden-module state, and backup/restore/CSV status; flags 7 no-owner rows (SpeciesProfile.crossbreed + 4 keys, LitterWeightMilestone.notes, Animal.weanedDateIso), 300 hidden-module-owned rows, 7 stored fields dropped on restore (settings, species, task), and 3 Animal type-only fields with no SQLite column; job 11 seam show legs shown against Animal.legsCount, ShowAnimalResult.legsEarned and CareLog.showLegEarned.
+- Ref: Source-checked rows against sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts, model types, syncAndExports.ts, workspaceBackupParsing.ts, the CSV writers and MODULE_STATUS; verify:field-owners PASS (37 fields: 31 read / 6 declared / 0 neither); no app code, gate, ceiling or count changed; docs/README.md row added.
+- Do not repeat: Bo/Kim decisions: owner of SpeciesProfile.crossbreed + 4 keys while HIDE-CROSSBREED-1 holds; LitterWeightMilestone.notes, Animal.weanedDateIso and ShowAnimalResult import fields; the 7 restore gaps in workspaceBackupParsing.ts; whether Animal.deletedAtIso/importShowName/importShowAward need a SQLite column.
+
+### 2026-12-16 01:28 CST — bo
+
+- Did: Cleared the red reflow gate at origin/main 10664298f: verify:reflow-browser failed with 27 title mismatches (All Species instead of each requested route at 320, 360 and 640 widths), not overflow, because first-run now holds Getting Started on every route and lands on Home after Finish setup; fixed scripts/verify-reflow-browser.ts to request the route again after setup, keeping all assertions and routes; same build then passed 30 measurements. Added docs/agent/state/reflow-red-2026-12-16.md with before/after.
+- Ref: Commit 8548193e9 on fix/reflow-red-2026-12-16; branch base 10664298f; local before exit 1 with 27 problems, after exit 0 with PASS 30 measurements; landing through Merge Train.
+- Do not repeat: Do not revert to reading the route without re-requesting it after first-run setup, and do not weaken the title or overflow assertions or drop routes from the sweep; the development in-app route still times out on seed in this sandbox and is reported as not measured.
+
 ### 2026-12-16 01:16 CST — bo
 
 - Did: Updated docs/agent/team/MISC_BRIDGE.md to document the AskKim/Misc bridge: what it is, the kim/ folder and staging/<job>/MANIFEST.md, the manifest row shape (exact bridge source path, exact A3-5 destination path, small edits written out), and the exact three-class rule (use for finished untested files; neutral when the chat must read the repo anyway; never for code, tests, layout, gates, locks, App.tsx, merge-train runs, deploy files, ceilings, or anything private or from a keeper); added one-sentence pointers in docs/agent/team/CHANNEL.md and docs/agent/rules/START_AS_A_NEW_ASSISTANT.md; added state page docs/agent/state/misc-bridge-2026-12-16.md; no code changed.
