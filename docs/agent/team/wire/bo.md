@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 02:15 CST — bo
+
+- Did: Idle job 8 look-and-record at 390x844 on fresh main 10664298f audit build (all modules, dev preview, base `/`) assets/index-CdbpkXMJ.js: walked the keeper path with the network cut after load (no stalls; offline reload works at / and /import-export/) and with storage loaded via the app's own Storage Stress Find the edge (stopped at its 2.0 GiB cap, 41,083 rows, 269 MiB of an 11.0 GiB quota, so not actually near full); saw two slow saves — breeding about 9.5 s, weigh-in about 8.0 s — both saved with visible saving labels, no errors and no lost typing.
+- Ref: docs/agent/findings/JOB_8_NETWORK_AND_FULL_STORAGE_2026-12-16.md and docs/agent/state/job-8-network-and-full-storage-2026-12-16.md with 25 screenshots; docs only; audit build, all modules, dev preview, base `/`; origin/main is red at CI run 49712005183 job Test, Typecheck & Build step Verify every screen reflows at 400% and 200% zoom, so branch job-8-network-and-full-storage is pushed, not landed.
+- Do not repeat: Do not re-walk the network-cut path to prove offline reload; do not call the 269 MiB Storage Stress run near-full or expect its 2.0 GiB cap to fill a desktop 11 GiB quota; Bo/Kim decision needed on repeating the near-full walk on a tight-quota phone or accepting this pass.
+
 ### 2026-12-15 14:04 CST — bo
 
 - Did: Synced docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md with origin/main da2251dd4 (merge commit 17cfcfab2) before landing: main commit 248542b6b moved the install tap note in-flow under the header and swapped it in for the bar, so the current-words tap row, risk 2, settled-parts (b) and Part 2 now quote InstallTapNotice.tsx lines 14-19 and 31 (in-flow, no fixed z-[60]), PwaInstallBanner.tsx lines 88-90, 104, 110 and 117, and updated line numbers; no code changed.
