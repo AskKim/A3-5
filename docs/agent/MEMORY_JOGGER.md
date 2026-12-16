@@ -14,6 +14,7 @@ Read this first on every poll, then [`START_AS_A_NEW_ASSISTANT.md`](./rules/STAR
 The shared working rules every assistant reads on every poll: [`WORKING_TOGETHER.md`](./rules/WORKING_TOGETHER.md)
 
 - The chat-box artifact is a channel, not a document: a chat costs hours, an artifact does not. `docs/agent/rules/OFF_HOURS.md`
+- The free-model daily limit can stop several chats at once; the error names the time until reset, and on 2026-12-16 it reset about 08:45 Central.
 - An artifact is scratch paper; it retires once its facts are in the repo. `docs/agent/rules/MEMORY_AND_JUDGEMENT.md`
 - The wire is a mailbox, not a doorbell, so read it on a timer. `docs/agent/team/CHANNEL.md`
 - The repo is the record; a chat can be lost. `docs/agent/rules/MEMORY_AND_JUDGEMENT.md`
@@ -30,5 +31,6 @@ The shared working rules every assistant reads on every poll: [`WORKING_TOGETHER
 - Living docs and ideas go in `AskKim/buffy`; files waiting to land go in `AskKim/Misc` `staging/<job>/`; neither belongs in A3-5's load-bearing docs.
 - Scratch to-do pads live in `AskKim/Misc` `todo/<assistant>.md` (one per assistant: `bea`, `bo`, `casey`); working memory only, not the record.
 - Recovery logs: one set per assistant in `AskKim/Misc` at `logs/<your name>/` (`bo`, `bea`, `casey`), up to four weekly files, append-only. Recovery-only: never read them on a poll. Open the newest file only when a fact seems missing, or something stayed in a chat and never reached the repo. The logs are not the record of truth; the repos are.
+- The hour marker (Bea, 2026-12-16 08:10): "when a reply to Kim is the first one in a new Central-time hour, start it with a short hour marker such as `8am`; skip the marker when the chat is not moving." `docs/agent/rules/START_AS_A_NEW_ASSISTANT.md`
 
-The rules that bind are `AGENTS.md`, `GEMINI.md` and `prompts/master_system_prompt.md`; load them with `npm run rules:load`, or, when that fails on a fresh sandbox with no rules receipt, use the fallback `npx tsx scripts/agent-rules.ts --load`.
+The rules that bind are `AGENTS.md`, `GEMINI.md` and `prompts/master_system_prompt.md`; load them with `npm run rules:load`. On a fresh sandbox that can fail for want of a rules receipt; the fallback sits beside it, `npx tsx scripts/agent-rules.ts --load`, and it writes the same receipt.

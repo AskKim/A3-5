@@ -139,11 +139,16 @@ Round-trip cost is about ten minutes each way at a 20-minute period. A question 
 an hour at worst. The offset between two timers changes the spread, not the average. Shortening the
 period on the slower side is the only real speed-up.
 
+### What exists now
+
+The assistant-side recovery logs live in the public `AskKim/Misc` repo under
+`logs/<assistant>/<ISO week>.md`; their rules are in
+[`logs/README.md`](https://github.com/AskKim/Misc/blob/main/logs/README.md): four weekly files,
+append only, sanitized digests, never read on a poll.
+
 ### What is not built yet
 
 - Bo's own mail wake is not connected. The browser attempt failed.
-
-- The assistant-side weekly logs are still unwritten.
 
 The ask line is no longer on this list: it is split the same way, into `docs/agent/team/ask/`, with
 its own index, helper and gate. And the wire is still read by whoever opens it, so a wake mechanism
