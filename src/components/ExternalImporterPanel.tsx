@@ -16,23 +16,32 @@
  *    vs Combine Notes, plus 1-click bulk actions).
  * 5. Automatic WebP downscaling, EXIF stripping, and thumbnail generation for incoming archive photos.
  */
+import { useEffect } from 'react';
 import { ExternalImporterHeader } from './external-importer/ExternalImporterHeader';
 import { PlatformSpeciesSelector } from './external-importer/PlatformSpeciesSelector';
 import { ArchiveStagingSection } from './external-importer/ArchiveStagingSection';
 import { ImportPreviewSection } from './external-importer/ImportPreviewSection';
+import { isOwnHerdRosterExportPreview } from './external-importer/ownHerdRosterExport';
 import type { ExternalImporterPanelProps } from './external-importer/externalImporterTypes';
 import { useExternalImporterBindings } from './external-importer/useExternalImporterBindings';
 
 export function ExternalImporterPanel(props: ExternalImporterPanelProps) {
   const bindings = useExternalImporterBindings(props);
+  const { onOwnExportChange } = props;
   const { importer, baseId, platformImporters, setSelectedPlatformId, fallbackSpecies, setFallbackSpecies, speciesMenuOpen, setSpeciesMenuOpen, setIsFilteringSpecies, speciesActiveIndex, setSpeciesActiveIndex, setCsvColumnMapping, speciesComboRef, speciesInputRef, speciesOptionRefs, activePlatformId, speciesDisplayOptions, externalOcrPreview, onClearExternalOcrPreview, setConflictSelections, stagedArchives, setStagedArchives, setParseError, emptyFilesNotice, templateNotice, fileInputRef, handleStageFiles, isParsingArchive, preview, effectiveParseError, handleDownloadStarterCsvTemplate, snapshot, deviceCapabilityAssessment, csvColumnMapping, createPlaceholdersForUnlinked, setCreatePlaceholdersForUnlinked, importAndOptimizePhotos, importPreset, setImportPreset, previewDataIntegritySummary, handleCsvColumnSelectionChange, conflictSelections, expandedConflictIds, setExpandedConflictIds, archiveOverrides, setArchiveOverrides, showImportLifecycleList, setShowImportLifecycleList, setImportAndOptimizePhotos, photoProgress, notePhotoFilenames, setNotePhotoFilenames, rawStagedPhotoBytes, totalContradictingFieldsCount, updateCustomSpeciesField, setFieldChoice, setAllChoicesForAnimal, setAllChoicesBulk, showDiagnostics, setShowDiagnostics, copiedReport, manualCopyDiagnostic, isImporting, handleCopyDiagnostic, handleCommit, hasImportableRecords, importReceipt, dismissImportReceipt } = bindings;
+
+  const isOwnExport = isOwnHerdRosterExportPreview(preview, csvColumnMapping);
+  useEffect(() => {
+    onOwnExportChange?.(isOwnExport);
+    return () => onOwnExportChange?.(false);
+  }, [isOwnExport, onOwnExportChange]);
 
   return (
     <section
       id="external-platform-importer"
       className="bg-[var(--workspace-surface)] border border-[var(--workspace-sage)]/50 rounded-2xl p-6 space-y-4"
     >
-      <ExternalImporterHeader importer={importer} />
+      <ExternalImporterHeader importer={importer} isOwnExport={isOwnExport} />
 
       <PlatformSpeciesSelector baseId={baseId} platformImporters={platformImporters} setSelectedPlatformId={setSelectedPlatformId} fallbackSpecies={fallbackSpecies} setFallbackSpecies={setFallbackSpecies} speciesMenuOpen={speciesMenuOpen} setSpeciesMenuOpen={setSpeciesMenuOpen} setIsFilteringSpecies={setIsFilteringSpecies} speciesActiveIndex={speciesActiveIndex} setSpeciesActiveIndex={setSpeciesActiveIndex} setCsvColumnMapping={setCsvColumnMapping} speciesComboRef={speciesComboRef} speciesInputRef={speciesInputRef} speciesOptionRefs={speciesOptionRefs} activePlatformId={activePlatformId} importer={importer} speciesDisplayOptions={speciesDisplayOptions} />
 
