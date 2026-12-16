@@ -109,4 +109,5 @@ No wire entry was signed.
   changed; no wire entry signed.
 - **Checks:** `npm run audit:docs -- --check`, `npm run verify:agent-doc-links`,
   `npm run check:doc-claims`, `npm run verify:gates`, and `git diff --check` run on this branch.
+- **Pointer follow-up (2026-12-16):** `docs/agent/TAG_READINESS_2026-12-14.md` pointer lines `↳ 2` and `↳ 5` and the base-audit OPEN items note now record MESSY-5 fixed in `8d7e279a4` (landed `8adb18b61`) and walked on live build `8adb18b6` at both widths, with audit history and verdicts unchanged.
 - **Next exact step:** none. The live preview shows MESSY-5 working at both widths.
