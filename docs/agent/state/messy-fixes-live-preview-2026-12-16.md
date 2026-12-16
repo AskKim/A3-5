@@ -57,6 +57,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   changed. No wire entry was signed.
 - **Next exact step:** none. The live preview shows MESSY-1, MESSY-4 and MESSY-6 working at both
   widths.
+- **Follow-up (2026-12-16):** added to `TAG_READINESS_2026-12-14.md` row 2 (CSV import) and row 5
+  (calendar) as dated live proof lines; no verdict changed.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
