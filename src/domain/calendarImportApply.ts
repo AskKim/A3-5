@@ -27,6 +27,7 @@
 import type { Animal, BreedingStatus, SpeciesProfile } from './models';
 import { addDaysIso, resolveSpeciesProfile } from './models';
 import {
+  calendarImportDayIso,
   calendarTitleBreedingStatus,
   isCalendarImportDateInWindow,
   normalizeAnimalQueryKey,
@@ -151,7 +152,8 @@ export function resolveCalendarImportPlan(params: {
       );
       continue;
     }
-    if (!row.dateIso) {
+    const entryDateIso = calendarImportDayIso(row.dateIso);
+    if (!entryDateIso) {
       skip('The entry carries no date, so there is no bred date to save.');
       continue;
     }
@@ -203,12 +205,12 @@ export function resolveCalendarImportPlan(params: {
       params.speciesProfiles ?? []
     ).gestationDays;
     const bredDateIso =
-      row.dateKind === 'due' ? addDaysIso(row.dateIso, -gestationDays) : row.dateIso;
+      row.dateKind === 'due' ? addDaysIso(entryDateIso, -gestationDays) : entryDateIso;
 
     plan.pairings.push({
       eventId: row.eventId,
       speciesName: row.speciesName,
-      entryDateIso: row.dateIso,
+      entryDateIso,
       dateKind: row.dateKind,
       bredDateIso,
       status: calendarTitleBreedingStatus(row.summary),
