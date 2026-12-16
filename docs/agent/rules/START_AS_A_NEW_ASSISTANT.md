@@ -5,6 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **For a new AI agent, and for a new teammate reading the rules.** A person at a terminal who wants the state of this checkout runs `npm run start:here` and reads [`START_HERE.md`](./START_HERE.md) first; come back to this page before you write code or a page.
 
+**Required first read:** Read [`START_FAST.md`](./START_FAST.md) first (about five minutes), then this page when a rule is needed in detail.
+
 **Last-Edited Timestamp:** 2026-12-15
 
 ## PART 1 — FOR HUMANS

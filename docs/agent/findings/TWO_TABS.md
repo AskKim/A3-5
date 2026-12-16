@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The same workspace open in two tabs
 
-**Last-Edited Timestamp:** 2026-12-14
+**Last-Edited Timestamp:** 2026-12-16
 
 ## PART 1 — FOR HUMANS
 
@@ -40,18 +40,24 @@ In plain words:
   Resolved", or "Save Inferred Alleles" — is compared with the copy the other tab saved: a field the
   other tab changed is kept and the toast names it, and a field both changed stops the save with a
   short message instead of replacing the newer record. Nothing is replaced in silence.
-- **What is still not compared.** A care-log entry, a bench entry and a parent link write a row they
-  build from the tab's own copy, outside the save path above. Part 2 names them.
+- **The older leftover writes are compared too.** Since `ac21514e9` the shared write queue syncs any
+  newer saved copy and reloads the snapshot before every queued mutation runs. The care-log, Bench,
+  archive and cage paths therefore build their row from the newer copy and keep the other tab's
+  saved field (four checks in `twoTabsLeftovers.test.tsx`). A parent link already read the fresh
+  snapshot after its own sync. Photo caption, primary-cover and delete have their own guard
+  (`62380b558`) and checks in `twoTabsPhotos.test.tsx`.
 
 What to tell a keeper who asks: save the same animal in one tab. If you save it in the editor in both,
 the app stops the second save and says so.
 
-What this page does not prove: nobody has done this in two real browser windows. The answer comes
-from the app's own code, driven by checks in a Node test, not from a phone.
+What this page does not prove: it is not a phone, Safari or Firefox, and it does not force a
+simultaneous race. Two real browser tabs on the keeper build `6375911d` were walked at 390×844 and
+1280×900 for weight, care-log note and photo add; the stale-tab race itself is pinned by the Node
+checks, not by timing the browser. See the [state page](../state/two-tabs-at-tip-2026-12-15.md).
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-The tab story is three mechanisms, each with a check, plus one open item and its measured blocker.
+The tab story is three mechanisms, each with a check, plus the older leftover writes and their checks.
 
 ### 1. One saved image and one write epoch
 
@@ -151,12 +157,17 @@ is kept, and a field changed in both refuses the write and words it in the toast
 - Checks: the two one-click cases named above. Remove the base and the first one fails on the lost
 rename, not on a style difference.
 
-**Still not compared, and named so nobody assumes otherwise:** the care-log weight/legs write
-(`addCareLogAction`), the bench commit (`commitBenchEntryAction`), the entity adapters' archive and
-cage writes (`useEntityAdapters`), and the child row a parent link writes all build an animal row
-from the tab's own snapshot and hand it to `adapter.saveAnimal` directly. They do not go through the
-save path above. A stale one of those can still revert another tab's field. The next step is to give
-each one the same base-and-merge treatment; none of them has it yet.
+**The leftover writes are covered by the queue pre-sync (`ac21514e9`).** The care-log weight/legs
+write (`addCareLogAction`), the bench commit (`commitBenchEntryAction`), and the entity adapters'
+archive and cage writes (`useEntityAdapters`) still hand a row to `adapter.saveAnimal`, but the
+shared workspace write queue now syncs any newer saved copy and reloads the snapshot **before**
+those mutations read it. Each therefore builds its row from the newer copy. The four checks in
+`src/hooks/__tests__/twoTabsLeftovers.test.tsx` fail if the stale tab reverts the other tab's name.
+The child row a parent link writes was already reading the fresh snapshot after its sync (see
+[`../state/two-tab-2026-12-14.md`](../state/two-tab-2026-12-14.md)). Photo caption, primary-cover
+and delete are separately guarded by `62380b558` and the three checks in
+`twoTabsPhotos.test.tsx`; [the current state page](../state/two-tabs-at-tip-2026-12-15.md) records
+the two-real-tab walk on keeper build `6375911d`.
 
 ### The adapter still stores what it is given
 
