@@ -48,8 +48,9 @@ with Kim first. The public cleaning rule also applies: no contact details and no
 
 ### The rule for the chat side
 
-A chat lifts a file by its path from the job's `MANIFEST.md`, copies it in, runs the checks and lands
-it. It does not treat a staged file as tested.
+A chat lifts a file by its path from the job's `MANIFEST.md`, copies it in, makes only the edits
+written in that row, runs the checks and lands it. It does not improvise edits and does not treat a
+staged file as tested.
 
 ### Where it sits in the data path
 
