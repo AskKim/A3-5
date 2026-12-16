@@ -6,7 +6,8 @@
  * a screen that claims to be measured turns out to be a different screen, or if the browser dies
  * part-way — naming the route, the viewport and, when the browser will not start, the missing library.
  * A brand-new profile opens Getting Started before any route, so each measurement finishes it the way
- * the screen recommends (blank name, preselected species, empty workspace) and then measures the route.
+ * the screen recommends (blank name, preselected species, empty workspace) and then requests the route
+ * again, because first run lands on Home after setup, and measures it.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * WCAG 1.4.10 reflow gate, measured in a real browser.
@@ -51,12 +52,14 @@
  *
  * Getting Started owns a fresh profile: `src/App.tsx` renders it instead of the requested screen while
  * `evaluateSetupState(snapshot).needsGettingStarted` holds, so every `?route=` link on an unused
- * profile opens the same onboarding page and `document.title` stays the static shell title. Each
- * measurement runs in a browser of its own — that is what keeps one crashed page from taking the
- * sweep with it — so each one finishes setup first, pressing through the screen's own documented
- * defaults (name left blank, the species it preselects, "Start with an empty workspace", which the
- * screen marks Recommended), and only then reads the route. Without that step the sweep measured
- * onboarding twenty-four times and called it a failing sweep of the app.
+ * profile opens the same onboarding page and `document.title` stays the static shell title. The shell
+ * also holds Getting Started on every route while setup is unfinished and lands on Home after Finish
+ * setup (`firstRunLandingRoute` in `src/hooks/workspaceStore/workspaceRoutes.ts`). Each measurement
+ * runs in a browser of its own — that is what keeps one crashed page from taking the sweep with it —
+ * so each one finishes setup first, pressing through the screen's own documented defaults (name left
+ * blank, the species it preselects, "Start with an empty workspace", which the screen marks
+ * Recommended), then requests the route under test again and only then reads it. Without that step
+ * the sweep measured onboarding twenty-four times and called it a failing sweep of the app.
  *
  * Twelve screens are deliberately outside that allowlist, and a skip is not a pass: a second half
  * (`scripts/reflow-app-routes.ts`) imports the small workspace in `scripts/fixtures/reflow-seed.json`
@@ -367,9 +370,12 @@ const measureRoute = async (
     await page.goto(`${origin}/?route=${route}`, { waitUntil: 'load', timeout: 30_000 });
     await page.waitForSelector('#main-content', { timeout: 15_000 }).catch(() => undefined);
     // This browser has never loaded the app, so the route under test is behind Getting Started: finish
-    // setup first, then give the route screen a bounded moment to answer to its own name before the
-    // measurement reads it. A profile that already has a workspace skips straight to the wait.
+    // setup first, then request the route again because first run lands on Home after Finish setup.
+    // Give the route screen a bounded moment to answer to its own name before the measurement reads
+    // it. A profile that already has a workspace skips straight to the wait.
     if (await finishGettingStarted(page)) {
+      await page.goto(`${origin}/?route=${route}`, { waitUntil: 'load', timeout: 30_000 });
+      await page.waitForSelector('#main-content', { timeout: 15_000 }).catch(() => undefined);
       await settleOnRouteTitle(page, routeTitles.get(route) ?? route, 10_000);
     }
     await page.waitForTimeout(250);
