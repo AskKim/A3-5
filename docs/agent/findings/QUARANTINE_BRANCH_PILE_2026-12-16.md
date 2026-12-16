@@ -7,12 +7,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-**This page is facts and safe options only. Kim has not decided anything. No branch was deleted,
-renamed or pruned, and no cleanup workflow was run.**
-
-**Open decision for Kim:** owner-register row `decision-quarantine-branch-pile` in
-`src/domain/humanAttentionRegister.ts` (Admin owner queue), with the four options and the same
-recommendation.
+**Decision (Kim, 2026-12-16).** Kim chose **option 2**: delete the merged ones only, and keep the
+unique-work and merge-only branches. She also asked for the automatic cleanup, so the scheduled
+cleanup workflow now deletes only a `failed-*` branch whose tip is proved fully merged into current
+`origin/main` and keeps all others. The owner-register row `decision-quarantine-branch-pile` is
+closed and removed from the open queue as its format requires. The facts and option table below are
+the 15:03 UTC snapshot that led to the choice, kept as written. At that time no branch was deleted,
+renamed or pruned, and no cleanup workflow was run.
 
 **Looked at:** 2026-12-16 15:03 UTC (09:03 CST), right after
 `git fetch origin 'refs/heads/*:refs/remotes/origin/*' --prune`. `origin/main` was at
@@ -146,12 +147,20 @@ Ages are from 2026-12-16 15:03 UTC.
   `security-audit.yml`) use `branches-ignore` for `failed-*`, so pushes to them do not start a
   duplicate run. No workflow triggers on `failed-*` and no gate reads them. `land.ts` checks for its
   own expected `failed-<id>` while polling, and `mergeTrain.test.ts` tests the quarantine. The only
-  workflow that reads the pile is `.github/workflows/cleanup-failed-branches.yml`: it runs Mondays
-  09:00 UTC with `dry_run=true` always, and a manual dispatch with `dry_run=false` deletes a
-  `failed-*` branch older than `min_age_hours` (default 24) only when `git cherry origin/<default>`
-  finds 0 unlanded commits. Several rule pages (`docs/agent/rules/LANDING.md`,
-  `START_AS_A_NEW_ASSISTANT.md`, `START_FAST.md`, `docs/agent/team/README.md`) say never delete a
-  `failed-*` branch; choosing any delete option below means changing that rule in the same decision.
+  workflow that read the pile at 15:03 UTC was `.github/workflows/cleanup-failed-branches.yml`: it
+  ran Mondays 09:00 UTC with `dry_run=true` always, and a manual dispatch with `dry_run=false`
+  deleted a `failed-*` branch older than `min_age_hours` (default 24) only when
+  `git cherry origin/<default>` found 0 unlanded commits. Several rule pages
+  (`docs/agent/rules/LANDING.md`, `START_AS_A_NEW_ASSISTANT.md`, `START_FAST.md`,
+  `docs/agent/team/README.md`) said never delete a `failed-*` branch; choosing any delete option
+  below meant changing that rule in the same decision.
+
+  **Update after Kim's 2026-12-16 decision (option 2):** the same workflow now runs on a schedule and
+  by manual dispatch, fetches fresh `origin/main` and each branch, deletes only a `failed-*` branch
+  whose tip is proved an ancestor of current `origin/main` and whose `git cherry` shows no unlanded
+  patch, always keeps `failed-1797174786868-2df7169` and `failed-1797425408934-022acf1`, keeps all
+  unique-work and merge-only branches, touches no other prefix, and updates one rolling issue with
+  the kept-unmerged list. The rule pages now say that too.
 
 ### Options for Kim
 

@@ -51,7 +51,7 @@ deploy path, the master system prompt, the deploy file pair or the scorecard.**
 - `main` has one writer, the merge-train bot. Land with `npm run land`, one branch at a time. Judge a
   landing by ancestry, never by your commit id.
 - Merge `main` right before queueing. Put your wire entry and `LANDED.md` line in that merge commit.
-- A `failed-*` branch is a quarantine. Never force-push, rewrite or delete it.
+- A `failed-*` branch is a quarantine. The cleanup workflow deletes only a `failed-*` branch proved fully merged into current `origin/main`; keep all others, and never force-push or rewrite one.
 - A number is quoted with the command and the base that made it. Say both.
 - Never move a ceiling, a chunk count or a gate to make something pass. If a gate is wrong, prove it and
   say so.
