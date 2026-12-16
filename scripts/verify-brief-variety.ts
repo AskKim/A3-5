@@ -121,6 +121,61 @@ export function checkBriefVariety(options: BriefVarietyOptions): BriefVarietyRes
           `${ruleLabel}:${ruleHeading + 1} vary-briefs block must say the next brief asks for a different shape`
         );
       }
+
+      const briefAfterHeading = (heading: RegExp): { present: boolean; lines?: string[] } => {
+        const at = blockLines.findIndex((line) => heading.test(line));
+        if (at === -1) return { present: false };
+        const open = blockLines.findIndex((line, index) => index > at && /^```/.test(line));
+        if (open === -1) return { present: true };
+        const close = blockLines.findIndex((line, index) => index > open && /^```\s*$/.test(line));
+        if (close === -1) return { present: true };
+        return {
+          present: true,
+          lines: blockLines.slice(open + 1, close).filter((line) => line.trim() !== ''),
+        };
+      };
+      const same = briefAfterHeading(/^####\s+Same shape\b/i);
+      const different = briefAfterHeading(/^####\s+Different shape\b/i);
+      for (const [label, result] of [
+        ['Same shape', same],
+        ['Different shape', different],
+      ] as const) {
+        if (!result.present) {
+          problems.push(
+            `${ruleLabel}:${ruleHeading + 1} vary-briefs block needs a "#### ${label}" worked brief — one bad or good brief a writer can copy`
+          );
+          continue;
+        }
+        if (result.lines === undefined || result.lines.length === 0) {
+          problems.push(
+            `${ruleLabel}:${ruleHeading + 1} "#### ${label}" has no worked brief in a fenced block`
+          );
+          continue;
+        }
+        if (result.lines.length >= 10) {
+          problems.push(
+            `${ruleLabel}:${ruleHeading + 1} "#### ${label}" worked brief is ${result.lines.length} lines — keep it under ten lines`
+          );
+        }
+      }
+      if (same.lines !== undefined && different.lines !== undefined) {
+        const filesIn = (brief: string[]): Set<string> =>
+          new Set(
+            (brief.join('\n').match(/[A-Za-z0-9_./-]+\.(?:tsx?|json|md|css)/g) ?? []).map((file) => file.replace(/^`|`$/g, ''))
+          );
+        const sameFiles = filesIn(same.lines);
+        const shared = [...filesIn(different.lines)].filter((file) => sameFiles.has(file));
+        if (shared.length === 0) {
+          problems.push(
+            `${ruleLabel}:${ruleHeading + 1} worked brief pair shares no file path — the different-shape brief must ask a different question about the same files`
+          );
+        }
+        if (/findings page/i.test(different.lines.join('\n'))) {
+          problems.push(
+            `${ruleLabel}:${ruleHeading + 1} "#### Different shape" worked brief still asks for a findings page — it must ask a different question`
+          );
+        }
+      }
     }
   }
 
@@ -177,7 +232,8 @@ export function checkBriefVariety(options: BriefVarietyOptions): BriefVarietyRes
   }
 
   const summary =
-    `[verify:brief-variety] PASS — ${ruleLabel} holds "Vary what briefs ask for" before the AR: and WO: reply shapes, ` +
+    `[verify:brief-variety] PASS — ${ruleLabel} holds "Vary what briefs ask for" before the AR: and WO: reply shapes ` +
+    `with a worked same-shape / different-shape brief pair under ten lines each, ` +
     `${mapLabel} points to it before §1, and ${joggerLabel} names it on the standing memory.`;
   return { problems, summary };
 }
