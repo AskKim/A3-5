@@ -288,3 +288,60 @@ change.
 **Readiness anchor (unchanged).** `TAG_READINESS_2026-12-14.md:28-29` defines the bar; `:370-371`
 states: `**The phone, Safari and Firefox are not covered by either walk.** Every figure on this page
 is Chromium at two widths.` This note does not alter that page, the bar, or any proven row.
+
+### Independent check — 2026-12-16
+
+Fresh-eyes read on fresh `origin/main` `9d5f06700`, read-only; no claim, option, code, test or
+verdict changed.
+
+- **Matches — stylesheet (`src/index.css`):** `@import "tailwindcss" source(none);` is `:1`. The
+  quoted light tokens are at `:72-78` in `:root` (`:71-105`); the quoted dark tokens are at
+  `:108-113`, `:118-119` in `.dark` (`:107-128`); the cited ranges `72-80` and `107-119` cover the
+  quoted token lines. Base canvas/ink is `:130-133` (`html, body` starts `:130`; `:134` is
+  `font-family`). The `dark` toggle is `src/hooks/workspaceStore/useWorkspaceShellEffects.ts:158-162`
+  inside the effect `:155-163`, with no `color-scheme` there or in `.dark`. Select rules: border
+  override `:253-259`, forced-colors block `:279-286` (`border-color: ButtonText` at `:285`), phone
+  font-size `:375-382` (`font-size: max(16px, 1em)` at `:381`). Print block `:755-765` holds the
+  only `color-scheme` in the file (`:761`). No `appearance` declaration, no `select`/`option`
+  color/background rule, and no `option` element rule (the two hits at `:475` and `:501` are
+  `[role='option']`). `src/index.css` is the only CSS file in `src/`.
+- **Matches — compiled CSS and markup:** `dist/assets/index-Dm90Ygw-.css` contains the quoted
+  preflight rule and utility rules; its only `color-scheme` is the print rule. All quoted `<select>`
+  class strings match at `PlatformSpeciesSelector.tsx:57-65` (`:64`),
+  `ActiveSpeciesSwitcher.tsx:76-89` (`:88`), `ExportersSection.tsx:140-145` (`:144`) and
+  `:166-173` (`:172`), `HerdScreen.tsx:1339-1345` (`:1344`), `:1354-1362` (`:1361`), `:1367-1373`
+  (`:1372`) and `:1426-1432` (`:1431`). `rg -o "<select"` counts 150 over `src/components`,
+  `src/App.tsx` and `src/features`; all 351 `<option` tags have no `className` or `style`.
+- **Matches — viewport meta and dependencies:** `index.html` comment `:11-16`, meta `:17-20`, key
+  on `:19`. `index.html` SHA-256 `ad0d834c…705b83` matches `src/domain/bootEntryLocks.ts:26`; the
+  lock test is `src/domain/__tests__/modularLayerArchitecture.test.ts:189-203`.
+  `scripts/verify-boot-shims.ts:49` lists `src/hooks/useKeyboardInset.ts`; `package.json:25` is
+  `relock:boot`; `src/App.tsx:120-122` mounts the hook; hook comment
+  `src/hooks/useKeyboardInset.ts:11-16`, `docs/knowledge/02-frontend.md:136-139`,
+  `src/hooks/README.md:11`, `docs/agent/findings/ADD_ANIMAL_TAB_ORDER_2026-12-15.md:25,202` match.
+  `interactive-widget` appears in no test or script under `src/`, `scripts/` or `.github/`; the hook
+  tests (`src/hooks/__tests__/useKeyboardInset.test.ts`, `startupAndShellResiduals.test.ts`,
+  `utilsFeaturesAppResiduals.test.tsx`) do not read or assert the meta tag.
+  `TAG_READINESS_2026-12-14.md:28-29` and `:370-371` quote matches.
+- **Matches — unchanged files:** `git diff --stat edfd16a38..d72d4b8f9` is empty for
+  `src/index.css`, `index.html` and every cited component and hook; the same is still empty to
+  `origin/main` `9d5f06700`.
+- **Matches — screenshots (spot-check):** opened pairs 02, 04, 05, 07, 08 and 09 in
+  `docs/screenshots/browser-engines-firefox-webkit-2026-12-16/` (18 PNGs present). WebKit shows
+  pale native select boxes with faint light text (`Source Platform`, `Export Species Scope`,
+  `Pedigree Depth`, Herd Status `Active` and the weight-unit select, Profile Species `Rabbit`, and
+  the species switcher); Firefox shows the same controls dark with light text. Row 07's weight-unit
+  value reads `lbs / oz`; the table shortens it to `lbs`. Non-select WebKit screens named in the
+  note keep the dark theme.
+- **Mismatches (minor, not fixed):**
+  1. Compiled stylesheet wording: `appearance: none` is absent from `src/index.css`, but the
+     compiled `dist/assets/index-Dm90Ygw-.css` does contain `appearance:none` on
+     `::-webkit-search-cancel-button` and `::-webkit-search-decoration` (from
+     `src/components/SearchableParentPicker.tsx:215`), and Tailwind preflight sets
+     `appearance:button` on `button` and `::file-selector-button`. No `select` rule sets
+     `appearance`, so the note's conclusion about selects still holds.
+  2. Table row 04: the named selects (`Export Species Scope`; `Pedigree Depth`) are visible in
+     `webkit-04-own-csv-receipt.png` but are outside the visible crop of
+     `firefox-04-own-csv-receipt.png` (that file shows `Source Platform` and `Default Species`
+     dark); `firefox-05-calendar-review.png` shows `Export Species Scope` dark behind the modal,
+     so the Firefox claim holds from the 05 pair.
