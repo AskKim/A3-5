@@ -153,16 +153,22 @@ Ages are from 2026-12-16 15:03 UTC.
 
 **All four options are Kim's choice. Nothing here was done.**
 
+**Two unique-work branches must stay untouched under every option:**
+`failed-1797174786868-2df7169` (hands-off list gate, not on main) and
+`failed-1797425408934-022acf1` (lesson 8 recovery-keys decision row).
+
 | Option | What it does | Risks | What would need to be true |
 | --- | --- | --- | --- |
 | **1. Keep as is** | Keep all 349 branches and let the pile grow. | Zero risk of losing work. The pile grows (349 today, 342 earlier the same day) and more branches slow branch listings and remote reads. | No change needed. |
-| **2. Delete merged ones only** | Delete the 281 branches whose tip is an ancestor of `origin/main` (and, only after review, the 6 patch-equivalent merge-only ones). Keep the 62 unique-work branches. | Deletion is not reversible without a reflog or GitHub recovery, and a misclassified branch could lose unlanded work. Unique work must be excluded. | Fresh fetch and dry-run list at the moment of deletion; each deleted branch checked with `git merge-base --is-ancestor <tip> origin/main` (or a reviewed `git cherry` list with 0 `+` lines); the 62 unique branches stay; `main`, `release`, `backup/*` and other prefixes untouched; the "never delete a `failed-*`" rule updated to allow this. The existing cleanup workflow already does this shape on manual dispatch. |
-| **3. Delete all `failed-*` older than N days** | Delete by committer age, e.g. N = 3 or 7 days, regardless of unique work. | Loses the 2 branches with no superseding evidence (hands-off gate at 2d 23h; recovery-keys decision row at 0d 2h) and any older branch whose work was not spotted. SHA-only history may become unreachable. | Kim accepts losing unlanded work, or the unique commits are first copied to an archive/tag; N chosen from a fresh fetch; age rule and cleanup workflow/rule text changed; a unique-work pass (`git cherry`) before deletion of any branch. |
+| **2. Delete merged ones only** | Delete the 281 branches whose tip is an ancestor of `origin/main` (and, only after review, the 6 patch-equivalent merge-only ones). Keep all 62 unique-work branches, including the two named above. | Deletion is not reversible without a reflog or GitHub recovery, and a misclassified branch could lose unlanded work. Unique work must be excluded. | Fresh fetch and dry-run list at the moment of deletion; each deleted branch checked with `git merge-base --is-ancestor <tip> origin/main` (or a reviewed `git cherry` list with 0 `+` lines); the 62 unique branches stay, and `failed-1797174786868-2df7169` and `failed-1797425408934-022acf1` stay untouched; `main`, `release`, `backup/*` and other prefixes untouched; the "never delete a `failed-*`" rule updated to allow this. The existing cleanup workflow already does this shape on manual dispatch. |
+| **3. Delete all `failed-*` older than N days** | Delete by committer age, e.g. N = 3 or 7 days, regardless of unique work. | Loses the 62 unique-work branches and the 6 patch-equivalent merge-only ones, including the two branches with no superseding evidence: `failed-1797174786868-2df7169` (hands-off list gate, not on main, 2d 23h old) and `failed-1797425408934-022acf1` (lesson 8 recovery-keys decision row, 0d 2h old), plus any other branch whose work was not spotted. They stay untouched. SHA-only history may become unreachable. | Kim accepts losing unlanded work, or the unique commits are first copied to an archive/tag; N chosen from a fresh fetch; age rule and cleanup workflow/rule text changed; a unique-work pass (`git cherry`) before deletion of any branch; the 62 unique-work branches and 6 merge-only ones excluded. |
 | **4. Change the queue so it cleans up failed attempts** | Change `scripts/merge-train.ts` (and its workflow/tests) to delete or archive failed branches after N days, or when the same commit lands under another queue id. | Code and rule change; a race with another chat still relanding from a failed branch; accidental loss of unique work; tests and gates must be updated and proved. | Kim sets the retention rule; `LANDING.md`, `START_FAST.md`, `START_AS_A_NEW_ASSISTANT.md` and `team/README.md` rule text updated; merge-train deletes only branches proved merged (or archived first); `mergeTrain.test.ts` extended; the change lands through the Merge Train itself. |
 
 **Recommendation (for Kim to accept or change):** start with **option 2** — one fresh dry-run, then
 delete only branches proved fully merged into the current `origin/main` — and keep the 62 unique
-branches, especially the 2 with no superseding evidence. Then use **option 4** so future failed
+branches, especially `failed-1797174786868-2df7169` (hands-off list gate, not on main) and
+`failed-1797425408934-022acf1` (lesson 8 recovery-keys decision row), which stay untouched. Then
+use **option 4** so future failed
 attempts whose commits are already on main are cleaned up automatically after a short grace period,
 which stops the pile growing without touching unique work. Do not use option 3 unless the unique
 commits are archived first.
