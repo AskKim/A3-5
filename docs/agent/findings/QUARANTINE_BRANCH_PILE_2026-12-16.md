@@ -8,12 +8,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 **Decision (Kim, 2026-12-16).** Kim chose **option 2**: delete the merged ones only, and keep the
-unique-work and merge-only branches. She also asked for the automatic cleanup, so the scheduled
-cleanup workflow now deletes only a `failed-*` branch whose tip is proved fully merged into current
-`origin/main` and keeps all others. The owner-register row `decision-quarantine-branch-pile` is
-closed and removed from the open queue as its format requires. The facts and option table below are
-the 15:03 UTC snapshot that led to the choice, kept as written. At that time no branch was deleted,
-renamed or pruned, and no cleanup workflow was run.
+unique-work branches. She also asked for the automatic cleanup. Later on 2026-12-16 she refined the
+rule: delete a `failed-*` branch when all its changes are already on current `origin/main`,
+including a branch whose changes reached main in another form (a patch-equivalent or merge-only
+branch whose `git cherry` shows no `+` line); keep any branch with a `+` line, any change not on
+main, any fetch or ref error, the two named branches, and branches inside the grace period. The
+owner-register row `decision-quarantine-branch-pile` is closed and removed from the open queue as
+its format requires. The facts and option table below are the 15:03 UTC snapshot that led to the
+choice, kept as written. At that time no branch was deleted, renamed or pruned, and no cleanup
+workflow was run.
 
 **Looked at:** 2026-12-16 15:03 UTC (09:03 CST), right after
 `git fetch origin 'refs/heads/*:refs/remotes/origin/*' --prune`. `origin/main` was at
@@ -155,12 +158,19 @@ Ages are from 2026-12-16 15:03 UTC.
   `docs/agent/team/README.md`) said never delete a `failed-*` branch; choosing any delete option
   below meant changing that rule in the same decision.
 
-  **Update after Kim's 2026-12-16 decision (option 2):** the same workflow now runs on a schedule and
-  by manual dispatch, fetches fresh `origin/main` and each branch, deletes only a `failed-*` branch
-  whose tip is proved an ancestor of current `origin/main` and whose `git cherry` shows no unlanded
-  patch, always keeps `failed-1797174786868-2df7169` and `failed-1797425408934-022acf1`, keeps all
-  unique-work and merge-only branches, touches no other prefix, and updates one rolling issue with
-  the kept-unmerged list. The rule pages now say that too.
+  **Update after Kim's 2026-12-16 decision (option 2) and refinement:** the same workflow now runs
+  on a schedule and by manual dispatch, fetches fresh `origin/main` and each branch, and deletes a
+  `failed-*` branch only when all its changes are already on current `origin/main`: `git cherry`
+  shows zero `+` lines (an ancestor, a patch-equivalent, or a merge-only branch whose content is on
+  main) and the branch is older than the grace period. The deletion uses `--force-with-lease` for
+  the checked tip. It always keeps `failed-1797174786868-2df7169` and
+  `failed-1797425408934-022acf1`, keeps every branch with a `+` line or any fetch/ref/cherry/push
+  error, touches no other prefix, and updates one rolling issue with the kept-unmerged list. The
+  rule pages now say that too. The first real cleanup run (`49867469995`, 2026-12-16T18:06:46Z)
+  deleted 294 merged branches and kept 72 unmerged branches; the kept list is on issue #44. After
+  the refinement the six merge-only branches above were rechecked on fresh main: all six still
+  existed, none was an ancestor, and each had zero `+` lines in `git cherry`, so all their changes
+  were already on main and the updated rule deletes them on its next real run.
 
 ### Options for Kim
 

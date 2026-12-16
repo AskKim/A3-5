@@ -36,7 +36,7 @@ These files live in the repo on purpose. An assistant's own notes are private to
 - `main` has one writer, the merge-train bot. The GitHub Merge button does not work here. Land with `npm run land`, one branch at a time.
 
 - Judge a landing by ancestry and by the absence of a `failed-*` branch, never by your commit id matching.
-- A `failed-*` branch is kept until the cleanup workflow proves its tip fully merged into current `origin/main`; all unmerged branches, including the two named ones, stay. The cleanup workflow writes one rolling issue with the kept-unmerged list.
+- A `failed-*` branch is kept until the cleanup workflow proves all its changes are already on current `origin/main` (an ancestor, a patch-equivalent or a merge-only branch whose `git cherry` shows no `+` line). Any branch with a `+` line, a fetch or ref error, the two named ones or a recent one stays. The cleanup workflow writes one rolling issue with the kept-unmerged list.
 
 - The live repo is `AskKim/Pedigree`. Agents are read-only there, and live deploy is manual.
 

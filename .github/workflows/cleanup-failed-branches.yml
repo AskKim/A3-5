@@ -2,13 +2,15 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # PART 1 — FOR HUMANS: Scheduled and manual cleanup of Merge Train (`failed-*`) quarantine branches.
-#   A branch is deleted ONLY when its tip is proved fully merged into the current `origin/main`
-#   (fresh fetch, ancestor check, and no unlanded patch in `git cherry`) and it is older than the
-#   grace period. Unmerged branches, the two named protected branches and every other prefix stay.
-#   Each run reports a short summary and updates one rolling GitHub issue with the unmerged list.
+#   A branch is deleted ONLY when all its changes are already on the current `origin/main` (fresh
+#   fetch and `git cherry` shows zero `+` lines: its tip may be an ancestor, a patch-equivalent, or a
+#   merge-only branch whose content is on main) and it is older than the grace period. Any branch
+#   with a `+` line, any fetch or ref error, the two named protected branches and every other prefix
+#   stay. Each run reports a short summary and updates one rolling GitHub issue with the unmerged
+#   list.
 # PART 2 — FOR AI / DEVELOPERS: Runs `scripts/cleanup-failed-branches.ts` on a schedule and by
 #   manual dispatch. Scheduled runs perform the cleanup (`dry_run=false`); manual dispatch defaults
-#   to a preview (`dry_run=true`). Needs `contents: write` to delete a proved-merged branch and
+#   to a preview (`dry_run=true`). Needs `contents: write` to delete a proved-landed branch and
 #   `issues: write` to update the one rolling issue. Uses `github.event.repository.default_branch`.
 
 name: Cleanup Failed Queue Branches
