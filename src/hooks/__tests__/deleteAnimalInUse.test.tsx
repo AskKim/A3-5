@@ -558,6 +558,28 @@ describe('DEF-DEL-STUB check: delete-stub-not-incomplete', () => {
 });
 
 describe('DEF-DEL-INUSE check: delete-confirm-copy', () => {
+  it('tells the truth: the record moves to Archived and its details are cleared, never permanent', () => {
+    render(
+      <DeleteAnimalDialog
+        animalName="Bramble"
+        usage={countAnimalUsage(usedSireSnapshot(), 's1')}
+        onKeep={() => undefined}
+        onArchive={() => undefined}
+        onDeleteAnyway={() => undefined}
+      />
+    );
+
+    const buttons = screen.getAllByRole('button');
+    fireEvent.click(buttons[buttons.length - 1]);
+
+    const confirm = screen.getByRole('alert').textContent ?? '';
+    expect(confirm).not.toMatch(/for good/i);
+    expect(confirm).not.toMatch(/permanent/i);
+    expect(confirm).toContain('moves Bramble to Archived');
+    expect(confirm).toContain('clears its details');
+    expect(confirm).toContain('Restore to Active Herd');
+  });
+
   it('names what the marker keeps and what the delete loses', () => {
     render(
       <DeleteAnimalDialog

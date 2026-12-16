@@ -16,7 +16,7 @@ The short version of what is already settled, so it is not argued twice.
 
 - Deleting an animal that is in use shows the counts first, and offers keep or archive before delete.
 
-- A backup is a copy, not a promise. Keepers are told deletions are permanent.
+- A backup is a copy, not a promise. Keepers are told what a delete really does: the record moves to Archived and can be brought back to Active, but its details are cleared.
 
 - A messy file is read by a small reader, and one shared screen lets the keeper fix what could not be read. That screen can never be switched off with a module.
 

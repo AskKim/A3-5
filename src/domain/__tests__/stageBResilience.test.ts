@@ -201,6 +201,8 @@ describe('Stage B pure domain features (IMP-023)', () => {
 
       expect(inspection.replaceImpact).toEqual({
         currentAnimalCount: 2,
+        currentActiveAnimalCount: 2,
+        currentArchivedAnimalCount: 0,
         currentPhotoCount: 0,
         netAnimalDelta: 1,
         currentAnimalsNotInIncoming: 1,
