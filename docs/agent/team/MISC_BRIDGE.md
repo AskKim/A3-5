@@ -56,10 +56,10 @@ it. It does not treat a staged file as tested.
 - `AskKim/pedigree-private` — the private shelf for Kim's own records, real herd files and
   keeper-supplied backups; in is free, out is her word.
 
-### Tracked build cache
+### Build cache
 
-`tsconfig.tsbuildinfo` is TypeScript build debris and should not be tracked at all; it still holds
-three stale path strings from the removed reader and is left untouched for the owner to call.
+Build caches are not tracked: `tsconfig.tsbuildinfo` is TypeScript build debris, ignored in
+`.gitignore` and kept only on disk as a local cache; nobody re-adds a build cache to git.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -98,8 +98,9 @@ three stale path strings from the removed reader and is left untouched for the o
 - `AskKim/pedigree-private` — private shelf for Kim's records, real herd files and keeper-supplied
   backups.
 
-### Tracked build cache
+### Build cache
 
-The tracked `tsconfig.tsbuildinfo` is TypeScript incremental-build debris and should not be tracked
-at all; it still holds the three stale path strings from the removed reader (`evansPedigreeImporter`
-once, `pedigreeImportRouting` twice) and is left untouched for the owner to call.
+Build caches are not tracked. `tsconfig.tsbuildinfo` is ignored in `.gitignore` and remains only as
+a local TypeScript incremental-build cache on disk; it still holds the three stale path strings from
+the removed reader (`evansPedigreeImporter` once, `pedigreeImportRouting` twice), but it is not a
+tracked source or artefact. Nobody re-adds a build cache to git.
