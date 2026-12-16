@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 06:29 CST — bo
+
+- Did: Fixed MESSY-2 from docs/agent/findings/MESSY_DATA_2026-12-16.md on branch fix/messy-2-filename-species-2026-12-16: detectSpeciesFromText no longer reads the file name (duplicate-tags.csv no longer matches Cat inside duplicate), so duplicate-tags.csv imports as Rabbit with Doe/Buck labels, keeps both DUP-7 animals and the shared-tag warning; red-first test importMessyFiles.test.ts > MESSY-2 a filename containing cat does not set the species failed with Cat then passed; findings updated with old and new, browser check at 390x844 on built preview commit 68b4e157 and two screenshots.
+- Ref: Commits 68b4e1574 (fix and test) and 7c479548c (findings and screenshots) on branch fix/messy-2-filename-species-2026-12-16; no prompt, scorecard, deploy, budget, ceiling, keep-off or AskKim/Pedigree file changed.
+- Do not repeat: origin/main is red at d7b3cb9ba (Test, Typecheck & Build), so this branch waits for a green main tip before landing through the Merge Train; MESSY-3 to MESSY-6 stay open as recorded.
+
 ### 2026-12-16 04:28 CST — bo
 
 - Did: Idle-work job 17 (docs only): wrote docs/agent/state/repeat-questions-2026-12-16.md with ten real repeat questions from the ask files, wire and state/findings pages, each with its answering file and heading in the asker's words — nine were answered already and got only a link or pointer (docs/agent/team/wake/README.md, docs/agent/team/WIRE_HOWTO.md, docs/agent/rules/MEASURING.md, docs/agent/rules/MODULE_FIELD_HOMES.md, docs/agent/state/MODULE_KEEP_OFF.md, plus the job 12 roster wording, job 8 slow-save and job 19 ARBA badge questions answered by later fix pages), and one added a dated answer paragraph to docs/agent/rules/MEASURING.md (no hidden-module cut for audit room; the dev-only weight named in that ask is not a target). AGENTS.md §1 now has a Repeat Questions bullet linking the page and the standing answer files, with matching prose trims so AGENTS.md stays under its size-check line; npm run regen:agent-config updated the size tables; docs/README row added; IDLE_WORK job 17 marked done with its proof line. Docs only: no code, test, screen copy, scorecard, deploy, budget, ceiling, keep-off list, AskKim/Pedigree or master-prompt change; no ceiling raised.
