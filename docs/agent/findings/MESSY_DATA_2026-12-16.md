@@ -288,7 +288,7 @@ fix (20/20; 73/73 across 6 focused test files). Browser walk at 390 × 844 and 1
 [`05-number-as-word-after-390.png`](../state/messy-data-2026-12-16/05-number-as-word-after-390.png),
 [`05-number-as-word-herd-390.png`](../state/messy-data-2026-12-16/05-number-as-word-herd-390.png).
 
-#### MESSY-6 — An impossible calendar date is called "date window left out" — Fixed in `93e65e2e6`
+#### MESSY-6 — An impossible calendar date is called "date window left out" — Fixed in `f126c708f`
 
 **Input file attached:** [`calendar-defects.ics`](../../fixtures/import-samples/messy-2026-12-16/calendar-defects.ics),
 UID `cal-bad-date`, `SUMMARY:Bred - Firestorm x Tansy`,
@@ -303,15 +303,34 @@ is at least honest that one entry was left out, but it names the wrong reason, s
 widens the dates sees nothing change and gets no clue that the date itself could not be read. Low
 severity compared with the silent drops above because nothing was written.
 
-**New (fixed, commit `93e65e2e6`).** Invalid non-empty dates are counted separately from the date
-window and named in plain words: the review of `calendar-defects.ics` now reads `The date window
-left out no entries. 1 entry has a date that could not be read. It was left out.` The dialog
-subtracts unreadable dates from the window count with `countCalendarImportEventsWithUnreadableDate`,
-while a truly outside or missing date keeps the date-window sentence. `resolveCalendarImportPlan`
-also skips an unreadable date with `The date in this entry could not be read, so there is no bred
-date to save.` The red-first test is `calendarImportModal.render.test.tsx` > `MESSY-6 names an
-impossible calendar date as a date that could not be read`; it failed on unmodified main with
-`expected ... not to contain 'The date window left out 1 entry.'` and passes after the fix.
+**New (fixed, commit `f126c708f`, after `93e65e2e6`).** Commit `93e65e2e6` first stopped
+calling the impossible date left out by the date window, but it still dropped the row and said
+`It was left out.` An unreadable date is now a skipped row with the plain reason
+`This calendar entry has a date that could not be read, so there is nothing to save.` It is listed
+in the review and the skipped list, and it is not counted as left out by the date window; real
+out-of-window entries still count. `matchCalendarEvents` and `resolveCalendarImportPlan` in
+`src/domain/calendarImportMatching.ts` and `src/domain/calendarImportApply.ts` carry
+`skipKind: 'unreadable-date'` and the shared reason, `countCalendarImportEventsLeftOut` excludes
+unreadable dates, and `CalendarImportModal` counts the skip kind. On `calendar-defects.ics` with
+the Rabbit sample herd the review now reads
+`6 entries in calendar-defects.ics · 3 matched · 3 ready · 3 skipped` and
+`The date window left out no entries.`, and the skipped list names
+`Skipped Bred - Firestorm x Tansy — This calendar entry has a date that could not be read, so there
+is nothing to save.` Red-first tests
+`src/domain/__tests__/calendarImportMessy6.test.ts` and
+`src/components/__tests__/calendarImportMessy6.render.test.tsx` failed on unmodified main (the
+review still showed `5 entries ... 2 skipped` and `The date window left out 1 entry.`, and the
+left-out count was 2 instead of 1) and pass after the fix. Existing MESSY-3 counts and the
+`93e65e2e6` MESSY-6 modal test in `calendarImportModal.render.test.tsx` were updated to the fixed
+review behaviour; no test was deleted or weakened. The MESSY-4 timed entry remains `2026-12-22`
+with its six chores. State page:
+[`../state/messy-6-impossible-calendar-date-2026-12-16.md`](../state/messy-6-impossible-calendar-date-2026-12-16.md).
+Browser check on the fixed build at 390 × 844 and 1280 × 900 showed the counts, the
+`2026-12-32` row with its reason, and the skipped list; screenshots:
+[`messy-6-review-counts-390.png`](../state/messy-6-impossible-calendar-date-2026-12-16/messy-6-review-counts-390.png),
+[`messy-6-bad-date-row-390.png`](../state/messy-6-impossible-calendar-date-2026-12-16/messy-6-bad-date-row-390.png),
+[`messy-6-skipped-list-390.png`](../state/messy-6-impossible-calendar-date-2026-12-16/messy-6-skipped-list-390.png),
+[`messy-6-review-counts-1280.png`](../state/messy-6-impossible-calendar-date-2026-12-16/messy-6-review-counts-1280.png).
 
 ### Wording notes that are already on record (not re-filed)
 
@@ -413,7 +432,7 @@ no SUMMARY (`cal-no-summary`), and unclosed (`cal-unclosed`).
 | MESSY-3 (fixed in `091aee692`) | `calendar-defects.ics` UIDs `cal-no-summary`, `cal-unclosed` | Old: `parseIcsEvents` only pushed an event inside `flush()` when `title` was non-empty, and only called `flush()` on `END:VEVENT`. No SUMMARY meant no push; no `END:VEVENT` meant the event was never flushed at EOF. The dialog built its rows from `parseIcsEvents`, so those entries were not in `sourceEvents`, were absent from `rows.length`/`leftOutCount`, and `Show every calendar entry` had nothing to show for them. Fixed: `parseIcsEntries` keeps untitled VEVENTs as `untitled` entries and flushes an unclosed VEVENT at the next `BEGIN:VEVENT` or end of file; the modal maps an untitled entry to a skipped row with `skipReason`, `matchCalendarEvents` gives it `skipKind: 'missing-title'`, and `resolveCalendarImportPlan` uses `This calendar entry has no title, so there is nothing to save.` `parseIcsEvents` still returns only titled events. | `src/features/ics-calendar/icsReader.ts` (`parseIcsEntries`, `parseIcsEvents`, `flush`); `src/domain/calendarImportMatching.ts` (`matchCalendarEvents`, `CalendarImportEventInput.skipReason`); `src/domain/calendarImportApply.ts` (`resolveCalendarImportPlan`); `src/components/CalendarImportModal.tsx` (`eventsFromIcs`, `rows`, `leftOutCount`, `rowLabel`) |
 | MESSY-4 (fixed in `7a9b9cde9`) | `calendar-defects.ics` UID `cal-timed-match`, `DTSTART:20261222T143000Z` | Old: `normalizeIcsDate` returned `startIso = 2026-12-22T14:30:00Z`, and `matchCalendarEvents` passed the timestamp to `resolveCalendarImportPlan`; `bredDateIso` became the timestamp and `addDaysIso` returned `''`, so the due date and all chores were lost. Fixed: `calendarImportDayIso` reads a zoned date-time in the keeper's own timezone and keeps a floating date-time's written day; `matchCalendarEvents` stores that day and `resolveCalendarImportPlan` uses it for `entryDateIso`, `bredDateIso` (including `Due` entries worked back) and the generated chore dates, giving due date `2027-01-22` and 6 chores. | `src/features/ics-calendar/icsReader.ts` (`normalizeIcsDate`); `src/domain/calendarImportMatching.ts` (`calendarImportDayIso`, `isCalendarImportDateInWindow`, `matchCalendarEvents`); `src/domain/calendarImportApply.ts` (`resolveCalendarImportPlan`); `src/domain/models/helpers.ts` (`addDaysIso`); `src/components/CalendarImportModal.tsx` (`taskPlans`); `src/domain/taskMaster.ts` (`generateCascadedTasksForBreeding`) |
 | MESSY-5 (fixed in `8d7e279a4`) | `number-as-word.csv` `Sex=3` | Old: the CSV importer passes the raw sex cell through `normalizeSexLoose`; its male/female regexes do not match `3`, so it returns the `Unknown` fallback, and the CSV warning path had no branch for an unrecognised sex string. Fixed: `csvPedigreeImporter.ts` counts non-empty Sex cells that normalize to `Unknown` (except an explicit `Unknown`), keeps the animal as `Unknown`, and pushes `In "<file>", 1 sex value could not be read and was saved as Unknown.` (plural `N sex values ... were`); review and toast show the sentence; receipt unchanged. | `src/domain/importers/csvPedigreeImporter.ts` (row sex read / warnings); `src/domain/importers/pedigreeImportEngine.ts` (`normalizeSexLoose`) |
-| MESSY-6 (fixed in `93e65e2e6`) | `calendar-defects.ics` UID `cal-bad-date`, `DTSTART;VALUE=DATE:20261232` | Old: `normalizeIcsDate` returned `2026-12-32`, `isCalendarImportDateInWindow` rejected it, and the dialog called it `The date window left out 1 entry.` Fixed: `isCalendarImportDateUnreadable` and `countCalendarImportEventsWithUnreadableDate` count a non-empty impossible date apart from the window; the dialog says `The date window left out no entries. 1 entry has a date that could not be read. It was left out.`, and `resolveCalendarImportPlan` skips an unreadable date with `The date in this entry could not be read, so there is no bred date to save.` | `src/features/ics-calendar/icsReader.ts` (`normalizeIcsDate`); `src/domain/calendarImportMatching.ts` (`parseIsoDateParts`, `calendarImportDayIso`, `isCalendarImportDateUnreadable`, `countCalendarImportEventsWithUnreadableDate`, `isCalendarImportDateInWindow`); `src/domain/calendarImportApply.ts` (`resolveCalendarImportPlan`); `src/components/CalendarImportModal.tsx` (`leftOutMessage`) |
+| MESSY-6 (fixed in `f126c708f`) | `calendar-defects.ics` UID `cal-bad-date`, `DTSTART;VALUE=DATE:20261232` | Old: `normalizeIcsDate` returned `2026-12-32`, `isCalendarImportDateInWindow` rejected it, and the dialog called it `The date window left out 1 entry.` Commit `93e65e2e6` stopped calling it outside the window but still dropped the row; final fix `f126c708f`: `isCalendarImportDateUnreadable` classifies a non-empty impossible date, `countCalendarImportEventsLeftOut` excludes it, `matchCalendarEvents` keeps it as `status: 'unparsed'` with `skipKind: 'unreadable-date'`, `resolveCalendarImportPlan` skips it with `This calendar entry has a date that could not be read, so there is nothing to save.`, and the dialog lists it as a skipped row. | `src/features/ics-calendar/icsReader.ts` (`normalizeIcsDate`); `src/domain/calendarImportMatching.ts` (`parseIsoDateParts`, `calendarImportDayIso`, `isCalendarImportDateUnreadable`, `CALENDAR_IMPORT_UNREADABLE_DATE_REASON`, `countCalendarImportEventsLeftOut`, `matchCalendarEvents`); `src/domain/calendarImportApply.ts` (`resolveCalendarImportPlan`); `src/components/CalendarImportModal.tsx` (`leftOutMessage`, `counts.unreadableDate`) |
 
 ### Existing coverage checked, not repeated as new defects
 

@@ -27,6 +27,7 @@
 import type { Animal, BreedingStatus, SpeciesProfile } from './models';
 import { addDaysIso, resolveSpeciesProfile } from './models';
 import {
+  CALENDAR_IMPORT_UNREADABLE_DATE_REASON,
   calendarImportDayIso,
   calendarTitleBreedingStatus,
   isCalendarImportDateInWindow,
@@ -138,7 +139,7 @@ export function resolveCalendarImportPlan(params: {
       plan.skipped.push({ eventId: row.eventId, summary: row.summary, reason });
 
     if (isCalendarImportDateUnreadable(row.dateIso)) {
-      skip('The date in this entry could not be read, so there is no bred date to save.');
+      skip(CALENDAR_IMPORT_UNREADABLE_DATE_REASON);
       continue;
     }
     const entryDateIso = calendarImportDayIso(row.dateIso);

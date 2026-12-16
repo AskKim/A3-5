@@ -492,17 +492,19 @@ describe('CalendarImportModal', () => {
     });
     await waitFor(() => expect(document.body.textContent).toContain('calendar-defects.ics'));
     const text = document.body.textContent || '';
-    expect(text).toContain('5 entries in calendar-defects.ics · 3 matched · 3 ready · 2 skipped');
+    expect(text).toContain('6 entries in calendar-defects.ics · 3 matched · 3 ready · 3 skipped');
     expect(text).toContain('The date window left out no entries.');
-    expect(text).toContain('1 entry has a date that could not be read.');
-    expect(text).toContain('It was left out.');
     expect(text).toContain('Bred - Firestorm x Tansy');
     expect(text).toContain('2026-12-24');
     fireEvent.click(screen.getByLabelText(/Show every calendar entry/));
-    expect(document.querySelectorAll('[aria-label^="Decision for"]').length).toBe(5);
+    expect(document.querySelectorAll('[aria-label^="Decision for"]').length).toBe(6);
     expect(document.body.textContent).toContain('Entry with no title');
     expect(document.body.textContent).toContain('This calendar entry has no title, so there is nothing to save.');
+    expect(document.body.textContent).toContain(
+      'This calendar entry has a date that could not be read, so there is nothing to save.'
+    );
     expect(document.body.textContent).toContain('Skipped Entry with no title');
+    expect(document.body.textContent).toContain('Skipped Bred - Firestorm x Tansy — This calendar entry has a date that could not be read, so there is nothing to save.');
   });
 
   it('MESSY-6 names an impossible calendar date as a date that could not be read', async () => {
@@ -536,7 +538,9 @@ describe('CalendarImportModal', () => {
     const text = document.body.textContent || '';
     expect(text).not.toContain('The date window left out 1 entry.');
     expect(text).toContain('The date window left out no entries.');
-    expect(text).toContain('1 entry has a date that could not be read.');
-    expect(text).toContain('It was left out.');
+    expect(text).toContain('6 entries in calendar-defects.ics · 3 matched · 3 ready · 3 skipped');
+    expect(text).toContain(
+      'Skipped Bred - Firestorm x Tansy — This calendar entry has a date that could not be read, so there is nothing to save.'
+    );
   });
 });
