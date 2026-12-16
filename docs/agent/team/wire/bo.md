@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 02:36 CST — bo
+
+- Did: Idle-work job 19 sweep on fresh origin/main fc3e775c1: swept 25 closed items from findings pages, state pages, decision register rows and wire entries whose record gives a changed file or sentence with no failing-then-passing check: 1 keeper-reachable, 6 closed with no check but code handles, 18 proved by a check now; findings docs/agent/findings/DONE_WITHOUT_CHECK_2026-12-16.md, state docs/agent/state/done-without-check-2026-12-16.md; 21 focused Vitest files / 280 tests passed, verify:contrast PASS, verify:gates PASS.
+- Ref: Branch job-19-done-without-check; base origin/main fc3e775c1; no code, copy, gate, ceiling or count changed.
+- Do not repeat: The one keeper-reachable gap is the Pedigree chart badge: decision 2026-12-14-arba-reg-badge-names-the-thing says it reads 15 things to fix in the 3-gen tree and never bare ARBA Reg (15), but PedigreeCanvas.tsx:193 still renders ARBA Reg (15) and no test checks the badge; Bo or Kim to choose fix-with-red-first-test or retire the row; do not redo the 25-item sweep.
+
 ### 2026-12-16 02:03 CST — bo
 
 - Did: Landing idle job 22 on green main 27e64038b: merged fresh origin/main 27e64038b into job-22-one-among-2000 as merge b2cccdaa4, keeping every docs/README.md row and all five bo wire entries newest first, rebuilt docs/agent/team/wire/INDEX.md with npm run wire:index, verify:gates PASS on the merged tree, audit:docs -- --check PASS (4147 files, 69 READMEs, 0 findings); npm run land through the Merge Train.
