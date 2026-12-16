@@ -11,11 +11,11 @@ A Recap is titled `Dev — Recap (YYYY-MM-DD)`, the dates it covers. The word Qu
 
 Keep this template, the newest Recap and the one before it. When a third is written, the oldest goes. First in, first out.
 
-The seven sections below are the whole shape. Do not add an eighth.
+The nine sections below are the whole shape. Do not add a tenth.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-Copy the block below into a new page, fill it in, and keep the seven sections in this order.
+Copy the block below into a new page, fill it in, and keep the nine sections in this order.
 
 ### The title line
 
