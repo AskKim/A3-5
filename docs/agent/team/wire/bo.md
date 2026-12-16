@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 01:17 CST — bo
+
+- Did: did idle job 22 on fresh origin/main 10664298f at 390x844 and 1280x900: seeded a 2,000-animal Rabbit herd from the first 2,000 rows of scratch/bulk-3000.csv through the app importer and fallback record, then found Bulk Rabbit 1500 by tag R-1500, name Bulk Rabbit 1500, tattoo r-1500 and registration REG-B-1500; all four found the right animal as the first row (Viewing 1–1 of 1) in 2 taps plus typing from cold open and 3 taps to the record, at 1.86–2.10 s by eye from browser launch to row on screen (95–162 ms first keystroke to row); keystrokes 16 by name, 6 by tag or tattoo, 10 by registration; tag and tattoo are one stored field (animal.tattoo) so there are two identifier routes plus registration, not three; no-result line No rabbit records match this filter. with Clear Search “zzz-no-such-rabbit”; no pause over half a second (worst 225.5 ms for the 18-keystroke no-match term at 1280, 0 long tasks, 0 frame gaps over 500 ms, widest gap 16.8 ms); no route failed; findings docs/agent/findings/ONE_ANIMAL_AMONG_2000_2026-12-16.md, state docs/agent/state/one-animal-among-2000-2026-12-16.md and 46 fresh screenshots under docs/agent/state/one-animal-among-2000-2026-12-16/; keeper build assets/index-B49vioCb.js sha256 5a1efdd386ad
+- Ref: commit b3692d3b2c on branch job-22-one-among-2000 based on 10664298f; docs, state page, screenshots and wire only; no code, gate, ceiling, count or keeper-facing word changed; the open wording rows decision-herd-search-copy and ONE_THING_TWO_NAMES pair 5 are left as found
+- Do not repeat: do not count tag and tattoo as separate fields or expect three distinct identifier routes; decision-herd-search-copy and ONE_THING_TWO_NAMES pair 5 stay open for Kim; this walk fixed nothing
+
 ### 2026-12-15 14:04 CST — bo
 
 - Did: Synced docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md with origin/main da2251dd4 (merge commit 17cfcfab2) before landing: main commit 248542b6b moved the install tap note in-flow under the header and swapped it in for the bar, so the current-words tap row, risk 2, settled-parts (b) and Part 2 now quote InstallTapNotice.tsx lines 14-19 and 31 (in-flow, no fixed z-[60]), PwaInstallBanner.tsx lines 88-90, 104, 110 and 117, and updated line numbers; no code changed.
