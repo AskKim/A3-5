@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-15
 
 **Chat:** Freebuff, chat folder `76ea3e02d5a6ef96ebe83198`.
-**Branch:** `docs-stale-tag-pages-2026-12-15`, cut from fresh `origin/main` `3fe0308e3`; `origin/main` is merged again before landing.
+**Branch:** `docs-stale-tag-pages-2026-12-15`, cut from fresh `origin/main` `3fe0308e3`; merged fresh `origin/main` `95093e723` before landing (README index conflicts resolved, both new state rows kept).
 **Job:** `DOCS-STALE-TAG-PAGES-1`.
 **Scope:** docs only. No app code, deploy file, workflow, gate script, `prompts/`, ceiling, budget, decision row, findings page or rule wording was touched.
 
@@ -32,10 +32,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 Run on the final tree:
 
-- `npm run audit:docs -- --check` — PASS: 4031 files scanned, 69 README(s), 0 finding(s).
-- `npm run verify:agent-doc-links` — PASS: 1997 Markdown links across 358 files and 216 `#fragment`s resolve.
+- `npm run audit:docs -- --check` — PASS: 4061 files scanned, 69 README(s), 0 finding(s).
+- `npm run verify:agent-doc-links` — PASS: 2004 Markdown links across 359 files and 216 `#fragment`s resolve.
 - `npm run verify:gates` — PASS: every gate in this half is green.
-- `npm run check:doc-claims` — PASS: 1232 sources read; every claimed path, `npm run` name, `?route=` value and page is backed by the tree.
+- `npm run check:doc-claims` — PASS: 1233 sources read; every claimed path, `npm run` name, `?route=` value and page is backed by the tree.
 - `git diff --check` — clean, exit 0.
 
 None of these is a keeper-facing gate, so nothing on screen changes.
@@ -69,4 +69,4 @@ rg '^\| `' docs/agent/state/MODULE_KEEP_OFF.md
 
 ### Landing
 
-Landed through the merge train; the landing commit is named in the AR reply. If `npm run land` could not push, the same commit was queued through the connected GitHub push and the merge train, and the AR reply says so. No deployment path, workflow, gate script, prompt, code, decision row, findings page or existing rule wording was changed.
+Landed through the merge train; the landing commit is named in the AR reply. The first queue attempt conflicted on the two README index rows with `origin/main` `95093e723`; that main tip was merged in, both new state rows were kept, all five checks were rerun green, and the branch was queued again. If `npm run land` could not push, the same commit was queued through the connected GitHub push and the merge train, and the AR reply says so. No deployment path, workflow, gate script, prompt, code, decision row, findings page or existing rule wording was changed.
