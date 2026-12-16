@@ -63,10 +63,14 @@ Idle job 10 was walked at **390 × 844** on the **keeper build** of fresh main `
 - **Checks:** docs-only change; `npm run audit:docs -- --check`, `npm run verify:gates`,
   `npm run verify:agent-doc-links`, `npm run verify:wire-index`, `npm run verify:landing-tree`
   results are recorded in the handoff.
-- **Main:** `origin/main` at `25648a09c` was green (all GitHub check runs `completed` / `success`:
-  CI `49757750510`, Deploy `49757753139`, Guardrails `49757750500`, Preflight `49757750441`,
-  CodeQL `49757750891`). Fresh `git fetch origin main` confirmed `origin/main` stayed at
-  `25648a09c` immediately before queueing.
+- **Main and landing:** `origin/main` at walk base `25648a09c` was green (all GitHub check runs
+  `completed` / `success`: CI `49757750510`, Deploy `49757753139`, Guardrails `49757750500`,
+  Preflight `49757750441`, CodeQL `49757750891`). The first queue (`queue-1797413019972-03eab38`)
+  was quarantined by Merge Train run `49763327641` for conflicts in `docs/README.md`,
+  `docs/agent/team/wire/INDEX.md` and `docs/agent/team/wire/bo.md` after main advanced to
+  `11d57db23`; both sides were kept, `npm run wire:index` rebuilt the index, `origin/main` was
+  merged (including `c865f7b4c`), and the branch was queued again once after a fresh fetch and
+  green check-runs on the then-current tip.
 
 ### What needs a decision
 

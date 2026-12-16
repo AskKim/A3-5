@@ -216,13 +216,7 @@ All under `docs/agent/state/job-10-delete-restore-counts-2026-12-16/`, viewport 
   `docs/agent/state/job-10-delete-restore-counts-2026-12-16/`, two `docs/README.md` rows, and one
   wire entry. No source, test, copy, prompt, scorecard, deploy, budget, ceiling, gate, decision,
   keep-off or `AskKim/Pedigree` file changed.
-- **Checks and landing:** docs-only gates (`npm run audit:docs -- --check`,
-  `npm run verify:gates`, `npm run verify:agent-doc-links`, `npm run verify:wire-index`,
-  `npm run verify:landing-tree`) recorded in the handoff. `origin/main` at base `25648a09c` was
-  green: GitHub check runs all `completed` / `success` (CI run `49757750510`, Deploy run
-  `49757753139`, Guardrails run `49757750500`, Preflight run `49757750441`, CodeQL run
-  `49757750891`). Fresh `git fetch origin main` confirmed `origin/main` was still `25648a09c`
-  before queueing.
+- **Checks and landing:** docs-only change; `npm run audit:docs -- --check`, `npm run verify:agent-doc-links`, `npm run verify:wire`, `npm run verify:wire-index`, `npm run verify:landing-tree` and `npm run verify:gates` PASS on the branch and on the merged tree. `origin/main` at walk base `25648a09c` was green (all GitHub check runs `completed` / `success`: CI run `49757750510`, Deploy run `49757753139`, Guardrails run `49757750500`, Preflight run `49757750441`, CodeQL run `49757750891`). The first queue (`queue-1797413019972-03eab38`) was quarantined by Merge Train run `49763327641` for `conflict in docs/README.md, docs/agent/team/wire/INDEX.md, docs/agent/team/wire/bo.md` after `origin/main` advanced to `11d57db23`. Both sides were kept in `docs/README.md` and `docs/agent/team/wire/bo.md`, the index was rebuilt with `npm run wire:index`, `origin/main` was merged (including `c865f7b4c`), and the branch was queued again once after a fresh fetch and green check-runs on the then-current tip.
 
 ### What needs a decision from Bo or Kim
 
