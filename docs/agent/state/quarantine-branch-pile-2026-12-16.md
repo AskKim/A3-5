@@ -21,17 +21,21 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   with the four options, the recommendation and the two untouched unique-work branches.
 - **What is in flight.** The branch was pushed, then merged with fresh `origin/main` `9840f0112`.
   Nothing was deleted, renamed or pruned.
-- **What waits on whom.** Waits on Kim: choose keep as is, delete merged ones only, delete all
-  older than N days, or change the queue to clean up failed attempts. Two branches have no
-  superseding evidence found and stay untouched: `failed-1797174786868-2df7169` (hands-off list
-  gate, not on main) and `failed-1797425408934-022acf1` (lesson 8 recovery-keys decision row).
+- **What waits on whom.** Kim chose **option 2** on 2026-12-16: delete the merged ones only, keep
+  the unique-work and merge-only branches, and make cleanup automatic. The owner-register row
+  `decision-quarantine-branch-pile` was removed from the open queue as that format requires. The
+  follow-up job is recorded in [`failed-branch-cleanup-2026-12-16.md`](./failed-branch-cleanup-2026-12-16.md).
+  Two branches have no superseding evidence found and stay untouched: `failed-1797174786868-2df7169`
+  (hands-off list gate, not on main) and `failed-1797425408934-022acf1` (lesson 8 recovery-keys
+  decision row).
 - **Files touched.** Findings page `docs/agent/findings/QUARANTINE_BRANCH_PILE_2026-12-16.md`,
   this state page, `docs/README.md`, `docs/agent/team/wire/bo.md`, the rebuilt
   `docs/agent/team/wire/INDEX.md` and the owner-register row in
   `src/domain/humanAttentionRegister.ts`.
-- **Next exact step.** Kim picks an option; if option 2, take a fresh fetch and a dry-run list
-  before deleting any branch proved merged. If option 4, change `scripts/merge-train.ts`, its
-  rules text and `mergeTrain.test.ts` in a separate job.
+- **Next exact step.** Done in the follow-up job: Kim chose option 2, the cleanup workflow now runs
+  on a schedule and deletes only branches proved fully merged into current `origin/main`, and the
+  rule pages, tests and rolling issue report carry the new rule. See
+  [`failed-branch-cleanup-2026-12-16.md`](./failed-branch-cleanup-2026-12-16.md).
 
 ## PART 2 — FOR AI / DEVELOPERS
 
