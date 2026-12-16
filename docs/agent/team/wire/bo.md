@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 08:09 CST — bo
+
+- Did: Refreshed docs/agent/rules/START_AS_A_NEW_ASSISTANT.md on fresh origin/main a2bed0189: the hard-rules roster now names seven wire authors — six people bea, bo, terry, jamie, frank and casey plus chats, a wire author that is not a person — and the ask line names the six people only; the poll paragraph now matches lesson 11 (jogger, wake card, wire, ask line, STATE_OF_PLAY, newest RULINGS, and the state pages for queue, idle and floor work); the lessons paragraph names docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md as one of two logs, records the 2026-12-16 lesson 8 replacement and lesson 11 addition, and says Bea's docs/agent/LESSONS_BEA_2026-12-13.md is not in the repo tree; fixed the wire-and-ask one-file wording and the ask reading-order line.
+- Ref: Branch docs/start-page-refresh-2026-12-16 merged fresh origin/main a2bed0189; docs only; LANDED.md line; no code, test, prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree changed.
+- Do not repeat: Do not put lesson 10 on the start page until it is on main; Bea's lessons log is still absent. Checks on the merged tree: verify:agent-doc-links, verify:agent-config, audit:docs -- --check, verify:gates and verify:wire-index PASS.
+
 ### 2026-12-16 07:59 CST — bo
 
 - Did: Made the per-assistant recovery logs in AskKim/Misc: logs/README.md, logs/check.mjs and a first logs/<name>/2026-W51.md for bo, bea and casey, with the sanitize rule at the top of each; added the recovery-log pointer to docs/agent/MEMORY_JOGGER.md and docs/agent/rules/START_AS_A_NEW_ASSISTANT.md and dropped the stale lesson count from docs/README.md and docs/archive/README.md.
