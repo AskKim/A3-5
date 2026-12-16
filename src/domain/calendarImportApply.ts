@@ -27,9 +27,11 @@
 import type { Animal, BreedingStatus, SpeciesProfile } from './models';
 import { addDaysIso, resolveSpeciesProfile } from './models';
 import {
+  CALENDAR_IMPORT_UNREADABLE_DATE_REASON,
   calendarImportDayIso,
   calendarTitleBreedingStatus,
   isCalendarImportDateInWindow,
+  isCalendarImportDateUnreadable,
   normalizeAnimalQueryKey,
   type CalendarImportDateWindow,
   type CalendarImportRow,
@@ -136,6 +138,10 @@ export function resolveCalendarImportPlan(params: {
     const skip = (reason: string) =>
       plan.skipped.push({ eventId: row.eventId, summary: row.summary, reason });
 
+    if (isCalendarImportDateUnreadable(row.dateIso)) {
+      skip(CALENDAR_IMPORT_UNREADABLE_DATE_REASON);
+      continue;
+    }
     if (params.dateWindow && !isCalendarImportDateInWindow(row.dateIso, params.dateWindow)) {
       skip('Outside the selected date window.');
       continue;

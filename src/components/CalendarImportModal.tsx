@@ -361,6 +361,7 @@ export function CalendarImportModal({
   if (pendingRows.length === 0 && rows.length > 0) {
     const counts = {
       missingTitle: 0,
+      unreadableDate: 0,
       notPairing: 0,
       speciesNotSettled: 0,
       twoSpecies: 0,
@@ -372,6 +373,7 @@ export function CalendarImportModal({
     for (const row of rows) {
       if (row.status === 'unparsed') {
         if (row.skipKind === 'missing-title') counts.missingTitle += 1;
+        else if (row.skipKind === 'unreadable-date') counts.unreadableDate += 1;
         else counts.notPairing += 1;
       } else if (row.status === 'species-unknown') {
         if (row.skipKind === 'two-species') counts.twoSpecies += 1;
@@ -386,6 +388,11 @@ export function CalendarImportModal({
     if (counts.missingTitle > 0) {
       noPairingSummaryLines.push(
         `${counts.missingTitle} calendar ${counts.missingTitle === 1 ? 'entry has' : 'entries have'} no title and ${counts.missingTitle === 1 ? 'stays' : 'stay'} skipped.`
+      );
+    }
+    if (counts.unreadableDate > 0) {
+      noPairingSummaryLines.push(
+        `${counts.unreadableDate} calendar ${counts.unreadableDate === 1 ? 'entry has' : 'entries have'} a date that could not be read and ${counts.unreadableDate === 1 ? 'stays' : 'stay'} skipped.`
       );
     }
     if (counts.notPairing > 0) {

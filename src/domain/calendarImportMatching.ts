@@ -53,6 +53,7 @@ export type CalendarImportRowStatus =
 export type CalendarImportSkipKind =
   | 'not-a-pairing'
   | 'missing-title'
+  | 'unreadable-date'
   | 'species-not-settled'
   | 'two-species'
   | 'code-unassigned'
@@ -145,6 +146,21 @@ export function calendarImportDayIso(dateIso: string): string {
   return `${year}-${month}-${date}`;
 }
 
+/** The plain reason an entry with an unreadable date stays skipped. */
+export const CALENDAR_IMPORT_UNREADABLE_DATE_REASON =
+  'This calendar entry has a date that could not be read, so there is nothing to save.';
+
+/**
+ * True when an entry carries a date value that is not a real calendar day (for example
+ * `2026-12-32`). An entry with no date at all is not unreadable here; it stays with the date
+ * window's left-out count.
+ */
+export function isCalendarImportDateUnreadable(dateIso: string): boolean {
+  const raw = (dateIso || '').trim();
+  if (!raw) return false;
+  return parseIsoDateParts(calendarImportDayIso(raw)) === null;
+}
+
 /** Moves an ISO calendar day by whole months, clamping the day to the target month. */
 export function shiftIsoDateByMonths(dateIso: string, months: number): string {
   const parts = parseIsoDateParts(dateIso);
@@ -186,12 +202,16 @@ export function isCalendarImportDateInWindow(
   return true;
 }
 
-/** Counts the entries the window left out, including entries with no date. */
+/** Counts the entries the window left out, including entries with no date, never an unreadable date. */
 export function countCalendarImportEventsLeftOut(
   events: readonly CalendarImportEventInput[],
   dateWindow: CalendarImportDateWindow
 ): number {
-  return events.filter((event) => !isCalendarImportDateInWindow(event.dateIso, dateWindow)).length;
+  return events.filter(
+    (event) =>
+      !isCalendarImportDateUnreadable(event.dateIso) &&
+      !isCalendarImportDateInWindow(event.dateIso, dateWindow)
+  ).length;
 }
 
 export interface CalendarEventTitleParts {
@@ -502,7 +522,12 @@ export function matchCalendarEvents(params: {
 
   params.events.forEach((event, index) => {
     const dayIso = calendarImportDayIso(event.dateIso);
-    if (params.dateWindow && !isCalendarImportDateInWindow(dayIso, params.dateWindow)) {
+    const dateUnreadable = isCalendarImportDateUnreadable(event.dateIso);
+    if (
+      !dateUnreadable &&
+      params.dateWindow &&
+      !isCalendarImportDateInWindow(dayIso, params.dateWindow)
+    ) {
       return;
     }
     const base: CalendarImportRow = {
@@ -523,6 +548,16 @@ export function matchCalendarEvents(params: {
       status: 'unparsed',
       note: '',
     };
+
+    if (dateUnreadable) {
+      rows.push({
+        ...base,
+        status: 'unparsed',
+        skipKind: 'unreadable-date',
+        note: CALENDAR_IMPORT_UNREADABLE_DATE_REASON,
+      });
+      return;
+    }
 
     if (event.skipReason) {
       rows.push({
