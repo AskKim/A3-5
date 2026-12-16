@@ -173,10 +173,10 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   },
   {
     name: "workorder-windows-installer",
-    title: "Build a Tauri v2 Windows installer (.exe / .msi / portable zip) in desktop-wrapper/ that serves the existing built PWA unchanged, in three phases.",
+    title: "Ship the Tauri v2 Windows shell as a working Windows app: fix the Phase 1 defects so sign-in, printing and saving work inside the shell, prove the …",
     targetRelease: null,
     blockedByMilestone: false,
-    openSteps: 11,
+    openSteps: 12,
     claimedBy: "c6b38ff",
     claimState: "quiet",
   },
