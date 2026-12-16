@@ -401,7 +401,7 @@ describe('PedigreeScreen ARBA show registration eligibility', () => {
     fireEvent.click(within(arbaBanner).getByRole('button', { name: 'Edit Subject Fields' }));
     expect(handlers.onOpenAnimalInHerd).toHaveBeenCalledWith(kit.id);
 
-    const regToggle = screen.getByRole('button', { name: /^ARBA Reg/ });
+    const regToggle = screen.getByRole('button', { name: /\d+ things? to fix in the 3-gen tree$/ });
     expect(regToggle.getAttribute('aria-pressed')).toBe('true');
     expect(document.querySelectorAll('[data-arba-blocked="true"]').length).toBeGreaterThan(0);
 
