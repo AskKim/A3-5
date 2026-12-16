@@ -163,7 +163,9 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
                     <span className="font-mono text-[var(--workspace-muted)] shrink-0">
                       {importer.id === 'herdboss' ? 'ZIP' : 'File'} #{idx + 1}:
                     </span>
-                    <span className="font-medium truncate">{arch.fileName}</span>
+                    <span className="font-medium min-w-0 break-words" title={arch.fileName}>
+                      {arch.fileName}
+                    </span>
                     <span className="font-mono text-[11px] text-[var(--workspace-muted)] shrink-0">
                       ({formatByteSizePure(arch.bytes.byteLength)})
                     </span>

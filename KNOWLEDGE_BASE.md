@@ -121,14 +121,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 736 TypeScript/TSX/CSS files, 253,930 lines.
-- **Tests:** 760 test files, 213,579 lines, run by Vitest.
+- **Source files:** 736 TypeScript/TSX/CSS files, 253,932 lines.
+- **Tests:** 760 test files, 213,595 lines, run by Vitest.
 - **Module split:** 736 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 655 content-specific modules.
 - **npm scripts:** 128 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 306 | 106,342 |
+| `src/components/` | 306 | 106,344 |
 | `src/domain/` | 171 | 75,385 |
 | `src/storage/` | 48 | 22,233 |
 | `src/hooks/` | 69 | 18,734 |
@@ -1563,7 +1563,7 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 103 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 105 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
@@ -1578,7 +1578,7 @@ usually a scar.
 | 2026-12-16 | `SEAM-11-1` has one owner: `herd` owns the displayed leg count through `Animal.legsCount` (`animals.legs_count`). Legs stay a field on the animal, not a module. `ShowAnimalResult.legsEarned` (`shows`) and `CareLog.showLegEarned` (`e-legs`) are source records, not second owners; one documented count rule must make every screen and CSV show the same number. |
 | 2026-12-16 | A count or summary sentence on a report or screen must name what it leaves out. The Reports roster lists active animals only by design, and its header now says so in the Herd screen's own words beside the row count (`Active (N)` and, when animals are left out, `Active hides N retired.`), while the Sex & Age filter reads `Sex & Age: All` instead of `Filter: All`. The proof is `docs/agent/state/fix-reports-roster-active-only-2026-12-16.md`. |
 | 2026-12-16 | SEAM-11-1: every screen or output that shows show legs reads `formatLegCount(computeAnimalShowSummary(animal, shows, careLogs).effectiveLegs)` from `src/domain/showResults.ts` and prints it in one form (`3 legs`, `1 leg`). Per-result deltas keep `+1 leg` and show totals keep `Show total: N legs` as clearly labelled subsets; no stored count changes. SEAM-11-2: every screen or output that shows a Grand Champion number reads `formatGrandChampionNumber(Animal.grandChampionNumber)` from `src/domain/grandChampionLabel.ts` and prints the trimmed stored form unchanged (`GC-NZR-201`). |
-| 2026-12-15 | HIDE-CROSSBREED-1: all crossbreeding controls and sentences leave the keeper screens for V3. The Crossbreed Naming block, the animal editor split and parent-check lines, the profile crossbreed name and the pedigree HTML/PDF crossbreed name are hidden directly without a new module id, because crossbreeding is not a module of its own and its settings are shared by staying screens and stored records. Stored crossbreed fields and fractions still parse, round-trip and export unchanged; no schema change, no migration and no deletion of the crossbreed deduction code. |
+| 2026-12-15 | The compact selects replaced the herd chips in `adc939376`, so `2026-12-14-herd-chips-are-filters-not-a-breakdown` describes a screen that is gone; this row supersedes it. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 
