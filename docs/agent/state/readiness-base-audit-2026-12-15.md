@@ -7,16 +7,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Chat:** Freebuff, chat folder `76ea3e02d5a6ef96ebe83198`.
 **Job:** `READINESS-BASE-AUDIT-1`.
-**Branch:** `readiness-base-audit-2026-12-15`, cut from fresh `origin/main` `79eaaa8bf`; fresh `origin/main` moved to `7ff1c8c49`, `7938bb84a` and `b9932f8e4` while the job was stopped, and each fresh tip was merged before landing.
+**Branch:** `readiness-base-audit-2026-12-15`, cut from fresh `origin/main` `79eaaa8bf`; fresh `origin/main` moved to `7ff1c8c49`, `7938bb84a` and `799aa9f99` while the job was stopped, and each fresh tip was merged before landing.
 **Scope:** docs only. Added dated pointer lines in [`TAG_READINESS_2026-12-14.md`](../TAG_READINESS_2026-12-14.md), this state page, and one index row in `docs/README.md` and `docs/agent/README.md`. No verdict was changed. No app code, deploy file, workflow, gate script, `prompts/`, ceiling, budget, decision row, findings page, keeper data or rule page wording was touched. No wire entry was written or signed.
 
 ## PART 1 — FOR HUMANS
 
 ### Answer first
 
-- **All 116 commit SHAs named in `TAG_READINESS_2026-12-14.md` are ancestors of fresh `origin/main` `b9932f8e4`.** Each resolved as a commit and `git merge-base --is-ancestor <sha> origin/main` returned 0. All 38 linked `state/*.md` pages exist on fresh `origin/main`. No closed or passed row names an off-main base, so no row was moved to OPEN for ancestry.
+- **All 117 commit SHAs named in `TAG_READINESS_2026-12-14.md` are ancestors of fresh `origin/main` `799aa9f99`.** Each resolved as a commit and `git merge-base --is-ancestor <sha> origin/main` returned 0. All 38 linked `state/*.md` pages exist on fresh `origin/main`. No closed or passed row names an off-main base, so no row was moved to OPEN for ancestry.
 - **Five code commits landed after the truth pass's checked base `b8559e5a2` before this job was queued:** `a4e151aeb` (storage `BASE_URL` so env stays out of boot, landed `ee7190f7b`), `2782073b4` (hidden Evans `.HTM` reader removed, keep-off count 12 to 11), `2947cb347` (calendar date window and clear outdated tasks, landed `bc1ddba4d`), `42b29e2ca` (calendar picker button, landed `1c0f0cc79`) and `4f6ff68a7` (IMP-622 picker staging, landed `945f1f4ae`). `a4e151aeb` and `2782073b4` are already inside proof base `4601742cf`; the calendar and picker commits landed after it.
-- **Main moved on while the job waited.** Fresh `origin/main` is now `b9932f8e4`, past `b928d77e3` and `79eaaa8bf`. Later landings after `b928d77e3` also touched proof areas: import (`68b4e1574`, `09369cbbe`), calendar (`e0716be9c`, `091aee692`), delete/restore (`c0243aa70`, `347d42592`, `1cf75ff61`), save and bundle (`d2107dbe9`, `dc5d8197e`, `7bda9070d`), Reports (`aa16f449d`, `0fb77bcf3`), a11y (`a88db34c4`), pedigree badge (`29566336e`), vault refresh (`cc882c356`), decision supersede (`923080ae1`), decision pointer wording (`d5cbf4b06`), CSV import clicks (`907b156ea`), stale-sentence fixes (`b595d1e94`), live staged-filename proof (`05d3b595b`) and unit/test-only commits. All of them are ancestors of the fresh tip.
+- **Main moved on while the job waited.** Fresh `origin/main` is now `799aa9f99`, past `b928d77e3` and `79eaaa8bf`. Later landings after `b928d77e3` also touched proof areas: import (`68b4e1574`, `09369cbbe`), calendar (`e0716be9c`, `091aee692`), delete/restore (`c0243aa70`, `347d42592`, `1cf75ff61`), save and bundle (`d2107dbe9`, `dc5d8197e`, `7bda9070d`), Reports (`aa16f449d`, `0fb77bcf3`), a11y (`a88db34c4`), pedigree badge (`29566336e`), vault refresh (`cc882c356`), decision supersede (`923080ae1`), decision pointer wording (`d5cbf4b06`), CSV import clicks (`907b156ea`), stale-sentence fixes (`b595d1e94`), live staged-filename proof (`05d3b595b`) and unit/test-only commits. All of them are ancestors of the fresh tip.
 
 ### Pointer lines added to TAG_READINESS
 
@@ -59,7 +59,7 @@ No row was moved to OPEN for an off-main base. These items look wrong or need a 
 
 ### Row table — every proof, closed and open row
 
-All base SHAs shown below are on fresh `origin/main` `b9932f8e4`. "Later commits" means commits after the newest named base that touched the same area; "none" means no later commit in this audit touched that row's area. No verdict is changed by this table.
+All base SHAs shown below are on fresh `origin/main` `799aa9f99`. "Later commits" means commits after the newest named base that touched the same area; "none" means no later commit in this audit touched that row's area. No verdict is changed by this table.
 
 | Row | Verdict as it stands | Base named | Base on main? | Later commits that touched the same area |
 | --- | --- | --- | --- | --- |
@@ -131,11 +131,11 @@ All base SHAs shown below are on fresh `origin/main` `b9932f8e4`. "Later commits
 git fetch origin refs/heads/main:refs/remotes/origin/main
 git rev-parse origin/main                    # 7ff1c8c49...
 # extract all hex tokens from docs/agent/TAG_READINESS_2026-12-14.md
-# 116 tokens; each git cat-file -t == commit; each git merge-base --is-ancestor <sha> origin/main exit 0
+# 117 tokens; each git cat-file -t == commit; each git merge-base --is-ancestor <sha> origin/main exit 0
 # 38 linked state/*.md files exist in origin/main (git cat-file -e origin/main:<path>)
 ```
 
-The ancestry script and all 38 link checks returned zero missing or off-main entries. No row was moved to OPEN for an off-main base. The page's own base line still names `b8559e5a2` from the truth pass; that commit is an ancestor of `b9932f8e4`.
+The ancestry script and all 38 link checks returned zero missing or off-main entries. No row was moved to OPEN for an off-main base. The page's own base line still names `b8559e5a2` from the truth pass; that commit is an ancestor of `799aa9f99`.
 
 ### Exact pointer lines added
 
