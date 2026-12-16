@@ -107,10 +107,11 @@ lazy module. Screens read `useWorkspaceStore()`, which was handed an adapter and
 SQL in the in-memory database and persists the resulting bytes; a read rebuilds a domain snapshot from
 the tables. The native bridge, OPFS vault, workers and sync channels hang off the same store.
 
-**Product surface.** Twenty routes: home (all-species landing), dashboard (one species), herd, bench,
-breeding, pedigree, feed, economics, CRM, reports, memo, journal, judge, import/export, settings,
-development, prompts, suggestions, admin and modules. Each species owns its data; animals, breedings,
-tasks, cages, care logs and shows all carry a `species` field and the store narrows to the active one.
+**Product surface.** Twenty-five routes: home (all-species landing), dashboard (one species), herd,
+bench, breeding, growth, genetics, tasks, shows, calendar, pedigree, feed, economics, crm, reports,
+memo, journal, judge, importExport, settings, development, prompts, suggestions, admin and workflows.
+Each species owns its data; animals, breedings, tasks, cages, care logs and shows all carry a
+`species` field and the store narrows to the active one.
 
 **Version and release identity.** `package.json` `version` is `0.1.0-alpha.3`; `public/version.json`
 carries `appVersion` 0.1.0-alpha.3, `schemaVersion` 6 and `minDirectUpgradeSchema` 4; `upgradeGate.ts`
@@ -121,15 +122,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 736 TypeScript/TSX/CSS files, 254,002 lines.
-- **Tests:** 760 test files, 213,738 lines, run by Vitest.
+- **Source files:** 736 TypeScript/TSX/CSS files, 254,086 lines.
+- **Tests:** 762 test files, 214,306 lines, run by Vitest.
 - **Module split:** 736 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 655 content-specific modules.
 - **npm scripts:** 128 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 306 | 106,363 |
-| `src/domain/` | 171 | 75,400 |
+| `src/components/` | 306 | 106,378 |
+| `src/domain/` | 171 | 75,469 |
 | `src/storage/` | 48 | 22,233 |
 | `src/hooks/` | 69 | 18,735 |
 | `src/engine/` | 43 | 12,744 |
@@ -175,7 +176,7 @@ dependency, 08 the bugs that shaped the rules, and 09 the evaluation this docume
 
 ## 02 — The front end
 
-The front end is one React page with twenty routes, a single store hook, a Tailwind design system and a
+The front end is one React page with twenty-five routes, a single store hook, a Tailwind design system and a
 deliberate offline/mobile posture. There is no router library: the route is a value in the store,
 mirrored into the URL as `?route=` and as a real path for the prerendered pages.
 
@@ -266,7 +267,7 @@ shortcut and deep link together, and the production build omits its screen modul
 and `development` are shell routes and have no module status. In practice `?route=crm` lands on the
 dashboard while `?route=herd` opens, and that is the allowlist, not a bug.
 
-**The screens.** `src/components/` holds 64 top-level screen/modal modules plus extracted presentational
+**The screens.** `src/components/` holds the top-level screen/modal modules plus extracted presentational
 folders. The grouping is:
 
 | Area | Screens and panels |
@@ -287,7 +288,7 @@ store to a `Pick` for that screen. `verify:facades` fails when a component impor
 directly instead of going through a facade.
 
 **The store.** `src/hooks/useWorkspaceStore.ts` is the one public state surface — a flat object of
-state plus actions with **205 frozen keys**, checked by `verify:contract` against
+state plus actions with **207 frozen keys**, checked by `verify:contract` against
 `src/hooks/__tests__/storeContract.keys.json` and documented in `docs/contracts/store-contract.md`.
 Its internals are 65 modules under `src/hooks/workspaceStore/`, split by concern rather
 than by feature: pure policy (`backupReminder`, `photoCacheBudget`, `speciesSelectors`), controllers
@@ -330,7 +331,7 @@ five routes whose screen has no heading of its own (`home`, `dashboard`, `herd`,
 `HumanAttentionRegisterPage` — uses the same id. The first-run setup page marks its heading with
 `data-getting-started-heading`, because the browser sweep finds it while Getting Started covers the
 app. `src/components/__tests__/routeTable.test.tsx` mounts the shell heading beside every one of the
-27 route views and fails on a second `<h1>`, on none, or on one without the id. The rule exists because
+25 route views and fails on a second `<h1>`, on none, or on one without the id. The rule exists because
 `useRouteChrome` moves focus to `main h1, #page-title` after a navigation: two headings give a
 screen-reader user two page titles, and none drops focus on `<main>`. The keyboard-shortcut footer
 stays, and it now renders on every route. It is shell chrome, not page content, and the six route
@@ -1026,9 +1027,12 @@ single-reload handshake. `verify:indexability` fails if the soft-404 wiring disa
 
 #### Crawl surface and hosting
 
-`scripts/prerender.ts` writes a real page for each deep-linkable screen the build emits. `src/domain/deepLinkRoutes.ts` holds **13 deep-linkable names**
-(`dashboard`, `herd`, `bench`, `breeding`, `pedigree`, `economics`, `reports`, `memo`, `journal`,
-`importExport`, `settings`); the module hider prunes `economics`, `reports` and `journal` in this build, so **ten screen pages** are emitted, and `tasks` is one of them, plus the landing page and the legacy `/importExport/` alias. The allowlist is narrow on purpose: a screen that needs a selected record is not deep-linkable. Pages carry self-referential canonicals, a
+`scripts/prerender.ts` writes a real page for each deep-linkable screen the build emits. `src/domain/deepLinkRoutes.ts` holds **14 deep-linkable names**
+(`dashboard`, `herd`, `bench`, `breeding`, `growth`, `tasks`, `shows`, `pedigree`, `economics`,
+`reports`, `memo`, `journal`, `importExport`, `settings`); the module hider prunes a hidden screen's
+page in this build, so only deep-linkable screens that are not hidden are emitted, plus the landing
+page and the legacy `/importExport/` alias. The allowlist is narrow on purpose: a screen that needs a
+selected record is not deep-linkable. Pages carry self-referential canonicals, a
 no-JS content floor, anchors, `WebPage`/`BreadcrumbList`/`WebApplication` JSON-LD with unique `@id`s,
 and a not-found page that names the address and never redirects. `verify:indexability` checks all of it against `dist/`, and
 `verify:site-identity --base` checks the subpath build's canonicals, sitemap and 404. `robots.txt`,
@@ -1392,7 +1396,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
 | `vite` | `^8.4.2` | 11 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
-| `vitest` | `^5.1.0` | 5 | The test runner for the 336 suites under `src/**/__tests__`. |
+| `vitest` | `^5.1.0` | 5 | The test runner for the suite under `src/**/__tests__`. |
 
 `tesseract.js` shows a low file count because the app does not import its bundle directly: the engine is served from `public/ocr/` and reached through `src/storage/ocrEngineAssets.ts`, while the package remains the source of those files and the type surface for the parser.
 
@@ -1449,7 +1453,7 @@ and `verify:licence` run on every slice, so any commit adding a package (such as
 | Boot files (`src/main.tsx`, `src/App.tsx`, `index.html`) are SHA-256 locked | `verify:improvements` (`BOOT_ENTRY_LOCK_CHECKSUMS`) |
 | No `as any`, `@ts-ignore`, `@ts-expect-error`; root-cause typing only | review + `verify:agent-config` (rule text) |
 | A silent `catch` must report or carry a written reason; the baseline may only shrink | `verify:silent-catches` |
-| The store's 205-key surface cannot change without a changelog line | `verify:contract` |
+| The store's 207-key surface cannot change without a changelog line | `verify:contract` |
 | Components use facades, never the store internals | `verify:facades` |
 | A registered module must be hidable by route, payload, stub or shared-code reason | `verify:module-hidability` |
 | Hidden modules must be absent from the bundle, precache, prerender and sitemap | `verify:hidden-omission` + `build` |
@@ -1553,7 +1557,7 @@ reasoning behind the largest ones lives in `docs/decisions/000N-*.md`.
 | IMP-618 | A deploy removed the route chunk an installed copy or an open tab still named, so opening Settings threw `TypeError: Failed to fetch dynamically imported module`, reached the React crash boundary as a `FATAL [react]` render crash, and reloaded back into the same stale shell (seen on Kim's phone, Android 16 Chrome, 23,661 rows, 2026-12-13). | The route loader throws a typed `RouteChunkError` that names the file, and its boundary shows a calm notice with one reload; `src/utils/staleShell.ts` compares the compiled build stamp with the deployed `/build.json` on load and stops the retry; the update card purges the old build before it reloads; and the worker asks the origin for a navigation before the precache, so a reload lands on the deployed shell. Tests: `src/utils/__tests__/staleShell.test.ts`, `src/utils/__tests__/lazyRouteStaleShell.test.tsx`, `src/storage/__tests__/pwaUpdateStaleShell.test.ts`, `src/__tests__/serviceWorker.test.ts`. |
 | IMP-387 | A deep audit found the OCR engine fetching JS and 3 MB of data from `cdn.jsdelivr.net` while the UI said "on device"; the print iframe was unsandboxed; the share-target POST was uncapped; CI lacked `permissions:`; the release APK could be debug-signed but was named `-unsigned`. | Same-origin OCR assets with a CacheFirst route, sandboxed print iframe, 150 MB/300 MB share caps, read-only CI permissions, honest artefact naming, and the security checks written into the prompts. |
 | Silent-catch ratchet | A failed backup or write could be swallowed by a bare `catch {}` with no trace. | `verify:silent-catches` requires every silent catch to report or carry a written reason, with a baseline that may only shrink. |
-| Store contract (IMP-089/101) | The one store surface changed under screens during the slice decomposition. | 206 keys frozen in `storeContract.keys.json`, `verify:contract`, and a required changelog line. |
+| Store contract (IMP-089/101) | The one store surface changed under screens during the slice decomposition. | 207 keys frozen in `storeContract.keys.json`, `verify:contract`, and a required changelog line. |
 | Plan protocol | Two agents could claim the same handoff, or leave a finished plan as a permanent notice. | `plans:claim` with a heartbeat, `verify:plans`, `verify:plan-freshness`, and delete-on-finish. |
 
 **The recurring lesson.** Every one of these is a variant of "the app looked healthy while something
@@ -1563,10 +1567,13 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 105 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 108 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-16 | If an assistant is ever set to work from the live repo (`AskKim/Pedigree`), its recent assistant files are not there; it must fetch them from `AskKim/A3-5` and `AskKim/buffy`, or the live repo needs a one-line pointer saying where they live. |
+| 2026-12-16 | Rules, findings, decisions, state pages, the wire and ask files, the memory jogger and the start page stay in `AskKim/A3-5` where checks and polls look. Team prose and audits are written and edited directly in `AskKim/buffy` by the assistants with their own GitHub tools, at no agent-token cost. The wire and ask files, with their helper scripts and checks, are to move to `AskKim/buffy` once the current rebuild settles, leaving `AskKim/A3-5` a pointer; this is a plan, not done on 2026-12-16. |
+| 2026-12-16 | A file stays in `AskKim/A3-5` only if the app's build, a check, or a poll needs it there. Everything else that is team material — living docs, ideas, the recap template, audit reports and prose — belongs in `AskKim/buffy`, the docs repo renamed from `AskKim/Docs` on 2026-12-16, and leaving a file on dev has to be justified by what actually reads it. Written as rule 8 in `docs/agent/rules/WORKING_TOGETHER.md`. |
 | 2026-12-16 | The former orphan field `LitterWeightMilestone.notes` (`breedings.litter_weight_milestones_json[].notes`) belongs to `breeding`, the module that owns the `breedings` table; it is no longer `NONE`. Litter-weigh-in normalization writes or preserves it, no screen or export reads it, so it stays and is listed as a removal candidate. |
 | 2026-12-16 | The former orphan field `Animal.weanedDateIso` (`animals.weaned_date_iso`) belongs to `herd`, the module that owns the `animals` table; it is no longer `NONE`. The weaning outcome writes it, no screen or export reads it, so it stays and is listed as a removal candidate. |
 | 2026-12-16 | The former orphan key `SpeciesProfile.crossbreed.pedigreeDepth` (`species_profiles.crossbreed_json.pedigreeDepth`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE` and is kept as a removal candidate. |
@@ -1576,9 +1583,6 @@ usually a scar.
 | 2026-12-16 | The former orphan field `SpeciesProfile.crossbreed` (`species_profiles.crossbreed_json`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE`. The stored field stays and is listed as a removal candidate while HIDE-CROSSBREED-1 hides its controls. |
 | 2026-12-16 | `SEAM-11-2` has one owner: `herd` owns the Grand Champion number through `Animal.grandChampionNumber` (`animals.grand_champion_number`). The record shows it as identity and never hides it when `shows` or `e-legs` are off; one shared display helper and one format print it across every screen and CSV. |
 | 2026-12-16 | `SEAM-11-1` has one owner: `herd` owns the displayed leg count through `Animal.legsCount` (`animals.legs_count`). Legs stay a field on the animal, not a module. `ShowAnimalResult.legsEarned` (`shows`) and `CareLog.showLegEarned` (`e-legs`) are source records, not second owners; one documented count rule must make every screen and CSV show the same number. |
-| 2026-12-16 | A count or summary sentence on a report or screen must name what it leaves out. The Reports roster lists active animals only by design, and its header now says so in the Herd screen's own words beside the row count (`Active (N)` and, when animals are left out, `Active hides N retired.`), while the Sex & Age filter reads `Sex & Age: All` instead of `Filter: All`. The proof is `docs/agent/state/fix-reports-roster-active-only-2026-12-16.md`. |
-| 2026-12-16 | SEAM-11-1: every screen or output that shows show legs reads `formatLegCount(computeAnimalShowSummary(animal, shows, careLogs).effectiveLegs)` from `src/domain/showResults.ts` and prints it in one form (`3 legs`, `1 leg`). Per-result deltas keep `+1 leg` and show totals keep `Show total: N legs` as clearly labelled subsets; no stored count changes. SEAM-11-2: every screen or output that shows a Grand Champion number reads `formatGrandChampionNumber(Animal.grandChampionNumber)` from `src/domain/grandChampionLabel.ts` and prints the trimmed stored form unchanged (`GC-NZR-201`). |
-| 2026-12-15 | The compact selects replaced the herd chips in `adc939376`, so `2026-12-14-herd-chips-are-filters-not-a-breakdown` describes a screen that is gone; this row supersedes it. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 
@@ -1609,7 +1613,7 @@ longer splits anything and a documented runtime requirement the default environm
 
 **What it did not do.** It did not test on a real phone, did not run the Android Gradle build (the SDK
 is several gigabytes and not installed here), did not sign in anywhere (there is no account), and did
-not exercise every form and modal in every screen. It walked the twenty routes and the onboarding flow
+not exercise every form and modal in every screen. It walked every route and the onboarding flow
 in a real browser, not every interaction. The checks that need those environments are named below.
 
 ### PART 2 — FOR AI / DEVELOPERS
@@ -1728,7 +1732,7 @@ instead. Detail belongs in `docs/`, which is exactly what the repository's own b
 
 **Not checked, stated plainly.** No pixel-level render (missing Chromium libraries, no root), no Android
 APK build, no iOS/macOS or desktop launch, no physical device, no signed-in third-party calendar/cloud
-flow (there is no account), no exhaustive click-through of all twenty routes, and no accessibility
+flow (there is no account), no exhaustive click-through of every route, and no accessibility
 audit beyond the repository's static target/reflow gates. Those remain the owner's device checks in
 `src/domain/humanAttentionRegister.ts` and the pre-release sweep.
 

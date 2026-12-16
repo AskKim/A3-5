@@ -13,6 +13,8 @@ Read this first on every poll, then [`START_AS_A_NEW_ASSISTANT.md`](./rules/STAR
 
 The shared working rules every assistant reads on every poll: [`WORKING_TOGETHER.md`](./rules/WORKING_TOGETHER.md)
 
+- A file stays in `AskKim/A3-5` only if the app's build, a check or a poll reads it there; other team material belongs in `AskKim/buffy`. `docs/agent/rules/WORKING_TOGETHER.md`
+
 - The chat-box artifact is a channel, not a document: a chat costs hours, an artifact does not. `docs/agent/rules/OFF_HOURS.md`
 - The free-model daily limit can stop several chats at once; the error names the time until reset, and on 2026-12-16 it reset about 08:45 Central.
 - An artifact is scratch paper; it retires once its facts are in the repo. `docs/agent/rules/MEMORY_AND_JUDGEMENT.md`
@@ -26,8 +28,11 @@ The shared working rules every assistant reads on every poll: [`WORKING_TOGETHER
 - Never claim a step was verified unless a deterministic check did it. `docs/agent/team/DECISIONS.md`
 - Where the running state lives: `docs/agent/state/`, and `docs/agent/state/REMAINING_WORK.md` is the queue index.
 - Nightly upkeep runs at 09:17 UTC and reports by a GitHub issue labelled `nightly-upkeep`; what to do when one arrives: `docs/agent/rules/NIGHTLY_UPKEEP.md`
+- The two free-time pages are `docs/agent/state/REMAINING_WORK.md` and `docs/agent/state/IDLE_WORK.md`: their contents need not be memorised, but every poll checks both when there is no assigned work.
 - Your per-chat wake card (wire mark, next step, proof line): `docs/agent/team/wake/`, one file per chat; read it after this page. [`team/wake/`](./team/wake/README.md)
 - Lessons from the seat before you: `docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md`
-- The hour marker (Bea, 2026-12-16 08:10): "when a reply to Kim is the first one in a new Central-time hour, start it with a short hour marker such as `8am`; skip the marker when the chat is not moving." `docs/agent/rules/START_AS_A_NEW_ASSISTANT.md`
+- Living docs and ideas go in `AskKim/buffy`; files waiting to land go in `AskKim/Misc` `staging/<job>/`; neither belongs in A3-5's load-bearing docs.
+- Scratch to-do pads live in `AskKim/Misc` `todo/<assistant>.md` (one per assistant: `bea`, `bo`, `casey`); working memory only, not the record.
+- Recovery logs: one set per assistant in `AskKim/Misc` at `logs/<your name>/` (`bo`, `bea`, `casey`), up to four weekly files, append-only. Recovery-only: never read them on a poll. Open the newest file only when a fact seems missing, or something stayed in a chat and never reached the repo. The logs are not the record of truth; the repos are.- The hour marker (Bea, 2026-12-16 08:10): "when a reply to Kim is the first one in a new Central-time hour, start it with a short hour marker such as `8am`; skip the marker when the chat is not moving." `docs/agent/rules/START_AS_A_NEW_ASSISTANT.md`
 
 The rules that bind are `AGENTS.md`, `GEMINI.md` and `prompts/master_system_prompt.md`; load them with `npm run rules:load`. On a fresh sandbox that can fail for want of a rules receipt; the fallback sits beside it, `npx tsx scripts/agent-rules.ts --load`, and it writes the same receipt.

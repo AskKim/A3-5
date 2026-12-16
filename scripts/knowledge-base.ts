@@ -90,7 +90,7 @@ const DEPENDENCY_PURPOSE: Readonly<Record<string, string>> = {
   tsx: 'Runs the TypeScript gates and generators under `scripts/` without a separate build step.',
   typescript: 'The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal.',
   'vite-plugin-pwa': 'PWA manifest, service-worker packaging (`injectManifest`) and precache injection.',
-  vitest: 'The test runner for the 336 suites under `src/**/__tests__`.',
+  vitest: 'The test runner for the suite under `src/**/__tests__`.',
 };
 
 /** What each SQLite table holds. A schema table with no row fails the gate. */

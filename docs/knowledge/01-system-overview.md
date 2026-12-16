@@ -84,10 +84,11 @@ lazy module. Screens read `useWorkspaceStore()`, which was handed an adapter and
 SQL in the in-memory database and persists the resulting bytes; a read rebuilds a domain snapshot from
 the tables. The native bridge, OPFS vault, workers and sync channels hang off the same store.
 
-**Product surface.** Twenty routes: home (all-species landing), dashboard (one species), herd, bench,
-breeding, pedigree, feed, economics, CRM, reports, memo, journal, judge, import/export, settings,
-development, prompts, suggestions, admin and modules. Each species owns its data; animals, breedings,
-tasks, cages, care logs and shows all carry a `species` field and the store narrows to the active one.
+**Product surface.** Twenty-five routes: home (all-species landing), dashboard (one species), herd,
+bench, breeding, growth, genetics, tasks, shows, calendar, pedigree, feed, economics, crm, reports,
+memo, journal, judge, importExport, settings, development, prompts, suggestions, admin and workflows.
+Each species owns its data; animals, breedings, tasks, cages, care logs and shows all carry a
+`species` field and the store narrows to the active one.
 
 **Version and release identity.** `package.json` `version` is `0.1.0-alpha.3`; `public/version.json`
 carries `appVersion` 0.1.0-alpha.3, `schemaVersion` 6 and `minDirectUpgradeSchema` 4; `upgradeGate.ts`

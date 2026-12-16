@@ -10,6 +10,7 @@ An agent runs `npm run land`, which puts its commit on a `queue-*` branch and wa
 The train merges that branch, rebuilds the generated files, runs the gates, and moves `main`.
 You do not push to `main`, and you do not wait for a pull request or a review.
 A branch that conflicts or fails the gates is parked as `failed-*` with its commits kept, and `main` is not touched.
+The cleanup workflow deletes a `failed-*` branch only after its tip is proved fully merged into current `origin/main`; all other `failed-*` branches stay.
 The fix is to repair that gate on your branch, commit, and land again.
 A green run on your own machine can still fail in the train: the train measures the merged tree, not your branch.
 `npm run verify:merge-integrity` catches the older defect where a landing merge silently dropped files.
@@ -133,8 +134,9 @@ git merge-base --is-ancestor <your-commit> origin/main && echo landed
 git rev-parse --short origin/main
 ```
 
-A quarantine prints the failing gate and `failed-<id>`; that branch is kept on purpose, so no commit
-is ever lost, and the repair lands through the same queue.
+A quarantine prints the failing gate and `failed-<id>`; that branch is kept until a cleanup run
+proves its tip fully merged into current `origin/main` (ancestor check plus `git cherry` with no
+unlanded patch), so no unmerged commit is lost, and the repair lands through the same queue.
 
 ## <a id="part-2-body"></a>Part 2 — `MERGE_TRAIN_FACTS.md`: what the merge train really requires, 2026-12-12
 
