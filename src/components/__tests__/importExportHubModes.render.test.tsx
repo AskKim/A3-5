@@ -158,6 +158,8 @@ const inspection: PreRestoreArchiveInspection = {
   healthIssueCount: 1,
   replaceImpact: {
     currentAnimalCount: 12,
+    currentActiveAnimalCount: 10,
+    currentArchivedAnimalCount: 2,
     currentPhotoCount: 5,
     netAnimalDelta: 0,
     currentAnimalsNotInIncoming: 0,

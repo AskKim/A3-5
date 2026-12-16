@@ -337,6 +337,18 @@ export function isAnimalArchived(
 }
 
 /**
+ * Formats a stored animal count with the Active/Archived split the Herd screen shows, so a restore
+ * sentence never names the total row count as if it were the Active herd.
+ */
+export function formatAnimalCountsByHerd(
+  animals: ReadonlyArray<Partial<Pick<Animal, 'archived' | 'status'>>>
+): string {
+  const archived = animals.filter((animal) => isAnimalArchived(animal)).length;
+  const active = animals.length - archived;
+  return `${animals.length} animal${animals.length === 1 ? '' : 's'} (${active} active, ${archived} archived)`;
+}
+
+/**
  * The short mark a chore shows beside a linked animal's name: `Sold` or `Archived` once the
  * animal has left the herd, and `''` while it is still active. Deleted-animal markers read
  * `Archived` because the stub keeps that status.

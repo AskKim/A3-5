@@ -113,6 +113,23 @@ export function createMemoryStorageAdapter(
     get(target, prop) {
       if (typeof prop !== 'string') return undefined;
       if (prop in target) return Reflect.get(target, prop);
+      if (prop === 'saveCareLogWithAnimal') {
+        return async (log: CareLog, animal?: { id: string }): Promise<void> => {
+          upsert('careLog', log);
+          if (animal) upsert('animal', animal);
+        };
+      }
+      if (prop === 'saveBreedingWithTasks') {
+        return async (
+          breeding: { id: string },
+          animals: Array<{ id: string }>,
+          tasks: Array<{ id: string }>
+        ): Promise<void> => {
+          animals.forEach((animal) => upsert('animal', animal));
+          upsert('breeding', breeding);
+          tasks.forEach((task) => upsert('task', task));
+        };
+      }
       const save = /^save(\w+?)(sBatch)?$/.exec(prop);
       if (save) {
         const noun = save[1][0].toLowerCase() + save[1].slice(1);

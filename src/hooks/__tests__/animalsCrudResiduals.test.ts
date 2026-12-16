@@ -354,7 +354,9 @@ describe('archiveAnimalsAction status transitions', () => {
       .calls[0][0] as Animal[];
     expect(batch[0].status).toBe('Active');
     expect(batch[0].archived).toBe(false);
-    expect(deps.notify).toHaveBeenCalledWith('Restored 1 animal back to Active herd.');
+    expect(deps.notify).toHaveBeenCalledWith(
+      'Moved 1 animal back to Active herd. Details cleared by a delete stay cleared.'
+    );
   });
 
   it('does nothing when the snapshot ref is empty', async () => {
@@ -439,7 +441,7 @@ describe('deleteAnimalsBatchAction guards', () => {
 
     expect(deps.adapter.deleteAnimalsBatch).toHaveBeenCalledWith(['a1', 'a2']);
     expect(deps.notify).toHaveBeenCalledWith(
-      'Doe and Buck are gone for good. With them: 1 photo. Kits keep a marker. Backups: Hub → System Backup.'
+      'Doe and Buck moved to Archived. Restore to Active Herd brings them back without their cleared details. Cleared with them: 1 photo. Linked to them: none. Kits keep a marker. Backups: Hub → System Backup.'
     );
   });
 });
