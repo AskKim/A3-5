@@ -17,6 +17,7 @@ import {
   calendarImportDateWindowPreset,
   calendarTitleBreedingStatus,
   countCalendarImportEventsLeftOut,
+  isCalendarImportDateInWindow,
   matchCalendarEvents,
   parseCalendarEventTitle,
 } from '../calendarImportMatching';
@@ -392,6 +393,42 @@ describe('calendar import date window', () => {
     });
     expect(rows.map((row) => row.eventId)).toEqual(['from-edge', 'inside', 'to-edge']);
     expect(countCalendarImportEventsLeftOut(events, dateWindow)).toBe(3);
+  });
+
+  // Cheap unit check for CALENDAR-PICKER-COPY-1, from the finding page
+  // docs/agent/state/open-filter-and-calendar-picker-2026-12-16.md. Fetched Google entries carry an
+  // ISO date-time (2026-12-04T09:30:00Z); the day-window check once rejected the whole string and
+  // the dialog said "The date window left out 1 entry." This catches that in the domain suite,
+  // without a render.
+  it('keeps fetched Google ISO date-time entries in the day window and still drops outside entries', () => {
+    const dateWindow = { fromIso: '2026-08-16', toIso: '2027-03-16' };
+    expect(isCalendarImportDateInWindow('2026-12-04T09:30:00Z', dateWindow)).toBe(true);
+    expect(isCalendarImportDateInWindow('2026-08-16T00:00:00Z', dateWindow)).toBe(true);
+    expect(isCalendarImportDateInWindow('2027-03-16T23:59:59Z', dateWindow)).toBe(true);
+    expect(isCalendarImportDateInWindow('2026-08-15T23:59:59Z', dateWindow)).toBe(false);
+    expect(isCalendarImportDateInWindow('2027-03-17T00:00:00Z', dateWindow)).toBe(false);
+
+    const events = [
+      {
+        eventId: 'fetched',
+        summary: 'RAB - bred Copper Creek Buck x Daisy',
+        dateIso: '2026-12-04T09:30:00Z',
+      },
+      {
+        eventId: 'outside',
+        summary: 'RAB - bred Copper Creek Buck x Daisy',
+        dateIso: '2026-08-15T23:59:59Z',
+      },
+    ];
+    const rows = matchCalendarEvents({
+      events,
+      speciesProfiles: profiles,
+      animals,
+      settings,
+      dateWindow,
+    });
+    expect(rows.map((row) => row.eventId)).toEqual(['fetched']);
+    expect(countCalendarImportEventsLeftOut(events, dateWindow)).toBe(1);
   });
 });
 
