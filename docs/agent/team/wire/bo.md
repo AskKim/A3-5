@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 01:21 CST — bo
+
+- Did: Job 29 data dictionary page docs/agent/state/DATA_DICTIONARY_2026-12-16.md (source-checked on fb5c2963d): every field of all 23 SQLite tables (459 columns), every nested JSON key, type-only fields and browser stores, with where stored, owning module, hidden-module state, and backup/restore/CSV status; flags 6 no-owner rows, 302 hidden-module-owned rows, 7 stored fields dropped on restore, and 3 Animal type-only fields with no SQLite column; job 11 seam show legs shown against Animal.legsCount, ShowAnimalResult.legsEarned and CareLog.showLegEarned.
+- Ref: Source-checked rows against sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts, model types, syncAndExports.ts, workspaceBackupParsing.ts, the CSV writers and MODULE_STATUS; verify:field-owners used as the starting map (PASS, 31 read / 6 declared / 0 neither); no app code, gate, ceiling or count changed; docs/README.md row added.
+- Do not repeat: Bo/Kim decisions: owner of SpeciesProfile.crossbreed + 4 keys while HIDE-CROSSBREED-1 holds; LitterWeightMilestone.notes and ShowAnimalResult import fields; the 7 restore gaps in workspaceBackupParsing.ts; whether Animal.deletedAtIso/importShowName/importShowAward need a SQLite column.
+
 ### 2026-12-15 11:30 CST — bo
 
 - Did: Cleared red origin/main at 1f7e23b5e (same failure as run 49600031376 on 7a003bec9): the service worker test 'answers a screen with the precached landing shell when its page is not precached' used hidden growth as a visible screen after HIDE-GROWTH-1 (246bd3f0f); commit 615f5a4a0 repoints the example to active herd with all assertions, the 200 status and landing-shell fallback kept, and no source code changed. State page docs/agent/state/red-main-service-worker-growth-2026-12-15.md and its docs/README.md row in 14437aded.
