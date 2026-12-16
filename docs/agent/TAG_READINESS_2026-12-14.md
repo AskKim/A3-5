@@ -122,8 +122,10 @@ proposals, or are V4 architecture work.
   `e0ef595a8` (ancestor of the tip), records that `0f209f9a5` grouped chips under `Sex`, `Age` and
   `Flags` and that they still narrow. That UI description is now stale: `adc939376` replaced the
   chip row with compact selects (`HerdScreen.tsx:1340,1355,1368`; measured in
-  [audit-tail](./state/audit-tail-2026-12-15.md)). The decision row is still active and describes a
-  row that no longer exists in that shape.
+  [audit-tail](./state/audit-tail-2026-12-15.md)). The old row
+  `2026-12-14-herd-chips-are-filters-not-a-breakdown` is superseded by
+  `2026-12-15-herd-compact-selects-replace-chips`, which records that the compact selects replaced
+  the herd chips and that screen is gone.
 
 **Closed since that check; proofs updated to the 2026-12-15 landings:**
 
@@ -144,11 +146,11 @@ proposals, or are V4 architecture work.
   above the phone bottom bar at 788; all four facts stay in one row on desktop
   ([state page](./state/first-screen-crowding-2026-12-15.md)).
 - **C9, the wool panel on a New Zealand Red — not reachable on the keeper build** — the
-  2026-12-12 decision `2026-12-12-wool-panel-stays-global-until-its-own-module` is still active,
-  but its premise that no wool module exists is stale: `wool` is now a hidden module
-  (`src/app/moduleHiderIds.ts:212`), and the panel is wrapped in `ModuleOwned moduleId="wool"` at
-  `src/components/herd/AnimalProfileView.tsx:1376`. Measured on the keeper build at 390 and 1280
-  px: no wool panel on the New Zealand Red page
+  2026-12-12 decision `2026-12-12-wool-panel-stays-global-until-its-own-module` is superseded by
+  `2026-12-15-wool-panel-moves-into-wool-module`; its premise that no wool module exists is stale,
+  since `wool` is now a hidden module (`src/app/moduleHiderIds.ts:206`), and the panel is wrapped
+  in `ModuleOwned moduleId="wool"` at `src/components/herd/AnimalProfileView.tsx:1375`. Measured
+  on the keeper build at 390 and 1280 px: no wool panel on the New Zealand Red page
   ([state page](./state/audit-tail-2026-12-15.md)). If wool is ever unhidden, the missing
   breed/species gate still needs fixing.
 

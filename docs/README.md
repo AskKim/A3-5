@@ -418,6 +418,8 @@ one deletes a rule's explanation.
 - [`plan-staleness-2026-12-15.md`](./agent/state/plan-staleness-2026-12-15.md) — The state page of the 2026-12-15 plan staleness audit: the briefing's pedigree plan was already DONE and deleted on `main`, and three of the ten remaining work order files are stale; evidence is in the findings page.
 - [`decision-rows-supersede-2026-12-15.md`](./agent/state/decision-rows-supersede-2026-12-15.md) — The state page of DECISION-ROWS-SUPERSEDE-1: two new rows dated 2026-12-15 supersede the stale wool-global row (Kim's WOOL-HIDE-1 choice put Wool & Fiber in the hidden `wool` module inside `ModuleOwned`) and the herd-chips row (`adc939376` replaced the chips with compact selects); old-row wording kept, old-row pages listed in OPEN because a pointer swap would make their sentences wrong, sources and files touched recorded.
 
+- [`decision-rows-close-open-2026-12-16.md`](./agent/state/decision-rows-close-open-2026-12-16.md) — The state page of the 2026-12-16 pointer cleanup: `TAG_READINESS_2026-12-14.md` and `docs/agent/team/DECISIONS.md` now point at the live wool-module and herd-compact-selects rows; the four dated records (`SITE_FIELD_GUIDE.md`, `REGRESSION_WALK_2026-12-14.md`, `tag-readiness-truth-2026-12-15.md`, `row-fix-c-2026-12-14.md`) are left untouched with reasons and sources recorded.
+
 #### `rules/` — the detail behind a one-line rule
 
 - [`OFF_HOURS.md`](./agent/rules/OFF_HOURS.md) — What an assistant can still do when the agent hours are gone: read the repo, read CI, measure locally, write decisions down, and talk in the shared chat box, which is an artifact and not a chat, so it costs no hours and still works when everything else has run out.
