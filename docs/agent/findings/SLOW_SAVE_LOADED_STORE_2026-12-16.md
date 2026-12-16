@@ -115,11 +115,39 @@ single-image write/verify design; no such decision is needed for this fix.
 - `docs/knowledge/02-frontend.md` — `src/hooks/workspaceStore/` module count 63 -> 64 for the
   new helper module.
 
+### Landing status and the budget gate
+
+- First Merge Train queue (`queue-1797411736366-88c7b98`, commit `88c7b985f`) quarantined on a
+  conflict in `docs/README.md`, `docs/agent/team/wire/INDEX.md` and `docs/agent/team/wire/bo.md`
+  because `origin/main` advanced to `e214935f9` while it ran. Both sides' `README` rows and `bo`
+  wire entries were kept, `npm run wire:index` rebuilt the index, and `origin/main` `e214935f9`
+  was checked green (12/12 checks) before the single re-queue.
+- Second queue (`queue-1797412307526-d70df01`, commit `d70df0142`) merged cleanly and failed the
+  dev-preview bundle budget: boot closure `1219 KiB` exceeds the `1217 KiB` budget (boot max `1213`
+  plus `4 KiB` allowance). Base `origin/main` `e214935f9` measured boot closure `1217 KiB`
+  (`1,245,964 B`, 244 B of slack). On the same build direction this fix added `1,347 B` to the
+  entry chunk `index` (`380,583 B` -> `381,930 B`) and `729 B` to `storage-sqlite` (`163,989 B`
+  -> `164,718 B`), `2,076 B` of boot-closure growth.
+- A compaction commit `7bda9070d` simplified the patch helper and reload code with no behaviour
+  change: the entry chunk is `381,930 B` (`373 KiB`, under the `373 KiB` entry ceiling) and
+  `storage-sqlite` is `164,718 B`; boot closure is still `1219 KiB`, over by about `1.8 KiB` raw
+  bytes (`1,248,040 B` measured against `1,246,208 B`). `npx tsc --noEmit` and the focused tests
+  were re-run after that compaction; the browser numbers above were measured on `d2107dbe` before
+  it. The branch is not landed on `main`.
+- **Decision needed from Kim:** the fix adds about `2 KiB` of boot-resident save/store code and
+  the dev-preview boot ceiling has only `244 B` of slack. Raising the boot ceiling or allowance is
+  forbidden for this job. The options are (a) Kim approves a small budget change for the
+  dev-preview boot closure, or (b) Kim approves a lazy-chunk/precache split so the save bundle
+  methods or patch helper leave the boot closure (the dev-preview chunk count has 2 spare chunks
+  and precache has 1 spare entry, but boot chunk count has no spare entry).
+
 ### Checks run
 
 - `npx tsc --noEmit` exit 0.
-- Focused vitest run: 5 files, 62 tests passed.
+- Focused vitest run: 5 files, 62 tests passed (re-run 4 files / 54 tests after compaction).
 - `npm run build:audit` exit 0; after stamp `assets/index-BufnD04y.js` contains `d2107dbe`;
   before stamp `assets/index-BILQDf38.js` came from `fc3e775c`.
 - Browser proof via Playwright on the preview build at 3027 with OPFS-write and long-task
   instrumentation; both saves on one loaded workspace with the same 252,055,552-byte image.
+- `npm run verify:bundle-budget` exit 1: dev-preview boot closure `1219 KiB` against `1217 KiB`
+  (entry chunk `373 KiB` under its `373 KiB` ceiling).
