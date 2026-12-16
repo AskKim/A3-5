@@ -15,10 +15,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   in the morning facts (`AskKim/Docs` living docs, `AskKim/Misc` `todo/` pads and weekly recovery
   logs, free-time pages, the rules:load fallback and Casey's two shared rules); one `bo` wire entry
   and this state page.
-- **What is in flight:** the landing through the Merge Train.
-- **What waits on whom:** nothing waits on Kim. The daily-limit findings page exists only on the
-  unlanded branch `docs/daily-model-limit-2026-12-16` (`8940c4225`), and no quarantine findings page
-  exists yet on `main` or on any remote branch; both were left alone rather than copied or invented.
+- **What is in flight:** branch `freebuff/4effa6a4f8f0f4203f608929` is pushed to `origin`; it is not
+  queued for landing. At decision time the newest `origin/main` tip `799aa9f99` had checks in progress,
+  not all successful (no check had failed).
+- **What waits on whom:** landing waits on a newest `origin/main` tip whose checks are all successful.
+  Nothing waits on Kim. The daily-limit findings page exists only on the unlanded branch
+  `docs/daily-model-limit-2026-12-16` (`8940c4225`), and no quarantine findings page exists yet on
+  `main` or on any remote branch; both were left alone rather than copied or invented.
 - **Files touched:** `KNOWLEDGE_BASE.md`, `scripts/knowledge-base.ts`, six chapters under
   `docs/knowledge/`, `docs/README.md`, `docs/agent/MEMORY_JOGGER.md`, `docs/agent/README.md`,
   `docs/agent/rules/AGENT_READING_MAP.md`, `docs/agent/rules/START_AS_A_NEW_ASSISTANT.md`,
@@ -27,12 +30,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `docs/agent/team/MISC_BRIDGE.md`, `docs/agent/team/README.md`, `docs/archive/README.md`,
   `docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md`, this page, `docs/agent/team/LANDED.md`,
   `docs/agent/team/wire/bo.md` and `docs/agent/team/wire/INDEX.md`.
-- **Next exact step:** confirm the branch is an ancestor of `origin/main` and report the landed tip.
+- **Next exact step:** when the newest `origin/main` tip's checks are all successful, merge
+  `origin/main`, run the checks, queue through the Merge Train and report the landed tip.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
 **Branch and base.** `freebuff/4effa6a4f8f0f4203f608929`, based on fresh `origin/main` fetched
-2026-12-16 and merged fresh `origin/main` `ddfc3b6f7` immediately before queueing. No plan file and no claim; direct docs job.
+2026-12-16 and merged fresh `origin/main` `ddfc3b6f7`; the branch is pushed to `origin`. It is not
+queued for landing: at decision time the newest `origin/main` tip `799aa9f99` had checks in progress,
+not all successful. No plan file and no claim; direct docs job.
 
 **Measured facts used for the edits (all on this tree).**
 
