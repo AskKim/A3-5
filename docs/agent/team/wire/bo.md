@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 07:00 CST — bo
+
+- Did: Added lesson 10, The power to look is mine, and a read is not chat work, to docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md and set its Last-Edited Timestamp to 2026-12-16: the screenshot-count read (1,867 PNGs on main, 835 named in docs, 1,032 named nowhere) was mine to do and never needed a chat. When the next step is to look, look; hand a chat the work that writes, builds or tests code.
+- Ref: Branch freebuff/b6331b9bc16907b3592bbfae on fresh origin/main ac0508649; lessons file, wire/bo.md and wire/INDEX.md only; no code, prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree changed.
+- Do not repeat: Lessons 1 to 9 are unchanged; do not ask Kim whether a read or count is mine to do when the next step is only to look.
+
 ### 2026-12-16 06:19 CST — bo
 
 - Did: Recorded Kim's 2026-12-16 data dictionary decisions on branch docs/data-dictionary-2026-12-16: added 9 decision rows to docs/decisions/decisions.json (SEAM-11-1 legs and SEAM-11-2 Grand Champion number owned by herd; 7 former orphan rows assigned to the module that owns their table: shell for the five SpeciesProfile.crossbreed rows, herd for Animal.weanedDateIso, breeding for LitterWeightMilestone.notes), updated docs/agent/findings/DATA_DICTIONARY_2026-12-16.md and its README row (0 NONE rows now, earlier 7; 8 removal candidates kept; _rev/deletedAtIso/import fields recorded internal, not keeper data; lastBackupMeta accepting loses or invents nothing while stripRestoredBackupBookkeeping clears it and writes fresh lastRestoreMeta; defect DD-RESTORE-1 names the 7 stored fields / 13 restore omissions and says ARBA registration and Grand Champion numbers must never be dropped; corrected earlier brief 412 to 410 no-CSV and six to 28 non-SQLite/never-written), and refreshed IDLE_WORK job 29 proof plus generated KNOWLEDGE_BASE.md and AGENT_READING_MAP.md.

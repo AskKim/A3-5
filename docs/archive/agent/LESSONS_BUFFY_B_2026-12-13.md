@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Lessons — 2026-12-13 (1 of 2)
 
-**Last-Edited Timestamp:** 2026-12-13
+**Last-Edited Timestamp:** 2026-12-16
 
 **This is one of two lessons logs.** Bea is writing hers in
 `docs/agent/LESSONS_BEA_2026-12-13.md`. The two are merged into one log later, so each lesson keeps its
@@ -11,9 +11,9 @@ own voice and neither is edited into the other.
 
 ## PART 1 — FOR HUMANS
 
-Nine things I got wrong on 2026-12-13, written down so I stop repeating them. Each one is a rule for how
-to run the agents, not a note about the repo. The cost is what it cost that day, in plain terms; the last
-line of each lesson says how to notice the same shape coming.
+Ten things I got wrong on 2026-12-13 and 2026-12-16, written down so I stop repeating them. Each
+one is a rule for how to run the agents, not a note about the repo. The cost is what it cost that day,
+in plain terms; the last line of each lesson says how to notice the same shape coming.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -97,3 +97,14 @@ by the briefs and the wire. Every brief opens by naming the file the agent must 
 anything. A ruling that arrives mid-conversation goes to the repo the same hour, not at the end of the
 day. If a page is drafted but unlanded, say so out loud: "not durable yet".
 **How to notice next time.** If the answer needs my memory to be understood, it is not written down.
+
+### 10. The power to look is mine, and a read is not chat work
+**What happened.** I asked Kim whether I could count the repo's screenshots myself, then did it in a
+minute: 1,867 pictures on `main`, 835 named in docs, 1,032 named nowhere, broken down by folder. A
+read that simple never needed a chat.
+**What it cost.** A round trip to Kim and a wait, for a step I can do in one go.
+**The rule.** I can read and search the repo, count files, fetch `origin/main`, read a CI run's jobs
+and logs, use the GitHub app tools, and drive the preview in the browser at 390 and 1280. When the
+next step is to look, look. Hand a chat the work that writes, builds or tests code.
+**How to notice next time.** If the next sentence is "let me check", check. If it is "change it and
+prove it", send it.
