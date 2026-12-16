@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 02:38 CST — bo
+
+- Did: Idle job 15 (Tier A, look-and-record) from fresh origin/main ed12a6ca1 on 4 vCPU / 8 GB / Node 24.22.1: measured the standing checks — verify:coverage 223.47 s (8,248 tests passed, exit 1 on 5 per-area coverage-floor misses), verify:gates 127.76 s (of which verify:merge-integrity 90.06 s over 2,683 merges since 8956134b), verify:reflow-browser 56.22 s (30 link-openable measurements, 10 in-app screens NOT measured), npx vitest run 128.39 s without coverage, verify:bundle-budget 4.30 s, verify:extraction 6.38 s, verify:audit-budget --build 5.51 s, lint 4.02 s, build 2.45 s, preflight:lint 0.17 s, gen-preflight 0.03 s, lint:code 0.82 s but prints 844 warnings; wrote docs/agent/findings/STANDING_CHECK_COSTS_2026-12-16.md and docs/agent/state/standing-check-costs-2026-12-16.md; each of the three most expensive checks has a dated catch on record (2026-12-13/15/16 red tests for coverage, 2026-12-02/03 dropped files for merge-integrity, 2026-12-01 overflowing toolbars and 2026-12-12 24 px pulse tiles for reflow), so none of the three whole checks protects nothing; the coverage floor inside verify:coverage has no catch anyone can point to; proposed dropping --coverage from the standing run (about 95 s saved), auditing merge-integrity merges incrementally, and moving the reflow in-app half off the every-push run; no check, code, budget, ceiling, prompt, scorecard, deploy file, keep-off list or AskKim/Pedigree touched
+- Ref: branch job-15-check-cost, cut from origin/main ed12a6ca1; docs commit 41a349f44
+- Do not repeat: Do not remove or weaken any check without Bo's or Kim's decision — this is a proposal page only; do not re-measure the coverage floor on Node 24 and claim it is a defect without checking the .nvmrc 22 runtime; the three whole checks all earn their cost, so do not delete one to answer the job
+
 ### 2026-12-16 01:28 CST — bo
 
 - Did: Cleared the red reflow gate at origin/main 10664298f: verify:reflow-browser failed with 27 title mismatches (All Species instead of each requested route at 320, 360 and 640 widths), not overflow, because first-run now holds Getting Started on every route and lands on Home after Finish setup; fixed scripts/verify-reflow-browser.ts to request the route again after setup, keeping all assertions and routes; same build then passed 30 measurements. Added docs/agent/state/reflow-red-2026-12-16.md with before/after.
