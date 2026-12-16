@@ -22,6 +22,7 @@ import {
   BreedScheduleOverride,
   BreedingRecord,
   generateUuid,
+  isTaskOpen,
   MilestoneRelativeTo,
   normalizeBreedScheduleOverrides,
   nowIsoUtc,
@@ -281,7 +282,7 @@ export function selectOutdatedTasks(
   if (!/^\d{4}-\d{2}-\d{2}$/.test(todayIso)) return [];
   return tasks.filter(
     (task) =>
-      !task.completed &&
+      isTaskOpen(task) &&
       /^\d{4}-\d{2}-\d{2}$/.test(task.dueDateIso || '') &&
       task.dueDateIso < todayIso
   );
