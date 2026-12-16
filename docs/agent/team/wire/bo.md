@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 09:08 CST — bo
+
+- Did: Recorded the provider's daily free-model limit on a new dated findings page docs/agent/findings/DAILY_MODEL_LIMIT_2026-12-16.md (no page covered it; the ask line entry was only a question): quotes the exact error wording as the one known fact and says the limit and its reset time are provider-controlled and not recorded here; five chats stopped on 2026-12-15 and one again on 2026-12-16; separates a stopped-on-limit chat from another failure; committed branch work is safe, a stopped chat releases its plan claim and leaves the work sitting, and a poller does not keep retrying inside the limit window. Added one docs/README.md row; no MEMORY_JOGGER pointer because a poller does not need it every poll; no other page changed.
+- Ref: Commit e5c89457c on branch docs/daily-model-limit-2026-12-16 from fresh origin/main c2f32db0c; docs/README.md row; one bo wire entry and rebuilt wire index; origin/main c2f32db0c is red in pairingEditFlow.render.test.tsx, so the branch is pushed and not landed.
+- Do not repeat: Do not add a number for the limit or a fixed reset clock time to the page; quote only the reported error wording and say the provider controls the limit and reset time. Do not land this branch until origin/main has a green tip newer than c2f32db0c; no prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree file was touched.
+
 ### 2026-12-16 08:24 CST — bo
 
 - Did: Cut backup branch backup/screenshots-before-cleanup-2026-12-16 at a2bed0189cd2ec8a38f7f032ddbb933c55a43291 from fresh origin/main before any deletion, recounted 1,948 tracked images on that tip (1,509 referenced by path or file name in repo text, 439 referenced nowhere), deleted 437 unreferenced images in one commit with all 437 dropped paths in the commit message, and kept five emptied folders with .gitkeep. verify:android failed after the first deletion because fastlane/metadata/android/en-US/images/phoneScreenshots held 0 PNGs and Play wants 1-8, so 1_en-US.png and 2_en-US.png were restored from the backup branch. State page docs/agent/state/screenshot-cleanup-2026-12-16.md records counts before and after, the backup branch and commit, and the folders; no docs restructured or moved.
