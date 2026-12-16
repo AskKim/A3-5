@@ -364,6 +364,14 @@ Under [`docs/agent/state/one-animal-among-2000-2026-12-16/`](../state/one-animal
 ### Checks and landing
 
 This is a docs-and-screenshots change only: no file under `src/`, no gate, ceiling, count or
-keeper-facing word changed. `npm run audit:docs -- --check` and `npm run verify:gates` results and
-the landing commit are recorded in the wire entry for this job (signed `bo`) and the state page
-[`../state/one-animal-among-2000-2026-12-16.md`](../state/one-animal-among-2000-2026-12-16.md).
+keeper-facing word changed. On the branch tip:
+
+- `npm run audit:docs -- --check` → PASS (0 findings; 4144 files scanned, 69 READMEs).
+- `npm run verify:gates` → PASS (every gate in the static half is green; the coverage floor was
+  not run by this command).
+
+**Not landed: `origin/main` is red at `10664298f`.** Its `Test, Typecheck & Build` check failed at
+step 54, `Verify every screen reflows at 400% and 200% zoom` (run 49712005183, job 153138113496);
+the other main checks passed. Per the job rule, the commits stay on branch
+`job-22-one-among-2000` (findings commit `b3692d3b2`, wire commit `9526b22f8`) and no Merge Train
+landing was made. The wire entry signed `bo` records the same.

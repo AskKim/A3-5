@@ -119,7 +119,13 @@ name omit the registration number although the search matches it, and the box ha
 - **Raw measurements:** `/tmp/bo-one2000/walk-{390,1280}-{routes,extra}.json` (not committed; the
   tables in the findings page carry every value used). Screenshots are 46 PNGs (~3.6 MB) in
   `docs/agent/state/one-animal-among-2000-2026-12-16/`, written by the driver.
-- **Checks before landing:** `npm run audit:docs -- --check` and `npm run verify:gates` (results in
-  the wire entry). No app source touched, so no `npm run build` change was committed.
-- **Landing:** queue/Merge Train state and the landed commit are in the wire entry; the branch is
-  `job-22-one-among-2000` based on `10664298f0367e1d92480b1fcd16d07f74de29af`.
+- **Checks on the branch tip:** `npm run audit:docs -- --check` PASS (0 findings; 4144 files
+  scanned, 69 READMEs); `npm run verify:gates` PASS (every gate in the static half is green; the
+  coverage floor is not run by this command). No app source was touched, so no committed build
+  change exists.
+- **Landing:** **not landed — `origin/main` is red at `10664298f`.** Its `Test, Typecheck & Build`
+  check failed at step 54, `Verify every screen reflows at 400% and 200% zoom` (run 49712005183,
+  job 153138113496); the other main checks passed. Per the job rule the commits stay on branch
+  `job-22-one-among-2000` based on `10664298f0367e1d92480b1fcd16d07f74de29af`: findings commit
+  `b3692d3b2`, wire commit `9526b22f8`, plus this check-and-hold record. The wire entry records
+  the same.
