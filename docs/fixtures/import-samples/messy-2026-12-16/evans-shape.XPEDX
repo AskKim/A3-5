@@ -1,0 +1,15 @@
+<!-- Invented here, by hand, on 2026-12-16 for the messy-data walk. This is not an export from Evans Software, Everbreed or any other real software, and no real herd data is in it. Only field 25 (breed name) is a confirmed meaning; the other values are placeholders. Evans id: 900001 -->
+Begin Import DataCompression Version: 5.0
+035New Zealand
+Animals
+Y900001880001Sample Meadow Bluebell00000000000000000000New Zealand0000000000000000000000
+N900002880001Sample Meadow Bramble00000000000000000000New Zealand0000000000000000000000
+N900004880001Sample Meadow Clover00000000000000000000New Zealand0000000000000000000000
+NY900003880001Sample Meadow Ash00000000000000000000New Zealand0000000000000000000000
+N900005880001Sample Meadow Dusk00000000000000000000New Zealand0000000000000000000000
+End of Animals
+Litters
+End of Litters
+Winnings
+End of Winnings
+End of Data
