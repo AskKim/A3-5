@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 08:55 CST — chats (chat: cf98bc5)
+
+- Did: F3 of workorder-test-signals-and-fixtures: AnimalEditorModal writes no animal row and holds no store, so its save is the onSave(draft, photos?) port call; the sale/offload test in animalEditor.deep.render.test.tsx now resolves a deferred onSave promise before reading the offload prompt and the cross-tab conflict test waits on the onSave port call and its rejected promise before reading the alert (test commit be9cb4f85); removing the await onSave call failed 14 tests at that port wait, restored passed 24 of 24 with no timeout raised.
+- Ref: Row F3 marked [DONE] and rewritten to the real signal; claim cf98bc5 released; branch wo/f3-animal-editor-save-port-signal lands through the Merge Train.
+- Do not repeat: No animal-row write exists on this component; no timeout, gate, budget, ceiling or known-red-tests file changed.
+- Chat: cf98bc5
+
 ### 2026-12-17 08:14 CST — chats (chat: c9c9dc5)
 
 - Did: F19 of workorder-test-signals-and-fixtures: the prompts directory writes no prompt record, so the seven folder-scan refresh tests in promptsDirectoryScreenFlows.render.test.tsx now wait on the fetch manifest port's recorded call and settled manifest read (or rejection) before they read the rendered record or status (test commit 8db1cc092); red-first with the scan fetch removed failed all seven at the new port wait, with the state write removed failed four at the rendered record, restored passed 13 of 13 with no timeout raised.
