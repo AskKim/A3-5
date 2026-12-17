@@ -180,3 +180,109 @@ describe('WIN-SAVE-CANCEL-1 Save dialog cancel', () => {
     expect(contract).toContain('canceled: true');
   });
 });
+
+describe('WIN-CSP-VERSION-1 CSP, version source and workflow', () => {
+  it('WIN-CSP-VERSION-1 tauri.conf.json sets a real CSP and turns the global Tauri API off', () => {
+    const conf = JSON.parse(readRepoFile('desktop-wrapper/src-tauri/tauri.conf.json')) as {
+      app: { withGlobalTauri: boolean; security: { csp: string | null } };
+    };
+    expect(conf.app.withGlobalTauri).toBe(false);
+    const csp = conf.app.security.csp;
+    expect(typeof csp).toBe('string');
+    const policy = csp as string;
+    for (const source of [
+      "default-src 'self'",
+      "script-src 'self' 'wasm-unsafe-eval'",
+      "style-src 'self' 'unsafe-inline'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "worker-src 'self' blob:",
+      'ipc:',
+      'http://ipc.localhost',
+      'https://www.googleapis.com',
+      'https://graph.microsoft.com',
+    ]) {
+      expect(policy).toContain(source);
+    }
+    expect(policy).not.toContain("'unsafe-eval'");
+  });
+
+  it('WIN-CSP-VERSION-1 package.json is the one version source for the shell', () => {
+    const pkg = JSON.parse(readRepoFile('package.json')) as { version: string };
+    const versionJson = JSON.parse(readRepoFile('public/version.json')) as { appVersion: string };
+    const conf = JSON.parse(readRepoFile('desktop-wrapper/src-tauri/tauri.conf.json')) as {
+      version: string;
+      bundle: { windows: { wix: { version: string } } };
+    };
+    const cargo = readRepoFile('desktop-wrapper/src-tauri/Cargo.toml');
+    expect(conf.version).toBe('../../package.json');
+    expect(versionJson.appVersion).toBe(pkg.version);
+    expect(cargo).toMatch(new RegExp(`^version = "${pkg.version.replace(/\./g, '\\.')}"$`, 'm'));
+    const parts = /^(\d+)\.(\d+)\.(\d+)-(?:alpha|beta|rc)\.([1-9]\d*)$/.exec(pkg.version);
+    expect(parts).not.toBeNull();
+    expect(conf.bundle.windows.wix.version).toBe(`${parts![1]}.${parts![2]}.${parts![3]}.${parts![4]}`);
+  });
+
+  it('WIN-CSP-VERSION-1 workflow drops TAURI_DIR, runs checks first and records the unsigned warning', () => {
+    const workflow = readRepoFile('.github/workflows/build-windows-installer.yml');
+    expect(workflow).not.toContain('TAURI_DIR');
+    const checksAt = workflow.indexOf('npm run verify:gates');
+    const buildAt = workflow.indexOf('npm run build -- --base=/');
+    expect(checksAt).toBeGreaterThan(-1);
+    expect(buildAt).toBeGreaterThan(checksAt);
+    expect(workflow).toContain('UNSIGNED');
+    const readme = readRepoFile('desktop-wrapper/README.md');
+    const targets = readRepoFile('desktop-wrapper/INSTALLER_TARGETS.md');
+    for (const doc of [readme, targets]) {
+      expect(doc).toContain('SmartScreen');
+      expect(doc).toContain('Run anyway');
+    }
+  });
+
+  it('WIN-CSP-VERSION-1 back-press listens through __TAURI_INTERNALS__ with no global Tauri API', async () => {
+    const calls: Array<{ cmd: string; args?: Record<string, unknown> }> = [];
+    let registered: ((payload: unknown) => void) | null = null;
+    const host: DesktopHostLike = {
+      __TAURI_INTERNALS__: {
+        invoke: async <T = unknown>(cmd: string, args?: Record<string, unknown>): Promise<T> => {
+          calls.push({ cmd, args });
+          if (cmd === 'plugin:event|listen') return 7 as T;
+          return undefined as T;
+        },
+        transformCallback: (callback: (payload: unknown) => void) => {
+          registered = callback;
+          return 42;
+        },
+      },
+    };
+    const delegates = createDesktopBridgeDelegates(host);
+    expect(delegates?.subscribeBackPressed).toBeTruthy();
+    const handler = vi.fn();
+    const unsubscribe = delegates!.subscribeBackPressed!(handler);
+    await Promise.resolve();
+    expect(calls[0]).toEqual({
+      cmd: 'plugin:event|listen',
+      args: { event: 'app://back-press', target: { kind: 'Any' }, handler: 42 },
+    });
+    expect(registered).toBeTruthy();
+    registered!({ event: 'app://back-press' });
+    expect(handler).toHaveBeenCalledTimes(1);
+    unsubscribe();
+    await Promise.resolve();
+    expect(
+      calls.some((call) => call.cmd === 'plugin:event|unlisten' && call.args?.eventId === 7)
+    ).toBe(true);
+  });
+
+  it('WIN-CSP-VERSION-1 main window keeps the event and notification permissions', () => {
+    const mainCapability = JSON.parse(
+      readRepoFile('desktop-wrapper/src-tauri/capabilities/default.json')
+    ) as { permissions: string[] };
+    expect(mainCapability.permissions).toContain('core:default');
+    expect(mainCapability.permissions).toContain('notification:default');
+    const conf = JSON.parse(readRepoFile('desktop-wrapper/src-tauri/tauri.conf.json')) as {
+      app: { withGlobalTauri: boolean };
+    };
+    expect(conf.app.withGlobalTauri).toBe(false);
+  });
+});

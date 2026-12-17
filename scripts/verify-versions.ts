@@ -20,6 +20,10 @@
  *   - `releaseReadiness.test.ts` no longer pinning this version and changelog filename
  *   - `releaseNotes` outside the 20–280 character window the update service expects
  *   - `public/status.json` blocking updates or revoking the build being pinned
+ *   - the Windows shell's `desktop-wrapper/src-tauri/Cargo.toml` version disagreeing with
+ *     `package.json`, `tauri.conf.json` not taking its version from `../../package.json`, or the
+ *     hand-pinned WiX MSI version not being the app version's numeric form (`0.1.0-alpha.3` →
+ *     `0.1.0.3`)
  */
 
 import fs from 'node:fs';
@@ -36,6 +40,9 @@ const GRADLE_PROPERTIES = 'android-wrapper/gradle.properties';
 const APP_GRADLE = 'android-wrapper/app/build.gradle.kts';
 const RELEASE_READINESS = 'src/domain/__tests__/releaseReadiness.test.ts';
 const FASTLANE_CHANGELOGS = 'fastlane/metadata/android/en-US/changelogs';
+const TAURI_CONF = 'desktop-wrapper/src-tauri/tauri.conf.json';
+const TAURI_CARGO = 'desktop-wrapper/src-tauri/Cargo.toml';
+const PACKAGE_JSON_PATH_FROM_TAURI = '../../package.json';
 
 const failures: string[] = [];
 const passes: string[] = [];
@@ -82,9 +89,16 @@ interface StatusJson {
   revokedVersions?: string[];
 }
 
+interface TauriConfig {
+  version?: string;
+  bundle?: { windows?: { wix?: { version?: string } } };
+}
+
 const pkg = jsonFile<PackageJson>(PKG);
 const versionJson = jsonFile<VersionJson>(VERSION_JSON);
 const statusJson = jsonFile<StatusJson>(STATUS_JSON);
+const tauriConf = jsonFile<TauriConfig>(TAURI_CONF);
+const tauriCargoVersion = read(TAURI_CARGO)?.match(/^version = "([^"]+)"/m)?.[1] ?? '';
 
 const version = pkg.value?.version ?? '';
 const appVersion = versionJson.value?.appVersion ?? '';
@@ -198,6 +212,39 @@ check('public/status.json allows updates and does not revoke this build', () => 
     : null;
 });
 
+check('desktop shell Cargo.toml version agrees with package.json', () => {
+  if (!tauriCargoVersion) return `${TAURI_CARGO} has no version line`;
+  return tauriCargoVersion === version
+    ? null
+    : `${TAURI_CARGO} says "${tauriCargoVersion}", ${PKG} says "${version}"`;
+});
+
+check('desktop shell tauri.conf.json takes its version from package.json', () => {
+  const conf = tauriConf.value;
+  if (conf === null) return tauriConf.error ?? `missing ${TAURI_CONF}`;
+  if (conf.version !== PACKAGE_JSON_PATH_FROM_TAURI) {
+    return `${TAURI_CONF} version must be "${PACKAGE_JSON_PATH_FROM_TAURI}" so ${PKG} is the one version source (found "${String(conf.version)}")`;
+  }
+  const resolved = path.resolve(ROOT, 'desktop-wrapper/src-tauri', conf.version);
+  return resolved === path.join(ROOT, PKG)
+    ? null
+    : `${TAURI_CONF} version path resolves to ${path.relative(ROOT, resolved)}, not ${PKG}`;
+});
+
+check('WiX MSI version is derived from the app version', () => {
+  const conf = tauriConf.value;
+  if (conf === null) return tauriConf.error ?? `missing ${TAURI_CONF}`;
+  const wixVersion = conf.bundle?.windows?.wix?.version ?? '';
+  const parts = version.match(SEMVER);
+  if (!parts) return `no semver app version to derive a WiX version from`;
+  const expected = parts[4]
+    ? `${parts[1]}.${parts[2]}.${parts[3]}.${parts[5]}`
+    : `${parts[1]}.${parts[2]}.${parts[3]}`;
+  return wixVersion === expected
+    ? null
+    : `${TAURI_CONF} bundle.windows.wix.version is "${wixVersion}", expected "${expected}" from ${version}`;
+});
+
 if (failures.length > 0) {
   console.error(`[verify:versions] FAIL — ${failures.length} version-unification check(s) failed:`);
   for (const failure of failures) console.error(`  - ${failure}`);
@@ -208,8 +255,9 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `[verify:versions] PASS — ${passes.length} checks: ${version} (${stage}), schema ${String(
+      `[verify:versions] PASS — ${passes.length} checks: ${version} (${stage}), schema ${String(
     schemaVersion
   )} (min direct ${String(minDirectUpgradeSchema)}), Android versionCode ${versionCodeProperty}, ` +
-    `changelogs/${versionCodeProperty}.txt ${releaseNotes.trim().length}-char release notes`
+    `changelogs/${versionCodeProperty}.txt ${releaseNotes.trim().length}-char release notes, ` +
+    `desktop Cargo.toml ${tauriCargoVersion} and WiX ${tauriConf.value?.bundle?.windows?.wix?.version ?? ''}`
 );
