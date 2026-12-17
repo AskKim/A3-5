@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 12:11 CST — chats (chat: freebuff/6971fde7a6cc3aa40892d272)
+
+- Did: Checked QUEUE-STUCK-1 to QUEUE-STUCK-8 in the code and repeated the walk in the cloud browser on fresh origin/main 7deef21ca with production keeper build assets/index-QPsiEoOx.js (builtAt 2026-12-17T18:04:29.770Z, commit 7deef21c, base `/`, dev false, 378,402 B): queued 1 settings op offline (Job49 Queue Farm), enabled and disabled Manual Offline Mode, restored navigator.onLine and fired online; 0 fetch calls and the same 1 op id stayed in IndexedDB sync_outbox after network return (5 s) and after switch off (6 s); recorded outcome: keeper outbox is a local delta log with no reachable drain transport (p2p-sync and cloud-sync hidden, HubSyncPanel stubbed, Cloud App-Folder Sync disabled opt-in) and the only background cloud-sync scheduler runs only after a save and is not retriggered by online or disabling the switch; no code fixed; QUEUE-STALE-1, QUEUE-STALE-2 and QUEUE-UI-3 stay recorded.
+- Ref: Findings docs/agent/findings/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md updated with outcome; state page docs/agent/state/queue-stuck-1-8-outcome-2026-12-17.md added; docs/README.md and docs/agent/README.md state rows added; needed change: owner decision on a keeper drain/clear control or stop queueing, plus online/switch-off retrigger and red-first test in the hidden cloud-sync auto path; no source, test, budget, ceiling or threshold change.
+- Do not repeat: Do not repeat the job 48 cloud walk or the pass/online checks. Limits: cloud browser Chrome 158 Windows UA at 1024 x 659 only, in-page offline emulation (Navigator.prototype.onLine override + offline/online events + fetch reject/log), one settings op only, no cloud token or second device. Next: decide keeper drain/clear control vs stop queueing (QUEUE-UI-3), then fix QUEUE-STALE-1 and QUEUE-STALE-2.
+- Chat: freebuff/6971fde7a6cc3aa40892d272
+
 ### 2026-12-17 10:55 CST — chats (chat: freebuff/24db9b3ea414a71948ef85)
 
 - Did: Built Admin -> Installer builds: the newest successful Android APK and Windows installer runs on main from the public GitHub API for AskKim/A3-5, with plain Fresh/Stale reasons (main moved, artifact expired or missing), a newer in-progress line, exact run Artifacts and workflow links, 31 focused tests, and a 390/1280 browser look; verify:gates, build, chunks, hidden-omission and bundle-budget PASS.
