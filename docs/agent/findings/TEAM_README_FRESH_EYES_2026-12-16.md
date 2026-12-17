@@ -11,6 +11,8 @@ This is a read-only check of [`docs/agent/team/README.md`](../team/README.md) on
 
 **Result: 6 breaks in the page.** Every named path exists. The breaks are a stale file count, a recap-template location disagreement, a stale "Today's" rulings line, a landing instruction missing the cloud-chat path, stale `Buffy A`/`Buffy B`/`Buffy C` labels, and a roster that omits Terry, Jamie and Frank.
 
+**Fix status (2026-12-17):** all six breaks are fixed in [`docs/agent/team/README.md`](../team/README.md) in `129d263d3`. Only the team page and this findings page changed; no script or other page changed. The ladder and second-round rule now match the starter page and the rule pages as they stand.
+
 | Line | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
 | 5 | "This folder holds six short files" | `docs/agent/team/` has 13 files: `ASK.md`, `CHANNEL.md`, `CROSS_TALK_FINDINGS.md`, `DECISIONS.md`, `LANDED.md`, `MISC_BRIDGE.md`, `OWNERSHIP.md`, `README.md`, `RECAP_TEMPLATE.md`, `RULINGS_2026-12-13.md`, `STATE_OF_PLAY.md`, `WIRE.md`, `WIRE_HOWTO.md`. The page lists 11 bullets (not counting itself or `WIRE_HOWTO.md` as its own bullet). | Drop the count ("This folder holds the team files") or update it to the current folder. |
@@ -19,6 +21,16 @@ This is a read-only check of [`docs/agent/team/README.md`](../team/README.md) on
 | 36 | "Land with `npm run land`, one branch at a time." | `docs/agent/rules/LANDING.md` Part 2 (line 87) says a cloud chat shell has no GitHub credentials, so `npm run land` cannot push its branch; the chat pushes the `queue-*` branch through the connected GitHub push and checks `origin/main` by hand. `START_AS_A_NEW_ASSISTANT.md` line 137 now carries that path. (`START_FAST.md` line 51 has the same gap.) | Add the cloud-chat push path or point to `LANDING.md` Part 2. |
 | 59 | "Buffy A (Bea) is senior, Buffy B (Bo) has less time in this code base, and Buffy C (Casey) is junior with the least." | Today's wire roster in `scripts/lib/teamWire.ts` is `bea`, `bo`, `terry`, `jamie`, `frank`, `casey`, plus `chats`. `LEGACY_AUTHOR_NAMES` resolves only `buffy a` to `bea` and `buffy b` to `bo`; `Buffy C` is not a wire author. The starter page and other pages use Bea, Bo and Casey. | Use today's names (Bea, Bo, Casey); mention `Buffy A` and `Buffy B` only as old wire aliases if needed. |
 | 59, 63-65 | The page names only Bea, Bo and Casey, and says "the three assistants discuss it" | Today's team has six people: the wire roster is `bea`, `bo`, `terry`, `jamie`, `frank`, `casey`. `START_AS_A_NEW_ASSISTANT.md` line 72 and `OWNERSHIP.md` line 7 say Casey, Terry, Jamie and Frank work the queue with Kim; the starter page line 84 keeps the ladder for Bea, Bo and Casey as Kim's coding team. | Name all six and their roles: keep the ladder for the three coding assistants (Bea, Bo, Casey) and name Terry, Jamie and Frank as the queue teammates; say "the three coding assistants" in the taste-call block. |
+
+**Fix status by row (2026-12-17).** Each break is fixed in `129d263d3`:
+
+- Line 5 — fixed: the count is gone; the page says "This folder holds the team files".
+- Line 28 — fixed: the page points at the shared template in `AskKim/buffy` at `agent/RECAP_TEMPLATE.md` and says this folder keeps the copy the rule pages link to.
+- Line 30 — fixed: "The newest is `RULINGS_2026-12-13.md`."
+- Line 36 — fixed: the cloud-chat path is added, with the `LANDING.md` Part 2 link.
+- Line 59 — fixed: the old `Buffy A`/`Buffy B`/`Buffy C` labels are gone; the page names Bea, Bo and Casey and adds all six people and their roles.
+- Lines 59, 63-65 — fixed: the page names Terry, Jamie and Frank as the queue teammates and says "the three coding assistants" in the taste-call block.
+- Lines 73-84 (second-round rule) — no change needed: the wording already matches `START_AS_A_NEW_ASSISTANT.md` and `START_FAST.md` as they now stand.
 
 ### Wording notes (not counted as breaks)
 
