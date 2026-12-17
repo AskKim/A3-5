@@ -71,6 +71,30 @@ function setupBareFixture(): RepoFixture {
     'scripts/merge-integrity.json',
     JSON.stringify({ regeneratedPaths: ['^MODULES\\.md$'] }, null, 2) + '\n'
   );
+  writeFile(
+    dev,
+    'docs/README.md',
+    [
+      '# Documentation Index',
+      '',
+      '| Document | What it answers |',
+      '| --- | --- |',
+      '| [`existing.md`](./existing.md) | Existing page. |',
+      '',
+    ].join('\n')
+  );
+  writeFile(
+    dev,
+    'docs/agent/README.md',
+    [
+      '# Agent pages',
+      '',
+      '| Page | What it holds |',
+      '| --- | --- |',
+      '| [`existing.md`](./state/existing.md) | Existing state page. |',
+      '',
+    ].join('\n')
+  );
 
   git(dev, ['add', '-A']);
   git(dev, ['commit', '-q', '-m', 'init']);
@@ -445,6 +469,172 @@ describe('merge-train FIFO queue drainer', () => {
     expect(verdict.exitCode).toBe(0);
     expect(verdict.lines[0]).toBe('[merge-train] Done — 1 landed, 0 quarantined.');
     expect(verdict.lines.join('\n')).not.toContain('NOT GREEN');
+  });
+
+  it.each([
+    {
+      relPath: 'docs/README.md',
+      rowA: '| [`a.md`](./a.md) | Row A from queue. |',
+      rowB: '| [`b.md`](./b.md) | Row B from queue. |',
+      existing: '| [`existing.md`](./existing.md) | Existing page. |',
+    },
+    {
+      relPath: 'docs/agent/README.md',
+      rowA: '| [`a.md`](./state/a.md) | Row A from queue. |',
+      rowB: '| [`b.md`](./state/b.md) | Row B from queue. |',
+      existing: '| [`existing.md`](./state/existing.md) | Existing state page. |',
+    },
+  ])('lands additive rows in $relPath from two queued branches', async ({ relPath, rowA, rowB, existing }) => {
+    const fx = setupBareFixture();
+    const baseSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    const original = readFileSync(join(fx.dev, relPath), 'utf8');
+    const addRow = (row: string): string =>
+      original.replace('| --- | --- |\n', `| --- | --- |\n${row}\n`);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'row-a', baseSha]);
+    writeFile(fx.dev, relPath, addRow(rowA));
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'queue row A']);
+    const shaA = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${shaA}:refs/heads/queue-1000-${shaA.slice(0, 7)}`]);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'row-b', baseSha]);
+    writeFile(fx.dev, relPath, addRow(rowB));
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'queue row B']);
+    const shaB = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${shaB}:refs/heads/queue-2000-${shaB.slice(0, 7)}`]);
+
+    const summary = await drainQueue({
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      runChecks: () => ({ ok: true, detail: 'ok' }),
+      setCommitStatus: async (u) => {
+        fx.statuses.push(u);
+      },
+    });
+
+    expect(summary.landed).toBe(2);
+    expect(summary.quarantined).toBe(0);
+    expect(summary.lost).toEqual([]);
+    const merged = git(fx.bare, ['show', `main:${relPath}`]);
+    expect(merged).toContain(rowA);
+    expect(merged).toContain(rowB);
+    expect(merged).toContain(existing);
+    expect(merged).not.toContain('<<<<<<<');
+    expect(git(fx.train, ['ls-remote', '--heads', 'origin', 'queue-*'])).toBe('');
+    expect(fx.statuses.every((s) => s.state === 'success')).toBe(true);
+  });
+
+  it.each([
+    {
+      label: 'edit',
+      rows: '| [`b.md`](./b.md) | Row B. |\n| [`existing.md`](./existing.md) | Edited existing page. |',
+      why: 'edit an existing line',
+    },
+    {
+      label: 'delete',
+      rows: '| [`b.md`](./b.md) | Row B. |',
+      why: 'delete an existing line',
+    },
+  ])('quarantines an additive-row conflict that tries to $why', async ({ rows, why }) => {
+    const fx = setupBareFixture();
+    const baseSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    const original = readFileSync(join(fx.dev, 'docs/README.md'), 'utf8');
+
+    git(fx.dev, ['checkout', '-q', 'main']);
+    const mainContent = original.replace(
+      '| --- | --- |\n',
+      '| --- | --- |\n| [`a.md`](./a.md) | Row A from main. |\n'
+    );
+    writeFile(fx.dev, 'docs/README.md', mainContent);
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'main adds row A']);
+    const mainSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', 'main']);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'bad-row', baseSha]);
+    writeFile(
+      fx.dev,
+      'docs/README.md',
+      original.replace('| --- | --- |\n| [`existing.md`](./existing.md) | Existing page. |', `| --- | --- |\n${rows}`)
+    );
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', `branch tries to ${why}`]);
+    const badSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    const branch = `queue-1000-${badSha.slice(0, 7)}`;
+    git(fx.dev, ['push', '-q', 'origin', `${badSha}:refs/heads/${branch}`]);
+
+    const summary = await drainQueue({
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      runChecks: () => ({ ok: true, detail: 'ok' }),
+      setCommitStatus: async (u) => {
+        fx.statuses.push(u);
+      },
+    });
+
+    expect(summary.landed).toBe(0);
+    expect(summary.quarantined).toBe(1);
+    const result = summary.processed[0];
+    expect(result.outcome).toBe('quarantined');
+    expect(result.reason).toContain('conflict in docs/README.md');
+    expect(result.reason).not.toContain('<<<<<<<');
+    expect(git(fx.bare, ['rev-parse', 'main'])).toBe(mainSha);
+    expect(git(fx.bare, ['show', 'main:docs/README.md'])).toContain('Row A from main.');
+    expect(git(fx.bare, ['show', 'main:docs/README.md'])).not.toContain('Row B.');
+    expect(git(fx.train, ['ls-remote', '--heads', 'origin', `failed-1000-${badSha.slice(0, 7)}`])).toContain(badSha);
+    expect(fx.statuses.find((s) => s.sha === badSha)?.state).toBe('failure');
+  });
+
+  it.each([
+    {
+      label: 'non-row text',
+      addition: 'This is prose, not a table row.',
+    },
+    {
+      label: 'a malformed row',
+      addition: '| [`b.md`](./b.md) | missing the closing pipe',
+    },
+  ])('quarantines a README conflict that adds $label', async ({ addition }) => {
+    const fx = setupBareFixture();
+    const baseSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    const original = readFileSync(join(fx.dev, 'docs/README.md'), 'utf8');
+
+    git(fx.dev, ['checkout', '-q', 'main']);
+    writeFile(
+      fx.dev,
+      'docs/README.md',
+      original.replace('| --- | --- |\n', '| --- | --- |\n| [`a.md`](./a.md) | Row A from main. |\n')
+    );
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'main adds row A']);
+    const mainSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', 'main']);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'bad-addition', baseSha]);
+    writeFile(fx.dev, 'docs/README.md', original.replace('| --- | --- |\n', `| --- | --- |\n${addition}\n`));
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'branch adds invalid content']);
+    const badSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${badSha}:refs/heads/queue-1000-${badSha.slice(0, 7)}`]);
+
+    const summary = await drainQueue({
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      runChecks: () => ({ ok: true, detail: 'ok' }),
+      setCommitStatus: async (u) => {
+        fx.statuses.push(u);
+      },
+    });
+
+    expect(summary.landed).toBe(0);
+    expect(summary.quarantined).toBe(1);
+    expect(summary.processed[0].reason).toContain('conflict in docs/README.md');
+    expect(git(fx.bare, ['rev-parse', 'main'])).toBe(mainSha);
   });
 
   it('leaves main untouched and quarantines a branch that fails a gate', async () => {
