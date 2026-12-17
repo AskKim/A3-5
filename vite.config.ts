@@ -704,23 +704,14 @@ export default defineConfig(() => {
             // app itself never does, so precaching nine plate-sized PNGs would cost the install
             // budget for a picture the service worker can never serve anything from.
             'splash/**',
-            // The Admin page and the two tools only it opens (the workflow chart and the hidden-module
-            // helper) are the owner's own development toolkit, and she wants it online-only: ~141 KiB
-            // off the install budget, no runtime cache either (`src/sw.ts` has no admin route), so an
-            // offline open never shows Admin — it lands on Home instead. Do not add these back to the
-            // precache or to a cache without the owner's word (docs/knowledge/06-platform-build-release.md).
-            'assets/AdminScreen-*',
-            'assets/AdminWorkflowsScreen-*',
-            'assets/HideModuleHelperPage-*',
-            // The other two screens only the Admin page opens. Same rule as the three above, and the
-            // exception was an oversight: they never paint on first load, and the dev preview was
-            // paying ~67 KiB of precache for screens an offline open cannot reach anyway. This also
-            // took the deploy's own `/A3-5/` build back under the recorded dev preview ceiling.
-            'assets/SuggestionsBacklogScreen-*',
-            'assets/PromptsDirectoryScreen-*',
-            // The developer console: diagnostics, probes and dev tools, reached only by tapping
-            // Development. Same rule as the Admin toolkit above.
-            'assets/DevelopmentRouteView-*',
+            // ADMIN-DEV-BULLETPROOF-1: Kim ruled on 2026-12-17 that Admin and Developer have to be
+            // reachable even offline and after an update, because a rescue is impossible without
+            // them. Her ruling overrides the earlier online-only rule for the Admin cluster
+            // (AdminScreen, AdminWorkflowsScreen, HideModuleHelperPage, SuggestionsBacklogScreen,
+            // PromptsDirectoryScreen and the child pages bundled into AdminScreen) and for the
+            // Developer screen (DevelopmentRouteView and its tabs). They stay in the precache so a
+            // stale or offline installed copy can open them; the unrelated hidden modules below
+            // stay excluded.
             // The OCR engine (worker + WASM core + English data, ~6.8 MiB) is fetched on first scan
             // and kept by the `ocr-engine` CacheFirst route in `src/sw.ts`; precaching it would make
             // every visitor download a feature most never open.
