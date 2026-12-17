@@ -17,7 +17,7 @@ shape in `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md` was read (HTTP 200, 11,422 B
 Markdown links and names no bridge repository; only its SPDX line says AskKim. The source page was
 not edited; docs only. No code or copy changed.
 
-**Result: 6 breaks.**
+**Result: 6 breaks, all fixed in `27abe7e2a`.**
 
 | Lines | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
@@ -27,6 +27,19 @@ not edited; docs only. No code or copy changed.
 | 45 | Row 11's cause is "`c5e607e50 ...` and `be32e2690`." | `c5e607e50` adds `src/components/hub/backupSentences.ts` and changes `useHubBackupActions.ts` to give the plain `"backup.json" could not be restored.` sentence. `be32e2690` is its child commit and changes only CSV import code, CI, and tests (`csvPedigreeImporter.ts`, `importerTypes.ts`, `pedigreeImportEngine.ts`), not the hub restore path. | Drop `be32e2690` from row 11's cause and keep `c5e607e50`. |
 | 46 | Row 12's cause is "The rewrite in `428375c1b refactor(backup): one species-scoped snapshot builder…` no longer trusts a `text/plain` manifest row…" | `428375c1b` only extracts `scopeSnapshotToSpecies` in `src/domain/backupArchive.ts` and files an owner row; its diff has no `text/plain` or cold-unpacker change. The actual behavior change is `2162d57a8 fix(backup): read a photo's own bytes instead of trusting the manifest` (2026-12-13 12:47:26 UTC, ancestor of `40bbe0915` and on main), which changed `src/domain/backupVaultMerge.ts` and added `backupVaultManifestTrust.test.ts`. The test-fix commit `a02f3a3db` also names "a cold unpacker that reads photo bytes instead of trusting the manifest row". | Cite `2162d57a8` as row 12's cause. |
 | 72-73 | "What does not exist is a wait: `scripts/land.ts` and `scripts/merge-train.ts` never read a check status, so a red required check blocks nothing and the queue kept landing on a red `main`." | `scripts/land.ts:11-20,29,39-40,215-325` does poll the `merge-train` commit status and wait for landing or quarantine (`POLL_INTERVAL_MS = 15_000`, default timeout 20 min). `scripts/merge-train.ts:435-475,891-895` runs `verify:gates`, `preflight:lint`, `gen-preflight` and `verify:bundle-budget` on the merged tree and quarantines a red gate; it writes `merge-train` statuses at `:539-558`. Neither reads the CI `Test, Typecheck & Build` check run, so a red unit-test required check still blocks nothing. | Say `land.ts` polls only the `merge-train` status, while the Merge Train runs its own gates and bundle check but does not read the CI required check, so a red unit-test check still blocks nothing. |
+
+### Fix status (2026-12-17)
+
+All six breaks were re-checked against fresh `origin/main` `2223375b0` immediately before the edit; none was moot or already fixed. They were fixed in `docs/agent/state/RED_TESTS.md` in commit `27abe7e2a` (`docs(red-tests): apply fresh-eyes fixes to the state page`).
+
+| Lines | Fix status |
+| --- | --- |
+| 6 | Fixed in `27abe7e2a`: Last-Edited Timestamp set to `2026-12-14`. |
+| 18 | Fixed in `27abe7e2a`: snapshot named `next day, 2026-12-14 06:46 UTC`. |
+| 35-46, 54 | Fixed in `27abe7e2a`: all ten test paths prefixed with `src/`. |
+| 45 | Fixed in `27abe7e2a`: dropped `be32e2690` from row 11 and kept `c5e607e50`. |
+| 46 | Fixed in `27abe7e2a`: row 12 now cites `2162d57a8` instead of `428375c1b`. |
+| 72-73 | Fixed in `27abe7e2a`: lines now say `land.ts` polls only the `merge-train` status, while the Merge Train's own gates and bundle check do not read the CI required check. |
 
 ### What matched
 
