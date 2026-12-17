@@ -18,6 +18,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-17 06:21 CST — bo
+
+- Did: Built weekly doc sweep candidate 2 from OFFLOAD_CANDIDATES_2026-12-17: .github/workflows/weekly-doc-sweep.yml runs Sundays 23 2 * * 0 UTC and workflow_dispatch; scripts/weekly-doc-sweep.ts runs full npm run check:doc-claims, npm run verify:agent-doc-links and npm run audit:docs -- --check on fresh main, parses each finding with its file path, and updates one rolling GitHub issue labelled weekly-doc-sweep (marker weekly-doc-sweep) with findings or a short clean result; never edits a repository file, never pushes main and never opens a PR; added 9 tests in src/domain/__tests__/weeklyDocSweep.test.ts, rule docs/agent/rules/WEEKLY_DOC_SWEEP.md, state page docs/agent/state/weekly-doc-sweep-2026-12-17.md, README rows, guide rows, workflows:write and knowledge:write
+- Ref: Branch ci/weekly-doc-sweep-2026-12-17 from fresh origin/main f02951df4; permissions contents: read top-level plus issues: write on the job, default GITHUB_TOKEN only; checks tsc exit 0, 9 focused tests passed, verify:agent-doc-links PASS, audit:docs -- --check 0 findings, check:doc-claims 42 pre-existing findings with none from the new files, verify:gates PASS, verify:structure/readmes/agent-config/rule-duplication/dual-audience/landing-tree PASS; local dry-run printed the full issue text
+- Do not repeat: Nothing waits after landing: dispatch Weekly Doc Sweep once from main to confirm the rolling issue; Nightly Upkeep and its rule are unchanged; do not touch AskKim/Pedigree, live deploy, prompts, scorecard, budgets, ceilings, verify thresholds, export/, import/, upload/ or old/
 ### 2026-12-17 06:17 CST — bo
 
 - Did: Finished landing bo's held branches: d5f02332a, 43a5b8ddc, 62daf77e3, f46ae9909 and 8940c4225 are all on main through the Merge Train; 11d881607 was already landed, and e22ca4e40 was already on main so it was not landed again.
