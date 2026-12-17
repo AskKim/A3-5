@@ -209,6 +209,7 @@ export async function reloadFromNetwork(): Promise<boolean> {
   return false;
 }
 
+const BUILD_CHECK_TIMEOUT_MS = 8_000;
 const SHELL_CLASS =
   'flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border px-3 py-1.5 text-[11px] font-mono tabular-nums';
 const CLOCK_OFF_SENTENCE =
@@ -257,6 +258,9 @@ export function AdminBuildStamp() {
       setCheckedJustNow(false);
     }
     let notFound = false;
+    let checkTimer: ReturnType<typeof setTimeout> | null = null;
+    const checkController = new AbortController();
+    const onExternalAbort = () => checkController.abort();
     const settleOffline = () => {
       setClockOff(false);
       setRemoteEntry(null);
@@ -271,11 +275,27 @@ export function AdminBuildStamp() {
         settleOffline();
         return;
       }
-      const response = await fetch(buildJsonCheckUrl(), {
-        method: 'GET',
-        cache: 'no-store',
-        signal,
+      // NETWORK-GAIN-LOSS-1-I: a stalled manifest must end the check with a plain answer and an
+      // enabled Check for update button, not an endless Checking… spinner.
+      signal?.addEventListener('abort', onExternalAbort);
+      checkTimer = setTimeout(() => checkController.abort(), BUILD_CHECK_TIMEOUT_MS);
+      const stalled = new Promise<never>((_resolve, reject) => {
+        checkController.signal.addEventListener('abort', () => {
+          reject(
+            signal?.aborted
+              ? new DOMException('Aborted', 'AbortError')
+              : new Error('build check timed out')
+          );
+        });
       });
+      const response = await Promise.race([
+        fetch(buildJsonCheckUrl(), {
+          method: 'GET',
+          cache: 'no-store',
+          signal: checkController.signal,
+        }),
+        stalled,
+      ]);
       if (isOfflineNow()) {
         settleOffline();
         return;
@@ -336,6 +356,8 @@ export function AdminBuildStamp() {
       setRemoteCommit(null);
       setState('could-not-check');
     } finally {
+      if (checkTimer !== null) clearTimeout(checkTimer);
+      signal?.removeEventListener('abort', onExternalAbort);
       if (manual) setCheckingNow(false);
     }
   };
