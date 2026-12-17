@@ -17,11 +17,11 @@ Two different things, and the confusion is worth killing for good.
 
 The breeding calendar sits on the breeding page. It is a working list: breed this doe, kindling due then. It shows breeding work and nothing else.
 
-The calendar module is the owner's diary. Its job is to gather anything useful with a date: tasks, shows, show dates, breedings, and later whatever else earns a date. It owns none of that; each module writes an entry into it.
+The calendar module is the owner's diary. Its job is to gather anything useful with a date: tasks, shows, show dates, breedings, and later whatever else earns a date. It owns none of that: today it reads the other modules' records through `buildBreedingCalendarMonth`; modules do not yet write entries into it.
 
 That is why both exist, and why the breeding calendar was not thrown into the calendar module when the calendar module was empty. It is a work surface, not a diary.
 
-What the calendar needs: one contract every module can emit. A date, a title, what it points at, and which module it came from. Items and events are different shapes, and the calendar shows both.
+What the calendar still needs: one contract every module can emit. A date, a title, what it points at, and which module it came from. It also needs items and events as different shapes that the calendar can show together. That contract is not built: today `BreedingCalendarEvent` is one event shape with a `kind` for tasks, shows and breedings, and no module-origin field.
 
 ## Modules, one by one
 
@@ -33,7 +33,7 @@ Pedigree and documents. Reads everything, owns nothing. A document has a date, a
 
 Species and settings. Per-species rules and settings, including the early-breeding reminder. Settings are data keyed by scope, not fields sprinkled across screens.
 
-CRM. Contacts, buyers, sellers, vets, reservations, waitlist, sales, deposits and payments. Kim kept it because that is how a breeder actually sells. It is the first consumer of the party shape and must not own it. Parked and not ready; hidden from the menu, code left in place.
+CRM. Contacts, buyers, sellers, vets, reservations, waitlist, sales, deposits and payments. Kim kept it because that is how a breeder actually sells. It is the first consumer of the party shape and must not own it. Parked and not ready; hidden from the menu. Its source and tests stay, while its screen, panels and payloads leave the keeper build.
 
 Showing. The show is a container event: dates, a place, a judge, exhibitors, and entries inside it. It touches place, party, item and event at once, which is why it looks complicated.
 
@@ -41,7 +41,7 @@ Judging. The judge as a party, and what they judged where. A judge is a person w
 
 Meat and butchering. The terminal outcome and the meat books: what left, when, where to, alive or not, sold as an animal or as meat. It may only be a framework today. It settles the fuzzy end of the cull vocabulary, so the sales side should not invent its own answer.
 
-Wool. Wool data across breeds, pending a check that a separate wool module is not loaded. Small, and belongs beside species data rather than in the CRM.
+Wool. Wool data across breeds. It now has its own hidden module, `wool` (WOOL-HIDE-1, 2026-12-15), so the pending check is done. Small, and belongs beside species data rather than in the CRM.
 
 Wiki and local vet files. References to files the keeper keeps on their own disk. The app helps the keeper find them and never copies them into a backup. The copyright line runs through this module.
 
@@ -59,7 +59,7 @@ Sale. A link between a party and an animal, with a date, a price and a status. A
 
 ## Rules for the module system
 
-A module that is switched off leaves the menu and keeps its code. Nothing is commented out and nothing is deleted.
+A module that is switched off leaves the menu. Its source and tests stay; its screen, stubbed panels and `public/` payloads leave the keeper build. Nothing is commented out and nothing is deleted.
 
 A switched-off module must still tell a keeper that it is off and how to turn it on, in a place that does not live inside the module itself.
 
@@ -89,9 +89,9 @@ That is better than I described it, and it changes what hiding means for V3: hid
 
 `MODULE_OWNERS` says `growth` follows `breeding`, and `prompts`, `suggestions`, `hider-helper` and `workflows` follow `admin`. Hiding the owner hides the children whatever their own word says. So V3 decisions must be taken against the follow chart, not one module at a time: switching off breeding also takes the growth lab, and switching off admin takes the whole owner toolkit with it.
 
-### Correction three: two of the modules I named do not exist
+### Correction three: no meat module; wool is a hidden module
 
-There is no meat module and no wool module in the registry. Meat language lives inside the cull flags and the economics ledger; wool appears only in storage as a pelt grade.
+There is no meat module. `wool` is now a hidden module in the registry (WOOL-HIDE-1). Meat and pelt words live in the ledger, reports and labels, not only in the cull flags; the `Cull / Damaged` pelt grade is a separate meaning from a leaving animal.
 
 The cull model that does exist is closer to Kim's words than my page implied. An animal carries `culled` and a `cullKind` of soft or hard. A cull is pending while the animal is still in the working herd, and a cull flag alone never removes an animal: a soft cull is still stock until it is sold, a hard cull is still there until it is finished. That is exactly the standing-in-the-herd behaviour she described.
 
@@ -99,10 +99,10 @@ There is also a third meaning of the word already in the app: a pelt grade calle
 
 ### What the charts say about the trim
 
-Hidden on `73e3177db`: herdboss, evans-importer, pedigree-cards, cage-cards, binder-export, report-dto, ocr-parser, p2p-sync, cloud-sync, documentation, feed, economics, crm, reports, journal, judge, genetics, shows, e-legs, leg-entry, calendar, healthReference, binder, qr-codes, youth-4h-books, youth-ffa-books. Admin is compiled per build: hidden in the keeper build, active in the owner's preview.
+Hidden on `73e3177db` (the snapshot on that commit, not today's trim): herdboss, evans-importer, pedigree-cards, cage-cards, binder-export, report-dto, ocr-parser, p2p-sync, cloud-sync, documentation, feed, economics, crm, reports, journal, judge, genetics, shows, e-legs, leg-entry, calendar, healthReference, binder, qr-codes, youth-4h-books, youth-ffa-books. Admin is compiled per build: hidden in the keeper build, active in the owner's preview.
 
-Later rulings also hid `wool` (WOOL-HIDE-1) and `growth` (HIDE-GROWTH-1) on 2026-12-15.
+Later rulings also hid `wool` (WOOL-HIDE-1), `growth` (HIDE-GROWTH-1) and `cages` (HIDE-CAGES-1) on 2026-12-15. `evans-importer` and `leg-entry` are retired: the Evans importer was removed and the Herd E-Legs button is owned by `e-legs`. Today's hidden list is that snapshot without `evans-importer` and `leg-entry`, plus `wool`, `growth` and `cages`.
 
-Active: dashboard, herd, bench, breeding, pedigree, memo, tasks, import and export, pedigree print, backup vault, the CSV paths, the ICS calendar, prompts, suggestions, the hider helper, workflows and the development console.
+Active: dashboard, herd, bench, breeding, pedigree, memo, tasks, import and export, pedigree print, backup vault, the CSV paths, the ICS calendar, the development console and `hide-module` (permanent active infrastructure, not hideable). `prompts`, `suggestions`, `hider-helper` and `workflows` have active status words, but `MODULE_OWNERS` ties them to `admin`, so they leave the keeper build with it.
 
 Every module in the chart carries a suite, so "tested" is no evidence of finished: the calendar, the shows and the CRM are tested, and still parked.
