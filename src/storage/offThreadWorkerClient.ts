@@ -161,7 +161,8 @@ function getOrCreateWorker(): Worker | null {
       if (msg.ok) {
         pending.resolve(msg.result);
       } else {
-        pending.reject(new Error(msg.error || 'Archive worker failed.'));
+        const message = msg.error || 'Archive worker failed.';
+        pending.reject(msg.errorName === 'SyntaxError' ? new SyntaxError(message) : new Error(message));
       }
       scheduleIdleTerminateIfEmpty();
     };
