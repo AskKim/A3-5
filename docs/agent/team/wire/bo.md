@@ -18,6 +18,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-17 06:06 CST — bo
+
+- Did: Wrote docs/agent/findings/OFFLOAD_CANDIDATES_2026-12-17.md, its state page docs/agent/state/offload-candidates-2026-12-17.md, and README rows, naming eight recurring chores to offload to repo schedules best first
+- Ref: Findings only, no job built: wire/ask index rebuild, full doc-claims and dead-link sweep, generated catalog and queue-page refresh, state/findings index check, owner-register liveness digest, failed-branch unmerged report, orphan docs and retired wake cards are safe to build now; AskKim/Pedigree backup/staging branch listing needs Kim's call; never the live deploy path of AskKim/Pedigree, prompts, scorecard, export/, import/, upload/ or old/
+- Do not repeat: Kim or Bo: pick a candidate to build; Kim: decide the AskKim/Pedigree branch listing and any deletion there; no workflow, rule, prompt, scorecard, deploy file or budget changed
 ### 2026-12-17 05:51 CST — bo
 
 - Did: Added three open owner-register rows to src/domain/humanAttentionRegister.ts after owner:queue showed 61 open rows and none covering them, and bumped the reviewed-on stamp to 2026-12-17: device-calendar-final-check (Kim's final full 469-event calendar import on her own device after CAL-BRED-DUE-1 at 7e4106c74; Settings toggle My calendar titles have no species code, fallback species Rabbit used, herd animals for ? parent rows, wider date window; done when Kim says it imported as expected or reports what went wrong), decision-misc-staging-folders (delete or archive the five stale AskKim/Misc staging folders after-tag-tidy-2026-12-15, cold-start-page-2026-12-15, jogger-lines-2026-12-15, windows-workorder-rebuild-2026-12-15 and resume-briefs-2026-12-16 in AskKim/buffy) and decision-backup-branches-and-screenshot-rule (keep or delete backup/nightly-upkeep-state and backup/screenshots-before-cleanup-2026-12-16, with Kim's 2026-12-16 screenshot cleanup rule: keep only images a current page or the app uses, findings do not count, unused images go after about 24 hours, export/ import/ upload/ old/ stay untouched). Added state page docs/agent/state/human-attention-register-rows-2026-12-17.md and README rows.
