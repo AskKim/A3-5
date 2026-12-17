@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-17 02:40 CST — bo
+
+- Did: Aligned the failed-* rescue branch docs/failed-branch-rescue-2026-12-16 with newest origin/main ee871b0487 and fixed the first Merge Train refusal: queue-1797495440000-2f5048c was refused once on conflicts in docs/README.md and docs/agent/README.md, so I merged main, kept both sides in docs/README.md and docs/agent/README.md, rebuilt the wire index and re-ran the docs checks. Branch is pushed with the rescue findings page, state page, README rows, LANDED line, hands-off gate, recovery-keys decision row, the Bo/Bea waiting line for the 3 Needs a call branches and this wire entry. It is not queued again because the newest main tip checks were not all successful.
+- Ref: Commit after merging origin/main ee871b0487; checks on the merged tree: npx tsc --noEmit exit 0; verify:agent-doc-links, verify:agent-config, audit:docs -- --check, verify:gates, verify:wire, verify:wire-index, verify:knowledge-base, verify:decisions and verify:hands-off PASS; no branch deleted by hand; forbidden files untouched.
+- Do not repeat: Kim: queue the branch when newest main tip checks are all green, and decide the 3 Needs a call branches with Bo and Bea.
+
 ### 2026-12-17 01:28 CST — bo
 
 - Did: CSV import date window: Date window drop-down on the spreadsheet importer (All dates default, Recent 4 months back/3 months ahead, Wider 12/3, Custom From/To), filters rows by inclusive birth date before review/write, review says The date window left out N rows. and receipt names outside-the-window rows; red-first domain and render tests failed on main then passed 11/11; browser check on built assets/index-DGgdSrt6.js at 390x844 and 1280x900 had 0 console errors; verify:gates PASS

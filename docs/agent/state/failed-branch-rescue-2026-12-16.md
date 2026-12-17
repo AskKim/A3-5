@@ -21,11 +21,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   live-preview proof (`029b00adab`) and the delete-restore whole-record finding (`eec61ea01`, via
   `a89c85ef7`) while this job ran; duplicate local rescues were dropped. This job deleted, renamed
   or pruned no branch and did not run the cleanup workflow.
-- **What is in flight.** On 2026-12-17 the branch merged newest `origin/main` `33d4b5b29a`; every
-  conflict in `docs/README.md`, `docs/agent/README.md`, `docs/agent/team/wire/bo.md` and
-  `docs/agent/team/wire/INDEX.md` kept both sides, and the wire index was rebuilt with
-  `npm run wire:index`. The merged tree is checked and queued through the Merge Train; the landing
-  commit is reported in the `bo` wire entry and the final reply.
+- **What is in flight.** On 2026-12-17 the branch merged newest `origin/main` `ee871b0487`; every
+  conflict in `docs/README.md` and `docs/agent/README.md` kept both sides, and the wire index was
+  rebuilt with `npm run wire:index`. The first Merge Train attempt (`queue-1797495440000-2f5048c`)
+  was refused once because newer main work conflicted in `docs/README.md` and
+  `docs/agent/README.md`; the conflicts were fixed by merging main, the branch was pushed again, and
+  it was not queued again because the newest main tip checks were still in progress.
 - **What waits on whom.** The three `Needs a call` branches wait on Bo and Bea:
   `failed-1797117143000-baf844964` adds one shared due-date check for every due date — smallest
   question: should main adopt that shared due-date check?; `failed-1797117374000-a75228519` carries
@@ -60,7 +61,7 @@ obsolete, 3 needs a call. Full one-line-per-branch table:
 in `a89c85ef7`, so the duplicate local commits were dropped. The branch changes docs, one gate
 script (`scripts/verify-hands-off.ts`), the gate list, CI, the decision row and the wire only.
 
-**Checks.** On the merged tree (merge of `origin/main` `33d4b5b29a` into this branch):
+**Checks.** On the merged tree (merge of `origin/main` `ee871b0487` into this branch):
 `npx tsc --noEmit` exit 0; `verify:agent-doc-links`, `verify:agent-config`,
 `audit:docs -- --check`, `verify:gates`, `verify:wire`, `verify:wire-index`,
 `verify:knowledge-base`, `verify:decisions` and `verify:hands-off` PASS. No prompt, scorecard, deploy

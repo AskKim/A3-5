@@ -11,6 +11,8 @@ This is a read-only check of [`docs/agent/rules/AGENT_READING_MAP.md`](../rules/
 
 **Result: 7 breaks in `AGENT_READING_MAP.md`.**
 
+**Fix status:** all 7 breaks fixed in commit `074ae46ac` (2026-12-17).
+
 | Lines | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
 | 8-9, 16-18 | "Read this first if you are about to change code" and "Every file an assistant is *required* to read is listed in §1 with its measured cost". | `START_AS_A_NEW_ASSISTANT.md:8` says **Required first read:** read `START_FAST.md` first (about five minutes), then `START_AS_A_NEW_ASSISTANT.md` when a rule is needed in detail; `START_FAST.md` is the first-five-minutes page and `MEMORY_JOGGER.md:36` puts it before the map ("First five minutes: START_FAST.md; before changing code, read the map"). `START_AS_A_NEW_ASSISTANT.md:99-112` gives "Read in this order, then work" with 12 pages (reading map, `ASSISTANT_ROUND.md`, `team/README.md`, `STATE_OF_PLAY.md`, `OWNERSHIP.md`, `DECISIONS.md`, `wire/INDEX.md` + `WIRE_HOWTO.md`, `ASK.md` + `ask/INDEX.md`, `CHANNEL.md`, `RULINGS_*.md`, `CROSS_TALK_FINDINGS.md`, `LANDED.md`) plus the memory-map block at 116-121. §1 lists only the three binding rule files and the jogger/wake card, and has no byte costs; the costs are in the §2 table. (`START_AS_A_NEW_ASSISTANT.md:101` repeats the same overclaim, but lines 8 and 99-112 give the actual first-read order.) | Make `START_FAST.md` the first read (or point to it first) and say plainly that §1 is the binding rule files and poll first reads while the §2 table holds the costs, with a pointer to `START_AS_A_NEW_ASSISTANT.md`'s 12-page order or that order listed here. |
@@ -45,6 +47,16 @@ This is a read-only check of [`docs/agent/rules/AGENT_READING_MAP.md`](../rules/
 ## PART 2 — FOR AI / DEVELOPERS
 
 **Basis:** branch `work/agent-reading-map-fresh-eyes-2026-12-17` from fresh `origin/main` `6c137a823`, clean tree. Main moved to `4a65708fb` during the job and was merged before the queue push; the only map change on main was the §3 byte figures (131,848 and 86,072), and all 7 breaks are unchanged. Subject: `docs/agent/rules/AGENT_READING_MAP.md`, 117 lines, 92 non-blank. Subject not edited; only this findings page and two README rows were added.
+
+### Fix status
+
+- Break 1 (lines 8-9, 16-18) — fixed in `074ae46ac`: PART 1 makes `START_FAST.md` the first read; PART 2 says §1 lists the three binding rule files and the poll first reads, the §2 table holds the costs, and points to `START_AS_A_NEW_ASSISTANT.md`'s 12-page reading order.
+- Break 2 (line 14) — fixed in `074ae46ac`: `**Last-Edited:** 2026-12-17`.
+- Break 3 (lines 28-32) — fixed in `074ae46ac`: the three rule files are in `rules:load` order (`AGENTS.md`, `GEMINI.md`, `prompts/master_system_prompt.md`).
+- Break 4 (lines 38-40) — fixed in `074ae46ac`: the poll paragraph now names the wire index and own author file, the ask index, `STATE_OF_PLAY.md` and the newest `RULINGS_*.md` page, and points to `START_FAST.md` and `START_AS_A_NEW_ASSISTANT.md` for the rest.
+- Break 5 (lines 44, 62) — fixed in `074ae46ac`: the generation claim excludes the Aider `read:` list, `.aider.conf.yml` is stated as maintained separately and checked by `verify:agent-config`, and the sentence after the generated table names `AGENTS.md` + `GEMINI.md` for the Aider row. The table text inside `BEGIN:AGENT_SIZES` is produced by `regen:agent-config` and `verify:agent-config` fails a hand edit there, so the row's clarification sits right after the marker.
+- Break 6 (line 99) — fixed in `074ae46ac`: `MODULE_SHARED_CODE` points at the `src/app/moduleSharedCode.ts` header, and `MODULE_MOUNTED_PANELS` is listed with the other ways out in `src/app/moduleHiderIds.ts`.
+- Break 7 (line 108) — fixed in `074ae46ac`: `AGENTS.md` is auto-loaded by the platforms that read it natively and the rest read generated primers, with the cap rationale kept for those platforms.
 
 ### Commands run
 
