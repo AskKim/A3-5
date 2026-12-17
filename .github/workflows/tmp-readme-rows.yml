@@ -1,6 +1,8 @@
 name: tmp readme rows
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - tmp-readme-rows-1797511
 permissions:
   contents: write
 jobs:
