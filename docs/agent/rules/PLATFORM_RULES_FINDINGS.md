@@ -61,7 +61,7 @@ its next-turn observation. Where a row below says *measured*, that page is the e
 
 ### The primers, measured
 
-Ten primers, **53,717 bytes** in total. Only the first row is hand-written; the rest carry a GENERATED
+Ten primers, **53,891 bytes** in total. Only the first row is hand-written; the rest carry a GENERATED
 marker and are rebuilt from the digest and their platform page:
 
 | Primer | Bytes | Read by |
@@ -69,16 +69,16 @@ marker and are rebuilt from the digest and their platform page:
 | `AGENTS.md` | 22,987 | Codex CLI, Freebuff, Devin/Windsurf, Cursor, Cline, Roo (setting), Copilot (cloud agent, CLI, VS Code Chat), Antigravity, Gemini CLI with `context.fileName` |
 | `GEMINI.md` | 3,893 | Gemini CLI, Antigravity, Copilot (cloud agent, CLI, VS Code Chat) — a delta on `AGENTS.md`, not a copy |
 | `FREEBUFF.md` | 8,115 | Freebuff, when `AGENTS.md` §1's pointer is followed |
-| `CLAUDE.md` | 3,007 | Copilot surfaces that read agent files, Cursor, Devin CLI, Cline (version-dependent) |
-| `.github/copilot-instructions.md` | 3,242 | every Copilot surface |
-| `.roorules` | 2,926 | Roo Code, when `.roo/rules/` is empty |
-| `.roo/rules/project.md` | 2,926 | Roo Code (byte-identical twin of `.roorules`) |
-| `.clinerules` | 2,801 | Cline |
+| `CLAUDE.md` | 3,036 | Copilot surfaces that read agent files, Cursor, Devin CLI, Cline (version-dependent) |
+| `.github/copilot-instructions.md` | 3,271 | every Copilot surface |
+| `.roorules` | 2,955 | Roo Code, when `.roo/rules/` is empty |
+| `.roo/rules/project.md` | 2,955 | Roo Code (byte-identical twin of `.roorules`) |
+| `.clinerules` | 2,830 | Cline |
 | `.cursor/rules/project.mdc` | 932 | Cursor |
-| `.windsurfrules` | 2,888 | Devin Desktop (ex-Windsurf), Cline auto-detect |
+| `.windsurfrules` | 2,917 | Devin Desktop (ex-Windsurf), Cline auto-detect |
 
 Four more files are path-scoped: each carries one directory's rules rather than the whole set, so they
-are not copies and are counted apart. **6,438 bytes**, which makes **60,155 bytes across fourteen
+are not copies and are counted apart. **6,438 bytes**, which makes **60,329 bytes across fourteen
 instruction files** in the tree:
 
 | Path-scoped rule file | Bytes | Read by |
