@@ -26,6 +26,20 @@ only. No code, copy, gate, script, test or workflow file changed.
 | 10, 41-47 | "2026-12-14 — both entry ceilings were lowered, and the table below is the current reading." The three rows give 110 / 117 / 110 chunks and 380,777 B = 371.85 KiB / 381,574 B = 372.63 KiB / 380,777 B = 371.85 KiB; line 46 calls the keeper row the 2026-12-14 reading. | On fresh `origin/main` `e28e22591`, `npm run build` then `npm run verify:chunks` exits 0 and reports **108 chunks**, 630 static edges, largest code chunk 370 KiB (`index-DYd3KVTE.js`, **378,628 B = 369.75 KiB**), precache 128 entries / 4411 KiB, boot 25 chunks / 1213 KiB. The dev-preview build with `GITHUB_REPOSITORY` and `DEV_PAGES_REPO` set at base `/A3-5/` makes **115 chunks**, 673 static edges, largest code chunk 371 KiB (`index-Cx0VRQ9E.js`, **379,674 B = 370.78 KiB**), precache 130 entries / 4414 KiB, boot 25 chunks / 1216 KiB. `npm run verify:bundle-budget` exits 0 and measures both directions again: dev preview 115 chunks / 673 edges, keeper 108 chunks / 630 edges, under the unchanged 372/373 ceilings. The 380,777/381,574 figures are the 2026-12-14 history from `entry-chunk-room-2026-12-14.md` and `chunk-budget.json`, not the current reading. | Update the three table rows to 108 / 115 / 108 chunks and 378,628 B = 369.75 KiB / 379,674 B = 370.78 KiB / 378,628 B = 369.75 KiB, and change line 10 and line 46 wording to the 2026-12-17 reading or explicitly label the whole table as 2026-12-14 history. |
 | 37 | "`scripts/chunk-budget.json` holds two blocks and they carry different numbers." | The file has **three** nested object blocks — `boot`, `devPreview` and `auditBuild` — plus top-level keeper numbers (`chunkCount`, `staticEdges`, `largestChunkKiB`, `precacheEntries`, `precacheKiB`). `MEASURING.md:74-75` names the three sets: top-level keys are the keeper's, `devPreview.*` is the dev preview's, `auditBuild.*` is the all-modules build's. | Say "holds two direction sets of numbers" or name the top-level keeper keys, the `devPreview` block and the `boot`/`auditBuild` blocks. |
 
+### Fix status (2026-12-17)
+
+Both breaks were fixed in `docs/agent/state/BUDGET_DIRECTIONS.md` in commit `87f7ba4e3`; no app
+code, copy, gate, script, `scripts/chunk-budget.json` or other page changed. Before the edit, both
+required commands were re-run on fresh `origin/main` `f3c96f2d4`: `npm run verify:chunks` and
+`npm run verify:bundle-budget` exited 0 with keeper 108 chunks / 378,628 B = 369.75 KiB and dev
+preview 115 chunks / 379,674 B = 370.78 KiB against the unchanged 372/373 ceilings. The older
+`BUDGET_DIRECTIONS` index rows noted below were left unchanged as the brief asked.
+
+| Break | Status | Fix commit and result |
+| --- | --- | --- |
+| Table readings (10, 41-47) | Fixed | `87f7ba4e3` — removes the table claim from the 2026-12-14 history paragraph, adds a dated 2026-12-17 current-reading sentence, updates all three rows to 108 / 115 / 108 chunks and 378,628 B = 369.75 KiB / 379,674 B = 370.78 KiB / 378,628 B = 369.75 KiB, and updates the closing wording to the 2026-12-17 reading. |
+| `chunk-budget.json` blocks (37) | Fixed | `87f7ba4e3` — replaces "two blocks" with the two direction sets (top-level keeper keys and `devPreview` block), plus separate `boot` and `auditBuild` blocks. |
+
 ### What matched
 
 - Page shape and base: 49 lines, 39 non-blank, 3,996 bytes; title, `PART 1 — FOR HUMANS` at line 3
