@@ -46,7 +46,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and sections 1-3 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so they are not hand-built. On this tip: **17 open plan files, 120 open rows (78 `[DONE]`, 4 `[OWNER]`), 0 claimed, 1 quiet** of 17 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and sections 1-3 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so they are not hand-built. On this tip: **17 open plan files, 119 open rows (78 `[DONE]`, 4 `[OWNER]`), 0 claimed, 1 quiet** of 17 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -85,7 +85,7 @@ No plan file carries a live `claimed_by:` on this tip. 1 quiet claim is scored f
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
-| `workorder-after-tag-tidy` | 10 | Cut the A3-5 file count and the stale paperwork after the V3 tag is cut, in small jobs that each land on their own. | free |
+| `workorder-after-tag-tidy` | 9 | Cut the A3-5 file count and the stale paperwork after the V3 tag is cut, in small jobs that each land on their own. | free |
 | `workorder-agent-struggle-ledger` | 1 (9 `[DONE]`) | Turn the eight failures the shared record already names into rows somebody can pick up — one number measured one way, numbers in plans that… | free |
 | `workorder-android-sign-in-return` | 1 (6 `[DONE]`) | Make Google sign-in return to the Android app, so a keeper can connect their own Google account from the APK. | quiet claim `c24f845`, scored free |
 | `workorder-browser-libs-audit-size-and-c4` | 1 (6 `[DONE]`) | Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and… | free |

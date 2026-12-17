@@ -36,6 +36,13 @@ marker, newest first.
 - Do not repeat: No request accepted as background; three defects named, not fixed; no fix in this job; jobs 46 and 47 were already done on main; job 48 remains open.
 - Chat: freebuff/0235c0d7f343d1fc039b9708
 
+### 2026-12-17 09:02 CST — chats (chat: Buffy)
+
+- Did: Updated live references from AskKim/Misc to AskKim/staging after the public repo rename on 2026-12-17: rules (START_FAST.md, OFF_HOURS.md, MEMORY_AND_JUDGEMENT.md, START_AS_A_NEW_ASSISTANT.md, WORKING_TOGETHER.md), team pages (MISC_BRIDGE.md, README.md, CHANNEL.md), READMEs (docs/README.md, docs/agent/README.md), MEMORY_JOGGER.md, docs/plans/workorder-after-tag-tidy.yaml and src/domain/humanAttentionRegister.ts (its evidence anchor now points at an unchanged phrase in the dated findings page); removed the Phase C public/ and src UI icon sprite sheet row and dropped it from the decisions line in workorder-after-tag-tidy.yaml per Kim's ruling; left dated historical records (wire/LANDED history, old findings and state pages, ask snapshots) and the docs/agent/team/MISC_BRIDGE.md file name unchanged; regenerated src/app/adminPlanRunSummary.ts and docs/agent/state/REMAINING_WORK.md; no app behaviour, gate, ceiling, budget, master prompt or AskKim/Pedigree change.
+- Ref: Branch docs/staging-rename-2026-12-17-ae2d from fresh origin/main 259c2afb3; tracked plan workorder-after-tag-tidy now 9 open rows; verify:human-register PASS (64 rows), focused tests 16/16 PASS; audit:docs -- --check, verify:agent-doc-links, check:doc-claims, verify:plans, verify:remaining-work, verify:gates, preflight:lint, gen-preflight, tsc --noEmit, build and verify:bundle-budget PASS; landing through the Merge Train.
+- Do not repeat: Leave dated historical AskKim/Misc mentions as history unless a check fails; docs/agent/team/MISC_BRIDGE.md keeps its file name because no check requires a rename; the icon sprite sheet row is removed and must not be re-added; no live repo, app behaviour, gate, ceiling, budget or master prompt touched; nothing waits on another chat.
+- Chat: Buffy
+
 ### 2026-12-17 08:55 CST — chats (chat: cf98bc5)
 
 - Did: F3 of workorder-test-signals-and-fixtures: AnimalEditorModal writes no animal row and holds no store, so its save is the onSave(draft, photos?) port call; the sale/offload test in animalEditor.deep.render.test.tsx now resolves a deferred onSave promise before reading the offload prompt and the cross-tab conflict test waits on the onSave port call and its rejected promise before reading the alert (test commit be9cb4f85); removing the await onSave call failed 14 tests at that port wait, restored passed 24 of 24 with no timeout raised.
