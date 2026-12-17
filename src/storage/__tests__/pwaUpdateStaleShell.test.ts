@@ -123,7 +123,8 @@ describe('the "Update ready" card is the route out of a stale shell (IMP-618)', 
     });
 
     expect(applied).toBe(true);
-    expect(deleted).toContain('workbox-precache-v2');
+    // The waiting worker already installed the new build's precache: keep it for the first reload.
+    expect(deleted).not.toContain('workbox-precache-v2');
     expect(deleted).not.toContain(workspace.cacheName);
     expect(postMessage).toHaveBeenCalledWith({ type: 'SKIP_WAITING' });
 
@@ -169,8 +170,8 @@ describe('the "Update ready" card is the route out of a stale shell (IMP-618)', 
     expect(workspace.rows).toHaveLength(ROWS);
     expect(workspace.rows[0]).toBe('row-0');
     expect(workspace.rows[ROWS - 1]).toBe(`row-${ROWS - 1}`);
-    // The only thing the card cleared was build output.
-    expect(deleted).toEqual(['workbox-precache-v2']);
+    // The waiting worker's new precache and the keeper's workspace rows were both left alone.
+    expect(deleted).toEqual([]);
   });
 
   it('still reaches a fresh shell when no worker is waiting, instead of reloading the same copy', async () => {

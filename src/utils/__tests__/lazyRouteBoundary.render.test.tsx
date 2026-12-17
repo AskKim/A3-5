@@ -162,6 +162,59 @@ describe('lazyRoute error boundary', () => {
     expect(onNavigateHome).toHaveBeenCalledTimes(1);
   });
 
+  it('reloads a stale notice to a fresh address online instead of the cached copy', async () => {
+    const replace = vi.fn();
+    const reload = vi.fn();
+    Object.defineProperty(window, 'location', {
+      value: {
+        href: 'https://askkim.github.io/A3-5/settings/',
+        replace,
+        reload,
+      },
+      configurable: true,
+    });
+    configureLazyRouteDefaults({ onApplyUpdate: async () => true });
+    const MissingChunk = () => {
+      throw new RouteChunkError('Settings', 'SettingsRouteView-BGcXBy2W.js', true);
+    };
+
+    render(
+      <RouteErrorBoundary routeLabel="Settings" routeKey="settings">
+        <MissingChunk />
+      </RouteErrorBoundary>
+    );
+    fireEvent.click(screen.getByText('Reload to update'));
+
+    await vi.waitFor(() => expect(replace).toHaveBeenCalledTimes(1));
+    const target = new URL(String(replace.mock.calls[0]?.[0]));
+    expect(target.pathname).toBe('/A3-5/settings/');
+    expect(target.searchParams.has('fresh')).toBe(true);
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['Settings', 'SettingsRouteView-BGcXBy2W.js'],
+    ['Import / Export Hub', 'ImportExportHubScreen-CW6_EyLQ.js'],
+    ['Development', 'DevelopmentRouteView-pSTtaCq9.js'],
+  ])('shows the clear reload notice for a stale %s chunk', async (label, fileName) => {
+    const MissingChunk = () => {
+      throw new RouteChunkError(label, fileName, true);
+    };
+
+    render(
+      <RouteErrorBoundary routeLabel={label} routeKey={label}>
+        <MissingChunk />
+      </RouteErrorBoundary>
+    );
+
+    expect(screen.getByRole('status')).toBeTruthy();
+    expect(screen.getByText(`${label} could not open`)).toBeTruthy();
+    expect(screen.getByText(/could not load because the app has been updated/i).textContent).toContain(
+      fileName
+    );
+    expect(screen.getByText('Reload to update')).toBeTruthy();
+  });
+
   it('reloads after the update action rejects and does nothing when the host has no reload function', async () => {
     const reload = vi.fn();
     Object.defineProperty(window, 'location', {

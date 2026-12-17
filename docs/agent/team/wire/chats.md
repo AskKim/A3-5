@@ -22,12 +22,26 @@ marker, newest first.
 
 <!-- wire:entries -->
 
-### 2026-12-17 13:00 CST — chats (chat: freebuff/2c077bf441dd8aea6ef6f005)
+### 2026-12-17 13:02 CST — chats (chat: freebuff/2f11badf946d94193863bbd0)
 
-- Did: Added one hard owner decision row decision-offline-outbox-drain-or-stop to src/domain/humanAttentionRegister.ts (Decisions section): in the keeper build the outbox is a local change log with no reachable drain transport, so queued offline operations stay in IndexedDB after the network returns and the switch is turned off; the row asks whether the keeper gets a reachable way to drain or clear the offline outbox or the app stops queueing when no transport exists; defects QUEUE-STALE-1, QUEUE-STALE-2 and QUEUE-UI-3 recorded and no code changed; added state page docs/agent/state/offline-outbox-drain-or-stop-decision-2026-12-17.md and its README rows.
-- Ref: Findings docs/agent/findings/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md; outcome docs/agent/state/queue-stuck-1-8-outcome-2026-12-17.md (landed 2f64f5ba2); state page docs/agent/state/offline-outbox-drain-or-stop-decision-2026-12-17.md; docs/README.md and docs/agent/README.md rows; KNOWLEDGE_BASE.md regenerated footprint; no other register row, app code, rule, prompt, scorecard, deploy file, budget, ceiling, verify threshold, AskKim/Pedigree, export/, import/, upload/ or old/ changed.
-- Do not repeat: Do not repeat the job 48 walk or the defect-job outcome; do not edit any other register row; next is Kim's answer on a reachable drain or clear control versus stopping queueing without a transport.
-- Chat: freebuff/2c077bf441dd8aea6ef6f005
+- Did: Fixed the hidden cloud-sync retrigger: useSyncActions now calls scheduleBackgroundCloudSync on the browser online event and on Manual Offline Mode turning off, gated by getEffectiveOnlineStatus, with red-first tests in syncOrchestration.test.tsx (41/41 with syncActionsResiduals), keeper build (base `/`) boot stays 1213 KiB; updated findings and state pages and added state/queue-retrigger-on-online-2026-12-17.md with README rows.
+- Ref: Claims the retrigger defect from docs/agent/state/queue-stuck-1-8-outcome-2026-12-17.md; QUEUE-STALE-1, QUEUE-STALE-2 and QUEUE-UI-3 stay recorded; keeper drain/clear owner decision stays Kim's.
+- Do not repeat: Do not touch the owner register, scorecard, prompts, deploy files, verify thresholds or budgets; hidden cloud-sync path only, no new transport or hidden-module change.
+- Chat: freebuff/2f11badf946d94193863bbd0
+### 2026-12-17 12:52 CST — chats (chat: freebuff/8c4ac63c7492879a42829594)
+
+- Did: Marked M2 S1b of workorder-coverage-repo-sweep-3 DONE after extending the landed webSqliteAdapterInternals.test.ts from 16 to 23 tests (tests only, no source change): the six edge catches, wiped-storage recovery, the falling tier detector, the salvage stream, the paginated 512 cap with a missing root, older-schema reload and releaseDuplicateMirror; measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/webSqliteAdapter.ts: statements 95.26 (643/675) to 99.26 (670/675), branches 84.16 (388/461) to 86.77 (400/461), functions 82.89 (63/76) to 94.74 (72/76); five dark lines stay with reasons (351, 892, 901, 1029, 910).
+- Ref: Claimed workorder-coverage-repo-sweep-3 as c8c4ac6 for this row only; no source, gate, floor, budget, ceiling, prompt, deploy, scorecard, known-red-tests or protected folder touched.
+- Do not repeat: No wait; row is DONE and releases with this landing.
+- Chat: freebuff/8c4ac63c7492879a42829594
+
+### 2026-12-17 12:50 CST — chats (chat: freebuff/ae8af607f6c4bbf3fbea2f2b)
+
+- Did: Fixed Kim's Galaxy A16 Chrome update follow-up (UPDATE-APPLY-HUNG-A16-1, UPDATE-BACK-DOUBLE-RELOAD-PHOTO-ERROR-1, UPDATE-RELOAD-BUTTON-NOOP-1) and handled UPDATE-PRECACHE-EMPTY-1 in apply/stale-refresh paths; added red-first tests, verified stale Settings/Import-Export/Developer notices and Reload with A to B and B to C browser walks, wrote docs/agent/findings/UPDATE_A16_FOLLOWUP_2026-12-17.md and README rows.
+- Ref: docs/agent/findings/UPDATE_A16_FOLLOWUP_2026-12-17.md; 9 red-first failures across 3 files before fix; focused 22 files / 299 tests, tsc, production keeper build (base `/`) verify:chunks (boot closure 1,241,971 B, 141 B under the 1,213 KiB keeper limit) pass.
+- Do not repeat: Do not implement Admin/Developer precache options or change online-only rule until Kim rules; short online-probe window remains follow-up; do not repeat this follow-up without checking the landed fixes.
+- Chat: freebuff/ae8af607f6c4bbf3fbea2f2b
+
 ### 2026-12-17 12:26 CST — chats (chat: fix-offline-net-1-2026-12-17)
 
 - Did: Fixed OFFLINE-NET-1 red-first: with Manual App Offline Mode on, opening or reloading /settings/ no longer sends GET /settings/ to the origin. The page posts { type: 'OFFLINE', on } to the controlling service worker at boot and on every toggle in src/storage/storageProtection.ts; src/sw.ts keeps the flag in memory and in its own pedigree-manual-offline cache so a restarted worker still knows, and respondToNavigation() serves the cached shell without fetch(request) while the switch is on while keeping network-first when off. Red-first tests failed before the change (network shell returned, fetch called, no postMessage) and pass after it: src/__tests__/serviceWorker.test.ts 42/42 and src/storage/__tests__/offlineNet1ServiceWorkerMessage.test.ts 3/3, storageProtection.test.ts 43/43. The duplicated storage-status readers now share readStorageStatus() with the same behaviour; keeper boot closure is 1,241,556 B, 556 B under the unchanged 1,242,112 B ceiling. Browser check on production keeper build assets/index-bsKpDeU8.js (base /, dev false) in cloud Chrome 158: switch on via Settings -> Developer -> Runtime & Sync showed Status: Manual App Offline Mode and the offline pill, reload /settings/ was fromServiceWorker true and the origin access log showed only GET /sw.js 304 with no GET /settings/; switch off showed normal origin GET /settings/ 304.
@@ -700,3 +714,9 @@ marker, newest first.
 - Do not repeat: Do not repeat job 43 offline keeper day, job 45 offline-switch request walk, job 46 mid-save network cut or job 47 offline cold boot. Limits: cloud browser Chrome 158 only, offline emulated in-page (navigator.onLine override + offline event + page fetch reject), 1024 × 693 only, native folder picker aborted by cloud browser, no cloud endpoint, second device or screenshots. Next job: give the keeper a reachable way to drain or clear the queued outbox (or stop queueing without a transport), load the real outbox count on Development entry (QUEUE-STALE-1), clear the stale Manual App Offline notice on disable (QUEUE-STALE-2), and fix or hide Open Sync & Delta Channel UI (QUEUE-UI-3).
 - Chat: freebuff/47851e0fa6352372bc4bdf1a
 
+### 2026-12-17 11:39 CST — chats (chat: cf255d5)
+
+- Did: F6 of workorder-test-signals-and-fixtures on branch freebuff/f255d54a06e3f3108140eb81 from fresh origin/main 4f4330e34: componentsScreenPanelsResiduals.test.tsx has no store row to wait on; DevelopmentScreen keeps no store and writes no row, its destructive-lab handler props and verifyStorageQuotaForDiagnosticAction, runOpfsExportCanary and terminateIdleArchiveWorker ports drive labFeedback/quotaProbeReport/opfsToolFeedback/workerActionFeedback screen state, and SampleDataNotice resets busy/confirm state after onRemoveAllSampleData settles; the five text-wait tests in that file now wait on each port's recorded call and settled promise before reading rendered feedback or the closed confirmation, and the quota/canary tests open their real panel headers and click their probes (test commit 10c548a1d); removing the port calls failed the four dev tests at that wait and the SampleDataNotice removal test before its wait, removing the state writes failed all five at rendered feedback or confirmation, restored passed 66 of 66 with no timeout raised.
+- Ref: Row F6 marked [DONE] and rewritten to the real signal; claim cf255d5 released; branch freebuff/f255d54a06e3f3108140eb81 lands through the Merge Train.
+- Do not repeat: No store or row write exists on DevelopmentScreen or SampleDataNotice; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: cf255d5

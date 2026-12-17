@@ -24,7 +24,7 @@ import {
   UpgradeGateDecision,
   VersionManifest,
 } from '../domain/upgradeGate';
-import { FRESH_PRECACHE_REQUEST } from '../utils/freshShellReload';
+import { FRESH_PRECACHE_REQUEST, withFreshReloadMarker } from '../utils/freshShellReload';
 import { markCleanSessionExit } from './crashLogger';
 import {
   isDatabaseWritePending,
@@ -52,10 +52,15 @@ const PWA_UPDATE_POLICY_KEY = 'pedigree_pwa_update_policy_v1';
  */
 export const UPDATE_NOTICE_REARM_MS = 6 * 60 * 60 * 1000;
 
+export const APPLY_UPDATE_TIMEOUT_MS = 10_000;
+const APPLY_UPDATE_FAILED_MESSAGE = 'Update did not finish. Try again or reload the page.';
+const APPLY_UPDATE_OFFLINE_MESSAGE = 'Connect to the internet, then try again.';
+
 export interface PwaUpdateState {
   updateAvailable: boolean;
   offlineReady: boolean;
   applying: boolean;
+  applyError: string | null;
   dismissed: boolean;
   policy: PwaUpdatePolicy;
   checking: boolean;
@@ -93,6 +98,7 @@ let currentState: PwaUpdateState = {
   updateAvailable: false,
   offlineReady: false,
   applying: false,
+  applyError: null,
   dismissed: false,
   policy: readPersistedUpdatePolicy(),
   checking: false,
@@ -113,6 +119,7 @@ let initialized = false;
 let teardownLifecycleListeners: (() => void) | null = null;
 let autoApplyNowTimer: ReturnType<typeof setTimeout> | null = null;
 let autoApplyRetryTimer: ReturnType<typeof setTimeout> | null = null;
+let applyTimeoutTimer: ReturnType<typeof setTimeout> | null = null;
 let teardownIdleWatchers: (() => void) | null = null;
 let autoUpdateReloadPending = false;
 let deferredReloadFn: (() => void) | null = null;
@@ -179,6 +186,7 @@ export function resetPwaUpdateManagerForTests(): void {
     teardownLifecycleListeners = null;
   }
   clearAutoApplyTimers();
+  clearApplyTimeout();
   if (teardownIdleWatchers) {
     teardownIdleWatchers();
     teardownIdleWatchers = null;
@@ -195,6 +203,7 @@ export function resetPwaUpdateManagerForTests(): void {
     updateAvailable: false,
     offlineReady: false,
     applying: false,
+    applyError: null,
     dismissed: false,
     policy: 'auto',
     checking: false,
@@ -217,8 +226,22 @@ export function resetPwaUpdateManagerForTests(): void {
   listeners.clear();
 }
 
+function hasActiveFormEditor(): boolean {
+  if (typeof document === 'undefined') return false;
+  const active = document.activeElement as HTMLElement | null;
+  const tag = active?.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || active?.isContentEditable === true;
+}
+
 function isAutoUpdateIdle(): boolean {
-  return !isDatabaseWritePending() && !hasBlockingModalOpen();
+  return !isDatabaseWritePending() && !hasBlockingModalOpen() && !hasActiveFormEditor();
+}
+
+function clearApplyTimeout(): void {
+  if (applyTimeoutTimer !== null) {
+    clearTimeout(applyTimeoutTimer);
+    applyTimeoutTimer = null;
+  }
 }
 
 function clearAutoApplyTimers(): void {
@@ -292,11 +315,23 @@ function ensureIdleWatchers(): void {
   };
 }
 
-function hardReload(): void {
-  if (typeof window !== 'undefined' && window.location) {
-    markCleanSessionExit();
-    window.location.reload();
+function hardReload(): boolean {
+  if (typeof window === 'undefined' || !window.location) return false;
+  markCleanSessionExit();
+  const loc = window.location;
+  try {
+    if (getEffectiveOnlineStatus() && typeof loc.href === 'string' && loc.href && typeof loc.replace === 'function') {
+      loc.replace.call(loc, withFreshReloadMarker(loc.href, Date.now()));
+      return true;
+    }
+  } catch {
+    // Fall through to a plain reload when replace is unavailable or blocked.
   }
+  if (typeof loc.reload === 'function') {
+    loc.reload();
+    return true;
+  }
+  return false;
 }
 
 export function attachControllerChangeReloadGuard(
@@ -336,6 +371,10 @@ export function attachControllerChangeReloadGuard(
  * keeper's rows are never in Cache Storage, so nothing here can touch them.
  */
 export async function refreshPrecacheThroughServiceWorker(timeoutMs = 1_500): Promise<number> {
+  if (waitingRegistration?.waiting) {
+    if (triggerSwUpdate) await triggerSwUpdate(true).catch(() => undefined);
+    return 0;
+  }
   const clearAsk = new Promise<number>((resolve) => {
     const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined;
     const controller = sw?.controller as
@@ -372,14 +411,14 @@ export async function refreshPrecacheThroughServiceWorker(timeoutMs = 1_500): Pr
     }
   });
 
-  const cleared = await clearAsk;
+  let cleared = await clearAsk;
+  if (cleared < 0) cleared = await purgePrecacheCaches();
   try {
     if (triggerSwUpdate) await triggerSwUpdate(true);
   } catch {
-    // A worker that cannot update is covered by the purge below and the network-first navigation.
+    // A worker that cannot update is covered by the purge above and the network-first navigation.
   }
-  const purged = await purgePrecacheCaches();
-  return Math.max(cleared, purged);
+  return cleared;
 }
 
 /**
@@ -563,7 +602,7 @@ function startServiceWorker(registerSWImpl: RegisterSwFn): void {
     triggerSwUpdate = registerSWImpl({
       immediate: true,
       onNeedRefresh() {
-        setState({ updateAvailable: true, dismissed: false });
+        setState({ updateAvailable: true, applyError: null, dismissed: false });
         scheduleAutoApplyCheck();
       },
       onOfflineReady() {
@@ -599,7 +638,7 @@ function startServiceWorker(registerSWImpl: RegisterSwFn): void {
 
 export function dismissPwaUpdateBanner(): void {
   dismissedAtMs = Date.now();
-  setState({ dismissed: true });
+  setState({ dismissed: true, applyError: null });
 }
 
 /**
@@ -645,7 +684,7 @@ export interface ApplyPwaUpdateOptions {
  * in SQLite / IndexedDB and are not in Cache Storage at all. A reload with the old worker still in
  * charge would land on the same stale shell, which is why the registration goes too.
  */
-async function reloadOntoFreshShell(options?: ApplyPwaUpdateOptions): Promise<void> {
+async function reloadOntoFreshShell(options?: ApplyPwaUpdateOptions): Promise<boolean> {
   const unregister =
     options?.unregisterImpl ??
     (async (): Promise<number> => {
@@ -665,9 +704,9 @@ async function reloadOntoFreshShell(options?: ApplyPwaUpdateOptions): Promise<vo
   }
   if (options?.reloadImpl) {
     options.reloadImpl();
-  } else {
-    hardReload();
+    return true;
   }
+  return hardReload();
 }
 
 export async function applyPwaUpdateNow(options?: ApplyPwaUpdateOptions): Promise<boolean> {
@@ -678,55 +717,63 @@ export async function applyPwaUpdateNow(options?: ApplyPwaUpdateOptions): Promis
     scheduleAutoApplyRetry();
     return false;
   }
-  setState({ applying: true });
+  let timedOut = false;
+  clearApplyTimeout();
+  applyTimeoutTimer = setTimeout(() => {
+    timedOut = true;
+    applyTimeoutTimer = null;
+    autoUpdateReloadPending = false;
+    setState({ applying: false, applyError: APPLY_UPDATE_FAILED_MESSAGE });
+  }, APPLY_UPDATE_TIMEOUT_MS);
+  setState({ applying: true, applyError: null });
+
+  const stop = (patch: Partial<PwaUpdateState> = {}): false => {
+    if (!timedOut) {
+      clearApplyTimeout();
+      autoUpdateReloadPending = false;
+      setState({ applying: false, ...patch });
+    }
+    return false;
+  };
+  const finishSwap = (): boolean => {
+    if (timedOut) return false;
+    if (options?.reloadImpl) {
+      stop({ applyError: null });
+      options.reloadImpl();
+    }
+    return true;
+  };
 
   try {
     const fetchImpl = options?.fetchImpl;
     const preflightDecision = getEffectiveOnlineStatus() || fetchImpl
       ? await fetchUpgradeGateDecision({ fetchImpl })
       : currentState.gateDecision;
+    if (timedOut) return false;
 
     if (preflightDecision && !preflightDecision.canProceedWithDirectSwSwap) {
-      setState({ applying: false, gateDecision: preflightDecision });
-      return false;
+      return stop({ gateDecision: preflightDecision });
     }
 
     if (requireIdle && !isAutoUpdateIdle()) {
-      setState({ applying: false });
+      stop();
       scheduleAutoApplyRetry();
       return false;
     }
 
     const waiting = waitingRegistration?.waiting ?? null;
 
-    // IMP-618: the card used to reload onto the same precached shell, so the open copy came straight
-    // back with the chunk names the deploy had removed. Clear the old build first. Online only: the
-    // precache is also the offline copy, so an offline press keeps it and reloads normally.
-    if (getEffectiveOnlineStatus()) {
-      try {
-        await (options?.purgeImpl ?? purgePrecacheCaches)();
-      } catch {
-        // Best-effort cleanup: the swap below is still worth trying.
-      }
-    }
-
-    if (requireIdle && !isAutoUpdateIdle()) {
-      setState({ applying: false });
-      scheduleAutoApplyRetry();
-      return false;
-    }
-
+    // IMP-618 / UPDATE-PRECACHE-EMPTY-1: a waiting worker already installed its precache for the
+    // new build. Purging here deleted that fresh copy, leaving the reload online-only. Keep it.
     if (waiting) {
       autoUpdateReloadPending = requireIdle;
       waiting.postMessage({ type: 'SKIP_WAITING' });
-      options?.reloadImpl?.();
-      return true;
+      return finishSwap();
     }
     if (triggerSwUpdate) {
       autoUpdateReloadPending = requireIdle;
       await triggerSwUpdate(true);
-      options?.reloadImpl?.();
-      return true;
+      return finishSwap();
     }
     // Only the destructive path waits for evidence: with an update flagged and nothing waiting, a
     // stuck worker has to go, or the reload answers from its old precache. With no update at all,
@@ -734,21 +781,26 @@ export async function applyPwaUpdateNow(options?: ApplyPwaUpdateOptions): Promis
     if (currentState.updateAvailable) {
       if (requireIdle) {
         // The automatic path never tears down a worker without a waiting one; leave it for Apply.
-        setState({ applying: false });
-        return false;
+        return stop();
       }
+      if (!getEffectiveOnlineStatus()) {
+        return stop({ applyError: APPLY_UPDATE_OFFLINE_MESSAGE });
+      }
+      if (timedOut) return false;
       autoUpdateReloadPending = false;
-      await reloadOntoFreshShell(options);
-      return true;
+      clearApplyTimeout();
+      const reloaded = await reloadOntoFreshShell(options);
+      setState({
+        applying: false,
+        applyError: reloaded ? null : APPLY_UPDATE_FAILED_MESSAGE,
+      });
+      return reloaded;
     }
 
-    setState({ applying: false });
-    return false;
+    return stop({ applyError: 'No update is ready. Reload the page.' });
   } catch {
-    // Best-effort cleanup: reset applying flag and return false on SW update failure.
-    if (requireIdle) autoUpdateReloadPending = false;
-    setState({ applying: false });
-    return false;
+    // Any apply failure clears busy state and shows the retry/reload fallback.
+    return stop({ applyError: APPLY_UPDATE_FAILED_MESSAGE });
   }
 }
 
