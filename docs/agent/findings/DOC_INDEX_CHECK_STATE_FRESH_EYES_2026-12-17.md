@@ -19,6 +19,18 @@ the "Not touched" sentence.
 
 **Result: 4 breaks.**
 
+**Fix status (2026-12-17, commit `e75145f59`).** All four breaks are fixed in
+[`docs/agent/state/doc-index-check-2026-12-17.md`](../state/doc-index-check-2026-12-17.md) in
+`e75145f59` after re-checking each break on fresh `origin/main` `e18cb4ad2`; none was moot, and the
+source page is the only file changed by the fix. The read below is kept as written.
+
+| Break | Status | What changed in the source page |
+| --- | --- | --- |
+| 1 — first-report counts (39-40, 80) | Fixed in `e75145f59` | Now says `bfa9ea7ef` checked 247 state pages, 123 findings pages and 43 rule files; labels 248/123/44 as the branch tree `14df852da`; proof line now says "the branch counts above". |
+| 2 — changed-file list (51-59) | Fixed in `e75145f59` | Adds `KNOWLEDGE_BASE.md` (regenerated) and `docs/agent/rules/AGENT_READING_MAP.md` (size update), matching all 18 files in `14df852da`. |
+| 3 — cron list (17-18) | Fixed in `e75145f59` | Adds the four current crons `41 2 * * 0`, `27 9 * * *`, `47 8 * * *`, `23 2 * * 0`; the 09:53 UTC slot still collides with none. |
+| 4 — wildcard/placeholder wording (28-29) | Fixed in `e75145f59` | Matches `DOC_INDEX_ROWS.md:52-53`: fenced examples are skipped; wildcards and `<placeholder>` paths are skipped only for explicit paths; relative Markdown links resolve literally. |
+
 | Lines | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
 | 39-40 | "On `origin/main` `bfa9ea7ef` the read-only run checked 248 state pages, 123 findings pages and 44 rule files." | Full `git ls-tree` counts at `bfa9ea7ef` are **247 state pages, 123 findings pages, 43 rule files**. The quoted 248/123/44 are the counts of the branch tree `14df852da` after adding this state page and `DOC_INDEX_ROWS.md` (confirmed by `runCheck` on `git archive` of both trees). The live rolling issue #46 (`Doc index check`, label `doc-index-check`, marker `<!-- doc-index-check -->`) was created 2026-12-17T13:05:30Z on fresh `origin/main` `5c5a9a357` and reports **249 state, 128 findings, 45 rule files** (201 missing rows, 0 stale, 5 missing rule pages). | Give `bfa9ea7ef`'s own counts (247 state, 123 findings, 43 rule files), or label 248/123/44 as the branch-tree `14df852da` dry run, and keep the live issue's counts separate. |
