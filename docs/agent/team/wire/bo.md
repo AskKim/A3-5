@@ -18,6 +18,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-17 05:29 CST — bo
+
+- Did: Landed backup branch pruning through the Merge Train as 3dabaef49: branch commit ffc8a2750 on queue-1797505799190-ffc8a27 merged fresh origin/main d02029ba61 and resolved additive README rows; checks tsc, 17 focused tests, verify:gates, preflight:lint, gen-preflight, verify:bundle-budget and verify:landing-tree PASS
+- Ref: State page docs/agent/state/backup-branch-pruning-2026-12-17.md; workflows promote-to-pedigree.yml and push-to-dev-repo.yml; queue-1797505799190-ffc8a27; failed-* branches not deleted
+- Do not repeat: AskKim/Pedigree existing backups stay for Kim after the tag; do not run either workflow to clear them; no prompt, scorecard, deploy file, budget, ceiling, keep-off, export/, import/, upload/ or old/ changed
 ### 2026-12-17 05:01 CST — bo (chat: freebuff/7b31d7d08000df3076e85d6f)
 
 - Did: CAL-BRED-DUE-1 from Kim's real 469-event bunnies-calendar.ics: unprefixed Bred/Due titles now parse dam-first (sire second), old-style Dam - Bred (Sire)/Dam - Due (Sire), Dam bred (Sire), Bred - Dam (Sire), date-prefixed and paren-note titles parse; Bred + Due entries for one mating dedupe on bred date; missing animals are created once per import batch with role sex; '?' parents stay skipped with Create disabled. Tasks screen adds Clear overdue tasks with a counted, named confirmation, Keep tasks cancel and awaited deletes; Import/Export adds a Task List Spreadsheet (.CSV) exporter (Species,Title,Category,Priority,Due_Date,Status,Linked_Animal,Linked_Animal_ID,Linked_Breeding_ID,Created_At,Updated_At). State page docs/agent/state/calendar-import-bred-due-2026-12-17.md and findings docs/agent/findings/CALENDAR_BRED_DUE_2026-12-17.md. Browser walk on a local untracked 24-event verbatim excerpt of the real calendar (attachment unavailable on sandbox disk) at 1280x900 and 390x844: 24 entries / 0 matched / 16 ready / 8 skipped, Created 16 breeding records and 8 skipped, 315 animals / 19 breedings / 103 chores, Tasks 101 open / 2 done -> Clear 77 overdue tasks -> 24 open / 2 done, tasks CSV 103 rows before and 26 after (exact before minus 77 overdue), herd CSV 315 rows, kindling CSV 19 rows; real keeper data not committed.

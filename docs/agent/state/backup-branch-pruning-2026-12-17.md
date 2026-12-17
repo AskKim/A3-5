@@ -37,20 +37,21 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `.github/WORKFLOWS_GUIDE.md`, `docs/WORKFLOW_DEPLOYMENT.md` and the generated
   `src/app/adminWorkflows.ts` now say two backups are kept and older ones are pruned after a
   successful push.
-- **Next exact step and status.** The branch is pushed to `origin/freebuff/360276f78ed48d84e3cca0f4`
-  at `3e9c7788b`, after merging fresh `origin/main` `4a65708fb`. On the follow-up check at
-  2026-12-17 02:22 CST, `origin/main` had moved again and its newest tip `7d6855e00` had only the
-  fast checks green while `build`, `Analyze` and CI were still in progress or pending, so the branch
-  was left pushed and not landed through the Merge Train; land it when the newest `origin/main`
-  tip is green. Existing `AskKim/Pedigree` backups stay untouched until Kim decides after the tag.
+- **Landed status.** On 2026-12-17, the branch merged fresh `origin/main` `d02029ba61` at
+  `ffc8a2750`, keeping both sides of the additive README rows. It passed `npx tsc --noEmit`, the
+  17 focused tests, `npm run verify:gates`, `preflight:lint`, `gen-preflight`,
+  `verify:bundle-budget` and `verify:landing-tree`, then entered the Merge Train as
+  `queue-1797505799190-ffc8a27`. The train landed it on `main` as `3dabaef49`; its status says
+  `Landed on main as 3dabaef`. Existing `AskKim/Pedigree` backups stay untouched until Kim decides
+  after the tag.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
 **Branch.** `freebuff/360276f78ed48d84e3cca0f4`; feature commit `f636063a2` on base
 `origin/main` `33d4b5b29`, merged with fresh `origin/main` in `d17f46b8b`, `37ff24c56`,
-`9e0edcc99` (through `44627bae4`) and `3e9c7788b` (over `4a65708fb`); the state-page and wire commit
-is `59048bc93`; the branch is pushed to `origin/freebuff/360276f78ed48d84e3cca0f4` and this final
-state note rides its last commit.
+`9e0edcc99` (through `44627bae4`), `3e9c7788b` (over `4a65708fb`), `511433bfe` and
+`ffc8a2750` (over `d02029ba61`). Commit `ffc8a2750` was queued as
+`queue-1797505799190-ffc8a27` and landed on `main` as merge `3dabaef49` on 2026-12-17.
 
 **Workflow mechanics.**
 
