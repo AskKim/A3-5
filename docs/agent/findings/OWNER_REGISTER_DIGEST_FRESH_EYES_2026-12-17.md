@@ -23,6 +23,20 @@ source page was not edited; docs only. No code or copy changed.
 | --- | --- | --- | --- |
 | 53-56 | "The script searches open issues for the marker, edits the first match in place, and opens the issue (with the label) only when none exists." | `scripts/owner-register-digest.ts:464-478` runs `gh issue list --state open --search "owner-register-digest in:body" --json number --jq '.[0].number // empty'` (`:474`). It searches body text containing `owner-register-digest`, not the exact marker `<!-- owner-register-digest -->` (`:62`), and it does not check that the matched body has the marker or the label. The edit path at `:484-496` changes only the body with `gh issue edit <number> --body-file` and does not add or verify `--label`. The label is created at `:497-513` and passed only when the script creates a new issue at `:514-533`. | Say the script searches open issues for `owner-register-digest in:body` (not the exact marker), edits the first match's body in place, and when none exists creates the label and opens a new issue titled `Owner register liveness digest` with the `owner-register-digest` label. |
 
+### Fix status (2026-12-17 fix work order)
+
+The break was re-checked against fresh `origin/main` `14462f2a3` right before the edit;
+`scripts/owner-register-digest.ts` was unchanged from the read and the break was still present, not
+moot. The source page was fixed in `24d89be0a82a4337ba3e444d213880013b0161ec` (`24d89be0a`,
+`fix(rules): correct OWNER_REGISTER_DIGEST issue lookup wording`): one file changed, 5 insertions
+and 3 deletions, blob `66c61cf59` to `deae39c9f`, 62 to 64 lines (49 to 51 non-blank). The Issue
+bullet now says the script searches open issues for `owner-register-digest in:body` (not the exact
+marker), edits the first match's body in place, and when none exists creates the label and opens a
+new issue titled `Owner register liveness digest` with the `owner-register-digest` label. No app
+code, copy, gate, script or other rules page changed.
+
+**Fixed: 1 of 1 break. Left open: none.**
+
 ### What matched
 
 - Shape and history: SPDX header on lines 1-2, title on line 4, timestamp on line 6, and both
