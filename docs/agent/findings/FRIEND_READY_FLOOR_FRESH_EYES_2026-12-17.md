@@ -42,7 +42,7 @@ was not touched.
 ### What matched
 
 - All 9 Markdown links (7 distinct targets) resolve: `WALK_FINDINGS.md`, `STATE_OF_PLAY.md`,
-  `RELEASE_WALK_2026-12-14.md`, and the five state pages `herd-age-filter-exclusive-2026-12-15.md`,
+  `AskKim/buffy` `audits/RELEASE_WALK_2026-12-14.md`, and the five state pages `herd-age-filter-exclusive-2026-12-15.md`,
   `fix-backup-directions-2026-12-14.md`, `device-words-and-memo-2026-12-15.md`,
   `bcs-old-scores-2026-12-15.md` (the other two are the same target repeated). The two screenshots
   named in C3 exist at `docs/agent/state/shots-age-chips-390.png` and `shots-age-chips-1280.png`.

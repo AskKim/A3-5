@@ -43,6 +43,7 @@ import {
   resolveSpeciesProfile,
   resolveSpeciesWeightUnit,
   SpeciesProfile,
+  WorkspaceTask,
   todayDateIso,
 } from './models';
 
@@ -269,6 +270,42 @@ export function exportAnimalsCsv(
     lines.push(cells.map(escapeCsvCell).join(','));
   }
 
+  return `${UTF8_BOM}${lines.join('\r\n')}`;
+}
+
+/** The task list's columns, in the order a keeper checks the chores. */
+export const TASK_CSV_HEADERS =
+  'Species,Title,Category,Priority,Due_Date,Status,Linked_Animal,Linked_Animal_ID,Linked_Breeding_ID,Created_At,Updated_At';
+
+/** One row per chore — open or done — with its due date, link and status. */
+export function exportTasksCsv(tasks: WorkspaceTask[], speciesName?: string): string {
+  const scopedSpecies = speciesName?.trim();
+  const rows = tasks
+    .filter((task) => !scopedSpecies || isSameSpecies(task.species, scopedSpecies))
+    .slice()
+    .sort(
+      (a, b) =>
+        (a.dueDateIso || '9999-12-31').localeCompare(b.dueDateIso || '9999-12-31') ||
+        (a.title || '').localeCompare(b.title || '') ||
+        (a.id || '').localeCompare(b.id || '')
+    );
+  const lines = [TASK_CSV_HEADERS];
+  for (const task of rows) {
+    const cells: Array<string | number> = [
+      task.species,
+      task.title || '',
+      task.category || '',
+      task.priority || 'Normal',
+      task.dueDateIso || '',
+      task.completed ? 'Completed' : 'Open',
+      task.linkedAnimalName || '',
+      task.linkedAnimalId || '',
+      task.linkedBreedingId || '',
+      task.createdAt || '',
+      task.updatedAt || '',
+    ];
+    lines.push(cells.map(escapeCsvCell).join(','));
+  }
   return `${UTF8_BOM}${lines.join('\r\n')}`;
 }
 

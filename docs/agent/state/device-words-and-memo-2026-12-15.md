@@ -11,7 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Docs commit:** `ec5f96e1b` (`docs(clock,memo): record device wording, memo order and C18 closure`).
 **Fresh main merged:** `8337803af` at merge `74005367a` (after the docs commit).
 **Clock item:** `CLOCK-WORD-DEVICE-1`, handed over by Bea.
-**Memo item:** C18 in `docs/agent/AUDIT_SWEEP_2026-12-14.md`.
+**Memo item:** C18 in `AskKim/buffy` `audits/AUDIT_SWEEP_2026-12-14.md`.
 
 ## PART 1 — FOR HUMANS
 
@@ -153,7 +153,7 @@ counts hold with entry `index-MK869ZyH.js` at 379,473 B (1,455 B room).
 
 ### Docs rows updated
 
-- `docs/agent/AUDIT_SWEEP_2026-12-14.md`: C18 summary bullet and table row moved to **FIXED**,
+- `AskKim/buffy` `audits/AUDIT_SWEEP_2026-12-14.md`: C18 summary bullet and table row moved to **FIXED**,
   recording that the long paragraph had already gone and the remaining short aside now sits
   below the memo.
 - `docs/agent/state/FRIEND_READY_FLOOR.md`: C18 row moved to **CLOSED**.

@@ -27,7 +27,7 @@ export const HANDOVER_README = [
   '  Live_Born, Stillborn, Fostered, Weaned, Notes.',
   '',
   'Both files are UTF-8 CSV with a byte-order mark, so Excel opens them with the accents intact.',
-  'A spreadsheet is not a backup: photos, archived records and tasks travel only in the ZIP or',
+  'A spreadsheet is not a backup: photos and archived records travel only in the ZIP or',
   'SQLite backup from the Backup section.',
 ].join('\n');
 

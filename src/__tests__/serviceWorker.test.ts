@@ -10,7 +10,7 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Behavioural suite for `src/sw.ts`. The worker has no exports and runs its whole body at import:
- * it precaches, registers four routes and adds four listeners. The harness therefore mocks the two
+ * it precaches, registers four routes and adds its fetch, message and activate listeners. The harness therefore mocks the two
  * workbox modules, builds the worker-only members of `self` (`__WB_MANIFEST`, `registration.scope`,
  * `skipWaiting`, `clients`), installs a `caches` double, and imports the module once per test with
  * `vi.resetModules()` after capturing every registered listener and route.
@@ -966,13 +966,13 @@ describe('runtime caches — the files kept out of the precache stay usable offl
 });
 
 describe('worker lifecycle messages', () => {
-  it('takes control on install so one reload picks up a deployment', async () => {
+  it('leaves a new worker waiting on install until the page asks it to take over', async () => {
     const worker = await bootWorker();
 
-    worker.listenerFor('install')({} as unknown as Event);
-
-    // Without this the new worker sits in `waiting` and the old precache keeps serving a reload.
-    expect(bootHandles.skipWaiting).toHaveBeenCalledTimes(1);
+    // A new build must wait while the page finishes any open dialog or save; taking control on
+    // install would reload the page mid-write before the update guard can run.
+    expect(() => worker.listenerFor('install')).toThrow('no "install" listener was registered');
+    expect(bootHandles.skipWaiting).not.toHaveBeenCalled();
   });
 
   it('activates a waiting worker when the page asks it to', async () => {

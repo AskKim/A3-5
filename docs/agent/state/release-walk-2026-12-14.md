@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 This page is the memory of one job: walk the seven keeper paths on the app as it is, at 390 px and
 1280 px, and write down what happened. No fix was made. The report is
-[`RELEASE_WALK_2026-12-14.md`](../RELEASE_WALK_2026-12-14.md).
+[`audits/RELEASE_WALK_2026-12-14.md`](https://github.com/AskKim/buffy/blob/main/audits/RELEASE_WALK_2026-12-14.md).
 
 All seven steps passed at both widths. Two notes went to the report and not to a work order: the
 Breeding month grid opens from a button as a dialog, and the delete ask needs two taps on the same

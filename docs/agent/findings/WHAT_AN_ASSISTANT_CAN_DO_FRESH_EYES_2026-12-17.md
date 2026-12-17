@@ -146,3 +146,16 @@ index rows were added.
 **Checks for this findings page.** On the merged tree: `npm run audit:docs -- --check` PASS (4,636
 files scanned, 70 READMEs, 0 findings), `npm run verify:agent-doc-links` PASS (3,417 links across
 506 files, 216 fragments) and `git diff --check` PASS. No page edit, code or copy change.
+
+**Fix status (2026-12-17).** All 3 breaks fixed in `123c943c7` on
+`docs/agent/rules/WHAT_AN_ASSISTANT_CAN_DO.md` (Last-Edited `2026-12-17`):
+- Break 1 (lines 17-19): fixed in `123c943c7` — the page says the connected GitHub app pushes
+  commits to a branch, and to land, push a `queue-<unix_ms>-<shortsha>` branch because the Merge Train
+  merges only `queue-*` branches onto `main`.
+- Break 2 (lines 32-34): fixed in `123c943c7` — the page says to push a `queue-*` branch: in a cloud
+  chat, `cloud_git push` to `refs/heads/queue-<unix_ms>-<shortsha>` and check `origin/main` by hand;
+  where the shell has push credentials, `npm run land`. `main` refuses a direct push and the Merge
+  Train is its only writer, with rules in `LANDING.md`.
+- Break 3 (lines 39-40): fixed in `123c943c7` — the page says the platform delta pages are under
+  `docs/agent/platforms/`, and Codex CLI, Devin CLI and Aider read the root rule files directly and
+  have no page there.
