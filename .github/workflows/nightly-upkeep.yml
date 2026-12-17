@@ -1,0 +1,71 @@
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Runs once a night on the newest `main`: refreshes the knowledge base into a
+#   pull request, checks one rotating slice of the agent docs for stale facts and dead links, lists
+#   unreferenced screenshots and drops only ones listed unreferenced on two runs at least a day
+#   apart through a pull request, and writes one GitHub issue labelled `nightly-upkeep` when there
+#   is something to say. It never pushes to `main` and never makes a check red on `main`.
+# PART 2 — FOR AI / DEVELOPERS: Scheduled caller for `scripts/nightly-upkeep.ts`. Uses only the
+#   default `GITHUB_TOKEN` (`GH_TOKEN`), with `contents: write` for the house branches and
+#   `pull-requests: write` / `issues: write` for the PR and the report issue. The screenshot 1-day
+#   grace state lives on `backup/nightly-upkeep-state` (`nightly-upkeep-state.json`), never on main.
+#   Branches pushed with `GITHUB_TOKEN` do not start new workflow runs, so the PR waits for review
+#   without spending CI; `verify:agent-doc-links` and `audit:docs -- --check` run on the result here
+#   and a failure is written into the issue instead of failing this job.
+#
+#   Why 09:17 UTC: it is 03:17 CST / 04:17 CDT, overnight in the owner's timezone so the report
+#   waits for Bo at the start of the day, after the Monday-only 06:00 security-audit and the 06:17
+#   failed-branch cleanup slot, and off the hour so it misses the Actions queue burst. The job is daily, so
+#   a quiet night files no issue.
+
+name: Nightly Upkeep
+
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: nightly-upkeep
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  upkeep:
+    name: Nightly repo upkeep
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Checkout newest main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Configure git author for upkeep branches
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Run nightly upkeep
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: npx tsx scripts/nightly-upkeep.ts

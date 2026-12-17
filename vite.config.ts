@@ -696,6 +696,10 @@ export default defineConfig(() => {
             // The static privacy page is opened online from Settings and About; it is not a screen
             // the offline app boots, so keeping it out of the precache leaves the install budget unchanged.
             'privacy.html',
+            // The Windows shell's static print page and its script: only the Tauri print window
+            // loads them, never the browser app, so they stay out of the precache and install budget.
+            'desktop-print.html',
+            'desktop-print.js',
             // iOS launch plates: the system fetches one of them while the installed app starts, the
             // app itself never does, so precaching nine plate-sized PNGs would cost the install
             // budget for a picture the service worker can never serve anything from.
@@ -871,13 +875,22 @@ export default defineConfig(() => {
       }),
     ],
     resolve: {
-      alias: {
-        '@': path.resolve(import.meta.dirname, '.'),
-        '@engine': path.resolve(import.meta.dirname, 'src/engine'),
-        '@features': path.resolve(import.meta.dirname, 'src/features'),
-        '@app': path.resolve(import.meta.dirname, 'src/app'),
-        '@domain': path.resolve(import.meta.dirname, 'src/domain'),
-      },
+      alias: [
+        { find: '@', replacement: path.resolve(import.meta.dirname, '.') },
+        { find: '@engine', replacement: path.resolve(import.meta.dirname, 'src/engine') },
+        { find: '@features', replacement: path.resolve(import.meta.dirname, 'src/features') },
+        // Explicit file: on Windows `src/app` + `.tsx` resolves to `src/App.tsx` through the
+        // case-insensitive filesystem, so the barrel alias must name `index.ts` directly.
+        {
+          find: /^@app$/,
+          replacement: path.resolve(import.meta.dirname, 'src/app/index.ts'),
+        },
+        {
+          find: /^@app\//,
+          replacement: `${path.resolve(import.meta.dirname, 'src/app')}/`,
+        },
+        { find: '@domain', replacement: path.resolve(import.meta.dirname, 'src/domain') },
+      ],
     },
     optimizeDeps: {
       entries: ['index.html'],

@@ -31,6 +31,13 @@ export type ArchiveStagingSectionProps = Pick<
   | 'emptyFilesNotice'
   | 'templateNotice'
   | 'setCsvColumnMapping'
+  | 'csvDateWindowPreset'
+  | 'setCsvDateWindowPreset'
+  | 'csvDateWindowFromIso'
+  | 'setCsvDateWindowFromIso'
+  | 'csvDateWindowToIso'
+  | 'setCsvDateWindowToIso'
+  | 'csvDateWindow'
   | 'fileInputRef'
   | 'activePlatformId'
   | 'importer'
@@ -41,7 +48,7 @@ export type ArchiveStagingSectionProps = Pick<
   | 'handleDownloadStarterCsvTemplate'
 >;
 export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
-  const { externalOcrPreview, onClearExternalOcrPreview, platformImporters, setSelectedPlatformId, setConflictSelections, stagedArchives, setStagedArchives, setParseError, emptyFilesNotice, templateNotice, setCsvColumnMapping, fileInputRef, activePlatformId, importer, handleStageFiles, isParsingArchive, preview, effectiveParseError, handleDownloadStarterCsvTemplate } = props;
+  const { externalOcrPreview, onClearExternalOcrPreview, platformImporters, setSelectedPlatformId, setConflictSelections, stagedArchives, setStagedArchives, setParseError, emptyFilesNotice, templateNotice, setCsvColumnMapping, csvDateWindowPreset, setCsvDateWindowPreset, csvDateWindowFromIso, setCsvDateWindowFromIso, csvDateWindowToIso, setCsvDateWindowToIso, csvDateWindow, fileInputRef, activePlatformId, importer, handleStageFiles, isParsingArchive, preview, effectiveParseError, handleDownloadStarterCsvTemplate } = props;
 
   // The button names the format the selected reader takes: only the HerdBoss reader stages export
   // archives, so a ZIP word there, and the table word on the reader that takes single files.
@@ -54,8 +61,79 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
       ? `Add Companion .ZIP (#${stagedArchives.length + 1})`
       : `Add Another File (#${stagedArchives.length + 1})`;
 
+  const dateWindowLeftOutCount = preview?.csvDateWindowLeftOutCount ?? 0;
+  const dateWindowLeftOutMessage =
+    dateWindowLeftOutCount === 0
+      ? 'The date window left out no rows.'
+      : `The date window left out ${dateWindowLeftOutCount} ${
+          dateWindowLeftOutCount === 1 ? 'row' : 'rows'
+        }.`;
+
   return (
     <>
+      {/* CSV Date Window: the reader keeps only rows dated inside the chosen past-to-future range. */}
+      {importer.id === 'universal-pedigree' && (
+        <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-2.5">
+          <div>
+            <h3 className="text-xs font-semibold text-[var(--workspace-ink)]">Date window</h3>
+            <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+              {csvDateWindow
+                ? `Only rows with a birth date from ${csvDateWindow.fromIso || 'the first date'} to ${
+                    csvDateWindow.toIso || 'the last date'
+                  } come into the review. Rows outside the window, and rows with no birth date, are left out.`
+                : 'No date range is set. Every row in the spreadsheet comes into the review.'}
+            </p>
+          </div>
+          <select
+            aria-label="Date window"
+            value={csvDateWindowPreset}
+            onChange={(event) =>
+              setCsvDateWindowPreset(
+                event.target.value as 'all' | 'recent' | 'wider' | 'custom'
+              )
+            }
+            className="w-full min-h-[36px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs text-[var(--workspace-ink)]"
+          >
+            <option value="all">All dates (no limit)</option>
+            <option value="recent">Recent: 4 months back, 3 months ahead</option>
+            <option value="wider">Wider: 12 months back, 3 months ahead</option>
+            <option value="custom">Custom range</option>
+          </select>
+          {csvDateWindowPreset === 'custom' && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label className="text-[11px] font-semibold text-[var(--workspace-muted)]">
+                From date
+                <input
+                  type="date"
+                  value={csvDateWindowFromIso}
+                  onChange={(event) => setCsvDateWindowFromIso(event.target.value)}
+                  className="mt-1 w-full min-h-[36px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs text-[var(--workspace-ink)]"
+                />
+              </label>
+              <label className="text-[11px] font-semibold text-[var(--workspace-muted)]">
+                To date
+                <input
+                  type="date"
+                  value={csvDateWindowToIso}
+                  onChange={(event) => setCsvDateWindowToIso(event.target.value)}
+                  className="mt-1 w-full min-h-[36px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs text-[var(--workspace-ink)]"
+                />
+              </label>
+            </div>
+          )}
+          {preview && (preview.csvTables?.length ?? 0) > 0 && (
+            <p className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+              {dateWindowLeftOutMessage}
+            </p>
+          )}
+          {csvDateWindow && preview && preview.animals.length === 0 && dateWindowLeftOutCount > 0 && (
+            <p className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+              No rows in this file are inside the date window. Widen the dates to review them.
+            </p>
+          )}
+        </div>
+      )}
+
       {/* Multi-ZIP File Staging Controls */}
       <div className="space-y-2.5">
         <input
@@ -163,7 +241,9 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
                     <span className="font-mono text-[var(--workspace-muted)] shrink-0">
                       {importer.id === 'herdboss' ? 'ZIP' : 'File'} #{idx + 1}:
                     </span>
-                    <span className="font-medium truncate">{arch.fileName}</span>
+                    <span className="font-medium min-w-0 break-words" title={arch.fileName}>
+                      {arch.fileName}
+                    </span>
                     <span className="font-mono text-[11px] text-[var(--workspace-muted)] shrink-0">
                       ({formatByteSizePure(arch.bytes.byteLength)})
                     </span>

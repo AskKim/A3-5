@@ -13,6 +13,7 @@ which column is a tattoo, how a sire link is resolved, what counts as a contradi
 | --- | --- |
 | `conflictResolver.ts` | When an import matches an animal you already have, it works out whether the two records agree and asks before overwriting. |
 | `csvColumnMapper.ts` | Lets you match the columns in a spreadsheet to the fields the app uses. |
+| `csvDateWindow.ts` | The past-to-future birth-date window a spreadsheet import can keep, with the calendar import's recent and wider presets. |
 | `csvPedigreeImporter.ts` | The spreadsheet/JSON reader: turns wide CSV/TSV/pipe tables and generic JSON trees into records. Its own module so hiding this format drops the reader alone. |
 | `kindlingCsvImport.ts` | Reads the kindling spreadsheet this app exports back in: dam and sire by name then ear ID, and a row whose parent is not in the herd is refused with its line, never skipped quietly. |
 | `csvStarterTemplate.ts` | Generates a blank spreadsheet with the right headings, so an import has something correct to start from. |

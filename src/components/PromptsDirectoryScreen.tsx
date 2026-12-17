@@ -25,7 +25,6 @@ import {
   ChevronDown,
   ChevronRight,
   FileCode2,
-  FolderTree,
   Info,
   Lock,
   RefreshCw,
@@ -294,7 +293,7 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
               aria-label="Prompt folder file structure breadcrumb"
               className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-[var(--workspace-muted)]"
             >
-              <FolderTree className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+              <FileCode2 className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               <span>Admin</span>
               <span aria-hidden="true">/</span>
               <span className="text-[var(--workspace-ink)] font-semibold">Prompts Directory</span>

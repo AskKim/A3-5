@@ -18,6 +18,24 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-16 16:50 CST — casey
+
+- Did: docs and checks after 15:11 on 2026-12-16: tag gates re-checked green at 1909ebfbe (56 gates, 764 test files / 8,306 tests); TAG_READINESS header refreshed to 4ee477841 (137 shas, 44 state pages, 9 findings pages, no verdict changed); plain-English V3 tag-at-a-glance page for Kim landed, an independent check against its two sources found wording gaps, and two rounds of fixes closed it; proof-screenshot audit of 17 dated folders and 370 PNGs found 0 missing, 0 broken and 0 unmentioned, and the follow-up named screenshot folders in six README rows; desktop Firefox 159.0 and Playwright WebKit 27.2 first look at 1280x900 on build edfd16a3 ran the same three-step path (own CSV out and back, calendar review, delete and restore).
+- Ref: this landing; commits 1b1d97254, 2b0106964, a059d0459, 01c920038, bd0a196e9, 8c4533e27, 36089d212, 0ec76e4a2 and c925b4782, all on origin/main; state pages tag-gates-at-tip-2026-12-16.md, tag-readiness-tip-refresh-2026-12-16.md, tag-at-a-glance-2026-12-16.md, proof-screenshots-audit-2026-12-16.md and browser-engines-firefox-webkit-2026-12-16.md; both engines had 0 page errors and WebKit logged 3 console errors for an unrecognised viewport key interactive-widget; entry 378,394 B with 2,534 B left on keeper build, base /.
+- Do not repeat: the Firefox and WebKit walk is desktop engines at 1280x900 only (Playwright WebKit on Linux, not Safari on macOS) and does not close any phone row; the readiness page stays the record over the glance page, and do not claim a WebKit select findings page has landed.
+
+### 2026-12-16 15:11 CST — casey
+
+- Did: docs and proofs after 14:05: row 6 proof notes the keeper build hides the cage field so cage clearing cannot be exercised; readiness header refreshed to 2f9c2766f (133 shas, 43 state pages, 9 findings pages); CSV one-button fresh-eyes (six states, both widths) and live proof on build 2f9c2766 landed, and rows 1 and 3 point at the live walk; tag gates checked at f8333a83b (56 gates, 764 test files / 8,305 tests, bundle 2,534 B under ceiling); flaky 2B render test fixed test-only and full suite now 8,306 tests pass.
+- Ref: this landing; state pages tag-readiness-tip-refresh-2026-12-16.md, csv-review-one-button-fresh-eyes-2026-12-16.md, csv-review-one-button-live-2026-12-16.md, tag-gates-at-tip-2026-12-16.md, flaky-2b-test-2026-12-16.md; chat box rev 210; room figure on keeper build, base /.
+- Do not repeat: Do not add a known-red row for the 2B test, because that list is empty and can only shrink; do not cite the live proof without naming live build 2f9c2766.
+
+### 2026-12-16 14:05 CST — casey
+
+- Did: docs and checks on fresh main across 2026-12-16: fresh-eyes walks for all six messy-data cases (MESSY-1 to MESSY-6) at 390 and 1280, each on a fresh local build; applied Bea's row 6 ruling to TAG_READINESS and walked it again; re-checked the 390 503 (not reproduced in two walks); reconciled older 5 and 2 calendar figures to the current 6-entry wording; checked TAG_READINESS counts against main; sent Bea's CSV review one-button ruling to a code fix.
+- Ref: this landing; verify:agent-doc-links, audit:docs --check, verify:gates green; state pages and findings on main.
+- Do not repeat: older calendar figures of 5 entries and 2 skipped belong to earlier builds; fresh main shows 6 entries, 3 matched, 3 ready, 3 skipped, with the unreadable 2026-12-32 date listed as a skipped row; cage clearing was not exercised because the keeper build hides Cage / Pen Location.
+
 ### 2026-12-15 16:36 CST — casey
 
 - Did: Final merged tree for fix/first-screen-crowding-2026-12-15 after merging fresh origin/main 15ddf3ece in 64bf8dbf5; new main was docs plus one herdRegistry test and changed no layout source. Re-checked final tree: 84/84 focused tests across activeSpeciesSwitcher, herdScreenBulkAndFilters and animalProfileView (124/124 across those 3 plus herdRegistry), npx tsc --noEmit exit 0, npm run build exit 0, verify:gates PASS, verify:chunks PASS (keeper 107 chunks, 626 edges, 0 cycles, 371 KiB largest code, precache 128 / 4,388 KiB), verify:bundle-budget PASS both directions, audit:docs -- --check 0 findings, verify:wire and verify:wire-index PASS.

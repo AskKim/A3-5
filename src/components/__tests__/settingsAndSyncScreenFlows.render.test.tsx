@@ -215,7 +215,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
   it('uses plain app-wide words instead of workspace labels', () => {
     renderScreen();
     expect(screen.getByText('App Configuration & Master Preferences')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Save App Preferences' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Save App Preferences' })).toBeNull();
     expect(screen.queryByText('Workspace Configuration & Master Preferences')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Save Workspace Preferences' })).toBeNull();
 
@@ -252,7 +252,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
     expect(screen.getByRole('button', { name: /Open All \(6 closed\)/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Open All \(6 closed\)/ }));
     expect(screen.getByRole('button', { name: 'Collapse All' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Save App Preferences' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Save App Preferences' })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Collapse All' }));
     expect(screen.getByRole('button', { name: /Open All \(6 closed\)/ })).toBeTruthy();
@@ -269,31 +269,61 @@ describe('SettingsAndSyncScreen preference flows', () => {
     expect(screen.getByText('Quick Launchers & System Tools')).toBeTruthy();
   });
 
-  it('expands a section from the jump list and saves units, depth and currency in one patch', () => {
+  it('SETTINGS-STICKY-SAVE-1: at phone width there is no Save App Preferences button and no sticky bottom Save bar', () => {
+    const originalWidth = Object.getOwnPropertyDescriptor(window, 'innerWidth');
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+    try {
+      renderScreen();
+      expect(window.innerWidth).toBe(390);
+      expect(screen.queryByRole('button', { name: /Save App Preferences/i })).toBeNull();
+      expect(document.querySelector('.sticky.bottom-4')).toBeNull();
+      const stickySaveBar = Array.from(document.querySelectorAll('.sticky')).find((el) =>
+        /Save App Preferences/.test(el.textContent ?? '')
+      );
+      expect(stickySaveBar).toBeUndefined();
+    } finally {
+      if (originalWidth) Object.defineProperty(window, 'innerWidth', originalWidth);
+    }
+  });
+
+  it('SETTINGS-STICKY-SAVE-1: changing a text field saves it on blur without pressing a Save button', () => {
+    const { onUpdateSettings } = renderScreen();
+    openSection('Farm & Identity');
+
+    const nameInput = screen.getByLabelText('Farm / Rabbitry Name');
+    fireEvent.change(nameInput, { target: { value: 'Willow Bend Rabbitry' } });
+    expect(onUpdateSettings).not.toHaveBeenCalled();
+    fireEvent.blur(nameInput);
+
+    expect(screen.queryByRole('button', { name: /Save App Preferences/i })).toBeNull();
+    const patch = onUpdateSettings.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+    expect(patch.workspaceName).toBe('Willow Bend Rabbitry');
+  });
+
+  it('SETTINGS-STICKY-SAVE-1: saves units, depth and currency as each control changes', () => {
     const { onUpdateSettings } = renderScreen();
 
     fireEvent.click(screen.getByRole('button', { name: 'Species & Units' }));
     fireEvent.click(screen.getByRole('button', { name: 'Kilograms (Metric)' }));
-    fireEvent.click(screen.getByRole('button', { name: '6 Gen' }));
-    fireEvent.change(screen.getByLabelText('Report Currency'), { target: { value: 'EUR' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save App Preferences' }));
+    expect(onUpdateSettings.mock.calls.at(-1)?.[0]).toEqual({ preferredUnit: 'kg' });
 
-    expect(onUpdateSettings).toHaveBeenCalledTimes(1);
-    const patch = onUpdateSettings.mock.calls[0][0] as Record<string, unknown>;
-    expect(patch.preferredUnit).toBe('kg');
-    expect(patch.defaultGenerations).toBe(6);
-    expect(patch.currencyCode).toBe('EUR');
+    fireEvent.click(screen.getByRole('button', { name: '6 Gen' }));
+    expect(onUpdateSettings.mock.calls.at(-1)?.[0]).toEqual({ defaultGenerations: 6 });
+
+    fireEvent.change(screen.getByLabelText('Report Currency'), { target: { value: 'EUR' } });
+    expect(onUpdateSettings.mock.calls.at(-1)?.[0]).toEqual({ currencyCode: 'EUR' });
+    expect(onUpdateSettings).toHaveBeenCalledTimes(3);
   });
 
-  it('falls back to a named workspace and confirms the save, dismissible by the owner', () => {
+  it('falls back to a named workspace and confirms the save on blur, dismissible by the owner', () => {
     const { onUpdateSettings } = renderScreen();
     openSection('Farm & Identity');
 
     const nameInput = screen.getByLabelText('Farm / Rabbitry Name');
     fireEvent.change(nameInput, { target: { value: '   ' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save App Preferences' }));
+    fireEvent.blur(nameInput);
 
-    const patch = onUpdateSettings.mock.calls[0][0] as Record<string, unknown>;
+    const patch = onUpdateSettings.mock.calls.at(-1)?.[0] as Record<string, unknown>;
     expect(patch.workspaceName).toBe('My Workspace');
     expect(patch.workspaceNameOnboarded).toBe(true);
     expect(screen.getByText('Preferences saved successfully.')).toBeTruthy();
@@ -306,10 +336,11 @@ describe('SettingsAndSyncScreen preference flows', () => {
     const { onUpdateSettings } = renderScreen();
     openSection('Farm & Identity');
 
-    fireEvent.change(screen.getByLabelText(/Breeder Name/), { target: { value: 'Ada Lane' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save App Preferences' }));
+    const breederNameInput = screen.getByLabelText(/Breeder Name/);
+    fireEvent.change(breederNameInput, { target: { value: 'Ada Lane' } });
+    fireEvent.blur(breederNameInput);
 
-    const patch = onUpdateSettings.mock.calls[0][0] as Record<string, unknown>;
+    const patch = onUpdateSettings.mock.calls.at(-1)?.[0] as Record<string, unknown>;
     expect(patch.breederName).toBe('Ada Lane');
     expect(patch.breederEmail).toBeUndefined();
   });
@@ -355,9 +386,8 @@ describe('SettingsAndSyncScreen preference flows', () => {
     const alternative = options.find((option) => (option as HTMLOptionElement).value !== 'balanced');
     if (!alternative) throw new Error('the preset list offers no alternative to balanced');
     fireEvent.change(preset, { target: { value: (alternative as HTMLOptionElement).value } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save App Preferences' }));
 
-    const patch = onUpdateSettings.mock.calls[0][0] as Record<string, unknown>;
+    const patch = onUpdateSettings.mock.calls.at(-1)?.[0] as Record<string, unknown>;
     expect(patch.imageOptimizationPreset).toBe((alternative as HTMLOptionElement).value);
   });
 
@@ -679,15 +709,18 @@ describe('SettingsAndSyncScreen logo handling', () => {
 });
 
 describe('SettingsAndSyncScreen calendar connection', () => {
-  it('says plainly that the alarm rings only after import or Google Calendar connection', () => {
+  it('CALENDAR-OUTGOING-WORDS-1: says the calendar works both ways and the alarm rings after import or Google Calendar connection', () => {
     renderScreen();
     openSection('Calendar & Alarms');
 
+    expect(screen.getByText('Two-way')).toBeTruthy();
     expect(
       screen.getByText(
-        /the app makes a calendar event with an alarm\. The alarm rings only once you import the file or connect Google Calendar\./
+        /The app can read events from Google Calendar and send calendar events with alarms out\. The alarm rings only once you import the file or connect Google Calendar\./
       )
     ).toBeTruthy();
+    expect(screen.queryByText('Outgoing')).toBeNull();
+    expect(screen.queryByText(/Outgoing only:/)).toBeNull();
     expect(screen.getByLabelText('Calendar event with an alarm')).toBeTruthy();
     expect(screen.queryByText(/Include alarm notifications/)).toBeNull();
   });

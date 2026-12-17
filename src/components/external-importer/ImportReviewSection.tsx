@@ -730,7 +730,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
               (w) =>
                 !(
                   replacingSampleData &&
-                  /^Nothing new (?:will be|was) added:/i.test(w)
+                  /^(?:Nothing new (?:will be|was) added|No new animals will be added):/i.test(w)
                 )
             )
             .map((w, i) => (

@@ -8,7 +8,6 @@
 import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
-  Check,
   FileSpreadsheet,
   RotateCcw,
 } from 'lucide-react';
@@ -18,9 +17,7 @@ import {
 import {
   CSV_TARGET_FIELD_OPTIONS,
 } from '../../domain/importers/csvColumnMapper';
-import {
-  isHerdRosterCsvHeaders,
-} from '../../domain/csvExport';
+import { isOwnHerdRosterExportPreview } from './ownHerdRosterExport';
 import type {
   ExternalImporterBindings,
 } from './useExternalImporterBindings';
@@ -40,12 +37,9 @@ export type ImportMappingSectionProps = Pick<
   | 'preview'
   | 'previewDataIntegritySummary'
   | 'handleCsvColumnSelectionChange'
-  | 'handleCommit'
-  | 'hasImportableRecords'
-  | 'isImporting'
 >;
 export function ImportMappingSection(props: ImportMappingSectionProps) {
-  const { snapshot, deviceCapabilityAssessment, baseId, csvColumnMapping, setCsvColumnMapping, createPlaceholdersForUnlinked, setCreatePlaceholdersForUnlinked, importAndOptimizePhotos, importPreset, setImportPreset, preview, previewDataIntegritySummary, handleCsvColumnSelectionChange, handleCommit, hasImportableRecords, isImporting } = props;
+  const { snapshot, deviceCapabilityAssessment, baseId, csvColumnMapping, setCsvColumnMapping, createPlaceholdersForUnlinked, setCreatePlaceholdersForUnlinked, importAndOptimizePhotos, importPreset, setImportPreset, preview, previewDataIntegritySummary, handleCsvColumnSelectionChange } = props;
   const [showSelfExportColumns, setShowSelfExportColumns] = useState(false);
   const stagedFileKey = preview ? preview.archiveNames.join('|') : '';
 
@@ -90,11 +84,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
               .flatMap((t) => t.columns)
               .find((c) => c.assignedField === 'weight' && c.weightUnitHint);
             const hasUserOverrides = Object.keys(csvColumnMapping).length > 0;
-            const isSelfExport =
-              !hasUserOverrides &&
-              preview.archiveNames.length === 1 &&
-              preview.csvTables.length === 1 &&
-              isHerdRosterCsvHeaders(preview.csvTables[0].columns.map((c) => c.header));
+            const isSelfExport = isOwnHerdRosterExportPreview(preview, csvColumnMapping);
             const showFullColumnList = !isSelfExport || showSelfExportColumns;
             const identityOptions = CSV_TARGET_FIELD_OPTIONS.filter((o) => o.group === 'identity');
             const pedigreeOptions = CSV_TARGET_FIELD_OPTIONS.filter((o) => o.group === 'pedigree');
@@ -160,8 +150,9 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                 {isSelfExport && (
                   <div className="p-3 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 flex flex-wrap items-center justify-between gap-2">
                     <p className="text-[11px] text-[var(--workspace-ink)]">
-                      <strong>This file is the app's own herd roster export.</strong> You can import
-                      it in one press; the column list is still here if you want to check it.
+                      <strong>This file is the app's own herd roster export.</strong> Use Merge{' '}
+                      {preview.animals.length} Animals Into This App below; the column list is still
+                      here if you want to check it.
                     </p>
                     <div className="flex flex-wrap items-center gap-2">
                       <button
@@ -174,26 +165,6 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                           ? `Hide ${totalCols} columns`
                           : `View ${totalCols} columns`}
                       </button>
-                      {hasImportableRecords &&
-                        preview.animals.length > 0 &&
-                        preview.conflicts.length === 0 &&
-                        (preview.unresolvedParentLinks?.length ?? 0) === 0 && (
-                          <button
-                            type="button"
-                            disabled={isImporting}
-                            onClick={() => {
-                              void handleCommit();
-                            }}
-                            className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-40 disabled:pointer-events-none"
-                          >
-                            <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                            {isImporting
-                              ? 'Importing…'
-                              : `Import ${preview.animals.length} Animal${
-                                  preview.animals.length === 1 ? '' : 's'
-                                } From This Export`}
-                          </button>
-                        )}
                     </div>
                   </div>
                 )}
