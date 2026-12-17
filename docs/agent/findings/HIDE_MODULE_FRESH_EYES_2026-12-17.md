@@ -10,8 +10,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 This is a read-only check of [`docs/agent/rules/HIDE_MODULE.md`](../rules/HIDE_MODULE.md)
 on fresh `origin/main` `8e3198ed1`. All 62 lines (46 non-blank) were read word for word. Every
 named path, route, module id, command, gate and claim was checked against the tree: the module
-registry, the build plugins, the scripts, the CI workflow and the tests. The source page was not
-edited; no code or copy changed.
+registry, the build plugins, the scripts, the CI workflow and the tests. The read did not edit the
+source page; no code or copy changed. The follow-up fix is recorded under **Fix status** below.
 
 **Result: 4 breaks.**
 
@@ -21,6 +21,21 @@ edited; no code or copy changed.
 | 25, 33-38 | The stubber replaces panels declared in `MODULE_BUILD_STUBS`; "Four Ways a Module Declares How It Leaves the Build" lists a route screen, `MODULE_BUILD_PAYLOADS`, `MODULE_BUILD_STUBS` and `MODULE_SHARED_CODE`, and says every `AppModuleId` "must declare at least one of these". | `MODULE_MOUNTED_PANELS` (`src/app/moduleHiderIds.ts:393`) is a fifth way out: `hiddenBuildStubs()` combines it with `MODULE_BUILD_STUBS` (`:767`), `omitHiddenScreensPlugin` stubs both (`scripts/vite-plugin-omit-hidden-screens.ts:127`), and `moduleHidabilityGaps()` accepts mounted panels (`scripts/module-hidability.ts:81`). `npm run verify:module-hidability` passes with 6 `MODULE_MOUNTED_PANELS` owners, and route-less `wool` and `cages` have no route, payload, `MODULE_BUILD_STUBS` or shared-code row and rely on `MODULE_MOUNTED_PANELS` alone. | Add `MODULE_MOUNTED_PANELS` as the fifth way and name it in the stubber bullet, noting that `wool` and `cages` leave through it. |
 | 29 | `npm run changelog:modules -- --write` "strips feature bullets for hidden modules and manages `\"Not in this release\"` entries in `CHANGELOG.md` and Fastlane changelogs". | `scripts/changelog-modules.ts` applies `applyChangelogFixes` only to `CHANGELOG.md`, where the `### Not in this release` notes live (`CHANGELOG.md:32`). For Fastlane it reads only the single highest-numbered file in `fastlane/metadata/android/en-US/changelogs/` and only removes lines that mention hidden-module terms; it adds no "Not in this release" notes there, and the gate does not require them. | Say the `"Not in this release"` notes are managed in `CHANGELOG.md` only and `--write` strips matching lines from the newest Fastlane changelog. |
 | 61 | `npm run verify:hidden-builds` runs `verify:hidden-boot` on every hidden build it makes, "because the all-active build hides nothing and the boot rule has nothing to judge there". | The keeper build (`npm run build`) hides 27 ids written as `'hidden'` in `MODULE_STATUS` (plus `admin` compiled hidden in the keeper build) (`src/app/moduleHiderIds.ts:140-213`). CI's `build-size` job runs `npm run build` then `npm run verify:hidden-boot` on that keeper build (`.github/workflows/ci.yml:291-297`). `verify:hidden-builds` makes 3 extra hidden-build flips (`live-screens`, `all-content`, `stub-shapes`) and runs the boot gate on each; only `build:audit` (all modules) hides nothing, and its budget gate does not run boot. | Say the keeper build already hides modules and CI checks boot on it; `verify:hidden-builds` re-runs boot on each extra hidden build it makes, while the all-modules audit build hides nothing. |
+
+### Fix status — applied 2026-12-17
+
+All four breaks are fixed in commit `78bdf47bc` (follow-up WO on fresh `origin/main` `224dd78e8`).
+The noted observations stay notes, not breaks. No break needed a ruling and none is left open. No code
+changed.
+
+| Break | Lines | Status | Commit and change |
+| --- | --- | --- | --- |
+| 1 | 13 | Fixed | `78bdf47bc` — the helper never edits source or records; it shows copyable `MODULE_STATUS` and UI-item blocks plus browser-local sandbox toggles and display switches. |
+| 2 | 25, 33-38 | Fixed | `78bdf47bc` — `MODULE_MOUNTED_PANELS` is the fifth way and is named in the stubber bullet; route-less `wool` and `cages` leave through it alone. |
+| 3 | 29 | Fixed | `78bdf47bc` — `"Not in this release"` notes are managed in `CHANGELOG.md` only; `--write` strips matching lines from the newest Fastlane changelog. |
+| 4 | 61 | Fixed | `78bdf47bc` — the keeper build already hides modules and CI checks boot on it; `verify:hidden-builds` re-runs boot on each extra hidden build, while the all-modules audit build hides nothing. |
+
+**Left open: none.**
 
 ### What matched
 
@@ -99,7 +114,8 @@ edited; no code or copy changed.
 
 **Basis.** Fresh `origin/main` `8e3198ed1`; `docs/agent/rules/HIDE_MODULE.md` unchanged from
 `66056d1d8` and 62 lines (46 non-blank). Read-only check; no source page, code, copy,
-`TAG_READINESS` or `docs/decisions/decisions.json` edited.
+`TAG_READINESS` or `docs/decisions/decisions.json` edited at read time. The follow-up fix is in
+`78bdf47bc`.
 
 **Commands run.**
 
@@ -129,4 +145,4 @@ browser.
 
 **Checks for this findings page.** `npm run audit:docs -- --check`,
 `npm run verify:agent-doc-links` and `git diff --check` run on this branch before landing; results are
-in the landing report. No source-page edit, code or copy change.
+in the landing report. No code or copy change.
