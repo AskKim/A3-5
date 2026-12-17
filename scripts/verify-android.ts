@@ -99,16 +99,16 @@ check('Gradle wrapper jar is a valid archive', () => {
   }
 });
 
-check('Gradle wrapper pins 8.13', () =>
+check('Gradle wrapper pins 8.14.9', () =>
   containsIn(
     'android-wrapper/gradle/wrapper/gradle-wrapper.properties',
-    'gradle-8.13-bin.zip',
-    'the gradle-8.13-bin.zip distribution'
+    'gradle-8.14.9-bin.zip',
+    'the gradle-8.14.9-bin.zip distribution'
   )
 );
 
 check('CI pins the same Gradle version', () =>
-  containsIn('.github/workflows/build-android-apk.yml', 'gradle-version: "8.13"', 'gradle-version: "8.13"')
+  containsIn('.github/workflows/build-android-apk.yml', 'gradle-version: "8.14.9"', 'gradle-version: "8.14.9"')
 );
 
 check('Release version is aligned across manifests', () => {
