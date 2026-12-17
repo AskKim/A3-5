@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 15:25 CST — chats (chat: freebuff/d4cfd9ff46fb7fd923ba7a88)
+
+- Did: F11 of workorder-test-signals-and-fixtures on branch freebuff/d4cfd9ff46fb7fd923ba7a88 from fresh origin/main fe8446fb4: diagnosticsAndSupportPanel.deep.render.test.tsx keeps no store, so the copied report waits on the copyTextWithFallback clipboard port and the diagnostics log/config, clear, export, quota, photo-prune, health, cache and rebuild writes wait on their port calls and settled promises before reading rendered status, copy label, box, quota warning, feedback or closed confirmation; removing the write port calls failed all 13 changed tests at their port waits with assertion errors, restored passed 19 of 19 with the default 1 s timeout and none raised (test commit cf42d3a6b).
+- Ref: Row F11 marked [DONE] and rewritten to the real signal; claim cd4cfd9 released; branch freebuff/d4cfd9ff46fb7fd923ba7a88 lands through the Merge Train.
+- Do not repeat: No store or row write exists on DiagnosticsAndSupportPanel; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: freebuff/d4cfd9ff46fb7fd923ba7a88
+
 ### 2026-12-17 15:41 CST — chats (chat: c097d89)
 
 - Did: F13 of workorder-test-signals-and-fixtures on branch freebuff/097d8934fb3f33eb6ffa77e3 from fresh origin/main 29ca2c79a: ExternalImporterPanel keeps no store and writes no workspace row; its parse effect calls the app port parseExternalImportOffThread and writes the resolved PlatformImportPreview with setArchivePreview(parsed). The 22 text-wait tests now wait on the parse port's recorded call and settled preview promise before reading the rendered counts or controls, keeping every screen assertion (test commit ecf716a9a). Removing the port call failed all 22 at the parse-port wait with assertion errors (plus the unchanged same-named staging test at its parse-call-arguments wait); removing setArchivePreview(parsed) failed all 22 at screen assertions; restored passed 32 of 32 with the default 1 s timeout and none raised.
