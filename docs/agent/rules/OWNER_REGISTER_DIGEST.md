@@ -51,9 +51,11 @@ State page: [`docs/agent/state/owner-register-digest-2026-12-17.md`](../state/ow
   job only. It uses the default `GITHUB_TOKEN` for the rolling issue and needs no secrets. It writes
   no branch and changes no repository file.
 - **Issue:** label `owner-register-digest`, title `Owner register liveness digest`, body marker
-  `<!-- owner-register-digest -->`. The script searches open issues for the marker, edits the first
-  match in place, and opens the issue (with the label) only when none exists. Every run updates the
-  issue, clean or not; exit code is 0 after a normal run.
+  `<!-- owner-register-digest -->`. The script searches open issues for
+  `owner-register-digest in:body` (not the exact marker), edits the first match's body in place, and
+  when none exists creates the label and opens a new issue titled `Owner register liveness digest`
+  with the `owner-register-digest` label. Every run updates the issue, clean or not; exit code is 0
+  after a normal run.
 - **Tests:** `src/domain/__tests__/ownerRegisterDigest.test.ts` covers the clean report, a simulated
   moved evidence anchor, a simulated closed tracked plan, both output parsers, the one-line ask,
   the dry run and a tool error. Tests never touch GitHub or edit the register.
