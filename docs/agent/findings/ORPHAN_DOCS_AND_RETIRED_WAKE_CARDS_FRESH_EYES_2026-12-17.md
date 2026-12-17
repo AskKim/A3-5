@@ -21,6 +21,30 @@ or copy changed. The page names no bridge repository, so the current public brid
 
 **Result: 3 breaks.**
 
+**Fix status (2026-12-17, commit `6c1315373`).** All three breaks are fixed in
+[`ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS.md`](../rules/ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS.md) in
+`6c1315373` after re-checking the cron line, script lines and source wording on fresh
+`origin/main` `a600be17a`; none was moot, and the source page is the only file changed by the fix.
+The read below is kept as written.
+
+- **Lines 30-31 — fixed in `6c1315373`:** the page now says `cleanup-failed-branches.yml` runs at
+  minute 17 every six hours (00:17, 06:17, 12:17 and 18:17 UTC), written from the cron line
+  `.github/workflows/cleanup-failed-branches.yml:31` (`"17 */6 * * *"`).
+- **Lines 42-43 — fixed in `6c1315373`:** live labels are now described as derived from both the
+  `(chat: ...)` heading labels and `- Chat:` labels in `docs/agent/team/wire/chats.md` and the
+  `label` field of `docs/plans/claims/*.json`; nothing is hardcoded.
+- **Lines 47-48 — fixed in `6c1315373`:** the rolling issue text now says the lookup searches open
+  issue bodies for `orphan-docs-retired-cards`, edits the first match in place, and opens a new
+  issue only when no open issue matches that search.
+
+**Open pointer for Kim or Bea (not fixed here).** The orphan workflow header comment
+(`.github/workflows/orphan-docs-retired-cards.yml:13`) and the state page
+(`docs/agent/state/orphan-docs-retired-cards-2026-12-17.md:19`) still say the failed-branch cleanup
+runs at "02:17 every six hours". The actual cron at
+`.github/workflows/cleanup-failed-branches.yml:31` is `"17 */6 * * *"` (00:17, 06:17, 12:17 and
+18:17 UTC). Both files were left unchanged as the work order asked; Kim or Bea should correct
+those comments or approve a workflow edit.
+
 | Lines | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
 | 30-31 | "The slot does not collide with `repo-ops.yml` (Sunday 02:00), `weekly-doc-sweep.yml` (Sunday 02:23), `cleanup-failed-branches.yml` (02:17 every six hours), `security-audit.yml` (Monday 06:00) or `codeql.yml` (Monday 05:00)." | `.github/workflows/cleanup-failed-branches.yml:31` has cron `"17 */6 * * *"`, which runs at minute 17 of hours 00, 06, 12 and 18 UTC — 00:17, 06:17, 12:17 and 18:17 UTC — not at 02:17. The orphan workflow header comment (`.github/workflows/orphan-docs-retired-cards.yml:13`) and the state page (`docs/agent/state/orphan-docs-retired-cards-2026-12-17.md:19`) repeat "02:17 every six hours", but the cleanup workflow's cron is the schedule GitHub uses. The other four times match their workflows: `repo-ops.yml:16` is `"0 2 * * 0"`, `weekly-doc-sweep.yml:21` is `"23 2 * * 0"`, `security-audit.yml:13` is `"0 6 * * 1"` and `codeql.yml:25` is `"0 5 * * 1"`. The orphan slot at Sunday 02:41 UTC is still clear of all actual cleanup times. | Say `cleanup-failed-branches.yml` runs at minute 17 every six hours (00:17, 06:17, 12:17 and 18:17 UTC), not at 02:17. |
