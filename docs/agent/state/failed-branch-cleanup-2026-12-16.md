@@ -11,26 +11,37 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `origin/main` `ea6e931f7fde2f4716599f0cc88b427c67dd8880`. No plan file or claim owns this job.
 - **Kim's decision.** Kim chose **option 2** from
   [`../findings/QUARANTINE_BRANCH_PILE_2026-12-16.md`](../findings/QUARANTINE_BRANCH_PILE_2026-12-16.md):
-  delete the merged `failed-*` branches only, keep the unique-work and merge-only branches, and
-  make the cleanup automatic. The owner-register row `decision-quarantine-branch-pile` was removed
-  from the open queue because the register keeps only unfinished work. The findings page keeps the
-  facts and now records the decision.
+  delete the merged `failed-*` branches only, keep the unique-work branches, and make the cleanup
+  automatic. On 2026-12-16 Kim refined the rule: delete a `failed-*` branch when all of its changes
+  are already on current `origin/main`, including a branch whose changes reached main in another
+  form (a patch-equivalent or merge-only branch whose `git cherry` shows no `+` line). Keep any
+  branch with a `+` line, any change not on main, any fetch or ref error, the two named branches,
+  and any branch inside the grace period. The owner-register row `decision-quarantine-branch-pile`
+  was removed from the open queue because the register keeps only unfinished work. The findings
+  page keeps the facts and records the decision and refinement.
 - **What changed.** `.github/workflows/cleanup-failed-branches.yml` now runs on a schedule
   (`17 */6 * * *`) and by manual dispatch, calling `scripts/cleanup-failed-branches.ts`. A branch is
-  deleted only after a fresh fetch proves its tip an ancestor of current `origin/main`
-  (`git merge-base --is-ancestor`) and `git cherry` shows zero unlanded patches, and it is older
-  than the grace period (default 24 hours). The two named branches
-  (`failed-1797174786868-2df7169`, `failed-1797425408934-022acf1`), every unique-work or merge-only
-  branch, every branch with any doubt, and every other prefix (`main`, `release`, `backup/*`,
-  `queue-*`) are kept. The rule pages that said never delete a `failed-*` branch now say delete only
-  a branch proved fully merged into current `origin/main`, and keep all others.
+  deleted only after a fresh fetch proves all its changes are already on current `origin/main`:
+  `git cherry origin/main <branch>` shows zero `+` lines (the branch may be an ancestor, a
+  patch-equivalent, or a merge-only branch whose content is on main), and the tip is older than
+  the grace period (default 24 hours). `git merge-base --is-ancestor` still records whether the tip
+  is an ancestor for the report. The two named branches
+  (`failed-1797174786868-2df7169`, `failed-1797425408934-022acf1`), every branch with a `+` line,
+  every branch with any fetch, ref, cherry or push error, and every other prefix (`main`,
+  `release`, `backup/*`, `queue-*`) are kept. The rule pages now say delete only when all changes
+  are on current `origin/main` (including patch-equivalent and merge-only), and keep on any doubt.
 - **Report.** Each real run prints a short summary (deleted, kept because unmerged, kept for another
   reason, listing the unmerged branches), writes it to the step summary, and updates ONE rolling
   GitHub issue labelled `failed-branch-cleanup` (marker `<!-- failed-branch-cleanup -->`) instead of
   opening a new issue each run. A dry run reports only and changes no branch or issue.
-- **Existing pile.** Nothing was deleted by hand in this job. The existing merged branches are left
-  to the cleanup workflow itself: a manual dispatch with `dry_run=false` runs the same script, or
-  the next scheduled run does.
+- **Existing pile.** On the first real dispatch (`workflow_dispatch`, `dry_run=false`,
+  `min_age_hours=0`, workflow run `49867469995`, 2026-12-16T18:06:46Z) the cleanup workflow deleted
+  294 merged `failed-*` branches and kept 72 unmerged ones, listed on issue #44. The two named
+  branches remained. Nothing was deleted by hand. The six merge-only branches from the findings
+  page stayed because the old rule kept every non-ancestor; after the refinement all six were
+  checked again: each still existed, none was an ancestor of `origin/main`, and each had zero `+`
+  lines in `git cherry`, so all their changes were already on `main`. The updated workflow deletes
+  them on its next real run.
 - **Files touched.** `scripts/cleanup-failed-branches.ts`,
   `src/domain/__tests__/cleanupFailedBranches.test.ts`,
   `.github/workflows/cleanup-failed-branches.yml`, `.github/workflows/nightly-upkeep.yml` (comment
@@ -43,8 +54,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `docs/WORKFLOW_DEPLOYMENT.md`, `.github/README.md`, `.github/WORKFLOWS_GUIDE.md` and the `bo` wire
   entry. No prompt, scorecard, deploy file, budget, ceiling, keep-off list, `AskKim/Pedigree` path or
   four working folder was touched.
-- **Next exact step.** Merge fresh `origin/main` before queueing; land through the Merge Train when
-  the newest `main` tip's checks are green, then let the cleanup workflow handle the existing pile.
+- **Next exact step.** Merge fresh `origin/main` before queueing and land through the Merge Train on
+  a green main. Then dispatch the cleanup workflow with `dry_run=false` so the workflow deletes the
+  six merge-only branches; no branch is deleted by hand.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -55,8 +67,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Added `scripts/cleanup-failed-branches.ts` with exported `cleanupFailedBranches()`,
   `formatCleanupReport()` and `summariseCleanup()`, following `scripts/merge-train.ts` structure.
   It lists only remote heads matching `failed-` with no slash, refreshes `origin/<base>` and each
-  branch before inspection, checks `git merge-base --is-ancestor <tip> origin/<base>` and
-  `git cherry origin/<base> origin/<branch>` (zero `+` lines), enforces `minAgeHours`, hard-keeps
+  branch before inspection, records `git merge-base --is-ancestor <tip> origin/<base>` for ancestry
+  in the report, and requires `git cherry origin/<base> origin/<branch>` to succeed with zero `+`
+  lines (all changes on current `origin/main`; the tip may be an ancestor, a patch-equivalent, or a
+  merge-only branch whose content is on main). It enforces `minAgeHours`, hard-keeps
   `PROTECTED_FAILED_BRANCHES`, deletes with `--force-with-lease` for the checked tip, and keeps on
   every fetch/ref/cherry/push error.
 - Changed `.github/workflows/cleanup-failed-branches.yml` to scheduled real cleanup plus manual
@@ -64,7 +78,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Reporting: `GITHUB_STEP_SUMMARY` plus one rolling issue `failed-branch-cleanup` with marker
   `<!-- failed-branch-cleanup -->`, edited in place when open.
 - Added tests `src/domain/__tests__/cleanupFailedBranches.test.ts` against temporary bare `origin`
-  repos: merged deleted, unmerged kept and listed, unique patch kept, merge-only kept, two named
+  repos: merged deleted, patch-equivalent/merge-only whose changes are all on main deleted,
+  merge-only with an unlanded line kept, unmerged kept and listed, unique patch kept, two named
   branches kept even when merged, dry run deletes nothing, grace period keeps, unreadable remote
   keeps all, other prefixes untouched.
 - Updated the old never-delete rule in `LANDING.md`, `START_FAST.md`,
@@ -75,9 +90,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   format); recorded Kim's option-2 decision in the findings page.
 - Added one `bo` wire entry and this state page with README rows.
 
-**Not done.** No branch was deleted, renamed or pruned by hand; no cleanup workflow was dispatched
-by this job before landing. No prompt, scorecard, deploy file, budget, ceiling, keep-off list,
-`AskKim/Pedigree` file or the four working folders changed.
+**Not done.** No branch was deleted, renamed or pruned by hand. The existing pile was cleaned only
+by the repository cleanup workflow (run `49867469995`). No prompt, scorecard, deploy file, budget,
+ceiling, keep-off list, `AskKim/Pedigree` file or the four working folders changed.
 
 **Checks.** Required checks on this branch tree: see the `bo` wire entry and the landing line for
 each result.

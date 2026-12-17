@@ -18,7 +18,7 @@
  * This screen must never write: it shows text that lives in the repository.
  */
 
-import { ArrowLeft, Info, Workflow, X } from 'lucide-react';
+import { ArrowLeft, ClipboardList, Info, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
   ADMIN_WORKFLOW_SECTIONS,
@@ -74,7 +74,7 @@ export function AdminWorkflowsScreen({ onBackToAdmin }: AdminWorkflowsScreenProp
       <header className={`${CARD_CLASS} flex flex-wrap items-start justify-between gap-3`}>
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2">
-            <Workflow className="h-5 w-5 shrink-0 text-[var(--workspace-sage)]" aria-hidden="true" />
+            <ClipboardList className="h-5 w-5 shrink-0 text-[var(--workspace-sage)]" aria-hidden="true" />
             <h1
               id="page-title"
               className="font-display text-xl font-bold text-[var(--workspace-ink)]"

@@ -5,7 +5,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SHARE_INBOX_NAME_HEADER, shareInboxKey } from '../../../domain/shareTargetInbox';
+import { SHARE_INBOX_NAME_HEADER, SHARE_INBOX_PREFIX, shareInboxKey } from '../../../domain/shareTargetInbox';
 import { SHARE_INTAKE_MESSAGE_TYPE } from '../../../domain/shareTargetIntake';
 import { logDiagnosticEvent } from '../../../storage/crashLogger';
 import {
@@ -326,6 +326,19 @@ describe('web file launch port', () => {
     );
   });
 
+  it('refuses a native payload when the host has no atob', () => {
+    vi.stubGlobal('atob', undefined);
+
+    expect(
+      readNativeIncomingFileBytes({
+        filename: 'herd.json',
+        mimeType: 'application/json',
+        source: 'share',
+        base64Data: 'aGk=',
+      })
+    ).toBeNull();
+  });
+
   it('records a payload that cannot be decoded instead of dropping it silently', async () => {
     logDiagnosticEventMock.mockClear();
 
@@ -431,6 +444,131 @@ describe('native incoming file size ceiling', () => {
     expect(
       deliverLaunchedWebFile(new File(['raw'], 'notes.unknown', { type: '' })).mimeType
     ).toBe('application/octet-stream');
+  });
+
+  it('names an unnamed inbox entry, skips a foreign key and skips a missing response', async () => {
+    const base = document.baseURI;
+    const unnamedKey = shareInboxKey(0, base);
+    const missingKey = shareInboxKey(1, base);
+    const foreignKey = 'https://example.test/not-a-share';
+    const deleted: string[] = [];
+    const fakeCache = {
+      keys: async () => [new Request(unnamedKey), new Request(foreignKey), new Request(missingKey)],
+      match: async (request: Request) =>
+        request.url === unnamedKey
+          ? new Response('{}', { headers: { 'content-type': 'application/json; charset=utf-8' } })
+          : undefined,
+      delete: async (request: Request) => {
+        deleted.push(request.url);
+        return true;
+      },
+    };
+    vi.stubGlobal('caches', { open: async () => fakeCache });
+
+    const files = await collectSharedTargetFiles();
+
+    expect(files).toHaveLength(1);
+    expect(files[0]?.name).toBe('shared-0');
+    expect(files[0]?.type).toBe('application/json');
+    expect(deleted).toEqual([unnamedKey]);
+  });
+
+  it('returns an empty list when the share inbox cannot open and when no caches exist', async () => {
+    vi.stubGlobal('caches', undefined);
+    expect(await collectSharedTargetFiles()).toEqual([]);
+
+    vi.stubGlobal('caches', {
+      open: async () => {
+        throw new Error('cache refused');
+      },
+    });
+    expect(await collectSharedTargetFiles()).toEqual([]);
+  });
+
+  it('installs a fresh launch consumer and logs a launched handle that cannot be read', async () => {
+    vi.resetModules();
+    logDiagnosticEventMock.mockClear();
+    const fresh = await import('../incomingFile');
+    window.launchQueue = {
+      setConsumer: (consumer: (params: { files?: FileSystemFileHandle[] }) => void) => {
+        consumer({
+          files: [
+            {
+              getFile: async () => {
+                throw new Error('handle revoked');
+              },
+            } as unknown as FileSystemFileHandle,
+          ],
+        });
+      },
+    };
+
+    expect(fresh.installWebFileLaunchConsumer()).toBe(true);
+    await vi.waitFor(() =>
+      expect(logDiagnosticEventMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          level: 'warn',
+          message: 'A launched file handle could not be read and was dropped',
+        })
+      )
+    );
+  });
+
+  it('hands an accepted notice\'s parked share to subscribers of the web channel', async () => {
+    const base = document.baseURI;
+    const key = shareInboxKey(0, base);
+    const fakeCache = {
+      keys: async () => [new Request(key)],
+      match: async () =>
+        new Response('{}', {
+          headers: {
+            'content-type': 'application/json',
+            [SHARE_INBOX_NAME_HEADER]: encodeURIComponent('parked herd.json'),
+          },
+        }),
+      delete: async () => true,
+    };
+    vi.stubGlobal('caches', { open: async () => fakeCache });
+    const listener = vi.fn();
+    const stop = webIncomingFilePort.subscribe(listener);
+    try {
+      expect(
+        applyShareIntakeNotice({
+          type: SHARE_INTAKE_MESSAGE_TYPE,
+          result: { status: 'accepted', fileCount: 1, totalBytes: 2, skippedCount: 0 },
+        })
+      ).toBe(true);
+      await vi.waitFor(() =>
+        expect(listener).toHaveBeenCalledWith(
+          expect.objectContaining({ filename: 'parked herd.json' })
+        )
+      );
+    } finally {
+      stop();
+    }
+  });
+
+  it('composes web and native channels in the default port and falls back to native bytes', async () => {
+    const listener = vi.fn();
+    const stop = defaultIncomingFilePort.subscribe(listener);
+    const envelope = {
+      filename: 'herd.json',
+      mimeType: 'application/json',
+      source: 'view' as const,
+      base64Data: 'aGk=',
+    };
+    expect(defaultIncomingFilePort.isSupported()).toBe(true);
+    expect(Array.from(defaultIncomingFilePort.readBytes(envelope) ?? [])).toEqual([104, 105]);
+
+    const nativeFile = await defaultIncomingFilePort.toFile(envelope);
+    expect(nativeFile?.name).toBe('herd.json');
+    expect(await nativeFile?.text()).toBe('hi');
+
+    const handoff = deliverLaunchedWebFile(new File(['{}'], 'launched.json', { type: 'application/json' }));
+    const launchedFile = await defaultIncomingFilePort.toFile(handoff);
+    expect(launchedFile?.name).toBe('launched.json');
+    expect(listener).toHaveBeenCalledWith(expect.objectContaining({ filename: 'launched.json' }));
+    stop();
   });
 
   it('returns the injected port and restores the default one on reset', () => {

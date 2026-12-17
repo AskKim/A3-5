@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # State — `failed-*` branch rescue (2026-12-16)
 
-**Last-Edited Timestamp:** 2026-12-16
+**Last-Edited Timestamp:** 2026-12-17
 
 ## PART 1 — FOR HUMANS
 
@@ -21,13 +21,21 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   live-preview proof (`029b00adab`) and the delete-restore whole-record finding (`eec61ea01`, via
   `a89c85ef7`) while this job ran; duplicate local rescues were dropped. This job deleted, renamed
   or pruned no branch and did not run the cleanup workflow.
-- **What is in flight.** The rescue branch was committed, checked and reported in the `bo` wire entry;
-  landing through the Merge Train is reported in the wire entry and the final reply.
-- **What waits on whom.** Keep the three `Needs a call` branches until someone decides whether the
-  shared breeding due-date check belongs in the current kindling dialog:
-  `failed-1797117143000-baf844964`, `failed-1797117374000-a75228519` and
-  `failed-1797117766000-a75228519`. The cleanup chat may delete branches marked `On main`, `Newly
-  landed` or `Obsolete` after a fresh `git cherry` check.
+- **What is in flight.** On 2026-12-17 the branch merged newest `origin/main` `33d4b5b29a`; every
+  conflict in `docs/README.md`, `docs/agent/README.md`, `docs/agent/team/wire/bo.md` and
+  `docs/agent/team/wire/INDEX.md` kept both sides, and the wire index was rebuilt with
+  `npm run wire:index`. The merged tree is checked and queued through the Merge Train; the landing
+  commit is reported in the `bo` wire entry and the final reply.
+- **What waits on whom.** The three `Needs a call` branches wait on Bo and Bea:
+  `failed-1797117143000-baf844964` adds one shared due-date check for every due date — smallest
+  question: should main adopt that shared due-date check?; `failed-1797117374000-a75228519` carries
+  the same check plus two scratch `out/` screenshots and a note that the kindling dialog stays open
+  and some fields could not be reached — smallest question: do you want the check, and is the open
+  dialog with unreachable fields a defect to fix?; `failed-1797117766000-a75228519` carries the same
+  check plus two plan lines recording the ultrasound due-date sentence at both widths — smallest
+  question: do you want the check, and should the ultrasound due-date sentence be recorded in the
+  walk plan? The cleanup chat may delete branches marked `On main`, `Newly landed` or `Obsolete`
+  after a fresh `git cherry` check.
 - **Files touched.** Findings page and this state page, `docs/README.md`, `docs/agent/README.md`,
   new `docs/agent/team/HANDS_OFF.md`, `scripts/verify-hands-off.ts`, `package.json`,
   `scripts/gates.json`, `scripts/README.md`, `.github/workflows/ci.yml`,
@@ -52,6 +60,9 @@ obsolete, 3 needs a call. Full one-line-per-branch table:
 in `a89c85ef7`, so the duplicate local commits were dropped. The branch changes docs, one gate
 script (`scripts/verify-hands-off.ts`), the gate list, CI, the decision row and the wire only.
 
-**Checks.** Required docs and code checks on this branch tree: see the `bo` wire entry for each
-result. No prompt, scorecard, deploy file, budget, ceiling, keep-off list, `AskKim/Pedigree` path or
-working folder changed; no branch deleted, renamed or pruned by this job.
+**Checks.** On the merged tree (merge of `origin/main` `33d4b5b29a` into this branch):
+`npx tsc --noEmit` exit 0; `verify:agent-doc-links`, `verify:agent-config`,
+`audit:docs -- --check`, `verify:gates`, `verify:wire`, `verify:wire-index`,
+`verify:knowledge-base`, `verify:decisions` and `verify:hands-off` PASS. No prompt, scorecard, deploy
+file, budget, ceiling, keep-off list, `AskKim/Pedigree` path or working folder changed; no branch
+deleted, renamed or pruned by this job.

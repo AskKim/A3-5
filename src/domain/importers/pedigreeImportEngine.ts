@@ -938,11 +938,7 @@ export function buildPedigreeImportPreview(
           isSampleRecordAnimal(match.animal)
         )
           ? [
-              `Nothing new will be added: all ${animalsById.size} ${
-                animalsById.size === 1
-                  ? 'animal in this file is'
-                  : 'animals in this file are'
-              } already in this workspace.`,
+              `No new animals will be added: all ${animalsById.size} animals in this file already match animals in this workspace.`,
             ]
           : []),
       ],

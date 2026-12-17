@@ -40,7 +40,7 @@
         "./src/app/*"
       ],
       "@app": [
-        "./src/app"
+        "./src/app/index.ts"
       ]
     },
     "allowImportingTsExtensions": true,
