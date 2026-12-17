@@ -202,7 +202,7 @@ by giving the browser a Share API that rejects with a permission error, as a rea
   `URL.createObjectURL` throwing `Download blocked by browser policy`.
 - **Source sweep:** every remaining keeper route and `role="alert"`/error state was read in `src/`
   for exact strings. Hidden modules and admin-door-only screens were skipped using `MODULE_STATUS`
-  in `src/app/moduleHiderIds.ts`, the same rule as `docs/agent/EMPTY_STATES_2026-12-14.md`.
+  in `src/app/moduleHiderIds.ts`, the same rule as `AskKim/buffy` `audits/EMPTY_STATES_2026-12-14.md`.
 - **Scope of the count:** refusal and failure messages a keeper can read (including blocking warning
   dialogs and the one failure that shows no message at all). Pure confirmations (`Delete "X"? This
   cannot be undone.`, `Close without saving?`, `Delete Clover for good?`), empty states, success

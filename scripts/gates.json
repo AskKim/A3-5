@@ -39,6 +39,7 @@
   "verify:silent-catches",
   "verify:merge-integrity",
   "verify:memory",
+  "verify:hands-off",
   "verify:wire",
   "verify:wire-index",
   "verify:ask",

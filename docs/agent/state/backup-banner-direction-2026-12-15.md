@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Branch:** `fix/backup-banner-direction-2026-12-15`, cut from fresh `origin/main` `981c54ea1` (2026-12-15).
 **Code commit:** `c64429509` (`fix(backup): stop sending the hub to the hub for the .ZIP button`).
 **Fresh main merged:** `19fa886ad` at merge `9116a7ce5`, then `15ddf3ece` at merge `e1c85de5f`; follow-up fixture commit `a9ab1db8c`; KB rebuild `0e94b33e4`.
-**Audit row:** C13 in `docs/agent/AUDIT_SWEEP_2026-12-14.md`.
+**Audit row:** C13 in `AskKim/buffy` `audits/AUDIT_SWEEP_2026-12-14.md`.
 
 ## PART 1 — FOR HUMANS
 
@@ -168,7 +168,7 @@ assignments and the `detailOnHub` read in the card.
 **Observed-only facts at fresh `origin/main`.** The audit row's old `Settings` sentence came from
 before `25880e461`; the fresh tip already carried the hub words in `detail`. The hub card in
 `HubBackupPanel.tsx:205` was still using `detail`. The `C13` row in
-`docs/agent/AUDIT_SWEEP_2026-12-14.md` is updated with these measurements.
+`AskKim/buffy` `audits/AUDIT_SWEEP_2026-12-14.md` is updated with these measurements.
 
 **Screenshots.** Full before/after image set is in
 `docs/agent/state/backup-banner-direction-2026-12-15/` and named on this page. The dev preview top

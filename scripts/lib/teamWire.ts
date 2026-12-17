@@ -227,7 +227,8 @@ function field(body: string, name: string): string {
 export function parseEntries(text: string, file: string): WireEntry[] {
   const entries: WireEntry[] = [];
   let fenced = false;
-  const lines = text.split('\n');
+  // Normalize CRLF so a Windows checkout (or a Windows editor) parses the same entries as LF.
+  const lines = text.replace(/\r\n/g, '\n').split('\n');
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
     if (FENCE.test(line)) {

@@ -1,6 +1,6 @@
 ## 02 — The front end
 
-The front end is one React page with twenty routes, a single store hook, a Tailwind design system and a
+The front end is one React page with twenty-five routes, a single store hook, a Tailwind design system and a
 deliberate offline/mobile posture. There is no router library: the route is a value in the store,
 mirrored into the URL as `?route=` and as a real path for the prerendered pages.
 
@@ -61,7 +61,7 @@ shortcut and deep link together, and the production build omits its screen modul
 and `development` are shell routes and have no module status. In practice `?route=crm` lands on the
 dashboard while `?route=herd` opens, and that is the allowlist, not a bug.
 
-**The screens.** `src/components/` holds 64 top-level screen/modal modules plus extracted presentational
+**The screens.** `src/components/` holds the top-level screen/modal modules plus extracted presentational
 folders. The grouping is:
 
 | Area | Screens and panels |
@@ -82,7 +82,7 @@ store to a `Pick` for that screen. `verify:facades` fails when a component impor
 directly instead of going through a facade.
 
 **The store.** `src/hooks/useWorkspaceStore.ts` is the one public state surface — a flat object of
-state plus actions with **205 frozen keys**, checked by `verify:contract` against
+state plus actions with **207 frozen keys**, checked by `verify:contract` against
 `src/hooks/__tests__/storeContract.keys.json` and documented in `docs/contracts/store-contract.md`.
 Its internals are 65 modules under `src/hooks/workspaceStore/`, split by concern rather
 than by feature: pure policy (`backupReminder`, `photoCacheBudget`, `speciesSelectors`), controllers
@@ -125,7 +125,7 @@ five routes whose screen has no heading of its own (`home`, `dashboard`, `herd`,
 `HumanAttentionRegisterPage` — uses the same id. The first-run setup page marks its heading with
 `data-getting-started-heading`, because the browser sweep finds it while Getting Started covers the
 app. `src/components/__tests__/routeTable.test.tsx` mounts the shell heading beside every one of the
-27 route views and fails on a second `<h1>`, on none, or on one without the id. The rule exists because
+25 route views and fails on a second `<h1>`, on none, or on one without the id. The rule exists because
 `useRouteChrome` moves focus to `main h1, #page-title` after a navigation: two headings give a
 screen-reader user two page titles, and none drops focus on `<main>`. The keyboard-shortcut footer
 stays, and it now renders on every route. It is shell chrome, not page content, and the six route

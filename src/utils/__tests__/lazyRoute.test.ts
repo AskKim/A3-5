@@ -4,8 +4,10 @@ import {
   configureLazyRouteDefaults,
   isRecoverableChunkError,
   loadWithSingleRetry,
+  resetFailedRouteChunksForTests,
   resetLazyRouteDefaults,
 } from '../lazyRoute';
+import { resetStaleShellForTests } from '../staleShell';
 
 describe('lazyRoute chunk loader', () => {
   it('resolves named screen exports into default component wrappers', async () => {
@@ -136,5 +138,60 @@ describe('lazyRoute chunk loader', () => {
     resetLazyRouteDefaults();
     await expect(loadWithSingleRetry(async () => ({}), 'Missing', 'Test', 0)).rejects.toThrow();
     expect(diag).not.toHaveBeenCalled();
+  });
+
+  it('waits the retry delay before the single retry', async () => {
+    resetStaleShellForTests();
+    resetFailedRouteChunksForTests();
+    const RecoveredScreen = () => null;
+    const loader = vi
+      .fn<() => Promise<Record<string, unknown>>>()
+      .mockRejectedValueOnce(new Error('Failed to fetch dynamically imported module'))
+      .mockResolvedValueOnce({ RecoveredScreen });
+
+    try {
+      const result = await loadWithSingleRetry(loader, 'RecoveredScreen', 'Recovered Screen', 1);
+
+      expect(result.default).toBe(RecoveredScreen);
+      expect(loader).toHaveBeenCalledTimes(2);
+    } finally {
+      resetStaleShellForTests();
+      resetFailedRouteChunksForTests();
+    }
+  });
+
+  it('refuses a reload without a window and still reloads when the update check rejects', async () => {
+    expect(attemptOneTimeChunkReload('Dashboard')).toBe(false);
+
+    const store = new Map<string, string>();
+    const reload = vi.fn();
+    vi.stubGlobal('window', {
+      location: { reload },
+      sessionStorage: {
+        getItem: (key: string) => store.get(key) ?? null,
+        setItem: (key: string, value: string) => {
+          store.set(key, value);
+        },
+        removeItem: (key: string) => {
+          store.delete(key);
+        },
+      },
+    });
+    vi.stubGlobal('navigator', { onLine: true });
+
+    try {
+      expect(
+        attemptOneTimeChunkReload('Settings', {
+          onBeforeReload: async () => {
+            throw new Error('update check failed');
+          },
+        })
+      ).toBe(true);
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(reload).toHaveBeenCalledTimes(1);
+    } finally {
+      resetLazyRouteDefaults();
+      vi.unstubAllGlobals();
+    }
   });
 });

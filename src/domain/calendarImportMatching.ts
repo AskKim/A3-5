@@ -52,10 +52,13 @@ export type CalendarImportRowStatus =
 /** The plain kind of skip, so a file with no pairings can say why each kind stayed behind. */
 export type CalendarImportSkipKind =
   | 'not-a-pairing'
+  | 'missing-title'
+  | 'unreadable-date'
   | 'species-not-settled'
   | 'two-species'
   | 'code-unassigned'
-  | 'animals-not-in-herd';
+  | 'animals-not-in-herd'
+  | 'unknown-parent';
 
 export interface CalendarImportRow {
   /** The calendar event's UID, or its index when the file carried none. */
@@ -86,6 +89,8 @@ export interface CalendarImportEventInput {
   summary: string;
   dateIso: string;
   allDay?: boolean;
+  /** Plain reason an entry cannot be read at all (a calendar entry with no title); it still gets a row. */
+  skipReason?: string;
 }
 
 /** The inclusive calendar-day window an import brings into the review. */
@@ -118,6 +123,45 @@ function parseIsoDateParts(dateIso: string): [number, number, number] | null {
   return [year, month, day];
 }
 
+/**
+ * The keeper's calendar day for an entry date.
+ *
+ * A plain `YYYY-MM-DD` is already a day. A floating date-time (`2026-12-03T09:00:00`) states local
+ * wall-clock time, so its written day is the keeper's day. A date-time with `Z` or an offset is a
+ * real instant, so it is read in the keeper's own timezone — the same local-day rule `todayDateIso`
+ * uses — before the day is taken. A breeding date is stored as `YYYY-MM-DD`, never a timestamp.
+ */
+export function calendarImportDayIso(dateIso: string): string {
+  const value = (dateIso || '').trim();
+  const match =
+    /^(\d{4}-\d{2}-\d{2})(?:T\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?)?$/.exec(value);
+  if (!match) return value;
+  const day = match[1];
+  const zone = match[2];
+  if (!zone) return day;
+  const instant = new Date(value);
+  if (Number.isNaN(instant.getTime())) return day;
+  const year = instant.getFullYear();
+  const month = String(instant.getMonth() + 1).padStart(2, '0');
+  const date = String(instant.getDate()).padStart(2, '0');
+  return `${year}-${month}-${date}`;
+}
+
+/** The plain reason an entry with an unreadable date stays skipped. */
+export const CALENDAR_IMPORT_UNREADABLE_DATE_REASON =
+  'This calendar entry has a date that could not be read, so there is nothing to save.';
+
+/**
+ * True when an entry carries a date value that is not a real calendar day (for example
+ * `2026-12-32`). An entry with no date at all is not unreadable here; it stays with the date
+ * window's left-out count.
+ */
+export function isCalendarImportDateUnreadable(dateIso: string): boolean {
+  const raw = (dateIso || '').trim();
+  if (!raw) return false;
+  return parseIsoDateParts(calendarImportDayIso(raw)) === null;
+}
+
 /** Moves an ISO calendar day by whole months, clamping the day to the target month. */
 export function shiftIsoDateByMonths(dateIso: string, months: number): string {
   const parts = parseIsoDateParts(dateIso);
@@ -145,31 +189,45 @@ export function calendarImportDateWindowPreset(
   };
 }
 
+/** Counts entries that carry a non-empty date that is not a real calendar day. */
+export function countCalendarImportEventsWithUnreadableDate(
+  events: readonly CalendarImportEventInput[]
+): number {
+  return events.filter((event) => isCalendarImportDateUnreadable(event.dateIso)).length;
+}
+
 /** True only for a valid dated entry inside both inclusive window edges. */
 export function isCalendarImportDateInWindow(
   dateIso: string,
   dateWindow: CalendarImportDateWindow
 ): boolean {
-  // Fetched Google entries and timed .ics events carry an ISO date-time; the window is by day.
-  const dayIso = /^(\d{4}-\d{2}-\d{2})(?:T|$)/.exec(dateIso)?.[1] ?? dateIso;
+  // Fetched Google entries and timed .ics events carry an ISO date-time; the window is by the
+  // keeper's calendar day, the same day the pairing will save.
+  const dayIso = calendarImportDayIso(dateIso);
   if (!parseIsoDateParts(dayIso)) return false;
   if (dateWindow.fromIso && dayIso < dateWindow.fromIso) return false;
   if (dateWindow.toIso && dayIso > dateWindow.toIso) return false;
   return true;
 }
 
-/** Counts the entries the window left out, including entries with no date. */
+/** Counts the entries the window left out, including entries with no date, never an unreadable date. */
 export function countCalendarImportEventsLeftOut(
   events: readonly CalendarImportEventInput[],
   dateWindow: CalendarImportDateWindow
 ): number {
-  return events.filter((event) => !isCalendarImportDateInWindow(event.dateIso, dateWindow)).length;
+  return events.filter(
+    (event) =>
+      !isCalendarImportDateUnreadable(event.dateIso) &&
+      !isCalendarImportDateInWindow(event.dateIso, dateWindow)
+  ).length;
 }
 
 export interface CalendarEventTitleParts {
   code: string;
   sireQuery: string;
   damQuery: string;
+  /** True when the title names each parent by role (`Dam - Bred (Sire)`), so order settings must not swap them. */
+  parentsInRoleOrder?: boolean;
 }
 
 const PAIRING_VERBS = /\b(?:bred|breed|bread|mated|covered|served|servicing)\b/i;
@@ -190,6 +248,38 @@ const PREFIXED_VERB = /^.+?\b(bred|breed|bread|mated|covered|served|servicing|du
 const PAREN_NOTE_VERB = /^\s*\([^)]*\b(bred|breed|bread|mated|covered|served|servicing|due)\b[^)]*\)\s*(.*)$/i;
 /** `Box` labels a pen or alarm in a keeper's calendar; it is never a species code or a pairing. */
 const BOX_LABEL = /^\s*box\b/i;
+/** `Bred - K768 (Cooper)` / `Due - K768 (Cooper)`: the verb first, then dam, with the sire in parentheses. */
+const LEADING_VERB_PAREN = /^\s*(bred|due)\b[\s\-–—:.]*(.+?)\s*\(\s*([^()]+?)\s*\)\s*$/i;
+/** `Paprika - Bred (T817)`, `T033 - Due (Jake)` or `Klindt doe bred (K711)`: dam first, sire in parentheses. */
+const PAREN_ROLE_PAIR = /^(.+?)\s*(?:[-–—:]\s*)?\b(bred|due)\b\s*\(\s*([^()]+?)\s*\)\s*$/i;
+const PAIR_SPLIT_ANY = /\s+[x×]\s+/i;
+
+/**
+ * Reads the parenthetical Bred/Due shapes Kim's calendar uses. The outer name is the dam and the
+ * parenthetical name is the sire, in every shape (`Dam - Bred (Sire)`, `Bred - Dam (Sire)`,
+ * `Dam bred (Sire)`). The roles are fixed by the shape, so they are returned explicitly.
+ */
+function parseParentheticalPairing(
+  text: string
+): { verb: string; sireQuery: string; damQuery: string } | null {
+  if (BOX_LABEL.test(text)) return null;
+  const verbFirst = LEADING_VERB_PAREN.exec(text);
+  if (verbFirst) {
+    const damQuery = verbFirst[2].trim();
+    const sireQuery = verbFirst[3].trim();
+    // `Bred - A x B (note)` is not the parenthetical shape.
+    if (!damQuery || !sireQuery || PAIR_SPLIT_ANY.test(damQuery)) return null;
+    return { verb: verbFirst[1], sireQuery, damQuery };
+  }
+  const rolePair = PAREN_ROLE_PAIR.exec(text);
+  if (rolePair) {
+    const damQuery = rolePair[1].trim();
+    const sireQuery = rolePair[3].trim();
+    if (!damQuery || !sireQuery) return null;
+    return { verb: rolePair[2], sireQuery, damQuery };
+  }
+  return null;
+}
 
 /**
  * The pairing verb and the text after it when a title opens with a verb, with a date or short note
@@ -278,6 +368,16 @@ export function parseCalendarEventTitle(
 
   if (BOX_LABEL.test(text)) return null;
 
+  const parenPair = parseParentheticalPairing(text);
+  if (parenPair) {
+    return {
+      code: '',
+      sireQuery: parenPair.sireQuery,
+      damQuery: parenPair.damQuery,
+      parentsInRoleOrder: true,
+    };
+  }
+
   const leading = LEADING_VERB.exec(text);
   if (leading) {
     const pair = splitPairing(leading[2], true);
@@ -305,6 +405,8 @@ export function parseCalendarEventTitle(
 export function calendarTitleDateKind(summary: string): 'bred' | 'due' {
   const text = summary.trim();
   if (/^due\b/i.test(text)) return 'due';
+  const parenPair = parseParentheticalPairing(text);
+  if (parenPair) return parenPair.verb.toLowerCase() === 'due' ? 'due' : 'bred';
   const opening = unprefixedVerb(text);
   if (opening) return opening.verb.toLowerCase() === 'due' ? 'due' : 'bred';
   const afterCode = CODE_PREFIX.exec(text)?.[2] ?? '';
@@ -421,26 +523,50 @@ function findSuggestion(
 function resolveOrder(
   first: Animal | null,
   second: Animal | null,
-  order: CalendarImportSettings['pairOrder']
-): { sire: Animal | null; dam: Animal | null; swappedBySex: boolean } {
-  if (order === 'dam-first') return { sire: second, dam: first, swappedBySex: false };
-  if (order === 'sire-first') return { sire: first, dam: second, swappedBySex: false };
+  order: CalendarImportSettings['pairOrder'],
+  unsettledOrder: 'sire-first' | 'dam-first' = 'sire-first'
+): {
+  sire: Animal | null;
+  dam: Animal | null;
+  swappedBySex: boolean;
+  sireSide: 'first' | 'second';
+  damSide: 'first' | 'second';
+} {
+  if (order === 'dam-first') {
+    return { sire: second, dam: first, swappedBySex: false, sireSide: 'second', damSide: 'first' };
+  }
+  if (order === 'sire-first') {
+    return { sire: first, dam: second, swappedBySex: false, sireSide: 'first', damSide: 'second' };
+  }
 
   // "Either": the recorded sexes are the tie-breaker, and only when exactly one reading fits.
   if (first && second) {
     const writtenStrict = first.sex === 'Male' && second.sex === 'Female';
     const swappedStrict = second.sex === 'Male' && first.sex === 'Female';
-    if (swappedStrict && !writtenStrict) return { sire: second, dam: first, swappedBySex: true };
-    if (writtenStrict) return { sire: first, dam: second, swappedBySex: false };
+    if (swappedStrict && !writtenStrict) {
+      return { sire: second, dam: first, swappedBySex: true, sireSide: 'second', damSide: 'first' };
+    }
+    if (writtenStrict) {
+      return { sire: first, dam: second, swappedBySex: false, sireSide: 'first', damSide: 'second' };
+    }
   }
   // With only one animal resolved, a male belongs on the sire side and a female on the dam side.
   if (first && !second && first.sex === 'Female') {
-    return { sire: null, dam: first, swappedBySex: true };
+    return { sire: null, dam: first, swappedBySex: true, sireSide: 'second', damSide: 'first' };
   }
   if (!first && second && second.sex === 'Male') {
-    return { sire: second, dam: null, swappedBySex: true };
+    return { sire: second, dam: null, swappedBySex: true, sireSide: 'second', damSide: 'first' };
   }
-  return { sire: first, dam: second, swappedBySex: false };
+  if (first && !second && first.sex === 'Male') {
+    return { sire: first, dam: null, swappedBySex: false, sireSide: 'first', damSide: 'second' };
+  }
+  if (!first && second && second.sex === 'Female') {
+    return { sire: null, dam: second, swappedBySex: false, sireSide: 'first', damSide: 'second' };
+  }
+  if (unsettledOrder === 'dam-first') {
+    return { sire: second, dam: first, swappedBySex: false, sireSide: 'second', damSide: 'first' };
+  }
+  return { sire: first, dam: second, swappedBySex: false, sireSide: 'first', damSide: 'second' };
 }
 
 /**
@@ -473,13 +599,19 @@ export function matchCalendarEvents(params: {
   const rows: CalendarImportRow[] = [];
 
   params.events.forEach((event, index) => {
-    if (params.dateWindow && !isCalendarImportDateInWindow(event.dateIso, params.dateWindow)) {
+    const dayIso = calendarImportDayIso(event.dateIso);
+    const dateUnreadable = isCalendarImportDateUnreadable(event.dateIso);
+    if (
+      !dateUnreadable &&
+      params.dateWindow &&
+      !isCalendarImportDateInWindow(dayIso, params.dateWindow)
+    ) {
       return;
     }
     const base: CalendarImportRow = {
       eventId: event.eventId || `event-${index}`,
       summary: event.summary,
-      dateIso: event.dateIso,
+      dateIso: dayIso,
       dateKind: calendarTitleDateKind(event.summary),
       allDay: Boolean(event.allDay),
       speciesCode: '',
@@ -494,6 +626,26 @@ export function matchCalendarEvents(params: {
       status: 'unparsed',
       note: '',
     };
+
+    if (dateUnreadable) {
+      rows.push({
+        ...base,
+        status: 'unparsed',
+        skipKind: 'unreadable-date',
+        note: CALENDAR_IMPORT_UNREADABLE_DATE_REASON,
+      });
+      return;
+    }
+
+    if (event.skipReason) {
+      rows.push({
+        ...base,
+        status: 'unparsed',
+        skipKind: 'missing-title',
+        note: event.skipReason,
+      });
+      return;
+    }
 
     // The first word may be the verb rather than a code — `Bred - Daisy x Buck` is how a keeper's own
     // calendar reads. A recognised code, when the title has one, still decides the species.
@@ -531,67 +683,77 @@ export function matchCalendarEvents(params: {
         return;
       }
     } else {
-      // CAL-UNPREFIXED-1: with no prefix, settle the species from the animals themselves. Both
-      // names must match the herd and agree on one species; a name that matches nothing, or a pair
-      // that reaches two species, stays skipped with a reason the keeper can read.
+      // CAL-UNPREFIXED-1: with no prefix, settle the species from the animals themselves. When one
+      // name matches the herd and the other is missing, the matched side still settles the species
+      // so the keeper can create the missing animal. Only an unknown pair with no fallback picker
+      // stays skipped, and a pair that reaches two species is reported plainly.
       const sireSpecies = Array.from(
         findMatchesBySpecies(params.animals, herdSpecies, sireKey, settings.identifierField).keys()
       );
       const damSpecies = Array.from(
         findMatchesBySpecies(params.animals, herdSpecies, damKey, settings.identifierField).keys()
       );
-      if (sireSpecies.length === 1 && damSpecies.length === 1 && sireSpecies[0] === damSpecies[0]) {
-        speciesName = sireSpecies[0];
+      const sireMultiple = sireSpecies.length > 1;
+      const damMultiple = damSpecies.length > 1;
+      const allSpecies = new Set([...sireSpecies, ...damSpecies]);
+      if (sireMultiple || damMultiple || allSpecies.size > 1) {
+        const note =
+          sireMultiple || damMultiple
+            ? `"${sireMultiple ? parts.sireQuery : parts.damQuery}" matches animals in more than one species (${(
+                sireMultiple ? sireSpecies : damSpecies
+              ).join(', ')}), so the species cannot be read from the title. Add a species code at the start.`
+            : `"${parts.sireQuery}" matches ${sireSpecies[0]} and "${parts.damQuery}" matches ${damSpecies[0]}, so the species cannot be read from the title. Add a species code at the start.`;
+        rows.push({
+          ...base,
+          sireQuery: parts.sireQuery,
+          damQuery: parts.damQuery,
+          status: 'species-unknown',
+          skipKind: 'two-species',
+          note,
+        });
+        return;
+      }
+      if (allSpecies.size === 1) {
+        speciesName = [...allSpecies][0];
+      } else if (fallbackSpecies) {
+        // Only the explicit old picker can supply a species when neither name is in the herd.
+        speciesName = fallbackSpecies;
       } else {
-        const sireMultiple = sireSpecies.length > 1;
-        const damMultiple = damSpecies.length > 1;
-        const differentSpecies =
-          sireSpecies.length === 1 && damSpecies.length === 1 && sireSpecies[0] !== damSpecies[0];
-        if (sireMultiple || damMultiple || differentSpecies) {
-          const note =
-            sireMultiple || damMultiple
-              ? `"${sireMultiple ? parts.sireQuery : parts.damQuery}" matches animals in more than one species (${(
-                  sireMultiple ? sireSpecies : damSpecies
-                ).join(', ')}), so the species cannot be read from the title. Add a species code at the start.`
-              : `"${parts.sireQuery}" matches ${sireSpecies[0]} and "${parts.damQuery}" matches ${damSpecies[0]}, so the species cannot be read from the title. Add a species code at the start.`;
-          rows.push({
-            ...base,
-            sireQuery: parts.sireQuery,
-            damQuery: parts.damQuery,
-            status: 'species-unknown',
-            skipKind: 'two-species',
-            note,
-          });
-          return;
-        }
-        // Only the explicit old picker can supply a species when a name is missing from the herd;
-        // without it the row stays skipped rather than guessed at.
-        if (fallbackSpecies) {
-          speciesName = fallbackSpecies;
-        } else {
-          const missingNames: string[] = [];
-          if (sireSpecies.length === 0) missingNames.push(`"${parts.sireQuery}"`);
-          if (damSpecies.length === 0) missingNames.push(`"${parts.damQuery}"`);
-          const note =
-            missingNames.length >= 2
-              ? `Neither ${missingNames[0]} nor ${missingNames[1]} matches an animal in your herd, so the species cannot be read from the title. Add a species code at the start.`
-              : `${missingNames[0]} matches no animal in your herd, so the species cannot be read from the title. Add a species code at the start.`;
-          rows.push({
-            ...base,
-            sireQuery: parts.sireQuery,
-            damQuery: parts.damQuery,
-            status: 'species-unknown',
-            skipKind: 'species-not-settled',
-            note,
-          });
-          return;
-        }
+        const missingNames: string[] = [];
+        if (sireSpecies.length === 0) missingNames.push(`"${parts.sireQuery}"`);
+        if (damSpecies.length === 0) missingNames.push(`"${parts.damQuery}"`);
+        const note =
+          missingNames.length >= 2
+            ? `Neither ${missingNames[0]} nor ${missingNames[1]} matches an animal in your herd, so the species cannot be read from the title. Add a species code at the start.`
+            : `${missingNames[0]} matches no animal in your herd, so the species cannot be read from the title. Add a species code at the start.`;
+        rows.push({
+          ...base,
+          sireQuery: parts.sireQuery,
+          damQuery: parts.damQuery,
+          status: 'species-unknown',
+          skipKind: 'species-not-settled',
+          note,
+        });
+        return;
       }
     }
 
     const first = findExact(params.animals, speciesName, sireKey, settings.identifierField);
     const second = findExact(params.animals, speciesName, damKey, settings.identifierField);
-    const { sire, dam, swappedBySex } = resolveOrder(first, second, settings.pairOrder);
+    const roleFixed = Boolean(parts.parentsInRoleOrder);
+    const orderForPair = roleFixed ? 'sire-first' : settings.pairOrder;
+    // Kim's unprefixed `Bred - Dam x Sire` lines write the dam first. When neither animal is known
+    // and the keeper left the setting on "Either", keep her written order rather than guessing sire-first.
+    const unsettledOrder = !parts.code && !roleFixed ? 'dam-first' : 'sire-first';
+    const { sire, dam, swappedBySex, sireSide, damSide } = resolveOrder(
+      first,
+      second,
+      orderForPair,
+      unsettledOrder
+    );
+    const sireQuery = sireSide === 'first' ? parts.sireQuery : parts.damQuery;
+    const damQuery = damSide === 'first' ? parts.sireQuery : parts.damQuery;
+    const unknownParent = /\?/.test(parts.sireQuery) || /\?/.test(parts.damQuery);
 
     const sireSuggestion = sire
       ? ''
@@ -605,8 +767,8 @@ export function matchCalendarEvents(params: {
         ...base,
         speciesCode: parts.code,
         speciesName,
-        sireQuery: parts.sireQuery,
-        damQuery: parts.damQuery,
+        sireQuery,
+        damQuery,
         sireId: sire.id,
         damId: dam.id,
         sexResolvedOrder: swappedBySex,
@@ -617,22 +779,24 @@ export function matchCalendarEvents(params: {
     }
 
     const missing: string[] = [];
-    if (!sire) missing.push(`sire "${parts.sireQuery}"`);
-    if (!dam) missing.push(`dam "${parts.damQuery}"`);
+    if (!sire) missing.push(`sire "${sireQuery}"`);
+    if (!dam) missing.push(`dam "${damQuery}"`);
     rows.push({
       ...base,
       speciesCode: parts.code,
       speciesName,
-      sireQuery: parts.sireQuery,
-      damQuery: parts.damQuery,
+      sireQuery,
+      damQuery,
       sireId: sire?.id || '',
       damId: dam?.id || '',
       sireSuggestionId: sireSuggestion,
       damSuggestionId: damSuggestion,
       sexResolvedOrder: swappedBySex,
       status: 'animal-unmatched',
-      skipKind: 'animals-not-in-herd',
-      note: `No ${speciesName} animal matches ${missing.join(' and ')}.`,
+      skipKind: unknownParent ? 'unknown-parent' : 'animals-not-in-herd',
+      note: unknownParent
+        ? `No ${speciesName} animal matches ${missing.join(' and ')}. The title names an unknown parent (?), so it stays skipped until you choose the real animal.`
+        : `No ${speciesName} animal matches ${missing.join(' and ')}.`,
     });
   });
 

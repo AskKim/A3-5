@@ -1,3 +1,9 @@
+# Keep every text file checked out with LF, on Windows too. Several gates compare exact bytes or
+# hashes and read line-based Markdown (MODULES.md, KNOWLEDGE_BASE.md, generated rule carriers,
+# REMAINING_WORK.md, vendored payload hashes, the store contract snapshot and the team wire/ask
+# files); a CRLF checkout fails them on windows-latest.
+* text=auto eol=lf
+
 # Rendered files: their whole content is a render of a registry or of src/. A conflict here is not a
 # decision, so keep the local copy and let .githooks/post-merge (scripts/post-git-merge.sh) rebuild it
 # from the merged sources. `scripts/install-git-hooks.mjs` (npm prepare) defines the driver; without it

@@ -86,6 +86,6 @@ plan is open.
   - 1280 × 900: [`u5-1280-hub-empty.png`](./unreachable-u5-2026-12-15/u5-1280-hub-empty.png),
     [`u5-1280-activation.png`](./unreachable-u5-2026-12-15/u5-1280-activation.png),
     [`u5-1280-hub-seeded.png`](./unreachable-u5-2026-12-15/u5-1280-hub-seeded.png).
-- Report correction in this run: `docs/agent/reports/AUDIT_BUILD_SCREENS.md` item 3 now says the
+- Report correction in this run: `AskKim/buffy` `audits/AUDIT_BUILD_SCREENS.md` item 3 now says the
   sweep's reach into the Notebook is written down by U6 (`scripts/fixtures/reflow-seed.json` sets
   `enableJudgeNotebook: true`), instead of calling it unwritten.

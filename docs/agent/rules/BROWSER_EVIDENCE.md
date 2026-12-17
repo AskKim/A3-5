@@ -4,9 +4,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # Browser evidence: the rootless setup, the screen recipe and the observed click-through run
 
 **Merged page.** Three pages became this one: `BROWSER_GATES_ROOTLESS.md`,
-`BROWSER_SCREEN_CHECKS.md` and `CLICK_THROUGH_EVIDENCE.md`. Nothing was summarised away: each part is
-its source page word for word, with its headings moved two levels down and its dates and commands as
-written. The sources were kept until the move to `docs/archive/` and are archived, not deleted.
+`BROWSER_SCREEN_CHECKS.md` and `CLICK_THROUGH_EVIDENCE.md`. Nothing was summarised away: each part was
+its source page word for word when merged, with its headings moved two levels down and its dates and
+commands as written. The sources moved to `AskKim/buffy` under `archive/agent/` and are archived,
+not deleted. **Fresh-eyes fixes (2026-12-17):** ten breaks from the 2026-12-16 fresh-eyes read are
+corrected in place below; the archive keeps the original wording, and script gaps are marked where
+wording alone cannot fix the behaviour.
 
 ## PART 1 — FOR HUMANS
 
@@ -14,14 +17,15 @@ Two browser checks drive a real browser over the built app: the layout check
 (`npm run verify:reflow-browser`) and the journey check (`npm run verify:click-through`).
 
 On a shared cloud machine the browser or the system libraries it needs are often missing, and the usual
-fix needs administrator rights. `sh scripts/setup-browser-libs.sh` puts both in your home folder.
+fix needs administrator rights. `npx playwright install chromium` puts the browser in your home folder,
+and `sh scripts/setup-browser-libs.sh` puts the system libraries and font config there.
 
 The chat browser needs different care: one tab, seeded once, then a fresh copy of the build.
 
 Three real journeys were driven in a real browser on 2026-12-02 — first run, add a rabbit, edit it. All
 three passed.
 
-A missing browser is never a pass: the check prints `BLOCKED` and the release gate fails.
+A missing browser is never a pass: with `CI` unset the check prints `BLOCKED` and exits `2`; under `CI` it prints `FAIL` and exits `1`. Either way the release gate fails.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -60,9 +64,9 @@ They differ on how the browser's system libraries are obtained, and both reading
 
 <a id="part-1"></a>
 
-## Part 1 — docs/archive/agent/BROWSER_GATES_ROOTLESS.md
+## Part 1 — AskKim/buffy archive/agent/BROWSER_GATES_ROOTLESS.md
 
-Source page kept word for word below (measured here on 2026-12-12). Headings sit two levels down so this page has one
+Source page kept below (measured here on 2026-12-12), corrected in place on 2026-12-17; the archive keeps the original. Headings sit two levels down so this page has one
 outline.
 
 ### Running the browser gates on a rootless host
@@ -72,9 +76,9 @@ outline.
 The layout check (`npm run verify:reflow-browser`) and the journey check (`npm run verify:click-through`)
 drive a real browser over the built app. On a shared cloud machine the browser is usually missing and so
 are the system libraries it needs, and the usual fix needs administrator rights. This page is the setup.
-It downloads the browser and those libraries into your home folder, writes a small font config, and then
-the check runs with no extra variables. It changes nothing outside your home folder and nothing in the
-app.
+The first command installs the browser; the script unpacks the system libraries into your home folder and
+writes a small font config, so the check then runs with no extra variables. It changes nothing outside
+your home folder and nothing in the app.
 
 Run it once per machine:
 
@@ -85,7 +89,7 @@ npm run build                       # the check reads dist/
 npm run verify:reflow-browser
 ```
 
-A `BLOCKED` line is never a pass. Install the browser first, then run the script, then confirm the check
+A `BLOCKED` line (or a CI `FAIL`) is never a pass. Install the browser first, then run the script, then confirm the check
 prints a measured `PASS` with a count above zero.
 
 #### PART 2 — FOR AI / DEVELOPERS
@@ -117,11 +121,16 @@ and memo at 400%. The font folders and a writable cachedir in the user config ar
 
 **Measured here on 2026-12-12**, with no `LD_LIBRARY_PATH`, no `FONTCONFIG_FILE` and no `XDG_CACHE_HOME`
 exported: `PASS — 10 link-openable route(s) x 3 viewport(s) plus 7 in-app route(s) x 4 widths = 58
-rendered measurements`, and no retry. The widths are 320x512 @2x, 360x640 @2x (the narrowest width of the
-360px–639px phone band), 640x512 @2x, and 390x844 @2x for the screens a link cannot open. Three
-deep-linkable names are hidden modules this build does not ship (`economics`, `reports`, `journal`) and
-five more screens stay unmeasured for the same reason (`feed`, `crm`, `judge`, `calendar`, `genetics`);
-the pass line names each one. That is the module switch working, not a missing door.
+rendered measurements`, and that build made no retry. The widths are 320x512 @2x, 360x640 @2x (the
+narrowest width of the 360px–639px phone band), 640x512 @2x, and 390x844 @2x for the screens a link
+cannot open. That was the 2026-12-12 reading: three deep-linkable names were hidden modules that build
+did not ship (`economics`, `reports`, `journal`) and five more screens stayed unmeasured for the same
+reason (`feed`, `crm`, `judge`, `calendar`, `genetics`). Today `MODULE_STATUS` in
+`src/app/moduleHiderIds.ts` has 28 hidden ids; six deep-linkable names are hidden
+(`growth`, `shows`, `e-legs`, `economics`, `reports`, `journal`), other in-app screens whose module is
+hidden or limited stay unmeasured for the same reason, and the current gate retries a failed link route
+or in-app door once. The pass line names each one. That is the module switch working, not a missing
+door.
 
 To measure a hidden screen without shipping it, run the same gate against the audit build and turn the
 module on only inside the test browser:
@@ -139,9 +148,9 @@ the pass line then opens with `PASS (AUDIT BUILD — hidden modules on, not the 
 
 <a id="part-2"></a>
 
-## Part 2 — docs/archive/agent/BROWSER_SCREEN_CHECKS.md
+## Part 2 — AskKim/buffy archive/agent/BROWSER_SCREEN_CHECKS.md
 
-Source page kept word for word below (symptoms seen and recipe measured on 2026-12-12). Headings sit two levels down so this page has one
+Source page kept below (symptoms seen and recipe measured on 2026-12-12), corrected in place on 2026-12-17; the archive keeps the original. Headings sit two levels down so this page has one
 outline.
 
 ### Driving a real screen in the chat browser
@@ -176,13 +185,13 @@ Then, only when the page shows Getting Started:
 - `Continue`, `Continue`, then check `input[name="getting-started-mode"][value="sample"]` and press
   `Finish setup`. That loads the sample herd: 11 active rabbit records, `NZR-201` is
   "Copper Creek Firestorm".
-- Seeding twice doubles the herd. Seed only when `#page-title` reads "Welcome to the Free Pedigree
+- Seeding twice doubles the herd. Seed only when `#page-title` reads "Welcome to The Free Pedigree
   Project".
 - Keep the tab. Closing it or opening a second context loses the herd and the service worker state.
 
-###### The build's base path is not `/`
+###### Read the build's base path from `index.html`
 
-`dist/index.html` loads the entry script and `/boot/guard.js` under a base path (`/A3-5/assets/index-x.js` for this repo). Read that base from `index.html`, serve the copy under it and open `<base>/herd/`. A wrong base looks exactly like a dead app: every asset answers 404, `div.pedigree-static-intro` stays on screen and `#page-title` never appears — which is also why other chats saw `Not found` pages.
+Local `npm run build` uses base `/`, so `dist/index.html` loads `/assets/index-x.js` and `/boot/guard.js`; subpath builds pass `--base` (for example `/A3-5/assets/index-x.js`). Read that base from `index.html`, and when it is not `/`, serve the copy under it and open `<base>/herd/`. A wrong base looks exactly like a dead app: every asset answers 404, `div.pedigree-static-intro` stays on screen and `#page-title` never appears — which is also why other chats saw `Not found` pages.
 
 #### 2. Serve the build you just measured, from a fresh folder
 
@@ -195,6 +204,8 @@ npm run build
 rm -rf /tmp/serve && cp -a dist /tmp/serve
 python3 -m http.server 3008 --directory /tmp/serve --bind 0.0.0.0 &
 ```
+
+The server above serves `/tmp/serve` at `/`; if the build's base is a subpath, put the files under that path or use a server that strips the prefix.
 
 The Cloud browser reaches one origin only: the chat's preview hostname that `preview` opens, on the
 port the sandbox reports. It refuses `http://localhost:<port>`.
@@ -209,17 +220,18 @@ refuses a host it was not told about with a 403, which the tunnel turns into a p
 
 ```bash
 HOST=pv-<chat>.freebuff.site
-curl -s -H "Host: $HOST" -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3008/herd/   # 200
+BASE=/   # or the subpath read from the build's index.html, e.g. /A3-5/
+curl -s -H "Host: $HOST" -o /dev/null -w '%{http_code}\n' "http://127.0.0.1:3008${BASE}herd/"   # 200
 ```
 
-Start the dev server with both variables, or the 403 returns:
+Start the dev server with the named host, or the 403 returns:
 
 ```bash
-PREVIEW_ALLOWED_HOSTS="*" __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS="$HOST" \
+PREVIEW_ALLOWED_HOSTS="$HOST" \
   npx vite --host 0.0.0.0 --port 3008
 ```
 
-`PREVIEW_ALLOWED_HOSTS` alone is enough for `vite preview`, not for `vite dev`.
+`PREVIEW_ALLOWED_HOSTS` is read by both `vite dev` and `vite preview` and takes named hosts only; `"*"` is not a wildcard, because `previewAllowedHosts()` keeps it as the literal hostname `"*"` and any other host still gets a 403.
 
 ##### 3a. Drive the tab the panel opened, never a fresh URL
 
@@ -247,7 +259,7 @@ await page.evaluate(async () => {
 If the page runs an older entry chunk, every later measurement is about a different app.
 
 ```bash
-node scripts/check-bundle-hash.mjs            # prints the sha256 prefix of /tmp/serve's entry chunk
+node scripts/check-bundle-hash.mjs /tmp/serve # prints the sha256 prefix of /tmp/serve's entry chunk
 ```
 
 ```js
@@ -271,16 +283,21 @@ and compare again before you measure.
   It blocks every click until it is answered. Press **"Confirm Reload Sample Data"** (or "Start Over
   with an Empty Workspace") before measuring.
 - A dialog can refuse to save and say why in its own text. Read the dialog body before calling it a
-  hang: "Update Kindling" needs `Actual Kindling Date` (`input[id$="-out-birth"]`) or
-  `Save Outcome` silently does nothing.
+  hang: "Update Kindling" needs `Actual Kindling Date` (`input[id$="-out-birth"]`); without it
+  `Save Outcome` keeps the dialog open and shows `Pick the actual kindling date before saving.`
 - In the edit dialog, some fields live in a collapsed section: the element is in the DOM, is not
-  visible, and `fill()` waits until it times out — this is the "fill hangs" report. Press the section
-  heading first, then fill `input[id$="-cage"]`, `input[id$="-gc"]`, `input[id$="-name"]`.
+  visible, and `fill()` waits until it times out — this is the "fill hangs" report. Press the
+  `More details (optional)` summary that holds the field first, then fill the field inside (for example
+  `input[id$="-owner"]` or `input[id$="-reg"]`); the Animal Name field `input[id$="-name"]` stays open.
+  The cage field `input[id$="-cage"]` is hidden with Cages and `input[id$="-gc"]` is hidden with Shows
+  in the current build (`cages: 'hidden'`, `shows: 'hidden'` in `src/app/moduleHiderIds.ts`), so neither
+  exists on the shipping build; they appear only when those modules are on.
 - The dialog's own controls: `Save Rabbit`, `Cancel`, `Close modal`.
 
 ##### 7. The working end-to-end check
 
-Seen on 2026-12-12 at 1280x800, 390x844 and 360x640, all three green:
+Seen on 2026-12-12 at 1280x800, 390x844 and 360x640 with the cage field, all three green while Cages
+still shipped:
 
 ```
 open /herd/ → click the "Copper Creek Firestorm" row → press "Edit" → fill the cage field → press
@@ -289,11 +306,27 @@ open /herd/ → click the "Copper Creek Firestorm" row → press "Edit" → fill
 
 Result: `saved: true` at all three widths, `[role="dialog"]` count back to 0.
 
+Cages and Shows are hidden in the current shipping build, so the check now uses a field that ships:
+
+```
+open /herd/ → click the "Copper Creek Firestorm" row → press "Edit" → fill `input[id$="-name"]` →
+press "Save Rabbit" → the dialog closes and the animal page shows the new name
+```
+
+**Script gap.** `scripts/screens-walk.mjs` `herd-edit` still fills `input[id$="-cage"]` and times out on
+the shipping build; the script needs a field that still ships before `herd-edit` can pass.
+
 ##### 7a. Run it as one command
 
-`npm run screens:walk -- [--port 3008] [--checks herd-edit,kindling,second-litter,certificate]` serves a fresh copy of
+`npm run screens:walk -- [--port 3008] [--checks all]` serves a fresh copy of
 `dist/`, checks the bundle hash, clears the worker and its caches, dismisses the two offers, then prints
-`PASS` or `FAIL` for `herd-edit`, `kindling-save` and `certificate-download` with the words it saw.
+`PASS` or `FAIL` with the words it saw. The eight check flags are `herd-edit`, `kindling`,
+`second-litter`, `certificate`, `setup-empty`, `setup-sample`, `setup-import` and `wiped-recovery`; the
+printed records are `herd-edit`, `kindling-save`, `second-litter`, `certificate-download`,
+`setup-empty`, `setup-sample`, `setup-import` and `wiped-recovery`, plus `bundle-hash`. Pass flags, not
+printed record names: `--checks kindling-save` matches no check, and a run that matches no check can end
+with `PASS — every screen check ran` with zero results (**script gap**). Default `all` runs every check.
+The `herd-edit` record still times out on the shipping build (**script gap** above).
 It needs `npm run build`, Playwright's Chromium (`npx playwright install chromium`, then
 `sh scripts/setup-browser-libs.sh` on a rootless host) and a free port; it drives `127.0.0.1:<port>`
 itself, so the tunnel and its ticket are not in the path. It is not a gate, and it does not cover a
@@ -319,9 +352,9 @@ screen check. Both are useful; only the first answers "does the owner see it".
 
 <a id="part-3"></a>
 
-## Part 3 — docs/archive/agent/CLICK_THROUGH_EVIDENCE.md
+## Part 3 — AskKim/buffy archive/agent/CLICK_THROUGH_EVIDENCE.md
 
-Source page kept word for word below (run observed 2026-12-02, re-observed 2026-12-03, page last edited 2026-12-02). Headings sit two levels down so this page has one
+Source page kept below (run observed 2026-12-02, re-observed 2026-12-03, page last edited 2026-12-02), corrected in place on 2026-12-17; the archive keeps the original. Headings sit two levels down so this page has one
 outline.
 
 SPDX-FileCopyrightText: 2024-2026 AskKim
@@ -377,16 +410,20 @@ only a working browser, and on CI `npx playwright install --with-deps chromium` 
 #### The blocked-browser contract
 
 With no browser available (`npm run verify:click-through` and `npm run verify:reflow-browser`, both
-through `scripts/browser-harness.ts`), both gates exit `2` and print:
+through `scripts/browser-harness.ts`), both gates exit `2` and print the line below when `CI` is unset:
 
 ```
 BROWSER: BLOCKED — system library libglib-2.0.so.0 is missing — …error while loading shared libraries…
 ```
 
+Under `CI`, both gates exit `1` and print `[verify:click-through] FAIL — headless Chromium will not
+start under CI: …` or `[verify:reflow-browser] FAIL — headless Chromium will not start under CI: …`,
+with no `BROWSER: BLOCKED` line.
+
 That is the intended outcome, not a pass. The step then writes its report with `BROWSER: BLOCKED`,
 `SCORE: 0` and `JOURNEYS: … NOT RUN`, adds `CLICK-THROUGH: FLAG (high=1, med=0, score 0)` to the
 triage ledger, and logs the run with `--severity high=1`; `npm run preflight:report -- --gate` then
-exits `1` with `WART_GATE: FAIL — critical or high findings are open`. A missing browser is always an
+exits `1` with `WART_GATE: FAIL — critical or high findings are open.` A missing browser is always an
 unresolved finding (`prompts/preflight/uni/run/guardrails.md`), never a silent pass.
 
 #### Re-observed on a newer `main`

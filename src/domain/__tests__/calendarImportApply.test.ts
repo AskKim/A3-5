@@ -12,8 +12,12 @@
  * reader and the real matcher. Also covers the three answers, the skip list, the duplicate guard and
  * the status a title implies.
  */
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseIcsEvents } from '@features/ics-calendar/icsReader';
+import { addDaysIso, type BreedingRecord } from '../models';
+import { planCalendarImportTasks } from '../calendarImportTasks';
 import {
   calendarTitleBreedingStatus,
   matchCalendarEvents,
@@ -246,5 +250,159 @@ describe('calendar import from .ics text to saved pairings', () => {
     expect(calendarTitleBreedingStatus('RAB - bread Buck x Dam')).toBe('Bred');
     expect(calendarTitleBreedingStatus('RAB - mated Buck x Dam')).toBe('Bred');
     expect(calendarTitleBreedingStatus('RAB: Buck cross Dam')).toBe('Planned');
+  });
+
+  it('MESSY-4 uses a timed UTC entry calendar day for bred date, due date and chores', () => {
+    const icsText = fs.readFileSync(
+      path.join(process.cwd(), 'docs/fixtures/import-samples/messy-2026-12-16/calendar-defects.ics'),
+      'utf8'
+    );
+    const profiles = [makeSpeciesProfile('Rabbit')];
+    const messyAnimals = [
+      makeAnimal('m-buck', { name: 'Copper Creek Firestorm', species: 'Rabbit', sex: 'Male' }),
+      makeAnimal('m-doe', { name: 'Ember Cross', species: 'Rabbit', sex: 'Female' }),
+      makeAnimal('m-tansy', { name: 'Copper Creek Rabbitry Tansy', species: 'Rabbit', sex: 'Female' }),
+    ];
+    const dateWindow = { fromIso: '2026-08-16', toIso: '2027-03-16' };
+    const rows = matchCalendarEvents({
+      events: parseIcsEvents(icsText).map((event, index) => ({
+        eventId: event.uid || `event-${index}`,
+        summary: event.summary,
+        dateIso: event.startIso,
+        allDay: event.allDay,
+      })),
+      speciesProfiles: profiles,
+      animals: messyAnimals,
+      settings,
+      dateWindow,
+    });
+    const timedRow = rows.find((row) => row.eventId === 'cal-timed-match');
+    expect(timedRow?.dateIso).toBe('2026-12-22');
+
+    const plan = resolveCalendarImportPlan({
+      rows,
+      animals: messyAnimals,
+      speciesProfiles: profiles,
+      dateWindow,
+    });
+    const pairing = plan.pairings.find((entry) => entry.eventId === 'cal-timed-match');
+    expect(pairing).toMatchObject({
+      entryDateIso: '2026-12-22',
+      bredDateIso: '2026-12-22',
+    });
+
+    const profile = profiles[0];
+    const expectedDueDateIso = addDaysIso(pairing!.bredDateIso, profile.gestationDays);
+    expect(expectedDueDateIso).toBe('2027-01-22');
+    const breeding: BreedingRecord = {
+      id: '',
+      species: pairing!.speciesName,
+      sireId: pairing!.sire.animalId,
+      damId: pairing!.dam.animalId,
+      sireName: pairing!.sire.name,
+      damName: pairing!.dam.name,
+      bredDateIso: pairing!.bredDateIso,
+      expectedDueDateIso,
+      actualBirthDateIso: '',
+      projectedCoiPercent: 0,
+      liveCount: 0,
+      stillbornCount: 0,
+      fosteredCount: 0,
+      weanedCount: 0,
+      offspringCreated: false,
+      status: pairing!.status,
+      notes: '',
+      createdAt: '',
+      updatedAt: '',
+    };
+    const taskPlan = planCalendarImportTasks({ breeding, speciesProfile: profile, existingTasks: [] });
+    expect(taskPlan.create).toHaveLength(6);
+    expect(taskPlan.create      .map((task) => task.dueDateIso)
+    ).toContain('2027-01-22');
+    expect(taskPlan.create.every((task) => /^\d{4}-\d{2}-\d{2}$/.test(task.dueDateIso))).toBe(true);
+  });
+});
+
+describe('CAL-BRED-DUE-1 — missing animals, old-style titles, order and duplicates', () => {
+  const noCodeSettings = {
+    ...settings,
+    titlesHaveNoSpeciesCode: true,
+    defaultSpeciesName: 'Rabbit',
+  };
+  const profiles = [makeSpeciesProfile('Rabbit')];
+  const event = (uid: string, summary: string, date: string) => [
+    'BEGIN:VEVENT',
+    `UID:${uid}`,
+    `SUMMARY:${summary}`,
+    `DTSTART;VALUE=DATE:${date.replace(/-/g, '')}`,
+    'END:VEVENT',
+  ];
+  const wrap = (lines: string[]) => ['BEGIN:VCALENDAR', 'VERSION:2.0', ...lines, 'END:VCALENDAR'].join('\r\n');
+
+  function planFrom(ics: string, herd = animals) {
+    const rows = matchCalendarEvents({
+      events: parseIcsEvents(ics).map((entry, index) => ({
+        eventId: entry.uid || `event-${index}`,
+        summary: entry.summary,
+        dateIso: entry.startIso,
+        allDay: entry.allDay,
+      })),
+      speciesProfiles: profiles,
+      animals: herd,
+      settings: noCodeSettings,
+    });
+    return { rows, plan: resolveCalendarImportPlan({ rows, animals: herd, speciesProfiles: profiles }) };
+  }
+
+  it('creates Kim’s missing animals in dam-first order and joins a Bred/Due pair once', () => {
+    const ics = wrap([
+      ...event('e-bred', 'Bred - B271 x B478', '2026-09-02'),
+      ...event('e-due', 'Due - B271 x B478', '2026-10-03'),
+      ...event('e-old-bred', 'Paprika - Bred (T817)', '2026-11-19'),
+      ...event('e-old-due', 'T033 - Due (Jake)', '2026-12-31'),
+    ]);
+    const { rows, plan } = planFrom(ics, []);
+    expect(rows.map((row) => row.status)).toEqual([
+      'animal-unmatched',
+      'animal-unmatched',
+      'animal-unmatched',
+      'animal-unmatched',
+    ]);
+    expect(rows.map(defaultCalendarImportChoice)).toEqual(['create', 'create', 'create', 'create']);
+    expect(plan.pairings.map((pairing) => pairing.eventId)).toEqual([
+      'e-bred',
+      'e-old-bred',
+      'e-old-due',
+    ]);
+    const bred = plan.pairings[0];
+    expect(bred).toMatchObject({
+      speciesName: 'Rabbit',
+      bredDateIso: '2026-09-02',
+      dateKind: 'bred',
+      status: 'Bred',
+    });
+    expect(bred.sire).toEqual({ animalId: '', name: 'B478', create: true });
+    expect(bred.dam).toEqual({ animalId: '', name: 'B271', create: true });
+    expect(plan.skipped.find((row) => row.eventId === 'e-due')?.reason).toContain(
+      'Same pairing and bred date'
+    );
+    const oldBred = plan.pairings[1];
+    expect(oldBred.sire).toEqual({ animalId: '', name: 'T817', create: true });
+    expect(oldBred.dam).toEqual({ animalId: '', name: 'Paprika', create: true });
+    const oldDue = plan.pairings[2];
+    expect(oldDue).toMatchObject({
+      dateKind: 'due',
+      bredDateIso: '2026-11-30',
+      status: 'Bred',
+    });
+    expect(oldDue.sire).toEqual({ animalId: '', name: 'Jake', create: true });
+    expect(oldDue.dam).toEqual({ animalId: '', name: 'T033', create: true });
+  });
+
+  it('skips a ? placeholder instead of creating an animal named ?', () => {
+    const ics = wrap([...event('e-q', 'Bred - ? Doe x B478', '2026-10-28')]);
+    const { plan } = planFrom(ics, []);
+    expect(plan.pairings).toHaveLength(0);
+    expect(plan.skipped[0].reason).toContain('unknown parent');
   });
 });

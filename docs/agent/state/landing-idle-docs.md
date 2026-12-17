@@ -18,9 +18,9 @@ through the Merge Train. Nothing was squashed into one landing and nothing was f
 
 | # | Branch | Commit handed to the train | Page it adds | Landed as |
 | --- | --- | --- | --- | --- |
-| 1 | `job4-empty-states-2026-12-14` | `36166f74b`, then `2893338bc` | `docs/agent/EMPTY_STATES_2026-12-14.md` | merge `2cc53df30`, after two quarantines |
-| 2 | `freebuff/offline-readiness-2026-12-14` | `1366a755c`, then `f424633ea` | `docs/agent/OFFLINE_READINESS_2026-12-14.md` | merge `8a3029ca6`, first try |
-| 3 | `docs/keeper-error-messages` | `f8da05d4b`, then `43b7a5021` | `docs/agent/KEEPER_ERROR_MESSAGES_2026-12-14.md` | merge `911bd7301`, first try |
+| 1 | `job4-empty-states-2026-12-14` | `36166f74b`, then `2893338bc` | `AskKim/buffy` `audits/EMPTY_STATES_2026-12-14.md` | merge `2cc53df30`, after two quarantines |
+| 2 | `freebuff/offline-readiness-2026-12-14` | `1366a755c`, then `f424633ea` | `AskKim/buffy` `audits/OFFLINE_READINESS_2026-12-14.md` | merge `8a3029ca6`, first try |
+| 3 | `docs/keeper-error-messages` | `f8da05d4b`, then `43b7a5021` | `AskKim/buffy` `audits/KEEPER_ERROR_MESSAGES_2026-12-14.md` | merge `911bd7301`, first try |
 
 Each landing also added that page's `docs/README.md` row. No app code, gate or deploy file was touched,
 and no page's own words were changed.
@@ -83,8 +83,11 @@ state-page routine below and landings 2 and 3 followed it.
 
 ### Left on purpose
 
-- `failed-1797273259663-fe72ef4` and `failed-1797273726749-0cebd1e` are quarantined branches. The rule
-  is that they are kept and never deleted or reused. They hold the two tries that lost on `LANDED.md`.
+- `failed-1797273259663-fe72ef4` and `failed-1797273726749-0cebd1e` were quarantined branches. They
+  held the two tries that lost on `LANDED.md`. At that landing the rule was that they are kept and
+  never deleted or reused; since 2026-12-16 the cleanup workflow deletes a `failed-*` branch when
+  all its changes are already on current `origin/main` (including a patch-equivalent or merge-only
+  branch with no `+` line in `git cherry`), and the 2026-12-16 18:06 UTC cleanup run removed both.
 - No wire entry was written for these landings. The wire roster is closed (`bea`, `bo`, `terry`,
   `jamie`, `frank`, `casey`) and this chat's name is not on it, so the `LANDED.md` lines carry the
   record until Kim says which name to use.

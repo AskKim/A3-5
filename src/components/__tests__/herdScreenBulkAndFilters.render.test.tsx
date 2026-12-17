@@ -883,6 +883,46 @@ describe('HERD-FIRST-ROW-FAR-1 first herd row at phone width', () => {
   });
 });
 
+describe('HERD-ADD-BELOW-LIST-1 Add Rabbit on a phone', () => {
+  it('gives Add Rabbit its own phone order ahead of the herd list while the sort row stays after it', () => {
+    renderHerd();
+    const addButton = screen.getByRole('button', { name: 'Add Rabbit' });
+    const addSlot = addButton.parentElement as HTMLElement;
+    const sortControls = screen.getByLabelText('Sort herd list').parentElement as HTMLElement;
+    const sortRow = sortControls.parentElement as HTMLElement;
+    const listCard = screen.getByRole('region', { name: 'Rabbit herd list' }).parentElement as HTMLElement;
+
+    // jsdom has no layout: this pins the phone-only order that puts Add Rabbit above the list
+    // without moving the sort row back up. Before this fix the button sat inside the order-6
+    // sort row, so a keeper had to scroll past every animal to reach it.
+    expect(addSlot.className).toContain('max-sm:order-3');
+    expect(/max-sm:order-([0-9]+)/.test(addSlot.className)).toBe(true);
+    const addOrder = Number(/(?:^|\s)max-sm:order-([0-9]+)/.exec(addSlot.className)?.[1]);
+    const listOrder = Number(/(?:^|\s)max-sm:order-([0-9]+)/.exec(listCard.className)?.[1]);
+    expect(addOrder).toBeLessThan(listOrder);
+    expect(listCard.className).toContain('max-sm:order-4');
+    expect(sortControls.className).toContain('max-sm:order-6');
+    expect(sortRow.className).toContain('max-sm:contents');
+    expect(addButton.textContent?.trim()).toBe('Add Rabbit');
+    expect(addButton.className).toContain('min-h-[42px]');
+    expect(screen.getAllByRole('button', { name: 'Add Rabbit' })).toHaveLength(1);
+  });
+
+  it('keeps the empty-herd Register First door without a duplicate Add button', () => {
+    renderHerd({ animals: [] });
+
+    expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Add Rabbit' })).toBeNull();
+  });
+
+  it('keeps the Add Rabbit button on the empty Archived view', () => {
+    renderHerd({ animals: [] });
+    fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Archived' } });
+
+    expect(screen.getByRole('button', { name: 'Add Rabbit' })).toBeTruthy();
+  });
+});
+
 describe('HerdScreen empty state under the Archived status', () => {
   it('says nothing has been archived yet and offers no register button', () => {
     renderHerd({ animals: [] });

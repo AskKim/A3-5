@@ -46,7 +46,7 @@ U5 was the next open row not gated.
     button and navigate to `judge`.
   - `src/components/__tests__/speciesPulseStrip.render.test.tsx` — a new case turns the judge route
     on with default settings and asserts the tile opens `judge`.
-- Record updated: `docs/agent/reports/AUDIT_BUILD_SCREENS.md` now records the 2026-12-15 door and
+- Record updated: `AskKim/buffy` `audits/AUDIT_BUILD_SCREENS.md` now records the 2026-12-15 door and
   its measurements.
 - Proof run:
   - Focused suites: 2 files, 70 tests passed. Neighbouring suites (dashboard, pulse strip, judge

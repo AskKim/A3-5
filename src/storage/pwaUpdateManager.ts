@@ -26,6 +26,11 @@ import {
 } from '../domain/upgradeGate';
 import { FRESH_PRECACHE_REQUEST } from '../utils/freshShellReload';
 import { markCleanSessionExit } from './crashLogger';
+import {
+  isDatabaseWritePending,
+  resetDatabaseWriteStateForTests,
+  subscribeDatabaseWriteState,
+} from './databaseChange';
 import { getSafeLocalStorage } from './storageProbes';
 import {
   getAdjustedNowIsoUtc,
@@ -105,6 +110,12 @@ let controllerChangeAttached = false;
 let refreshing = false;
 let initialized = false;
 let teardownLifecycleListeners: (() => void) | null = null;
+let autoApplyNowTimer: ReturnType<typeof setTimeout> | null = null;
+let autoApplyRetryTimer: ReturnType<typeof setTimeout> | null = null;
+let teardownIdleWatchers: (() => void) | null = null;
+let autoUpdateReloadPending = false;
+let deferredReloadFn: (() => void) | null = null;
+const AUTO_APPLY_RETRY_MS = 250;
 
 function notify(): void {
   for (const listener of listeners) {
@@ -138,6 +149,9 @@ export function setPwaUpdatePolicy(policy: PwaUpdatePolicy): void {
     policy,
     dismissed: policy === 'pinned' ? currentState.dismissed : false,
   });
+  if (policy === 'auto' && currentState.updateAvailable) {
+    scheduleAutoApplyCheck();
+  }
 }
 
 export function markPreUpgradeBackupVerified(verified: boolean): void {
@@ -162,6 +176,11 @@ export function resetPwaUpdateManagerForTests(): void {
   if (teardownLifecycleListeners) {
     teardownLifecycleListeners();
     teardownLifecycleListeners = null;
+  }
+  clearAutoApplyTimers();
+  if (teardownIdleWatchers) {
+    teardownIdleWatchers();
+    teardownIdleWatchers = null;
   }
   try {
     const ls = getSafeLocalStorage();
@@ -190,7 +209,85 @@ export function resetPwaUpdateManagerForTests(): void {
   controllerChangeAttached = false;
   refreshing = false;
   initialized = false;
+  autoUpdateReloadPending = false;
+  deferredReloadFn = null;
+  resetDatabaseWriteStateForTests();
   listeners.clear();
+}
+
+function isAutoUpdateIdle(): boolean {
+  return !isDatabaseWritePending() && !hasBlockingModalOpen();
+}
+
+function clearAutoApplyTimers(): void {
+  if (autoApplyNowTimer !== null) {
+    clearTimeout(autoApplyNowTimer);
+    autoApplyNowTimer = null;
+  }
+  if (autoApplyRetryTimer !== null) {
+    clearTimeout(autoApplyRetryTimer);
+    autoApplyRetryTimer = null;
+  }
+}
+
+function scheduleAutoApplyCheck(): void {
+  if (!initialized || autoApplyNowTimer !== null) return;
+  autoApplyNowTimer = setTimeout(() => {
+    autoApplyNowTimer = null;
+    runAutoApplyChecks();
+  }, 0);
+}
+
+function scheduleAutoApplyRetry(): void {
+  if (!initialized || autoApplyRetryTimer !== null) return;
+  autoApplyRetryTimer = setTimeout(() => {
+    autoApplyRetryTimer = null;
+    runAutoApplyChecks();
+  }, AUTO_APPLY_RETRY_MS);
+}
+
+function maybeRunDeferredReload(): boolean {
+  if (!deferredReloadFn) return false;
+  if (!isAutoUpdateIdle()) {
+    scheduleAutoApplyRetry();
+    return true;
+  }
+  const reload = deferredReloadFn;
+  deferredReloadFn = null;
+  clearAutoApplyTimers();
+  refreshing = true;
+  reload();
+  return true;
+}
+
+function runAutoApplyChecks(): void {
+  if (maybeRunDeferredReload()) return;
+  tryAutoApplyUpdate();
+}
+
+function tryAutoApplyUpdate(): void {
+  if (!initialized) return;
+  if (currentState.policy !== 'auto' || !currentState.updateAvailable || currentState.applying) {
+    if (!deferredReloadFn) clearAutoApplyTimers();
+    return;
+  }
+  if (!isAutoUpdateIdle()) {
+    scheduleAutoApplyRetry();
+    return;
+  }
+  if (autoApplyRetryTimer !== null) {
+    clearTimeout(autoApplyRetryTimer);
+    autoApplyRetryTimer = null;
+  }
+  void applyPwaUpdateNow({ requireIdle: true });
+}
+
+function ensureIdleWatchers(): void {
+  if (teardownIdleWatchers) return;
+  const stopWrites = subscribeDatabaseWriteState(() => scheduleAutoApplyCheck());
+  teardownIdleWatchers = () => {
+    stopWrites();
+  };
 }
 
 export function attachControllerChangeReloadGuard(
@@ -216,6 +313,11 @@ export function attachControllerChangeReloadGuard(
   swContainer.addEventListener('controllerchange', () => {
     if (!bootedWithController) return;
     if (refreshing) return;
+    if (autoUpdateReloadPending && !isAutoUpdateIdle()) {
+      deferredReloadFn = reloadFn;
+      scheduleAutoApplyRetry();
+      return;
+    }
     refreshing = true;
     reloadFn();
   });
@@ -371,6 +473,10 @@ export async function checkForPwaUpdateNow(options?: {
     }
     if (waitingRegistration && typeof waitingRegistration.update === 'function') {
       await waitingRegistration.update();
+      if (waitingRegistration.waiting && !currentState.updateAvailable) {
+        setState({ updateAvailable: true, dismissed: false });
+      }
+      scheduleAutoApplyCheck();
       return 'checked';
     }
     return decision ? 'checked' : 'unavailable';
@@ -441,6 +547,7 @@ export function initPwaUpdater(registerSWImpl: RegisterSwFn): void {
       immediate: true,
       onNeedRefresh() {
         setState({ updateAvailable: true, dismissed: false });
+        scheduleAutoApplyCheck();
       },
       onOfflineReady() {
         setState({ offlineReady: true });
@@ -450,6 +557,7 @@ export function initPwaUpdater(registerSWImpl: RegisterSwFn): void {
         waitingRegistration = registration;
         if (registration.waiting) {
           setState({ updateAvailable: true, dismissed: false });
+          scheduleAutoApplyCheck();
         }
         registration.addEventListener?.('updatefound', () => {
           const installing = registration.installing;
@@ -457,6 +565,7 @@ export function initPwaUpdater(registerSWImpl: RegisterSwFn): void {
           installing.addEventListener('statechange', () => {
             if (installing.state === 'installed' && navigator.serviceWorker?.controller) {
               setState({ updateAvailable: true, dismissed: false });
+              scheduleAutoApplyCheck();
             }
           });
         });
@@ -469,6 +578,7 @@ export function initPwaUpdater(registerSWImpl: RegisterSwFn): void {
   } catch {
     // Non-fatal in restricted/private environments without Service Worker support
   }
+  ensureIdleWatchers();
 }
 
 export function dismissPwaUpdateBanner(): void {
@@ -508,6 +618,8 @@ export interface ApplyPwaUpdateOptions {
   reloadImpl?: () => void;
   /** Seam for tests: unregistering a stuck worker. Defaults to the browser registration list. */
   unregisterImpl?: () => Promise<number>;
+  /** Internal automatic path: refuse to swap while a database write or dialog is open. */
+  requireIdle?: boolean;
 }
 
 /**
@@ -546,6 +658,11 @@ async function reloadOntoFreshShell(options?: ApplyPwaUpdateOptions): Promise<vo
 export async function applyPwaUpdateNow(options?: ApplyPwaUpdateOptions): Promise<boolean> {
   if (currentState.applying) return false;
   if (currentState.policy === 'pinned') return false;
+  const requireIdle = Boolean(options?.requireIdle);
+  if (requireIdle && !isAutoUpdateIdle()) {
+    scheduleAutoApplyRetry();
+    return false;
+  }
   setState({ applying: true });
 
   try {
@@ -555,6 +672,12 @@ export async function applyPwaUpdateNow(options?: ApplyPwaUpdateOptions): Promis
 
     if (preflightDecision && !preflightDecision.canProceedWithDirectSwSwap) {
       setState({ applying: false, gateDecision: preflightDecision });
+      return false;
+    }
+
+    if (requireIdle && !isAutoUpdateIdle()) {
+      setState({ applying: false });
+      scheduleAutoApplyRetry();
       return false;
     }
 
@@ -571,12 +694,20 @@ export async function applyPwaUpdateNow(options?: ApplyPwaUpdateOptions): Promis
       }
     }
 
+    if (requireIdle && !isAutoUpdateIdle()) {
+      setState({ applying: false });
+      scheduleAutoApplyRetry();
+      return false;
+    }
+
     if (waiting) {
+      autoUpdateReloadPending = requireIdle;
       waiting.postMessage({ type: 'SKIP_WAITING' });
       options?.reloadImpl?.();
       return true;
     }
     if (triggerSwUpdate) {
+      autoUpdateReloadPending = requireIdle;
       await triggerSwUpdate(true);
       options?.reloadImpl?.();
       return true;
@@ -585,6 +716,12 @@ export async function applyPwaUpdateNow(options?: ApplyPwaUpdateOptions): Promis
     // stuck worker has to go, or the reload answers from its old precache. With no update at all,
     // tearing the worker down would make the app online-only for a press that had nothing to apply.
     if (currentState.updateAvailable) {
+      if (requireIdle) {
+        // The automatic path never tears down a worker without a waiting one; leave it for Apply.
+        setState({ applying: false });
+        return false;
+      }
+      autoUpdateReloadPending = false;
       await reloadOntoFreshShell(options);
       return true;
     }
@@ -593,6 +730,7 @@ export async function applyPwaUpdateNow(options?: ApplyPwaUpdateOptions): Promis
     return false;
   } catch {
     // Best-effort cleanup: reset applying flag and return false on SW update failure.
+    if (requireIdle) autoUpdateReloadPending = false;
     setState({ applying: false });
     return false;
   }

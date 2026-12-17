@@ -12,3 +12,4 @@ Packaging blueprint for wrapping the compiled React + Vite + TypeScript PWA (`di
 1. Bundle the static Vite build (`npm run build -- --base=/`) directly into desktop app resources for 100% offline launch.
 2. Keep all UI, state, and business logic inside the React PWA; desktop wrapper code is strictly limited to window lifecycle, native printing, OS file dialogs, and atomic local storage IPC.
 3. Keep `package.json` in the core web repository free of `electron` or `@tauri-apps/*` dependencies.
+4. **Unsigned installer warning (keeper-facing):** the Windows NSIS `.exe` and `.msi` are not code-signed yet. Windows SmartScreen says "Windows protected your PC" with "Unknown publisher"; choose **More info**, then **Run anyway**. The build workflow has no signing step and adds no checksum to its artifacts; both stay open until a certificate and a signing step exist.

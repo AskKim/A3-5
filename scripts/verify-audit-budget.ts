@@ -41,6 +41,7 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { buildNpmCommand } from './lib/processCommand';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DIST = path.join(ROOT, 'dist');
@@ -219,12 +220,18 @@ function checkAuditBudget(measured: AuditMeasurement, releaseTotalBytes: number)
 
 /** Run one npm build script, keeping the caller's environment and adding only what the mode needs. */
 function runBuild(script: string, extraEnv: NodeJS.ProcessEnv): { ok: boolean; output: string } {
-  const result = spawnSync('npm', ['run', script], {
+  const npm = buildNpmCommand(['run', script]);
+  const result = spawnSync(npm.command, npm.args, {
     cwd: ROOT,
     encoding: 'utf8',
+    shell: npm.shell,
     env: { ...process.env, NODE_ENV: 'production', ...extraEnv },
   });
-  return { ok: result.status === 0, output: `${result.stdout ?? ''}${result.stderr ?? ''}` };
+  const error = result.error ? `\n${result.error.message}` : '';
+  return {
+    ok: result.status === 0,
+    output: `${result.stdout ?? ''}${result.stderr ?? ''}${error}`,
+  };
 }
 
 function tail(output: string, lines = 8): string {
