@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 13:02 CST — chats (chat: freebuff/2f11badf946d94193863bbd0)
+
+- Did: Fixed the hidden cloud-sync retrigger: useSyncActions now calls scheduleBackgroundCloudSync on the browser online event and on Manual Offline Mode turning off, gated by getEffectiveOnlineStatus, with red-first tests in syncOrchestration.test.tsx (41/41 with syncActionsResiduals), keeper build (base `/`) boot stays 1213 KiB; updated findings and state pages and added state/queue-retrigger-on-online-2026-12-17.md with README rows.
+- Ref: Claims the retrigger defect from docs/agent/state/queue-stuck-1-8-outcome-2026-12-17.md; QUEUE-STALE-1, QUEUE-STALE-2 and QUEUE-UI-3 stay recorded; keeper drain/clear owner decision stays Kim's.
+- Do not repeat: Do not touch the owner register, scorecard, prompts, deploy files, verify thresholds or budgets; hidden cloud-sync path only, no new transport or hidden-module change.
+- Chat: freebuff/2f11badf946d94193863bbd0
+
 ### 2026-12-17 12:26 CST — chats (chat: fix-offline-net-1-2026-12-17)
 
 - Did: Fixed OFFLINE-NET-1 red-first: with Manual App Offline Mode on, opening or reloading /settings/ no longer sends GET /settings/ to the origin. The page posts { type: 'OFFLINE', on } to the controlling service worker at boot and on every toggle in src/storage/storageProtection.ts; src/sw.ts keeps the flag in memory and in its own pedigree-manual-offline cache so a restarted worker still knows, and respondToNavigation() serves the cached shell without fetch(request) while the switch is on while keeping network-first when off. Red-first tests failed before the change (network shell returned, fetch called, no postMessage) and pass after it: src/__tests__/serviceWorker.test.ts 42/42 and src/storage/__tests__/offlineNet1ServiceWorkerMessage.test.ts 3/3, storageProtection.test.ts 43/43. The duplicated storage-status readers now share readStorageStatus() with the same behaviour; keeper boot closure is 1,241,556 B, 556 B under the unchanged 1,242,112 B ceiling. Browser check on production keeper build assets/index-bsKpDeU8.js (base /, dev false) in cloud Chrome 158: switch on via Settings -> Developer -> Runtime & Sync showed Status: Manual App Offline Mode and the offline pill, reload /settings/ was fromServiceWorker true and the origin access log showed only GET /sw.js 304 with no GET /settings/; switch off showed normal origin GET /settings/ 304.
