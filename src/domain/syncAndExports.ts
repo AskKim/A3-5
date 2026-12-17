@@ -32,6 +32,7 @@ import {
 } from './models';
 
 import { sanitizeSpeciesMemo } from './speciesMemo';
+import { stripSampleDataFromSnapshot as stripSampleDataForBackup } from './sampleDataPurge';
 import {
   slugifySegment,
 } from './inputSanitization';
@@ -650,35 +651,38 @@ export function exportWorkspaceBackupJson(
     backupScope?: 'workspace' | 'species';
     backupReason?: SpeciesBackupReason;
     targetSpecies?: string;
+    /** False leaves sample animals (and any animal with a sample parent) out of the backup. */
+    includeSampleData?: boolean;
   }
 ): string {
+  const source = extraMeta?.includeSampleData === false ? stripSampleDataForBackup(snapshot) : snapshot;
   const { headerPayload, exportedSpeciesProfiles, sortedAnimals } =
-    buildWorkspaceBackupEnvelopeContext(snapshot, extraMeta);
+    buildWorkspaceBackupEnvelopeContext(source, extraMeta);
 
   const payload = {
     ...headerPayload,
     speciesProfiles: exportedSpeciesProfiles,
     animals: sortedAnimals,
-    animalPhotos: snapshot.animalPhotos ?? [],
-    cages: snapshot.cages,
-    breedings: snapshot.breedings,
-    tasks: snapshot.tasks,
-    careLogs: snapshot.careLogs,
-    shows: snapshot.shows,
-    feedBatches: snapshot.feedBatches ?? [],
-    feedAllocations: snapshot.feedAllocations ?? [],
-    ledgerEntries: snapshot.ledgerEntries ?? [],
-    processingLogs: snapshot.processingLogs ?? [],
-    youthProjectBooks: snapshot.youthProjectBooks ?? [],
-    clientContacts: snapshot.clientContacts ?? [],
-    waitlistEntries: snapshot.waitlistEntries ?? [],
-    animalReservations: snapshot.animalReservations ?? [],
-    woolHarvests: snapshot.woolHarvests ?? [],
-    mileageLogs: snapshot.mileageLogs ?? [],
-    journalEntries: snapshot.journalEntries ?? [],
-    judgeClubs: snapshot.judgeClubs ?? [],
-    judgeAssignments: snapshot.judgeAssignments ?? [],
-    judgeExpenses: snapshot.judgeExpenses ?? [],
+    animalPhotos: source.animalPhotos ?? [],
+    cages: source.cages,
+    breedings: source.breedings,
+    tasks: source.tasks,
+    careLogs: source.careLogs,
+    shows: source.shows,
+    feedBatches: source.feedBatches ?? [],
+    feedAllocations: source.feedAllocations ?? [],
+    ledgerEntries: source.ledgerEntries ?? [],
+    processingLogs: source.processingLogs ?? [],
+    youthProjectBooks: source.youthProjectBooks ?? [],
+    clientContacts: source.clientContacts ?? [],
+    waitlistEntries: source.waitlistEntries ?? [],
+    animalReservations: source.animalReservations ?? [],
+    woolHarvests: source.woolHarvests ?? [],
+    mileageLogs: source.mileageLogs ?? [],
+    journalEntries: source.journalEntries ?? [],
+    judgeClubs: source.judgeClubs ?? [],
+    judgeAssignments: source.judgeAssignments ?? [],
+    judgeExpenses: source.judgeExpenses ?? [],
   };
   return JSON.stringify(payload, null, 2);
 }
@@ -693,12 +697,14 @@ export function* generateWorkspaceBackupJsonChunks(
     backupScope?: 'workspace' | 'species';
     backupReason?: SpeciesBackupReason;
     targetSpecies?: string;
+    includeSampleData?: boolean;
   },
   chunkTargetChars: number = JSON_STREAM_CHUNK_TARGET_CHARS
 ): Generator<string, void, unknown> {
   const targetChars = Math.max(4096, chunkTargetChars);
+  const source = extraMeta?.includeSampleData === false ? stripSampleDataForBackup(snapshot) : snapshot;
   const { headerPayload, exportedSpeciesProfiles, sortedAnimals } =
-    buildWorkspaceBackupEnvelopeContext(snapshot, extraMeta);
+    buildWorkspaceBackupEnvelopeContext(source, extraMeta);
 
   const headerJson = JSON.stringify(headerPayload, null, 2);
   let buffer = headerJson.slice(0, -1).trimEnd() + ',\n';
@@ -706,26 +712,26 @@ export function* generateWorkspaceBackupJsonChunks(
   const sections: ReadonlyArray<{ key: string; items: readonly unknown[] }> = [
     { key: 'speciesProfiles', items: exportedSpeciesProfiles },
     { key: 'animals', items: sortedAnimals },
-    { key: 'animalPhotos', items: snapshot.animalPhotos ?? [] },
-    { key: 'cages', items: snapshot.cages },
-    { key: 'breedings', items: snapshot.breedings },
-    { key: 'tasks', items: snapshot.tasks },
-    { key: 'careLogs', items: snapshot.careLogs },
-    { key: 'shows', items: snapshot.shows },
-    { key: 'feedBatches', items: snapshot.feedBatches ?? [] },
-    { key: 'feedAllocations', items: snapshot.feedAllocations ?? [] },
-    { key: 'ledgerEntries', items: snapshot.ledgerEntries ?? [] },
-    { key: 'processingLogs', items: snapshot.processingLogs ?? [] },
-    { key: 'youthProjectBooks', items: snapshot.youthProjectBooks ?? [] },
-    { key: 'clientContacts', items: snapshot.clientContacts ?? [] },
-    { key: 'waitlistEntries', items: snapshot.waitlistEntries ?? [] },
-    { key: 'animalReservations', items: snapshot.animalReservations ?? [] },
-    { key: 'woolHarvests', items: snapshot.woolHarvests ?? [] },
-    { key: 'mileageLogs', items: snapshot.mileageLogs ?? [] },
-    { key: 'journalEntries', items: snapshot.journalEntries ?? [] },
-    { key: 'judgeClubs', items: snapshot.judgeClubs ?? [] },
-    { key: 'judgeAssignments', items: snapshot.judgeAssignments ?? [] },
-    { key: 'judgeExpenses', items: snapshot.judgeExpenses ?? [] },
+    { key: 'animalPhotos', items: source.animalPhotos ?? [] },
+    { key: 'cages', items: source.cages },
+    { key: 'breedings', items: source.breedings },
+    { key: 'tasks', items: source.tasks },
+    { key: 'careLogs', items: source.careLogs },
+    { key: 'shows', items: source.shows },
+    { key: 'feedBatches', items: source.feedBatches ?? [] },
+    { key: 'feedAllocations', items: source.feedAllocations ?? [] },
+    { key: 'ledgerEntries', items: source.ledgerEntries ?? [] },
+    { key: 'processingLogs', items: source.processingLogs ?? [] },
+    { key: 'youthProjectBooks', items: source.youthProjectBooks ?? [] },
+    { key: 'clientContacts', items: source.clientContacts ?? [] },
+    { key: 'waitlistEntries', items: source.waitlistEntries ?? [] },
+    { key: 'animalReservations', items: source.animalReservations ?? [] },
+    { key: 'woolHarvests', items: source.woolHarvests ?? [] },
+    { key: 'mileageLogs', items: source.mileageLogs ?? [] },
+    { key: 'journalEntries', items: source.journalEntries ?? [] },
+    { key: 'judgeClubs', items: source.judgeClubs ?? [] },
+    { key: 'judgeAssignments', items: source.judgeAssignments ?? [] },
+    { key: 'judgeExpenses', items: source.judgeExpenses ?? [] },
   ];
 
   for (let sIdx = 0; sIdx < sections.length; sIdx++) {

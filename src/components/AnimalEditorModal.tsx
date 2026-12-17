@@ -36,7 +36,11 @@ import {
   showLegsEntryMessage,
 } from '../domain/models/animalEditorGuards';
 import { hasShowWithJudgeResult } from '../domain/showResults';
-import { todayDateIso } from '../domain/models/helpers';
+import {
+  collectSampleManagedAnimalIds,
+  isSampleTestingId,
+  todayDateIso,
+} from '../domain/models/helpers';
 import {
   AnimalConcurrentConflictField,
   AnimalSaveDraft,
@@ -360,6 +364,11 @@ export function AnimalEditorModal({
         initialAnimal._rev !== base._rev)
     );
   }, [initialAnimal]);
+
+  const sampleManagedIds = useMemo(
+    () => collectSampleManagedAnimalIds(speciesAnimals),
+    [speciesAnimals]
+  );
 
   const applyLatestRemoteAnimalToForm = (remote: Animal) => {
     openedAnimalBaseRef.current = remote;
@@ -1462,6 +1471,8 @@ export function AnimalEditorModal({
             <h3 className="text-xs font-semibold text-[var(--workspace-ink)]">Parents</h3>
             <AnimalEditorLineageParents
               baseId={baseId}
+              editingSampleAnimal={Boolean(initialAnimal && isSampleTestingId(initialAnimal.id))}
+              sampleManagedIds={sampleManagedIds}
               speciesProfile={speciesProfile}
               archivedParentCount={archivedParentCount}
               includeArchivedParents={includeArchivedParents}
