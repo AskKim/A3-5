@@ -299,11 +299,18 @@ export function AnimalEditorModal({
   const [birthDateParts, setBirthDateParts] = useState(() => splitIsoDateParts(birthDateIso));
   const lastEmittedBirthDateIsoRef = useRef(birthDateIso);
   const birthPickerInputRef = useRef<HTMLInputElement | null>(null);
+  const birthMonthInputRef = useRef<HTMLInputElement | null>(null);
+  const birthDayInputRef = useRef<HTMLInputElement | null>(null);
+  const birthYearInputRef = useRef<HTMLInputElement | null>(null);
   useEffect(() => {
     if (birthDateIso === lastEmittedBirthDateIsoRef.current) return;
     lastEmittedBirthDateIsoRef.current = birthDateIso;
     setBirthDateParts(splitIsoDateParts(birthDateIso));
   }, [birthDateIso]);
+  // Tap/focus prehighlights the existing text in the part, so typing a new date replaces it.
+  const selectBirthDatePart = (event: React.FocusEvent<HTMLInputElement>) => {
+    event.currentTarget.select();
+  };
   const handleBirthDatePartChange = (part: 'month' | 'day' | 'year', value: string) => {
     const next = { ...birthDateParts, [part]: value.replace(/[^\d]/g, '') };
     setBirthDateParts(next);
@@ -311,6 +318,11 @@ export function AnimalEditorModal({
     lastEmittedBirthDateIsoRef.current = iso;
     setBirthDateIso(iso);
     setBirthFieldError(null);
+    const partLimit = part === 'year' ? 4 : 2;
+    if (next[part].length === partLimit && birthDateParts[part].length < partLimit) {
+      if (part === 'month') birthDayInputRef.current?.focus();
+      else if (part === 'day') birthYearInputRef.current?.focus();
+    }
   };
   const openBirthDatePicker = () => {
     const picker = birthPickerInputRef.current;
@@ -1298,12 +1310,14 @@ export function AnimalEditorModal({
                 <div className="flex items-center w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono focus-within:ring-2 focus-within:ring-[var(--workspace-sage)]/40">
                   <input
                     id={`${baseId}-birth-date`}
+                    ref={birthMonthInputRef}
                     type="text"
                     inputMode="numeric"
                     maxLength={2}
                     placeholder="mm"
                     aria-label="Birth month"
                     value={birthDateParts.month}
+                    onFocus={selectBirthDatePart}
                     onChange={(e) => handleBirthDatePartChange('month', e.target.value)}
                     aria-invalid={birthFieldError ? true : undefined}
                     aria-describedby={birthFieldError ? `${baseId}-birth-date-error` : undefined}
@@ -1313,12 +1327,14 @@ export function AnimalEditorModal({
                     /
                   </span>
                   <input
+                    ref={birthDayInputRef}
                     type="text"
                     inputMode="numeric"
                     maxLength={2}
                     placeholder="dd"
                     aria-label="Birth day"
                     value={birthDateParts.day}
+                    onFocus={selectBirthDatePart}
                     onChange={(e) => handleBirthDatePartChange('day', e.target.value)}
                     aria-invalid={birthFieldError ? true : undefined}
                     aria-describedby={birthFieldError ? `${baseId}-birth-date-error` : undefined}
@@ -1328,12 +1344,14 @@ export function AnimalEditorModal({
                     /
                   </span>
                   <input
+                    ref={birthYearInputRef}
                     type="text"
                     inputMode="numeric"
                     maxLength={4}
                     placeholder="yyyy"
                     aria-label="Birth year"
                     value={birthDateParts.year}
+                    onFocus={selectBirthDatePart}
                     onChange={(e) => handleBirthDatePartChange('year', e.target.value)}
                     aria-invalid={birthFieldError ? true : undefined}
                     aria-describedby={birthFieldError ? `${baseId}-birth-date-error` : undefined}

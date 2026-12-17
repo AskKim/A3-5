@@ -529,7 +529,7 @@ describe('CalendarImportModal', () => {
       />
     );
     fireEvent.click(screen.getByRole('button', { name: 'Clear outdated tasks' }));
-    expect(document.body.textContent).toContain('Clear 2 outdated tasks? They will be deleted.');
+    expect(document.body.textContent).toContain('Clear 2 outdated (overdue) tasks? They will be deleted.');
     fireEvent.click(screen.getByRole('button', { name: 'Clear 2 tasks' }));
     await waitFor(() => expect(onDeleteTask).toHaveBeenCalledTimes(2));
     expect(onDeleteTask.mock.calls.map((call) => call[0]).sort()).toEqual([
