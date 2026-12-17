@@ -11,9 +11,28 @@ This is a read-only check of [`docs/agent/team/DECISIONS.md`](../team/DECISIONS.
 `origin/main` `4a65708fb` (`4a65708fbbb0b42e6b63ddb667b193277f290ea5`). All 103 lines (52 non-blank)
 were read and every ruling was checked against the tree, `docs/decisions/decisions.json`, the four
 ADR files and tonight's rule pages (`ASSISTANT_ROUND.md`, `MEASURING.md`,
-`MEMORY_AND_JUDGEMENT.md`, `NIGHTLY_UPKEEP.md`). The page was not edited; no code or copy changed.
+`MEMORY_AND_JUDGEMENT.md`, `NIGHTLY_UPKEEP.md`). The page was not edited during the read; no code or copy changed. A later work order applied the wording fixes recorded in **Fix status** above.
 
 **Result: 9 breaks.**
+
+### Fix status (2026-12-17)
+
+Wording fixes landed in `befe58dac` (`docs(team): correct stale DECISIONS wording against the tree`), on top of fresh `origin/main` `0df4f93b8`:
+
+- Lines 23, 61 and 65: the screen floor is now three, matching `MIN_DRAWN_PEDIGREE_GENERATIONS`, the 3-8 controls and the test; the document floor of four stays one generation above it.
+- Lines 13 and 101: legs are now a number on the herd animal record.
+- Line 101: sample foundation animals carry stored legs with no fabricated show results.
+- Lines 11 and 99: the birth counts are now live and stillborn, plus fostered and weaned.
+- Line 83: CI is stated to run on every pull request, including docs-only ones; the train rule is kept.
+- Line 59: the unbased 49% and 37% figures are replaced with the print-fit rule and `MIN_READABLE_BLANK_PRINT_SCALE` (0.85).
+- Line 49: the stale "hides `evans-importer`" clause is dropped. The active `docs/decisions/decisions.json` row `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3` still carries the old wording; that file was not edited under this work order.
+
+Left open for Kim or Bea to rule, and not edited in `DECISIONS.md`:
+
+- Lines 7 and 97: early-breeding per-species setting and age (no such setting or field exists in the tree).
+- Lines 21 and 67-73: the repair-screen ruling (this build has the import review list only, with no separate repair screen).
+
+Left untouched as outside scope: `src/domain/pedigreeDepthRules.ts:11`, `docs/agent/rules/MODULES_AND_OVERLAPS.md:28` and `docs/decisions/decisions.json`.
 
 | Line | What the page says | What the tree, ledger and rule pages show | Fix in one sentence |
 | --- | --- | --- | --- |
@@ -72,7 +91,8 @@ ADR files and tonight's rule pages (`ASSISTANT_ROUND.md`, `MEASURING.md`,
 **Basis.** Fresh `origin/main` `4a65708fbbb0b42e6b63ddb667b193277f290ea5` (`4a65708fb`), branch
 `team-decisions-fresh-eyes-2026-12-17`, read on 2026-12-17. `docs/agent/team/DECISIONS.md` is 103
 lines (52 non-blank) and was last changed in `94cf3cfc8` (`docs(team): record Kim's dev-versus-docs
-decisions`). Read-only on `DECISIONS.md`; docs only.
+decisions`). Read-only on `DECISIONS.md` at read time; docs only. The follow-up wording fix is
+recorded in **Fix status** above.
 
 **Commands and probes.**
 
