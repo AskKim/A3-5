@@ -37,6 +37,7 @@ Where to add keys in GitHub's website (never paste tokens or passwords into code
 
 | Workflow Name (in GitHub Actions) | File | When It Runs | What It Does in Plain English |
 | --- | --- | --- | --- |
+| **Weekly Doc Sweep** | `weekly-doc-sweep.yml` | Weekly (Sundays 02:23 UTC), or manual | Runs the full `check:doc-claims`, `verify:agent-doc-links` and `audit:docs -- --check` sweep on fresh `main` and updates one rolling issue labelled `weekly-doc-sweep` with file-path findings or a short clean result; read-only, never edits files, pushes `main` or opens a PR. |
 | **CI** | `ci.yml` | Automatic on pushes (`main`/feature branches) & PRs | Runs every unit test, coverage floor, all repo gates, root + subpath builds, and mobile reflow checks. |
 | **CI (Reusable Trial)** | `ci-reusable.yml` | PRs to `main`, or manual | Modular trial pipeline checking changed areas, bundle gzip budget, AGPL license, workflow lint, and round-trip tests. |
 | **Merge Train (`queue-* -> main`)** | `land-queue.yml` | Automatic on `queue-*` push, 30-min poll, or manual | Safely merges `npm run land` branches onto `main` one by one and checks every gate (parks broken ones on `failed-*`). Skips polls cleanly if secrets aren't set. After a drain its script asks `deploy-pages.yml` to run once, which publishes the dev GitHub Pages site; a refused request now shows as a red annotation and a `merge-train-pages` error status instead of a warning. |
