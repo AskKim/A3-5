@@ -35,16 +35,16 @@ The page is read-only: it never writes a record, a setting or a file.
 
 ### Chat and files
 
-- Chat: `freebuff/24db9b3ea414a71948ef85` (branch `freebuff/24db9b3ea414a71948ef85`).
+- Chat: `freebuff/24db9b3ea414a71948edef85` (branch `freebuff/24db9b3ea414a71948edef85`).
 - `src/app/installerBuilds.ts` — pure parsing, latest-successful-run selection, stale/fresh
   evaluation, link builders, and the public GitHub fetch (`fetchInstallerBuilds`).
 - `src/components/AdminInstallerBuildsPage.tsx` — the in-place Admin panel.
 - `src/components/AdminScreen.tsx` — one new **Installer builds** tool card and in-place branch;
   no new route, no new module id, no new chunk.
-- `src/app/__tests__/installerBuilds.test.ts` — 13 tests: parsing, fresh, main moved, expired by
-  flag and by date, missing artifact, no successful run, newest success plus newer in-progress run,
-  public-API orchestration without a token, offline, network failure, rate limit reset, HTTP and
-  unreadable response.
+- `src/app/__tests__/installerBuilds.test.ts` — 13 tests: parsing, UTC time and short-sha
+  formatting, fresh, main moved, expired by flag and by date, missing artifact, no successful run,
+  newest success plus newer in-progress run, public-API orchestration without a token, offline,
+  network failure, rate limit reset, HTTP failure and unreadable answer.
 - `src/components/__tests__/adminInstallerBuildsPage.render.test.tsx` — 7 tests: fresh cards with
   run commit, build date, artifact names/expiry and exact links; stale with main moved and expired
   artifact; newer run in progress sentence; network failure and retry recovery; offline without a
@@ -95,7 +95,7 @@ The page is read-only: it never writes a record, a setting or a file.
 ### What was not done / limits
 
 - No real Android or Windows device install was run; the page only reads run and artifact metadata.
-- Artifact download links still require a GitHub sign-in in the browser; the page says this and
-  links to the run's Artifacts section instead.
+- Artifact download links still require a GitHub sign-in in the browser; this state page records
+  that, while the Admin page links to the run's Artifacts section instead without saying so.
 - No workflow, live repository, gate, ceiling, budget, master prompt or module switch was edited.
 - No new dependency was added.
