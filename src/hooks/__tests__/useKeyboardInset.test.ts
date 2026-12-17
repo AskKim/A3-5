@@ -226,7 +226,7 @@ describe('useKeyboardInset', () => {
     // --kb-inset stays 0 and only the window resize says the sheet has become shorter.
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: 514 });
     viewport.height = 514;
-    window.dispatchEvent(new Event('resize'));
+    viewport.listeners.get('resize')?.();
     await nextFrame();
 
     expect(document.documentElement.style.getPropertyValue('--kb-inset')).toBe('0px');
@@ -249,7 +249,7 @@ describe('useKeyboardInset', () => {
     renderHook(() => useKeyboardInset());
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: 514 });
     viewport.height = 514;
-    window.dispatchEvent(new Event('resize'));
+    viewport.listeners.get('resize')?.();
     await nextFrame();
 
     expect(scrollIntoView).toHaveBeenCalledWith({

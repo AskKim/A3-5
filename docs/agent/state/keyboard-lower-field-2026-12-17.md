@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-17
 **Chat:** Freebuff (this chat)
 **Branch:** `freebuff/0235c0d7f343d1fc039b9708`
-**Base:** fresh `origin/main` `836bfc939`, fetched 2026-12-17
+**Base:** fresh `origin/main` `8b7374e56`, merged into the branch 2026-12-17
 **Job:** idle-work Tier B fix from job 6 finding `R3-1` in
 [`../findings/ADD_ANIMAL_TAB_ORDER_2026-12-15.md`](../findings/ADD_ANIMAL_TAB_ORDER_2026-12-15.md)
 **Images:** [`./keyboard-lower-field-2026-12-17/`](./keyboard-lower-field-2026-12-17/)
@@ -31,15 +31,24 @@ This Tier B job fixes that defect with a failing check first.
 
 ### What changed
 
-- `src/hooks/useKeyboardInset.ts` now listens to the `window` `resize` event and remembers the last
-  layout height (`window.innerHeight`). When the layout viewport gets shorter by more than the
-  keyboard floor while an `input`, `select` or `textarea` has focus, it forces
-  `scrollIntoView({ block: 'nearest', inline: 'nearest' })` on that field. This covers the
+- `src/hooks/useKeyboardInset.ts` now remembers the previous layout height (`lastLayoutHeight`,
+  compared with `innerHeight` in each `apply()`). Its existing `visualViewport` `resize` listener
+  already runs `apply()` when the keyboard shrinks the layout viewport; when the layout height is
+  smaller than the previous value, `apply()` clears the once-per-focus `revealed` guard and calls
+  `revealFocusedField()`. That scrolls a focused `input`, `select` or `textarea` with
+  `scrollIntoView({ block: 'nearest', inline: 'nearest' })`. This covers the
   `interactive-widget=resizes-content` case where the layout and visual viewport shrink together, so
   `--kb-inset` stays `0px` and the old `inset > 0` check never ran.
 - The Safari path (visual viewport shrinks while the layout height stays the same) still reveals a
   focused field once per focus, keeping the `BREED-NOTES-FLICKER-1` loop fixed. Focusout still drops
   `--kb-inset` to zero (`KINDLE-SHEET-STUCK-1`).
+- The first queue run (`queue-1797487543773-2e7e644`) failed the dev-preview boot cap at 1218 KiB
+  against the 1217 KiB budget. The same hook was tightened to reuse its existing `visualViewport`
+  `resize` listener (no new window listener) and to drop extra bytes in the same file
+  (`innerHeight`, combined element guard, bare `requestAnimationFrame`/`cancelAnimationFrame`, split
+  `visualViewport` guard). The dev-preview boot closure now measures 1,246,197 bytes = 1216.989 KiB,
+  11 bytes under the 1217 KiB cap, and the keeper direction passes too. No ceiling or budget was
+  raised.
 - `docs/agent/findings/ADD_ANIMAL_TAB_ORDER_2026-12-15.md` records the answer under `R3-1`.
 - No wording, control, gate, ceiling or budget changed.
 
@@ -77,6 +86,8 @@ Screenshot:
 - `npm run audit:docs -- --check` — PASS.
 - `npm run build` — PASS.
 - `npm run verify:chunks` and `npm run verify:hidden-omission` — PASS.
+- `npm run verify:bundle-budget` — PASS in both directions; dev-preview boot closure 1216.989 KiB
+  under the 1217 KiB ceiling after the first queue run failed at 1218 KiB.
 - Recorded before landing: `npm run verify:coverage` stays CI-owned for this routine change.
 
 ### Files touched
@@ -104,17 +115,18 @@ as four controls with doubled words).
   `interactive-widget=resizes-content` the layout and visual viewport shrink together, so
   `keyboardInsetFor` returns 0 and `apply()` never called `revealFocusedField()`. The sheet's `dvh`
   caps shrink automatically, leaving the focused lower field below the scroller's visible band.
-- **Fix:** in `src/hooks/useKeyboardInset.ts`, `let lastLayoutHeight = window.innerHeight` is
-  updated in `apply()`; `layoutShrank = layoutHeight < lastLayoutHeight - KEYBOARD_INSET_FLOOR_PX`
-  triggers `revealFocusedField(true)` even when `inset === 0`. `revealFocusedField(force)` accepts a
-  force flag that bypasses the once-per-focus `revealed` guard for this layout-shrink case, and
-  still returns early for anything that is not an `input`, `select` or `textarea`. A
-  `window.addEventListener('resize', schedule)` listener drives the check and is removed on
-  unmount.
+- **Fix:** in `src/hooks/useKeyboardInset.ts`, `let lastLayoutHeight = 0` is compared with
+  `innerHeight` and updated in `apply()`; `layoutShrank = layoutHeight < lastLayoutHeight` runs
+  after the `inset > 0` branch, and when true clears `revealed` and calls `revealFocusedField()` even
+  when `inset === 0`. The existing `visualViewport.addEventListener('resize', schedule)` listener
+  drives `apply()` on a `resizes-content` shrink, so no new event listener was added. The hook was
+  also kept under the boot cap by using `innerHeight` and bare `requestAnimationFrame`/
+  `cancelAnimationFrame`, combining the element guards, and splitting the `visualViewport` guard.
 - **Tests:** the two `R3-1` tests fake `visualViewport` at 844 and `window.innerHeight` at 844, focus
-  a field, then set both heights to 514, dispatch a `window` `resize` event and await one animation
-  frame; they assert `scrollIntoView` is called with `{ block: 'nearest', inline: 'nearest' }`, and
-  the first test also asserts `--kb-inset` is `0px` and `data-kb-open` is absent.
+  a field, then set both heights to 514, call the fake `visualViewport` `resize` listener and await
+  one animation frame; they assert `scrollIntoView` is called with
+  `{ block: 'nearest', inline: 'nearest' }`, and the first test also asserts `--kb-inset` is `0px`
+  and `data-kb-open` is absent.
 - **Browser evidence:** dev server (`npx vite --host 0.0.0.0 --port 3003 --strictPort`) with the
   chat preview host allowed; Cloud browser tab at 390 × 844 shrunk to 390 × 514; one screenshot under
   `keyboard-lower-field-2026-12-17/`. The dev banner shows `uncommitted changes` because the fix was

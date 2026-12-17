@@ -64,8 +64,9 @@ export function keyboardInsetFor({
 /** Publishes the covered height as `--kb-inset` for as long as the shell is mounted. */
 export function useKeyboardInset(): void {
   useEffect(() => {
-    if (typeof window === 'undefined' || !window.visualViewport) return;
+    if (typeof window === 'undefined') return;
     const viewport = window.visualViewport;
+    if (!viewport) return;
     const root = document.documentElement;
     let frame = 0;
 
@@ -81,7 +82,7 @@ export function useKeyboardInset(): void {
     // field moves the page again, which fires another viewport scroll and re-inflates the inset —
     // a loop the keeper saw as the screen fluttering (BREED-NOTES-FLICKER-1).
     let revealed: HTMLElement | null = null;
-    let lastLayoutHeight = window.innerHeight;
+    let lastLayoutHeight = 0;
 
     /**
      * Keeps a focused field inside the sheet after the sheet has shrunk.
@@ -92,11 +93,10 @@ export function useKeyboardInset(): void {
      * of yanking the page. A layout-viewport shrink (resizes-content keyboard) forces one reveal per
      * shrink even if the field was already revealed, because the sheet's visible band changed.
      */
-    const revealFocusedField = (force = false): void => {
+    const revealFocusedField = (): void => {
       const active = document.activeElement;
-      if (!(active instanceof HTMLElement)) return;
-      if (!active.matches('input, select, textarea')) return;
-      if (!force && active === revealed) return;
+      if (!(active instanceof HTMLElement && active.matches('input,select,textarea'))) return;
+      if (active === revealed) return;
       revealed = active;
       try {
         active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -112,8 +112,8 @@ export function useKeyboardInset(): void {
       const rawOffsetTop = viewport.offsetTop;
       const offsetTop =
         Number.isFinite(rawOffsetTop) && rawOffsetTop > 0 ? Math.round(rawOffsetTop) : 0;
-      const layoutHeight = window.innerHeight;
-      const layoutShrank = layoutHeight < lastLayoutHeight - KEYBOARD_INSET_FLOOR_PX;
+      const layoutHeight = innerHeight;
+      const layoutShrank = layoutHeight < lastLayoutHeight;
       lastLayoutHeight = layoutHeight;
       const measuredInset = keyboardInsetFor({
         layoutHeight,
@@ -129,17 +129,20 @@ export function useKeyboardInset(): void {
       if (inset > 0) {
         root.style.setProperty('--kb-offset-top', `${offsetTop}px`);
         root.dataset.kbOpen = 'true';
+        revealFocusedField();
       } else {
         root.style.removeProperty('--kb-offset-top');
         delete root.dataset.kbOpen;
       }
-      if (layoutShrank) revealFocusedField(true);
-      else if (inset > 0) revealFocusedField();
+      if (layoutShrank) {
+        revealed = null;
+        revealFocusedField();
+      }
     };
 
     const schedule = (): void => {
       if (frame) return;
-      frame = window.requestAnimationFrame(apply);
+      frame = requestAnimationFrame(apply);
     };
 
     const handleFocus = (): void => {
@@ -152,16 +155,14 @@ export function useKeyboardInset(): void {
     apply();
     viewport.addEventListener('resize', schedule);
     viewport.addEventListener('scroll', schedule);
-    window.addEventListener('resize', schedule);
     window.addEventListener('orientationchange', schedule);
     document.addEventListener('focusin', handleFocus);
     document.addEventListener('focusout', handleFocus);
 
     return () => {
-      if (frame) window.cancelAnimationFrame(frame);
+      if (frame) cancelAnimationFrame(frame);
       viewport.removeEventListener('resize', schedule);
       viewport.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
       window.removeEventListener('orientationchange', schedule);
       document.removeEventListener('focusin', handleFocus);
       document.removeEventListener('focusout', handleFocus);
