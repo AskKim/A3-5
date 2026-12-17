@@ -11,12 +11,21 @@ This is a read-only check of [`docs/agent/rules/ASSISTANT_ROUND.md`](../rules/AS
 
 **Result: 4 breaks in the rule page.** Two are missing paths in the worked examples, and two are stale `AR:`/`WO:` descriptions that no longer match today's briefs.
 
+**Follow-up (2026-12-17):** all four breaks are fixed in `8f0ba4441`; the read above is kept as written.
+
 | Line | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
 | 27, 36 | Both worked examples name `src/components/herd/HerdScreen.tsx`; line 36 also says "and its render test". | `src/components/herd/HerdScreen.tsx` does not exist. The screen is at `src/components/HerdScreen.tsx`. No single `HerdScreen.render.test.tsx` exists; the herd render tests are nine files matching `src/components/__tests__/herd*.render.test.tsx`. | Change both example paths to `src/components/HerdScreen.tsx` and name an existing herd render test file. |
 | 29 | The same-shape example says `Deliverable: docs/agent/findings/HERD_WALK_2.md`. | `docs/agent/findings/HERD_WALK_2.md` does not exist. It is a proposed deliverable in a "do not send" example, not a current page, but it is still a missing path in the page. | Name an existing findings page or write "a new findings page under `docs/agent/findings/`". |
 | 26, 43, 59, 62 | Line 26 starts a findings-page brief with `AR:`; line 43 calls `AR:` the "assistant round"; line 59 calls `WO:` the "work-order round"; line 62 says "the chat writes the work-order file". | Today `WO:` is used for docs and small jobs (the current look-job series, including findings pages and pointer edits) and `AR:` is used for work orders. State pages record direct `AR:` work-order briefs: `docs/agent/state/brief-variety-2026-12-15.md:14` and `docs/agent/state/fix-tasks-status-words-2026-12-15.md:49`. | Make `AR:` the work-order round and `WO:` the docs-and-small-jobs round, change line 26 to `WO:`, and drop "the chat writes the work-order file". |
 | 63-64 | A `WO:` round "replies with only `ALIGNED`, the work-order name, and `complete`", and "`ALIGNED` is never dropped on a `WO:` round". | Current `WO:` docs/small-job briefs ask for a short content report (this job asks for lines checked, breaks found and how it landed), not a work-order name or `complete`. The same old reply shape is repeated in `docs/agent/rules/AGENT_READING_MAP.md:22-23`, `docs/agent/rules/START_FAST.md:45-46` and `docs/agent/rules/WORKING_TOGETHER.md:23-24`. | Say a `WO:` reply gives the report the brief names (or keep `ALIGNED`, name and `complete` only for pre-staged batch orders), and update the three pages that repeat it. |
+
+**Fix status (2026-12-17, commit `8f0ba4441`).**
+
+- **Lines 27, 36 — fixed in `8f0ba4441`:** both examples now use `src/components/HerdScreen.tsx`; line 36 names `src/components/__tests__/herdScreenBulkAndFilters.render.test.tsx`.
+- **Line 29 — fixed in `8f0ba4441`:** the deliverable is now "a new findings page under `docs/agent/findings/`"; no missing file is named as fact.
+- **Lines 26, 43, 59, 62 — fixed in `8f0ba4441`:** `WO:` is for docs and small jobs and `AR:` is for work orders; the findings-page example uses `WO:`, and the work-order-file sentence is gone.
+- **Lines 63-64 — fixed in `8f0ba4441`:** `AR:` replies `ALIGNED`, the order name, and `complete`; `WO:` replies with the content report the brief asks for. `AGENT_READING_MAP.md:22-25`, `START_FAST.md:45-46` and `WORKING_TOGETHER.md:23-24` now agree with `ASSISTANT_ROUND.md`.
 
 ### What matched
 
