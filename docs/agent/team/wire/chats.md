@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 15:25 CST — chats (chat: freebuff/d4cfd9ff46fb7fd923ba7a88)
+
+- Did: F11 of workorder-test-signals-and-fixtures on branch freebuff/d4cfd9ff46fb7fd923ba7a88 from fresh origin/main fe8446fb4: diagnosticsAndSupportPanel.deep.render.test.tsx keeps no store, so the copied report waits on the copyTextWithFallback clipboard port and the diagnostics log/config, clear, export, quota, photo-prune, health, cache and rebuild writes wait on their port calls and settled promises before reading rendered status, copy label, box, quota warning, feedback or closed confirmation; removing the write port calls failed all 13 changed tests at their port waits with assertion errors, restored passed 19 of 19 with the default 1 s timeout and none raised (test commit cf42d3a6b).
+- Ref: Row F11 marked [DONE] and rewritten to the real signal; claim cd4cfd9 released; branch freebuff/d4cfd9ff46fb7fd923ba7a88 lands through the Merge Train.
+- Do not repeat: No store or row write exists on DiagnosticsAndSupportPanel; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: freebuff/d4cfd9ff46fb7fd923ba7a88
+
 ### 2026-12-17 15:14 CST — chats (chat: freebuff/f2cd70fd808bf0b1ac6eb6aa)
 
 - Did: Rewrote the hard row decision-offline-outbox-drain-or-stop in src/domain/humanAttentionRegister.ts so its ask carries Kim's leaning from AskKim/buffy ideas/keeper-outbox-design-2026-12-17.md (commit b93e9f718): keeper settings rather than a hard stop, default 30-day prune with old-device room line, two gentle timed notices and a third by situation, honest warnings, fresh cloud backup reminder, stale-data overwrite tracking, and aggressive testing; kept evidence anchors and hard tier, added note with the ideas page path, updated state docs/agent/state/offline-outbox-drain-or-stop-decision-2026-12-17.md.
