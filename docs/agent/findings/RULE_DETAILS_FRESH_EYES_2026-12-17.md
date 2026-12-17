@@ -93,7 +93,7 @@ code or copy changed.
   runs match the current floor. The dated readings are historical and were not re-run.
 - The Post-R4 test counts (18 `breedingScreen.deep` tests, 13 `developmentScreen.deep` tests) are
   dated records; the current files hold 43 and 16 tests. Not counted as a break.
-- `docs/agent/README.md:166` and `docs/README.md:554` describe `RULE_DETAILS.md` with the same
+- `docs/agent/README.md:166` and `docs/README.md:547` describe `RULE_DETAILS.md` with the same
   five-topic summary as Part 1, so the omission in break 5 also appears there; outside this page.
 - The six-shard list is also repeated in `docs/knowledge/07-engineering-system.md:48` and
   `docs/agent/rules/FULL_SWEEP_RUNBOOK.md:70`; both also omit `coverage:scripts`, outside this page.
@@ -126,8 +126,8 @@ Source page not edited; only this findings page and the two README rows were add
 | Read tests for named checks | `printPreviewModes` fake timers + 1800 ms; `developmentScreen.deep` `openWorkspace()` plus `openEverything()` in 3 tests; named test files exist; `modelsDateParsing.test.ts` no TZ; 1,000-iteration KDF fixtures in two import/export tests |
 | `grep` happy-dom in `package.json` and `package-lock.json` | No package entry; only optional peer notes at lockfile lines 8488, 8520 |
 | Named commits and plans | `51ca28e7e`, `fff17de58`, `11869808a`, `b3fbefb18`, `ecd79ecca`, `df62a93aa`, `b9ffb25ac`, `86121ae35`, `e0054213e`, `efc131182`, `a38d29180` checked; `handoff-v3-coverage-quick-wins` at `decisions.json:1098`; `handoff-vitest-slow-suites-cleanup` at `handoff-v4-engine-extraction.yaml:11`; `handoff-render-mount-cost` closed by `fff17de58` |
-| `npm run audit:docs -- --check` | PASS: 4,639 files scanned, 70 READMEs, 0 findings (on this branch with this page and index rows) |
-| `npm run verify:agent-doc-links` | PASS: 3,423 Markdown links across 508 files and 216 fragments (on this branch with this page indexed) |
+| `npm run audit:docs -- --check` | PASS: 4,631 files scanned, 70 READMEs, 0 findings (on this branch with this page and index rows) |
+| `npm run verify:agent-doc-links` | PASS: 3,247 Markdown links across 498 files and 140 fragments (on this branch with this page indexed) |
 | `git diff --check` | PASS |
 
 **Line-by-line coverage.**
@@ -148,6 +148,6 @@ Source page not edited; only this findings page and the two README rows were add
 | 65-67 | Preflight launcher flags | manifest, generator, reset backup path and reopen-phase history rule all match the scripts and readme |
 | 68 | Blank line | — |
 
-**Checks for this findings page.** `npm run audit:docs -- --check` PASS (4,639 files scanned, 70
-READMEs, 0 findings), `npm run verify:agent-doc-links` PASS (3,423 Markdown links across 508 files and
-216 fragments) and `git diff --check` PASS. `RULE_DETAILS.md`, code and tests remain untouched.
+**Checks for this findings page.** `npm run audit:docs -- --check` PASS (4,631 files scanned, 70
+READMEs, 0 findings), `npm run verify:agent-doc-links` PASS (3,247 Markdown links across 498 files and
+140 fragments) and `git diff --check` PASS. `RULE_DETAILS.md`, code and tests remain untouched.
