@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 14:37 CST — chats (chat: freebuff/f2cd70fd808bf0b1ac6eb6aa)
+
+- Did: Rewrote the hard row decision-offline-outbox-drain-or-stop in src/domain/humanAttentionRegister.ts so its ask carries Kim's leaning from AskKim/buffy ideas/keeper-outbox-design-2026-12-17.md (commit b93e9f718): keeper settings rather than a hard stop, default 30-day prune with old-device room line, two gentle timed notices and a third by situation, honest warnings, fresh cloud backup reminder, stale-data overwrite tracking, and aggressive testing; kept evidence anchors and hard tier, added note with the ideas page path, updated state docs/agent/state/offline-outbox-drain-or-stop-decision-2026-12-17.md.
+- Ref: Row updated from Kim's leaning; no app code, other row, prompt, scorecard, deploy file, verify threshold or protected folder changed.
+- Do not repeat: Kim's answer and a future work order for the settings and notices; no other chat waits.
+- Chat: freebuff/f2cd70fd808bf0b1ac6eb6aa
+
 ### 2026-12-17 13:39 CST — chats (chat: freebuff/5168c47a8e28d3f7c5b0b825)
 
 - Did: F7 of workorder-test-signals-and-fixtures on branch freebuff/5168c47a8e28d3f7c5b0b825 from fresh origin/main a600be17a: componentsScreenResiduals.test.tsx has no store row to wait on; no residual screen holds a store in these tests and none writes a store row (SpeciesDashboardScreen gets a store stub and only reads rendered launchers and the photo map), so each write path is a mock port whose settled promise drives the screen (Bench onCommitEntry and onArchiveAnimal; Economics downloadTextFile, optimizeImageFile and onSaveYouthProjectBook; Suggestions load, save, remove and clear; E-Legs optimizeImageFile and onSaveShow; Journal onSaveJournalEntry); the twelve text-wait tests now wait on each port's recorded call and its settled promise before reading the next row, notice, alert, closed dialog or panel, or kept editor (test commit 20d9bb3fa); removing the port calls failed all twelve at that wait and restored passed 48 of 48 with no timeout raised.
