@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-17 07:13 CST — bo
+
+- Did: Added 32 real coverage tests for app profile schema, runtime wiring, dialog, shims, TasksScreen and Storage Stress export; recorded before/after numbers and dead-code notes in findings/state pages and README rows; rebased cleanly onto latest main after conflict quarantine.
+- Ref: npm run verify:coverage exits 0 on branch after fresh origin/main 9c6d07db2; focused 7 suites 191 tests pass; five metrics rose (components statements 91.76->91.94, app lines 95.06->96.78, app functions 91.48->95.08, app statements 94.59->96.11, utils branches 89.32->90.88); no threshold or ignore changed.
+- Do not repeat: Merge Train landing; no blockers.
+
 ### 2026-12-17 06:45 CST — bo
 
 - Did: Built offload candidate 4: a read-only scheduled doc index row check. Added .github/workflows/doc-index-check.yml (daily 53 9 * * * UTC and workflow_dispatch; contents read + issues write only; default GITHUB_TOKEN) and scripts/check-doc-index.ts (npm run check:doc-index, --dry-run prints the issue body). It checks every docs/agent/state/*.md and docs/agent/findings/*.md page has its row in the docs/agent/README.md state/findings tables and its docs/README.md entry (reusing npm run audit:docs index gaps), flags stale rows in both READMEs, and lists docs/agent/rules/*.md paths or relative links naming a missing page. It updates one rolling issue labelled doc-index-check with marker <!-- doc-index-check --> in place, including a clean run, and never edits files, pushes main or opens a PR. Added rule page docs/agent/rules/DOC_INDEX_ROWS.md, state page docs/agent/state/doc-index-check-2026-12-17.md, README and workflow-doc rows, tests src/domain/__tests__/docIndexCheck.test.ts, regenerated src/app/adminWorkflows.ts and KNOWLEDGE_BASE.md, updated AGENT_READING_MAP.md sizes.
