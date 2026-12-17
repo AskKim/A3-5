@@ -89,6 +89,14 @@ vi.mock('../SchedulerGantt', async (importOriginal) => {
   };
 });
 
+// The console writes its quota probe, export canary and worker reclaim through app ports; record
+// each port call so the tests wait on the port and its promise rather than on rendered wording.
+const devPortState = vi.hoisted(() => ({
+  verifyQuota: vi.fn(),
+  runCanary: vi.fn(),
+  terminateWorker: vi.fn(),
+}));
+
 // The console reads these ports on mount; fake them so the screen renders in jsdom.
 vi.mock('../../app/ports/opfsStorage', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../app/ports/opfsStorage')>()),
@@ -99,10 +107,27 @@ vi.mock('../../app/ports/opfsStorage', async (importOriginal) => ({
     totalBytes: 0,
     namespaces: [],
   }),
+  runOpfsExportCanary: (
+    ...args: Parameters<typeof import('../../app/ports/opfsStorage').runOpfsExportCanary>
+  ) => devPortState.runCanary(...args),
   readPriorUseSentinel: () => null,
   readOpfsPruneSyncWarning: () => null,
   getActiveOpfsHandleCount: () => 0,
   getActiveTempFiles: () => [],
+}));
+
+vi.mock('../../app/ports/storageProtection', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../app/ports/storageProtection')>()),
+  verifyStorageQuotaForDiagnosticAction: (
+    ...args: Parameters<
+      typeof import('../../app/ports/storageProtection').verifyStorageQuotaForDiagnosticAction
+    >
+  ) => devPortState.verifyQuota(...args),
+}));
+
+vi.mock('../../app/ports/offThreadWorkerClient', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../app/ports/offThreadWorkerClient')>()),
+  terminateIdleArchiveWorker: () => devPortState.terminateWorker(),
 }));
 
 vi.mock('../../app/ports/localSyncChannels', async (importOriginal) => ({
@@ -114,6 +139,16 @@ vi.mock('../../app/ports/localSyncChannels', async (importOriginal) => ({
 
 const PIXEL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((next, fail) => {
+    resolve = next;
+    reject = fail;
+  });
+  return { promise, resolve, reject };
+}
 
 afterEach(() => {
   cleanup();
@@ -171,14 +206,12 @@ describe('SampleDataNotice residuals', () => {
   });
 
   it('keeps the buttons disabled while a removal is still running', async () => {
-    let finish: () => void = () => undefined;
-    const pending = new Promise<void>((resolve) => {
-      finish = resolve;
-    });
+    const pending = deferred<void>();
+    const onRemoveAllSampleData = vi.fn(() => pending.promise);
     render(
       <SampleDataNotice
         snapshot={buildFullPredefinedSampleSnapshot()}
-        onRemoveAllSampleData={() => pending}
+        onRemoveAllSampleData={onRemoveAllSampleData}
       />
     );
     fireEvent.click(screen.getByRole('button', { name: /choose a species or all/i }));
@@ -187,8 +220,13 @@ describe('SampleDataNotice residuals', () => {
     expect((screen.getByRole('button', { name: /Removing/ }) as HTMLButtonElement).disabled).toBe(
       true
     );
-    finish();
-    await waitFor(() => expect(screen.queryByText(/Only sample data is removed/)).toBeNull());
+    // The removal port's promise is the write; the confirmation closes only after it settles.
+    await waitFor(() => expect(onRemoveAllSampleData).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      pending.resolve();
+      await pending.promise;
+    });
+    expect(screen.queryByText(/Only sample data is removed/)).toBeNull();
   });
 });
 
@@ -864,6 +902,13 @@ describe('PairingComparisonMatrix backlog arms', () => {
 });
 
 describe('DevelopmentScreen backlog', () => {
+  beforeEach(() => {
+    devPortState.verifyQuota.mockReset();
+    devPortState.verifyQuota.mockResolvedValue(quotaProbeResult());
+    devPortState.runCanary.mockReset();
+    devPortState.terminateWorker.mockReset();
+  });
+
   function emptyStatus() {
     return {
       supported: true,
@@ -874,6 +919,25 @@ describe('DevelopmentScreen backlog', () => {
       checkedAtIso: '2026-01-01T00:00:00.000Z',
       isNativeWrapper: false,
       nativeContainerInfo: null,
+    };
+  }
+
+  function quotaProbeResult() {
+    return {
+      level: 'ok' as const,
+      allowed: true,
+      requiresConfirmation: false,
+      opfsSupported: true,
+      storageApiSupported: true,
+      persisted: false,
+      percentUsed: 12,
+      usageBytes: 2_400_000,
+      quotaBytes: 20_000_000,
+      remainingBytes: 17_600_000,
+      estimatedRequiredBytes: 512 * 1024,
+      headline: 'Quota headroom OK for the residual probe',
+      detail: '17.6 MB remains.',
+      statusSnapshot: emptyStatus(),
     };
   }
 
@@ -941,7 +1005,11 @@ describe('DevelopmentScreen backlog', () => {
   });
 
   it('purges the OPFS scratchpad and wipes records only after the phrase', async () => {
-    const handlers = renderConsole();
+    const purgeAnswer = deferred<{ filesRemoved: number; bytesFreed: number }>();
+    const wipeAnswer = deferred<void>();
+    const onPurgeOpfsTmp = vi.fn(() => purgeAnswer.promise);
+    const onClearAllRecords = vi.fn(() => wipeAnswer.promise);
+    renderConsole({ onPurgeOpfsTmp, onClearAllRecords });
     fireEvent.click(screen.getByRole('tab', { name: /Maintenance/i }));
     fireEvent.click(
       screen.getByRole('button', { name: /DESTRUCTIVE DEVELOPER & RESET LAB/i })
@@ -955,50 +1023,83 @@ describe('DevelopmentScreen backlog', () => {
       { target: { value: DESTRUCTIVE_CONFIRM_PHRASES.purge_opfs_tmp } }
     );
     fireEvent.click(screen.getByRole('button', { name: 'Purge /tmp' }));
-    await waitFor(() => expect(handlers.onPurgeOpfsTmp).toHaveBeenCalled());
-    await waitFor(() => expect(document.body.textContent).toMatch(/Purged/));
+    await waitFor(() => expect(onPurgeOpfsTmp).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      purgeAnswer.resolve({ filesRemoved: 2, bytesFreed: 4096 });
+      await purgeAnswer.promise;
+    });
+    await waitFor(() => expect(screen.getByText(/Purged 2 stale file\(s\)/)).toBeTruthy());
 
     fireEvent.change(
       screen.getByPlaceholderText(DESTRUCTIVE_CONFIRM_PHRASES.wipe_all_animals),
       { target: { value: DESTRUCTIVE_CONFIRM_PHRASES.wipe_all_animals } }
     );
     fireEvent.click(screen.getByRole('button', { name: 'Wipe All Records' }));
-    await waitFor(() => expect(handlers.onClearAllRecords).toHaveBeenCalled());
-    await waitFor(() => expect(document.body.textContent).toMatch(/records cleared/i));
+    await waitFor(() => expect(onClearAllRecords).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      wipeAnswer.resolve();
+      await wipeAnswer.promise;
+    });
+    await waitFor(() =>
+      expect(
+        screen.getByText('All animal, breeding, cage, task, care log, and show records cleared.')
+      ).toBeTruthy()
+    );
   });
 
   it('runs the storage quota probe and the OPFS export canary', async () => {
+    const quotaAnswer = deferred<ReturnType<typeof quotaProbeResult>>();
+    const canaryAnswer = deferred<{ ok: boolean; skipped: boolean; skippedHeavyZip: boolean }>();
+    devPortState.verifyQuota.mockReturnValueOnce(quotaAnswer.promise);
+    devPortState.runCanary.mockReturnValueOnce(canaryAnswer.promise);
     renderConsole();
     fireEvent.click(screen.getByRole('tab', { name: /Storage/i }));
-    const protection = screen.queryByRole('button', {
-      name: /Storage Protection & Quota Pre-Flight/i,
-    });
-    if (protection) fireEvent.click(protection);
-    const probe = screen.queryByRole('button', { name: /Run Quota Pre-Flight Probe/ });
-    if (probe) fireEvent.click(probe);
-    await waitFor(() => expect(document.body.textContent).toMatch(/quota/i));
 
-    const inspector = screen.queryByRole('button', {
-      name: /OPFS Namespace Inspector & Export Canary Probe/i,
+    fireEvent.click(
+      screen.getByRole('button', { name: /Storage Protection & Quota Pre-Flight/i })
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Run Quota Pre-Flight Probe' }));
+    await waitFor(() => expect(devPortState.verifyQuota).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      quotaAnswer.resolve(quotaProbeResult());
+      await quotaAnswer.promise;
     });
-    if (inspector) fireEvent.click(inspector);
-    const canary = screen.queryByRole('button', { name: /Run Export Canary Probe/ });
-    if (canary) fireEvent.click(canary);
-    await waitFor(() => expect(document.body.textContent).toMatch(/canary/i));
+    await waitFor(() =>
+      expect(screen.getByText('Quota headroom OK for the residual probe')).toBeTruthy()
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /OPFS Namespace & Canary Inspector/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Run Export Canary Probe' }));
+    await waitFor(() => expect(devPortState.runCanary).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      canaryAnswer.resolve({ ok: true, skipped: false, skippedHeavyZip: false });
+      await canaryAnswer.promise;
+    });
+    await waitFor(() =>
+      expect(screen.getByText(/OPFS \/tmp round-trip canary passed cleanly/)).toBeTruthy()
+    );
   });
 
   it('terminates the idle archive worker from the runtime tab', async () => {
+    devPortState.terminateWorker.mockReturnValue(true);
     renderConsole();
     fireEvent.click(screen.getByRole('tab', { name: /Runtime/i }));
-    const matrix = screen.queryByRole('button', { name: /Browser/i });
-    if (matrix) fireEvent.click(matrix);
-    const terminate = screen.queryByRole('button', { name: 'Terminate Idle Archive Worker' });
-    if (terminate) fireEvent.click(terminate);
-    await waitFor(() => expect(document.body.textContent).toMatch(/Archive/i));
+    fireEvent.click(
+      screen.getByRole('button', { name: /Browser Capability Matrix & Worker Pool Control/i })
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Terminate Idle Archive Worker' }));
+    await waitFor(() => expect(devPortState.terminateWorker).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(screen.getByText(/Terminated idle Archive\/Import Web Worker/)).toBeTruthy()
+    );
   });
 
   it('arms the destructive lab and runs the phrase-gated sync and factory resets', async () => {
-    const handlers = renderConsole();
+    const syncAnswer = deferred<void>();
+    const factoryAnswer = deferred<void>();
+    const onClearLocalSyncAndReminderState = vi.fn(() => syncAnswer.promise);
+    const onRestoreFactoryDefaults = vi.fn(() => factoryAnswer.promise);
+    renderConsole({ onClearLocalSyncAndReminderState, onRestoreFactoryDefaults });
     fireEvent.click(screen.getByRole('tab', { name: /Maintenance/i }));
     fireEvent.click(
       screen.getByRole('button', { name: /DESTRUCTIVE DEVELOPER & RESET LAB/i })
@@ -1009,13 +1110,29 @@ describe('DevelopmentScreen backlog', () => {
       target: { value: 'RESET SYNC' },
     });
     fireEvent.click(screen.getByRole('button', { name: /Clear.*Sync|Sync Outbox/i }));
-    await waitFor(() => expect(handlers.onClearLocalSyncAndReminderState).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(onClearLocalSyncAndReminderState).toHaveBeenCalledTimes(1)
+    );
+    await act(async () => {
+      syncAnswer.resolve();
+      await syncAnswer.promise;
+    });
+    await waitFor(() =>
+      expect(screen.getByText(/Cleared local delta sync outbox queue/)).toBeTruthy()
+    );
 
     fireEvent.change(screen.getByPlaceholderText('FACTORY RESET'), {
       target: { value: 'FACTORY RESET' },
     });
     fireEvent.click(screen.getByRole('button', { name: /Factory Reset App/i }));
-    await waitFor(() => expect(handlers.onRestoreFactoryDefaults).toHaveBeenCalled());
+    await waitFor(() => expect(onRestoreFactoryDefaults).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      factoryAnswer.resolve();
+      await factoryAnswer.promise;
+    });
+    await waitFor(() =>
+      expect(screen.getByText(/App restored to factory defaults/)).toBeTruthy()
+    );
   });
 });
 
