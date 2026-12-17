@@ -8,8 +8,8 @@
  * still checks as before when the switch is off.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Defect OFFLINE-NET-2. The gate lives in `detectStaleShell()` and is supplied by the app wiring as
- * `getEffectiveOnlineStatus`; `loadWithSingleRetry` passes the host's `isOnline` check through.
+ * Defect OFFLINE-NET-2. The gate lives in `loadWithSingleRetry()` and is supplied by the app wiring
+ * as `getEffectiveOnlineStatus` through `configureLazyRouteDefaults`.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
