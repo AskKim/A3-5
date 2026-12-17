@@ -29,6 +29,30 @@ edited; docs only.
 | 122-134 | "Today" counts: SettingsAndSync 362, ImportExportHub 788, JudgeNotebook 897, Development 764, ClientCrm 853, FeedLedger 175, Pedigree 57, Breeding 447, rationales gone, models 24, geneticsEngine 60. | Current `wc -l`: SettingsAndSync 357, ImportExportHub 863, JudgeNotebook 897 (match), Development 757, ClientCrm 704, FeedLedger 175 (match), Pedigree 57 (match), Breeding 468, `rationales.ts` absent (match), models 25, geneticsEngine 52. Seven rows drifted. | Refresh the "Today" column to the current line counts; keep `JudgeNotebookScreen`, `FeedLedgerScreen`, `PedigreeScreen` and `rationales.ts` unchanged. |
 | 136-141 | "The real list over 2,000 lines today is **two files**: `src/domain/pdfExporter.ts` — 2,098 lines... and `src/components/__tests__/componentsBindingBacklogResiduals.test.tsx` — 2,004 lines." | Across tracked `src/` and `scripts/` files, the only file over 2,000 lines is `componentsBindingBacklogResiduals.test.tsx` at 2,113 lines. `pdfExporter.ts` is now 56 lines, as the page's own split section says; it has already been split. | "The only tracked source file over 2,000 lines today is `src/components/__tests__/componentsBindingBacklogResiduals.test.tsx` — 2,113 lines of tests. `pdfExporter.ts` is already a 56-line entry after the split." |
 
+### Fix status — 2026-12-17
+
+All 10 breaks were still present on fresh `origin/main` `2258499e5` when the fix started; none was
+moot. Each was fixed in the source page in commit `ca3da373b`
+(`ca3da373b0fdb479ab3647e6ed4b6bc0c3065e02`). The source page is now blob
+`5758496541d643a3876f9b9b4ca4ff08a1375c4c`: 158 lines (123 non-blank), 9,583 B. No app code, copy,
+gate, script, test or other rules page changed.
+
+| Break | Lines in the read | Status | Evidence |
+| --- | --- | --- | --- |
+| 1 | 6 | Fixed in `ca3da373b` | Header is `Plan and status record`; records `107338f3`, Cut 1 `da87032e8`, PDF split `b39fc44d6`, and on `main` at `2258499e5` says row W1 of `docs/plans/workorder-spaghetti-shape-residuals.yaml` is `[TODO]` and waits on `decision-w1-store-split`. |
+| 2 | 10, 18-29, 47-51, 67-68, 79-89 | Fixed in `ca3da373b` | Re-measured on `2258499e5`: file 1,630 lines, hook 174-1,627, body 1,453, return 1413-1626 (214 lines, 207 keys); section spans 174-348, 349-474, 475-1373, 1374-1380 and 1413-1626; Cut 1 table adds body now 1,453 (+34 since the cut); remaining cuts estimated from 1,453 (roughly 1,088). |
+| 3 | 43-54, 70-89 | Fixed in `ca3da373b` | Cut table row 1 is marked **Done** and names `useBackupRestoreSlice.ts`; order is now `Remaining order: 2 → 4 → 3; routing is the next cut.` |
+| 4 | 37-39 | Fixed in `ca3da373b` | Bullet says no hook block over 80 lines except `sliceCorePorts`, requires all four inline names, and says the test does not scan the final return literal; focused boundary test passes (2 tests). |
+| 5 | 94-105 | Fixed in `ca3da373b` | PDF table has eight files with counts 1,123 / 367 / 280 / 209 / 315 / 48 / 256 / 106; shared sentence names `createPedigreePageOps` plus `pdfDocument.ts`, `pdfPrimitives.ts` and `printPageFill.ts`, and notes the `./pdfPrintability` re-export. |
+| 6 | 107-112 | Fixed in `ca3da373b` | Keeps split-time digests `4ca5e3c5…`, `9fed222c…`, `e3fe88f7…`; records later moves to `23a3659d…` certificate (PRINT-SHRINK/PRINT-FILL) and `f6b9d400…` pedigree (document depth rule); focused byte test passes (1 test). |
+| 7 | 114-115 | Fixed in `ca3da373b` | Qualifies `npm run verify` at `b39fc44d6` (604 of 604 test files, ceiling 4,488) and says current tree at `2258499e5` has 803 test files; re-run before quoting a current count. |
+| 8 | 117-120 | Fixed in `ca3da373b` | Intro now names 13 files (10 screens and 3 domain files) and says the 11 files checked below are under the line on `2258499e5`. |
+| 9 | 122-134 | Fixed in `ca3da373b` | Today column refreshed on `2258499e5`: 357, 863, 897, 757, 704, 175, 57, 468, gone, 25, 52; matching rows kept. |
+| 10 | 136-141 | Fixed in `ca3da373b` | List is now one file: `componentsBindingBacklogResiduals.test.tsx` 2,113 lines; notes `pdfExporter.ts` is already a 56-line entry after the split. |
+
+Focused tests passed on `2258499e5`: 3 files, 6 tests. Standing checks ran on this branch after this
+edit; results are in the landing report.
+
 ### What matched
 
 - Shape and history: SPDX lines 1-2, title, PART 1 and PART 2 are present; 143 lines, 109 non-blank,
