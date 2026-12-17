@@ -20,6 +20,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 ### 2026-12-17 04:50 CST — bo
 
+- Did: Restored lesson 10, The power to look is mine, and a read is not chat work, from branch freebuff/b6331b9bc16907b3592bbfae commit 7730ac0ee between lessons 9 and 11 in docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md; set the log's PART 1 count to eleven lessons (numbered 1–11) and updated the docs/README.md row for the log to say eleven in all; added state page docs/agent/state/lesson-10-restored-2026-12-17.md; confirmed merged branch docs-move-batch-3-2026-12-17 tip f8c9e7541 is an ancestor of origin/main through c34fe149a and deleted it on origin
+- Ref: Branch docs/lesson-10-log-2026-12-17 from fresh origin/main 09ca3bd2d; lessons 1–9 and 11 unchanged; no prompt, scorecard, deploy file, budget, ceiling, keep-off file, app code or AskKim/Pedigree path changed
+- Do not repeat: Do not copy the older 2026-12-16 bo wire entry and do not edit dated findings, wire entries or state records; no failed-* branch touched; landing waits on the Merge Train
+
+### 2026-12-17 04:50 CST — bo
+
 - Did: Merge Train now resolves strictly additive README row conflicts: complete table rows added by both sides inside an existing Markdown table in docs/README.md or docs/agent/README.md keep both sides; edits, deletions, non-row text, malformed rows and any other file quarantine. Red-first mergeTrain.test.ts failed for both files then passed 18/18; landed as 09ca3bd2d.
 - Ref: Commit 80eae948f on queue-1797504194047-80eae94; tests in src/domain/__tests__/mergeTrain.test.ts; rule in docs/agent/rules/LANDING.md; state page docs/agent/state/merge-train-additive-readme-rows-2026-12-17.md; checks tsc, verify:landing-tree and verify:gates PASS.
 - Do not repeat: No failed-* branch deleted; prune, batch 2 and batch 1 branches untouched; no prompt, scorecard, deploy file, budget, ceiling, keep-off file or AskKim/Pedigree changed.
@@ -151,7 +157,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Pointed A3-5 docs to AskKim/buffy for living, non-load-bearing docs and ideas, kept AskKim/Misc staging/<job>/ for files waiting to land, and asked Bea and Casey on the ask line (Bea: which file is her page of Kim's prose explaining upcoming modules, and what keeps it in awareness).
 - Ref: branch docs/point-to-docs-repo-2026-12-16 on fresh origin/main 076b09b47; docs only; no prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree file changed.
 - Do not repeat: Living docs and ideas go in AskKim/buffy, not Misc staging or A3-5 load-bearing docs; staging stays for files waiting to land; waits on Bea's answer in docs/agent/team/ask/bea.md.
+### 2026-12-16 08:30 CST — bo
 
+- Did: Kim's two memory fixes: created per-assistant scratch to-do files in AskKim/Misc at todo/bo.md, todo/bea.md, todo/casey.md and todo/README.md (Misc commit 3c6e8f4; each file owned by that assistant, append a dated task, tick with [x] when done or dropped, header carries the sanitize note and says the repos and the wire hold the record of truth; only bo has a first entry today), asked bea and casey on the ask line what they would change, and added one line each to docs/agent/MEMORY_JOGGER.md and docs/agent/rules/WORKING_TOGETHER.md that docs/agent/state/REMAINING_WORK.md and docs/agent/state/IDLE_WORK.md exist, their contents need not be memorised, and every poll checks both when there is no assigned work; docs/agent/rules/START_AS_A_NEW_ASSISTANT.md already names both pages so it is unchanged.
+- Ref: Branch docs/scratch-todo-and-idle-pages-2026-12-16 from fresh origin/main 364b3d434; state page docs/agent/state/scratch-todo-and-idle-pages-2026-12-16.md and docs/README.md row; docs only, no code, test, prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree changed.
+- Do not repeat: Waits on bea and casey's answers on the ask line; landing waits on the Merge Train and a fresh origin/main tip whose checks are all successful.
 ### 2026-12-16 08:24 CST — bo
 
 - Did: Cut backup branch backup/screenshots-before-cleanup-2026-12-16 at a2bed0189cd2ec8a38f7f032ddbb933c55a43291 from fresh origin/main before any deletion, recounted 1,948 tracked images on that tip (1,509 referenced by path or file name in repo text, 439 referenced nowhere), deleted 437 unreferenced images in one commit with all 437 dropped paths in the commit message, and kept five emptied folders with .gitkeep. verify:android failed after the first deletion because fastlane/metadata/android/en-US/images/phoneScreenshots held 0 PNGs and Play wants 1-8, so 1_en-US.png and 2_en-US.png were restored from the backup branch. State page docs/agent/state/screenshot-cleanup-2026-12-16.md records counts before and after, the backup branch and commit, and the folders; no docs restructured or moved.
