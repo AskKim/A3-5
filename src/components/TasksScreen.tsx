@@ -24,6 +24,7 @@ import { BackControl } from './BackControl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { countOpenTasks, formatReadableDate, isTaskOpen, linkedAnimalStatusLabel, todayDateIso, type TaskCategory, type TaskPriority, type WorkspaceSettings, type WorkspaceTask } from '../domain/models';
+import { selectOutdatedTasks } from '../domain/taskMaster';
 import { BreedingTickSheetPrintButton } from './breeding/BreedingTickSheetPrintButton';
 import { NewTaskForm } from './speciesDashboard/NewTaskForm';
 import { SaveFailureNotice } from './SaveFailureNotice';
@@ -43,7 +44,7 @@ export interface TasksScreenProps {
     draft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
   ) => Promise<boolean>;
   onToggleTaskCompleted: (task: WorkspaceTask) => Promise<boolean> | boolean | void;
-  onDeleteTask: (taskId: string) => void;
+  onDeleteTask: (taskId: string) => Promise<void> | void;
 }
 
 const FILTERS: ReadonlyArray<{ id: TaskFilter; label: string }> = [
@@ -137,6 +138,28 @@ export function TasksScreen({
   );
   const openCount = countOpenTasks(sorted);
   const doneCount = sorted.length - openCount;
+  const [clearOverdueConfirmOpen, setClearOverdueConfirmOpen] = useState(false);
+  const [clearOverdueBusy, setClearOverdueBusy] = useState(false);
+  const [clearOverdueMessage, setClearOverdueMessage] = useState('');
+  const outdatedTasks = useMemo(() => selectOutdatedTasks(tasks, todayIso), [tasks, todayIso]);
+  const outdatedLabel = `${outdatedTasks.length} overdue ${outdatedTasks.length === 1 ? 'task' : 'tasks'}`;
+  const clearOverdueTasks = async () => {
+    if (outdatedTasks.length === 0 || clearOverdueBusy) return;
+    setClearOverdueBusy(true);
+    setClearOverdueMessage('');
+    const label = outdatedLabel;
+    try {
+      // Wait for each delete before the next: the store reloads its state after each one, so
+      // fire-and-forget calls race each other and leave most of the overdue tasks behind.
+      for (const task of outdatedTasks) await onDeleteTask(task.id);
+      setClearOverdueMessage(`Cleared ${label}.`);
+    } catch {
+      setClearOverdueMessage('Could not clear all overdue tasks. Try again.');
+    } finally {
+      setClearOverdueBusy(false);
+      setClearOverdueConfirmOpen(false);
+    }
+  };
   const displayTasks = useMemo(() => {
     const held = Object.values(heldDoneTasks);
     if (filter !== 'open') return sorted;
@@ -316,12 +339,68 @@ export function TasksScreen({
         />
         <button
           type="button"
+          onClick={() => setClearOverdueConfirmOpen(true)}
+          disabled={outdatedTasks.length === 0 || clearOverdueBusy}
+          className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold text-[var(--workspace-ink)] disabled:opacity-50"
+        >
+          Clear overdue tasks
+        </button>
+        <button
+          type="button"
           onClick={() => setShowForm((open) => !open)}
           className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 sm:ml-auto"
         >
           {showForm ? 'Cancel' : 'Add a chore'}
         </button>
       </div>
+
+      {clearOverdueConfirmOpen && (
+        <div
+          role="group"
+          aria-label="Confirm clear overdue tasks"
+          className="rounded-xl border border-[var(--workspace-terracotta)]/40 bg-[var(--workspace-canvas)] p-3 space-y-2"
+        >
+          <p role="alert" className="text-xs font-semibold text-[var(--workspace-ink)]">
+            {`Clear ${outdatedLabel}? ${outdatedTasks.length === 1 ? 'It' : 'They'} will be deleted.`}
+          </p>
+          <ul aria-label="Overdue tasks to clear" className="list-disc pl-5 text-[11px] text-[var(--workspace-ink)] space-y-0.5">
+            {outdatedTasks.map((task) => (
+              <li key={task.id}>
+                {task.title} — {formatReadableDate(task.dueDateIso)}
+              </li>
+            ))}
+          </ul>
+          <p className="text-[11px] text-[var(--workspace-muted)]">
+            Only open tasks due before today are deleted. Completed tasks, tasks due today or later,
+            tasks with no due date, and animals are not touched.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => void clearOverdueTasks()}
+              disabled={clearOverdueBusy}
+              className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-xs font-semibold disabled:opacity-60"
+            >
+              {clearOverdueBusy
+                ? 'Clearing…'
+                : `Clear ${outdatedTasks.length} ${outdatedTasks.length === 1 ? 'task' : 'tasks'}`}
+            </button>
+            <button
+              type="button"
+              onClick={() => setClearOverdueConfirmOpen(false)}
+              className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold"
+            >
+              Keep tasks
+            </button>
+          </div>
+        </div>
+      )}
+
+      {clearOverdueMessage && (
+        <p role="status" className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+          {clearOverdueMessage}
+        </p>
+      )}
 
       {showForm && (
         <NewTaskForm
