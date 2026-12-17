@@ -80,8 +80,8 @@ shows and backup code paths. The source page was not edited; docs only. No code,
 ## PART 2 — FOR AI / DEVELOPERS
 
 **Basis.** Fresh `origin/main` `66056d1d81420186f277761848eb07c9c794c796`, fetched at the start of the read.
-The landing merged fresh `origin/main` `8e3198ed1`, then `236963b32`, first; those merges change no
-target page or named source page. `docs/agent/state/MODULE_KEEP_OFF.md` is 86 lines (68 non-blank), last changed in `2782073b4`
+The landing merged fresh `origin/main` `8e3198ed1`, `236963b32` and `224dd78e8` first; those merges
+change no target page or named source page. `docs/agent/state/MODULE_KEEP_OFF.md` is 86 lines (68 non-blank), last changed in `2782073b4`
 on 2026-12-16 01:03:28 UTC. The source page, code, tests and decision ledger were left untouched; only
 this findings page and the two README index rows were added.
 
@@ -99,8 +99,8 @@ this findings page and the two README index rows were added.
 | Shows probe | `SpeciesHubBlocks.tsx:1181-1184` gates the card on `shows`; `SpeciesDashboardScreen.tsx:937` supplies `onOpenShows`; `speciesDashboardShowsBlockModule.render.test.tsx` renders card and door with shows on and judge off |
 | Support-bundle probe | `supportBundle.ts:370` calls `buildCompleteBackupZipFiles(snapshot)`; `backupArchive.ts:437` defaults `includeBinders = true` and lines 492-494 write binder files; diagnostics defaults include data and photos |
 | Code and doc reads | `scripts/verify-keep-off-modules.ts`, `src/app/moduleHiderIds.ts`, `scripts/gates.json`, `scripts/merge-train.ts`, `docs/decisions/decisions.json`, `src/components/SpeciesHubBlocks.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/__tests__/speciesDashboardShowsBlockModule.render.test.tsx`, `src/components/__tests__/hiddenModuleFieldHomes.render.test.tsx`, `src/domain/supportBundle.ts`, `src/domain/backupArchive.ts`, `src/components/diagnostics/useDiagnosticsBindings.ts`, `src/hooks/workspaceStore/useSpeciesDataActions.ts`, `src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts`, `src/components/ImportExportHubScreen.tsx`, `src/components/hub/useHubBackupActions.ts`, `src/components/hub/backupSavedSentence.ts`, state pages and rule pages named above |
-| `npm run audit:docs -- --check` | PASS: 4,626 files scanned, 70 READMEs, 0 findings (on this branch with this page and index rows) |
-| `npm run verify:agent-doc-links` | PASS: 3,397 Markdown links across 496 files and 216 fragments resolve (on this branch with this page indexed) |
+| `npm run audit:docs -- --check` | PASS: 4,627 files scanned, 70 READMEs, 0 findings (on this branch with this page and index rows) |
+| `npm run verify:agent-doc-links` | PASS: 3,400 Markdown links across 497 files and 216 fragments resolve (on this branch with this page indexed) |
 | `git diff --check` | PASS |
 
 **Line-by-line coverage.**
@@ -123,6 +123,6 @@ this findings page and the two README index rows were added.
 | 76-83 | For a later run | outside-module notice matches; new-row-is-a-decision rule break 2 |
 | 84-86 | `binder-export` scope cut and BIND-2 backup rule | scope cut matches `ac4569569`; species/hub paths match `841b7f003`; support bundle can still write binders (break 3) |
 
-**Checks for this findings page.** `npm run audit:docs -- --check` PASS (4,626 files scanned, 70 READMEs, 0 findings), `npm run verify:agent-doc-links` PASS (3,397 links across 496 files, 216 fragments) and `git diff --check` PASS; `AGENTS.md`, the source page, code, copy, `TAG_READINESS` and `docs/decisions/decisions.json` are untouched.
+**Checks for this findings page.** `npm run audit:docs -- --check` PASS (4,627 files scanned, 70 READMEs, 0 findings), `npm run verify:agent-doc-links` PASS (3,400 links across 497 files, 216 fragments) and `git diff --check` PASS; `AGENTS.md`, the source page, code, copy, `TAG_READINESS` and `docs/decisions/decisions.json` are untouched.
 
 **Fix status.** Not a fix job; source page not edited. All 3 breaks are open for a follow-up order.
