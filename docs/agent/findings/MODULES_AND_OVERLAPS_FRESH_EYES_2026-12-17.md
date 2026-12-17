@@ -11,7 +11,8 @@ This is a read-only check of [`docs/agent/rules/MODULES_AND_OVERLAPS.md`](../rul
 on fresh `origin/main` `0df4f93b8`. All 108 lines (55 non-blank) were read word for word. Every named
 table, module id, command, commit and claim was checked against the tree and the rule pages it points
 to: `HIDE_MODULE.md`, `MODULE_FIELD_HOMES.md`, `MODULE_KEEP_OFF.md` and `docs/decisions/decisions.json`.
-The source page was not edited; no code or copy changed.
+The read did not edit the source page; no code or copy changed. The follow-up fix is recorded under
+**Fix status** below.
 
 **Result: 6 breaks.**
 
@@ -23,6 +24,23 @@ The source page was not edited; no code or copy changed.
 | 94 | "There is no meat module and no wool module in the registry. Meat language lives inside the cull flags and the economics ledger; wool appears only in storage as a pelt grade." | There is no meat module, but `wool` **is** a hidden module (`moduleHiderIds.ts:106,206,461`), with its own panel, keep-off row and Admin chart row. Pelt grading is a separate economics field: `PELT_GRADE_OPTIONS` has value `Cull` with label `Cull / Damaged` (`src/domain/models/ledgerAndModules.ts:132-138`), and the Meat & Pelt processing log is there too (`:169-190`). Meat and pelt words also appear outside cull flags and the ledger: the report catalogue's `Meat & Pelt Yield Report` (`src/domain/reportCatalog.ts:253-256`), client kinds `Meat / Commercial` (`src/domain/models/clientRecords.ts:148-172`) and the breed label `Mutt - Meat Type` (`src/domain/models/settingsAndSpecies.ts:491`). | Replace this with: no meat module; `wool` is now a hidden module; meat and pelt words live in the ledger, reports and labels; the `Cull / Damaged` pelt grade is a separate meaning. |
 | 102-104 | "Hidden on `73e3177db`" lists 26 ids, then "Later rulings also hid `wool` (WOOL-HIDE-1) and `growth` (HIDE-GROWTH-1) on 2026-12-15." | The dated list matches `git show 73e3177db:src/app/moduleHiderIds.ts` exactly (26 hidden ids). On today's tree it is not the current trim: `cages` is hidden too (`moduleHiderIds.ts:109,210`; `MODULE_KEEP_OFF.md:35`, HIDE-CAGES-1, 2026-12-15), and two old ids are no longer registered: `evans-importer` was removed (`MODULE_KEEP_OFF.md:38-39`) and `leg-entry` is gone (the herd button is owned by `e-legs`, `MODULE_FIELD_HOMES.md` and the `e-legs` mounted-panel stub). | Add the current names (including `cages`; `evans-importer` and `leg-entry` retired) or say plainly that the list is only the 73e3177db snapshot and the later-rulings line is incomplete. |
 | 106 | "Active: ... prompts, suggestions, the hider helper, workflows and the development console." | `MODULE_OWNERS` ties `prompts`, `suggestions`, `hider-helper` and `workflows` to `admin` (`src/app/moduleHiderIds.ts:511-514`). `admin` is hidden in the keeper build (`:160`; `HIDE_MODULE.md:13,22`), so those four leave with it; the page's own line 90 says the same. The active list also leaves out `hide-module`, which is active in every build (`moduleHiderIds.ts:164`, `HIDE_MODULE.md:12,22`). | Say those four have active status words but follow hidden `admin` and leave the keeper build, and list `hide-module` as permanent active infrastructure. |
+
+### Fix status — applied 2026-12-17
+
+All six breaks are fixed in commit `d9261e82b` (follow-up WO on fresh `origin/main` `7fd570fef`).
+No break needed a ruling and none is left open. No code or `decisions.json` changed.
+
+| Break | Lines | Status | Commit and change |
+| --- | --- | --- | --- |
+| 1 | 36, 62 | Fixed | `d9261e82b` — hiding keeps source and tests; the screen, stubbed panels and payloads leave the keeper build. |
+| 2 | 44 | Fixed | `d9261e82b` — wool has its own hidden `wool` module (WOOL-HIDE-1); the pending check is done. |
+| 3 | 20, 24 | Fixed | `d9261e82b` — calendar reads records through `buildBreedingCalendarMonth` today; the emit contract with module origin and a separate item shape is stated as a need, not built. |
+| 4 | 94 (heading 92) | Fixed | `d9261e82b` — no meat module; `wool` is a hidden module; meat and pelt words live in the ledger, reports and labels; `Cull / Damaged` is a separate pelt-grade meaning. |
+| 5 | 102-104 | Fixed | `d9261e82b` — the list is named as the `73e3177db` snapshot; adds `wool`, `growth` and `cages`, and notes `evans-importer` and `leg-entry` retired. |
+| 6 | 106 | Fixed | `d9261e82b` — the four admin-owned names follow hidden `admin` and leave the keeper build; `hide-module` is listed as permanent active infrastructure. |
+
+**Left open: none.** The design-talk seam shapes stay design intent (see **Could not verify** below),
+not a break.
 
 ### What matched
 
@@ -68,7 +86,8 @@ The source page was not edited; no code or copy changed.
 ## PART 2 — FOR AI / DEVELOPERS
 
 **Basis.** Fresh `origin/main` `0df4f93b8`. `docs/agent/rules/MODULES_AND_OVERLAPS.md` is 108 lines
-(55 non-blank). Read-only check; no source page, code or copy edited.
+(55 non-blank). Read-only check; no source page, code or copy edited at read time. The follow-up fix
+is in `d9261e82b`.
 
 **Commands run.**
 
