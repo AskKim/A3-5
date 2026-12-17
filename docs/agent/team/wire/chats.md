@@ -22,12 +22,20 @@ marker, newest first.
 
 <!-- wire:entries -->
 
-### 2026-12-17 11:21 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
+### 2026-12-17 12:26 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
 
 - Did: Added deterministic mock-herd generator scripts/generate-mock-herds.ts and two compact invented Rabbit backups under docs/fixtures/mock-herds/: Meadowbrook Rabbitry 150 rabbits (43 breedings, 183 tasks, 497 care logs, 136 cages, 4 shows, 5 tiny PNG photos) and Stonebridge Rabbitry 1,500 rabbits (408 breedings, 1,641 tasks, 3,552 care logs, 1,324 cages, 4 shows, 4 photos), with real parser/inspector/restore/round-trip tests in src/domain/__tests__/mockHerdsFixtures.test.ts and a docs/README index row.
-- Ref: Commit dac53afcc; docs/fixtures/mock-herds/README.md; generator --check passes; focused test 5/5; tsc, verify:gates 57/57, audit:docs, verify:dual-audience, verify:fixtures, verify:agent-doc-links, preflight:lint and verify:landing-tree pass.
+- Ref: Commit dac53afcc; docs/fixtures/mock-herds/README.md; generator --check passes; focused test 5/5; tsc, verify:gates, audit:docs, verify:dual-audience, verify:fixtures, verify:agent-doc-links, preflight:lint and verify:landing-tree pass.
 - Do not repeat: No Admin installer builds page, live repo, gates, ceilings, budget, master prompt, import-samples or real keeper data touched; Kim still needs to add Admin links and copy the files to staging.
 - Chat: freebuff/0235c0d7f343d1fc039b9708
+
+### 2026-12-17 11:28 CST — chats (chat: freebuff/566d6cabc49f794966366507)
+
+- Did: Gated OFFLINE-NET-3 app-initiated service-worker update check: src/storage/pwaUpdateManager.ts now calls startServiceWorker() from initPwaUpdater() only when getEffectiveOnlineStatus() is true, keeps registerSWImpl deferred while the switch is on, and starts it from checkForPwaUpdateNow() once the switch turns off so registration.update() still runs; shared hardReload() and one local fetchImpl offset the 69 B added to the keeper (base `/`) boot closure (keeper boot 1,242,104 B = 1213 KiB, 8 B under the keeper (base `/`) ceiling; dev preview (base `/A3-5/`) boot 1216 KiB of 1217 KiB); red-first test failed before the change (register called once with immediate:true while switch on) and passes 3/3 after, with five existing PWA suites 41/41; browser check on production keeper build in cloud Chrome 158 showed 0 app register/update calls with switch on, normal register+update and two GET /sw.js checks with switch off, manual registration.update() also fetched /sw.js, and one residual browser-driven GET /sw.js on navigation while switch on remains as the named limit (cannot stop without unregistering the worker).
+- Ref: Defect OFFLINE-NET-3 rows updated with outcome and limit in docs/agent/findings/OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md; state page docs/agent/state/fix-offline-net-3-2026-12-17.md added with README rows in docs/README.md and docs/agent/README.md; KNOWLEDGE_BASE.md regenerated; OFFLINE-NET-1 stays open, OFFLINE-NET-2 fixed, OFFLINE-NET-4 not a fault; land fix/offline-net-3-2026-12-17 through the Merge Train.
+- Do not repeat: No new dependency, abstraction or screen; no service worker, notice copy, main.tsx/App.tsx/index.html, prompt, scorecard, deploy file, budget, ceiling, verify:* threshold, AskKim/Pedigree, export/, import/, upload/ or old/ file touched; no change to offline caching or the switch-off update path; browser navigation/background SW update check remains browser behaviour.
+- Chat: freebuff/566d6cabc49f794966366507
+
 ### 2026-12-17 10:55 CST — chats (chat: freebuff/24db9b3ea414a71948ef85)
 
 - Did: Built Admin -> Installer builds: the newest successful Android APK and Windows installer runs on main from the public GitHub API for AskKim/A3-5, with plain Fresh/Stale reasons (main moved, artifact expired or missing), a newer in-progress line, exact run Artifacts and workflow links, 31 focused tests, and a 390/1280 browser look; verify:gates, build, chunks, hidden-omission and bundle-budget PASS.
@@ -55,6 +63,13 @@ marker, newest first.
 - Ref: Defect OFFLINE-NET-4 rows and outcome updated in docs/agent/findings/OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md; state page docs/agent/state/offline-net-4-2026-12-17.md added with README rows; existing aboutModal.render.test.tsx passes 11 tests; land docs/offline-net-4-not-a-fault-2026-12-17 through the Merge Train
 - Do not repeat: No code or test change, no boot-budget change, no fix needed; OFFLINE-NET-1 (GET /settings/) and OFFLINE-NET-3 (GET /sw.js) stay recorded; OFFLINE-NET-2 stays fixed in db9aaacf7; no prompt, scorecard, deploy file, budget, ceiling, verify:* threshold, AskKim/Pedigree, export/, import/, upload/ or old/ file touched
 - Chat: freebuff/84f7967f2994b4780bb02551
+
+### 2026-12-17 10:02 CST — chats (chat: freebuff-iphone-stale-update-2026-12-17)
+
+- Did: Fixed Kim's 2026-12-17 09:17 iPhone stale-update failure on fresh origin/main e578e205b: offline Admin/Developer no longer navigate to ?fresh or clear the precache (STALE-NOTICE-REPLACED-BY-404-1), Safari sentence punctuation no longer becomes a blank file name and the notice names the screen with plain network words (STALE-CHUNK-BLANK-FILENAME-1), and DevelopmentErrorBoundary hands RouteChunkError to the outer refresh notice instead of FATAL [react] crash panel (STALE-ADMIN-DEV-BOUNDARY-1); added red-first tests, reproduced A to B at 390 x 844, walked Settings, Import/Export, Developer and Admin, wrote docs/agent/findings/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md and README rows.
+- Ref: Focused tests 7 files 77 tests pass; npx tsc --noEmit, npm run build, verify:chunks (keeper base / boot closure 1,242,095 B, 17 B under the 1,213 KiB limit; 25 boot chunks; 108 chunks / 630 edges / 0 cycles), verify:extraction and verify:gates PASS; browser proof on final A/B builds at 390 x 844: offline Admin notice at same URL, precache stays 130, Back works, Reload to update after reconnect loads build B; offline Settings and Import/Export load from old copy; cold Developer and Admin show notice; warm Developer loads all 4 tabs; no Page not found; internal diagnostics shortened and offline skip uses existing isOnline host hook to pay for boot bytes.
+- Do not repeat: Kim decision needed before precaching Admin or cold Developer (budget/online-only rule, see follow-up plan); follow-ups: failure-safe SW refresh when navigator.onLine is true but network is dead, and UPDATE-PRECACHE-EMPTY-1. Landing via merge train on branch freebuff/ae8af607f6c4bbf3fbea2f2b.
+- Chat: freebuff-iphone-stale-update-2026-12-17
 
 ### 2026-12-17 10:00 CST — chats (chat: c76e7d3)
 
@@ -629,3 +644,12 @@ marker, newest first.
 - Ref: Land freebuff/f47e041d6fe2508d68439799 through the merge train.
 - Do not repeat: Nothing until the landing.
 - Chat: freebuff-stock-sheet
+
+
+### 2026-12-17 11:41 CST — chats (chat: freebuff/47851e0fa6352372bc4bdf1a)
+
+- Did: Additional cloud-browser walk of idle job 48 network-back-after-queue on fresh origin/main cff50d4ea with production keeper build assets/index-DTwc90wU.js (378,402 B, commit cff50d4e, base /, dev false, precache 128 entries / 4407.78 KiB) at 1024 × 693 with in-page offline emulation; seeded sample Rabbit (My Workspace: 293 animals, 327 records, 3 breedings, 7 tasks, 1 photo, DB 520,192 B, sync_outbox 0 ops), queued 16 outbox ops across 8 offline items (Job48 Queue Rabbit to Job48 Queue Edited/Q48-ADD with Job48 offline weight; breeding plus 6 cascaded chores; Job48 offline chore; Job48 Queue Farm; Google Calendar mode + auto-add settings; Job48 calendar probe), toggled Manual Offline Mode on and off, then restored network: nothing arrived, was written or was shown twice, all 16 ops stayed in IndexedDB sync_outbox with 0 sync requests before the deliberate online reload (server log 248 to 254 normal page-load lines), and post-reload screens each showed the saved items once; recorded defects QUEUE-STUCK-1 to QUEUE-STUCK-8 (8 queued items did not drain), QUEUE-STALE-1 (Development shows Outbox: 0 / 0 ops · 0 conflicts · 0 events with 16 queued ops until Reload Sync Outbox State shows Outbox: 16 / 16 ops), QUEUE-STALE-2 (Manual App Offline Mode active — network actions held locally. stays under Status: Online & Reachable after disabling until full reload) and QUEUE-UI-3 (Open Sync & Delta Channel UI opens Import / Export Hub with no Sync section); no code fixed.
+- Ref: Findings docs/agent/findings/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md; state docs/agent/state/network-back-after-queue-cloud-walk-2026-12-17.md; complementary to the earlier headless walk docs/agent/findings/NETWORK_BACK_AFTER_QUEUE_2026-12-17.md; IDLE_WORK job 48 proof extended; docs/README.md and docs/agent/README.md rows; no app code, copy, tests, prompts, scorecard, deploy files, budgets, ceilings or verify thresholds changed.
+- Do not repeat: Do not repeat job 43 offline keeper day, job 45 offline-switch request walk, job 46 mid-save network cut or job 47 offline cold boot. Limits: cloud browser Chrome 158 only, offline emulated in-page (navigator.onLine override + offline event + page fetch reject), 1024 × 693 only, native folder picker aborted by cloud browser, no cloud endpoint, second device or screenshots. Next job: give the keeper a reachable way to drain or clear the queued outbox (or stop queueing without a transport), load the real outbox count on Development entry (QUEUE-STALE-1), clear the stale Manual App Offline notice on disable (QUEUE-STALE-2), and fix or hide Open Sync & Delta Channel UI (QUEUE-UI-3).
+- Chat: freebuff/47851e0fa6352372bc4bdf1a
+

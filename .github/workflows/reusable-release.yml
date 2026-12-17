@@ -34,7 +34,7 @@ on:
       gradle-version:
         description: Gradle version installed by setup-gradle
         type: string
-        default: "8.13"
+        default: "8.14.9"
       assets-dir:
         description: Asset directory the wrapper serves from, relative to the wrapper
         type: string
