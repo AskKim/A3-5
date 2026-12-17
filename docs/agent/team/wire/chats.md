@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 16:11 CST — chats (chat: freebuff/5e9992bdff622fe9f28e47f1)
+
+- Did: F15 of workorder-test-signals-and-fixtures on branch freebuff/5e9992bdff622fe9f28e47f1 from fresh origin/main c27d0c257: FeedLedgerScreen keeps no store and owns no row, so useFeedLedgerBindings writes through parent ports; the tag-photo OCR save test now waits on the onSaveFeedBatch port call and its settled deferred promise before reading the closed dialog, and the purge test waits on the onRunBiosecurityPurge port call and settled promise before reading Purging... and the restored button, keeping every screen assertion (test commit 635e2c8a1); the other save tests already watched onSaveFeedBatch or onLogFeedAllocation and the OCR reader and lightbox waits follow read ports; removing the port calls failed both changed tests at their port waits with assertion errors, restored passed 16 of 16 in 2412 ms with the default 1 s timeout and none raised.
+- Ref: Row F15 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f15-feed-ledger-write-port-signal-2026-12-17.md with README rows; claim c5e9992 released; branch lands through the Merge Train.
+- Do not repeat: No store or row write exists on FeedLedgerScreen; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: freebuff/5e9992bdff622fe9f28e47f1
+
 ### 2026-12-17 15:25 CST — chats (chat: freebuff/d4cfd9ff46fb7fd923ba7a88)
 
 - Did: F11 of workorder-test-signals-and-fixtures on branch freebuff/d4cfd9ff46fb7fd923ba7a88 from fresh origin/main fe8446fb4: diagnosticsAndSupportPanel.deep.render.test.tsx keeps no store, so the copied report waits on the copyTextWithFallback clipboard port and the diagnostics log/config, clear, export, quota, photo-prune, health, cache and rebuild writes wait on their port calls and settled promises before reading rendered status, copy label, box, quota warning, feedback or closed confirmation; removing the write port calls failed all 13 changed tests at their port waits with assertion errors, restored passed 19 of 19 with the default 1 s timeout and none raised (test commit cf42d3a6b).
