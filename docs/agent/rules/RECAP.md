@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 A Recap is the answer to a request for a recap. Whoever asks — Kim or any teammate — and whoever is
-asked, the answer is a Recap in the shape of [`RECAP_TEMPLATE.md`](../team/RECAP_TEMPLATE.md).
+asked, the answer is a Recap in the shape of `agent/RECAP_TEMPLATE.md` in `AskKim/buffy`.
 
 The title line is `Dev — Recap (YYYY-MM-DD)`, with no Queue in it, and the nine sections come in
 order, with no tenth. Write it from the repo and the chats, never from memory.
@@ -22,7 +22,7 @@ A Recap is not a chat summary. If nothing landed, say so.
 **When the rule fires:** the owner or any teammate asks any assistant for a recap. The reply is a
 Recap, never a generic three- or four-part chat message, and it is never left unsaved.
 
-**The shape:** [`RECAP_TEMPLATE.md`](../team/RECAP_TEMPLATE.md) holds the title line and the nine
+**The shape:** `agent/RECAP_TEMPLATE.md` in `AskKim/buffy` holds the title line and the nine
 sections. Link to it rather than copying the sections here. The title line is
 `Dev — Recap (YYYY-MM-DD)` with no Queue in it, the nine sections stay in that order, and no tenth
 is added.
