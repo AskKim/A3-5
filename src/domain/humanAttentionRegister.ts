@@ -812,16 +812,16 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         id: 'decision-misc-staging-folders',
         title: 'Say whether to delete or archive the five old staging folders',
         summary:
-          'The public `AskKim/Misc` staging shelf holds five stale folders: `staging/after-tag-tidy-2026-12-15`, `cold-start-page-2026-12-15`, `jogger-lines-2026-12-15`, `windows-workorder-rebuild-2026-12-15` and `resume-briefs-2026-12-16`. The docs-move inventory marks them UNCLEAR because the staging rule does not cover them.',
+          'The public `AskKim/staging` staging shelf holds five stale folders: `staging/after-tag-tidy-2026-12-15`, `cold-start-page-2026-12-15`, `jogger-lines-2026-12-15`, `windows-workorder-rebuild-2026-12-15` and `resume-briefs-2026-12-16`. The docs-move inventory marks them UNCLEAR because the staging rule does not cover them.',
         action:
-          'Say whether to delete the five folders from `AskKim/Misc` or archive them in `AskKim/buffy`. No agent moves or deletes them until you choose.',
+          'Say whether to delete the five folders from `AskKim/staging` or archive them in `AskKim/buffy`. No agent moves or deletes them until you choose.',
         doneWhen: 'The five folders are deleted or archived in `AskKim/buffy` as you chose.',
         tier: 'soft',
         note: 'Raised by the 2026-12-17 docs-move inventory.',
         evidence: [
           {
             path: 'docs/agent/findings/DOCS_MOVE_INVENTORY_2026-12-17.md',
-            contains: 'Misc staging folders in `AskKim/Misc`',
+            contains: 'staging folders',
           },
           {
             path: 'docs/agent/findings/DOCS_MOVE_INVENTORY_2026-12-17.md',

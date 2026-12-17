@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 08:19 CST — chats (chat: freebuff/ca9e594d67c8eb44eb3b7fcb)
+
+- Did: Renamed the public staging repo to AskKim/staging across live A3-5 docs, code strings, tests, plans and the owner register on fresh origin/main 948116b8c: updated docs/README.md, docs/agent/README.md, docs/agent/MEMORY_JOGGER.md, rules MEMORY_AND_JUDGEMENT.md, OFF_HOURS.md, START_AS_A_NEW_ASSISTANT.md, START_FAST.md, WORKING_TOGETHER.md, team README.md, CHANNEL.md, MISC_BRIDGE.md, docs/plans/workorder-after-tag-tidy.yaml and src/domain/humanAttentionRegister.ts (evidence anchor now staging folders); bare repo-name Misc became staging; file name docs/agent/team/MISC_BRIDGE.md kept; dated history (wire/ask entries, LANDED history, old findings and state pages) left as written; docs and register only.
+- Ref: Land docs/staging-rename-2026-12-17 through the Merge Train; verify:human-register, tsc, focused register tests, audit:docs, verify:agent-doc-links, check:doc-claims and verify:gates pass.
+- Do not repeat: No app behaviour, gate, ceiling, dependency, prompt, AskKim/Pedigree, AskKim/staging or AskKim/buffy change; no old links rewritten; historical old-repo-name mentions in dated findings, state pages, LANDED history, wire and ask entries stay until a check needs them changed.
+- Chat: freebuff/ca9e594d67c8eb44eb3b7fcb
+
 ### 2026-12-17 07:58 CST — chats (chat: freebuff/eb46ee02b3e3812d517abe78)
 
 - Did: Cleared the 5 doc-index missing rule-named page findings on fresh origin/main 143c6d31b: DOC_CLAIMS.md now names old COVERAGE_DARK_LINES.md and SWEEP_ALREADY_RULED_OUT.md as history beside docs/agent/rules/COVERAGE.md and docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md; LANDING.md and SWEEP_RULED_OUT_AND_PHASES.md now name HUMAN_ACK.md as a retired page (retired 2026-12-09); added state page docs/agent/state/rule-named-pages-2026-12-17.md and README rows; docs only.
