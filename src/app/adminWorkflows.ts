@@ -97,6 +97,12 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     humans: 'Scheduled and manual cleanup of Merge Train (`failed-*`) quarantine branches. A branch is deleted ONLY when all its changes are already on the current `origin/main` (fresh fetch and `git cherry` shows zero `+` lines: its tip may be an ancestor, a patch-equivalent, or a merge-only branch whose content is on main) and it is older than the grace period. Any branch with a `+` line, any fetch or ref error, the two named protected branches and every other prefix stay. Each run reports a short summary and updates one rolling GitHub issue with the unmerged list.',
   },
   {
+    file: '.github/workflows/doc-index-check.yml',
+    name: 'Doc Index Check',
+    group: 'Repository ops & promotion',
+    humans: 'Runs every day on the newest `main` and checks that every page under `docs/agent/state/` and `docs/agent/findings/` has its row in the `docs/agent/README.md` tables and its entry in `docs/README.md`, that no row points at a page that is gone, and that every page a rule under `docs/agent/rules/` names exists. It reports every missing or stale row and every missing page in ONE rolling GitHub issue, and it updates the same issue with a clean report when nothing is wrong. It never edits a repository file, never pushes to `main` and never opens a pull request.',
+  },
+  {
     file: '.github/workflows/export_repo_to_md.yml',
     name: 'Export Codebase to Markdown',
     group: 'Repository ops & promotion',

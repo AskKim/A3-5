@@ -31,6 +31,7 @@ rewritten; a newer report is a new page.
 
 | Page | What it holds |
 | --- | --- |
+| [`doc-index-check-2026-12-17.md`](./state/doc-index-check-2026-12-17.md) | State page for the scheduled doc index row check: daily `53 9 * * *` UTC workflow `.github/workflows/doc-index-check.yml` and `scripts/check-doc-index.ts` check every state and findings page row in `docs/agent/README.md` and `docs/README.md`, stale rows and rule-named pages, report to one rolling `doc-index-check` issue and never edit repository files. |
 | [`weekly-doc-sweep-2026-12-17.md`](./state/weekly-doc-sweep-2026-12-17.md) | State of the weekly doc sweep job: the `Weekly Doc Sweep` workflow (Sunday `23 2 * * 0` UTC and `workflow_dispatch`), the full `check:doc-claims`, `verify:agent-doc-links` and `audit:docs -- --check` run on fresh `main`, the rolling issue labelled `weekly-doc-sweep`, tests, proof, files touched and what stayed untouched. |
 | [`human-attention-register-rows-2026-12-17.md`](./state/human-attention-register-rows-2026-12-17.md) | State page for adding three open rows to `src/domain/humanAttentionRegister.ts` on fresh `origin/main` `959e2e081`: `device-calendar-final-check` (Kim's final full 469-event calendar import after CAL-BRED-DUE-1 at `7e4106c74`), `decision-misc-staging-folders` (delete or archive the five stale `AskKim/Misc` staging folders in `AskKim/buffy`) and `decision-backup-branches-and-screenshot-rule` (keep or delete `backup/nightly-upkeep-state` and `backup/screenshots-before-cleanup-2026-12-16`, with Kim's 2026-12-16 screenshot cleanup rule); docs and register only. |
 | [`offload-candidates-2026-12-17.md`](./state/offload-candidates-2026-12-17.md) | State page for the offload-candidates findings job on branch `offload-candidates-2026-12-17` from fresh `origin/main` `800b3ad0d`: eight recurring chores that could run on repo schedules, best first, with the chore, current owner, frequency, cron, read/write scope, never-touch list, risk and call; no job built. |
@@ -136,6 +137,7 @@ rewritten; a newer report is a new page.
 
 | Page | What it holds |
 | --- | --- |
+| [`DOC_INDEX_ROWS.md`](./rules/DOC_INDEX_ROWS.md) | The daily doc index row check: what it checks, its rolling `doc-index-check` issue, its schedule and permissions, how to run it by hand, and what to do when a report arrives. |
 | [`WEEKLY_DOC_SWEEP.md`](./rules/WEEKLY_DOC_SWEEP.md) | The weekly doc sweep rule: the scheduled full `check:doc-claims`, `verify:agent-doc-links` and `audit:docs -- --check` run, its one rolling issue and that it only reports. |
 | [`AGENT_READING_MAP.md`](./rules/AGENT_READING_MAP.md) | What an assistant should read on a coding task, in what order, what to skip, and where each rule lives. |
 | [`AI_STUDIO_FAST_BOOT.md`](./rules/AI_STUDIO_FAST_BOOT.md) | the AI Studio import fast-boot facts and the three-line boot reply, moved out of `AGENTS.md` §0. |
