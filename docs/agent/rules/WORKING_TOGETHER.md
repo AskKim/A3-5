@@ -20,8 +20,7 @@ only Bo's rule. Read this page on every poll.
    to main in batches."
 3. **Pre-staged batches use `WO:`.** When a batch is pre-staged (files and a manifest under
    `AskKim/Misc` `staging/<job>/`), the order to the chat uses the `WO:` prefix. The chat then
-   replies only `ALIGNED`, the order name, and `complete`. Kim: "there's no
-   need for that to carry all that additional chat text."
+   replies with the content report the brief asks for, not the owner-facing block.
 4. **Results on the wire, prose in the chat box.** Results go to the wire through a chat in the
    `Did:`/`Ref:`/`Do not repeat:` shape; `AR:`/`WO:` are brief and reply shapes. Prose, banter and half-formed thinking go in the Dev chat box. See
    lesson 8. Reason: chat turns must not spend hours on words no future chat will read.

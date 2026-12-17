@@ -42,8 +42,8 @@ deploy path, the master system prompt, the deploy file pair or the scorecard.**
 - A fix is not an owner row. Check `docs/decisions/decisions.json`; if no rule covers it, do it.
 
 ### Reply shape — first line of your brief decides
-- `AR:` brief -> `DONE` / `OPEN` / `NEED` only.
-- `WO:` brief -> `ALIGNED` on line 1, the work order name, `complete`.
+- `AR:` brief -> `ALIGNED`, the order name, `complete`.
+- `WO:` brief -> the content report the brief asks for.
 - Any other brief -> the full owner block (`ALIGNED`, `PLANS:`, `EXISTING INCOMPLETE:`, `STATUS:`, `NOW:`,
   `Need from you:`).
 
