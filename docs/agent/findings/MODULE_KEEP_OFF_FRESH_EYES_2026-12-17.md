@@ -11,7 +11,7 @@ This is a read-only check of [`docs/agent/state/MODULE_KEEP_OFF.md`](../state/MO
 `origin/main` `66056d1d8` (`66056d1d81420186f277761848eb07c9c794c796`). All 86 lines (68 non-blank) were read.
 Every named path, module id, commit, gate, decision and claim was checked against the tree, including
 `MODULE_STATUS`, `verify:keep-off`, the merge train, the decision ledger, the module state pages and the
-shows and backup code paths. The source page was not edited; docs only. No code, copy, TAG_READINESS or
+shows and backup code paths. The source page was not edited during the read; docs only. No code, copy, TAG_READINESS or
 `docs/decisions/decisions.json` changed.
 
 **Result: 3 breaks.**
@@ -74,8 +74,8 @@ shows and backup code paths. The source page was not edited; docs only. No code,
   `docs/decisions/decisions.json` was not edited here.
 - The support-bundle binder gap (break 3) is outside `speciesBackupBinderGate.test.ts`, which covers the
   species action.
-- `docs/agent/state/MODULE_KEEP_OFF.md` was not edited; code, copy, `TAG_READINESS` and decisions were not
-  edited.
+- During the read, `docs/agent/state/MODULE_KEEP_OFF.md` was not edited; code, copy, `TAG_READINESS`
+  and decisions were not edited.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -123,6 +123,9 @@ this findings page and the two README index rows were added.
 | 76-83 | For a later run | outside-module notice matches; new-row-is-a-decision rule break 2 |
 | 84-86 | `binder-export` scope cut and BIND-2 backup rule | scope cut matches `ac4569569`; species/hub paths match `841b7f003`; support bundle can still write binders (break 3) |
 
-**Checks for this findings page.** `npm run audit:docs -- --check` PASS (4,627 files scanned, 70 READMEs, 0 findings), `npm run verify:agent-doc-links` PASS (3,400 links across 497 files, 216 fragments) and `git diff --check` PASS; `AGENTS.md`, the source page, code, copy, `TAG_READINESS` and `docs/decisions/decisions.json` are untouched.
+**Checks for this findings page.** `npm run audit:docs -- --check` PASS (4,627 files scanned, 70 READMEs, 0 findings), `npm run verify:agent-doc-links` PASS (3,400 links across 497 files, 216 fragments) and `git diff --check` PASS; during the read, `AGENTS.md`, the source page, code, copy, `TAG_READINESS` and `docs/decisions/decisions.json` were untouched.
 
-**Fix status.** Not a fix job; source page not edited. All 3 breaks are open for a follow-up order.
+**Fix status (2026-12-17).** Fixed in `4fa3a97e1` on `docs/agent/state/MODULE_KEEP_OFF.md` (Last-Edited `2026-12-17`):
+- Break 1 (line 31): fixed in `4fa3a97e1` — the `shows` row says the hub card belongs to `shows` and leaves and returns with the screen; the no-way-in sentence is gone.
+- Break 2 (lines 18, 31-33, 35-36, 78-79): fixed in `4fa3a97e1` — the removal rule and later-run note require a dated citation, and the `shows`, `e-legs`, `journal`, `cages` and `growth` rows cite the module comment or state page that records each ruling; `docs/decisions/decisions.json` was not edited, so ledger rows for those five remain absent.
+- Break 3 (lines 84-86): fixed in `4fa3a97e1` — the `binder-export` note limits the `includeBinders` claim to the species and hub backup exports and names the support-bundle data export gap.
