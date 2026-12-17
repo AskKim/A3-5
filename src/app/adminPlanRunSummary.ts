@@ -21,15 +21,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 17,
+  totalPlans: 18,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 0,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 17,
+  freePlans: 18,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 10,
+  notBlocked: 11,
   /** Plan files deleted since local midnight when this file was generated. */
   finishedToday: 1,
   /** Claim files that did not parse, as `file: reason`. */
@@ -131,7 +131,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain, storage, hook…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 41,
+    openSteps: 40,
     claimedBy: null,
     claimState: "free",
   },
@@ -150,6 +150,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 3,
+    claimedBy: null,
+    claimState: "free",
+  },
+  {
+    name: "workorder-olddevice-randomuuid",
+    title: "Fix OLDDEVICE-RANDOMUUID-1 (post-tag unless a slot is free and nothing higher waits): replace the direct `crypto.randomUUID()` call at `src/compone…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 1,
     claimedBy: null,
     claimState: "free",
   },

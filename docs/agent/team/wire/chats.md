@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 12:52 CST — chats (chat: freebuff/8c4ac63c7492879a42829594)
+
+- Did: Marked M2 S1b of workorder-coverage-repo-sweep-3 DONE after extending the landed webSqliteAdapterInternals.test.ts from 16 to 23 tests (tests only, no source change): the six edge catches, wiped-storage recovery, the falling tier detector, the salvage stream, the paginated 512 cap with a missing root, older-schema reload and releaseDuplicateMirror; measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/webSqliteAdapter.ts: statements 95.26 (643/675) to 99.26 (670/675), branches 84.16 (388/461) to 86.77 (400/461), functions 82.89 (63/76) to 94.74 (72/76); five dark lines stay with reasons (351, 892, 901, 1029, 910).
+- Ref: Claimed workorder-coverage-repo-sweep-3 as c8c4ac6 for this row only; no source, gate, floor, budget, ceiling, prompt, deploy, scorecard, known-red-tests or protected folder touched.
+- Do not repeat: No wait; row is DONE and releases with this landing.
+- Chat: freebuff/8c4ac63c7492879a42829594
+
 ### 2026-12-17 12:50 CST — chats (chat: freebuff/ae8af607f6c4bbf3fbea2f2b)
 
 - Did: Fixed Kim's Galaxy A16 Chrome update follow-up (UPDATE-APPLY-HUNG-A16-1, UPDATE-BACK-DOUBLE-RELOAD-PHOTO-ERROR-1, UPDATE-RELOAD-BUTTON-NOOP-1) and handled UPDATE-PRECACHE-EMPTY-1 in apply/stale-refresh paths; added red-first tests, verified stale Settings/Import-Export/Developer notices and Reload with A to B and B to C browser walks, wrote docs/agent/findings/UPDATE_A16_FOLLOWUP_2026-12-17.md and README rows.
@@ -57,12 +64,25 @@ marker, newest first.
 - Do not repeat: Do not repeat the job 48 cloud walk or the pass/online checks. Limits: cloud browser Chrome 158 Windows UA at 1024 x 659 only, in-page offline emulation (Navigator.prototype.onLine override + offline/online events + fetch reject/log), one settings op only, no cloud token or second device. Next: decide keeper drain/clear control vs stop queueing (QUEUE-UI-3), then fix QUEUE-STALE-1 and QUEUE-STALE-2.
 - Chat: freebuff/6971fde7a6cc3aa40892d272
 
+### 2026-12-17 12:01 CST — chats (chat: freebuff/99dfd7820c1548c9b986bd95)
+
+- Did: Fixed VARIETY-LIST-KEYBOARD-JUMP-1 on fresh origin/main 2a2e7e459: Variety/Color now uses the shared BreedPicker listbox instead of a native datalist popup, and BreedPicker reads published keyboard state (data-kb-open, --kb-inset, --kb-offset-top) instead of stale visualViewport numbers after keyboard close and no longer re-scrolls the dialog on height-only placement changes. Red-first regression tests failed 2 of 17 before the fix and passed 20 focused / 76 editor-picker tests after; tsc, build, verify:chunks, verify:hidden-omission and verify:bundle-budget passed; headless 390x844 and 1280x900 checks kept the list 4 px off its field and clear of the footer through keyboard open/close, viewport shrink and dialog scroll with 0 console errors; real Android phone not available.
+- Ref: State page docs/agent/state/variety-list-keyboard-jump-2026-12-17.md; tests in src/components/__tests__/animalEditorSpeciesFields.render.test.tsx and src/components/__tests__/breedPickerArms.render.test.tsx; landing through the Merge Train on branch freebuff/99dfd7820c1548c9b986bd95.
+- Do not repeat: Do not treat Variety/Color as a native datalist again; no gate, ceiling, budget, prompt or useKeyboardInset change was made.
+- Chat: freebuff/99dfd7820c1548c9b986bd95
 ### 2026-12-17 11:28 CST — chats (chat: freebuff/566d6cabc49f794966366507)
 
 - Did: Gated OFFLINE-NET-3 app-initiated service-worker update check: src/storage/pwaUpdateManager.ts now calls startServiceWorker() from initPwaUpdater() only when getEffectiveOnlineStatus() is true, keeps registerSWImpl deferred while the switch is on, and starts it from checkForPwaUpdateNow() once the switch turns off so registration.update() still runs; shared hardReload() and one local fetchImpl offset the 69 B added to the keeper (base `/`) boot closure (keeper boot 1,242,104 B = 1213 KiB, 8 B under the keeper (base `/`) ceiling; dev preview (base `/A3-5/`) boot 1216 KiB of 1217 KiB); red-first test failed before the change (register called once with immediate:true while switch on) and passes 3/3 after, with five existing PWA suites 41/41; browser check on production keeper build in cloud Chrome 158 showed 0 app register/update calls with switch on, normal register+update and two GET /sw.js checks with switch off, manual registration.update() also fetched /sw.js, and one residual browser-driven GET /sw.js on navigation while switch on remains as the named limit (cannot stop without unregistering the worker).
 - Ref: Defect OFFLINE-NET-3 rows updated with outcome and limit in docs/agent/findings/OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md; state page docs/agent/state/fix-offline-net-3-2026-12-17.md added with README rows in docs/README.md and docs/agent/README.md; KNOWLEDGE_BASE.md regenerated; OFFLINE-NET-1 stays open, OFFLINE-NET-2 fixed, OFFLINE-NET-4 not a fault; land fix/offline-net-3-2026-12-17 through the Merge Train.
 - Do not repeat: No new dependency, abstraction or screen; no service worker, notice copy, main.tsx/App.tsx/index.html, prompt, scorecard, deploy file, budget, ceiling, verify:* threshold, AskKim/Pedigree, export/, import/, upload/ or old/ file touched; no change to offline caching or the switch-off update path; browser navigation/background SW update check remains browser behaviour.
 - Chat: freebuff/566d6cabc49f794966366507
+
+### 2026-12-17 11:21 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
+
+- Did: Added deterministic mock-herd generator scripts/generate-mock-herds.ts and two compact invented Rabbit backups under docs/fixtures/mock-herds/: Meadowbrook Rabbitry 150 rabbits (43 breedings, 183 tasks, 497 care logs, 136 cages, 4 shows, 5 tiny PNG photos) and Stonebridge Rabbitry 1,500 rabbits (408 breedings, 1,641 tasks, 3,552 care logs, 1,324 cages, 4 shows, 4 photos), with real parser/inspector/restore/round-trip tests in src/domain/__tests__/mockHerdsFixtures.test.ts and a docs/README index row.
+- Ref: Commit dac53afcc; docs/fixtures/mock-herds/README.md; generator --check passes; focused test 5/5; tsc, verify:gates, audit:docs, verify:dual-audience, verify:fixtures, verify:agent-doc-links, preflight:lint and verify:landing-tree pass.
+- Do not repeat: No Admin installer builds page, live repo, gates, ceilings, budget, master prompt, import-samples or real keeper data touched; Kim still needs to add Admin links and copy the files to staging.
+- Chat: freebuff/0235c0d7f343d1fc039b9708
 
 ### 2026-12-17 11:14 CST — chats (chat: offline-switch-decision-row-2026-12-17)
 
