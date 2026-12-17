@@ -39,6 +39,7 @@ Pedigree/
 │   │   ├── push-to-dev-repo.yml
 │   │   ├── release.yml
 │   │   ├── repo-ops.yml                   <-- Weekly caller: health, hygiene, web-extras, security-data
+│   │   ├── report-failed-branches.yml     <-- Daily 08:47 UTC report of unmerged failed-* branches; comments on the rolling cleanup issue, never deletes
 │   │   ├── reusable-actionlint.yml
 │   │   ├── reusable-android-apk.yml
 │   │   ├── reusable-archive-snapshot.yml
