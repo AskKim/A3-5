@@ -22,6 +22,20 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 16:40 CST — chats (chat: c20579c)
+
+- Did: correction to NETWORK-GAIN-LOSS-1 entry: the keeper (base /) boot closure had only 156 bytes of room; Google Calendar timeout and offline-connect fixes were recorded not fixed so keeper (base /) boot stays inside the unchanged 1213 KiB budget; fixed defects are MANUAL-OFFLINE-NOTICE-STALE-1, UPDATE-CHECK-HANG-1, BUILD-STAMP-HANG-1 and OCR-IMPORT-HANG-1; focused tests 60/60; emit 0 open
+- Ref: claim workorder-network-gain-loss-1 released and plan deleted
+- Do not repeat: waits Kim on Google Calendar boot fix or budget decision and outbox drain
+- Chat: c20579c
+
+### 2026-12-17 16:16 CST — chats (chat: c20579c)
+
+- Did: did NETWORK-GAIN-LOSS-1 on branch freebuff/20579cbba2901a580adaf7d1 from fresh origin/main e18cb4ad2: wrote docs/agent/findings/NETWORK_GAIN_LOSS_1_2026-12-17.md (23 cases at 390x844 online and offline) and docs/agent/state/network-gain-loss-1-2026-12-17.md; fixed with red-first tests NETWORK-GAIN-LOSS-1-MANUAL-OFFLINE-NOTICE-STALE-1 (also QUEUE-STALE-2), -UPDATE-CHECK-HANG-1, -BUILD-STAMP-HANG-1, -GCAL-HANG-1, -GCAL-CONNECT-OFFLINE-1, -OCR-IMPORT-HANG-1; recorded -SW-NAV-FLAKY-1, -CAPTIVE-NO-AUTOCHECK-1, -ONLINE-NO-RETRIGGER-1; 102 focused and 114 neighbouring tests pass; 7 red failures before fix
+- Ref: claim workorder-network-gain-loss-1 released
+- Do not repeat: waits Kim on outbox drain decision
+- Chat: c20579c
+
 ### 2026-12-17 15:41 CST — chats (chat: c097d89)
 
 - Did: F13 of workorder-test-signals-and-fixtures on branch freebuff/097d8934fb3f33eb6ffa77e3 from fresh origin/main 29ca2c79a: ExternalImporterPanel keeps no store and writes no workspace row; its parse effect calls the app port parseExternalImportOffThread and writes the resolved PlatformImportPreview with setArchivePreview(parsed). The 22 text-wait tests now wait on the parse port's recorded call and settled preview promise before reading the rendered counts or controls, keeping every screen assertion (test commit ecf716a9a). Removing the port call failed all 22 at the parse-port wait with assertion errors (plus the unchanged same-named staging test at its parse-call-arguments wait); removing setArchivePreview(parsed) failed all 22 at screen assertions; restored passed 32 of 32 with the default 1 s timeout and none raised.

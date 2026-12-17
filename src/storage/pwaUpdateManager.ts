@@ -436,30 +436,42 @@ function manifestUrl(file: 'version.json' | 'status.json'): string {
   return `${base.endsWith('/') ? base : `${base}/`}${file}`;
 }
 
+const UPDATE_MANIFEST_TIMEOUT_MS = 8_000;
+
 async function fetchJsonNoStore(
   url: string,
   fetchFn: typeof fetch
 ): Promise<unknown | null> {
-  try {
-    const sep = url.includes('?') ? '&' : '?';
-    const res = await fetchFn(`${url}${sep}_ts=${Date.now()}`, {
-      method: 'GET',
-      cache: 'no-store',
-    });
-    const dateHdr = res.headers?.get?.('date');
-    if (dateHdr) {
-      recordServerDateHeaderSkew(dateHdr);
-    }
-    if (!res.ok) return null;
-    const contentType = res.headers?.get?.('content-type') || '';
-    if (contentType && !/json|text\/plain/i.test(contentType)) {
+  // NETWORK-GAIN-LOSS-1: a slow or flaky signal must not leave the update check stuck in
+  // `checking` forever. Race each manifest read against an 8 s bound.
+  const read = (async () => {
+    try {
+      const sep = url.includes('?') ? '&' : '?';
+      const res = await fetchFn(`${url}${sep}_ts=${Date.now()}`, {
+        method: 'GET',
+        cache: 'no-store',
+      });
+      const dateHdr = res.headers?.get?.('date');
+      if (dateHdr) {
+        recordServerDateHeaderSkew(dateHdr);
+      }
+      if (!res.ok) return null;
+      const contentType = res.headers?.get?.('content-type') || '';
+      if (contentType && !/json|text\/plain/i.test(contentType)) {
+        return null;
+      }
+      return await res.json();
+    } catch {
+      // Absence is the answer: offline or invalid version.json returns null.
       return null;
     }
-    return await res.json();
-  } catch {
-    // Absence is the answer: offline or invalid version.json returns null.
-    return null;
-  }
+  })();
+  return Promise.race([
+    read,
+    new Promise<unknown | null>((resolve) =>
+      setTimeout(() => resolve(null), UPDATE_MANIFEST_TIMEOUT_MS)
+    ),
+  ]);
 }
 
 export async function fetchUpgradeGateDecision(options?: {
