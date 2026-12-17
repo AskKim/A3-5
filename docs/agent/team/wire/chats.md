@@ -36,6 +36,13 @@ marker, newest first.
 - Do not repeat: No new dependency, abstraction or screen; no service worker, notice copy, main.tsx/App.tsx/index.html, prompt, scorecard, deploy file, budget, ceiling, verify:* threshold, AskKim/Pedigree, export/, import/, upload/ or old/ file touched; no change to offline caching or the switch-off update path; browser navigation/background SW update check remains browser behaviour.
 - Chat: freebuff/566d6cabc49f794966366507
 
+### 2026-12-17 11:14 CST — chats (chat: offline-switch-decision-row-2026-12-17)
+
+- Did: Added hard owner decision row decision-offline-switch-stops-updates to src/domain/humanAttentionRegister.ts in the Decisions section, evidence anchors in docs/agent/findings/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md, added state page docs/agent/state/offline-switch-stops-updates-decision-2026-12-17.md and README rows in docs/agent/README.md and docs/README.md; verify:human-register PASS (65 open rows, 11 hard) and owner:queue prints the row under HARD; docs and register only, no app code changed
+- Ref: Row id decision-offline-switch-stops-updates; asks whether Manual App Offline Mode stops the app updating and reloading on a new build or its on-screen promise says that an update can still arrive; defects OFFLINE-BUILD-UPDATE-ON-1 and OFFLINE-STALE-FRESH-RELOAD-ON-1 recorded, no code changed
+- Do not repeat: No application code, copy, gate, rule, prompt, scorecard, deploy file, budget, ceiling, verify:* threshold, AskKim/Pedigree, export/, import/, upload/ or old/ touched; no other register row edited
+- Chat: offline-switch-decision-row-2026-12-17
+
 ### 2026-12-17 10:55 CST — chats (chat: freebuff/24db9b3ea414a71948ef85)
 
 - Did: Built Admin -> Installer builds: the newest successful Android APK and Windows installer runs on main from the public GitHub API for AskKim/A3-5, with plain Fresh/Stale reasons (main moved, artifact expired or missing), a newer in-progress line, exact run Artifacts and workflow links, 31 focused tests, and a 390/1280 browser look; verify:gates, build, chunks, hidden-omission and bundle-budget PASS.

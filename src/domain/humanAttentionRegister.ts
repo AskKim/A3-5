@@ -854,6 +854,27 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           },
         ],
       },
+      {
+        id: 'decision-offline-switch-stops-updates',
+        title: 'Decide whether Manual App Offline Mode stops app updates or amends its promise',
+        summary:
+          'With the switch on and build B deployed, a reload at `/settings/` updated the app from build A to build B and auto-reloaded it, and a stale-shell 404 on Developer forced a `?fresh=` reload from build B to build C, with the switch still on. With the switch off the app updated exactly once. The switch still holds the focus check and the manual update button.',
+        action:
+          'Say whether the switch should stop the app updating and reloading on a new build (gate the service worker and reload paths), or whether its on-screen promise should say that an update can still arrive. The two defect ids OFFLINE-BUILD-UPDATE-ON-1 and OFFLINE-STALE-FRESH-RELOAD-ON-1 are recorded and no code changed.',
+        doneWhen:
+          'The answer is recorded, and either the switch gates updates and reloads or the on-screen promise says that an update can still arrive.',
+        tier: 'hard',
+        evidence: [
+          {
+            path: 'docs/agent/findings/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md',
+            contains: 'the done condition is NOT met on the reload path',
+          },
+          {
+            path: 'docs/agent/findings/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md',
+            contains: 'OFFLINE-STALE-FRESH-RELOAD-ON-1',
+          },
+        ],
+      },
     ],
   },
   {
