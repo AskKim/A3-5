@@ -3,13 +3,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Plan lifecycle fresh-eyes read — 2026-12-16
 
-**Last-Edited Timestamp:** 2026-12-16
+**Last-Edited Timestamp:** 2026-12-17
 
 ## PART 1 — FOR HUMANS
 
-This is a read-only check of [`docs/agent/rules/PLAN_LIFECYCLE.md`](../rules/PLAN_LIFECYCLE.md) on fresh `origin/main` `d6adc202a`. All 104 lines (78 non-blank) were read word for word, and each path, command, rule and claim was checked against the tree, `scripts/plan-claim.ts`, `scripts/plans-sync.ts`, `scripts/verify-plans.ts`, `src/domain/planClaims.ts`, `scripts/post-git-merge.sh`, `AGENTS.md` §8, `WORK_ORDER_PROTOCOL.md`, the claims README and the current plan and claim files. The rule page was not edited; no code, copy, gate, decision row or verdict changed.
+This is a read-only check of [`docs/agent/rules/PLAN_LIFECYCLE.md`](../rules/PLAN_LIFECYCLE.md) on fresh `origin/main` `d6adc202a`. All 104 lines (78 non-blank) were read word for word, and each path, command, rule and claim was checked against the tree, `scripts/plan-claim.ts`, `scripts/plans-sync.ts`, `scripts/verify-plans.ts`, `src/domain/planClaims.ts`, `scripts/post-git-merge.sh`, `AGENTS.md` §8, `WORK_ORDER_PROTOCOL.md`, the claims README and the current plan and claim files. The rule page was not edited in the read job; the six fixes were applied on 2026-12-17 in `1f3c19ec6`. No code, copy, gate, decision row or verdict changed.
 
 **Result: 6 breaks in the rule page.** Every named path exists and the links resolve. The breaks are two label-traceability errors, one stale 32-hex claim-id statement, one incomplete label grammar, one overstatement about where decisions live, and one omitted `list` command.
+
+**Fix status (2026-12-17):** all 6 fixed in `1f3c19ec6`; the script was not changed.
 
 | Line | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
@@ -19,6 +21,15 @@ This is a read-only check of [`docs/agent/rules/PLAN_LIFECYCLE.md`](../rules/PLA
 | 62 | "The label is 2–24 chars of `a-z`, `0-9`, `-`." | `PLAN_CLAIM_LABEL` is `/^[a-z0-9][a-z0-9-]{1,23}$/`: the first character must be a letter or digit, so a leading dash is refused. | Add "and must start with a letter or digit." |
 | 85-87 | "decisions live in the single file `docs/decisions/decisions.json`" | `docs/decisions/` also holds four ADR markdown files (`0001-destructive-restore.md` through `0004-defer-history-rewrite.md`); `docs/README.md:580-591` lists them under "Decisions (ADRs)" and says the ledger is seeded from them. | Say "the decision ledger lives in the single file `docs/decisions/decisions.json`; the four prose ADRs remain beside it." |
 | 20 | "The commands themselves: `npm run plans:claim -- claim\|touch\|release\|reconcile --plan workorder-<topic> --mine <label>`" | The CLI also has `list` (and defaults to it); `scripts/plan-claim.ts` supports `list`, and `docs/plans/claims/README.md` documents `npm run plans:claim -- list`. | Add `list` to the command list or say "the claim-lifecycle commands". |
+
+### Fix status
+
+- **Lines 54-55 — fixed in `1f3c19ec6`:** the page now says `plans:claim` accepts the label, the six hex or the 32-hex id (the older spelling), and that a full 24-hex chat id is not accepted as `--mine` and fails; the stale "full 32-hex id" wording is gone.
+- **Lines 53-56 — fixed in `1f3c19ec6`:** the page now states that the `c<hex6>` refusal applies on a `freebuff/<chat id>` branch, and that on any other branch the check is skipped and the current branch name is recorded, so `release` then rejects the claim. Marked as a script gap; the script was not changed.
+- **Lines 53-54, 66-67 — fixed in `1f3c19ec6`:** the page now says a chat claim maps to exactly one branch and no new chat claim can be created that is not traceable to a branch, with a project-level holder as the exception.
+- **Line 62 — fixed in `1f3c19ec6`:** the label rule now says the label must start with a letter or digit.
+- **Lines 85-87 — fixed in `1f3c19ec6`:** the page now says the decision ledger lives in `docs/decisions/decisions.json`, with the four ADR markdown files beside it.
+- **Line 20 — fixed in `1f3c19ec6`:** the command list now includes `npm run plans:claim -- list`.
 
 ### What matched
 
@@ -80,4 +91,4 @@ This is a read-only check of [`docs/agent/rules/PLAN_LIFECYCLE.md`](../rules/PLA
 5. **Lines 85-87 — four ADRs remain beside the ledger.** `docs/decisions/` holds `0001-destructive-restore.md`, `0002-platform-depth-gates.md`, `0003-retire-pre-rename-storage-names.md` and `0004-defer-history-rewrite.md`; `docs/README.md:580-591` lists them under "Decisions (ADRs)" and says the ledger is seeded from them. Say "the decision ledger lives in the single file `docs/decisions/decisions.json`; the four prose ADRs remain beside it."
 6. **Line 20 — `list` is missing from "the commands themselves".** `scripts/plan-claim.ts` supports `list` (and defaults to it), and `docs/plans/claims/README.md` documents `npm run plans:claim -- list`. Add `list` to the command list or say "the claim-lifecycle commands".
 
-**Checks.** `npm run audit:docs -- --check` PASS (4586 files, 70 READMEs, 0 findings); `npm run verify:agent-doc-links` PASS (3186 links, 464 files, 216 fragments); `git diff --check` clean. No rule page edit; docs only; no code, copy, gate, decision row or verdict changed.
+**Checks.** `npm run audit:docs -- --check` PASS (4586 files, 70 READMEs, 0 findings); `npm run verify:agent-doc-links` PASS (3186 links, 464 files, 216 fragments); `git diff --check` clean. The rule page fixes are in `1f3c19ec6`; docs only; no code, copy, gate, decision row or verdict changed.
