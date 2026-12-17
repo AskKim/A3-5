@@ -29,6 +29,19 @@ marker, newest first.
 - Do not repeat: No app behaviour, gate, ceiling, dependency, prompt, AskKim/Pedigree, AskKim/staging or AskKim/buffy change; no old links rewritten; historical old-repo-name mentions in dated findings, state pages, LANDED history, wire and ask entries stay until a check needs them changed.
 - Chat: freebuff/ca9e594d67c8eb44eb3b7fcb
 
+### 2026-12-17 08:14 CST — chats (chat: c9c9dc5)
+
+- Did: F19 of workorder-test-signals-and-fixtures: the prompts directory writes no prompt record, so the seven folder-scan refresh tests in promptsDirectoryScreenFlows.render.test.tsx now wait on the fetch manifest port's recorded call and settled manifest read (or rejection) before they read the rendered record or status (test commit 8db1cc092); red-first with the scan fetch removed failed all seven at the new port wait, with the state write removed failed four at the rendered record, restored passed 13 of 13 with no timeout raised.
+- Ref: Row F19 marked [DONE] and rewritten to the real signal; claim c9c9dc5 released; branch wo/f19-prompts-manifest-port-signal lands through the Merge Train.
+- Do not repeat: No prompt-record write exists on this screen; no timeout, gate, budget, ceiling or known-red-tests file changed.
+- Chat: c9c9dc5
+### 2026-12-17 08:17 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
+
+- Did: Idle job 44 on fresh origin/main bdf3e4ba4, production keeper build assets/index--tN7GTFz.js (builtAt 2026-12-17T13:54:16.897Z, commit bdf3e4ba, dev false, base /, entry sha256 c790028c9466dcefbd0539f9d3056ba039e72c4449a54ee3cbef55a46cad7f2c, 378,402 B, precache 128 entries / 4,515,586 B = 4,409.8 KiB) against same-origin marker build B assets/index-Br7Dmc7F.js: with Manual Offline Mode ON in Settings → Developer → Runtime & Sync and build B deployed, focus check waited 10,019 ms, 0 requests, loads stayed 2, entry stayed A, no banner/controllerchange; Check Release Manifest Now showed Skipped update check because device is offline. in 45 ms, 0 requests, stayed A; switch OFF + focus updated exactly once (controllerchange +466 ms, banner App Update Ready Offline at +467 ms, reload +1,472 ms, entry B at +1,580 ms, loads 2 → 3); repeat focus 5,010 ms, manual reload 5,285 ms (loads 3 → 4) and final focus 3,000 ms fetched only version/status/sw and did not loop; 18/18 checks, 0 errors; done condition MET; switch is intended to stop the app's own update checks, not all network use; defects recorded not fixed: minor wording OFFLINE-UPDATE-WORDS-1 (says device offline while navigator.onLine true) and side finding UPDATE-PRECACHE-EMPTY-1 (Workbox precache 128 → 0 entries after online update; offline use after update not tested); headless Chrome for Testing 159.0.8154.6, 1280 × 900, loopback 43166, shared Ubuntu 24.04.5 host; limits: headless desktop only, script-dispatched focus, same version/schema, no phone/PWA/real deploy, switch-on reload/background SW update not tested, guard keys cleared; no app code or copy changed.
+- Ref: Done condition MET and written in docs/agent/findings/OFFLINE_SWITCH_UPDATE_2026-12-17.md; IDLE_WORK job 44 marked Done; docs only, no app code, copy, gate, budget or dependency change.
+- Do not repeat: Nothing from Kim; job 45 remains open and was not started.
+- Chat: freebuff/0235c0d7f343d1fc039b9708
+
 ### 2026-12-17 07:58 CST — chats (chat: freebuff/eb46ee02b3e3812d517abe78)
 
 - Did: Cleared the 5 doc-index missing rule-named page findings on fresh origin/main 143c6d31b: DOC_CLAIMS.md now names old COVERAGE_DARK_LINES.md and SWEEP_ALREADY_RULED_OUT.md as history beside docs/agent/rules/COVERAGE.md and docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md; LANDING.md and SWEEP_RULED_OUT_AND_PHASES.md now name HUMAN_ACK.md as a retired page (retired 2026-12-09); added state page docs/agent/state/rule-named-pages-2026-12-17.md and README rows; docs only.
