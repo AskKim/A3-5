@@ -52,6 +52,8 @@ export type CalendarImportRowStatus =
 /** The plain kind of skip, so a file with no pairings can say why each kind stayed behind. */
 export type CalendarImportSkipKind =
   | 'not-a-pairing'
+  | 'missing-title'
+  | 'unreadable-date'
   | 'species-not-settled'
   | 'two-species'
   | 'code-unassigned'
@@ -86,6 +88,8 @@ export interface CalendarImportEventInput {
   summary: string;
   dateIso: string;
   allDay?: boolean;
+  /** Plain reason an entry cannot be read at all (a calendar entry with no title); it still gets a row. */
+  skipReason?: string;
 }
 
 /** The inclusive calendar-day window an import brings into the review. */
@@ -118,6 +122,45 @@ function parseIsoDateParts(dateIso: string): [number, number, number] | null {
   return [year, month, day];
 }
 
+/**
+ * The keeper's calendar day for an entry date.
+ *
+ * A plain `YYYY-MM-DD` is already a day. A floating date-time (`2026-12-03T09:00:00`) states local
+ * wall-clock time, so its written day is the keeper's day. A date-time with `Z` or an offset is a
+ * real instant, so it is read in the keeper's own timezone — the same local-day rule `todayDateIso`
+ * uses — before the day is taken. A breeding date is stored as `YYYY-MM-DD`, never a timestamp.
+ */
+export function calendarImportDayIso(dateIso: string): string {
+  const value = (dateIso || '').trim();
+  const match =
+    /^(\d{4}-\d{2}-\d{2})(?:T\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?)?$/.exec(value);
+  if (!match) return value;
+  const day = match[1];
+  const zone = match[2];
+  if (!zone) return day;
+  const instant = new Date(value);
+  if (Number.isNaN(instant.getTime())) return day;
+  const year = instant.getFullYear();
+  const month = String(instant.getMonth() + 1).padStart(2, '0');
+  const date = String(instant.getDate()).padStart(2, '0');
+  return `${year}-${month}-${date}`;
+}
+
+/** The plain reason an entry with an unreadable date stays skipped. */
+export const CALENDAR_IMPORT_UNREADABLE_DATE_REASON =
+  'This calendar entry has a date that could not be read, so there is nothing to save.';
+
+/**
+ * True when an entry carries a date value that is not a real calendar day (for example
+ * `2026-12-32`). An entry with no date at all is not unreadable here; it stays with the date
+ * window's left-out count.
+ */
+export function isCalendarImportDateUnreadable(dateIso: string): boolean {
+  const raw = (dateIso || '').trim();
+  if (!raw) return false;
+  return parseIsoDateParts(calendarImportDayIso(raw)) === null;
+}
+
 /** Moves an ISO calendar day by whole months, clamping the day to the target month. */
 export function shiftIsoDateByMonths(dateIso: string, months: number): string {
   const parts = parseIsoDateParts(dateIso);
@@ -145,25 +188,37 @@ export function calendarImportDateWindowPreset(
   };
 }
 
+/** Counts entries that carry a non-empty date that is not a real calendar day. */
+export function countCalendarImportEventsWithUnreadableDate(
+  events: readonly CalendarImportEventInput[]
+): number {
+  return events.filter((event) => isCalendarImportDateUnreadable(event.dateIso)).length;
+}
+
 /** True only for a valid dated entry inside both inclusive window edges. */
 export function isCalendarImportDateInWindow(
   dateIso: string,
   dateWindow: CalendarImportDateWindow
 ): boolean {
-  // Fetched Google entries and timed .ics events carry an ISO date-time; the window is by day.
-  const dayIso = /^(\d{4}-\d{2}-\d{2})(?:T|$)/.exec(dateIso)?.[1] ?? dateIso;
+  // Fetched Google entries and timed .ics events carry an ISO date-time; the window is by the
+  // keeper's calendar day, the same day the pairing will save.
+  const dayIso = calendarImportDayIso(dateIso);
   if (!parseIsoDateParts(dayIso)) return false;
   if (dateWindow.fromIso && dayIso < dateWindow.fromIso) return false;
   if (dateWindow.toIso && dayIso > dateWindow.toIso) return false;
   return true;
 }
 
-/** Counts the entries the window left out, including entries with no date. */
+/** Counts the entries the window left out, including entries with no date, never an unreadable date. */
 export function countCalendarImportEventsLeftOut(
   events: readonly CalendarImportEventInput[],
   dateWindow: CalendarImportDateWindow
 ): number {
-  return events.filter((event) => !isCalendarImportDateInWindow(event.dateIso, dateWindow)).length;
+  return events.filter(
+    (event) =>
+      !isCalendarImportDateUnreadable(event.dateIso) &&
+      !isCalendarImportDateInWindow(event.dateIso, dateWindow)
+  ).length;
 }
 
 export interface CalendarEventTitleParts {
@@ -473,13 +528,19 @@ export function matchCalendarEvents(params: {
   const rows: CalendarImportRow[] = [];
 
   params.events.forEach((event, index) => {
-    if (params.dateWindow && !isCalendarImportDateInWindow(event.dateIso, params.dateWindow)) {
+    const dayIso = calendarImportDayIso(event.dateIso);
+    const dateUnreadable = isCalendarImportDateUnreadable(event.dateIso);
+    if (
+      !dateUnreadable &&
+      params.dateWindow &&
+      !isCalendarImportDateInWindow(dayIso, params.dateWindow)
+    ) {
       return;
     }
     const base: CalendarImportRow = {
       eventId: event.eventId || `event-${index}`,
       summary: event.summary,
-      dateIso: event.dateIso,
+      dateIso: dayIso,
       dateKind: calendarTitleDateKind(event.summary),
       allDay: Boolean(event.allDay),
       speciesCode: '',
@@ -494,6 +555,26 @@ export function matchCalendarEvents(params: {
       status: 'unparsed',
       note: '',
     };
+
+    if (dateUnreadable) {
+      rows.push({
+        ...base,
+        status: 'unparsed',
+        skipKind: 'unreadable-date',
+        note: CALENDAR_IMPORT_UNREADABLE_DATE_REASON,
+      });
+      return;
+    }
+
+    if (event.skipReason) {
+      rows.push({
+        ...base,
+        status: 'unparsed',
+        skipKind: 'missing-title',
+        note: event.skipReason,
+      });
+      return;
+    }
 
     // The first word may be the verb rather than a code — `Bred - Daisy x Buck` is how a keeper's own
     // calendar reads. A recognised code, when the title has one, still decides the species.

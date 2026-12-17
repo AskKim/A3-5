@@ -57,7 +57,7 @@ failure. The bar was the truer account; the pill took it.
 `Manual Offline` is the name the keeper already meets: the switch is **Enable Manual Offline Mode** and
 its status line reads `Status: Manual App Offline Mode`. No new noun was added. The claim is the
 careful one the bar already made — the app holds its network work — not "nothing leaves the device",
-which `docs/agent/OFFLINE_READINESS_2026-12-14.md` shows is false while the switch is on (five paths
+which `AskKim/buffy` `audits/OFFLINE_READINESS_2026-12-14.md` shows is false while the switch is on (five paths
 still leave).
 
 ### The layout and the measurement that moved it

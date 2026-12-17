@@ -59,7 +59,7 @@ import {
   type CalendarImportTaskPlan,
 } from '../domain/calendarImportTasks';
 import type { CalendarImportSettings } from '../domain/calendarImportSettings';
-import { parseIcsEvents } from '@features/ics-calendar/icsReader';
+import { parseIcsEntries } from '@features/ics-calendar/icsReader';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 import { ModuleBadge } from './ModuleBadgeInspector';
@@ -162,12 +162,22 @@ export function CalendarImportModal({
     }));
 
   const eventsFromIcs = (text: string): CalendarImportEventInput[] =>
-    parseIcsEvents(text).map((event, index) => ({
-      eventId: event.uid || `event-${index}`,
-      summary: event.summary,
-      dateIso: event.startIso,
-      allDay: event.allDay,
-    }));
+    parseIcsEntries(text).map((entry, index) =>
+      entry.kind === 'event'
+        ? {
+            eventId: entry.uid || `event-${index}`,
+            summary: entry.summary,
+            dateIso: entry.startIso,
+            allDay: entry.allDay,
+          }
+        : {
+            eventId: entry.uid || `event-${index}`,
+            summary: '',
+            dateIso: entry.startIso,
+            allDay: entry.allDay,
+            skipReason: 'This calendar entry has no title, so there is nothing to save.',
+          }
+    );
 
   const seedLabel = initialIcsText ? 'Sample calendar' : initialEvents ? 'Google Calendar' : '';
 
@@ -256,6 +266,7 @@ export function CalendarImportModal({
   const rowMatched = (row: CalendarImportRow): boolean =>
     Boolean(rowConfirmedSire(row) && rowConfirmedDam(row));
 
+  const rowLabel = (row: CalendarImportRow): string => row.summary || 'Entry with no title';
   const rowChoice = (row: CalendarImportRow): CalendarImportRowChoice =>
     choices[row.eventId] ?? defaultCalendarImportChoice(row);
   const setChoice = (row: CalendarImportRow, choice: CalendarImportRowChoice) =>
@@ -349,6 +360,8 @@ export function CalendarImportModal({
   const noPairingSummaryLines: string[] = [];
   if (pendingRows.length === 0 && rows.length > 0) {
     const counts = {
+      missingTitle: 0,
+      unreadableDate: 0,
       notPairing: 0,
       speciesNotSettled: 0,
       twoSpecies: 0,
@@ -358,8 +371,11 @@ export function CalendarImportModal({
       other: 0,
     };
     for (const row of rows) {
-      if (row.status === 'unparsed') counts.notPairing += 1;
-      else if (row.status === 'species-unknown') {
+      if (row.status === 'unparsed') {
+        if (row.skipKind === 'missing-title') counts.missingTitle += 1;
+        else if (row.skipKind === 'unreadable-date') counts.unreadableDate += 1;
+        else counts.notPairing += 1;
+      } else if (row.status === 'species-unknown') {
         if (row.skipKind === 'two-species') counts.twoSpecies += 1;
         else if (row.skipKind === 'code-unassigned' || row.speciesCode) counts.codeUnassigned += 1;
         else counts.speciesNotSettled += 1;
@@ -368,6 +384,16 @@ export function CalendarImportModal({
         if (choices[row.eventId] === 'skip') counts.skippedByYou += 1;
         else counts.other += 1;
       }
+    }
+    if (counts.missingTitle > 0) {
+      noPairingSummaryLines.push(
+        `${counts.missingTitle} calendar ${counts.missingTitle === 1 ? 'entry has' : 'entries have'} no title and ${counts.missingTitle === 1 ? 'stays' : 'stay'} skipped.`
+      );
+    }
+    if (counts.unreadableDate > 0) {
+      noPairingSummaryLines.push(
+        `${counts.unreadableDate} calendar ${counts.unreadableDate === 1 ? 'entry has' : 'entries have'} a date that could not be read and ${counts.unreadableDate === 1 ? 'stays' : 'stay'} skipped.`
+      );
     }
     if (counts.notPairing > 0) {
       noPairingSummaryLines.push(
@@ -789,7 +815,7 @@ export function CalendarImportModal({
                   >
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <span className="text-xs font-semibold text-[var(--workspace-ink)]">
-                        {row.summary}
+                        {rowLabel(row)}
                       </span>
                       <span className="text-[11px] text-[var(--workspace-muted)]">
                         {row.dateIso || 'no date'}
@@ -808,7 +834,7 @@ export function CalendarImportModal({
                     <div
                       className="flex flex-wrap gap-x-3 gap-y-1.5"
                       role="group"
-                      aria-label={`Decision for ${row.summary}`}
+                      aria-label={`Decision for ${rowLabel(row)}`}
                     >
                       {(['herd', 'create', 'skip'] as const).map((option) => (
                         <label
@@ -942,7 +968,7 @@ export function CalendarImportModal({
                         key={skipped.eventId}
                         className="text-[11px] text-[var(--workspace-muted)]"
                       >
-                        Skipped <span className="font-semibold">{skipped.summary}</span> —{' '}
+                        Skipped <span className="font-semibold">{skipped.summary || 'Entry with no title'}</span> —{' '}
                         {skipped.reason}
                       </li>
                     ))}

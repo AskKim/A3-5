@@ -18,7 +18,8 @@ the block — stays in [`WORK_ORDER_PROTOCOL.md` § *Startup Check*](./WORK_ORDE
 bullet in [`AGENTS.md` §8](../../../AGENTS.md#8-turn-end-handoff-line-required). This page holds the mechanics behind those commands.
 
 **The commands themselves:** `npm run plans:claim -- claim|touch|release|reconcile --plan
-workorder-<topic> --mine <label>` (a legacy `handoff-<topic>` or `plan-<topic>` file takes its own name).
+workorder-<topic> --mine <label>`, plus `npm run plans:claim -- list` (a legacy `handoff-<topic>` or
+`plan-<topic>` file takes its own name).
 
 ## Quiet claims versus live claims
 
@@ -51,19 +52,23 @@ the parent off, the chat is still doing that work, just in a second file.
 ## Labels
 
 A chat claims as `c` plus the first six hex characters of its chat id (`c76027a`) — the same six hex
-as its `freebuff/<chat id>` branch, so a claim always maps to exactly one branch. `plans:claim` accepts
-the label, the six hex or the full 32-hex id and normalises them all to that form, and it refuses a
-`c<hex6>` that is not the branch it is running on.
+as its `freebuff/<chat id>` branch, so a chat claim maps to exactly one branch. `plans:claim` accepts
+the label, the six hex or the 32-hex id (the older spelling) and normalises them all to that form; a
+full 24-hex chat id is not accepted as `--mine` and fails. On a `freebuff/<chat id>` branch it refuses
+a `c<hex6>` that is not the branch it is running on; on any other branch it skips that check and
+records the current branch name, so `release` then rejects the claim (script gap).
 
 A project-level holder — something that is not a chat — may claim under a plain kebab slug
 (`platform-capabilities`) and must say so with `--project-holder`; the claim records `kind: project`
 so the gate can tell the two apart. Without that flag a new claim cannot use a slug.
 
-The label is 2–24 chars of `a-z`, `0-9`, `-`. One label per file; unrelated files may share one.
+The label is 2–24 chars of `a-z`, `0-9`, `-`, and must start with a letter or digit. One label per
+file; unrelated files may share one.
 
 Claims written before this rule keep their slug until `release` and are recorded as `kind: legacy` on
 renewal: `verify:plans` reports them as `LEGACY-LABEL` instead of failing, so no chat is stranded
-mid-run, and no new claim can be created that is not traceable to a branch. Any label, slug included,
+mid-run, and no new chat claim can be created that is not traceable to a branch (a project-level
+holder is the exception, as above). Any label, slug included,
 releases and touches its own claim; a claim whose plan file was already finished and deleted is
 released the same way, which removes the claim and says the file was gone.
 
@@ -82,9 +87,10 @@ it shows the claim is current, never what another chat is doing.
 
 ## The decision ledger has no claim pair
 
-The improvement id claims that shared this two-file hazard are gone with the registry: decisions live
-in the single file `docs/decisions/decisions.json`, and `npm run verify:decisions` reads it directly,
-so there is no id to reserve before writing and no claim/marker pair for a merge to split.
+The improvement id claims that shared this two-file hazard are gone with the registry: the decision
+ledger lives in the single file `docs/decisions/decisions.json`, with the four ADR markdown files
+beside it, and `npm run verify:decisions` reads the ledger directly, so there is no id to reserve
+before writing and no claim/marker pair for a merge to split.
 
 ## Claiming, touching and releasing
 

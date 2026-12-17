@@ -1419,7 +1419,12 @@ export function HerdScreen({
                 ))}
             </div>
 
-            <div className="max-sm:order-6 lg:order-2 flex flex-wrap items-center gap-1 sm:gap-2 max-w-full">
+            {/* Phone: the sort/actions controls stay after the list (order 6) and flatten into the
+                root column through the outer `contents`; the Add button leaves this group below and
+                takes its own phone slot ahead of the list (order 3). Desktop (sm and up) keeps the
+                outer row as before, with the inner group flattened into the same wrapping row. */}
+            <div className="max-sm:contents lg:order-2 flex flex-wrap items-center gap-1 sm:gap-2 max-w-full">
+              <div className="max-sm:order-6 flex flex-wrap items-center gap-1 sm:contents sm:gap-2 max-w-full">
               <label htmlFor="herd-sort-select" className="sr-only">
                 Sort Herd Records
               </label>
@@ -1580,18 +1585,22 @@ export function HerdScreen({
                 </ModuleOwned>
               )}
 
+              </div>
+
               {/* An empty herd already shows its own Register First door in the list card; a
                   second Add button here only repeats the same form. The empty Archived view keeps
                   this toolbar button because its card has no Register First door. */}
               {!(animals.length === 0 && statusFilter !== 'Archived') && (
-                <button
-                  type="button"
-                  onClick={beginAddAnimal}
-                  className="min-h-[42px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
-                >
-                  <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Add {speciesProfile.name}</span>
-                </button>
+                <div className="max-sm:order-3 max-w-full">
+                  <button
+                    type="button"
+                    onClick={beginAddAnimal}
+                    className="min-h-[42px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                  >
+                    <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>Add {speciesProfile.name}</span>
+                  </button>
+                </div>
               )}
             </div>
           </div>

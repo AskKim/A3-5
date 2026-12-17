@@ -76,7 +76,7 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     file: '.github/workflows/promote-to-pedigree.yml',
     name: 'Promote Main to Pedigree',
     group: 'Release & distribution',
-    humans: 'Safely promotes `main` from a source repo into a target repo\'s `main` (replacing its contents). Previews changes (`dry_run: true`) and creates timestamped backup branches on both repos (`create_backups: true`) by default. Never touches `release`.',
+    humans: 'Safely promotes `main` from a source repo into a target repo\'s `main` (replacing its contents). Previews changes (`dry_run: true`) and creates timestamped backup branches on both repos (`create_backups: true`) by default. After a successful push it keeps the two newest backups per repo and deletes older ones with the same prefix. Never touches `release`.',
   },
   {
     file: '.github/workflows/release.yml',
@@ -88,13 +88,13 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     file: '.github/workflows/build-windows-installer.yml',
     name: 'Build Windows Installer',
     group: 'Repository ops & promotion',
-    humans: 'Manual build of the Windows installer (NSIS .exe, .msi and a portable zip). It uploads the three targets as workflow artifacts and never publishes a release.',
+    humans: 'Manual build of the Windows installer (NSIS .exe, .msi and a portable zip). It runs the repository checks first, then uploads the three targets as workflow artifacts and never publishes a release. The installer is UNSIGNED, so Windows SmartScreen warns at install time ("Windows protected your PC" / Unknown publisher): choose More info, then Run anyway. That warning is expected until a code-signing certificate and a signing step exist.',
   },
   {
     file: '.github/workflows/cleanup-failed-branches.yml',
     name: 'Cleanup Failed Queue Branches',
     group: 'Repository ops & promotion',
-    humans: 'Weekly dry-run audit and manual cleanup of failed Merge Train (`failed-*`) branches, keeping anything newer than the grace period or with unlanded commits.',
+    humans: 'Scheduled and manual cleanup of Merge Train (`failed-*`) quarantine branches. A branch is deleted ONLY when all its changes are already on the current `origin/main` (fresh fetch and `git cherry` shows zero `+` lines: its tip may be an ancestor, a patch-equivalent, or a merge-only branch whose content is on main) and it is older than the grace period. Any branch with a `+` line, any fetch or ref error, the two named protected branches and every other prefix stay. Each run reports a short summary and updates one rolling GitHub issue with the unmerged list.',
   },
   {
     file: '.github/workflows/export_repo_to_md.yml',
@@ -115,10 +115,16 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     humans: 'Processes `npm run land` queue branches one at a time, runs checks, and safely advances `main` (or parks broken changes on a `failed-*` branch). When a landing moves `main`, it then publishes the dev GitHub Pages site.',
   },
   {
+    file: '.github/workflows/nightly-upkeep.yml',
+    name: 'Nightly Upkeep',
+    group: 'Repository ops & promotion',
+    humans: 'Runs once a night on the newest `main`: refreshes the knowledge base into a pull request, checks one rotating slice of the agent docs for stale facts and dead links, lists unreferenced screenshots and drops only ones listed unreferenced on two runs at least a day apart through a pull request, and writes one GitHub issue labelled `nightly-upkeep` when there is something to say. It never pushes to `main` and never makes a check red on `main`.',
+  },
+  {
     file: '.github/workflows/push-to-dev-repo.yml',
     name: 'Push Main to Dev Repo',
     group: 'Repository ops & promotion',
-    humans: 'Copies this repository\'s `main` branch into a Dev repository. If no dev repo is assigned or it doesn\'t exist yet, it creates one automatically (`dry_run: true` and `create_backup: true` by default so you can preview diffs safely first).',
+    humans: 'Copies this repository\'s `main` branch into a Dev repository. If no dev repo is assigned or it doesn\'t exist yet, it creates one automatically (`dry_run: true` and `create_backup: true` by default so you can preview diffs safely first). After a successful push it keeps the two newest backups on the dev repo and deletes older ones with the same prefix.',
   },
   {
     file: '.github/workflows/repo-ops.yml',

@@ -187,7 +187,7 @@ describe('a re-import of the same file', () => {
     );
     const first = importExportedCsv(csv);
     expect(
-      first.warnings.some((w) => /Nothing new was added/.test(w)),
+      first.warnings.some((w) => /No new animals will be added/.test(w)),
       'the first import adds the herd'
     ).toBe(false);
 
@@ -199,7 +199,7 @@ describe('a re-import of the same file', () => {
       { fallbackSpeciesName: 'Rabbit' }
     );
     expect(second.warnings).toContain(
-      'Nothing new will be added: all 2 animals in this file are already in this workspace.'
+      'No new animals will be added: all 2 animals in this file already match animals in this workspace.'
     );
   });
 
@@ -227,7 +227,7 @@ describe('a re-import of the same file', () => {
       { fallbackSpeciesName: 'Rabbit' }
     );
     expect(second.matchedExistingAnimalsCount).toBe(1);
-    expect(second.warnings.some((warning) => /Nothing new/.test(warning))).toBe(false);
+    expect(second.warnings.some((warning) => /No new animals will be added/.test(warning))).toBe(false);
   });
 });
 

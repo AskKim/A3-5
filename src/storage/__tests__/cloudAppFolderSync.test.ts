@@ -700,9 +700,11 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
   }): {
     assign: Mock<(url: string) => void>;
     replaceState: Mock<(data: unknown, title: string, url: string) => void>;
+    pOAuth: Mock<(url: string, pendingKey: string) => Promise<boolean>>;
   } {
     const assign = vi.fn<(url: string) => void>();
     const replaceState = vi.fn<(data: unknown, title: string, url: string) => void>();
+    const pOAuth = vi.fn(async (_url: string, _pendingKey: string) => true);
     const win: Record<string, unknown> = {
       crypto: options.crypto ?? globalThis.crypto,
       location: {
@@ -712,7 +714,7 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
         assign,
       },
       history: { replaceState },
-      ...(options.tauri ? { __TAURI_INTERNALS__: { invoke: vi.fn() } } : {}),
+      ...(options.tauri ? { __pOAuth: pOAuth, __TAURI_INTERNALS__: { invoke: vi.fn() } } : {}),
       ...(options.loopbackRedirectUri
         ? {
             __PEDIGREE_DESKTOP_CONFIG__: {
@@ -723,7 +725,7 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
     };
     if (options.pedigreeNative) win.pedigreeNative = options.pedigreeNative;
     vi.stubGlobal('window', win);
-    return { assign, replaceState };
+    return { assign, replaceState, pOAuth };
   }
 
   beforeEach(() => {
@@ -801,7 +803,7 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
   });
 
   it('uses the configured loopback redirect URI in the desktop shell', async () => {
-    const { assign } = stubWindow({
+    const { assign, pOAuth } = stubWindow({
       tauri: true,
       loopbackRedirectUri: 'http://127.0.0.1:45871/oauth/callback',
     });
@@ -810,18 +812,25 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
 
     const pending = JSON.parse(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1') || '{}');
     expect(pending.redirectUri).toBe('http://127.0.0.1:45871/oauth/callback');
-    const url = new URL(String(assign.mock.calls[0][0]));
+    expect(assign).not.toHaveBeenCalled();
+    expect(pOAuth).toHaveBeenCalledWith(expect.any(String), 'pedigree.cloudPkcePending.v1');
+    const url = new URL(String(pOAuth.mock.calls[0][0]));
     expect(url.searchParams.get('redirect_uri')).toBe(
       'http://127.0.0.1:45871/oauth/callback'
     );
   });
 
   it('ignores a non-loopback redirect configuration in the desktop shell', async () => {
-    const { assign } = stubWindow({ tauri: true, loopbackRedirectUri: 'https://evil.example/cb' });
+    const { assign, pOAuth } = stubWindow({
+      tauri: true,
+      loopbackRedirectUri: 'https://evil.example/cb',
+    });
 
     await startCloudOAuthPkceRedirect('google_drive', 'client-abc');
 
-    const url = new URL(String(assign.mock.calls[0][0]));
+    expect(assign).not.toHaveBeenCalled();
+    expect(pOAuth).toHaveBeenCalledWith(expect.any(String), 'pedigree.cloudPkcePending.v1');
+    const url = new URL(String(pOAuth.mock.calls[0][0]));
     expect(url.searchParams.get('redirect_uri')).toBe('https://app.example/pedigree/');
   });
 

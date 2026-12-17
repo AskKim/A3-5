@@ -33,7 +33,7 @@
  * dialog draws as a dialog inside the panel instead of covering the app.
  */
 
-import { ArrowLeft, Check, ClipboardCheck, Copy, ExternalLink, LifeBuoy, Play, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Check, ClipboardCheck, Copy, ExternalLink, Eye, HelpCircle, RotateCcw } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import SEEN_LOG_RAW from '../domain/adminSeenLog.json?raw';
 import {
@@ -324,7 +324,7 @@ function ItemRow({
               onClick={onToggleDemo}
               aria-expanded={demoOpen}
             >
-              <Play className="h-3.5 w-3.5" aria-hidden="true" />
+              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{demoOpen ? 'Hide' : 'Show me'}</span>
             </button>
           ) : null}
@@ -413,7 +413,7 @@ export function LostAndFoundPage({ onBackToAdmin, snapshot, onOpenRoute }: LostA
       <header className={`${CARD_CLASS} flex flex-wrap items-start justify-between gap-3`}>
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2">
-            <LifeBuoy className="h-5 w-5 shrink-0 text-[var(--workspace-sage)]" aria-hidden="true" />
+            <HelpCircle className="h-5 w-5 shrink-0 text-[var(--workspace-sage)]" aria-hidden="true" />
             <h1
               id="lost-and-found-title"
               className="font-display text-xl font-bold text-[var(--workspace-ink)]"

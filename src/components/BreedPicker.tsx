@@ -11,6 +11,8 @@
  * tree so dialog focus trapping and outside-tap dismissal work unchanged; its placement is capped
  * to the visible band between the nearest scroll container, the viewport (with keyboard inset) and
  * any `[data-dialog-footer]`, and it opens upward when there is no room below (BREED-PICKER-IOS-1).
+ * Its options and scrollable listbox stay out of the Tab order; the combobox keeps focus and moves
+ * the active option with arrow keys (R3-3).
  */
 
 import { Check, ChevronDown } from 'lucide-react';
@@ -347,6 +349,7 @@ export function BreedPicker({ baseId, label, value, onChange, suggestions }: Bre
             ref={listRef}
             id={listboxId}
             role="listbox"
+            tabIndex={-1}
             aria-label="Breed options"
             data-placement={placement.placement}
             style={{ maxHeight: placement.maxHeight }}
@@ -376,6 +379,7 @@ export function BreedPicker({ baseId, label, value, onChange, suggestions }: Bre
                     id={`${listboxId}-opt-${idx}`}
                     type="button"
                     role="option"
+                    tabIndex={-1}
                     aria-selected={isSelected}
                     onPointerDown={(e) => e.preventDefault()}
                     onMouseDown={(e) => e.preventDefault()}

@@ -65,19 +65,21 @@ resolves; every cited state/finding/test path exists.
   (herd CSV, release-walk `.zip`, BCS JSON backup); hidden Calendar is distinguished from the
   Breeding month grid; the "tax/Money wording" bullet now says tax wording on the hidden economics
   screens.
-- **Pages found stale outside this job and not edited:** `findings/TWO_TABS.md` still says
-  care-log/Bench/archive/cage writes are not compared (fixed by `ac21514e9`);
-  `state/import-receipt-wording-2026-12-15.md` header still says "not landed" although
-  `d3edc0d9a` is on main; decisions `2026-12-12-wool-panel-stays-global-until-its-own-module` and
+- **Pages found stale outside this job and not edited at the time; later corrected:**
+  `findings/TWO_TABS.md` said care-log/Bench/archive/cage writes were not compared, and now records
+  the `ac21514e9` guard and the four checks in `twoTabsLeftovers.test.tsx`;
+  `state/import-receipt-wording-2026-12-15.md` said "not landed" in its header, and now records
+  `d3edc0d9a` landed at merge `f0704d8bf`; `V3_TAG.md` said ten keep-off modules, and now says
+  eleven; the `AUDIT_SWEEP` rows for C9/C15/C21 now carry newer-proof pointers. Decisions
+  `2026-12-12-wool-panel-stays-global-until-its-own-module` and
   `2026-12-14-herd-chips-are-filters-not-a-breakdown` remain active while describing UI that has
-  changed; `V3_TAG.md` still says ten keep-off modules; the old `AUDIT_SWEEP` rows for C9/C15/C21
-  remain unrefreshed. The readiness page says where its proof no longer rests on them.
+  changed. The readiness page says where its proof no longer rests on them.
 
 **What remains unproven, and what settles it.**
 
 - **A full seven-step release walk on `b8559e5a2`.** Only CSV in/out and Breeding Calendar
   read-back were re-proved on `3ec5f52e9` (`a494ca57a`/`e8427cc85`); five release-walk steps
-  (rows 6, 7, plus add/offline/etc. in `RELEASE_WALK_2026-12-14.md`) remain proofs on `e09c6fa82`.
+  (rows 6, 7, plus add/offline/etc. in `AskKim/buffy` `audits/RELEASE_WALK_2026-12-14.md`) remain proofs on `e09c6fa82`.
   Settle: run the full release walk on a built current tip at 390×844 and 1280×900.
 - **Delete-and-restore at the current tip (row 6).** Not re-run on `b8559e5a2`. Settle: browser
   delete/restore step on the current build at both widths.
@@ -120,14 +122,14 @@ resolves; every cited state/finding/test path exists.
 | --- | --- | --- | --- | --- |
 | 1 | CSV import lands animals, parents, weights, pens | `84e9bb3a6`, `e09c6fa82`, state page, reproof build `3ec5f52e9`, commit `a494ca57a`, merge `e8427cc85` | true; proof updated | Named newest reproof commit/landing; counts confirmed 4/2/2/1, 4/0/4/1, 4/0/4/0. |
 | 2 | Messy spreadsheet no longer breaks import | `findings/CSV_IMPORT_EDGE_CASES.md` and its 17 shapes; IMP-619–625 | true | No change. |
-| 3 | Import receipt tells truth; second import adds nothing | `syncAndExports.ts`, `platformImportGained.test.ts` (8 tests now, 7 at move), `HubImportsPanel.tsx:85-103`, receipt commits `523620bc8`/`d3edc0d9a`, state page | stale | Corrected F10-7 landing to `80caa568d`/`23705c4ce` (not `e09c6fa82`); added later receipt proof; noted state page header says not landed. |
+| 3 | Import receipt tells truth; second import adds nothing | `syncAndExports.ts`, `platformImportGained.test.ts` (8 tests now, 7 at move), `HubImportsPanel.tsx:85-103`, receipt commits `523620bc8`/`d3edc0d9a`, state page | stale | Corrected F10-7 landing to `80caa568d`/`23705c4ce` (not `e09c6fa82`); added later receipt proof; noted state page header then said not landed (later corrected: header records `d3edc0d9a` landed at merge `f0704d8bf`). |
 | 4 | CSV out writes a real file | `WALK_FINDINGS.md`, `HubBackupPanel.tsx:381`, reproof run 3 download/re-import | stale | Fixed line 354 → 381; added 2026-12-15 `pedigree-export-2026-12-15.csv` proof and commit/landing; kept old walk. |
 | 5 | Breeding reads back from month grid | tag/release walks, `v3-bar-reproof` `.ics` 5/3/3/2 → 3 created, Dec Bred 3 / Jan Due 3 before/after reload | true; proof updated | Named `a494ca57a` / `e8427cc85` newest proof. |
-| 6 | Deleted animal comes back whole | `RELEASE_WALK_2026-12-14.md` step 4 on `e09c6fa82` | true (historical; not re-run at tip) | Added that it is an `e09c6fa82` walk not re-run on `b8559e5a2`. |
+| 6 | Deleted animal comes back whole | `AskKim/buffy` `audits/RELEASE_WALK_2026-12-14.md` step 4 on `e09c6fa82` | true (historical; not re-run at tip) | Added that it is an `e09c6fa82` walk not re-run on `b8559e5a2`. |
 | 7 | Backup out and back into empty workspace | release walk step 5 on `e09c6fa82`; BCS schema proof on `3ec5f52e9`, `92d40d360` landed `3c367f33b` | true; proof updated | Added supplementary full-JSON backup → clean workspace proof; marked not re-run. |
 | 8 | Not silently overwritten when main DB gone | `STORAGE_CLEARED_DIALOG.md`, base `7e8735e6a`, `WipedStorageRecoveryModal.tsx:118,280`, `fix-restore-prompt-stale-count.md` | stale | Added later count fix (`1be8715ff`, landed `a9380b8df`), corrected lines 106 → 118/280, noted post-fix card look unverified and restore not re-run. |
 | 9 | Two tabs no longer lose same animal silently | `993e02db6`, `62380b558`, `ac21514e9`, tests, `two-tab-real-windows` state page, `findings/TWO_TABS.md` | stale | Replaced stale findings-page citation with test files; noted its stale "not compared" paragraph; kept two-tab walk on `2d06dfbb1`. |
-| 10 | Whole release walk passes | `RELEASE_WALK_2026-12-14.md` on `e09c6fa82`; reproof paths on `3ec5f52e9` | stale / unproven at tip | Says no full seven-path walk on `b8559e5a2`; other five steps remain proofs on `e09c6fa82`. |
+| 10 | Whole release walk passes | `AskKim/buffy` `audits/RELEASE_WALK_2026-12-14.md` on `e09c6fa82`; reproof paths on `3ec5f52e9` | stale / unproven at tip | Says no full seven-path walk on `b8559e5a2`; other five steps remain proofs on `e09c6fa82`. |
 | 11 | Keeper build inside every size ceiling | `npm run build`, `verify:chunks`, `stat` at `b8559e5a2` | stale | Replaced old numbers with 379,522 B / 1,406 B room / 108 chunks / 629 edges / 129 precache / 4,389 KiB / 25 boot / 1,212 KiB; kept old reading beside it. |
 
 ### Open-table rows (8)
@@ -165,7 +167,7 @@ resolves; every cited state/finding/test path exists.
 | C4 | `689b7bbd1`, merge `020c15f5e`; `first-animal-doors` walk; earlier state page | true | Added branch commit, merge, newest walk. |
 | C5 | `d1378667a`, merge `5058efa40`; `first-animal-doors` walk; earlier state page | true | Added branch commit, merge, newest walk. |
 | C10 | `14598d3bf`, `a0dc65e73`, `d8a029a28`; `HerdCareJournal.tsx:307-337`; state page; Shows hidden | superseded | Replaced checkbox proof with button, save note, hidden gate and audit-build caveat. |
-| Two-tab leftovers | `ac21514e9`; `twoTabsLeftovers.test.tsx`; `TWO_TABS.md` stale paragraph | true | Added note that findings page paragraph is stale; tests are proof. |
+| Two-tab leftovers | `ac21514e9`; `twoTabsLeftovers.test.tsx`; `TWO_TABS.md` (later corrected: records the guard) | true | Added note that findings page paragraph was stale; tests are proof. |
 | C15 | `293b5d681`, merge `a7a5843b1`; `ShellModals.tsx:109-112`; `home-first-screen` 0 dialogs | true | Updated to newest proof and commit/test details. |
 | C19 | `6d5207a49` + `a0dc65e73`; `GrowthAndSurvivalLab.tsx:651-681`; growth hidden; state page | superseded | Replaced old preset-proof wording with All Sexes sentence and hidden-module caveat. |
 | C17 | `ce1fa8fcc` superseded by `0aaa0863d`; home-first-screen 449 / 843 (was 1172) | superseded | Replaced old phone-only y numbers and "no state page" with newest both-width proof. |

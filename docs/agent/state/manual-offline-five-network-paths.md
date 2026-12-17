@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Casey's read (`docs/agent/OFFLINE_READINESS_2026-12-14.md`, commit `1366a755c`) traced nine keeper actions that work with no network. All nine hold. But with the Manual Offline switch on, five things still reach the network. This job makes the app say so where the switch lives.
+Casey's read (`AskKim/buffy` `audits/OFFLINE_READINESS_2026-12-14.md`, commit `1366a755c`) traced nine keeper actions that work with no network. All nine hold. But with the Manual Offline switch on, five things still reach the network. This job makes the app say so where the switch lives.
 
 The switch is in Development → Runtime & Sync → Connectivity Governor & Clock Causality. Under the Enable/Disable Manual Offline Mode button there is now a plain notice that says what the switch holds and what it does not:
 
@@ -47,7 +47,7 @@ What this does not do: change what the switch holds, or the words in the app hea
 
 - `src/components/development/RuntimeSyncWorkspace.tsx` — a `role="note"` block with `aria-label="What Manual Offline Mode does not hold back"` inside the open connectivity panel, under the two switch/probe buttons. It is visible whether the switch is on or off (the lead says "while it is on"), so a keeper can read it before and after toggling.
 - `src/components/__tests__/developmentScreen.deep.render.test.tsx` — new test `says at the switch which five paths can still use the network under Manual Offline Mode`: renders `DevelopmentScreen`, opens Runtime & Sync, and asserts the lead, the five list items in order (each path named), and the airplane-mode line. Red first (no `role="note"` beside the switch), green after.
-- `docs/agent/OFFLINE_READINESS_2026-12-14.md` — the switch section and gate map now record the notice and why the paths are named rather than blocked.
+- `AskKim/buffy` `audits/OFFLINE_READINESS_2026-12-14.md` — the switch section and gate map now record the notice and why the paths are named rather than blocked.
 - `docs/agent/state/manual-offline-five-network-paths.md` — this page; `docs/README.md` — its row and the updated readiness row.
 
 ### Code facts behind the five paths (read at `7b0d26337`)

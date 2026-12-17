@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **16 open plan files, 119 open rows (69 `[DONE]`, 4 `[OWNER]`), 0 claimed, 2 quiet** of 16 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **17 open plan files, 124 open rows (74 `[DONE]`, 4 `[OWNER]`), 0 claimed, 1 quiet** of 17 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -73,14 +73,15 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 1. Holds
 
-No plan file carries a live `claimed_by:` on this tip. 2 quiet claims are scored free: `workorder-android-sign-in-return` (`c24f845`), `workorder-windows-installer` (`c6b38ff`).
+No plan file carries a live `claimed_by:` on this tip. 1 quiet claim is scored free: `workorder-android-sign-in-return` (`c24f845`).
 
 ## 2. Open plans
 
-**16 plan files are open: 10 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 14 are free to claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**17 plan files are open: 11 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 16 are free to claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
+| `workorder-after-tag-tidy` | 10 | Cut the A3-5 file count and the stale paperwork after the V3 tag is cut, in small jobs that each land on their own. | free |
 | `workorder-agent-struggle-ledger` | 1 (9 `[DONE]`) | Turn the eight failures the shared record already names into rows somebody can pick up — one number measured one way, numbers in plans that… | free |
 | `workorder-android-sign-in-return` | 1 (6 `[DONE]`) | Make Google sign-in return to the Android app, so a keeper can connect their own Google account from the APK. | quiet claim `c24f845`, scored free |
 | `workorder-browser-libs-audit-size-and-c4` | 1 (6 `[DONE]`) | Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and… | free |
@@ -90,7 +91,7 @@ No plan file carries a live `claimed_by:` on this tip. 2 quiet claims are scored
 | `workorder-spaghetti-shape-residuals` | 4 (3 `[DONE]`) | Record which shape findings a gate can prove and which need an owner, so the next run repeats only the safe kind. | free |
 | `workorder-test-signals-and-fixtures` | 27 | Every test that waits on visible text after a write waits on the signal that write produces, and every test data set can be exported and… | free |
 | `workorder-unreachable-screens` | 1 (8 `[DONE]`) | Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, land or retract… | free |
-| `workorder-windows-installer` | 12 (2 `[DONE]`, 1 `[OWNER]`) | Ship the Tauri v2 Windows shell as a working Windows app: fix the Phase 1 defects so sign-in, printing and saving work inside the shell,… | quiet claim `c6b38ff`, scored free |
+| `workorder-windows-installer` | 7 (7 `[DONE]`, 1 `[OWNER]`) | Ship the Tauri v2 Windows shell as a working Windows app: fix the Phase 1 defects so sign-in, printing and saving work inside the shell,… | free, 1 `[OWNER]` row(s) |
 | `handoff-opfs-sahpool-hardening` | 3 (3 `[DONE]`) | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
 | `handoff-v4-barrel-and-import-cleanup` | 7 | Complete V4 M2 mechanical import, barrel, protocol-split, and build-path cleanup so `@engine/*`, `@features/*`, and `@utils/*` have zero… | free |
 | `handoff-v4-boot-lock-shims-and-cutover` | 1 (3 `[DONE]`, 2 `[OWNER]`) | Preserve all 5 boot-locked relative import targets in `src/main.tsx` and `src/App.tsx` via verified 1-line shims… | free, 2 `[OWNER]` row(s) |
@@ -107,7 +108,7 @@ counted above and are not listed in the table.
 
 ## 3. Quiet claims
 
-A quiet claim is a claim whose heartbeat is older than the 8-hour window, so `verify:plans` scores it free and `claim` will adopt it. On this tip: `workorder-android-sign-in-return` (`c24f845`), `workorder-windows-installer` (`c6b38ff`).
+A quiet claim is a claim whose heartbeat is older than the 8-hour window, so `verify:plans` scores it free and `claim` will adopt it. On this tip: `workorder-android-sign-in-return` (`c24f845`).
 
 <!-- generated:remaining-work:queue:end -->
 
@@ -116,7 +117,7 @@ A quiet claim is a claim whose heartbeat is older than the 8-hour window, so `ve
 ## 4. Ledger corrections and 2026-12-04 cleanup
 
 1. **`handoff-coverage-close` and its `20b18cc` claim deleted (2026-12-04):** all four rows
-   (`pwaUpdateFinalSeams.test.ts`, `pwaInstallDialog.render.test.tsx`, `COVERAGE_DARK_LINES.md`, and
+   (`pwaUpdateFinalSeams.test.ts`, `pwaInstallDialog.render.test.tsx`, `AskKim/buffy` `archive/agent/COVERAGE_DARK_LINES.md`, and
    refreshed `vitest.config.ts` floors) had already landed in `IMP-573` (`pwaUpdateManager.ts` and
    `PWAInstallButton.tsx` both at 100% statements). Deleting both files cleared the stale quiet claim.
 2. **`handoff-landing-ruleset-verify` deleted (2026-12-04):** all five rows were superseded by the
@@ -204,7 +205,7 @@ says it is a creation target (`src/engine/storage/sqliteOpfsVfsAdapter.ts` is on
 
 ## 8. Queue survey carried here (2026-12-12, 20:57Z)
 
-`QUEUE_SURVEY.md` was a dated snapshot, not a plan: it answered one question — which rows a chat can
+`QUEUE_SURVEY.md` (`AskKim/buffy` `archive/agent/QUEUE_SURVEY.md`) was a dated snapshot, not a plan: it answered one question — which rows a chat can
 take right now — and it quoted a tree (`59e871cb`) that has moved since. Its rows are carried here so
 the snapshot can be archived, and the plan files in `docs/plans/` remain the ledger: if a row below
 disagrees with its plan file, the plan file wins for the work and this section is the older reading.

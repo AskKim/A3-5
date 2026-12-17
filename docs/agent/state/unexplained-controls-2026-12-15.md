@@ -185,7 +185,7 @@ ceiling in `scripts/chunk-budget.json` was not edited.
 - `npm run knowledge:write`: wrote `KNOWLEDGE_BASE.md`; `npm run verify:knowledge-base`
   passes.
 - `git diff` touches only the two source files, two test files, `docs/README.md`,
-  `docs/agent/README.md`, `docs/agent/AUDIT_SWEEP_2026-12-14.md`, this state page, its
+  `docs/agent/README.md`, `AskKim/buffy` `audits/AUDIT_SWEEP_2026-12-14.md`, this state page, its
   screenshots and `KNOWLEDGE_BASE.md`; nothing under `docs/agent/team/wire/` changed.
 - `REFLOW_AUDIT=1 npm run verify:reflow-browser` was run as an extra check and failed on
   route selection for every visible route in the audit build (27 problems, all

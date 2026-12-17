@@ -43,7 +43,7 @@ Chat `cf3819d89390930eecbfa843`, branch `freebuff/cf3819d89390930eecbfa843`. No 
   `src/hooks/__tests__/persistenceFailureReporting.test.tsx`;
   `src/hooks/__tests__/workspaceStoreFacadeResiduals.test.tsx`;
   `docs/agent/findings/SAVE_FAILURE_VISIBILITY.md`; `docs/agent/V3_TAG.md`;
-  `docs/agent/KEEPER_ERROR_MESSAGES_2026-12-14.md`; `docs/README.md`;
+  `AskKim/buffy` `audits/KEEPER_ERROR_MESSAGES_2026-12-14.md`; `docs/README.md`;
   `docs/agent/state/wording-two-jobs.md`.
 - **Next exact step:** `git fetch origin main && git merge-base --is-ancestor <commit> origin/main`.
   If it is not there, read the `failed-*` branch the train names, repair that gate on a new branch and
