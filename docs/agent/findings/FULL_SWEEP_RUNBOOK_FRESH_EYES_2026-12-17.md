@@ -25,6 +25,29 @@ copy, workflow, deploy file or other rules page changed.
 | 69-73 | "`npm run coverage:domain\|components\|storage\|hooks\|engine\|native` each run one area's tests, cover only that area's `*.{ts,tsx}` into `coverage/shards/<area>/`, and enforce no floor ... so `verify:coverage` stays the only coverage gate." | `package.json` has seven shard scripts, including `coverage:scripts` (`COVERAGE_AREA=scripts vitest run src/domain/__tests__ --coverage`). `vitest.config.ts:25-33` lists `domain, components, storage, hooks, engine, native, scripts`; lines 204-219 give the scripts shard `include = ['scripts/**/*.ts']`, a `17/16/18/17` floor and `coverage/shards/scripts`. `docs/agent/rules/RULE_DETAILS.md:27` says the six source shards are reports and `coverage:scripts` runs the script tests under its own `scripts/**` floors. | "`npm run coverage:domain\|components\|storage\|hooks\|engine\|native` each run one area's tests, cover only that area's `*.{ts,tsx}` into `coverage/shards/<area>/`, and enforce no floor — a slice measures less than the whole suite (engine 38.23% st alone vs 76.46% aggregate), so `verify:coverage` stays the gate for the six source shards. `coverage:scripts` is the seventh shard: it runs the script tests with `COVERAGE_AREA=scripts` and covers `scripts/**/*.ts` into `coverage/shards/scripts/` under its own `scripts/**` floors." |
 | 134-135 | "the lock itself — live branches, hosting plumbing, Bun/`workflow_dispatch`-only Pages, an explicit request before any change, and owner-only tags — is ..." | Current `LIVE_HOSTING_AND_TOPOLOGY.md` lines 68-73 (after the 2026-12-17 fix) say this tree's copy has no push trigger: it runs on `workflow_dispatch` and `workflow_call`, and the Merge Train dispatches it once per drain. Live `main` is `workflow_dispatch` only; live `release` also runs on a push to `main` and `release` (raw `deploy-pages.yml:4-8`; run `46235322201` was event `push`). | "the lock itself — live branches, hosting plumbing, Bun Pages with no push trigger in this tree (`workflow_dispatch` and `workflow_call`) and `workflow_dispatch` only on live `main`, while live `release` still has the older push path, an explicit request before any change, and owner-only tags — is ..." |
 
+### Fix status (2026-12-17 fix work order)
+
+All 3 breaks were re-checked against fresh `origin/main` `0d2770967` right before the edit. All 3
+were still present; none was moot. The source page was fixed in
+`949534ba63f0680f69c2f7c720a36c7bbea1da7b` (`949534ba6`, `fix(rules): apply FULL_SWEEP_RUNBOOK
+fresh-eyes fixes`): one file changed, 14 insertions and 9 deletions, blob `fc89db407` to `1567b63fe`,
+139 to 144 lines (110 to 115 non-blank). No app code, copy, gate or other rules page changed.
+
+**ID citations checked before renumbering.** A search of the tree, rules pages, scripts, workflows
+and gates for bare `4d`, `4e` and `8b`-`8h` found no gate, script or page that cites the runbook row
+IDs. `scripts/verify-sweep-parity.ts` reads the command cell of each row, not its ID. The only other
+matches are synthetic fixture rows in `src/domain/__tests__/sweepParity.test.ts:79-80,262` (`4d`
+Site identity, `4e` Reflow browser, `4e` Ghost), unrelated text (`4d 20h`, `4d 4h`, `4d 17h`,
+`8h claim window`, `shortCountdownLabel: '4d'`), and the two findings README rows. None needed a
+change to stay true. The source page itself refers only to steps 1, 5 and 9 in prose, not to the
+renamed IDs.
+
+| Break | Lines | Status | Re-check on fresh `origin/main` `0d2770967` |
+| --- | --- | --- | --- |
+| 1 | 52-65 | Fixed in `949534ba6` | Rows now run `4c`, `4d` Changelog modules, `4e` Landing tree, `4f`; build rows now run `8b` Chunk graph, `8c` Hidden boot, `8d` Reflow, `8e` Hidden modules, `8f` Bundle ceilings, `8g` Crawl surface, `8h` Module hidability. `npm run -s verify:sweep-parity` PASS — 59 chain gates all run in CI and reachable from the full-sweep table, 67 CI commands accounted for, 20 named in the sweep, 8 build-only. |
+| 2 | 69-73 | Fixed in `949534ba6` | Fresh `package.json` still has seven shard scripts including `coverage:scripts`; fresh `vitest.config.ts:25-33` lists `scripts`, and lines 198-210 keep `scripts/**/*.ts`, thresholds 17/16/18/17 and `coverage/shards/scripts`. The paragraph now names the seventh shard and its own `scripts/**` floors. |
+| 3 | 134-135 | Fixed in `949534ba6` | Fresh `LIVE_HOSTING_AND_TOPOLOGY.md:68-73` still says this tree's copy has no push trigger (`workflow_dispatch` and `workflow_call`), live `main` is `workflow_dispatch` only, and live `release` still runs on a push to `main` and `release`. The sentence now names this tree, the live `main` copy and the live `release` copy. |
+
 ### What matched
 
 - Header and shape: SPDX header, title `Full sweep runbook`, Part 1 and Part 2 headings and the
