@@ -33,7 +33,7 @@ Just like the Android and Apple wrappers, the desktop wrapper does not replace o
 
 ### Printing on Windows — Phase 1 limit
 
-WebView2 does not print a hidden document the way a browser tab does. `bridge_print_document` therefore opens a **visible print window** with the document at A4 (portrait or landscape) and calls the Windows system print dialog from that window. Silent background printing and "all print previews" are **not** claimed. The A4 measurement on one real print preview (pedigree, certificate or barn task list) is still open and must be recorded on a real Windows machine before the shell claims every print preview works.
+WebView2 does not print a hidden document the way a browser tab does. `bridge_print_document` therefore opens a **visible print window** on the static page `desktop-print.html` from `dist/`, shows the document at A4 (portrait or landscape) and calls the Windows system print dialog from that window. The static page never starts the app, so a print never opens the PWA or its database a second time; it closes its own window after the dialog closes. `bridge_print_document` returns `{ ok, status }`: `status: "opened"` means the window opened and asked WebView2 to print, not that the keeper pressed Print. Silent background printing and "all print previews" are **not** claimed. The A4 measurement on one real print preview (pedigree, certificate or barn task list) is still open and must be recorded on a real Windows machine before the shell claims every print preview works.
 
 ### 4. Zero-Domain-Logic Boundary Rules
 - **Framework Separation:** Zero domain-specific references inside desktop wrapper scaffolding.

@@ -16,6 +16,14 @@ use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
+mod shell_naming;
+
+use shell_naming::next_print_window_label;
+
+/// Static page in `dist/` that shows one document and calls the system print dialog.
+/// It never starts the app, so a print never opens the PWA or its storage a second time.
+const PRINT_WINDOW_PAGE: &str = "desktop-print.html";
+
 /// Loopback OAuth redirect URI injected into the app as desktop configuration.
 /// The owner must register this exact URI on the existing Google OAuth client.
 const OAUTH_LOOPBACK_REDIRECT_URI: &str = "http://127.0.0.1:45871/oauth/callback";
@@ -103,15 +111,19 @@ async fn bridge_export_binary(
     Ok(json!({ "ok": true }))
 }
 
-/// Print: opens a visible window showing the document and calls the system print dialog.
+/// Print: opens a visible static print window showing the document and calls the system print dialog.
 /// WebView2 does not print a hidden document silently; the keeper sees the print window.
+///
+/// The window loads `dist/desktop-print.html`, never `index.html`, so the PWA and its storage
+/// (SQLite WASM on OPFS, IndexedDB) are not started a second time. The static page closes its own
+/// window after the print dialog closes. Result shape: `BRIDGE_CONTRACT.md` §2 `bridge_print_document`.
 #[tauri::command]
 async fn bridge_print_document(
     app: AppHandle,
     title: Option<String>,
     html_content: String,
     orientation: Option<String>,
-) -> Result<bool, String> {
+) -> Result<serde_json::Value, String> {
     let safe_title = title
         .unwrap_or_else(|| "Print".to_string())
         .replace(['\r', '\n', '\t'], " ")
@@ -124,42 +136,53 @@ async fn bridge_print_document(
     } else {
         safe_title
     };
-    let label = format!(
-        "print-{}",
-        SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map(|duration| duration.as_millis())
-            .unwrap_or(0)
-    );
-    if let Some(existing) = app.get_webview_window(&label) {
-        let _ = existing.close();
-    }
+    let now_millis = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|duration| duration.as_millis())
+        .unwrap_or(0);
+    let label = next_print_window_label(now_millis);
 
     let page_size = if orientation.as_deref() == Some("landscape") {
         "A4 landscape"
     } else {
         "A4 portrait"
     };
-    let title_json = serde_json::to_string(&print_title).map_err(|err| err.to_string())?;
-    let html_json = serde_json::to_string(&html_content).map_err(|err| err.to_string())?;
+    let payload = json!({
+        "title": print_title.clone(),
+        "html": html_content,
+        "pageSize": page_size,
+        "label": label.clone(),
+    });
+    let payload_json = serde_json::to_string(&payload).map_err(|err| err.to_string())?;
     let script = format!(
-        r#"(function(){{var html={html_json};document.open();document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+{title_json}+'</title><style>@page{{size:{page_size};}}html,body{{margin:0;padding:0;background:#fff;}}</style></head><body>'+html+'</body></html>');document.close();setTimeout(function(){{window.focus();window.print();}},250);}})();"#
+        r#"if (typeof window.__pedigreePrint === 'function') {{ window.__pedigreePrint({payload_json}); }}"#
     );
 
     let script_for_load = script.clone();
-    let window = WebviewWindowBuilder::new(&app, label, WebviewUrl::App("index.html".into()))
-        .title(print_title)
-        .inner_size(900.0, 1100.0)
-        .on_page_load(move |webview, payload| {
-            if payload.event() == PageLoadEvent::Finished {
-                let _ = webview.eval(&script_for_load);
-            }
-        })
-        .build()
-        .map_err(|err| err.to_string())?;
+    let window = match WebviewWindowBuilder::new(
+        &app,
+        &label,
+        WebviewUrl::App(PRINT_WINDOW_PAGE.into()),
+    )
+    .title(print_title)
+    .inner_size(900.0, 1100.0)
+    .on_page_load(move |webview, payload| {
+        if payload.event() == PageLoadEvent::Finished {
+            let _ = webview.eval(&script_for_load);
+        }
+    })
+    .build()
+    {
+        Ok(window) => window,
+        Err(err) => {
+            return Ok(json!({ "ok": false, "status": "failed", "error": err.to_string() }));
+        }
+    };
     let _ = window.show();
     let _ = window.set_focus();
-    Ok(true)
+    // "opened" is honest: the print window exists and was asked to print. The keeper still
+    // presses Print in the WebView2 dialog, and the static page closes the window afterwards.
+    Ok(json!({ "ok": true, "status": "opened", "label": label }))
 }
 
 /// Native storage bridge: atomic read/write/delete/list in the app-data directory.
@@ -234,7 +257,13 @@ pub fn run() {
                 let _ = window.set_focus();
             }
         }))
-        .plugin(tauri_plugin_window_state::Builder::default().build())
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                // Print windows are short-lived and have a new label each time. Without this rule
+                // the plugin saves every `print-*` label in the window-state file.
+                .with_filter(|label| !shell_naming::is_print_window_label(label))
+                .build(),
+        )
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())

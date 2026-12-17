@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Print</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #ffffff;
+        color: #111111;
+      }
+      #print-root {
+        display: block;
+      }
+    </style>
+    <style id="print-page-size"></style>
+  </head>
+  <body>
+    <!-- Static print page for the Windows shell. It never starts the React PWA and touches no app storage. -->
+    <main id="print-root"></main>
+    <script src="desktop-print.js" defer></script>
+  </body>
+</html>
