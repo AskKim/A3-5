@@ -35,6 +35,13 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: docs: docs-move batch 3 moved docs/archive/README.md and 23 archived pages from AskKim/A3-5 to AskKim/buffy archive/ in buffy commit d88d2cd38, deleted the A3-5 copies, rewired every pointer, added the moved-map rows and this state page
 - Ref: Ref: buffy commit d88d2cd3831ec74ffb53e368d81bb27cdea37d2d; state page docs/agent/state/docs-move-batch-3-2026-12-17.md; batch 2 files and its map rows untouched; four archive files that a rule, check or poll reads stay in A3-5
 - Do not repeat: Do not repeat: Bo: batch 3 is the archive batch; batch 2 and the UNCLEAR calls stay with their owners
+
+### 2026-12-17 03:47 CST — bo
+
+- Did: Moved docs-move batch 2 out of AskKim/A3-5 into AskKim/buffy: 14 old walk and audit reports under audits/ and docs/code-spaghetti-audit.md under audits/legacy/, mapped all 15 old paths in buffy agent/MOVED_FROM_A3_5.md, deleted the A3-5 copies, removed their docs/README.md and docs/agent/README.md rows, rewired pointers in TAG_READINESS_2026-12-14.md, findings, state pages, LANDED.md, decisions.json and docs/plans/workorder-unreachable-screens.yaml, and added state page docs/agent/state/docs-move-batch-2-2026-12-17.md; batch 1 files and all other trees untouched.
+- Ref: Buffy commit a9512f13c by Bo (Buffy B) on AskKim/buffy main; A3-5 branch docs/docs-move-batch-2-2026-12-17; state page docs/agent/state/docs-move-batch-2-2026-12-17.md; 15 files moved: AUDIT_SWEEP_2026-12-14.md, DELETE_RESTORE_COUNTS_2026-12-14.md, EMPTY_STATES_2026-12-14.md, FIRST_TEN_MINUTES_2026-12-14.md, KEEPER_ERROR_MESSAGES_2026-12-14.md, OFFLINE_READINESS_2026-12-14.md, REGRESSION_WALK_2026-12-14.md, REGRESSION_WALK_DESKTOP_2026-12-14.md, RELEASE_WALK_2026-12-14.md, SAMPLE_ROW_COUNTS_2026-12-14.md, TAB_ORDER_ADD_ANIMAL_2026-12-14.md, TAG_WALK_2026-12-14.md, V3_BAR_RECHECK_2026-12-14.md, reports/AUDIT_BUILD_SCREENS.md and docs/code-spaghetti-audit.md.
+- Do not repeat: Batch 1's three files belong to the batch 1 chat; DOCS_MOVE_INVENTORY_2026-12-17.md and historical bo.md wire entries keep dated old-path text; PHONE_TEST_LIST.md and scripts/README.md had no old path on fresh origin/main; no test uses an old path.
+
 ### 2026-12-17 03:07 CST — bo
 
 - Did: docs: docs-move batch 1 moved CROSS_TALK_FINDINGS.md, RECAP_TEMPLATE.md (merged into the newer nine-section buffy copy) and HELP_DOC_MEANINGS.md from AskKim/A3-5 to AskKim/buffy, rewired every pointer, added the moved map and state page, and removed the rows from docs/README.md

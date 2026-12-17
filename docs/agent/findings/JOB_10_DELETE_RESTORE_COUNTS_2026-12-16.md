@@ -189,7 +189,7 @@ All under `docs/agent/state/job-10-delete-restore-counts-2026-12-16/`, viewport 
   `src/components/TasksScreen.tsx` (`Undo`, `Done: <title>.`). `Preview` proof was taken from the
   live panel text before `Confirm & Replace App Data`; vault restore used the row's `Restore` →
   `Confirm Restore`.
-- **Relation to A10 (`docs/agent/DELETE_RESTORE_COUNTS_2026-12-14.md`):** that page measured the
+- **Relation to A10 (`AskKim/buffy` `audits/DELETE_RESTORE_COUNTS_2026-12-14.md`):** that page measured the
   store hook over the in-memory adapter on `bc253bca1`. Today's keeper browser/SQLite walk sees the
   same four shapes:
   - **DEL-COUNT-1** still present: delete keeps the stored row (5 rows before and after), increments

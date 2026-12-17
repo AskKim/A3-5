@@ -56,7 +56,7 @@ of date, if its old id were swapped for the new row id, and rewriting the senten
 page's meaning. So none was rewritten; a reader who opens the old row in `decisions.json` is sent to
 the live row by `supersededBy`.
 
-- `docs/agent/REGRESSION_WALK_2026-12-14.md` lines 27, 43 and 84 — the 2026-12-14 walk says the old
+- `AskKim/buffy` `audits/REGRESSION_WALK_2026-12-14.md` lines 27, 43 and 84 — the 2026-12-14 walk says the old
   chips row was amended on that date and describes its `Filter:` label. The new row says that
   screen is gone; swapping the id would make the amendment and regression text false.
 - `docs/agent/team/LANDED.md` lines 141, 169, 175 and 181 — these are past landing records from

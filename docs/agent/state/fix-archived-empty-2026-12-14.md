@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-14
 **Branch:** `fix/archived-empty-words`, cut from `origin/main` at
 `517c42f1fe2403970a3a273a4b85570240ea20c9`
-**Finding:** `docs/agent/TAG_WALK_2026-12-14.md` finding 1,
+**Finding:** `AskKim/buffy` `audits/TAG_WALK_2026-12-14.md` finding 1,
 `src/components/herd/HerdListCard.tsx:91` on the walked tip `84e9bb3a6`
 
 ## PART 1 — FOR HUMANS

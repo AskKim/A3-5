@@ -63,7 +63,7 @@ Screenshots are under `docs/agent/state/audit-tail-2026-12-15/`:
 
 Documentation only; no app source, test, budget, ceiling, gate or deploy file changed:
 
-- `docs/agent/AUDIT_SWEEP_2026-12-14.md` — C3, C9, C14, C20 and C21 rows updated with the measured
+- `AskKim/buffy` `audits/AUDIT_SWEEP_2026-12-14.md` — C3, C9, C14, C20 and C21 rows updated with the measured
   verdicts and code lines, plus their five PART 1 bullets and the still-open summary.
 - `docs/agent/state/audit-tail-2026-12-15.md` — this record.
 - `docs/README.md` and `docs/agent/README.md` — index rows for this state page.
