@@ -14,7 +14,12 @@
 
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { RouteErrorBoundary, configureLazyRouteDefaults, resetLazyRouteDefaults } from '../lazyRoute';
+import {
+  RouteChunkError,
+  RouteErrorBoundary,
+  configureLazyRouteDefaults,
+  resetLazyRouteDefaults,
+} from '../lazyRoute';
 
 afterEach(() => {
   resetLazyRouteDefaults();
@@ -98,5 +103,94 @@ describe('lazyRoute error boundary', () => {
       </RouteErrorBoundary>
     );
     expect(screen.getByText('Could not open Breeding')).toBeTruthy();
+  });
+
+  it('clears a caught error when the same boundary receives a new route key', () => {
+    const Boom = () => {
+      throw new Error('boom');
+    };
+    const { rerender } = render(
+      <RouteErrorBoundary routeLabel="Herd" routeKey="herd">
+        <Boom />
+      </RouteErrorBoundary>
+    );
+    expect(screen.getByText('Could not open Herd')).toBeTruthy();
+
+    rerender(
+      <RouteErrorBoundary routeLabel="Breeding" routeKey="breeding">
+        <p>Breeding screen</p>
+      </RouteErrorBoundary>
+    );
+
+    expect(screen.getByText('Breeding screen')).toBeTruthy();
+  });
+
+  it('reloads the app from the ordinary error panel and follows the home button on the chunk notice', () => {
+    const reload = vi.fn();
+    Object.defineProperty(window, 'location', {
+      value: { reload },
+      configurable: true,
+    });
+    const onCleanSessionExit = vi.fn();
+    const onNavigateHome = vi.fn();
+    configureLazyRouteDefaults({ onCleanSessionExit });
+
+    const { unmount } = render(
+      <RouteErrorBoundary routeLabel="Herd" routeKey="herd">
+        <ThrowOnce shouldThrow />
+      </RouteErrorBoundary>
+    );
+    fireEvent.click(screen.getByText('Reload App'));
+    expect(onCleanSessionExit).toHaveBeenCalledTimes(1);
+    expect(reload).toHaveBeenCalledTimes(1);
+    unmount();
+
+    const MissingChunk = () => {
+      throw new RouteChunkError('Settings', 'settings-old.js', true);
+    };
+    render(
+      <RouteErrorBoundary
+        routeLabel="Settings"
+        routeKey="settings"
+        onNavigateHome={onNavigateHome}
+        homeButtonLabel="Back to Herd"
+      >
+        <MissingChunk />
+      </RouteErrorBoundary>
+    );
+    fireEvent.click(screen.getByText('Back to Herd'));
+    expect(onNavigateHome).toHaveBeenCalledTimes(1);
+  });
+
+  it('reloads after the update action rejects and does nothing when the host has no reload function', async () => {
+    const reload = vi.fn();
+    Object.defineProperty(window, 'location', {
+      value: { reload },
+      configurable: true,
+    });
+    const onApplyUpdate = vi.fn(async () => {
+      throw new Error('update failed');
+    });
+    configureLazyRouteDefaults({ onApplyUpdate });
+    const MissingChunk = () => {
+      throw new RouteChunkError('Settings', 'settings-old.js', true);
+    };
+
+    render(
+      <RouteErrorBoundary routeLabel="Settings" routeKey="settings">
+        <MissingChunk />
+      </RouteErrorBoundary>
+    );
+    fireEvent.click(screen.getByText('Reload to update'));
+    await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+
+    Object.defineProperty(window, 'location', {
+      value: {},
+      configurable: true,
+    });
+    const onCleanSessionExit = vi.fn();
+    configureLazyRouteDefaults({ onCleanSessionExit });
+    fireEvent.click(screen.getByText('Reload to update'));
+    expect(onCleanSessionExit).not.toHaveBeenCalled();
   });
 });

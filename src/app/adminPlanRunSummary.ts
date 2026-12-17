@@ -21,13 +21,13 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 17,
+  totalPlans: 18,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 0,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 17,
+  freePlans: 18,
   /** Plans aimed past this milestone, gated until that release lands. */
-  gatedPlans: 7,
+  gatedPlans: 8,
   /** Plans whose `target_release` is this milestone or absent. */
   notBlocked: 10,
   /** Plan files deleted since local midnight when this file was generated. */
@@ -132,6 +132,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
     openSteps: 41,
+    claimedBy: null,
+    claimState: "free",
+  },
+  {
+    name: "workorder-coverage-weak-spots",
+    title: "Turn the weakest measured files and branch groups in the low layers (app, components, utils) and the near-floor hooks layer into behaviour tests th…",
+    targetRelease: "v0.1.0-alpha.4 or later",
+    blockedByMilestone: true,
+    openSteps: 7,
     claimedBy: null,
     claimState: "free",
   },

@@ -649,3 +649,373 @@ describe('host detection', () => {
     ).rejects.toThrow('Could not read staged export file');
   });
 });
+
+describe('native and iOS export edge paths', () => {
+  it('keeps a subarray view as a plain copy and falls back to octet-stream mime on a native save', async () => {
+    const exportOrShareBinary = vi.fn(
+      async (_req: { filename: string; mimeType: string; mode: 'save' | 'share'; bytes: Uint8Array }) => ({
+        ok: true,
+      })
+    );
+    createBridge({ exportOrShareBinary });
+    const backing = new Uint8Array([9, 1, 2, 9]);
+
+    await downloadBinaryFile('herd.bin', backing.subarray(1, 3), '');
+
+    expect(exportOrShareBinary).toHaveBeenCalledTimes(1);
+    expect(exportOrShareBinary.mock.calls[0][0]).toMatchObject({
+      filename: 'herd.bin',
+      mimeType: 'application/octet-stream',
+      mode: 'save',
+    });
+    expect(Array.from(exportOrShareBinary.mock.calls[0][0].bytes)).toEqual([1, 2]);
+  });
+
+  it('encodes a text save through the blob reader when TextEncoder is missing', async () => {
+    const exportOrShareBinary = vi.fn(
+      async (_req: { filename: string; mimeType: string; mode: 'save' | 'share'; bytes: Uint8Array }) => ({
+        ok: true,
+      })
+    );
+    createBridge({ exportOrShareBinary });
+    vi.stubGlobal('TextEncoder', undefined);
+    try {
+      await downloadTextFile('notes.txt', 'hi', 'text/plain');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+
+    expect(Array.from(exportOrShareBinary.mock.calls[0][0].bytes)).toEqual([104, 105]);
+  });
+
+  it('cleans up a staged temp file when the native wrapper saves it', async () => {
+    const opfs = buildOpfs();
+    configureWebFileRuntime({ opfsTemp: opfs });
+    const bridge = createBridge({
+      exportOrShareBinary: vi.fn(async () => ({ ok: true, error: undefined })),
+    });
+
+    await downloadTempOpfsExport('herd.zip', {
+      opfsTempFileName: 'tmp-herd.zip',
+      blob: new Blob(['zip'], { type: 'application/zip' }),
+    });
+
+    expect(bridge.exportOrShareBinary).toHaveBeenCalledWith(
+      expect.objectContaining({ filename: 'herd.zip', mode: 'save' })
+    );
+    expect(opfs.readAsBlob).not.toHaveBeenCalled();
+    expect(opfs.unmarkActive).toHaveBeenCalledWith('tmp-herd.zip');
+    expect(opfs.remove).toHaveBeenCalledWith('tmp-herd.zip');
+  });
+
+  it('falls back to an in-memory blob when OPFS staging returns nothing, is unreadable or fails mid-read', async () => {
+    for (const mode of ['null', 'unreadable', 'throw-read'] as const) {
+      const opfs = buildOpfs();
+      if (mode === 'null') opfs.write = vi.fn(async () => null);
+      if (mode === 'unreadable') opfs.readAsBlob = vi.fn(async () => null);
+      if (mode === 'throw-read') {
+        opfs.write = vi.fn(async () => ({ fileName: 'tmp-broken.txt' }));
+        opfs.readAsBlob = vi.fn(async () => {
+          throw new Error('read failed');
+        });
+      }
+      configureWebFileRuntime({ opfsTemp: opfs });
+      anchorClick.mockClear();
+
+      await downloadTextFile('herd.txt', 'x', 'text/plain');
+
+      expect(anchorClick).toHaveBeenCalledTimes(1);
+      if (mode === 'unreadable') {
+        expect(opfs.unmarkActive).toHaveBeenCalledWith('export-staged.txt');
+        expect(opfs.remove).toHaveBeenCalledWith('export-staged.txt');
+      }
+      if (mode === 'throw-read') {
+        expect(opfs.unmarkActive).toHaveBeenCalledWith('tmp-broken.txt');
+        expect(opfs.remove).toHaveBeenCalledWith('tmp-broken.txt');
+      }
+      resetWebFileConfiguration();
+    }
+  });
+
+  it('derives a safe staged extension and a tmp fallback for odd filenames', async () => {
+    const opfs = buildOpfs();
+    configureWebFileRuntime({ opfsTemp: opfs });
+
+    await downloadTextFile('notes', 'x', 'text/plain');
+    expect(opfs.write).toHaveBeenCalledWith('export', 'x', 'tmp', { keepActiveAfterWrite: true });
+
+    await downloadTextFile('', 'x', 'text/plain');
+    expect(opfs.write).toHaveBeenLastCalledWith('export', 'x', 'tmp', { keepActiveAfterWrite: true });
+
+    await downloadTextFile('export.WE!RD', 'x', 'text/plain');
+    expect(opfs.write).toHaveBeenLastCalledWith('export', 'x', 'werd', { keepActiveAfterWrite: true });
+  });
+
+  it('revokes the object URL and cleans the staged temp file when the anchor click throws', async () => {
+    const opfs = buildOpfs();
+    configureWebFileRuntime({ opfsTemp: opfs });
+    anchorClick.mockImplementationOnce(() => {
+      throw new Error('click refused');
+    });
+
+    await expect(
+      downloadTempOpfsExport('herd.txt', {
+        opfsTempFileName: 'tmp-fail.txt',
+        blob: new Blob(['x'], { type: 'text/plain' }),
+      })
+    ).rejects.toThrow('click refused');
+
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:mock-url');
+    expect(opfs.unmarkActive).toHaveBeenCalledWith('tmp-fail.txt');
+    expect(opfs.remove).toHaveBeenCalledWith('tmp-fail.txt');
+  });
+
+  it('falls back to one blob when OPFS streaming returns nothing', async () => {
+    const opfs = buildOpfs();
+    opfs.writeStreamed = vi.fn(async () => null);
+    configureWebFileRuntime({ opfsTemp: opfs });
+    const blobs: Blob[] = [];
+    createObjectURL.mockImplementation((blob: Blob) => {
+      blobs.push(blob);
+      return 'blob:mock-url';
+    });
+
+    await downloadTextChunks('herd.csv', ['a,b'], 'text/csv');
+
+    expect(blobs[0]?.size).toBe(3);
+    expect(anchorClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('saves through the share sheet on an installed iOS app and cleans up a staged temp file', async () => {
+    const opfs = buildOpfs();
+    configureWebFileRuntime({
+      opfsTemp: opfs,
+      isIosBrowser: () => true,
+      isStandalonePwa: () => true,
+    });
+    const { share } = installShareApi();
+
+    await downloadTempOpfsExport('herd.pdf', {
+      opfsTempFileName: 'tmp-herd.pdf',
+      blob: new Blob(['pdf'], { type: 'application/pdf' }),
+    });
+
+    expect(share).toHaveBeenCalledTimes(1);
+    expect(opfs.unmarkActive).toHaveBeenCalledWith('tmp-herd.pdf');
+    expect(opfs.remove).toHaveBeenCalledWith('tmp-herd.pdf');
+    expect(anchorClick).not.toHaveBeenCalled();
+  });
+
+  it('treats a cancelled iOS share as a quiet save without downloading', async () => {
+    configureWebFileRuntime({ isIosBrowser: () => true, isStandalonePwa: () => true });
+    installShareApi({
+      share: async () => {
+        const abort = new Error('cancelled');
+        abort.name = 'AbortError';
+        throw abort;
+      },
+    });
+
+    await expect(downloadTextFile('herd.pdf', 'x', 'application/pdf')).resolves.toBeUndefined();
+    expect(anchorClick).not.toHaveBeenCalled();
+  });
+
+  it('bypasses OPFS staging for a small iOS standalone save', async () => {
+    const opfs = buildOpfs();
+    configureWebFileRuntime({
+      opfsTemp: opfs,
+      isIosBrowser: () => true,
+      isStandalonePwa: () => true,
+    });
+    const { share } = installShareApi();
+
+    await downloadTextFile('small.txt', 'x', 'text/plain');
+
+    expect(opfs.write).not.toHaveBeenCalled();
+    expect(share).toHaveBeenCalledTimes(1);
+    expect(anchorClick).not.toHaveBeenCalled();
+  });
+
+  it('refuses an iOS download when the share sheet errors or is unavailable and names the keeper reason', async () => {
+    configureWebFileRuntime({ isIosBrowser: () => true, isStandalonePwa: () => true });
+    installShareApi({
+      share: async () => {
+        throw new Error('denied by OS');
+      },
+    });
+    await expect(downloadTextFile('herd.pdf', 'x', 'application/pdf')).rejects.toThrow(
+      'Could not export "herd.pdf" from the iOS Home Screen app (denied by OS).'
+    );
+
+    installShareApi({
+      share: async () => {
+        throw 'plain refusal';
+      },
+    });
+    await expect(downloadTextFile('herd.pdf', 'x', 'application/pdf')).rejects.toThrow(
+      '(Share sheet failed.)'
+    );
+
+    removeShareApi();
+    await expect(downloadTextFile('herd.pdf', 'x', 'application/pdf')).rejects.toThrow(
+      'Could not save "herd.pdf" because iOS Home Screen file sharing is unavailable here.'
+    );
+  });
+
+  it('downloads with the unavailable reason when File is missing from the host', async () => {
+    installShareApi();
+    vi.stubGlobal('File', undefined);
+    const onFallbackDownload = vi.fn();
+    try {
+      await expect(
+        shareTextFileOrDownload({
+          filename: 'herd.csv',
+          content: 'a,b',
+          mimeType: 'text/csv',
+          title: 'Herd',
+          onFallbackDownload,
+        })
+      ).resolves.toBe('downloaded');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+
+    expect(onFallbackDownload).toHaveBeenCalledWith('unavailable');
+    expect(anchorClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses an iOS standalone share when the host has functions but no File constructor', async () => {
+    configureWebFileRuntime({ isIosBrowser: () => true, isStandalonePwa: () => true });
+    installShareApi();
+    vi.stubGlobal('File', undefined);
+    try {
+      await expect(
+        shareTextFileOrDownload({
+          filename: 'herd.csv',
+          content: 'a,b',
+          mimeType: 'text/csv',
+          title: 'Herd',
+        })
+      ).rejects.toThrow('This iOS Home Screen app context cannot share "herd.csv" directly.');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('reports a plain share failure sentence when the share sheet rejects with a string', async () => {
+    const onDiagnosticEvent = vi.fn();
+    configureWebFileRuntime({ onDiagnosticEvent });
+    installShareApi({
+      share: async () => {
+        throw 'plain refusal';
+      },
+    });
+
+    await expect(
+      shareTextFileOrDownload({
+        filename: 'herd.csv',
+        content: 'a,b',
+        mimeType: 'text/csv',
+        title: 'Herd',
+      })
+    ).resolves.toBe('downloaded');
+
+    expect(onDiagnosticEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: 'Web Share failed for "herd.csv": Web Share request failed.',
+      })
+    );
+  });
+
+  it('classifies a large share failure as too_large for a string size error and failed otherwise', async () => {
+    const bytes = new Uint8Array(SHARE_SHEET_MAX_FILE_BYTES + 1);
+    const onFallbackDownload = vi.fn();
+
+    installShareApi({
+      share: async () => {
+        throw 'file size limit exceeded';
+      },
+    });
+    await expect(
+      shareBinaryFileOrDownload({
+        filename: 'giant.zip',
+        bytes,
+        mimeType: 'application/zip',
+        title: 'Herd',
+        onFallbackDownload,
+      })
+    ).resolves.toBe('downloaded');
+    expect(onFallbackDownload).toHaveBeenLastCalledWith('too_large');
+
+    installShareApi({
+      share: async () => {
+        throw new Error('popup closed');
+      },
+    });
+    await expect(
+      shareBinaryFileOrDownload({
+        filename: 'giant.zip',
+        bytes,
+        mimeType: 'application/zip',
+        title: 'Herd',
+        onFallbackDownload,
+      })
+    ).resolves.toBe('downloaded');
+    expect(onFallbackDownload).toHaveBeenLastCalledWith('failed');
+  });
+
+  it('refuses the HTML share probe when the host lacks share, canShare or File', () => {
+    installShareApi();
+    const canShare = navigator.canShare;
+    Object.defineProperty(navigator, 'canShare', { value: undefined, configurable: true });
+    expect(canShareHtmlDocument('herd.htm', false)).toBe(false);
+    Object.defineProperty(navigator, 'canShare', { value: canShare, configurable: true });
+
+    vi.stubGlobal('File', undefined);
+    try {
+      expect(canShareHtmlDocument('herd.htm', false)).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(canShareHtmlDocument('herd.htm', false)).toBe(true);
+    expect(canShareHtmlDocument('   ', false)).toBe(false);
+  });
+
+  it('reads the default iOS host from the user agent, touch platform and standalone media query', () => {
+    const originalPlatform = navigator.platform;
+    const originalTouch = navigator.maxTouchPoints;
+    try {
+      Object.defineProperty(navigator, 'userAgent', { value: '', configurable: true });
+      Object.defineProperty(navigator, 'platform', { value: 'Linux', configurable: true });
+      expect(isInstalledIosPwa()).toBe(false);
+
+      Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (Macintosh)', configurable: true });
+      Object.defineProperty(navigator, 'platform', { value: 'MacIntel', configurable: true });
+      Object.defineProperty(navigator, 'maxTouchPoints', { value: 5, configurable: true });
+      Object.defineProperty(window, 'matchMedia', {
+        value: vi.fn(() => ({ matches: true })),
+        configurable: true,
+      });
+      expect(isInstalledIosPwa()).toBe(true);
+
+      Object.defineProperty(window, 'matchMedia', {
+        value: vi.fn(() => {
+          throw new Error('blocked');
+        }),
+        configurable: true,
+      });
+      expect(isInstalledIosPwa()).toBe(false);
+
+      vi.stubGlobal('window', undefined);
+      expect(isInstalledIosPwa()).toBe(false);
+      vi.unstubAllGlobals();
+
+      vi.stubGlobal('navigator', undefined);
+      expect(isInstalledIosPwa()).toBe(false);
+      vi.unstubAllGlobals();
+    } finally {
+      Object.defineProperty(navigator, 'platform', { value: originalPlatform, configurable: true });
+      Object.defineProperty(navigator, 'maxTouchPoints', { value: originalTouch, configurable: true });
+    }
+  });
+});
