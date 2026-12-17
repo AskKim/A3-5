@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-17 06:58 CST — bo
+
+- Did: Built offload candidate 7 from OFFLOAD_CANDIDATES_2026-12-17: .github/workflows/orphan-docs-retired-cards.yml runs Sundays 41 2 * * 0 UTC and workflow_dispatch; scripts/orphan-docs-retired-cards.ts lists tracked docs/**/*.md pages with no inbound link and no index mention and wake cards in docs/agent/team/wake/ whose chat label is retired (live labels derived from wire/chats.md and docs/plans/claims/*.json), and updates one rolling GitHub issue labelled orphan-docs-retired-cards (marker orphan-docs-retired-cards) with path-and-reason findings or a short clean result; never edits files, pushes main or opens a PR; added 6 tests, rule docs/agent/rules/ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS.md, state page docs/agent/state/orphan-docs-retired-cards-2026-12-17.md, README rows, guide rows, workflows:write and knowledge:write
+- Ref: Branch ci/orphan-docs-retired-cards-2026-12-17 from fresh origin/main 4d0fe2d40; permissions contents: read top-level plus issues: write on the job, default GITHUB_TOKEN only; tsc exit 0, 6 focused tests passed, audit:docs -- --check 0 findings, verify:agent-doc-links PASS, verify:gates PASS, local dry-run printed issue text with 7 orphans and retired wake card c4912ab; other workflows, prompts, scorecard, deploy files, budgets, ceilings, verify thresholds, export/, import/, upload/, old/ and AskKim/Pedigree untouched
+- Do not repeat: Nothing waits after landing: dispatch Orphan Docs and Retired Wake Cards once from main to confirm the rolling issue; keep scope to orphans and retired wake cards only
+
 ### 2026-12-17 06:21 CST — bo
 
 - Did: Built weekly doc sweep candidate 2 from OFFLOAD_CANDIDATES_2026-12-17: .github/workflows/weekly-doc-sweep.yml runs Sundays 23 2 * * 0 UTC and workflow_dispatch; scripts/weekly-doc-sweep.ts runs full npm run check:doc-claims, npm run verify:agent-doc-links and npm run audit:docs -- --check on fresh main, parses each finding with its file path, and updates one rolling GitHub issue labelled weekly-doc-sweep (marker weekly-doc-sweep) with findings or a short clean result; never edits a repository file, never pushes main and never opens a PR; added 9 tests in src/domain/__tests__/weeklyDocSweep.test.ts, rule docs/agent/rules/WEEKLY_DOC_SWEEP.md, state page docs/agent/state/weekly-doc-sweep-2026-12-17.md, README rows, guide rows, workflows:write and knowledge:write

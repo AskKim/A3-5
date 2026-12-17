@@ -121,6 +121,12 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     humans: 'Runs once a night on the newest `main`: refreshes the knowledge base into a pull request, checks one rotating slice of the agent docs for stale facts and dead links, lists unreferenced screenshots and drops only ones listed unreferenced on two runs at least a day apart through a pull request, and writes one GitHub issue labelled `nightly-upkeep` when there is something to say. It never pushes to `main` and never makes a check red on `main`.',
   },
   {
+    file: '.github/workflows/orphan-docs-retired-cards.yml',
+    name: 'Orphan Docs and Retired Wake Cards',
+    group: 'Repository ops & promotion',
+    humans: 'Runs once a week on the newest `main`: lists tracked `docs/**/*.md` pages that no other tracked Markdown page links to and that no index names, and wake cards in `docs/agent/team/wake/` whose chat label is retired. It writes the findings with each path and why it is listed to one rolling GitHub issue labelled `orphan-docs-retired-cards`. A clean run updates the same issue with a short clean result. It never edits a repository file, never pushes to `main` and never opens a pull request.',
+  },
+  {
     file: '.github/workflows/push-to-dev-repo.yml',
     name: 'Push Main to Dev Repo',
     group: 'Repository ops & promotion',
