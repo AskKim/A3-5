@@ -9,7 +9,7 @@
  * promises, and exactly which preview is handed back to the store on merge.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PlatformImportPreview } from '../../domain/importers/importerTypes';
 import type { ConflictSelectionMap } from '../../domain/importers/conflictResolver';
@@ -83,6 +83,31 @@ function buildPreview(animals: Animal[]): PlatformImportPreview {
   };
 }
 
+async function waitForParseSettled(
+  callsBefore: number,
+  expected: PlatformImportPreview
+): Promise<void> {
+  await waitFor(() =>
+    expect(parseExternalImportMock.mock.calls.length).toBeGreaterThan(callsBefore)
+  );
+  const result = parseExternalImportMock.mock.results.at(-1);
+  expect(result?.type).toBe('return');
+  await act(async () => {
+    await expect(result?.value).resolves.toBe(expected);
+  });
+}
+
+async function waitForParseFailed(callsBefore: number): Promise<void> {
+  await waitFor(() =>
+    expect(parseExternalImportMock.mock.calls.length).toBeGreaterThan(callsBefore)
+  );
+  const result = parseExternalImportMock.mock.results.at(-1);
+  expect(result?.type).toBe('return');
+  await act(async () => {
+    await expect(result?.value).rejects.toThrow('Unreadable spreadsheet table');
+  });
+}
+
 function renderPanel(overrides: Partial<React.ComponentProps<typeof ExternalImporterPanel>> = {}) {
   const snapshot = buildFullPredefinedSampleSnapshot();
   const onCommitImport = vi.fn(
@@ -135,9 +160,11 @@ describe('ExternalImporterPanel', () => {
       name: 'Imported Bramble',
       tattoo: 'IMP1',
     };
-    parseExternalImportMock.mockResolvedValue(buildPreview([incoming]));
+    const parsedPreview = buildPreview([incoming]);
+    parseExternalImportMock.mockResolvedValue(parsedPreview);
 
     const { onCommitImport, container } = renderPanel({ snapshot });
+    const callsBefore = parseExternalImportMock.mock.calls.length;
     const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
     const file = new File(['Name,Species\nImported Bramble,Rabbit\n'], 'herd.csv', {
       type: 'text/csv',
@@ -145,11 +172,12 @@ describe('ExternalImporterPanel', () => {
 
     fireEvent.change(fileInput, { target: { files: [file] } });
 
-    // The parse is the write that produces the archive row; wait on it, then read the row.
-    await waitFor(() => expect(parseExternalImportMock).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(screen.getByText(/Staged Export Archives \(1\)/i)).toBeTruthy());
+    // The parse is the write that produces the preview; wait on it, then read the counts.
+    await waitForParseSettled(callsBefore, parsedPreview);
+    expect(parseExternalImportMock).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(/Staged Export Archives \(1\)/i)).toBeTruthy();
 
-    const mergeButton = await screen.findByRole('button', { name: /Merge 1 Animals/i });
+    const mergeButton = screen.getByRole('button', { name: /Merge 1 Animals/i });
     // The file brings no breedings and no care rows, so there is no records clause to print.
     expect(mergeButton.textContent).toBe('Merge 1 Animals Into This App');
 
@@ -206,6 +234,7 @@ describe('ExternalImporterPanel', () => {
       ],
     };
     parseExternalImportMock.mockResolvedValue(preview);
+    const callsBefore = parseExternalImportMock.mock.calls.length;
     const onCommitImport = vi.fn(async () => ({
       platformName: 'Universal Pedigree / Spreadsheet',
       animalCount: 0,
@@ -221,7 +250,8 @@ describe('ExternalImporterPanel', () => {
         files: [new File(['Name,Species\nMatched A,Rabbit\nMatched B,Rabbit\nRabbit,\n'], 'herd.csv', { type: 'text/csv' })],
       },
     });
-    fireEvent.click(await screen.findByRole('button', { name: /Merge 2 Animals/i }));
+    await waitForParseSettled(callsBefore, preview);
+    fireEvent.click(screen.getByRole('button', { name: /Merge 2 Animals/i }));
     await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
 
     const receipt = screen.getByRole('status', { name: /Import receipt/i });
@@ -247,7 +277,8 @@ describe('ExternalImporterPanel', () => {
       name: 'Roster Clover',
       tattoo: 'RC1',
     };
-    parseExternalImportMock.mockResolvedValue(buildPreview([incoming]));
+    const preview = buildPreview([incoming]);
+    parseExternalImportMock.mockResolvedValue(preview);
 
     renderPanel({
       snapshot,
@@ -259,9 +290,10 @@ describe('ExternalImporterPanel', () => {
       },
     });
 
-    await waitFor(() => expect(parseExternalImportMock).toHaveBeenCalledTimes(1));
+    await waitForParseSettled(0, preview);
+    expect(parseExternalImportMock).toHaveBeenCalledTimes(1);
     expect(parseExternalImportMock.mock.calls[0][0]).toBe('universal-pedigree');
-    expect(await screen.findByRole('button', { name: /Merge 1 Animals/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Merge 1 Animals/i })).toBeTruthy();
   });
 
   it('counts the weights the preview carries under Weights & Care Logs, not a care-log zero', async () => {
@@ -271,9 +303,11 @@ describe('ExternalImporterPanel', () => {
       { ...base, id: 'incoming-weight-1', name: 'Maple', weightGrams: 3742 },
       { ...base, id: 'incoming-weight-2', name: 'Juniper', weightGrams: 4111 },
     ];
-    parseExternalImportMock.mockResolvedValue(buildPreview(weighted));
+    const preview = buildPreview(weighted);
+    parseExternalImportMock.mockResolvedValue(preview);
 
     const { container } = renderPanel({ snapshot });
+    const callsBefore = parseExternalImportMock.mock.calls.length;
     const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
     fireEvent.change(fileInput, {
       target: {
@@ -285,9 +319,11 @@ describe('ExternalImporterPanel', () => {
       },
     });
 
+    await waitForParseSettled(callsBefore, preview);
+
     // The card counted `preview.careLogs.length`, which a spreadsheet with weights leaves at 0, so a
     // file bringing two weights read as `Weights & Care Logs 0`.
-    const card = (await screen.findByText('Weights & Care Logs')).parentElement as HTMLElement;
+    const card = screen.getByText('Weights & Care Logs').parentElement as HTMLElement;
     expect(within(card).getByText('2')).toBeTruthy();
     expect(within(card).getByText(/0 care logs/)).toBeTruthy();
   });
@@ -296,15 +332,15 @@ describe('ExternalImporterPanel', () => {
     parseExternalImportMock.mockRejectedValue(new Error('Unreadable spreadsheet table'));
     const { container } = renderPanel();
     const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+    const callsBefore = parseExternalImportMock.mock.calls.length;
 
     fireEvent.change(fileInput, {
       target: { files: [new File(['not,a,table'], 'broken.csv', { type: 'text/csv' })] },
     });
 
-    await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toContain(
-        'Could not read "broken.csv" as a spreadsheet.'
-      )
+    await waitForParseFailed(callsBefore);
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Could not read "broken.csv" as a spreadsheet.'
     );
     expect(screen.getByRole('alert').textContent).not.toContain('Unreadable spreadsheet table');
     expect(screen.queryByRole('button', { name: /Merge 1 Animals/i })).toBeNull();

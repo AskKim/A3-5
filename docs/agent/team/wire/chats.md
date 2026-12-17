@@ -22,6 +22,19 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 15:25 CST — chats (chat: freebuff/2bd22e7b322886b7836ac6ed)
+
+- Did: F12 of workorder-test-signals-and-fixtures on branch wo/f12-economics-ledger-save-port-signal from fresh origin/main 1cebfaf78: the saved-ledger-row premise is wrong for economicsLedger.render.test.tsx (EconomicsLedgerScreen keeps no store and writes no ledger row; activeData is a prop, and the three ledger-save tests already wait on the onSaveLedgerEntry port call); the two real rendered-text waits after a write now wait on the receipt optimizeImageFile port call and its settled rejected promise and on the downloadTextFile port calls and their settled resolved promises before reading the alert and the Exported 2 processing logs to CSV. notice (test commit 5325d6145); removing the port calls failed both changed tests at the port wait with expected "vi.fn()" to be called 1 times, but got 0 times, restored passed 13 of 13 with no timeout raised; row F12 marked [DONE] and rewritten; state page docs/agent/state/f12-economics-ledger-save-port-signal-2026-12-17.md with README rows; claim c2bd22e released.
+- Ref: Row F12 marked [DONE] and rewritten to the real signal; claim c2bd22e released; branch wo/f12-economics-ledger-save-port-signal lands through the Merge Train.
+- Do not repeat: No store or ledger-row write exists on this screen; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: freebuff/2bd22e7b322886b7836ac6ed
+### 2026-12-17 15:58 CST — chats (chat: cf601bd)
+
+- Did: F14 of workorder-test-signals-and-fixtures on branch wo/f14-external-importer-parse-signal from fresh origin/main e18cb4ad2: ExternalImporterPanel keeps no store and writes no workspace row; its parse effect calls the app port parseExternalImportOffThread and writes the resolved PlatformImportPreview with setArchivePreview(parsed) (or previewParseError on rejection). The five parse tests in externalImporterPanel.render.test.tsx now wait on the parse port's recorded call and its settled preview promise (waitForParseSettled, or waitForParseFailed for the rejection) before reading the rendered counts, merge button or alert, keeping every screen assertion (test commit 220ab92a9). Removing the port call failed all five at the parse-port wait with assertion errors (expected 0 to be greater than 0), not timeouts, the two tests that do not parse passed, and restored passed 7 of 7 in 1.69 s with the default 1 s timeout and none raised.
+- Ref: Row F14 marked [DONE] and rewritten to the real signal; claim cf601bd released; branch wo/f14-external-importer-parse-signal lands through the Merge Train.
+- Do not repeat: No store or workspace row exists in this panel; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: cf601bd
+
 ### 2026-12-17 15:25 CST — chats (chat: freebuff/d4cfd9ff46fb7fd923ba7a88)
 
 - Did: F11 of workorder-test-signals-and-fixtures on branch freebuff/d4cfd9ff46fb7fd923ba7a88 from fresh origin/main fe8446fb4: diagnosticsAndSupportPanel.deep.render.test.tsx keeps no store, so the copied report waits on the copyTextWithFallback clipboard port and the diagnostics log/config, clear, export, quota, photo-prune, health, cache and rebuild writes wait on their port calls and settled promises before reading rendered status, copy label, box, quota warning, feedback or closed confirmation; removing the write port calls failed all 13 changed tests at their port waits with assertion errors, restored passed 19 of 19 with the default 1 s timeout and none raised (test commit cf42d3a6b).
