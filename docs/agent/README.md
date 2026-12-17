@@ -31,6 +31,7 @@ rewritten; a newer report is a new page.
 
 | Page | What it holds |
 | --- | --- |
+| [`weekly-doc-sweep-2026-12-17.md`](./state/weekly-doc-sweep-2026-12-17.md) | State of the weekly doc sweep job: the `Weekly Doc Sweep` workflow (Sunday `23 2 * * 0` UTC and `workflow_dispatch`), the full `check:doc-claims`, `verify:agent-doc-links` and `audit:docs -- --check` run on fresh `main`, the rolling issue labelled `weekly-doc-sweep`, tests, proof, files touched and what stayed untouched. |
 | [`offload-candidates-2026-12-17.md`](./state/offload-candidates-2026-12-17.md) | State page for the offload-candidates findings job on branch `offload-candidates-2026-12-17` from fresh `origin/main` `800b3ad0d`: eight recurring chores that could run on repo schedules, best first, with the chore, current owner, frequency, cron, read/write scope, never-touch list, risk and call; no job built. |
 | [`lesson-10-restored-2026-12-17.md`](./state/lesson-10-restored-2026-12-17.md) | State page for restoring lesson 10 between lessons 9 and 11 in `docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md` on branch `docs/lesson-10-log-2026-12-17` from fresh `origin/main` `09ca3bd2d`: log now holds eleven lessons (numbered 1–11), `docs/README.md` log row updated, one `bo` wire entry, merged branch `docs-move-batch-3-2026-12-17` confirmed on main (`f8c9e7541` via `c34fe149a`) and deleted on origin; docs only. |
 | [`backup-branch-pruning-2026-12-17.md`](./state/backup-branch-pruning-2026-12-17.md) | Backup branch pruning in `promote-to-pedigree.yml` (`backup/pre-promote`) and `push-to-dev-repo.yml` (`backup/pre-dev-sync`): prune only after a successful push, keep the two newest stamped backups per backed-up repo, delete older ones by REST API, leave every other prefix and hand-named backup alone, skip with a summary line when listing fails, and leave existing `AskKim/Pedigree` backups for Kim after the tag. |
@@ -134,6 +135,7 @@ rewritten; a newer report is a new page.
 
 | Page | What it holds |
 | --- | --- |
+| [`WEEKLY_DOC_SWEEP.md`](./rules/WEEKLY_DOC_SWEEP.md) | The weekly doc sweep rule: the scheduled full `check:doc-claims`, `verify:agent-doc-links` and `audit:docs -- --check` run, its one rolling issue and that it only reports. |
 | [`AGENT_READING_MAP.md`](./rules/AGENT_READING_MAP.md) | What an assistant should read on a coding task, in what order, what to skip, and where each rule lives. |
 | [`AI_STUDIO_FAST_BOOT.md`](./rules/AI_STUDIO_FAST_BOOT.md) | the AI Studio import fast-boot facts and the three-line boot reply, moved out of `AGENTS.md` §0. |
 | [`ALPHA_3_RELEASE_READINESS.md`](./rules/ALPHA_3_RELEASE_READINESS.md) | what `main` says about alpha.3, what the release gate still refuses, the dispatch commands and the after-checks. |

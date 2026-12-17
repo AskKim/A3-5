@@ -62,7 +62,8 @@ Pedigree/
 │   │   ├── reusable-triage-engine.yml
 │   │   ├── reusable-web-extras.yml
 │   │   ├── security-audit.yml
-│   │   └── unzip.yml
+│   │   ├── unzip.yml
+│   │   └── weekly-doc-sweep.yml           <-- Weekly Sunday 02:23 UTC full doc sweep; updates one rolling issue, never edits files or main
 │   ├── README.md
 │   ├── WORKFLOWS_GUIDE.md                 <-- Beginner-friendly guide to all GitHub Actions workflows
 │   ├── copilot-instructions.md            <-- GitHub Copilot repository instructions
