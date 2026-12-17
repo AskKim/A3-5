@@ -12,10 +12,16 @@
  * rehearsal embedded an absolute temp setup path that Windows short names turned into an
  * unresolvable `/@fs/C:/Users/RUNNER~1/...` module id, and `build:audit` used a POSIX `VAR=1`
  * prefix that cmd.exe tried to run as a command. These tests pin both fixes.
+ *
+ * CI-WINDOWS-GATES-4: run 49982338767 still failed `verify:extraction` on windows-latest with
+ * three suites unable to resolve `@engine/*` under `/@fs/C:/Users/RUNNER~1/...`. The JS
+ * `fs.realpathSync` keeps an 8.3 short spelling, while the native OS call expands it to the long
+ * path Vite resolves. These tests pin the native canonicalization.
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   buildNodeCliCommand,
   buildNpmCommand,
@@ -199,6 +205,31 @@ describe('CI-WINDOWS-GATES-3 extraction rehearsal paths', () => {
     const root = createRehearsalTempRoot('windows-gates-3-');
     try {
       expect(root).toBe(fs.realpathSync(root));
+      expect(path.basename(root)).not.toMatch(/~\d/);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('CI-WINDOWS-GATES-4 native extraction rehearsal root', () => {
+  it('uses the OS native realpath so a Windows 8.3 short name expands before Vite sees it', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'windows-gates-4-'));
+    const longPath = path.join(dir, 'long-name');
+    const native = vi.spyOn(fs.realpathSync, 'native').mockReturnValue(longPath);
+    try {
+      expect(canonicalizeRehearsalRoot(dir)).toBe(longPath);
+      expect(native).toHaveBeenCalledWith(dir);
+    } finally {
+      native.mockRestore();
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('returns a rehearsal root spelled the same way as the native long path', () => {
+    const root = createRehearsalTempRoot('windows-gates-4-');
+    try {
+      expect(root).toBe(fs.realpathSync.native(root));
       expect(path.basename(root)).not.toMatch(/~\d/);
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
