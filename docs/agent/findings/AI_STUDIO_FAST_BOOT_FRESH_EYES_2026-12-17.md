@@ -16,6 +16,26 @@ The source page was not edited; no code or copy changed.
 
 **Result: 5 breaks.**
 
+**Fix status (2026-12-17, commit `adae53b08`).** All 5 breaks are fixed in
+[`AI_STUDIO_FAST_BOOT.md`](../rules/AI_STUDIO_FAST_BOOT.md) in `adae53b08` after re-checking all
+five facts on fresh `origin/main` `2a2e7e459`; none was moot, and the source page is the only file
+changed by the fix. The read below is kept as written.
+
+- **Lines 10, 14 — fixed in `adae53b08`:** the provenance now says the detailed facts moved out of
+  `AGENTS.md` §0, which keeps the short pointer and three-line reply, and that the page was split out
+  of §0 rather than moved verbatim.
+- **Line 20 — fixed in `adae53b08`:** storage now says client-side SQLite via `sql.js` WASM saved to
+  OPFS (`/db/pedigree_master.sqlite`), with an IndexedDB fallback lane.
+- **Line 22 — fixed in `adae53b08`:** the skip list keeps the same paths and adds the exception
+  `docs/` (except this page and the rule pages it names).
+- **Lines 28-29 — fixed in `adae53b08`:** active coding turns now point at
+  `prompts/master_system_prompt.md` §0, `AGENTS.md` §7, `GEMINI.md` (blank lines) and
+  `docs/agent/rules/WORK_ORDER_PROTOCOL.md`, and include `EXISTING INCOMPLETE:` before `STATUS:`.
+- **Line 29 — fixed in `adae53b08`:** the page now gives the command output shape
+  `PLANS mine=<topic|none> claimed=<n> [quiet=<n>] open=<n>` (no colon; `quiet` between `claimed` and
+  `open`), its `PASS — no open plan files.` empty message, and the `NO PENDING WORK` fallback for
+  `docs/plans/` holding no `workorder-*`/`handoff-*`/`plan-*` file.
+
 | Lines | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
 | 10, 14 | "They moved out of `AGENTS.md` (always loaded) because only an import needs them." and "Moved verbatim from `AGENTS.md` §0." | `AGENTS.md` §0 still carries a compact AI Studio fast-boot block at `AGENTS.md:11-19`: read `prompts/master_system_prompt.md` first, then follow this page, and reply only with the three lines; it also points at the platform rules. The detailed runtime facts moved out, but the page is not a verbatim copy of current or old §0: after `3b91cb937` created it on 2026-12-04, `50fa59a30` changed `watch: null` to enabled with `ws: false`, `2af46bb75` moved the clock line to the close, `fb5d5a8d5` rewrote section pointers as anchor links, and `f1ec44564` renamed `held=` to `claimed=` (plus `56dd1d377`, `39efe0c21`, `ad82a13d3`). Current `AGENTS.md` §0 contains none of the page's Part 2 body. | Say the detailed facts moved from `AGENTS.md` §0 (which still keeps the short pointer and three-line reply), and that this page was split out of §0 rather than moved verbatim. |
