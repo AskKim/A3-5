@@ -154,6 +154,7 @@ export function TasksScreen({
       for (const task of outdatedTasks) await onDeleteTask(task.id);
       setClearOverdueMessage(`Cleared ${label}.`);
     } catch {
+      // The message below is this button's own failure report; no store notice is duplicated here.
       setClearOverdueMessage('Could not clear all overdue tasks. Try again.');
     } finally {
       setClearOverdueBusy(false);
