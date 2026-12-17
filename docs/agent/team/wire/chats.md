@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 09:13 CST — chats (chat: buffy-freebuff-de5d073348b0909930a28ff8)
+
+- Did: Walked Kim's calendar-to-CSV workflow on fresh origin/main 33d4b5b29 (dev build, Chromium 158, 1280 and 390, empty workspace) with the real 469-event bunnies.ics: the 4-month preset 2026-08-17..2027-03-17 gave 67 in / 402 out, 14 not pairings / 53 species-unreadable on an empty herd; no Auto add animals or Auto add tasks setting; Rabbit milestone edit saved and used; fallback species Rabbit created 53 breedings and 106 animals for 35 unique names; 224 chores exist vs 371 planned; Clear outdated tasks removed 160 and kept 64 including one due 2026-12-17; herd CSV 106 rows x 41 columns, same-workspace re-import added 91 duplicate animals, fresh import added 106 and re-exported byte-identically.
+- Ref: Findings docs/agent/findings/ICS_AUTO_ADD_CSV_ROUNDTRIP_2026-12-17.md with 12 screenshots; 13 defects ICS-RT-01 to ICS-RT-13; this landing.
+- Do not repeat: Kim to decide whether Auto add animals/tasks are required features, how duplicate names/sex/placeholders resolve, repeated-ICS and own-CSV idempotency, and the 4-month window meaning; no app code, gates, ceilings, budget or master prompt changed; dev build only, 390 viewport only; attached ICS rebuilt from chat text with all 469 events matched.
+- Chat: buffy-freebuff-de5d073348b0909930a28ff8
+
 ### 2026-12-17 00:42 CST — chats (chat: freebuff-633db320e0726e495991958b)
 
 - Did: Fixed DEPLOY-CHUNKS-BUDGET-1: replaced ten Admin-only lucide icons with icons already in vendor-icons and added the red-first guard adminClusterIcons.test.ts. On the deploy-like dev preview build (base /A3-5/, VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID set), boot fell from 1,246,261 B = 1217.052 KiB (reported as 1218 KiB, 53 B over the 1217 KiB budget) to 1,243,377 B = 1214.235 KiB (reported as 1215 KiB, 2,831 B under); vendor-icons fell from 43,873 B to 40,990 B. bootAllowanceKiB stayed 4 and no ceiling moved.
