@@ -16,6 +16,8 @@ was not touched.
 
 **Result: 18 breaks.**
 
+**Fix status:** all 18 breaks fixed in commit `13a02e3f8` (2026-12-17); none left open.
+
 | Line | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
 | 15-17, 112, 124 | "Every row comes from ... the 26 findings of `KEEPER_WALK_2026-12-13.md`, the two proofs that walk did not take, and the open register rows"; C22's Source is `BCS-OLD-SCORES-1`; line 124 says the list "adds no requirement the walk and the register did not already name". | C22 is a later body-condition defect (BCS-OLD-SCORES-1, 2026-12-15, fixed in `09ee0df91`; [state page](../state/bcs-old-scores-2026-12-15.md)); it is not one of the 26 findings in [WALK_FINDINGS.md](../reports/WALK_FINDINGS.md) W3, one of the two untaken proofs, or a register row. | Say the list also carries later defect rows such as C22 from `BCS-OLD-SCORES-1` (or limit the "every row" and "no new requirement" sentences to the walk and register rows). |
@@ -94,6 +96,27 @@ source page or any line, path, commit or register row checked here.
 `docs/agent/state/FRIEND_READY_FLOOR.md` is 128 lines (105 non-blank), 32 table rows: 10 musts (all
 CLOSED as written) and 22 can-waits (15 CLOSED, 6 open, 1 moot as written). Read-only check; no source
 page, code, copy or decision ledger edited.
+
+### Fix status
+
+- Break 1 (lines 15-17, 112, 124) — fixed in `13a02e3f8`: the source paragraph and the no-new-requirement bullet now include later defect rows such as C22 from `BCS-OLD-SCORES-1`.
+- Break 2 (lines 16, 29) — fixed in `13a02e3f8`: both links are labelled `WALK_FINDINGS.md` and name the `KEEPER_WALK_2026-12-13.md` and `WALK_FIRST_TIME_KEEPER.md` parts they quote.
+- Break 3 (lines 32, 49, 84, 119) — fixed in `13a02e3f8`: counts now read 19 closed, 1 open and 2 moot while hidden; C18 is in the closed list.
+- Break 4 (lines 40, 42, 44, 74, 96, 98, 110, 112) — fixed in `13a02e3f8`: M2, C6, C8, C20 and C22 now name their landed fix commits, and M8-M10 say on main instead of landed in this commit.
+- Break 5 (line 73) — fixed in `13a02e3f8`: the early-breeding warning clause is dropped from M1.
+- Break 6 (line 76) — fixed in `13a02e3f8`: M4 says `56b6e153e` retired `leg-entry`, `e-legs` owns the screen and Herd button, and hidden `/e-legs/` and `/shows/` pages are omitted from the keeper build.
+- Break 7 (lines 82, 102) — fixed in `13a02e3f8`: M10 and C12 quote the current ARBA note, its blocks-nothing-else sentence and `role="status"`, with current wording by `c493b5015`.
+- Break 8 (line 91) — fixed in `13a02e3f8`: C1 is CLOSED with `ae70a828d` and `2ef67af49`, first row 398–507 and 281 px clear gap.
+- Break 9 (lines 33, 92-93) — fixed in `13a02e3f8`: C2 and C3 say `adc939376` compact selects superseded the chips and mark the chip state page and screenshots historical.
+- Break 10 (line 94) — fixed in `13a02e3f8`: C4 cites `HerdListCard.tsx:124` and toolbar suppression at `HerdScreen.tsx:1593-1604`.
+- Break 11 (line 97) — fixed in `13a02e3f8`: C7 uses ranges 260-310 and 543-738, says `growth` is hidden and the keeper build omits the card behind `ModuleOwned` at line 545.
+- Break 12 (line 99) — fixed in `13a02e3f8`: C9 is moot while hidden; `wool` is hidden and the keeper build omits the panel, with the latent breed gate kept as a note.
+- Break 13 (line 101) — fixed in `13a02e3f8`: C11 keeps open status, replaces `Fit 31%` with `100%` opening zoom and records the 887 px tree viewport at 390 × 844.
+- Break 14 (line 103) — fixed in `13a02e3f8`: C13 cites `backupStatus.ts:404-405` with call sites 485-486 and 509-510.
+- Break 15 (line 104) — fixed in `13a02e3f8`: C14 cites `SettingsOverviewPanel.tsx:225-235` with `onClick` at 228.
+- Break 16 (line 105) — fixed in `13a02e3f8`: C15 is CLOSED with `293b5d681` / merge `a7a5843b1` and the 0-dialog measurement at both widths.
+- Break 17 (line 107) — fixed in `13a02e3f8`: C17 is CLOSED with `0aaa0863d` and the 449 / 843 measurements.
+- Break 18 (line 111) — fixed in `13a02e3f8`: C21 is CLOSED with `c29e01f9a` / `552e2bc1d`; Bench and Memo show in the 1280 top bar, `growth` is hidden and omitted, and Import / Export keeps its existing doors.
 
 **Commands run.**
 
