@@ -18,14 +18,14 @@ source page was not edited; docs only. No code or copy changed.
 | Lines | What the page says | What the tree shows | Proposed wording |
 | --- | --- | --- | --- |
 | 8 | "What either Buffy can do when the agent hours are gone." | The team now has three coding assistants: Bea, Bo and Casey. `docs/agent/team/README.md` says "The people: ... Bea and Bo are assistants; Casey, Terry, Jamie and Frank work the queue with Kim" and "Bea, Bo and Casey are Kim's coding team"; `docs/agent/rules/START_FAST.md` says "Casey works the queue. Bo is Buffy B."; `docs/agent/rules/START_AS_A_NEW_ASSISTANT.md` names "Bea, Bo and Casey"; `docs/agent/rules/WORKING_TOGETHER.md` binds "bea, casey, bo and any future one"; the `AskKim/buffy` README is titled "Buffy" and says "Shared docs for the Buffy team (Bo, Bea, Casey)". The old two-seat labels `Buffy A` / `Buffy B` are now legacy aliases for `bea` / `bo` (`scripts/lib/teamWire.ts:49-50`, `docs/agent/team/ASK.md:41`). "either Buffy" names two. | "What any assistant can do when the agent hours are gone." |
-| 20 | "Write to an unprotected repo through the connected GitHub tools: AskKim/Misc (the staging repo) and AskKim/buffy (non-structural docs, the wire, each assistant's chat logs)." | The `AskKim/buffy` `main` tree at `d88d2cd38` has only `README.md`, `agent/`, `archive/`, `audits/` and `ideas/`; it has no wire folder and no chat-log folder. Its README says it holds "living docs, ideas, agent working docs and audit reports that are not load bearing and are not staging", and "Rules, findings, decisions and the record of truth stay in `AskKim/A3-5`." The wire is still in A3-5 at `docs/agent/team/wire/` (7 author files plus `INDEX.md`): `docs/agent/team/DECISIONS.md:33` and decision `2026-12-16-team-prose-in-buffy-wire-and-ask-move-later` in `docs/decisions/decisions.json:1612` say moving the wire and ask line to buffy "is a plan, not done"; `docs/agent/team/MISC_BRIDGE.md` lines 18-20 and 89-90 say the same. Assistant recovery logs sit in `AskKim/Misc` `logs/<assistant>/` (`MISC_BRIDGE.md` lines 31-35), not in `AskKim/buffy`. The `AskKim/Misc` staging role and the create/update-file-with-a-commit tool match (`GITHUB_CREATE_OR_UPDATE_FILE_CONTENTS`, `GITHUB_COMMIT_MULTIPLE_FILES`). | "Write to an unprotected repo through the connected GitHub tools: AskKim/Misc (the staging repo) and AskKim/buffy (living, non-load-bearing docs, ideas, agent working docs and audit reports; the wire stays in A3-5 until its planned move lands). They can create or update a file with a commit, and need no chat." |
-| 25-26 | "Writing to A3-5 itself: a branch, its checks and the merge train. That still needs a chat." / "Anything that runs the gate scripts or needs a browser." | The same page at line 18 says `npm run verify:gates`, `npm run lint` and `npm run build` "run in a plain shell". `package.json` defines `verify:gates` (`tsx scripts/run-gates.ts`), `lint` (`tsc --noEmit`) and `build` (`vite build`); `scripts/gates.json` holds 56 gate entries; `AGENTS.md` §5.3 says a Markdown-only change "needs only `npm run verify:gates` locally". Gate scripts therefore do not need an agent; writing a branch to A3-5 and running the Merge Train do, and a cloud chat needs the connected GitHub push (`docs/agent/rules/LANDING.md:74-78,87`). | "Writing to A3-5 itself: a branch and the merge train. That still needs a chat." / "Anything that needs a browser." |
+| 20 | "Write to an unprotected repo through the connected GitHub tools: AskKim/Misc (the staging repo) and AskKim/buffy (non-structural docs, the wire, each assistant's chat logs)." | The `AskKim/buffy` `main` tree at `d88d2cd38` has only `README.md`, `agent/`, `archive/`, `audits/` and `ideas/`; it has no wire folder and no chat-log folder. Its README says it holds "living docs, ideas, agent working docs and audit reports that are not load bearing and are not staging", and "Rules, findings, decisions and the record of truth stay in `AskKim/A3-5`." The wire is still in A3-5 at `docs/agent/team/wire/` (7 author files plus `INDEX.md`): `docs/agent/team/DECISIONS.md:33` and decision `2026-12-16-team-prose-in-buffy-wire-and-ask-move-later` in `docs/decisions/decisions.json:1612` say moving the wire and ask line to buffy "is a plan, not done"; `docs/agent/team/MISC_BRIDGE.md` lines 17-21 and 150-152 say the same. Assistant recovery logs sit in `AskKim/Misc` `logs/<assistant>/` (`MISC_BRIDGE.md` lines 36-39), not in `AskKim/buffy`. The `AskKim/Misc` staging role and the create/update-file-with-a-commit tool match (`GITHUB_CREATE_OR_UPDATE_FILE_CONTENTS`, `GITHUB_COMMIT_MULTIPLE_FILES`). | "Write to an unprotected repo through the connected GitHub tools: AskKim/Misc (the staging repo) and AskKim/buffy (living, non-load-bearing docs, ideas, agent working docs and audit reports; the wire stays in A3-5 until its planned move lands). They can create or update a file with a commit, and need no chat." |
+| 25-26 | "Writing to A3-5 itself: a branch, its checks and the merge train. That still needs a chat." / "Anything that runs the gate scripts or needs a browser." | The same page at line 18 says `npm run verify:gates`, `npm run lint` and `npm run build` "run in a plain shell". `package.json` defines `verify:gates` (`tsx scripts/run-gates.ts`), `lint` (`tsc --noEmit`) and `build` (`vite build`); `scripts/gates.json` holds 57 gate entries on the merged tree (56 at the read base, plus `verify:hands-off`); `AGENTS.md` §5.3 says a Markdown-only change "needs only `npm run verify:gates` locally". Gate scripts therefore do not need an agent; writing a branch to A3-5 and running the Merge Train do, and a cloud chat needs the connected GitHub push (`docs/agent/rules/LANDING.md:74-78,87`). | "Writing to A3-5 itself: a branch and the merge train. That still needs a chat." / "Anything that needs a browser." |
 
 ### What matched
 
 - Header and shape: the title `A3-5 — Off-hours: what an assistant can still do when the hours are
-  gone` and the two halves match the docs contract; `docs/README.md:499` and
-  `docs/agent/README.md:148` already index the page. No Markdown links, named file paths, quotes,
+  gone` and the two halves match the docs contract; `docs/README.md:520` and
+  `docs/agent/README.md:152` already index the page on the landing tree. No Markdown links, named file paths, quotes,
   counts or commits appear in the page, so there were none to resolve or count.
 - Line 10: "A chat costs hours. An artifact does not", the box as a channel and not a document,
   nothing in it is the record, and writing in it costs nothing match
@@ -66,7 +66,7 @@ source page was not edited; docs only. No code or copy changed.
 - Line 37: the box as the no-hours channel matches line 10; the next window lifting text into
   A3-5 and commits to `AskKim/Misc` or `AskKim/buffy` through the connected GitHub tools match
   `MISC_BRIDGE.md` and `MEMORY_JOGGER.md:18`; a scheduled poll is a scheduled wake that runs the
-  assistant (`CHANNEL.md` lines 60-62) and spends hours like an agent run.
+  assistant (`CHANNEL.md` lines 62-64) and spends hours like an agent run.
 
 ### Notes (not counted as breaks)
 
@@ -92,8 +92,12 @@ source page was not edited; docs only. No code or copy changed.
 at the start of the read. `docs/agent/rules/OFF_HOURS.md` is 37 lines (23 non-blank); its last
 change is `aa2b935cb` on 2026-12-17 04:08:10 UTC (2026-12-16 22:08 CST) and the change before it
 is `53e9b2193` on 2026-12-14 16:47:09 UTC. External snapshot: `AskKim/buffy` `main` at
-`d88d2cd3831ec74ffb53e368d81bb27cdea37d2d` (`d88d2cd38`). Read-only on `OFF_HOURS.md`; docs only;
-no code, copy, decision, gate or test changed.
+`d88d2cd3831ec74ffb53e368d81bb27cdea37d2d` (`d88d2cd38`). Before landing, the branch merged fresh
+`origin/main` `2c8c0f566`; the first queue push was parked as
+`failed-1797503212394-9ae604b6f` on conflicts in `docs/README.md` and `docs/agent/README.md`,
+resolved by keeping both sides' rows. That merge added `verify:hands-off` (57 gate entries) and
+shifted the cited README and `MISC_BRIDGE.md` line numbers, which were rechecked on the merged
+tree. Read-only on `OFF_HOURS.md`; docs only; no code, copy, decision, gate or test changed.
 
 **Commands and probes.**
 
@@ -103,12 +107,12 @@ no code, copy, decision, gate or test changed.
 | `wc -l` and non-blank count on `OFF_HOURS.md` | 37 lines, 23 non-blank |
 | `git log -1 --format='%h %ad %s' --date=iso -- docs/agent/rules/OFF_HOURS.md` | `aa2b935cb 2026-12-17 04:08:10 +0000 docs(rules): say unprotected repos take writes through the connected GitHub tools with no chat`; previous `53e9b2193 2026-12-14 16:47:09 +0000` |
 | `git show aa2b935cb -- docs/agent/rules/OFF_HOURS.md` | 4 insertions, 4 deletions: added the unprotected-repo bullet, replaced the old "what needs an agent" list (repo writes, `npm run land`, browser) with the A3-5 branch/checks/merge-train line and the gate-scripts/browser line, and added the Misc/buffy tool sentence to line 37 |
-| `package.json` scripts and `scripts/gates.json` | `verify:gates` (`tsx scripts/run-gates.ts`), `lint` (`tsc --noEmit`), `build` (`vite build`), `land` (`tsx scripts/land.ts`) exist; `scripts/gates.json` has 56 entries |
+| `package.json` scripts and `scripts/gates.json` | `verify:gates` (`tsx scripts/run-gates.ts`), `lint` (`tsc --noEmit`), `build` (`vite build`), `land` (`tsx scripts/land.ts`) exist; `scripts/gates.json` has 57 entries on the merged tree (56 at the read base; `verify:hands-off` added on main) |
 | Connected GitHub tool listing | workflow runs, jobs, job logs, check runs and annotations, pull-request lists/bodies/files, `GITHUB_CREATE_OR_UPDATE_FILE_CONTENTS` and `GITHUB_COMMIT_MULTIPLE_FILES` exist |
 | `GITHUB_GET_A_TREE` `AskKim/buffy` `main` | `d88d2cd38`; files/folders: `README.md`, `agent/`, `archive/`, `audits/`, `ideas/`; no wire or chat-log folder |
 | `GITHUB_GET_REPOSITORY_CONTENT` `AskKim/buffy` | `README.md`, `agent/TOKEN_FREE_WORK.md`, `agent/IDLE_WORK_SHAPES.md` read |
 | `docs/agent/team/wire/` and decision probe | wire holds `INDEX.md` plus 7 author files; `DECISIONS.md:33` and `decisions.json:1612` record `2026-12-16-team-prose-in-buffy-wire-and-ask-move-later` as a plan, not done |
-| Text probes (`either Buffy`, `TO REPO`, `OFF_HOURS`) | `either Buffy` only at `OFF_HOURS.md:8`; `TO REPO` at `OFF_HOURS.md:30` and `team/ask/casey.md:28`; existing index rows at `docs/README.md:499` and `docs/agent/README.md:148` |
+| Text probes (`either Buffy`, `TO REPO`, `OFF_HOURS`) | `either Buffy` only at `OFF_HOURS.md:8`; `TO REPO` at `OFF_HOURS.md:30` and `team/ask/casey.md:28`; existing index rows at `docs/README.md:520` and `docs/agent/README.md:152` on the merged tree |
 | Doc and code reads | `OFF_HOURS.md`, `WHAT_AN_ASSISTANT_CAN_DO.md`, `MISC_BRIDGE.md`, `MISC_BRIDGE_FRESH_EYES_2026-12-17.md`, `CHANNEL.md`, `MEMORY_JOGGER.md`, `MEMORY_AND_JUDGEMENT.md`, `WORKING_TOGETHER.md`, `START_AS_A_NEW_ASSISTANT.md`, `START_FAST.md`, `AGENT_READING_MAP.md`, `ASSISTANT_ROUND.md`, `HIDE_MODULE.md`, `MEASURING.md`, `DECISIONS.md`, `team/README.md`, `team/ask/casey.md`, `team/ask/bea.md`, `team/wake/README.md`, `LANDING.md`, `package.json`, `scripts/gates.json`, `scripts/lib/teamWire.ts` |
 
 **Line-by-line coverage.**

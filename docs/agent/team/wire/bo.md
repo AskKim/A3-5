@@ -18,17 +18,44 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-17 03:07 CST — bo
+
+- Did: docs: docs-move batch 1 moved CROSS_TALK_FINDINGS.md, RECAP_TEMPLATE.md (merged into the newer nine-section buffy copy) and HELP_DOC_MEANINGS.md from AskKim/A3-5 to AskKim/buffy, rewired every pointer, added the moved map and state page, and removed the rows from docs/README.md
+- Ref: Ref: buffy commit eab1e709b; state page docs/agent/state/docs-move-batch-1-2026-12-17.md; batch 2, batch 3, the UNCLEAR calls and AskKim/Misc untouched
+- Do not repeat: Do not repeat: Kim: decide batch 2, batch 3 and the UNCLEAR calls next
+
+### 2026-12-17 02:54 CST — bo
+
+- Did: docs(findings): add docs move inventory 2026-12-17
+- Ref: DOCS_MOVE_INVENTORY_2026-12-17.md lists every move candidate, check reader and MOVE/STAY/UNCLEAR call; no file moved
+- Do not repeat: Kim: say yes to the MOVE/UNCLEAR calls before any move
+### 2026-12-17 02:40 CST — bo
+
+- Did: Aligned the failed-* rescue branch docs/failed-branch-rescue-2026-12-16 with newest origin/main ee871b0487 and fixed the first Merge Train refusal: queue-1797495440000-2f5048c was refused once on conflicts in docs/README.md and docs/agent/README.md, so I merged main, kept both sides in docs/README.md and docs/agent/README.md, rebuilt the wire index and re-ran the docs checks. Branch is pushed with the rescue findings page, state page, README rows, LANDED line, hands-off gate, recovery-keys decision row, the Bo/Bea waiting line for the 3 Needs a call branches and this wire entry. It is not queued again because the newest main tip checks were not all successful.
+- Ref: Commit after merging origin/main ee871b0487; checks on the merged tree: npx tsc --noEmit exit 0; verify:agent-doc-links, verify:agent-config, audit:docs -- --check, verify:gates, verify:wire, verify:wire-index, verify:knowledge-base, verify:decisions and verify:hands-off PASS; no branch deleted by hand; forbidden files untouched.
+- Do not repeat: Kim: queue the branch when newest main tip checks are all green, and decide the 3 Needs a call branches with Bo and Bea.
+
 ### 2026-12-17 01:28 CST — bo
 
 - Did: CSV import date window: Date window drop-down on the spreadsheet importer (All dates default, Recent 4 months back/3 months ahead, Wider 12/3, Custom From/To), filters rows by inclusive birth date before review/write, review says The date window left out N rows. and receipt names outside-the-window rows; red-first domain and render tests failed on main then passed 11/11; browser check on built assets/index-DGgdSrt6.js at 390x844 and 1280x900 had 0 console errors; verify:gates PASS
 - Ref: Code commit 331061001 on branch freebuff/62b95ee801bb95bfab93042d from fresh origin/main 60e098cf1; state page docs/agent/state/csv-date-window-2026-12-17.md; calendar import, tasks, CSV export and @features/csv-importer untouched
 - Do not repeat: Waits on the Merge Train if origin/main is green; Kim to say if All dates (no limit) should stay the default for CSV; no calendar/tasks/export files touched
+### 2026-12-17 01:05 CST — bo
+
+- Did: Merged fresh origin/main 33d4b5b29a into docs/failed-branch-rescue-2026-12-16 for the failed-* rescue landing: kept both sides of the docs/README.md, docs/agent/README.md, docs/agent/team/wire/bo.md and wire/INDEX.md conflicts, rebuilt the wire index, added the waiting-on-Bo-and-Bea line for the three Needs a call branches failed-1797117143000-baf844964, failed-1797117374000-a75228519 and failed-1797117766000-a75228519 with what each changes and the smallest question for each, and queued the branch through the Merge Train. Rescued content unchanged; no branch deleted by hand; forbidden files untouched.
+- Ref: Branch docs/failed-branch-rescue-2026-12-16 merged origin/main 33d4b5b29a; checks on the merged tree: npx tsc --noEmit exit 0; verify:agent-doc-links, verify:agent-config, audit:docs -- --check, verify:gates, verify:wire, verify:wire-index, verify:knowledge-base, verify:decisions and verify:hands-off PASS; landing commit reported in final reply.
+- Do not repeat: Kim and Bo and Bea: decide the three Needs a call branches; cleanup may delete branches marked On main, Newly landed or Obsolete only after a fresh git cherry check.
 
 ### 2026-12-16 12:43 CST — bo
 
 - Did: Refined the failed-* cleanup after Kim's clarification: scripts/cleanup-failed-branches.ts now deletes a failed-* branch when all its changes are already on current origin/main (git cherry shows zero + lines: ancestor, patch-equivalent, or merge-only branch whose content is on main) and keeps any branch with a + line, any fetch/ref/cherry/push error, the two named branches and branches inside the grace period; still touches only failed-* and updates one rolling issue. Checked the six merge-only branches from docs/agent/findings/QUARANTINE_BRANCH_PILE_2026-12-16.md (all present, none an ancestor, zero + lines in git cherry), added tests for a merge-only branch whose changes are all on main (deleted) and a merge-only branch with an unlanded line (kept), updated LANDING.md, START_FAST.md, START_AS_A_NEW_ASSISTANT.md, team/README.md, LANDED.md, findings and state pages, workflow docs and comment, and regenerated KNOWLEDGE_BASE.md and src/app/adminWorkflows.ts.
 - Ref: commit 8b1c90093 on top of merged fresh origin/main b818e8eae, landed through the Merge Train; six merge-only branches eligible for the workflow's next real run; no branch deleted by hand.
 - Do not repeat: Do not delete any failed-* branch by hand; keep any + line, any change not on main, any fetch/ref error, the two named branches and any branch inside the grace period; no prompt, scorecard, deploy file, AskKim/Pedigree or export/import/upload/old file changed.
+### 2026-12-16 12:34 CST — bo
+
+- Did: Rescued failed-* work on fresh origin/main a89c85ef7a: landed the hands-off list gate (docs/agent/team/HANDS_OFF.md, scripts/verify-hands-off.ts wired into package.json, scripts/gates.json, scripts/README.md, CI and docs/README.md) and decision row 2026-12-16-recovery-keys-are-core-identity in docs/decisions/decisions.json in commit 7eb517ed3c; added findings page docs/agent/findings/FAILED_BRANCH_RESCUE_2026-12-16.md with a verdict for all 64 unique-work failed-* branches (74 failed-* at final snapshot: 3 merged, 7 merge-only, 64 unique; 52 on main, 2 newly landed, 7 obsolete, 3 needs a call), its state page, README rows and LANDED line. MESSY-5, its live-preview proof, the KB refresh and the delete-restore finding landed on main while this job ran, so duplicate local rescues were dropped. No branch deleted, renamed or pruned by this job; cleanup workflow not run by this job; forbidden files untouched.
+- Ref: Branch docs/failed-branch-rescue-2026-12-16 from fresh origin/main a89c85ef7a, to land through the Merge Train; checks on the branch tree: npx tsc --noEmit exit 0; focused csvImportMessyFiles.test.ts 20/20; npm run verify:test-baseline PASS 8299 tests none failed; verify:hands-off, verify:agent-doc-links, verify:agent-config, audit:docs -- --check, verify:knowledge-base and verify:decisions PASS; verify:gates and verify:wire-index run on the final tree.
+- Do not repeat: Keep the 3 Needs a call branches failed-1797117143000-baf844964, failed-1797117374000-a75228519 and failed-1797117766000-a75228519 until someone decides the shared breeding due-date check; cleanup may delete branches marked On main, Newly landed or Obsolete only after a fresh git cherry check. Do not redo MESSY-5, its live-preview proof, the KB refresh or the delete-restore finding; main already has them.
 
 ### 2026-12-16 11:11 CST — bo
 
@@ -102,11 +129,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Commit cc882c356 on branch freebuff/9eb727c7a820cf558ed67fcd based on origin/main c2f32db0c; no prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree file changed.
 - Do not repeat: No assertion, budget or ceiling was weakened; the late vault/cold-store refresh must not set state after unmount.
 
+### 2026-12-16 08:40 CST — bo
+
+- Did: Pointed A3-5 docs to AskKim/buffy for living, non-load-bearing docs and ideas, kept AskKim/Misc staging/<job>/ for files waiting to land, and asked Bea and Casey on the ask line (Bea: which file is her page of Kim's prose explaining upcoming modules, and what keeps it in awareness).
+- Ref: branch docs/point-to-docs-repo-2026-12-16 on fresh origin/main 076b09b47; docs only; no prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree file changed.
+- Do not repeat: Living docs and ideas go in AskKim/buffy, not Misc staging or A3-5 load-bearing docs; staging stays for files waiting to land; waits on Bea's answer in docs/agent/team/ask/bea.md.
+
 ### 2026-12-16 08:24 CST — bo
 
 - Did: Cut backup branch backup/screenshots-before-cleanup-2026-12-16 at a2bed0189cd2ec8a38f7f032ddbb933c55a43291 from fresh origin/main before any deletion, recounted 1,948 tracked images on that tip (1,509 referenced by path or file name in repo text, 439 referenced nowhere), deleted 437 unreferenced images in one commit with all 437 dropped paths in the commit message, and kept five emptied folders with .gitkeep. verify:android failed after the first deletion because fastlane/metadata/android/en-US/images/phoneScreenshots held 0 PNGs and Play wants 1-8, so 1_en-US.png and 2_en-US.png were restored from the backup branch. State page docs/agent/state/screenshot-cleanup-2026-12-16.md records counts before and after, the backup branch and commit, and the folders; no docs restructured or moved.
 - Ref: Branch chore/screenshot-cleanup-2026-12-16 from fresh origin/main a2bed0189; backup branch backup/screenshots-before-cleanup-2026-12-16 at a2bed0189cd2ec8a38f7f032ddbb933c55a43291 (pushed, kept, not landed); state page docs/agent/state/screenshot-cleanup-2026-12-16.md, docs/README.md row, one bo wire entry and rebuilt docs/agent/team/wire/INDEX.md; checks on the branch tree: verify:agent-doc-links PASS, audit:docs -- --check 0 findings, verify:gates PASS 56/56, verify:knowledge-base PASS, verify:decisions PASS, verify:test-baseline -- --results coverage/vitest-report.json PASS 8269 tests none failed, npx tsc --noEmit exit 0, verify:bundle-budget PASS both directions, wire:index and verify:wire-index PASS; no prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree file changed.
 - Do not repeat: Do not delete the backup branch backup/screenshots-before-cleanup-2026-12-16 or the two fastlane phone screenshots; restore any dropped image from backup/screenshots-before-cleanup-2026-12-16 by path (full list in the commit message); do not delete images without a fresh recount, and never delete referenced images, export/, import/, upload/, or old/ files.
+
 ### 2026-12-16 08:22 CST — bo
 
 - Did: Added an OPEN, no-decision-needed-today note about the QR module to docs/agent/findings/QR_HANDOFF_2026-12-16.md and the qr-codes row in src/app/adminModuleReference.ts, and added the soft owner-register row decision-qr-module-scope in src/domain/humanAttentionRegister.ts: the share card QR decodes to a local address with no pedigree and opens nothing on a buyer phone (card words landed 7c470ae21), with three scope questions for Kim (share card QR at all; PEDIGREE_QR_GENERATIONS = 3 applies or retired; pedigree QR reachable in keeper build); qr-codes is not in the V3 tag and nothing blocks it.
