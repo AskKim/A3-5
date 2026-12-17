@@ -115,6 +115,12 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     humans: 'Safely previews (`dry_run: true` by default) and extracts an uploaded `.zip` archive into a folder (default `android-wrapper/`), then deletes the `.zip` and commits (via PR on `main`).',
   },
   {
+    file: '.github/workflows/report-failed-branches.yml',
+    name: 'Failed Branch Unmerged Report',
+    group: 'Repository ops & promotion',
+    humans: 'Daily report-only refresh of the `failed-*` Merge Train branches still kept off `main`. It fetches fresh `origin/main` and origin `failed-*` heads, reuses the cleanup workflow\'s own `git cherry` test, lists each unmerged branch with its age and the failed gate it names when known, names branches older than 3 days, and notes the three kept branches that need a call. It comments only on the existing `failed-branch-cleanup` rolling issue and never deletes a branch, pushes to `main`, edits repo files, opens a PR or opens a new issue.',
+  },
+  {
     file: '.github/workflows/land-queue.yml',
     name: 'Merge Train (queue-* -> main)',
     group: 'Repository ops & promotion',
@@ -125,6 +131,12 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     name: 'Nightly Upkeep',
     group: 'Repository ops & promotion',
     humans: 'Runs once a night on the newest `main`: refreshes the knowledge base into a pull request, checks one rotating slice of the agent docs for stale facts and dead links, lists unreferenced screenshots and drops only ones listed unreferenced on two runs at least a day apart through a pull request, and writes one GitHub issue labelled `nightly-upkeep` when there is something to say. It never pushes to `main` and never makes a check red on `main`.',
+  },
+  {
+    file: '.github/workflows/orphan-docs-retired-cards.yml',
+    name: 'Orphan Docs and Retired Wake Cards',
+    group: 'Repository ops & promotion',
+    humans: 'Runs once a week on the newest `main`: lists tracked `docs/**/*.md` pages that no other tracked Markdown page links to and that no index names, and wake cards in `docs/agent/team/wake/` whose chat label is retired. It writes the findings with each path and why it is listed to one rolling GitHub issue labelled `orphan-docs-retired-cards`. A clean run updates the same issue with a short clean result. It never edits a repository file, never pushes to `main` and never opens a pull request.',
   },
   {
     file: '.github/workflows/push-to-dev-repo.yml',
