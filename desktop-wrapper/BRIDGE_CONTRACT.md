@@ -41,6 +41,17 @@ The command returns JSON, not a bare boolean:
 mean the document came out of the printer. The adapter maps `ok` to the boolean `printDocument`
 contract, so `true` means the print window opened, and a failed result is `false`.
 
+### `bridge_export_binary` result shape (WIN-SAVE-CANCEL-1)
+
+- file written: `{ "ok": true, "status": "saved" }`
+- keeper closed the Save dialog: `{ "ok": true, "status": "canceled" }`
+- decode, byte-length, path or write failure: `{ "ok": false, "status": "failed", "error": "<reason>" }`
+
+Cancel is a quiet no-op, as in a browser where a cancelled download shows nothing. The adapter
+maps `status: "canceled"` to `{ ok: true, handledBy: "native-desktop", canceled: true }`; a
+failed result maps to `{ ok: false, handledBy: "error", error }`. The old
+`{ ok: false, error: "Save dialog canceled" }` shape is gone.
+
 ## 3. Security & Atomic Write Invariants
 - Never expose raw filesystem paths, arbitrary shell execution, or unrestricted `ipcRenderer` to the renderer.
 - Validate filenames (basename only, strip path separators) and enforce `https:` / `mailto:` protocol checks in the host process before launching external handlers.

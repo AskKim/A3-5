@@ -82,6 +82,9 @@ fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
 }
 
 /// Save As: validates the filename, decodes the bytes and writes them atomically.
+///
+/// Cancelling the Save dialog is a quiet no-op, the same as a browser download that is not
+/// confirmed. Result shape: `BRIDGE_CONTRACT.md` §2 `bridge_export_binary`.
 #[tauri::command]
 async fn bridge_export_binary(
     app: AppHandle,
@@ -92,11 +95,18 @@ async fn bridge_export_binary(
     byte_length: usize,
 ) -> Result<serde_json::Value, String> {
     let safe_name = safe_file_name(&filename);
-    let bytes = base64::engine::general_purpose::STANDARD
-        .decode(base64_data.as_bytes())
-        .map_err(|err| err.to_string())?;
+    let bytes = match base64::engine::general_purpose::STANDARD.decode(base64_data.as_bytes()) {
+        Ok(bytes) => bytes,
+        Err(err) => {
+            return Ok(json!({ "ok": false, "status": "failed", "error": err.to_string() }));
+        }
+    };
     if bytes.len() != byte_length {
-        return Err("Export byte length mismatch".to_string());
+        return Ok(json!({
+            "ok": false,
+            "status": "failed",
+            "error": "Export byte length mismatch"
+        }));
     }
     let picked = app
         .dialog()
@@ -104,11 +114,18 @@ async fn bridge_export_binary(
         .set_file_name(&safe_name)
         .blocking_save_file();
     let Some(target) = picked else {
-        return Ok(json!({ "ok": false, "error": "Save dialog canceled" }));
+        return Ok(json!({ "ok": true, "status": "canceled" }));
     };
-    let path = target.into_path().map_err(|err| err.to_string())?;
-    write_atomic(&path, &bytes)?;
-    Ok(json!({ "ok": true }))
+    let path = match target.into_path() {
+        Ok(path) => path,
+        Err(err) => {
+            return Ok(json!({ "ok": false, "status": "failed", "error": err.to_string() }));
+        }
+    };
+    if let Err(err) = write_atomic(&path, &bytes) {
+        return Ok(json!({ "ok": false, "status": "failed", "error": err }));
+    }
+    Ok(json!({ "ok": true, "status": "saved" }))
 }
 
 /// Print: opens a visible static print window showing the document and calls the system print dialog.

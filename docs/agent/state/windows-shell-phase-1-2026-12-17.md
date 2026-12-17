@@ -56,3 +56,25 @@ written in the work order and the state pages.
 - Not proved: the Tauri crate was not compiled here (no Tauri crates/WebView2) and no Windows
   run opened a print window. The real A4 print preview, the window closing after the dialog, and
   the window-state file contents remain for the Windows run row.
+
+- Defect id: `WIN-SAVE-CANCEL-1`
+
+### Row 2 — WIN-SAVE-CANCEL-1: Save dialog cancel reads as a failed save
+
+**Done (code + tests):**
+
+- `bridge_export_binary` in `lib.rs` now returns shaped JSON: `{ ok: true, status: "saved" }`
+  after a write, `{ ok: true, status: "canceled" }` when the keeper closes the Save dialog, and
+  `{ ok: false, status: "failed", error }` for decode, byte-length, path or write failures. The
+  old `{ ok: false, error: "Save dialog canceled" }` shape is gone.
+- `desktopBridgeAdapter.ts` maps `status: "canceled"` to
+  `{ ok: true, handledBy: "native-desktop", canceled: true }`, so callers treat cancel as a quiet
+  no-op and show no failed-save error. `PlatformExportResult` gains the optional `canceled` field.
+  A failed result maps to `{ ok: false, handledBy: "error", error }`.
+- `BRIDGE_CONTRACT.md` §2 names the `bridge_export_binary` result shape and the cancel mapping.
+
+**Tests:** `src/domain/__tests__/windowsShellPhase1.test.ts` — adapter mapping for canceled,
+real error and saved results, plus a source guard that the shell no longer returns a failed cancel.
+
+**Proved here vs not proved:** proved on Linux by Vitest and `tsc --noEmit`; not proved on Windows
+(no Tauri/WebView2 build here, no real Save dialog run).
