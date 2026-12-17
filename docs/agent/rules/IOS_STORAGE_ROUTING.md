@@ -5,9 +5,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-On an iPhone or iPad, Apple's browser can erase a website's saved data after seven days without a
-visit. This page explains why the app must therefore save through native Apple storage, and how that
-bridge works without changing the web app.
+On an iPhone or iPad, every browser uses Apple's WebKit and can erase a website's saved data after
+seven days of browser use without a tap on the site. This page explains why the app must therefore
+save through native Apple storage, and how that bridge works without changing the web app.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -16,12 +16,16 @@ and the mechanism.
 
 ## WebKit eviction vulnerability
 
-On iOS (`WebKit` / Safari / PWA / `WKWebView`), browser-managed storage (`IndexedDB`, Web SQL and
-`localStorage`) is subject to aggressive automated eviction:
+On iOS, every browser — Chrome, Firefox and Edge as much as Safari — uses Apple's `WebKit`, and
+`WKWebView` uses it too. Script-writable storage is subject to aggressive automated eviction:
 
-- Apple `WebKit` purges all client-side storage for sites unvisited for 7 days under Intelligent
-  Tracking Prevention (`ITP`).
-- Storage is also discarded under memory or disk pressure.
+- Apple `WebKit` deletes all script-writable storage — `IndexedDB`, `localStorage`, service worker
+  registrations and Cache Storage — after seven days of browser use without user interaction under
+  Intelligent Tracking Prevention (`ITP`). The clock counts days the browser was used, not calendar
+  days, and one tap resets it. OPFS inside transient containers is also exposed.
+- A web app added to the Home Screen is exempt from the seven-day rule. The exemption is not
+  durability: the system still evicts it under storage pressure or a full disk, and
+  `navigator.storage.persist()` is refused in a Home Screen app. Deleting the icon deletes the data.
 
 A registry that lives only in WebKit storage is therefore not durable on iOS, however healthy it
 looks in a desktop browser.
@@ -30,8 +34,13 @@ looks in a desktop browser.
 
 The rule is [`AGENTS.md` §4.2](../../../AGENTS.md#42-ios-native-bridge--native-sqlite-storage-routing-guardrail); the mechanism it leaves here:
 
-- Native `SQLite` lives in the app sandbox — `Documents/` or the Application Support container —
-  reached through the `IStorageAdapter` seam in `@engine/bridge/*`, so offline registries and records
-  survive OS eviction policies permanently.
-- Desktop shells (Electron / Tauri) use the same adapter seam with their own filesystem
-  permission model; the bridge contract is unchanged, only the host implementation differs.
+- In the upcoming Apple `WKWebView` wrapper, native `SQLite` lives in the app sandbox — `Documents/`
+  or the Application Support container — reached through the `IStorageAdapter` seam in
+  `@engine/storage` (`storageAdapter.interface.ts`). `NativeBridgeStorageAdapter`
+  (`nativeBridgeStorageAdapter.ts`) implements it and calls `PlatformBridge.invokeStorageBridge`
+  in `@engine/bridge/*`, so offline registries and records survive OS eviction policies permanently.
+  The wrapper contracts live in `apple-wrapper/`; `ios-wrapper/` is a placeholder and its draft is
+  superseded.
+- Desktop shells keep the same `IStorageAdapter` contract, but do not currently use the native
+  storage seam. The Windows Tauri shell keeps SQLite WASM + OPFS in WebView2 and exposes a dormant
+  `bridge_storage_op`; Electron remains a fallback contract.
