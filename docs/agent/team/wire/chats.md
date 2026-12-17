@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 15:14 CST — chats (chat: freebuff/f2cd70fd808bf0b1ac6eb6aa)
+
+- Did: Rewrote the hard row decision-offline-outbox-drain-or-stop in src/domain/humanAttentionRegister.ts so its ask carries Kim's leaning from AskKim/buffy ideas/keeper-outbox-design-2026-12-17.md (commit b93e9f718): keeper settings rather than a hard stop, default 30-day prune with old-device room line, two gentle timed notices and a third by situation, honest warnings, fresh cloud backup reminder, stale-data overwrite tracking, and aggressive testing; kept evidence anchors and hard tier, added note with the ideas page path, updated state docs/agent/state/offline-outbox-drain-or-stop-decision-2026-12-17.md.
+- Ref: Row updated from Kim's leaning; no app code, other row, prompt, scorecard, deploy file, verify threshold or protected folder changed.
+- Do not repeat: Kim's answer and a future work order for the settings and notices; no other chat waits.
+- Chat: freebuff/f2cd70fd808bf0b1ac6eb6aa
+
 ### 2026-12-17 14:56 CST — chats (chat: s4b-sqlite-idb-dumps)
 
 - Did: Closed M2 S4b of workorder-coverage-repo-sweep-3: the landed sqliteIdbPersistenceDumps.test.ts (9 tests, 51d74aa54) covers the open timeout, upgrade-error dump, open-error dump and fallback delete; kept all 9 and added one test to sqliteIdbPersistenceArms.test.ts for the open-error fallback message. Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/sqliteIdbPersistence.ts: statements 90.63 (116/128) to 100.00 (128/128), branches 88.89 (32/36) to 100.00 (36/36), functions 76.47 (26/34) to 94.12 (32/34); two functions stay dark (78, 97, rescue-dump rejection callbacks that cannot run because the dump resolves null). Tests and docs only, no source change.
