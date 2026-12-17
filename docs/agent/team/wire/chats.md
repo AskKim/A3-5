@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 09:43 CST — chats (chat: ask-per-assistant-2026-12-17)
+
+- Did: Asked Bea and Casey by ask line to move their own per-assistant memory and task content from AskKim/staging todo/bea.md and todo/casey.md into AskKim/buffy agent/per-assistant/<name>/memory.md and tasks.md, keeping existing entries and the folder README layout, and to leave a pointer in their staging todo file like Bo did.
+- Ref: Two ask entries in docs/agent/team/ask/bo.md for Bea and Casey; the helper rebuilt docs/agent/team/ask/INDEX.md; this landing.
+- Do not repeat: No bea or casey file written and no answer given for them; no prompt, scorecard, deploy file, budget, ceiling, verify:* threshold, AskKim/Pedigree, export/, import/, upload/ or old/ file touched.
+- Chat: ask-per-assistant-2026-12-17
+
 ### 2026-12-17 09:28 CST — chats (chat: freebuff/40e9237881b075ab5d398d90)
 
 - Did: Fixed OFFLINE-NET-2 red-first: loadWithSingleRetry() in src/utils/lazyRoute.tsx now skips detectStaleShell() and returns unknown without fetching or memoising while Manual Offline Mode is on, through the isOnline callback kept in configureLazyRouteDefaults and wired to the existing getEffectiveOnlineStatus() from src/storage/storageProtection.ts in src/app/pedigreeAppWiring.ts. The route-open test went red before the fix (expected 0 /build.json calls, got 1), and the direct detectStaleShell() offline case also fetched /build.json; switch-off cases passed. After moving the gate to the caller, the boot-budget trim in db9aaacf7 brought the keeper (base `/`) boot closure to 1213 KiB, so verify:bundle-budget passes in both directions (keeper base `/` and dev preview base `/A3-5/`); the six affected test files pass 41 tests, tsc exit 0. Service worker unchanged; OFFLINE-NET-1, OFFLINE-NET-3 and OFFLINE-NET-4 left recorded; five-path notice unchanged.
@@ -36,6 +43,12 @@ marker, newest first.
 - Do not repeat: Kim to decide whether Auto add animals/tasks are required features, how duplicate names/sex/placeholders resolve, repeated-ICS and own-CSV idempotency, and the 4-month window meaning; no app code, gates, ceilings, budget or master prompt changed; dev build only, 390 viewport only; attached ICS rebuilt from chat text with all 469 events matched.
 - Chat: buffy-freebuff-de5d073348b0909930a28ff8
 
+### 2026-12-17 09:10 CST — chats (chat: docs/per-assistant-files-2026-12-17)
+
+- Did: Updated live A3-5 pages to point per-assistant memory and task files at AskKim/buffy agent/per-assistant/<name>/memory.md and tasks.md, read on the poll after the jogger, each assistant writes only its own folder, with the staging todo files as pointers only now; recovery logs stay at AskKim/staging logs/<name>/
+- Ref: State page docs/agent/state/per-assistant-memory-tasks-2026-12-17.md and README rows; let the Merge Train land it
+- Do not repeat: No bea or casey file written; dated state and findings pages, wire and ask entries untouched
+- Chat: docs/per-assistant-files-2026-12-17
 ### 2026-12-17 09:04 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
 
 - Did: Idle job 45 on fresh origin/main 5e4bc4da2, production keeper build assets/index-AxVyO8SZ.js (builtAt 2026-12-17T14:29:09.202Z, commit 5e4bc4da, dev false, base /, entry sha256 6856677d961a63b53e6d0f93387f32535b98e3970d65bd411a7f1ef386716afc, 378,402 B, precache 128 entries / 4407.78 KiB): Manual Offline Mode ON in Settings → Developer → Runtime & Sync (Status: Manual App Offline Mode; Manual App Offline Mode active — network actions held locally.; header pill Manual Offline — work saved here; localStorage pedigree_manual_offline_v1 true; navigator.onLine true); walked 24 action phases plus 4 s idle with server and browser request logs: after switch-on only reload at /settings/ made 3 server requests (GET /settings/, GET /build.json, GET /sw.js) and fresh new-tab initial load at / made 2 (GET /build.json, GET /sw.js), 5 post-switch server hits total; focus 5,600 ms, manual Check Release Manifest Now (Skipped update check because device is offline.), every keeper screen (Dashboard, Herd, Bench, Breeding, Pedigree, Memo, Tasks, Import/Export Hub, Settings, Development), animal save, breeding save, weight save, photo add, formal pedigree preview + Print, task save, Herd Records CSV export, full JSON backup, own-roster CSV import + merge, Settings workspace-name save and idle made 0 server requests; 157 non-baseline browser-visible events all same-origin, 0 external, 0 failed; done condition MET; 3 defects named with request and not fixed: OFFLINE-NAV-ORIGIN-FIRST-1 (GET /settings/ on reload; src/sw.ts respondToNavigation network-first), OFFLINE-BUILD-MANIFEST-1 (GET /build.json on every page load; detectStaleShell() route check and SW network-only /build.json route), OFFLINE-SW-SELF-UPDATE-1 (GET /sw.js on every page load; unguarded registerSW worker registration/self-update); switch is intended to stop the app's own update checks/guarded actions, not all network (its note names page opens and service-worker self-update; browser stays online; use airplane mode for total cutoff), and no request is accepted as background; headless Chrome for Testing 159.0.8154.6, 1280 × 900, loopback 43167, shared Ubuntu 24.04.5 host yoh4qov0c9; limits: headless desktop only, not phone/PWA/airplane mode, focus script-dispatched, Startup Recovery Guard keys cleared, other-screen reloads/first scan/first SW install/background timers/external links/cloud sync not tested, native print not verified, console/page errors not collected; wrote docs/agent/findings/OFFLINE_SWITCH_NETWORK_REQUESTS_2026-12-17.md, docs rows, IDLE_WORK job 45; no app code or copy changed; scratch removed.
@@ -49,6 +62,13 @@ marker, newest first.
 - Ref: Branch docs/staging-rename-2026-12-17-ae2d from fresh origin/main 259c2afb3; tracked plan workorder-after-tag-tidy now 9 open rows; verify:human-register PASS (64 rows), focused tests 16/16 PASS; audit:docs -- --check, verify:agent-doc-links, check:doc-claims, verify:plans, verify:remaining-work, verify:gates, preflight:lint, gen-preflight, tsc --noEmit, build and verify:bundle-budget PASS; landing through the Merge Train.
 - Do not repeat: Leave dated historical AskKim/Misc mentions as history unless a check fails; docs/agent/team/MISC_BRIDGE.md keeps its file name because no check requires a rename; the icon sprite sheet row is removed and must not be re-added; no live repo, app behaviour, gate, ceiling, budget or master prompt touched; nothing waits on another chat.
 - Chat: Buffy
+
+### 2026-12-17 08:55 CST — chats (chat: cf98bc5)
+
+- Did: F3 of workorder-test-signals-and-fixtures: AnimalEditorModal writes no animal row and holds no store, so its save is the onSave(draft, photos?) port call; the sale/offload test in animalEditor.deep.render.test.tsx now resolves a deferred onSave promise before reading the offload prompt and the cross-tab conflict test waits on the onSave port call and its rejected promise before reading the alert (test commit be9cb4f85); removing the await onSave call failed 14 tests at that port wait, restored passed 24 of 24 with no timeout raised.
+- Ref: Row F3 marked [DONE] and rewritten to the real signal; claim cf98bc5 released; branch wo/f3-animal-editor-save-port-signal lands through the Merge Train.
+- Do not repeat: No animal-row write exists on this component; no timeout, gate, budget, ceiling or known-red-tests file changed.
+- Chat: cf98bc5
 
 ### 2026-12-17 08:45 CST — chats (chat: c2188e4)
 

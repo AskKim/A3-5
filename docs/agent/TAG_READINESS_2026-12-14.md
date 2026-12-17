@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Tag readiness — one honest page on what the tag rests on
 
-**Last-Edited Timestamp:** 2026-12-16
+**Last-Edited Timestamp:** 2026-12-17
 
 ### Last checked against `main` — 2026-12-16
 
@@ -302,20 +302,28 @@ with the economics module (`e72752fe8`), like the other money fields.
 
 ### 3. What is not proven
 
-- **The Galaxy A16 short chain is done; the iPhone 15 checks are not in the repo.** On 2026-12-15
+- **The Galaxy A16 short chain is done; the rest of the iPhone 15 checks are not in the repo.** On 2026-12-15
   Kim ran the short chain on the Galaxy A16 and reported it fully done: open the app, add a sire and a
   dam, log a breeding, read Bred and Due on the calendar, add kits with both parents, check a kit's
   pedigree, close and reopen the app, and confirm it all survived. *Kim's word.* Separately, a
   different set of checks ran on the iPhone 15 on 2026-12-15 after the overnight patch made it stable.
   Kim gave one detail at 12:44 CST on 2026-12-15: the most recent iPhone 15 crash was a failed
   automatic backup, and that is now fixed. The rest of those checks were handed to Bea, so their
-  detail is Bea's record and is not in the repo yet, and no other iPhone 15 check is named here. One
-  fixed crash is not a proven data-loss pass on the iPhone 15. The four Storage Stress pass boxes in
-  [`PHONE_TEST_LIST.md`](./PHONE_TEST_LIST.md) stay unticked, because the short chain did not run that
-  list; build, state and time were not recorded. **The device bar in `V3_TAG.md` is therefore partly
-  met at most: the A16 short chain shows the chain's records survived close and reopen on that phone,
-  while the database failures and the iPhone 15 side are not proven in the repo. A desktop browser is
-  not a phone.** Both 2026-12-14 walks are desktop Chromium 159 on Linux.
+  detail is Bea's record and is not in the repo yet. One fixed crash alone was not a proven data-loss
+  pass on the iPhone 15; the data survival report below is the proof the page said was missing. The
+  four Storage Stress pass boxes in [`PHONE_TEST_LIST.md`](./PHONE_TEST_LIST.md) stay unticked, because
+  the short chain did not run that list; build, state and time were not recorded. **The device bar in
+  `V3_TAG.md` is therefore partly met at most: the A16 short chain shows the chain's records survived
+  close and reopen on that phone, and Kim's word records that data written on the installed iPhone
+  copy survives time, an update and a tab close, while the database failures and the rest of the
+  iPhone 15 detail (Bea's record) are not in the repo. A desktop browser is not a phone.** Both
+  2026-12-14 walks are desktop Chromium 159 on Linux.
+- **iPhone 15 data survival, Kim's word (relayed by Bea in the desk box, 2026-12-16 17:06 CST).** Her
+  test rabbits from the iPhone 15 walkthrough of 2026-12-15 were all still present and accounted for
+  on 2026-12-16, after time passed, after an app update and after closing the tab. This is the iPhone
+  data survival proof the page said was missing: data written on the installed iPhone copy survives
+  time, an update and a tab close. It does not tick the four Storage Stress boxes and does not close
+  the database failures.
 - **On the phones, only the herd CSV has been through a full export → re-upload → read-back
   loop.** On 2026-12-15 12:44 CST Kim said the full round trip — export a file, re-upload it, read
   it back — has only been done with the herd CSV; no other export or backup file has been through
@@ -405,7 +413,7 @@ with the economics module (`e72752fe8`), like the other money fields.
 - **The tag itself.** No agent creates or pushes a release tag, and no run may call the tag made.
 - **The live deploy.** `AskKim/Pedigree` is the live repo; its `release` branch serves the site and
   agents have no write rights there. Nothing on this page touches it.
-- **The device bar.** Whether to tag now, with the Galaxy A16 short chain done on 2026-12-15 and the iPhone 15 checks detailed only in Bea's record (not in the repo yet), is Kim's call, not an agent's.
+- **The device bar.** Whether to tag now, with the Galaxy A16 short chain done on 2026-12-15, Kim's iPhone 15 data survival report in the repo as her word, and the rest of the iPhone 15 checks detailed only in Bea's record (not in the repo yet), is Kim's call, not an agent's.
 - **Money (settled).** Kim answered on 2026-12-15 14:08 CST: `Stud / Service Fee` is "a component
   of the breeding itself, nothing to do with the litter". It sits on the Breeding screen and is
   hidden with the economics module (`e72752fe8`); the open money row is closed.
