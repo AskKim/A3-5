@@ -226,7 +226,7 @@ async function migrateOnceNow(): Promise<DatabaseMigrationOutcome> {
     logDiagnosticEvent({
       level: 'info',
       category: 'storage',
-      message: `Moved the local database to OPFS /${DATABASE_OPFS_NAMESPACE} (${oldBytes.byteLength} bytes, verified); the IndexedDB copy is kept, unread`,
+      message: `Moved local DB to OPFS /${DATABASE_OPFS_NAMESPACE} (${oldBytes.byteLength} bytes); IndexedDB copy kept`,
     });
     return 'copied';
   } catch (error) {
@@ -234,7 +234,7 @@ async function migrateOnceNow(): Promise<DatabaseMigrationOutcome> {
     logDiagnosticEvent({
       level: 'error',
       category: 'storage',
-      message: 'Moving the local database to OPFS /db failed; the IndexedDB copy is untouched',
+      message: 'Move to OPFS /db failed; IndexedDB copy untouched',
       error,
     });
     return 'failed';

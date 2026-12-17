@@ -12,6 +12,7 @@
 
 import { AlertTriangle, Home, RefreshCw, RotateCcw } from 'lucide-react';
 import React from 'react';
+import { withFreshReloadMarker } from './freshShellReload';
 import {
   type ShellBuildStatus,
   clearFreshReloadPending,
@@ -432,17 +433,39 @@ export function RouteLoadingFallback({ label }: { label: string }) {
   );
 }
 
+/** Fresh online reload when possible, plain reload offline or when replace is unavailable. */
+function reloadWindowFresh(): void {
+  if (typeof window === 'undefined' || !window.location) return;
+  const loc = window.location;
+  const online = !activeChunkReloadDefaults.isOnline || activeChunkReloadDefaults.isOnline();
+  try {
+    const href = typeof loc.href === 'string' ? loc.href : '';
+    const replace = loc.replace;
+    if (online && href && typeof replace === 'function') {
+      replace.call(loc, withFreshReloadMarker(href, Date.now()));
+      return;
+    }
+  } catch {
+    // Fall through to a plain reload when replace is unavailable or blocked.
+  }
+  if (typeof loc.reload === 'function') loc.reload();
+}
+
 /**
  * The one action a stale chunk offers: hand the reload to the app's updater, then reload, capped so a
  * slow update check can never leave the keeper on a notice with a dead button.
  */
 function applyUpdateThenReload(): void {
-  if (typeof window === 'undefined' || typeof window.location?.reload !== 'function') return;
+  if (
+    typeof window === 'undefined' ||
+    !window.location ||
+    (typeof window.location.reload !== 'function' &&
+      typeof window.location.replace !== 'function')
+  )
+    return;
   activeChunkReloadDefaults.onCleanSessionExit();
   const apply = activeChunkReloadDefaults.onApplyUpdate;
-  const reload = (): void => {
-    window.location.reload();
-  };
+  const reload = (): void => reloadWindowFresh();
   const cap = new Promise<void>((resolve) => {
     setTimeout(resolve, BEFORE_RELOAD_CAP_MS);
   });
@@ -594,7 +617,7 @@ export class RouteErrorBoundary extends React.Component<
             onClick={() => {
               if (looksLikeChunkFailure && typeof window !== 'undefined') {
                 activeChunkReloadDefaults.onCleanSessionExit();
-                window.location.reload();
+                reloadWindowFresh();
                 return;
               }
               this.setState((prev) => ({
@@ -625,7 +648,7 @@ export class RouteErrorBoundary extends React.Component<
             type="button"
             onClick={() => {
               activeChunkReloadDefaults.onCleanSessionExit();
-              window.location.reload();
+              reloadWindowFresh();
             }}
             className="min-h-[40px] px-4 py-2 rounded-xl border border-[var(--ui-border)] text-xs font-medium inline-flex items-center gap-1.5 hover:bg-[var(--ui-subtle)]"
           >

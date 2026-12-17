@@ -225,7 +225,7 @@ export async function idbSetAtomic(
     logDiagnosticEvent({
       level: 'info',
       category: 'storage',
-      message: 'Corrective action: IndexedDB write succeeded after QuotaExceededError cache purge.',
+      message: 'IndexedDB write succeeded after quota purge',
     });
   }
 }
