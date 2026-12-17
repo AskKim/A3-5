@@ -11,6 +11,8 @@ This is a read-only check of [`docs/agent/rules/START_AS_A_NEW_ASSISTANT.md`](..
 
 **Result: 6 breaks in the starter page and 1 stale cited rule page.** The line 114 row is the stale cited rule page; the other six rows are breaks in the starter page. Each row names the line and a one-sentence fix.
 
+**Follow-up (2026-12-17):** the six starter-page breaks and the stale `RECAP.md` rule are fixed in `96656ccb7`; the read above is kept as written.
+
 | Line | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
 | 84 | "Bea, Bo and Casey are Kim's senior coding team." | `docs/agent/team/README.md` § *The ladder* says Bea is senior, Bo has less time in the code base, and Casey is junior with the least; `START_FAST.md` names Bea's final authority and Casey's queue work. | Align the sentence with the ladder, or say "the three coding assistants" and leave rank to `team/README.md`. |
@@ -20,6 +22,16 @@ This is a read-only check of [`docs/agent/rules/START_AS_A_NEW_ASSISTANT.md`](..
 | 131 | "A claim is three commands. `npm run plans:claim -- claim` before you start, `touch` on every later run ..., and `release` when you finish." | Bare `npm run plans:claim -- claim` exits 1 with `[plans:claim] claim needs --plan <plan-name>, e.g. workorder-<topic>`; `docs/agent/rules/PLAN_LIFECYCLE.md` gives the full form `npm run plans:claim -- claim|touch|release --plan workorder-<topic> --mine <label>`. | Name the full command form with `--plan` and `--mine`, or point to `PLAN_LIFECYCLE.md`'s command line. |
 | 137, 139 | "Land with `npm run land`, one branch at a time" and "commit and land again". | `docs/agent/rules/LANDING.md` Part 2 says a cloud chat shell has no GitHub credentials, so `npm run land` cannot push its branch and the train never sees it: push the `queue-*` branch through the connected GitHub push and the train lands it. | Add the cloud-chat path (push the `queue-*` branch through the connected GitHub tool) or point to `LANDING.md`'s note. |
 | 141 | "Append with `npm run wire:append` or `npm run ask:append` in your own file", with only `--author chats --chat "<label>"` shown. | Bare `npm run wire:append` and `npm run ask:append` exit 1 with usage; `wire:append` needs `--author <author> "did" "claim" "waits"` and `ask:append` needs `--author <author> --question "…"` (or `--answer ...`). | Show the full forms or point to `WIRE_HOWTO.md` and `ASK.md`, which are already in the reading list. |
+
+**Fix status (2026-12-17).** All six starter-page breaks and the stale cited rule page are fixed in `96656ccb7`:
+
+- Line 84 — fixed in `96656ccb7` (the sentence now gives the ladder from `team/README.md`).
+- Lines 87-88 — fixed in `96656ccb7` (the second-round exception and `team/README.md` link added).
+- Line 114 — fixed in `96656ccb7` (`RECAP.md` and the three index rows now say nine sections and no tenth).
+- Line 126 — fixed in `96656ccb7` (the `docs/agent/` prefix is dropped).
+- Line 131 — fixed in `96656ccb7` (the full `plans:claim` form with `--plan` and `--mine`).
+- Lines 137, 139 — fixed in `96656ccb7` (line 137 adds the cloud-chat push path and `LANDING.md` Part 2 link; line 139's "land again" follows it).
+- Line 141 — fixed in `96656ccb7` (the full `wire:append` and `ask:append` forms, with the answer form in `ASK.md`).
 
 ### What matched
 
@@ -65,6 +77,6 @@ This is a read-only check of [`docs/agent/rules/START_AS_A_NEW_ASSISTANT.md`](..
 | 149 | numbers and hidden-boot allowlist | match |
 | 151 | stuck pointer | match |
 
-**Related stale text outside the starter page (not edited).** `docs/agent/rules/RECAP.md` lines 11-12 and 25-27 say seven sections and no eighth; `docs/agent/team/README.md` line 28, `docs/README.md` line 302 and `docs/agent/README.md` line 154 say seven sections; `docs/agent/team/RECAP_TEMPLATE.md` has nine sections and says nine. This is the mismatch tied to line 114.
+**Related stale text outside the starter page (fixed in `96656ccb7`).** `docs/agent/rules/RECAP.md` lines 11-12 and 25-27 said seven sections and no eighth; `docs/agent/team/README.md` line 28, `docs/README.md` line 304 and `docs/agent/README.md` line 154 said seven sections; `docs/agent/team/RECAP_TEMPLATE.md` has nine sections and says nine. All now say nine sections and no tenth. This is the mismatch tied to line 114.
 
-**Checks for this findings page.** `npm run audit:docs`, `npm run verify:agent-doc-links` and `git diff --check` run on this branch before landing; results are in the landing report. No starter-page edit, code, copy, `TAG_READINESS` or verdict changed.
+**Checks for this findings page.** `npm run audit:docs`, `npm run verify:agent-doc-links` and `git diff --check` run on this branch before landing; results are in the landing report. Follow-up checks on `96656ccb7`: `npm run audit:docs -- --check`, `npm run verify:agent-doc-links` and `git diff --check` passed. No code, copy, `TAG_READINESS` or verdict changed.
