@@ -18,7 +18,7 @@ use tauri_plugin_opener::OpenerExt;
 
 mod shell_naming;
 
-use shell_naming::next_print_window_label;
+use shell_naming::{next_print_window_label, safe_file_name, safe_storage_key};
 
 /// Static page in `dist/` that shows one document and calls the system print dialog.
 /// It never starts the app, so a print never opens the PWA or its storage a second time.
@@ -27,36 +27,6 @@ const PRINT_WINDOW_PAGE: &str = "desktop-print.html";
 /// Loopback OAuth redirect URI injected into the app as desktop configuration.
 /// The owner must register this exact URI on the existing Google OAuth client.
 const OAUTH_LOOPBACK_REDIRECT_URI: &str = "http://127.0.0.1:45871/oauth/callback";
-
-fn safe_file_name(filename: &str) -> String {
-    let base = Path::new(filename)
-        .file_name()
-        .and_then(|name| name.to_str())
-        .unwrap_or("export.bin");
-    let cleaned: String = base
-        .chars()
-        .filter(|ch| !matches!(ch, '/' | '\\' | '\0'))
-        .collect();
-    let trimmed = cleaned.trim();
-    if trimmed.is_empty() {
-        "export.bin".to_string()
-    } else {
-        trimmed.to_string()
-    }
-}
-
-fn safe_storage_key(key: &str) -> Result<String, String> {
-    if key.is_empty()
-        || key.len() > 200
-        || key.contains('/')
-        || key.contains('\\')
-        || key.contains("..")
-        || key.chars().any(|ch| ch.is_control())
-    {
-        return Err("Invalid storage key".to_string());
-    }
-    Ok(key.to_string())
-}
 
 fn storage_root(app: &AppHandle) -> Result<PathBuf, String> {
     app.path()
