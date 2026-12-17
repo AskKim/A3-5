@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 13:44 CST — chats (chat: freebuff/9b5a18a5b681d1a060568975)
+
+- Did: F8 of workorder-test-signals-and-fixtures on branch freebuff/9b5a18a5b681d1a060568975 from fresh origin/main 38f1616a6: the lazy-import premise is wrong for crashErrorBoundaryBundleFailure.render.test.tsx (no lazy import is mocked and no import rejects; Thrower and OneShotThrower crash the boundary by throwing); CrashErrorBoundary keeps its error state in hasError/error from getDerivedStateFromError and feedback from its ZIP export, share and text-log handlers fed by the diagnostics port buildSupportBundleZipOffThread and the file actions shareBinaryFileOrDownload and downloadTextFile; the seven async tests now hold a boundary ref and wait on state.feedback or state.hasError before reading the same screen text assertions (test commit b8b991827); red-first with the feedback state writes removed and the recovery hasError reset inverted failed all 7 at the boundary-state wait with assertion errors, not timeouts, restored passed 10 of 10 in 671 ms with the default 1 s timeout and none raised.
+- Ref: Row F8 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f8-crash-boundary-state-signal-2026-12-17.md with README rows; claim c9b5a18 released; branch lands through the Merge Train.
+- Do not repeat: No lazy import or rejected import exists in this test; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: freebuff/9b5a18a5b681d1a060568975
+
 ### 2026-12-17 13:02 CST — chats (chat: freebuff/2f11badf946d94193863bbd0)
 
 - Did: Fixed the hidden cloud-sync retrigger: useSyncActions now calls scheduleBackgroundCloudSync on the browser online event and on Manual Offline Mode turning off, gated by getEffectiveOnlineStatus, with red-first tests in syncOrchestration.test.tsx (41/41 with syncActionsResiduals), keeper build (base `/`) boot stays 1213 KiB; updated findings and state pages and added state/queue-retrigger-on-online-2026-12-17.md with README rows.
