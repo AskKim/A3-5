@@ -38,6 +38,27 @@ describe('a browser with no IndexedDB', () => {
   });
 });
 
+describe('an open request that fails without an error object', () => {
+  it('uses the plain open failure message instead of rejecting with nothing', async () => {
+    vi.stubGlobal('indexedDB', {
+      open: () => {
+        const req = {
+          onupgradeneeded: null as (() => void) | null,
+          onblocked: null as (() => void) | null,
+          onsuccess: null as (() => void) | null,
+          onerror: null as (() => void) | null,
+          result: undefined as IDBDatabase | undefined,
+          error: null as Error | null,
+        };
+        queueMicrotask(() => req.onerror?.());
+        return req;
+      },
+    });
+
+    await expect(idbGet('anything')).rejects.toThrow(/IndexedDB open failed/);
+  });
+});
+
 describe('the stale app-file purge', () => {
   it('counts the caches it clears and the workers it unregisters', async () => {
     vi.stubGlobal('indexedDB', undefined);
