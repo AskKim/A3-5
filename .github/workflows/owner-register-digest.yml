@@ -1,0 +1,61 @@
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Runs every day on the newest `main`: runs `npm run verify:human-register`
+#   and `npm run owner:queue`, lists every open row waiting on Kim split into hard and soft with
+#   a one-line ask, and flags any row whose evidence path or anchor text no longer matches the
+#   tree or whose tracked plan has closed. It writes the digest to one rolling GitHub issue
+#   labelled `owner-register-digest`, and a clean run still updates the same issue with a short
+#   clean result. It never edits the register or any repository file, never pushes to `main` and
+#   never opens a pull request. Closing or rewriting a row is Kim's or Bo's call.
+# PART 2 — FOR AI / DEVELOPERS: Scheduled caller for `scripts/owner-register-digest.ts`. Uses only
+#   the default `GITHUB_TOKEN` (`GH_TOKEN`), with `contents: read` for the checkout and
+#   `issues: write` for the rolling issue. Why 09:27 UTC: after Nightly Upkeep at 09:17 UTC and
+#   before Doc Index Check at 09:53 UTC, off the hour, and clear of the Sunday 02:23 weekly sweep,
+#   the 02:00 Sunday repo-ops and the 6-hour cleanup at `17 */6 * * *`. A check failure is reported
+#   in the issue, never made red on `main`.
+
+name: Owner Register Digest
+
+on:
+  schedule:
+    - cron: "27 9 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: owner-register-digest
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  owner-register-digest:
+    name: Owner register liveness digest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout newest main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Run owner register digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: npx tsx scripts/owner-register-digest.ts

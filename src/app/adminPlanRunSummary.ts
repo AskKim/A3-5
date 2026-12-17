@@ -167,7 +167,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Every test that waits on visible text after a write waits on the signal that write produces, and every test data set can be exported and re-importe…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 27,
+    openSteps: 26,
     claimedBy: null,
     claimState: "free",
   },
