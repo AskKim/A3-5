@@ -204,6 +204,14 @@ describe('manual offline mode and connectivity snapshot', () => {
     expect(snap.isEffectivelyOnline).toBe(false);
   });
 
+  it('NETWORK-GAIN-LOSS-1: clears the active manual-offline notice when the switch turns off without a probe', () => {
+    setManualOfflineMode(true);
+    expect(getConnectivitySnapshot().probeDetail).toContain('Manual App Offline Mode active');
+    setManualOfflineMode(false);
+    expect(getConnectivitySnapshot().probeDetail).toBe('');
+    expect(getConnectivitySnapshot().probeStatus).toBe('idle');
+  });
+
   it('clears an unreachable probe state when offline mode is turned back off', async () => {
     const fetchImpl = vi.fn(async () => {
       throw new Error('network down');

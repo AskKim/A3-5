@@ -83,13 +83,15 @@ async function runTesseractWorkerWithTimeout(
   canvas: HTMLCanvasElement,
   onProgress?: (stageLabel: string, progressPct?: number) => void
 ): Promise<{ text: string; confidence: number }> {
-  const { createWorker } = await import('tesseract.js');
-  let worker: Awaited<ReturnType<typeof createWorker>> | null = null;
+  let worker: { terminate: () => Promise<unknown> } | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
 
   const workPromise = (async () => {
     onProgress?.('Loading local OCR recognizer...', 20);
-    worker = await createWorker('eng', 1, {
+    // NETWORK-GAIN-LOSS-1: load the OCR chunk inside the timed race, so a flaky signal cannot
+    // hang the scan before the 18 s timeout even starts.
+    const { createWorker } = await import('tesseract.js');
+    const createdWorker = await createWorker('eng', 1, {
       // Same-origin worker/core/data: tesseract's jsDelivr defaults are never used.
       ...OCR_ENGINE_PATHS,
       logger: (msg) => {
@@ -98,7 +100,8 @@ async function runTesseractWorkerWithTimeout(
         }
       },
     });
-    const res = await worker.recognize(canvas);
+    worker = createdWorker;
+    const res = await createdWorker.recognize(canvas);
     return {
       text: typeof res.data?.text === 'string' ? res.data.text : '',
       confidence:

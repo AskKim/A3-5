@@ -8,7 +8,7 @@
  * words and the cached 7-day strip stays on screen instead of vanishing.
  */
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BreedingCalendarPanel } from '../BreedingCalendarPanel';
 import type { WorkspaceSnapshot, WorkspaceSettings } from '../../domain/models';
@@ -120,6 +120,22 @@ describe('BreedingCalendarPanel weather drawer', () => {
     } finally {
       Object.defineProperty(window.navigator, 'onLine', { configurable: true, get: () => true });
     }
+  });
+
+  it('shows a Retry button when a forecast timeout leaves the Refresh retry available (NETWORK-GAIN-LOSS-1-G)', async () => {
+    const abort = new Error('aborted');
+    abort.name = 'AbortError';
+    const fetchMock = vi.fn(async () => Promise.reject(abort));
+    vi.stubGlobal('fetch', fetchMock);
+
+    renderPanel();
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+
+    await screen.findByText('Weather forecast request timed out after 6 seconds.');
+    const retry = screen.getByRole('button', { name: 'Retry' });
+    await waitFor(() => expect((retry as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(retry);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
   });
 
   it('explains a failed refresh in plain words and keeps the cached days visible', async () => {
