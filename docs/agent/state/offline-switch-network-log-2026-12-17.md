@@ -70,7 +70,7 @@ All other browser-log requests while the switch was on were answered by the serv
 
 ### Next job revealed
 
-Gate `detectStaleShell()`'s `/build.json` fetch on Manual Offline Mode (`OFFLINE-NET-2`, the hidden call not named in the notice), and decide whether the service worker navigation fetch (`OFFLINE-NET-1`) should respect the switch. No fix in this job; job 47 remains open.
+Gate `detectStaleShell()`'s `/build.json` fetch on Manual Offline Mode (`OFFLINE-NET-2`, the hidden call not named in the notice), and decide whether the service worker navigation fetch (`OFFLINE-NET-1`) should respect the switch. No fix in this job; job 48 remains open.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
