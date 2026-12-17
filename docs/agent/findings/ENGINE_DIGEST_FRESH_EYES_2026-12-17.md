@@ -25,6 +25,23 @@ docs only. No code or copy changed.
 | 18 | "**Verify:** `npm run verify` (each half names the half it did not run) plus `npm run build`; a settled choice is a `soft`/`rule`/`gated` row in `docs/decisions/decisions.json`." | `AGENTS.md:106-108` sets a two-tier verify rule. The inner loop for every routine commit or Work Order step runs `npm run verify:fast` (`tsc --noEmit`, `vitest run --changed --passWithNoTests`, and `npm run verify:gates`) plus `npm run build`; `npm run verify:build` runs when imports change, and a Markdown-only change needs only `npm run verify:gates`. The outer gate full `npm run verify:coverage` runs on GitHub Actions and locally only at explicit milestone sign-off; `npm run verify` chains both halves, each names the half it did not run. `package.json:55,58,66,118` matches those scripts. The master prompt line 43 still carries the older `npm run verify` plus `npm run build` shorthand, so the digest copies stale wording instead of the canonical `AGENTS.md` rule. | Say routine work runs `npm run verify:fast` plus `npm run build` (`npm run verify:gates` for docs-only changes), and `npm run verify` chains both halves, each naming the half it did not run. |
 | 20 | "tags (`git tag`, **Run workflow**) are owner-only." | `AGENTS.md:175` says releases and tags are the owner's own procedures: never `git tag`, `git push --tags` or press **Release PWA & Android Bundle → Run workflow**. `prompts/master_system_prompt.md:35` says never create or push a release tag (`git tag`, `git push --tags`) and never dispatch a release workflow (`release.yml`, `build-android-apk.yml`). `docs/agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md:107-112` says the same and names the release workflow button in full. The digest turns releases into tags and omits `git push --tags` and release-workflow dispatch. | Say releases and tags are owner-only: never `git tag`, `git push --tags`, dispatch a release workflow, or press **Release PWA & Android Bundle → Run workflow**. |
 
+### Fix status — 2026-12-17
+
+All 3 breaks are fixed in commit `2ff1f45ce` (`docs(rules): fix ENGINE_DIGEST fresh-eyes breaks`).
+The page is hand-written, not generated: `scripts/regen-agent-config.ts` reads it and embeds it in
+the six digest primers, and `npm run verify:agent-config` checks its 2,500 B budget with a 200 B
+reserve. The proposed wording did not fit that reserve, so the fix pass compressed wording across
+the page to 2,300 B (200 B headroom), kept 22 lines / 17 non-blank and the pinned claim and
+external-text bullets, and refreshed the generated primers and size tables with
+`npm run regen:agent-config -- --write`. Each break was re-checked against fresh `origin/main`
+`0a92c46f6` right before the edit; the cited rule files were unchanged from the read tip.
+
+| Break | Status | Fix commit | Fix applied |
+| --- | --- | --- | --- |
+| 17 boot lock | Fixed | `2ff1f45ce` | Safety now says never alter `src/main.tsx`/`src/App.tsx`/`index.html` under `BOOT_ENTRY_LOCK_CHECKSUMS` unless explicitly requested and safe. |
+| 18 verify command | Fixed | `2ff1f45ce` | Verify now says routine work runs `npm run verify:fast` plus `npm run build`, docs-only runs `npm run verify:gates`, and `npm run verify` chains both, each naming the half it did not run. |
+| 20 releases and tags | Fixed | `2ff1f45ce` | Live hosting now says releases and tags are owner-only: never `git tag`, `git push --tags`, dispatch a release workflow, or press **Release PWA & Android Bundle → Run workflow**. |
+
 ### What matched
 
 - Shape and history: SPDX header on lines 1-2, title on line 4, PART 1 heading on line 6 and
