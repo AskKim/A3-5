@@ -52,7 +52,7 @@ Four real outbound requests (defects, no fixes in this job):
 - `OFFLINE-NET-1` — `GET /settings/` (origin 200) on page open/reload; service worker `respondToNavigation` network-first (`src/sw.ts`); keeper can hit it.
 - `OFFLINE-NET-2` — `GET /build.json` (origin 200) on first route render after page open (Settings 14:28:51, Home 14:33:41); `detectStaleShell()` in `src/utils/staleShell.ts` has no manual-offline gate and the service worker passes `/build.json` to origin; keeper can hit it; not named in the five-path notice.
 - `OFFLINE-NET-3` — `GET /sw.js` (origin 304) browser service-worker update checks at 14:28:52, 14:30:50, 14:33:43; keeper can hit it; named in the notice.
-- `OFFLINE-NET-4` — `GET https://github.com/AskKim/Pedigree/releases` from Settings → About → `Project releases and app updates`; `window.open`/bridge in `AboutModal.tsx`; keeper can hit it by deliberate click; named in the notice.
+- `OFFLINE-NET-4` — `GET https://github.com/AskKim/Pedigree/releases` from Settings → About → `Project releases and app updates`; `window.open`/bridge in `AboutModal.tsx`; keeper can hit it by deliberate click; named in the notice. **Not a fault (checked 2026-12-17):** user-clicked outside link only, no app fetch; outcome in [`offline-net-4-2026-12-17.md`](./offline-net-4-2026-12-17.md).
 
 All other browser-log requests while the switch was on were answered by the service worker from local cache (`fromServiceWorker: true`, in workbox precache or `on-demand-chunks`) and did not appear in the origin access log. `/status.json` and `/version.json` checks hit the origin only before the switch was turned on.
 
