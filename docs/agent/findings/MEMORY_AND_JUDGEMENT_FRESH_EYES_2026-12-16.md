@@ -7,9 +7,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-This is a read-only check of [`docs/agent/rules/MEMORY_AND_JUDGEMENT.md`](../rules/MEMORY_AND_JUDGEMENT.md) on fresh `origin/main` `298489ced`. All 45 lines (33 non-blank) were read word for word, and each path, rule and claim was checked against the tree, the memory jogger, and `AskKim/buffy` `agent/TOKEN_FREE_WORK.md`. The rule page was not edited; no code, copy, `TAG_READINESS` or verdict changed.
+This is a read-only check of [`docs/agent/rules/MEMORY_AND_JUDGEMENT.md`](../rules/MEMORY_AND_JUDGEMENT.md) on fresh `origin/main` `298489ced`. All 45 lines (33 non-blank) were read word for word, and each path, rule and claim was checked against the tree, the memory jogger, and `AskKim/buffy` `agent/TOKEN_FREE_WORK.md`. The read made no rule page edit; the follow-up wording fixes landed in `701dbe67d`, with row 5 (line 25) skipped as rulings work. No code, copy, `TAG_READINESS` or verdict changed.
 
-**Result: 8 breaks in the rule page.** The page has no Markdown links or backticked paths, so no link is broken; the only location reference is line 21's "team folder's state page", which is stale. The page was last edited 2026-12-13, before the 2026-12-16 memory rules.
+**Result: 8 breaks in the rule page.** Seven are wording fixes applied in `701dbe67d`; line 25 is skipped as rulings work. The page has no Markdown links or backticked paths, so no link is broken; the only location reference is line 21's "team folder's state page", which was stale. The page was last edited 2026-12-13, before the 2026-12-16 memory rules.
 
 | Line | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
@@ -21,6 +21,17 @@ This is a read-only check of [`docs/agent/rules/MEMORY_AND_JUDGEMENT.md`](../rul
 | 28 | "The command that produces a number, rather than the number." | Current rules require a quoted number to carry its command and base: `START_AS_A_NEW_ASSISTANT.md:142` ("A number is quoted with the command and the base that produced it. Say both, and name the build.") and `MEASURING.md:15` ("Every number we quote has exactly one command, one base, one direction and one file it lands in."); findings and state pages store dated numbers with both. | Change it to "Keep the command and base with the number; never keep a number without them." |
 | 39 | "Date the page and name the commit it was true at." | Rules pages (including this one) carry only `**Last-Edited Timestamp:**` and no commit; findings and state pages name a base commit (for example `START_PAGE_FRESH_EYES_2026-12-16.md` and `DOC_REACHABILITY_2026-12-16.md`). | Say "Date the page, and name the base commit on findings and state pages; rules pages carry `Last-Edited Timestamp`." |
 | 40 | "Supersede, never silently rewrite. A wrong page that is marked superseded teaches more than a deleted page." | `docs/agent/README.md:26-28` says "`state/` pages are rewritten as the work moves. `reports/` pages are never rewritten; a newer report is a new page."; current rules pages are edited in place (for example `START_AS_A_NEW_ASSISTANT.md` and `MEMORY_JOGGER.md` were updated on 2026-12-16), and `STATE_OF_PLAY.md` says any line that can go stale carries its own date. | Limit it to wrong durable pages and decisions: "Supersede a wrong durable page or decision; rewrite dated state pages in place and add a new report rather than editing an old one." |
+
+**Fix status (2026-12-16, commit `701dbe67d`).**
+
+- **Line 12 — fixed in `701dbe67d`:** the test applies to the record; working memory (`AskKim/Misc` scratch pads, recovery logs, the chat box, staging notes) is allowed and is not the record.
+- **Line 19 — fixed in `701dbe67d`:** added the one-line `docs/agent/MEMORY_JOGGER.md` pointer where every assistant reads on every poll.
+- **Line 21 — fixed in `701dbe67d`:** state pages live under `docs/agent/state/`; scratch pads live at `AskKim/Misc` `todo/<assistant>.md`.
+- **Line 22 — fixed in `701dbe67d`:** decisions keep the reason (`why`) and the date; the schema has no person field.
+- **Line 25 (row 5) — skipped in `701dbe67d`:** the 8 of 12 rulings without an enforcement pointer are rulings work, not a wording fix.
+- **Line 28 — fixed in `701dbe67d`:** every quoted number has its command and base beside it, never the number alone.
+- **Line 39 — fixed in `701dbe67d`:** rules pages carry `Last-Edited Timestamp`; findings and state pages name a base commit.
+- **Line 40 — fixed in `701dbe67d`:** supersede does not mean never rewrite; state pages are rewritten as work moves, reports are never rewritten, and rules pages are edited in place (`docs/agent/README.md`).
 
 ### What matched
 
@@ -40,9 +51,9 @@ This is a read-only check of [`docs/agent/rules/MEMORY_AND_JUDGEMENT.md`](../rul
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Base:** fresh `origin/main` `298489ced97c42e8cd9eeaf94871ef7de923b162` (`298489ced`), fetched 2026-12-16 from `AskKim/A3-5`. The rule page is unchanged from `baad0edbd` (2026-12-13) through `298489ced`; the memory jogger was updated on 2026-12-16 in `697a34fdd` and `298489ced`.
+**Base:** fresh `origin/main` `298489ced97c42e8cd9eeaf94871ef7de923b162` (`298489ced`), fetched 2026-12-16 from `AskKim/A3-5`. The rule page is unchanged from `baad0edbd` (2026-12-13) through `298489ced`; the memory jogger was updated on 2026-12-16 in `697a34fdd` and `298489ced`. **Follow-up (2026-12-16):** wording fixes applied in `701dbe67d`; line 25 skipped as rulings work.
 
-**Method:** read all 45 lines of `docs/agent/rules/MEMORY_AND_JUDGEMENT.md`; checked every path, link, command and rule against the tree, `docs/agent/MEMORY_JOGGER.md`, `AskKim/buffy` `agent/TOKEN_FREE_WORK.md`, `docs/agent/README.md`, `docs/agent/rules/START_AS_A_NEW_ASSISTANT.md`, `docs/agent/rules/MEASURING.md`, `docs/agent/team/DECISIONS.md`, `docs/agent/team/RULINGS_2026-12-13.md`, `docs/decisions/decisions.json`, `scripts/verify-decisions.ts`, `docs/agent/team/STATE_OF_PLAY.md`, `docs/agent/team/MISC_BRIDGE.md` and `docs/agent/rules/OFF_HOURS.md`. Read-only on the rule page; docs only; no code, test, copy, gate, decision row or verdict changed.
+**Method:** read all 45 lines of `docs/agent/rules/MEMORY_AND_JUDGEMENT.md`; checked every path, link, command and rule against the tree, `docs/agent/MEMORY_JOGGER.md`, `AskKim/buffy` `agent/TOKEN_FREE_WORK.md`, `docs/agent/README.md`, `docs/agent/rules/START_AS_A_NEW_ASSISTANT.md`, `docs/agent/rules/MEASURING.md`, `docs/agent/team/DECISIONS.md`, `docs/agent/team/RULINGS_2026-12-13.md`, `docs/decisions/decisions.json`, `scripts/verify-decisions.ts`, `docs/agent/team/STATE_OF_PLAY.md`, `docs/agent/team/MISC_BRIDGE.md` and `docs/agent/rules/OFF_HOURS.md`. Read-only during the check; the follow-up wording edits landed in `701dbe67d`; docs only; no code, test, copy, gate, decision row or verdict changed.
 
 **Line-by-line coverage.**
 
@@ -67,4 +78,4 @@ This is a read-only check of [`docs/agent/rules/MEMORY_AND_JUDGEMENT.md`](../rul
 7. **Line 39 — rules pages do not name a commit.** This page and other rules pages carry `**Last-Edited Timestamp:**` only; findings and state pages name a base commit. The instruction needs to say which page type does which.
 8. **Line 40 — state pages are rewritten and reports are new pages.** `docs/agent/README.md:26-28` says `state/` pages are rewritten as the work moves and `reports/` pages are never rewritten; current rules pages are edited in place. "Supersede, never silently rewrite" is too broad.
 
-**Checks.** `npm run audit:docs -- --check` PASS; `npm run verify:agent-doc-links` PASS; `git diff --check` clean. No rule page edit; no code, copy, `TAG_READINESS` or verdict change.
+**Checks.** `npm run audit:docs -- --check` PASS; `npm run verify:agent-doc-links` PASS; `git diff --check` clean. Follow-up after `701dbe67d` and this status update: the same three checks pass. The read made no rule page edit; the follow-up wording fixes landed in `701dbe67d`; no code, copy, `TAG_READINESS` or verdict change.

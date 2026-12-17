@@ -11,11 +11,19 @@ This is a read-only check of [`docs/agent/rules/HOUSEKEEPING.md`](../rules/HOUSE
 
 **Result: 3 breaks in the rule page.** Every named path exists and the landing-tree and failed-branch cleanup checks work as described. The breaks are one missing owner row, one claim-release command that fails as written, and one gate rule whose condition is backwards.
 
+**Follow-up (2026-12-17):** all three breaks are fixed in `351898bbc`; the read above is kept as written.
+
 | Line | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
 | 29-30, 63-64 | "and that owner row first" / "and its owner row comes first" | No owner row for DB-TIDY-1 exists in `src/domain/humanAttentionRegister.ts`. The only Tidy row there is `settings-about-and-branches` ("Tidy the home repository’s public face"), which is about the home repo's About box and stale staging branches, not the keeper's cleanup step. The plan row exists at `docs/plans/workorder-after-tag-tidy.yaml:20` and says "Tidy button beside the Backup button on the same screen". | Drop "and that owner row first" / "and its owner row comes first", or add the DB-TIDY-1 owner row to `src/domain/humanAttentionRegister.ts`. |
 | 51-52 | "release a claim with `npm run plans:claim -- release` per `PLAN_LIFECYCLE.md`" | The bare command fails: `[plans:claim] release needs --plan <plan-name>, e.g. workorder-<topic>` (exit 1). `docs/agent/rules/PLAN_LIFECYCLE.md:20-21` gives the full form `npm run plans:claim -- claim\|touch\|release\|reconcile --plan workorder-<topic> --mine <label>`. | Show the full form with `--plan` and `--mine`, or point to `PLAN_LIFECYCLE.md`'s command line. |
 | 68 | "add a new gate only when an existing check already covers it" | Backwards: if an existing check already covers it, a new gate is redundant. A new gate is needed when no existing check covers it. | Change to "add a new gate only when no existing check covers it" (or "when an existing check does not cover it"). |
+
+**Fix status (2026-12-17).** All three breaks are fixed in `351898bbc`:
+
+- Lines 29-30, 63-64 — fixed in `351898bbc`: the Tidy word-use rule now points at the plan row and Tidy button wording in `docs/plans/workorder-after-tag-tidy.yaml` and the real home-repo register row `settings-about-and-branches` in `src/domain/humanAttentionRegister.ts`; no register row was added.
+- Lines 51-52 — fixed in `351898bbc`: the claim-release command now shows `npm run plans:claim -- release --plan workorder-<topic> --mine <label>`.
+- Line 68 — fixed in `351898bbc`: the new-gate rule now says a new gate is added only when no existing check covers the case.
 
 ### What matched
 
@@ -70,4 +78,4 @@ This is a read-only check of [`docs/agent/rules/HOUSEKEEPING.md`](../rules/HOUSE
 2. **Lines 51-52 — the bare claim-release command fails.** `npm run plans:claim -- release` exits 1 with `[plans:claim] release needs --plan <plan-name>, e.g. workorder-<topic>`. `docs/agent/rules/PLAN_LIFECYCLE.md:20-21` gives the full form `npm run plans:claim -- claim|touch|release|reconcile --plan workorder-<topic> --mine <label>`. Show the full form with `--plan` and `--mine`, or point to `PLAN_LIFECYCLE.md`'s command line.
 3. **Line 68 — the new-gate condition is backwards.** "Add a new gate only when an existing check already covers it" would add a redundant gate when a check already exists. The rule should say "add a new gate only when no existing check covers it" (or "when an existing check does not cover it").
 
-**Checks.** `npm run audit:docs -- --check` PASS (4579 files, 70 READMEs, 0 findings); `npm run verify:agent-doc-links` PASS (3169 links, 459 files, 216 fragments); `git diff --check` clean. No rule page edit; docs only; no code, copy, gate, decision row or verdict changed.
+**Checks.** `npm run audit:docs -- --check` PASS (4579 files, 70 READMEs, 0 findings); `npm run verify:agent-doc-links` PASS (3169 links, 459 files, 216 fragments); `git diff --check` clean. Follow-up checks on `351898bbc`: `npm run audit:docs -- --check` PASS (4579 files, 70 READMEs, 0 findings); `npm run verify:agent-doc-links` PASS (3168 links, 459 files, 216 fragments); `git diff --check` clean. Rule page edited only for the three named fixes; docs only; no code, copy, gate, decision row or verdict changed.
