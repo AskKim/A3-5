@@ -109,6 +109,10 @@ export function CloudAppFolderSyncPanel({
     e.preventDefault();
     if (!onStartPkce) return;
     setLocalError(null);
+    if (!connectivity.isEffectivelyOnline) {
+      setLocalError('No connection. Reconnect, then press Connect to try again.');
+      return;
+    }
     try {
       await onStartPkce(settings.provider, pkceClientId);
     } catch (err) {

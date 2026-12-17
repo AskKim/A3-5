@@ -228,6 +228,16 @@ function renderFeed(
   return { ...spies, ...utils };
 }
 
+function deferAnswer<T>() {
+  let resolve!: (value: T | PromiseLike<T>) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((nextResolve, nextReject) => {
+    resolve = nextResolve;
+    reject = nextReject;
+  });
+  return { promise, resolve, reject };
+}
+
 const openNewBatchEditor = () => {
   fireEvent.click(screen.getByRole('button', { name: /Log Feed Purchase \/ Scan Tag/ }));
   return screen.getByRole('dialog');
@@ -277,6 +287,8 @@ describe('FeedLedgerScreen tag-photo OCR', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Hide raw OCR text' }));
     expect(screen.queryByText(CAPTURE.rawText)).toBeNull();
 
+    const saveAnswer = deferAnswer<boolean>();
+    spies.onSaveFeedBatch.mockReturnValueOnce(saveAnswer.promise);
     fireEvent.click(screen.getByRole('button', { name: 'Add Feed Batch' }));
 
     await waitFor(() => expect(spies.onSaveFeedBatch).toHaveBeenCalledTimes(1));
@@ -298,6 +310,12 @@ describe('FeedLedgerScreen tag-photo OCR', () => {
         ocrConfidence: 92,
       })
     );
+    // The save port's resolved promise is the write signal; the dialog closes only after it settles.
+    const savePortAnswer = spies.onSaveFeedBatch.mock.results[0]?.value;
+    expect(savePortAnswer).toBe(saveAnswer.promise);
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    saveAnswer.resolve(true);
+    await expect(savePortAnswer).resolves.toBe(true);
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
@@ -480,14 +498,8 @@ describe('FeedLedgerScreen purge policy', () => {
   });
 
   it('moves the window to 30 days and keeps Purging on screen until the run settles', async () => {
-    let settle: (value: { purgedCount: number; reclaimedBytes: number }) => void = () => {};
-    const purge = vi.fn(
-      () =>
-        new Promise<{ purgedCount: number; reclaimedBytes: number }>((resolve) => {
-          settle = resolve;
-        })
-    );
-    const spies = renderFeed({ purge });
+    const purgeAnswer = deferAnswer<{ purgedCount: number; reclaimedBytes: number }>();
+    const spies = renderFeed({ purge: () => purgeAnswer.promise });
     openBiosecurity();
 
     fireEvent.click(screen.getByRole('radio', { name: /30 Days/ }));
@@ -497,10 +509,16 @@ describe('FeedLedgerScreen purge policy', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: /Purge Eligible Tag Photos Now/ }));
+    await waitFor(() =>
+      expect(spies.onRunBiosecurityPurge).toHaveBeenCalledWith({ windowDays: 60 })
+    );
+    // The purge port's resolved promise is the write signal; the button label changes after it.
+    const purgePortAnswer = spies.onRunBiosecurityPurge.mock.results[0]?.value;
+    expect(purgePortAnswer).toBe(purgeAnswer.promise);
     await waitFor(() => expect(screen.getByText('Purging...')).toBeTruthy());
-    expect(spies.onRunBiosecurityPurge).toHaveBeenCalledWith({ windowDays: 60 });
 
-    settle({ purgedCount: 1, reclaimedBytes: 2048 });
+    purgeAnswer.resolve({ purgedCount: 1, reclaimedBytes: 2048 });
+    await expect(purgePortAnswer).resolves.toEqual({ purgedCount: 1, reclaimedBytes: 2048 });
     await waitFor(() =>
       expect(screen.getByRole('button', { name: /Purge Eligible Tag Photos Now/ })).toBeTruthy()
     );
