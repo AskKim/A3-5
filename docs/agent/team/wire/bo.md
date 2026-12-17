@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-17 04:50 CST — bo
+
+- Did: Restored lesson 10, The power to look is mine, and a read is not chat work, from branch freebuff/b6331b9bc16907b3592bbfae commit 7730ac0ee between lessons 9 and 11 in docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md; set the log's PART 1 count to eleven lessons (numbered 1–11) and updated the docs/README.md row for the log to say eleven in all; added state page docs/agent/state/lesson-10-restored-2026-12-17.md; confirmed merged branch docs-move-batch-3-2026-12-17 tip f8c9e7541 is an ancestor of origin/main through c34fe149a and deleted it on origin
+- Ref: Branch docs/lesson-10-log-2026-12-17 from fresh origin/main 09ca3bd2d; lessons 1–9 and 11 unchanged; no prompt, scorecard, deploy file, budget, ceiling, keep-off file, app code or AskKim/Pedigree path changed
+- Do not repeat: Do not copy the older 2026-12-16 bo wire entry and do not edit dated findings, wire entries or state records; no failed-* branch touched; landing waits on the Merge Train
+
 ### 2026-12-17 04:05 CST — bo
 
 - Did: docs: docs-move batch 3 moved docs/archive/README.md and 23 archived pages from AskKim/A3-5 to AskKim/buffy archive/ in buffy commit d88d2cd38, deleted the A3-5 copies, rewired every pointer, added the moved-map rows and this state page
