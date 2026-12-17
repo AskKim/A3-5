@@ -2,9 +2,10 @@
 
 ## PART 1 — FOR HUMANS
 
-**Base:** `origin/main` `49afd1f08` on 2026-12-17. **Defect:** Deploy to GitHub Pages run
-`49982255876`, job `154066030206` ("build"), failed at `verify:chunks` on the dev preview build
-(base `/A3-5/`): boot closure was 1218 KiB against the 1217 KiB budget.
+**Base:** `origin/main` `49afd1f08` on 2026-12-17; merged with `origin/main` `55d0b5f6e` before
+landing. **Defect:** Deploy to GitHub Pages run `49982255876`, job `154066030206` ("build"),
+failed at `verify:chunks` on the dev preview build (base `/A3-5/`): boot closure was 1218 KiB
+against the 1217 KiB budget.
 
 **Why it failed on Deploy but passed locally.** The unmodified tree without
 `VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID` measured boot `1,246,189 B = 1216.981 KiB` (reported as
@@ -21,7 +22,9 @@ were replaced with icons the rest of the app already loads (`Circle`, `AlertTria
 No allowance, ceiling or budget number was raised. `vendor-icons` fell from `43,873 B` to
 `40,990 B` (−2,883 B), and the entry chunk fell 1 B; the same deploy-like build measured boot
 `1,243,377 B = 1214.235 KiB` (reported as 1215 KiB), **2,831 B under the unchanged 1,246,208 B
-ceiling**.
+ceiling**. On the merged tree with `origin/main` `55d0b5f6e` the same deploy-like build measured
+`1,243,385 B = 1214.243 KiB` (reported as 1215 KiB), **2,823 B under** the unchanged ceiling (+8 B
+from main's `useKeyboardInset` fix).
 
 **Before and after on the dev preview build** (base `/A3-5/`, `GITHUB_REPOSITORY` and
 `DEV_PAGES_REPO` set, `VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID` set to the 72-character test ID):
@@ -29,8 +32,8 @@ ceiling**.
 | Measure | Before | After |
 | --- | --- | --- |
 | `verify:chunks` boot line | 25 chunks / 1218 KiB | 25 chunks / 1215 KiB |
-| Boot closure bytes | 1,246,261 B (1217.052 KiB) | 1,243,377 B (1214.235 KiB) |
-| Ceiling / headroom | 1,246,208 B / 53 B over | 1,246,208 B / 2,831 B under |
+| Boot closure bytes | 1,246,261 B (1217.052 KiB) | 1,243,385 B (1214.243 KiB, merged tree) |
+| Ceiling / headroom | 1,246,208 B / 53 B over | 1,246,208 B / 2,823 B under |
 | `vendor-icons` | 43,873 B | 40,990 B |
 | Entry chunk | 379,436 B | 379,435 B |
 | `verify:chunks` verdict | FAIL (boot size) | PASS |
