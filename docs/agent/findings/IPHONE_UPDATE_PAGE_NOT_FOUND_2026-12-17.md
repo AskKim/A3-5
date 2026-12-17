@@ -245,6 +245,51 @@ results JSON, logs, screenshots) is removed after landing; the loopback server i
 findings page, `KNOWLEDGE_BASE.md`, the two README index rows and the wire entry remain from this
 work, together with the source and test edits on the branch.
 
+### Resolution — ADMIN-DEV-BULLETPROOF-1 (2026-12-17)
+
+Kim ruled on 2026-12-17: "admin and dev have to be bullet proof, we can't do a rescue if we can't
+get in." Her ruling overrides the earlier online-only owner rule for Admin and Developer only. The
+follow-up landed on `origin/main` on 2026-12-17:
+
+- `vite.config.ts` no longer ignores `AdminScreen-*`, `AdminWorkflowsScreen-*`,
+  `HideModuleHelperPage-*`, `SuggestionsBacklogScreen-*`, `PromptsDirectoryScreen-*` or
+  `DevelopmentRouteView-*`. The other `globIgnores` entries (screenshots, privacy, desktop print,
+splash, OCR, prerendered screen pages) stay. The Admin child pages (Human Attention, Lost &
+  Found, Storage Stress, Run page, Installer builds, Documentation dialogs) are bundled into the
+  Admin chunk and are offline too. Admin stays `hidden` in the keeper build because `MODULE_STATUS`
+is unchanged.
+- `scripts/chunk-budget.json`: dev preview precache ceiling raised from 131 entries / 4,439 KiB to
+  137 entries / 4,935 KiB; keeper raised from 132 / 4,488 to 133 / 4,639, both with the measured
+  reason naming Kim's ruling. Measured keeper build before: 128 entries / 4,411 KiB; after: 129 /
+  4,562 KiB (+1 entry, +151 KiB, `DevelopmentRouteView` only because Admin is hidden there).
+  Measured dev preview build before: 130 entries / 4,414 KiB; after: 136 / 4,910 KiB (+6 entries,
+  +496 KiB: Admin cluster 353,121 B + Developer 154,272 B). Boot ceilings are unchanged: keeper
+  boot 25 chunks / 1,241,537 B (1,213 KiB, 575 B under 1,242,112 B); dev preview boot 25 chunks /
+  1,244,375 B (1,216 KiB, 1,833 B under the 1,217 KiB allowance). No chunk split was needed.
+- `src/sw.ts` and `src/storage/pwaUpdateManager.ts` (option 4): the fresh-precache refresh never
+  deletes the old precache. The worker asks `registration.update()`, reports `cleared: 0` and
+  whether a fresh worker appeared (`refreshed`), and keeps the old cache whether the update fails
+  (online but unreachable) or succeeds; the new worker fills its precache on install. The page no
+  longer purges as a timeout/no-worker fallback. `UPDATE-PRECACHE-EMPTY-1` still holds: the waiting
+  worker's precache is kept in `applyPwaUpdateNow`, and the online update walk kept a non-empty
+  precache.
+- Red-first: `src/app/__tests__/rescuePrecache.test.ts` failed on current `main` (2 of 4 tests: the
+  rescue globs were in `globIgnores`, and the budget reasons lacked Kim's ruling). Focused tests:
+  `rescuePrecache.test.ts`, `src/__tests__/serviceWorker.test.ts` (new refresh-ordering tests),
+  `src/storage/__tests__/updateApplyRecovery.test.ts` (timeout keeps the only offline copy),
+  `src/storage/__tests__/pwaUpdateRemainder.test.ts` — 4 files / 68 tests passed.
+- Stale two-build browser harness at 390 × 844 (dev preview base `/A3-5/`, build A vs build B with
+  `(second build)` markers in Admin and Development, offline via `context.setOffline(true)` plus
+  socket destroy): 56/56 checks passed, 0 network requests during the walk, 0 console errors.
+  Offline from old build A: Admin and all child doors/panels (Prompts directory, Suggestion backlog,
+  Workflows, Hide Module Helper, Human attention, Lost & Found, Storage Stress, Installer builds,
+  Run page, Documentation dialog) opened with the old marker; cold Developer and all four tabs
+  (Storage & OPFS, Runtime & Sync, Logs & Support, Maintenance & Resets) opened from the old copy;
+  no refresh notice, no Page not found, no `(second build)` text, precache stayed 136 entries.
+  Online reconnect reloaded onto build B with a non-empty precache (217 entries during the check).
+- Not tested: physical iPhone/PWA install, real deploy/CDN, online-but-unreachable stale-refresh in
+  a browser (covered by SW/page unit tests).
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 - **Base and builds:** fresh `origin/main` (baseline repro `e578e205b`; final merge `bc2431cbd`);

@@ -375,11 +375,9 @@ registerRoute(
   cacheFirst('diagnostics-chunks')
 );
 
-// The developer console is deliberately not precached (see `vite.config.ts`): it is not a screen a
-// first visit needs offline, and it costs ~146 KiB of the install budget. This route keeps a first
-// online open, so every later open works offline; a profile that never opened it cannot open it for
-// the first time with no network, and says so with the route error and a retry. The Admin page is
-// deliberately not in this route: it is owner-only and online-only, with no cache of any kind.
+// The developer console is precached now (ADMIN-DEV-BULLETPROOF-1, Kim's 2026-12-17 ruling), so a
+// cold offline open works from the installed copy. This runtime route stays as a fallback for an
+// older copy or a build whose precache was cleared, and it is harmless beside the precache entry.
 registerRoute(
   ({ url }) =>
     url.origin === self.location.origin &&
@@ -415,9 +413,11 @@ self.addEventListener('message', (event) => {
     void persistManualOffline(manualOffline);
     return;
   }
-  // IMP-618 A: the page proved its shell is stale and asks for a fresh precache. Drop the build
-  // caches this worker would answer from, then let it install the build the origin serves now, so
-  // the recovery reload is filled from the new build rather than the old one.
+  // IMP-618 A / ADMIN-DEV-BULLETPROOF-1 option 4: the page proved its shell is stale and asks for a
+  // fresh precache. Keep the old precache until a fresh worker has actually installed: it is the
+  // only offline copy when the device reports online but the network is unreachable, and the new
+  // worker fills its own precache on install (UPDATE-PRECACHE-EMPTY-1 showed deleting the same
+  // Workbox cache after install leaves zero entries). This worker never deletes the precache here.
   if (data?.type !== FRESH_PRECACHE_REQUEST) return;
   const reply = (
     event as unknown as { ports?: Array<{ postMessage(message: unknown): void }> }
@@ -428,21 +428,27 @@ self.addEventListener('message', (event) => {
     return;
   }
   void (async () => {
+    let refreshed = false;
     let cleared = 0;
+    const registration = workerSelf().registration as ServiceWorkerRegistration & {
+      installing?: ServiceWorker | null;
+      waiting?: ServiceWorker | null;
+    };
     try {
-      const keys = await caches.keys();
-      const targets = keys.filter((key) => /workbox|precache/i.test(key));
-      await Promise.all(targets.map((key) => caches.delete(key)));
-      cleared = targets.length;
+      const hadWaiting = Boolean(registration.waiting);
+      await registration.update();
+      // A successful update that found a new worker (installing, or waiting after install) is the
+      // proof that a fresh build exists. A rejected update (online-but-unreachable) leaves the
+      // old precache untouched and reports refreshed: false.
+      const installing = registration.installing;
+      refreshed =
+        (!hadWaiting && Boolean(registration.waiting || installing)) ||
+        installing?.state === 'installed';
     } catch {
-      // Cache Storage unavailable: the page reloads from the network anyway.
+      // Network unreachable or a worker that cannot update: keep the old precache and report false.
+      refreshed = false;
     }
-    try {
-      await workerSelf().registration.update();
-    } catch {
-      // A worker that cannot reach the origin still answers the page below.
-    }
-    reply?.postMessage({ type: FRESH_PRECACHE_DONE, cleared });
+    reply?.postMessage({ type: FRESH_PRECACHE_DONE, cleared, refreshed });
   })();
 });
 

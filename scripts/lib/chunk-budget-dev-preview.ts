@@ -4,8 +4,9 @@
  *
  * PART 1 — FOR HUMANS: The arithmetic behind the two builds' budgets, in one place a test can reach.
  * The keeper build reads the numbers at the top of `chunk-budget.json`. The owner's dev preview ships
- * the Admin cluster the release omits — online-only, so the `globIgnores` in `vite.config.ts` keeps
- * those screens out of the precache — and it also precaches the prompts prose a keeper build drops,
+ * the Admin cluster the release omits — since Kim's 2026-12-17 ruling (ADMIN-DEV-BULLETPROOF-1)
+ * the Admin cluster and DevelopmentRouteView are precached in both directions that emit them — and it
+ * also precaches the prompts prose a keeper build drops,
  * so it reads its own `devPreview` block and the keeper boot size plus the one allowance written
  * beside it. `recordDevPreviewBudget` is the only writer of that block,
  * and it refuses every way it could touch a keeper number.
