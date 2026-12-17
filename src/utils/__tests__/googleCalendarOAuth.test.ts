@@ -133,7 +133,9 @@ describe('startGoogleCalendarOAuthRedirect', () => {
   });
 
   it('uses the desktop shell loopback redirect URI from configuration when available', async () => {
+    const desktopStart = vi.fn(async (_url: string, _pendingKey: string) => true);
     vi.stubGlobal('__TAURI_INTERNALS__', { invoke: vi.fn() });
+    (window as unknown as { __pOAuth?: unknown }).__pOAuth = desktopStart;
     (
       window as unknown as { __PEDIGREE_DESKTOP_CONFIG__?: { oauthLoopbackRedirectUri?: string } }
     ).__PEDIGREE_DESKTOP_CONFIG__ = {
@@ -141,13 +143,16 @@ describe('startGoogleCalendarOAuthRedirect', () => {
     };
     try {
       await startGoogleCalendarOAuthRedirect('client-123.apps.googleusercontent.com');
-      const target = new URL(String(assignMock.mock.calls[0][0]));
+      expect(assignMock).not.toHaveBeenCalled();
+      expect(desktopStart).toHaveBeenCalledWith(expect.any(String), PENDING_KEY);
+      const target = new URL(String(desktopStart.mock.calls[0][0]));
       expect(target.searchParams.get('redirect_uri')).toBe(
         'http://127.0.0.1:45871/oauth/callback'
       );
       const pending = JSON.parse(window.sessionStorage.getItem(PENDING_KEY) || '{}');
       expect(pending.redirectUri).toBe('http://127.0.0.1:45871/oauth/callback');
     } finally {
+      delete (window as unknown as { __pOAuth?: unknown }).__pOAuth;
       delete (
         window as unknown as {
           __PEDIGREE_DESKTOP_CONFIG__?: { oauthLoopbackRedirectUri?: string };
@@ -157,7 +162,9 @@ describe('startGoogleCalendarOAuthRedirect', () => {
   });
 
   it('ignores a non-loopback desktop redirect configuration and keeps this page URI', async () => {
+    const desktopStart = vi.fn(async (_url: string, _pendingKey: string) => true);
     vi.stubGlobal('__TAURI_INTERNALS__', { invoke: vi.fn() });
+    (window as unknown as { __pOAuth?: unknown }).__pOAuth = desktopStart;
     (
       window as unknown as { __PEDIGREE_DESKTOP_CONFIG__?: { oauthLoopbackRedirectUri?: string } }
     ).__PEDIGREE_DESKTOP_CONFIG__ = {
@@ -165,9 +172,12 @@ describe('startGoogleCalendarOAuthRedirect', () => {
     };
     try {
       await startGoogleCalendarOAuthRedirect('client-123.apps.googleusercontent.com');
-      const target = new URL(String(assignMock.mock.calls[0][0]));
+      expect(assignMock).not.toHaveBeenCalled();
+      expect(desktopStart).toHaveBeenCalledWith(expect.any(String), PENDING_KEY);
+      const target = new URL(String(desktopStart.mock.calls[0][0]));
       expect(target.searchParams.get('redirect_uri')).toBe(`${ORIGIN}${PATH}`);
     } finally {
+      delete (window as unknown as { __pOAuth?: unknown }).__pOAuth;
       delete (
         window as unknown as {
           __PEDIGREE_DESKTOP_CONFIG__?: { oauthLoopbackRedirectUri?: string };

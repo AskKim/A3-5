@@ -7,8 +7,13 @@
 use base64::Engine as _;
 use serde_json::json;
 use std::fs;
+use std::io::{Read, Write};
+use std::net::{Shutdown, TcpListener};
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+use std::thread::{self, JoinHandle};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::webview::PageLoadEvent;
@@ -16,17 +21,157 @@ use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
+mod oauth_loopback;
 mod shell_naming;
 
+use oauth_loopback::{
+    http_response_for_request, is_allowed_oauth_authorize_url, OAuthCallbackPayload,
+    OAUTH_LOOPBACK_ADDR, OAUTH_LOOPBACK_REDIRECT_URI, OAUTH_LOOPBACK_TIMEOUT_SECS,
+};
 use shell_naming::{next_print_window_label, safe_file_name, safe_storage_key};
 
 /// Static page in `dist/` that shows one document and calls the system print dialog.
 /// It never starts the app, so a print never opens the PWA or its storage a second time.
 const PRINT_WINDOW_PAGE: &str = "desktop-print.html";
 
-/// Loopback OAuth redirect URI injected into the app as desktop configuration.
-/// The owner must register this exact URI on the existing Google OAuth client.
-const OAUTH_LOOPBACK_REDIRECT_URI: &str = "http://127.0.0.1:45871/oauth/callback";
+/// One active loopback listener at a time; a new sign-in stops the old one first.
+static OAUTH_LISTENER: Mutex<Option<OAuthListener>> = Mutex::new(None);
+
+struct OAuthListener {
+    stop: Arc<AtomicBool>,
+    join: Option<JoinHandle<()>>,
+}
+
+fn stop_oauth_listener() {
+    if let Ok(mut guard) = OAUTH_LISTENER.lock() {
+        if let Some(mut listener) = guard.take() {
+            listener.stop.store(true, Ordering::SeqCst);
+            if let Some(join) = listener.join.take() {
+                let _ = join.join();
+            }
+        }
+    }
+}
+
+fn emit_oauth_result(app: &AppHandle, payload: OAuthCallbackPayload) {
+    let _ = app.emit_to(
+        "main",
+        "app://oauth-callback",
+        json!({
+            "outcome": payload.outcome,
+            "code": payload.code,
+            "state": payload.state,
+            "error": payload.error,
+        }),
+    );
+}
+
+fn run_oauth_listener(app: AppHandle, listener: TcpListener, stop: Arc<AtomicBool>) {
+    let _ = listener.set_nonblocking(true);
+    let started = Instant::now();
+    loop {
+        if stop.load(Ordering::SeqCst) {
+            return;
+        }
+        if started.elapsed() > Duration::from_secs(OAUTH_LOOPBACK_TIMEOUT_SECS) {
+            emit_oauth_result(
+                &app,
+                OAuthCallbackPayload {
+                    outcome: "error",
+                    code: None,
+                    state: None,
+                    error: Some("sign_in_expired".to_string()),
+                },
+            );
+            return;
+        }
+        match listener.accept() {
+            Ok((mut stream, _addr)) => {
+                let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
+                let mut buffer = [0u8; 16384];
+                let mut read = 0usize;
+                loop {
+                    match stream.read(&mut buffer[read..]) {
+                        Ok(0) => break,
+                        Ok(count) => {
+                            read += count;
+                            if buffer[..read].windows(4).any(|window| window == b"\r\n\r\n")
+                                || read == buffer.len()
+                            {
+                                break;
+                            }
+                        }
+                        Err(_) => break,
+                    }
+                }
+                let request = String::from_utf8_lossy(&buffer[..read]);
+                let (response, payload) = http_response_for_request(&request);
+                let _ = stream.write_all(response.as_bytes());
+                let _ = stream.flush();
+                let _ = stream.shutdown(Shutdown::Both);
+                if let Some(payload) = payload {
+                    if !stop.load(Ordering::SeqCst) {
+                        emit_oauth_result(&app, payload);
+                    }
+                    return;
+                }
+            }
+            Err(err) if err.kind() == std::io::ErrorKind::WouldBlock => {
+                thread::sleep(Duration::from_millis(20));
+            }
+            Err(_) => return,
+        }
+    }
+}
+
+/// Starts desktop sign-in in the system browser and listens once on 127.0.0.1:45871.
+///
+/// The main webview never navigates to the provider. The listener captures `code` and `state`
+/// (or an OAuth error), writes a plain HTML page for the browser, closes, and emits
+/// `app://oauth-callback` to the `main` window. Result shape: `BRIDGE_CONTRACT.md` §2.
+#[tauri::command]
+async fn bridge_oauth_start(app: AppHandle, auth_url: String) -> Result<serde_json::Value, String> {
+    if !is_allowed_oauth_authorize_url(&auth_url) {
+        return Ok(json!({
+            "ok": false,
+            "status": "failed",
+            "error": "Sign-in URL is not an allowed Google or Microsoft authorize address."
+        }));
+    }
+    stop_oauth_listener();
+    let listener = match TcpListener::bind(OAUTH_LOOPBACK_ADDR) {
+        Ok(listener) => listener,
+        Err(err) => {
+            return Ok(json!({
+                "ok": false,
+                "status": "failed",
+                "error": format!(
+                    "Port 45871 is already in use or cannot be opened ({err}). Close the other program and try again, or paste an access token."
+                )
+            }));
+        }
+    };
+    let stop = Arc::new(AtomicBool::new(false));
+    let thread_stop = Arc::clone(&stop);
+    let thread_app = app.clone();
+    let join = thread::spawn(move || run_oauth_listener(thread_app, listener, thread_stop));
+    if let Err(err) = app.opener().open_url(&auth_url, None::<&str>) {
+        stop.store(true, Ordering::SeqCst);
+        let _ = join.join();
+        return Ok(json!({
+            "ok": false,
+            "status": "failed",
+            "error": format!("Could not open the system browser ({err}).")
+        }));
+    }
+    if let Ok(mut guard) = OAUTH_LISTENER.lock() {
+        *guard = Some(OAuthListener {
+            stop,
+            join: Some(join),
+        });
+    }
+    Ok(json!({ "ok": true, "status": "started" }))
+}
 
 fn storage_root(app: &AppHandle) -> Result<PathBuf, String> {
     app.path()
@@ -256,7 +401,31 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             let init_script = format!(
-                "window.__PEDIGREE_DESKTOP_CONFIG__ = Object.freeze({{ oauthLoopbackRedirectUri: {:?} }});",
+                r#"window.__PEDIGREE_DESKTOP_CONFIG__ = Object.freeze({{ oauthLoopbackRedirectUri: {:?} }});
+window.__pOAuth = function (authUrl, pendingKey) {{
+  function fail(message) {{
+    try {{ if (pendingKey) window.sessionStorage.removeItem(pendingKey); }} catch (e) {{}}
+    return Promise.reject(new Error(message));
+  }}
+  var tauri = window.__TAURI__;
+  var core = tauri && tauri.core;
+  var invoke = core && typeof core.invoke === 'function' ? core.invoke.bind(core) : (window.__TAURI_INTERNALS__ && typeof window.__TAURI_INTERNALS__.invoke === 'function' ? window.__TAURI_INTERNALS__.invoke.bind(window.__TAURI_INTERNALS__) : null);
+  if (!invoke) return fail('Desktop shell bridge is unavailable.');
+  if (!window.__pOAuthListening && tauri && tauri.event && typeof tauri.event.listen === 'function') {{
+    window.__pOAuthListening = true;
+    tauri.event.listen('app://oauth-callback', function (event) {{
+      var payload = event && event.payload ? event.payload : event;
+      if (typeof window.__pedigreeBridgeReceive === 'function') window.__pedigreeBridgeReceive({{ type: 'OAUTH_RESULT', payload: payload }});
+    }});
+  }}
+  return Promise.resolve().then(function () {{ return invoke('bridge_oauth_start', {{ authUrl: authUrl }}); }}).then(function (result) {{
+    if (result && result.ok === true) return true;
+    throw new Error((result && result.error) || 'Could not start sign-in in the system browser.');
+  }}).catch(function (err) {{
+    try {{ if (pendingKey) window.sessionStorage.removeItem(pendingKey); }} catch (e) {{}}
+    throw err instanceof Error ? err : new Error('Could not start sign-in in the system browser.');
+  }});
+}};"#,
                 OAUTH_LOOPBACK_REDIRECT_URI
             );
             let _main_window = WebviewWindowBuilder::new(
@@ -321,7 +490,8 @@ pub fn run() {
             bridge_export_binary,
             bridge_print_document,
             bridge_storage_op,
-            bridge_open_external
+            bridge_open_external,
+            bridge_oauth_start
         ])
         .run(tauri::generate_context!())
         .expect("error while running the Pedigree desktop shell");

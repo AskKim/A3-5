@@ -4,11 +4,12 @@
 
 ## PART 1 — FOR HUMANS
 
-Four Phase 1 defect rows of the Windows shell work order were fixed that need no Windows machine:
+Five Phase 1 defect rows of the Windows shell work order were fixed that need no Windows machine:
 the print window no longer starts the app a second time, cancelling the Save dialog is a quiet
-no-op, file names and storage keys are checked for Windows rules, and the shell has a real
-security policy and one version source. Nothing was opened on Windows. The Rust shell was not
-built here (no Tauri crates or WebView2), so the Windows measurements are still open and are
+no-op, file names and storage keys are checked for Windows rules, the shell has a real security
+policy and one version source, and sign-in now opens in the system browser with a loopback
+listener that hands the result back to the app. Nothing was opened on Windows. The Rust shell was
+not built here (no Tauri crates or WebView2), so the Windows measurements are still open and are
 written in the work order and the state pages.
 
 ## PART 2 — FOR AI / DEVELOPERS
@@ -175,17 +176,80 @@ back to its postMessage transport — a Windows run must confirm the bridge comm
 compiles against the resolved `tauri-plugin-window-state` 2.x. Not done in this row: artifact
 checksums (not asked).
 
+- Defect id: `WIN-SIGNIN-LOOPBACK-1`
+
+### Row 5 — WIN-SIGNIN-LOOPBACK-1: sign-in in the shell is dead and takes the window with it
+
+**Done (code + tests):**
+
+- App side: in the desktop shell, `startGoogleCalendarOAuthRedirect`
+  (`src/utils/googleCalendarClient.ts`) and `startCloudOAuthPkceRedirect`
+  (`src/storage/cloudAppFolderSync.ts`) store the pending PKCE record, then call
+  `window.__pOAuth?.(authUrl, pendingKey)`, the Tauri init-script helper in `lib.rs` that invokes
+  `bridge_oauth_start({ authUrl })` and opens the system browser. The main webview stays on the
+  app. A browser build (no helper) still navigates with `window.location.assign(authUrl)`.
+- If `bridge_oauth_start` fails (port in use, browser cannot open, refused URL), the helper clears
+  the pending record and rejects; the error is thrown to the existing caller: Google Calendar
+  shows it in the status banner, the cloud panel shows it in its local error line. The app stays
+  usable.
+- Rust side: new std-only module `desktop-wrapper/src-tauri/src/oauth_loopback.rs` holds the
+  loopback address `127.0.0.1:45871`, callback path `/oauth/callback`, redirect URI, 300-second
+  timeout, authorize-URL allowlist (Google and Microsoft only), query decoding, callback parsing
+  and the plain HTML result page. `lib.rs` adds `bridge_oauth_start`: it stops any earlier
+  listener, binds the port, opens the URL in the system browser, and returns
+  `{ ok: true, status: "started" }` or `{ ok: false, status: "failed", error }`. The listener
+  accepts one `/oauth/callback` request, writes the plain HTML page saying the keeper can return
+  to the app, closes, and emits `app://oauth-callback` to `main` with `outcome`, `code`, `state`
+  and `error`. Other paths get 404 and the listener keeps waiting. No callback within 300 seconds
+  closes the listener and emits `sign_in_expired`. A failed browser open stops the listener before
+  returning; a new sign-in stops the old listener first.
+- JS hand-back: the init script listens once for `app://oauth-callback` and forwards
+  `{ outcome, code, state, error }` to `window.__pedigreeBridgeReceive({ type: 'OAUTH_RESULT',
+  payload })`, the existing native bridge path. The existing hooks (`useWorkspaceShellEffects`,
+  `useCloudOAuthCallbackEffect`) and the existing consume functions finish the token exchange for
+  Google Calendar, Google Drive and OneDrive. `state` is checked against the pending record by
+  those consume functions; a mismatch, cancel (`access_denied`) or error shows the existing honest
+  message and stores no token. No new boot chunk or static edge was added; the loopback URI check
+  was tightened so the dev preview boot closure stays under its 1217 KiB ceiling.
+- `BRIDGE_CONTRACT.md` §2 names `bridge_oauth_start`, `app://oauth-callback`, both result shapes,
+  the 404/timeout/stop rules and the state check. `desktop-wrapper/README.md` describes the
+  system-browser sign-in and loopback listener.
+
+**Tests:**
+
+- `src/domain/__tests__/windowsShellSignInLoopback.test.ts` (10 `WIN-SIGNIN-LOOPBACK-1` cases):
+  Google Calendar, Google Drive and OneDrive start in the system browser through
+  `window.__pOAuth` with no `location.assign`; busy-port failures reject and clear the pending
+  record; the `__pedigreeBridgeReceive` `OAUTH_RESULT` hand-back finishes Google Calendar and
+  cloud token exchange after the state check; a wrong state is refused; a cancelled sign-in shows
+  the honest message; shell and contract source guards.
+- Existing desktop tests in `src/utils/__tests__/googleCalendarOAuth.test.ts` and
+  `src/storage/__tests__/cloudAppFolderSync.test.ts` updated to expect `window.__pOAuth` and no
+  main-window navigation.
+- Rust tests in `desktop-wrapper/src-tauri/src/oauth_loopback.rs` (9 `win_signin_loopback_1_*`
+  cases): callback parsing, `access_denied` → cancelled, missing code error, other paths and
+  methods, percent/plus decoding, overlong values, plain HTML response and 404, authorize-URL
+  allowlist, fixed redirect URI and timeout. Run with host `rustc --edition 2021 --test`.
+
+**Proved here vs not proved:** proved on Linux by Vitest, `tsc --noEmit`, `npm run build`,
+`npm run verify:bundle-budget`, `npm run verify:gates` and host `rustc --test`; not proved on
+Windows. The Tauri crate was not compiled here, so the real `TcpListener` bind, system-browser
+open, WebView2 event delivery and the actual Google/Microsoft redirect are for the Windows run
+row. Open Windows checks: sign in with Google Calendar, Google Drive folder and OneDrive folder
+and confirm the app window stays on the app, the browser shows the return-to-app page, the token
+exchange completes, a second sign-in while one is pending replaces the listener, a busy port shows
+the honest error, and no listener remains after the callback or timeout.
+
 ### What remains
 
-- **WIN-SIGNIN-LOOPBACK-1 — not started in this chat.** It is the next row: open sign-in in the
-  system browser, bind the loopback listener on `127.0.0.1:45871`, hand code and state back to the
-  main window, update `BRIDGE_CONTRACT.md`, and prove it on a real Windows run.
 - **Windows run row (still TODO):** no Tauri crate was compiled here and no shell was opened on
-  Windows. Measurements still needed: the four bridge commands and Back; `bridge_print_document`
-  at A4 with the herd open (no lock or recovery screen, one print window, window closes after the
-  dialog); Save cancel in a real dialog; the shell under the new CSP (invoke works with the page
-  meta CSP also present); the window-state file has no `print-*` labels; the version path and
-  `with_filter` compile in the Windows workflow.
+  Windows. Measurements still needed: the five bridge commands and the two events; sign-in for
+  Google Calendar, Google Drive and OneDrive (system browser, loopback page, event hand-back,
+  token exchange, busy port, cancel); `bridge_print_document` at A4 with the herd open (no lock or
+  recovery screen, one print window, window closes after the dialog); Save cancel in a real
+  dialog; the shell under the new CSP (invoke works with the page meta CSP also present); the
+  window-state file has no `print-*` labels; the version path and `with_filter` compile in the
+  Windows workflow.
 - **Row 7 (LOW) — partly done:** the print label and the window-state skip rule are done in
   row 1. Still open: the built `dist/index.html` service-worker registration check, the shell
   update button and notice checks, and the dormant `bridge_storage_op` base64 text write.
