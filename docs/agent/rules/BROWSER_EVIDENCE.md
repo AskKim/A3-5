@@ -6,8 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Merged page.** Three pages became this one: `BROWSER_GATES_ROOTLESS.md`,
 `BROWSER_SCREEN_CHECKS.md` and `CLICK_THROUGH_EVIDENCE.md`. Nothing was summarised away: each part was
 its source page word for word when merged, with its headings moved two levels down and its dates and
-commands as written. The sources were kept until the move to `docs/archive/` and are archived, not
-deleted. **Fresh-eyes fixes (2026-12-17):** ten breaks from the 2026-12-16 fresh-eyes read are
+commands as written. The sources moved to `AskKim/buffy` under `archive/agent/` and are archived,
+not deleted. **Fresh-eyes fixes (2026-12-17):** ten breaks from the 2026-12-16 fresh-eyes read are
 corrected in place below; the archive keeps the original wording, and script gaps are marked where
 wording alone cannot fix the behaviour.
 
@@ -64,7 +64,7 @@ They differ on how the browser's system libraries are obtained, and both reading
 
 <a id="part-1"></a>
 
-## Part 1 — docs/archive/agent/BROWSER_GATES_ROOTLESS.md
+## Part 1 — AskKim/buffy archive/agent/BROWSER_GATES_ROOTLESS.md
 
 Source page kept below (measured here on 2026-12-12), corrected in place on 2026-12-17; the archive keeps the original. Headings sit two levels down so this page has one
 outline.
@@ -148,7 +148,7 @@ the pass line then opens with `PASS (AUDIT BUILD — hidden modules on, not the 
 
 <a id="part-2"></a>
 
-## Part 2 — docs/archive/agent/BROWSER_SCREEN_CHECKS.md
+## Part 2 — AskKim/buffy archive/agent/BROWSER_SCREEN_CHECKS.md
 
 Source page kept below (symptoms seen and recipe measured on 2026-12-12), corrected in place on 2026-12-17; the archive keeps the original. Headings sit two levels down so this page has one
 outline.
@@ -352,7 +352,7 @@ screen check. Both are useful; only the first answers "does the owner see it".
 
 <a id="part-3"></a>
 
-## Part 3 — docs/archive/agent/CLICK_THROUGH_EVIDENCE.md
+## Part 3 — AskKim/buffy archive/agent/CLICK_THROUGH_EVIDENCE.md
 
 Source page kept below (run observed 2026-12-02, re-observed 2026-12-03, page last edited 2026-12-02), corrected in place on 2026-12-17; the archive keeps the original. Headings sit two levels down so this page has one
 outline.

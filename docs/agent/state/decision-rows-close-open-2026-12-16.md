@@ -47,7 +47,7 @@ records, archives, the landing log, the live decision ledger or earlier state pa
 `docs/agent/state/docs-stale-tag-pages-2026-12-15.md` lines 20 and 28,
 `docs/agent/state/decision-rows-supersede-2026-12-15.md`,
 `docs/agent/team/LANDED.md` past landing lines, and
-`docs/archive/agent/TEAMMATE_DAY_REPORT.md` lines 123 and 134.
+`AskKim/buffy` `archive/agent/TEAMMATE_DAY_REPORT.md` lines 123 and 134.
 
 ### Sources
 

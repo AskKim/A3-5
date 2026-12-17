@@ -15,6 +15,9 @@ remote branches. The wake pages were not edited; no code or copy changed.
 
 **Result: 4 breaks in the wake pages.**
 
+**Follow-up (2026-12-17):** the README breaks and the TEMPLATE note are fixed in `10dc6833f`; the
+retired-card break stays a gap (see Fix status below). The read above is kept as written.
+
 | Lines | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
 | README 8-10 | "Every poll reads two pages. First the standing memory, `MEMORY_JOGGER.md` ... Then the one small wake card". | Current poll instructions name more pages. `START_AS_A_NEW_ASSISTANT.md:97` says every poll reads the jogger, the wake card, the wire index and own author file, the ask index, `STATE_OF_PLAY.md`, the newest `RULINGS_*.md` page, and state pages when looking for work or closing a row; `MEMORY_JOGGER.md:34-35` says the same ("Every poll also reads the wire index ..."). | Say a poll starts with these two pages, or point to the full poll list in `START_AS_A_NEW_ASSISTANT.md`. |
@@ -58,6 +61,24 @@ remote branches. The wake pages were not edited; no code or copy changed.
 - **Card line 5** paraphrases the gate output as "1 card, 3 fields, jogger pointer present". The
   current gate prints `PASS — 1 wake card(s) in docs/agent/team/wake/, each exactly three single-line
   fields ...`; it is a one-time record, not a live failure.
+
+### Fix status (2026-12-17, commit `10dc6833f`)
+
+- **README 8-10 — fixed in `10dc6833f`:** a poll now starts with these two pages and points to
+  `START_AS_A_NEW_ASSISTANT.md` for the rest of the poll list.
+- **README 31-33 — fixed in `10dc6833f`:** the label rule now says the card label is a lowercase
+  slug, not the wire's free-text `- Chat:` label copied word for word; the stale `c8c703f` and
+  `c4912ab` examples are removed.
+- **README 66-67 — fixed in `10dc6833f`:** the example now calls `c4912ab.md` a real card from an
+  earlier chat, kept as an example now that its branch is gone; the dead branch reference is
+  removed.
+- **TEMPLATE line 3 — fixed in `10dc6833f`:** the placeholder time label is now `CST|CDT`, matching
+  README line 40 and the gate.
+- **Card `c4912ab.md` 1, 3-5 — skipped as a gap in `10dc6833f`:** the card still names retired chat
+  `c4912ab` and still holds the 2026-12-15 snapshot. Removing it makes `verify:wake-cards` fail
+  because the folder must hold a real card, and adding a card for a chat in use means writing that
+  chat's own card, another owner's page. The card stays until a live chat adds its own card or the
+  gate accepts an empty card home; README line 66-67 now calls it an earlier chat's example.
 
 ## PART 2 — FOR AI / DEVELOPERS
 

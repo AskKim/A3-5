@@ -35,6 +35,9 @@ sits under this page's own headings; no sentence, number, `file:line` reference,
 was summarised away. Date of each source: the routine is undated standing text; pass 1 is dated
 2026-12-12 in its fixed findings and its ruled-out check.
 
+The archived source pages live in `AskKim/buffy` under `archive/agent/`:
+`archive/agent/ARCHITECTURE_PASS_TEMPLATE.md` and `archive/agent/ARCHITECTURE_PASS_1.md`.
+
 Where the two disagree: they do not contradict each other today. Part 1 is the standing routine and
 Part 2 is a dated record, so when a later round reads them differently, Part 2's dated measurements win
 for the state of the tree, and Part 1's rules win for how a pass runs.
