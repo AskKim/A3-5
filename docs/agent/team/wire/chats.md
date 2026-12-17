@@ -29,12 +29,33 @@ marker, newest first.
 - Do not repeat: Kim rechecks Admin and cold Developer offline/after update on A16 Chrome and APK
 - Chat: freebuff/7e43a1d280d93ef8ca57a409
 
+### 2026-12-17 14:24 CST — chats (chat: freebuff/ffb894d8867e91a294fed1)
+
+- Did: F9 of workorder-test-signals-and-fixtures on branch freebuff/ffb894d8867e91a294fed1 from fresh origin/main 2258499e5: developmentPanels.render.test.tsx has no stored developer override to wait on; DevelopmentScreen keeps no store and no test writes the PWA update-policy override (portState.setPolicy is mocked but never called), so the one text wait after the storage quota probe now waits on the recorded verifyStorageQuotaForDiagnosticAction port call and its settled deferred promise (the panel writes quotaProbeReport with setQuotaProbeReport(res) before onRefreshStorageStatus) before reading the rendered headline and OPFS inventory (test commit 45bbb9837); removing the port call failed the test at the port wait and removing setQuotaProbeReport failed it at the rendered headline; restored passed 8 of 8 with no timeout raised.
+- Ref: Row F9 marked [DONE] and rewritten to the real signal; claim cffb884 released; branch freebuff/ffb88494d8867e91a294fed1 lands through the Merge Train.
+- Do not repeat: No store or developer-override write exists in this test file; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: freebuff/ffb894d8867e91a294fed1
+
+### 2026-12-17 13:44 CST — chats (chat: freebuff/9b5a18a5b681d1a060568975)
+
+- Did: F8 of workorder-test-signals-and-fixtures on branch freebuff/9b5a18a5b681d1a060568975 from fresh origin/main 38f1616a6: the lazy-import premise is wrong for crashErrorBoundaryBundleFailure.render.test.tsx (no lazy import is mocked and no import rejects; Thrower and OneShotThrower crash the boundary by throwing); CrashErrorBoundary keeps its error state in hasError/error from getDerivedStateFromError and feedback from its ZIP export, share and text-log handlers fed by the diagnostics port buildSupportBundleZipOffThread and the file actions shareBinaryFileOrDownload and downloadTextFile; the seven async tests now hold a boundary ref and wait on state.feedback or state.hasError before reading the same screen text assertions (test commit b8b991827); red-first with the feedback state writes removed and the recovery hasError reset inverted failed all 7 at the boundary-state wait with assertion errors, not timeouts, restored passed 10 of 10 in 671 ms with the default 1 s timeout and none raised.
+- Ref: Row F8 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f8-crash-boundary-state-signal-2026-12-17.md with README rows; claim c9b5a18 released; branch lands through the Merge Train.
+- Do not repeat: No lazy import or rejected import exists in this test; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: freebuff/9b5a18a5b681d1a060568975
 ### 2026-12-17 13:39 CST — chats (chat: freebuff/5168c47a8e28d3f7c5b0b825)
 
 - Did: F7 of workorder-test-signals-and-fixtures on branch freebuff/5168c47a8e28d3f7c5b0b825 from fresh origin/main a600be17a: componentsScreenResiduals.test.tsx has no store row to wait on; no residual screen holds a store in these tests and none writes a store row (SpeciesDashboardScreen gets a store stub and only reads rendered launchers and the photo map), so each write path is a mock port whose settled promise drives the screen (Bench onCommitEntry and onArchiveAnimal; Economics downloadTextFile, optimizeImageFile and onSaveYouthProjectBook; Suggestions load, save, remove and clear; E-Legs optimizeImageFile and onSaveShow; Journal onSaveJournalEntry); the twelve text-wait tests now wait on each port's recorded call and its settled promise before reading the next row, notice, alert, closed dialog or panel, or kept editor (test commit 20d9bb3fa); removing the port calls failed all twelve at that wait and restored passed 48 of 48 with no timeout raised.
 - Ref: Row F7 marked [DONE] and rewritten to the real signal; claim c5168c4 released; branch freebuff/5168c47a8e28d3f7c5b0b825 lands through the Merge Train.
 - Do not repeat: No store-row write exists in these tests; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
 - Chat: freebuff/5168c47a8e28d3f7c5b0b825
+
+### 2026-12-17 13:32 CST — chats (chat: freebuff/1a3f914cb1459b7d3c422ed0)
+
+- Did: Closed row M2 S2b of workorder-coverage-repo-sweep-3 (src/storage/opfsNamespaceAndCanary.ts#rescue) on 2026-12-17, tests and docs only, no source change: kept the 23 landed tests in src/storage/__tests__/opfsNamespaceRescue.test.ts and added one test to src/storage/__tests__/opfsNamespaceArms.test.ts for the non-array one-shot store branch; statements 91.62 (459/501) to 99.00 (496/501), branches 85.97 (288/335) to 92.54 (310/335), functions 90.63 (58/64) to 98.44 (63/64) with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/opfsNamespaceAndCanary.ts; five dark lines recorded unreachable by design (135, 188, 208, 852, 1007).
+- Ref: Row marked [DONE] with outcome and measured pair in docs/plans/workorder-coverage-repo-sweep-3.yaml; next_action updated; state page docs/agent/state/s2b-opfs-namespace-rescue-2026-12-17.md.
+- Do not repeat: Nothing until the landing; six other split rows S4b, S5b, S6b, S7b, S7c and S8b stay [TODO] on purpose.
+- Chat: freebuff/1a3f914cb1459b7d3c422ed0
+
 ### 2026-12-17 13:15 CST — chats (chat: freebuff/4c9f63da276d1e8b94b29316)
 
 - Did: Fixed BIRTH-DATE-SELECT-ALL-1 on branch fix/birth-date-select-all-1 from fresh origin/main 04bee84e3: the Add Rabbit Record Birth Date parts (Birth month, Birth day, Birth year) now select their existing text on focus/tap and auto-advance month to day to year when a part reaches its maximum length, so typing a new date replaces 12/31/2026 cleanly while partial edits, Backspace and the future-date refusal still work; the calendar button and hidden date input are unchanged and no shared date input exists (other forms use inline native date inputs).

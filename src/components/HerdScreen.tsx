@@ -93,6 +93,8 @@ import {
   getWeightInputMeta,
   countSpeciesTestingRecords,
   isSampleRecordAnimal,
+  isSampleTestingId,
+  collectSampleManagedAnimalIds,
   isAnimalAvailableForSale,
   parseWeightInputToGrams,
   resolveSpeciesHerdView,
@@ -245,8 +247,12 @@ export function HerdScreen({
   );
   // A Sample chip is a claim about provenance, so it lasts only while the record is untouched: the
   // first owner edit moves `updatedAt` past `createdAt` and the chip stops.
+  const sampleManagedIds = useMemo(
+    () => collectSampleManagedAnimalIds(snapshot.animals),
+    [snapshot.animals]
+  );
   const isSampleAnimal = (animal: { id: string; createdAt?: string; updatedAt?: string }) =>
-    isSampleRecordAnimal(animal);
+    isSampleTestingId(animal.id) ? isSampleRecordAnimal(animal) : sampleManagedIds.has(animal.id);
   const {
     query,
     setQuery,
@@ -773,9 +779,11 @@ export function HerdScreen({
         fullCarrierAnalysisById,
         conflictsByAnimalId,
         withdrawalByAnimalId,
+        sampleManagedIds,
       }),
     [
       animals,
+      sampleManagedIds,
       query,
       statusFilter,
       filterKey,

@@ -20,8 +20,10 @@ import {
   WorkspaceSnapshot,
   WorkspaceSettings,
   CURRENT_BACKUP_SCHEMA_VERSION,
+  collectSampleManagedAnimalIds,
   isAnimalArchived,
   isAnimalInHerd,
+  isSampleTestingId,
   isSameSpecies,
   normalizeBreedScheduleOverrides,
   normalizeTargetWeightCurve,
@@ -641,6 +643,81 @@ function buildWorkspaceBackupEnvelopeContext(
 }
 
 /**
+ * Snapshot for a backup that excludes sample data. Removes sample-managed animals (built-in
+ * samples and any animal with a sample parent) and sample rows, keeping the keeper's own records.
+ */
+export function stripSampleDataFromSnapshot(snapshot: WorkspaceSnapshot): WorkspaceSnapshot {
+  const managedIds = collectSampleManagedAnimalIds(snapshot.animals);
+  const removedBreedings = new Set<string>();
+  for (const b of snapshot.breedings) if (isSampleTestingId(b.id)) removedBreedings.add(b.id);
+  const removedBatches = new Set<string>();
+  for (const f of snapshot.feedBatches ?? []) if (isSampleTestingId(f.id)) removedBatches.add(f.id);
+  const ts = nowIsoUtc();
+  const keep = <T extends { id: string }>(rows: readonly T[] | undefined): T[] =>
+    (rows ?? []).filter((r) => !isSampleTestingId(r.id));
+  const animals = snapshot.animals
+    .filter((a) => !managedIds.has(a.id))
+    .map((a) => {
+      const clearSire = Boolean(a.sireId && managedIds.has(a.sireId));
+      const clearDam = Boolean(a.damId && managedIds.has(a.damId));
+      if (!clearSire && !clearDam) return a;
+      return {
+        ...a,
+        sireId: clearSire ? '' : a.sireId,
+        damId: clearDam ? '' : a.damId,
+        updatedAt: ts,
+      };
+    });
+  const animalPhotos = (snapshot.animalPhotos ?? []).filter(
+    (p) => !isSampleTestingId(p.id) && !managedIds.has(p.animalId)
+  );
+  const cages = keep(snapshot.cages);
+  const breedings = snapshot.breedings.filter((b) => !removedBreedings.has(b.id));
+  const tasks = keep(snapshot.tasks).filter(
+    (t) =>
+      !(t.linkedAnimalId && managedIds.has(t.linkedAnimalId)) &&
+      !(t.linkedBreedingId && removedBreedings.has(t.linkedBreedingId))
+  );
+  const careLogs = keep(snapshot.careLogs).filter((l) => !managedIds.has(l.animalId));
+  const shows = keep(snapshot.shows).map((s) => {
+    const enteredAnimalIds = s.enteredAnimalIds.filter((id) => !managedIds.has(id));
+    if (enteredAnimalIds.length === s.enteredAnimalIds.length) return s;
+    return { ...s, enteredAnimalIds, updatedAt: ts };
+  });
+  const feedBatches = (snapshot.feedBatches ?? []).filter((f) => !removedBatches.has(f.id));
+  const feedAllocations = keep(snapshot.feedAllocations).filter(
+    (fa) => !removedBatches.has(fa.feedBatchId)
+  );
+  const woolHarvests = keep(snapshot.woolHarvests).filter(
+    (wh) => !managedIds.has(wh.animalId)
+  );
+  return {
+    ...snapshot,
+    animals,
+    animalPhotos,
+    cages,
+    breedings,
+    tasks,
+    careLogs,
+    shows,
+    feedBatches,
+    feedAllocations,
+    ledgerEntries: keep(snapshot.ledgerEntries),
+    processingLogs: keep(snapshot.processingLogs),
+    youthProjectBooks: keep(snapshot.youthProjectBooks),
+    clientContacts: keep(snapshot.clientContacts),
+    waitlistEntries: keep(snapshot.waitlistEntries),
+    animalReservations: keep(snapshot.animalReservations),
+    woolHarvests,
+    mileageLogs: keep(snapshot.mileageLogs),
+    journalEntries: keep(snapshot.journalEntries),
+    judgeClubs: keep(snapshot.judgeClubs),
+    judgeAssignments: keep(snapshot.judgeAssignments),
+    judgeExpenses: keep(snapshot.judgeExpenses),
+  };
+}
+
+/**
  * Serializes the entire database into an open, human-readable JSON backup (schema v6; the legacy `version` stamp stays 5)
  * with summary metadata and deterministic sorting.
  */
@@ -650,35 +727,38 @@ export function exportWorkspaceBackupJson(
     backupScope?: 'workspace' | 'species';
     backupReason?: SpeciesBackupReason;
     targetSpecies?: string;
+    /** False leaves sample animals (and any animal with a sample parent) out of the backup. */
+    includeSampleData?: boolean;
   }
 ): string {
+  const source = extraMeta?.includeSampleData === false ? stripSampleDataFromSnapshot(snapshot) : snapshot;
   const { headerPayload, exportedSpeciesProfiles, sortedAnimals } =
-    buildWorkspaceBackupEnvelopeContext(snapshot, extraMeta);
+    buildWorkspaceBackupEnvelopeContext(source, extraMeta);
 
   const payload = {
     ...headerPayload,
     speciesProfiles: exportedSpeciesProfiles,
     animals: sortedAnimals,
-    animalPhotos: snapshot.animalPhotos ?? [],
-    cages: snapshot.cages,
-    breedings: snapshot.breedings,
-    tasks: snapshot.tasks,
-    careLogs: snapshot.careLogs,
-    shows: snapshot.shows,
-    feedBatches: snapshot.feedBatches ?? [],
-    feedAllocations: snapshot.feedAllocations ?? [],
-    ledgerEntries: snapshot.ledgerEntries ?? [],
-    processingLogs: snapshot.processingLogs ?? [],
-    youthProjectBooks: snapshot.youthProjectBooks ?? [],
-    clientContacts: snapshot.clientContacts ?? [],
-    waitlistEntries: snapshot.waitlistEntries ?? [],
-    animalReservations: snapshot.animalReservations ?? [],
-    woolHarvests: snapshot.woolHarvests ?? [],
-    mileageLogs: snapshot.mileageLogs ?? [],
-    journalEntries: snapshot.journalEntries ?? [],
-    judgeClubs: snapshot.judgeClubs ?? [],
-    judgeAssignments: snapshot.judgeAssignments ?? [],
-    judgeExpenses: snapshot.judgeExpenses ?? [],
+    animalPhotos: source.animalPhotos ?? [],
+    cages: source.cages,
+    breedings: source.breedings,
+    tasks: source.tasks,
+    careLogs: source.careLogs,
+    shows: source.shows,
+    feedBatches: source.feedBatches ?? [],
+    feedAllocations: source.feedAllocations ?? [],
+    ledgerEntries: source.ledgerEntries ?? [],
+    processingLogs: source.processingLogs ?? [],
+    youthProjectBooks: source.youthProjectBooks ?? [],
+    clientContacts: source.clientContacts ?? [],
+    waitlistEntries: source.waitlistEntries ?? [],
+    animalReservations: source.animalReservations ?? [],
+    woolHarvests: source.woolHarvests ?? [],
+    mileageLogs: source.mileageLogs ?? [],
+    journalEntries: source.journalEntries ?? [],
+    judgeClubs: source.judgeClubs ?? [],
+    judgeAssignments: source.judgeAssignments ?? [],
+    judgeExpenses: source.judgeExpenses ?? [],
   };
   return JSON.stringify(payload, null, 2);
 }
@@ -693,12 +773,14 @@ export function* generateWorkspaceBackupJsonChunks(
     backupScope?: 'workspace' | 'species';
     backupReason?: SpeciesBackupReason;
     targetSpecies?: string;
+    includeSampleData?: boolean;
   },
   chunkTargetChars: number = JSON_STREAM_CHUNK_TARGET_CHARS
 ): Generator<string, void, unknown> {
   const targetChars = Math.max(4096, chunkTargetChars);
+  const source = extraMeta?.includeSampleData === false ? stripSampleDataFromSnapshot(snapshot) : snapshot;
   const { headerPayload, exportedSpeciesProfiles, sortedAnimals } =
-    buildWorkspaceBackupEnvelopeContext(snapshot, extraMeta);
+    buildWorkspaceBackupEnvelopeContext(source, extraMeta);
 
   const headerJson = JSON.stringify(headerPayload, null, 2);
   let buffer = headerJson.slice(0, -1).trimEnd() + ',\n';
@@ -706,26 +788,26 @@ export function* generateWorkspaceBackupJsonChunks(
   const sections: ReadonlyArray<{ key: string; items: readonly unknown[] }> = [
     { key: 'speciesProfiles', items: exportedSpeciesProfiles },
     { key: 'animals', items: sortedAnimals },
-    { key: 'animalPhotos', items: snapshot.animalPhotos ?? [] },
-    { key: 'cages', items: snapshot.cages },
-    { key: 'breedings', items: snapshot.breedings },
-    { key: 'tasks', items: snapshot.tasks },
-    { key: 'careLogs', items: snapshot.careLogs },
-    { key: 'shows', items: snapshot.shows },
-    { key: 'feedBatches', items: snapshot.feedBatches ?? [] },
-    { key: 'feedAllocations', items: snapshot.feedAllocations ?? [] },
-    { key: 'ledgerEntries', items: snapshot.ledgerEntries ?? [] },
-    { key: 'processingLogs', items: snapshot.processingLogs ?? [] },
-    { key: 'youthProjectBooks', items: snapshot.youthProjectBooks ?? [] },
-    { key: 'clientContacts', items: snapshot.clientContacts ?? [] },
-    { key: 'waitlistEntries', items: snapshot.waitlistEntries ?? [] },
-    { key: 'animalReservations', items: snapshot.animalReservations ?? [] },
-    { key: 'woolHarvests', items: snapshot.woolHarvests ?? [] },
-    { key: 'mileageLogs', items: snapshot.mileageLogs ?? [] },
-    { key: 'journalEntries', items: snapshot.journalEntries ?? [] },
-    { key: 'judgeClubs', items: snapshot.judgeClubs ?? [] },
-    { key: 'judgeAssignments', items: snapshot.judgeAssignments ?? [] },
-    { key: 'judgeExpenses', items: snapshot.judgeExpenses ?? [] },
+    { key: 'animalPhotos', items: source.animalPhotos ?? [] },
+    { key: 'cages', items: source.cages },
+    { key: 'breedings', items: source.breedings },
+    { key: 'tasks', items: source.tasks },
+    { key: 'careLogs', items: source.careLogs },
+    { key: 'shows', items: source.shows },
+    { key: 'feedBatches', items: source.feedBatches ?? [] },
+    { key: 'feedAllocations', items: source.feedAllocations ?? [] },
+    { key: 'ledgerEntries', items: source.ledgerEntries ?? [] },
+    { key: 'processingLogs', items: source.processingLogs ?? [] },
+    { key: 'youthProjectBooks', items: source.youthProjectBooks ?? [] },
+    { key: 'clientContacts', items: source.clientContacts ?? [] },
+    { key: 'waitlistEntries', items: source.waitlistEntries ?? [] },
+    { key: 'animalReservations', items: source.animalReservations ?? [] },
+    { key: 'woolHarvests', items: source.woolHarvests ?? [] },
+    { key: 'mileageLogs', items: source.mileageLogs ?? [] },
+    { key: 'journalEntries', items: source.journalEntries ?? [] },
+    { key: 'judgeClubs', items: source.judgeClubs ?? [] },
+    { key: 'judgeAssignments', items: source.judgeAssignments ?? [] },
+    { key: 'judgeExpenses', items: source.judgeExpenses ?? [] },
   ];
 
   for (let sIdx = 0; sIdx < sections.length; sIdx++) {
