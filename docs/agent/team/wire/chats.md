@@ -57,6 +57,13 @@ marker, newest first.
 - Do not repeat: No new dependency, abstraction or screen; no service worker, notice copy, main.tsx/App.tsx/index.html, prompt, scorecard, deploy file, budget, ceiling, verify:* threshold, AskKim/Pedigree, export/, import/, upload/ or old/ file touched; no change to offline caching or the switch-off update path; browser navigation/background SW update check remains browser behaviour.
 - Chat: freebuff/566d6cabc49f794966366507
 
+### 2026-12-17 11:21 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
+
+- Did: Added deterministic mock-herd generator scripts/generate-mock-herds.ts and two compact invented Rabbit backups under docs/fixtures/mock-herds/: Meadowbrook Rabbitry 150 rabbits (43 breedings, 183 tasks, 497 care logs, 136 cages, 4 shows, 5 tiny PNG photos) and Stonebridge Rabbitry 1,500 rabbits (408 breedings, 1,641 tasks, 3,552 care logs, 1,324 cages, 4 shows, 4 photos), with real parser/inspector/restore/round-trip tests in src/domain/__tests__/mockHerdsFixtures.test.ts and a docs/README index row.
+- Ref: Commit dac53afcc; docs/fixtures/mock-herds/README.md; generator --check passes; focused test 5/5; tsc, verify:gates, audit:docs, verify:dual-audience, verify:fixtures, verify:agent-doc-links, preflight:lint and verify:landing-tree pass.
+- Do not repeat: No Admin installer builds page, live repo, gates, ceilings, budget, master prompt, import-samples or real keeper data touched; Kim still needs to add Admin links and copy the files to staging.
+- Chat: freebuff/0235c0d7f343d1fc039b9708
+
 ### 2026-12-17 11:14 CST — chats (chat: offline-switch-decision-row-2026-12-17)
 
 - Did: Added hard owner decision row decision-offline-switch-stops-updates to src/domain/humanAttentionRegister.ts in the Decisions section, evidence anchors in docs/agent/findings/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md, added state page docs/agent/state/offline-switch-stops-updates-decision-2026-12-17.md and README rows in docs/agent/README.md and docs/README.md; verify:human-register PASS (65 open rows, 11 hard) and owner:queue prints the row under HARD; docs and register only, no app code changed
