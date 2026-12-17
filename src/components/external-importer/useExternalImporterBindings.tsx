@@ -33,6 +33,11 @@ import {
   makeCsvColumnOverrideKey,
 } from '../../domain/importers/csvColumnMapper';
 import {
+  csvDateWindowPreset as csvDateWindowPresetBounds,
+  type CsvDateWindow,
+  type CsvDateWindowChoice,
+} from '../../domain/importers/csvDateWindow';
+import {
   buildStarterCsvTemplate,
 } from '../../domain/importers/csvStarterTemplate';
 import {
@@ -49,6 +54,7 @@ import {
   AnimalPhoto,
   isSameSpecies,
   PREDEFINED_SPECIES_PRESETS,
+  todayDateIso,
 } from '../../domain/models';
 import {
   getImageOptimizerPort,
@@ -129,6 +135,7 @@ export interface ExternalImportReceipt {
   rowsAdded: number;
   rowsMatched: number;
   rowsSkipped: number;
+  rowsLeftOutByDateWindow: number;
   sampleRemovedNote: string;
 }
 
@@ -154,9 +161,37 @@ export function countImportRowsRead(preview: PlatformImportPreview): number {
     : preview.animals.length;
 }
 
-/** Rows in a table that named no animal and were left behind by the reader. */
+/** Rows in a table that named no animal and were left behind by the reader, not date-window rows. */
 export function countSkippedImportRows(preview: PlatformImportPreview): number {
-  return Math.max(0, countImportFileRows(preview) - countImportRowsRead(preview));
+  return Math.max(
+    0,
+    countImportFileRows(preview) -
+      countImportRowsRead(preview) -
+      (preview.csvDateWindowLeftOutCount ?? 0)
+  );
+}
+
+/** The receipt's plain sentence for the rows that did not become animals. */
+export function describeImportLeftOutRows(
+  rowsSkipped: number,
+  rowsLeftOutByDateWindow: number
+): string {
+  const rowWord = (count: number) => (count === 1 ? 'row' : 'rows');
+  if (rowsLeftOutByDateWindow > 0) {
+    const total = rowsSkipped + rowsLeftOutByDateWindow;
+    if (rowsSkipped === 0) {
+      return `Left out: ${total} ${rowWord(total)} — outside the date window, so ${
+        total === 1 ? 'it was' : 'they were'
+      } left out.`;
+    }
+    return `Left out: ${total} ${rowWord(total)} — ${rowsLeftOutByDateWindow} outside the date window, and ${rowsSkipped} had no animal name or ear tag.`;
+  }
+  if (rowsSkipped === 0) {
+    return 'Left out: 0 rows — every row had an animal name or ear tag.';
+  }
+  return rowsSkipped === 1
+    ? 'Left out: 1 row — no animal name or ear tag, so it was skipped.'
+    : `Left out: ${rowsSkipped} rows — no animal name or ear tag, so they were skipped.`;
 }
 
 export type ExternalImporterBindings = ReturnType<typeof useExternalImporterBindings>;
@@ -199,6 +234,28 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
   const [csvColumnMapping, setCsvColumnMapping] = useState<
     Record<string, CsvColumnMappingSelection>
   >({});
+  const [csvDateWindowPreset, setCsvDateWindowPresetState] = useState<CsvDateWindowChoice>(
+    'all'
+  );
+  const [csvDateWindowFromIso, setCsvDateWindowFromIso] = useState<string>('');
+  const [csvDateWindowToIso, setCsvDateWindowToIso] = useState<string>('');
+  const setCsvDateWindowPreset = (preset: CsvDateWindowChoice) => {
+    if (preset === 'custom' && !csvDateWindowFromIso && !csvDateWindowToIso) {
+      const recent = csvDateWindowPresetBounds('recent', todayDateIso());
+      setCsvDateWindowFromIso(recent.fromIso);
+      setCsvDateWindowToIso(recent.toIso);
+    }
+    setCsvDateWindowPresetState(preset);
+  };
+  const csvDateWindowTodayIso = todayDateIso();
+  const csvDateWindow = useMemo<CsvDateWindow | null>(() => {
+    if (csvDateWindowPreset === 'all') return null;
+    if (csvDateWindowPreset === 'custom') {
+      if (!csvDateWindowFromIso && !csvDateWindowToIso) return null;
+      return { fromIso: csvDateWindowFromIso, toIso: csvDateWindowToIso };
+    }
+    return csvDateWindowPresetBounds(csvDateWindowPreset, csvDateWindowTodayIso);
+  }, [csvDateWindowPreset, csvDateWindowFromIso, csvDateWindowToIso, csvDateWindowTodayIso]);
   const [createPlaceholdersForUnlinked, setCreatePlaceholdersForUnlinked] =
     useState<boolean>(true);
   const [showDiagnostics, setShowDiagnostics] = useState<boolean>(false);
@@ -472,6 +529,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
       csvColumnMapping:
         Object.keys(csvColumnMapping).length > 0 ? csvColumnMapping : undefined,
       createPlaceholderAncestorsForUnlinked: createPlaceholdersForUnlinked,
+      ...(csvDateWindow ? { csvDateWindow } : {}),
     };
     void parseExternalImportOffThread(importer.id, stagedArchives, snapshot, runOptions)
       .then((parsed) => {
@@ -510,6 +568,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     notePhotoFilenames,
     csvColumnMapping,
     createPlaceholdersForUnlinked,
+    csvDateWindow,
   ]);
 
   const preview = stagedArchives.length > 0 ? archivePreview : externalOcrPreview?.preview ?? null;
@@ -739,6 +798,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
           Math.max(0, preview.animals.length - preview.matchedExistingAnimalsCount),
         rowsMatched: preview.matchedExistingAnimalsCount,
         rowsSkipped: countSkippedImportRows(preview),
+        rowsLeftOutByDateWindow: preview.csvDateWindowLeftOutCount ?? 0,
         sampleRemovedNote: applied?.sampleRemovedNote?.trim() ?? '',
       });
       setStagedArchives([]);
@@ -810,6 +870,13 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     setTemplateNotice,
     csvColumnMapping,
     setCsvColumnMapping,
+    csvDateWindowPreset,
+    setCsvDateWindowPreset,
+    csvDateWindowFromIso,
+    setCsvDateWindowFromIso,
+    csvDateWindowToIso,
+    setCsvDateWindowToIso,
+    csvDateWindow,
     createPlaceholdersForUnlinked,
     setCreatePlaceholdersForUnlinked,
     showDiagnostics,

@@ -18,6 +18,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-17 01:28 CST — bo
+
+- Did: CSV import date window: Date window drop-down on the spreadsheet importer (All dates default, Recent 4 months back/3 months ahead, Wider 12/3, Custom From/To), filters rows by inclusive birth date before review/write, review says The date window left out N rows. and receipt names outside-the-window rows; red-first domain and render tests failed on main then passed 11/11; browser check on built assets/index-DGgdSrt6.js at 390x844 and 1280x900 had 0 console errors; verify:gates PASS
+- Ref: Code commit 331061001 on branch freebuff/62b95ee801bb95bfab93042d from fresh origin/main 60e098cf1; state page docs/agent/state/csv-date-window-2026-12-17.md; calendar import, tasks, CSV export and @features/csv-importer untouched
+- Do not repeat: Waits on the Merge Train if origin/main is green; Kim to say if All dates (no limit) should stay the default for CSV; no calendar/tasks/export files touched
 ### 2026-12-17 01:05 CST — bo
 
 - Did: Merged fresh origin/main 33d4b5b29a into docs/failed-branch-rescue-2026-12-16 for the failed-* rescue landing: kept both sides of the docs/README.md, docs/agent/README.md, docs/agent/team/wire/bo.md and wire/INDEX.md conflicts, rebuilt the wire index, added the waiting-on-Bo-and-Bea line for the three Needs a call branches failed-1797117143000-baf844964, failed-1797117374000-a75228519 and failed-1797117766000-a75228519 with what each changes and the smallest question for each, and queued the branch through the Merge Train. Rescued content unchanged; no branch deleted by hand; forbidden files untouched.

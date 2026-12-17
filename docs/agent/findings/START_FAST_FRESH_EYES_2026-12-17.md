@@ -13,12 +13,21 @@ command and rule was checked against the tree. The page was not edited; no code 
 
 **Result: 4 breaks in the page.**
 
+**Follow-up (2026-12-17):** all four breaks are fixed in `22d7b39c5`; the read above is kept as written.
+
 | Line | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
 | 51 | "Land with `npm run land`, one branch at a time." | `docs/agent/rules/LANDING.md` Part 2 (line 87) says a cloud chat shell has no GitHub credentials, so `npm run land` cannot push its branch and the train never sees it; the chat pushes the `queue-*` branch through the connected GitHub push and checks `origin/main` by hand. `START_AS_A_NEW_ASSISTANT.md` line 137 now carries that cloud-chat path. | Add the cloud-chat push path or point to `LANDING.md` Part 2. |
 | 53, 76 | "your wire entry and `LANDED.md` line" and "`LANDED.md` is big: grep it, do not open it", with no folder. | `LANDED.md` is at `docs/agent/team/LANDED.md`; there is no `LANDED.md` at the repo root. `START_AS_A_NEW_ASSISTANT.md` line 138 gives the full path. | Write `docs/agent/team/LANDED.md` in both lines. |
 | 60-61 | "A plan claim is three commands (`npm run plans:claim -- claim` / touch / `release`)." | Bare `npm run plans:claim -- claim` exits 1 with `[plans:claim] claim needs --plan <plan-name>, e.g. workorder-<topic>`; `touch` and `release` take the same form (`docs/agent/rules/PLAN_LIFECYCLE.md` gives `npm run plans:claim -- claim\|touch\|release --plan workorder-<topic> --mine <label>`). | Show the full form with `--plan` and `--mine`, or point to `PLAN_LIFECYCLE.md`. |
 | 63-64 | "Wire and ask: append with `npm run wire:append` / `npm run ask:append` in your own file." | Bare `npm run wire:append` and `npm run ask:append` both exit 1 with usage lines; `wire:append` needs `--author <author> [--chat "<label>"] "what I did" "what I claim" "what waits on whom"`, and `ask:append` needs `--author <author> --question "…"` (answer form in `docs/agent/team/ASK.md`). | Show the full forms, or point to `WIRE_HOWTO.md` and `ASK.md`. |
+
+**Fix status (2026-12-17, commit `22d7b39c5`).**
+
+- **Line 51 — fixed in `22d7b39c5`:** the rule now names the cloud-chat route: push the `queue-*` branch through the connected GitHub push and the train lands it (`LANDING.md` Part 2).
+- **Lines 53 and 76 — fixed in `22d7b39c5`:** both lines now use `docs/agent/team/LANDED.md`.
+- **Lines 60-61 — fixed in `22d7b39c5`:** the plan-claim line now gives the full `claim|touch|release --plan workorder-<topic> --mine <label>` form.
+- **Lines 63-64 — fixed in `22d7b39c5`:** the wire and ask line now gives the full argument forms and points to `ASK.md` for the answer form.
 
 ### What matched
 
