@@ -224,7 +224,7 @@ describe('a route chunk the deploy removed (IMP-618)', () => {
       configurable: true,
     });
     window.sessionStorage.clear();
-    configureLazyRouteDefaults({ onRefreshPrecache });
+    configureLazyRouteDefaults({ onRefreshPrecache, isOnline: () => false });
 
     const loader = vi.fn(async () => {
       throw new TypeError(
@@ -247,7 +247,7 @@ describe('a route chunk the deploy removed (IMP-618)', () => {
       'Admin'
     );
     expect(fileName).not.toBe('.');
-    expect(fileName).toBe('Admin screen');
+    expect(fileName).toBe('the Admin screen file');
 
     const sentence = routeChunkSentence({ routeLabel: 'Admin', fileName, staleShell: true });
     expect(sentence).not.toMatch(/fetch\s*\./);

@@ -4,7 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # Stale update replaced the recovery notice with Page not found — 2026-12-17
 
 **Last-Edited Timestamp:** 2026-12-17
-**Base:** `origin/main` `e578e205b`
+**Base:** fresh `origin/main` (baseline repro `e578e205b`; final merge `bc2431cbd`)
 **Branch:** `freebuff/ae8af607f6c4bbf3fbea2f2b`
 
 ## PART 1 — FOR HUMANS
@@ -52,15 +52,15 @@ already-loaded old app. The decision needed from Kim is in “Follow-up plan and
 
 Build A (`/tmp/iphone-0917/build-a-fixed`, built from this branch with
 `DEV_PAGES_REPO=AskKim/A3-5 GITHUB_REPOSITORY=AskKim/A3-5 npm run build -- --base=/A3-5/`):
-`build.json` = `{ "entry": "assets/index-BjIwhg6v.js", "appVersion": "0.1.0-alpha.3", "builtAt": "2026-12-17T15:48:45.005Z", "commit": "e578e205", "dev": false }`;
-entry 379,537 B, sha256 `28e8fe48eb2966393f4b69f91497d70cc91614cf0736f2476144e78404647885`;
-`sw.js` 36,542 B, sha256 `5c6089c119862e898c576ca8776ba597e712d59a6eb3ccd8ed377c539259ec7e`;
+`build.json` = `{ "entry": "assets/index-BNgvSa2r.js", "appVersion": "0.1.0-alpha.3", "builtAt": "2026-12-17T16:54:04.927Z", "commit": "99be4244", "dev": false }`;
+entry 379,537 B, sha256 `9a71e9c9a0bf7ce84b7e8bbb14dac606db67dc8445e2b1e19ebe6e434a20dd41`;
+`sw.js` 36,542 B, sha256 `2404016b4111396d4600d37781e37fa3b59910c5d28bd878a17bcf1c25dccf73`;
 precache **130 entries** on the dev-preview build.
 
 Build B (`/tmp/iphone-0917/build-b-fixed`, a scratch copy of the fixed files with visible marker words):
-`build.json` = `{ "entry": "assets/index-BWIgZQua.js", "appVersion": "0.1.0-alpha.3", "builtAt": "2026-12-17T15:16:00.000Z", "commit": "b2b2b2b2", "dev": false }`;
-entry 379,566 B, sha256 `24aac3b3b967723d668ca5ec955c9c328a9453330673fb36cedff3b11fe45984`;
-`sw.js` 36,542 B, sha256 `bef8602fd9d3028cb35631f322b2f9c50501ee62ab90f06a4848fc819170c849`.
+`build.json` = `{ "entry": "assets/index-CLQbPXLX.js", "appVersion": "0.1.0-alpha.3", "builtAt": "2026-12-17T16:54:06.513Z", "commit": "unknown", "dev": false }`;
+entry 379,566 B, sha256 `3a8d60383daea8eb9e7798583487e32f68470f575896113113c23fb4536a9738`;
+`sw.js` 36,542 B, sha256 `0730a86e7e272e891b65395b62bf731b380a63b5bfbac43214c2f05bab085f12`.
 Marker differences: Admin description `(second build)`, Settings title `Settings (second build)`,
 Herd heading `Herd (second build)`, `data-build="b"`.
 
@@ -94,7 +94,7 @@ notice with `Reload to update`, `Back to Home`, the missing file name and
 
 | Area and screen/part | Result in stale state | Detail |
 | --- | --- | --- |
-| **Settings top panel and Quick Launchers** | **Loads A cached** | `Settings & Preferences`; `Open All (6 closed)`, `Hide Top Panel`, `Import / Export & Backup`, `Developer`, `Admin`, `About` all present; build stamp shows A `build BjIwhg6v · e578e205`. |
+| **Settings top panel and Quick Launchers** | **Loads A cached** | `Settings & Preferences`; `Open All (6 closed)`, `Hide Top Panel`, `Import / Export & Backup`, `Developer`, `Admin`, `About` all present; build stamp shows A `build BNgvSa2r · 99be4244`. |
 | Settings section `identity` | **Loads A cached** | `Farm & Breeder Identity`; form present. |
 | Settings section `species_standards` | **Loads A cached** | `Species & Pedigree Standards`. |
 | Settings section `appearance` | **Loads A cached** | `Appearance & Custom Color Studio`. |
@@ -103,16 +103,16 @@ notice with `Reload to update`, `Back to Home`, the missing file name and
 | Settings section `backup_install_shortcuts` | **Loads A cached** | `Backup, Install & Shortcuts`; includes Keyboard Navigation Shortcuts and `Shortcuts (?)`; `ShortcutsHelpDialog-BbscWCPp.js` is precached. |
 | Settings → About dialog | **Loads A cached** | `The Free Pedigree Project v0.1.0-alpha.3`, pillars and links dialog opened and closed; no refresh notice. |
 | Settings → Health Library / Help Guides | **Not offered** | Hidden modules by default (`healthReference: 'hidden'`, `documentation: 'hidden'` in `src/app/moduleHiderIds.ts`), so the launchers are absent; `HealthReferenceModal` / `HelpDocumentationModal` lazy chunks are also hidden. |
-| Settings → Developer (warm: opened before deploy) | **Loads A cached** | Verified separately: `DevelopmentRouteView-B58Q9Blw.js` was in `on-demand-chunks` from the earlier open; after B deployed offline, all four tabs loaded from A: `Storage & OPFS` (`Storage Protection & Quota Pre-Flight`, `OPFS Namespace & Canary Inspector`, `Database Collection Footprint & Rolling Mirrors`), `Runtime & Sync` (`Connectivity Governor & Clock Causality`, `App Update Policy & Release Gate Inspector`, `Browser Capability Matrix & Worker Pool Control`), `Logs & Support` (`Diagnostic & Crash Logs · Support Bundle`, `Boot and crash log`, `Manual Diagnostic Event`), `Maintenance & Resets` (`Database Health, Photo Pruner & Cache Recovery`, `Safeguarded Cache, Sync & Data Reset Controls`). |
-| Settings → Developer (cold: never opened) | **Needs new build → notice** | Title `Development — The Free Pedigree Project`; heading `Development could not open`; notice says `It could not fetch DevelopmentRouteView-B58Q9Blw.js, which the new version replaced. Connect to the internet, then reload to get the new version. Your records are safe.` with `Reload to update` and `Back to Home`; no `Page not found`, no dev crash panel. Back returned to A Settings. |
+| Settings → Developer (warm: opened before deploy) | **Loads A cached** | Verified separately: `DevelopmentRouteView-pSTtaCq9.js` was in `on-demand-chunks` from the earlier open; after B deployed offline, all four tabs loaded from A: `Storage & OPFS` (`Storage Protection & Quota Pre-Flight`, `OPFS Namespace & Canary Inspector`, `Database Collection Footprint & Rolling Mirrors`), `Runtime & Sync` (`Connectivity Governor & Clock Causality`, `App Update Policy & Release Gate Inspector`, `Browser Capability Matrix & Worker Pool Control`), `Logs & Support` (`Diagnostic & Crash Logs · Support Bundle`, `Boot and crash log`, `Manual Diagnostic Event`), `Maintenance & Resets` (`Database Health, Photo Pruner & Cache Recovery`, `Safeguarded Cache, Sync & Data Reset Controls`). |
+| Settings → Developer (cold: never opened) | **Needs new build → notice** | Title `Development — The Free Pedigree Project`; heading `Development could not open`; notice says `It could not fetch DevelopmentRouteView-pSTtaCq9.js, which the new version replaced. Connect to the internet, then reload to get the new version. Your records are safe.` with `Reload to update` and `Back to Home`; no `Page not found`, no dev crash panel. Back returned to A Settings. |
 | Settings → Import / Export Hub (`All Sections`) | **Loads A cached** | `Import / Export Hub`; `System Backup`, `Local Backups (1)`, `Imports`, `2A · Native Restore, Merge & Herd Roster CSV`, `External Platform Importer`, `Date window`, `Match chores from your breeding calendar`. |
 | Import / Export tab `01 · System Backup` | **Loads A cached** | `System Backup`, `Local Backups (1)`. |
 | Import / Export tab `02 · Imports` | **Loads A cached** | `Imports`, `2A · Native Restore, Merge & Herd Roster CSV`, `External Platform Importer`, `Date window`, `Match chores from your breeding calendar`. |
 | Import / Export tab `03 · Exporters` | **Loads A cached** | `Exporters (Non-Native Formats)`, `Herd Roster Spreadsheet`, `Kindling & Litter Records Spreadsheet`, `Task List Spreadsheet`, `Handover Pack`, `Formal Pedigree`. |
 | Import / Export tab `Sync / Multi-Device` | **Not offered** | `p2p-sync` and `cloud-sync` are hidden in the dev-preview build (`syncEnabled = false`), so the tab is absent. |
 | Import / Export → Back to Settings | **Works** | Returned to A `Settings & Preferences`. |
-| Settings → Admin | **Needs new build → notice** | Title `Admin — The Free Pedigree Project`; heading `Admin could not open`; notice says `It could not fetch AdminScreen-Q66U6XoM.js, which the new version replaced. Connect to the internet, then reload to get the new version. Your records are safe.` with `Reload to update` and `Back to Home`; no `Page not found`, no dev crash panel. Browser Back returned to A Settings. |
-| Admin from Herd (Kim's tap) | **Needs new build → notice** | Same notice at the same URL `/A3-5/herd/`; no document navigation; precache stayed **130 entries**; diagnostic ring recorded `warn` `Route "Admin" needs a reload: AdminScreen-Q66U6XoM.js is not in this shell's build`, not `FATAL [react]`; console printed the `RouteChunkError` stack and failed resource, page errors 0. |
+| Settings → Admin | **Needs new build → notice** | Title `Admin — The Free Pedigree Project`; heading `Admin could not open`; notice says `It could not fetch AdminScreen-D_L19GQc.js, which the new version replaced. Connect to the internet, then reload to get the new version. Your records are safe.` with `Reload to update` and `Back to Home`; no `Page not found`, no dev crash panel. Browser Back returned to A Settings. |
+| Admin from Herd (Kim's tap) | **Needs new build → notice** | Same notice at the same URL `/A3-5/herd/`; no document navigation; precache stayed **130 entries**; diagnostic ring recorded `warn` `Route "Admin" needs reload: AdminScreen-D_L19GQc.js missing`, not `FATAL [react]`; console printed the `RouteChunkError` stack and failed resource, page errors 0. |
 | Admin: Project state, Rules an agent follows, Needs the owner, Admin tools (Prompts, Suggestion backlog, Workflows, Human attention, Lost & Found, Storage Stress, Run page), Hide Module Helper, Documentation dialogs | **All inside the missing Admin chore/child chunks** | None are present in the A shell; the A shell has no Admin screen file, no Admin runtime cache (`vite.config.ts` excludes `AdminScreen-*`, `AdminWorkflowsScreen-*`, `HideModuleHelperPage-*`, `SuggestionsBacklogScreen-*`, `PromptsDirectoryScreen-*` under the owner's online-only rule). All need the refresh, so the calm notice covers them. After reconnect + `Reload to update`, Admin opened on B with `The owner's tools in one room (second build)` and headings `Admin`, `Project state`, `Rules an agent follows`, `Needs the owner (64)`, `Admin tools`, `Hide Module Helper`, `Documentation`. |
 | Admin child routes (Prompts Directory, Suggestion Backlog, Workflows, Hide Module Helper, Human Attention, Lost & Found, Storage Stress, Run page) | **Need new build** | Their chunks are excluded from precache (same owner rule) and are not in A's shell; they require the new build like the Admin room. |
 | Back from the notice | **Works** | From Herd → Admin notice, `history.back()` returned to A `Herd` with no notice and no crash. From Settings → Admin or Developer notice, `history.back()` returned to A Settings. |
@@ -121,35 +121,40 @@ notice with `Reload to update`, `Back to Home`, the missing file name and
 ### What was fixed
 
 - `src/utils/lazyRoute.tsx`
-  - `extractChunkFileName`: strips trailing `.,;:!?` and requires an alphanumeric character, so Safari's
-    `Importing a module script failed.` yields the fallback screen name, never `.`.
-  - `routeChunkSentence`: uses `the <Route> screen file` when the name is blank, punctuation-only or
-    the fallback screen label; the stale sentence now says `Connect to the internet, then reload to
-    get the new version. Your records are safe.`
-  - `recoverFreshShellOnce`: when `navigator.onLine === false`, marks the shell stale, logs a warning
-    diagnostic and returns `false` without `markFreshReloadPending`, refreshing the precache or
-    replacing the address with `?fresh=`. `go()` re-checks offline before replacing the URL.
-  - `applyUpdateThenReload`: offline, does a plain reload instead of asking the updater to swap
-    workers or clear the precache.
+  - `extractChunkFileName`: Safari's `Importing a module script failed.` matches with no token because
+    the pattern rejects a leading full stop (`[^\s.]\S*`); the fallback is `the <Route> screen file`,
+    never `.`.
+  - `routeChunkSentence`: always uses the provided whole file name and says `Connect to the internet,
+    then reload to get the new version. Your records are safe.` The failed-route fallback names
+    `the <Route> screen file`.
+  - `loadWithSingleRetry`: computes `online` from the existing host hook
+    `activeChunkReloadDefaults.isOnline` (wired in production to `getEffectiveOnlineStatus`, which
+    covers `navigator.onLine === false`, Manual Offline Mode and a probe marked unreachable). Offline,
+    shell detection stays `unknown` and `recoverFreshShellOnce` is not called on either stale/failed
+    path, so no `?fresh=` navigation, no reload marker and no precache refresh happen; the notice keeps
+    the precache. Online recovery is unchanged. Existing `applyPwaUpdateNow` already guards its
+    precache purge with `getEffectiveOnlineStatus`, so an offline Reload keeps the cache.
+  - Internal warning/retry diagnostic strings were shortened to fit the boot closure budget (for
+    example `Route "Admin" needs reload: AdminScreen-D_L19GQc.js missing`); no keeper-facing notice
+    wording was shortened.
 - `src/sw.ts`: the `PEDIGREE_REFRESH_PRECACHE` message handler replies
   `{ type: PEDIGREE_REFRESH_PRECACHE_DONE, cleared: 0, offline: true }` and returns before deleting
   caches when `navigator.onLine === false`.
-- `src/storage/pwaUpdateManager.ts`: `refreshPrecacheThroughServiceWorker` returns `0` immediately
-  when `navigator.onLine === false`, so the cache is not purged.
 - `src/components/DevelopmentErrorBoundary.tsx`: ignores `RouteChunkError` in `componentDidCatch`
   (no `recordReactCrash`, no `FATAL [react]`) and rethrows it from `render`, so the outer
   `RouteErrorBoundary` shows the calm notice.
+- `src/storage/pwaUpdateManager.ts`: no change; its existing offline purge guard is used.
 
 No gates, ceilings, budgets, master prompt or live-repo files changed. Existing online recovery tests
-still pass; the only new branch is the offline guard.
+still pass; the new branch is the offline skip of native recovery via the existing host hook.
 
 ### Red-first tests (failed on current `origin/main` before the fix)
 
 - `src/utils/__tests__/lazyRouteStaleShell.test.tsx`
   - `names the screen instead of a blank full stop when Safari reports a module script failure` —
     failed on main with `fileName === '.'`.
-  - `keeps the notice on screen without reloading or clearing the precache while offline` — failed on
-    main because `onRefreshPrecache` was called once.
+  - `keeps the notice on screen without reloading or clearing the precache while offline` — sets the
+    host hook `isOnline: () => false` and failed on main because `onRefreshPrecache` was called once.
 - `src/components/__tests__/DevelopmentErrorBoundary.render.test.tsx`
   - `passes a route chunk update failure to the outer refresh notice instead of the crash panel` —
     failed on main because the `role="alert"` developer crash panel rendered in place of the notice.
@@ -159,13 +164,18 @@ still pass; the only new branch is the offline guard.
 
 ### Proof on the fixed tree
 
-- Focused tests: 6 files, **74 tests passed**:
+- Focused tests: 7 files, **77 tests passed**:
   `lazyRouteStaleShell.test.tsx`, `DevelopmentErrorBoundary.render.test.tsx`,
   `lazyRouteBoundary.render.test.tsx`, `lazyRoute.test.ts`, `serviceWorker.test.ts`,
-  `pwaUpdateStaleShell.test.ts`.
+  `pwaUpdateStaleShell.test.ts`, `offlineNet2StaleShell.test.ts`.
 - `npx tsc --noEmit`: exit 0.
-- `npm run build`: exit 0; production keeper build precache **128 entries (4408.50 KiB)**.
+- `npm run build`: exit 0; production keeper build precache **128 entries (4407.81 KiB)**.
+- `npm run verify:chunks`: PASS; production keeper build (base `/`) 108 chunks, 630 static edges, 0
+  cycles, largest 370 KiB, boot closure 25 chunks / **1,242,095 B** (17 B under the 1,213 KiB limit of
+  1,242,112 B). The first landing was quarantined for 1,214 KiB > 1,213 KiB; trimming the boot
+  closure fixed it without changing any budget or ceiling.
 - `npm run verify:gates`: PASS after regenerating `KNOWLEDGE_BASE.md` with `npm run knowledge:write`.
+- `npm run verify:extraction`: PASS (52 test files / 697 tests).
 - Browser verification (fixed A → B, 390 × 844): offline Admin notice, Back, reconnect + Reload to
   update → B Herd → B Admin; offline Settings all 6 sections + About + Import/Export hub all tabs;
   offline cold Developer notice; offline warm Developer all 4 tabs; online Admin/Settings auto update;
@@ -178,10 +188,11 @@ still pass; the only new branch is the offline guard.
   dev-preview `/A3-5/` build (Admin active). This is not a physical iPhone, not installed iOS Safari,
   and not a real deploy. Network cut set `navigator.onLine = false` and destroyed sockets; guard keys
   were cleared on each document start.
-- **Online-but-unreachable network:** the offline guards test `navigator.onLine === false`. If a phone
-  reports online while packets fail (captive portal or dead cellular with Wi-Fi shown), the old
-  `?fresh=` path and precache clear can still happen. A follow-up should make the SW precache refresh
-  failure-safe rather than relying only on `navigator.onLine`.
+- **Online-but-unreachable network:** the route-open offline skip uses the host's effective online
+  status, which covers `navigator.onLine === false`, Manual Offline Mode and a probe recorded as
+  unreachable. If packets fail while the browser still reports online and no probe has marked the
+  device unreachable yet, `?fresh=` and the precache refresh can still run; a follow-up should make
+  the SW precache refresh failure-safe rather than relying on the connectivity snapshot.
 - **`UPDATE-PRECACHE-EMPTY-1` (already recorded in `OFFLINE_SWITCH_UPDATE_2026-12-17.md`):** after the
   online `Reload to update` completed, the Workbox precache in this harness was 0 entries (the new
   build had loaded from network); the new worker's install fill was not observed before the context
@@ -197,11 +208,11 @@ still pass; the only new branch is the offline guard.
 cold Developer screen from the old app because their code is not in the old app's precache or runtime
 cache. The files left out by `vite.config.ts` are:
 
-- `AdminScreen-Q66U6XoM.js` 173,252 B, `AdminWorkflowsScreen-BlHGDY1e.js` 24,324 B,
+- `AdminScreen-D_L19GQc.js` 173,247 B, `AdminWorkflowsScreen-BlHGDY1e.js` 24,324 B,
   `HideModuleHelperPage-C0MX6W73.js` 75,494 B, `SuggestionsBacklogScreen-UjR6sXGo.js` 36,034 B,
   `PromptsDirectoryScreen-R1EJqoXR.js` 25,077 B (Admin cluster ~334 KB raw; the config comment calls
   the owner rule online-only: "~141 KiB off the install budget", no runtime cache).
-- `DevelopmentRouteView-B58Q9Blw.js` 154,272 B.
+- `DevelopmentRouteView-pSTtaCq9.js` 154,277 B.
 
 The production keeper precache is already **128 entries / 4408.50 KiB** near the recorded 4439 KiB
 ceiling, and the owner rule deliberately excludes these chunks. Therefore the safe choice near the
@@ -236,21 +247,22 @@ work, together with the source and test edits on the branch.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-- **Base and builds:** fresh `origin/main` `e578e205b`; branch `freebuff/ae8af607f6c4bbf3fbea2f2b`.
-  Build A copied the working tree to `/tmp/iphone-0917/build-a-fixed` with
-  `DEV_PAGES_REPO=AskKim/A3-5 GITHUB_REPOSITORY=AskKim/A3-5 npm run build -- --base=/A3-5/`
-  (entry `assets/index-BjIwhg6v.js`, 379,537 B, sha256 `28e8fe48eb2966393f4b69f91497d70cc91614cf0736f2476144e78404647885`,
-  `sw.js` 36,542 B, sha256 `5c6089c119862e898c576ca8776ba597e712d59a6eb3ccd8ed377c539259ec7e`,
-  precache 130 entries on dev preview). Build B reused the older marker tree at
-  `/tmp/iphone-0917/tree-b` with the four fixed source files copied in, built with the same base/env;
-  entry `assets/index-BWIgZQua.js`, 379,566 B, sha256
-  `24aac3b3b967723d668ca5ec955c9c328a9453330673fb36cedff3b11fe45984`, `sw.js` 36,542 B, sha256
-  `bef8602fd9d3028cb35631f322b2f9c50501ee62ab90f06a4848fc819170c849`; `build.json` commit patched
-  to `b2b2b2b2` and `builtAt` to `2026-12-17T15:16:00.000Z` for the harness. Marker chunks:
-  A `AdminScreen-Q66U6XoM.js`, `DevelopmentRouteView-B58Q9Blw.js`,
-  `ImportExportHubScreen-DDPdvD3b.js`, `SettingsRouteView-CLqyJDQh.js`;
-  B `AdminScreen-BYr0IRq-.js`, `DevelopmentRouteView-E7gd7aKy.js`,
-  `ImportExportHubScreen-BdEO5RKY.js`, `SettingsRouteView-DtoJIl3M.js`.
+- **Base and builds:** fresh `origin/main` (baseline repro `e578e205b`; final merge `bc2431cbd`);
+  branch `freebuff/ae8af607f6c4bbf3fbea2f2b`. Build A built the verified working tree on branch tip
+  `99be4244f` with `DEV_PAGES_REPO=AskKim/A3-5 GITHUB_REPOSITORY=AskKim/A3-5 npm run build --
+  --base=/A3-5/` (entry `assets/index-BNgvSa2r.js`, 379,537 B, sha256
+  `9a71e9c9a0bf7ce84b7e8bbb14dac606db67dc8445e2b1e19ebe6e434a20dd41`, `sw.js` 36,542 B, sha256
+  `2404016b4111396d4600d37781e37fa3b59910c5d28bd878a17bcf1c25dccf73`, precache 130 entries on
+  dev preview). Build B reused the marker tree at `/tmp/iphone-0917/tree-b` with the final fixed
+  `lazyRoute.tsx` and reverted `pwaUpdateManager.ts` copied in, built with the same base/env; entry
+  `assets/index-CLQbPXLX.js`, 379,566 B, sha256
+  `3a8d60383daea8eb9e7798583487e32f68470f575896113113c23fb4536a9738`, `sw.js` 36,542 B, sha256
+  `0730a86e7e272e891b65395b62bf731b380a63b5bfbac43214c2f05bab085f12`; `build.json` has commit
+  `unknown` and `builtAt` `2026-12-17T16:54:06.513Z`. Marker chunks:
+  A `AdminScreen-D_L19GQc.js`, `DevelopmentRouteView-pSTtaCq9.js`,
+  `ImportExportHubScreen-CW6_EyLQ.js`, `SettingsRouteView-Jh9xfpUQ.js`;
+  B `AdminScreen-BiVdXrQO.js`, `DevelopmentRouteView-4T1x75yf.js`,
+  `ImportExportHubScreen-BCK2T6H-.js`, `SettingsRouteView-BbIvSKwE.js`.
 - **Harness:** `/tmp/iphone-0917/verify.mjs` (scratch; removed), plain Node `http` server on
   `127.0.0.1:43192` serving A or B at `/A3-5/`; offline flag destroys sockets and (`context.setOffline(true)`)
   sets `navigator.onLine = false`; `addInitScript` clears `pedigree_boot_crash_ts`,
@@ -261,10 +273,10 @@ work, together with the source and test edits on the branch.
   `/tmp/iphone-0917/verify-results.json` (scratch). Diagnostic ring key
   `a3-5__pedigree_crash_ring_v1`; after the fix the route failure is logged as
   `level: "warn", category: "runtime", route: "admin"`,
-  `message: 'Route "Admin" needs a reload: AdminScreen-Q66U6XoM.js is not in this shell\'s build'`.
+  `message: 'Route "Admin" needs reload: AdminScreen-D_L19GQc.js missing'`.
 - **Exact notice text (offline Admin from Herd):**
   `Admin could not open` / `This screen could not load because the app has been updated since this
-  copy was opened. It could not fetch AdminScreen-Q66U6XoM.js, which the new version replaced.
+  copy was opened. It could not fetch AdminScreen-D_L19GQc.js, which the new version replaced.
   Connect to the internet, then reload to get the new version. Your records are safe.` / buttons
   `Reload to update` and `Back to Home`. URL stayed `/A3-5/herd/`; document request log had only
   initial `/A3-5/` and `/A3-5/herd/`; `workbox-precache-v2-http://127.0.0.1:43192/A3-5/` stayed 130
@@ -272,17 +284,16 @@ work, together with the source and test edits on the branch.
   requests only `net::ERR_INTERNET_DISCONNECTED` on the chunk and `/sw.js` probe).
 - **Cache details after reload:** while offline at notice, precache 130 with no `AdminScreen` or
   `DevelopmentRouteView` entries; after warm Developer, `on-demand-chunks` held one entry
-  (`DevelopmentRouteView-B58Q9Blw.js`) and precache stayed 130; after reconnect + Reload to update,
+  (`DevelopmentRouteView-pSTtaCq9.js`) and precache stayed 130; after reconnect + Reload to update,
   precache was 0 (new build served from network; matches `UPDATE-PRECACHE-EMPTY-1`).
 - **Files changed:** `src/utils/lazyRoute.tsx` (`extractChunkFileName`, `routeChunkSentence`,
-  `recoverFreshShellOnce`, `go`, `applyUpdateThenReload`), `src/components/DevelopmentErrorBoundary.tsx`
-  (`componentDidCatch`/`render` for `RouteChunkError`), `src/sw.ts` (offline guard in
-  `PEDIGREE_REFRESH_PRECACHE`), `src/storage/pwaUpdateManager.ts`
-  (`refreshPrecacheThroughServiceWorker` offline guard), three test files above, `KNOWLEDGE_BASE.md`
-  regenerated by `npm run knowledge:write`, this page, two README rows, wire entry.
+  `loadWithSingleRetry` offline skip via `isOnline`, shortened internal diagnostics),
+  `src/components/DevelopmentErrorBoundary.tsx` (`componentDidCatch`/`render` for `RouteChunkError`),
+  `src/sw.ts` (offline guard in `PEDIGREE_REFRESH_PRECACHE`), three test files above,
+  `KNOWLEDGE_BASE.md` regenerated by `npm run knowledge:write`, this page, two README rows, wire entry.
 - **Tests:** red-first on `e578e205b` — `lazyRouteStaleShell.test.tsx` two new tests failed
   (`fileName` `.`; `onRefreshPrecache` called 1×), `DevelopmentErrorBoundary.render.test.tsx` new
-  test failed (dev crash panel `role="alert"` rendered). Green after fix: 6 files / 74 tests. SW test
+  test failed (dev crash panel `role="alert"` rendered). Green after fix: 7 files / 77 tests. SW test
   added to `src/__tests__/serviceWorker.test.ts` (file total 40 tests). `npx tsc --noEmit` exit 0;
   `npm run build` exit 0; `npm run verify:gates` PASS after `npm run knowledge:write`.
 - **Not tested:** iOS Safari's real `Importing a module script failed.` browser message (covered by
@@ -290,6 +301,7 @@ work, together with the source and test edits on the branch.
   deploy/CDN, online-but-unreachable network, hidden modules Health Library/Help Guides/Sync, Admin
   warm runtime cache (none exists per config), repeated reload guard behavior, `UPDATE-PRECACHE-EMPTY-1`
   install completion.
-- **Checks run for this change:** focused vitest (6 files / 74 tests), `npx tsc --noEmit`,
+- **Checks run for this change:** focused vitest (7 files / 77 tests), `npx tsc --noEmit`,
+  `npm run verify:chunks`, `npm run verify:extraction`,
   `npm run build`, `npm run knowledge:write`, `npm run verify:gates`, docs/wire checks as listed in
   final checks after landing.
