@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 13:39 CST — chats (chat: freebuff/5168c47a8e28d3f7c5b0b825)
+
+- Did: F7 of workorder-test-signals-and-fixtures on branch freebuff/5168c47a8e28d3f7c5b0b825 from fresh origin/main a600be17a: componentsScreenResiduals.test.tsx has no store row to wait on; no residual screen holds a store in these tests and none writes a store row (SpeciesDashboardScreen gets a store stub and only reads rendered launchers and the photo map), so each write path is a mock port whose settled promise drives the screen (Bench onCommitEntry and onArchiveAnimal; Economics downloadTextFile, optimizeImageFile and onSaveYouthProjectBook; Suggestions load, save, remove and clear; E-Legs optimizeImageFile and onSaveShow; Journal onSaveJournalEntry); the twelve text-wait tests now wait on each port's recorded call and its settled promise before reading the next row, notice, alert, closed dialog or panel, or kept editor (test commit 20d9bb3fa); removing the port calls failed all twelve at that wait and restored passed 48 of 48 with no timeout raised.
+- Ref: Row F7 marked [DONE] and rewritten to the real signal; claim c5168c4 released; branch freebuff/5168c47a8e28d3f7c5b0b825 lands through the Merge Train.
+- Do not repeat: No store-row write exists in these tests; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: freebuff/5168c47a8e28d3f7c5b0b825
+
 ### 2026-12-17 12:52 CST — chats (chat: freebuff/8c4ac63c7492879a42829594)
 
 - Did: Marked M2 S1b of workorder-coverage-repo-sweep-3 DONE after extending the landed webSqliteAdapterInternals.test.ts from 16 to 23 tests (tests only, no source change): the six edge catches, wiped-storage recovery, the falling tier detector, the salvage stream, the paginated 512 cap with a missing root, older-schema reload and releaseDuplicateMirror; measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/webSqliteAdapter.ts: statements 95.26 (643/675) to 99.26 (670/675), branches 84.16 (388/461) to 86.77 (400/461), functions 82.89 (63/76) to 94.74 (72/76); five dark lines stay with reasons (351, 892, 901, 1029, 910).
