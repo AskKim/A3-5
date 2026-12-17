@@ -16,6 +16,47 @@ git history. The source page was not edited; no code or copy changed.
 
 **Result: 10 breaks.**
 
+**Fix status (2026-12-17, commit `857a2c448`):** all 10 breaks are fixed in
+[`docs/agent/rules/COVERAGE.md`](../rules/COVERAGE.md) in `857a2c448`; none was moot and none is left
+open. The read below is kept as written. Only `docs/agent/rules/COVERAGE.md` changed in the fix
+commit; no app code, copy or other rules page changed. The fix added 19 lines, so current line
+numbers in the source page have shifted from the read below.
+
+**Fix status by break (2026-12-17, commit `857a2c448`, fresh `origin/main` `6b10d1784`).**
+
+| Break | Lines | Status | Commit |
+| --- | --- | --- | --- |
+| 1 | 568, 651, 804, 972, 1071, 1096, 1127, 1269; 22 | fixed | `857a2c448` |
+| 2 | 377 | fixed | `857a2c448` |
+| 3 | 724 | fixed | `857a2c448` |
+| 4 | 1141 | fixed | `857a2c448` |
+| 5 | 269 | fixed | `857a2c448` |
+| 6 | 63, 77-78, 89-101 | fixed | `857a2c448` |
+| 7 | 404 | fixed | `857a2c448` |
+| 8 | 121, 233, 399-403 | fixed | `857a2c448` |
+| 9 | 122, 140-141, 211-215, 263-264 (examples) | fixed | `857a2c448` |
+| 10 | 26 | fixed | `857a2c448` |
+
+- Break 1: the eight Part 2 rows now point at `docs/agent/COVERAGE_DARK_LINES.md`, matching the
+  archived source page.
+- Break 2: the target-list paragraph now says the file was at `e9745a18^` and was removed with the
+  plan in `e9745a18`.
+- Break 3: the Evans importer row is marked historical and names `2782073b4`.
+- Break 4: the native shard paragraph names
+  `src/domain/__tests__/preflightReleaseSweepFreshness.test.ts` and the move commit `37ea2cd1e`.
+- Break 5: the `herdBossSecondaryAndPhotos.ts` row now points at line 891 of
+  `pedigreeImportEngine.ts`.
+- Break 6: the re-measure snippet now lists the four files under `src/domain/genetics/`, and a dated
+  note records the 52-line facade, `e8d842fbf`, `d429f39ae` and the 2026-12-03 rows.
+- Break 7: the facade sentence now says 52 lines, with 60 lines at the 2026-12-10 measurement.
+- Break 8 and break 9: a dated note gives the current route counts and test behaviour and the
+  current line numbers for the named examples, while the 2026-12-03, 2026-12-10 and 2026-12-11 rows
+  stay as the records of those dates.
+- Break 10: the Part 1 summary row now includes the residual unreachable arms recorded by the later
+  coverage children (2026-12-10 to 2026-12-13).
+- Checks after the fix: `npm run audit:docs -- --check` PASS; `npm run verify:agent-doc-links` PASS;
+  `git diff --check` PASS.
+
 | # | Line(s) | What the page says | What the current tree shows | Proposed wording |
 | --- | --- | --- | --- | --- |
 | 1 | 568, 651, 804, 972, 1071, 1096, 1127, 1269; 22 | Eight Part 2 rows cite `COVERAGE_POST_SPLIT_BASELINE.md` as the source of unreachable arms; line 22 says every fact from both source pages is kept verbatim and nothing was summarised. | The archived `archive/agent/COVERAGE_POST_SPLIT_BASELINE.md` in `AskKim/buffy` has `docs/agent/COVERAGE_DARK_LINES.md` on those eight lines. The arms are Part 1 rows (for example lines 122-141, 211-215, 263-264), not Part 2 rows. | Restore `COVERAGE_DARK_LINES.md` (or "Part 1") on those eight rows, so line 22 stays true. |

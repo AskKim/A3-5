@@ -29,6 +29,33 @@ The source page was not edited; docs only. No code, copy or other rules page cha
 | 90-95 | "`deploy-pages.yml` also sits in the live repo so it survives the copy back to dev, so its first `guard` step runs `bun scripts/assert-dev-pages-repo.ts` ..." | This repo's `.github/workflows/deploy-pages.yml` `guard` job steps are `Checkout repository` (`actions/checkout@v4`), `Set up Bun` (`oven-sh/setup-bun@v2`), then `Refuse to run outside the dev repo` (`bun scripts/assert-dev-pages-repo.ts`). The assert script is not the first step. The live `release` copy has no guard job or assert script; the live `main` guard has only the Pages API check. | "This tree's workflow `guard` job checks out the repo and sets up Bun, then runs `bun scripts/assert-dev-pages-repo.ts` before any build: `github.repository` equal to `AskKim/Pedigree` fails the run, and every other repo must be named by `DEV_PAGES_REPO` or it fails too (an unproven repo fails, never skips). The live repo's existing copies do not carry this guard. Set `DEV_PAGES_REPO` to `owner/repo` in the dev repo's Settings → Secrets and variables → Actions → Variables, and only there." |
 | 126-128 | "a `GH_TOKEN` / `GITHUB_TOKEN` with `actions:read` (plus `repo` scope for a private repo) must be supplied, e.g. `GH_TOKEN=… node scripts/android-build-remote.mjs --ref main`." | `scripts/android-build-remote.mjs:14-15` says the token needs `actions:write` (and `repo` for private repos), and line 47 POSTs to `build-android-apk.yml/dispatches`. An `actions:read` token can read CI but fails that dispatch. Reading public CI runs and check runs needs no token; job logs return 403 without a token (measured). | "a `GH_TOKEN` / `GITHUB_TOKEN` with `actions:read` (plus `repo` scope for a private repo) to read CI, or `actions:write` for the Android build dispatch example `GH_TOKEN=… node scripts/android-build-remote.mjs --ref main`." |
 
+### Fix status (2026-12-17 fix work order)
+
+All 9 breaks were re-checked against fresh `origin/main` `d43af35ef` right before the edit. All 9 were
+still present; none was moot. The source page was fixed in
+`b76751652b552f1ed0511871e319ca9de64a730a` (`b76751652`, `fix(rules): apply LIVE_HOSTING_AND_TOPOLOGY
+fresh-eyes fixes`): one file changed, 30 insertions and 27 deletions, blob `9d8fb4364` to `64a690fbc`,
+141 to 144 lines. No app code, copy, workflow, deploy file or other rules page changed.
+
+| Break | Lines | Status | Re-check on fresh `origin/main` `d43af35ef` |
+| --- | --- | --- | --- |
+| 1 | 8 | Fixed in `b76751652` | The page still sits in the dev copy `AskKim/A3-5`; A3-5 `robots.txt` still says `Disallow: /` and live Pedigree says `Allow: /`. Text now names the live repository `AskKim/Pedigree`. |
+| 2 | 29 | Fixed in `b76751652` | Release tip is still `997669148` (2026-11-29T06:50:52Z) and live `version.json` is still `0.1.0-alpha.2`; latest `deploy-pages.yml` run is `46235322201` on `release`, event `push`, success 2026-11-29T06:50:55Z; deployment `8141496832` was created 2026-11-29T06:51:30Z. Text now names run `46235322201` on `99766914` (2026-11-29). |
+| 3 | 31 | Fixed in `b76751652` | `.github/workflows/deploy-pages.yml` still sets `deploy=false` in the `guard` job, and build and deploy check `if: needs.guard.outputs.deploy == 'true'`. Text now says the guard warns and skips the build and deploy cleanly. |
+| 4 | 42-43 | Fixed in `b76751652` | Fresh live `release` `deploy-pages.yml` lines 4-8 still has `push` branches `main` and `release` plus `workflow_dispatch`; run `46235322201` is event `push` on `release`, success. This tree's copy is `workflow_dispatch` plus `workflow_call`; live `main` is `workflow_dispatch` only. Text now separates the live `release` push from this tree's and live `main`'s press. |
+| 5 | 60-61 | Fixed in `b76751652` | Fresh `release.yml` jobs are `release-pwa`, `release-android-apk` and `publish-github-release`; its only Pages reference is line 195 `Verify GitHub Pages subpath production build`, with no `configure-pages`, `upload-pages-artifact` or `deploy-pages` step. Live `release` `release.yml` has the verify step at line 150 and no Pages deploy. Text now says release-publish steps. |
+| 6 | 68-73 | Fixed in `b76751652` | Fresh `deploy-pages.yml` triggers are `workflow_dispatch` and `workflow_call`; `scripts/merge-train.ts` dispatches once at line 505 with `PUBLISH_ATTEMPTS = 3` and calls `publishDevPages()` in `finally` at line 969; live `main` is `workflow_dispatch` only and live `release` also has push to `main` and `release`. Text now states this tree's triggers, the Merge Train dispatch and the live split. |
+| 7 | 80, 87-88 | Fixed in `b76751652` | Fresh live `release` raw file has `push` to `main` and `release` plus `workflow_dispatch`; run `46235322201` is event `push`, success. Text now says the live repo's `main` copy does not publish itself and its `release` copy still has the older push path. |
+| 8 | 90-95 | Fixed in `b76751652` | Fresh `deploy-pages.yml` `guard` job steps are `Checkout repository`, `Set up Bun`, then `Refuse to run outside the dev repo` (`bun scripts/assert-dev-pages-repo.ts`). Live `release` copy has no guard job or assert script; live `main` guard has only `Check Pages availability`. Text now states the guard order and that the live copies do not carry this guard. |
+| 9 | 126-128 | Fixed in `b76751652` | `scripts/android-build-remote.mjs` header still requires `actions:write` (plus `repo` for private repos), and its dispatch URL is at line 58. Text now separates `actions:read` to read CI from `actions:write` for the Android build dispatch example. |
+
+**Other pages with the same wording (not edited in this work order):**
+`docs/agent/team/DECISIONS.md` carries no manual-deploy wording. `docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md`
+still carries the same manual-press wording (the "Publish it by hand" step, Method 2 called "the only
+publish path", and the closing "nothing until **Run workflow** is pressed" line), although it also
+names the live `release` push. That page and the two manual-deploy rows in
+`docs/decisions/decisions.json` were left unchanged.
+
 ### What matched
 
 - Header and shape: SPDX header, title `Live hosting, branch topology and blocked checks`, Part 1 and
