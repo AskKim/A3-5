@@ -625,11 +625,13 @@ function toBase64Url(bytes: Uint8Array): string {
 
 function isLoopbackCloudOAuthRedirectUri(value: string): boolean {
   try {
-    const parsed = new URL(value);
-    if (parsed.protocol !== 'http:' || parsed.hostname !== '127.0.0.1') return false;
-    if (!parsed.port || !/^\d+$/.test(parsed.port)) return false;
-    const port = Number(parsed.port);
-    return port >= 1 && port <= 65535;
+    const url = new URL(value);
+    return (
+      url.protocol === 'http:' &&
+      url.hostname === '127.0.0.1' &&
+      /^[1-9]\d{0,4}$/.test(url.port) &&
+      Number(url.port) <= 65535
+    );
   } catch {
     // Capability probe: an unparsable configured URI is ignored and the page URI is used.
     return false;
@@ -717,7 +719,14 @@ export async function startCloudOAuthPkceRedirect(
     code_challenge: codeChallenge,
     code_challenge_method: 'S256',
   });
-  window.location.assign(`${authBase}?${params.toString()}`);
+  const authUrl = `${authBase}?${params.toString()}`;
+  const desktopStart = (
+    window as unknown as {
+      __pOAuth?: (url: string, pendingKey: string) => Promise<boolean>;
+    }
+  ).__pOAuth;
+  if (await desktopStart?.(authUrl, CLOUD_PKCE_PENDING_SS_KEY)) return;
+  window.location.assign(authUrl);
 }
 
 /**

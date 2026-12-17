@@ -5,9 +5,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Every poll reads two pages. First the standing memory, [`MEMORY_JOGGER.md`](../../MEMORY_JOGGER.md),
+Every poll starts with two pages. First the standing memory, [`MEMORY_JOGGER.md`](../../MEMORY_JOGGER.md),
 which is the same for every chat. Then the one small wake card that belongs to this chat, kept in
-this folder.
+this folder. The rest of the poll list is in
+[`START_AS_A_NEW_ASSISTANT.md`](../../rules/START_AS_A_NEW_ASSISTANT.md).
 
 A wake card holds three lines and nothing else: the main tip the chat last saw with the time, the
 one next step for that chat, and the proof line that closes that step — the check and what it gave.
@@ -29,8 +30,8 @@ per-chat state or loses its one pointer line.
 `TEMPLATE.md`. It sits inside `docs/agent/team/` beside `wire/` and `ask/`, the two existing
 one-file-per-writer homes, so the team folder stays the one place a chat's own record lives. One
 file per chat means two chats never edit the same card. The label is the chat's own id or title in
-lowercase slug form, matching the wire's `- Chat:` label convention (for example `c8c703f`,
-`c4912ab`); it may not be one of the six people's names.
+lowercase slug form (`[a-z0-9][a-z0-9-]*`); it is not the wire's free-text `- Chat:` label copied word
+for word, and it may not be one of the six people's names.
 
 **Card shape.** Heading plus exactly three single-line fields, in this order:
 
@@ -63,5 +64,5 @@ the CLI; `scripts/lib/teamWake.ts` holds the checks. `--dir <path>` reads anothe
 records, like plan files: `scripts/audit-docs.ts` skips them for the docs-page header and index
 rules, while this gate enforces their shape.
 
-**Example.** [`c4912ab.md`](./c4912ab.md) is the real card for this chat, labelled from its branch
-`freebuff/c4912ab300e4dac378614203`.
+**Example.** [`c4912ab.md`](./c4912ab.md) is a real card from an earlier chat, kept as an example
+now that its branch is gone.

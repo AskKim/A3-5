@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 736
+- **Total Non-Test Source Modules:** 738
 - **Reusable Framework (non-content-specific):** 81 (11.0%)
   - Engine Foundation (`src/engine/`): 43
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 16
-- **Content-Specific Modules:** 655 (89.0%)
-  - Domain Engines (`src/domain/`): 171
+- **Content-Specific Modules:** 657 (89.0%)
+  - Domain Engines (`src/domain/`): 172
   - App Composition & Configs (`src/app/`): 55
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 69
-  - UI Screens & Modals (`src/components/`): 306
+  - UI Screens & Modals (`src/components/`): 307
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -132,9 +132,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (655)
+## 2. Content-Specific Modules (657)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (171)
+### Domain Engines & Compatibility Facades (`src/domain/`) (172)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -201,6 +201,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/importedAnimalCompleteness.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/conflictResolver.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/csvColumnMapper.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/csvDateWindow.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/csvPedigreeImporter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/csvStarterTemplate.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/herdBossImporter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -503,7 +504,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (306)
+### Content-Specific UI Screens & Modals (`src/components/`) (307)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -614,6 +615,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/external-importer/ImportMappingSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/external-importer/ImportPreviewSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/external-importer/ImportReviewSection.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/external-importer/ownHerdRosterExport.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/external-importer/PlatformSpeciesSelector.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/external-importer/useExternalImporterBindings.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ExternalImporterPanel.tsx` | Content-specific React screen, panel, or modal component. |

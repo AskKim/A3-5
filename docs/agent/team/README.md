@@ -2,7 +2,7 @@
 
 ## PART 1 — FOR HUMANS
 
-This folder holds six short files so a teammate can pick up the work without reading a chat log.
+This folder holds the team files so a teammate can pick up the work without reading a chat log.
 
 - `STATE_OF_PLAY.md` — where the code is now, the freeze that ended on 2026-12-14, and what lands next.
 
@@ -23,25 +23,27 @@ This folder holds six short files so a teammate can pick up the work without rea
 - `ASK.md` — the ask line's signpost: questions and answers live in `ask/`, one file per author, with a
   generated index. `npm run ask:append` writes one entry.
 
-- `CROSS_TALK_FINDINGS.md` — the shared system's defect list: what broke, how to reproduce it, what it cost, and what was done. No app change lives there.
+- `RULINGS_<date>.md` — the owner's rulings for one day, in her words, with the reason and where each one is enforced. The newest is `RULINGS_2026-12-13.md`.
 
-- `RECAP_TEMPLATE.md` — the shape of a Recap: its title line and its seven sections. Who writes one, when, and where it is kept: [`../rules/RECAP.md`](../rules/RECAP.md).
-
-- `RULINGS_<date>.md` — the owner's rulings for one day, in her words, with the reason and where each one is enforced. Today's is `RULINGS_2026-12-13.md`.
+Two team prose pages moved to `AskKim/buffy` on 2026-12-17: the shared system's defect list at `agent/CROSS_TALK_FINDINGS.md` (no app change lives there) and the Recap template at `agent/RECAP_TEMPLATE.md` (its title line and nine sections). Who writes a Recap, when, and where it is kept: [`../rules/RECAP.md`](../rules/RECAP.md). This folder keeps only what the build, a check or a poll reads.
 
 These files live in the repo on purpose. An assistant's own notes are private to its account and do not survive a new chat. This folder does.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-- `main` has one writer, the merge-train bot. The GitHub Merge button does not work here. Land with `npm run land`, one branch at a time.
+- `main` has one writer, the merge-train bot. The GitHub Merge button does not work here. Land with `npm run land`, one branch at a time; in a cloud chat, push the `queue-*` branch through the connected GitHub push and the train lands it ([`LANDING.md`](../rules/LANDING.md) Part 2).
 
 - Judge a landing by ancestry and by the absence of a `failed-*` branch, never by your commit id matching.
+- A `failed-*` branch is kept until the cleanup workflow proves all its changes are already on current `origin/main` (an ancestor, a patch-equivalent or a merge-only branch whose `git cherry` shows no `+` line). Any branch with a `+` line, a fetch or ref error, the two named ones or a recent one stays. The cleanup workflow writes one rolling issue with the kept-unmerged list.
 
 - The live repo is `AskKim/Pedigree`. Agents are read-only there, and live deploy is manual.
 
 - The public staging bridge is [`MISC_BRIDGE.md`](./MISC_BRIDGE.md): `AskKim/Misc` shelves public,
   fully authored work for a chat to copy, check and land; it is not the record and nothing there
-  lands by itself. Kim's own records, real herd files and keeper-supplied backups go to
+  lands by itself. Living docs and ideas go in `AskKim/buffy`; files waiting to land go in
+  `AskKim/Misc` `staging/<job>/`; scratch pads are `AskKim/Misc` `todo/<assistant>.md` and
+  recovery-only logs are `AskKim/Misc` `logs/<assistant>/`; neither belongs in A3-5's load-bearing
+  docs. Kim's own records, real herd files and keeper-supplied backups go to
   `AskKim/pedigree-private` instead, under the private-repo rule in
   [`START_AS_A_NEW_ASSISTANT.md`](../rules/START_AS_A_NEW_ASSISTANT.md) ("In is free, out is her
   word"), and the public cleaning rule still applies.
@@ -52,12 +54,12 @@ These files live in the repo on purpose. An assistant's own notes are private to
 
 ### The ladder
 
-Buffy A (Bea) is senior, Buffy B (Bo) has less time in this code base, and Buffy C (Casey) is junior with the least. Big sticky things go to Bea. Kim says that may not always be true, but Bea has been in it longest.
+Today's team has six people: Bea and Bo are the assistants; Casey, Terry, Jamie and Frank work the queue with Kim. Bea, Bo and Casey are Kim's coding team: Bea is senior, Bo has less time in this code base, and Casey is junior with the least. That is a position, not an analogy. Big sticky things go to Bea. Kim says that may not always be true, but Bea has been in it longest.
 
 ### How a taste call ends (2026-12-14)
 
 The order is three steps. The assistant solves it if it can. If it cannot, and there is a disagreement,
-the three assistants discuss it and try to settle it among themselves. Only if that fails does it go up,
+the three coding assistants discuss it and try to settle it among themselves. Only if that fails does it go up,
 and the final authority for that class of decision is Bea.
 
 Kim's reason, in her words: Bea's filter is good at this level, and she will bounce anything that

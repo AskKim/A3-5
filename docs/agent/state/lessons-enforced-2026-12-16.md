@@ -9,6 +9,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 This page records what now enforces the two lessons named for this job, and what could not be done.
 
+**Updated later on 2026-12-16:** lesson 11 was added to the archived log and landed on `main`, so the
+log now holds ten lessons (numbered 1–9 and 11). Lesson 10 and Bea's half are still absent. The page
+below records this job's earlier state.
+
 ### Lesson 1 — "Lesson 11" is not in the repo
 
 - **Where the lessons live now.** The only lessons log is

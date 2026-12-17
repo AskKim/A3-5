@@ -21,15 +21,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 16,
+  totalPlans: 17,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 0,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 16,
+  freePlans: 17,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 9,
+  notBlocked: 10,
   /** Plan files deleted since local midnight when this file was generated. */
   finishedToday: 0,
   /** Claim files that did not parse, as `file: reason`. */
@@ -87,6 +87,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
     openSteps: 7,
+    claimedBy: null,
+    claimState: "free",
+  },
+  {
+    name: "workorder-after-tag-tidy",
+    title: "Cut the A3-5 file count and the stale paperwork after the V3 tag is cut, in small jobs that each land on their own.",
+    targetRelease: null,
+    blockedByMilestone: false,
+    openSteps: 10,
     claimedBy: null,
     claimState: "free",
   },
@@ -176,9 +185,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Ship the Tauri v2 Windows shell as a working Windows app: fix the Phase 1 defects so sign-in, printing and saving work inside the shell, prove the …",
     targetRelease: null,
     blockedByMilestone: false,
-    openSteps: 12,
-    claimedBy: "c6b38ff",
-    claimState: "quiet",
+    openSteps: 7,
+    claimedBy: null,
+    claimState: "free",
   },
   ],
 } as const satisfies {

@@ -8,7 +8,7 @@
  * what the log says.
  */
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LostAndFoundPage } from '../LostAndFoundPage';
 import { ROUTES } from '../routes';
@@ -31,7 +31,15 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
+
+function rowFor(title: string): HTMLElement {
+  const heading = screen.getByRole('heading', { level: 3, name: title });
+  const row = heading.closest('li');
+  if (!row) throw new Error(`row not found: ${title}`);
+  return row;
+}
 
 describe('LostAndFoundPage', () => {
   it('draws one row per item and the summary line', () => {
@@ -111,5 +119,146 @@ describe('LostAndFoundPage', () => {
     const { props } = renderPage();
     fireEvent.click(screen.getByRole('button', { name: 'Back to Admin' }));
     expect(props.onBackToAdmin).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads JSON-LD blocks from the served page, reports an empty page and explains a failed read', async () => {
+    const response = (html: string) => ({ text: async () => html }) as unknown as Response;
+    const fetchMock = vi.fn(async () =>
+      response(
+        '<html><head><script type="application/ld+json">{"@type":"WebSite"}</script></head></html>'
+      )
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    renderPage();
+
+    fireEvent.click(within(rowFor('Page structured data')).getByRole('button', { name: 'Show me' }));
+    await waitFor(() =>
+      expect(screen.getByLabelText('Structured data block 1').textContent).toBe(
+        '{"@type":"WebSite"}'
+      )
+    );
+    expect(screen.getByText(/1 block\(s\), read from/)).toBeTruthy();
+    expect(fetchMock).toHaveBeenCalledWith('.', expect.objectContaining({ cache: 'no-store' }));
+
+    fetchMock.mockResolvedValueOnce(response('<html><head></head></html>'));
+    fireEvent.click(within(rowFor('Page structured data')).getByRole('button', { name: 'Hide' }));
+    fireEvent.click(within(rowFor('Page structured data')).getByRole('button', { name: 'Show me' }));
+    await waitFor(() =>
+      expect(screen.getByText('The served page carries no JSON-LD blocks.')).toBeTruthy()
+    );
+
+    fetchMock.mockRejectedValueOnce(new Error('offline'));
+    fireEvent.click(within(rowFor('Page structured data')).getByRole('button', { name: 'Hide' }));
+    fireEvent.click(within(rowFor('Page structured data')).getByRole('button', { name: 'Show me' }));
+    await waitFor(() => expect(screen.getByText(/could not be read: offline/)).toBeTruthy());
+
+    fetchMock.mockRejectedValueOnce('not an error');
+    fireEvent.click(within(rowFor('Page structured data')).getByRole('button', { name: 'Hide' }));
+    fireEvent.click(within(rowFor('Page structured data')).getByRole('button', { name: 'Show me' }));
+    await waitFor(() =>
+      expect(screen.getByText('The served page could not be read: The page could not be read.')).toBeTruthy()
+    );
+  });
+
+  it('draws the storage-stress and offline demos and follows network changes', () => {
+    renderPage();
+    fireEvent.click(within(rowFor('Storage stress')).getByRole('button', { name: 'Show me' }));
+    expect(screen.getByText(/Admin → Storage Stress/)).toBeTruthy();
+
+    const original = Object.getOwnPropertyDescriptor(navigator, 'onLine');
+    try {
+      Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
+      fireEvent.click(within(rowFor('Offline')).getByRole('button', { name: 'Show me' }));
+      expect(screen.getByText(/This browser reports: online/)).toBeTruthy();
+
+      Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+      fireEvent(window, new Event('offline'));
+      expect(screen.getByText(/This browser reports: offline/)).toBeTruthy();
+
+      Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
+      fireEvent(window, new Event('online'));
+      expect(screen.getByText(/This browser reports: online/)).toBeTruthy();
+    } finally {
+      if (original) Object.defineProperty(navigator, 'onLine', original);
+    }
+  });
+
+  it('copies the exported log when the clipboard is available and explains the fallback when it is not', async () => {
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: `Mark ${LOST_AND_FOUND_ITEMS[0].title} as seen` }));
+    const writeText = vi.fn(async (_text: string) => {});
+    const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    try {
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+      fireEvent.click(screen.getByRole('button', { name: 'Export log' }));
+      await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Copied.'));
+      expect(writeText).toHaveBeenCalledTimes(1);
+      expect(writeText.mock.calls[0][0]).toContain(LOST_AND_FOUND_ITEMS[0].id);
+
+      writeText.mockRejectedValueOnce(new Error('denied'));
+      fireEvent.click(screen.getByRole('button', { name: 'Export log' }));
+      await waitFor(() =>
+        expect(screen.getByRole('status').textContent).toContain('Select the block below')
+      );
+
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
+      fireEvent.click(screen.getByRole('button', { name: 'Export log' }));
+      await waitFor(() =>
+        expect(screen.getByRole('status').textContent).toContain('Select the block below')
+      );
+    } finally {
+      if (original) {
+        Object.defineProperty(navigator, 'clipboard', original);
+      } else {
+        delete (navigator as unknown as { clipboard?: unknown }).clipboard;
+      }
+    }
+  });
+
+  it('ignores a corrupt device log and shows verdict badges from the device log', () => {
+    window.localStorage.setItem('pedigree.adminLostAndFound.seen.v1', '{not json');
+    const first = renderPage();
+    expect(document.body.textContent).toContain(`0 of ${LOST_AND_FOUND_ITEM_IDS.length} seen`);
+    first.view.unmount();
+
+    window.localStorage.setItem(
+      'pedigree.adminLostAndFound.seen.v1',
+      JSON.stringify({
+        schema: 1,
+        entries: [
+          { id: 'structured-data', seenOn: '2026-12-16', by: 'owner', verdict: 'broken' },
+          { id: 'storage-stress', seenOn: '2026-12-16', by: 'owner', verdict: 'stale' },
+          { id: 'offline', seenOn: '2026-12-16', by: 'owner', verdict: 'ok' },
+        ],
+      })
+    );
+    renderPage();
+    expect(document.body.textContent).toContain('Seen 2026-12-16 · owner · broken');
+    expect(document.body.textContent).toContain('Reported broken');
+    expect(document.body.textContent).toContain('Reported stale');
+    expect(document.body.textContent).toContain(`3 of ${LOST_AND_FOUND_ITEM_IDS.length} seen`);
+  });
+
+  it('keeps marking rows in memory when device storage is blocked', () => {
+    const original = Object.getOwnPropertyDescriptor(window, 'localStorage');
+    try {
+      const blocked = {
+        getItem: () => {
+          throw new Error('blocked');
+        },
+        setItem: () => {
+          throw new Error('blocked');
+        },
+      } as unknown as Storage;
+      Object.defineProperty(window, 'localStorage', { configurable: true, value: blocked });
+      renderPage();
+      expect(document.body.textContent).toContain(`0 of ${LOST_AND_FOUND_ITEM_IDS.length} seen`);
+      fireEvent.click(
+        screen.getByRole('button', { name: `Mark ${LOST_AND_FOUND_ITEMS[0].title} as seen` })
+      );
+      expect(document.body.textContent).toContain(`1 of ${LOST_AND_FOUND_ITEM_IDS.length} seen`);
+    } finally {
+      if (original) Object.defineProperty(window, 'localStorage', original);
+    }
   });
 });

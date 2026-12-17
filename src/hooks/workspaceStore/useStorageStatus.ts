@@ -14,7 +14,7 @@
  * sync-status read never blanks the vault list. The persistent-storage request is the only action
  * here that writes, and it reports both outcomes to the user because a refusal is normal.
  */
-import { useCallback, type Dispatch, type SetStateAction } from 'react';
+import { useCallback, useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
 import type { ColdStoreIndexEntry, VaultBackupMetadata } from '../../domain/backupVault';
 import type { BackupSyncStatus } from '../../storage/localSyncChannels';
 import { getPersistedBackupSyncStatus } from '../../storage/localSyncChannels';
@@ -51,10 +51,11 @@ interface StorageStatus {
 }
 
 export async function refreshStorageStatusAction(
-  deps: Pick<StorageStatusDeps, 'setStorageStatus'>
+  deps: Pick<StorageStatusDeps, 'setStorageStatus'>,
+  isMounted: () => boolean = () => true
 ): Promise<StorageProtectionStatus> {
   const status = await checkStorageStatus();
-  deps.setStorageStatus(status);
+  if (isMounted()) deps.setStorageStatus(status);
   return status;
 }
 
@@ -71,7 +72,8 @@ export async function refreshVaultAndColdStoreAction(
   deps: Pick<
     StorageStatusDeps,
     'setOpfsVaultBackups' | 'setRollingBackups' | 'setColdStoreBundles' | 'setBackupSyncStatus' | 'setPruneSyncWarning'
-  >
+  >,
+  isMounted: () => boolean = () => true
 ): Promise<void> {
   const [opfsRes, rollingRes, archivesRes, syncRes] = await Promise.allSettled([
     listOpfsVaultBackups(),
@@ -79,6 +81,10 @@ export async function refreshVaultAndColdStoreAction(
     listOpfsColdBundles(),
     getPersistedBackupSyncStatus(),
   ]);
+  // Callers start this refresh without awaiting it (startup probes, reloads, backup actions).
+  // If the store unmounted while the reads were in flight, a late setState reaches React after
+  // its jsdom document is gone and throws `window is not defined`; drop the result instead.
+  if (!isMounted()) return;
   if (opfsRes.status === 'fulfilled') deps.setOpfsVaultBackups(opfsRes.value);
   if (rollingRes.status === 'fulfilled') deps.setRollingBackups(rollingRes.value);
   if (archivesRes.status === 'fulfilled') deps.setColdStoreBundles(archivesRes.value);
@@ -110,8 +116,16 @@ export function useStorageStatus(deps: StorageStatusDeps): StorageStatus {
     notify,
   } = deps;
 
+  const isMountedRef = useRef(true);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
   const refreshStorageStatus = useCallback(
-    () => refreshStorageStatusAction({ setStorageStatus }),
+    () => refreshStorageStatusAction({ setStorageStatus }, () => isMountedRef.current),
     [setStorageStatus]
   );
 
@@ -122,13 +136,16 @@ export function useStorageStatus(deps: StorageStatusDeps): StorageStatus {
 
   const refreshVaultAndColdStore = useCallback(
     () =>
-      refreshVaultAndColdStoreAction({
-        setOpfsVaultBackups,
-        setRollingBackups,
-        setColdStoreBundles,
-        setBackupSyncStatus,
-        setPruneSyncWarning,
-      }),
+      refreshVaultAndColdStoreAction(
+        {
+          setOpfsVaultBackups,
+          setRollingBackups,
+          setColdStoreBundles,
+          setBackupSyncStatus,
+          setPruneSyncWarning,
+        },
+        () => isMountedRef.current
+      ),
     [
       setOpfsVaultBackups,
       setRollingBackups,

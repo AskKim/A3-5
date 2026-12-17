@@ -10,7 +10,7 @@
  * Guards for `parseIcsEvents`. Each case is a real calendar-export shape the importer meets.
  */
 import { describe, expect, it } from 'vitest';
-import { parseIcsEvents } from '../icsReader';
+import { parseIcsEntries, parseIcsEvents } from '../icsReader';
 
 const wrap = (body: string) =>
   ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Test//EN', body, 'END:VCALENDAR'].join('\r\n');
@@ -84,6 +84,55 @@ describe('parseIcsEvents', () => {
     );
     expect(events[0].startIso).toBe('');
     expect(events[0].allDay).toBe(false);
+  });
+
+  it('recovers an event with no END:VEVENT before the next event or the end of the file', () => {
+    const events = parseIcsEvents(
+      wrap(
+        [
+          'BEGIN:VEVENT',
+          'UID:unclosed-then-next',
+          'SUMMARY:Bred - Firestorm x Tansy',
+          'DTSTART;VALUE=DATE:20261224',
+          'BEGIN:VEVENT',
+          'UID:next',
+          'SUMMARY:Bred - Firestorm x Ember Cross',
+          'DTSTART;VALUE=DATE:20261225',
+          'END:VEVENT',
+        ].join('\n')
+      )
+    );
+    expect(events.map((event) => event.uid)).toEqual(['unclosed-then-next', 'next']);
+
+    const atEof = parseIcsEvents(
+      [
+        'BEGIN:VCALENDAR',
+        'BEGIN:VEVENT',
+        'UID:unclosed-at-eof',
+        'SUMMARY:Bred - Firestorm x Tansy',
+        'DTSTART;VALUE=DATE:20261224',
+        'END:VCALENDAR',
+      ].join('\r\n')
+    );
+    expect(atEof).toEqual([
+      {
+        uid: 'unclosed-at-eof',
+        summary: 'Bred - Firestorm x Tansy',
+        startIso: '2026-12-24',
+        allDay: true,
+      },
+    ]);
+  });
+
+  it('keeps an event with no summary as an untitled entry so the review can count it', () => {
+    const entries = parseIcsEntries(
+      wrap(
+        ['BEGIN:VEVENT', 'UID:cal-no-summary', 'DTSTART;VALUE=DATE:20261223', 'END:VEVENT'].join('\n')
+      )
+    );
+    expect(entries).toEqual([
+      { kind: 'untitled', uid: 'cal-no-summary', startIso: '2026-12-23', allDay: true },
+    ]);
   });
 
   it('returns nothing for empty or non-calendar text', () => {

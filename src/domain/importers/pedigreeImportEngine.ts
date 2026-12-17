@@ -446,6 +446,7 @@ export function createPedigreeImportState(
     const resolvedRealAnimalIds = new Set<string>();
     const csvTables: CsvTableMappingSummary[] = [];
     const unresolvedParentLinks: UnresolvedParentLink[] = [];
+    let csvDateWindowLeftOutCount = 0;
     let parentLinksResolved = 0;
     let placeholderAncestorsCreated = 0;
     /**
@@ -583,6 +584,14 @@ export function createPedigreeImportState(
         if (hitId) {
           const existing = animalsById.get(hitId);
           if (existing) {
+            // A shared name is not identity when neither animal has a tag or registration number:
+            // two untagged animals in one file can share a name, and merging them loses one.
+            const existingHasTag = Boolean(
+              (existing.tattoo || '').trim() || (existing.registrationNumber || '').trim()
+            );
+            if (!tagTokens.has(tok) && tagTokens.size === 0 && !existingHasTag) {
+              continue;
+            }
             if (tagTokens.has(tok) && !isSameAnimalSighting(existing)) {
               // Two animals, not one: the incoming row gets its own record below, and the keeper is
               // told once per tag. Nothing is refused — the herd keeps both and the keeper fixes it.
@@ -759,6 +768,8 @@ export function createPedigreeImportState(
     registerToken,
     csvTables,
     unresolvedParentLinks,
+    get csvDateWindowLeftOutCount() { return csvDateWindowLeftOutCount; },
+    set csvDateWindowLeftOutCount(v: number) { csvDateWindowLeftOutCount = v; },
     get parentLinksResolved() { return parentLinksResolved; },
     set parentLinksResolved(v: number) { parentLinksResolved = v; },
     get placeholderAncestorsCreated() { return placeholderAncestorsCreated; },
@@ -930,11 +941,7 @@ export function buildPedigreeImportPreview(
           isSampleRecordAnimal(match.animal)
         )
           ? [
-              `Nothing new will be added: all ${animalsById.size} ${
-                animalsById.size === 1
-                  ? 'animal in this file is'
-                  : 'animals in this file are'
-              } already in this workspace.`,
+              `No new animals will be added: all ${animalsById.size} animals in this file already match animals in this workspace.`,
             ]
           : []),
       ],
@@ -953,6 +960,7 @@ export function buildPedigreeImportPreview(
         buildImportedShowEvent(animalId, hint, allKnownAnimalsById.get(animalId), state.ts)
       ),
       csvTables,
+      csvDateWindowLeftOutCount: state.csvDateWindowLeftOutCount,
       unresolvedParentLinks,
       schemaDiagnosticReport: reportLines.join('\n'),
     };
