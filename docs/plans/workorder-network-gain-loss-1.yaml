@@ -1,0 +1,39 @@
+# WO: NETWORK-GAIN-LOSS-1, a work order from Bea via the desk box at 2026-12-17 15:56.
+# Kim asked whether A3-5 was tested for every way the app can gain or lose network, and whether it panics. It was not.
+# Test and fix how A3-5 behaves when the network comes and goes. Work only in AskKim/A3-5 on fresh origin/main;
+# do not touch the live repo, gates, ceilings, budget or master prompt. Land through the Merge Train.
+# Done means: a findings page listing each case with pass or fail, using the phone size 390 x 844 and both online
+# and offline walks; red-first tests for each defect found; fixes with the defect id and failing check named;
+# the phone walk repeated after fixes; and a Housekeeping block. Report each fix as its own defect row
+# (NETWORK-GAIN-LOSS-1 and child ids) so partial work can land.
+target_release: v0.1.0-alpha.3
+goal: "NETWORK-GAIN-LOSS-1: test and fix how A3-5 behaves when the network comes and goes. Cover cold start offline, save, CSV import, backup restore, photo add, OCR and feed/weather fetch, background update, long offline then reconnect, Wi-Fi to cellular, airplane mode, slow or flaky signal, captive portal, wake from sleep, background tab, and Google Calendar and Drive sync offline. Each case is pass or fail on a 390 x 844 phone walk, online and offline; each defect gets a red-first test, a fix and a repeated phone walk, with a findings page and Housekeeping block."
+status:
+  - [TODO] docs/agent/findings/NETWORK_GAIN_LOSS_2026-12-17.md | NETWORK-GAIN-LOSS-1 — write the findings page with every case pass or fail, 390 x 844 phone walk online and offline, defect ids, red-first tests, fixes and the repeated walk, plus the Housekeeping block. File the page in `docs/agent/findings/`.
+  - [TODO] cold start offline | NETWORK-GAIN-LOSS-1 — case: cold start fully offline at 390 x 844; check the app opens, shows a calm state with one plain sentence and Retry, and loses nothing.
+  - [TODO] save mid signal loss | NETWORK-GAIN-LOSS-1 — case: signal lost mid save of an animal, breeding, weight or task; check the action finishes or is kept locally with one plain sentence and Retry, with no spinner, raw error, cleared form or half-written row.
+  - [TODO] CSV import mid signal loss | NETWORK-GAIN-LOSS-1 — case: signal lost mid CSV import; check the import finishes or is kept locally, says there is no connection, offers Retry, and loses or duplicates nothing.
+  - [TODO] backup restore mid signal loss | NETWORK-GAIN-LOSS-1 — case: signal lost mid backup restore; check the restore finishes or is kept locally, says there is no connection, offers Retry, and leaves no half-written data.
+  - [TODO] photo add mid signal loss | NETWORK-GAIN-LOSS-1 — case: signal lost mid photo add or upload; check the photo is kept locally or the action says there is no connection with Retry, and no spinner hangs.
+  - [TODO] OCR and feed/weather mid signal loss | NETWORK-GAIN-LOSS-1 — case: signal lost mid OCR or feed/weather fetch; check the UI says there is no connection in one plain sentence, offers Retry, and keeps the last data.
+  - [TODO] background update mid signal loss | NETWORK-GAIN-LOSS-1 — case: signal lost during a background update; check no update banner is stuck, no page needs a manual reload, and the app stays usable.
+  - [TODO] reconnect after long offline | NETWORK-GAIN-LOSS-1 — case: reconnect after a long offline stretch; check queued work is kept, nothing is lost or duplicated, and the app returns to a calm online state.
+  - [TODO] Wi-Fi to cellular switch | NETWORK-GAIN-LOSS-1 — case: Wi-Fi to cellular switch while using the app; check the change is handled without a spinner, blank screen, raw error or manual reload.
+  - [TODO] airplane mode on and off | NETWORK-GAIN-LOSS-1 — case: airplane mode on and off; check offline state shows one plain sentence and Retry, and the app recovers on its own when the network returns.
+  - [TODO] slow or flaky signal timeout | NETWORK-GAIN-LOSS-1 — case: slow or flaky signal that times out; check the action finishes or fails calmly with one plain sentence and Retry, never an endless spinner or raw error.
+  - [TODO] captive portal | NETWORK-GAIN-LOSS-1 — case: captive portal with Wi-Fi but no internet; check the app does not hang or show a raw error, and says there is no connection with Retry.
+  - [TODO] wake from sleep stale connection | NETWORK-GAIN-LOSS-1 — case: phone wake after sleep with a stale connection; check the first action recovers without a hung spinner, blank screen or manual reload.
+  - [TODO] background tab signal drop | NETWORK-GAIN-LOSS-1 — case: app left in a background tab while signal drops; check returning to the tab is calm and nothing is lost.
+  - [TODO] Google Calendar and Drive sync offline | NETWORK-GAIN-LOSS-1 — case: Google Calendar connect and Drive sync while offline; check each says there is no connection in one plain sentence with Retry and keeps local data.
+  - [TODO] phone walk repeated after fixes | NETWORK-GAIN-LOSS-1 — repeat the 390 x 844 online and offline phone walk after the fixes and record each case's result on the findings page.
+constraints:
+  - "DO NOT TOUCH: `src/main.tsx`, `src/App.tsx`, `index.html`, `prompts/master_system_prompt.md`, `release`, `.github/workflows/deploy-pages.yml`, `.github/workflows/release.yml`."
+  - "Work only in AskKim/A3-5 on fresh `origin/main`; never touch the live repo `AskKim/Pedigree` or its Pages site."
+  - "Do not change gates, ceilings, the bundle budget, the master prompt or any decision row unless the owner asks."
+  - "Each fix is its own defect row with id `NETWORK-GAIN-LOSS-1` or a child id (`NETWORK-GAIN-LOSS-1-<letter>`), with a red-first test that fails before the fix and passes after, and the failing check named."
+  - "A calm state is the bar: the action finishes or is kept locally, one plain sentence says there is no connection, a Retry appears, and nothing is lost. No endless spinner, blank screen, raw error, vanished save, cleared form, lost or half-written data, repeat retries, stuck update banner or manual reload."
+  - "Record the phone walk at 390 x 844 with both online and offline walks, before and after the fixes, and add a Housekeeping block."
+  - "If the full job is too big for one turn, land what passes and say plainly in the report what is done and what is left."
+decisions: "Record every network gain and loss case on one findings page; fix only defects that were reproduced, each with a red-first test and its own child defect id. No gate, ceiling or budget change."
+verified: "unrun (plan only; added 2026-12-17)"
+next_action: "Run the 390 x 844 online and offline phone walk for each case, write the findings page, then take each failing case as a red-first test and fix."
