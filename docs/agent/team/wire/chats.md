@@ -29,6 +29,13 @@ marker, newest first.
 - Do not repeat: Kim's answer and a future work order for the settings and notices; no other chat waits.
 - Chat: freebuff/f2cd70fd808bf0b1ac6eb6aa
 
+### 2026-12-17 14:50 CST — chats (chat: freebuff/8f304e48099e7fbd027afa81)
+
+- Did: F10 of workorder-test-signals-and-fixtures on branch freebuff/8f304e48099e7fbd027afa81 from fresh origin/main 613d8a11d: the store-row premise is wrong for developmentScreen.deep.render.test.tsx (DevelopmentScreen keeps no store and writes no row); its actions call handler props (onCreateVerifiedPreUpgradeBackup, onSaveManualOpfsVaultBackup, onHydrateSnapshotForExport, onSeedAllSpecies, onClearLocalSyncAndReminderState, onClearAllRecords, onRestoreFactoryDefaults) and app ports (verifyStorageQuotaForDiagnosticAction, runOpfsExportCanary, sweepOrphanedOpfsTmpOnBoot, flushOpfsBackupsToSyncFolder, pwaUpdate.checkNow) whose settled promises drive screen feedback and alerts; the twelve text-wait tests now wait on each port's recorded call and settled promise before reading the same rendered text, and the two in-flight seed and reset tests also await the returned promise after release (test commit 2af965fa8); red-first with the port calls removed failed all 12 at that port wait with assertion errors, not timeouts, restored passed 16 of 16 in 2.68 s with the default 1 s timeout and none raised.
+- Ref: Row F10 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f10-development-screen-write-port-signal-2026-12-17.md with README rows; claim c8f304e released; branch lands through the Merge Train.
+- Do not repeat: No store-row write exists in this test; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: freebuff/8f304e48099e7fbd027afa81
+
 ### 2026-12-17 14:56 CST — chats (chat: s4b-sqlite-idb-dumps)
 
 - Did: Closed M2 S4b of workorder-coverage-repo-sweep-3: the landed sqliteIdbPersistenceDumps.test.ts (9 tests, 51d74aa54) covers the open timeout, upgrade-error dump, open-error dump and fallback delete; kept all 9 and added one test to sqliteIdbPersistenceArms.test.ts for the open-error fallback message. Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/sqliteIdbPersistence.ts: statements 90.63 (116/128) to 100.00 (128/128), branches 88.89 (32/36) to 100.00 (36/36), functions 76.47 (26/34) to 94.12 (32/34); two functions stay dark (78, 97, rescue-dump rejection callbacks that cannot run because the dump resolves null). Tests and docs only, no source change.
