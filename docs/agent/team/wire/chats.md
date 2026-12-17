@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 12:52 CST — chats (chat: freebuff/8c4ac63c7492879a42829594)
+
+- Did: Marked M2 S1b of workorder-coverage-repo-sweep-3 DONE after extending the landed webSqliteAdapterInternals.test.ts from 16 to 23 tests (tests only, no source change): the six edge catches, wiped-storage recovery, the falling tier detector, the salvage stream, the paginated 512 cap with a missing root, older-schema reload and releaseDuplicateMirror; measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/webSqliteAdapter.ts: statements 95.26 (643/675) to 99.26 (670/675), branches 84.16 (388/461) to 86.77 (400/461), functions 82.89 (63/76) to 94.74 (72/76); five dark lines stay with reasons (351, 892, 901, 1029, 910).
+- Ref: Claimed workorder-coverage-repo-sweep-3 as c8c4ac6 for this row only; no source, gate, floor, budget, ceiling, prompt, deploy, scorecard, known-red-tests or protected folder touched.
+- Do not repeat: No wait; row is DONE and releases with this landing.
+- Chat: freebuff/8c4ac63c7492879a42829594
+
 ### 2026-12-17 12:26 CST — chats (chat: fix-offline-net-1-2026-12-17)
 
 - Did: Fixed OFFLINE-NET-1 red-first: with Manual App Offline Mode on, opening or reloading /settings/ no longer sends GET /settings/ to the origin. The page posts { type: 'OFFLINE', on } to the controlling service worker at boot and on every toggle in src/storage/storageProtection.ts; src/sw.ts keeps the flag in memory and in its own pedigree-manual-offline cache so a restarted worker still knows, and respondToNavigation() serves the cached shell without fetch(request) while the switch is on while keeping network-first when off. Red-first tests failed before the change (network shell returned, fetch called, no postMessage) and pass after it: src/__tests__/serviceWorker.test.ts 42/42 and src/storage/__tests__/offlineNet1ServiceWorkerMessage.test.ts 3/3, storageProtection.test.ts 43/43. The duplicated storage-status readers now share readStorageStatus() with the same behaviour; keeper boot closure is 1,241,556 B, 556 B under the unchanged 1,242,112 B ceiling. Browser check on production keeper build assets/index-bsKpDeU8.js (base /, dev false) in cloud Chrome 158: switch on via Settings -> Developer -> Runtime & Sync showed Status: Manual App Offline Mode and the offline pill, reload /settings/ was fromServiceWorker true and the origin access log showed only GET /sw.js 304 with no GET /settings/; switch off showed normal origin GET /settings/ 304.
