@@ -127,3 +127,41 @@ real error and saved results, plus a source guard that the shell no longer retur
 **Proved here vs not proved:** proved on Linux by `rustc --test` (all 12 named tests passed) and
 `tsc --noEmit`; the Tauri crate was not built and no real Windows Save dialog or storage write was
 run.
+
+- Defect id: `WIN-CSP-VERSION-1`
+
+### Row 4 — WIN-CSP-VERSION-1: shell security and version drift
+
+**Done (code + tests):**
+
+- `tauri.conf.json`: `security.csp` is now a real policy (same sources as the web build plus the
+  Tauri IPC origins `ipc:` and `http://ipc.localhost`), `withGlobalTauri: false`, and `version`
+  is `../../package.json` so `package.json` is the one version source. `Cargo.toml` now says
+  `0.1.0-alpha.3`. The WiX MSI version stays the numeric form `0.1.0.3` for `0.1.0-alpha.3`.
+- Back-press without the global API: `desktopBridgeAdapter.ts` now subscribes to
+  `plugin:event|listen` through `__TAURI_INTERNALS__.transformCallback` (the call
+  `@tauri-apps/api` makes), and keeps `__TAURI__.event.listen` as an older fallback. Capability
+  `default.json` still grants `core:default` (which includes `core:event:default`) and
+  `notification:default` to `main`.
+- `scripts/verify-versions.ts` gains three checks: `Cargo.toml` version equals `package.json`,
+  `tauri.conf.json` version is `../../package.json` and resolves to the root `package.json`, and
+  the WiX version equals the app version's numeric form (`0.1.0-alpha.3` → `0.1.0.3`).
+- `.github/workflows/build-windows-installer.yml`: removed the unused `TAURI_DIR` env, added a
+  `npm run verify:gates` step before the PWA build, and recorded the unsigned-installer warning
+  in the header, `desktop-wrapper/README.md` and `desktop-wrapper/INSTALLER_TARGETS.md`.
+
+**Tests:** `src/domain/__tests__/windowsShellPhase1.test.ts` `WIN-CSP-VERSION-1` cases: CSP
+present with required directives and no `unsafe-eval`, one version source (package/version.json/
+Cargo/tauri/WiX), workflow order and no `TAURI_DIR`, unsigned warning present where a keeper reads
+it, and the `__TAURI_INTERNALS__` back-press listener with no global API. `npm run verify:versions`
+covers the same version rules as a gate.
+
+**Proved here vs not proved:** proved on Linux by Vitest, `tsc --noEmit` and
+`npm run verify:versions`; not proved on Windows. The Tauri crate was not compiled, the workflow
+was not dispatched, and the built shell was not opened. Open Windows checks: (1) an `invoke` call
+under the new CSP with the built `index.html` also carrying its own meta CSP (the web meta CSP
+`connect-src` does not name `ipc: http://ipc.localhost`; Tauri is expected to fall back to its
+postMessage transport — a Windows run must confirm the bridge commands still answer); (2) the
+tray Back item still fires `app://back-press` through `__TAURI_INTERNALS__`; (3) `cargo tauri build`
+still resolves `../../package.json` for the version and `with_filter` compiles against the
+resolved `tauri-plugin-window-state` 2.x. Not done in this row: artifact checksums (not asked).
