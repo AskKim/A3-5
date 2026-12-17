@@ -1090,7 +1090,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           },
           {
             path: 'docs/agent/rules/IOS_STORAGE_ROUTING.md',
-            contains: 'purges all client-side storage for sites unvisited for 7 days',
+            contains: 'added to the Home Screen is exempt from the seven-day rule',
           },
         ],
       },
