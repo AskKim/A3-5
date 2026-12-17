@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-17 06:44 CST — bo
+
+- Did: Built offload candidate 6: added .github/workflows/report-failed-branches.yml (Failed Branch Unmerged Report, daily 47 8 * * * UTC and workflow_dispatch) and scripts/report-failed-branches.ts with tests. The job fetches fresh origin/main and origin failed-* heads, calls cleanupFailedBranches({dryRun:true}) to reuse the cleanup script's own git cherry rule, lists unmerged failed-* branches with age, names branches older than 72 hours, reads the merge-train commit status for the failed gate when known, notes the three needs-a-call branches (failed-1797117143000-baf844964, failed-1797117374000-a75228519, failed-1797117766000-a75228519) without marking anything for deletion, and comments only on the existing rolling cleanup issue found by the cleanup search/marker (refuses to open a new issue). Clean case is one short line. Never deletes a branch, pushes main, edits repo files or opens a PR. Added rule note to HOUSEKEEPING.md, workflow docs/structure, regenerated adminWorkflows.ts and KNOWLEDGE_BASE.md, added state page docs/agent/state/failed-branch-unmerged-report-2026-12-17.md and README rows; rule/doc checks pass except pre-existing check:doc-claims 42 moved-docs path claims outside this job.
+- Ref: State page docs/agent/state/failed-branch-unmerged-report-2026-12-17.md, branch freebuff/aaa2bb257e276733df65b7c7 from origin/main e627ac7c9, workflow report-failed-branches.yml, script scripts/report-failed-branches.ts, tests src/domain/__tests__/reportFailedBranches.test.ts; proof: focused reportFailedBranches.test.ts 5/5, tsc --noEmit exit 0, adminWorkflowsCatalog.test.ts 5/5, audit:docs -- --check 0 findings, verify:agent-doc-links PASS, verify:structure PASS, verify:readmes PASS, verify:gates PASS (57 gates), verify:knowledge-base PASS; local simulated report showed unmerged branch with age 4d 4h, failed gate verify:bundle-budget and needs-a-call note, and clean case one line, with merged branch still present.
+- Do not repeat: Daily cron runs at 08:47 UTC; no branch deleted and issue #44 was not commented on by the local proof. Merge newest origin/main before queueing and land through Merge Train.
+
 ### 2026-12-17 06:17 CST — bo
 
 - Did: Finished landing bo's held branches: d5f02332a, 43a5b8ddc, 62daf77e3, f46ae9909 and 8940c4225 are all on main through the Merge Train; 11d881607 was already landed, and e22ca4e40 was already on main so it was not landed again.
