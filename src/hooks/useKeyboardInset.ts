@@ -8,8 +8,10 @@
  *
  * Keyboard inset (`src/hooks/useKeyboardInset.ts`).
  *
- * `interactive-widget=resizes-content` in the viewport meta is the browser-native answer, but Safari
- * ignores it: the layout viewport keeps its full height and the keyboard is drawn over the page.
+ * `interactive-widget=resizes-content` in the viewport meta is the browser-native answer; there the
+ * layout viewport shrinks with the keyboard, so the focused field is re-revealed when the layout
+ * viewport gets shorter. Safari ignores that meta: the layout viewport keeps its full height and the
+ * keyboard is drawn over the page.
  * `window.visualViewport` still reports the covered height, so this hook publishes it as
  * `--kb-inset` on `<html>` and the sheet utilities in `src/index.css` subtract it from their own
  * `dvh` caps. Nothing reads the variable when the viewport is stable, because the inset is 0 then —
@@ -79,6 +81,7 @@ export function useKeyboardInset(): void {
     // field moves the page again, which fires another viewport scroll and re-inflates the inset —
     // a loop the keeper saw as the screen fluttering (BREED-NOTES-FLICKER-1).
     let revealed: HTMLElement | null = null;
+    let lastLayoutHeight = window.innerHeight;
 
     /**
      * Keeps a focused field inside the sheet after the sheet has shrunk.
@@ -86,13 +89,14 @@ export function useKeyboardInset(): void {
      * The browser scrolls a field into view when the keyboard appears, but it does that before the
      * `dvh` cap has been reapplied, so a field near the bottom of a tall sheet ends up outside the
      * visible band. `block: 'nearest'` moves the sheet's own scroller the shortest distance instead
-     * of yanking the page.
+     * of yanking the page. A layout-viewport shrink (resizes-content keyboard) forces one reveal per
+     * shrink even if the field was already revealed, because the sheet's visible band changed.
      */
-    const revealFocusedField = (): void => {
+    const revealFocusedField = (force = false): void => {
       const active = document.activeElement;
       if (!(active instanceof HTMLElement)) return;
       if (!active.matches('input, select, textarea')) return;
-      if (active === revealed) return;
+      if (!force && active === revealed) return;
       revealed = active;
       try {
         active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -108,8 +112,11 @@ export function useKeyboardInset(): void {
       const rawOffsetTop = viewport.offsetTop;
       const offsetTop =
         Number.isFinite(rawOffsetTop) && rawOffsetTop > 0 ? Math.round(rawOffsetTop) : 0;
+      const layoutHeight = window.innerHeight;
+      const layoutShrank = layoutHeight < lastLayoutHeight - KEYBOARD_INSET_FLOOR_PX;
+      lastLayoutHeight = layoutHeight;
       const measuredInset = keyboardInsetFor({
-        layoutHeight: window.innerHeight,
+        layoutHeight,
         viewportHeight: viewport.height,
         viewportOffsetTop: viewport.offsetTop,
       });
@@ -122,11 +129,12 @@ export function useKeyboardInset(): void {
       if (inset > 0) {
         root.style.setProperty('--kb-offset-top', `${offsetTop}px`);
         root.dataset.kbOpen = 'true';
-        revealFocusedField();
       } else {
         root.style.removeProperty('--kb-offset-top');
         delete root.dataset.kbOpen;
       }
+      if (layoutShrank) revealFocusedField(true);
+      else if (inset > 0) revealFocusedField();
     };
 
     const schedule = (): void => {
@@ -144,6 +152,7 @@ export function useKeyboardInset(): void {
     apply();
     viewport.addEventListener('resize', schedule);
     viewport.addEventListener('scroll', schedule);
+    window.addEventListener('resize', schedule);
     window.addEventListener('orientationchange', schedule);
     document.addEventListener('focusin', handleFocus);
     document.addEventListener('focusout', handleFocus);
@@ -152,6 +161,7 @@ export function useKeyboardInset(): void {
       if (frame) window.cancelAnimationFrame(frame);
       viewport.removeEventListener('resize', schedule);
       viewport.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
       window.removeEventListener('orientationchange', schedule);
       document.removeEventListener('focusin', handleFocus);
       document.removeEventListener('focusout', handleFocus);

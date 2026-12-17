@@ -211,6 +211,54 @@ describe('useKeyboardInset', () => {
     unmount();
   });
 
+  it('R3-1 reveals the focused field when the layout viewport shrinks with the keyboard and the inset stays zero', async () => {
+    viewport.height = 844;
+    const input = document.createElement('input');
+    const scrollIntoView = vi.fn();
+    input.scrollIntoView = scrollIntoView;
+    document.body.append(input);
+    input.focus();
+
+    renderHook(() => useKeyboardInset());
+    expect(scrollIntoView).not.toHaveBeenCalled();
+
+    // interactive-widget=resizes-content shrinks the layout and visual viewport together, so
+    // --kb-inset stays 0 and only the window resize says the sheet has become shorter.
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 514 });
+    viewport.height = 514;
+    window.dispatchEvent(new Event('resize'));
+    await nextFrame();
+
+    expect(document.documentElement.style.getPropertyValue('--kb-inset')).toBe('0px');
+    expect(document.documentElement.dataset.kbOpen).toBeUndefined();
+    expect(scrollIntoView).toHaveBeenCalledWith({
+      block: 'nearest',
+      inline: 'nearest',
+    });
+    input.remove();
+  });
+
+  it('R3-1 reveals a focused select when the layout viewport shrinks with the keyboard', async () => {
+    viewport.height = 844;
+    const select = document.createElement('select');
+    const scrollIntoView = vi.fn();
+    select.scrollIntoView = scrollIntoView;
+    document.body.append(select);
+    select.focus();
+
+    renderHook(() => useKeyboardInset());
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 514 });
+    viewport.height = 514;
+    window.dispatchEvent(new Event('resize'));
+    await nextFrame();
+
+    expect(scrollIntoView).toHaveBeenCalledWith({
+      block: 'nearest',
+      inline: 'nearest',
+    });
+    select.remove();
+  });
+
   it('KINDLE-SHEET-STUCK-1 drops the inset to zero when the field loses focus even if Safari leaves the viewport numbers stale', async () => {
     const input = document.createElement('input');
     document.body.append(input);
