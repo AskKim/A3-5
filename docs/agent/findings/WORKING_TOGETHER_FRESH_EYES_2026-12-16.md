@@ -11,6 +11,8 @@ This is a read-only check of [`docs/agent/rules/WORKING_TOGETHER.md`](../rules/W
 
 **Result: 5 breaks.** Each row names the line and a one-sentence fix.
 
+**Follow-up (2026-12-17):** all five breaks and the two notes are fixed in `d72ebed6f`; the read above is kept as written.
+
 | Line | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
 | 15, 82 | Rule 1 cites "(Lesson 10.)" and PART 2 lists "lessons 8, 10 and 11". | `docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md` has headings 1-9 and 11; there is no lesson 10. `docs/agent/state/lessons-enforced-2026-12-16.md` says lesson 10 and Bea's half are still absent; `docs/agent/team/wire/bo.md` says lesson 10 is not yet on main. | Drop "(Lesson 10.)" and change "lessons 8, 10 and 11" to "lessons 8 and 11" (or land lesson 10 first). |
@@ -18,6 +20,16 @@ This is a read-only check of [`docs/agent/rules/WORKING_TOGETHER.md`](../rules/W
 | 25-26 | "Results go to the wire through a chat in the `AR:`/`WO:` short form." | The wire entry shape is `Did:`/`Ref:`/`Do not repeat:` (`WIRE_HOWTO.md`, `CHANNEL.md`); `AR:`/`WO:` are brief/reply shapes (`ASSISTANT_ROUND.md`). | Drop "in the `AR:`/`WO:` short form" or say the chat writes the wire entry in the wire's three fields and its reply follows `ASSISTANT_ROUND.md`. |
 | 40-43 | Rule 8 says the recap template belongs in `AskKim/buffy`. | `docs/agent/team/RECAP_TEMPLATE.md` is still in A3-5; no script references it and no poll page reads it. The shared copy is in `AskKim/buffy` `agent/RECAP_TEMPLATE.md` (confirmed by `docs/agent/team/ask/bo.md` and the raw file). | Move the A3-5 copy to a pointer or delete it and update links to the buffy copy, or record the check/poll that needs it in A3-5. |
 | 71-72 | "Wire: append with `npm run wire:append -- --author <author> "did" "claim" "waits"`; an agent chat signs its own label in `docs/agent/team/wire/chats.md`." | `npm run wire:append -- --author chats "did" "claim" "waits"` exits 1: `[wire:append] REFUSED — --author chats needs --chat <label> — an entry in docs/agent/team/wire/chats.md must say which chat wrote it`. `WIRE_HOWTO.md` and `CHANNEL.md` show `--author chats --chat "<label>"`. | Show the agent-chat form with `--chat "<label>"` (or add `[--chat "<label>"]` and say it is required for `chats`). |
+
+**Fix status (2026-12-17).** All five breaks and the two notes are fixed in `d72ebed6f`:
+
+- Lines 15, 82 — fixed in `d72ebed6f`: no lesson in the archived log fits "a read is your own job", so the Lesson 10 cite is dropped; PART 2 now lists lessons 8 and 11.
+- Lines 23-24 — fixed in `d72ebed6f`: the `WO:` reply now says only `ALIGNED`, the order name, and `complete`.
+- Lines 25-26 — fixed in `d72ebed6f`: results go to the wire in the `Did:`/`Ref:`/`Do not repeat:` shape, and `AR:`/`WO:` are named as brief and reply shapes.
+- Lines 40-43 — fixed in `d72ebed6f`: rule 8 now says the shared recap template lives in `AskKim/buffy` at `agent/RECAP_TEMPLATE.md`; `docs/agent/team/RECAP_TEMPLATE.md` was not moved or deleted.
+- Lines 71-72 — fixed in `d72ebed6f`: the agent-chat wire command now shows `--author chats --chat "<label>"`.
+- Note (rule 8 audit wording) — fixed in `d72ebed6f`: "audit reports" changed to "audits".
+- Note (rule 9 cloud-chat push path) — fixed in `d72ebed6f`: added "in a cloud chat, push through the connected GitHub tool."
 
 ### What matched
 
@@ -63,4 +75,4 @@ This is a read-only check of [`docs/agent/rules/WORKING_TOGETHER.md`](../rules/W
 | 74-79 | staging, living docs, scratch pads, recovery logs | match |
 | 80-84 | reply shapes, lessons, wake email | break at line 82 (Lesson 10 missing); rest match |
 
-**Checks for this findings page.** `npm run audit:docs -- --check`, `npm run verify:agent-doc-links` and `git diff --check` run on this branch before landing; results are in the landing report. No rule-page edit, code, copy, `TAG_READINESS` or verdict changed.
+**Checks for this findings page.** `npm run audit:docs -- --check`, `npm run verify:agent-doc-links` and `git diff --check` run on this branch before landing; results are in the landing report. Follow-up checks on `d72ebed6f`: `npm run audit:docs -- --check`, `npm run verify:agent-doc-links` and `git diff --check` passed. No code, copy, `TAG_READINESS` or verdict changed.
