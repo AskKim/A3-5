@@ -20,7 +20,7 @@ on:
       gradle-version:
         description: Gradle version installed by setup-gradle
         type: string
-        default: "8.13"
+        default: "8.14.9"
       java-version:
         description: JDK version
         type: string
