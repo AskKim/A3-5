@@ -25,7 +25,7 @@ This folder holds six short files so a teammate can pick up the work without rea
 
 - `CROSS_TALK_FINDINGS.md` — the shared system's defect list: what broke, how to reproduce it, what it cost, and what was done. No app change lives there.
 
-- `RECAP_TEMPLATE.md` — the shape of a Recap: its title line and its seven sections. Who writes one, when, and where it is kept: [`../rules/RECAP.md`](../rules/RECAP.md).
+- `RECAP_TEMPLATE.md` — the shape of a Recap: its title line and its nine sections. Who writes one, when, and where it is kept: [`../rules/RECAP.md`](../rules/RECAP.md).
 
 - `RULINGS_<date>.md` — the owner's rulings for one day, in her words, with the reason and where each one is enforced. Today's is `RULINGS_2026-12-13.md`.
 
