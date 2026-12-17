@@ -11,8 +11,8 @@ This is a read-only check of [`docs/agent/rules/FRIEND_TEST_KIT.md`](../rules/FR
 on fresh `origin/main` `63cd7d176`. All 192 lines (144 non-blank) were read word for word. Every
 named path, label, command, count and date was checked against the tree, the keeper build's hidden
 modules, and the setup, herd, care-journal, breeding, pedigree, import/export and animal-editor
-source files. The source page was not edited; only this findings page and the two README rows were
-added. No code or copy changed.
+source files. At the read, the source page was not edited; only this findings page and the two README
+rows were added. No code or copy changed. The later fix round is recorded under Fix status.
 
 **Result: 15 breaks.**
 
@@ -33,6 +33,30 @@ added. No code or copy changed.
 | 115 | "A panel appears above the button, headed `Pre-Restore Inspector`; scroll down inside that area to the button `Confirm & Replace Workspace Data` and tap it." | The panel heading reads `Pre-Restore Inspector: <file name>` (`HubImportsPanel.tsx:516`). The replace confirmation button now reads `Confirm & Replace App Data` (`HubImportsPanel.tsx:691-695`; renamed in `bd2797a39`, 2026-12-15). The panel also scrolls its confirm row into view when it opens (`HubImportsPanel.tsx:157-166`; `90333f2e4`, 2026-12-15), so the friend does not need to scroll to it. Part 2 row 170 still quotes the old button name and the old position. | "A panel appears headed `Pre-Restore Inspector: <file name>`; tap `Confirm & Replace App Data` (the app brings the button into view)." |
 | 117-118 | "a message says `Restored 2 animals & 0 photos from ZIP backup.`" | The restore message now prints the active/archived split: `Restored ${formatAnimalCountsByHerd(animals)} & ${photos} photo(s) from ${format} backup.`, where `formatAnimalCountsByHerd` returns `2 animals (2 active, 0 archived)` (`helpers.ts:343-350`; `collectionBackupImportActions.ts:188`). So for this step it reads `Restored 2 animals (2 active, 0 archived) & 0 photos from ZIP backup.` Changed in `c0243aa70` (2026-12-16). Part 2 line 174 quotes the old message from the 2026-12-13 walk. | "a message says `Restored 2 animals (2 active, 0 archived) & 0 photos from ZIP backup.`" |
 | 168 | "the wording is a plan row, because on screen it reads as an error the keeper caused (`docs/plans/workorder-pedigree-parent-path-and-arba-wording.yaml`)." | That plan file no longer exists: the finished plan was released and removed in `5dbff3f63` (2026-12-15), after `c493b5015` set the wording. The path is not present on `origin/main`. | "the wording was set in `c493b5015`, because earlier it read as an error the keeper caused." |
+
+### Fix status — 2026-12-17
+
+All 15 breaks were re-checked against fresh `origin/main` `f6421636d` before editing. Each cited
+code path still matched this read, so no break was moot. All 15 are fixed in the source page in
+commit `d0dfef135` (original line numbers from this read).
+
+| Break | Original line | Fix status |
+| --- | --- | --- |
+| 1 | 19 | fixed in `d0dfef135` |
+| 2 | 28 | fixed in `d0dfef135` |
+| 3 | 38-39 | fixed in `d0dfef135` |
+| 4 | 58 | fixed in `d0dfef135` |
+| 5 | 63 | fixed in `d0dfef135` |
+| 6 | 72-73 | fixed in `d0dfef135` |
+| 7 | 82-84 | fixed in `d0dfef135` |
+| 8 | 86 | fixed in `d0dfef135` |
+| 9 | 88 | fixed in `d0dfef135` |
+| 10 | 93-96 | fixed in `d0dfef135` |
+| 11 | 105-106 | fixed in `d0dfef135` |
+| 12 | 113-114 | fixed in `d0dfef135` |
+| 13 | 115 | fixed in `d0dfef135` |
+| 14 | 117-118 | fixed in `d0dfef135` |
+| 15 | 168 | fixed in `d0dfef135` |
 
 ### What matched
 
@@ -105,7 +129,8 @@ added. No code or copy changed.
 
 **Basis.** Fresh `origin/main` `63cd7d176`, fetched at the start of the read.
 `docs/agent/rules/FRIEND_TEST_KIT.md` is 192 lines (144 non-blank), last changed in `a2fe26cb8`
-(2026-12-17). Source page not edited; only this findings page and the two README rows were added.
+(2026-12-17). At the read, source page not edited; only this findings page and the two README rows
+were added. The later fix round is recorded under Fix status.
 
 **Commands and probes.**
 
@@ -152,6 +177,7 @@ added. No code or copy changed.
 not from a new device run. The `AskKim/buffy` report was read from GitHub raw on `main`, not from a
 local checkout.
 
-**Checks for this findings page.** `npm run audit:docs -- --check`, `npm run verify:agent-doc-links`
-and `git diff --check` ran on this branch with the findings page and both README rows; results are
-in the table above and the landing report. No source-page edit, code or copy change.
+**Checks for this findings page.** At the read, `npm run audit:docs -- --check`,
+`npm run verify:agent-doc-links` and `git diff --check` ran on this branch with the findings page
+and both README rows; results are in the table above and the landing report. No source-page edit,
+code or copy change at the read; the fix round reran the standing checks on its own branch.

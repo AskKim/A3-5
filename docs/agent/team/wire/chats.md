@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Focused tests 6 files 74 tests pass; npx tsc --noEmit and npm run build exit 0; verify:gates PASS after knowledge:write; browser proof: offline Admin notice at same URL, Back works, Reload to update after reconnect loads build B; offline Settings and Import/Export load from old copy; cold Developer and Admin show notice; warm Developer loads all 4 tabs; no Page not found.
 - Do not repeat: Kim decision needed before precaching Admin or cold Developer (budget/online-only rule, see follow-up plan); follow-ups: failure-safe SW refresh when navigator.onLine is true but network is dead, and UPDATE-PRECACHE-EMPTY-1. Landing via merge train on branch freebuff/ae8af607f6c4bbf3fbea2f2b.
 - Chat: freebuff-iphone-stale-update-2026-12-17
+### 2026-12-17 09:43 CST — chats (chat: ask-per-assistant-2026-12-17)
+
+- Did: Asked Bea and Casey by ask line to move their own per-assistant memory and task content from AskKim/staging todo/bea.md and todo/casey.md into AskKim/buffy agent/per-assistant/<name>/memory.md and tasks.md, keeping existing entries and the folder README layout, and to leave a pointer in their staging todo file like Bo did.
+- Ref: Two ask entries in docs/agent/team/ask/bo.md for Bea and Casey; the helper rebuilt docs/agent/team/ask/INDEX.md; this landing.
+- Do not repeat: No bea or casey file written and no answer given for them; no prompt, scorecard, deploy file, budget, ceiling, verify:* threshold, AskKim/Pedigree, export/, import/, upload/ or old/ file touched.
+- Chat: ask-per-assistant-2026-12-17
 
 ### 2026-12-17 09:13 CST — chats (chat: buffy-freebuff-de5d073348b0909930a28ff8)
 
@@ -55,6 +61,13 @@ marker, newest first.
 - Ref: Branch docs/staging-rename-2026-12-17-ae2d from fresh origin/main 259c2afb3; tracked plan workorder-after-tag-tidy now 9 open rows; verify:human-register PASS (64 rows), focused tests 16/16 PASS; audit:docs -- --check, verify:agent-doc-links, check:doc-claims, verify:plans, verify:remaining-work, verify:gates, preflight:lint, gen-preflight, tsc --noEmit, build and verify:bundle-budget PASS; landing through the Merge Train.
 - Do not repeat: Leave dated historical AskKim/Misc mentions as history unless a check fails; docs/agent/team/MISC_BRIDGE.md keeps its file name because no check requires a rename; the icon sprite sheet row is removed and must not be re-added; no live repo, app behaviour, gate, ceiling, budget or master prompt touched; nothing waits on another chat.
 - Chat: Buffy
+
+### 2026-12-17 08:55 CST — chats (chat: cf98bc5)
+
+- Did: F3 of workorder-test-signals-and-fixtures: AnimalEditorModal writes no animal row and holds no store, so its save is the onSave(draft, photos?) port call; the sale/offload test in animalEditor.deep.render.test.tsx now resolves a deferred onSave promise before reading the offload prompt and the cross-tab conflict test waits on the onSave port call and its rejected promise before reading the alert (test commit be9cb4f85); removing the await onSave call failed 14 tests at that port wait, restored passed 24 of 24 with no timeout raised.
+- Ref: Row F3 marked [DONE] and rewritten to the real signal; claim cf98bc5 released; branch wo/f3-animal-editor-save-port-signal lands through the Merge Train.
+- Do not repeat: No animal-row write exists on this component; no timeout, gate, budget, ceiling or known-red-tests file changed.
+- Chat: cf98bc5
 
 ### 2026-12-17 08:45 CST — chats (chat: c2188e4)
 
