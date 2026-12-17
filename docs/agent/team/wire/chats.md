@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 07:56 CST — chats (chat: freebuff/5dd8d3c83eb4cd0e6a3c7e33)
+
+- Did: Fixed all 42 check:doc-claims findings after the 2026-12-17 docs move on fresh origin/main 26aca8f00: updated moved paths to AskKim/buffy in DOCS_MOVE_INVENTORY_2026-12-17.md, RECAP_TEMPLATE_FRESH_EYES_2026-12-17.md, docs-move-batch-3-2026-12-17.md and LANDED.md; added state page docs/agent/state/doc-claims-after-docs-move-2026-12-17.md and README rows; docs only.
+- Ref: Land docs/doc-claims-after-docs-move through the Merge Train; check:doc-claims, audit:docs, verify:agent-doc-links and verify:gates pass.
+- Do not repeat: No file moved or deleted, no check weakened, no rule, prompt, scorecard, deploy file, budget, ceiling or AskKim/Pedigree file changed; LANDED.md stays on dev (inventory UNCLEAR).
+- Chat: freebuff/5dd8d3c83eb4cd0e6a3c7e33
+
 ### 2026-12-17 07:04 CST — chats (chat: freebuff/e0479fb423cabc827ec352c8)
 
 - Did: Daily start-page recheck on fresh origin/main 38a6e8623: set Last-Edited Timestamp to 2026-12-17 on docs/agent/rules/START_AS_A_NEW_ASSISTANT.md and docs/agent/rules/START_FAST.md (both last changed in 5e6f58dbe); added the HANDS_OFF.md bullet to docs/agent/team/README.md and one clause naming docs/agent/team/HANDS_OFF.md in reading-order item 3 of START_AS_A_NEW_ASSISTANT.md; added state page docs/agent/state/start-page-recheck-2026-12-17.md, README rows and a LANDED.md line; docs only.

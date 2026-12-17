@@ -75,8 +75,8 @@ The page names no Markdown links, paths, commands or URLs; only the title token 
 
 **Basis.** Fresh `origin/main` `12ab1dc2e896c06a321529cf78f16778e718f2b6`, fetched at the start of the read.
 The landing merged fresh `origin/main` `a5230c33e` first; that merge changes no target page or named source
-page. `docs/agent/team/RECAP_TEMPLATE.md` is 89 lines (57 non-blank), last changed in `8d66ba4af` on
-2026-12-16 16:00:21 UTC. The read phase left the source page untouched and added only this findings page
+page. The `docs/agent/team/RECAP_TEMPLATE.md` read here was 89 lines (57 non-blank), last changed in `8d66ba4af` on
+2026-12-16 16:00:21 UTC; it moved to `AskKim/buffy` `agent/RECAP_TEMPLATE.md` in docs batch 1. The read phase left the source page untouched and added only this findings page
 and the two index rows. Fix phase starts from fresh `origin/main` `7fd570fef6ca22d7e31d8717bb3c8b62c49ce866`;
 commit `c7fa81ed4` edits only the source page, and the fix-status commit edits only this findings page.
 The fix landing merged fresh `origin/main` `2a5af072a` first; that merge changes no target page.
@@ -96,7 +96,7 @@ The fix landing merged fresh `origin/main` `2a5af072a` first; that merge changes
 | `npm run verify:fixtures` | PASS — 4 sample(s) labelled; origin sentence present |
 | `npm run verify:reflow` | PASS — 34 `flex-1` form controls with shrink policy; 16 link-openable routes swept; 11 routes not measured by the browser sweep |
 | `npm audit --audit-level=high` | exit 0 — found 0 vulnerabilities |
-| `find . -iname '*recap*'` | only `docs/agent/team/RECAP_TEMPLATE.md` and `docs/agent/rules/RECAP.md` |
+| `find . -iname '*recap*'` | at read time only `docs/agent/team/RECAP_TEMPLATE.md` and `docs/agent/rules/RECAP.md`; the template moved to `AskKim/buffy` `agent/RECAP_TEMPLATE.md` in docs batch 1 |
 | Text probes for poll marker, evening recap, start-page recheck, watcher list, chat/app watchers | no hits outside the template |
 | Code and doc reads | `scripts/verify-reflow-browser.ts`, `scripts/reflow-app-routes.ts`, `scripts/verify-reflow.ts`, `scripts/verify-fixtures.ts`, `scripts/verify-wake-cards.ts`, `scripts/lib/teamWake.ts`, `scripts/gates.json`, `docs/fixtures/edge-cases/README.md`, `src/domain/__tests__/importMessyFiles.test.ts`, `src/domain/__tests__/legacyV4FixtureRestore.test.ts`, `src/domain/__tests__/csvSelfExportRoundTrip.test.ts`, `src/components/dev/syncConflictHarness.ts`, `.github/workflows/security-audit.yml`, `START_AS_A_NEW_ASSISTANT.md`, `REMAINING_WORK.md`, `RECAP.md`, `MEMORY_JOGGER.md`, `CHANNEL.md`, `wake/README.md`, `wake/TEMPLATE.md`, `wire/INDEX.md`, `ask/INDEX.md`, `ask/bo.md` |
 | `npm run audit:docs -- --check` | PASS: 4,623 files scanned, 70 READMEs, 0 findings (on this branch with this page and index rows) |
