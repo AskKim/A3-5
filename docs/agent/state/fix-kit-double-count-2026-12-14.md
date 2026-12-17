@@ -104,7 +104,7 @@ Screenshots: [`shots-kit-count-herd-390.png`](./shots-kit-count-herd-390.png) an
 
 ### Where the finding really lives
 
-There is no `AskKim/buffy` `audits/AUDIT_SWEEP_2026-12-14.md` in this tree (it now lives in `AskKim/buffy` `audits/AUDIT_SWEEP_2026-12-14.md`) and no row `C2`. The finding is
+There is no `AUDIT_SWEEP_2026-12-14.md` in this tree (it now lives in `AskKim/buffy` `audits/AUDIT_SWEEP_2026-12-14.md`) and no row `C2`. The finding is
 [`../reports/WALK_FINDINGS.md`](../reports/WALK_FINDINGS.md) row **2** (same text archived at
 `docs/archive/agent/KEEPER_WALK_2026-12-13.md` row 2): *"`Bucks (2)` is Flint plus Kit #2; `Does
 (3)` is Juniper plus two doe kits; `Kits (3)` counts the same three."* It is a `Medium`, and it is
