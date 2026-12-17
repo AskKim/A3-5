@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 01:14 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
+
+- Did: Tier A job 1 whole-app screen walk at 390x844 and 1280x900 on fresh origin/main 1576d55ac, production keeper build assets/index-CndMgy28.js (commit 1576d55a, built 2026-12-17T06:44:10.449Z, base /, fresh copy of dist) with the fresh Rabbit sample herd: walked Getting Started steps 1-3 and all 11 keeper routes plus the main dialogs/states (animal record, edit/add animal, sample-before-add, Log Kindling, Blank Template, Tasks add form, Settings all open, About, Development, Keyboard Shortcuts) and wrote one findings page docs/agent/findings/EVERY_SCREEN_390_1280_2026-12-17.md; worst screen is Pedigree: exact words Cinnamon Hollow Ember - 4-Gen, (15/31 cards rendered), and 14 card lines shown as NZR-N301 - Red - 10 lb 4 ... (full line NZR-N301 - Red - 10 lb 4 oz); 30 elements outside the 339 px chart viewport (1,074 px content) at 390; -- Doe clipped from the subject picker at 390; smaller cuts on Development (4 tab subtitles at both widths), Home (2 lines), Dashboard (Kindlings at 1280, heading at 390), record, editor, Settings all open and Blank Template title; docs and index rows only; no app code, tests or screenshots committed.
+- Ref: Checks: audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index, git diff --check; landing through the Merge Train. Job 1 done; the Pedigree card clip and 390 tree crop are Tier B candidates if Kim or Bo opens one.
+- Do not repeat: Nothing from Kim; verify:coverage stays CI-owned for this docs-only routine; no prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree file changed.
+- Chat: freebuff/0235c0d7f343d1fc039b9708
 ### 2026-12-17 00:42 CST — chats (chat: freebuff-633db320e0726e495991958b)
 
 - Did: Fixed DEPLOY-CHUNKS-BUDGET-1: replaced ten Admin-only lucide icons with icons already in vendor-icons and added the red-first guard adminClusterIcons.test.ts. On the deploy-like dev preview build (base /A3-5/, VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID set), boot fell from 1,246,261 B = 1217.052 KiB (reported as 1218 KiB, 53 B over the 1217 KiB budget) to 1,243,377 B = 1214.235 KiB (reported as 1215 KiB, 2,831 B under); vendor-icons fell from 43,873 B to 40,990 B. bootAllowanceKiB stayed 4 and no ceiling moved.
