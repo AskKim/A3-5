@@ -119,11 +119,31 @@
     writeSessionValue(CRASH_TS_KEY, JSON.stringify(list));
   };
 
-  window.__PEDIGREE_MARK_BOOT_STABLE__ = function () {
+  function clearBootMarkers() {
     writeSessionValue(CRASH_TS_KEY, null);
     writeSessionValue(PENDING_BOOT_KEY, null);
     writeSessionValue(PREBOOT_RELOAD_KEY, null);
-  };
+  }
+
+  // crashLogger.ts installs its own mark-stable callback later; wrap assignments so the guard's
+  // marker cleanup still runs and clean boots do not accumulate as false crash-loop counts.
+  var markBootStable = clearBootMarkers;
+  try {
+    Object.defineProperty(window, '__PEDIGREE_MARK_BOOT_STABLE__', {
+      configurable: true,
+      get: function () {
+        return markBootStable;
+      },
+      set: function (fn) {
+        markBootStable = function () {
+          clearBootMarkers();
+          if (typeof fn === 'function') fn.call(window);
+        };
+      }
+    });
+  } catch (e) {
+    window.__PEDIGREE_MARK_BOOT_STABLE__ = markBootStable;
+  }
 
   function escapeHtmlText(text) {
     return String(text)

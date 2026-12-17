@@ -130,6 +130,28 @@ describe('CloudAppFolderSyncPanel', () => {
     expect(onConnectToken).not.toHaveBeenCalled();
   });
 
+  it('keeps the page and says there is no connection when PKCE sign-in starts offline (NETWORK-GAIN-LOSS-1-B)', async () => {
+    Object.defineProperty(window.navigator, 'onLine', { configurable: true, get: () => false });
+    try {
+      const onStartPkce = vi.fn(async () => undefined);
+      renderPanel(enabledState(), { onStartPkce });
+      fireEvent.click(
+        screen.getByText('Or sign in directly using your own OAuth2 Client ID (PKCE)'),
+      );
+      fireEvent.change(screen.getByPlaceholderText(/OAuth2 Client ID/i), {
+        target: { value: 'client-abc' },
+      });
+      fireEvent.click(screen.getByText('Authorize via PKCE'));
+
+      expect((await screen.findByRole('alert')).textContent).toContain(
+        'No connection. Reconnect, then press Connect to try again.',
+      );
+      expect(onStartPkce).not.toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(window.navigator, 'onLine', { configurable: true, get: () => true });
+    }
+  });
+
   it('connects a valid token in memory and reports it', () => {
     const { onConnectToken } = renderPanel(enabledState());
 
