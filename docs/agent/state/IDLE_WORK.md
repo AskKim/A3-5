@@ -73,7 +73,7 @@ No formatting sweep, no rename for taste, no dependency upgrade, no mass edit ac
 
 ## Tier A — look, measure, write one file
 
-1. Walk every screen at 390 and 1280 wide. Done when one file names the worst screen, the exact words on it, and why it is the worst.
+1. **Done 2026-12-17.** Walk every screen at 390 and 1280 wide. Done when one file names the worst screen, the exact words on it, and why it is the worst. Proved by `docs/agent/findings/EVERY_SCREEN_390_1280_2026-12-17.md` at 390 × 844 and 1280 × 900 on production keeper build `assets/index-CndMgy28.js` (commit `1576d55a`, built `2026-12-17T06:44:10.449Z`, base `/`): all 11 keeper routes plus Getting Started steps 1–3 and the main dialogs/states walked with the Rabbit sample herd; worst screen is Pedigree — 14 card detail lines cut `oz` (`NZR-N301 · Red · 10 lb 4 …`) at both widths, and 30 elements outside the 339 px chart viewport (1,074 px content) at 390; smaller clipping on Development, Home, Dashboard, animal record, animal editor, Settings and the Blank Template dialog. Next job revealed: none named; the Pedigree card clip and 390 tree crop are candidates for a Tier B fix.
 
 2. Reflow at 200 and 400 percent zoom on every screen that changed this week. Done when each clipped control is named with its screen.
 
