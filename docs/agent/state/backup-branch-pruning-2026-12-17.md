@@ -8,8 +8,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 - **Chat and branch.** Work is on branch `freebuff/360276f78ed48d84e3cca0f4`, based on fresh
-  `origin/main` `33d4b5b29`. The first commit is `f636063a2`; merge commit `d17f46b8b` brought in
-  the newer `origin/main`.
+  `origin/main` `33d4b5b29`. The first commit is `f636063a2`; merge commit `d17f46b8b` and a
+  later merge `37ff24c56` brought in fresh `origin/main` `dc60e7f36`.
 - **Kim's rule.** Each push workflow keeps at most two backup branches with its own prefix. When a
   new backup is made, it deletes the older ones with that prefix. Kim also said: hands off
   `AskKim/Pedigree`'s existing old backups for now; that is her call after the tag.
@@ -44,8 +44,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 2 — FOR AI / DEVELOPERS
 
 **Branch.** `freebuff/360276f78ed48d84e3cca0f4`; feature commit `f636063a2` on base
-`origin/main` `33d4b5b29`, merged with fresh `origin/main` in `d17f46b8b`; the state-page and wire
-commit follows.
+`origin/main` `33d4b5b29`, merged with fresh `origin/main` in `d17f46b8b` and again in `37ff24c56`
+over `dc60e7f36`; the state-page and wire commit is `59048bc93`.
 
 **Workflow mechanics.**
 
