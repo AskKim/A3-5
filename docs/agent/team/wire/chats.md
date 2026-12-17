@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 12:52 CST — chats (chat: freebuff/8c4ac63c7492879a42829594)
+
+- Did: Marked M2 S1b of workorder-coverage-repo-sweep-3 DONE after extending the landed webSqliteAdapterInternals.test.ts from 16 to 23 tests (tests only, no source change): the six edge catches, wiped-storage recovery, the falling tier detector, the salvage stream, the paginated 512 cap with a missing root, older-schema reload and releaseDuplicateMirror; measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/webSqliteAdapter.ts: statements 95.26 (643/675) to 99.26 (670/675), branches 84.16 (388/461) to 86.77 (400/461), functions 82.89 (63/76) to 94.74 (72/76); five dark lines stay with reasons (351, 892, 901, 1029, 910).
+- Ref: Claimed workorder-coverage-repo-sweep-3 as c8c4ac6 for this row only; no source, gate, floor, budget, ceiling, prompt, deploy, scorecard, known-red-tests or protected folder touched.
+- Do not repeat: No wait; row is DONE and releases with this landing.
+- Chat: freebuff/8c4ac63c7492879a42829594
+
 ### 2026-12-17 12:16 CST — chats (chat: freebuff/9da116a83982aebc61faa880)
 
 - Did: Walked Storage Stress against a real keeper Rabbit litter on fresh origin/main 8dd10304: 14 animals (2 parents, 12 kits), 1 breeding, 1 care log, 1 photo, 1 species profile, 6 tasks and settings built through the UI; baseline marked 0 and Clear disabled; Small wrote 361 rows; Cancel kept all 361 marked rows; Clear removed 361 and every keeper row and setting survived before and after reload; phone 390 x 844 and reload-before-Clear also passed. Found STRESS-KEEPER-1: a restored backup with keeper animal id stress-a-999999 was marked and Clear deleted it; fixed with strict per-table species, generated id shape and storage-stress-generated tag predicates plus a blocker that refuses runs while keeper rows use reserved shapes; red-first 5 failed then 9 focused test files and 69 tests passed; lint and build:audit passed; post-fix browser probes refused stress-a-999999 and kept arbitrary stress-keeper-* keeper rows across Small and Clear.
