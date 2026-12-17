@@ -855,6 +855,27 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         ],
       },
       {
+        id: 'decision-offline-outbox-drain-or-stop',
+        title: 'Decide what the keeper build does with the offline outbox',
+        summary:
+          'In the keeper build the outbox is a local change log, not an automatic send queue: p2p-sync and cloud-sync are hidden and the Sync panel is stubbed out, so no drain transport is reachable and Cloud App-Folder Sync stays disabled by default. Queued offline operations stay in IndexedDB pedigree_sync_v1.sync_outbox after the network returns and the switch is turned off.',
+        action:
+          'Say whether the keeper should get a reachable way to drain or clear the offline outbox, or whether the app should stop queueing when no transport exists. The defects QUEUE-STALE-1, QUEUE-STALE-2 and QUEUE-UI-3 are recorded and no code changed.',
+        doneWhen:
+          'The answer is recorded: either a keeper can drain or clear the outbox, or the app stops queueing when no transport exists.',
+        tier: 'hard',
+        evidence: [
+          {
+            path: 'docs/agent/findings/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md',
+            contains: 'all 16 outbox operations queued by 8 offline items stayed in IndexedDB',
+          },
+          {
+            path: 'docs/agent/findings/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md',
+            contains: 'QUEUE-UI-3',
+          },
+        ],
+      },
+      {
         id: 'decision-offline-switch-stops-updates',
         title: 'Decide whether Manual App Offline Mode stops app updates or amends its promise',
         summary:
