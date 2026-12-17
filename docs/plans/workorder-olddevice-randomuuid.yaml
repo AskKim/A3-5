@@ -1,0 +1,13 @@
+# OLDDEVICE-RANDOMUUID-1: one direct crypto.randomUUID() call in the kindling CSV import card.
+# The page docs/agent/state/REMAINING_WORK.md is generated from docs/plans/*.yaml; this plan is the row's home.
+target_release: v0.1.0-alpha.3
+goal: "Fix OLDDEVICE-RANDOMUUID-1 (post-tag unless a slot is free and nothing higher waits): replace the direct `crypto.randomUUID()` call at `src/components/breeding/KindlingCsvImportCard.tsx:55` with `generateUuid()` from `src/domain/models/helpers.ts`, with a red-first test that removes `crypto.randomUUID` and imports a kindling CSV. It is a one-line fix."
+status:
+  - [TODO] src/components/breeding/KindlingCsvImportCard.tsx | OLDDEVICE-RANDOMUUID-1 — replace the direct `crypto.randomUUID()` call at `src/components/breeding/KindlingCsvImportCard.tsx:55` with `generateUuid()` from `src/domain/models/helpers.ts`. Add a red-first test that removes `crypto.randomUUID` and imports a kindling CSV; the test must fail before the fix and pass after. It is a one-line fix. Waits for `0.1.0-alpha.3` unless a slot is free and nothing higher waits.
+constraints:
+  - "DO NOT TOUCH: `src/main.tsx`, `src/App.tsx`, `index.html`, `prompts/master_system_prompt.md`, `release`, `.github/workflows/deploy-pages.yml`, `.github/workflows/release.yml`."
+  - "No gate, floor, allowlist or boot-lock change, and no new dependency."
+  - "The fix is one line in `KindlingCsvImportCard.tsx`; the red-first test must fail before the fix and pass after, with no timeout raised."
+  - "This plan addition is docs only; the fix row is for a later chat."
+next_action: "When a slot is free and nothing higher waits, or after `0.1.0-alpha.3` is tagged, claim with `npm run plans:claim -- claim --plan workorder-olddevice-randomuuid --mine c<hex6>`, run `npm run plans:sync`, and take OLDDEVICE-RANDOMUUID-1: add the red-first test that removes `crypto.randomUUID` and imports a kindling CSV, then replace the direct call with `generateUuid()`."
+verified: "unrun (plan only; added 2026-12-17)"
