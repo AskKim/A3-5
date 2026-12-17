@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 14:24 CST — chats (chat: freebuff/ffb894d8867e91a294fed1)
+
+- Did: F9 of workorder-test-signals-and-fixtures on branch freebuff/ffb894d8867e91a294fed1 from fresh origin/main 2258499e5: developmentPanels.render.test.tsx has no stored developer override to wait on; DevelopmentScreen keeps no store and no test writes the PWA update-policy override (portState.setPolicy is mocked but never called), so the one text wait after the storage quota probe now waits on the recorded verifyStorageQuotaForDiagnosticAction port call and its settled deferred promise (the panel writes quotaProbeReport with setQuotaProbeReport(res) before onRefreshStorageStatus) before reading the rendered headline and OPFS inventory (test commit 45bbb9837); removing the port call failed the test at the port wait and removing setQuotaProbeReport failed it at the rendered headline; restored passed 8 of 8 with no timeout raised.
+- Ref: Row F9 marked [DONE] and rewritten to the real signal; claim cffb884 released; branch freebuff/ffb88494d8867e91a294fed1 lands through the Merge Train.
+- Do not repeat: No store or developer-override write exists in this test file; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: freebuff/ffb894d8867e91a294fed1
+
 ### 2026-12-17 13:39 CST — chats (chat: freebuff/5168c47a8e28d3f7c5b0b825)
 
 - Did: F7 of workorder-test-signals-and-fixtures on branch freebuff/5168c47a8e28d3f7c5b0b825 from fresh origin/main a600be17a: componentsScreenResiduals.test.tsx has no store row to wait on; no residual screen holds a store in these tests and none writes a store row (SpeciesDashboardScreen gets a store stub and only reads rendered launchers and the photo map), so each write path is a mock port whose settled promise drives the screen (Bench onCommitEntry and onArchiveAnimal; Economics downloadTextFile, optimizeImageFile and onSaveYouthProjectBook; Suggestions load, save, remove and clear; E-Legs optimizeImageFile and onSaveShow; Journal onSaveJournalEntry); the twelve text-wait tests now wait on each port's recorded call and its settled promise before reading the next row, notice, alert, closed dialog or panel, or kept editor (test commit 20d9bb3fa); removing the port calls failed all twelve at that wait and restored passed 48 of 48 with no timeout raised.
