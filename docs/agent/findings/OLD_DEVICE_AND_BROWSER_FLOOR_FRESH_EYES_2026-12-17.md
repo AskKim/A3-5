@@ -27,6 +27,21 @@ floor have no `crypto.randomUUID` (Chrome 92 / Safari 15.4). | State that `crypt
 | 115-117 | "The browser gates — `scripts/verify-reflow-browser.ts`, `scripts/click-through-browser.ts`, `scripts/browser-harness.ts` — launch one Chromium, whatever the host installed." | `scripts/browser-harness.ts:5-12` is the shared harness for the two browser gates, not a gate itself. `scripts/proof-factory-reset-browser.ts:12-14,31-38` is a third browser check (`proof:factory-reset` at `package.json:95`) that also drives headless Chromium through the harness. All launch `chromium` from `playwright` (`browser-harness.ts:23,177`), not a host-installed browser. | Name the two gates and the shared harness, add the third browser check `scripts/proof-factory-reset-browser.ts` (`proof:factory-reset`), and say they launch Playwright's Chromium only. |
 | 220-222 | "The pre-release verification page ... already lists the free real-device services — BrowserStack's open-source programme, TestingBot, Browserling — and a target legacy matrix." | `src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md` lists BrowserStack Open Source Program at line 14 (real legacy devices), TestingBot Open Source Program at line 15 (physical iOS/Android devices), and Browserling at line 16 as "instant, zero-signup 3-minute live virtual machines in older desktop browsers" — not real devices. The target legacy matrix is at lines 48-55 and the page path exists. No workflow in `.github/` names BrowserStack, TestingBot or Browserling. | Call BrowserStack and TestingBot the real-device services and Browserling a free 3-minute virtual-machine check for older desktop browsers. |
 
+### Fix status (2026-12-17)
+
+All five breaks still held on fresh `origin/main` `2fe311247d63f9f1d26b71fa719f400f669908e3` when
+re-checked before the edit; none was moot. The source page was fixed in commit
+`c1e4d8ebb695d51b9e6770edbd38a4350d1dddc`; no app code, copy, gates, workflows or other rules page
+changed.
+
+| Break (lines) | Status | Fix commit and result |
+| --- | --- | --- |
+| Apple memory and desktop fallback (57-62, 184-191) | Fixed | `c1e4d8ebb` — both parts now say Safari and every iOS browser report neither memory signal, a Mac running Chrome or Edge exposes them, and with no memory figure desktop goes straight to tier 5 (`deviceCapabilityTiers.ts:406-415`) while tablet and phone fall back to the iOS/Android version. |
+| Unguarded `crypto.randomUUID` (131) | Fixed | `c1e4d8ebb` — the bullet now says the fallback exists and engine callers guard the API, but `KindlingCsvImportCard.tsx:55` calls `crypto.randomUUID()` directly with no feature test and must use `generateUuid()` or a feature test. |
+| `showSaveFilePicker` not capability-tested (134-135) | Fixed | `c1e4d8ebb` — the bullet now says only `showOpenFilePicker` is capability-tested at `platformBridge.ts:211`; `showSaveFilePicker` is only named in the interface comment at `platformBridge.interface.ts:53` and is not used. |
+| Browser gates list (115-117) | Fixed | `c1e4d8ebb` — the paragraph now names the two gates and the third browser check `scripts/proof-factory-reset-browser.ts` (`proof:factory-reset`), says all use the shared harness `scripts/browser-harness.ts`, and says it launches Playwright's Chromium only. |
+| Browserling called real-device service (220-222) | Fixed | `c1e4d8ebb` — the paragraph now uses the pre-release page's own wording for what each service is: BrowserStack Open Source Program, TestingBot Open Source Program with physical iOS/Android devices, and Browserling as instant, zero-signup 3-minute live virtual machines in older desktop browsers. |
+
 ### What matched
 
 - Page shape: SPDX header on lines 1-2, title on line 4, both PART 1 and PART 2 headings, 223 lines
@@ -137,4 +152,5 @@ changed.
 
 **Checks for this findings page.** `npm run audit:docs -- --check`,
 `npm run verify:agent-doc-links` and `git diff --check` run on this branch before landing; results
-are in the landing report. No source-page edit, code or copy change.
+are in the landing report. The read changed no source page, code or copy; the fix follow-up changed
+only the source page and this status, no app code, copy, gates or workflows.
