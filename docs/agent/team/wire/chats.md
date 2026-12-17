@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 00:42 CST — chats (chat: freebuff-633db320e0726e495991958b)
+
+- Did: Fixed DEPLOY-CHUNKS-BUDGET-1: replaced ten Admin-only lucide icons with icons already in vendor-icons and added the red-first guard adminClusterIcons.test.ts. On the deploy-like dev preview build (base /A3-5/, VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID set), boot fell from 1,246,261 B = 1217.052 KiB (reported as 1218 KiB, 53 B over the 1217 KiB budget) to 1,243,377 B = 1214.235 KiB (reported as 1215 KiB, 2,831 B under); vendor-icons fell from 43,873 B to 40,990 B. bootAllowanceKiB stayed 4 and no ceiling moved.
+- Ref: Fix commit 1f08a38a7; state page docs/agent/state/deploy-chunks-budget-1-2026-12-17.md; keeper build (base /) passes at boot 25 chunks / 1212 KiB and verify:bundle-budget passes both directions.
+- Do not repeat: Do not raise devPreview.bootAllowanceKiB (still 4) or import an Admin-only lucide icon in the Admin cluster; the new guard fails on one. No other chat is blocked; the queue branch waits on the Merge Train and Deploy should be rerun after the landing.
+- Chat: freebuff-633db320e0726e495991958b
+
 ### 2026-12-16 23:47 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
 
 - Did: Idle-work Tier B fix of job 6 Row 1 defect R3-3 (docs/agent/findings/ADD_ANIMAL_TAB_ORDER_2026-12-15.md) on branch freebuff/0235c0d7f343d1fc039b9708 from fresh origin/main 8af736459: BreedPicker now gives every role=option button and the scrollable listbox tabIndex=-1, so all 57 breed options stay out of the Tab order while the combobox keeps focus, arrow-key movement and Enter selection; red-first test keeps the open breed options out of the Tab order (R3-3) in src/components/__tests__/animalEditorSpeciesFields.render.test.tsx failed on the unmodified tree (1 failed / 11 passed, 57 options at tabIndex 0) and passes after (3 focused files 18 passed); dev-preview look at 1280x900 and 390x844 showed 57 options all at tabIndex -1, Tab from Breed reaching Close Breed options then Variety / Color, ArrowDown twice highlighting American Fuzzy Lop and Enter selecting it, 0 console errors, two screenshots under docs/agent/state/breed-list-tab-order-2026-12-17/; state page docs/agent/state/breed-list-tab-order-2026-12-17.md, R3-3 answer note, docs/README row and KNOWLEDGE_BASE.md updated; the separate Open / Close Breed options toggle button stays a focusable button; no other wording, control, gate, ceiling or budget changed.
