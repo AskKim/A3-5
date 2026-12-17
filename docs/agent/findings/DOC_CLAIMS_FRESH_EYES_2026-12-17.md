@@ -16,6 +16,8 @@ and GitHub pull requests. The source page was not edited; no code or copy change
 
 **Result: 7 breaks.**
 
+**Fix status (2026-12-17):** all 7 breaks fixed in `8fddbb3fa`; none left open. The notes stay notes.
+
 | Lines | What the page says | What the tree shows | Proposed wording |
 | --- | --- | --- | --- |
 | 5-7 | After the 2026-12-13 story of the three promises: "That page lives only in an unmerged pull request." | The old promise is real: before `afdcfe989` (2026-12-13 10:37 UTC) the decisions ledger at `docs/decisions/decisions.json:1343`, the `src/app/moduleHiderIds.ts:12` header and the `scripts/verify-dev-preview-admin.ts:281` PASS line named the Storage Stress page, and `afdcfe989` corrected all three. But PR #27 "Add the Admin Storage Stress tool" merged on 2026-12-13 at 18:55:45 UTC. `src/components/StorageStressPage.tsx` is in the tree (`2d6b1c51d`, 2026-12-13); `docs/decisions/decisions.json:1345` now says "The Storage Stress page now lives in `src/components/StorageStressPage.tsx` and opens from the Admin room"; `src/app/moduleHiderIds.ts:12` says the same; `scripts/verify-dev-preview-admin.ts:281` names Storage Stress again in its PASS line. | "That page was in an unmerged pull request at the time (PR #27); it landed on 2026-12-13 in `src/components/StorageStressPage.tsx` and opens from the Admin room." |
