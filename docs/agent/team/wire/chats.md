@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 07:41 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
+
+- Did: Updated docs/agent/rules/RECAP.md to match AskKim/buffy agent/RECAP_TEMPLATE.md commits 962e4a0 and 3ae9611: ten sections in order with no eleventh and section 10 Platform Quick Actions named; scope narrowed to the writer's own landings and the supervised chat's work with the Source line filtered to that work; title line rule unchanged. Updated the RECAP.md rows in docs/README.md and docs/agent/README.md and the live team README template line; docs only.
+- Ref: Land through the Merge Train; docs, wire and gates green.
+- Do not repeat: No app code, copy, budget, dependency or gate change; no generator in A3-5 writes the docs README rows, so those rows were edited directly and the docs generators wrote no diff.
+- Chat: freebuff/0235c0d7f343d1fc039b9708
+
 ### 2026-12-17 07:41 CST — chats (chat: c522f95)
 
 - Did: F18 of workorder-test-signals-and-fixtures: made the restore-refusal test in importExportHubModes.render.test.tsx wait on the onImportJson port's recorded call and rejected promise before reading the alert (code commit 957b8ac16); red-first with the hub refusal write removed failed at the alert, restored passed 36 of 36, no timeout raised.
