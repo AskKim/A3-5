@@ -1,0 +1,60 @@
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Runs once a week on the newest `main`: lists tracked `docs/**/*.md` pages
+#   that no other tracked Markdown page links to and that no index names, and wake cards in
+#   `docs/agent/team/wake/` whose chat label is retired. It writes the findings with each path and
+#   why it is listed to one rolling GitHub issue labelled `orphan-docs-retired-cards`. A clean run
+#   updates the same issue with a short clean result. It never edits a repository file, never
+#   pushes to `main` and never opens a pull request.
+# PART 2 — FOR AI / DEVELOPERS: Scheduled caller for `scripts/orphan-docs-retired-cards.ts`. Uses
+#   only the default `GITHUB_TOKEN` (`GH_TOKEN`), with `contents: read` for the checkout and
+#   `issues: write` for the rolling issue. Why Sunday 02:41 UTC: repo-ops owns Sunday 02:00, the
+#   weekly doc sweep runs at 02:23, and the failed-branch cleanup runs at 02:17 every six hours,
+#   so this slot collides with none of them and stays off the hour and overnight in the owner's
+#   timezone. A finding is reported in the issue, never made red on `main`.
+
+name: Orphan Docs and Retired Wake Cards
+
+on:
+  schedule:
+    - cron: "41 2 * * 0"
+  workflow_dispatch:
+
+concurrency:
+  group: orphan-docs-retired-cards
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    name: Orphan docs and retired wake cards
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout newest main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Run orphan docs and retired wake cards report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: npx tsx scripts/orphan-docs-retired-cards.ts
