@@ -31,7 +31,7 @@ one-line supersession note makes the page accurate. It leaves dated records unto
 - `docs/agent/findings/SITE_FIELD_GUIDE.md` lines 407 and 477 — written 2026-12-12 and explicitly a
   snapshot that must be re-checked against `main`; the wool observation was true that day, when no
   wool module existed. It is a dated record.
-- `docs/agent/REGRESSION_WALK_2026-12-14.md` lines 27, 43 and 84 — a dated report of the 2026-12-14
+- `AskKim/buffy` `audits/REGRESSION_WALK_2026-12-14.md` lines 27, 43 and 84 — a dated report of the 2026-12-14
   regression walk on tip `f40d5e656`; its words describe what that walk saw and the amendment made
   that day, so it stays as history.
 - `docs/agent/state/tag-readiness-truth-2026-12-15.md` lines 71–72 — a dated state page of the
@@ -41,7 +41,7 @@ one-line supersession note makes the page accurate. It leaves dated records unto
 
 Other old-id mentions outside the prior OPEN list are also left untouched because they are dated
 records, archives, the landing log, the live decision ledger or earlier state pages:
-`docs/agent/AUDIT_SWEEP_2026-12-14.md` line 159,
+`AskKim/buffy` `audits/AUDIT_SWEEP_2026-12-14.md` line 159,
 `docs/agent/findings/DONE_WITHOUT_CHECK_2026-12-16.md` lines 50 and 66,
 `docs/agent/state/done-without-check-2026-12-16.md` line 33,
 `docs/agent/state/docs-stale-tag-pages-2026-12-15.md` lines 20 and 28,

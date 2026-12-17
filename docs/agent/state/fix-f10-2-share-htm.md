@@ -41,7 +41,7 @@ No raw browser error reaches the keeper, and no button stays stuck.
   the rows `main` added, and by taking `main`'s newer `V3_TAG.md` line. Gates were re-run on that
   merge and are green, so the branch is ready for the owner's landing.
 - **Job:** fix F10-2 in the row table of
-  [`docs/agent/FIRST_TEN_MINUTES_2026-12-14.md`](../FIRST_TEN_MINUTES_2026-12-14.md) — `Share .HTM`
+  [`audits/FIRST_TEN_MINUTES_2026-12-14.md`](https://github.com/AskKim/buffy/blob/main/audits/FIRST_TEN_MINUTES_2026-12-14.md) — `Share .HTM`
   leaves `Sharing...` for ever and disables both downloads. Written first as a failing test, then fixed,
   then proved.
 
@@ -133,5 +133,5 @@ keep their behaviour; no change to the toolbar or notices markup; no new gate; n
 Kim decides whether to land it. **The landing is hers, not this chat's**, by her instruction for this
 run — so nothing here runs `npm run land`. If she says to land it, the branch is
 `fix/f10-2-share-htm`; after the merge, this page gains the landed sha and the gate row on the landed
-tip, and F10-2's row in `FIRST_TEN_MINUTES_2026-12-14.md` gets the `FIXED 2026-12-14` marker the way
+tip, and F10-2's row in `AskKim/buffy` `audits/FIRST_TEN_MINUTES_2026-12-14.md` gets the `FIXED 2026-12-14` marker the way
 F10-1's row already carries one.

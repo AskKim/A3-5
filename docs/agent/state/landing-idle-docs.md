@@ -18,9 +18,9 @@ through the Merge Train. Nothing was squashed into one landing and nothing was f
 
 | # | Branch | Commit handed to the train | Page it adds | Landed as |
 | --- | --- | --- | --- | --- |
-| 1 | `job4-empty-states-2026-12-14` | `36166f74b`, then `2893338bc` | `docs/agent/EMPTY_STATES_2026-12-14.md` | merge `2cc53df30`, after two quarantines |
-| 2 | `freebuff/offline-readiness-2026-12-14` | `1366a755c`, then `f424633ea` | `docs/agent/OFFLINE_READINESS_2026-12-14.md` | merge `8a3029ca6`, first try |
-| 3 | `docs/keeper-error-messages` | `f8da05d4b`, then `43b7a5021` | `docs/agent/KEEPER_ERROR_MESSAGES_2026-12-14.md` | merge `911bd7301`, first try |
+| 1 | `job4-empty-states-2026-12-14` | `36166f74b`, then `2893338bc` | `AskKim/buffy` `audits/EMPTY_STATES_2026-12-14.md` | merge `2cc53df30`, after two quarantines |
+| 2 | `freebuff/offline-readiness-2026-12-14` | `1366a755c`, then `f424633ea` | `AskKim/buffy` `audits/OFFLINE_READINESS_2026-12-14.md` | merge `8a3029ca6`, first try |
+| 3 | `docs/keeper-error-messages` | `f8da05d4b`, then `43b7a5021` | `AskKim/buffy` `audits/KEEPER_ERROR_MESSAGES_2026-12-14.md` | merge `911bd7301`, first try |
 
 Each landing also added that page's `docs/README.md` row. No app code, gate or deploy file was touched,
 and no page's own words were changed.

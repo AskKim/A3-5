@@ -10,7 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - **Question:** with the sample herd loaded, both rows read `327`. Is that right?
 - **Answer:** correct. Rows are per species; with one species the species row and the total row are
   the same number. Two species read 327 and 325, total 652, at 390 px.
-- **Evidence:** [`../SAMPLE_ROW_COUNTS_2026-12-14.md`](../SAMPLE_ROW_COUNTS_2026-12-14.md) and
+- **Evidence:** [`audits/SAMPLE_ROW_COUNTS_2026-12-14.md`](https://github.com/AskKim/buffy/blob/main/audits/SAMPLE_ROW_COUNTS_2026-12-14.md) and
   `docs/screenshots/sample-rows-counts-2026-12-14/`.
 - **Open, not fixed:** Getting Started said Goat's sample herd is 326 records; the Goat row said 325.
 - **App code changed:** none. The only code change is a test.
