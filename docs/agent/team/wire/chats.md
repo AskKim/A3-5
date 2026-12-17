@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 15:25 CST — chats (chat: freebuff/2bd22e7b322886b7836ac6ed)
+
+- Did: F12 of workorder-test-signals-and-fixtures on branch wo/f12-economics-ledger-save-port-signal from fresh origin/main 1cebfaf78: the saved-ledger-row premise is wrong for economicsLedger.render.test.tsx (EconomicsLedgerScreen keeps no store and writes no ledger row; activeData is a prop, and the three ledger-save tests already wait on the onSaveLedgerEntry port call); the two real rendered-text waits after a write now wait on the receipt optimizeImageFile port call and its settled rejected promise and on the downloadTextFile port calls and their settled resolved promises before reading the alert and the Exported 2 processing logs to CSV. notice (test commit 5325d6145); removing the port calls failed both changed tests at the port wait with expected "vi.fn()" to be called 1 times, but got 0 times, restored passed 13 of 13 with no timeout raised; row F12 marked [DONE] and rewritten; state page docs/agent/state/f12-economics-ledger-save-port-signal-2026-12-17.md with README rows; claim c2bd22e released.
+- Ref: Row F12 marked [DONE] and rewritten to the real signal; claim c2bd22e released; branch wo/f12-economics-ledger-save-port-signal lands through the Merge Train.
+- Do not repeat: No store or ledger-row write exists on this screen; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: freebuff/2bd22e7b322886b7836ac6ed
+
 ### 2026-12-17 15:14 CST — chats (chat: freebuff/f2cd70fd808bf0b1ac6eb6aa)
 
 - Did: Rewrote the hard row decision-offline-outbox-drain-or-stop in src/domain/humanAttentionRegister.ts so its ask carries Kim's leaning from AskKim/buffy ideas/keeper-outbox-design-2026-12-17.md (commit b93e9f718): keeper settings rather than a hard stop, default 30-day prune with old-device room line, two gentle timed notices and a third by situation, honest warnings, fresh cloud backup reminder, stale-data overwrite tracking, and aggressive testing; kept evidence anchors and hard tier, added note with the ideas page path, updated state docs/agent/state/offline-outbox-drain-or-stop-decision-2026-12-17.md.
