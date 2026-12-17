@@ -22,6 +22,26 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 17:02 CST — chats (chat: c20579c)
+
+- Did: NETWORK-GAIN-LOSS-1 update after merging newer main: keeper (base /) boot closure had only about 25 bytes of room, so UPDATE-CHECK-HANG-1 (race fix 51 bytes) and the two Google Calendar boot fixes (100 and 281 bytes) stay recorded not fixed; landed fixes are MANUAL-OFFLINE-NOTICE-STALE-1, BUILD-STAMP-HANG-1 and OCR-IMPORT-HANG-1; focused tests 59/59; emit 0 open
+- Ref: claim workorder-network-gain-loss-1 released and plan deleted
+- Do not repeat: waits Kim on boot bundle room for update-check and Google Calendar fixes and outbox drain
+- Chat: c20579c
+
+### 2026-12-17 16:40 CST — chats (chat: c20579c)
+
+- Did: correction to NETWORK-GAIN-LOSS-1 entry: the keeper (base /) boot closure had only 156 bytes of room; Google Calendar timeout and offline-connect fixes were recorded not fixed so keeper (base /) boot stays inside the unchanged 1213 KiB budget; fixed defects are MANUAL-OFFLINE-NOTICE-STALE-1, UPDATE-CHECK-HANG-1, BUILD-STAMP-HANG-1 and OCR-IMPORT-HANG-1; focused tests 60/60; emit 0 open
+- Ref: claim workorder-network-gain-loss-1 released and plan deleted
+- Do not repeat: waits Kim on Google Calendar boot fix or budget decision and outbox drain
+- Chat: c20579c
+
+### 2026-12-17 16:16 CST — chats (chat: c20579c)
+
+- Did: did NETWORK-GAIN-LOSS-1 on branch freebuff/20579cbba2901a580adaf7d1 from fresh origin/main e18cb4ad2: wrote docs/agent/findings/NETWORK_GAIN_LOSS_1_2026-12-17.md (23 cases at 390x844 online and offline) and docs/agent/state/network-gain-loss-1-2026-12-17.md; fixed with red-first tests NETWORK-GAIN-LOSS-1-MANUAL-OFFLINE-NOTICE-STALE-1 (also QUEUE-STALE-2), -UPDATE-CHECK-HANG-1, -BUILD-STAMP-HANG-1, -GCAL-HANG-1, -GCAL-CONNECT-OFFLINE-1, -OCR-IMPORT-HANG-1; recorded -SW-NAV-FLAKY-1, -CAPTIVE-NO-AUTOCHECK-1, -ONLINE-NO-RETRIGGER-1; 102 focused and 114 neighbouring tests pass; 7 red failures before fix
+- Ref: claim workorder-network-gain-loss-1 released
+- Do not repeat: waits Kim on outbox drain decision
+- Chat: c20579c
 ### 2026-12-17 16:48 CST — chats (chat: s6b-local-sync-internals)
 
 - Did: Closed M2 S6b of workorder-coverage-repo-sweep-3: the landed localSyncFolderHandlesInternals.test.ts (34 tests) covers the sync IndexedDB open arms and settle guards, the outbox append edge rows, the meta and saved-handle reads, the read-failure report and the folder configure/re-authorize/directory-write paths; kept all 34 and added 1 test to localSyncFolderHandlesArms.test.ts for the open error handler fallback when req.error is absent (line 185). Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/localSyncFolderHandles.ts: statements 93.93 (464/494) to 99.39 (491/494), branches 86.04 (302/351) to 90.02 (316/351), functions 90.24 (74/82) to 100.00 (82/82); three statements stay dark with reasons (171, 255, 719). Tests and docs only, no source change.
@@ -30,6 +50,7 @@ marker, newest first.
 - Chat: s6b-local-sync-internals
 
 
+>>>>>>> d815e6f72f8a21d9563be4fdc10c480aebf2595d
 ### 2026-12-17 16:25 CST — chats (chat: cd90720)
 
 - Did: F16 of workorder-test-signals-and-fixtures on branch freebuff/d90720590e71158de8cd8be9 from fresh origin/main 9504fef8c: HealthReferencePanel keeps no store and writes no row; its save ports (saveVetDocsLocationNote, markVetDocsBackedUpNow, snoozeVetDocsBackupReminder, setVetDocsReminderIntervalDays and the four add/remove wiki-source ports) are synchronous app-layer calls already asserted by call, and the async folder/PDF ports (connectVetDocsFolder, reauthorizeVetDocsFolder, refreshVetDocsFolderScan, disconnectVetDocsFolder, readVetPdfFromHandle, downloadBlobDirect) drive status, scan, preview and download state; the five folder/PDF tests now wait on each port's recorded call and settled promise (resolved, or rejected for picker failure and refused re-authorization) before reading the rendered status, scan count, alert or preview header (test commit 44c009b0f); removing those port calls failed all 5 at the port wait with assertion errors, not timeouts, the 14 unchanged passed, restored passed 19 of 19 in 1006 ms with the default 1 s timeout and none raised.
@@ -37,6 +58,7 @@ marker, newest first.
 - Do not repeat: No store or row write exists on HealthReferencePanel; the failed folder status check remains a text wait on the getVetDocsFolderStatus read; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
 - Chat: cd90720
 
+>>>>>>> 2fbd1f7be41de36ba2efba027122314f46841f95
 ### 2026-12-17 16:11 CST — chats (chat: freebuff/5e9992bdff622fe9f28e47f1)
 
 - Did: F15 of workorder-test-signals-and-fixtures on branch freebuff/5e9992bdff622fe9f28e47f1 from fresh origin/main c27d0c257: FeedLedgerScreen keeps no store and owns no row, so useFeedLedgerBindings writes through parent ports; the tag-photo OCR save test now waits on the onSaveFeedBatch port call and its settled deferred promise before reading the closed dialog, and the purge test waits on the onRunBiosecurityPurge port call and settled promise before reading Purging... and the restored button, keeping every screen assertion (test commit 635e2c8a1); the other save tests already watched onSaveFeedBatch or onLogFeedAllocation and the OCR reader and lightbox waits follow read ports; removing the port calls failed both changed tests at their port waits with assertion errors, restored passed 16 of 16 in 2412 ms with the default 1 s timeout and none raised.

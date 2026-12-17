@@ -19,7 +19,7 @@
  *   build time are the ones the About panel then shows.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminBuildStamp } from '../AdminBuildStamp';
 import {
@@ -426,5 +426,32 @@ describe('About build stamp — check for update (UPDATE-CHECK-STALE-1)', () => 
     const stamp = screen.getByRole('status', { name: 'Build version' });
     expect(stamp.textContent).toContain('c65ba75e');
     expect(stamp.textContent).toContain('built 2026-12-15');
+  });
+
+  it('NETWORK-GAIN-LOSS-1-BUILD-STAMP-HANG-1: a hanging check ends as Could not check, not checking forever', async () => {
+    vi.useFakeTimers();
+    const hangingFetch = vi.fn(
+      (_url: string, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => {
+            reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+          });
+        })
+    );
+    vi.stubGlobal('fetch', hangingFetch);
+    try {
+      render(<AdminBuildStamp />);
+      expect(screen.getByRole('status', { name: 'Build version' }).textContent).toContain(
+        'checking…'
+      );
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(9_000);
+      });
+      const stamp = screen.getByRole('status', { name: 'Build version' });
+      expect(stamp.textContent).toContain('Could not check');
+      expect(stamp.textContent).not.toContain('checking…');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
