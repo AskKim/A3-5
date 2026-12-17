@@ -26,6 +26,9 @@ This page is two source pages kept whole, so no fact was lost in the merge. Each
 | A | `SWEEP_ALREADY_RULED_OUT.md` | Last-Edited 2026-12-05; each row carries the tip and the date it was measured on | The campaign handoff: the project, the verified state at its tip, every landed fix, every ruled-out surface with its check, the retired items, the rescans, the open leads and the next entry points. |
 | B | `FULL_SWEEP_PHASES.md` | Measured 2026-12-03 on `fe71eb90`; Android run `47536229256` on 2026-12-05 | The no-root setup for the browser and YAML rows, the Phase 2 repo and Git inventory table, and the Phase 3 agent-environment table. |
 
+The archived source pages live in `AskKim/buffy` under `archive/agent/`: `SWEEP_ALREADY_RULED_OUT.md`
+and `FULL_SWEEP_PHASES.md`.
+
 Where the two pages touch, no number disagrees: Part A carries the gate and suite figures for its own tip, and Part B carries the environment recipe and the inventory prompts, not a second set of the same figures. One pointer crossed between them — Part B's Phase 2 note says to read `SWEEP_ALREADY_RULED_OUT.md` before Phase 1 on the storage layer; that page is Part A below, and the pointer in this page opens that part directly. Each part keeps its own SPDX lines inline with its body; the pair at the top of this page covers the merged page.
 
 Contents:
@@ -871,7 +874,7 @@ is empty — each round uncovers the next layer of X/GL transitive dependencies.
 | Android / Kotlin | Latest `build-android-apk.yml` conclusion via `gh run list --workflow=build-android-apk.yml -L 1` (last completed `success`: run `47536229256` on `2026-12-05`), plus `npm run verify:android` for `android-wrapper/**/*.kt` wrapper parity |
 
 Before starting Phase 1 on the storage layer, read
-[`SWEEP_ALREADY_RULED_OUT.md`](./SWEEP_RULED_OUT_AND_PHASES.md#part-a): it names the surfaces a previous sweep
+[Part A of this page](./SWEEP_RULED_OUT_AND_PHASES.md#part-a): it names the surfaces a previous sweep
 already checked by running code, with the result and the tip it was measured on, so the same clean
 surface is not re-derived. Add a row whenever a check rules one out.
 

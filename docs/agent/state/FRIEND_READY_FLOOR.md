@@ -13,7 +13,8 @@ defects that would waste a friend's time, each marked **must be true before the 
 and each marked done once it is.
 
 Every row comes from something already written down: the 26 findings of the
-`KEEPER_WALK_2026-12-13.md` part in [`WALK_FINDINGS.md`](../reports/WALK_FINDINGS.md), the two proofs
+`KEEPER_WALK_2026-12-13.md` part in [`WALK_FINDINGS.md`](../reports/WALK_FINDINGS.md) (archived source:
+`AskKim/buffy` `archive/agent/KEEPER_WALK_2026-12-13.md`), the two proofs
 that walk did not take, the open register rows, and later defect rows such as C22 from
 `BCS-OLD-SCORES-1` (2026-12-15). Nothing here is a new requirement, and nothing here is a new feature.
 
@@ -27,7 +28,8 @@ it, is in [`team/STATE_OF_PLAY.md`](../team/STATE_OF_PLAY.md).
 2026-12-13: Shows went out of sight, Tasks kept its place as a real module with its own page, and E-Legs
 was switched off while the legs an animal earned stayed on the animal. The last three (M8, M9, M10) were
 the worst findings of the first-time keeper's walk
-(the `WALK_FIRST_TIME_KEEPER.md` part of [`WALK_FINDINGS.md`](../reports/WALK_FINDINGS.md)):
+(the `WALK_FIRST_TIME_KEEPER.md` part of [`WALK_FINDINGS.md`](../reports/WALK_FINDINGS.md), archived
+source `AskKim/buffy` `archive/agent/WALK_FIRST_TIME_KEEPER.md`):
 the dead end on home, the parent fields
 hidden behind a collapsed group, and a red ARBA card on a herd that never asked for ARBA. Each was seen
 in a browser at 390 and 1280 px through `scripts/reachability.ts`, and each closed in the commit that
