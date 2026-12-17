@@ -10,7 +10,7 @@
  * port so the storage singleton and the user's real folder never run.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IPlatformBridge, PlatformShellType } from '@engine/bridge';
 import type {
@@ -298,6 +298,38 @@ const handle: SyncFileHandleLike = {
   getFile: async () => new File(['%PDF-1.4'], 'anatomy.pdf', { type: 'application/pdf' }),
 };
 
+type RecordedPort = {
+  mock: { calls: unknown[][]; results: Array<{ type: string; value?: unknown }> };
+};
+
+async function waitForPortSettled<T>(
+  port: RecordedPort,
+  callIndex: number,
+  outcome: 'resolved' | 'rejected' = 'resolved'
+): Promise<T> {
+  await waitFor(() => expect(port.mock.calls.length).toBeGreaterThan(callIndex));
+  const result = port.mock.results[callIndex];
+  expect(result?.type).toBe('return');
+  const promise = result?.value as Promise<T>;
+  if (outcome === 'rejected') {
+    let error: unknown;
+    await act(async () => {
+      try {
+        await promise;
+      } catch (caught: unknown) {
+        error = caught;
+      }
+    });
+    expect(error).toBeInstanceOf(Error);
+    return undefined as T;
+  }
+  let value: T | undefined;
+  await act(async () => {
+    value = await promise;
+  });
+  return value as T;
+}
+
 function renderPanel(
   props: Partial<React.ComponentProps<typeof HealthReferencePanel>> = {}
 ) {
@@ -507,7 +539,7 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Connect Vet PDF Folder' }));
 
-    await waitFor(() => expect(mocks.connect).toHaveBeenCalledTimes(1));
+    await waitForPortSettled(mocks.connect, 0);
     expect(await screen.findByText(/Connected read-only to "Vet PDFs"/)).toBeTruthy();
     expect(onStatusNotice).toHaveBeenCalledWith(
       'Connected local vet PDF folder "Vet PDFs" (2 PDFs).'
@@ -518,16 +550,17 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
 
   it('surfaces a folder-picker failure and stays silent on a cancelled picker', async () => {
     renderPanel();
-    await waitFor(() => expect(mocks.getStatus).toHaveBeenCalled());
+    await waitForPortSettled(mocks.getStatus, 0);
     mocks.connect.mockRejectedValueOnce(new Error('Picker could not open'));
     fireEvent.click(screen.getByRole('button', { name: 'Connect Vet PDF Folder' }));
+    await waitForPortSettled(mocks.connect, 0, 'rejected');
     expect(await screen.findByText('Picker could not open')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss error' }));
     const abort = Object.assign(new Error('cancelled'), { name: 'AbortError' });
     mocks.connect.mockRejectedValueOnce(abort);
     fireEvent.click(screen.getByRole('button', { name: 'Connect Vet PDF Folder' }));
-    await waitFor(() => expect(mocks.connect).toHaveBeenCalledTimes(2));
+    await waitForPortSettled(mocks.connect, 1, 'rejected');
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
@@ -544,7 +577,7 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
     expect(await screen.findByText(/Needs re-authorization/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Re-authorize Read Access' }));
-    await waitFor(() => expect(mocks.reauthorize).toHaveBeenCalledTimes(1));
+    await waitForPortSettled(mocks.reauthorize, 0);
     expect(await screen.findByText(/Ready \(read-only\)/)).toBeTruthy();
     expect(
       screen.queryByRole('button', { name: 'Re-authorize Read Access' })
@@ -557,6 +590,7 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
     renderPanel();
     await screen.findByText(/Needs re-authorization/);
     fireEvent.click(screen.getByRole('button', { name: 'Re-authorize Read Access' }));
+    await waitForPortSettled(mocks.reauthorize, 1, 'rejected');
     expect(await screen.findByText('Permission prompt was dismissed.')).toBeTruthy();
   });
 
@@ -566,7 +600,9 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
     mocks.state.entries = [folderEntry(), folderEntry({ id: 'folder:labs.pdf', name: 'labs.pdf' })];
     mocks.state.meta = { ...mocks.state.meta, folderName: 'Vet PDFs', pdfCount: 2 };
     const { onStatusNotice } = renderPanel();
-    await waitFor(() => expect(screen.getByText('Showing 2 PDFs')).toBeTruthy());
+    await waitForPortSettled(mocks.getStatus, 0);
+    await waitForPortSettled(mocks.refresh, 0);
+    expect(screen.getByText('Showing 2 PDFs')).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText('Filter local veterinary PDFs'), {
       target: { value: 'labs' },
@@ -579,11 +615,11 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
 
     mocks.state.truncated = true;
     fireEvent.click(screen.getByRole('button', { name: 'Refresh List' }));
-    await waitFor(() => expect(mocks.refresh).toHaveBeenCalled());
+    await waitForPortSettled(mocks.refresh, 1);
     expect(screen.getByText(/capped at 250 files/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Disconnect' }));
-    await waitFor(() => expect(mocks.disconnect).toHaveBeenCalledTimes(1));
+    await waitForPortSettled(mocks.disconnect, 0);
     expect(
       await screen.findByText(/Point Pedigree to a local device folder holding/)
     ).toBeTruthy();
@@ -597,15 +633,18 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
     mocks.state.handles = new Map([['folder:anatomy.pdf', handle]]);
     mocks.state.meta = { ...mocks.state.meta, folderName: 'Vet PDFs', pdfCount: 1 };
     renderPanel();
+    await waitForPortSettled(mocks.getStatus, 0);
+    await waitForPortSettled(mocks.refresh, 0);
     expect(await screen.findByRole('button', { name: 'Open PDF' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Open PDF' }));
+    await waitForPortSettled(mocks.readPdf, 0);
     expect(await screen.findByTitle('PDF preview: anatomy.pdf')).toBeTruthy();
     expect(mocks.readPdf).toHaveBeenCalledWith(handle, 'anatomy.pdf');
     expect(screen.getByText('Viewing')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Save / Share Copy' }));
-    await waitFor(() => expect(mocks.downloadBlobDirect).toHaveBeenCalledTimes(1));
+    await waitForPortSettled(mocks.downloadBlobDirect, 0);
     expect(mocks.downloadBlobDirect.mock.calls[0][0]).toBe('anatomy.pdf');
 
     fireEvent.click(screen.getByRole('button', { name: 'Close PDF preview' }));
