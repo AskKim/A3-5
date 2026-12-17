@@ -29,6 +29,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { EXTRACTION_TREES } from './lib/extraction-packages';
 import { ENGINE_DIR, FEATURES_DIR, UTILS_DIR } from './lib/framework-paths';
+import { buildNodeCliCommand } from './lib/processCommand';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const FILES_TO_COPY = ['tsconfig.json', 'tsconfig.engine.json', 'vitest.setup.jsdom.ts'];
@@ -185,8 +186,12 @@ try {
     fs.symlinkSync(nodeModulesSrc, nodeModulesDest, 'dir');
   }
 
-  const tscBin = path.join(ROOT, 'node_modules', '.bin', 'tsc');
-  execFileSync(tscBin, ['-p', 'tsconfig.engine.json', '--noEmit'], {
+  const tsc = buildNodeCliCommand(ROOT, 'typescript', 'tsc', [
+    '-p',
+    'tsconfig.engine.json',
+    '--noEmit',
+  ]);
+  execFileSync(tsc.command, tsc.args, {
     cwd: tempRoot,
     stdio: 'inherit',
   });
@@ -195,12 +200,17 @@ try {
   // minus the coverage floors: this copy holds three trees, so a floor measured over the whole app
   // would be meaningless here. The runner's exit code is the verdict.
   fs.writeFileSync(path.join(tempRoot, REHEARSAL_VITEST_CONFIG), REHEARSAL_VITEST_SOURCE);
-  const vitestBin = path.join(ROOT, 'node_modules', '.bin', 'vitest');
-  const vitestOutput = execFileSync(
-    vitestBin,
-    ['run', '--config', REHEARSAL_VITEST_CONFIG, '--reporter=dot'],
-    { cwd: tempRoot, encoding: 'utf8', env: { ...process.env, CI: '1' } }
-  );
+  const vitest = buildNodeCliCommand(ROOT, 'vitest', 'vitest', [
+    'run',
+    '--config',
+    REHEARSAL_VITEST_CONFIG,
+    '--reporter=dot',
+  ]);
+  const vitestOutput = execFileSync(vitest.command, vitest.args, {
+    cwd: tempRoot,
+    encoding: 'utf8',
+    env: { ...process.env, CI: '1' },
+  });
   const plain = vitestOutput.replace(/\u001b\[[0-9;]*m/g, '');
   const fileCount = plain.match(/Test Files\s+(\d+) passed/)?.[1] ?? '?';
   const testCount = plain.match(/Tests\s+(\d+) passed/)?.[1] ?? '?';

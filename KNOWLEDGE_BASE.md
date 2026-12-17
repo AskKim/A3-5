@@ -123,7 +123,7 @@ claim to be current.
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
 - **Source files:** 737 TypeScript/TSX/CSS files, 254,222 lines.
-- **Tests:** 774 test files, 216,544 lines, run by Vitest.
+- **Tests:** 775 test files, 216,678 lines, run by Vitest.
 - **Module split:** 737 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 656 content-specific modules.
 - **npm scripts:** 128 declared in `package.json`.
 
@@ -1393,7 +1393,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `playwright` | `^1.65.1` | 13 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
 | `tsx` | `^4.21.0` | 3 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
-| `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
+| `typescript` | `^7.0.2` | 1 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
 | `vite` | `^8.4.2` | 11 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
 | `vitest` | `^5.1.0` | 5 | The test runner for the suite under `src/**/__tests__`. |
