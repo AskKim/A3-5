@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 08:45 CST — chats (chat: c2188e4)
+
+- Did: F2 of workorder-test-signals-and-fixtures: CloudAppFolderSyncPanel keeps no store and writes no record, so the five port-driven tests in CloudAppFolderSyncPanel.test.tsx now wait on the sync ports' recorded call and the returned promise resolving to the RunCloudAppFolderSyncResult (or rejecting for PKCE) before reading the rendered status or alert (test commit 2d9023b87); red-first with the port calls removed failed all five at that wait, with the state writes removed failed four at the rendered status or alert, restored passed 9 of 9 with no timeout raised.
+- Ref: Row F2 marked [DONE] and rewritten to the real signal; claim c2188e4 released; branch freebuff/2188e448ffe4863bf402d437 lands through the Merge Train.
+- Do not repeat: No store record exists on this panel; no timeout, gate, budget, ceiling or known-red-tests file changed.
+- Chat: c2188e4
+
 ### 2026-12-17 08:37 CST — chats (chat: freebuff/aa1c7a9b8bf3de206f60d6ad)
 
 - Did: Renamed live mentions of the public bridge repo to AskKim/staging in the live rules, team pages, tidy plan, owner-register summary/action and README index rows, keeping the staging/<job>/, todo/ and logs/ layout unchanged; left 92 historical mentions in dated findings/state pages, LANDED.md, wire/ask entries, the plan's dated verified line and one register evidence quote; added state page docs/agent/state/staging-repo-rename-2026-12-17.md and README rows; no script or workflow built a URL or checked a path with the old name.
