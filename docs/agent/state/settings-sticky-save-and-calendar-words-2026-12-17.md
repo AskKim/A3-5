@@ -38,8 +38,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Red: `npx vitest run src/components/__tests__/settingsAndSyncScreenFlows.render.test.tsx -t
   "SETTINGS-STICKY-SAVE-1|CALENDAR-OUTGOING-WORDS-1"` on the unchanged source — **4 failed | 43
-  skipped**: the three `SETTINGS-STICKY-SAVE-1` tests failed on the `Save App Preferences` button
-  and the `CALENDAR-OUTGOING-WORDS-1` test failed because `Two-way` was not rendered.
+  skipped**: two `SETTINGS-STICKY-SAVE-1` tests failed on the `Save App Preferences` button, the
+  third failed because units, depth and currency did not save on change, and the
+  `CALENDAR-OUTGOING-WORDS-1` test failed because `Two-way` was not rendered.
 - Green: 9 focused files, **272 tests passed**:
   `settingsAndSyncScreenFlows.render.test.tsx`, `healthAndSettingsPanels.render.test.tsx`,
   `saveFailureNotice.settingsPanels.render.test.tsx`, `identitySection.render.test.tsx`,
@@ -51,7 +52,7 @@ Local Vite dev server at the preview hostname, 390 × 844 and 1280 × 900:
 
 - 0 `Save App Preferences` buttons and 0 `.sticky.bottom-4` bars at both widths, no horizontal
   overflow.
-- Typed `Willow Bend Phone Check` in Farm & Rabbitry Name and left the field: the saved notice
+- Typed `Willow Bend Phone Check` in Farm / Rabbitry Name and left the field: the saved notice
   `Preferences saved successfully.` appeared, and the value was still there after reload.
 - The Calendar Integration & Task Alarms card showed badge `TWO-WAY` and the new two-way sentence.
 
@@ -59,9 +60,9 @@ Local Vite dev server at the preview hostname, 390 × 844 and 1280 × 900:
 
 - `npx tsc --noEmit` — exit 0.
 - `npm run build` — PASS.
-- `npm run verify:gates` — PASS (56 gates after `npm run knowledge:write`).
+- `npm run verify:gates` — PASS (56 gates at fix commit `2da8dd582`; 57 gates on fresh `origin/main` `dd3be80d4`).
 - `npm run verify:bundle-budget` — PASS for the dev preview and keeper trees.
-- `npm run audit:docs -- --check` — PASS (4,511 files, 70 READMEs, 0 findings).
+- `npm run audit:docs -- --check` — PASS (4,511 files, 70 READMEs, 0 findings at the fix check; 4,791 files, 71 READMEs, 0 findings on fresh `origin/main` `dd3be80d4`).
 
 ### Files touched
 
