@@ -175,7 +175,7 @@ function getOrCreateWorker(): Worker | null {
       logDiagnosticEvent({
         level: 'warn',
         category: 'runtime',
-        message: `Corrective action: Archive worker errored (${message}) — resetting worker pool${
+        message: `Archive worker errored (${message}); resetting worker pool${
           workerDisabled ? ' (switched to main-thread async fallback)' : ''
         }`,
       });

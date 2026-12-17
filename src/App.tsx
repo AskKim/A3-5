@@ -1052,7 +1052,8 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         <div className="text-[11px] text-[var(--workspace-muted)]">
                           {hasOpenModal
                             ? "Update deferred while a dialog or editor is open. Save and close your open window before applying so unsaved edits are protected."
-                            : "A newer cached version of The Free Pedigree Project is ready. Apply now to reload cleanly across open tabs."}
+                            : pwaUpdate.applyError ||
+                              "A newer cached version of The Free Pedigree Project is ready. Apply now to reload cleanly across open tabs."}
                         </div>
                       </div>
                     </div>

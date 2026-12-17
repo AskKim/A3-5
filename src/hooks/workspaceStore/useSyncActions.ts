@@ -50,6 +50,8 @@ import {
 } from '../../storage/pwaUpdateManager';
 import {
   getAdjustedNowIsoUtc,
+  getEffectiveOnlineStatus,
+  useConnectivityStatus,
 } from '../../storage/storageProtection';
 import {
   downloadBlobDirect,
@@ -63,7 +65,7 @@ import {
   clearPhotoCache,
 } from './usePhotoCache';
 
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import type {
   OpfsPruneSyncWarning,
   WipedStorageRecoveryContext,
@@ -356,6 +358,18 @@ export function useSyncActions(deps: SyncActionsDeps) {
       });
     }, 1800);
   }, [executeCloudAppFolderSync]);
+  // Retrigger the background scheduler when effective connectivity returns: the browser online
+  // event or Manual Offline Mode turning off. The existing offline check gates it, so a save made
+  // while offline or manual-offline waits until the device is actually online.
+  const { isEffectivelyOnline } = useConnectivityStatus();
+  const wasEffectivelyOnlineRef = useRef(isEffectivelyOnline);
+  useEffect(() => {
+    const effectivelyOnline = getEffectiveOnlineStatus();
+    if (effectivelyOnline && !wasEffectivelyOnlineRef.current) {
+      scheduleBackgroundCloudSync();
+    }
+    wasEffectivelyOnlineRef.current = effectivelyOnline;
+  }, [isEffectivelyOnline, scheduleBackgroundCloudSync]);
   const runManualCloudSyncNow = useCallback(async () => {
     return executeCloudAppFolderSync('manual');
   }, [executeCloudAppFolderSync]);

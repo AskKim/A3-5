@@ -290,6 +290,73 @@ describe('About build stamp — check for update (UPDATE-CHECK-STALE-1)', () => 
     expect(screen.queryByText(/up to date/i)).toBeNull();
   });
 
+  it('still reloads from the outdated banner when worker and cache cleanup hangs', async () => {
+    const replace = vi.fn();
+    const reload = vi.fn();
+    vi.stubGlobal('navigator', {
+      onLine: true,
+      serviceWorker: {
+        getRegistrations: () => new Promise(() => {}),
+      },
+    });
+    vi.stubGlobal('caches', { keys: async () => [], delete: async () => true });
+    vi.stubGlobal('location', {
+      href: 'https://askkim.github.io/A3-5/settings/',
+      replace,
+      reload,
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        jsonResponse({
+          entry: 'assets/index-c65ba75e.js',
+          commit: DEPLOYED_COMMIT,
+          builtAt: '2026-12-15T19:43:25.000Z',
+          dev: false,
+        })
+      )
+    );
+
+    render(<AdminBuildStamp />);
+    await screen.findByText(/A new version is ready\. Reload to update\./);
+    fireEvent.click(screen.getByRole('button', { name: /reload/i }));
+
+    await waitFor(() => expect(replace).toHaveBeenCalledTimes(1), { timeout: 2_500 });
+    expect(new URL(String(replace.mock.calls[0]?.[0])).searchParams.has('fresh')).toBe(true);
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('shows a visible reason when the browser blocks the outdated-banner reload', async () => {
+    vi.stubGlobal('navigator', {
+      onLine: true,
+      serviceWorker: { getRegistrations: async () => [] },
+    });
+    vi.stubGlobal('caches', { keys: async () => [], delete: async () => true });
+    vi.stubGlobal('location', {
+      href: 'https://askkim.github.io/A3-5/settings/',
+      replace: () => {
+        throw new Error('navigation blocked');
+      },
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        jsonResponse({
+          entry: 'assets/index-c65ba75e.js',
+          commit: DEPLOYED_COMMIT,
+          builtAt: '2026-12-15T19:43:25.000Z',
+          dev: false,
+        })
+      )
+    );
+
+    render(<AdminBuildStamp />);
+    await screen.findByText(/A new version is ready\. Reload to update\./);
+    fireEvent.click(screen.getByRole('button', { name: /reload/i }));
+
+    await screen.findByText(/Could not reload automatically/i);
+  });
+
   it('reloads onto the deployed build and shows its build id and time afterwards', async () => {
     const unregister = vi.fn(async () => true);
     const deleteCache = vi.fn(async () => true);
