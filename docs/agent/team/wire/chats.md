@@ -22,12 +22,6 @@ marker, newest first.
 
 <!-- wire:entries -->
 
-### 2026-12-17 11:39 CST — chats (chat: cf255d5)
-
-- Did: F6 of workorder-test-signals-and-fixtures on branch freebuff/f255d54a06e3f3108140eb81 from fresh origin/main 4f4330e34: componentsScreenPanelsResiduals.test.tsx has no store row to wait on; DevelopmentScreen keeps no store and writes no row, its destructive-lab handler props and verifyStorageQuotaForDiagnosticAction, runOpfsExportCanary and terminateIdleArchiveWorker ports drive labFeedback/quotaProbeReport/opfsToolFeedback/workerActionFeedback screen state, and SampleDataNotice resets busy/confirm state after onRemoveAllSampleData settles; the five text-wait tests in that file now wait on each port's recorded call and settled promise before reading rendered feedback or the closed confirmation, and the quota/canary tests open their real panel headers and click their probes (test commit 10c548a1d); removing the port calls failed the four dev tests at that wait and the SampleDataNotice removal test before its wait, removing the state writes failed all five at rendered feedback or confirmation, restored passed 66 of 66 with no timeout raised.
-- Ref: Row F6 marked [DONE] and rewritten to the real signal; claim cf255d5 released; branch freebuff/f255d54a06e3f3108140eb81 lands through the Merge Train.
-- Do not repeat: No store or row write exists on DevelopmentScreen or SampleDataNotice; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
-- Chat: cf255d5
 ### 2026-12-17 12:16 CST — chats (chat: freebuff/9da116a83982aebc61faa880)
 
 - Did: Walked Storage Stress against a real keeper Rabbit litter on fresh origin/main 8dd10304: 14 animals (2 parents, 12 kits), 1 breeding, 1 care log, 1 photo, 1 species profile, 6 tasks and settings built through the UI; baseline marked 0 and Clear disabled; Small wrote 361 rows; Cancel kept all 361 marked rows; Clear removed 361 and every keeper row and setting survived before and after reload; phone 390 x 844 and reload-before-Clear also passed. Found STRESS-KEEPER-1: a restored backup with keeper animal id stress-a-999999 was marked and Clear deleted it; fixed with strict per-table species, generated id shape and storage-stress-generated tag predicates plus a blocker that refuses runs while keeper rows use reserved shapes; red-first 5 failed then 9 focused test files and 69 tests passed; lint and build:audit passed; post-fix browser probes refused stress-a-999999 and kept arbitrary stress-keeper-* keeper rows across Small and Clear.
@@ -35,12 +29,26 @@ marker, newest first.
 - Do not repeat: No live repo, dependency, gate, budget, ceiling or master prompt change; restore path can carry stress- ids (documented for Kim); arbitrary stress-keeper-* ids are allowed and kept, reserved stress-a-N/stress-b-N/stress-p-N shapes are refused; phone walk was cloud Chromium at 390 x 844, not a physical iPhone/PWA; separate import path and forced interrupted run were not tested.
 - Chat: freebuff/9da116a83982aebc61faa880
 
+### 2026-12-17 11:39 CST — chats (chat: cf255d5)
+
+- Did: F6 of workorder-test-signals-and-fixtures on branch freebuff/f255d54a06e3f3108140eb81 from fresh origin/main 4f4330e34: componentsScreenPanelsResiduals.test.tsx has no store row to wait on; DevelopmentScreen keeps no store and writes no row, its destructive-lab handler props and verifyStorageQuotaForDiagnosticAction, runOpfsExportCanary and terminateIdleArchiveWorker ports drive labFeedback/quotaProbeReport/opfsToolFeedback/workerActionFeedback screen state, and SampleDataNotice resets busy/confirm state after onRemoveAllSampleData settles; the five text-wait tests in that file now wait on each port's recorded call and settled promise before reading rendered feedback or the closed confirmation, and the quota/canary tests open their real panel headers and click their probes (test commit 10c548a1d); removing the port calls failed the four dev tests at that wait and the SampleDataNotice removal test before its wait, removing the state writes failed all five at rendered feedback or confirmation, restored passed 66 of 66 with no timeout raised.
+- Ref: Row F6 marked [DONE] and rewritten to the real signal; claim cf255d5 released; branch freebuff/f255d54a06e3f3108140eb81 lands through the Merge Train.
+- Do not repeat: No store or row write exists on DevelopmentScreen or SampleDataNotice; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: cf255d5
+
 ### 2026-12-17 11:28 CST — chats (chat: freebuff/566d6cabc49f794966366507)
 
 - Did: Gated OFFLINE-NET-3 app-initiated service-worker update check: src/storage/pwaUpdateManager.ts now calls startServiceWorker() from initPwaUpdater() only when getEffectiveOnlineStatus() is true, keeps registerSWImpl deferred while the switch is on, and starts it from checkForPwaUpdateNow() once the switch turns off so registration.update() still runs; shared hardReload() and one local fetchImpl offset the 69 B added to the keeper (base `/`) boot closure (keeper boot 1,242,104 B = 1213 KiB, 8 B under the keeper (base `/`) ceiling; dev preview (base `/A3-5/`) boot 1216 KiB of 1217 KiB); red-first test failed before the change (register called once with immediate:true while switch on) and passes 3/3 after, with five existing PWA suites 41/41; browser check on production keeper build in cloud Chrome 158 showed 0 app register/update calls with switch on, normal register+update and two GET /sw.js checks with switch off, manual registration.update() also fetched /sw.js, and one residual browser-driven GET /sw.js on navigation while switch on remains as the named limit (cannot stop without unregistering the worker).
 - Ref: Defect OFFLINE-NET-3 rows updated with outcome and limit in docs/agent/findings/OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md; state page docs/agent/state/fix-offline-net-3-2026-12-17.md added with README rows in docs/README.md and docs/agent/README.md; KNOWLEDGE_BASE.md regenerated; OFFLINE-NET-1 stays open, OFFLINE-NET-2 fixed, OFFLINE-NET-4 not a fault; land fix/offline-net-3-2026-12-17 through the Merge Train.
 - Do not repeat: No new dependency, abstraction or screen; no service worker, notice copy, main.tsx/App.tsx/index.html, prompt, scorecard, deploy file, budget, ceiling, verify:* threshold, AskKim/Pedigree, export/, import/, upload/ or old/ file touched; no change to offline caching or the switch-off update path; browser navigation/background SW update check remains browser behaviour.
 - Chat: freebuff/566d6cabc49f794966366507
+
+### 2026-12-17 11:14 CST — chats (chat: offline-switch-decision-row-2026-12-17)
+
+- Did: Added hard owner decision row decision-offline-switch-stops-updates to src/domain/humanAttentionRegister.ts in the Decisions section, evidence anchors in docs/agent/findings/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md, added state page docs/agent/state/offline-switch-stops-updates-decision-2026-12-17.md and README rows in docs/agent/README.md and docs/README.md; verify:human-register PASS (65 open rows, 11 hard) and owner:queue prints the row under HARD; docs and register only, no app code changed
+- Ref: Row id decision-offline-switch-stops-updates; asks whether Manual App Offline Mode stops the app updating and reloading on a new build or its on-screen promise says that an update can still arrive; defects OFFLINE-BUILD-UPDATE-ON-1 and OFFLINE-STALE-FRESH-RELOAD-ON-1 recorded, no code changed
+- Do not repeat: No application code, copy, gate, rule, prompt, scorecard, deploy file, budget, ceiling, verify:* threshold, AskKim/Pedigree, export/, import/, upload/ or old/ touched; no other register row edited
+- Chat: offline-switch-decision-row-2026-12-17
 
 ### 2026-12-17 10:55 CST — chats (chat: freebuff/24db9b3ea414a71948ef85)
 
