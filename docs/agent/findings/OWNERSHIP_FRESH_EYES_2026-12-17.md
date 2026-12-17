@@ -81,14 +81,14 @@ rule pages it points to or overlaps: [`AGENTS.md`](../../../AGENTS.md),
 ## PART 2 — FOR AI / DEVELOPERS
 
 **Basis:** branch `work/ownership-fresh-eyes-2026-12-17` from fresh `origin/main`
-`0df4f93b8641536ed17623844a67a9ffb9081bd5` (`0df4f93b8`), clean tree. Main moved to `ea420c4ee`
-during the job (`befe58dac` corrected `DECISIONS.md` wording and `bf3cbab84` updated the
-TEAM_DECISIONS findings page); `DECISIONS.md:83` now says CI runs on every pull request, including
-docs-only ones, but land docs-only work through the train instead, and `DECISIONS.md:85` still names
-Buffy. Main then moved to `800b3ad0d` (`9503dfba2` fixed `WORK_ORDER_PROTOCOL.md` and the
-failed-branch rescue landed); both moves were merged before the queue push. The cited
-`WORK_ORDER_PROTOCOL.md:31-34` text is unchanged, the two README conflicts kept both the `OWNERSHIP`
-row and the `FAILED_BRANCH_RESCUE` row, and no break changed. Subject:
+`0df4f93b8641536ed17623844a67a9ffb9081bd5` (`0df4f93b8`), clean tree. Main moved during the job and
+was merged before the queue push: `ea420c4ee` (`befe58dac` corrected `DECISIONS.md` wording and
+`bf3cbab84` updated the TEAM_DECISIONS findings page; `DECISIONS.md:83` now says CI runs on every
+pull request, including docs-only ones, but land docs-only work through the train instead, and
+`DECISIONS.md:85` still names Buffy); `800b3ad0d` (`9503dfba2` fixed `WORK_ORDER_PROTOCOL.md` and
+the failed-branch rescue landed; the cited `WORK_ORDER_PROTOCOL.md:31-34` text is unchanged); and
+`12ab1dc2e` (the docs-move inventory and modules-and-overlaps fresh-eyes pages landed). The README
+conflicts kept both incoming rows and the `OWNERSHIP` row, and no break changed. Subject:
 `docs/agent/team/OWNERSHIP.md`, 25 lines, 13 non-blank. Subject not edited; only this findings page
 and two README rows were added.
 
@@ -98,8 +98,8 @@ and two README rows were added.
 | --- | --- |
 | `npm run rules:load` | Exit 0; loaded `AGENTS.md`, `GEMINI.md`, `prompts/master_system_prompt.md` in that order and wrote the receipt. |
 | `npm run plans:sync` | PASS at `0df4f93b8`; one warning for the stale claim `workorder-android-sign-in-return`. |
-| `npm run audit:docs -- --check` | Exit 0; 4620 files scanned, 70 README(s), 0 finding(s), final run after this page, both README rows and the merged main. |
-| `npm run verify:agent-doc-links` | PASS; 3332 Markdown links across 489 files and 216 fragments, final run after this page, both README rows and the merged main. |
+| `npm run audit:docs -- --check` | Exit 0; 4622 files scanned, 70 README(s), 0 finding(s), final run after this page, both README rows and the merged main. |
+| `npm run verify:agent-doc-links` | PASS; 3337 Markdown links across 491 files and 216 fragments, final run after this page, both README rows and the merged main. |
 | `npm run verify:licence` | PASS; AGPL-3.0-or-later licence, Apache-2.0 option and CI check intact. |
 | `git diff --check` | Exit 0. |
 
