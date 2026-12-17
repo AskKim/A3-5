@@ -125,7 +125,7 @@ claim to be current.
 - **Source files:** 738 TypeScript/TSX/CSS files, 254,496 lines.
 - **Tests:** 786 test files, 219,961 lines, run by Vitest.
 - **Module split:** 738 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 657 content-specific modules.
-- **npm scripts:** 128 declared in `package.json`.
+- **npm scripts:** 129 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -1132,7 +1132,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 56 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 57 commands:
 
 - `npm run lint`
 - `npm run lint:code`
@@ -1174,6 +1174,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:silent-catches`
 - `npm run verify:merge-integrity`
 - `npm run verify:memory`
+- `npm run verify:hands-off`
 - `npm run verify:wire`
 - `npm run verify:wire-index`
 - `npm run verify:ask`
@@ -1195,11 +1196,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-128 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+129 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (74)**
+**Verification gates (75)**
 
 | Script | Command |
 | --- | --- |
@@ -1258,6 +1259,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:dev-preview-admin` | `tsx scripts/verify-dev-preview-admin.ts` |
 | `npm run verify:silent-catches` | `tsx scripts/verify-silent-catches.ts` |
 | `npm run verify:memory` | `tsx scripts/verify-memory-budget.ts` |
+| `npm run verify:hands-off` | `tsx scripts/verify-hands-off.ts` |
 | `npm run verify:wire` | `tsx scripts/verify-wire.ts` |
 | `npm run verify:wire-index` | `tsx scripts/verify-wire-index.ts` |
 | `npm run verify:ask` | `tsx scripts/verify-ask.ts` |
@@ -1567,10 +1569,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 108 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 109 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-16 | ARBA registration number and Grand Champion number are core identity for a rabbit, on the same level as the name. The registration number is a recovery key: with it ARBA can find a lost pedigree months later, and a Grand Champion number can sometimes be found from it. Neither field may belong to a module a keeper can hide, and neither may be dropped by backup, export, restore or migration. Hiding one removes only the row on screen, never the stored value. Any future change that moves either field needs a proof that every one of those paths still carries it. |
 | 2026-12-16 | If an assistant is ever set to work from the live repo (`AskKim/Pedigree`), its recent assistant files are not there; it must fetch them from `AskKim/A3-5` and `AskKim/buffy`, or the live repo needs a one-line pointer saying where they live. |
 | 2026-12-16 | Rules, findings, decisions, state pages, the wire and ask files, the memory jogger and the start page stay in `AskKim/A3-5` where checks and polls look. Team prose and audits are written and edited directly in `AskKim/buffy` by the assistants with their own GitHub tools, at no agent-token cost. The wire and ask files, with their helper scripts and checks, are to move to `AskKim/buffy` once the current rebuild settles, leaving `AskKim/A3-5` a pointer; this is a plan, not done on 2026-12-16. |
 | 2026-12-16 | A file stays in `AskKim/A3-5` only if the app's build, a check, or a poll needs it there. Everything else that is team material — living docs, ideas, the recap template, audit reports and prose — belongs in `AskKim/buffy`, the docs repo renamed from `AskKim/Docs` on 2026-12-16, and leaving a file on dev has to be justified by what actually reads it. Written as rule 8 in `docs/agent/rules/WORKING_TOGETHER.md`. |
@@ -1582,7 +1585,6 @@ usually a scar.
 | 2026-12-16 | The former orphan key `SpeciesProfile.crossbreed.naming` (`species_profiles.crossbreed_json.naming`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE` and is kept as a removal candidate. |
 | 2026-12-16 | The former orphan field `SpeciesProfile.crossbreed` (`species_profiles.crossbreed_json`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE`. The stored field stays and is listed as a removal candidate while HIDE-CROSSBREED-1 hides its controls. |
 | 2026-12-16 | `SEAM-11-2` has one owner: `herd` owns the Grand Champion number through `Animal.grandChampionNumber` (`animals.grand_champion_number`). The record shows it as identity and never hides it when `shows` or `e-legs` are off; one shared display helper and one format print it across every screen and CSV. |
-| 2026-12-16 | `SEAM-11-1` has one owner: `herd` owns the displayed leg count through `Animal.legsCount` (`animals.legs_count`). Legs stay a field on the animal, not a module. `ShowAnimalResult.legsEarned` (`shows`) and `CareLog.showLegEarned` (`e-legs`) are source records, not second owners; one documented count rule must make every screen and CSV show the same number. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 
