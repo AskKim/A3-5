@@ -14,6 +14,10 @@ import type {
   PlatformDiagnosticEvent,
 } from '@engine/bridge/platformBridge.interface';
 import type { IStorageAdapter } from '@engine/storage/storageAdapter.interface';
+import {
+  assessGenericBrowserCompatibility,
+  type BrowserFeatureSignals,
+} from '@engine/primitives/deviceCapabilityProfile';
 import { makeAnimal } from '../../domain/__tests__/testFixtures';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
 import { capturedIdeasBackingStore } from '../../storage/storageProtection';
@@ -22,6 +26,7 @@ import {
   createAnimalProfileRepository,
   createPedigreeDomainStorageAdapter,
   exportAnimalCsvFromStorage,
+  getPedigreeHeavyZipGate,
   importAnimalCsvToStorage,
   initializePedigreeRuntimeDefaults,
 } from '../pedigreeAppWiring';
@@ -194,6 +199,36 @@ describe('pedigree app runtime wiring', () => {
 
     const webBridge = makeBridge();
     expect(createPedigreeDomainStorageAdapter({ bridge: webBridge })).toBeDefined();
+  });
+
+  it('maps the heavy ZIP gate to the herd records copy and only asks on a tired device or browser', () => {
+    const modernSignals: BrowserFeatureSignals = {
+      userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36',
+      promiseSupported: true,
+      indexedDbSupported: true,
+      wasmSupported: true,
+      moduleWorkerSupported: true,
+      opfsSupported: true,
+      directoryPickerSupported: true,
+      persistStorageSupported: true,
+      clipboardWriteSupported: true,
+      webShareFilesSupported: true,
+      webpEncodeSupported: true,
+      createImageBitmapSupported: true,
+    };
+    const modern = assessGenericBrowserCompatibility(modernSignals, 3);
+    expect(getPedigreeHeavyZipGate({ tier: 3 }, modern)).toEqual({
+      requiresConfirmation: false,
+      title: '',
+      body: '',
+      advice: '',
+    });
+
+    const tired = getPedigreeHeavyZipGate({ tier: 1 }, modern);
+    expect(tired.requiresConfirmation).toBe(true);
+    expect(tired.title).toBe('Memory Caution for Older or Lower-Memory Device');
+    expect(tired.advice).toContain('Timestamped Backup (.JSON)');
+    expect(tired.advice).toContain('herd records');
   });
 });
 
