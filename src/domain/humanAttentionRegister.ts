@@ -821,7 +821,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         evidence: [
           {
             path: 'docs/agent/findings/DOCS_MOVE_INVENTORY_2026-12-17.md',
-            contains: 'Misc staging folders in `AskKim/Misc`',
+            contains: 'all UNCLEAR: staging shelf rule does not cover it',
           },
           {
             path: 'docs/agent/findings/DOCS_MOVE_INVENTORY_2026-12-17.md',
