@@ -18,6 +18,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-17 02:54 CST — bo
+
+- Did: docs(findings): add docs move inventory 2026-12-17
+- Ref: DOCS_MOVE_INVENTORY_2026-12-17.md lists every move candidate, check reader and MOVE/STAY/UNCLEAR call; no file moved
+- Do not repeat: Kim: say yes to the MOVE/UNCLEAR calls before any move
 ### 2026-12-17 02:40 CST — bo
 
 - Did: Aligned the failed-* rescue branch docs/failed-branch-rescue-2026-12-16 with newest origin/main ee871b0487 and fixed the first Merge Train refusal: queue-1797495440000-2f5048c was refused once on conflicts in docs/README.md and docs/agent/README.md, so I merged main, kept both sides in docs/README.md and docs/agent/README.md, rebuilt the wire index and re-ran the docs checks. Branch is pushed with the rescue findings page, state page, README rows, LANDED line, hands-off gate, recovery-keys decision row, the Bo/Bea waiting line for the 3 Needs a call branches and this wire entry. It is not queued again because the newest main tip checks were not all successful.
