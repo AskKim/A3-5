@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 08:45 CST — chats (chat: c2188e4)
+
+- Did: F2 of workorder-test-signals-and-fixtures: CloudAppFolderSyncPanel keeps no store and writes no record, so the five port-driven tests in CloudAppFolderSyncPanel.test.tsx now wait on the sync ports' recorded call and the returned promise resolving to the RunCloudAppFolderSyncResult (or rejecting for PKCE) before reading the rendered status or alert (test commit 2d9023b87); red-first with the port calls removed failed all five at that wait, with the state writes removed failed four at the rendered status or alert, restored passed 9 of 9 with no timeout raised.
+- Ref: Row F2 marked [DONE] and rewritten to the real signal; claim c2188e4 released; branch freebuff/2188e448ffe4863bf402d437 lands through the Merge Train.
+- Do not repeat: No store record exists on this panel; no timeout, gate, budget, ceiling or known-red-tests file changed.
+- Chat: c2188e4
+
 ### 2026-12-17 08:14 CST — chats (chat: c9c9dc5)
 
 - Did: F19 of workorder-test-signals-and-fixtures: the prompts directory writes no prompt record, so the seven folder-scan refresh tests in promptsDirectoryScreenFlows.render.test.tsx now wait on the fetch manifest port's recorded call and settled manifest read (or rejection) before they read the rendered record or status (test commit 8db1cc092); red-first with the scan fetch removed failed all seven at the new port wait, with the state write removed failed four at the rendered record, restored passed 13 of 13 with no timeout raised.
