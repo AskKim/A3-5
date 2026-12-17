@@ -18,6 +18,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-17 06:58 CST — bo
+
+- Did: Built offload candidate 7 from OFFLOAD_CANDIDATES_2026-12-17: .github/workflows/orphan-docs-retired-cards.yml runs Sundays 41 2 * * 0 UTC and workflow_dispatch; scripts/orphan-docs-retired-cards.ts lists tracked docs/**/*.md pages with no inbound link and no index mention and wake cards in docs/agent/team/wake/ whose chat label is retired (live labels derived from wire/chats.md and docs/plans/claims/*.json), and updates one rolling GitHub issue labelled orphan-docs-retired-cards (marker orphan-docs-retired-cards) with path-and-reason findings or a short clean result; never edits files, pushes main or opens a PR; added 6 tests, rule docs/agent/rules/ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS.md, state page docs/agent/state/orphan-docs-retired-cards-2026-12-17.md, README rows, guide rows, workflows:write and knowledge:write
+- Ref: Branch ci/orphan-docs-retired-cards-2026-12-17 from fresh origin/main 4d0fe2d40; permissions contents: read top-level plus issues: write on the job, default GITHUB_TOKEN only; tsc exit 0, 6 focused tests passed, audit:docs -- --check 0 findings, verify:agent-doc-links PASS, verify:gates PASS, local dry-run printed issue text with 7 orphans and retired wake card c4912ab; other workflows, prompts, scorecard, deploy files, budgets, ceilings, verify thresholds, export/, import/, upload/, old/ and AskKim/Pedigree untouched
+- Do not repeat: Nothing waits after landing: dispatch Orphan Docs and Retired Wake Cards once from main to confirm the rolling issue; keep scope to orphans and retired wake cards only
 ### 2026-12-17 07:19 CST — bo
 
 - Did: Added 32 real coverage tests for app profile schema, runtime wiring, dialog, shims, TasksScreen and Storage Stress export; recorded before/after numbers and dead-code notes in findings/state pages and README rows; rebased onto latest main and queued first through the Merge Train.

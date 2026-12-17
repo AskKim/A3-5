@@ -37,6 +37,7 @@ Where to add keys in GitHub's website (never paste tokens or passwords into code
 
 | Workflow Name (in GitHub Actions) | File | When It Runs | What It Does in Plain English |
 | --- | --- | --- | --- |
+| **Orphan Docs and Retired Wake Cards** | `orphan-docs-retired-cards.yml` | Weekly (Sundays 02:41 UTC), or manual | Lists tracked `docs/**/*.md` pages with no inbound link and no index mention, and wake cards whose chat label is retired, on fresh `main`; updates one rolling issue labelled `orphan-docs-retired-cards` with paths and reasons or a short clean result; read-only, never edits files, pushes `main` or opens a PR. |
 | **Weekly Doc Sweep** | `weekly-doc-sweep.yml` | Weekly (Sundays 02:23 UTC), or manual | Runs the full `check:doc-claims`, `verify:agent-doc-links` and `audit:docs -- --check` sweep on fresh `main` and updates one rolling issue labelled `weekly-doc-sweep` with file-path findings or a short clean result; read-only, never edits files, pushes `main` or opens a PR. |
 | **CI** | `ci.yml` | Automatic on pushes (`main`/feature branches) & PRs | Runs every unit test, coverage floor, all repo gates, root + subpath builds, and mobile reflow checks. |
 | **CI (Reusable Trial)** | `ci-reusable.yml` | PRs to `main`, or manual | Modular trial pipeline checking changed areas, bundle gzip budget, AGPL license, workflow lint, and round-trip tests. |

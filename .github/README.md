@@ -10,6 +10,7 @@ Everything GitHub runs or reads for this repository. For architecture, rollout r
 
 | Workflow | Purpose |
 | --- | --- |
+| `workflows/orphan-docs-retired-cards.yml` | Weekly Sunday (`41 2 * * 0`) and manual report of tracked `docs/**/*.md` pages with no inbound link and no index mention, plus wake cards whose chat label is retired; updates one rolling issue labelled `orphan-docs-retired-cards`, clean or with findings; never edits files, pushes `main` or opens a PR. |
 | `workflows/weekly-doc-sweep.yml` | Weekly Sunday (`23 2 * * 0`) and manual full doc sweep: `check:doc-claims`, `verify:agent-doc-links` and `audit:docs -- --check` on fresh `main`, reported with file paths in one rolling issue labelled `weekly-doc-sweep`; never edits files, pushes `main` or opens a PR. |
 | `workflows/ci.yml` | Two independent jobs. `verify`: full test suite + coverage floor, all `scripts/gates.json` gates, the keeper build, mobile reflow, `schema-guard`. `build-size`: the keeper build, the chunk graph, hidden-module omission, the audit-build ceiling and both bundle directions — it has no `needs:` on `verify`, so a red gate cannot skip a size check. |
 | `workflows/ci-reusable.yml` | Modular PR/dispatch trial calling `reusable-*` (paths filter, actionlint, repo guard, build, PWA audit, APK, round-trip, license, smoke). |

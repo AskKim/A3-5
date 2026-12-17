@@ -31,6 +31,7 @@ rewritten; a newer report is a new page.
 
 | Page | What it holds |
 | --- | --- |
+| [`orphan-docs-retired-cards-2026-12-17.md`](./state/orphan-docs-retired-cards-2026-12-17.md) | State of the orphan docs and retired wake cards job: the `Orphan Docs and Retired Wake Cards` workflow (Sunday `41 2 * * 0` UTC and `workflow_dispatch`), the orphan-page and retired-card scan on fresh `main`, the rolling issue labelled `orphan-docs-retired-cards`, tests, proof, files touched and what stayed untouched. |
 | [`coverage-floors-2026-12-17.md`](./state/coverage-floors-2026-12-17.md) | State page for the 2026-12-17 coverage-floor tests on branch `docs/coverage-floors-2026-12-17` from fresh `origin/main` `9c6d07db2`: reported misses did not reproduce, 32 real tests added across seven suites, 191 focused tests passed, `verify:coverage` exit 0 before and after, suite totals 94.24/83.81/92.21/95.62, dead/defensive arms recorded. |
 | [`coverage-floors-2026-12-17.md`](./state/coverage-floors-2026-12-17.md) | State page for the 2026-12-17 coverage-floor tests on branch `docs/coverage-floors-2026-12-17` from fresh `origin/main` `9c6d07db2`: reported misses did not reproduce, 32 real tests added across seven suites, 191 focused tests passed, `verify:coverage` exit 0 before and after, suite totals 94.24/83.81/92.21/95.62, dead/defensive arms recorded. |
 | [`start-page-recheck-2026-12-17.md`](./state/start-page-recheck-2026-12-17.md) | State page for the start-page recheck on branch `docs/start-page-recheck-2026-12-17` from fresh `origin/main` `38a6e8623`: both start-page timestamps set to 2026-12-17, `HANDS_OFF.md` listed in the team README, one reading-order clause added and one `chats` wire entry; docs only. |
@@ -140,6 +141,7 @@ rewritten; a newer report is a new page.
 
 | Page | What it holds |
 | --- | --- |
+| [`ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS.md`](./rules/ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS.md) | The orphan docs and retired wake cards rule: the weekly scheduled report, how orphans and live chat labels are derived, its one rolling issue and that it only reports. |
 | [`DOC_INDEX_ROWS.md`](./rules/DOC_INDEX_ROWS.md) | The daily doc index row check: what it checks, its rolling `doc-index-check` issue, its schedule and permissions, how to run it by hand, and what to do when a report arrives. |
 | [`WEEKLY_DOC_SWEEP.md`](./rules/WEEKLY_DOC_SWEEP.md) | The weekly doc sweep rule: the scheduled full `check:doc-claims`, `verify:agent-doc-links` and `audit:docs -- --check` run, its one rolling issue and that it only reports. |
 | [`AGENT_READING_MAP.md`](./rules/AGENT_READING_MAP.md) | What an assistant should read on a coding task, in what order, what to skip, and where each rule lives. |
