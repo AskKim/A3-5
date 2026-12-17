@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 10:43 CST — chats (chat: cb93c1e)
+
+- Did: F5 of workorder-test-signals-and-fixtures on branch wo/f5-breeding-save-port-signal from fresh origin/main d43af35ef: BreedingScreen keeps no store and writes no pairing or litter row; useBreedingBindings awaits the onLogBreeding(params) port call for a pairing and the onUpdateOutcome(record, patch) port call for a litter outcome or weaned-kit add, both returning Promise<boolean> that drives the cleared form, notice, dialog close and kit notice; the eight text/late-read save tests in breedingScreen.deep.render.test.tsx now wait on each port's recorded call and its settled promise before reading that text (test commit b444db925); removing the onLogBreeding and onUpdateOutcome port calls failed 14 tests at that port wait, restored passed 43 of 43 with no timeout raised.
+- Ref: Row F5 marked [DONE] and rewritten to the real signal; claim cb93c1e released; branch wo/f5-breeding-save-port-signal lands through the Merge Train.
+- Do not repeat: No pairing or litter record write or store exists on this screen; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: cb93c1e
+
 ### 2026-12-17 10:00 CST — chats (chat: c76e7d3)
 
 - Did: F4 of workorder-test-signals-and-fixtures on branch wo/f4-animal-photo-gallery-save-port-signal from fresh origin/main 694b032b1: AnimalPhotoGallery keeps no store and writes no photo blob; its save is the onAddPhotos(optimizedPayloads) port call whose promise drives the decode error and primary prompt, and caption, primary and delete are onUpdateCaption, onSetPrimary and onDeletePhoto port calls whose promises drive Saved, alerts and confirmation close; the upload, prompt, caption, primary and delete tests in animalPhotoGalleryEdges.render.test.tsx now wait on each port's recorded call and its settled promise before reading rendered text (test commit 2f7824fa3); removing the await onAddPhotos call failed 6 tests at that port wait, removing the caption/primary/delete port calls failed 6 at theirs, restored passed 23 of 23 with no timeout raised.
