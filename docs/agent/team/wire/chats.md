@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 02:56 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
+
+- Did: Idle job 18: gave the real archive worker backup-restore path a deterministic red-first check and fixed defect BACKUP-WORKER-HALF-1 on fresh origin/main 0df4f93b8. A cut-short JSON backup made the worker catch a SyntaxError and post only its message; offThreadWorkerClient rebuilt a plain Error, so describeUnreadableBackup gave 'could not be read as a backup' instead of 'is only half a backup: it starts like one and stops partway'. Added errorName to the worker failure reply for Error instances and rebuilt SyntaxError in the client when errorName is SyntaxError. Two new checks failed before the fix (archiveAndImportWorker.test.ts: expected { ok: false } to match { ok: false, errorName: 'SyntaxError' }; storageBacklogResiduals.test.ts: expected Error: Unexpected end of JSON input to be an instance of SyntaxError) and passed after; 95 focused tests pass, tsc exit 0, verify:gates PASS, build exit 0, verify:bundle-budget PASS both directions. Findings docs/agent/findings/UNTESTED_AREA_BACKUP_WORKER_2026-12-17.md, docs rows, IDLE_WORK job 18 done, KNOWLEDGE_BASE.md regenerated; no gate, ceiling or budget changed.
+- Ref: Land freebuff/0235c0d7f343d1fc039b9708 through the Merge Train; worker tests, tsc, verify:gates, build and bundle budget green.
+- Do not repeat: Nothing until the landing.
+- Chat: freebuff/0235c0d7f343d1fc039b9708
+
 ### 2026-12-17 02:35 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
 
 - Did: Walked all six first-ten-minutes flows for real on fresh origin/main 3cb8c957 with the production keeper build (assets/index-CVsTflH3.js, dev false): imported 3 rabbits from a 15-column CSV, added Maple, bred Cedar x Clover, weighed Clover 5.5 lb, saved pedigree-CP-1.pdf, opened Birth Cert preview, exported Complete Archive (.ZIP) and Herd Records CSV; wrote docs/agent/findings/NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-17.md with 18 stopping points, exact words, novice guess vs truth, and what changed since the 2026-12-15 and 2026-12-16 pages; post-export Protected & Current confirmed, CSV inspect wording, Merge button and receipt wording fixed; open wording and visual defects recorded; docs rows and IDLE_WORK job 7 updated; no app code or copy changed.
