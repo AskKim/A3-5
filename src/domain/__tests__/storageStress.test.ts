@@ -13,6 +13,7 @@ import {
   STORAGE_STRESS_PRESETS,
   STRESS_ID_PREFIX,
   STRESS_SPECIES,
+  STRESS_TAG,
   buildStorageStressDataset,
   buildStorageStressGrowthDataset,
   classifyStorageStressFailure,
@@ -186,6 +187,63 @@ describe('storage stress clear', () => {
     ).toBe(0);
   });
 
+  it('keeps a restored Rabbit animal whose id starts with stress- out of Clear', () => {
+    const keeper = makeAnimal('stress-a-999999', {
+      species: 'Rabbit',
+      name: 'Walk Sire',
+      notes: 'Keeper notes',
+    });
+    const snapshot = makeEmptySnapshot({
+      animals: [keeper, ...dataset.animals],
+      breedings: [...dataset.breedings],
+      animalPhotos: [...dataset.photos],
+      speciesProfiles: [makeSpeciesProfile('Rabbit'), dataset.speciesProfile],
+    });
+    const marked = selectStorageStressIds(snapshot);
+    expect(marked.animalIds).toHaveLength(dataset.animals.length);
+    expect(marked.animalIds).not.toContain(keeper.id);
+    const cleared = clearStorageStressRows(snapshot);
+    expect(cleared.animals.map((row) => row.id)).toEqual([keeper.id]);
+  });
+
+  it('keeps keeper breeding, photo and species profile rows whose ids start with stress-', () => {
+    const keeperBreeding = {
+      id: 'stress-b-99999',
+      species: 'Rabbit',
+      notes: 'Keeper notes',
+    } as unknown as Parameters<typeof clearStorageStressRows>[0]['breedings'][number];
+    const keeperPhoto = {
+      id: 'stress-p-99999',
+      species: 'Rabbit',
+      caption: 'Keeper photo',
+    } as unknown as NonNullable<Parameters<typeof clearStorageStressRows>[0]['animalPhotos']>[number];
+    const keeperProfile = { ...makeSpeciesProfile('Rabbit'), id: 'stress-species-keeper' };
+    const snapshot = makeEmptySnapshot({
+      breedings: [keeperBreeding],
+      animalPhotos: [keeperPhoto],
+      speciesProfiles: [keeperProfile, dataset.speciesProfile],
+    });
+    const marked = selectStorageStressIds(snapshot);
+    expect(marked.breedingIds).toEqual([]);
+    expect(marked.photoIds).toEqual([]);
+    expect(marked.profileIds).toEqual([dataset.speciesProfile.id]);
+    const cleared = clearStorageStressRows(snapshot);
+    expect(cleared.breedings.map((row) => row.id)).toEqual([keeperBreeding.id]);
+    expect((cleared.animalPhotos ?? []).map((row) => row.id)).toEqual([keeperPhoto.id]);
+    expect(cleared.speciesProfiles.map((row) => row.id)).toEqual([keeperProfile.id]);
+  });
+
+  it('keeps a row inside Storage Stress that does not carry the generated tag', () => {
+    const keeper = makeAnimal('stress-a-000001', {
+      species: STRESS_SPECIES,
+      notes: 'Keeper notes',
+    });
+    const snapshot = makeEmptySnapshot({ animals: [keeper] });
+    expect(selectStorageStressIds(snapshot).animalIds).toEqual([]);
+    expect(clearStorageStressRows(snapshot).animals.map((row) => row.id)).toEqual([keeper.id]);
+    expect(countKeeperRowsInStressWorkspace(snapshot)).toBe(1);
+  });
+
   it('exports only the stress workspace', () => {
     const stressOnly = selectStorageStressWorkspace(snapshotWithKeeperRows());
     expect(stressOnly.animals).toHaveLength(dataset.animals.length);
@@ -334,15 +392,19 @@ describe('storage stress growth plan', () => {
     const sides = (last.rows - last.animals - 1) / 2;
     const animals = [
       makeAnimal('keeper-rabbit'),
-      ...Array.from({ length: last.animals }, (_, index) => makeAnimal(`stress-a-${index + 1}`)),
+      ...Array.from({ length: last.animals }, (_, index) =>
+        makeAnimal(`stress-a-${index + 1}`, { species: STRESS_SPECIES, notes: STRESS_TAG })
+      ),
     ];
     const breedings = Array.from({ length: sides }, (_, index) => ({
       id: `stress-b-${index + 1}`,
       species: STRESS_SPECIES,
+      notes: STRESS_TAG,
     })) as unknown as Parameters<typeof clearStorageStressRows>[0]['breedings'];
     const photos = Array.from({ length: sides }, (_, index) => ({
       id: `stress-p-${index + 1}`,
       species: STRESS_SPECIES,
+      caption: `${STRESS_TAG} photo ${index + 1}`,
     })) as unknown as NonNullable<Parameters<typeof clearStorageStressRows>[0]['animalPhotos']>;
     const snapshot = makeEmptySnapshot({
       animals,
@@ -350,7 +412,7 @@ describe('storage stress growth plan', () => {
       animalPhotos: photos,
       speciesProfiles: [
         makeSpeciesProfile('Rabbit'),
-        { ...makeSpeciesProfile(STRESS_SPECIES), id: 'stress-species' },
+        { ...makeSpeciesProfile(STRESS_SPECIES), id: 'stress-species', memoText: STRESS_TAG },
       ],
     });
     const marked = selectStorageStressIds(snapshot);
