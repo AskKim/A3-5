@@ -705,7 +705,7 @@ export function CalendarImportModal({
                 className="rounded-lg border border-[var(--workspace-terracotta)]/40 bg-[var(--workspace-canvas)] p-2 space-y-2"
               >
                 <p className="text-[11px] text-[var(--workspace-ink)]">
-                  {`Clear ${outdatedLabel}? ${outdatedTasks.length === 1 ? 'It' : 'They'} will be deleted.`}
+                  {`Clear ${outdatedTasks.length} outdated (overdue) ${outdatedTasks.length === 1 ? 'task' : 'tasks'}? ${outdatedTasks.length === 1 ? 'It' : 'They'} will be deleted.`}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <button
