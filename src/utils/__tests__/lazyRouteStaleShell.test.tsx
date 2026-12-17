@@ -21,9 +21,11 @@ import {
   RouteChunkError,
   RouteErrorBoundary,
   configureLazyRouteDefaults,
+  extractChunkFileName,
   loadWithSingleRetry,
   resetFailedRouteChunksForTests,
   resetLazyRouteDefaults,
+  routeChunkSentence,
 } from '../lazyRoute';
 import { FRESH_RELOAD_PARAM, FRESH_RELOAD_STORAGE_KEY } from '../freshShellReload';
 import { markShellStale, resetStaleShellForTests } from '../staleShell';
@@ -205,6 +207,53 @@ describe('a route chunk the deploy removed (IMP-618)', () => {
 
     await waitFor(() => expect(onApplyUpdate).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+  });
+
+  it('keeps the notice on screen without reloading or clearing the precache while offline', async () => {
+    const replaced: string[] = [];
+    const onRefreshPrecache = vi.fn(async () => undefined);
+    vi.stubGlobal('navigator', { onLine: false });
+    Object.defineProperty(window, 'location', {
+      value: {
+        href: 'https://askkim.github.io/A3-5/herd/',
+        replace: (url: string) => {
+          replaced.push(url);
+        },
+        reload: vi.fn(),
+      },
+      configurable: true,
+    });
+    window.sessionStorage.clear();
+    configureLazyRouteDefaults({ onRefreshPrecache, isOnline: () => false });
+
+    const loader = vi.fn(async () => {
+      throw new TypeError(
+        'Failed to fetch dynamically imported module: https://askkim.github.io/A3-5/assets/AdminScreen-uVPd_qko.js'
+      );
+    });
+
+    await expect(
+      loadWithSingleRetry(loader, 'AdminScreen', 'Admin', 0)
+    ).rejects.toBeInstanceOf(RouteChunkError);
+    await new Promise((resolve) => setTimeout(resolve, 30));
+
+    expect(onRefreshPrecache).not.toHaveBeenCalled();
+    expect(replaced).toHaveLength(0);
+  });
+
+  it('names the screen instead of a blank full stop when Safari reports a module script failure', () => {
+    const fileName = extractChunkFileName(
+      new TypeError('Importing a module script failed.'),
+      'Admin'
+    );
+    expect(fileName).not.toBe('.');
+    expect(fileName).toBe('the Admin screen file');
+
+    const sentence = routeChunkSentence({ routeLabel: 'Admin', fileName, staleShell: true });
+    expect(sentence).not.toMatch(/fetch\s*\./);
+    expect(sentence).toContain('the Admin screen file');
+    expect(sentence).toMatch(/Connect to the internet/i);
+    expect(sentence).toContain('Your records are safe.');
   });
 
   it('falls back to a plain reload when the address cannot be replaced and the worker refresh rejects', async () => {
