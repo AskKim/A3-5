@@ -1457,7 +1457,7 @@
     {
       "id": "2026-12-14-herd-chips-are-filters-not-a-breakdown",
       "decidedOn": "2026-12-14",
-      "decision": "The herd chips `Bucks` / `Does` / `Kits` / `Juniors` are filters, not a breakdown. They keep their counts and their overlap, and `Active (n)` and `Viewing x-y of n` stay the only totals. No selector and no chip membership changes. `0f209f9a5` grouped the chips under `Sex`, `Age` and `Flags`, and that grouping replaces the single `Filter:` label, because the groups name what each chip narrows and the chips still narrow; the proof is `0f209f9a5` and the 2026-12-14 regression walk (`docs/agent/REGRESSION_WALK_2026-12-14.md`).",
+      "decision": "The herd chips `Bucks` / `Does` / `Kits` / `Juniors` are filters, not a breakdown. They keep their counts and their overlap, and `Active (n)` and `Viewing x-y of n` stay the only totals. No selector and no chip membership changes. `0f209f9a5` grouped the chips under `Sex`, `Age` and `Flags`, and that grouping replaces the single `Filter:` label, because the groups name what each chip narrows and the chips still narrow; the proof is `0f209f9a5` and the 2026-12-14 regression walk (`AskKim/buffy` `audits/REGRESSION_WALK_2026-12-14.md`).",
       "why": "At phone width the row wraps and `Kits (3)` lands under `Does (3)`, so a keeper can read the young as a fourth pile and add it to the other two, while the counts are the species' own sex and age words and were never wrong. Casey's decision, 2026-12-14, keeping Kim's ruling that the words are the defect and not the numbers; the measurements are in `docs/agent/state/fix-kit-double-count-2026-12-14.md`.",
       "level": "rule",
       "status": "superseded",

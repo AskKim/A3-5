@@ -54,7 +54,7 @@ the run, whichever comes first.` The cap question is captured at both widths; th
 left to the phone test list, not this desktop walk.
 
 **What U4 changed.** The stale wording that said Storage Stress was absent or unmerged is gone from
-`docs/decisions/decisions.json`, `src/app/moduleHiderIds.ts`, `docs/agent/reports/AUDIT_BUILD_SCREENS.md`,
+`docs/decisions/decisions.json`, `src/app/moduleHiderIds.ts`, `AskKim/buffy` `audits/AUDIT_BUILD_SCREENS.md`,
 `docs/agent/README.md` and `docs/README.md`. The plan row is `[DONE]` with this walk as evidence, and
 `next_action` moves to V1. `scripts/verify-dev-preview-admin.ts` already named Storage Stress in its
 PASS line and was not changed. No page behaviour changed, and no budget, gate, floor or allowlist
@@ -100,7 +100,7 @@ this plan is open.
     the page lives in the tree and opens from the Admin room.
   - `src/app/moduleHiderIds.ts` — header comment now says the page lives in
     `src/components/StorageStressPage.tsx` and is carried by builds that keep `admin` on.
-  - `docs/agent/reports/AUDIT_BUILD_SCREENS.md` — table, findings, and the Storage Stress section
+  - `AskKim/buffy` `audits/AUDIT_BUILD_SCREENS.md` — table, findings, and the Storage Stress section
     now record the present page and this walk, keeping the 2026-12-13 absence as history.
   - `docs/agent/README.md`, `docs/README.md` — report summary corrected; state page listed.
   - `docs/plans/workorder-unreachable-screens.yaml` — U4 `[DONE]`, `verified` updated, `next_action`

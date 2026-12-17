@@ -46,7 +46,7 @@ Reproduced at `origin/main` `ce2468e05` with `npx vitest run` (the full suite, b
    into `docs/agent/rules/LANDING.md`, and `src/app/adminDocs/PROJECT_RULES.md` links the merged page.
 7. `src/components/__tests__/homeSpeciesScreenFlows.render.test.tsx` — "says when the horizon holds
    nothing". Test stale: the empty agenda now names the next step (empty-state landing,
-   `docs/agent/EMPTY_STATES_2026-12-14.md` row 7).
+   `AskKim/buffy` `audits/EMPTY_STATES_2026-12-14.md` row 7).
 
 **Also red at rest, beyond the named seven** (found in the same full run, fixed in the same landing
 so `main` is green):

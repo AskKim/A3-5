@@ -26,7 +26,7 @@ Pick this up cold with nothing but this page.
 
 ## What is done
 
-- The page is written: `docs/agent/DELETE_RESTORE_COUNTS_2026-12-14.md` (both halves, SPDX, stamp).
+- The page is written: `AskKim/buffy` `audits/DELETE_RESTORE_COUNTS_2026-12-14.md` (both halves, SPDX, stamp).
 - Measurements were taken on 2026-12-14 with a temporary vitest harness driving the real
   `useWorkspaceStore` over `src/hooks/__tests__/support/memoryStorageAdapter.ts`, seeded with
   `makeCompactSampleSnapshot()`. The harness was deleted after the run (Tier A adds no files);
@@ -53,13 +53,13 @@ Pick this up cold with nothing but this page.
 
 ## Files touched
 
-- `docs/agent/DELETE_RESTORE_COUNTS_2026-12-14.md` (new)
+- `AskKim/buffy` `audits/DELETE_RESTORE_COUNTS_2026-12-14.md` (new)
 - `docs/README.md` (one row)
 - `docs/agent/state/idle-a10.md` (this page)
 
 ## Next exact step
 
-Read `docs/agent/DELETE_RESTORE_COUNTS_2026-12-14.md` PART 2, "The defects this job proved". If Kim
+Read `AskKim/buffy` `audits/DELETE_RESTORE_COUNTS_2026-12-14.md` PART 2, "The defects this job proved". If Kim
 says the marker must leave the herd counts, write `docs/plans/workorder-delete-marker-counts.yaml`
 with a failing check first: after `deleteAnimalsBatch([id])`, `countHerdFilterTabCounts(...).archivedCount`
 and the pulse total both fall by one, and `filterAndSortHerdAnimals({statusFilter: 'Archived'})` does
