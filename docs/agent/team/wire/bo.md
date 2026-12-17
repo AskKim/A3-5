@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-17 05:29 CST — bo
+
+- Did: Landed backup branch pruning through the Merge Train as 3dabaef49: branch commit ffc8a2750 on queue-1797505799190-ffc8a27 merged fresh origin/main d02029ba61 and resolved additive README rows; checks tsc, 17 focused tests, verify:gates, preflight:lint, gen-preflight, verify:bundle-budget and verify:landing-tree PASS
+- Ref: State page docs/agent/state/backup-branch-pruning-2026-12-17.md; workflows promote-to-pedigree.yml and push-to-dev-repo.yml; queue-1797505799190-ffc8a27; failed-* branches not deleted
+- Do not repeat: AskKim/Pedigree existing backups stay for Kim after the tag; do not run either workflow to clear them; no prompt, scorecard, deploy file, budget, ceiling, keep-off, export/, import/, upload/ or old/ changed
+
 ### 2026-12-17 04:50 CST — bo
 
 - Did: Restored lesson 10, The power to look is mine, and a read is not chat work, from branch freebuff/b6331b9bc16907b3592bbfae commit 7730ac0ee between lessons 9 and 11 in docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md; set the log's PART 1 count to eleven lessons (numbered 1–11) and updated the docs/README.md row for the log to say eleven in all; added state page docs/agent/state/lesson-10-restored-2026-12-17.md; confirmed merged branch docs-move-batch-3-2026-12-17 tip f8c9e7541 is an ancestor of origin/main through c34fe149a and deleted it on origin
