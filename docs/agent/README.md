@@ -307,6 +307,8 @@ rewritten; a newer report is a new page.
 | [`wool-hide-1.md`](./state/wool-hide-1.md) | Kim found the Wool & Fiber harvest panel on every animal profile. Its header comment said it mounted only when a wool module was on, but no wool module existed in the app. |
 | [`wording-two-jobs.md`](./state/wording-two-jobs.md) | The two wording jobs, 2026-12-14: the full-storage sentence and the save-failure wording record; both were decided before the run, so nothing waited on a person. |
 
+| [`admin-installer-builds-2026-12-17.md`](./state/admin-installer-builds-2026-12-17.md) | State page for the Admin Installer builds panel: newest successful Android APK and Windows installer runs on `main` from the public GitHub API for `AskKim/A3-5`, plain Fresh/Stale rules (main moved, expired, missing), newer in-progress sentence, run Artifacts and workflow links because artifact downloads answer 401 without a token, tests and browser look. |
+
 ### rules/ — the detail behind a one-line rule
 
 | Page | What it holds |
