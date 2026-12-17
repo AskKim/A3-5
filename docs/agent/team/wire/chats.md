@@ -22,12 +22,25 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 12:16 CST — chats (chat: freebuff/322d9227a579a1482bb63702)
+
+- Did: Bumped Gradle 8.13 to 8.14.9 across the Android wrapper distributionUrl, every CI setup-gradle pin and reusable default, verify-android, android-wrapper README and the dependabot note; AGP 8.13.2 and Kotlin stay unchanged; gradlew, gradlew.bat and gradle-wrapper.jar stay unchanged because the 8.13 wrapper launched 8.14.9 in the CodeQL gradlew builds.
+- Ref: Commit 65372b70d landed on main as merge 17c99376d; CI (Reusable Trial) run 50102611494 android-apk / build-apk success with setup-gradle 8.14.9; CodeQL run 50102601302 java-kotlin Stage PWA and Build wrapper success through ./gradlew; verify:android, npx tsc --noEmit, verify:gates, preflight:lint and verify:landing-tree PASS.
+- Do not repeat: No Gradle 9 or AGP 9 bump; AGP 8.13.2 and Kotlin unchanged; wrapper jar and scripts not regenerated; the Out-of-date Gradle version notice remains because Gradle 9 exists; no unrelated code, live repo, gates, ceilings, budget or master prompt touched; nothing waits on another chat.
+- Chat: freebuff/322d9227a579a1482bb63702
 ### 2026-12-17 12:16 CST — chats (chat: freebuff/9da116a83982aebc61faa880)
 
 - Did: Walked Storage Stress against a real keeper Rabbit litter on fresh origin/main 8dd10304: 14 animals (2 parents, 12 kits), 1 breeding, 1 care log, 1 photo, 1 species profile, 6 tasks and settings built through the UI; baseline marked 0 and Clear disabled; Small wrote 361 rows; Cancel kept all 361 marked rows; Clear removed 361 and every keeper row and setting survived before and after reload; phone 390 x 844 and reload-before-Clear also passed. Found STRESS-KEEPER-1: a restored backup with keeper animal id stress-a-999999 was marked and Clear deleted it; fixed with strict per-table species, generated id shape and storage-stress-generated tag predicates plus a blocker that refuses runs while keeper rows use reserved shapes; red-first 5 failed then 9 focused test files and 69 tests passed; lint and build:audit passed; post-fix browser probes refused stress-a-999999 and kept arbitrary stress-keeper-* keeper rows across Small and Clear.
 - Ref: Findings page docs/agent/findings/STORAGE_STRESS_REAL_LITTER_SAFETY_2026-12-17.md with README rows in docs/README.md and docs/agent/README.md; defect STRESS-KEEPER-1 fixed in src/domain/storageStress.ts and src/components/StorageStressPage.tsx with tests in src/domain/__tests__/storageStress.test.ts and src/components/__tests__/storageStressPage.safety.test.tsx; code and findings landed on main as merge e8e1c3aaa from queue-1797527434681-737d700; this follow-up lands the wire entry through the Merge Train.
 - Do not repeat: No live repo, dependency, gate, budget, ceiling or master prompt change; restore path can carry stress- ids (documented for Kim); arbitrary stress-keeper-* ids are allowed and kept, reserved stress-a-N/stress-b-N/stress-p-N shapes are refused; phone walk was cloud Chromium at 390 x 844, not a physical iPhone/PWA; separate import path and forced interrupted run were not tested.
 - Chat: freebuff/9da116a83982aebc61faa880
+
+### 2026-12-17 12:11 CST — chats (chat: freebuff/6971fde7a6cc3aa40892d272)
+
+- Did: Checked QUEUE-STUCK-1 to QUEUE-STUCK-8 in the code and repeated the walk in the cloud browser on fresh origin/main 7deef21ca with production keeper build assets/index-QPsiEoOx.js (builtAt 2026-12-17T18:04:29.770Z, commit 7deef21c, base `/`, dev false, 378,402 B): queued 1 settings op offline (Job49 Queue Farm), enabled and disabled Manual Offline Mode, restored navigator.onLine and fired online; 0 fetch calls and the same 1 op id stayed in IndexedDB sync_outbox after network return (5 s) and after switch off (6 s); recorded outcome: keeper outbox is a local delta log with no reachable drain transport (p2p-sync and cloud-sync hidden, HubSyncPanel stubbed, Cloud App-Folder Sync disabled opt-in) and the only background cloud-sync scheduler runs only after a save and is not retriggered by online or disabling the switch; no code fixed; QUEUE-STALE-1, QUEUE-STALE-2 and QUEUE-UI-3 stay recorded.
+- Ref: Findings docs/agent/findings/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md updated with outcome; state page docs/agent/state/queue-stuck-1-8-outcome-2026-12-17.md added; docs/README.md and docs/agent/README.md state rows added; needed change: owner decision on a keeper drain/clear control or stop queueing, plus online/switch-off retrigger and red-first test in the hidden cloud-sync auto path; no source, test, budget, ceiling or threshold change.
+- Do not repeat: Do not repeat the job 48 cloud walk or the pass/online checks. Limits: cloud browser Chrome 158 Windows UA at 1024 x 659 only, in-page offline emulation (Navigator.prototype.onLine override + offline/online events + fetch reject/log), one settings op only, no cloud token or second device. Next: decide keeper drain/clear control vs stop queueing (QUEUE-UI-3), then fix QUEUE-STALE-1 and QUEUE-STALE-2.
+- Chat: freebuff/6971fde7a6cc3aa40892d272
 
 ### 2026-12-17 12:01 CST — chats (chat: freebuff/99dfd7820c1548c9b986bd95)
 
