@@ -18,11 +18,22 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-17 06:17 CST — bo
+
+- Did: Finished landing bo's held branches: d5f02332a, 43a5b8ddc, 62daf77e3, f46ae9909 and 8940c4225 are all on main through the Merge Train; 11d881607 was already landed, and e22ca4e40 was already on main so it was not landed again.
+- Ref: Landing merges df70780b7, fc50a3a1b, 959e2e081, 6177c7973 and defa3c4ca; each merged tree passed verify:agent-doc-links, verify:agent-config, audit:docs -- --check, verify:gates, verify:wire-index and verify:knowledge-base; no prompt, scorecard, deploy file, budget, ceiling, keep-off list, AskKim/Pedigree, export/, import/, upload/, old/ or cleanup workflow file changed.
+- Do not repeat: No held branches left; e22ca4e40 was already on main and was not re-landed; no branch was deleted by hand, and the Merge Train removed each queue branch after landing.
+
 ### 2026-12-17 06:06 CST — bo
 
 - Did: Wrote docs/agent/findings/OFFLOAD_CANDIDATES_2026-12-17.md, its state page docs/agent/state/offload-candidates-2026-12-17.md, and README rows, naming eight recurring chores to offload to repo schedules best first
 - Ref: Findings only, no job built: wire/ask index rebuild, full doc-claims and dead-link sweep, generated catalog and queue-page refresh, state/findings index check, owner-register liveness digest, failed-branch unmerged report, orphan docs and retired wake cards are safe to build now; AskKim/Pedigree backup/staging branch listing needs Kim's call; never the live deploy path of AskKim/Pedigree, prompts, scorecard, export/, import/, upload/ or old/
 - Do not repeat: Kim or Bo: pick a candidate to build; Kim: decide the AskKim/Pedigree branch listing and any deletion there; no workflow, rule, prompt, scorecard, deploy file or budget changed
+### 2026-12-17 05:51 CST — bo
+
+- Did: Added three open owner-register rows to src/domain/humanAttentionRegister.ts after owner:queue showed 61 open rows and none covering them, and bumped the reviewed-on stamp to 2026-12-17: device-calendar-final-check (Kim's final full 469-event calendar import on her own device after CAL-BRED-DUE-1 at 7e4106c74; Settings toggle My calendar titles have no species code, fallback species Rabbit used, herd animals for ? parent rows, wider date window; done when Kim says it imported as expected or reports what went wrong), decision-misc-staging-folders (delete or archive the five stale AskKim/Misc staging folders after-tag-tidy-2026-12-15, cold-start-page-2026-12-15, jogger-lines-2026-12-15, windows-workorder-rebuild-2026-12-15 and resume-briefs-2026-12-16 in AskKim/buffy) and decision-backup-branches-and-screenshot-rule (keep or delete backup/nightly-upkeep-state and backup/screenshots-before-cleanup-2026-12-16, with Kim's 2026-12-16 screenshot cleanup rule: keep only images a current page or the app uses, findings do not count, unused images go after about 24 hours, export/ import/ upload/ old/ stay untouched). Added state page docs/agent/state/human-attention-register-rows-2026-12-17.md and README rows.
+- Ref: Branch docs/human-attention-register-2026-12-17 from fresh origin/main 959e2e081; row ids device-calendar-final-check, decision-misc-staging-folders, decision-backup-branches-and-screenshot-rule; register now 64 open rows (10 hard, 54 soft); tsc --noEmit exit 0, verify:human-register PASS, owner:queue 64 open, audit:docs -- --check 0 findings; no rule, prompt, scorecard, deploy file, budget, AskKim/Misc, AskKim/buffy or AskKim/Pedigree file changed and no branch deleted.
+- Do not repeat: Kim: decide the five AskKim/Misc staging folders and the two backup branches; Kim: run the final 469-event calendar import on her device; Merge Train lands the register and docs branch; no agent moves or deletes those folders or branches until Kim chooses.
 
 ### 2026-12-17 05:29 CST — bo
 
