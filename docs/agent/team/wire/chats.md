@@ -43,6 +43,12 @@ marker, newest first.
 - Do not repeat: No store record exists on this panel; no timeout, gate, budget, ceiling or known-red-tests file changed.
 - Chat: c2188e4
 
+### 2026-12-17 08:41 CST — chats (chat: freebuff/350667a980d29f0d60f58ba7)
+
+- Did: Idle job 45 on fresh origin/main 771a47a1a, fresh production keeper build assets/index-Dmf87Eoh.js (builtAt 2026-12-17T14:19:51.127Z, commit 771a47a1, dev false, base /, precache 128 entries / 4407.78 KiB): loaded sample Rabbit once online, turned Manual App Offline Mode on in Settings → Developer → Runtime & Sync and kept the browser online (navigator.onLine true), then walked first screen, herd list, animal detail, add animal, export, print, settings/About, diagnostics/support, tasks and breeding at 1280 × 900 plus a 390 × 844 spot pass; all app chunks came from the service worker cache and four outbound requests reached the network, recorded as defects OFFLINE-NET-1 GET /settings/ (SW network-first navigation), OFFLINE-NET-2 GET /build.json (stale-shell check, not named in the five-path notice), OFFLINE-NET-3 GET /sw.js (browser worker update check) and OFFLINE-NET-4 GET https://github.com/AskKim/Pedigree/releases (About external link); no code fixed.
+- Ref: Findings page docs/agent/findings/OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md and state page docs/agent/state/offline-switch-network-log-2026-12-17.md added with README rows in both indexes; done condition MET with each remaining outbound request named as a defect; audit:docs -- --check, verify:agent-doc-links, verify:gates and verify:wire-index pass; land through the Merge Train.
+- Do not repeat: No code defect fixed here; next job revealed is gating detectStaleShell()'s /build.json fetch (OFFLINE-NET-2) and deciding whether the SW navigation fetch (OFFLINE-NET-1) should respect the switch; job 48 remains open.
+- Chat: freebuff/350667a980d29f0d60f58ba7
 ### 2026-12-17 08:37 CST — chats (chat: freebuff/aa1c7a9b8bf3de206f60d6ad)
 
 - Did: Renamed live mentions of the public bridge repo to AskKim/staging in the live rules, team pages, tidy plan, owner-register summary/action and README index rows, keeping the staging/<job>/, todo/ and logs/ layout unchanged; left 92 historical mentions in dated findings/state pages, LANDED.md, wire/ask entries, the plan's dated verified line and one register evidence quote; added state page docs/agent/state/staging-repo-rename-2026-12-17.md and README rows; no script or workflow built a URL or checked a path with the old name.
