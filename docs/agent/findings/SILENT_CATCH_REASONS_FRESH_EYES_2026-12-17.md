@@ -28,6 +28,21 @@ docs only.
 | 69, 84 | Lists `src/components/ImportExportHubScreen.tsx` with 11 silent catches and pairs `WipedStorageRecoveryModal.tsx` with `DiagnosticsAndSupportPanel.tsx` for 10. | `ImportExportHubScreen.tsx` and `DiagnosticsAndSupportPanel.tsx` have 0 `catch` clauses now; the latter's header says it is a composition shell whose nine cards live in `src/components/diagnostics/`. `WipedStorageRecoveryModal.tsx` has 5 silent catches, all commented. The moved diagnostics catches are in `src/components/diagnostics/DiagnosticsCacheRecoveryCard.tsx` (2 silent, both commented). | Delete the `ImportExportHubScreen.tsx` row; replace the combined row with `WipedStorageRecoveryModal.tsx` 5 (comment-only), and add `DiagnosticsCacheRecoveryCard.tsx` 2 (comment-only) if the diagnostics card is kept in the table. |
 | 71 | "The three behaviour-changing arms report ([§2], row 8)." | `src/engine/bridge/platformBridge.ts` has 18 `this.logDiagnostic(...)` calls and 10 silent catches (all commented capability/cleanup arms); it already had 18 `this.logDiagnostic` calls at the page's initial commit `21f3cad06`. | "The behaviour-changing arms report ([§2], row 8). The rest are capability checks." |
 
+### Fix status — 2026-12-17
+
+All seven breaks were still present on fresh `origin/main` `2a2e7e459` when the fix started; none was
+moot. Each was fixed in the source page in commit `207173704` (`20717370475f75b436e349d69f897ff9e8a4efcd`).
+
+| Break | Lines in the read | Status | Evidence |
+| --- | --- | --- | --- |
+| 1 | 1, 11-15 | Fixed | Title now `2026-12-01 audit, continued`; scope records `2026-12-01 audit (recorded here on 2026-12-02)`, matching creation commit `21f3cad06` on 2026-12-02. |
+| 2 | 29-30 | Fixed | Link now points to `[§5](#5-the-ratchet-that-holds-this-file-to-its-own-rule)`. |
+| 3 | 30-31, 115-120 | Fixed | Right before editing, `npm run verify:silent-catches` printed `679 silent catch(es); 3 uncommented across 1 file(s), within the recorded baseline`; the per-file scan found 679 silent catches across 177 files, 3 uncommented in `src/App.tsx`. The baseline JSON says `measuredOn: 2026-12-05` and records only `src/App.tsx: 3`. |
+| 4 | 40, 56 | Fixed | Row 3 path is `crashLogStore` re-exported by `crashLogger.ts`; §3 now has `src/storage/crashLogStore.ts` 20 and `src/storage/crashLogger.ts` 1 (heartbeat read, commented). |
+| 5 | 52-85 | Fixed | Re-counted against fresh main right before editing; all rows match the current scan, and the table rows total 320. |
+| 6 | 69, 84 | Fixed | Removed `ImportExportHubScreen.tsx` (0 catches; 0 silent); replaced the combined row with `WipedStorageRecoveryModal.tsx` 5 (all commented) and added `DiagnosticsCacheRecoveryCard.tsx` 2 (all commented). |
+| 7 | 71 | Fixed | Removed "three"; `platformBridge.ts` has 18 `this.logDiagnostic(...)` calls and 10 silent catches, all commented. |
+
 ### What matched
 
 - Shape and references: both PART 1 and PART 2 exist, 120 lines (100 non-blank), 11,321 B; the
