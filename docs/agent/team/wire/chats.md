@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 11:28 CST — chats (chat: freebuff/566d6cabc49f794966366507)
+
+- Did: Gated OFFLINE-NET-3 app-initiated service-worker update check: src/storage/pwaUpdateManager.ts now calls startServiceWorker() from initPwaUpdater() only when getEffectiveOnlineStatus() is true, keeps registerSWImpl deferred while the switch is on, and starts it from checkForPwaUpdateNow() once the switch turns off so registration.update() still runs; shared hardReload() and one local fetchImpl offset the 69 B added to the keeper (base `/`) boot closure (keeper boot 1,242,104 B = 1213 KiB, 8 B under the keeper (base `/`) ceiling; dev preview (base `/A3-5/`) boot 1216 KiB of 1217 KiB); red-first test failed before the change (register called once with immediate:true while switch on) and passes 3/3 after, with five existing PWA suites 41/41; browser check on production keeper build in cloud Chrome 158 showed 0 app register/update calls with switch on, normal register+update and two GET /sw.js checks with switch off, manual registration.update() also fetched /sw.js, and one residual browser-driven GET /sw.js on navigation while switch on remains as the named limit (cannot stop without unregistering the worker).
+- Ref: Defect OFFLINE-NET-3 rows updated with outcome and limit in docs/agent/findings/OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md; state page docs/agent/state/fix-offline-net-3-2026-12-17.md added with README rows in docs/README.md and docs/agent/README.md; KNOWLEDGE_BASE.md regenerated; OFFLINE-NET-1 stays open, OFFLINE-NET-2 fixed, OFFLINE-NET-4 not a fault; land fix/offline-net-3-2026-12-17 through the Merge Train.
+- Do not repeat: No new dependency, abstraction or screen; no service worker, notice copy, main.tsx/App.tsx/index.html, prompt, scorecard, deploy file, budget, ceiling, verify:* threshold, AskKim/Pedigree, export/, import/, upload/ or old/ file touched; no change to offline caching or the switch-off update path; browser navigation/background SW update check remains browser behaviour.
+- Chat: freebuff/566d6cabc49f794966366507
+
 ### 2026-12-17 10:55 CST — chats (chat: freebuff/24db9b3ea414a71948ef85)
 
 - Did: Built Admin -> Installer builds: the newest successful Android APK and Windows installer runs on main from the public GitHub API for AskKim/A3-5, with plain Fresh/Stale reasons (main moved, artifact expired or missing), a newer in-progress line, exact run Artifacts and workflow links, 31 focused tests, and a 390/1280 browser look; verify:gates, build, chunks, hidden-omission and bundle-budget PASS.
