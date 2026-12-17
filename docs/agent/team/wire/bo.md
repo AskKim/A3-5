@@ -172,6 +172,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Commit cc882c356 on branch freebuff/9eb727c7a820cf558ed67fcd based on origin/main c2f32db0c; no prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree file changed.
 - Do not repeat: No assertion, budget or ceiling was weakened; the late vault/cold-store refresh must not set state after unmount.
 
+### 2026-12-16 08:44 CST — bo
+
+- Did: Added two shared rules to docs/agent/rules/WORKING_TOGETHER.md — push your branch to origin before a turn ends, and a turn's own summary is not proof — and fixed docs/agent/MEMORY_JOGGER.md so it names npm run rules:load with the fallback npx tsx scripts/agent-rules.ts --load when the first fails on a fresh sandbox with no rules receipt; both commands checked on a fresh tree without node_modules (npm run rules:load exit 127, npx tsx exit 0); the daily model limit and reset time are left for a separate job.
+- Ref: Branch docs/rules-from-casey-2026-12-16 from fresh origin/main c2f32db0c; docs only; no code, test, prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree changed; checks verify:agent-doc-links, verify:agent-config, audit:docs -- --check, verify:gates, wire:index, verify:wire-index, knowledge:write and verify:knowledge-base.
+- Do not repeat: No matching rule existed in WORKING_TOGETHER.md or nearby except AGENTS.md §8 (an unpushed branch is not a landing), which rule 8 points to and does not duplicate; no state page is required for this doc job; daily model limit and reset time are left open for a separate job.
+
 ### 2026-12-16 08:40 CST — bo
 
 - Did: Pointed A3-5 docs to AskKim/buffy for living, non-load-bearing docs and ideas, kept AskKim/Misc staging/<job>/ for files waiting to land, and asked Bea and Casey on the ask line (Bea: which file is her page of Kim's prose explaining upcoming modules, and what keeps it in awareness).
