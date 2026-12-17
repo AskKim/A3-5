@@ -30,6 +30,7 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { buildNodeCliCommand } from './lib/processCommand';
 import { getPhotoCacheBudgetForTier } from '../src/hooks/workspaceStore/photoCacheBudget';
 import {
   GENERIC_TIER_STORAGE_POLICIES,
@@ -264,13 +265,22 @@ if (promotionGuards !== 3) {
 //    tier. A substring in the adapter would still pass after a wrong budget, a cap applied to the
 //    wrong snapshot, or a bypassed path, so the gate runs the behaviour instead of matching text.
 const adapterSuite = 'src/storage/__tests__/snapshotPreviewCapAdapter.test.ts';
-const suiteRun = spawnSync(
-  path.join(process.cwd(), 'node_modules', '.bin', 'vitest'),
-  ['run', adapterSuite, '--reporter=dot'],
-  { cwd: process.cwd(), encoding: 'utf8', timeout: 240_000 }
-);
+const vitest = buildNodeCliCommand(process.cwd(), 'vitest', 'vitest', [
+  'run',
+  adapterSuite,
+  '--reporter=dot',
+]);
+const suiteRun = spawnSync(vitest.command, vitest.args, {
+  cwd: process.cwd(),
+  encoding: 'utf8',
+  timeout: 240_000,
+});
 if (suiteRun.error || suiteRun.status !== 0) {
-  const detail = `${suiteRun.stderr ?? ''}\n${suiteRun.stdout ?? ''}`
+  const detail = [
+    suiteRun.error ? `spawn error: ${suiteRun.error.message}` : '',
+    `${suiteRun.stderr ?? ''}\n${suiteRun.stdout ?? ''}`,
+  ]
+    .join('\n')
     .trim()
     .split('\n')
     .slice(-10)

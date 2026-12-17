@@ -20,6 +20,7 @@ const pdfExporter = vi.hoisted(() => ({
   buildPedigreePdfBytes: vi.fn(() => new Uint8Array([1, 2, 3])),
   buildBlankPedigreePdfBytes: vi.fn(() => new Uint8Array([4, 5, 6])),
   buildPetBirthCertificatePdfBytes: vi.fn(() => new Uint8Array([7, 8, 9])),
+  buildBreedingCertificatePdfBytes: vi.fn(() => new Uint8Array([10, 11, 12])),
   // The printability scan is asked before every build; an empty answer means "print it" (default).
   collectPedigreePrintIssues: vi.fn((): unknown[] => []),
   collectCertificatePrintIssues: vi.fn((): unknown[] => []),
@@ -30,6 +31,7 @@ vi.mock('../../domain/pdfExporter', () => pdfExporter);
 
 import {
   buildAndDownloadBlankPedigreePdf,
+  buildAndDownloadCertificatePdf,
   buildAndDownloadPedigreePdf,
   buildAndDownloadPetBirthCertificatePdf,
 } from '../pedigreePdfActions';
@@ -176,6 +178,80 @@ describe('buildAndDownloadBlankPedigreePdf', () => {
   });
 });
 
+describe('buildAndDownloadCertificatePdf', () => {
+  const sire = makeAnimal('cert-sire', { name: 'Clover' });
+  const dam = makeAnimal('cert-dam', { name: 'Hazel', sex: 'Female' });
+  const breeding = {
+    id: 'breeding-1',
+    sireId: sire.id,
+    damId: dam.id,
+    bredDateIso: '2026-01-01',
+    notes: 'Noted from the breeding card.',
+  } as Parameters<typeof buildAndDownloadCertificatePdf>[0]['breeding'];
+  const base = {
+    breeding,
+    sire,
+    dam,
+    speciesProfile: makeSpeciesProfile('Rabbit'),
+    settings: makeSettings({ breederLogoDataUrl: SETTINGS_LOGO }),
+    pdfFilename: 'breeding-certificate.pdf',
+  };
+
+  it('scans the option service notes first, then the breeding notes, and writes nothing when refused', async () => {
+    pdfExporter.collectCertificatePrintIssues.mockReturnValueOnce([
+      { field: 'Notes', value: 'ok', characters: ['x'], kind: 'unsupported' },
+    ]);
+
+    await buildAndDownloadCertificatePdf({ ...base, options: { serviceNotes: 'Shown on card.' } });
+
+    expect(pdfExporter.collectCertificatePrintIssues).toHaveBeenCalledWith(
+      expect.objectContaining({ serviceNotes: 'Shown on card.' })
+    );
+    expect(webPdf.buildAndDownloadPdfDocument).not.toHaveBeenCalled();
+
+    pdfExporter.collectCertificatePrintIssues.mockReturnValueOnce([
+      { field: 'Notes', value: 'ok', characters: ['x'], kind: 'unsupported' },
+    ]);
+    await buildAndDownloadCertificatePdf(base);
+    expect(pdfExporter.collectCertificatePrintIssues).toHaveBeenLastCalledWith(
+      expect.objectContaining({ serviceNotes: 'Noted from the breeding card.' })
+    );
+    expect(webPdf.buildAndDownloadPdfDocument).not.toHaveBeenCalled();
+  });
+
+  it('rasterises the explicit option logo over the settings logo at 360', async () => {
+    await buildAndDownloadCertificatePdf({ ...base, options: { breederLogoDataUrl: OPTION_LOGO } });
+
+    expect(webPdf.rasterDataUrlToPdfJpeg).toHaveBeenCalledTimes(1);
+    expect(webPdf.rasterDataUrlToPdfJpeg).toHaveBeenCalledWith(OPTION_LOGO, 360);
+    expect(webPdf.buildAndDownloadPdfDocument).toHaveBeenCalledWith(
+      'breeding-certificate.pdf',
+      expect.objectContaining({
+        breeding,
+        breederLogoJpeg: { bytes: 'jpeg', width: 1, height: 1 },
+      }),
+      pdfExporter.buildBreedingCertificatePdfBytes
+    );
+  });
+
+  it('uses the settings logo by default and skips it when the logo is hidden or empty', async () => {
+    await buildAndDownloadCertificatePdf(base);
+    expect(webPdf.rasterDataUrlToPdfJpeg).toHaveBeenCalledWith(SETTINGS_LOGO, 360);
+
+    vi.mocked(webPdf.rasterDataUrlToPdfJpeg).mockClear();
+    await buildAndDownloadCertificatePdf({ ...base, options: { showBreederLogo: false } });
+    expect(webPdf.rasterDataUrlToPdfJpeg).not.toHaveBeenCalled();
+    expect(webPdf.buildAndDownloadPdfDocument).toHaveBeenLastCalledWith(
+      'breeding-certificate.pdf',
+      expect.objectContaining({ breederLogoJpeg: undefined }),
+      pdfExporter.buildBreedingCertificatePdfBytes
+    );
+
+    await buildAndDownloadCertificatePdf({ ...base, options: { breederLogoDataUrl: '' } });
+    expect(webPdf.rasterDataUrlToPdfJpeg).not.toHaveBeenCalled();
+  });
+});
+
 describe('buildAndDownloadPetBirthCertificatePdf', () => {
   const kit = makeAnimal('bc-kit', { name: 'Willow', sireId: 'bc-sire', damId: 'bc-dam' });
   const sire = makeAnimal('bc-sire', { name: 'Clover' });
@@ -218,5 +294,31 @@ describe('buildAndDownloadPetBirthCertificatePdf', () => {
 
     expect(webPdf.rasterDataUrlToPdfJpeg).not.toHaveBeenCalled();
     expect(webPdf.buildAndDownloadPdfDocument).not.toHaveBeenCalled();
+  });
+
+  it('sends no parents when the animal has neither id and uses the buyer name as companion', async () => {
+    const orphan = makeAnimal('bc-orphan', { name: 'Pip', buyerName: 'Ada Lane' });
+
+    await buildAndDownloadPetBirthCertificatePdf({
+      ...base,
+      animal: orphan,
+      allAnimals: [orphan, ...base.allAnimals],
+    });
+
+    expect(pdfExporter.collectPetBirthCertificatePrintIssues).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sire: undefined,
+        dam: undefined,
+        companionFamilyName: 'Ada Lane',
+      })
+    );
+    expect(webPdf.rasterDataUrlToPdfJpeg).not.toHaveBeenCalled();
+    expect(webPdf.buildAndDownloadPdfDocument).toHaveBeenCalledWith(
+      'birth-certificate-willow.pdf',
+      expect.objectContaining({
+        options: expect.objectContaining({ portraitJpeg: undefined }),
+      }),
+      pdfExporter.buildPetBirthCertificatePdfBytes
+    );
   });
 });

@@ -113,6 +113,11 @@ export function isDesktopTauriShell(
 /**
  * Subscribes to the host's back-press event when the Tauri event API is exposed
  * (`withGlobalTauri: true`). Returns undefined in a browser or Electron.
+ *
+ * `withGlobalTauri` stays on for this one hook: the tray Back item reaches the app only through
+ * `window.__TAURI__.event.listen`. Moving it to `__TAURI_INTERNALS__` would add about 650 B to
+ * the boot chunk, and the boot closure is at its fixed ceiling; the CSP now limits which scripts
+ * can run in the window.
  */
 function subscribeTauriBackPress(
   host: DesktopHostLike,
@@ -235,37 +240,48 @@ export function createDesktopBridgeDelegates(
     exportBinary: invokeFn
       ? async (options) => {
           const bytes = toUint8Array(options.bytes);
-          const result = await invokeFn<boolean | { ok?: boolean; error?: string }>(
-            'bridge_export_binary',
-            {
-              filename: options.filename,
-              mimeType: options.mimeType,
-              mode: options.mode,
-              base64Data: bytesToBase64Pure(bytes),
-              byteLength: bytes.byteLength,
-            }
-          );
+          const result = await invokeFn<
+            boolean | { ok?: boolean; status?: string; error?: string }
+          >('bridge_export_binary', {
+            filename: options.filename,
+            mimeType: options.mimeType,
+            mode: options.mode,
+            base64Data: bytesToBase64Pure(bytes),
+            byteLength: bytes.byteLength,
+          });
           if (typeof result === 'boolean') {
             return result
               ? { ok: true, handledBy: 'native-desktop' }
               : { ok: false, handledBy: 'error', error: 'Tauri export returned false' };
           }
+          // Cancel is a quiet no-op: the keeper closed the Save dialog, so there is no error and
+          // no failed-save message. The browser shows nothing on cancel either.
+          if (result?.status === 'canceled') {
+            return { ok: true, handledBy: 'native-desktop', canceled: true };
+          }
+          const ok = result?.ok !== false;
           return {
-            ok: Boolean(result?.ok ?? true),
-            handledBy: result?.ok === false ? 'error' : 'native-desktop',
+            ok,
+            handledBy: ok ? 'native-desktop' : 'error',
             ...(result?.error ? { error: result.error } : {}),
           };
         }
       : undefined,
     printDocument: invokeFn
-      ? async (options) =>
-          Boolean(
-            await invokeFn<boolean>('bridge_print_document', {
+      ? async (options) => {
+          const result = await invokeFn<boolean | { ok?: boolean; status?: string; error?: string }>(
+            'bridge_print_document',
+            {
               title: options.title,
               htmlContent: options.htmlContent,
               orientation: options.orientation,
-            })
-          )
+            }
+          );
+          // The shell returns `{ ok, status }`: true means the print window opened and asked
+          // WebView2 to print, not that the keeper pressed Print. An older boolean still maps.
+          if (typeof result === 'boolean') return result;
+          return Boolean(result?.ok);
+        }
       : undefined,
     invokeStorageBridge: invokeFn
       ? async (operation) => {

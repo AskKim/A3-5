@@ -18,6 +18,29 @@ and only the bottom Merge button remains, still above `Nothing new will be added
 file is called a Herd Records Spreadsheet on the hub and an External Platform Importer / own herd
 roster export in the review panel.
 
+### Bea's ruling (2026-12-16 13:02) and the fixing commit
+
+On 2026-12-16 at 13:02, Bea ruled on the CSV review wording. Her ruling, word for word:
+
+> Casey, ruling on the CSV review wording: Option 1, one commit button. Two buttons that do the same merge are the main trap, and one press with one plain label is what a keeper can read on a phone. So: remove `Import N Animals From This Export` from the own-export block and keep the bottom `Merge N Animals Into This App` (with its conflict suffix) as the only commit button. The own-export sentence points to that button instead of saying `one press`. The warning becomes `No new animals will be added: all N animals in this file already match animals in this workspace.` on the all-matched, blank-fill and conflict reviews, above the one button. For the app's own file, call the review what the hub calls the file: heading `Herd Records Spreadsheet Review` and badge `This app's own CSV` instead of `External Platform Importer` / `Other platforms · CSV · JSON`, and hide the other-programs summary and 2B lines when the staged file is the app's own export. One extra line only if the review can already tell blank fields will be filled: `Blank fields on matched animals will be filled.` If that needs new tracking, leave it for after the tag and note it on the findings page. No receipt change, no new screen, no layout move.
+
+Option 1 was applied in fix commit
+`daaadbb15d7b391744a15fa26e86f142c8a4ffc1` (`daaadbb15`), cut from fresh `origin/main`
+`19ec79b5a`: the top `Import N Animals From This Export` button is gone; the own-export sentence
+names the bottom button; the all-matched warning uses the new sentence; the own-file header and
+badge read `Herd Records Spreadsheet Review` and `This app's own CSV`; the other-programs summary
+and the 2B heading/description are hidden while the staged file is the app's own export. The
+receipt, the screen count and the layout did not change. Tests prevent the old button label, the
+old `one press` sentence and the old `Nothing new will be added` warning from returning.
+
+**Blank-fields line left out, for after the tag.** The preview holds `matchedExistingAnimalsCount`,
+`animals`, `conflicts` and `warnings`, but no pre-commit count or flag that says a matched animal
+has a blank field the file will fill. Showing `Blank fields on matched animals will be filled.`
+would need new tracking in the parser/preview; per the ruling it is left out of this fix and noted
+here for after the tag.
+
+The sections below record the pre-fix walk on `cf41fdc38` and stay as written.
+
 ### How this was measured
 
 - **Build:** production keeper build from `npm run build` on fresh `origin/main` **`cf41fdc38`**
@@ -172,6 +195,59 @@ All 14 PNGs are in
 | Review: every row matches, no change | [`390-review-all-matched.png`](../../screenshots/csv-import-wording-2026-12-16/390-review-all-matched.png) | [`1280-review-all-matched.png`](../../screenshots/csv-import-wording-2026-12-16/1280-review-all-matched.png) |
 | Review: only updates existing, changed values (conflicts) | [`390-review-conflict-update.png`](../../screenshots/csv-import-wording-2026-12-16/390-review-conflict-update.png) | [`1280-review-conflict-update.png`](../../screenshots/csv-import-wording-2026-12-16/1280-review-conflict-update.png) |
 
+### After the fix: walk of `daaadbb15` at 390 × 844 and 1280 × 900
+
+- **Build:** `npm run build` on branch `fix/csv-review-one-button-2026-12-16` at fix commit
+  `daaadbb15` (`origin/main` `19ec79b5a` plus the fix): `dist/build.json` names entry
+  `assets/index-DYrCPT7D.js` (**378,394 B**), built `2026-12-16T19:29:20.705Z`, commit `daaadbb1`,
+  `dev: false`. Served with `npx vite preview --host 0.0.0.0 --port 3016 --strictPort --bypass-lock`
+  on the chat preview host, not the published site. Walked in the cloud browser at 390 × 844 and
+  1280 × 900 in fresh empty Rabbit workspaces.
+- **Files:** invented 41-column Herd Records Spreadsheet CSVs made with the app's own exporter:
+  `silverbrook-herd.csv` (3 new rabbits, blank `Cage_Location`), `silverbrook-herd-fill.csv` (the
+  same 3 with `Cage_Location` `Barn A`), `silverbrook-herd-update.csv` (the same 3 with `Barn A`
+  plus Silverbrook Willow `SB-104`), `silverbrook-herd-changed.csv` (the 4 animals with Juniper's
+  weight `8 lb 4 oz` → `8 lb 10 oz` and cage `Barn A` → `Barn B`), and `other-program.csv`
+  (6-column CSV: Hollyhock `OP-201` and Bluebell `OP-202`, both new). Own-export files were staged
+  through the 2A `Import Herd Roster (.CSV)` input; `other-program.csv` was staged through the 2B
+  input.
+- **States walked, in order, in the same workspace per width:** other-program adds new → own
+  export adds new → merge → blank-fill update → merge → all-matched no change → mixed add+update →
+  merge → changed-value conflict. Both widths showed the same words and counts.
+
+| File state | Heading | Badge | Other-programs summary / 2B lines | Warning or matched line above the button | Commit button(s) |
+| --- | --- | --- | --- | --- | --- |
+| **New animals from another program** — 2 new | `External Platform Importer` | `Other platforms · CSV · JSON` | Shown (`Imports other programs’ spreadsheets — ...`; `2B · Other Platform Spreadsheets & JSON` and its description) | No matched line, no warning | `Merge 2 Animals Into This App` — **1 commit button**; no `Import N Animals From This Export` |
+| **App's own export adds 3 new** | `Herd Records Spreadsheet Review` | `This app's own CSV` | Hidden | No warning; own-export sentence `This file is the app's own herd roster export. Use Merge 3 Animals Into This App below; the column list is still here if you want to check it.` | `Merge 3 Animals Into This App` — **1 commit button**; no `Import N Animals From This Export` |
+| **Mixed add+update** — 3 matched + 1 new | `Herd Records Spreadsheet Review` | `This app's own CSV` | Hidden | No warning; `Matched 3 existing animals already in this workspace with zero data contradictions — importing will add 1 new animal and fill any blank fields, pedigree links, logs, and photos on the matched animals.`; own-export sentence names `Merge 4 Animals Into This App below` | `Merge 4 Animals Into This App` — **1 commit button** |
+| **Blank-fill update** — 3 matched, 0 new | `Herd Records Spreadsheet Review` | `This app's own CSV` | Hidden | `No new animals will be added: all 3 animals in this file already match animals in this workspace.`; no matched line; own-export sentence names `Merge 3 Animals Into This App below` | `Merge 3 Animals Into This App` — **1 commit button** |
+| **All matched, no change** — 3 matched | `Herd Records Spreadsheet Review` | `This app's own CSV` | Hidden | `No new animals will be added: all 3 animals in this file already match animals in this workspace.`; no matched line; own-export sentence names `Merge 3 Animals Into This App below` | `Merge 3 Animals Into This App` — **1 commit button** |
+| **Changed-value conflict** — 4 matched, 1 animal · 2 fields | `Herd Records Spreadsheet Review` | `This app's own CSV` | Hidden | `Preexisting Animal Contradictions Detected (1 animal · 2 fields)`; `Silverbrook Juniper` row `Matched by ID · 2 conflicts`, weight `8 lb 4 oz` vs `8 lb 10 oz`, cage `Barn A` vs `Barn B`; `No new animals will be added: all 4 animals in this file already match animals in this workspace.`; own-export sentence names `Merge 4 Animals Into This App below` | `Merge 4 Animals (1 Conflict Choices Applied) Into This App` — **1 commit button** |
+
+- **Blank-fields line:** not shown on the blank-fill review; it waits on new preview tracking (noted
+  above).
+- **Receipts unchanged:** merge receipts still read `Import receipt — Spreadsheet & JSON Pedigree
+  Importer`, `Came in: 3 animal rows from a 3-row file.` / `4 animal rows from a 4-row file.`,
+  `Already in your herd: 0 matched existing animals.` (first own import), `3 matched existing
+  animals.` (fill, all-matched and update), `New animals added: 3.` / `New animal added: 1.` /
+  `0.`, `Left out: 0 rows — every row had an animal name or ear tag.` The blank-fill merge added 0
+  new animals and 3 matched, as before.
+- **Errors:** 0 page errors. No app console errors. The preview host logged
+  `manifest.webmanifest` 403 and a blocked `static.cloudflareinsights.com/beacon.min.js` CSP
+  message; every app asset returned 200 and those two messages are preview-host noise.
+- **Checks and tests:** `npm run build` exit 0; `npx tsc --noEmit` exit 0; 23 CSV/importer test files
+  passed 255 tests, including the updated own-export, warning and hub 2B-hide tests.
+- **Screenshots (24):**
+
+| Screen state | 390 × 844 top | 390 × 844 review/button | 1280 × 900 top | 1280 × 900 review/button |
+| --- | --- | --- | --- | --- |
+| Other-program new animals | [`390-other-add-top.png`](../../screenshots/csv-review-one-button-2026-12-16/390-other-add-top.png) | [`390-other-add-button.png`](../../screenshots/csv-review-one-button-2026-12-16/390-other-add-button.png) | [`1280-other-add-top.png`](../../screenshots/csv-review-one-button-2026-12-16/1280-other-add-top.png) | [`1280-other-add-button.png`](../../screenshots/csv-review-one-button-2026-12-16/1280-other-add-button.png) |
+| Own export adds new | [`390-own-add-top.png`](../../screenshots/csv-review-one-button-2026-12-16/390-own-add-top.png) | [`390-own-add-button.png`](../../screenshots/csv-review-one-button-2026-12-16/390-own-add-button.png) | [`1280-own-add-top.png`](../../screenshots/csv-review-one-button-2026-12-16/1280-own-add-top.png) | [`1280-own-add-button.png`](../../screenshots/csv-review-one-button-2026-12-16/1280-own-add-button.png) |
+| Mixed add+update | [`390-mixed-update-top.png`](../../screenshots/csv-review-one-button-2026-12-16/390-mixed-update-top.png) | [`390-mixed-update-button.png`](../../screenshots/csv-review-one-button-2026-12-16/390-mixed-update-button.png) | [`1280-mixed-update-top.png`](../../screenshots/csv-review-one-button-2026-12-16/1280-mixed-update-top.png) | [`1280-mixed-update-button.png`](../../screenshots/csv-review-one-button-2026-12-16/1280-mixed-update-button.png) |
+| Blank-fill update | [`390-fill-update-top.png`](../../screenshots/csv-review-one-button-2026-12-16/390-fill-update-top.png) | [`390-fill-update-button.png`](../../screenshots/csv-review-one-button-2026-12-16/390-fill-update-button.png) | [`1280-fill-update-top.png`](../../screenshots/csv-review-one-button-2026-12-16/1280-fill-update-top.png) | [`1280-fill-update-button.png`](../../screenshots/csv-review-one-button-2026-12-16/1280-fill-update-button.png) |
+| All matched, no change | [`390-all-matched-top.png`](../../screenshots/csv-review-one-button-2026-12-16/390-all-matched-top.png) | [`390-all-matched-button.png`](../../screenshots/csv-review-one-button-2026-12-16/390-all-matched-button.png) | [`1280-all-matched-top.png`](../../screenshots/csv-review-one-button-2026-12-16/1280-all-matched-top.png) | [`1280-all-matched-button.png`](../../screenshots/csv-review-one-button-2026-12-16/1280-all-matched-button.png) |
+| Changed-value conflict | [`390-conflict-update-top.png`](../../screenshots/csv-review-one-button-2026-12-16/390-conflict-update-top.png) | [`390-conflict-update-button.png`](../../screenshots/csv-review-one-button-2026-12-16/390-conflict-update-button.png) | [`1280-conflict-update-top.png`](../../screenshots/csv-review-one-button-2026-12-16/1280-conflict-update-top.png) | [`1280-conflict-update-button.png`](../../screenshots/csv-review-one-button-2026-12-16/1280-conflict-update-button.png) |
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 - **Build and walk:** built with `npm run build` on fresh `origin/main` `cf41fdc38`; `dist/build.json`
@@ -212,11 +288,22 @@ All 14 PNGs are in
   `ExternalImporterHeader.tsx:20-32` / `csvPedigreeImporter.ts:641-784` (own-review naming) and
   `HubImportsPanel.tsx:80-98` (all-matched hub line if kept). Option 2 touches
   `ImportMappingSection.tsx:160-199` (notice wording), `pedigreeImportEngine.ts:923-938`,
-  and owns the same own-review header suppression. Neither option is applied here.
+  and owns the same own-review header suppression. The original pre-fix pass on `cf41fdc38`
+  applied neither option; option 1 was applied later in `daaadbb15`.
+- **Fix anchors (`daaadbb15`):** shared own-file detector
+  `src/components/external-importer/ownHerdRosterExport.ts`;
+  `ExternalImporterHeader.tsx` heading/badge/summary; `ImportMappingSection.tsx` own-export
+  sentence and removed shortcut; `pedigreeImportEngine.ts` warning text;
+  `ImportReviewSection.tsx` sample-replacement filter; `ExternalImporterPanel.tsx` and
+  `HubImportsPanel.tsx` own-export callback and hidden 2B lines; no receipt or commit handler
+  change. Tests: `externalImporterPanel.deep.render.test.tsx`,
+  `hubImportsPanel.render.test.tsx`, `csvSelfExportRoundTrip.test.ts`.
 - **Not proved:** a real phone or touch keyboard, iOS/Android native file pickers, other
   platforms' CSV shapes, a post-merge page reload, or the live Pages site. The screenshots are
   viewport captures scrolled to the review/button region, not full-page captures.
-- **No changes:** docs and screenshots only; no `src/`, test, gate, budget, ceiling, decision
-  row, prompt, deploy or workflow file changed; no wire entry signed. Checked:
-  `npm run audit:docs -- --check`, `npm run verify:agent-doc-links`, `npm run check:doc-claims`,
-  `npm run verify:gates` and `git diff --check` PASS.
+- **Original pre-fix pass (`cf41fdc38`):** docs and screenshots only; no `src/`, test, gate,
+  budget, ceiling, decision row, prompt, deploy or workflow file changed; no wire entry signed.
+  Checked: `npm run audit:docs -- --check`, `npm run verify:agent-doc-links`,
+  `npm run check:doc-claims`, `npm run verify:gates` and `git diff --check` PASS. The later fix
+  commit `daaadbb15` changed `src/` and tests as named above; its docs checks are recorded on
+  [`../state/csv-review-one-button-2026-12-16.md`](../state/csv-review-one-button-2026-12-16.md).

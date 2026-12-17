@@ -206,4 +206,30 @@ describe('a route chunk the deploy removed (IMP-618)', () => {
     await waitFor(() => expect(onApplyUpdate).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
   });
+
+  it('falls back to a plain reload when the address cannot be replaced and the worker refresh rejects', async () => {
+    const reload = vi.fn();
+    Object.defineProperty(window, 'location', {
+      value: {
+        href: 'https://askkim.github.io/A3-5/Settings/',
+        reload,
+      },
+      configurable: true,
+    });
+    window.sessionStorage.clear();
+    configureLazyRouteDefaults({
+      onRefreshPrecache: async () => {
+        throw new Error('refresh failed');
+      },
+    });
+    const loader = vi.fn(async () => {
+      throw new TypeError(MISSING_CHUNK_MESSAGE);
+    });
+
+    await expect(
+      loadWithSingleRetry(loader, 'SettingsRouteView', 'Settings', 0)
+    ).rejects.toBeInstanceOf(RouteChunkError);
+
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+  });
 });

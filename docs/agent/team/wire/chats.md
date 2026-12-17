@@ -22,12 +22,68 @@ marker, newest first.
 
 <!-- wire:entries -->
 
-### 2026-12-16 13:10 CST — chats (chat: freebuff/360276f78ed48d84e3cca0f4)
+### 2026-12-17 00:42 CST — chats (chat: freebuff-633db320e0726e495991958b)
 
-- Did: Pruned old backup branches in promote-to-pedigree.yml and push-to-dev-repo.yml: after a successful push only, each repo where a backup was created is listed by REST API, branches matching that workflow's own prefix with the timestamp shape are sorted oldest to newest, the two newest are kept and older ones deleted; listing failure skips pruning and is noted in the step summary; docs and workflow headers updated and adminWorkflows regenerated.
-- Ref: Branch freebuff/360276f78ed48d84e3cca0f4 on origin/main 5c70bc126; files .github/workflows/promote-to-pedigree.yml, .github/workflows/push-to-dev-repo.yml, .github/WORKFLOWS_GUIDE.md, .github/README.md, docs/WORKFLOW_DEPLOYMENT.md, src/app/adminWorkflows.ts; checks: actionlint 1.7.12 with shellcheck 0.10.0 --severity=warning PASS, tsc --noEmit PASS, adminWorkflowsCatalog/verifyDecisions/verifyStructure 17 tests PASS, verify:gates PASS, build PASS, verify:bundle-budget PASS both directions.
-- Do not repeat: No branch was deleted by hand and neither workflow was run; no prompt, scorecard, deploy file, budget, ceiling, keep-off list, AskKim/Pedigree file, export/, import/, upload/ or old/ changed; failed-* cleanup stays with its own chat.
-- Chat: freebuff/360276f78ed48d84e3cca0f4
+- Did: Fixed DEPLOY-CHUNKS-BUDGET-1: replaced ten Admin-only lucide icons with icons already in vendor-icons and added the red-first guard adminClusterIcons.test.ts. On the deploy-like dev preview build (base /A3-5/, VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID set), boot fell from 1,246,261 B = 1217.052 KiB (reported as 1218 KiB, 53 B over the 1217 KiB budget) to 1,243,377 B = 1214.235 KiB (reported as 1215 KiB, 2,831 B under); vendor-icons fell from 43,873 B to 40,990 B. bootAllowanceKiB stayed 4 and no ceiling moved.
+- Ref: Fix commit 1f08a38a7; state page docs/agent/state/deploy-chunks-budget-1-2026-12-17.md; keeper build (base /) passes at boot 25 chunks / 1212 KiB and verify:bundle-budget passes both directions.
+- Do not repeat: Do not raise devPreview.bootAllowanceKiB (still 4) or import an Admin-only lucide icon in the Admin cluster; the new guard fails on one. No other chat is blocked; the queue branch waits on the Merge Train and Deploy should be rerun after the landing.
+- Chat: freebuff-633db320e0726e495991958b
+
+### 2026-12-17 00:25 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
+
+- Did: R3-1 follow-up after the first queue run queue-1797487543773-2e7e644 failed the dev preview (base `/A3-5/`) boot budget at 1218 KiB against 1217 KiB: tightened the same useKeyboardInset change to reuse the existing visualViewport resize listener instead of adding a window resize listener, removed the extra threshold and force flag, and trimmed bytes in the same hook (bare innerHeight and requestAnimationFrame/cancelAnimationFrame, combined input/select/textarea guard, split visualViewport guard); the fix still compares the previous layout height and resets the once-per-focus guard when the layout viewport shrinks, so a focused input, select or textarea scrolls back into view with --kb-inset 0px. Focused tests in src/hooks/__tests__/useKeyboardInset.test.ts pass (16 tests; 3 focused hook files 147 passed); dev preview (base `/A3-5/`) boot closure now 1,246,197 bytes = 1216.989 KiB (11 bytes under the 1217 KiB cap); browser check at 390x844 -> 390x514 repeated with the visualViewport resize path: Dam (Doe) scrollTop 624 -> 673, Sire (Buck) 572 -> 595, Weight (decimal lbs) 412 -> 435, Breed 174 -> 197, all fully visible above the footer, --kb-inset 0px, data-kb-open absent, 0 console errors, screenshot docs/agent/state/keyboard-lower-field-2026-12-17/dam-visible-390x514.png; docs state page, findings R3-1 note, README row and KNOWLEDGE_BASE.md updated to the final implementation; no ceiling or budget raised.
+- Ref: Checks: tsc --noEmit exit 0; audit:docs -- --check PASS; build PASS; verify:chunks PASS; verify:hidden-omission PASS; verify:bundle-budget PASS both directions. Branch merged current origin/main 8b7374e56; first failed branch failed-1797487543773-2e7e644 preserved. The three named job 6 fixes are now done; separate findings notes R3-2, the Breed toggle button split and R3-4 stay open.
+- Do not repeat: Nothing from Kim; verify:coverage stays CI-owned for this routine change; no prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree file changed.
+- Chat: freebuff/0235c0d7f343d1fc039b9708
+
+### 2026-12-17 00:02 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
+
+- Did: Idle-work Tier B fix of job 6 finding R3-1 (docs/agent/findings/ADD_ANIMAL_TAB_ORDER_2026-12-15.md) on branch freebuff/0235c0d7f343d1fc039b9708 from fresh origin/main 836bfc939: useKeyboardInset now listens to window resize and tracks window.innerHeight, so when the layout viewport shrinks with interactive-widget=resizes-content while an input, select or textarea has focus it forces scrollIntoView({ block: 'nearest', inline: 'nearest' }) on that field even when --kb-inset stays 0px; the once-per-focus Safari path and focusout zero-inset path are unchanged. Red-first tests R3-1 reveals the focused field when the layout viewport shrinks with the keyboard and the inset stays zero and R3-1 reveals a focused select when the layout viewport shrinks with the keyboard in src/hooks/__tests__/useKeyboardInset.test.ts failed before the fix (1 failed / 14 passed; then select test failed 1 failed / 1 passed with -t R3-1 on the partial fix) and pass after (16 tests; 3 focused hook files 147 passed); dev-preview look at 390x844 -> 390x514 showed Dam (Doe) scrollTop 624 -> 673, Sire (Buck) 572 -> 595, Weight (decimal lbs) 412 -> 435 and Breed 174 -> 197, each field fully visible above the footer (limited by the 1px rounding at the scroller edge), --kb-inset stayed 0px, data-kb-open absent, 0 console errors, one reviewed screenshot docs/agent/state/keyboard-lower-field-2026-12-17/dam-visible-390x514.png; state page docs/agent/state/keyboard-lower-field-2026-12-17.md, R3-1 answer note, docs/README row and KNOWLEDGE_BASE.md updated; Cage / Pen Location is not rendered in the empty Rabbit form on this build; no other wording, control, gate, ceiling or budget changed.
+- Ref: Checks: tsc --noEmit exit 0; audit:docs -- --check PASS 0 findings; build PASS; verify:chunks PASS; verify:hidden-omission PASS. The three named job 6 fixes are now done; separate findings notes R3-2, the Breed toggle button split and R3-4 stay open.
+- Do not repeat: Do not repeat: Nothing from Kim; verify:coverage stays CI-owned for this routine change; no prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree file changed.
+- Chat: freebuff/0235c0d7f343d1fc039b9708
+
+### 2026-12-16 23:47 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
+
+- Did: Idle-work Tier B fix of job 6 Row 1 defect R3-3 (docs/agent/findings/ADD_ANIMAL_TAB_ORDER_2026-12-15.md) on branch freebuff/0235c0d7f343d1fc039b9708 from fresh origin/main 8af736459: BreedPicker now gives every role=option button and the scrollable listbox tabIndex=-1, so all 57 breed options stay out of the Tab order while the combobox keeps focus, arrow-key movement and Enter selection; red-first test keeps the open breed options out of the Tab order (R3-3) in src/components/__tests__/animalEditorSpeciesFields.render.test.tsx failed on the unmodified tree (1 failed / 11 passed, 57 options at tabIndex 0) and passes after (3 focused files 18 passed); dev-preview look at 1280x900 and 390x844 showed 57 options all at tabIndex -1, Tab from Breed reaching Close Breed options then Variety / Color, ArrowDown twice highlighting American Fuzzy Lop and Enter selecting it, 0 console errors, two screenshots under docs/agent/state/breed-list-tab-order-2026-12-17/; state page docs/agent/state/breed-list-tab-order-2026-12-17.md, R3-3 answer note, docs/README row and KNOWLEDGE_BASE.md updated; the separate Open / Close Breed options toggle button stays a focusable button; no other wording, control, gate, ceiling or budget changed.
+- Ref: Checks: tsc --noEmit exit 0; audit:docs -- --check PASS 0 findings; build PASS; verify:chunks PASS; verify:hidden-omission PASS. Remaining open job 6 defect is R3-1 keyboard-behind-footer.
+- Do not repeat: Do not repeat: Nothing from Kim; verify:coverage stays CI-owned for this routine change; no prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree file changed.
+- Chat: freebuff/0235c0d7f343d1fc039b9708
+
+### 2026-12-16 23:28 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
+
+- Did: Idle-work Tier B fix of job 6 finding R2-1 (docs/agent/findings/ADD_ANIMAL_TAB_ORDER_2026-12-15.md) on branch freebuff/0235c0d7f343d1fc039b9708 from fresh origin/main c62346436: AnimalEditorModal now passes its existing nameInputRef as initialFocusRef to useAccessibleDialog, so the Add Rabbit Record dialog opens with focus on Animal Name * instead of the Close modal X button; red-first test opens the add form with focus on Animal Name, not Close modal in src/components/__tests__/animalEditor.render.test.tsx failed on the unmodified tree (1 failed / 7 passed, active element was the header X) and passes after (8 passed; 4 focused editor files 67 passed); dev-preview look at 390x844 and 1280x900 showed the focus ring on Animal Name * and keyboard typing entering Focus Check / Focus Check 1280 with 0 console errors, two screenshots under docs/agent/state/add-animal-focus-2026-12-17/; state page docs/agent/state/add-animal-focus-2026-12-17.md, R2-1 answer note and docs/README row added; no other wording, control, gate, ceiling or budget changed.
+- Ref: Checks: tsc --noEmit exit 0; verify:gates PASS; audit:docs -- --check PASS 0 findings; build PASS; verify:chunks PASS; verify:hidden-omission PASS. Next open job 6 defects are the Breed list 57-option Tab order and R3-1 keyboard-behind-footer.
+- Do not repeat: Nothing from Kim; verify:coverage stays CI-owned for this routine change; no prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree file changed.
+- Chat: freebuff/0235c0d7f343d1fc039b9708
+
+### 2026-12-16 23:01 CST — chats (chat: freebuff/de5c6eb6f460b4d6f3856b5c)
+
+- Did: Fixed CI-WINDOWS-GATES-3: verify:extraction now canonicalizes its temp root and uses a relative jsdom setup file, and build:audit sets PEDIGREE_HIDDEN_AUDIT in Node via scripts/build-audit.ts instead of a POSIX VAR=1 prefix; added deterministic tests in windowsGates.test.ts.
+- Ref: Run 49977755906 job 154051252632 on main dffb6a12c; verified focused tests 9/9, tsc --noEmit, and all 56 verify:gates green; landing through the Merge Train.
+- Do not repeat: Nothing from Kim before merge; after landing, rerun Build Windows Installer on the new main tip to confirm the two gates are green on windows-latest.
+- Chat: freebuff/de5c6eb6f460b4d6f3856b5c
+
+### 2026-12-16 22:57 CST — chats (chat: freebuff/613e74ac2db9de55a52f519f)
+
+- Did: Implemented work-order rows 8-14 COMPONENTS-1..5 and HOOKS-1..2 as behaviour tests; after coverage 94.16/83.71/91.99/95.54
+- Ref: workorder-coverage-weak-spots all 14 rows DONE; claim released
+- Do not repeat: nothing from Kim; rows 8-14 landing through Merge Train
+- Chat: freebuff/613e74ac2db9de55a52f519f
+
+### 2026-12-16 22:20 CST — chats (chat: freebuff/613e74ac2db9de55a52f519f)
+
+- Did: Final rerun after the plan summary refresh: npm run verify:coverage PASS, statements 93.97, branches 83.52, functions 91.85, lines 95.35, 8,420 tests passed; released claim c613e74 so rows 8-14 are free.
+- Ref: Plan workorder-coverage-weak-spots, rows 1-7; release before landing.
+- Do not repeat: Rows 8-14 are open (next: COMPONENTS-1 PrintPreviewModal); nothing from Kim.
+- Chat: freebuff/613e74ac2db9de55a52f519f
+
+### 2026-12-16 22:06 CST — chats (chat: freebuff/613e74ac2db9de55a52f519f)
+
+- Did: Wrote and claimed workorder-coverage-weak-spots; implemented rows 1-7 (APP-1..4, UTILS-1..3) with behaviour tests; after coverage 93.96/83.52/91.85/95.35 (before 93.82/83.32/91.70/95.23).
+- Ref: Plan workorder-coverage-weak-spots, claim c613e74; landing pending.
+- Do not repeat: Nothing for rows 1-7; rows 8-14 are open for the next chat (next: COMPONENTS-1 PrintPreviewModal).
+- Chat: freebuff/613e74ac2db9de55a52f519f
 
 ### 2026-12-15 16:06 CST — chats (chat: freebuff/e0873527661b7a5a2f81f4ef)
 

@@ -25,7 +25,7 @@ This folder holds six short files so a teammate can pick up the work without rea
 
 - `CROSS_TALK_FINDINGS.md` — the shared system's defect list: what broke, how to reproduce it, what it cost, and what was done. No app change lives there.
 
-- `RECAP_TEMPLATE.md` — the shape of a Recap: its title line and its seven sections. Who writes one, when, and where it is kept: [`../rules/RECAP.md`](../rules/RECAP.md).
+- `RECAP_TEMPLATE.md` — the shape of a Recap: its title line and its nine sections. Who writes one, when, and where it is kept: [`../rules/RECAP.md`](../rules/RECAP.md).
 
 - `RULINGS_<date>.md` — the owner's rulings for one day, in her words, with the reason and where each one is enforced. Today's is `RULINGS_2026-12-13.md`.
 
@@ -36,7 +36,7 @@ These files live in the repo on purpose. An assistant's own notes are private to
 - `main` has one writer, the merge-train bot. The GitHub Merge button does not work here. Land with `npm run land`, one branch at a time.
 
 - Judge a landing by ancestry and by the absence of a `failed-*` branch, never by your commit id matching.
-- A `failed-*` branch is kept until the cleanup workflow proves its tip fully merged into current `origin/main`; all unmerged branches, including the two named ones, stay. The cleanup workflow writes one rolling issue with the kept-unmerged list.
+- A `failed-*` branch is kept until the cleanup workflow proves all its changes are already on current `origin/main` (an ancestor, a patch-equivalent or a merge-only branch whose `git cherry` shows no `+` line). Any branch with a `+` line, a fetch or ref error, the two named ones or a recent one stays. The cleanup workflow writes one rolling issue with the kept-unmerged list.
 
 - The live repo is `AskKim/Pedigree`. Agents are read-only there, and live deploy is manual.
 

@@ -22,19 +22,23 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - **What is in flight.** The branch was pushed, then merged with fresh `origin/main` `9840f0112`.
   Nothing was deleted, renamed or pruned.
 - **What waits on whom.** Kim chose **option 2** on 2026-12-16: delete the merged ones only, keep
-  the unique-work and merge-only branches, and make cleanup automatic. The owner-register row
-  `decision-quarantine-branch-pile` was removed from the open queue as that format requires. The
-  follow-up job is recorded in [`failed-branch-cleanup-2026-12-16.md`](./failed-branch-cleanup-2026-12-16.md).
-  Two branches have no superseding evidence found and stay untouched: `failed-1797174786868-2df7169`
-  (hands-off list gate, not on main) and `failed-1797425408934-022acf1` (lesson 8 recovery-keys
-  decision row).
+  the unique-work branches, and make cleanup automatic. Later on 2026-12-16 she refined the rule:
+  delete a `failed-*` branch when all changes are already on current `origin/main`, including
+  patch-equivalent and merge-only branches whose `git cherry` shows no `+` line; keep any branch
+  with a `+` line, any fetch or ref error, the two named branches and a grace period. The
+  owner-register row `decision-quarantine-branch-pile` was removed from the open queue as that
+  format requires. The follow-up job is recorded in
+  [`failed-branch-cleanup-2026-12-16.md`](./failed-branch-cleanup-2026-12-16.md). Two branches have
+  no superseding evidence found and stay untouched: `failed-1797174786868-2df7169` (hands-off list
+  gate, not on main) and `failed-1797425408934-022acf1` (lesson 8 recovery-keys decision row).
 - **Files touched.** Findings page `docs/agent/findings/QUARANTINE_BRANCH_PILE_2026-12-16.md`,
   this state page, `docs/README.md`, `docs/agent/team/wire/bo.md`, the rebuilt
   `docs/agent/team/wire/INDEX.md` and the owner-register row in
   `src/domain/humanAttentionRegister.ts`.
-- **Next exact step.** Done in the follow-up job: Kim chose option 2, the cleanup workflow now runs
-  on a schedule and deletes only branches proved fully merged into current `origin/main`, and the
-  rule pages, tests and rolling issue report carry the new rule. See
+- **Next exact step.** Done in the follow-up job: Kim chose option 2 and refined it to include
+  patch-equivalent and merge-only branches whose changes are already on main; the cleanup workflow
+  runs on a schedule and by manual dispatch, and the rule pages, tests and rolling issue report
+  carry the new rule. See
   [`failed-branch-cleanup-2026-12-16.md`](./failed-branch-cleanup-2026-12-16.md).
 
 ## PART 2 — FOR AI / DEVELOPERS

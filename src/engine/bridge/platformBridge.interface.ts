@@ -69,6 +69,8 @@ export interface PlatformExportResult {
   ok: boolean;
   handledBy: 'native-android' | 'native-ios' | 'native-desktop' | 'web-share' | 'web-download' | 'error';
   error?: string;
+  /** True when the keeper closed the native Save or Share dialog: a quiet no-op, not a failure. */
+  canceled?: boolean;
 }
 
 export interface PlatformPrintOptions {
