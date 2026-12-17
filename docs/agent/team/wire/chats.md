@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 10:27 CST — chats (chat: freebuff/84f7967f2994b4780bb02551)
+
+- Did: Checked OFFLINE-NET-4 from job 45: GET https://github.com/AskKim/Pedigree/releases is only the Settings -> About button click (src/components/AboutModal.tsx: RELEASES_URL line 33, handleOpenReleases lines 56-60, onClick line 242; bridge openExternalUrl or window.open), no fetch targets the releases page or GitHub API, the About dialog made 0 requests on open, and outside links are named in the switch notice at src/components/development/RuntimeSyncWorkspace.tsx line 188; recorded not a fault with no behaviour change
+- Ref: Defect OFFLINE-NET-4 rows and outcome updated in docs/agent/findings/OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md; state page docs/agent/state/offline-net-4-2026-12-17.md added with README rows; existing aboutModal.render.test.tsx passes 11 tests; land docs/offline-net-4-not-a-fault-2026-12-17 through the Merge Train
+- Do not repeat: No code or test change, no boot-budget change, no fix needed; OFFLINE-NET-1 (GET /settings/) and OFFLINE-NET-3 (GET /sw.js) stay recorded; OFFLINE-NET-2 stays fixed in db9aaacf7; no prompt, scorecard, deploy file, budget, ceiling, verify:* threshold, AskKim/Pedigree, export/, import/, upload/ or old/ file touched
+- Chat: freebuff/84f7967f2994b4780bb02551
+
 ### 2026-12-17 09:43 CST — chats (chat: ask-per-assistant-2026-12-17)
 
 - Did: Asked Bea and Casey by ask line to move their own per-assistant memory and task content from AskKim/staging todo/bea.md and todo/casey.md into AskKim/buffy agent/per-assistant/<name>/memory.md and tasks.md, keeping existing entries and the folder README layout, and to leave a pointer in their staging todo file like Bo did.
