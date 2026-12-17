@@ -48,6 +48,7 @@ import {
   normalizeCalendarSyncSettings,
   normalizeCurrencyCode,
   WeightUnit,
+  WorkspaceSettings,
   selectOpenTasks,
 } from '../../domain/models';
 import {
@@ -573,20 +574,88 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     }, 2800);
   };
 
+  const savePreferencePatch = (patch: Partial<WorkspaceSettings>, message?: string) => {
+    onUpdateSettings(patch, { silent: true });
+    triggerSavedFeedback(message);
+  };
+
+  const identityPreferencePatch = (): Partial<WorkspaceSettings> => ({
+    workspaceName: workspaceName.trim() || 'My Workspace',
+    workspaceNameOnboarded: true,
+    breederName: breederName.trim(),
+    breederEmail: breederEmail.trim() || undefined,
+    breederPhone: breederPhone.trim() || undefined,
+    breederAddress: breederAddress.trim() || undefined,
+    breederLocation: breederLocation.trim() || undefined,
+    breederZip: breederZip.trim() || undefined,
+    breederCountry: breederCountry.trim() || undefined,
+    breederWebsite: breederWebsite.trim() || undefined,
+    showcaseTagline: showcaseTagline.trim() || undefined,
+  });
+
+  const saveIdentityPreferences = () => {
+    savePreferencePatch(identityPreferencePatch());
+  };
+
+  const savePreferredUnit = (value: WeightUnit) => {
+    setPreferredUnit(value);
+    savePreferencePatch({ preferredUnit: value });
+  };
+
+  const saveCurrencyCode = (value: string) => {
+    setCurrencyCode(value);
+    savePreferencePatch({ currencyCode: normalizeCurrencyCode(value, 'USD') });
+  };
+
+  const saveDefaultSpecies = (value: string) => {
+    setDefaultSpecies(value);
+    savePreferencePatch({ defaultSpecies: value });
+  };
+
+  const savePinnedLandingSpecies = (value: string) => {
+    setPinnedLandingSpecies(value);
+    savePreferencePatch({ pinnedLandingSpecies: value });
+  };
+
+  const saveDefaultGenerations = (value: 3 | 4 | 5 | 6) => {
+    setDefaultGenerations(value);
+    savePreferencePatch({ defaultGenerations: value });
+  };
+
+  const saveImageOptimizationPreset = (value: ImageOptimizationPresetId) => {
+    setImageOptimizationPreset(value);
+    savePreferencePatch({ imageOptimizationPreset: value });
+  };
+
+  const saveShowHomeSummaryGrid = (value: boolean) => {
+    setShowHomeSummaryGrid(value);
+    savePreferencePatch({ showHomeSummaryGrid: value });
+  };
+
+  const saveIncludePhotoOnPedigree = (value: boolean) => {
+    setIncludePhotoOnPedigree(value);
+    savePreferencePatch({ includePhotoOnPedigree: value });
+  };
+
+  const saveShowShowBreederTerms = (value: boolean) => {
+    setShowShowBreederTerms(value);
+    savePreferencePatch({ showShowBreederTerms: value });
+  };
+
+  const saveAutoOffloadRetiredToOpfs = (value: boolean) => {
+    setAutoOffloadRetiredToOpfs(value);
+    savePreferencePatch({ autoOffloadRetiredToOpfs: value });
+  };
+
+  const saveEnableJudgeNotebook = (value: boolean) => {
+    setEnableJudgeNotebook(value);
+    savePreferencePatch({ enableJudgeNotebook: value });
+  };
+
   const handleSavePreferences = (e: React.FormEvent) => {
     e.preventDefault();
     onUpdateSettings({
-      workspaceName: workspaceName.trim() || 'My Workspace',
-      workspaceNameOnboarded: true,
-      breederName: breederName.trim(),
-      breederEmail: breederEmail.trim() || undefined,
-      breederPhone: breederPhone.trim() || undefined,
-      breederAddress: breederAddress.trim() || undefined,
-      breederLocation: breederLocation.trim() || undefined,
-      breederZip: breederZip.trim() || undefined,
-      breederCountry: breederCountry.trim() || undefined,
-      breederWebsite: breederWebsite.trim() || undefined,
-      showcaseTagline: showcaseTagline.trim() || undefined,
+      ...identityPreferencePatch(),
       preferredUnit,
       currencyCode: normalizeCurrencyCode(currencyCode, 'USD'),
       defaultSpecies,
@@ -839,6 +908,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setSubunitOpen,
     workspaceName,
     setWorkspaceName,
+    saveIdentityPreferences,
     breederName,
     setBreederName,
     breederEmail,
@@ -858,23 +928,23 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     showcaseTagline,
     setShowcaseTagline,
     preferredUnit,
-    setPreferredUnit,
+    setPreferredUnit: savePreferredUnit,
     currencyCode,
-    setCurrencyCode,
+    setCurrencyCode: saveCurrencyCode,
     defaultSpecies,
-    setDefaultSpecies,
+    setDefaultSpecies: saveDefaultSpecies,
     pinnedLandingSpecies,
-    setPinnedLandingSpecies,
+    setPinnedLandingSpecies: savePinnedLandingSpecies,
     defaultGenerations,
-    setDefaultGenerations,
+    setDefaultGenerations: saveDefaultGenerations,
     imageOptimizationPreset,
-    setImageOptimizationPreset,
+    setImageOptimizationPreset: saveImageOptimizationPreset,
     showHomeSummaryGrid,
-    setShowHomeSummaryGrid,
+    setShowHomeSummaryGrid: saveShowHomeSummaryGrid,
     includePhotoOnPedigree,
-    setIncludePhotoOnPedigree,
+    setIncludePhotoOnPedigree: saveIncludePhotoOnPedigree,
     showShowBreederTerms,
-    setShowShowBreederTerms,
+    setShowShowBreederTerms: saveShowShowBreederTerms,
     breederLogoDataUrl,
     setBreederLogoDataUrl,
     logoUploading,
@@ -882,9 +952,9 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     logoError,
     setLogoError,
     autoOffloadRetiredToOpfs,
-    setAutoOffloadRetiredToOpfs,
+    setAutoOffloadRetiredToOpfs: saveAutoOffloadRetiredToOpfs,
     enableJudgeNotebook,
-    setEnableJudgeNotebook,
+    setEnableJudgeNotebook: saveEnableJudgeNotebook,
     showCustomSpeciesModal,
     setShowCustomSpeciesModal,
     showInternalAboutModal,

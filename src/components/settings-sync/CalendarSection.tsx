@@ -141,7 +141,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                       <CalendarPlus className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                       <span>Calendar Integration &amp; Task Alarms</span>
                       <span className="font-mono text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]">
-                        Outgoing
+                        Two-way
                       </span>
                     </h2>
                     <span className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">
@@ -152,8 +152,8 @@ export function CalendarSection(props: CalendarSectionProps) {
                     </span>
                   </div>
                   <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
-                    Outgoing only: the app makes a calendar event with an alarm. The alarm rings only
-                    once you import the file or connect Google Calendar.
+                    The app can read events from Google Calendar and send calendar events with alarms
+                    out. The alarm rings only once you import the file or connect Google Calendar.
                   </p>
                 </div>
                 <span className="inline-flex items-center shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-1">

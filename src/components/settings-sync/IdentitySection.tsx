@@ -59,6 +59,7 @@ export type IdentitySectionProps = Pick<
   | 'logoInputRef'
   | 'logoUploading'
   | 'safeBreederLogoDataUrl'
+  | 'saveIdentityPreferences'
   | 'setBreederAddress'
   | 'setBreederCountry'
   | 'setBreederEmail'
@@ -76,7 +77,7 @@ export type IdentitySectionProps = Pick<
 >;
 
 export function IdentitySection(props: IdentitySectionProps) {
-  const { baseId, breederAddress, breederCountry, breederEmail, breederLocation, breederLogoDataUrl, breederName, breederPhone, breederWebsite, breederZip, handleClearBreederLogo, handleUploadBreederLogo, logoError, logoInputRef, logoUploading, safeBreederLogoDataUrl, setBreederAddress, setBreederCountry, setBreederEmail, setBreederLocation, setBreederName, setBreederPhone, setBreederWebsite, setBreederZip, setShowcaseTagline, setWorkspaceName, showcaseTagline, subunitOpen, toggleSubunit, workspaceName } = props;
+  const { baseId, breederAddress, breederCountry, breederEmail, breederLocation, breederLogoDataUrl, breederName, breederPhone, breederWebsite, breederZip, handleClearBreederLogo, handleUploadBreederLogo, logoError, logoInputRef, logoUploading, safeBreederLogoDataUrl, saveIdentityPreferences, setBreederAddress, setBreederCountry, setBreederEmail, setBreederLocation, setBreederName, setBreederPhone, setBreederWebsite, setBreederZip, setShowcaseTagline, setWorkspaceName, showcaseTagline, subunitOpen, toggleSubunit, workspaceName } = props;
 
   return (
     <>
@@ -138,6 +139,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                         type="text"
                         value={workspaceName}
                         onChange={(e) => setWorkspaceName(e.target.value)}
+                        onBlur={saveIdentityPreferences}
                         placeholder="e.g. Copper Creek Rabbitry"
                         className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm focus:border-[var(--workspace-sage)] transition-colors"
                       />
@@ -155,6 +157,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                         type="text"
                         value={breederName}
                         onChange={(e) => setBreederName(e.target.value)}
+                        onBlur={saveIdentityPreferences}
                         placeholder="e.g. Jane &amp; John Doe"
                         className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm focus:border-[var(--workspace-sage)] transition-colors"
                       />
@@ -264,6 +267,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                           placeholder="e.g. 1420 Meadow Lane"
                           value={breederAddress}
                           onChange={(e) => setBreederAddress(e.target.value)}
+                          onBlur={saveIdentityPreferences}
                           className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                         />
                       </div>
@@ -281,6 +285,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                           placeholder="e.g. Willamette Valley, OR"
                           value={breederLocation}
                           onChange={(e) => setBreederLocation(e.target.value)}
+                          onBlur={saveIdentityPreferences}
                           className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                         />
                       </div>
@@ -299,6 +304,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                             placeholder="e.g. 97301"
                             value={breederZip}
                             onChange={(e) => setBreederZip(e.target.value)}
+                          onBlur={saveIdentityPreferences}
                             className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                           />
                         </div>
@@ -315,6 +321,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                             placeholder="e.g. USA / UK"
                             value={breederCountry}
                             onChange={(e) => setBreederCountry(e.target.value)}
+                          onBlur={saveIdentityPreferences}
                             className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                           />
                         </div>
@@ -333,6 +340,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                           placeholder="(555) 123-4567"
                           value={breederPhone}
                           onChange={(e) => setBreederPhone(e.target.value)}
+                          onBlur={saveIdentityPreferences}
                           className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                         />
                       </div>
@@ -350,6 +358,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                           placeholder="breeder@example.com"
                           value={breederEmail}
                           onChange={(e) => setBreederEmail(e.target.value)}
+                          onBlur={saveIdentityPreferences}
                           className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                         />
                       </div>
@@ -367,6 +376,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                           placeholder="https://myrabbitry.github.io"
                           value={breederWebsite}
                           onChange={(e) => setBreederWebsite(e.target.value)}
+                          onBlur={saveIdentityPreferences}
                           className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                         />
                       </div>
@@ -385,6 +395,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                           placeholder="e.g. Registered breeding stock · Local pickup &amp; show transport available"
                           value={showcaseTagline}
                           onChange={(e) => setShowcaseTagline(e.target.value)}
+                          onBlur={saveIdentityPreferences}
                           className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                         />
                       </div>
