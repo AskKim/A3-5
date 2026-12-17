@@ -34,6 +34,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildNpmCommand } from './lib/processCommand';
 
 interface GateResult {
   entry: string;
@@ -105,8 +106,7 @@ export function buildGateCommand(
 ): GateCommand {
   const { command, extra } = parseEntry(entry);
   const args = ['run', '--silent', command, ...(extra.length > 0 ? ['--', ...extra] : [])];
-  if (platform === 'win32') return { command: 'npm.cmd', args, shell: true };
-  return { command: 'npm', args, shell: false };
+  return buildNpmCommand(args, platform);
 }
 
 /** Run one gate through npm, collecting stdout and stderr together so a failure quotes itself. */
