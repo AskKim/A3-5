@@ -37,6 +37,7 @@ import {
   escapeCsvCell,
   exportAnimalsCsv,
   exportBreedingsCsv,
+  exportTasksCsv,
   UTF8_BOM,
 } from '../csvExport';
 import { formatGenotypeArray } from '../geneticsEngine';
@@ -192,6 +193,47 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
         content,
         recordCount: litterCount,
         summary: `Exported the kindling history to ${filename}.`,
+        warnings: [],
+      };
+    },
+  },
+  {
+    id: 'tasks-csv',
+    name: 'Task List Spreadsheet',
+    formatExtension: '.CSV',
+    category: 'spreadsheet',
+    targetPlatform: 'Excel / Google Sheets / LibreOffice',
+    scopeMode: 'all_or_species',
+    supportsSpeciesFilter: true,
+    status: 'ready',
+    description: 'One row per chore, including calendar-imported cascade chores, with due date, status and linked animal or breeding.',
+    compatibilityNote: 'Same RFC-4180 quoting and UTF-8 BOM as the herd roster; a spreadsheet is not a backup.',
+    schemaFields: ['Species', 'Title & Category', 'Priority & Due Date', 'Status', 'Linked Animal & Breeding'],
+    exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
+      const { snapshot, speciesName } = context;
+      const scopedSpecies = speciesName?.trim() || undefined;
+      const taskCount = snapshot.tasks.filter(
+        (task) => !scopedSpecies || isSameSpecies(task.species, scopedSpecies)
+      ).length;
+      if (taskCount === 0) {
+        throw new Error(
+          scopedSpecies
+            ? `Nothing to export: no tasks for ${scopedSpecies} yet.`
+            : 'Nothing to export: this herd has no tasks yet.'
+        );
+      }
+      const content = exportTasksCsv(snapshot.tasks, scopedSpecies);
+      const filename = `${sanitizeFileSlug(
+        snapshot.settings.workspaceName,
+        'workspace'
+      )}-tasks-${getLocalDateSlug()}.csv`;
+      return {
+        exporterId: 'tasks-csv',
+        filename,
+        mimeType: 'text/csv;charset=utf-8',
+        content,
+        recordCount: taskCount,
+        summary: `Exported ${taskCount} task record(s) to ${filename}.`,
         warnings: [],
       };
     },
