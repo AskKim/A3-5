@@ -1,0 +1,393 @@
+// @vitest-environment node
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Tests for the Admin installer-builds data module: which run is picked, when
+ * a build is fresh or stale, how expiry and missing artifacts read, when a newer run is in progress,
+ * and how offline, rate-limited and failed GitHub answers are reported.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Covers `@app/installerBuilds`: public API parsing, latest successful run selection, stale reasons
+ * (main moved, expired, missing, no success), in-progress newer run, exact run/workflow links, and
+ * the fetch orchestration with mocked public API responses and failure kinds.
+ */
+
+import { describe, expect, it, vi } from 'vitest';
+import {
+  INSTALLER_API_BASE,
+  INSTALLER_REPO,
+  INSTALLER_WORKFLOWS,
+  evaluateInstallerBuild,
+  fetchInstallerBuilds,
+  formatUtc,
+  parseGitHubArtifacts,
+  parseGitHubRuns,
+  parseMainHead,
+  shortSha,
+  type InstallerArtifact,
+  type InstallerRun,
+} from '../installerBuilds';
+
+const MAIN_SHA = 'aaaaaaa1111111111111111111111111111111111';
+const OLD_SHA = 'bbbbbbb2222222222222222222222222222222222';
+const NOW_MS = Date.parse('2026-12-17T12:00:00Z');
+
+const android = INSTALLER_WORKFLOWS.find((workflow) => workflow.id === 'android')!;
+const windows = INSTALLER_WORKFLOWS.find((workflow) => workflow.id === 'windows')!;
+
+function run(overrides: Partial<InstallerRun> = {}): InstallerRun {
+  return {
+    id: 500,
+    status: 'completed',
+    conclusion: 'success',
+    headSha: MAIN_SHA,
+    createdAt: '2026-12-17T03:40:07Z',
+    updatedAt: '2026-12-17T03:46:54Z',
+    htmlUrl: null,
+    ...overrides,
+  };
+}
+
+function artifact(name: string, overrides: Partial<InstallerArtifact> = {}): InstallerArtifact {
+  return {
+    id: 9001,
+    name,
+    sizeInBytes: 4_833_169,
+    expired: false,
+    createdAt: '2026-12-17T03:46:00Z',
+    expiresAt: '2026-12-31T03:46:00Z',
+    ...overrides,
+  };
+}
+
+function jsonResponse(payload: unknown, status = 200, headers: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: { 'content-type': 'application/json', ...headers },
+  });
+}
+
+describe('installer build parsing', () => {
+  it('reads runs, artifacts and the main head, and rejects unreadable payloads', () => {
+    expect(
+      parseGitHubRuns({
+        workflow_runs: [
+          {
+            id: 7,
+            status: 'completed',
+            conclusion: 'success',
+            head_sha: MAIN_SHA,
+            created_at: '2026-12-17T03:40:07Z',
+            updated_at: '2026-12-17T03:46:54Z',
+          },
+        ],
+      })
+    ).toEqual([
+      {
+        id: 7,
+        status: 'completed',
+        conclusion: 'success',
+        headSha: MAIN_SHA,
+        createdAt: '2026-12-17T03:40:07Z',
+        updatedAt: '2026-12-17T03:46:54Z',
+        htmlUrl: null,
+      },
+    ]);
+    expect(parseGitHubRuns({ nope: [] })).toBeNull();
+    expect(parseGitHubRuns(null)).toBeNull();
+
+    expect(
+      parseGitHubArtifacts({
+        artifacts: [
+          {
+            id: 12,
+            name: 'pedigree-debug-apk',
+            size_in_bytes: 10,
+            expired: false,
+            expires_at: '2026-12-31T00:00:00Z',
+          },
+        ],
+      })
+    ).toEqual([
+      {
+        id: 12,
+        name: 'pedigree-debug-apk',
+        sizeInBytes: 10,
+        expired: false,
+        createdAt: null,
+        expiresAt: '2026-12-31T00:00:00Z',
+      },
+    ]);
+    expect(parseGitHubArtifacts({})).toBeNull();
+
+    expect(
+      parseMainHead({ sha: MAIN_SHA, commit: { committer: { date: '2026-12-17T16:08:27Z' } } })
+    ).toEqual({ sha: MAIN_SHA, date: '2026-12-17T16:08:27Z' });
+    expect(parseMainHead({ commit: {} })).toBeNull();
+  });
+
+  it('formats UTC times and short shas plainly', () => {
+    expect(formatUtc('2026-12-17T03:40:07Z')).toBe('2026-12-17 03:40 UTC');
+    expect(formatUtc('not-a-date')).toBeNull();
+    expect(formatUtc(null)).toBeNull();
+    expect(shortSha(MAIN_SHA)).toBe('aaaaaaa');
+    expect(shortSha(null)).toBe('unknown');
+  });
+});
+
+describe('evaluateInstallerBuild', () => {
+  it('reports a fresh build when the run matches main and every artifact is available', () => {
+    const report = evaluateInstallerBuild({
+      workflow: android,
+      runs: [run({ id: 700, headSha: MAIN_SHA })],
+      artifacts: [artifact('pedigree-debug-apk'), artifact('pedigree-release-apk')],
+      mainHeadSha: MAIN_SHA,
+      nowMs: NOW_MS,
+    });
+
+    expect(report.state).toBe('fresh');
+    expect(report.staleReasons).toEqual([]);
+    expect(report.run?.id).toBe(700);
+    expect(report.inProgressRun).toBeNull();
+    expect(report.artifacts.map((item) => item.state)).toEqual(['available', 'available']);
+    expect(report.workflowUrl).toBe(
+      'https://github.com/AskKim/A3-5/actions/workflows/build-android-apk.yml'
+    );
+    expect(report.artifactsUrl).toBe('https://github.com/AskKim/A3-5/actions/runs/700#artifacts');
+  });
+
+  it('marks a build stale when main has moved past its commit', () => {
+    const report = evaluateInstallerBuild({
+      workflow: windows,
+      runs: [run({ id: 800, headSha: OLD_SHA })],
+      artifacts: [
+        artifact('windows-installer-nsis'),
+        artifact('windows-installer-msi'),
+        artifact('windows-portable-zip'),
+      ],
+      mainHeadSha: MAIN_SHA,
+      nowMs: NOW_MS,
+    });
+
+    expect(report.state).toBe('stale');
+    expect(report.staleReasons.join(' ')).toContain('Main has moved past this build');
+    expect(report.staleReasons.join(' ')).toContain('bbbbbbb');
+    expect(report.staleReasons.join(' ')).toContain('aaaaaaa');
+  });
+
+  it('marks a build stale when an artifact is expired by flag or by its expiry date', () => {
+    const flagged = evaluateInstallerBuild({
+      workflow: android,
+      runs: [run()],
+      artifacts: [
+        artifact('pedigree-debug-apk', { expired: true }),
+        artifact('pedigree-release-apk'),
+      ],
+      mainHeadSha: MAIN_SHA,
+      nowMs: NOW_MS,
+    });
+    expect(flagged.state).toBe('stale');
+    expect(flagged.artifacts[0].state).toBe('expired');
+    expect(flagged.staleReasons.join(' ')).toContain('Expired artifact: pedigree-debug-apk');
+
+    const dated = evaluateInstallerBuild({
+      workflow: android,
+      runs: [run()],
+      artifacts: [
+        artifact('pedigree-debug-apk', { expiresAt: '2026-12-16T00:00:00Z' }),
+        artifact('pedigree-release-apk'),
+      ],
+      mainHeadSha: MAIN_SHA,
+      nowMs: NOW_MS,
+    });
+    expect(dated.state).toBe('stale');
+    expect(dated.artifacts[0].state).toBe('expired');
+    expect(dated.staleReasons.join(' ')).toContain('2026-12-16 00:00 UTC');
+  });
+
+  it('marks a build stale when an expected artifact is missing', () => {
+    const report = evaluateInstallerBuild({
+      workflow: android,
+      runs: [run()],
+      artifacts: [artifact('pedigree-debug-apk')],
+      mainHeadSha: MAIN_SHA,
+      nowMs: NOW_MS,
+    });
+
+    expect(report.state).toBe('stale');
+    expect(report.artifacts[1]).toEqual({
+      name: 'pedigree-release-apk',
+      state: 'missing',
+      sizeInBytes: null,
+      expiresAt: null,
+    });
+    expect(report.staleReasons).toContain('Missing artifact: pedigree-release-apk.');
+  });
+
+  it('reports no successful build as stale instead of fresh', () => {
+    const report = evaluateInstallerBuild({
+      workflow: windows,
+      runs: [],
+      artifacts: [],
+      mainHeadSha: MAIN_SHA,
+      nowMs: NOW_MS,
+    });
+
+    expect(report.state).toBe('stale');
+    expect(report.run).toBeNull();
+    expect(report.staleReasons).toEqual(['No successful build on main yet.']);
+    expect(report.artifacts.every((item) => item.state === 'missing')).toBe(true);
+    expect(report.artifactsUrl).toBeNull();
+  });
+
+  it('picks the newest successful run and reports a newer in-progress run beside it', () => {
+    const report = evaluateInstallerBuild({
+      workflow: android,
+      runs: [
+        run({ id: 400, headSha: OLD_SHA, createdAt: '2026-12-06T18:27:52Z' }),
+        run({ id: 401, status: 'completed', conclusion: 'failure', headSha: MAIN_SHA }),
+        run({ id: 402, headSha: MAIN_SHA, createdAt: '2026-12-17T03:40:07Z' }),
+        run({
+          id: 403,
+          status: 'in_progress',
+          conclusion: null,
+          headSha: MAIN_SHA,
+          createdAt: '2026-12-17T11:00:00Z',
+        }),
+      ],
+      artifacts: [artifact('pedigree-debug-apk'), artifact('pedigree-release-apk')],
+      mainHeadSha: MAIN_SHA,
+      nowMs: NOW_MS,
+    });
+
+    expect(report.run?.id).toBe(402);
+    expect(report.state).toBe('fresh');
+    expect(report.inProgressRun?.id).toBe(403);
+  });
+});
+
+describe('fetchInstallerBuilds', () => {
+  function apiSuccessFetch() {
+    return vi.fn(async (input: RequestInfo | URL, _init?: RequestInit) => {
+      const url = String(input);
+      if (url === `${INSTALLER_API_BASE}/repos/${INSTALLER_REPO}/commits/main`) {
+        return jsonResponse({
+          sha: MAIN_SHA,
+          commit: { committer: { date: '2026-12-17T16:08:27Z' } },
+        });
+      }
+      if (url.includes('/workflows/build-android-apk.yml/runs')) {
+        return jsonResponse({ workflow_runs: [{ id: 700, status: 'completed', conclusion: 'success', head_sha: MAIN_SHA, created_at: '2026-12-17T03:40:07Z' }] });
+      }
+      if (url.includes('/workflows/build-windows-installer.yml/runs')) {
+        return jsonResponse({ workflow_runs: [{ id: 800, status: 'completed', conclusion: 'success', head_sha: MAIN_SHA, created_at: '2026-12-17T06:18:29Z' }] });
+      }
+      if (url.includes('/actions/runs/700/artifacts')) {
+        return jsonResponse({
+          artifacts: [
+            { id: 1, name: 'pedigree-debug-apk', expired: false, expires_at: '2027-01-01T00:00:00Z' },
+            { id: 2, name: 'pedigree-release-apk', expired: false, expires_at: '2027-01-01T00:00:00Z' },
+          ],
+        });
+      }
+      if (url.includes('/actions/runs/800/artifacts')) {
+        return jsonResponse({
+          artifacts: [
+            { id: 3, name: 'windows-installer-nsis', expired: false, expires_at: '2027-03-01T00:00:00Z' },
+            { id: 4, name: 'windows-installer-msi', expired: false, expires_at: '2027-03-01T00:00:00Z' },
+            { id: 5, name: 'windows-portable-zip', expired: false, expires_at: '2027-03-01T00:00:00Z' },
+          ],
+        });
+      }
+      return jsonResponse({ message: 'unexpected' }, 404);
+    });
+  }
+
+  it('reads the public API without a token and returns both build reports', async () => {
+    const fetchImpl = apiSuccessFetch();
+    const snapshot = await fetchInstallerBuilds({
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+      nowMs: NOW_MS,
+      isOffline: () => false,
+    });
+
+    expect(snapshot.ok).toBe(true);
+    if (!snapshot.ok) return;
+    expect(snapshot.mainHeadSha).toBe(MAIN_SHA);
+    expect(snapshot.builds.map((build) => build.workflow.id)).toEqual(['android', 'windows']);
+    expect(snapshot.builds.every((build) => build.state === 'fresh')).toBe(true);
+
+    for (const call of fetchImpl.mock.calls) {
+      const url = String(call[0]);
+      expect(url.startsWith(INSTALLER_API_BASE)).toBe(true);
+      expect(url).not.toContain('archive_download_url');
+      const init = call[1] as RequestInit;
+      expect(init.cache).toBe('no-store');
+      expect(JSON.stringify(init.headers)).not.toMatch(/authorization|token/i);
+    }
+  });
+
+  it('reports offline without calling fetch at all', async () => {
+    const fetchImpl = vi.fn();
+    const snapshot = await fetchInstallerBuilds({
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+      isOffline: () => true,
+    });
+
+    expect(snapshot.ok).toBe(false);
+    if (snapshot.ok) return;
+    expect(snapshot.kind).toBe('offline');
+    expect(snapshot.message).toContain('offline');
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it('reports a network failure when fetch rejects', async () => {
+    const snapshot = await fetchInstallerBuilds({
+      fetchImpl: vi.fn(async () => {
+        throw new TypeError('network down');
+      }) as unknown as typeof fetch,
+      isOffline: () => false,
+    });
+
+    expect(snapshot.ok).toBe(false);
+    if (snapshot.ok) return;
+    expect(snapshot.kind).toBe('network');
+    expect(snapshot.message).toContain('Could not reach GitHub');
+  });
+
+  it('reports a rate-limited answer with its reset time', async () => {
+    const snapshot = await fetchInstallerBuilds({
+      fetchImpl: vi.fn(async () =>
+        jsonResponse(
+          { message: 'API rate limit exceeded' },
+          403,
+          { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': '1797527441' }
+        )
+      ) as unknown as typeof fetch,
+      isOffline: () => false,
+    });
+
+    expect(snapshot.ok).toBe(false);
+    if (snapshot.ok) return;
+    expect(snapshot.kind).toBe('rate-limited');
+    expect(snapshot.rateLimitResetMs).toBe(1797527441 * 1000);
+    expect(snapshot.message).toContain('rate limit');
+  });
+
+  it('reports an HTTP failure and an unreadable answer gracefully', async () => {
+    const http = await fetchInstallerBuilds({
+      fetchImpl: vi.fn(async () => jsonResponse({ message: 'nope' }, 500)) as unknown as typeof fetch,
+      isOffline: () => false,
+    });
+    expect(http.ok).toBe(false);
+    if (!http.ok) expect(http.kind).toBe('http');
+
+    const bad = await fetchInstallerBuilds({
+      fetchImpl: vi.fn(async () => new Response('not json', { status: 200 })) as unknown as typeof fetch,
+      isOffline: () => false,
+    });
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.kind).toBe('bad-response');
+  });
+});
