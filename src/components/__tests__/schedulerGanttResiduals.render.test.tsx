@@ -113,6 +113,16 @@ function spannedTask(): WorkspaceTask {
   };
 }
 
+function deferredAnswer<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
 const conflicts: SyncConflictEntry[] = [
   {
     conflict_id: 'conflict-task-new',
@@ -347,7 +357,13 @@ describe('SchedulerGantt residual pointer and inspector arms', () => {
 
   it('moves the selected chore a day earlier from the inspector', async () => {
     const task = spannedTask();
-    const handlers = renderGantt({ tasks: [task] });
+    const firstAnswer = deferredAnswer<boolean>();
+    const secondAnswer = deferredAnswer<boolean>();
+    const onRescheduleTask = vi
+      .fn(async () => true)
+      .mockReturnValueOnce(firstAnswer.promise)
+      .mockReturnValueOnce(secondAnswer.promise);
+    const handlers = renderGantt({ tasks: [task], onRescheduleTask });
     fireEvent.click(barFor([task], task.dueDateIso));
     fireEvent.click(screen.getByRole('button', { name: 'Start -1d' }));
 
@@ -357,8 +373,16 @@ describe('SchedulerGantt residual pointer and inspector arms', () => {
         dueDateIso: task.dueDateIso,
       })
     );
+    expect(handlers.onRescheduleTask.mock.results[0]?.value).toBe(firstAnswer.promise);
 
     // The inspector disables every nudge while the previous reschedule settles.
+    expect((screen.getByRole('button', { name: 'Move -1d' }) as HTMLButtonElement).disabled).toBe(
+      true
+    );
+    await act(async () => {
+      firstAnswer.resolve(true);
+      await expect(firstAnswer.promise).resolves.toBe(true);
+    });
     await vi.waitFor(() =>
       expect((screen.getByRole('button', { name: 'Move -1d' }) as HTMLButtonElement).disabled).toBe(
         false
@@ -370,6 +394,16 @@ describe('SchedulerGantt residual pointer and inspector arms', () => {
         startDateIso: addDaysIso(task.startDateIso as string, -1),
         dueDateIso: addDaysIso(task.dueDateIso, -1),
       })
+    );
+    expect(handlers.onRescheduleTask.mock.results[1]?.value).toBe(secondAnswer.promise);
+    await act(async () => {
+      secondAnswer.resolve(true);
+      await expect(secondAnswer.promise).resolves.toBe(true);
+    });
+    await vi.waitFor(() =>
+      expect((screen.getByRole('button', { name: 'Move -1d' }) as HTMLButtonElement).disabled).toBe(
+        false
+      )
     );
   });
 
