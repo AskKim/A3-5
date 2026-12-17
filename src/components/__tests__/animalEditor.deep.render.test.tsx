@@ -98,14 +98,14 @@ function renderEditor(
     animal?: Animal | null;
     shows?: ShowEvent[];
     saveResult?: string | null;
-    saveError?: Error;
+    savePromise?: Promise<string | null>;
     opfsSupported?: boolean;
     autoOffload?: boolean;
   } = {}
 ) {
-  const onSave = vi.fn(async (_draft: AnimalSaveDraft) => {
-    if (options.saveError) throw options.saveError;
-    return options.saveResult ?? 'a-kit';
+  const onSave = vi.fn((_draft: AnimalSaveDraft) => {
+    if (options.savePromise) return options.savePromise;
+    return Promise.resolve(options.saveResult ?? 'a-kit');
   });
   const onClose = vi.fn();
   const onDelete = vi.fn(async () => undefined);
@@ -147,7 +147,11 @@ afterEach(() => {
 
 describe('AnimalEditorModal status transitions', () => {
   it('records a sale and offers the OPFS cold store of the retired record', async () => {
-    const spies = renderEditor({ animal: kit, opfsSupported: true, saveResult: 'a-kit' });
+    let resolveSave!: (value: string | null) => void;
+    const saveAttempt = new Promise<string | null>((resolve) => {
+      resolveSave = resolve;
+    });
+    const spies = renderEditor({ animal: kit, opfsSupported: true, savePromise: saveAttempt });
 
     fireEvent.change(screen.getByLabelText('Herd Status'), { target: { value: 'Sold' } });
     expect(screen.getByText('Sold Stock Details')).toBeTruthy();
@@ -166,10 +170,15 @@ describe('AnimalEditorModal status transitions', () => {
       })
     );
 
-    await waitFor(() =>
-      expect(screen.getByText('Offload full photos and care logs?')).toBeTruthy()
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Offload photos and logs' }));
+    // The offload prompt waits on the saved animal id the save port returns.
+    expect(screen.queryByText('Offload full photos and care logs?')).toBeNull();
+    resolveSave('a-kit');
+    await saveAttempt;
+    const offloadButton = await screen.findByRole('button', {
+      name: 'Offload photos and logs',
+    });
+    expect(screen.getByText('Offload full photos and care logs?')).toBeTruthy();
+    fireEvent.click(offloadButton);
     await waitFor(() => expect(spies.onOffloadRetiredAnimal).toHaveBeenCalledWith('a-kit'));
     expect(spies.onClose).toHaveBeenCalled();
   });
@@ -536,16 +545,26 @@ describe('AnimalEditorModal cross-tab edits', () => {
       [{ field: 'tattoo', label: 'Tattoo / Ear Tag' }],
       makeAnimal('a-kit', { name: 'Clover Two', tattoo: 'CLOVER-2' })
     );
-    const spies = renderEditor({ animal: kit, saveError: conflict });
+    let rejectSave!: (error: Error) => void;
+    const saveAttempt = new Promise<string | null>((_, reject) => {
+      rejectSave = reject;
+    });
+    const spies = renderEditor({ animal: kit, savePromise: saveAttempt });
 
     fireEvent.change(screen.getByLabelText('Animal Name *'), {
       target: { value: 'My Typed Name' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
 
-    await waitFor(() =>
-      expect(screen.getByText('This animal changed in another tab.')).toBeTruthy()
+    // The save port's rejected promise is the write signal; the conflict alert is read after it.
+    await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
+    expect(spies.onSave.mock.calls[0][0]).toEqual(
+      expect.objectContaining({ name: 'My Typed Name' })
     );
+    rejectSave(conflict);
+    await expect(saveAttempt).rejects.toBe(conflict);
+
+    expect(await screen.findByText('This animal changed in another tab.')).toBeTruthy();
     expect(screen.getByRole('alert').textContent).toContain('Tattoo / Ear Tag');
     // The one plain sentence says what happened and what comes next, and the typing is still there.
     expect(screen.getByRole('alert').textContent).toContain('Reload to see the newer version');
