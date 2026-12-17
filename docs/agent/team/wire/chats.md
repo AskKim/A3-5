@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 07:04 CST — chats (chat: freebuff/e0479fb423cabc827ec352c8)
+
+- Did: Daily start-page recheck on fresh origin/main 38a6e8623: set Last-Edited Timestamp to 2026-12-17 on docs/agent/rules/START_AS_A_NEW_ASSISTANT.md and docs/agent/rules/START_FAST.md (both last changed in 5e6f58dbe); added the HANDS_OFF.md bullet to docs/agent/team/README.md and one clause naming docs/agent/team/HANDS_OFF.md in reading-order item 3 of START_AS_A_NEW_ASSISTANT.md; added state page docs/agent/state/start-page-recheck-2026-12-17.md, README rows and a LANDED.md line; docs only.
+- Ref: Branch docs/start-page-recheck-2026-12-17 from fresh origin/main 38a6e8623; no plan claimed; state page docs/agent/state/start-page-recheck-2026-12-17.md; landing through the Merge Train.
+- Do not repeat: No wake card, lessons log, START_FAST.md hard-rule wording, gate-parsed rule wording, prompt, scorecard, deploy file, budget, ceiling or AskKim/Pedigree file changed.
+- Chat: freebuff/e0479fb423cabc827ec352c8
+
 ### 2026-12-17 06:51 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
 
 - Did: Idle job 42 on fresh origin/main fca73c581, production keeper build assets/index-CD9tU1mE.js (builtAt 2026-12-17T12:38:01.814Z, commit fca73c58, dev false, base /, entry sha256 189db23558fa31af45604e2f968fe30acd1a9aeb196ea1b5c43fb5deb21aaea6, 378,402 B, precache 128 entries 4407.78 KiB): sample Rabbit workspace left on Herd (/herd/, Herd, Herd status, Active (11), Archived (282)) in one headless Chrome 159.0.8154.6 tab at 1280x900, Playwright clock installed before load then fastForward(86400000) three times (same tab, same page token and timeOrigin 1797511629480.3, no reload; due timers at most once per jump; harness actual 20,439 ms, simulated 72 h); retained JS heap used after forced GC (HeapProfiler.collectGarbage) 11,784,944 B start -> 11,784,550 B Day 1 -> 11,786,314 B Day 2 -> 11,796,082 B Day 3 (net +11,138 B, +0.095%; limit 4,261,675,008 B, 0.277% used), CDP Runtime.getHeapUsage.usedSize 9,006,876 -> 9,017,892 B (+11,016 B), DOM nodes 924, listeners 261, elements 414, storage usage 6,068,292 B and OPFS DB 520,192 B unchanged; trend flat; done condition MET; no defect found; 0 console/page/request errors; shared Ubuntu 24.04.5 host yoh4qov0c9, 4 CPUs, 8,321,658,880 B RAM, Node v24.22.1, Playwright 1.65.2, loopback 43164; limits: days simulated by clock jump not real 3-day wait, no phone/PWA/background tab/real network, retained post-GC snapshots not peak; wrote docs/agent/findings/APP_OPEN_THREE_DAYS_MEMORY_2026-12-17.md, docs rows, IDLE_WORK job 42; no app code or copy changed.
