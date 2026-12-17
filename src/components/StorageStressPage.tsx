@@ -29,7 +29,7 @@
  * page never opens a second database connection.
  */
 
-import { AlertTriangle, ArrowLeft, Download, Flame, Gauge, ShieldCheck, Trash2 } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowLeft, Download, ShieldCheck, Trash2 } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   STORAGE_STRESS_GROWTH,
@@ -1107,7 +1107,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       <header className={`${CARD_CLASS} flex flex-wrap items-start justify-between gap-3`}>
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2">
-            <Flame className="h-5 w-5 shrink-0 text-[var(--workspace-terracotta)]" aria-hidden="true" />
+            <AlertTriangle className="h-5 w-5 shrink-0 text-[var(--workspace-terracotta)]" aria-hidden="true" />
             <h1
               id="storage-stress-title"
               className="font-display text-xl font-bold text-[var(--workspace-ink)]"
@@ -1216,7 +1216,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             Write a set
           </h2>
           <span className="inline-flex items-center gap-1.5 text-[10px] font-mono text-[var(--workspace-muted)]">
-            <Gauge className="h-3.5 w-3.5" aria-hidden="true" />
+            <Activity className="h-3.5 w-3.5" aria-hidden="true" />
             {deviceLine}
           </span>
         </div>
@@ -1248,7 +1248,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
                 }`}
               >
                 <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--workspace-ink)]">
-                  {isDetonate ? <Flame className="h-4 w-4" aria-hidden="true" /> : null}
+                  {isDetonate ? <AlertTriangle className="h-4 w-4" aria-hidden="true" /> : null}
                   {PRESET_LABELS[preset.id]}
                   {isSmall ? (
                     <span className="rounded-full border border-[var(--workspace-sage)] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[var(--workspace-sage)]">
@@ -1295,7 +1295,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             onClick={() => setPendingPress('edge')}
             className={`${BUTTON_CLASS} disabled:opacity-50`}
           >
-            <Gauge className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <Activity className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Find the edge</span>
           </button>
         </div>
@@ -1446,7 +1446,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             id="storage-stress-edge-title"
             className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-[var(--workspace-ink)]"
           >
-            <Gauge className="h-4 w-4 text-[var(--workspace-terracotta)]" aria-hidden="true" />
+            <Activity className="h-4 w-4 text-[var(--workspace-terracotta)]" aria-hidden="true" />
             {edgeReport.refusalKind
               ? 'Where this phone stopped'
               : edgeReport.capReason

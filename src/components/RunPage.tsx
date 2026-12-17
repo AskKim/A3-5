@@ -26,7 +26,7 @@
  *   chunk's, and the admin module is off in the live build.
  */
 
-import { ArrowLeft, CircleDot, ClipboardList, FileText, ListChecks, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Circle, ClipboardList, FileText, ListChecks, ShieldCheck } from 'lucide-react';
 import React, { useMemo } from 'react';
 import { ADMIN_PLAN_RUN_SUMMARY } from '../app/adminPlanRunSummary';
 import RUN_PERMISSIONS from '../app/adminDocs/RUN_PERMISSIONS.md?raw';
@@ -132,7 +132,7 @@ export function RunPage({ onBackToAdmin }: RunPageProps) {
           label="Claimed now"
           value={claimedNow}
           detail="Held by a chat whose heartbeat is inside the 8-hour window."
-          icon={CircleDot}
+          icon={Circle}
         />
         <CountCard
           label="Not blocked"

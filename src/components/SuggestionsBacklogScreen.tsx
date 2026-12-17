@@ -19,7 +19,6 @@ import {
   Check,
   Copy,
   Download,
-  FolderTree,
   Lightbulb,
   Plus,
   Search,
@@ -521,7 +520,7 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
               aria-label="Suggestion backlog breadcrumb"
               className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-[var(--workspace-muted)]"
             >
-              <FolderTree className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+              <Lightbulb className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               <span>Admin</span>
               <span aria-hidden="true">/</span>
               <span className="text-[var(--workspace-ink)] font-semibold">Suggestion Backlog</span>

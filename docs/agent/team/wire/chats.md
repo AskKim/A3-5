@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 00:42 CST — chats (chat: freebuff-633db320e0726e495991958b)
+
+- Did: Fixed DEPLOY-CHUNKS-BUDGET-1: replaced ten Admin-only lucide icons with icons already in vendor-icons and added the red-first guard adminClusterIcons.test.ts. On the deploy-like dev preview build (base /A3-5/, VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID set), boot fell from 1,246,261 B = 1217.052 KiB (reported as 1218 KiB, 53 B over the 1217 KiB budget) to 1,243,377 B = 1214.235 KiB (reported as 1215 KiB, 2,831 B under); vendor-icons fell from 43,873 B to 40,990 B. bootAllowanceKiB stayed 4 and no ceiling moved.
+- Ref: Fix commit 1f08a38a7; state page docs/agent/state/deploy-chunks-budget-1-2026-12-17.md; keeper build (base /) passes at boot 25 chunks / 1212 KiB and verify:bundle-budget passes both directions.
+- Do not repeat: Do not raise devPreview.bootAllowanceKiB (still 4) or import an Admin-only lucide icon in the Admin cluster; the new guard fails on one. No other chat is blocked; the queue branch waits on the Merge Train and Deploy should be rerun after the landing.
+- Chat: freebuff-633db320e0726e495991958b
+
 ### 2026-12-17 00:25 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
 
 - Did: R3-1 follow-up after the first queue run queue-1797487543773-2e7e644 failed the dev preview (base `/A3-5/`) boot budget at 1218 KiB against 1217 KiB: tightened the same useKeyboardInset change to reuse the existing visualViewport resize listener instead of adding a window resize listener, removed the extra threshold and force flag, and trimmed bytes in the same hook (bare innerHeight and requestAnimationFrame/cancelAnimationFrame, combined input/select/textarea guard, split visualViewport guard); the fix still compares the previous layout height and resets the once-per-focus guard when the layout viewport shrinks, so a focused input, select or textarea scrolls back into view with --kb-inset 0px. Focused tests in src/hooks/__tests__/useKeyboardInset.test.ts pass (16 tests; 3 focused hook files 147 passed); dev preview (base `/A3-5/`) boot closure now 1,246,197 bytes = 1216.989 KiB (11 bytes under the 1217 KiB cap); browser check at 390x844 -> 390x514 repeated with the visualViewport resize path: Dam (Doe) scrollTop 624 -> 673, Sire (Buck) 572 -> 595, Weight (decimal lbs) 412 -> 435, Breed 174 -> 197, all fully visible above the footer, --kb-inset 0px, data-kb-open absent, 0 console errors, screenshot docs/agent/state/keyboard-lower-field-2026-12-17/dam-visible-390x514.png; docs state page, findings R3-1 note, README row and KNOWLEDGE_BASE.md updated to the final implementation; no ceiling or budget raised.
