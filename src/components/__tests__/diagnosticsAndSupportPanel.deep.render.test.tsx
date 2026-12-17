@@ -10,7 +10,7 @@
  * confirmation gates.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IPlatformBridge } from '@engine/bridge';
 import type { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
@@ -284,6 +284,44 @@ function logEntry(overrides: Partial<DiagnosticLogEntry> = {}): DiagnosticLogEnt
   };
 }
 
+interface Deferred<T> {
+  promise: Promise<T>;
+  resolve: (value: T) => void;
+  reject: (reason?: unknown) => void;
+}
+
+function deferred<T>(): Deferred<T> {
+  let resolve!: (value: T) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
+async function settleRefresh(listCallsBefore: number, summaryCallsBefore: number): Promise<void> {
+  await waitFor(() =>
+    expect(mocks.listDiagnosticLogs.mock.calls.length).toBeGreaterThan(listCallsBefore)
+  );
+  await waitFor(() =>
+    expect(mocks.getDiagnosticSummary.mock.calls.length).toBeGreaterThan(summaryCallsBefore)
+  );
+  await act(async () => {
+    await Promise.all(
+      mocks.listDiagnosticLogs.mock.results
+        .slice(listCallsBefore)
+        .map((result) => Promise.resolve(result.value))
+    );
+    await Promise.all(
+      mocks.getDiagnosticSummary.mock.results
+        .slice(summaryCallsBefore)
+        .map((result) => Promise.resolve(result.value))
+    );
+    await Promise.resolve();
+  });
+}
+
 function animalPhoto(): AnimalPhoto {
   return {
     id: 'photo-1',
@@ -528,15 +566,24 @@ describe('DiagnosticsAndSupportPanel log tools', () => {
     await waitFor(() => expect(mocks.listDiagnosticLogs).toHaveBeenCalled());
 
     fireEvent.click(screen.getByLabelText(/Verbose logging/i));
-    expect(mocks.updateDiagnosticConfig).toHaveBeenCalledWith({ verboseEnabled: true });
-    expect(mocks.logDiagnosticEvent).toHaveBeenCalledWith(
-      expect.objectContaining({ message: expect.stringMatching(/Verbose diagnostic logging enabled/i) })
+    await waitFor(() =>
+      expect(mocks.updateDiagnosticConfig).toHaveBeenCalledWith({ verboseEnabled: true })
+    );
+    await waitFor(() =>
+      expect(mocks.logDiagnosticEvent).toHaveBeenCalledWith(
+        expect.objectContaining({ message: expect.stringMatching(/Verbose diagnostic logging enabled/i) })
+      )
     );
 
+    const listCallsBefore = mocks.listDiagnosticLogs.mock.calls.length;
+    const summaryCallsBefore = mocks.getDiagnosticSummary.mock.calls.length;
     fireEvent.click(screen.getByRole('button', { name: '3 Days' }));
-    expect(mocks.updateDiagnosticConfig).toHaveBeenCalledWith({ retentionDays: 3 });
+    await waitFor(() =>
+      expect(mocks.updateDiagnosticConfig).toHaveBeenCalledWith({ retentionDays: 3 })
+    );
+    await settleRefresh(listCallsBefore, summaryCallsBefore);
     expect(screen.getByRole('button', { name: '3 Days' }).getAttribute('aria-pressed')).toBe('true');
-    await waitFor(() => expect(screen.getByText(/memory pressure for 3 days/i)).toBeTruthy());
+    expect(screen.getByText(/memory pressure for 3 days/i)).toBeTruthy();
   });
 
   it('records a manual test log and clears the log store only after confirmation', async () => {
@@ -546,22 +593,38 @@ describe('DiagnosticsAndSupportPanel log tools', () => {
       expect(screen.getByRole('button', { name: /Inspect Captured Logs \(1\)/i })).toBeTruthy()
     );
 
+    const listCallsBeforeTestLog = mocks.listDiagnosticLogs.mock.calls.length;
+    const summaryCallsBeforeTestLog = mocks.getDiagnosticSummary.mock.calls.length;
     fireEvent.click(screen.getByRole('button', { name: 'Test Log' }));
-    expect(mocks.logDiagnosticEvent).toHaveBeenCalledWith(
-      expect.objectContaining({ message: expect.stringMatching(/Manual diagnostic test log/i) })
+    await waitFor(() =>
+      expect(mocks.logDiagnosticEvent).toHaveBeenCalledWith(
+        expect.objectContaining({ message: expect.stringMatching(/Manual diagnostic test log/i) })
+      )
     );
+    await settleRefresh(listCallsBeforeTestLog, summaryCallsBeforeTestLog);
 
     fireEvent.click(screen.getByRole('button', { name: /Clear Logs/i }));
     expect(mocks.clearAllDiagnosticLogs).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(mocks.clearAllDiagnosticLogs).not.toHaveBeenCalled();
 
+    const clearAnswer = deferred<undefined>();
+    mocks.clearAllDiagnosticLogs.mockImplementationOnce(() => {
+      mocks.state.entries = [];
+      return clearAnswer.promise;
+    });
+    const listCallsBeforeClear = mocks.listDiagnosticLogs.mock.calls.length;
+    const summaryCallsBeforeClear = mocks.getDiagnosticSummary.mock.calls.length;
     fireEvent.click(screen.getByRole('button', { name: /Clear Logs/i }));
     fireEvent.click(screen.getByRole('button', { name: /Confirm Clear \(1\)/i }));
     await waitFor(() => expect(mocks.clearAllDiagnosticLogs).toHaveBeenCalledTimes(1));
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: /Inspect Captured Logs \(0\)/i })).toBeTruthy()
-    );
+    expect(mocks.clearAllDiagnosticLogs.mock.results[0]?.value).toBe(clearAnswer.promise);
+    await act(async () => {
+      clearAnswer.resolve(undefined);
+      await clearAnswer.promise;
+    });
+    await settleRefresh(listCallsBeforeClear, summaryCallsBeforeClear);
+    expect(screen.getByRole('button', { name: /Inspect Captured Logs \(0\)/i })).toBeTruthy();
   });
 
   it('shows the emergency trace banner and opens native wrapper diagnostics', async () => {
@@ -614,20 +677,34 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     renderPanel();
     await waitFor(() => expect(mocks.listDiagnosticLogs).toHaveBeenCalled());
 
+    const txtAnswer = deferred<undefined>();
+    mocks.downloadTextFile.mockReturnValueOnce(txtAnswer.promise);
     fireEvent.click(screen.getByRole('button', { name: /Download Error Logs \(\.TXT\)/i }));
     await waitFor(() => expect(mocks.downloadTextFile).toHaveBeenCalledTimes(1));
+    expect(mocks.downloadTextFile.mock.results[0]?.value).toBe(txtAnswer.promise);
     const [txtName, txtContent, txtMime] = mocks.downloadTextFile.mock.calls[0];
     expect(txtName).toMatch(/^pedigree-error-logs-.*\.txt$/);
     expect(txtMime).toBe('text/plain');
     expect(txtContent).toContain('Broken save');
-    await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/Downloaded .*\.txt/i));
+    await act(async () => {
+      txtAnswer.resolve(undefined);
+      await txtAnswer.promise;
+    });
+    expect(screen.getByRole('status').textContent).toMatch(/Downloaded .*\.txt/i);
 
+    const jsonAnswer = deferred<undefined>();
+    mocks.downloadTextFile.mockReturnValueOnce(jsonAnswer.promise);
     fireEvent.click(screen.getByRole('button', { name: /Download Error Logs \(\.JSON\)/i }));
     await waitFor(() => expect(mocks.downloadTextFile).toHaveBeenCalledTimes(2));
+    expect(mocks.downloadTextFile.mock.results[1]?.value).toBe(jsonAnswer.promise);
     const [jsonName, jsonContent, jsonMime] = mocks.downloadTextFile.mock.calls[1];
     expect(jsonName).toMatch(/^pedigree-error-logs-.*\.json$/);
     expect(jsonMime).toBe('application/json');
     expect(() => JSON.parse(jsonContent)).not.toThrow();
+    await act(async () => {
+      jsonAnswer.resolve(undefined);
+      await jsonAnswer.promise;
+    });
   });
 
   it('rejects an invalid recipient before building a bundle', async () => {
@@ -651,21 +728,26 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     fireEvent.change(screen.getByLabelText(/Recipient Email/i), {
       target: { value: 'support@example.com' },
     });
+    const binaryAnswer = deferred<undefined>();
+    mocks.downloadBinaryFile.mockReturnValueOnce(binaryAnswer.promise);
     fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \+ Data \(\.ZIP\)/i }));
 
-    await waitFor(() => expect(onHydrateSnapshotForExport).toHaveBeenCalledWith(snapshot));
     await waitFor(() => expect(mocks.downloadBinaryFile).toHaveBeenCalledTimes(1));
+    expect(mocks.downloadBinaryFile.mock.results[0]?.value).toBe(binaryAnswer.promise);
     const [filename, bytes, mime] = mocks.downloadBinaryFile.mock.calls[0];
     expect(filename).toBe('pedigree-support-bundle-2026.zip');
     expect(bytes.byteLength).toBe(2048);
     expect(mime).toBe('application/zip');
+    expect(onHydrateSnapshotForExport).toHaveBeenCalledWith(snapshot);
     expect(mocks.buildBundle).toHaveBeenCalledWith(
       expect.objectContaining({ includeData: true, includePhotos: true })
     );
 
-    await waitFor(() =>
-      expect(screen.getByRole('status').textContent).toMatch(/Downloaded .* 4 animals/i)
-    );
+    await act(async () => {
+      binaryAnswer.resolve(undefined);
+      await binaryAnswer.promise;
+    });
+    expect(screen.getByRole('status').textContent).toMatch(/Downloaded .* 4 animals/i);
     expect(
       screen.getByRole('link', { name: /Open Email Draft \(support@example\.com\)/i })
     ).toBeTruthy();
@@ -682,20 +764,32 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     fireEvent.change(screen.getByLabelText(/Recipient Email/i), {
       target: { value: 'support@example.com' },
     });
+    const sharedAnswer = deferred<typeof mocks.state.shareMode>();
+    mocks.shareBinaryFileOrDownload.mockReturnValueOnce(sharedAnswer.promise);
     fireEvent.click(screen.getByRole('button', { name: /Send Bug Report \+ Data \(\.ZIP\)/i }));
 
-    await waitFor(() =>
-      expect(screen.getByRole('status').textContent).toMatch(/Opened Share Sheet with/i)
-    );
+    await waitFor(() => expect(mocks.shareBinaryFileOrDownload).toHaveBeenCalledTimes(1));
+    expect(mocks.shareBinaryFileOrDownload.mock.results[0]?.value).toBe(sharedAnswer.promise);
+    await act(async () => {
+      sharedAnswer.resolve('shared');
+      await sharedAnswer.promise;
+    });
+    expect(screen.getByRole('status').textContent).toMatch(/Opened Share Sheet with/i);
     expect(mocks.downloadBinaryFile).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByLabelText(/Include a copy of my-workspace data/i));
     mocks.state.shareMode = 'cancelled';
+    const cancelledAnswer = deferred<typeof mocks.state.shareMode>();
+    mocks.shareBinaryFileOrDownload.mockReturnValueOnce(cancelledAnswer.promise);
     fireEvent.click(screen.getByRole('button', { name: /Send Bug Report \(\.ZIP\)/i }));
 
-    await waitFor(() =>
-      expect(screen.getByRole('status').textContent).toMatch(/Share sheet cancelled/i)
-    );
+    await waitFor(() => expect(mocks.shareBinaryFileOrDownload).toHaveBeenCalledTimes(2));
+    expect(mocks.shareBinaryFileOrDownload.mock.results[1]?.value).toBe(cancelledAnswer.promise);
+    await act(async () => {
+      cancelledAnswer.resolve('cancelled');
+      await cancelledAnswer.promise;
+    });
+    expect(screen.getByRole('status').textContent).toMatch(/Share sheet cancelled/i);
   });
 
   it('confirms a heavy bundle on a tier-1 device and can drop the photos instead', async () => {
@@ -721,34 +815,80 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     mocks.state.quota = 'confirm';
     renderPanel();
 
+    const firstQuota = deferred<DiagnosticQuotaPreflightResult>();
+    mocks.verifyQuota.mockReturnValueOnce(firstQuota.promise);
     fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \+ Data \(\.ZIP\)/i }));
-    await waitFor(() => expect(screen.getByText(/Storage is nearly full/i)).toBeTruthy());
+    await waitFor(() => expect(mocks.verifyQuota).toHaveBeenCalledTimes(1));
+    expect(mocks.verifyQuota.mock.results[0]?.value).toBe(firstQuota.promise);
+    await act(async () => {
+      firstQuota.resolve(mocks.quotaResult());
+      await firstQuota.promise;
+    });
+    expect(screen.getByText(/Storage is nearly full/i)).toBeTruthy();
     expect(mocks.buildBundle).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByText(/Storage is nearly full/i)).toBeNull();
 
+    const secondQuota = deferred<DiagnosticQuotaPreflightResult>();
+    mocks.verifyQuota.mockReturnValueOnce(secondQuota.promise);
     fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \+ Data \(\.ZIP\)/i }));
-    await waitFor(() => expect(screen.getByText(/Storage is nearly full/i)).toBeTruthy());
+    await waitFor(() => expect(mocks.verifyQuota).toHaveBeenCalledTimes(2));
+    expect(mocks.verifyQuota.mock.results[1]?.value).toBe(secondQuota.promise);
+    await act(async () => {
+      secondQuota.resolve(mocks.quotaResult());
+      await secondQuota.promise;
+    });
+    expect(screen.getByText(/Storage is nearly full/i)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Uncheck Photos to Save Quota/i }));
     expect(
       (screen.getByLabelText(/Include photos/i) as HTMLInputElement).checked
     ).toBe(false);
 
+    const thirdQuota = deferred<DiagnosticQuotaPreflightResult>();
+    mocks.verifyQuota.mockReturnValueOnce(thirdQuota.promise);
     fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \+ Data \(\.ZIP\)/i }));
-    await waitFor(() => expect(screen.getByText(/Storage is nearly full/i)).toBeTruthy());
+    await waitFor(() => expect(mocks.verifyQuota).toHaveBeenCalledTimes(3));
+    expect(mocks.verifyQuota.mock.results[2]?.value).toBe(thirdQuota.promise);
+    await act(async () => {
+      thirdQuota.resolve(mocks.quotaResult());
+      await thirdQuota.promise;
+    });
+    expect(screen.getByText(/Storage is nearly full/i)).toBeTruthy();
+
+    const downloadAnswer = deferred<undefined>();
+    mocks.downloadBinaryFile.mockReturnValueOnce(downloadAnswer.promise);
+    const fourthQuota = deferred<DiagnosticQuotaPreflightResult>();
+    mocks.verifyQuota.mockReturnValueOnce(fourthQuota.promise);
     fireEvent.click(screen.getByRole('button', { name: /Continue Despite Low Quota/i }));
+    await waitFor(() => expect(mocks.verifyQuota).toHaveBeenCalledTimes(4));
+    expect(mocks.verifyQuota.mock.results[3]?.value).toBe(fourthQuota.promise);
+    await act(async () => {
+      fourthQuota.resolve(mocks.quotaResult());
+      await fourthQuota.promise;
+    });
     await waitFor(() => expect(mocks.downloadBinaryFile).toHaveBeenCalledTimes(1));
+    expect(mocks.downloadBinaryFile.mock.results[0]?.value).toBe(downloadAnswer.promise);
+    await act(async () => {
+      downloadAnswer.resolve(undefined);
+      await downloadAnswer.promise;
+    });
   });
 
   it('reports a blocked quota and both bundle failure modes', async () => {
     mocks.state.quota = 'blocked';
     renderPanel();
 
+    const blockedQuota = deferred<DiagnosticQuotaPreflightResult>();
+    mocks.verifyQuota.mockReturnValueOnce(blockedQuota.promise);
     fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \+ Data \(\.ZIP\)/i }));
-    await waitFor(() =>
-      expect(screen.getByRole('status').textContent).toMatch(/Not enough storage for this bundle/i)
-    );
+    await waitFor(() => expect(mocks.verifyQuota).toHaveBeenCalledTimes(1));
+    expect(mocks.verifyQuota.mock.results[0]?.value).toBe(blockedQuota.promise);
+    await act(async () => {
+      blockedQuota.resolve(mocks.quotaResult());
+      await blockedQuota.promise;
+    });
+    expect(screen.getByRole('status').textContent).toMatch(/Not enough storage for this bundle/i);
     expect(mocks.buildBundle).not.toHaveBeenCalled();
 
     mocks.state.quota = 'ok';
@@ -759,9 +899,12 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     await waitFor(() =>
       expect(mocks.buildBundle.mock.calls.length).toBe(failingBundleCalls + 1)
     );
-    await waitFor(() =>
-      expect(screen.getByRole('status').textContent).toMatch(/Uncheck photos or use lightweight/i)
-    );
+    await act(async () => {
+      await Promise.resolve(mocks.buildBundle.mock.results[failingBundleCalls]?.value).catch(
+        () => undefined
+      );
+    });
+    expect(screen.getByRole('status').textContent).toMatch(/Uncheck photos or use lightweight/i);
 
     mocks.state.bundleError = new Error('Worker unavailable');
     const workerFailureCalls = mocks.buildBundle.mock.calls.length;
@@ -769,7 +912,12 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     await waitFor(() =>
       expect(mocks.buildBundle.mock.calls.length).toBe(workerFailureCalls + 1)
     );
-    await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Worker unavailable'));
+    await act(async () => {
+      await Promise.resolve(mocks.buildBundle.mock.results[workerFailureCalls]?.value).catch(
+        () => undefined
+      );
+    });
+    expect(screen.getByRole('status').textContent).toContain('Worker unavailable');
     expect(mocks.logDiagnosticEvent).toHaveBeenCalledWith(
       expect.objectContaining({ message: expect.stringMatching(/Failed to create bug report/i) })
     );
@@ -778,18 +926,40 @@ describe('DiagnosticsAndSupportPanel exports', () => {
   it('copies the support text report and falls back to a selectable box', async () => {
     renderPanel();
 
+    const txtAnswer = deferred<undefined>();
+    mocks.downloadTextFile.mockReturnValueOnce(txtAnswer.promise);
     fireEvent.click(screen.getByRole('button', { name: /Download Error Logs \(\.TXT\)/i }));
-    await waitFor(() => expect(screen.getByRole('button', { name: /Copy Text Report/i })).toBeTruthy());
+    await waitFor(() => expect(mocks.downloadTextFile).toHaveBeenCalledTimes(1));
+    expect(mocks.downloadTextFile.mock.results[0]?.value).toBe(txtAnswer.promise);
+    await act(async () => {
+      txtAnswer.resolve(undefined);
+      await txtAnswer.promise;
+    });
+    expect(screen.getByRole('button', { name: /Copy Text Report/i })).toBeTruthy();
 
+    const copyAnswer = deferred<typeof mocks.state.copyMode>();
+    mocks.copyTextWithFallback.mockReturnValueOnce(copyAnswer.promise);
     fireEvent.click(screen.getByRole('button', { name: /Copy Text Report/i }));
-    await waitFor(() => expect(screen.getByRole('button', { name: /Copied Report/i })).toBeTruthy());
+    await waitFor(() => expect(mocks.copyTextWithFallback).toHaveBeenCalledTimes(1));
+    expect(mocks.copyTextWithFallback.mock.results[0]?.value).toBe(copyAnswer.promise);
+    await act(async () => {
+      copyAnswer.resolve('clipboard');
+      await copyAnswer.promise;
+    });
+    expect(screen.getByRole('button', { name: /Copied Report/i })).toBeTruthy();
     expect(mocks.copyTextWithFallback).toHaveBeenCalledTimes(1);
 
     mocks.state.copyMode = 'unsupported';
+    const unsupportedAnswer = deferred<typeof mocks.state.copyMode>();
+    mocks.copyTextWithFallback.mockReturnValueOnce(unsupportedAnswer.promise);
     fireEvent.click(screen.getByRole('button', { name: /Copied Report/i }));
-    await waitFor(() =>
-      expect(screen.getByLabelText(/Selectable Support Text Report/i)).toBeTruthy()
-    );
+    await waitFor(() => expect(mocks.copyTextWithFallback).toHaveBeenCalledTimes(2));
+    expect(mocks.copyTextWithFallback.mock.results[1]?.value).toBe(unsupportedAnswer.promise);
+    await act(async () => {
+      unsupportedAnswer.resolve('unsupported');
+      await unsupportedAnswer.promise;
+    });
+    expect(screen.getByLabelText(/Selectable Support Text Report/i)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Hide box/i }));
     expect(screen.queryByLabelText(/Selectable Support Text Report/i)).toBeNull();
   });
@@ -800,39 +970,79 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     const { onAnalyzePhotoFootprint, onPruneOrphanPhotos, onReoptimizeOversizedPhotos } =
       renderPanel();
 
+    const analyzeAnswer = deferred<Awaited<ReturnType<typeof onAnalyzePhotoFootprint>>>();
+    onAnalyzePhotoFootprint.mockReturnValueOnce(analyzeAnswer.promise);
     fireEvent.click(screen.getByRole('button', { name: /Analyze Photo Storage/i }));
 
     await waitFor(() => expect(onAnalyzePhotoFootprint).toHaveBeenCalledTimes(1));
-    await waitFor(() =>
-      expect(screen.getByText(/Scanned 3 photo\(s\).*1 orphan\(s\), 1 oversized/i)).toBeTruthy()
-    );
+    expect(onAnalyzePhotoFootprint.mock.results[0]?.value).toBe(analyzeAnswer.promise);
+    await act(async () => {
+      analyzeAnswer.resolve(footprint());
+      await analyzeAnswer.promise;
+    });
+    expect(screen.getByText(/Scanned 3 photo\(s\).*1 orphan\(s\), 1 oversized/i)).toBeTruthy();
     expect(screen.getByText(/Per-Species Photo Breakdown/i)).toBeTruthy();
     expect(screen.getByText(/1 orphan · 1 oversized/i)).toBeTruthy();
 
+    const pruneAnswer = deferred<Awaited<ReturnType<typeof onPruneOrphanPhotos>>>();
+    onPruneOrphanPhotos.mockReturnValueOnce(pruneAnswer.promise);
     fireEvent.click(screen.getByRole('button', { name: /Remove Orphan Photos \(1\)/i }));
     await waitFor(() => expect(onPruneOrphanPhotos).toHaveBeenCalledTimes(1));
-    await waitFor(() =>
-      expect(screen.getByRole('status').textContent).toMatch(/Removed 2 orphan photo\(s\)/i)
-    );
+    expect(onPruneOrphanPhotos.mock.results[0]?.value).toBe(pruneAnswer.promise);
+    await act(async () => {
+      pruneAnswer.resolve({ removedCount: 2, reclaimedBytes: 1024 });
+      await pruneAnswer.promise;
+    });
+    await waitFor(() => expect(onAnalyzePhotoFootprint).toHaveBeenCalledTimes(2));
+    await act(async () => {
+      await Promise.resolve(onAnalyzePhotoFootprint.mock.results[1]?.value);
+      await Promise.resolve();
+    });
+    expect(screen.getByRole('status').textContent).toMatch(/Removed 2 orphan photo\(s\)/i);
 
+    const reoptAnswer = deferred<Awaited<ReturnType<typeof onReoptimizeOversizedPhotos>>>();
+    onReoptimizeOversizedPhotos.mockReturnValueOnce(reoptAnswer.promise);
     fireEvent.click(screen.getByRole('button', { name: /Re-Optimize Oversized \(1\)/i }));
     await waitFor(() => expect(onReoptimizeOversizedPhotos).toHaveBeenCalledTimes(1));
-    await waitFor(() =>
-      expect(screen.getByRole('status').textContent).toMatch(/Re-optimized 1 of 1/i)
-    );
+    expect(onReoptimizeOversizedPhotos.mock.results[0]?.value).toBe(reoptAnswer.promise);
+    await act(async () => {
+      reoptAnswer.resolve({ updatedCount: 1, oversizedFound: 1, reclaimedBytes: 2048 });
+      await reoptAnswer.promise;
+    });
+    await waitFor(() => expect(onAnalyzePhotoFootprint).toHaveBeenCalledTimes(3));
+    await act(async () => {
+      await Promise.resolve(onAnalyzePhotoFootprint.mock.results[2]?.value);
+      await Promise.resolve();
+    });
+    expect(screen.getByRole('status').textContent).toMatch(/Re-optimized 1 of 1/i);
   });
 
   it('blocks re-optimization when the quota preflight refuses and cancels a full-res compaction', async () => {
-    const { onReoptimizeOversizedPhotos, onPruneFullResPhotoPayloads } = renderPanel();
+    const { onAnalyzePhotoFootprint, onReoptimizeOversizedPhotos, onPruneFullResPhotoPayloads } =
+      renderPanel();
 
+    const analyzeAnswer = deferred<Awaited<ReturnType<typeof onAnalyzePhotoFootprint>>>();
+    onAnalyzePhotoFootprint.mockReturnValueOnce(analyzeAnswer.promise);
     fireEvent.click(screen.getByRole('button', { name: /Analyze Photo Storage/i }));
-    await waitFor(() => expect(screen.getByText(/Per-Species Photo Breakdown/i)).toBeTruthy());
+    await waitFor(() => expect(onAnalyzePhotoFootprint).toHaveBeenCalledTimes(1));
+    expect(onAnalyzePhotoFootprint.mock.results[0]?.value).toBe(analyzeAnswer.promise);
+    await act(async () => {
+      analyzeAnswer.resolve(footprint());
+      await analyzeAnswer.promise;
+    });
+    expect(screen.getByText(/Per-Species Photo Breakdown/i)).toBeTruthy();
 
     mocks.state.quota = 'blocked';
+    const blockedQuota = deferred<DiagnosticQuotaPreflightResult>();
+    mocks.verifyQuota.mockReturnValueOnce(blockedQuota.promise);
     fireEvent.click(screen.getByRole('button', { name: /Re-Optimize Oversized \(1\)/i }));
-    await waitFor(() =>
-      expect(screen.getByRole('status').textContent).toMatch(/Not enough storage/i)
-    );
+    await waitFor(() => expect(mocks.verifyQuota).toHaveBeenCalledTimes(1));
+    expect(mocks.verifyQuota.mock.results[0]?.value).toBe(blockedQuota.promise);
+    await act(async () => {
+      blockedQuota.resolve(mocks.quotaResult());
+      await blockedQuota.promise;
+    });
+    expect(screen.getByRole('status').textContent).toMatch(/Not enough storage/i);
     expect(onReoptimizeOversizedPhotos).not.toHaveBeenCalled();
 
     mocks.state.quota = 'ok';
@@ -841,15 +1051,26 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('alert')).toBeNull();
 
+    const compactAnswer = deferred<Awaited<ReturnType<typeof onPruneFullResPhotoPayloads>>>();
+    onPruneFullResPhotoPayloads.mockReturnValueOnce(compactAnswer.promise);
     fireEvent.click(screen.getByRole('button', { name: /Compact Full-Res to Thumbnails/i }));
     fireEvent.click(screen.getByRole('button', { name: /Confirm Compact to Thumbnails/i }));
     await waitFor(() => expect(onPruneFullResPhotoPayloads).toHaveBeenCalledTimes(1));
-    await waitFor(() =>
-      expect(screen.getByRole('status').textContent).toMatch(/Compacted 1 full-res/i)
-    );
+    expect(onPruneFullResPhotoPayloads.mock.results[0]?.value).toBe(compactAnswer.promise);
+    await act(async () => {
+      compactAnswer.resolve({ prunedCount: 1, reclaimedBytes: 2048 });
+      await compactAnswer.promise;
+    });
+    await waitFor(() => expect(onAnalyzePhotoFootprint).toHaveBeenCalledTimes(2));
+    await act(async () => {
+      await Promise.resolve(onAnalyzePhotoFootprint.mock.results[1]?.value);
+      await Promise.resolve();
+    });
+    expect(screen.getByRole('status').textContent).toMatch(/Compacted 1 full-res/i);
   });
 
   it('reports the health scan, repairs and locates conflicts', async () => {
+    const onScanDatabaseHealth = vi.fn(async () => unhealthyReport);
     const onRepairDatabaseHealth = vi.fn(async () => ({
       nextSnapshot: snapshotWith(),
       repairsApplied: ['Relinked two orphaned parents', 'Cleared a circular sire link'],
@@ -858,25 +1079,41 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     }));
     const onLocateConflicts = vi.fn();
     renderPanel({
-      onScanDatabaseHealth: async () => unhealthyReport,
+      onScanDatabaseHealth,
       onRepairDatabaseHealth,
       onLocateConflicts,
     });
 
+    const scanAnswer = deferred<HealthReport>();
+    onScanDatabaseHealth.mockReturnValueOnce(scanAnswer.promise);
     fireEvent.click(screen.getByRole('button', { name: /Scan Herd & DB Health/i }));
-    await waitFor(() =>
-      expect(screen.getByText(/Found 3 structural issue\(s\)/i)).toBeTruthy()
-    );
+    await waitFor(() => expect(onScanDatabaseHealth).toHaveBeenCalledTimes(1));
+    expect(onScanDatabaseHealth.mock.results[0]?.value).toBe(scanAnswer.promise);
+    await act(async () => {
+      scanAnswer.resolve(unhealthyReport);
+      await scanAnswer.promise;
+    });
+    expect(screen.getByText(/Found 3 structural issue\(s\)/i)).toBeTruthy();
     expect(screen.getByText(/Two rabbits share tag A1/i)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /Locate Conflicts in Herd/i }));
     expect(onLocateConflicts).toHaveBeenCalledTimes(1);
 
+    const repairAnswer = deferred<Awaited<ReturnType<typeof onRepairDatabaseHealth>>>();
+    onRepairDatabaseHealth.mockReturnValueOnce(repairAnswer.promise);
     fireEvent.click(screen.getByRole('button', { name: /Auto-Repair \(Zero Data Loss\)/i }));
     await waitFor(() => expect(onRepairDatabaseHealth).toHaveBeenCalledTimes(1));
-    await waitFor(() =>
-      expect(screen.getByText(/All Clear/i)).toBeTruthy()
-    );
+    expect(onRepairDatabaseHealth.mock.results[0]?.value).toBe(repairAnswer.promise);
+    await act(async () => {
+      repairAnswer.resolve({
+        nextSnapshot: snapshotWith(),
+        repairsApplied: ['Relinked two orphaned parents', 'Cleared a circular sire link'],
+        reportBefore: unhealthyReport,
+        reportAfter: healthyReport,
+      });
+      await repairAnswer.promise;
+    });
+    expect(screen.getByText(/All Clear/i)).toBeTruthy();
     expect(screen.getByText(/Applied 2 safe repair\(s\)/i)).toBeTruthy();
     expect(screen.getByText(/Relinked two orphaned parents/i)).toBeTruthy();
   });
@@ -892,29 +1129,53 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     );
     renderPanel({ onResetDatabaseConnection, onPurgeCorruptedCaches });
 
+    const resetAnswer = deferred<undefined>();
+    onResetDatabaseConnection.mockReturnValueOnce(resetAnswer.promise);
+    const listCallsBeforeReset = mocks.listDiagnosticLogs.mock.calls.length;
+    const summaryCallsBeforeReset = mocks.getDiagnosticSummary.mock.calls.length;
     fireEvent.click(screen.getByRole('button', { name: /Reset DB Connection \(Keep Data\)/i }));
     await waitFor(() => expect(onResetDatabaseConnection).toHaveBeenCalledTimes(1));
-    await waitFor(() =>
-      expect(screen.getByRole('status').textContent).toMatch(/cleanly closed & re-opened/i)
-    );
+    expect(onResetDatabaseConnection.mock.results[0]?.value).toBe(resetAnswer.promise);
+    await act(async () => {
+      resetAnswer.resolve(undefined);
+      await resetAnswer.promise;
+    });
+    await settleRefresh(listCallsBeforeReset, summaryCallsBeforeReset);
+    expect(screen.getByRole('status').textContent).toMatch(/cleanly closed & re-opened/i);
 
+    const purgeAnswer = deferred<Awaited<ReturnType<typeof onPurgeCorruptedCaches>>>();
+    onPurgeCorruptedCaches.mockReturnValueOnce(purgeAnswer.promise);
+    const listCallsBeforePurge = mocks.listDiagnosticLogs.mock.calls.length;
+    const summaryCallsBeforePurge = mocks.getDiagnosticSummary.mock.calls.length;
     fireEvent.click(screen.getByRole('button', { name: /Purge Stale Caches \+ Retain Backup/i }));
     await waitFor(() => expect(onPurgeCorruptedCaches).toHaveBeenCalledTimes(1));
-    await waitFor(() =>
-      expect(screen.getByRole('status').textContent).toMatch(
-        /retained backup pedigree-backup-2026\.zip/i
-      )
-    );
+    expect(onPurgeCorruptedCaches.mock.results[0]?.value).toBe(purgeAnswer.promise);
     expect(onPurgeCorruptedCaches).toHaveBeenCalledWith({
       downloadBackupFirst: true,
       rebuildLocalDb: false,
     });
+    await act(async () => {
+      purgeAnswer.resolve({
+        cachesCleared: 2,
+        serviceWorkersUnregistered: 1,
+        backupFilename: 'pedigree-backup-2026.zip',
+      });
+      await purgeAnswer.promise;
+    });
+    await settleRefresh(listCallsBeforePurge, summaryCallsBeforePurge);
+    expect(screen.getByRole('status').textContent).toMatch(
+      /retained backup pedigree-backup-2026\.zip/i
+    );
 
     onResetDatabaseConnection.mockRejectedValueOnce(new Error('Handle is wedged'));
     fireEvent.click(screen.getByRole('button', { name: /Reset DB Connection \(Keep Data\)/i }));
-    await waitFor(() =>
-      expect(screen.getByRole('status').textContent).toContain('Handle is wedged')
-    );
+    await waitFor(() => expect(onResetDatabaseConnection).toHaveBeenCalledTimes(2));
+    await act(async () => {
+      await Promise.resolve(onResetDatabaseConnection.mock.results[1]?.value).catch(
+        () => undefined
+      );
+    });
+    expect(screen.getByRole('status').textContent).toContain('Handle is wedged');
   });
 
   it('arms the local rebuild only with the exact phrase', async () => {
@@ -939,14 +1200,28 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     const confirm = screen.getByRole('button', { name: /Download Backup & Rebuild DB/i });
     await waitFor(() => expect(confirm.hasAttribute('disabled')).toBe(false));
 
+    const rebuildAnswer = deferred<Awaited<ReturnType<typeof onPurgeCorruptedCaches>>>();
+    onPurgeCorruptedCaches.mockReturnValueOnce(rebuildAnswer.promise);
+    const listCallsBeforeRebuild = mocks.listDiagnosticLogs.mock.calls.length;
+    const summaryCallsBeforeRebuild = mocks.getDiagnosticSummary.mock.calls.length;
     fireEvent.click(confirm);
-    await waitFor(() => expect(onPurgeCorruptedCaches).toHaveBeenCalledWith({
-      downloadBackupFirst: true,
-      rebuildLocalDb: true,
-    }));
     await waitFor(() =>
-      expect(screen.getByRole('status').textContent).toMatch(/rebuilt local IndexedDB cleanly/i)
+      expect(onPurgeCorruptedCaches).toHaveBeenCalledWith({
+        downloadBackupFirst: true,
+        rebuildLocalDb: true,
+      })
     );
+    expect(onPurgeCorruptedCaches.mock.results[0]?.value).toBe(rebuildAnswer.promise);
+    await act(async () => {
+      rebuildAnswer.resolve({
+        cachesCleared: 3,
+        serviceWorkersUnregistered: 1,
+        backupFilename: null,
+      });
+      await rebuildAnswer.promise;
+    });
+    await settleRefresh(listCallsBeforeRebuild, summaryCallsBeforeRebuild);
+    expect(screen.getByRole('status').textContent).toMatch(/rebuilt local IndexedDB cleanly/i);
     expect(screen.queryByLabelText(/Type confirmation phrase/i)).toBeNull();
   });
 
