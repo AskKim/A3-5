@@ -19,9 +19,10 @@ Allowlisted Rust commands invoked via `invoke(cmd, args)`:
 - `bridge_open_external`
 
 The fifth hook is the back-press event: the shell emits `app://back-press` to the `main`
-window (tray **Back** item) and `desktopBridgeAdapter.ts` subscribes through the Tauri event
-plugin (`plugin:event|listen`, with `window.__TAURI__.event.listen` as an older fallback). No
-extra command name is added.
+window (tray **Back** item) and `desktopBridgeAdapter.ts` subscribes through
+`window.__TAURI__.event.listen`. `withGlobalTauri` stays on for that one hook: moving it to
+`__TAURI_INTERNALS__` (`plugin:event|listen`) was measured at about 650 B more in the boot chunk,
+and the boot closure is at its fixed ceiling. No extra command name is added.
 
 ### `bridge_print_document` result shape (WIN-PRINT-BOOTS-APP-1)
 

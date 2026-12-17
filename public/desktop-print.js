@@ -1,7 +1,12 @@
 /*
- * Static print page script for the Windows Tauri shell.
- * The shell calls window.__pedigreePrint(payload) after the page loads.
- * This page holds no app code, starts no app script, and touches no app storage.
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Runs the static Windows print page: shows the document, opens the system
+ * print dialog, and closes the print window when the dialog closes.
+ * PART 2 — FOR AI / DEVELOPERS: The shell calls window.__pedigreePrint(payload) after the page
+ * loads. This file holds no app code, starts no app script, and touches no app storage. It closes
+ * its window through plugin:window|close (capability print, core:window:allow-close).
  */
 (function () {
   'use strict';

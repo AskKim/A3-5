@@ -696,6 +696,10 @@ export default defineConfig(() => {
             // The static privacy page is opened online from Settings and About; it is not a screen
             // the offline app boots, so keeping it out of the precache leaves the install budget unchanged.
             'privacy.html',
+            // The Windows shell's static print page and its script: only the Tauri print window
+            // loads them, never the browser app, so they stay out of the precache and install budget.
+            'desktop-print.html',
+            'desktop-print.js',
             // iOS launch plates: the system fetches one of them while the installed app starts, the
             // app itself never does, so precaching nine plate-sized PNGs would cost the install
             // budget for a picture the service worker can never serve anything from.
