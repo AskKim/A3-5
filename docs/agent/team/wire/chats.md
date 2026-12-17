@@ -36,6 +36,13 @@ marker, newest first.
 - Do not repeat: No request accepted as background; three defects named, not fixed; no fix in this job; jobs 46 and 47 were already done on main; job 48 remains open.
 - Chat: freebuff/0235c0d7f343d1fc039b9708
 
+### 2026-12-17 09:02 CST — chats (chat: Buffy)
+
+- Did: Updated live references from AskKim/Misc to AskKim/staging after the public repo rename on 2026-12-17: rules (START_FAST.md, OFF_HOURS.md, MEMORY_AND_JUDGEMENT.md, START_AS_A_NEW_ASSISTANT.md, WORKING_TOGETHER.md), team pages (MISC_BRIDGE.md, README.md, CHANNEL.md), READMEs (docs/README.md, docs/agent/README.md), MEMORY_JOGGER.md, docs/plans/workorder-after-tag-tidy.yaml and src/domain/humanAttentionRegister.ts (its evidence anchor now points at an unchanged phrase in the dated findings page); removed the Phase C public/ and src UI icon sprite sheet row and dropped it from the decisions line in workorder-after-tag-tidy.yaml per Kim's ruling; left dated historical records (wire/LANDED history, old findings and state pages, ask snapshots) and the docs/agent/team/MISC_BRIDGE.md file name unchanged; regenerated src/app/adminPlanRunSummary.ts and docs/agent/state/REMAINING_WORK.md; no app behaviour, gate, ceiling, budget, master prompt or AskKim/Pedigree change.
+- Ref: Branch docs/staging-rename-2026-12-17-ae2d from fresh origin/main 259c2afb3; tracked plan workorder-after-tag-tidy now 9 open rows; verify:human-register PASS (64 rows), focused tests 16/16 PASS; audit:docs -- --check, verify:agent-doc-links, check:doc-claims, verify:plans, verify:remaining-work, verify:gates, preflight:lint, gen-preflight, tsc --noEmit, build and verify:bundle-budget PASS; landing through the Merge Train.
+- Do not repeat: Leave dated historical AskKim/Misc mentions as history unless a check fails; docs/agent/team/MISC_BRIDGE.md keeps its file name because no check requires a rename; the icon sprite sheet row is removed and must not be re-added; no live repo, app behaviour, gate, ceiling, budget or master prompt touched; nothing waits on another chat.
+- Chat: Buffy
+
 ### 2026-12-17 08:45 CST — chats (chat: c2188e4)
 
 - Did: F2 of workorder-test-signals-and-fixtures: CloudAppFolderSyncPanel keeps no store and writes no record, so the five port-driven tests in CloudAppFolderSyncPanel.test.tsx now wait on the sync ports' recorded call and the returned promise resolving to the RunCloudAppFolderSyncResult (or rejecting for PKCE) before reading the rendered status or alert (test commit 2d9023b87); red-first with the port calls removed failed all five at that wait, with the state writes removed failed four at the rendered status or alert, restored passed 9 of 9 with no timeout raised.
