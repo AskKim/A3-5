@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 12:16 CST — chats (chat: freebuff/322d9227a579a1482bb63702)
+
+- Did: Bumped Gradle 8.13 to 8.14.9 across the Android wrapper distributionUrl, every CI setup-gradle pin and reusable default, verify-android, android-wrapper README and the dependabot note; AGP 8.13.2 and Kotlin stay unchanged; gradlew, gradlew.bat and gradle-wrapper.jar stay unchanged because the 8.13 wrapper launched 8.14.9 in the CodeQL gradlew builds.
+- Ref: Commit 65372b70d landed on main as merge 17c99376d; CI (Reusable Trial) run 50102611494 android-apk / build-apk success with setup-gradle 8.14.9; CodeQL run 50102601302 java-kotlin Stage PWA and Build wrapper success through ./gradlew; verify:android, npx tsc --noEmit, verify:gates, preflight:lint and verify:landing-tree PASS.
+- Do not repeat: No Gradle 9 or AGP 9 bump; AGP 8.13.2 and Kotlin unchanged; wrapper jar and scripts not regenerated; the Out-of-date Gradle version notice remains because Gradle 9 exists; no unrelated code, live repo, gates, ceilings, budget or master prompt touched; nothing waits on another chat.
+- Chat: freebuff/322d9227a579a1482bb63702
 ### 2026-12-17 12:16 CST — chats (chat: freebuff/9da116a83982aebc61faa880)
 
 - Did: Walked Storage Stress against a real keeper Rabbit litter on fresh origin/main 8dd10304: 14 animals (2 parents, 12 kits), 1 breeding, 1 care log, 1 photo, 1 species profile, 6 tasks and settings built through the UI; baseline marked 0 and Clear disabled; Small wrote 361 rows; Cancel kept all 361 marked rows; Clear removed 361 and every keeper row and setting survived before and after reload; phone 390 x 844 and reload-before-Clear also passed. Found STRESS-KEEPER-1: a restored backup with keeper animal id stress-a-999999 was marked and Clear deleted it; fixed with strict per-table species, generated id shape and storage-stress-generated tag predicates plus a blocker that refuses runs while keeper rows use reserved shapes; red-first 5 failed then 9 focused test files and 69 tests passed; lint and build:audit passed; post-fix browser probes refused stress-a-999999 and kept arbitrary stress-keeper-* keeper rows across Small and Clear.
