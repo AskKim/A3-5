@@ -30,6 +30,26 @@ changed.
 | 36-37 | "Native backup vault: replicate encrypted/binary snapshots to native app storage (`NativeBackupVault.kt`)." | `NativeBackupVault.kt` writes raw snapshot bytes into `filesDir/pedigree-vault/` (formats `json`, `sqlite`, `zip` or `bin`; SHA-256 dedup; five-snapshot rotation at `MAX_RETAINED_SNAPSHOTS = 5`) and does not encrypt them. The only caller, `src/hooks/workspaceStore/useBackupExports.ts:109-156`, sends `JSON.stringify(hydratedSnapshot)` encoded as UTF-8 with `format: 'json'` and no passphrase. Passphrase encryption exists for export files (`src/storage/passphraseCrypto.ts`, `src/domain/encryptedExport.ts`) but is not used by the vault mirror. | "Native backup vault: mirror unencrypted backup snapshots to native app storage (`NativeBackupVault.kt`), keeping the latest five." |
 | 8-9, 40-44 | Part 1 says "the Apple and desktop containers that come later"; section 3 describes Apple and desktop shells only in future terms. | The Windows Tauri shell already exists in `desktop-wrapper/src-tauri/` (Tauri v2 `Cargo.toml`, `main.rs`, `lib.rs` and bridge commands), with `.github/workflows/build-windows-installer.yml` and `docs/plans/workorder-windows-installer.yaml`; `desktop-wrapper/README.md` §3 documents the Windows shell Phase 1, and `docs/agent/state/windows-shell-phase-1-2026-12-17.md` records its fixes. `apple-wrapper/` is still contracts only and `ios-wrapper/` is a placeholder; Electron remains a contract fallback in `desktop-wrapper/README.md` and `BRIDGE_CONTRACT.md`. | "Part 1: name the Windows Tauri desktop shell in `desktop-wrapper/` and say only Apple and other desktop containers come later. Section 3: add that the Windows Tauri shell implements the desktop bridge (`exportBinary`, `printDocument`, native storage, external links, OAuth) and Electron remains a fallback contract." |
 
+### Fix status (2026-12-17 fix work order)
+
+All 5 breaks were re-checked against fresh `origin/main`
+`2f4860172aff2377dee1800df5e2a56295ddfe75` right before the edit. All 5 were still present; none was
+moot. The source page was fixed in `7a95776650268b7bd44c9fd6c7b22833e7c5d40f` (`7a9577665`,
+`fix(rules): apply PLATFORM_SHELLS fresh-eyes fixes`): one file changed, 14 insertions and 11
+deletions, blob `1f1a8810` to `66cd5be09`, 50 to 53 lines (36 to 39 non-blank). No app code, copy,
+gate, workflow or other rules page changed. The unrelated pre-existing `check:doc-index`
+`COVERAGE_DARK_LINES.md` references in `COVERAGE.md` were left alone.
+
+| Break | Lines | Status | Re-check on fresh `origin/main` `2f4860172` |
+| --- | --- | --- | --- |
+| 1 | 16 | Fixed in `7a9577665` | `Last-Edited` is now 2026-12-14; history still shows `ad82a13d3` on 2026-12-14 as the latest change and `fb5d5a8d5`/`6b06b74ff` on 2026-12-08 as the last prose edits. |
+| 2 | 18-19 | Fixed in `7a9577665` | The rule now says “never a platform or user-agent check in feature code”; `AGENTS.md:85` still carries the same qualifier, and the UA fallbacks at `platformBridge.ts:162` and `webFileActions.ts:90` are unchanged. |
+| 3 | 28-29 | Fixed in `7a9577665` | Save and Share actions are now separated; `platformBridge.ts:417` and `pedigreeBridge.ts:496` still gate Web Share on `mode === 'share'`, `webFileActions.ts:577-578` still requires `navigator.share` and `navigator.canShare`, and save paths still use Blob downloads. |
+| 4 | 36-37 | Fixed in `7a9577665` | The vault line now says “mirror unencrypted backup snapshots ... keeping the latest five”; `NativeBackupVault.kt` still keeps five snapshots, and `useBackupExports.ts:151` still sends `format: 'json'` with no passphrase or encryption. |
+| 5 | 8-9, 40-44 | Fixed in `7a9577665` | Part 1 now names the Windows Tauri shell in `desktop-wrapper/`; section 3 names its desktop bridge and the Electron fallback. Re-checked on fresh `main`: `desktop-wrapper/src-tauri/Cargo.toml` (`Thin Tauri v2 Windows shell`), `src/main.rs`, `src/lib.rs`, `.github/workflows/build-windows-installer.yml`, `docs/plans/workorder-windows-installer.yaml`, `desktop-wrapper/README.md` (Windows shell Phase 1; Tauri preferred, Electron fallback), and `docs/agent/state/windows-shell-phase-1-2026-12-17.md` (Last-Edited 2026-12-17; five Phase 1 defect rows) all exist. `apple-wrapper/README.md` is still upcoming and `ios-wrapper/README.md` is a placeholder. |
+
+**Left open: none.**
+
 ### What matched
 
 - Header and shape: SPDX header, title `Platform shells and bridge contracts`, Part 1 and Part 2

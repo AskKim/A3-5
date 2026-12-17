@@ -3,8 +3,8 @@
 #
 # PART 1 — FOR HUMANS: Builds the Android `.apk` files (debug and release) wrapping the verified web
 #   app so you can download and install them from the run's Artifacts section.
-# PART 2 — FOR AI / DEVELOPERS: Hybrid APK build (`npm test` + `npm run verify:gates`, Gradle 8.13,
-#   Java 17). Preserves `gradle-version: "8.13"` (`verify:android`) and `NODE_ENV: production` scope
+# PART 2 — FOR AI / DEVELOPERS: Hybrid APK build (`npm test` + `npm run verify:gates`, Gradle 8.14.9,
+#   Java 17). Preserves `gradle-version: "8.14.9"` (`verify:android`) and `NODE_ENV: production` scope
 #   (`releaseReadiness.test.ts`). Adjust app slug & wrapper paths in top-level `env:`.
 
 name: Build Android APK
@@ -93,10 +93,10 @@ jobs:
           distribution: "temurin"
           java-version: ${{ env.JAVA_VERSION }}
 
-      - name: Setup Gradle 8.13
+      - name: Setup Gradle 8.14.9
         uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: "8.13"
+          gradle-version: "8.14.9"
 
       - name: Decode release keystore if secrets are configured
         id: keystore
