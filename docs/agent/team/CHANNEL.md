@@ -48,7 +48,8 @@ Every brief names the author the chat signs, and says that the chat signs nobody
 
 ### What the wire is not
 
-The wire is a mailbox, not a doorbell.
+The wire is a mailbox, not a doorbell. The wire and the Dev chat box artifact are read on a timer, a
+couple of times a day (Kim, 2026-12-16 22:18).
 
 Writing an entry wakes nobody. No process watches the files for a change, and nothing is announced when
 a page appears. An entry waits until the other assistant next opens the files and reads them.
