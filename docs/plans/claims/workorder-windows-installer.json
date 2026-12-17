@@ -1,9 +1,0 @@
-{
-  "plan": "workorder-windows-installer",
-  "label": "c6b38ff",
-  "kind": "chat",
-  "claimedAt": "2026-12-15T04:24:04Z",
-  "heartbeatAt": "2026-12-15T04:24:04Z",
-  "branch": "freebuff/6b38ffd1b0270708fe55e783",
-  "baseSha": "a4726677c49c088fc47c308812fc5a735953d18e"
-}

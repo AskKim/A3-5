@@ -17,10 +17,11 @@ Allowlisted Rust commands invoked via `invoke(cmd, args)`:
 - `bridge_print_document`
 - `bridge_storage_op`
 - `bridge_open_external`
+- `bridge_oauth_start`
 
-The fifth hook is the back-press event: the shell emits `app://back-press` to the `main`
-window (tray **Back** item) and `desktopBridgeAdapter.ts` subscribes through
-`window.__TAURI__.event.listen`. `withGlobalTauri` stays on for that one hook: moving it to
+The shell also emits two events to the `main` window: `app://back-press` (tray **Back** item)
+and `app://oauth-callback` (loopback sign-in result). `desktopBridgeAdapter.ts` subscribes through
+`window.__TAURI__.event.listen`. `withGlobalTauri` stays on for these hooks: moving them to
 `__TAURI_INTERNALS__` (`plugin:event|listen`) was measured at about 650 B more in the boot chunk,
 and the boot closure is at its fixed ceiling. No extra command name is added.
 
@@ -52,6 +53,36 @@ Cancel is a quiet no-op, as in a browser where a cancelled download shows nothin
 maps `status: "canceled"` to `{ ok: true, handledBy: "native-desktop", canceled: true }`; a
 failed result maps to `{ ok: false, handledBy: "error", error }`. The old
 `{ ok: false, error: "Save dialog canceled" }` shape is gone.
+
+### `bridge_oauth_start` and `app://oauth-callback` result shapes (WIN-SIGNIN-LOOPBACK-1)
+
+In the desktop shell, sign-in starts in the system browser, never in the main webview. The app
+stores its pending PKCE record, then calls `bridge_oauth_start({ authUrl })`. The command:
+
+- accepts only `https://accounts.google.com/...` or `https://login.microsoftonline.com/...`;
+- stops any earlier listener, binds `127.0.0.1:45871`, and opens `authUrl` in the system browser;
+- returns `{ "ok": true, "status": "started" }` when the browser opened, or
+  `{ "ok": false, "status": "failed", "error": "<reason>" }` when the URL is refused, the port is
+  already in use, or the browser cannot open. The app clears the pending record and shows the
+  error, and the app window stays usable.
+
+The listener accepts one request to `/oauth/callback`, reads `code`, `state` and `error`, writes a
+small plain HTML page that says the keeper can return to the app, closes the listener, and emits
+`app://oauth-callback` to `main` with:
+
+- `{ "outcome": "code", "code": "<code>", "state": "<state>" }`
+- `{ "outcome": "cancelled", "error": "access_denied", "state": "<state>" }`
+- `{ "outcome": "error", "error": "<reason>", "state": "<state>" }`
+
+Other paths get a 404 page and the listener keeps waiting for the callback. A listener with no
+callback closes after 300 seconds and emits `{ "outcome": "error", "error": "sign_in_expired" }`.
+Starting a new sign-in stops the old listener first, and a failed browser open stops the listener
+before returning. The listener never stays open after a callback, a timeout, a failure or a
+replacement.
+
+The app validates `state` against its pending record and finishes the existing PKCE token exchange
+for Google Calendar, Google Drive and OneDrive. A mismatch, cancel or failure shows the existing
+honest error and leaves the app usable. The main webview never navigates to Google or Microsoft.
 
 ## 3. Security & Atomic Write Invariants
 - Never expose raw filesystem paths, arbitrary shell execution, or unrestricted `ipcRenderer` to the renderer.
