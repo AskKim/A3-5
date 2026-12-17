@@ -37,6 +37,12 @@ keeps or resubmits that part on a fresh `queue-*` branch and lands it, then dele
 `failed-*` branch. The automatic failed-branch cleanup still covers chats that vanish mid-failure
 and strand a branch.
 
+The scheduled failed-branch unmerged report runs daily at 08:47 UTC and by manual dispatch. It
+re-checks the `failed-*` branches still off `main` after a fresh fetch, names the old ones and the
+failed gate each one shows when known, notes the three branches that need a call, and comments on
+the existing cleanup rolling issue. It is report-only: it never deletes a branch, never marks one
+for deletion and never opens a new issue.
+
 No new checklist, owner-only row or gate comes with this rule; the checks already there cover what
 they cover.
 
@@ -56,6 +62,16 @@ they cover.
   any part `main` still needs or that benefited from the landing but was left out; keep or resubmit
   that part on a fresh `queue-*` branch and land it, then delete your own `failed-*` branch. The
   automatic failed-branch cleanup still stays for chats that vanish mid-failure and strand a branch.
+- **Unmerged `failed-*` report:** `.github/workflows/report-failed-branches.yml` runs
+  `scripts/report-failed-branches.ts` daily at `47 8 * * *` UTC and by `workflow_dispatch`. It calls
+  `cleanupFailedBranches({ dryRun: true })` after a fresh fetch of `origin/main` and the origin
+  `failed-*` heads, reuses the same `git cherry` test, and lists the unmerged branches with age,
+  branch names older than 72 hours, and the failed gate from the `merge-train` commit status when
+  known. It notes the three needs-a-call branches (`failed-1797117143000-baf844964`,
+  `failed-1797117374000-a75228519`, `failed-1797117766000-a75228519`) without marking them for
+  deletion, and comments only on the existing rolling issue labelled `failed-branch-cleanup`; it
+  never deletes a branch, never pushes to `main`, never edits repo files and never opens an issue
+  or PR.
 - **When this pass runs:** at the end of every turn or work order, and a full final pass when Kim
   asks. A chat whose only leftovers are optional improvements is housekept, closed and treated as
   done; never claim the whole project is finished unless the record says so.
