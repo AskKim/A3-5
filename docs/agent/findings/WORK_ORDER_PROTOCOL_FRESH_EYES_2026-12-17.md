@@ -13,9 +13,11 @@ Every named path, command, link, count and claim was checked against the tree an
 [AGENTS.md](../../../AGENTS.md), [ASSISTANT_ROUND.md](../rules/ASSISTANT_ROUND.md),
 [OWNERSHIP.md](../team/OWNERSHIP.md), [DECISIONS.md](../team/DECISIONS.md),
 [PLAN_LIFECYCLE.md](../rules/PLAN_LIFECYCLE.md) and [WORKING_TOGETHER.md](../rules/WORKING_TOGETHER.md).
-The page was not edited; no code or copy changed.
+The read phase did not edit the page; the follow-up fix job edited it as recorded under Fix status. No code or copy changed.
 
 **Result: 12 breaks.**
+
+**Fix status:** all 12 breaks fixed in commit `9503dfba2` (2026-12-17); `AGENTS.md` line 171 is left untouched as instructed, and no break needed a ruling.
 
 | Lines | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
@@ -94,7 +96,24 @@ The page was not edited; no code or copy changed.
 **Basis.** Fresh `origin/main` `7d6855e00bdc3eb9d0e8d3b1ac467aed7ec1e0c6`, fetched at the start of the read.
 The landing merged fresh `origin/main` `30541983f` first; that merge changes no target page or named source
 page. `docs/agent/rules/WORK_ORDER_PROTOCOL.md` is 107 lines (89 non-blank), last changed in `311947a3c` on
-2026-12-15 01:35:14 UTC. Read-only on the source page; docs only.
+2026-12-15 01:35:14 UTC. The read phase left the source page untouched; fix commit `9503dfba2` edits only the source page, and the fix-status commit edits only this findings page.
+
+### Fix status
+
+All 12 breaks are fixed in commit `9503dfba2`; none needed a ruling.
+
+- Break 1 (line 14) — fixed in `9503dfba2`: points `AR:`/`WO:` rounds to `ASSISTANT_ROUND.md` (an `AR:` round keeps only `ALIGNED`, the order name and `complete`; a `WO:` round drops the block and ends with its content report) and limits the status-line scope to owner-round coding or work-order tasks.
+- Break 2 (lines 16-18) — fixed in `9503dfba2`: copied output is `PLANS mine=... claimed=<n> [quiet=<n>] open=<n>`, with no colon after `PLANS` and `quiet` between `claimed` and `open`; the line 29 example uses the same shape.
+- Break 3 (line 16) — fixed in `9503dfba2`: says `verify:plans` scans `.yaml` plan files only and a `*.md` plan is checked by hand outside its line.
+- Break 4 (line 17) — fixed in `9503dfba2`: removes the 45-character limit from the `PLANS` line and states it has no character limit.
+- Break 5 (line 18) — fixed in `9503dfba2`: `claimed=` counts every live claim now, this chat's own included; the stale "five filenames" count is replaced with listing open plan names on demand.
+- Break 6 (line 25) — fixed in `9503dfba2`: names an unclaimed parent, another label, and no open steps as the fail cases; a quiet parent under the same label with open steps is reported `QUIET-PARENT`, not failed.
+- Break 7 (line 28) — fixed in `9503dfba2`: link text is now `LANDING.md`. `AGENTS.md` line 171 repeats the stale `LANDING_WINDOW.md` label and is left untouched as instructed.
+- Break 8 (line 40) — fixed in `9503dfba2`: execution policy now requires `plans:sync`, a block commit, gates and landing on `main` at each top-level block before the next; drops the registry-entry wording and the unused `execution_policy:` restatement.
+- Break 9 (lines 43-44, 49-50) — fixed in `9503dfba2`: one comma-separated `EXISTING INCOMPLETE:` line goes in the opener block under `ALIGNED`, after `PLANS:` and before `STATUS:`, never appended after the reply or repeated per item.
+- Break 10 (lines 51-64) — fixed in `9503dfba2`: schema is the baseline, with no fixed `status` row cap and optional live fields (`target_release:`, `claimed_by:`, `milestones:`, plan-specific blocks) allowed.
+- Break 11 (lines 80-83, 101-103) — fixed in `9503dfba2`: names `npm run build && npm run verify:chunks` as the measuring command; `npm run measure -- <name>` is a lookup that prints command, base, direction and lands-in file; the worked example matches.
+- Break 12 (line 106) — fixed in `9503dfba2`: Resume and both re-scans include legacy `plan-*.yaml` alongside `handoff-*.yaml`.
 
 **Commands and probes.**
 
@@ -137,6 +156,8 @@ page. `docs/agent/rules/WORK_ORDER_PROTOCOL.md` is 107 lines (89 non-blank), las
 | 96-103 | Before/after worked example | break 101-103 (measure command prints no number); before example matches rule |
 | 105-107 | Resume, re-scan, skip list, Drop/Clear, suggestions-backlog | break 106 (plan-* omitted); line 107 and paths match |
 
-**Checks for this findings page.** `npm run audit:docs -- --check` PASS (4,613 files, 70 READMEs,
-0 findings), `npm run verify:agent-doc-links` PASS (3,306 links across 484 files, 216 fragments) and
-`git diff --check` PASS. No source-page edit, code or copy change.
+**Checks for this findings page.** Read phase: `npm run audit:docs -- --check` PASS (4,613 files,
+70 READMEs, 0 findings), `npm run verify:agent-doc-links` PASS (3,306 links across 484 files,
+216 fragments) and `git diff --check` PASS. Fix phase: `npm run audit:docs -- --check` PASS (4,614 files,
+70 READMEs, 0 findings), `npm run verify:agent-doc-links` PASS (3,312 links across 485 files,
+216 fragments) and `git diff --check` PASS; `AGENTS.md`, code and tests are untouched.
