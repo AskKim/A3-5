@@ -1,0 +1,34 @@
+name: tmp readme rows
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: tmp-readme-rows-1797511
+      - name: Add the two index rows
+        shell: python3
+        run: |
+          import base64
+          r1 = base64.b64decode("fCBbYGFnZW50L2ZpbmRpbmdzL1NIQVBFU19BTkRfV09SRFNfRlJFU0hfRVlFU18yMDI2LTEyLTE3Lm1kYF0oLi9hZ2VudC9maW5kaW5ncy9TSEFQRVNfQU5EX1dPUkRTX0ZSRVNIX0VZRVNfMjAyNi0xMi0xNy5tZCkgfCBGcmVzaC1leWVzIHJlYWQgb2YgYGRvY3MvYWdlbnQvcnVsZXMvU0hBUEVTX0FORF9XT1JEUy5tZGAgb24gZnJlc2ggYG9yaWdpbi9tYWluYCBgZGVmYTNjNGNhYDogYWxsIDgyIGxpbmVzICg0MiBub24tYmxhbmspIGNoZWNrZWQgYWdhaW5zdCBgTU9EVUxFU19BTkRfT1ZFUkxBUFMubWRgLCBgSElERV9NT0RVTEUubWRgLCBgTU9EVUxFX0tFRVBfT0ZGLm1kYCwgdGhlIG1vZHVsZSByZWdpc3RyeSwgYmFja3VwIGFyY2hpdmUsIGhlYWx0aC1yZWZlcmVuY2UgYW5kIGNhbGVuZGFyIGNvZGU7IDUgYnJlYWtzIOKAlCAidGVuIGtpbmRzIG9mIHRoaW5nIiBhYm92ZSBlbGV2ZW4gbGlzdGVkIGdyb3VwaW5ncyAoMTgpLCAiVGhlIHR3byB0aGUgZW5naW5lIGlzIG1pc3NpbmciIGFib3ZlIHRocmVlIHNoYXBlcyB0aGUgZW5naW5lIGxhY2tzIGluY2x1ZGluZyB0aGUgZGVmZXJyZWQgUGxhY2UgKDQyLTQ4KSwgdGhlIGJhY2t1cCBob2xkcyByZWNvcmRzLCBwaG90b3MgYW5kIGJpbmRlciBwYWdlcyBhbmQgbm90IGdlbmVyYXRlZCBQREZzIG9yIGxvY2FsIHdpa2kgcGFnZXMgKHRoZSBoZWFsdGggbGlicmFyeSBpcyBleHRlcm5hbCB3aWtpIGxpbmtzIGFuZCBhIHZldCBQREYgZm9sZGVyIHBvaW50ZXIgbmV2ZXIgY29waWVkIGludG8gYSBiYWNrdXApICg2MCksICJoaWRkZW4gLi4uIGNvZGUgc3RpbGwgaW4gcGxhY2UiIGFsdGhvdWdoIHRoZSBrZWVwZXIgYnVpbGQgc3RyaXBzIHRoZSBzY3JlZW4sIHN0dWJiZWQgcGFuZWxzIGFuZCBwYXlsb2FkcyB3aGlsZSBzb3VyY2UgYW5kIHRlc3RzIHN0YXkgKDc4KSwgYW5kIHRoZSBwcmUtZmxpZ2h0IGxhdW5jaGVyIHByb21wdHMgYXJlIHJlYWwgZmlsZXMgdW5kZXIgYHByb21wdHMvcHJlZmxpZ2h0L3VuaS9gLCBub3QgY29tbWVudHMga2VwdCBmb3IgbGF0ZXIgKDgwKTsgd3JpdGUgdGltZSAyMjo1NyBDU1QsIGN1bGwgdm9jYWJ1bGFyeSwgaXRlbS9ldmVudCBzcGxpdCwgY2FsZW5kYXIsIHRhc2sgc3RhdGUgYW5kIGR1ZSBkYXRlLCBtb2R1bGUgb3ZlcmxhcCBydWxlLCBrZWVwLW9mZiBsaXN0LCBjb21wYW5pb24gbGluayBhbmQgYWxsIHNoYXBlIGRlc2NyaXB0aW9ucyBtYXRjaDsgc291cmNlIHBhZ2Ugbm90IGVkaXRlZCwgZG9jcyBvbmx5LiB8Cg==").decode("utf-8")
+          r2 = base64.b64decode("fCBbYFNIQVBFU19BTkRfV09SRFNfRlJFU0hfRVlFU18yMDI2LTEyLTE3Lm1kYF0oLi9maW5kaW5ncy9TSEFQRVNfQU5EX1dPUkRTX0ZSRVNIX0VZRVNfMjAyNi0xMi0xNy5tZCkgfCBGcmVzaC1leWVzIHJlYWQgb2YgYGRvY3MvYWdlbnQvcnVsZXMvU0hBUEVTX0FORF9XT1JEUy5tZGAgb24gZnJlc2ggYG9yaWdpbi9tYWluYCBgZGVmYTNjNGNhYDogODIgODI").decode("utf-8")
+          def insert(path, header, row):
+              lines = open(path, encoding="utf-8").read().split("\n")
+              i = lines.index(header)
+              assert lines[i + 1] == "| --- | --- |", lines[i + 1]
+              lines.insert(i + 2, row.rstrip("\n"))
+              open(path, "w", encoding="utf-8").write("\n".join(lines))
+          insert("docs/README.md", "| Document | What it answers |", r1)
+          insert("docs/agent/README.md", "| Page | What it holds |", r2)
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q .github/workflows/tmp-readme-rows.yml
+          git add docs/README.md docs/agent/README.md
+          git commit -m "docs(findings): add SHAPES_AND_WORDS fresh-eyes index rows"
+          git push origin HEAD:tmp-readme-rows-1797511
