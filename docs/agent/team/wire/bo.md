@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-17 07:39 CST — bo
+
+- Did: Added the 201 missing rows to the docs/agent/README.md state and findings tables (153 state, 48 findings) from each page's own title and opening lines; added state page docs/agent/state/doc-index-rows-2026-12-17.md and README rows in docs/agent/README.md and docs/README.md; left existing rows and wording untouched. Checked the three rule-named missing pages: docs/agent/COVERAGE_DARK_LINES.md and docs/agent/SWEEP_ALREADY_RULED_OUT.md were merged into docs/agent/rules/COVERAGE.md and docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md and archived in AskKim/buffy archive/agent/, and docs/HUMAN_ACK.md was retired on 2026-12-09; the 5 remaining check hits are historical mentions, left for Bo.
+- Ref: Branch docs/doc-index-rows-2026-12-17 from fresh origin/main f6421636d; npm run check:doc-index -- --dry-run on the branch: 253 state pages, 130 findings pages, 46 rule files, 0 missing docs/agent/README.md rows, 0 missing docs/README.md rows, 0 stale rows, 5 missing rule-named pages (historical mentions); audit:docs -- --check 0 findings; verify:agent-doc-links PASS; verify:gates PASS.
+- Do not repeat: Bo: decide whether the 5 historical rule mentions of COVERAGE_DARK_LINES.md, SWEEP_ALREADY_RULED_OUT.md and HUMAN_ACK.md stay as written; no prompt, scorecard, deploy file, budget, ceiling, verify:* threshold, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+
 ### 2026-12-17 06:58 CST — bo
 
 - Did: Built offload candidate 7 from OFFLOAD_CANDIDATES_2026-12-17: .github/workflows/orphan-docs-retired-cards.yml runs Sundays 41 2 * * 0 UTC and workflow_dispatch; scripts/orphan-docs-retired-cards.ts lists tracked docs/**/*.md pages with no inbound link and no index mention and wake cards in docs/agent/team/wake/ whose chat label is retired (live labels derived from wire/chats.md and docs/plans/claims/*.json), and updates one rolling GitHub issue labelled orphan-docs-retired-cards (marker orphan-docs-retired-cards) with path-and-reason findings or a short clean result; never edits files, pushes main or opens a PR; added 6 tests, rule docs/agent/rules/ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS.md, state page docs/agent/state/orphan-docs-retired-cards-2026-12-17.md, README rows, guide rows, workflows:write and knowledge:write
