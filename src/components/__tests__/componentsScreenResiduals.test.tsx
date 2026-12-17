@@ -89,6 +89,16 @@ function optimizedImage(over: Partial<OptimizedImagePayload> = {}): OptimizedIma
   };
 }
 
+function deferAnswer<T>() {
+  let resolve!: (value: T | PromiseLike<T>) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((nextResolve, nextReject) => {
+    resolve = nextResolve;
+    reject = nextReject;
+  });
+  return { promise, resolve, reject };
+}
+
 /** The real port shape, so a fake cannot be missing a member or a payload field. */
 function makeOptimizer(overrides: Partial<ImageOptimizerPort> = {}): ImageOptimizerPort {
   return {
@@ -310,8 +320,8 @@ describe('GettingStartedScreen residuals', () => {
 });
 
 describe('BenchScreen residuals', () => {
-  function renderBench() {
-    const onArchiveAnimal = vi.fn(async () => undefined);
+  function renderBench(overrides: { onArchiveAnimal?: (animalId: string) => Promise<void> } = {}) {
+    const onArchiveAnimal = overrides.onArchiveAnimal ?? vi.fn(async () => undefined);
     const onOpenPedigree = vi.fn();
     const onQuickAddAnimal = vi.fn(async () => 'new-animal-id');
     render(
@@ -347,15 +357,23 @@ describe('BenchScreen residuals', () => {
   });
 
   it('opens the pedigree and archives the active animal, moving to the next row', async () => {
-    const { onArchiveAnimal, onOpenPedigree } = renderBench();
+    const archiveAnswer = deferAnswer<void>();
+    const onArchiveAnimal = vi.fn(() => archiveAnswer.promise);
+    const { onOpenPedigree } = renderBench({ onArchiveAnimal });
 
     fireEvent.click(screen.getByRole('button', { name: /Pedigree \/ Print/i }));
     expect(onOpenPedigree).toHaveBeenCalled();
 
-    const firstName = activeData.animals[0].name;
+    const workingOn = screen.getByTestId('bench-working-on').textContent;
     fireEvent.click(screen.getByRole('button', { name: 'Archive' }));
-    await waitFor(() => expect(onArchiveAnimal).toHaveBeenCalled());
-    await waitFor(() => expect(document.body.textContent).not.toContain(`Bench · ${firstName}`));
+    // The archive port's resolved promise is the write signal; the next row is read after it.
+    await waitFor(() => expect(onArchiveAnimal).toHaveBeenCalledTimes(1));
+    const archivePortAnswer = onArchiveAnimal.mock.results[0]?.value;
+    expect(archivePortAnswer).toBe(archiveAnswer.promise);
+    expect(screen.getByTestId('bench-working-on').textContent).toBe(workingOn);
+    archiveAnswer.resolve(undefined);
+    await expect(archivePortAnswer).resolves.toBeUndefined();
+    await waitFor(() => expect(screen.getByTestId('bench-working-on').textContent).not.toBe(workingOn));
   });
 
   it('opens and closes the quick-add sheet', () => {
@@ -440,11 +458,8 @@ describe('BenchScreen residuals', () => {
       settings: makeSettings(),
     });
     const data = activeDataFrom(benchSnapshot, 'Rabbit');
-    const onCommitEntry = vi.fn(async () => ({
-      ok: true,
-      animalId: 'b1',
-      summary: ['Weight 2.2 kg'],
-    }));
+    const commitAnswer = deferAnswer<{ ok: true; animalId: string; summary: string[] }>();
+    const onCommitEntry = vi.fn(() => commitAnswer.promise);
     render(
       <BenchScreen
         activeData={data}
@@ -464,8 +479,13 @@ describe('BenchScreen residuals', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Weights' }));
     fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '2.2' } });
     fireEvent.submit(document.querySelector('form') as HTMLFormElement);
-    // The commit port is the signal that the write finished; the placed notice is read after it.
+    // The commit port's resolved promise is the write signal; the placed notice is read after it.
     await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
+    const commitPortAnswer = onCommitEntry.mock.results[0]?.value;
+    expect(commitPortAnswer).toBe(commitAnswer.promise);
+    expect(document.body.textContent).not.toContain('Saved Juniper. Next: Maple.');
+    commitAnswer.resolve({ ok: true, animalId: 'b1', summary: ['Weight 2.2 kg'] });
+    await expect(commitPortAnswer).resolves.toEqual({ ok: true, animalId: 'b1', summary: ['Weight 2.2 kg'] });
     await waitFor(() =>
       expect(document.body.textContent).toMatch(/Saved Juniper\. Next: Maple\./)
     );
@@ -580,10 +600,15 @@ describe('EconomicsLedgerScreen residuals', () => {
 
   it('reports a failed CSV export instead of throwing', async () => {
     renderLedger();
-    downloadMock.download.mockRejectedValueOnce(new Error('Disk write failed'));
+    const exportAnswer = deferAnswer<undefined>();
+    downloadMock.download.mockReturnValueOnce(exportAnswer.promise);
     fireEvent.click(screen.getByRole('button', { name: /Export Ledger CSV/ }));
-    // The download port records the attempt before the refusal is printed.
+    // The download port's rejected promise is the write signal; the refusal is read after it.
     await waitFor(() => expect(downloadMock.download).toHaveBeenCalledTimes(1));
+    const exportPortAnswer = downloadMock.download.mock.results[0]?.value;
+    expect(exportPortAnswer).toBe(exportAnswer.promise);
+    exportAnswer.reject(new Error('Disk write failed'));
+    await expect(exportPortAnswer).rejects.toThrow('Disk write failed');
     await waitFor(() => expect(document.body.textContent).toContain('Disk write failed'));
   });
 
@@ -605,9 +630,15 @@ describe('EconomicsLedgerScreen residuals', () => {
   it('reports a failed processing CSV export', async () => {
     renderLedger();
     fireEvent.click(screen.getByRole('tab', { name: /Meat & Pelt Yields/i }));
-    downloadMock.download.mockRejectedValueOnce(new Error('Yields write failed'));
+    const exportAnswer = deferAnswer<undefined>();
+    downloadMock.download.mockReturnValueOnce(exportAnswer.promise);
     fireEvent.click(screen.getByRole('button', { name: /Export Yields CSV/ }));
+    // The download port's rejected promise is the write signal; the refusal is read after it.
     await waitFor(() => expect(downloadMock.download).toHaveBeenCalledTimes(1));
+    const exportPortAnswer = downloadMock.download.mock.results[0]?.value;
+    expect(exportPortAnswer).toBe(exportAnswer.promise);
+    exportAnswer.reject(new Error('Yields write failed'));
+    await expect(exportPortAnswer).rejects.toThrow('Yields write failed');
     await waitFor(() => expect(document.body.textContent).toContain('Yields write failed'));
   });
 
@@ -640,15 +671,9 @@ describe('EconomicsLedgerScreen residuals', () => {
   });
 
   it('refuses a receipt image it cannot sanitize', async () => {
-    const optimizer = makeOptimizer({
-      optimizeImageFile: vi.fn<ImageOptimizerPort['optimizeImageFile']>(async () =>
-        optimizedImage({
-          originalFileName: 'receipt.png',
-          thumbnailDataUrl: 'not-a-data-url',
-          dataUrl: 'not-a-data-url',
-        })
-      ),
-    });
+    const receiptAnswer = deferAnswer<OptimizedImagePayload>();
+    const optimize = vi.fn<ImageOptimizerPort['optimizeImageFile']>(() => receiptAnswer.promise);
+    const optimizer = makeOptimizer({ optimizeImageFile: optimize });
     setImageOptimizerPort(optimizer);
     renderLedger();
     fireEvent.click(screen.getByRole('button', { name: /Add Expense \/ Income/ }));
@@ -657,6 +682,19 @@ describe('EconomicsLedgerScreen residuals', () => {
     fireEvent.change(fileInput, {
       target: { files: [new File(['x'], 'receipt.png', { type: 'image/png' })] },
     });
+    // The optimizer port's settled promise is the write signal; the alert is read after it.
+    await waitFor(() => expect(optimize).toHaveBeenCalledTimes(1));
+    const receiptPortAnswer = optimize.mock.results[0]?.value;
+    expect(receiptPortAnswer).toBe(receiptAnswer.promise);
+    expect(screen.queryByRole('alert')).toBeNull();
+    receiptAnswer.resolve(
+      optimizedImage({
+        originalFileName: 'receipt.png',
+        thumbnailDataUrl: 'not-a-data-url',
+        dataUrl: 'not-a-data-url',
+      })
+    );
+    await expect(receiptPortAnswer).resolves.toMatchObject({ dataUrl: 'not-a-data-url' });
     await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/encode receipt image/i));
     resetImageOptimizerPort();
   });
@@ -714,8 +752,10 @@ describe('EconomicsLedgerScreen residuals', () => {
       updatedAt: '2026-01-01T00:00:00.000Z',
     };
     const withBook: typeof activeData = { ...activeData, youthProjectBooks: [book] };
+    const saveBookAnswer = deferAnswer<boolean>();
+    const onSaveYouthProjectBook = vi.fn(() => saveBookAnswer.promise);
     setSandboxModuleOverride('youth-4h-books', 'active');
-    renderLedger({ activeData: withBook });
+    renderLedger({ activeData: withBook, onSaveYouthProjectBook });
     fireEvent.click(screen.getByRole('tab', { name: /4-H Project Books/i }));
     expect(document.body.textContent).toMatch(/Meat Pen 2026/);
 
@@ -724,6 +764,13 @@ describe('EconomicsLedgerScreen residuals', () => {
     const title = within(dialog).getAllByRole('textbox')[0];
     fireEvent.change(title, { target: { value: 'Meat Pen 2027' } });
     fireEvent.click(within(dialog).getByRole('button', { name: /Save/i }));
+    // The book save port's resolved promise is the write signal; the closed dialog is read after it.
+    await waitFor(() => expect(onSaveYouthProjectBook).toHaveBeenCalledTimes(1));
+    const saveBookPortAnswer = onSaveYouthProjectBook.mock.results[0]?.value;
+    expect(saveBookPortAnswer).toBe(saveBookAnswer.promise);
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    saveBookAnswer.resolve(true);
+    await expect(saveBookPortAnswer).resolves.toBe(true);
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     setSandboxModuleOverride('youth-4h-books', null);
   });
@@ -791,34 +838,55 @@ describe('SuggestionsBacklogScreen residuals', () => {
   });
 
   it('shows the save refusal the port raises', async () => {
-    const port = buildPort({ save: vi.fn(async () => Promise.reject(new Error('Disk is full'))) });
+    const saveAnswer = deferAnswer<Awaited<ReturnType<IdeasBacklogPort['save']>>>();
+    const save = vi.fn(() => saveAnswer.promise);
+    const port = buildPort({ save });
     renderScreen(port);
     fireEvent.click(screen.getByRole('button', { name: 'New Idea' }));
     fireEvent.change(screen.getByLabelText('Describe your suggestion or feature idea'), {
       target: { value: 'A real idea for the backlog' },
     });
     fireEvent.click(screen.getByRole('button', { name: /Submit Idea/i }));
-    await waitFor(() => expect(port.save).toHaveBeenCalledTimes(1));
+    // The save port's rejected promise is the write signal; the alert is read after it.
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    const savePortAnswer = save.mock.results[0]?.value;
+    expect(savePortAnswer).toBe(saveAnswer.promise);
+    expect(screen.queryByRole('alert')).toBeNull();
+    saveAnswer.reject(new Error('Disk is full'));
+    await expect(savePortAnswer).rejects.toThrow('Disk is full');
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Disk is full'));
   });
 
   it('reports a refused delete and a refused clear', async () => {
+    const removeAnswer = deferAnswer<Awaited<ReturnType<IdeasBacklogPort['remove']>>>();
+    const remove = vi.fn(() => removeAnswer.promise);
+    const clearAnswer = deferAnswer<Awaited<ReturnType<IdeasBacklogPort['clear']>>>();
+    const clear = vi.fn(() => clearAnswer.promise);
     const port = buildPort({
       load: vi.fn(async () => [
         { id: 'idea-1', text: 'Port the diagnostics panel', createdAtIso: '2026-11-28T00:00:00.000Z' },
       ]),
-      remove: vi.fn(async () => Promise.reject(new Error('Remove refused'))),
-      clear: vi.fn(async () => Promise.reject(new Error('Clear refused'))),
+      remove,
+      clear,
     });
     renderScreen(port);
 
     await waitFor(() => expect(screen.getByRole('button', { name: 'Remove captured idea' })).toBeTruthy());
     fireEvent.click(screen.getByRole('button', { name: 'Remove captured idea' }));
-    await waitFor(() => expect(port.remove).toHaveBeenCalledTimes(1));
+    // The remove port's rejected promise is the write signal; the refusal is read after it.
+    await waitFor(() => expect(remove).toHaveBeenCalledTimes(1));
+    const removePortAnswer = remove.mock.results[0]?.value;
+    expect(removePortAnswer).toBe(removeAnswer.promise);
+    removeAnswer.reject(new Error('Remove refused'));
+    await expect(removePortAnswer).rejects.toThrow('Remove refused');
     await waitFor(() => expect(document.body.textContent).toContain('Remove refused'));
 
     fireEvent.click(screen.getByRole('button', { name: /Clear All/i }));
-    await waitFor(() => expect(port.clear).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(clear).toHaveBeenCalledTimes(1));
+    const clearPortAnswer = clear.mock.results[0]?.value;
+    expect(clearPortAnswer).toBe(clearAnswer.promise);
+    clearAnswer.reject(new Error('Clear refused'));
+    await expect(clearPortAnswer).rejects.toThrow('Clear refused');
     await waitFor(() => expect(document.body.textContent).toContain('Clear refused'));
   });
 
@@ -834,9 +902,17 @@ describe('SuggestionsBacklogScreen residuals', () => {
   });
 
   it('keeps the list when a load fails and reports the reason', async () => {
-    const port = buildPort({ load: vi.fn(async () => Promise.reject(new Error('Port offline'))) });
+    const loadAnswer = deferAnswer<Awaited<ReturnType<IdeasBacklogPort['load']>>>();
+    const load = vi.fn(() => loadAnswer.promise);
+    const port = buildPort({ load });
     renderScreen(port);
-    await waitFor(() => expect(port.load).toHaveBeenCalledTimes(1));
+    // The load port's rejected promise is the read signal; the reason is read after it.
+    await waitFor(() => expect(load).toHaveBeenCalledTimes(1));
+    const loadPortAnswer = load.mock.results[0]?.value;
+    expect(loadPortAnswer).toBe(loadAnswer.promise);
+    expect(document.body.textContent).not.toContain('Port offline');
+    loadAnswer.reject(new Error('Port offline'));
+    await expect(loadPortAnswer).rejects.toThrow('Port offline');
     await waitFor(() => expect(document.body.textContent).toContain('Port offline'));
   });
 });
@@ -879,13 +955,16 @@ describe('ELegsScreen residuals', () => {
   });
 
   it('adds and removes a pending certificate, then reports a refused save', async () => {
-    const optimizer = makeOptimizer({
-      optimizeImageFile: vi.fn<ImageOptimizerPort['optimizeImageFile']>(async (file) =>
-        optimizedImage({ originalFileName: file.name })
-      ),
-    });
+    const firstUploadAnswer = deferAnswer<OptimizedImagePayload>();
+    const secondUploadAnswer = deferAnswer<OptimizedImagePayload>();
+    const optimize = vi
+      .fn<ImageOptimizerPort['optimizeImageFile']>()
+      .mockReturnValueOnce(firstUploadAnswer.promise)
+      .mockReturnValueOnce(secondUploadAnswer.promise);
+    const optimizer = makeOptimizer({ optimizeImageFile: optimize });
     setImageOptimizerPort(optimizer);
-    const onSaveShow = vi.fn(async () => false);
+    const saveAnswer = deferAnswer<boolean>();
+    const onSaveShow = vi.fn(() => saveAnswer.promise);
     // E-Legs is switched off in this build and the certificate controls go with it; the flow stays
     // covered for the day it returns, so the module is turned on through the app's own switch.
     setSandboxModuleOverride('e-legs', 'active');
@@ -896,27 +975,45 @@ describe('ELegsScreen residuals', () => {
     const file = new File(['x'], 'leg.png', { type: 'image/png' });
     fireEvent.change(input, { target: { files: [file] } });
 
+    // The optimizer port's settled promise is the upload signal; the pending row is read after it.
+    await waitFor(() => expect(optimize).toHaveBeenCalledTimes(1));
+    const firstUploadPortAnswer = optimize.mock.results[0]?.value;
+    expect(firstUploadPortAnswer).toBe(firstUploadAnswer.promise);
+    expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
+    firstUploadAnswer.resolve(optimizedImage({ originalFileName: 'leg.png' }));
+    await expect(firstUploadPortAnswer).resolves.toMatchObject({ originalFileName: 'leg.png' });
     await waitFor(() => expect(screen.getByRole('button', { name: 'Remove' })).toBeTruthy());
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
     expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
 
     fireEvent.change(input, { target: { files: [file] } });
+    await waitFor(() => expect(optimize).toHaveBeenCalledTimes(2));
+    const secondUploadPortAnswer = optimize.mock.results[1]?.value;
+    expect(secondUploadPortAnswer).toBe(secondUploadAnswer.promise);
+    expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
+    secondUploadAnswer.resolve(optimizedImage({ originalFileName: 'leg.png' }));
+    await expect(secondUploadPortAnswer).resolves.toMatchObject({ originalFileName: 'leg.png' });
     await waitFor(() => expect(screen.getByRole('button', { name: 'Remove' })).toBeTruthy());
     fireEvent.click(screen.getByRole('button', { name: 'Save certificate' }));
+    // The save port's refused promise is the write signal; the alert is read after it.
     await waitFor(() => expect(onSaveShow).toHaveBeenCalledTimes(1));
+    const savePortAnswer = onSaveShow.mock.results[0]?.value;
+    expect(savePortAnswer).toBe(saveAnswer.promise);
+    expect(screen.queryByRole('alert')).toBeNull();
+    saveAnswer.resolve(false);
+    await expect(savePortAnswer).resolves.toBe(false);
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('was not saved'));
     resetImageOptimizerPort();
     setSandboxModuleOverride('e-legs', null);
   });
 
   it('saves a certificate on the chosen show and closes the panel', async () => {
-    const optimizer = makeOptimizer({
-      optimizeImageFile: vi.fn<ImageOptimizerPort['optimizeImageFile']>(async (file) =>
-        optimizedImage({ originalFileName: file.name })
-      ),
-    });
+    const uploadAnswer = deferAnswer<OptimizedImagePayload>();
+    const optimize = vi.fn<ImageOptimizerPort['optimizeImageFile']>(() => uploadAnswer.promise);
+    const optimizer = makeOptimizer({ optimizeImageFile: optimize });
     setImageOptimizerPort(optimizer);
-    const onSaveShow = vi.fn(async () => true);
+    const saveAnswer = deferAnswer<boolean>();
+    const onSaveShow = vi.fn(() => saveAnswer.promise);
     setSandboxModuleOverride('e-legs', 'active');
     renderLegs({ onSaveShow });
 
@@ -928,9 +1025,21 @@ describe('ELegsScreen residuals', () => {
     fireEvent.change(screen.getByLabelText('Certificate photos'), {
       target: { files: [new File(['x'], 'leg.png', { type: 'image/png' })] },
     });
+    // The optimizer port's settled promise is the upload signal; the panel is read after it.
+    await waitFor(() => expect(optimize).toHaveBeenCalledTimes(1));
+    const uploadPortAnswer = optimize.mock.results[0]?.value;
+    expect(uploadPortAnswer).toBe(uploadAnswer.promise);
+    uploadAnswer.resolve(optimizedImage({ originalFileName: 'leg.png' }));
+    await expect(uploadPortAnswer).resolves.toMatchObject({ originalFileName: 'leg.png' });
     await waitFor(() => expect(screen.getByRole('button', { name: 'Save certificate' })).toBeTruthy());
     fireEvent.click(screen.getByRole('button', { name: 'Save certificate' }));
-    await waitFor(() => expect(onSaveShow).toHaveBeenCalled());
+    // The save port's resolved promise is the write signal; the closed panel is read after it.
+    await waitFor(() => expect(onSaveShow).toHaveBeenCalledTimes(1));
+    const savePortAnswer = onSaveShow.mock.results[0]?.value;
+    expect(savePortAnswer).toBe(saveAnswer.promise);
+    saveAnswer.resolve(true);
+    await expect(savePortAnswer).resolves.toBe(true);
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Save certificate' })).toBeNull());
     resetImageOptimizerPort();
     setSandboxModuleOverride('e-legs', null);
   });
@@ -1018,11 +1127,19 @@ describe('JournalScreen residuals', () => {
   });
 
   it('keeps the editor open when the save returns null', async () => {
-    renderJournal(async () => null);
+    const saveAnswer = deferAnswer<string | null>();
+    const onSave = vi.fn(() => saveAnswer.promise);
+    renderJournal(onSave);
     fireEvent.click(screen.getByRole('button', { name: 'New Journal Entry' }));
     const dialog = screen.getByRole('dialog');
     fireEvent.change(within(dialog).getByLabelText(/Title/i), { target: { value: 'A refused entry' } });
     fireEvent.click(within(dialog).getByRole('button', { name: /Journal Entry/i }));
+    // The save port's null promise is the write signal; the kept editor is read after it.
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    const savePortAnswer = onSave.mock.results[0]?.value;
+    expect(savePortAnswer).toBe(saveAnswer.promise);
+    saveAnswer.resolve(null);
+    await expect(savePortAnswer).resolves.toBeNull();
     await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy());
   });
 
