@@ -79,6 +79,7 @@ page. `docs/agent/team/RECAP_TEMPLATE.md` is 89 lines (57 non-blank), last chang
 2026-12-16 16:00:21 UTC. The read phase left the source page untouched and added only this findings page
 and the two index rows. Fix phase starts from fresh `origin/main` `7fd570fef6ca22d7e31d8717bb3c8b62c49ce866`;
 commit `c7fa81ed4` edits only the source page, and the fix-status commit edits only this findings page.
+The fix landing merged fresh `origin/main` `2a5af072a` first; that merge changes no target page.
 `AGENTS.md`, code and tests stay untouched.
 
 **Commands and probes.**
@@ -131,7 +132,7 @@ commit `c7fa81ed4` edits only the source page, and the fix-status commit edits o
 | 78-83 | §8 one-line rows: wire poll, evening recap/start-page recheck, chat watchers, app watchers | break 5: no cursor/poll marker, no evening recap/start-page timer, no chat/app watcher record or count |
 | 85-89 | §9 Where I was cold | no reading schedule or recall test in tree; conditional "say so" applies; note |
 
-**Checks for this findings page.** Read phase: `npm run audit:docs -- --check` PASS (4,623 files scanned, 70 READMEs, 0 findings), `npm run verify:agent-doc-links` PASS (3,351 links across 493 files, 216 fragments) and `git diff --check` PASS. Fix phase: `npm run audit:docs -- --check` PASS (4,623 files scanned, 70 READMEs, 0 findings), `npm run verify:agent-doc-links` PASS (3,351 links across 493 files, 216 fragments) and `git diff --check` PASS; `npm run verify:wire-index` and `verify:wire` PASS (7 files, 335 entries), `verify:ask-index` and `verify:ask` PASS (6 files, 22 entries, 2 open), `verify:wake-cards` PASS (1 card, 3 fields, jogger pointer), `verify:human-register` PASS (61 open rows, 10 hard, 51 soft) and `verify:fixtures` PASS (4 samples). `AGENTS.md`, code and tests are untouched.
+**Checks for this findings page.** Read phase: `npm run audit:docs -- --check` PASS (4,623 files scanned, 70 READMEs, 0 findings), `npm run verify:agent-doc-links` PASS (3,351 links across 493 files, 216 fragments) and `git diff --check` PASS. Fix phase: `npm run audit:docs -- --check` PASS (4,624 files scanned, 70 READMEs, 0 findings), `npm run verify:agent-doc-links` PASS (3,353 links across 494 files, 216 fragments) and `git diff --check` PASS; `npm run verify:wire-index` and `verify:wire` PASS (7 files, 335 entries), `verify:ask-index` and `verify:ask` PASS (6 files, 22 entries, 2 open), `verify:wake-cards` PASS (1 card, 3 fields, jogger pointer), `verify:human-register` PASS (61 open rows, 10 hard, 51 soft) and `verify:fixtures` PASS (4 samples). `AGENTS.md`, code and tests are untouched.
 
 ### Fix status
 
