@@ -186,6 +186,7 @@ export async function fetchFailedGate(
     if (!status?.description) return undefined;
     return extractFailedGate(status.description);
   } catch {
+    // Best-effort status lookup: an unreadable status leaves the failed gate unknown; branch listing never depends on it.
     return undefined;
   }
 }

@@ -16,7 +16,7 @@ code or copy changed.
 
 **Result: 5 breaks.**
 
-**Fix status:** not fixed in this read-only job; all 5 are left open for a follow-up.
+**Fix status:** fixed on 2026-12-17 in `91dda4180` — all 5 breaks applied in the proposed wording.
 
 | Lines | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
@@ -148,6 +148,21 @@ Source page not edited; only this findings page and the two README rows were add
 | 65-67 | Preflight launcher flags | manifest, generator, reset backup path and reopen-phase history rule all match the scripts and readme |
 | 68 | Blank line | — |
 
-**Checks for this findings page.** `npm run audit:docs -- --check` PASS (4,631 files scanned, 70
-READMEs, 0 findings), `npm run verify:agent-doc-links` PASS (3,247 Markdown links across 498 files and
-140 fragments) and `git diff --check` PASS. `RULE_DETAILS.md`, code and tests remain untouched.
+**Checks for this findings page.** Read phase: `npm run audit:docs -- --check` PASS (4,631 files
+scanned, 70 READMEs, 0 findings), `npm run verify:agent-doc-links` PASS (3,247 Markdown links across
+498 files and 140 fragments) and `git diff --check` PASS. Fix phase: `npm run audit:docs -- --check`
+PASS (4,635 files scanned, 70 READMEs, 0 findings), `npm run verify:agent-doc-links` PASS (3,255
+Markdown links across 502 files and 140 fragments) and `git diff --check` PASS; code and tests are
+untouched.
+
+### Fix status
+
+Fixed on 2026-12-17 in commit `91dda4180`; all 5 breaks applied in the proposed wording.
+
+- Break 1 (line 18) — fixed: says `npm run test:changed -- <files>` (`vitest related --run <files>`) covers the tests related to the files a slice touched, and the bare script runs nothing.
+- Break 2 (line 25) — fixed: says the six `src/` shard commands are reports, never the floor, and `coverage:scripts` runs the script tests under its own `scripts/**` floors.
+- Break 3 (line 27) — fixed: says `developmentScreen.deep` opens only the workspace a test drives with its new `openWorkspace` helper, and that three reset and seed tests still open every section.
+- Break 4 (lines 37-39) — fixed: says a code chunk or the precache growth raises the record, because prompt prose is a derived data chunk with its own source-derived ceiling and does not raise it.
+- Break 5 (lines 8-10) — fixed: adds `generator commands` and `preflight reset flags` to the Part 1 late-biting list.
+
+None left open.

@@ -139,6 +139,12 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     humans: 'Weekly Sunday maintenance sweep checking live-site uptime, broken doc links, build reproducibility, oversized images, expired artifacts, and security advisories.',
   },
   {
+    file: '.github/workflows/weekly-doc-sweep.yml',
+    name: 'Weekly Doc Sweep',
+    group: 'Repository ops & promotion',
+    humans: 'Runs once a week on the newest `main`: runs the full doc checks (`check:doc-claims`, `verify:agent-doc-links` and `audit:docs -- --check`) over the whole tree instead of Nightly Upkeep\'s one-of-28 slice per night, and writes the findings with file paths to one rolling GitHub issue labelled `weekly-doc-sweep`. A clean run updates the same issue with a short clean result. It never edits a repository file, never pushes to `main` and never opens a pull request.',
+  },
+  {
     file: '.github/workflows/reusable-android-apk.yml',
     name: 'Reusable Android Wrapper APK Builder',
     group: 'Reusable building blocks',
