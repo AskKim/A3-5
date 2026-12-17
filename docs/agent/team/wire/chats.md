@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 09:10 CST — chats (chat: docs/per-assistant-files-2026-12-17)
+
+- Did: Updated live A3-5 pages to point per-assistant memory and task files at AskKim/buffy agent/per-assistant/<name>/memory.md and tasks.md, read on the poll after the jogger, each assistant writes only its own folder, with the staging todo files as pointers only now; recovery logs stay at AskKim/staging logs/<name>/
+- Ref: State page docs/agent/state/per-assistant-memory-tasks-2026-12-17.md and README rows; let the Merge Train land it
+- Do not repeat: No bea or casey file written; dated state and findings pages, wire and ask entries untouched
+- Chat: docs/per-assistant-files-2026-12-17
+
 ### 2026-12-17 08:45 CST — chats (chat: c2188e4)
 
 - Did: F2 of workorder-test-signals-and-fixtures: CloudAppFolderSyncPanel keeps no store and writes no record, so the five port-driven tests in CloudAppFolderSyncPanel.test.tsx now wait on the sync ports' recorded call and the returned promise resolving to the RunCloudAppFolderSyncResult (or rejecting for PKCE) before reading the rendered status or alert (test commit 2d9023b87); red-first with the port calls removed failed all five at that wait, with the state writes removed failed four at the rendered status or alert, restored passed 9 of 9 with no timeout raised.

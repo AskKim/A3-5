@@ -31,8 +31,11 @@ The old `kim/` folder is gone.
   A chat's brief then comes down to: open the manifest, copy the files it names, apply the written
   edits, run the checks and land through the merge train. Staging works best with a `WO:` brief: the
   work-order reply names the work order and says complete, and the landing chat then places the files.
-- `todo/<assistant>.md` holds one scratch to-do pad per assistant (`bea`, `bo`, `casey`), plus
-  `todo/README.md`. It is working memory, not the record.
+- `todo/<assistant>.md` holds one pointer file per assistant (`bea`, `bo`, `casey`), plus
+  `todo/README.md`; they are pointers only now, not the record. The per-assistant working files
+  moved to `AskKim/buffy`: `agent/per-assistant/<name>/memory.md` (pseudo memory notes) and
+  `agent/per-assistant/<name>/tasks.md` (the standing task list), read on the poll after the jogger;
+  each assistant writes only its own folder.
 - `logs/<assistant>/<YYYY-Www>.md` holds recovery logs, one folder per assistant (`bea`, `bo`,
   `casey`), up to four weekly files kept, append-only. They are recovery-only: never read them on a
   poll; open the newest file only when a fact seems missing or stayed in a chat. `logs/README.md`
@@ -101,8 +104,11 @@ Build caches are not tracked: `tsconfig.tsbuildinfo` is TypeScript build debris,
   `staging/README.md` states the rule that every job folder has one manifest. Staging works best
   with a `WO:` brief; the work-order reply names the work order and says complete, and the landing
   chat then places the files.
-- **Scratch to-dos:** `todo/<assistant>.md` (one file per assistant: `bea`, `bo`, `casey`);
-  `todo/README.md` describes the pads. Working memory only.
+- **Per-assistant files:** `AskKim/buffy` `agent/per-assistant/<name>/` holds `memory.md` (pseudo
+  memory notes) and `tasks.md` (the standing task list), read on the poll after the jogger; each
+  assistant writes only its own folder, and the word is `tasks` because these are standing files,
+  not temporary ones. The staging `todo/<assistant>.md` files (`bea`, `bo`, `casey`, plus
+  `todo/README.md`) are pointers only now.
 - **Recovery logs:** `logs/<assistant>/<YYYY-Www>.md` (`bea/`, `bo/`, `casey/`), one ISO-week file per
   folder, up to four kept; `logs/README.md` holds the rule and append method and `logs/check.mjs`
   validates it. Append-only, recovery-only, never read on a poll.
