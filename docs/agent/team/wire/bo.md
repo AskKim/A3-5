@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-17 02:54 CST — bo
+
+- Did: docs(findings): add docs move inventory 2026-12-17
+- Ref: DOCS_MOVE_INVENTORY_2026-12-17.md lists every move candidate, check reader and MOVE/STAY/UNCLEAR call; no file moved
+- Do not repeat: Kim: say yes to the MOVE/UNCLEAR calls before any move
+
 ### 2026-12-17 01:28 CST — bo
 
 - Did: CSV import date window: Date window drop-down on the spreadsheet importer (All dates default, Recent 4 months back/3 months ahead, Wider 12/3, Custom From/To), filters rows by inclusive birth date before review/write, review says The date window left out N rows. and receipt names outside-the-window rows; red-first domain and render tests failed on main then passed 11/11; browser check on built assets/index-DGgdSrt6.js at 390x844 and 1280x900 had 0 console errors; verify:gates PASS
