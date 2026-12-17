@@ -23,11 +23,23 @@ This is one page made from two: the ratchet's closing record (`COVERAGE_DARK_LIN
 
 | Part | Source page | Dated | What it holds |
 | --- | --- | --- | --- |
-| Part 1 | `COVERAGE_DARK_LINES.md` | 2026-12-03 merged tip | The lines closed by tests with the test and the IMP id, and the ten lines unreachable by design with the call-site reason that makes no public caller able to take them, plus the re-measurement snippet. |
+| Part 1 | `COVERAGE_DARK_LINES.md` | 2026-12-03 merged tip | The lines closed by tests with the test and the IMP id, and the ten lines unreachable by design with the call-site reason that makes no public caller able to take them, plus the re-measurement snippet, plus the residual unreachable arms recorded by the later coverage children (2026-12-10 to 2026-12-13). |
 | Part 2 | `COVERAGE_POST_SPLIT_BASELINE.md` | measured 2026-12-10 at `1b8e1fee` and `5e853b24` | Whole-repo and both-sides-of-the-split figures, per-layer and per-folder tables, the dark-statement map, the biggest uncovered pots, the zero-statement non-targets, suite health, every closed child and its rows, the native app shard, the ratchet, the re-measurement recipe and the handoff audit. |
 
 The archived source pages live in `AskKim/buffy` under `archive/agent/`:
 `archive/agent/COVERAGE_DARK_LINES.md` and `archive/agent/COVERAGE_POST_SPLIT_BASELINE.md`.
+
+**Dated note (2026-12-17):** Line numbers in the unreachable-arm tables below are as measured at the
+tip each section names. On current `main`, `ShellModals.tsx` has five `Suspense` blocks at 123, 165,
+202, 227 and 310; `usePedigreeScreenBindings.tsx` declares `FounderAndHeritabilityPanel` at 56,
+cleans up `pendingPinchFrame` at 926 and has `if (!sl) continue` at 1036; `HerdScreen.tsx` has
+`lazyNamedRoute` declarations at 135-151 and cancelled guards at 458, 514, 562 and 626;
+`pedigreeImportEngine.ts` has the guards at 614 and 891; `SpeciesDashboardScreen.tsx` has the guards
+at 367, 647 and 649. `src/components/routes/` now has 29 files (index, types, 27 route modules) and
+27 routes; `routeTable.test.tsx` explicitly mounts six routes (`hider-helper`, `suggestions`,
+`prompts`, `calendar`, `e-legs`, `tasks`) and its heading sweep renders all 27, so the other 21
+descriptors are not explicitly mounted. The counts in the 2026-12-03, 2026-12-10 and 2026-12-11
+rows stay as the records of those dates.
 
 **Where the two disagree:** Part 1 states its dark-line counts at the 2026-12-03 merged tip ("statement counts from the full 457-file run") and says `src/storage/pwaUpdateManager.ts` and `src/components/PWAInstallButton.tsx` now measure 100% of statements. Part 2 measures the tree on 2026-12-10 over 502 test files. The 2026-12-10 figures are the newer reading and are the one to quote for a percentage; the 2026-12-03 rows stay because each names the test, the line numbers and the IMP id that closed it, which no later page repeats.
 
@@ -60,12 +72,16 @@ Re-measure the list itself with:
 ```bash
 npx vitest run --coverage --coverage.reporter=json --coverage.reportsDirectory=/tmp/cov
 node -e 'const m=require("/tmp/cov/coverage-final.json");
-for (const f of ["src/domain/geneticsEngine.ts"]) {
+for (const f of ["src/domain/genetics/alleleInference.ts", "src/domain/genetics/genotypeParsing.ts", "src/domain/genetics/pairingSimulation.ts", "src/domain/genetics/speciesSpecs.ts"]) {
   const x=m[Object.keys(m).find(k=>k.endsWith(f))];
   console.log(f, Object.entries(x.s).filter(([,n])=>n===0)
     .map(([i])=>x.statementMap[i].start.line).sort((a,b)=>a-b).join(","));
 }'
 ```
+
+**Dated note (2026-12-17):** `src/domain/geneticsEngine.ts` is now a 52-line re-export facade
+(60 lines at the 2026-12-10 measurement). The logic moved to `src/domain/genetics/` in `e8d842fbf`
+(2026-12-05) and was slimmed in `d429f39ae` (2026-12-13). The rows below are the 2026-12-03 record.
 
 #### Closed by tests (previously dark)
 
@@ -266,7 +282,7 @@ suites; these two statements are what is left, plus the `parseShowLine` return a
 | `src/domain/importers/pedigreeOcrLayoutAndPreview.ts` | 767, `if (!inc) continue` in the conflict loop | The same shape as line 785 above, in the OCR preview builder. |
 | `src/domain/importers/herdBossSecondaryAndPhotos.ts` | 641, the `|| existingSnapshot.animals.find(...)` fallback in the photo loop | A photo is queued only for an animal this run resolved, and every resolved animal is in `animalsById`; the fallback would need a queue entry written by hand. |
 | `src/domain/importers/herdBossSecondaryAndPhotos.ts` | 642, `if (!ownerAnimal \|\| queuedList.length === 0) continue` | Both halves are impossible for the reason above: the queue is written only with a resolved id and a first entry. |
-| `src/domain/importers/herdBossSecondaryAndPhotos.ts` | 707, `if (!incomingAnimal) continue` in the conflict loop | The same map shape as line 789 of `pedigreeImportCore.ts`. |
+| `src/domain/importers/herdBossSecondaryAndPhotos.ts` | 707, `if (!incomingAnimal) continue` in the conflict loop | The same map shape as line 891 of `pedigreeImportEngine.ts`. |
 | `src/domain/backupVaultMerge.ts` | 409, the collision branch that renames a packed photo path | The path always ends in the photo's own index (`01`, `02`, ...), and indices are unique inside one archive, so two photos can never compute the same path. |
 | `src/domain/reportGenerators/reports/birthCalendarReports.ts` | 109, `if (b.ultrasoundResult === 'Negative' && !hasScan) return false` | `hasScan` is true whenever `ultrasoundResult` is set, so a Negative result always has a scan and the guard can never fire. It is a leftover second guard over the same test at line 108. |
 
@@ -373,9 +389,10 @@ collapsing average.
 | `src/domain/syncOutbox/` | 3 | 99.0% | 74.6% | 100% | 3 |
 | `src/domain/syncAndExports/` | 1 | 100% | 79.4% | 100% | 0 |
 
-The per-file target lists, ordered by dark statements, live in
-`docs/plans/handoff-coverage-post-split.yaml` under `targets:` — one block per child area, each
-with the full path and the statement/branch/function numbers.
+The per-file target lists, ordered by dark statements, were in
+`docs/plans/handoff-coverage-post-split.yaml` under `targets:` at `e9745a18^` — one block per child
+area, each with the full path and the statement/branch/function numbers. The file was removed with
+the plan in `e9745a18`.
 
 ##### What the fresh-eyes audit corrected
 
@@ -401,8 +418,9 @@ with the full path and the statement/branch/function numbers.
    (`id`, `label`); the dark remainder is the `lazyNamedRoute` wrapper and the `render`
    callbacks. A table-driven metadata suite plus a render of three representative descriptors is
    the honest gain; a loader whose body is only `import()` is unreachable by design.
-6. **`geneticsEngine.ts` is a facade.** It is a 60-line re-export module with 0 statements, so
-   its logic is measured under `src/domain/genetics/` (98.7% statements) and is not a target.
+6. **`geneticsEngine.ts` is a facade.** It is a 52-line re-export module (60 lines at the
+   2026-12-10 measurement) with 0 statements, so its logic is measured under
+   `src/domain/genetics/` (98.7% statements) and is not a target.
 
 Unaffected by the audit: the whole-repo, per-layer, per-folder and hotspot figures all
 reproduced exactly on the second run.
@@ -565,7 +583,7 @@ of statement headroom, so no ratchet was part of this child.
 
 No existing assertion was weakened, skipped or deleted, and no threshold, exclude or include list
 moved. The eight new suites ran 139 tests in total. Dark arms that stay are recorded in
-`COVERAGE_POST_SPLIT_BASELINE.md` under the second store-hooks child. The rest of `src/hooks` was
+`docs/agent/COVERAGE_DARK_LINES.md` under the second store-hooks child. The rest of `src/hooks` was
 framed as the successor `workorder-coverage-store-hooks-3`, not scope here. Re-measured on
 2026-12-11 at `3fb45bc9` before that child was written: 51 files still hold a dark statement, 308
 dark in total (not the eleven files guessed here), so the child groups them into eight rows.
@@ -648,7 +666,7 @@ headroom, so no ratchet was part of this child.
 No existing assertion was weakened, skipped or deleted, and no threshold, exclude or include list moved.
 The 82 statements still dark are ordinary backlog, concentrated in the row S8 files (startup hydration,
 idle maintenance, task/calendar and shell effects), whose suite took the cheap and honest arms first;
-the arms that no honest caller can take are recorded in `COVERAGE_POST_SPLIT_BASELINE.md` under the
+the arms that no honest caller can take are recorded in `docs/agent/COVERAGE_DARK_LINES.md` under the
 third store-hooks child.
 
 #### The second repo-wide sweep child, closed 2026-12-11
@@ -721,7 +739,7 @@ Per-file pairs (statements / branches / functions, then dark statements):
 | `domain/importers/pedigreeOcrLayoutAndPreview.ts` | 91.89 / 71.53 / 100.00 | 92.12 / 71.88 / 100.00 | 34 -> 33 |
 | `domain/importers/herdBossRunState.ts` | 84.97 / 73.15 / 73.08 | 88.08 / 81.48 / 76.92 | 29 -> 23 |
 | `domain/importers/herdBossSecondaryAndPhotos.ts` | 89.41 / 63.06 / 77.78 | 91.95 / 70.27 / 77.78 | 25 -> 19 |
-| `domain/importers/evansPedigreeImporter.ts` | 90.13 / 76.00 / 81.82 | 90.13 / 76.00 / 81.82 | 23 -> 23 |
+| `domain/importers/evansPedigreeImporter.ts` (historical; removed in `2782073b4`) | 90.13 / 76.00 / 81.82 | 90.13 / 76.00 / 81.82 | 23 -> 23 |
 | `domain/importers/herdBossTables.ts` | 86.71 / 67.09 / 100.00 | 98.27 / 79.75 / 100.00 | 23 -> 3 |
 | `domain/importers/pedigreeOcrParser.ts` | 88.14 / 77.08 / 100.00 | 94.33 / 81.77 / 100.00 | 23 -> 11 |
 
@@ -801,7 +819,7 @@ tests). Across the child and the five extensions the repo went from 3,720 dark s
 | `components/settings-sync/CalendarSection.tsx` | 76.19 / 55.56 / 74.19 | 76.19 / 55.56 / 74.19 | 10 -> 10 |
 | `components/settings-sync/useSettingsSyncBindings.tsx` | 98.28 / 85.33 / 95.35 | 98.28 / 85.33 / 95.35 | 4 -> 4 |
 
-The arms still dark in these two rows are all recorded in `COVERAGE_POST_SPLIT_BASELINE.md`: the jsdom
+The arms still dark in these two rows are all recorded in `docs/agent/COVERAGE_DARK_LINES.md`: the jsdom
 `TouchList` handlers, the unreferenced lazy founder-panel thunk, the centered-zoom branch whose callers
 all need a live viewport, the pinch-frame cancel that needs a touch event, the unreachable photo-slot
 lookup, and the UI-disabled guards in the development and species screens. The importer parse effect that
@@ -969,7 +987,7 @@ statements fell from 4,574 to 3,720. Every area floor still holds with more head
 
 No existing assertion was weakened, skipped or deleted, and no threshold, exclude or include list moved.
 The 3,521 dark statements still left outside the boot-locked `src/App.tsx`, `src/main.tsx` and
-`src/sw.ts` are ordinary backlog; the arms no honest caller can take are recorded in `COVERAGE_POST_SPLIT_BASELINE.md` under the
+`src/sw.ts` are ordinary backlog; the arms no honest caller can take are recorded in `docs/agent/COVERAGE_DARK_LINES.md` under the
 repo-wide sweep child.
 
 #### The storage child, closed 2026-12-10
@@ -1068,7 +1086,7 @@ constructed; the chunk reload's `beforeunload` arms in `lazyRoute.tsx` need a pa
 rest of `src/app`, `src/native` and `src/utils` (moduleHiderIds, moduleSharedCode, the reminders port,
 webPdfActions, useLastRouteMemory and useRouteChrome) is the backlog of the successor child
 `handoff-coverage-app-shell-2`. `src/App.tsx` and `src/main.tsx` are boot-locked and recorded in
-`COVERAGE_POST_SPLIT_BASELINE.md` as unreachable by design.
+`docs/agent/COVERAGE_DARK_LINES.md` as unreachable by design.
 
 #### The scripts child, closed 2026-12-10
 
@@ -1093,7 +1111,7 @@ remaining dark lines in `module-cycles.ts` are the Windows path-separator replac
 runner cannot take. The CLI entry points under `scripts/*.ts` are not measured on purpose: each is a
 gate runner, a verifier or a generator that writes a tracked file, so importing one from a suite
 would run its side effects during the test. Each one is written down in
-`COVERAGE_POST_SPLIT_BASELINE.md`.
+`docs/agent/COVERAGE_DARK_LINES.md`.
 
 #### The third components child, closed 2026-12-10
 
@@ -1124,7 +1142,7 @@ Eight new suites ran 106 tests, all green: `herdOverlays`, `animalProfileView`, 
 assertion was weakened or deleted, and no threshold, exclude or include list moved. The components
 floors (84/75/77/84) already hold the gain, so no ratchet is part of this child.
 
-Dark paths that stay, with their reasons in `COVERAGE_POST_SPLIT_BASELINE.md`, are the arms no
+Dark paths that stay, with their reasons in `docs/agent/COVERAGE_DARK_LINES.md`, are the arms no
 honest caller can take. The remaining dark arms in these eight files are ordinary backlog for the
 next components child, not recorded as unreachable.
 
@@ -1138,8 +1156,9 @@ workspace.
 `src/native/` had no shard of its own: the bridge tests ran only inside the whole-suite run, and the
 release-freshness contract that gates the Android build sat in `src/domain/__tests__`, the pool
 `coverage:scripts` runs for the scorecard's own tooling. The two have different owners, so
-`preflightReleaseSweepFreshness` moved to `src/native/releaseSweepFreshness.test.ts` and `native`
-became a coverage area like the others:
+`src/domain/__tests__/preflightReleaseSweepFreshness.test.ts` moved to
+`src/native/releaseSweepFreshness.test.ts` in `37ea2cd1e`, and `native` became a coverage area like
+the others:
 
 ```bash
 npm run coverage:native     # COVERAGE_AREA=native; include src/native/**/*.{ts,tsx}, no floor
@@ -1266,7 +1285,7 @@ Nine suites ran 106 tests, all green: the new `routeTable`, `animalEditorGenetic
 threshold, exclude or include list moved. The components floor (84/75/77/84) already holds the gain,
 so no ratchet was part of this child.
 
-Dark paths that stay, each with its reason in `COVERAGE_POST_SPLIT_BASELINE.md`: the 22 route
+Dark paths that stay, each with its reason in `docs/agent/COVERAGE_DARK_LINES.md`: the 22 route
 descriptors the table suite does not mount, because mounting one loads its screen chunk, and every
 loader whose body is only `import()`; the four `Suspense` fallbacks in `ShellModals`, because a
 stubbed import resolves before the fallback paints; and the negative-weight arm in

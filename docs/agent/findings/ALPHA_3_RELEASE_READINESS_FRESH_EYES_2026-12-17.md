@@ -27,6 +27,25 @@ public GitHub API. The source page was not edited; no code or copy changed.
 | 64-65, 79-81 | "13 files over 2,000 lines, 90 functions over 250 lines, the 1,375-line `useWorkspaceStore` body"; later "the store body is 1,436 lines ... every named file is now 24–897 lines, leaving two files over the line." | `npm run -s audit:long-functions` on `e578e205b` reports **143** function bodies over 250 lines across 736 files. Only **one** `src` file is over 2,000 lines: `src/components/__tests__/componentsBindingBacklogResiduals.test.tsx` at 2,113; `src/domain/pdfExporter.ts` is now 56 lines. Named files run 25–897 lines (`models.ts` 25, `JudgeNotebookScreen.tsx` 897), not 24. `src/hooks/useWorkspaceStore.ts` is 1,630 lines; the hook runs lines 174–1627, **1,453 lines** by the refactor plan's count, not 1,375 or 1,436. `REFACTOR_PLAN_WORKSPACE_STORE.md` also records "Cut 1, done" and the `pdfExporter.ts` split, so "nobody has started" is stale for those items. | Refresh the counts and status: 143 long functions, one file over 2,000 lines, 25–897 named range, 1,453-line store body, Cut 1 and the PDF split done; keep "no hook block over 80 lines" (max 68, `storeSliceBoundary` passes). |
 | 68-72, 85-86 | "Pages run **49034192224** on **`952ddae17`** completed success, and the site answers 200 with the fresh bundle `assets/index-BXI_gtXb.js` ..."; "run the release dispatch on `main` — that unblocks the site, the APK and the installed-upgrade proof in one move." | Run 49034192224 on 952ddae17 is the **A3-5 preview** success from 2026-12-12. On 2026-12-17 the latest completed A3-5 Pages run is **50088864990** on **`cff50d4ea`** (success, 15:29 UTC), and `https://askkim.github.io/A3-5/` serves `assets/index-BgGyBN7y.js`; run 50092132130 on `e578e205b` was in progress. The public site is `AskKim/Pedigree`, `release` branch (`docs/DEPLOY_WHAT_PUBLISHES_WHAT.md:14-16`), and `https://askkim.github.io/Pedigree/` answers 200 with `assets/index-Gy6j0lg1.js`. `prompts/preflight/uni/reports/release-plan.md` puts **Press Deploy Pages in AskKim/Pedigree** after the dispatch, and the hard owner row `release-branch` says nothing is live until the release branch is promoted and published. | Name the A3-5 preview run and bundle with its date, separate the preview from the live `AskKim/Pedigree` release branch, and add the promote-plus-Dispatch-Pages step for live. |
 
+### Fix status (2026-12-17)
+
+All 9 breaks are fixed in
+[`ALPHA_3_RELEASE_READINESS.md`](../rules/ALPHA_3_RELEASE_READINESS.md) in commit
+`c2447c141` (`c2447c14133ea30907646f28e0ac170e2beea309`), on fresh `main` `fa6d51ea8`. Numbers were
+re-measured right before the edit:
+
+| Break | Status | What changed |
+| --- | --- | --- |
+| 1 (lines 8-9) | Fixed in `c2447c141` | Current V3 gate and unmet phone bar stated from `V3_TAG.md`; tag call stays Kim's. |
+| 2 (line 17) | Fixed in `c2447c141` | Test files re-measured at **796**; measured tip is `fa6d51ea8`, 2026-12-17. |
+| 3 (line 20) | Fixed in `c2447c141` | `verify:versions` now lists **12 checks**, including changelog, Cargo.toml and WiX. |
+| 4 (line 31) | Fixed in `c2447c141` | First-run landing decision added as a yours item and to Her order; breakdown now 5 yours, 10 distinct. |
+| 5 (lines 38-40) | Fixed in `c2447c141` | Focused runs re-measured and pass **20**, **52** and **115** tests. |
+| 6 (lines 43-44) | Fixed in `c2447c141` | Wording now says rabbit to 6-month default or cavy to its 4-month default. |
+| 7 (lines 52-62) | Fixed in `c2447c141` | Points to owner register (64 open, 10 hard, 7 release rows), names omitted hard rows, and says leaked-key row waits for the 2027-01-09 recheck. |
+| 8 (lines 64-65, 79-81) | Fixed in `c2447c141` | Re-measured: **143** long functions, one file over 2,000 lines (2,113), named files 25–897, store 1,630 lines and hook 174–1627 (1,454), Cut 1 and PDF split done. |
+| 9 (lines 68-72, 85-86) | Fixed in `c2447c141` | Names A3-5 preview run **50092840417** on `b259edcda` with bundle `assets/index-DlnRFTw0.js`, separates live `AskKim/Pedigree` `release` (`index-Gy6j0lg1.js`), and adds promote plus Deploy Pages. |
+
 ### What matched
 
 - Header, title, measured tip `f90aff6c` (`2026-12-12T22:22:49Z`) and the link

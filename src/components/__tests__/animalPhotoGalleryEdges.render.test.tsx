@@ -80,6 +80,16 @@ function chooseFiles(input: HTMLInputElement, files: File[]) {
   fireEvent.change(input);
 }
 
+function deferAnswer<T>() {
+  let resolve!: (value: T | PromiseLike<T>) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((nextResolve, nextReject) => {
+    resolve = nextResolve;
+    reject = nextReject;
+  });
+  return { promise, resolve, reject };
+}
+
 const optimizeImageFile = vi.fn(async (file: File) => optimized(file.name));
 
 const optimizerPort: ImageOptimizerPort = {
@@ -206,30 +216,45 @@ describe('AnimalPhotoGallery — upload guards', () => {
       if (file.name === 'broken.heic') throw new Error('cannot decode');
       return optimized(file.name);
     });
-    const onAddPhotos = vi.fn(async () => undefined);
+    const addAnswer = deferAnswer<void>();
+    const onAddPhotos = vi.fn(() => addAnswer.promise);
     const { input } = renderGallery({ onAddPhotos });
 
     chooseFiles(input, [imageFile('good.jpg'), imageFile('broken.heic')]);
 
+    // The add port's resolved promise is the write signal; the decode error is read after it.
     await waitFor(() =>
-      expect(
-        screen.getByText(
-          'Could not decode 1 file(s): broken.heic. Try exporting HEIC/RAW images as JPG or PNG.'
-        )
-      ).toBeTruthy()
+      expect(onAddPhotos).toHaveBeenCalledWith([
+        expect.objectContaining({ originalFileName: 'good.jpg' }),
+      ])
     );
-    expect(onAddPhotos).toHaveBeenCalledWith([
-      expect.objectContaining({ originalFileName: 'good.jpg' }),
-    ]);
+    expect(screen.queryByText(/Could not decode 1 file/)).toBeNull();
+    addAnswer.resolve(undefined);
+    const addPortAnswer = onAddPhotos.mock.results[0]?.value;
+    expect(addPortAnswer).toBe(addAnswer.promise);
+    await expect(addPortAnswer).resolves.toBeUndefined();
+
+    expect(
+      await screen.findByText(
+        'Could not decode 1 file(s): broken.heic. Try exporting HEIC/RAW images as JPG or PNG.'
+      )
+    ).toBeTruthy();
   });
 
   it('shows a plain message when saving the optimized photo fails and keeps the animal page', async () => {
-    const onAddPhotos = vi.fn(async () => {
-      throw new Error('Storage quota exceeded');
-    });
+    const addAnswer = deferAnswer<void>();
+    const onAddPhotos = vi.fn(() => addAnswer.promise);
     const { input } = renderGallery({ onAddPhotos });
 
     chooseFiles(input, [imageFile('first.jpg')]);
+
+    // The add port's rejected promise is the write signal; the alert is read after it settles.
+    await waitFor(() => expect(onAddPhotos).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole('alert')).toBeNull();
+    addAnswer.reject(new Error('Storage quota exceeded'));
+    const addPortAnswer = onAddPhotos.mock.results[0]?.value;
+    expect(addPortAnswer).toBe(addAnswer.promise);
+    await expect(addPortAnswer).rejects.toThrow('Storage quota exceeded');
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Storage quota exceeded');
@@ -254,10 +279,17 @@ describe('AnimalPhotoGallery — upload guards', () => {
 
 describe('AnimalPhotoGallery — primary prompt', () => {
   it('prompts for a primary when a second photo is added and dismisses on Done', async () => {
-    const { input, rerender } = renderGallery({ photos: [makePhoto('p1', { isPrimary: true })] });
+    const addAnswer = deferAnswer<void>();
+    const onAddPhotos = vi.fn(() => addAnswer.promise);
+    const { input, rerender } = renderGallery({
+      photos: [makePhoto('p1', { isPrimary: true })],
+      onAddPhotos,
+    });
 
     chooseFiles(input, [imageFile('second.jpg')]);
-    await waitFor(() => expect(optimizeImageFile).toHaveBeenCalledTimes(1));
+    // The add port's resolved promise is the write signal; the prompt is read after it.
+    await waitFor(() => expect(onAddPhotos).toHaveBeenCalledTimes(1));
+    expect(optimizeImageFile).toHaveBeenCalledTimes(1);
 
     rerender(
       <AnimalPhotoGallery
@@ -269,6 +301,13 @@ describe('AnimalPhotoGallery — primary prompt', () => {
         onDeletePhoto={vi.fn()}
       />
     );
+    expect(
+      screen.queryByText('Choose Your Primary Photo (Multiple Photos Uploaded)')
+    ).toBeNull();
+    addAnswer.resolve(undefined);
+    const addPortAnswer = onAddPhotos.mock.results[0]?.value;
+    expect(addPortAnswer).toBe(addAnswer.promise);
+    await expect(addPortAnswer).resolves.toBeUndefined();
 
     expect(
       await screen.findByText('Choose Your Primary Photo (Multiple Photos Uploaded)')
@@ -281,14 +320,22 @@ describe('AnimalPhotoGallery — primary prompt', () => {
 
 describe('AnimalPhotoGallery — caption and primary writes', () => {
   it('saves a changed caption on blur and confirms it', async () => {
-    const onUpdateCaption = vi.fn(async () => undefined);
+    const captionAnswer = deferAnswer<void>();
+    const onUpdateCaption = vi.fn(() => captionAnswer.promise);
     renderGallery({ onUpdateCaption });
 
     const caption = screen.getByLabelText('Photo caption');
     fireEvent.change(caption, { target: { value: '  Left ear tattoo  ' } });
     fireEvent.blur(caption);
 
+    // The caption port's resolved promise is the write signal; Saved is read after it.
     await waitFor(() => expect(onUpdateCaption).toHaveBeenCalledWith('p1', 'Left ear tattoo'));
+    expect(screen.queryByText('Saved')).toBeNull();
+    captionAnswer.resolve(undefined);
+    const captionPortAnswer = onUpdateCaption.mock.results[0]?.value;
+    expect(captionPortAnswer).toBe(captionAnswer.promise);
+    await expect(captionPortAnswer).resolves.toBeUndefined();
+
     expect(await screen.findByText('Saved')).toBeTruthy();
   });
 
@@ -308,22 +355,28 @@ describe('AnimalPhotoGallery — caption and primary writes', () => {
   });
 
   it('shows the caption writer’s own error when the save is refused', async () => {
-    const onUpdateCaption = vi.fn(async () => {
-      throw new Error('Caption write refused');
-    });
+    const captionAnswer = deferAnswer<void>();
+    const onUpdateCaption = vi.fn(() => captionAnswer.promise);
     renderGallery({ onUpdateCaption });
 
     const caption = screen.getByLabelText('Photo caption');
     fireEvent.change(caption, { target: { value: 'New angle' } });
     fireEvent.blur(caption);
 
+    // The caption port's rejected promise is the write signal; the alert is read after it.
+    await waitFor(() => expect(onUpdateCaption).toHaveBeenCalledWith('p1', 'New angle'));
+    expect(screen.queryByRole('alert')).toBeNull();
+    captionAnswer.reject(new Error('Caption write refused'));
+    const captionPortAnswer = onUpdateCaption.mock.results[0]?.value;
+    expect(captionPortAnswer).toBe(captionAnswer.promise);
+    await expect(captionPortAnswer).rejects.toThrow('Caption write refused');
+
     expect((await screen.findByRole('alert')).textContent).toContain('Caption write refused');
   });
 
   it('promotes a secondary photo and reports a refused promotion', async () => {
-    const onSetPrimary = vi.fn(async () => {
-      throw new Error('Primary update refused');
-    });
+    const primaryAnswer = deferAnswer<void>();
+    const onSetPrimary = vi.fn(() => primaryAnswer.promise);
     renderGallery({
       photos: [makePhoto('p1'), makePhoto('p2', { isPrimary: true, caption: 'Second' })],
       onSetPrimary,
@@ -331,14 +384,22 @@ describe('AnimalPhotoGallery — caption and primary writes', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Set as Cover' }));
 
+    // The primary port's rejected promise is the write signal; the alert is read after it.
     await waitFor(() => expect(onSetPrimary).toHaveBeenCalledWith('p1'));
+    expect(screen.queryByRole('alert')).toBeNull();
+    primaryAnswer.reject(new Error('Primary update refused'));
+    const primaryPortAnswer = onSetPrimary.mock.results[0]?.value;
+    expect(primaryPortAnswer).toBe(primaryAnswer.promise);
+    await expect(primaryPortAnswer).rejects.toThrow('Primary update refused');
+
     expect((await screen.findByRole('alert')).textContent).toContain('Primary update refused');
   });
 });
 
 describe('AnimalPhotoGallery — delete confirmation', () => {
   it('deletes only after the inline confirmation and closes it', async () => {
-    const onDeletePhoto = vi.fn(async () => undefined);
+    const deleteAnswer = deferAnswer<void>();
+    const onDeletePhoto = vi.fn(() => deleteAnswer.promise);
     renderGallery({ onDeletePhoto });
 
     fireEvent.click(screen.getByLabelText('Delete photo'));
@@ -350,8 +411,15 @@ describe('AnimalPhotoGallery — delete confirmation', () => {
     fireEvent.click(screen.getByLabelText('Delete photo'));
     fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
 
+    // The delete port's resolved promise is the write signal; the closed confirmation is read after it.
     await waitFor(() => expect(onDeletePhoto).toHaveBeenCalledWith('p1'));
-    expect(screen.queryByRole('button', { name: 'Yes, delete' })).toBeNull();
+    const deletePortAnswer = onDeletePhoto.mock.results[0]?.value;
+    expect(deletePortAnswer).toBe(deleteAnswer.promise);
+    expect(screen.getByRole('button', { name: 'Yes, delete' })).toBeTruthy();
+    deleteAnswer.resolve(undefined);
+    await expect(deletePortAnswer).resolves.toBeUndefined();
+
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Yes, delete' })).toBeNull());
   });
 
   it('moves focus to Cancel when the confirmation opens, and back to Delete photo on Cancel or Escape', () => {
@@ -372,17 +440,26 @@ describe('AnimalPhotoGallery — delete confirmation', () => {
   });
 
   it('surfaces a refused delete instead of hiding it', async () => {
-    const onDeletePhoto = vi.fn(async () => {
-      throw new Error('Delete refused');
-    });
+    const deleteAnswer = deferAnswer<void>();
+    const onDeletePhoto = vi.fn(() => deleteAnswer.promise);
     renderGallery({ onDeletePhoto });
 
     fireEvent.click(screen.getByLabelText('Delete photo'));
     fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
 
-    // The remover port rejecting is the write's signal; the alert is read after it.
+    // The remover port's rejected promise is the write signal; the alert is read after it.
     await waitFor(() => expect(onDeletePhoto).toHaveBeenCalledWith('p1'));
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Delete refused'));
+    expect(screen.getByRole('alert').textContent).not.toContain('Delete refused');
+    deleteAnswer.reject(new Error('Delete refused'));
+    const deletePortAnswer = onDeletePhoto.mock.results[0]?.value;
+    expect(deletePortAnswer).toBe(deleteAnswer.promise);
+    await expect(deletePortAnswer).rejects.toThrow('Delete refused');
+
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole('alert').some((alert) => alert.textContent?.includes('Delete refused'))
+      ).toBe(true)
+    );
   });
 });
 
