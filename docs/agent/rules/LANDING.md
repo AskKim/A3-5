@@ -30,13 +30,13 @@ really runs, and the guard that catches a landing which dropped a file.
 | Source page | What it holds | Date written |
 | --- | --- | --- |
 | `LANDING_WINDOW.md` | How a landing works: `npm run land`, the `queue-*` branch, the single-writer train, `failed-*` quarantine, `verify:landing-tree`, the `.githooks/pre-push` guard, the CI `branches-ignore`, and what was retired. | Undated in its own text; it describes the queue flow as current, and it carries the older reading of the train's steps (see the disagreement note below). |
-| `MERGE_TRAIN_FACTS.md` | What the train really requires: the four steps `defaultRunChecks` runs on the merged tree, why GitHub check results are never consulted, the `DEV_PAGES_REPO` effect on the bundle budget, other chats' bytes in the merged tree, and `gen-preflight` not being in the local habit. | Titled **2026-12-12**, which makes this the newer reading of the train's steps. |
+| `MERGE_TRAIN_FACTS.md` | What the train really requires: the four steps `defaultRunChecks` runs on the merged tree, why GitHub check results are never consulted, the `DEV_PAGES_REPO` effect on the bundle budget, other chats' bytes in the merged tree, and `gen-preflight` not being in the local habit. The current page also records the strict additive README row resolution below. | Titled **2026-12-12**, which makes this the newer reading of the train's steps. |
 | `MERGE_INTEGRITY.md` | The drop defect and its guard: the 2026-12-02 merges that dropped files, why `git log` hides it, the five legs of `verify:merge-integrity`, the `allowedDrops` rules, the repair recipe, the findings ledger with its commits, and the 2026-12-13 stale-allowance note. | Evidence dated **2026-12-02**; ledger commits dated through 2026-12-13, with its last section dated **2026-12-13**. |
 
 **Two readings kept, and which is newer.** `LANDING_WINDOW.md` lists the train's checks as
 `npm run verify:gates`, `npm run preflight:lint` and `node prompts/preflight/uni/scripts/gen-preflight.mjs` —
 three steps. `MERGE_TRAIN_FACTS.md`, dated 2026-12-12, lists four and names them as
-`defaultRunChecks` at lines 217-258 of `scripts/merge-train.ts`:
+`defaultRunChecks` in `scripts/merge-train.ts`:
 `npm run verify:gates`, `npm run preflight:lint`,
 `node prompts/preflight/uni/scripts/gen-preflight.mjs`, then `npm run verify:bundle-budget`.
 The four-step reading is newer — it carries a date and a code location, and the other page carries
@@ -60,8 +60,8 @@ an opt-in diagnostic and the hook never invokes it.
 
 Each part below comes from the archived source page under `AskKim/buffy` `archive/agent/`, with its headings
 demoted two levels so the page keeps one outline. Later edits are kept here rather than in the
-archive: the cleanup and quarantine sentences in Part 1, the cloud-chat path, and the current
-`docs/agent/rules/BROWSER_EVIDENCE.md` path in Part 3. Commands, gate names, defect ids and merge
+archive: the cleanup and quarantine sentences in Part 1, the cloud-chat path, the strict additive
+README row resolution in Part 2, and the current `docs/agent/rules/BROWSER_EVIDENCE.md` path in Part 3. Commands, gate names, defect ids and merge
 shas are otherwise as the source wrote them, and each source's own PART 1 / PART 2 split is kept
 inside its part.
 
@@ -94,12 +94,16 @@ The pieces:
   commit status reports a quarantine. `--dry-run` prints the plan, changes nothing and needs no
   credentials; `--no-wait` enqueues and returns.
 - **`.github/workflows/land-queue.yml`** is the single writer, running `scripts/merge-train.ts` with
-  `MERGE_TRAIN=1`. It drains `queue-*` in FIFO order, merges each with `--no-ff`, resolves only
-  unmerged paths with `git checkout --ours` (every one must be listed in `scripts/merge-integrity.json`;
-  any other conflict quarantines the branch), lets the other renders merge through their
-  `merge=<driver>` attribute and rebuilds the renders through `scripts/post-git-merge.sh`, then runs
-  `npm run verify:gates` (parallel, from `scripts/gates.json`), `preflight:lint` and
-  `gen-preflight.mjs`. Only then does it fast-forward `main` — never `--force`.
+  `MERGE_TRAIN=1`. It drains `queue-*` in FIFO order, merges each with `--no-ff`, and resolves only
+  two narrow classes of unmerged path: a regenerated path listed in `scripts/merge-integrity.json`
+  keeps `git checkout --ours` before regeneration, and a conflict confined to complete table rows
+  added by both sides inside an existing Markdown table in `docs/README.md` or
+  `docs/agent/README.md` keeps both rows. Any edit or deletion of an existing line, any non-row
+  text, any malformed row, or any conflict in another file quarantines the branch; there is no
+  blanket union. It lets the other renders merge through their `merge=<driver>` attribute and
+  rebuilds the renders through `scripts/post-git-merge.sh`, then runs `npm run verify:gates`
+  (parallel, from `scripts/gates.json`), `preflight:lint` and `gen-preflight.mjs`. Only then does it
+  fast-forward `main` — never `--force`.
   A real conflict or a red gate quarantines the branch to `refs/heads/failed-<id>` and sets the
   `merge-train` status to `failure`, naming the paths or the gate.
 - **A clean tree is part of the landing, not a nicety.** `npm run land` pushes whatever the working
@@ -165,7 +169,7 @@ not part of the local habit. Read this before a push that took an hour to prepar
 
 The train is `scripts/merge-train.ts`, started by `.github/workflows/land-queue.yml` on a 30-minute cron.
 It drains `queue-*` branches onto `main` and quarantines a failure to `failed-<id>` without touching
-`main`. `defaultRunChecks` (lines 217-258) runs exactly four steps on the **merged** tree:
+`main`. `defaultRunChecks` runs exactly four steps on the **merged** tree:
 
 1. `npm run verify:gates`
 2. `npm run preflight:lint`
@@ -181,6 +185,11 @@ It drains `queue-*` branches onto `main` and quarantines a failure to `failed-<i
 - **The merged tree carries other chats' bytes.** Two branches that each fit can overflow together, and
   a generated file such as `src/app/adminPlanRunSummary.ts` conflicts on nearly every merge. Merge
   `refs/claim/base` before you push and regenerate the rendered files.
+- **Only additive README table rows are resolved by the train itself.** A conflict confined to
+  `docs/README.md` or `docs/agent/README.md` is resolved only when every conflict hunk is complete
+  table rows added by both sides inside an existing Markdown table; both rows are kept. Any edit or
+  deletion of an existing line, any non-row text, any malformed row, or any other file quarantines
+  the branch with its named reason, as before.
 - **`gen-preflight` is step 3 and is not in `verify:fast` or `verify:gates`.** A stale
   `prompts/preflight/uni/manifest/preflight.manifest.json` passes locally and fails in the train.
 
