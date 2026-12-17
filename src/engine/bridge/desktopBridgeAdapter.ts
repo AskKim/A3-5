@@ -40,8 +40,6 @@ export interface ElectronApiLike {
 
 export interface TauriInvokeContainer {
   invoke?: <T = unknown>(cmd: string, args?: Record<string, unknown>) => Promise<T>;
-  /** Tauri v2 always injects this on `__TAURI_INTERNALS__`, even with the global API off. */
-  transformCallback?: (callback: (payload: unknown) => void, once?: boolean) => number;
 }
 
 export interface DesktopHostLike {
@@ -112,92 +110,25 @@ export function isDesktopTauriShell(
   return detectDesktopShellType(host) === 'desktop-tauri';
 }
 
-const BACK_PRESS_EVENT = 'app://back-press';
-
 /**
- * Subscribes to the shell's back-press event through `__TAURI_INTERNALS__` alone, so the shell can
- * run with `withGlobalTauri: false` (WIN-CSP-VERSION-1). This is the same `plugin:event|listen`
- * call `@tauri-apps/api` makes, without adding a package dependency to the web bundle.
- */
-function subscribeTauriBackPressWithInternals(
-  internals: TauriInvokeContainer,
-  handler: () => void
-): (() => void) | undefined {
-  const invoke = internals.invoke;
-  const transformCallback = internals.transformCallback;
-  if (typeof invoke !== 'function' || typeof transformCallback !== 'function') return undefined;
-  try {
-    const target = { kind: 'Any' };
-    let disposed = false;
-    let eventId: number | null = null;
-    let unlistened = false;
-    const callbackId = transformCallback(() => {
-      if (!disposed) handler();
-    });
-    const remove = (id: number) => {
-      if (unlistened) return;
-      unlistened = true;
-      try {
-        void Promise.resolve(
-          invoke('plugin:event|unlisten', { event: BACK_PRESS_EVENT, target, eventId: id })
-        ).catch(() => {
-          // The host may already be gone during teardown.
-        });
-      } catch {
-        // Teardown failure must not throw during bridge destroy().
-      }
-    };
-    const disarm = () => {
-      disposed = true;
-      if (eventId !== null) remove(eventId);
-    };
-    const result: unknown = invoke<number>('plugin:event|listen', {
-      event: BACK_PRESS_EVENT,
-      target,
-      handler: callbackId,
-    });
-    if (result && typeof (result as { then?: unknown }).then === 'function') {
-      void (result as Promise<number>)
-        .then((id) => {
-          if (typeof id === 'number') {
-            eventId = id;
-            if (disposed) remove(id);
-          }
-        })
-        .catch(() => {
-          // A host that cannot register the listener simply has no back-press hook.
-        });
-    } else if (typeof result === 'number') {
-      eventId = result;
-      if (disposed) remove(result);
-    }
-    return disarm;
-  } catch {
-    // Capability probe: a host without a usable back-press listener simply has no hook.
-    return undefined;
-  }
-}
-
-/**
- * Subscribes to the host's back-press event. Uses `__TAURI_INTERNALS__` (always present in Tauri
- * v2) and falls back to `window.__TAURI__.event.listen` when an older host exposes it. Returns
- * undefined in a browser or Electron.
+ * Subscribes to the host's back-press event when the Tauri event API is exposed
+ * (`withGlobalTauri: true`). Returns undefined in a browser or Electron.
+ *
+ * `withGlobalTauri` stays on for this one hook: the tray Back item reaches the app only through
+ * `window.__TAURI__.event.listen`. Moving it to `__TAURI_INTERNALS__` would add about 650 B to
+ * the boot chunk, and the boot closure is at its fixed ceiling; the CSP now limits which scripts
+ * can run in the window.
  */
 function subscribeTauriBackPress(
   host: DesktopHostLike,
   handler: () => void
 ): (() => void) | undefined {
-  const internals = host.__TAURI_INTERNALS__;
-  if (internals) {
-    const viaInternals = subscribeTauriBackPressWithInternals(internals, handler);
-    if (viaInternals) return viaInternals;
-  }
   const listen = host.__TAURI__?.event?.listen;
   if (typeof listen !== 'function') return undefined;
   let disposed = false;
   let unlisten: (() => void) | null = null;
   try {
-    const result = listen(BACK_PRESS_EVENT, () => {
+    const result = listen('app://back-press', () => {
       if (!disposed) handler();
     });
     const disarm = () => {
@@ -370,8 +301,6 @@ export function createDesktopBridgeDelegates(
       ? async (url) => Boolean(await invokeFn<boolean>('bridge_open_external', { url }))
       : undefined,
     subscribeBackPressed:
-      (typeof host.__TAURI_INTERNALS__?.invoke === 'function' &&
-        typeof host.__TAURI_INTERNALS__?.transformCallback === 'function') ||
       typeof host.__TAURI__?.event?.listen === 'function'
         ? (handler) => subscribeTauriBackPress(host, handler) ?? (() => {})
         : undefined,

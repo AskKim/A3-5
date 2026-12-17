@@ -39,6 +39,10 @@ written in the work order and the state pages.
   each other. Window-state plugin: read the plugin v2 source; it tracks, restores and saves every
   window unless filtered or denylisted, so `print-*` labels were being recorded. Added
   `.with_filter(|label| !shell_naming::is_print_window_label(label))`.
+- `vite.config.ts`: `injectManifest.globIgnores` excludes `desktop-print.html` and
+  `desktop-print.js` from the service-worker precache, because only the Tauri print window loads
+  them. Without that, the PWA precache grew from 130 to 132 entries and failed the 131-entry
+  dev-preview ceiling; no budget was changed.
 
 **Tests:**
 
@@ -135,13 +139,16 @@ run.
 **Done (code + tests):**
 
 - `tauri.conf.json`: `security.csp` is now a real policy (same sources as the web build plus the
-  Tauri IPC origins `ipc:` and `http://ipc.localhost`), `withGlobalTauri: false`, and `version`
-  is `../../package.json` so `package.json` is the one version source. `Cargo.toml` now says
-  `0.1.0-alpha.3`. The WiX MSI version stays the numeric form `0.1.0.3` for `0.1.0-alpha.3`.
-- Back-press without the global API: `desktopBridgeAdapter.ts` now subscribes to
-  `plugin:event|listen` through `__TAURI_INTERNALS__.transformCallback` (the call
-  `@tauri-apps/api` makes), and keeps `__TAURI__.event.listen` as an older fallback. Capability
-  `default.json` still grants `core:default` (which includes `core:event:default`) and
+  Tauri IPC origins `ipc:` and `http://ipc.localhost`), and `version` is `../../package.json` so
+  `package.json` is the one version source. `Cargo.toml` now says `0.1.0-alpha.3`. The WiX MSI
+  version stays the numeric form `0.1.0.3` for `0.1.0-alpha.3`.
+- Global Tauri API: kept on (`withGlobalTauri: true`) for one consumer, the tray **Back** hook
+  (`window.__TAURI__.event.listen`). Moving it to `__TAURI_INTERNALS__` (`plugin:event|listen` +
+  `transformCallback`) was implemented and measured: the dev preview boot closure went to
+  1218 KiB against its fixed 1217 KiB cap (1,246,208 B, 668 B over), because the new subscription
+  adds about 650 B to the boot chunk. Budgets must not be raised, so the adapter keeps the
+  `__TAURI__` listener and documents the one consumer; the CSP now limits which scripts can run.
+  Capability `default.json` grants `core:default` (includes `core:event:default`) and
   `notification:default` to `main`.
 - `scripts/verify-versions.ts` gains three checks: `Cargo.toml` version equals `package.json`,
   `tauri.conf.json` version is `../../package.json` and resolves to the root `package.json`, and
@@ -151,17 +158,35 @@ run.
   in the header, `desktop-wrapper/README.md` and `desktop-wrapper/INSTALLER_TARGETS.md`.
 
 **Tests:** `src/domain/__tests__/windowsShellPhase1.test.ts` `WIN-CSP-VERSION-1` cases: CSP
-present with required directives and no `unsafe-eval`, one version source (package/version.json/
-Cargo/tauri/WiX), workflow order and no `TAURI_DIR`, unsigned warning present where a keeper reads
-it, and the `__TAURI_INTERNALS__` back-press listener with no global API. `npm run verify:versions`
-covers the same version rules as a gate.
+present with required directives and no bare `unsafe-eval`, one version source
+(package/version.json/Cargo/tauri/WiX), workflow order and no `TAURI_DIR`, unsigned warning present
+where a keeper reads it, and the global API kept only for the back-press listener.
+`npm run verify:versions` covers the same version rules as a gate.
 
-**Proved here vs not proved:** proved on Linux by Vitest, `tsc --noEmit` and
-`npm run verify:versions`; not proved on Windows. The Tauri crate was not compiled, the workflow
-was not dispatched, and the built shell was not opened. Open Windows checks: (1) an `invoke` call
-under the new CSP with the built `index.html` also carrying its own meta CSP (the web meta CSP
-`connect-src` does not name `ipc: http://ipc.localhost`; Tauri is expected to fall back to its
-postMessage transport — a Windows run must confirm the bridge commands still answer); (2) the
-tray Back item still fires `app://back-press` through `__TAURI_INTERNALS__`; (3) `cargo tauri build`
-still resolves `../../package.json` for the version and `with_filter` compiles against the
-resolved `tauri-plugin-window-state` 2.x. Not done in this row: artifact checksums (not asked).
+**Proved here vs not proved:** proved on Linux by Vitest, `tsc --noEmit`, `npm run build`,
+`npm run verify:bundle-budget` (boot 25 chunks / 1212 KiB, keeper and dev preview under every
+ceiling) and `npm run verify:versions`; not proved on Windows. The Tauri crate was not compiled,
+the workflow was not dispatched, and the built shell was not opened. Open Windows checks: (1) an
+`invoke` call under the new CSP with the built `index.html` also carrying its own meta CSP (the
+web meta CSP `connect-src` does not name `ipc: http://ipc.localhost`; Tauri is expected to fall
+back to its postMessage transport — a Windows run must confirm the bridge commands still answer);
+(2) the tray Back item still fires `app://back-press` through `window.__TAURI__.event.listen`;
+(3) `cargo tauri build` still resolves `../../package.json` for the version and `with_filter`
+compiles against the resolved `tauri-plugin-window-state` 2.x. Not done in this row: artifact
+checksums (not asked).
+
+### What remains
+
+- **WIN-SIGNIN-LOOPBACK-1 — not started in this chat.** It is the next row: open sign-in in the
+  system browser, bind the loopback listener on `127.0.0.1:45871`, hand code and state back to the
+  main window, update `BRIDGE_CONTRACT.md`, and prove it on a real Windows run.
+- **Windows run row (still TODO):** no Tauri crate was compiled here and no shell was opened on
+  Windows. Measurements still needed: the four bridge commands and Back; `bridge_print_document`
+  at A4 with the herd open (no lock or recovery screen, one print window, window closes after the
+  dialog); Save cancel in a real dialog; the shell under the new CSP (invoke works with the page
+  meta CSP also present); the window-state file has no `print-*` labels; the version path and
+  `with_filter` compile in the Windows workflow.
+- **Row 7 (LOW) — partly done:** the print label and the window-state skip rule are done in
+  row 1. Still open: the built `dist/index.html` service-worker registration check, the shell
+  update button and notice checks, and the dormant `bridge_storage_op` base64 text write.
+- Phase 2 and Phase 3 were not started (they wait on Kim's word and on the Windows run).

@@ -1,4 +1,11 @@
 <!doctype html>
+<!--
+  PART 1 — FOR HUMANS: A small static page the Windows shell opens for printing. It shows one
+  document and calls the system print dialog, then closes its own window. It never starts the app.
+  PART 2 — FOR AI / DEVELOPERS: Served from dist/ as desktop-print.html (source public/). The shell
+  calls window.__pedigreePrint(payload) from desktop-print.js on page load. It imports no app code
+  and touches no storage.
+-->
 <html lang="en">
   <head>
     <meta charset="utf-8" />

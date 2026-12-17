@@ -182,11 +182,16 @@ describe('WIN-SAVE-CANCEL-1 Save dialog cancel', () => {
 });
 
 describe('WIN-CSP-VERSION-1 CSP, version source and workflow', () => {
-  it('WIN-CSP-VERSION-1 tauri.conf.json sets a real CSP and turns the global Tauri API off', () => {
+  it('WIN-CSP-VERSION-1 tauri.conf.json sets a real CSP and keeps the global API only for Back', () => {
     const conf = JSON.parse(readRepoFile('desktop-wrapper/src-tauri/tauri.conf.json')) as {
       app: { withGlobalTauri: boolean; security: { csp: string | null } };
     };
-    expect(conf.app.withGlobalTauri).toBe(false);
+    // `window.__TAURI__.event.listen` is the tray Back hook; moving it to __TAURI_INTERNALS__
+    // would add about 650 B to the boot closure, which is at its fixed ceiling.
+    expect(conf.app.withGlobalTauri).toBe(true);
+    const adapter = readRepoFile('src/engine/bridge/desktopBridgeAdapter.ts');
+    expect(adapter).toContain("host.__TAURI__?.event?.listen");
+    expect(adapter).not.toContain('plugin:event|listen');
     const csp = conf.app.security.csp;
     expect(typeof csp).toBe('string');
     const policy = csp as string;
@@ -239,50 +244,11 @@ describe('WIN-CSP-VERSION-1 CSP, version source and workflow', () => {
     }
   });
 
-  it('WIN-CSP-VERSION-1 back-press listens through __TAURI_INTERNALS__ with no global Tauri API', async () => {
-    const calls: Array<{ cmd: string; args?: Record<string, unknown> }> = [];
-    let registered: ((payload: unknown) => void) | null = null;
-    const host: DesktopHostLike = {
-      __TAURI_INTERNALS__: {
-        invoke: async <T = unknown>(cmd: string, args?: Record<string, unknown>): Promise<T> => {
-          calls.push({ cmd, args });
-          if (cmd === 'plugin:event|listen') return 7 as T;
-          return undefined as T;
-        },
-        transformCallback: (callback: (payload: unknown) => void) => {
-          registered = callback;
-          return 42;
-        },
-      },
-    };
-    const delegates = createDesktopBridgeDelegates(host);
-    expect(delegates?.subscribeBackPressed).toBeTruthy();
-    const handler = vi.fn();
-    const unsubscribe = delegates!.subscribeBackPressed!(handler);
-    await Promise.resolve();
-    expect(calls[0]).toEqual({
-      cmd: 'plugin:event|listen',
-      args: { event: 'app://back-press', target: { kind: 'Any' }, handler: 42 },
-    });
-    expect(registered).toBeTruthy();
-    registered!({ event: 'app://back-press' });
-    expect(handler).toHaveBeenCalledTimes(1);
-    unsubscribe();
-    await Promise.resolve();
-    expect(
-      calls.some((call) => call.cmd === 'plugin:event|unlisten' && call.args?.eventId === 7)
-    ).toBe(true);
-  });
-
   it('WIN-CSP-VERSION-1 main window keeps the event and notification permissions', () => {
     const mainCapability = JSON.parse(
       readRepoFile('desktop-wrapper/src-tauri/capabilities/default.json')
     ) as { permissions: string[] };
     expect(mainCapability.permissions).toContain('core:default');
     expect(mainCapability.permissions).toContain('notification:default');
-    const conf = JSON.parse(readRepoFile('desktop-wrapper/src-tauri/tauri.conf.json')) as {
-      app: { withGlobalTauri: boolean };
-    };
-    expect(conf.app.withGlobalTauri).toBe(false);
   });
 });

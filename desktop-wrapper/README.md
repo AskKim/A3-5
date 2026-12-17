@@ -28,7 +28,7 @@ Just like the Android and Apple wrappers, the desktop wrapper does not replace o
 ### 3. Windows shell (Phase 1)
 
 - **Served app:** the shell serves `dist/` built with `npm run build -- --base=/`. `dist/` is embedded at build time, so launch needs no dev server and no network fetch.
-- **Security policy:** `tauri.conf.json` sets a Content-Security-Policy for the WebView2 origin (same sources as the web build plus the local Tauri IPC origins) and turns the global Tauri API off (`withGlobalTauri: false`). The tray **Back** event is subscribed through `__TAURI_INTERNALS__` instead.
+- **Security policy:** `tauri.conf.json` sets a Content-Security-Policy for the WebView2 origin (same sources as the web build plus the local Tauri IPC origins). `withGlobalTauri` stays on only for the tray **Back** event listener (`window.__TAURI__.event.listen`); moving that hook to `__TAURI_INTERNALS__` was measured at about 650 B more in the boot chunk, and the boot closure is at its fixed ceiling.
 - **One version source:** `tauri.conf.json` reads its version from `../../package.json`; `Cargo.toml` and the hand-pinned WiX MSI version (`0.1.0-alpha.3` → `0.1.0.3`) are checked against it by `npm run verify:versions`.
 - **Five bridge hooks:** `bridge_export_binary`, `bridge_print_document`, `bridge_storage_op`, `bridge_open_external` and the tray **Back** hook (`app://back-press`). See [`BRIDGE_CONTRACT.md`](./BRIDGE_CONTRACT.md).
 - **OAuth configuration:** the shell injects one loopback redirect URI, `http://127.0.0.1:45871/oauth/callback`. The owner must add that exact URI to the existing Google Cloud OAuth client before Google sign-in can return to the Windows app. The app uses one redirect-URI provider per client file; a browser build still uses its own page URI.
