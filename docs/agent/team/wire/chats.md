@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 11:39 CST — chats (chat: cf255d5)
+
+- Did: F6 of workorder-test-signals-and-fixtures on branch freebuff/f255d54a06e3f3108140eb81 from fresh origin/main 4f4330e34: componentsScreenPanelsResiduals.test.tsx has no store row to wait on; DevelopmentScreen keeps no store and writes no row, its destructive-lab handler props and verifyStorageQuotaForDiagnosticAction, runOpfsExportCanary and terminateIdleArchiveWorker ports drive labFeedback/quotaProbeReport/opfsToolFeedback/workerActionFeedback screen state, and SampleDataNotice resets busy/confirm state after onRemoveAllSampleData settles; the five text-wait tests in that file now wait on each port's recorded call and settled promise before reading rendered feedback or the closed confirmation, and the quota/canary tests open their real panel headers and click their probes (test commit 10c548a1d); removing the port calls failed the four dev tests at that wait and the SampleDataNotice removal test before its wait, removing the state writes failed all five at rendered feedback or confirmation, restored passed 66 of 66 with no timeout raised.
+- Ref: Row F6 marked [DONE] and rewritten to the real signal; claim cf255d5 released; branch freebuff/f255d54a06e3f3108140eb81 lands through the Merge Train.
+- Do not repeat: No store or row write exists on DevelopmentScreen or SampleDataNotice; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: cf255d5
+
 ### 2026-12-17 10:43 CST — chats (chat: cb93c1e)
 
 - Did: F5 of workorder-test-signals-and-fixtures on branch wo/f5-breeding-save-port-signal from fresh origin/main d43af35ef: BreedingScreen keeps no store and writes no pairing or litter row; useBreedingBindings awaits the onLogBreeding(params) port call for a pairing and the onUpdateOutcome(record, patch) port call for a litter outcome or weaned-kit add, both returning Promise<boolean> that drives the cleared form, notice, dialog close and kit notice; the eight text/late-read save tests in breedingScreen.deep.render.test.tsx now wait on each port's recorded call and its settled promise before reading that text (test commit b444db925); removing the onLogBreeding and onUpdateOutcome port calls failed 14 tests at that port wait, restored passed 43 of 43 with no timeout raised.
