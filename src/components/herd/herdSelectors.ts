@@ -28,6 +28,8 @@ import {
   isAnimalAvailableForSale,
   isAnimalCullPending,
   isSampleRecordAnimal,
+  isSampleTestingId,
+  collectSampleManagedAnimalIds,
   resolveAgeStatus,
   todayDateIso,
 } from '../../domain/models';
@@ -253,11 +255,13 @@ export interface HerdFilterAndSortInputs {
   fullCarrierAnalysisById: Map<string, AnimalCarrierLineageAnalysis>;
   conflictsByAnimalId: ActiveSpeciesData['conflictsByAnimalId'];
   withdrawalByAnimalId: Map<string, AnimalWithdrawalEvaluation>;
+  sampleManagedIds?: ReadonlySet<string>;
 }
 
 export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Animal[] {
   const {
     animals,
+    sampleManagedIds = collectSampleManagedAnimalIds(animals),
     query,
     statusFilter,
     filterKey,
@@ -297,8 +301,13 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
     if (filterKey === 'Withdrawal' && !withdrawalByAnimalId.get(a.id)?.isActive) return false;
     if (filterKey === 'NeedsAttention' && !doesAnimalNeedAttention(a)) return false;
     if (filterKey === 'NeedsFix' && !a.needsFixLater) return false;
-    // The filter matches the chip: an animal the keeper has edited is theirs, not a sample row.
-    if (filterKey === 'Sample' && !isSampleRecordAnimal(a)) return false;
+    // The filter matches the chip: built-in sample rows plus sample-managed animals.
+    if (
+      filterKey === 'Sample' &&
+      !(isSampleTestingId(a.id) ? isSampleRecordAnimal(a) : sampleManagedIds.has(a.id))
+    ) {
+      return false;
+    }
     if (filterKey === 'Conflicts' && !conflictsByAnimalId.get(a.id)?.hasAnyConflict) {
       return false;
     }

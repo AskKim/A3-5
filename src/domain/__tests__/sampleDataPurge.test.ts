@@ -52,14 +52,13 @@ function populate(snapshot: WorkspaceSnapshot): WorkspaceSnapshot {
   const seedRabbitAnimals = snapshot.animals.filter(
     (a) => a.species === 'Rabbit' && isSampleTestingId(a.id)
   );
-  const [seedParentA, seedParentB] = seedRabbitAnimals;
   const seedAnimal = seedRabbitAnimals[0];
   const liveAnimal = {
     ...seedAnimal,
     id: 'live-rabbit-1',
     name: 'Live Rabbit One',
-    sireId: seedParentA.id,
-    damId: seedParentB.id,
+    sireId: '',
+    damId: '',
     updatedAt: '2026-01-01T00:00:00.000Z',
   };
 
@@ -497,11 +496,11 @@ describe('sample data purges', () => {
     );
     expect(goatIds(after)).toEqual(goatIds(before));
 
-    // Kept rows lose parents that the purge removed, and say they were edited.
+    // The keeper's own animal stays untouched.
     const keptAnimal = after.animals.find((a) => a.id === 'live-rabbit-1')!;
     expect(keptAnimal.sireId).toBe('');
     expect(keptAnimal.damId).toBe('');
-    expect(keptAnimal.updatedAt).not.toBe('2026-01-01T00:00:00.000Z');
+    expect(keptAnimal.updatedAt).toBe('2026-01-01T00:00:00.000Z');
 
     // A surviving show loses the entries of the animals that went with the seed herd.
     const keptShow = after.shows.find((s) => s.id === 'live-rabbit-show')!;
