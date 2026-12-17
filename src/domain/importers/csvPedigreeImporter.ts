@@ -39,6 +39,7 @@ import {
   parseFlexibleWeightToGrams,
 } from '@engine/codecs/archiveAndCsvUtils';
 import { resolveCsvColumnAssignments } from './csvColumnMapper';
+import { isCsvBirthDateInWindow } from './csvDateWindow';
 import type {
   CsvTargetFieldKey,
   ImporterRunOptions,
@@ -340,6 +341,10 @@ function importCsvPedigreeEntryPass1(
     // counts become one sentence per file naming the file.
     let blankedDates = 0;
     let guessedDates = 0;
+    // A date window set on the CSV reader leaves out rows outside the window, and rows with no
+    // readable birth date, before they can become animals or parent links. The count is reported
+    // in the review and the receipt.
+    const dateWindow = options.csvDateWindow ?? null;
     // A non-empty Sex cell the reader cannot match is kept as Unknown (like a bad weight or date),
     // but the keeper is told in one sentence per file so it is never a silent guess.
     let unreadableSexValues = 0;
@@ -352,6 +357,13 @@ function importCsvPedigreeEntryPass1(
     rows.forEach((row, rIdx) => {
       const spRaw = pickField(row, 'species');
       const sp = ensureSpecies(spRaw, headers.join(' '), entry.baseName);
+
+      const dobCell = pickField(row, 'birthDateIso');
+      const birthDateIso = normalizeFlexibleDateIso(dobCell);
+      if (dateWindow && !isCsvBirthDateInWindow(birthDateIso, dateWindow)) {
+        state.csvDateWindowLeftOutCount += 1;
+        return;
+      }
 
       const name = pickField(row, 'name');
       const tattoo = pickField(row, 'tattoo');
@@ -368,8 +380,6 @@ function importCsvPedigreeEntryPass1(
       if (sexCell && sex === 'Unknown' && sexCell.toLowerCase() !== 'unknown') {
         unreadableSexValues++;
       }
-      const dobCell = pickField(row, 'birthDateIso');
-      const birthDateIso = normalizeFlexibleDateIso(dobCell);
       if (dobCell && !birthDateIso) blankedDates++;
       else if (isAmbiguousDayMonthDate(dobCell)) guessedDates++;
       // A unit column wins when one is mapped; otherwise the weight header's own unit decides, so a

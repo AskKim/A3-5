@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-17 01:28 CST — bo
+
+- Did: CSV import date window: Date window drop-down on the spreadsheet importer (All dates default, Recent 4 months back/3 months ahead, Wider 12/3, Custom From/To), filters rows by inclusive birth date before review/write, review says The date window left out N rows. and receipt names outside-the-window rows; red-first domain and render tests failed on main then passed 11/11; browser check on built assets/index-DGgdSrt6.js at 390x844 and 1280x900 had 0 console errors; verify:gates PASS
+- Ref: Code commit 331061001 on branch freebuff/62b95ee801bb95bfab93042d from fresh origin/main 60e098cf1; state page docs/agent/state/csv-date-window-2026-12-17.md; calendar import, tasks, CSV export and @features/csv-importer untouched
+- Do not repeat: Waits on the Merge Train if origin/main is green; Kim to say if All dates (no limit) should stay the default for CSV; no calendar/tasks/export files touched
+
 ### 2026-12-17 01:06 CST — bo
 
 - Did: Pruned old pre-push backup branches to the two newest in promote-to-pedigree.yml (backup/pre-promote) and push-to-dev-repo.yml (backup/pre-dev-sync): only after a successful push and not on a dry run or failed run, each repo where a backup was created is listed by REST API, branches matching that workflow's own prefix and timestamp shape are sorted oldest to newest, the two newest are kept and older ones are deleted with the same token and gh api helper; listing failure skips pruning with a step-summary line, and one summary line names kept and deleted backups. Existing AskKim/Pedigree backups were left alone for Kim after the tag, no workflow was run and no branch was deleted by hand.
