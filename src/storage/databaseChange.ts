@@ -27,6 +27,50 @@ export interface DatabaseChangeEvent {
 }
 
 const listeners = new Set<(event: DatabaseChangeEvent) => void>();
+const writeStateListeners = new Set<(pending: boolean) => void>();
+let pendingWrites = 0;
+
+/** True while any database image write, clear or migration has started and not finished yet. */
+export function isDatabaseWritePending(): boolean {
+  return pendingWrites > 0;
+}
+
+/** Subscribes to pending-write changes. Returns the unsubscribe. */
+export function subscribeDatabaseWriteState(
+  listener: (pending: boolean) => void
+): () => void {
+  writeStateListeners.add(listener);
+  return () => {
+    writeStateListeners.delete(listener);
+  };
+}
+
+function publishWriteState(): void {
+  const pending = pendingWrites > 0;
+  for (const listener of writeStateListeners) {
+    try {
+      listener(pending);
+    } catch {
+      // A broken listener must not stop a save or hide another listener's turn.
+    }
+  }
+}
+
+/**
+ * Marks a database write as in flight until the returned function is called. Idempotent, so a
+ * caller can finish from any exit path. The update manager waits on this before swapping workers.
+ */
+export function beginDatabaseWrite(): () => void {
+  pendingWrites += 1;
+  publishWriteState();
+  let finished = false;
+  return () => {
+    if (finished) return;
+    finished = true;
+    pendingWrites = Math.max(0, pendingWrites - 1);
+    publishWriteState();
+  };
+}
 
 /** Adds one change listener. Returns the unsubscribe. One event, every reader. */
 export function subscribeDatabaseChange(
@@ -58,4 +102,10 @@ export function publishDatabaseChange(event: DatabaseChangeEvent): void {
 /** Drops every listener. Test seam, so one test cannot leak into the next. */
 export function resetDatabaseChangeForTests(): void {
   listeners.clear();
+}
+
+/** Clears pending-write state and its listeners. Test seam, so one test cannot leak into the next. */
+export function resetDatabaseWriteStateForTests(): void {
+  pendingWrites = 0;
+  writeStateListeners.clear();
 }

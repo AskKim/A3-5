@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: Checks the worker that actually ships, not a stand-in: after `npm run build` this
- * proves the offline worker takes control on install, claims the page when it activates, and lists only
- * files this build emitted — so one reload really does land on the new build.
+ * proves the offline worker waits for the page to ask it to take over, claims the page when it activates,
+ * and lists only files this build emitted — so the page decides when a reload lands on the new build.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Built service worker (`dist/sw.js`).
@@ -40,9 +40,10 @@ suite('built service worker (dist/sw.js)', () => {
   const worker = built ? readFileSync(WORKER_PATH, 'utf8') : '';
   const manifest = built ? (JSON.parse(readFileSync(MANIFEST_PATH, 'utf8')) as BuildManifest) : {};
 
-  it('takes control on install instead of waiting for the page', () => {
+  it('leaves a new worker waiting instead of taking control on install', () => {
+    expect(worker).toContain('SKIP_WAITING');
     const install = /addEventListener\(\s*[`'"]install[`'"][\s\S]{0,120}?skipWaiting/.exec(worker);
-    expect(install?.[0], 'the install handler does not skip waiting').toBeTruthy();
+    expect(install?.[0], 'a worker must not skip waiting on install; the page applies it after saves').toBeFalsy();
   });
 
   it('claims open pages when it activates', () => {
