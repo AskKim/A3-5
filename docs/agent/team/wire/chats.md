@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 11:21 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
+
+- Did: Added deterministic mock-herd generator scripts/generate-mock-herds.ts and two compact invented Rabbit backups under docs/fixtures/mock-herds/: Meadowbrook Rabbitry 150 rabbits (43 breedings, 183 tasks, 497 care logs, 136 cages, 4 shows, 5 tiny PNG photos, 439,630 bytes) and Stonebridge Rabbitry 1,500 rabbits (408 breedings, 1,641 tasks, 3,552 care logs, 1,324 cages, 4 shows, 4 photos, 3,716,286 bytes), with real parser/inspector/restore/round-trip tests in src/domain/__tests__/mockHerdsFixtures.test.ts and a docs/README index row.
+- Ref: Commit dac53afcc; docs/fixtures/mock-herds/README.md; generator --check passes; focused test 5/5; tsc, verify:gates 57/57, audit:docs, verify:dual-audience, verify:fixtures, verify:agent-doc-links, preflight:lint and verify:landing-tree pass.
+- Do not repeat: No Admin installer builds page, live repo, gates, ceilings, budget, master prompt, import-samples or real keeper data touched; Kim still needs to add Admin links and copy the files to staging.
+- Chat: freebuff/0235c0d7f343d1fc039b9708
+
 ### 2026-12-17 10:00 CST — chats (chat: c76e7d3)
 
 - Did: F4 of workorder-test-signals-and-fixtures on branch wo/f4-animal-photo-gallery-save-port-signal from fresh origin/main 694b032b1: AnimalPhotoGallery keeps no store and writes no photo blob; its save is the onAddPhotos(optimizedPayloads) port call whose promise drives the decode error and primary prompt, and caption, primary and delete are onUpdateCaption, onSetPrimary and onDeletePhoto port calls whose promises drive Saved, alerts and confirmation close; the upload, prompt, caption, primary and delete tests in animalPhotoGalleryEdges.render.test.tsx now wait on each port's recorded call and its settled promise before reading rendered text (test commit 2f7824fa3); removing the await onAddPhotos call failed 6 tests at that port wait, removing the caption/primary/delete port calls failed 6 at theirs, restored passed 23 of 23 with no timeout raised.
