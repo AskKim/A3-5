@@ -29,6 +29,13 @@ marker, newest first.
 - Do not repeat: No stored photo blob or store exists on this component; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
 - Chat: c76e7d3
 
+### 2026-12-17 09:43 CST — chats (chat: ask-per-assistant-2026-12-17)
+
+- Did: Asked Bea and Casey by ask line to move their own per-assistant memory and task content from AskKim/staging todo/bea.md and todo/casey.md into AskKim/buffy agent/per-assistant/<name>/memory.md and tasks.md, keeping existing entries and the folder README layout, and to leave a pointer in their staging todo file like Bo did.
+- Ref: Two ask entries in docs/agent/team/ask/bo.md for Bea and Casey; the helper rebuilt docs/agent/team/ask/INDEX.md; this landing.
+- Do not repeat: No bea or casey file written and no answer given for them; no prompt, scorecard, deploy file, budget, ceiling, verify:* threshold, AskKim/Pedigree, export/, import/, upload/ or old/ file touched.
+- Chat: ask-per-assistant-2026-12-17
+
 ### 2026-12-17 09:13 CST — chats (chat: buffy-freebuff-de5d073348b0909930a28ff8)
 
 - Did: Walked Kim's calendar-to-CSV workflow on fresh origin/main 33d4b5b29 (dev build, Chromium 158, 1280 and 390, empty workspace) with the real 469-event bunnies.ics: the 4-month preset 2026-08-17..2027-03-17 gave 67 in / 402 out, 14 not pairings / 53 species-unreadable on an empty herd; no Auto add animals or Auto add tasks setting; Rabbit milestone edit saved and used; fallback species Rabbit created 53 breedings and 106 animals for 35 unique names; 224 chores exist vs 371 planned; Clear outdated tasks removed 160 and kept 64 including one due 2026-12-17; herd CSV 106 rows x 41 columns, same-workspace re-import added 91 duplicate animals, fresh import added 106 and re-exported byte-identically.
