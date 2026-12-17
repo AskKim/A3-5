@@ -35,6 +35,13 @@ marker, newest first.
 - Do not repeat: No wait; row is DONE and releases with this landing.
 - Chat: freebuff/8c4ac63c7492879a42829594
 
+### 2026-12-17 12:50 CST — chats (chat: freebuff/ae8af607f6c4bbf3fbea2f2b)
+
+- Did: Fixed Kim's Galaxy A16 Chrome update follow-up (UPDATE-APPLY-HUNG-A16-1, UPDATE-BACK-DOUBLE-RELOAD-PHOTO-ERROR-1, UPDATE-RELOAD-BUTTON-NOOP-1) and handled UPDATE-PRECACHE-EMPTY-1 in apply/stale-refresh paths; added red-first tests, verified stale Settings/Import-Export/Developer notices and Reload with A to B and B to C browser walks, wrote docs/agent/findings/UPDATE_A16_FOLLOWUP_2026-12-17.md and README rows.
+- Ref: docs/agent/findings/UPDATE_A16_FOLLOWUP_2026-12-17.md; 9 red-first failures across 3 files before fix; focused 22 files / 299 tests, tsc, production keeper build (base `/`) verify:chunks (boot closure 1,241,971 B, 141 B under the 1,213 KiB keeper limit) pass.
+- Do not repeat: Do not implement Admin/Developer precache options or change online-only rule until Kim rules; short online-probe window remains follow-up; do not repeat this follow-up without checking the landed fixes.
+- Chat: freebuff/ae8af607f6c4bbf3fbea2f2b
+
 ### 2026-12-17 12:26 CST — chats (chat: fix-offline-net-1-2026-12-17)
 
 - Did: Fixed OFFLINE-NET-1 red-first: with Manual App Offline Mode on, opening or reloading /settings/ no longer sends GET /settings/ to the origin. The page posts { type: 'OFFLINE', on } to the controlling service worker at boot and on every toggle in src/storage/storageProtection.ts; src/sw.ts keeps the flag in memory and in its own pedigree-manual-offline cache so a restarted worker still knows, and respondToNavigation() serves the cached shell without fetch(request) while the switch is on while keeping network-first when off. Red-first tests failed before the change (network shell returned, fetch called, no postMessage) and pass after it: src/__tests__/serviceWorker.test.ts 42/42 and src/storage/__tests__/offlineNet1ServiceWorkerMessage.test.ts 3/3, storageProtection.test.ts 43/43. The duplicated storage-status readers now share readStorageStatus() with the same behaviour; keeper boot closure is 1,241,556 B, 556 B under the unchanged 1,242,112 B ceiling. Browser check on production keeper build assets/index-bsKpDeU8.js (base /, dev false) in cloud Chrome 158: switch on via Settings -> Developer -> Runtime & Sync showed Status: Manual App Offline Mode and the offline pill, reload /settings/ was fromServiceWorker true and the origin access log showed only GET /sw.js 304 with no GET /settings/; switch off showed normal origin GET /settings/ 304.

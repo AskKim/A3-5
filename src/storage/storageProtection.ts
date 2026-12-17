@@ -224,7 +224,7 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
       logDiagnosticEvent({
         level: 'warn',
         category: 'storage',
-        message: `Corrective action: Rolling backup IndexedDB open timed out after ${ROLLING_IDB_TIMEOUT_MS}ms — bypassing rolling backup`,
+        message: `Rolling backup IndexedDB open timed out (${ROLLING_IDB_TIMEOUT_MS}ms)`,
       });
       reject(new Error('Rolling backup IndexedDB open timeout'));
     }, ROLLING_IDB_TIMEOUT_MS);
@@ -257,7 +257,7 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
         logDiagnosticEvent({
           level: 'warn',
           category: 'storage',
-          message: 'Corrective action: Rolling backup IndexedDB upgrade blocked by another tab — continuing without blocking UI',
+          message: 'Rolling backup IndexedDB upgrade blocked by another tab',
         });
       };
       req.onsuccess = () => {
@@ -376,7 +376,7 @@ export async function saveRollingSnapshotBackup(
     logDiagnosticEvent({
       level: 'warn',
       category: isQuotaExceededError(err) ? 'memory' : 'storage',
-      message: 'Corrective action: Skipped rolling snapshot backup write so primary save remains unaffected',
+      message: 'Skipped rolling snapshot backup write',
       error: err,
     });
   }
@@ -945,7 +945,7 @@ export function usePWAInstall() {
           logDiagnosticEvent({
             level: 'info',
             category: 'runtime',
-            message: 'Corrective action: Used legacy MediaQueryList.addListener fallback for standalone PWA detection',
+            message: 'Used legacy MediaQueryList.addListener fallback',
           });
         }
       }
@@ -953,7 +953,7 @@ export function usePWAInstall() {
       logDiagnosticEvent({
         level: 'warn',
         category: 'runtime',
-        message: 'Corrective action: matchMedia listener unavailable in this browser — continuing without display-mode listener',
+        message: 'matchMedia listener unavailable',
         error: err,
       });
       mq = null;

@@ -162,28 +162,51 @@ function formatBuiltAt(value: unknown): string | null {
  * that load and takes control on install, so the About panel then shows the deployed build id and
  * time.
  */
-export async function reloadFromNetwork(): Promise<void> {
+export const RELOAD_CLEANUP_TIMEOUT_MS = 1_500;
+export const RELOAD_BLOCKED_MESSAGE =
+  'Could not reload automatically. Use your browser reload button.';
+
+export async function reloadFromNetwork(): Promise<boolean> {
+  const cleanup = (async () => {
+    try {
+      const registrations = (await navigator.serviceWorker?.getRegistrations?.()) ?? [];
+      await Promise.all(registrations.map((registration) => registration.unregister()));
+      const cacheNames = (await globalThis.caches?.keys?.()) ?? [];
+      await Promise.all(cacheNames.map((name) => globalThis.caches.delete(name)));
+    } catch {
+      // Storage may be unavailable (private mode, denied permission): reload anyway.
+    }
+  })();
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const registrations = (await navigator.serviceWorker?.getRegistrations?.()) ?? [];
-    await Promise.all(registrations.map((registration) => registration.unregister()));
-    const cacheNames = (await globalThis.caches?.keys?.()) ?? [];
-    await Promise.all(cacheNames.map((name) => globalThis.caches.delete(name)));
-  } catch {
-    // Storage may be unavailable (private mode, denied permission): reload anyway.
+    await Promise.race([
+      cleanup,
+      new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, RELOAD_CLEANUP_TIMEOUT_MS);
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
   }
   try {
     const href = typeof window !== 'undefined' ? window.location?.href : '';
     const replace = typeof window !== 'undefined' ? window.location?.replace : undefined;
     if (href && typeof replace === 'function') {
       replace.call(window.location, withFreshReloadMarker(href, Date.now()));
-      return;
+      return true;
     }
   } catch {
     // A malformed address or a blocked navigation falls back to a plain reload.
   }
-  if (typeof window !== 'undefined' && window.location?.reload) {
-    window.location.reload();
+  try {
+    if (typeof window !== 'undefined' && typeof window.location?.reload === 'function') {
+      window.location.reload();
+      return true;
+    }
+  } catch {
+    // Navigation is blocked; the caller shows the fallback reason.
   }
+  return false;
 }
 
 const SHELL_CLASS =
@@ -205,6 +228,19 @@ export function AdminBuildStamp() {
   const [checkingNow, setCheckingNow] = useState(false);
   const [checkedJustNow, setCheckedJustNow] = useState(false);
   const [clockOff, setClockOff] = useState(false);
+  const [reloading, setReloading] = useState(false);
+  const [reloadError, setReloadError] = useState<string | null>(null);
+
+  const handleReload = async () => {
+    if (reloading) return;
+    setReloading(true);
+    setReloadError(null);
+    const started = await reloadFromNetwork();
+    if (!started) {
+      setReloading(false);
+      setReloadError(RELOAD_BLOCKED_MESSAGE);
+    }
+  };
 
   /**
    * Asks `/build.json` what the server serves and settles the stamp on the answer.
@@ -355,6 +391,11 @@ export function AdminBuildStamp() {
               {remoteCommit ? ` (${remoteCommit})` : ''}
               {builtAt ? `, built ${builtAt}` : ''}.
             </span>
+            {reloadError && (
+              <span role="alert" className="block text-[var(--workspace-danger)]">
+                {reloadError}
+              </span>
+            )}
           </span>
         </span>
         <span className="inline-flex flex-wrap items-center gap-1.5">
@@ -373,11 +414,12 @@ export function AdminBuildStamp() {
           </button>
           <button
             type="button"
-            onClick={() => void reloadFromNetwork()}
-            className="min-h-[28px] px-2.5 py-0.5 rounded-lg border border-[var(--workspace-terracotta)] bg-[var(--workspace-surface)] text-[11px] font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1"
+            onClick={() => void handleReload()}
+            disabled={reloading}
+            className="min-h-[28px] px-2.5 py-0.5 rounded-lg border border-[var(--workspace-terracotta)] bg-[var(--workspace-surface)] text-[11px] font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1 disabled:opacity-60"
           >
             <RefreshCw className="w-3 h-3 shrink-0" aria-hidden="true" />
-            <span>Reload</span>
+            <span>{reloading ? 'Reloading…' : 'Reload'}</span>
           </button>
         </span>
       </section>

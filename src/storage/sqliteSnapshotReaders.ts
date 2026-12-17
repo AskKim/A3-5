@@ -315,7 +315,7 @@ export function readSnapshotFromDatabase(
     logDiagnosticEvent({
       level: 'warn',
       category: 'storage',
-      message: `Corrective action: Sanitized ${sanitizedNumericCount} non-finite or negative SQLite numeric field(s) during loadSnapshot`,
+      message: `Sanitized ${sanitizedNumericCount} bad SQLite numeric fields`,
     });
   }
 
