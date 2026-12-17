@@ -123,7 +123,7 @@ claim to be current.
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
 - **Source files:** 737 TypeScript/TSX/CSS files, 254,222 lines.
-- **Tests:** 783 test files, 219,299 lines, run by Vitest.
+- **Tests:** 783 test files, 219,373 lines, run by Vitest.
 - **Module split:** 737 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 656 content-specific modules.
 - **npm scripts:** 128 declared in `package.json`.
 
@@ -1333,7 +1333,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 | Script | Command |
 | --- | --- |
-| `npm run build:audit` | `PEDIGREE_HIDDEN_AUDIT=1 vite build` |
+| `npm run build:audit` | `tsx scripts/build-audit.ts` |
 | `npm run preview:restart` | `tsx scripts/preview-restart.ts` |
 | `npm run pedigree:from-backup` | `node --import tsx scripts/pedigree-from-backup.mjs` |
 | `npm run test:changed` | `vitest related --run` |
@@ -1394,9 +1394,9 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
 | `tsx` | `^4.21.0` | 3 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 1 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
-| `vite` | `^8.4.2` | 11 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
+| `vite` | `^8.4.2` | 12 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
-| `vitest` | `^5.1.0` | 5 | The test runner for the suite under `src/**/__tests__`. |
+| `vitest` | `^5.1.0` | 6 | The test runner for the suite under `src/**/__tests__`. |
 
 `tesseract.js` shows a low file count because the app does not import its bundle directly: the engine is served from `public/ocr/` and reached through `src/storage/ocrEngineAssets.ts`, while the package remains the source of those files and the type surface for the parser.
 
