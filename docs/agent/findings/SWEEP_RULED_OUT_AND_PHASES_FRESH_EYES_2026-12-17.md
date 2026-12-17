@@ -29,6 +29,23 @@ is the SPDX lines, and its `AskKim/buffy` archive pointers resolve (`archive/age
 | 754-781 (and 795) | The tripwire says it reads `origin/main`'s objects directly and gives expected counts, including the improvement-registry entries, rationales, `models.ts` guard and two `post-git-merge.sh` greps. Line 795 then says the ledger and `npm run regen:entries` are gone from this tree. | `git ls-files 'src/domain/improvements/*'` returns 0 files, so all 13 improvement-registry/entries/rationales tripwire commands return 0 or fail (for example `git ls-tree --name-only origin/main src/domain/improvements/entries/ \| grep -cE 'imp-57[5689]'` answers 0, expected 4; `git show origin/main:src/domain/improvements/rationales.ts` fails with `path … does not exist in 'origin/main'`). `git show origin/main:src/domain/models.ts \| grep -c "if (!Number.isFinite(daysOffset)) return '';"` answers 0 (expected 1; the guard is at `src/domain/models/helpers.ts:197`). On `scripts/post-git-merge.sh`, `knowledge:write` matches 3 lines (expected 1) and `human-ack.mjs` matches 0 (expected 1). The other tripwire checks still match their expected counts. | Remove or mark the retired improvement-registry commands and update the `models.ts`, `post-git-merge.sh` and `human-ack` checks to current paths and counts; do not tell readers to inspect objects that line 795 says are gone. |
 | 705-707 | `buildMultiSpeciesAgenda` in `src/domain/calendarExport.ts` keeps the shape-only check "around lines 707 and 736". | `buildMultiSpeciesAgenda` begins at `src/domain/calendarExport.ts:788`; the two shape-only `continue` guards are at `:829` (`task.dueDateIso`) and `:864` (`b.expectedDueDateIso`). The behavior it describes (impossible dates still reach the agenda) is still true; the line pointers are stale. | Point at lines 829 and 864, or drop the line numbers and name the two guards. |
 
+**Fix status — fixed in `1453d8aed` (2026-12-17):** on fresh `origin/main` `2258499e5`, all seven
+breaks were re-measured or re-read immediately before editing, all seven still reproduced, and the
+source page only was fixed in `1453d8aed`. Dated archive figures (475 test files, 4,600 tests, 121
+chunks, 152 precache entries, 262 inventory files, 34 workflows, etc.) were left as the dated record.
+
+| Break | Status | What changed in the source page |
+| --- | --- | --- |
+| 1 — gate count (105, 724) | Fixed in `1453d8aed` | Both lines now say 59 chained gates, matching `npm run verify:sweep-parity` on `2258499e5`. |
+| 2 — open plan count (113, 181, 715) | Fixed in `1453d8aed` | Lines 113 and 715 now say 18 open plan files; line 181 drops the stale 7 count while keeping its dated 65-row measurement. |
+| 3 — HUMAN_ACK in merge path/tripwire (152, 218, 221, 776) | Fixed in `1453d8aed` | Line 152 now names only `KNOWLEDGE_BASE.md` as the current merge-path render and records `HUMAN_ACK.md` as retired; line 221 says the derived-document render; the `human-ack.mjs` tripwire line is removed. Line 218 stays as the past-tense record. |
+| 4 — five commands (152) | Fixed in `1453d8aed` | Lines 152 and 219 now say four commands; line 219 was another live copy of the same count, found on re-read. |
+| 5 — every-path claim (740-742) | Fixed in `1453d8aed` | Lines 740-742 now qualify current paths and name the retired/archive-only paths and `sqliteOpfsVfsAdapter.ts` as exceptions; line 160 updates the IMP-588 production path to `src/domain/models/helpers.ts`. |
+| 6 — tripwire block stale (754-781, 795) | Fixed in `1453d8aed` | Removed the retired improvement-registry and human-ack tripwire lines and added a short retired note; `models.ts` check now reads `src/domain/models/helpers.ts`; `post-git-merge.sh` `knowledge:write` count is 3; the restore sentence is past tense; the ledger-gone note at 795 stands. All remaining tripwire commands match their expected counts on `2258499e5`. |
+| 7 — agenda line pointers (705-707) | Fixed in `1453d8aed` | Lines 706-707 now point at `src/domain/calendarExport.ts` lines 829 and 864. |
+
+No break was moot.
+
 ### What matched
 
 - Shape, indexes and pointers: SPDX header on lines 1-2, title on line 4, both wrapper PART
