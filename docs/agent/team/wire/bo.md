@@ -18,11 +18,22 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
-### 2026-12-17 07:30 CST — bo
+### 2026-12-17 07:37 CST — bo
 
 - Did: Built offload candidate 6: added .github/workflows/report-failed-branches.yml (Failed Branch Unmerged Report, daily 47 8 * * * UTC and workflow_dispatch) and scripts/report-failed-branches.ts with tests. The job fetches fresh origin/main and origin failed-* heads, reuses cleanupFailedBranches({dryRun:true}) for the git cherry rule, lists unmerged failed-* branches with age, names branches older than 72 hours, reads the merge-train status for the failed gate when known, notes the three needs-a-call branches (failed-1797117143000-baf844964, failed-1797117374000-a75228519, failed-1797117766000-a75228519) without marking anything for deletion, and comments only on the existing rolling cleanup issue found by the cleanup search/marker; clean case is one short line. Never deletes a branch, pushes main, edits repo files or opens a PR. Added HOUSEKEEPING rule note, workflow docs/structure, adminWorkflows.ts and KNOWLEDGE_BASE.md, state page docs/agent/state/failed-branch-unmerged-report-2026-12-17.md and README rows.
-- Ref: State page docs/agent/state/failed-branch-unmerged-report-2026-12-17.md, branch freebuff/aaa2bb257e276733df65b7c7 merged with latest origin/main 4d608ddad, workflow report-failed-branches.yml, script scripts/report-failed-branches.ts, tests src/domain/__tests__/reportFailedBranches.test.ts; focused tests 19/19, tsc exit 0, audit:docs 0 findings, verify:agent-doc-links/agent-config/structure/readmes/wire/wire-index/knowledge-base/gates PASS; local simulated report showed age 4d 4h, failed gate verify:bundle-budget, needs-a-call note, clean one-line case, merged branch still present.
+- Ref: State page docs/agent/state/failed-branch-unmerged-report-2026-12-17.md, branch freebuff/aaa2bb257e276733df65b7c7 merged with latest origin/main 4d92d28c7, workflow report-failed-branches.yml, script scripts/report-failed-branches.ts, tests src/domain/__tests__/reportFailedBranches.test.ts; focused tests 19/19, tsc exit 0, audit:docs 0 findings, verify:agent-doc-links/agent-config/structure/readmes/wire/wire-index/knowledge-base/gates PASS; local simulated report showed age 4d 4h, failed gate verify:bundle-budget, needs-a-call note, clean one-line case, merged branch still present.
 - Do not repeat: Daily cron 08:47 UTC; no branch deleted and issue #44 untouched by the local proof. Merged newest origin/main after wire bo.md/INDEX.md conflict quarantines; both wire sides kept, index rebuilt and queue retried.
+
+### 2026-12-17 06:58 CST — bo
+
+- Did: Built offload candidate 7 from OFFLOAD_CANDIDATES_2026-12-17: .github/workflows/orphan-docs-retired-cards.yml runs Sundays 41 2 * * 0 UTC and workflow_dispatch; scripts/orphan-docs-retired-cards.ts lists tracked docs/**/*.md pages with no inbound link and no index mention and wake cards in docs/agent/team/wake/ whose chat label is retired (live labels derived from wire/chats.md and docs/plans/claims/*.json), and updates one rolling GitHub issue labelled orphan-docs-retired-cards (marker orphan-docs-retired-cards) with path-and-reason findings or a short clean result; never edits files, pushes main or opens a PR; added 6 tests, rule docs/agent/rules/ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS.md, state page docs/agent/state/orphan-docs-retired-cards-2026-12-17.md, README rows, guide rows, workflows:write and knowledge:write
+- Ref: Branch ci/orphan-docs-retired-cards-2026-12-17 from fresh origin/main 4d0fe2d40; permissions contents: read top-level plus issues: write on the job, default GITHUB_TOKEN only; tsc exit 0, 6 focused tests passed, audit:docs -- --check 0 findings, verify:agent-doc-links PASS, verify:gates PASS, local dry-run printed issue text with 7 orphans and retired wake card c4912ab; other workflows, prompts, scorecard, deploy files, budgets, ceilings, verify thresholds, export/, import/, upload/, old/ and AskKim/Pedigree untouched
+- Do not repeat: Nothing waits after landing: dispatch Orphan Docs and Retired Wake Cards once from main to confirm the rolling issue; keep scope to orphans and retired wake cards only
+### 2026-12-17 07:19 CST — bo
+
+- Did: Added 32 real coverage tests for app profile schema, runtime wiring, dialog, shims, TasksScreen and Storage Stress export; recorded before/after numbers and dead-code notes in findings/state pages and README rows; rebased onto latest main and queued first through the Merge Train.
+- Ref: npm run verify:coverage exits 0 on branch after fresh origin/main 9c6d07db2; focused 7 suites 191 tests pass; five metrics rose (components statements 91.76->91.94, app lines 95.06->96.78, app functions 91.48->95.08, app statements 94.59->96.11, utils branches 89.32->90.88); no threshold or ignore changed.
+- Do not repeat: Merge Train landing; no blockers.
 
 ### 2026-12-17 07:04 CST — bo
 
