@@ -18,6 +18,13 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-17 05:01 CST — bo (chat: freebuff/7b31d7d08000df3076e85d6f)
+
+- Did: CAL-BRED-DUE-1 from Kim's real 469-event bunnies-calendar.ics: unprefixed Bred/Due titles now parse dam-first (sire second), old-style Dam - Bred (Sire)/Dam - Due (Sire), Dam bred (Sire), Bred - Dam (Sire), date-prefixed and paren-note titles parse; Bred + Due entries for one mating dedupe on bred date; missing animals are created once per import batch with role sex; '?' parents stay skipped with Create disabled. Tasks screen adds Clear overdue tasks with a counted, named confirmation, Keep tasks cancel and awaited deletes; Import/Export adds a Task List Spreadsheet (.CSV) exporter (Species,Title,Category,Priority,Due_Date,Status,Linked_Animal,Linked_Animal_ID,Linked_Breeding_ID,Created_At,Updated_At). State page docs/agent/state/calendar-import-bred-due-2026-12-17.md and findings docs/agent/findings/CALENDAR_BRED_DUE_2026-12-17.md. Browser walk on a local untracked 24-event verbatim excerpt of the real calendar (attachment unavailable on sandbox disk) at 1280x900 and 390x844: 24 entries / 0 matched / 16 ready / 8 skipped, Created 16 breeding records and 8 skipped, 315 animals / 19 breedings / 103 chores, Tasks 101 open / 2 done -> Clear 77 overdue tasks -> 24 open / 2 done, tasks CSV 103 rows before and 26 after (exact before minus 77 overdue), herd CSV 315 rows, kindling CSV 19 rows; real keeper data not committed.
+- Ref: Checks: red-first 18 failed / 76 passed across 6 files; focused calendar/task/exporter 18 files 168 tests passed; final modal+arms 30 passed and tasksScreen 12 passed; tsc --noEmit exit 0; npm run build exit 0; browser walk CSVs checked by script; merged current origin/main into branch; landing through Merge Train on current tip; branch freebuff/7b31d7d08000df3076e85d6f.
+- Do not repeat: Kim must turn on Settings 'My calendar titles have no species code' and pick the fallback species (Rabbit used here); a '?' parent row needs both animals picked from the herd; Box/Kindled/show/chore titles and the no-x title Due - Paprika & June Doe stay skipped; importing the full 469-event file on Kim's side is the final check; no prompts, scorecard, deploy, budget, ceiling, keep-off list, AskKim/Pedigree, export/, import/, upload/ or old/ touched.
+- Chat: freebuff/7b31d7d08000df3076e85d6f
+
 ### 2026-12-17 04:50 CST — bo
 
 - Did: Restored lesson 10, The power to look is mine, and a read is not chat work, from branch freebuff/b6331b9bc16907b3592bbfae commit 7730ac0ee between lessons 9 and 11 in docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md; set the log's PART 1 count to eleven lessons (numbered 1–11) and updated the docs/README.md row for the log to say eleven in all; added state page docs/agent/state/lesson-10-restored-2026-12-17.md; confirmed merged branch docs-move-batch-3-2026-12-17 tip f8c9e7541 is an ancestor of origin/main through c34fe149a and deleted it on origin
@@ -192,6 +199,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Refreshed docs/agent/rules/START_AS_A_NEW_ASSISTANT.md on fresh origin/main a2bed0189: the hard-rules roster now names seven wire authors — six people bea, bo, terry, jamie, frank and casey plus chats, a wire author that is not a person — and the ask line names the six people only; the poll paragraph now matches lesson 11 (jogger, wake card, wire, ask line, STATE_OF_PLAY, newest RULINGS, and the state pages for queue, idle and floor work); the lessons paragraph names docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md as one of two logs, records the 2026-12-16 lesson 8 replacement and lesson 11 addition, and says Bea's docs/agent/LESSONS_BEA_2026-12-13.md is not in the repo tree; fixed the wire-and-ask one-file wording and the ask reading-order line.
 - Ref: Branch docs/start-page-refresh-2026-12-16 merged fresh origin/main a2bed0189; docs only; LANDED.md line; no code, test, prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree changed.
 - Do not repeat: Do not put lesson 10 on the start page until it is on main; Bea's lessons log is still absent. Checks on the merged tree: verify:agent-doc-links, verify:agent-config, audit:docs -- --check, verify:gates and verify:wire-index PASS.
+
+### 2026-12-16 07:59 CST — bo
+
+- Did: Made the per-assistant recovery logs in AskKim/Misc: logs/README.md, logs/check.mjs and a first logs/<name>/2026-W51.md for bo, bea and casey, with the sanitize rule at the top of each; added the recovery-log pointer to docs/agent/MEMORY_JOGGER.md and docs/agent/rules/START_AS_A_NEW_ASSISTANT.md and dropped the stale lesson count from docs/README.md and docs/archive/README.md.
+- Ref: AskKim/Misc commit c3af25a671a60646a4ce6740ef0325cdad008ceb on main; branch docs/recovery-logs-2026-12-16 in AskKim/A3-5.
+- Do not repeat: Recovery logs are recovery-only and never read on a poll; open the newest file only when a fact seems missing or something stayed in a chat and never reached the repo; each assistant writes only its own logs/<name>/ folder and sanitizes first because AskKim/Misc is public.
 
 ### 2026-12-16 07:51 CST — bo
 

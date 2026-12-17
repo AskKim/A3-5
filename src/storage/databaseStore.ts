@@ -37,7 +37,12 @@ import {
   writeFileToOpfsDir,
 } from './opfsTempStream';
 import { IDB_PRIMARY_KEY, idbDelete, idbGet, idbSet } from './sqliteIdbPersistence';
-import { publishDatabaseChange, type DatabaseChangeEvent, type DatabaseLane } from './databaseChange';
+import {
+  beginDatabaseWrite,
+  publishDatabaseChange,
+  type DatabaseChangeEvent,
+  type DatabaseLane,
+} from './databaseChange';
 
 // A reader imports the event from `./databaseChange` directly, so this module stays out of the
 // boot chunk; these re-exports keep one name for every caller and test.
@@ -187,6 +192,15 @@ async function ensureLane(): Promise<DatabaseLane> {
  * stays where it is (rule 6).
  */
 async function migrateOnce(): Promise<DatabaseMigrationOutcome> {
+  const finishWrite = beginDatabaseWrite();
+  try {
+    return await migrateOnceNow();
+  } finally {
+    finishWrite();
+  }
+}
+
+async function migrateOnceNow(): Promise<DatabaseMigrationOutcome> {
   const dir = await getOpfsSubdir(DATABASE_OPFS_NAMESPACE, true).catch(() => null);
   if (!dir) return 'failed';
   if (await readOpfsFileText(dir, DATABASE_MIGRATION_MARKER).catch(() => null)) {
@@ -265,6 +279,18 @@ export async function readDatabaseBytes(): Promise<Uint8Array | null> {
  * save sees the old rows, not a mixture.
  */
 export async function writeDatabaseBytes(
+  bytes: Uint8Array,
+  reason: string
+): Promise<DatabaseWriteReceipt> {
+  const finishWrite = beginDatabaseWrite();
+  try {
+    return await writeDatabaseBytesNow(bytes, reason);
+  } finally {
+    finishWrite();
+  }
+}
+
+async function writeDatabaseBytesNow(
   bytes: Uint8Array,
   reason: string
 ): Promise<DatabaseWriteReceipt> {
@@ -364,6 +390,15 @@ export async function writeDatabaseBytes(
  * else: the `/db` folder, the OPFS root, `/tmp`, `/backups` and `/cold` are left alone.
  */
 export async function clearDatabaseBytes(reason = 'reset'): Promise<void> {
+  const finishWrite = beginDatabaseWrite();
+  try {
+    await clearDatabaseBytesNow(reason);
+  } finally {
+    finishWrite();
+  }
+}
+
+async function clearDatabaseBytesNow(reason: string): Promise<void> {
   const onLane = await ensureLane();
   if (onLane === 'indexeddb') {
     // A refused delete is reported, never counted as a reset that did not happen.
