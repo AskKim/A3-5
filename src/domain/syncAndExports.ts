@@ -20,8 +20,10 @@ import {
   WorkspaceSnapshot,
   WorkspaceSettings,
   CURRENT_BACKUP_SCHEMA_VERSION,
+  collectSampleManagedAnimalIds,
   isAnimalArchived,
   isAnimalInHerd,
+  isSampleTestingId,
   isSameSpecies,
   normalizeBreedScheduleOverrides,
   normalizeTargetWeightCurve,
@@ -32,7 +34,6 @@ import {
 } from './models';
 
 import { sanitizeSpeciesMemo } from './speciesMemo';
-import { stripSampleDataFromSnapshot as stripSampleDataForBackup } from './sampleDataPurge';
 import {
   slugifySegment,
 } from './inputSanitization';
@@ -642,6 +643,81 @@ function buildWorkspaceBackupEnvelopeContext(
 }
 
 /**
+ * Snapshot for a backup that excludes sample data. Removes sample-managed animals (built-in
+ * samples and any animal with a sample parent) and sample rows, keeping the keeper's own records.
+ */
+export function stripSampleDataFromSnapshot(snapshot: WorkspaceSnapshot): WorkspaceSnapshot {
+  const managedIds = collectSampleManagedAnimalIds(snapshot.animals);
+  const removedBreedings = new Set<string>();
+  for (const b of snapshot.breedings) if (isSampleTestingId(b.id)) removedBreedings.add(b.id);
+  const removedBatches = new Set<string>();
+  for (const f of snapshot.feedBatches ?? []) if (isSampleTestingId(f.id)) removedBatches.add(f.id);
+  const ts = nowIsoUtc();
+  const keep = <T extends { id: string }>(rows: readonly T[] | undefined): T[] =>
+    (rows ?? []).filter((r) => !isSampleTestingId(r.id));
+  const animals = snapshot.animals
+    .filter((a) => !managedIds.has(a.id))
+    .map((a) => {
+      const clearSire = Boolean(a.sireId && managedIds.has(a.sireId));
+      const clearDam = Boolean(a.damId && managedIds.has(a.damId));
+      if (!clearSire && !clearDam) return a;
+      return {
+        ...a,
+        sireId: clearSire ? '' : a.sireId,
+        damId: clearDam ? '' : a.damId,
+        updatedAt: ts,
+      };
+    });
+  const animalPhotos = (snapshot.animalPhotos ?? []).filter(
+    (p) => !isSampleTestingId(p.id) && !managedIds.has(p.animalId)
+  );
+  const cages = keep(snapshot.cages);
+  const breedings = snapshot.breedings.filter((b) => !removedBreedings.has(b.id));
+  const tasks = keep(snapshot.tasks).filter(
+    (t) =>
+      !(t.linkedAnimalId && managedIds.has(t.linkedAnimalId)) &&
+      !(t.linkedBreedingId && removedBreedings.has(t.linkedBreedingId))
+  );
+  const careLogs = keep(snapshot.careLogs).filter((l) => !managedIds.has(l.animalId));
+  const shows = keep(snapshot.shows).map((s) => {
+    const enteredAnimalIds = s.enteredAnimalIds.filter((id) => !managedIds.has(id));
+    if (enteredAnimalIds.length === s.enteredAnimalIds.length) return s;
+    return { ...s, enteredAnimalIds, updatedAt: ts };
+  });
+  const feedBatches = (snapshot.feedBatches ?? []).filter((f) => !removedBatches.has(f.id));
+  const feedAllocations = keep(snapshot.feedAllocations).filter(
+    (fa) => !removedBatches.has(fa.feedBatchId)
+  );
+  const woolHarvests = keep(snapshot.woolHarvests).filter(
+    (wh) => !managedIds.has(wh.animalId)
+  );
+  return {
+    ...snapshot,
+    animals,
+    animalPhotos,
+    cages,
+    breedings,
+    tasks,
+    careLogs,
+    shows,
+    feedBatches,
+    feedAllocations,
+    ledgerEntries: keep(snapshot.ledgerEntries),
+    processingLogs: keep(snapshot.processingLogs),
+    youthProjectBooks: keep(snapshot.youthProjectBooks),
+    clientContacts: keep(snapshot.clientContacts),
+    waitlistEntries: keep(snapshot.waitlistEntries),
+    animalReservations: keep(snapshot.animalReservations),
+    woolHarvests,
+    mileageLogs: keep(snapshot.mileageLogs),
+    journalEntries: keep(snapshot.journalEntries),
+    judgeClubs: keep(snapshot.judgeClubs),
+    judgeAssignments: keep(snapshot.judgeAssignments),
+    judgeExpenses: keep(snapshot.judgeExpenses),
+  };
+}
+
+/**
  * Serializes the entire database into an open, human-readable JSON backup (schema v6; the legacy `version` stamp stays 5)
  * with summary metadata and deterministic sorting.
  */
@@ -655,7 +731,7 @@ export function exportWorkspaceBackupJson(
     includeSampleData?: boolean;
   }
 ): string {
-  const source = extraMeta?.includeSampleData === false ? stripSampleDataForBackup(snapshot) : snapshot;
+  const source = extraMeta?.includeSampleData === false ? stripSampleDataFromSnapshot(snapshot) : snapshot;
   const { headerPayload, exportedSpeciesProfiles, sortedAnimals } =
     buildWorkspaceBackupEnvelopeContext(source, extraMeta);
 
@@ -702,7 +778,7 @@ export function* generateWorkspaceBackupJsonChunks(
   chunkTargetChars: number = JSON_STREAM_CHUNK_TARGET_CHARS
 ): Generator<string, void, unknown> {
   const targetChars = Math.max(4096, chunkTargetChars);
-  const source = extraMeta?.includeSampleData === false ? stripSampleDataForBackup(snapshot) : snapshot;
+  const source = extraMeta?.includeSampleData === false ? stripSampleDataFromSnapshot(snapshot) : snapshot;
   const { headerPayload, exportedSpeciesProfiles, sortedAnimals } =
     buildWorkspaceBackupEnvelopeContext(source, extraMeta);
 

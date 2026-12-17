@@ -26,6 +26,7 @@ import {
   exportWorkspaceBackupJson,
   formatTimestampedBackupSlug,
   generateWorkspaceBackupJsonChunks,
+  stripSampleDataFromSnapshot,
 } from '../../domain/syncAndExports';
 import {
   buildCompleteBackupZipOffThread,
@@ -36,7 +37,6 @@ import {
 } from '../../app/ports/offThreadWorkerClient';
 import { decryptBytesWithPassphrase, decryptTextWithPassphrase, encryptBytesWithPassphrase, encryptTextWithPassphrase } from '../../app/ports/passphraseCrypto';
 import { stripPhotoDataUrlsFromSnapshot } from '../../app/ports/photoHydration';
-import { stripSampleDataFromSnapshot } from '../../domain/sampleDataPurge';
 import { readBlobAsArrayBuffer, readBlobAsText } from '../../utils/es2018Shims';
 import { describeFailedRestore, describeUnreadableBackup } from './backupSentences';
 import { buildCompleteArchiveSavedLine } from './backupSavedSentence';
