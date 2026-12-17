@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 07:56 CST — chats (chat: freebuff/5dd8d3c83eb4cd0e6a3c7e33)
+
+- Did: Fixed all 42 check:doc-claims findings after the 2026-12-17 docs move on fresh origin/main 26aca8f00: updated moved paths to AskKim/buffy in DOCS_MOVE_INVENTORY_2026-12-17.md, RECAP_TEMPLATE_FRESH_EYES_2026-12-17.md, docs-move-batch-3-2026-12-17.md and LANDED.md; added state page docs/agent/state/doc-claims-after-docs-move-2026-12-17.md and README rows; docs only.
+- Ref: Land docs/doc-claims-after-docs-move through the Merge Train; check:doc-claims, audit:docs, verify:agent-doc-links and verify:gates pass.
+- Do not repeat: No file moved or deleted, no check weakened, no rule, prompt, scorecard, deploy file, budget, ceiling or AskKim/Pedigree file changed; LANDED.md stays on dev (inventory UNCLEAR).
+- Chat: freebuff/5dd8d3c83eb4cd0e6a3c7e33
 ### 2026-12-17 07:41 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
 
 - Did: Updated docs/agent/rules/RECAP.md to match AskKim/buffy agent/RECAP_TEMPLATE.md commits 962e4a0 and 3ae9611: ten sections in order with no eleventh and section 10 Platform Quick Actions named; scope narrowed to the writer's own landings and the supervised chat's work with the Source line filtered to that work; title line rule unchanged. Updated the RECAP.md rows in docs/README.md and docs/agent/README.md and the live team README template line; docs only.
