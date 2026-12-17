@@ -80,7 +80,10 @@ jobs:
           cache: "npm"
 
       - run: npm ci
-      - run: npm run build
+      - name: Build web bundle
+        env:
+          VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID: ${{ vars.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID }}
+        run: npm run build
 
       - name: Archive Web Bundle & SHA-256
         shell: bash
@@ -118,7 +121,10 @@ jobs:
           cache: "npm"
 
       - run: npm ci
-      - run: npm run build -- --base=/
+      - name: Build wrapped web bundle
+        env:
+          VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID: ${{ vars.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID }}
+        run: npm run build -- --base=/
 
       - name: Stage Web Assets Into Wrapper
         shell: bash

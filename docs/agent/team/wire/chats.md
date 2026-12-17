@@ -22,7 +22,14 @@ marker, newest first.
 
 <!-- wire:entries -->
 
-### 2026-12-17 14:05 CST — chats (chat: freebuff/1a3f914cb1459b7d3c422ed0)
+### 2026-12-17 13:39 CST — chats (chat: freebuff/5168c47a8e28d3f7c5b0b825)
+
+- Did: F7 of workorder-test-signals-and-fixtures on branch freebuff/5168c47a8e28d3f7c5b0b825 from fresh origin/main a600be17a: componentsScreenResiduals.test.tsx has no store row to wait on; no residual screen holds a store in these tests and none writes a store row (SpeciesDashboardScreen gets a store stub and only reads rendered launchers and the photo map), so each write path is a mock port whose settled promise drives the screen (Bench onCommitEntry and onArchiveAnimal; Economics downloadTextFile, optimizeImageFile and onSaveYouthProjectBook; Suggestions load, save, remove and clear; E-Legs optimizeImageFile and onSaveShow; Journal onSaveJournalEntry); the twelve text-wait tests now wait on each port's recorded call and its settled promise before reading the next row, notice, alert, closed dialog or panel, or kept editor (test commit 20d9bb3fa); removing the port calls failed all twelve at that wait and restored passed 48 of 48 with no timeout raised.
+- Ref: Row F7 marked [DONE] and rewritten to the real signal; claim c5168c4 released; branch freebuff/5168c47a8e28d3f7c5b0b825 lands through the Merge Train.
+- Do not repeat: No store-row write exists in these tests; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: freebuff/5168c47a8e28d3f7c5b0b825
+
+### 2026-12-17 13:32 CST — chats (chat: freebuff/1a3f914cb1459b7d3c422ed0)
 
 - Did: Closed row M2 S2b of workorder-coverage-repo-sweep-3 (src/storage/opfsNamespaceAndCanary.ts#rescue) on 2026-12-17, tests and docs only, no source change: kept the 23 landed tests in src/storage/__tests__/opfsNamespaceRescue.test.ts and added one test to src/storage/__tests__/opfsNamespaceArms.test.ts for the non-array one-shot store branch; statements 91.62 (459/501) to 99.00 (496/501), branches 85.97 (288/335) to 92.54 (310/335), functions 90.63 (58/64) to 98.44 (63/64) with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/opfsNamespaceAndCanary.ts; five dark lines recorded unreachable by design (135, 188, 208, 852, 1007).
 - Ref: Row marked [DONE] with outcome and measured pair in docs/plans/workorder-coverage-repo-sweep-3.yaml; next_action updated; state page docs/agent/state/s2b-opfs-namespace-rescue-2026-12-17.md.

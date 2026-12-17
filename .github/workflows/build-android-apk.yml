@@ -75,6 +75,9 @@ jobs:
       - name: Build production PWA bundle (root path)
         env:
           NODE_ENV: production
+          # Public OAuth client ID in the wrapped bundle so Connect works without a manual key.
+          # The repository variable supplies it; an empty value leaves the manual Settings field.
+          VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID: ${{ vars.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID }}
         run: npm run build -- --base=/
 
       # Copies built web bundle into wrapper assets so AssetPathHandler serves 100% offline.
