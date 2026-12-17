@@ -137,6 +137,49 @@ describe('AnimalEditorModal refusals', () => {
     expect(onSave.mock.calls[0][0].birthDateIso).toBe('2024-01-15');
   });
 
+  it('prehighlights the whole birth date on focus and replaces it cleanly when typing (BIRTH-DATE-SELECT-ALL-1)', () => {
+    renderEditor({ speciesAnimals: [] });
+    fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Kit' } });
+    const month = screen.getByLabelText('Birth month') as HTMLInputElement;
+    const day = screen.getByLabelText('Birth day') as HTMLInputElement;
+    const year = screen.getByLabelText('Birth year') as HTMLInputElement;
+    const hiddenPicker = document.querySelector('input[type="date"]') as HTMLInputElement;
+    fireEvent.change(hiddenPicker, { target: { value: '2026-12-31' } });
+    expect([month.value, day.value, year.value]).toEqual(['12', '31', '2026']);
+
+    month.focus();
+    expect([month.selectionStart, month.selectionEnd]).toEqual([0, 2]);
+
+    fireEvent.change(month, { target: { value: '0' } });
+    fireEvent.change(month, { target: { value: '01' } });
+    expect(document.activeElement).toBe(day);
+    expect([day.selectionStart, day.selectionEnd]).toEqual([0, 2]);
+    fireEvent.change(day, { target: { value: '1' } });
+    fireEvent.change(day, { target: { value: '15' } });
+    expect(document.activeElement).toBe(year);
+    expect([year.selectionStart, year.selectionEnd]).toEqual([0, 4]);
+    fireEvent.change(year, { target: { value: '202' } });
+    fireEvent.change(year, { target: { value: '2025' } });
+    expect([month.value, day.value, year.value]).toEqual(['01', '15', '2025']);
+    expect(hiddenPicker.value).toBe('2025-01-15');
+
+    year.focus();
+    fireEvent.change(year, { target: { value: '2024' } });
+    expect([month.value, day.value, year.value]).toEqual(['01', '15', '2024']);
+    expect(hiddenPicker.value).toBe('2024-01-15');
+
+    month.focus();
+    fireEvent.change(month, { target: { value: '' } });
+    expect([month.value, day.value, year.value]).toEqual(['', '15', '2024']);
+    expect(hiddenPicker.value).toBe('');
+    fireEvent.change(month, { target: { value: '0' } });
+    fireEvent.change(month, { target: { value: '02' } });
+    expect(hiddenPicker.value).toBe('2024-02-15');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('keeps the form open with the typed name when the store refuses a save', async () => {
     const onSave = vi.fn(async () => {
       throw 'browser storage is full';
