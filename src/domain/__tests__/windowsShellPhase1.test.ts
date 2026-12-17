@@ -124,3 +124,59 @@ describe('WIN-PRINT-BOOTS-APP-1 print window', () => {
     expect(contract).toContain('print-<millis>-<sequence>');
   });
 });
+
+describe('WIN-SAVE-CANCEL-1 Save dialog cancel', () => {
+  it('WIN-SAVE-CANCEL-1 adapter maps a canceled Save dialog to a quiet no-op', async () => {
+    const host = makeTauriHost(async (cmd) =>
+      cmd === 'bridge_export_binary' ? { ok: true, status: 'canceled' } : true
+    );
+    const delegates = createDesktopBridgeDelegates(host);
+    const result = await delegates!.exportBinary!({
+      filename: 'pedigree.htm',
+      mimeType: 'text/html',
+      mode: 'save',
+      bytes: new Uint8Array([1, 2, 3]),
+    });
+    expect(result).toEqual({ ok: true, handledBy: 'native-desktop', canceled: true });
+  });
+
+  it('WIN-SAVE-CANCEL-1 adapter maps a real save error to an error result', async () => {
+    const host = makeTauriHost(async (cmd) =>
+      cmd === 'bridge_export_binary'
+        ? { ok: false, status: 'failed', error: 'disk full' }
+        : true
+    );
+    const delegates = createDesktopBridgeDelegates(host);
+    const result = await delegates!.exportBinary!({
+      filename: 'pedigree.htm',
+      mimeType: 'text/html',
+      mode: 'save',
+      bytes: new Uint8Array([1, 2, 3]),
+    });
+    expect(result).toEqual({ ok: false, handledBy: 'error', error: 'disk full' });
+  });
+
+  it('WIN-SAVE-CANCEL-1 adapter maps a saved result to a plain success', async () => {
+    const host = makeTauriHost(async (cmd) =>
+      cmd === 'bridge_export_binary' ? { ok: true, status: 'saved' } : true
+    );
+    const delegates = createDesktopBridgeDelegates(host);
+    const result = await delegates!.exportBinary!({
+      filename: 'pedigree.htm',
+      mimeType: 'text/html',
+      mode: 'save',
+      bytes: new Uint8Array([1, 2, 3]),
+    });
+    expect(result).toEqual({ ok: true, handledBy: 'native-desktop' });
+  });
+
+  it('WIN-SAVE-CANCEL-1 shell and contract no longer treat cancel as a failure', () => {
+    const lib = readRepoFile('desktop-wrapper/src-tauri/src/lib.rs');
+    const contract = readRepoFile('desktop-wrapper/BRIDGE_CONTRACT.md');
+    expect(lib).toContain('"status": "canceled"');
+    expect(lib).toContain('"status": "saved"');
+    expect(lib).not.toContain('Save dialog canceled');
+    expect(contract).toContain('"status": "canceled"');
+    expect(contract).toContain('canceled: true');
+  });
+});

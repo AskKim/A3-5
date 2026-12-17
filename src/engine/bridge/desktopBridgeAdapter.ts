@@ -235,24 +235,29 @@ export function createDesktopBridgeDelegates(
     exportBinary: invokeFn
       ? async (options) => {
           const bytes = toUint8Array(options.bytes);
-          const result = await invokeFn<boolean | { ok?: boolean; error?: string }>(
-            'bridge_export_binary',
-            {
-              filename: options.filename,
-              mimeType: options.mimeType,
-              mode: options.mode,
-              base64Data: bytesToBase64Pure(bytes),
-              byteLength: bytes.byteLength,
-            }
-          );
+          const result = await invokeFn<
+            boolean | { ok?: boolean; status?: string; error?: string }
+          >('bridge_export_binary', {
+            filename: options.filename,
+            mimeType: options.mimeType,
+            mode: options.mode,
+            base64Data: bytesToBase64Pure(bytes),
+            byteLength: bytes.byteLength,
+          });
           if (typeof result === 'boolean') {
             return result
               ? { ok: true, handledBy: 'native-desktop' }
               : { ok: false, handledBy: 'error', error: 'Tauri export returned false' };
           }
+          // Cancel is a quiet no-op: the keeper closed the Save dialog, so there is no error and
+          // no failed-save message. The browser shows nothing on cancel either.
+          if (result?.status === 'canceled') {
+            return { ok: true, handledBy: 'native-desktop', canceled: true };
+          }
+          const ok = result?.ok !== false;
           return {
-            ok: Boolean(result?.ok ?? true),
-            handledBy: result?.ok === false ? 'error' : 'native-desktop',
+            ok,
+            handledBy: ok ? 'native-desktop' : 'error',
             ...(result?.error ? { error: result.error } : {}),
           };
         }
