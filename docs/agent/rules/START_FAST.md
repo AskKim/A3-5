@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # A3-5 — First five minutes
 
-**Last-Edited Timestamp:** 2026-12-16
+**Last-Edited Timestamp:** 2026-12-17
 
 ## PART 1 — FOR HUMANS
 

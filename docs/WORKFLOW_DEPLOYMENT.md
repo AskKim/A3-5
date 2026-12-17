@@ -59,6 +59,7 @@ Twenty-four reusable workflows and twenty-one top-level workflows exist. Fifteen
 
 | Workflow | Triggers | Purpose |
 | --- | --- | --- |
+| `orphan-docs-retired-cards.yml` | `workflow_dispatch`, weekly `41 2 * * 0` (Sunday 02:41 UTC) | Lists tracked `docs/**/*.md` pages with no inbound link and no index mention, and wake cards whose chat label is retired, on fresh `main`; reports paths and reasons in one rolling issue labelled `orphan-docs-retired-cards` (short clean result when empty); read-only, never pushes `main` or opens a PR |
 | `weekly-doc-sweep.yml` | `workflow_dispatch`, weekly `23 2 * * 0` (Sunday 02:23 UTC) | Runs the full `check:doc-claims`, `verify:agent-doc-links` and `audit:docs -- --check` sweep on fresh `main`, lists findings with file paths in one rolling issue labelled `weekly-doc-sweep` (short clean result when all pass); read-only, never pushes `main` or opens a PR |
 | `ci.yml` | `push` (ignores `queue-*`, `failed-*`, `backup/*`), `pull_request` | Full suite (`verify:coverage`), all `scripts/gates.json` gates, builds, mobile reflow, `schema-guard` |
 | `ci-reusable.yml` | `pull_request` → `main`, `workflow_dispatch` | Reusable trial: changes, lint-workflows, guard, build, pwa-audit, android-apk, roundtrip, license-check, smoke |

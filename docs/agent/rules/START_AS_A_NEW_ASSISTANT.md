@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Required first read:** Read [`START_FAST.md`](./START_FAST.md) first (about five minutes), then this page when a rule is needed in detail.
 
-**Last-Edited Timestamp:** 2026-12-16
+**Last-Edited Timestamp:** 2026-12-17
 
 ## PART 1 — FOR HUMANS
 
@@ -100,7 +100,7 @@ Read in this order, then work:
 
 1. `docs/agent/rules/AGENT_READING_MAP.md` — the cheap route through the repo: every file an assistant is required to read, with its cost, and the reply-shape rule.
 2. `docs/agent/rules/ASSISTANT_ROUND.md` — the `AR:` and `WO:` reply shapes, and the rule that briefs must vary in shape.
-3. `docs/agent/team/README.md` — the team folder and what each file is for.
+3. `docs/agent/team/README.md` — the team folder and what each file is for; before opening a gate, the chunk budget, the merge train or a plan file, read [`docs/agent/team/HANDS_OFF.md`](../team/HANDS_OFF.md).
 4. `docs/agent/team/STATE_OF_PLAY.md` — where the code is, the freeze that ended on 2026-12-14, what lands next.
 5. `docs/agent/team/OWNERSHIP.md` — who decides what, and what you may do without asking.
 6. `docs/agent/team/DECISIONS.md` — the rulings already made, with the reason kept.
