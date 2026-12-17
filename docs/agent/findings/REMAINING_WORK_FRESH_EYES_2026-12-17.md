@@ -30,6 +30,27 @@ against the tree, the 17 plan files, `scripts/remaining-work.ts`, `scripts/verif
 | 135-139 | "Its first successor, `handoff-coverage-components-2`, was then framed, closed and deleted on 2026-12-10 ... and its own successor `workorder-coverage-components-3` closed eight more rows and was deleted on 2026-12-10 ..., so the four remaining area successors stay named but unwritten." | `docs/agent/rules/COVERAGE.md` records the second and third store-hooks children closed on 2026-12-10 and 2026-12-11, and the storage, domain and app-shell children closed on 2026-12-10; its own summary says "the store-hooks, storage, domain and app-shell successors closed later the same day, and each has its own section above." None of the four stays unwritten. | "The store-hooks, storage, domain and app-shell successors also closed on 2026-12-10 (a third store-hooks child closed on 2026-12-11), and every child's table lives in `docs/agent/rules/COVERAGE.md`." |
 | 149-152 | "**Earlier closed plans (`2026-12-03`):** `handoff-coverage-gaps-9` (`9dbb5a16`), `handoff-sweep-red-tip-and-rescan`, `handoff-coverage-gaps-10` (`4b7574df`), `handoff-component-decomposition` (`22d079d6`), and `handoff-antigravity-verify-coverage` (475 files, 4,600 tests) are closed and deleted." | The first four closed and were deleted on 2026-12-03. `handoff-antigravity-verify-coverage` was closed and deleted on 2026-12-04 in commit `6ed616b2f`, whose body records "475 files / 4,600 tests" and says it deleted `docs/plans/handoff-antigravity-verify-coverage.yaml`. | "5. **Earlier closed plans (`2026-12-03`):** `handoff-coverage-gaps-9` (`9dbb5a16`), `handoff-sweep-red-tip-and-rescan`, `handoff-coverage-gaps-10` (`4b7574df`) and `handoff-component-decomposition` (`22d079d6`) are closed and deleted. `handoff-antigravity-verify-coverage` (475 files, 4,600 tests) closed and was deleted on 2026-12-04 in `6ed616b2f`." |
 
+### Fix status (2026-12-17)
+
+All 9 breaks are fixed in commit `91e98dc3c`; none is left open. The fix changed only
+`docs/agent/state/REMAINING_WORK.md`, the fixed prose in `scripts/remaining-work.ts` and this status
+section; no app code, plan YAML file or rules page changed. The generated provenance counts block and
+sections 1-3 (including the §2 table and the `docs/plans/*.md` exclusion note) were refreshed with
+`npm run plans:index -- --write`; `scripts/remaining-work.ts` owns the fixed prose inside those two
+generated regions.
+
+| Break | Lines | Status | Commit |
+| --- | --- | --- | --- |
+| 1 | 4, 10-12, 58 | fixed | `91e98dc3c` |
+| 2 | 16 | fixed | `91e98dc3c` |
+| 3 | 18-20 | fixed | `91e98dc3c` |
+| 4 | 22-24 | fixed | `91e98dc3c` |
+| 5 | 32-36 | fixed | `91e98dc3c` |
+| 6 | 33 | fixed | `91e98dc3c` |
+| 7 | 105-107 | fixed | `91e98dc3c` |
+| 8 | 135-139 | fixed | `91e98dc3c` |
+| 9 | 149-152 | fixed | `91e98dc3c` |
+
 ### What matched
 
 - Page shape: SPDX header, both PART 1 and PART 2, 236 lines (191 non-blank), and one Markdown
