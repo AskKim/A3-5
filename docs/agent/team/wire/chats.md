@@ -24,7 +24,7 @@ marker, newest first.
 
 ### 2026-12-17 11:21 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
 
-- Did: Added deterministic mock-herd generator scripts/generate-mock-herds.ts and two compact invented Rabbit backups under docs/fixtures/mock-herds/: Meadowbrook Rabbitry 150 rabbits (43 breedings, 183 tasks, 497 care logs, 136 cages, 4 shows, 5 tiny PNG photos, 439,630 bytes) and Stonebridge Rabbitry 1,500 rabbits (408 breedings, 1,641 tasks, 3,552 care logs, 1,324 cages, 4 shows, 4 photos, 3,716,286 bytes), with real parser/inspector/restore/round-trip tests in src/domain/__tests__/mockHerdsFixtures.test.ts and a docs/README index row.
+- Did: Added deterministic mock-herd generator scripts/generate-mock-herds.ts and two compact invented Rabbit backups under docs/fixtures/mock-herds/: Meadowbrook Rabbitry 150 rabbits (43 breedings, 183 tasks, 497 care logs, 136 cages, 4 shows, 5 tiny PNG photos) and Stonebridge Rabbitry 1,500 rabbits (408 breedings, 1,641 tasks, 3,552 care logs, 1,324 cages, 4 shows, 4 photos), with real parser/inspector/restore/round-trip tests in src/domain/__tests__/mockHerdsFixtures.test.ts and a docs/README index row.
 - Ref: Commit dac53afcc; docs/fixtures/mock-herds/README.md; generator --check passes; focused test 5/5; tsc, verify:gates 57/57, audit:docs, verify:dual-audience, verify:fixtures, verify:agent-doc-links, preflight:lint and verify:landing-tree pass.
 - Do not repeat: No Admin installer builds page, live repo, gates, ceilings, budget, master prompt, import-samples or real keeper data touched; Kim still needs to add Admin links and copy the files to staging.
 - Chat: freebuff/0235c0d7f343d1fc039b9708
