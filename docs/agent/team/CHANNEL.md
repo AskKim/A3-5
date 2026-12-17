@@ -211,4 +211,6 @@ The channel, as landed:
 - **Handing finished files or staged work:** the public bridge repo `AskKim/staging` and its
   `staging/<job>/MANIFEST.md` folder are described in [`MISC_BRIDGE.md`](./MISC_BRIDGE.md). Living
   docs and ideas go in `AskKim/buffy`; files waiting to land go in `AskKim/staging` `staging/<job>/`.
-  Scratch to-dos and recovery logs live in `AskKim/staging` `todo/` and `logs/`.
+  Per-assistant memory and task files live in `AskKim/buffy` `agent/per-assistant/<name>/`
+  (`memory.md`, `tasks.md`; the staging `todo/` files are pointers only now), and recovery logs live
+  at `AskKim/staging` `logs/`.

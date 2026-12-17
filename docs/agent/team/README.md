@@ -45,9 +45,10 @@ These files live in the repo on purpose. An assistant's own notes are private to
 - The public staging bridge is [`MISC_BRIDGE.md`](./MISC_BRIDGE.md): `AskKim/staging` shelves public,
   fully authored work for a chat to copy, check and land; it is not the record and nothing there
   lands by itself. Living docs and ideas go in `AskKim/buffy`; files waiting to land go in
-  `AskKim/staging` `staging/<job>/`; scratch pads are `AskKim/staging` `todo/<assistant>.md` and
-  recovery-only logs are `AskKim/staging` `logs/<assistant>/`; neither belongs in A3-5's load-bearing
-  docs. Kim's own records, real herd files and keeper-supplied backups go to
+  `AskKim/staging` `staging/<job>/`; per-assistant `memory.md` and `tasks.md` live in `AskKim/buffy`
+  `agent/per-assistant/<name>/` (read on the poll after the jogger, each assistant writes only its
+  own folder; the staging `todo/<assistant>.md` files are pointers only now) and recovery-only logs
+  are `AskKim/staging` `logs/<assistant>/`; neither belongs in A3-5's load-bearing docs. Kim's own records, real herd files and keeper-supplied backups go to
   `AskKim/pedigree-private` instead, under the private-repo rule in
   [`START_AS_A_NEW_ASSISTANT.md`](../rules/START_AS_A_NEW_ASSISTANT.md) ("In is free, out is her
   word"), and the public cleaning rule still applies.
