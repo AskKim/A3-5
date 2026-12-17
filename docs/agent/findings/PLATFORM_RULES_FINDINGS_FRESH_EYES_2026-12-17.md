@@ -48,14 +48,18 @@ All 16 breaks still held on fresh `origin/main` `d60b8d756` when re-measured bef
 fixed in commit `f82c1f5f9`; no app code, copy, gate, script, `AGENTS.md`, primer, test or other rules
 page changed. Break 1 keeps the gate's required `under both measured caps` phrase while naming the two
 caps it means (24,000 B and 32 KiB) and stating that Devin's possible 12,000-character cap is exceeded;
-break 11 follows the current `LANDING.md` and master prompt queue and Merge Train wording.
+break 11 follows the current `LANDING.md` and master prompt queue and Merge Train wording. Main then
+advanced during this landing (`cac2e592f`, the ENGINE_DIGEST fresh-eyes fixes); on the merged tree the
+generated primers totalled 53,891 B (`60,329 B` across fourteen files), `ENGINE_DIGEST.md` measured
+**2,300 B** and `.windsurfrules` **2,917 B**. The two affected figures were refreshed in `b11910552`;
+all 16 breaks remain fixed and none became moot.
 
 | Break (lines) | Status | Fix commit and result |
 | --- | --- | --- |
 | Cap claim (32-33) | Fixed | `f82c1f5f9` — names 24,000 B and 32 KiB as the two caps met and says 22,867 characters exceed Devin's possible 12,000-character cap. |
 | Pinned bullets (34-35) | Fixed | `f82c1f5f9` — limits word-for-word bullets to full-rule primers and the master prompt; notes the three delta primers carry only their delta. |
 | `SCOPED_FILES` name (89-90) | Fixed | `f82c1f5f9` — names `SCOPED_RULES` in `scripts/regen-agent-config.ts` and notes the hard-stop bullet check. |
-| Digest size (111) | Fixed | `f82c1f5f9` — gives 2,298 B within its 2,500 B budget. |
+| Digest size (111) | Fixed | `f82c1f5f9`, refreshed `b11910552` — gives 2,300 B within its 2,500 B budget after main's ENGINE_DIGEST landing. |
 | Heading list (130-131) | Fixed | `f82c1f5f9` — adds `Architecture pass` to Full sweep and Receipts. |
 | Spacing-rule claim (139-140) | Fixed | `f82c1f5f9` — says the rule is not in `ENGINE_DIGEST.md`, only in the GEMINI delta, so the other eight primers lack it. |
 | Devin stubbed (188-190) | Fixed | `f82c1f5f9` — says Devin's cap stays unverified. |
@@ -67,7 +71,7 @@ break 11 follows the current `LANDING.md` and master prompt queue and Merge Trai
 | Boot-lock scope (255) | Fixed | `f82c1f5f9` — separates the rules in `AGENTS.md` §2 and the master prompt from `BOOT_ENTRY_LOCK_CHECKSUMS`, which hashes only the three entry files. |
 | Context bytes (257) | Fixed | `f82c1f5f9` — gives 40,544 and 48,659 bytes. |
 | Working target (261-262) | Fixed | `f82c1f5f9` — replaces 21,800 B with the 1,000 B reserve below 24,000 B, the 23,000 B fail line and 13 B/1,013 B figures. |
-| `.windsurfrules` size (271-272) | Fixed | `f82c1f5f9` — changes 3,002 B to 2,888 B. |
+| `.windsurfrules` size (271-272) | Fixed | `f82c1f5f9`, refreshed `b11910552` — changes 3,002 B to 2,917 B after main's ENGINE_DIGEST landing regenerated the primer. |
 
 ### What matched
 
