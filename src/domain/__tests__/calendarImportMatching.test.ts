@@ -21,6 +21,7 @@ import {
   matchCalendarEvents,
   parseCalendarEventTitle,
 } from '../calendarImportMatching';
+import { defaultCalendarImportChoice } from '../calendarImportApply';
 
 function species(name: string): SpeciesProfile {
   return { ...PREDEFINED_SPECIES_PRESETS[0], id: `species-${name}`, name } as SpeciesProfile;
@@ -189,7 +190,8 @@ describe('titles with no species code', () => {
     expect(rows[0].status).toBe('matched');
     expect(rows[0].speciesName).toBe('Rabbit');
     expect(rows[0].summary).toBe('Bred - Copper Creek Buck x Daisy');
-    expect(rows[1].status).toBe('species-unknown');
+    expect(rows[1].status).toBe('animal-unmatched');
+    expect(rows[1].speciesName).toBe('Rabbit');
     expect(rows[1].note).toContain('Dasey');
   });
 });
@@ -247,14 +249,21 @@ describe('CAL-UNPREFIXED-1 — Kim\u2019s own Bred and Due titles with no specie
     expect(calendarTitleBreedingStatus('Due - Copper Creek Buck x Daisy')).toBe('Bred');
   });
 
-  it('keeps a no-prefix title skipped when its names match nothing in the herd', () => {
+  it('settles the species from the one name that matches and leaves the other for the keeper', () => {
     const row = runDefault('Bred - Copper Creek Buck x Dasey');
+    expect(row.status).toBe('animal-unmatched');
+    expect(row.speciesName).toBe('Rabbit');
+    expect(row.skipKind).toBe('animals-not-in-herd');
+    expect(row.note).toContain('Dasey');
+    expect(defaultCalendarImportChoice(row)).toBe('herd');
+  });
+
+  it('keeps a no-prefix title skipped when neither name matches and no fallback species is chosen', () => {
+    const row = runDefault('Bred - Brand New A x Brand New B');
     expect(row.status).toBe('species-unknown');
     expect(row.speciesName).toBe('');
     expect(row.skipKind).toBe('species-not-settled');
-    expect(row.note).toContain('Dasey');
-    expect(row.note).toContain('species');
-    expect(row.note).toContain('matches no animal');
+    expect(defaultCalendarImportChoice(row)).toBe('skip');
   });
 
   it('keeps a no-prefix title skipped when its names belong to two species', () => {
@@ -273,7 +282,6 @@ describe('CAL-UNPREFIXED-1 — Kim\u2019s own Bred and Due titles with no specie
   it('keeps Kim\u2019s non-pairing calendar titles skipped, not imported as tasks', () => {
     for (const title of [
       'T057 - Kindled (Jake)',
-      'T057 - Due (Jake)',
       'Rabbit Show - Neosho, MO',
       'Show - Danville, IN (Double)',
     ]) {
@@ -347,11 +355,12 @@ describe('CAL-UNPREFIXED-1 — real-export title shapes with stand-in names', ()
     expect(row.damId).toBe(standInDoe.id);
   });
 
-  it('still keeps a prefixed title skipped when one name matches nothing', () => {
+  it('settles the species from the one name that matches when a date-prefixed title is missing the other', () => {
     const row = runStandIn('11/22 Bred - Clover #2 x Missing Name');
-    expect(row.status).toBe('species-unknown');
-    expect(row.skipKind).toBe('species-not-settled');
+    expect(row.status).toBe('animal-unmatched');
+    expect(row.speciesName).toBe('Rabbit');
     expect(row.note).toContain('Missing Name');
+    expect(defaultCalendarImportChoice(row)).toBe('herd');
   });
 
   it('does not read a Box label as a species code or a pairing', () => {
@@ -359,6 +368,103 @@ describe('CAL-UNPREFIXED-1 — real-export title shapes with stand-in names', ()
     const row = runStandIn('Box - Clover #2 x Bright Star 3');
     expect(row.status).toBe('unparsed');
     expect(row.skipKind).toBe('not-a-pairing');
+  });
+});
+
+describe('CAL-BRED-DUE-1 — Kim’s old-style Bred/Due titles and missing animals', () => {
+  const fallback = {
+    ...settings,
+    titlesHaveNoSpeciesCode: true,
+    defaultSpeciesName: 'Rabbit',
+  };
+  function runTitle(summary: string, overrides: Record<string, unknown> = {}) {
+    return matchCalendarEvents({
+      events: [{ eventId: 'e1', summary, dateIso: '2026-12-03' }],
+      speciesProfiles: profiles,
+      animals: [],
+      settings: { ...fallback, ...overrides },
+    })[0];
+  }
+
+  it('reads dam - Bred/Due (sire) titles into the right parents', () => {
+    expect(parseCalendarEventTitle('Paprika - Bred (T817)')).toEqual({
+      code: '',
+      sireQuery: 'T817',
+      damQuery: 'Paprika',
+      parentsInRoleOrder: true,
+    });
+    expect(parseCalendarEventTitle('T033 - Due (Jake)')).toEqual({
+      code: '',
+      sireQuery: 'Jake',
+      damQuery: 'T033',
+      parentsInRoleOrder: true,
+    });
+    expect(runTitle('Paprika - Bred (T817)').dateKind).toBe('bred');
+    expect(runTitle('T033 - Due (Jake)').dateKind).toBe('due');
+    expect(calendarTitleBreedingStatus('T033 - Due (Jake)')).toBe('Bred');
+  });
+
+  it('reads Bred - dam (sire) and a no-dash doe bred (sire) title', () => {
+    expect(parseCalendarEventTitle('Bred - K768 (Cooper)')).toEqual({
+      code: '',
+      sireQuery: 'Cooper',
+      damQuery: 'K768',
+      parentsInRoleOrder: true,
+    });
+    expect(parseCalendarEventTitle('Due - K768 ( Cooper)')).toEqual({
+      code: '',
+      sireQuery: 'Cooper',
+      damQuery: 'K768',
+      parentsInRoleOrder: true,
+    });
+    expect(parseCalendarEventTitle('Klindt doe bred (K711)')).toEqual({
+      code: '',
+      sireQuery: 'K711',
+      damQuery: 'Klindt doe',
+      parentsInRoleOrder: true,
+    });
+    expect(runTitle('Due - K768 ( Cooper)').dateKind).toBe('due');
+  });
+
+  it('keeps a Kindled title out of the pairing rows', () => {
+    expect(parseCalendarEventTitle('T057 - Kindled (Jake)')).toBeNull();
+    const row = runTitle('T057 - Kindled (Jake)');
+    expect(row.status).toBe('unparsed');
+    expect(row.skipKind).toBe('not-a-pairing');
+  });
+
+  it('makes a missing-animal row with a settled species ready to create, in dam-first order', () => {
+    const bred = runTitle('Bred - B271 x B478');
+    expect(bred.status).toBe('animal-unmatched');
+    expect(bred.speciesName).toBe('Rabbit');
+    expect(bred.sireQuery).toBe('B478');
+    expect(bred.damQuery).toBe('B271');
+    expect(defaultCalendarImportChoice(bred)).toBe('create');
+
+    const due = runTitle('Due - B271 x B478');
+    expect(due.dateKind).toBe('due');
+    expect(due.status).toBe('animal-unmatched');
+    expect(due.speciesName).toBe('Rabbit');
+    expect(due.sireQuery).toBe('B478');
+    expect(due.damQuery).toBe('B271');
+    expect(defaultCalendarImportChoice(due)).toBe('create');
+
+    const oldStyle = runTitle('Paprika - Bred (T817)');
+    expect(oldStyle.status).toBe('animal-unmatched');
+    expect(oldStyle.speciesName).toBe('Rabbit');
+    expect(oldStyle.sireQuery).toBe('T817');
+    expect(oldStyle.damQuery).toBe('Paprika');
+    expect(defaultCalendarImportChoice(oldStyle)).toBe('create');
+  });
+
+  it('never offers to create an animal for a ? placeholder parent', () => {
+    for (const title of ['Bred - ? Doe x B478', 'Bred -? Doe x B478', 'Bred - B405 x ?']) {
+      const row = runTitle(title);
+      expect(row.status).toBe('animal-unmatched');
+      expect(row.skipKind).toBe('unknown-parent');
+      expect(row.note).toContain('unknown parent');
+      expect(defaultCalendarImportChoice(row)).toBe('skip');
+    }
   });
 });
 

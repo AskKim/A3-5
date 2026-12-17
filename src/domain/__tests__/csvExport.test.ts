@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   BREEDING_CSV_HEADERS,
+  TASK_CSV_HEADERS,
   buildCleanCsvExportFileName,
   escapeCsvCell,
   exportAnimalsCsv,
   exportBreedingsCsv,
+  exportTasksCsv,
   formatParentReferenceForCsv,
   UTF8_BOM,
 } from '../csvExport';
@@ -134,6 +136,97 @@ describe('csvExport — kindling records', () => {
     const cavyOnly = exportBreedingsCsv([breeding({ species: 'Cavia' })], 'Rabbit');
     expect(cavyOnly.slice(UTF8_BOM.length).split('\r\n')).toHaveLength(1);
     expect(exportBreedingsCsv([breeding({ species: 'Cavia' })], 'Cavia')).toContain('Cavia');
+  });
+});
+
+describe('csvExport — task records', () => {
+  const task = (over: Record<string, unknown>) =>
+    ({
+      id: 't1',
+      species: 'Rabbit',
+      title: 'Palpation: B271 (× B478)',
+      category: 'Health',
+      priority: 'High',
+      dueDateIso: '2026-09-16',
+      linkedAnimalId: 'a-dam',
+      linkedAnimalName: 'B271',
+      linkedBreedingId: 'b1',
+      completed: false,
+      createdAt: '2026-09-02T10:00:00.000Z',
+      updatedAt: '2026-09-02T10:00:00.000Z',
+      ...over,
+    }) as never;
+
+  it('writes one row per task in due-date order, with status and linked records', () => {
+    const csv = exportTasksCsv([
+      task({ id: 'late', dueDateIso: '2026-10-03', title: 'Nestbox, "clean" box' }),
+      task({ id: 'done', dueDateIso: '2026-09-16', title: 'Done chore', completed: true }),
+      task({ id: 'early', dueDateIso: '2026-09-02', title: 'Bred check' }),
+    ]);
+
+    expect(csv.startsWith(UTF8_BOM)).toBe(true);
+    const lines = csv.slice(UTF8_BOM.length).split('\r\n');
+    expect(lines[0]).toBe(TASK_CSV_HEADERS);
+    expect(lines).toHaveLength(4);
+    expect(lines[1]).toContain('Bred check');
+    expect(lines[1]).toContain(',Open,');
+    expect(lines[2]).toContain(',Completed,');
+    expect(lines[3]).toContain('"Nestbox, ""clean"" box"');
+    expect(lines[3]).toContain('B271');
+    expect(lines[3]).toContain('b1');
+  });
+
+  it('scopes one species and writes the header when no task matches', () => {
+    const cavyOnly = exportTasksCsv([task({ species: 'Cavia' })], 'Rabbit');
+    expect(cavyOnly.slice(UTF8_BOM.length).split('\r\n')).toHaveLength(1);
+    expect(exportTasksCsv([task({ species: 'Cavia' })], 'Cavia')).toContain('Palpation');
+  });
+});
+
+describe('csvExport — the task card in the exporter list', () => {
+  it('refuses an empty task list in plain words and produces no file', async () => {
+    const { BUILTIN_NON_NATIVE_EXPORTERS } = await import('../exporters/registry');
+    const card = BUILTIN_NON_NATIVE_EXPORTERS.find((e) => e.id === 'tasks-csv');
+    expect(card).toBeDefined();
+    expect(card?.status).toBe('ready');
+    expect(card?.formatExtension).toBe('.CSV');
+    const exportPayload = card?.exportPayload;
+    expect(typeof exportPayload).toBe('function');
+    expect(() => exportPayload!({ snapshot: makeEmptySnapshot() })).toThrow(
+      'Nothing to export: this herd has no tasks yet.'
+    );
+    expect(() => exportPayload!({ snapshot: makeEmptySnapshot(), speciesName: 'Rabbit' })).toThrow(
+      'Nothing to export: no tasks for Rabbit yet.'
+    );
+  });
+
+  it('offers a ready spreadsheet whose payload is the task CSV when a task exists', async () => {
+    const { BUILTIN_NON_NATIVE_EXPORTERS } = await import('../exporters/registry');
+    const card = BUILTIN_NON_NATIVE_EXPORTERS.find((e) => e.id === 'tasks-csv');
+    const snapshot = makeEmptySnapshot({
+      tasks: [
+        {
+          id: 't1',
+          species: 'Rabbit',
+          title: 'Palpation: B271 (× B478)',
+          category: 'Health',
+          priority: 'High',
+          dueDateIso: '2026-09-16',
+          linkedAnimalId: 'a-dam',
+          linkedAnimalName: 'B271',
+          linkedBreedingId: 'b1',
+          completed: false,
+          createdAt: '2026-09-02T10:00:00.000Z',
+          updatedAt: '2026-09-02T10:00:00.000Z',
+        } as never,
+      ],
+    });
+    const payload = card!.exportPayload!({ snapshot });
+    expect(payload.filename.endsWith('.csv')).toBe(true);
+    expect(payload.mimeType).toContain('text/csv');
+    expect(payload.content).toContain(TASK_CSV_HEADERS);
+    expect(payload.content).toContain('Palpation: B271');
+    expect(payload.recordCount).toBe(1);
   });
 });
 

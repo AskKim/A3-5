@@ -24,6 +24,7 @@
  */
 import type { Animal } from '../domain/models';
 import { createEmptyAnimal, generateUuid } from '../domain/models';
+import { normalizeAnimalQueryKey } from '../domain/calendarImportMatching';
 import type { AnimalSaveDraft } from '../domain/animalConflicts';
 import type { WorkspaceStore } from '../hooks/workspaceStore/storeFacades';
 import type { CalendarImportApplyRow } from './CalendarImportModal';
@@ -66,11 +67,26 @@ export function buildCalendarImportBreedingWriter(
 
   return async (rows) => {
     let created = 0;
+    // The same missing animal can appear in many calendar rows (one popular buck, for example).
+    // Save it once for this import batch and link every pairing to that one record.
+    const createdByName = new Map<string, Animal>();
+    const ensureAnimal = async (
+      existing: Animal | null,
+      name: string,
+      species: string,
+      sex: 'Male' | 'Female'
+    ): Promise<Animal | null> => {
+      if (existing) return existing;
+      const key = `${species.trim().toLowerCase()}|${normalizeAnimalQueryKey(name)}`;
+      const cached = createdByName.get(key);
+      if (cached) return cached;
+      const saved = await saveNamedAnimal(saveAnimal, name, species, sex);
+      if (saved) createdByName.set(key, saved);
+      return saved;
+    };
     for (const row of rows) {
-      const sire =
-        row.sire ?? (await saveNamedAnimal(saveAnimal, row.sireName, row.speciesName, 'Male'));
-      const dam =
-        row.dam ?? (await saveNamedAnimal(saveAnimal, row.damName, row.speciesName, 'Female'));
+      const sire = await ensureAnimal(row.sire, row.sireName, row.speciesName, 'Male');
+      const dam = await ensureAnimal(row.dam, row.damName, row.speciesName, 'Female');
       if (!sire || !dam) continue;
       const ok = await logBreedingWithCascade({
         sire,
