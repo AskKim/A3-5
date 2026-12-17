@@ -111,8 +111,8 @@ and two README rows were added.
 | --- | --- |
 | `npm run rules:load` | Exit 0; loaded `AGENTS.md`, `GEMINI.md`, `prompts/master_system_prompt.md` in that order and wrote the receipt. |
 | `npm run plans:sync` | PASS at `0df4f93b8`; one warning for the stale claim `workorder-android-sign-in-return`. |
-| `npm run audit:docs -- --check` | Exit 0; 4622 files scanned, 70 README(s), 0 finding(s), final run after this page, both README rows and the merged main. |
-| `npm run verify:agent-doc-links` | PASS; 3337 Markdown links across 491 files and 216 fragments, final run after this page, both README rows and the merged main. |
+| `npm run audit:docs -- --check` | Exit 0; 4625 files scanned, 70 README(s), 0 finding(s), final run after the fix commits and the merged main. |
+| `npm run verify:agent-doc-links` | PASS; 3363 Markdown links across 494 files and 216 fragments, final run after the fix commits and the merged main. |
 | `npm run verify:licence` | PASS; AGPL-3.0-or-later licence, Apache-2.0 option and CI check intact. |
 | `git diff --check` | Exit 0. |
 
