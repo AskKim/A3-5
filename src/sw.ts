@@ -365,14 +365,10 @@ registerRoute(
   cacheFirst('ocr-engine')
 );
 
-// A deployed worker takes control on install instead of waiting for the page to ask. A keeper who
-// reloads once after a deployment gets the new precache: this worker activates, claims the page and
-// `cleanupOutdatedCaches()` drops the previous revision, so no cache clear or banner is needed.
-self.addEventListener('install', () => {
-  void workerSelf().skipWaiting();
-});
-
-// Kept as a fallback for a page that still posts the old request.
+// A new worker waits after install until the page sends SKIP_WAITING. The page sends it only once
+// no database write is pending and no dialog is open, so an automatic update cannot reload the page
+// mid-save; a manual Apply Update & Reload sends the same request.
+// (Kept below for the page's SKIP_WAITING message.)
 self.addEventListener('message', (event) => {
   const data = (event as ServiceWorkerMessageEventLike).data as { type?: string } | undefined;
   if (data?.type === 'SKIP_WAITING') {
