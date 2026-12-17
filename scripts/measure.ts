@@ -68,7 +68,7 @@ export const MEASURE_ROWS: readonly MeasureRow[] = [
     base: '/',
     direction: 'keeper',
     lands: 'scripts/chunk-budget.json → precacheEntries, precacheKiB',
-    why: 'The dev preview ships six Admin-only files that the keeper build never writes, and `globIgnores` keeps them out of its precache, so the same tree has two different precache sets.',
+    why: 'The dev preview ships the Admin cluster that the keeper build never writes (Admin is hidden there), so the same tree has two different precache sets; since Kim’s 2026-12-17 ruling the six Admin and Developer rescue chunks are precached in the directions that emit them.',
   },
   {
     name: 'static-edges',

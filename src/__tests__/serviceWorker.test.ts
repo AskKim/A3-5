@@ -602,18 +602,24 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
     expect(shells.some((key) => /index\.html$/.test(key))).toBe(false);
   });
 
-  it('drops the precache when the page asks for a fresh one, and answers how much went', async () => {
-    // IMP-618 A: the stale page asks the worker to drop the caches it would answer from; the worker
-    // deletes build output only and reports how many caches went.
+  it('keeps the precache when the page asks for a fresh one, and reports nothing deleted', async () => {
+    // ADMIN-DEV-BULLETPROOF-1 option 4: the old precache is the only offline copy until a fresh
+    // worker installs its own, so this handler never deletes caches.
     const deleted: string[] = [];
+    const keys = vi.fn(async () => ['workbox-precache-v2', 'workbox-runtime-x', 'pedigree-workspace-rows']);
     vi.stubGlobal('caches', {
-      keys: vi.fn(async () => ['workbox-precache-v2', 'workbox-runtime-x', 'pedigree-workspace-rows']),
+      keys,
       delete: vi.fn(async (key: string) => {
         deleted.push(key);
         return true;
       }),
       match: vi.fn(async () => undefined),
       open: vi.fn(),
+    });
+    const update = vi.fn(async () => undefined);
+    Object.defineProperty(self, 'registration', {
+      configurable: true,
+      value: { scope: SCOPE, update, waiting: null, installing: null, active: null },
     });
     const port = { postMessage: vi.fn() };
     const worker = await bootWorker();
@@ -625,10 +631,99 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
     await vi.waitFor(() =>
       expect(port.postMessage).toHaveBeenCalledWith({
         type: 'PEDIGREE_REFRESH_PRECACHE_DONE',
-        cleared: 2,
+        cleared: 0,
+        refreshed: false,
       })
     );
-    expect(deleted).toEqual(['workbox-precache-v2', 'workbox-runtime-x']);
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(keys).not.toHaveBeenCalled();
+    expect(deleted).toEqual([]);
+  });
+
+  it('keeps the only offline copy when the fresh-worker update fails (online but unreachable)', async () => {
+    const deleted: string[] = [];
+    const keys = vi.fn(async () => ['workbox-precache-v2']);
+    vi.stubGlobal('caches', {
+      keys,
+      delete: vi.fn(async (key: string) => {
+        deleted.push(key);
+        return true;
+      }),
+      match: vi.fn(async () => undefined),
+      open: vi.fn(),
+    });
+    const order: string[] = [];
+    const update = vi.fn(async () => {
+      order.push('update');
+      throw new TypeError('Failed to fetch');
+    });
+    Object.defineProperty(self, 'registration', {
+      configurable: true,
+      value: { scope: SCOPE, update, waiting: null, installing: null, active: null },
+    });
+    const port = {
+      postMessage: vi.fn(() => {
+        order.push('reply');
+      }),
+    };
+    const worker = await bootWorker();
+
+    worker.listenerFor('message')(
+      { data: { type: 'PEDIGREE_REFRESH_PRECACHE' }, ports: [port] } as unknown as Event
+    );
+
+    await vi.waitFor(() =>
+      expect(port.postMessage).toHaveBeenCalledWith({
+        type: 'PEDIGREE_REFRESH_PRECACHE_DONE',
+        cleared: 0,
+        refreshed: false,
+      })
+    );
+    expect(order).toEqual(['update', 'reply']);
+    expect(keys).not.toHaveBeenCalled();
+    expect(deleted).toEqual([]);
+  });
+
+  it('reports a fresh worker only after update finds one, and keeps the old precache too', async () => {
+    const deleteMock = vi.fn(async () => true);
+    vi.stubGlobal('caches', {
+      keys: vi.fn(async () => ['workbox-precache-v2']),
+      delete: deleteMock,
+      match: vi.fn(async () => undefined),
+      open: vi.fn(),
+    });
+    const registration: {
+      scope: string;
+      waiting: { state: string } | null;
+      installing: { state: string } | null;
+      active: null;
+      update: () => Promise<void>;
+    } = {
+      scope: SCOPE,
+      waiting: null,
+      installing: null,
+      active: null,
+      update: vi.fn(async () => {
+        registration.waiting = { state: 'installed' };
+      }),
+    };
+    Object.defineProperty(self, 'registration', { configurable: true, value: registration });
+    const port = { postMessage: vi.fn() };
+    const worker = await bootWorker();
+
+    worker.listenerFor('message')(
+      { data: { type: 'PEDIGREE_REFRESH_PRECACHE' }, ports: [port] } as unknown as Event
+    );
+
+    await vi.waitFor(() =>
+      expect(port.postMessage).toHaveBeenCalledWith({
+        type: 'PEDIGREE_REFRESH_PRECACHE_DONE',
+        cleared: 0,
+        refreshed: true,
+      })
+    );
+    expect(registration.update).toHaveBeenCalledTimes(1);
+    expect(deleteMock).not.toHaveBeenCalled();
   });
 
   it('keeps the precache when a fresh-precache request arrives while offline', async () => {
@@ -960,7 +1055,7 @@ describe('runtime caches — the files kept out of the precache stay usable offl
       '/A3-5/assets/index-a1b2c3.js',
       '/A3-5/assets/HerdScreen-a1b2c3.js',
       '/A3-5/assets/DevelopmentRouteViewHelper-a1b2c3.js',
-      // Admin is owner-only and online-only by design: no route, no cache (KB chapter 06).
+      // Admin is precached now (ADMIN-DEV-BULLETPROOF-1), so it needs no runtime route here.
       '/A3-5/assets/AdminScreen-a1b2c3.js',
       '/A3-5/assets/AdminWorkflowsScreen-a1b2c3.js',
       '/A3-5/assets/HideModuleHelperPage-a1b2c3.js',

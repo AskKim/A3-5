@@ -29,6 +29,12 @@ marker, newest first.
 - Do not repeat: No store or row write exists on DiagnosticsAndSupportPanel; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
 - Chat: freebuff/d4cfd9ff46fb7fd923ba7a88
 
+### 2026-12-17 14:59 CST — chats (chat: freebuff/7e43a1d280d93ef8ca57a409)
+
+- Did: ADMIN-DEV-BULLETPROOF-1: precached Admin cluster and Developer, raised only measured precache ceilings, made SW refresh failure-safe; stale A to B offline walk at 390x844 56/56 checks
+- Ref: branch freebuff/7e43a1d280d93ef8ca57a409 from fresh origin/main 9ff1a30bf
+- Do not repeat: Kim rechecks Admin and cold Developer offline/after update on A16 Chrome and APK
+- Chat: freebuff/7e43a1d280d93ef8ca57a409
 ### 2026-12-17 15:14 CST — chats (chat: freebuff/f2cd70fd808bf0b1ac6eb6aa)
 
 - Did: Rewrote the hard row decision-offline-outbox-drain-or-stop in src/domain/humanAttentionRegister.ts so its ask carries Kim's leaning from AskKim/buffy ideas/keeper-outbox-design-2026-12-17.md (commit b93e9f718): keeper settings rather than a hard stop, default 30-day prune with old-device room line, two gentle timed notices and a third by situation, honest warnings, fresh cloud backup reminder, stale-data overwrite tracking, and aggressive testing; kept evidence anchors and hard tier, added note with the ideas page path, updated state docs/agent/state/offline-outbox-drain-or-stop-decision-2026-12-17.md.

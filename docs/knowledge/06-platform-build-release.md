@@ -93,20 +93,27 @@ first use and nothing before the first paint.
 API under a slot key, caps 150 MB/file and 300 MB total, notifies open clients and redirects to the
 import hub), precache from `self.__WB_MANIFEST` plus outdated-cache cleanup, a CacheFirst route for the
 same-origin OCR engine, and the navigation fallback with a denylist. No cross-origin request is made or
-cached: fonts are self-hosted and precached. `globIgnores` excludes install screenshots, `splash/**`
-(iOS launch plates the app never fetches), `ocr/**` (6.8 MiB fetched on first scan), the
-registry/rationale/ledger-prose chunks, and the prerendered screen pages (`<screen>/index.html`):
+cached: fonts are self-hosted and precached. `globIgnores` excludes install screenshots, `social-card.png`,
+`splash/**` (iOS launch plates the app never fetches), `privacy.html`, `desktop-print.html`/`.js`,
+`ocr/**` (6.8 MiB fetched on first scan), and the prerendered screen pages (`<screen>/index.html`):
 those pages are served for crawlers, which are online, so they are not precached — an offline cold
 open of a screen answers with the precached landing shell and the app resolves the route from the
-path (2026-12-11: −9 pages, −170 KiB of install). A full build precached **142 entries / 4,439 KiB**
-after the Admin and developer-console cuts and the duplicate-icon fix below.
+path (2026-12-11: −9 pages, −170 KiB of install). On 2026-12-17 (ADMIN-DEV-BULLETPROOF-1) the
+Admin cluster and `DevelopmentRouteView` were taken out of `globIgnores` under Kim's ruling, so the
+dev preview build precached **136 entries / 4,910 KiB** and the keeper build **129 entries /
+4,562 KiB** (keeper has no Admin cluster because `admin` is hidden there).
 
-**Admin is owner-only and online-only by design.** Admin is the owner's development tool, not a
-breeder screen, so it is left out of the precache and has no runtime cache either: an offline open
-fails cleanly instead of serving a restored copy. A breeder's self-rescue tools live on the
-**Developer** page linked from Settings, not in Admin. Do not add Admin to the precache or to a
-runtime cache without the owner's word. The Developer console chunk (`DevelopmentRouteView`) keeps
-a small `on-demand-chunks` cache of its own; Admin has no part in it. The six install icons were
+**Admin is owner-only, but no longer online-only (Kim ruled 2026-12-17).** Kim ruled that Admin and
+Developer must be reachable offline and after an update: "admin and dev have to be bullet proof, we
+can't do a rescue if we can't get in." The Admin cluster (`AdminScreen`, `AdminWorkflowsScreen`,
+`HideModuleHelperPage`, `SuggestionsBacklogScreen`, `PromptsDirectoryScreen`) and the Developer
+screen (`DevelopmentRouteView`) are precached in both build directions that emit them. Admin stays
+hidden from keepers through `MODULE_STATUS` (`admin` is `hidden` in the keeper build); this change
+only makes its files available offline, not visible. The Developer console keeps its
+`on-demand-chunks` runtime route as a fallback. The service-worker fresh-precache refresh never
+deletes the old precache: the old copy is the only offline copy if the device reports online but the
+network is unreachable, and the new worker fills its own precache on install (option 4 of the
+findings page). The six install icons were
 also precached twice (once by `globPatterns`, once by `includeAssets`, and the manifest icons again
 by the plugin default); a
 duplicate is not a size problem but a broken install, so `verify:chunks` now fails on any repeated

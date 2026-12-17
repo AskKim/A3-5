@@ -174,6 +174,34 @@ describe('update apply recovery (Galaxy A16 Chrome, 2026-12-17)', () => {
     );
   });
 
+  it('keeps the only offline precache when the worker refresh times out (online but unreachable)', async () => {
+    const deleted: string[] = [];
+    vi.stubGlobal('caches', {
+      keys: async () => [WORKBOX_CACHE],
+      delete: async (name: string) => {
+        deleted.push(name);
+        return true;
+      },
+    });
+    const postMessage = vi.fn();
+    vi.stubGlobal('navigator', {
+      onLine: true,
+      serviceWorker: {
+        controller: { postMessage },
+        addEventListener: () => undefined,
+      },
+    });
+
+    const cleared = await refreshPrecacheThroughServiceWorker(10);
+
+    expect(cleared).toBe(0);
+    expect(postMessage).toHaveBeenCalledWith(
+      { type: 'PEDIGREE_REFRESH_PRECACHE' },
+      expect.anything()
+    );
+    expect(deleted).not.toContain(WORKBOX_CACHE);
+  });
+
   it('defers an automatic update while a form field is being edited', async () => {
     const input = document.createElement('input');
     document.body.appendChild(input);
