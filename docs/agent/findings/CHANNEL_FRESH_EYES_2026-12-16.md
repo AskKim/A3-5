@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-This is a read-only fresh-eyes check of [`docs/agent/team/CHANNEL.md`](../team/CHANNEL.md) on fresh `origin/main` `298489ced`, which was unchanged through `7e4a76177` when this branch merged `main` before landing. All 201 lines (145 non-blank) were read word for word; every named path, command and rule was checked against the tree, and the mail wake recipe was checked against the shared Gmail account and Kim's private note about the addresses made on 2026-12-15. The page was not edited; no code, copy, `TAG_READINESS` or verdict changed. No email address, password or key is copied into this page.
+This is a read-only fresh-eyes check of [`docs/agent/team/CHANNEL.md`](../team/CHANNEL.md) on fresh `origin/main` `298489ced`, which was unchanged through `788aec7ec` when this branch merged `main` before landing. All 201 lines (145 non-blank) were read word for word; every named path, command and rule was checked against the tree, and the mail wake recipe was checked against the shared Gmail account and Kim's private note about the addresses made on 2026-12-15. The page was not edited; no code, copy, `TAG_READINESS` or verdict changed. No email address, password or key is copied into this page.
 
 **Result: 8 breaks.** Each row names the line and a one-sentence fix.
 
@@ -31,7 +31,7 @@ This is a read-only fresh-eyes check of [`docs/agent/team/CHANNEL.md`](../team/C
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Basis.** `docs/agent/team/CHANNEL.md` on fresh `origin/main` `298489ced97c42e8cd9eeaf94871ef7de923b162`; the branch merged `origin/main` `7e4a76177` before editing and `CHANNEL.md` is unchanged across that range (`git diff 298489ced..7e4a76177 -- docs/agent/team/CHANNEL.md` is empty). 201 lines, 145 non-blank, 8 breaks. Read-only on `CHANNEL.md`; docs only.
+**Basis.** `docs/agent/team/CHANNEL.md` on fresh `origin/main` `298489ced97c42e8cd9eeaf94871ef7de923b162`; the branch merged `origin/main` `7e4a76177` before editing and `788aec7ec` before queueing; `CHANNEL.md` is unchanged across that range (`git diff 298489ced..788aec7ec -- docs/agent/team/CHANNEL.md` is empty). 201 lines, 145 non-blank, 8 breaks. Read-only on `CHANNEL.md`; docs only.
 
 **Commands run.** No command was run that changes the wire.
 
