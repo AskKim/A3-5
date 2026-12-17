@@ -41,6 +41,13 @@ marker, newest first.
 - Ref: Claims the retrigger defect from docs/agent/state/queue-stuck-1-8-outcome-2026-12-17.md; QUEUE-STALE-1, QUEUE-STALE-2 and QUEUE-UI-3 stay recorded; keeper drain/clear owner decision stays Kim's.
 - Do not repeat: Do not touch the owner register, scorecard, prompts, deploy files, verify thresholds or budgets; hidden cloud-sync path only, no new transport or hidden-module change.
 - Chat: freebuff/2f11badf946d94193863bbd0
+### 2026-12-17 13:00 CST — chats (chat: freebuff/2c077bf441dd8aea6ef6f005)
+
+- Did: Added one hard owner decision row decision-offline-outbox-drain-or-stop to src/domain/humanAttentionRegister.ts (Decisions section): in the keeper build the outbox is a local change log with no reachable drain transport, so queued offline operations stay in IndexedDB after the network returns and the switch is turned off; the row asks whether the keeper gets a reachable way to drain or clear the offline outbox or the app stops queueing when no transport exists; defects QUEUE-STALE-1, QUEUE-STALE-2 and QUEUE-UI-3 recorded and no code changed; added state page docs/agent/state/offline-outbox-drain-or-stop-decision-2026-12-17.md and its README rows.
+- Ref: Findings docs/agent/findings/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md; outcome docs/agent/state/queue-stuck-1-8-outcome-2026-12-17.md (landed 2f64f5ba2); state page docs/agent/state/offline-outbox-drain-or-stop-decision-2026-12-17.md; docs/README.md and docs/agent/README.md rows; KNOWLEDGE_BASE.md regenerated footprint; no other register row, app code, rule, prompt, scorecard, deploy file, budget, ceiling, verify threshold, AskKim/Pedigree, export/, import/, upload/ or old/ changed.
+- Do not repeat: Do not repeat the job 48 walk or the defect-job outcome; do not edit any other register row; next is Kim's answer on a reachable drain or clear control versus stopping queueing without a transport.
+- Chat: freebuff/2c077bf441dd8aea6ef6f005
+
 ### 2026-12-17 12:52 CST — chats (chat: freebuff/8c4ac63c7492879a42829594)
 
 - Did: Marked M2 S1b of workorder-coverage-repo-sweep-3 DONE after extending the landed webSqliteAdapterInternals.test.ts from 16 to 23 tests (tests only, no source change): the six edge catches, wiped-storage recovery, the falling tier detector, the salvage stream, the paginated 512 cap with a missing root, older-schema reload and releaseDuplicateMirror; measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/webSqliteAdapter.ts: statements 95.26 (643/675) to 99.26 (670/675), branches 84.16 (388/461) to 86.77 (400/461), functions 82.89 (63/76) to 94.74 (72/76); five dark lines stay with reasons (351, 892, 901, 1029, 910).
