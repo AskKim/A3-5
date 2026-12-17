@@ -11,7 +11,9 @@ npm run check:offline-deep-links
 ```
 
 It loads the built site once in Chromium so the service worker installs, cuts the network, then opens
-every deep-linkable route by the path the deploy publishes (`/A3-5/herd/`, `/A3-5/import-export/`, …).
+every deep-linkable route by the path the build publishes. A local `npm run build` uses base `/`
+(`/herd/`, `/import-export/`, …); the A3-5 Pages deploy build, made with `--base=/A3-5/`, gives
+`/A3-5/herd/`, `/A3-5/import-export/`, …. Run the check with `--base=/A3-5/` to open those paths.
 For each route it checks four things: the page rendered a heading, that heading belongs to the route
 (most screens use the title; `Bench` reads `Bench · Rabbit` and `memo` reads `Rabbit Memo Pad`), the
 `document.title` starts with the route's title, and no request reached the network.
@@ -41,7 +43,7 @@ silently: a browser that is not there is not a pass.
 | `scripts/hidden-omission-plan.ts` (`visibleDeepLinkRoutes`) | A route whose module is hidden is not in this build, so it is not measured. |
 | `src/domain/routePaths.ts` (`routeSlugFor`) | The published path, which is not the route name for every screen. |
 | `ROUTE_TITLES` in `src/hooks/workspaceStore/workspaceRoutes.ts` | The expected title and heading. |
-| the build's canonical link (`resolveBuiltBase`) | The base the deploy uses; `--base=/<repo>/` overrides it. |
+| the build's asset URLs (`assetBaseFromIndex`) | The build's base; `resolveBuiltBase` (the canonical link) is the fallback, and `--base=/<repo>/` overrides both. |
 
 Serving and the browser come from the one harness the other browser checks use:
 `serveDist(dist, { base })` and `launchBrowser()` in `scripts/browser-harness.ts`, with the install
