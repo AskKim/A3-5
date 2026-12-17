@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-16 23:32 CST — chats (chat: freebuff/bd4432cd15521adc86b4cb41)
+
+- Did: Fixed CI-WINDOWS-GATES-4: verify:extraction now canonicalizes its rehearsal temp root with fs.realpathSync.native so Windows 8.3 short names (RUNNER~1) expand to the long path Vite resolves; added regression tests in windowsGates.test.ts and refreshed KNOWLEDGE_BASE.md.
+- Ref: Run 49982338767 job 154066140825 on ce58a285e; focused tests 11/11, npx tsc --noEmit, and full npm run verify:gates green; landing through the Merge Train.
+- Do not repeat: Do not rerun the Windows workflow here; after landing rerun Build Windows Installer on the new main tip. Deploy run 49982255876 job 154066030206 failed separately at verify:chunks on the dev preview build (base /A3-5/), where boot closure is 1218 KiB over the 1217 KiB budget.
+- Chat: freebuff/bd4432cd15521adc86b4cb41
+
 ### 2026-12-16 23:01 CST — chats (chat: freebuff/de5c6eb6f460b4d6f3856b5c)
 
 - Did: Fixed CI-WINDOWS-GATES-3: verify:extraction now canonicalizes its temp root and uses a relative jsdom setup file, and build:audit sets PEDIGREE_HIDDEN_AUDIT in Node via scripts/build-audit.ts instead of a POSIX VAR=1 prefix; added deterministic tests in windowsGates.test.ts.
