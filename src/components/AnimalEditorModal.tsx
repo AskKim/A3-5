@@ -459,7 +459,11 @@ export function AnimalEditorModal({
     }
     onClose();
   };
-  const dialogRef = useAccessibleDialog({ isOpen: true, onClose: requestClose });
+  const dialogRef = useAccessibleDialog({
+    isOpen: true,
+    onClose: requestClose,
+    initialFocusRef: nameInputRef,
+  });
 
   const handleSelectModalPhotos = async (files: FileList | null) => {
     // The file input clears its live FileList right after this call, so keep the chosen files

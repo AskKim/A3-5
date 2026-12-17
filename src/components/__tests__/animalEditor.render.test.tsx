@@ -155,4 +155,18 @@ describe('AnimalEditorModal', () => {
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     expect(onSave.mock.calls[0][0].name).toBe('New Kit');
   });
+
+  it('opens the add form with focus on Animal Name, not Close modal', async () => {
+    // jsdom has no layout; the dialog hook only focuses elements a browser would paint.
+    const rects = vi
+      .spyOn(Element.prototype, 'getClientRects')
+      .mockReturnValue([{ width: 1, height: 1 }] as unknown as DOMRectList);
+    renderEditor(null);
+
+    const dialog = screen.getByRole('dialog');
+    const nameInput = screen.getByLabelText('Animal Name *');
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    expect(document.activeElement).toBe(nameInput);
+    rects.mockRestore();
+  });
 });
