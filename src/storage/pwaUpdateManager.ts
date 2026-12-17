@@ -105,6 +105,7 @@ let currentState: PwaUpdateState = {
 
 let dismissedAtMs = 0;
 let triggerSwUpdate: ((reloadPage?: boolean) => Promise<void>) | null = null;
+let deferredRegisterSW: RegisterSwFn | null = null;
 let waitingRegistration: ServiceWorkerRegistration | null = null;
 let controllerChangeAttached = false;
 let refreshing = false;
@@ -205,6 +206,7 @@ export function resetPwaUpdateManagerForTests(): void {
   };
   dismissedAtMs = 0;
   triggerSwUpdate = null;
+  deferredRegisterSW = null;
   waitingRegistration = null;
   controllerChangeAttached = false;
   refreshing = false;
@@ -290,6 +292,13 @@ function ensureIdleWatchers(): void {
   };
 }
 
+function hardReload(): void {
+  if (typeof window !== 'undefined' && window.location) {
+    markCleanSessionExit();
+    window.location.reload();
+  }
+}
+
 export function attachControllerChangeReloadGuard(
   swContainer:
     | {
@@ -297,12 +306,7 @@ export function attachControllerChangeReloadGuard(
         addEventListener: (event: 'controllerchange', fn: () => void) => void;
       }
     | undefined = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined,
-  reloadFn: () => void = () => {
-    if (typeof window !== 'undefined' && window.location) {
-      markCleanSessionExit();
-      window.location.reload();
-    }
-  }
+  reloadFn: () => void = hardReload
 ): void {
   if (!swContainer || controllerChangeAttached) return;
   controllerChangeAttached = true;
@@ -464,6 +468,9 @@ export async function checkForPwaUpdateNow(options?: {
   if (!getEffectiveOnlineStatus()) {
     return 'offline';
   }
+  if (deferredRegisterSW) {
+    startServiceWorker(deferredRegisterSW);
+  }
 
   setState({ checking: true });
   try {
@@ -542,6 +549,16 @@ export function initPwaUpdater(registerSWImpl: RegisterSwFn): void {
     };
   }
 
+  if (getEffectiveOnlineStatus()) {
+    startServiceWorker(registerSWImpl);
+  } else {
+    deferredRegisterSW = registerSWImpl;
+  }
+  ensureIdleWatchers();
+}
+
+function startServiceWorker(registerSWImpl: RegisterSwFn): void {
+  deferredRegisterSW = null;
   try {
     triggerSwUpdate = registerSWImpl({
       immediate: true,
@@ -578,7 +595,6 @@ export function initPwaUpdater(registerSWImpl: RegisterSwFn): void {
   } catch {
     // Non-fatal in restricted/private environments without Service Worker support
   }
-  ensureIdleWatchers();
 }
 
 export function dismissPwaUpdateBanner(): void {
@@ -649,9 +665,8 @@ async function reloadOntoFreshShell(options?: ApplyPwaUpdateOptions): Promise<vo
   }
   if (options?.reloadImpl) {
     options.reloadImpl();
-  } else if (typeof window !== 'undefined' && window.location) {
-    markCleanSessionExit();
-    window.location.reload();
+  } else {
+    hardReload();
   }
 }
 
@@ -666,8 +681,9 @@ export async function applyPwaUpdateNow(options?: ApplyPwaUpdateOptions): Promis
   setState({ applying: true });
 
   try {
-    const preflightDecision = getEffectiveOnlineStatus() || options?.fetchImpl
-      ? await fetchUpgradeGateDecision({ fetchImpl: options?.fetchImpl })
+    const fetchImpl = options?.fetchImpl;
+    const preflightDecision = getEffectiveOnlineStatus() || fetchImpl
+      ? await fetchUpgradeGateDecision({ fetchImpl })
       : currentState.gateDecision;
 
     if (preflightDecision && !preflightDecision.canProceedWithDirectSwSwap) {
