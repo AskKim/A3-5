@@ -22,6 +22,14 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 16:48 CST — chats (chat: s6b-local-sync-internals)
+
+- Did: Closed M2 S6b of workorder-coverage-repo-sweep-3: the landed localSyncFolderHandlesInternals.test.ts (34 tests) covers the sync IndexedDB open arms and settle guards, the outbox append edge rows, the meta and saved-handle reads, the read-failure report and the folder configure/re-authorize/directory-write paths; kept all 34 and added 1 test to localSyncFolderHandlesArms.test.ts for the open error handler fallback when req.error is absent (line 185). Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/localSyncFolderHandles.ts: statements 93.93 (464/494) to 99.39 (491/494), branches 86.04 (302/351) to 90.02 (316/351), functions 90.24 (74/82) to 100.00 (82/82); three statements stay dark with reasons (171, 255, 719). Tests and docs only, no source change.
+- Ref: Row S6b marked [DONE] with the measured pair and reasons; state page docs/agent/state/s6b-local-sync-folder-handles-internals-2026-12-17.md added to both READMEs; COVERAGE.md unreachable-arm row added for 171, 255 and 719.
+- Do not repeat: No open dependency; claim released after landing.
+- Chat: s6b-local-sync-internals
+
+
 ### 2026-12-17 16:25 CST — chats (chat: cd90720)
 
 - Did: F16 of workorder-test-signals-and-fixtures on branch freebuff/d90720590e71158de8cd8be9 from fresh origin/main 9504fef8c: HealthReferencePanel keeps no store and writes no row; its save ports (saveVetDocsLocationNote, markVetDocsBackedUpNow, snoozeVetDocsBackupReminder, setVetDocsReminderIntervalDays and the four add/remove wiki-source ports) are synchronous app-layer calls already asserted by call, and the async folder/PDF ports (connectVetDocsFolder, reauthorizeVetDocsFolder, refreshVetDocsFolderScan, disconnectVetDocsFolder, readVetPdfFromHandle, downloadBlobDirect) drive status, scan, preview and download state; the five folder/PDF tests now wait on each port's recorded call and settled promise (resolved, or rejected for picker failure and refused re-authorization) before reading the rendered status, scan count, alert or preview header (test commit 44c009b0f); removing those port calls failed all 5 at the port wait with assertion errors, not timeouts, the 14 unchanged passed, restored passed 19 of 19 in 1006 ms with the default 1 s timeout and none raised.
