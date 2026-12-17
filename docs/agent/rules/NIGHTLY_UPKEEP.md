@@ -15,11 +15,12 @@ only after they were listed unreferenced on two runs at least one day apart. It 
 `main` and never makes a check red on `main`.
 
 It reports by a GitHub issue labelled `nightly-upkeep`, titled `Nightly upkeep YYYY-MM-DD: N
-findings`. The issue is what wakes Bo. A quiet night files no issue.
+findings` (`1 finding` when N is 1). The issue is what wakes Bo. A quiet night files no issue.
 
-When one arrives: read it first. Open the pull request it names and check what changed or what
-would be dropped. A dropped file can be restored from the commit named in the pull request. If a
-doc gate failed, fix it on a branch and land through the Merge Train.
+When one arrives: read it first. If it names a pull request, open it and check what changed or
+what would be dropped; a dropped file can be restored from the commit named in the pull request.
+If it names no pull request, fix the stale docs or failed checks it lists. If a doc gate failed,
+fix it on a branch and land through the Merge Train.
 
 ## PART 2 — FOR AI / DEVELOPERS
 

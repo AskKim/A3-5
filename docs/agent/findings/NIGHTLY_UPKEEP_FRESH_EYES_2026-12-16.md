@@ -11,10 +11,17 @@ This is a read-only check of [`docs/agent/rules/NIGHTLY_UPKEEP.md`](../rules/NIG
 
 **Result: 2 breaks in the rule page.** The schedule and workflow match, every named path exists, every command works as written, and the label matches. The breaks are the issue title when there is one finding, and instruction steps that assume every issue names a pull request.
 
+**Follow-up (2026-12-17):** both breaks are fixed in `8cde7497e`; the read above is kept as written.
+
 | Line | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
 | 17-18 | The issue is titled `Nightly upkeep YYYY-MM-DD: N findings`. | `scripts/nightly-upkeep.ts:636` uses `finding` when the count is 1 and `findings` otherwise (`finding${findingsCount === 1 ? '' : 's'}`); the crash issue at line 733 is `Nightly upkeep ${TODAY}: 1 finding` too. The label `nightly-upkeep` matches `ISSUE_LABEL` at line 52. | Write `Nightly upkeep YYYY-MM-DD: N finding(s)` or say `1 finding` and `N findings`. |
 | 20-22 | "When one arrives: read it first. Open the pull request it names and check what changed or what would be dropped. A dropped file can be restored from the commit named in the pull request. If a doc gate failed, fix it on a branch and land through the Merge Train." | `scripts/nightly-upkeep.ts:601-622` files an issue for stale doc findings alone or for failed checks alone with no pull request (`pr` stays `null`): the title is then `Nightly upkeep YYYY-MM-DD: N findings`, the first line is `Needs a look: N stale doc finding(s).`, and the body has no pull-request bullet (`:637-678`). The page gives no step for that issue and says nothing about stale-doc findings except the gate case. | Make the pull-request step conditional ("If the issue names a pull request...") and add what to do with stale-doc findings when no pull request is named. |
+
+**Fix status (2026-12-17, commit `8cde7497e`).**
+
+- **Lines 17-18 — fixed in `8cde7497e`:** the title shape now reads `Nightly upkeep YYYY-MM-DD: N findings` (`1 finding` when N is 1).
+- **Lines 20-22 — fixed in `8cde7497e`:** the pull-request step is conditional, and an issue with no pull request says to fix the stale docs or failed checks it lists; the doc-gate branch-and-land step stays.
 
 ### What matched
 
