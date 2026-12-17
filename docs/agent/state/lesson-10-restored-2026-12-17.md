@@ -26,6 +26,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 2 — FOR AI / DEVELOPERS
 
 - **Branch and base:** `docs/lesson-10-log-2026-12-17`, from fresh `origin/main` `09ca3bd2d`.
+  The first queue attempt (`failed-1797505266707-772f177`) was quarantined on conflicts in
+  `docs/README.md`, `docs/agent/README.md`, `docs/agent/team/wire/INDEX.md` and
+  `docs/agent/team/wire/bo.md`; this tree merges the newest `origin/main` `d02029ba6` there,
+  keeps both sides of every conflict, rebuilds the wire index and queues again.
 - **Lesson 10 source:** branch `freebuff/b6331b9bc16907b3592bbfae` at commit `7730ac0ee`
   ("docs(lessons): add lesson 10 on the power to look and the bo wire entry"), written 2026-12-16.
   The lesson text was inserted verbatim after lesson 9; lessons 1–9 and 11 stay byte-identical to
