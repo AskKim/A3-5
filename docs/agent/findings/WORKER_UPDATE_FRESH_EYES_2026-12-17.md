@@ -26,6 +26,20 @@ page names no bridge repository; it has no `AskKim/Misc` or `AskKim/staging` ref
 | 39-40 | "this worker calls `skipWaiting()` on install and `clients.claim()` on activate." | `src/sw.ts` has no install listener. `skipWaiting()` is called only when the page sends a `SKIP_WAITING` message (`src/sw.ts:402-410`); the worker waits after install until then. `clients.claim()` is called on activate (`:451-452`). The built-worker test asserts that no install listener calls `skipWaiting` (`src/__tests__/builtServiceWorker.test.ts:43-47`). | Say the worker waits after install until the page sends `SKIP_WAITING`, then calls `skipWaiting()`, and claims open pages on activate. |
 | 20-23 | "The check exits non-zero when an answer is wrong." The table says the good offline answer is "all of them, on the new one" and the good first-visit answer is "the page still renders; the console names the failure". | `updateRows` passes the offline row when `offlineRoutesTried > 0` and every route opens (`scripts/lib/worker-update.ts:118-127`); it does not require `offlineOnSecondBuild`. It passes the first-visit row when `firstVisitRendered` is true (`:128-136`); it does not require a console error. `summary` fails only when a row's `pass` is false (`:152-163`). A probe with `offlineOnSecondBuild: false` and `firstVisitConsoleErrors: []` returned all five rows `pass: true` and `ok: true`. | Say the check reports which build opened the offline links and how many console errors were named, but only fails when a deep link does not open or the first visit does not render; or tighten the pass conditions. |
 
+### Fix status (2026-12-17)
+
+All five breaks still held on fresh `origin/main` `14462f2a3` when re-checked before the edit; none
+was moot. The source page was fixed in commit `dd24af065`; no app code, copy, gate, script, test or
+other rules page changed.
+
+| Break (lines) | Status | Fix commit and result |
+| --- | --- | --- |
+| Normal reload answer (16-17) | Fixed | `dd24af065` — the table now says a normal reload may still show the old build and reload 2 is new. |
+| Six answers vs five printed rows (8, 14-21) | Fixed | `dd24af065` — the page now says it prints a five-row table, and the table has five rows with the first row covering reload 1 and reload 2. |
+| `dist/sw.js` wording (37-38) | Fixed | `dd24af065` — the page now says `src/sw.ts` passes `self.__WB_MANIFEST` to `precacheAndRoute`, and the build inlines one `{ url, revision }` entry per precached file into `dist/sw.js`. |
+| `skipWaiting()` on install (39-40) | Fixed | `dd24af065` — the page now says the worker waits after install until the page sends `SKIP_WAITING`, then calls `skipWaiting()` and claims open pages on activate. |
+| Pass/fail enforcement (20-23) | Fixed | `dd24af065` — the page now lists the five fail conditions and says the offline row reports the build and the first-visit row reports the console error count; neither is a pass condition. |
+
 ### What matched
 
 - Page shape: title on line 1, both `PART 1 — FOR HUMANS` and `PART 2 — FOR AI / DEVELOPERS`
