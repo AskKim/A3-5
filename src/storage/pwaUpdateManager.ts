@@ -405,18 +405,22 @@ export async function refreshPrecacheThroughServiceWorker(timeoutMs = 1_500): Pr
       };
       controller.postMessage({ type: FRESH_PRECACHE_REQUEST }, [channel.port2]);
     } catch {
-      // A worker port that cannot take the message answers the same as no worker: purge below.
+      // A worker port that cannot take the message answers the same as no worker: keep the old cache.
       clearTimeout(timer);
       finish(-1);
     }
   });
 
   let cleared = await clearAsk;
-  if (cleared < 0) cleared = await purgePrecacheCaches();
+  // ADMIN-DEV-BULLETPROOF-1 option 4: never purge here as a fallback. When the device reports
+  // online but the network is unreachable, the old precache is the only app copy; the worker keeps
+  // it until a fresh worker installs and fills the new precache. A missing worker or a timed-out
+  // answer leaves the cache untouched; the `?fresh` navigation still asks the origin first.
+  if (cleared < 0) cleared = 0;
   try {
     if (triggerSwUpdate) await triggerSwUpdate(true);
   } catch {
-    // A worker that cannot update is covered by the purge above and the network-first navigation.
+    // A worker that cannot update is covered by the network-first navigation; the old precache stays.
   }
   return cleared;
 }
