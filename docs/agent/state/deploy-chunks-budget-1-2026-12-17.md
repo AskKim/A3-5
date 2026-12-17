@@ -20,11 +20,13 @@ than raise `bootAllowanceKiB`.
 were replaced with icons the rest of the app already loads (`Circle`, `AlertTriangle`,
 `FileCode2`, `Lightbulb`, `Activity`, `HelpCircle`, `Eye`, `FileText`, `ClipboardList` and `Copy`).
 No allowance, ceiling or budget number was raised. `vendor-icons` fell from `43,873 B` to
-`40,990 B` (−2,883 B), and the entry chunk fell 1 B; the same deploy-like build measured boot
+`40,990 B` (−2,883 B), and the entry chunk fell 1 B on the pre-merge fix tree (`379,436 B` →
+`379,435 B`); the same deploy-like build measured boot
 `1,243,377 B = 1214.235 KiB` (reported as 1215 KiB), **2,831 B under the unchanged 1,246,208 B
 ceiling**. On the merged tree with `origin/main` `55d0b5f6e` the same deploy-like build measured
-`1,243,385 B = 1214.243 KiB` (reported as 1215 KiB), **2,823 B under** the unchanged ceiling (+8 B
-from main's `useKeyboardInset` fix).
+boot `1,243,385 B = 1214.243 KiB` (reported as 1215 KiB), **2,823 B under** the unchanged ceiling,
+with the entry chunk at `379,443 B` (+7 B against base; the +8 B from main's `useKeyboardInset`
+fix landed in the entry chunk).
 
 **Before and after on the dev preview build** (base `/A3-5/`, `GITHUB_REPOSITORY` and
 `DEV_PAGES_REPO` set, `VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID` set to the 72-character test ID):
@@ -35,7 +37,7 @@ from main's `useKeyboardInset` fix).
 | Boot closure bytes | 1,246,261 B (1217.052 KiB) | 1,243,385 B (1214.243 KiB, merged tree) |
 | Ceiling / headroom | 1,246,208 B / 53 B over | 1,246,208 B / 2,823 B under |
 | `vendor-icons` | 43,873 B | 40,990 B |
-| Entry chunk | 379,436 B | 379,435 B |
+| Entry chunk | 379,436 B | 379,443 B (merged tree) |
 | `verify:chunks` verdict | FAIL (boot size) | PASS |
 
 The normal env build also moved from boot 1217 KiB to 1215 KiB. The keeper build (base `/`),
@@ -67,8 +69,14 @@ npx vite build --base /A3-5/
 GITHUB_REPOSITORY=AskKim/A3-5 DEV_PAGES_REPO=AskKim/A3-5 npx tsx scripts/verify-chunk-graph.ts
 ```
 
-Before the fix: exit 1, `boot 25 chunks / 1218 KiB`, `FAIL — boot closure size: 1218KiB exceeds
-the 1217KiB budget — biggest file: index-C9DWO8w-.js (371 KiB)`. After the fix: exit 0, `115
+Before the fix: exit 1, `boot 25 chunks / 1218 KiB`, then:
+
+```text
+[verify:chunks] FAIL — 1 bundle budget failure(s):
+  - boot closure size: 1218KiB exceeds the 1217KiB budget — biggest file: index-DplfaKbR.js (371 KiB)
+```
+
+After the fix: exit 0, `115
 chunks, 673 static edges, 0 distinct cycle(s)`, `largest code chunk 371 KiB`, `precache 130 entries
 / 4401 KiB`, `boot 25 chunks / 1215 KiB`, `PASS — no new circular chunk imports, every bundle
 budget held.`
