@@ -313,6 +313,7 @@ rewritten; a newer report is a new page.
 | [`wording-two-jobs.md`](./state/wording-two-jobs.md) | The two wording jobs, 2026-12-14: the full-storage sentence and the save-failure wording record; both were decided before the run, so nothing waited on a person. |
 
 | [`admin-installer-builds-2026-12-17.md`](./state/admin-installer-builds-2026-12-17.md) | State page for the Admin Installer builds panel: newest successful Android APK and Windows installer runs on `main` from the public GitHub API for `AskKim/A3-5`, plain Fresh/Stale rules (main moved, expired, missing), newer in-progress sentence, run Artifacts and workflow links because artifact downloads answer 401 without a token, tests and browser look. |
+| [`variety-list-keyboard-jump-2026-12-17.md`](./state/variety-list-keyboard-jump-2026-12-17.md) | State page for `VARIETY-LIST-KEYBOARD-JUMP-1` on fresh `origin/main` `2a2e7e459`: Variety/Color now uses the shared `BreedPicker` listbox instead of a native datalist popup; `BreedPicker` reads published keyboard state (`data-kb-open`, `--kb-inset`, `--kb-offset-top`) instead of stale `visualViewport` numbers and scrolls the list into view only on open; red-first tests failed 2 of 17 then passed 20 focused and 76 editor/picker tests; headless 390 × 844 and 1280 × 900 checks kept the list anchored and clear of the footer; no real Android phone available; no gate, ceiling, budget or prompt changed. |
 
 ### rules/ — the detail behind a one-line rule
 
