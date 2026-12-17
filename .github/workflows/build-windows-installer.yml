@@ -2,18 +2,19 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # PART 1 — FOR HUMANS: Manual build of the Windows installer (NSIS .exe, .msi and a portable zip).
-#   It uploads the three targets as workflow artifacts and never publishes a release.
-# PART 2 — FOR AI / DEVELOPERS: Manual `workflow_dispatch` on windows-latest. Builds the PWA at the
-#   root base (`npm run build -- --base=/`), then builds the Tauri v2 shell in desktop-wrapper/ and
-#   uploads the NSIS installer, MSI and portable zip. No release, tag or publish step.
+#   It runs the repository checks first, then uploads the three targets as workflow artifacts and
+#   never publishes a release. The installer is UNSIGNED, so Windows SmartScreen warns at install
+#   time ("Windows protected your PC" / Unknown publisher): choose More info, then Run anyway.
+#   That warning is expected until a code-signing certificate and a signing step exist.
+# PART 2 — FOR AI / DEVELOPERS: Manual `workflow_dispatch` on windows-latest. Runs
+#   `npm run verify:gates` before building, builds the PWA at the root base
+#   (`npm run build -- --base=/`), then builds the Tauri v2 shell in desktop-wrapper/ and uploads
+#   the NSIS installer, MSI and portable zip. No release, tag or publish step.
 
 name: Build Windows Installer
 
 on:
   workflow_dispatch:
-
-env:
-  TAURI_DIR: desktop-wrapper/src-tauri
 
 permissions:
   contents: read
@@ -47,6 +48,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Run repository checks before building
+        run: npm run verify:gates
 
       - name: Build the PWA at the root base
         env:

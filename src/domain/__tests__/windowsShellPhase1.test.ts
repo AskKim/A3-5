@@ -1,0 +1,254 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Windows shell Phase 1 defect guards (`src/domain/__tests__/windowsShellPhase1.test.ts`).
+ *
+ * PART 1 — FOR HUMANS: Pins the adapter mappings and the shell file contracts for the Windows
+ * shell rows that need no Windows machine (print window, Save cancel, file names, CSP and version).
+ *
+ * PART 2 — FOR AI / DEVELOPERS: The adapter tests run the real `desktopBridgeAdapter`; the
+ * shell-file tests read `desktop-wrapper/src-tauri/` and `public/desktop-print.*` on the repository
+ * tree so a regression in the static print page, capabilities, CSP or version wiring fails here.
+ * Rust behaviour itself is pinned by `desktop-wrapper/src-tauri/src/shell_naming.rs` unit tests.
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  createDesktopBridgeDelegates,
+  type DesktopHostLike,
+} from '../../engine/bridge/desktopBridgeAdapter';
+
+const ROOT = process.cwd();
+
+function readRepoFile(relPath: string): string {
+  return fs.readFileSync(path.join(ROOT, relPath), 'utf8');
+}
+
+function makeTauriHost(
+  handler: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>
+): DesktopHostLike {
+  const invoke = async <T = unknown>(cmd: string, args?: Record<string, unknown>): Promise<T> =>
+    (await handler(cmd, args)) as T;
+  return { __TAURI_INTERNALS__: { invoke } };
+}
+
+function printCommandSource(): string {
+  const source = readRepoFile('desktop-wrapper/src-tauri/src/lib.rs');
+  const start = source.indexOf('async fn bridge_print_document');
+  const end = source.indexOf('/// Native storage bridge', start);
+  expect(start).toBeGreaterThan(-1);
+  expect(end).toBeGreaterThan(start);
+  return source.slice(start, end);
+}
+
+describe('WIN-PRINT-BOOTS-APP-1 print window', () => {
+  it('WIN-PRINT-BOOTS-APP-1 adapter maps the opened print result to true', async () => {
+    const invoke = vi.fn(async (cmd: string, _args?: Record<string, unknown>) =>
+      cmd === 'bridge_print_document'
+        ? { ok: true, status: 'opened', label: 'print-1700000000000-1' }
+        : true
+    );
+    const host = makeTauriHost((cmd, args) => invoke(cmd, args));
+    const delegates = createDesktopBridgeDelegates(host);
+    expect(
+      await delegates!.printDocument!({
+        title: 'Pedigree',
+        htmlContent: '<p>Pedigree</p>',
+        orientation: 'portrait',
+      })
+    ).toBe(true);
+    expect(invoke).toHaveBeenCalledWith(
+      'bridge_print_document',
+      expect.objectContaining({ title: 'Pedigree', htmlContent: '<p>Pedigree</p>' })
+    );
+  });
+
+  it('WIN-PRINT-BOOTS-APP-1 adapter maps a failed print result to false', async () => {
+    const host = makeTauriHost(async () => ({
+      ok: false,
+      status: 'failed',
+      error: 'could not create print window',
+    }));
+    const delegates = createDesktopBridgeDelegates(host);
+    expect(await delegates!.printDocument!({ htmlContent: '<p>Pedigree</p>' })).toBe(false);
+  });
+
+  it('WIN-PRINT-BOOTS-APP-1 print window loads the static print page, not index.html', () => {
+    const source = printCommandSource();
+    expect(readRepoFile('desktop-wrapper/src-tauri/src/lib.rs')).toContain(
+      'const PRINT_WINDOW_PAGE: &str = "desktop-print.html";'
+    );
+    expect(source).toContain('WebviewUrl::App(PRINT_WINDOW_PAGE.into())');
+    expect(source).not.toContain('index.html');
+    expect(source).toContain('"status": "opened"');
+    expect(source).toContain('"status": "failed"');
+  });
+
+  it('WIN-PRINT-BOOTS-APP-1 print page never starts the app and closes its window', () => {
+    const html = readRepoFile('public/desktop-print.html');
+    const script = readRepoFile('public/desktop-print.js');
+    expect(html).toContain('src="desktop-print.js"');
+    expect(html).not.toContain('index.html');
+    expect(html).not.toContain('/src/');
+    expect(script).toContain('window.__pedigreePrint');
+    expect(script).toContain('window.print()');
+    expect(script).toContain("'plugin:window|close'");
+    expect(script).not.toMatch(/import\s|registerSW|__TAURI__\b/);
+  });
+
+  it('WIN-PRINT-BOOTS-APP-1 print window labels are unique and skipped by window-state', () => {
+    const lib = readRepoFile('desktop-wrapper/src-tauri/src/lib.rs');
+    const naming = readRepoFile('desktop-wrapper/src-tauri/src/shell_naming.rs');
+    expect(naming).toContain('format!("print-{now_millis}-{sequence}")');
+    expect(lib).toContain('next_print_window_label(now_millis)');
+    expect(lib).toContain('with_filter(|label| !shell_naming::is_print_window_label(label))');
+
+    const mainCapability = JSON.parse(
+      readRepoFile('desktop-wrapper/src-tauri/capabilities/default.json')
+    ) as { windows: string[]; permissions: string[] };
+    expect(mainCapability.windows).toEqual(['main']);
+    const printCapability = JSON.parse(
+      readRepoFile('desktop-wrapper/src-tauri/capabilities/print.json')
+    ) as { windows: string[]; permissions: string[] };
+    expect(printCapability.windows).toEqual(['print-*']);
+    expect(printCapability.permissions).toEqual(['core:window:allow-close']);
+  });
+
+  it('WIN-PRINT-BOOTS-APP-1 bridge contract names the print result shape', () => {
+    const contract = readRepoFile('desktop-wrapper/BRIDGE_CONTRACT.md');
+    expect(contract).toContain('desktop-print.html');
+    expect(contract).toContain('"status": "opened"');
+    expect(contract).toContain('print-<millis>-<sequence>');
+  });
+});
+
+describe('WIN-SAVE-CANCEL-1 Save dialog cancel', () => {
+  it('WIN-SAVE-CANCEL-1 adapter maps a canceled Save dialog to a quiet no-op', async () => {
+    const host = makeTauriHost(async (cmd) =>
+      cmd === 'bridge_export_binary' ? { ok: true, status: 'canceled' } : true
+    );
+    const delegates = createDesktopBridgeDelegates(host);
+    const result = await delegates!.exportBinary!({
+      filename: 'pedigree.htm',
+      mimeType: 'text/html',
+      mode: 'save',
+      bytes: new Uint8Array([1, 2, 3]),
+    });
+    expect(result).toEqual({ ok: true, handledBy: 'native-desktop', canceled: true });
+  });
+
+  it('WIN-SAVE-CANCEL-1 adapter maps a real save error to an error result', async () => {
+    const host = makeTauriHost(async (cmd) =>
+      cmd === 'bridge_export_binary'
+        ? { ok: false, status: 'failed', error: 'disk full' }
+        : true
+    );
+    const delegates = createDesktopBridgeDelegates(host);
+    const result = await delegates!.exportBinary!({
+      filename: 'pedigree.htm',
+      mimeType: 'text/html',
+      mode: 'save',
+      bytes: new Uint8Array([1, 2, 3]),
+    });
+    expect(result).toEqual({ ok: false, handledBy: 'error', error: 'disk full' });
+  });
+
+  it('WIN-SAVE-CANCEL-1 adapter maps a saved result to a plain success', async () => {
+    const host = makeTauriHost(async (cmd) =>
+      cmd === 'bridge_export_binary' ? { ok: true, status: 'saved' } : true
+    );
+    const delegates = createDesktopBridgeDelegates(host);
+    const result = await delegates!.exportBinary!({
+      filename: 'pedigree.htm',
+      mimeType: 'text/html',
+      mode: 'save',
+      bytes: new Uint8Array([1, 2, 3]),
+    });
+    expect(result).toEqual({ ok: true, handledBy: 'native-desktop' });
+  });
+
+  it('WIN-SAVE-CANCEL-1 shell and contract no longer treat cancel as a failure', () => {
+    const lib = readRepoFile('desktop-wrapper/src-tauri/src/lib.rs');
+    const contract = readRepoFile('desktop-wrapper/BRIDGE_CONTRACT.md');
+    expect(lib).toContain('"status": "canceled"');
+    expect(lib).toContain('"status": "saved"');
+    expect(lib).not.toContain('Save dialog canceled');
+    expect(contract).toContain('"status": "canceled"');
+    expect(contract).toContain('canceled: true');
+  });
+});
+
+describe('WIN-CSP-VERSION-1 CSP, version source and workflow', () => {
+  it('WIN-CSP-VERSION-1 tauri.conf.json sets a real CSP and keeps the global API only for Back', () => {
+    const conf = JSON.parse(readRepoFile('desktop-wrapper/src-tauri/tauri.conf.json')) as {
+      app: { withGlobalTauri: boolean; security: { csp: string | null } };
+    };
+    // `window.__TAURI__.event.listen` is the tray Back hook; moving it to __TAURI_INTERNALS__
+    // would add about 650 B to the boot closure, which is at its fixed ceiling.
+    expect(conf.app.withGlobalTauri).toBe(true);
+    const adapter = readRepoFile('src/engine/bridge/desktopBridgeAdapter.ts');
+    expect(adapter).toContain("host.__TAURI__?.event?.listen");
+    expect(adapter).not.toContain('plugin:event|listen');
+    const csp = conf.app.security.csp;
+    expect(typeof csp).toBe('string');
+    const policy = csp as string;
+    for (const source of [
+      "default-src 'self'",
+      "script-src 'self' 'wasm-unsafe-eval'",
+      "style-src 'self' 'unsafe-inline'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "worker-src 'self' blob:",
+      'ipc:',
+      'http://ipc.localhost',
+      'https://www.googleapis.com',
+      'https://graph.microsoft.com',
+    ]) {
+      expect(policy).toContain(source);
+    }
+    expect(policy).not.toContain("'unsafe-eval'");
+  });
+
+  it('WIN-CSP-VERSION-1 package.json is the one version source for the shell', () => {
+    const pkg = JSON.parse(readRepoFile('package.json')) as { version: string };
+    const versionJson = JSON.parse(readRepoFile('public/version.json')) as { appVersion: string };
+    const conf = JSON.parse(readRepoFile('desktop-wrapper/src-tauri/tauri.conf.json')) as {
+      version: string;
+      bundle: { windows: { wix: { version: string } } };
+    };
+    const cargo = readRepoFile('desktop-wrapper/src-tauri/Cargo.toml');
+    expect(conf.version).toBe('../../package.json');
+    expect(versionJson.appVersion).toBe(pkg.version);
+    expect(cargo).toMatch(new RegExp(`^version = "${pkg.version.replace(/\./g, '\\.')}"$`, 'm'));
+    const parts = /^(\d+)\.(\d+)\.(\d+)-(?:alpha|beta|rc)\.([1-9]\d*)$/.exec(pkg.version);
+    expect(parts).not.toBeNull();
+    expect(conf.bundle.windows.wix.version).toBe(`${parts![1]}.${parts![2]}.${parts![3]}.${parts![4]}`);
+  });
+
+  it('WIN-CSP-VERSION-1 workflow drops TAURI_DIR, runs checks first and records the unsigned warning', () => {
+    const workflow = readRepoFile('.github/workflows/build-windows-installer.yml');
+    expect(workflow).not.toContain('TAURI_DIR');
+    const checksAt = workflow.indexOf('npm run verify:gates');
+    const buildAt = workflow.indexOf('npm run build -- --base=/');
+    expect(checksAt).toBeGreaterThan(-1);
+    expect(buildAt).toBeGreaterThan(checksAt);
+    expect(workflow).toContain('UNSIGNED');
+    const readme = readRepoFile('desktop-wrapper/README.md');
+    const targets = readRepoFile('desktop-wrapper/INSTALLER_TARGETS.md');
+    for (const doc of [readme, targets]) {
+      expect(doc).toContain('SmartScreen');
+      expect(doc).toContain('Run anyway');
+    }
+  });
+
+  it('WIN-CSP-VERSION-1 main window keeps the event and notification permissions', () => {
+    const mainCapability = JSON.parse(
+      readRepoFile('desktop-wrapper/src-tauri/capabilities/default.json')
+    ) as { permissions: string[] };
+    expect(mainCapability.permissions).toContain('core:default');
+    expect(mainCapability.permissions).toContain('notification:default');
+  });
+});
