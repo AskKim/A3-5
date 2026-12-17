@@ -831,6 +831,88 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
   });
 });
 
+describe('Manual Offline Mode navigation (OFFLINE-NET-1)', () => {
+  function tellWorker(worker: WorkerBoot, on: boolean): void {
+    worker.listenerFor('message')({ data: { type: 'OFFLINE', on } } as unknown as Event);
+  }
+
+  it('serves the cached shell without the network while the switch is on', async () => {
+    const { match } = stubCaches({
+      match: async (key) =>
+        String(key).endsWith('settings/index.html')
+          ? new Response('cached settings shell')
+          : undefined,
+    });
+    const fetchMock = vi.fn(async () => new Response('network shell'));
+    vi.stubGlobal('fetch', fetchMock);
+    const worker = await bootWorker();
+    tellWorker(worker, true);
+    const [, respondToNavigation] = worker.routes[0];
+
+    const request = navigateRequest('/settings/');
+    const response = await respondToNavigation({
+      request,
+      url: new URL(`${APP_ORIGIN}/settings/`),
+    });
+
+    await expect(response.text()).resolves.toBe('cached settings shell');
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(match).toHaveBeenCalledWith(`${SCOPE}settings/index.html`, { ignoreSearch: true });
+  });
+
+  it('stays network-first when the switch is off', async () => {
+    stubCaches({ match: async () => new Response('cached settings shell') });
+    const fetchMock = vi.fn(async () => new Response('network shell'));
+    vi.stubGlobal('fetch', fetchMock);
+    const worker = await bootWorker();
+    tellWorker(worker, true);
+    tellWorker(worker, false);
+    const [, respondToNavigation] = worker.routes[0];
+
+    const request = navigateRequest('/settings/');
+    const response = await respondToNavigation({
+      request,
+      url: new URL(`${APP_ORIGIN}/settings/`),
+    });
+
+    await expect(response.text()).resolves.toBe('network shell');
+    expect(fetchMock).toHaveBeenCalledWith(request);
+  });
+
+  it('remembers the switch after the worker restarts', async () => {
+    const stored = new Map<string, Response>();
+    const match = vi.fn(async (key: RequestInfo | URL, query?: { cacheName?: string }) => {
+      if (query?.cacheName) return stored.get(String(key))?.clone();
+      return String(key).endsWith('settings/index.html')
+        ? new Response('cached settings shell')
+        : undefined;
+    });
+    const open = vi.fn(async () => ({
+      put: async (key: RequestInfo | URL, response: Response) => {
+        stored.set(String(key), response.clone());
+      },
+      match: async (key: RequestInfo | URL) => stored.get(String(key))?.clone(),
+    }));
+    vi.stubGlobal('caches', { match, open });
+    const fetchMock = vi.fn(async () => new Response('network shell'));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const first = await bootWorker();
+    tellWorker(first, true);
+    await vi.waitFor(() => expect(stored.size).toBe(1));
+
+    const restarted = await bootWorker();
+    const [, respondToNavigation] = restarted.routes[0];
+    const response = await respondToNavigation({
+      request: navigateRequest('/settings/'),
+      url: new URL(`${APP_ORIGIN}/settings/`),
+    });
+
+    await expect(response.text()).resolves.toBe('cached settings shell');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
 describe('runtime caches — the files kept out of the precache stay usable offline', () => {
   it('matches only same-origin diagnostics chunks for the first route', async () => {
     const worker = await bootWorker();

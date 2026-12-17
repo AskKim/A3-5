@@ -1,4 +1,4 @@
-# Silent Catch Reasons (23 August 2026 audit, continued)
+# Silent Catch Reasons (2026-12-01 audit, continued)
 
 ## PART 1 — FOR HUMANS
 
@@ -8,11 +8,11 @@ re-deriving them from scratch.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Scope:** the backlog `handoff-error-logging` started from — the 2026-12-01 audit found 663 `catch`
-clauses across 120 non-test files, 459 of which handed the failure to nothing and 103 of which no test
-ever executed. This file is that classification made durable, so a later sweep can start from reasons
-instead of re-deriving them, and so a "silent" catch that stays silent is a decision with a written
-justification rather than an omission.
+**Scope:** the backlog `handoff-error-logging` started from — the 2026-12-01 audit (recorded here
+on 2026-12-02) found 663 `catch` clauses across 120 non-test files, 459 of which handed the failure
+to nothing and 103 of which no test ever executed. This file is that classification made durable, so
+a later sweep can start from reasons instead of re-deriving them, and so a "silent" catch that stays
+silent is a decision with a written justification rather than an omission.
 
 **Status:** rows 2–8 of the handoff are complete; the numbers below were measured on the landed tree
 with the scan described in [§1](#1-how-the-number-was-measured).
@@ -26,18 +26,19 @@ when it contains none of: `logDiagnosticEvent`, `recordDiagnostic`, `logDiagnost
 added.
 
 Measured 2026-12-02: **494 silent catches across 92 files**. This is a static scan, not a coverage
-run: it counts shape, not whether a test produces the error. [§4](#4-standing-rule) re-measures the same tree with the
-gate's reporter-aware token list (**472 silent, 231 without a written reason**); treat that as the
-current number and this one as the audit's original pass. It therefore overlaps the audit's 459
-without being identical (different reach, and this handoff added reporters that the audit's regex did
-not know about).
+run: it counts shape, not whether a test produces the error. [§5](#5-the-ratchet-that-holds-this-file-to-its-own-rule)
+re-measured the same tree with the gate's reporter-aware token list (**472 silent, 231 without a
+written reason**); that is the dated re-measurement, not the current count. The current gate reports
+**679 silent catches across 177 files, 3 uncommented in `src/App.tsx`** (baseline measured
+2026-12-05). The original pass therefore overlaps the audit's 459 without being identical (different
+reach, and this handoff added reporters that the audit's regex did not know about).
 
 ## 2. What this handoff made observable
 
 | Slice | Path | Now reports through |
 | --- | --- | --- |
 | Row 2 | crash-rescue snapshot read | `logDiagnosticEvent` + the omission reason in the support bundle |
-| Row 3 | `crashLogger` persistence, pruning and clear | `reportLoggerSelfFailure` → captured `origConsoleError`, re-entrancy guarded |
+| Row 3 | `crashLogStore` persistence, pruning and clear (re-exported by `crashLogger.ts`) | `reportLoggerSelfFailure` → captured `origConsoleError`, re-entrancy guarded |
 | Row 4 | service-worker share intake | `[sw]` log line + `PEDIGREE_SHARE_INTAKE` message to open clients |
 | Row 5 | `reportPersistenceFailure` quota/generic branches, post-outbox safeguard | diagnostics entry + on-screen message; the safeguard is tested to keep the committed write |
 | Row 6 | HerdBoss JSON entry parse | per-entry `onParseError` → "N entries could not be read" warning |
@@ -51,38 +52,39 @@ absent-value returns (`return null` / `false` / `[]`) whose absence *is* the ans
 
 | File | Silent | Why it stays silent |
 | --- | --- | --- |
-| `src/storage/localSyncChannels.ts` | 31 | Sync **reads** now report ([§2](#2-what-this-handoff-made-observable)). The rest are localStorage/IndexedDB meta writes and OAuth-handle cleanup where the next read recreates the value; a failure loses nothing the user typed. |
-| `src/storage/opfsStorage.ts` | 23 | Reads the index names now report. The remainder are index-rewrite and temp-file cleanup arms, plus `getOpfsSubdir` returning "OPFS unavailable", which is a capability answer, not a failure. |
-| `src/storage/crashLogger.ts` | 23 | The storage arms report ([§2](#2-what-this-handoff-made-observable), row 3). The rest are the console interceptor's own re-entrancy plumbing and ring-buffer formatting, which must not log back into the interceptor — reporting from them is the recursion the guard exists to prevent. |
-| `src/storage/capturedIdeasStore.ts` | 22 | The OPFS read reports ([§2](#2-what-this-handoff-made-observable)). Others are per-store quota fallbacks: the save continues to the next store, and only an all-stores failure rejects (tested). |
-| `src/storage/storageProtection.ts` | 19 | Rolling-backup read and delete report. The rest are IDB `db.close()` and connection-untrack arms — clean-up on a path that has already settled its promise. |
+| `src/storage/localSyncChannels.ts` | 7 | Sync **reads** now report ([§2](#2-what-this-handoff-made-observable)). The rest are localStorage/IndexedDB meta writes and OAuth-handle cleanup where the next read recreates the value; a failure loses nothing the user typed. |
+| `src/storage/opfsStorage.ts` | 6 | Reads the index names now report. The remainder are index-rewrite and temp-file cleanup arms, plus `getOpfsSubdir` returning "OPFS unavailable", which is a capability answer, not a failure. |
+| `src/storage/crashLogStore.ts` | 20 | The storage arms report ([§2](#2-what-this-handoff-made-observable), row 3). The rest are the console interceptor's own re-entrancy plumbing and ring-buffer formatting, which must not log back into the interceptor — reporting from them is the recursion the guard exists to prevent. |
+| `src/storage/crashLogger.ts` | 1 | Heartbeat read only: malformed heartbeat is ignored with a written comment. |
+| `src/storage/capturedIdeasStore.ts` | 17 | The OPFS read reports ([§2](#2-what-this-handoff-made-observable)). Others are per-store quota fallbacks: the save continues to the next store, and only an all-stores failure rejects (tested). |
+| `src/storage/storageProtection.ts` | 17 | Rolling-backup read and delete report. The rest are IDB `db.close()` and connection-untrack arms — clean-up on a path that has already settled its promise. |
 | `src/engine/storage/opfsStream.ts` | 19 | Read helpers accept `onReadError` and callers pass a reporter when the file should exist ([§2](#2-what-this-handoff-made-observable)). The remaining catches are `dir.values()` iteration probes, where a handle without a usable name is skipped by design. |
-| `src/engine/storage/browserProbes.ts` | 19 | Capability probes by construction: `null`/`false` is the documented answer for "this API is unavailable". An `@engine` probe must not import a logger. |
-| `src/storage/webSqliteAdapter.ts` | 18 | Comment-only arms on optional SQLite persistence: a failed optional close/cleanup leaves the primary IndexedDB path authoritative (see the adapter's own fallback tests). |
+| `src/engine/storage/browserProbes.ts` | 20 | Capability probes by construction: `null`/`false` is the documented answer for "this API is unavailable". An `@engine` probe must not import a logger. |
+| `src/storage/webSqliteAdapter.ts` | 15 | Comment-only arms on optional SQLite persistence: a failed optional close/cleanup leaves the primary IndexedDB path authoritative (see the adapter's own fallback tests). |
 | `src/storage/vetDocsFolder.ts` | 14 | Optional folder/file enumeration for a legacy docs folder; a missing handle means "no docs folder yet". |
 | `src/storage/deviceCapabilityDetector.ts` | 14 | Capability detection; absence is the measurement. |
-| `src/utils/es2018Shims.ts` | 14 | Polyfill shims: a missing native API is the branch's purpose. |
+| `src/utils/es2018Shims.ts` | 13 | Polyfill shims: a missing native API is the branch's purpose. |
 | `src/storage/cloudAppFolderSync.ts` | 13 | The persisted-state read and write report ([§2 territory](#2-what-this-handoff-made-observable), already logged). The rest are OAuth PKCE/session-storage and `history.replaceState` clean-up; the caller returns a structured `{ handled: false }` or an `error` string. |
 | `src/engine/storage/lifecycleCoordinator.ts` | 12 | Lifecycle event dispatch: a listener that throws must not stop the others, and the coordinator has no logger port (engine layer). |
 | `src/engine/storage/crossTabSync.ts` | 11 | BroadcastChannel/postMessage delivery: a closed peer is not a data loss, and the channel has no logger. |
 | `src/engine/storage/browserStorageAdapters.ts` | 11 | Quota estimate (`{ bytesUsed: 0 }` is explicitly advisory) and `indexedDB` factory probes. The batch path rethrows after rollback. |
-| `src/components/ImportExportHubScreen.tsx` | 11 | UI download/share fallbacks: each catch tries the next export mechanism and the last one surfaces a toast. |
-| `src/storage/sqliteIdbPersistence.ts` | 9 | Optional mirror of the SQLite bytes into IndexedDB; the primary file write already reported. |
-| `src/engine/bridge/platformBridge.ts` | 9 | The three behaviour-changing arms report ([§2](#2-what-this-handoff-made-observable), row 8). The rest are capability checks. |
+| `src/storage/sqliteIdbPersistence.ts` | 6 | Optional mirror of the SQLite bytes into IndexedDB; the primary file write already reported. |
+| `src/engine/bridge/platformBridge.ts` | 10 | The behaviour-changing arms report ([§2](#2-what-this-handoff-made-observable), row 8). The rest are capability checks. |
 | `src/components/HealthReferencePanel.tsx` | 9 | UI-only chart/lookup helpers that render a fallback view. |
-| `src/storage/pwaUpdateManager.ts` | 8 | Update-check/registration probes; a failed check is retried on the next tick. |
-| `src/utils/webFileActions.ts` | 8 | Feature-detected download paths that fall through to a plain anchor. |
+| `src/storage/pwaUpdateManager.ts` | 13 | Update-check/registration probes; a failed check is retried on the next tick. |
+| `src/utils/webFileActions.ts` | 6 | Feature-detected download paths that fall through to a plain anchor. |
 | `src/hooks/workspaceStore/backupReminder.ts` | 7 | Reminder-meta reads where "absent" and "unreadable" both mean "no reminder due"; the read side is re-armed on the next boot. |
-| `src/components/SchedulerGantt.tsx` | 7 | Layout measurement fallbacks. |
-| `src/storage/reminderScheduler.ts` | 6 | The losing arms now report ([§2](#2-what-this-handoff-made-observable), row 8); the rest are presence checks whose false answer means "nothing to do". |
+| `src/components/SchedulerGantt.tsx` | 8 | Layout measurement fallbacks. |
+| `src/storage/reminderScheduler.ts` | 8 | The losing arms now report ([§2](#2-what-this-handoff-made-observable), row 8); the rest are presence checks whose false answer means "nothing to do". |
 | `src/hooks/useWorkspaceStore.ts` | 6 | Comment-only arms around best-effort side effects (route memory, timers); the persistence reporter is now fully tested. |
-| `src/components/DevelopmentScreen.tsx` | 6 | Debug-screen copy/export helpers with a visible failure state. |
+| `src/components/DevelopmentScreen.tsx` | 5 | Debug-screen copy/export helpers with a visible failure state. |
 | `src/storage/weatherForecast.ts` | 5 | Cache-only reads and writes; the forecast is fetched again, and the fetch arm returns a structured error. |
 | `src/utils/canvasUtils.ts` | 5 | Canvas dimension probing with a documented fallback constant. |
-| `src/engine/codecs/archiveAndCsvUtils.ts` | 5 | Malformed-input parsing returns "no rows" and the importers above it report per-entry failures (row 6). |
+| `src/engine/codecs/archiveAndCsvUtils.ts` | 4 | Malformed-input parsing returns "no rows" and the importers above it report per-entry failures (row 6). |
 | `src/hooks/useLastRouteMemory.ts` | 5 | Route memory only: a lost value reopens the default screen. |
-| `src/components/WipedStorageRecoveryModal.tsx`, `DiagnosticsAndSupportPanel.tsx` | 10 | Diagnostics UI reading its own optional snapshots; each renders an explicit empty state. |
-| `src/sw.ts` | 4 | The share-intake catch reports ([§2](#2-what-this-handoff-made-observable), row 4); the rest are `clients.matchAll`/notification probes in the worker. |
+| `src/components/WipedStorageRecoveryModal.tsx` | 5 | Recovery-dialog actions surface failures through `setErrorMsg`; each catch carries a written comment. |
+| `src/components/diagnostics/DiagnosticsCacheRecoveryCard.tsx` | 2 | Diagnostics cache-recovery controls show failures in the card's feedback line; each catch carries a written comment. |
+| `src/sw.ts` | 6 | The share-intake catch reports ([§2](#2-what-this-handoff-made-observable), row 4); the rest are `clients.matchAll`/notification probes in the worker. |
 
 Everything below the top of that list (the long tail across the remaining files) falls into the same
 four classes: capability probe, cache read/write, best-effort cleanup, or absence-is-the-answer — and
@@ -113,8 +115,12 @@ whether a gate fails, a render is stale or a claim is live can swallow an error 
   reviewed diff; a lowered count prints a reminder to record the shrink.
 
 Measured on 2026-12-02 (landed tree, after `verify:coverage` on the same tip): **472 silent catches,
-231 of them with no written reason across 75 files**; widening the scan to `scripts/` measures **527
-silent catches, 281 of them without a reason across 95 files**, and that wider figure is the recorded
-baseline. That supersedes the [§1 figures](#1-how-the-number-was-measured) — those were
+231 of them with no written reason across 75 files**; widening the scan to `scripts/` measured **527
+silent catches, 281 of them without a reason across 95 files**, and that wider figure was the
+recorded baseline then. That supersedes the [§1 figures](#1-how-the-number-was-measured) — those were
 measured before the reporter-aware scan and before this gate existed, so they count shape the way the
 older token list did.
+
+`scripts/silent-catch-baseline.json` now says `"measuredOn": "2026-12-05"` and records only
+`src/App.tsx: 3`; `npm run verify:silent-catches` now reports **679 silent catches across 177 files,
+3 uncommented in `src/App.tsx`**.
