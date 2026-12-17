@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # State — automatic `failed-*` branch cleanup (2026-12-16)
 
-**Last-Edited Timestamp:** 2026-12-16
+**Last-Edited Timestamp:** 2026-12-17
 
 ## PART 1 — FOR HUMANS
 
@@ -35,13 +35,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   GitHub issue labelled `failed-branch-cleanup` (marker `<!-- failed-branch-cleanup -->`) instead of
   opening a new issue each run. A dry run reports only and changes no branch or issue.
 - **Existing pile.** On the first real dispatch (`workflow_dispatch`, `dry_run=false`,
-  `min_age_hours=0`, workflow run `49867469995`, 2026-12-16T18:06:46Z) the cleanup workflow deleted
+  `min_age_hours=0`, workflow run `49867469995`, 2026-12-16T18:06:15Z) the cleanup workflow deleted
   294 merged `failed-*` branches and kept 72 unmerged ones, listed on issue #44. The two named
   branches remained. Nothing was deleted by hand. The six merge-only branches from the findings
   page stayed because the old rule kept every non-ancestor; after the refinement all six were
   checked again: each still existed, none was an ancestor of `origin/main`, and each had zero `+`
-  lines in `git cherry`, so all their changes were already on `main`. The updated workflow deletes
-  them on its next real run.
+  lines in `git cherry`, so all their changes were already on `main`. The updated workflow deleted
+  them on a later real run.
 - **Files touched.** `scripts/cleanup-failed-branches.ts`,
   `src/domain/__tests__/cleanupFailedBranches.test.ts`,
   `.github/workflows/cleanup-failed-branches.yml`, `.github/workflows/nightly-upkeep.yml` (comment
@@ -51,12 +51,19 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `docs/agent/team/LANDED.md`, `docs/agent/findings/QUARANTINE_BRANCH_PILE_2026-12-16.md`,
   `docs/agent/state/quarantine-branch-pile-2026-12-16.md`,
   `docs/agent/state/landing-idle-docs.md`, this page, `docs/README.md`, `docs/agent/README.md`,
-  `docs/WORKFLOW_DEPLOYMENT.md`, `.github/README.md`, `.github/WORKFLOWS_GUIDE.md` and the `bo` wire
-  entry. No prompt, scorecard, deploy file, budget, ceiling, keep-off list, `AskKim/Pedigree` path or
-  four working folder was touched.
-- **Next exact step.** Merge fresh `origin/main` before queueing and land through the Merge Train on
-  a green main. Then dispatch the cleanup workflow with `dry_run=false` so the workflow deletes the
-  six merge-only branches; no branch is deleted by hand.
+  `docs/WORKFLOW_DEPLOYMENT.md`, `.github/README.md`, `.github/WORKFLOWS_GUIDE.md`,
+  `KNOWLEDGE_BASE.md` and `src/app/adminWorkflows.ts` (both regenerated), and the `bo` wire entry
+  with the rebuilt `docs/agent/team/wire/INDEX.md`. No prompt, scorecard, deploy file, budget,
+  ceiling, keep-off list, `AskKim/Pedigree` path or four working folder was touched.
+- **Landing and pile after landing.** The work landed through the Merge Train at `306fea05a`
+  (2026-12-16 19:06:51Z, queue `queue-1797447978791-54aa5b6`), which merges `8b1c90093` and this
+  page into `origin/main`; branch `freebuff/7fd5b3f8083411404cfe1ee0` is gone. Later cleanup runs
+  (dispatch `49880927852` at 19:10:02Z on `306fea05a`, then the scheduled runs on 2026-12-17)
+  deleted the six merge-only branches from the findings page. Both named branches remain on
+  `origin` and are still hard-kept. At 2026-12-17 22:53Z `origin` had 158 `failed-*` heads;
+  issue #44's latest report (2026-12-17T22:10:52Z) showed 3 deleted, 80 kept unmerged and 74 kept
+  for another reason. The three needs-a-call branches named on 2026-12-17 still wait on a person;
+  no branch was deleted by hand.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -77,8 +84,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   dispatch (manual `dry_run` default `true`), with `contents: write` and `issues: write`.
 - Reporting: `GITHUB_STEP_SUMMARY` plus one rolling issue `failed-branch-cleanup` with marker
   `<!-- failed-branch-cleanup -->`, edited in place when open.
-- Added tests `src/domain/__tests__/cleanupFailedBranches.test.ts` against temporary bare `origin`
-  repos: merged deleted, patch-equivalent/merge-only whose changes are all on main deleted,
+- Added 9 tests `src/domain/__tests__/cleanupFailedBranches.test.ts` against temporary bare
+  `origin` repos: merged deleted, a merge-only branch whose changes are all on main deleted,
   merge-only with an unlanded line kept, unmerged kept and listed, unique patch kept, two named
   branches kept even when merged, dry run deletes nothing, grace period keeps, unreadable remote
   keeps all, other prefixes untouched.
@@ -91,8 +98,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Added one `bo` wire entry and this state page with README rows.
 
 **Not done.** No branch was deleted, renamed or pruned by hand. The existing pile was cleaned only
-by the repository cleanup workflow (run `49867469995`). No prompt, scorecard, deploy file, budget,
-ceiling, keep-off list, `AskKim/Pedigree` file or the four working folders changed.
+by the repository cleanup workflow (starting with run `49867469995`, then later dispatch and
+scheduled runs). No prompt, scorecard, deploy file, budget, ceiling, keep-off list,
+`AskKim/Pedigree` file or the four working folders changed.
 
 **Checks.** Required checks on this branch tree: see the `bo` wire entry and the landing line for
 each result.
