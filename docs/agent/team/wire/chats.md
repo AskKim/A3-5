@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 15:58 CST — chats (chat: cf601bd)
+
+- Did: F14 of workorder-test-signals-and-fixtures on branch wo/f14-external-importer-parse-signal from fresh origin/main e18cb4ad2: ExternalImporterPanel keeps no store and writes no workspace row; its parse effect calls the app port parseExternalImportOffThread and writes the resolved PlatformImportPreview with setArchivePreview(parsed) (or previewParseError on rejection). The five parse tests in externalImporterPanel.render.test.tsx now wait on the parse port's recorded call and its settled preview promise (waitForParseSettled, or waitForParseFailed for the rejection) before reading the rendered counts, merge button or alert, keeping every screen assertion (test commit 220ab92a9). Removing the port call failed all five at the parse-port wait with assertion errors (expected 0 to be greater than 0), not timeouts, the two tests that do not parse passed, and restored passed 7 of 7 in 1.69 s with the default 1 s timeout and none raised.
+- Ref: Row F14 marked [DONE] and rewritten to the real signal; claim cf601bd released; branch wo/f14-external-importer-parse-signal lands through the Merge Train.
+- Do not repeat: No store or workspace row exists in this panel; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: cf601bd
+
 ### 2026-12-17 15:41 CST — chats (chat: c097d89)
 
 - Did: F13 of workorder-test-signals-and-fixtures on branch freebuff/097d8934fb3f33eb6ffa77e3 from fresh origin/main 29ca2c79a: ExternalImporterPanel keeps no store and writes no workspace row; its parse effect calls the app port parseExternalImportOffThread and writes the resolved PlatformImportPreview with setArchivePreview(parsed). The 22 text-wait tests now wait on the parse port's recorded call and settled preview promise before reading the rendered counts or controls, keeping every screen assertion (test commit ecf716a9a). Removing the port call failed all 22 at the parse-port wait with assertion errors (plus the unchanged same-named staging test at its parse-call-arguments wait); removing setArchivePreview(parsed) failed all 22 at screen assertions; restored passed 32 of 32 with the default 1 s timeout and none raised.
