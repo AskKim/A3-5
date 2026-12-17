@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 10:55 CST — chats (chat: freebuff/24db9b3ea414a71948ef85)
+
+- Did: Built Admin -> Installer builds: the newest successful Android APK and Windows installer runs on main from the public GitHub API for AskKim/A3-5, with plain Fresh/Stale reasons (main moved, artifact expired or missing), a newer in-progress line, exact run Artifacts and workflow links, 31 focused tests, and a 390/1280 browser look; verify:gates, build, chunks, hidden-omission and bundle-budget PASS.
+- Ref: Branch freebuff/24db9b3ea414a71948ef85: src/app/installerBuilds.ts, src/components/AdminInstallerBuildsPage.tsx, AdminScreen card, tests, and docs/agent/state/admin-installer-builds-2026-12-17.md.
+- Do not repeat: No token is stored and no workflow, budget, ceiling or live repo was touched; artifact downloads still need a GitHub sign-in, so the page links to the run's Artifacts section and the workflow page.
+- Chat: freebuff/24db9b3ea414a71948ef85
+
 ### 2026-12-17 09:43 CST — chats (chat: ask-per-assistant-2026-12-17)
 
 - Did: Asked Bea and Casey by ask line to move their own per-assistant memory and task content from AskKim/staging todo/bea.md and todo/casey.md into AskKim/buffy agent/per-assistant/<name>/memory.md and tasks.md, keeping existing entries and the folder README layout, and to leave a pointer in their staging todo file like Bo did.
