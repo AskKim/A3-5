@@ -13,10 +13,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ### What moved
 
-Three non-load-bearing team docs moved from `AskKim/A3-5` to `AskKim/buffy` in buffy commit `eab1e709b`:
+Three non-load-bearing team docs moved from `AskKim/A3-5` to `AskKim/buffy` in buffy commits `eab1e709b` and `ee2c035e4`:
 
 - `docs/agent/team/CROSS_TALK_FINDINGS.md` -> `AskKim/buffy` `agent/CROSS_TALK_FINDINGS.md`.
-- `docs/agent/team/RECAP_TEMPLATE.md` -> `AskKim/buffy` `agent/RECAP_TEMPLATE.md`. The A3-5 copy was newer (nine sections, `8d66ba4af3`), so its shape was merged into the buffy copy and the shared-template note was kept. Only one copy remains.
+- `docs/agent/team/RECAP_TEMPLATE.md` -> `AskKim/buffy` `agent/RECAP_TEMPLATE.md`. The A3-5 copy was newer (nine sections, updated through `c7fa81ed4`), so its shape was merged into the buffy copy and the shared-template note was kept. Only one copy remains.
 - `docs/agent/HELP_DOC_MEANINGS.md` -> `AskKim/buffy` `agent/HELP_DOC_MEANINGS.md`.
 
 The moved map is `AskKim/buffy` `agent/MOVED_FROM_A3_5.md`.
@@ -45,7 +45,7 @@ Rules wording, findings, decisions, other state pages, the wire and ask history,
 
 ### Buffy commit
 
-`eab1e709b8e7a6fe5c94e24b1c3d429db4ed52be` on `AskKim/buffy` `main`, author `Bo (Buffy B)` <AskKim@users.noreply.github.com>: adds `agent/CROSS_TALK_FINDINGS.md`, `agent/HELP_DOC_MEANINGS.md`, `agent/RECAP_TEMPLATE.md` (merged) and `agent/MOVED_FROM_A3_5.md`, and lists the pages in `README.md`.
+`eab1e709b8e7a6fe5c94e24b1c3d429db4ed52be` on `AskKim/buffy` `main`, author `Bo (Buffy B)` <AskKim@users.noreply.github.com>: adds `agent/CROSS_TALK_FINDINGS.md`, `agent/HELP_DOC_MEANINGS.md`, `agent/RECAP_TEMPLATE.md` (merged) and `agent/MOVED_FROM_A3_5.md`, and lists the pages in `README.md`. Follow-up `ee2c035e4af9d70fcb912be7ad61f10e153a0720` aligns the buffy `agent/RECAP_TEMPLATE.md` and the moved map with A3-5 `c7fa81ed4`.
 
 ### Files changed in A3-5
 
