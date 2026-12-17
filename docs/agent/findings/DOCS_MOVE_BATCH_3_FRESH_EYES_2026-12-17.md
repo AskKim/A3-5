@@ -18,6 +18,15 @@ page was not edited; no code or copy changed. The source names no Markdown links
 
 **Result: 1 break.**
 
+**Fix status (2026-12-17, commit `9b93cc187`).** The one break is fixed in
+[`docs/agent/state/docs-move-batch-3-2026-12-17.md`](../state/docs-move-batch-3-2026-12-17.md)
+in `9b93cc187` after re-checking it on fresh `origin/main` `5a4738731`; it was not moot, and the
+source page is the only file changed by the fix. The read below is kept as written.
+
+| Break | Status | What changed in the source page |
+| --- | --- | --- |
+| 1 — omitted rewired findings page (52-62, 78) | Fixed in `9b93cc187` | Adds `docs/agent/findings/FRIEND_READY_FLOOR_FRESH_EYES_2026-12-17.md` to Pointers rewired, so the Files changed summary "updated the pointer files listed in Part 1" now covers it. |
+
 | Lines | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
 | 52-62, 78 | The Pointers rewired list names 19 files: both READMEs, eight rules pages, `WALK_FINDINGS.md`, five state pages, `scripts/README.md`, and the two wire files. Files changed in A3-5 says "updated the pointer files listed in Part 1." | Commit `a2fe26cb8` modifies **20** existing files, not 19. The extra file is `docs/agent/findings/FRIEND_READY_FLOOR_FRESH_EYES_2026-12-17.md`: its line 24 changed the archive link text from `../../archive/...` to `AskKim/buffy` `archive/agent/KEEPER_WALK_2026-12-13.md` and `archive/agent/WALK_FIRST_TIME_KEEPER.md`. It is missing from both the Pointers rewired list and the Files changed summary. | Add `docs/agent/findings/FRIEND_READY_FLOOR_FRESH_EYES_2026-12-17.md` to Pointers rewired, or say in Files changed that this findings page was also rewired. |
