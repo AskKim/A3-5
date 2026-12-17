@@ -31,6 +31,30 @@ only.
 | 50-60 | First commit carries `package.json` from the draft and `ci.yml` runs `npm ci`; no `package-lock.json` or engine devDependencies are listed. | `src/engine/package.framework.json` has no `scripts` and no `devDependencies`; its only runtime dependency is `fflate` and the other entries are optional peers. C2 (`handoff-v4-boot-lock-shims-and-cutover.yaml:6`) verifies `npm ci && npx tsc --noEmit`, and the page's CI runs `npm ci`; `npm ci` needs a committed lockfile and `npx tsc` / `npx vitest` need pinned tooling. `package-lock.json` exists in the app repo but is not in the page's first-commit list. | "Add the pinned `typescript` and `vitest` devDependencies to the engine manifest, generate `package-lock.json`, and carry it in the first commit so `npm ci`, `npx tsc --noEmit` and `npx vitest run` resolve." |
 | 72, 75-80 | After C4: `FRAMEWORK_ROOT=packages/engine/ npm run verify:extraction`; "You want the line `[verify:extraction] PASS — isolated … compiled with zero domain/app/storage files`." If it fails, "the first line of the failure names the file it could not find — usually a path that still says `src/engine` where it should say `packages/engine/src/engine`." | `scripts/lib/framework-paths.ts:26-33` makes the trees `packages/engine/src/engine`, `packages/engine/src/features` and `packages/engine/src/utils` when `FRAMEWORK_ROOT=packages/engine/` is set. `scripts/rehearse-engine-extraction.ts:42-53` exits before compiling unless every tree is a prefix in `tsconfig.engine.json`'s `include`; `tsconfig.engine.json:6-12` lists only `src/...` entries. Live probe on `fb42f7be5`: exit 1 with `[verify:extraction] FAIL — tsconfig.engine.json does not include packages/engine/src/engine, so the rehearsal would copy it and never compile it.` The C4 row's changed-file header (`handoff-v4-boot-lock-shims-and-cutover.yaml:8`) does not include `tsconfig.engine.json`. The normal (no `FRAMEWORK_ROOT`) command exits 0 and prints `[verify:extraction] PASS — isolated src/engine + src/features + src/utils compiled with zero domain/app/storage files, and its 52 test file(s) / 697 test(s) passed with no Pedigree layer present.` | "After C4 lands, make `tsconfig.engine.json` include the moved `packages/engine/src/engine`, `packages/engine/src/features` and `packages/engine/src/utils` trees (or teach the rehearsal to map the moved includes) before running `FRAMEWORK_ROOT=packages/engine/ npm run verify:extraction`. Its first failure line is an include error, not a missing file. A green line is `[verify:extraction] PASS — isolated … compiled with zero domain/app/storage files, and its N test file(s) / M test(s) passed with no Pedigree layer present.`" |
 
+### Fix status — 2026-12-17
+
+All 11 breaks were still present on fresh `origin/main` `14462f2a3` when the fix started; none was
+moot. Plan rows P1/P3/C2/C4/C5, the spec, draft manifest, rehearsal script and tsconfig were unchanged
+on that fresh tip right before editing; the owner register shifted to lines 1028-1043 because later
+owner rows were added. The source page was fixed in commit `664bef4fd`
+(`664bef4fdcaf00b8eb5c572c1cc46be93522f693`); it is now 106 lines (79 non-blank), 6,393 B, blob
+`b788c4fae5792ad863d924a2d26657d159c1fdea`. No app code, copy, gate, plan YAML, owner register or other
+rules page was changed.
+
+| Break | Lines in the read | Status | Evidence |
+| --- | --- | --- | --- |
+| 1 | 4, 28 | Fixed | Title is `Create your paired repositories (owner steps)`. The Name cell gives `<name>-engine` + `<name>-starter` placeholders with a shared prefix, neither `pedigree` nor `framework`, owner's choice recorded in the cutover plan before C2/C5; no name was chosen. Intro and creation line now use two repositories. |
+| 2 | 28 | Fixed | Page separates package name from repo names: draft `src/engine/package.framework.json` carries `@askkim/pedigree-engine`, and `scripts/verify-framework-manifest.ts` fails on any other name. It does not pick a new package name; an npm `@askkim/...` release stays deferred and is the owner's choice. |
+| 3 | 9-10, 17-18 | Fixed | Page says repo creation unblocks C2 → C4 and, once P3 lands here, J3; P3 supplies the standalone config needed by the first push. Fresh check: P3 line 7 `[TODO]`, P1 line 5, C2 line 6 and J3 line 12 confirmed. |
+| 4 | 34 | Fixed | Page says create both empty repositories now with the chosen paired names and record both URLs in the cutover plan; C2 and C5 populate them later, with the same visibility and template choices. Fresh register row 1028-1043 asks for both; C5 line 9 is the later population row. |
+| 5 | 39-41 | Fixed | Page requires a pull request and zero required approvals (GitHub does not let authors approve their own pull requests), plus ticking *Do not allow force pushes*. |
+| 6 | 44-45 | Fixed | Page leaves Pages off for now; C5 scaffolds the starter; X7 adds a Pages workflow and ships the Pages site in each repo after M5, and the owner enables Pages with source GitHub Actions on both. Fresh X7 line 18 and owner row line 11 confirmed. |
+| 7 | 52-53 | Fixed | Package bullet keeps `./src/engine/*`, `./src/features/*` and `./src/utils/*` targets because the copied trees keep their `src/` layout. Fresh draft lines 22-49 and C2 line 6 confirmed. |
+| 8 | 54 | Fixed | Page lists `LICENSE` (AGPL-3.0-or-later), `LICENSE-APACHE`, `NOTICE`, `CONTRIBUTING.md`, `DCO` and `THIRD_PARTY_NOTICES.md`, copied from this repo by C2; all six exist and fresh C2 line 6 lists the same six. |
+| 9 | 58-59 | Fixed | Page uses `vitest.config.ts` (copied from P3's `vitest.engine.config.ts`) and a `ci.yml` that runs `npm ci` and `npx vitest run --config vitest.config.ts`. Fresh P3 line 7 `[TODO]`, C2 line 6 and C4 line 8 confirmed. |
+| 10 | 50-60 | Fixed | First-commit list adds `package-lock.json` after pinned `typescript` and `vitest` devDependencies so `npm ci`, `npx tsc --noEmit` and `npx vitest run` resolve. Fresh draft still has no scripts or devDependencies; C2 line 6 still verifies `npm ci && npx tsc --noEmit`. |
+| 11 | 72, 75-80 | Fixed | Section 5 adds the C4 requirement that `tsconfig.engine.json` include the moved `packages/engine/src/engine`, `packages/engine/src/features` and `packages/engine/src/utils` trees (or teach the rehearsal to map the moved includes). PASS quote includes `N` test file(s) / `M` test(s); failure text says an include error, not a missing file. Fresh probe on `14462f2a3`: normal run exit 0, PASS 52 test files / 697 tests; `FRAMEWORK_ROOT=packages/engine/` exit 1 with the same include failure; guard at `scripts/rehearse-engine-extraction.ts:49-55`; `tsconfig.engine.json` still lists only `src/...`; C4 line 8 omits `tsconfig.engine.json`. |
+
 ### What matched
 
 - Shape and history: SPDX lines 1-2, title, PART 1 and PART 2 are present, 90 lines (65 non-blank),
@@ -60,20 +84,23 @@ only.
 
 ### Notes (not counted as breaks)
 
-- The current PASS line also reports `52 test file(s) / 697 test(s)` and the rehearsal runs both
-  `tsc -p tsconfig.engine.json --noEmit` and the framework Vitest suite; saying only "builds the
-  framework" is incomplete, though the quoted prefix is exact.
+- On fresh `origin/main` `14462f2a3` the current PASS line still reports `52 test file(s) / 697 test(s)`,
+  and the rehearsal runs both `tsc -p tsconfig.engine.json --noEmit` and the framework Vitest suite.
+  The fixed page now includes the test half with `N` test file(s) / `M` test(s) placeholders.
 - `src/engine/package.framework.json` also exports `./react/lazyRoute` (targeting
   `src/utils/lazyRoute.tsx`), `./react/useSpeciesReset` and `./react/useActionNotice`, while C2
   says DO NOT copy `lazyRoute.tsx` and lists four React hooks (`useKeyboardInset`,
   `useAccessibleDialog`, `useAsyncSubmitLock`, `useVirtualWindow`). The page defers to C2, so this
   is a tree inconsistency rather than a page break, but C2 should be reconciled before the first
-  push or the exports map will point at missing files.
-- `src/domain/humanAttentionRegister.ts:1007-1022` still uses the old `engine`/`starter` names while
-  `V4_CONCEPT_01` and the post-extraction owner row require paired owner-chosen names. The page's
-  hard-coded `engine` name matches the register but not the newer owner decision.
-- P3 is still `[TODO]` and the standalone config file does not exist yet; the page describes the
-  first push as carrying it, so P3 must land before that push.
+  push or the exports map will point at missing files. Re-checked on fresh `origin/main` `14462f2a3`:
+  the draft still exports those three entries and C2 still says DO NOT copy `lazyRoute.tsx` and lists
+  the same four hooks.
+- `src/domain/humanAttentionRegister.ts:1028-1043` (1007-1022 at the read basis; shifted by later
+  owner rows) still uses the old `engine`/`starter` names while `V4_CONCEPT_01` and the post-extraction
+  owner row require paired owner-chosen names. The fixed page uses paired placeholders and leaves the
+  names to the owner; the register and plan YAML were not edited in this docs-only fix.
+- P3 is still `[TODO]` on fresh `origin/main` `14462f2a3` and the standalone config file does not
+  exist yet; the fixed page states that P3 supplies the config needed by the first push.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
