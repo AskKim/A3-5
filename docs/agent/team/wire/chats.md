@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Run 49982338767 job 154066140825 on ce58a285e; focused tests 11/11, npx tsc --noEmit, and full npm run verify:gates green; landing through the Merge Train.
 - Do not repeat: Do not rerun the Windows workflow here; after landing rerun Build Windows Installer on the new main tip. Deploy run 49982255876 job 154066030206 failed separately at verify:chunks on the dev preview build (base /A3-5/), where boot closure is 1218 KiB over the 1217 KiB budget.
 - Chat: freebuff/bd4432cd15521adc86b4cb41
+### 2026-12-16 23:28 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
+
+- Did: Idle-work Tier B fix of job 6 finding R2-1 (docs/agent/findings/ADD_ANIMAL_TAB_ORDER_2026-12-15.md) on branch freebuff/0235c0d7f343d1fc039b9708 from fresh origin/main c62346436: AnimalEditorModal now passes its existing nameInputRef as initialFocusRef to useAccessibleDialog, so the Add Rabbit Record dialog opens with focus on Animal Name * instead of the Close modal X button; red-first test opens the add form with focus on Animal Name, not Close modal in src/components/__tests__/animalEditor.render.test.tsx failed on the unmodified tree (1 failed / 7 passed, active element was the header X) and passes after (8 passed; 4 focused editor files 67 passed); dev-preview look at 390x844 and 1280x900 showed the focus ring on Animal Name * and keyboard typing entering Focus Check / Focus Check 1280 with 0 console errors, two screenshots under docs/agent/state/add-animal-focus-2026-12-17/; state page docs/agent/state/add-animal-focus-2026-12-17.md, R2-1 answer note and docs/README row added; no other wording, control, gate, ceiling or budget changed.
+- Ref: Checks: tsc --noEmit exit 0; verify:gates PASS; audit:docs -- --check PASS 0 findings; build PASS; verify:chunks PASS; verify:hidden-omission PASS. Next open job 6 defects are the Breed list 57-option Tab order and R3-1 keyboard-behind-footer.
+- Do not repeat: Nothing from Kim; verify:coverage stays CI-owned for this routine change; no prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree file changed.
+- Chat: freebuff/0235c0d7f343d1fc039b9708
 
 ### 2026-12-16 23:01 CST — chats (chat: freebuff/de5c6eb6f460b4d6f3856b5c)
 

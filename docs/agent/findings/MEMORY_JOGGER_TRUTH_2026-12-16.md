@@ -10,7 +10,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Read this on its own, in one line.** Every line of `docs/agent/MEMORY_JOGGER.md` was checked against
 fresh `origin/main` `dffb6a12c`: most of it is right, three lines cite a page that does not carry the
 rule, one line holds two bullets joined together, and seven read-first pages named by the jogger's own
-cited pages are missing from it. The jogger was not edited in this job.
+cited pages are missing from it. The jogger was not edited in this truth-check job; the fixes landed
+later, in commit `697a34fd` (see **Fixes applied** at the end).
 
 **What changed before this check.** Commit `ad7dfd8bb` (merged `418985246`) added Kim's 2026-12-16
 22:18 recall lines to the jogger: the off-hours detail, the browser line, the "check first" line, the
@@ -54,11 +55,11 @@ code, test, copy, gate, decision row or verdict changed.
 | L20 — do not send a chat without checking first whether the repo, the tools or your own notes already answer it; `WORKING_TOGETHER.md` | `WORKING_TOGETHER.md:13-15` rule 1 ("A read is your own job... Never send a read to a work chat") and rules 2-3 cover it; the exact sentence is not verbatim on the page. | Right (wording note) |
 | L21 — the free-model daily limit can stop several chats at once; the error names the reset time, and on 2026-12-16 it reset about 08:45 Central | Written with an explicit date ("on 2026-12-16"), so it is dated, not a current fact; no cited page on this line. Source recorded in `docs/agent/team/LANDED.md:26` and `docs/agent/state/shared-page-gaps-2026-12-16.md`. | Dated — fine |
 | L22 — an artifact is scratch paper; it retires once its facts are in the repo; `MEMORY_AND_JUDGEMENT.md` | `docs/agent/rules/MEMORY_AND_JUDGEMENT.md:12` says a chat's memory dies with the chat, scratch files die with the session, and what survives is what someone wrote into the repo; `:34` drops anything that only mattered in one conversation. The word "retires" is not on the page, the substance holds. | Right (wording note) |
-| L23 — the wire and the Dev chat box artifact are read on a timer, a couple of times a day; the wire is a mailbox, not a doorbell; `CHANNEL.md` | `docs/agent/team/CHANNEL.md:51` has "The wire is a mailbox, not a doorbell." and `:60-62` states a 20-minute scheduled wake per assistant. The page does not say the wire or the Dev chat box is read "on a timer, a couple of times a day", and names no twice-daily cadence. `OFF_HOURS.md` describes the box but no cadence either. | Mismatch — first clause not on cited page |
+| L23 — the wire and the Dev chat box artifact are read on a timer, a couple of times a day; the wire is a mailbox, not a doorbell; `CHANNEL.md` | `docs/agent/team/CHANNEL.md:51` has "The wire is a mailbox, not a doorbell." and `:60-62` states a 20-minute scheduled wake per assistant. The page does not say the wire or the Dev chat box is read "on a timer, a couple of times a day", and names no twice-daily cadence. `OFF_HOURS.md` describes the box but no cadence either. | Mismatch — first clause not on cited page; fixed `697a34fd` (`CHANNEL.md` line added) |
 | L24 — the repo is the record; a chat can be lost; `MEMORY_AND_JUDGEMENT.md` | `MEMORY_AND_JUDGEMENT.md:12` says a chat's memory dies with the chat and what survives is what was written into the repo. | Right |
 | L25 — the landing path is `npm run land`; the Merge button does not work; `LANDING.md` | `docs/agent/rules/LANDING.md:9-11,77` says `npm run land`, no direct push to `main`, no pull request or review. The exact sentence "The GitHub Merge button does not work here" is at `docs/agent/team/README.md:36`, not in `LANDING.md`. | Right (wording note) |
-| L26 — Kim does not do landings; she gets the tip; `LANDED.md` | `docs/agent/team/LANDED.md` exists and records landings, but neither it nor any other file under `docs/`, `prompts/`, `AGENTS.md` or `README.md` states this sentence (repo-wide `grep` returned only the jogger itself). The cited page does not carry it. | Mismatch — not on cited page or in tree |
-| L27 — a guess is allowed if it is declared; `prompts/master_system_prompt.md` | `prompts/master_system_prompt.md` has no such sentence; its uncertainty rule is `:36` "Flag Uncertainty" (`// UNVERIFIED: [reason]`). The rule is at `docs/agent/team/DECISIONS.md:91`: "Guessing is allowed if it is declared, and any guess can be walked back with no blame." | Mismatch — wrong cited page |
+| L26 — Kim does not do landings; she gets the tip; `LANDED.md` | `docs/agent/team/LANDED.md` exists and records landings, but neither it nor any other file under `docs/`, `prompts/`, `AGENTS.md` or `README.md` states this sentence (repo-wide `grep` returned only the jogger itself). The cited page does not carry it. | Mismatch — not on cited page or in tree; skipped `697a34fd` (line left, recorded here) |
+| L27 — a guess is allowed if it is declared; `prompts/master_system_prompt.md` | `prompts/master_system_prompt.md` has no such sentence; its uncertainty rule is `:36` "Flag Uncertainty" (`// UNVERIFIED: [reason]`). The rule is at `docs/agent/team/DECISIONS.md:91`: "Guessing is allowed if it is declared, and any guess can be walked back with no blame." | Mismatch — wrong cited page; fixed `697a34fd` (citation now `DECISIONS.md`) |
 | L28 — a fix names its defect and its failing check; `DECISIONS.md` | `docs/agent/team/DECISIONS.md:89`: "A fix names its defect and the failing check." | Right |
 | L29 — briefs vary the shape of work they ask for; never every brief a findings page; `ASSISTANT_ROUND.md` | `docs/agent/rules/ASSISTANT_ROUND.md:16-18` ("Briefs must not all ask for the same shape of work. For example, do not send every brief as a request for a findings page."). | Right |
 | L30 — never claim a step was verified unless a deterministic check did it; `DECISIONS.md` | `DECISIONS.md:89`: "Never write \"independently verified\" unless a deterministic check did it." The jogger restates it a little more broadly; substance matches. Also quoted in `WORKING_TOGETHER.md:53-54`. | Right (wording note) |
@@ -71,22 +72,22 @@ code, test, copy, gate, decision row or verdict changed.
 | L37 — a doc that seems missing may be in `AskKim/buffy`, the repo for living docs and ideas; `MISC_BRIDGE.md` | `MISC_BRIDGE.md:18-19,71,89,135` names `AskKim/buffy` as the public home for living, non-load-bearing docs and ideas. The "seems missing" phrasing is Kim's summary, not a sentence on the page. | Right (wording note) |
 | L38 — scratch to-do pads live in `AskKim/Misc` `todo/<assistant>.md` (`bea`, `bo`, `casey`); working memory only, not the record | `MISC_BRIDGE.md:30,93` (`todo/<assistant>.md`, one per assistant `bea`, `bo`, `casey`, working memory only) and `START_AS_A_NEW_ASSISTANT.md:68-70`. No cited path on the line; the rule is on both pages. | Right |
 | L39a — recovery logs: one set per assistant in `AskKim/Misc` at `logs/<your name>/` (`bo`, `bea`, `casey`), up to four weekly files, append-only; recovery-only, never read on a poll; open the newest only when a fact seems missing or stayed in chat; logs are not the record of truth, the repos are | `MISC_BRIDGE.md:32-36,95-98` (`logs/<assistant>/<YYYY-Www>.md`, `bea/`, `bo/`, `casey/`, up to four kept, append-only, recovery-only, never read on a poll); `CHANNEL.md:142-147` says the same and links `logs/README.md`; `START_AS_A_NEW_ASSISTANT.md:64-67`. The jogger writes `logs/<your name>/` where the pages write `logs/<assistant>/<YYYY-Www>.md`; substance is right. | Right |
-| L39b — the hour marker (Bea, 2026-12-16 08:10): start a first-in-a-new-Central-hour reply with a short marker such as `8am`; skip it when the chat is not moving; `START_AS_A_NEW_ASSISTANT.md` | `docs/agent/rules/START_AS_A_NEW_ASSISTANT.md:95` holds the quote word for word. **Line defect:** this bullet and the recovery-logs bullet are on the same line 39 with no newline or space ("repos are.- The hour marker"), so the jogger prints two rules joined. | Right rule; Mismatch line shape |
+| L39b — the hour marker (Bea, 2026-12-16 08:10): start a first-in-a-new-Central-hour reply with a short marker such as `8am`; skip it when the chat is not moving; `START_AS_A_NEW_ASSISTANT.md` | `docs/agent/rules/START_AS_A_NEW_ASSISTANT.md:95` holds the quote word for word. **Line defect:** this bullet and the recovery-logs bullet are on the same line 39 with no newline or space ("repos are.- The hour marker"), so the jogger prints two rules joined. | Right rule; Mismatch line shape; fixed `697a34fd` (split into two bullets) |
 | L41 — the binding rules are `AGENTS.md`, `GEMINI.md` and `prompts/master_system_prompt.md`; load them with `npm run rules:load`; on a fresh sandbox that can fail for want of a receipt, and the fallback `npx tsx scripts/agent-rules.ts --load` writes the same receipt | All three files exist. `package.json:76` maps `rules:load` to `tsx scripts/agent-rules.ts --load`; `scripts/agent-rules.ts:15-18` defines `--load`; `START_AS_A_NEW_ASSISTANT.md:93` and `START_FAST.md:23` carry the same fallback sentence. | Right |
 
 **Gaps — read-first pages named by the jogger's own cited pages, missing from the jogger.**
 
 | Gap | What the cited pages say | Verdict |
 | --- | --- | --- |
-| G1. Wire index and own wire file: `docs/agent/team/wire/INDEX.md` and `docs/agent/team/wire/<author>.md` | `WORKING_TOGETHER.md:58-65` ("Exact pages to read at the start of every poll") and `START_AS_A_NEW_ASSISTANT.md:97` both name the wire index and the reader's own wire file; `LESSONS_BUFFY_B_2026-12-13.md` lesson 11 repeats it. The jogger talks about the wire (L23) but gives no read path or index. | Missing |
-| G2. Ask line index: `docs/agent/team/ask/INDEX.md` | `WORKING_TOGETHER.md:58-65` and `START_AS_A_NEW_ASSISTANT.md:97` name the ask index as a poll read; `START_AS_A_NEW_ASSISTANT.md:103` says "Read the open questions when you start a turn." The jogger has no ask line. | Missing |
-| G3. State of play: `docs/agent/team/STATE_OF_PLAY.md` | `WORKING_TOGETHER.md:58-65` and `START_AS_A_NEW_ASSISTANT.md:97` name it on every poll; the file exists. The jogger does not name it. | Missing |
-| G4. Newest rulings page: `docs/agent/team/RULINGS_*.md` (newest `RULINGS_2026-12-13.md`) | `WORKING_TOGETHER.md:58-65` and `START_AS_A_NEW_ASSISTANT.md:97,109-110` name the newest rulings page ("owner's rulings by date, newest wins"); the file exists. The jogger does not name it. | Missing |
-| G5. Friend-ready floor: `docs/agent/state/FRIEND_READY_FLOOR.md` when closing a row | `WORKING_TOGETHER.md:69`, `START_AS_A_NEW_ASSISTANT.md:97` and `LESSONS_BUFFY_B_2026-12-13.md` lesson 11 say read it when closing a row; the file exists. | Missing |
-| G6. First five minutes: `docs/agent/rules/START_FAST.md` | `START_AS_A_NEW_ASSISTANT.md:8` says "**Required first read:** Read `START_FAST.md` first (about five minutes), then this page when a rule is needed in detail." The jogger points to the long guide but not to `START_FAST.md`. The file exists (82 lines). | Missing |
-| G7. Reading map: `docs/agent/rules/AGENT_READING_MAP.md` | `START_AS_A_NEW_ASSISTANT.md:99-101` puts `AGENT_READING_MAP.md` first in the reading order; `docs/agent/README.md:25-26` says "Read the map first"; the file exists. The jogger does not name it. | Missing |
+| G1. Wire index and own wire file: `docs/agent/team/wire/INDEX.md` and `docs/agent/team/wire/<author>.md` | `WORKING_TOGETHER.md:58-65` ("Exact pages to read at the start of every poll") and `START_AS_A_NEW_ASSISTANT.md:97` both name the wire index and the reader's own wire file; `LESSONS_BUFFY_B_2026-12-13.md` lesson 11 repeats it. The jogger talks about the wire (L23) but gives no read path or index. | Missing; fixed `697a34fd` (joined the one poll-pages line) |
+| G2. Ask line index: `docs/agent/team/ask/INDEX.md` | `WORKING_TOGETHER.md:58-65` and `START_AS_A_NEW_ASSISTANT.md:97` name the ask index as a poll read; `START_AS_A_NEW_ASSISTANT.md:103` says "Read the open questions when you start a turn." The jogger has no ask line. | Missing; fixed `697a34fd` (joined the one poll-pages line) |
+| G3. State of play: `docs/agent/team/STATE_OF_PLAY.md` | `WORKING_TOGETHER.md:58-65` and `START_AS_A_NEW_ASSISTANT.md:97` name it on every poll; the file exists. The jogger does not name it. | Missing; fixed `697a34fd` (joined the one poll-pages line) |
+| G4. Newest rulings page: `docs/agent/team/RULINGS_*.md` (newest `RULINGS_2026-12-13.md`) | `WORKING_TOGETHER.md:58-65` and `START_AS_A_NEW_ASSISTANT.md:97,109-110` name the newest rulings page ("owner's rulings by date, newest wins"); the file exists. The jogger does not name it. | Missing; fixed `697a34fd` (joined the one poll-pages line) |
+| G5. Friend-ready floor: `docs/agent/state/FRIEND_READY_FLOOR.md` when closing a row | `WORKING_TOGETHER.md:69`, `START_AS_A_NEW_ASSISTANT.md:97` and `LESSONS_BUFFY_B_2026-12-13.md` lesson 11 say read it when closing a row; the file exists. | Missing; fixed `697a34fd` (one brief line added) |
+| G6. First five minutes: `docs/agent/rules/START_FAST.md` | `START_AS_A_NEW_ASSISTANT.md:8` says "**Required first read:** Read `START_FAST.md` first (about five minutes), then this page when a rule is needed in detail." The jogger points to the long guide but not to `START_FAST.md`. The file exists (82 lines). | Missing; fixed `697a34fd` (one brief line added) |
+| G7. Reading map: `docs/agent/rules/AGENT_READING_MAP.md` | `START_AS_A_NEW_ASSISTANT.md:99-101` puts `AGENT_READING_MAP.md` first in the reading order; `docs/agent/README.md:25-26` says "Read the map first"; the file exists. The jogger does not name it. | Missing; fixed `697a34fd` (one brief line added) |
 
-**Mismatches found (not fixed here; the jogger was not edited).**
+**Mismatches found on `dffb6a12c` (fixes listed below, landed in `697a34fd`).**
 
 1. **L23 cadence clause not on `CHANNEL.md`.** The mailbox sentence is there (`CHANNEL.md:51`), but
    "read on a timer, a couple of times a day" and the Dev chat box reading cadence are not. The page
@@ -109,6 +110,26 @@ not work` is at `docs/agent/team/README.md:36`, not `LANDING.md`), L30 (broader 
 `DECISIONS.md:89`), L36 (`not protected` boundary is in `CHANNEL.md` and `LANDING.md`; write access to
 Misc and buffy is at `OFF_HOURS.md:20` and `MISC_BRIDGE.md:18-20,71`).
 
-**Checks.** `npm run audit:docs -- --check` PASS; `npm run verify:agent-doc-links` PASS;
-`npm run verify:wake-cards` PASS; `npm run check:doc-claims` PASS; `git diff --check` clean. No
-`MEMORY_JOGGER.md` edit; no code, test, copy, gate, decision row or verdict change.
+**Fixes applied — 2026-12-16 23:18 CST (commit `697a34fd`).** Applied on fresh `origin/main`,
+docs only; every jogger line that was right is unchanged.
+
+1. **L23 — fixed.** Added one dated line to `docs/agent/team/CHANNEL.md` under "What the wire is
+   not": the wire and the Dev chat box artifact are read on a timer, a couple of times a day (Kim,
+   2026-12-16 22:18). The jogger's `CHANNEL.md` citation now sits on the cited page.
+2. **L26 — skipped.** `LANDED.md` is still the only cited page and no page in the tree records "Kim
+   does not do landings; she gets the tip" as a rule. The line is left as written; this page records
+   that it is unsourced.
+3. **L27 — fixed.** Citation changed from `prompts/master_system_prompt.md` to
+   `docs/agent/team/DECISIONS.md`, where the rule is at line 91.
+4. **L39 — fixed.** Split the recovery-logs bullet and the hour-marker bullet into two separate
+   bullets with a newline; wording unchanged.
+5. **Gaps — fixed.** Added three short jogger lines: one for the poll reads (wire index and own wire
+   file, ask index, `STATE_OF_PLAY.md`, newest `RULINGS_*.md` page), one for `START_FAST.md` and
+   `AGENT_READING_MAP.md`, and one for `FRIEND_READY_FLOOR.md` when closing a row.
+
+**Checks.** Truth check: `npm run audit:docs -- --check` PASS; `npm run verify:agent-doc-links`
+PASS; `npm run verify:wake-cards` PASS; `npm run check:doc-claims` PASS; `git diff --check` clean.
+Fixes (`697a34fd`): `npm run audit:docs -- --check`, `npm run verify:agent-doc-links`,
+`npm run check:doc-claims`, `npm run verify:wake-cards` and `git diff --check` PASS. The truth check
+made no `MEMORY_JOGGER.md` edit; the fixes job edited the jogger, `CHANNEL.md`, this page and the
+README rows only. No code, test, copy, gate, decision row or verdict change.
