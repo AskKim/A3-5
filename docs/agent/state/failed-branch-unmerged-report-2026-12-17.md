@@ -8,11 +8,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 - **Chat and plan.** One job on branch `freebuff/aaa2bb257e276733df65b7c7`, based on fresh
-  `origin/main` `e627ac7c9` and merged with the newest `origin/main` `4d0fe2d40` after the first
-  queue attempt was quarantined on a `docs/agent/team/wire/bo.md` and `docs/agent/team/wire/INDEX.md`
-  conflict. Both wire sides were kept by re-appending the `bo` entry on the merged tree and
-  rebuilding the index with `npm run wire:index`; the README and workflow-catalog rows from both
-  sides were kept. No plan file or claim owns this job.
+  `origin/main` `e627ac7c9`. Queue attempts were quarantined as `failed-1797511519218-c0de5cb` and
+  `failed-1797512197736-d4d033e` on `docs/agent/team/wire/bo.md` and `docs/agent/team/wire/INDEX.md`
+  conflicts because other chats landed wire entries while the queue waited. Both times the newest
+  `origin/main` was merged (last `5c5a9a357`), both wire sides were kept by re-appending the `bo`
+  entry on the merged tree and rebuilding the index, and the README and workflow-catalog rows from
+  both sides were kept. No plan file or claim owns this job.
 - **What changed.** Added `.github/workflows/report-failed-branches.yml` (`Failed Branch Unmerged
   Report`), `scripts/report-failed-branches.ts` and
   `src/domain/__tests__/reportFailedBranches.test.ts`. The job runs daily at 08:47 UTC (`47 8 * * *
@@ -43,18 +44,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `.github/WORKFLOWS_GUIDE.md`, this state page, `docs/README.md`, `docs/agent/README.md` and one
   `bo` wire entry. No prompt, scorecard, deploy file, budget, ceiling, keep-off list,
   `AskKim/Pedigree` path, `export/`, `import/`, `upload/` or `old/` was touched.
-- **Next exact step.** Retry the queue once on the merged tree and land through the Merge Train. The
-  daily schedule then refreshes the comment on issue #44; a manual `workflow_dispatch` on `main`
-  runs it at once.
+- **Next exact step.** Queue the merged tree through the Merge Train and land. The daily schedule
+  then refreshes the comment on issue #44; a manual `workflow_dispatch` on `main` runs it at once.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
 **Branch.** `freebuff/aaa2bb257e276733df65b7c7` from fresh `origin/main` `e627ac7c9`; the newest
-`origin/main` `4d0fe2d40` (with the parallel `weekly-doc-sweep.yml` workflow and its rows) is merged
-before the retry. The first queue attempt was quarantined as
-`failed-1797511519218-c0de5cb` on `docs/agent/team/wire/bo.md` and `docs/agent/team/wire/INDEX.md`
-conflicts; both sides were kept through `npm run wire:append` and `npm run wire:index`, and the
-workflow catalog and knowledge base were regenerated on the merged tree.
+`origin/main` `5c5a9a357` (with the parallel `weekly-doc-sweep.yml` and `doc-index-check.yml`
+workflows and their rows) is merged before the next queue attempt. Queue attempts were quarantined
+as `failed-1797511519218-c0de5cb` and `failed-1797512197736-d4d033e` on
+`docs/agent/team/wire/bo.md` and `docs/agent/team/wire/INDEX.md` conflicts; both sides were kept
+through `npm run wire:append` and `npm run wire:index`, and the workflow catalog and knowledge base
+were regenerated on the merged tree.
 
 **Done.**
 
