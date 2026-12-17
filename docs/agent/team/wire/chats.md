@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 17:02 CST — chats (chat: c20579c)
+
+- Did: NETWORK-GAIN-LOSS-1 update after merging newer main: keeper (base /) boot closure had only about 25 bytes of room, so UPDATE-CHECK-HANG-1 (race fix 51 bytes) and the two Google Calendar boot fixes (100 and 281 bytes) stay recorded not fixed; landed fixes are MANUAL-OFFLINE-NOTICE-STALE-1, BUILD-STAMP-HANG-1 and OCR-IMPORT-HANG-1; focused tests 59/59; emit 0 open
+- Ref: claim workorder-network-gain-loss-1 released and plan deleted
+- Do not repeat: waits Kim on boot bundle room for update-check and Google Calendar fixes and outbox drain
+- Chat: c20579c
+
 ### 2026-12-17 16:40 CST — chats (chat: c20579c)
 
 - Did: correction to NETWORK-GAIN-LOSS-1 entry: the keeper (base /) boot closure had only 156 bytes of room; Google Calendar timeout and offline-connect fixes were recorded not fixed so keeper (base /) boot stays inside the unchanged 1213 KiB budget; fixed defects are MANUAL-OFFLINE-NOTICE-STALE-1, UPDATE-CHECK-HANG-1, BUILD-STAMP-HANG-1 and OCR-IMPORT-HANG-1; focused tests 60/60; emit 0 open
@@ -35,6 +42,37 @@ marker, newest first.
 - Ref: claim workorder-network-gain-loss-1 released
 - Do not repeat: waits Kim on outbox drain decision
 - Chat: c20579c
+### 2026-12-17 16:11 CST — chats (chat: freebuff/5e9992bdff622fe9f28e47f1)
+
+- Did: F15 of workorder-test-signals-and-fixtures on branch freebuff/5e9992bdff622fe9f28e47f1 from fresh origin/main c27d0c257: FeedLedgerScreen keeps no store and owns no row, so useFeedLedgerBindings writes through parent ports; the tag-photo OCR save test now waits on the onSaveFeedBatch port call and its settled deferred promise before reading the closed dialog, and the purge test waits on the onRunBiosecurityPurge port call and settled promise before reading Purging... and the restored button, keeping every screen assertion (test commit 635e2c8a1); the other save tests already watched onSaveFeedBatch or onLogFeedAllocation and the OCR reader and lightbox waits follow read ports; removing the port calls failed both changed tests at their port waits with assertion errors, restored passed 16 of 16 in 2412 ms with the default 1 s timeout and none raised.
+- Ref: Row F15 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f15-feed-ledger-write-port-signal-2026-12-17.md with README rows; claim c5e9992 released; branch lands through the Merge Train.
+- Do not repeat: No store or row write exists on FeedLedgerScreen; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: freebuff/5e9992bdff622fe9f28e47f1
+### 2026-12-17 15:25 CST — chats (chat: freebuff/2bd22e7b322886b7836ac6ed)
+
+- Did: F12 of workorder-test-signals-and-fixtures on branch wo/f12-economics-ledger-save-port-signal from fresh origin/main 1cebfaf78: the saved-ledger-row premise is wrong for economicsLedger.render.test.tsx (EconomicsLedgerScreen keeps no store and writes no ledger row; activeData is a prop, and the three ledger-save tests already wait on the onSaveLedgerEntry port call); the two real rendered-text waits after a write now wait on the receipt optimizeImageFile port call and its settled rejected promise and on the downloadTextFile port calls and their settled resolved promises before reading the alert and the Exported 2 processing logs to CSV. notice (test commit 5325d6145); removing the port calls failed both changed tests at the port wait with expected "vi.fn()" to be called 1 times, but got 0 times, restored passed 13 of 13 with no timeout raised; row F12 marked [DONE] and rewritten; state page docs/agent/state/f12-economics-ledger-save-port-signal-2026-12-17.md with README rows; claim c2bd22e released.
+- Ref: Row F12 marked [DONE] and rewritten to the real signal; claim c2bd22e released; branch wo/f12-economics-ledger-save-port-signal lands through the Merge Train.
+- Do not repeat: No store or ledger-row write exists on this screen; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: freebuff/2bd22e7b322886b7836ac6ed
+### 2026-12-17 15:58 CST — chats (chat: cf601bd)
+
+- Did: F14 of workorder-test-signals-and-fixtures on branch wo/f14-external-importer-parse-signal from fresh origin/main e18cb4ad2: ExternalImporterPanel keeps no store and writes no workspace row; its parse effect calls the app port parseExternalImportOffThread and writes the resolved PlatformImportPreview with setArchivePreview(parsed) (or previewParseError on rejection). The five parse tests in externalImporterPanel.render.test.tsx now wait on the parse port's recorded call and its settled preview promise (waitForParseSettled, or waitForParseFailed for the rejection) before reading the rendered counts, merge button or alert, keeping every screen assertion (test commit 220ab92a9). Removing the port call failed all five at the parse-port wait with assertion errors (expected 0 to be greater than 0), not timeouts, the two tests that do not parse passed, and restored passed 7 of 7 in 1.69 s with the default 1 s timeout and none raised.
+- Ref: Row F14 marked [DONE] and rewritten to the real signal; claim cf601bd released; branch wo/f14-external-importer-parse-signal lands through the Merge Train.
+- Do not repeat: No store or workspace row exists in this panel; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: cf601bd
+
+### 2026-12-17 15:56 CST — chats (chat: s5b-crash-log-internals)
+
+- Did: Closed M2 S5b of workorder-coverage-repo-sweep-3: the landed crashLogStoreInternals.test.ts (18 tests) covers the diagnostics IndexedDB open timeout/blocked/upgrade/VersionError, the non-sticky toast timer, the ring read with no localStorage and the four logger self-failure catch arms; kept all 18 and added 3 tests to crashLogStoreArms.test.ts for the late open events (blocked/error after success, late success after blocked whose close throws). Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/crashLogStore.ts: statements 93.44 (442/473) to 99.36 (470/473), branches 86.98 (254/292) to 90.75 (265/292), functions 91.66 (66/72) to 100.00 (72/72); three statements stay dark with reasons (712-713, 717). Tests and docs only, no source change.
+- Ref: Row S5b marked [DONE] with the measured pair and reasons; state page docs/agent/state/s5b-crash-log-store-internals-2026-12-17.md added to both READMEs; COVERAGE.md unreachable row updated for 712-713 and 717.
+- Do not repeat: No open dependency; claim released after landing.
+- Chat: s5b-crash-log-internals
+### 2026-12-17 15:25 CST — chats (chat: freebuff/d4cfd9ff46fb7fd923ba7a88)
+
+- Did: F11 of workorder-test-signals-and-fixtures on branch freebuff/d4cfd9ff46fb7fd923ba7a88 from fresh origin/main fe8446fb4: diagnosticsAndSupportPanel.deep.render.test.tsx keeps no store, so the copied report waits on the copyTextWithFallback clipboard port and the diagnostics log/config, clear, export, quota, photo-prune, health, cache and rebuild writes wait on their port calls and settled promises before reading rendered status, copy label, box, quota warning, feedback or closed confirmation; removing the write port calls failed all 13 changed tests at their port waits with assertion errors, restored passed 19 of 19 with the default 1 s timeout and none raised (test commit cf42d3a6b).
+- Ref: Row F11 marked [DONE] and rewritten to the real signal; claim cd4cfd9 released; branch freebuff/d4cfd9ff46fb7fd923ba7a88 lands through the Merge Train.
+- Do not repeat: No store or row write exists on DiagnosticsAndSupportPanel; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: freebuff/d4cfd9ff46fb7fd923ba7a88
 
 ### 2026-12-17 15:41 CST — chats (chat: c097d89)
 
