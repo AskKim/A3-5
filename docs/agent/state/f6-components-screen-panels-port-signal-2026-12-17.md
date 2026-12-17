@@ -70,6 +70,12 @@ prove no store row write; the resolved `AnimalPhotoGallery` caption test already
 `onUpdateCaption` promise before reading `Saved`, and the hub store tests already wait on their
 store mock calls.
 
+**Landing note.** `docs/agent/state/REMAINING_WORK.md` is left at the merge base's version in the
+landing commit so the Merge Train's `post-git-merge.sh` regenerates it with the F6 count after the
+merge; the branch's own tree with `npm run plans:index -- --write` passed `verify:remaining-work`.
+The wire entry sits at the bottom of `chats.md` and the README rows at the end of their tables so
+later landings that prepend rows do not conflict.
+
 **Checks.** Focused file 66/66 passed; red-first proofs recorded above; `npx tsc --noEmit`,
 `npm run verify:gates`, `npm run verify:landing-tree`, `npm run audit:docs -- --check` and
 `npm run verify:agent-doc-links` PASS.
