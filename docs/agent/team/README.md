@@ -20,6 +20,10 @@ This folder holds the team files so a teammate can pick up the work without read
 - `MISC_BRIDGE.md` — the public staging bridge `AskKim/Misc` beside the private repo: what it is, its
   folders, the three classes of job, the public-only limits and the chat-side lift-and-check rule.
 
+- `HANDS_OFF.md` — the files a chat holds (gates, chunk budget, merge train, plans): read it before
+  you open one of those, add a row when you take one, and remove it when your branch lands or is
+  abandoned. It warns and never grants permission.
+
 - `ASK.md` — the ask line's signpost: questions and answers live in `ask/`, one file per author, with a
   generated index. `npm run ask:append` writes one entry.
 
