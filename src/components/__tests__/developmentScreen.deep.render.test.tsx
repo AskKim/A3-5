@@ -38,6 +38,7 @@ const portState = vi.hoisted(() => ({
   setManualOffline: vi.fn(),
   probeNow: vi.fn(async () => ({})),
   loadSyncOps: vi.fn(async () => []),
+  verifyQuota: vi.fn(),
 }));
 
 const connectivity = {
@@ -148,7 +149,28 @@ vi.mock('../../app/ports/storageProtection', async (importOriginal) => ({
     setManualOffline: portState.setManualOffline,
     probeNow: portState.probeNow,
   }),
-  verifyStorageQuotaForDiagnosticAction: async () => ({
+  verifyStorageQuotaForDiagnosticAction: (
+    ...args: Parameters<
+      typeof import('../../app/ports/storageProtection').verifyStorageQuotaForDiagnosticAction
+    >
+  ) => portState.verifyQuota(...args),
+}));
+
+function emptyStatus() {
+  return {
+    supported: true,
+    persisted: false,
+    usageBytes: 2_400_000,
+    quotaBytes: 20_000_000,
+    percentUsed: 12,
+    checkedAtIso: '2026-11-29T00:00:00.000Z',
+    isNativeWrapper: false,
+    nativeContainerInfo: null,
+  };
+}
+
+function quotaProbeResult() {
+  return {
     level: 'ok' as const,
     allowed: true,
     requiresConfirmation: false,
@@ -163,19 +185,6 @@ vi.mock('../../app/ports/storageProtection', async (importOriginal) => ({
     headline: 'Quota headroom OK for the archive probe',
     detail: '17.6 MB remains, well above the 512 KB estimate.',
     statusSnapshot: emptyStatus(),
-  }),
-}));
-
-function emptyStatus() {
-  return {
-    supported: true,
-    persisted: false,
-    usageBytes: 2_400_000,
-    quotaBytes: 20_000_000,
-    percentUsed: 12,
-    checkedAtIso: '2026-11-29T00:00:00.000Z',
-    isNativeWrapper: false,
-    nativeContainerInfo: null,
   };
 }
 
@@ -299,6 +308,7 @@ function openEverything() {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  portState.verifyQuota.mockReset();
   portState.inspectOpfs.mockResolvedValue(opfsReport());
   portState.runCanary.mockResolvedValue({ ok: true, skipped: false, skippedHeavyZip: false });
   portState.sweepTmp.mockResolvedValue({ filesRemoved: 2, bytesFreed: 4096 });
@@ -306,6 +316,8 @@ afterEach(() => {
 });
 
 beforeEach(() => {
+  portState.verifyQuota.mockReset();
+  portState.verifyQuota.mockResolvedValue(quotaProbeResult());
   portState.inspectOpfs.mockResolvedValue(opfsReport());
   portState.runCanary.mockResolvedValue({ ok: true, skipped: false, skippedHeavyZip: false });
   portState.sweepTmp.mockResolvedValue({ filesRemoved: 2, bytesFreed: 4096 });
@@ -327,6 +339,9 @@ describe('DevelopmentScreen storage workspaces', () => {
     expect(screen.getByText('0 local snapshot(s)')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Run Quota Pre-Flight Probe' }));
+    // The quota port's recorded call and settled answer are the write signal; the verdict is read after it.
+    await waitFor(() => expect(portState.verifyQuota).toHaveBeenCalledTimes(1));
+    await expect(portState.verifyQuota.mock.results[0]?.value).resolves.toEqual(quotaProbeResult());
     await waitFor(() =>
       expect(screen.getByText('Quota headroom OK for the archive probe')).toBeTruthy()
     );
@@ -358,16 +373,29 @@ describe('DevelopmentScreen storage workspaces', () => {
     openWorkspace(/Storage & OPFS/);
 
     fireEvent.click(screen.getByRole('button', { name: /Run Export Canary Probe/i }));
+    // Each OPFS action writes through its port; wait on the call and its settled answer, then read the feedback.
+    await waitFor(() => expect(portState.runCanary).toHaveBeenCalledTimes(1));
+    await expect(portState.runCanary.mock.results[0]?.value).resolves.toMatchObject({ ok: true });
     await waitFor(() =>
       expect(screen.getByText(/OPFS \/tmp round-trip canary passed cleanly/)).toBeTruthy()
     );
 
     fireEvent.click(screen.getByRole('button', { name: /Sweep Orphan \/tmp/i }));
+    await waitFor(() => expect(portState.sweepTmp).toHaveBeenCalledTimes(1));
+    await expect(portState.sweepTmp.mock.results[0]?.value).resolves.toEqual({
+      filesRemoved: 2,
+      bytesFreed: 4096,
+    });
     await waitFor(() =>
       expect(screen.getByText(/Swept 2 stale \/tmp file\(s\)/)).toBeTruthy()
     );
 
     fireEvent.click(screen.getByRole('button', { name: /Flush Vault to Sync Folder/i }));
+    await waitFor(() => expect(portState.flushVault).toHaveBeenCalledTimes(1));
+    await expect(portState.flushVault.mock.results[0]?.value).resolves.toEqual({
+      pushed: 1,
+      skippedReason: null,
+    });
     await waitFor(() =>
       expect(screen.getByText(/Pushed 1 OPFS vault snapshot\(s\)/)).toBeTruthy()
     );
@@ -382,11 +410,23 @@ describe('DevelopmentScreen storage workspaces', () => {
     openWorkspace(/Storage & OPFS/);
 
     fireEvent.click(screen.getByRole('button', { name: /Run Export Canary Probe/i }));
+    await waitFor(() => expect(portState.runCanary).toHaveBeenCalledTimes(1));
+    await expect(portState.runCanary.mock.results[0]?.value).resolves.toMatchObject({
+      ok: false,
+      skipped: true,
+      reason: 'tab hidden',
+    });
     await waitFor(() =>
       expect(screen.getByText(/Export canary skipped \(OPFS unavailable or browser tab hidden\)/)).toBeTruthy()
     );
 
     fireEvent.click(screen.getByRole('button', { name: /Run Export Canary Probe/i }));
+    await waitFor(() => expect(portState.runCanary).toHaveBeenCalledTimes(2));
+    await expect(portState.runCanary.mock.results[1]?.value).resolves.toMatchObject({
+      ok: false,
+      skipped: false,
+      reason: 'checksum mismatch',
+    });
     await waitFor(() =>
       expect(screen.getByText(/OPFS canary failed: checksum mismatch/)).toBeTruthy()
     );
@@ -408,12 +448,20 @@ describe('DevelopmentScreen storage workspaces', () => {
     expect(screen.queryByText(/OPFS Prune Offload Notice/)).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Create & Verify Pre-Upgrade Backup' }));
+    // The backup handler prop is the write; wait on its call and settled answer before reading the status.
+    await waitFor(() => expect(onCreateVerifiedPreUpgradeBackup).toHaveBeenCalledTimes(1));
+    await expect(onCreateVerifiedPreUpgradeBackup.mock.results[0]?.value).resolves.toMatchObject({
+      verified: true,
+      fileName: 'pre-upgrade.json',
+    });
     await waitFor(() =>
       expect(screen.getByText(/Verified OPFS snapshot pre-upgrade\.json \(SHA-256 abcdef123456\.\.\.\)/)).toBeTruthy()
     );
     expect(portState.markBackupVerified).toHaveBeenCalledWith(true);
 
     fireEvent.click(screen.getByRole('button', { name: 'Save Manual OPFS Snapshot' }));
+    await waitFor(() => expect(onSaveManualOpfsVaultBackup).toHaveBeenCalledTimes(1));
+    await expect(onSaveManualOpfsVaultBackup.mock.results[0]?.value).resolves.toBeUndefined();
     await waitFor(() =>
       expect(screen.getByText('Saved manual OPFS Vault snapshot.')).toBeTruthy()
     );
@@ -421,11 +469,12 @@ describe('DevelopmentScreen storage workspaces', () => {
   });
 
   it('surfaces a failed pre-upgrade verification as feedback rather than a silent no-op', async () => {
-    renderConsole({
-      onCreateVerifiedPreUpgradeBackup: vi.fn(async () => null),
-    });
+    const onCreateVerifiedPreUpgradeBackup = vi.fn(async () => null);
+    renderConsole({ onCreateVerifiedPreUpgradeBackup });
     openWorkspace(/Storage & OPFS/);
     fireEvent.click(screen.getByRole('button', { name: 'Create & Verify Pre-Upgrade Backup' }));
+    await waitFor(() => expect(onCreateVerifiedPreUpgradeBackup).toHaveBeenCalledTimes(1));
+    await expect(onCreateVerifiedPreUpgradeBackup.mock.results[0]?.value).resolves.toBeNull();
     await waitFor(() =>
       expect(
         screen.getByText(/Pre-upgrade snapshot could not be SHA-256 verified in this browser/)
@@ -445,6 +494,9 @@ describe('DevelopmentScreen runtime workspaces', () => {
     expect(screen.getByText('Verified')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Check Release Manifest Now' }));
+    // The release-gate port's call and settled answer drive the feedback; read the feedback after them.
+    await waitFor(() => expect(portState.checkNow).toHaveBeenCalledTimes(1));
+    await expect(portState.checkNow.mock.results[0]?.value).resolves.toBe('checked');
     await waitFor(() =>
       expect(screen.getByText('Verified remote version.json & status.json manifests.')).toBeTruthy()
     );
@@ -557,6 +609,7 @@ describe('DevelopmentScreen runtime workspaces', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Seed Sample Testing Data' }));
     await waitFor(() => expect(onSeedAllSpecies).toHaveBeenCalledTimes(1));
+    await expect(onSeedAllSpecies.mock.results[0]?.value).resolves.toBeUndefined();
     expect(
       await screen.findByText('Seeded sample testing animals across predefined species.')
     ).toBeTruthy();
@@ -578,6 +631,9 @@ describe('DevelopmentScreen maintenance resets', { timeout: RESET_LAB_TIMEOUT_MS
     openWorkspace(/Maintenance & Resets/);
 
     fireEvent.click(screen.getByRole('button', { name: 'Download Pre-Reset JSON' }));
+    // The snapshot export port's call and settled snapshot are the write signal; the status is read after it.
+    await waitFor(() => expect(onHydrateSnapshotForExport).toHaveBeenCalledTimes(1));
+    await expect(onHydrateSnapshotForExport.mock.results[0]?.value).resolves.toBeDefined();
     await waitFor(() =>
       expect(screen.getByText(/Saved pre-reset JSON backup pedigree-full-backup-/)).toBeTruthy()
     );
@@ -600,10 +656,16 @@ describe('DevelopmentScreen maintenance resets', { timeout: RESET_LAB_TIMEOUT_MS
       target: { value: 'reset sync' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Reset Sync Outbox' }));
+    // Each reset handler prop is the write; wait on its call and settled promise, then read the feedback.
     await waitFor(() => expect(onClearLocalSyncAndReminderState).toHaveBeenCalledTimes(1));
-    expect(
-      screen.getByText(/Cleared local delta sync outbox queue, conflict log, and reminder snooze/)
-    ).toBeTruthy();
+    await expect(
+      onClearLocalSyncAndReminderState.mock.results[0]?.value
+    ).resolves.toBeUndefined();
+    await waitFor(() =>
+      expect(
+        screen.getByText(/Cleared local delta sync outbox queue, conflict log, and reminder snooze/)
+      ).toBeTruthy()
+    );
     expect(portState.logDiagnosticEvent).toHaveBeenCalledWith(
       expect.objectContaining({ level: 'warn', category: 'storage' })
     );
@@ -613,18 +675,24 @@ describe('DevelopmentScreen maintenance resets', { timeout: RESET_LAB_TIMEOUT_MS
     });
     fireEvent.click(screen.getByRole('button', { name: 'Wipe All Records' }));
     await waitFor(() => expect(onClearAllRecords).toHaveBeenCalledTimes(1));
-    expect(
-      screen.getByText('All animal, breeding, cage, task, care log, and show records cleared.')
-    ).toBeTruthy();
+    await expect(onClearAllRecords.mock.results[0]?.value).resolves.toBeUndefined();
+    await waitFor(() =>
+      expect(
+        screen.getByText('All animal, breeding, cage, task, care log, and show records cleared.')
+      ).toBeTruthy()
+    );
 
     fireEvent.change(screen.getByPlaceholderText('FACTORY RESET'), {
       target: { value: 'FACTORY RESET' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Factory Reset App' }));
     await waitFor(() => expect(onRestoreFactoryDefaults).toHaveBeenCalledTimes(1));
-    expect(
-      screen.getByText('App restored to factory defaults and sample herds reloaded.')
-    ).toBeTruthy();
+    await expect(onRestoreFactoryDefaults.mock.results[0]?.value).resolves.toBeUndefined();
+    await waitFor(() =>
+      expect(
+        screen.getByText('App restored to factory defaults and sample herds reloaded.')
+      ).toBeTruthy()
+    );
   });
 
   it('names the sample-herd seed while it is in flight', async () => {
@@ -650,6 +718,7 @@ describe('DevelopmentScreen maintenance resets', { timeout: RESET_LAB_TIMEOUT_MS
     ).toBeTruthy();
 
     release();
+    await expect(onSeedAllSpecies.mock.results[0]?.value).resolves.toBeUndefined();
 
     // The handler clears the in-flight note in `finally`, after the write resolves, so the note going
     // away is a settle signal the screen publishes. The finished wording only appears once React has
@@ -694,6 +763,7 @@ describe('DevelopmentScreen maintenance resets', { timeout: RESET_LAB_TIMEOUT_MS
       screen.getByText(/Clearing [\d,]+ records\. This can take a few seconds/)
     ).toBeTruthy();
     releaseWipe();
+    await expect(onClearAllRecords.mock.results[0]?.value).resolves.toBeUndefined();
     await waitFor(() =>
       expect(
         screen.queryByText(/Clearing [\d,]+ records\. This can take a few seconds/)
@@ -712,6 +782,7 @@ describe('DevelopmentScreen maintenance resets', { timeout: RESET_LAB_TIMEOUT_MS
       screen.getByText(/Resetting the workspace and loading the sample herds\. This can take/)
     ).toBeTruthy();
     releaseFactory();
+    await expect(onRestoreFactoryDefaults.mock.results[0]?.value).resolves.toBeUndefined();
     await waitFor(() =>
       expect(
         screen.queryByText(/Resetting the workspace and loading the sample herds\. This can take/)
@@ -723,11 +794,10 @@ describe('DevelopmentScreen maintenance resets', { timeout: RESET_LAB_TIMEOUT_MS
   });
 
   it('shows the thrown message when a reset fails and leaves the phrase gate closed', async () => {
-    renderConsole({
-      onClearAllRecords: vi.fn(async () => {
-        throw new Error('SQLite handle is locked by another tab.');
-      }),
+    const onClearAllRecords = vi.fn(async () => {
+      throw new Error('SQLite handle is locked by another tab.');
     });
+    renderConsole({ onClearAllRecords });
     openWorkspace(/Maintenance & Resets/);
 
     fireEvent.click(screen.getByRole('button', { name: /Arm Destructive Controls/i }));
@@ -735,6 +805,11 @@ describe('DevelopmentScreen maintenance resets', { timeout: RESET_LAB_TIMEOUT_MS
       target: { value: 'WIPE RECORDS' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Wipe All Records' }));
+    // The rejected reset port is the write signal; the alert is read after it settles.
+    await waitFor(() => expect(onClearAllRecords).toHaveBeenCalledTimes(1));
+    await expect(onClearAllRecords.mock.results[0]?.value).rejects.toThrow(
+      'SQLite handle is locked by another tab.'
+    );
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toMatch(
         /SQLite handle is locked by another tab/
