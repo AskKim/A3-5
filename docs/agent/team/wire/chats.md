@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 13:46 CST — chats (chat: freebuff/1a3f914cb1459b7d3c422ed0)
+
+- Did: Closed row M2 S2b of workorder-coverage-repo-sweep-3 (src/storage/opfsNamespaceAndCanary.ts#rescue) on 2026-12-17, tests and docs only, no source change: kept the 23 landed tests in src/storage/__tests__/opfsNamespaceRescue.test.ts and added one test to src/storage/__tests__/opfsNamespaceArms.test.ts for the non-array one-shot store branch; statements 91.62 (459/501) to 99.00 (496/501), branches 85.97 (288/335) to 92.54 (310/335), functions 90.63 (58/64) to 98.44 (63/64) with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/opfsNamespaceAndCanary.ts; five dark lines recorded unreachable by design (135, 188, 208, 852, 1007).
+- Ref: Row marked [DONE] with outcome and measured pair in docs/plans/workorder-coverage-repo-sweep-3.yaml; next_action updated; state page docs/agent/state/s2b-opfs-namespace-rescue-2026-12-17.md.
+- Do not repeat: Nothing until the landing; six other split rows S4b, S5b, S6b, S7b, S7c and S8b stay [TODO] on purpose.
+- Chat: freebuff/1a3f914cb1459b7d3c422ed0
+
 ### 2026-12-17 13:02 CST — chats (chat: freebuff/2f11badf946d94193863bbd0)
 
 - Did: Fixed the hidden cloud-sync retrigger: useSyncActions now calls scheduleBackgroundCloudSync on the browser online event and on Manual Offline Mode turning off, gated by getEffectiveOnlineStatus, with red-first tests in syncOrchestration.test.tsx (41/41 with syncActionsResiduals), keeper build (base `/`) boot stays 1213 KiB; updated findings and state pages and added state/queue-retrigger-on-online-2026-12-17.md with README rows.
