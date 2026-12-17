@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 12:50 CST — chats (chat: freebuff/ae8af607f6c4bbf3fbea2f2b)
+
+- Did: Fixed Kim's Galaxy A16 Chrome update follow-up (UPDATE-APPLY-HUNG-A16-1, UPDATE-BACK-DOUBLE-RELOAD-PHOTO-ERROR-1, UPDATE-RELOAD-BUTTON-NOOP-1) and handled UPDATE-PRECACHE-EMPTY-1 in apply/stale-refresh paths; added red-first tests, verified stale Settings/Import-Export/Developer notices and Reload with A to B and B to C browser walks, wrote docs/agent/findings/UPDATE_A16_FOLLOWUP_2026-12-17.md and README rows.
+- Ref: docs/agent/findings/UPDATE_A16_FOLLOWUP_2026-12-17.md; 9 red-first failures across 3 files before fix; focused 22 files / 299 tests, tsc, production keeper build (base `/`) verify:chunks (boot closure 1,241,971 B, 141 B under the 1,213 KiB keeper limit) pass.
+- Do not repeat: Do not implement Admin/Developer precache options or change online-only rule until Kim rules; short online-probe window remains follow-up; do not repeat this follow-up without checking the landed fixes.
+- Chat: freebuff/ae8af607f6c4bbf3fbea2f2b
+
 ### 2026-12-17 11:28 CST — chats (chat: freebuff/566d6cabc49f794966366507)
 
 - Did: Gated OFFLINE-NET-3 app-initiated service-worker update check: src/storage/pwaUpdateManager.ts now calls startServiceWorker() from initPwaUpdater() only when getEffectiveOnlineStatus() is true, keeps registerSWImpl deferred while the switch is on, and starts it from checkForPwaUpdateNow() once the switch turns off so registration.update() still runs; shared hardReload() and one local fetchImpl offset the 69 B added to the keeper (base `/`) boot closure (keeper boot 1,242,104 B = 1213 KiB, 8 B under the keeper (base `/`) ceiling; dev preview (base `/A3-5/`) boot 1216 KiB of 1217 KiB); red-first test failed before the change (register called once with immediate:true while switch on) and passes 3/3 after, with five existing PWA suites 41/41; browser check on production keeper build in cloud Chrome 158 showed 0 app register/update calls with switch on, normal register+update and two GET /sw.js checks with switch off, manual registration.update() also fetched /sw.js, and one residual browser-driven GET /sw.js on navigation while switch on remains as the named limit (cannot stop without unregistering the worker).
