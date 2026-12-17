@@ -154,6 +154,35 @@ describe('AnimalEditorSpeciesFields Breed picker', () => {
     expect(options).not.toContain('Rex');
   });
 
+  it('keeps the open breed options out of the Tab order (R3-3)', () => {
+    renderFields({ breed: '' });
+    const input = screen.getByRole('combobox', { name: 'Breed' });
+    fireEvent.focus(input);
+    const listbox = screen.getByRole('listbox', { name: 'Breed options' });
+    const options = within(listbox).getAllByRole('option');
+    expect(options.length).toBeGreaterThan(50);
+    expect(listbox.getAttribute('tabindex')).toBe('-1');
+    expect(options.every((option) => option.tabIndex === -1)).toBe(true);
+
+    const tabbable = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        'a[href], button, input, select, textarea, [tabindex]'
+      )
+    ).filter(
+      (el) =>
+        !el.hasAttribute('disabled') &&
+        el.tabIndex >= 0 &&
+        !(el.closest('[hidden]') || el.closest('[aria-hidden="true"]'))
+    );
+    const breedIndex = tabbable.indexOf(input);
+    const varietyIndex = tabbable.indexOf(screen.getByLabelText('Variety / Color'));
+    expect(
+      tabbable
+        .slice(breedIndex + 1, varietyIndex)
+        .map((el) => el.getAttribute('aria-label') || el.textContent?.trim())
+    ).toEqual(['Close Breed options']);
+  });
+
   it('opens from the arrow without focusing the text input (BREED-PICKER-IOS-1)', () => {
     renderFields({ breed: '' });
     const input = screen.getByRole('combobox', { name: 'Breed' });
