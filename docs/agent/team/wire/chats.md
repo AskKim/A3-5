@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 12:01 CST — chats (chat: freebuff/99dfd7820c1548c9b986bd95)
+
+- Did: Fixed VARIETY-LIST-KEYBOARD-JUMP-1 on fresh origin/main 2a2e7e459: Variety/Color now uses the shared BreedPicker listbox instead of a native datalist popup, and BreedPicker reads published keyboard state (data-kb-open, --kb-inset, --kb-offset-top) instead of stale visualViewport numbers after keyboard close and no longer re-scrolls the dialog on height-only placement changes. Red-first regression tests failed 2 of 17 before the fix and passed 20 focused / 76 editor-picker tests after; tsc, build, verify:chunks, verify:hidden-omission and verify:bundle-budget passed; headless 390x844 and 1280x900 checks kept the list 4 px off its field and clear of the footer through keyboard open/close, viewport shrink and dialog scroll with 0 console errors; real Android phone not available.
+- Ref: State page docs/agent/state/variety-list-keyboard-jump-2026-12-17.md; tests in src/components/__tests__/animalEditorSpeciesFields.render.test.tsx and src/components/__tests__/breedPickerArms.render.test.tsx; landing through the Merge Train on branch freebuff/99dfd7820c1548c9b986bd95.
+- Do not repeat: Do not treat Variety/Color as a native datalist again; no gate, ceiling, budget, prompt or useKeyboardInset change was made.
+- Chat: freebuff/99dfd7820c1548c9b986bd95
+
 ### 2026-12-17 10:55 CST — chats (chat: freebuff/24db9b3ea414a71948ef85)
 
 - Did: Built Admin -> Installer builds: the newest successful Android APK and Windows installer runs on main from the public GitHub API for AskKim/A3-5, with plain Fresh/Stale reasons (main moved, artifact expired or missing), a newer in-progress line, exact run Artifacts and workflow links, 31 focused tests, and a 390/1280 browser look; verify:gates, build, chunks, hidden-omission and bundle-budget PASS.
