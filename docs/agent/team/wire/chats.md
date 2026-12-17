@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 10:02 CST — chats (chat: freebuff-iphone-stale-update-2026-12-17)
+
+- Did: Fixed Kim's 2026-12-17 09:17 iPhone stale-update failure on fresh origin/main e578e205b: offline Admin/Developer no longer navigate to ?fresh or clear the precache (STALE-NOTICE-REPLACED-BY-404-1), Safari sentence punctuation no longer becomes a blank file name and the notice names the screen with plain network words (STALE-CHUNK-BLANK-FILENAME-1), and DevelopmentErrorBoundary hands RouteChunkError to the outer refresh notice instead of FATAL [react] crash panel (STALE-ADMIN-DEV-BOUNDARY-1); added red-first tests, reproduced A to B at 390 x 844, walked Settings, Import/Export, Developer and Admin, wrote docs/agent/findings/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md and README rows.
+- Ref: Focused tests 6 files 74 tests pass; npx tsc --noEmit and npm run build exit 0; verify:gates PASS after knowledge:write; browser proof: offline Admin notice at same URL, Back works, Reload to update after reconnect loads build B; offline Settings and Import/Export load from old copy; cold Developer and Admin show notice; warm Developer loads all 4 tabs; no Page not found.
+- Do not repeat: Kim decision needed before precaching Admin or cold Developer (budget/online-only rule, see follow-up plan); follow-ups: failure-safe SW refresh when navigator.onLine is true but network is dead, and UPDATE-PRECACHE-EMPTY-1. Landing via merge train on branch freebuff/ae8af607f6c4bbf3fbea2f2b.
+- Chat: freebuff-iphone-stale-update-2026-12-17
+
 ### 2026-12-17 09:13 CST — chats (chat: buffy-freebuff-de5d073348b0909930a28ff8)
 
 - Did: Walked Kim's calendar-to-CSV workflow on fresh origin/main 33d4b5b29 (dev build, Chromium 158, 1280 and 390, empty workspace) with the real 469-event bunnies.ics: the 4-month preset 2026-08-17..2027-03-17 gave 67 in / 402 out, 14 not pairings / 53 species-unreadable on an empty herd; no Auto add animals or Auto add tasks setting; Rabbit milestone edit saved and used; fallback species Rabbit created 53 breedings and 106 animals for 35 unique names; 224 chores exist vs 371 planned; Clear outdated tasks removed 160 and kept 64 including one due 2026-12-17; herd CSV 106 rows x 41 columns, same-workspace re-import added 91 duplicate animals, fresh import added 106 and re-exported byte-identically.

@@ -90,6 +90,17 @@ function recoverFreshShellOnce(routeLabel: string, options?: ChunkReloadOptions)
   if (typeof window === 'undefined' || !window.location) return false;
   if (freshReloadPending()) return false;
   markShellStale();
+  // Offline, the precache is the only copy of the app this device holds. Reloading to `?fresh=`
+  // would skip that copy, fail at the network, and replace the notice with "Page not found".
+  // Keep the notice on screen instead and leave the precache untouched until the network is back.
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    activeChunkReloadDefaults.onDiagnosticEvent({
+      level: 'warn',
+      category: 'runtime',
+      message: `Corrective action: app copy is stale (${routeLabel}); offline, keeping the refresh notice on screen until the network is back.`,
+    });
+    return false;
+  }
   markFreshReloadPending();
 
   const refresh = options?.onRefreshPrecache ?? activeChunkReloadDefaults.onRefreshPrecache;
@@ -100,6 +111,10 @@ function recoverFreshShellOnce(routeLabel: string, options?: ChunkReloadOptions)
   });
 
   const go = (): void => {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      clearFreshReloadPending();
+      return;
+    }
     activeChunkReloadDefaults.onCleanSessionExit();
     const href = typeof window.location.href === 'string' ? window.location.href : '';
     const replace = window.location.replace;
@@ -204,8 +219,11 @@ export function extractChunkFileName(error: unknown, fallback: string): string {
     /dynamically imported module:\s*(\S+)/i.exec(message) ??
     /module script failed:?\s*(\S+)/i.exec(message);
   if (fromImport) {
-    const file = (fromImport[1].split('?')[0].split('/').pop() ?? '').trim();
-    if (file) return file;
+    // Safari ends with `Importing a module script failed.` with no file name. The trailing full
+    // stop is sentence punctuation, not the file name, so strip it before choosing the fallback.
+    const token = fromImport[1].split('?')[0].replace(/[.,;:!?]+$/, '');
+    const file = (token.split('/').pop() ?? '').trim();
+    if (file && /[A-Za-z0-9]/.test(file)) return file;
   }
   const fromChunk = /loading (?:css )?chunk[\s"']*([\w.-]+)["']?\s*failed/i.exec(message);
   if (fromChunk) return fromChunk[1];
@@ -221,7 +239,14 @@ export function routeChunkSentence(input: {
   const cause = input.staleShell
     ? 'This screen could not load because the app has been updated since this copy was opened.'
     : 'This screen could not load because a file it needs did not download.';
-  return `${cause} It could not fetch ${input.fileName}, which the new version replaced. Reload to get the new version. Your records are safe.`;
+  const fileName = input.fileName.trim();
+  const namesScreenFallback =
+    fileName.length === 0 ||
+    fileName === '.' ||
+    fileName === `${input.routeLabel} screen` ||
+    !/[A-Za-z0-9]/.test(fileName);
+  const missing = namesScreenFallback ? `the ${input.routeLabel} screen file` : fileName;
+  return `${cause} It could not fetch ${missing}, which the new version replaced. Connect to the internet, then reload to get the new version. Your records are safe.`;
 }
 
 /** Routes already proven unloadable in this page, so the same missing file is never fetched again. */
@@ -424,6 +449,12 @@ export function RouteLoadingFallback({ label }: { label: string }) {
 function applyUpdateThenReload(): void {
   if (typeof window === 'undefined' || typeof window.location?.reload !== 'function') return;
   activeChunkReloadDefaults.onCleanSessionExit();
+  // Offline, the updater must not swap workers or clear the precache this device still needs.
+  // A plain reload reopens the cached shell; the notice returns if the screen still cannot load.
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    window.location.reload();
+    return;
+  }
   const apply = activeChunkReloadDefaults.onApplyUpdate;
   const reload = (): void => {
     window.location.reload();

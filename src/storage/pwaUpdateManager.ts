@@ -332,6 +332,8 @@ export function attachControllerChangeReloadGuard(
  * keeper's rows are never in Cache Storage, so nothing here can touch them.
  */
 export async function refreshPrecacheThroughServiceWorker(timeoutMs = 1_500): Promise<number> {
+  // Offline, the precache is the only app copy this device can open; never clear it.
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return 0;
   const clearAsk = new Promise<number>((resolve) => {
     const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined;
     const controller = sw?.controller as
