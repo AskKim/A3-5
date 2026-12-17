@@ -13,14 +13,16 @@
  * arguments alone, so the same seed gives the same rows and a test can pin the counts the buttons
  * promise. No `Date.now()`, no `Math.random()`, no DOM.
  *
- * The marker is the id prefix `stress-`. `isStorageStressRowId` is the one test for it, and every
- * Clear helper goes through it, so a keeper row can never be deleted by the tool. The generated
- * `notes`/`tattoo`/`caption` text carries `STRESS_TAG` as a second, human-readable marker for
- * anyone reading the herd screen.
+ * A row belongs to this tool only when its table, owning species, generated id shape and
+ * `STRESS_TAG` all match (`isStorageStressAnimal`, `isStorageStressBreeding`, `isStorageStressPhoto`,
+ * `isStorageStressSpeciesProfile`). Every Clear and export helper goes through those predicates, so
+ * a keeper row whose id happens to start with `stress-` is never marked or deleted. The id prefix
+ * alone is not proof of ownership: a restored backup can keep any id it was given.
  *
  * Rows land in their own species (`STRESS_SPECIES`), which is the app's unit of a workspace. The
- * safety rule lives in `countKeeperRowsInStressWorkspace`: a species named for this tool that
- * holds one row this tool did not make is refused, never written to.
+ * safety rule lives in `countKeeperRowsInStressWorkspace` and
+ * `countKeeperRowsBlockingStorageStress`: a keeper row in the stress species, or one using an id
+ * shape this tool reserves, refuses every write instead of risking an overwrite.
  *
  * Nothing here runs at boot, on a timer or in the sample-data path: only
  * `src/components/StorageStressPage.tsx` imports it, and that page is mounted by AdminScreen.
@@ -42,6 +44,12 @@ export const STRESS_ID_PREFIX = 'stress-';
 
 /** Tag written into the free-text fields, so a person reading the herd screen sees the source. */
 export const STRESS_TAG = 'storage-stress-generated';
+
+/** Generated id shapes, per table. The prefix alone is not enough to claim a row. */
+const STRESS_ANIMAL_ID_PATTERN = /^stress-a-\d+$/;
+const STRESS_BREEDING_ID_PATTERN = /^stress-b-\d+$/;
+const STRESS_PHOTO_ID_PATTERN = /^stress-p-\d+$/;
+const STRESS_SPECIES_PROFILE_ID = 'stress-species';
 
 /** The four button sizes, in the order the row shows them. */
 export type StorageStressPresetId = 'small' | 'medium' | 'large' | 'detonate';
@@ -153,9 +161,56 @@ export function countStorageStressRows(dataset: StorageStressDataset): number {
   return dataset.animals.length + dataset.breedings.length + dataset.photos.length + 1;
 }
 
-/** True for a row this tool made. The id prefix is the only thing Clear trusts. */
+/**
+ * True for an id with the tool's prefix. This is a quick prefix check only; it is not proof that a
+ * row belongs to the tool, because a restored keeper row can carry any safe id. Membership checks
+ * use the per-table predicates below.
+ */
 export function isStorageStressRowId(id: string): boolean {
   return typeof id === 'string' && id.startsWith(STRESS_ID_PREFIX);
+}
+
+/** True only for an animal row this tool made: stress species, generated id shape and tag. */
+export function isStorageStressAnimal(row: Pick<Animal, 'id' | 'species' | 'notes'>): boolean {
+  return (
+    row.species === STRESS_SPECIES &&
+    STRESS_ANIMAL_ID_PATTERN.test(row.id) &&
+    row.notes === STRESS_TAG
+  );
+}
+
+/** True only for a breeding row this tool made: stress species, generated id shape and tag. */
+export function isStorageStressBreeding(
+  row: Pick<BreedingRecord, 'id' | 'species' | 'notes'>
+): boolean {
+  return (
+    row.species === STRESS_SPECIES &&
+    STRESS_BREEDING_ID_PATTERN.test(row.id) &&
+    row.notes === STRESS_TAG
+  );
+}
+
+/** True only for a photo row this tool made: stress species, generated id shape and tag. */
+export function isStorageStressPhoto(
+  row: Pick<AnimalPhoto, 'id' | 'species' | 'caption'>
+): boolean {
+  return (
+    row.species === STRESS_SPECIES &&
+    STRESS_PHOTO_ID_PATTERN.test(row.id) &&
+    typeof row.caption === 'string' &&
+    row.caption.startsWith(STRESS_TAG)
+  );
+}
+
+/** True only for the species profile this tool made: fixed id, stress name and tag. */
+export function isStorageStressSpeciesProfile(
+  row: Pick<SpeciesProfile, 'id' | 'name' | 'memoText'>
+): boolean {
+  return (
+    row.id === STRESS_SPECIES_PROFILE_ID &&
+    row.name === STRESS_SPECIES &&
+    row.memoText === STRESS_TAG
+  );
 }
 
 /** mulberry32: small, fast, and identical on every engine for the same seed. */
@@ -517,15 +572,11 @@ export interface StorageStressIds {
 export function selectStorageStressIds(snapshot: WorkspaceSnapshot | null): StorageStressIds {
   if (!snapshot) return { animalIds: [], breedingIds: [], photoIds: [], profileIds: [] };
   return {
-    animalIds: snapshot.animals.filter((row) => isStorageStressRowId(row.id)).map((row) => row.id),
-    breedingIds: snapshot.breedings
-      .filter((row) => isStorageStressRowId(row.id))
-      .map((row) => row.id),
-    photoIds: (snapshot.animalPhotos ?? [])
-      .filter((row) => isStorageStressRowId(row.id))
-      .map((row) => row.id),
+    animalIds: snapshot.animals.filter(isStorageStressAnimal).map((row) => row.id),
+    breedingIds: snapshot.breedings.filter(isStorageStressBreeding).map((row) => row.id),
+    photoIds: (snapshot.animalPhotos ?? []).filter(isStorageStressPhoto).map((row) => row.id),
     profileIds: snapshot.speciesProfiles
-      .filter((row) => isStorageStressRowId(row.id))
+      .filter(isStorageStressSpeciesProfile)
       .map((row) => row.id),
   };
 }
@@ -544,17 +595,49 @@ export function isEmptyStorageStressSelection(ids: StorageStressIds): boolean {
  * Rows in the stress species that this tool did not make.
  *
  * The safety rule: the tool writes only into its own species, and a species that already holds a
- * keeper row is refused with this count. A keeper row is anything in the stress species whose id
- * does not carry the marker.
+ * keeper row is refused with this count. A keeper row is anything in the stress species that does
+ * not pass the full generated-row predicate for its table.
  */
 export function countKeeperRowsInStressWorkspace(snapshot: WorkspaceSnapshot | null): number {
   if (!snapshot) return 0;
-  const keeper = (row: { id: string; species: string }): boolean =>
-    row.species === STRESS_SPECIES && !isStorageStressRowId(row.id);
-  const animals = snapshot.animals.filter(keeper).length;
-  const breedings = snapshot.breedings.filter(keeper).length;
-  const photos = (snapshot.animalPhotos ?? []).filter(keeper).length;
+  const keeperAnimal = (row: Animal): boolean =>
+    row.species === STRESS_SPECIES && !isStorageStressAnimal(row);
+  const keeperBreeding = (row: BreedingRecord): boolean =>
+    row.species === STRESS_SPECIES && !isStorageStressBreeding(row);
+  const keeperPhoto = (row: AnimalPhoto): boolean =>
+    row.species === STRESS_SPECIES && !isStorageStressPhoto(row);
+  const animals = snapshot.animals.filter(keeperAnimal).length;
+  const breedings = snapshot.breedings.filter(keeperBreeding).length;
+  const photos = (snapshot.animalPhotos ?? []).filter(keeperPhoto).length;
   return animals + breedings + photos;
+}
+
+/**
+ * Keeper rows that block every write: rows in the stress species this tool did not make, and any
+ * keeper row in another species whose id uses one of the table's reserved generated shapes. The
+ * second rule stops a restored keeper row with an id such as `stress-a-000001` from being
+ * overwritten by a later run before Clear ever sees it.
+ */
+export function countKeeperRowsBlockingStorageStress(snapshot: WorkspaceSnapshot | null): number {
+  if (!snapshot) return 0;
+  const keeperAnimal = (row: Animal): boolean =>
+    !isStorageStressAnimal(row) &&
+    (row.species === STRESS_SPECIES || STRESS_ANIMAL_ID_PATTERN.test(row.id));
+  const keeperBreeding = (row: BreedingRecord): boolean =>
+    !isStorageStressBreeding(row) &&
+    (row.species === STRESS_SPECIES || STRESS_BREEDING_ID_PATTERN.test(row.id));
+  const keeperPhoto = (row: AnimalPhoto): boolean =>
+    !isStorageStressPhoto(row) &&
+    (row.species === STRESS_SPECIES || STRESS_PHOTO_ID_PATTERN.test(row.id));
+  const keeperProfile = (row: SpeciesProfile): boolean =>
+    !isStorageStressSpeciesProfile(row) &&
+    (row.name === STRESS_SPECIES || row.id === STRESS_SPECIES_PROFILE_ID);
+  return (
+    snapshot.animals.filter(keeperAnimal).length +
+    snapshot.breedings.filter(keeperBreeding).length +
+    (snapshot.animalPhotos ?? []).filter(keeperPhoto).length +
+    snapshot.speciesProfiles.filter(keeperProfile).length
+  );
 }
 
 /**
@@ -564,25 +647,23 @@ export function countKeeperRowsInStressWorkspace(snapshot: WorkspaceSnapshot | n
 export function clearStorageStressRows(snapshot: WorkspaceSnapshot): WorkspaceSnapshot {
   return {
     ...snapshot,
-    animals: snapshot.animals.filter((row) => !isStorageStressRowId(row.id)),
-    breedings: snapshot.breedings.filter((row) => !isStorageStressRowId(row.id)),
-    animalPhotos: (snapshot.animalPhotos ?? []).filter((row) => !isStorageStressRowId(row.id)),
-    speciesProfiles: snapshot.speciesProfiles.filter((row) => !isStorageStressRowId(row.id)),
+    animals: snapshot.animals.filter((row) => !isStorageStressAnimal(row)),
+    breedings: snapshot.breedings.filter((row) => !isStorageStressBreeding(row)),
+    animalPhotos: (snapshot.animalPhotos ?? []).filter((row) => !isStorageStressPhoto(row)),
+    speciesProfiles: snapshot.speciesProfiles.filter(
+      (row) => !isStorageStressSpeciesProfile(row)
+    ),
   };
 }
 
 /** A copy of the snapshot holding only the stress species and the rows this tool made. */
 export function selectStorageStressWorkspace(snapshot: WorkspaceSnapshot): WorkspaceSnapshot {
-  const isStress = (row: { species?: string; id: string }): boolean =>
-    row.species === STRESS_SPECIES && isStorageStressRowId(row.id);
   return {
     ...snapshot,
-    animals: snapshot.animals.filter(isStress),
-    breedings: snapshot.breedings.filter(isStress),
-    animalPhotos: (snapshot.animalPhotos ?? []).filter(isStress),
-    speciesProfiles: snapshot.speciesProfiles.filter(
-      (row) => row.name === STRESS_SPECIES || isStorageStressRowId(row.id)
-    ),
+    animals: snapshot.animals.filter(isStorageStressAnimal),
+    breedings: snapshot.breedings.filter(isStorageStressBreeding),
+    animalPhotos: (snapshot.animalPhotos ?? []).filter(isStorageStressPhoto),
+    speciesProfiles: snapshot.speciesProfiles.filter(isStorageStressSpeciesProfile),
   };
 }
 
