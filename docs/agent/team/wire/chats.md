@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 13:15 CST — chats (chat: freebuff/4c9f63da276d1e8b94b29316)
+
+- Did: Fixed BIRTH-DATE-SELECT-ALL-1 on branch fix/birth-date-select-all-1 from fresh origin/main 04bee84e3: the Add Rabbit Record Birth Date parts (Birth month, Birth day, Birth year) now select their existing text on focus/tap and auto-advance month to day to year when a part reaches its maximum length, so typing a new date replaces 12/31/2026 cleanly while partial edits, Backspace and the future-date refusal still work; the calendar button and hidden date input are unchanged and no shared date input exists (other forms use inline native date inputs).
+- Ref: Red-first test prehighlights the whole birth date on focus and replaces it cleanly when typing (BIRTH-DATE-SELECT-ALL-1) in src/components/__tests__/animalEditorModalRefusals.render.test.tsx failed on unmodified main (expected [ 2, 2 ] to deeply equal [ +0, 2 ], 1 failed / 6 skipped) and passes after (3 focused files 54 passed); headless Chromium 159.0.8154.6 at 390x844 with real touch taps and at 1280x900 showed the tapped part selected, typing 01/15/2025 replacing 12/31/2026 with auto-advance, partial year edit, Backspace clearing only the month, and Save showing Birth date cannot be in the future., 0 console errors, two screenshots under docs/agent/state/birth-date-select-all-2026-12-17/; state page docs/agent/state/birth-date-select-all-2026-12-17.md, README rows and wire entry added; no ceiling, budget or gate changed.
+- Do not repeat: Nothing waits on another chat; Merge Train landing and Kim's APK recheck remain.
+- Chat: freebuff/4c9f63da276d1e8b94b29316
+
 ### 2026-12-17 10:00 CST — chats (chat: c76e7d3)
 
 - Did: F4 of workorder-test-signals-and-fixtures on branch wo/f4-animal-photo-gallery-save-port-signal from fresh origin/main 694b032b1: AnimalPhotoGallery keeps no store and writes no photo blob; its save is the onAddPhotos(optimizedPayloads) port call whose promise drives the decode error and primary prompt, and caption, primary and delete are onUpdateCaption, onSetPrimary and onDeletePhoto port calls whose promises drive Saved, alerts and confirmation close; the upload, prompt, caption, primary and delete tests in animalPhotoGalleryEdges.render.test.tsx now wait on each port's recorded call and its settled promise before reading rendered text (test commit 2f7824fa3); removing the await onAddPhotos call failed 6 tests at that port wait, removing the caption/primary/delete port calls failed 6 at theirs, restored passed 23 of 23 with no timeout raised.
