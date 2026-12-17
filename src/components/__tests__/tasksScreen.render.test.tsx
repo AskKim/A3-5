@@ -267,7 +267,7 @@ describe('Tasks screen', () => {
     fireEvent.click(clearButton);
 
     const confirm = screen.getByRole('group', { name: 'Confirm clear overdue tasks' });
-    expect(within(confirm).getByText('Clear 2 overdue tasks? They will be deleted.')).toBeTruthy();
+    expect(within(confirm).getByText('Clear 2 overdue (outdated) tasks? They will be deleted.')).toBeTruthy();
     expect(within(confirm).getByText(/Order feed/)).toBeTruthy();
     expect(within(confirm).getByText(/Fix hutch/)).toBeTruthy();
     expect(
