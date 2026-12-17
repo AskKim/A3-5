@@ -16,6 +16,9 @@ no code or copy changed.
 
 **Result: 7 breaks.**
 
+**Fix status (2026-12-17, commit `b03fda559`):** all 7 breaks are fixed in `b03fda559`; the read
+above is kept as written and the brief-path note stays.
+
 | Lines or entry | What it says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
 | Brief path `docs/agent/state/STATE_PAGES.md` | "the index that says which state page holds what" | No file at `docs/agent/state/STATE_PAGES.md` exists (`git cat-file -e origin/main:docs/agent/state/STATE_PAGES.md` fails). The only file of that name is `docs/agent/STATE_PAGES.md`, titled `Dev — State Pages`, created by `a8515771c` as the standing state-page rule from Kim, not an index of pages. The state-page index is the `state/` table in `docs/agent/README.md` lines 30-122. | Point the next look at `docs/agent/README.md` (or give the index its own page at this path); do not call `docs/agent/STATE_PAGES.md` an index. |
@@ -47,6 +50,24 @@ no code or copy changed.
   folder here. The wording is broader than the tree.
 - Blank lines inside the `docs/agent/README.md` state table (for example lines 60, 62 and 65) split
   the Markdown table into separate pieces in a renderer. They are not missing links or stale entries.
+
+### Fix status (2026-12-17, commit `b03fda559`)
+
+- **Brief path / `docs/agent/STATE_PAGES.md` — fixed in `b03fda559`:** the page now says it is the
+  rule, not the state-page index, and that the real index is the `state/` table in
+  `docs/agent/README.md`; the brief-path note stays in the read above.
+- **`docs/agent/STATE_PAGES.md` 31-34 and 68-69 — fixed in `b03fda559`:** both places now say the
+  state page is named in `AR:` work-order briefs, not every brief.
+- **`docs/agent/README.md` row 92, `BUDGET_DIRECTIONS.md` — fixed in `b03fda559`:** the row now says
+  117 chunks and 373 for the dev preview, 110 chunks and 372 for the keeper, and 381 KiB.
+- **`docs/agent/README.md` row 96, `FRIEND_READY_FLOOR.md` — fixed in `b03fda559`:** the row now says
+  10 musts and 22 can-waits.
+- **`docs/agent/README.md` row 99, `idle-a6.md` — fixed in `b03fda559`:** the row now says it landed
+  as `4ddeb1214`; the state page itself was not edited.
+- **`docs/agent/README.md` row 106, `REMAINING_WORK.md` — fixed in `b03fda559`:** the row now
+  describes the plan-level queue index, the ledger corrections, and the pointer to the owner queue.
+- **`docs/agent/README.md` state table — fixed in `b03fda559`:** rows were added for
+  `repeat-questions-2026-12-16.md` and `nightly-upkeep-2026-12-16.md`.
 
 ## PART 2 — FOR AI / DEVELOPERS
 

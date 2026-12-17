@@ -104,7 +104,7 @@ page. `docs/agent/rules/WORK_ORDER_PROTOCOL.md` is 107 lines (89 non-blank), las
 | `git fetch origin main`, `git rev-parse origin/main` | `7d6855e00bdc3eb9d0e8d3b1ac467aed7ec1e0c6` |
 | `wc -l` and non-blank count on `WORK_ORDER_PROTOCOL.md` | 107 lines, 89 non-blank; last commit `311947a3c` |
 | `npm run audit:docs -- --check` | PASS: 4,613 files scanned, 70 READMEs, 0 findings (on this branch with this page and index rows) |
-| `npm run verify:agent-doc-links` | PASS: 3,296 Markdown links across 484 files and 216 fragments resolve (on this branch with this page indexed) |
+| `npm run verify:agent-doc-links` | PASS: 3,306 Markdown links across 484 files and 216 fragments resolve (on this branch with this page indexed) |
 | `npm run verify:plans` and `-- --mine ceb1817` | exit 0: `[verify:plans] PLANS mine=none claimed=0 quiet=1 open=17`; `QUIET android-sign-in-return (c24f845, 52h)`; `WORKED-UNCLAIMED windows-installer (edited 7h ago)` |
 | `npm run verify:plans -- --mine c24f845 --verbose` | exit 0: `PLANS mine=android-sign-in-return claimed=0 quiet=1 open=17 ::` plus 17 names |
 | `npm run plans:sync` | exit 0 PASS: main at `7d6855e00`; WARN claim `workorder-android-sign-in-return` taken on `39b63b5`, 1,726 commits behind; 1 stale claim |
@@ -138,5 +138,5 @@ page. `docs/agent/rules/WORK_ORDER_PROTOCOL.md` is 107 lines (89 non-blank), las
 | 105-107 | Resume, re-scan, skip list, Drop/Clear, suggestions-backlog | break 106 (plan-* omitted); line 107 and paths match |
 
 **Checks for this findings page.** `npm run audit:docs -- --check` PASS (4,613 files, 70 READMEs,
-0 findings), `npm run verify:agent-doc-links` PASS (3,296 links across 484 files, 216 fragments) and
+0 findings), `npm run verify:agent-doc-links` PASS (3,306 links across 484 files, 216 fragments) and
 `git diff --check` PASS. No source-page edit, code or copy change.
