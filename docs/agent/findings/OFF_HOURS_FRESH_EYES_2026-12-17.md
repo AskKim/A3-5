@@ -15,6 +15,8 @@ source page was not edited; docs only. No code or copy changed.
 
 **Result: 3 breaks.**
 
+**Fix status (2026-12-17):** all 3 breaks fixed in `5687f6191`; the reusable copy `AskKim/buffy/agent/TOKEN_FREE_WORK.md` fixed in `f748d5ecd`. None left open.
+
 | Lines | What the page says | What the tree shows | Proposed wording |
 | --- | --- | --- | --- |
 | 8 | "What either Buffy can do when the agent hours are gone." | The team now has three coding assistants: Bea, Bo and Casey. `docs/agent/team/README.md` says "The people: ... Bea and Bo are assistants; Casey, Terry, Jamie and Frank work the queue with Kim" and "Bea, Bo and Casey are Kim's coding team"; `docs/agent/rules/START_FAST.md` says "Casey works the queue. Bo is Buffy B."; `docs/agent/rules/START_AS_A_NEW_ASSISTANT.md` names "Bea, Bo and Casey"; `docs/agent/rules/WORKING_TOGETHER.md` binds "bea, casey, bo and any future one"; the `AskKim/buffy` README is titled "Buffy" and says "Shared docs for the Buffy team (Bo, Bea, Casey)". The old two-seat labels `Buffy A` / `Buffy B` are now legacy aliases for `bea` / `bo` (`scripts/lib/teamWire.ts:49-50`, `docs/agent/team/ASK.md:41`). "either Buffy" names two. | "What any assistant can do when the agent hours are gone." |
