@@ -1,5 +1,4 @@
 # Repo-wide coverage sweep, child 3. Successor to workorder-coverage-repo-sweep-1 and -2, which closed on
-claimed_by: c6c41a2
 # 2026-12-11 with 3,521 and 3,346 dark statements outside the boot-locked files. This order is the third
 # sweep and the first that targets what the average hides: one-armed branches, dark `catch` blocks, and
 # screens a test never renders.
