@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 07:04 CST — chats (chat: freebuff/e0479fb423cabc827ec352c8)
+
+- Did: Daily start-page recheck on fresh origin/main 38a6e8623: set Last-Edited Timestamp to 2026-12-17 on docs/agent/rules/START_AS_A_NEW_ASSISTANT.md and docs/agent/rules/START_FAST.md (both last changed in 5e6f58dbe); added the HANDS_OFF.md bullet to docs/agent/team/README.md and one clause naming docs/agent/team/HANDS_OFF.md in reading-order item 3 of START_AS_A_NEW_ASSISTANT.md; added state page docs/agent/state/start-page-recheck-2026-12-17.md, README rows and a LANDED.md line; docs only.
+- Ref: Branch docs/start-page-recheck-2026-12-17 from fresh origin/main 38a6e8623; no plan claimed; state page docs/agent/state/start-page-recheck-2026-12-17.md; landing through the Merge Train.
+- Do not repeat: No wake card, lessons log, START_FAST.md hard-rule wording, gate-parsed rule wording, prompt, scorecard, deploy file, budget, ceiling or AskKim/Pedigree file changed.
+- Chat: freebuff/e0479fb423cabc827ec352c8
+
 ### 2026-12-17 06:28 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
 
 - Did: Idle job 41 fire drill on fresh origin/main 001c568af, production keeper build assets/index-DrdiKFs5.js (builtAt 2026-12-17T12:17:20.598Z, commit 001c568a, dev false, base /, entry sha256 10bf97495dbede3a4bf29b74c2a5721168910abf85a98179ea03af45bf7178fd): fresh sample Rabbit workspace My Workspace had 293 animals (11 active / 282 archived), 3 breedings, 2 born litters, 8 weight care logs + 293 animal weight fields (301 values), 8 care logs, 7 tasks, 1 photo (313 B), 327 saved records, DB 520,192 B, schema 18; exported Timestamped Full Backup .JSON 593,699 B (parsed whole) and Complete Archive .zip 29,718 B (5 entries, testzip None, read whole); Settings factory reset with ERASE EVERYTHING showed first-run 0 saved records and fresh 323,584 B empty DB; restored JSON and ZIP on the empty workspace, reloaded, and both gave the same counts (293 animals, 282 archived, 3 breedings, 2 litters, 301 weight values, 8 care logs, 7 tasks, 1 photo, 327 saved records, schema 18); 22 non-settings table row digests matched; DB 528,384 B (+8,192 B, 127 to 129 pages), settings gained lastRestoreMeta and default weatherForecast (ZIP restore updated_at 2026-12-17T12:22:32.894Z); done condition MET (counts match; device named shared Ubuntu 24.04.5 host yoh4qov0c9, 4 CPUs, 8,321,658,880 B RAM, Node v24.22.1, Playwright 1.65.2, headless Chrome 159.0.8154.6, 1280x900, loopback 43157; no physical phone tested); no defect found; 0 console/page/request errors; wrote docs/agent/findings/FIRE_DRILL_BACKUP_WIPE_RESTORE_2026-12-17.md, docs rows, IDLE_WORK job 41; no app code or copy changed.
