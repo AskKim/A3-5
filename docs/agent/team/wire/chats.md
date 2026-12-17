@@ -22,13 +22,6 @@ marker, newest first.
 
 <!-- wire:entries -->
 
-### 2026-12-17 11:01 CST — chats (chat: freebuff/9da116a83982aebc61faa880)
-
-- Did: Walked Storage Stress against a real keeper Rabbit litter on fresh origin/main 8dd10304: 14 animals (2 parents, 12 kits), 1 breeding, 1 care log, 1 photo, 1 species profile, 6 tasks and settings built through the UI; baseline marked 0 and Clear disabled; Small wrote 361 rows; Cancel kept all 361 marked rows; Clear removed 361 and every keeper row and setting survived before and after reload; phone 390 x 844 and reload-before-Clear also passed. Found STRESS-KEEPER-1: a restored backup with keeper animal id stress-a-999999 was marked and Clear deleted it; fixed with strict per-table species, generated id shape and storage-stress-generated tag predicates plus a blocker that refuses runs while keeper rows use reserved shapes; red-first 5 failed then 9 focused test files and 69 tests passed; lint and build:audit passed; post-fix browser probes refused stress-a-999999 and kept arbitrary stress-keeper-* keeper rows across Small and Clear.
-- Ref: Findings page docs/agent/findings/STORAGE_STRESS_REAL_LITTER_SAFETY_2026-12-17.md with README rows in docs/README.md and docs/agent/README.md; defect STRESS-KEEPER-1 fixed in src/domain/storageStress.ts and src/components/StorageStressPage.tsx with tests in src/domain/__tests__/storageStress.test.ts and src/components/__tests__/storageStressPage.safety.test.tsx; land through the Merge Train.
-- Do not repeat: No live repo, dependency, gate, budget, ceiling or master prompt change; restore path can carry stress- ids (documented for Kim); arbitrary stress-keeper-* ids are allowed and kept, reserved stress-a-N/stress-b-N/stress-p-N shapes are refused; phone walk was cloud Chromium at 390 x 844, not a physical iPhone/PWA; separate import path and forced interrupted run were not tested.
-- Chat: freebuff/9da116a83982aebc61faa880
-
 ### 2026-12-17 10:27 CST — chats (chat: freebuff/84f7967f2994b4780bb02551)
 
 - Did: Checked OFFLINE-NET-4 from job 45: GET https://github.com/AskKim/Pedigree/releases is only the Settings -> About button click (src/components/AboutModal.tsx: RELEASES_URL line 33, handleOpenReleases lines 56-60, onClick line 242; bridge openExternalUrl or window.open), no fetch targets the releases page or GitHub API, the About dialog made 0 requests on open, and outside links are named in the switch notice at src/components/development/RuntimeSyncWorkspace.tsx line 188; recorded not a fault with no behaviour change
