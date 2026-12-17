@@ -35,6 +35,12 @@ marker, newest first.
 - Do not repeat: No store or workspace row exists in this panel; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
 - Chat: cf601bd
 
+### 2026-12-17 15:56 CST — chats (chat: s5b-crash-log-internals)
+
+- Did: Closed M2 S5b of workorder-coverage-repo-sweep-3: the landed crashLogStoreInternals.test.ts (18 tests) covers the diagnostics IndexedDB open timeout/blocked/upgrade/VersionError, the non-sticky toast timer, the ring read with no localStorage and the four logger self-failure catch arms; kept all 18 and added 3 tests to crashLogStoreArms.test.ts for the late open events (blocked/error after success, late success after blocked whose close throws). Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/crashLogStore.ts: statements 93.44 (442/473) to 99.36 (470/473), branches 86.98 (254/292) to 90.75 (265/292), functions 91.66 (66/72) to 100.00 (72/72); three statements stay dark with reasons (712-713, 717). Tests and docs only, no source change.
+- Ref: Row S5b marked [DONE] with the measured pair and reasons; state page docs/agent/state/s5b-crash-log-store-internals-2026-12-17.md added to both READMEs; COVERAGE.md unreachable row updated for 712-713 and 717.
+- Do not repeat: No open dependency; claim released after landing.
+- Chat: s5b-crash-log-internals
 ### 2026-12-17 15:25 CST — chats (chat: freebuff/d4cfd9ff46fb7fd923ba7a88)
 
 - Did: F11 of workorder-test-signals-and-fixtures on branch freebuff/d4cfd9ff46fb7fd923ba7a88 from fresh origin/main fe8446fb4: diagnosticsAndSupportPanel.deep.render.test.tsx keeps no store, so the copied report waits on the copyTextWithFallback clipboard port and the diagnostics log/config, clear, export, quota, photo-prune, health, cache and rebuild writes wait on their port calls and settled promises before reading rendered status, copy label, box, quota warning, feedback or closed confirmation; removing the write port calls failed all 13 changed tests at their port waits with assertion errors, restored passed 19 of 19 with the default 1 s timeout and none raised (test commit cf42d3a6b).
