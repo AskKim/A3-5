@@ -149,9 +149,9 @@ period on the slower side is the only real speed-up.
 
 ### What exists now
 
-The assistant-side recovery logs live in the public `AskKim/Misc` repo under
+The assistant-side recovery logs live in the public `AskKim/staging` repo under
 `logs/<assistant>/<ISO week>.md`; their rules are in
-[`logs/README.md`](https://github.com/AskKim/Misc/blob/main/logs/README.md): four weekly files,
+[`logs/README.md`](https://github.com/AskKim/staging/blob/main/logs/README.md): four weekly files,
 append only, sanitized digests, never read on a poll.
 
 ### What is not built yet
@@ -208,7 +208,9 @@ The channel, as landed:
   front-end work this round, and most of what they do is testing for us. Dated so it goes stale.
 - **Permission never crosses the channel:** no entry and no email grants a push to `AskKim/Pedigree`, a
   live deploy, a tag, or a master-prompt edit. Only the owner grants those.
-- **Handing finished files or staged work:** the public bridge repo `AskKim/Misc` and its
+- **Handing finished files or staged work:** the public bridge repo `AskKim/staging` and its
   `staging/<job>/MANIFEST.md` folder are described in [`MISC_BRIDGE.md`](./MISC_BRIDGE.md). Living
-  docs and ideas go in `AskKim/buffy`; files waiting to land go in `AskKim/Misc` `staging/<job>/`.
-  Scratch to-dos and recovery logs live in `AskKim/Misc` `todo/` and `logs/`.
+  docs and ideas go in `AskKim/buffy`; files waiting to land go in `AskKim/staging` `staging/<job>/`.
+  Per-assistant memory and task files live in `AskKim/buffy` `agent/per-assistant/<name>/`
+  (`memory.md`, `tasks.md`; the staging `todo/` files are pointers only now), and recovery logs live
+  at `AskKim/staging` `logs/`.

@@ -60,25 +60,25 @@ mean leave the file in `AskKim/Misc`; the staging shelf is not dev.
 | `docs/agent/team/RECAP_TEMPLATE.md` | The Recap shape and nine-section template. | `rules/RECAP.md`, `START_FAST.md`, `START_AS_A_NEW_ASSISTANT.md`, `team/README.md`, `docs/README.md`. Rule 8 says the shared copy lives in `AskKim/buffy` at `agent/RECAP_TEMPLATE.md`; the fresh-eyes read of `WORKING_TOGETHER.md` also names the copy still here as a mismatch. | MOVE (rewire to the buffy copy) |
 | `docs/agent/HELP_DOC_MEANINGS.md` | Kim's 2026-12-15 meanings for help and copy words (Archive, Retired, marks, Sold, cold store). | `findings/LOW_END_ONBOARDING_2026-12-15.md`, `findings/MODULE_SEAMS_2026-12-16.md`, `findings/NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-17.md`, `docs/README.md`; no check reads it. | MOVE |
 
-#### Batch 2 — Old walk and audit reports in `docs/agent/`
+#### Batch 2 — Old walk and audit reports (moved to `AskKim/buffy` `audits/`)
 
 | Path | What it is | Named by | Call |
 | --- | --- | --- | --- |
-| `docs/agent/AUDIT_SWEEP_2026-12-14.md` | 2026-12-14 audit sweep of every open row. | `docs/README.md`, `docs/agent/README.md`, `TAG_READINESS_2026-12-14.md`, state pages. | MOVE |
-| `docs/agent/DELETE_RESTORE_COUNTS_2026-12-14.md` | 2026-12-14 delete/restore count walk. | `docs/README.md`, `RELEASE_WALK_2026-12-14.md`, `findings/JOB_10_DELETE_RESTORE_COUNTS_2026-12-16.md`, state pages. | MOVE |
-| `docs/agent/EMPTY_STATES_2026-12-14.md` | 2026-12-14 list of every keeper-reachable empty state. | `docs/README.md`, `findings/ERROR_MESSAGES_2026-12-15.md`, state pages. | MOVE |
-| `docs/agent/FIRST_TEN_MINUTES_2026-12-14.md` | 2026-12-14 new-keeper first-ten-minutes walk. | `docs/README.md`, `AUDIT_SWEEP_2026-12-14.md`, state pages. | MOVE |
-| `docs/agent/KEEPER_ERROR_MESSAGES_2026-12-14.md` | 2026-12-14 list of every keeper-reachable error message. | `docs/README.md`, state pages. | MOVE |
-| `docs/agent/OFFLINE_READINESS_2026-12-14.md` | 2026-12-14 offline readiness report. | `docs/README.md`, `findings/DONE_WITHOUT_CHECK_2026-12-16.md`, state pages, wire entry. | MOVE |
-| `docs/agent/REGRESSION_WALK_2026-12-14.md` | 2026-12-14 regression walk. | `docs/README.md`, `docs/agent/README.md`, `REGRESSION_WALK_DESKTOP_2026-12-14.md`, state pages. | MOVE |
-| `docs/agent/REGRESSION_WALK_DESKTOP_2026-12-14.md` | 2026-12-14 desktop regression walk. | `docs/README.md`, `TAG_READINESS_2026-12-14.md`, `LANDED.md`. | MOVE |
-| `docs/agent/RELEASE_WALK_2026-12-14.md` | 2026-12-14 seven-step release walk report. | `docs/README.md`, `TAG_READINESS_2026-12-14.md`, `state/FRIEND_READY_FLOOR.md`, `state/release-walk-2026-12-14.md`. | MOVE |
-| `docs/agent/SAMPLE_ROW_COUNTS_2026-12-14.md` | 2026-12-14 check of sample-data row counts. | `docs/README.md`, `state/sample-row-counts.md`. | MOVE |
-| `docs/agent/TAB_ORDER_ADD_ANIMAL_2026-12-14.md` | 2026-12-14 tab-order and focus walk of the add-animal form. | `docs/README.md`, `state/idle-a6.md`. | MOVE |
-| `docs/agent/TAG_WALK_2026-12-14.md` | 2026-12-14 tag walk report. | `docs/README.md`, state pages. | MOVE |
-| `docs/agent/V3_BAR_RECHECK_2026-12-14.md` | 2026-12-14 V3 bar recheck. | `docs/README.md`, `docs/agent/README.md`. | MOVE |
-| `docs/agent/reports/AUDIT_BUILD_SCREENS.md` | 2026-12-13 look at audit-build-only screens. | `docs/README.md`, `docs/agent/README.md`, `PHONE_TEST_LIST.md`. | MOVE |
-| `docs/code-spaghetti-audit.md` | Old working findings log from the code spaghetti audit. | `docs/README.md`; no check reads it. | MOVE |
+| `AskKim/buffy` `audits/AUDIT_SWEEP_2026-12-14.md` | 2026-12-14 audit sweep of every open row. | `docs/README.md`, `docs/agent/README.md`, `TAG_READINESS_2026-12-14.md`, state pages. | MOVED |
+| `AskKim/buffy` `audits/DELETE_RESTORE_COUNTS_2026-12-14.md` | 2026-12-14 delete/restore count walk. | `docs/README.md`, `RELEASE_WALK_2026-12-14.md`, `findings/JOB_10_DELETE_RESTORE_COUNTS_2026-12-16.md`, state pages. | MOVED |
+| `AskKim/buffy` `audits/EMPTY_STATES_2026-12-14.md` | 2026-12-14 list of every keeper-reachable empty state. | `docs/README.md`, `findings/ERROR_MESSAGES_2026-12-15.md`, state pages. | MOVED |
+| `AskKim/buffy` `audits/FIRST_TEN_MINUTES_2026-12-14.md` | 2026-12-14 new-keeper first-ten-minutes walk. | `docs/README.md`, `AUDIT_SWEEP_2026-12-14.md`, state pages. | MOVED |
+| `AskKim/buffy` `audits/KEEPER_ERROR_MESSAGES_2026-12-14.md` | 2026-12-14 list of every keeper-reachable error message. | `docs/README.md`, state pages. | MOVED |
+| `AskKim/buffy` `audits/OFFLINE_READINESS_2026-12-14.md` | 2026-12-14 offline readiness report. | `docs/README.md`, `findings/DONE_WITHOUT_CHECK_2026-12-16.md`, state pages, wire entry. | MOVED |
+| `AskKim/buffy` `audits/REGRESSION_WALK_2026-12-14.md` | 2026-12-14 regression walk. | `docs/README.md`, `docs/agent/README.md`, `REGRESSION_WALK_DESKTOP_2026-12-14.md`, state pages. | MOVED |
+| `AskKim/buffy` `audits/REGRESSION_WALK_DESKTOP_2026-12-14.md` | 2026-12-14 desktop regression walk. | `docs/README.md`, `TAG_READINESS_2026-12-14.md`, `LANDED.md`. | MOVED |
+| `AskKim/buffy` `audits/RELEASE_WALK_2026-12-14.md` | 2026-12-14 seven-step release walk report. | `docs/README.md`, `TAG_READINESS_2026-12-14.md`, `state/FRIEND_READY_FLOOR.md`, `state/release-walk-2026-12-14.md`. | MOVED |
+| `AskKim/buffy` `audits/SAMPLE_ROW_COUNTS_2026-12-14.md` | 2026-12-14 check of sample-data row counts. | `docs/README.md`, `state/sample-row-counts.md`. | MOVED |
+| `AskKim/buffy` `audits/TAB_ORDER_ADD_ANIMAL_2026-12-14.md` | 2026-12-14 tab-order and focus walk of the add-animal form. | `docs/README.md`, `state/idle-a6.md`. | MOVED |
+| `AskKim/buffy` `audits/TAG_WALK_2026-12-14.md` | 2026-12-14 tag walk report. | `docs/README.md`, state pages. | MOVED |
+| `AskKim/buffy` `audits/V3_BAR_RECHECK_2026-12-14.md` | 2026-12-14 V3 bar recheck. | `docs/README.md`, `docs/agent/README.md`. | MOVED |
+| `AskKim/buffy` `audits/AUDIT_BUILD_SCREENS.md` | 2026-12-13 look at audit-build-only screens. | `docs/README.md`, `docs/agent/README.md`, `PHONE_TEST_LIST.md`. | MOVED |
+| `AskKim/buffy` `audits/legacy/code-spaghetti-audit.md` | Old working findings log from the code spaghetti audit. | `docs/README.md`; no check reads it. | MOVED |
 
 #### Batch 3 — Archive reports and old proof
 

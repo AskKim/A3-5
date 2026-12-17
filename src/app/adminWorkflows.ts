@@ -115,6 +115,12 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     humans: 'Safely previews (`dry_run: true` by default) and extracts an uploaded `.zip` archive into a folder (default `android-wrapper/`), then deletes the `.zip` and commits (via PR on `main`).',
   },
   {
+    file: '.github/workflows/report-failed-branches.yml',
+    name: 'Failed Branch Unmerged Report',
+    group: 'Repository ops & promotion',
+    humans: 'Daily report-only refresh of the `failed-*` Merge Train branches still kept off `main`. It fetches fresh `origin/main` and origin `failed-*` heads, reuses the cleanup workflow\'s own `git cherry` test, lists each unmerged branch with its age and the failed gate it names when known, names branches older than 3 days, and notes the three kept branches that need a call. It comments only on the existing `failed-branch-cleanup` rolling issue and never deletes a branch, pushes to `main`, edits repo files, opens a PR or opens a new issue.',
+  },
+  {
     file: '.github/workflows/land-queue.yml',
     name: 'Merge Train (queue-* -> main)',
     group: 'Repository ops & promotion',
@@ -131,6 +137,12 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     name: 'Orphan Docs and Retired Wake Cards',
     group: 'Repository ops & promotion',
     humans: 'Runs once a week on the newest `main`: lists tracked `docs/**/*.md` pages that no other tracked Markdown page links to and that no index names, and wake cards in `docs/agent/team/wake/` whose chat label is retired. It writes the findings with each path and why it is listed to one rolling GitHub issue labelled `orphan-docs-retired-cards`. A clean run updates the same issue with a short clean result. It never edits a repository file, never pushes to `main` and never opens a pull request.',
+  },
+  {
+    file: '.github/workflows/owner-register-digest.yml',
+    name: 'Owner Register Digest',
+    group: 'Repository ops & promotion',
+    humans: 'Runs every day on the newest `main`: runs `npm run verify:human-register` and `npm run owner:queue`, lists every open row waiting on Kim split into hard and soft with a one-line ask, and flags any row whose evidence path or anchor text no longer matches the tree or whose tracked plan has closed. It writes the digest to one rolling GitHub issue labelled `owner-register-digest`, and a clean run still updates the same issue with a short clean result. It never edits the register or any repository file, never pushes to `main` and never opens a pull request. Closing or rewriting a row is Kim\'s or Bo\'s call.',
   },
   {
     file: '.github/workflows/push-to-dev-repo.yml',

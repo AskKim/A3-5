@@ -1,15 +1,15 @@
 SPDX-FileCopyrightText: 2024-2026 AskKim
 SPDX-License-Identifier: AGPL-3.0-or-later
 
-# The staging bridge: AskKim/Misc
+# The staging bridge: AskKim/staging
 
-**Last-Edited Timestamp:** 2026-12-16
+**Last-Edited Timestamp:** 2026-12-17
 
 ## PART 1 — FOR HUMANS
 
 ### What it is
 
-`AskKim/Misc` is a second public repo that Kim and the chats can both reach. It is the bridge: it
+`AskKim/staging` is a second public repo that Kim and the chats can both reach. It is the bridge: it
 stages work for a chat to land in `AskKim/A3-5`. It is a staging shelf, not the record: nothing in it
 lands by itself, and `AskKim/A3-5` is still the record of truth. A chat can read from it and write
 to it through GitHub without adding the repo to its project.
@@ -31,8 +31,11 @@ The old `kim/` folder is gone.
   A chat's brief then comes down to: open the manifest, copy the files it names, apply the written
   edits, run the checks and land through the merge train. Staging works best with a `WO:` brief: the
   work-order reply names the work order and says complete, and the landing chat then places the files.
-- `todo/<assistant>.md` holds one scratch to-do pad per assistant (`bea`, `bo`, `casey`), plus
-  `todo/README.md`. It is working memory, not the record.
+- `todo/<assistant>.md` holds one pointer file per assistant (`bea`, `bo`, `casey`), plus
+  `todo/README.md`; they are pointers only now, not the record. The per-assistant working files
+  moved to `AskKim/buffy`: `agent/per-assistant/<name>/memory.md` (pseudo memory notes) and
+  `agent/per-assistant/<name>/tasks.md` (the standing task list), read on the poll after the jogger;
+  each assistant writes only its own folder.
 - `logs/<assistant>/<YYYY-Www>.md` holds recovery logs, one folder per assistant (`bea`, `bo`,
   `casey`), up to four weekly files kept, append-only. They are recovery-only: never read them on a
   poll; open the newest file only when a fact seems missing or stayed in a chat. `logs/README.md`
@@ -48,7 +51,7 @@ The old `kim/` folder is gone.
   work-order reply names the work order and says complete, then the landing chat places the files.
 - **It is neutral when the chat must read the repo anyway.** This is a file that is trivial to write
   but where the chat still has to read the repo to place it, or a one-line string change inside a
-  file it must also test and re-lock. The saving is about zero, so do not add the `Misc` step; keep
+  file it must also test and re-lock. The saving is about zero, so do not add the `staging` step; keep
   the brief small instead.
 - **Never use the bridge for work that must run or be seen, or that is not public.** This covers
   code, tests, layout, gates, locks, `App.tsx`, merge-train runs, deploy files, ceilings, and
@@ -57,7 +60,7 @@ The old `kim/` folder is gone.
 
 ### Limits
 
-`AskKim/Misc` is public: nothing private, nothing from a keeper, no real herd data and no secret goes
+`AskKim/staging` is public: nothing private, nothing from a keeper, no real herd data and no secret goes
 near it. Anything from Kim's own records, real herd files or keeper-supplied backups goes in the
 private repo `AskKim/pedigree-private` instead, under the private-repo rule "In is free, out is her
 word": we may always move things into it, and we never delete anything out of it without checking
@@ -76,7 +79,7 @@ does not treat a staged file as tested.
 - `AskKim/buffy` — the public home for living, non-load-bearing docs, ideas, agent working docs and
   audit reports (renamed from `AskKim/Docs` on 2026-12-16); every assistant may edit it directly with
   its own GitHub tools. The wire and ask line are still in A3-5; their move to buffy is a plan, not done.
-- `AskKim/Misc` — the public staging shelf for files waiting to land that a chat copies in, checks
+- `AskKim/staging` — the public staging shelf for files waiting to land that a chat copies in, checks
   and lands; nothing here lands by itself.
 - `AskKim/pedigree-private` — the private shelf for Kim's own records, real herd files and
   keeper-supplied backups; in is free, out is her word.
@@ -90,7 +93,7 @@ Build caches are not tracked: `tsconfig.tsbuildinfo` is TypeScript build debris,
 
 ### Repo and manifest shape
 
-- **Repo:** `AskKim/Misc`, public. A chat does not need `Misc` added to its project to read or write
+- **Repo:** `AskKim/staging`, public. A chat does not need `staging` added to its project to read or write
   it through GitHub.
 - **Living docs:** `AskKim/buffy`, public, renamed from `AskKim/Docs` on 2026-12-16, holds living,
   non-load-bearing docs, ideas, agent working docs and audit reports; each assistant edits it directly
@@ -101,12 +104,15 @@ Build caches are not tracked: `tsconfig.tsbuildinfo` is TypeScript build debris,
   `staging/README.md` states the rule that every job folder has one manifest. Staging works best
   with a `WO:` brief; the work-order reply names the work order and says complete, and the landing
   chat then places the files.
-- **Scratch to-dos:** `todo/<assistant>.md` (one file per assistant: `bea`, `bo`, `casey`);
-  `todo/README.md` describes the pads. Working memory only.
+- **Per-assistant files:** `AskKim/buffy` `agent/per-assistant/<name>/` holds `memory.md` (pseudo
+  memory notes) and `tasks.md` (the standing task list), read on the poll after the jogger; each
+  assistant writes only its own folder, and the word is `tasks` because these are standing files,
+  not temporary ones. The staging `todo/<assistant>.md` files (`bea`, `bo`, `casey`, plus
+  `todo/README.md`) are pointers only now.
 - **Recovery logs:** `logs/<assistant>/<YYYY-Www>.md` (`bea/`, `bo/`, `casey/`), one ISO-week file per
   folder, up to four kept; `logs/README.md` holds the rule and append method and `logs/check.mjs`
   validates it. Append-only, recovery-only, never read on a poll.
-- **Landing:** nothing in `AskKim/Misc` is a landing. A3-5 lands only through the merge train on
+- **Landing:** nothing in `AskKim/staging` is a landing. A3-5 lands only through the merge train on
   protected `main`.
 - **Chat-side rule:** staging works best with a `WO:` brief; the work-order reply names the work order
   and says complete, then the chat reads the manifest, lifts each file by its name, copies it into
@@ -130,15 +136,15 @@ rewrite, the job is not a bridge job.
 
 ### Job classes
 
-| Class | Use `Misc`? | What belongs there | What the chat does |
+| Class | Use `staging`? | What belongs there | What the chat does |
 | --- | --- | --- | --- |
 | Finished, untested file waiting to land | Yes | Findings, wording sheets, images, a manifest, a decision record, a full work order — work an assistant can author completely with no testing | Reads one manifest, copies files in, applies the written edits, runs checks, lands |
-| Neutral | No | The chat must read the repo anyway: a file trivial to write but it still must read the repo to place it, or a one-line string change inside a file it must test and re-lock | Keeps the brief small and writes directly; the `Misc` step saves about zero |
+| Neutral | No | The chat must read the repo anyway: a file trivial to write but it still must read the repo to place it, or a one-line string change inside a file it must test and re-lock | Keeps the brief small and writes directly; the `staging` step saves about zero |
 | Never | Never | Code, tests, layout, gates, locks, `App.tsx`, merge-train runs, deploy files, ceilings, or anything private or coming from a keeper | Writes and tests fresh in the chat; an untested staged patch costs more time to debug |
 
 ### Limits and private repo
 
-- `AskKim/Misc` is public: no private material, nothing from a keeper, no real herd data, no secret.
+- `AskKim/staging` is public: no private material, nothing from a keeper, no real herd data, no secret.
 - Kim's own records, real herd files and keeper-supplied backups go to `AskKim/pedigree-private`, never
   to public repos. Rule: in is free, out is her word — move in freely, never delete out without
   checking with Kim first.
@@ -149,7 +155,7 @@ rewrite, the job is not a bridge job.
 - `AskKim/A3-5` — public record of truth; one writer, the merge-train bot.
 - `AskKim/buffy` — public home for living, non-load-bearing docs, ideas, agent working docs and
   audit reports; assistants edit it directly. The wire and ask line stay in A3-5 until their planned move.
-- `AskKim/Misc` — public staging shelf for files waiting to land; files copied, tested and landed by a chat.
+- `AskKim/staging` — public staging shelf for files waiting to land; files copied, tested and landed by a chat.
 - `AskKim/pedigree-private` — private shelf for Kim's records, real herd files and keeper-supplied
   backups.
 

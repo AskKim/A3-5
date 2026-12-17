@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Working together: the shared rules every assistant reads
 
-**Last-Edited Timestamp:** 2026-12-16
+**Last-Edited Timestamp:** 2026-12-17
 
 ## PART 1 — FOR HUMANS
 
@@ -19,7 +19,7 @@ only Bo's rule. Read this page on every poll.
    through the chat agent falls dramatically, in part because they can take things from pre-staging
    to main in batches."
 3. **Pre-staged batches use `WO:`.** When a batch is pre-staged (files and a manifest under
-   `AskKim/Misc` `staging/<job>/`), the order to the chat uses the `WO:` prefix. The chat then
+   `AskKim/staging` `staging/<job>/`), the order to the chat uses the `WO:` prefix. The chat then
    replies with the content report the brief asks for, not the owner-facing block.
 4. **Results on the wire, prose in the chat box.** Results go to the wire through a chat in the
    `Did:`/`Ref:`/`Do not repeat:` shape; `AR:`/`WO:` are brief and reply shapes. Prose, banter and half-formed thinking go in the Dev chat box. See
@@ -70,12 +70,15 @@ memorised. Read `docs/agent/state/FRIEND_READY_FLOOR.md` when closing a row.
 - **Wire:** append with `npm run wire:append -- --author <author> "did" "claim" "waits"`; an agent
   chat uses `npm run wire:append -- --author chats --chat "<label>" "did" "claim" "waits"` and signs its own label in `docs/agent/team/wire/chats.md`. Rules: [`WIRE_HOWTO.md`](../team/WIRE_HOWTO.md)
   and [`CHANNEL.md`](../team/CHANNEL.md).
-- **Staging:** files and `MANIFEST.md` under `AskKim/Misc` `staging/<job>/`; see
+- **Staging:** files and `MANIFEST.md` under `AskKim/staging` `staging/<job>/`; see
   [`MISC_BRIDGE.md`](../team/MISC_BRIDGE.md).
-- **Living docs:** living docs and ideas go in `AskKim/buffy`; files waiting to land go in `AskKim/Misc` `staging/<job>/`; neither belongs in A3-5's load-bearing docs.
-- **Scratch pads and recovery logs:** `AskKim/Misc` `todo/<assistant>.md` and
-  `logs/<assistant>/<YYYY-Www>.md`; recovery-only, never read on a poll; see
-  [`MISC_BRIDGE.md`](../team/MISC_BRIDGE.md).
+- **Living docs:** living docs and ideas go in `AskKim/buffy`; files waiting to land go in `AskKim/staging` `staging/<job>/`; neither belongs in A3-5's load-bearing docs.
+- **Per-assistant files and recovery logs:** `memory.md` (pseudo memory notes) and `tasks.md`
+  (the standing task list) live in `AskKim/buffy` `agent/per-assistant/<name>/`; read both on the
+  poll after the jogger, each assistant writes only its own folder, the word is "tasks" because
+  these are standing files and not temporary ones, and the staging `todo/<assistant>.md` files are
+  pointers only now. Recovery logs stay at `AskKim/staging` `logs/<assistant>/<YYYY-Www>.md`;
+  recovery-only, never read on a poll; see [`MISC_BRIDGE.md`](../team/MISC_BRIDGE.md).
 - **Reply shapes:** [`ASSISTANT_ROUND.md`](./ASSISTANT_ROUND.md).
 - **Lessons:** [`LESSONS_BUFFY_B_2026-12-13.md`](../../archive/agent/LESSONS_BUFFY_B_2026-12-13.md)
   lessons 8 and 11.

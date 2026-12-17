@@ -17,7 +17,7 @@ This folder holds the team files so a teammate can pick up the work without read
 - `CHANNEL.md` — how assistants reach each other: the wire, the three ways to wake one, the mail
   recipe, the cursor rule, and what permission may never travel this way.
 
-- `MISC_BRIDGE.md` — the public staging bridge `AskKim/Misc` beside the private repo: what it is, its
+- `MISC_BRIDGE.md` — the public staging bridge `AskKim/staging` beside the private repo: what it is, its
   folders, the three classes of job, the public-only limits and the chat-side lift-and-check rule.
 
 - `HANDS_OFF.md` — the files a chat holds (gates, chunk budget, merge train, plans): read it before
@@ -29,7 +29,7 @@ This folder holds the team files so a teammate can pick up the work without read
 
 - `RULINGS_<date>.md` — the owner's rulings for one day, in her words, with the reason and where each one is enforced. The newest is `RULINGS_2026-12-13.md`.
 
-Two team prose pages moved to `AskKim/buffy` on 2026-12-17: the shared system's defect list at `agent/CROSS_TALK_FINDINGS.md` (no app change lives there) and the Recap template at `agent/RECAP_TEMPLATE.md` (its title line and nine sections). Who writes a Recap, when, and where it is kept: [`../rules/RECAP.md`](../rules/RECAP.md). This folder keeps only what the build, a check or a poll reads.
+Two team prose pages moved to `AskKim/buffy` on 2026-12-17: the shared system's defect list at `agent/CROSS_TALK_FINDINGS.md` (no app change lives there) and the Recap template at `agent/RECAP_TEMPLATE.md` (its title line and ten sections). Who writes a Recap, when, and where it is kept: [`../rules/RECAP.md`](../rules/RECAP.md). This folder keeps only what the build, a check or a poll reads.
 
 These files live in the repo on purpose. An assistant's own notes are private to its account and do not survive a new chat. This folder does.
 
@@ -42,12 +42,13 @@ These files live in the repo on purpose. An assistant's own notes are private to
 
 - The live repo is `AskKim/Pedigree`. Agents are read-only there, and live deploy is manual.
 
-- The public staging bridge is [`MISC_BRIDGE.md`](./MISC_BRIDGE.md): `AskKim/Misc` shelves public,
+- The public staging bridge is [`MISC_BRIDGE.md`](./MISC_BRIDGE.md): `AskKim/staging` shelves public,
   fully authored work for a chat to copy, check and land; it is not the record and nothing there
   lands by itself. Living docs and ideas go in `AskKim/buffy`; files waiting to land go in
-  `AskKim/Misc` `staging/<job>/`; scratch pads are `AskKim/Misc` `todo/<assistant>.md` and
-  recovery-only logs are `AskKim/Misc` `logs/<assistant>/`; neither belongs in A3-5's load-bearing
-  docs. Kim's own records, real herd files and keeper-supplied backups go to
+  `AskKim/staging` `staging/<job>/`; per-assistant `memory.md` and `tasks.md` live in `AskKim/buffy`
+  `agent/per-assistant/<name>/` (read on the poll after the jogger, each assistant writes only its
+  own folder; the staging `todo/<assistant>.md` files are pointers only now) and recovery-only logs
+  are `AskKim/staging` `logs/<assistant>/`; neither belongs in A3-5's load-bearing docs. Kim's own records, real herd files and keeper-supplied backups go to
   `AskKim/pedigree-private` instead, under the private-repo rule in
   [`START_AS_A_NEW_ASSISTANT.md`](../rules/START_AS_A_NEW_ASSISTANT.md) ("In is free, out is her
   word"), and the public cleaning rule still applies.
