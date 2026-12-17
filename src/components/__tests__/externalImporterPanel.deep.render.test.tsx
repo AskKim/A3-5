@@ -10,7 +10,7 @@
  * the photo-optimise hand-off.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { strToU8, zipSync } from 'fflate';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Animal, AnimalPhoto, SpeciesProfile } from '../../domain/models';
@@ -280,11 +280,22 @@ function lastParseOptions(): ImporterRunOptions | undefined {
   return call?.[3];
 }
 
+async function waitForParseSettled(callsBefore: number): Promise<void> {
+  await waitFor(() =>
+    expect(parseExternalImportMock.mock.calls.length).toBeGreaterThan(callsBefore)
+  );
+  const result = parseExternalImportMock.mock.results.at(-1);
+  expect(result?.type).toBe('return');
+  await act(async () => {
+    await expect(result?.value).resolves.toBe(nextPreview);
+  });
+}
+
 async function stageAndPreview(container: HTMLElement, preview: PlatformImportPreview) {
+  const callsBefore = parseExternalImportMock.mock.calls.length;
   nextPreview = preview;
   stageFiles(container, [new File(['Name,Species\nBramble,Rabbit\n'], 'herd.csv', { type: 'text/csv' })]);
-  await waitFor(() => expect(parseExternalImportMock).toHaveBeenCalled());
-  await waitFor(() => expect(screen.queryByRole('button', { name: /^Merge / })).not.toBeNull());
+  await waitForParseSettled(callsBefore);
 }
 
 describe('ExternalImporterPanel staging guards', () => {
@@ -352,8 +363,10 @@ describe('ExternalImporterPanel staging guards', () => {
   });
 
   it('stages the readable file when an empty file is picked beside it and names the empty file plainly', async () => {
-    nextPreview = buildPreview({ animals: [incomingAnimal()] });
+    const preview = buildPreview({ animals: [incomingAnimal()] });
+    nextPreview = preview;
     const { container } = renderPanel();
+    const callsBefore = parseExternalImportMock.mock.calls.length;
 
     stageFiles(container, [
       new File(['Name,Species\nBramble,Rabbit\n'], 'herd.csv', { type: 'text/csv' }),
@@ -361,13 +374,14 @@ describe('ExternalImporterPanel staging guards', () => {
     ]);
 
     await waitFor(() => expect(screen.getByText(/Staged Export Archives \(1\)/)).toBeTruthy());
+    await waitForParseSettled(callsBefore);
     expect(
       await screen.findByText(
         'Left out "blank.csv" because it is empty. The other file is ready to review.'
       )
     ).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
-    expect(await screen.findByRole('button', { name: /Merge 1 Animals/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Merge 1 Animals/i })).toBeTruthy();
     const call = parseExternalImportMock.mock.calls.at(-1);
     const archives = call?.[1] ?? [];
     expect(archives).toHaveLength(1);
@@ -442,12 +456,15 @@ describe('ExternalImporterPanel staging guards', () => {
     await waitFor(() =>
       expect(screen.getByText(/Unpacking and scanning archive in background worker/i)).toBeTruthy()
     );
+    await waitFor(() => expect(parseExternalImportMock).toHaveBeenCalledTimes(1));
+    const parseResult = parseExternalImportMock.mock.results[0]?.value;
+    const preview = buildPreview({ animals: [incomingAnimal()] });
+    parseDeferred.resolve(preview);
+    await act(async () => {
+      await expect(parseResult).resolves.toBe(preview);
+    });
 
-    parseDeferred.resolve(buildPreview({ animals: [incomingAnimal()] }));
-
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: /Merge 1 Animals/ })).toBeTruthy()
-    );
+    expect(screen.getByRole('button', { name: /Merge 1 Animals/ })).toBeTruthy();
     expect(screen.queryByText(/Unpacking and scanning archive/i)).toBeNull();
   });
 });
@@ -559,28 +576,30 @@ describe('ExternalImporterPanel spreadsheet review', () => {
     expect(within(region).getByText(/Samples: Bramble · Clover/i)).toBeTruthy();
     expect(within(region).getByText('Unmapped')).toBeTruthy();
 
+    const beforeTag = parseExternalImportMock.mock.calls.length;
     fireEvent.change(within(region).getByLabelText('Ear Tag'), {
       target: { value: 'tattoo' },
     });
-    await waitFor(() =>
-      expect(lastParseOptions()?.csvColumnMapping).toEqual({ 'herd.csv::Ear Tag': 'tattoo' })
-    );
+    await waitForParseSettled(beforeTag);
+    expect(lastParseOptions()?.csvColumnMapping).toEqual({ 'herd.csv::Ear Tag': 'tattoo' });
 
     const reset = within(region).getByRole('button', { name: /Reset Auto-Mapping/i });
     expect(reset).toBeTruthy();
 
+    const beforeIgnore = parseExternalImportMock.mock.calls.length;
     fireEvent.change(within(region).getByLabelText('Animal Name'), {
       target: { value: '' },
     });
-    await waitFor(() =>
-      expect(lastParseOptions()?.csvColumnMapping).toEqual({
-        'herd.csv::Ear Tag': 'tattoo',
-        'herd.csv::Animal Name': '__ignore__',
-      })
-    );
+    await waitForParseSettled(beforeIgnore);
+    expect(lastParseOptions()?.csvColumnMapping).toEqual({
+      'herd.csv::Ear Tag': 'tattoo',
+      'herd.csv::Animal Name': '__ignore__',
+    });
 
+    const beforeReset = parseExternalImportMock.mock.calls.length;
     fireEvent.click(within(region).getByRole('button', { name: /Reset Auto-Mapping/i }));
-    await waitFor(() => expect(lastParseOptions()?.csvColumnMapping).toBeUndefined());
+    await waitForParseSettled(beforeReset);
+    expect(lastParseOptions()?.csvColumnMapping).toBeUndefined();
     expect(screen.queryByRole('button', { name: /Reset Auto-Mapping/i })).toBeNull();
   });
 
@@ -790,11 +809,11 @@ describe('ExternalImporterPanel spreadsheet review', () => {
     expect(within(region).getByText('Thistle')).toBeTruthy();
     expect(within(region).getByText('Placeholder Ancestor')).toBeTruthy();
 
+    const callsBefore = parseExternalImportMock.mock.calls.length;
     fireEvent.click(within(region).getByRole('checkbox'));
 
-    await waitFor(() =>
-      expect(lastParseOptions()?.createPlaceholderAncestorsForUnlinked).toBe(false)
-    );
+    await waitForParseSettled(callsBefore);
+    expect(lastParseOptions()?.createPlaceholderAncestorsForUnlinked).toBe(false);
   });
 
   it('shows the deferred-media notice and appends photo filenames when asked', async () => {
@@ -810,13 +829,13 @@ describe('ExternalImporterPanel spreadsheet review', () => {
     );
 
     expect(screen.getByText(/additional media files/i)).toBeTruthy();
+    const callsBefore = parseExternalImportMock.mock.calls.length;
     fireEvent.click(
       screen.getByLabelText(/Append original archive photo filenames to animal text notes/i)
     );
 
-    await waitFor(() =>
-      expect(lastParseOptions()?.appendDeferredImageFilenamesToNotes).toBe(true)
-    );
+    await waitForParseSettled(callsBefore);
+    expect(lastParseOptions()?.appendDeferredImageFilenamesToNotes).toBe(true);
   });
 
   it('counts active and archived animals and commits a lifecycle override', async () => {
@@ -878,23 +897,23 @@ describe('ExternalImporterPanel spreadsheet review', () => {
 
     expect(screen.getByText(/New Custom Livestock Species Detected \(1\)/i)).toBeTruthy();
 
+    const beforeGestation = parseExternalImportMock.mock.calls.length;
     fireEvent.change(screen.getByLabelText(/Gestation \(days\)/i), {
       target: { value: '300' },
     });
-    await waitFor(() =>
-      expect(lastParseOptions()?.customSpeciesOverrides?.yak?.gestationDays).toBe(300)
-    );
+    await waitForParseSettled(beforeGestation);
+    expect(lastParseOptions()?.customSpeciesOverrides?.yak?.gestationDays).toBe(300);
 
+    const beforeMale = parseExternalImportMock.mock.calls.length;
     fireEvent.change(screen.getByLabelText('Male Term'), { target: { value: 'Bull' } });
-    await waitFor(() =>
-      expect(lastParseOptions()?.customSpeciesOverrides?.yak?.maleLabel).toBe('Bull')
-    );
+    await waitForParseSettled(beforeMale);
+    expect(lastParseOptions()?.customSpeciesOverrides?.yak?.maleLabel).toBe('Bull');
 
     // A cleared number field clamps back to one day rather than sending zero.
+    const beforeWean = parseExternalImportMock.mock.calls.length;
     fireEvent.change(screen.getByLabelText(/Wean \(\+days\)/i), { target: { value: '0' } });
-    await waitFor(() =>
-      expect(lastParseOptions()?.customSpeciesOverrides?.yak?.weanDaysAfterBirth).toBe(1)
-    );
+    await waitForParseSettled(beforeWean);
+    expect(lastParseOptions()?.customSpeciesOverrides?.yak?.weanDaysAfterBirth).toBe(1);
   });
 });
 

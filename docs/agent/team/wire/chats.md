@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Row F12 marked [DONE] and rewritten to the real signal; claim c2bd22e released; branch wo/f12-economics-ledger-save-port-signal lands through the Merge Train.
 - Do not repeat: No store or ledger-row write exists on this screen; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
 - Chat: freebuff/2bd22e7b322886b7836ac6ed
+### 2026-12-17 15:41 CST — chats (chat: c097d89)
+
+- Did: F13 of workorder-test-signals-and-fixtures on branch freebuff/097d8934fb3f33eb6ffa77e3 from fresh origin/main 29ca2c79a: ExternalImporterPanel keeps no store and writes no workspace row; its parse effect calls the app port parseExternalImportOffThread and writes the resolved PlatformImportPreview with setArchivePreview(parsed). The 22 text-wait tests now wait on the parse port's recorded call and settled preview promise before reading the rendered counts or controls, keeping every screen assertion (test commit ecf716a9a). Removing the port call failed all 22 at the parse-port wait with assertion errors (plus the unchanged same-named staging test at its parse-call-arguments wait); removing setArchivePreview(parsed) failed all 22 at screen assertions; restored passed 32 of 32 with the default 1 s timeout and none raised.
+- Ref: Row F13 marked [DONE] and rewritten to the real signal; claim c097d89 released; branch freebuff/097d8934fb3f33eb6ffa77e3 lands through the Merge Train.
+- Do not repeat: No store or workspace row exists in this panel; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: c097d89
 
 ### 2026-12-17 14:59 CST — chats (chat: freebuff/7e43a1d280d93ef8ca57a409)
 
