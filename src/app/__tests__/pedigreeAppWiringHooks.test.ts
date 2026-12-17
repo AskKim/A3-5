@@ -197,6 +197,8 @@ describe('pedigree runtime defaults wiring', () => {
 
     await hook(mocks.lazy, 'onRefreshPrecache')();
     expect(mocks.pwa.refresh).toHaveBeenCalledTimes(1);
+
+    expect(hook(mocks.lazy, 'isOnline')()).toBe(true);
   });
 
   it('forwards the browser file bridge and runtime callbacks', async () => {

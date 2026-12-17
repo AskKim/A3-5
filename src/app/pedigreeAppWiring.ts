@@ -73,6 +73,7 @@ import { acquireForegroundTransferLease } from '../storage/storageProbes';
 import {
   configureCapturedIdeasBackingStore,
   configureStorageProtectionBridge,
+  getEffectiveOnlineStatus,
   isIosBrowser,
   isStandalonePwa,
   recordServerDateHeaderSkew,
@@ -148,6 +149,8 @@ export function initializePedigreeRuntimeDefaults(bridge?: IPlatformBridge): IPl
     onRefreshPrecache: async () => {
       await refreshPrecacheThroughServiceWorker();
     },
+    // OFFLINE-NET-2: Manual Offline Mode holds the route-open `/build.json` check.
+    isOnline: getEffectiveOnlineStatus,
   });
 
   configureWebFileBridge({

@@ -22,12 +22,33 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 10:00 CST — chats (chat: c76e7d3)
+
+- Did: F4 of workorder-test-signals-and-fixtures on branch wo/f4-animal-photo-gallery-save-port-signal from fresh origin/main 694b032b1: AnimalPhotoGallery keeps no store and writes no photo blob; its save is the onAddPhotos(optimizedPayloads) port call whose promise drives the decode error and primary prompt, and caption, primary and delete are onUpdateCaption, onSetPrimary and onDeletePhoto port calls whose promises drive Saved, alerts and confirmation close; the upload, prompt, caption, primary and delete tests in animalPhotoGalleryEdges.render.test.tsx now wait on each port's recorded call and its settled promise before reading rendered text (test commit 2f7824fa3); removing the await onAddPhotos call failed 6 tests at that port wait, removing the caption/primary/delete port calls failed 6 at theirs, restored passed 23 of 23 with no timeout raised.
+- Ref: Row F4 marked [DONE] and rewritten to the real signal; claim c76e7d3 released; branch wo/f4-animal-photo-gallery-save-port-signal lands through the Merge Train.
+- Do not repeat: No stored photo blob or store exists on this component; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: c76e7d3
+
 ### 2026-12-17 09:43 CST — chats (chat: ask-per-assistant-2026-12-17)
 
 - Did: Asked Bea and Casey by ask line to move their own per-assistant memory and task content from AskKim/staging todo/bea.md and todo/casey.md into AskKim/buffy agent/per-assistant/<name>/memory.md and tasks.md, keeping existing entries and the folder README layout, and to leave a pointer in their staging todo file like Bo did.
 - Ref: Two ask entries in docs/agent/team/ask/bo.md for Bea and Casey; the helper rebuilt docs/agent/team/ask/INDEX.md; this landing.
 - Do not repeat: No bea or casey file written and no answer given for them; no prompt, scorecard, deploy file, budget, ceiling, verify:* threshold, AskKim/Pedigree, export/, import/, upload/ or old/ file touched.
 - Chat: ask-per-assistant-2026-12-17
+
+### 2026-12-17 09:38 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
+
+- Did: Idle job 48 network back after a queue on fresh origin/main 6eb286214, production keeper build assets/index-kUTxZhcR.js (builtAt 2026-12-17T15:11:54.748Z, commit 6eb28621, dev false, base /, entry sha256 aa8da082057414788ac8d870e6928b10a3f9e59e3aa6b97dd7ecd607e1ebddf1, 378,402 B, precache 128 entries / 4407.78 KiB): the app has a local delta outbox in IndexedDB pedigree_sync_v1 -> sync_outbox, not a draining network send queue (cloud-sync and p2p-sync hidden in keeper build; no online/focus drain). Manual Offline Mode ON plus network cut queued add/edit rabbit (Job48 Queue Rabbit -> Job48 Queue Raised), weight 6.25 lb, care log, breeding + litter (2 kits), task add/complete (Job48 queue chore), photo, CSV export, pre-import backup and own-roster import merge (Job48 Import Rabbit); outbox 0 -> 32 -> 34 -> 34 -> 39 -> 39 unique op ids, 0 duplicate op ids, no drain/removal/replay. Network back with switch ON made 0 server hits (focus 5,015 ms); switch OFF made 27 GET update/shell probes and no data upload; cut-only pass added Job48 Cut Rabbit, Job48 cut weight and Job48 cut chore; final backup 6 animals / 8 tasks / 1 breeding / 3 care logs / 1 photo and pre-import backup 296 animals / 14 tasks / 4 breedings / 10 care logs / 2 photos both had 0 duplicate ids or natural keys; 0 failed/console/page/HTTP errors, all 214 server requests GET; done condition MET - nothing arrived twice, no duplicate defect id. Note: outbox panel showed 0 ops while IDB held 39; Reload Sync Outbox State not pressed. Limits: headless desktop 1280 x 900 only, single device no receiver, manual update check skipped, backup not restored, scratch removed, no app code or copy changed.
+- Ref: Done condition MET and written in docs/agent/findings/NETWORK_BACK_AFTER_QUEUE_2026-12-17.md; IDLE_WORK job 48 marked Done; docs only, no app code, copy, gate, ceiling, budget, dependency or guard label change; land freebuff/0235c0d7f343d1fc039b9708 through the Merge Train.
+- Do not repeat: No duplicate arrived; no duplicate defect id; no draining network queue in keeper build, only a local unsent delta outbox (39 ops final); job 49 remains open; no fix made.
+- Chat: freebuff/0235c0d7f343d1fc039b9708
+
+### 2026-12-17 09:28 CST — chats (chat: freebuff/40e9237881b075ab5d398d90)
+
+- Did: Fixed OFFLINE-NET-2 red-first: loadWithSingleRetry() in src/utils/lazyRoute.tsx now skips detectStaleShell() and returns unknown without fetching or memoising while Manual Offline Mode is on, through the isOnline callback kept in configureLazyRouteDefaults and wired to the existing getEffectiveOnlineStatus() from src/storage/storageProtection.ts in src/app/pedigreeAppWiring.ts. The route-open test went red before the fix (expected 0 /build.json calls, got 1), and the direct detectStaleShell() offline case also fetched /build.json; switch-off cases passed. After moving the gate to the caller, the boot-budget trim in db9aaacf7 brought the keeper (base `/`) boot closure to 1213 KiB, so verify:bundle-budget passes in both directions (keeper base `/` and dev preview base `/A3-5/`); the six affected test files pass 41 tests, tsc exit 0. Service worker unchanged; OFFLINE-NET-1, OFFLINE-NET-3 and OFFLINE-NET-4 left recorded; five-path notice unchanged.
+- Ref: Defect OFFLINE-NET-2 rows updated to fixed in db9aaacf7 (initial fix 491896798) in docs/agent/findings/OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md; state page docs/agent/state/fix-offline-net-2-2026-12-17.md added with README rows; checks verify:bundle-budget, verify:gates, verify:landing-tree, audit:docs -- --check, verify:agent-doc-links and verify:wire-index pass; land through the Merge Train.
+- Do not repeat: Nothing from Kim; no prompt, scorecard, deploy file, budget, ceiling, verify:* threshold, AskKim/Pedigree, src/main.tsx, src/App.tsx, index.html, export/, import/, upload/ or old/ file changed; OFFLINE-NET-1 and OFFLINE-NET-3 were outside the same page-side gate and stay recorded.
+- Chat: freebuff/40e9237881b075ab5d398d90
 
 ### 2026-12-17 09:13 CST — chats (chat: buffy-freebuff-de5d073348b0909930a28ff8)
 
