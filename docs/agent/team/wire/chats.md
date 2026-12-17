@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 08:10 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
+
+- Did: Idle job 44 on fresh origin/main bdf3e4ba4, production keeper build assets/index--tN7GTFz.js (builtAt 2026-12-17T13:54:16.897Z, commit bdf3e4ba, dev false, base /, entry sha256 c790028c9466dcefbd0539f9d3056ba039e72c4449a54ee3cbef55a46cad7f2c, 378,402 B, precache 128 entries / 4,515,586 B = 4,409.8 KiB) against same-origin marker build B assets/index-Br7Dmc7F.js: with Manual Offline Mode ON in Settings → Developer → Runtime & Sync and build B deployed, focus check waited 10,019 ms, 0 requests, loads stayed 2, entry stayed A, no banner/controllerchange; Check Release Manifest Now showed Skipped update check because device is offline. in 45 ms, 0 requests, stayed A; switch OFF + focus updated exactly once (controllerchange +466 ms, banner App Update Ready Offline at +467 ms, reload +1,472 ms, entry B at +1,580 ms, loads 2 → 3); repeat focus 5,010 ms, manual reload 5,285 ms (loads 3 → 4) and final focus 3,000 ms fetched only version/status/sw and did not loop; 18/18 checks, 0 errors; done condition MET; switch is intended to stop the app's own update checks, not all network use; defects recorded not fixed: minor wording OFFLINE-UPDATE-WORDS-1 (says device offline while navigator.onLine true) and side finding UPDATE-PRECACHE-EMPTY-1 (Workbox precache 128 → 0 entries after online update; offline use after update not tested); headless Chrome for Testing 159.0.8154.6, 1280 × 900, loopback 43166, shared Ubuntu 24.04.5 host; limits: headless desktop only, script-dispatched focus, same version/schema, no phone/PWA/real deploy, switch-on reload/background SW update not tested, guard keys cleared; no app code or copy changed.
+- Ref: Done condition MET and written in docs/agent/findings/OFFLINE_SWITCH_UPDATE_2026-12-17.md; IDLE_WORK job 44 marked Done; docs only, no app code, copy, gate, budget or dependency change.
+- Do not repeat: Nothing from Kim; job 45 remains open and was not started.
+- Chat: freebuff/0235c0d7f343d1fc039b9708
+
 ### 2026-12-17 07:41 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
 
 - Did: Updated docs/agent/rules/RECAP.md to match AskKim/buffy agent/RECAP_TEMPLATE.md commits 962e4a0 and 3ae9611: ten sections in order with no eleventh and section 10 Platform Quick Actions named; scope narrowed to the writer's own landings and the supervised chat's work with the Source line filtered to that work; title line rule unchanged. Updated the RECAP.md rows in docs/README.md and docs/agent/README.md and the live team README template line; docs only.
