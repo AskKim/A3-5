@@ -64,6 +64,11 @@ export interface ChunkReloadOptions {
    * other pre-reload asks.
    */
   onRefreshPrecache?: () => void | Promise<unknown>;
+  /**
+   * Host connectivity check for the stale-shell fetch (Manual Offline Mode, OFFLINE-NET-2).
+   * Defaults to true, so a host with no check keeps the same `/build.json` probe as before.
+   */
+  isOnline?: () => boolean;
 }
 
 const noopDiagnostic = (_entry: LazyRouteDiagnosticEntry): void => {};
@@ -139,6 +144,7 @@ const INITIAL_CHUNK_RELOAD_DEFAULTS: Required<ChunkReloadOptions> = {
   onBeforeReload: undefined as unknown as () => void | Promise<unknown>,
   onApplyUpdate: noopApplyUpdate,
   onRefreshPrecache: noopApplyUpdate,
+  isOnline: () => true,
 };
 
 let activeChunkReloadDefaults: Required<ChunkReloadOptions> = { ...INITIAL_CHUNK_RELOAD_DEFAULTS };
@@ -159,6 +165,7 @@ export function configureLazyRouteDefaults(overrides: ChunkReloadOptions): void 
     onBeforeReload: overrides.onBeforeReload ?? activeChunkReloadDefaults.onBeforeReload,
     onApplyUpdate: overrides.onApplyUpdate ?? activeChunkReloadDefaults.onApplyUpdate,
     onRefreshPrecache: overrides.onRefreshPrecache ?? activeChunkReloadDefaults.onRefreshPrecache,
+    isOnline: overrides.isOnline ?? activeChunkReloadDefaults.isOnline,
   };
 }
 
@@ -307,8 +314,11 @@ export async function loadWithSingleRetry<T extends NamedModule, TProps = Record
 
   // The stale-shell question is asked as the route opens, before the chunk can fail — not on boot,
   // which has no screen to be stale on and would make every launch wait on `/build.json`. The answer
-  // is memoised for the life of the page, so a route opened later costs nothing.
-  const shellDetection = detectStaleShell();
+  // is memoised for the life of the page, so a route opened later costs nothing. Manual Offline Mode
+  // is checked through the host's existing connectivity check (OFFLINE-NET-2).
+  const shellDetection = detectStaleShell({
+    isOnline: activeChunkReloadDefaults.isOnline,
+  });
 
   try {
     const mod = await loader();

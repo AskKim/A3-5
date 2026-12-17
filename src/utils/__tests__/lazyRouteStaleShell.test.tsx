@@ -16,7 +16,7 @@
  */
 
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   RouteChunkError,
   RouteErrorBoundary,
@@ -27,11 +27,21 @@ import {
 } from '../lazyRoute';
 import { FRESH_RELOAD_PARAM, FRESH_RELOAD_STORAGE_KEY } from '../freshShellReload';
 import { markShellStale, resetStaleShellForTests } from '../staleShell';
+import {
+  getEffectiveOnlineStatus,
+  resetConnectivityStateForTests,
+  setManualOfflineMode,
+} from '../../storage/storageProtection';
 
 const SETTINGS_CHUNK = 'SettingsRouteView-CbFROSxp.js';
 const MISSING_CHUNK_MESSAGE = `Failed to fetch dynamically imported module: https://askkim.github.io/A3-5/assets/${SETTINGS_CHUNK}`;
 
+beforeEach(() => {
+  resetConnectivityStateForTests();
+});
+
 afterEach(() => {
+  resetConnectivityStateForTests();
   resetLazyRouteDefaults();
   resetStaleShellForTests();
   resetFailedRouteChunksForTests();
@@ -40,6 +50,52 @@ afterEach(() => {
 });
 
 describe('a route chunk the deploy removed (IMP-618)', () => {
+  it('makes no /build.json fetch on route open while Manual Offline Mode is on (OFFLINE-NET-2)', async () => {
+    const fetchImpl = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({ commit: 'cccccccc', entry: 'assets/index-new.js', dev: false }),
+          { status: 200, headers: { 'content-type': 'application/json' } }
+        )
+    ) as unknown as typeof fetch;
+    vi.stubGlobal('fetch', fetchImpl);
+    configureLazyRouteDefaults({ isOnline: getEffectiveOnlineStatus });
+    setManualOfflineMode(true);
+
+    await loadWithSingleRetry(
+      async () => ({ SettingsRouteView: () => null }),
+      'SettingsRouteView',
+      'Settings',
+      0
+    );
+
+    const calls = (fetchImpl as unknown as { mock: { calls: unknown[][] } }).mock.calls;
+    expect(calls.filter((call) => String(call[0]).includes('build.json'))).toHaveLength(0);
+  });
+
+  it('still checks /build.json on route open when Manual Offline Mode is off', async () => {
+    const fetchImpl = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({ commit: 'cccccccc', entry: 'assets/index-new.js', dev: false }),
+          { status: 200, headers: { 'content-type': 'application/json' } }
+        )
+    ) as unknown as typeof fetch;
+    vi.stubGlobal('fetch', fetchImpl);
+    configureLazyRouteDefaults({ isOnline: getEffectiveOnlineStatus });
+    setManualOfflineMode(false);
+
+    await loadWithSingleRetry(
+      async () => ({ SettingsRouteView: () => null }),
+      'SettingsRouteView',
+      'Settings',
+      0
+    );
+
+    const calls = (fetchImpl as unknown as { mock: { calls: unknown[][] } }).mock.calls;
+    expect(calls.filter((call) => String(call[0]).includes('build.json'))).toHaveLength(1);
+  });
+
   it('leaves the loader as a typed error that names the file, not a raw TypeError', async () => {
     const loader = vi.fn(async () => {
       throw new TypeError(MISSING_CHUNK_MESSAGE);

@@ -22,8 +22,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 type StaleShellModule = typeof import('../staleShell');
+type StorageProtectionModule = typeof import('../../storage/storageProtection');
 
 let shell: StaleShellModule;
+let protection: StorageProtectionModule;
 
 function buildFetch(body: unknown, status = 200): typeof fetch {
   return vi.fn(async () => {
@@ -40,10 +42,13 @@ function fetchCalls(fetchImpl: typeof fetch): unknown[][] {
 
 beforeEach(async () => {
   vi.resetModules();
+  protection = await import('../../storage/storageProtection');
+  protection.resetConnectivityStateForTests();
   shell = await import('../staleShell');
 });
 
 afterEach(() => {
+  protection.resetConnectivityStateForTests();
   shell.resetStaleShellForTests();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
@@ -105,6 +110,37 @@ describe('stale shell detection (IMP-618)', () => {
         runningEntry: 'main.tsx',
       })
     ).resolves.toBe('unknown');
+  });
+
+  it('does not fetch /build.json while Manual Offline Mode is on (OFFLINE-NET-2)', async () => {
+    protection.setManualOfflineMode(true);
+    const fetchImpl = buildFetch({ commit: 'cccccccc', entry: 'assets/index-new.js', dev: false });
+
+    await expect(
+      shell.detectStaleShell({
+        fetchImpl,
+        runningCommit: 'cccccccc',
+        runningEntry: 'index-new.js',
+        isOnline: protection.getEffectiveOnlineStatus,
+      })
+    ).resolves.toBe('unknown');
+    expect(fetchCalls(fetchImpl)).toHaveLength(0);
+  });
+
+  it('still checks /build.json when Manual Offline Mode is off', async () => {
+    protection.setManualOfflineMode(false);
+    const fetchImpl = buildFetch({ commit: 'cccccccc', entry: 'assets/index-new.js', dev: false });
+
+    await expect(
+      shell.detectStaleShell({
+        fetchImpl,
+        runningCommit: 'cccccccc',
+        runningEntry: 'index-new.js',
+        isOnline: protection.getEffectiveOnlineStatus,
+      })
+    ).resolves.toBe('current');
+    expect(fetchCalls(fetchImpl)).toHaveLength(1);
+    expect(String(fetchCalls(fetchImpl)[0]?.[0])).toContain('build.json');
   });
 
   it('asks the origin once per load and reuses that answer', async () => {
