@@ -103,26 +103,17 @@ export const AnimalEditorSpeciesFields: React.FC<AnimalEditorSpeciesFieldsProps>
             </div>
 
             <div>
-              <label
-                htmlFor={`${baseId}-variety`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-              >
-                Variety / Color
-              </label>
-              <input
-                id={`${baseId}-variety`}
-                type="text"
-                list={`${baseId}-variety-suggestions`}
-                placeholder="e.g. Red"
+              <BreedPicker
+                baseId={baseId}
+                idSuffix="variety"
+                label="Variety / Color"
                 value={variety}
-                onChange={(e) => setVariety(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                onChange={setVariety}
+                suggestions={varietySuggestions}
+                placeholder="e.g. Red"
+                suggestionNoun="variety"
+                suggestionNounPlural="varieties"
               />
-              <datalist id={`${baseId}-variety-suggestions`}>
-                {varietySuggestions.map((v) => (
-                  <option key={v} value={v} />
-                ))}
-              </datalist>
             </div>
 
             {cagesEnabled && (
