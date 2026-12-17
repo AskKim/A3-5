@@ -24,7 +24,7 @@ source page was not edited; docs only. No code or copy changed.
 ### What matched
 
 - Header and shape: the title `A3-5 — Off-hours: what an assistant can still do when the hours are
-  gone` and the two halves match the docs contract; `docs/README.md:520` and
+  gone` and the two halves match the docs contract; `docs/README.md:521` and
   `docs/agent/README.md:152` already index the page on the landing tree. No Markdown links, named file paths, quotes,
   counts or commits appear in the page, so there were none to resolve or count.
 - Line 10: "A chat costs hours. An artifact does not", the box as a channel and not a document,
@@ -93,11 +93,11 @@ at the start of the read. `docs/agent/rules/OFF_HOURS.md` is 37 lines (23 non-bl
 change is `aa2b935cb` on 2026-12-17 04:08:10 UTC (2026-12-16 22:08 CST) and the change before it
 is `53e9b2193` on 2026-12-14 16:47:09 UTC. External snapshot: `AskKim/buffy` `main` at
 `d88d2cd3831ec74ffb53e368d81bb27cdea37d2d` (`d88d2cd38`). Before landing, the branch merged fresh
-`origin/main` `2c8c0f566`; the first queue push was parked as
-`failed-1797503212394-9ae604b6f` on conflicts in `docs/README.md` and `docs/agent/README.md`,
-resolved by keeping both sides' rows. That merge added `verify:hands-off` (57 gate entries) and
-shifted the cited README and `MISC_BRIDGE.md` line numbers, which were rechecked on the merged
-tree. Read-only on `OFF_HOURS.md`; docs only; no code, copy, decision, gate or test changed.
+`origin/main` `2c8c0f566` and then `a60122a28`; two queue pushes were parked as
+`failed-1797503212394-9ae604b6f` and `failed-1797503495695-5afc8371f` on conflicts in
+`docs/README.md` and `docs/agent/README.md`, resolved by keeping both sides' rows. The merge
+added `verify:hands-off` (57 gate entries) and shifted the cited README and `MISC_BRIDGE.md` line
+numbers, which were rechecked on the merged tree. Read-only on `OFF_HOURS.md`; docs only; no code, copy, decision, gate or test changed.
 
 **Commands and probes.**
 
@@ -112,7 +112,7 @@ tree. Read-only on `OFF_HOURS.md`; docs only; no code, copy, decision, gate or t
 | `GITHUB_GET_A_TREE` `AskKim/buffy` `main` | `d88d2cd38`; files/folders: `README.md`, `agent/`, `archive/`, `audits/`, `ideas/`; no wire or chat-log folder |
 | `GITHUB_GET_REPOSITORY_CONTENT` `AskKim/buffy` | `README.md`, `agent/TOKEN_FREE_WORK.md`, `agent/IDLE_WORK_SHAPES.md` read |
 | `docs/agent/team/wire/` and decision probe | wire holds `INDEX.md` plus 7 author files; `DECISIONS.md:33` and `decisions.json:1612` record `2026-12-16-team-prose-in-buffy-wire-and-ask-move-later` as a plan, not done |
-| Text probes (`either Buffy`, `TO REPO`, `OFF_HOURS`) | `either Buffy` only at `OFF_HOURS.md:8`; `TO REPO` at `OFF_HOURS.md:30` and `team/ask/casey.md:28`; existing index rows at `docs/README.md:520` and `docs/agent/README.md:152` on the merged tree |
+| Text probes (`either Buffy`, `TO REPO`, `OFF_HOURS`) | `either Buffy` only at `OFF_HOURS.md:8`; `TO REPO` at `OFF_HOURS.md:30` and `team/ask/casey.md:28`; existing index rows at `docs/README.md:521` and `docs/agent/README.md:152` on the merged tree |
 | Doc and code reads | `OFF_HOURS.md`, `WHAT_AN_ASSISTANT_CAN_DO.md`, `MISC_BRIDGE.md`, `MISC_BRIDGE_FRESH_EYES_2026-12-17.md`, `CHANNEL.md`, `MEMORY_JOGGER.md`, `MEMORY_AND_JUDGEMENT.md`, `WORKING_TOGETHER.md`, `START_AS_A_NEW_ASSISTANT.md`, `START_FAST.md`, `AGENT_READING_MAP.md`, `ASSISTANT_ROUND.md`, `HIDE_MODULE.md`, `MEASURING.md`, `DECISIONS.md`, `team/README.md`, `team/ask/casey.md`, `team/ask/bea.md`, `team/wake/README.md`, `LANDING.md`, `package.json`, `scripts/gates.json`, `scripts/lib/teamWire.ts` |
 
 **Line-by-line coverage.**
