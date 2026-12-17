@@ -17,8 +17,9 @@ That is the whole job. It prints a four-generation pedigree of one animal from t
 ships with the repo. The run itself took 196 ms, measured on the dev machine on 2026-12-14, so the
 wait is the `npm install` and nothing else. Nothing opens a browser window.
 
-To use your own herd instead, first make a backup in the app (**Hub** → the full backup as `.JSON`)
-and then hand the file to the script, adding an animal's name if you want a different animal:
+To use your own herd instead, first make a backup in the app (**Import / Export Hub** →
+**Timestamped Full Backup (.JSON)**) and then hand the file to the script, adding an animal's name if
+you want a different animal:
 
 ```bash
 node --import tsx scripts/pedigree-from-backup.mjs ~/Downloads/my-backup.json "Copper Creek Firestorm"
@@ -26,8 +27,8 @@ node --import tsx scripts/pedigree-from-backup.mjs ~/Downloads/my-backup.json "C
 
 `--import tsx` is the TypeScript loader the repo already has for its other scripts. You do not install
 anything new for it. If you leave the file out, the sample herd in `scripts/fixtures/` is used. If you
-leave the animal out, the script picks the animal whose tree is deepest in the file and says which one
-it picked.
+leave the animal out, the script picks the animal with the most recorded ancestors in the four
+generations and says which one it picked.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -35,7 +36,8 @@ it picked.
 `parseWorkspaceBackupJsonWithStamp` (`src/domain/syncAndExports.ts`, the same door the app's restore
 uses) and draws the tree with `buildPedigreeSlots` (`src/domain/pedigreeCalculator.ts`, the same walk
 the pedigree screen uses). It prints text and exits 0; a missing file, a file that is not a backup, or
-an animal name that is not in the file exits 1 with a plain sentence.
+an animal argument that matches no id, name or name fragment exits 1 with a plain sentence. A partial
+name picks the first animal whose name contains it.
 
 What it proves: a backup can be decoded and a pedigree computed with no page. What it does not prove:
 that the whole engine is browser-free. The storage adapters, the bridge and the sync transports are not

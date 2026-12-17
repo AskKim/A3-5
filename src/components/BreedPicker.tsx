@@ -2,17 +2,20 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The typeable Breed field shared by Add Rabbit Record and Bench Quick Add.
- * Tapping the arrow opens the list without focusing the text box, so the phone keyboard stays down.
- * The list shows about five rows, scrolls on its own, and opens upward when it cannot fit below.
+ * PART 1 — FOR HUMANS: The typeable combobox shared by Add Rabbit Record's Breed and Variety /
+ * Color fields and Bench Quick Add's Breed field. Tapping the arrow opens the list without focusing
+ * the text box, so the phone keyboard stays down. The list shows about five rows, scrolls on its
+ * own, and opens upward when it cannot fit below.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * `BreedPicker` owns the combobox, its arrow button and its listbox. The list stays in the same DOM
  * tree so dialog focus trapping and outside-tap dismissal work unchanged; its placement is capped
- * to the visible band between the nearest scroll container, the viewport (with keyboard inset) and
- * any `[data-dialog-footer]`, and it opens upward when there is no room below (BREED-PICKER-IOS-1).
- * Its options and scrollable listbox stay out of the Tab order; the combobox keeps focus and moves
- * the active option with arrow keys (R3-3).
+ * to the visible band between the nearest scroll container, the viewport (with the published
+ * keyboard inset and offset) and any `[data-dialog-footer]`, and it opens upward when there is no
+ * room below (BREED-PICKER-IOS-1). It reads the published keyboard state rather than stale
+ * `visualViewport` numbers after the keyboard closes (VARIETY-LIST-KEYBOARD-JUMP-1). Its options
+ * and scrollable listbox stay out of the Tab order; the combobox keeps focus and moves the active
+ * option with arrow keys (R3-3).
  */
 
 import { Check, ChevronDown } from 'lucide-react';
@@ -38,6 +41,10 @@ export interface BreedPickerProps {
   value: string;
   onChange: Dispatch<SetStateAction<string>>;
   suggestions: readonly string[];
+  idSuffix?: string;
+  placeholder?: string;
+  suggestionNoun?: string;
+  suggestionNounPlural?: string;
 }
 
 const DEFAULT_PLACEMENT: ComboboxListPlacement = {
@@ -63,21 +70,22 @@ function findScrollParent(element: HTMLElement): HTMLElement | null {
   return null;
 }
 
-function visibleBandFor(field: HTMLElement, picker: HTMLElement): { top: number; bottom: number } {
-  const viewport = window.visualViewport;
-  let top = viewport && viewport.height > 0 ? viewport.offsetTop : 0;
-  let bottom =
-    viewport && viewport.height > 0
-      ? viewport.offsetTop + viewport.height
-      : window.innerHeight;
+function publishedPixels(style: CSSStyleDeclaration, name: string): number {
+  const value = Number.parseFloat(style.getPropertyValue(name));
+  return Number.isFinite(value) && value > 0 ? Math.round(value) : 0;
+}
 
-  // A simulated or real keyboard inset can be published on <html> before visualViewport reports it.
-  const kbInset = Number.parseFloat(
-    window.getComputedStyle(document.documentElement).getPropertyValue('--kb-inset')
-  );
-  if (Number.isFinite(kbInset) && kbInset > 0) {
-    bottom = Math.min(bottom, window.innerHeight - kbInset);
-  }
+function visibleBandFor(field: HTMLElement, picker: HTMLElement): { top: number; bottom: number } {
+  const root = document.documentElement;
+  const rootStyle = window.getComputedStyle(root);
+  const kbInset = publishedPixels(rootStyle, '--kb-inset');
+  const kbOpen = root.dataset.kbOpen === 'true' || kbInset > 0;
+  // Use the keyboard state the hook published on <html>, not raw visualViewport numbers: after a
+  // keyboard closes, Safari can leave visualViewport at its old height or offset while the hook
+  // has already cleared the inset and data-kb-open. With the keyboard closed the layout viewport
+  // is the visible band; with it open the overlay's own offset and inset define the band.
+  let top = kbOpen ? publishedPixels(rootStyle, '--kb-offset-top') : 0;
+  let bottom = kbOpen ? Math.max(top, window.innerHeight - kbInset) : window.innerHeight;
 
   const scroller = findScrollParent(field);
   if (scroller) {
@@ -96,15 +104,25 @@ function visibleBandFor(field: HTMLElement, picker: HTMLElement): { top: number;
   return { top, bottom };
 }
 
-export function BreedPicker({ baseId, label, value, onChange, suggestions }: BreedPickerProps) {
+export function BreedPicker({
+  baseId,
+  label,
+  value,
+  onChange,
+  suggestions,
+  idSuffix = 'breed',
+  placeholder,
+  suggestionNoun = 'breed',
+  suggestionNounPlural = 'breeds',
+}: BreedPickerProps) {
   const [listOpen, setListOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [placement, setPlacement] = useState<ComboboxListPlacement>(DEFAULT_PLACEMENT);
   const pickerRef = useRef<HTMLDivElement | null>(null);
   const fieldRef = useRef<HTMLDivElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
-  const inputId = `${baseId}-breed`;
-  const listboxId = `${baseId}-breed-listbox`;
+  const inputId = `${baseId}-${idSuffix}`;
+  const listboxId = `${baseId}-${idSuffix}-listbox`;
   const query = value.trim().toLowerCase();
   const filtered = query
     ? suggestions.filter((breed) => breed.toLowerCase().includes(query))
@@ -226,10 +244,25 @@ export function BreedPicker({ baseId, label, value, onChange, suggestions }: Bre
     const viewport = window.visualViewport;
     viewport?.addEventListener('resize', schedule);
     viewport?.addEventListener('scroll', schedule);
+    document.addEventListener('focusout', schedule);
     let observer: ResizeObserver | undefined;
-    if (typeof ResizeObserver !== 'undefined' && fieldRef.current) {
+    const field = fieldRef.current;
+    if (typeof ResizeObserver !== 'undefined' && field) {
       observer = new ResizeObserver(schedule);
-      observer.observe(fieldRef.current);
+      observer.observe(field);
+      const scroller = findScrollParent(field);
+      if (scroller) observer.observe(scroller);
+      const dialog = pickerRef.current?.closest('[role="dialog"]');
+      const footer = dialog?.querySelector<HTMLElement>('[data-dialog-footer]');
+      if (footer) observer.observe(footer);
+    }
+    let rootObserver: MutationObserver | undefined;
+    if (typeof MutationObserver !== 'undefined') {
+      rootObserver = new MutationObserver(schedule);
+      rootObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['style', 'data-kb-open'],
+      });
     }
     return () => {
       if (frame) window.cancelAnimationFrame(frame);
@@ -237,12 +270,15 @@ export function BreedPicker({ baseId, label, value, onChange, suggestions }: Bre
       window.removeEventListener('scroll', schedule, true);
       viewport?.removeEventListener('resize', schedule);
       viewport?.removeEventListener('scroll', schedule);
+      document.removeEventListener('focusout', schedule);
       observer?.disconnect();
+      rootObserver?.disconnect();
     };
   }, [listOpen, updatePlacement]);
 
-  // Keep the open list in view rather than the input when a keyboard is up, and never move the
-  // input into view from the arrow tap (BREED-PICKER-IOS-1).
+  // Keep the list in view once when it opens rather than the input, and never move the input into
+  // view from the arrow tap (BREED-PICKER-IOS-1). Do not scroll the dialog again when a placement
+  // re-measure only changes its height: that scroll shifted the field and list on keyboard close.
   useEffect(() => {
     if (!listOpen) return;
     const list = listRef.current;
@@ -252,7 +288,7 @@ export function BreedPicker({ baseId, label, value, onChange, suggestions }: Bre
     } catch {
       // Older engines reject the options object; the placement cap still keeps the list on screen.
     }
-  }, [listOpen, placement]);
+  }, [listOpen]);
 
   const activeOptionId =
     listOpen && activeIndex >= 0 && filtered[activeIndex]
@@ -277,6 +313,7 @@ export function BreedPicker({ baseId, label, value, onChange, suggestions }: Bre
           aria-activedescendant={activeOptionId}
           aria-autocomplete="list"
           value={value}
+          placeholder={placeholder}
           onFocus={() => setListOpen(true)}
           onClick={() => {
             if (!listOpen) setListOpen(true);
@@ -317,7 +354,7 @@ export function BreedPicker({ baseId, label, value, onChange, suggestions }: Bre
         />
         <button
           type="button"
-          aria-label={listOpen ? 'Close Breed options' : 'Open Breed options'}
+          aria-label={listOpen ? `Close ${label} options` : `Open ${label} options`}
           aria-haspopup="listbox"
           aria-expanded={listOpen}
           aria-controls={listOpen ? listboxId : undefined}
@@ -350,7 +387,7 @@ export function BreedPicker({ baseId, label, value, onChange, suggestions }: Bre
             id={listboxId}
             role="listbox"
             tabIndex={-1}
-            aria-label="Breed options"
+            aria-label={`${label} options`}
             data-placement={placement.placement}
             style={{ maxHeight: placement.maxHeight }}
             onKeyDown={(e) => {
@@ -366,8 +403,8 @@ export function BreedPicker({ baseId, label, value, onChange, suggestions }: Bre
           >
             {filtered.length === 0 ? (
               <div className="px-3 py-3 text-xs text-[var(--workspace-muted)]">
-                No matching breed. Keep {value.trim()} as typed, or clear the box to see all
-                breeds.
+                No matching {suggestionNoun}. Keep {value.trim()} as typed, or clear the box to
+                see all {suggestionNounPlural}.
               </div>
             ) : (
               filtered.map((option, idx) => {

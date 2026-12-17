@@ -13,8 +13,9 @@
  * split out because they need a harness rather than a bigger test. The module under test is never
  * mocked. The fakes sit at its edges only — `sql.js` wasm URL, `../opfsTempStream` (the temp purge),
  * `../opfsStorage` (the wiped-storage probe and the two rescue dumps), `../deviceCapabilityDetector`,
- * `../webSqliteSchema` (a failing migration), `../sqliteSnapshotReaders` (a failing snapshot read)
- * and `../sqliteIdbPersistence` (a read or a write that fails). Each fake is a switch the test
+ * `../webSqliteSchema` (a failing migration), `../sqliteSnapshotReaders` (a failing snapshot read),
+ * `../databaseStore` (a database read or open that fails) and `../sqliteIdbPersistence` (a read or a
+ * write that fails). Each fake is a switch the test
  * throws; the real function runs unless its switch is on, so a passing test still exercises the
  * real code on the other side of the edge.
  */
@@ -43,6 +44,11 @@ const edges = vi.hoisted(() => ({
   purgeError: null as Error | null,
   wipedProbeError: null as Error | null,
   rescueDumpError: null as Error | null,
+  rescueDumpCalls: 0,
+  /** `readDatabaseBytes` rejects instead of returning the stored image. */
+  readBytesError: null as Error | null,
+  /** `openDatabaseStore` rejects before it picks the database lane. */
+  openStoreError: null as Error | null,
   /** Raw-store batches the rescue dump received, in the order the generator yielded them. */
   rescueBatches: [] as Array<{ storeName: string; rows: unknown[] }>,
   detectorError: null as Error | null,
@@ -71,6 +77,7 @@ vi.mock('../opfsStorage', async (importOriginal) => {
       return real.detectReturningUserWipedStorage();
     },
     dumpIndexedDbDatabaseToOpfs: async (dbName: string, label: string) => {
+      edges.rescueDumpCalls += 1;
       if (edges.rescueDumpError) throw edges.rescueDumpError;
       return real.dumpIndexedDbDatabaseToOpfs(dbName, label);
     },
@@ -121,6 +128,21 @@ vi.mock('../sqliteSnapshotReaders', async (importOriginal) => {
   };
 });
 
+vi.mock('../databaseStore', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../databaseStore')>();
+  return {
+    ...real,
+    openDatabaseStore: async () => {
+      if (edges.openStoreError) throw edges.openStoreError;
+      return real.openDatabaseStore();
+    },
+    readDatabaseBytes: async () => {
+      if (edges.readBytesError) throw edges.readBytesError;
+      return real.readDatabaseBytes();
+    },
+  };
+});
+
 vi.mock('../sqliteIdbPersistence', async (importOriginal) => {
   const real = await importOriginal<typeof import('../sqliteIdbPersistence')>();
   return {
@@ -151,6 +173,8 @@ import {
   IDB_WRITE_EPOCH_KEY,
 } from '../sqliteIdbPersistence';
 import type { IStorageAdapter } from '@engine/storage';
+import { createSqlJsStatic } from '../webSqliteRuntime';
+import { SQLITE_SCHEMA_VERSION } from '../webSqliteSchema';
 import { WebSqliteAdapter } from '../webSqliteAdapter';
 
 interface MockRequest<T = unknown> {
@@ -337,6 +361,9 @@ function resetEdges(): void {
   edges.purgeError = null;
   edges.wipedProbeError = null;
   edges.rescueDumpError = null;
+  edges.rescueDumpCalls = 0;
+  edges.readBytesError = null;
+  edges.openStoreError = null;
   edges.rescueBatches = [];
   edges.detectorError = null;
   edges.migrationError = null;
@@ -383,6 +410,61 @@ describe('WebSqliteAdapter internals under a failing edge', () => {
 
     await expect(adapter.syncFromPersistedStorageIfStale()).resolves.toBe(true);
     expect((await adapter.loadSnapshot()).animals.map((a) => a.id)).toEqual(['mirror-9']);
+  });
+
+  it('keeps the mirror when reading the newer database itself fails', async () => {
+    const kv = installInMemoryIdb();
+    const adapter = new WebSqliteAdapter('s1b-stale-read');
+    await adapter.initialize({ allowSeedFresh: true });
+
+    kv.set(IDB_WRITE_EPOCH_KEY, { epoch: 9, writerTabId: 'other', updatedAtIso: '2026-12-17' });
+    kv.set(IDB_FALLBACK_SNAPSHOT_KEY, structuredClone(snapshotWithAnimals('mirror-read-9')));
+    edges.readBytesError = new Error('database read failed');
+
+    await expect(adapter.syncFromPersistedStorageIfStale()).resolves.toBe(true);
+    expect((await adapter.loadSnapshot()).animals.map((a) => a.id)).toEqual(['mirror-read-9']);
+    expect(adapter.getLoadedEpoch()).toBe(9);
+  });
+
+  it('still opens the saved database when the one store open cannot start', async () => {
+    const kv = installInMemoryIdb();
+    const writer = new WebSqliteAdapter('s1b-open-writer');
+    await writer.initialize({ allowSeedFresh: true });
+    await writer.replaceSnapshot(snapshotWithAnimals('open-1'));
+    expect(kv.has(IDB_PRIMARY_KEY)).toBe(true);
+
+    edges.openStoreError = new Error('OPFS /db could not be opened');
+    const reader = new WebSqliteAdapter('s1b-open-reader');
+    const snapshot = await reader.initialize({ allowSeedFresh: true });
+
+    expect(snapshot.animals.map((a) => a.id)).toEqual(['open-1']);
+    expect(reader.engineName).toBe('Local SQLite (WASM + IndexedDB)');
+  });
+
+  it('upgrades an older-schema copy another tab saved before reading it', async () => {
+    const sourceKv = installInMemoryIdb();
+    const writer = new WebSqliteAdapter('s1b-old-schema-writer');
+    await writer.initialize({ allowSeedFresh: true });
+    await writer.replaceSnapshot(snapshotWithAnimals('old-schema-1'));
+    const currentBytes = await writer.exportRawSqliteBytes();
+    if (!currentBytes) throw new Error('expected saved SQLite bytes');
+    expect(sourceKv.has(IDB_PRIMARY_KEY)).toBe(true);
+
+    const SQL = await createSqlJsStatic();
+    const olderDb = new SQL.Database(currentBytes);
+    olderDb.run(`PRAGMA user_version = ${SQLITE_SCHEMA_VERSION - 1};`);
+    const olderBytes = olderDb.export();
+    olderDb.close();
+
+    const kv = installInMemoryIdb();
+    const reader = new WebSqliteAdapter('s1b-old-schema-reader');
+    await reader.initialize({ allowSeedFresh: true });
+    kv.set(IDB_WRITE_EPOCH_KEY, { epoch: 8, writerTabId: 'other', updatedAtIso: '2026-12-17' });
+    kv.set(IDB_PRIMARY_KEY, olderBytes);
+
+    await expect(reader.syncFromPersistedStorageIfStale()).resolves.toBe(true);
+    expect((await reader.loadSnapshot()).animals.map((a) => a.id)).toEqual(['old-schema-1']);
+    expect(reader.getLoadedEpoch()).toBe(8);
   });
 
   it('reports no newer copy when both the database and the mirror reads fail', async () => {
@@ -451,6 +533,64 @@ describe('WebSqliteAdapter internals under a failing edge', () => {
     const context = adapter.getWipedRecoveryContext();
     expect(context?.detected).toBe(true);
     expect(kv.has(IDB_PRIMARY_KEY)).toBe(false);
+  });
+
+  it('pauses on a VersionError during migration and survives a refused rescue dump', async () => {
+    const sourceKv = installInMemoryIdb();
+    const writer = new WebSqliteAdapter('s1b-version-writer');
+    await writer.initialize({ allowSeedFresh: true });
+    await writer.replaceSnapshot(snapshotWithAnimals('version-1'));
+    const savedBytes = await writer.exportRawSqliteBytes();
+    if (!savedBytes) throw new Error('expected saved SQLite bytes');
+    expect(sourceKv.has(IDB_PRIMARY_KEY)).toBe(true);
+
+    const kv = installInMemoryIdb();
+    kv.set(IDB_PRIMARY_KEY, savedBytes);
+    markPriorUseSentinelFromSnapshot(snapshotWithAnimals('sentinel-version'));
+    edges.migrationError = Object.assign(new Error('schema migration refused'), {
+      name: 'VersionError',
+    });
+    edges.rescueDumpError = new Error('OPFS rescue folder is not writable');
+
+    const adapter = new WebSqliteAdapter('s1b-version-reader');
+    const snapshot = await adapter.initialize();
+
+    expect(snapshot.animals).toEqual([]);
+    expect(edges.rescueDumpCalls).toBe(1);
+    const context = adapter.getWipedRecoveryContext();
+    expect(context?.detected).toBe(true);
+    expect(context?.corruptionError).toContain('schema migration refused');
+  });
+
+  it('rebuilds a clean in-memory database when a later open is blocked', async () => {
+    installInMemoryIdb();
+    const adapter = new WebSqliteAdapter('s1b-ephemeral-rebuild');
+    await adapter.initialize({ allowSeedFresh: true });
+    await adapter.replaceSnapshot(snapshotWithAnimals('before-block'));
+
+    edges.readBytesError = Object.assign(
+      new Error('IndexedDB unavailable in private browsing'),
+      { name: 'SecurityError' }
+    );
+    const snapshot = await adapter.initialize({ allowSeedFresh: true });
+
+    expect(snapshot.animals).toEqual([]);
+    expect(adapter.isEphemeralMode()).toBe(true);
+    expect(adapter.engineName).toBe('Local SQLite (Ephemeral Session)');
+  });
+
+  it('deletes only the duplicate JSON mirror when asked to release it', async () => {
+    const kv = installInMemoryIdb();
+    const adapter = new WebSqliteAdapter('s1b-release-mirror');
+    await adapter.initialize({ allowSeedFresh: true });
+    await adapter.replaceSnapshot(snapshotWithAnimals('primary-1'));
+    kv.set(IDB_FALLBACK_SNAPSHOT_KEY, structuredClone(snapshotWithAnimals('mirror-old')));
+
+    await adapter.releaseDuplicateMirror();
+
+    expect(kv.has(IDB_FALLBACK_SNAPSHOT_KEY)).toBe(false);
+    expect(kv.has(IDB_PRIMARY_KEY)).toBe(true);
+    expect((await adapter.loadSnapshot()).animals.map((a) => a.id)).toEqual(['primary-1']);
   });
 
   it('falls back to the strictest photo budget when the device tier cannot be read', async () => {
@@ -558,6 +698,20 @@ describe('WebSqliteAdapter internals under a failing edge', () => {
     const found = await adapter.queryPedigreeNeighborhood(ids, 0);
 
     expect(found).toHaveLength(512);
+  });
+
+  it('returns the 512-record cap when a page starts with a missing root', async () => {
+    installInMemoryIdb();
+    const adapter = new WebSqliteAdapter('s1b-cap-mid-page');
+    await adapter.initialize({ allowSeedFresh: true });
+    const ids = Array.from({ length: 580 }, (_, i) => `mid-${i}`);
+    await adapter.replaceSnapshot(snapshotWithAnimals(...ids));
+
+    const found = await adapter.queryPedigreeNeighborhood(['mid-missing', ...ids], 0);
+
+    expect(found).toHaveLength(512);
+    expect(found.every((a) => a.id !== 'mid-missing')).toBe(true);
+    expect(new Set(found.map((a) => a.id)).size).toBe(512);
   });
 
   it('walks a pedigree in pages of 64 roots without losing a record', async () => {

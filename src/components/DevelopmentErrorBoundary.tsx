@@ -15,6 +15,7 @@
 import { AlertTriangle, Download, Home, RefreshCw, Settings, ShieldAlert } from 'lucide-react';
 import React from 'react';
 import { getDiagnosticsPort } from '../app/ports/diagnostics';
+import { RouteChunkError } from '../utils/lazyRoute';
 import { downloadTextFile } from '../utils/webFileActions';
 
 interface DevelopmentErrorBoundaryProps {
@@ -57,6 +58,9 @@ export class DevelopmentErrorBoundary extends React.Component<
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo): void {
+    // A route chunk replaced by an update is not a developer-panel crash: let the outer
+    // RouteErrorBoundary show the refresh notice and log it as a warning, not FATAL [react].
+    if (error instanceof RouteChunkError) return;
     const compStack = info.componentStack || '';
     getDiagnosticsPort().recordReactCrash(error, compStack);
     this.setState({ componentStack: compStack });
@@ -101,6 +105,11 @@ export class DevelopmentErrorBoundary extends React.Component<
   render(): React.ReactNode {
     if (!this.state.hasError) {
       return this.props.children;
+    }
+
+    if (this.state.error instanceof RouteChunkError) {
+      // Re-throw so the route-level boundary owns the one calm refresh notice and its Reload.
+      throw this.state.error;
     }
 
     const message = this.state.error?.message || 'Unexpected error inside Developer & Troubleshooting panel.';
