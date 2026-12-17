@@ -18,6 +18,17 @@ copy changed. The page has no Markdown links and names no bridge repo (`AskKim/M
 
 **Result: 3 breaks.**
 
+**Fix status (2026-12-17, commit `5a46c8a54`).** All three breaks are fixed in
+[`docs/agent/state/admin-installer-builds-2026-12-17.md`](../state/admin-installer-builds-2026-12-17.md)
+in `5a46c8a54` after re-checking each break on fresh `origin/main` `de4e071dd`; none was moot, and
+the source page is the only file changed by the fix. The read below is kept as written.
+
+| Break | Status | What changed in the source page |
+| --- | --- | --- |
+| 1 — branch/chat name (38) | Fixed in `5a46c8a54` | Line now gives `freebuff/24db9b3ea414a71948edef85` for both chat and branch. `docs/agent/team/wire/chats.md:181,184,186` still has the 22-char string; not edited here. |
+| 2 — test list (44-47) | Fixed in `5a46c8a54` | Adds "UTC time and short-sha formatting" and names the combined "HTTP failure and unreadable answer" test, listing all 13 test topics. |
+| 3 — sign-in wording (98-99) | Fixed in `5a46c8a54` | Now says this state page records the sign-in requirement and the Admin page links to the run's Artifacts section instead without saying so. |
+
 | Lines | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
 | 38 | `Chat: freebuff/24db9b3ea414a71948ef85 (branch freebuff/24db9b3ea414a71948ef85).` | The actual branch has `de` before `f85`: `freebuff/24db9b3ea414a71948edef85`. All three branch merge commits `e01a32188`, `8f23246fd` and `ff56b5d14` name `freebuff/24db9b3ea414a71948edef85`; zero commit messages name the 22-char `…48ef85` string. The merge commits contain `a3e84d487` (the feature commit) as an ancestor. The wire row at `docs/agent/team/wire/chats.md:181,184,186` repeats the same 22-char string, outside this source page. | Use the actual branch name `freebuff/24db9b3ea414a71948edef85` (and align the chat label with the full ID if it is the same). |
