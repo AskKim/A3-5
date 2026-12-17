@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 14:24 CST — chats (chat: freebuff/ffb894d8867e91a294fed1)
+
+- Did: F9 of workorder-test-signals-and-fixtures on branch freebuff/ffb894d8867e91a294fed1 from fresh origin/main 2258499e5: developmentPanels.render.test.tsx has no stored developer override to wait on; DevelopmentScreen keeps no store and no test writes the PWA update-policy override (portState.setPolicy is mocked but never called), so the one text wait after the storage quota probe now waits on the recorded verifyStorageQuotaForDiagnosticAction port call and its settled deferred promise (the panel writes quotaProbeReport with setQuotaProbeReport(res) before onRefreshStorageStatus) before reading the rendered headline and OPFS inventory (test commit 45bbb9837); removing the port call failed the test at the port wait and removing setQuotaProbeReport failed it at the rendered headline; restored passed 8 of 8 with no timeout raised.
+- Ref: Row F9 marked [DONE] and rewritten to the real signal; claim cffb884 released; branch freebuff/ffb88494d8867e91a294fed1 lands through the Merge Train.
+- Do not repeat: No store or developer-override write exists in this test file; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: freebuff/ffb894d8867e91a294fed1
+
 ### 2026-12-17 13:44 CST — chats (chat: freebuff/9b5a18a5b681d1a060568975)
 
 - Did: F8 of workorder-test-signals-and-fixtures on branch freebuff/9b5a18a5b681d1a060568975 from fresh origin/main 38f1616a6: the lazy-import premise is wrong for crashErrorBoundaryBundleFailure.render.test.tsx (no lazy import is mocked and no import rejects; Thrower and OneShotThrower crash the boundary by throwing); CrashErrorBoundary keeps its error state in hasError/error from getDerivedStateFromError and feedback from its ZIP export, share and text-log handlers fed by the diagnostics port buildSupportBundleZipOffThread and the file actions shareBinaryFileOrDownload and downloadTextFile; the seven async tests now hold a boundary ref and wait on state.feedback or state.hasError before reading the same screen text assertions (test commit b8b991827); red-first with the feedback state writes removed and the recovery hasError reset inverted failed all 7 at the boundary-state wait with assertion errors, not timeouts, restored passed 10 of 10 in 671 ms with the default 1 s timeout and none raised.
