@@ -35,8 +35,12 @@ the fresh `OLD_DEVICE_AND_BROWSER_FLOOR.md` wording was used for breaks 1 and 2.
 present; none was moot. The source page was fixed in
 `d7aa784907d1916c772a3c62f7154de18c2aa727` (`d7aa78490`,
 `fix(rules): apply IOS_STORAGE_ROUTING fresh-eyes fixes`): one file changed, 22 insertions and 13
-deletions, blob `7d858403a` to `06a408749`, 37 to 46 lines (25 to 34 non-blank). No app code, copy,
-gate, workflow or other rules page changed.
+deletions, blob `7d858403a` to `06a408749`, 37 to 46 lines (25 to 34 non-blank). No app code
+logic, user-facing copy, gate, workflow or other rules page changed. One owner-register evidence
+anchor in `src/domain/humanAttentionRegister.ts` (`proof-ios-iphone-15`) was updated from the removed
+quote to `added to the Home Screen is exempt from the seven-day rule` in
+`bffc2b2417325ba7fdfcd128a5672e1b793a1a63` (`bffc2b241`) to keep `verify:human-register` green after
+the first queue branch was quarantined for that gate.
 
 | Break | Lines before fix | Status | Re-check on fresh `origin/main` `980ae539c` |
 | --- | --- | --- | --- |
