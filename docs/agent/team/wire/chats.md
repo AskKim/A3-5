@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 16:48 CST — chats (chat: s6b-local-sync-internals)
+
+- Did: Closed M2 S6b of workorder-coverage-repo-sweep-3: the landed localSyncFolderHandlesInternals.test.ts (34 tests) covers the sync IndexedDB open arms and settle guards, the outbox append edge rows, the meta and saved-handle reads, the read-failure report and the folder configure/re-authorize/directory-write paths; kept all 34 and added 1 test to localSyncFolderHandlesArms.test.ts for the open error handler fallback when req.error is absent (line 185). Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/localSyncFolderHandles.ts: statements 93.93 (464/494) to 99.39 (491/494), branches 86.04 (302/351) to 90.02 (316/351), functions 90.24 (74/82) to 100.00 (82/82); three statements stay dark with reasons (171, 255, 719). Tests and docs only, no source change.
+- Ref: Row S6b marked [DONE] with the measured pair and reasons; state page docs/agent/state/s6b-local-sync-folder-handles-internals-2026-12-17.md added to both READMEs; COVERAGE.md unreachable-arm row added for 171, 255 and 719.
+- Do not repeat: No open dependency; claim released after landing.
+- Chat: s6b-local-sync-internals
+
 ### 2026-12-17 15:25 CST — chats (chat: freebuff/2bd22e7b322886b7836ac6ed)
 
 - Did: F12 of workorder-test-signals-and-fixtures on branch wo/f12-economics-ledger-save-port-signal from fresh origin/main 1cebfaf78: the saved-ledger-row premise is wrong for economicsLedger.render.test.tsx (EconomicsLedgerScreen keeps no store and writes no ledger row; activeData is a prop, and the three ledger-save tests already wait on the onSaveLedgerEntry port call); the two real rendered-text waits after a write now wait on the receipt optimizeImageFile port call and its settled rejected promise and on the downloadTextFile port calls and their settled resolved promises before reading the alert and the Exported 2 processing logs to CSV. notice (test commit 5325d6145); removing the port calls failed both changed tests at the port wait with expected "vi.fn()" to be called 1 times, but got 0 times, restored passed 13 of 13 with no timeout raised; row F12 marked [DONE] and rewritten; state page docs/agent/state/f12-economics-ledger-save-port-signal-2026-12-17.md with README rows; claim c2bd22e released.
