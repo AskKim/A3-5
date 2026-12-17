@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-17 04:50 CST — bo
+
+- Did: Merge Train now resolves strictly additive README row conflicts: complete table rows added by both sides inside an existing Markdown table in docs/README.md or docs/agent/README.md keep both sides; edits, deletions, non-row text, malformed rows and any other file quarantine. Red-first mergeTrain.test.ts failed for both files then passed 18/18; landed as 09ca3bd2d.
+- Ref: Commit 80eae948f on queue-1797504194047-80eae94; tests in src/domain/__tests__/mergeTrain.test.ts; rule in docs/agent/rules/LANDING.md; state page docs/agent/state/merge-train-additive-readme-rows-2026-12-17.md; checks tsc, verify:landing-tree and verify:gates PASS.
+- Do not repeat: No failed-* branch deleted; prune, batch 2 and batch 1 branches untouched; no prompt, scorecard, deploy file, budget, ceiling, keep-off file or AskKim/Pedigree changed.
+
 ### 2026-12-17 04:05 CST — bo
 
 - Did: docs: docs-move batch 3 moved docs/archive/README.md and 23 archived pages from AskKim/A3-5 to AskKim/buffy archive/ in buffy commit d88d2cd38, deleted the A3-5 copies, rewired every pointer, added the moved-map rows and this state page
