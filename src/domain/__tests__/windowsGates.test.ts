@@ -7,6 +7,11 @@
  * `@app` resolved to `src/App.tsx` through the case-insensitive filesystem, and gate scripts
  * still spawned `.bin` shims or bare `npm`. These tests pin each root cause without a Windows
  * runner.
+ *
+ * CI-WINDOWS-GATES-3: run 49977755906 still failed two gates on windows-latest: the extraction
+ * rehearsal embedded an absolute temp setup path that Windows short names turned into an
+ * unresolvable `/@fs/C:/Users/RUNNER~1/...` module id, and `build:audit` used a POSIX `VAR=1`
+ * prefix that cmd.exe tried to run as a command. These tests pin both fixes.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,6 +23,14 @@ import {
 } from '../../../scripts/lib/processCommand.ts';
 import { parseAskEntries } from '../../../scripts/lib/teamAsk.ts';
 import { parseEntries } from '../../../scripts/lib/teamWire.ts';
+import { buildAuditCommand, buildAuditEnv } from '../../../scripts/lib/buildAudit.ts';
+import { EXTRACTION_TREES } from '../../../scripts/lib/extraction-packages.ts';
+import {
+  buildRehearsalVitestSource,
+  canonicalizeRehearsalRoot,
+  createRehearsalTempRoot,
+} from '../../../scripts/lib/extractionRehearsal.ts';
+import { ENGINE_DIR, FEATURES_DIR, UTILS_DIR } from '../../../scripts/lib/framework-paths.ts';
 
 const ROOT = process.cwd();
 
@@ -129,5 +142,66 @@ describe('CI-WINDOWS-GATES-2 line endings and path aliases', () => {
     expect(askEntries).toHaveLength(1);
     expect(askEntries[0].author).toBe('bo');
     expect(askEntries[0].question).toBe('Does CRLF parse the same as LF?');
+  });
+});
+
+describe('CI-WINDOWS-GATES-3 audit build environment', () => {
+  it('sets PEDIGREE_HIDDEN_AUDIT in Node, not as a POSIX prefix cmd.exe cannot run', () => {
+    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as {
+      scripts: Record<string, string>;
+    };
+    const script = pkg.scripts['build:audit'];
+    expect(script).toBe('tsx scripts/build-audit.ts');
+    expect(script).not.toMatch(/^[A-Z_][A-Z0-9_]*=/);
+    expect(fs.existsSync(path.join(ROOT, 'scripts', 'build-audit.ts'))).toBe(true);
+
+    const env = buildAuditEnv({ KEEP_ME: 'yes', PEDIGREE_HIDDEN_AUDIT: '0' });
+    expect(env.PEDIGREE_HIDDEN_AUDIT).toBe('1');
+    expect(env.KEEP_ME).toBe('yes');
+
+    const command = buildAuditCommand(ROOT, ['--mode', 'production']);
+    expect(command.command).toBe(process.execPath);
+    expect(command.shell).toBe(false);
+    expect(command.args).toEqual([
+      path.join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js'),
+      'build',
+      '--mode',
+      'production',
+    ]);
+    expect(fs.existsSync(command.args[0])).toBe(true);
+  });
+});
+
+describe('CI-WINDOWS-GATES-3 extraction rehearsal paths', () => {
+  it('names the jsdom setup file relative to the rehearsal root, never an absolute Windows path', () => {
+    const source = buildRehearsalVitestSource({
+      trees: EXTRACTION_TREES,
+      engineDir: ENGINE_DIR,
+      featuresDir: FEATURES_DIR,
+      utilsDir: UTILS_DIR,
+    });
+    expect(source).toContain("setupFiles: ['./vitest.setup.jsdom.ts']");
+    expect(source).not.toMatch(/setupFiles:\s*\[\s*path\.resolve\(/);
+
+    const rehearsalScript = fs.readFileSync(
+      path.join(ROOT, 'scripts', 'rehearse-engine-extraction.ts'),
+      'utf8'
+    );
+    expect(rehearsalScript).toContain('createRehearsalTempRoot(');
+    expect(rehearsalScript).toContain('buildRehearsalVitestSource(');
+  });
+
+  it('canonicalizes the rehearsal temp root so Windows short names do not reach Vite', () => {
+    const shortPath = 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\rehearsal';
+    const longPath = 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\rehearsal';
+    expect(canonicalizeRehearsalRoot(shortPath, () => longPath)).toBe(longPath);
+
+    const root = createRehearsalTempRoot('windows-gates-3-');
+    try {
+      expect(root).toBe(fs.realpathSync(root));
+      expect(path.basename(root)).not.toMatch(/~\d/);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
   });
 });
