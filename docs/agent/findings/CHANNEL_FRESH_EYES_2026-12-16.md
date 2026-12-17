@@ -3,13 +3,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Channel fresh-eyes read — 2026-12-16
 
-**Last-Edited Timestamp:** 2026-12-16
+**Last-Edited Timestamp:** 2026-12-17
 
 ## PART 1 — FOR HUMANS
 
 This is a read-only fresh-eyes check of [`docs/agent/team/CHANNEL.md`](../team/CHANNEL.md) on fresh `origin/main` `298489ced`, which was unchanged through `788aec7ec` when this branch merged `main` before landing. All 201 lines (145 non-blank) were read word for word; every named path, command and rule was checked against the tree, and the mail wake recipe was checked against the shared Gmail account and Kim's private note about the addresses made on 2026-12-15. The page was not edited; no code, copy, `TAG_READINESS` or verdict changed. No email address, password or key is copied into this page.
 
 **Result: 8 breaks.** Each row names the line and a one-sentence fix.
+
+**Fix status (2026-12-17):** all eight breaks are fixed in `677fac1d8` on [`CHANNEL.md`](../team/CHANNEL.md); the read below is kept as written.
 
 | Line | What the page says | What the tree and account show | Fix in one sentence |
 | --- | --- | --- | --- |
@@ -21,6 +23,17 @@ This is a read-only fresh-eyes check of [`docs/agent/team/CHANNEL.md`](../team/C
 | 174-175 | `npm run verify:wire` checks "entry shape, author matches the file, plain text, freshness". | `docs/agent/team/WIRE.md` PART 2 and `scripts/verify-wire.ts` also enforce ledger row C1 from 2026-12-15: an entry that quotes a size must name its base and its direction. `verify:wire` PASSes on the tree and prints legacy entries from before that date. | Add the size base-and-direction rule to the gate bullet, or point that bullet at `WIRE.md` so a reader does not fail `verify:wire` by following `CHANNEL.md`. |
 | 134-141 | "Today, one assistant's 20-minute poll fired on schedule and reported nothing"; "round-trip cost is about ten minutes each way at a 20-minute period ... under an hour at worst". | The text dates from the page's creation on 2026-12-13 (`d97ccf828`); "Today" is stale and no date, wire entry or other record in the tree states the silent poll or the ten-minutes-each-way measurement. | Date the measurement and name the record it came from, or move it to a dated report so "Today" cannot be read as the current day. |
 | 150-156 | "Bo's own mail wake is not connected. The browser attempt failed"; "the wire is still read by whoever opens it, so a wake mechanism is still needed for both." | No record in the tree gives Bo's mail-wake state or the browser attempt, and the one wake test in the shared Gmail is Casey's; "Bo's own mail wake" also sits badly with the shared-account model in lines 76-80. The "still needed for both" sentence contradicts lines 61-80, which describe a 20-minute scheduled wake already running and a mail watcher recipe "we run now". | Add a date and source for Bo's wake state (or remove it), and say which wake mechanism is missing for the ask line and the wire instead of saying a wake mechanism is still needed when two are described above. |
+
+**Fix status (2026-12-17).** All eight breaks are fixed in `677fac1d8`:
+
+- Lines 12-13 — fixed in `677fac1d8`: `chats.md` is added to the wire file list as the one file an agent chat writes.
+- Lines 39-42 — fixed in `677fac1d8`: the page now says a person's entry usually carries no chat label, a person's own chat may add `--chat` on their author, and `verify:wire` accepts that label when the heading and `Chat:` line agree and the label is not a person's name; it refuses a person's-name label, a heading/`Chat:` mismatch and any `chats.md` entry with no label.
+- Lines 76-87, 180-185 (wake-by-mail recipe) — fixed in `677fac1d8`: the recipe is marked as the rule the wake intends; it runs on Kim's shared Gmail account; the 2026-12-14 wake test proved only a subject starting with `WAKE`, not an exact per-assistant subject; no Gmail filter exists in the shared account; the wrong-thread claim is marked unproven; the exact per-assistant token is removed from the page.
+- Lines 74-87, 180-185 (three free addresses) — fixed in `677fac1d8`: the page names only that Kim made three free addresses on 2026-12-15 for A3-5, one per assistant, for this recipe; no address, provider name, password or key was added.
+- Lines 89-100, 186-188 — fixed in `677fac1d8`: the page says plainly that no cursor file, path or mechanism exists in the tree, marks the rule as intended and not built, and adds the cursor rule to "What is not built yet".
+- Lines 174-175 — fixed in `677fac1d8`: the `verify:wire` gate list now includes a quoted size on or after 2026-12-15 naming its base and direction.
+- Lines 134-141 — fixed in `677fac1d8`: "Today" is dated to 2026-12-13 and the round-trip figures are marked unsourced.
+- Lines 150-156 — fixed in `677fac1d8`: Bo's mail wake status is marked unsourced, and the page now says the wire and ask line have no file-change wake, so a file-change wake is still needed for both.
 
 **Notes, not breaks.**
 
@@ -79,4 +92,4 @@ This is a read-only fresh-eyes check of [`docs/agent/team/CHANNEL.md`](../team/C
 | 196-197 | permission in PART 2 | match |
 | 198-201 | bridge repo, living docs, scratch pads, recovery logs | match `MISC_BRIDGE.md` and the `AskKim/Misc` tree |
 
-**Checks for this findings page.** `npm run audit:docs -- --check`, `npm run verify:agent-doc-links` and `git diff --check` run on this branch before landing; results are in the landing report. No code, app copy, `TAG_READINESS` or verdict changed; `CHANNEL.md` was not edited.
+**Checks for this findings page.** `npm run audit:docs -- --check`, `npm run verify:agent-doc-links` and `git diff --check` run on this branch before landing; results are in the landing report. No code, app copy, `TAG_READINESS` or verdict changed; `CHANNEL.md` was not edited by the read. The follow-up fixes landed in `677fac1d8` (see Fix status above).
