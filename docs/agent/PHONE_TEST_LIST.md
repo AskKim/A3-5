@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The phone test list: Storage Stress on a real phone
 
-**Last-Edited Timestamp:** 2026-12-15
+**Last-Edited Timestamp:** 2026-12-17
 
 ## PART 1 — FOR HUMANS
 
@@ -674,6 +674,29 @@ The labels nobody has seen on a phone are `Where this phone stopped` with its re
 `The tool stopped at its cap` with `Stopped at the tool's cap; this phone did not refuse.` They exist
 in the page and in the test; the first phone that refuses or reaches the cap shows them for real.
 The Galaxy A16 has seen `This phone held every batch`, on the old ten-batch plan.
+
+### Storage Stress run on the Galaxy A16 in Chrome — 2026-12-16, dev build
+
+**Kim's word, relayed by Bea in the Dev chat box on 2026-12-16 at 17:32 and 17:36 CST.** State A
+(the phone's own browser, nothing installed) or state B (installed and opened from the home-screen
+icon) was not recorded, and neither was the build date. Device line: Tier 3, about 4 GB browser
+RAM, 8 CPU threads, 905 MB JS heap limit.
+
+| Size | Rows written this run | Already on disk | Time | Rows per second | Notes |
+| --- | --- | --- | --- | --- | --- |
+| Small | 361 of 361 | 0 | 1.9 s | 187 | rows marked 361 |
+| Medium | 1,771 of 1,771 | 0 | 3.0 s | not given | rows marked 1,771 |
+| Large | 5,901 of 5,901 | 0 | 8.6 s | 684 | rows marked 5,901 |
+| Detonate | 23,501 of 23,501 | 0 | 30.5 s | 771 | rows marked 23,501; local backup 5:22:03 PM |
+
+A local backup finished before each size run. Then the `Find the edge` run at 5:29 PM stopped at the
+tool's cap: `Stopped at the tool's cap; this phone did not refuse.` 5 of 13 batches written in 138.0
+s, 2.1 GiB written by the run (includes rewrites), 114 MiB app space the app uses in this browser,
+3,171 rows marked. The cap is `100,000 rows or 2.0 GiB written by the run, whichever comes first`
+(2 GB). The phone did not refuse, and the run did not reach all 13 batches, so this did not prove
+where the phone stops.
+
+The four Storage Stress pass boxes stay empty: the state and build date were not recorded.
 
 ### What each step proves
 
