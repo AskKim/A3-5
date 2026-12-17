@@ -16,7 +16,10 @@ copy changed.
 
 **Result: 3 breaks.**
 
-**Fix status:** not fixed in this read-only job; all 3 are left open for a follow-up.
+**Fix status:** fixed on 2026-12-17 in `42e0eef34` — all 3 breaks applied in the proposed wording
+(template link on lines 9 and 25, the `humanAttentionRegister.ts` owner-queue row at §6, and the
+`Tests You Can Ask For`, `Timer and watcher check` and `Where I was cold` sections named), and the
+duplicate stale `docs/README.md` RECAP row removed.
 
 | Lines | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
@@ -46,8 +49,9 @@ copy changed.
 - The template findings page `RECAP_TEMPLATE_FRESH_EYES_2026-12-17.md` records the earlier 12-section
   buffy copy; after docs-move batch 1 (`ee2c035e4`), the buffy copy is aligned to the nine-section
   A3-5 copy and includes the `c7fa81ed4` fix.
-- `docs/README.md:352` has the current "no tenth section" row; line 350 still has a duplicate stale
-  row saying "no eighth section" and naming `RECAP_TEMPLATE.md` (outside this page; noted).
+- `docs/README.md:352` has the current "no tenth section" row; line 350 had a duplicate stale
+  row saying "no eighth section" and naming `RECAP_TEMPLATE.md` (outside this page; noted). The
+  duplicate row was removed in `42e0eef34`.
 - `npm run audit:docs -- --check`, `npm run verify:agent-doc-links` and `git diff --check` pass; see
   PART 2 for the numbers.
 
@@ -62,9 +66,10 @@ copy changed.
   pages). The newest-two rotation and the actual doc-artifact saving could not be verified in either
   tree.
 - `RECAP.md` has no Last-Edited timestamp; `audit:docs` passes. Not counted as a break.
-- `docs/README.md:350` is the duplicate stale row noted above; outside this page.
+- `docs/README.md:350` is the duplicate stale row noted above; outside this page; removed in
+  `42e0eef34`.
 - The template's §6 owner-queue sentence comes from the template fix `c7fa81ed4`; `RECAP.md` was not
-  updated with it.
+  updated with it in the read and was updated in `42e0eef34`.
 - `RECAP.md` names no command, line range, URL or commit; there are no named commit hashes to check.
 
 ## PART 2 — FOR AI / DEVELOPERS
