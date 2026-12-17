@@ -28,6 +28,25 @@ marker, newest first.
 - Ref: Land docs/offline-cold-boot-2026-12-17 through the Merge Train on fresh origin/main 948116b8c; docs, wire and gates green.
 - Do not repeat: Job 47 done, job 48 remains open; no defect fix needed. Job 43 covers warm Manual Offline Mode day and job 46 covers mid-save cuts; this walk covers offline cold boot only.
 - Chat: freebuff/123d9b9df1b1caf84ecd14ac
+### 2026-12-17 08:14 CST — chats (chat: c9c9dc5)
+
+- Did: F19 of workorder-test-signals-and-fixtures: the prompts directory writes no prompt record, so the seven folder-scan refresh tests in promptsDirectoryScreenFlows.render.test.tsx now wait on the fetch manifest port's recorded call and settled manifest read (or rejection) before they read the rendered record or status (test commit 8db1cc092); red-first with the scan fetch removed failed all seven at the new port wait, with the state write removed failed four at the rendered record, restored passed 13 of 13 with no timeout raised.
+- Ref: Row F19 marked [DONE] and rewritten to the real signal; claim c9c9dc5 released; branch wo/f19-prompts-manifest-port-signal lands through the Merge Train.
+- Do not repeat: No prompt-record write exists on this screen; no timeout, gate, budget, ceiling or known-red-tests file changed.
+- Chat: c9c9dc5
+### 2026-12-17 08:17 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
+
+- Did: Idle job 44 on fresh origin/main bdf3e4ba4, production keeper build assets/index--tN7GTFz.js (builtAt 2026-12-17T13:54:16.897Z, commit bdf3e4ba, dev false, base /, entry sha256 c790028c9466dcefbd0539f9d3056ba039e72c4449a54ee3cbef55a46cad7f2c, 378,402 B, precache 128 entries / 4,515,586 B = 4,409.8 KiB) against same-origin marker build B assets/index-Br7Dmc7F.js: with Manual Offline Mode ON in Settings → Developer → Runtime & Sync and build B deployed, focus check waited 10,019 ms, 0 requests, loads stayed 2, entry stayed A, no banner/controllerchange; Check Release Manifest Now showed Skipped update check because device is offline. in 45 ms, 0 requests, stayed A; switch OFF + focus updated exactly once (controllerchange +466 ms, banner App Update Ready Offline at +467 ms, reload +1,472 ms, entry B at +1,580 ms, loads 2 → 3); repeat focus 5,010 ms, manual reload 5,285 ms (loads 3 → 4) and final focus 3,000 ms fetched only version/status/sw and did not loop; 18/18 checks, 0 errors; done condition MET; switch is intended to stop the app's own update checks, not all network use; defects recorded not fixed: minor wording OFFLINE-UPDATE-WORDS-1 (says device offline while navigator.onLine true) and side finding UPDATE-PRECACHE-EMPTY-1 (Workbox precache 128 → 0 entries after online update; offline use after update not tested); headless Chrome for Testing 159.0.8154.6, 1280 × 900, loopback 43166, shared Ubuntu 24.04.5 host; limits: headless desktop only, script-dispatched focus, same version/schema, no phone/PWA/real deploy, switch-on reload/background SW update not tested, guard keys cleared; no app code or copy changed.
+- Ref: Done condition MET and written in docs/agent/findings/OFFLINE_SWITCH_UPDATE_2026-12-17.md; IDLE_WORK job 44 marked Done; docs only, no app code, copy, gate, budget or dependency change.
+- Do not repeat: Nothing from Kim; job 45 remains open and was not started.
+- Chat: freebuff/0235c0d7f343d1fc039b9708
+
+### 2026-12-17 07:58 CST — chats (chat: freebuff/eb46ee02b3e3812d517abe78)
+
+- Did: Cleared the 5 doc-index missing rule-named page findings on fresh origin/main 143c6d31b: DOC_CLAIMS.md now names old COVERAGE_DARK_LINES.md and SWEEP_ALREADY_RULED_OUT.md as history beside docs/agent/rules/COVERAGE.md and docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md; LANDING.md and SWEEP_RULED_OUT_AND_PHASES.md now name HUMAN_ACK.md as a retired page (retired 2026-12-09); added state page docs/agent/state/rule-named-pages-2026-12-17.md and README rows; docs only.
+- Ref: Branch docs/rule-named-pages-2026-12-17 from fresh origin/main 143c6d31b; check:doc-index -- --dry-run 0 findings; audit:docs -- --check 0 findings; verify:agent-doc-links PASS; verify:gates PASS; land through the Merge Train.
+- Do not repeat: No prompt, scorecard, deploy file, budget, ceiling, verify:* threshold, AskKim/Pedigree or AskKim/buffy file changed; script and sources untouched.
+- Chat: freebuff/eb46ee02b3e3812d517abe78
 
 ### 2026-12-17 07:56 CST — chats (chat: freebuff/5dd8d3c83eb4cd0e6a3c7e33)
 
@@ -35,6 +54,14 @@ marker, newest first.
 - Ref: Land docs/doc-claims-after-docs-move through the Merge Train; check:doc-claims, audit:docs, verify:agent-doc-links and verify:gates pass.
 - Do not repeat: No file moved or deleted, no check weakened, no rule, prompt, scorecard, deploy file, budget, ceiling or AskKim/Pedigree file changed; LANDED.md stays on dev (inventory UNCLEAR).
 - Chat: freebuff/5dd8d3c83eb4cd0e6a3c7e33
+
+### 2026-12-17 08:19 CST — chats (chat: freebuff/2ab481ff8f0434db76d5b37f)
+
+- Did: Idle job 46 on fresh origin/main 1cb4d3ae4, production keeper build assets/index-CCtklXdY.js (builtAt 2026-12-17T14:01:57.661Z, commit 1cb4d3ae, dev false, base /, entry 378,402 B, sha256 3e6377def2d2c3850045eb0c043715b201063f25c6b2f3cea01fe30f4a43016a, precache 128 entries / 4407.78 KiB): seeded sample Rabbit (My Workspace: 293 animals, 3 breedings, 8 care logs, 1 photo, 7 tasks, DB 520,192 B, schema 18) and cut the network during each save at 1280 x 900 for add rabbit (Job46 Airplane Add / J46-ADD -> Job46 Airplane Edited), weight (7.25 lb Job46 airplane weight -> Weight Check logged., care_logs 8 -> 9), breeding (Job46 airplane breeding -> Logged Copper Creek Firestorm x Cinnamon Hollow Ember and cascaded 6 chores.; breedings 3 -> 4, tasks 7 -> 13), litter (2 live / 1 stillborn Job46 airplane litter -> Litter updated & 2 kit records created.; animals 294 -> 296), chore (Job46 airplane chore -> Chore saved.; 11 open · 2 done -> 12 open · 2 done; tasks 13 -> 14), settings Farm / Rabbitry Name blur (Job46 Airplane Farm -> Preferences saved successfully.; workspace_settings updated), Manual App Offline Mode switch (pedigree_manual_offline_v1 true/false, no Save button), plus Add Rabbit at 390 x 844 (Job46 Phone Add / J46-390 -> saved., Offline Workspace Mode — all records saved locally on device.; animals 296 -> 297); all nine flows kept typed data, landed in OPFS SQLite (final DB 524,288 B), showed success or updated state, and survived reload; no typed data lost, no false success, no defect found; done condition MET; cloud preview browser Chrome 158, Playwright 1.65.2, shared Ubuntu 24.04.5 host; limits: browser-level network cut with navigator.onLine override, local OPFS writes not blocked by network loss, no phone/PWA/disk failure/reload/cold boot/network-restore queue/screenshots. Wrote docs/agent/findings/NETWORK_CUT_MID_SAVE_2026-12-17.md, docs/agent/state/network-cut-mid-save-2026-12-17.md, README rows and IDLE_WORK job 46; docs only.
+- Ref: Land through the Merge Train; docs/wire/gates green. Findings docs/agent/findings/NETWORK_CUT_MID_SAVE_2026-12-17.md, state docs/agent/state/network-cut-mid-save-2026-12-17.md.
+- Do not repeat: No defect fix needed; job 46 done, job 47 remains open; no app code, copy, gate, budget, dependency, decision or prompt changed.
+- Chat: freebuff/2ab481ff8f0434db76d5b37f
+
 ### 2026-12-17 07:41 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
 
 - Did: Updated docs/agent/rules/RECAP.md to match AskKim/buffy agent/RECAP_TEMPLATE.md commits 962e4a0 and 3ae9611: ten sections in order with no eleventh and section 10 Platform Quick Actions named; scope narrowed to the writer's own landings and the supervised chat's work with the Source line filtered to that work; title line rule unchanged. Updated the RECAP.md rows in docs/README.md and docs/agent/README.md and the live team README template line; docs only.
