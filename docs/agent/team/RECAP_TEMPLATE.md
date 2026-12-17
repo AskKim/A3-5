@@ -49,8 +49,12 @@ command names.
 - The gates. The standing checks that stop bad work landing. Say: "check the gates".
 - Budgets. Boot size, chunk sizes, precache size, against their ceilings. Say: "check the budgets".
 - Coverage. How much of the code the tests touch. Say: "what is coverage".
-- Reflow. Every screen at 400% and 200% zoom. Say: "check the reflow".
-- The fixtures. The edge-case data sets. Say: "run the fixtures".
+- Reflow. Every shipped keeper screen with a link or door at 400% and 200% zoom. Hidden modules and
+  no-door screens such as the calendar are named and not measured. Say: "check the reflow".
+- The fixture labels. Every import sample is named in the samples README with its origin and the
+  "not real software" sentence. Say: "check the fixture labels".
+- The edge-case data sets. The 22 JSON test barns, read by the messy-import and legacy-v4 restore
+  tests. Say: "run the edge cases".
 - The import round trip. Export a herd, import it back, compare. Say: "run the import round trip".
 - The sync harness. Thousands of conflicting edits through the real merge. Say: "run the sync harness".
 - The security scan. No key or `.env` file tracked in git, and no high-severity dependency advisory. Say: "check for secrets".
@@ -61,7 +65,8 @@ Three groups, never one long list.
 
 - Settled since the last Recap, so no action.
 - In your queue already, so not repeated here.
-- Needs your hands, with the path into the app, so you can go straight to it.
+- Needs your hands, with the path into the app, so you can go straight to it. Each item is also a
+  row in `src/domain/humanAttentionRegister.ts`, the single owner queue, with its id, path or state.
 
 ### 7. Where It Stopped
 
@@ -70,17 +75,20 @@ it resets.
 
 ### 8. Timer and watcher check
 
-Proof the timer system is alive. Each assistant, at recap time, writes what its own timers are set to,
-from its own watcher list, and when each last fired. If any timer is off, missing, or its next fire is
-in the past, say so plainly at the top of this section. Do not read or write another assistant's
-timers; each assistant checks only its own.
+Proof the timer system is alive. Each assistant, at recap time, checks its own wake card: the wire
+mark (main tip and time last seen), the next step, and the proof line. The channel page
+(`docs/agent/team/CHANNEL.md`) names three wake ways: a scheduled wake every 20 minutes, an event
+watcher, and a background command. Timer state, next fire and last-fired times are platform-only and
+are not recorded in the tree. If a known timer is off, missing, or overdue, say so plainly at the top
+of this section. Do not read or write another assistant's wake card or timers; each assistant checks
+only its own.
 
 One line each:
 
-- Wire poll. State, cron, next fire, and the time of the last poll marker.
-- Evening recap and start-page recheck. State and next fire.
-- Chat watchers. How many are waiting, and on which chats.
-- App watchers. How many are on, and the last time each fired.
+- Wire mark. The main tip and the time last seen, from your wake card.
+- Channel read timer. The wire and the Dev chat box are read on a timer, a couple of times a day.
+- Wake ways. Scheduled wake every 20 minutes, event watcher, or background command.
+- Watchers. Chat and app watcher counts and last-fired times are not recorded in the tree.
 
 ### 9. Where I was cold
 
