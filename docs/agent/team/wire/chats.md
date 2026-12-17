@@ -22,6 +22,20 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-16 22:20 CST — chats (chat: freebuff/613e74ac2db9de55a52f519f)
+
+- Did: Final rerun after the plan summary refresh: npm run verify:coverage PASS, statements 93.97, branches 83.52, functions 91.85, lines 95.35, 8,420 tests passed; released claim c613e74 so rows 8-14 are free.
+- Ref: Plan workorder-coverage-weak-spots, rows 1-7; release before landing.
+- Do not repeat: Rows 8-14 are open (next: COMPONENTS-1 PrintPreviewModal); nothing from Kim.
+- Chat: freebuff/613e74ac2db9de55a52f519f
+
+### 2026-12-16 22:06 CST — chats (chat: freebuff/613e74ac2db9de55a52f519f)
+
+- Did: Wrote and claimed workorder-coverage-weak-spots; implemented rows 1-7 (APP-1..4, UTILS-1..3) with behaviour tests; after coverage 93.96/83.52/91.85/95.35 (before 93.82/83.32/91.70/95.23).
+- Ref: Plan workorder-coverage-weak-spots, claim c613e74; landing pending.
+- Do not repeat: Nothing for rows 1-7; rows 8-14 are open for the next chat (next: COMPONENTS-1 PrintPreviewModal).
+- Chat: freebuff/613e74ac2db9de55a52f519f
+
 ### 2026-12-15 16:06 CST — chats (chat: freebuff/e0873527661b7a5a2f81f4ef)
 
 - Did: Fixed C8 / ANIMAL-FACTS-FAR-1 on the animal record at 390x844: Back and the two move buttons now share one 44 px top row, the phone profile card top padding and identity gaps tightened, and the header/add-photo buttons meet 44 px. On the built keeper app with the sample herd, name heading y 301 to 227 and identifying facts block y 281 to 209 (h 98 to 92), metrics y 536 to 466; red-first test in animalProfileView.render.test.tsx.

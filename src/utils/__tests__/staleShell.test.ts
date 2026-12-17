@@ -46,6 +46,8 @@ beforeEach(async () => {
 afterEach(() => {
   shell.resetStaleShellForTests();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  document.head.innerHTML = '';
 });
 
 describe('stale shell detection (IMP-618)', () => {
@@ -143,5 +145,105 @@ describe('stale shell detection (IMP-618)', () => {
     // the same stamp `/build.json` carries. In a test run there is no build, so it is `unknown`.
     expect(typeof shell.runningShellCommit()).toBe('string');
     expect(shell.runningShellCommit().length).toBeGreaterThan(0);
+  });
+
+  it('reads the compiled build commit stamp when VITE_BUILD_COMMIT is present', () => {
+    vi.stubEnv('VITE_BUILD_COMMIT', 'abc123');
+    expect(shell.runningShellCommit()).toBe('abc123');
+
+    vi.stubEnv('VITE_BUILD_COMMIT', '');
+    expect(shell.runningShellCommit()).toBe('unknown');
+  });
+
+  it('reads the running entry chunk from the module script and tolerates a missing document', () => {
+    document.head.innerHTML = '<script type="module" src="/assets/index-ABC.js?v=9"></script>';
+    expect(shell.runningShellEntry()).toBe('index-ABC.js');
+
+    document.head.innerHTML = '';
+    expect(shell.runningShellEntry()).toBe('');
+    expect(shell.runningShellEntry(undefined)).toBe('');
+  });
+
+  it('names the deployed manifest beside index.html whatever the base', () => {
+    expect(shell.shellManifestUrl('/')).toBe('/build.json');
+    expect(shell.shellManifestUrl('/app')).toBe('/app/build.json');
+    expect(shell.shellManifestUrl('https://example.test/app/')).toBe(
+      'https://example.test/app/build.json'
+    );
+  });
+
+  it('reports unknown when nothing honest can be compared', () => {
+    expect(shell.compareShellBuild(null, { commit: 'c', entry: 'index.js' })).toBe('unknown');
+    expect(shell.compareShellBuild(undefined, { commit: 'c', entry: 'index.js' })).toBe('unknown');
+    expect(
+      shell.compareShellBuild({ commit: 42, entry: null }, { commit: 'c', entry: 'index.js' })
+    ).toBe('unknown');
+    expect(shell.compareShellBuild({ commit: '  ' }, { commit: 'c', entry: 'index.js' })).toBe(
+      'unknown'
+    );
+    expect(shell.compareShellBuild({ commit: 'c' }, { commit: 'unknown', entry: '' })).toBe(
+      'unknown'
+    );
+    expect(
+      shell.compareShellBuild(
+        { entry: 'assets/index-a.js' },
+        { commit: 'unknown', entry: 'index-a.js' }
+      )
+    ).toBe('unknown');
+  });
+
+  it('reports stale when only the entry chunks differ and the commit cannot be compared', () => {
+    expect(
+      shell.compareShellBuild(
+        { entry: 'assets/index-a.js' },
+        { commit: 'unknown', entry: 'index-b.js' }
+      )
+    ).toBe('stale');
+  });
+
+  it('treats a blocked session storage read as no spent reload', () => {
+    const getItem = vi.spyOn(globalThis.sessionStorage, 'getItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    try {
+      expect(shell.freshReloadPending()).toBe(false);
+    } finally {
+      getItem.mockRestore();
+    }
+  });
+
+  it('answers unknown on a host with no fetch function', async () => {
+    vi.stubGlobal('fetch', undefined);
+    await expect(shell.detectStaleShell()).resolves.toBe('unknown');
+  });
+
+  it('falls back to the running shell when no runner stamp is passed', async () => {
+    const fetchImpl = buildFetch({ commit: 'c', entry: 'assets/index-a.js', dev: false });
+    await expect(shell.detectStaleShell({ fetchImpl })).resolves.toBe('unknown');
+  });
+
+  it('lets a proven stale result win over a slow current manifest', async () => {
+    let release: (response: Response) => void = () => undefined;
+    const fetchImpl = vi.fn(
+      () =>
+        new Promise<Response>((resolve) => {
+          release = resolve;
+        })
+    ) as unknown as typeof fetch;
+
+    const pending = shell.detectStaleShell({
+      fetchImpl,
+      runningCommit: 'c',
+      runningEntry: 'index.js',
+    });
+    shell.markShellStale();
+    release(
+      new Response(JSON.stringify({ commit: 'c', entry: 'assets/index.js', dev: false }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      })
+    );
+
+    await expect(pending).resolves.toBe('stale');
   });
 });
