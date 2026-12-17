@@ -11,6 +11,8 @@ This is a read-only check of [`docs/agent/rules/LANDING.md`](../rules/LANDING.md
 
 **Result: 9 breaks.** Each row names the line and a one-sentence fix.
 
+**Fix status (2026-12-17):** all nine breaks are fixed in [`LANDING.md`](../rules/LANDING.md) in `5c7649197`. No scripts, workflows, gates, `.githooks` or merge-train files changed.
+
 | Line | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
 | 9, 72-79, 83, 86-89, 97-102 | Part 1 says an agent runs `npm run land`; line 83 says a cloud shell has no GitHub credentials, so "push the branch through the connected GitHub push"; the rest gives no cloud-chat command. | In this cloud shell `GH_TOKEN` and `GITHUB_TOKEN` are unset and `GIT_TERMINAL_PROMPT=0 git push --dry-run origin HEAD:refs/heads/landing-fresh-eyes-probe` exits 128: `fatal: could not read Username for 'https://github.com': terminal prompts disabled`. `scripts/land.ts` pushes through `origin`, so `npm run land` cannot enqueue from here; the connected GitHub push (`cloud_git push` to the `queue-*` branch) is the route that landed this page. Line 83 names neither the tool nor the branch shape, and lines 9, 72 and 86 give no cloud exception. | In Part 1 and at the `npm run land` bullet, name the cloud-chat route (`cloud_git push` a `queue-<unix_ms>-<shortsha>` branch), say `npm run land` needs shell push credentials (only `--dry-run` works without them), and say to check `git fetch` / `git merge-base --is-ancestor` by hand when using the connected push. |
@@ -22,6 +24,18 @@ This is a read-only check of [`docs/agent/rules/LANDING.md`](../rules/LANDING.md
 | 326 | Ledger row 5: "All 17 are pinned (29 paths total)." | `scripts/merge-integrity.json` now has 23 `mustExist` entries covering 22 unique paths (the duplicate is `docs/agent/rules/BROWSER_EVIDENCE.md`); it held 29 paths at `1f482d76`. | Say "29 paths at `1f482d76`; the config now holds 23 entries covering 22 unique paths", and remove or explain the duplicate. |
 | 333 | Ledger row 12: the restored `entries/imp-612.ts` and `prose/imp-612.ts` are "both ... pinned in `mustExist` so leg 1 fails a repeat drop." | Neither path exists in the tree or in current `mustExist`; the improvement registry was retired in `a93e38dae` ("Retire the improvement registry for the decision ledger"). | Mark row 12 as historical and say the registry was retired in `a93e38dae`, so those paths and pins no longer exist. |
 | 341-349 | "none of the seven plans in `docs/plans/`" names the campaign; at `a846c6d2` the commands read "7 plan files, 41 open rows, 0 live claims, 1 quiet claim". | `docs/plans/` holds 25 files. `npm run verify:plans` exits 0 with `PLANS mine=none claimed=0 quiet=1 open=17`; `npm run plans:claim -- list` shows 17 open plans and 1 quiet claim. No plan names the campaign; the only grep hit is the merge-integrity gate in `workorder-coverage-repo-sweep-3`. | Drop the hard-coded "seven/7/41" counts or label them as the `a846c6d2` snapshot, and say no plan file names the campaign. |
+
+**Fix status by row (2026-12-17).** Each original break is fixed in `5c7649197`:
+
+- Lines 9, 72-79, 83, 86-89, 97-102 — fixed in `5c7649197`: the cloud-chat route is named (connected GitHub tools push the `queue-*` branch, then check `origin/main` by hand), `npm run land` notes its shell credential need, and a cloud chat runs `verify:landing-tree` before the push.
+- Lines 49-53, 312-314 — fixed in `5c7649197`: `.githooks/pre-push` is the fast two-check guard only, and `pre-merge:check -- --merged` is opt-in and never invoked by the hook.
+- Lines 39, 159 — fixed in `5c7649197`: `defaultRunChecks` line references now say 217-258.
+- Lines 90-94 — fixed in `5c7649197`: the train runs `git checkout --ours` only on unmerged paths (all must be regenerated or the branch quarantines), other renders use their `merge=<driver>` attribute, and `post-git-merge.sh` rebuilds the renders.
+- Lines 61-64 — fixed in `5c7649197`: the "verbatim" claim is replaced by an archived-source note naming the later edits and the `docs/archive/agent/` path.
+- Lines 265-266 — fixed in `5c7649197`: the content leg checks that lines the side added since the merge base are kept; a resolution edit that keeps them passes.
+- Line 326 — fixed in `5c7649197`: the row says 23 entries covering 22 unique paths now and names the `node -e` command that prints the current counts.
+- Line 333 — fixed in `5c7649197`: row 12 records that `a93e38dae` retired the improvement registry, so the `imp-612` paths and their `mustExist` pins are gone.
+- Lines 341-349 — fixed in `5c7649197`: the hard-coded plan counts are gone, and the page names `npm run verify:plans` and `npm run plans:claim -- list` to print them.
 
 ### What matched
 
