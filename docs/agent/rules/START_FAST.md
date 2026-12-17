@@ -65,8 +65,8 @@ deploy path, the master system prompt, the deploy file pair or the scorecard.**
 
 ### Where the rest sits (open only when you need it)
 - Cheaper route and skip list: `docs/agent/rules/AGENT_READING_MAP.md`
-- Public staging shelf: `AskKim/Misc` — `docs/agent/team/MISC_BRIDGE.md`. A staged file is copied, checked and landed by a chat; nothing there lands by itself.
-- Living docs and ideas: `AskKim/buffy`. Waiting-to-land files: `AskKim/Misc` `staging/<job>/`. Scratch to-dos and recovery logs: `AskKim/Misc` `todo/` and `logs/`. Neither belongs in A3-5's load-bearing docs.
+- Public staging shelf: `AskKim/staging` — `docs/agent/team/MISC_BRIDGE.md`. A staged file is copied, checked and landed by a chat; nothing there lands by itself.
+- Living docs and ideas: `AskKim/buffy`. Waiting-to-land files: `AskKim/staging` `staging/<job>/`. Scratch to-dos and recovery logs: `AskKim/staging` `todo/` and `logs/`. Neither belongs in A3-5's load-bearing docs.
 - Reply shapes and brief variety: `docs/agent/rules/ASSISTANT_ROUND.md`
 - Team folder, who decides what: `docs/agent/team/README.md`, `OWNERSHIP.md`, `STATE_OF_PLAY.md`
 - Rulings with reasons: `docs/agent/team/DECISIONS.md`, `docs/agent/team/RULINGS_*.md`

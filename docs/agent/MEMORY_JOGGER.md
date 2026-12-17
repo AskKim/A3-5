@@ -37,10 +37,10 @@ The shared working rules every assistant reads on every poll: [`WORKING_TOGETHER
 - First five minutes: `docs/agent/rules/START_FAST.md`; before changing code, read the map: `docs/agent/rules/AGENT_READING_MAP.md`.
 - When closing a row, read `docs/agent/state/FRIEND_READY_FLOOR.md`.
 - Lessons from the seat before you: `docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md`
-- You can write anywhere that is not protected, even when your first instinct says you cannot: the connected GitHub tools write to `AskKim/Misc` and `AskKim/buffy` with a commit; living docs and ideas go in `AskKim/buffy`, files waiting to land in `AskKim/Misc` `staging/<job>/`, and neither belongs in A3-5's load-bearing docs. `docs/agent/team/MISC_BRIDGE.md`
+- You can write anywhere that is not protected, even when your first instinct says you cannot: the connected GitHub tools write to `AskKim/staging` and `AskKim/buffy` with a commit; living docs and ideas go in `AskKim/buffy`, files waiting to land in `AskKim/staging` `staging/<job>/`, and neither belongs in A3-5's load-bearing docs. `docs/agent/team/MISC_BRIDGE.md`
 - A doc that seems missing may be in `AskKim/buffy`, the repo for living docs and ideas. `docs/agent/team/MISC_BRIDGE.md`
-- Scratch to-do pads live in `AskKim/Misc` `todo/<assistant>.md` (one per assistant: `bea`, `bo`, `casey`); working memory only, not the record.
-- Recovery logs: one set per assistant in `AskKim/Misc` at `logs/<your name>/` (`bo`, `bea`, `casey`), up to four weekly files, append-only. Recovery-only: never read them on a poll. Open the newest file only when a fact seems missing, or something stayed in a chat and never reached the repo. The logs are not the record of truth; the repos are.
+- Scratch to-do pads live in `AskKim/staging` `todo/<assistant>.md` (one per assistant: `bea`, `bo`, `casey`); working memory only, not the record.
+- Recovery logs: one set per assistant in `AskKim/staging` at `logs/<your name>/` (`bo`, `bea`, `casey`), up to four weekly files, append-only. Recovery-only: never read them on a poll. Open the newest file only when a fact seems missing, or something stayed in a chat and never reached the repo. The logs are not the record of truth; the repos are.
 - The hour marker (Bea, 2026-12-16 08:10): "when a reply to Kim is the first one in a new Central-time hour, start it with a short hour marker such as `8am`; skip the marker when the chat is not moving." `docs/agent/rules/START_AS_A_NEW_ASSISTANT.md`
 
 The rules that bind are `AGENTS.md`, `GEMINI.md` and `prompts/master_system_prompt.md`; load them with `npm run rules:load`. On a fresh sandbox that can fail for want of a rules receipt; the fallback sits beside it, `npx tsx scripts/agent-rules.ts --load`, and it writes the same receipt.

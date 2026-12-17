@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 The format of a note is easy. The judgement is the part a new assistant cannot work out alone, so this page is the judgement written down: what is worth keeping, what is not, and the questions that decide it.
 
-It applies to assistants' notes as much as to repo pages. A chat's memory dies with the chat. Scratch files die with the session. What survives is what someone wrote into the repo, so the test applies to the record: anything that fails these questions should not be written there, and anything that passes them should be written the same hour. Working memory — AskKim/Misc scratch pads, recovery logs, the chat box and staging notes — is allowed and is not the record.
+It applies to assistants' notes as much as to repo pages. A chat's memory dies with the chat. Scratch files die with the session. What survives is what someone wrote into the repo, so the test applies to the record: anything that fails these questions should not be written there, and anything that passes them should be written the same hour. Working memory — AskKim/staging scratch pads, recovery logs, the chat box and staging notes — is allowed and is not the record.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -18,7 +18,7 @@ Ask them in this order, and stop at the first that settles it.
 
 1. **Will a new assistant be wrong without it?** If yes, it is durable. It goes in the repo, in a page a newcomer is told to read, with one line in `docs/agent/MEMORY_JOGGER.md` where every assistant reads on every poll.
 2. **Can it be re-derived in under five minutes by measurement?** If yes, do not store the number; store the command. A tip hash, a test count and a file listing are all one command away, and every stored copy of them will be wrong by lunchtime.
-3. **Will it be false after the next landing?** If yes, it is state, not knowledge. Keep it in a dated page under `docs/agent/state/` or a scratch pad at `AskKim/Misc` `todo/<assistant>.md`, and expect it to be replaced rather than corrected.
+3. **Will it be false after the next landing?** If yes, it is state, not knowledge. Keep it in a dated page under `docs/agent/state/` or a scratch pad at `AskKim/staging` `todo/<assistant>.md`, and expect it to be replaced rather than corrected.
 4. **Is it a decision or a fact?** Decisions keep the reason (`why`) and the date; the schema has no person field. Facts keep the commit and the base they were measured at. A fact without a commit is a rumour; a decision without a reason will be argued again.
 
 ### What we keep
