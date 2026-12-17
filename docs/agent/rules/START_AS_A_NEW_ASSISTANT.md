@@ -63,9 +63,13 @@ only when a fact seems missing, or something stayed in a chat and never reached 
 the record of truth; the repos are. The rule and the append method are in `AskKim/staging`
 `logs/README.md`.
 
-**Scratch to-do pads (2026-12-16).** Each assistant has a working-memory pad at `AskKim/staging`
-`todo/<your name>.md` (`bea`, `bo`, `casey`); it is not the record, and facts that matter still go to
-A3-5. The pads are described in `AskKim/staging` `todo/README.md`.
+**Per-assistant memory and tasks (2026-12-17).** Each assistant has two standing files in
+`AskKim/buffy`: `agent/per-assistant/<your name>/memory.md` (pseudo memory notes) and
+`agent/per-assistant/<your name>/tasks.md` (the standing task list). Read both on the poll after the
+memory jogger; each assistant writes only its own folder. The word is "tasks": these are standing
+files, not temporary ones. The files are described in `AskKim/buffy` `agent/per-assistant/README.md`.
+The staging `AskKim/staging` `todo/<your name>.md` files are pointers only now; they are not the
+record, and facts that matter still go to A3-5.
 
 The project is a rabbit-herd and pedigree app for small breeders, built offline-first, with no accounts and no telemetry. It is in a public repo, `AskKim/A3-5`, which is the dev copy. `AskKim/Pedigree` is the live-adjacent copy: its `release` branch serves the public site and its `main` is a working branch another tool writes to. Agents never touch the live deploy path.
 

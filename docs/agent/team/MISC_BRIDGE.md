@@ -31,8 +31,11 @@ The old `kim/` folder is gone.
   A chat's brief then comes down to: open the manifest, copy the files it names, apply the written
   edits, run the checks and land through the merge train. Staging works best with a `WO:` brief: the
   work-order reply names the work order and says complete, and the landing chat then places the files.
-- `todo/<assistant>.md` holds one scratch to-do pad per assistant (`bea`, `bo`, `casey`), plus
-  `todo/README.md`. It is working memory, not the record.
+- `todo/<assistant>.md` holds one pointer file per assistant (`bea`, `bo`, `casey`), plus
+  `todo/README.md`; they are pointers only now, not the record. The per-assistant working files
+  moved to `AskKim/buffy`: `agent/per-assistant/<name>/memory.md` (pseudo memory notes) and
+  `agent/per-assistant/<name>/tasks.md` (the standing task list), read on the poll after the jogger;
+  each assistant writes only its own folder.
 - `logs/<assistant>/<YYYY-Www>.md` holds recovery logs, one folder per assistant (`bea`, `bo`,
   `casey`), up to four weekly files kept, append-only. They are recovery-only: never read them on a
   poll; open the newest file only when a fact seems missing or stayed in a chat. `logs/README.md`
@@ -48,7 +51,7 @@ The old `kim/` folder is gone.
   work-order reply names the work order and says complete, then the landing chat places the files.
 - **It is neutral when the chat must read the repo anyway.** This is a file that is trivial to write
   but where the chat still has to read the repo to place it, or a one-line string change inside a
-  file it must also test and re-lock. The saving is about zero, so do not add the `Misc` step; keep
+  file it must also test and re-lock. The saving is about zero, so do not add the `staging` step; keep
   the brief small instead.
 - **Never use the bridge for work that must run or be seen, or that is not public.** This covers
   code, tests, layout, gates, locks, `App.tsx`, merge-train runs, deploy files, ceilings, and
@@ -90,7 +93,7 @@ Build caches are not tracked: `tsconfig.tsbuildinfo` is TypeScript build debris,
 
 ### Repo and manifest shape
 
-- **Repo:** `AskKim/staging`, public. A chat does not need `Misc` added to its project to read or write
+- **Repo:** `AskKim/staging`, public. A chat does not need `staging` added to its project to read or write
   it through GitHub.
 - **Living docs:** `AskKim/buffy`, public, renamed from `AskKim/Docs` on 2026-12-16, holds living,
   non-load-bearing docs, ideas, agent working docs and audit reports; each assistant edits it directly
@@ -101,8 +104,11 @@ Build caches are not tracked: `tsconfig.tsbuildinfo` is TypeScript build debris,
   `staging/README.md` states the rule that every job folder has one manifest. Staging works best
   with a `WO:` brief; the work-order reply names the work order and says complete, and the landing
   chat then places the files.
-- **Scratch to-dos:** `todo/<assistant>.md` (one file per assistant: `bea`, `bo`, `casey`);
-  `todo/README.md` describes the pads. Working memory only.
+- **Per-assistant files:** `AskKim/buffy` `agent/per-assistant/<name>/` holds `memory.md` (pseudo
+  memory notes) and `tasks.md` (the standing task list), read on the poll after the jogger; each
+  assistant writes only its own folder, and the word is `tasks` because these are standing files,
+  not temporary ones. The staging `todo/<assistant>.md` files (`bea`, `bo`, `casey`, plus
+  `todo/README.md`) are pointers only now.
 - **Recovery logs:** `logs/<assistant>/<YYYY-Www>.md` (`bea/`, `bo/`, `casey/`), one ISO-week file per
   folder, up to four kept; `logs/README.md` holds the rule and append method and `logs/check.mjs`
   validates it. Append-only, recovery-only, never read on a poll.
@@ -130,10 +136,10 @@ rewrite, the job is not a bridge job.
 
 ### Job classes
 
-| Class | Use `Misc`? | What belongs there | What the chat does |
+| Class | Use `staging`? | What belongs there | What the chat does |
 | --- | --- | --- | --- |
 | Finished, untested file waiting to land | Yes | Findings, wording sheets, images, a manifest, a decision record, a full work order — work an assistant can author completely with no testing | Reads one manifest, copies files in, applies the written edits, runs checks, lands |
-| Neutral | No | The chat must read the repo anyway: a file trivial to write but it still must read the repo to place it, or a one-line string change inside a file it must test and re-lock | Keeps the brief small and writes directly; the `Misc` step saves about zero |
+| Neutral | No | The chat must read the repo anyway: a file trivial to write but it still must read the repo to place it, or a one-line string change inside a file it must test and re-lock | Keeps the brief small and writes directly; the `staging` step saves about zero |
 | Never | Never | Code, tests, layout, gates, locks, `App.tsx`, merge-train runs, deploy files, ceilings, or anything private or coming from a keeper | Writes and tests fresh in the chat; an untested staged patch costs more time to debug |
 
 ### Limits and private repo
