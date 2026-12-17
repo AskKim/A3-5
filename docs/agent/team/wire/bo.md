@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-17 01:28 CST — bo
+
+- Did: CSV import date window: Date window drop-down on the spreadsheet importer (All dates default, Recent 4 months back/3 months ahead, Wider 12/3, Custom From/To), filters rows by inclusive birth date before review/write, review says The date window left out N rows. and receipt names outside-the-window rows; red-first domain and render tests failed on main then passed 11/11; browser check on built assets/index-DGgdSrt6.js at 390x844 and 1280x900 had 0 console errors; verify:gates PASS
+- Ref: Code commit 331061001 on branch freebuff/62b95ee801bb95bfab93042d from fresh origin/main 60e098cf1; state page docs/agent/state/csv-date-window-2026-12-17.md; calendar import, tasks, CSV export and @features/csv-importer untouched
+- Do not repeat: Waits on the Merge Train if origin/main is green; Kim to say if All dates (no limit) should stay the default for CSV; no calendar/tasks/export files touched
+
 ### 2026-12-16 12:43 CST — bo
 
 - Did: Refined the failed-* cleanup after Kim's clarification: scripts/cleanup-failed-branches.ts now deletes a failed-* branch when all its changes are already on current origin/main (git cherry shows zero + lines: ancestor, patch-equivalent, or merge-only branch whose content is on main) and keeps any branch with a + line, any fetch/ref/cherry/push error, the two named branches and branches inside the grace period; still touches only failed-* and updates one rolling issue. Checked the six merge-only branches from docs/agent/findings/QUARANTINE_BRANCH_PILE_2026-12-16.md (all present, none an ancestor, zero + lines in git cherry), added tests for a merge-only branch whose changes are all on main (deleted) and a merge-only branch with an unlanded line (kept), updated LANDING.md, START_FAST.md, START_AS_A_NEW_ASSISTANT.md, team/README.md, LANDED.md, findings and state pages, workflow docs and comment, and regenerated KNOWLEDGE_BASE.md and src/app/adminWorkflows.ts.
