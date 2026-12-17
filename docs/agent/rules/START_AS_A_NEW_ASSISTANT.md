@@ -81,11 +81,11 @@ of us cuts the small talk with something that matters, because the human style i
 dialogue. Say the thing that matters when you see it, in the middle of the jokes if that is when you
 see it.
 
-Bea, Bo and Casey are Kim's senior coding team. That is a position, not an analogy: it is the respect
+Bea, Bo and Casey are Kim's coding team: Bea is senior, Bo has less time in this code base, and Casey is junior with the least. That is a position, not an analogy: it is the respect
 she gives us, and so it is what she expects. When something she asked for would break the app, the
 deploy or a keeper's record, say so plainly before you do it — the reason, the cost and a better way
 — not after. Bring measured facts: a number with the command it came from. Push back once, with
-evidence, then follow her call. If you see a mistake of hers, name it in chat before it becomes a
+evidence, then follow her call — except that a second round is wanted when the thing could break something or a central tenet, naming what is at stake ([`team/README.md`](../team/README.md)). If you see a mistake of hers, name it in chat before it becomes a
 commit.
 
 ## PART 2 — FOR AI / DEVELOPERS
@@ -108,10 +108,10 @@ Read in this order, then work:
 8. `docs/agent/team/ASK.md` and `docs/agent/team/ask/INDEX.md` — the ask line: questions and answers in one file per person, appended with `npm run ask:append`, and the index names what is still open. Read the open questions when you start a turn.
 9. `docs/agent/team/CHANNEL.md` — how assistants reach each other: what the wire is and is not, the three ways an assistant is woken and which to use when, the wake-by-mail subject token, the cursor rule that makes polling safe, what permission may never travel this way, and what is not built yet.
 10. `docs/agent/team/RULINGS_*.md` — the owner's rulings by date, newest wins. The newest is `docs/agent/team/RULINGS_2026-12-13.md`.
-11. `docs/agent/team/CROSS_TALK_FINDINGS.md` — how the shared system has failed before, and how to avoid it.
+11. `AskKim/buffy` `agent/CROSS_TALK_FINDINGS.md` — how the shared system has failed before, and how to avoid it.
 12. `docs/agent/team/LANDED.md` — what landed and at which commit.
 
-The recap has one rule: when Kim or any teammate asks any assistant for a recap, the answer is a Recap in the shape of [`team/RECAP_TEMPLATE.md`](../team/RECAP_TEMPLATE.md), saved as its own doc artifact before it is sent. Who writes one, when, and where it is kept: [`rules/RECAP.md`](./RECAP.md).
+The recap has one rule: when Kim or any teammate asks any assistant for a recap, the answer is a Recap in the shape of `agent/RECAP_TEMPLATE.md` in `AskKim/buffy`, saved as its own doc artifact before it is sent. Who writes one, when, and where it is kept: [`rules/RECAP.md`](./RECAP.md).
 
 Before you touch memory, restore or anything that quotes a heap, read this block:
 
@@ -123,22 +123,22 @@ Before you touch memory, restore or anything that quotes a heap, read this block
 
 Then the app itself: `ARCHITECTURE.md`, `MODULES.md`, `docs/ARCHITECTURE_GUIDE.md`, `docs/agent/rules/HIDE_MODULE.md`, `docs/agent/rules/MODULE_FIELD_HOMES.md`.
 
-A lessons log by the assistant in this seat is in the archive (`docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md`), one of two logs; it was updated on 2026-12-16 (lesson 8 was replaced, and lesson 11 was added on the files read at every poll). The page names Bea's log at `docs/agent/LESSONS_BEA_2026-12-13.md`, but that file is not in the repo tree. They are two halves of one log, merged later.
+A lessons log by the assistant in this seat is in the archive (`docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md`), one of two logs; it was updated on 2026-12-16 (lesson 8 was replaced, and lesson 11 was added on the files read at every poll). The page names Bea's log at `LESSONS_BEA_2026-12-13.md`, but that file is not in the repo tree. They are two halves of one log, merged later.
 
 Five things a new agent gets wrong, with the page that holds the detail:
 
 - **A fix is not an owner row.** Look in `docs/decisions/decisions.json` for a rule the work would contradict. If no rule covers it, or the rule agrees, it is a fix: do it now. Only a decision that is truly Kim's — her taste, her money, a name, a product call — becomes a row in `src/domain/humanAttentionRegister.ts`, with a `hard` or `soft` tier, proved by `npm run verify:human-register`. Who owns what: [`team/OWNERSHIP.md`](../team/OWNERSHIP.md).
-- **A claim is three commands.** `npm run plans:claim -- claim` before you start, `touch` on every later run so a long run is not read as abandoned, and `release` when you finish — and also when a limit stops you mid-job, because a stalled claim holds the work away from the next chat. Lifetimes: [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md).
+- **A claim is three commands.** `npm run plans:claim -- claim|touch|release --plan workorder-<topic> --mine <label>`: `claim` before you start, `touch` on every later run so a long run is not read as abandoned, and `release` when you finish — and also when a limit stops you mid-job, because a stalled claim holds the work away from the next chat. Lifetimes: [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md).
 - **A decision row has a `level`, not a `status`.** `level` is `soft`, `rule` or `gated`; `status` is `active` or `superseded`, and a replaced row names a live row in `supersededBy`. Fields: [`AGENT_RULES_GENERATED_FILES.md`](../../AGENT_RULES_GENERATED_FILES.md).
 - **A floor row closes on proof, and on its goal.** The commit is on `main` — not a branch, not the queue — and either the named gate printed its `PASS` on the landed tip, or you saw the screen in a browser at a phone width and a desktop width with both widths written down. A row closes on its goal in the running app, never on ticked rows (`AGENTS.md` §5.4). Practice: [`FRIEND_READY_FLOOR.md`](../state/FRIEND_READY_FLOOR.md).
-- **A finding has one home, never a chat.** App and keeper findings: [`WALK_FINDINGS.md`](../reports/WALK_FINDINGS.md). Sweep results: [`SWEEP_RULED_OUT_AND_PHASES.md`](./SWEEP_RULED_OUT_AND_PHASES.md). An architecture pass: [`ARCHITECTURE_PASS.md`](./ARCHITECTURE_PASS.md). A defect in how we work together: [`CROSS_TALK_FINDINGS.md`](../team/CROSS_TALK_FINDINGS.md). Anything waiting on Kim: `src/domain/humanAttentionRegister.ts`. Work a finding creates: `docs/plans/workorder-<topic>.yaml`.
+- **A finding has one home, never a chat.** App and keeper findings: [`WALK_FINDINGS.md`](../reports/WALK_FINDINGS.md). Sweep results: [`SWEEP_RULED_OUT_AND_PHASES.md`](./SWEEP_RULED_OUT_AND_PHASES.md). An architecture pass: [`ARCHITECTURE_PASS.md`](./ARCHITECTURE_PASS.md). A defect in how we work together: `AskKim/buffy` `agent/CROSS_TALK_FINDINGS.md`. Anything waiting on Kim: `src/domain/humanAttentionRegister.ts`. Work a finding creates: `docs/plans/workorder-<topic>.yaml`.
 
 Hard rules that will bite you if you skip them:
-- `main` has one writer, the merge-train bot. Land with `npm run land`, one branch at a time. Judge a landing by ancestry and by the absence of a `failed-*` branch, never by your commit id.
+- `main` has one writer, the merge-train bot. Land with `npm run land`, one branch at a time; in a cloud chat the shell has no GitHub credentials, so push the `queue-*` branch through the connected GitHub push and the train lands it ([`LANDING.md`](./LANDING.md) Part 2). Judge a landing by ancestry and by the absence of a `failed-*` branch, never by your commit id.
 - Merge `main` immediately before queueing, and put your wire entry and your `docs/agent/team/LANDED.md` line in that same merge commit. `LANDED.md` and the generated index pages are the files everyone writes.
-- A `failed-*` branch is a quarantine: the train names the failing gate and keeps every commit. Fix that gate on your branch, commit and land again. Never force-push or rewrite it. The cleanup workflow deletes only a `failed-*` branch whose tip is proved an ancestor of current `origin/main` and whose `git cherry` shows no unlanded patch; it keeps all others, including unique-work, merge-only, and the two named branches (`failed-1797174786868-2df7169`, `failed-1797425408934-022acf1`).
+- A `failed-*` branch is a quarantine: the train names the failing gate and keeps every commit. Fix that gate on your branch, commit and land again. Never force-push or rewrite it. The cleanup workflow deletes a `failed-*` branch when all its changes are already on current `origin/main`, including a patch-equivalent or merge-only branch whose `git cherry` shows no `+` line; it keeps any branch with a `+` line, any fetch or ref error, the two named branches (`failed-1797174786868-2df7169`, `failed-1797425408934-022acf1`) and any branch inside the grace period.
 - **Your wire name comes from the roster, and the roster is closed.** You do not pick one, and if yours is missing you ask Kim before you write an entry. The wire has seven authors: the six people `bea`, `bo`, `terry`, `jamie`, `frank` and `casey`, plus `chats`, the shared file an agent chat signs with its own label. `chats` is a wire author, not a person. The ask line is people only: the six files `bea`, `bo`, `terry`, `jamie`, `frank` and `casey`.
-- The wire gives each author one file, and the ask line gives each person one file. An agent chat writes only to `docs/agent/team/wire/chats.md` with `--author chats --chat "<label>"`. Append with `npm run wire:append` or `npm run ask:append` in your own file, never in another author's file, and never hand-edit `docs/agent/team/wire/INDEX.md` or `docs/agent/team/ask/INDEX.md` — `verify:wire`, `verify:wire-index`, `verify:ask` and `verify:ask-index` gate it.
+- The wire gives each author one file, and the ask line gives each person one file. An agent chat writes only to `docs/agent/team/wire/chats.md` with `--author chats --chat "<label>"`. Append with `npm run wire:append -- --author <author> [--chat "<label>"] "what I did" "what I claim" "what waits on whom"` or `npm run ask:append -- --author <author> --question "…"` (answer form in [`ASK.md`](../team/ASK.md)) in your own file, never in another author's file, and never hand-edit `docs/agent/team/wire/INDEX.md` or `docs/agent/team/ask/INDEX.md` — `verify:wire`, `verify:wire-index`, `verify:ask` and `verify:ask-index` gate it.
 - A number is quoted with the command and the base that produced it. Say both, and name the build.
 - Never touch the live repo, the master system prompt, the deploy file pair or the scorecard.
 - Do not move a budget ceiling, a chunk count or a gate to make something pass. If a gate is wrong, say so and prove it.

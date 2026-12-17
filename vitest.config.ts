@@ -119,13 +119,22 @@ const config = defineConfig({
   // screen with the same 111 files the build ships.
   plugins: [promptsProsePlugin()],
   resolve: {
-    alias: {
-      '@': path.resolve(import.meta.dirname, '.'),
-      '@engine': path.resolve(import.meta.dirname, 'src/engine'),
-      '@features': path.resolve(import.meta.dirname, 'src/features'),
-      '@app': path.resolve(import.meta.dirname, 'src/app'),
-      '@domain': path.resolve(import.meta.dirname, 'src/domain'),
-    },
+    alias: [
+      { find: '@', replacement: path.resolve(import.meta.dirname, '.') },
+      { find: '@engine', replacement: path.resolve(import.meta.dirname, 'src/engine') },
+      { find: '@features', replacement: path.resolve(import.meta.dirname, 'src/features') },
+      // Explicit file: on Windows `src/app` + `.tsx` resolves to `src/App.tsx` through the
+      // case-insensitive filesystem, so the barrel alias must name `index.ts` directly.
+      {
+        find: /^@app$/,
+        replacement: path.resolve(import.meta.dirname, 'src/app/index.ts'),
+      },
+      {
+        find: /^@app\//,
+        replacement: `${path.resolve(import.meta.dirname, 'src/app')}/`,
+      },
+      { find: '@domain', replacement: path.resolve(import.meta.dirname, 'src/domain') },
+    ],
   },
   test: {
     // The OPFS multi-vault restore test legitimately runs ~6s under a full parallel suite; the 5s

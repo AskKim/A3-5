@@ -122,20 +122,20 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 736 TypeScript/TSX/CSS files, 254,107 lines.
-- **Tests:** 764 test files, 214,517 lines, run by Vitest.
-- **Module split:** 736 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 655 content-specific modules.
-- **npm scripts:** 128 declared in `package.json`.
+- **Source files:** 738 TypeScript/TSX/CSS files, 254,500 lines.
+- **Tests:** 786 test files, 219,994 lines, run by Vitest.
+- **Module split:** 738 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 657 content-specific modules.
+- **npm scripts:** 129 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 306 | 106,370 |
-| `src/domain/` | 171 | 75,498 |
-| `src/storage/` | 48 | 22,233 |
-| `src/hooks/` | 69 | 18,735 |
-| `src/engine/` | 43 | 12,744 |
+| `src/components/` | 307 | 106,601 |
+| `src/domain/` | 172 | 75,609 |
+| `src/storage/` | 48 | 22,246 |
+| `src/hooks/` | 69 | 18,746 |
+| `src/engine/` | 43 | 12,762 |
 | `src/app/` | 55 | 7,032 |
-| `src/utils/` | 16 | 4,533 |
+| `src/utils/` | 16 | 4,542 |
 | `src/features/` | 22 | 2,679 |
 | `src/App.tsx/` | 1 | 1,564 |
 | `src/native/` | 1 | 1,413 |
@@ -153,14 +153,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 43 | 5.8% |
 | Non-content features (`src/features/`) | 22 | 3.0% |
 | Reusable utilities (`src/utils/`) | 16 | 2.2% |
-| Domain engines (`src/domain/`) | 171 | 23.2% |
+| Domain engines (`src/domain/`) | 172 | 23.3% |
 | App composition (`src/app/`) | 55 | 7.5% |
 | Storage adapters (`src/storage/`) | 48 | 6.5% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 69 | 9.4% |
-| UI screens (`src/components/`) | 306 | 41.6% |
+| State hooks (`src/hooks/`) | 69 | 9.3% |
+| UI screens (`src/components/`) | 307 | 41.6% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 736 | 100% |
+| **Total** | 738 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1132,7 +1132,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 56 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 57 commands:
 
 - `npm run lint`
 - `npm run lint:code`
@@ -1174,6 +1174,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:silent-catches`
 - `npm run verify:merge-integrity`
 - `npm run verify:memory`
+- `npm run verify:hands-off`
 - `npm run verify:wire`
 - `npm run verify:wire-index`
 - `npm run verify:ask`
@@ -1195,11 +1196,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-128 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+129 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (74)**
+**Verification gates (75)**
 
 | Script | Command |
 | --- | --- |
@@ -1258,6 +1259,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:dev-preview-admin` | `tsx scripts/verify-dev-preview-admin.ts` |
 | `npm run verify:silent-catches` | `tsx scripts/verify-silent-catches.ts` |
 | `npm run verify:memory` | `tsx scripts/verify-memory-budget.ts` |
+| `npm run verify:hands-off` | `tsx scripts/verify-hands-off.ts` |
 | `npm run verify:wire` | `tsx scripts/verify-wire.ts` |
 | `npm run verify:wire-index` | `tsx scripts/verify-wire-index.ts` |
 | `npm run verify:ask` | `tsx scripts/verify-ask.ts` |
@@ -1333,7 +1335,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 | Script | Command |
 | --- | --- |
-| `npm run build:audit` | `PEDIGREE_HIDDEN_AUDIT=1 vite build` |
+| `npm run build:audit` | `tsx scripts/build-audit.ts` |
 | `npm run preview:restart` | `tsx scripts/preview-restart.ts` |
 | `npm run pedigree:from-backup` | `node --import tsx scripts/pedigree-from-backup.mjs` |
 | `npm run test:changed` | `vitest related --run` |
@@ -1366,8 +1368,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.4` | 13 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.89.0` | 198 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 270 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `^1.89.0` | 197 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 271 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 12 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -1393,10 +1395,10 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `playwright` | `^1.65.1` | 13 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
 | `tsx` | `^4.21.0` | 3 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
-| `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
-| `vite` | `^8.4.2` | 11 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
+| `typescript` | `^7.0.2` | 1 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
+| `vite` | `^8.4.2` | 12 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
-| `vitest` | `^5.1.0` | 5 | The test runner for the suite under `src/**/__tests__`. |
+| `vitest` | `^5.1.0` | 6 | The test runner for the suite under `src/**/__tests__`. |
 
 `tesseract.js` shows a low file count because the app does not import its bundle directly: the engine is served from `public/ocr/` and reached through `src/storage/ocrEngineAssets.ts`, while the package remains the source of those files and the type surface for the parser.
 
@@ -1567,10 +1569,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 108 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 109 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-16 | ARBA registration number and Grand Champion number are core identity for a rabbit, on the same level as the name. The registration number is a recovery key: with it ARBA can find a lost pedigree months later, and a Grand Champion number can sometimes be found from it. Neither field may belong to a module a keeper can hide, and neither may be dropped by backup, export, restore or migration. Hiding one removes only the row on screen, never the stored value. Any future change that moves either field needs a proof that every one of those paths still carries it. |
 | 2026-12-16 | If an assistant is ever set to work from the live repo (`AskKim/Pedigree`), its recent assistant files are not there; it must fetch them from `AskKim/A3-5` and `AskKim/buffy`, or the live repo needs a one-line pointer saying where they live. |
 | 2026-12-16 | Rules, findings, decisions, state pages, the wire and ask files, the memory jogger and the start page stay in `AskKim/A3-5` where checks and polls look. Team prose and audits are written and edited directly in `AskKim/buffy` by the assistants with their own GitHub tools, at no agent-token cost. The wire and ask files, with their helper scripts and checks, are to move to `AskKim/buffy` once the current rebuild settles, leaving `AskKim/A3-5` a pointer; this is a plan, not done on 2026-12-16. |
 | 2026-12-16 | A file stays in `AskKim/A3-5` only if the app's build, a check, or a poll needs it there. Everything else that is team material — living docs, ideas, the recap template, audit reports and prose — belongs in `AskKim/buffy`, the docs repo renamed from `AskKim/Docs` on 2026-12-16, and leaving a file on dev has to be justified by what actually reads it. Written as rule 8 in `docs/agent/rules/WORKING_TOGETHER.md`. |
@@ -1582,7 +1585,6 @@ usually a scar.
 | 2026-12-16 | The former orphan key `SpeciesProfile.crossbreed.naming` (`species_profiles.crossbreed_json.naming`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE` and is kept as a removal candidate. |
 | 2026-12-16 | The former orphan field `SpeciesProfile.crossbreed` (`species_profiles.crossbreed_json`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE`. The stored field stays and is listed as a removal candidate while HIDE-CROSSBREED-1 hides its controls. |
 | 2026-12-16 | `SEAM-11-2` has one owner: `herd` owns the Grand Champion number through `Animal.grandChampionNumber` (`animals.grand_champion_number`). The record shows it as identity and never hides it when `shows` or `e-legs` are off; one shared display helper and one format print it across every screen and CSV. |
-| 2026-12-16 | `SEAM-11-1` has one owner: `herd` owns the displayed leg count through `Animal.legsCount` (`animals.legs_count`). Legs stay a field on the animal, not a module. `ShowAnimalResult.legsEarned` (`shows`) and `CareLog.showLegEarned` (`e-legs`) are source records, not second owners; one documented count rule must make every screen and CSV show the same number. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

@@ -26,7 +26,7 @@
  * `src/app/ModuleHider.ts`, which is what the release flow reviews. This screen must never write.
  */
 
-import { Activity, ArrowLeft, BookOpen, ClipboardCheck, ClipboardList, FileCode2, Flame, Layers, LayoutGrid, LifeBuoy, Lightbulb, ScrollText, ShieldCheck, Workflow, X } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowLeft, BookOpen, ClipboardCheck, ClipboardList, FileCode2, FileText, HelpCircle, Layers, LayoutGrid, Lightbulb, ShieldCheck, X } from 'lucide-react';
 import { useState } from 'react';
 // Both pages live under `src/app/adminDocs/` so they ride this Admin chunk. A root-level `docs/`
 // import is a layer violation (`verify:layers`), and a `.md` import outside a chunk would either
@@ -103,7 +103,7 @@ const OPERATOR_DOCS = [
     label: 'Agent expectations',
     blurb: 'How any agent reports verification, and when it has to push back instead of agreeing.',
     body: AGENT_EXPECTATIONS_MARKDOWN,
-    icon: ScrollText,
+    icon: FileText,
   },
 ];
 
@@ -332,7 +332,7 @@ export function AdminScreen({
             className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
           >
             <div className="flex items-center gap-2">
-              <Workflow className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+              <ClipboardList className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
               <span className="text-sm font-semibold text-[var(--workspace-ink)]">
                 Workflows
               </span>
@@ -366,7 +366,7 @@ export function AdminScreen({
             className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
           >
             <div className="flex items-center gap-2">
-              <LifeBuoy className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+              <HelpCircle className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
               <span className="text-sm font-semibold text-[var(--workspace-ink)]">
                 Lost &amp; Found
               </span>
@@ -383,7 +383,7 @@ export function AdminScreen({
             className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
           >
             <div className="flex items-center gap-2">
-              <Flame className="h-4 w-4 text-[var(--workspace-terracotta)]" aria-hidden="true" />
+              <AlertTriangle className="h-4 w-4 text-[var(--workspace-terracotta)]" aria-hidden="true" />
               <span className="text-sm font-semibold text-[var(--workspace-ink)]">
                 Storage Stress
               </span>

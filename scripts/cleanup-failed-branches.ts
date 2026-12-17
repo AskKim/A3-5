@@ -3,14 +3,16 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Cleans up Merge Train `failed-*` quarantine branches, but only when a
- * branch's tip is proved fully merged into the current `origin/main`. It runs from
+ * PART 1 — FOR HUMANS: Cleans up Merge Train `failed-*` quarantine branches when all of their
+ * changes are already on the current `origin/main`. It runs from
  * `.github/workflows/cleanup-failed-branches.yml` on a schedule and by manual dispatch. Each branch
  * is freshly fetched and checked with `git merge-base --is-ancestor` and `git cherry` at the moment
- * of deletion. It never touches a branch outside the `failed-*` prefix, always keeps the two named
- * branches, keeps any branch newer than the grace period or with work not on `main`, and defaults to
- * keeping on any doubt. Each run prints a short summary and updates ONE rolling GitHub issue with
- * the kept-unmerged list.
+ * of deletion. A branch whose changes reached `main` in another form (a patch-equivalent, or a
+ * merge-only branch whose content is already on `main`) is deleted when `git cherry` shows no `+`
+ * line. It never touches a branch outside the `failed-*` prefix, always keeps the two named
+ * branches, keeps any branch newer than the grace period or with any `+` line (work not on `main`),
+ * and defaults to keeping on any doubt. Each run prints a short summary and updates ONE rolling
+ * GitHub issue with the kept-unmerged list.
  *
  * PART 2 — FOR AI / DEVELOPERS:
  *
@@ -23,14 +25,16 @@
  * Safety rules, in order:
  *   - Only remote heads under `refs/heads/failed-` with no slash are candidates. Every other prefix
  *     (`main`, `release`, `backup/*`, `queue-*`, ...) is never listed or touched.
- *   - `PROTECTED_FAILED_BRANCHES` is never deleted, even if its tip is an ancestor of `main`.
+ *   - `PROTECTED_FAILED_BRANCHES` is never deleted, even when all changes are on `main`.
  *   - Before each decision the script fetches `origin/<base>` and `refs/heads/<branch>` fresh. A
  *     failed fetch or unreadable ref keeps the branch.
- *   - A branch is deleted only when `git merge-base --is-ancestor <tip> origin/<base>` succeeds
- *     AND `git cherry origin/<base> origin/<branch>` succeeds with zero `+` lines AND the tip is
- *     older than `minAgeHours`, AND the push uses `--force-with-lease` for the checked tip.
- *   - Not an ancestor, any `+` patch line (unique work), a merge-only branch (not an ancestor, zero
- *     `+` patches), the grace period, or any git/network error keeps the branch.
+ *   - A branch is deleted only when `git cherry origin/<base> origin/<branch>` succeeds with zero
+ *     `+` lines (all changes are on `origin/<base>`: the tip may be an ancestor, a
+ *     patch-equivalent, or a merge-only branch whose content is on `main`) AND the tip is older
+ *     than `minAgeHours`, AND the push uses `--force-with-lease` for the checked tip.
+ *   - Any `+` patch line (unique work), any failed git command or fetch, the grace period, or any
+ *     push error keeps the branch. A branch with no `+` lines but a failed cherry/ref check is kept
+ *     on doubt.
  *   - Dry-run mode never deletes and never edits the rolling issue.
  *
  * Reporting: the summary is appended to `GITHUB_STEP_SUMMARY` when set, printed to stdout, and (on
@@ -71,7 +75,7 @@ export interface CleanupSummary {
   processed: CleanupItemResult[];
   deleted: number;
   wouldDelete: number;
-  /** Every branch kept because its tip is not an ancestor of main or it has a `+` patch. */
+  /** Every branch kept because it has at least one `+` patch line (a change not on main). */
   unmerged: CleanupItemResult[];
   /** Every kept branch that is not counted in `unmerged`. */
   otherKept: CleanupItemResult[];
@@ -395,19 +399,29 @@ function inspectBranch(
   });
 
   if (protectedBranch) return result('kept-protected', 'named branch is always kept');
-  if (!ancestor || unlandedCommits > 0) {
+  if (unlandedCommits > 0) {
     const reason = !ancestor
-      ? unlandedCommits > 0
-        ? `not an ancestor of origin/${baseBranch}; ${unlandedCommits} patch(es) not on ${baseBranch}`
-        : `not an ancestor of origin/${baseBranch} (merge-only history)`
+      ? `not an ancestor of origin/${baseBranch}; ${unlandedCommits} patch(es) not on ${baseBranch}`
       : `${unlandedCommits} patch(es) not on ${baseBranch}`;
     return result('kept-unmerged', reason);
   }
   if (now - committedAt < minAgeHours * 3600) {
     return result('kept-too-recent', `younger than the ${minAgeHours} hour grace period`);
   }
-  if (dryRun) return result('would-delete', `fully merged into origin/${baseBranch}`);
-  return result('deleted', `fully merged into origin/${baseBranch}`);
+  if (dryRun) {
+    return result(
+      'would-delete',
+      ancestor
+        ? `fully merged into origin/${baseBranch}`
+        : `all changes are on origin/${baseBranch} (patch-equivalent or merge-only)`
+    );
+  }
+  return result(
+    'deleted',
+    ancestor
+      ? `fully merged into origin/${baseBranch}`
+      : `all changes are on origin/${baseBranch} (patch-equivalent or merge-only)`
+  );
 }
 
 export async function cleanupFailedBranches(options: CleanupOptions): Promise<CleanupSummary> {
@@ -452,7 +466,7 @@ export async function cleanupFailedBranches(options: CleanupOptions): Promise<Cl
         });
         continue;
       }
-      console.log(`[cleanup-failed-branches] DELETED ${branch} (${inspected.tip.slice(0, 7)}) — fully merged into origin/${baseBranch}.`);
+      console.log(`[cleanup-failed-branches] DELETED ${branch} (${inspected.tip.slice(0, 7)}) — ${inspected.reason}.`);
     }
     processed.push(inspected);
   }
@@ -461,7 +475,7 @@ export async function cleanupFailedBranches(options: CleanupOptions): Promise<Cl
   const finishedTip = finalMain.status === 0 ? finalMain.stdout.trim() : baseTip;
   const deleted = processed.filter((item) => item.outcome === 'deleted').length;
   const wouldDelete = processed.filter((item) => item.outcome === 'would-delete').length;
-  const unmerged = processed.filter((item) => !item.ancestor || item.unlandedCommits > 0);
+  const unmerged = processed.filter((item) => item.unlandedCommits > 0);
   const unmergedSet = new Set(unmerged);
   const otherKept = processed.filter(
     (item) => item.outcome !== 'deleted' && item.outcome !== 'would-delete' && !unmergedSet.has(item)

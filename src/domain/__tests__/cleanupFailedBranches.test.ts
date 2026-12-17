@@ -3,9 +3,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: Tests the automatic `failed-*` branch cleanup against throwaway local git
- * repositories: a merged branch is deleted; an unmerged branch, a branch with a unique patch, a
- * merge-only branch and the two named branches are kept; every other prefix is untouched; a dry run
- * deletes nothing; the grace period keeps a young branch; and the report lists the kept-unmerged
+ * repositories: a merged branch is deleted; a patch-equivalent or merge-only branch whose changes
+ * are all on main is deleted; an unmerged branch, a branch with a unique patch, a merge-only branch
+ * with an unlanded line and the two named branches are kept; every other prefix is untouched; a dry
+ * run deletes nothing; the grace period keeps a young branch; and the report lists the kept-unmerged
  * branches.
  * PART 2 — FOR AI / DEVELOPERS:
  *
@@ -170,20 +171,20 @@ describe('cleanup-failed-branches', () => {
     expect(branchExists(fx, 'failed-3000-mixed')).toBe(true);
   });
 
-  it('keeps a merge-only failed-* branch whose patches are all already on main', async () => {
+  it('deletes a merge-only failed-* branch whose changes are all already on main', async () => {
     const fx = setupFixture();
     const baseSha = fx.baseSha;
-    advanceMain(fx, 'src/same-patch.ts', 'export const same = 1;\n', 'add same patch');
+    const mainWithPatch = advanceMain(fx, 'src/same-patch.ts', 'export const same = 1;\n', 'add same patch');
 
-    // The same change as a different commit: not an ancestor of main, but `git cherry` shows no `+`.
+    // A true merge-only branch: its only commit not on main is a merge whose parent commit is on
+    // main, so its content is all on main. `git cherry` shows no `+` line and the tip is not an
+    // ancestor of main, which the old rule kept forever.
     git(fx.dev, ['checkout', '-q', '-b', 'merge-only', baseSha]);
-    writeFile(fx.dev, 'src/same-patch.ts', 'export const same = 1;\n');
-    git(fx.dev, ['add', '-A']);
-    git(fx.dev, ['commit', '-q', '-m', 'same change, different commit']);
+    git(fx.dev, ['merge', '-q', '--no-ff', mainWithPatch, '-m', 'merge main feature into branch']);
     const mergeOnlySha = git(fx.dev, ['rev-parse', 'HEAD']);
     pushFailedBranch(fx, 'failed-4000-mergeonly', mergeOnlySha);
     git(fx.work, ['fetch', '-q', 'origin']);
-    const cherry = git(fx.work, ['cherry', 'origin/main', `origin/failed-4000-mergeonly`]);
+    const cherry = git(fx.work, ['cherry', 'origin/main', 'origin/failed-4000-mergeonly']);
     expect(cherry.split('\n').filter((line) => line.startsWith('+'))).toHaveLength(0);
     expect(
       spawnSync('git', ['merge-base', '--is-ancestor', mergeOnlySha, git(fx.work, ['rev-parse', 'origin/main'])], {
@@ -193,11 +194,38 @@ describe('cleanup-failed-branches', () => {
 
     const { summary } = await runCleanup(fx);
 
+    expect(summary.deleted).toBe(1);
+    expect(summary.unmerged).toEqual([]);
+    expect(summary.processed[0].outcome).toBe('deleted');
+    expect(summary.processed[0].ancestor).toBe(false);
+    expect(summary.processed[0].unlandedCommits).toBe(0);
+    expect(summary.processed[0].reason).toContain('patch-equivalent or merge-only');
+    expect(branchExists(fx, 'failed-4000-mergeonly')).toBe(false);
+  });
+
+  it('keeps a merge-only failed-* branch with an unlanded line', async () => {
+    const fx = setupFixture();
+    const mainWithPatch = advanceMain(fx, 'src/same-patch.ts', 'export const same = 1;\n', 'add same patch');
+
+    // A merge branch with one commit whose line is not on main: `git cherry` shows a `+` line.
+    git(fx.dev, ['checkout', '-q', '-b', 'merge-only-unlanded', fx.baseSha]);
+    writeFile(fx.dev, 'src/not-on-main.ts', 'export const missing = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'line not on main']);
+    git(fx.dev, ['merge', '-q', '--no-ff', mainWithPatch, '-m', 'merge main into unlanded branch']);
+    const unlandedSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    pushFailedBranch(fx, 'failed-4100-unlanded', unlandedSha);
+    git(fx.work, ['fetch', '-q', 'origin']);
+    const cherry = git(fx.work, ['cherry', 'origin/main', 'origin/failed-4100-unlanded']);
+    expect(cherry.split('\n').filter((line) => line.startsWith('+'))).toHaveLength(1);
+
+    const { summary } = await runCleanup(fx);
+
     expect(summary.deleted).toBe(0);
-    expect(summary.unmerged.map((item) => item.branch)).toEqual(['failed-4000-mergeonly']);
-    expect(summary.unmerged[0].unlandedCommits).toBe(0);
-    expect(summary.processed[0].reason).toContain('merge-only');
-    expect(branchExists(fx, 'failed-4000-mergeonly')).toBe(true);
+    expect(summary.unmerged.map((item) => item.branch)).toEqual(['failed-4100-unlanded']);
+    expect(summary.processed[0].outcome).toBe('kept-unmerged');
+    expect(summary.processed[0].unlandedCommits).toBe(1);
+    expect(branchExists(fx, 'failed-4100-unlanded')).toBe(true);
   });
 
   it('never deletes the two named protected failed-* branches, even when their tips are merged', async () => {

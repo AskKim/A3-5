@@ -12,7 +12,7 @@ old walk and audit reports out of `AskKim/A3-5` into `AskKim/buffy` under `WORKI
 rule 8, and point every A3-5 reference at the new home.
 
 **What is done.** Fifteen files left `AskKim/A3-5`. Fourteen went into `AskKim/buffy` under
-`audits/`; `code-spaghetti-audit.md` from the docs root went under `audits/legacy/`. The buffy copy of
+`audits/`; `AskKim/buffy` `audits/legacy/code-spaghetti-audit.md` from the docs root went under `audits/legacy/`. The buffy copy of
 `agent/MOVED_FROM_A3_5.md` lists all fifteen old paths and new paths. In A3-5 the copies are
 deleted, their `docs/README.md` and `docs/agent/README.md` rows are gone, and the pointers in
 `TAG_READINESS_2026-12-14.md`, findings, state pages, `LANDED.md`, `decisions.json` and

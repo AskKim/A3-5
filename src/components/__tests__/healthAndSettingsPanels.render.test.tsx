@@ -133,19 +133,19 @@ describe('SettingsAndSyncScreen', () => {
     expect(screen.getByText('App Configuration & Master Preferences')).toBeTruthy();
     expect(screen.getByText('Changes since your last backup')).toBeTruthy();
     expect(screen.getByText(/0\.6% quota/)).toBeTruthy();
-    expect(screen.getByText('Save App Preferences')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Save App Preferences' })).toBeNull();
   });
 
-  it('saves the workspace identity through onUpdateSettings', () => {
+  it('saves the workspace identity through onUpdateSettings on blur', () => {
     const { onUpdateSettings } = renderSettings();
 
     fireEvent.click(screen.getByRole('button', { name: /Farm & Identity/ }));
     const nameInput = screen.getByLabelText('Farm / Rabbitry Name');
     fireEvent.change(nameInput, { target: { value: 'Willow Bend Workspace' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save App Preferences' }));
+    fireEvent.blur(nameInput);
 
     expect(onUpdateSettings).toHaveBeenCalled();
-    const [patch] = onUpdateSettings.mock.calls[0] as [{ workspaceName?: string }];
+    const [patch] = onUpdateSettings.mock.calls.at(-1) as [{ workspaceName?: string }];
     expect(patch.workspaceName).toBe('Willow Bend Workspace');
   });
 

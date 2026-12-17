@@ -1,0 +1,120 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The typeable Breed picker: opens on focus, the arrow or typing, filters the
+ * list, moves through the options from the keyboard and closes on select, Escape or an outside tap.
+ * PART 2 — FOR AI / DEVELOPERS: Exercises the real `BreedPicker` combobox handlers, listbox states
+ * and outside-pointer dismissal.
+ */
+
+import { useState } from 'react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { BreedPicker } from '../BreedPicker';
+
+const SUGGESTIONS = ['Holland Lop', 'Mini Rex', 'Netherland Dwarf'] as const;
+
+function Harness({ initial = '' }: { initial?: string }) {
+  const [value, setValue] = useState(initial);
+  return (
+    <div>
+      <BreedPicker
+        baseId="breed"
+        label="Breed"
+        value={value}
+        onChange={setValue}
+        suggestions={SUGGESTIONS}
+      />
+      <output data-testid="value">{value}</output>
+    </div>
+  );
+}
+
+afterEach(cleanup);
+
+describe('BreedPicker', () => {
+  it('opens and closes from the input and the arrow button, and marks the current breed selected', () => {
+    render(<Harness initial="Mini Rex" />);
+    const input = screen.getByRole('combobox', { name: 'Breed' });
+
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByRole('listbox')).toBeNull();
+
+    fireEvent.focus(input);
+    expect(input.getAttribute('aria-expanded')).toBe('true');
+    expect(input.getAttribute('aria-controls')).toBe('breed-breed-listbox');
+    expect(screen.getByRole('option', { name: 'Mini Rex' }).getAttribute('aria-selected')).toBe(
+      'true'
+    );
+
+    fireEvent.click(input);
+    expect(screen.getByRole('listbox')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close Breed options' }));
+    expect(screen.queryByRole('listbox')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open Breed options' }));
+    expect(screen.getByRole('listbox')).toBeTruthy();
+  });
+
+  it('moves through options with the arrow keys, Home and End, and picks the highlighted breed on Enter', () => {
+    render(<Harness />);
+    const input = screen.getByRole('combobox', { name: 'Breed' });
+
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    expect(screen.getByRole('listbox')).toBeTruthy();
+    expect(input.getAttribute('aria-activedescendant')).toBe('breed-breed-listbox-opt-0');
+
+    fireEvent.keyDown(input, { key: 'End' });
+    expect(input.getAttribute('aria-activedescendant')).toBe('breed-breed-listbox-opt-2');
+
+    fireEvent.keyDown(input, { key: 'Home' });
+    expect(input.getAttribute('aria-activedescendant')).toBe('breed-breed-listbox-opt-0');
+
+    fireEvent.mouseEnter(screen.getByRole('option', { name: 'Mini Rex' }));
+    expect(input.getAttribute('aria-activedescendant')).toBe('breed-breed-listbox-opt-1');
+
+    fireEvent.keyDown(input, { key: 'ArrowUp' });
+    expect(input.getAttribute('aria-activedescendant')).toBe('breed-breed-listbox-opt-0');
+
+    fireEvent.mouseEnter(screen.getByRole('option', { name: 'Mini Rex' }));
+    fireEvent.keyDown(input, { key: 'Enter' });
+
+    expect(screen.getByTestId('value').textContent).toBe('Mini Rex');
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('filters while typing, shows the empty state, selects an option and closes on Escape or outside tap', () => {
+    render(<Harness />);
+    const input = screen.getByRole('combobox', { name: 'Breed' });
+
+    fireEvent.change(input, { target: { value: 'net' } });
+    expect(screen.getAllByRole('option')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('option', { name: 'Netherland Dwarf' }));
+    expect(screen.getByTestId('value').textContent).toBe('Netherland Dwarf');
+    expect(screen.queryByRole('listbox')).toBeNull();
+
+    fireEvent.change(input, { target: { value: 'zzz' } });
+    expect(screen.getByText(/No matching breed\. Keep zzz as typed/)).toBeTruthy();
+    fireEvent.keyDown(screen.getByRole('listbox'), { key: 'Escape' });
+    expect(screen.queryByRole('listbox')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open Breed options' }));
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Close Breed options' }), {
+      key: 'Escape',
+    });
+    expect(screen.queryByRole('listbox')).toBeNull();
+
+    fireEvent.focus(input);
+    expect(screen.getByRole('listbox')).toBeTruthy();
+    fireEvent.keyDown(input, { key: 'Escape' });
+    expect(screen.queryByRole('listbox')).toBeNull();
+
+    fireEvent.focus(input);
+    expect(screen.getByRole('listbox')).toBeTruthy();
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+});

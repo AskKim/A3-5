@@ -150,7 +150,8 @@ function hasLine(body: string, name: string): boolean {
 /** One entry per `###` heading outside a fenced block; its body runs to the next heading. */
 export function parseAskEntries(text: string, file: string): AskEntry[] {
   const entries: AskEntry[] = [];
-  const lines = text.split('\n');
+  // Normalize CRLF so a Windows checkout (or a Windows editor) parses the same entries as LF.
+  const lines = text.replace(/\r\n/g, '\n').split('\n');
   let fenced = false;
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
