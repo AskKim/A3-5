@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-17 06:02 CST — bo
+
+- Did: Wrote docs/agent/findings/OFFLOAD_CANDIDATES_2026-12-17.md, its state page docs/agent/state/offload-candidates-2026-12-17.md, and README rows, naming eight recurring chores to offload to repo schedules best first
+- Ref: Findings only, no job built: wire/ask index rebuild, full doc-claims and dead-link sweep, generated catalog and queue-page refresh, state/findings index check, owner-register liveness digest, failed-branch unmerged report, orphan docs and retired wake cards are safe to build now; AskKim/Pedigree backup/staging branch listing needs Kim's call; never the live deploy path of AskKim/Pedigree, prompts, scorecard, export/, import/, upload/ or old/
+- Do not repeat: Kim or Bo: pick a candidate to build; Kim: decide the AskKim/Pedigree branch listing and any deletion there; no workflow, rule, prompt, scorecard, deploy file or budget changed
+
 ### 2026-12-17 02:40 CST — bo
 
 - Did: Aligned the failed-* rescue branch docs/failed-branch-rescue-2026-12-16 with newest origin/main ee871b0487 and fixed the first Merge Train refusal: queue-1797495440000-2f5048c was refused once on conflicts in docs/README.md and docs/agent/README.md, so I merged main, kept both sides in docs/README.md and docs/agent/README.md, rebuilt the wire index and re-ran the docs checks. Branch is pushed with the rescue findings page, state page, README rows, LANDED line, hands-off gate, recovery-keys decision row, the Bo/Bea waiting line for the 3 Needs a call branches and this wire entry. It is not queued again because the newest main tip checks were not all successful.
