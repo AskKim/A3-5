@@ -8,8 +8,10 @@
  * (`RUNNER~1`), which Vite rewrites to an unresolvable `/@fs/C:/...` module id.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * `createRehearsalTempRoot()` resolves the `mkdtemp` path with `realpathSync`, so aliases and
- * config paths use the long canonical directory on Windows. `buildRehearsalVitestSource()` emits
+ * `createRehearsalTempRoot()` resolves the `mkdtemp` path with `fs.realpathSync.native`, the OS
+ * resolver, which expands Windows 8.3 short names (`RUNNER~1`) to the long path; the JS
+ * `fs.realpathSync` keeps whichever spelling it was given. Aliases and config paths therefore use
+ * the long canonical directory on Windows. `buildRehearsalVitestSource()` emits
  * `setupFiles: ['./vitest.setup.jsdom.ts']` instead of an absolute path: Vitest resolves that
  * relative to the rehearsal root, so no absolute Windows short path is embedded in the config.
  */
@@ -20,10 +22,15 @@ import path from 'node:path';
 export const REHEARSAL_VITEST_CONFIG = 'vitest.rehearsal.config.ts';
 export const REHEARSAL_JSDOM_SETUP_FILE = './vitest.setup.jsdom.ts';
 
-/** Resolve the raw temp directory to its canonical path (long path on Windows). */
+/** Resolve through the OS so Windows expands 8.3 short names to the long spelling. */
+function resolveNativeRealpath(value: string): string {
+  return fs.realpathSync.native(value);
+}
+
+/** Resolve the raw temp directory to its canonical long path. */
 export function canonicalizeRehearsalRoot(
   rawRoot: string,
-  realpath: (value: string) => string = fs.realpathSync
+  realpath: (value: string) => string = resolveNativeRealpath
 ): string {
   return realpath(rawRoot);
 }
