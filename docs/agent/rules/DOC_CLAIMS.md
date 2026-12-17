@@ -15,9 +15,9 @@ npm run check:doc-claims
 
 It prints one line per claim it cannot back — the file, the line, the thing named and what is wrong —
 and exits non-zero when it finds any. On the tree that added this command (2026-12-13 `9acc93e11`) it found two, and both were true: the
-then-named `docs/agent/COVERAGE_DARK_LINES.md` dated the removed
+then-named `COVERAGE_DARK_LINES.md` (now `docs/agent/rules/COVERAGE.md`) dated the removed
 `src/domain/importers/pedigreeImportCore.ts`, and the then-named
-`docs/agent/SWEEP_ALREADY_RULED_OUT.md` told a reader to run `npm run regen:entries`, which
+`SWEEP_ALREADY_RULED_OUT.md` (now `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md`) told a reader to run `npm run regen:entries`, which
 `package.json` does not define. Both were fixed the same day in `517c906d1`; the pages now live at
 `docs/agent/rules/COVERAGE.md` and `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md`.
 
