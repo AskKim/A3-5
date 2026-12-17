@@ -22,12 +22,19 @@ marker, newest first.
 
 <!-- wire:entries -->
 
-### 2026-12-17 13:46 CST — chats (chat: freebuff/1a3f914cb1459b7d3c422ed0)
+### 2026-12-17 14:05 CST — chats (chat: freebuff/1a3f914cb1459b7d3c422ed0)
 
 - Did: Closed row M2 S2b of workorder-coverage-repo-sweep-3 (src/storage/opfsNamespaceAndCanary.ts#rescue) on 2026-12-17, tests and docs only, no source change: kept the 23 landed tests in src/storage/__tests__/opfsNamespaceRescue.test.ts and added one test to src/storage/__tests__/opfsNamespaceArms.test.ts for the non-array one-shot store branch; statements 91.62 (459/501) to 99.00 (496/501), branches 85.97 (288/335) to 92.54 (310/335), functions 90.63 (58/64) to 98.44 (63/64) with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/opfsNamespaceAndCanary.ts; five dark lines recorded unreachable by design (135, 188, 208, 852, 1007).
 - Ref: Row marked [DONE] with outcome and measured pair in docs/plans/workorder-coverage-repo-sweep-3.yaml; next_action updated; state page docs/agent/state/s2b-opfs-namespace-rescue-2026-12-17.md.
 - Do not repeat: Nothing until the landing; six other split rows S4b, S5b, S6b, S7b, S7c and S8b stay [TODO] on purpose.
 - Chat: freebuff/1a3f914cb1459b7d3c422ed0
+
+### 2026-12-17 13:15 CST — chats (chat: freebuff/4c9f63da276d1e8b94b29316)
+
+- Did: Fixed BIRTH-DATE-SELECT-ALL-1 on branch fix/birth-date-select-all-1 from fresh origin/main 04bee84e3: the Add Rabbit Record Birth Date parts (Birth month, Birth day, Birth year) now select their existing text on focus/tap and auto-advance month to day to year when a part reaches its maximum length, so typing a new date replaces 12/31/2026 cleanly while partial edits, Backspace and the future-date refusal still work; the calendar button and hidden date input are unchanged and no shared date input exists (other forms use inline native date inputs).
+- Ref: Red-first test prehighlights the whole birth date on focus and replaces it cleanly when typing (BIRTH-DATE-SELECT-ALL-1) in src/components/__tests__/animalEditorModalRefusals.render.test.tsx failed on unmodified main (expected [ 2, 2 ] to deeply equal [ +0, 2 ], 1 failed / 6 skipped) and passes after (3 focused files 54 passed); headless Chromium 159.0.8154.6 at 390x844 with real touch taps and at 1280x900 showed the tapped part selected, typing 01/15/2025 replacing 12/31/2026 with auto-advance, partial year edit, Backspace clearing only the month, and Save showing Birth date cannot be in the future., 0 console errors, two screenshots under docs/agent/state/birth-date-select-all-2026-12-17/; state page docs/agent/state/birth-date-select-all-2026-12-17.md, README rows and wire entry added; no ceiling, budget or gate changed.
+- Do not repeat: Nothing waits on another chat; Merge Train landing and Kim's APK recheck remain.
+- Chat: freebuff/4c9f63da276d1e8b94b29316
 
 ### 2026-12-17 13:02 CST — chats (chat: freebuff/2f11badf946d94193863bbd0)
 
