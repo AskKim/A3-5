@@ -13,6 +13,7 @@
 import { AlertTriangle, Home, RefreshCw, RotateCcw } from 'lucide-react';
 import React from 'react';
 import {
+  type ShellBuildStatus,
   clearFreshReloadPending,
   detectStaleShell,
   freshReloadPending,
@@ -64,6 +65,11 @@ export interface ChunkReloadOptions {
    * other pre-reload asks.
    */
   onRefreshPrecache?: () => void | Promise<unknown>;
+  /**
+   * Host connectivity check for the stale-shell fetch (Manual Offline Mode, OFFLINE-NET-2).
+   * Defaults to true, so a host with no check keeps the same `/build.json` probe as before.
+   */
+  isOnline?: () => boolean;
 }
 
 const noopDiagnostic = (_entry: LazyRouteDiagnosticEntry): void => {};
@@ -144,7 +150,10 @@ function finishFreshRecovery(): void {
   }
 }
 
-const INITIAL_CHUNK_RELOAD_DEFAULTS: Required<ChunkReloadOptions> = {
+type ActiveChunkReloadDefaults = Required<Omit<ChunkReloadOptions, 'isOnline'>> &
+  Pick<ChunkReloadOptions, 'isOnline'>;
+
+const INITIAL_CHUNK_RELOAD_DEFAULTS: ActiveChunkReloadDefaults = {
   reloadSessionKey: DEFAULT_CHUNK_RELOAD_SESSION_KEY,
   pendingBootSessionKey: DEFAULT_PENDING_BOOT_SESSION_KEY,
   cooldownMs: DEFAULT_CHUNK_RELOAD_COOLDOWN_MS,
@@ -156,17 +165,18 @@ const INITIAL_CHUNK_RELOAD_DEFAULTS: Required<ChunkReloadOptions> = {
   onRefreshPrecache: noopApplyUpdate,
 };
 
-let activeChunkReloadDefaults: Required<ChunkReloadOptions> = { ...INITIAL_CHUNK_RELOAD_DEFAULTS };
+let activeChunkReloadDefaults: ActiveChunkReloadDefaults = { ...INITIAL_CHUNK_RELOAD_DEFAULTS };
 
 export function configureLazyRouteDefaults(overrides: ChunkReloadOptions): void {
   activeChunkReloadDefaults = {
+    ...activeChunkReloadDefaults,
+    ...overrides,
     reloadSessionKey: overrides.reloadSessionKey || activeChunkReloadDefaults.reloadSessionKey,
     pendingBootSessionKey:
       overrides.pendingBootSessionKey || activeChunkReloadDefaults.pendingBootSessionKey,
-    cooldownMs:
-      typeof overrides.cooldownMs === 'number' && Number.isFinite(overrides.cooldownMs)
-        ? Math.max(0, overrides.cooldownMs)
-        : activeChunkReloadDefaults.cooldownMs,
+    cooldownMs: Number.isFinite(overrides.cooldownMs)
+      ? Math.max(0, overrides.cooldownMs as number)
+      : activeChunkReloadDefaults.cooldownMs,
     onDiagnosticEvent: overrides.onDiagnosticEvent ?? activeChunkReloadDefaults.onDiagnosticEvent,
     onCleanSessionExit:
       overrides.onCleanSessionExit ?? activeChunkReloadDefaults.onCleanSessionExit,
@@ -332,8 +342,12 @@ export async function loadWithSingleRetry<T extends NamedModule, TProps = Record
 
   // The stale-shell question is asked as the route opens, before the chunk can fail — not on boot,
   // which has no screen to be stale on and would make every launch wait on `/build.json`. The answer
-  // is memoised for the life of the page, so a route opened later costs nothing.
-  const shellDetection = detectStaleShell();
+  // is memoised for the life of the page, so a route opened later costs nothing. Manual Offline Mode
+  // holds the check through the host's existing connectivity check (OFFLINE-NET-2).
+  const shellDetection =
+    activeChunkReloadDefaults.isOnline && !activeChunkReloadDefaults.isOnline()
+      ? Promise.resolve('unknown' as ShellBuildStatus)
+      : detectStaleShell();
 
   try {
     const mod = await loader();
