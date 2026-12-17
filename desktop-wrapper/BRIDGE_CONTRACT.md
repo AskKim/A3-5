@@ -54,5 +54,6 @@ failed result maps to `{ ok: false, handledBy: "error", error }`. The old
 
 ## 3. Security & Atomic Write Invariants
 - Never expose raw filesystem paths, arbitrary shell execution, or unrestricted `ipcRenderer` to the renderer.
-- Validate filenames (basename only, strip path separators) and enforce `https:` / `mailto:` protocol checks in the host process before launching external handlers.
+- Validate filenames and enforce `https:` / `mailto:` protocol checks in the host process before launching external handlers. Windows rules (`WIN-FILENAMES-1`): basename only, `: * ? " < > |` and path separators become `-`, control characters are dropped, trailing dots and spaces are removed, reserved device names (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9`, with or without an extension) get a leading `_`, and an empty result becomes `export.bin`.
+- Storage keys must be plain: ASCII letters, digits, `.`, `_` and `-`, at most 200 characters, no leading or trailing dot, no `..`, and no reserved device name. A colon-scoped key such as `app_core:<key>` is refused.
 - Perform native storage writes atomically via temp-file + rename in the OS app-data directory.

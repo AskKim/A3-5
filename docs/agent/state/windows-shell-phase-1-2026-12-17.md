@@ -78,3 +78,52 @@ real error and saved results, plus a source guard that the shell no longer retur
 
 **Proved here vs not proved:** proved on Linux by Vitest and `tsc --noEmit`; not proved on Windows
 (no Tauri/WebView2 build here, no real Save dialog run).
+
+- Defect id: `WIN-FILENAMES-1`
+
+### Row 3 — WIN-FILENAMES-1: file names and storage keys on Windows
+
+**Measured app names before the fix:**
+
+- Export filenames are built from `slugifySegment` (lowercase `a-z0-9-`) plus an extension and an
+  ISO date, for example `meadowbrook-rabbitry-rabbit-task-list-2026-12-17.htm`,
+  `meadowbrook-rabbitry-rabbit-stock-sheet-2026-12-17.htm`,
+  `meadowbrook-rabbitry-rabbit-breeding-tick-sheet-2026-12-17.htm`,
+  `entry-form-spring-show-2026-12-17.htm`, `pedigree-error-logs-2026-12-17.zip`,
+  `pedigree-card-willow.html`, `pedigree-nyr201-3gen-2026-12-17.htm`,
+  `meadowbrook-rabbitry-rabbit-export-2026-12-17.csv`, `delta_local.json`. Some builders append
+  a stored date raw (`show.eventDateIso`, `printedOnIso`, `todayDateIso`), so stored odd text can
+  reach the name; the shell must still sanitise every name.
+- Storage keys: all 207 keys in `src/hooks/__tests__/storeContract.keys.json` are plain
+  (`activeSpeciesData`, `backupStatus`, ...), longest 42 characters. The backup vault id is
+  `manual_<millis>` / `pre_reset_<millis>` (`useBackupExports.ts:143`). The only key that reaches
+  Rust today is the `vaultSnapshot` action's id, whose key Rust ignores. `NativeBridgeStorageAdapter`
+  would pass `app_core:<key>` (colon) if the dormant native fallback ever ran on Windows; the
+  stricter plain-key rule refuses it by design.
+
+**Done (code + tests):**
+
+- `shell_naming.rs` now holds `safe_file_name` and `safe_storage_key`, and `lib.rs` uses them.
+- `safe_file_name`: basename only (both `/` and `\`), replaces `: * ? " < > |` and separators with
+  `-`, drops control characters, trims trailing dots and spaces, prefixes reserved device names
+  (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9`, with or without extension) with `_`,
+  and falls back to `export.bin`.
+- `safe_storage_key`: plain key only — ASCII letters, digits, `.`, `_`, `-`, at most 200 chars, no
+  leading or trailing dot, no `..`, no reserved device name, no colon or other invalid character.
+- `BRIDGE_CONTRACT.md` §3 states the Windows filename and storage-key rules.
+
+**Tests:** named Rust tests in `desktop-wrapper/src-tauri/src/shell_naming.rs`:
+`win_filenames_1_replaces_windows_invalid_characters`,
+`win_filenames_1_strips_path_components_and_separators`,
+`win_filenames_1_trims_trailing_dot_and_space`,
+`win_filenames_1_prefixes_reserved_device_names`,
+`win_filenames_1_empty_or_control_only_falls_back`,
+`win_filenames_1_keeps_real_app_export_names`,
+`win_filenames_1_plain_storage_keys_are_accepted`,
+`win_filenames_1_storage_key_refuses_colon_and_invalid_characters`,
+`win_filenames_1_storage_key_refuses_reserved_names_and_trailing_dot`,
+`win_filenames_1_storage_key_refuses_empty_and_overlong_keys`, run with host `rustc --test`.
+
+**Proved here vs not proved:** proved on Linux by `rustc --test` (all 12 named tests passed) and
+`tsc --noEmit`; the Tauri crate was not built and no real Windows Save dialog or storage write was
+run.
