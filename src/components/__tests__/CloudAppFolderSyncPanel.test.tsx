@@ -57,6 +57,14 @@ function syncResult(
   };
 }
 
+function deferSyncAnswer() {
+  let resolve!: (result: RunCloudAppFolderSyncResult) => void;
+  const promise = new Promise<RunCloudAppFolderSyncResult>((next) => {
+    resolve = next;
+  });
+  return { promise, resolve };
+}
+
 function renderPanel(
   cloudSyncState: CloudSyncClientState,
   overrides: {
@@ -147,19 +155,28 @@ describe('CloudAppFolderSyncPanel', () => {
       },
       hasMemoryTokenByProvider: { google_drive: true, onedrive: false },
     });
-    const { onSyncNow, onDisconnect } = renderPanel(connected);
+    const syncAnswer = deferSyncAnswer();
+    const onSyncNow = vi.fn(() => syncAnswer.promise);
+    const { onDisconnect } = renderPanel(connected, { onSyncNow });
 
     expect(
       screen.getByText('Google Drive AppFolder Connected (Memory-Only Token)'),
     ).toBeTruthy();
     fireEvent.click(screen.getByText('Sync Cloud App-Folder Now'));
 
+    // The port's returned result is the write signal; the rendered sentence is read after it.
+    await waitFor(() => expect(onSyncNow).toHaveBeenCalledTimes(1));
+    const expectedResult = syncResult();
+    syncAnswer.resolve(expectedResult);
+    const portAnswer = onSyncNow.mock.results[0]?.value;
+    expect(portAnswer).toBe(syncAnswer.promise);
+    await expect(portAnswer).resolves.toBe(expectedResult);
+
     await waitFor(() =>
       expect(screen.getByRole('status').textContent).toContain(
         'Synced 5 delta op(s) across 2',
       ),
     );
-    expect(onSyncNow).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByText('Clear Memory Token'));
     expect(onDisconnect).toHaveBeenCalledWith('google_drive');
@@ -183,13 +200,20 @@ describe('CloudAppFolderSyncPanel', () => {
       },
       hasMemoryTokenByProvider: { google_drive: true, onedrive: false },
     });
-    const { onResetAndRetry, onDismissWarning } = renderPanel(tripped);
+    const retryAnswer = deferSyncAnswer();
+    const onResetAndRetry = vi.fn(() => retryAnswer.promise);
+    const { onDismissWarning } = renderPanel(tripped, { onResetAndRetry });
 
     expect(screen.getByRole('alert').textContent).toContain('HTTP 507');
     expect(screen.getByText('Drive folder is full.')).toBeTruthy();
 
     fireEvent.click(screen.getByText('Reset Circuit Breaker & Retry Sync'));
     await waitFor(() => expect(onResetAndRetry).toHaveBeenCalledTimes(1));
+    const retryResult = syncResult();
+    retryAnswer.resolve(retryResult);
+    const retryPortAnswer = onResetAndRetry.mock.results[0]?.value;
+    expect(retryPortAnswer).toBe(retryAnswer.promise);
+    await expect(retryPortAnswer).resolves.toBe(retryResult);
 
     fireEvent.click(screen.getByText('Dismiss Global Banner (Keep Paused)'));
     expect(onDismissWarning).toHaveBeenCalledTimes(1);
@@ -203,17 +227,22 @@ describe('CloudAppFolderSyncPanel', () => {
       },
       hasMemoryTokenByProvider: { google_drive: true, onedrive: false },
     });
-    renderPanel(connected, {
-      onSyncNow: vi.fn(async () =>
-        syncResult({
-          ok: false,
-          circuitBreakerTripped: true,
-          error: 'Cloud app folder quota exceeded.',
-        }),
-      ),
-    });
+    const syncAnswer = deferSyncAnswer();
+    const onSyncNow = vi.fn(() => syncAnswer.promise);
+    renderPanel(connected, { onSyncNow });
 
     fireEvent.click(screen.getByText('Sync Cloud App-Folder Now'));
+
+    await waitFor(() => expect(onSyncNow).toHaveBeenCalledTimes(1));
+    const failedResult = syncResult({
+      ok: false,
+      circuitBreakerTripped: true,
+      error: 'Cloud app folder quota exceeded.',
+    });
+    syncAnswer.resolve(failedResult);
+    const portAnswer = onSyncNow.mock.results[0]?.value;
+    expect(portAnswer).toBe(syncAnswer.promise);
+    await expect(portAnswer).resolves.toBe(failedResult);
 
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toContain(
@@ -227,13 +256,18 @@ describe('CloudAppFolderSyncPanel', () => {
     const connected = enabledState({
       hasMemoryTokenByProvider: { google_drive: true, onedrive: false },
     });
-    renderPanel(connected, {
-      onSyncNow: vi.fn(async () =>
-        syncResult({ chunkStrategy: 'tight_storage_incremental' })
-      ),
-    });
+    const syncAnswer = deferSyncAnswer();
+    const onSyncNow = vi.fn(() => syncAnswer.promise);
+    renderPanel(connected, { onSyncNow });
 
     fireEvent.click(screen.getByText('Sync Cloud App-Folder Now'));
+
+    await waitFor(() => expect(onSyncNow).toHaveBeenCalledTimes(1));
+    const tightResult = syncResult({ chunkStrategy: 'tight_storage_incremental' });
+    syncAnswer.resolve(tightResult);
+    const portAnswer = onSyncNow.mock.results[0]?.value;
+    expect(portAnswer).toBe(syncAnswer.promise);
+    await expect(portAnswer).resolves.toBe(tightResult);
 
     await waitFor(() =>
       expect(screen.getByRole('status').textContent).toContain(
@@ -256,11 +290,12 @@ describe('CloudAppFolderSyncPanel', () => {
   });
 
   it('reports a PKCE login that the browser refused', async () => {
-    renderPanel(enabledState(), {
-      onStartPkce: vi.fn(async () => {
-        throw new Error('The sign-in window was blocked.');
-      }),
+    let refusePkce!: (error: Error) => void;
+    const pkceAttempt = new Promise<void>((_, reject) => {
+      refusePkce = reject;
     });
+    const onStartPkce = vi.fn(() => pkceAttempt);
+    renderPanel(enabledState(), { onStartPkce });
 
     fireEvent.click(screen.getByText(/sign in directly using your own OAuth2 Client ID/i));
     fireEvent.change(screen.getByPlaceholderText(/OAuth2 Client ID$/), {
@@ -268,6 +303,10 @@ describe('CloudAppFolderSyncPanel', () => {
     });
     fireEvent.click(screen.getByText('Authorize via PKCE'));
 
+    await waitFor(() => expect(onStartPkce).toHaveBeenCalledTimes(1));
+    expect(onStartPkce).toHaveBeenCalledWith('google_drive', 'client-123');
+    refusePkce(new Error('The sign-in window was blocked.'));
+    await expect(pkceAttempt).rejects.toThrow('The sign-in window was blocked.');
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toContain('The sign-in window was blocked.')
     );
