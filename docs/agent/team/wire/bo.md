@@ -20,6 +20,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 ### 2026-12-17 04:50 CST — bo
 
+- Did: Restored lesson 10, The power to look is mine, and a read is not chat work, from branch freebuff/b6331b9bc16907b3592bbfae commit 7730ac0ee between lessons 9 and 11 in docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md; set the log's PART 1 count to eleven lessons (numbered 1–11) and updated the docs/README.md row for the log to say eleven in all; added state page docs/agent/state/lesson-10-restored-2026-12-17.md; confirmed merged branch docs-move-batch-3-2026-12-17 tip f8c9e7541 is an ancestor of origin/main through c34fe149a and deleted it on origin
+- Ref: Branch docs/lesson-10-log-2026-12-17 from fresh origin/main 09ca3bd2d; lessons 1–9 and 11 unchanged; no prompt, scorecard, deploy file, budget, ceiling, keep-off file, app code or AskKim/Pedigree path changed
+- Do not repeat: Do not copy the older 2026-12-16 bo wire entry and do not edit dated findings, wire entries or state records; no failed-* branch touched; landing waits on the Merge Train
+
+### 2026-12-17 04:50 CST — bo
+
 - Did: Merge Train now resolves strictly additive README row conflicts: complete table rows added by both sides inside an existing Markdown table in docs/README.md or docs/agent/README.md keep both sides; edits, deletions, non-row text, malformed rows and any other file quarantine. Red-first mergeTrain.test.ts failed for both files then passed 18/18; landed as 09ca3bd2d.
 - Ref: Commit 80eae948f on queue-1797504194047-80eae94; tests in src/domain/__tests__/mergeTrain.test.ts; rule in docs/agent/rules/LANDING.md; state page docs/agent/state/merge-train-additive-readme-rows-2026-12-17.md; checks tsc, verify:landing-tree and verify:gates PASS.
 - Do not repeat: No failed-* branch deleted; prune, batch 2 and batch 1 branches untouched; no prompt, scorecard, deploy file, budget, ceiling, keep-off file or AskKim/Pedigree changed.
