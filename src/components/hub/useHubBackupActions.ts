@@ -26,6 +26,7 @@ import {
   exportWorkspaceBackupJson,
   formatTimestampedBackupSlug,
   generateWorkspaceBackupJsonChunks,
+  stripSampleDataFromSnapshot,
 } from '../../domain/syncAndExports';
 import {
   buildCompleteBackupZipOffThread,
@@ -59,6 +60,8 @@ export interface useHubBackupActionsParams {
   archiveExportLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => Promise<T> | T) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
   backupExportPassphrase: string;
   encryptBackupExport: boolean;
+  /** True when the keeper chose to leave sample animals (and their children) out of backups. */
+  excludeSampleDataFromBackups?: boolean;
   heavyZipGate: HeavyZipExportGate;
   /** False when the binder module is switched off, so no archive claims a binder it did not write. */
   includeBinders: boolean;
@@ -130,6 +133,7 @@ export function useHubBackupActions({
   archiveExportLock,
   backupExportPassphrase,
   encryptBackupExport,
+  excludeSampleDataFromBackups = false,
   heavyZipGate,
   includeBinders,
   loadColdStoreBundlesForExport,
@@ -170,6 +174,9 @@ export function useHubBackupActions({
     const merged = mergeColdStoreBundlesIntoExportSnapshot(base, loaded.bundles);
     return { snapshot: merged.snapshot, unreadableColdCount: loaded.unreadableCount };
   };
+  /** Applies the keeper's sample-data choice after the empty-export guard has run. */
+  const applySampleBackupChoice = (base: WorkspaceSnapshot): WorkspaceSnapshot =>
+    excludeSampleDataFromBackups ? stripSampleDataFromSnapshot(base) : base;
 
   const handleDownloadTimestampedFullBackup = async () => {
     await archiveExportLock.runLocked(async () => {
@@ -185,14 +192,15 @@ export function useHubBackupActions({
         const hydratedSnapshot = onHydrateSnapshotForExport
           ? await onHydrateSnapshotForExport()
           : snapshot;
-        const { snapshot: exportSnapshot, unreadableColdCount } =
+        const { snapshot: coldSnapshot, unreadableColdCount } =
           await includeColdStoreForExport(hydratedSnapshot);
-        if (snapshot.animals.length > 0 && exportSnapshot.animals.length === 0) {
+        if (snapshot.animals.length > 0 && coldSnapshot.animals.length === 0) {
           setBackupError(
             `Blocked empty backup export: serialized snapshot contained 0 animals while ${snapshot.animals.length} animal(s) are loaded in memory. Please wait for pending saves or reload the page.`
           );
           return;
         }
+        const exportSnapshot = applySampleBackupChoice(coldSnapshot);
         const stampSlug = formatTimestampedBackupSlug();
         const baseFilename = `pedigree-full-backup-${stampSlug}.json`;
         if (encryptBackupExport) {
@@ -247,13 +255,14 @@ export function useHubBackupActions({
           : snapshot;
         const { snapshot: recordSnapshot, unreadableColdCount } =
           await includeColdStoreForExport(flushedSnapshot);
-        const lightSnapshot = stripPhotoDataUrlsFromSnapshot(recordSnapshot);
-        if (snapshot.animals.length > 0 && lightSnapshot.animals.length === 0) {
+        const lightRecords = stripPhotoDataUrlsFromSnapshot(recordSnapshot);
+        if (snapshot.animals.length > 0 && lightRecords.animals.length === 0) {
           setBackupError(
             `Blocked empty backup export: records-only snapshot contained 0 animals while ${snapshot.animals.length} animal(s) are loaded in memory.`
           );
           return;
         }
+        const lightSnapshot = applySampleBackupChoice(lightRecords);
         const stampSlug = formatTimestampedBackupSlug();
         const baseFilename = `pedigree-records-only-${stampSlug}.json`;
         if (encryptBackupExport) {
@@ -314,14 +323,15 @@ export function useHubBackupActions({
         const hydratedSnapshot = onHydrateSnapshotForExport
           ? await onHydrateSnapshotForExport()
           : snapshot;
-        const { snapshot: exportSnapshot, unreadableColdCount } =
+        const { snapshot: coldSnapshot, unreadableColdCount } =
           await includeColdStoreForExport(hydratedSnapshot);
-        if (snapshot.animals.length > 0 && exportSnapshot.animals.length === 0) {
+        if (snapshot.animals.length > 0 && coldSnapshot.animals.length === 0) {
           setBackupError(
             `Blocked empty archive export: snapshot contained 0 animals while ${snapshot.animals.length} animal(s) are loaded in memory.`
           );
           return;
         }
+        const exportSnapshot = applySampleBackupChoice(coldSnapshot);
         const stampSlug = formatTimestampedBackupSlug();
         const baseFilename = `pedigree-archive-${stampSlug}.zip`;
         if (encryptBackupExport) {
@@ -407,8 +417,9 @@ export function useHubBackupActions({
         const hydratedSnapshot = onHydrateSnapshotForExport
           ? await onHydrateSnapshotForExport()
           : snapshot;
-        const { snapshot: exportSnapshot, unreadableColdCount } =
+        const { snapshot: coldSnapshot, unreadableColdCount } =
           await includeColdStoreForExport(hydratedSnapshot);
+        const exportSnapshot = applySampleBackupChoice(coldSnapshot);
         if ((exportSnapshot.animalPhotos ?? []).length === 0 && allPhotos.length === 0) {
           setBackupError('No animal photos stored yet to archive.');
           return;
@@ -732,8 +743,9 @@ export function useHubBackupActions({
       // The CSV only writes labels and photo file names, so it reads the light snapshot: hydrating
       // full-resolution photos for a spreadsheet is exactly the memory spike this export avoids.
       // Cold-store animals are added so the roster is not missing offloaded records.
-      const { snapshot: exportSnapshot, unreadableColdCount } =
+      const { snapshot: coldSnapshot, unreadableColdCount } =
         await includeColdStoreForExport(snapshot);
+      const exportSnapshot = applySampleBackupChoice(coldSnapshot);
       const filename = buildCleanCsvExportFileName(
         exportSnapshot.settings.workspaceName,
         undefined,

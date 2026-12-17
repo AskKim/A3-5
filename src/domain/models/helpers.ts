@@ -1160,6 +1160,28 @@ export function isSampleRecordAnimal(animal: {
 }
 
 /**
+ * Ids of sample-managed animals that sample cleanup removes and sample counts include: built-in
+ * sample animals the keeper has not edited plus every animal with a sample parent. An edited
+ * built-in sample animal stays the keeper's own record, as before.
+ */
+export function collectSampleManagedAnimalIds(
+  animals: readonly Pick<Animal, 'id' | 'sireId' | 'damId' | 'createdAt' | 'updatedAt'>[]
+): Set<string> {
+  const ids = new Set(animals.filter(isSampleRecordAnimal).map((a) => a.id));
+  for (let pass = 0; pass < 3; pass += 1) {
+    for (const a of animals) {
+      if (
+        (isSampleRecordAnimal(a) || !isSampleTestingId(a.id)) &&
+        (ids.has(a.sireId) || ids.has(a.damId))
+      ) {
+        ids.add(a.id);
+      }
+    }
+  }
+  return ids;
+}
+
+/**
  * How many sample animals of `speciesName` the keeper has saved, so a removal prompt can say how
  * many it keeps. Same rule as the Sample chip and the purge: `createdAt` no longer equals `updatedAt`.
  */
@@ -1192,11 +1214,12 @@ export function countSpeciesTestingRecords(
   snapshot: WorkspaceSnapshot,
   speciesName: string
 ): number {
-  // Only the sample animals the purge will actually remove: an animal the keeper has saved is
-  // theirs, so it is not counted here and the "Remove N sample records" number stays true.
+  // Only the sample animals the purge will actually remove: built-in sample animals the keeper
+  // has not edited plus every sample-managed animal with a sample parent.
+  const sampleManagedIds = collectSampleManagedAnimalIds(snapshot.animals);
   const seedAnimalIds = new Set(
     snapshot.animals
-      .filter((a) => isSameSpecies(a.species, speciesName) && isSampleRecordAnimal(a))
+      .filter((a) => isSameSpecies(a.species, speciesName) && sampleManagedIds.has(a.id))
       .map((a) => a.id)
   );
   const seedBreedingIds = new Set(
@@ -1308,8 +1331,9 @@ export function countSpeciesTestingAnimals(
   snapshot: WorkspaceSnapshot,
   speciesName: string
 ): number {
+  const sampleManagedIds = collectSampleManagedAnimalIds(snapshot.animals);
   return snapshot.animals.filter(
-    (a) => isSameSpecies(a.species, speciesName) && isSampleRecordAnimal(a)
+    (a) => isSameSpecies(a.species, speciesName) && sampleManagedIds.has(a.id)
   ).length;
 }
 

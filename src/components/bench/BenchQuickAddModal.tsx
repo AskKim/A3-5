@@ -11,7 +11,7 @@
  */
 
 import React, { useEffect, useId, useMemo, useState } from 'react';
-import { Check, Plus, Sparkles, X } from 'lucide-react';
+import { AlertTriangle, Check, Plus, Sparkles, X } from 'lucide-react';
 import type { AnimalSaveDraft } from '../../domain/animalConflicts';
 import {
   formatReadableDate,
@@ -19,6 +19,8 @@ import {
   getSpeciesIdentifierLabels,
   getWeightInputMeta,
   isSameSpecies,
+  isSampleTestingId,
+  collectSampleManagedAnimalIds,
   parseWeightInputToGrams,
   type Animal,
   type BiologicalSex,
@@ -110,6 +112,13 @@ export function BenchQuickAddModal({
     () => speciesAnimals.filter((a) => a.sex === 'Male'),
     [speciesAnimals]
   );
+  const sampleManagedIds = useMemo(
+    () => collectSampleManagedAnimalIds(animals),
+    [animals]
+  );
+  const isSampleParent = (id: string) =>
+    Boolean(id && (isSampleTestingId(id) || sampleManagedIds.has(id)));
+  const sampleParentSelected = isSampleParent(damId) || isSampleParent(sireId);
 
   const recentDamLitters = useMemo(() => {
     if (!damId) return [];
@@ -329,6 +338,30 @@ export function BenchQuickAddModal({
               </select>
             </div>
           </div>
+
+          {sampleParentSelected && (
+            <div
+              role="alert"
+              data-testid="sample-parent-warning"
+              className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border-2 border-[var(--workspace-terracotta)] text-xs text-[var(--workspace-ink)] flex items-start gap-2.5"
+            >
+              <AlertTriangle
+                className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
+              <div className="min-w-0 space-y-1">
+                <p className="font-semibold text-[var(--workspace-terracotta)]">
+                  Sample parent selected — this animal will be sample data too
+                </p>
+                <p className="leading-relaxed">
+                  Saving this animal with a sample parent makes the new animal sample data too: it
+                  will be in the sample delete group and removed when you remove sample data, and
+                  it will be left out of backups that exclude sample animals (included only when
+                  you choose to include sample animals).
+                </p>
+              </div>
+            </div>
+          )}
 
           {damId && recentDamLitters.length > 0 && (
             <div className="bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl p-3 space-y-2">
