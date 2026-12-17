@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 09:13 CST — chats (chat: buffy-freebuff-de5d073348b0909930a28ff8)
+
+- Did: Walked Kim's calendar-to-CSV workflow on fresh origin/main 33d4b5b29 (dev build, Chromium 158, 1280 and 390, empty workspace) with the real 469-event bunnies.ics: the 4-month preset 2026-08-17..2027-03-17 gave 67 in / 402 out, 14 not pairings / 53 species-unreadable on an empty herd; no Auto add animals or Auto add tasks setting; Rabbit milestone edit saved and used; fallback species Rabbit created 53 breedings and 106 animals for 35 unique names; 224 chores exist vs 371 planned; Clear outdated tasks removed 160 and kept 64 including one due 2026-12-17; herd CSV 106 rows x 41 columns, same-workspace re-import added 91 duplicate animals, fresh import added 106 and re-exported byte-identically.
+- Ref: Findings docs/agent/findings/ICS_AUTO_ADD_CSV_ROUNDTRIP_2026-12-17.md with 12 screenshots; 13 defects ICS-RT-01 to ICS-RT-13; this landing.
+- Do not repeat: Kim to decide whether Auto add animals/tasks are required features, how duplicate names/sex/placeholders resolve, repeated-ICS and own-CSV idempotency, and the 4-month window meaning; no app code, gates, ceilings, budget or master prompt changed; dev build only, 390 viewport only; attached ICS rebuilt from chat text with all 469 events matched.
+- Chat: buffy-freebuff-de5d073348b0909930a28ff8
+
 ### 2026-12-17 09:10 CST — chats (chat: docs/per-assistant-files-2026-12-17)
 
 - Did: Updated live A3-5 pages to point per-assistant memory and task files at AskKim/buffy agent/per-assistant/<name>/memory.md and tasks.md, read on the poll after the jogger, each assistant writes only its own folder, with the staging todo files as pointers only now; recovery logs stay at AskKim/staging logs/<name>/
@@ -34,6 +41,13 @@ marker, newest first.
 - Ref: Done condition MET and written in docs/agent/findings/OFFLINE_SWITCH_NETWORK_REQUESTS_2026-12-17.md; IDLE_WORK job 45 marked Done; docs only, no app code, copy, gate, budget or dependency change; land freebuff/0235c0d7f343d1fc039b9708 through the Merge Train.
 - Do not repeat: No request accepted as background; three defects named, not fixed; no fix in this job; jobs 46 and 47 were already done on main; job 48 remains open.
 - Chat: freebuff/0235c0d7f343d1fc039b9708
+
+### 2026-12-17 09:02 CST — chats (chat: Buffy)
+
+- Did: Updated live references from AskKim/Misc to AskKim/staging after the public repo rename on 2026-12-17: rules (START_FAST.md, OFF_HOURS.md, MEMORY_AND_JUDGEMENT.md, START_AS_A_NEW_ASSISTANT.md, WORKING_TOGETHER.md), team pages (MISC_BRIDGE.md, README.md, CHANNEL.md), READMEs (docs/README.md, docs/agent/README.md), MEMORY_JOGGER.md, docs/plans/workorder-after-tag-tidy.yaml and src/domain/humanAttentionRegister.ts (its evidence anchor now points at an unchanged phrase in the dated findings page); removed the Phase C public/ and src UI icon sprite sheet row and dropped it from the decisions line in workorder-after-tag-tidy.yaml per Kim's ruling; left dated historical records (wire/LANDED history, old findings and state pages, ask snapshots) and the docs/agent/team/MISC_BRIDGE.md file name unchanged; regenerated src/app/adminPlanRunSummary.ts and docs/agent/state/REMAINING_WORK.md; no app behaviour, gate, ceiling, budget, master prompt or AskKim/Pedigree change.
+- Ref: Branch docs/staging-rename-2026-12-17-ae2d from fresh origin/main 259c2afb3; tracked plan workorder-after-tag-tidy now 9 open rows; verify:human-register PASS (64 rows), focused tests 16/16 PASS; audit:docs -- --check, verify:agent-doc-links, check:doc-claims, verify:plans, verify:remaining-work, verify:gates, preflight:lint, gen-preflight, tsc --noEmit, build and verify:bundle-budget PASS; landing through the Merge Train.
+- Do not repeat: Leave dated historical AskKim/Misc mentions as history unless a check fails; docs/agent/team/MISC_BRIDGE.md keeps its file name because no check requires a rename; the icon sprite sheet row is removed and must not be re-added; no live repo, app behaviour, gate, ceiling, budget or master prompt touched; nothing waits on another chat.
+- Chat: Buffy
 
 ### 2026-12-17 08:45 CST — chats (chat: c2188e4)
 
