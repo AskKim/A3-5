@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Row F8 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f8-crash-boundary-state-signal-2026-12-17.md with README rows; claim c9b5a18 released; branch lands through the Merge Train.
 - Do not repeat: No lazy import or rejected import exists in this test; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
 - Chat: freebuff/9b5a18a5b681d1a060568975
+### 2026-12-17 13:15 CST — chats (chat: freebuff/4c9f63da276d1e8b94b29316)
+
+- Did: Fixed BIRTH-DATE-SELECT-ALL-1 on branch fix/birth-date-select-all-1 from fresh origin/main 04bee84e3: the Add Rabbit Record Birth Date parts (Birth month, Birth day, Birth year) now select their existing text on focus/tap and auto-advance month to day to year when a part reaches its maximum length, so typing a new date replaces 12/31/2026 cleanly while partial edits, Backspace and the future-date refusal still work; the calendar button and hidden date input are unchanged and no shared date input exists (other forms use inline native date inputs).
+- Ref: Red-first test prehighlights the whole birth date on focus and replaces it cleanly when typing (BIRTH-DATE-SELECT-ALL-1) in src/components/__tests__/animalEditorModalRefusals.render.test.tsx failed on unmodified main (expected [ 2, 2 ] to deeply equal [ +0, 2 ], 1 failed / 6 skipped) and passes after (3 focused files 54 passed); headless Chromium 159.0.8154.6 at 390x844 with real touch taps and at 1280x900 showed the tapped part selected, typing 01/15/2025 replacing 12/31/2026 with auto-advance, partial year edit, Backspace clearing only the month, and Save showing Birth date cannot be in the future., 0 console errors, two screenshots under docs/agent/state/birth-date-select-all-2026-12-17/; state page docs/agent/state/birth-date-select-all-2026-12-17.md, README rows and wire entry added; no ceiling, budget or gate changed.
+- Do not repeat: Nothing waits on another chat; Merge Train landing and Kim's APK recheck remain.
+- Chat: freebuff/4c9f63da276d1e8b94b29316
 
 ### 2026-12-17 13:02 CST — chats (chat: freebuff/2f11badf946d94193863bbd0)
 

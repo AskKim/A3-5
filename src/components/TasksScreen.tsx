@@ -362,7 +362,7 @@ export function TasksScreen({
           className="rounded-xl border border-[var(--workspace-terracotta)]/40 bg-[var(--workspace-canvas)] p-3 space-y-2"
         >
           <p role="alert" className="text-xs font-semibold text-[var(--workspace-ink)]">
-            {`Clear ${outdatedLabel}? ${outdatedTasks.length === 1 ? 'It' : 'They'} will be deleted.`}
+            {`Clear ${outdatedTasks.length} overdue (outdated) ${outdatedTasks.length === 1 ? 'task' : 'tasks'}? ${outdatedTasks.length === 1 ? 'It' : 'They'} will be deleted.`}
           </p>
           <ul aria-label="Overdue tasks to clear" className="list-disc pl-5 text-[11px] text-[var(--workspace-ink)] space-y-0.5">
             {outdatedTasks.map((task) => (
