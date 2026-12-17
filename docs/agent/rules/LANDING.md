@@ -58,7 +58,7 @@ an opt-in diagnostic and the hook never invokes it.
 - [Part 2 — `MERGE_TRAIN_FACTS.md`: what the merge train really requires, 2026-12-12](#part-2-body)
 - [Part 3 — `MERGE_INTEGRITY.md`: why landings dropped files, and the guard that catches it](#part-3-body)
 
-Each part below comes from the archived source page under `docs/archive/agent/`, with its headings
+Each part below comes from the archived source page under `AskKim/buffy` `archive/agent/`, with its headings
 demoted two levels so the page keeps one outline. Later edits are kept here rather than in the
 archive: the cleanup and quarantine sentences in Part 1, the cloud-chat path, and the current
 `docs/agent/rules/BROWSER_EVIDENCE.md` path in Part 3. Commands, gate names, defect ids and merge

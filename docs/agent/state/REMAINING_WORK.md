@@ -117,7 +117,7 @@ A quiet claim is a claim whose heartbeat is older than the 8-hour window, so `ve
 ## 4. Ledger corrections and 2026-12-04 cleanup
 
 1. **`handoff-coverage-close` and its `20b18cc` claim deleted (2026-12-04):** all four rows
-   (`pwaUpdateFinalSeams.test.ts`, `pwaInstallDialog.render.test.tsx`, `COVERAGE_DARK_LINES.md`, and
+   (`pwaUpdateFinalSeams.test.ts`, `pwaInstallDialog.render.test.tsx`, `AskKim/buffy` `archive/agent/COVERAGE_DARK_LINES.md`, and
    refreshed `vitest.config.ts` floors) had already landed in `IMP-573` (`pwaUpdateManager.ts` and
    `PWAInstallButton.tsx` both at 100% statements). Deleting both files cleared the stale quiet claim.
 2. **`handoff-landing-ruleset-verify` deleted (2026-12-04):** all five rows were superseded by the
@@ -205,7 +205,7 @@ says it is a creation target (`src/engine/storage/sqliteOpfsVfsAdapter.ts` is on
 
 ## 8. Queue survey carried here (2026-12-12, 20:57Z)
 
-`QUEUE_SURVEY.md` was a dated snapshot, not a plan: it answered one question — which rows a chat can
+`QUEUE_SURVEY.md` (`AskKim/buffy` `archive/agent/QUEUE_SURVEY.md`) was a dated snapshot, not a plan: it answered one question — which rows a chat can
 take right now — and it quoted a tree (`59e871cb`) that has moved since. Its rows are carried here so
 the snapshot can be archived, and the plan files in `docs/plans/` remain the ledger: if a row below
 disagrees with its plan file, the plan file wins for the work and this section is the older reading.

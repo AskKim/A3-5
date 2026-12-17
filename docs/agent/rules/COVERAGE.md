@@ -26,6 +26,9 @@ This is one page made from two: the ratchet's closing record (`COVERAGE_DARK_LIN
 | Part 1 | `COVERAGE_DARK_LINES.md` | 2026-12-03 merged tip | The lines closed by tests with the test and the IMP id, and the ten lines unreachable by design with the call-site reason that makes no public caller able to take them, plus the re-measurement snippet. |
 | Part 2 | `COVERAGE_POST_SPLIT_BASELINE.md` | measured 2026-12-10 at `1b8e1fee` and `5e853b24` | Whole-repo and both-sides-of-the-split figures, per-layer and per-folder tables, the dark-statement map, the biggest uncovered pots, the zero-statement non-targets, suite health, every closed child and its rows, the native app shard, the ratchet, the re-measurement recipe and the handoff audit. |
 
+The archived source pages live in `AskKim/buffy` under `archive/agent/`:
+`archive/agent/COVERAGE_DARK_LINES.md` and `archive/agent/COVERAGE_POST_SPLIT_BASELINE.md`.
+
 **Where the two disagree:** Part 1 states its dark-line counts at the 2026-12-03 merged tip ("statement counts from the full 457-file run") and says `src/storage/pwaUpdateManager.ts` and `src/components/PWAInstallButton.tsx` now measure 100% of statements. Part 2 measures the tree on 2026-12-10 over 502 test files. The 2026-12-10 figures are the newer reading and are the one to quote for a percentage; the 2026-12-03 rows stay because each names the test, the line numbers and the IMP id that closed it, which no later page repeats.
 
 **Contents**

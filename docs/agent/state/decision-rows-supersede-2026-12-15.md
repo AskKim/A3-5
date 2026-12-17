@@ -70,7 +70,7 @@ the live row by `supersededBy`.
   still active. Swapping ids would make both false.
 - `docs/agent/findings/SITE_FIELD_GUIDE.md` lines 407 and 477 — the 2026-12-12 field guide says no
   wool module exists and records the old row. Swapping the id would make that false.
-- `docs/archive/agent/TEAMMATE_DAY_REPORT.md` lines 123 and 134 — a historical day report that says
+- `AskKim/buffy` `archive/agent/TEAMMATE_DAY_REPORT.md` lines 123 and 134 — a historical day report that says
   the old wool panel is on every rabbit page and settled by the old row. Swapping the id would make
   it false.
 - `docs/agent/team/DECISIONS.md` line 39 — restates the old herd-chip rule in one line without an

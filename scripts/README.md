@@ -11,7 +11,7 @@ pedigree from a backup file with no browser (`npm run pedigree:from-backup`, pla
 report-only probe: give it a page, a selector and a width, and it says whether a keeper can reach that
 control without opening anything — visible, not inside a closed `<details>`, and, with `--first-screen`,
 inside the first screen. It never fails a run and is not in `gates.json`; the lesson behind it is in
-[`WALK_FIRST_TIME_KEEPER.md`](../docs/agent/reports/WALK_FINDINGS.md). `sites-stage.mjs`
+[`WALK_FINDINGS.md`](../docs/agent/reports/WALK_FINDINGS.md) (part W2). `sites-stage.mjs`
 stages `dist/` for the hosted copy, described in
 [`sites/README.md`](../sites/README.md). `setup-browser-libs.sh` gives a rootless machine the system
 libraries the browser gates drive, unpacked under `~/.local/pw-libs` and found by `browser-harness.ts` on
