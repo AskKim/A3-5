@@ -48,6 +48,7 @@ import {
   type CalendarImportRow,
 } from '../domain/calendarImportMatching';
 import {
+  CALENDAR_IMPORT_DUPLICATE_REASON,
   defaultCalendarImportChoice,
   resolveCalendarImportPlan,
   type CalendarImportRowAnswer,
@@ -275,9 +276,16 @@ export function CalendarImportModal({
   const matchedCount = rows.filter(rowMatched).length;
   // A matched row is shown by default, and so is a row answered `create`: the stranded entry — the
   // breeding whose animals are not in the herd yet — is the one this review exists to show.
+  // Show matched rows, rows answered `create`, and every unmatched row whose species is known so
+  // the keeper can pick the missing animal or choose Create instead of hunting behind the tick.
   const visibleRows = showAll
     ? rows
-    : rows.filter((row) => rowMatched(row) || rowChoice(row) === 'create');
+    : rows.filter(
+        (row) =>
+          rowMatched(row) ||
+          rowChoice(row) === 'create' ||
+          row.status === 'animal-unmatched'
+      );
   const recentWindow = useMemo(
     () => calendarImportDateWindowPreset('recent', today),
     [today]
@@ -402,7 +410,7 @@ export function CalendarImportModal({
     }
     if (counts.speciesNotSettled > 0) {
       noPairingSummaryLines.push(
-        `${counts.speciesNotSettled} pairing ${counts.speciesNotSettled === 1 ? 'title names' : 'titles name'} an animal that is not in your herd, so the species could not be read from the title; ${counts.speciesNotSettled === 1 ? 'it stays' : 'they stay'} skipped.`
+        `${counts.speciesNotSettled} pairing ${counts.speciesNotSettled === 1 ? 'title names' : 'titles name'} an animal that is not in your herd, so the species could not be read from the title; ${counts.speciesNotSettled === 1 ? 'it stays' : 'they stay'} skipped. Tick “My calendar titles have no species code” in Settings to import these under one species.`
       );
     }
     if (counts.twoSpecies > 0) {
@@ -476,15 +484,24 @@ export function CalendarImportModal({
       const created = await onCreateBreedings(pendingRows);
       if (created >= pendingRows.length) {
         const applied = new Set(pendingRows.map((row) => row.eventId));
-        setSourceEvents((current) => current.filter((event) => !applied.has(event.eventId)));
+        // A Bred entry's matching Due entry (or a repeated title on the same day) is skipped as a
+        // duplicate of a row that is now saved. Remove it too, or re-planning the rows left in the
+        // dialog would see it as the first of its pairing and offer to create it a second time.
+        const duplicateIds = new Set(
+          plan.skipped
+            .filter((skipped) => skipped.reason === CALENDAR_IMPORT_DUPLICATE_REASON)
+            .map((skipped) => skipped.eventId)
+        );
+        const consumed = new Set([...applied, ...duplicateIds]);
+        setSourceEvents((current) => current.filter((event) => !consumed.has(event.eventId)));
         setPicks((current) => {
           const next = { ...current };
-          applied.forEach((eventId) => delete next[eventId]);
+          consumed.forEach((eventId) => delete next[eventId]);
           return next;
         });
         setChoices((current) => {
           const next = { ...current };
-          applied.forEach((eventId) => delete next[eventId]);
+          consumed.forEach((eventId) => delete next[eventId]);
           return next;
         });
       }
@@ -578,11 +595,13 @@ export function CalendarImportModal({
               Import from a calendar file
             </h2>
             <p className="text-[11px] text-[var(--workspace-muted)] mt-1 leading-relaxed">
-              Only pairing titles, like <code>RAB - bred Buck x Dam</code> or{' '}
-              <code>Bred - Buck x Dam</code>, can become breeding records. Other dated titles — chores
-              such as <code>Palpation Check: …</code>, vet visits — stay unread for now and are not
-              imported as tasks. Nothing is written to your records here: this is the review of what
-              matched.
+              Only pairing titles — like <code>RAB - bred Buck x Dam</code>,{' '}
+              <code>Bred - Dam x Sire</code>, <code>Due - Dam x Sire</code> or{' '}
+              <code>T033 - Due (Jake)</code> — can become breeding records. Other dated titles —
+              chores such as <code>Palpation Check: …</code>, vet visits, shows and kindled notes —
+              stay unread for now and are not imported as tasks. Missing animals can be added when
+              you choose Create. Nothing is written to your records here: this is the review of
+              what matched.
             </p>
           </div>
           <button
@@ -756,13 +775,13 @@ export function CalendarImportModal({
 
         {/* A chosen file that holds no readable entry says so: the count line below only exists
             when there is something to count, and a blank panel reads as a file that was ignored. */}
-        {fileName && !readBusy && !readError && sourceEvents.length === 0 && rows.length === 0 && (
+        {fileName && !readBusy && !readError && !applyMessage && sourceEvents.length === 0 && rows.length === 0 && (
           <p role="status" className="text-[11px] font-semibold text-[var(--workspace-ink)]">
             {`“${fileName}” has no calendar entries that could be read. Choose another calendar file, or check that this one is a .ics export.`}
           </p>
         )}
 
-        {fileName && !readBusy && !readError && sourceEvents.length > 0 && rows.length === 0 && (
+        {fileName && !readBusy && !readError && !applyMessage && sourceEvents.length > 0 && rows.length === 0 && (
           <p role="status" className="text-[11px] font-semibold text-[var(--workspace-ink)]">
             {`No entries in “${fileName}” are inside the date window. Widen the dates to review them.`}
           </p>
@@ -845,7 +864,10 @@ export function CalendarImportModal({
                             type="radio"
                             name={`calendar-import-choice-${row.eventId}`}
                             checked={choice === option}
-                            disabled={option === 'create' && !row.speciesName}
+                            disabled={
+                              option === 'create' &&
+                              (!row.speciesName || row.skipKind === 'unknown-parent')
+                            }
                             onChange={() => setChoice(row, option)}
                             className="w-4 h-4 accent-[var(--workspace-sage)]"
                           />
@@ -986,6 +1008,12 @@ export function CalendarImportModal({
               </p>
             )}
           </div>
+        )}
+
+        {applyMessage && rows.length === 0 && (
+          <p role="status" className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+            {applyMessage}
+          </p>
         )}
       </div>
     </DialogShell>

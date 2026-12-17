@@ -25,17 +25,24 @@ import type { WorkspaceSnapshot, WorkspaceTask } from '../../domain/models';
 
 afterEach(cleanup);
 
-function renderScreen(overrides: { tasks?: WorkspaceTask[]; snapshot?: WorkspaceSnapshot } = {}) {
+function renderScreen(
+  overrides: {
+    tasks?: WorkspaceTask[];
+    snapshot?: WorkspaceSnapshot;
+    onDeleteTask?: (taskId: string) => Promise<void> | void;
+  } = {}
+) {
   const snapshot = overrides.snapshot ?? makeCompactSampleSnapshot();
   const activeData = overrides.tasks
     ? activeDataFrom(snapshot, undefined, { tasks: overrides.tasks })
     : activeDataFrom(snapshot);
+  const onDeleteTask = vi.fn(overrides.onDeleteTask ?? (() => undefined));
   const handlers = {
     onBackToHub: vi.fn(),
     onOpenAnimal: vi.fn(),
     onSaveTask: vi.fn(async () => true),
     onToggleTaskCompleted: vi.fn(),
-    onDeleteTask: vi.fn(),
+    onDeleteTask,
   };
   render(<TasksScreen activeData={activeData} settings={makeSettings()} {...handlers} />);
   return { activeData, ...handlers };
@@ -234,6 +241,80 @@ describe('Tasks screen', () => {
     expect(
       within(rowOf('Groom Briar')).getByRole('button', { name: 'Reopen Groom Briar (Completed)' })
     ).toBeTruthy();
+  });
+
+  it('clears only open overdue tasks after a counted, named confirmation', async () => {
+    const today = todayDateIso();
+    const overdueA = task({ id: 'overdue-a', title: 'Order feed', dueDateIso: '2020-01-01' });
+    const overdueB = task({ id: 'overdue-b', title: 'Fix hutch', dueDateIso: '2020-01-02' });
+    const doneOld = task({
+      id: 'done-old',
+      title: 'Old done chore',
+      dueDateIso: '2020-01-03',
+      completed: true,
+    });
+    const dueToday = task({ id: 'due-today', title: 'Feed today', dueDateIso: today });
+    const future = task({ id: 'future', title: 'Future chore', dueDateIso: '2099-01-01' });
+    const noDate = task({ id: 'nodate', title: 'No date chore', dueDateIso: '' });
+    const { onDeleteTask } = renderScreen({
+      tasks: [overdueA, overdueB, doneOld, dueToday, future, noDate],
+    });
+
+    const clearButton = screen.getByRole('button', { name: 'Clear overdue tasks' });
+    expect(clearButton.hasAttribute('disabled')).toBe(false);
+    fireEvent.click(clearButton);
+
+    const confirm = screen.getByRole('group', { name: 'Confirm clear overdue tasks' });
+    expect(within(confirm).getByText('Clear 2 overdue tasks? They will be deleted.')).toBeTruthy();
+    expect(within(confirm).getByText(/Order feed/)).toBeTruthy();
+    expect(within(confirm).getByText(/Fix hutch/)).toBeTruthy();
+    expect(
+      within(confirm).queryByText(/Old done chore|Feed today|Future chore|No date chore/)
+    ).toBeNull();
+
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Keep tasks' }));
+    expect(onDeleteTask).not.toHaveBeenCalled();
+    expect(screen.queryByRole('group', { name: 'Confirm clear overdue tasks' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear overdue tasks' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear 2 tasks' }));
+    await screen.findByText('Cleared 2 overdue tasks.');
+    expect(onDeleteTask.mock.calls.map((call) => call[0]).sort()).toEqual([
+      'overdue-a',
+      'overdue-b',
+    ]);
+  });
+
+  it('waits for each overdue delete before it reports the clear, and reports a failed delete', async () => {
+    const overdueA = task({ id: 'overdue-a', title: 'Order feed', dueDateIso: '2020-01-01' });
+    const overdueB = task({ id: 'overdue-b', title: 'Fix hutch', dueDateIso: '2020-01-02' });
+    let releaseFirst: () => void = () => {};
+    const onDeleteTask = vi
+      .fn()
+      .mockImplementationOnce(
+        () =>
+          new Promise<void>((resolve) => {
+            releaseFirst = resolve;
+          })
+      )
+      .mockRejectedValueOnce(new Error('delete failed'));
+    renderScreen({ tasks: [overdueA, overdueB], onDeleteTask });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear overdue tasks' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear 2 tasks' }));
+    expect(onDeleteTask).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(/Cleared/)).toBeNull();
+    releaseFirst();
+    await screen.findByText('Could not clear all overdue tasks. Try again.');
+    expect(onDeleteTask).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText(/Cleared/)).toBeNull();
+  });
+
+  it('disables the overdue clear when nothing is overdue', () => {
+    renderScreen({ tasks: [task({ id: 'future', dueDateIso: '2099-01-01' })] });
+    expect(
+      screen.getByRole('button', { name: 'Clear overdue tasks' }).hasAttribute('disabled')
+    ).toBe(true);
   });
 
   it('starts the next chore with no linked animal and today as its due date', async () => {
