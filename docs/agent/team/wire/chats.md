@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 07:58 CST — chats (chat: freebuff/eb46ee02b3e3812d517abe78)
+
+- Did: Cleared the 5 doc-index missing rule-named page findings on fresh origin/main 143c6d31b: DOC_CLAIMS.md now names old COVERAGE_DARK_LINES.md and SWEEP_ALREADY_RULED_OUT.md as history beside docs/agent/rules/COVERAGE.md and docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md; LANDING.md and SWEEP_RULED_OUT_AND_PHASES.md now name HUMAN_ACK.md as a retired page (retired 2026-12-09); added state page docs/agent/state/rule-named-pages-2026-12-17.md and README rows; docs only.
+- Ref: Branch docs/rule-named-pages-2026-12-17 from fresh origin/main 143c6d31b; check:doc-index -- --dry-run 0 findings; audit:docs -- --check 0 findings; verify:agent-doc-links PASS; verify:gates PASS; land through the Merge Train.
+- Do not repeat: No prompt, scorecard, deploy file, budget, ceiling, verify:* threshold, AskKim/Pedigree or AskKim/buffy file changed; script and sources untouched.
+- Chat: freebuff/eb46ee02b3e3812d517abe78
+
 ### 2026-12-17 07:41 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
 
 - Did: Updated docs/agent/rules/RECAP.md to match AskKim/buffy agent/RECAP_TEMPLATE.md commits 962e4a0 and 3ae9611: ten sections in order with no eleventh and section 10 Platform Quick Actions named; scope narrowed to the writer's own landings and the supervised chat's work with the Source line filtered to that work; title line rule unchanged. Updated the RECAP.md rows in docs/README.md and docs/agent/README.md and the live team README template line; docs only.
