@@ -72,7 +72,8 @@ The page names no Markdown links, paths, commands or URLs; only the title token 
 ## PART 2 — FOR AI / DEVELOPERS
 
 **Basis.** Fresh `origin/main` `12ab1dc2e896c06a321529cf78f16778e718f2b6`, fetched at the start of the read.
-`docs/agent/team/RECAP_TEMPLATE.md` is 89 lines (57 non-blank), last changed in `8d66ba4af` on
+The landing merged fresh `origin/main` `a5230c33e` first; that merge changes no target page or named source
+page. `docs/agent/team/RECAP_TEMPLATE.md` is 89 lines (57 non-blank), last changed in `8d66ba4af` on
 2026-12-16 16:00:21 UTC. The source page, `AGENTS.md`, code and tests were left untouched; only this findings
 page and the two index rows were added.
 
@@ -93,8 +94,8 @@ page and the two index rows were added.
 | `find . -iname '*recap*'` | only `docs/agent/team/RECAP_TEMPLATE.md` and `docs/agent/rules/RECAP.md` |
 | Text probes for poll marker, evening recap, start-page recheck, watcher list, chat/app watchers | no hits outside the template |
 | Code and doc reads | `scripts/verify-reflow-browser.ts`, `scripts/reflow-app-routes.ts`, `scripts/verify-reflow.ts`, `scripts/verify-fixtures.ts`, `scripts/verify-wake-cards.ts`, `scripts/lib/teamWake.ts`, `scripts/gates.json`, `docs/fixtures/edge-cases/README.md`, `src/domain/__tests__/importMessyFiles.test.ts`, `src/domain/__tests__/legacyV4FixtureRestore.test.ts`, `src/domain/__tests__/csvSelfExportRoundTrip.test.ts`, `src/components/dev/syncConflictHarness.ts`, `.github/workflows/security-audit.yml`, `START_AS_A_NEW_ASSISTANT.md`, `REMAINING_WORK.md`, `RECAP.md`, `MEMORY_JOGGER.md`, `CHANNEL.md`, `wake/README.md`, `wake/TEMPLATE.md`, `wire/INDEX.md`, `ask/INDEX.md`, `ask/bo.md` |
-| `npm run audit:docs -- --check` | PASS: 4,621 files scanned, 70 READMEs, 0 findings (on this branch with this page and index rows) |
-| `npm run verify:agent-doc-links` | PASS: 3,330 Markdown links across 491 files and 216 fragments resolve (on this branch with this page indexed) |
+| `npm run audit:docs -- --check` | PASS: 4,623 files scanned, 70 READMEs, 0 findings (on this branch with this page and index rows) |
+| `npm run verify:agent-doc-links` | PASS: 3,351 Markdown links across 493 files and 216 fragments resolve (on this branch with this page indexed) |
 | `git diff --check` | PASS |
 
 **Line-by-line coverage.**
@@ -126,6 +127,6 @@ page and the two index rows were added.
 | 78-83 | §8 one-line rows: wire poll, evening recap/start-page recheck, chat watchers, app watchers | break 5: no cursor/poll marker, no evening recap/start-page timer, no chat/app watcher record or count |
 | 85-89 | §9 Where I was cold | no reading schedule or recall test in tree; conditional "say so" applies; note |
 
-**Checks for this findings page.** `npm run audit:docs -- --check` PASS (4,621 files scanned, 70 READMEs, 0 findings), `npm run verify:agent-doc-links` PASS (3,330 links across 491 files, 216 fragments) and `git diff --check` PASS; `AGENTS.md`, the source page, code and tests are untouched.
+**Checks for this findings page.** `npm run audit:docs -- --check` PASS (4,623 files scanned, 70 READMEs, 0 findings), `npm run verify:agent-doc-links` PASS (3,351 links across 493 files, 216 fragments) and `git diff --check` PASS; `AGENTS.md`, the source page, code and tests are untouched.
 
 **Fix status.** Not a fix job; source page not edited. All 5 breaks are open for a follow-up order.
