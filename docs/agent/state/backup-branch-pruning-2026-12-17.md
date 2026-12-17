@@ -37,15 +37,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `.github/WORKFLOWS_GUIDE.md`, `docs/WORKFLOW_DEPLOYMENT.md` and the generated
   `src/app/adminWorkflows.ts` now say two backups are kept and older ones are pruned after a
   successful push.
-- **Next exact step.** Land this branch through the Merge Train if `origin/main` is green; if main
-  is red, leave the branch pushed and report that. Existing `AskKim/Pedigree` backups stay untouched
-  until Kim decides after the tag.
+- **Next exact step and status.** The branch is pushed to `origin/freebuff/360276f78ed48d84e3cca0f4`. On the final check at
+  2026-12-17 01:47 CST, `origin/main` was moving with its newest tips (`63c525c55`, `6c137a823`)
+  still pending or in progress in CI, so the branch was left pushed and not landed through the Merge
+  Train; land it when the newest `origin/main` tip is green. Existing `AskKim/Pedigree` backups stay
+  untouched until Kim decides after the tag.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
 **Branch.** `freebuff/360276f78ed48d84e3cca0f4`; feature commit `f636063a2` on base
 `origin/main` `33d4b5b29`, merged with fresh `origin/main` in `d17f46b8b`, `37ff24c56` and
-`9e0edcc99` (through `44627bae4`); the state-page and wire commit is `59048bc93`.
+`9e0edcc99` (through `44627bae4`); the state-page and wire commit is `59048bc93`; the branch is
+pushed to `origin/freebuff/360276f78ed48d84e3cca0f4` and this final state note rides its last commit.
 
 **Workflow mechanics.**
 
