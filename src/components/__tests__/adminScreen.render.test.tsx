@@ -36,6 +36,7 @@ describe('AdminScreen', () => {
     expect(screen.getByRole('button', { name: /Suggestion backlog/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Workflows/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Human attention/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Installer builds/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Run page/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Hide Module Helper/i })).toBeTruthy();
   });
@@ -69,6 +70,21 @@ describe('AdminScreen', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Workflows/i }));
     expect(props.onOpenWorkflows).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens the installer builds page in place and comes back', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{}', { status: 503 }))
+    );
+    renderAdmin();
+
+    fireEvent.click(screen.getByRole('button', { name: /Installer builds/i }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Installer builds' })).toBeTruthy();
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Back to Admin/i }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Admin' })).toBeTruthy();
+    vi.unstubAllGlobals();
   });
 
   it('opens the run page in place and comes back', () => {

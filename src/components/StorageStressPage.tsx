@@ -39,6 +39,7 @@ import {
   buildStorageStressGrowthDataset,
   classifyStorageStressFailure,
   countClearableRows,
+  countKeeperRowsBlockingStorageStress,
   countKeeperRowsInStressWorkspace,
   countStorageStressRows,
   describeStorageStressGrowthCap,
@@ -47,7 +48,10 @@ import {
   estimateStorageStressRunBytes,
   findStorageStressPreset,
   formatStorageStressBytes,
-  isStorageStressRowId,
+  isStorageStressAnimal,
+  isStorageStressBreeding,
+  isStorageStressPhoto,
+  isStorageStressSpeciesProfile,
   selectStorageStressIds,
   storageStressGrowthBatches,
   storageStressGrowthCapReason,
@@ -426,9 +430,9 @@ interface StressRows {
 
 function rowsFromDataset(dataset: StorageStressRowSet): StressRows {
   return {
-    animals: dataset.animals,
-    breedings: dataset.breedings,
-    photos: dataset.photos,
+    animals: dataset.animals.filter(isStorageStressAnimal),
+    breedings: dataset.breedings.filter(isStorageStressBreeding),
+    photos: dataset.photos.filter(isStorageStressPhoto),
   };
 }
 
@@ -436,9 +440,9 @@ function rowsFromDataset(dataset: StorageStressRowSet): StressRows {
 function rowsFromSnapshot(snapshot: WorkspaceSnapshot | null): StressRows {
   if (!snapshot) return { animals: [], breedings: [], photos: [] };
   return {
-    animals: snapshot.animals.filter((row) => isStorageStressRowId(row.id)),
-    breedings: snapshot.breedings.filter((row) => isStorageStressRowId(row.id)),
-    photos: (snapshot.animalPhotos ?? []).filter((row) => isStorageStressRowId(row.id)),
+    animals: snapshot.animals.filter(isStorageStressAnimal),
+    breedings: snapshot.breedings.filter(isStorageStressBreeding),
+    photos: (snapshot.animalPhotos ?? []).filter(isStorageStressPhoto),
   };
 }
 
@@ -465,10 +469,10 @@ function gatherStressProfileIds(
   edgeDatasets: readonly StorageStressRowSet[]
 ): string[] {
   const ids: string[] = (snapshot?.speciesProfiles ?? [])
-    .filter((row) => isStorageStressRowId(row.id))
+    .filter(isStorageStressSpeciesProfile)
     .map((row) => row.id);
   for (const dataset of [lastDataset, ...edgeDatasets]) {
-    if (!dataset) continue;
+    if (!dataset || !isStorageStressSpeciesProfile(dataset.speciesProfile)) continue;
     const id = dataset.speciesProfile.id;
     if (!ids.includes(id)) ids.push(id);
   }
@@ -570,6 +574,11 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
 
   const keeperRows = useMemo(
     () => countKeeperRowsInStressWorkspace(snapshot),
+    [snapshot]
+  );
+  /** Keeper rows in the stress species or using its reserved id shapes: every write is refused. */
+  const blockingKeeperRows = useMemo(
+    () => countKeeperRowsBlockingStorageStress(snapshot),
     [snapshot]
   );
 
@@ -679,7 +688,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       const dataset = buildStorageStressDataset(presetId);
       if (!dataset) return;
 
-      const keeper = countKeeperRowsInStressWorkspace(snapshot);
+      const keeper = countKeeperRowsBlockingStorageStress(snapshot);
       if (keeper > 0) {
         setRefusal({ count: keeper });
         setFailure(null);
@@ -829,7 +838,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
     if (busy) return;
     setPendingPress(null);
 
-    const keeper = countKeeperRowsInStressWorkspace(snapshot);
+    const keeper = countKeeperRowsBlockingStorageStress(snapshot);
     if (keeper > 0) {
       setRefusal({ count: keeper });
       setFailure(null);
@@ -1076,7 +1085,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       : (edgeDatasetsRef.current[0]?.speciesProfile ?? null);
     const profile =
       generatedProfile ??
-      snapshot.speciesProfiles.find((row) => row.name === STRESS_SPECIES) ??
+      snapshot.speciesProfiles.find((row) => isStorageStressSpeciesProfile(row)) ??
       null;
     const exportSnapshot: WorkspaceSnapshot = {
       ...snapshot,
@@ -1170,24 +1179,25 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         </h2>
         <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
           Its own species, created for this purpose. Every row it writes has the id prefix{' '}
-          <code className="font-mono">stress-</code> and the tag{' '}
+          <code className="font-mono">stress-</code>, a generated id shape for its table and the tag{' '}
           <code className="font-mono">storage-stress-generated</code>, so Clear removes exactly these
           rows and nothing else. Keeper rows found there:{' '}
           <strong className="text-[var(--workspace-ink)]">{keeperRows}</strong>. Rows Clear will
           remove now:{' '}
           <strong className="text-[var(--workspace-ink)]">{markedCount}</strong>.
         </p>
-        {keeperRows > 0 ? (
+        {blockingKeeperRows > 0 ? (
           <p className="rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] p-3 text-[11px] leading-relaxed text-[var(--workspace-ink)]">
-            <strong>Refused:</strong> the {STRESS_SPECIES} species holds {keeperRows} row
-            {keeperRows === 1 ? '' : 's'} this tool did not make. This tool never writes into a
-            workspace that holds the keeper&apos;s records. Move those rows, then run again.
+            <strong>Refused:</strong> {blockingKeeperRows} keeper row
+            {blockingKeeperRows === 1 ? '' : 's'} block this tool: inside {STRESS_SPECIES} or using
+            an id shape it reserves. This tool never overwrites or removes a keeper row. Move those
+            rows or change their ids, then run again.
           </p>
         ) : null}
         {refusal ? (
           <p className="rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] p-3 text-[11px] leading-relaxed text-[var(--workspace-ink)]">
             Refused before writing: {refusal.count} keeper row
-            {refusal.count === 1 ? '' : 's'} in {STRESS_SPECIES}. Nothing was written.
+            {refusal.count === 1 ? '' : 's'} block the tool. Nothing was written.
           </p>
         ) : null}
         {spaceRefusal ? (
@@ -1232,7 +1242,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
               <button
                 key={preset.id}
                 type="button"
-                disabled={busy || keeperRows > 0}
+                disabled={busy || blockingKeeperRows > 0}
                 onClick={() => {
                   if (isDetonate) {
                     setPendingPress('detonate');
@@ -1291,7 +1301,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            disabled={busy || keeperRows > 0}
+            disabled={busy || blockingKeeperRows > 0}
             onClick={() => setPendingPress('edge')}
             className={`${BUTTON_CLASS} disabled:opacity-50`}
           >
@@ -1350,8 +1360,10 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
           Remove the set
         </h2>
         <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-          Clear deletes every row with the <code className="font-mono">stress-</code> prefix, the
-          photos they hold, the app&apos;s duplicate copy and the scratch files. Rows now marked:{' '}
+          Clear deletes only rows this tool made in {STRESS_SPECIES}: the generated{' '}
+          <code className="font-mono">stress-</code> ids carrying the{' '}
+          <code className="font-mono">storage-stress-generated</code> tag, the photos they hold, the
+          app&apos;s duplicate copy and the scratch files. Rows now marked:{' '}
           <strong className="text-[var(--workspace-ink)]">{markedCount.toLocaleString('en-US')}</strong>.
           Your own records are never touched.
         </p>
@@ -1545,8 +1557,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             {formatDuration(clearedReport.elapsedMs)}. Whole-site browser storage estimate:{' '}
             {describeEstimateChange(clearedReport.estimateChangeBytes)}. It is the whole browser&apos;s
             footprint, not the space the rows returned: deleting rows leaves the SQLite file its size
-            until later writes reuse the freed pages. Only rows with the{' '}
-            <code className="font-mono">stress-</code> prefix were touched.
+            until later writes reuse the freed pages. Only rows this tool made were touched.
           </p>
         </section>
       ) : null}

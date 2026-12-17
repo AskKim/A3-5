@@ -37,6 +37,7 @@ import PROJECT_RULES_MARKDOWN from '../app/adminDocs/PROJECT_RULES.md?raw';
 import { ADMIN_PLAN_RUN_SUMMARY } from '../app/adminPlanRunSummary';
 import { HUMAN_REGISTER_OPEN_ITEMS } from '../domain/humanAttentionRegister';
 import { HumanAttentionRegisterPage } from './HumanAttentionRegisterPage';
+import { AdminInstallerBuildsPage } from './AdminInstallerBuildsPage';
 import { RunPage } from './RunPage';
 import { MarkdownLite } from './MarkdownLite';
 import { DialogShell } from './DialogShell';
@@ -124,7 +125,12 @@ export function AdminScreen({
   const [showLostAndFound, setShowLostAndFound] = useState(false);
   const [showStorageStress, setShowStorageStress] = useState(false);
   const [showRunPage, setShowRunPage] = useState(false);
+  const [showInstallerBuilds, setShowInstallerBuilds] = useState(false);
   const openDocContent = OPERATOR_DOCS.find((doc) => doc.id === openDoc) ?? null;
+
+  if (showInstallerBuilds) {
+    return <AdminInstallerBuildsPage onBackToAdmin={() => setShowInstallerBuilds(false)} />;
+  }
 
   if (showRunPage) {
     return <RunPage onBackToAdmin={() => setShowRunPage(false)} />;
@@ -391,6 +397,23 @@ export function AdminScreen({
             <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
               Write a named amount of fake herd data into its own species, then clear it again, to see
               where this device breaks.
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowInstallerBuilds(true)}
+            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
+          >
+            <div className="flex items-center gap-2">
+              <FileCode2 className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
+                Installer builds
+              </span>
+            </div>
+            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+              The newest Android APK and Windows installer builds on main, with GitHub links and a
+              plain fresh or stale check.
             </p>
           </button>
 

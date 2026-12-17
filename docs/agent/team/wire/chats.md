@@ -28,6 +28,19 @@ marker, newest first.
 - Ref: Row id decision-offline-switch-stops-updates; asks whether Manual App Offline Mode stops the app updating and reloading on a new build or its on-screen promise says that an update can still arrive; defects OFFLINE-BUILD-UPDATE-ON-1 and OFFLINE-STALE-FRESH-RELOAD-ON-1 recorded, no code changed
 - Do not repeat: No application code, copy, gate, rule, prompt, scorecard, deploy file, budget, ceiling, verify:* threshold, AskKim/Pedigree, export/, import/, upload/ or old/ touched; no other register row edited
 - Chat: offline-switch-decision-row-2026-12-17
+### 2026-12-17 10:55 CST — chats (chat: freebuff/24db9b3ea414a71948ef85)
+
+- Did: Built Admin -> Installer builds: the newest successful Android APK and Windows installer runs on main from the public GitHub API for AskKim/A3-5, with plain Fresh/Stale reasons (main moved, artifact expired or missing), a newer in-progress line, exact run Artifacts and workflow links, 31 focused tests, and a 390/1280 browser look; verify:gates, build, chunks, hidden-omission and bundle-budget PASS.
+- Ref: Branch freebuff/24db9b3ea414a71948ef85: src/app/installerBuilds.ts, src/components/AdminInstallerBuildsPage.tsx, AdminScreen card, tests, and docs/agent/state/admin-installer-builds-2026-12-17.md.
+- Do not repeat: No token is stored and no workflow, budget, ceiling or live repo was touched; artifact downloads still need a GitHub sign-in, so the page links to the run's Artifacts section and the workflow page.
+- Chat: freebuff/24db9b3ea414a71948ef85
+
+### 2026-12-17 10:43 CST — chats (chat: cb93c1e)
+
+- Did: F5 of workorder-test-signals-and-fixtures on branch wo/f5-breeding-save-port-signal from fresh origin/main d43af35ef: BreedingScreen keeps no store and writes no pairing or litter row; useBreedingBindings awaits the onLogBreeding(params) port call for a pairing and the onUpdateOutcome(record, patch) port call for a litter outcome or weaned-kit add, both returning Promise<boolean> that drives the cleared form, notice, dialog close and kit notice; the eight text/late-read save tests in breedingScreen.deep.render.test.tsx now wait on each port's recorded call and its settled promise before reading that text (test commit b444db925); removing the onLogBreeding and onUpdateOutcome port calls failed 14 tests at that port wait, restored passed 43 of 43 with no timeout raised.
+- Ref: Row F5 marked [DONE] and rewritten to the real signal; claim cb93c1e released; branch wo/f5-breeding-save-port-signal lands through the Merge Train.
+- Do not repeat: No pairing or litter record write or store exists on this screen; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: cb93c1e
 
 ### 2026-12-17 10:29 CST — chats (chat: idle-job-44-build-update-2026-12-17)
 
@@ -35,6 +48,7 @@ marker, newest first.
 - Ref: Done condition NOT met on the reload path and both observations written in docs/agent/findings/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md; IDLE_WORK job 44 updated; defects OFFLINE-BUILD-UPDATE-ON-1 and OFFLINE-STALE-FRESH-RELOAD-ON-1 recorded with screen words and keeper reachability; docs only, no fix.
 - Do not repeat: Fix not made: the owner must decide whether to gate service-worker navigation, SW registration/self-update and the stale-shell fresh reload on Manual Offline Mode or amend the switch promise (its note lists page opens and SW self-update as exceptions); job 44's earlier focus/manual-check proof stands; no app code, gates, ceilings, budget, prompt, scorecard, deploy file or protected folder changed; jobs 45-47 already done on main; job 48 remains open.
 - Chat: idle-job-44-build-update-2026-12-17
+
 ### 2026-12-17 10:27 CST — chats (chat: freebuff/84f7967f2994b4780bb02551)
 
 - Did: Checked OFFLINE-NET-4 from job 45: GET https://github.com/AskKim/Pedigree/releases is only the Settings -> About button click (src/components/AboutModal.tsx: RELEASES_URL line 33, handleOpenReleases lines 56-60, onClick line 242; bridge openExternalUrl or window.open), no fetch targets the releases page or GitHub API, the About dialog made 0 requests on open, and outside links are named in the switch notice at src/components/development/RuntimeSyncWorkspace.tsx line 188; recorded not a fault with no behaviour change
