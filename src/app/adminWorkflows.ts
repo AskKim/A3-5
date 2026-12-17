@@ -88,7 +88,7 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     file: '.github/workflows/build-windows-installer.yml',
     name: 'Build Windows Installer',
     group: 'Repository ops & promotion',
-    humans: 'Manual build of the Windows installer (NSIS .exe, .msi and a portable zip). It uploads the three targets as workflow artifacts and never publishes a release.',
+    humans: 'Manual build of the Windows installer (NSIS .exe, .msi and a portable zip). It runs the repository checks first, then uploads the three targets as workflow artifacts and never publishes a release. The installer is UNSIGNED, so Windows SmartScreen warns at install time ("Windows protected your PC" / Unknown publisher): choose More info, then Run anyway. That warning is expected until a code-signing certificate and a signing step exist.',
   },
   {
     file: '.github/workflows/cleanup-failed-branches.yml',
