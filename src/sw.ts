@@ -382,6 +382,11 @@ self.addEventListener('message', (event) => {
   const reply = (
     event as unknown as { ports?: Array<{ postMessage(message: unknown): void }> }
   ).ports?.[0];
+  // Offline, the precache is the only app copy the device can open: keep it and tell the page.
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    reply?.postMessage({ type: FRESH_PRECACHE_DONE, cleared: 0, offline: true });
+    return;
+  }
   void (async () => {
     let cleared = 0;
     try {
