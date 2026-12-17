@@ -175,9 +175,9 @@ function renderHerd(
   );
   const spies = {
     onSelectAnimal: vi.fn(),
-    onSaveAnimal: vi.fn(),
-    onArchiveAnimals: vi.fn(),
-    onDeleteAnimalsBatch: vi.fn(),
+    onSaveAnimal: vi.fn(async () => null),
+    onArchiveAnimals: vi.fn(async () => undefined),
+    onDeleteAnimalsBatch: vi.fn(async () => true),
     onCompareGrowthForAnimals: vi.fn(),
     onDeleteCareLog: vi.fn(),
     onAddCareLog: vi.fn(async () => true),
@@ -215,6 +215,25 @@ function rowNames(): string[] {
     .getAllByRole('button')
     .filter((element) => element.classList.contains('text-left') && element.classList.contains('flex-1'))
     .map((element) => element.querySelector('span.font-medium')?.textContent?.trim() ?? '');
+}
+
+/**
+ * Wait for a store write spy to record its call, then settle the promise that call returned.
+ * The screen reads only the snapshot prop, so the store methods recorded here are the write
+ * signal the rendered text after them depends on.
+ */
+async function waitForWrite<T>(
+  spy: { mock: { calls: unknown[][]; results: Array<{ value?: unknown }> } },
+  callIndex = 0
+): Promise<T> {
+  await waitFor(() => expect(spy.mock.calls.length).toBeGreaterThan(callIndex));
+  const answer = spy.mock.results[callIndex]?.value;
+  expect(answer).toBeInstanceOf(Promise);
+  let settled!: T;
+  await act(async () => {
+    settled = await (answer as Promise<T>);
+  });
+  return settled;
 }
 
 afterEach(() => {
@@ -535,8 +554,8 @@ describe('HerdScreen registry list', () => {
     expect(initial.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('selects all shown rows and completes a two-step batch delete', () => {
-    renderHerd();
+  it('selects all shown rows and completes a two-step batch delete', async () => {
+    const harness = renderHerd();
 
     fireEvent.click(screen.getByLabelText(/Select All Shown \(2\)/));
     expect(screen.getByText('2 Rabbits selected')).toBeTruthy();
@@ -550,6 +569,8 @@ describe('HerdScreen registry list', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete Selected' }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm Delete (2)' }));
+    await waitForWrite<boolean>(harness.onDeleteAnimalsBatch);
+    expect(harness.onDeleteAnimalsBatch).toHaveBeenCalledWith(['a-doe', 'a-buck']);
 
     expect(screen.queryByText('2 Rabbits selected')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Confirm Delete (2)' })).toBeNull();
@@ -573,8 +594,8 @@ describe('HerdScreen registry list', () => {
     expect(screen.queryByRole('button', { name: 'Growth Chart' })).toBeNull();
   });
 
-  it('archives, restores, compares and clears a single checked animal', () => {
-    renderHerd();
+  it('archives, restores, compares and clears a single checked animal', async () => {
+    const harness = renderHerd();
     const selectCedar = () => screen.getByRole('checkbox', { name: 'Select Cedar' });
 
     fireEvent.click(selectCedar());
@@ -582,10 +603,14 @@ describe('HerdScreen registry list', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Compare Rate of Gain (1)' }));
 
     fireEvent.click(screen.getByRole('button', { name: /Move to Archived/ }));
+    await waitForWrite<undefined>(harness.onArchiveAnimals, 0);
+    expect(harness.onArchiveAnimals).toHaveBeenCalledWith(['a-buck'], true);
     expect(screen.queryByText('1 Rabbit selected')).toBeNull();
 
     fireEvent.click(selectCedar());
     fireEvent.click(screen.getByRole('button', { name: /Restore to Active/ }));
+    await waitForWrite<undefined>(harness.onArchiveAnimals, 1);
+    expect(harness.onArchiveAnimals).toHaveBeenCalledWith(['a-buck'], false);
     expect(screen.queryByText('1 Rabbit selected')).toBeNull();
 
     fireEvent.click(selectCedar());
@@ -645,7 +670,8 @@ describe('HerdScreen animal page care log', () => {
     expect(showLeg.className).toMatch(/min-h-\[44px\]/);
     fireEvent.click(showLeg);
 
-    await waitFor(() => expect(harness.onAddCareLog).toHaveBeenCalledTimes(1));
+    const saved = await waitForWrite<boolean>(harness.onAddCareLog);
+    expect(saved).toBe(true);
     expect(harness.onAddCareLog).toHaveBeenCalledWith(
       expect.objectContaining({
         species: 'Rabbit',
@@ -656,7 +682,7 @@ describe('HerdScreen animal page care log', () => {
         showLegEarned: true,
       })
     );
-    const message = await screen.findByText(/Show leg recorded\. Willow now has 2 legs\./);
+    const message = screen.getByText(/Show leg recorded\. Willow now has 2 legs\./);
     expect(message.closest('[role="status"]')).toBeTruthy();
   });
 
@@ -683,8 +709,9 @@ describe('HerdScreen animal page care log', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Earned Official Show Leg/ }));
 
-    await waitFor(() => expect(harness.onAddCareLog).toHaveBeenCalledTimes(1));
-    const message = await screen.findByText(/Storage refused the save\. The leg was not added\./);
+    const saved = await waitForWrite<boolean>(harness.onAddCareLog);
+    expect(saved).toBe(false);
+    const message = screen.getByText(/Storage refused the save\. The leg was not added\./);
     expect(message.closest('[role="alert"]')).toBeTruthy();
     expect(screen.getByText('1 leg now')).toBeTruthy();
   });
@@ -744,7 +771,8 @@ describe('HerdScreen animal page care log', () => {
     fireEvent.change(screen.getByLabelText('Optional notes'), { target: { value: 'steady' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
 
-    await waitFor(() => expect(harness.onAddCareLog).toHaveBeenCalledTimes(1));
+    const saved = await waitForWrite<boolean>(harness.onAddCareLog);
+    expect(saved).toBe(true);
     const unit = resolveSpeciesWeightUnit(harness.speciesProfile, harness.settings);
     expect(harness.onAddCareLog).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -759,7 +787,7 @@ describe('HerdScreen animal page care log', () => {
         ultrasoundResult: '',
       })
     );
-    await waitFor(() => expect(screen.queryByLabelText('Entry date')).toBeNull());
+    expect(screen.queryByLabelText('Entry date')).toBeNull();
   });
 
   it('keeps the health/vet form open when the entry is refused', async () => {
@@ -781,7 +809,8 @@ describe('HerdScreen animal page care log', () => {
     expect(screen.getByText(/Withdrawal clears:/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
 
-    await waitFor(() => expect(harness.onAddCareLog).toHaveBeenCalledTimes(1));
+    const saved = await waitForWrite<boolean>(harness.onAddCareLog);
+    expect(saved).toBe(false);
     expect(harness.onAddCareLog).toHaveBeenCalledWith(
       expect.objectContaining({
         type: 'Health / Vet',
@@ -950,19 +979,19 @@ describe('HerdScreen animal page care log', () => {
   it('restores an archived animal and resolves a needs-attention flag', async () => {
     const archived = renderHerd({ selectedAnimalId: 'a-arch' });
     fireEvent.click(screen.getByRole('button', { name: /Restore to Active Herd/ }));
-    await waitFor(() => expect(archived.onArchiveAnimals).toHaveBeenCalledWith(['a-arch'], false));
+    await waitForWrite<undefined>(archived.onArchiveAnimals);
+    expect(archived.onArchiveAnimals).toHaveBeenCalledWith(['a-arch'], false);
     cleanup();
 
     const attention = renderHerd({ selectedAnimalId: 'a-buck' });
     expect(screen.getByText(/marked Needs Attention/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Mark Attention Resolved/ }));
-    await waitFor(() =>
-      // The editor's `undefined` second argument is the adapter's, moved verbatim from `App.tsx`.
-      expect(attention.onSaveAnimal).toHaveBeenCalledWith(
-        expect.objectContaining({ id: 'a-buck', needsAttention: false }),
-        undefined,
-        undefined
-      )
+    await waitForWrite<string | null>(attention.onSaveAnimal);
+    // The editor's `undefined` second argument is the adapter's, moved verbatim from `App.tsx`.
+    expect(attention.onSaveAnimal).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'a-buck', needsAttention: false }),
+      undefined,
+      undefined
     );
   });
 });
@@ -1048,15 +1077,14 @@ describe('HerdScreen sample data', () => {
     fireEvent.click(
       screen.getByRole('button', { name: /Remove 1 sample record, then add/ })
     );
-    await waitFor(() =>
-      expect(view.onDeleteSpeciesTestingData).toHaveBeenCalledWith('Rabbit')
-    );
+    await waitForWrite<undefined>(view.onDeleteSpeciesTestingData);
+    expect(view.onDeleteSpeciesTestingData).toHaveBeenCalledWith('Rabbit');
     expect(
       screen.queryByRole('dialog', { name: /Sample rabbit data is still here/ })
     ).toBeNull();
-    // finishSampleAsk opens the lazy AnimalEditorModal right after removing sample rows;
+    // finishSampleAsk opens the lazy AnimalEditorModal after removing sample rows;
     // wait for it to finish mounting so its dynamic import never aborts during teardown.
-    await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy(), { timeout: 5_000 });
+    expect(await screen.findByRole('dialog')).toBeTruthy();
   });
 
   it('closes the sample question on Escape and returns focus to Add Rabbit', async () => {
@@ -1105,7 +1133,8 @@ describe('HerdScreen sample data', () => {
       releaseDelete();
       await deleteGate;
     });
-    await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy(), { timeout: 5_000 });
+    await waitForWrite<undefined>(view.onDeleteSpeciesTestingData);
+    expect(await screen.findByRole('dialog')).toBeTruthy();
   });
 });
 
