@@ -17,6 +17,19 @@ history and live command probes. The source page was not edited; no code or copy
 
 **Result: 3 breaks.**
 
+**Fix status (2026-12-17, commit `7825a5997`).** All 3 breaks are fixed in
+[`PEDIGREE_FROM_BACKUP.md`](../rules/PEDIGREE_FROM_BACKUP.md) in `7825a5997` after re-checking
+all three facts on fresh `origin/main` `706c43ee9`; none was moot, and the source page is the only
+file changed by the fix. The read below is kept as written.
+
+- **Lines 20-21 — fixed in `7825a5997`:** the backup path now names **Import / Export Hub** →
+  **Timestamped Full Backup (.JSON)**.
+- **Lines 28-30 — fixed in `7825a5997`:** the page now says the script picks the animal with the
+  most recorded ancestors in the four generations and says which one it picked.
+- **Lines 37-38 — fixed in `7825a5997`:** the page now says an animal argument that matches no id,
+  name or name fragment exits 1 with a plain sentence, and that a partial name picks the first
+  animal whose name contains it.
+
 | Lines | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
 | 20-21 | To make a backup in the app: "**Hub** → the full backup as `.JSON`". | No screen or control in the app is labelled just `Hub`; an exact-label search finds none. The screen is `Import / Export Hub` in the menu (`src/App.tsx:499`), route label (`src/components/routes/importExport.tsx:25`) and page heading (`src/components/hub/HubHeader.tsx:119`). The full JSON control reads `Timestamped Full Backup (.JSON)` (`src/components/hub/HubBackupPanel.tsx:349`, repeated at `:540` and `src/components/AboutModal.tsx:160`); the other JSON buttons are `Database Only (.JSON, Skip Photos)` (`:365`, `:512`) and `Full .JSON Backup (With Photos)` (`:523`, in the heavy-export alert). | Say **Import / Export Hub** → **Timestamped Full Backup (.JSON)**. |

@@ -13,8 +13,8 @@ read in one pass; no part was skipped. The page has a standing routine (Part 1, 
 `ARCHITECTURE_PASS_TEMPLATE.md`) and a dated pass 1 record (Part 2, from `ARCHITECTURE_PASS_1.md`,
 measured on 2026-12-12). Each path, file name, command, gate, count, state, row, quote and pointer
 was checked against the current tree. The archived source pages in `AskKim/buffy` were fetched from
-GitHub raw to check the "kept verbatim" claim. The source page was not edited; docs only. No code or
-copy changed.
+GitHub raw to check the "kept verbatim" claim. The source page was not edited during the read; docs
+only. No code or copy changed. The later fix status is recorded below.
 
 **Result: 21 breaks.**
 
@@ -41,6 +41,41 @@ copy changed.
 | 403-404 | Component-rules list: `HerdScreen.tsx:261` is a local `isSampleAnimal` wrapper; `herdSelectors.ts:199` re-applies `isSampleTestingId` for the "Sample" filter. | `HerdScreen.tsx:248` still has the local `isSampleAnimal` wrapper. `herdSelectors.ts:199` no longer holds the filter; line 301 is `if (filterKey === 'Sample' && !isSampleRecordAnimal(a)) return false;`, which calls the domain helper `isSampleRecordAnimal` (`helpers.ts:1151`), not `isSampleTestingId`. | Update to `HerdScreen.tsx:248`; change the herdSelectors entry to `herdSelectors.ts:301` and `isSampleRecordAnimal` (or mark as 2026-12-12). |
 | 432-437 | Plugin blockers list: `moduleHiderIds.ts:77`, `:122`, `:170`, `:362`; `scripts/reflow-app-routes.ts:74`; "`isAppRouteEnabled(...)` in 50 files"; `importers/registry.ts:23`; and "`thermalCageCard.ts:230` and `facilityBoard.ts:401` filter `snapshot.tasks` directly instead of asking the scheduler". | Current refs/counts: `moduleHiderIds.ts:82,140,214,510`; `reflow-app-routes.ts` screen list is `APP_ROUTE_PLANS:110` (line 74 is a comment); `isAppRouteEnabled(...)` is in 62 files; `importers/registry.ts:22`. `thermalCageCard.ts:198` filters `snapshot.tasks` by species, then line 231 calls `countOpenTasks(scopedTasks)`; `facilityBoard.ts:401` now calls `selectOpenTasks(params.tasks, { speciesName: params.speciesName })`. No direct `!completed` filter remains. `moduleCrosstalk.ts:45` and the render-test assertion (`moduleReferenceScreen.render.test.tsx`) still match, as does the four-departure `verify:module-hidability` rule (`scripts/verify-module-hidability.ts:8`). | Update refs/counts and the direct-read bullet: "`thermalCageCard.ts:198` filters `snapshot.tasks` by species before `countOpenTasks` (:231); `facilityBoard.ts:401` calls `selectOpenTasks`; no direct open-chore filter remains." |
 | 456 | Next round line 5: "`isValidYmdIso` is still written twice (`src/domain/scheduler.ts:104`, `src/domain/breedingCalendar.ts:28`)". | It is still written twice, but the two definitions are `src/domain/breedingCalendar.ts:28` and `src/domain/models/helpers.ts:1541`; `scheduler.ts:104` is blank and `scheduler.ts:25-27` imports and re-exports `isValidYmdIso` from `./models`. | "`isValidYmdIso` is still written twice (`src/domain/models/helpers.ts:1541`, `src/domain/breedingCalendar.ts:28`) — small, not fixed here." |
+
+### Fix status (2026-12-17)
+
+All 21 breaks are fixed in `docs/agent/rules/ARCHITECTURE_PASS.md` in commit
+`4ab498693a82b482aa659a0e63db71c0f52fe464` (docs only; no app code, copy, archive pages or other
+rules pages changed). Each break was re-checked on fresh `origin/main`
+`bc2431cbda31f6a0dc1a61e3831c353e0eb471cc` before the edit. Fresh re-check values: `src/app` 64
+files / 7,381 lines and `src/native` 5 files / 2,506 lines outside `__tests__/` (the read recorded
+7,378 and 1,455); the page now uses the fresh values. The shared open-task rule range is
+`helpers.ts:1571-1597` (includes the closing brace). Fixed-block screen readings and browser checks
+were not rerun; the page keeps them as the 2026-12-12 record and does not claim they were rerun.
+
+| Break | Lines | Status | Fix commit | What changed |
+| --- | --- | --- | --- | --- |
+| 1 | 33-35 | fixed | `4ab498693` | States that Part 2 matches the raw page after heading demotion and Part 1 rewrote link destinations. |
+| 2 | 74-76, 111-113, 145, 147 | fixed | `4ab498693` | Inline paths and page names corrected to the real files. |
+| 3 | 88 | fixed | `4ab498693` | Composition root now names `workspaceRoutes.ts` and `routes/index.tsx` for the route table. |
+| 4 | 185-188 | fixed | `4ab498693` | Size context updated to fresh outside-tests counts, including app 64/7,381 and native 5/2,506. |
+| 5 | 190-191 | fixed | `4ab498693` | Names `SWEEP_RULED_OUT_AND_PHASES.md`, IMP-588/591 and decisions line 83. |
+| 6 | 201, 394, 399, 405 | fixed | `4ab498693` | Hook path/line updated; seam row says No with shared rule; two open-chore component entries removed; Finding 1 SpeciesDashboard bullet updated to line 430. |
+| 7 | 236-243, 252-268 | fixed | `4ab498693` | Weight-unit line references re-anchored to current helpers, OCR, growth, report and archive lines. |
+| 8 | 277-285 | fixed | `4ab498693` | Route count 29; moduleHiderIds lines 82/140/510; `APP_ROUTE_PLANS:110`. |
+| 9 | 294-300, 411-425 | fixed | `4ab498693` | `types.ts:22`, `pwaUpdateManager.ts:131`, clock-skew lines 657/662/669, breederShowcase 700-708. |
+| 10 | 308-315 | fixed | `4ab498693` | SpeciesEditor 146/149/152, `sampleData.ts:118`, ImportReview 207/228/249, component list updated. |
+| 11 | 324-329 | fixed | `4ab498693` | Counts 62 and 45; moduleHiderIds lines 140/214/510. |
+| 12 | 338-341 | fixed | `4ab498693` | `csvExport.ts:64-67`, `showDocuments.ts:114` and `:164`. |
+| 13 | 348-352 | fixed | `4ab498693` | `helpers.ts:195`, `calendarImportSample.ts:85`; test-copy sentence replaced with canonical-helper import. |
+| 14 | 358-365 | fixed | `4ab498693` | Four moved COI lines updated; component list `HerdListCard.tsx:393`. |
+| 15 | 372-383 | fixed | `4ab498693` | 1,604-line file, `SPECIES_SEED_SPECS:118`, helpers 1140/1191, onboarding 78,81,222. |
+| 16 | 390-391 | fixed | `4ab498693` | Storage 49 files / 39 hooks; domain 177 files; `types.ts:22`; seven domain tests listed. |
+| 17 | 392-393 | fixed | `4ab498693` | `PLATFORM_IMPORTERS:22`; reminders and viewport added; PDF 56 lines / 8 files; two component tests named. |
+| 18 | 395 | fixed | `4ab498693` | Components 308, hooks 71, workspaceStore 66. |
+| 19 | 403-404 | fixed | `4ab498693` | `HerdScreen.tsx:248`; `herdSelectors.ts:301` calls `isSampleRecordAnimal`. |
+| 20 | 432-437 | fixed | `4ab498693` | Module/registry/count refs updated; direct-read bullet now names species filter and shared helpers. |
+| 21 | 456 | fixed | `4ab498693` | `isValidYmdIso` definitions at `helpers.ts:1541` and `breedingCalendar.ts:28`. |
 
 ### What matched
 
@@ -109,7 +144,8 @@ copy changed.
 **Basis.** Fresh `origin/main` `0655612907d67de96fc52a60d61fd828cc0685e1` (`06556129`), fetched
 on 2026-12-17 at 10:21 CST. `docs/agent/rules/ARCHITECTURE_PASS.md` is 456 lines / 4,543 words,
 last changed in `a2fe26cb8` on 2026-12-17 10:15:02 UTC (docs-move batch 3). Read-only on the
-source page; docs only; no code, copy, gate or test changed.
+source page during the read; docs only; no code, copy, gate or test changed. The later fix is commit
+`4ab498693a82b482aa659a0e63db71c0f52fe464` (see Fix status in Part 1).
 
 **Commands and probes.**
 
