@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 16:56 CST — chats (chat: freebuff/36f100f86fd17fba10f08511)
+
+- Did: F20 of workorder-test-signals-and-fixtures on branch freebuff/36f100f86fd17fba10f08511 from fresh origin/main dd3be80d4: SchedulerGantt keeps no store and owns no row, its task-date save is the onRescheduleTask port call whose promise drives rescheduleBusyId; the inspector nudge test now holds deferred onRescheduleTask answers, waits on each recorded call and its settled promise, asserts the nudge button is disabled while pending and enabled after each settle, and keeps every call-argument and screen assertion; the sibling priority text wait follows a no-op drag with no write and the LAN waits read the copy, controller and reconcile ports; removing the onRescheduleTask call in handleNudgeTaskDays failed the changed test at its port wait with AssertionError expected vi.fn() to be called with arguments, Number of calls: 0, in 1055 ms, not a timeout; restored passed 11 of 11 in 932 ms with the default 1 s timeout and no timeout raised (test commit e5f292b91).
+- Ref: Row F20 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f20-scheduler-gantt-save-port-signal-2026-12-17.md with README rows; claim c36f100 released; branch lands through the Merge Train.
+- Do not repeat: No store or row write exists on SchedulerGantt; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: freebuff/36f100f86fd17fba10f08511
+
 ### 2026-12-17 16:11 CST — chats (chat: freebuff/5e9992bdff622fe9f28e47f1)
 
 - Did: F15 of workorder-test-signals-and-fixtures on branch freebuff/5e9992bdff622fe9f28e47f1 from fresh origin/main c27d0c257: FeedLedgerScreen keeps no store and owns no row, so useFeedLedgerBindings writes through parent ports; the tag-photo OCR save test now waits on the onSaveFeedBatch port call and its settled deferred promise before reading the closed dialog, and the purge test waits on the onRunBiosecurityPurge port call and settled promise before reading Purging... and the restored button, keeping every screen assertion (test commit 635e2c8a1); the other save tests already watched onSaveFeedBatch or onLogFeedAllocation and the OCR reader and lightbox waits follow read ports; removing the port calls failed both changed tests at their port waits with assertion errors, restored passed 16 of 16 in 2412 ms with the default 1 s timeout and none raised.
