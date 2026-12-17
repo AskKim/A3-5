@@ -8,12 +8,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 - **Chat and plan.** One job on branch `freebuff/aaa2bb257e276733df65b7c7`, based on fresh
-  `origin/main` `e627ac7c9`. Queue attempts were quarantined as `failed-1797511519218-c0de5cb` and
-  `failed-1797512197736-d4d033e` on `docs/agent/team/wire/bo.md` and `docs/agent/team/wire/INDEX.md`
-  conflicts because other chats landed wire entries while the queue waited. Both times the newest
-  `origin/main` was merged (last `5c5a9a357`), both wire sides were kept by re-appending the `bo`
-  entry on the merged tree and rebuilding the index, and the README and workflow-catalog rows from
-  both sides were kept. No plan file or claim owns this job.
+  `origin/main` `e627ac7c9`. Queue attempts were quarantined as `failed-1797511519218-c0de5cb`,
+  `failed-1797512197736-d4d033e` and `failed-1797512874449-ef9bc41` on
+  `docs/agent/team/wire/bo.md` and `docs/agent/team/wire/INDEX.md` conflicts because other chats
+  landed wire entries while the queue waited. Each time the newest `origin/main` was merged (last
+  `4d608ddad`), both wire sides were kept by re-appending the `bo` entry on the merged tree and
+  rebuilding the index, and the README and workflow-catalog rows from both sides were kept. No
+  plan file or claim owns this job.
 - **What changed.** Added `.github/workflows/report-failed-branches.yml` (`Failed Branch Unmerged
   Report`), `scripts/report-failed-branches.ts` and
   `src/domain/__tests__/reportFailedBranches.test.ts`. The job runs daily at 08:47 UTC (`47 8 * * *
@@ -50,12 +51,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 2 — FOR AI / DEVELOPERS
 
 **Branch.** `freebuff/aaa2bb257e276733df65b7c7` from fresh `origin/main` `e627ac7c9`; the newest
-`origin/main` `5c5a9a357` (with the parallel `weekly-doc-sweep.yml` and `doc-index-check.yml`
+`origin/main` `4d608ddad` (with the parallel `weekly-doc-sweep.yml` and `doc-index-check.yml`
 workflows and their rows) is merged before the next queue attempt. Queue attempts were quarantined
-as `failed-1797511519218-c0de5cb` and `failed-1797512197736-d4d033e` on
-`docs/agent/team/wire/bo.md` and `docs/agent/team/wire/INDEX.md` conflicts; both sides were kept
-through `npm run wire:append` and `npm run wire:index`, and the workflow catalog and knowledge base
-were regenerated on the merged tree.
+as `failed-1797511519218-c0de5cb`, `failed-1797512197736-d4d033e` and
+`failed-1797512874449-ef9bc41` on `docs/agent/team/wire/bo.md` and
+`docs/agent/team/wire/INDEX.md` conflicts; both sides were kept through `npm run wire:append` and
+`npm run wire:index`, and the workflow catalog and knowledge base were regenerated on the merged
+tree.
 
 **Done.**
 

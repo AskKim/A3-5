@@ -15,7 +15,7 @@ The engine is meant to be reused by someone else. That only works if its shapes 
 
 ## The groupings
 
-Ten kinds of thing keep turning up in record-keeping apps. The app has most of them, sometimes without naming them.
+Eleven kinds of thing keep turning up in record-keeping apps. The app has most of them, sometimes without naming them.
 
 Subject: a thing with a record and relationships. Rabbit, goat, animal, but equally a machine, a person, a lot.
 
@@ -39,7 +39,7 @@ File: a photo or an attachment, with its own rules about size and storage.
 
 Setting: a rule that belongs to a group rather than a record. Per species, per keeper.
 
-## The two the engine is missing
+## The shapes the engine is missing
 
 Party with dated roles. One shape covers owner, buyer, seller, vet, judge and exhibitor, and it gives ownership history, which pedigrees want anyway. Today an owner is a field on an animal, not a link with a start date. The CRM module is the first consumer of this shape, not the owner of it. If the CRM invents its own contact record, the vet and judge work will copy it.
 
@@ -57,7 +57,7 @@ So the calendar needs one small contract every module can emit: a date, a title,
 
 ## Files are two kinds
 
-Files the app owns go into the backup. Photos, generated PDFs, the local wiki's own pages.
+Files the app owns go into the backup: the workspace records, photos and printable binder pages.
 
 Files the app does not own are references: the vet's records on the keeper's own disk, copyrighted material. The app helps the keeper find them and never copies them, so they never enter a backup. Both shapes need naming in the engine, and the backup must say which is which. That distinction is also the copyright line.
 
@@ -75,8 +75,8 @@ A flagged animal is still a living record with a feed bill and editable attribut
 
 Modules are how unfinished things are kept without being deleted. Some of them hold features that do not strictly belong together; that is accepted, because the alternative is losing work nobody can find again.
 
-Before V3, the cull-related screens may be hidden. Hidden means out of the menu, with the code still in place behind the existing module switch, never commented out and never deleted. A list in the repo must say what is off and why, because the next agent will find it switched off and call it a bug.
+Before V3, the cull-related screens may be hidden. Hidden means out of the menu and every door, with the source and tests still in place behind the existing module switch; the screen, stubbed panels and the `public/` payloads leave the keeper build. Nothing is commented out and nothing is deleted. A list in the repo must say what is off and why, because the next agent will find it switched off and call it a bug.
 
-The one exception to that rule is the pre-flight launcher prompts: those are kept as comments on purpose, because they are durable artefacts meant for another environment and a comment is what reminds Kim that they exist. They belong in real files later.
+The pre-flight launcher prompts live in real files under `prompts/preflight/uni/`; a completed single-use step retires in place with an `AGENT_SKIP_LINE` line, and nothing is commented out.
 
 Its companion page, [`MODULES_AND_OVERLAPS.md`](./MODULES_AND_OVERLAPS.md), takes the same talk one step further: which module holds each of these things, which module owns it, and where two modules meet.
