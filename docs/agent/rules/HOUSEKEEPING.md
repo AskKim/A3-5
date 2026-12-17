@@ -26,6 +26,10 @@ improvements is housekept, closed and treated as done. A chat does not guess tha
 is finished. When Kim says "Good Housekeeping" at or near the end of a mission, run the full final
 cleanup pass and report it.
 
+"Tidy" is not our word. It stays for the keeper's cleanup step: DB-TIDY-1, the Tidy button beside
+Backup in `docs/plans/workorder-after-tag-tidy.yaml`, and that owner row first. Agent cleanup is
+called Housekeeping, so briefs and docs do not say "tidy up" for it.
+
 No new checklist, owner-only row or gate comes with this rule; the checks already there cover what
 they cover.
 
@@ -46,6 +50,9 @@ they cover.
   done; never claim the whole project is finished unless the record says so.
 - **Trigger phrase:** "Good Housekeeping" from Kim at or near the end of a mission means run the full
   final cleanup pass and report it.
+- **Word use:** "Tidy" stays for the keeper's cleanup step (DB-TIDY-1, the Tidy button beside Backup in
+  `docs/plans/workorder-after-tag-tidy.yaml`) and its owner row comes first. Agent cleanup is
+  Housekeeping; briefs and docs must not say "tidy up" for it.
 - **No new gate, checklist or owner-only row:** reuse the existing checks and records
   (`verify:landing-tree`, `scripts/cleanup-failed-branches.ts`, `PLAN_LIFECYCLE.md` claim files); add
   a new gate only when an existing check already covers it.
