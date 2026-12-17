@@ -14,10 +14,17 @@ build. The page was not edited; no code or copy changed.
 
 **Result: 2 breaks in the page.**
 
+**Follow-up (2026-12-17):** both breaks are fixed in `22d7b39c5`; the read above is kept as written.
+
 | Line | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
 | 13-14 | The two commands are `npm run build` then `npm run check:offline-deep-links`, and the check opens each route "by the path the deploy publishes (`/A3-5/herd/`, `/A3-5/import-export/`, …)". | `vite.config.ts` line 636 hardcodes `basePath = '/'` for a local build; the build's `dist/index.html` carries `src="/assets/…"` and the canonical `https://askkim.github.io/`. `assetBaseFromIndex` returns `''`, so on the shown local build the script opens `/herd/`, `/import-export/`, not `/A3-5/…`. The `/A3-5/…` paths appear when the build is made with `--base=/A3-5/` (the deploy passes the Pages base path) or the check is run with `--base=/A3-5/`. | Say the paths follow the build's base (local build `/herd/`, `/import-export/`; deploy build `/A3-5/herd/`), or show `--base=/A3-5/`. |
 | 44 | "the build's canonical link (`resolveBuiltBase`) — The base the deploy uses; `--base=/<repo>/` overrides it." | `scripts/verify-offline-deep-links.ts` reads the base as `baseArgument() ?? assetBaseFromIndex(dist/index.html) ?? resolveBuiltBase(DIST) ?? '/'`. `assetBaseFromIndex` reads the asset `<script src>` first; `resolveBuiltBase` is only the fallback. `scripts/lib/offline-deep-links.ts` says the canonical link names the public site (`https://askkim.github.io/Pedigree/`), not the build base, and that serving at the canonical's path handed every deep link to the 404 page. | Name the asset URLs (`assetBaseFromIndex`) as the source, with `resolveBuiltBase` as the fallback and `--base=` as the override. |
+
+**Fix status (2026-12-17, commit `22d7b39c5`).**
+
+- **Lines 13-14 — fixed in `22d7b39c5`:** the page now says a local `npm run build` uses base `/` (`/herd/`, `/import-export/`, …), the A3-5 Pages deploy build made with `--base=/A3-5/` gives the `/A3-5/herd/`, `/A3-5/import-export/` paths, and the check can be run with `--base=/A3-5/` to open those paths.
+- **Line 44 — fixed in `22d7b39c5`:** the table row now names the build's asset URLs (`assetBaseFromIndex`), with `resolveBuiltBase` as the fallback and `--base=/<repo>/` overriding both.
 
 ### What matched
 

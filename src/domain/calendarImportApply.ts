@@ -80,6 +80,10 @@ export interface CalendarImportPlan {
   skipped: CalendarImportSkippedRow[];
 }
 
+/** The skip reason for a Bred/Due pair that describes the same mating twice. */
+export const CALENDAR_IMPORT_DUPLICATE_REASON =
+  'Same pairing and bred date as an earlier calendar entry — not added twice.';
+
 /**
  * The answer a row starts on, so the review is usable without touching every row:
  *
@@ -92,6 +96,7 @@ export interface CalendarImportPlan {
  */
 export function defaultCalendarImportChoice(row: CalendarImportRow): CalendarImportRowChoice {
   if (row.status === 'matched') return 'herd';
+  if (row.skipKind === 'unknown-parent') return 'skip';
   if (!row.speciesName) return 'skip';
   return row.sireId || row.damId ? 'herd' : 'create';
 }
@@ -133,6 +138,9 @@ export function resolveCalendarImportPlan(params: {
   dateWindow?: CalendarImportDateWindow | undefined;
 }): CalendarImportPlan {
   const plan: CalendarImportPlan = { pairings: [], skipped: [] };
+  // A Bred entry and its matching Due entry (or a repeated title on the same day) describe one
+  // pairing. The pairing key includes the bred date, so a true later rebreeding still lands.
+  const seenPairings = new Set<string>();
 
   for (const row of params.rows) {
     const skip = (reason: string) =>
@@ -167,7 +175,15 @@ export function resolveCalendarImportPlan(params: {
     const answer = params.answers?.[row.eventId];
     const choice = answer?.choice ?? defaultCalendarImportChoice(row);
     if (choice === 'skip') {
-      skip('Skipped by you.');
+      skip(
+        row.skipKind === 'unknown-parent'
+          ? 'The title names an unknown parent (?), so there is no animal to create. Choose both animals from your herd to save it.'
+          : 'Skipped by you.'
+      );
+      continue;
+    }
+    if (row.skipKind === 'unknown-parent' && choice === 'create') {
+      skip('The title names an unknown parent (?), so there is no animal to create.');
       continue;
     }
 
@@ -212,6 +228,18 @@ export function resolveCalendarImportPlan(params: {
     ).gestationDays;
     const bredDateIso =
       row.dateKind === 'due' ? addDaysIso(entryDateIso, -gestationDays) : entryDateIso;
+
+    const pairingKey = [
+      row.speciesName,
+      sire ? `id:${sire.id}` : `name:${normalizeAnimalQueryKey(sireName)}`,
+      dam ? `id:${dam.id}` : `name:${normalizeAnimalQueryKey(damName)}`,
+      bredDateIso,
+    ].join('|');
+    if (seenPairings.has(pairingKey)) {
+      skip(CALENDAR_IMPORT_DUPLICATE_REASON);
+      continue;
+    }
+    seenPairings.add(pairingKey);
 
     plan.pairings.push({
       eventId: row.eventId,

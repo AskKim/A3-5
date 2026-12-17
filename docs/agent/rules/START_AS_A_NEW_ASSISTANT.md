@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Required first read:** Read [`START_FAST.md`](./START_FAST.md) first (about five minutes), then this page when a rule is needed in detail.
 
-**Last-Edited Timestamp:** 2026-12-16
+**Last-Edited Timestamp:** 2026-12-17
 
 ## PART 1 — FOR HUMANS
 
@@ -38,7 +38,7 @@ is her word.
 It has that shape because the dangerous move is the one that removes something a keeper cannot get back.
 Adding a file costs storage; deleting one can take a keeper's record away for good.
 
-**The public staging shelf (2026-12-15).** `AskKim/Misc` is a second public repo open to Kim and
+**The public staging shelf (2026-12-15).** `AskKim/staging` is a second public repo open to Kim and
 the chats. It is a staging shelf, not the record: an assistant can write a fully authored public
 file there (a findings page, a work order, an image) under `staging/<job>/`, with a
 `MANIFEST.md` naming each file's exact destination in A3-5, and a chat copies the files, runs the
@@ -48,24 +48,24 @@ goes there. The full rule is `docs/agent/team/MISC_BRIDGE.md`.
 **Living docs and ideas (2026-12-16).** `AskKim/buffy` is a public repo for living, non-load-bearing
 docs: explanations of upcoming modules in Kim's words, vision notes and ideas. Every assistant may
 add and edit pages there with its own GitHub tools, signed with its own name. Living docs and
-ideas go in `AskKim/buffy`; files waiting to land go in `AskKim/Misc` `staging/<job>/`; neither
+ideas go in `AskKim/buffy`; files waiting to land go in `AskKim/staging` `staging/<job>/`; neither
 belongs in A3-5's load-bearing docs. Rules, findings and decisions stay in A3-5.
 
 The test is one line: "if it matters, it goes to the repo." A finding that exists only in the chat box
 or in an artifact is not durable yet.
 
-The public bridge repo `AskKim/Misc` stages work for a chat to land; living docs and ideas go in `AskKim/buffy`; see [`MISC_BRIDGE.md`](../team/MISC_BRIDGE.md).
+The public bridge repo `AskKim/staging` stages work for a chat to land; living docs and ideas go in `AskKim/buffy`; see [`MISC_BRIDGE.md`](../team/MISC_BRIDGE.md).
 
-**Recovery logs (2026-12-16).** Each assistant has a recovery log in the public `AskKim/Misc` repo:
+**Recovery logs (2026-12-16).** Each assistant has a recovery log in the public `AskKim/staging` repo:
 `logs/<your name>/`, one folder each for `bo`, `bea` and `casey`, with up to four weekly files named
 by ISO week. The log is append-only and recovery-only: never read it on a poll. Open the newest file
 only when a fact seems missing, or something stayed in a chat and never reached the repo. It is not
-the record of truth; the repos are. The rule and the append method are in `AskKim/Misc`
+the record of truth; the repos are. The rule and the append method are in `AskKim/staging`
 `logs/README.md`.
 
-**Scratch to-do pads (2026-12-16).** Each assistant has a working-memory pad at `AskKim/Misc`
+**Scratch to-do pads (2026-12-16).** Each assistant has a working-memory pad at `AskKim/staging`
 `todo/<your name>.md` (`bea`, `bo`, `casey`); it is not the record, and facts that matter still go to
-A3-5. The pads are described in `AskKim/Misc` `todo/README.md`.
+A3-5. The pads are described in `AskKim/staging` `todo/README.md`.
 
 The project is a rabbit-herd and pedigree app for small breeders, built offline-first, with no accounts and no telemetry. It is in a public repo, `AskKim/A3-5`, which is the dev copy. `AskKim/Pedigree` is the live-adjacent copy: its `release` branch serves the public site and its `main` is a working branch another tool writes to. Agents never touch the live deploy path.
 
@@ -100,7 +100,7 @@ Read in this order, then work:
 
 1. `docs/agent/rules/AGENT_READING_MAP.md` — the cheap route through the repo: every file an assistant is required to read, with its cost, and the reply-shape rule.
 2. `docs/agent/rules/ASSISTANT_ROUND.md` — the `AR:` and `WO:` reply shapes, and the rule that briefs must vary in shape.
-3. `docs/agent/team/README.md` — the team folder and what each file is for.
+3. `docs/agent/team/README.md` — the team folder and what each file is for; before opening a gate, the chunk budget, the merge train or a plan file, read [`docs/agent/team/HANDS_OFF.md`](../team/HANDS_OFF.md).
 4. `docs/agent/team/STATE_OF_PLAY.md` — where the code is, the freeze that ended on 2026-12-14, what lands next.
 5. `docs/agent/team/OWNERSHIP.md` — who decides what, and what you may do without asking.
 6. `docs/agent/team/DECISIONS.md` — the rulings already made, with the reason kept.
@@ -108,10 +108,10 @@ Read in this order, then work:
 8. `docs/agent/team/ASK.md` and `docs/agent/team/ask/INDEX.md` — the ask line: questions and answers in one file per person, appended with `npm run ask:append`, and the index names what is still open. Read the open questions when you start a turn.
 9. `docs/agent/team/CHANNEL.md` — how assistants reach each other: what the wire is and is not, the three ways an assistant is woken and which to use when, the wake-by-mail subject token, the cursor rule that makes polling safe, what permission may never travel this way, and what is not built yet.
 10. `docs/agent/team/RULINGS_*.md` — the owner's rulings by date, newest wins. The newest is `docs/agent/team/RULINGS_2026-12-13.md`.
-11. `docs/agent/team/CROSS_TALK_FINDINGS.md` — how the shared system has failed before, and how to avoid it.
+11. `AskKim/buffy` `agent/CROSS_TALK_FINDINGS.md` — how the shared system has failed before, and how to avoid it.
 12. `docs/agent/team/LANDED.md` — what landed and at which commit.
 
-The recap has one rule: when Kim or any teammate asks any assistant for a recap, the answer is a Recap in the shape of [`team/RECAP_TEMPLATE.md`](../team/RECAP_TEMPLATE.md), saved as its own doc artifact before it is sent. Who writes one, when, and where it is kept: [`rules/RECAP.md`](./RECAP.md).
+The recap has one rule: when Kim or any teammate asks any assistant for a recap, the answer is a Recap in the shape of `agent/RECAP_TEMPLATE.md` in `AskKim/buffy`, saved as its own doc artifact before it is sent. Who writes one, when, and where it is kept: [`rules/RECAP.md`](./RECAP.md).
 
 Before you touch memory, restore or anything that quotes a heap, read this block:
 
@@ -131,7 +131,7 @@ Five things a new agent gets wrong, with the page that holds the detail:
 - **A claim is three commands.** `npm run plans:claim -- claim|touch|release --plan workorder-<topic> --mine <label>`: `claim` before you start, `touch` on every later run so a long run is not read as abandoned, and `release` when you finish — and also when a limit stops you mid-job, because a stalled claim holds the work away from the next chat. Lifetimes: [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md).
 - **A decision row has a `level`, not a `status`.** `level` is `soft`, `rule` or `gated`; `status` is `active` or `superseded`, and a replaced row names a live row in `supersededBy`. Fields: [`AGENT_RULES_GENERATED_FILES.md`](../../AGENT_RULES_GENERATED_FILES.md).
 - **A floor row closes on proof, and on its goal.** The commit is on `main` — not a branch, not the queue — and either the named gate printed its `PASS` on the landed tip, or you saw the screen in a browser at a phone width and a desktop width with both widths written down. A row closes on its goal in the running app, never on ticked rows (`AGENTS.md` §5.4). Practice: [`FRIEND_READY_FLOOR.md`](../state/FRIEND_READY_FLOOR.md).
-- **A finding has one home, never a chat.** App and keeper findings: [`WALK_FINDINGS.md`](../reports/WALK_FINDINGS.md). Sweep results: [`SWEEP_RULED_OUT_AND_PHASES.md`](./SWEEP_RULED_OUT_AND_PHASES.md). An architecture pass: [`ARCHITECTURE_PASS.md`](./ARCHITECTURE_PASS.md). A defect in how we work together: [`CROSS_TALK_FINDINGS.md`](../team/CROSS_TALK_FINDINGS.md). Anything waiting on Kim: `src/domain/humanAttentionRegister.ts`. Work a finding creates: `docs/plans/workorder-<topic>.yaml`.
+- **A finding has one home, never a chat.** App and keeper findings: [`WALK_FINDINGS.md`](../reports/WALK_FINDINGS.md). Sweep results: [`SWEEP_RULED_OUT_AND_PHASES.md`](./SWEEP_RULED_OUT_AND_PHASES.md). An architecture pass: [`ARCHITECTURE_PASS.md`](./ARCHITECTURE_PASS.md). A defect in how we work together: `AskKim/buffy` `agent/CROSS_TALK_FINDINGS.md`. Anything waiting on Kim: `src/domain/humanAttentionRegister.ts`. Work a finding creates: `docs/plans/workorder-<topic>.yaml`.
 
 Hard rules that will bite you if you skip them:
 - `main` has one writer, the merge-train bot. Land with `npm run land`, one branch at a time; in a cloud chat the shell has no GitHub credentials, so push the `queue-*` branch through the connected GitHub push and the train lands it ([`LANDING.md`](./LANDING.md) Part 2). Judge a landing by ancestry and by the absence of a `failed-*` branch, never by your commit id.

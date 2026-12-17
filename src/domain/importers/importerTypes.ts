@@ -24,6 +24,7 @@ import {
   SpeciesProfile,
 } from '../models';
 import type { AnimalImportConflict } from './conflictResolver';
+import type { CsvDateWindow } from './csvDateWindow';
 import type {
   GenericPlatformImporter,
   RawArchiveInput,
@@ -198,6 +199,11 @@ export interface ImporterRunOptions {
    * placeholder ancestor animal record; when false, those parent IDs remain unlinked.
    */
   createPlaceholderAncestorsForUnlinked?: boolean;
+  /**
+   * Inclusive birth-date window for CSV rows. A row outside the window, or with no readable birth
+   * date, is left out before it can enter the review or the write. Absent means no date limit.
+   */
+  csvDateWindow?: CsvDateWindow | null;
 }
 
 /**
@@ -251,6 +257,11 @@ export interface PlatformImportPreview {
    * for interactive spreadsheet column mapping previews.
    */
   csvTables?: CsvTableMappingSummary[];
+  /**
+   * Rows a CSV date window left out of the review: outside the window or with no readable birth
+   * date. Zero when no date window is set or when no CSV row was left out.
+   */
+  csvDateWindowLeftOutCount?: number;
   /**
    * Pre-import highlight list of Gen 1 Sire/Dam references on non-HerdBoss CSV imports
    * that did not match any animal row in the spreadsheet or preexisting workspace herd.

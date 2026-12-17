@@ -275,6 +275,27 @@ describe('the archive worker client answers every failure arm', () => {
     await expect(pending).rejects.toThrow('zip writer exploded');
   });
 
+  it('keeps a SyntaxError from the worker reply so the restore door can say half a backup', async () => {
+    const pending = inspectBackupArchiveOffThread(
+      new TextEncoder().encode('{"animals":[{"id":"a1"'),
+      'cut-short.json',
+      buildEmptyShellSnapshot()
+    );
+    await vi.waitFor(() => expect(FakeWorker.instances[0]?.sent.length).toBe(1));
+    const sent = FakeWorker.instances[0].sent[0] as { id: string };
+
+    FakeWorker.instances[0].onmessage?.({
+      data: {
+        id: sent.id,
+        ok: false,
+        error: 'Unexpected end of JSON input',
+        errorName: 'SyntaxError',
+      },
+    });
+
+    await expect(pending).rejects.toBeInstanceOf(SyntaxError);
+  });
+
   it('ignores a message with no id or with an unknown id', async () => {
     const pending = buildCompleteBackupZipOffThread(buildEmptyShellSnapshot());
     await vi.waitFor(() => expect(FakeWorker.instances[0]?.sent.length).toBe(1));

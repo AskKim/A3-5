@@ -19,10 +19,10 @@ here replaces the rules it points at — it says which rule lives where, and wha
 
 ## Reply shape — read the brief's first line
 
-- `AR:` brief → `ALIGNED`, the order name, `complete`; no other owner block.
-- `WO:` brief → the content report the brief asks for; no owner block.
+- `AR:` brief → `DONE` / `OPEN` / `NEED` only; no owner block.
+- `WO:` brief → `ALIGNED` on line 1, the work order name, `complete`.
 - any other brief → the full owner block (`ALIGNED`, `PLANS:`, `EXISTING INCOMPLETE:`, `STATUS:`, `NOW:`, `Need from you:`).
-- **Self-check:** if the reply would start with `ALIGNED` on a `WO:` brief, or drop it on an `AR:` brief, it is wrong.
+- **Self-check:** if the reply would start with `ALIGNED` on an `AR:` brief, or with a closing block, it is wrong.
 - **Vary briefs:** vary the shape of work each brief asks for — never every brief a findings page — or chats stop reading them. Full rule: [`ASSISTANT_ROUND.md` § *Vary what briefs ask for*](./ASSISTANT_ROUND.md#vary-what-briefs-ask-for).
 
 ## 1. Read these three, in this order
@@ -74,9 +74,9 @@ than every source file in the project:
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 131,280 | grep the file path you care about |
-| `MODULES.md` | 85,952 | `npm run list:modules` |
-| `KNOWLEDGE_BASE.md` | 149,245 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
+| `EXTRACTION_INVENTORY.md` | 131,848 | grep the file path you care about |
+| `MODULES.md` | 86,072 | `npm run list:modules` |
+| `KNOWLEDGE_BASE.md` | 149,612 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
 `docs/archive/`, `android-wrapper/` on an import-only boot, and `dist/` — read the source, not the
@@ -93,11 +93,10 @@ bundle.
 | Plan claims, claim lifetimes, work-order files | [`WORK_ORDER_PROTOCOL.md` § *Startup Check*](./WORK_ORDER_PROTOCOL.md#startup-check-incomplete-plan--work-notice), [`AGENTS.md` §8](../../../AGENTS.md#8-turn-end-handoff-line-required), [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md) |
 | Live branches, Pages plumbing, blocked checks | [`AGENTS.md` §8](../../../AGENTS.md#8-turn-end-handoff-line-required), [`LIVE_HOSTING_AND_TOPOLOGY.md` § *Live hosting is off-limits*](./LIVE_HOSTING_AND_TOPOLOGY.md#live-hosting-is-off-limits-unless-the-request-says-otherwise-owner-decision) |
 | Generated files, ids and merges | [`AGENT_RULES_GENERATED_FILES.md`](../../AGENT_RULES_GENERATED_FILES.md) |
-| Housekeeping during and after work; "Good Housekeeping" final pass | [`HOUSEKEEPING.md`](./HOUSEKEEPING.md) |
 | Full-sweep procedure | [`FULL_SWEEP_RUNBOOK.md`](./FULL_SWEEP_RUNBOOK.md), mirror [`FULL_SWEEP_SKILL.md`](../../FULL_SWEEP_SKILL.md) |
 | Receipts report (non-blocking) | [`RECEIPTS_SKILL.md`](../../RECEIPTS_SKILL.md) (trigger in `AGENTS.md` "Receipts") |
 | Writing a new module: how its code leaves the build when hidden | `src/app/moduleHiderIds.ts` header (route, payload, stub or `MODULE_SHARED_CODE` — `verify:module-hidability` fails an id with none) |
-| A recap: who writes one, when, and where it is kept | [`RECAP.md`](./RECAP.md), shape in [`team/RECAP_TEMPLATE.md`](../team/RECAP_TEMPLATE.md) |
+| A recap: who writes one, when, and where it is kept | [`RECAP.md`](./RECAP.md), shape in `AskKim/buffy` `agent/RECAP_TEMPLATE.md` |
 | No standing order: what an idle agent does | [`IDLE_WORK.md`](../state/IDLE_WORK.md) — Kim's seventy jobs with a done-when each; Tier B first, then Tier A, never Tier C without a recorded decision |
 | UI work: look at the changed screen before landing | [`AGENTS.md` §5.3](../../../AGENTS.md#53-strict-typescript-verification-and-drift-invariants) |
 | Per-chat poll state: wire mark, next step, proof line | [`docs/agent/team/wake/README.md`](../team/wake/README.md), `npm run verify:wake-cards` |

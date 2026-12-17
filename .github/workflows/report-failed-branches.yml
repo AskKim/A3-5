@@ -1,0 +1,62 @@
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Daily report-only refresh of the `failed-*` Merge Train branches still kept
+#   off `main`. It fetches fresh `origin/main` and origin `failed-*` heads, reuses the cleanup
+#   workflow's own `git cherry` test, lists each unmerged branch with its age and the failed gate it
+#   names when known, names branches older than 3 days, and notes the three kept branches that need
+#   a call. It comments only on the existing `failed-branch-cleanup` rolling issue and never deletes
+#   a branch, pushes to `main`, edits repo files, opens a PR or opens a new issue.
+# PART 2 — FOR AI / DEVELOPERS: Runs `scripts/report-failed-branches.ts` daily at 08:47 UTC (an
+#   off-hour slot that collides with no other schedule) and by manual dispatch. The script calls
+#   `cleanupFailedBranches({ dryRun: true })` after a fresh fetch, reads the failed gate from the
+#   `merge-train` commit status through the GitHub API, and comments on the existing open rolling
+#   issue found with the same `failed-branch-cleanup in:body` search and marker the cleanup script
+#   uses. Needs `contents: read` for the checkout, `issues: write` for the comment and `statuses:
+#   read` for the failed gate; uses `github.event.repository.default_branch`.
+
+name: Failed Branch Unmerged Report
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Daily off the hour: 08:47 UTC (02:47 CST / 03:47 CDT). No other cron uses minute 47 or hour 8.
+    - cron: "47 8 * * *"
+
+concurrency:
+  group: report-failed-branches
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  report-failed-branches:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+      statuses: read
+    steps:
+      - name: Checkout Full History
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Report Unmerged Failed Branches
+        shell: bash
+        env:
+          BASE_BRANCH: ${{ github.event.repository.default_branch || 'main' }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: npx tsx scripts/report-failed-branches.ts

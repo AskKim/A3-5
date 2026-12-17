@@ -26,17 +26,21 @@ Pedigree/
 │   │   ├── ci-reusable.yml
 │   │   ├── ci.yml                         <-- Full suite, all gates, builds (runs on push and pull_request)
 │   │   ├── cleanup-failed-branches.yml
+│   │   ├── doc-index-check.yml            <-- Daily 09:53 UTC doc index row check; reports to one rolling issue, never edits files
 │   │   ├── codeql.yml
 │   │   ├── deploy-pages.yml               <-- Manual dispatch only; never add a push trigger
 │   │   ├── export_repo_to_md.yml
 │   │   ├── guardrails.yml
 │   │   ├── land-queue.yml                 <-- Single-writer Merge Train behind `npm run land`; publishes dev Pages after a drain
 │   │   ├── nightly-upkeep.yml             <-- Daily 09:17 UTC upkeep job; opens PRs, reports findings by issue, never pushes main
+│   │   ├── orphan-docs-retired-cards.yml  <-- Weekly Sunday 02:41 UTC orphan docs and retired wake card report; updates one rolling issue, never edits files or main
+│   │   ├── owner-register-digest.yml      <-- Daily 09:27 UTC owner register digest; updates one rolling issue, never edits the register or any file
 │   │   ├── preflight.yml
 │   │   ├── promote-to-pedigree.yml
 │   │   ├── push-to-dev-repo.yml
 │   │   ├── release.yml
 │   │   ├── repo-ops.yml                   <-- Weekly caller: health, hygiene, web-extras, security-data
+│   │   ├── report-failed-branches.yml     <-- Daily 08:47 UTC report of unmerged failed-* branches; comments on the rolling cleanup issue, never deletes
 │   │   ├── reusable-actionlint.yml
 │   │   ├── reusable-android-apk.yml
 │   │   ├── reusable-archive-snapshot.yml
@@ -62,7 +66,8 @@ Pedigree/
 │   │   ├── reusable-triage-engine.yml
 │   │   ├── reusable-web-extras.yml
 │   │   ├── security-audit.yml
-│   │   └── unzip.yml
+│   │   ├── unzip.yml
+│   │   └── weekly-doc-sweep.yml           <-- Weekly Sunday 02:23 UTC full doc sweep; updates one rolling issue, never edits files or main
 │   ├── README.md
 │   ├── WORKFLOWS_GUIDE.md                 <-- Beginner-friendly guide to all GitHub Actions workflows
 │   ├── copilot-instructions.md            <-- GitHub Copilot repository instructions

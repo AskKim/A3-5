@@ -3,21 +3,23 @@
 ## PART 1 — FOR HUMANS
 
 On 2026-12-13 the decisions ledger, the `moduleHiderIds.ts` header and the
-`verify-dev-preview-admin` pass line all promised an Admin "Storage Stress" page. That page lives
-only in an unmerged pull request. Nothing caught it: every gate reads text, and no gate asked whether
+`verify-dev-preview-admin` pass line all promised an Admin "Storage Stress" page. That page was in an unmerged pull request at the time (PR #27); it landed on 2026-12-13 in
+`src/components/StorageStressPage.tsx` and opens from the Admin room. Nothing caught it: every gate reads text, and no gate asked whether
 the text names something real. It took a browser, a missing page and a person looking.
 
-This command asks that question of the docs and of the checks' own pass lines:
+This command asks that question of the docs and of the lines containing `console.log(` in the checks:
 
 ```bash
 npm run check:doc-claims
 ```
 
 It prints one line per claim it cannot back — the file, the line, the thing named and what is wrong —
-and exits non-zero when it finds any. On the tree that added this command it finds two, and both are
-true: `docs/agent/rules/COVERAGE.md` still names `src/domain/importers/pedigreeImportCore.ts`,
-which the cold-store rename removed, and `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` tells a reader to run
-`npm run regen:entries`, which `package.json` does not define. They are plan rows, not fixes here.
+and exits non-zero when it finds any. On the tree that added this command (2026-12-13 `9acc93e11`) it found two, and both were true: the
+then-named `COVERAGE_DARK_LINES.md` (now `docs/agent/rules/COVERAGE.md`) dated the removed
+`src/domain/importers/pedigreeImportCore.ts`, and the then-named
+`SWEEP_ALREADY_RULED_OUT.md` (now `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md`) told a reader to run `npm run regen:entries`, which
+`package.json` does not define. Both were fixed the same day in `517c906d1`; the pages now live at
+`docs/agent/rules/COVERAGE.md` and `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md`.
 
 **It is not in the gates, and it should stay out.** A text check cannot tell a real sentence from a
 quoted one, from an example, or from a note about what used to be true. As a gate it would fail a
@@ -37,10 +39,10 @@ it is invisible to it.
 
 | It reads | Why |
 | --- | --- |
-| `docs/**/*.md`, minus `docs/plans/`, `docs/archive/` and the `V4_CONCEPT_*` proposal set | The pages readers act on. A plan describes work not done, an archive is superseded, and the V4 set says in its header that it carries proposals, not decisions. |
+| `docs/**/*.md`, minus `docs/plans/`, `docs/archive/` and all of `docs/specs/` (the `V4_CONCEPT_*` proposals and the product specs) | The pages readers act on. A plan describes work not done, an archive is superseded, and a spec page states a proposal or a product plan, not a current promise. |
 | Top-level `*.md` | `README.md`, `AGENTS.md`, `ROADMAP.md` carry the same promises. |
-| The header comment of every `scripts/**` and `src/**` code file | That is where the `moduleHiderIds` lie was written. |
-| Every `console.log(` line in `scripts/` and `src/` | That is where the `verify-dev-preview-admin` lie was printed. |
+| The first 40 lines of every `scripts/**` and `src/**` `.ts`/`.tsx` code file (test files skipped) | That is where the `moduleHiderIds` lie was written. |
+| Every line containing `console.log(` in `scripts/` and `src/` (only that line is read; a message on the next line of a multi-line call is not, and the `verify-dev-preview-admin` PASS text sits there today) | That is where the `verify-dev-preview-admin` lie was printed. |
 | `package.json`, the route names and slugs, and all of `src/` | The evidence a claim is checked against. |
 
 Four claim shapes, checked only when the sentence says the thing is there:
@@ -50,7 +52,7 @@ Four claim shapes, checked only when the sentence says the thing is there:
 | A path in backticks, under a tree the repo keeps (`docs/`, `src/`, `scripts/`, `public/`, `prompts/`, `android-wrapper/`, `.github/`) | It resolves from the citing file's folder, the root, or by file name nowhere. |
 | `npm run <name>` | No script has that name or an unambiguous prefix of it. |
 | `?route=<name>` on a line that says a link opens, loads or goes somewhere | The name is not one the app opens. |
-| "the `<Name>` page/screen/tab/panel/tool/view" | `src/` never mentions the name, outside the sentences that say it is absent. |
+| "the `<Name>` page/screen/tab/panel/tool/view" | `src/` never mentions the name (or the name is a single generic page word such as Admin, Settings or Storage, or its first two words appear in `src/`), outside the sentences that say it is absent. |
 
 Every skip exists to keep a false alarm out, because a false alarm costs more than a miss:
 
@@ -69,8 +71,10 @@ Every skip exists to keep a false alarm out, because a false alarm costs more th
 A fenced code block is skipped: it holds a command to copy or a sentence quoted to show what a lie
 looks like, not a promise the page makes.
 
-Proof in both directions: on a scratch copy of the tree with one invented sentence added, it fails
-with all four shapes named; on the real tree it reports only the two true findings above.
+Proof in both directions: `docClaims.test.ts` names all four shapes and the absence, context, archive,
+output and plan skips. On the tree that added the command it reported the two findings above; on
+2026-12-17 it reports 27 path claims in 1389 sources, all left behind by pages that moved out of the
+tree.
 
 ```text
 The Storage Stress page opens at `?route=storage-stress` and is held by `scripts/verify-storage-stress.ts` with `npm run verify:storage-stress`.

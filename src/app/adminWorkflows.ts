@@ -76,7 +76,7 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     file: '.github/workflows/promote-to-pedigree.yml',
     name: 'Promote Main to Pedigree',
     group: 'Release & distribution',
-    humans: 'Safely promotes `main` from a source repo into a target repo\'s `main` (replacing its contents). Previews changes (`dry_run: true`) and creates timestamped backup branches on both repos (`create_backups: true`) by default. Never touches `release`.',
+    humans: 'Safely promotes `main` from a source repo into a target repo\'s `main` (replacing its contents). Previews changes (`dry_run: true`) and creates timestamped backup branches on both repos (`create_backups: true`) by default. After a successful push it keeps the two newest backups per repo and deletes older ones with the same prefix. Never touches `release`.',
   },
   {
     file: '.github/workflows/release.yml',
@@ -97,6 +97,12 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     humans: 'Scheduled and manual cleanup of Merge Train (`failed-*`) quarantine branches. A branch is deleted ONLY when all its changes are already on the current `origin/main` (fresh fetch and `git cherry` shows zero `+` lines: its tip may be an ancestor, a patch-equivalent, or a merge-only branch whose content is on main) and it is older than the grace period. Any branch with a `+` line, any fetch or ref error, the two named protected branches and every other prefix stay. Each run reports a short summary and updates one rolling GitHub issue with the unmerged list.',
   },
   {
+    file: '.github/workflows/doc-index-check.yml',
+    name: 'Doc Index Check',
+    group: 'Repository ops & promotion',
+    humans: 'Runs every day on the newest `main` and checks that every page under `docs/agent/state/` and `docs/agent/findings/` has its row in the `docs/agent/README.md` tables and its entry in `docs/README.md`, that no row points at a page that is gone, and that every page a rule under `docs/agent/rules/` names exists. It reports every missing or stale row and every missing page in ONE rolling GitHub issue, and it updates the same issue with a clean report when nothing is wrong. It never edits a repository file, never pushes to `main` and never opens a pull request.',
+  },
+  {
     file: '.github/workflows/export_repo_to_md.yml',
     name: 'Export Codebase to Markdown',
     group: 'Repository ops & promotion',
@@ -107,6 +113,12 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     name: 'Extract Android Wrapper',
     group: 'Repository ops & promotion',
     humans: 'Safely previews (`dry_run: true` by default) and extracts an uploaded `.zip` archive into a folder (default `android-wrapper/`), then deletes the `.zip` and commits (via PR on `main`).',
+  },
+  {
+    file: '.github/workflows/report-failed-branches.yml',
+    name: 'Failed Branch Unmerged Report',
+    group: 'Repository ops & promotion',
+    humans: 'Daily report-only refresh of the `failed-*` Merge Train branches still kept off `main`. It fetches fresh `origin/main` and origin `failed-*` heads, reuses the cleanup workflow\'s own `git cherry` test, lists each unmerged branch with its age and the failed gate it names when known, names branches older than 3 days, and notes the three kept branches that need a call. It comments only on the existing `failed-branch-cleanup` rolling issue and never deletes a branch, pushes to `main`, edits repo files, opens a PR or opens a new issue.',
   },
   {
     file: '.github/workflows/land-queue.yml',
@@ -121,16 +133,34 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     humans: 'Runs once a night on the newest `main`: refreshes the knowledge base into a pull request, checks one rotating slice of the agent docs for stale facts and dead links, lists unreferenced screenshots and drops only ones listed unreferenced on two runs at least a day apart through a pull request, and writes one GitHub issue labelled `nightly-upkeep` when there is something to say. It never pushes to `main` and never makes a check red on `main`.',
   },
   {
+    file: '.github/workflows/orphan-docs-retired-cards.yml',
+    name: 'Orphan Docs and Retired Wake Cards',
+    group: 'Repository ops & promotion',
+    humans: 'Runs once a week on the newest `main`: lists tracked `docs/**/*.md` pages that no other tracked Markdown page links to and that no index names, and wake cards in `docs/agent/team/wake/` whose chat label is retired. It writes the findings with each path and why it is listed to one rolling GitHub issue labelled `orphan-docs-retired-cards`. A clean run updates the same issue with a short clean result. It never edits a repository file, never pushes to `main` and never opens a pull request.',
+  },
+  {
+    file: '.github/workflows/owner-register-digest.yml',
+    name: 'Owner Register Digest',
+    group: 'Repository ops & promotion',
+    humans: 'Runs every day on the newest `main`: runs `npm run verify:human-register` and `npm run owner:queue`, lists every open row waiting on Kim split into hard and soft with a one-line ask, and flags any row whose evidence path or anchor text no longer matches the tree or whose tracked plan has closed. It writes the digest to one rolling GitHub issue labelled `owner-register-digest`, and a clean run still updates the same issue with a short clean result. It never edits the register or any repository file, never pushes to `main` and never opens a pull request. Closing or rewriting a row is Kim\'s or Bo\'s call.',
+  },
+  {
     file: '.github/workflows/push-to-dev-repo.yml',
     name: 'Push Main to Dev Repo',
     group: 'Repository ops & promotion',
-    humans: 'Copies this repository\'s `main` branch into a Dev repository. If no dev repo is assigned or it doesn\'t exist yet, it creates one automatically (`dry_run: true` and `create_backup: true` by default so you can preview diffs safely first).',
+    humans: 'Copies this repository\'s `main` branch into a Dev repository. If no dev repo is assigned or it doesn\'t exist yet, it creates one automatically (`dry_run: true` and `create_backup: true` by default so you can preview diffs safely first). After a successful push it keeps the two newest backups on the dev repo and deletes older ones with the same prefix.',
   },
   {
     file: '.github/workflows/repo-ops.yml',
     name: 'Repository Operations',
     group: 'Repository ops & promotion',
     humans: 'Weekly Sunday maintenance sweep checking live-site uptime, broken doc links, build reproducibility, oversized images, expired artifacts, and security advisories.',
+  },
+  {
+    file: '.github/workflows/weekly-doc-sweep.yml',
+    name: 'Weekly Doc Sweep',
+    group: 'Repository ops & promotion',
+    humans: 'Runs once a week on the newest `main`: runs the full doc checks (`check:doc-claims`, `verify:agent-doc-links` and `audit:docs -- --check`) over the whole tree instead of Nightly Upkeep\'s one-of-28 slice per night, and writes the findings with file paths to one rolling GitHub issue labelled `weekly-doc-sweep`. A clean run updates the same issue with a short clean result. It never edits a repository file, never pushes to `main` and never opens a pull request.',
   },
   {
     file: '.github/workflows/reusable-android-apk.yml',

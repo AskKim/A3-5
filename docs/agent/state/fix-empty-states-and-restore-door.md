@@ -18,7 +18,7 @@ Two small fixes approved by the owner on 2026-12-14, in two commits on one branc
 
 ### Fix 1 — the ten empty states
 
-Source of truth: `docs/agent/EMPTY_STATES_2026-12-14.md`. Only the ten that failed changed. No restyle,
+Source of truth: `AskKim/buffy` `audits/EMPTY_STATES_2026-12-14.md`. Only the ten that failed changed. No restyle,
 no new component, no new pattern; each uses the sentence shape the passing states already use.
 
 | # | File | New words |

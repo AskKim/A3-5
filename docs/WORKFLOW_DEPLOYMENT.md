@@ -53,22 +53,27 @@ Reusable workflows must maintain backward compatibility across all invocation ta
 
 ## Shipped Library (2026-11-28)
 
-Twenty-four reusable workflows and nineteen top-level workflows exist. Fifteen of the reusable files are called today; the other nine are deliberate templates: they work, nothing calls them, and each one either writes to a repository or needs a credential this repository does not have.
+Twenty-four reusable workflows and twenty-one top-level workflows exist. Fifteen of the reusable files are called today; the other nine are deliberate templates: they work, nothing calls them, and each one either writes to a repository or needs a credential this repository does not have.
 
 ### Callers & Top-Level Helpers
 
 | Workflow | Triggers | Purpose |
 | --- | --- | --- |
+| `orphan-docs-retired-cards.yml` | `workflow_dispatch`, weekly `41 2 * * 0` (Sunday 02:41 UTC) | Lists tracked `docs/**/*.md` pages with no inbound link and no index mention, and wake cards whose chat label is retired, on fresh `main`; reports paths and reasons in one rolling issue labelled `orphan-docs-retired-cards` (short clean result when empty); read-only, never pushes `main` or opens a PR |
+| `weekly-doc-sweep.yml` | `workflow_dispatch`, weekly `23 2 * * 0` (Sunday 02:23 UTC) | Runs the full `check:doc-claims`, `verify:agent-doc-links` and `audit:docs -- --check` sweep on fresh `main`, lists findings with file paths in one rolling issue labelled `weekly-doc-sweep` (short clean result when all pass); read-only, never pushes `main` or opens a PR |
 | `ci.yml` | `push` (ignores `queue-*`, `failed-*`, `backup/*`), `pull_request` | Full suite (`verify:coverage`), all `scripts/gates.json` gates, builds, mobile reflow, `schema-guard` |
 | `ci-reusable.yml` | `pull_request` → `main`, `workflow_dispatch` | Reusable trial: changes, lint-workflows, guard, build, pwa-audit, android-apk, roundtrip, license-check, smoke |
 | `land-queue.yml` | `push` (`queue-*`), `*/30` cron, `workflow_dispatch` | Single-writer Merge Train (`scripts/merge-train.ts`); skips polls cleanly when secrets or queue are empty |
 | `guardrails.yml` | `push` (ignores transient/backup), `pull_request`, `workflow_dispatch` | Parallel `reusable-actionlint.yml` + YAML/protected-folder/React-entrypoint checks |
 | `preflight.yml` | `push` (ignores transient/backup), `pull_request`, `workflow_dispatch` | Zero-install PreFlight manifest & context validation |
 | `repo-ops.yml` | `workflow_dispatch`, weekly `0 2 * * 0` (Sunday 02:00) | health (`auto` Pages probe / `workflow` mode), hygiene, web-extras, security-data |
-| `promote-to-pedigree.yml` | `workflow_dispatch` | Cross-repo `main` promotion (`dry_run: true`, timestamped source/target backup branches; `PEDIGREE_PROMOTE_TOKEN` or `DEV_REPO_PUSH_TOKEN`) |
-| `push-to-dev-repo.yml` | `workflow_dispatch`, `workflow_call` | Reusable dev-repo launcher: resolves or auto-creates a dev repo and pushes `main` to it (`dry_run: true` default) |
+| `promote-to-pedigree.yml` | `workflow_dispatch` | Cross-repo `main` promotion (`dry_run: true`, timestamped source/target backup branches, keeps the two newest per repo after a successful push and prunes older `backup/pre-promote-*` backups; `PEDIGREE_PROMOTE_TOKEN` or `DEV_REPO_PUSH_TOKEN`) |
+| `push-to-dev-repo.yml` | `workflow_dispatch`, `workflow_call` | Reusable dev-repo launcher: resolves or auto-creates a dev repo and pushes `main` to it (`dry_run: true` default); keeps the two newest backups on the dev repo after a successful push and prunes older `backup/pre-dev-sync-*` backups |
 | `ai-studio-1-launch-dev-repo.yml` / `ai-studio-2-sync-back-pr.yml` | `workflow_dispatch` | Lean (<1,000 file) AI Studio snapshot push (`dry_run: true` default) and PR sync-back (`anchor: snapshot` default roots the PR branch at the original `main` snapshot commit; `anchor: latest` uses the current `main` tip) |
+| `doc-index-check.yml` | `workflow_dispatch`, `53 9 * * *` (daily 09:53 UTC) | Checks on fresh `main` that every `docs/agent/state/*.md` and `docs/agent/findings/*.md` page has its row in the `docs/agent/README.md` tables and its entry in `docs/README.md` (via `npm run audit:docs`), that no README entry links a missing state or findings page, and that every page named by a rule in `docs/agent/rules/` exists; updates one rolling issue labelled `doc-index-check` (including a clean report); read-only, no branch or file write |
+| `owner-register-digest.yml` | `workflow_dispatch`, `27 9 * * *` (daily 09:27 UTC) | Runs `npm run verify:human-register` and `npm run owner:queue` on fresh `main`, lists open rows split into hard and soft with one-line asks, flags moved evidence anchors or closed tracked plans, and updates one rolling issue labelled `owner-register-digest` (including a clean report); report-only, never edits the register or any file |
 | `cleanup-failed-branches.yml` | `workflow_dispatch` (`dry_run: true`, `min_age_hours: 24`), `17 */6 * * *` (every 6 hours, real cleanup) | Fetches fresh `origin/main` and deletes `failed-*` branches older than the grace period when all their changes are already on current main (`git cherry` has no `+` lines, including patch-equivalent and merge-only branches); keeps any branch with a `+` line or fetch/ref error, the two named branches and every other prefix, and updates one rolling issue with the kept-unmerged list |
+| `report-failed-branches.yml` | `workflow_dispatch`, `47 8 * * *` (daily 08:47 UTC) | Report-only refresh of `failed-*` branches still unmerged with fresh `origin/main` and origin heads using the cleanup script's dry-run `git cherry` check; lists age and the failed gate when known, notes the three needs-a-call branches, comments only on the existing `failed-branch-cleanup` rolling issue, and never deletes a branch or opens a new issue |
 | `export_repo_to_md.yml` / `unzip.yml` | `workflow_dispatch` | Thin caller for `scripts/export-repo-to-md.py` (`commit_to_repo: false` default) and zip-slip-guarded unpacker (`dry_run: true` default) |
 
 ### Wired library

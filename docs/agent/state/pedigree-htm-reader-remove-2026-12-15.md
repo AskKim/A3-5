@@ -53,7 +53,7 @@ run on an invented sample, and no real Evans `.HTM` file exists anywhere. Real E
   `evans-flat-file-sample.XPEDX` is the post-V3 `.XPEDX` sample; the fixture README now says three
   samples and records that the invented `.htm` was removed with the reader.
 - Dated historical audit/state pages that mention the old reader or module id stay as history
-  (`docs/archive/...`, `docs/agent/reports/WALK_FINDINGS.md`, `docs/agent/EMPTY_STATES_2026-12-14.md`,
+  (`docs/archive/...`, `docs/agent/reports/WALK_FINDINGS.md`, `AskKim/buffy` `audits/EMPTY_STATES_2026-12-14.md`,
   `docs/agent/state/hide-growth-1.md`, dated lines in `docs/agent/rules/MODULES_AND_OVERLAPS.md`,
   `COVERAGE.md`, `V4_ENGINE_SHAPE_SURVEY.md`, `docs/decisions/decisions.json`, the 2026-12-14 error
   wording audits); active docs and counts that named the reader were corrected. A dated update line

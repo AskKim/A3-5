@@ -76,12 +76,12 @@ the walk (`89fe8a338`); the rest are findings for Kim and were left alone.
    the input is `type=number`; the adjacent unit select opens with `lbs / oz` selected (value
    `lbs_oz`). Entering `4.5` saved and printed `4 lb 8 oz`, so the conversion is right; the keeper
    still sees a decimal-pounds label beside a pounds-and-ounces picker with no preamble. Same as
-   A6 in [`FIRST_TEN_MINUTES_2026-12-14.md`](../FIRST_TEN_MINUTES_2026-12-14.md) (the picker then
+   A6 in [`audits/FIRST_TEN_MINUTES_2026-12-14.md`](https://github.com/AskKim/buffy/blob/main/audits/FIRST_TEN_MINUTES_2026-12-14.md) (the picker then
    showed `lb#oz`; it now shows `lbs / oz`). Wording policy, left OPEN.
 
 5. **Open — jargon and unexplained choices remain on the form.** Screens: add/edit at both
    widths. `Herd Status` offers `Kit / Active / Junior / Retired / Archived / Sold / Deceased`
-   with no definitions (A4 in `FIRST_TEN_MINUTES_2026-12-14.md`); `Parents` offers
+   with no definitions (A4 in `AskKim/buffy` `audits/FIRST_TEN_MINUTES_2026-12-14.md`); `Parents` offers
    `Unknown / Foundation Buck` / `Unknown / Foundation Doe` and `Show Legs Won` is pre-filled `0`
    with no explanation (A7); the second collapsed optional section holds `Ownership
    Classification` with `Owned / Reference / Outside` and no line saying what `Reference` or

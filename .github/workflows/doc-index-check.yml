@@ -1,0 +1,65 @@
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Runs every day on the newest `main` and checks that every page under
+#   `docs/agent/state/` and `docs/agent/findings/` has its row in the `docs/agent/README.md` tables
+#   and its entry in `docs/README.md`, that no row points at a page that is gone, and that every
+#   page a rule under `docs/agent/rules/` names exists. It reports every missing or stale row and
+#   every missing page in ONE rolling GitHub issue, and it updates the same issue with a clean
+#   report when nothing is wrong. It never edits a repository file, never pushes to `main` and
+#   never opens a pull request.
+# PART 2 — FOR AI / DEVELOPERS: Scheduled caller for `scripts/check-doc-index.ts` on a daily
+#   off-hour cron plus `workflow_dispatch`. Uses only the default `GITHUB_TOKEN` (`GH_TOKEN`) with
+#   `contents: read` and `issues: write`: the script runs `npm run audit:docs` for the
+#   `docs/README.md` entry check and adds the `docs/agent/README.md` row, stale-row and
+#   rule-named-page checks. The one rolling issue is labelled `doc-index-check` and marked
+#   `<!-- doc-index-check -->`; an existing open issue is edited in place. No branch is pushed and
+#   no repository file is changed, so the job needs no `contents: write`.
+#   Why 09:53 UTC: overnight in the owner's timezone, after Nightly Upkeep at 09:17 UTC and off the
+#   hour so it misses the Actions queue burst; the other crons are `17 */6 * * *`, `0 5 * * 1`,
+#   `*/30 * * * *`, `17 9 * * *`, `0 2 * * 0` and `0 6 * * 1`, so nothing collides.
+
+name: Doc Index Check
+
+on:
+  schedule:
+    - cron: "53 9 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: doc-index-check
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  doc-index-check:
+    name: Check doc index rows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout newest main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Check doc index rows
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: npx tsx scripts/check-doc-index.ts
