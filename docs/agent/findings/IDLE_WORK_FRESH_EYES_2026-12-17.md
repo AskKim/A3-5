@@ -16,8 +16,48 @@ code or copy changed.
 
 **Result: 18 breaks.**
 
-**Fix status:** not fixed in this turn — the work order says not to edit `IDLE_WORK.md`; all 18 breaks
-are recorded here with proposed wording.
+**Fix status (2026-12-17, commit `0e5349f66`):** all 18 breaks are fixed in
+[`docs/agent/state/IDLE_WORK.md`](../state/IDLE_WORK.md) in `0e5349f66`; none was moot and none is left
+open. The fix also updates job 41's next-job line for job 42, which was marked Done 2026-12-17 after
+this read. The read below is kept as written.
+
+**Fix status by break (2026-12-17, commit `0e5349f66`, fresh `origin/main` `f6421636d`).**
+
+| Break | Lines | Status | Commit |
+| --- | --- | --- | --- |
+| 1 | 24 | fixed | `0e5349f66` |
+| 2 | 44 | fixed | `0e5349f66` |
+| 3 | 92 | fixed | `0e5349f66` |
+| 4 | 96 | fixed | `0e5349f66` |
+| 5 | 96 | fixed | `0e5349f66` |
+| 6 | 102 | fixed | `0e5349f66` |
+| 7 | 112 | fixed | `0e5349f66` |
+| 8 | 122 | fixed | `0e5349f66` |
+| 9 | 142 | fixed | `0e5349f66` |
+| 10 | 146, 246 | fixed | `0e5349f66` |
+| 11 | 148 | fixed | `0e5349f66` |
+| 12 | 150 | fixed | `0e5349f66` |
+| 13 | 152 | fixed | `0e5349f66` |
+| 14 | 160 | fixed | `0e5349f66` |
+| 15 | 164 | fixed | `0e5349f66` |
+| 16 | 164 | fixed | `0e5349f66` |
+| 17 | 166 | fixed | `0e5349f66` |
+| 18 | 246 | fixed | `0e5349f66` |
+
+- Fresh main moved past the read basis: job 42 is now **Done 2026-12-17**, so the page has 40 Done
+  marks (9 / 5 / 15 / 11) and 30 open jobs. The date note adds 2026-12-17 (break 1), and job 41's
+  "Next job: job 42 remains open." became "Next job: job 42 was done 2026-12-17." in the same
+  commit. Job 42's "Next job revealed: none named; job 43 remains open." still holds.
+- Break 7 now says the badge decision is applied at `src/components/pedigree/PedigreeCanvas.tsx:195`
+  in `29566336e`, pinned by `names what the chart badge count counts and never shows bare ARBA Reg (15)`
+  in `src/components/__tests__/pedigreeScreenModes.render.test.tsx:446`. Break 12 now says the
+  same-animal save is refused (`604c71fc9`) and quotes the adapter-only check at
+  `crossTabLockAndReload.test.ts:415`; `TWO_TABS.md:25,96,174` were re-read to confirm both.
+- Only `docs/agent/state/IDLE_WORK.md` changed in the fix commit; no app code, copy, test, decision
+  row or other rules page changed.
+- Checks after the fix: `npm run audit:docs -- --check` PASS (4,663 files, 70 READMEs, 0 findings);
+  `npm run verify:agent-doc-links` PASS (3,312 links across 518 files, 140 fragments);
+  `git diff --check` PASS.
 
 | Lines | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
