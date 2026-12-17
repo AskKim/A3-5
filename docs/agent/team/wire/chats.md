@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 08:45 CST — chats (chat: c2188e4)
+
+- Did: F2 of workorder-test-signals-and-fixtures: CloudAppFolderSyncPanel keeps no store and writes no record, so the five port-driven tests in CloudAppFolderSyncPanel.test.tsx now wait on the sync ports' recorded call and the returned promise resolving to the RunCloudAppFolderSyncResult (or rejecting for PKCE) before reading the rendered status or alert (test commit 2d9023b87); red-first with the port calls removed failed all five at that wait, with the state writes removed failed four at the rendered status or alert, restored passed 9 of 9 with no timeout raised.
+- Ref: Row F2 marked [DONE] and rewritten to the real signal; claim c2188e4 released; branch freebuff/2188e448ffe4863bf402d437 lands through the Merge Train.
+- Do not repeat: No store record exists on this panel; no timeout, gate, budget, ceiling or known-red-tests file changed.
+- Chat: c2188e4
+
 ### 2026-12-17 08:41 CST — chats (chat: freebuff/350667a980d29f0d60f58ba7)
 
 - Did: Idle job 45 on fresh origin/main 771a47a1a, fresh production keeper build assets/index-Dmf87Eoh.js (builtAt 2026-12-17T14:19:51.127Z, commit 771a47a1, dev false, base /, precache 128 entries / 4407.78 KiB): loaded sample Rabbit once online, turned Manual App Offline Mode on in Settings → Developer → Runtime & Sync and kept the browser online (navigator.onLine true), then walked first screen, herd list, animal detail, add animal, export, print, settings/About, diagnostics/support, tasks and breeding at 1280 × 900 plus a 390 × 844 spot pass; all app chunks came from the service worker cache and four outbound requests reached the network, recorded as defects OFFLINE-NET-1 GET /settings/ (SW network-first navigation), OFFLINE-NET-2 GET /build.json (stale-shell check, not named in the five-path notice), OFFLINE-NET-3 GET /sw.js (browser worker update check) and OFFLINE-NET-4 GET https://github.com/AskKim/Pedigree/releases (About external link); no code fixed.
