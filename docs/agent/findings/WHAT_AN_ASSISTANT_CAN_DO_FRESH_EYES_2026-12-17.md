@@ -101,8 +101,10 @@ and preview tools. The source page was not edited; docs only. No code or copy ch
 start of the read on 2026-12-17 11:02:12 UTC. `docs/agent/rules/WHAT_AN_ASSISTANT_CAN_DO.md` is 43
 lines (35 non-blank), unchanged at the read tip and at the landing merge: last commit `9c19cb57f` on
 2026-12-14 20:50:53 UTC. `origin/main` advanced while the read ran; the landing branch merged fresh
-`origin/main` `7da411ad2`, which updated `LANDING.md`, `OFF_HOURS.md`, `BROWSER_EVIDENCE.md` and
-`scripts/merge-train.ts`; the citations and line numbers below were rechecked on the merged tree. The
+`origin/main` `7da411ad2` and then `68e7e8aba`. The first merge updated `LANDING.md`, `OFF_HOURS.md`,
+`BROWSER_EVIDENCE.md` and `scripts/merge-train.ts`; the citations and line numbers below were
+rechecked on the merged tree. The second merge added one state page and one README row, and its
+`docs/README.md` conflict was resolved by keeping both rows. The
 source page, code, copy and tests were left untouched; only this findings page and the two README
 index rows were added.
 
@@ -121,8 +123,8 @@ index rows were added.
 | Preview tool probe | tools `preview`, `preview_page`, `preview_debug` loaded; mode `preview` is an iframe the agent cannot inspect, mode `browser` is the full cloud browser; sandbox info carries `previewHostname` and `previewPort` |
 | Platform page probe | `docs/agent/platforms/` holds 8 pages (`claude`, `cline`, `copilot`, `cursor`, `freebuff`, `gemini`, `roo`, `windsurf`); `AGENT_PRIMERS` (`scripts/regen-agent-config.ts:180-197`) has 9 carriers from those 8 sources; `PLATFORM_RULES_FINDINGS.md:67,70,171,175,180` lists Codex CLI, Devin CLI and Aider; `AGENT_READING_MAP.md:30,62` lists Codex and the Aider read list |
 | Doc and code reads | `WHAT_AN_ASSISTANT_CAN_DO.md`, `LANDING.md`, `BROWSER_EVIDENCE.md`, `OFF_HOURS.md`, `FREEBUFF.md`, `docs/agent/platforms/*.md` (8 pages), `PLATFORM_RULES_FINDINGS.md`, `AGENT_READING_MAP.md`, `PLAN_LIFECYCLE.md`, `LIVE_HOSTING_AND_TOPOLOGY.md`, `docs/agent/README.md`, `docs/README.md`, `docs/agent/state/merge-train-additive-readme-rows-2026-12-17.md`, `scripts/land.ts`, `scripts/merge-train.ts`, `.github/workflows/land-queue.yml`, `.githooks/pre-push`, `package.json` |
-| `npm run audit:docs -- --check` | PASS: 4,635 files scanned, 70 READMEs, 0 findings (on this branch with this page and index rows) |
-| `npm run verify:agent-doc-links` | PASS: 3,415 Markdown links across 505 files, 216 fragments (on this branch with this page indexed) |
+| `npm run audit:docs -- --check` | PASS: 4,636 files scanned, 70 READMEs, 0 findings (on the merged tree with this page and index rows) |
+| `npm run verify:agent-doc-links` | PASS: 3,417 Markdown links across 506 files, 216 fragments (on the merged tree with this page indexed) |
 | `git diff --check` | PASS |
 
 **Line-by-line coverage.**
@@ -141,6 +143,6 @@ index rows were added.
 | 39-40 | Runner deltas; tool names are Freebuff's; each runner's own page under `docs/agent/platforms/` | break 3: 8 pages exist; Codex CLI, Devin CLI and Aider have none; only the Freebuff page names the tools |
 | 41-43 | Off-hours pointer and description of `OFF_HOURS.md` | match; link resolves |
 
-**Checks for this findings page.** `npm run audit:docs -- --check`, `npm run
-verify:agent-doc-links` and `git diff --check` run on this branch before landing; results are in the
-landing report. No page edit, code or copy change.
+**Checks for this findings page.** On the merged tree: `npm run audit:docs -- --check` PASS (4,636
+files scanned, 70 READMEs, 0 findings), `npm run verify:agent-doc-links` PASS (3,417 links across
+506 files, 216 fragments) and `git diff --check` PASS. No page edit, code or copy change.
