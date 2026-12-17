@@ -29,7 +29,7 @@ counts as a filled ancestor did not change.
 - Chat `2877c4e96a99dc9ae858255b`, branch `fix/f10-5-pedigree-counts` off `origin/main`
   (`6252172b2`), dev copy `AskKim/A3-5`. The live repo `AskKim/Pedigree` is not touched.
 - No plan file in `docs/plans/` owns this job, so no claim is taken. The findings row is
-  `docs/agent/FIRST_TEN_MINUTES_2026-12-14.md` F10-5.
+  `AskKim/buffy` `audits/FIRST_TEN_MINUTES_2026-12-14.md` F10-5.
 
 ### What each count counts
 

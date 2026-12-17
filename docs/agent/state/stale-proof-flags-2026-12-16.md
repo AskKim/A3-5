@@ -38,7 +38,7 @@ self-noted stale flag remained.
 - **Checked pages:** `state/import-receipt-wording-2026-12-15.md` (header: Landed `d3edc0d9a`,
   merge `f0704d8bf`); `findings/TWO_TABS.md` (leftover writes compared since `ac21514e9`, four
   checks in `twoTabsLeftovers.test.tsx`); `V3_TAG.md` (eleven keep-off modules);
-  `AUDIT_SWEEP_2026-12-14.md` (newer-proof pointers on C9, C15, C21).
+  `AskKim/buffy` `audits/AUDIT_SWEEP_2026-12-14.md` (newer-proof pointers on C9, C15, C21).
 - **Files changed:** `docs/agent/TAG_READINESS_2026-12-14.md` (row 3, row 9, Two-tab leftovers
   bullet), `docs/agent/state/tag-readiness-truth-2026-12-15.md` (stale-page note and its two
   table rows), this page, and the two docs index rows.

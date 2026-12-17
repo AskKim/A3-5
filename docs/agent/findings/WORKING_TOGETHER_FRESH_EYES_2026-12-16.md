@@ -40,7 +40,7 @@ This is a read-only check of [`docs/agent/rules/WORKING_TOGETHER.md`](../rules/W
 
 ### Notes (not counted as breaks)
 
-- Rule 8 also names "audit reports" as belonging in `AskKim/buffy`. A3-5 still holds audit-named pages such as `docs/agent/AUDIT_SWEEP_2026-12-14.md`, `docs/agent/reports/AUDIT_BUILD_SCREENS.md` and `docs/agent/findings/SAMPLE_DATA_AUDIT.md`; the 2026-12-16 decision record keeps findings and state pages in A3-5, so this may be wording rather than a clear break.
+- Rule 8 also names "audit reports" as belonging in `AskKim/buffy`. A3-5 still holds audit-named pages such as `AskKim/buffy` `audits/AUDIT_SWEEP_2026-12-14.md`, `AskKim/buffy` `audits/AUDIT_BUILD_SCREENS.md` and `docs/agent/findings/SAMPLE_DATA_AUDIT.md`; the 2026-12-16 decision record keeps findings and state pages in A3-5, so this may be wording rather than a clear break.
 - Rule 9 says to push a branch to origin before a turn ends. A cloud chat has no GitHub credentials in its shell, so it uses the connected GitHub push; the start page now says this. The rule is doable as written, but it does not name the cloud-chat path.
 
 ## PART 2 — FOR AI / DEVELOPERS

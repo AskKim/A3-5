@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Base:** `origin/main` at `fbad26270`, fetched fresh 2026-12-15; fresh main moved to
 `19fa886ad` while this branch was open and was merged in `97a1155a9`, then fresh main
 `15ddf3ece` (docs and a `herdRegistry` test only, no layout change) was merged in `64bf8dbf5`
-**Rows taken:** C1 and C8 in [`AUDIT_SWEEP_2026-12-14.md`](../AUDIT_SWEEP_2026-12-14.md)
+**Rows taken:** C1 and C8 in [`audits/AUDIT_SWEEP_2026-12-14.md`](https://github.com/AskKim/buffy/blob/main/audits/AUDIT_SWEEP_2026-12-14.md)
 
 ## PART 1 — FOR HUMANS
 

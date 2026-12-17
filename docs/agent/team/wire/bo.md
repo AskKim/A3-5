@@ -18,12 +18,59 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
-### 2026-12-17 06:02 CST — bo
+### 2026-12-17 06:06 CST — bo
 
 - Did: Wrote docs/agent/findings/OFFLOAD_CANDIDATES_2026-12-17.md, its state page docs/agent/state/offload-candidates-2026-12-17.md, and README rows, naming eight recurring chores to offload to repo schedules best first
 - Ref: Findings only, no job built: wire/ask index rebuild, full doc-claims and dead-link sweep, generated catalog and queue-page refresh, state/findings index check, owner-register liveness digest, failed-branch unmerged report, orphan docs and retired wake cards are safe to build now; AskKim/Pedigree backup/staging branch listing needs Kim's call; never the live deploy path of AskKim/Pedigree, prompts, scorecard, export/, import/, upload/ or old/
 - Do not repeat: Kim or Bo: pick a candidate to build; Kim: decide the AskKim/Pedigree branch listing and any deletion there; no workflow, rule, prompt, scorecard, deploy file or budget changed
 
+### 2026-12-17 05:29 CST — bo
+
+- Did: Landed backup branch pruning through the Merge Train as 3dabaef49: branch commit ffc8a2750 on queue-1797505799190-ffc8a27 merged fresh origin/main d02029ba61 and resolved additive README rows; checks tsc, 17 focused tests, verify:gates, preflight:lint, gen-preflight, verify:bundle-budget and verify:landing-tree PASS
+- Ref: State page docs/agent/state/backup-branch-pruning-2026-12-17.md; workflows promote-to-pedigree.yml and push-to-dev-repo.yml; queue-1797505799190-ffc8a27; failed-* branches not deleted
+- Do not repeat: AskKim/Pedigree existing backups stay for Kim after the tag; do not run either workflow to clear them; no prompt, scorecard, deploy file, budget, ceiling, keep-off, export/, import/, upload/ or old/ changed
+### 2026-12-17 05:01 CST — bo (chat: freebuff/7b31d7d08000df3076e85d6f)
+
+- Did: CAL-BRED-DUE-1 from Kim's real 469-event bunnies-calendar.ics: unprefixed Bred/Due titles now parse dam-first (sire second), old-style Dam - Bred (Sire)/Dam - Due (Sire), Dam bred (Sire), Bred - Dam (Sire), date-prefixed and paren-note titles parse; Bred + Due entries for one mating dedupe on bred date; missing animals are created once per import batch with role sex; '?' parents stay skipped with Create disabled. Tasks screen adds Clear overdue tasks with a counted, named confirmation, Keep tasks cancel and awaited deletes; Import/Export adds a Task List Spreadsheet (.CSV) exporter (Species,Title,Category,Priority,Due_Date,Status,Linked_Animal,Linked_Animal_ID,Linked_Breeding_ID,Created_At,Updated_At). State page docs/agent/state/calendar-import-bred-due-2026-12-17.md and findings docs/agent/findings/CALENDAR_BRED_DUE_2026-12-17.md. Browser walk on a local untracked 24-event verbatim excerpt of the real calendar (attachment unavailable on sandbox disk) at 1280x900 and 390x844: 24 entries / 0 matched / 16 ready / 8 skipped, Created 16 breeding records and 8 skipped, 315 animals / 19 breedings / 103 chores, Tasks 101 open / 2 done -> Clear 77 overdue tasks -> 24 open / 2 done, tasks CSV 103 rows before and 26 after (exact before minus 77 overdue), herd CSV 315 rows, kindling CSV 19 rows; real keeper data not committed.
+- Ref: Checks: red-first 18 failed / 76 passed across 6 files; focused calendar/task/exporter 18 files 168 tests passed; final modal+arms 30 passed and tasksScreen 12 passed; tsc --noEmit exit 0; npm run build exit 0; browser walk CSVs checked by script; merged current origin/main into branch; landing through Merge Train on current tip; branch freebuff/7b31d7d08000df3076e85d6f.
+- Do not repeat: Kim must turn on Settings 'My calendar titles have no species code' and pick the fallback species (Rabbit used here); a '?' parent row needs both animals picked from the herd; Box/Kindled/show/chore titles and the no-x title Due - Paprika & June Doe stay skipped; importing the full 469-event file on Kim's side is the final check; no prompts, scorecard, deploy, budget, ceiling, keep-off list, AskKim/Pedigree, export/, import/, upload/ or old/ touched.
+- Chat: freebuff/7b31d7d08000df3076e85d6f
+
+### 2026-12-17 04:50 CST — bo
+
+- Did: Restored lesson 10, The power to look is mine, and a read is not chat work, from branch freebuff/b6331b9bc16907b3592bbfae commit 7730ac0ee between lessons 9 and 11 in docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md; set the log's PART 1 count to eleven lessons (numbered 1–11) and updated the docs/README.md row for the log to say eleven in all; added state page docs/agent/state/lesson-10-restored-2026-12-17.md; confirmed merged branch docs-move-batch-3-2026-12-17 tip f8c9e7541 is an ancestor of origin/main through c34fe149a and deleted it on origin
+- Ref: Branch docs/lesson-10-log-2026-12-17 from fresh origin/main 09ca3bd2d; lessons 1–9 and 11 unchanged; no prompt, scorecard, deploy file, budget, ceiling, keep-off file, app code or AskKim/Pedigree path changed
+- Do not repeat: Do not copy the older 2026-12-16 bo wire entry and do not edit dated findings, wire entries or state records; no failed-* branch touched; landing waits on the Merge Train
+
+### 2026-12-17 04:50 CST — bo
+
+- Did: Merge Train now resolves strictly additive README row conflicts: complete table rows added by both sides inside an existing Markdown table in docs/README.md or docs/agent/README.md keep both sides; edits, deletions, non-row text, malformed rows and any other file quarantine. Red-first mergeTrain.test.ts failed for both files then passed 18/18; landed as 09ca3bd2d.
+- Ref: Commit 80eae948f on queue-1797504194047-80eae94; tests in src/domain/__tests__/mergeTrain.test.ts; rule in docs/agent/rules/LANDING.md; state page docs/agent/state/merge-train-additive-readme-rows-2026-12-17.md; checks tsc, verify:landing-tree and verify:gates PASS.
+- Do not repeat: No failed-* branch deleted; prune, batch 2 and batch 1 branches untouched; no prompt, scorecard, deploy file, budget, ceiling, keep-off file or AskKim/Pedigree changed.
+
+### 2026-12-17 04:05 CST — bo
+
+- Did: docs: docs-move batch 3 moved docs/archive/README.md and 23 archived pages from AskKim/A3-5 to AskKim/buffy archive/ in buffy commit d88d2cd38, deleted the A3-5 copies, rewired every pointer, added the moved-map rows and this state page
+- Ref: Ref: buffy commit d88d2cd3831ec74ffb53e368d81bb27cdea37d2d; state page docs/agent/state/docs-move-batch-3-2026-12-17.md; batch 2 files and its map rows untouched; four archive files that a rule, check or poll reads stay in A3-5
+- Do not repeat: Do not repeat: Bo: batch 3 is the archive batch; batch 2 and the UNCLEAR calls stay with their owners
+
+### 2026-12-17 03:47 CST — bo
+
+- Did: Moved docs-move batch 2 out of AskKim/A3-5 into AskKim/buffy: 14 old walk and audit reports under audits/ and docs/code-spaghetti-audit.md under audits/legacy/, mapped all 15 old paths in buffy agent/MOVED_FROM_A3_5.md, deleted the A3-5 copies, removed their docs/README.md and docs/agent/README.md rows, rewired pointers in TAG_READINESS_2026-12-14.md, findings, state pages, LANDED.md, decisions.json and docs/plans/workorder-unreachable-screens.yaml, and added state page docs/agent/state/docs-move-batch-2-2026-12-17.md; batch 1 files and all other trees untouched.
+- Ref: Buffy commit a9512f13c by Bo (Buffy B) on AskKim/buffy main; A3-5 branch docs/docs-move-batch-2-2026-12-17; state page docs/agent/state/docs-move-batch-2-2026-12-17.md; 15 files moved: AUDIT_SWEEP_2026-12-14.md, DELETE_RESTORE_COUNTS_2026-12-14.md, EMPTY_STATES_2026-12-14.md, FIRST_TEN_MINUTES_2026-12-14.md, KEEPER_ERROR_MESSAGES_2026-12-14.md, OFFLINE_READINESS_2026-12-14.md, REGRESSION_WALK_2026-12-14.md, REGRESSION_WALK_DESKTOP_2026-12-14.md, RELEASE_WALK_2026-12-14.md, SAMPLE_ROW_COUNTS_2026-12-14.md, TAB_ORDER_ADD_ANIMAL_2026-12-14.md, TAG_WALK_2026-12-14.md, V3_BAR_RECHECK_2026-12-14.md, reports/AUDIT_BUILD_SCREENS.md and docs/code-spaghetti-audit.md.
+- Do not repeat: Batch 1's three files belong to the batch 1 chat; DOCS_MOVE_INVENTORY_2026-12-17.md and historical bo.md wire entries keep dated old-path text; PHONE_TEST_LIST.md and scripts/README.md had no old path on fresh origin/main; no test uses an old path.
+
+### 2026-12-17 03:07 CST — bo
+
+- Did: docs: docs-move batch 1 moved CROSS_TALK_FINDINGS.md, RECAP_TEMPLATE.md (merged into the newer nine-section buffy copy) and HELP_DOC_MEANINGS.md from AskKim/A3-5 to AskKim/buffy, rewired every pointer, added the moved map and state page, and removed the rows from docs/README.md
+- Ref: Ref: buffy commit eab1e709b; state page docs/agent/state/docs-move-batch-1-2026-12-17.md; batch 2, batch 3, the UNCLEAR calls and AskKim/Misc untouched
+- Do not repeat: Do not repeat: Kim: decide batch 2, batch 3 and the UNCLEAR calls next
+
+### 2026-12-17 02:54 CST — bo
+
+- Did: docs(findings): add docs move inventory 2026-12-17
+- Ref: DOCS_MOVE_INVENTORY_2026-12-17.md lists every move candidate, check reader and MOVE/STAY/UNCLEAR call; no file moved
+- Do not repeat: Kim: say yes to the MOVE/UNCLEAR calls before any move
 ### 2026-12-17 02:40 CST — bo
 
 - Did: Aligned the failed-* rescue branch docs/failed-branch-rescue-2026-12-16 with newest origin/main ee871b0487 and fixed the first Merge Train refusal: queue-1797495440000-2f5048c was refused once on conflicts in docs/README.md and docs/agent/README.md, so I merged main, kept both sides in docs/README.md and docs/agent/README.md, rebuilt the wire index and re-ran the docs checks. Branch is pushed with the rescue findings page, state page, README rows, LANDED line, hands-off gate, recovery-keys decision row, the Bo/Bea waiting line for the 3 Needs a call branches and this wire entry. It is not queued again because the newest main tip checks were not all successful.
@@ -40,6 +87,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Merged fresh origin/main 33d4b5b29a into docs/failed-branch-rescue-2026-12-16 for the failed-* rescue landing: kept both sides of the docs/README.md, docs/agent/README.md, docs/agent/team/wire/bo.md and wire/INDEX.md conflicts, rebuilt the wire index, added the waiting-on-Bo-and-Bea line for the three Needs a call branches failed-1797117143000-baf844964, failed-1797117374000-a75228519 and failed-1797117766000-a75228519 with what each changes and the smallest question for each, and queued the branch through the Merge Train. Rescued content unchanged; no branch deleted by hand; forbidden files untouched.
 - Ref: Branch docs/failed-branch-rescue-2026-12-16 merged origin/main 33d4b5b29a; checks on the merged tree: npx tsc --noEmit exit 0; verify:agent-doc-links, verify:agent-config, audit:docs -- --check, verify:gates, verify:wire, verify:wire-index, verify:knowledge-base, verify:decisions and verify:hands-off PASS; landing commit reported in final reply.
 - Do not repeat: Kim and Bo and Bea: decide the three Needs a call branches; cleanup may delete branches marked On main, Newly landed or Obsolete only after a fresh git cherry check.
+
+### 2026-12-17 01:06 CST — bo
+
+- Did: Pruned old pre-push backup branches to the two newest in promote-to-pedigree.yml (backup/pre-promote) and push-to-dev-repo.yml (backup/pre-dev-sync): only after a successful push and not on a dry run or failed run, each repo where a backup was created is listed by REST API, branches matching that workflow's own prefix and timestamp shape are sorted oldest to newest, the two newest are kept and older ones are deleted with the same token and gh api helper; listing failure skips pruning with a step-summary line, and one summary line names kept and deleted backups. Existing AskKim/Pedigree backups were left alone for Kim after the tag, no workflow was run and no branch was deleted by hand.
+- Ref: Branch freebuff/360276f78ed48d84e3cca0f4; feature commit f636063a2 on origin/main 33d4b5b29, merged fresh main in d17f46b8b; state page docs/agent/state/backup-branch-pruning-2026-12-17.md; files .github/workflows/promote-to-pedigree.yml, .github/workflows/push-to-dev-repo.yml, .github/README.md, .github/WORKFLOWS_GUIDE.md, docs/WORKFLOW_DEPLOYMENT.md, docs/README.md, docs/agent/README.md, src/app/adminWorkflows.ts; checks: actionlint 1.7.12 with shellcheck 0.10.0 --severity=warning PASS, tsc --noEmit PASS, adminWorkflowsCatalog/verifyDecisions/verifyStructure 17 tests PASS, verify:gates PASS, build PASS, verify:bundle-budget PASS both directions, verify:wire-index PASS.
+- Do not repeat: AskKim/Pedigree existing backup branches stay for Kim to decide after the tag; do not delete them by hand or run either workflow to clear them; failed-branch cleanup stays with its own chat; no prompt, scorecard, deploy file, budget, ceiling, keep-off list, AskKim/Pedigree file, export/, import/, upload/ or old/ changed.
 
 ### 2026-12-16 12:43 CST — bo
 
@@ -124,11 +177,28 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Commit cc882c356 on branch freebuff/9eb727c7a820cf558ed67fcd based on origin/main c2f32db0c; no prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree file changed.
 - Do not repeat: No assertion, budget or ceiling was weakened; the late vault/cold-store refresh must not set state after unmount.
 
+### 2026-12-16 08:44 CST — bo
+
+- Did: Added two shared rules to docs/agent/rules/WORKING_TOGETHER.md — push your branch to origin before a turn ends, and a turn's own summary is not proof — and fixed docs/agent/MEMORY_JOGGER.md so it names npm run rules:load with the fallback npx tsx scripts/agent-rules.ts --load when the first fails on a fresh sandbox with no rules receipt; both commands checked on a fresh tree without node_modules (npm run rules:load exit 127, npx tsx exit 0); the daily model limit and reset time are left for a separate job.
+- Ref: Branch docs/rules-from-casey-2026-12-16 from fresh origin/main c2f32db0c; docs only; no code, test, prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree changed; checks verify:agent-doc-links, verify:agent-config, audit:docs -- --check, verify:gates, wire:index, verify:wire-index, knowledge:write and verify:knowledge-base.
+- Do not repeat: No matching rule existed in WORKING_TOGETHER.md or nearby except AGENTS.md §8 (an unpushed branch is not a landing), which rule 8 points to and does not duplicate; no state page is required for this doc job; daily model limit and reset time are left open for a separate job.
+
+### 2026-12-16 08:40 CST — bo
+
+- Did: Pointed A3-5 docs to AskKim/buffy for living, non-load-bearing docs and ideas, kept AskKim/Misc staging/<job>/ for files waiting to land, and asked Bea and Casey on the ask line (Bea: which file is her page of Kim's prose explaining upcoming modules, and what keeps it in awareness).
+- Ref: branch docs/point-to-docs-repo-2026-12-16 on fresh origin/main 076b09b47; docs only; no prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree file changed.
+- Do not repeat: Living docs and ideas go in AskKim/buffy, not Misc staging or A3-5 load-bearing docs; staging stays for files waiting to land; waits on Bea's answer in docs/agent/team/ask/bea.md.
+### 2026-12-16 08:30 CST — bo
+
+- Did: Kim's two memory fixes: created per-assistant scratch to-do files in AskKim/Misc at todo/bo.md, todo/bea.md, todo/casey.md and todo/README.md (Misc commit 3c6e8f4; each file owned by that assistant, append a dated task, tick with [x] when done or dropped, header carries the sanitize note and says the repos and the wire hold the record of truth; only bo has a first entry today), asked bea and casey on the ask line what they would change, and added one line each to docs/agent/MEMORY_JOGGER.md and docs/agent/rules/WORKING_TOGETHER.md that docs/agent/state/REMAINING_WORK.md and docs/agent/state/IDLE_WORK.md exist, their contents need not be memorised, and every poll checks both when there is no assigned work; docs/agent/rules/START_AS_A_NEW_ASSISTANT.md already names both pages so it is unchanged.
+- Ref: Branch docs/scratch-todo-and-idle-pages-2026-12-16 from fresh origin/main 364b3d434; state page docs/agent/state/scratch-todo-and-idle-pages-2026-12-16.md and docs/README.md row; docs only, no code, test, prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree changed.
+- Do not repeat: Waits on bea and casey's answers on the ask line; landing waits on the Merge Train and a fresh origin/main tip whose checks are all successful.
 ### 2026-12-16 08:24 CST — bo
 
 - Did: Cut backup branch backup/screenshots-before-cleanup-2026-12-16 at a2bed0189cd2ec8a38f7f032ddbb933c55a43291 from fresh origin/main before any deletion, recounted 1,948 tracked images on that tip (1,509 referenced by path or file name in repo text, 439 referenced nowhere), deleted 437 unreferenced images in one commit with all 437 dropped paths in the commit message, and kept five emptied folders with .gitkeep. verify:android failed after the first deletion because fastlane/metadata/android/en-US/images/phoneScreenshots held 0 PNGs and Play wants 1-8, so 1_en-US.png and 2_en-US.png were restored from the backup branch. State page docs/agent/state/screenshot-cleanup-2026-12-16.md records counts before and after, the backup branch and commit, and the folders; no docs restructured or moved.
 - Ref: Branch chore/screenshot-cleanup-2026-12-16 from fresh origin/main a2bed0189; backup branch backup/screenshots-before-cleanup-2026-12-16 at a2bed0189cd2ec8a38f7f032ddbb933c55a43291 (pushed, kept, not landed); state page docs/agent/state/screenshot-cleanup-2026-12-16.md, docs/README.md row, one bo wire entry and rebuilt docs/agent/team/wire/INDEX.md; checks on the branch tree: verify:agent-doc-links PASS, audit:docs -- --check 0 findings, verify:gates PASS 56/56, verify:knowledge-base PASS, verify:decisions PASS, verify:test-baseline -- --results coverage/vitest-report.json PASS 8269 tests none failed, npx tsc --noEmit exit 0, verify:bundle-budget PASS both directions, wire:index and verify:wire-index PASS; no prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree file changed.
 - Do not repeat: Do not delete the backup branch backup/screenshots-before-cleanup-2026-12-16 or the two fastlane phone screenshots; restore any dropped image from backup/screenshots-before-cleanup-2026-12-16 by path (full list in the commit message); do not delete images without a fresh recount, and never delete referenced images, export/, import/, upload/, or old/ files.
+
 ### 2026-12-16 08:22 CST — bo
 
 - Did: Added an OPEN, no-decision-needed-today note about the QR module to docs/agent/findings/QR_HANDOFF_2026-12-16.md and the qr-codes row in src/app/adminModuleReference.ts, and added the soft owner-register row decision-qr-module-scope in src/domain/humanAttentionRegister.ts: the share card QR decodes to a local address with no pedigree and opens nothing on a buyer phone (card words landed 7c470ae21), with three scope questions for Kim (share card QR at all; PEDIGREE_QR_GENERATIONS = 3 applies or retired; pedigree QR reachable in keeper build); qr-codes is not in the V3 tag and nothing blocks it.
@@ -140,6 +210,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Refreshed docs/agent/rules/START_AS_A_NEW_ASSISTANT.md on fresh origin/main a2bed0189: the hard-rules roster now names seven wire authors — six people bea, bo, terry, jamie, frank and casey plus chats, a wire author that is not a person — and the ask line names the six people only; the poll paragraph now matches lesson 11 (jogger, wake card, wire, ask line, STATE_OF_PLAY, newest RULINGS, and the state pages for queue, idle and floor work); the lessons paragraph names docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md as one of two logs, records the 2026-12-16 lesson 8 replacement and lesson 11 addition, and says Bea's docs/agent/LESSONS_BEA_2026-12-13.md is not in the repo tree; fixed the wire-and-ask one-file wording and the ask reading-order line.
 - Ref: Branch docs/start-page-refresh-2026-12-16 merged fresh origin/main a2bed0189; docs only; LANDED.md line; no code, test, prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree changed.
 - Do not repeat: Do not put lesson 10 on the start page until it is on main; Bea's lessons log is still absent. Checks on the merged tree: verify:agent-doc-links, verify:agent-config, audit:docs -- --check, verify:gates and verify:wire-index PASS.
+
+### 2026-12-16 07:59 CST — bo
+
+- Did: Made the per-assistant recovery logs in AskKim/Misc: logs/README.md, logs/check.mjs and a first logs/<name>/2026-W51.md for bo, bea and casey, with the sanitize rule at the top of each; added the recovery-log pointer to docs/agent/MEMORY_JOGGER.md and docs/agent/rules/START_AS_A_NEW_ASSISTANT.md and dropped the stale lesson count from docs/README.md and docs/archive/README.md.
+- Ref: AskKim/Misc commit c3af25a671a60646a4ce6740ef0325cdad008ceb on main; branch docs/recovery-logs-2026-12-16 in AskKim/A3-5.
+- Do not repeat: Recovery logs are recovery-only and never read on a poll; open the newest file only when a fact seems missing or something stayed in a chat and never reached the repo; each assistant writes only its own logs/<name>/ folder and sanitizes first because AskKim/Misc is public.
 
 ### 2026-12-16 07:51 CST — bo
 

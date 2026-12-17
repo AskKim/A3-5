@@ -10,7 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 This is the page the next assistant reads to pick up this job cold. It says which chat and branch the
 work lives on, what the job was, what is finished, what is still moving, what waits on Kim, which files
 this run touched, and the next exact step. It is short on purpose: the work itself is in
-[`FIRST_TEN_MINUTES_2026-12-14.md`](../FIRST_TEN_MINUTES_2026-12-14.md).
+[`audits/FIRST_TEN_MINUTES_2026-12-14.md`](https://github.com/AskKim/buffy/blob/main/audits/FIRST_TEN_MINUTES_2026-12-14.md).
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -29,7 +29,7 @@ this run touched, and the next exact step. It is short on purpose: the work itse
 
 - The walk ran on the public dev preview `https://askkim.github.io/A3-5/` at 390 × 844, in a fresh
   workspace named `Pine Row Rabbitry`, one rabbit species, all six steps.
-- The record is written: [`docs/agent/FIRST_TEN_MINUTES_2026-12-14.md`](../FIRST_TEN_MINUTES_2026-12-14.md),
+- The record is written: [`audits/FIRST_TEN_MINUTES_2026-12-14.md`](https://github.com/AskKim/buffy/blob/main/audits/FIRST_TEN_MINUTES_2026-12-14.md),
   `## PART 1 — FOR HUMANS` first, `## PART 2 — FOR AI / DEVELOPERS` second. Forty-two stopping points,
   each with the screen, the exact words and what the keeper must guess. Seven named findings, F10-1 to
   F10-7, none fixed.
@@ -83,7 +83,7 @@ Nothing. The walk is finished, and F10-1 is fixed and pushed on this branch. The
 
 ### Files touched by this run
 
-- `docs/agent/FIRST_TEN_MINUTES_2026-12-14.md` — the walk, and the F10-1 section.
+- `AskKim/buffy` `audits/FIRST_TEN_MINUTES_2026-12-14.md` — the walk, and the F10-1 section.
 - `docs/agent/state/idle-a7.md` — this page.
 - `docs/README.md` — two rows added.
 - `src/components/hub/PrintableReportsButton.tsx` — new: the door, as its own component.

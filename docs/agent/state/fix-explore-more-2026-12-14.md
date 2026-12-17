@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Branch:** `fix/explore-more-one-species`, cut from `origin/main` at
 `0a8ca9de811c8a2d0c0cea13a14b5081e571cdf0` (fetched 2026-12-15); `origin/main` `61daf6203` was
 merged in before landing. Landed through the Merge Train; the merge sha is in the chat reply.
-**Finding:** `docs/agent/TAG_WALK_2026-12-14.md` finding 3,
+**Finding:** `AskKim/buffy` `audits/TAG_WALK_2026-12-14.md` finding 3,
 `src/components/SampleDataNotice.tsx` (`onLoadSampleData(missingSampleSpecies)` on the walked tip).
 
 ## PART 1 — FOR HUMANS

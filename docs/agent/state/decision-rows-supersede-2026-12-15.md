@@ -56,7 +56,7 @@ of date, if its old id were swapped for the new row id, and rewriting the senten
 page's meaning. So none was rewritten; a reader who opens the old row in `decisions.json` is sent to
 the live row by `supersededBy`.
 
-- `docs/agent/REGRESSION_WALK_2026-12-14.md` lines 27, 43 and 84 — the 2026-12-14 walk says the old
+- `AskKim/buffy` `audits/REGRESSION_WALK_2026-12-14.md` lines 27, 43 and 84 — the 2026-12-14 walk says the old
   chips row was amended on that date and describes its `Filter:` label. The new row says that
   screen is gone; swapping the id would make the amendment and regression text false.
 - `docs/agent/team/LANDED.md` lines 141, 169, 175 and 181 — these are past landing records from
@@ -70,7 +70,7 @@ the live row by `supersededBy`.
   still active. Swapping ids would make both false.
 - `docs/agent/findings/SITE_FIELD_GUIDE.md` lines 407 and 477 — the 2026-12-12 field guide says no
   wool module exists and records the old row. Swapping the id would make that false.
-- `docs/archive/agent/TEAMMATE_DAY_REPORT.md` lines 123 and 134 — a historical day report that says
+- `AskKim/buffy` `archive/agent/TEAMMATE_DAY_REPORT.md` lines 123 and 134 — a historical day report that says
   the old wool panel is on every rabbit page and settled by the old row. Swapping the id would make
   it false.
 - `docs/agent/team/DECISIONS.md` line 39 — restates the old herd-chip rule in one line without an
