@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 08:14 CST — chats (chat: c9c9dc5)
+
+- Did: F19 of workorder-test-signals-and-fixtures: the prompts directory writes no prompt record, so the seven folder-scan refresh tests in promptsDirectoryScreenFlows.render.test.tsx now wait on the fetch manifest port's recorded call and settled manifest read (or rejection) before they read the rendered record or status (test commit 8db1cc092); red-first with the scan fetch removed failed all seven at the new port wait, with the state write removed failed four at the rendered record, restored passed 13 of 13 with no timeout raised.
+- Ref: Row F19 marked [DONE] and rewritten to the real signal; claim c9c9dc5 released; branch wo/f19-prompts-manifest-port-signal lands through the Merge Train.
+- Do not repeat: No prompt-record write exists on this screen; no timeout, gate, budget, ceiling or known-red-tests file changed.
+- Chat: c9c9dc5
+
 ### 2026-12-17 07:56 CST — chats (chat: freebuff/5dd8d3c83eb4cd0e6a3c7e33)
 
 - Did: Fixed all 42 check:doc-claims findings after the 2026-12-17 docs move on fresh origin/main 26aca8f00: updated moved paths to AskKim/buffy in DOCS_MOVE_INVENTORY_2026-12-17.md, RECAP_TEMPLATE_FRESH_EYES_2026-12-17.md, docs-move-batch-3-2026-12-17.md and LANDED.md; added state page docs/agent/state/doc-claims-after-docs-move-2026-12-17.md and README rows; docs only.
