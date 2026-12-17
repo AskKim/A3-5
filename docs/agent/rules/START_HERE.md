@@ -24,7 +24,7 @@ Run it again whenever you come back after a merge, and before you claim a plan.
 
 ## The night's record
 
-[`NIGHT_RUN_2026-12-13.md`](../../archive/agent/NIGHT_RUN_2026-12-13.md) is the durable account of the run that
+`NIGHT_RUN_2026-12-13.md` in `AskKim/buffy` (`archive/agent/NIGHT_RUN_2026-12-13.md`) is the durable account of the run that
 ended on `main` `034ae1bfc`: what landed and what it changed for a keeper, what is red at rest and
 why, the open owner rows with their ids, the tools that now exist, the guidance added that night,
 and the numbers — suite, coverage, chunks, boot, precache — each with the command it came from.
@@ -55,6 +55,5 @@ Freebuff session also reads `FREEBUFF.md`), and run `npm run rules:load` once in
 picking up work — queue, claim, the four commands, landing, and what needs the owner.
 [`WORK_ORDER_PROTOCOL.md`](./WORK_ORDER_PROTOCOL.md) holds the plan-file rules,
 [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md) the claim lifetimes,
-[`LANDING_WINDOW.md`](LANDING.md) how a landing happens, and
-[`MERGE_INTEGRITY.md`](LANDING.md) why a landing merge can drop a file. Read the one your
+[`LANDING.md`](LANDING.md) how a landing happens, and why a landing merge can drop a file. Read the one your
 task names; this page does not repeat them.

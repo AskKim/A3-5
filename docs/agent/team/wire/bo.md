@@ -18,6 +18,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-17 04:05 CST — bo
+
+- Did: docs: docs-move batch 3 moved docs/archive/README.md and 23 archived pages from AskKim/A3-5 to AskKim/buffy archive/ in buffy commit d88d2cd38, deleted the A3-5 copies, rewired every pointer, added the moved-map rows and this state page
+- Ref: Ref: buffy commit d88d2cd3831ec74ffb53e368d81bb27cdea37d2d; state page docs/agent/state/docs-move-batch-3-2026-12-17.md; batch 2 files and its map rows untouched; four archive files that a rule, check or poll reads stay in A3-5
+- Do not repeat: Do not repeat: Bo: batch 3 is the archive batch; batch 2 and the UNCLEAR calls stay with their owners
 ### 2026-12-17 03:07 CST — bo
 
 - Did: docs: docs-move batch 1 moved CROSS_TALK_FINDINGS.md, RECAP_TEMPLATE.md (merged into the newer nine-section buffy copy) and HELP_DOC_MEANINGS.md from AskKim/A3-5 to AskKim/buffy, rewired every pointer, added the moved map and state page, and removed the rows from docs/README.md
