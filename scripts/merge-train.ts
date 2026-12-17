@@ -23,6 +23,9 @@
  * Hard guardrails:
  *   - Zero `-s ours` / `-X ours` on real files; only `scripts/merge-integrity.json#regeneratedPaths`
  *     may be reset to `origin/main` before regeneration.
+ *   - A conflict in `docs/README.md` or `docs/agent/README.md` may resolve only by concatenating
+ *     complete table rows added by both sides inside an existing Markdown table. Any edit or
+ *     deletion of an existing line, non-row text, malformed row, or other file quarantines.
  *   - `refs/heads/queue-<id>` is deleted ONLY after (a) `<incoming_sha>` is confirmed an ancestor
  *     of `origin/main`, OR (b) `refs/heads/failed-<id>` is pushed at `<incoming_sha>`.
  *   - Never `--force` push to `main`.
@@ -38,6 +41,7 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { summariseBudgetFailure } from './verify-bundle-budget.ts';
@@ -174,6 +178,220 @@ function loadRegeneratedPatterns(cwd: string): RegExp[] {
 
 function isRegeneratedPath(relPath: string, patterns: RegExp[]): boolean {
   return patterns.some((re) => re.test(relPath));
+}
+
+/** Hand-edited index tables whose simultaneous additive row conflicts have one safe answer. */
+const ADDITIVE_ROW_FILES = new Set(['docs/README.md', 'docs/agent/README.md']);
+const ROW_MARKER_SIZE = 9;
+const ROW_MARK_OURS = `${'<'.repeat(ROW_MARKER_SIZE)} TRAIN_OURS`;
+const ROW_MARK_BASE = `${'|'.repeat(ROW_MARKER_SIZE)} TRAIN_BASE`;
+const ROW_MARK_SEP = '='.repeat(ROW_MARKER_SIZE);
+const ROW_MARK_THEIRS = `${'>'.repeat(ROW_MARKER_SIZE)} TRAIN_THEIRS`;
+
+type RowMergeSegment =
+  | { kind: 'text'; lines: string[] }
+  | { kind: 'conflict'; ours: string[]; base: string[]; theirs: string[] };
+
+/** The cells of one pipe-delimited Markdown table row, or null when it is not a complete row. */
+function tableRowCells(line: string): string[] | null {
+  const trimmed = line.trim();
+  if (trimmed.length < 3 || !trimmed.startsWith('|') || !trimmed.endsWith('|')) return null;
+  const cells: string[] = [];
+  let current = '';
+  for (let i = 1; i < trimmed.length - 1; i += 1) {
+    const char = trimmed[i];
+    if (char === '\\' && i + 1 < trimmed.length - 1) {
+      current += char + trimmed[i + 1];
+      i += 1;
+      continue;
+    }
+    if (char === '|') {
+      cells.push(current);
+      current = '';
+    } else {
+      current += char;
+    }
+  }
+  cells.push(current);
+  return cells.length >= 2 ? cells : null;
+}
+
+function isSeparatorRow(line: string): boolean {
+  const cells = tableRowCells(line);
+  return cells !== null && cells.every((cell) => /^:?-{3,}:?$/.test(cell.trim()));
+}
+
+function isExistingTableLine(line: string): boolean {
+  const cells = tableRowCells(line);
+  return cells !== null && cells.some((cell) => cell.trim().length > 0);
+}
+
+/** A complete data row: every cell is filled, and it is not a header separator row. */
+function isCompleteAddedRow(line: string): boolean {
+  if (isSeparatorRow(line)) return false;
+  const cells = tableRowCells(line);
+  return cells !== null && cells.every((cell) => cell.trim().length > 0);
+}
+
+function parseRowMergeSegments(text: string): RowMergeSegment[] | null {
+  const lines = text.split('\n');
+  const segments: RowMergeSegment[] = [];
+  let textLines: string[] = [];
+  let i = 0;
+  const pushText = (): void => {
+    segments.push({ kind: 'text', lines: textLines });
+    textLines = [];
+  };
+  while (i < lines.length) {
+    if (lines[i] !== ROW_MARK_OURS) {
+      textLines.push(lines[i]);
+      i += 1;
+      continue;
+    }
+    pushText();
+    i += 1;
+    const ours: string[] = [];
+    while (i < lines.length && lines[i] !== ROW_MARK_BASE) {
+      if (lines[i] === ROW_MARK_OURS || lines[i] === ROW_MARK_THEIRS) return null;
+      ours.push(lines[i]);
+      i += 1;
+    }
+    if (i >= lines.length) return null;
+    i += 1;
+    const base: string[] = [];
+    while (i < lines.length && lines[i] !== ROW_MARK_SEP) {
+      if (lines[i] === ROW_MARK_OURS || lines[i] === ROW_MARK_THEIRS) return null;
+      base.push(lines[i]);
+      i += 1;
+    }
+    if (i >= lines.length) return null;
+    i += 1;
+    const theirs: string[] = [];
+    while (i < lines.length && lines[i] !== ROW_MARK_THEIRS) {
+      if (lines[i] === ROW_MARK_OURS) return null;
+      theirs.push(lines[i]);
+      i += 1;
+    }
+    if (i >= lines.length) return null;
+    i += 1;
+    segments.push({ kind: 'conflict', ours, base, theirs });
+  }
+  pushText();
+  return segments;
+}
+
+/** True only when the insertion point sits inside an existing Markdown table. */
+function isInsideExistingTable(previousLines: string[], nextLines: string[]): boolean {
+  if (previousLines.length === 0) return false;
+  const previous = previousLines[previousLines.length - 1];
+  if (!isExistingTableLine(previous)) return false;
+  const next = nextLines.length > 0 ? nextLines[0] : '';
+  if (next.trim() !== '' && isSeparatorRow(next)) return false;
+  for (let i = previousLines.length - 1; i >= 0; i -= 1) {
+    if (!isExistingTableLine(previousLines[i])) break;
+    if (isSeparatorRow(previousLines[i])) return true;
+  }
+  return false;
+}
+
+type AdditiveRowResult = { ok: true; content: string } | { ok: false; reason: string };
+
+/**
+ * Resolve a three-way merge only when every conflict hunk is complete table rows added by both
+ * sides inside an existing table. Anything else returns a reason for the quarantine.
+ */
+function resolveAdditiveRowText(merged: string): AdditiveRowResult {
+  const segments = parseRowMergeSegments(merged);
+  if (!segments) return { ok: false, reason: 'could not read the conflict hunks' };
+  const output: string[] = [];
+  let conflicts = 0;
+  for (let index = 0; index < segments.length; index += 1) {
+    const segment = segments[index];
+    if (segment.kind === 'text') {
+      output.push(...segment.lines);
+      continue;
+    }
+    conflicts += 1;
+    if (segment.base.length > 0) {
+      return { ok: false, reason: 'edits or deletes an existing line' };
+    }
+    if (segment.ours.length === 0 || segment.theirs.length === 0) {
+      return { ok: false, reason: 'edits or deletes an existing line' };
+    }
+    for (const line of [...segment.ours, ...segment.theirs]) {
+      if (!isCompleteAddedRow(line)) {
+        return { ok: false, reason: 'adds text that is not a complete table row' };
+      }
+    }
+    const nextSegment = segments[index + 1];
+    const nextLines = nextSegment && nextSegment.kind === 'text' ? nextSegment.lines : [];
+    if (!isInsideExistingTable(output, nextLines)) {
+      return { ok: false, reason: 'adds rows outside an existing table' };
+    }
+    const seen = new Set<string>();
+    for (const line of [...segment.ours, ...segment.theirs]) {
+      const key = line.trim();
+      if (seen.has(key)) return { ok: false, reason: 'adds a duplicate table row' };
+      seen.add(key);
+    }
+    output.push(...segment.ours, ...segment.theirs);
+  }
+  if (conflicts === 0) return { ok: false, reason: 'no conflict hunks found' };
+  return { ok: true, content: output.join('\n') };
+}
+
+/** Read the three index stages, validate the conflict strictly, and stage the resolved rows. */
+function resolveAdditiveRowFile(
+  cwd: string,
+  relPath: string
+): { ok: true } | { ok: false; reason: string } {
+  const base = git(cwd, ['show', `:1:${relPath}`]);
+  const ours = git(cwd, ['show', `:2:${relPath}`]);
+  const theirs = git(cwd, ['show', `:3:${relPath}`]);
+  if (base.status !== 0 || ours.status !== 0 || theirs.status !== 0) {
+    return { ok: false, reason: 'one side added or deleted the file, not an additive row conflict' };
+  }
+  const tempDir = fs.mkdtempSync(path.join(tmpdir(), 'merge-train-rows-'));
+  try {
+    const oursPath = path.join(tempDir, 'ours');
+    const basePath = path.join(tempDir, 'base');
+    const theirsPath = path.join(tempDir, 'theirs');
+    fs.writeFileSync(oursPath, ours.stdout, 'utf8');
+    fs.writeFileSync(basePath, base.stdout, 'utf8');
+    fs.writeFileSync(theirsPath, theirs.stdout, 'utf8');
+    const mergeRes = runCmd(
+      'git',
+      [
+        'merge-file',
+        '--diff3',
+        '-p',
+        `--marker-size=${ROW_MARKER_SIZE}`,
+        '-L',
+        'TRAIN_OURS',
+        '-L',
+        'TRAIN_BASE',
+        '-L',
+        'TRAIN_THEIRS',
+        oursPath,
+        basePath,
+        theirsPath,
+      ],
+      cwd
+    );
+    if (!mergeRes.stdout && mergeRes.status !== 0) {
+      return { ok: false, reason: `git merge-file failed: ${(mergeRes.stderr || mergeRes.stdout).trim()}` };
+    }
+    const merged = resolveAdditiveRowText(mergeRes.stdout);
+    if (!merged.ok) return merged;
+    fs.writeFileSync(path.join(cwd, relPath), merged.content, 'utf8');
+    const addRes = git(cwd, ['add', '--', relPath]);
+    if (addRes.status !== 0) {
+      return { ok: false, reason: `could not stage the resolved rows: ${(addRes.stderr || addRes.stdout).trim()}` };
+    }
+    return { ok: true };
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
 }
 
 function fileHash(filePath: string): string {
@@ -487,26 +705,63 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         const mergeRes = git(cwd, ['merge', '--no-ff', '--no-commit', incomingRef]);
         const regeneratedPatterns = loadRegeneratedPatterns(cwd);
 
-        const unmergedOut = gitOrThrow(cwd, ['diff', '--name-only', '--diff-filter=U']);
-        const unmerged = unmergedOut
-          .split('\n')
-          .map((l) => l.trim())
-          .filter(Boolean);
+        const readUnmerged = (): string[] =>
+          gitOrThrow(cwd, ['diff', '--name-only', '--diff-filter=U'])
+            .split('\n')
+            .map((l) => l.trim())
+            .filter(Boolean);
+        const unmerged = readUnmerged();
         const hadUnmerged = unmerged.length > 0;
         const realConflicts = unmerged.filter((p) => !isRegeneratedPath(p, regeneratedPatterns));
-        if (realConflicts.length > 0 || (mergeRes.status !== 0 && !hadUnmerged)) {
+        if (mergeRes.status !== 0 && !hadUnmerged) {
           git(cwd, ['merge', '--abort']);
-          const reason =
-            realConflicts.length > 0
-              ? `conflict in ${realConflicts.join(', ')}`
-              : `merge failed: ${(mergeRes.stderr || mergeRes.stdout).trim()}`;
+          const reason = `merge failed: ${(mergeRes.stderr || mergeRes.stdout).trim()}`;
           processed.push(await quarantineBranch(cwd, branch, incomingSha, reason, setStatus));
           continue;
         }
 
-        if (unmerged.length > 0) {
-          gitOrThrow(cwd, ['checkout', '--ours', '--', ...unmerged]);
-          gitOrThrow(cwd, ['add', ...unmerged]);
+        let remainingUnmerged = unmerged;
+        if (realConflicts.length > 0) {
+          if (!realConflicts.every((p) => ADDITIVE_ROW_FILES.has(p))) {
+            git(cwd, ['merge', '--abort']);
+            const reason = `conflict in ${realConflicts.join(', ')}`;
+            processed.push(await quarantineBranch(cwd, branch, incomingSha, reason, setStatus));
+            continue;
+          }
+          let rowFailure: string | null = null;
+          for (const relPath of realConflicts) {
+            const resolved = resolveAdditiveRowFile(cwd, relPath);
+            if (!resolved.ok) {
+              rowFailure = `conflict in ${relPath}: ${resolved.reason}`;
+              break;
+            }
+            console.log(`[merge-train] resolved additive table rows in ${relPath}`);
+          }
+          if (rowFailure !== null) {
+            git(cwd, ['merge', '--abort']);
+            processed.push(await quarantineBranch(cwd, branch, incomingSha, rowFailure, setStatus));
+            continue;
+          }
+          remainingUnmerged = readUnmerged();
+        }
+
+        if (remainingUnmerged.length > 0) {
+          const leftoverReal = remainingUnmerged.filter((p) => !isRegeneratedPath(p, regeneratedPatterns));
+          if (leftoverReal.length > 0) {
+            git(cwd, ['merge', '--abort']);
+            processed.push(
+              await quarantineBranch(
+                cwd,
+                branch,
+                incomingSha,
+                `conflict in ${leftoverReal.join(', ')}`,
+                setStatus
+              )
+            );
+            continue;
+          }
+          gitOrThrow(cwd, ['checkout', '--ours', '--', ...remainingUnmerged]);
+          gitOrThrow(cwd, ['add', ...remainingUnmerged]);
         }
 
         const markerFiles = hasConflictMarkersInTree(cwd);

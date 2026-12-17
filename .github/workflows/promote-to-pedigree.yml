@@ -3,9 +3,13 @@
 #
 # PART 1 — FOR HUMANS: Safely promotes `main` from a source repo into a target repo's `main`
 #   (replacing its contents). Previews changes (`dry_run: true`) and creates timestamped backup
-#   branches on both repos (`create_backups: true`) by default. Never touches `release`.
+#   branches on both repos (`create_backups: true`) by default. After a successful push it keeps the
+#   two newest backups per repo and deletes older ones with the same prefix. Never touches `release`.
 # PART 2 — FOR AI / DEVELOPERS: Manual cross-repo promotion (push to target or pull into this repo)
 #   using `PEDIGREE_PROMOTE_TOKEN` or `DEV_REPO_PUSH_TOKEN` via `GIT_ASKPASS` and REST API ref backups.
+#   After the push succeeds, a prune step lists each repo where a backup was created, keeps the two
+#   newest branches matching `BACKUP_BRANCH_PREFIX` with the workflow's timestamp shape, and deletes
+#   the rest by REST API. A dry run, a failed run or a failed listing never deletes a branch.
 #   Accepts optional `PROMOTE_TARGET_REPO` var/secret; blank target defaults to this repository.
 #
 #   THE TOKEN MUST WRITE THE TARGET REPO, WORKFLOWS INCLUDED: the promotion replaces the target
@@ -50,7 +54,7 @@ on:
         required: true
         default: true
       create_backups:
-        description: "Create timestamped backup branches on both source and target before replacing"
+        description: "Create timestamped backup branches on both source and target before replacing (keeps the two newest per repo)"
         type: boolean
         required: true
         default: true
@@ -212,6 +216,7 @@ jobs:
           echo "Target: ${DST_REPO}@${DST_BRANCH}"
 
       - name: Fetch source and target, preview diff, and promote
+        id: promote
         shell: bash
         env:
           SRC_REPO: ${{ steps.cfg.outputs.source_repo }}
@@ -324,15 +329,18 @@ jobs:
           fi
 
           BACKUP_DESC="Disabled"
+          BACKUP_REPOS=()
           if [ "$CREATE_BACKUPS" = "true" ]; then
             echo "Creating source backup branch ${SRC_REPO}@${SRC_BACKUP} (${SRC_SHA})..."
             GH_TOKEN="$PROMOTE_TOKEN" gh api "repos/${SRC_REPO}/git/refs" -X POST \
               -f "ref=refs/heads/${SRC_BACKUP}" -f "sha=${SRC_SHA}" >/dev/null
+            BACKUP_REPOS+=("$SRC_REPO")
             BACKUP_DESC="\`${SRC_REPO}@${SRC_BACKUP}\`"
             if [ "$DST_EXISTS" = "true" ]; then
               echo "Creating target backup branch ${DST_REPO}@${DST_BACKUP} (${DST_SHA})..."
               GH_TOKEN="$PROMOTE_TOKEN" gh api "repos/${DST_REPO}/git/refs" -X POST \
                 -f "ref=refs/heads/${DST_BACKUP}" -f "sha=${DST_SHA}" >/dev/null
+              BACKUP_REPOS+=("$DST_REPO")
               BACKUP_DESC="${BACKUP_DESC}, \`${DST_REPO}@${DST_BACKUP}\`"
             fi
           fi
@@ -360,5 +368,114 @@ jobs:
             exit 1
           fi
 
+          {
+            echo "pushed=true"
+            echo "backup_repos<<__BACKUP_REPOS__"
+            if [ "${#BACKUP_REPOS[@]}" -gt 0 ]; then
+              printf '%s\n' "${BACKUP_REPOS[@]}"
+            fi
+            echo "__BACKUP_REPOS__"
+          } >> "$GITHUB_OUTPUT"
+
           echo "Done: ${DST_REPO}@${DST_BRANCH} replaced from ${SRC_REPO}@${SRC_BRANCH} (${SRC_SHA})."
           write_summary "Promoted successfully" "$BACKUP_DESC"
+
+      - name: Prune old backup branches
+        if: ${{ success() && !inputs.dry_run && steps.promote.outputs.pushed == 'true' }}
+        continue-on-error: true
+        shell: bash
+        env:
+          BACKUP_REPOS: ${{ steps.promote.outputs.backup_repos }}
+          PROMOTE_TOKEN: ${{ secrets.PEDIGREE_PROMOTE_TOKEN || secrets.DEV_REPO_PUSH_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          PREFIX="${BACKUP_BRANCH_PREFIX}"
+          PREFIX_RE="${PREFIX//./\\.}"
+          STAMP_RE='[0-9]{8}-[0-9]{6}Z'
+          SUMMARY=""
+
+          append_summary() {
+            SUMMARY="${SUMMARY}${SUMMARY:+; }$1"
+          }
+
+          join_names() {
+            local out="" item
+            for item in "$@"; do
+              out="${out}${out:+, }${item}"
+            done
+            printf '%s' "${out:-none}"
+          }
+
+          prune_repo() {
+            local repo="$1"
+            local branches=""
+            if ! branches="$(GH_TOKEN="$PROMOTE_TOKEN" gh api --paginate --jq '.[].name' "repos/${repo}/branches?per_page=100" 2>/dev/null)"; then
+              echo "::warning::Could not list branches on ${repo}; skipping backup prune there."
+              append_summary "${repo}: skipped (could not list branches)"
+              return 0
+            fi
+
+            local candidates=()
+            local branch stamp
+            while IFS= read -r branch; do
+              [ -n "$branch" ] || continue
+              if [[ "$branch" =~ ^${PREFIX_RE}-.+-(${STAMP_RE})$ ]]; then
+                stamp="${BASH_REMATCH[1]}"
+                candidates+=("${stamp}"$'\t'"${branch}")
+              fi
+            done <<< "$branches"
+
+            if [ "${#candidates[@]}" -eq 0 ]; then
+              append_summary "${repo}: no ${PREFIX} backups found"
+              return 0
+            fi
+
+            local sorted=()
+            mapfile -t sorted < <(printf '%s\n' "${candidates[@]}" | LC_ALL=C sort -t $'\t' -k1,1 -k2,2)
+            local total="${#sorted[@]}"
+            local keep_from=$(( total > 2 ? total - 2 : 0 ))
+            local kept=() deleted=() failed=()
+            local i entry name
+            for (( i = 0; i < total; i++ )); do
+              entry="${sorted[$i]}"
+              name="${entry#*$'\t'}"
+              if (( i >= keep_from )); then
+                kept+=("$name")
+              elif GH_TOKEN="$PROMOTE_TOKEN" gh api -X DELETE "repos/${repo}/git/refs/heads/${name}" >/dev/null 2>&1; then
+                deleted+=("$name")
+                echo "Deleted old backup ${repo}@${name}."
+              else
+                failed+=("$name")
+                echo "::warning::Could not delete old backup ${repo}@${name}; leaving it in place."
+              fi
+            done
+
+            local kept_text deleted_text
+            kept_text="$(join_names "${kept[@]}")"
+            deleted_text="$(join_names "${deleted[@]}")"
+            if [ "${#failed[@]}" -gt 0 ]; then
+              deleted_text="${deleted_text}; failed to delete: $(join_names "${failed[@]}")"
+            fi
+            append_summary "${repo}: kept ${kept_text}; deleted ${deleted_text}"
+          }
+
+          if [ -z "${BACKUP_REPOS:-}" ]; then
+            append_summary "no backups were created this run"
+          else
+            declare -A SEEN=()
+            while IFS= read -r repo; do
+              [ -n "$repo" ] || continue
+              if [ -n "${SEEN[$repo]:-}" ]; then continue; fi
+              SEEN["$repo"]=1
+              prune_repo "$repo"
+            done <<< "$BACKUP_REPOS"
+          fi
+
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+            {
+              echo ""
+              echo "Backup prune: ${SUMMARY}."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "Backup prune: ${SUMMARY}."
