@@ -77,7 +77,7 @@ output and plan skips. On the tree that added the command it reported the two fi
 tree.
 
 ```text
-The Storage Stress page opens at `?route=storage-stress` and is held by `scripts/verify-storage-stress.ts` with `npm run verify:storage-stress`.
+The Storage Stress page lives in `src/components/StorageStressPage.tsx`, a full-page view inside `src/components/AdminScreen.tsx` opened from Admin → Storage Stress; no `scripts/verify-storage-stress.ts` or `npm run verify:storage-stress` exists in the tree today.
 ```
 
 Run it after a rename, a deleted screen or a doc sweep.
