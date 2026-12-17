@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 10:38 CST — chats (chat: freebuff/322d9227a579a1482bb63702)
+
+- Did: Bumped Gradle 8.13 to 8.14.9 across the Android wrapper distributionUrl, every CI setup-gradle pin and reusable default, verify-android, android-wrapper README and the dependabot note; AGP 8.13.2 and Kotlin stay unchanged; gradlew, gradlew.bat and gradle-wrapper.jar stay unchanged because the 8.13 wrapper launched 8.14.9 in the CodeQL gradlew builds.
+- Ref: Commit 54003e891; CI (Reusable Trial) run 50102611494 android-apk / build-apk success with setup-gradle 8.14.9; CodeQL run 50102601302 java-kotlin Stage PWA and Build wrapper success through ./gradlew; verify:android, npx tsc --noEmit, verify:gates, preflight:lint and verify:landing-tree PASS; landing through the Merge Train.
+- Do not repeat: No Gradle 9 or AGP 9 bump; AGP 8.13.2 and Kotlin unchanged; wrapper jar and scripts not regenerated; the Out-of-date Gradle version notice remains because Gradle 9 exists; no unrelated code, live repo, gates, ceilings, budget or master prompt touched; nothing waits on another chat.
+- Chat: freebuff/322d9227a579a1482bb63702
+
 ### 2026-12-17 09:43 CST — chats (chat: ask-per-assistant-2026-12-17)
 
 - Did: Asked Bea and Casey by ask line to move their own per-assistant memory and task content from AskKim/staging todo/bea.md and todo/casey.md into AskKim/buffy agent/per-assistant/<name>/memory.md and tasks.md, keeping existing entries and the folder README layout, and to leave a pointer in their staging todo file like Bo did.
