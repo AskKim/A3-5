@@ -49,6 +49,13 @@ marker, newest first.
 - Do not repeat: Leave dated historical AskKim/Misc mentions as history unless a check fails; docs/agent/team/MISC_BRIDGE.md keeps its file name because no check requires a rename; the icon sprite sheet row is removed and must not be re-added; no live repo, app behaviour, gate, ceiling, budget or master prompt touched; nothing waits on another chat.
 - Chat: Buffy
 
+### 2026-12-17 08:55 CST — chats (chat: cf98bc5)
+
+- Did: F3 of workorder-test-signals-and-fixtures: AnimalEditorModal writes no animal row and holds no store, so its save is the onSave(draft, photos?) port call; the sale/offload test in animalEditor.deep.render.test.tsx now resolves a deferred onSave promise before reading the offload prompt and the cross-tab conflict test waits on the onSave port call and its rejected promise before reading the alert (test commit be9cb4f85); removing the await onSave call failed 14 tests at that port wait, restored passed 24 of 24 with no timeout raised.
+- Ref: Row F3 marked [DONE] and rewritten to the real signal; claim cf98bc5 released; branch wo/f3-animal-editor-save-port-signal lands through the Merge Train.
+- Do not repeat: No animal-row write exists on this component; no timeout, gate, budget, ceiling or known-red-tests file changed.
+- Chat: cf98bc5
+
 ### 2026-12-17 08:45 CST — chats (chat: c2188e4)
 
 - Did: F2 of workorder-test-signals-and-fixtures: CloudAppFolderSyncPanel keeps no store and writes no record, so the five port-driven tests in CloudAppFolderSyncPanel.test.tsx now wait on the sync ports' recorded call and the returned promise resolving to the RunCloudAppFolderSyncResult (or rejecting for PKCE) before reading the rendered status or alert (test commit 2d9023b87); red-first with the port calls removed failed all five at that wait, with the state writes removed failed four at the rendered status or alert, restored passed 9 of 9 with no timeout raised.
