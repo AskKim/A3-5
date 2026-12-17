@@ -30,7 +30,7 @@ asking. A page nobody can find is not a state page.
 
 In three places.
 
-It goes into every brief. It is checked at the end of a turn, before the work is called done. And an
+It is named in `AR:` work-order briefs. It is checked at the end of a turn, before the work is called done. And an
 agent that cannot name its state page has not finished.
 
 The point is the cost of a memory wipe: with the page in place, a wipe costs a read, not the work.
@@ -51,7 +51,8 @@ fix in place". Two failures of the same kind is a refusal, not bad luck.
 
 ### Where the rule stands
 
-This page is the rule. The formal decision row in `docs/decisions/decisions.json` is not yet written:
+This page is the rule, not the state-page index. The real index is the `state/` table in
+[`docs/agent/README.md`](./README.md). The formal decision row in `docs/decisions/decisions.json` is not yet written:
 that part waits until Kim confirms the wording.
 
 ## PART 2 — FOR AI / DEVELOPERS
@@ -65,7 +66,7 @@ on whom; the files touched; the next exact step. Not a chat summary.
 **Where it lives:** in the repo, or in the agent's own folder. Named so a reader finds it without
 asking.
 
-**How it is checked:** it is named in every brief; it is checked at the end of a turn before the work
+**How it is checked:** it is named in `AR:` work-order briefs; it is checked at the end of a turn before the work
 is called done; an agent that cannot name its state page has not finished.
 
 **Why:** a memory wipe costs a read instead of the work. Kim's words: memory is what makes an
