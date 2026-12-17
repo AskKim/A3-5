@@ -9,7 +9,8 @@
  * Row S2 of `workorder-coverage-repo-sweep-3`. The row's own shape (a missing namespace, a canary
  * that cannot be read) was already covered by `opfsExportCanary.test.ts`; what was really dark is the
  * LOWER layer: the three readers that give up when `localStorage` is not there at all, and the
- * inspection walk when a folder refuses to list or a file refuses to give its size.
+ * inspection walk when a folder refuses to list or a file refuses to give its size. Row S2b extends
+ * this file with the one-shot store branch of the rescue dump reader (`getAll()` not returning a list).
  * Fixture note: every existing OPFS test installs a localStorage shim and a well-behaved in-memory
  * folder, so a browser WITHOUT localStorage and a folder whose `values()` throws were impossible to
  * reach; those two shapes are the whole point here.
@@ -18,11 +19,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   clearOpfsPruneSyncWarning,
+  dumpIndexedDbDatabaseToOpfs,
   inspectOpfsNamespaces,
   readOpfsPruneSyncWarning,
   shouldRunExportCanary,
 } from '../opfsNamespaceAndCanary';
-import { setOpfsRootResolverForTest } from '../opfsStorage';
+import { resetOpfsProbesForTests, setOpfsRootResolverForTest } from '../opfsStorage';
 import { createInMemoryOpfsMock } from './support/inMemoryOpfs';
 
 type RootHandle = ReturnType<typeof createInMemoryOpfsMock>['rootHandle'];
@@ -47,6 +49,7 @@ function unlistable(root: RootHandle, ns: string): RootHandle {
 
 afterEach(() => {
   setOpfsRootResolverForTest(null);
+  resetOpfsProbesForTests();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -90,5 +93,68 @@ describe('the inspection walk', () => {
     expect(backups?.fileCount).toBe(0);
     expect(backups?.entries).toEqual([]);
     expect(report.namespaces.map((ns) => ns.namespace)).toEqual(['tmp', 'backups', 'cold']);
+  });
+});
+
+describe('the rescue dump store reader', () => {
+  it('treats a one-shot store whose getAll result is not a list as empty', async () => {
+    const { rootHandle } = createInMemoryOpfsMock();
+    setOpfsRootResolverForTest(async () => rootHandle);
+
+    const answer = (result: unknown) => {
+      const request: { result?: unknown; onsuccess?: (() => void) | null } = { result };
+      queueMicrotask(() => request.onsuccess?.());
+      return request;
+    };
+
+    const db = {
+      objectStoreNames: ['odd', 'animals'],
+      onversionchange: null,
+      close: vi.fn<() => void>(),
+      transaction(names: string[]) {
+        const name = String(names[0]);
+        return {
+          objectStore() {
+            if (name === 'odd') {
+              return { getAll: () => answer({ not: 'a list' }) };
+            }
+            return {
+              openCursor() {
+                const request: { result?: unknown; onsuccess?: (() => void) | null } = {};
+                const rows = [{ id: 'a1' }];
+                let index = 0;
+                const emit = () => {
+                  queueMicrotask(() => {
+                    request.result =
+                      index < rows.length
+                        ? {
+                            value: rows[index],
+                            advance: () => {
+                              index += 1;
+                              emit();
+                            },
+                          }
+                        : null;
+                    request.onsuccess?.();
+                  });
+                };
+                emit();
+                return request;
+              },
+            };
+          },
+        };
+      },
+    };
+    vi.stubGlobal('indexedDB', { open: () => answer(db) });
+
+    const meta = await dumpIndexedDbDatabaseToOpfs('pedigree-db', 'VersionError on open');
+
+    expect(meta).not.toBeNull();
+    const dir = await rootHandle.getDirectoryHandle('backups');
+    const handle = await dir.getFileHandle(String(meta?.fileName));
+    const dump = JSON.parse(await (await handle.getFile()).text());
+    expect(dump.stores.odd).toBeUndefined();
+    expect(dump.stores.animals).toEqual([{ id: 'a1' }]);
   });
 });
