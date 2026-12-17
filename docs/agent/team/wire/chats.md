@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-16 22:57 CST — chats (chat: freebuff/613e74ac2db9de55a52f519f)
+
+- Did: Implemented work-order rows 8-14 COMPONENTS-1..5 and HOOKS-1..2 as behaviour tests; after coverage 94.16/83.71/91.99/95.54
+- Ref: workorder-coverage-weak-spots all 14 rows DONE; claim released
+- Do not repeat: nothing from Kim; rows 8-14 landing through Merge Train
+- Chat: freebuff/613e74ac2db9de55a52f519f
+
 ### 2026-12-16 22:20 CST — chats (chat: freebuff/613e74ac2db9de55a52f519f)
 
 - Did: Final rerun after the plan summary refresh: npm run verify:coverage PASS, statements 93.97, branches 83.52, functions 91.85, lines 95.35, 8,420 tests passed; released claim c613e74 so rows 8-14 are free.
