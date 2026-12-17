@@ -10,6 +10,8 @@
  * Render guards for `CalendarImportModal`. The modal takes `initialIcsText` so the whole read → match →
  * review path runs without a file picker.
  */
+import fs from 'node:fs';
+import path from 'node:path';
 import { useState } from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -458,5 +460,87 @@ describe('CalendarImportModal', () => {
     });
     await waitFor(() => expect(document.body.textContent).toContain('notes-renamed.ics'));
     expect(document.body.textContent).toContain('no calendar entries');
+  });
+
+  it('MESSY-3 counts an untitled entry and recovers an unclosed entry from the messy fixture', async () => {
+    const icsText = fs.readFileSync(
+      path.join(process.cwd(), 'docs/fixtures/import-samples/messy-2026-12-16/calendar-defects.ics'),
+      'utf8'
+    );
+    const messyAnimals = [
+      createEmptyAnimal({ id: 'm-buck', name: 'Copper Creek Firestorm', species: 'Rabbit', sex: 'Male' }),
+      createEmptyAnimal({ id: 'm-doe', name: 'Ember Cross', species: 'Rabbit', sex: 'Female' }),
+      createEmptyAnimal({ id: 'm-tansy', name: 'Copper Creek Rabbitry Tansy', species: 'Rabbit', sex: 'Female' }),
+    ];
+    const onCreateBreedings = vi.fn(async (_rows: CalendarImportApplyRow[]) => 2);
+    render(
+      <CalendarImportModal
+        open
+        onClose={vi.fn()}
+        speciesProfiles={profiles}
+        animals={messyAnimals}
+        settings={settings}
+        todayIso="2026-12-16"
+        onCreateBreedings={onCreateBreedings}
+      />
+    );
+    const input = screen.getByLabelText(/Calendar file \(\.ics\)/) as HTMLInputElement;
+    fireEvent.change(input, {
+      target: {
+        files: [new File([icsText], 'calendar-defects.ics', { type: 'text/calendar' })],
+      },
+    });
+    await waitFor(() => expect(document.body.textContent).toContain('calendar-defects.ics'));
+    const text = document.body.textContent || '';
+    expect(text).toContain('6 entries in calendar-defects.ics · 3 matched · 3 ready · 3 skipped');
+    expect(text).toContain('The date window left out no entries.');
+    expect(text).toContain('Bred - Firestorm x Tansy');
+    expect(text).toContain('2026-12-24');
+    fireEvent.click(screen.getByLabelText(/Show every calendar entry/));
+    expect(document.querySelectorAll('[aria-label^="Decision for"]').length).toBe(6);
+    expect(document.body.textContent).toContain('Entry with no title');
+    expect(document.body.textContent).toContain('This calendar entry has no title, so there is nothing to save.');
+    expect(document.body.textContent).toContain(
+      'This calendar entry has a date that could not be read, so there is nothing to save.'
+    );
+    expect(document.body.textContent).toContain('Skipped Entry with no title');
+    expect(document.body.textContent).toContain('Skipped Bred - Firestorm x Tansy — This calendar entry has a date that could not be read, so there is nothing to save.');
+  });
+
+  it('MESSY-6 names an impossible calendar date as a date that could not be read', async () => {
+    const icsText = fs.readFileSync(
+      path.join(process.cwd(), 'docs/fixtures/import-samples/messy-2026-12-16/calendar-defects.ics'),
+      'utf8'
+    );
+    const messyAnimals = [
+      createEmptyAnimal({ id: 'm-buck', name: 'Copper Creek Firestorm', species: 'Rabbit', sex: 'Male' }),
+      createEmptyAnimal({ id: 'm-doe', name: 'Ember Cross', species: 'Rabbit', sex: 'Female' }),
+      createEmptyAnimal({ id: 'm-tansy', name: 'Copper Creek Rabbitry Tansy', species: 'Rabbit', sex: 'Female' }),
+    ];
+    render(
+      <CalendarImportModal
+        open
+        onClose={vi.fn()}
+        speciesProfiles={profiles}
+        animals={messyAnimals}
+        settings={settings}
+        todayIso="2026-12-16"
+        onCreateBreedings={vi.fn(async () => 3)}
+      />
+    );
+    const input = screen.getByLabelText(/Calendar file \(\.ics\)/) as HTMLInputElement;
+    fireEvent.change(input, {
+      target: {
+        files: [new File([icsText], 'calendar-defects.ics', { type: 'text/calendar' })],
+      },
+    });
+    await waitFor(() => expect(document.body.textContent).toContain('calendar-defects.ics'));
+    const text = document.body.textContent || '';
+    expect(text).not.toContain('The date window left out 1 entry.');
+    expect(text).toContain('The date window left out no entries.');
+    expect(text).toContain('6 entries in calendar-defects.ics · 3 matched · 3 ready · 3 skipped');
+    expect(text).toContain(
+      'Skipped Bred - Firestorm x Tansy — This calendar entry has a date that could not be read, so there is nothing to save.'
+    );
   });
 });

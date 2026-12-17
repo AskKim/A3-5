@@ -60,12 +60,12 @@ files were re-walked on `b4c1ef55`; every screenshot linked below is from that b
 
 ### The defects, worst first
 
-#### MESSY-1 — Two untagged animals with one name become one animal, and the receipt says 0 left out
+#### MESSY-1 — Two untagged animals with one name become one animal, and the receipt says 0 left out — Fixed in `93e65e2e6`
 
 **Input file attached:** [`same-name-no-tag.csv`](../../fixtures/import-samples/messy-2026-12-16/same-name-no-tag.csv)
 (two rows, both `Name=Echo`, blank tattoo, different inventing notes and dates).
 
-**What the keeper sees.** The review says `Animals & Ancestors 1` and
+**Old (walked at `b4c1ef55` on 2026-12-16).** The review said `Animals & Ancestors 1` and
 `Merge 1 Animals Into This App`; there is no warning on the review, the toast or the receipt.
 The receipt says `Came in: 2 animal rows from a 2-row file.` / `New animal added: 1.` /
 `Left out: 0 rows — every row had an animal name or ear tag.` The herd has one `Echo`.
@@ -74,6 +74,18 @@ The receipt says `Came in: 2 animal rows from a 2-row file.` / `New animal added
 it into the first and then tells the keeper every row was accounted for. That is the worst kind of
 import result: one animal is lost and the count says nothing is missing. The second row's notes and
 birth date are dropped as well.
+
+**New (fixed, commit `93e65e2e6`).** `same-name-no-tag.csv` now yields two animals named `Echo`
+with distinct ids: the first keeps DOB `2023-06-01` and notes `First invented Echo with no tag`, the
+second keeps DOB `2023-07-02` and notes `Second invented Echo with no tag`. `resolveOrInsertAnimal`
+no longer merges an untagged row by name alone when the existing animal also has no tag or
+registration number; the second row becomes its own record. The preview diagnostics read 2 rows
+and 2 animals read, so the receipt counts are true: `Came in: 2 animal rows from a 2-row file.`,
+`Already in your herd: 0 matched existing animals.`, `New animals added: 2.`, and
+`Left out: 0 rows — every row had an animal name or ear tag.` The red-first test is
+`importMessyFiles.test.ts` > `MESSY-1 keeps both untagged Echo rows as two animals and counts both`;
+it failed on unmodified main with `expected [ Array(1) ] to have a length of 2 but got 1` and
+passes after the fix.
 
 **Screenshots:** [`02-same-name-no-tag-review-390.png`](../state/messy-data-2026-12-16/02-same-name-no-tag-review-390.png),
 [`02-same-name-no-tag-after-390.png`](../state/messy-data-2026-12-16/02-same-name-no-tag-after-390.png),
@@ -127,29 +139,83 @@ Hub read `2 animals · 0 breedings` and `1 species · 0 chores`. Herd read `Spec
 [`01-duplicate-tags-after-390.png`](../state/messy-data-2026-12-16/01-duplicate-tags-after-390.png),
 [`01-duplicate-tags-herd-390.png`](../state/messy-data-2026-12-16/01-duplicate-tags-herd-390.png).
 
-#### MESSY-3 — Two calendar entries vanish before the review and never appear in any count
+#### MESSY-3 — Two calendar entries vanish before the review and never appear in any count — Fixed in `091aee692`
 
 **Input file attached:** [`calendar-defects.ics`](../../fixtures/import-samples/messy-2026-12-16/calendar-defects.ics),
 UIDs `cal-no-summary` (a VEVENT with `DTSTART;VALUE=DATE:20261223` and no `SUMMARY`) and
 `cal-unclosed` (`SUMMARY:Bred - Firestorm x Tansy`, `DTSTART;VALUE=DATE:20261224`, and no
 `END:VEVENT`).
 
-**What the keeper sees.** The file has **six** VEVENT blocks. The review says
+**Old (walked at `b4c1ef55` on 2026-12-16).** The file has **six** VEVENT blocks. The review said
 `3 entries in calendar-defects.ics · 2 matched · 2 ready · 1 skipped` and
 `The date window left out 1 entry.` Even after ticking `Show every calendar entry`, only those
-three rows exist and the one left-out count is the impossible date (MESSY-6). The no-summary and
-unclosed entries are not listed, named, counted or warned about: four of six entries are accounted
-for and two are simply gone.
+three rows existed and the one left-out count was the impossible date (MESSY-6). The no-summary and
+unclosed entries were not listed, named, counted or warned about: four of six entries were accounted
+for and two were simply gone.
 
-**Why it is wrong.** An unclosed VEVENT that names a real pairing is lost without a word. A
-VEVENT with no title also disappears rather than being counted as unreadable. The review's own
-promise is that a skipped entry is counted and never dropped in silence; these two are dropped
-before matching, so the `Show every calendar entry` checkbox cannot reveal them.
+**Why it was wrong.** An unclosed VEVENT that names a real pairing was lost without a word. A
+VEVENT with no title also disappeared rather than being counted as unreadable. The review's own
+promise is that a skipped entry is counted and never dropped in silence; these two were dropped
+before matching, so the `Show every calendar entry` checkbox could not reveal them.
 
-**Screenshots:** [`08-calendar-defects-review-390.png`](../state/messy-data-2026-12-16/08-calendar-defects-review-390.png),
+**New (fixed, commit `091aee692`).** `parseIcsEntries` in
+`src/features/ics-calendar/icsReader.ts` keeps every VEVENT in file order: one with no `SUMMARY`
+becomes an `untitled` entry, and an event with no `END:VEVENT` is flushed at the next
+`BEGIN:VEVENT` or at the end of the file. `parseIcsEvents` still returns only titled events, so its
+old contract and test are unchanged. `CalendarImportModal` turns an untitled entry into a review row
+with a plain skip reason; `matchCalendarEvents` reports it as `unparsed` with
+`skipKind: 'missing-title'`; `resolveCalendarImportPlan` uses the reason
+`This calendar entry has no title, so there is nothing to save.` The unclosed `cal-unclosed`
+entry is recovered and matched on `2026-12-24` with its 6 chores. On `calendar-defects.ics` with
+the Rabbit sample herd the review at that build read
+`5 entries in calendar-defects.ics · 3 matched · 3 ready · 2 skipped` and
+`The date window left out 1 entry.` (the impossible date, MESSY-6, unchanged), and lists all five
+in-window rows: the folded, timed and recovered unclosed pairings, the escaped-text skip, and
+`Entry with no title` on `2026-12-23` skipped with
+`This calendar entry has no title, so there is nothing to save.` Five in-window rows plus the one
+left-out entry account for all six VEVENTs.
+
+**Red-first test.** `calendarImportModal.render.test.tsx` >
+`MESSY-3 counts an untitled entry and recovers an unclosed entry from the messy fixture` failed on
+unmodified main with `expected ... to contain '5 entries in calendar-defects.ics · 3 matched · 3
+ready · 2 skipped'` while the review showed `3 entries in calendar-defects.ics · 2 matched · 2
+ready · 1 skipped`; `icsReader.test.ts` >
+`recovers an event with no END:VEVENT before the next event or the end of the file` failed with
+`expected [ 'next' ] to deeply equal [ 'unclosed-then-next', 'next' ]`. Both pass after the fix,
+and no existing test was weakened or removed.
+
+**Browser check (build `091aee69`, 390 × 844).** On the built preview (`assets/index-BxXEKRnK.js`,
+`builtAt: 2026-12-16T15:30:16.125Z`, `commit: 091aee69`, `dev: false`) after first-run Rabbit sample
+setup, `calendar-defects.ics` through `Review a Calendar (.ICS) File` reviewed as
+`5 entries in calendar-defects.ics · 3 matched · 3 ready · 2 skipped` with
+`The date window left out 1 entry.` and `Create 3 pairings`. With `Show every calendar entry`
+ticked, five rows were listed: the folded `2026-12-20` match, the timed `2026-12-22T14:30:00Z`
+match, `Vet visit, hoof trim; Dec 20` on `2026-12-21`, `Entry with no title` on `2026-12-23` with
+`This calendar entry has no title, so there is nothing to save.`, and the recovered
+`Bred - Firestorm x Tansy` on `2026-12-24` (Rabbit match, `Adds 6 chores: ...`). The skipped list
+at the bottom named both `Skipped Vet visit, hoof trim; Dec 20 — This title is not a pairing, so
+there is nothing to save.` and `Skipped Entry with no title — This calendar entry has no title, so
+there is nothing to save.` No page errors; the two console errors were the known preview-tunnel
+manifest 403 and Cloudflare beacon CSP lines.
+
+**Later-build note (fresh main, 2026-12-16).** The `5 entries in calendar-defects.ics · 3 matched ·
+3 ready · 2 skipped` and `The date window left out 1 entry.` figures in the fix and browser-check
+paragraphs above were recorded at commit `091aee692` / build `091aee69`, before MESSY-6 was fixed
+in `f126c708f`. On fresh main the review reads
+`6 entries in calendar-defects.ics · 3 matched · 3 ready · 3 skipped` and
+`The date window left out no entries.`, lists `2026-12-32` as a skipped row with the reason
+`This calendar entry has a date that could not be read, so there is nothing to save.`, and
+`Create 3 pairings` reports `Created 3 breeding records. 3 entries skipped.` See the MESSY-6
+section below and [`../state/messy-1-4-6-fresh-eyes-2026-12-16.md`](../state/messy-1-4-6-fresh-eyes-2026-12-16.md).
+
+**Fixed screenshots:**
+[`messy-3-review-counts-390.png`](../state/messy-3-calendar-entries-2026-12-16/messy-3-review-counts-390.png),
+[`messy-3-review-skipped-390.png`](../state/messy-3-calendar-entries-2026-12-16/messy-3-review-skipped-390.png),
+[`messy-3-review-counts-1280.png`](../state/messy-3-calendar-entries-2026-12-16/messy-3-review-counts-1280.png).
+**Old screenshots (build `b4c1ef55`):** [`08-calendar-defects-review-390.png`](../state/messy-data-2026-12-16/08-calendar-defects-review-390.png),
 [`08-calendar-defects-show-all-390.png`](../state/messy-data-2026-12-16/08-calendar-defects-show-all-390.png).
 
-#### MESSY-4 — A timed UTC calendar entry saves its timestamp as the bred date and loses the due date and chores
+#### MESSY-4 — A timed UTC calendar entry saves its timestamp as the bred date and loses the due date and chores — Fixed in `7a9b9cde9`
 
 **Input file attached:** [`calendar-defects.ics`](../../fixtures/import-samples/messy-2026-12-16/calendar-defects.ics),
 UID `cal-timed-match`, `SUMMARY:Bred - Firestorm x Ember Cross`,
@@ -167,35 +233,87 @@ the whole timestamp as the bred date. With a date-time in the bred date, the due
 worked out, so the pairing shows `Due Unset` and none of its six reminders are scheduled. The
 keeper loses the due date and every chore the import exists to create.
 
-**Screenshots:** [`08-calendar-defects-review-390.png`](../state/messy-data-2026-12-16/08-calendar-defects-review-390.png),
+**New (fixed, commit `7a9b9cde9`).** A timed entry now saves the keeper's calendar day as the bred
+ date, never the whole timestamp: a zoned date-time such as `20261222T143000Z` is read in the
+ keeper's own timezone (the same local-day rule `todayDateIso()` already uses), a floating
+ date-time keeps its written day, and an all-day entry is unchanged. `calendarImportDayIso` in
+ `src/domain/calendarImportMatching.ts` performs that conversion for the review row and the window
+ check, and `resolveCalendarImportPlan` in `src/domain/calendarImportApply.ts` converts the row
+ date again before computing a bred or due date. On `calendar-defects.ics` with the Rabbit sample
+ herd, the timed row now reads `Bred - Firestorm x Ember Cross` on `2026-12-22` with
+ `Adds 6 chores: ...` (Jan 5 through Mar 5, 2027). After `Create 3 pairings` (MESSY-3 also fixed),
+ the Hub reads `6 breedings` and `25 chores` (7 + 18), the ledger reads
+ `Copper Creek Rabbitry Ember Cross × Copper Creek Firestorm` / `Bred Dec 22, 2026 · Due Jan 22,
+ 2027`, and Tasks lists all six Ember Cross chores. The red-first test is
+ `src/domain/__tests__/calendarImportMessy4.test.ts`; it failed on unmodified main with
+ `expected '2026-12-22T14:30:00Z' to be '2026-12-22'` and passes after the fix. MESSY-6 was
+ untouched by this fix and was later fixed in `f126c708f` (see the MESSY-6 section below).
+
+**Later-build note (fresh main, 2026-12-16).** On fresh main the same review reads
+`6 entries in calendar-defects.ics · 3 matched · 3 ready · 3 skipped` and
+`The date window left out no entries.`, and `Create 3 pairings` reports
+`Created 3 breeding records. 3 entries skipped.` Older builds recorded
+`5 entries in calendar-defects.ics · 3 matched · 3 ready · 2 skipped` and
+`Created 3 breeding records. 2 entries skipped.` The timed row `2026-12-22` with six chores,
+the ledger `Bred Dec 22, 2026 · Due Jan 22, 2027`, and Hub `6 breedings` / `25 chores` match
+this fix; see [`../state/messy-1-4-6-fresh-eyes-2026-12-16.md`](../state/messy-1-4-6-fresh-eyes-2026-12-16.md).
+
+**Old screenshots:** [`08-calendar-defects-review-390.png`](../state/messy-data-2026-12-16/08-calendar-defects-review-390.png),
 [`08-calendar-defects-after-create-390.png`](../state/messy-data-2026-12-16/08-calendar-defects-after-create-390.png),
 [`08-calendar-defects-breeding-390.png`](../state/messy-data-2026-12-16/08-calendar-defects-breeding-390.png).
+**Fixed screenshots:**
+[`messy-4-review-390.png`](../state/messy-4-timed-calendar-entry-2026-12-16/messy-4-review-390.png),
+[`messy-4-ledger-390.png`](../state/messy-4-timed-calendar-entry-2026-12-16/messy-4-ledger-390.png),
+[`messy-4-chores-390.png`](../state/messy-4-timed-calendar-entry-2026-12-16/messy-4-chores-390.png).
 
-#### MESSY-5 — A number in the Sex cell silently becomes Unknown
+#### MESSY-5 — A number in the Sex cell silently becomes Unknown — Fixed in `8d7e279a4`
 
 **Input file attached:** [`number-as-word.csv`](../../fixtures/import-samples/messy-2026-12-16/number-as-word.csv)
 (`Sex` = `3`).
 
-**What the keeper sees.** All 5 columns map; no warning appears before or after Merge. The receipt
-says `Came in: 1 animal row from a 1-row file.` / `New animal added: 1.` / `Left out: 0 rows`.
-Herd shows `Number Sex` / `NUM-1` / `Unknown · New Zealand Red · Active`; the filters show
-`Bucks (0)` and `Does (0)`.
+**Old (walked at `b4c1ef55` on 2026-12-16).** All 5 columns map; no warning appears before or after Merge.
+The receipt says `Came in: 1 animal row from a 1-row file.` / `New animal added: 1.` /
+`Left out: 0 rows`. Herd shows `Number Sex` / `NUM-1` / `Unknown · New Zealand Red · Active`; the
+filters show `Bucks (0)` and `Does (0)`.
 
 **Why it is wrong.** A number where a sex word belongs is not a sex the app can read, but it
 stores a different value (`Unknown`) without telling the keeper. A keeper can miss that the sex
 was guessed away, which matters for breeding pickers and sex-filtered lists.
 
-**Screenshots:** [`05-number-as-word-review-390.png`](../state/messy-data-2026-12-16/05-number-as-word-review-390.png),
+**Decision (Bea, 2026-12-16 11:02): Option A chosen.** Keep the row and save the unreadable Sex
+value as `Unknown`, the same way the importer already handles a bad weight or a bad date. Do not
+drop the animal and do not refuse the file. Show one warning sentence on the review screen and in
+the toast after import: `In "<file>", 1 sex value could not be read and was saved as Unknown.`
+Use the real file name and the real count (singular `1 sex value ... was`; plural `N sex values ...
+were`). The receipt does not change. No new screen.
+
+**New (fixed, commit `8d7e279a4`).** `csvPedigreeImporter.ts` counts each non-empty Sex cell that
+`normalizeSexLoose` cannot read (blank cells and an explicit `Unknown` stay quiet), keeps the
+animal with sex `Unknown`, and pushes one file warning after the row loop. The warning appears on
+the review screen and is appended to the toast by the existing warning path. For
+`number-as-word.csv` it reads exactly
+`In "number-as-word.csv", 1 sex value could not be read and was saved as Unknown.`
+The receipt is unchanged: `Came in: 1 animal row from a 1-row file.` / `New animal added: 1.` /
+`Left out: 0 rows — every row had an animal name or ear tag.` The red-first tests in
+`csvImportMessyFiles.test.ts` failed on unmodified main (2 failed | 18 passed) and pass after the
+fix (20/20; 73/73 across 6 focused test files). Browser walk at 390 × 844 and 1280 × 900 on build
+`8d7e279a` showed the review sentence and the toast sentence; screenshots:
+[`390-review.png`](../state/messy-5-sex-warning-2026-12-16/390-review.png),
+[`1280-review.png`](../state/messy-5-sex-warning-2026-12-16/1280-review.png),
+[`390-toast.png`](../state/messy-5-sex-warning-2026-12-16/390-toast.png),
+[`1280-toast.png`](../state/messy-5-sex-warning-2026-12-16/1280-toast.png).
+
+**Old screenshots:** [`05-number-as-word-review-390.png`](../state/messy-data-2026-12-16/05-number-as-word-review-390.png),
 [`05-number-as-word-after-390.png`](../state/messy-data-2026-12-16/05-number-as-word-after-390.png),
 [`05-number-as-word-herd-390.png`](../state/messy-data-2026-12-16/05-number-as-word-herd-390.png).
 
-#### MESSY-6 — An impossible calendar date is called "date window left out"
+#### MESSY-6 — An impossible calendar date is called "date window left out" — Fixed in `f126c708f`
 
 **Input file attached:** [`calendar-defects.ics`](../../fixtures/import-samples/messy-2026-12-16/calendar-defects.ics),
 UID `cal-bad-date`, `SUMMARY:Bred - Firestorm x Tansy`,
 `DTSTART;VALUE=DATE:20261232` (32 December 2026 is not a real date).
 
-**What the keeper sees.** The dialog says `The date window left out 1 entry.` and never lists that
+**Old (walked at `b4c1ef55` on 2026-12-16).** The dialog said `The date window left out 1 entry.` and never listed that
 row. The shown date window is `2026-08-16` to `2027-03-16`, which includes all of December 2026,
 so widening the window will not bring the row back.
 
@@ -203,6 +321,40 @@ so widening the window will not bring the row back.
 is at least honest that one entry was left out, but it names the wrong reason, so a keeper who
 widens the dates sees nothing change and gets no clue that the date itself could not be read. Low
 severity compared with the silent drops above because nothing was written.
+
+**New (fixed, commit `f126c708f`, after `93e65e2e6`).** Commit `93e65e2e6` first stopped
+calling the impossible date left out by the date window, but it still dropped the row and said
+`It was left out.` An unreadable date is now a skipped row with the plain reason
+`This calendar entry has a date that could not be read, so there is nothing to save.` It is listed
+in the review and the skipped list, and it is not counted as left out by the date window; real
+out-of-window entries still count. `matchCalendarEvents` and `resolveCalendarImportPlan` in
+`src/domain/calendarImportMatching.ts` and `src/domain/calendarImportApply.ts` carry
+`skipKind: 'unreadable-date'` and the shared reason, `countCalendarImportEventsLeftOut` excludes
+unreadable dates, and `CalendarImportModal` counts the skip kind. On `calendar-defects.ics` with
+the Rabbit sample herd the review now reads
+`6 entries in calendar-defects.ics · 3 matched · 3 ready · 3 skipped` and
+`The date window left out no entries.`, and the skipped list names
+`Skipped Bred - Firestorm x Tansy — This calendar entry has a date that could not be read, so there
+is nothing to save.` Red-first tests
+`src/domain/__tests__/calendarImportMessy6.test.ts` and
+`src/components/__tests__/calendarImportMessy6.render.test.tsx` failed on unmodified main (the
+review still showed `5 entries ... 2 skipped` and `The date window left out 1 entry.`, and the
+left-out count was 2 instead of 1) and pass after the fix. Existing MESSY-3 counts and the
+`93e65e2e6` MESSY-6 modal test in `calendarImportModal.render.test.tsx` were updated to the fixed
+review behaviour; no test was deleted or weakened. The MESSY-4 timed entry remains `2026-12-22`
+with its six chores. State page:
+[`../state/messy-6-impossible-calendar-date-2026-12-16.md`](../state/messy-6-impossible-calendar-date-2026-12-16.md).
+Browser check on the fixed build at 390 × 844 and 1280 × 900 showed the counts, the
+`2026-12-32` row with its reason, and the skipped list; screenshots:
+[`messy-6-review-counts-390.png`](../state/messy-6-impossible-calendar-date-2026-12-16/messy-6-review-counts-390.png),
+[`messy-6-bad-date-row-390.png`](../state/messy-6-impossible-calendar-date-2026-12-16/messy-6-bad-date-row-390.png),
+[`messy-6-skipped-list-390.png`](../state/messy-6-impossible-calendar-date-2026-12-16/messy-6-skipped-list-390.png),
+[`messy-6-review-counts-1280.png`](../state/messy-6-impossible-calendar-date-2026-12-16/messy-6-review-counts-1280.png).
+
+**Fresh-main check (2026-12-16).** The same `6 entries in calendar-defects.ics · 3 matched · 3
+ready · 3 skipped`, `The date window left out no entries.`, `2026-12-32` skipped row and reason,
+and `Created 3 breeding records. 3 entries skipped.` were seen at 390 × 844 and 1280 × 900 in
+[`../state/messy-1-4-6-fresh-eyes-2026-12-16.md`](../state/messy-1-4-6-fresh-eyes-2026-12-16.md).
 
 ### Wording notes that are already on record (not re-filed)
 
@@ -299,12 +451,12 @@ no SUMMARY (`cal-no-summary`), and unclosed (`cal-unclosed`).
 
 | Defect | Input evidence | Why it happens | Where |
 | --- | --- | --- | --- |
-| MESSY-1 | `same-name-no-tag.csv` rows 2–3 | `resolveOrInsertAnimal` builds `lookupCandidates` from `[meta.tattoo, meta.registrationNumber, meta.name]` and calls `registerToken(species, meta.name, finalId)`. The second `Echo` hits the name lookup; `tagTokens` is empty, so the duplicate-tag branch (`isSameAnimalSighting` / `tagCollisions`) is skipped. The existing animal only fills blanks, then returns it. Both rows had a name, so the `rowsNamedNobody` skip count stays `0`. | `src/domain/importers/pedigreeImportEngine.ts` (`resolveOrInsertAnimal`, `registerToken`); `src/domain/importers/csvPedigreeImporter.ts` (`rowsNamedNobody` count) |
+| MESSY-1 (fixed in `93e65e2e6`) | `same-name-no-tag.csv` rows 2–3 | Old: `resolveOrInsertAnimal` built `lookupCandidates` from `[meta.tattoo, meta.registrationNumber, meta.name]` and registered `meta.name`; the second untagged `Echo` hit the name lookup and merged because `tagTokens` was empty. Fixed: when neither the incoming row nor the existing animal has a tag or registration number, a name lookup is skipped and the row becomes its own animal with its own deterministic id. The preview now reads 2 rows and 2 animals, so the receipt counts 2 read, 2 added and 0 left out. | `src/domain/importers/pedigreeImportEngine.ts` (`resolveOrInsertAnimal`, `registerToken`); `src/domain/importers/csvPedigreeImporter.ts` (`rowsNamedNobody` count) |
 | MESSY-2 (fixed in `68b4e1574`) | `duplicate-tags.csv` filename | `detectSpeciesFromText` formed `combined = fileName + rawText.slice(0, 2500)` in lowercase and looped `PREDEFINED_SPECIES_PRESETS` with `combined.includes(preset.name.toLowerCase())` **before** the Rabbit-breed regex and the `fallbackSpeciesName`. `Cat` is a preset; `duplicate-tags.csv` contains the substring `cat` inside `duplicate`. The CSV has no Species column, so `ensureSpecies` fell into this function; the detected `Cat` became the species for both rows. Fixed by ignoring the filename in `detectSpeciesFromText` (`_fileName` is accepted for callers but never read), so the keeper's `Rabbit` default is used and `Cat` is not created. | `src/domain/importers/pedigreeImportEngine.ts` (`detectSpeciesFromText`, `ensureSpecies`); `src/domain/models/speciesPresets.ts` (`PREDEFINED_SPECIES_PRESETS`) |
-| MESSY-3 | `calendar-defects.ics` UIDs `cal-no-summary`, `cal-unclosed` | `parseIcsEvents` only pushes an event inside `flush()` when `title` is non-empty, and only calls `flush()` on `END:VEVENT`. No SUMMARY means no push; no `END:VEVENT` means the event is never flushed at EOF. The dialog builds its rows from `parseIcsEvents`, so those entries are not in `sourceEvents`, are absent from `rows.length`/`leftOutCount`, and `Show every calendar entry` has nothing to show for them. | `src/features/ics-calendar/icsReader.ts` (`parseIcsEvents`, `flush`); `src/components/CalendarImportModal.tsx` (`eventsFromIcs`, `rows`, `leftOutCount`) |
-| MESSY-4 | `calendar-defects.ics` UID `cal-timed-match`, `DTSTART:20261222T143000Z` | `normalizeIcsDate` accepts the date-time and returns `startIso = 2026-12-22T14:30:00Z`; `isCalendarImportDateInWindow` accepts its day part for window filtering and `matchCalendarEvents` passes `row.dateIso` through unchanged. `resolveCalendarImportPlan` sets `bredDateIso = row.dateIso` for `dateKind === 'bred'`; `addDaysIso` splits the string on `-`, turns `22T14:30:00Z` into `NaN`, and returns `''`. `expectedDueDateIso` becomes `''`; `generateCascadedTasksForBreeding` then computes no milestone/weaning/rebreed due dates, so no chores are planned or written. | `src/features/ics-calendar/icsReader.ts` (`normalizeIcsDate`); `src/domain/calendarImportMatching.ts` (`isCalendarImportDateInWindow`, `matchCalendarEvents`); `src/domain/calendarImportApply.ts` (`resolveCalendarImportPlan`); `src/domain/models/helpers.ts` (`addDaysIso`); `src/components/CalendarImportModal.tsx` (`taskPlans`); `src/domain/taskMaster.ts` (`generateCascadedTasksForBreeding`) |
-| MESSY-5 | `number-as-word.csv` `Sex=3` | The CSV importer passes the raw sex cell through `normalizeSexLoose`. Its male/female regexes do not match `3`, so it returns the `Unknown` fallback. The CSV warning path has no branch for an unrecognised sex string, so the review and receipt say nothing. | `src/domain/importers/csvPedigreeImporter.ts` (row sex read / warnings); `src/domain/importers/pedigreeImportEngine.ts` (`normalizeSexLoose`) |
-| MESSY-6 | `calendar-defects.ics` UID `cal-bad-date`, `DTSTART;VALUE=DATE:20261232` | `normalizeIcsDate` accepts any 8 digits as `YYYY-MM-DD` without checking that the day exists, returning `2026-12-32`. `isCalendarImportDateInWindow` then calls `parseIsoDateParts`, which rejects the impossible date, so `countCalendarImportEventsLeftOut` counts it. The dialog's single left-out sentence says `The date window left out 1 entry.` even though the date is invalid rather than outside the window. | `src/features/ics-calendar/icsReader.ts` (`normalizeIcsDate`); `src/domain/calendarImportMatching.ts` (`parseIsoDateParts`, `isCalendarImportDateInWindow`, `countCalendarImportEventsLeftOut`); `src/components/CalendarImportModal.tsx` (`leftOutMessage`) |
+| MESSY-3 (fixed in `091aee692`) | `calendar-defects.ics` UIDs `cal-no-summary`, `cal-unclosed` | Old: `parseIcsEvents` only pushed an event inside `flush()` when `title` was non-empty, and only called `flush()` on `END:VEVENT`. No SUMMARY meant no push; no `END:VEVENT` meant the event was never flushed at EOF. The dialog built its rows from `parseIcsEvents`, so those entries were not in `sourceEvents`, were absent from `rows.length`/`leftOutCount`, and `Show every calendar entry` had nothing to show for them. Fixed: `parseIcsEntries` keeps untitled VEVENTs as `untitled` entries and flushes an unclosed VEVENT at the next `BEGIN:VEVENT` or end of file; the modal maps an untitled entry to a skipped row with `skipReason`, `matchCalendarEvents` gives it `skipKind: 'missing-title'`, and `resolveCalendarImportPlan` uses `This calendar entry has no title, so there is nothing to save.` `parseIcsEvents` still returns only titled events. | `src/features/ics-calendar/icsReader.ts` (`parseIcsEntries`, `parseIcsEvents`, `flush`); `src/domain/calendarImportMatching.ts` (`matchCalendarEvents`, `CalendarImportEventInput.skipReason`); `src/domain/calendarImportApply.ts` (`resolveCalendarImportPlan`); `src/components/CalendarImportModal.tsx` (`eventsFromIcs`, `rows`, `leftOutCount`, `rowLabel`) |
+| MESSY-4 (fixed in `7a9b9cde9`) | `calendar-defects.ics` UID `cal-timed-match`, `DTSTART:20261222T143000Z` | Old: `normalizeIcsDate` returned `startIso = 2026-12-22T14:30:00Z`, and `matchCalendarEvents` passed the timestamp to `resolveCalendarImportPlan`; `bredDateIso` became the timestamp and `addDaysIso` returned `''`, so the due date and all chores were lost. Fixed: `calendarImportDayIso` reads a zoned date-time in the keeper's own timezone and keeps a floating date-time's written day; `matchCalendarEvents` stores that day and `resolveCalendarImportPlan` uses it for `entryDateIso`, `bredDateIso` (including `Due` entries worked back) and the generated chore dates, giving due date `2027-01-22` and 6 chores. | `src/features/ics-calendar/icsReader.ts` (`normalizeIcsDate`); `src/domain/calendarImportMatching.ts` (`calendarImportDayIso`, `isCalendarImportDateInWindow`, `matchCalendarEvents`); `src/domain/calendarImportApply.ts` (`resolveCalendarImportPlan`); `src/domain/models/helpers.ts` (`addDaysIso`); `src/components/CalendarImportModal.tsx` (`taskPlans`); `src/domain/taskMaster.ts` (`generateCascadedTasksForBreeding`) |
+| MESSY-5 (fixed in `8d7e279a4`) | `number-as-word.csv` `Sex=3` | Old: the CSV importer passes the raw sex cell through `normalizeSexLoose`; its male/female regexes do not match `3`, so it returns the `Unknown` fallback, and the CSV warning path had no branch for an unrecognised sex string. Fixed: `csvPedigreeImporter.ts` counts non-empty Sex cells that normalize to `Unknown` (except an explicit `Unknown`), keeps the animal as `Unknown`, and pushes `In "<file>", 1 sex value could not be read and was saved as Unknown.` (plural `N sex values ... were`); review and toast show the sentence; receipt unchanged. | `src/domain/importers/csvPedigreeImporter.ts` (row sex read / warnings); `src/domain/importers/pedigreeImportEngine.ts` (`normalizeSexLoose`) |
+| MESSY-6 (fixed in `f126c708f`) | `calendar-defects.ics` UID `cal-bad-date`, `DTSTART;VALUE=DATE:20261232` | Old: `normalizeIcsDate` returned `2026-12-32`, `isCalendarImportDateInWindow` rejected it, and the dialog called it `The date window left out 1 entry.` Commit `93e65e2e6` stopped calling it outside the window but still dropped the row; final fix `f126c708f`: `isCalendarImportDateUnreadable` classifies a non-empty impossible date, `countCalendarImportEventsLeftOut` excludes it, `matchCalendarEvents` keeps it as `status: 'unparsed'` with `skipKind: 'unreadable-date'`, `resolveCalendarImportPlan` skips it with `This calendar entry has a date that could not be read, so there is nothing to save.`, and the dialog lists it as a skipped row. | `src/features/ics-calendar/icsReader.ts` (`normalizeIcsDate`); `src/domain/calendarImportMatching.ts` (`parseIsoDateParts`, `calendarImportDayIso`, `isCalendarImportDateUnreadable`, `CALENDAR_IMPORT_UNREADABLE_DATE_REASON`, `countCalendarImportEventsLeftOut`, `matchCalendarEvents`); `src/domain/calendarImportApply.ts` (`resolveCalendarImportPlan`); `src/components/CalendarImportModal.tsx` (`leftOutMessage`, `counts.unreadableDate`) |
 
 ### Existing coverage checked, not repeated as new defects
 

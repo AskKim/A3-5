@@ -1,0 +1,288 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Tests the automatic `failed-*` branch cleanup against throwaway local git
+ * repositories: a merged branch is deleted; a patch-equivalent or merge-only branch whose changes
+ * are all on main is deleted; an unmerged branch, a branch with a unique patch, a merge-only branch
+ * with an unlanded line and the two named branches are kept; every other prefix is untouched; a dry
+ * run deletes nothing; the grace period keeps a young branch; and the report lists the kept-unmerged
+ * branches.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Drives `cleanupFailedBranches()` from `scripts/cleanup-failed-branches.ts` against temporary bare
+ * `origin` + worktree repos without touching GitHub, following `mergeTrain.test.ts`.
+ */
+
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+  type CleanupSummary,
+  PROTECTED_FAILED_BRANCHES,
+  cleanupFailedBranches,
+  formatCleanupReport,
+  summariseCleanup,
+} from '../../../scripts/cleanup-failed-branches';
+
+function git(cwd: string, args: string[]): string {
+  const res = spawnSync('git', args, { cwd, encoding: 'utf8' });
+  if (res.status !== 0) {
+    throw new Error(`git ${args.join(' ')} in ${cwd} failed: ${res.stderr || res.stdout}`);
+  }
+  return (res.stdout ?? '').trim();
+}
+
+function writeFile(root: string, rel: string, content: string): void {
+  const full = join(root, rel);
+  mkdirSync(dirname(full), { recursive: true });
+  writeFileSync(full, content, 'utf8');
+}
+
+interface RepoFixture {
+  bare: string;
+  dev: string;
+  work: string;
+  baseSha: string;
+}
+
+function setupFixture(): RepoFixture {
+  const base = mkdtempSync(join(tmpdir(), 'failed-cleanup-'));
+  const bare = join(base, 'origin.git');
+  const dev = join(base, 'dev');
+  const work = join(base, 'work');
+
+  git(base, ['init', '--bare', '-q', '-b', 'main', bare]);
+  git(base, ['clone', '-q', bare, dev]);
+  git(dev, ['config', 'user.name', 'Test User']);
+  git(dev, ['config', 'user.email', 'test@example.com']);
+  git(dev, ['checkout', '-q', '-B', 'main']);
+
+  writeFile(dev, 'src/base.ts', 'export const base = 1;\n');
+  git(dev, ['add', '-A']);
+  git(dev, ['commit', '-q', '-m', 'init']);
+  git(dev, ['push', '-q', '-u', 'origin', 'main']);
+
+  git(base, ['clone', '-q', bare, work]);
+  git(work, ['config', 'user.name', 'Cleanup']);
+  git(work, ['config', 'user.email', 'cleanup@example.com']);
+
+  return { bare, dev, work, baseSha: git(dev, ['rev-parse', 'HEAD']) };
+}
+
+/** Advance `main` with one commit, so older base commits become ancestors of current main. */
+function advanceMain(fx: RepoFixture, rel: string, content: string, message: string): string {
+  git(fx.dev, ['checkout', '-q', '-B', 'main', 'origin/main']);
+  writeFile(fx.dev, rel, content);
+  git(fx.dev, ['add', '-A']);
+  git(fx.dev, ['commit', '-q', '-m', message]);
+  const sha = git(fx.dev, ['rev-parse', 'HEAD']);
+  git(fx.dev, ['push', '-q', 'origin', 'main']);
+  return sha;
+}
+
+function pushFailedBranch(fx: RepoFixture, branch: string, sha: string): void {
+  git(fx.dev, ['push', '-q', 'origin', `${sha}:refs/heads/${branch}`]);
+}
+
+function branchExists(fx: RepoFixture, branch: string): boolean {
+  const out = spawnSync('git', ['ls-remote', '--heads', 'origin', `refs/heads/${branch}`], {
+    cwd: fx.dev,
+    encoding: 'utf8',
+  });
+  return out.status === 0 && out.stdout.trim().length > 0;
+}
+
+async function runCleanup(fx: RepoFixture, overrides: Parameters<typeof cleanupFailedBranches>[0] extends infer T ? Partial<T> : never = {}) {
+  const reports: CleanupSummary[] = [];
+  const summary = await cleanupFailedBranches({
+    cwd: fx.work,
+    minAgeHours: 0,
+    publishReport: (report) => {
+      reports.push(report);
+    },
+    ...overrides,
+  });
+  return { summary, reports };
+}
+
+describe('cleanup-failed-branches', () => {
+  it('deletes a merged failed-* branch and leaves every other prefix untouched', async () => {
+    const fx = setupFixture();
+    const oldBase = fx.baseSha;
+    advanceMain(fx, 'src/main.ts', 'export const main = 1;\n', 'main advances');
+
+    // A failed branch whose tip is an older commit on main is fully merged.
+    pushFailedBranch(fx, 'failed-1000-merged', oldBase);
+    // Non-failed prefixes must never be listed or deleted, even when their tips are on main.
+    for (const other of ['queue-1000-waiting', 'backup/state', 'release', 'docs/note', 'fix/other']) {
+      git(fx.dev, ['push', '-q', 'origin', `${oldBase}:refs/heads/${other}`]);
+    }
+
+    const { summary } = await runCleanup(fx);
+
+    expect(summary.deleted).toBe(1);
+    expect(summary.processed.map((item) => item.branch)).toEqual(['failed-1000-merged']);
+    expect(branchExists(fx, 'failed-1000-merged')).toBe(false);
+    for (const other of ['main', 'queue-1000-waiting', 'backup/state', 'release', 'docs/note', 'fix/other']) {
+      expect(branchExists(fx, other), other).toBe(true);
+    }
+  });
+
+  it('keeps an unmerged failed-* branch and lists it in the report', async () => {
+    const fx = setupFixture();
+    git(fx.dev, ['checkout', '-q', '-b', 'unique', fx.baseSha]);
+    writeFile(fx.dev, 'src/unique.ts', 'export const unique = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'unique work']);
+    const uniqueSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    pushFailedBranch(fx, 'failed-2000-uniq', uniqueSha);
+
+    const { summary, reports } = await runCleanup(fx);
+
+    expect(summary.deleted).toBe(0);
+    expect(summary.unmerged.map((item) => item.branch)).toEqual(['failed-2000-uniq']);
+    expect(summary.processed[0].outcome).toBe('kept-unmerged');
+    expect(summary.processed[0].unlandedCommits).toBeGreaterThan(0);
+    expect(branchExists(fx, 'failed-2000-uniq')).toBe(true);
+    expect(reports).toHaveLength(1);
+    const body = formatCleanupReport(summary);
+    expect(body).toContain('Kept because unmerged: 1');
+    expect(body).toContain('failed-2000-uniq');
+    expect(summariseCleanup(summary).join('\n')).toContain('failed-2000-uniq');
+  });
+
+  it('keeps a failed-* branch with a unique patch even when another commit is on main', async () => {
+    const fx = setupFixture();
+    const branchStart = advanceMain(fx, 'src/on-main.ts', 'export const onMain = 1;\n', 'on main');
+    git(fx.dev, ['checkout', '-q', '-b', 'mixed', branchStart]);
+    writeFile(fx.dev, 'src/not-on-main.ts', 'export const missing = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'work not on main']);
+    const mixedSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    pushFailedBranch(fx, 'failed-3000-mixed', mixedSha);
+
+    const { summary } = await runCleanup(fx);
+
+    expect(summary.deleted).toBe(0);
+    expect(summary.unmerged.map((item) => item.branch)).toEqual(['failed-3000-mixed']);
+    expect(branchExists(fx, 'failed-3000-mixed')).toBe(true);
+  });
+
+  it('deletes a merge-only failed-* branch whose changes are all already on main', async () => {
+    const fx = setupFixture();
+    const baseSha = fx.baseSha;
+    const mainWithPatch = advanceMain(fx, 'src/same-patch.ts', 'export const same = 1;\n', 'add same patch');
+
+    // A true merge-only branch: its only commit not on main is a merge whose parent commit is on
+    // main, so its content is all on main. `git cherry` shows no `+` line and the tip is not an
+    // ancestor of main, which the old rule kept forever.
+    git(fx.dev, ['checkout', '-q', '-b', 'merge-only', baseSha]);
+    git(fx.dev, ['merge', '-q', '--no-ff', mainWithPatch, '-m', 'merge main feature into branch']);
+    const mergeOnlySha = git(fx.dev, ['rev-parse', 'HEAD']);
+    pushFailedBranch(fx, 'failed-4000-mergeonly', mergeOnlySha);
+    git(fx.work, ['fetch', '-q', 'origin']);
+    const cherry = git(fx.work, ['cherry', 'origin/main', 'origin/failed-4000-mergeonly']);
+    expect(cherry.split('\n').filter((line) => line.startsWith('+'))).toHaveLength(0);
+    expect(
+      spawnSync('git', ['merge-base', '--is-ancestor', mergeOnlySha, git(fx.work, ['rev-parse', 'origin/main'])], {
+        cwd: fx.work,
+      }).status
+    ).toBe(1);
+
+    const { summary } = await runCleanup(fx);
+
+    expect(summary.deleted).toBe(1);
+    expect(summary.unmerged).toEqual([]);
+    expect(summary.processed[0].outcome).toBe('deleted');
+    expect(summary.processed[0].ancestor).toBe(false);
+    expect(summary.processed[0].unlandedCommits).toBe(0);
+    expect(summary.processed[0].reason).toContain('patch-equivalent or merge-only');
+    expect(branchExists(fx, 'failed-4000-mergeonly')).toBe(false);
+  });
+
+  it('keeps a merge-only failed-* branch with an unlanded line', async () => {
+    const fx = setupFixture();
+    const mainWithPatch = advanceMain(fx, 'src/same-patch.ts', 'export const same = 1;\n', 'add same patch');
+
+    // A merge branch with one commit whose line is not on main: `git cherry` shows a `+` line.
+    git(fx.dev, ['checkout', '-q', '-b', 'merge-only-unlanded', fx.baseSha]);
+    writeFile(fx.dev, 'src/not-on-main.ts', 'export const missing = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'line not on main']);
+    git(fx.dev, ['merge', '-q', '--no-ff', mainWithPatch, '-m', 'merge main into unlanded branch']);
+    const unlandedSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    pushFailedBranch(fx, 'failed-4100-unlanded', unlandedSha);
+    git(fx.work, ['fetch', '-q', 'origin']);
+    const cherry = git(fx.work, ['cherry', 'origin/main', 'origin/failed-4100-unlanded']);
+    expect(cherry.split('\n').filter((line) => line.startsWith('+'))).toHaveLength(1);
+
+    const { summary } = await runCleanup(fx);
+
+    expect(summary.deleted).toBe(0);
+    expect(summary.unmerged.map((item) => item.branch)).toEqual(['failed-4100-unlanded']);
+    expect(summary.processed[0].outcome).toBe('kept-unmerged');
+    expect(summary.processed[0].unlandedCommits).toBe(1);
+    expect(branchExists(fx, 'failed-4100-unlanded')).toBe(true);
+  });
+
+  it('never deletes the two named protected failed-* branches, even when their tips are merged', async () => {
+    const fx = setupFixture();
+    advanceMain(fx, 'src/main2.ts', 'export const main2 = 1;\n', 'main advances again');
+    const mainTip = git(fx.dev, ['rev-parse', 'main']);
+
+    for (const protectedBranch of PROTECTED_FAILED_BRANCHES) {
+      pushFailedBranch(fx, protectedBranch, mainTip);
+    }
+    pushFailedBranch(fx, 'failed-5000-merged', mainTip);
+
+    const { summary } = await runCleanup(fx);
+
+    expect(summary.deleted).toBe(1);
+    for (const protectedBranch of PROTECTED_FAILED_BRANCHES) {
+      expect(branchExists(fx, protectedBranch), protectedBranch).toBe(true);
+      expect(summary.processed.find((item) => item.branch === protectedBranch)?.outcome).toBe('kept-protected');
+    }
+    expect(branchExists(fx, 'failed-5000-merged')).toBe(false);
+  });
+
+  it('dry run reports what it would delete and deletes nothing', async () => {
+    const fx = setupFixture();
+    advanceMain(fx, 'src/main3.ts', 'export const main3 = 1;\n', 'main advances once more');
+    pushFailedBranch(fx, 'failed-6000-merged', fx.baseSha);
+
+    const { summary, reports } = await runCleanup(fx, { dryRun: true });
+
+    expect(summary.deleted).toBe(0);
+    expect(summary.wouldDelete).toBe(1);
+    expect(summary.processed[0].outcome).toBe('would-delete');
+    expect(branchExists(fx, 'failed-6000-merged')).toBe(true);
+    expect(reports).toHaveLength(1);
+  });
+
+  it('keeps a merged branch that is younger than the grace period', async () => {
+    const fx = setupFixture();
+    advanceMain(fx, 'src/main4.ts', 'export const main4 = 1;\n', 'recent main');
+    pushFailedBranch(fx, 'failed-7000-recent', fx.baseSha);
+
+    const { summary } = await runCleanup(fx, { minAgeHours: 24 });
+
+    expect(summary.deleted).toBe(0);
+    expect(summary.processed[0].outcome).toBe('kept-too-recent');
+    expect(branchExists(fx, 'failed-7000-recent')).toBe(true);
+  });
+
+  it('keeps every branch when the remote cannot be read, on any doubt', async () => {
+    const fx = setupFixture();
+    advanceMain(fx, 'src/main5.ts', 'export const main5 = 1;\n', 'main before break');
+    pushFailedBranch(fx, 'failed-8000-merged', fx.baseSha);
+    git(fx.work, ['remote', 'set-url', 'origin', join(fx.work, 'missing-origin.git')]);
+
+    const { summary } = await runCleanup(fx);
+
+    expect(summary.deleted).toBe(0);
+    expect(branchExists(fx, 'failed-8000-merged')).toBe(true);
+  });
+});

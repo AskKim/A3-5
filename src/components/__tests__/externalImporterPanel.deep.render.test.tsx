@@ -393,6 +393,22 @@ describe('ExternalImporterPanel staging guards', () => {
     expect(parseExternalImportMock).not.toHaveBeenCalled();
   });
 
+  it('keeps two similar staged file names readable instead of cutting them short', async () => {
+    nextPreview = buildPreview({ animals: [incomingAnimal()] });
+    const { container } = renderPanel();
+    const first = 'imp622-good-herd-2026-12-15.csv';
+    const second = 'imp622-good-herd-2026-12-16.csv';
+
+    stageFiles(container, [
+      new File(['first'], first, { type: 'text/csv' }),
+      new File(['second'], second, { type: 'text/csv' }),
+    ]);
+
+    await waitFor(() => expect(screen.getByText(/Staged Export Archives \(2\)/)).toBeTruthy());
+    expect(screen.getByText(first).getAttribute('title')).toBe(first);
+    expect(screen.getByText(second).getAttribute('title')).toBe(second);
+  });
+
   it('surfaces an unreadable file instead of staging a partial archive', async () => {
     vi.stubGlobal('FileReader', undefined);
     vi.stubGlobal('Response', undefined);
@@ -652,7 +668,7 @@ describe('ExternalImporterPanel spreadsheet review', () => {
     expect(within(region).queryByText(/38\/41 mapped/)).toBeNull();
   });
 
-  it('recognises the app\'s own roster export, imports it in one press, and keeps the columns viewable', async () => {
+  it('recognises the app\'s own roster export, uses one commit button, and keeps the columns viewable', async () => {
     const { container, onCommitImport } = renderPanel();
     const columns: CsvColumnPreviewItem[] = HERD_ROSTER_CSV_HEADERS.map((header, index) => ({
       header,
@@ -680,16 +696,71 @@ describe('ExternalImporterPanel spreadsheet review', () => {
       })
     );
 
+    expect(screen.getByRole('heading', { name: 'Herd Records Spreadsheet Review' })).toBeTruthy();
+    expect(screen.getByText("This app's own CSV")).toBeTruthy();
+    expect(screen.queryByText('External Platform Importer')).toBeNull();
+    expect(screen.queryByText(/Other platforms · CSV · JSON/i)).toBeNull();
+    expect(screen.queryByText(/Imports other programs’ spreadsheets/i)).toBeNull();
     expect(screen.getByText(/This file is the app's own herd roster export/i)).toBeTruthy();
+    expect(screen.getByText(/Use Merge 1 Animals Into This App below/i)).toBeTruthy();
+    expect(screen.queryByText(/one press/i)).toBeNull();
+    expect(screen.queryByRole('button', { name: /From This Export/i })).toBeNull();
+    expect(screen.getAllByRole('button', { name: /Merge 1 Animals/i })).toHaveLength(1);
     expect(screen.queryAllByText('Samples: Bramble')).toHaveLength(0);
     fireEvent.click(screen.getByRole('button', { name: /View 41 columns/i }));
     expect(
       screen.getByText('1 row · 41 columns: 38 mapped, 3 rebuilt by the app')
     ).toBeTruthy();
     expect(screen.getAllByText('Samples: Bramble')).toHaveLength(41);
-    fireEvent.click(screen.getByRole('button', { name: /Import 1 Animal From This Export/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animals Into This App/i }));
 
     await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
+  });
+
+  it('shows the no-new warning and one commit button on an own-export conflict review', async () => {
+    const { container } = renderPanel();
+    const incoming = incomingAnimal();
+    const columns: CsvColumnPreviewItem[] = HERD_ROSTER_CSV_HEADERS.map((header, index) => ({
+      header,
+      normalizedKey: header.toLowerCase().replace(/[^a-z0-9]/g, ''),
+      assignedField: index < 38 ? 'name' : '',
+      autoMatchedField: index < 38 ? 'name' : '',
+      isUserOverride: false,
+      sampleValues: ['Bramble'],
+      ...(index >= 38 ? { rebuiltByApp: 'Rebuilt by the app from the rest of the row.' } : {}),
+    }));
+    const warning =
+      'No new animals will be added: all 1 animals in this file already match animals in this workspace.';
+    await stageAndPreview(
+      container,
+      buildPreview({
+        archiveNames: ['pedigree-rabbit-export-2026-12-15.csv'],
+        speciesDetected: [],
+        animals: [incoming],
+        matchedExistingAnimalsCount: 1,
+        conflicts: [conflictFor(incoming)],
+        warnings: [warning],
+        csvTables: [
+          {
+            archiveName: 'pedigree-rabbit-export-2026-12-15.csv',
+            entryPath: 'pedigree-rabbit-export-2026-12-15.csv',
+            rowCount: 1,
+            columns,
+          },
+        ],
+      })
+    );
+
+    expect(screen.getByRole('heading', { name: 'Herd Records Spreadsheet Review' })).toBeTruthy();
+    expect(screen.getByText(warning)).toBeTruthy();
+    expect(screen.queryByText(/Nothing new will be added/i)).toBeNull();
+    expect(screen.queryByRole('button', { name: /From This Export/i })).toBeNull();
+    expect(screen.queryByText(/one press/i)).toBeNull();
+    expect(
+      screen.getAllByRole('button', {
+        name: /Merge 1 Animals \(1 Conflict Choices Applied\) Into This App/i,
+      })
+    ).toHaveLength(1);
   });
 
   it('highlights unresolved sire references and lets the breeder drop placeholder ancestors', async () => {
@@ -895,10 +966,10 @@ describe('ExternalImporterPanel conflict resolver', () => {
     expect(notice?.textContent).toMatch(
       /Matched 1 existing animal already in this workspace with zero data contradictions — importing will add 1 new animal and fill any blank fields, pedigree links, logs, and photos on the matched animal\./i
     );
-    expect(screen.queryByText(/Nothing new will be added/i)).toBeNull();
+    expect(screen.queryByText(/No new animals will be added/i)).toBeNull();
   });
 
-  it('shows only the nothing-new outcome when every animal is already in a non-sample workspace', async () => {
+  it('shows only the no-new outcome when every animal is already in a non-sample workspace', async () => {
     const { container } = renderPanel();
     await stageAndPreview(
       container,
@@ -907,16 +978,17 @@ describe('ExternalImporterPanel conflict resolver', () => {
         animals: [incomingAnimal()],
         matchedExistingAnimalsCount: 1,
         warnings: [
-          'Nothing new will be added: all 1 animal in this file is already in this workspace.',
+          'No new animals will be added: all 1 animals in this file already match animals in this workspace.',
         ],
       })
     );
 
     expect(
       screen.getByText(
-        'Nothing new will be added: all 1 animal in this file is already in this workspace.'
+        'No new animals will be added: all 1 animals in this file already match animals in this workspace.'
       )
     ).toBeTruthy();
+    expect(screen.queryByText(/Nothing new will be added/i)).toBeNull();
     expect(screen.queryByText(/zero data contradictions/i)).toBeNull();
   });
 
@@ -928,7 +1000,7 @@ describe('ExternalImporterPanel conflict resolver', () => {
         animals: [incomingAnimal({ archived: true })],
         matchedExistingAnimalsCount: 1,
         warnings: [
-          'Nothing new will be added: all 1 animal in this file is already in this workspace.',
+          'No new animals will be added: all 1 animals in this file already match animals in this workspace.',
         ],
       })
     );
@@ -939,7 +1011,7 @@ describe('ExternalImporterPanel conflict resolver', () => {
     expect(
       screen.getByText(/Herd Lifecycle Classification: 1 animal · 0 active · 1 archived/i)
     ).toBeTruthy();
-    expect(screen.queryByText(/Nothing new will be added/i)).toBeNull();
+    expect(screen.queryByText(/No new animals will be added/i)).toBeNull();
     expect(screen.queryByText(/zero data contradictions/i)).toBeNull();
   });
 

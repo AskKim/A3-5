@@ -583,6 +583,14 @@ export function createPedigreeImportState(
         if (hitId) {
           const existing = animalsById.get(hitId);
           if (existing) {
+            // A shared name is not identity when neither animal has a tag or registration number:
+            // two untagged animals in one file can share a name, and merging them loses one.
+            const existingHasTag = Boolean(
+              (existing.tattoo || '').trim() || (existing.registrationNumber || '').trim()
+            );
+            if (!tagTokens.has(tok) && tagTokens.size === 0 && !existingHasTag) {
+              continue;
+            }
             if (tagTokens.has(tok) && !isSameAnimalSighting(existing)) {
               // Two animals, not one: the incoming row gets its own record below, and the keeper is
               // told once per tag. Nothing is refused — the herd keeps both and the keeper fixes it.
@@ -930,11 +938,7 @@ export function buildPedigreeImportPreview(
           isSampleRecordAnimal(match.animal)
         )
           ? [
-              `Nothing new will be added: all ${animalsById.size} ${
-                animalsById.size === 1
-                  ? 'animal in this file is'
-                  : 'animals in this file are'
-              } already in this workspace.`,
+              `No new animals will be added: all ${animalsById.size} animals in this file already match animals in this workspace.`,
             ]
           : []),
       ],

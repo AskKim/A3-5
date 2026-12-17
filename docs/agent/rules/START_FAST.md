@@ -42,8 +42,8 @@ deploy path, the master system prompt, the deploy file pair or the scorecard.**
 - A fix is not an owner row. Check `docs/decisions/decisions.json`; if no rule covers it, do it.
 
 ### Reply shape — first line of your brief decides
-- `AR:` brief -> `DONE` / `OPEN` / `NEED` only.
-- `WO:` brief -> `ALIGNED` on line 1, the work order name, `complete`.
+- `AR:` brief -> `ALIGNED`, the order name, `complete`.
+- `WO:` brief -> the content report the brief asks for.
 - Any other brief -> the full owner block (`ALIGNED`, `PLANS:`, `EXISTING INCOMPLETE:`, `STATUS:`, `NOW:`,
   `Need from you:`).
 
@@ -51,7 +51,7 @@ deploy path, the master system prompt, the deploy file pair or the scorecard.**
 - `main` has one writer, the merge-train bot. Land with `npm run land`, one branch at a time. Judge a
   landing by ancestry, never by your commit id.
 - Merge `main` right before queueing. Put your wire entry and `LANDED.md` line in that merge commit.
-- A `failed-*` branch is a quarantine. Never force-push, rewrite or delete it.
+- A `failed-*` branch is a quarantine. The cleanup workflow deletes it only when all its changes are already on current `origin/main`, including a patch-equivalent or merge-only branch whose `git cherry` shows no `+` line. Any branch with a `+` line, a fetch or ref error, the two named branches or a recent one stays; never force-push or rewrite one.
 - A number is quoted with the command and the base that made it. Say both.
 - Never move a ceiling, a chunk count or a gate to make something pass. If a gate is wrong, prove it and
   say so.
@@ -66,7 +66,7 @@ deploy path, the master system prompt, the deploy file pair or the scorecard.**
 ### Where the rest sits (open only when you need it)
 - Cheaper route and skip list: `docs/agent/rules/AGENT_READING_MAP.md`
 - Public staging shelf: `AskKim/Misc` — `docs/agent/team/MISC_BRIDGE.md`. A staged file is copied, checked and landed by a chat; nothing there lands by itself.
-- Living docs and ideas: `AskKim/Docs`. Waiting-to-land files: `AskKim/Misc` `staging/<job>/`. Neither belongs in A3-5's load-bearing docs.
+- Living docs and ideas: `AskKim/buffy`. Waiting-to-land files: `AskKim/Misc` `staging/<job>/`. Scratch to-dos and recovery logs: `AskKim/Misc` `todo/` and `logs/`. Neither belongs in A3-5's load-bearing docs.
 - Reply shapes and brief variety: `docs/agent/rules/ASSISTANT_ROUND.md`
 - Team folder, who decides what: `docs/agent/team/README.md`, `OWNERSHIP.md`, `STATE_OF_PLAY.md`
 - Rulings with reasons: `docs/agent/team/DECISIONS.md`, `docs/agent/team/RULINGS_*.md`

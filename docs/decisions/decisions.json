@@ -1199,7 +1199,8 @@
       "decision": "The Wool / Fiber and IAGARB panel stays on every animal page of every breed for now; gating it by species or breed waits until wool has its own module id in `src/app/moduleHiderIds.ts`.",
       "why": "No wool module exists to hide — no id in `MODULE_STATUS` or either module list, and no wool row in `MODULES.md` — so the panel cannot be switched off today, and the owner is content for wool entries to show across all rabbit breeds until a cleanup pass gives wool its own switch.",
       "level": "soft",
-      "status": "active",
+      "status": "superseded",
+      "supersededBy": "2026-12-15-wool-panel-moves-into-wool-module",
       "where": "src/components/herd/AnimalProfileView.tsx"
     },
     {
@@ -1459,7 +1460,8 @@
       "decision": "The herd chips `Bucks` / `Does` / `Kits` / `Juniors` are filters, not a breakdown. They keep their counts and their overlap, and `Active (n)` and `Viewing x-y of n` stay the only totals. No selector and no chip membership changes. `0f209f9a5` grouped the chips under `Sex`, `Age` and `Flags`, and that grouping replaces the single `Filter:` label, because the groups name what each chip narrows and the chips still narrow; the proof is `0f209f9a5` and the 2026-12-14 regression walk (`docs/agent/REGRESSION_WALK_2026-12-14.md`).",
       "why": "At phone width the row wraps and `Kits (3)` lands under `Does (3)`, so a keeper can read the young as a fourth pile and add it to the other two, while the counts are the species' own sex and age words and were never wrong. Casey's decision, 2026-12-14, keeping Kim's ruling that the words are the defect and not the numbers; the measurements are in `docs/agent/state/fix-kit-double-count-2026-12-14.md`.",
       "level": "rule",
-      "status": "active",
+      "status": "superseded",
+      "supersededBy": "2026-12-15-herd-compact-selects-replace-chips",
       "where": "src/components/HerdScreen.tsx"
     },
     {
@@ -1488,6 +1490,24 @@
       "level": "rule",
       "status": "active",
       "where": "src/domain/crossbreedFractions.ts"
+    },
+    {
+      "id": "2026-12-15-wool-panel-moves-into-wool-module",
+      "decidedOn": "2026-12-15",
+      "decision": "The Wool & Fiber harvest and IAGARB panel moved into its own `wool` module, which ships `hidden` in `MODULE_STATUS`, and the animal profile wraps `WoolHarvestPanel` in `ModuleOwned moduleId=\"wool\"`. This supersedes `2026-12-12-wool-panel-stays-global-until-its-own-module`: Kim's own choice on 2026-12-15 (WOOL-HIDE-1) put Wool and Fiber in its own ships-off module, so the panel is no longer global.",
+      "why": "Kim's choice on 2026-12-15 (WOOL-HIDE-1) gave wool its own hidden module; in her words, \"wool has a ton of problems and is a very specialty situation that I'm not qualified to assess if it is even correct.\" The old row's premise that no wool module existed is no longer true, so the panel belongs to `wool` and leaves the keeper build while the module is off.",
+      "level": "soft",
+      "status": "active",
+      "where": "src/app/moduleHiderIds.ts"
+    },
+    {
+      "id": "2026-12-15-herd-compact-selects-replace-chips",
+      "decidedOn": "2026-12-15",
+      "decision": "The compact selects replaced the herd chips in `adc939376`, so `2026-12-14-herd-chips-are-filters-not-a-breakdown` describes a screen that is gone; this row supersedes it.",
+      "why": "`adc939376` (2026-12-15) replaced the Herd status, sex and age chips with compact dropdowns and turned the breed chip card into a breed dropdown in `src/components/HerdScreen.tsx`; the chip row the old rule described no longer exists in that shape.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/components/HerdScreen.tsx"
     },
     {
       "id": "2026-12-16-counts-name-what-they-leave-out",
@@ -1578,6 +1598,33 @@
       "level": "rule",
       "status": "active",
       "where": "docs/agent/findings/DATA_DICTIONARY_2026-12-16.md"
+    },
+    {
+      "id": "2026-12-16-dev-repo-keeps-only-what-the-build-check-or-poll-reads",
+      "decidedOn": "2026-12-16",
+      "decision": "A file stays in `AskKim/A3-5` only if the app's build, a check, or a poll needs it there. Everything else that is team material — living docs, ideas, the recap template, audit reports and prose — belongs in `AskKim/buffy`, the docs repo renamed from `AskKim/Docs` on 2026-12-16, and leaving a file on dev has to be justified by what actually reads it. Written as rule 8 in `docs/agent/rules/WORKING_TOGETHER.md`.",
+      "why": "Kim's decision of 2026-12-16: dev keeps only what the app, a check or a poll reads, so team material lives in the docs repo instead of being synced onto dev for no reader.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/agent/rules/WORKING_TOGETHER.md"
+    },
+    {
+      "id": "2026-12-16-team-prose-in-buffy-wire-and-ask-move-later",
+      "decidedOn": "2026-12-16",
+      "decision": "Rules, findings, decisions, state pages, the wire and ask files, the memory jogger and the start page stay in `AskKim/A3-5` where checks and polls look. Team prose and audits are written and edited directly in `AskKim/buffy` by the assistants with their own GitHub tools, at no agent-token cost. The wire and ask files, with their helper scripts and checks, are to move to `AskKim/buffy` once the current rebuild settles, leaving `AskKim/A3-5` a pointer; this is a plan, not done on 2026-12-16.",
+      "why": "Kim's agreed consequences of the 2026-12-16 dev-versus-docs split: checks and polls still read the A3-5 files where they live, writing team prose in the docs repo costs no agent tokens, and the wire and ask move waits until the current rebuild settles.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/agent/team/DECISIONS.md"
+    },
+    {
+      "id": "2026-12-16-live-repo-fetches-recent-assistant-files",
+      "decidedOn": "2026-12-16",
+      "decision": "If an assistant is ever set to work from the live repo (`AskKim/Pedigree`), its recent assistant files are not there; it must fetch them from `AskKim/A3-5` and `AskKim/buffy`, or the live repo needs a one-line pointer saying where they live.",
+      "why": "Kim's decision of 2026-12-16: the live repo does not carry the recent assistant files, so an assistant started there would otherwise work without them.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/agent/team/DECISIONS.md"
     }
   ]
 }

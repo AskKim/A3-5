@@ -12,7 +12,7 @@
  */
 
 import { useMemo, useState } from 'react';
-import { ClipboardCopy } from 'lucide-react';
+import { Copy } from 'lucide-react';
 import {
   buildUiItemSwitchesSnippet,
   listUiItemSwitches,
@@ -174,7 +174,7 @@ export function UiItemSwitchesSection({
             onClick={() => void handleCopy()}
             className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <ClipboardCopy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <Copy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>Copy UI_ITEM_SWITCHES</span>
           </button>
         </div>

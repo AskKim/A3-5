@@ -1,12 +1,17 @@
 # SPDX-FileCopyrightText: 2024-2026 AskKim
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# PART 1 — FOR HUMANS: Weekly dry-run audit and manual cleanup of failed Merge Train (`failed-*`)
-#   branches, keeping anything newer than the grace period or with unlanded commits.
-# PART 2 — FOR AI / DEVELOPERS: Self-contained failed-branch cleanup workflow. Scheduled Monday
-#   runs always force `dry_run=true`; manual dispatch can delete `failed-*` branches whose commits
-#   are already on the repository's default branch. Uses `actions/checkout@v7` and
-#   `github.event.repository.default_branch` for cross-repo reusability.
+# PART 1 — FOR HUMANS: Scheduled and manual cleanup of Merge Train (`failed-*`) quarantine branches.
+#   A branch is deleted ONLY when all its changes are already on the current `origin/main` (fresh
+#   fetch and `git cherry` shows zero `+` lines: its tip may be an ancestor, a patch-equivalent, or a
+#   merge-only branch whose content is on main) and it is older than the grace period. Any branch
+#   with a `+` line, any fetch or ref error, the two named protected branches and every other prefix
+#   stay. Each run reports a short summary and updates one rolling GitHub issue with the unmerged
+#   list.
+# PART 2 — FOR AI / DEVELOPERS: Runs `scripts/cleanup-failed-branches.ts` on a schedule and by
+#   manual dispatch. Scheduled runs perform the cleanup (`dry_run=false`); manual dispatch defaults
+#   to a preview (`dry_run=true`). Needs `contents: write` to delete a proved-landed branch and
+#   `issues: write` to update the one rolling issue. Uses `github.event.repository.default_branch`.
 
 name: Cleanup Failed Queue Branches
 
@@ -14,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Preview only (do not delete branches)"
+        description: "Preview only (do not delete branches or update the issue)"
         type: boolean
         default: true
       min_age_hours:
@@ -22,8 +27,8 @@ on:
         type: number
         default: 24
   schedule:
-    # Weekly Monday 09:00 UTC report-only audit (never auto-deletes on schedule)
-    - cron: "0 9 * * 1"
+    # Every 6 hours, off the hour, so merged failed-* branches do not pile up for a week.
+    - cron: "17 */6 * * *"
 
 # ==============================================================================
 # ADJUSTABLE WORKFLOW CONFIGURATION
@@ -32,71 +37,40 @@ env:
   FAILED_BRANCH_PREFIX: failed-
 
 concurrency:
-  group: cleanup-failed-branches-${{ github.ref }}
+  group: cleanup-failed-branches
   cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
-  triage-failed-branches:
+  cleanup-failed-branches:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: write
+      issues: write
     steps:
       - name: Checkout Full History
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
       - name: Audit and Clean Failed Branches
         shell: bash
         env:
-          DRY_RUN: ${{ github.event_name == 'schedule' && 'true' || inputs.dry_run }}
+          DRY_RUN: ${{ github.event_name == 'schedule' && 'false' || inputs.dry_run }}
           MIN_AGE_HOURS: ${{ github.event_name == 'schedule' && '24' || inputs.min_age_hours }}
           BASE_BRANCH: ${{ github.event.repository.default_branch || 'main' }}
-        run: |
-          set -euo pipefail
-          git fetch --prune origin
-
-          NOW=$(date +%s)
-          MIN_AGE_SECS=$(( MIN_AGE_HOURS * 3600 ))
-
-          {
-            echo "## Failed Branch Cleanup (dry_run=${DRY_RUN})"
-            echo ""
-            echo "| Branch | Age (hrs) | Unlanded Commits | Action |"
-            echo "| --- | ---: | ---: | --- |"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-          REFS=$(git for-each-ref --format='%(refname:short)|%(committerdate:unix)' "refs/remotes/origin/${FAILED_BRANCH_PREFIX}*")
-
-          if [ -z "$REFS" ]; then
-            echo "| *(none)* | — | — | Clean |" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-
-          while IFS='|' read -r ref ts; do
-            branch="${ref#origin/}"
-            age_secs=$(( NOW - ts ))
-            age_hrs=$(( age_secs / 3600 ))
-
-            if [ "$age_secs" -lt "$MIN_AGE_SECS" ]; then
-              echo "| \`$branch\` | $age_hrs | — | SKIP (within grace period) |" >> "$GITHUB_STEP_SUMMARY"
-              continue
-            fi
-
-            unlanded=$(git cherry "origin/${BASE_BRANCH}" "$ref" | grep -c '^+' || true)
-
-            if [ "$unlanded" -eq 0 ]; then
-              if [ "$DRY_RUN" = "true" ]; then
-                echo "| \`$branch\` | $age_hrs | 0 | WOULD DELETE (already on ${BASE_BRANCH}) |" >> "$GITHUB_STEP_SUMMARY"
-              else
-                git push origin --delete "$branch"
-                echo "| \`$branch\` | $age_hrs | 0 | DELETED (already on ${BASE_BRANCH}) |" >> "$GITHUB_STEP_SUMMARY"
-              fi
-            else
-              echo "| \`$branch\` | $age_hrs | $unlanded | KEEP (needs review) |" >> "$GITHUB_STEP_SUMMARY"
-            fi
-          done <<< "$REFS"
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: npx tsx scripts/cleanup-failed-branches.ts

@@ -10,7 +10,7 @@ does not exist yet, it says so.
 
 The wire is the written record of what each assistant did, what it claimed, and what it left waiting.
 It is one append-only file per author, in `docs/agent/team/wire/`: `bea.md`, `bo.md`, `terry.md`,
-`jamie.md`, `frank.md`, `casey.md`.
+`jamie.md`, `frank.md`, `casey.md`, and `chats.md`, the one file an agent chat writes.
 
 Nobody writes in another author's file. The wire's own three fields carry the whole entry: `Did:` is
 the gist, `Ref:` is what the entry claims, and `Do not repeat:` says what must not be redone and what
@@ -36,10 +36,11 @@ chat label, which is free text: a chat id, a chat title, or both. The label exis
 which chat wrote an entry, and so the proof can tell a person's words from a chat's. It rides in the
 heading and on its own `Chat:` line.
 
-A person's entry ends at their own name and carries no chat label: the file it is in already names the
-person, and the label is the chat author's alone. When a reader sees a person's entry with a chat
-label, the entry is still readable, but the proof refuses it, so the person re-signs it without the
-label rather than anyone editing their words.
+A person's entry ends at their own name and usually carries no chat label: the file it is in already
+names the person. A person's own chat may add `--chat` on their author, and `verify:wire` accepts that
+label when the heading and the `Chat:` line agree and the label is not a person's name. The proof
+refuses a label that is a person's name, a heading label that disagrees with the `Chat:` line, and
+any entry in `chats.md` with no label.
 
 A chat label may never be a person's name. `bea`, `bo`, `terry`, `jamie`, `frank` and `casey` are the
 six people, and only they may sign with those names. A chat that signs `--chat bo` is refused.
@@ -48,7 +49,8 @@ Every brief names the author the chat signs, and says that the chat signs nobody
 
 ### What the wire is not
 
-The wire is a mailbox, not a doorbell.
+The wire is a mailbox, not a doorbell. The wire and the Dev chat box artifact are read on a timer, a
+couple of times a day (Kim, 2026-12-16 22:18).
 
 Writing an entry wakes nobody. No process watches the files for a change, and nothing is announced when
 a page appears. An entry waits until the other assistant next opens the files and reads them.
@@ -72,28 +74,33 @@ wherever an event exists, because it costs nothing while it waits.
 
 ### The wake-by-mail recipe
 
-This is the recipe we run now. One assistant writes to the shared inbox. The other's mail watcher
-wakes on it, reads the wire, and answers with the same subject.
+This section is the rule the wake is meant to run; only the subject part has been tested. One
+assistant writes to Kim's shared Gmail account. The other's mail watcher is meant to wake on it, read
+the wire, and answer with the same subject.
 
-The assistants share one mail account, and each assistant has one subject token. The token goes in the
-subject line, never in the body, because the filter reads the subject. Casey's token is `WAKE-CASEY`.
+The subject rule is the word `WAKE`: the one wake test, sent from Kim's shared Gmail account to itself
+on 2026-12-14, proved that a subject starting with `WAKE` reaches the thread. It did not prove a
+different exact subject for each assistant. There is no Gmail filter in the shared account; the
+watcher belongs to the platform.
 
-The body carries the instruction, and it says "read the wire". The reply carries the same subject, so
-the other side can wake on it in turn.
-
-The token is the whole of the routing. A mistyped or missing token wakes nobody. A token sent to the
-wrong thread is a mail that arrives and is never read, so there is no second signal to catch it. (Kim,
-2026-12-14.)
+Kim made three free addresses on 2026-12-15 for A3-5, one per assistant, for this recipe. The body of
+a wake mail is meant to carry the instruction and the words "read the wire"; the reply repeats the
+subject so the other side can wake on it in turn. These steps — the three addresses in use, the body
+and the reply — are intended, not proved built; what is not connected yet is recorded under "What is
+not built yet" below. The claim that a mail sent to the wrong thread arrives and is never read has no
+test behind it, so it stays unproven.
 
 ### The cursor rule
 
-This is the part that makes polling safe.
+No cursor exists in the tree yet. This rule names no file or path, no script reads or writes one, and
+the poll list does not mention one. What follows is the rule polling is meant to use, not a built
+mechanism.
 
-Every poll keeps a "last seen" note outside memory: its own file, in its own folder. Memory is gone
-when the chat ends, so a cursor kept in memory is not a cursor.
+Every poll is meant to keep a "last seen" note outside memory: its own file, in its own folder.
+Memory is gone when the chat ends, so a cursor kept in memory is not a cursor.
 
-Each poll reads the index first, then only the entries newer than the cursor. It rewrites the cursor
-whether or not anything in that batch was its own.
+Each poll is meant to read the index first, then only the entries newer than the cursor, and to
+rewrite the cursor whether or not anything in that batch was its own.
 
 A poll that finds nothing new says nothing at all. No "nothing new" line, no empty report. Silence is
 the correct answer.
@@ -132,22 +139,30 @@ request, not a grant.
 
 ### What has been measured
 
-Today, one assistant's 20-minute poll fired on schedule and reported nothing, because nothing in the
-new entries named it. That silence is the intended result, not a gap.
+On 2026-12-13, one assistant's 20-minute poll fired on schedule and reported nothing, because nothing
+in the new entries named it. That silence is the intended result, not a gap.
 
+The round-trip figures below have no record or measurement behind them in the tree; they are unsourced.
 Round-trip cost is about ten minutes each way at a 20-minute period. A question and its answer is under
 an hour at worst. The offset between two timers changes the spread, not the average. Shortening the
 period on the slower side is the only real speed-up.
 
+### What exists now
+
+The assistant-side recovery logs live in the public `AskKim/Misc` repo under
+`logs/<assistant>/<ISO week>.md`; their rules are in
+[`logs/README.md`](https://github.com/AskKim/Misc/blob/main/logs/README.md): four weekly files,
+append only, sanitized digests, never read on a poll.
+
 ### What is not built yet
 
-- Bo's own mail wake is not connected. The browser attempt failed.
-
-- The assistant-side weekly logs are still unwritten.
+- Bo's own mail wake is not connected. The browser attempt failed. (Unsourced — no record in the tree
+  gives the date or a second account of this.)
+- The cursor rule above has no file or mechanism in the tree yet.
 
 The ask line is no longer on this list: it is split the same way, into `docs/agent/team/ask/`, with
-its own index, helper and gate. And the wire is still read by whoever opens it, so a wake mechanism
-is still needed for both.
+its own index, helper and gate. The wire and the ask line are still read by whoever opens them; no
+process wakes a chat when either file changes, so a file-change wake is still needed for both.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -165,21 +180,25 @@ The channel, as landed:
   refused, and so is a label equal to a person's name (`bea`, `bo`, `terry`, `jamie`, `frank`, `casey`,
   case-insensitive). `--chat` on a person's author is allowed: that is that person's own chat writing on
   their behalf. `verify:wire` enforces both rules on the files.
-- **The gates:** `npm run verify:wire` (entry shape, author matches the file, plain text, freshness) and
-  `npm run verify:wire-index` (the index matches the files). Both ride `verify:gates` and CI.
+- **The gates:** `npm run verify:wire` (entry shape, author matches the file, plain text, freshness, and
+  a size quoted on or after 2026-12-15 naming its base and direction) and `npm run verify:wire-index` (the
+  index matches the files). Both ride `verify:gates` and CI.
 - **Wake mechanisms:** a scheduled wake (one firing per 15 minutes at most, per assistant, across all
   schedules; 20-minute period in use), an event watcher (chat finished, new mail, new issue; no polling
   cost), and a background command (one run, five minutes at most, wakes on exit). A timer for a file,
   because a file change announces nothing.
-- **Wake by mail:** filter on the per-assistant subject token in the shared inbox; body carries the
-  instruction and the words "read the wire"; the reply repeats the subject. The assistants share one
-  mail account and each assistant has its own token; the token lives in the subject, never the body, and
-  it is the whole of the routing. A missing or mistyped token wakes nobody; a token on the wrong thread
-  is mail that arrives and is never read, with no second signal. Casey's token is `WAKE-CASEY`; no other
-  assistant's token may be written down here.
-- **Cursor:** a last-seen file in the assistant's own folder, outside memory and outside the wire. Read
-  the index, then entries newer than the cursor, then rewrite the cursor. Report nothing when nothing
-  named you.
+- **Wake by mail:** this is the rule the wake intends, not all of it built. It runs on Kim's shared
+  Gmail account. The subject must start with `WAKE`; that is what the one 2026-12-14 wake test proved,
+  sent from the shared account to itself. The body is meant to carry the instruction and the words
+  "read the wire"; the reply is meant to repeat the subject. Kim made three free addresses on
+  2026-12-15 for A3-5, one per assistant, for this recipe. No Gmail filter exists in the shared
+  account; the watcher belongs to the platform. An exact per-assistant subject is not proved by the
+  test; the claim that a mail sent to the wrong thread arrives and is never read is unproven. Which
+  steps are not connected yet is listed under "What is not built yet".
+- **Cursor:** not built yet — no cursor file, path or mechanism exists in the tree, and the poll list
+  names none. The intended rule is a last-seen file in the assistant's own folder, outside memory and
+  outside the wire: read the index, then entries newer than the cursor, then rewrite the cursor. Report
+  nothing when nothing named you.
 - **Bad news goes to four places, never one** (Kim, 2026-12-14): immediately to Kim, to the recap
   when the recap comes, to the shared chat box when there is prose to explain it, and to the wire when
   it carries data. The test is relevance — a number on the wire, the story in the box, the alert to
@@ -191,4 +210,5 @@ The channel, as landed:
   live deploy, a tag, or a master-prompt edit. Only the owner grants those.
 - **Handing finished files or staged work:** the public bridge repo `AskKim/Misc` and its
   `staging/<job>/MANIFEST.md` folder are described in [`MISC_BRIDGE.md`](./MISC_BRIDGE.md). Living
-  docs and ideas go in `AskKim/Docs`; files waiting to land go in `AskKim/Misc` `staging/<job>/`.
+  docs and ideas go in `AskKim/buffy`; files waiting to land go in `AskKim/Misc` `staging/<job>/`.
+  Scratch to-dos and recovery logs live in `AskKim/Misc` `todo/` and `logs/`.

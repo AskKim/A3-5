@@ -43,6 +43,7 @@ function makeProps(overrides: Partial<IdentitySectionProps> = {}): IdentitySecti
     logoInputRef: createRef<HTMLInputElement>(),
     logoUploading: false,
     safeBreederLogoDataUrl: '',
+    saveIdentityPreferences: vi.fn(),
     setBreederAddress: vi.fn(),
     setBreederCountry: vi.fn(),
     setBreederEmail: vi.fn(),

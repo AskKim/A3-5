@@ -18,7 +18,7 @@ A coding agent gets one work order in one chat. It writes its order down before 
 
 - An agent never merges another agent's branch, never pushes to `AskKim/Pedigree`, and never edits the master system prompt.
 
-- Housekeeping is part of the order: merge and delete temporary branches, remove worktrees and scratch files, export or delete test data, and report what was removed, what was kept, and why.
+- Housekeeping is part of the order: the during-work and after-work rules, Kim's "Good Housekeeping" trigger and the removed/kept/why report live in [`HOUSEKEEPING.md`](../rules/HOUSEKEEPING.md).
 
 - Never touch a file Kim asked to keep, and never touch the live repo.
 

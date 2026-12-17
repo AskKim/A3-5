@@ -87,7 +87,7 @@ and `verify:licence` run on every slice, so any commit adding a package (such as
 | Boot files (`src/main.tsx`, `src/App.tsx`, `index.html`) are SHA-256 locked | `verify:improvements` (`BOOT_ENTRY_LOCK_CHECKSUMS`) |
 | No `as any`, `@ts-ignore`, `@ts-expect-error`; root-cause typing only | review + `verify:agent-config` (rule text) |
 | A silent `catch` must report or carry a written reason; the baseline may only shrink | `verify:silent-catches` |
-| The store's 205-key surface cannot change without a changelog line | `verify:contract` |
+| The store's 207-key surface cannot change without a changelog line | `verify:contract` |
 | Components use facades, never the store internals | `verify:facades` |
 | A registered module must be hidable by route, payload, stub or shared-code reason | `verify:module-hidability` |
 | Hidden modules must be absent from the bundle, precache, prerender and sitemap | `verify:hidden-omission` + `build` |
