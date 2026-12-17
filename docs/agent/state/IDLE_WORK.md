@@ -133,7 +133,7 @@ No formatting sweep, no rename for taste, no dependency upgrade, no mass edit ac
 
 ## At real size
 
-27. 5,000 animals and 5,000 photos. Done when the first screen, the herd list and one search are timed and the numbers written with the build stamp.
+27. **Done 2026-12-17.** 5,000 animals and 5,000 photos. Done when the first screen, the herd list and one search are timed and the numbers written with the build stamp. Proved by `docs/agent/findings/AT_REAL_SIZE_5000_ANIMALS_5000_PHOTOS_2026-12-17.md` on fresh `origin/main` `67d1228b5` production keeper build (`assets/index-BIT14fWI.js`, `builtAt 2026-12-17T09:08:39.152Z`, `dev: false`): 5,000 Active Rabbit animals and 5,000 1 × 1 PNG photo records at `Stored Photos 5000 photos · 332.0 KB`, SQLite 3,997,696 B; shared Ubuntu 24.04 Linux host, 4 CPUs, 7.8 GiB RAM, headless Chromium 159, 1280 × 900; median first screen 556 ms (544–576), Herd list 419 ms (411–425), search `Bulk Rabbit 3500` 147 ms (135–200), 0 errors; generated herd and all scratch removed; no code, copy, gate or budget changed. Next job revealed: none named; timings are desktop headless only and photo files were 1 × 1 placeholders.
 
 28. The installed app left idle for a day on a charged phone, then the diagnostics page read. Done when the memory line is written for each day.
 
