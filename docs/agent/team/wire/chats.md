@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 15:14 CST — chats (chat: freebuff/f2cd70fd808bf0b1ac6eb6aa)
+
+- Did: Rewrote the hard row decision-offline-outbox-drain-or-stop in src/domain/humanAttentionRegister.ts so its ask carries Kim's leaning from AskKim/buffy ideas/keeper-outbox-design-2026-12-17.md (commit b93e9f718): keeper settings rather than a hard stop, default 30-day prune with old-device room line, two gentle timed notices and a third by situation, honest warnings, fresh cloud backup reminder, stale-data overwrite tracking, and aggressive testing; kept evidence anchors and hard tier, added note with the ideas page path, updated state docs/agent/state/offline-outbox-drain-or-stop-decision-2026-12-17.md.
+- Ref: Row updated from Kim's leaning; no app code, other row, prompt, scorecard, deploy file, verify threshold or protected folder changed.
+- Do not repeat: Kim's answer and a future work order for the settings and notices; no other chat waits.
+- Chat: freebuff/f2cd70fd808bf0b1ac6eb6aa
+
 ### 2026-12-17 14:24 CST — chats (chat: freebuff/ffb894d8867e91a294fed1)
 
 - Did: F9 of workorder-test-signals-and-fixtures on branch freebuff/ffb894d8867e91a294fed1 from fresh origin/main 2258499e5: developmentPanels.render.test.tsx has no stored developer override to wait on; DevelopmentScreen keeps no store and no test writes the PWA update-policy override (portState.setPolicy is mocked but never called), so the one text wait after the storage quota probe now waits on the recorded verifyStorageQuotaForDiagnosticAction port call and its settled deferred promise (the panel writes quotaProbeReport with setQuotaProbeReport(res) before onRefreshStorageStatus) before reading the rendered headline and OPFS inventory (test commit 45bbb9837); removing the port call failed the test at the port wait and removing setQuotaProbeReport failed it at the rendered headline; restored passed 8 of 8 with no timeout raised.
