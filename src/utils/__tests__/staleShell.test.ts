@@ -107,31 +107,6 @@ describe('stale shell detection (IMP-618)', () => {
     ).resolves.toBe('unknown');
   });
 
-  it('does not fetch /build.json when the host says offline, and checks once online (OFFLINE-NET-2)', async () => {
-    const fetchImpl = buildFetch({ commit: 'cccccccc', entry: 'assets/index-new.js', dev: false });
-
-    await expect(
-      shell.detectStaleShell({
-        fetchImpl,
-        runningCommit: 'cccccccc',
-        runningEntry: 'index-new.js',
-        isOnline: () => false,
-      })
-    ).resolves.toBe('unknown');
-    expect(fetchCalls(fetchImpl)).toHaveLength(0);
-
-    await expect(
-      shell.detectStaleShell({
-        fetchImpl,
-        runningCommit: 'cccccccc',
-        runningEntry: 'index-new.js',
-        isOnline: () => true,
-      })
-    ).resolves.toBe('current');
-    expect(fetchCalls(fetchImpl)).toHaveLength(1);
-    expect(String(fetchCalls(fetchImpl)[0]?.[0])).toContain('build.json');
-  });
-
   it('asks the origin once per load and reuses that answer', async () => {
     const fetchImpl = buildFetch({ commit: 'cccccccc', entry: 'assets/index-new.js', dev: false });
 

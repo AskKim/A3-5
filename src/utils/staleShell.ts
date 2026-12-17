@@ -20,8 +20,7 @@
  * - the build stamp compiled into this shell is `import.meta.env.VITE_BUILD_COMMIT`, set by
  *   `vite.config.ts` from `scripts/buildIdentity.ts` — the SAME stamp `/build.json` carries, so no
  *   second version string is introduced (IMP-310 owns that stamp);
- * - `/build.json` is the deployed manifest, read with `cache: 'no-store'` at the build root,
- *   and not fetched at all while the host says the app is offline (OFFLINE-NET-2);
+ * - `/build.json` is the deployed manifest, read with `cache: 'no-store'` at the build root;
  * - a different commit, or a different entry chunk, means this copy is stale.
  *
  * It is a comparison, never a guess: a missing manifest, a captive HTML answer, a dev server or two
@@ -171,8 +170,6 @@ export interface DetectStaleShellOptions {
   runningCommit?: string;
   runningEntry?: string;
   baseUrl?: string;
-  /** Host connectivity check, e.g. Manual Offline Mode; false means make no request. */
-  isOnline?: () => boolean;
 }
 
 /**
@@ -182,9 +179,6 @@ export interface DetectStaleShellOptions {
 export function detectStaleShell(options: DetectStaleShellOptions = {}): Promise<ShellBuildStatus> {
   if (status === 'stale') return Promise.resolve('stale');
   if (detection) return detection;
-  // OFFLINE-NET-2: Manual Offline Mode holds this check. Do not memoise `unknown`, so a later
-  // route open asks once when the switch is off again.
-  if (options.isOnline && !options.isOnline()) return Promise.resolve('unknown');
 
   detection = (async (): Promise<ShellBuildStatus> => {
     const fetchFn = options.fetchImpl ?? (typeof fetch === 'function' ? fetch.bind(globalThis) : null);

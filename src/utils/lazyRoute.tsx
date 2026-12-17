@@ -13,6 +13,7 @@
 import { AlertTriangle, Home, RefreshCw, RotateCcw } from 'lucide-react';
 import React from 'react';
 import {
+  type ShellBuildStatus,
   clearFreshReloadPending,
   detectStaleShell,
   freshReloadPending,
@@ -134,7 +135,10 @@ function finishFreshRecovery(): void {
   }
 }
 
-const INITIAL_CHUNK_RELOAD_DEFAULTS: Required<ChunkReloadOptions> = {
+type ActiveChunkReloadDefaults = Required<Omit<ChunkReloadOptions, 'isOnline'>> &
+  Pick<ChunkReloadOptions, 'isOnline'>;
+
+const INITIAL_CHUNK_RELOAD_DEFAULTS: ActiveChunkReloadDefaults = {
   reloadSessionKey: DEFAULT_CHUNK_RELOAD_SESSION_KEY,
   pendingBootSessionKey: DEFAULT_PENDING_BOOT_SESSION_KEY,
   cooldownMs: DEFAULT_CHUNK_RELOAD_COOLDOWN_MS,
@@ -144,20 +148,20 @@ const INITIAL_CHUNK_RELOAD_DEFAULTS: Required<ChunkReloadOptions> = {
   onBeforeReload: undefined as unknown as () => void | Promise<unknown>,
   onApplyUpdate: noopApplyUpdate,
   onRefreshPrecache: noopApplyUpdate,
-  isOnline: () => true,
 };
 
-let activeChunkReloadDefaults: Required<ChunkReloadOptions> = { ...INITIAL_CHUNK_RELOAD_DEFAULTS };
+let activeChunkReloadDefaults: ActiveChunkReloadDefaults = { ...INITIAL_CHUNK_RELOAD_DEFAULTS };
 
 export function configureLazyRouteDefaults(overrides: ChunkReloadOptions): void {
   activeChunkReloadDefaults = {
+    ...activeChunkReloadDefaults,
+    ...overrides,
     reloadSessionKey: overrides.reloadSessionKey || activeChunkReloadDefaults.reloadSessionKey,
     pendingBootSessionKey:
       overrides.pendingBootSessionKey || activeChunkReloadDefaults.pendingBootSessionKey,
-    cooldownMs:
-      typeof overrides.cooldownMs === 'number' && Number.isFinite(overrides.cooldownMs)
-        ? Math.max(0, overrides.cooldownMs)
-        : activeChunkReloadDefaults.cooldownMs,
+    cooldownMs: Number.isFinite(overrides.cooldownMs)
+      ? Math.max(0, overrides.cooldownMs as number)
+      : activeChunkReloadDefaults.cooldownMs,
     onDiagnosticEvent: overrides.onDiagnosticEvent ?? activeChunkReloadDefaults.onDiagnosticEvent,
     onCleanSessionExit:
       overrides.onCleanSessionExit ?? activeChunkReloadDefaults.onCleanSessionExit,
@@ -165,7 +169,6 @@ export function configureLazyRouteDefaults(overrides: ChunkReloadOptions): void 
     onBeforeReload: overrides.onBeforeReload ?? activeChunkReloadDefaults.onBeforeReload,
     onApplyUpdate: overrides.onApplyUpdate ?? activeChunkReloadDefaults.onApplyUpdate,
     onRefreshPrecache: overrides.onRefreshPrecache ?? activeChunkReloadDefaults.onRefreshPrecache,
-    isOnline: overrides.isOnline ?? activeChunkReloadDefaults.isOnline,
   };
 }
 
@@ -315,10 +318,11 @@ export async function loadWithSingleRetry<T extends NamedModule, TProps = Record
   // The stale-shell question is asked as the route opens, before the chunk can fail — not on boot,
   // which has no screen to be stale on and would make every launch wait on `/build.json`. The answer
   // is memoised for the life of the page, so a route opened later costs nothing. Manual Offline Mode
-  // is checked through the host's existing connectivity check (OFFLINE-NET-2).
-  const shellDetection = detectStaleShell({
-    isOnline: activeChunkReloadDefaults.isOnline,
-  });
+  // holds the check through the host's existing connectivity check (OFFLINE-NET-2).
+  const shellDetection =
+    activeChunkReloadDefaults.isOnline && !activeChunkReloadDefaults.isOnline()
+      ? Promise.resolve('unknown' as ShellBuildStatus)
+      : detectStaleShell();
 
   try {
     const mod = await loader();

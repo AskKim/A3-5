@@ -18,7 +18,7 @@ import {
   resetConnectivityStateForTests,
   setManualOfflineMode,
 } from '../storageProtection';
-import { detectStaleShell, resetStaleShellForTests } from '../../utils/staleShell';
+import { resetStaleShellForTests } from '../../utils/staleShell';
 import {
   configureLazyRouteDefaults,
   loadWithSingleRetry,
@@ -59,33 +59,6 @@ afterEach(() => {
 });
 
 describe('stale-shell check under Manual Offline Mode (OFFLINE-NET-2)', () => {
-  it('does not fetch /build.json while the switch is on, and checks once it is off', async () => {
-    setManualOfflineMode(true);
-    const fetchImpl = buildFetch();
-
-    await expect(
-      detectStaleShell({
-        fetchImpl,
-        runningCommit: 'cccccccc',
-        runningEntry: 'index-new.js',
-        isOnline: getEffectiveOnlineStatus,
-      })
-    ).resolves.toBe('unknown');
-    expect(buildJsonCalls(fetchImpl)).toHaveLength(0);
-
-    setManualOfflineMode(false);
-    await expect(
-      detectStaleShell({
-        fetchImpl,
-        runningCommit: 'cccccccc',
-        runningEntry: 'index-new.js',
-        isOnline: getEffectiveOnlineStatus,
-      })
-    ).resolves.toBe('current');
-    expect(buildJsonCalls(fetchImpl)).toHaveLength(1);
-    expect(String(buildJsonCalls(fetchImpl)[0]?.[0])).toContain('build.json');
-  });
-
   it('makes no /build.json fetch on route open while the switch is on', async () => {
     const fetchImpl = buildFetch();
     vi.stubGlobal('fetch', fetchImpl);
@@ -108,6 +81,29 @@ describe('stale-shell check under Manual Offline Mode (OFFLINE-NET-2)', () => {
     configureLazyRouteDefaults({ isOnline: getEffectiveOnlineStatus });
     setManualOfflineMode(false);
 
+    await loadWithSingleRetry(
+      async () => ({ SettingsRouteView: () => null }),
+      'SettingsRouteView',
+      'Settings',
+      0
+    );
+
+    expect(buildJsonCalls(fetchImpl)).toHaveLength(1);
+  });
+
+  it('does not memoise the offline answer: a later route open checks once the switch is off', async () => {
+    const fetchImpl = buildFetch();
+    vi.stubGlobal('fetch', fetchImpl);
+    configureLazyRouteDefaults({ isOnline: getEffectiveOnlineStatus });
+    setManualOfflineMode(true);
+
+    await loadWithSingleRetry(
+      async () => ({ SettingsRouteView: () => null }),
+      'SettingsRouteView',
+      'Settings',
+      0
+    );
+    setManualOfflineMode(false);
     await loadWithSingleRetry(
       async () => ({ SettingsRouteView: () => null }),
       'SettingsRouteView',
