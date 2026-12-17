@@ -3,13 +3,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Wire how-to fresh-eyes read — 2026-12-16
 
-**Last-Edited Timestamp:** 2026-12-16
+**Last-Edited Timestamp:** 2026-12-17
 
 ## PART 1 — FOR HUMANS
 
-This is a read-only check of [`docs/agent/team/WIRE_HOWTO.md`](../team/WIRE_HOWTO.md) on fresh `origin/main` `a7bb85b33` (WIRE_HOWTO unchanged through `1576d55ac`). All 89 lines (64 non-blank) were read word for word, and each path, command, rule and claim was checked against the tree, `docs/agent/team/CHANNEL.md`, `docs/agent/team/WIRE.md`, `docs/agent/team/wire/`, `scripts/wire-append.ts`, `scripts/wire-index.ts`, `scripts/verify-wire.ts`, `scripts/verify-wire-index.ts`, `scripts/lib/teamWire.ts`, `scripts/gates.json`, CI and the Merge Train. The rule page was not edited; no code, copy, gate, decision row or verdict changed.
+This is a read-only check of [`docs/agent/team/WIRE_HOWTO.md`](../team/WIRE_HOWTO.md) on fresh `origin/main` `a7bb85b33` (WIRE_HOWTO unchanged through `1576d55ac`). All 89 lines (64 non-blank) were read word for word, and each path, command, rule and claim was checked against the tree, `docs/agent/team/CHANNEL.md`, `docs/agent/team/WIRE.md`, `docs/agent/team/wire/`, `scripts/wire-append.ts`, `scripts/wire-index.ts`, `scripts/verify-wire.ts`, `scripts/verify-wire-index.ts`, `scripts/lib/teamWire.ts`, `scripts/gates.json`, CI and the Merge Train. The rule page was not edited in the read job; the five fixes were applied on 2026-12-17 in `e00ee94e8`. No code, copy, gate, decision row or verdict changed.
 
 **Result: 5 breaks in the page.** Every named path exists and the append command works as written for people and chats. The breaks are one roster omission, one index row-count error, one false atomicity claim, one incomplete entry shape for chats, and one incomplete gate description.
+
+**Fix status (2026-12-17):** all 5 fixed in `e00ee94e8`; the script was not changed.
 
 | Line | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
@@ -18,6 +20,14 @@ This is a read-only check of [`docs/agent/team/WIRE_HOWTO.md`](../team/WIRE_HOWT
 | 78-79 | "stamps `America/Chicago` and calls `writeIndex`, so the entry and the index land together or not at all." | `appendWireEntry` writes the author file first, then calls `writeIndex`. In a temporary repo with `terry.md` removed, `wire:append --author bea ...` refused with the missing-file error but `bea.md` grew from 378 to 384 lines; the entry was written and the index was not rebuilt. | Say the entry is written first and `writeIndex` runs after it; if the index rebuild refuses, the entry is already written and the index is stale. |
 | 82-84 | "The heading is `### YYYY-MM-DD HH:MM CST\|CDT — <author>`; the three lines are ... `Did:`, `Ref:` and `Do not repeat:`" | Chats entries carry `(chat: <label>)` in the heading and a fourth `- Chat: <label>` line; a person entry with `--chat` also gets both (tested). `CHANNEL.md` Part 2 says the chat heading is `— chats (chat: <label>)` and the own line is `- Chat: <label>`. | Add the optional `(chat: <label>)` heading suffix and the fourth `- Chat: <label>` line for entries with a chat label. |
 | 85-86 | "`npm run verify:wire` (entry shape, author matches the file, plain text, freshness)" | `verify:wire` also enforces the chat-label rules (a label in `chats.md`, heading and `Chat:` line agree, no person's name) and the size base-and-direction rule from 2026-12-15. `CHANNEL.md` Part 2 names the size rule and says `verify:wire` enforces the chat rules. | Add the chat-label rules and the size base-and-direction rule to the gate description. |
+
+### Fix status
+
+- **Lines 12-17, 37 — fixed in `e00ee94e8`:** `chats.md` is now in the roster list, and the page says the command accepts `--author chats` for the shared chat file while a chat's own label has its own rule below.
+- **Line 42 — fixed in `e00ee94e8`:** the index now reads as one row per author file (the six people and `chats`, seven rows), with the date and time of its newest note.
+- **Lines 78-79 — fixed in `e00ee94e8`:** the page now says the helper writes the entry to the author file first and then calls `writeIndex`; if `writeIndex` fails, the entry is already written and the index is stale, so fix the cause and run `npm run wire:index`. The script was not changed.
+- **Lines 82-84 — fixed in `e00ee94e8`:** the entry shape now adds ` (chat: <label>)` to the heading and a fourth `- Chat: <label>` line when there is a chat label.
+- **Lines 85-86 — fixed in `e00ee94e8`:** the `verify:wire` description now includes the chat-label rules and the size rule from 2026-12-15 (a quoted size names its base and direction).
 
 ### What matched
 
@@ -38,7 +48,7 @@ This is a read-only check of [`docs/agent/team/WIRE_HOWTO.md`](../team/WIRE_HOWT
 
 - `npm run rules:load` — PASS.
 - `npm run audit:docs -- --check` — PASS; 4591 files scanned, 70 README(s), 0 finding(s).
-- `npm run verify:agent-doc-links` — PASS; 3200 links across 468 files, 216 fragments.
+- `npm run verify:agent-doc-links` — PASS; 3201 links across 468 files, 216 fragments.
 - `npm run verify:wire` — PASS; 7 author file(s), 325 entry(s); newest `2026-12-17 00:25 CST` by `chats`.
 - `npm run verify:wire-index` — PASS; `docs/agent/team/wire/INDEX.md` matches 7 author file(s) holding 325 entry(s).
 - `git diff --check` — clean.
@@ -69,4 +79,4 @@ This is a read-only check of [`docs/agent/team/WIRE_HOWTO.md`](../team/WIRE_HOWT
 4. **Lines 82-84 — the entry shape omits the chat label.** `appendWireEntry` writes `### <stamp> — <author> (chat: <label>)` and a fourth `- Chat: <label>` line when `--chat` is given, for `chats` and for a person's author. Current `chats.md` entries show both. `CHANNEL.md` Part 2 says the chat heading is `— chats (chat: <label>)` and the own line is `- Chat: <label>`. Add the optional heading suffix and fourth line.
 5. **Lines 85-86 — the `verify:wire` description is incomplete.** `scripts/verify-wire.ts` and `scripts/lib/teamWire.ts` also enforce: a label in `chats.md`, heading and `Chat:` line agreement, no person's name as a chat label, and the size base-and-direction rule from 2026-12-15. Tested in a temporary repo: a heading/`Chat:` mismatch, a person-name label, and a 2026-12-15 entry quoting `372 KiB` without base or direction each fail `verify:wire`. `CHANNEL.md` Part 2 names the size rule and says `verify:wire` enforces the chat rules. Add both to the gate description.
 
-**Checks.** `npm run audit:docs -- --check` PASS (4591 files, 70 READMEs, 0 findings); `npm run verify:agent-doc-links` PASS (3200 links, 468 files, 216 fragments); `npm run verify:wire` PASS (7 author files, 325 entries); `npm run verify:wire-index` PASS (7 author files, 325 entries); `git diff --check` clean. No rule page edit; docs only; no code, copy, gate, decision row or verdict changed.
+**Checks.** `npm run audit:docs -- --check` PASS (4591 files, 70 READMEs, 0 findings); `npm run verify:agent-doc-links` PASS (3201 links, 468 files, 216 fragments); `npm run verify:wire` PASS (7 author files, 325 entries); `npm run verify:wire-index` PASS (7 author files, 325 entries); `git diff --check` clean. The rule page fixes are in `e00ee94e8`; docs only; no code, copy, gate, decision row or verdict changed.
