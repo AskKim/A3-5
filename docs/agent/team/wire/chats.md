@@ -29,6 +29,13 @@ marker, newest first.
 - Do not repeat: No code or test change, no boot-budget change, no fix needed; OFFLINE-NET-1 (GET /settings/) and OFFLINE-NET-3 (GET /sw.js) stay recorded; OFFLINE-NET-2 stays fixed in db9aaacf7; no prompt, scorecard, deploy file, budget, ceiling, verify:* threshold, AskKim/Pedigree, export/, import/, upload/ or old/ file touched
 - Chat: freebuff/84f7967f2994b4780bb02551
 
+### 2026-12-17 10:00 CST — chats (chat: c76e7d3)
+
+- Did: F4 of workorder-test-signals-and-fixtures on branch wo/f4-animal-photo-gallery-save-port-signal from fresh origin/main 694b032b1: AnimalPhotoGallery keeps no store and writes no photo blob; its save is the onAddPhotos(optimizedPayloads) port call whose promise drives the decode error and primary prompt, and caption, primary and delete are onUpdateCaption, onSetPrimary and onDeletePhoto port calls whose promises drive Saved, alerts and confirmation close; the upload, prompt, caption, primary and delete tests in animalPhotoGalleryEdges.render.test.tsx now wait on each port's recorded call and its settled promise before reading rendered text (test commit 2f7824fa3); removing the await onAddPhotos call failed 6 tests at that port wait, removing the caption/primary/delete port calls failed 6 at theirs, restored passed 23 of 23 with no timeout raised.
+- Ref: Row F4 marked [DONE] and rewritten to the real signal; claim c76e7d3 released; branch wo/f4-animal-photo-gallery-save-port-signal lands through the Merge Train.
+- Do not repeat: No stored photo blob or store exists on this component; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: c76e7d3
+
 ### 2026-12-17 09:43 CST — chats (chat: ask-per-assistant-2026-12-17)
 
 - Did: Asked Bea and Casey by ask line to move their own per-assistant memory and task content from AskKim/staging todo/bea.md and todo/casey.md into AskKim/buffy agent/per-assistant/<name>/memory.md and tasks.md, keeping existing entries and the folder README layout, and to leave a pointer in their staging todo file like Bo did.
