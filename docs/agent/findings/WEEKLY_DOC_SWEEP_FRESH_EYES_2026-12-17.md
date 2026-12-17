@@ -26,6 +26,25 @@ the SPDX line.
 | 15-16, 32 | "Each finding names its file path." and "The parsers keep the file path at the start of each finding line." | `scripts/audit-docs.ts:181-184` emits a gate-index finding as `npm run ${name} missing from scripts/README.md`, and `parseAuditDocs` (`scripts/weekly-doc-sweep.ts:200-204`) keeps any `- ` line as printed, so that line starts with `npm run`, not a file path. A tool error is also counted as a finding (`findingCount`, `:238-240`) and printed as `- Tool error: ...` (`:298`) with no file path, while the report says each item names its file path (`:261`). Current `check:doc-claims` and link findings do start with `path:line`. | Say findings keep the file path at the start where the tool prints one, and name the exceptions: `audit:docs` missing-script lines start with `npm run` and tool-error lines have no file path. |
 | 36-38 | "Rolling issue: label `weekly-doc-sweep`, marker `<!-- weekly-doc-sweep -->`. An open issue with the marker is edited in place; a new one is opened only when none is open." | `publishRollingIssueBody` (`scripts/weekly-doc-sweep.ts:357-376`) lists open issues with `gh issue list --state open --search "weekly-doc-sweep in:body" --json number --jq '.[0].number // empty'`. It does not filter by label `weekly-doc-sweep` and does not search for the marker `<!-- weekly-doc-sweep -->`; it edits the first open issue whose body matches that search text and opens a new issue only when the search returns no match. The created issue does get the label and the marker is written at the top of its body (`:68-69,246,409`). | Say the lookup searches open issue bodies for `weekly-doc-sweep` and edits the first match, or change the lookup to filter on the label or the marker. |
 
+### Fix status (2026-12-17)
+
+All three breaks still held on fresh `origin/main` `c573801d32b4b8b2d554f5b216d6c8c80e973eb7` when
+re-checked before the edit; none was moot. The source page was fixed in commit
+`9c877c89b1ab5114e43311d6a0a4ba7be62dfbb6`; no app code, copy, gate or workflow file changed.
+
+| Break (lines) | Status | Fix commit and result |
+| --- | --- | --- |
+| Cleanup schedule (25-28) | Fixed in source page; workflow comment open | `9c877c89b` — the page now says `cleanup-failed-branches.yml` runs at minute 17 every six hours (00:17, 06:17, 12:17, 18:17 UTC), taken from the cron line. |
+| File-path findings (15-16, 32) | Fixed | `9c877c89b` — both parts now say findings keep the file path at the start where the tool prints one, and name the exceptions: `audit:docs` missing-script lines start with `npm run`, and tool-error lines have no file path. |
+| Rolling-issue lookup (36-38) | Fixed | `9c877c89b` — the page now says the lookup searches open issue bodies for `weekly-doc-sweep` and edits the first match; it does not filter by the label or the marker, and opens a new issue only when no open issue matches that search. |
+
+### Open pointer for Kim or Bea
+
+`.github/workflows/weekly-doc-sweep.yml:12-13` still says the failed-branch cleanup "runs at 02:17
+every six hours". The cleanup workflow's own cron at `.github/workflows/cleanup-failed-branches.yml:31`
+is `"17 */6 * * *"` (00:17, 06:17, 12:17, 18:17 UTC). Agents did not edit the workflow file; Kim or
+Bea should correct that comment or approve a workflow edit.
+
 ### What matched
 
 - Page shape: SPDX header on lines 1-2, title on line 4, both `PART 1 — FOR HUMANS` and
@@ -133,4 +152,5 @@ file changed.
 
 **Checks for this findings page.** `npm run audit:docs -- --check`,
 `npm run verify:agent-doc-links` and `git diff --check` run on this branch before landing; results
-are in the landing report. No source-page edit, code, workflow or copy change.
+are in the landing report. The read changed no source page, code, workflow or copy; the fix
+follow-up changed only the source page and this status, no app code, copy, gate or workflow file.
