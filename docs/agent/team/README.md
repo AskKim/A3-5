@@ -29,7 +29,7 @@ This folder holds the team files so a teammate can pick up the work without read
 
 - `RULINGS_<date>.md` — the owner's rulings for one day, in her words, with the reason and where each one is enforced. The newest is `RULINGS_2026-12-13.md`.
 
-Two team prose pages moved to `AskKim/buffy` on 2026-12-17: the shared system's defect list at `agent/CROSS_TALK_FINDINGS.md` (no app change lives there) and the Recap template at `agent/RECAP_TEMPLATE.md` (its title line and nine sections). Who writes a Recap, when, and where it is kept: [`../rules/RECAP.md`](../rules/RECAP.md). This folder keeps only what the build, a check or a poll reads.
+Two team prose pages moved to `AskKim/buffy` on 2026-12-17: the shared system's defect list at `agent/CROSS_TALK_FINDINGS.md` (no app change lives there) and the Recap template at `agent/RECAP_TEMPLATE.md` (its title line and ten sections). Who writes a Recap, when, and where it is kept: [`../rules/RECAP.md`](../rules/RECAP.md). This folder keeps only what the build, a check or a poll reads.
 
 These files live in the repo on purpose. An assistant's own notes are private to its account and do not survive a new chat. This folder does.
 
