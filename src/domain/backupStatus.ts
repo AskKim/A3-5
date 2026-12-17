@@ -12,6 +12,7 @@
 
 import {
   WorkspaceSnapshot,
+  collectSampleManagedAnimalIds,
   isSampleSpeciesMemo,
   isSampleTestingId,
   nowEpochMs,
@@ -188,7 +189,11 @@ export function getLatestSnapshotTimestamp(snapshot: WorkspaceSnapshot): string 
  * or a personalized workspace/breeder setup worth backing up proactively.
  */
 export function hasNonTestingWorkspaceData(snapshot: WorkspaceSnapshot): boolean {
-  const hasRealAnimals = (snapshot.animals ?? []).some((a) => !isSampleTestingId(a.id));
+  const animals = snapshot.animals ?? [];
+  const sampleManagedIds = collectSampleManagedAnimalIds(animals);
+  const hasRealAnimals = animals.some(
+    (a) => !isSampleTestingId(a.id) && !sampleManagedIds.has(a.id)
+  );
   // A seeded sample herd now ships its own photos, so a sample-only workspace has photos too. Only a
   // photo the keeper added (`seed-` is the sample id) proves real use here, the same rule every other
   // collection in this function follows.

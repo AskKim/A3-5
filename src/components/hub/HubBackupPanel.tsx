@@ -41,6 +41,7 @@ export interface HubBackupPanelProps {
   baseId: string;
   cryptoSupported: boolean;
   encryptBackupExport: boolean;
+  excludeSampleDataFromBackups: boolean;
   handleDownloadCompleteZip: (skipCaution?: boolean) => Promise<void>;
   handleDownloadDatabaseOnlyBackup: () => Promise<void>;
   handleDownloadRecordsCsv: () => Promise<void>;
@@ -68,6 +69,7 @@ export interface HubBackupPanelProps {
   rollingBackups: RollingBackupMeta[];
   setBackupExportPassphrase: Dispatch<SetStateAction<string>>;
   setEncryptBackupExport: Dispatch<SetStateAction<boolean>>;
+  setExcludeSampleDataFromBackups: Dispatch<SetStateAction<boolean>>;
   setPendingHeavyZipExport: Dispatch<SetStateAction<"complete" | "photos" | null>>;
   setPreUpgradeFeedback: Dispatch<SetStateAction<string | null>>;
   setShowColdStoreModal: Dispatch<SetStateAction<boolean>>;
@@ -99,6 +101,7 @@ export function HubBackupPanel({
   baseId,
   cryptoSupported,
   encryptBackupExport,
+  excludeSampleDataFromBackups,
   handleDownloadCompleteZip,
   handleDownloadDatabaseOnlyBackup,
   handleDownloadRecordsCsv,
@@ -126,6 +129,7 @@ export function HubBackupPanel({
   rollingBackups,
   setBackupExportPassphrase,
   setEncryptBackupExport,
+  setExcludeSampleDataFromBackups,
   setPendingHeavyZipExport,
   setPreUpgradeFeedback,
   setShowColdStoreModal,
@@ -310,6 +314,25 @@ export function HubBackupPanel({
           Each file goes to your browser&apos;s Downloads folder. On a phone, open Files → Downloads
           to find it. Copy the file to another device or drive for a copy off this phone.
         </p>
+        <label
+          htmlFor={`${baseId}-backup-exclude-sample`}
+          className="flex items-start gap-2 pt-1 text-xs font-medium text-[var(--workspace-ink)] cursor-pointer"
+        >
+          <input
+            id={`${baseId}-backup-exclude-sample`}
+            type="checkbox"
+            checked={excludeSampleDataFromBackups}
+            onChange={(e) => setExcludeSampleDataFromBackups(e.target.checked)}
+            className="mt-0.5 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+          />
+          <span>
+            Leave sample animals and sample data out of backups
+            <span className="block text-[11px] font-normal text-[var(--workspace-muted)]">
+              Applies to .JSON, .ZIP and .CSV downloads. Sample animals and any animal with a
+              sample parent are left out. Raw .SQLITE keeps the full database.
+            </span>
+          </span>
+        </label>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">

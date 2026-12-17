@@ -14,7 +14,12 @@
  * never keeps a sample animal as sire or dam.
  */
 
-import { isSampleTestingId, isSameSpecies, type WorkspaceSnapshot } from './models';
+import {
+  collectSampleManagedAnimalIds,
+  isSampleTestingId,
+  isSameSpecies,
+  type WorkspaceSnapshot,
+} from './models';
 
 export interface SampleDataNudgeRow {
   speciesName: string;
@@ -40,10 +45,17 @@ export interface SampleDataNudgeState {
   dismissKey: string;
 }
 
-function countRealRecordsInSpecies(snapshot: WorkspaceSnapshot, speciesName: string): number {
+function countRealRecordsInSpecies(
+  snapshot: WorkspaceSnapshot,
+  speciesName: string,
+  sampleManagedIds: Set<string>
+): number {
   const count = (rows: readonly { id: string; species?: string }[] | undefined): number =>
     (rows ?? []).filter(
-      (row) => isSameSpecies(row.species ?? '', speciesName) && !isSampleTestingId(row.id)
+      (row) =>
+        isSameSpecies(row.species ?? '', speciesName) &&
+        !isSampleTestingId(row.id) &&
+        !sampleManagedIds.has(row.id)
     ).length;
 
   return (
@@ -58,21 +70,25 @@ function countRealRecordsInSpecies(snapshot: WorkspaceSnapshot, speciesName: str
 
 /** Classifies sample animals against the real records beside them. Pure. */
 export function evaluateSampleDataNudges(snapshot: WorkspaceSnapshot): SampleDataNudgeState {
+  const sampleManagedIds = collectSampleManagedAnimalIds(snapshot.animals);
   const rows: SampleDataNudgeRow[] = [];
   let sampleAnimalCount = 0;
 
   for (const profile of snapshot.speciesProfiles) {
     const speciesName = profile.name;
     const sampleAnimalCountInSpecies = snapshot.animals.filter(
-      (animal) => isSameSpecies(animal.species, speciesName) && isSampleTestingId(animal.id)
+      (animal) => isSameSpecies(animal.species, speciesName) && sampleManagedIds.has(animal.id)
     ).length;
     sampleAnimalCount += sampleAnimalCountInSpecies;
     if (sampleAnimalCountInSpecies === 0) continue;
 
     const realAnimalCount = snapshot.animals.filter(
-      (animal) => isSameSpecies(animal.species, speciesName) && !isSampleTestingId(animal.id)
+      (animal) =>
+        isSameSpecies(animal.species, speciesName) &&
+        !isSampleTestingId(animal.id) &&
+        !sampleManagedIds.has(animal.id)
     ).length;
-    const realRecordCount = countRealRecordsInSpecies(snapshot, speciesName);
+    const realRecordCount = countRealRecordsInSpecies(snapshot, speciesName, sampleManagedIds);
     if (realRecordCount === 0) continue;
 
     rows.push({ speciesName, sampleAnimalCount: sampleAnimalCountInSpecies, realAnimalCount, realRecordCount });

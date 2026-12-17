@@ -30,6 +30,7 @@ import {
   formatSexForSpecies,
   getSpeciesIdentifierLabels,
   isAnimalArchived,
+  isSampleTestingId,
   normalizeOwnershipType,
   todayDateIso,
 } from '../../domain/models';
@@ -958,6 +959,8 @@ export function AnimalEditorLineageParents({
   damCandidates,
   currentDamObj,
   hasMismatchedCurrentDam,
+  editingSampleAnimal,
+  sampleManagedIds,
 }: {
   baseId: string;
   speciesProfile: SpeciesProfile;
@@ -975,7 +978,14 @@ export function AnimalEditorLineageParents({
   damCandidates: Animal[];
   currentDamObj: Animal | undefined;
   hasMismatchedCurrentDam: boolean;
+  editingSampleAnimal: boolean;
+  sampleManagedIds?: ReadonlySet<string>;
 }) {
+  const isSampleParent = (id: string) =>
+    Boolean(id && (isSampleTestingId(id) || sampleManagedIds?.has(id)));
+  const sampleSireSelected = isSampleParent(sireId);
+  const sampleDamSelected = isSampleParent(damId);
+  const showSampleParentWarning = !editingSampleAnimal && (sampleSireSelected || sampleDamSelected);
   return (
           <div className="border-t border-[var(--workspace-border)] pt-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1104,6 +1114,30 @@ export function AnimalEditorLineageParents({
                 )}
               </div>
             </div>
+
+            {showSampleParentWarning && (
+              <div
+                role="alert"
+                data-testid="sample-parent-warning"
+                className="mt-3 p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border-2 border-[var(--workspace-terracotta)] text-xs text-[var(--workspace-ink)] flex items-start gap-2.5"
+              >
+                <AlertTriangle
+                  className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0 space-y-1">
+                  <p className="font-semibold text-[var(--workspace-terracotta)]">
+                    Sample parent selected — this animal will be sample data too
+                  </p>
+                  <p className="leading-relaxed">
+                    Saving this animal with a sample parent makes the new animal sample data too: it
+                    will be in the sample delete group and removed when you remove sample data, and
+                    it will be left out of backups that exclude sample animals (included only when
+                    you choose to include sample animals).
+                  </p>
+                </div>
+              </div>
+            )}
 
           </div>
   );

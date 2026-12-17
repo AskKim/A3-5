@@ -9,6 +9,7 @@
  */
 
 import {
+  collectSampleManagedAnimalIds,
   isSameSpecies,
   isSampleRecordAnimal,
   isSampleTestingId,
@@ -75,6 +76,7 @@ export function purgeSpeciesTestingDataPure(
   keptEditedAnimals: number;
 } {
   const ts = nowIsoUtc();
+  const sampleManagedIds = collectSampleManagedAnimalIds(snapshot.animals);
   const removedAnimalIds = new Set<string>();
   const removedAnimalNames = new Map<string, string>();
   const removedBreedingIds = new Set<string>();
@@ -85,11 +87,15 @@ export function purgeSpeciesTestingDataPure(
   let clearedParentLinks = 0;
 
   for (const a of snapshot.animals) {
-    if (!isSameSpecies(a.species, speciesName) || !isSampleTestingId(a.id)) continue;
-    // An animal the keeper has saved is theirs: the first save moved `updatedAt` past `createdAt`,
-    // which is the same rule the Sample chip reads. It stays, and the notice counts it as kept.
-    if (!isSampleRecordAnimal(a)) {
-      keptEditedAnimals++;
+    if (!isSameSpecies(a.species, speciesName)) continue;
+    if (isSampleTestingId(a.id)) {
+      // An animal the keeper has saved is theirs: the first save moved `updatedAt` past `createdAt`,
+      // which is the same rule the Sample chip reads. It stays, and the notice counts it as kept.
+      if (!isSampleRecordAnimal(a)) {
+        keptEditedAnimals++;
+        continue;
+      }
+    } else if (!sampleManagedIds.has(a.id)) {
       continue;
     }
     removedAnimalIds.add(a.id);
@@ -345,8 +351,13 @@ export function purgeSpeciesNonTestingDataPure(
   const removedBreedingIds = new Set<string>();
   let removedTotalRecords = 0;
 
+  const sampleManagedIds = collectSampleManagedAnimalIds(snapshot.animals);
   for (const a of snapshot.animals) {
-    if (isSameSpecies(a.species, speciesName) && !isSampleTestingId(a.id)) {
+    if (
+      isSameSpecies(a.species, speciesName) &&
+      !isSampleTestingId(a.id) &&
+      !sampleManagedIds.has(a.id)
+    ) {
       removedAnimalIds.add(a.id);
     }
   }

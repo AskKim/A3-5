@@ -262,6 +262,7 @@ export function ImportExportHubScreen({
 
   // System Backup state
   const [encryptBackupExport, setEncryptBackupExport] = useState(false);
+  const [excludeSampleDataFromBackups, setExcludeSampleDataFromBackups] = useState(false);
   const [backupExportPassphrase, setBackupExportPassphrase] = useState('');
   const [showBackupExportPassphrase, setShowBackupExportPassphrase] = useState(false);
   const [zipExportBusy, setZipExportBusy] = useState<
@@ -452,6 +453,7 @@ export function ImportExportHubScreen({
     archiveExportLock,
     backupExportPassphrase,
     encryptBackupExport,
+    excludeSampleDataFromBackups,
     heavyZipGate,
     includeBinders: binderExportEnabled,
     pendingRestoreInspection,
@@ -624,11 +626,13 @@ export function ImportExportHubScreen({
         }}
       />
       <RestoreResultCard lines={restoreResultLines} />
-      <SampleDataNudges
-        snapshot={snapshot}
-        variant="export"
-        onRemoveSampleAnimals={onRemoveAllSampleData}
-      />
+      {!excludeSampleDataFromBackups && (
+        <SampleDataNudges
+          snapshot={snapshot}
+          variant="export"
+          onRemoveSampleAnimals={onRemoveAllSampleData}
+        />
+      )}
       {new URLSearchParams(window.location.search).get('devHarness') === '1' && (
         <Suspense fallback={null}>
           <SyncConflictHarnessPanel snapshot={snapshot} />
@@ -711,6 +715,7 @@ export function ImportExportHubScreen({
           baseId,
           cryptoSupported,
           encryptBackupExport,
+          excludeSampleDataFromBackups,
           binderExportEnabled,
           handleDownloadRecordsCsv,
           handleDownloadCompleteZip,
@@ -739,6 +744,7 @@ export function ImportExportHubScreen({
           rollingBackups,
           setBackupExportPassphrase,
           setEncryptBackupExport,
+          setExcludeSampleDataFromBackups,
           setPendingHeavyZipExport,
           setPreUpgradeFeedback,
           setShowColdStoreModal,

@@ -2,8 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * The one hard sample-data rule: a real animal never keeps a sample animal as sire or dam after the
- * purge, whatever its species, and the purge reports how many links it cleared.
+ * Sample cleanup removes any non-sample animal with a sample parent (it is sample-managed), and any
+ * remaining cross-species animal that pointed at a removed sample loses that link.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -11,7 +11,7 @@ import { purgeSpeciesTestingDataPure } from '../sampleDataPurge';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from './testFixtures';
 
 describe('purgeSpeciesTestingDataPure parent links', () => {
-  it('keeps a real animal whose parents were samples and clears both links', () => {
+  it('removes a non-sample animal whose parents were samples, because it is sample-managed', () => {
     const snapshot = makeEmptySnapshot({
       speciesProfiles: [makeSpeciesProfile('Rabbit')],
       animals: [
@@ -27,11 +27,9 @@ describe('purgeSpeciesTestingDataPure parent links', () => {
 
     const result = purgeSpeciesTestingDataPure(snapshot, 'Rabbit');
 
-    expect(result.clearedParentLinks).toBe(2);
-    const kept = result.nextSnapshot.animals.find((animal) => animal.id === 'live-kit');
-    expect(kept).toBeDefined();
-    expect(kept?.sireId).toBe('');
-    expect(kept?.damId).toBe('');
+    expect(result.removedAnimalIds.has('live-kit')).toBe(true);
+    expect(result.nextSnapshot.animals.find((animal) => animal.id === 'live-kit')).toBeUndefined();
+    expect(result.clearedParentLinks).toBe(0);
   });
 
   it('clears a sample parent link on a real animal of another species too', () => {
