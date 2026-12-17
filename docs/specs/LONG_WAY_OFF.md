@@ -64,12 +64,12 @@ One hidden module, owned by admin, holding state of play, claim board, decision 
 weekly digests and the chat week index. Read only; its own lazy chunk; dark in live; no product feature
 depends on it. Must be true first: the docs folder has a structure and the files exist.
 
-### A lean build for old barn devices
+### The core copy for old barn devices
 
-The same engine, far less overhead, older browsers, QR pedigree handoff with no signal. A whittling
-down of the main app, not a second product. Working name Mini, or Express — never "core".
-Must be true first: a real MVP is found around V5, dogfooding has happened, the engine is out of the
-app. Then a limited trial with measured gains worth the cost of a second repo. It may never happen.
+A second, much lighter product built from this repo once the main app is settled, not a whittling
+down of it. Working names: core copy, Pedigree Express, Mini or Light. "Lean" is the AI Studio
+workaround, never a name for this product. Must be true first: engine fully out and settled, plugins,
+modules and database settled, main app at MVP with import/export and QR. Roughly V5 to V6; bin the copy if gains do not justify two copies. It may never happen.
 The deferral is recorded in `docs/plans/handoff-v4-engine-extraction.yaml` ("DEFER MINI/EXPRESS SPLIT"),
 and the plan for it is `docs/agent/rules/PEDIGREE_EXPRESS_PLAN.md`.
 

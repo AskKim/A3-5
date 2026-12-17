@@ -28,6 +28,19 @@ marker, newest first.
 - Ref: branch freebuff/7e43a1d280d93ef8ca57a409 from fresh origin/main 9ff1a30bf
 - Do not repeat: Kim rechecks Admin and cold Developer offline/after update on A16 Chrome and APK
 - Chat: freebuff/7e43a1d280d93ef8ca57a409
+### 2026-12-17 15:14 CST — chats (chat: freebuff/f2cd70fd808bf0b1ac6eb6aa)
+
+- Did: Rewrote the hard row decision-offline-outbox-drain-or-stop in src/domain/humanAttentionRegister.ts so its ask carries Kim's leaning from AskKim/buffy ideas/keeper-outbox-design-2026-12-17.md (commit b93e9f718): keeper settings rather than a hard stop, default 30-day prune with old-device room line, two gentle timed notices and a third by situation, honest warnings, fresh cloud backup reminder, stale-data overwrite tracking, and aggressive testing; kept evidence anchors and hard tier, added note with the ideas page path, updated state docs/agent/state/offline-outbox-drain-or-stop-decision-2026-12-17.md.
+- Ref: Row updated from Kim's leaning; no app code, other row, prompt, scorecard, deploy file, verify threshold or protected folder changed.
+- Do not repeat: Kim's answer and a future work order for the settings and notices; no other chat waits.
+- Chat: freebuff/f2cd70fd808bf0b1ac6eb6aa
+
+### 2026-12-17 14:50 CST — chats (chat: freebuff/8f304e48099e7fbd027afa81)
+
+- Did: F10 of workorder-test-signals-and-fixtures on branch freebuff/8f304e48099e7fbd027afa81 from fresh origin/main 613d8a11d: the store-row premise is wrong for developmentScreen.deep.render.test.tsx (DevelopmentScreen keeps no store and writes no row); its actions call handler props (onCreateVerifiedPreUpgradeBackup, onSaveManualOpfsVaultBackup, onHydrateSnapshotForExport, onSeedAllSpecies, onClearLocalSyncAndReminderState, onClearAllRecords, onRestoreFactoryDefaults) and app ports (verifyStorageQuotaForDiagnosticAction, runOpfsExportCanary, sweepOrphanedOpfsTmpOnBoot, flushOpfsBackupsToSyncFolder, pwaUpdate.checkNow) whose settled promises drive screen feedback and alerts; the twelve text-wait tests now wait on each port's recorded call and settled promise before reading the same rendered text, and the two in-flight seed and reset tests also await the returned promise after release (test commit 2af965fa8); red-first with the port calls removed failed all 12 at that port wait with assertion errors, not timeouts, restored passed 16 of 16 in 2.68 s with the default 1 s timeout and none raised.
+- Ref: Row F10 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f10-development-screen-write-port-signal-2026-12-17.md with README rows; claim c8f304e released; branch lands through the Merge Train.
+- Do not repeat: No store-row write exists in this test; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: freebuff/8f304e48099e7fbd027afa81
 
 ### 2026-12-17 14:24 CST — chats (chat: freebuff/ffb894d8867e91a294fed1)
 
