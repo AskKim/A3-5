@@ -79,6 +79,7 @@ function snapshotWithStressRows(): WorkspaceSnapshot {
         id: 'stress-a-1',
         species: 'Storage Stress',
         name: 'Stress row',
+        notes: 'storage-stress-generated',
       } as WorkspaceSnapshot['animals'][number],
     ],
   };

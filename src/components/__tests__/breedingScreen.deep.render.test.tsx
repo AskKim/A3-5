@@ -163,6 +163,16 @@ function submitOutcome() {
   if (confirm) fireEvent.click(confirm);
 }
 
+function deferAnswer<T>() {
+  let resolve!: (value: T | PromiseLike<T>) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((nextResolve, nextReject) => {
+    resolve = nextResolve;
+    reject = nextReject;
+  });
+  return { promise, resolve, reject };
+}
+
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
@@ -171,7 +181,8 @@ afterEach(() => {
 
 describe('BreedingScreen pairing logger', () => {
   it('logs a selected pair with status, fee and notes, then clears the form', async () => {
-    const onLogBreeding = vi.fn(async (_params: LogParams): Promise<boolean> => true);
+    const logAnswer = deferAnswer<boolean>();
+    const onLogBreeding = vi.fn((_params: LogParams) => logAnswer.promise);
     // The fee controls are a surface gate on the economics route module, off by default.
     setSandboxModuleOverride('economics', 'active');
     renderScreen({ onLogBreeding });
@@ -212,6 +223,15 @@ describe('BreedingScreen pairing logger', () => {
     expect(payload.notes).toBe('2 fall-offs at 7:15 AM');
     expect(payload.autoScheduleChores).toBe(true);
 
+    // The log port's resolved promise is the save signal; the form clears only after it settles.
+    const logPortAnswer = onLogBreeding.mock.results[0]?.value;
+    expect(logPortAnswer).toBe(logAnswer.promise);
+    expect((screen.getByLabelText('Breeding notes') as HTMLInputElement).value).toBe(
+      '2 fall-offs at 7:15 AM'
+    );
+    logAnswer.resolve(true);
+    await expect(logPortAnswer).resolves.toBe(true);
+
     await waitFor(() =>
       expect(
         (screen.getByLabelText('Breeding notes') as HTMLInputElement).value
@@ -223,7 +243,8 @@ describe('BreedingScreen pairing logger', () => {
   });
 
   it('confirms a logged pairing beside the log button in the success colour', async () => {
-    const onLogBreeding = vi.fn(async (_params: LogParams): Promise<boolean> => true);
+    const logAnswer = deferAnswer<boolean>();
+    const onLogBreeding = vi.fn((_params: LogParams) => logAnswer.promise);
     renderScreen({ onLogBreeding });
     fireEvent.change(screen.getByLabelText(`Sire (${profile.maleLabel})`), {
       target: { value: sire.id },
@@ -238,6 +259,11 @@ describe('BreedingScreen pairing logger', () => {
     fireEvent.click(logButton);
 
     await waitFor(() => expect(onLogBreeding).toHaveBeenCalledTimes(1));
+    // The log port's resolved promise is the save signal; the confirmation is read after it.
+    const logPortAnswer = onLogBreeding.mock.results[0]?.value;
+    expect(logPortAnswer).toBe(logAnswer.promise);
+    logAnswer.resolve(true);
+    await expect(logPortAnswer).resolves.toBe(true);
     const notice = await screen.findByRole('status');
     expect(notice.textContent).toContain('Logged');
     expect(notice.textContent).toContain(sire.name);
@@ -248,7 +274,8 @@ describe('BreedingScreen pairing logger', () => {
   });
 
   it('keeps the notes when the importer refuses to save the pairing', async () => {
-    const onLogBreeding = vi.fn(async (_params: LogParams) => false);
+    const logAnswer = deferAnswer<boolean>();
+    const onLogBreeding = vi.fn((_params: LogParams) => logAnswer.promise);
     renderScreen({ onLogBreeding });
     // A blank pair is the first-run state (d45c1f48): nothing is logged until both parents are chosen.
     fireEvent.change(screen.getByLabelText(`Sire (${profile.maleLabel})`), {
@@ -263,6 +290,11 @@ describe('BreedingScreen pairing logger', () => {
     fireEvent.click(screen.getByRole('button', { name: `Log ${profile.name} Breeding` }));
 
     await waitFor(() => expect(onLogBreeding).toHaveBeenCalledTimes(1));
+    // The log port's refused promise settles before the form decides to keep the notes.
+    const logPortAnswer = onLogBreeding.mock.results[0]?.value;
+    expect(logPortAnswer).toBe(logAnswer.promise);
+    logAnswer.resolve(false);
+    await expect(logPortAnswer).resolves.toBe(false);
     expect((screen.getByLabelText('Breeding notes') as HTMLInputElement).value).toBe(
       'Retry me'
     );
@@ -344,7 +376,8 @@ describe('BreedingScreen pairing logger', () => {
   });
 
   it('quick-types an unlisted sire and disables logging until the name is present', async () => {
-    const onLogBreeding = vi.fn(async (_params: LogParams): Promise<boolean> => true);
+    const logAnswer = deferAnswer<boolean>();
+    const onLogBreeding = vi.fn((_params: LogParams) => logAnswer.promise);
     renderScreen({ onLogBreeding });
     const submit = screen.getByRole('button', { name: `Log ${profile.name} Breeding` });
     // Neither parent is pre-picked: the select sits on its blank placeholder and the submit is shut.
@@ -377,6 +410,11 @@ describe('BreedingScreen pairing logger', () => {
     expect(payload.sire).toBeUndefined();
     expect(payload.quickSireName).toBe('Stranger');
     expect(payload.dam?.id).toBe(dam.id);
+    // The log port's resolved promise is the save signal; the picker resets only after it settles.
+    const logPortAnswer = onLogBreeding.mock.results[0]?.value;
+    expect(logPortAnswer).toBe(logAnswer.promise);
+    logAnswer.resolve(true);
+    await expect(logPortAnswer).resolves.toBe(true);
     // A successful quick-add hands the logger back to the herd picker as a blank choice, never a
     // silent pick: only a choice the user made may fill a select.
     await waitFor(() =>
@@ -619,8 +657,9 @@ describe('BreedingScreen ledger', () => {
       weanedCount: 4,
       weanedDateIso: '2026-06-01',
     });
+    const outcomeAnswer = deferAnswer<boolean>();
     const onUpdateOutcome = vi.fn(
-      async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
+      (_record: BreedingRecord, _patch: OutcomePatch) => outcomeAnswer.promise
     );
     const onGoToHerd = vi.fn();
     renderScreen({
@@ -641,6 +680,12 @@ describe('BreedingScreen ledger', () => {
       weanedDateIso: '2026-06-01',
       registerWeanedKitCount: 4,
     });
+
+    // The outcome port's resolved promise is the save signal; the notice is read after it.
+    const outcomePortAnswer = onUpdateOutcome.mock.results[0]?.value;
+    expect(outcomePortAnswer).toBe(outcomeAnswer.promise);
+    outcomeAnswer.resolve(true);
+    await expect(outcomePortAnswer).resolves.toBe(true);
 
     const notice = await screen.findByRole('status');
     expect(notice.textContent).toContain('Added 4 weaned kits');
@@ -756,8 +801,9 @@ describe('BreedingScreen litter outcome modal', () => {
   it('saves counts, ultrasound, milestones and junior drafts without a fee field', async () => {
     // Milestones feed the Growth lab; turn growth on in this test to drive its card (HIDE-GROWTH-1).
     setSandboxModuleOverride('growth', 'active');
+    const outcomeAnswer = deferAnswer<boolean>();
     const onUpdateOutcome = vi.fn(
-      async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
+      (_record: BreedingRecord, _patch: OutcomePatch) => outcomeAnswer.promise
     );
     renderScreen({ onUpdateOutcome });
     openOutcomeFor(0);
@@ -827,6 +873,11 @@ describe('BreedingScreen litter outcome modal', () => {
     expect(patch.litterWeightMilestones?.[0].avgWeightGrams).toBe(grams);
     expect(patch.litterWeightMilestones?.[0].totalWeightGrams).toBe(grams * 7);
     expect(patch.shiftPostBirthTasksToActualDate).toBe(false);
+    // The outcome port's resolved promise is the save signal; the dialog closes after it settles.
+    const outcomePortAnswer = onUpdateOutcome.mock.results[0]?.value;
+    expect(outcomePortAnswer).toBe(outcomeAnswer.promise);
+    outcomeAnswer.resolve(true);
+    await expect(outcomePortAnswer).resolves.toBe(true);
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
@@ -865,8 +916,9 @@ describe('BreedingScreen litter outcome modal', () => {
   });
 
   it('keeps the dialog open when the outcome save is refused', async () => {
+    const outcomeAnswer = deferAnswer<boolean>();
     const onUpdateOutcome = vi.fn(
-      async (_record: BreedingRecord, _patch: OutcomePatch) => false
+      (_record: BreedingRecord, _patch: OutcomePatch) => outcomeAnswer.promise
     );
     renderScreen({ onUpdateOutcome });
     openOutcomeFor(0);
@@ -877,6 +929,11 @@ describe('BreedingScreen litter outcome modal', () => {
     });
     submitOutcome();
     await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
+    // The outcome port's refused promise settles before the dialog stays open.
+    const outcomePortAnswer = onUpdateOutcome.mock.results[0]?.value;
+    expect(outcomePortAnswer).toBe(outcomeAnswer.promise);
+    outcomeAnswer.resolve(false);
+    await expect(outcomePortAnswer).resolves.toBe(false);
     expect(screen.getByRole('dialog', { name: 'Update Litter Outcome' })).toBeTruthy();
   });
 
@@ -1034,8 +1091,9 @@ describe('BreedingScreen litter outcome modal', () => {
   });
 
   it('says Added 12 kits to the herd with a Herd page button after saving', async () => {
+    const outcomeAnswer = deferAnswer<boolean>();
     const onUpdateOutcome = vi.fn(
-      async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
+      (_record: BreedingRecord, _patch: OutcomePatch) => outcomeAnswer.promise
     );
     const onGoToHerd = vi.fn();
     renderScreen({ onUpdateOutcome, onGoToHerd });
@@ -1048,6 +1106,11 @@ describe('BreedingScreen litter outcome modal', () => {
     submitOutcome();
 
     await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
+    // The outcome port's resolved promise is the save signal; the confirmation is read after it.
+    const outcomePortAnswer = onUpdateOutcome.mock.results[0]?.value;
+    expect(outcomePortAnswer).toBe(outcomeAnswer.promise);
+    outcomeAnswer.resolve(true);
+    await expect(outcomePortAnswer).resolves.toBe(true);
     const confirmation = await screen.findByText(/Added 12 kits to the herd/);
     expect(confirmation.closest('[role="status"]')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Go to the Herd page' }));
