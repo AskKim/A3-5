@@ -12,7 +12,7 @@
  */
 
 import 'fake-indexeddb/auto';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   detectCurrentBrowserCompatibility,
@@ -38,6 +38,7 @@ const portState = vi.hoisted(() => ({
   setManualOffline: vi.fn(),
   probeNow: vi.fn(async () => ({})),
   loadSyncOps: vi.fn(async () => []),
+  verifyQuota: vi.fn(),
 }));
 
 const connectivity = {
@@ -148,7 +149,15 @@ vi.mock('../../app/ports/storageProtection', async (importOriginal) => ({
     setManualOffline: portState.setManualOffline,
     probeNow: portState.probeNow,
   }),
-  verifyStorageQuotaForDiagnosticAction: async () => ({
+  verifyStorageQuotaForDiagnosticAction: (
+    ...args: Parameters<
+      typeof import('../../app/ports/storageProtection').verifyStorageQuotaForDiagnosticAction
+    >
+  ) => portState.verifyQuota(...args),
+}));
+
+function quotaHeadroomReport() {
+  return {
     level: 'ok' as const,
     allowed: true,
     requiresConfirmation: false,
@@ -163,8 +172,18 @@ vi.mock('../../app/ports/storageProtection', async (importOriginal) => ({
     headline: 'Quota headroom OK for the archive probe',
     detail: '17.6 MB remains, well above the 512 KB estimate.',
     statusSnapshot: emptyStatus(),
-  }),
-}));
+  };
+}
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((next, fail) => {
+    resolve = next;
+    reject = fail;
+  });
+  return { promise, resolve, reject };
+}
 
 function emptyStatus() {
   return {
@@ -273,6 +292,8 @@ function renderConsole(overrides: Partial<React.ComponentProps<typeof Developmen
 
 beforeEach(() => {
   portState.inspectOpfs.mockResolvedValue(opfsReport());
+  portState.verifyQuota.mockReset();
+  portState.verifyQuota.mockResolvedValue(quotaHeadroomReport());
 });
 
 afterEach(() => {
@@ -345,11 +366,18 @@ describe('the developer console panels', () => {
 
   it('runs the storage workspace probes and shows the OPFS inventory', async () => {
     const { onRefreshStorageStatus } = renderConsole();
+    const quotaAnswer = deferred<ReturnType<typeof quotaHeadroomReport>>();
+    portState.verifyQuota.mockReturnValueOnce(quotaAnswer.promise);
     openEverything();
     fireEvent.click(screen.getByRole('button', { name: 'Run Quota Pre-Flight Probe' }));
-    // The refresh port is the probe's signal; the verdict sentence is read after it.
+    // The quota port is the probe's write; its answer is what the panel stores and renders.
+    await waitFor(() => expect(portState.verifyQuota).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      quotaAnswer.resolve(quotaHeadroomReport());
+      await quotaAnswer.promise;
+    });
     await waitFor(() => expect(onRefreshStorageStatus).toHaveBeenCalled());
-    await waitFor(() => expect(screen.getByText('Quota headroom OK for the archive probe')).toBeTruthy());
+    expect(screen.getByText('Quota headroom OK for the archive probe')).toBeTruthy();
     expect(screen.getByText('vault-2026-11.json')).toBeTruthy();
     expect(document.body.textContent).toMatch(/Collection Footprint/i);
   });

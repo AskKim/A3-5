@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Row S4b marked [DONE] with the measured pair and reasons; state page docs/agent/state/s4b-sqlite-idb-persistence-dumps-2026-12-17.md added to docs/agent/README.md; five other split rows S5b, S6b, S7b, S7c and S8b stay [TODO] on purpose.
 - Do not repeat: No open dependency; claim released after landing.
 - Chat: s4b-sqlite-idb-dumps
+### 2026-12-17 14:24 CST — chats (chat: freebuff/ffb894d8867e91a294fed1)
+
+- Did: F9 of workorder-test-signals-and-fixtures on branch freebuff/ffb894d8867e91a294fed1 from fresh origin/main 2258499e5: developmentPanels.render.test.tsx has no stored developer override to wait on; DevelopmentScreen keeps no store and no test writes the PWA update-policy override (portState.setPolicy is mocked but never called), so the one text wait after the storage quota probe now waits on the recorded verifyStorageQuotaForDiagnosticAction port call and its settled deferred promise (the panel writes quotaProbeReport with setQuotaProbeReport(res) before onRefreshStorageStatus) before reading the rendered headline and OPFS inventory (test commit 45bbb9837); removing the port call failed the test at the port wait and removing setQuotaProbeReport failed it at the rendered headline; restored passed 8 of 8 with no timeout raised.
+- Ref: Row F9 marked [DONE] and rewritten to the real signal; claim cffb884 released; branch freebuff/ffb88494d8867e91a294fed1 lands through the Merge Train.
+- Do not repeat: No store or developer-override write exists in this test file; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: freebuff/ffb894d8867e91a294fed1
 
 ### 2026-12-17 13:44 CST — chats (chat: freebuff/9b5a18a5b681d1a060568975)
 
