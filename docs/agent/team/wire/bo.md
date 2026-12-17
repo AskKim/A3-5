@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-17 06:31 CST — bo
+
+- Did: Added 32 real coverage tests for app profile schema, runtime wiring, dialog, shims, TasksScreen and Storage Stress export; recorded before/after numbers and dead-code notes in findings/state pages and README rows.
+- Ref: npm run verify:coverage exits 0 on branch after fresh origin/main 9c6d07db2; focused 7 suites 191 tests pass; five metrics rose (components statements 91.76->91.94, app lines 95.06->96.78, app functions 91.48->95.08, app statements 94.59->96.11, utils branches 89.32->90.88); no threshold or ignore changed.
+- Do not repeat: Merge Train landing; no blockers.
+
 ### 2026-12-17 05:29 CST — bo
 
 - Did: Landed backup branch pruning through the Merge Train as 3dabaef49: branch commit ffc8a2750 on queue-1797505799190-ffc8a27 merged fresh origin/main d02029ba61 and resolved additive README rows; checks tsc, 17 focused tests, verify:gates, preflight:lint, gen-preflight, verify:bundle-budget and verify:landing-tree PASS
