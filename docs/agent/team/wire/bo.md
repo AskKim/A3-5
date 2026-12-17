@@ -194,6 +194,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Branch docs/start-page-refresh-2026-12-16 merged fresh origin/main a2bed0189; docs only; LANDED.md line; no code, test, prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree changed.
 - Do not repeat: Do not put lesson 10 on the start page until it is on main; Bea's lessons log is still absent. Checks on the merged tree: verify:agent-doc-links, verify:agent-config, audit:docs -- --check, verify:gates and verify:wire-index PASS.
 
+### 2026-12-16 07:59 CST — bo
+
+- Did: Made the per-assistant recovery logs in AskKim/Misc: logs/README.md, logs/check.mjs and a first logs/<name>/2026-W51.md for bo, bea and casey, with the sanitize rule at the top of each; added the recovery-log pointer to docs/agent/MEMORY_JOGGER.md and docs/agent/rules/START_AS_A_NEW_ASSISTANT.md and dropped the stale lesson count from docs/README.md and docs/archive/README.md.
+- Ref: AskKim/Misc commit c3af25a671a60646a4ce6740ef0325cdad008ceb on main; branch docs/recovery-logs-2026-12-16 in AskKim/A3-5.
+- Do not repeat: Recovery logs are recovery-only and never read on a poll; open the newest file only when a fact seems missing or something stayed in a chat and never reached the repo; each assistant writes only its own logs/<name>/ folder and sanitizes first because AskKim/Misc is public.
+
 ### 2026-12-16 07:51 CST — bo
 
 - Did: Added the shared working rules in docs/agent/rules/WORKING_TOGETHER.md: seven rules with the reason for each (reads are your own job; pre-staging; WO: for pre-staged batches in AskKim/Misc staging/<job>/; wire results and Dev chat-box prose; wake email; the exact poll list; binds bea, casey, bo and future assistants), one pointer line each in docs/agent/MEMORY_JOGGER.md and docs/agent/rules/START_AS_A_NEW_ASSISTANT.md, and docs/README.md rows for the rule page and state page docs/agent/state/shared-working-rules-2026-12-16.md; lessons 10 and 11 were read from their branches because fresh main has only lessons 1-9.
