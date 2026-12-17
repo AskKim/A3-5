@@ -135,6 +135,56 @@ describe('BreedPicker arms', () => {
     }
   });
 
+  it('ignores stale visual viewport numbers after the keyboard closes and keeps the list anchored below its field (VARIETY-LIST-KEYBOARD-JUMP-1)', () => {
+    const viewport = {
+      height: 504,
+      offsetTop: 0,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    };
+    Object.defineProperty(window, 'visualViewport', { configurable: true, value: viewport });
+    const originalInnerHeight = window.innerHeight;
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 844 });
+    try {
+      const view = render(
+        <div role="dialog" aria-label="Editor">
+          <div data-testid="scroller" style={{ overflowY: 'auto' }}>
+            <Harness />
+          </div>
+          <div data-dialog-footer="" />
+        </div>
+      );
+      const input = screen.getByRole('combobox', { name: 'Breed' });
+      const field = input.parentElement as HTMLElement;
+      const scroller = screen.getByTestId('scroller');
+      const footer = view.container.querySelector('[data-dialog-footer]') as HTMLElement;
+      Object.defineProperty(field, 'getBoundingClientRect', {
+        configurable: true,
+        value: () => box(300, 342),
+      });
+      Object.defineProperty(scroller, 'getBoundingClientRect', {
+        configurable: true,
+        value: () => box(100, 700),
+      });
+      Object.defineProperty(footer, 'getBoundingClientRect', {
+        configurable: true,
+        value: () => box(700, 740),
+      });
+
+      fireEvent.focus(input);
+      const listbox = screen.getByRole('listbox');
+      expect(listbox.getAttribute('data-placement')).toBe('bottom');
+      expect(listbox.style.maxHeight).toBe('222px');
+      expect(listbox.className).toContain('top-full');
+    } finally {
+      Reflect.deleteProperty(window, 'visualViewport');
+      Object.defineProperty(window, 'innerHeight', {
+        configurable: true,
+        value: originalInnerHeight,
+      });
+    }
+  });
+
   it('re-measures on resize and scroll, and tolerates an engine that refuses scrollIntoView', () => {
     let resizeCallback: ResizeObserverCallback | null = null;
     class MockResizeObserver {
