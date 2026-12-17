@@ -22,12 +22,25 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 13:02 CST — chats (chat: freebuff/2f11badf946d94193863bbd0)
+
+- Did: Fixed the hidden cloud-sync retrigger: useSyncActions now calls scheduleBackgroundCloudSync on the browser online event and on Manual Offline Mode turning off, gated by getEffectiveOnlineStatus, with red-first tests in syncOrchestration.test.tsx (41/41 with syncActionsResiduals), keeper build (base `/`) boot stays 1213 KiB; updated findings and state pages and added state/queue-retrigger-on-online-2026-12-17.md with README rows.
+- Ref: Claims the retrigger defect from docs/agent/state/queue-stuck-1-8-outcome-2026-12-17.md; QUEUE-STALE-1, QUEUE-STALE-2 and QUEUE-UI-3 stay recorded; keeper drain/clear owner decision stays Kim's.
+- Do not repeat: Do not touch the owner register, scorecard, prompts, deploy files, verify thresholds or budgets; hidden cloud-sync path only, no new transport or hidden-module change.
+- Chat: freebuff/2f11badf946d94193863bbd0
 ### 2026-12-17 12:52 CST — chats (chat: freebuff/8c4ac63c7492879a42829594)
 
 - Did: Marked M2 S1b of workorder-coverage-repo-sweep-3 DONE after extending the landed webSqliteAdapterInternals.test.ts from 16 to 23 tests (tests only, no source change): the six edge catches, wiped-storage recovery, the falling tier detector, the salvage stream, the paginated 512 cap with a missing root, older-schema reload and releaseDuplicateMirror; measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/webSqliteAdapter.ts: statements 95.26 (643/675) to 99.26 (670/675), branches 84.16 (388/461) to 86.77 (400/461), functions 82.89 (63/76) to 94.74 (72/76); five dark lines stay with reasons (351, 892, 901, 1029, 910).
 - Ref: Claimed workorder-coverage-repo-sweep-3 as c8c4ac6 for this row only; no source, gate, floor, budget, ceiling, prompt, deploy, scorecard, known-red-tests or protected folder touched.
 - Do not repeat: No wait; row is DONE and releases with this landing.
 - Chat: freebuff/8c4ac63c7492879a42829594
+
+### 2026-12-17 12:50 CST — chats (chat: freebuff/ae8af607f6c4bbf3fbea2f2b)
+
+- Did: Fixed Kim's Galaxy A16 Chrome update follow-up (UPDATE-APPLY-HUNG-A16-1, UPDATE-BACK-DOUBLE-RELOAD-PHOTO-ERROR-1, UPDATE-RELOAD-BUTTON-NOOP-1) and handled UPDATE-PRECACHE-EMPTY-1 in apply/stale-refresh paths; added red-first tests, verified stale Settings/Import-Export/Developer notices and Reload with A to B and B to C browser walks, wrote docs/agent/findings/UPDATE_A16_FOLLOWUP_2026-12-17.md and README rows.
+- Ref: docs/agent/findings/UPDATE_A16_FOLLOWUP_2026-12-17.md; 9 red-first failures across 3 files before fix; focused 22 files / 299 tests, tsc, production keeper build (base `/`) verify:chunks (boot closure 1,241,971 B, 141 B under the 1,213 KiB keeper limit) pass.
+- Do not repeat: Do not implement Admin/Developer precache options or change online-only rule until Kim rules; short online-probe window remains follow-up; do not repeat this follow-up without checking the landed fixes.
+- Chat: freebuff/ae8af607f6c4bbf3fbea2f2b
 
 ### 2026-12-17 12:26 CST — chats (chat: fix-offline-net-1-2026-12-17)
 

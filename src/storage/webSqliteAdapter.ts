@@ -410,7 +410,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       logDiagnosticEvent({
         level: 'warn',
         category: 'storage',
-        message: 'Rolling backup scan failed while attempting non-destructive DB recovery',
+        message: 'Rolling backup scan failed',
         error: rollingErr,
       });
     }
@@ -440,7 +440,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         level: 'warn',
         category: 'storage',
         message:
-          'Corrective action: Fresh SQLite rebuild failed during recovery — continuing safely in IndexedDB JSON mode',
+          'Fresh SQLite rebuild failed; using IndexedDB JSON mode',
         error: rebuildErr,
       });
       return false;
@@ -485,7 +485,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         logDiagnosticEvent({
           level: 'warn',
           category: 'storage',
-          message: `Paused auto-seed: detected prior-use evidence (${wiped.reason}) while primary IndexedDB appeared empty`,
+          message: `Paused auto-seed: prior-use evidence (${wiped.reason})`,
         });
         return finalizeSnapshot(buildEmptyShellSnapshot());
       }
@@ -504,7 +504,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
           level: 'warn',
           category: 'storage',
           message:
-            'IndexedDB unavailable (Private Browsing or Lockdown Mode) — running in ephemeral SQLite session mode',
+            'IndexedDB unavailable; using ephemeral SQLite session',
         });
         return finalizeSnapshot(seeded);
       }
@@ -544,7 +544,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
           logDiagnosticEvent({
             level: 'warn',
             category: 'storage',
-            message: `Corrective action: Rejected corrupted primary SQLite header (${headerCheck.error}) — triggering non-destructive recovery`,
+            message: `Rejected corrupted SQLite header (${headerCheck.error})`,
           });
           throw new Error(headerCheck.error);
         }
@@ -558,7 +558,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
           logDiagnosticEvent({
             level: 'warn',
             category: 'storage',
-            message: `Opened a database written by a newer build (schema v${prevSchemaVer}; this build reads up to v${SQLITE_SCHEMA_VERSION})`,
+            message: `Newer build DB (schema v${prevSchemaVer}; reads up to v${SQLITE_SCHEMA_VERSION})`,
           });
         }
         if (prevSchemaVer < SQLITE_SCHEMA_VERSION) {
@@ -601,7 +601,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
             logDiagnosticEvent({
               level: 'warn',
               category: 'storage',
-              message: `Corrective action: Recovered ${recovered.snapshot.animals.length} animals from ${recovered.source} after empty SQLite database`,
+              message: `Recovered ${recovered.snapshot.animals.length} animals from ${recovered.source} (empty SQLite store)`,
             });
             return finalizeSnapshot(recovered.snapshot);
           }
@@ -614,7 +614,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
           logDiagnosticEvent({
             level: 'info',
             category: 'storage',
-            message: `Corrective action: Empty SQLite store with no backups initialized as ${seedMode === 'sample' ? 'the sample starter herds' : 'an empty workspace'} (${seeded.animals.length} animals)`,          });
+            message: `Empty SQLite store initialized as ${seedMode === 'sample' ? 'sample starter herds' : 'an empty workspace'} (${seeded.animals.length} animals)`,          });
           return finalizeSnapshot(seeded);
         }
         return snap;
@@ -627,7 +627,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
           logDiagnosticEvent({
             level: 'warn',
             category: 'storage',
-            message: `Corrective action: Restored ${recovered.snapshot.animals.length} animals from ${recovered.source} when primary SQLite blob was missing`,
+            message: `Restored ${recovered.snapshot.animals.length} animals from ${recovered.source} (missing SQLite blob)`,
           });
           return finalizeSnapshot(recovered.snapshot);
         }
@@ -653,8 +653,8 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         level: this.ephemeralMode ? 'warn' : 'error',
         category: isMemoryLikeError(err) ? 'memory' : 'storage',
         message: this.ephemeralMode
-          ? 'Browser storage restricted (Private Browsing or Lockdown Mode) — running safely in ephemeral session mode'
-          : 'Primary SQLite load failed — attempting non-destructive recovery from fallback/rolling backup',
+          ? 'Storage restricted; using ephemeral session'
+          : 'SQLite load failed; trying fallback/rolling recovery',
         error: err,
       });
 
@@ -690,7 +690,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         logDiagnosticEvent({
           level: 'warn',
           category: 'storage',
-          message: `Corrective action: Auto-recovered ${recovered.snapshot.animals.length} animals from ${recovered.source}${rebuiltSqlite ? ' and rebuilt clean SQLite DB' : ''}`,
+          message: `Auto-recovered ${recovered.snapshot.animals.length} animals from ${recovered.source}${rebuiltSqlite ? ' (rebuilt DB)' : ''}`,
         });
         return finalizeSnapshot(recovered.snapshot);
       }
@@ -723,7 +723,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         logDiagnosticEvent({
           level: 'error',
           category: 'storage',
-          message: `Paused auto-seed after primary SQLite corruption (${primarySqliteCorruptedError}) with no mirror available — awaiting explicit user recovery or reset`,
+          message: `Paused auto-seed after SQLite corruption (${primarySqliteCorruptedError}); no mirror`,
         });
         return finalizeSnapshot(buildEmptyShellSnapshot());
       }
@@ -732,7 +732,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       logDiagnosticEvent({
         level: 'warn',
         category: 'storage',
-        message: `Corrective action: Primary & fallback stores unavailable — initialized ${seedMode === 'sample' ? 'the sample starter snapshot' : 'an empty workspace'} (${seeded.animals.length} animals)`,      });
+        message: `Stores unavailable; initialized ${seedMode === 'sample' ? 'sample starter snapshot' : 'an empty workspace'} (${seeded.animals.length} animals)`,      });
       try {
         await this.persistToDiskLocked(seeded, 'initializeFallbackEmptyShell');
       } catch {
@@ -915,7 +915,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       logDiagnosticEvent({
         level: 'warn',
         category: 'storage',
-        message: `Corrective action: Auto-recovered malformed JSON in ${contextLabel} using safe default`,
+        message: `Auto-recovered malformed JSON in ${contextLabel}`,
         error: err,
       });
       return fallback;

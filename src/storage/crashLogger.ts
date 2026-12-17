@@ -282,7 +282,7 @@ async function sampleMemoryPressure(): Promise<void> {
     logDiagnosticEvent({
       level: 'warn',
       category: 'memory',
-      message: `Sudden JS heap spike (+${Math.round(deltaBytes / (1024 * 1024))} MB since last sample)`,
+      message: `Sudden JS heap spike (+${Math.round(deltaBytes / 1048576)} MB since last sample)`,
       details: { ...mem, deltaBytes, storagePct },
     });
     return;
@@ -306,9 +306,7 @@ async function sampleMemoryPressure(): Promise<void> {
     logDiagnosticEvent({
       level: 'info',
       category: 'memory',
-      message: `Memory and storage pressure cleared (${
-        heapPct !== null ? `${heapPct}% heap` : 'heap metric n/a'
-      }, ${storagePct}% storage)`,
+      message: `Memory and storage pressure cleared (${heapPct !== null ? `${heapPct}% heap` : 'n/a'}, ${storagePct}% storage)`,
       details: { ...mem, storagePct },
     });
   }
@@ -319,9 +317,7 @@ async function sampleMemoryPressure(): Promise<void> {
     logDiagnosticEvent({
       level: 'debug',
       category: 'memory',
-      message: `Periodic memory & storage snapshot (${
-        heapPct !== null ? `${heapPct}% heap` : 'heap metric n/a'
-      }, ${storagePct}% storage)`,
+      message: `Periodic memory & storage snapshot (${heapPct !== null ? `${heapPct}% heap` : 'n/a'}, ${storagePct}% storage)`,
       details: { ...mem, storagePct },
     });
   }
