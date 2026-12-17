@@ -129,6 +129,8 @@ export type ArchiveWorkerResponse =
       id: string;
       ok: false;
       error: string;
+      /** Keeps the thrown class across postMessage so the restore door can tell a cut-short JSON file. */
+      errorName?: string;
     };
 
 const workerScope = self as unknown as {
@@ -300,6 +302,7 @@ async function handleWorkerRequest(req: ArchiveWorkerRequest): Promise<void> {
       id: req.id,
       ok: false,
       error: err instanceof Error ? err.message : String(err),
+      ...(err instanceof Error ? { errorName: err.name } : {}),
     });
   }
 }
