@@ -49,8 +49,8 @@ lockfile is stale or a dependency change is intentional.
 | 4a | Agent doc links | `npm run verify:agent-doc-links` — resolves every Markdown link in `docs/agent`, `docs/knowledge`, `docs/decisions`, the top-level `docs/*.md` pages and each generated primer against the folder that file is read from, and every `#fragment` against the headings of its target, so a page linked correctly at its own depth cannot 404 in the primer that repeats the sentence and a renamed section cannot leave its links landing nowhere |
 | 4b | Silent catches | `npm run verify:silent-catches` — fails a silent catch that neither reports nor carries a one-line reason comment; ratcheted by `scripts/silent-catch-baseline.json`, which may shrink but not grow without `--write-baseline` in the same diff |
 | 4c | Merge integrity | `npm run verify:merge-integrity` — fails a landing merge that dropped a path its other side still had, or a restored path missing from the tree; each `allowedDrops` entry excuses only the paths it names. The history leg skips (and says so) in a shallow clone, where the tree leg still runs |
-| 4e | Landing tree | `npm run verify:landing-tree` — fails a stray download, a demo archive, a screenshot a harness wrote, a browser recording or an exported backup that sits in the tree or was added by this branch, and names the path. A folder a workflow legitimately fills needs an exemption with a reason inside the script, the way `public/assets/aistudio/` has one. the landing script runs the same check before it queues |
 | 4d | Changelog modules | `npm run verify:changelog-modules` — fails a release note that offers a module this build hides, or a hidden module the note never mentions; `--write` reconciles the note |
+| 4e | Landing tree | `npm run verify:landing-tree` — fails a stray download, a demo archive, a screenshot a harness wrote, a browser recording or an exported backup that sits in the tree or was added by this branch, and names the path. A folder a workflow legitimately fills needs an exemption with a reason inside the script, the way `public/assets/aistudio/` has one. the landing script runs the same check before it queues |
 | 4f | Field owners | `npm run verify:field-owners` — reads the fields the animal editor saves, and fails a field that no reachable screen reads unless it is declared with a reason in the script (and, where the owner must act, a `humanAttentionRegister` row id). Identity fields (`registrationNumber`, `grandChampionNumber`) fail outright when only a hidden module shows them: they are identity, never a hideable display |
 | 5 | Aggregate shortcut | `npm run verify` — equals steps 2–4, then one suite run (`verify:coverage`) whose JSON report the known-red baseline (`verify:test-baseline --results`) compares; use it **instead of** them, never in addition, and never run a bare `npm test` beside it |
 | 6 | Preflight | `npm run preflight:lint`; `node prompts/preflight/uni/scripts/preflight-run-context.mjs --branch "$(git rev-parse --abbrev-ref HEAD)" --version "$(node -p "require('./package.json').version")" --dry-run` |
@@ -59,18 +59,21 @@ lockfile is stale or a dependency change is intentional.
 | 8b | Chunk graph | `npm run verify:chunks` — must run after `npm run build`; fails on any new circular chunk import (ratchet in `scripts/chunk-cycle-allowlist.json`) |
 | 8c | Hidden boot | `npm run verify:hidden-boot` — must run after `npm run build`; fails when a module whose status is hidden puts a chunk into the boot closure, named with its owner and size |
 | 8d | Reflow | `npm run verify:reflow-browser` (build-only; needs Chromium; finishes Getting Started's documented defaults — blank name, preselected species, empty workspace — on each measurement's fresh profile before reading the route) |
-| 8c | Hidden modules | `npm run verify:hidden-omission` — must run after `npm run build`; fails when `dist/hidden-omitted.json` disagrees with `MODULE_STATUS`, an omitted screen's module name survives in an emitted asset, or the service worker still precaches it |
-| 8g | Bundle ceilings, both directions | `npm run verify:bundle-budget` — build-only; it builds the dev preview (`--base /<repo>/` with the preview identity) and the keeper tree (`--base /`, no `DEV_PAGES_REPO`) and checks each against its own numbers in `scripts/chunk-budget.json`. CI runs it in the `build-size` job, beside the gates rather than behind them, so a red gate cannot skip it; the Merge Train runs it before the merge is pushed |
-| 8e | Crawl surface | `npm run verify:indexability` — must run after `npm run build`; fails when a sitemap URL has no emitted page, a canonical is not self-referential, a page's no-JS text falls under the floor or loses its anchors, JSON-LD fails to parse or repeats an `@id`, the soft-404 wiring is missing, or a large non-page artifact is reachable |
-| 8f | Module hidability | `npm run verify:module-hidability` — static, before the build; fails a registered module with no route, payload, stub or `MODULE_SHARED_CODE` reason, so a new module cannot be added unhidable |
+| 8e | Hidden modules | `npm run verify:hidden-omission` — must run after `npm run build`; fails when `dist/hidden-omitted.json` disagrees with `MODULE_STATUS`, an omitted screen's module name survives in an emitted asset, or the service worker still precaches it |
+| 8f | Bundle ceilings, both directions | `npm run verify:bundle-budget` — build-only; it builds the dev preview (`--base /<repo>/` with the preview identity) and the keeper tree (`--base /`, no `DEV_PAGES_REPO`) and checks each against its own numbers in `scripts/chunk-budget.json`. CI runs it in the `build-size` job, beside the gates rather than behind them, so a red gate cannot skip it; the Merge Train runs it before the merge is pushed |
+| 8g | Crawl surface | `npm run verify:indexability` — must run after `npm run build`; fails when a sitemap URL has no emitted page, a canonical is not self-referential, a page's no-JS text falls under the floor or loses its anchors, JSON-LD fails to parse or repeats an `@id`, the soft-404 wiring is missing, or a large non-page artifact is reachable |
+| 8h | Module hidability | `npm run verify:module-hidability` — static, before the build; fails a registered module with no route, payload, stub or `MODULE_SHARED_CODE` reason, so a new module cannot be added unhidable |
 | 9 | Pages subpath build | `npm run build -- --base="/<repo-name>/"` then assert `dist/robots.txt`, `dist/sitemap.xml`, manifest `start_url`/`scope`/`id` of `./`, subpath asset + manifest references in `index.html`; re-run the root build afterwards to leave `dist/` in root form |
 | 9b | Site identity | `npm run verify:site-identity -- --base="/<repo-name>/"` — run on step 9's subpath build, before the root rebuild; fails when the canonical link, the `robots.txt` sitemap URL, the `sitemap.xml` `<loc>` or the `404.html` redirect (meta refresh, script redirect or fallback link) disagrees with `--base`. `deploy-pages.yml` runs the same gate under Bun: `bun scripts/verify-site-identity.ts --base="…"` |
 
 Per-area coverage shards, for a runner that cannot finish the aggregate inside one shell:
 `npm run coverage:domain|components|storage|hooks|engine|native` each run one area's tests, cover only that
 area's `*.{ts,tsx}` into `coverage/shards/<area>/`, and enforce no floor — a slice measures less than
-the whole suite (engine 38.23% st alone vs 76.46% aggregate), so `verify:coverage` stays the only
-coverage gate. Measured on Node 24.22.1: domain 31s, components 118s, hooks 39s, storage 54s, engine 3s;
+the whole suite (engine 38.23% st alone vs 76.46% aggregate), so `verify:coverage` stays the gate for
+the six source shards. `coverage:scripts` is the seventh shard: it runs the script tests with
+`COVERAGE_AREA=scripts` and covers `scripts/**/*.ts` into `coverage/shards/scripts/` under its own
+`scripts/**` floors. Measured on Node 24.22.1: domain 31s, components 118s, hooks 39s, storage 54s,
+engine 3s;
 whole suite 238s on 2026-12-01 and 138-265s across six runs on 2026-12-02. **A runner on a different
 Node major than `.nvmrc` is unsupported, not merely different** (`.nvmrc` 22, `engines.node` `>=22`): CI
 installs 22.x, so a green run on another major is not the runtime that ships — `verify:sweep-hygiene` warns and
@@ -131,8 +134,10 @@ Then state plainly what could not run and why, and the environment state left be
 ### Live hosting is off-limits unless the request says otherwise (owner decision)
 
 **Hard stop, always in force.** A branch that serves real people is shared production in any repo,
-branch or dev copy; the lock itself — live branches, hosting plumbing, Bun/`workflow_dispatch`-only
-Pages, an explicit request before any change, and owner-only tags — is
+branch or dev copy; the lock itself — live branches, hosting plumbing, Bun Pages with no push trigger
+in this tree (`workflow_dispatch` and `workflow_call`), `workflow_dispatch` only on the live `main`
+copy, and the older push path still on the live `release` copy, an explicit request before any change,
+and owner-only tags — is
 [`LIVE_HOSTING_AND_TOPOLOGY.md` § *Live hosting is
 off-limits*](./LIVE_HOSTING_AND_TOPOLOGY.md#live-hosting-is-off-limits-unless-the-request-says-otherwise-owner-decision) plus [`AGENTS.md` §8](../../../AGENTS.md#8-turn-end-handoff-line-required). Sweep-specific: nothing there is live until the owner republishes
 the live branch, so a sweep reports it **intentionally behind**, never as drift to repair — its

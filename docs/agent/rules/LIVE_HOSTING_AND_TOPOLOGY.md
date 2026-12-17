@@ -5,9 +5,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Some branches of this repository serve real people right now. This page explains which branch is
-live, which deployment files must never be edited without a request that names them, and how to report
-a check that could not run instead of quietly skipping it.
+Some branches of the live repository (`AskKim/Pedigree`) serve real people right now. This page
+explains which branch is live, which deployment files must never be edited without a request that
+names them, and how to report a check that could not run instead of quietly skipping it.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -26,9 +26,9 @@ branch is **not** the deploy path:
 
 | Location | Role |
 | --- | --- |
-| `AskKim/Pedigree` → `release` | **Live presentation**: `https://askkim.github.io/Pedigree/`. Pages source is **GitHub Actions** (`build_type: workflow`), and the publish run is made from this branch; the live build on 2026-12-09 came from `99766914` on 2026-11-29. |
+| `AskKim/Pedigree` → `release` | **Live presentation**: `https://askkim.github.io/Pedigree/`. Pages source is **GitHub Actions** (`build_type: workflow`), and the publish run is made from this branch; the live deploy is run **46235322201** on **`99766914`** (2026-11-29). |
 | `AskKim/Pedigree` → `main` | Original development trunk; AI Studio can only write here. |
-| Temporary working copy → any branch | Staging area for overhaul work that is merged into `AskKim/Pedigree` before a release. A working copy may have no Pages site configured, so `deploy-pages.yml` can fail there: that is a hosting setting, not a code defect. |
+| Temporary working copy → any branch | Staging area for overhaul work that is merged into `AskKim/Pedigree` before a release. A working copy may have no Pages site configured, or a branch Pages source; the workflow's `guard` job sets `deploy=false`, warns and skips the build and deploy cleanly: that is a hosting setting, not a code defect. |
 | Personal/test branch (planned) | A second branch holding a copy for the owner's own setup and hands-on testing. |
 
 Consequences for a sweep:
@@ -39,8 +39,9 @@ Consequences for a sweep:
 - A repository with no Pages site, or one whose Pages source is a branch, cannot be deployed by
   `actions/configure-pages` + `deploy-pages`. That is a configuration mismatch, not a code
   bug: report which hosting source is in use and what would change it. The home repo is not that
-  case: its Pages source is GitHub Actions, so the publish press in
-  [`HOW_TO_UPDATE_RELEASE_FROM_MAIN.md`](../../HOW_TO_UPDATE_RELEASE_FROM_MAIN.md) is required.
+  case: its Pages source is GitHub Actions; its `release` copy still starts on a push to `main` or
+  `release`, while this tree's copy and the live `main` copy need the `Run workflow` press in
+  [`HOW_TO_UPDATE_RELEASE_FROM_MAIN.md`](../../HOW_TO_UPDATE_RELEASE_FROM_MAIN.md).
 - Compare the live branch with the working branch before claiming a fix is live: `release`
   in `AskKim/Pedigree` was last updated 2026-11-29 (live build `99766914`, app version
   `0.1.0-alpha.2`), so commits on `main` — at `0.1.0-alpha.3` — are **not** published.
@@ -57,19 +58,19 @@ Treat every live surface as shared production, in any repo, branch or dev copy:
   build or installer actually serves — keeps serving exactly what it serves today. Do not push to
   it, rebase it, force-push it, port fixes into it, or delete it. Fixes made on a development branch
   are not to be transplanted there.
-- **Hosting plumbing is live infrastructure.** `.github/workflows/deploy-pages.yml`, the deploy steps
-  in `release.yml`, the Pages source setting, the custom domain, and the site-identity / `404.html`
+- **Hosting plumbing is live infrastructure.** `.github/workflows/deploy-pages.yml`, the
+  release-publish steps in `release.yml`, the Pages source setting, the custom domain, and the
+  site-identity / `404.html`
   wiring are not dev scaffolding. Never delete, disable, rename, retarget, "tidy up" or edit them to
   make a local gate pass. A repo with no Pages site, or whose Pages source is a branch, simply cannot
   be deployed by `actions/configure-pages` + `deploy-pages`: report that setting instead of changing
   the workflow.
 - **Pages publication runs on Bun and cannot be removed or damaged.** In the home repo this code is
   what serves the live site: the `deploy-pages.yml` workflow builds and publishes GitHub Pages from
-  the `release` branch. Our copies are **manual only** — `workflow_dispatch` — because AI Studio can
-  only code on `main`, so an automatic trigger could publish half-finished work, and `release` is
-  deliberately kept a version and a half behind `main` while testing. The live repo's `release` copy
-  is the exception: its file also runs on a push to `main` and `release`, which is one more reason
-  both branches stay Kim-only. The three copies side by side are
+  the `release` branch. This tree's copy has no push trigger: it runs on `workflow_dispatch` and
+  `workflow_call`, and the Merge Train dispatches it once per drain so the dev preview publishes
+  itself. The live repo's `main` copy is `workflow_dispatch` only; its `release` copy also runs on a
+  push to `main` and `release`. The three copies side by side are
   [what publishes what](../../DEPLOY_WHAT_PUBLISHES_WHAT.md). Do not add an automatic push
   trigger (never `main`, not `release` either) without a request that says so. `deploy-pages.yml` is
   deliberately **Bun-only** — `oven-sh/setup-bun@v2`, `bun install`, `bun run test` / `verify:*` /
@@ -77,21 +78,23 @@ Treat every live surface as shared production, in any repo, branch or dev copy:
   broke Pages builds before. Never remove, replace, downgrade or "modernise" Bun there, and never
   delete or retarget `configure-pages`, `upload-pages-artifact` or `deploy-pages`, even in a dev copy
   where the workflow's guard skips cleanly.
-- **The dev repo publishes itself; the live repo does not (owner decision, 2026-12-11).** A drain
-  that moves `main` publishes the dev site through exactly one path: `scripts/merge-train.ts` sends
+- **The dev repo publishes itself; the live repo's `main` copy does not (owner decision,
+  2026-12-11).** A drain that moves `main` publishes the dev site through exactly one path:
+  `scripts/merge-train.ts` sends
   one "run workflow" request (a dispatch) for `deploy-pages.yml` on the tip the drain ended at, from
   a `finally` so a failed branch cannot skip it, retried three times. A refusal is annotated with
   `::error::` on the run and marked as a `merge-train-pages` error status on the landing commit — until
   2026-12-11 it was only a warning, so 31 landings published nothing on green runs. `land-queue.yml`
   has no publish job of its own, and `reusable-pages-deploy.yml` (a called copy of the deploy steps)
-  was removed on 2026-12-11 because it published the site a second time per landing. The live repo
-  keeps the manual press: nothing there starts the publish without an owner. `verify:pages-publication`
-  fails on a second publish path, on a missing dispatch, and on a `push` trigger.
-- **The dev workflow refuses to run in the live repo (2026-12-11).** `deploy-pages.yml` also sits in
-  the live repo so it survives the copy back to dev, so its first `guard` step runs
-  `bun scripts/assert-dev-pages-repo.ts`: `github.repository` equal to `AskKim/Pedigree` fails the run
-  before any build, and every other repo must be named by the repository variable `DEV_PAGES_REPO` or
-  it fails too (an unproven repo fails, never skips). Set that variable to `owner/repo` in the dev
+  was removed on 2026-12-11 because it published the site a second time per landing. The live repo's
+  `release` copy still has the older push path on `main` and `release`, so a push there can publish
+  without a press. `verify:pages-publication` fails on a second publish path, on a missing dispatch,
+  and on a `push` trigger.
+- **The dev workflow refuses to run in the live repo (2026-12-11).** This tree's workflow `guard`
+  job checks out the repo and sets up Bun, then runs `bun scripts/assert-dev-pages-repo.ts` before
+  any build: `github.repository` equal to `AskKim/Pedigree` fails the run, and every other repo must
+  be named by `DEV_PAGES_REPO` or it fails too (an unproven repo fails, never skips). The live
+  repo's existing copies do not carry this guard. Set `DEV_PAGES_REPO` to `owner/repo` in the dev
   repo's Settings → Secrets and variables → Actions → Variables, and only there.
 - **The live repo still carries an older automatic publish path.** Its `release` copy of
   `deploy-pages.yml` runs on `push` to `main` and `release`, so a push there can still publish without
@@ -123,9 +126,9 @@ When a check is blocked by something changeable, name the change instead of stop
 
 - **Private repository** — unauthenticated CI reads (run conclusions, check runs, hosting
   settings) return 404, so remote CI cannot be confirmed even though local gates ran. To
-  complete those checks the repo must be made **public**, or a `GH_TOKEN` /
-  `GITHUB_TOKEN` with `actions:read` (plus `repo` scope for a private repo) must be
-  supplied, e.g. `GH_TOKEN=… node scripts/android-build-remote.mjs --ref main`.
+  complete those checks the repo must be made **public**, or a `GH_TOKEN` / `GITHUB_TOKEN` with
+  `actions:read` (plus `repo` scope for a private repo) must be supplied to read CI, or `actions:write`
+  for the Android build dispatch example `GH_TOKEN=… node scripts/android-build-remote.mjs --ref main`.
 - **Job logs** — `/actions/runs/{id}/logs` returns 403 even for public repos; logs always
   need a token, while job names, steps and conclusions do not.
 - **Repository settings** — e.g. no Pages site (404) or a disabled workflow: no commit can
