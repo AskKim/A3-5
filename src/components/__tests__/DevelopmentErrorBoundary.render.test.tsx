@@ -50,6 +50,13 @@ vi.mock('../../utils/webFileActions', () => ({
 
 import { DevelopmentErrorBoundary } from '../DevelopmentErrorBoundary';
 import { downloadTextFile } from '../../utils/webFileActions';
+import {
+  RouteChunkError,
+  RouteErrorBoundary,
+  configureLazyRouteDefaults,
+  resetFailedRouteChunksForTests,
+  resetLazyRouteDefaults,
+} from '../../utils/lazyRoute';
 
 let shouldThrow = false;
 
@@ -75,6 +82,8 @@ function renderBoundary() {
 afterEach(() => {
   cleanup();
   shouldThrow = false;
+  resetLazyRouteDefaults();
+  resetFailedRouteChunksForTests();
   vi.restoreAllMocks();
   vi.clearAllMocks();
 });
@@ -97,6 +106,31 @@ describe('DevelopmentErrorBoundary', () => {
     expect(diagnostics.recordReactCrash).toHaveBeenCalledTimes(1);
     expect(diagnostics.recordReactCrash.mock.calls[0][0]).toBeInstanceOf(Error);
     consoleError.mockRestore();
+  });
+
+  it('passes a route chunk update failure to the outer refresh notice instead of the crash panel', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const onReactCrash = vi.fn();
+    configureLazyRouteDefaults({ onReactCrash });
+    const MissingAdminChunk = () => {
+      throw new RouteChunkError('Admin', 'AdminScreen-uVPd_qko.js', true);
+    };
+
+    render(
+      <RouteErrorBoundary routeLabel="Admin" routeKey="admin">
+        <DevelopmentErrorBoundary onExitToSettings={vi.fn()} onExitToHome={vi.fn()}>
+          <MissingAdminChunk />
+        </DevelopmentErrorBoundary>
+      </RouteErrorBoundary>
+    );
+
+    expect(screen.getByRole('status')).toBeTruthy();
+    expect(screen.getByText(/Admin could not open/i)).toBeTruthy();
+    expect(screen.getByText(/could not load because the app has been updated/i)).toBeTruthy();
+    expect(screen.getByText('Reload to update')).toBeTruthy();
+    expect(screen.queryByText(/Diagnostic Panel Hit an Isolated Error/i)).toBeNull();
+    expect(diagnostics.recordReactCrash).not.toHaveBeenCalled();
+    expect(onReactCrash).not.toHaveBeenCalled();
   });
 
   it('toggles the technical stack trace and exits to settings or home', () => {
