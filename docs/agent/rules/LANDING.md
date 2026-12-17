@@ -11,6 +11,7 @@ The train merges that branch, rebuilds the generated files, runs the gates, and 
 You do not push to `main`, and you do not wait for a pull request or a review.
 A branch that conflicts or fails the gates is parked as `failed-*` with its commits kept, and `main` is not touched.
 The cleanup workflow deletes a `failed-*` branch when all its changes are already on current `origin/main`, including one that landed in another form and shows no `+` line in `git cherry` (for example a merge-only branch whose content is on main); any branch with a `+` line, a fetch or ref error, the two named branches, or younger than the grace period stays.
+A quarantined `failed-*` branch is not dead: the chat compares its work with current `main`, resubmits any part still needed on a fresh `queue-*` branch, lands it, then deletes its own `failed-*` branch; the cleanup workflow still handles chats that vanish mid-failure.
 The fix is to repair that gate on your branch, commit, and land again.
 A green run on your own machine can still fail in the train: the train measures the merged tree, not your branch.
 `npm run verify:merge-integrity` catches the older defect where a landing merge silently dropped files.

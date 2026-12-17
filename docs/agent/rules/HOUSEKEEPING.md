@@ -30,6 +30,12 @@ cleanup pass and report it.
 Backup in `docs/plans/workorder-after-tag-tidy.yaml`, and that owner row first. Agent cleanup is
 called Housekeeping, so briefs and docs do not say "tidy up" for it.
 
+A quarantined `failed-*` branch is not dead. The chat compares its work against current `main` and
+finds any part that `main` still needs, or that benefited from the landing but was left out. It
+keeps or resubmits that part on a fresh `queue-*` branch and lands it, then deletes its own
+`failed-*` branch. The automatic failed-branch cleanup still covers chats that vanish mid-failure
+and strand a branch.
+
 No new checklist, owner-only row or gate comes with this rule; the checks already there cover what
 they cover.
 
@@ -45,6 +51,10 @@ they cover.
   and temp files and claim files (release a claim with `npm run plans:claim -- release` per
   [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md)); export or delete shelfable test data. Report what was
   removed, what was kept and why.
+- **Quarantined `failed-*` branch:** it is not dead. Compare the work against current `main`; find
+  any part `main` still needs or that benefited from the landing but was left out; keep or resubmit
+  that part on a fresh `queue-*` branch and land it, then delete your own `failed-*` branch. The
+  automatic failed-branch cleanup still stays for chats that vanish mid-failure and strand a branch.
 - **When this pass runs:** at the end of every turn or work order, and a full final pass when Kim
   asks. A chat whose only leftovers are optional improvements is housekept, closed and treated as
   done; never claim the whole project is finished unless the record says so.
