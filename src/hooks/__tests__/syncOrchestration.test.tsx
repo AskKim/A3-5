@@ -17,7 +17,7 @@
  * actions are covered separately in `backupSyncFolderActions.test.tsx` and are not repeated here.
  */
 
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createDefaultCloudSyncState } from '../../domain/cloudAppFolderSync';
 import type { WorkspaceTask } from '../../domain/models';
@@ -30,6 +30,10 @@ import type { WipedStorageRecoveryContext } from '../../storage/opfsStorage';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
 import { useSyncActions, type SyncActionsDeps } from '../workspaceStore/useSyncActions';
+import {
+  resetConnectivityStateForTests,
+  setManualOfflineMode,
+} from '../../storage/storageProtection';
 
 const TS = '2026-04-10T10:00:00.000Z';
 const TS2 = '2026-04-10T11:00:00.000Z';
@@ -309,7 +313,13 @@ function createHarness(options: HarnessOptions = {}) {
   };
 }
 
+function setNavigatorOnline(online: boolean): void {
+  Object.defineProperty(window.navigator, 'onLine', { configurable: true, get: () => online });
+}
+
 beforeEach(() => {
+  resetConnectivityStateForTests();
+  setNavigatorOnline(true);
   cloud.run.mockReset();
   cloud.state.mockReset();
   cloud.reset.mockReset();
@@ -548,6 +558,96 @@ describe('cloud app-folder sync', () => {
     expect(cloud.run).toHaveBeenCalledWith(
       expect.objectContaining({ trigger: 'auto_background' })
     );
+  });
+
+  it('retriggers the background scheduler when Manual Offline Mode is turned off after an offline save', async () => {
+    vi.useFakeTimers();
+    setManualOfflineMode(true);
+    cloud.state.mockReturnValue(
+      cloudState({
+        settings: { ...cloudState().settings, enabled: true, autoBackgroundSync: true },
+        hasMemoryTokenByProvider: { google_drive: true, onedrive: false },
+      })
+    );
+    cloud.run.mockResolvedValue(syncResult());
+    const queuedOp = titleOp('Queued offline', 7);
+    const h = createHarness({ syncOperations: [queuedOp] });
+
+    // A save while manual-offline calls the scheduler, whose tick is skipped offline.
+    act(() => h.actions.scheduleBackgroundCloudSync());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1800);
+    });
+    cloud.run.mockClear();
+
+    // The browser online event while the switch is still on must not retrigger.
+    act(() => {
+      window.dispatchEvent(new Event('online'));
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1800);
+    });
+    expect(cloud.run).not.toHaveBeenCalled();
+
+    // Turning the switch off retriggers the scheduler with the queued work.
+    act(() => setManualOfflineMode(false));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1800);
+    });
+    expect(cloud.run).toHaveBeenCalledTimes(1);
+    expect(cloud.run).toHaveBeenCalledWith(
+      expect.objectContaining({ trigger: 'auto_background' })
+    );
+    const syncArgs = cloud.run.mock.calls[0][0] as {
+      loadLocalSyncOperations: () => Promise<SyncOperation[]>;
+    };
+    expect(await syncArgs.loadLocalSyncOperations()).toEqual([queuedOp]);
+  });
+
+  it('retriggers the background scheduler on the browser online event, but not while offline or manual-offline', async () => {
+    vi.useFakeTimers();
+    cloud.state.mockReturnValue(
+      cloudState({
+        settings: { ...cloudState().settings, enabled: true, autoBackgroundSync: true },
+        hasMemoryTokenByProvider: { google_drive: true, onedrive: false },
+      })
+    );
+    cloud.run.mockResolvedValue(syncResult());
+    setNavigatorOnline(false);
+    const queuedOp = titleOp('Queued offline', 8);
+    const h = createHarness({ syncOperations: [queuedOp] });
+
+    // A save while the browser is offline schedules a tick that is skipped.
+    act(() => h.actions.scheduleBackgroundCloudSync());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1800);
+    });
+    cloud.run.mockClear();
+
+    // Turning the switch off while the browser is still offline must not retrigger.
+    act(() => setManualOfflineMode(true));
+    act(() => setManualOfflineMode(false));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1800);
+    });
+    expect(cloud.run).not.toHaveBeenCalled();
+
+    // The browser online event retriggers the scheduler with the queued work.
+    setNavigatorOnline(true);
+    act(() => {
+      window.dispatchEvent(new Event('online'));
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1800);
+    });
+    expect(cloud.run).toHaveBeenCalledTimes(1);
+    expect(cloud.run).toHaveBeenCalledWith(
+      expect.objectContaining({ trigger: 'auto_background' })
+    );
+    const syncArgs = cloud.run.mock.calls[0][0] as {
+      loadLocalSyncOperations: () => Promise<SyncOperation[]>;
+    };
+    expect(await syncArgs.loadLocalSyncOperations()).toEqual([queuedOp]);
   });
 
   it('resets the breaker before retrying and acknowledges the warning', async () => {

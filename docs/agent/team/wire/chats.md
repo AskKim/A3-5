@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 13:02 CST — chats (chat: freebuff/2f11badf946d94193863bbd0)
+
+- Did: Fixed the hidden cloud-sync retrigger: useSyncActions now calls scheduleBackgroundCloudSync on the browser online event and on Manual Offline Mode turning off, gated by getEffectiveOnlineStatus, with red-first tests in syncOrchestration.test.tsx (41/41 with syncActionsResiduals), keeper build (base `/`) boot stays 1213 KiB; updated findings and state pages and added state/queue-retrigger-on-online-2026-12-17.md with README rows.
+- Ref: Claims the retrigger defect from docs/agent/state/queue-stuck-1-8-outcome-2026-12-17.md; QUEUE-STALE-1, QUEUE-STALE-2 and QUEUE-UI-3 stay recorded; keeper drain/clear owner decision stays Kim's.
+- Do not repeat: Do not touch the owner register, scorecard, prompts, deploy files, verify thresholds or budgets; hidden cloud-sync path only, no new transport or hidden-module change.
+- Chat: freebuff/2f11badf946d94193863bbd0
 ### 2026-12-17 12:52 CST — chats (chat: freebuff/8c4ac63c7492879a42829594)
 
 - Did: Marked M2 S1b of workorder-coverage-repo-sweep-3 DONE after extending the landed webSqliteAdapterInternals.test.ts from 16 to 23 tests (tests only, no source change): the six edge catches, wiped-storage recovery, the falling tier detector, the salvage stream, the paginated 512 cap with a missing root, older-schema reload and releaseDuplicateMirror; measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/webSqliteAdapter.ts: statements 95.26 (643/675) to 99.26 (670/675), branches 84.16 (388/461) to 86.77 (400/461), functions 82.89 (63/76) to 94.74 (72/76); five dark lines stay with reasons (351, 892, 901, 1029, 910).
