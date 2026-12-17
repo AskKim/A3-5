@@ -34,7 +34,8 @@ updates:
     #    the pin in `gradle-wrapper.properties`, the playbook and CI together, not a lone bump;
     #  - the Android Gradle Plugin major needs an assemble run on a machine that can build it, and
     #    the last major (`9.5.3`) fails `android-apk / build-apk` before it reaches review;
-    #  - Kotlin Gradle Plugin 2.5+ requires Gradle 8.14+, which conflicts with the pinned Gradle 8.13.
+    #  - Kotlin Gradle Plugin moves only with a real assemble run; the pinned Gradle 8.14.9 now meets
+    #    its 2.5+ floor, but the Kotlin pin stays a decision rather than a routine bump.
     ignore:
       - dependency-name: 'gradle-wrapper'
       - dependency-name: 'com.android.application'
