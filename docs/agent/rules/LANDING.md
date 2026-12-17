@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 `main` takes landings from one process only: the Merge Train.
-An agent runs `npm run land`, which puts its commit on a `queue-*` branch and waits.
+An agent runs `npm run land`, which puts its commit on a `queue-*` branch and waits; in a cloud chat the shell has no GitHub credentials, so the chat pushes the `queue-*` branch through the connected GitHub push and checks `origin/main` by hand.
 The train merges that branch, rebuilds the generated files, runs the gates, and moves `main`.
 You do not push to `main`, and you do not wait for a pull request or a review.
 A branch that conflicts or fails the gates is parked as `failed-*` with its commits kept, and `main` is not touched.
@@ -36,7 +36,7 @@ really runs, and the guard that catches a landing which dropped a file.
 **Two readings kept, and which is newer.** `LANDING_WINDOW.md` lists the train's checks as
 `npm run verify:gates`, `npm run preflight:lint` and `node prompts/preflight/uni/scripts/gen-preflight.mjs` —
 three steps. `MERGE_TRAIN_FACTS.md`, dated 2026-12-12, lists four and names them as
-`defaultRunChecks` at lines 171-200 of `scripts/merge-train.ts`:
+`defaultRunChecks` at lines 217-258 of `scripts/merge-train.ts`:
 `npm run verify:gates`, `npm run preflight:lint`,
 `node prompts/preflight/uni/scripts/gen-preflight.mjs`, then `npm run verify:bundle-budget`.
 The four-step reading is newer — it carries a date and a code location, and the other page carries
@@ -46,11 +46,11 @@ states the order and the `--no-ff` / rebuild / fast-forward sequence around thos
 newer page does not repeat.
 A second pair of readings differs rather than conflicts: `LANDING_WINDOW.md` describes
 `.githooks/pre-push` as the fast guard that blocks a direct push to `refs/heads/main` unless
-`MERGE_TRAIN=1`, and records the older `--require-tip` window as **retired**; `MERGE_INTEGRITY.md`
-describes `.githooks/pre-push` as running the gates on the merged tree through
-`npm run pre-merge:check -- --merged`. The retired window is the one that fetched the tip and
-re-read it; `pre-merge:check -- --merged` remains available as the opt-in diagnostic, so both
-sentences hold: one is the history, one is the hook's remaining job.
+`MERGE_TRAIN=1`, and records the older `--require-tip` window as **retired**. The hook does only
+that fast guard now: it blocks a direct push to `refs/heads/main` unless `MERGE_TRAIN=1` and blocks
+tracked files with conflict markers. `MERGE_INTEGRITY.md`'s older sentence that it ran the gates
+through `npm run pre-merge:check -- --merged` is history, not the hook's job now; that command stays
+an opt-in diagnostic and the hook never invokes it.
 
 **Contents**
 
@@ -58,9 +58,11 @@ sentences hold: one is the history, one is the hook's remaining job.
 - [Part 2 — `MERGE_TRAIN_FACTS.md`: what the merge train really requires, 2026-12-12](#part-2-body)
 - [Part 3 — `MERGE_INTEGRITY.md`: why landings dropped files, and the guard that catches it](#part-3-body)
 
-Each part below is the source page's body, verbatim, with its headings demoted two levels so the
-page keeps one outline. Nothing is summarised: every command, gate name, path, count, defect id,
-merge sha and date is as the source wrote it, and each source's own PART 1 / PART 2 split is kept
+Each part below comes from the archived source page under `docs/archive/agent/`, with its headings
+demoted two levels so the page keeps one outline. Later edits are kept here rather than in the
+archive: the cleanup and quarantine sentences in Part 1, the cloud-chat path, and the current
+`docs/agent/rules/BROWSER_EVIDENCE.md` path in Part 3. Commands, gate names, defect ids and merge
+shas are otherwise as the source wrote them, and each source's own PART 1 / PART 2 split is kept
 inside its part.
 
 ## <a id="part-1-body"></a>Part 1 — `LANDING_WINDOW.md`: how a landing reaches `main`
@@ -70,7 +72,9 @@ inside its part.
 #### PART 1 — FOR HUMANS
 
 `main` takes landings only from one process: the Merge Train. An agent runs `npm run land`, which puts
-its commit on a `queue-*` branch and waits. The train merges that branch onto `main`, rebuilds the
+its commit on a `queue-*` branch and waits; in a cloud chat the shell has no GitHub credentials, so
+the chat pushes the `queue-*` branch through the connected GitHub push and checks `origin/main` by
+hand. The train merges that branch onto `main`, rebuilds the
 generated files, runs the gates, and moves `main` forward itself. A branch that conflicts or fails the
 gates is parked as `failed-*` with its commits intact, and `main` is not touched.
 
@@ -80,18 +84,22 @@ to repair that gate on your branch, commit, and land again.
 
 #### PART 2 — FOR AI / DEVELOPERS
 
-The ruleset `Main` blocks direct pushes, so the only writer of `main` is `askkim-merge-train[bot]`. In a cloud chat the shell has no GitHub credentials, so `npm run land` cannot push its branch and the train never sees it: push the branch through the connected GitHub push and the merge train lands it.
+The ruleset `Main` blocks direct pushes, so the only writer of `main` is `askkim-merge-train[bot]`. In a cloud chat the shell has no GitHub credentials, so `npm run land` cannot push its branch and the train never sees it: push the branch with the connected GitHub tools (`cloud_git push` to `refs/heads/queue-<unix_ms>-<shortsha>`) and the merge train lands it; then check `git fetch origin main` and `git merge-base --is-ancestor <your-commit> origin/main` by hand, because the local poll cannot run.
 The pieces:
 
 - **`npm run land`** (`scripts/land.ts`) refuses a dirty tree and a tree carrying `<<<<<<<` markers,
-  then pushes `HEAD` to `refs/heads/queue-<unix_ms>-<shortsha>`. It polls until `origin/main` contains
-  that commit, or until the `failed-<id>` branch or the `merge-train` commit status reports a
-  quarantine. `--dry-run` prints the plan and changes nothing; `--no-wait` enqueues and returns.
+  then pushes `HEAD` to `refs/heads/queue-<unix_ms>-<shortsha>`. It needs GitHub push credentials in
+  its shell, which a cloud chat does not have (use the connected GitHub push instead). It polls
+  until `origin/main` contains that commit, or until the `failed-<id>` branch or the `merge-train`
+  commit status reports a quarantine. `--dry-run` prints the plan, changes nothing and needs no
+  credentials; `--no-wait` enqueues and returns.
 - **`.github/workflows/land-queue.yml`** is the single writer, running `scripts/merge-train.ts` with
-  `MERGE_TRAIN=1`. It drains `queue-*` in FIFO order, merges each with `--no-ff`, resets only the
-  generated paths listed in `scripts/merge-integrity.json` and rebuilds them through
-  `scripts/post-git-merge.sh`, then runs `npm run verify:gates` (parallel, from `scripts/gates.json`),
-  `preflight:lint` and `gen-preflight.mjs`. Only then does it fast-forward `main` — never `--force`.
+  `MERGE_TRAIN=1`. It drains `queue-*` in FIFO order, merges each with `--no-ff`, resolves only
+  unmerged paths with `git checkout --ours` (every one must be listed in `scripts/merge-integrity.json`;
+  any other conflict quarantines the branch), lets the other renders merge through their
+  `merge=<driver>` attribute and rebuilds the renders through `scripts/post-git-merge.sh`, then runs
+  `npm run verify:gates` (parallel, from `scripts/gates.json`), `preflight:lint` and
+  `gen-preflight.mjs`. Only then does it fast-forward `main` — never `--force`.
   A real conflict or a red gate quarantines the branch to `refs/heads/failed-<id>` and sets the
   `merge-train` status to `failure`, naming the paths or the gate.
 - **A clean tree is part of the landing, not a nicety.** `npm run land` pushes whatever the working
@@ -99,9 +107,10 @@ The pieces:
   path. An ignored folder (`backups/`, `shots/`) protects nothing on its own. The rule is a gate now:
   `npm run verify:landing-tree` (`scripts/verify-landing-tree.ts`) refuses a stray download, a demo
   archive, a screenshot a harness wrote, a browser recording or an exported backup that sits in the tree
-  or was added by this branch, and names the path. `npm run land` runs it before it queues, CI runs it on
-  every push, and a folder a workflow legitimately fills carries an exemption with a reason inside the
-  script.
+  or was added by this branch, and names the path. `npm run land` runs it before it queues, CI runs it
+  on every push CI reads, and in a cloud chat run `npm run verify:landing-tree` yourself before the
+  connected GitHub push; a folder a workflow legitimately fills carries an exemption with a reason
+  inside the script.
 - **`.githooks/pre-push`** is a fast local guard, not a gate run: it blocks a direct push to
   `refs/heads/main` unless `MERGE_TRAIN=1`, and blocks a push whose tracked files still carry
   conflict markers. `npm run pre-merge:check -- --merged` remains available as an opt-in diagnostic
@@ -156,7 +165,7 @@ not part of the local habit. Read this before a push that took an hour to prepar
 
 The train is `scripts/merge-train.ts`, started by `.github/workflows/land-queue.yml` on a 30-minute cron.
 It drains `queue-*` branches onto `main` and quarantines a failure to `failed-<id>` without touching
-`main`. `defaultRunChecks` (lines 171-200) runs exactly four steps on the **merged** tree:
+`main`. `defaultRunChecks` (lines 217-258) runs exactly four steps on the **merged** tree:
 
 1. `npm run verify:gates`
 2. `npm run preflight:lint`
@@ -262,8 +271,9 @@ keeps the removal, and your `git log` looks clean. That is how one bad landing b
 4. **The content.** A merge does not have to copy a whole tree to lose work: it can keep its own
    copy of one file the merged side changed, and nothing shows it — the file still exists, no delete
    diff mentions it, and `git log -- <path>` stays silent while the stale copy carries forward. For
-   every merge since `cutoff`, a path that changed on one side only since the merge base must match
-   that side's blob; anything else is a content drop. Only drops still in the tree are reported, so
+   every merge since `cutoff`, a path that changed on one side only since the merge base must keep
+   every line that side added; a merge that lacks any of them is a content drop, while a resolution
+   edit that keeps the lines and adds more passes. Only drops still in the tree are reported, so
    a later landing that restored the content clears the finding. A path the merged side *deleted* is
    a deletion, not a stale copy, so it belongs to leg 2 and never gets a restore hint that would
    delete the file. `regeneratedPaths` — and every path `.gitattributes` marks `merge=ours` — are exempt, because a merge is expected to rebuild those
@@ -310,8 +320,8 @@ The list may shrink; an entry that no longer corresponds to a dropping merge fai
 
 Never land with `git merge -s ours`, `git merge --strategy=ours`, or a whole-tree `git checkout
 --ours .` resolution: each produces exactly the merge shape this page describes. Merge
-`origin/main`, resolve per file, and let the gates see the merged tree (`.githooks/pre-push` runs
-them on it through `npm run pre-merge:check -- --merged`).
+`origin/main`, resolve per file, and run `npm run pre-merge:check -- --merged` when you want the
+opt-in gate run; `.githooks/pre-push` only blocks direct pushes to `main` and conflict markers.
 
 ##### Findings ledger — this campaign, all landed
 
@@ -323,14 +333,14 @@ Every finding the repair handoff raised, with the commit that closed it on `main
 | 2 | `presentPaths` paired `git cat-file --batch-check` output by a `<ref>:` prefix the command never prints, so the deletion leg silently matched nothing. | `69b53560` |
 | 3 | Reporting every historical drop buried the live ones; only a loss still in the tree is red now, and an `allowedDrops` entry needs live evidence. | `69b53560` |
 | 4 | `allowedDrops` held 11 entries for repaired history. It fell to the one merge with a written reason (`33736cec`, whose second parent is an older main), then to none once leg 3 stopped over-counting that merge's paths. | `69b53560`, `19b0e22f` |
-| 5 | The 17 repaired paths were absent from `mustExist` — the only leg a shallow CI checkout runs — so a repeat drop would have gone unseen there. All 17 are pinned (29 paths total). | `1f482d76` |
+| 5 | The 17 repaired paths were absent from `mustExist` — the only leg a shallow CI checkout runs — so a repeat drop would have gone unseen there. All 17 were pinned at `1f482d76`; the config now holds 23 entries covering 22 unique paths (one duplicate), and `node -e "const c=require('./scripts/merge-integrity.json'); console.log(c.mustExist.length, new Set(c.mustExist).size)"` prints the current entry and unique-path counts. | `1f482d76` |
 | 6 | Six renders had no `merge=<driver>` line and `KNOWLEDGE_BASE.md` had lost its own; leg 5 now fails when a `regeneratedPaths` file has none. | `c69173e2` |
 | 7 | `merge=ours` kept the pre-merge copy because `.githooks/post-merge` did not rebuild `KNOWLEDGE_BASE.md`; it is regenerated and staged now. (The `docs/HUMAN_ACK.md` render beside it was retired on 2026-12-09.) | `21097665` |
 | 8 | Leg 3 read a merge of a render-only `main` as a whole-tree copy and named the branch's own edits as casualties; it now counts only paths the kept side changed since the merge base. | `19b0e22f` |
 | 11 | Second pass — `release` on a claim whose plan file was already finished and deleted removed the claim and then exited 1 on the missing file, so its owner was told a working release had failed. It now skips the marker write and says the file was gone; verified by releasing an orphan claim in a scratch worktree. | `edfeb392` |
 | 10 | Second pass — `dda8b389` merged from a base before findings 5 and 8 and kept its own copy of the gate and its config, so the leg-3 precision, the 17 `mustExist` pins and the empty allowlist were silently gone. The gate named the loss on its next run; all three are restored on top of that commit's version. | `57a96c00` |
 | 9 | Second pass — a claim could be held under any kebab slug (`buffys8`), which names no branch and no chat id, and the branch was read from `.git/HEAD`, a file in a linked worktree, so claims recorded no branch at all. A chat now claims as `c<first six hex of its chat id>`, matching its `freebuff/<chat id>` branch: the full id and bare hex normalise to it, another branch's label and a bare slug are refused, `--project-holder` marks a non-chat holder, claims record `kind`, and `verify:plans` reports a pre-rule slug claim as `LEGACY-LABEL` instead of failing the chat that still has to release it. | `b15ef0b9` |
-| 12 | `31282980` — a single-parent landing written on a stale tree — deleted `entries/imp-612.ts`, `prose/imp-612.ts` and one plan claim while IMP-612's fix, its test and its claim survived and every gate stayed green. The entry and prose are restored from `b2860d17`, and both registry paths are pinned in `mustExist` so leg 1 fails a repeat drop. | the landing that carries this row |
+| 12 | `31282980` — a single-parent landing written on a stale tree — deleted `entries/imp-612.ts`, `prose/imp-612.ts` and one plan claim while IMP-612's fix, its test and its claim survived and every gate stayed green. The entry and prose were restored from `b2860d17` and pinned in `mustExist`; `a93e38dae` later retired the improvement registry for the decision ledger, so both paths and pins are gone. | the landing that carries this row |
 
 Closed with a stated limit, not left open: `verify:coverage` was a Node 26 gate at the time (`.nvmrc` 26,
 `engines.node >=26`) and the floor stayed CI's while this campaign's repair work ran on Node 24.22.1.
@@ -338,15 +348,15 @@ Later runs on that same runner did finish the suite and reported PASS — 475 fi
 statements 89.05%, branches 77.32%, functions 83.9%, lines 90.9% at `a846c6d2` — which is a measurement
 here, never a substitute for the runtime CI ships.
 
-**Campaign-scoped open items: 0.** This campaign owns no plan file: none of the seven plans in
+**Campaign-scoped open items: 0.** This campaign owns no plan file: no plan file in
 `docs/plans/` names merge integrity, a stale path or one of the five landings, and every finding
 above is closed by a commit on `main`.
 
 The plan store is another chat's ledger and it moves under every landing, so this page no longer keeps
 a copy of it: the live queue — each plan, its holder, its open rows and its acceptance — is
-[`REMAINING_WORK.md`](../state/REMAINING_WORK.md), and its counts are re-derived with
-`npm run verify:plans` and `npm run plans:claim -- list`. At `a846c6d2` those two commands read **7 plan
-files, 41 open rows, 0 live claims, 1 quiet claim**, and none of them is this campaign's.
+[`REMAINING_WORK.md`](../state/REMAINING_WORK.md), and its counts are printed by
+`npm run verify:plans` and `npm run plans:claim -- list`; run them at the tip, because the counts
+move under every landing and none of them is this campaign's.
 
 The snapshot table that used to sit here named nine plans and 52 rows. Four of those nine have since
 been finished and deleted by their holders (`handoff-component-decomposition`,

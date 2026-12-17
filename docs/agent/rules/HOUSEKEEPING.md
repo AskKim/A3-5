@@ -27,8 +27,9 @@ is finished. When Kim says "Good Housekeeping" at or near the end of a mission, 
 cleanup pass and report it.
 
 "Tidy" is not our word. It stays for the keeper's cleanup step: DB-TIDY-1, the Tidy button beside
-Backup in `docs/plans/workorder-after-tag-tidy.yaml`, and that owner row first. Agent cleanup is
-called Housekeeping, so briefs and docs do not say "tidy up" for it.
+Backup in `docs/plans/workorder-after-tag-tidy.yaml`, and the home-repo tidy row
+`settings-about-and-branches` in `src/domain/humanAttentionRegister.ts`. Agent cleanup is called
+Housekeeping, so briefs and docs do not say "tidy up" for it.
 
 A quarantined `failed-*` branch is not dead. The chat compares its work against current `main` and
 finds any part that `main` still needs, or that benefited from the landing but was left out. It
@@ -48,9 +49,9 @@ they cover.
   claim, and finish with a clean working tree. Remove worktrees, background servers and test data you
   started. Never touch a keep file or the live repo.
 - **After the work or at handoff:** merge or delete temp branches; remove worktrees; remove scratch
-  and temp files and claim files (release a claim with `npm run plans:claim -- release` per
-  [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md)); export or delete shelfable test data. Report what was
-  removed, what was kept and why.
+  and temp files and claim files (release a claim with `npm run plans:claim -- release --plan
+  workorder-<topic> --mine <label>` per [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md)); export or delete
+  shelfable test data. Report what was removed, what was kept and why.
 - **Quarantined `failed-*` branch:** it is not dead. Compare the work against current `main`; find
   any part `main` still needs or that benefited from the landing but was left out; keep or resubmit
   that part on a fresh `queue-*` branch and land it, then delete your own `failed-*` branch. The
@@ -61,8 +62,9 @@ they cover.
 - **Trigger phrase:** "Good Housekeeping" from Kim at or near the end of a mission means run the full
   final cleanup pass and report it.
 - **Word use:** "Tidy" stays for the keeper's cleanup step (DB-TIDY-1, the Tidy button beside Backup in
-  `docs/plans/workorder-after-tag-tidy.yaml`) and its owner row comes first. Agent cleanup is
-  Housekeeping; briefs and docs must not say "tidy up" for it.
+  `docs/plans/workorder-after-tag-tidy.yaml`) and the home-repo tidy row `settings-about-and-branches`
+  in `src/domain/humanAttentionRegister.ts`. Agent cleanup is Housekeeping; briefs and docs must not
+  say "tidy up" for it.
 - **No new gate, checklist or owner-only row:** reuse the existing checks and records
   (`verify:landing-tree`, `scripts/cleanup-failed-branches.ts`, `PLAN_LIFECYCLE.md` claim files); add
-  a new gate only when an existing check already covers it.
+  a new gate only when no existing check covers the case.
