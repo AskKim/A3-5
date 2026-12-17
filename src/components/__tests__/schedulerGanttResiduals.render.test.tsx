@@ -373,7 +373,7 @@ describe('SchedulerGantt residual pointer and inspector arms', () => {
         dueDateIso: task.dueDateIso,
       })
     );
-    expect(handlers.onRescheduleTask.mock.results[0]?.value).toBe(firstAnswer.promise);
+    expect(onRescheduleTask.mock.results[0]?.value).toBe(firstAnswer.promise);
 
     // The inspector disables every nudge while the previous reschedule settles.
     expect((screen.getByRole('button', { name: 'Move -1d' }) as HTMLButtonElement).disabled).toBe(
@@ -395,7 +395,7 @@ describe('SchedulerGantt residual pointer and inspector arms', () => {
         dueDateIso: addDaysIso(task.dueDateIso, -1),
       })
     );
-    expect(handlers.onRescheduleTask.mock.results[1]?.value).toBe(secondAnswer.promise);
+    expect(onRescheduleTask.mock.results[1]?.value).toBe(secondAnswer.promise);
     await act(async () => {
       secondAnswer.resolve(true);
       await expect(secondAnswer.promise).resolves.toBe(true);
