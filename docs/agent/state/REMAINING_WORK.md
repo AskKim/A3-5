@@ -1,27 +1,28 @@
 SPDX-FileCopyrightText: 2024-2026 AskKim
 SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Remaining work — every open plan item, its next action and its acceptance
+# Remaining work — every open plan, its open rows and its state
 
 ## PART 1 — FOR HUMANS
 
 This page is the queue. `docs/plans/*.yaml` is the ledger — one file per plan, claimed by whichever
 chat is working it — and until now no single page answered "what is actually left, who claims it, and
-what does done mean". This is that page: every open plan item on `main`, grouped by claim state, each
-with the work it names, why it is still open, the next concrete action, the files and commands it
-touches, the acceptance criteria that make it done, and any blocker.
+what does done mean". This is that page: every open plan on `main`, grouped by claim state, with its
+goal and open row count; open the plan file for the rows, their next actions, files, commands,
+acceptance criteria and blockers.
 
 It is a standing index, not a plan: it is never claimed, it holds no `[TODO]` row of its own, and
 the work it describes lives in the plan files. A plan is the unit of work; this page is the index of
-units, so a reader can choose one without opening seven YAML files.
+units, so a reader can choose one without opening every YAML plan file.
 
-The counts and the table in §2 are generated from `docs/plans/*.yaml` and the claim files by
+The provenance counts and sections 1-3 are generated from `docs/plans/*.yaml` and the claim files by
 `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder
-disagree. Do not hand-edit the generated regions — change the plan file, then regenerate.
+disagree. Do not hand-edit the generated regions — change the plan or claim, then regenerate.
 
 **How to take work.** Read the group you are allowed to take (a *claimed* plan belongs to the chat named
-on it), open the plan file, claim it with the command in its `constraints:` block, then work one row
-per landing. A finished plan is deleted in the run that finishes it, with its claim, and its line is
+on it), open the plan file, claim it with `npm run plans:claim -- claim --plan <plan> --mine <label>`
+(a few plans repeat the command in `constraints:` or `next_action:`), then work one row per landing. A
+finished plan is deleted in the run that finishes it, with its claim, and its line is
 removed from this page in the same landing. If a row here disagrees with its plan file, the plan file
 wins for the work and this page is the bug — fix the page.
 
@@ -29,9 +30,11 @@ wins for the work and this page is the bug — fix the page.
 
 - **claimed** — a claim file exists and its heartbeat is inside the 8-hour window. Another chat is on it;
   do not take it, do not edit its rows, do not "just fix" a stale number in it.
-- **open** (free) — no claim, or a claim whose heartbeat has lapsed. `verify:plans` scores it free and
-  `plans:claim -- claim` will adopt it; `WORKED-UNCLAIMED` means it was edited inside the window with
-  no claim, so read that plan's recent commits before you re-solve its rows.
+- **free** — no live claim: no claim at all, or a quiet claim scored free (a plan with a step left is
+  *open* whether claimed or not). `verify:plans` scores it free and
+  `npm run plans:claim -- claim --plan <plan> --mine <label>` will adopt it; `WORKED-UNCLAIMED` means it
+  was edited inside the window with no claim, so read that plan's recent commits before you re-solve its
+  rows.
 - **quiet** — a claim whose heartbeat is older than 8 hours. It appears on its own `QUIET` line, is
   scored free, and is adopted by the next `claim`.
 
@@ -43,7 +46,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **17 open plan files, 124 open rows (74 `[DONE]`, 4 `[OWNER]`), 0 claimed, 1 quiet** of 17 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and sections 1-3 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so they are not hand-built. On this tip: **17 open plan files, 124 open rows (74 `[DONE]`, 4 `[OWNER]`), 0 claimed, 1 quiet** of 17 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -55,7 +58,8 @@ npm run plans:claim -- list               # per-plan state plus heartbeat age
 npm run verify:plan-freshness -- --verbose # which open rows quote numbers the tree no longer has
 ```
 
-**Reading a row.** Each item below is `plan → row`. The plan's `constraints:` block still binds: the
+**Reading a row.** Each row below is one plan: its slug, open row count, goal and claim state. The
+plan's `constraints:` block still binds: the
 no-gate-weakening rules, the boot-lock files (`src/main.tsx`, `src/App.tsx`, `index.html` in
 `src/domain/bootEntryLocks.ts`), and the live-hosting surfaces (`release`, `release.yml`,
 `deploy-pages.yml`, the Pages source) are unchanged by anything here. Every landing row in every plan
@@ -102,9 +106,10 @@ No plan file carries a live `claimed_by:` on this tip. 1 quiet claim is scored f
 Two rules decide where a row belongs. Owner-only work is never a `[TODO]`: it is
 `[OWNER] <file_path> | owner: <register-row-id> | <what only the owner can do>` in the plan, and the
 work itself lives in `src/domain/humanAttentionRegister.ts` (`verify:plans` checks the id exists).
-`docs/plans/*.md` files are outside that gate: `verify:plans` reads `handoff-*/plan-*.yaml` only, so
-the five `v4-engine-prep-set-*-of-5-*.md` files and `ai-studio-secrets-setup-guide.md` are not
-counted above and are not listed in the table.
+`docs/plans/*.md` files are outside that gate: `verify:plans` reads top-level `docs/plans/*.yaml` only
+(`workorder-*`, `handoff-*` and legacy `plan-*`), so the five `v4-engine-prep-set-*-of-5-*.md` files,
+`ai-studio-secrets-setup-guide.md` and `suggestions-backlog.md` are not counted above and are not listed
+in the table.
 
 ## 3. Quiet claims
 
@@ -135,8 +140,10 @@ A quiet claim is a claim whose heartbeat is older than the 8-hour window, so `ve
    released. Its first successor, `handoff-coverage-components-2`, was then framed, closed and
    deleted on 2026-12-10 (eight more rows; `src/components` 85.31/76.84/78.48 →
    86.05/77.58/80.05), and its own successor `workorder-coverage-components-3` closed eight more
-   rows and was deleted on 2026-12-10 (`src/components` 86.77/78.04/80.70 → 88.35/79.50/82.43), so
-   the four remaining area successors stay named but unwritten.
+   rows and was deleted on 2026-12-10 (`src/components` 86.77/78.04/80.70 → 88.35/79.50/82.43).
+   The store-hooks, storage, domain and app-shell successors also closed on 2026-12-10 (a third
+   store-hooks child closed on 2026-12-11), and every child's table lives in
+   `docs/agent/rules/COVERAGE.md`.
 3. **`handoff-antigravity-structural-debt` completed and deleted (2026-12-05):** all 8 rows landed (`verify-zero-coverage.ts`, silent-catch burn-down from 280 to 3 in boot-locked `src/App.tsx`, `coverage:scripts` shard, widened `verify-a11y-targets.ts` + Android sweep row, TS-7-safe `oxlint` linter, TZ-free `modelsDateParsing.test.ts` + pool benchmark, re-profiled `chunk-budget.json`, and `geneticsEngine.ts`/`models.ts` splits + `count-long-functions.ts` + `pdfExporter.ts`/`universalPedigreeImporter.ts` helper extractions). Previously refreshed on 2026-12-04: dropped the four
    closed/dead rows (Node-26 `verify-sweep-hygiene`, `strictNullChecks` which already has 0 errors under
    TS 7.0.2 defaults, `[DONE] ShellModals.tsx`, and dead `regen:rationales` / `rationales.ts`), updated
@@ -147,9 +154,10 @@ A quiet claim is a claim whose heartbeat is older than the 8-hour window, so `ve
    `src/domain/bootEntryLocks.ts`, `npm run plans:claim`, `npm run plans:sync`, and `npm run land`;
    `handoff-v4-engine-extraction` M3 now includes `create` so `verify:plan-freshness` emits zero `ADVICE`.
 5. **Earlier closed plans (`2026-12-03`):** `handoff-coverage-gaps-9` (`9dbb5a16`),
-   `handoff-sweep-red-tip-and-rescan`, `handoff-coverage-gaps-10` (`4b7574df`),
-   `handoff-component-decomposition` (`22d079d6`), and `handoff-antigravity-verify-coverage` (475 files,
-   4,600 tests) are closed and deleted.
+   `handoff-sweep-red-tip-and-rescan`, `handoff-coverage-gaps-10` (`4b7574df`) and
+   `handoff-component-decomposition` (`22d079d6`) are closed and deleted.
+   `handoff-antigravity-verify-coverage` (475 files, 4,600 tests) closed and was deleted on 2026-12-04
+   in `6ed616b2f`.
 6. **`handoff-oauth` was retired into the owner register (2026-12-09):** its two real-account rows
    are now `account-oauth-two-device-proofs` (tier `hard`) in
    `src/domain/humanAttentionRegister.ts`, and the plan file is deleted because every row it carried
