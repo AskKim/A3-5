@@ -5,21 +5,26 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-The code is green. Nothing in the app stops a release now. What stops it is your four decisions, three
-refactors nobody has started, and an old sweep.
+The code is green. The V3 gate is two must-works: CSV import works, and reading records back out of the
+calendar works (the Breeding month grid; Evans and Everbreed are after V3). The phone bar is not met on
+this record: the 2026-12-13 data-loss and database failures are not proved gone on both phones, and the
+tag call stays Kim's. See [`V3_TAG.md`](../V3_TAG.md).
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-Measured on `main` at `f90aff6c`, 2026-12-12.
+Measured on `main` at `fa6d51ea8`, 2026-12-17.
 
 ### Passes today
 
-- `npm run verify` **exit 0**: `verify:gates` PASS, **603 of 603 test files**, coverage floor green.
+- `npm run verify` **exit 0** on the last full run: `verify:gates` PASS, coverage floor green; today's
+  tree has **796 of 796 test files**.
 - `npm run build` exit 0; `verify:chunks` PASS, every bundle budget held. Ceiling **4488** in
   `scripts/chunk-budget.json`, not moved.
-- `verify:versions` PASS (9 checks, `0.1.0-alpha.3`, schema 6, versionCode 2).
+- `verify:versions` PASS (**12 checks**: `0.1.0-alpha.3`, schema 6, versionCode 2, changelog, desktop
+  `Cargo.toml`, WiX).
 - `preflight:lint` OK; `audit:docs` 0 findings.
-- Preflight CI and Repo Guardrails passed on `f90aff6c`. CI #2594 was still queued when this was read.
+- CI runs on `fa6d51ea8` were queued when this was read (Preflight CI #3758, Repo Guardrails #4025,
+  CI #3947).
 
 ### The wart gate still stands
 
@@ -28,20 +33,22 @@ WART_TOTAL crit=0 high=12 med=28 low=20 info=38   WARTS_NOT_RUN=0
 WART_GATE: FAIL — critical or high findings are open.
 ```
 
-12 rows, **9 distinct findings**: 4 yours, 3 unowned refactors, 1 stale sweep, 1 CI row awaiting a
-run's step list (`CI #2592` did pass on `1ed4120`). Two rows are one step repeating another step's row.
+**12 high findings, 10 distinct**: 5 yours, 3 unowned refactors, 1 stale sweep, 1 CI row awaiting a
+run's step list (`CI #2592` did pass on `1ed4120`). One closed breeding-test row is still in the report
+total; two rows are one step repeating another step's row.
 
 ### Closed this session
 
 | Finding | How it closed | Evidence |
 | --- | --- | --- |
-| Exporters tab opened with every exporter module off | Fixed: `kindling-records-csv` mapped to `csv-exporter`, plus a guard test | 18 tests pass |
-| Two breeding tests asserted the old `Junior` newborn | Fixed to the model: `Kit`, and tattoo `D1-K2` | 43 tests pass |
-| Nine tests asserted doors the hidden-module cut removed | Fixed to `MODULE_STATUS` and the Kits chip | 90 tests pass |
+| Exporters tab opened with every exporter module off | Fixed: `kindling-records-csv` mapped to `csv-exporter`, plus a guard test | 20 tests pass |
+| Two breeding tests asserted the old `Junior` newborn | Fixed to the model: `Kit`, and tattoo `D1-K2` | 52 tests pass |
+| Nine tests asserted doors the hidden-module cut removed | Fixed to `MODULE_STATUS` and the Kits chip | 115 tests pass |
 | `agent-optimization-audit` ledger row read high=1 | False: its own report says high=0 since run 12 | row corrected, dated note |
 
 **Data-loss fault, its own row.** `SpeciesProfile.juniorAgeMonths` was never stored, so a restore reset a
-custom junior age (a cavy at 5 months) to the 6-month rabbit default, and the restore check failed.
+custom junior age (a rabbit at 5 months to the 6-month default, or a cavy to its 4-month default), and
+the restore check failed.
 Fixed in four named places: the column in `species_profiles` (`src/storage/sqliteSchema.ts`), the
 forward-only `ALTER TABLE species_profiles ADD COLUMN junior_age_months` (`src/storage/webSqliteSchema.ts`),
 the write in `upsertSpeciesRow` (`src/storage/sqliteRowWriters.ts`), the read in `mapSpeciesProfileRow`
@@ -51,38 +58,51 @@ the write in `upsertSpeciesRow` (`src/storage/sqliteRowWriters.ts`), the read in
 
 1. **Tag and release** — the tag `v0.1.0-alpha.3` and the dispatch are yours (`release-dispatch`,
    `release-final-go-no-go`).
-2. **Search Console plus sitemap** — verify the property and submit the sitemap (`account-search-console`,
+2. **First-run landing** — choose whether fresh setup lands on All Species or the Dashboard
+   (`click-through`): the product and the journey disagree, so no code edit closes it.
+3. **Search Console plus sitemap** — verify the property and submit the sitemap (`account-search-console`,
    `account-bing`).
-3. **`lightningcss` licence** — 12 MPL-2.0 build-time packages: accept on the record or replace it.
-4. **Installed-client upgrade** — needs a tagged build or a device holding the last build
+4. **`lightningcss` licence** — 12 MPL-2.0 build-time packages: accept on the record or replace it.
+5. **Installed-client upgrade** — needs a tagged build or a device holding the last build
    (`device-apk-upgrade`).
 
 Also still open, and still yours: the two OAuth device proofs (`account-oauth-two-device-proofs`) — a real
-account pushing a delta from one device and reading it on another — and the AI Studio key rotation
-(`settings-rotate-leaked-key`).
+account pushing a delta from one device and reading it on another — and the leaked Google API key row
+(`settings-rotate-leaked-key`), deferred to its 2027-01-09 recheck. The full open list is the owner
+register (`src/domain/humanAttentionRegister.ts`): **64 open items, 10 hard**; the release section has 7
+rows (`release-human-testing`, `release-post-merge-smoke`, `release-offline-reload`,
+`release-recovery-accepted`, `release-final-go-no-go`, `release-dispatch`, `release-branch`), and other
+hard rows include `account-android-signing` and `account-verification-strings`.
 
-Not yours, not started: 13 files over 2,000 lines, 90 functions over 250 lines, the 1,375-line
-`useWorkspaceStore` body. The sweep stays stale (17 steps, a day); stamping it without running it would
-be a lie.
+Not yours, still open: **143 functions over 250 lines**, the 1,630-line store, and one file over 2,000
+lines. Cut 1 (backup, restore and wipe wiring) and the `pdfExporter.ts` split are done. The sweep stays
+stale (17 steps, a day); stamping it without running it would be a lie.
 
 ### The deploy
 
-**Green.** Pages run **49034192224** on **`952ddae17`** completed success, and the site answers 200 with
-the fresh bundle `assets/index-BXI_gtXb.js` where the failed run served `index-BKSDFeJS.js`. It was the
-first green deploy after the ten reds.
+**Green preview.** Latest completed A3-5 Pages run **50092840417** on **`b259edcda`** succeeded on
+2026-12-17, and the preview answers 200 with `assets/index-DlnRFTw0.js`; run **50095364966** on
+`8dd103043` was still in progress when this was read. That is the A3-5 preview only. The live site is
+the `release` branch in `AskKim/Pedigree`, which answers 200 with `assets/index-Gy6j0lg1.js`. Nothing
+landed on `main` is live until you promote that branch and press Deploy Pages in `AskKim/Pedigree`
+(`release-plan.md`, hard row `release-branch`).
 
 ### The three refactor highs, judged
 
 None of them can break the release if left alone: she ships a data registry, and a long store body is
-ugly, not lethal. Details and the measured plan are in
-[`REFACTOR_PLAN_WORKSPACE_STORE.md`](REFACTOR_PLAN_WORKSPACE_STORE.md). Two corrections come from that
-plan: the store body is 1,436 lines (not 1,375) and **no block in it is over 80 lines**, because
-`storeSliceBoundary` pins that; and the "13 files over 2,000 lines" list is stale — every named file is
-now 24–897 lines, leaving two files over the line.
+ugly, not lethal. Details are in
+[`REFACTOR_PLAN_WORKSPACE_STORE.md`](REFACTOR_PLAN_WORKSPACE_STORE.md), which records **Cut 1 done**
+(backup, restore and wipe wiring) and the `pdfExporter.ts` split done (now a 56-line entry). The store
+file is 1,630 lines and its hook spans lines 174–1627 (**1,454 lines**); **no block in it is over 80
+lines**, because `storeSliceBoundary` passes (max 68). The "13 files over 2,000 lines" list is stale —
+the named files are now 25–897 lines, leaving one file over the line
+(`componentsBindingBacklogResiduals.test.tsx`, 2,113).
 
 ### Her order
 
-1. Accept or reject `lightningcss`, then run the release dispatch on `main` — that unblocks the site, the
-   APK and the installed-upgrade proof in one move.
+1. Decide the first-run landing (All Species or Dashboard), accept or reject `lightningcss`, then run
+   the release dispatch on `main`. Promote the release branch and press Deploy Pages in
+   `AskKim/Pedigree` to make the site live: the dispatch alone does not publish it. The dispatch also
+   unblocks the APK and the installed-upgrade proof.
 2. Verify Search Console and submit the sitemap, and do the two OAuth device proofs on the same devices.
    Without these the release ships, but the crawl evidence and the sync proof stay missing.
