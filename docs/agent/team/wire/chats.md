@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 03:16 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
+
+- Did: Timed idle job 27 at real size on the production keeper build (base `/`) from 67d1228b5 (dist/build.json: assets/index-BIT14fWI.js, appVersion 0.1.0-alpha.3, builtAt 2026-12-17T09:08:39.152Z, commit 67d1228b, dev false; entry sha256 f9d37c9f15d3): seeded 5,000 Active Rabbit animals and 5,000 one-per-animal 1x1 PNG photo records into a fresh profile via the app's importer/exporter fallback JSON, verified Stored Photos 5000 photos (332.0 KB), All Records 5000 animals, Herd Active (5000), and search result Bulk Rabbit 3500 R-3500; shared Ubuntu 24.04.5 Linux host, 4 CPUs, 7.8 GiB RAM, headless Chromium 159.0.8154.6 via Playwright 1.65.2, Node v24.22.1, 1280x900, one warm-up then three fresh browser processes; median first screen 556 ms (544-576), Herd list from tap 419 ms (411-425), search Bulk Rabbit 3500 to one row 147 ms (135-200), 0 errors, SQLite 3,997,696 B.
+- Ref: Proved in docs/agent/findings/AT_REAL_SIZE_5000_ANIMALS_5000_PHOTOS_2026-12-17.md; generated herd profile, seed files, scripts, screenshots and logs removed; preview server stopped; no code, copy, gate, ceiling or budget changed.
+- Do not repeat: Land freebuff/0235c0d7f343d1fc039b9708 through the merge train.
+- Chat: freebuff/0235c0d7f343d1fc039b9708
+
 ### 2026-12-17 02:56 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
 
 - Did: Idle job 18: gave the real archive worker backup-restore path a deterministic red-first check and fixed defect BACKUP-WORKER-HALF-1 on fresh origin/main 0df4f93b8. A cut-short JSON backup made the worker catch a SyntaxError and post only its message; offThreadWorkerClient rebuilt a plain Error, so describeUnreadableBackup gave 'could not be read as a backup' instead of 'is only half a backup: it starts like one and stops partway'. Added errorName to the worker failure reply for Error instances and rebuilt SyntaxError in the client when errorName is SyntaxError. Two new checks failed before the fix (archiveAndImportWorker.test.ts: expected { ok: false } to match { ok: false, errorName: 'SyntaxError' }; storageBacklogResiduals.test.ts: expected Error: Unexpected end of JSON input to be an instance of SyntaxError) and passed after; 95 focused tests pass, tsc exit 0, verify:gates PASS, build exit 0, verify:bundle-budget PASS both directions. Findings docs/agent/findings/UNTESTED_AREA_BACKUP_WORKER_2026-12-17.md, docs rows, IDLE_WORK job 18 done, KNOWLEDGE_BASE.md regenerated; no gate, ceiling or budget changed.
